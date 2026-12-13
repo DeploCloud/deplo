@@ -42,7 +42,7 @@ export interface SelectionBulk {
   onMoveTo: (folderId: string | null) => void;
   projectTargets: ProjectRef[];
   onMoveToProject: (projectId: string) => void;
-  /** Start, stop, restart and redeploy, offered only when the selection is all apps. */
+  /** Start, stop, restart and redeploy for the selected apps; folders and Projects in the selection are left out. */
   appActions: ((K: MenuKit) => React.ReactNode) | null;
 }
 

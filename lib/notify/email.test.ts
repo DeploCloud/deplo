@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 
 import { captureFetch, type FetchCapture } from "./fetch-capture-test-helpers";
 import { sendEmail, smtpSecure } from "./email";
+import {
+  __resetDnsLookupForTest,
+  __setDnsLookupForTest,
+} from "../outbound-url";
 
 let capture: FetchCapture | null = null;
 afterEach(() => {
@@ -14,6 +18,29 @@ test("implicit TLS is port 465 and nothing else", () => {
   assert.equal(smtpSecure(465), true);
   assert.equal(smtpSecure(587), false);
   assert.equal(smtpSecure(25), false);
+});
+
+test("SMTP dials the address the check vetted, not a fresh lookup of the name", async () => {
+  __setDnsLookupForTest(async () => [{ address: "93.184.216.34" }]);
+  try {
+    await assert.rejects(
+      () =>
+        sendEmail(
+          {
+            provider: "smtp",
+            host: "mail.example",
+            port: 587,
+            user: "",
+            password: "",
+            from: "deplo@acme.com",
+          },
+          { to: "ops@acme.com", subject: "x", text: "y" },
+        ),
+      /93\.184\.216\.34/,
+    );
+  } finally {
+    __resetDnsLookupForTest();
+  }
 });
 
 test("Resend gets one POST with the key, the sender and the text", async () => {

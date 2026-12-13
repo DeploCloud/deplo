@@ -72,6 +72,7 @@
     "composeMissing": "Pega el archivo compose que ejecuta esta App.",
     "composeFilePath": "El archivo compose debe ser una ruta dentro del repositorio, como docker-compose.yml o deploy/compose.yaml",
     "dataNotCopied": "Los datos de {app} no llegaron desde su migración - cópialos de nuevo, o elige “Hacer deploy igualmente” en su página, antes de moverla.",
+    "moveWhileBusy": "{app} está ocupada con un deploy, una copia de datos o una restauración. Espera a que termine y luego muévela al otro servidor.",
     "portTaken": "El puerto {port} ya está publicado en {server}. Cámbialo primero en Puertos publicados, o elige otro servidor.",
     "thatServer": "ese servidor",
     "moveDeployFailed": "El traslado se guardó, pero no se pudo iniciar el primer deploy en el nuevo servidor ({error}). Lanza un deploy de producción para completar el traslado y migrar los datos."
@@ -86,7 +87,8 @@
     "deploVariable": "El servicio `{service}` toma el nombre de su imagen de una variable, así que {brand} no puede saber si es una de las imágenes que {brand} compila para las Apps (bajo `deplo/`). Escribe el nombre de la imagen completo; una variable en la etiqueta está bien.",
     "externalMerge": "`{key}` combina la configuración de otro archivo, que {brand} no puede revisar antes del deploy - podría colar acceso al servidor o el nombre de host de otro equipo saltándose estas comprobaciones. Copia lo que necesites en este archivo compose.",
     "reservedName": "`{name}` es un nombre al que responde la propia infraestructura de {brand}, y el proxy lo busca dentro de tu red - dos servicios con el mismo nombre se reparten el tráfico. Cambia el nombre del servicio, o su `hostname:` si es eso lo que lo nombra.",
-    "hostnameFromVariable": "`hostname` del servicio `{service}` viene de una variable, así que {brand} no puede saber a qué nombre responde en su red. Escribe el valor en el archivo compose."
+    "hostnameFromVariable": "`hostname` del servicio `{service}` viene de una variable, así que {brand} no puede saber a qué nombre responde en su red. Escribe el valor en el archivo compose.",
+    "swappableEnvFile": "El servicio `{service}` lee su archivo de variables `{file}` desde `./{folder}`, donde el servicio `{writer}` puede escribir, así que un contenedor podría cambiar ese archivo por un enlace a un secreto del servidor. Monta esa carpeta en solo lectura (`:ro`) o deja el archivo de variables fuera de ella."
   },
   "composeArgs": {
     "tooMany": "Son {count} argumentos - {max} es el máximo que admite un arranque.",

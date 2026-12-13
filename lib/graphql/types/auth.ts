@@ -42,6 +42,8 @@ import {
 import { clientAddressKey } from "@/lib/http/client-address";
 import { noteFailedLogin } from "@/lib/notify/security";
 import { sha256Hex } from "@/lib/crypto";
+import { pickTwoFactorCookie } from "@/lib/auth/session-constants";
+import { cookiesAreSecure, requestIsHttps } from "@/lib/public-url";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { verification } from "@/lib/db/schema/auth";
@@ -51,17 +53,23 @@ async function clientKey(scope: string): Promise<string> {
   return `${scope}:${clientAddressKey(await headers())}`;
 }
 
+async function pendingTwoFactorCookie(): Promise<string | null> {
+  const store = await cookies();
+  return pickTwoFactorCookie(
+    (name) => store.get(name)?.value,
+    cookiesAreSecure(),
+    await requestIsHttps(),
+  );
+}
+
 async function pendingLoginKey(): Promise<
   { key: string; limit: number; windowMs: number }[]
 > {
-  const store = await cookies();
-  const pending = store
-    .getAll()
-    .find((c) => c.name.endsWith("two_factor") && c.value);
+  const pending = await pendingTwoFactorCookie();
   return pending
     ? [
         {
-          key: `2fa-attempt:${sha256Hex(pending.value).slice(0, 32)}`,
+          key: `2fa-attempt:${sha256Hex(pending).slice(0, 32)}`,
           limit: 5,
           windowMs: 15 * 60_000,
         },
@@ -70,12 +78,9 @@ async function pendingLoginKey(): Promise<
 }
 
 async function pendingLoginEmail(): Promise<string | null> {
-  const store = await cookies();
-  const pending = store
-    .getAll()
-    .find((c) => c.name.endsWith("two_factor") && c.value);
+  const pending = await pendingTwoFactorCookie();
   if (!pending) return null;
-  const identifier = pending.value.split(".")[0];
+  const identifier = pending.split(".")[0];
   if (!identifier) return null;
   const rows = await getDb()
     .select({ email: users.email })
@@ -211,18 +216,16 @@ builder.mutationFields((t) => ({
       const code = args.code.trim();
       if (!code) throw userError("auth.signIn.codeRequired");
       const who = await pendingLoginEmail();
+      // No account behind the cookie is no sign-in to finish, and no per-account cap to count on.
+      if (!who) throw userError("auth.signIn.codeInvalid");
       const limited = await checkLimits([
         { key: await clientKey("2fa"), limit: 5, windowMs: 15 * 60_000 },
         ...(await pendingLoginKey()),
-        ...(who
-          ? [
-              {
-                key: `2fa-account:${sha256Hex(who)}`,
-                limit: 10,
-                windowMs: 60 * 60_000,
-              },
-            ]
-          : []),
+        {
+          key: `2fa-account:${sha256Hex(who)}`,
+          limit: 10,
+          windowMs: 60 * 60_000,
+        },
       ]);
       if (limited) throw limited;
       const res = await verifyTwoFactorCode(
@@ -230,7 +233,7 @@ builder.mutationFields((t) => ({
         args.recoveryCode ? "backup" : "totp",
       );
       if (!res.ok) {
-        if (who) void noteFailedLogin(who);
+        void noteFailedLogin(who);
         throw res.error;
       }
       return { viewer: await getCurrentUser() };

@@ -143,8 +143,7 @@ export function GithubRepoPicker({
     (sel: RepoSelection | null) => {
       onChange(sel && installationId ? { installationId, ...sel } : null);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [installationId],
+    [installationId, onChange],
   );
 
   return (

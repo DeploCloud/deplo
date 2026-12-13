@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RoleSelect } from "@/components/members/role-select";
+import { usePersonSearch } from "@/components/shared/use-person-search";
 import { gqlAction } from "@/lib/graphql-client";
 import type { UserSearchResult } from "@/lib/data/members/user-search";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
@@ -45,10 +46,34 @@ export function AddMemberDialog({
   const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
-  const [query, setQuery] = React.useState("");
-  const [results, setResults] = React.useState<UserSearchResult[]>([]);
-  const [searching, setSearching] = React.useState(true);
   const [picked, setPicked] = React.useState<UserSearchResult | null>(null);
+  const searchUsers = React.useCallback(
+    (query: string) =>
+      gqlAction<{ searchUsers: UserSearchResult[] }, UserSearchResult[]>(
+        `query($query: String!) {
+          searchUsers(query: $query) {
+            userId
+            username
+            name
+            avatarColor
+            avatarUrl
+            teamName
+            teamAvatarUrl
+          }
+        }`,
+        { query },
+        (d) => d.searchUsers,
+      ),
+    [],
+  );
+  const {
+    query,
+    setQuery,
+    results,
+    searching,
+    error,
+    reset: resetSearch,
+  } = usePersonSearch(open && !picked, searchUsers, true);
   const [roles, setRoles] = React.useState<TeamRoleDTO[]>([]);
   const [roleId, setRoleId] = React.useState<string | null>(null);
 
@@ -91,48 +116,8 @@ export function AddMemberDialog({
     };
   }, [open, canAssignOwner]);
 
-  React.useEffect(() => {
-    if (!open || picked) return;
-    const q = query.trim();
-    let cancelled = false;
-    const timer = setTimeout(
-      async () => {
-        if (!cancelled) setSearching(true);
-        const res = await gqlAction<
-          { searchUsers: UserSearchResult[] },
-          UserSearchResult[]
-        >(
-          `query($query: String!) {
-            searchUsers(query: $query) {
-              userId
-              username
-              name
-              avatarColor
-              avatarUrl
-              teamName
-              teamAvatarUrl
-            }
-          }`,
-          { query: q },
-          (d) => d.searchUsers,
-        );
-        if (!cancelled) {
-          setResults(res.ok && res.data ? res.data : []);
-          setSearching(false);
-        }
-      },
-      q ? 200 : 0,
-    );
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [query, picked, open]);
-
   function reset() {
-    setQuery("");
-    setResults([]);
-    setSearching(true);
+    resetSearch();
     setPicked(null);
     setRoleId(null);
   }
@@ -214,7 +199,12 @@ export function AddMemberDialog({
                       ))}
                     </div>
                   )}
-                  {!searching && results.length === 0 && (
+                  {!searching && error && (
+                    <p className="px-1 py-2 text-sm text-destructive">
+                      {error}
+                    </p>
+                  )}
+                  {!searching && !error && results.length === 0 && (
                     <p className="px-1 py-2 text-sm text-muted-foreground">
                       {query.trim() ? t("noMatch") : t("noUsers")}
                     </p>

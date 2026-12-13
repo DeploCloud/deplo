@@ -187,8 +187,7 @@ export function SortableGrid({
     selectedAppIds.some((id) => byId.get(id)?.capabilities?.includes(cap));
   const appActions = useBulkAppActions({
     scope: { appIds: selectedAppIds },
-    appCount:
-      selectedAppIds.length === selectionCount ? selectedAppIds.length : 0,
+    appCount: selectedAppIds.length,
     canControl: selectionCan("control_apps"),
     canDeploy: selectionCan("deploy_apps"),
   });

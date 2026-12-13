@@ -1,6 +1,6 @@
 import "server-only";
 
-import { assertUser } from "../auth/current-user";
+import { assertUser, currentSessionId } from "../auth/current-user";
 import {
   currentIdentity,
   runWithIdentity,
@@ -236,8 +236,13 @@ async function inTeam<T>(
   teamId: ID,
   read: () => Promise<T[]>,
 ): Promise<T[]> {
+  // Without the session, the passkey mandate would read this as a token and wave it through.
+  const sessionId = (await currentSessionId()) ?? undefined;
   try {
-    return await runWithIdentity({ ...(identity ?? {}), userId, teamId }, read);
+    return await runWithIdentity(
+      { ...(identity ?? {}), userId, teamId, sessionId },
+      read,
+    );
   } catch {
     return [];
   }

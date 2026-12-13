@@ -129,9 +129,16 @@ export async function verifyTwoFactorCode(
   const auth = requireAuth();
   const reqHeaders = await authHeaders();
   try {
-    if (kind === "backup")
-      await auth.api.verifyBackupCode({ body: { code }, headers: reqHeaders });
-    else await auth.api.verifyTOTP({ body: { code }, headers: reqHeaders });
+    const res =
+      kind === "backup"
+        ? await auth.api.verifyBackupCode({
+            body: { code },
+            headers: reqHeaders,
+          })
+        : await auth.api.verifyTOTP({ body: { code }, headers: reqHeaders });
+    // The account can be suspended between the password and the code.
+    if (await endIfSuspended(res.user.id))
+      return { ok: false, error: userError("auth.signIn.suspended") };
     await keepAuthCookiesUsableOverHttp();
     return { ok: true };
   } catch (e) {
@@ -177,16 +184,20 @@ export async function verifyPasskeyLogin(
           : userError("auth.signIn.passkeyFailed"),
     };
   }
+  if (await endIfSuspended(userId))
+    return { ok: false, error: userError("auth.signIn.suspended") };
+  return { ok: true };
+}
+
+async function endIfSuspended(userId: string): Promise<boolean> {
   const rows = await getDb()
     .select({ suspended: usersTable.suspended })
     .from(usersTable)
     .where(eq(usersTable.id, userId))
     .limit(1);
-  if (rows[0]?.suspended) {
-    await logout();
-    return { ok: false, error: userError("auth.signIn.suspended") };
-  }
-  return { ok: true };
+  if (!rows[0]?.suspended) return false;
+  await logout();
+  return true;
 }
 
 export async function startSessionFor(

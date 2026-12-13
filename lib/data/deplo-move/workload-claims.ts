@@ -8,6 +8,7 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { deploMoveWorkloads } from "../../db/schema/control-plane/deplo-move";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import * as moveClient from "../../deplo-move/client";
+import { pathsOverlap } from "../migration-data/host-path-clashes";
 import type {
   MoveWorkloadInfo,
   WorkloadKind,
@@ -73,7 +74,7 @@ export class MoveClaims {
       const volume = info.volumes.find((v) => theirs.volumes.includes(v));
       if (volume) throw await taken(o.name, `the volume ${volume}`);
       const folder = info.hostPaths.find((h) =>
-        theirs.hostPaths.some((t) => t.path === h.path),
+        theirs.hostPaths.some((t) => pathsOverlap(t.path, h.path)),
       );
       if (folder) throw await taken(o.name, `the folder ${folder.path}`);
     }

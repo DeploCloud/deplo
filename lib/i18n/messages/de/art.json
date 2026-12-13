@@ -11,6 +11,7 @@
   "memberNothingToDo": "Eine Person, eine leere Liste und ein kleines Vorhängeschloss",
   "dbBackupsLocked": "Eine Datenbank und ihre Backup-Kiste hinter einem Vorhängeschloss",
   "dbConsoleLocked": "Die Konsole einer Datenbank hinter einem Vorhängeschloss",
+  "dbLogsLocked": "Das Log einer Datenbank hinter einem Vorhängeschloss",
   "dbCronLocked": "Die Uhr einer Datenbank hinter einem Vorhängeschloss",
   "storageLocked": "Zwei Datenbanken hinter einem Vorhängeschloss",
   "variablesLocked": "Geteilter Code in geschweiften Klammern hinter einem Vorhängeschloss",

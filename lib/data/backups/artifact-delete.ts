@@ -60,7 +60,7 @@ export async function deleteBackupRun(runId: string): Promise<void> {
     );
     const via =
       destinationServerId(creds.destination, target.serverId ?? "") ||
-      (await anyBackupCapableServer());
+      (await anyBackupCapableServer(teamId));
     if (!via) throw userError("backups.noServerReaches");
     // Artifact first, record second, or the object outlives everything that could name it.
     const res = await deleteFromDestination(creds, via, run.objectKey);
@@ -227,24 +227,15 @@ async function sweepTargetBackups(
   teamId: string,
   input: { kind: BackupTargetKind; targetId: string },
 ): Promise<{ deleted: number; failedDestinations: string[] }> {
-  const serverId =
-    input.kind === "database"
-      ? ((await databaseServerId(input.targetId, teamId)) ?? null)
-      : ((await loadTeamApp(input.targetId, teamId))?.serverId ?? null);
-
   const destinations = await destinationsOf(teamId, input);
   if (destinations.length === 0) return { deleted: 0, failedDestinations: [] };
-  if (!serverId) {
-    await getDb()
-      .delete(backupRunsTable)
-      .where(
-        and(
-          eq(backupRunsTable.teamId, teamId),
-          runTargetWhere(input.kind, input.targetId),
-        ),
-      );
-    return { deleted: 0, failedDestinations: destinations };
-  }
+  // A target with no server still has files: a server destination is reached by its own server, a bucket by any.
+  const serverId =
+    (input.kind === "database"
+      ? await databaseServerId(input.targetId, teamId)
+      : (await loadTeamApp(input.targetId, teamId))?.serverId) ??
+    (await anyBackupCapableServer(teamId)) ??
+    "";
 
   let deleted = 0;
   const failedDestinations: string[] = [];

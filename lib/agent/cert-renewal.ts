@@ -7,7 +7,7 @@ import { eq, isNotNull } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { connectAgent } from "../infra/agent-client/connect";
-import { repinAgentLink } from "../infra/agent-link/registry";
+import { currentLink, repinAgentLink } from "../infra/agent-link/registry";
 import { dispatchServerAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
 import { signAgentCsr } from "./pki";
@@ -67,7 +67,15 @@ export function renewAgentCertIfDue(
   return run;
 }
 
+export function rotationInFlight(serverId: string): boolean {
+  return renewing.has(serverId);
+}
+
 const lockedOut = new Map<string, number>();
+
+export function __resetCopyLockoutForTest(): void {
+  lockedOut.clear();
+}
 
 /** A copy was caught: the server that kept its link gets a new key now, so the copy is refused for good (ADR-0050). */
 export function rotateAfterCopy(serverId: string): void {
@@ -86,11 +94,15 @@ async function renewNow(serverId: string, now: boolean): Promise<Renewal> {
       host: serversTable.host,
       certPem: serversTable.agentCertPem,
       fingerprint: serversTable.agentCertFingerprint,
+      staged: serversTable.agentNextCertFingerprint,
     })
     .from(serversTable)
     .where(eq(serversTable.id, serverId))
     .limit(1);
   if (!row?.certPem) return { renewed: false, reason: "no stored agent cert" };
+  // The agent may already hold it: replacing it here would leave that key unknown at its next link.
+  if (row.staged)
+    return { renewed: false, reason: "waiting for its staged key to link" };
   const due = rotationDue(row.certPem);
   if (due === null)
     return { renewed: false, reason: "unparseable stored cert" };
@@ -144,6 +156,8 @@ export async function sweepExpiringAgentCerts(): Promise<void> {
     .from(serversTable)
     .where(isNotNull(serversTable.agentCertPem));
   for (const s of rows) {
+    // Off its link it cannot rotate, and the door rotates it as it links: nothing to alert.
+    if (!currentLink(s.id)) continue;
     try {
       const r = await renewAgentCertIfDue(s.id);
       if (r.renewed || r.reason.startsWith("waiting for"))

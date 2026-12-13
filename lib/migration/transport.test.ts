@@ -1,7 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { describeTransportError, type PanelIdentity } from "./transport";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+
+import {
+  __resetMigrationFetchForTest,
+  __setMigrationFetchForTest,
+  describeTransportError,
+  PanelUnreachableError,
+  sendRequest,
+  type PanelIdentity,
+} from "./transport";
 
 const DOKPLOY: PanelIdentity = { name: "Dokploy", portHint: ":3000" };
 
@@ -40,4 +50,71 @@ test("an unparseable address still gets a sentence, not a broken URL", () => {
   const broken = certFail("not a url");
   assert.match(broken, /not one this machine trusts/);
   assert.doesNotMatch(broken, /http:\/\/:/);
+});
+
+async function withServer(
+  fn: (base: string, hits: () => number) => Promise<void>,
+): Promise<void> {
+  let n = 0;
+  const server = createServer((_req, res) => {
+    n++;
+    res.end("ok");
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const { port } = server.address() as AddressInfo;
+  try {
+    await fn(`http://127.0.0.1:${port}`, () => n);
+  } finally {
+    server.close();
+  }
+}
+
+test("someone who is not an instance admin never reaches a private address, even one that resolved public before", async () => {
+  await withServer(async (base, hits) => {
+    await assert.rejects(
+      sendRequest(base, `${base}/x`, { method: "GET" }, DOKPLOY),
+      PanelUnreachableError,
+    );
+    assert.equal(hits(), 0);
+  });
+});
+
+test("a caller that names a private address on purpose reaches it", async () => {
+  await withServer(async (base, hits) => {
+    const res = await sendRequest(
+      base,
+      `${base}/x`,
+      { method: "GET" },
+      DOKPLOY,
+      true,
+    );
+    assert.equal(await res.text(), "ok");
+    assert.equal(hits(), 1);
+  });
+});
+
+test("a cancelled request is not retried past the cancel", async () => {
+  let calls = 0;
+  __setMigrationFetchForTest(async () => {
+    calls++;
+    const e = new Error("reset");
+    (e as { cause?: unknown }).cause = { code: "ECONNRESET" };
+    throw e;
+  });
+  try {
+    const ctl = new AbortController();
+    ctl.abort();
+    await assert.rejects(
+      sendRequest(
+        "https://p.test",
+        "https://p.test/x",
+        { signal: ctl.signal },
+        DOKPLOY,
+      ),
+      /reset/,
+    );
+    assert.equal(calls, 1);
+  } finally {
+    __resetMigrationFetchForTest();
+  }
 });

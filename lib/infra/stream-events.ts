@@ -7,7 +7,12 @@ export const DEFAULT_PAUSE_ABOVE = 256;
 
 export async function* streamEvents<E>(
   stream: ClientReadableStream<E>,
-  opts: { maxQueued?: number; pauseAbove?: number; normalise?: Normalise } = {},
+  opts: {
+    maxQueued?: number;
+    pauseAbove?: number;
+    normalise?: Normalise;
+    signal?: AbortSignal;
+  } = {},
 ): AsyncGenerator<E, void, unknown> {
   const maxQueued = opts.maxQueued ?? 0;
   const pauseAbove =
@@ -42,6 +47,12 @@ export async function* streamEvents<E>(
     done = true;
     signal();
   });
+  const onAbort = () => {
+    done = true;
+    signal();
+  };
+  if (opts.signal?.aborted) onAbort();
+  opts.signal?.addEventListener("abort", onAbort, { once: true });
   try {
     while (true) {
       if (queue.length) {
@@ -53,11 +64,13 @@ export async function* streamEvents<E>(
         yield ev;
         continue;
       }
+      if (opts.signal?.aborted) return;
       if (failure) throw failure;
       if (done) return;
       await new Promise<void>((r) => (wake = r));
     }
   } finally {
+    opts.signal?.removeEventListener("abort", onAbort);
     stream.cancel();
   }
 }

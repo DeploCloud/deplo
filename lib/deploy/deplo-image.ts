@@ -14,6 +14,8 @@ const isRec = (v: unknown): v is Rec =>
 /** "deplo" when the image lands in deplo/ on Docker Hub, "unknown" when a variable fills the part that decides it. */
 export function deploImageClaim(ref: string): "deplo" | "unknown" | null {
   const r = ref.trim().toLowerCase().split("@")[0];
+  // Docker resolves a bare image ID prefix to whatever local image has it, a build of another app included.
+  if (/^(sha256:)?[0-9a-f]{4,64}$/.test(r)) return "deplo";
   const parts = r.split("/");
   if (parts.length === 1) return /^[^:]*\$/.test(r) ? "unknown" : null;
   const head = parts[0];
@@ -81,13 +83,42 @@ export function stackBuilds(services: Rec): {
   return { services: built, images };
 }
 
+// An image volume and a build's `docker-image://` context read an image as surely as `image:` runs it.
+function imageRefsBesideImage(svc: Rec): string[] {
+  const out: string[] = [];
+  if (Array.isArray(svc.volumes))
+    for (const v of svc.volumes)
+      if (
+        isRec(v) &&
+        typeof v.source === "string" &&
+        (v.type === "image" ||
+          (typeof v.type === "string" && v.type.includes("$")))
+      )
+        out.push(v.source);
+  const ac = isRec(svc.build) ? svc.build.additional_contexts : null;
+  const contexts = isRec(ac)
+    ? Object.values(ac)
+    : Array.isArray(ac)
+      ? ac.map((e) => String(e).split("=").slice(1).join("="))
+      : [];
+  for (const c of contexts)
+    if (typeof c === "string" && /^docker-image:\/\//i.test(c.trim()))
+      out.push(c.trim().slice("docker-image://".length));
+  return out;
+}
+
 /** The first service that runs an image in deplo/, or might; a build and whatever runs its image are renamed instead. */
 export function serviceDeploImage(
   services: Record<string, unknown>,
 ): { service: string; image: string; claim: "deplo" | "unknown" } | null {
   const built = stackBuilds(services);
   for (const [service, svc] of Object.entries(services)) {
-    if (!isRec(svc) || built.services.has(service)) continue;
+    if (!isRec(svc)) continue;
+    for (const ref of imageRefsBesideImage(svc)) {
+      const claim = deploImageClaim(ref);
+      if (claim) return { service, image: ref, claim };
+    }
+    if (built.services.has(service)) continue;
     const image = typeof svc.image === "string" ? svc.image : "";
     const claim = image ? deploImageClaim(image) : null;
     if (!claim || built.images.has(image.trim())) continue;

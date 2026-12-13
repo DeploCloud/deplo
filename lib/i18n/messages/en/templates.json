@@ -1,0 +1,69 @@
+{
+  "title": "Templates",
+  "template": "Template",
+  "lead": "<n>{count, number}</n> apps, databases and services, one click each.",
+  "allTemplates": "All templates <muted>{count, number}</muted>",
+  "aToZ": "A to Z",
+  "browseByCategory": "Browse by category",
+  "results": "{count, plural, one {# template} other {# templates}}",
+  "showMore": "Show {count, number} more",
+  "all": "All",
+  "more": "More",
+  "scrollLeft": "Scroll left",
+  "scrollRight": "Scroll right",
+  "deploy": "Deploy",
+  "related": "Related",
+  "noMatch": {
+    "title": "No templates match",
+    "description": "Try a different word, or pick another category."
+  },
+  "offline": {
+    "title": "The template catalog is unreachable",
+    "description": "{brand} could not reach the template service. Check this server's internet access and try again."
+  },
+  "gone": {
+    "title": "That template isn't available",
+    "description": "It may have been renamed or removed from the catalog, or the catalog could not be reached.",
+    "back": "Back to templates"
+  },
+  "search": {
+    "label": "Search templates",
+    "submit": "Show results",
+    "found": "{found, number} of {total, number}"
+  },
+  "variant": {
+    "label": "Variant",
+    "placeholder": "Choose a variant"
+  },
+  "details": {
+    "category": "Category",
+    "developedBy": "Developed by",
+    "submittedBy": "Submitted by",
+    "sourceCode": "Source code",
+    "website": "Website",
+    "documentation": "Documentation"
+  },
+  "trademarks": {
+    "title": "Trademarks",
+    "body": "Product names and logos belong to their respective owners. {brand} shows them to identify the software, which is not an affiliation or an endorsement."
+  },
+  "newMenu": {
+    "new": "New",
+    "compose": "Compose file",
+    "composeLink": "Compose file from a link",
+    "submit": "Submit a template"
+  },
+  "composeLink": {
+    "title": "Deploy a compose file from a link",
+    "description": "The new-app wizard opens with it, so you can read it before it runs.",
+    "label": "Link",
+    "invalid": "That is not an https link to a compose file."
+  },
+  "skeleton": {
+    "name": "Template name",
+    "description": "A short description of what this template runs.",
+    "value": "Placeholder",
+    "about": "A self-contained service you can deploy in one click, with its storage and its address set up for you. It starts with sensible defaults, keeps its data across redeploys, and updates when you choose to. Everything it needs is described in the template, so a deploy gives you the same result every time.",
+    "setup": "Open it once it is live to finish the first-run setup."
+  }
+}

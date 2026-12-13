@@ -11,7 +11,12 @@ import {
   gitConnections as gitConnectionsTable,
   githubApps as githubAppsTable,
 } from "../db/schema/control-plane/integrations";
-import { oauthClient, oauthConsent, verification } from "../db/schema/auth";
+import {
+  oauthClient,
+  oauthConsent,
+  session,
+  verification,
+} from "../db/schema/auth";
 import { decryptSecretOrThrow } from "../crypto";
 import { nowIso } from "../ids";
 import { sweepRateLimits } from "../security";
@@ -51,16 +56,25 @@ import {
   releaseLease,
 } from "../scheduler/lease";
 
+let sweeping: string | null = null;
+
 export async function runMaintenanceSweep(): Promise<void> {
   if (await instanceFrozen()) return;
   // One owner per run: a second instance, or a tick that overlaps a slow one, finds it held.
   const owner = `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
   if (!(await acquireLease(MAINTENANCE_SWEEP_LEASE, owner))) return;
+  sweeping = owner;
   try {
     await sweepAll();
   } finally {
+    if (sweeping === owner) sweeping = null;
     await releaseLease(MAINTENANCE_SWEEP_LEASE, owner);
   }
+}
+
+// On shutdown mid-sweep: left held, the lease would skip the next start's sweep.
+export async function releaseMaintenanceLease(): Promise<void> {
+  if (sweeping) await releaseLease(MAINTENANCE_SWEEP_LEASE, sweeping);
 }
 
 async function sweepAll(): Promise<void> {
@@ -78,11 +92,16 @@ async function sweepAll(): Promise<void> {
   await settle("database links", autoLinkAllEnv);
   await settle("oauth clients", sweepAbandonedOauthClients);
   await settle("expired challenges", sweepExpiredVerifications);
+  await settle("expired sessions", sweepExpiredSessions);
   await settle("update log", () => sweepUpdateLog());
   await settle("old history", () => sweepOldHistory());
   await settle("usage report", async () => {
     await sendUsageReport();
   });
+}
+
+export async function sweepExpiredSessions(): Promise<void> {
+  await getDb().delete(session).where(lt(session.expiresAt, new Date()));
 }
 
 async function sweepExpiredVerifications(): Promise<void> {

@@ -11,6 +11,7 @@
   "memberNothingToDo": "Una persona, una lista vacía y un pequeño candado",
   "dbBackupsLocked": "Una base de datos y su caja de backups tras un candado",
   "dbConsoleLocked": "La consola de una base de datos tras un candado",
+  "dbLogsLocked": "El log de una base de datos tras un candado",
   "dbCronLocked": "El reloj de una base de datos tras un candado",
   "storageLocked": "Dos bases de datos tras un candado",
   "variablesLocked": "Código compartido entre llaves tras un candado",

@@ -1,6 +1,6 @@
 import { type NextRequest } from "next/server";
 
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { currentSessionId, getCurrentUser } from "@/lib/auth/current-user";
 import { runWithIdentity } from "@/lib/auth/request-context";
 import {
   deploymentTeamId,
@@ -26,8 +26,13 @@ export const GET = withRequestLocale(async function GET(
   // The deployment's own team, not the last one visited: a second tab may be open on another team.
   const teamId = await deploymentTeamId(id);
   const image = teamId
-    ? await runWithIdentity({ userId: user.id, teamId }, () =>
-        readDeploymentScreenshotImage(id, theme),
+    ? await runWithIdentity(
+        {
+          userId: user.id,
+          teamId,
+          sessionId: (await currentSessionId()) ?? undefined,
+        },
+        () => readDeploymentScreenshotImage(id, theme),
       ).catch(() => null)
     : null;
   if (!image) return errorResponse("notFound", 404);

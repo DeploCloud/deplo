@@ -108,9 +108,10 @@ export function waitForLink(
   serverId: string,
   ms: number,
   signal?: AbortSignal,
+  exceptId?: number,
 ): Promise<AgentLink | null> {
   const now = registry.links.get(serverId);
-  if (now) return Promise.resolve(now);
+  if (now && now.id !== exceptId) return Promise.resolve(now);
   if (ms <= 0 || registry.doorOpenedAt === null || signal?.aborted)
     return Promise.resolve(null);
   return new Promise((resolve) => {

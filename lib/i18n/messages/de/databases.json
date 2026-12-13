@@ -45,6 +45,10 @@
       "lockedTitle": "Kein Zugriff auf die Konsole",
       "lockedDescription": "Du darfst keine Konsole in dieser Datenbank öffnen. Bitte einen Team-Admin um die Berechtigung „{permission}“."
     },
+    "logs": {
+      "lockedTitle": "Kein Zugriff auf Logs",
+      "lockedDescription": "Du darfst die Logs dieser Datenbank nicht lesen. Bitte einen Team-Admin um die Berechtigung „{permission}“."
+    },
     "cronJobs": {
       "lockedTitle": "Du kannst hier keine Cronjobs verwalten",
       "lockedDescription": "Ein Cronjob führt Befehle in der Datenbank aus, daher braucht er „{cron}“ und „{console}“. Frag einen Team-Admin."
@@ -289,6 +293,7 @@
     "title": "Datenbank löschen?",
     "description": "{name} wird gestoppt, und alle Daten sowie jedes gespeicherte Backup werden endgültig zerstört.",
     "consequence": "{apps} {count, plural, one {verliert} other {verlieren}} dabei auch die Verbindung zu ihr.",
+    "consequenceUnknown": "Es ließ sich nicht prüfen, welche Apps mit ihr verbunden sind. Jede verbundene App verliert dabei auch die Verbindung zu ihr.",
     "confirm": "Datenbank löschen",
     "deleted": "Datenbank gelöscht",
     "forceLabel": "Trotzdem aus {brand} löschen",

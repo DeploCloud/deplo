@@ -5,6 +5,7 @@ import {
   servicesOf,
 } from "../../deploy/compose-lint/document";
 import { deploImageClaim, serviceDeploImage } from "../../deploy/deplo-image";
+import { swappableEnvFile } from "../../deploy/build/source-compose";
 import { composeReplicasConflicts } from "../../deploy/replicas";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
 import {
@@ -75,6 +76,8 @@ export async function assertComposeSavable(
     const filled = composeInterpolatedHostname(compose);
     if (filled)
       throw userError("apps.compose.hostnameFromVariable", { service: filled });
+    const swap = swappableEnvFile(servicesOf(compose) ?? {});
+    if (swap) throw userError("apps.compose.swappableEnvFile", { ...swap });
     const named = serviceDeploImage(servicesOf(compose) ?? {});
     if (named)
       throw userError(

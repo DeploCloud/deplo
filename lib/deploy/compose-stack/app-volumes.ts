@@ -63,6 +63,23 @@ function rewriteMountSource(source: string, filesDir: string): string {
   return rel ? `${filesDir}/${rel}` : filesDir;
 }
 
+// compose applies `ro` and `rw` in order, so `ro,rw` is writable: render only the winner, and every reader agrees.
+export function keepWinningAccessMode(svc: App): void {
+  if (!Array.isArray(svc.volumes)) return;
+  svc.volumes = svc.volumes.map((v) => {
+    if (typeof v !== "string") return v;
+    const parts = v.split(":");
+    if (parts.length < 3) return v;
+    const opts = parts[2].split(",").map((o) => o.trim());
+    const last = opts.findLast((o) => o === "ro" || o === "rw");
+    parts[2] = [
+      ...opts.filter((o) => o !== "ro" && o !== "rw"),
+      ...(last ? [last] : []),
+    ].join(",");
+    return parts.join(":");
+  });
+}
+
 export function rewriteAppVolumes(svc: App, filesDir: string): void {
   const vols = svc.volumes;
   if (!Array.isArray(vols)) return;

@@ -11,8 +11,8 @@
 # You do not run this by hand from memory - the dashboard's "Add remote server"
 # gives you the exact command, already filled in:
 #
-#   curl -fsSL https://<deplo>/install-agent.sh --output /tmp/deplo-agent-install.sh &&
-#     echo <TOKEN> | sudo bash /tmp/deplo-agent-install.sh - <URL> [FINGERPRINT]
+#   curl -fsSL https://<deplo>/install-agent.sh --output ~/deplo-agent-install.sh &&
+#     echo <TOKEN> | sudo bash ~/deplo-agent-install.sh - <URL> [FINGERPRINT]
 #
 # Args (positional):
 #   $1  TOKEN        one-time bootstrap token (single-use, ~1h expiry), or `-`

@@ -33,6 +33,7 @@ export const folders = pgTable(
     updatedAt: isoTimestamptz("updated_at").notNull(),
   },
   (t) => [
+    index("folders_team_idx").on(t.teamId),
     index("folders_owner_idx").on(t.ownerUserId),
     index("folders_project_idx").on(t.projectId),
   ],

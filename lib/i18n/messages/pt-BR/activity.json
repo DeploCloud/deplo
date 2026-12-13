@@ -173,5 +173,15 @@
     "netApplied": "Isolamento de rede aplicado: cada App e banco de dados está na rede do seu próprio Environment",
     "netAppliedPartly": "Isolamento de rede aplicado, {count, plural, one {# stack ficou} other {# stacks ficaram}} na rede antiga: um parado muda no próximo início",
     "netDatabaseShared": "Isolamento de rede: {host} é usado de mais de um lugar, então ficou no nível principal da equipe: as App dentro de um Environment não vão mais alcançá-lo pelo nome. Mova-o, ou o banco de dados, para juntá-los."
+  },
+  "backups": {
+    "paused": "Agendamento de backup {name} pausado",
+    "resumed": "Agendamento de backup {name} retomado",
+    "deleted": "Agendamento de backup {name} excluído"
+  },
+  "notifications": {
+    "created": "Canal de notificação {name} adicionado",
+    "updated": "Canal de notificação {name} atualizado",
+    "deleted": "Canal de notificação {name} removido"
   }
 }

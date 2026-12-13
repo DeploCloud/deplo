@@ -23,7 +23,10 @@ import { removeServer } from "../../data/servers/removal";
 import { runWithIdentity } from "../../auth/request-context";
 import type { HelloResponse } from "../../agent/gen/index.deplo.agent.v1";
 import { mintBootstrap } from "../../agent/bootstrap";
-import { renewAgentCertIfDue } from "../../agent/cert-renewal";
+import {
+  __resetCopyLockoutForTest,
+  renewAgentCertIfDue,
+} from "../../agent/cert-renewal";
 import { certFingerprint, issueAgentServerCert } from "../../agent/pki";
 import { AGENT_VERSION } from "../../version";
 import { connectAgent, openAgent } from "../agent-client/connect";
@@ -88,6 +91,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   __setCopyAlertForTest();
+  __resetCopyLockoutForTest();
   await stopAgentLinkListener();
   dropAgentChannel(SERVER);
   await agent.stop();
@@ -231,6 +235,17 @@ test("a call to a server whose agent links in rides the link", async () => {
 
   assert.equal(await helloOver(), AGENT_VERSION);
   assert.equal(agent.connections().opened, 0, "nothing dialed the agent");
+});
+
+test("two links with one identity arriving together: one is admitted, the other refused as a copy", async () => {
+  captureAlerts();
+  const old = agent.fingerprint;
+  const [a, b] = await Promise.all([agent.link(door), agent.link(door)]);
+  assert.equal(await Promise.race([a.closed, b.closed]), LINK_CLOSE.copied);
+  const states = [await stillOpen(a), await stillOpen(b)];
+  assert.equal(states.filter((s) => s === "open").length, 1);
+  // The copy's rotation ends here, or the next test would ride it.
+  await eventually(() => agent.fingerprint !== old, 5_000);
 });
 
 test("a second link with the same identity is refused while the first answers, and the alert fires", async () => {
@@ -431,6 +446,36 @@ test("a renewed key keeps the link it ran over, and the next link proves the new
   await up;
   assert.equal(await helloOver(), AGENT_VERSION);
   assert.equal(agent.connections().opened, 0, "it never dialed the agent");
+});
+
+test("a staged key the agent may hold is never replaced, and a link on the current key clears it", async () => {
+  let up = linkUp();
+  const link = await agent.link(door);
+  await up;
+  await db
+    .update(servers)
+    .set({ agentNextCertPem: "staged", agentNextCertFingerprint: "fp-staged" })
+    .where(eq(servers.id, SERVER));
+  const staged = async () =>
+    (
+      await db
+        .select({ next: servers.agentNextCertFingerprint })
+        .from(servers)
+        .where(eq(servers.id, SERVER))
+    )[0]?.next;
+
+  const r = await renewAgentCertIfDue(SERVER, { now: true });
+  assert.equal(r.renewed, false);
+  assert.match(r.reason, /^waiting for/);
+  assert.equal(await staged(), "fp-staged");
+
+  const down = linkDown();
+  link.drop();
+  await down;
+  up = linkUp();
+  assert.equal((await agent.link(door)).status, 101);
+  await up;
+  assert.equal(await staged(), null);
 });
 
 test("enrolling a server again closes the link of the agent it replaces", async () => {

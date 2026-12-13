@@ -81,6 +81,7 @@ export const deployments = pgTable(
       t.createdAt.desc(),
       t.seq.desc(),
     ),
+    index("deployments_creator_user_idx").on(t.creatorUserId),
     index("deployments_queued_server_idx")
       .on(t.serverId, t.createdAt, t.seq)
       .where(sql`${t.status} = 'queued'`),

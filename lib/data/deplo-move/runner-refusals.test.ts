@@ -8,7 +8,7 @@ import type { PGlite } from "@electric-sql/pglite";
 
 process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-move-"));
 
-import { __resetTestDb, __setTestDb } from "../../db/client";
+import { __resetTestDb, __setTestDb, getDb } from "../../db/client";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { seedApp } from "../app-graph-test-helpers";
 import { seedDatabase } from "../backup-test-helpers";
@@ -71,7 +71,9 @@ function restoreOnly(
       users: [{ id: "user_src", teamId: "team_src1", role: "owner" }],
     });
     await seed((from) => opts.serverMap.get(from)!);
-    return { rows: 6, unreadable: 0 };
+    const copied = { rows: 6, unreadable: 0 };
+    await getDb().transaction((tx) => opts.commit!(tx, copied));
+    return copied;
   });
 }
 
@@ -207,5 +209,53 @@ test("a folder or pinned volume an app from another server already brought here 
   assert.equal(
     (await moveStatus(id))?.workloads.find((w) => w.id === "prj_b")?.error,
     refused,
+  );
+});
+
+test("a folder inside one another app from another server already brought here is refused", async () => {
+  old.hello = twoOldServers(2, 0);
+  old.workloads = {
+    prj_a: workloadInfo({
+      kind: "app",
+      id: "prj_a",
+      slug: "a",
+      hostPaths: [{ path: "/srv/data", allowFile: true }],
+    }),
+    prj_b: workloadInfo({
+      kind: "app",
+      id: "prj_b",
+      slug: "b",
+      serverId: "srv_two",
+      hostPaths: [{ path: "/srv/data/y", allowFile: true }],
+    }),
+  };
+  old.data = {
+    "hostpath:/srv/data": tarGz("a.txt", "a"),
+    "hostpath:/srv/data/y": tarGz("b.txt", "b"),
+  };
+  restoreOnly(async (serverOf) => {
+    for (const [id, slug, from] of [
+      ["prj_a", "a", "srv_web"],
+      ["prj_b", "b", "srv_two"],
+    ])
+      await seedApp(db, {
+        id,
+        slug,
+        teamId: "team_src1",
+        serverId: serverOf(from),
+      });
+  });
+  const id = await startedMove();
+
+  assert.deepEqual(
+    (await moveStatus(id))?.workloads.map((w) => [w.id, w.state, w.error]),
+    [
+      ["prj_a", "done", ""],
+      [
+        "prj_b",
+        "failed",
+        "prj_a, from another server, already uses the folder /srv/data/y on this-machine.",
+      ],
+    ],
   );
 });

@@ -13,6 +13,7 @@ export function DeleteWithArtifacts({
   title,
   description,
   consequence,
+  confirmDisabled,
   confirmLabel,
   successMessage,
   forceRetry,
@@ -26,6 +27,7 @@ export function DeleteWithArtifacts({
   title: string;
   description: React.ReactNode;
   consequence?: React.ReactNode;
+  confirmDisabled?: boolean;
   confirmLabel: string;
   successMessage?: string;
   forceRetry?: {
@@ -56,6 +58,7 @@ export function DeleteWithArtifacts({
       title={title}
       description={description}
       consequence={consequence}
+      confirmDisabled={confirmDisabled}
       confirmLabel={
         force && forceRetry ? forceRetry.confirmLabel : confirmLabel
       }

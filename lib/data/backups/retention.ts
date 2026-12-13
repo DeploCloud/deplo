@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
@@ -19,11 +19,13 @@ export async function pruneRetention(
   teamId: string,
   target: ResolvedTarget,
   destinationId: string,
+  backupId: string | null,
   keepLast: number,
 ): Promise<void> {
   const candidates = await loadRunsForTarget(
     teamId,
     destinationId,
+    backupId,
     target.kind,
     target.kind === "database" ? target.databaseId : target.appId,
   );
@@ -71,6 +73,7 @@ export async function pruneRetention(
 export async function loadRunsForTarget(
   teamId: string,
   destinationId: string,
+  backupId: string | null,
   kind: BackupTargetKind,
   targetId: string | null,
 ): Promise<RunForRetention[]> {
@@ -82,6 +85,10 @@ export async function loadRunsForTarget(
         eq(backupRunsTable.teamId, teamId),
         eq(backupRunsTable.destinationId, destinationId),
         runTargetWhere(kind, targetId ?? ""),
+        // Each schedule keeps its own count; manual runs (no schedule) count apart.
+        backupId
+          ? eq(backupRunsTable.backupId, backupId)
+          : isNull(backupRunsTable.backupId),
         // Copied runs are the old Deplo's history: never counted, never pruned.
         notCopied,
       ),

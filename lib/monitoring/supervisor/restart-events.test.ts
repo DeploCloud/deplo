@@ -80,6 +80,7 @@ async function setup() {
       alerts: ["app_unresponsive", "app_restarts_paused"],
     }),
   );
+  await h.db.delete(activities);
   capture = captureFetch();
   return feed;
 }

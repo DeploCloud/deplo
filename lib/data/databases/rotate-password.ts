@@ -8,7 +8,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { markLinkedAppsPending } from "../database-links";
-import { encryptSecret, decryptSecret, randomToken } from "../../crypto";
+import { encryptSecret, decryptSecretOrThrow, randomToken } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
 import {
   buildConnectionString,
@@ -106,7 +106,7 @@ export async function rotateDatabasePassword(
       throw userError("databases.password.notRunning");
 
     const oldPassword = parseConnectionPassword(
-      decryptSecret(cur.connectionStringEnc),
+      decryptSecretOrThrow(cur.connectionStringEnc, "The database password"),
     );
     const execCmd = rotationExecCommand(cur, oldPassword, newPassword);
 

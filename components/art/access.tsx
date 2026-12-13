@@ -106,6 +106,12 @@ export const DbConsoleLockedArt = art("dbConsoleLocked", [
   lock(0.8, 0.9),
 ]);
 
+export const DbLogsLockedArt = art("dbLogsLocked", [
+  db(X(0)),
+  panel(X(1.2), win(term(2)), { w: 1.3, h: 0.95 }),
+  lock(0.8, 0.9),
+]);
+
 export const DbCronLockedArt = art("dbCronLocked", [
   db(X(0)),
   disc(X(2), 0.45, Clock),

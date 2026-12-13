@@ -338,3 +338,31 @@ volumes:
     "deplo-demo-web-data",
   );
 });
+
+test("a mode naming both ro and rw renders the one compose applies, the last", () => {
+  const doc = buildDoc(
+    `
+services:
+  web:
+    image: nginx
+    volumes:
+      - ./a:/a:ro,rw
+      - ./b:/b:rw,z,ro
+`,
+    { filesDir: "/srv/stacks/files/demo" },
+  );
+  const vols = volsOf(doc.services.web as Svc & { volumes?: unknown });
+  assert.ok(vols.includes("/srv/stacks/files/demo/a:/a:rw"), vols.join("\n"));
+  assert.ok(vols.includes("/srv/stacks/files/demo/b:/b:z,ro"), vols.join("\n"));
+});
+
+test("an env file inside a folder the stack can write is refused at render", () => {
+  assert.throws(
+    () =>
+      buildDoc(
+        "services:\n  web:\n    image: nginx\n    volumes: ['./:/w']\n    env_file: ./app.env\n",
+        { filesDir: "/srv/stacks/files/demo" },
+      ),
+    /could swap that file for a link/,
+  );
+});

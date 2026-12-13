@@ -8,6 +8,7 @@ import {
   composeBuildsFromSource,
   prepareSourceCompose,
   sourceComposeDir,
+  swappableEnvFile,
   writableSourceBinds,
 } from "./source-compose";
 
@@ -195,8 +196,9 @@ test("every spelling of a writable checkout folder counts, a read-only one or a 
       { type: "bind", source: "config", target: "/c" },
       { type: "bind", source: ".", target: "/d", read_only: false },
       { source: "./logs/", target: "/l" },
+      { type: "${T:-bind}", source: "./i", target: "/i" },
     ]),
-    ["", ".env.d", "b", "c", "config", "", "logs"],
+    ["", ".env.d", "b", "c", "config", "", "logs", "i"],
   );
   assert.deepEqual(
     folders([
@@ -320,5 +322,19 @@ test("a refused key that is not a path is not answered with a path", () => {
     (e: Error) =>
       /remove that, or paste the file/.test(e.message) &&
       !/\.\/data/.test(e.message),
+  );
+});
+
+test("an env file in a written folder is found in every spelling compose takes", () => {
+  for (const env_file of ["./app.env", ["app.env"], [{ path: "./app.env" }]])
+    assert.deepEqual(
+      swappableEnvFile({ web: { image: "x", volumes: ["./:/w"], env_file } }),
+      { service: "web", file: "app.env", folder: "", writer: "web" },
+    );
+  assert.equal(
+    swappableEnvFile({
+      web: { image: "x", volumes: ["./:/w:ro"], env_file: "./app.env" },
+    }),
+    null,
   );
 });

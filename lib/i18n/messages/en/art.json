@@ -11,6 +11,7 @@
   "memberNothingToDo": "A person, a blank list and a small padlock",
   "dbBackupsLocked": "A database and its backup crate behind a padlock",
   "dbConsoleLocked": "A database console behind a padlock",
+  "dbLogsLocked": "A database log behind a padlock",
   "dbCronLocked": "A database's clock behind a padlock",
   "storageLocked": "Two databases behind a padlock",
   "variablesLocked": "Shared code between braces behind a padlock",

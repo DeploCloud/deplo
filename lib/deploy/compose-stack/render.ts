@@ -6,6 +6,7 @@ import {
   type TraefikLabel,
 } from "../traefik-overrides";
 import { labelEntries } from "../compose-lint/traefik-labels";
+import { inheritExtendedHostnames } from "../compose-lint/networks";
 import "server-only";
 
 import yaml from "../../yaml";
@@ -22,12 +23,18 @@ import {
   probeEverySecondWhileStarting,
   supportsHealthStartInterval,
 } from "../health-check";
-import { injectAppVolumes, rewriteAppVolumes } from "./app-volumes";
+import {
+  injectAppVolumes,
+  keepWinningAccessMode,
+  rewriteAppVolumes,
+} from "./app-volumes";
+import { swappableEnvFile } from "../build/source-compose";
 import { wireDomainRoutes } from "./domain-routers";
 import {
   assertHostnameIsWritten,
   assertNetworkModeIsNotANetwork,
   collapseOntoStackNetwork,
+  dropSharedBridgeMode,
   createAppWiring,
   joinEveryService,
 } from "./stack-network";
@@ -89,6 +96,8 @@ export function buildComposeStack(input: ComposeStackInput): string {
     doc.services,
   );
   doc.services = services;
+  inheritExtendedHostnames(services);
+  dropSharedBridgeMode(services);
   const named = serviceDeploImage(services);
   if (named)
     throw userError(
@@ -97,6 +106,8 @@ export function buildComposeStack(input: ComposeStackInput): string {
         : "apps.compose.deploVariable",
       { service: named.service, image: named.image },
     );
+  const swap = swappableEnvFile(services);
+  if (swap) throw userError("apps.compose.swappableEnvFile", { ...swap });
   // A build tags no name another App or database could run.
   nameBuiltImages(services, (service, image) =>
     isSourceBuiltImage(image, deployKey, service)
@@ -120,6 +131,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
       assertHostnameIsWritten(serviceName, (svc as App).hostname);
       delete (svc as App).container_name;
       if (input.stripPublishedPorts) delete (svc as App).ports;
+      keepWinningAccessMode(svc as App);
       if (input.filesDir) rewriteAppVolumes(svc as App, input.filesDir);
       if (input.allowTraefikLabels) {
         const labels = validateTraefikLabels(traefikLabelsFrom(svc.labels));
@@ -148,7 +160,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
       );
       if (traefik.ignored.length > 0)
         input.onWarn?.(ignoredTraefikMessage(serviceName, traefik.ignored));
-      mergeLabels(svc as App, containerLabels);
+      mergeLabels(svc as App, containerLabels, true);
       mergeBuildLabels(svc as App, serviceName, tracking);
       mergeEnvironment(svc as App, envKeys);
       mergeResourceLimits(svc as App, input.resources);

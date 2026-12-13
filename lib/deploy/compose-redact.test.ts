@@ -112,6 +112,16 @@ secrets:
   assert.ok(out.includes(`oauth2:${MASKED}@git.example.com`));
 });
 
+test("a token alone in a URL is masked like a password", () => {
+  const out = redactComposeForDisplay(`services:
+  web:
+    build:
+      context: https://ghp_s3cretTOKEN@github.com/acme/app.git
+`);
+  assert.ok(!out.includes("s3cret"));
+  assert.ok(out.includes(`https://${MASKED}@github.com/acme/app.git`));
+});
+
 test("comments are dropped, since one can hold an old value", () => {
   const out = redactComposeForDisplay(`# DB_PASSWORD=s3cretTOP
 services:

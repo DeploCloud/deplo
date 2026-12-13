@@ -207,3 +207,14 @@ test("the last frame goes only after every chunk, and a cut stream never sends i
   await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(cut.frames, ["header", "a", "cancel"]);
 });
+
+test("an abort ends a quiet stream and cancels the call", async () => {
+  const s = new FakeStream<number>();
+  const ac = new AbortController();
+  const gen = streamEvents<number>(s.asStream(), { signal: ac.signal });
+  const { first } = await prime(gen);
+
+  ac.abort();
+  assert.equal((await first).done, true);
+  assert.equal(s.cancelled, true);
+});

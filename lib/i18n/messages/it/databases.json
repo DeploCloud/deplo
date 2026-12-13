@@ -45,6 +45,10 @@
       "lockedTitle": "Nessun accesso alla console",
       "lockedDescription": "Non hai il permesso di aprire una console in questo database. Chiedi a un amministratore del team il permesso “{permission}”."
     },
+    "logs": {
+      "lockedTitle": "Nessun accesso ai log",
+      "lockedDescription": "Non hai il permesso di leggere i log di questo database. Chiedi a un amministratore del team il permesso “{permission}”."
+    },
     "cronJobs": {
       "lockedTitle": "Qui non puoi gestire i cron job",
       "lockedDescription": "Un cron job esegue comandi dentro il database, quindi servono sia \"{cron}\" sia \"{console}\". Chiedi a un amministratore del team."
@@ -289,6 +293,7 @@
     "title": "Eliminare il database?",
     "description": "{name} viene fermato e tutti i suoi dati, insieme a ogni backup che ha salvato, vengono distrutti per sempre.",
     "consequence": "Anche {apps} {count, plural, one {perde la sua} other {perdono la loro}} connessione al database.",
+    "consequenceUnknown": "Non è stato possibile verificare quali App sono collegate. Anche ogni App collegata perde la connessione al database.",
     "confirm": "Elimina database",
     "deleted": "Database eliminato",
     "forceLabel": "Eliminalo comunque da {brand}",

@@ -11,6 +11,7 @@
   "memberNothingToDo": "Una persona, una lista vuota e un piccolo lucchetto",
   "dbBackupsLocked": "Un database e la sua cassa di backup dietro un lucchetto",
   "dbConsoleLocked": "La console di un database dietro un lucchetto",
+  "dbLogsLocked": "Il log di un database dietro un lucchetto",
   "dbCronLocked": "L'orologio di un database dietro un lucchetto",
   "storageLocked": "Due database dietro un lucchetto",
   "variablesLocked": "Codice condiviso tra graffe dietro un lucchetto",

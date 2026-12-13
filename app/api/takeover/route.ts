@@ -1,4 +1,5 @@
 import { constantTimeEquals } from "@/lib/crypto";
+import { safeMessage } from "@/lib/graphql/mask-error";
 import {
   markTakeoverProgress,
   takeoverStatus,
@@ -58,9 +59,6 @@ export async function POST(request: Request) {
     > = state;
     return Response.json(await markTakeoverProgress(next, reason));
   } catch (e) {
-    return Response.json(
-      { error: e instanceof Error ? e.message : "refused" },
-      { status: 409 },
-    );
+    return Response.json({ error: safeMessage(e) }, { status: 409 });
   }
 }

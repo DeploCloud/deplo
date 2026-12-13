@@ -345,6 +345,7 @@ usage() {
   printf '   --ipv4 | --ipv6  serve on this kind of address (default: IPv4 when there is one)\n'
   printf '   --owner-email <e>     create the owner account with a temporary password\n'
   printf '   --owner-password <p>  that password; the owner replaces it at first sign-in\n'
+  printf '                         (DEPLO_OWNER_PASSWORD keeps it out of the process list)\n'
   printf '   --yes            take every default\n'
   printf '   --force          continue even if the preflight failed\n'
   printf '   --plain          ASCII output, no colour, no spinners\n'
@@ -366,7 +367,7 @@ ASSUME_YES=false
 FORCE=false
 WANT_HELP=false
 OWNER_EMAIL=""
-OWNER_PASSWORD=""
+OWNER_PASSWORD="${DEPLO_OWNER_PASSWORD:-}"
 IP_FAMILY="${DEPLO_IP_FAMILY:-}"
 # The background half of a takeover, run by deplo-takeover.service: same script,
 # same steps, and at the end it waits for the dashboard instead of a person.
@@ -400,10 +401,11 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# The transcript records the arguments, never the password among them.
-LOG_ARGS=(); prev=""
+# The transcript records the arguments, never the password among them; a re-run gets it from the environment.
+LOG_ARGS=(); RERUN_ARGS=(); prev=""
 for a in ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"}; do
   if [ "$prev" = --owner-password ]; then LOG_ARGS+=("<hidden>"); else LOG_ARGS+=("$a"); fi
+  [ "$prev" = --owner-password ] || [ "$a" = --owner-password ] || RERUN_ARGS+=("$a")
   prev="$a"
 done
 ui_init ${LOG_ARGS[@]+"${LOG_ARGS[@]}"}
@@ -1289,8 +1291,8 @@ if [ "$(id -u)" -ne 0 ]; then
   # is nothing to hand sudo, so that case falls through to the message below.
   if command -v sudo >/dev/null 2>&1 && [ -f "${BASH_SOURCE[0]:-}" ]; then
     step "Not running as root - re-running through sudo"
-    trace_off                    # the arguments may hold --owner-password
-    exec sudo -E bash "${BASH_SOURCE[0]}" ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"}
+    trace_off
+    DEPLO_OWNER_PASSWORD="$OWNER_PASSWORD" exec sudo -E bash "${BASH_SOURCE[0]}" ${RERUN_ARGS[@]+"${RERUN_ARGS[@]}"}
   fi
   ui_title "Deplo Installer"
   err "Deplo installs system services, so this has to run as root."
@@ -2486,6 +2488,8 @@ services:
   deplo:
     image: $DEPLO_IMAGE
     restart: unless-stopped
+    # Fixed, so a recreated container still owns the scheduler leases its predecessor held.
+    hostname: deplo
     logging:
       driver: local
       options:
@@ -3306,33 +3310,34 @@ platform_own_networks() {
 # The platform's directory, minus anything a Deplo container still mounts from
 # it: Dokploy keeps every file mount under /etc/dokploy/files, and an app that
 # came across with such a bind lost it to a wholesale rm - measured, 25 files.
+# One kept path per line: a path with a space in it is still one path.
 remove_platform_dir() { # $1 dir, $2 paths under it to keep as they are
   local dir="$1" keep="${2:-}" c src
   [ -n "$dir" ] && [ -d "$dir" ] || return 0
   for c in $(docker ps -aq --filter name=deplo- 2>/dev/null); do
-    for src in $(docker inspect "$c" --format '{{range .Mounts}}{{if eq .Type "bind"}}{{println .Source}}{{end}}{{end}}' 2>/dev/null); do
-      case "$src" in "$dir"/*) keep="$keep $src" ;; esac
-    done
+    while IFS= read -r src; do
+      case "$src" in "$dir"/*) keep="${keep:+$keep$'\n'}$src" ;; esac
+    done < <(docker inspect "$c" --format '{{range .Mounts}}{{if eq .Type "bind"}}{{println .Source}}{{end}}{{end}}' 2>/dev/null)
   done
   if [ -z "$keep" ]; then rm -rf "$dir"; return 0; fi
-  warn "Kept under $dir:$keep"
+  warn "Kept under $dir: ${keep//$'\n'/, }"
   # Everything else goes, walking down only where a kept path lives.
   local entry k skip
-  find "$dir" -mindepth 1 -maxdepth 1 | while read -r entry; do
+  find "$dir" -mindepth 1 -maxdepth 1 | while IFS= read -r entry; do
     skip=0
-    for k in $keep; do
+    while IFS= read -r k; do
       case "$k" in "$entry"|"$entry"/*) skip=1 ;; esac
-    done
+    done <<< "$keep"
     if [ "$skip" = 0 ]; then rm -rf "$entry"; else remove_platform_dir_below "$entry"; fi
   done
 }
 remove_platform_dir_below() {
   local entry k skip child
-  find "$1" -mindepth 1 -maxdepth 1 | while read -r child; do
+  find "$1" -mindepth 1 -maxdepth 1 | while IFS= read -r child; do
     skip=0; local exact=0
-    for k in $keep; do
+    while IFS= read -r k; do
       case "$k" in "$child") skip=1; exact=1 ;; "$child"/*) skip=1 ;; esac
-    done
+    done <<< "$keep"
     if [ "$skip" = 0 ]; then rm -rf "$child"; elif [ "$exact" = 0 ]; then remove_platform_dir_below "$child"; fi
   done
 }

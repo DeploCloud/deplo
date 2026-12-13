@@ -173,5 +173,15 @@
     "netApplied": "Netzwerkisolation angewendet: Jede App und Datenbank ist im Netzwerk ihres eigenen Environments",
     "netAppliedPartly": "Netzwerkisolation angewendet, {count, plural, one {# Stack ist} other {# Stacks sind}} im alten Netzwerk geblieben: Ein gestoppter wechselt beim nächsten Start",
     "netDatabaseShared": "Netzwerkisolation: {host} wird von mehr als einer Stelle genutzt und bleibt deshalb auf der obersten Ebene des Teams: Apps in einem Environment erreichen sie nicht mehr über den Namen. Verschiebe sie oder die Datenbank, um sie zusammenzubringen."
+  },
+  "backups": {
+    "paused": "Backup-Zeitplan {name} pausiert",
+    "resumed": "Backup-Zeitplan {name} fortgesetzt",
+    "deleted": "Backup-Zeitplan {name} gelöscht"
+  },
+  "notifications": {
+    "created": "Benachrichtigungskanal {name} hinzugefügt",
+    "updated": "Benachrichtigungskanal {name} aktualisiert",
+    "deleted": "Benachrichtigungskanal {name} entfernt"
   }
 }

@@ -24,4 +24,9 @@ jobs:
     uses: DeploCloud/.github/.github/workflows/notify-discord.yml@5bc80cb52b96297bc5173655c923cc44686a7500 # main
     with:
       tag: ${{ inputs.tag || github.event.release.tag_name }}
-    secrets: inherit
+    # Only what the announcement reads: the called workflow lives in another repo.
+    secrets:
+      DISCORD_WEBHOOK_PRODUCTION: ${{ secrets.DISCORD_WEBHOOK_PRODUCTION }}
+      DISCORD_WEBHOOK_CANARY: ${{ secrets.DISCORD_WEBHOOK_CANARY }}
+      DISCORD_ROLE_PRODUCTION: ${{ secrets.DISCORD_ROLE_PRODUCTION }}
+      DISCORD_ROLE_CANARY: ${{ secrets.DISCORD_ROLE_CANARY }}

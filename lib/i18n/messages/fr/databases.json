@@ -45,6 +45,10 @@
       "lockedTitle": "Pas d'accès à la console",
       "lockedDescription": "Vous n'avez pas l'autorisation d'ouvrir une console dans cette base de données. Demandez à un admin de l'équipe l'autorisation « {permission} »."
     },
+    "logs": {
+      "lockedTitle": "Pas d'accès aux logs",
+      "lockedDescription": "Vous n'avez pas l'autorisation de lire les logs de cette base de données. Demandez l'autorisation « {permission} » à un admin de l'équipe."
+    },
     "cronJobs": {
       "lockedTitle": "Vous ne pouvez pas gérer les tâches cron ici",
       "lockedDescription": "Une tâche cron exécute des commandes dans la base de données, elle demande donc « {cron} » et « {console} ». Demandez à un admin de l'équipe."
@@ -289,6 +293,7 @@
     "title": "Supprimer la base de données ?",
     "description": "{name} est arrêtée, et toutes ses données ainsi que chaque sauvegarde stockée sont détruites définitivement.",
     "consequence": "{apps} {count, plural, one {perd aussi sa} other {perdent aussi leur}} connexion à elle.",
+    "consequenceUnknown": "Impossible de vérifier quelles Apps y sont connectées. Toute App connectée perd aussi sa connexion à elle.",
     "confirm": "Supprimer la base de données",
     "deleted": "Base de données supprimée",
     "forceLabel": "La supprimer quand même de {brand}",

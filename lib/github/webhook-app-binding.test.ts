@@ -48,7 +48,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table github_installation, github_apps restart identity cascade;
+    truncate table github_installation, github_apps, rate_limits restart identity cascade;
     truncate table membership_capabilities, memberships, users, teams restart identity cascade;`);
   await seedIdentity(db, {
     users: [
@@ -85,7 +85,11 @@ beforeEach(async () => {
   `);
 });
 
-function pushDelivery(secret: string, targetAppId: number): Request {
+function pushDelivery(
+  secret: string,
+  targetAppId: number,
+  delivery?: string,
+): Request {
   const body = JSON.stringify({
     ref: "refs/heads/main",
     repository: { full_name: VICTIM_REPO },
@@ -102,6 +106,7 @@ function pushDelivery(secret: string, targetAppId: number): Request {
       "x-hub-signature-256":
         "sha256=" + createHmac("sha256", secret).update(body).digest("hex"),
       "x-github-event": "push",
+      ...(delivery ? { "x-github-delivery": delivery } : {}),
     },
   });
 }
@@ -121,6 +126,16 @@ test("the App's OWN installation still deploys", async () => {
   const rows = await deployments();
   assert.equal(rows.length, 1);
   assert.equal(rows[0].appId, "prj_victim");
+});
+
+test("a delivery replayed with its signature deploys once", async () => {
+  for (let i = 0; i < 2; i++) {
+    const res = await POST(
+      pushDelivery(VICTIM_SECRET, VICTIM_APP_NUMERIC, "d-1"),
+    );
+    assert.equal(res.status, 200);
+  }
+  assert.equal((await deployments()).length, 1);
 });
 
 // `gitRepos` is loggedIn-only, so the team check has to live in the data layer.

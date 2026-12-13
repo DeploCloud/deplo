@@ -22,6 +22,7 @@ import { setCanaryReleases } from "../release-channel";
 import {
   __resetDevAgentForTest,
   devAgentFile,
+  devAgentVersion,
   fleetAgentRelease,
 } from "./agent-build";
 import { setDeveloperMode } from "./settings";
@@ -119,7 +120,11 @@ describe("developer mode builds the server agent", () => {
   });
 
   test("the branch's newest linted commit is what every server gets, from Deplo's own address", async () => {
-    const out = path.join(process.env.DEPLO_DATA_DIR!, "agent-dev", A);
+    const out = path.join(
+      process.env.DEPLO_DATA_DIR!,
+      "agent-dev",
+      devAgentVersion(A),
+    );
     await mkdir(out, { recursive: true });
     await writeFile(
       path.join(out, "checksums.json"),
@@ -140,6 +145,33 @@ describe("developer mode builds the server agent", () => {
       assert.equal(devAgentFile("../../etc/passwd"), null);
     } finally {
       capture.restore();
+    }
+  });
+
+  test("a commit built before the pin moved is built again, never reused", async () => {
+    const stale = path.join(process.env.DEPLO_DATA_DIR!, "agent-dev", A);
+    await mkdir(stale, { recursive: true });
+    await writeFile(
+      path.join(stale, "checksums.json"),
+      JSON.stringify({ amd64: SUM, arm64: SUM }),
+    );
+    const freemem = mock.method(os, "freemem", () => 512 << 20);
+    const logged = mock.method(console, "error", () => {});
+    const capture = captureFetch(github("main"));
+    try {
+      for (let i = 0; i < 100 && logged.mock.callCount() === 0; i++) {
+        assert.equal(await fleetAgentRelease(), null);
+        await new Promise((res) => setTimeout(res, 5));
+      }
+      assert.match(
+        String(logged.mock.calls[0]?.arguments[0]),
+        /short of free memory/,
+      );
+      assert.equal(await fleetAgentRelease(), null);
+    } finally {
+      capture.restore();
+      logged.mock.restore();
+      freemem.mock.restore();
     }
   });
 
@@ -175,7 +207,11 @@ describe("developer mode builds the server agent", () => {
   });
 
   test("boot, pages and routes share one build, so the file served is the one checksummed", async () => {
-    const out = path.join(process.env.DEPLO_DATA_DIR!, "agent-dev", A);
+    const out = path.join(
+      process.env.DEPLO_DATA_DIR!,
+      "agent-dev",
+      devAgentVersion(A),
+    );
     await mkdir(out, { recursive: true });
     await writeFile(
       path.join(out, "checksums.json"),

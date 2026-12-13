@@ -16,7 +16,6 @@ import { activities } from "../../db/schema/control-plane/activity";
 import { seedBackup, seedRun } from "../backup-test-helpers";
 import { asUser1, seedBase } from "./backups-test-helpers";
 import { runAppBackup, runBackup, runDatabaseBackup } from "./run-now";
-import { failEmptyAppBackups } from "./empty-archive";
 import { buildTar } from "../../infra/tar-test-helpers";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -172,38 +171,6 @@ test("an archive that holds the App's data is kept", async () => {
   await asUser1(() => runAppBackup("prj_1", "s3_1"));
   const [run] = await db.select().from(backupRuns);
   assert.equal(run!.status, "success");
-});
-
-test("a kept backup with an empty archive turns failed, once, and a full one stays", async () => {
-  await seedRun(db, {
-    id: "brun_empty",
-    destinationId: "s3_1",
-    targetKind: "app",
-    appId: "prj_1",
-    sizeBytes: 398,
-  });
-  agent({ running: true, archive: EMPTY });
-  assert.equal(await failEmptyAppBackups(), 1);
-  assert.equal(await failEmptyAppBackups(), 0);
-  const [run] = await db.select().from(backupRuns);
-  assert.equal(run!.status, "failed");
-  assert.match(run!.error!, /holds no file of prj_1's data/);
-  assert.equal((await said()).length, 1);
-
-  await seedRun(db, {
-    id: "brun_full",
-    destinationId: "s3_1",
-    targetKind: "app",
-    appId: "prj_1",
-    sizeBytes: 900,
-  });
-  agent({ running: true, archive: FULL });
-  assert.equal(await failEmptyAppBackups(), 0);
-  const [full] = await db
-    .select()
-    .from(backupRuns)
-    .where(eq(backupRuns.id, "brun_full"));
-  assert.equal(full!.status, "success");
 });
 
 test("a running App whose data holds no file yet is skipped, said once, with no run and no failure", async () => {

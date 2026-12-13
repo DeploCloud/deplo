@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -15,14 +16,15 @@ export function TemplateSearchField({
   onChange: (next: string) => void;
   className?: string;
 }) {
+  const t = useTranslations("templates.search");
   return (
     <div className={cn("relative", className)}>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search templates"
-        aria-label="Search templates"
+        placeholder={t("label")}
+        aria-label={t("label")}
         className="h-10 pl-9"
       />
     </div>

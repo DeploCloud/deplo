@@ -50,6 +50,7 @@ export const domains = pgTable(
       sql`coalesce(${t.pathPrefix}, '')`,
     ),
     index("domains_app_idx").on(t.appId),
+    index("domains_name_lower_idx").on(sql`lower(${t.name})`),
   ],
 );
 

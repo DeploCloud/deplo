@@ -2,6 +2,7 @@
 
 import { Bone } from "@/components/ui/skeleton";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DocsLink } from "@/components/ui/docs-link";
@@ -158,6 +159,7 @@ const StoreResults = React.memo(function StoreResults({
   placement: OverviewPlacement | null;
   onSelectCategory: (slug: string) => void;
 }) {
+  const tr = useTranslations("templates");
   const bySlug = React.useMemo(
     () => new Map(templates.map((t) => [t.slug, t])),
     [templates],
@@ -187,7 +189,7 @@ const StoreResults = React.memo(function StoreResults({
     return (
       <section className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          {filtered.length} {filtered.length === 1 ? "template" : "templates"}
+          {tr("results", { count: filtered.length })}
         </p>
         {filtered.length ? (
           <PagedGrid
@@ -199,8 +201,8 @@ const StoreResults = React.memo(function StoreResults({
         ) : (
           <EmptyState
             graphic={<NoTemplatesMatchArt />}
-            title="No templates match"
-            description="Try a different word, or pick another category."
+            title={tr("noMatch.title")}
+            description={tr("noMatch.description")}
           />
         )}
       </section>
@@ -257,7 +259,7 @@ const StoreResults = React.memo(function StoreResults({
       })}
 
       <section className="space-y-3">
-        <h2 className={titleClass.section}>Browse by category</h2>
+        <h2 className={titleClass.section}>{tr("browseByCategory")}</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {categories.map((c) => (
             <button
@@ -283,12 +285,14 @@ const StoreResults = React.memo(function StoreResults({
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-4">
           <h2 className={titleClass.section}>
-            All templates{" "}
-            <span className="font-normal text-muted-foreground">
-              {templates.length.toLocaleString("en-US")}
-            </span>
+            {tr.rich("allTemplates", {
+              count: templates.length,
+              muted: (n) => (
+                <span className="font-normal text-muted-foreground">{n}</span>
+              ),
+            })}
           </h2>
-          <span className="text-sm text-muted-foreground">A to Z</span>
+          <span className="text-sm text-muted-foreground">{tr("aToZ")}</span>
         </div>
         <PagedGrid items={sorted} first={GRID_LIMIT} card={card} />
       </section>
@@ -306,6 +310,7 @@ function PagedGrid({
   first: number;
   card: (t: StoreTemplate) => React.ReactNode;
 }) {
+  const t = useTranslations("templates");
   const [shown, setShown] = React.useState(first);
   const rest = items.length - shown;
   return (
@@ -314,7 +319,7 @@ function PagedGrid({
       {rest > 0 && (
         <div className="flex justify-center pt-1">
           <Button variant="outline" onClick={() => setShown(shown + MORE)}>
-            Show {Math.min(rest, MORE)} more
+            {t("showMore", { count: Math.min(rest, MORE) })}
           </Button>
         </div>
       )}
@@ -356,14 +361,19 @@ export function StoreHero({
   onSubmit?: () => void;
   loading?: boolean;
 }) {
+  const t = useTranslations("templates");
   return (
     <section className="space-y-2 pt-6" inert={loading || undefined}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 flex-1">
-          <h1 className="text-4xl font-semibold tracking-tight">Templates</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">
+            {t("title")}
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            <Bone loading={loading}>{count.toLocaleString("en-US")}</Bone> apps,
-            databases and services, one click each.{" "}
+            {t.rich("lead", {
+              count,
+              n: (chunks) => <Bone loading={loading}>{chunks}</Bone>,
+            })}{" "}
             <DocsLink topic="deploy.fromTemplate" />
           </p>
         </div>

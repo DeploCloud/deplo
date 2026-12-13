@@ -9,6 +9,7 @@ import {
   composeHostReach,
   composeUsesExternalMerge,
 } from "../compose-lint/host-privileges";
+import { NON_BIND_TYPES } from "../compose-lint/volumes";
 import { stackSourceDir } from "../deploy-key";
 import {
   deploImageMessage,
@@ -205,7 +206,9 @@ function writableCheckoutBind(v: unknown): string | null {
   }
   if (!isRec(v) || typeof v.source !== "string") return null;
   const source = v.source.trim();
-  const bind = v.type === "bind" || v.type == null;
+  const bind =
+    v.type == null ||
+    !(typeof v.type === "string" && NON_BIND_TYPES.has(v.type.trim()));
   const readOnly = v.read_only === true || v.read_only === "true";
   return bind && source && !/^[/~]/.test(source) && !readOnly ? source : null;
 }
@@ -215,12 +218,20 @@ const checkoutRel = (p: string) => {
   return n === "." ? "" : n.replace(/^\.\//, "").replace(/\/+$/, "");
 };
 
+export interface SwappableEnvFile {
+  service: string;
+  file: string;
+  folder: string;
+  writer: string;
+}
+
 // compose reads env_file on the server at every start: one inside a folder a container can write could become a link.
-function refuseSwappableEnvFiles(services: Rec): void {
+export function swappableEnvFile(services: Rec): SwappableEnvFile | null {
   const binds = writableSourceBinds(services);
   for (const [name, svc] of Object.entries(services)) {
-    if (!isRec(svc) || !Array.isArray(svc.env_file)) continue;
-    for (const e of svc.env_file) {
+    if (!isRec(svc) || svc.env_file == null) continue;
+    const entries = Array.isArray(svc.env_file) ? svc.env_file : [svc.env_file];
+    for (const e of entries) {
       const file = checkoutRel(isRec(e) ? String(e.path ?? "") : String(e));
       const bind = binds.find(
         (b) =>
@@ -229,12 +240,24 @@ function refuseSwappableEnvFiles(services: Rec): void {
           file.startsWith(`${b.folder}/`),
       );
       if (bind)
-        refuse(
-          `service \`${name}\` reads env_file \`${file}\` from \`./${bind.folder}\`, which service \`${bind.service}\` mounts writable, ` +
-            "so a container could swap it for a link. Mount that folder read-only (:ro), or keep the env file outside it.",
-        );
+        return {
+          service: name,
+          file,
+          folder: bind.folder,
+          writer: bind.service,
+        };
     }
   }
+  return null;
+}
+
+function refuseSwappableEnvFiles(services: Rec): void {
+  const s = swappableEnvFile(services);
+  if (s)
+    refuse(
+      `service \`${s.service}\` reads env_file \`${s.file}\` from \`./${s.folder}\`, which service \`${s.writer}\` mounts writable, ` +
+        "so a container could swap it for a link. Mount that folder read-only (:ro), or keep the env file outside it.",
+    );
 }
 
 function prepareBuild(name: string, svc: Rec): void {

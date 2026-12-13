@@ -11,7 +11,7 @@ import { memberships } from "../../db/schema/control-plane/access-control";
 import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { TEAM_A, TEAM_B } from "../identity-test-helpers";
 import { SERVER_1, seedServer } from "../app-graph-test-helpers";
-import { seedDestination, seedRun } from "../backup-test-helpers";
+import { seedBackup, seedDestination, seedRun } from "../backup-test-helpers";
 import {
   destinationRemovalImpact,
   deleteDestination,
@@ -124,11 +124,54 @@ test("retention never counts nor deletes a copied run", async () => {
       label: "main",
     },
     "s3_1",
+    null,
     1,
   );
 
   assert.deepEqual(deletes, [{ key: key("r_a"), prefix: false }]);
   assert.deepEqual(await runIds(), ["c_1", "c_2", "r_b"]);
+});
+
+test("each schedule prunes only its own runs, never another's or a manual one", async () => {
+  await seedBackup(db, {
+    id: "bk_hourly",
+    destinationId: "s3_1",
+    databaseId: "db_1",
+  });
+  await seedBackup(db, {
+    id: "bk_daily",
+    destinationId: "s3_1",
+    databaseId: "db_1",
+  });
+  await seed("h_1", "2026-02-01T01:00:00.000Z", false, {
+    backupId: "bk_hourly",
+  });
+  await seed("h_2", "2026-02-01T02:00:00.000Z", false, {
+    backupId: "bk_hourly",
+  });
+  await seed("d_1", "2026-01-01T03:00:00.000Z", false, {
+    backupId: "bk_daily",
+  });
+  await seed("m_1", "2026-01-15T00:00:00.000Z", false);
+
+  await pruneRetention(
+    TEAM_A,
+    {
+      serverId: SERVER_1,
+      kind: "database",
+      targetId: "db_1",
+      databaseId: "db_1",
+      appId: null,
+      dbType: "postgres",
+      label: "main",
+    },
+    "s3_1",
+    "bk_hourly",
+    1,
+  );
+
+  assert.deepEqual(deletes, [{ key: key("h_1"), prefix: false }]);
+  assert.deepEqual(await runIds(), ["d_1", "h_2", "m_1"]);
 });
 
 test("deleting a copied run removes its row and leaves its file", async () => {

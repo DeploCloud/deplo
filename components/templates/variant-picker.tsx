@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import {
   Select,
@@ -23,6 +24,7 @@ export function VariantPicker({
   variants: VariantOption[];
   selected: string;
 }) {
+  const t = useTranslations("templates.variant");
   const router = useRouter();
   const [, startTransition] = React.useTransition();
   const [shown, showOptimistically] = React.useOptimistic(selected);
@@ -39,8 +41,8 @@ export function VariantPicker({
         });
       }}
     >
-      <SelectTrigger aria-label="Variant" className="w-full sm:w-44">
-        <SelectValue placeholder="Choose a variant" />
+      <SelectTrigger aria-label={t("label")} className="w-full sm:w-44">
+        <SelectValue placeholder={t("placeholder")} />
       </SelectTrigger>
       <SelectContent>
         {variants.map((v) => (

@@ -1,8 +1,8 @@
 import "server-only";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 
-import { getDb } from "../db/client";
+import { getDb, type DbTx } from "../db/client";
 import {
   appPorts as appPortsTable,
   apps as appsTable,
@@ -13,8 +13,8 @@ export async function hostPortClaimed(
   serverId: string,
   port: number,
   except?: { appId?: string; databaseId?: string },
+  db: DbTx | ReturnType<typeof getDb> = getDb(),
 ): Promise<boolean> {
-  const db = getDb();
   const dbs = await db
     .select({ id: databasesTable.id })
     .from(databasesTable)
@@ -38,4 +38,11 @@ export async function hostPortClaimed(
       ),
     );
   return claimed.some((r) => r.id !== except?.appId);
+}
+
+// Taken inside the writer's transaction, so two writers on one server cannot both pass the check.
+export async function lockHostPorts(tx: DbTx, serverId: string): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${`host-ports:${serverId}`}))`,
+  );
 }

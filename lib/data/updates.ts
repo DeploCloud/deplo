@@ -1,7 +1,6 @@
 import "server-only";
 
-import { hostname } from "node:os";
-
+import { ownContainerHint } from "../infra/own-container";
 import {
   bareVersion,
   DEPLO_VERSION,
@@ -468,7 +467,7 @@ async function startNow(by: UpdateStart): Promise<DeploUpdateStarted> {
     await import("../infra/agent-client/host-ops");
   const res = await updateControlPlaneOn(
     server.id,
-    hostname(),
+    ownContainerHint(),
     /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(version) ? version : "",
     commit,
   ).catch(async (e: unknown) => {

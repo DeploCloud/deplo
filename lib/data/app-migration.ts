@@ -96,6 +96,15 @@ async function runMigration(
       serverName(deployedOn),
       serverName(to),
     ]);
+    // A build that finished on the old server: its volumes are what the next deploy copies.
+    if (deployedOn === from) {
+      emit(
+        "warn",
+        `This deploy ran on ${here}, but the app has since been moved to ${there}. ` +
+          `The next deploy on ${there} copies its data from ${here}.`,
+      );
+      return "nothing";
+    }
     emit(
       "warn",
       `This deploy ran on ${here}, but the app has since been moved to ${there}. ` +
@@ -205,6 +214,17 @@ async function runMigration(
       `${moved.missing.join(", ")} was not on ${fromName}, so nothing was copied for it. ` +
         `Its volumes there are kept, in case the app was running with data under another name.`,
     );
+
+  const now = await loadAppGraph(appId);
+  if (now?.serverId !== to || now?.migrateFromServerId !== from) {
+    if (oldStopped && now) await startStackOn(from, slug).catch(() => {});
+    await teardownOrQueue(strayEntry(app, to)).catch(() => {});
+    emit(
+      "warn",
+      `${app.name} was moved again while its data was copying, so the data on ${fromName} is kept.`,
+    );
+    return "nothing";
+  }
 
   let newUp = true;
   try {

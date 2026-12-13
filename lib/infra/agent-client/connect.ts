@@ -68,16 +68,17 @@ async function reachAgent(serverId: string): Promise<AgentConnection> {
   const stub = await connector?.(serverId);
   if (stub) return stub;
   const pin = await agentPin(serverId);
+  const repin = async () => (await agentPin(serverId)).fingerprint;
   const gate = (channel: AgentChannel) =>
     gateConnection(connectionOn(channel), pin.version, serverId);
-  const channel = await serverChannel(serverId, pin.fingerprint);
+  const channel = await serverChannel(serverId, pin.fingerprint, repin);
   try {
     return await gate(channel);
   } catch (e) {
     if (!(e instanceof AgentUnreachableError)) throw e;
   }
   // A link can die before the door hears of it; the failed Hello retired its channel, so this waits for the next link.
-  return gate(await serverChannel(serverId, pin.fingerprint));
+  return gate(await serverChannel(serverId, pin.fingerprint, repin));
 }
 
 /** For what only reads (logs, containers): a server that is not answering fails now, not after waiting for its link. */
@@ -93,7 +94,13 @@ export async function openAgent(serverId: string): Promise<AgentConnection> {
   const stub = await connector?.(serverId);
   if (stub) return stub;
   const pin = await agentPin(serverId);
-  return connectionOn(await serverChannel(serverId, pin.fingerprint));
+  return connectionOn(
+    await serverChannel(
+      serverId,
+      pin.fingerprint,
+      async () => (await agentPin(serverId)).fingerprint,
+    ),
+  );
 }
 
 // The certificate Deplo pinned when the agent called home: the identity its link must prove.

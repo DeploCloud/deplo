@@ -17,6 +17,8 @@ import {
   requireMembership,
 } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
+import { actorName } from "../members/activity-actor";
 import { requireAppCapability } from "../node-access";
 import { loadAppGraph, loadTeamApp } from "../app-graph-load";
 import {
@@ -220,6 +222,17 @@ export async function toggleBackup(
     .update(backupsTable)
     .set({ enabled })
     .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)));
+  await recordActivity(
+    "backup",
+    activityText(enabled ? "backups.resumed" : "backups.paused", {
+      name: b.name,
+    }),
+    await actorName(),
+    b.appId,
+    teamId,
+    null,
+    b.databaseId,
+  );
 }
 
 export async function updateBackup(
@@ -280,4 +293,13 @@ export async function deleteBackup(id: string): Promise<void> {
   await getDb()
     .delete(backupsTable)
     .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)));
+  await recordActivity(
+    "backup",
+    activityText("backups.deleted", { name: b.name }),
+    await actorName(),
+    b.appId,
+    teamId,
+    null,
+    b.databaseId,
+  );
 }

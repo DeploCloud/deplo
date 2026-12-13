@@ -45,6 +45,10 @@
       "lockedTitle": "No access to the console",
       "lockedDescription": "You don't have permission to open a console into this database. Ask a team admin for the “{permission}” permission."
     },
+    "logs": {
+      "lockedTitle": "No access to logs",
+      "lockedDescription": "You don't have permission to read this database's logs. Ask a team admin for the “{permission}” permission."
+    },
     "cronJobs": {
       "lockedTitle": "You cannot manage cron jobs here",
       "lockedDescription": "A cron job runs commands inside the database, so it needs both \"{cron}\" and \"{console}\". Ask a team admin."
@@ -289,6 +293,7 @@
     "title": "Delete database?",
     "description": "{name} is stopped, and all its data and every backup it has stored are permanently destroyed.",
     "consequence": "{apps} also {count, plural, one {loses its} other {lose their}} connection to it.",
+    "consequenceUnknown": "Could not check which apps are connected to it. Any connected app loses its connection too.",
     "confirm": "Delete database",
     "deleted": "Database deleted",
     "forceLabel": "Delete it from {brand} anyway",

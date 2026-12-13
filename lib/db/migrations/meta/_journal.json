@@ -2129,6 +2129,34 @@
       "when": 1796848947837,
       "tag": "0314_white_label",
       "breakpoints": true
+    },
+    {
+      "idx": 315,
+      "version": "7",
+      "when": 1797016397102,
+      "tag": "0315_drop_unused_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 316,
+      "version": "7",
+      "when": 1797115523138,
+      "tag": "0316_team_and_fk_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 317,
+      "version": "7",
+      "when": 1797117368377,
+      "tag": "0317_domains_name_lower_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 318,
+      "version": "7",
+      "when": 1797121364888,
+      "tag": "0318_drop_shared_env_team_idx",
+      "breakpoints": true
     }
   ]
 }

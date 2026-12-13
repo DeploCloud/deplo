@@ -12,7 +12,6 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import { assembleBackup } from "../data/backup-rows";
 import type { Backup } from "../types/backup";
 import { sweepOrphanedBackupArtifacts } from "../data/backups/orphan-sweep";
-import { failEmptyAppBackups } from "../data/backups/empty-archive";
 import { runScheduledBackup } from "../data/backups/run-now";
 import {
   cronMatchesInZone,
@@ -68,6 +67,7 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
   if (await instanceFrozen()) return;
   if (state.ticking) return;
   state.ticking = true;
+  let failed = false;
   try {
     // Paused after a Deplo move: the tick still moves lastTickAt on, so turning it on replays nothing.
     if (await schedulesPaused()) return;
@@ -141,14 +141,13 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
           `[backups] orphan sweep failed: ${e instanceof Error ? e.message : String(e)}`,
         );
       }
-      await failEmptyAppBackups().catch((e) =>
-        console.warn(
-          `[backups] empty archive check failed: ${e instanceof Error ? e.message : String(e)}`,
-        ),
-      );
     }
+  } catch (e) {
+    failed = true;
+    throw e;
   } finally {
-    state.lastTickAt = now;
+    // A failed tick leaves its minutes for the next one, or a blip at 03:00 skips the nightly backup.
+    if (!failed) state.lastTickAt = now;
     state.ticking = false;
   }
 }

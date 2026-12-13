@@ -9,7 +9,7 @@ export const DNS_PROVIDER_META = {
       "Creates DNS records, and can serve apps through a Cloudflare Tunnel.",
     icon: CloudflareIcon,
     brand: { bg: "#f38020", fg: "#ffffff" },
-    tokenUrl: () => cloudflareTokenUrl("Deplo DNS"),
+    tokenUrl: (brand: string) => cloudflareTokenUrl(`${brand} DNS`),
   },
 } as const;
 

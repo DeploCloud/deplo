@@ -19,6 +19,7 @@ import { seedApp, seedServer } from "./app-graph-test-helpers";
 import { nodeCapabilities } from "./node-access";
 import { listApps } from "./apps/listing";
 import { moveAppToFolder } from "./folders";
+import { moveAppToProject } from "./projects/placement";
 import type { Capability } from "../types/identity";
 
 let db: TestDb;
@@ -275,4 +276,35 @@ test("a super-user is unaffected by node grants", async () => {
     "the owner keeps their whole team set",
   );
   assert.ok(caps.includes("deploy_apps"));
+});
+
+test("moving an App in needs move_apps where it lands, not only where it was", async () => {
+  await pg.exec(
+    `insert into membership_capabilities (membership_id, capability)
+     select id, 'move_apps' from memberships where user_id = '${DEV}'`,
+  );
+  await grantProject(PRC, ["deploy_apps"]);
+  await assert.rejects(
+    () => as(DEV, () => moveAppToProject(APP_TOP, PRC)),
+    /permission/i,
+  );
+  assert.equal(
+    (await as(ADMIN, () => listApps())).find((a) => a.id === APP_TOP)
+      ?.projectId,
+    null,
+    "the App stayed at the team level",
+  );
+});
+
+test("moving an App out of a folder needs move_apps at the team level", async () => {
+  await grantFolder(FLD_PROD, ["move_apps"]);
+  await assert.rejects(
+    () => as(DEV, () => moveAppToFolder(APP_IN_PROD, null)),
+    /permission/i,
+  );
+  assert.equal(
+    (await as(ADMIN, () => listApps())).find((a) => a.id === APP_IN_PROD)
+      ?.folderId,
+    FLD_PROD,
+  );
 });

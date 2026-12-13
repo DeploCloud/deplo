@@ -52,9 +52,9 @@ export async function register(): Promise<void> {
   }
   // Early, so servers relink while the jobs below make their first calls (ADR-0040).
   try {
-    const { startAgentLinkListener } =
+    const { keepAgentLinkListenerUp } =
       await import("@/lib/infra/agent-link/listener");
-    await startAgentLinkListener();
+    await keepAgentLinkListenerUp();
   } catch (e) {
     console.error("[deplo] agent link listener could not start:", e);
   }
@@ -323,6 +323,9 @@ export async function register(): Promise<void> {
         ),
         import("@/lib/auto-updates/scheduler").then(
           ({ releaseAutoUpdateLease }) => releaseAutoUpdateLease(),
+        ),
+        import("@/lib/notify/maintenance").then(({ releaseMaintenanceLease }) =>
+          releaseMaintenanceLease(),
         ),
         import("@/lib/data/migration-runner/run-loop").then(
           ({ releaseMigrationRunnerLease }) => releaseMigrationRunnerLease(),

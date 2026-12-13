@@ -72,6 +72,7 @@
     "composeMissing": "Paste the compose file this App runs.",
     "composeFilePath": "The compose file must be a path inside the repository, like docker-compose.yml or deploy/compose.yaml",
     "dataNotCopied": "{app}'s data did not come across from its migration - copy it again, or choose \"Deploy anyway\" on its page, before moving it.",
+    "moveWhileBusy": "{app} is busy with a deploy, a data copy or a restore. Wait until it finishes, then move it to the other server.",
     "portTaken": "Port {port} is already published on {server}. Change it under Ports first, or pick another server.",
     "thatServer": "that server",
     "moveDeployFailed": "The move was saved, but starting the initial deploy on the new server failed ({error}). Trigger a production deploy to complete the move and migrate the data."
@@ -86,7 +87,8 @@
     "deploVariable": "Service `{service}` takes its image name from a variable, so {brand} cannot tell whether it is one of the images {brand} builds for apps (under `deplo/`). Write the image name out; a variable in the tag is fine.",
     "externalMerge": "`{key}` merges configuration from another file, which {brand} can't inspect before it deploys - it could pull in host access or another team's hostname past the checks here. Inline what you need into this compose file instead.",
     "reservedName": "`{name}` is a name {brand}'s own infrastructure answers to, and the proxy resolves it from inside your network - two containers claiming one name split the traffic between them. Rename the service, or its `hostname:` if that is what this names.",
-    "hostnameFromVariable": "`hostname` on service `{service}` is filled in from a variable, so {brand} cannot tell which name that container answers to on its network. Write the value in the compose file."
+    "hostnameFromVariable": "`hostname` on service `{service}` is filled in from a variable, so {brand} cannot tell which name that container answers to on its network. Write the value in the compose file.",
+    "swappableEnvFile": "Service `{service}` reads its env file `{file}` from `./{folder}`, which service `{writer}` can write to, so a container could swap that file for a link to a secret on the server. Mount that folder read-only (`:ro`), or keep the env file outside it."
   },
   "composeArgs": {
     "tooMany": "That is {count} arguments - {max} is the most a bring-up can take.",

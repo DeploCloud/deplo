@@ -283,6 +283,7 @@ beforeEach(async () => {
       alerts: ["security_update_available"],
     }),
   );
+  await db.delete(activities);
   workloads = [
     wl({ projectId: "prj_web" }),
     wl({ projectId: "prj_idle", running: false }),

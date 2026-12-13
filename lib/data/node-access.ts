@@ -526,6 +526,25 @@ export async function appCapabilitiesForTeam(
   return out;
 }
 
+/** appCapabilitiesForTeam for a named member, outside their own request. */
+export async function memberAppCapabilities(
+  userId: string,
+  teamId: string,
+  apps: AppPlacement[],
+): Promise<Map<string, Capability[]>> {
+  const out = new Map<string, Capability[]>();
+  if (apps.length === 0) return out;
+  const index = await buildIndex(
+    userId,
+    teamId,
+    await storedInstanceAdmin(userId),
+  );
+  if (!index) return out;
+  for (const app of apps)
+    out.set(app.id, resolveFrom(index, { kind: "app", ...app }));
+  return out;
+}
+
 export async function requireNodeCapability(
   node: NodeRef,
   cap: Capability,

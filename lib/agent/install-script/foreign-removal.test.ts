@@ -203,3 +203,30 @@ foreign_remove`,
     assert.ok(left.includes("AAAAmine"), "nobody else's key is touched");
   });
 }
+
+test("a kept path with a space in it survives the platform directory's removal", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-keep-"));
+  const platform = join(dir, "platform");
+  await bash(
+    `mkdir -p "${platform}/files/my app" "${platform}/files/other" && touch "${platform}/files/my app/data" "${platform}/top"`,
+  );
+  const fns = (
+    await Promise.all(
+      ["remove_platform_dir", "remove_platform_dir_below"].map((n) =>
+        shellFn("install.sh", n),
+      ),
+    )
+  ).join("\n");
+  await bash(`set -euo pipefail
+docker() { :; }; warn() { :; }
+${fns}
+remove_platform_dir "${platform}" "${platform}/files/my app"`);
+  const left = await bash(`cd "${platform}" && find . | sort`);
+  await rm(dir, { recursive: true, force: true });
+  assert.deepEqual(left.trim().split("\n"), [
+    ".",
+    "./files",
+    "./files/my app",
+    "./files/my app/data",
+  ]);
+});

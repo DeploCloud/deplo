@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { toStoreTemplate } from "@/components/templates/template-card";
@@ -8,7 +9,10 @@ import { placementFromSearchParams } from "@/lib/overview-links";
 import { getStorefront, listCatalog } from "@/lib/templates/catalog";
 import { CatalogOfflineArt } from "@/components/art/team";
 
-export const metadata = { title: "Templates" };
+export async function generateMetadata() {
+  const t = await getTranslations("templates");
+  return { title: t("title") };
+}
 
 export default async function TemplatesPage(
   props: PageProps<"/[team]/templates">,
@@ -24,14 +28,15 @@ export default async function TemplatesPage(
     listCatalog().catch(() => null),
     getStorefront(),
   ]);
+  const t = await getTranslations("templates");
   if (!templates)
     return (
       <div className="space-y-6">
-        <PageHeader title="Templates" docs="deploy.fromTemplate" />
+        <PageHeader title={t("title")} docs="deploy.fromTemplate" />
         <EmptyState
           graphic={<CatalogOfflineArt />}
-          title="The template catalog is unreachable"
-          description="Deplo could not reach the template service. Check this server's internet access and try again."
+          title={t("offline.title")}
+          description={t("offline.description")}
         />
       </div>
     );

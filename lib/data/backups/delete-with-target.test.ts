@@ -12,12 +12,13 @@ import { TEAM_A } from "../identity-test-helpers";
 import { seedRun } from "../backup-test-helpers";
 import { deleteApp } from "../apps/delete";
 import { deleteDatabase } from "../databases/lifecycle";
-import { seedBase, USER_DELETER } from "./backups-test-helpers";
+import { asUser1, seedBase, USER_DELETER } from "./backups-test-helpers";
 import { deleteAllBackupArtifacts } from "./artifact-delete";
 
 let db: TestDb;
 let pg: PGlite;
 let deleted: string[] = [];
+let teardownFails = false;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -43,6 +44,10 @@ before(async () => {
                   capabilities: ["backup", "backup-store", "backup-encrypt-s3"],
                 };
               if (prop === "listInstances") return [];
+              if (prop === "destroyStack" && teardownFails)
+                return { ok: false, error: "device busy" };
+              if (prop === "reroute" && teardownFails)
+                return { ok: false, error: "device busy" };
               return { ok: true, error: "" };
             };
           },
@@ -60,6 +65,7 @@ after(async () => {
 beforeEach(async () => {
   await seedBase(db, pg);
   deleted = [];
+  teardownFails = false;
   await seedRun(db, {
     id: "r_app",
     destinationId: "s3_1",
@@ -82,10 +88,26 @@ test("deleting an app takes its backups with it, without delete_backups", async 
   assert.deepEqual(await runIds(), ["r_db"]);
 });
 
+test("a deleted target's backup files are deleted through another server", async () => {
+  await pg.query(`delete from databases where id = 'db_1'`);
+  await asUser1(() =>
+    deleteAllBackupArtifacts({ kind: "database", targetId: "db_1" }),
+  );
+  assert.deepEqual(deleted, ["deplo/team_a/database/t/r_db.gz"]);
+  assert.deepEqual(await runIds(), ["r_app"]);
+});
+
 test("deleting a database takes its backups with it, without delete_backups", async () => {
   await asDeleter(() => deleteDatabase("db_1"));
   assert.deepEqual(deleted, ["deplo/team_a/database/t/r_db.gz"]);
   assert.deepEqual(await runIds(), ["r_app"]);
+});
+
+test("a database its server could not remove keeps its backups", async () => {
+  teardownFails = true;
+  await assert.rejects(asDeleter(() => deleteDatabase("db_1")));
+  assert.deepEqual(deleted, []);
+  assert.deepEqual(await runIds(), ["r_app", "r_db"]);
 });
 
 test("the same member cannot wipe a LIVE target's backups", async () => {

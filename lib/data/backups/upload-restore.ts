@@ -11,6 +11,7 @@ import { openUploadRestore } from "../backup-transport";
 import { SNIFF_HEAD_BYTES, sniffArtifact } from "../../backups/artifact-sniff";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { hasPendingLock, holdKeyedLock } from "../keyed-mutex";
+import { assertNotAlreadyBackingUp } from "./execute-backup";
 import { requireBackupCapability } from "./target-access";
 import { resolveTarget, type ResolvedTarget } from "./target-descriptor";
 import type { RestoreEvent } from "../../agent/gen/index.deplo.agent.v1";
@@ -47,8 +48,15 @@ export async function prepareUploadRestore(input: {
   const lifecycleKey = appId ? `app-lifecycle:${appId}` : input.targetId;
   if (hasPendingLock(lifecycleKey))
     throw userError("backups.restore.busy", { kind: input.kind });
+  await assertNotAlreadyBackingUp(teamId, input.targetId);
   uploadRestoresInFlight.add(lockKey);
-  const release = await holdKeyedLock(lifecycleKey);
+  const releaseLifecycle = await holdKeyedLock(lifecycleKey);
+  // Held so a backup of the same target refuses to start until it is done.
+  const releaseRestore = await holdKeyedLock(`restore:${input.targetId}`);
+  const release = () => {
+    releaseRestore();
+    releaseLifecycle();
+  };
 
   let opened: Awaited<ReturnType<typeof openUploadRestore>> | null = null;
   let target: ResolvedTarget;

@@ -48,7 +48,10 @@ export function VersionCombobox({
     setLoading(true);
     load()
       .then((list) => setItems(Array.isArray(list) ? list : []))
-      .catch(() => {})
+      // The next focus tries again.
+      .catch(() => {
+        loadedRef.current = false;
+      })
       .finally(() => setLoading(false));
   }, [load]);
 

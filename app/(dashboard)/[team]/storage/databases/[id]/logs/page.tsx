@@ -3,6 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { getDatabaseLogsInfo } from "@/lib/data/database-console";
 import { DatabaseLogs } from "@/components/storage/database-logs";
+import { hasCapability } from "@/lib/membership";
+import { EmptyState } from "@/components/shared/empty-state";
+import { DbLogsLockedArt } from "@/components/art/access";
 import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 
 export async function generateMetadata() {
@@ -16,6 +19,21 @@ export default async function DatabaseLogsPage(
   const { id } = await props.params;
   const db = await getDatabase(id);
   if (!db) notFound();
+
+  if (!(await hasCapability("view_logs"))) {
+    const t = await getTranslations("databases.pages.logs");
+    const tp = await getTranslations("permissions.caps");
+    return (
+      <EmptyState
+        graphic={<DbLogsLockedArt />}
+        title={t("lockedTitle")}
+        docs="roles.floorCeiling"
+        description={t("lockedDescription", {
+          permission: tp("view_logs.label"),
+        })}
+      />
+    );
+  }
 
   const info = await getDatabaseLogsInfo(id);
 

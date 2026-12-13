@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -42,6 +43,7 @@ export function TemplatesNewMenu({
   canDeploy: boolean;
   placement: OverviewPlacement | null;
 }) {
+  const t = useTranslations("templates.newMenu");
   const [linkOpen, setLinkOpen] = React.useState(false);
   return (
     <>
@@ -49,7 +51,7 @@ export function TemplatesNewMenu({
         <DropdownMenuTrigger asChild>
           <Button variant="secondary">
             <Plus />
-            New
+            {t("new")}
             <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
@@ -59,12 +61,12 @@ export function TemplatesNewMenu({
               <DropdownMenuItem asChild>
                 <Link href={newAppHref(placement, { source: "compose" })}>
                   <FileCode2 />
-                  Compose file
+                  {t("compose")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setLinkOpen(true)}>
                 <Link2 />
-                Compose file from a link
+                {t("composeLink")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
@@ -72,7 +74,7 @@ export function TemplatesNewMenu({
           <DropdownMenuItem asChild>
             <a href={SUBMIT_URL} target="_blank" rel="noreferrer noopener">
               <GitHubIcon className="size-4" />
-              Submit a template
+              {t("submit")}
               <ArrowUpRight className="ml-auto text-muted-foreground" />
             </a>
           </DropdownMenuItem>
@@ -97,6 +99,8 @@ function ComposeLinkDialog({
   onOpenChange: (open: boolean) => void;
   placement: OverviewPlacement | null;
 }) {
+  const t = useTranslations("templates.composeLink");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [url, setUrl] = React.useState("");
   const [bad, setBad] = React.useState(false);
@@ -122,14 +126,11 @@ function ComposeLinkDialog({
       <DialogContent>
         <form noValidate className="grid gap-4" onSubmit={onSubmit}>
           <DialogHeader>
-            <DialogTitle>Deploy a compose file from a link</DialogTitle>
-            <DialogDescription>
-              The new-app wizard opens with it, so you can read it before it
-              runs.
-            </DialogDescription>
+            <DialogTitle>{t("title")}</DialogTitle>
+            <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            <Label htmlFor="compose-link">Link</Label>
+            <Label htmlFor="compose-link">{t("label")}</Label>
             <Input
               id="compose-link"
               type="url"
@@ -144,7 +145,7 @@ function ComposeLinkDialog({
             />
             {bad && (
               <p role="alert" className="text-xs text-destructive">
-                That is not an https link to a compose file.
+                {t("invalid")}
               </p>
             )}
           </div>
@@ -154,10 +155,10 @@ function ComposeLinkDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!url.trim()}>
-              Continue
+              {tc("continue")}
             </Button>
           </DialogFooter>
         </form>

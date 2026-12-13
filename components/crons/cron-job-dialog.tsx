@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Plus, Trash2 } from "lucide-react";
 
 import {
   Accordion,
@@ -23,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
+import { EnvRowsEditor, type EnvRow } from "@/components/env/env-rows-editor";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import {
   Select,
@@ -57,11 +57,6 @@ const UPDATE = /* GraphQL */ `
     }
   }
 `;
-
-interface EnvRow {
-  key: string;
-  value: string;
-}
 
 function browserZone(): string {
   try {
@@ -461,69 +456,19 @@ export function CronJobDialog({
                     <FieldLabel info={t("variablesInfo")} docs="env.overview">
                       {t("variables")}
                     </FieldLabel>
-                    {env.map((row, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        <Input
-                          value={row.key}
-                          onChange={(e) => {
-                            setEnvTouched(true);
-                            setEnv((rows) =>
-                              rows.map((r, j) =>
-                                j === i ? { ...r, key: e.target.value } : r,
-                              ),
-                            );
-                          }}
-                          placeholder="API_KEY"
-                          className="font-mono text-sm"
-                        />
-                        <Input
-                          value={row.value}
-                          onChange={(e) => {
-                            setEnvTouched(true);
-                            setEnv((rows) =>
-                              rows.map((r, j) =>
-                                j === i ? { ...r, value: e.target.value } : r,
-                              ),
-                            );
-                          }}
-                          placeholder={
-                            storedKeys.has(row.key)
-                              ? t("unchanged")
-                              : t("value")
-                          }
-                          type="password"
-                          className="font-mono text-sm"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={
-                            row.key
-                              ? t("removeNamed", { name: row.key })
-                              : t("removeVariable")
-                          }
-                          onClick={() => {
-                            setEnvTouched(true);
-                            setEnv((rows) => rows.filter((_, j) => j !== i));
-                          }}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </div>
-                    ))}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
+                    <EnvRowsEditor
+                      rows={env.length ? env : [{ key: "", value: "" }]}
+                      onChange={(rows) => {
                         setEnvTouched(true);
-                        setEnv((rows) => [...rows, { key: "", value: "" }]);
+                        setEnv(rows);
                       }}
-                    >
-                      <Plus className="size-4" />
-                      {t("addVariable")}
-                    </Button>
+                      keyPlaceholder="API_KEY"
+                      masked
+                      valuePlaceholder={(r) =>
+                        storedKeys.has(r.key) ? t("unchanged") : t("value")
+                      }
+                      autoFocus={false}
+                    />
                     {job && envTouched && (
                       <p className="mt-1 text-xs text-muted-foreground">
                         {t("blankKeeps")}

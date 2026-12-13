@@ -1,0 +1,1 @@
+DROP INDEX "shared_env_vars_team_idx";

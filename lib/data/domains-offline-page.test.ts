@@ -74,6 +74,9 @@ test("the port a visitor connected on is not part of the hostname", async () => 
 
 test("a preview address is served here too, though no domain row holds it", async () => {
   assert.equal((await answer("web-pr-7.previews.acme.com")).status, 503);
+  assert.equal((await answer("previews.acme.com")).status, 503);
+  // Only a whole label matches: a name that merely ends the same way is not under the base.
+  assert.equal((await answer("evilpreviews.acme.com")).status, 404);
 });
 
 test("an address nothing here claims still answers 404, and says so", async () => {

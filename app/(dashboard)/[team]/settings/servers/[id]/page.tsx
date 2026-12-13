@@ -36,7 +36,10 @@ export async function generateMetadata(
   props: PageProps<"/[team]/settings/servers/[id]">,
 ) {
   const { id } = await props.params;
-  const server = await getServerById(id).catch(() => null);
+  // Same gate as the page: only an instance admin may learn the name.
+  const server = (await isInstanceAdmin())
+    ? await getServerById(id).catch(() => null)
+    : null;
   const t = await getTranslations("servers.detail");
   return {
     title: server

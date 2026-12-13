@@ -19,6 +19,15 @@ test("volumeSource extracts the source of each volume entry form", () => {
   );
 });
 
+test("composeHasHostBindMount: an interpolated type cannot hide a bind of .. or ~", () => {
+  for (const source of ["..", "~"]) {
+    const yaml = `services:\n  x:\n    image: alpine\n    volumes:\n      - type: "\${T:-bind}"\n        source: "${source}"\n        target: /loot\n`;
+    assert.equal(composeHasHostBindMount(yaml), true, `not caught: ${source}`);
+  }
+  const named = `services:\n  x:\n    image: alpine\n    volumes:\n      - type: volume\n        source: data\n        target: /data\n`;
+  assert.equal(composeHasHostBindMount(named), false);
+});
+
 test("isHostBindSource: absolute and escaping sources are host binds", () => {
   assert.equal(isHostBindSource("/data"), true);
   assert.equal(isHostBindSource("/etc/passwd"), true);

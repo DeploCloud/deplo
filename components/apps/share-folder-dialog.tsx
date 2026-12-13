@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { usePersonSearch } from "@/components/shared/use-person-search";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AnimatedHeight } from "@/components/shared/animated-height";
@@ -95,10 +96,24 @@ export function ShareFolderDialog({
   const [grantable, setGrantable] = React.useState<Capability[]>([]);
   const [loading, setLoading] = React.useState(true);
 
-  const [query, setQuery] = React.useState("");
-  const [candidates, setCandidates] = React.useState<ShareCandidate[]>([]);
-  const [searching, setSearching] = React.useState(false);
   const [picked, setPicked] = React.useState<ShareCandidate | null>(null);
+  const searchCandidates = React.useCallback(
+    (query: string) =>
+      gqlAction<{ folderShareCandidates: ShareCandidate[] }, ShareCandidate[]>(
+        CANDIDATES_QUERY,
+        { folderId, query },
+        (d) => d.folderShareCandidates,
+      ),
+    [folderId],
+  );
+  const {
+    query,
+    setQuery,
+    results: candidates,
+    searching,
+    error,
+    reset: resetSearch,
+  } = usePersonSearch(open && !picked, searchCandidates);
   const [caps, setCaps] = React.useState<Set<Capability>>(() => new Set());
 
   const togglableCaps = React.useMemo(
@@ -132,37 +147,8 @@ export function ShareFolderDialog({
     if (open) reload();
   }, [open, reload]);
 
-  React.useEffect(() => {
-    if (!open || picked) return;
-    const q = query.trim();
-    let cancelled = false;
-    const t = setTimeout(
-      async () => {
-        if (!cancelled) setSearching(true);
-        const res = await gqlAction<
-          { folderShareCandidates: ShareCandidate[] },
-          ShareCandidate[]
-        >(
-          CANDIDATES_QUERY,
-          { folderId, query: q },
-          (d) => d.folderShareCandidates,
-        );
-        if (!cancelled) {
-          setCandidates(res.ok && res.data ? res.data : []);
-          setSearching(false);
-        }
-      },
-      q ? 200 : 0,
-    );
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-  }, [query, picked, open, folderId]);
-
   function resetAddFlow() {
-    setQuery("");
-    setCandidates([]);
+    resetSearch();
     setPicked(null);
     setCaps(new Set());
   }
@@ -389,7 +375,12 @@ export function ShareFolderDialog({
                         ))}
                       </div>
                     )}
-                    {!searching && candidates.length === 0 && (
+                    {!searching && error && (
+                      <p className="px-1 py-2 text-sm text-destructive">
+                        {error}
+                      </p>
+                    )}
+                    {!searching && !error && candidates.length === 0 && (
                       <p className="px-1 py-2 text-sm text-muted-foreground">
                         {query.trim() ? t("noMatch") : t("noneLeft")}
                       </p>

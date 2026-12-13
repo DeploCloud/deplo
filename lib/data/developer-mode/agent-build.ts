@@ -94,7 +94,7 @@ export async function fleetAgentVersion(): Promise<string> {
 /** Where a binary of the agent this Deplo built lives, for the route servers download it from. */
 export function devAgentFile(file: string): string | null {
   if (!state.built?.release || !SERVED.test(file)) return null;
-  return path.join(agentDir(), state.built.sha, file);
+  return path.join(agentDir(), devAgentVersion(state.built.sha), file);
 }
 
 async function buildNewest(branch: string): Promise<void> {
@@ -115,7 +115,8 @@ async function buildNewest(branch: string): Promise<void> {
     throw new Error(
       "servers download a server agent Deplo built only over https, and this Deplo has no https address",
     );
-  const out = path.join(agentDir(), newest.sha);
+  // Keyed by version, not commit: a new pin must not reuse a binary stamped with the old one.
+  const out = path.join(agentDir(), devAgentVersion(newest.sha));
   const sums =
     (await readFile(path.join(out, "checksums.json"), "utf8")
       .then((t) => JSON.parse(t) as Record<Arch, string>)

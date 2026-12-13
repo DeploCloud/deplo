@@ -193,3 +193,48 @@ test("a repository stack's service that runs its own build follows the build's n
   assert.equal(doc.services.web.build?.tags, undefined);
   assert.equal(doc.services.worker.image, "deplo/shop-web:abc123");
 });
+
+test("an image ID, an image volume and a docker-image context reach deplo/ too", () => {
+  assert.equal(deploImageClaim("3f2a"), "deplo");
+  assert.equal(deploImageClaim("sha256:3f2a9c0d"), "deplo");
+  assert.equal(deploImageClaim("cafe:1.2"), null);
+  const svc = (extra: Record<string, unknown>) => ({
+    a: { image: "alpine", ...extra },
+  });
+  assert.equal(
+    serviceDeploImage(
+      svc({
+        volumes: [{ type: "image", source: "deplo/shop/web", target: "/x" }],
+      }),
+    )?.image,
+    "deplo/shop/web",
+  );
+  assert.equal(
+    serviceDeploImage(
+      svc({
+        build: {
+          context: ".",
+          additional_contexts: { v: "docker-image://deplo/shop/web" },
+        },
+      }),
+    )?.image,
+    "deplo/shop/web",
+  );
+  assert.equal(
+    serviceDeploImage(
+      svc({
+        build: {
+          context: ".",
+          additional_contexts: ["v=docker-image://deplo/shop/web"],
+        },
+      }),
+    )?.image,
+    "deplo/shop/web",
+  );
+  assert.equal(
+    serviceDeploImage(
+      svc({ volumes: [{ type: "image", source: "nginx:1.27", target: "/x" }] }),
+    ),
+    null,
+  );
+});

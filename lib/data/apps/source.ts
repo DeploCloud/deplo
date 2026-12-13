@@ -31,6 +31,7 @@ import { teardownOrQueue } from "../teardown-queue";
 import { dropAppWebhook, syncAppWebhook } from "../git-connections";
 import { loadAppGraph, loadDomainsForApp } from "../app-graph-load";
 import { assertNotMigrating } from "../migration-guard";
+import { hasPendingLock } from "../keyed-mutex";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
@@ -164,6 +165,9 @@ async function applyAppSource(
   if (current && moving) {
     if (current.dataCopyError && !current.migrateFromServerId)
       throw userError("apps.source.dataNotCopied", { app: current.name });
+    // A build, a copy or a restore holds it: moving now would tear down what that work still reads.
+    if (hasPendingLock(`app-lifecycle:${id}`))
+      throw userError("apps.source.moveWhileBusy", { app: current.name });
     if (input.source !== "compose") {
       const claimed = await getDb()
         .select({ published: appPortsTable.published })

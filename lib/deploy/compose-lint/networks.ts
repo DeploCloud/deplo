@@ -33,6 +33,36 @@ export function serviceClaimedNames(name: string, svc: unknown): string[] {
   return out;
 }
 
+// compose merges a same-file `extends` first, so an inherited hostname claims a name exactly like a written one.
+export function inheritExtendedHostnames(
+  services: Record<string, unknown>,
+): void {
+  const rec = (v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? (v as Record<string, unknown>)
+      : null;
+  const hostOf = (name: string, seen: Set<string>): unknown => {
+    const svc = rec(services[name]);
+    if (!svc || seen.has(name)) return undefined;
+    seen.add(name);
+    if (svc.hostname != null) return svc.hostname;
+    const ext = svc.extends;
+    const base =
+      typeof ext === "string"
+        ? ext
+        : rec(ext)?.file == null
+          ? rec(ext)?.service
+          : null;
+    return typeof base === "string" ? hostOf(base, seen) : undefined;
+  };
+  for (const [name, raw] of Object.entries(services)) {
+    const svc = rec(raw);
+    if (!svc || svc.hostname != null || svc.extends == null) continue;
+    const host = hostOf(name, new Set());
+    if (host != null) svc.hostname = host;
+  }
+}
+
 export function composeClaimedNames(composeYaml: string): string[] {
   const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(
     composeYaml,
@@ -135,6 +165,7 @@ export function composeClaimsReservedName(composeYaml: string): string | null {
   if (!services || typeof services !== "object" || Array.isArray(services))
     return null;
   const shared = sharedNetworkKeys(doc ?? {});
+  inheritExtendedHostnames(services);
   for (const [name, raw] of Object.entries(services)) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
     if (!joinsSharedNetwork(raw as Record<string, unknown>, shared)) continue;

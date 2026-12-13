@@ -103,6 +103,7 @@
     "stopped": "Build parado",
     "alreadyFinished": "Este build já terminou",
     "lines": "{count, plural, one {# linha} other {# linhas}}",
+    "hiddenLines": "{count, plural, one {# linha anterior não aparece} other {# linhas anteriores não aparecem}} aqui. Baixe o log para ler tudo.",
     "live": "Ao vivo",
     "stop": "Parar o build",
     "copy": "Copiar logs",

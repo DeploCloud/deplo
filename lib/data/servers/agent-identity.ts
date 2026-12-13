@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, isNotNull, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -104,6 +104,19 @@ export async function dropNextCert(
       and(
         eq(serversTable.id, serverId),
         eq(serversTable.agentNextCertFingerprint, fingerprint),
+      ),
+    );
+}
+
+// The agent linked on its current key, so it never installed the staged one.
+export async function clearNextCert(serverId: string): Promise<void> {
+  await getDb()
+    .update(serversTable)
+    .set({ agentNextCertPem: null, agentNextCertFingerprint: null })
+    .where(
+      and(
+        eq(serversTable.id, serverId),
+        isNotNull(serversTable.agentNextCertFingerprint),
       ),
     );
 }
