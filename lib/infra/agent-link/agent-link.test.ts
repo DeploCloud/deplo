@@ -23,7 +23,10 @@ import { removeServer } from "../../data/servers/removal";
 import { runWithIdentity } from "../../auth/request-context";
 import type { HelloResponse } from "../../agent/gen/index.deplo.agent.v1";
 import { mintBootstrap } from "../../agent/bootstrap";
-import { renewAgentCertIfDue } from "../../agent/cert-renewal";
+import {
+  __resetCopyLockoutForTest,
+  renewAgentCertIfDue,
+} from "../../agent/cert-renewal";
 import { certFingerprint, issueAgentServerCert } from "../../agent/pki";
 import { AGENT_VERSION } from "../../version";
 import { connectAgent, openAgent } from "../agent-client/connect";
@@ -88,6 +91,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   __setCopyAlertForTest();
+  __resetCopyLockoutForTest();
   await stopAgentLinkListener();
   dropAgentChannel(SERVER);
   await agent.stop();
@@ -235,10 +239,13 @@ test("a call to a server whose agent links in rides the link", async () => {
 
 test("two links with one identity arriving together: one is admitted, the other refused as a copy", async () => {
   captureAlerts();
+  const old = agent.fingerprint;
   const [a, b] = await Promise.all([agent.link(door), agent.link(door)]);
   assert.equal(await Promise.race([a.closed, b.closed]), LINK_CLOSE.copied);
   const states = [await stillOpen(a), await stillOpen(b)];
   assert.equal(states.filter((s) => s === "open").length, 1);
+  // The copy's rotation ends here, or the next test would ride it.
+  await eventually(() => agent.fingerprint !== old, 5_000);
 });
 
 test("a second link with the same identity is refused while the first answers, and the alert fires", async () => {
