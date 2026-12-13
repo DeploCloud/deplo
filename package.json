@@ -2,7 +2,7 @@
   "name": "deplo",
   "version": "0.9.0",
   "deplo": {
-    "agent": "0.6.0",
+    "agent": "0.6.1",
     "agentMin": "0.5.5",
     "updateStop": false,
     "requiresStop": "0.6.0",
