@@ -165,7 +165,9 @@ export function ImageInput({
         const json = await res.json();
         setExistence((json.status as Existence) ?? "unknown");
         onPortRef.current?.(typeof json.port === "number" ? json.port : null);
-      } catch {}
+      } catch {
+        if (!controller.signal.aborted) setExistence("unknown");
+      }
     }
     validate();
     return () => controller.abort();
