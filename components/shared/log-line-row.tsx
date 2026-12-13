@@ -143,7 +143,7 @@ export const LogRow = memo(function LogRow({
   return (
     <div
       className={cn(
-        "group relative flex items-start gap-3 rounded-md py-px pr-1.5 pl-3 log-row",
+        "group relative flex items-start gap-3 rounded-md py-px ps-3 pe-1.5 log-row",
         "transition-colors",
         zebra && "bg-terminal-stripe",
         LEVEL_ROW_CLASS[level] ?? "hover:bg-surface",
@@ -152,7 +152,7 @@ export const LogRow = memo(function LogRow({
       <span
         aria-hidden
         className={cn(
-          "absolute inset-y-0 left-0.5 w-0.5 rounded-full",
+          "absolute inset-y-0 start-0.5 w-0.5 rounded-full",
           LEVEL_BAR_CLASS[level] ?? "bg-transparent",
         )}
       />
@@ -223,7 +223,7 @@ export function LogLinesSkeleton() {
     <div aria-hidden className="h-full space-y-0.5 overflow-hidden">
       {SKELETON_ROWS.map((width, i) => (
         <Pulse key={i} delay={(i % SKELETON_WIDTHS.length) * 90}>
-          <div className="flex items-start gap-3 py-px pr-1.5 pl-3">
+          <div className="flex items-start gap-3 py-px ps-3 pe-1.5">
             <span className="h-[var(--log-fs)] w-[calc(var(--log-fs)*4)] shrink-0 rounded bg-zinc-800" />
             <span className={cn(CHIP, "shrink-0 rounded bg-zinc-800")} />
             <span

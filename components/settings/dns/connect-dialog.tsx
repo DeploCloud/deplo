@@ -32,6 +32,7 @@ import {
 } from "./provider-mark";
 import { TeamAccess, type DnsTeam } from "./team-access";
 import { Spinner } from "@/components/ui/spinner";
+import { useBrand } from "@/components/brand/brand-provider";
 
 const PROVIDERS = Object.keys(DNS_PROVIDER_META) as DnsProviderId[];
 
@@ -70,6 +71,7 @@ export function ConnectDnsDialog({
     }
   }
   const meta = DNS_PROVIDER_META[provider];
+  const brand = useBrand();
   const ready =
     zone.trim() !== "" && token.trim() !== "" && selected.length > 0;
 
@@ -216,7 +218,7 @@ export function ConnectDnsDialog({
             <p className="mt-1 text-xs text-muted-foreground">
               {t(`providers.${provider}.tokenHint`)}{" "}
               <a
-                href={meta.tokenUrl()}
+                href={meta.tokenUrl(brand.name)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-2 hover:text-foreground"

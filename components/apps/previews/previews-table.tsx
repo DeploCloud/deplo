@@ -119,6 +119,7 @@ export function PreviewsTable({
   maxActive: number;
 }) {
   const t = useTranslations("deployments.previews");
+  const tTable = useTranslations("deployments.table");
   const f = useFormats();
   const router = useRouter();
   const [, startTransition] = React.useTransition();
@@ -332,6 +333,7 @@ export function PreviewsTable({
                           size="icon"
                           variant="ghost"
                           className={hideOnPhone}
+                          aria-label={t("openTip")}
                         >
                           <a href={openUrl} target="_blank" rel="noreferrer">
                             <ExternalLink className="size-4" />
@@ -347,6 +349,7 @@ export function PreviewsTable({
                         size="icon"
                         variant="ghost"
                         className={hideOnPhone}
+                        aria-label={t("logsTip")}
                       >
                         <Link href={logsHref}>
                           <Logs className="size-4" />
@@ -357,7 +360,11 @@ export function PreviewsTable({
                   {canDeploy && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button size="icon" variant="ghost">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={tTable("moreActions")}
+                        >
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
