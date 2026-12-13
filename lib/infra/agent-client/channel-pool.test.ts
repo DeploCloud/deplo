@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { connectivityState } from "@grpc/grpc-js";
 
@@ -8,6 +8,7 @@ import type {
 } from "../../agent/gen/index.deplo.agent.v1";
 import {
   admitLink,
+  doorClosed,
   doorOpened,
   linkEnded,
   linkGeneration,
@@ -15,6 +16,9 @@ import {
 } from "../agent-link/registry";
 import { serverChannel } from "./channel-pool";
 import { AgentOfflineError } from "./errors";
+
+// The registry outlives this file in its worker: an open door makes every later file read servers as offline.
+afterEach(() => doorClosed());
 
 // A dead leader and a dead member cost Deplo 10 s per call each, in turn: it adopted the next leader after 80 s.
 
