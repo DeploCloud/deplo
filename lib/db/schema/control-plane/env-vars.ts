@@ -118,10 +118,7 @@ export const sharedEnvVars = pgTable(
     createdAt: isoTimestamptz("created_at").notNull(),
     updatedAt: isoTimestamptz("updated_at").notNull(),
   },
-  (t) => [
-    index("shared_env_vars_team_idx").on(t.teamId),
-    index("shared_env_vars_team_key_idx").on(t.teamId, t.key),
-  ],
+  (t) => [index("shared_env_vars_team_key_idx").on(t.teamId, t.key)],
 );
 
 export const sharedEnvVarTargets = pgTable(
