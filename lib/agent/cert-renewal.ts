@@ -7,7 +7,7 @@ import { eq, isNotNull } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { connectAgent } from "../infra/agent-client/connect";
-import { repinAgentLink } from "../infra/agent-link/registry";
+import { currentLink, repinAgentLink } from "../infra/agent-link/registry";
 import { dispatchServerAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
 import { signAgentCsr } from "./pki";
@@ -156,6 +156,8 @@ export async function sweepExpiringAgentCerts(): Promise<void> {
     .from(serversTable)
     .where(isNotNull(serversTable.agentCertPem));
   for (const s of rows) {
+    // Off its link it cannot rotate, and the door rotates it as it links: nothing to alert.
+    if (!currentLink(s.id)) continue;
     try {
       const r = await renewAgentCertIfDue(s.id);
       if (r.renewed || r.reason.startsWith("waiting for"))
