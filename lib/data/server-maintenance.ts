@@ -1,7 +1,6 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
-import { hostname } from "node:os";
 
 import type { AppStatus } from "../types/app";
 
@@ -9,6 +8,7 @@ import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { isDeploHostServer } from "../deploy/domains";
+import { ownContainerHint } from "../infra/own-container";
 import { recordActivity } from "./activity";
 import { isPausedForMove } from "./deplo-move/source-guard";
 import { assertNotMigrationSource, requireAdminServer } from "./servers/roster";
@@ -52,7 +52,7 @@ export async function serverHostInfo(id: string): Promise<ServerHostInfo> {
 
   const { fetchHostInfo } = await import("../infra/agent-client/host-ops");
   const info = await fetchHostInfo(id, {
-    controlPlaneHint: controlPlaneHint(),
+    controlPlaneHint: ownContainerHint(),
   });
   return toHostInfo(info);
 }
@@ -71,7 +71,7 @@ export async function setServerTimezone(
 
   const { setHostTimezone } = await import("../infra/agent-client/host-ops");
   const info = await setHostTimezone(id, tz, {
-    controlPlaneHint: controlPlaneHint(),
+    controlPlaneHint: ownContainerHint(),
   });
   await recordActivity(
     "server",
@@ -233,7 +233,7 @@ export async function restartDeploPanel(id: string): Promise<void> {
 
   const { restartControlPlaneOn } =
     await import("../infra/agent-client/host-ops");
-  const res = await restartControlPlaneOn(id, controlPlaneHint());
+  const res = await restartControlPlaneOn(id, ownContainerHint());
   if (!res.ok)
     throw res.error
       ? new Error(res.error)
@@ -245,10 +245,6 @@ export async function restartDeploPanel(id: string): Promise<void> {
     null,
     teamId,
   );
-}
-
-function controlPlaneHint(): string {
-  return hostname();
 }
 
 function toHostInfo(info: {
