@@ -92,7 +92,7 @@ test("the transcript's trace never expands a secret argument", async () => {
     .replaceAll("\r\n", "\n")
     .split("\n");
   const execs = lines.flatMap((l, i) =>
-    /^\s*exec .*ORIG_ARGS/.test(l) ? [i] : [],
+    /^\s*(?:\w+="[^"]*" )?exec .*(?:ORIG|RERUN)_ARGS/.test(l) ? [i] : [],
   );
   assert.equal(execs.length, 2);
   for (const i of execs)
