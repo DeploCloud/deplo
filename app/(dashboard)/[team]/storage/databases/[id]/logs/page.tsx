@@ -5,7 +5,7 @@ import { getDatabaseLogsInfo } from "@/lib/data/database-console";
 import { DatabaseLogs } from "@/components/storage/database-logs";
 import { hasCapability } from "@/lib/membership";
 import { EmptyState } from "@/components/shared/empty-state";
-import { AppLogsLockedArt } from "@/components/art/access";
+import { DbLogsLockedArt } from "@/components/art/access";
 import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 
 export async function generateMetadata() {
@@ -25,7 +25,7 @@ export default async function DatabaseLogsPage(
     const tp = await getTranslations("permissions.caps");
     return (
       <EmptyState
-        graphic={<AppLogsLockedArt />}
+        graphic={<DbLogsLockedArt />}
         title={t("lockedTitle")}
         docs="roles.floorCeiling"
         description={t("lockedDescription", {
