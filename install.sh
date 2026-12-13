@@ -345,6 +345,7 @@ usage() {
   printf '   --ipv4 | --ipv6  serve on this kind of address (default: IPv4 when there is one)\n'
   printf '   --owner-email <e>     create the owner account with a temporary password\n'
   printf '   --owner-password <p>  that password; the owner replaces it at first sign-in\n'
+  printf '                         (DEPLO_OWNER_PASSWORD keeps it out of the process list)\n'
   printf '   --yes            take every default\n'
   printf '   --force          continue even if the preflight failed\n'
   printf '   --plain          ASCII output, no colour, no spinners\n'
@@ -366,7 +367,7 @@ ASSUME_YES=false
 FORCE=false
 WANT_HELP=false
 OWNER_EMAIL=""
-OWNER_PASSWORD=""
+OWNER_PASSWORD="${DEPLO_OWNER_PASSWORD:-}"
 IP_FAMILY="${DEPLO_IP_FAMILY:-}"
 # The background half of a takeover, run by deplo-takeover.service: same script,
 # same steps, and at the end it waits for the dashboard instead of a person.
@@ -400,10 +401,11 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# The transcript records the arguments, never the password among them.
-LOG_ARGS=(); prev=""
+# The transcript records the arguments, never the password among them; a re-run gets it from the environment.
+LOG_ARGS=(); RERUN_ARGS=(); prev=""
 for a in ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"}; do
   if [ "$prev" = --owner-password ]; then LOG_ARGS+=("<hidden>"); else LOG_ARGS+=("$a"); fi
+  [ "$prev" = --owner-password ] || [ "$a" = --owner-password ] || RERUN_ARGS+=("$a")
   prev="$a"
 done
 ui_init ${LOG_ARGS[@]+"${LOG_ARGS[@]}"}
@@ -1289,8 +1291,8 @@ if [ "$(id -u)" -ne 0 ]; then
   # is nothing to hand sudo, so that case falls through to the message below.
   if command -v sudo >/dev/null 2>&1 && [ -f "${BASH_SOURCE[0]:-}" ]; then
     step "Not running as root - re-running through sudo"
-    trace_off                    # the arguments may hold --owner-password
-    exec sudo -E bash "${BASH_SOURCE[0]}" ${ORIG_ARGS[@]+"${ORIG_ARGS[@]}"}
+    trace_off
+    DEPLO_OWNER_PASSWORD="$OWNER_PASSWORD" exec sudo -E bash "${BASH_SOURCE[0]}" ${RERUN_ARGS[@]+"${RERUN_ARGS[@]}"}
   fi
   ui_title "Deplo Installer"
   err "Deplo installs system services, so this has to run as root."

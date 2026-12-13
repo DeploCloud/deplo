@@ -54,6 +54,12 @@ test("--owner-email and --owner-password create the owner, the password kept off
     /\[ "\$prev" = --owner-password \]; then LOG_ARGS\+=\("<hidden>"\)/,
   );
   assert.match(script, /^ui_init \$\{LOG_ARGS\[@\]/m);
+  // From the environment it never reaches the process list, and the sudo re-run carries it there too.
+  assert.match(script, /^OWNER_PASSWORD="\$\{DEPLO_OWNER_PASSWORD:-\}"$/m);
+  assert.match(
+    script,
+    /DEPLO_OWNER_PASSWORD="\$OWNER_PASSWORD" exec sudo -E bash "\$\{BASH_SOURCE\[0\]\}" \$\{RERUN_ARGS\[@\]/,
+  );
   // On stdin to the bundled tool, with the trace off around it.
   assert.match(
     script,
@@ -63,7 +69,7 @@ test("--owner-email and --owner-password create the owner, the password kept off
     if (line.includes("$OWNER_PASSWORD") && !line.includes("printf '%s'"))
       assert.match(
         line,
-        /-n "\$OWNER_PASSWORD"|-z "\$OWNER_PASSWORD"|#OWNER_PASSWORD/,
+        /-n "\$OWNER_PASSWORD"|-z "\$OWNER_PASSWORD"|#OWNER_PASSWORD|DEPLO_OWNER_PASSWORD="\$OWNER_PASSWORD" exec/,
       );
 });
 
