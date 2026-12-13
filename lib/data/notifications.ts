@@ -263,7 +263,7 @@ export async function saveNotificationChannel(
   await recordActivity(
     "integration",
     activityText(prev ? "notifications.updated" : "notifications.created", {
-      name: row.name,
+      name: row.name || row.kind,
     }),
     await actorName(),
     null,
@@ -298,11 +298,14 @@ export async function deleteNotificationChannel(id: string): Promise<void> {
     .returning({
       id: notificationChannels.id,
       name: notificationChannels.name,
+      kind: notificationChannels.kind,
     });
   if (gone.length === 0) throw userError("integrations.notifications.notFound");
   await recordActivity(
     "integration",
-    activityText("notifications.deleted", { name: gone[0]!.name }),
+    activityText("notifications.deleted", {
+      name: gone[0]!.name || gone[0]!.kind,
+    }),
     await actorName(),
     null,
     teamId,

@@ -176,6 +176,12 @@ test("deleting a channel takes its alert rows with it", async () => {
     ).rows.map((r) => r.message_key),
     ["notifications.created", "notifications.created", "notifications.deleted"],
   );
+  const [unnamed] = (
+    await pg.query<{ message: string }>(
+      `select message from activities where message_key = 'notifications.created' limit 1`,
+    )
+  ).rows;
+  assert.equal(unnamed?.message, "Added notification channel discord");
   const rows = await db.select().from(notificationAlerts);
   assert.equal(rows.length, ALL_ALERTS.length);
   assert.ok(
