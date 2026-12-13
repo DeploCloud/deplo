@@ -45,6 +45,10 @@
       "lockedTitle": "Sem acesso ao console",
       "lockedDescription": "Você não tem permissão para abrir um console neste banco de dados. Peça a um administrador da equipe a permissão “{permission}”."
     },
+    "logs": {
+      "lockedTitle": "Sem acesso aos logs",
+      "lockedDescription": "Você não tem permissão para ler os logs deste banco de dados. Peça a um administrador da equipe a permissão “{permission}”."
+    },
     "cronJobs": {
       "lockedTitle": "Você não pode gerenciar cron jobs aqui",
       "lockedDescription": "Um cron job executa comandos dentro do banco de dados, então precisa de “{cron}” e “{console}”. Peça a um administrador da equipe."

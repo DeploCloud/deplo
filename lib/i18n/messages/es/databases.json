@@ -45,6 +45,10 @@
       "lockedTitle": "Sin acceso a la consola",
       "lockedDescription": "No tienes permiso para abrir una consola en esta base de datos. Pide a un administrador del equipo el permiso “{permission}”."
     },
+    "logs": {
+      "lockedTitle": "Sin acceso a los logs",
+      "lockedDescription": "No tienes permiso para leer los logs de esta base de datos. Pide a un administrador del equipo el permiso “{permission}”."
+    },
     "cronJobs": {
       "lockedTitle": "No puedes gestionar cron jobs aquí",
       "lockedDescription": "Un cron job ejecuta comandos dentro de la base de datos, así que necesita \"{cron}\" y \"{console}\". Pide ayuda a un administrador del equipo."

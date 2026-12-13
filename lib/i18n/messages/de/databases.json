@@ -45,6 +45,10 @@
       "lockedTitle": "Kein Zugriff auf die Konsole",
       "lockedDescription": "Du darfst keine Konsole in dieser Datenbank öffnen. Bitte einen Team-Admin um die Berechtigung „{permission}“."
     },
+    "logs": {
+      "lockedTitle": "Kein Zugriff auf Logs",
+      "lockedDescription": "Du darfst die Logs dieser Datenbank nicht lesen. Bitte einen Team-Admin um die Berechtigung „{permission}“."
+    },
     "cronJobs": {
       "lockedTitle": "Du kannst hier keine Cronjobs verwalten",
       "lockedDescription": "Ein Cronjob führt Befehle in der Datenbank aus, daher braucht er „{cron}“ und „{console}“. Frag einen Team-Admin."
