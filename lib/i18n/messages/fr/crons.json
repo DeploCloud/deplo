@@ -108,9 +108,6 @@
     "variablesInfo": "Uniquement pour cette tâche, en plus de celles déjà définies. Les valeurs sont en écriture seule : on peut les remplacer, jamais les relire.",
     "unchanged": "Inchangé",
     "value": "valeur",
-    "removeVariable": "Retirer la variable",
-    "removeNamed": "Retirer {name}",
-    "addVariable": "Ajouter une variable",
     "blankKeeps": "Une variable enregistrée laissée vide garde sa valeur. Retirez une ligne pour la supprimer.",
     "create": "Créer"
   },

@@ -108,9 +108,6 @@
     "variablesInfo": "Solo para este job, además de las que ya hay. Los valores son de solo escritura: se pueden reemplazar, nunca volver a leer.",
     "unchanged": "Sin cambios",
     "value": "valor",
-    "removeVariable": "Quitar variable",
-    "removeNamed": "Quitar {name}",
-    "addVariable": "Añadir variable",
     "blankKeeps": "Una variable guardada que dejes vacía conserva su valor. Quita una fila para eliminarla.",
     "create": "Crear"
   },

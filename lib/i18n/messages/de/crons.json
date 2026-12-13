@@ -108,9 +108,6 @@
     "variablesInfo": "Nur für diesen Job, zusätzlich zu den bereits gesetzten. Werte lassen sich nur schreiben: ersetzen ja, wieder auslesen nie.",
     "unchanged": "Unverändert",
     "value": "Wert",
-    "removeVariable": "Variable entfernen",
-    "removeNamed": "{name} entfernen",
-    "addVariable": "Variable hinzufügen",
     "blankKeeps": "Eine gespeicherte Variable, die leer bleibt, behält ihren Wert. Entferne eine Zeile, um sie zu löschen.",
     "create": "Erstellen"
   },

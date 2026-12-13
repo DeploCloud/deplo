@@ -108,9 +108,6 @@
     "variablesInfo": "Só para este job, além das que já existem. Os valores são só de escrita: podem ser substituídos, nunca lidos de volta.",
     "unchanged": "Sem alteração",
     "value": "valor",
-    "removeVariable": "Remover variável",
-    "removeNamed": "Remover {name}",
-    "addVariable": "Adicionar variável",
     "blankKeeps": "Uma variável salva deixada em branco mantém o valor. Remova uma linha para tirá-la.",
     "create": "Criar"
   },

@@ -108,9 +108,6 @@
     "variablesInfo": "Set only for this job, on top of the ones already set. Values are write-only: they can be replaced, never read back.",
     "unchanged": "Unchanged",
     "value": "value",
-    "removeVariable": "Remove variable",
-    "removeNamed": "Remove {name}",
-    "addVariable": "Add variable",
     "blankKeeps": "A stored variable left blank keeps its value. Remove a row to drop it.",
     "create": "Create"
   },

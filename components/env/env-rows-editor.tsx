@@ -39,6 +39,9 @@ export function EnvRowsEditor({
   keyDisabled = false,
   valueReadOnly = false,
   notes = false,
+  masked = false,
+  valuePlaceholder,
+  autoFocus = true,
 }: {
   rows: EnvRow[];
   onChange: (rows: EnvRow[]) => void;
@@ -47,6 +50,10 @@ export function EnvRowsEditor({
   keyDisabled?: boolean;
   valueReadOnly?: boolean;
   notes?: boolean;
+  /** Write-only values: typed as passwords. */
+  masked?: boolean;
+  valuePlaceholder?: (row: EnvRow) => string;
+  autoFocus?: boolean;
 }) {
   const t = useTranslations("env");
   const tc = useTranslations("common");
@@ -113,7 +120,7 @@ export function EnvRowsEditor({
                 onPaste={(e) => onPaste(i, e)}
                 placeholder={keyPlaceholder}
                 aria-invalid={bad}
-                autoFocus={i === 0 && !keyDisabled}
+                autoFocus={autoFocus && i === 0 && !keyDisabled}
                 disabled={keyDisabled}
                 className={cn(
                   "h-8 border-0 bg-transparent px-1.5 font-mono text-xs shadow-none focus-visible:ring-1 focus-visible:ring-offset-0",
@@ -123,9 +130,14 @@ export function EnvRowsEditor({
               <Input
                 value={r.value}
                 onChange={(e) => setRow(i, { value: e.target.value })}
-                placeholder={t("rowsEditor.valuePlaceholder")}
+                placeholder={
+                  valuePlaceholder?.(r) ?? t("rowsEditor.valuePlaceholder")
+                }
+                type={masked ? "password" : undefined}
                 readOnly={valueReadOnly}
-                autoFocus={i === 0 && keyDisabled && !valueReadOnly}
+                autoFocus={
+                  autoFocus && i === 0 && keyDisabled && !valueReadOnly
+                }
                 className={cn(
                   "h-8 border-0 bg-transparent px-1.5 font-mono text-xs shadow-none focus-visible:ring-1 focus-visible:ring-offset-0",
                   valueReadOnly && "text-muted-foreground",

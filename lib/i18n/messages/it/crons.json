@@ -108,9 +108,6 @@
     "variablesInfo": "Valgono solo per questo job, in aggiunta a quelle già impostate. I valori si scrivono e basta: si possono sostituire, mai rileggere.",
     "unchanged": "Invariato",
     "value": "valore",
-    "removeVariable": "Rimuovi variabile",
-    "removeNamed": "Rimuovi {name}",
-    "addVariable": "Aggiungi variabile",
     "blankKeeps": "Una variabile salvata lasciata vuota tiene il suo valore. Rimuovi una riga per toglierla.",
     "create": "Crea"
   },
