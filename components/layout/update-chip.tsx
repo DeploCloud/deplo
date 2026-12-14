@@ -152,11 +152,11 @@ function AvailableChip({
           </Button>
           {update.target && (
             <Button size="sm" onClick={startUpdate} disabled={loading}>
-              <Spinner
-                icon={CircleFadingArrowUp}
-                spinning={loading}
-                className="size-4"
-              />
+              {loading ? (
+                <Spinner className="size-4" />
+              ) : (
+                <CircleFadingArrowUp className="size-4" />
+              )}
               {tu("update")}
             </Button>
           )}
