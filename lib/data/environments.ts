@@ -37,17 +37,17 @@ const SEED: {
   isDefault: boolean;
 }[] = [
   {
-    name: "Development",
-    slug: "development",
-    kind: "development",
-    isDefault: false,
-  },
-  { name: "Preview", slug: "preview", kind: "preview", isDefault: false },
-  {
     name: "Production",
     slug: "production",
     kind: "production",
     isDefault: true,
+  },
+  { name: "Preview", slug: "preview", kind: "preview", isDefault: false },
+  {
+    name: "Development",
+    slug: "development",
+    kind: "development",
+    isDefault: false,
   },
 ];
 

@@ -260,18 +260,18 @@ test("deleteProject re-parents its apps (and legacy folders) to the top level (n
   });
 });
 
-test("createProject seeds Development / Preview / Production (Production is default)", async () => {
+test("createProject seeds Production / Preview / Development (Production is default)", async () => {
   await asOwner(async () => {
     const p = await createProject("Seeded");
     const envs = await listEnvironmentsForProject(p.id);
     assert.deepEqual(
       envs.map((e) => e.name),
-      ["Development", "Preview", "Production"],
+      ["Production", "Preview", "Development"],
       "three defaults, in order",
     );
     assert.deepEqual(
       envs.map((e) => e.kind),
-      ["development", "preview", "production"],
+      ["production", "preview", "development"],
     );
     const def = envs.filter((e) => e.isDefault);
     assert.equal(def.length, 1);
