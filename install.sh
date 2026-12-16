@@ -2502,24 +2502,26 @@ services:
       - NODE_ENV=production
       - DEPLO_DATA_DIR=/data
       - DEPLO_SECRET=\${DEPLO_SECRET}
-      - DEPLO_PUBLIC_URL=$PUBLIC_URL
-      - DEPLO_SERVER_IP=$SERVER_IP
+      # Quoted: an IPv6 address can end in "::", and an unquoted list item that ends
+      # in ":" is a YAML mapping, which compose rejects (environment.[n]: unexpected type).
+      - "DEPLO_PUBLIC_URL=$PUBLIC_URL"
+      - "DEPLO_SERVER_IP=$SERVER_IP"
       # Both kinds, so the panel can move its apps' generated addresses between them.
-      - DEPLO_SERVER_IPV4=$SERVER_IPV4
-      - DEPLO_SERVER_IPV6=$SERVER_IPV6
+      - "DEPLO_SERVER_IPV4=$SERVER_IPV4"
+      - "DEPLO_SERVER_IPV6=$SERVER_IPV6"
       - DEPLO_HOST_BOOTSTRAP_TOKEN=\${DEPLO_HOST_BOOTSTRAP_TOKEN}
       - DEPLO_SETUP_KEY=\${DEPLO_SETUP_KEY}
-      - DEPLO_HOST_NAME=$HOST_NAME
+      - "DEPLO_HOST_NAME=$HOST_NAME"
       # The host port the line above publishes the panel on. The panel cannot see
       # its own port map, and it needs it to hand this machine's own agent an
       # address that works before the proxy's ports are Deplo's.
-      - DEPLO_PANEL_PORT=$PANEL_PORT
+      - "DEPLO_PANEL_PORT=$PANEL_PORT"
       # And the host port it publishes the agent link on, which this machine's own
       # agent links to over loopback.
-      - DEPLO_LINK_PORT=$LINK_PORT
+      - "DEPLO_LINK_PORT=$LINK_PORT"
       # Empty on an ordinary install. The panel seeds its takeover state from
       # this once, then owns it - so the cutover clearing it changes nothing.
-      - DEPLO_TAKEOVER=$TAKEOVER
+      - "DEPLO_TAKEOVER=$TAKEOVER"
       - DEPLO_DATABASE_URL=postgres://deplo:\${DEPLO_DB_PASSWORD}@postgres:5432/deplo
       - DEPLO_ACME_EMAIL=\${ACME_EMAIL}
       # off: whoever runs this install manages Deplo's updates, so the panel never installs one itself.
