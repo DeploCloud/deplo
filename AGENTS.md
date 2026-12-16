@@ -9,8 +9,6 @@ on the deeper docs it links (this file points; it does not restate them).
   served at <https://deplo.build/docs>. Never add a user-facing page here.
 - **Maintainers keep the other half of this brief private** (decisions, glossary, runbooks). When
   `../deplo-internal/agents/brief.md` exists beside this checkout, read it before writing code.
-- **Server clusters live on the `cluster` branch.** `canary` and `main` carry none of it: work
-  on clusters there, and merge `canary` into it.
 
 **Every count in this file is a snapshot of a moving tree** (46 Capabilities, 130 tables, 163 MCP
 tools, 43 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
