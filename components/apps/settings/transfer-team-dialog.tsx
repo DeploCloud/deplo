@@ -49,7 +49,6 @@ type TransferDatabase = {
 type TransferInfo = {
   appName: string;
   serverName: string;
-  homeLabel: string | null;
   sharedVarCount: number;
   backupCount: number;
   githubConnected: boolean;
@@ -67,7 +66,6 @@ const INFO_QUERY = /* GraphQL */ `
     appTransferInfo(appId: $appId) {
       appName
       serverName
-      homeLabel
       sharedVarCount
       backupCount
       githubConnected
@@ -130,7 +128,9 @@ export function TransferTeamDialog({
   // Whether each database goes too, and the name typed to confirm it.
   const [choices, setChoices] = React.useState<Record<string, boolean>>({});
   const [typed, setTyped] = React.useState<Record<string, string>>({});
+  const [confirming, setConfirming] = React.useState(false);
   const selectId = React.useId();
+  const databasesId = React.useId();
 
   const handleOpenChange = (v: boolean) => {
     if (!v) {
@@ -139,6 +139,7 @@ export function TransferTeamDialog({
       setTeamId("");
       setChoices({});
       setTyped({});
+      setConfirming(false);
     }
     setOpen(v);
     onOpenChange?.(v);
@@ -216,156 +217,166 @@ export function TransferTeamDialog({
       ),
   ];
 
+  const changes = !info
+    ? []
+    : [
+        info.sharedVarCount > 0 &&
+          t("sharedVars", { count: info.sharedVarCount }),
+        backupCount > 0 && t("backups", { count: backupCount }),
+        cronCount > 0 && t("crons", { count: cronCount }),
+        (info.peopleLosingAccess > 0 || info.tokensLosingAccess > 0) &&
+          t("losingAccess", {
+            who: f.list(
+              [
+                info.peopleLosingAccess > 0 &&
+                  t("people", { count: info.peopleLosingAccess }),
+                info.tokensLosingAccess > 0 &&
+                  t("tokens", { count: info.tokensLosingAccess }),
+              ].filter((x): x is string => Boolean(x)),
+            ),
+          }),
+        target &&
+          (info.gitConnectionLabel ||
+            (info.githubConnected && !target.githubFollows)) &&
+          t("repositoryLost", { team: target.name }),
+      ].filter((x): x is string => Boolean(x));
+
   return (
     <ConfirmAction
       trigger={trigger}
       open={open}
       onOpenChange={handleOpenChange}
-      title={t("title", { name: appName })}
-      description={t.rich("description", {
-        strong: (chunks) => <strong>{chunks}</strong>,
-      })}
-      consequence={cost.join(" ")}
-      confirmLabel={t("confirm")}
-      confirmText={appName}
-      confirmDisabled={
-        !target || blocked || going.some((d) => typed[d.id] !== d.name)
+      title={
+        confirming && target
+          ? t("titleTo", { name: appName, team: target.name })
+          : t("title", { name: appName })
       }
+      description={
+        confirming ? (
+          <>
+            {info?.running && t("restarts")}{" "}
+            {t.rich("handBack", {
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
+          </>
+        ) : (
+          t("description")
+        )
+      }
+      consequence={confirming ? cost.join(" ") : undefined}
+      confirmLabel={t("confirm")}
+      confirmText={confirming ? appName : undefined}
+      confirmDisabled={
+        !target ||
+        blocked ||
+        (confirming && going.some((d) => typed[d.id] !== d.name))
+      }
+      onContinue={confirming ? undefined : () => setConfirming(true)}
+      onBack={confirming ? () => setConfirming(false) : undefined}
       successMessage={t("success")}
       extra={
-        <div className="grid gap-3">
-          {loading && (
-            <div className="grid gap-2">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-9 w-full" />
-            </div>
-          )}
-
-          {failed && (
-            <p className="text-sm text-muted-foreground">{t("loadFailed")}</p>
-          )}
-
-          {info && info.targets.length === 0 && (
-            <p className="rounded-xl border border-border p-3 text-sm text-muted-foreground">
-              {t("noTargets")}
-            </p>
-          )}
-
-          {info && info.targets.length > 0 && (
-            <div className="space-y-2">
-              <FieldLabel
-                htmlFor={selectId}
-                info={t("destinationInfo")}
-                docs="team.transfers"
-              >
-                {t("destination")}
-              </FieldLabel>
-              <Select value={teamId} onValueChange={setTeamId}>
-                <SelectTrigger id={selectId} className="w-full">
-                  <SelectValue placeholder={t("pickTeam")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {info.targets.map((x) => (
-                    <SelectItem key={x.id} value={x.id}>
-                      <span className="flex items-center gap-2">
-                        <TeamAvatar
-                          name={x.name}
-                          avatarUrl={x.avatarUrl}
-                          size="sm"
-                        />
-                        {x.name}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {target &&
-            !blocked &&
-            databases.map((d) => (
-              <DatabaseToo
+        confirming ? (
+          <>
+            {changes.length > 0 && (
+              <ul className="grid gap-1.5 rounded-xl border border-border p-3 text-xs text-balance text-muted-foreground">
+                {changes.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            )}
+            {going.map((d) => (
+              <TypeToConfirm
                 key={d.id}
-                database={d}
-                refusal={refusal(d)}
-                checked={going.includes(d)}
-                onCheckedChange={(v) =>
-                  setChoices((c) => ({ ...c, [d.id]: v }))
-                }
-                typed={typed[d.id] ?? ""}
-                onTyped={(v) => setTyped((c) => ({ ...c, [d.id]: v }))}
+                text={d.name}
+                value={typed[d.id] ?? ""}
+                onChange={(v) => setTyped((c) => ({ ...c, [d.id]: v }))}
               />
             ))}
+          </>
+        ) : (
+          <>
+            {loading && (
+              <div className="grid gap-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-9 w-full" />
+              </div>
+            )}
 
-          {info && target && (
-            <ul className="grid gap-1.5 rounded-xl border border-border p-3 text-xs text-balance text-muted-foreground">
-              {blocked ? (
-                <li className="text-destructive">
-                  {t("blocked", {
-                    team: target.name,
-                    server: info.serverName,
-                  })}
-                </li>
-              ) : (
-                <>
-                  {info.homeLabel && (
-                    <li>
-                      {t("leavesHome", {
-                        home: info.homeLabel,
-                        team: target.name,
-                      })}
-                    </li>
-                  )}
-                  {info.sharedVarCount > 0 && (
-                    <li>{t("sharedVars", { count: info.sharedVarCount })}</li>
-                  )}
-                  {backupCount > 0 && (
-                    <li>{t("backups", { count: backupCount })}</li>
-                  )}
-                  {cronCount > 0 && <li>{t("crons", { count: cronCount })}</li>}
-                  {(info.peopleLosingAccess > 0 ||
-                    info.tokensLosingAccess > 0) && (
-                    <li>
-                      {t("losingAccess", {
-                        who: f.list(
-                          [
-                            info.peopleLosingAccess > 0 &&
-                              t("people", { count: info.peopleLosingAccess }),
-                            info.tokensLosingAccess > 0 &&
-                              t("tokens", { count: info.tokensLosingAccess }),
-                          ].filter((x): x is string => Boolean(x)),
-                        ),
-                      })}
-                    </li>
-                  )}
-                  {info.githubConnected &&
-                    (target.githubFollows ? (
-                      <li>{t("githubFollows", { team: target.name })}</li>
-                    ) : (
-                      <li>{t("githubLost", { team: target.name })}</li>
+            {failed && (
+              <p className="text-sm text-muted-foreground">{t("loadFailed")}</p>
+            )}
+
+            {info && info.targets.length === 0 && (
+              <p className="rounded-xl border border-border p-3 text-sm text-muted-foreground">
+                {t("noTargets")}
+              </p>
+            )}
+
+            {info && info.targets.length > 0 && (
+              <div className="space-y-2">
+                <FieldLabel
+                  htmlFor={selectId}
+                  info={t("destinationInfo")}
+                  docs="team.transfers"
+                >
+                  {t("destination")}
+                </FieldLabel>
+                <Select value={teamId} onValueChange={setTeamId}>
+                  <SelectTrigger id={selectId} className="w-full">
+                    <SelectValue placeholder={t("pickTeam")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {info.targets.map((x) => (
+                      <SelectItem key={x.id} value={x.id}>
+                        <span className="flex items-center gap-2">
+                          <TeamAvatar
+                            name={x.name}
+                            avatarUrl={x.avatarUrl}
+                            size="sm"
+                          />
+                          {x.name}
+                        </span>
+                      </SelectItem>
                     ))}
-                  {info.gitConnectionLabel && (
-                    <li>
-                      {t("gitConnectionLost", {
-                        connection: info.gitConnectionLabel,
-                        team: target.name,
-                      })}
-                    </li>
-                  )}
-                  <li>
-                    {info.running
-                      ? t("restarts", {
-                          team: target.name,
-                          server: info.serverName,
-                        })
-                      : t("staysStopped", { server: info.serverName })}
-                  </li>
-                </>
-              )}
-            </ul>
-          )}
-        </div>
+                  </SelectContent>
+                </Select>
+                {info && target && blocked && (
+                  <p className="text-xs text-balance text-destructive">
+                    {t("blocked", {
+                      team: target.name,
+                      server: info.serverName,
+                    })}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {target && !blocked && databases.length > 0 && (
+              <div className="space-y-2">
+                <Label id={databasesId}>
+                  {t("databasesToo", { count: databases.length })}
+                </Label>
+                <div
+                  role="group"
+                  aria-labelledby={databasesId}
+                  className="divide-y divide-border rounded-xl border border-border"
+                >
+                  {databases.map((d) => (
+                    <DatabaseToo
+                      key={d.id}
+                      database={d}
+                      refusal={refusal(d)}
+                      checked={going.includes(d)}
+                      onCheckedChange={(v) =>
+                        setChoices((c) => ({ ...c, [d.id]: v }))
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )
       }
       onConfirm={async () => {
         const res = await gqlAction(
@@ -387,59 +398,46 @@ export function TransferTeamDialog({
   );
 }
 
-// A database the app uses: it goes along or stays, and going takes its own typed confirmation.
 function DatabaseToo({
   database,
   refusal,
   checked,
   onCheckedChange,
-  typed,
-  onTyped,
 }: {
   database: TransferDatabase;
   refusal: string | null;
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
-  typed: string;
-  onTyped: (v: string) => void;
 }) {
   const t = useTranslations("appSettings.transfer");
   const f = useFormats();
   const id = React.useId();
+  const note =
+    refusal ??
+    (database.alsoUsedBy.length > 0 &&
+      t("databaseShared", {
+        apps: f.list(database.alsoUsedBy),
+        count: database.alsoUsedBy.length,
+      }));
   return (
-    <div className="divide-y divide-border rounded-xl border border-border">
-      <div className="flex items-center gap-3 p-3">
-        <DatabaseLogo type={database.type} logo={database.logo} size={28} />
-        <div className="min-w-0 flex-1">
-          <Label htmlFor={id} className="block leading-snug break-words">
-            {t("databaseToo", { name: database.name })}
-          </Label>
-          <p className="mt-1 text-xs text-balance text-muted-foreground">
-            {refusal ??
-              (database.alsoUsedBy.length > 0
-                ? t("databaseShared", {
-                    apps: f.list(database.alsoUsedBy),
-                    count: database.alsoUsedBy.length,
-                  })
-                : t("databaseOnlyThis"))}
+    <div className="flex items-center gap-3 p-3">
+      <DatabaseLogo type={database.type} logo={database.logo} size={28} />
+      <div className="min-w-0 flex-1">
+        <Label htmlFor={id} className="block leading-snug break-words">
+          {database.name}
+        </Label>
+        {note && (
+          <p className="mt-0.5 text-xs text-balance text-muted-foreground">
+            {note}
           </p>
-        </div>
-        <Switch
-          id={id}
-          checked={checked}
-          onCheckedChange={onCheckedChange}
-          disabled={refusal !== null}
-        />
+        )}
       </div>
-      {checked && (
-        <div className="p-3">
-          <TypeToConfirm
-            text={database.name}
-            value={typed}
-            onChange={onTyped}
-          />
-        </div>
-      )}
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        disabled={refusal !== null}
+      />
     </div>
   );
 }

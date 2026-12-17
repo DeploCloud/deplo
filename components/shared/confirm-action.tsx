@@ -36,6 +36,8 @@ export function ConfirmAction({
   confirmDisabled = false,
   optimistic = false,
   extra,
+  onContinue,
+  onBack,
   onConfirm,
 }: {
   trigger?: React.ReactNode;
@@ -51,11 +53,17 @@ export function ConfirmAction({
   confirmDisabled?: boolean;
   optimistic?: boolean;
   extra?: React.ReactNode;
+  /** A first step: submitting moves on instead of confirming. */
+  onContinue?: () => void;
+  /** The step after it: Back takes the place of Cancel. */
+  onBack?: () => void;
   onConfirm: () => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations("shared.confirm");
   const tc = useTranslations("common");
-  const confirmLabel = confirmLabelProp ?? t("confirm");
+  const confirmLabel = onContinue
+    ? tc("continue")
+    : (confirmLabelProp ?? t("confirm"));
   const [internalOpen, setInternalOpen] = React.useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : internalOpen;
@@ -70,6 +78,12 @@ export function ConfirmAction({
 
   const typedOk = !confirmText || typed === confirmText;
 
+  const formRef = React.useRef<HTMLFormElement>(null);
+  const second = Boolean(onBack);
+  React.useEffect(() => {
+    if (second) formRef.current?.querySelector("input")?.focus();
+  }, [second]);
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     e.stopPropagation();
@@ -78,6 +92,7 @@ export function ConfirmAction({
 
   function handleConfirm() {
     if (!typedOk || confirmDisabled) return;
+    if (onContinue) return onContinue();
     if (optimistic) {
       setOpen(false);
       void onConfirm()
@@ -112,7 +127,7 @@ export function ConfirmAction({
             {description}
           </DialogDescription>
         </DialogHeader>
-        <form className="grid gap-4" onSubmit={onSubmit}>
+        <form ref={formRef} className="grid gap-4" onSubmit={onSubmit}>
           {consequence && <ConsequenceNote>{consequence}</ConsequenceNote>}
           {extra}
           {confirmText && (
@@ -125,14 +140,14 @@ export function ConfirmAction({
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setOpen(false)}
+              onClick={onBack ?? (() => setOpen(false))}
               disabled={pending}
             >
-              {tc("cancel")}
+              {tc(onBack ? "back" : "cancel")}
             </Button>
             <Button
               type="submit"
-              variant={variant}
+              variant={onContinue ? "default" : variant}
               disabled={pending || !typedOk || confirmDisabled}
               aria-busy={pending}
               aria-label={pending ? confirmLabel : undefined}
