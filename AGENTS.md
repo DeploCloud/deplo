@@ -574,6 +574,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 (`components/shared/collapse.tsx`) opens and closes, `AnimatedHeight` follows content that changes;
 `tests/height-animates.test.ts` guards it.
 
+**Never a modal over a modal.** One opened from another takes its place and gives it back, still
+filled in, when it closes: `components/ui/overlay-stack.ts`, already in `dialog.tsx` and `sheet.tsx`.
+
 ## UX philosophy to preserve
 
 - **Everything is scoped to the active team, and the URL is what names it** (ADR-0031):

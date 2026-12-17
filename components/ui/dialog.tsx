@@ -11,6 +11,7 @@ import { overlayAutoFocus } from "@/components/ui/overlay-autofocus";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { DiscardPrompt, SheetHandle } from "@/components/ui/sheet-chrome";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
+import { useOverlayStack } from "@/components/ui/overlay-stack";
 import {
   OverlayRoot,
   playExit,
@@ -32,9 +33,13 @@ const DialogClose = DialogPrimitive.Close;
 
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> & {
+    // Over another modal, whose own scrim already covers the page.
+    nested?: boolean;
+  }
+>(({ className, nested, ...props }, ref) => {
   const phone = usePhone();
+  const fade = phone ? RISE_SCRIM : FADE;
   return (
     <DialogPrimitive.Overlay forceMount asChild ref={ref} {...props}>
       <motion.div
@@ -46,7 +51,8 @@ const DialogOverlay = React.forwardRef<
           "pointer-events-auto fixed inset-0 z-[45] bg-black/70 backdrop-blur-sm",
           className,
         )}
-        {...(phone ? RISE_SCRIM : FADE)}
+        {...fade}
+        animate={nested ? fade.exit : fade.animate}
       />
     </DialogPrimitive.Overlay>
   );
@@ -70,6 +76,7 @@ const DialogContent = React.forwardRef<
       overlayClassName,
       onInteractOutside,
       onOpenAutoFocus,
+      onCloseAutoFocus,
       ...props
     },
     ref,
@@ -79,6 +86,7 @@ const DialogContent = React.forwardRef<
     const contentRef = React.useRef<HTMLDivElement | null>(null);
     const overlayRef = React.useRef<HTMLDivElement | null>(null);
     const open = useOverlayOpen();
+    const { covered, nested, returnFocus } = useOverlayStack(open);
     const phone = usePhone();
     const motionProps = phone ? RISE : DIALOG_POP;
     const shown = useOverlayExit(children, [
@@ -102,7 +110,11 @@ const DialogContent = React.forwardRef<
       <AnimatePresence>
         {open && (
           <DialogPortal forceMount>
-            <DialogOverlay ref={overlayRef} className={overlayClassName} />
+            <DialogOverlay
+              ref={overlayRef}
+              nested={nested}
+              className={overlayClassName}
+            />
             <DialogPrimitive.Content
               forceMount
               asChild
@@ -120,6 +132,10 @@ const DialogContent = React.forwardRef<
                 onOpenAutoFocus?.(event);
                 overlayAutoFocus(event, contentRef.current);
               }}
+              onCloseAutoFocus={(event) => {
+                onCloseAutoFocus?.(event);
+                returnFocus(event);
+              }}
               {...props}
             >
               <motion.div
@@ -136,6 +152,7 @@ const DialogContent = React.forwardRef<
                 )}
                 style={{ translateY: sheet.offset }}
                 {...motionProps}
+                animate={covered ? motionProps.exit : motionProps.animate}
               >
                 <SheetHandle />
                 {selfManaged ? (
