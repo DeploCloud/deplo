@@ -5,8 +5,7 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { titleClass } from "@/components/shared/page-header";
-
-const FADE = "56px";
+import { fadeMask, useEdgeFade } from "@/components/templates/edge-fade";
 
 export function TemplateRail({
   title,
@@ -24,26 +23,7 @@ export function TemplateRail({
   shelf?: boolean;
   children: React.ReactNode;
 }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = React.useState({ left: false, right: false });
-
-  const measure = React.useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    setEdges({
-      left: el.scrollLeft > 1,
-      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
-    });
-  }, []);
-
-  React.useEffect(() => {
-    measure();
-    const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [measure]);
+  const { ref, edges, onScroll } = useEdgeFade();
 
   const scroll = (direction: -1 | 1) => {
     const el = ref.current;
@@ -53,10 +33,6 @@ export function TemplateRail({
         behavior: "smooth",
       });
   };
-
-  const mask = edges.right
-    ? `linear-gradient(to right, black calc(100% - ${FADE}), transparent 100%)`
-    : undefined;
 
   return (
     <section className="group/rail space-y-3">
@@ -75,12 +51,12 @@ export function TemplateRail({
           <div className="hidden items-center gap-1 sm:flex">
             <RailArrow
               direction={-1}
-              enabled={edges.left}
+              enabled={edges.left > 0}
               onClick={() => scroll(-1)}
             />
             <RailArrow
               direction={1}
-              enabled={edges.right}
+              enabled={edges.right > 0}
               onClick={() => scroll(1)}
             />
           </div>
@@ -89,8 +65,8 @@ export function TemplateRail({
 
       <div
         ref={ref}
-        onScroll={measure}
-        style={{ maskImage: mask, WebkitMaskImage: mask }}
+        onScroll={onScroll}
+        style={fadeMask(0, edges.right)}
         className={cn(
           "-mx-1 scrollbar-none snap-x snap-mandatory scroll-px-1 overflow-x-auto px-1 py-1",
           shelf
