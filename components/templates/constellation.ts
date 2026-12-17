@@ -1,5 +1,7 @@
 // The search constellation's geometry and timing, kept pure so it renders the same on the server.
 
+import type { Storefront } from "@/lib/templates/types";
+
 export interface Spot {
   x: number;
   y: number;
@@ -63,6 +65,29 @@ export function scatter(count: number, spots: Spot[]): Star[] {
       });
     }
   return stars;
+}
+
+function shuffle<T>(items: T[], rnd: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** A new arrangement per visit: the tiles trade places across both rows and the backdrop reorders. */
+export function shuffleConstellation(
+  c: Storefront["constellation"],
+  rnd: () => number = Math.random,
+): Storefront["constellation"] {
+  const tiles = shuffle([...c.top, ...c.bottom], rnd);
+  return {
+    ...c,
+    top: tiles.slice(0, c.top.length),
+    bottom: tiles.slice(c.top.length),
+    backdrop: shuffle(c.backdrop, rnd),
+  };
 }
 
 const TYPE_MS = 70;

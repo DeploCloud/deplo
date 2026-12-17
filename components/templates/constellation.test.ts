@@ -7,6 +7,7 @@ import {
   matchesQuery,
   placeTiles,
   scatter,
+  shuffleConstellation,
 } from "./constellation";
 
 describe("template constellation", () => {
@@ -38,6 +39,29 @@ describe("template constellation", () => {
         Math.abs(s.x - 0.5) * 1120 >= 310 || Math.abs(s.y - 0.5) * 440 >= 64,
       );
     assert.deepEqual(scatter(0, spots), []);
+  });
+
+  it("shuffles the tiles across both rows and the backdrop, keeping every slug", () => {
+    const c = {
+      top: ["a", "b", "c", "d"],
+      bottom: ["e", "f", "g", "h", "i"],
+      searches: ["git"],
+      backdrop: ["p", "q", "r", "s", "t", "u"],
+    };
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const out = shuffleConstellation(c, rnd);
+    assert.equal(out.top.length, 4);
+    assert.equal(out.bottom.length, 5);
+    assert.deepEqual([...out.top, ...out.bottom].sort(), [
+      ...c.top,
+      ...c.bottom,
+    ]);
+    assert.deepEqual([...out.backdrop].sort(), c.backdrop);
+    assert.deepEqual(out.searches, c.searches);
+    assert.notDeepEqual([...out.top, ...out.bottom], [...c.top, ...c.bottom]);
+    assert.notDeepEqual(out.backdrop, c.backdrop);
+    assert.deepEqual(c.top, ["a", "b", "c", "d"]);
   });
 
   it("types a search, holds it, erases it and moves on", () => {
