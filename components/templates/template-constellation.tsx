@@ -88,7 +88,7 @@ function useInView(ref: React.RefObject<HTMLElement | null>) {
   return inView;
 }
 
-/** The Templates search: a real field, with the storefront's apps around it lighting up as it matches. */
+/** The Templates search from md up: a real field, with the storefront's apps around it lighting up as it matches. */
 export function TemplateConstellation({
   templates,
   constellation,
@@ -199,7 +199,7 @@ export function TemplateConstellation({
   }, []);
 
   return (
-    <div ref={field} className="relative h-[360px] sm:h-[440px]">
+    <div ref={field} className="relative h-[440px] max-md:hidden">
       <div
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1.4px)] [mask-image:radial-gradient(ellipse_55%_60%_at_50%_50%,#000_20%,transparent_85%)] [background-size:7px_7px]"
@@ -212,9 +212,8 @@ export function TemplateConstellation({
           <span
             key={i}
             className={cn(
-              "absolute -translate-1/2 max-sm:scale-75",
+              "absolute -translate-1/2",
               star.near ? "bg-ring" : "bg-input",
-              i % 2 === 1 && "max-sm:hidden",
             )}
             style={{
               left: `${star.x * 100}%`,
@@ -266,11 +265,11 @@ export function TemplateConstellation({
           >
             <span
               data-tile=""
-              className="relative flex size-12 items-center justify-center overflow-hidden rounded-[14px] border-2 border-border bg-card sm:size-16 sm:rounded-[18px]"
+              className="relative flex size-16 items-center justify-center overflow-hidden rounded-[18px] border-2 border-border bg-card"
             >
               <span
                 aria-hidden
-                className="size-6 bg-ring sm:size-8"
+                className="size-8 bg-ring"
                 style={silhouette(t.logo!)}
               />
               <motion.span
@@ -282,10 +281,7 @@ export function TemplateConstellation({
                 <LogoImage
                   src={t.logo}
                   size={40}
-                  className={cn(
-                    "tpl-logo max-sm:scale-75",
-                    plateClass(t.accent),
-                  )}
+                  className={cn("tpl-logo", plateClass(t.accent))}
                   fallback={null}
                 />
               </motion.span>
@@ -309,7 +305,7 @@ export function TemplateConstellation({
           e.preventDefault();
           onSubmit();
         }}
-        className="absolute top-1/2 left-1/2 flex h-12 w-[min(540px,calc(100%-1rem))] -translate-1/2 items-center gap-3 rounded-full border-2 border-border bg-card pr-1.5 pl-4 transition-colors focus-within:border-ring sm:h-14 sm:pr-2 sm:pl-5"
+        className="absolute top-1/2 left-1/2 flex h-14 w-[min(540px,calc(100%-1rem))] -translate-1/2 items-center gap-3 rounded-full border-2 border-border bg-card pr-2 pl-5 transition-colors focus-within:border-ring"
       >
         <Search className="size-5 shrink-0 text-muted-foreground" />
         <div className="relative flex min-w-0 flex-1 items-center">
@@ -321,12 +317,12 @@ export function TemplateConstellation({
             onBlur={() => setFocused(false)}
             aria-label={t("label")}
             placeholder={focused ? t("label") : ""}
-            className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-lg [&::-webkit-search-cancel-button]:hidden"
+            className="w-full min-w-0 bg-transparent text-lg outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
           />
           {!query && !focused && (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-0 flex items-center truncate text-base text-muted-foreground opacity-60 sm:text-lg"
+              className="pointer-events-none absolute inset-0 flex items-center truncate text-lg text-muted-foreground opacity-60"
             >
               {frame.text}
             </span>
@@ -340,7 +336,7 @@ export function TemplateConstellation({
         <button
           type="submit"
           aria-label={t("submit")}
-          className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 sm:size-10"
+          className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
         >
           <ArrowRight className="size-4.5" />
         </button>

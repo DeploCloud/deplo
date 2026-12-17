@@ -25,6 +25,7 @@ export function TemplateSearchField({
         onChange={(e) => onChange(e.target.value)}
         placeholder={t("label")}
         aria-label={t("label")}
+        enterKeyHint="search"
         className="h-10 pl-9"
       />
     </div>

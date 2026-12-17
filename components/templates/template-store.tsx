@@ -18,6 +18,7 @@ import {
 import { TemplateConstellation } from "@/components/templates/template-constellation";
 import { TemplateLockup } from "@/components/templates/template-lockup";
 import { TemplateRail } from "@/components/templates/template-rail";
+import { TemplateSearchField } from "@/components/templates/template-search";
 import { TemplateStory } from "@/components/templates/template-story";
 import { templateHref, type OverviewPlacement } from "@/lib/overview-links";
 import type { Storefront } from "@/lib/templates/types";
@@ -99,7 +100,7 @@ export function TemplateStore({
   }, [templates]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 md:space-y-8">
       <StoreHero
         count={templates.length}
         query={q}
@@ -111,12 +112,12 @@ export function TemplateStore({
         onSubmit={showResults}
       />
 
-      <div ref={results} className="scroll-mt-6">
+      <div ref={results} className="scroll-mt-20">
         <CategoryChips
           categories={categories}
           active={category}
           onSelect={setCategory}
-          className="sm:justify-center"
+          className="max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6 md:justify-center-safe"
         />
       </div>
 
@@ -359,18 +360,29 @@ function StoreHero({
 }) {
   const t = useTranslations("templates");
   return (
-    <section className="space-y-2 pt-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-4xl font-semibold tracking-tight">
+    <section className="space-y-4 md:space-y-2 md:pt-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 lg:flex lg:items-end">
+        <div className="max-lg:contents lg:min-w-0 lg:flex-1">
+          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
             {t("title")}
           </h1>
-          <p className="mt-2 text-sm text-balance text-muted-foreground">
+          <p className="text-sm text-balance text-muted-foreground max-lg:col-span-2 max-lg:row-start-2 lg:mt-2">
             {t("lead", { count })} <DocsLink topic="deploy.fromTemplate" />
           </p>
         </div>
         <TemplatesNewMenu canDeploy={canDeploy} placement={placement} />
       </div>
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          // Results are already below: only the phone's keyboard is in the way.
+          e.currentTarget.querySelector("input")?.blur();
+        }}
+        className="md:hidden"
+      >
+        <TemplateSearchField value={query} onChange={onQuery} />
+      </form>
       <TemplateConstellation
         templates={templates}
         constellation={constellation}
