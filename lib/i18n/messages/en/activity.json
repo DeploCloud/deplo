@@ -94,7 +94,8 @@
     "movedInto": "Moved {app} into project {project} ({environment})",
     "movedIntoNoEnv": "Moved {app} into project {project}",
     "movedOut": "Moved {app} out of its project",
-    "movedEnv": "Moved {app} to {environment} in project {project}"
+    "movedEnv": "Moved {app} to {environment} in project {project}",
+    "databaseFollowed": "Moved {database} along with {app}"
   },
   "domains": {
     "added": "Added domain {domain}{dns, select, tunnel {, served through a Cloudflare Tunnel} created { and created its DNS record in Cloudflare} other {}}",

@@ -108,8 +108,10 @@ export async function lostNeighboursNotice(
     if (lost.length > 0) found.push({ id, lost });
   }
   return async () => {
-    for (const { id, lost } of found) {
+    for (const { id, lost: before } of found) {
       try {
+        const lost = await stillApart(before, to);
+        if (lost.length === 0) continue;
         const [row] = await getDb()
           .select({ name: appsTable.name })
           .from(appsTable)
@@ -125,6 +127,25 @@ export async function lostNeighboursNotice(
       } catch {}
     }
   };
+}
+
+// A database that came along, or right after with the last app using it, was never lost.
+async function stillApart(
+  lost: LostNeighbour[],
+  to: Omit<Placement, "serverId">,
+): Promise<LostNeighbour[]> {
+  const rows = await getDb()
+    .select({
+      host: databasesTable.host,
+      teamId: databasesTable.teamId,
+      environmentId: databasesTable.environmentId,
+    })
+    .from(databasesTable)
+    .where(eq(databasesTable.teamId, to.teamId));
+  const here = new Set(
+    rows.filter((d) => appNetwork(d) === appNetwork(to)).map((d) => d.host),
+  );
+  return lost.filter((l) => l.kind !== "database" || !here.has(l.name));
 }
 
 function lostNeighbourMessage(

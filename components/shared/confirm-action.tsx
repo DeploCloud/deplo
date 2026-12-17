@@ -61,7 +61,6 @@ export function ConfirmAction({
   const open = isControlled ? controlledOpen : internalOpen;
   const [pending, startAction] = useAction();
   const [typed, setTyped] = React.useState("");
-  const confirmInputId = React.useId();
 
   const setOpen = (v: boolean) => {
     if (!v) setTyped("");
@@ -117,33 +116,11 @@ export function ConfirmAction({
           {consequence && <ConsequenceNote>{consequence}</ConsequenceNote>}
           {extra}
           {confirmText && (
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
-                <Label
-                  htmlFor={confirmInputId}
-                  className="inline-flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground"
-                >
-                  {t("typePrefix")}
-                  <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs break-all text-foreground">
-                    {confirmText}
-                  </code>
-                </Label>
-                <CopyButton value={confirmText} className="size-6" />
-                <Label
-                  htmlFor={confirmInputId}
-                  className="text-xs text-muted-foreground"
-                >
-                  {t("typeSuffix")}
-                </Label>
-              </div>
-              <Input
-                id={confirmInputId}
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-                autoComplete="off"
-                spellCheck={false}
-              />
-            </div>
+            <TypeToConfirm
+              text={confirmText}
+              value={typed}
+              onChange={setTyped}
+            />
           )}
           <DialogFooter>
             <Button
@@ -181,11 +158,51 @@ export function ConfirmAction({
   );
 }
 
+/** "Type <name> to confirm", with the field it is typed in. */
+export function TypeToConfirm({
+  text,
+  value,
+  onChange,
+}: {
+  text: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const t = useTranslations("shared.confirm");
+  const id = React.useId();
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+        <Label
+          htmlFor={id}
+          className="inline-flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground"
+        >
+          {t("typePrefix")}
+          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs break-all text-foreground">
+            {text}
+          </code>
+        </Label>
+        <CopyButton value={text} className="size-6" />
+        <Label htmlFor={id} className="text-xs text-muted-foreground">
+          {t("typeSuffix")}
+        </Label>
+      </div>
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete="off"
+        spellCheck={false}
+      />
+    </div>
+  );
+}
+
 export function ConsequenceNote({ children }: { children: React.ReactNode }) {
   return (
     <p className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive-wash p-3 text-sm text-destructive">
       <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <span>{children}</span>
+      <span className="text-balance">{children}</span>
     </p>
   );
 }

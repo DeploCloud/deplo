@@ -32,7 +32,7 @@ export async function moveDatabaseToEnvironment(
   if (environmentId && !env) throw userError("projects.environment.notFound");
   if ((cur.environmentId ?? null) === (env?.id ?? null)) return;
   // A connected app reaches it only from its own environment (ADR-0028).
-  const connected = await connectedAppsLabel(id, teamId);
+  const connected = await connectedAppsLabel(id, teamId, env?.id ?? null);
   if (connected)
     throw userError("databases.environmentConnected", {
       db: cur.name,

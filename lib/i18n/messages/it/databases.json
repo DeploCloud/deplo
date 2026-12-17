@@ -178,8 +178,7 @@
     "created": "Creato",
     "skeletonInternalInfo": "Le App sulla stessa rete lo raggiungono per nome.",
     "skeletonEnvironmentInfo": "Solo le App qui raggiungono l'indirizzo interno.",
-    "encryptionWarning": "Avviso sulla cifratura",
-    "locked": "Collegato ad alcune App. Scollegale per cambiare Environment."
+    "encryptionWarning": "Avviso sulla cifratura"
   },
   "connectionString": {
     "copy": "Copia la stringa di connessione",
@@ -307,6 +306,12 @@
     "consequence": "{count, plural, one {Quell'App smette di seguire {name}. Le sue variabili mantengono il valore di oggi, che smette di funzionare dopo lo spostamento.} other {Quelle App smettono di seguire {name}. Le loro variabili mantengono il valore di oggi, che smette di funzionare dopo lo spostamento.}}",
     "confirm": "Scollega tutte le App",
     "success": "App scollegate. Ora puoi cambiare l'Environment."
+  },
+  "moveWithApp": {
+    "title": "Spostare anche {app}?",
+    "description": "{app} usa <strong>{name}</strong>, quindi si spostano insieme. Entrambi si riavviano per un attimo.",
+    "confirm": "Sposta entrambi",
+    "success": "{name} e {app} spostati"
   },
   "transfer": {
     "title": "Trasferire {name} a un altro team?",

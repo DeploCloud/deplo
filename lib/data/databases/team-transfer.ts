@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "@/lib/request-cache";
 import { and, count, eq } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import { teamAvatarUrl } from "../../avatar";
 import { activities as activitiesTable } from "../../db/schema/control-plane/activity";
 import {
@@ -122,10 +122,32 @@ export const databaseTransferInfo = cache(
   },
 );
 
+export interface DatabaseTransferPlan {
+  id: string;
+  assertFree: () => Promise<void>;
+  write: (tx: DbTx) => Promise<void>;
+  finish: () => Promise<void>;
+}
+
 export async function transferDatabaseToTeam(
   id: string,
   destTeamId: string,
 ): Promise<void> {
+  const plan = await planDatabaseTransfer(id, destTeamId);
+  await withNetworkLock({ teamId: destTeamId, environmentId: null }, () =>
+    withKeyedLock(id, async () => {
+      await plan.assertFree();
+      await getDb().transaction(plan.write);
+    }),
+  );
+  await plan.finish();
+}
+
+// Every check up front, then the writes on the caller's transaction: an app can take its database along.
+export async function planDatabaseTransfer(
+  id: string,
+  destTeamId: string,
+): Promise<DatabaseTransferPlan> {
   const { userId, teamId } = await requireCapability("move_databases");
   const userName = (await getCurrentUser())?.name ?? "Someone";
   const cur = await requireDatabase(id, teamId);
@@ -166,8 +188,9 @@ export async function transferDatabaseToTeam(
       .limit(1)
   )[0];
 
-  await withNetworkLock({ teamId: destTeamId, environmentId: null }, () =>
-    withKeyedLock(id, async () => {
+  return {
+    id,
+    assertFree: async () => {
       await assertNoNameClash({
         to: { teamId: destTeamId, environmentId: null, serverId: cur.serverId },
         claims: [cur.host],
@@ -175,69 +198,66 @@ export async function transferDatabaseToTeam(
         subject: CLASH_SUBJECT.database,
       });
       await assertNameFree();
-      await db.transaction(async (tx) => {
-        await assertServerAccessibleTx(tx, cur.serverId, destTeamId);
-        const moved = await tx
-          .update(databasesTable)
-          .set({ teamId: destTeamId, environmentId: null })
-          .where(
-            and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)),
-          )
-          .returning({ id: databasesTable.id });
-        if (moved.length === 0) throw userError("notFound");
-        await tx
-          .delete(teamDatabaseOrder)
-          .where(eq(teamDatabaseOrder.databaseId, id));
-        await tx
-          .delete(backupsTable)
-          .where(
-            and(
-              eq(backupsTable.databaseId, id),
-              eq(backupsTable.teamId, teamId),
-            ),
-          );
-        await tx
-          .delete(cronJobsTable)
-          .where(
-            and(
-              eq(cronJobsTable.databaseId, id),
-              eq(cronJobsTable.teamId, teamId),
-            ),
-          );
-        await tx
-          .update(backupRunsTable)
-          .set({ databaseId: null })
-          .where(
-            and(
-              eq(backupRunsTable.databaseId, id),
-              eq(backupRunsTable.teamId, teamId),
-            ),
-          );
-        await tx
-          .update(activitiesTable)
-          .set({ databaseId: null })
-          .where(eq(activitiesTable.databaseId, id));
-      });
-    }),
-  );
-
-  await reapplyDatabaseNetwork([id]);
-  publishDatabaseChanged(id);
-
-  await recordActivity(
-    "database",
-    `Transferred database ${cur.name} to ${destTeam.name}`,
-    userName,
-    null,
-    teamId,
-  );
-  await recordActivity(
-    "database",
-    `Received database ${cur.name} from ${sourceTeam?.name ?? "another team"}`,
-    userName,
-    null,
-    destTeamId,
-    null,
-    id,
-  );
+    },
+    write: async (tx) => {
+      await assertServerAccessibleTx(tx, cur.serverId, destTeamId);
+      const moved = await tx
+        .update(databasesTable)
+        .set({ teamId: destTeamId, environmentId: null })
+        .where(
+          and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)),
+        )
+        .returning({ id: databasesTable.id });
+      if (moved.length === 0) throw userError("notFound");
+      await tx
+        .delete(teamDatabaseOrder)
+        .where(eq(teamDatabaseOrder.databaseId, id));
+      await tx
+        .delete(backupsTable)
+        .where(
+          and(eq(backupsTable.databaseId, id), eq(backupsTable.teamId, teamId)),
+        );
+      await tx
+        .delete(cronJobsTable)
+        .where(
+          and(
+            eq(cronJobsTable.databaseId, id),
+            eq(cronJobsTable.teamId, teamId),
+          ),
+        );
+      await tx
+        .update(backupRunsTable)
+        .set({ databaseId: null })
+        .where(
+          and(
+            eq(backupRunsTable.databaseId, id),
+            eq(backupRunsTable.teamId, teamId),
+          ),
+        );
+      await tx
+        .update(activitiesTable)
+        .set({ databaseId: null })
+        .where(eq(activitiesTable.databaseId, id));
+    },
+    finish: async () => {
+      await reapplyDatabaseNetwork([id]);
+      publishDatabaseChanged(id);
+      await recordActivity(
+        "database",
+        `Transferred database ${cur.name} to ${destTeam.name}`,
+        userName,
+        null,
+        teamId,
+      );
+      await recordActivity(
+        "database",
+        `Received database ${cur.name} from ${sourceTeam?.name ?? "another team"}`,
+        userName,
+        null,
+        destTeamId,
+        null,
+        id,
+      );
+    },
+  };
 }

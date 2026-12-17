@@ -659,6 +659,23 @@ type AppStorageFile {
   text: String
 }
 
+"""A database the app uses, which can go to the new team with it."""
+type AppTransferDatabase {
+  """
+  Other apps of the active team that use it. They stop reaching it once it leaves.
+  """
+  alsoUsedBy: [String!]
+  id: ID!
+  logo: String
+  name: String
+
+  """
+  What handing it over would cost and which teams could take it. Null when the viewer cannot transfer it.
+  """
+  transfer: DatabaseTransferInfo
+  type: DatabaseType
+}
+
 """
 What a transfer of this app would cost, plus the teams that could take it.
 """
@@ -672,6 +689,11 @@ type AppTransferInfo {
 
   """Cron jobs of this app - removed on transfer."""
   cronCount: Int
+
+  """
+  The same databases, with what it takes to transfer each one along through transferAppToTeam's databaseIds.
+  """
+  databases: [AppTransferDatabase!]
 
   """
   Databases of the active team this app names by host. They stay behind, so the app stops reaching them once it moves.
@@ -1895,6 +1917,9 @@ type DatabaseAppLink {
   appName: String
   appSlug: String
   canManage: Boolean
+
+  """The Environment the app is in, null outside any."""
+  environmentId: ID
 
   """
   Why it cannot be connected, naming both places and the fix. Null when reachable.
@@ -4755,9 +4780,15 @@ type Mutation {
   moveAppsToFolder(appIds: [ID!]!, folderId: ID): Int
 
   """
-  Move a database into an Environment, or out to the team's top level (null). The placement is also the network it answers on, so the container is brought up again on the new one before this returns - an app reaches `db-<slug>` only from the same Environment. Refused while any app is connected to it: disconnectDatabaseFromAllApps first.
+  Move a database into an Environment, or out to the team's top level (null). The placement is also the network it answers on, so the container is brought up again on the new one before this returns - an app reaches `db-<slug>` only from the same Environment. Refused while a connected app is anywhere else: pass withApp when it is the only one, or disconnectDatabaseFromAllApps first.
   """
-  moveDatabaseToEnvironment(environmentId: ID, id: ID!): Boolean
+  moveDatabaseToEnvironment(
+    environmentId: ID
+    id: ID!
+
+    """Move the one app connected to it there too. Needs move_apps on it."""
+    withApp: Boolean
+  ): Boolean
 
   """
   Move a folder under a new parent folder, or to the top level when parentId is omitted/null. Rejects moving a folder into itself or a descendant.
@@ -5501,7 +5532,14 @@ type Mutation {
   """
   Hand this app over to another team the viewer belongs to. A live app restarts briefly on that team's network (nothing is rebuilt); it leaves its folder/project, loses its shared-variable links, backup schedules and cron jobs, and keeps its GitHub connection only if the destination team has its own installation on that account. Returns true.
   """
-  transferAppToTeam(id: ID!, teamId: ID!): Boolean
+  transferAppToTeam(
+    """
+    Databases to hand over with it, from appTransferInfo. Each needs move_databases in both teams; all of it moves, or nothing does.
+    """
+    databaseIds: [ID!]
+    id: ID!
+    teamId: ID!
+  ): Boolean
 
   """
   Hand this database, with its data, to another team the viewer belongs to. It lands at that team's top level and restarts on its network; backup schedules and cron jobs are removed. Returns true.

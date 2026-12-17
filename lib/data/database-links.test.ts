@@ -8,6 +8,7 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
 import { encryptSecret } from "../crypto";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import {
   environments as environmentsTable,
@@ -20,6 +21,7 @@ import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import { appEnv, appEnvKeys } from "../deploy/build/deploy-env";
 import { listEnv, renameEnv, upsertEnv } from "./env";
 import { moveDatabaseToEnvironment } from "./databases/environment-move";
+import { moveDatabaseWithApp } from "./databases/move-with-app";
 import {
   connectDatabase,
   disconnectDatabase,
@@ -206,6 +208,26 @@ describe("database links", () => {
         moveDatabaseToEnvironment("db_hub", "environ_staging"),
         /ia-hub is connected to prj_web\. Disconnect every app/,
       );
+
+      // Its one app goes along when asked to.
+      const placeOfApp = async () =>
+        (
+          await db
+            .select({ environmentId: appsTable.environmentId })
+            .from(appsTable)
+            .where(eq(appsTable.id, "prj_web"))
+        )[0]?.environmentId;
+      await moveDatabaseWithApp("db_hub", "environ_staging");
+      assert.equal(await placeOfApp(), "environ_staging");
+      await moveDatabaseWithApp("db_hub", null);
+      assert.equal(await placeOfApp(), null);
+
+      // Left behind by its app, it may join it again without a disconnect.
+      await db
+        .update(appsTable)
+        .set({ projectId: "prc_1", environmentId: "environ_production" })
+        .where(eq(appsTable.id, "prj_web"));
+      await moveDatabaseToEnvironment("db_hub", "environ_production");
 
       assert.equal(await disconnectDatabaseFromAllApps("db_hub"), 1);
       assert.deepEqual((await listDatabaseAppLinks("db_hub"))?.links, []);

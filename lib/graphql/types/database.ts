@@ -6,6 +6,7 @@ import { Repeater } from "@graphql-yoga/subscription";
 import { liveKeys, liveStream } from "../live-stream";
 import { acceptDataCopyLoss } from "@/lib/data/data-copy";
 import { moveDatabaseToEnvironment } from "@/lib/data/databases/environment-move";
+import { moveDatabaseWithApp } from "@/lib/data/databases/move-with-app";
 import {
   setDatabaseRunning,
   restartDatabase,
@@ -299,17 +300,21 @@ builder.mutationFields((t) => ({
       "Move a database into an Environment, or out to the team's top level " +
       "(null). The placement is also the network it answers on, so the container " +
       "is brought up again on the new one before this returns - an app reaches " +
-      "`db-<slug>` only from the same Environment. Refused while any app is " +
-      "connected to it: disconnectDatabaseFromAllApps first.",
+      "`db-<slug>` only from the same Environment. Refused while a connected app " +
+      "is anywhere else: pass withApp when it is the only one, or " +
+      "disconnectDatabaseFromAllApps first.",
     args: {
       id: t.arg.id({ required: true }),
       environmentId: t.arg.id({ required: false }),
+      withApp: t.arg.boolean({
+        required: false,
+        description:
+          "Move the one app connected to it there too. Needs move_apps on it.",
+      }),
     },
-    resolve: async (_r, { id, environmentId }) => {
-      await moveDatabaseToEnvironment(
-        id,
-        environmentId ? String(environmentId) : null,
-      );
+    resolve: async (_r, { id, environmentId, withApp }) => {
+      const move = withApp ? moveDatabaseWithApp : moveDatabaseToEnvironment;
+      await move(id, environmentId ? String(environmentId) : null);
       return true;
     },
   }),

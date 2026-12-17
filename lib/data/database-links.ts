@@ -1,6 +1,15 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  type SQL,
+} from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -94,6 +103,7 @@ export interface DatabaseAppLink {
   // Empty without manage_env on the app: its variable names are not the viewer's to read.
   key: string;
   canManage: boolean;
+  environmentId: string | null;
   reach: DatabaseReach;
   hint: string | null;
 }
@@ -282,6 +292,7 @@ export async function listDatabaseAppLinks(databaseId: string): Promise<{
         appLogo: a.logo,
         key: canManage ? l.key : "",
         canManage,
+        environmentId: a.environmentId,
         reach: databaseReach(a, db),
         hint: hintFor(a),
       },
@@ -473,24 +484,48 @@ async function unlinkVars(appId: string, vars: EnvVar[]): Promise<void> {
   );
 }
 
+// The connected apps that are not in `environmentId`: a database moved there would leave them behind.
+const appsApart = (
+  databaseId: string,
+  teamId: string,
+  environmentId: string | null,
+  scope?: SQL,
+) =>
+  getDb()
+    .selectDistinct({ id: appsTable.id, name: appsTable.name })
+    .from(envVarsTable)
+    .innerJoin(appsTable, eq(envVarsTable.appId, appsTable.id))
+    .where(
+      and(
+        eq(envVarsTable.databaseId, databaseId),
+        eq(appsTable.teamId, teamId),
+        environmentId
+          ? or(
+              isNull(appsTable.environmentId),
+              ne(appsTable.environmentId, environmentId),
+            )
+          : isNotNull(appsTable.environmentId),
+        scope,
+      ),
+    );
+
+export async function connectedAppIdsApart(
+  databaseId: string,
+  teamId: string,
+  environmentId: string | null,
+): Promise<string[]> {
+  return (await appsApart(databaseId, teamId, environmentId)).map((a) => a.id);
+}
+
 // Names only the apps the viewer's scope reaches; the rest are counted.
 export async function connectedAppsLabel(
   databaseId: string,
   teamId: string,
+  environmentId: string | null,
 ): Promise<((locale: Locale) => string) | null> {
-  const linked = and(
-    eq(envVarsTable.databaseId, databaseId),
-    eq(appsTable.teamId, teamId),
-  );
-  const query = (where: typeof linked) =>
-    getDb()
-      .selectDistinct({ id: appsTable.id, name: appsTable.name })
-      .from(envVarsTable)
-      .innerJoin(appsTable, eq(envVarsTable.appId, appsTable.id))
-      .where(where);
   const [all, seen] = await Promise.all([
-    query(linked),
-    query(and(linked, appScopeWhere())),
+    appsApart(databaseId, teamId, environmentId),
+    appsApart(databaseId, teamId, environmentId, appScopeWhere()),
   ]);
   if (all.length === 0) return null;
   const names = seen.map((a) => a.name).sort();

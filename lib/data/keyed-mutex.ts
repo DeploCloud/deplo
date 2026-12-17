@@ -25,6 +25,17 @@ export function withKeyedLock<T>(
   return run;
 }
 
+/** Every lock, taken in the order given. */
+export function withKeyedLocks<T>(
+  keys: string[],
+  fn: () => Promise<T>,
+): Promise<T> {
+  return keys.reduceRight<() => Promise<T>>(
+    (run, key) => () => withKeyedLock(key, run),
+    fn,
+  )();
+}
+
 /** Takes the lock and hands back its release, for work that ends outside one call (a streamed restore). */
 export function holdKeyedLock(key: string): Promise<() => void> {
   return new Promise((held) => {

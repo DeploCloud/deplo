@@ -356,7 +356,13 @@
     "githubLost": "El repositorio se desconecta - {team} no tiene una GitHub App en esa cuenta. El deploy automático se desactiva. Vuelve a conectar el repositorio desde {team}.",
     "gitConnectionLost": "El repositorio se desconecta - la conexión {connection} pertenece a este equipo. El deploy automático se desactiva. Vuelve a conectar el repositorio desde {team}.",
     "restarts": "Se reinicia un momento en la red de {team}, en {server}. No se recompila nada.",
-    "staysStopped": "Sigue detenida, en {server}."
+    "staysStopped": "Sigue detenida, en {server}.",
+    "losesAccessTo": "Este equipo pierde el acceso a {names}.",
+    "othersStopReaching": "{apps} {count, plural, one {dejará} other {dejarán}} de llegar a {name}.",
+    "databaseToo": "Transferir también {name}",
+    "databaseOnlyThis": "Solo la usa esta App. Sus datos van con ella.",
+    "databaseShared": "También la {count, plural, one {usa} other {usan}} {apps}.",
+    "databaseNotAllowed": "Necesitas permiso para mover bases de datos en ambos equipos."
   },
   "rebuild": {
     "tip": {

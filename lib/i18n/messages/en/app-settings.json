@@ -356,7 +356,13 @@
     "githubLost": "The repository is disconnected - {team} has no GitHub App on that account. Auto-deploy turns off. Reconnect the repository from {team}.",
     "gitConnectionLost": "The repository is disconnected - the {connection} connection belongs to this team. Auto-deploy turns off. Reconnect the repository from {team}.",
     "restarts": "It restarts briefly on {team}'s network, on {server}. Nothing is rebuilt.",
-    "staysStopped": "It stays stopped, on {server}."
+    "staysStopped": "It stays stopped, on {server}.",
+    "losesAccessTo": "This team loses access to {names}.",
+    "othersStopReaching": "{apps} {count, plural, one {stops} other {stop}} reaching {name}.",
+    "databaseToo": "Transfer {name} too",
+    "databaseOnlyThis": "Only this app uses it. Its data goes along.",
+    "databaseShared": "{apps} {count, plural, one {uses} other {use}} it too.",
+    "databaseNotAllowed": "You need permission to move databases in both teams."
   },
   "rebuild": {
     "tip": {

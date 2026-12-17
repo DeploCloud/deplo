@@ -96,7 +96,7 @@ export const ORGANIZATION: McpToolDef[] = [
     name: "move_app",
     title: "Move an app",
     description:
-      "Move an app into a folder, a project or one of a project's environments. Pass exactly one target, or none at all to send it back to the top level.",
+      "Move an app into a folder, a project or one of a project's environments. Pass exactly one target, or none at all to send it back to the top level. A database only this app uses moves with it.",
     group: "Organization",
     requires: "move_apps",
     idempotent: true,

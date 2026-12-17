@@ -13,9 +13,16 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { FieldLabel } from "@/components/ui/info-tip";
-import { ConfirmAction } from "@/components/shared/confirm-action";
+import {
+  ConfirmAction,
+  TypeToConfirm,
+} from "@/components/shared/confirm-action";
+import { DatabaseLogo } from "@/components/storage/database-logo";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { useFormats } from "@/lib/i18n/format";
+import type { DatabaseType } from "@/lib/types/database";
 
 type TransferTarget = {
   id: string;
@@ -23,6 +30,20 @@ type TransferTarget = {
   avatarUrl: string | null;
   serverAvailable: boolean;
   githubFollows: boolean;
+};
+
+type TransferDatabase = {
+  id: string;
+  name: string;
+  type: DatabaseType;
+  logo: string | null;
+  alsoUsedBy: string[];
+  transfer: {
+    serverName: string;
+    backupCount: number;
+    cronCount: number;
+    targets: { id: string; serverAvailable: boolean; nameTaken: boolean }[];
+  } | null;
 };
 
 type TransferInfo = {
@@ -34,7 +55,7 @@ type TransferInfo = {
   githubConnected: boolean;
   gitConnectionLabel: string | null;
   cronCount: number;
-  databasesLost: string[];
+  databases: TransferDatabase[];
   peopleLosingAccess: number;
   tokensLosingAccess: number;
   running: boolean;
@@ -52,7 +73,23 @@ const INFO_QUERY = /* GraphQL */ `
       githubConnected
       gitConnectionLabel
       cronCount
-      databasesLost
+      databases {
+        id
+        name
+        type
+        logo
+        alsoUsedBy
+        transfer {
+          serverName
+          backupCount
+          cronCount
+          targets {
+            id
+            serverAvailable
+            nameTaken
+          }
+        }
+      }
       peopleLosingAccess
       tokensLosingAccess
       running
@@ -81,6 +118,7 @@ export function TransferTeamDialog({
   appName: string;
 }) {
   const t = useTranslations("appSettings.transfer");
+  const td = useTranslations("databases.transfer");
   const f = useFormats();
   const router = useRouter();
   const [internalOpen, setInternalOpen] = React.useState(false);
@@ -89,6 +127,9 @@ export function TransferTeamDialog({
   const [info, setInfo] = React.useState<TransferInfo | null>(null);
   const [failed, setFailed] = React.useState(false);
   const [teamId, setTeamId] = React.useState("");
+  // Whether each database goes too, and the name typed to confirm it.
+  const [choices, setChoices] = React.useState<Record<string, boolean>>({});
+  const [typed, setTyped] = React.useState<Record<string, string>>({});
   const selectId = React.useId();
 
   const handleOpenChange = (v: boolean) => {
@@ -96,6 +137,8 @@ export function TransferTeamDialog({
       setInfo(null);
       setFailed(false);
       setTeamId("");
+      setChoices({});
+      setTyped({});
     }
     setOpen(v);
     onOpenChange?.(v);
@@ -123,6 +166,56 @@ export function TransferTeamDialog({
   const blocked = Boolean(target && !target.serverAvailable);
   const loading = open && !info && !failed;
 
+  function refusal(d: TransferDatabase): string | null {
+    const to = d.transfer?.targets.find((x) => x.id === teamId);
+    if (!target || !d.transfer || !to) return t("databaseNotAllowed");
+    if (!to.serverAvailable)
+      return td("blocked", {
+        team: target.name,
+        server: d.transfer.serverName,
+      });
+    return to.nameTaken
+      ? td("nameTaken", { team: target.name, name: d.name })
+      : null;
+  }
+  const databases = info?.databases ?? [];
+  const going =
+    target && !blocked
+      ? databases.filter(
+          (d) => !refusal(d) && (choices[d.id] ?? d.alsoUsedBy.length === 0),
+        )
+      : [];
+  const staying = databases.filter((d) => !going.includes(d));
+  const backupCount = going.reduce(
+    (n, d) => n + d.transfer!.backupCount,
+    info?.backupCount ?? 0,
+  );
+  const cronCount = going.reduce(
+    (n, d) => n + d.transfer!.cronCount,
+    info?.cronCount ?? 0,
+  );
+  const cost = [
+    staying.length > 0
+      ? t("stopsReaching", {
+          names: f.list(staying.map((d) => d.name)),
+          count: staying.length,
+        })
+      : going.length > 0
+        ? t("losesAccessTo", {
+            names: f.list([appName, ...going.map((d) => d.name)]),
+          })
+        : t("losesAccess"),
+    ...going
+      .filter((d) => d.alsoUsedBy.length > 0)
+      .map((d) =>
+        t("othersStopReaching", {
+          apps: f.list(d.alsoUsedBy),
+          count: d.alsoUsedBy.length,
+          name: d.name,
+        }),
+      ),
+  ];
+
   return (
     <ConfirmAction
       trigger={trigger}
@@ -132,17 +225,12 @@ export function TransferTeamDialog({
       description={t.rich("description", {
         strong: (chunks) => <strong>{chunks}</strong>,
       })}
-      consequence={
-        info && info.databasesLost.length > 0
-          ? t("stopsReaching", {
-              names: f.list(info.databasesLost),
-              count: info.databasesLost.length,
-            })
-          : t("losesAccess")
-      }
+      consequence={cost.join(" ")}
       confirmLabel={t("confirm")}
       confirmText={appName}
-      confirmDisabled={!target || blocked}
+      confirmDisabled={
+        !target || blocked || going.some((d) => typed[d.id] !== d.name)
+      }
       successMessage={t("success")}
       extra={
         <div className="grid gap-3">
@@ -194,8 +282,24 @@ export function TransferTeamDialog({
             </div>
           )}
 
+          {target &&
+            !blocked &&
+            databases.map((d) => (
+              <DatabaseToo
+                key={d.id}
+                database={d}
+                refusal={refusal(d)}
+                checked={going.includes(d)}
+                onCheckedChange={(v) =>
+                  setChoices((c) => ({ ...c, [d.id]: v }))
+                }
+                typed={typed[d.id] ?? ""}
+                onTyped={(v) => setTyped((c) => ({ ...c, [d.id]: v }))}
+              />
+            ))}
+
           {info && target && (
-            <ul className="grid gap-1.5 rounded-xl border border-border p-3 text-xs text-muted-foreground">
+            <ul className="grid gap-1.5 rounded-xl border border-border p-3 text-xs text-balance text-muted-foreground">
               {blocked ? (
                 <li className="text-destructive">
                   {t("blocked", {
@@ -216,12 +320,10 @@ export function TransferTeamDialog({
                   {info.sharedVarCount > 0 && (
                     <li>{t("sharedVars", { count: info.sharedVarCount })}</li>
                   )}
-                  {info.backupCount > 0 && (
-                    <li>{t("backups", { count: info.backupCount })}</li>
+                  {backupCount > 0 && (
+                    <li>{t("backups", { count: backupCount })}</li>
                   )}
-                  {info.cronCount > 0 && (
-                    <li>{t("crons", { count: info.cronCount })}</li>
-                  )}
+                  {cronCount > 0 && <li>{t("crons", { count: cronCount })}</li>}
                   {(info.peopleLosingAccess > 0 ||
                     info.tokensLosingAccess > 0) && (
                     <li>
@@ -268,15 +370,76 @@ export function TransferTeamDialog({
       onConfirm={async () => {
         const res = await gqlAction(
           /* GraphQL */ `
-            mutation ($appId: ID!, $teamId: ID!) {
-              transferAppToTeam(id: $appId, teamId: $teamId)
+            mutation ($appId: ID!, $teamId: ID!, $databaseIds: [ID!]) {
+              transferAppToTeam(
+                id: $appId
+                teamId: $teamId
+                databaseIds: $databaseIds
+              )
             }
           `,
-          { appId, teamId },
+          { appId, teamId, databaseIds: going.map((d) => d.id) },
         );
         if (res.ok) router.push("/");
         return res;
       }}
     />
+  );
+}
+
+// A database the app uses: it goes along or stays, and going takes its own typed confirmation.
+function DatabaseToo({
+  database,
+  refusal,
+  checked,
+  onCheckedChange,
+  typed,
+  onTyped,
+}: {
+  database: TransferDatabase;
+  refusal: string | null;
+  checked: boolean;
+  onCheckedChange: (v: boolean) => void;
+  typed: string;
+  onTyped: (v: string) => void;
+}) {
+  const t = useTranslations("appSettings.transfer");
+  const f = useFormats();
+  const id = React.useId();
+  return (
+    <div className="divide-y divide-border rounded-xl border border-border">
+      <div className="flex items-center gap-3 p-3">
+        <DatabaseLogo type={database.type} logo={database.logo} size={28} />
+        <div className="min-w-0 flex-1">
+          <Label htmlFor={id} className="block leading-snug break-words">
+            {t("databaseToo", { name: database.name })}
+          </Label>
+          <p className="mt-1 text-xs text-balance text-muted-foreground">
+            {refusal ??
+              (database.alsoUsedBy.length > 0
+                ? t("databaseShared", {
+                    apps: f.list(database.alsoUsedBy),
+                    count: database.alsoUsedBy.length,
+                  })
+                : t("databaseOnlyThis"))}
+          </p>
+        </div>
+        <Switch
+          id={id}
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+          disabled={refusal !== null}
+        />
+      </div>
+      {checked && (
+        <div className="p-3">
+          <TypeToConfirm
+            text={database.name}
+            value={typed}
+            onChange={onTyped}
+          />
+        </div>
+      )}
+    </div>
   );
 }

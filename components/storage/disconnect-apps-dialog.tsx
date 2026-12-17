@@ -7,7 +7,6 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
 import { useFormats } from "@/lib/i18n/format";
 
-// A connected app reaches its database only from its own environment, so a move waits for this.
 export function DisconnectAppsDialog({
   open,
   onOpenChange,

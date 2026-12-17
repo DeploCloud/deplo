@@ -4,7 +4,9 @@ import {
   BuildMethodChoiceEnum,
   DeploymentStatusEnum,
   DeploymentEnvironmentEnum,
+  DatabaseTypeEnum,
 } from "../enums";
+import { DatabaseTransferInfoRef } from "../database-transfer";
 import { AppRef } from "./app-object";
 import { DeploymentRef } from "./deployment-object";
 import {
@@ -15,6 +17,7 @@ import { listApps, getAppBySlug } from "@/lib/data/apps/listing";
 import { previewRepoFramework } from "@/lib/data/apps/settings";
 import {
   appTransferInfo,
+  type AppTransferDatabase,
   type AppTransferInfo,
   type AppTransferTarget,
 } from "@/lib/data/app-transfer";
@@ -141,6 +144,32 @@ const AppTransferTargetRef = builder
     }),
   });
 
+const AppTransferDatabaseRef = builder
+  .objectRef<AppTransferDatabase>("AppTransferDatabase")
+  .implement({
+    description:
+      "A database the app uses, which can go to the new team with it.",
+    fields: (t) => ({
+      id: t.exposeID("id", { nullable: false }),
+      name: t.exposeString("name"),
+      type: t.field({ type: DatabaseTypeEnum, resolve: (d) => d.type }),
+      logo: t.exposeString("logo", { nullable: true }),
+      alsoUsedBy: t.exposeStringList("alsoUsedBy", {
+        description:
+          "Other apps of the active team that use it. They stop reaching it " +
+          "once it leaves.",
+      }),
+      transfer: t.field({
+        type: DatabaseTransferInfoRef,
+        nullable: true,
+        description:
+          "What handing it over would cost and which teams could take it. Null " +
+          "when the viewer cannot transfer it.",
+        resolve: (d) => d.transfer,
+      }),
+    }),
+  });
+
 const AppTransferInfoRef = builder
   .objectRef<AppTransferInfo>("AppTransferInfo")
   .implement({
@@ -180,6 +209,13 @@ const AppTransferInfoRef = builder
         description:
           "Databases of the active team this app names by host. They stay " +
           "behind, so the app stops reaching them once it moves.",
+      }),
+      databases: t.field({
+        type: [AppTransferDatabaseRef],
+        description:
+          "The same databases, with what it takes to transfer each one along " +
+          "through transferAppToTeam's databaseIds.",
+        resolve: (x) => x.databases,
       }),
       peopleLosingAccess: t.exposeInt("peopleLosingAccess", {
         description:

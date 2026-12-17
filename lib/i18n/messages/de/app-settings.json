@@ -356,7 +356,13 @@
     "githubLost": "Das Repository wird getrennt - {team} hat keine GitHub App auf diesem Konto. Automatisches Deployen schaltet sich aus. Verbinde das Repository erneut aus {team}.",
     "gitConnectionLost": "Das Repository wird getrennt - die Verbindung {connection} gehört zu diesem Team. Automatisches Deployen schaltet sich aus. Verbinde das Repository erneut aus {team}.",
     "restarts": "Sie startet kurz im Netzwerk von {team} neu, auf {server}. Nichts wird neu gebaut.",
-    "staysStopped": "Sie bleibt gestoppt, auf {server}."
+    "staysStopped": "Sie bleibt gestoppt, auf {server}.",
+    "losesAccessTo": "Dieses Team verliert den Zugriff auf {names}.",
+    "othersStopReaching": "{apps} {count, plural, one {erreicht} other {erreichen}} {name} dann nicht mehr.",
+    "databaseToo": "{name} auch übertragen",
+    "databaseOnlyThis": "Nur diese App nutzt sie. Ihre Daten gehen mit.",
+    "databaseShared": "{apps} {count, plural, one {nutzt} other {nutzen}} sie auch.",
+    "databaseNotAllowed": "Du brauchst in beiden Teams die Berechtigung, Datenbanken zu verschieben."
   },
   "rebuild": {
     "tip": {

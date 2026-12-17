@@ -1,20 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { Lock, Server as ServerIcon, Settings } from "lucide-react";
+import { Server as ServerIcon, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { useGraphqlMutation } from "@/lib/use-graphql";
-import { toast } from "sonner";
 import { CopyButton } from "@/components/shared/copy-button";
 import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { InfoTip } from "@/components/ui/info-tip";
-import { SimpleTooltip } from "@/components/ui/tooltip";
-import { DisconnectAppsDialog } from "@/components/storage/disconnect-apps-dialog";
+import {
+  useMoveDatabase,
+  type ConnectedApp,
+} from "@/components/storage/use-move-database";
 import { DatabaseConnectionString } from "@/components/storage/database-connection-string";
 import {
   useDatabaseExposure,
@@ -50,8 +50,7 @@ export function DatabaseConnectionCard({
   canExposePorts: boolean;
   environmentLabel?: string | null;
   environments?: EnvironmentOption[];
-  // Names of the apps connected to it: while there are any, the environment is locked.
-  connectedApps?: string[];
+  connectedApps?: ConnectedApp[];
 }) {
   const t = useTranslations("databases.connection");
   const tc = useTranslations("databases.card");
@@ -356,43 +355,15 @@ function EnvironmentPicker({
   canConfigure: boolean;
   databaseId: string;
   databaseName: string;
-  connectedApps: string[];
+  connectedApps: ConnectedApp[];
   label: string;
 }) {
-  const t = useTranslations("databases.connection");
-  const [lockOpen, setLockOpen] = React.useState(false);
-  const { run, pending, error } = useGraphqlMutation(/* GraphQL */ `
-    mutation ($id: ID!, $environmentId: ID) {
-      moveDatabaseToEnvironment(id: $id, environmentId: $environmentId)
-    }
-  `);
-  React.useEffect(() => {
-    if (error) toast.error(error);
-  }, [error]);
+  const { move, pending, dialog } = useMoveDatabase({
+    databaseId,
+    databaseName,
+  });
   if (!canConfigure || environments.length === 0)
     return <p className="truncate text-sm">{label}</p>;
-  if (connectedApps.length > 0)
-    return (
-      <div className="mt-1">
-        <SimpleTooltip content={t("locked")}>
-          <Button
-            variant="outline"
-            className="w-full justify-start gap-2 font-normal"
-            onClick={() => setLockOpen(true)}
-          >
-            <Lock className="size-3.5 text-muted-foreground" />
-            <span className="truncate">{label}</span>
-          </Button>
-        </SimpleTooltip>
-        <DisconnectAppsDialog
-          open={lockOpen}
-          onOpenChange={setLockOpen}
-          databaseId={databaseId}
-          databaseName={databaseName}
-          apps={connectedApps}
-        />
-      </div>
-    );
   return (
     <div className="mt-1">
       <EnvironmentCombobox
@@ -400,12 +371,10 @@ function EnvironmentPicker({
         disabled={pending}
         environments={environments}
         onChange={(next) =>
-          void run({
-            id: databaseId,
-            environmentId: next === NO_ENVIRONMENT ? null : next,
-          })
+          move(next === NO_ENVIRONMENT ? null : next, connectedApps)
         }
       />
+      {dialog}
     </div>
   );
 }
