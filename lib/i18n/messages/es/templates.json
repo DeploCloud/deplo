@@ -1,7 +1,7 @@
 {
   "title": "Plantillas",
   "template": "Plantilla",
-  "lead": "<n>{count, number}</n> Apps, bases de datos y servicios, con un clic cada uno.",
+  "lead": "{count, number} Apps, bases de datos y servicios, con un clic cada uno.",
   "allTemplates": "Todas las plantillas <muted>{count, number}</muted>",
   "aToZ": "De la A a la Z",
   "browseByCategory": "Explorar por categoría",
@@ -58,12 +58,5 @@
     "description": "El asistente de nueva App se abre con él, para que puedas leerlo antes de que se ejecute.",
     "label": "Enlace",
     "invalid": "Eso no es un enlace https a un archivo compose."
-  },
-  "skeleton": {
-    "name": "Nombre de la plantilla",
-    "description": "Una breve descripción de lo que ejecuta esta plantilla.",
-    "value": "Marcador",
-    "about": "Un servicio completo del que puedes hacer deploy con un clic, con su almacenamiento y su dirección ya configurados. Arranca con valores razonables, conserva sus datos entre deploys y se actualiza cuando tú lo decides. Todo lo que necesita está descrito en la plantilla, así que cada deploy da el mismo resultado.",
-    "setup": "Ábrela cuando esté en línea para terminar la configuración inicial."
   }
 }

@@ -20,6 +20,12 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] could not read the instance's brand:", e);
   }
+  // Read once at start, so the first visit to Templates opens as fast as the next.
+  void import("@/lib/templates/catalog")
+    .then((m) => Promise.all([m.listCatalog(), m.getStorefront()]))
+    .catch((e) =>
+      console.error("[deplo] the template catalog could not be read:", e),
+    );
   // Before the door opens, so server status hears every link come and go.
   try {
     const { startServerLinkStatus } = await import("@/lib/data/server-health");

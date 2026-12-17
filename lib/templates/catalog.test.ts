@@ -1,0 +1,147 @@
+import { after, beforeEach, mock, test } from "node:test";
+import assert from "node:assert/strict";
+
+import { getCatalogTemplate, getStorefront, listCatalog } from "./catalog";
+import { DEFAULT_STOREFRONT } from "./storefront-default";
+
+const HELD = ["catalog", "storefront"].map((n) =>
+  Symbol.for(`deplo.templates.${n}`),
+);
+const STALE = 5 * 60_000;
+const realFetch = globalThis.fetch;
+
+let asked: string[] = [];
+let names: string[] = [];
+let down = false;
+let storefront: unknown = null;
+
+const template = (slug: string) => ({
+  name: slug,
+  slug,
+  logo: `/images/${slug}/logo.webp`,
+  accent: null,
+  variants: [
+    {
+      name: "Default",
+      slug: "default",
+      shortDescription: "A short description of the app.",
+      description: "A long enough description of the app.",
+      category: {
+        name: "CMS",
+        slug: "cms",
+        icon: "globe",
+        description: "Blogs, sites and the tools around them.",
+      },
+      developedBy: { label: "Acme", url: "https://example.com" },
+      submittedBy: { label: "Acme", url: "https://example.com" },
+      links: { website: "https://example.com" },
+      lastUpdate: "2026-01-01T00:00:00.000Z",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      logo: null,
+      accent: null,
+      images: [`/images/${slug}/default/1.webp`],
+      files: {
+        config: `/files/${slug}/default/template.toml`,
+        compose: `/files/${slug}/default/docker-compose.yml`,
+      },
+    },
+  ],
+});
+
+function answer(url: URL): unknown {
+  if (url.pathname === "/storefront") return storefront;
+  if (url.pathname !== "/templates")
+    return template(url.pathname.split("/").pop()!);
+  const total = names.length;
+  return {
+    data: names.map(template),
+    pagination: { page: 1, limit: 100, total, totalPages: 1 },
+  };
+}
+
+const forget = () => {
+  for (const key of HELD) delete (globalThis as Record<symbol, unknown>)[key];
+};
+const refreshed = async () => {
+  mock.timers.tick(1_000);
+  await new Promise((r) => setImmediate(r));
+};
+const slugs = async () => (await listCatalog()).map((t) => t.slug);
+
+beforeEach(() => {
+  forget();
+  asked = [];
+  names = ["one"];
+  down = false;
+  storefront = null;
+  mock.timers.reset();
+  mock.timers.enable({ apis: ["Date", "setTimeout"], now: STALE });
+  globalThis.fetch = (async (input: string) => {
+    const url = new URL(input);
+    asked.push(url.pathname);
+    return down
+      ? new Response("down", { status: 503 })
+      : Response.json(answer(url));
+  }) as typeof fetch;
+});
+after(() => {
+  globalThis.fetch = realFetch;
+  mock.timers.reset();
+  forget();
+});
+
+test("readers at once share one read, and the next finds it in memory", async () => {
+  await Promise.all([listCatalog(), listCatalog()]);
+  await listCatalog();
+  assert.deepEqual(asked, ["/templates"]);
+});
+
+test("an old catalog is answered at once and refreshed behind the reader", async () => {
+  await listCatalog();
+  names = ["one", "two"];
+  mock.timers.tick(STALE);
+  assert.deepEqual(await slugs(), ["one"]);
+  await refreshed();
+  assert.deepEqual(await slugs(), ["one", "two"]);
+});
+
+test("a catalog service that goes down leaves the last catalog standing", async () => {
+  await listCatalog();
+  down = true;
+  mock.timers.tick(STALE);
+  await listCatalog();
+  await refreshed();
+  assert.deepEqual(await slugs(), ["one"]);
+});
+
+test("with nothing in memory a failure is told, and the next reader tries again", async () => {
+  down = true;
+  await assert.rejects(listCatalog(), /503/);
+  down = false;
+  assert.deepEqual(await slugs(), ["one"]);
+});
+
+test("the storefront is Deplo's own until one is published, then the last published", async () => {
+  assert.equal(await getStorefront(), DEFAULT_STOREFRONT);
+  const published = { ...DEFAULT_STOREFRONT, stories: [] };
+  storefront = published;
+  mock.timers.tick(STALE);
+  await getStorefront();
+  await refreshed();
+  assert.deepEqual(await getStorefront(), published);
+  down = true;
+  mock.timers.tick(STALE);
+  await getStorefront();
+  await refreshed();
+  assert.deepEqual(await getStorefront(), published);
+});
+
+test("a listed template is answered from memory, a newer one is asked for", async () => {
+  await listCatalog();
+  asked = [];
+  const listed = await getCatalogTemplate("one");
+  assert.match(listed!.logo!, /^https:\/\/.+\/images\/one\/logo\.webp$/);
+  assert.deepEqual(asked, []);
+  assert.equal((await getCatalogTemplate("brand-new"))?.slug, "brand-new");
+  assert.deepEqual(asked, ["/templates/brand-new"]);
+});

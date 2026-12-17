@@ -25,11 +25,7 @@ import {
   templatesHref,
 } from "@/lib/overview-links";
 import { pickRelated } from "@/lib/templates/related";
-import {
-  getTemplate,
-  listCatalog,
-  templateAssetUrl,
-} from "@/lib/templates/catalog";
+import { getCatalogTemplate, listCatalog } from "@/lib/templates/catalog";
 import { defaultVariant } from "@/lib/templates/types";
 import { titleClass } from "@/components/shared/page-header";
 import { DeployButton, Row, TopBar } from "./template-parts";
@@ -42,7 +38,7 @@ export async function generateMetadata(
   props: PageProps<"/[team]/templates/[slug]">,
 ) {
   const { slug } = await props.params;
-  const template = await getTemplate(slug).catch(() => null);
+  const template = await getCatalogTemplate(slug).catch(() => null);
   const t = await getTranslations("templates");
   return { title: template ? template.name : t("template") };
 }
@@ -58,7 +54,7 @@ export default async function TemplatePage(
   const [placement, canDeploy, template] = await Promise.all([
     resolveOverviewPlacement(placementFromSearchParams(searchParams)),
     hasCapability("create_apps"),
-    getTemplate(slug).catch(() => null),
+    getCatalogTemplate(slug).catch(() => null),
   ]);
   const tr = await getTranslations("templates");
 
@@ -87,9 +83,6 @@ export default async function TemplatePage(
     template.variants.find((v) => v.slug === wanted) ?? fallbackVariant;
   const manyVariants = template.variants.length > 1;
 
-  const logo = variant.logo ? templateAssetUrl(variant.logo) : null;
-  const images = variant.images.map(templateAssetUrl);
-
   const catalog = await listCatalog().catch(() => []);
   const related = pickRelated(
     catalog,
@@ -111,7 +104,7 @@ export default async function TemplatePage(
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <LogoTile
-            src={logo}
+            src={variant.logo}
             accent={variant.accent}
             size={72}
             logoSize={48}
@@ -139,8 +132,8 @@ export default async function TemplatePage(
         </div>
       </div>
 
-      {images.length > 0 && (
-        <TemplateScreenshots images={images} name={template.name} />
+      {variant.images.length > 0 && (
+        <TemplateScreenshots images={variant.images} name={template.name} />
       )}
 
       <RemoteMarkdown source={variant.description} />

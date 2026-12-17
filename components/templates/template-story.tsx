@@ -11,7 +11,7 @@ import type { StoreTemplate } from "@/components/templates/template-card";
 import { templateHref, type OverviewPlacement } from "@/lib/overview-links";
 import { cn } from "@/lib/utils";
 
-export const DOTS =
+const DOTS =
   "bg-[radial-gradient(circle,var(--border)_1px,transparent_1.4px)] [background-size:7px_7px]";
 const INVERTED_DOTS =
   "bg-[radial-gradient(circle,color-mix(in_oklab,var(--primary-foreground)_22%,var(--primary))_1px,transparent_1.4px)] [background-size:7px_7px]";

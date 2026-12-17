@@ -1,6 +1,5 @@
 "use client";
 
-import { Bone } from "@/components/ui/skeleton";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
@@ -339,17 +338,15 @@ function Grid({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The store's heading, actions and search; `loading` keeps it inert with the count unknown. */
-export function StoreHero({
+function StoreHero({
   count,
   query,
   onQuery,
   canDeploy,
   templates,
   constellation,
-  placement = null,
-  onSubmit = () => {},
-  loading = false,
+  placement,
+  onSubmit,
 }: {
   count: number;
   query: string;
@@ -357,29 +354,22 @@ export function StoreHero({
   canDeploy: boolean;
   templates: StoreTemplate[];
   constellation: Storefront["constellation"];
-  placement?: OverviewPlacement | null;
-  onSubmit?: () => void;
-  loading?: boolean;
+  placement: OverviewPlacement | null;
+  onSubmit: () => void;
 }) {
   const t = useTranslations("templates");
   return (
-    <section className="space-y-2 pt-6" inert={loading || undefined}>
+    <section className="space-y-2 pt-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 flex-1">
           <h1 className="text-4xl font-semibold tracking-tight">
             {t("title")}
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t.rich("lead", {
-              count,
-              n: (chunks) => <Bone loading={loading}>{chunks}</Bone>,
-            })}{" "}
-            <DocsLink topic="deploy.fromTemplate" />
+          <p className="mt-2 text-sm text-balance text-muted-foreground">
+            {t("lead", { count })} <DocsLink topic="deploy.fromTemplate" />
           </p>
         </div>
-        <Bone box loading={loading}>
-          <TemplatesNewMenu canDeploy={canDeploy} placement={placement} />
-        </Bone>
+        <TemplatesNewMenu canDeploy={canDeploy} placement={placement} />
       </div>
       <TemplateConstellation
         templates={templates}

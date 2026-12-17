@@ -1,7 +1,7 @@
 {
   "title": "Modelos",
   "template": "Modelo",
-  "lead": "<n>{count, number}</n> Apps, bancos de dados e serviços, com um clique cada.",
+  "lead": "{count, number} Apps, bancos de dados e serviços, com um clique cada.",
   "allTemplates": "Todos os modelos <muted>{count, number}</muted>",
   "aToZ": "De A a Z",
   "browseByCategory": "Navegar por categoria",
@@ -58,12 +58,5 @@
     "description": "O assistente de novo App abre com ele, para você ler antes de ele rodar.",
     "label": "Link",
     "invalid": "Isso não é um link https para um arquivo compose."
-  },
-  "skeleton": {
-    "name": "Nome do modelo",
-    "description": "Uma breve descrição do que este modelo executa.",
-    "value": "Espaço reservado",
-    "about": "Um serviço completo que você pode colocar no ar com um clique, com armazenamento e endereço já configurados. Ele começa com padrões sensatos, mantém os dados entre deploys e se atualiza quando você decidir. Tudo de que ele precisa está descrito no modelo, então cada deploy dá o mesmo resultado.",
-    "setup": "Abra-o quando estiver no ar para concluir a configuração inicial."
   }
 }

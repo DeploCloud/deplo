@@ -22,6 +22,8 @@ import type {
 const CATALOG_TTL = 300;
 const STOREFRONT_TTL = 60;
 const IMAGE_TTL = 3600;
+const TIMEOUT_MS = 10_000;
+const REFRESH_DELAY_MS = 1_000;
 
 function apiUrl(path: string): string {
   return `${templatesApiBase()}${path}`;
@@ -39,17 +41,53 @@ function get(
 ) {
   return fetch(url, {
     headers: { Accept: accept },
-    cache: "force-cache",
-    next: { revalidate, tags },
+    ...(revalidate
+      ? { cache: "force-cache", next: { revalidate, tags } }
+      : { cache: "no-store" }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 }
 
-async function fetchJson<T>(
-  path: string,
-  schema: z.ZodType<T>,
-  revalidate = CATALOG_TTL,
-): Promise<T> {
-  const response = await get(apiUrl(path), "application/json", revalidate);
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+interface Held<T> {
+  at: number;
+  value?: T;
+  loading?: Promise<T>;
+}
+
+// Kept in memory and refreshed behind the reader, so a page never waits for the catalog twice.
+function held<T>(name: string, ttl: number, load: (last?: T) => Promise<T>) {
+  const key = Symbol.for(`deplo.templates.${name}`);
+  return async (): Promise<T> => {
+    const cell = ((globalThis as Record<symbol, unknown>)[key] ??= {
+      at: 0,
+    }) as Held<T>;
+    const last = cell.value;
+    if (last !== undefined && Date.now() - cell.at < ttl * 1000) return last;
+    // Reading the catalog takes ~100ms of CPU: a refresh waits until this reader has its page.
+    cell.loading ??= (
+      last === undefined
+        ? load()
+        : pause(REFRESH_DELAY_MS).then(() => load(last))
+    )
+      .then((value) => {
+        cell.value = value;
+        cell.at = Date.now();
+        return value;
+      })
+      .finally(() => {
+        cell.loading = undefined;
+      });
+    if (last === undefined) return cell.loading;
+    cell.loading.catch(() => {});
+    return last;
+  };
+}
+
+// Never through Next's cache: what it reads is held in memory, and two caches would answer twice as old.
+async function fetchJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+  const response = await get(apiUrl(path), "application/json", 0);
   if (!response.ok)
     throw new Error(`Template catalog returned ${response.status}.`);
   return schema.parse(await response.json());
@@ -72,11 +110,7 @@ export async function getTemplates(query: TemplateListQuery = {}) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(parsed))
     if (value !== undefined) params.set(key, String(value));
-  return fetchJson(
-    `/templates?${params}`,
-    templatesResponseSchema,
-    parsed.featured ? STOREFRONT_TTL : CATALOG_TTL,
-  );
+  return fetchJson(`/templates?${params}`, templatesResponseSchema);
 }
 
 function withAssetUrls(t: ApiTemplate): CatalogTemplate {
@@ -92,13 +126,30 @@ function withAssetUrls(t: ApiTemplate): CatalogTemplate {
 }
 
 /** The storefront DeploClub publishes; an older or private catalog without one gets Deplo's own. */
-export async function getStorefront(): Promise<Storefront> {
-  return fetchJson("/storefront", storefrontSchema, STOREFRONT_TTL).catch(
-    () => DEFAULT_STOREFRONT,
+export const getStorefront = held<Storefront>(
+  "storefront",
+  STOREFRONT_TTL,
+  (last) =>
+    fetchJson("/storefront", storefrontSchema).catch(
+      () => last ?? DEFAULT_STOREFRONT,
+    ),
+);
+
+export const listCatalog = held("catalog", CATALOG_TTL, fetchCatalog);
+
+/** One template as the store lists it; the service is asked only for one the list does not have yet. */
+export async function getCatalogTemplate(
+  slug: string,
+): Promise<CatalogTemplate | null> {
+  const listed = (await listCatalog().catch(() => [])).find(
+    (t) => t.slug === slug,
   );
+  if (listed) return listed;
+  const template = await getTemplate(slug);
+  return template && withAssetUrls(template);
 }
 
-export async function listCatalog(): Promise<CatalogTemplate[]> {
+async function fetchCatalog(): Promise<CatalogTemplate[]> {
   const first = await getTemplates({ page: 1, limit: 100 });
   const rest = await Promise.all(
     Array.from(

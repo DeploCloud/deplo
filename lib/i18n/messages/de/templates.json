@@ -1,7 +1,7 @@
 {
   "title": "Vorlagen",
   "template": "Vorlage",
-  "lead": "<n>{count, number}</n> Apps, Datenbanken und Dienste, jeweils mit einem Klick.",
+  "lead": "{count, number} Apps, Datenbanken und Dienste, jeweils mit einem Klick.",
   "allTemplates": "Alle Vorlagen <muted>{count, number}</muted>",
   "aToZ": "Von A bis Z",
   "browseByCategory": "Nach Kategorie durchsuchen",
@@ -58,12 +58,5 @@
     "description": "Der Assistent für eine neue App öffnet sich damit, sodass du sie lesen kannst, bevor sie läuft.",
     "label": "Link",
     "invalid": "Das ist kein https-Link zu einer Compose-Datei."
-  },
-  "skeleton": {
-    "name": "Name der Vorlage",
-    "description": "Eine kurze Beschreibung dessen, was diese Vorlage ausführt.",
-    "value": "Platzhalter",
-    "about": "Ein eigenständiger Dienst, den du mit einem Klick deployen kannst, mit fertig eingerichtetem Speicher und eigener Adresse. Er startet mit sinnvollen Standardwerten, behält seine Daten über Deployments hinweg und aktualisiert sich, wann du willst. Alles, was er braucht, steht in der Vorlage, also liefert jedes Deployment dasselbe Ergebnis.",
-    "setup": "Öffne ihn, sobald er läuft, um die Ersteinrichtung abzuschließen."
   }
 }

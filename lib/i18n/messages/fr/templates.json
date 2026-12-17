@@ -1,7 +1,7 @@
 {
   "title": "Modèles",
   "template": "Modèle",
-  "lead": "<n>{count, number}</n> Apps, bases de données et services, en un clic chacun.",
+  "lead": "{count, number} Apps, bases de données et services, en un clic chacun.",
   "allTemplates": "Tous les modèles <muted>{count, number}</muted>",
   "aToZ": "De A à Z",
   "browseByCategory": "Parcourir par catégorie",
@@ -58,12 +58,5 @@
     "description": "L'assistant de nouvelle App s'ouvre avec lui, pour que vous puissiez le lire avant qu'il ne s'exécute.",
     "label": "Lien",
     "invalid": "Ce n'est pas un lien https vers un fichier compose."
-  },
-  "skeleton": {
-    "name": "Nom du modèle",
-    "description": "Une courte description de ce que ce modèle exécute.",
-    "value": "Espace réservé",
-    "about": "Un service autonome dont vous pouvez faire le deploy en un clic, avec son stockage et son adresse déjà prêts. Il démarre avec des réglages sensés, garde ses données d'un deploy à l'autre et se met à jour quand vous le décidez. Tout ce dont il a besoin est décrit dans le modèle, donc chaque deploy donne le même résultat.",
-    "setup": "Ouvrez-le une fois en ligne pour terminer la première configuration."
   }
 }
