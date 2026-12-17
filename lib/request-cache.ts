@@ -30,7 +30,7 @@ export function cache<A extends unknown[], R>(
     let byKey = store.get(fn);
     if (!byKey) store.set(fn, (byKey = new Map()));
     const id = currentIdentity();
-    const key = `${id?.userId ?? ""}|${id?.teamId ?? ""}|${id?.token?.id ?? ""}|${JSON.stringify(args)}`;
+    const key = `${id?.userId ?? ""}|${id?.teamId ?? ""}|${id?.token?.id ?? ""}|${JSON.stringify(id?.extension ?? null)}|${JSON.stringify(args)}`;
     if (byKey.has(key)) return byKey.get(key) as R;
     const value = fn(...args);
     byKey.set(key, value);

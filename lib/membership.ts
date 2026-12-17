@@ -276,7 +276,14 @@ function clampToToken(
   teamId: string,
 ): Capability[] {
   const id = currentIdentity();
-  if (!id?.token || id.userId !== userId || id.teamId !== teamId) return caps;
+  if (!id || id.userId !== userId) return caps;
+  if (id.extension) {
+    // On a click the badge decides, never the person's role, and only in the extension's team (ADR-0053 §3, §6).
+    if (id.teamId !== teamId) return [];
+    const own = [id.extension.capability];
+    return narrowedScope() ? boundedBy(own, PROJECT_SCOPED_CAPABILITIES) : own;
+  }
+  if (!id.token || id.teamId !== teamId) return caps;
   const own = boundedBy(caps, id.token.capabilities);
   // Depth strips, breadth does not: a token holding this team WHOLLY keeps every capability it was given.
   return narrowedScope() ? boundedBy(own, PROJECT_SCOPED_CAPABILITIES) : own;
@@ -442,10 +449,11 @@ export async function requireInstanceAdmin(): Promise<{ userId: string }> {
   return { userId: user.id };
 }
 
-// Instance-admin is opt-in PER TOKEN, never inherited from the person holding it.
+// Instance-admin is opt-in PER TOKEN, never inherited from the person holding it; an extension never holds it.
 function tokenHoldsInstanceAdmin(): boolean {
-  const token = currentIdentity()?.token;
-  return !token || token.instanceAdmin;
+  const id = currentIdentity();
+  if (id?.extension) return false;
+  return !id?.token || id.token.instanceAdmin;
 }
 
 export async function requireTeamWide(what: string): Promise<void> {
@@ -463,11 +471,12 @@ export async function holdsTeamWideCapability(
 ): Promise<boolean> {
   const user = await getCurrentUser();
   if (!user) return false;
-  const token = currentIdentity()?.token;
-  if (token) {
-    if (!token.capabilities.includes(cap)) return false;
-    if (token.scope && !token.scope.wholeTeamIds.includes(teamId)) return false;
-  }
+  const id = currentIdentity();
+  if (id?.extension && id.teamId !== teamId) return false;
+  const token = id?.token;
+  if (token && !token.capabilities.includes(cap)) return false;
+  const scope = token?.scope ?? id?.extension?.scope;
+  if (scope && !scope.wholeTeamIds.includes(teamId)) return false;
   if ((await memberScopeFor(user.id, teamId)) != null) return false;
   try {
     const m = await membershipFor(user.id, teamId);
@@ -520,7 +529,8 @@ async function hasGrant(
   caller = true,
 ): Promise<boolean> {
   if (!user) return false;
-  if (caller && narrowedScope()) return false;
+  // The per-user flags stay on the person (ADR-0053 §4): an extension never reaches the host through them.
+  if (caller && (narrowedScope() || currentIdentity()?.extension)) return false;
   const rows = await getDb()
     .select({
       isInstanceAdmin: usersTable.isInstanceAdmin,
@@ -558,7 +568,7 @@ export async function userMayConfigureTraefik(
 }
 
 export async function canConfigureTraefik(): Promise<boolean> {
-  if (narrowedScope()) return false;
+  if (narrowedScope() || currentIdentity()?.extension) return false;
   const user = await getCurrentUser();
   return Boolean(
     user && (await userMayConfigureTraefik(user.id, tokenHoldsInstanceAdmin())),
