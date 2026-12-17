@@ -1,3 +1,5 @@
+"use client";
+
 import { RefreshCw, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
