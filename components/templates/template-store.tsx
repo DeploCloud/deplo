@@ -23,9 +23,8 @@ import {
   SHELF_SIZE,
   TemplateShelf,
 } from "@/components/templates/template-shelf";
-import { TemplateSearchField } from "@/components/templates/template-search";
-import { TemplateSuggest } from "@/components/templates/template-suggest";
-import { templateHref, type OverviewPlacement } from "@/lib/overview-links";
+import { TemplateSearch } from "@/components/templates/template-search";
+import type { OverviewPlacement } from "@/lib/overview-links";
 import type { Storefront } from "@/lib/templates/types";
 import { NoTemplatesMatchArt } from "@/components/art/team";
 
@@ -45,9 +44,14 @@ export function TemplateStore({
 }) {
   const t = useTranslations("templates");
   const searchParams = useSearchParams();
-  const [q, setQ] = React.useState(() => searchParams.get("q") ?? "");
-  // What the results show: typing only fills the suggestions, a submit commits it.
-  const [search, setSearch] = React.useState(q);
+  // The results page is the address: Enter adds it to the history, Back leaves it.
+  const search = (searchParams.get("q") ?? "").trim();
+  const [q, setQ] = React.useState(search);
+  const [shown, setShown] = React.useState(search);
+  if (shown !== search) {
+    setShown(search);
+    setQ(search);
+  }
   const [category, setCategory] = React.useState(
     () => searchParams.get("category") ?? "",
   );
@@ -57,27 +61,33 @@ export function TemplateStore({
   const results = React.useRef<HTMLDivElement>(null);
   const showResults = () =>
     results.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const commit = (next = q) => {
-    setQ(next);
-    setSearch(next.trim());
+  const runSearch = (next: string) => {
+    const query = next.trim();
+    setQ(query);
+    if (query === search) return;
+    setCategory("");
     setCollection("");
-    showResults();
+    const params = new URLSearchParams(window.location.search);
+    params.delete("category");
+    params.delete("collection");
+    if (query) params.set("q", query);
+    else params.delete("q");
+    const qs = params.toString();
+    window.history.pushState(
+      null,
+      "",
+      qs ? `?${qs}` : window.location.pathname,
+    );
   };
   const pickCategory = (slug: string) => {
     setCategory(slug);
     setCollection("");
   };
-  const onQuery = (next: string) => {
-    setQ(next);
-    if (!next.trim()) setSearch("");
-  };
-
   // The address follows the filters without asking the server again.
   React.useEffect(() => {
     const id = setTimeout(() => {
       const params = new URLSearchParams(window.location.search);
       for (const [key, value] of [
-        ["q", search],
         ["category", category],
         ["collection", collection],
       ] as const)
@@ -92,7 +102,7 @@ export function TemplateStore({
         );
     }, 250);
     return () => clearTimeout(id);
-  }, [search, category, collection]);
+  }, [category, collection]);
 
   // A tap stays instant while the results catch up.
   const deferredCategory = React.useDeferredValue(category);
@@ -123,59 +133,45 @@ export function TemplateStore({
           </p>
         </div>
         <div className="flex items-center gap-2 md:w-[28rem]">
-          <TemplateSuggest
+          <TemplateSearch
             templates={templates}
-            query={q}
-            hrefFor={(slug) => templateHref(slug, placement)}
-            onSeeAll={() => commit()}
             popular={storefront.constellation.searches}
-            onPick={commit}
-            size="sm"
-          >
-            {(suggest) => (
-              <form
-                role="search"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  commit();
-                }}
-                className="min-w-0 flex-1"
-              >
-                <TemplateSearchField
-                  value={q}
-                  onChange={onQuery}
-                  inputProps={suggest}
-                />
-              </form>
-            )}
-          </TemplateSuggest>
+            placement={placement}
+            value={q}
+            onChange={setQ}
+            onSearch={runSearch}
+            className="flex-1"
+          />
           <TemplatesNewMenu canDeploy={canDeploy} placement={placement} />
         </div>
       </header>
 
-      {features.length > 0 && (
+      {/* A search has a page of its own: only the results, no gallery and no filters. */}
+      {!search && features.length > 0 && (
         <FeaturedGallery features={features} placement={placement} />
       )}
 
-      <div ref={results} className="scroll-mt-20">
-        <CategoryChips
-          categories={categories}
-          active={category}
-          onSelect={pickCategory}
-          className="max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6"
-        />
-      </div>
+      {!search && (
+        <div ref={results} className="scroll-mt-20">
+          <CategoryChips
+            categories={categories}
+            active={category}
+            onSelect={pickCategory}
+            className="max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6"
+          />
+        </div>
+      )}
 
       <StoreResults
         templates={templates}
         bySlug={bySlug}
         storefront={storefront}
         categories={categories}
-        category={deferredCategory}
+        category={search ? "" : deferredCategory}
         q={search}
-        collection={collection}
+        collection={search ? "" : collection}
         placement={placement}
-        onClearSearch={() => onQuery("")}
+        onClearSearch={() => runSearch("")}
         onSelectCategory={(slug) => {
           pickCategory(slug);
           showResults();

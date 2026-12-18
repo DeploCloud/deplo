@@ -5,7 +5,16 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import type { SuggestInputProps } from "@/components/templates/template-suggest";
+import {
+  TemplateSuggest,
+  type SuggestInputProps,
+} from "@/components/templates/template-suggest";
+import type { StoreTemplate } from "@/components/templates/store-template";
+import {
+  templateHref,
+  templatesHref,
+  type OverviewPlacement,
+} from "@/lib/overview-links";
 import { cn } from "@/lib/utils";
 
 export function TemplateSearchField({
@@ -36,35 +45,91 @@ export function TemplateSearchField({
   );
 }
 
-export function TemplateSearchLink({
-  scope = "",
+/** The search of every template page: typing only suggests, Enter opens the results. */
+export function TemplateSearch({
+  templates,
+  popular,
+  placement,
+  value,
+  onChange,
+  onSearch,
   className,
 }: {
-  scope?: string;
+  templates: StoreTemplate[];
+  popular: string[];
+  placement: OverviewPlacement | null;
+  value: string;
+  onChange: (next: string) => void;
+  onSearch: (query: string) => void;
+  className?: string;
+}) {
+  return (
+    <TemplateSuggest
+      templates={templates}
+      query={value}
+      hrefFor={(slug) => templateHref(slug, placement)}
+      onSeeAll={() => onSearch(value)}
+      popular={popular}
+      onPick={onSearch}
+      size="sm"
+    >
+      {(suggest) => (
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSearch(value);
+          }}
+          className={cn("min-w-0", className)}
+        >
+          <TemplateSearchField
+            value={value}
+            onChange={onChange}
+            inputProps={suggest}
+          />
+        </form>
+      )}
+    </TemplateSuggest>
+  );
+}
+
+/** The results page for a search, keeping the Overview placement it came from. */
+export function templateSearchHref(
+  placement: OverviewPlacement | null,
+  query: string,
+) {
+  const [path, qs] = templatesHref(placement).split("?");
+  const params = new URLSearchParams(qs);
+  if (query) params.set("q", query);
+  const next = params.toString();
+  return next ? `${path}?${next}` : path;
+}
+
+/** The search on a template's own page: the same suggestions, and Enter goes to the results. */
+export function TemplateSearchLink({
+  templates,
+  popular,
+  placement,
+  className,
+}: {
+  templates: StoreTemplate[];
+  popular: string[];
+  placement: OverviewPlacement | null;
   className?: string;
 }) {
   const router = useRouter();
   const [q, setQ] = React.useState("");
-
-  const typed = React.useRef(false);
-  React.useEffect(() => {
-    if (!typed.current) return;
-    const id = setTimeout(() => {
-      const params = new URLSearchParams(scope);
-      if (q.trim()) params.set("q", q.trim());
-      const qs = params.toString();
-      router.push(qs ? `/templates?${qs}` : "/templates");
-    }, 250);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q]);
-
   return (
-    <TemplateSearchField
+    <TemplateSearch
+      templates={templates}
+      popular={popular}
+      placement={placement}
       value={q}
-      onChange={(next) => {
-        typed.current = true;
-        setQ(next);
+      onChange={setQ}
+      onSearch={(query) => {
+        setQ(query);
+        if (query.trim())
+          router.push(templateSearchHref(placement, query.trim()));
       }}
       className={className}
     />

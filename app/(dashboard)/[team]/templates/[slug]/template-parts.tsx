@@ -1,15 +1,25 @@
 import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { TemplateSearchLink } from "@/components/templates/template-search";
+import { toStoreTemplate } from "@/components/templates/store-template";
+import { getStorefront, listCatalog } from "@/lib/templates/catalog";
 import { templatesHref, type OverviewPlacement } from "@/lib/overview-links";
 import { cn } from "@/lib/utils";
 
-export function TopBar({ placement }: { placement: OverviewPlacement | null }) {
-  const t = useTranslations("templates");
-  const scope = templatesHref(placement).split("?")[1] ?? "";
+export async function TopBar({
+  placement,
+}: {
+  placement: OverviewPlacement | null;
+}) {
+  const [t, catalog, storefront] = await Promise.all([
+    getTranslations("templates"),
+    listCatalog().catch(() => []),
+    getStorefront(),
+  ]);
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <Link
@@ -19,7 +29,12 @@ export function TopBar({ placement }: { placement: OverviewPlacement | null }) {
         <ArrowLeft className="size-4" />
         {t("title")}
       </Link>
-      <TemplateSearchLink scope={scope} className="w-full sm:w-72" />
+      <TemplateSearchLink
+        templates={catalog.map(toStoreTemplate)}
+        popular={storefront.constellation.searches}
+        placement={placement}
+        className="w-full sm:w-72"
+      />
     </div>
   );
 }

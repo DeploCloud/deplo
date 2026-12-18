@@ -105,6 +105,10 @@ export function TemplateSuggest({
     onPick?.(term);
   };
 
+  // A move, not an enter: a list that opens under a still pointer keeps nothing picked, so Enter searches.
+  const hover = (i: number) => () => {
+    if (index !== i) setActive({ q, i });
+  };
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape" && shownOpen) {
       e.preventDefault();
@@ -177,7 +181,7 @@ export function TemplateSuggest({
               role="option"
               aria-selected={i === index}
               tabIndex={-1}
-              onMouseEnter={() => setActive({ q, i })}
+              onMouseMove={hover(i)}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(term)}
               className={cn(
@@ -198,7 +202,7 @@ export function TemplateSuggest({
               aria-selected={i === index}
               tabIndex={-1}
               href={hrefFor(tpl.slug)}
-              onMouseEnter={() => setActive({ q, i })}
+              onMouseMove={hover(i)}
               onMouseDown={(e) => e.preventDefault()}
               className={cn(
                 "flex items-center",
@@ -232,7 +236,7 @@ export function TemplateSuggest({
                 role="option"
                 aria-selected={index === SHOWN}
                 tabIndex={-1}
-                onMouseEnter={() => setActive({ q, i: SHOWN })}
+                onMouseMove={hover(SHOWN)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={seeAll}
                 className={cn(

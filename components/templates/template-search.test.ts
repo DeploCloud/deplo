@@ -1,0 +1,23 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { templateSearchHref } from "./template-search";
+
+test("Enter on a template's page opens the results page for the query", () => {
+  assert.equal(templateSearchHref(null, "immich"), "/templates?q=immich");
+  assert.equal(templateSearchHref(null, "photo app"), "/templates?q=photo+app");
+});
+
+test("the results keep the Overview place the search started from", () => {
+  assert.equal(
+    templateSearchHref(
+      { projectId: "prc_1", environmentId: "environ_2" },
+      "git",
+    ),
+    "/templates?project=prc_1&env=environ_2&q=git",
+  );
+  assert.equal(
+    templateSearchHref({ folderId: "fld_1" }, ""),
+    "/templates?folder=fld_1",
+  );
+});
