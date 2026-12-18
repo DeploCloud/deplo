@@ -139,6 +139,7 @@ export function TimeSeriesChart({
   ariaLabel,
   markers = [],
   legendValues = true,
+  alwaysLegend = false,
 }: {
   series: ChartSeriesDef[];
   points: ChartPoint[];
@@ -148,6 +149,8 @@ export function TimeSeriesChart({
   ariaLabel: string;
   markers?: ChartMarker[];
   legendValues?: boolean;
+  // Shown even for one series where a sibling chart has two, so switching charts moves nothing.
+  alwaysLegend?: boolean;
 }) {
   const t = useTranslations("monitoring");
   const f = useFormats();
@@ -202,8 +205,9 @@ export function TimeSeriesChart({
   const yTicks = yTicksFor(unit, dataMax);
   const yMax = yTicks[yTicks.length - 1];
   const yLabels = yTicks.map((t) => fmtAxis(f, format, t, unit));
+  // Wide enough for "97.7 KB/s", so a percent chart and a traffic chart share one grid.
   const mLeft = Math.max(
-    34,
+    70,
     Math.round(Math.max(...yLabels.map((l) => l.length)) * 6.2 + 14),
   );
 
@@ -601,7 +605,7 @@ export function TimeSeriesChart({
         </div>
       )}
 
-      {series.length > 1 && (
+      {(alwaysLegend || series.length > 1) && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
           {series.map((s) => {
             const isHidden = hidden.has(s.key);
@@ -611,14 +615,17 @@ export function TimeSeriesChart({
                 key={s.key}
                 type="button"
                 onClick={() => toggleSeries(s.key)}
+                disabled={series.length === 1}
                 initial={false}
                 animate={{ opacity: isHidden ? 0.4 : 1 }}
                 transition={FADE.transition}
                 aria-pressed={!isHidden}
                 title={
-                  isHidden
-                    ? t("chart.show", { label: s.label })
-                    : t("chart.hide", { label: s.label })
+                  series.length === 1
+                    ? undefined
+                    : isHidden
+                      ? t("chart.show", { label: s.label })
+                      : t("chart.hide", { label: s.label })
                 }
                 className="flex items-center gap-1.5 text-xs"
               >
@@ -627,11 +634,14 @@ export function TimeSeriesChart({
                   style={{ background: s.color }}
                 />
                 <span className="text-muted-foreground">{s.label}</span>
-                {legendValues && v != null && Number.isFinite(v) && (
-                  <span className="font-medium tabular-nums">
-                    {fmtValue(f, v, unit)}
-                  </span>
-                )}
+                {legendValues &&
+                  series.length > 1 &&
+                  v != null &&
+                  Number.isFinite(v) && (
+                    <span className="font-medium tabular-nums">
+                      {fmtValue(f, v, unit)}
+                    </span>
+                  )}
               </motion.button>
             );
           })}

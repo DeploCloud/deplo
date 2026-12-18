@@ -341,6 +341,7 @@ export function MonitoringDashboard({
                       windowMs={windowMs}
                       points={points}
                       legendValues={metric !== "network"}
+                      alwaysLegend={metric !== "disk"}
                       series={METRIC_SERIES[metric].map((s) => ({
                         ...s,
                         label: t(`metrics.${s.label}`),

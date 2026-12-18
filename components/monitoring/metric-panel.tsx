@@ -339,7 +339,7 @@ export function MetricDetail({
         <div className="flex flex-col gap-6 lg:flex-row">
           <dl className="grid grid-cols-3 content-center gap-x-6 gap-y-5 lg:w-44 lg:shrink-0 lg:grid-cols-1 lg:border-e lg:pe-6">
             {stats.map((s) => (
-              <div key={s.label}>
+              <div key={s.label} className="min-h-16">
                 <dt className="text-xs text-muted-foreground">{s.label}</dt>
                 <dd className="mt-1 text-xl leading-none font-semibold tracking-tight tabular-nums">
                   <StatValue value={s.value} />
