@@ -125,6 +125,7 @@ const CONTROL_PLANE = [
   "api_token_folders",
   "api_token_apps",
   "activities",
+  "extension_installations",
   "activity_params",
   "notification_channels",
   "notification_alerts",
