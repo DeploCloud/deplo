@@ -2,12 +2,11 @@
   "title": "Vorlagen",
   "template": "Vorlage",
   "lead": "{count, number} Apps, Datenbanken und Dienste, jeweils mit einem Klick.",
-  "allTemplates": "Alle Vorlagen <muted>{count, number}</muted>",
-  "aToZ": "Von A bis Z",
+  "allTemplates": "Alle Vorlagen",
+  "allSubtitle": "{count, plural, one {# Vorlage} other {# Vorlagen}}, von A bis Z",
   "browseByCategory": "Nach Kategorie durchsuchen",
   "results": "{count, plural, one {# Vorlage} other {# Vorlagen}}",
   "resultsFor": "{count, plural, one {# Vorlage} other {# Vorlagen}} für „{query}“",
-  "showMore": "{count, number} weitere anzeigen",
   "all": "Alle",
   "more": "Mehr",
   "seeAll": "Alle ansehen",
@@ -15,7 +14,10 @@
   "scrollLeft": "Nach links scrollen",
   "scrollRight": "Nach rechts scrollen",
   "deploy": "Deployen",
-  "related": "Ähnliche",
+  "featured": "Empfohlen",
+  "about": "Beschreibung",
+  "information": "Informationen",
+  "youMightLike": "Das könnte dir auch gefallen",
   "noMatch": {
     "title": "Keine Vorlage passt",
     "description": "Versuche ein anderes Wort oder wähle eine andere Kategorie."
@@ -31,10 +33,9 @@
   },
   "search": {
     "label": "Vorlagen durchsuchen",
-    "submit": "Ergebnisse anzeigen",
-    "found": "{found, number} von {total, number}",
     "seeAll": "Alle {count, number} Ergebnisse anzeigen",
-    "clear": "Suche löschen"
+    "clear": "Suche löschen",
+    "popular": "Beliebte Suchen"
   },
   "variant": {
     "label": "Variante",
@@ -46,7 +47,16 @@
     "submittedBy": "Eingereicht von",
     "sourceCode": "Quellcode",
     "website": "Website",
-    "documentation": "Dokumentation"
+    "documentation": "Dokumentation",
+    "updated": "Aktualisiert",
+    "added": "Hinzugefügt"
+  },
+  "gallery": {
+    "title": "Screenshots",
+    "alt": "{name}, Screenshot {n, number}",
+    "previous": "Vorheriger Screenshot",
+    "next": "Nächster Screenshot",
+    "position": "{n, number} von {total, number}"
   },
   "trademarks": {
     "title": "Marken",

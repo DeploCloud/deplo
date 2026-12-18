@@ -2,12 +2,11 @@
   "title": "Template",
   "template": "Template",
   "lead": "{count, number} App, database e servizi, ognuno con un clic.",
-  "allTemplates": "Tutti i template <muted>{count, number}</muted>",
-  "aToZ": "Dalla A alla Z",
+  "allTemplates": "Tutti i template",
+  "allSubtitle": "{count, plural, one {# template} other {# template}}, dalla A alla Z",
   "browseByCategory": "Sfoglia per categoria",
   "results": "{count, plural, one {# template} other {# template}}",
   "resultsFor": "{count, plural, one {# template} other {# template}} per “{query}”",
-  "showMore": "Mostra altri {count, number}",
   "all": "Tutti",
   "more": "Altro",
   "seeAll": "Vedi tutti",
@@ -15,7 +14,10 @@
   "scrollLeft": "Scorri a sinistra",
   "scrollRight": "Scorri a destra",
   "deploy": "Deploy",
-  "related": "Correlati",
+  "featured": "In evidenza",
+  "about": "Descrizione",
+  "information": "Informazioni",
+  "youMightLike": "Potrebbero interessarti",
   "noMatch": {
     "title": "Nessun template corrisponde",
     "description": "Prova un'altra parola, oppure scegli un'altra categoria."
@@ -31,10 +33,9 @@
   },
   "search": {
     "label": "Cerca template",
-    "submit": "Mostra i risultati",
-    "found": "{found, number} su {total, number}",
     "seeAll": "Vedi tutti i {count, number} risultati",
-    "clear": "Cancella la ricerca"
+    "clear": "Cancella la ricerca",
+    "popular": "Ricerche popolari"
   },
   "variant": {
     "label": "Variante",
@@ -46,7 +47,16 @@
     "submittedBy": "Proposto da",
     "sourceCode": "Codice sorgente",
     "website": "Sito web",
-    "documentation": "Documentazione"
+    "documentation": "Documentazione",
+    "updated": "Aggiornato",
+    "added": "Aggiunto"
+  },
+  "gallery": {
+    "title": "Screenshot",
+    "alt": "Screenshot {n, number} di {name}",
+    "previous": "Screenshot precedente",
+    "next": "Screenshot successivo",
+    "position": "{n, number} di {total, number}"
   },
   "trademarks": {
     "title": "Marchi",

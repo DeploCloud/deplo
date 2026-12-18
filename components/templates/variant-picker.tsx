@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -20,9 +21,11 @@ export interface VariantOption {
 export function VariantPicker({
   variants,
   selected,
+  className,
 }: {
   variants: VariantOption[];
   selected: string;
+  className?: string;
 }) {
   const t = useTranslations("templates.variant");
   const router = useRouter();
@@ -41,7 +44,10 @@ export function VariantPicker({
         });
       }}
     >
-      <SelectTrigger aria-label={t("label")} className="w-full sm:w-44">
+      <SelectTrigger
+        aria-label={t("label")}
+        className={cn("w-full sm:w-44", className)}
+      >
         <SelectValue placeholder={t("placeholder")} />
       </SelectTrigger>
       <SelectContent>

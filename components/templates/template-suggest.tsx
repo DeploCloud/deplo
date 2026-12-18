@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Search, SearchX } from "lucide-react";
+import { ArrowRight, Search, SearchX, TrendingUp } from "lucide-react";
 import Link from "@/components/ui/link";
 import {
   Popover,
@@ -10,7 +10,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { LogoTile } from "@/components/templates/logo-tile";
-import { rankMatches } from "@/components/templates/constellation";
+import { rankMatches } from "@/components/templates/search-rank";
 import type { StoreTemplate } from "@/components/templates/template-card";
 import { useRouter } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -48,12 +48,14 @@ export type SuggestInputProps = Pick<
   | "onKeyDown"
 >;
 
-/** Live search under a field's form: the five best templates, then a row that opens every result. */
+/** Live search under a field's form: the five best templates, then a row that opens every result. An empty field offers the popular searches. */
 export function TemplateSuggest({
   templates,
   query,
   hrefFor,
   onSeeAll,
+  popular = [],
+  onPick,
   size = "lg",
   children,
 }: {
@@ -61,6 +63,8 @@ export function TemplateSuggest({
   query: string;
   hrefFor: (slug: string) => string;
   onSeeAll: () => void;
+  popular?: string[];
+  onPick?: (search: string) => void;
   size?: keyof typeof SIZES;
   children: (input: SuggestInputProps) => React.ReactElement;
 }) {
@@ -80,9 +84,10 @@ export function TemplateSuggest({
   );
   const shown = matches.slice(0, SHOWN);
   const more = matches.length > SHOWN;
-  const options = shown.length + (more ? 1 : 0);
+  const terms = q || !onPick ? [] : popular;
+  const options = q ? shown.length + (more ? 1 : 0) : terms.length;
   const index = active.q === q ? active.i : -1;
-  const shownOpen = open && q !== "";
+  const shownOpen = open && (q !== "" || terms.length > 0);
   const optionId = (i: number) => `${id}-${i}`;
 
   // The results are further down the page: a field left focused would reopen the list up here.
@@ -94,6 +99,10 @@ export function TemplateSuggest({
   const seeAll = () => {
     done();
     onSeeAll();
+  };
+  const pick = (term: string) => {
+    done();
+    onPick?.(term);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -108,7 +117,8 @@ export function TemplateSuggest({
       setActive({ q, i: (from + step + options) % options });
     } else if (e.key === "Enter" && shownOpen && index >= 0) {
       e.preventDefault();
-      if (index < shown.length) router.push(hrefFor(shown[index].slug));
+      if (!q) pick(terms[index]);
+      else if (index < shown.length) router.push(hrefFor(shown[index].slug));
       else seeAll();
     }
   };
@@ -153,7 +163,33 @@ export function TemplateSuggest({
           s.surface,
         )}
       >
-        <div id={id} role="listbox" aria-label={t("label")}>
+        <div id={id} role="listbox" aria-label={q ? t("label") : t("popular")}>
+          {terms.length > 0 && (
+            <p className={cn("text-xs text-muted-foreground", s.row)}>
+              {t("popular")}
+            </p>
+          )}
+          {terms.map((term, i) => (
+            <button
+              key={term}
+              type="button"
+              id={optionId(i)}
+              role="option"
+              aria-selected={i === index}
+              tabIndex={-1}
+              onMouseEnter={() => setActive({ q, i })}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(term)}
+              className={cn(
+                "flex w-full cursor-pointer items-center text-start text-sm",
+                s.row,
+                i === index && "bg-accent",
+              )}
+            >
+              {slot(<TrendingUp className="size-4" />)}
+              <span className="truncate">{term}</span>
+            </button>
+          ))}
           {shown.map((tpl, i) => (
             <Link
               key={tpl.slug}
@@ -213,7 +249,7 @@ export function TemplateSuggest({
               </button>
             </>
           )}
-          {!shown.length && (
+          {q && !shown.length && (
             <p className={cn("flex items-center text-sm", s.row)}>
               {slot(<SearchX className="size-4" />)}
               <span className="text-muted-foreground">

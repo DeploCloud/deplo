@@ -2,12 +2,11 @@
   "title": "Templates",
   "template": "Template",
   "lead": "{count, number} apps, databases and services, one click each.",
-  "allTemplates": "All templates <muted>{count, number}</muted>",
-  "aToZ": "A to Z",
+  "allTemplates": "All templates",
+  "allSubtitle": "{count, plural, one {# template} other {# templates}}, A to Z",
   "browseByCategory": "Browse by category",
   "results": "{count, plural, one {# template} other {# templates}}",
   "resultsFor": "{count, plural, one {# template} other {# templates}} for “{query}”",
-  "showMore": "Show {count, number} more",
   "all": "All",
   "more": "More",
   "seeAll": "See all",
@@ -15,7 +14,10 @@
   "scrollLeft": "Scroll left",
   "scrollRight": "Scroll right",
   "deploy": "Deploy",
-  "related": "Related",
+  "featured": "Featured",
+  "about": "About",
+  "information": "Information",
+  "youMightLike": "You might also like",
   "noMatch": {
     "title": "No templates match",
     "description": "Try a different word, or pick another category."
@@ -31,10 +33,9 @@
   },
   "search": {
     "label": "Search templates",
-    "submit": "Show results",
-    "found": "{found, number} of {total, number}",
     "seeAll": "See all {count, number} results",
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "popular": "Popular searches"
   },
   "variant": {
     "label": "Variant",
@@ -46,7 +47,16 @@
     "submittedBy": "Submitted by",
     "sourceCode": "Source code",
     "website": "Website",
-    "documentation": "Documentation"
+    "documentation": "Documentation",
+    "updated": "Updated",
+    "added": "Added"
+  },
+  "gallery": {
+    "title": "Screenshots",
+    "alt": "{name} screenshot {n, number}",
+    "previous": "Previous screenshot",
+    "next": "Next screenshot",
+    "position": "{n, number} of {total, number}"
   },
   "trademarks": {
     "title": "Trademarks",

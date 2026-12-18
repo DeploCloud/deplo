@@ -15,6 +15,19 @@ export function veilProps(
   return {};
 }
 
+/** The aurora a banner or a header wears in its logo's hue; grey for a logo with none. */
+export function auroraProps(accent: LogoAccent | null | undefined): {
+  style?: React.CSSProperties;
+  className: string;
+} {
+  if (accent?.hue !== undefined)
+    return {
+      style: { "--tpl-hue": accent.hue } as React.CSSProperties,
+      className: "tpl-aurora",
+    };
+  return { className: "tpl-aurora tpl-aurora-neutral" };
+}
+
 export function plateClass(accent?: LogoAccent | null): string | undefined {
   if (accent?.tone === "dark") return "tpl-plate-dark";
   if (accent?.tone === "light") return "tpl-plate-light";

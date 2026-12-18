@@ -2,12 +2,11 @@
   "title": "Modèles",
   "template": "Modèle",
   "lead": "{count, number} Apps, bases de données et services, en un clic chacun.",
-  "allTemplates": "Tous les modèles <muted>{count, number}</muted>",
-  "aToZ": "De A à Z",
+  "allTemplates": "Tous les modèles",
+  "allSubtitle": "{count, plural, one {# modèle} other {# modèles}}, de A à Z",
   "browseByCategory": "Parcourir par catégorie",
   "results": "{count, plural, one {# modèle} other {# modèles}}",
   "resultsFor": "{count, plural, one {# modèle} other {# modèles}} pour « {query} »",
-  "showMore": "Afficher {count, number} de plus",
   "all": "Tous",
   "more": "Plus",
   "seeAll": "Tout voir",
@@ -15,7 +14,10 @@
   "scrollLeft": "Faire défiler vers la gauche",
   "scrollRight": "Faire défiler vers la droite",
   "deploy": "Faire le deploy",
-  "related": "Similaires",
+  "featured": "À la une",
+  "about": "Description",
+  "information": "Informations",
+  "youMightLike": "Vous aimerez aussi",
   "noMatch": {
     "title": "Aucun modèle ne correspond",
     "description": "Essayez un autre mot, ou choisissez une autre catégorie."
@@ -31,10 +33,9 @@
   },
   "search": {
     "label": "Rechercher des modèles",
-    "submit": "Voir les résultats",
-    "found": "{found, number} sur {total, number}",
     "seeAll": "Voir les {count, number} résultats",
-    "clear": "Effacer la recherche"
+    "clear": "Effacer la recherche",
+    "popular": "Recherches populaires"
   },
   "variant": {
     "label": "Variante",
@@ -46,7 +47,16 @@
     "submittedBy": "Proposé par",
     "sourceCode": "Code source",
     "website": "Site web",
-    "documentation": "Documentation"
+    "documentation": "Documentation",
+    "updated": "Mis à jour",
+    "added": "Ajouté"
+  },
+  "gallery": {
+    "title": "Captures d’écran",
+    "alt": "Capture d’écran {n, number} de {name}",
+    "previous": "Capture précédente",
+    "next": "Capture suivante",
+    "position": "{n, number} sur {total, number}"
   },
   "trademarks": {
     "title": "Marques",

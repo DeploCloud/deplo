@@ -105,6 +105,9 @@
      shimmer is - a wash that reads as a hint on white is invisible on black. */
   --tpl-veil-l: 0.62;
   --tpl-veil-a: 0.16;
+  --tpl-aurora-base: 0.975;
+  --tpl-aurora-l1: 0.86;
+  --tpl-aurora-l2: 0.89;
 
   /* The isometric illustrations' solids (components/iso): three greys for a
      neutral block, and the base a coloured block's sides are mixed toward. */
@@ -177,6 +180,9 @@
 
   --tpl-veil-l: 0.68;
   --tpl-veil-a: 0.22;
+  --tpl-aurora-base: 0.2;
+  --tpl-aurora-l1: 0.5;
+  --tpl-aurora-l2: 0.42;
 
   --iso-top: #2b2b2b;
   --iso-left: #000000;
@@ -626,6 +632,48 @@ html body[data-scroll-locked] {
 .dark .tpl-plate-dark,
 :root:not(.dark) .tpl-plate-light {
   background-color: var(--card-foreground);
+}
+
+/* The store's banners and the detail page's header: three soft lights in the
+   logo's hue and its two neighbours, over an opaque base of the same hue. */
+.tpl-aurora {
+  --tpl-c: 0.15;
+  background:
+    radial-gradient(
+      60% 85% at 0% 0%,
+      oklch(var(--tpl-aurora-l1) var(--tpl-c) var(--tpl-hue, 250) / 0.9),
+      oklch(var(--tpl-aurora-l1) var(--tpl-c) var(--tpl-hue, 250) / 0) 70%
+    ),
+    radial-gradient(
+      55% 80% at 100% 0%,
+      oklch(
+        var(--tpl-aurora-l2) calc(var(--tpl-c) * 0.9)
+          calc(var(--tpl-hue, 250) + 45) / 0.8
+      ),
+      oklch(
+          var(--tpl-aurora-l2) calc(var(--tpl-c) * 0.9)
+            calc(var(--tpl-hue, 250) + 45) / 0
+        )
+        70%
+    ),
+    radial-gradient(
+      80% 70% at 70% 110%,
+      oklch(
+        var(--tpl-aurora-l2) calc(var(--tpl-c) * 0.85)
+          calc(var(--tpl-hue, 250) - 35) / 0.85
+      ),
+      oklch(
+          var(--tpl-aurora-l2) calc(var(--tpl-c) * 0.85)
+            calc(var(--tpl-hue, 250) - 35) / 0
+        )
+        72%
+    ),
+    oklch(var(--tpl-aurora-base) calc(var(--tpl-c) * 0.3) var(--tpl-hue, 250));
+}
+
+/* A logo with no hue gets the same lights in grey. */
+.tpl-aurora-neutral {
+  --tpl-c: 0;
 }
 
 /* The catalogue's logos are a mix of transparent marks and flat opaque squares.

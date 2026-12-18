@@ -2,12 +2,11 @@
   "title": "Modelos",
   "template": "Modelo",
   "lead": "{count, number} Apps, bancos de dados e serviços, com um clique cada.",
-  "allTemplates": "Todos os modelos <muted>{count, number}</muted>",
-  "aToZ": "De A a Z",
+  "allTemplates": "Todos os modelos",
+  "allSubtitle": "{count, plural, one {# modelo} other {# modelos}}, de A a Z",
   "browseByCategory": "Navegar por categoria",
   "results": "{count, plural, one {# modelo} other {# modelos}}",
   "resultsFor": "{count, plural, one {# modelo} other {# modelos}} para “{query}”",
-  "showMore": "Mostrar mais {count, number}",
   "all": "Todos",
   "more": "Mais",
   "seeAll": "Ver todos",
@@ -15,7 +14,10 @@
   "scrollLeft": "Rolar para a esquerda",
   "scrollRight": "Rolar para a direita",
   "deploy": "Fazer deploy",
-  "related": "Relacionados",
+  "featured": "Destaques",
+  "about": "Descrição",
+  "information": "Informações",
+  "youMightLike": "Você também pode gostar",
   "noMatch": {
     "title": "Nenhum modelo corresponde",
     "description": "Tente outra palavra ou escolha outra categoria."
@@ -31,10 +33,9 @@
   },
   "search": {
     "label": "Buscar modelos",
-    "submit": "Ver resultados",
-    "found": "{found, number} de {total, number}",
     "seeAll": "Ver todos os {count, number} resultados",
-    "clear": "Limpar a busca"
+    "clear": "Limpar a busca",
+    "popular": "Buscas populares"
   },
   "variant": {
     "label": "Variante",
@@ -46,7 +47,16 @@
     "submittedBy": "Enviado por",
     "sourceCode": "Código-fonte",
     "website": "Site",
-    "documentation": "Documentação"
+    "documentation": "Documentação",
+    "updated": "Atualizado",
+    "added": "Adicionado"
+  },
+  "gallery": {
+    "title": "Capturas de tela",
+    "alt": "Captura de tela {n, number} de {name}",
+    "previous": "Captura anterior",
+    "next": "Próxima captura",
+    "position": "{n, number} de {total, number}"
   },
   "trademarks": {
     "title": "Marcas",

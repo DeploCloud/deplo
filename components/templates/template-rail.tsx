@@ -53,9 +53,12 @@ export function TemplateRail({
         ref={ref}
         onScroll={onScroll}
         style={fadeMask(0, edges.right)}
-        className="-mx-1 scrollbar-none flex snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto px-1 py-1"
+        className="-ms-3 scrollbar-none flex snap-x snap-mandatory overflow-x-auto py-1"
       >
-        {children}
+        {/* Padding on each slide, not a gap: a gap would leave no room after the last one. */}
+        {React.Children.map(children, (child) => (
+          <div className="shrink-0 snap-start ps-3">{child}</div>
+        ))}
       </div>
     </section>
   );

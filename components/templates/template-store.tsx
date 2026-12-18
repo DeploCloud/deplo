@@ -8,36 +8,29 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { DocsLink } from "@/components/ui/docs-link";
 import { Button } from "@/components/ui/button";
 import { CategoryChips } from "@/components/templates/category-chips";
-import { CategoryIcon } from "@/components/templates/category-icon";
-import { rankMatches } from "@/components/templates/constellation";
+import {
+  CategoryGrid,
+  type CategoryEntry,
+} from "@/components/templates/category-grid";
+import { FeaturedGallery } from "@/components/templates/featured-gallery";
+import { rankMatches } from "@/components/templates/search-rank";
 import { TrademarkNote } from "@/components/templates/trademark-note";
 import { TemplatesNewMenu } from "@/components/templates/new-menu";
 import {
   TemplateCard,
   type StoreTemplate,
 } from "@/components/templates/template-card";
-import { TemplateConstellation } from "@/components/templates/template-constellation";
+import { TemplateList } from "@/components/templates/template-list";
+import { RailHeader, TemplateRail } from "@/components/templates/template-rail";
 import { TemplateShelf } from "@/components/templates/template-shelf";
 import { TemplateSearchField } from "@/components/templates/template-search";
 import { TemplateSuggest } from "@/components/templates/template-suggest";
-import { TemplateStory } from "@/components/templates/template-story";
 import { templateHref, type OverviewPlacement } from "@/lib/overview-links";
 import type { Storefront } from "@/lib/templates/types";
-import { titleClass } from "@/components/shared/page-header";
-import { cn } from "@/lib/utils";
 import { NoTemplatesMatchArt } from "@/components/art/team";
 
 const MIN_COLLECTION_SIZE = 4;
-const GRID_LIMIT = 12;
-const RESULTS_PAGE = 48;
-const MORE = 48;
-
-interface Category {
-  slug: string;
-  name: string;
-  icon: string;
-  count: number;
-}
+const FACES = 3;
 
 export function TemplateStore({
   templates,
@@ -50,6 +43,7 @@ export function TemplateStore({
   canDeploy: boolean;
   placement?: OverviewPlacement | null;
 }) {
+  const t = useTranslations("templates");
   const searchParams = useSearchParams();
   const [q, setQ] = React.useState(() => searchParams.get("q") ?? "");
   // What the results show: typing only fills the suggestions, a submit commits it.
@@ -63,8 +57,9 @@ export function TemplateStore({
   const results = React.useRef<HTMLDivElement>(null);
   const showResults = () =>
     results.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const commit = () => {
-    setSearch(q.trim());
+  const commit = (next = q) => {
+    setQ(next);
+    setSearch(next.trim());
     setCollection("");
     showResults();
   };
@@ -102,46 +97,82 @@ export function TemplateStore({
   // A tap stays instant while the results catch up.
   const deferredCategory = React.useDeferredValue(category);
 
-  const categories = React.useMemo<Category[]>(() => {
-    const seen = new Map<string, Category>();
-    for (const t of templates) {
-      const cur = seen.get(t.category.slug);
-      if (cur) cur.count += 1;
-      else
-        seen.set(t.category.slug, {
-          slug: t.category.slug,
-          name: t.category.name,
-          icon: t.category.icon,
-          count: 1,
-        });
-    }
-    return [...seen.values()].sort((a, b) => b.count - a.count);
-  }, [templates]);
+  const bySlug = React.useMemo(
+    () => new Map(templates.map((tpl) => [tpl.slug, tpl])),
+    [templates],
+  );
+  const categories = React.useMemo(
+    () => categoryEntries(templates, curatedOrder(storefront), bySlug),
+    [templates, storefront, bySlug],
+  );
+  const features = storefront.stories.flatMap(({ slug, headline }) => {
+    const template = bySlug.get(slug);
+    return template ? [{ template, headline }] : [];
+  });
 
   return (
-    <div className="space-y-5 md:space-y-8">
-      <StoreHero
-        count={templates.length}
-        query={q}
-        onQuery={onQuery}
-        canDeploy={canDeploy}
-        templates={templates}
-        constellation={storefront.constellation}
-        placement={placement}
-        onSubmit={commit}
-      />
+    <div className="space-y-6 md:space-y-8">
+      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:pt-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+            {t("title")}
+          </h1>
+          <p className="mt-1 text-sm text-balance text-muted-foreground">
+            {t("lead", { count: templates.length })}{" "}
+            <DocsLink topic="deploy.fromTemplate" />
+          </p>
+        </div>
+        <div className="flex items-center gap-2 md:w-[28rem]">
+          <TemplateSuggest
+            templates={templates}
+            query={q}
+            hrefFor={(slug) => templateHref(slug, placement)}
+            onSeeAll={() => commit()}
+            popular={storefront.constellation.searches}
+            onPick={commit}
+            size="sm"
+          >
+            {(suggest) => (
+              <form
+                role="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  commit();
+                }}
+                className="min-w-0 flex-1"
+              >
+                <TemplateSearchField
+                  value={q}
+                  onChange={onQuery}
+                  inputProps={suggest}
+                />
+              </form>
+            )}
+          </TemplateSuggest>
+          <TemplatesNewMenu canDeploy={canDeploy} placement={placement} />
+        </div>
+      </header>
+
+      {features.length > 0 && (
+        <FeaturedGallery
+          features={features}
+          placement={placement}
+          canDeploy={canDeploy}
+        />
+      )}
 
       <div ref={results} className="scroll-mt-20">
         <CategoryChips
           categories={categories}
           active={category}
           onSelect={pickCategory}
-          className="max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6 md:justify-center-safe"
+          className="max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6"
         />
       </div>
 
       <StoreResults
         templates={templates}
+        bySlug={bySlug}
         storefront={storefront}
         categories={categories}
         category={deferredCategory}
@@ -168,6 +199,7 @@ export function TemplateStore({
 
 const StoreResults = React.memo(function StoreResults({
   templates,
+  bySlug,
   storefront,
   categories,
   category,
@@ -181,8 +213,9 @@ const StoreResults = React.memo(function StoreResults({
   onCloseCollection,
 }: {
   templates: StoreTemplate[];
+  bySlug: ReadonlyMap<string, StoreTemplate>;
   storefront: Storefront;
-  categories: Category[];
+  categories: CategoryEntry[];
   category: string;
   q: string;
   collection: string;
@@ -195,10 +228,6 @@ const StoreResults = React.memo(function StoreResults({
 }) {
   const tr = useTranslations("templates");
   const tc = useTranslations("common");
-  const bySlug = React.useMemo(
-    () => new Map(templates.map((t) => [t.slug, t])),
-    [templates],
-  );
   const sorted = React.useMemo(() => [...templates].sort(byName), [templates]);
 
   // A collection opens only from the browsing view, so a search or a category closes it.
@@ -215,17 +244,7 @@ const StoreResults = React.memo(function StoreResults({
     return q ? rankMatches(shelf, q) : shelf;
   }, [sorted, category, q, open, bySlug]);
 
-  const browsing = !q && !category && !open;
-  const card = (t: StoreTemplate, className?: string) => (
-    <TemplateCard
-      key={t.slug}
-      template={t}
-      href={templateHref(t.slug, placement)}
-      className={className}
-    />
-  );
-
-  if (!browsing)
+  if (q || category || open)
     return (
       <section className="space-y-3">
         <div className="flex min-h-8 items-center gap-2">
@@ -253,11 +272,11 @@ const StoreResults = React.memo(function StoreResults({
           )}
         </div>
         {filtered.length ? (
-          <PagedGrid
+          <TemplateList
             key={`${category} ${q} ${open?.title ?? ""}`}
-            items={filtered}
-            first={RESULTS_PAGE}
-            card={card}
+            templates={filtered}
+            placement={placement}
+            canDeploy={canDeploy}
           />
         ) : (
           <EmptyState
@@ -269,114 +288,59 @@ const StoreResults = React.memo(function StoreResults({
       </section>
     );
 
-  const stories = storefront.stories.flatMap(({ slug, headline }) => {
-    const template = bySlug.get(slug);
-    return template ? [{ template, headline }] : [];
-  });
-
+  // Shelves alternate between a lit panel of rows and a rail of tall cards, so the page keeps a rhythm.
+  let shelf = 0;
   return (
     <div className="space-y-10">
-      {stories.length > 0 && (
-        <div
-          className={cn("grid gap-3", stories.length > 1 && "lg:grid-cols-2")}
-        >
-          {stories.map(({ template, headline }, i) => (
-            <TemplateStory
-              key={template.slug}
-              inverted={i === 0}
-              template={template}
-              headline={headline}
+      {storefront.collections.map((c) => {
+        const picks = collectionPicks(c, bySlug);
+        if (picks.length < MIN_COLLECTION_SIZE) return null;
+        const subtitle = c.subtitle || undefined;
+        if (shelf++ % 2 === 0)
+          return (
+            <TemplateShelf
+              key={c.title}
+              title={c.title}
+              subtitle={subtitle}
+              templates={picks}
               placement={placement}
               canDeploy={canDeploy}
+              onSeeAll={() => onSeeCollection(c.title)}
             />
-          ))}
-        </div>
-      )}
-
-      {storefront.collections.map((collection) => {
-        const picks = collectionPicks(collection, bySlug);
-        if (picks.length < MIN_COLLECTION_SIZE) return null;
+          );
         return (
-          <TemplateShelf
-            key={collection.title}
-            title={collection.title}
-            subtitle={collection.subtitle || undefined}
-            templates={picks}
-            placement={placement}
-            canDeploy={canDeploy}
-            onSeeAll={() => onSeeCollection(collection.title)}
-          />
+          <TemplateRail key={c.title} title={c.title} subtitle={subtitle}>
+            {picks.map((tpl) => (
+              <TemplateCard
+                key={tpl.slug}
+                template={tpl}
+                href={templateHref(tpl.slug, placement)}
+                className="w-64"
+              />
+            ))}
+          </TemplateRail>
         );
       })}
 
       <section className="space-y-3">
-        <h2 className={titleClass.section}>{tr("browseByCategory")}</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {categories.map((c) => (
-            <button
-              key={c.slug}
-              type="button"
-              onClick={() => onSelectCategory(c.slug)}
-              className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:border-foreground/20"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-                <CategoryIcon icon={c.icon} className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                {c.name}
-              </span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {c.count}
-              </span>
-            </button>
-          ))}
-        </div>
+        <RailHeader title={tr("browseByCategory")} />
+        <CategoryGrid categories={categories} onSelect={onSelectCategory} />
       </section>
 
       <section className="space-y-3">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className={titleClass.section}>
-            {tr.rich("allTemplates", {
-              count: templates.length,
-              muted: (n) => (
-                <span className="font-normal text-muted-foreground">{n}</span>
-              ),
-            })}
-          </h2>
-          <span className="text-sm text-muted-foreground">{tr("aToZ")}</span>
-        </div>
-        <PagedGrid items={sorted} first={GRID_LIMIT} card={card} />
+        <RailHeader
+          title={tr("allTemplates")}
+          subtitle={tr("allSubtitle", { count: templates.length })}
+        />
+        <TemplateList
+          templates={sorted}
+          placement={placement}
+          canDeploy={canDeploy}
+        />
       </section>
     </div>
   );
 });
-
-// Cards arrive a page at a time: a grid of the whole catalogue is what made the store slow.
-function PagedGrid({
-  items,
-  first,
-  card,
-}: {
-  items: StoreTemplate[];
-  first: number;
-  card: (t: StoreTemplate) => React.ReactNode;
-}) {
-  const t = useTranslations("templates");
-  const [shown, setShown] = React.useState(first);
-  const rest = items.length - shown;
-  return (
-    <>
-      <Grid>{items.slice(0, shown).map((t) => card(t))}</Grid>
-      {rest > 0 && (
-        <div className="flex justify-center pt-1">
-          <Button variant="outline" onClick={() => setShown(shown + MORE)}>
-            {t("showMore", { count: Math.min(rest, MORE) })}
-          </Button>
-        </div>
-      )}
-    </>
-  );
-}
 
 /** A collection's templates in its curated order, without the ones this catalog lacks. */
 export function collectionPicks(
@@ -386,85 +350,49 @@ export function collectionPicks(
   return collection.slugs.flatMap((slug) => bySlug.get(slug) ?? []);
 }
 
+/** Every slug the storefront names, best known first: stories, collections, then the rest it lists. */
+export function curatedOrder(storefront: Storefront): string[] {
+  const { stories, collections, constellation: c } = storefront;
+  return [
+    ...new Set([
+      ...stories.map((s) => s.slug),
+      ...collections.flatMap((col) => col.slugs),
+      ...c.top,
+      ...c.bottom,
+      ...c.backdrop,
+    ]),
+  ];
+}
+
+/** Categories by size, each with the logos of its best-known templates, curated ones first. */
+export function categoryEntries(
+  templates: StoreTemplate[],
+  curated: string[],
+  bySlug: ReadonlyMap<string, StoreTemplate>,
+): CategoryEntry[] {
+  const seen = new Map<string, CategoryEntry>();
+  const order = [
+    ...curated.flatMap((slug) => bySlug.get(slug) ?? []),
+    ...[...templates].sort(byName),
+  ];
+  for (const t of templates) {
+    const cur = seen.get(t.category.slug);
+    if (cur) cur.count += 1;
+    else seen.set(t.category.slug, { ...t.category, count: 1, faces: [] });
+  }
+  for (const t of order) {
+    const entry = seen.get(t.category.slug);
+    if (
+      entry &&
+      t.logo &&
+      entry.faces.length < FACES &&
+      !entry.faces.includes(t)
+    )
+      entry.faces.push(t);
+  }
+  return [...seen.values()].sort((a, b) => b.count - a.count);
+}
+
 function byName(a: StoreTemplate, b: StoreTemplate) {
   return a.name.localeCompare(b.name);
-}
-
-function Grid({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-      {children}
-    </div>
-  );
-}
-
-function StoreHero({
-  count,
-  query,
-  onQuery,
-  canDeploy,
-  templates,
-  constellation,
-  placement,
-  onSubmit,
-}: {
-  count: number;
-  query: string;
-  onQuery: (next: string) => void;
-  canDeploy: boolean;
-  templates: StoreTemplate[];
-  constellation: Storefront["constellation"];
-  placement: OverviewPlacement | null;
-  onSubmit: () => void;
-}) {
-  const t = useTranslations("templates");
-  const hrefFor = (slug: string) => templateHref(slug, placement);
-  return (
-    <section className="space-y-4 md:space-y-2 md:pt-6">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 lg:flex lg:items-end">
-        <div className="max-lg:contents lg:min-w-0 lg:flex-1">
-          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="text-sm text-balance text-muted-foreground max-lg:col-span-2 max-lg:row-start-2 lg:mt-2">
-            {t("lead", { count })} <DocsLink topic="deploy.fromTemplate" />
-          </p>
-        </div>
-        <TemplatesNewMenu canDeploy={canDeploy} placement={placement} />
-      </div>
-      <TemplateSuggest
-        templates={templates}
-        query={query}
-        hrefFor={hrefFor}
-        onSeeAll={onSubmit}
-        size="sm"
-      >
-        {(suggest) => (
-          <form
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSubmit();
-            }}
-            className="md:hidden"
-          >
-            <TemplateSearchField
-              value={query}
-              onChange={onQuery}
-              inputProps={suggest}
-            />
-          </form>
-        )}
-      </TemplateSuggest>
-      <TemplateConstellation
-        templates={templates}
-        constellation={constellation}
-        query={query}
-        onQuery={onQuery}
-        onSubmit={onSubmit}
-        hrefFor={hrefFor}
-        total={count}
-      />
-    </section>
-  );
 }

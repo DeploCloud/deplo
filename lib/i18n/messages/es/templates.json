@@ -2,12 +2,11 @@
   "title": "Plantillas",
   "template": "Plantilla",
   "lead": "{count, number} Apps, bases de datos y servicios, con un clic cada uno.",
-  "allTemplates": "Todas las plantillas <muted>{count, number}</muted>",
-  "aToZ": "De la A a la Z",
+  "allTemplates": "Todas las plantillas",
+  "allSubtitle": "{count, plural, one {# plantilla} other {# plantillas}}, de la A a la Z",
   "browseByCategory": "Explorar por categoría",
   "results": "{count, plural, one {# plantilla} other {# plantillas}}",
   "resultsFor": "{count, plural, one {# plantilla} other {# plantillas}} para “{query}”",
-  "showMore": "Mostrar {count, number} más",
   "all": "Todas",
   "more": "Más",
   "seeAll": "Ver todos",
@@ -15,7 +14,10 @@
   "scrollLeft": "Desplazar a la izquierda",
   "scrollRight": "Desplazar a la derecha",
   "deploy": "Hacer deploy",
-  "related": "Relacionadas",
+  "featured": "Destacadas",
+  "about": "Descripción",
+  "information": "Información",
+  "youMightLike": "También te puede interesar",
   "noMatch": {
     "title": "Ninguna plantilla coincide",
     "description": "Prueba con otra palabra, o elige otra categoría."
@@ -31,10 +33,9 @@
   },
   "search": {
     "label": "Buscar plantillas",
-    "submit": "Ver resultados",
-    "found": "{found, number} de {total, number}",
     "seeAll": "Ver los {count, number} resultados",
-    "clear": "Borrar la búsqueda"
+    "clear": "Borrar la búsqueda",
+    "popular": "Búsquedas populares"
   },
   "variant": {
     "label": "Variante",
@@ -46,7 +47,16 @@
     "submittedBy": "Enviado por",
     "sourceCode": "Código fuente",
     "website": "Sitio web",
-    "documentation": "Documentación"
+    "documentation": "Documentación",
+    "updated": "Actualizada",
+    "added": "Añadida"
+  },
+  "gallery": {
+    "title": "Capturas de pantalla",
+    "alt": "Captura {n, number} de {name}",
+    "previous": "Captura anterior",
+    "next": "Captura siguiente",
+    "position": "{n, number} de {total, number}"
   },
   "trademarks": {
     "title": "Marcas",

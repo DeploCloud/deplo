@@ -22,7 +22,7 @@ export function TemplateSearchField({
   const t = useTranslations("templates.search");
   return (
     <div className={cn("relative", className)}>
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         {...inputProps}
         value={value}
@@ -30,7 +30,7 @@ export function TemplateSearchField({
         placeholder={t("label")}
         aria-label={t("label")}
         enterKeyHint="search"
-        className="h-10 pl-9"
+        className="h-9 rounded-full ps-9"
       />
     </div>
   );

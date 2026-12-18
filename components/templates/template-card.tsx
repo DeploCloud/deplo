@@ -1,7 +1,8 @@
 import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
-import { LogoTile } from "@/components/templates/logo-tile";
-import { veilProps } from "@/components/templates/veil";
+import { CategoryIcon } from "@/components/templates/category-icon";
+import { LogoGlow, LogoTile } from "@/components/templates/logo-tile";
+import { auroraProps } from "@/components/templates/veil";
 import type { LogoAccent } from "@/lib/templates/logo-color";
 import { defaultVariant, type CatalogTemplate } from "@/lib/templates/types";
 
@@ -13,6 +14,8 @@ export interface StoreTemplate {
   accent: LogoAccent | null;
   variants: number;
   category: { slug: string; name: string; icon: string };
+  /** The default variant's first screenshot, when the catalog has one. */
+  screenshot: string | null;
 }
 
 export function toStoreTemplate(t: CatalogTemplate): StoreTemplate {
@@ -29,9 +32,11 @@ export function toStoreTemplate(t: CatalogTemplate): StoreTemplate {
       name: variant.category.name,
       icon: variant.category.icon,
     },
+    screenshot: variant.images[0] ?? null,
   };
 }
 
+/** A tall card in the template's own colours: its logo glowing over an aurora, the pitch below. */
 export function TemplateCard({
   template,
   href,
@@ -41,23 +46,39 @@ export function TemplateCard({
   href: string;
   className?: string;
 }) {
-  const { accent } = template;
-  const veil = veilProps(accent, "hover");
+  const aurora = auroraProps(template.accent);
   return (
     <Link
       href={href}
-      style={veil.style}
+      style={aurora.style}
       className={cn(
-        "group flex flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-colors",
-        "hover:border-foreground/20 focus-visible:border-foreground/20",
-        veil.className,
+        "relative isolate flex h-72 flex-col overflow-hidden rounded-3xl border border-border p-5 transition-colors",
+        "hover:border-foreground/25 focus-visible:border-foreground/25",
+        aurora.className,
         className,
       )}
     >
-      <LogoTile src={template.logo} accent={accent} size={56} logoSize={40} />
-      <div className="min-w-0">
-        <h3 className="truncate text-sm font-medium">{template.name}</h3>
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+      <LogoGlow src={template.logo} className="-end-10 -top-12 size-52" />
+      <LogoTile
+        src={template.logo}
+        accent={template.accent}
+        size={64}
+        logoSize={44}
+        className="rounded-2xl"
+        glass
+      />
+      <div className="mt-auto min-w-0">
+        <p className="flex items-center gap-1.5 text-xs text-foreground/70">
+          <CategoryIcon
+            icon={template.category.icon}
+            className="size-3.5 shrink-0"
+          />
+          <span className="truncate">{template.category.name}</span>
+        </p>
+        <h3 className="mt-1 truncate text-lg font-semibold tracking-tight">
+          {template.name}
+        </h3>
+        <p className="mt-1 line-clamp-3 h-[3lh] text-sm leading-snug text-balance text-foreground/75">
           {template.shortDescription}
         </p>
       </div>

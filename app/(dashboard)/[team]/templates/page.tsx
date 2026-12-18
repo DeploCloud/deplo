@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
-import { shuffleConstellation } from "@/components/templates/constellation";
 import { toStoreTemplate } from "@/components/templates/template-card";
 import { TemplateStore } from "@/components/templates/template-store";
 import { hasCapability } from "@/lib/membership";
@@ -45,11 +44,7 @@ export default async function TemplatesPage(
   return (
     <TemplateStore
       templates={templates.map(toStoreTemplate)}
-      storefront={{
-        ...storefront,
-        // Per request on the server, so the browser hydrates the same order.
-        constellation: shuffleConstellation(storefront.constellation),
-      }}
+      storefront={storefront}
       canDeploy={canDeploy}
       placement={placement}
     />

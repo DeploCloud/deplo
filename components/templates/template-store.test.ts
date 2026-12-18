@@ -6,16 +6,21 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 import type { StoreTemplate } from "./template-card";
 import { TemplateShelf } from "./template-shelf";
-import { collectionPicks } from "./template-store";
+import { categoryEntries, collectionPicks } from "./template-store";
 
-const template = (slug: string): StoreTemplate => ({
+const template = (
+  slug: string,
+  category = "tools",
+  logo = false,
+): StoreTemplate => ({
   slug,
   name: slug,
   shortDescription: "",
-  logo: null,
+  logo: logo ? `/images/${slug}/logo.webp` : null,
   accent: null,
   variants: 1,
-  category: { slug: "tools", name: "Tools", icon: "wrench" },
+  category: { slug: category, name: category, icon: "wrench" },
+  screenshot: null,
 });
 const bySlug = new Map(
   ["umami", "plane", "immich", "outline"].map((s) => [s, template(s)]),
@@ -47,4 +52,31 @@ test("See all on a shelf opens the collection instead of growing in place", () =
   assert.match(html, />See all</);
   assert.ok(!html.includes("aria-expanded"), "See all no longer toggles");
   assert.ok(!html.includes("Show less"));
+});
+
+test("categories go biggest first, wearing curated logos before the rest", () => {
+  const all = [
+    template("a", "media", true),
+    template("b", "media", true),
+    template("c", "media"),
+    template("d", "media", true),
+    template("e", "media", true),
+    template("z", "tools", true),
+  ];
+  const entries = categoryEntries(
+    all,
+    ["e", "z"],
+    new Map(all.map((t) => [t.slug, t])),
+  );
+  assert.deepEqual(
+    entries.map((e) => [e.slug, e.count]),
+    [
+      ["media", 5],
+      ["tools", 1],
+    ],
+  );
+  assert.deepEqual(
+    entries[0]!.faces.map((t) => t.slug),
+    ["e", "a", "b"],
+  );
 });

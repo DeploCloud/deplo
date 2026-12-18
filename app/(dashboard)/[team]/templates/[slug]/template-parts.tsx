@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { TemplateSearchLink } from "@/components/templates/template-search";
 import { templatesHref, type OverviewPlacement } from "@/lib/overview-links";
+import { cn } from "@/lib/utils";
 
 export function TopBar({ placement }: { placement: OverviewPlacement | null }) {
   const t = useTranslations("templates");
@@ -26,16 +27,18 @@ export function TopBar({ placement }: { placement: OverviewPlacement | null }) {
 export function DeployButton({
   canDeploy,
   href,
+  className,
 }: {
   canDeploy: boolean;
   href: string;
+  className?: string;
 }) {
   const t = useTranslations("templates");
   const tc = useTranslations("app.capability");
   const tp = useTranslations("permissions.caps");
   if (canDeploy)
     return (
-      <Button asChild className="shrink-0 sm:min-w-32">
+      <Button asChild className={cn("shrink-0 sm:min-w-32", className)}>
         <Link href={href}>
           {t("deploy")}
           <ArrowUpRight className="size-4" />
@@ -47,7 +50,10 @@ export function DeployButton({
       content={tc("needs", { permission: tp("create_apps.label") })}
     >
       <span tabIndex={0} className="shrink-0">
-        <Button disabled className="w-full sm:w-auto sm:min-w-32">
+        <Button
+          disabled
+          className={cn("w-full sm:w-auto sm:min-w-32", className)}
+        >
           {t("deploy")}
           <ArrowUpRight className="size-4" />
         </Button>
@@ -56,6 +62,25 @@ export function DeployButton({
   );
 }
 
+/** One cell of the strip under the header: a small label over the fact. */
+export function Fact({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="max-w-56 min-w-0 shrink-0 px-5 first:ps-0 md:max-w-none md:flex-1 md:px-6">
+      <dt className="text-xs text-foreground/60">{label}</dt>
+      <dd className="mt-1 flex min-w-0 items-center gap-1.5 text-sm font-semibold [&>span]:truncate">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+/** A label and its value on one line, the way the Information card lists them. */
 export function Row({
   label,
   children,
@@ -64,9 +89,9 @@ export function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-sm">{children}</dd>
+    <div className="flex items-baseline justify-between gap-4 py-3 text-sm">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 truncate text-end">{children}</dd>
     </div>
   );
 }
