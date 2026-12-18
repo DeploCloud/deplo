@@ -9,7 +9,7 @@ export const FLOATING_BAR =
   "pointer-events-none fixed inset-x-0 bottom-[calc(var(--floating-bar-bottom)+var(--save-bar-room))] z-40 flex justify-center px-4";
 
 export const FLOATING_PILL =
-  "pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80";
+  "pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 ps-4 pe-1.5 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80";
 
 export function FloatingPill({ className, ...props }: HTMLMotionProps<"div">) {
   return (
