@@ -19,3 +19,9 @@ test("the tabs that moved keep their old links working", () => {
   assert.equal(aboutOpen(new URLSearchParams("view=about")), true);
   assert.equal(aboutOpen(new URLSearchParams("tab=updates&view=log")), false);
 });
+
+test("Extensions opens only while experimental features are on", () => {
+  assert.equal(tabOf("extensions", { extensions: true }), "extensions");
+  assert.equal(tabOf("extensions", { extensions: false }), "updates");
+  assert.equal(tabOf("extensions"), "updates");
+});

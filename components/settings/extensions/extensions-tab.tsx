@@ -1,0 +1,178 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+
+import { ConfirmAction } from "@/components/shared/confirm-action";
+import { useLastShown } from "@/components/shared/use-last-shown";
+import { gql, gqlAction } from "@/lib/graphql-client";
+import type {
+  InstalledExtension,
+  StagedPackage,
+} from "@/lib/data/extension-packages";
+import {
+  UploadRefused,
+  uploadExtensionPackage,
+} from "@/lib/extensions/upload-client";
+import { useFormats } from "@/lib/i18n/format";
+import {
+  ExtensionsView,
+  type ListState,
+  type UploadState,
+} from "./extension-list";
+import { InstallDialog } from "./install-dialog";
+
+const FIELDS = `id slug name version description author { name url } verified status installedAt`;
+
+async function fetchList(): Promise<ListState> {
+  try {
+    const data = await gql<{ extensions: InstalledExtension[] }>(
+      `query Extensions { extensions { ${FIELDS} } }`,
+    );
+    return { kind: "ready", extensions: data.extensions };
+  } catch (e) {
+    return { kind: "error", message: (e as Error).message };
+  }
+}
+
+export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
+  const t = useTranslations("platform.extensions");
+  const f = useFormats();
+  const [list, setList] = React.useState<ListState>({ kind: "loading" });
+  const [upload, setUpload] = React.useState<UploadState>({ kind: "idle" });
+  const [staged, setStaged] = React.useState<StagedPackage | null>(null);
+  const [removing, setRemoving] = React.useState<InstalledExtension | null>(
+    null,
+  );
+  const removingShown = useLastShown(removing);
+  const [dragging, setDragging] = React.useState(false);
+  const input = React.useRef<HTMLInputElement>(null);
+
+  const load = () => fetchList().then(setList);
+  React.useEffect(() => {
+    void fetchList().then(setList);
+  }, []);
+
+  function send(file: File) {
+    if (upload.kind === "uploading") return;
+    if (file.size > maxBytes) {
+      const message = t("tooLarge", {
+        size: f.bytes(file.size),
+        max: f.bytes(maxBytes),
+      });
+      setUpload({
+        kind: "failed",
+        file: file.name,
+        failure: { check: "size", conflict: false, message },
+      });
+      return;
+    }
+    setUpload({ kind: "uploading", file: file.name, progress: 0 });
+    uploadExtensionPackage(file, (progress) =>
+      setUpload({ kind: "uploading", file: file.name, progress }),
+    )
+      .then((p) => {
+        setUpload({ kind: "idle" });
+        setStaged(p);
+      })
+      .catch((e: unknown) =>
+        setUpload({
+          kind: "failed",
+          file: file.name,
+          failure:
+            e instanceof UploadRefused
+              ? e.failure
+              : { check: null, conflict: false, message: String(e) },
+        }),
+      );
+  }
+
+  // Only a dragged file lights the page up, never dragged text.
+  const carriesFiles = (e: React.DragEvent) =>
+    e.dataTransfer.types.includes("Files");
+
+  return (
+    <div
+      onDragOver={(e) => {
+        if (!carriesFiles(e)) return;
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+          setDragging(false);
+      }}
+      onDrop={(e) => {
+        if (!carriesFiles(e)) return;
+        e.preventDefault();
+        setDragging(false);
+        const file = e.dataTransfer.files[0];
+        if (file) send(file);
+      }}
+    >
+      <ExtensionsView
+        list={list}
+        upload={upload}
+        dragging={dragging}
+        onUpload={() => input.current?.click()}
+        onRetry={() => {
+          setList({ kind: "loading" });
+          void load();
+        }}
+        onUninstall={setRemoving}
+        onDismiss={() => setUpload({ kind: "idle" })}
+      />
+      <input
+        ref={input}
+        type="file"
+        accept=".depx"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) send(file);
+          e.target.value = "";
+        }}
+      />
+
+      <InstallDialog
+        staged={staged}
+        onClose={() => setStaged(null)}
+        onInstall={async (p) => {
+          const res = await gqlAction(
+            `mutation InstallExtension($stagedId: String!) { installExtension(stagedId: $stagedId) { id } }`,
+            { stagedId: p.stagedId },
+          );
+          if (res.ok) await load();
+          return res;
+        }}
+      />
+
+      <ConfirmAction
+        open={removing !== null}
+        onOpenChange={(v) => !v && setRemoving(null)}
+        title={t("uninstallTitle", { name: removingShown?.name ?? "" })}
+        description={t("uninstallBody", { name: removingShown?.name ?? "" })}
+        confirmLabel={t("uninstall")}
+        successMessage={t("uninstalled", { name: removingShown?.name ?? "" })}
+        optimistic
+        onConfirm={async () => {
+          const gone = removing!;
+          setList((l) =>
+            l.kind === "ready"
+              ? {
+                  kind: "ready",
+                  extensions: l.extensions.filter((x) => x.id !== gone.id),
+                }
+              : l,
+          );
+          const res = await gqlAction(
+            `mutation UninstallExtension($id: ID!) { uninstallExtension(id: $id) }`,
+            { id: gone.id },
+          );
+          await load();
+          return res;
+        }}
+      />
+    </div>
+  );
+}

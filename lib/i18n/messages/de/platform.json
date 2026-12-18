@@ -3,7 +3,8 @@
     "updates": "Updates",
     "general": "Allgemein",
     "migrations": "Migrationen",
-    "branding": "Branding"
+    "branding": "Branding",
+    "extensions": "Erweiterungen"
   },
   "header": {
     "about": "Über"
@@ -521,5 +522,45 @@
     "off": "Aus",
     "test": "Test-E-Mail senden",
     "testSent": "Test-E-Mail an {email} gesendet"
+  },
+  "extensions": {
+    "title": "Installierte Erweiterungen",
+    "upload": "Erweiterung hochladen",
+    "uploadShort": "Hochladen",
+    "emptyTitle": "Keine Erweiterungen installiert",
+    "emptyDescription": "Erweiterungen fügen dem Panel Funktionen hinzu. Lade ein .depx-Paket hoch oder zieh es auf diese Seite.",
+    "loadFailed": "Erweiterungen konnten nicht geladen werden",
+    "by": "{version} von {author}",
+    "unverified": "Nicht verifiziert",
+    "unverifiedHint": "Nicht vom Marketplace signiert: Sie wurde von Hand hochgeladen.",
+    "incompatible": "Inkompatibel",
+    "incompatibleHint": "Diese Version von {brand} kann sie nicht ausführen.",
+    "uninstall": "Deinstallieren",
+    "uninstallTitle": "{name} deinstallieren?",
+    "uninstallBody": "{name} wird aus {brand} entfernt und ihre Dateien werden gelöscht.",
+    "uninstalled": "{name} deinstalliert",
+    "uploading": "{file} wird hochgeladen",
+    "checking": "{file} wird geprüft",
+    "tooLarge": "das Archiv ist {size} groß, über {max}",
+    "chooseAnother": "Andere Datei wählen",
+    "drop": "Lass die .depx los, um sie hochzuladen",
+    "failed": {
+      "size": "Größenprüfung fehlgeschlagen",
+      "paths": "Pfadprüfung fehlgeschlagen",
+      "checksums": "Prüfsummenprüfung fehlgeschlagen",
+      "signature": "Signaturprüfung fehlgeschlagen",
+      "manifest": "Manifest-Prüfung fehlgeschlagen",
+      "conflict": "Bereits installiert",
+      "other": "Hochladen fehlgeschlagen"
+    },
+    "install": {
+      "title": "{name} installieren?",
+      "unverifiedTitle": "Nicht verifiziertes Paket",
+      "unverifiedBody": "Der Marketplace hat es nicht signiert. Installiere es nur, wenn du der Herkunft der Datei vertraust.",
+      "permissions": "Angefragte Berechtigungen",
+      "noPermissions": "Sie fragt keine Berechtigungen an.",
+      "confirm": "Installieren",
+      "done": "{name} installiert"
+    }
   }
 }

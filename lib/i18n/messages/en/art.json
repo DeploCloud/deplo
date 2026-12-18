@@ -109,5 +109,7 @@
   "templateGone": "A template crate that is not in the catalog any more",
   "catalogOffline": "The web and a server with the cable between them pulled out",
   "noTemplatesMatch": "Three template outlines and a search that found none",
-  "paletteEmpty": "A search bar over blank results"
+  "paletteEmpty": "A search bar over blank results",
+  "noExtensions": "A panel window and room for an extension",
+  "extensionsFailed": "An extension sign with a warning"
 }

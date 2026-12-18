@@ -109,5 +109,7 @@
   "templateGone": "Die Kiste einer Vorlage, die nicht mehr im Katalog ist",
   "catalogOffline": "Das Web und ein Server, das Kabel dazwischen ausgesteckt",
   "noTemplatesMatch": "Drei Vorlagen-Umrisse und eine Suche, die keinen davon fand",
-  "paletteEmpty": "Eine Suchleiste über leeren Ergebnissen"
+  "paletteEmpty": "Eine Suchleiste über leeren Ergebnissen",
+  "noExtensions": "Ein Panel-Fenster und Platz für eine Erweiterung",
+  "extensionsFailed": "Ein Erweiterungsschild mit einer Warnung"
 }

@@ -109,5 +109,7 @@
   "templateGone": "La cassa di un template che non è più nel catalogo",
   "catalogOffline": "Il web e un server con il cavo tra loro staccato",
   "noTemplatesMatch": "Tre contorni di template e una ricerca che non ne ha trovato nessuno",
-  "paletteEmpty": "Una barra di ricerca sopra risultati vuoti"
+  "paletteEmpty": "Una barra di ricerca sopra risultati vuoti",
+  "noExtensions": "La finestra del pannello e lo spazio per un'estensione",
+  "extensionsFailed": "Un cartello di estensione con un avviso"
 }

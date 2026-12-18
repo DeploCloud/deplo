@@ -109,5 +109,7 @@
   "templateGone": "La caja de una plantilla que ya no está en el catálogo",
   "catalogOffline": "La web y un servidor con el cable entre ellos desconectado",
   "noTemplatesMatch": "Tres contornos de plantilla y una búsqueda que no encontró ninguno",
-  "paletteEmpty": "Una barra de búsqueda sobre resultados vacíos"
+  "paletteEmpty": "Una barra de búsqueda sobre resultados vacíos",
+  "noExtensions": "Una ventana del panel y sitio para una extensión",
+  "extensionsFailed": "Un cartel de extensión con un aviso"
 }
