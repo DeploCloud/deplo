@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
+import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,36 @@ const Command = React.forwardRef<
   />
 ));
 Command.displayName = CommandPrimitive.displayName;
+
+const CommandSearch = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive.Input>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
+>(({ className, ...props }, ref) => (
+  <div className="flex items-center gap-2 border-b border-border px-3">
+    <Search className="size-4 shrink-0 text-muted-foreground" />
+    <CommandPrimitive.Input
+      ref={ref}
+      className={cn(
+        "h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
+  </div>
+));
+CommandSearch.displayName = "CommandSearch";
+
+const CommandEmpty = React.forwardRef<
+  React.ElementRef<typeof CommandPrimitive.Empty>,
+  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
+>(({ className, ...props }, ref) => (
+  <CommandPrimitive.Empty
+    ref={ref}
+    className={cn("py-6 text-center text-sm text-muted-foreground", className)}
+    {...props}
+  />
+));
+CommandEmpty.displayName = CommandPrimitive.Empty.displayName;
 
 const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
@@ -74,6 +105,8 @@ CommandItem.displayName = CommandPrimitive.Item.displayName;
 export {
   Command,
   CommandPrimitive,
+  CommandSearch,
+  CommandEmpty,
   CommandList,
   CommandGroup,
   CommandItem,

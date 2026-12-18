@@ -1,11 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown, Search } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Command as CommandPrimitive } from "cmdk";
 import { Button } from "@/components/ui/button";
-import { Command, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandItem,
+  CommandList,
+  CommandSearch,
+} from "@/components/ui/command";
 import {
   Popover,
   PopoverContent,
@@ -62,17 +67,9 @@ export function ServerPicker({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-0">
         <Command>
-          <div className="flex items-center gap-2 border-b border-border px-3">
-            <Search className="size-4 shrink-0 text-muted-foreground" />
-            <CommandPrimitive.Input
-              placeholder={ts("search")}
-              className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-            />
-          </div>
+          <CommandSearch placeholder={ts("search")} />
           <CommandList className="max-h-72 p-1">
-            <CommandPrimitive.Empty className="py-6 text-center text-sm text-muted-foreground">
-              {t("picker.empty")}
-            </CommandPrimitive.Empty>
+            <CommandEmpty>{t("picker.empty")}</CommandEmpty>
             {servers.map((s) => {
               const row = rows[s.id];
               const measured = Boolean(row && row.ts > 0);

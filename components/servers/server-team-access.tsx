@@ -1,10 +1,25 @@
 "use client";
 
 import * as React from "react";
-import { Check, Globe, Users } from "lucide-react";
+import { Check, ChevronDown, Globe, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
-import { TeamAvatar } from "@/components/shared/user-avatar";
+import {
+  Command,
+  CommandEmpty,
+  CommandItem,
+  CommandList,
+  CommandSearch,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
+import { TeamAvatar, TeamAvatarStack } from "@/components/shared/user-avatar";
+import { AnimatedWidth } from "@/components/shared/animated-height";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { veilProps } from "@/components/templates/veil";
 import { cn } from "@/lib/utils";
@@ -137,6 +152,128 @@ export function TeamChecklist({
         ))
       )}
     </div>
+  );
+}
+
+export function toggleTeamId(ids: string[], id: string) {
+  return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
+}
+
+export const matchesTeamName = (
+  _value: string,
+  search: string,
+  keywords?: string[],
+) =>
+  keywords?.some((k) => k.toLowerCase().includes(search.trim().toLowerCase()))
+    ? 1
+    : 0;
+
+export function TeamAccessPicker({
+  value,
+  teams,
+  onChange,
+  disabled,
+  label,
+}: {
+  value: ServerAccess;
+  teams: TeamOption[];
+  onChange: (next: ServerAccess) => void;
+  disabled?: boolean;
+  label: string;
+}) {
+  const t = useTranslations("servers.teamAccess");
+  const [open, setOpen] = React.useState(false);
+  const selected = new Set(value.teamIds);
+  const picked = value.teamIds.flatMap(
+    (id) => teams.find((team) => team.id === id) ?? [],
+  );
+  const segment = (on: boolean) =>
+    cn(
+      "flex h-8 items-center rounded-xl px-3 text-sm font-medium transition-colors disabled:opacity-50",
+      on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+    );
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverAnchor>
+        <SlidingButtonGroup aria-label={label}>
+          <button
+            type="button"
+            aria-pressed={value.allTeams}
+            disabled={disabled}
+            onClick={() => onChange({ allTeams: true, teamIds: value.teamIds })}
+            className={segment(value.allTeams)}
+          >
+            {t("allTeams")}
+          </button>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-pressed={!value.allTeams}
+              disabled={disabled}
+              onClick={() => {
+                if (value.allTeams)
+                  onChange({ allTeams: false, teamIds: value.teamIds });
+              }}
+              className={segment(!value.allTeams)}
+            >
+              {t("specificTeams")}
+              <AnimatedWidth>
+                {!value.allTeams && picked.length > 0 && (
+                  <span className="ps-2">
+                    <TeamAvatarStack
+                      teams={picked}
+                      className="border-secondary"
+                    />
+                  </span>
+                )}
+              </AnimatedWidth>
+              <ChevronDown className="ms-2 size-3.5 text-muted-foreground" />
+            </button>
+          </PopoverTrigger>
+        </SlidingButtonGroup>
+      </PopoverAnchor>
+      <PopoverContent
+        align="end"
+        className="w-(--radix-popover-trigger-width) p-0"
+      >
+        <Command filter={matchesTeamName}>
+          <CommandSearch placeholder={t("search")} />
+          <CommandList className="max-h-64 p-1">
+            <CommandEmpty>
+              {teams.length ? t("noMatch") : t("noTeams")}
+            </CommandEmpty>
+            {teams.map((team) => {
+              const on = selected.has(team.id);
+              return (
+                <CommandItem
+                  key={team.id}
+                  value={team.id}
+                  keywords={[team.name]}
+                  aria-checked={on}
+                  onSelect={() =>
+                    onChange({
+                      allTeams: false,
+                      teamIds: toggleTeamId(value.teamIds, team.id),
+                    })
+                  }
+                  className="h-auto gap-2.5 px-2 py-2"
+                >
+                  <Checkbox
+                    checked={on}
+                    tabIndex={-1}
+                    aria-hidden
+                    className="pointer-events-none"
+                  />
+                  <TeamAvatar name={team.name} avatarUrl={team.avatarUrl} />
+                  <span className="truncate">{team.name}</span>
+                </CommandItem>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
 

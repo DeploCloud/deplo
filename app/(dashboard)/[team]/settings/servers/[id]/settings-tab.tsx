@@ -33,14 +33,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import {
   useSaveBarSaving,
   useSaveBarSection,
 } from "@/components/shared/save-bar/save-bar";
 import {
-  TeamChecklist,
+  TeamAccessPicker,
   accessIsComplete,
   type TeamOption,
 } from "@/components/servers/server-team-access";
@@ -59,7 +58,6 @@ import {
   type SettingsChange,
 } from "@/components/servers/server-settings-changes";
 import { gqlAction } from "@/lib/graphql-client";
-import { cn } from "@/lib/utils";
 import { HOST_INFO_FIELDS, type HostInfo, type Reading } from "./host-info";
 import { RemoveServerRow } from "./remove-server";
 import type { ServerSummary } from "./server-detail-tabs";
@@ -254,39 +252,15 @@ export function SettingsTab({
           title={t("settings.access.title")}
           docs="servers.teams"
           control={
-            <SlidingButtonGroup aria-label={t("settings.access.title")}>
-              {[
-                { all: true, label: t("teamAccess.allTeams") },
-                { all: false, label: t("teamAccess.specificTeams") },
-              ].map((o) => (
-                <button
-                  key={String(o.all)}
-                  type="button"
-                  aria-pressed={draft.allTeams === o.all}
-                  disabled={pending}
-                  onClick={() => set("allTeams", o.all)}
-                  className={cn(
-                    "rounded-xl px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50",
-                    draft.allTeams === o.all
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </SlidingButtonGroup>
-          }
-        >
-          {!draft.allTeams && (
-            <TeamChecklist
+            <TeamAccessPicker
+              label={t("settings.access.title")}
+              value={{ allTeams: draft.allTeams, teamIds: draft.teamIds }}
               teams={teams}
-              value={draft.teamIds}
-              onChange={(teamIds) => set("teamIds", teamIds)}
+              onChange={(access) => setDraft((d) => ({ ...d, ...access }))}
               disabled={pending}
             />
-          )}
-        </SettingItem>
+          }
+        />
         <SettingItem
           changed={changes.includes("role")}
           icon={Shapes}

@@ -95,12 +95,19 @@ function SlidingIndicator({
   underline?: boolean;
   transition?: Transition;
 }) {
-  // The first place it lands is not a move: it appears there.
+  // The first place it lands is not a move: it appears there. An item that only
+  // resizes (its own content animating) is followed frame by frame, not chased.
   const [prev, setPrev] = React.useState(rect);
   const [moves, setMoves] = React.useState(false);
   if (rect !== prev) {
     setPrev(rect);
-    setMoves(!!prev && !!rect);
+    setMoves(
+      !!prev &&
+        !!rect &&
+        (moves ||
+          Math.abs(prev.left - rect.left) > 1 ||
+          Math.abs(prev.top - rect.top) > 1),
+    );
   }
   const target = rect
     ? {
@@ -124,6 +131,7 @@ function SlidingIndicator({
       initial={{ opacity: 0 }}
       animate={target}
       transition={moves ? transition : { duration: 0 }}
+      onAnimationComplete={() => setMoves(false)}
     />
   );
 }

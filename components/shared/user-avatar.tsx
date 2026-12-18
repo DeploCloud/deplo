@@ -93,6 +93,45 @@ export function TeamAvatar({
   );
 }
 
+export function TeamAvatarStack({
+  teams,
+  max = 3,
+  size = "md",
+  className = "border-card",
+}: {
+  teams: { id: string; name: string; avatarUrl?: string | null }[];
+  max?: number;
+  size?: AvatarSize;
+  /** Border colour: the surface the stack sits on, so each avatar cuts the next. */
+  className?: string;
+}) {
+  const rest = teams.length - max;
+  return (
+    <span className="flex -space-x-1.5">
+      {teams.slice(0, max).map((team) => (
+        <TeamAvatar
+          key={team.id}
+          name={team.name}
+          avatarUrl={team.avatarUrl}
+          size={size}
+          className={cn("border-2", className)}
+        />
+      ))}
+      {rest > 0 && (
+        <span
+          className={cn(
+            "relative grid place-items-center rounded-full border-2 bg-foreground/15 font-medium text-foreground tabular-nums",
+            SIZE[size],
+            className,
+          )}
+        >
+          +{rest}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function TeamPlaceholder({ className }: { className?: string }) {
   return (
     <span

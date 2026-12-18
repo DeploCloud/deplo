@@ -115,12 +115,12 @@ test("Settings holds every setting, with no save bar until a change", () => {
     assert.ok(html.includes("Free domains point at"));
     assert.ok(html.includes("Remove server"));
     assert.ok(!html.includes("unsaved change"));
-    const checkboxes = [...html.matchAll(/<button[^>]*role="checkbox"[^>]*>/g)];
-    assert.equal(checkboxes.length, 2);
-    assert.equal(
-      checkboxes.filter(([tag]) => tag.includes('data-state="checked"')).length,
-      1,
+    assert.match(
+      html,
+      /<button[^>]*aria-pressed="true"[^>]*>Specific teams<span[^>]*><span[^>]*><span class="ps-2"><span class="flex -space-x-1.5">/,
+      "the picked teams sit in an avatar stack, not an inline list",
     );
+    assert.ok(!html.includes(">Beta<"));
   }
 });
 

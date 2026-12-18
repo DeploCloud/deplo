@@ -123,7 +123,9 @@
     "specificTeams": "Equipes específicas",
     "specificDescription": "Só as equipes que você escolher",
     "selected": "{count, plural, one {# equipe selecionada.} other {# equipes selecionadas.}}",
-    "noTeams": "Nenhuma equipe para escolher."
+    "noTeams": "Nenhuma equipe para escolher.",
+    "search": "Buscar equipes",
+    "noMatch": "Nenhuma equipe encontrada"
   },
   "add": {
     "trigger": "Adicionar",
