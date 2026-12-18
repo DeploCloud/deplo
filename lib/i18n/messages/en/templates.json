@@ -8,7 +8,6 @@
   "results": "{count, plural, one {# template} other {# templates}}",
   "resultsFor": "{count, plural, one {# template} other {# templates}} for “{query}”",
   "all": "All",
-  "more": "More",
   "seeAll": "See all",
   "inCollection": "{count, plural, one {# template} other {# templates}} in “{title}”",
   "scrollLeft": "Scroll left",

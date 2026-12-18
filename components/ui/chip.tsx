@@ -10,12 +10,15 @@ export function Chip({
   onClick,
   label,
   icon,
+  size = "default",
   className,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
   icon?: React.ReactNode;
+  /** `lg` fits a 20px colour icon. */
+  size?: "default" | "lg";
   className?: string;
 }) {
   return (
@@ -24,7 +27,10 @@ export function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs transition-colors",
+        "flex shrink-0 cursor-pointer items-center rounded-full border transition-colors",
+        size === "lg"
+          ? "h-10 gap-2 ps-2.5 pe-4 text-sm"
+          : "h-8 gap-1.5 px-3 text-xs",
         active
           ? "border-primary/60 bg-primary-wash text-foreground"
           : "border-border bg-background text-muted-foreground hover:text-foreground",

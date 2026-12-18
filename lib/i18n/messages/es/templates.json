@@ -8,7 +8,6 @@
   "results": "{count, plural, one {# plantilla} other {# plantillas}}",
   "resultsFor": "{count, plural, one {# plantilla} other {# plantillas}} para “{query}”",
   "all": "Todas",
-  "more": "Más",
   "seeAll": "Ver todos",
   "inCollection": "{count, plural, one {# plantilla} other {# plantillas}} en “{title}”",
   "scrollLeft": "Desplazar a la izquierda",

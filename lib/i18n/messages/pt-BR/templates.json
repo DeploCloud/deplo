@@ -8,7 +8,6 @@
   "results": "{count, plural, one {# modelo} other {# modelos}}",
   "resultsFor": "{count, plural, one {# modelo} other {# modelos}} para “{query}”",
   "all": "Todos",
-  "more": "Mais",
   "seeAll": "Ver todos",
   "inCollection": "{count, plural, one {# modelo} other {# modelos}} em “{title}”",
   "scrollLeft": "Rolar para a esquerda",

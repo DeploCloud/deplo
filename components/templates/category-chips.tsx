@@ -2,15 +2,9 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, LayoutGrid } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { CategoryIcon } from "@/components/templates/category-icon";
 import { Chip } from "@/components/ui/chip";
+import { useDragScroll } from "@/components/ui/drag-scroll";
 import { fadeMask, useEdgeFade } from "@/components/ui/scroll-fade";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +14,6 @@ export interface ChipCategory {
   icon: string;
   count: number;
 }
-
-// From md up: All, four categories, and More for the rest. A phone scrolls through every one.
-const MAX_SHOWN = 4;
 
 export function CategoryChips({
   categories,
@@ -36,6 +27,7 @@ export function CategoryChips({
   className?: string;
 }) {
   const { ref, edges, onScroll } = useEdgeFade();
+  const drag = useDragScroll();
   const t = useTranslations("templates");
 
   // The chosen one can be past the edge: the list further down the page picks one too.
@@ -49,66 +41,34 @@ export function CategoryChips({
     });
   }, [active, ref]);
 
-  const room =
-    categories.length > MAX_SHOWN + 1 ? MAX_SHOWN : categories.length;
-  const picked = categories.findIndex((c) => c.slug === active);
-  const first = picked >= room ? room - 1 : room;
-  const inMore = (i: number) => i >= first && i !== picked;
-  const more = categories.filter((_, i) => inMore(i));
-
   return (
     <div
       ref={ref}
       onScroll={onScroll}
+      {...drag}
       style={fadeMask(edges.left, edges.right)}
       className={cn(
-        "relative z-10 -mx-1 -mt-1 scrollbar-none flex items-center gap-2 overflow-x-auto p-1",
+        "relative z-10 -mx-1 -mt-1 scrollbar-none flex items-center gap-2 overflow-x-auto p-1 select-none",
         className,
       )}
     >
       <Chip
+        size="lg"
         active={!active}
         onClick={() => onSelect("")}
         label={t("all")}
-        icon={<LayoutGrid className="size-3.5 shrink-0" />}
+        icon={<CategoryIcon icon="all" className="size-5 shrink-0" />}
       />
-      {categories.map((c, i) => (
+      {categories.map((c) => (
         <Chip
           key={c.slug}
+          size="lg"
           active={active === c.slug}
           onClick={() => onSelect(active === c.slug ? "" : c.slug)}
           label={c.name}
-          icon={<CategoryIcon icon={c.icon} className="size-3.5 shrink-0" />}
-          className={inMore(i) ? "md:hidden" : undefined}
+          icon={<CategoryIcon icon={c.icon} className="size-5 shrink-0" />}
         />
       ))}
-
-      {more.length > 0 && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs text-muted-foreground transition-colors hover:text-foreground max-md:hidden"
-            >
-              {t("more")}
-              <ChevronDown className="size-3.5 shrink-0 opacity-70" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="max-h-80 overflow-y-auto">
-            {more.map((c) => (
-              <DropdownMenuItem
-                key={c.slug}
-                onSelect={() => onSelect(c.slug)}
-                className="gap-2"
-              >
-                <CategoryIcon icon={c.icon} className="size-4 shrink-0" />
-                <span className="flex-1">{c.name}</span>
-                <span className="text-xs text-muted-foreground">{c.count}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
     </div>
   );
 }

@@ -8,7 +8,6 @@
   "results": "{count, plural, one {# Vorlage} other {# Vorlagen}}",
   "resultsFor": "{count, plural, one {# Vorlage} other {# Vorlagen}} für „{query}“",
   "all": "Alle",
-  "more": "Mehr",
   "seeAll": "Alle ansehen",
   "inCollection": "{count, plural, one {# Vorlage} other {# Vorlagen}} in „{title}“",
   "scrollLeft": "Nach links scrollen",
