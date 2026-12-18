@@ -135,7 +135,7 @@
     "httpWarning": "Questo pannello è su un indirizzo http, quindi l'installer si scarica su una connessione non cifrata. Dai a {brand} un dominio con HTTPS prima di aggiungere server su una rete non affidabile.",
     "nameLabel": "Nome visualizzato",
     "roleInfo": "Cambia cosa installa il comando sull'host. Quasi tutti i server dovrebbero fare tutto.",
-    "roleLabel": "A cosa serve questo server",
+    "roleLabel": "Tipo di server",
     "unencryptedLabel": "Ho capito che questo server si installa su una connessione non cifrata",
     "unencryptedHint": "Questo {brand} è su un indirizzo http, quindi chiunque stia tra il server e {brand} può sostituire l'installer o rubarne il token. Su una rete non affidabile, dai prima a {brand} un dominio con HTTPS.",
     "submit": "Aggiungi server",
@@ -361,7 +361,7 @@
       "title": "Chi può fare il deploy"
     },
     "role": {
-      "title": "A cosa serve questo server",
+      "title": "Tipo di server",
       "info": "Un server che fa solo build compila per le App sugli altri server, così quelli possono restare piccoli."
     },
     "concurrency": {
@@ -409,7 +409,7 @@
     "empty": "Le App e i database messi su questo server compaiono qui.",
     "upToDate": "Aggiornato",
     "details": "Dettagli",
-    "role": "A cosa serve",
+    "role": "Tipo",
     "access": "Chi può fare il deploy",
     "agent": "Agente del server",
     "system": "Sistema",

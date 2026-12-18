@@ -135,7 +135,7 @@
     "httpWarning": "Ce panneau est sur une adresse http, donc l'installateur se télécharge par une connexion non chiffrée. Donnez à {brand} un domaine en HTTPS avant d'ajouter des serveurs via un réseau non fiable.",
     "nameLabel": "Nom affiché",
     "roleInfo": "Change ce que la commande d'installation met en place sur l'hôte. La plupart des serveurs devraient tout faire.",
-    "roleLabel": "À quoi sert ce serveur",
+    "roleLabel": "Type de serveur",
     "unencryptedLabel": "Je comprends que ce serveur s'installe via une connexion non chiffrée",
     "unencryptedHint": "Ce {brand} est sur une adresse http, donc toute personne entre le serveur et {brand} peut remplacer l'installateur ou prendre son jeton. Sur un réseau non fiable, donnez d'abord à {brand} un domaine en HTTPS.",
     "submit": "Ajouter le serveur",
@@ -361,7 +361,7 @@
       "title": "Qui peut faire un deploy"
     },
     "role": {
-      "title": "À quoi sert ce serveur",
+      "title": "Type de serveur",
       "info": "Un serveur qui ne fait que des builds compile pour les Apps de vos autres serveurs, qui peuvent ainsi rester petits."
     },
     "concurrency": {
@@ -409,7 +409,7 @@
     "empty": "Les Apps et bases de données placées sur ce serveur apparaissent ici.",
     "upToDate": "À jour",
     "details": "Détails",
-    "role": "À quoi il sert",
+    "role": "Type",
     "access": "Qui peut faire un deploy",
     "agent": "Agent du serveur",
     "system": "Système",

@@ -135,7 +135,7 @@
     "httpWarning": "Dieses Panel läuft unter einer http-Adresse, das Installationsprogramm wird also unverschlüsselt geladen. Gib {brand} eine Domain mit HTTPS, bevor du Server über ein nicht vertrauenswürdiges Netz hinzufügst.",
     "nameLabel": "Anzeigename",
     "roleInfo": "Ändert, was der Installationsbefehl auf dem Host einrichtet. Die meisten Server sollten alles machen.",
-    "roleLabel": "Wofür dieser Server da ist",
+    "roleLabel": "Servertyp",
     "unencryptedLabel": "Mir ist klar, dass dieser Server über eine unverschlüsselte Verbindung installiert wird",
     "unencryptedHint": "Dieses {brand} läuft unter einer http-Adresse, also kann jeder zwischen dem Server und {brand} das Installationsprogramm austauschen oder sein Token abgreifen. In einem nicht vertrauenswürdigen Netz gib {brand} zuerst eine Domain mit HTTPS.",
     "submit": "Server hinzufügen",
@@ -361,7 +361,7 @@
       "title": "Wer deployen darf"
     },
     "role": {
-      "title": "Wofür dieser Server da ist",
+      "title": "Servertyp",
       "info": "Ein reiner Build-Server kompiliert für Apps auf deinen anderen Servern, damit die klein bleiben können."
     },
     "concurrency": {
@@ -409,7 +409,7 @@
     "empty": "Apps und Datenbanken auf diesem Server erscheinen hier.",
     "upToDate": "Aktuell",
     "details": "Details",
-    "role": "Wofür er da ist",
+    "role": "Typ",
     "access": "Wer deployen darf",
     "agent": "Server-Agent",
     "system": "System",

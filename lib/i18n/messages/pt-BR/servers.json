@@ -135,7 +135,7 @@
     "httpWarning": "Este painel está em um endereço http, então o instalador é baixado por uma conexão sem criptografia. Dê ao {brand} um domínio com HTTPS antes de adicionar servidores por uma rede não confiável.",
     "nameLabel": "Nome de exibição",
     "roleInfo": "Muda o que o comando de instalação prepara no host. A maioria dos servidores deve fazer tudo.",
-    "roleLabel": "Para que serve este servidor",
+    "roleLabel": "Tipo de servidor",
     "unencryptedLabel": "Entendo que este servidor é instalado por uma conexão sem criptografia",
     "unencryptedHint": "Este {brand} está em um endereço http, então qualquer um entre o servidor e o {brand} pode trocar o instalador ou pegar o token. Em uma rede não confiável, dê antes ao {brand} um domínio com HTTPS.",
     "submit": "Adicionar servidor",
@@ -361,7 +361,7 @@
       "title": "Quem pode fazer deploy"
     },
     "role": {
-      "title": "Para que serve este servidor",
+      "title": "Tipo de servidor",
       "info": "Um servidor que só faz builds compila para as Apps dos seus outros servidores, então eles podem continuar pequenos."
     },
     "concurrency": {
@@ -409,7 +409,7 @@
     "empty": "Apps e bancos de dados colocados neste servidor aparecem aqui.",
     "upToDate": "Atualizado",
     "details": "Detalhes",
-    "role": "Para que serve",
+    "role": "Tipo",
     "access": "Quem pode fazer deploy",
     "agent": "Agente do servidor",
     "system": "Sistema",

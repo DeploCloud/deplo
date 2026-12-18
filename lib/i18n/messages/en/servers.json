@@ -135,7 +135,7 @@
     "httpWarning": "This panel is on an http address, so the installer is downloaded over an unencrypted connection. Give {brand} a domain with HTTPS before adding servers over an untrusted network.",
     "nameLabel": "Display name",
     "roleInfo": "Changes what the install command sets up on the host. Most servers should do everything.",
-    "roleLabel": "What this server is for",
+    "roleLabel": "Server type",
     "unencryptedLabel": "I understand this server installs over an unencrypted connection",
     "unencryptedHint": "This {brand} is on an http address, so anyone between the server and {brand} can swap the installer or take its token. On a network you do not trust, give {brand} a domain with HTTPS first.",
     "submit": "Add server",
@@ -361,7 +361,7 @@
       "title": "Who can deploy"
     },
     "role": {
-      "title": "What this server is for",
+      "title": "Server type",
       "info": "A server that only builds compiles for apps on your other servers, so those can stay small."
     },
     "concurrency": {
@@ -409,7 +409,7 @@
     "empty": "Apps and databases placed on this server show up here.",
     "upToDate": "Up to date",
     "details": "Details",
-    "role": "What it's for",
+    "role": "Type",
     "access": "Who can deploy",
     "agent": "Server agent",
     "system": "System",
