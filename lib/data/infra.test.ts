@@ -296,13 +296,13 @@ test("activities: recordActivity writes a relational row resolved to the explici
   });
 });
 
-test("activities: recordActivity falls back to the first team when none resolves", async () => {
+test("activities: recordActivity stores an event no team owns with no team", async () => {
   await asUser1(async () => {
     await recordActivity("member", "no-team event", "owner", null, null);
   });
   const rows = await db.select().from(activitiesTable);
   assert.equal(rows.length, 1);
-  assert.equal(rows[0]!.teamId, TEAM_A);
+  assert.equal(rows[0]!.teamId, null);
 });
 
 test("activities: listActivity is team-scoped, newest-first, and seq breaks a same-instant tie", async () => {

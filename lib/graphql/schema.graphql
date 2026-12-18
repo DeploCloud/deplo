@@ -55,6 +55,10 @@ type Activity {
   What happened, in the panel's language for a session and in English for an API token.
   """
   message: String
+
+  """
+  Null for an instance event, which every team lists to an instance admin only.
+  """
   teamId: ID
   type: ActivityType
 }

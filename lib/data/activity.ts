@@ -23,7 +23,6 @@ import {
 } from "../db/schema/control-plane/activity";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
-import { teams } from "../db/schema/control-plane/identity";
 import { assembleActivity, activityToRow } from "./infra-rows";
 import { authorOf, loadUserIdentities } from "./user-identity";
 import { getCurrentUser } from "../auth/current-user";
@@ -44,6 +43,7 @@ import {
 import {
   currentMemberScope,
   hasCapability,
+  isInstanceAdmin,
   requireActiveTeamId,
 } from "../membership";
 import { appScopeWhere } from "./app-graph-load";
@@ -159,7 +159,7 @@ async function queryActivity(
     .from(activitiesTable)
     .where(
       and(
-        eq(activitiesTable.teamId, teamId),
+        await teamActivityWhere(teamId),
         ...activityFilterWhere(teamId, filter),
         await scopedActivityWhere(),
       ),
@@ -205,6 +205,14 @@ export function localizeActivity(a: Activity, locale: Locale): Activity {
   return text ? { ...a, ...text } : a;
 }
 
+// An instance event (no team) shows in every team, to an instance admin only.
+async function teamActivityWhere(teamId: string): Promise<SQL> {
+  const own = eq(activitiesTable.teamId, teamId);
+  return (await isInstanceAdmin())
+    ? or(own, isNull(activitiesTable.teamId))!
+    : own;
+}
+
 async function scopedActivityWhere(): Promise<SQL | undefined> {
   const roleScope = await currentMemberScope();
   if (!narrowedScope() && !roleScope) return undefined;
@@ -245,7 +253,7 @@ export async function activityCountsByType(
     .from(activitiesTable)
     .where(
       and(
-        eq(activitiesTable.teamId, teamId),
+        await teamActivityWhere(teamId),
         ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
         await scopedActivityWhere(),
       ),
@@ -269,7 +277,7 @@ export async function activityCountsByActor(
     .from(activitiesTable)
     .where(
       and(
-        eq(activitiesTable.teamId, teamId),
+        await teamActivityWhere(teamId),
         ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
         await scopedActivityWhere(),
       ),
@@ -289,9 +297,7 @@ export async function listActivityActors(): Promise<
       actor: activitiesTable.actor,
     })
     .from(activitiesTable)
-    .where(
-      and(eq(activitiesTable.teamId, teamId), await scopedActivityWhere()),
-    );
+    .where(and(await teamActivityWhere(teamId), await scopedActivityWhere()));
   const authors = await loadUserIdentities(rows.map((r) => r.actorUserId));
   const seen = new Set<string>();
   const out: { value: string; label: string; author: VarAuthor | null }[] = [];
@@ -352,21 +358,11 @@ export async function recordActivity(
   const extension = currentIdentity()?.extension?.slug ?? null;
   let written = false;
   try {
-    const db = getDb();
     let resolved = teamId;
     if (!resolved && appId) {
       const { loadAppGraph } = await import("./app-graph-load");
       resolved = (await loadAppGraph(appId))?.teamId ?? null;
     }
-    if (!resolved) {
-      const firstTeam = await db
-        .select({ id: teams.id })
-        .from(teams)
-        .orderBy(teams.createdAt, teams.id)
-        .limit(1);
-      resolved = firstTeam[0]?.id ?? null;
-    }
-    if (!resolved) return;
     const activity: Omit<Activity, "seq"> = {
       id: newId("act"),
       teamId: resolved,
@@ -386,9 +382,11 @@ export async function recordActivity(
     };
     await insertActivityRow(activity, opts.serverChange === true);
     written = true;
-    publishTeamChanged(resolved, "activity", activity.actorUserId);
+    // An instance event has no team to refresh or alert: its servers alert through dispatchServerAlert.
+    if (resolved)
+      publishTeamChanged(resolved, "activity", activity.actorUserId);
     await flushDroppedMarker(resolved);
-    if (alert)
+    if (alert && resolved)
       dispatchAlert({
         teamId: resolved,
         key: alert,
@@ -444,7 +442,7 @@ async function insertActivityRow(
   await insert();
 }
 
-async function flushDroppedMarker(teamId: string): Promise<void> {
+async function flushDroppedMarker(teamId: string | null): Promise<void> {
   if (droppedEntries === 0) return;
   const n = droppedEntries;
   try {
