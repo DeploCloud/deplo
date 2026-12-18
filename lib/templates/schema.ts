@@ -124,7 +124,12 @@ const paginationSchema = z.object({
 });
 
 export const templatesResponseSchema = z.object({
-  data: z.array(apiTemplateSchema),
+  // One entry this panel cannot read drops out alone, not with its whole page.
+  data: z
+    .array(z.unknown())
+    .transform((entries) =>
+      entries.flatMap((entry) => apiTemplateSchema.safeParse(entry).data ?? []),
+    ),
   pagination: paginationSchema,
 });
 

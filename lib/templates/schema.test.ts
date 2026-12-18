@@ -88,6 +88,28 @@ test("catalog responses ignore new fields without changing known data", () => {
   );
 });
 
+test("a catalog page keeps its readable templates when one is not", () => {
+  const entry = {
+    name: "Ghost",
+    slug: "ghost",
+    logo: null,
+    variants: [variant],
+  };
+  const noDefault = {
+    ...entry,
+    slug: "ghost-lite",
+    variants: [{ ...variant, slug: "lite" }],
+  };
+  const page = templatesResponseSchema.parse({
+    data: [noDefault, entry],
+    pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
+  });
+  assert.deepEqual(
+    page.data.map(({ slug }) => slug),
+    ["ghost"],
+  );
+});
+
 test("a logo's accent is read when sound and dropped when not", () => {
   const accent = (value?: unknown) =>
     apiTemplateVariantSchema.parse(
