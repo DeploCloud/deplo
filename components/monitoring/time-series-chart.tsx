@@ -12,6 +12,7 @@ import {
 import { useFormats, type Formats, type Formatter } from "@/lib/i18n/format";
 import { motion } from "motion/react";
 import { FADE } from "@/components/motion/presets";
+import { CollectingChart } from "./collecting-chart";
 
 export interface ChartSeriesDef {
   key: string;
@@ -528,12 +529,13 @@ export function TimeSeriesChart({
           )}
         </svg>
       ) : (
-        <div
-          style={{ height }}
-          className="flex items-center justify-center rounded-lg bg-surface text-xs text-muted-foreground"
-        >
-          {t("chart.collecting")}
-        </div>
+        <CollectingChart
+          width={width}
+          height={height}
+          plot={{ x: 0, y: M_TOP, w: width, h: plotH }}
+          color={series[0]?.color ?? "var(--muted-foreground)"}
+          label={t("chart.collecting")}
+        />
       )}
 
       {hoverInGap && hoverTs != null && width > 0 && (
