@@ -152,6 +152,12 @@ export const APPS_CONFIG: McpToolDef[] = [
         .describe(
           "Request the first deployment. Defaults to false; a token also needs deploy_apps.",
         ),
+      inputs: z
+        .record(z.string(), z.string())
+        .optional()
+        .describe(
+          "A value for each input list_templates names, keyed by its env. Ask the user for them.",
+        ),
     }),
     query: /* GraphQL */ `
       mutation McpCreateAppFromTemplate($input: CreateAppFromTemplateInput!) {
@@ -168,6 +174,10 @@ export const APPS_CONFIG: McpToolDef[] = [
         environmentId: a.environmentId,
         folderId: a.folderId,
         deploy: a.deploy ?? false,
+        inputs: Object.entries(a.inputs ?? {}).map(([env, value]) => ({
+          env,
+          value,
+        })),
       },
     }),
   }),

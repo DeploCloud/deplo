@@ -7,6 +7,7 @@
   },
   "pickScope": "Wähle einen Ordner oder ein Project, auf das die Aktion angewendet wird",
   "templateUnavailable": "Diese Vorlage oder Variante ist nicht verfügbar.",
+  "templateInputsMissing": "Diese Vorlage braucht vor dem ersten Deploy einen Wert für {names}.",
   "variableNameInvalid": "Ungültiger Variablenname: {key}",
   "frameworkUnknown": "Unbekanntes Framework \"{value}\"",
   "configFile": {

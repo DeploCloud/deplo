@@ -7,6 +7,7 @@
   },
   "pickScope": "Scegli una cartella o un Project su cui agire",
   "templateUnavailable": "Quel template o quella variante non è disponibile.",
+  "templateInputsMissing": "Questo template ha bisogno di un valore per {names} prima del primo deploy.",
   "variableNameInvalid": "Nome di variabile non valido: {key}",
   "frameworkUnknown": "Framework sconosciuto \"{value}\"",
   "configFile": {

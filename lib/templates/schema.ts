@@ -49,6 +49,16 @@ const apiTemplateAlertSchema = z.object({
   link: httpsUrlSchema.optional(),
 });
 
+// A value only the user has, asked for before Deploy and written into the variable `env`.
+const apiTemplateInputSchema = z.object({
+  env: z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),
+  label: z.string().min(2).max(60),
+  help: z.string().min(2).max(200),
+  secret: z.boolean().default(false),
+});
+
+export type TemplateInput = z.infer<typeof apiTemplateInputSchema>;
+
 const apiTemplateVariantFilesSchema = z.object({
   config: z
     .string()
@@ -78,6 +88,7 @@ export const apiTemplateVariantSchema = z.object({
   developedBy: apiLinkSchema,
   links: apiTemplateLinksSchema,
   alerts: z.array(apiTemplateAlertSchema).default([]),
+  inputs: z.array(apiTemplateInputSchema).default([]),
   lastUpdate: z.iso.datetime(),
   createdAt: z.iso.datetime(),
   description: z.string().min(20).max(20_000),

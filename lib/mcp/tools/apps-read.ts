@@ -37,7 +37,7 @@ export const APPS_READ: McpToolDef[] = [
     name: "list_templates",
     title: "List templates",
     description:
-      "List compact deployable variants from the public template catalog. Each row identifies the family with templateSlug and the selectable variant with variantSlug.",
+      "List deployable variants from the public template catalog: templateSlug and variantSlug pick one, inputs lists what create_app_from_template must be given.",
     group: "Apps",
     requires: "view",
     readOnly: true,
@@ -63,6 +63,12 @@ export const APPS_READ: McpToolDef[] = [
           category
           shortDescription
           docsUrl
+          inputs {
+            env
+            label
+            help
+            secret
+          }
         }
       }
     `,

@@ -46,6 +46,7 @@ export function DetailsStep({
   routeCandidates,
   extraRouted,
   setExtraRouted,
+  inputsField,
   nameField,
   noServer,
   hasServers,
@@ -70,6 +71,7 @@ export function DetailsStep({
   routeCandidates: ComposeRouteCandidate[];
   extraRouted: string[];
   setExtraRouted: React.Dispatch<React.SetStateAction<string[]>>;
+  inputsField?: React.ReactNode;
   nameField: React.ReactNode;
   noServer: React.ReactNode;
   hasServers: boolean;
@@ -143,6 +145,8 @@ export function DetailsStep({
           }
         />
       )}
+
+      {inputsField}
 
       {useCompose && (!isTemplate || template!.imported) && (
         <ComposeSummary

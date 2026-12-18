@@ -12,7 +12,8 @@ const realFetch = globalThis.fetch;
 
 let asked: string[] = [];
 let locales: (string | null)[] = [];
-let refuseLocale = false;
+let inputs: (string | null)[] = [];
+let refuseParams = false;
 let names: string[] = [];
 let down = false;
 let storefront: unknown = null;
@@ -41,6 +42,9 @@ const template = (slug: string) => ({
       logo: null,
       accent: null,
       images: [`/images/${slug}/default/1.webp`],
+      ...(slug === "keyed" && {
+        inputs: [{ env: "API_KEY", label: "API key", help: "Your key." }],
+      }),
       files: {
         config: `/files/${slug}/default/template.toml`,
         compose: `/files/${slug}/default/docker-compose.yml`,
@@ -73,7 +77,8 @@ beforeEach(() => {
   forget();
   asked = [];
   locales = [];
-  refuseLocale = false;
+  inputs = [];
+  refuseParams = false;
   names = ["one"];
   down = false;
   storefront = null;
@@ -83,9 +88,11 @@ beforeEach(() => {
     const url = new URL(input);
     asked.push(url.pathname);
     locales.push(url.searchParams.get("locale"));
-    if (refuseLocale && url.searchParams.has("locale"))
+    inputs.push(url.searchParams.get("inputs"));
+    const params = url.searchParams;
+    if (refuseParams && (params.has("locale") || params.has("inputs")))
       return Response.json(
-        { error: "Unknown query parameters: locale." },
+        { error: "Unknown query parameters: inputs, locale." },
         { status: 400 },
       );
     return down
@@ -170,10 +177,20 @@ test("each language is read and held on its own, English without asking for it",
 });
 
 test("a service older than its translations is read in English", async () => {
-  refuseLocale = true;
+  refuseParams = true;
   assert.deepEqual(
     (await listCatalog("it")).map((t) => t.slug),
     ["one"],
   );
   assert.deepEqual(locales, ["it", null]);
+});
+
+test("templates that ask for a value at deploy are asked for, with their inputs", async () => {
+  names = ["one", "keyed"];
+  const [one, keyed] = await listCatalog();
+  assert.deepEqual(inputs, ["1"]);
+  assert.deepEqual(one.variants[0].inputs, []);
+  assert.deepEqual(keyed.variants[0].inputs, [
+    { env: "API_KEY", label: "API key", help: "Your key.", secret: false },
+  ]);
 });

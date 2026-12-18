@@ -5,7 +5,24 @@ import {
   type CreateAppFromTemplateInput,
 } from "@/lib/data/apps/create";
 import { listCatalog } from "@/lib/templates/catalog";
+import type { TemplateInput } from "@/lib/templates/schema";
 import { AppRef } from "./app/app-object";
+
+const TemplateInputRef = builder
+  .objectRef<TemplateInput>("TemplateInput")
+  .implement({
+    description:
+      "A value only the user has, such as an API key, that the template needs before its first deploy.",
+    fields: (t) => ({
+      env: t.exposeString("env", {
+        description:
+          "The App variable it fills; the key in createAppFromTemplate inputs.",
+      }),
+      label: t.exposeString("label"),
+      help: t.exposeString("help"),
+      secret: t.exposeBoolean("secret"),
+    }),
+  });
 
 interface TemplateVariantSummary {
   templateSlug: string;
@@ -15,6 +32,7 @@ interface TemplateVariantSummary {
   category: string;
   shortDescription: string;
   docsUrl: string | null;
+  inputs: TemplateInput[];
 }
 
 const TemplateVariantSummaryRef = builder
@@ -30,6 +48,11 @@ const TemplateVariantSummaryRef = builder
       category: t.exposeString("category"),
       shortDescription: t.exposeString("shortDescription"),
       docsUrl: t.exposeString("docsUrl", { nullable: true }),
+      inputs: t.field({
+        type: [TemplateInputRef],
+        description: "What createAppFromTemplate must be given in inputs.",
+        resolve: (variant) => variant.inputs,
+      }),
     }),
   });
 
@@ -68,9 +91,17 @@ function flattenTemplateVariants(
         category: variant.category.name,
         shortDescription: variant.shortDescription,
         docsUrl: variant.links.docs?.[0] ?? null,
+        inputs: variant.inputs,
       })),
   );
 }
+
+const TemplateInputValueType = builder.inputType("TemplateInputValue", {
+  fields: (t) => ({
+    env: t.string({ required: true }),
+    value: t.string({ required: true }),
+  }),
+});
 
 const CreateAppFromTemplateInputType = builder.inputType(
   "CreateAppFromTemplateInput",
@@ -96,6 +127,12 @@ const CreateAppFromTemplateInputType = builder.inputType(
         required: false,
         description:
           "Request the first deployment. Defaults to false; a token also needs deploy_apps.",
+      }),
+      inputs: t.field({
+        type: [TemplateInputValueType],
+        required: false,
+        description:
+          "A value for each input the variant lists in templateVariants. Refused when one is missing.",
       }),
     }),
   },
@@ -147,6 +184,9 @@ builder.mutationFields((t) => ({
         environmentId: input.environmentId ?? undefined,
         folderId: input.folderId ?? undefined,
         deploy: input.deploy ?? false,
+        inputs: Object.fromEntries(
+          (input.inputs ?? []).map(({ env, value }) => [env, value]),
+        ),
       } satisfies CreateAppFromTemplateInput),
   }),
 }));

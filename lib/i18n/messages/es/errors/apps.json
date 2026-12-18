@@ -7,6 +7,7 @@
   },
   "pickScope": "Elige una carpeta o un Project sobre el que actuar",
   "templateUnavailable": "Esa plantilla o variante no está disponible.",
+  "templateInputsMissing": "Esta plantilla necesita un valor para {names} antes de su primer deploy.",
   "variableNameInvalid": "Nombre de variable no válido: {key}",
   "frameworkUnknown": "Framework desconocido \"{value}\"",
   "configFile": {

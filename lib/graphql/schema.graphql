@@ -1511,6 +1511,11 @@ input CreateAppFromTemplateInput {
   environmentId: ID
   folderId: ID
 
+  """
+  A value for each input the variant lists in templateVariants. Refused when one is missing.
+  """
+  inputs: [TemplateInputValue!]
+
   """The new App name. Omitted uses the template name."""
   name: String
   projectId: ID
@@ -8286,10 +8291,29 @@ type TeamRole {
   scope: RoleScope
 }
 
+"""
+A value only the user has, such as an API key, that the template needs before its first deploy.
+"""
+type TemplateInput {
+  """The App variable it fills; the key in createAppFromTemplate inputs."""
+  env: String
+  help: String
+  label: String
+  secret: Boolean
+}
+
+input TemplateInputValue {
+  env: String!
+  value: String!
+}
+
 """A compact, deployable variant from the public template catalog."""
 type TemplateVariantSummary {
   category: String
   docsUrl: String
+
+  """What createAppFromTemplate must be given in inputs."""
+  inputs: [TemplateInput!]
   name: String
   shortDescription: String
   templateSlug: String

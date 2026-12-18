@@ -89,7 +89,9 @@
     "skeletonServer": "main-server",
     "nameLabel": "Nombre de la App",
     "nameInfo": "Se muestra en todo {brand}. También define la URL de la App, que no cambia después de crearla.",
-    "namePlaceholder": "my-app"
+    "namePlaceholder": "my-app",
+    "inputsTitle": "Necesario para empezar",
+    "inputsHint": "La App los necesita para funcionar. Puedes cambiarlos después en Variables."
   },
   "configure": {
     "title": "Configura la App",

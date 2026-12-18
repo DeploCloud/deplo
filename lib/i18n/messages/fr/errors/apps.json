@@ -7,6 +7,7 @@
   },
   "pickScope": "Choisissez un dossier ou un Project sur lequel agir",
   "templateUnavailable": "Ce modèle ou cette variante n'est pas disponible.",
+  "templateInputsMissing": "Ce modèle a besoin d'une valeur pour {names} avant son premier deploy.",
   "variableNameInvalid": "Nom de variable non valide : {key}",
   "frameworkUnknown": "Framework inconnu « {value} »",
   "configFile": {

@@ -85,11 +85,12 @@ function held<T>(name: string, ttl: number, load: (last?: T) => Promise<T>) {
   };
 }
 
-// The service writes English unasked; one older than its translations refuses `locale`.
-async function getLocalized(path: string, locale: string, revalidate?: number) {
-  if (locale === "en") return get(apiUrl(path), "application/json", revalidate);
+// The service writes English and leaves out templates with inputs unasked; one older than either refuses the parameters.
+async function getForPanel(path: string, locale: string, revalidate?: number) {
+  const params = new URLSearchParams({ inputs: "1" });
+  if (locale !== "en") params.set("locale", locale);
   const sep = path.includes("?") ? "&" : "?";
-  const url = apiUrl(`${path}${sep}locale=${encodeURIComponent(locale)}`);
+  const url = apiUrl(`${path}${sep}${params}`);
   const response = await get(url, "application/json", revalidate);
   return response.status === 400
     ? get(apiUrl(path), "application/json", revalidate)
@@ -102,7 +103,7 @@ async function fetchJson<T>(
   schema: z.ZodType<T>,
   locale = "en",
 ): Promise<T> {
-  const response = await getLocalized(path, locale, 0);
+  const response = await getForPanel(path, locale, 0);
   if (!response.ok)
     throw new Error(`Template catalog returned ${response.status}.`);
   return schema.parse(await response.json());
@@ -203,7 +204,7 @@ export async function getTemplate(slug: string, locale = "en") {
   const safe = slugSchema.safeParse(slug);
   if (!safe.success) return null;
 
-  const response = await getLocalized(`/templates/${safe.data}`, locale);
+  const response = await getForPanel(`/templates/${safe.data}`, locale);
   if (response.status === 404) return null;
   if (!response.ok)
     throw new Error(`Template catalog returned ${response.status}.`);

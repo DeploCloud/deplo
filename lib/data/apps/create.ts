@@ -75,6 +75,11 @@ import {
   getTemplateVariant,
   templateLogoDataUri,
 } from "@/lib/templates/catalog";
+import {
+  inputVariables,
+  missingInputs,
+  withoutInputs,
+} from "@/lib/templates/inputs";
 import { syncAppWebhook } from "../git-connections";
 import { insertEnvVars, loadAppGraph } from "../app-graph-load";
 import { appToRow, mountsToRows } from "../app-graph-rows/app";
@@ -182,6 +187,8 @@ export interface CreateAppFromTemplateInput {
   environmentId?: string;
   folderId?: string;
   deploy?: boolean;
+  /** A value for each of the variant's inputs, keyed by its env. */
+  inputs?: Record<string, string>;
 }
 
 export interface ComposeNameClash {
@@ -629,6 +636,13 @@ export async function createAppFromTemplate(
     input.variantSlug?.trim() || DEFAULT_VARIANT_SLUG,
   );
   if (!template) throw userError("apps.templateUnavailable");
+  const { inputs } = template.variant;
+  const values = input.inputs ?? {};
+  const missing = missingInputs(inputs, values);
+  if (missing.length)
+    throw userError("apps.templateInputsMissing", {
+      names: missing.map((i) => i.env).join(", "),
+    });
 
   const autoDomain = productionDomain(
     template.slug,
@@ -645,7 +659,14 @@ export async function createAppFromTemplate(
     logo,
     logoFromTemplate: true,
     compose: blueprint.compose,
-    env: blueprint.env,
+    env: [
+      ...withoutInputs(blueprint.env, inputs),
+      ...inputVariables(inputs, values).map(({ key, value, secret }) => ({
+        key,
+        value,
+        type: secret ? ("secret" as const) : ("plain" as const),
+      })),
+    ],
     autoDeploy: false,
     composeService: blueprint.expose?.service ?? null,
     composePort: blueprint.expose?.port ?? null,

@@ -298,6 +298,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                 exposes: blueprint?.exposes ?? [],
                 autoDomain,
                 mounts: blueprint?.mounts ?? [],
+                inputs: template.variant.inputs,
               }
             : imported && blueprint
               ? {

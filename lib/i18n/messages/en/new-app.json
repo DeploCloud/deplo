@@ -89,7 +89,9 @@
     "skeletonServer": "main-server",
     "nameLabel": "App name",
     "nameInfo": "Shown everywhere in {brand}. It also seeds the app's URL, which is frozen after creation.",
-    "namePlaceholder": "my-app"
+    "namePlaceholder": "my-app",
+    "inputsTitle": "Needed to start",
+    "inputsHint": "The App needs these to work. You can change them later in Variables."
   },
   "configure": {
     "title": "Set up the app",
