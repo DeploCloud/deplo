@@ -187,6 +187,7 @@ export function TeamAccessPicker({
   const picked = value.teamIds.flatMap(
     (id) => teams.find((team) => team.id === id) ?? [],
   );
+  const shown = value.allTeams ? [] : picked;
   const segment = (on: boolean) =>
     cn(
       "flex h-8 items-center px-3 text-sm font-medium transition-colors disabled:opacity-50",
@@ -219,15 +220,14 @@ export function TeamAccessPicker({
             >
               {t("specificTeams")}
               <AnimatedWidth>
-                {!value.allTeams && picked.length > 0 && (
-                  <span className="ps-2">
-                    <TeamAvatarStack
-                      teams={picked}
-                      max={2}
-                      className="border-secondary"
-                    />
-                  </span>
-                )}
+                {/* Always mounted, so avatars that come back still animate in. */}
+                <span className={cn(shown.length > 0 && "ps-2")}>
+                  <TeamAvatarStack
+                    teams={shown}
+                    max={2}
+                    className="border-secondary"
+                  />
+                </span>
               </AnimatedWidth>
               <ChevronDown className="ms-2 size-3.5 text-muted-foreground" />
             </button>

@@ -3,7 +3,9 @@
 import * as React from "react";
 
 import { Users } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 
+import { QUICK } from "@/components/shared/animated-height";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { initialsFallbackUrl } from "@/lib/apps/avatar-shared";
 import { cn } from "@/lib/utils";
@@ -106,28 +108,39 @@ export function TeamAvatarStack({
   className?: string;
 }) {
   const rest = teams.length - max;
+  const enter = {
+    initial: { opacity: 0, scale: 0.95 },
+    animate: { opacity: 1, scale: 1 },
+    transition: QUICK,
+  };
   return (
     <span className="flex -space-x-1.5">
-      {teams.slice(0, max).map((team) => (
-        <TeamAvatar
-          key={team.id}
-          name={team.name}
-          avatarUrl={team.avatarUrl}
-          size={size}
-          className={cn("border-2", className)}
-        />
-      ))}
-      {rest > 0 && (
-        <span
-          className={cn(
-            "relative grid place-items-center rounded-full border-2 bg-[color-mix(in_srgb,var(--foreground)_12%,var(--secondary))] font-medium text-foreground tabular-nums",
-            SIZE[size],
-            className,
-          )}
-        >
-          +{rest}
-        </span>
-      )}
+      {/* Only what is added later enters; what is there on first render just shows. */}
+      <AnimatePresence initial={false}>
+        {teams.slice(0, max).map((team) => (
+          <motion.span key={team.id} className="flex" {...enter}>
+            <TeamAvatar
+              name={team.name}
+              avatarUrl={team.avatarUrl}
+              size={size}
+              className={cn("border-2", className)}
+            />
+          </motion.span>
+        ))}
+        {rest > 0 && (
+          <motion.span
+            key="rest"
+            className={cn(
+              "relative grid place-items-center rounded-full border-2 bg-[color-mix(in_srgb,var(--foreground)_12%,var(--secondary))] font-medium text-foreground tabular-nums",
+              SIZE[size],
+              className,
+            )}
+            {...enter}
+          >
+            +{rest}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </span>
   );
 }
