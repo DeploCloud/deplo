@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Sparkline } from "@/components/monitoring/sparkline";
+import { Chip } from "@/components/ui/chip";
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { Bone } from "@/components/ui/skeleton";
 import type { ServerMetrics } from "@/lib/data/monitoring";
@@ -70,12 +71,24 @@ export function formatMetric(f: Formats, m: Metric, v: number): string {
 
 export function MetricIcon({
   metric,
+  plain,
   className,
 }: {
   metric: Metric;
+  /** The glyph alone in the metric colour, for a spot too small for the tile. */
+  plain?: boolean;
   className?: string;
 }) {
   const { icon: Icon, color } = METRICS[metric];
+  if (plain)
+    return (
+      <Icon
+        aria-hidden
+        className={cn("size-3.5 shrink-0", className)}
+        style={{ color }}
+        strokeWidth={2.25}
+      />
+    );
   return (
     <span
       aria-hidden
@@ -124,43 +137,61 @@ export function MetricTabs({
   const t = useTranslations("monitoring.metrics");
   const loading = readings === null;
   return (
-    <SlidingButtonGroup
-      aria-label={t("tabs")}
-      className="grid grid-cols-2 gap-1 rounded-xl p-1 lg:grid-cols-4"
-      indicatorClassName="bg-[color-mix(in_srgb,var(--secondary)_50%,var(--background))]"
-    >
-      {ORDER.map((m) => (
-        <button
-          key={m}
-          type="button"
-          aria-pressed={m === active}
-          onClick={() => onSelect(m)}
-          className="flex cursor-pointer flex-col gap-3 rounded-md px-4 pt-3.5 pb-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <span className="flex items-center gap-2.5 text-sm font-medium">
-            <MetricIcon metric={m} />
-            {t(m)}
-          </span>
-          <span className="flex items-end justify-between gap-3">
-            <Bone loading={loading}>
-              <span className="text-[26px] leading-none font-semibold tracking-tight tabular-nums">
-                {readings?.[m].value ?? "12%"}
-              </span>
-            </Bone>
-            {readings && (
-              <Sparkline
-                values={readings[m].trend}
-                width={96}
-                height={28}
-                color={METRICS[m].color}
-                ariaLabel={t("trend", { label: t(m) })}
-                className="hidden sm:block"
-              />
-            )}
-          </span>
-        </button>
-      ))}
-    </SlidingButtonGroup>
+    <>
+      {/* A phone gets the names only: four cards of numbers took a whole screen. */}
+      <div
+        role="group"
+        aria-label={t("tabs")}
+        className="-mx-1 scrollbar-none flex gap-1 overflow-x-auto p-1 sm:hidden"
+      >
+        {ORDER.map((m) => (
+          <Chip
+            key={m}
+            active={m === active}
+            onClick={() => onSelect(m)}
+            label={t(m)}
+            icon={<MetricIcon metric={m} plain />}
+            className="grow justify-center gap-1 px-2.5"
+          />
+        ))}
+      </div>
+      <SlidingButtonGroup
+        aria-label={t("tabs")}
+        className="grid grid-cols-2 gap-1 rounded-xl p-1 max-sm:hidden lg:grid-cols-4"
+        indicatorClassName="bg-[color-mix(in_srgb,var(--secondary)_50%,var(--background))]"
+      >
+        {ORDER.map((m) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={m === active}
+            onClick={() => onSelect(m)}
+            className="flex cursor-pointer flex-col gap-3 rounded-md px-4 pt-3.5 pb-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <span className="flex items-center gap-2.5 text-sm font-medium">
+              <MetricIcon metric={m} />
+              {t(m)}
+            </span>
+            <span className="flex items-end justify-between gap-3">
+              <Bone loading={loading}>
+                <span className="text-[26px] leading-none font-semibold tracking-tight tabular-nums">
+                  {readings?.[m].value ?? "12%"}
+                </span>
+              </Bone>
+              {readings && (
+                <Sparkline
+                  values={readings[m].trend}
+                  width={96}
+                  height={28}
+                  color={METRICS[m].color}
+                  ariaLabel={t("trend", { label: t(m) })}
+                />
+              )}
+            </span>
+          </button>
+        ))}
+      </SlidingButtonGroup>
+    </>
   );
 }
 

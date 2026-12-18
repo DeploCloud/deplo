@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { CategoryIcon } from "@/components/templates/category-icon";
+import { Chip } from "@/components/ui/chip";
 import { fadeMask, useEdgeFade } from "@/components/templates/edge-fade";
 import { cn } from "@/lib/utils";
 
@@ -109,37 +110,5 @@ export function CategoryChips({
         </DropdownMenu>
       )}
     </div>
-  );
-}
-
-function Chip({
-  active,
-  onClick,
-  label,
-  icon,
-  className,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-  icon: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs transition-colors",
-        active
-          ? "border-primary/60 bg-primary-wash text-foreground"
-          : "border-border bg-background text-muted-foreground hover:text-foreground",
-        className,
-      )}
-    >
-      {icon}
-      {label}
-    </button>
   );
 }
