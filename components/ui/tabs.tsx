@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cn } from "@/lib/utils";
+import { fadeMask, useEdgeFade } from "@/components/ui/scroll-fade";
 import {
   useSlidingRect,
   SlidingBackground,
@@ -130,18 +131,24 @@ function UnderlineTabsList({
       list.scrollLeft = right - list.clientWidth;
     else if (rect.left < list.scrollLeft) list.scrollLeft = rect.left;
   }, [rect]);
+  const { edges, onScroll } = useEdgeFade(listRef);
   return (
-    <TabsPrimitive.List
-      ref={listRef}
-      className={cn(
-        "relative scrollbar-none flex h-12 items-center gap-1 overflow-x-auto border-b border-border bg-transparent p-0",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <SlidingUnderline rect={rect} />
-    </TabsPrimitive.List>
+    // The line sits outside the scroller, or the edge fade would take it too.
+    <div className="min-w-0 border-b border-border">
+      <TabsPrimitive.List
+        ref={listRef}
+        onScroll={onScroll}
+        style={fadeMask(edges.left, edges.right)}
+        className={cn(
+          "relative scrollbar-none flex h-12 items-center gap-1 overflow-x-auto bg-transparent p-0",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <SlidingUnderline rect={rect} />
+      </TabsPrimitive.List>
+    </div>
   );
 }
 UnderlineTabsList.displayName = "UnderlineTabsList";

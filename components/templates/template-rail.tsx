@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { titleClass } from "@/components/shared/page-header";
-import { fadeMask, useEdgeFade } from "@/components/templates/edge-fade";
+import { fadeMask, useEdgeFade } from "@/components/ui/scroll-fade";
 
 export function TemplateRail({
   title,

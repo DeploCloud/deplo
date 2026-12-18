@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CategoryIcon } from "@/components/templates/category-icon";
 import { Chip } from "@/components/ui/chip";
-import { fadeMask, useEdgeFade } from "@/components/templates/edge-fade";
+import { fadeMask, useEdgeFade } from "@/components/ui/scroll-fade";
 import { cn } from "@/lib/utils";
 
 export interface ChipCategory {

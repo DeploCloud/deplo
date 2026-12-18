@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { edgeFade, fadeMask } from "./edge-fade";
+import { edgeFade, fadeMask } from "./scroll-fade";
 
 const at = (scrollLeft: number) =>
   edgeFade({ scrollLeft, clientWidth: 390, scrollWidth: 1200 });

@@ -1,6 +1,8 @@
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { ScrollFade } from "@/components/ui/scroll-fade";
+
 const COMPONENTS: Components = {
   h1: ({ children }) => (
     <h3 className="pt-2 text-base font-semibold text-foreground lg:text-lg">
@@ -51,9 +53,9 @@ const COMPONENTS: Components = {
     </a>
   ),
   table: ({ children }) => (
-    <div className="overflow-x-auto">
+    <ScrollFade>
       <table className="w-full border-collapse text-left">{children}</table>
-    </div>
+    </ScrollFade>
   ),
   th: ({ children }) => (
     <th className="border-b border-border py-1.5 pr-4 text-xs font-medium text-foreground">

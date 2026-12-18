@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { CircleCheck, CircleX } from "lucide-react";
 import { motion } from "motion/react";
 
+import { ScrollFade } from "@/components/ui/scroll-fade";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { Ping } from "@/components/motion/loops";
 import { buildPhases } from "@/lib/build-phases";
@@ -48,61 +49,57 @@ export function BuildPhaseBar({
   if (phases.length === 0) return null;
 
   return (
-    <div className="overflow-x-auto">
-      <div className="flex gap-1.5" aria-label={t("label")}>
-        {phases.map((phase, i) => {
-          const last = i === phases.length - 1;
-          const opening = painted > 0 && i >= painted;
-          const time = formatBuildDuration(phase.ms);
-          const clock = formatClockTime(
-            new Date(phase.startMs).toISOString(),
-            true,
-          );
-          const label = t(phase.key);
-          const grow = Math.max(phase.ms, 1);
-          return (
-            <motion.div
-              key={i}
-              className="flex flex-col gap-1 overflow-hidden"
-              style={{ flexBasis: 0 }}
-              // The bar's first paint is not an entrance; a phase that opens after it grows in.
-              initial={
-                opening
-                  ? { minWidth: "0rem", opacity: 0, flexGrow: grow }
-                  : false
-              }
-              animate={{ minWidth: PHASE_MIN, opacity: 1, flexGrow: grow }}
-              transition={{
-                duration: 0.3,
-                ease: "easeOut",
-                minWidth: { duration: 0.2, ease: "easeOut" },
-                opacity: { duration: 0.2, ease: "easeOut" },
-              }}
+    <ScrollFade className="flex gap-1.5" aria-label={t("label")}>
+      {phases.map((phase, i) => {
+        const last = i === phases.length - 1;
+        const opening = painted > 0 && i >= painted;
+        const time = formatBuildDuration(phase.ms);
+        const clock = formatClockTime(
+          new Date(phase.startMs).toISOString(),
+          true,
+        );
+        const label = t(phase.key);
+        const grow = Math.max(phase.ms, 1);
+        return (
+          <motion.div
+            key={i}
+            className="flex flex-col gap-1 overflow-hidden"
+            style={{ flexBasis: 0 }}
+            // The bar's first paint is not an entrance; a phase that opens after it grows in.
+            initial={
+              opening ? { minWidth: "0rem", opacity: 0, flexGrow: grow } : false
+            }
+            animate={{ minWidth: PHASE_MIN, opacity: 1, flexGrow: grow }}
+            transition={{
+              duration: 0.3,
+              ease: "easeOut",
+              minWidth: { duration: 0.2, ease: "easeOut" },
+              opacity: { duration: 0.2, ease: "easeOut" },
+            }}
+          >
+            <span
+              className={cn(
+                "truncate text-[11px] font-medium",
+                last && running ? "text-foreground" : "text-muted-foreground",
+              )}
             >
-              <span
-                className={cn(
-                  "truncate text-[11px] font-medium",
-                  last && running ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {label}
-              </span>
-              <SimpleTooltip content={t("tip", { label, time, clock })}>
-                <div className="flex h-6 items-center justify-end gap-1.5 rounded-md border border-border bg-secondary px-1.5">
-                  <span className="truncate text-[11px] tabular-nums">
-                    {time}
-                  </span>
-                  <PhaseOutcome last={last} status={status} running={running} />
-                </div>
-              </SimpleTooltip>
-              <span className="truncate font-mono text-[10px] text-muted-foreground">
-                {clock}
-              </span>
-            </motion.div>
-          );
-        })}
-      </div>
-    </div>
+              {label}
+            </span>
+            <SimpleTooltip content={t("tip", { label, time, clock })}>
+              <div className="flex h-6 items-center justify-end gap-1.5 rounded-md border border-border bg-secondary px-1.5">
+                <span className="truncate text-[11px] tabular-nums">
+                  {time}
+                </span>
+                <PhaseOutcome last={last} status={status} running={running} />
+              </div>
+            </SimpleTooltip>
+            <span className="truncate font-mono text-[10px] text-muted-foreground">
+              {clock}
+            </span>
+          </motion.div>
+        );
+      })}
+    </ScrollFade>
   );
 }
 

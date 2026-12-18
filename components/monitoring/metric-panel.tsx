@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Sparkline } from "@/components/monitoring/sparkline";
 import { Chip } from "@/components/ui/chip";
+import { ScrollFade } from "@/components/ui/scroll-fade";
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { Bone } from "@/components/ui/skeleton";
 import type { ServerMetrics } from "@/lib/data/monitoring";
@@ -139,10 +140,10 @@ export function MetricTabs({
   return (
     <>
       {/* A phone gets the names only: four cards of numbers took a whole screen. */}
-      <div
+      <ScrollFade
         role="group"
         aria-label={t("tabs")}
-        className="-mx-1 scrollbar-none flex gap-1 overflow-x-auto p-1 sm:hidden"
+        className="-mx-1 flex gap-1 p-1 sm:hidden"
       >
         {ORDER.map((m) => (
           <Chip
@@ -154,7 +155,7 @@ export function MetricTabs({
             className="grow justify-center gap-1 px-2.5"
           />
         ))}
-      </div>
+      </ScrollFade>
       <SlidingButtonGroup
         aria-label={t("tabs")}
         className="grid grid-cols-2 gap-1 rounded-xl p-1 max-sm:hidden lg:grid-cols-4"

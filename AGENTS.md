@@ -577,6 +577,10 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 **Never a modal over a modal.** One opened from another takes its place and gives it back, still
 filled in, when it closes: `components/ui/overlay-stack.ts`, already in `dialog.tsx` and `sheet.tsx`.
 
+**A row that scrolls sideways fades the edge it hides**, never an item cut in half: `ScrollFade`
+or `useEdgeFade` (`components/ui/scroll-fade.tsx`). A box with a frame (a bordered table, a code
+row) keeps its edge; `tests/scroll-fade.test.ts` names each one.
+
 ## UX philosophy to preserve
 
 - **Everything is scoped to the active team, and the URL is what names it** (ADR-0031):
