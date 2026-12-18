@@ -2,7 +2,7 @@ import { after, beforeEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { getCatalogTemplate, getStorefront, listCatalog } from "./catalog";
-import { DEFAULT_STOREFRONT } from "./storefront-default";
+import { defaultStorefront } from "./storefront-default";
 
 const HELD = ["catalog.en", "catalog.it", "storefront"].map((n) =>
   Symbol.for(`deplo.templates.${n}`),
@@ -131,13 +131,20 @@ test("with nothing in memory a failure is told, and the next reader tries again"
 });
 
 test("the storefront is Deplo's own until one is published, then the last published", async () => {
-  assert.equal(await getStorefront(), DEFAULT_STOREFRONT);
-  const published = { ...DEFAULT_STOREFRONT, stories: [] };
+  assert.deepEqual(await getStorefront(), defaultStorefront("en"));
+  const italian = await getStorefront("it");
+  assert.deepEqual(italian, defaultStorefront("it"));
+  assert.notEqual(
+    italian.stories[0].headline,
+    defaultStorefront("en").stories[0].headline,
+  );
+  const published = { ...defaultStorefront("en"), stories: [] };
   storefront = published;
   mock.timers.tick(STALE);
   await getStorefront();
   await refreshed();
   assert.deepEqual(await getStorefront(), published);
+  assert.deepEqual(await getStorefront("it"), published);
   down = true;
   mock.timers.tick(STALE);
   await getStorefront();

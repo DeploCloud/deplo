@@ -15,10 +15,11 @@ export async function TopBar({
 }: {
   placement: OverviewPlacement | null;
 }) {
+  const locale = await getLocale();
   const [t, catalog, storefront] = await Promise.all([
     getTranslations("templates"),
-    getLocale().then((locale) => listCatalog(locale).catch(() => [])),
-    getStorefront(),
+    listCatalog(locale).catch(() => []),
+    getStorefront(locale),
   ]);
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

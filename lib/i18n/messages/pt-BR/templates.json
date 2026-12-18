@@ -72,5 +72,31 @@
     "description": "O assistente de novo App abre com ele, para você ler antes de ele rodar.",
     "label": "Link",
     "invalid": "Isso não é um link https para um arquivo compose."
+  },
+  "storefront": {
+    "stories": {
+      "immich": "Suas fotos, sem mensalidade",
+      "uptimeKuma": "Saiba na hora quando um site cai"
+    },
+    "collections": {
+      "popular": {
+        "title": "Em alta agora",
+        "subtitle": "O que as equipes estão colocando nos próprios servidores"
+      },
+      "light": {
+        "title": "Roda no menor servidor",
+        "subtitle": "Apps leves que pedem pouca memória e nenhum hardware especial"
+      },
+      "money": {
+        "title": "Seja seu próprio banco",
+        "subtitle": "Orçamentos, faturas e contas que você mesmo controla"
+      }
+    },
+    "searches": {
+      "passwords": "senhas",
+      "budget": "orçamento",
+      "diagrams": "diagramas",
+      "chat": "chat"
+    }
   }
 }

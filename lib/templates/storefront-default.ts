@@ -1,120 +1,113 @@
+import { messagesFor } from "@/lib/i18n/catalog";
+import { asLocale, DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import type { Storefront } from "./types";
 
-// What the page shows until the template service publishes its own; a copy of its data/storefront.json.
-export const DEFAULT_STOREFRONT: Storefront = {
-  stories: [
-    {
-      slug: "immich",
-      headline: "Your photo library, no monthly plan",
-    },
-    {
-      slug: "uptime-kuma",
-      headline: "Know the minute a site goes down",
-    },
-  ],
-  collections: [
-    {
-      title: "Serving hot now",
-      subtitle: "What teams are putting on their own servers",
-      slugs: [
-        "affine",
-        "immich",
-        "docmost",
-        "twenty",
-        "plane",
-        "nextcloud",
-        "vaultwarden",
-        "uptime-kuma",
-        "n8n",
-        "plausible",
-        "metabase",
-        "mattermost",
-      ],
-    },
-    {
-      title: "Runs on the smallest server",
-      subtitle: "Light apps that need little memory and no special hardware",
-      slugs: [
-        "memos",
-        "linkwarden",
-        "it-tools",
-        "freshrss",
-        "excalidraw",
-        "vaultwarden",
-        "uptime-kuma",
-        "privatebin",
-        "homarr",
-        "wallos",
-        "kutt",
-        "searxng",
-        "draw-io",
-      ],
-    },
-    {
-      title: "Be your own bank",
-      subtitle: "Budgets, invoices and books you keep yourself",
-      slugs: [
-        "actual-budget",
-        "wallos",
-        "invoiceshelf",
-        "firefly-iii",
-        "ghostfolio",
-      ],
-    },
-  ],
-  constellation: {
-    top: ["wordpress", "nextcloud", "home-assistant", "n8n"],
-    bottom: ["gitea", "immich", "vaultwarden", "metabase", "plausible"],
-    searches: [
-      "git",
-      "wordpress",
-      "home automation",
-      "dashboards",
-      "file storage",
-      "password manager",
+/** What the page shows until the template service publishes its own, in the panel language `locale`. */
+export function defaultStorefront(locale: string): Storefront {
+  const text = messagesFor(asLocale(locale) ?? DEFAULT_LOCALE).templates
+    .storefront;
+  const { popular, light, money } = text.collections;
+  return {
+    stories: [
+      { slug: "immich", headline: text.stories.immich },
+      { slug: "uptime-kuma", headline: text.stories.uptimeKuma },
     ],
-    backdrop: [
-      "mattermost",
-      "matomo",
-      "nocodb",
-      "baserow",
-      "chatwoot",
-      "docmost",
-      "affine",
-      "twenty",
-      "plane",
-      "paperless-ngx",
-      "dify",
-      "open-webui",
-      "odoo",
-      "budibase",
-      "infisical",
-      "mautic",
-      "docuseal",
-      "changedetection-io",
-      "convertx",
-      "pairdrop",
-      "bentopdf",
-      "drawdb",
-      "snipe-it",
-      "tandoor-recipes",
-      "memos",
-      "linkwarden",
-      "freshrss",
-      "excalidraw",
-      "it-tools",
-      "privatebin",
-      "homarr",
-      "kutt",
-      "searxng",
-      "super-productivity",
-      "wallos",
-      "actual-budget",
-      "firefly-iii",
-      "ghostfolio",
-      "invoiceshelf",
-      "uptime-kuma",
-      "draw-io",
+    collections: [
+      { ...popular, slugs: POPULAR },
+      { ...light, slugs: LIGHT },
+      { ...money, slugs: MONEY },
     ],
-  },
+    constellation: {
+      ...CONSTELLATION,
+      // Each one is a word the templates' own text holds in that language.
+      searches: ["git", "wordpress", ...Object.values(text.searches)],
+    },
+  };
+}
+
+const POPULAR = [
+  "affine",
+  "immich",
+  "docmost",
+  "twenty",
+  "plane",
+  "nextcloud",
+  "vaultwarden",
+  "uptime-kuma",
+  "n8n",
+  "plausible",
+  "metabase",
+  "mattermost",
+];
+
+const LIGHT = [
+  "memos",
+  "linkwarden",
+  "it-tools",
+  "freshrss",
+  "excalidraw",
+  "vaultwarden",
+  "uptime-kuma",
+  "privatebin",
+  "homarr",
+  "wallos",
+  "kutt",
+  "searxng",
+  "draw-io",
+];
+
+const MONEY = [
+  "actual-budget",
+  "wallos",
+  "invoiceshelf",
+  "firefly-iii",
+  "ghostfolio",
+];
+
+const CONSTELLATION = {
+  top: ["wordpress", "nextcloud", "home-assistant", "n8n"],
+  bottom: ["gitea", "immich", "vaultwarden", "metabase", "plausible"],
+  backdrop: [
+    "mattermost",
+    "matomo",
+    "nocodb",
+    "baserow",
+    "chatwoot",
+    "docmost",
+    "affine",
+    "twenty",
+    "plane",
+    "paperless-ngx",
+    "dify",
+    "open-webui",
+    "odoo",
+    "budibase",
+    "infisical",
+    "mautic",
+    "docuseal",
+    "changedetection-io",
+    "convertx",
+    "pairdrop",
+    "bentopdf",
+    "drawdb",
+    "snipe-it",
+    "tandoor-recipes",
+    "memos",
+    "linkwarden",
+    "freshrss",
+    "excalidraw",
+    "it-tools",
+    "privatebin",
+    "homarr",
+    "kutt",
+    "searxng",
+    "super-productivity",
+    "wallos",
+    "actual-budget",
+    "firefly-iii",
+    "ghostfolio",
+    "invoiceshelf",
+    "uptime-kuma",
+    "draw-io",
+  ],
 };

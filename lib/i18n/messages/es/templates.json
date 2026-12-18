@@ -72,5 +72,31 @@
     "description": "El asistente de nueva App se abre con él, para que puedas leerlo antes de que se ejecute.",
     "label": "Enlace",
     "invalid": "Eso no es un enlace https a un archivo compose."
+  },
+  "storefront": {
+    "stories": {
+      "immich": "Tus fotos, sin cuota mensual",
+      "uptimeKuma": "Entérate en cuanto un sitio se cae"
+    },
+    "collections": {
+      "popular": {
+        "title": "Lo más elegido ahora",
+        "subtitle": "Lo que los equipos ponen en sus propios servidores"
+      },
+      "light": {
+        "title": "Funciona en el servidor más pequeño",
+        "subtitle": "Apps ligeras que piden poca memoria y ningún hardware especial"
+      },
+      "money": {
+        "title": "Sé tu propio banco",
+        "subtitle": "Presupuestos, facturas y cuentas que llevas tú"
+      }
+    },
+    "searches": {
+      "passwords": "contraseñas",
+      "budget": "presupuesto",
+      "diagrams": "diagramas",
+      "chat": "chat"
+    }
   }
 }

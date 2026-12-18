@@ -72,5 +72,31 @@
     "description": "Si apre la procedura della nuova App con il file, così puoi leggerlo prima che parta.",
     "label": "Link",
     "invalid": "Questo non è un link https a un file compose."
+  },
+  "storefront": {
+    "stories": {
+      "immich": "Le tue foto, senza abbonamento",
+      "uptimeKuma": "Sappi subito quando un sito va giù"
+    },
+    "collections": {
+      "popular": {
+        "title": "I più scelti ora",
+        "subtitle": "Quello che i team mettono sui propri server"
+      },
+      "light": {
+        "title": "Gira sul server più piccolo",
+        "subtitle": "App leggere che chiedono poca memoria e nessun hardware speciale"
+      },
+      "money": {
+        "title": "Sii la tua banca",
+        "subtitle": "Budget, fatture e conti che gestisci tu"
+      }
+    },
+    "searches": {
+      "passwords": "password",
+      "budget": "budget",
+      "diagrams": "diagrammi",
+      "chat": "chat"
+    }
   }
 }

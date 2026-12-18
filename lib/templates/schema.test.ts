@@ -6,7 +6,10 @@ import {
   storefrontSchema,
   templatesResponseSchema,
 } from "./schema";
-import { DEFAULT_STOREFRONT } from "./storefront-default";
+import { LOCALES } from "@/lib/i18n/locales";
+import { defaultStorefront } from "./storefront-default";
+
+const DEFAULT_STOREFRONT = defaultStorefront("en");
 
 const variant = {
   name: "Ghost",
@@ -126,11 +129,11 @@ test("a logo's accent is read when sound and dropped when not", () => {
     assert.equal(accent(unsound), null);
 });
 
-test("Deplo's own storefront passes the storefront schema", () => {
-  assert.deepEqual(
-    storefrontSchema.parse(DEFAULT_STOREFRONT),
-    DEFAULT_STOREFRONT,
-  );
+test("Deplo's own storefront passes the storefront schema in every language", () => {
+  for (const locale of LOCALES) {
+    const own = defaultStorefront(locale);
+    assert.deepEqual(storefrontSchema.parse(own), own, locale);
+  }
 });
 
 test("a story keeps a storefront picture and drops any other path", () => {

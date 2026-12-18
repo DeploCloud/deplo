@@ -72,5 +72,31 @@
     "description": "Der Assistent für eine neue App öffnet sich damit, sodass du sie lesen kannst, bevor sie läuft.",
     "label": "Link",
     "invalid": "Das ist kein https-Link zu einer Compose-Datei."
+  },
+  "storefront": {
+    "stories": {
+      "immich": "Deine Fotos, ohne Monatsabo",
+      "uptimeKuma": "Jeden Ausfall sofort erkennen"
+    },
+    "collections": {
+      "popular": {
+        "title": "Gerade beliebt",
+        "subtitle": "Was Teams auf ihren eigenen Servern betreiben"
+      },
+      "light": {
+        "title": "Läuft auf dem kleinsten Server",
+        "subtitle": "Schlanke Apps, die wenig Speicher und keine besondere Hardware brauchen"
+      },
+      "money": {
+        "title": "Sei deine eigene Bank",
+        "subtitle": "Budgets, Rechnungen und Bücher, die du selbst führst"
+      }
+    },
+    "searches": {
+      "passwords": "passwörter",
+      "budget": "budget",
+      "diagrams": "diagramme",
+      "chat": "chat"
+    }
   }
 }

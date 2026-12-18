@@ -238,7 +238,10 @@ export default async function TemplatePage(
               <Row label={tr("details.documentation")}>
                 <ExternalLink
                   href={docs}
-                  label={hostOf(docs)}
+                  label={hostOf(
+                    docs,
+                    !!website && hostOf(website) === hostOf(docs),
+                  )}
                   icon={<BookOpen className="size-3.5" />}
                 />
               </Row>
@@ -319,9 +322,12 @@ function categoryHref(placement: OverviewPlacement | null, slug: string) {
 // The catalog writes an unknown date as the Unix epoch.
 const known = (date: string) => Date.parse(date) > 0;
 
-function hostOf(url: string): string {
+// `pageOnly` names docs on the website's own host by their page, so they never read as a second website.
+function hostOf(url: string, pageOnly = false): string {
   try {
-    return new URL(url).host.replace(/^www\./, "");
+    const { host, pathname } = new URL(url);
+    if (pageOnly) return pathname.replace(/\/$/, "") || "/";
+    return host.replace(/^www\./, "");
   } catch {
     return url;
   }

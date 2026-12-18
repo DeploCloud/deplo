@@ -32,7 +32,7 @@
     "back": "Retour aux modèles"
   },
   "search": {
-    "label": "Rechercher des modèles",
+    "label": "Chercher un modèle",
     "seeAll": "Voir les {count, number} résultats",
     "clear": "Effacer la recherche",
     "popular": "Recherches populaires"
@@ -72,5 +72,31 @@
     "description": "L'assistant de nouvelle App s'ouvre avec lui, pour que vous puissiez le lire avant qu'il ne s'exécute.",
     "label": "Lien",
     "invalid": "Ce n'est pas un lien https vers un fichier compose."
+  },
+  "storefront": {
+    "stories": {
+      "immich": "Vos photos, sans abonnement",
+      "uptimeKuma": "Sachez dès qu'un site tombe en panne"
+    },
+    "collections": {
+      "popular": {
+        "title": "En vogue en ce moment",
+        "subtitle": "Ce que les équipes installent sur leurs propres serveurs"
+      },
+      "light": {
+        "title": "Tourne sur le plus petit serveur",
+        "subtitle": "Des apps légères qui demandent peu de mémoire et aucun matériel particulier"
+      },
+      "money": {
+        "title": "Soyez votre propre banque",
+        "subtitle": "Budgets, factures et comptes que vous tenez vous-même"
+      }
+    },
+    "searches": {
+      "passwords": "mots de passe",
+      "budget": "budget",
+      "diagrams": "schémas",
+      "chat": "chat"
+    }
   }
 }

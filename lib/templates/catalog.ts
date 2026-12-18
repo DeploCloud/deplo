@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { MAX_LOGO_BYTES } from "@/lib/apps/logo-shared";
 import { templatesApiBase } from "./api-base";
-import { DEFAULT_STOREFRONT } from "./storefront-default";
+import { defaultStorefront } from "./storefront-default";
 import {
   apiTemplateSchema,
   slugSchema,
@@ -143,8 +143,7 @@ function withAssetUrls(t: ApiTemplate): CatalogTemplate {
   };
 }
 
-/** The storefront DeploClub publishes; an older or private catalog without one gets Deplo's own. */
-export const getStorefront = held<Storefront>(
+const publishedStorefront = held<Storefront | null>(
   "storefront",
   STOREFRONT_TTL,
   (last) =>
@@ -156,8 +155,13 @@ export const getStorefront = held<Storefront>(
           image: story.image && templateAssetUrl(story.image),
         })),
       }))
-      .catch(() => last ?? DEFAULT_STOREFRONT),
+      .catch(() => last ?? null),
 );
+
+/** The storefront DeploClub publishes; an older or private catalog without one gets Deplo's own, in `locale`. */
+export async function getStorefront(locale = "en"): Promise<Storefront> {
+  return (await publishedStorefront()) ?? defaultStorefront(locale);
+}
 
 const catalogs = new Map<string, () => Promise<CatalogTemplate[]>>();
 
