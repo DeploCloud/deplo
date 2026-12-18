@@ -74,7 +74,8 @@
     "manifest": "Das Manifest der Erweiterung muss ein JSON-Objekt sein.",
     "slug": "Der Slug des Manifests muss aus 3 bis 48 Kleinbuchstaben, Ziffern oder Bindestrichen bestehen und mit einem Buchstaben oder einer Ziffer beginnen.",
     "version": "Die Version des Manifests muss eine Versionsnummer wie 1.2.0 sein.",
-    "installed": "{slug} ist bereits installiert. Entferne sie zuerst.",
-    "notFound": "Installation der Erweiterung nicht gefunden"
+    "installed": "{name} ist bereits installiert: deinstalliere sie zuerst.",
+    "notFound": "Installation der Erweiterung nicht gefunden",
+    "notStaged": "Der Upload ist abgelaufen oder wurde schon installiert. Lade das Paket noch einmal hoch."
   }
 }

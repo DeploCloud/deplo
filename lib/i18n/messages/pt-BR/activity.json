@@ -5,7 +5,9 @@
     "generatedZone": "As novas App agora recebem o endereço em {zone}",
     "generatedZoneDefault": "As novas App agora recebem o endereço em deplo.site",
     "email": "Os e-mails da plataforma agora saem por {provider}",
-    "emailOff": "Os e-mails da plataforma foram desligados"
+    "emailOff": "Os e-mails da plataforma foram desligados",
+    "extensionInstalled": "A extensão {name} {version} foi instalada",
+    "extensionUninstalled": "A extensão {name} foi desinstalada"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domínio movido} other {# domínios movidos}} para a porta {port}",

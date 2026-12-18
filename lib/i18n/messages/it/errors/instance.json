@@ -74,7 +74,8 @@
     "manifest": "Il manifest dell'estensione deve essere un oggetto JSON.",
     "slug": "Lo slug del manifest deve avere da 3 a 48 lettere minuscole, cifre o trattini, e iniziare con una lettera o una cifra.",
     "version": "La versione del manifest deve essere un numero di versione come 1.2.0.",
-    "installed": "{slug} è già installata. Rimuovila prima.",
-    "notFound": "Installazione dell'estensione non trovata"
+    "installed": "{name} è già installata: disinstallala prima.",
+    "notFound": "Installazione dell'estensione non trovata",
+    "notStaged": "Il caricamento è scaduto o è già stato installato. Carica di nuovo il pacchetto."
   }
 }

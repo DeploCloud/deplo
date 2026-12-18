@@ -74,7 +74,8 @@
     "manifest": "O manifesto da extensão deve ser um objeto JSON.",
     "slug": "O slug do manifesto deve ter de 3 a 48 letras minúsculas, dígitos ou hífens, começando com uma letra ou um dígito.",
     "version": "A versão do manifesto deve ser um número de versão como 1.2.0.",
-    "installed": "{slug} já está instalada. Remova-a primeiro.",
-    "notFound": "Instalação da extensão não encontrada"
+    "installed": "{name} já está instalada: desinstale-a primeiro.",
+    "notFound": "Instalação da extensão não encontrada",
+    "notStaged": "O envio expirou ou já foi instalado. Envie o pacote de novo."
   }
 }

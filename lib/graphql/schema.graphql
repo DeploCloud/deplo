@@ -3035,6 +3035,32 @@ type ExperimentalFeatures {
   features: [ExperimentalFeature!]
 }
 
+"""An extension installed on this instance."""
+type Extension {
+  author: ExtensionAuthor
+  description: String
+  id: ID!
+  installedAt: String
+  name: String
+  slug: String
+  status: ExtensionStatus
+
+  """Signed by the marketplace. A package uploaded by hand is not."""
+  verified: Boolean
+  version: String
+}
+
+type ExtensionAuthor {
+  name: String
+  url: String
+}
+
+"""`incompatible`: this Deplo version cannot run it."""
+enum ExtensionStatus {
+  active
+  incompatible
+}
+
 """
 An extra (non-primary) routed host: the compose service + port it targets, its hostname and the path it answers on. No hostname ⇒ one is generated. Registered as an auto Domain row at creation; the `domains` table is the sole routing source after.
 """
@@ -4746,6 +4772,11 @@ type Mutation {
     serviceIds: [ID!]
   ): MigrationProjectResult
 
+  """
+  Experimental: Install a package staged by POST /api/extensions/packages, checked again from disk. A staged package expires after an hour.
+  """
+  installExtension(stagedId: String!): Extension
+
   """Sign in with email + password. Sets the session cookie."""
   login(email: String!, password: String!): AuthPayload
 
@@ -5577,6 +5608,11 @@ type Mutation {
     """
     vulnIds: [ID!]!
   ): Boolean
+
+  """
+  Experimental: Uninstall an extension and delete its files. Returns true.
+  """
+  uninstallExtension(id: ID!): Boolean
 
   """
   Take Deplo off a MIGRATION SOURCE: uninstall the server agent from the host (systemd unit, binary, state dir - never Docker), then forget the server. Only a server whose role is "import" - an ordinary server is removed with removeServer, which is trust revocation and leaves the host alone. `removed: false` means the host still has the server agent on it and the server row was KEPT; `uninstallCommand` is returned either way, because an unreachable or de-trusted host will always need the host-side path. A registration whose install command was never run has nothing to uninstall and is simply forgotten.
@@ -6448,6 +6484,9 @@ type Query {
   Experimental: The experimental features switch and the features it turns on.
   """
   experimentalFeatures: ExperimentalFeatures
+
+  """Experimental: The extensions installed on this instance, newest first."""
+  extensions: [Extension!]
 
   """
   The fleet's agent versions, and whether Deplo is still rolling an update out to them.

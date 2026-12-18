@@ -74,7 +74,8 @@
     "manifest": "The extension's manifest must be a JSON object.",
     "slug": "The manifest's slug must be 3 to 48 lowercase letters, digits or hyphens, starting with a letter or digit.",
     "version": "The manifest's version must be a version number like 1.2.0.",
-    "installed": "{slug} is already installed. Remove it first.",
-    "notFound": "Extension installation not found"
+    "installed": "{name} is already installed: uninstall it first.",
+    "notFound": "Extension installation not found",
+    "notStaged": "That upload expired or was already installed. Upload the package again."
   }
 }

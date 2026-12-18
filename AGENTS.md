@@ -285,7 +285,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   - **Session cookie** (`getCurrentUser()`, no bearer token): `apps/[id]/upload` (raw archive),
     `.../logs` (SSE), `.../attach`, `databases/[id]/logs` (SSE), `databases/[id]/attach` (SSE
     siblings of the app routes - reuse `lib/logs/session.ts` + `lib/attach/session.ts`),
-    `backups/[runId]/download`, `backups/restore-upload`, `node-versions`,
+    `backups/[runId]/download`, `backups/restore-upload`, `extensions/packages` (a `.depx`,
+    instance admin), `node-versions`,
     `database-versions`, `registry/images`, `github/callback|setup`,
     `deployments/[id]/screenshot` (run under the deployment's own team, so a tab on another team
     still loads it), `logo/[kind]/[id]` (an uploaded App or database logo, same rule; pages carry

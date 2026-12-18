@@ -74,7 +74,8 @@
     "manifest": "El manifiesto de la extensión debe ser un objeto JSON.",
     "slug": "El slug del manifiesto debe tener de 3 a 48 letras minúsculas, dígitos o guiones, y empezar con una letra o un dígito.",
     "version": "La versión del manifiesto debe ser un número de versión como 1.2.0.",
-    "installed": "{slug} ya está instalada. Elimínala primero.",
-    "notFound": "No se encontró la instalación de la extensión"
+    "installed": "{name} ya está instalada: desinstálala primero.",
+    "notFound": "No se encontró la instalación de la extensión",
+    "notStaged": "La subida caducó o ya se instaló. Vuelve a subir el paquete."
   }
 }
