@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq, inArray } from "drizzle-orm";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { getCurrentUser, actorName } from "../../auth/current-user";
 import { encryptSecret } from "../../crypto";
 import { getDb } from "../../db/client";
 import {
@@ -201,7 +201,7 @@ export async function addCertificate(
 export async function removeCertificate(id: string): Promise<Certificate[]> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const current = await loadCertificates();
   const target = current.find((c) => c.id === id);
@@ -214,7 +214,7 @@ export async function removeCertificate(id: string): Promise<Certificate[]> {
   await recordActivity(
     "instance",
     activityText("certificates.deleted", { domains: nameOf(target) }),
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -227,7 +227,7 @@ export async function setCertificateTeams(
 ): Promise<Certificate[]> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const grants = await checkedAccess(access);
   const current = await loadCertificates();
@@ -263,7 +263,7 @@ export async function setCertificateTeams(
           domains: nameOf(target),
           count: grants.teamIds.length,
         }),
-    user.name,
+    actor,
     null,
     teamId,
   );

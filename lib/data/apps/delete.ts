@@ -4,7 +4,7 @@ import { eq, inArray, isNotNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireMembership } from "../../membership";
 import { getServerById, listAllServers } from "../servers/roster";
@@ -40,14 +40,14 @@ async function beginAppDelete(
   id: string,
 ): Promise<{ project: App; actor: string }> {
   const { membership } = await requireAppCapability(id, "delete_apps");
-  const user = (await getCurrentUser())!;
+  const by = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
   // Before the point of no return: a backup that cannot be deleted keeps the app.
   await deleteBackupsWithTarget({ kind: "app", targetId: id });
   await markAppsDeleting([id]);
-  return { project, actor: user.name };
+  return { project, actor: by };
 }
 
 /**
@@ -181,19 +181,19 @@ async function beginAppsDelete(
   ids: string[],
 ): Promise<{ apps: App[]; actor: string }> {
   const { membership } = await requireMembership();
-  const user = (await getCurrentUser())!;
+  const by = await actorName();
   const idSet = [...new Set(ids)];
   const apps = (await loadAppsByIds(idSet)).filter(
     (p) => p.teamId === membership.teamId && inAppScope(p) && !p.deletingAt,
   );
-  if (apps.length === 0) return { apps, actor: user.name };
+  if (apps.length === 0) return { apps, actor: by };
 
   for (const p of apps) {
     // Gate EACH app on its own node (ADR-0016): a bulk delete is not a way around per-folder access.
     await requireAppCapability(p.id, "delete_apps");
   }
   await markAppsDeleting(apps.map((p) => p.id));
-  return { apps, actor: user.name };
+  return { apps, actor: by };
 }
 
 async function destroyApps(apps: App[], actor: string): Promise<void> {

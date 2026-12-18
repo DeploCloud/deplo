@@ -3,12 +3,12 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName as acting } from "../../auth/current-user";
 import { recordActivity } from "../activity";
 import type { ActivityType } from "../../types/activity";
 
 export async function actorName(): Promise<string> {
-  return (await getCurrentUser())?.name ?? "an admin";
+  return acting().catch(() => "an admin");
 }
 
 export async function recordForEveryTeamOf(

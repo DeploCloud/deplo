@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import { nowIso } from "../ids";
 import {
   constantTimeEquals,
@@ -54,9 +54,9 @@ export async function rotateDeployHook(appId: string): Promise<string> {
   const { membership } = await requireAppCapability(appId, "configure_apps");
   if (!(await appInTeam(appId, membership.teamId)))
     throw userError("apps.notFound");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const url = await mint(appId, membership.teamId);
-  await recordActivity("app", activityText("hooks.rotated"), user.name, appId);
+  await recordActivity("app", activityText("hooks.rotated"), actor, appId);
   return url;
 }
 
@@ -78,7 +78,7 @@ export async function setDeployHookEnabled(
   const { membership } = await requireAppCapability(appId, "configure_apps");
   if (!(await appInTeam(appId, membership.teamId)))
     throw userError("apps.notFound");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const updated = await getDb()
     .update(appsTable)
     .set({ deployHookEnabled: value, updatedAt: nowIso() })
@@ -90,7 +90,7 @@ export async function setDeployHookEnabled(
   await recordActivity(
     "app",
     activityText(value ? "hooks.enabled" : "hooks.disabled"),
-    user.name,
+    actor,
     appId,
   );
 }

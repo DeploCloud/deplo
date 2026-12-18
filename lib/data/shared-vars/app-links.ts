@@ -7,7 +7,7 @@ import {
   sharedEnvVars as varsTable,
   sharedEnvVarApps as appJunction,
 } from "../../db/schema/control-plane/env-vars";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { reachesWholeTeam } from "../../membership";
 import { recordActivity } from "../activity";
@@ -38,7 +38,7 @@ export async function setSharedVarAppLink(
   linked: boolean,
 ): Promise<void> {
   const { teamId, userId } = await requireAppCapability(appId, "manage_env");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const v = await getDb()
     .select({ key: varsTable.key })
     .from(varsTable)
@@ -70,7 +70,7 @@ export async function setSharedVarAppLink(
     activityText(linked ? "env.sharedLinked" : "env.sharedUnlinked", {
       key: v[0].key,
     }),
-    user.name,
+    actor,
     appId,
   );
 }

@@ -172,6 +172,15 @@ export async function requireUser(): Promise<PublicUser> {
   return user;
 }
 
+/** The name an activity entry gives who acted: the person, or the extension acting alone (ADR-0053). */
+export async function actorName(): Promise<string> {
+  const user = await getCurrentUser();
+  if (user) return user.name;
+  const extension = currentIdentity()?.extension;
+  if (extension) return extension.slug;
+  throw userError("auth.unauthorized");
+}
+
 export async function assertUser(): Promise<PublicUser> {
   const user = await getCurrentUser();
   if (!user) throw userError("auth.unauthorized");

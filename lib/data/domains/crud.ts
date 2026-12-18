@@ -9,7 +9,7 @@ import {
   domainMiddlewares as domainMiddlewaresTable,
   domainCorsOrigins as domainCorsOriginsTable,
 } from "../../db/schema/control-plane/domains";
-import { getCurrentUser } from "../../auth/current-user";
+import { getCurrentUser, actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
@@ -490,7 +490,7 @@ async function updateDomainUnlocked(
 }
 
 export async function removeDomain(id: string): Promise<string> {
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const dom = await loadDomain(id);
   if (!dom) throw userError("notFound");
   await requireAppCapability(dom.appId, "manage_domains");
@@ -534,7 +534,7 @@ export async function removeDomain(id: string): Promise<string> {
       domain: dom.name,
       warning: dnsWarning || "none",
     }),
-    user.name,
+    actor,
     dom.appId,
   );
   return dom.appId;

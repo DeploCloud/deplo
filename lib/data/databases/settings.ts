@@ -4,7 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireCapability, requireMountHostVolumes } from "../../membership";
 import { recordActivity } from "../activity";
 import { isValidLogoValue } from "../../apps/logo-shared";
@@ -26,7 +26,7 @@ import { userError } from "../../i18n/user-error";
 export async function renameDatabase(id: string, name: string): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const clean = cleanDatabaseName(name);
   const cur = await requireDatabase(id, teamId);
   if (cur.name === clean) return;
@@ -54,7 +54,7 @@ export async function renameDatabase(id: string, name: string): Promise<void> {
   await recordActivity(
     "database",
     `Renamed database ${cur.name} to ${clean}`,
-    user.name,
+    actor,
     null,
     teamId,
     null,
@@ -67,7 +67,7 @@ export async function updateDatabaseLogo(
   logo: string | null,
 ): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const given = logo?.trim() ? logo.trim() : null;
   if (given && !isValidLogoValue(given))
     throw userError("apps.logo.unsupported");
@@ -97,7 +97,7 @@ export async function updateDatabaseLogo(
     next
       ? `Updated the logo of ${updated[0].name}`
       : `Removed the logo of ${updated[0].name}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
     null,
@@ -110,7 +110,7 @@ export async function updateDatabaseResources(
   input: ResourceLimitsInput,
 ): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const cleaned = cleanResourceLimits(input);
   if (cleaned.oomScoreAdj != null && cleaned.oomScoreAdj < 0) {
     await requireMountHostVolumes();
@@ -130,7 +130,7 @@ export async function updateDatabaseResources(
   await recordActivity(
     "database",
     `Updated the resource limits of ${updated[0].name}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
     null,
@@ -143,7 +143,7 @@ export async function setDatabaseRestartLoopGuard(
   enabled: boolean,
 ): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const updated = await getDb()
     .update(databasesTable)
     .set({ restartLoopGuard: enabled })
@@ -159,7 +159,7 @@ export async function setDatabaseRestartLoopGuard(
   await recordActivity(
     "database",
     `${enabled ? "Turned on" : "Turned off"} restart loop protection for ${updated[0].name}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
     null,
@@ -176,7 +176,7 @@ export async function updateDatabaseImage(
   },
 ): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const patch: Partial<typeof databasesTable.$inferInsert> = {};
   if (input.customImage !== undefined) {
@@ -213,7 +213,7 @@ export async function updateDatabaseImage(
   await recordActivity(
     "database",
     `Updated the image settings of ${updated[0].name}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
     null,

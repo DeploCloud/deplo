@@ -4,7 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { isValidLogoValue } from "../../apps/logo-shared";
 import { shrinkLogo } from "../../apps/logo-shrink";
@@ -22,7 +22,7 @@ export async function updateAppLogo(
   logo: string | null,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const given = logo?.trim() ? logo.trim() : null;
   if (given && !isValidLogoValue(given)) {
     throw userError("apps.logo.unsupported");
@@ -48,7 +48,7 @@ export async function updateAppLogo(
     if (!exists) throw userError("apps.notFound");
     return;
   }
-  await recordActivity("app", activityText("apps.logo"), user.name, id);
+  await recordActivity("app", activityText("apps.logo"), actor, id);
 }
 
 async function detectLogo(id: string, teamId: string): Promise<string> {

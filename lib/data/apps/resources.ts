@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireMountHostVolumes } from "../../membership";
 import { resourceLimitsToRow } from "../app-graph-rows/resource-limits";
@@ -112,7 +112,7 @@ export async function updateAppResources(
   input: ResourceLimitsInput,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const cleaned = cleanResourceLimits(input);
 
   // A negative oom_score_adj spares THIS container and kills its neighbours, so it takes the host grant.
@@ -124,5 +124,5 @@ export async function updateAppResources(
     pendingChangesAt: nowIso(),
     updatedAt: nowIso(),
   });
-  await recordActivity("app", activityText("apps.resources"), user.name, id);
+  await recordActivity("app", activityText("apps.resources"), actor, id);
 }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import {
   reachesWholeTeam,
   requireCapability,
@@ -18,11 +18,11 @@ import { userError } from "../../i18n/user-error";
 export async function runBackup(id: string): Promise<void> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const b = await loadBackup(id, teamId);
   if (!b) throw userError("notFound");
   await requireBackupCapability(b, "manage_backups");
-  await executeBackup(teamId, user.name, {
+  await executeBackup(teamId, actor, {
     backupId: b.id,
     kind: b.targetKind,
     databaseId: b.databaseId,
@@ -64,7 +64,7 @@ async function runAdHocBackup(
       ? await requireAppCapability(targetId, "manage_backups")
       : await requireCapability("manage_backups");
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (kind === "app") {
     if (!(await loadTeamApp(targetId, teamId)))
       throw userError("apps.notFound");
@@ -76,7 +76,7 @@ async function runAdHocBackup(
   }
   if (!(await destinationExists(destinationId, teamId)))
     throw userError("backups.destinationRequired");
-  return executeBackup(teamId, user.name, {
+  return executeBackup(teamId, actor, {
     backupId: null,
     kind,
     databaseId: kind === "database" ? targetId : null,

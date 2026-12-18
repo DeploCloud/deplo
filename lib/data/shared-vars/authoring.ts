@@ -13,7 +13,7 @@ import {
   projects as projectsTable,
   environments as environmentsTable,
 } from "../../db/schema/control-plane/projects";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireCapability, requireTeamWide } from "../../membership";
 import { recordActivity } from "../activity";
@@ -53,7 +53,7 @@ export async function saveSharedVar(input: {
 }): Promise<string> {
   await requireTeamWide("shared variables");
   const { teamId, userId } = await requireCapability("manage_env");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const teamIds = input.teamWide ? [teamId] : [];
   const reach = await currentReach(input.id);
   const key = input.key.trim();
@@ -174,7 +174,7 @@ export async function saveSharedVar(input: {
   await recordActivity(
     "env",
     activityText(input.id ? "env.sharedUpdated" : "env.sharedCreated", { key }),
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -202,13 +202,13 @@ export async function setSharedVarNote(
     .update(varsTable)
     .set({ note })
     .where(and(eq(varsTable.id, id), owned));
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "env",
     activityText(note ? "env.sharedNoteUpdated" : "env.sharedNoteRemoved", {
       key: existing.key,
     }),
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -231,11 +231,11 @@ export async function makeSharedVarSecret(id: string): Promise<void> {
     .returning({ key: varsTable.key });
   if (!changed.length) return;
   await markPendingChangesForSharedVar(id);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "env",
     activityText("env.sharedMadeSecret", { key: changed[0].key }),
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -259,11 +259,11 @@ export async function setImportedSharedVarValue(
     .returning({ key: varsTable.key });
   if (!changed[0]) throw userError("notFound");
   await markPendingChangesForSharedVar(id);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "env",
     activityText("env.sharedEdited", { key: changed[0].key }),
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -272,7 +272,7 @@ export async function setImportedSharedVarValue(
 export async function deleteSharedVar(id: string): Promise<void> {
   await requireTeamWide("shared variables");
   const { teamId } = await requireCapability("manage_env");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const owned = ownedBy(teamId);
   const rows = await getDb()
     .select({ key: varsTable.key })
@@ -287,7 +287,7 @@ export async function deleteSharedVar(id: string): Promise<void> {
   await recordActivity(
     "env",
     activityText("env.sharedDeleted", { key: rows[0].key }),
-    user.name,
+    actor,
     null,
     teamId,
   );

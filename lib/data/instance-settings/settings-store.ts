@@ -9,7 +9,7 @@ import { headers } from "next/headers";
 import { getDb } from "../../db/client";
 import { users } from "../../db/schema/control-plane/identity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import {
   DEFAULT_LOG_RANGE_DAYS,
@@ -150,7 +150,7 @@ export async function setHistoryRetention(change: {
 }): Promise<InstanceSettings> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const next = clampHistoryRetention({
     ...(await historyRetention()),
     ...Object.fromEntries(Object.entries(change).filter(([, v]) => v != null)),
@@ -166,7 +166,7 @@ export async function setHistoryRetention(change: {
   await recordActivity(
     "instance",
     `Set history kept to ${next.deploymentsKept} deployments per App and ${next.activityKeepDays} days of activity`,
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -183,7 +183,7 @@ export async function setDefaultLocale(
 ): Promise<InstanceSettings> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (!asLocale(locale)) throw userError("locale.unknown");
   const now = nowIso();
   await getDb()
@@ -196,7 +196,7 @@ export async function setDefaultLocale(
   await recordActivity(
     "instance",
     `Set the default language to ${LOCALE_NAMES[locale]}`,
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -220,7 +220,7 @@ function clampLogMaxDays(days: number): number {
 export async function setLogMaxDays(days: number): Promise<InstanceSettings> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const value = clampLogMaxDays(days);
   const now = nowIso();
@@ -235,7 +235,7 @@ export async function setLogMaxDays(days: number): Promise<InstanceSettings> {
   await recordActivity(
     "instance",
     `Set the maximum log range to ${value} ${value === 1 ? "day" : "days"}`,
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -306,7 +306,7 @@ export async function setUsageReportsEnabled(
 ): Promise<InstanceSettings> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const now = nowIso();
   // Off severs the history: the next on mints a fresh id at the first send.
@@ -330,7 +330,7 @@ export async function setUsageReportsEnabled(
     enabled
       ? "Turned on anonymous usage statistics"
       : "Turned off anonymous usage statistics",
-    user.name,
+    actor,
     null,
     teamId,
   );

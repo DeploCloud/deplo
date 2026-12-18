@@ -5,7 +5,7 @@ import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { isDeploHostServer } from "../../deploy/domains";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
 import { recordActivity } from "../activity";
@@ -98,8 +98,8 @@ async function clearForRemoval(id: string, actorName: string): Promise<void> {
 export async function removeServer(id: string): Promise<ServerRemoval> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  return removeServerRow(id, user.name, teamId);
+  const actor = await actorName();
+  return removeServerRow(id, actor, teamId);
 }
 
 async function removeServerRow(
@@ -186,8 +186,8 @@ export async function uninstallServerAgent(
 ): Promise<ServerUninstall> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  return uninstallMigrationSource(id, user.name, teamId);
+  const actor = await actorName();
+  return uninstallMigrationSource(id, actor, teamId);
 }
 
 export async function uninstallMigrationSource(

@@ -9,7 +9,7 @@ import {
   appBuildMethodSettings as appBuildMethodSettingsTable,
 } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { getServerById, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
@@ -28,7 +28,7 @@ export async function updateAppBuild(
   build: Partial<BuildConfig>,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   let portBefore: number | null = null;
   await getDb().transaction(async (tx) => {
     const existing = await loadAppGraph(id, tx);
@@ -72,22 +72,17 @@ export async function updateAppBuild(
           count: moved.length,
           port: build.port,
         }),
-        user.name,
+        actor,
         id,
       );
   }
   await markPendingChanges([id]);
-  await recordActivity(
-    "app",
-    activityText("apps.buildSettings"),
-    user.name,
-    id,
-  );
+  await recordActivity("app", activityText("apps.buildSettings"), actor, id);
 }
 
 export async function clearAppBuildCache(id: string): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
@@ -102,7 +97,7 @@ export async function clearAppBuildCache(id: string): Promise<void> {
   await recordActivity(
     "app",
     activityText("apps.buildCacheCleared", { app: project.name }),
-    user.name,
+    actor,
     id,
   );
 }
@@ -113,7 +108,7 @@ export async function setAppBuildServer(
   input: { buildServerId?: string | null; buildFallback?: boolean },
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
@@ -155,5 +150,5 @@ export async function setAppBuildServer(
             app: project.name,
             server: (await getServerById(buildServerId))?.name ?? buildServerId,
           });
-  await recordActivity("app", text, user.name, id);
+  await recordActivity("app", text, actor, id);
 }

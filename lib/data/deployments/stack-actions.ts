@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { syncProductionUrl } from "../domains/primary-domain";
@@ -18,7 +18,7 @@ export async function reloadApp(
   appId: string,
 ): Promise<"rerouted" | "unchanged" | "deferred"> {
   const { membership } = await requireAppCapability(appId, "control_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (!(await appInTeam(appId, membership.teamId)))
     throw userError("apps.notFound");
   await assertNotPausedForMove("app", appId);
@@ -28,7 +28,7 @@ export async function reloadApp(
     await recordActivity(
       "app",
       activityText("deploy.routingReloaded"),
-      user.name,
+      actor,
       appId,
     );
   return result;
@@ -41,7 +41,7 @@ export async function redeploy(
   opts: { pullBase?: boolean } = {},
 ): Promise<Deployment> {
   const { membership } = await requireAppCapability(appId, "deploy_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const source = await appSourceInTeam(appId, membership.teamId);
   if (!source) throw userError("apps.notFound");
   const from = fromDeploymentId ? await loadDeployment(fromDeploymentId) : null;
@@ -51,7 +51,7 @@ export async function redeploy(
     throw userError("deployments.previewRebuild");
   const depId = await startDeployment(appId, {
     environment: "production",
-    creator: user.name,
+    creator: actor,
     commitMessage: opts.pullBase
       ? "Rebuild on a fresh base image"
       : REDEPLOY_MESSAGE[source],

@@ -9,7 +9,7 @@ import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { destinationToRow } from "../backup-rows";
 import { assertSafeOutboundUrl } from "../../outbound-url";
 import { s3ArgsIssue } from "../../backups/s3-args";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { isDeploHostServer } from "../../deploy/domains";
 import { serverLabel } from "../../utils";
 import { newId, nowIso } from "../../ids";
@@ -54,7 +54,7 @@ export async function createDestination(
   input: CreateDestinationInput,
 ): Promise<DestinationDTO> {
   const { membership } = await requireCapability("manage_backup_destinations");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (!input.name.trim()) throw userError("backups.nameRequired");
 
   const base = {
@@ -84,7 +84,7 @@ export async function createDestination(
   await recordActivity(
     "s3",
     `Added backup destination ${d.name}`,
-    user.name,
+    actor,
     null,
     d.teamId,
   );

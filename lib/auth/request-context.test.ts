@@ -18,7 +18,7 @@ import {
   type ExtensionBadge,
   type TokenScope,
 } from "./request-context";
-import { getCurrentUser } from "./current-user";
+import { actorName, getCurrentUser } from "./current-user";
 import {
   canConfigureTraefik,
   canExposePorts,
@@ -148,6 +148,16 @@ describe("an extension's badge (ADR-0053)", () => {
           withKey("access.permissionMissing"),
         );
       },
+    );
+  });
+
+  test("an activity names the person on a click, and the extension acting alone", async () => {
+    await runWithIdentity(
+      { userId: USER_1, teamId: TEAM_A, extension: badge() },
+      async () => assert.equal(await actorName(), USER_1),
+    );
+    await runWithIdentity({ teamId: TEAM_A, extension: badge() }, async () =>
+      assert.equal(await actorName(), "uptime"),
     );
   });
 

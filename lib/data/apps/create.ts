@@ -10,7 +10,7 @@ import {
   appBuildMethodSettings as appBuildMethodSettingsTable,
   appMounts as appMountsTable,
 } from "../../db/schema/control-plane/apps";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireCapability, requireMembership } from "../../membership";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
@@ -269,7 +269,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   if (claimsAHostname) await requireCapability("manage_domains");
   // create_apps is gated on the DESTINATION: a per-folder grant can hold it where the team role does not.
   const placement = await resolveNewAppPlacement(input, membership.teamId);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const slugBase = input.name
     .toLowerCase()
     .trim()
@@ -520,11 +520,11 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   await recordActivity(
     "app",
     activityText("apps.created", { app: project.name }),
-    user.name,
+    actor,
     project.id,
   );
   for (const note of renameNotes)
-    await recordActivity("app", note, user.name, project.id);
+    await recordActivity("app", note, actor, project.id);
   if (appEnvVars.length > 0) await autoLinkAppEnv(project.id);
   if (!input.noWebhook) await syncAppWebhook(project.repo).catch(() => {});
 
@@ -608,7 +608,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   ) {
     await startDeployment(project.id, {
       environment: "production",
-      creator: user.name,
+      creator: actor,
       commitMessage: "Initial deployment",
     });
   } else if (!isUpload) {

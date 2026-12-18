@@ -6,7 +6,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireMembership } from "../../membership";
 import { appBuildsItsOwnImage } from "../../utils";
 import { isOwnImage } from "../../deploy/deploy-key";
@@ -166,7 +166,7 @@ export async function rollbackDeployment(
   deploymentId: string,
 ): Promise<Deployment> {
   await requireMembership();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const dep = await loadDeployment(deploymentId);
   if (!dep) throw userError("deployments.notFound");
   const { membership } = await requireAppCapability(dep.appId, "rollback_apps");
@@ -217,7 +217,7 @@ export async function rollbackDeployment(
 
   const depId = await startDeployment(dep.appId, {
     environment: "production",
-    creator: user.name,
+    creator: actor,
     branch: dep.branch,
     rollback: {
       deploymentId: dep.id,

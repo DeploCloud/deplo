@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { instanceSettings } from "../db/schema/control-plane/instance";
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../membership";
 import { nowIso } from "../ids";
 import { recordActivity } from "./activity";
@@ -34,11 +34,11 @@ export async function setCanaryReleases(enabled: boolean): Promise<void> {
     .insert(instanceSettings)
     .values({ id: SETTINGS_ID, ...set })
     .onConflictDoUpdate({ target: instanceSettings.id, set });
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "instance",
     `Turned ${enabled ? "on" : "off"} canary releases`,
-    user.name,
+    actor,
     null,
     teamId,
   );
