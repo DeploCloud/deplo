@@ -138,8 +138,7 @@ export function TimeSeriesChart({
   height = 200,
   ariaLabel,
   markers = [],
-  legendValues = true,
-  alwaysLegend = false,
+  legend = true,
 }: {
   series: ChartSeriesDef[];
   points: ChartPoint[];
@@ -148,9 +147,8 @@ export function TimeSeriesChart({
   height?: number;
   ariaLabel: string;
   markers?: ChartMarker[];
-  legendValues?: boolean;
-  // Shown even for one series where a sibling chart has two, so switching charts moves nothing.
-  alwaysLegend?: boolean;
+  // Off where the numbers beside the chart already say which line is which.
+  legend?: boolean;
 }) {
   const t = useTranslations("monitoring");
   const f = useFormats();
@@ -605,7 +603,7 @@ export function TimeSeriesChart({
         </div>
       )}
 
-      {(alwaysLegend || series.length > 1) && (
+      {legend && series.length > 1 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
           {series.map((s) => {
             const isHidden = hidden.has(s.key);
@@ -615,17 +613,14 @@ export function TimeSeriesChart({
                 key={s.key}
                 type="button"
                 onClick={() => toggleSeries(s.key)}
-                disabled={series.length === 1}
                 initial={false}
                 animate={{ opacity: isHidden ? 0.4 : 1 }}
                 transition={FADE.transition}
                 aria-pressed={!isHidden}
                 title={
-                  series.length === 1
-                    ? undefined
-                    : isHidden
-                      ? t("chart.show", { label: s.label })
-                      : t("chart.hide", { label: s.label })
+                  isHidden
+                    ? t("chart.show", { label: s.label })
+                    : t("chart.hide", { label: s.label })
                 }
                 className="flex items-center gap-1.5 text-xs"
               >
@@ -634,14 +629,11 @@ export function TimeSeriesChart({
                   style={{ background: s.color }}
                 />
                 <span className="text-muted-foreground">{s.label}</span>
-                {legendValues &&
-                  series.length > 1 &&
-                  v != null &&
-                  Number.isFinite(v) && (
-                    <span className="font-medium tabular-nums">
-                      {fmtValue(f, v, unit)}
-                    </span>
-                  )}
+                {v != null && Number.isFinite(v) && (
+                  <span className="font-medium tabular-nums">
+                    {fmtValue(f, v, unit)}
+                  </span>
+                )}
               </motion.button>
             );
           })}

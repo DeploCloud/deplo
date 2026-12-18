@@ -3,7 +3,9 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
+  ArrowDown,
   ArrowDownUp,
+  ArrowUp,
   Cpu,
   HardDrive,
   MemoryStick,
@@ -297,16 +299,12 @@ function StatValue({ value }: { value: Stat["value"] }) {
     <span className="flex flex-col gap-1 text-sm">
       {(
         [
-          [t("received"), value.received, inColor],
-          [t("sent"), value.sent, outColor],
+          [t("received"), value.received, inColor, ArrowDown],
+          [t("sent"), value.sent, outColor, ArrowUp],
         ] as const
-      ).map(([label, v, color]) => (
+      ).map(([label, v, color, Arrow]) => (
         <span key={label} className="flex items-center gap-1.5">
-          <span
-            aria-hidden
-            className="h-0.5 w-3 rounded-full"
-            style={{ background: color }}
-          />
+          <Arrow aria-hidden className="size-3.5 shrink-0" style={{ color }} />
           <span className="sr-only">{label}</span>
           {v}
         </span>

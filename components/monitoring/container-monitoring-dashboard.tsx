@@ -357,8 +357,7 @@ export function ContainerMonitoringDashboard({
               }
               windowMs={windowMs}
               points={points}
-              legendValues={metric !== "network"}
-              alwaysLegend={metric !== "disk"}
+              legend={metric !== "network"}
               series={seriesFor(t, metric, servers)}
               markers={markers}
               ariaLabel={t("metrics.overTime", {
