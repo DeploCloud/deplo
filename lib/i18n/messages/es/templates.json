@@ -6,9 +6,12 @@
   "aToZ": "De la A a la Z",
   "browseByCategory": "Explorar por categoría",
   "results": "{count, plural, one {# plantilla} other {# plantillas}}",
+  "resultsFor": "{count, plural, one {# plantilla} other {# plantillas}} para “{query}”",
   "showMore": "Mostrar {count, number} más",
   "all": "Todas",
   "more": "Más",
+  "seeAll": "Ver todos",
+  "showLess": "Mostrar menos",
   "scrollLeft": "Desplazar a la izquierda",
   "scrollRight": "Desplazar a la derecha",
   "deploy": "Hacer deploy",
@@ -29,7 +32,9 @@
   "search": {
     "label": "Buscar plantillas",
     "submit": "Ver resultados",
-    "found": "{found, number} de {total, number}"
+    "found": "{found, number} de {total, number}",
+    "seeAll": "Ver los {count, number} resultados",
+    "clear": "Borrar la búsqueda"
   },
   "variant": {
     "label": "Variante",

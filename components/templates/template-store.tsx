@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { X } from "lucide-react";
 import { useSearchParams } from "@/lib/nav";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DocsLink } from "@/components/ui/docs-link";
 import { Button } from "@/components/ui/button";
 import { CategoryChips } from "@/components/templates/category-chips";
 import { CategoryIcon } from "@/components/templates/category-icon";
-import { matchesQuery } from "@/components/templates/constellation";
+import { rankMatches } from "@/components/templates/constellation";
 import { TrademarkNote } from "@/components/templates/trademark-note";
 import { TemplatesNewMenu } from "@/components/templates/new-menu";
 import {
@@ -16,9 +17,9 @@ import {
   type StoreTemplate,
 } from "@/components/templates/template-card";
 import { TemplateConstellation } from "@/components/templates/template-constellation";
-import { TemplateLockup } from "@/components/templates/template-lockup";
-import { TemplateRail } from "@/components/templates/template-rail";
+import { TemplateShelf } from "@/components/templates/template-shelf";
 import { TemplateSearchField } from "@/components/templates/template-search";
+import { TemplateSuggest } from "@/components/templates/template-suggest";
 import { TemplateStory } from "@/components/templates/template-story";
 import { templateHref, type OverviewPlacement } from "@/lib/overview-links";
 import type { Storefront } from "@/lib/templates/types";
@@ -51,19 +52,29 @@ export function TemplateStore({
 }) {
   const searchParams = useSearchParams();
   const [q, setQ] = React.useState(() => searchParams.get("q") ?? "");
+  // What the results show: typing only fills the suggestions, a submit commits it.
+  const [search, setSearch] = React.useState(q);
   const [category, setCategory] = React.useState(
     () => searchParams.get("category") ?? "",
   );
   const results = React.useRef<HTMLDivElement>(null);
   const showResults = () =>
     results.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const commit = () => {
+    setSearch(q.trim());
+    showResults();
+  };
+  const onQuery = (next: string) => {
+    setQ(next);
+    if (!next.trim()) setSearch("");
+  };
 
   // The address follows the filters without asking the server again.
   React.useEffect(() => {
     const id = setTimeout(() => {
       const params = new URLSearchParams(window.location.search);
       for (const [key, value] of [
-        ["q", q.trim()],
+        ["q", search],
         ["category", category],
       ] as const)
         if (value) params.set(key, value);
@@ -77,10 +88,9 @@ export function TemplateStore({
         );
     }, 250);
     return () => clearTimeout(id);
-  }, [q, category]);
+  }, [search, category]);
 
-  // Typing stays instant while the results catch up.
-  const deferredQ = React.useDeferredValue(q);
+  // A tap stays instant while the results catch up.
   const deferredCategory = React.useDeferredValue(category);
 
   const categories = React.useMemo<Category[]>(() => {
@@ -104,12 +114,12 @@ export function TemplateStore({
       <StoreHero
         count={templates.length}
         query={q}
-        onQuery={setQ}
+        onQuery={onQuery}
         canDeploy={canDeploy}
         templates={templates}
         constellation={storefront.constellation}
         placement={placement}
-        onSubmit={showResults}
+        onSubmit={commit}
       />
 
       <div ref={results} className="scroll-mt-20">
@@ -126,9 +136,10 @@ export function TemplateStore({
         storefront={storefront}
         categories={categories}
         category={deferredCategory}
-        q={deferredQ}
+        q={search}
         canDeploy={canDeploy}
         placement={placement}
+        onClearSearch={() => onQuery("")}
         onSelectCategory={(slug) => {
           setCategory(slug);
           showResults();
@@ -148,6 +159,7 @@ const StoreResults = React.memo(function StoreResults({
   q,
   canDeploy,
   placement,
+  onClearSearch,
   onSelectCategory,
 }: {
   templates: StoreTemplate[];
@@ -157,6 +169,7 @@ const StoreResults = React.memo(function StoreResults({
   q: string;
   canDeploy: boolean;
   placement: OverviewPlacement | null;
+  onClearSearch: () => void;
   onSelectCategory: (slug: string) => void;
 }) {
   const tr = useTranslations("templates");
@@ -166,16 +179,14 @@ const StoreResults = React.memo(function StoreResults({
   );
   const sorted = React.useMemo(() => [...templates].sort(byName), [templates]);
 
-  const filtered = React.useMemo(
-    () =>
-      sorted.filter(
-        (t) =>
-          (!category || t.category.slug === category) && matchesQuery(t, q),
-      ),
-    [sorted, category, q],
-  );
+  const filtered = React.useMemo(() => {
+    const shelf = category
+      ? sorted.filter((t) => t.category.slug === category)
+      : sorted;
+    return q ? rankMatches(shelf, q) : shelf;
+  }, [sorted, category, q]);
 
-  const browsing = !q.trim() && !category;
+  const browsing = !q && !category;
   const card = (t: StoreTemplate, className?: string) => (
     <TemplateCard
       key={t.slug}
@@ -188,9 +199,19 @@ const StoreResults = React.memo(function StoreResults({
   if (!browsing)
     return (
       <section className="space-y-3">
-        <p className="text-sm text-muted-foreground">
-          {tr("results", { count: filtered.length })}
-        </p>
+        <div className="flex min-h-8 items-center gap-2">
+          <p className="min-w-0 truncate text-sm text-muted-foreground">
+            {q
+              ? tr("resultsFor", { count: filtered.length, query: q })
+              : tr("results", { count: filtered.length })}
+          </p>
+          {q && (
+            <Button variant="ghost" size="sm" onClick={onClearSearch}>
+              <X />
+              {tr("search.clear")}
+            </Button>
+          )}
+        </div>
         {filtered.length ? (
           <PagedGrid
             key={`${category} ${q}`}
@@ -239,22 +260,14 @@ const StoreResults = React.memo(function StoreResults({
         });
         if (picks.length < MIN_COLLECTION_SIZE) return null;
         return (
-          <TemplateRail
+          <TemplateShelf
             key={collection.title}
             title={collection.title}
             subtitle={collection.subtitle || undefined}
-            shelf
-          >
-            {picks.map((t, i) => (
-              <TemplateLockup
-                key={t.slug}
-                template={t}
-                placement={placement}
-                canDeploy={canDeploy}
-                divider={i % 3 !== 2 && i !== picks.length - 1}
-              />
-            ))}
-          </TemplateRail>
+            templates={picks}
+            placement={placement}
+            canDeploy={canDeploy}
+          />
         );
       })}
 
@@ -359,6 +372,7 @@ function StoreHero({
   onSubmit: () => void;
 }) {
   const t = useTranslations("templates");
+  const hrefFor = (slug: string) => templateHref(slug, placement);
   return (
     <section className="space-y-4 md:space-y-2 md:pt-6">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 lg:flex lg:items-end">
@@ -372,24 +386,37 @@ function StoreHero({
         </div>
         <TemplatesNewMenu canDeploy={canDeploy} placement={placement} />
       </div>
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          // Results are already below: only the phone's keyboard is in the way.
-          e.currentTarget.querySelector("input")?.blur();
-        }}
-        className="md:hidden"
+      <TemplateSuggest
+        templates={templates}
+        query={query}
+        hrefFor={hrefFor}
+        onSeeAll={onSubmit}
+        size="sm"
       >
-        <TemplateSearchField value={query} onChange={onQuery} />
-      </form>
+        {(suggest) => (
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSubmit();
+            }}
+            className="md:hidden"
+          >
+            <TemplateSearchField
+              value={query}
+              onChange={onQuery}
+              inputProps={suggest}
+            />
+          </form>
+        )}
+      </TemplateSuggest>
       <TemplateConstellation
         templates={templates}
         constellation={constellation}
         query={query}
         onQuery={onQuery}
         onSubmit={onSubmit}
-        hrefFor={(slug) => templateHref(slug, placement)}
+        hrefFor={hrefFor}
         total={count}
       />
     </section>

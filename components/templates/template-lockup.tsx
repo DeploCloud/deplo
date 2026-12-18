@@ -29,16 +29,21 @@ export function TemplateLockup({
   template,
   placement,
   canDeploy,
-  divider,
+  className,
 }: {
   template: StoreTemplate;
   placement: OverviewPlacement | null;
   canDeploy: boolean;
-  divider: boolean;
+  className?: string;
 }) {
   const t = useTranslations("templates");
   return (
-    <div className="group relative flex min-w-0 snap-start items-center gap-3 rounded-xl px-2 transition-colors focus-within:bg-accent hover:bg-accent">
+    <div
+      className={cn(
+        "group relative flex min-w-0 items-center gap-3 rounded-xl px-2 transition-colors focus-within:bg-accent hover:bg-accent",
+        className,
+      )}
+    >
       <LogoTile
         src={template.logo}
         accent={template.accent}
@@ -46,12 +51,7 @@ export function TemplateLockup({
         logoSize={38}
         className="rounded-[14px]"
       />
-      <div
-        className={cn(
-          "flex min-w-0 flex-1 items-center gap-3 self-stretch py-3 transition-colors group-focus-within:border-transparent group-hover:border-transparent",
-          divider && "border-b border-border",
-        )}
-      >
+      <div className="flex min-w-0 flex-1 items-center gap-3 self-stretch border-b border-border py-3 transition-colors group-focus-within:border-transparent group-hover:border-transparent">
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-medium">
             <Link

@@ -6,6 +6,7 @@ import {
   firstHold,
   matchesQuery,
   placeTiles,
+  rankMatches,
   scatter,
   shuffleConstellation,
 } from "./constellation";
@@ -111,5 +112,31 @@ describe("template constellation", () => {
     assert.ok(matchesQuery(t, "develop"));
     assert.ok(matchesQuery(t, ""));
     assert.ok(!matchesQuery(t, "photos"));
+  });
+
+  it("ranks the exact name first, then name starts, then words, then the rest", () => {
+    const tpl = (name: string, shortDescription = "", category = "Other") => ({
+      name,
+      shortDescription,
+      category: { name: category },
+    });
+    const items = [
+      tpl("Forgejo", "Self-hosted Git forge"),
+      tpl("Legit", "Budgets"),
+      tpl("Gitea", "Lightweight Git service"),
+      tpl("Git"),
+      tpl("Awesome Git UI"),
+      tpl("Ghost", "Blog", "Publishing"),
+    ];
+    assert.deepEqual(
+      rankMatches(items, " GIT ").map((t) => t.name),
+      ["Git", "Gitea", "Awesome Git UI", "Forgejo", "Legit"],
+    );
+    assert.deepEqual(rankMatches(items, ""), []);
+    assert.deepEqual(rankMatches(items, "(git"), []);
+    assert.deepEqual(
+      rankMatches(items, "publishing").map((t) => t.name),
+      ["Ghost"],
+    );
   });
 });

@@ -6,9 +6,12 @@
   "aToZ": "De A a Z",
   "browseByCategory": "Navegar por categoria",
   "results": "{count, plural, one {# modelo} other {# modelos}}",
+  "resultsFor": "{count, plural, one {# modelo} other {# modelos}} para “{query}”",
   "showMore": "Mostrar mais {count, number}",
   "all": "Todos",
   "more": "Mais",
+  "seeAll": "Ver todos",
+  "showLess": "Mostrar menos",
   "scrollLeft": "Rolar para a esquerda",
   "scrollRight": "Rolar para a direita",
   "deploy": "Fazer deploy",
@@ -29,7 +32,9 @@
   "search": {
     "label": "Buscar modelos",
     "submit": "Ver resultados",
-    "found": "{found, number} de {total, number}"
+    "found": "{found, number} de {total, number}",
+    "seeAll": "Ver todos os {count, number} resultados",
+    "clear": "Limpar a busca"
   },
   "variant": {
     "label": "Variante",

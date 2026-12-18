@@ -6,9 +6,12 @@
   "aToZ": "Von A bis Z",
   "browseByCategory": "Nach Kategorie durchsuchen",
   "results": "{count, plural, one {# Vorlage} other {# Vorlagen}}",
+  "resultsFor": "{count, plural, one {# Vorlage} other {# Vorlagen}} für „{query}“",
   "showMore": "{count, number} weitere anzeigen",
   "all": "Alle",
   "more": "Mehr",
+  "seeAll": "Alle ansehen",
+  "showLess": "Weniger anzeigen",
   "scrollLeft": "Nach links scrollen",
   "scrollRight": "Nach rechts scrollen",
   "deploy": "Deployen",
@@ -29,7 +32,9 @@
   "search": {
     "label": "Vorlagen durchsuchen",
     "submit": "Ergebnisse anzeigen",
-    "found": "{found, number} von {total, number}"
+    "found": "{found, number} von {total, number}",
+    "seeAll": "Alle {count, number} Ergebnisse anzeigen",
+    "clear": "Suche löschen"
   },
   "variant": {
     "label": "Variante",

@@ -7,12 +7,14 @@ import { motion } from "motion/react";
 import Link from "@/components/ui/link";
 import { LogoImage } from "@/components/shared/project-logo";
 import { plateClass } from "@/components/templates/veil";
+import { TemplateSuggest } from "@/components/templates/template-suggest";
 import type { StoreTemplate } from "@/components/templates/template-card";
 import {
   demoFrame,
   firstHold,
   matchesQuery,
   placeTiles,
+  rankMatches,
   scatter,
   type Spot,
 } from "@/components/templates/constellation";
@@ -152,21 +154,23 @@ export function TemplateConstellation({
   // An example that lights nothing teaches nothing.
   const searches = React.useMemo(
     () =>
-      constellation.searches.filter((q) =>
-        tiles.some((t) => matchesQuery(t, q)),
-      ),
+      constellation.searches.filter((q) => rankMatches(tiles, q).length > 0),
     [constellation.searches, tiles],
   );
 
   const inView = useInView(field);
   const typed = query.trim();
-  const frame = useDemo(searches, !typed && !focused && inView);
+  const [pointed, setPointed] = React.useState<string | null>(null);
+  const frame = useDemo(searches, !typed && !focused && !pointed && inView);
 
+  // One tile at a time: the pointed one, else the best match of the search.
   const lit = React.useMemo(() => {
-    const q = typed || (frame.holding && !focused ? searches[frame.index] : "");
-    if (!q) return new Set<string>();
-    return new Set(tiles.filter((t) => matchesQuery(t, q)).map((t) => t.slug));
-  }, [typed, frame, focused, searches, tiles]);
+    if (pointed) return pointed;
+    // While the field has focus the list under it shows the matches.
+    if (focused) return null;
+    const q = typed || (frame.holding ? searches[frame.index] : "");
+    return q ? (rankMatches(tiles, q)[0]?.slug ?? null) : null;
+  }, [pointed, typed, frame, focused, searches, tiles]);
   const found = React.useMemo(
     () => (typed ? templates.filter((t) => matchesQuery(t, typed)).length : 0),
     [templates, typed],
@@ -240,23 +244,27 @@ export function TemplateConstellation({
               strokeWidth="1.5"
               strokeDasharray="4 6"
               initial={false}
-              animate={{ opacity: lit.has(t.slug) ? 1 : 0 }}
+              animate={{ opacity: lit === t.slug ? 1 : 0 }}
               transition={FADE}
             />
           ))}
       </svg>
 
       {tiles.map((t, i) => {
-        const on = lit.has(t.slug);
+        const point = () => setPointed(t.slug);
+        const unpoint = () =>
+          setPointed((cur) => (cur === t.slug ? null : cur));
         return (
           <MotionLink
             key={t.slug}
             href={hrefFor(t.slug)}
             aria-label={t.name}
             initial={false}
-            animate={on ? "lit" : "rest"}
-            whileHover="lit"
-            whileFocus="lit"
+            animate={lit === t.slug ? "lit" : "rest"}
+            onPointerEnter={point}
+            onPointerLeave={unpoint}
+            onFocus={point}
+            onBlur={unpoint}
             className="absolute -translate-1/2 rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             style={{
               left: `${spots[i].x * 100}%`,
@@ -265,7 +273,7 @@ export function TemplateConstellation({
           >
             <span
               data-tile=""
-              className="relative flex size-16 items-center justify-center overflow-hidden rounded-[18px] border-2 border-border bg-card"
+              className="relative flex size-16 items-center justify-center"
             >
               <span
                 aria-hidden
@@ -275,7 +283,7 @@ export function TemplateConstellation({
               <motion.span
                 variants={SHOWN}
                 transition={FADE}
-                className="absolute inset-0 flex items-center justify-center bg-card"
+                className="absolute inset-0 flex items-center justify-center rounded-[18px] border-2 border-border bg-card"
               >
                 {/* 40 minus LogoImage's p-1 is the 32px the silhouette fills. */}
                 <LogoImage
@@ -298,49 +306,62 @@ export function TemplateConstellation({
         );
       })}
 
-      <form
-        ref={bar}
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit();
-        }}
-        className="absolute top-1/2 left-1/2 flex h-14 w-[min(540px,calc(100%-1rem))] -translate-1/2 items-center gap-3 rounded-full border-2 border-border bg-card pr-2 pl-5 transition-colors focus-within:border-ring"
+      <TemplateSuggest
+        templates={templates}
+        query={query}
+        hrefFor={hrefFor}
+        onSeeAll={onSubmit}
       >
-        <Search className="size-5 shrink-0 text-muted-foreground" />
-        <div className="relative flex min-w-0 flex-1 items-center">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            aria-label={t("label")}
-            placeholder={focused ? t("label") : ""}
-            className="w-full min-w-0 bg-transparent text-lg outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
-          />
-          {!query && !focused && (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 flex items-center truncate text-lg text-muted-foreground opacity-60"
+        {(suggest) => (
+          <form
+            ref={bar}
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSubmit();
+            }}
+            className="absolute top-1/2 left-1/2 flex h-14 w-[min(540px,calc(100%-1rem))] -translate-1/2 items-center gap-3 rounded-full border-2 border-border bg-card pr-2 pl-5 transition-colors focus-within:border-ring"
+          >
+            <Search className="size-5 shrink-0 text-muted-foreground" />
+            <div className="relative flex min-w-0 flex-1 items-center">
+              <input
+                {...suggest}
+                type="search"
+                value={query}
+                onChange={(e) => onQuery(e.target.value)}
+                onFocus={(e) => {
+                  suggest.onFocus?.(e);
+                  setFocused(true);
+                }}
+                onBlur={() => setFocused(false)}
+                aria-label={t("label")}
+                placeholder={focused ? t("label") : ""}
+                className="w-full min-w-0 bg-transparent text-lg outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+              />
+              {!query && !focused && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 flex items-center truncate text-lg text-muted-foreground opacity-60"
+                >
+                  {frame.text}
+                </span>
+              )}
+            </div>
+            {typed && (
+              <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                {t("found", { found, total })}
+              </span>
+            )}
+            <button
+              type="submit"
+              aria-label={t("submit")}
+              className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
             >
-              {frame.text}
-            </span>
-          )}
-        </div>
-        {typed && (
-          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-            {t("found", { found, total })}
-          </span>
+              <ArrowRight className="size-4.5" />
+            </button>
+          </form>
         )}
-        <button
-          type="submit"
-          aria-label={t("submit")}
-          className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          <ArrowRight className="size-4.5" />
-        </button>
-      </form>
+      </TemplateSuggest>
     </div>
   );
 }

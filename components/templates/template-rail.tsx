@@ -12,15 +12,12 @@ export function TemplateRail({
   subtitle,
   icon,
   action,
-  shelf = false,
   children,
 }: {
   title: string;
   subtitle?: string;
   icon?: React.ReactNode;
   action?: React.ReactNode;
-  /** Three rows per column, the next column peeking in from the right. */
-  shelf?: boolean;
   children: React.ReactNode;
 }) {
   const { ref, edges, onScroll } = useEdgeFade();
@@ -36,47 +33,61 @@ export function TemplateRail({
 
   return (
     <section className="group/rail space-y-3">
-      <div className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className={cn("flex items-center gap-2", titleClass.section)}>
-            {icon}
-            {title}
-          </h2>
-          {subtitle && (
-            <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-          )}
+      <RailHeader title={title} subtitle={subtitle} icon={icon}>
+        {action}
+        <div className="hidden items-center gap-1 sm:flex">
+          <RailArrow
+            direction={-1}
+            enabled={edges.left > 0}
+            onClick={() => scroll(-1)}
+          />
+          <RailArrow
+            direction={1}
+            enabled={edges.right > 0}
+            onClick={() => scroll(1)}
+          />
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {action}
-          <div className="hidden items-center gap-1 sm:flex">
-            <RailArrow
-              direction={-1}
-              enabled={edges.left > 0}
-              onClick={() => scroll(-1)}
-            />
-            <RailArrow
-              direction={1}
-              enabled={edges.right > 0}
-              onClick={() => scroll(1)}
-            />
-          </div>
-        </div>
-      </div>
+      </RailHeader>
 
       <div
         ref={ref}
         onScroll={onScroll}
         style={fadeMask(0, edges.right)}
-        className={cn(
-          "-mx-1 scrollbar-none snap-x snap-mandatory scroll-px-1 overflow-x-auto px-1 py-1",
-          shelf
-            ? "grid auto-cols-[85%] grid-flow-col grid-rows-3 gap-x-6 sm:auto-cols-[45%] lg:auto-cols-[30%]"
-            : "flex gap-3",
-        )}
+        className="-mx-1 scrollbar-none flex snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto px-1 py-1"
       >
         {children}
       </div>
     </section>
+  );
+}
+
+/** A store section's title and subtitle, with its controls on the right. */
+export function RailHeader({
+  title,
+  subtitle,
+  icon,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  icon?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h2 className={cn("flex items-center gap-2", titleClass.section)}>
+          {icon}
+          {title}
+        </h2>
+        {subtitle && (
+          <p className="mt-1 text-sm text-balance text-muted-foreground">
+            {subtitle}
+          </p>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-1">{children}</div>
+    </div>
   );
 }
 

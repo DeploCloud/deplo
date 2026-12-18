@@ -6,9 +6,12 @@
   "aToZ": "A to Z",
   "browseByCategory": "Browse by category",
   "results": "{count, plural, one {# template} other {# templates}}",
+  "resultsFor": "{count, plural, one {# template} other {# templates}} for “{query}”",
   "showMore": "Show {count, number} more",
   "all": "All",
   "more": "More",
+  "seeAll": "See all",
+  "showLess": "Show less",
   "scrollLeft": "Scroll left",
   "scrollRight": "Scroll right",
   "deploy": "Deploy",
@@ -29,7 +32,9 @@
   "search": {
     "label": "Search templates",
     "submit": "Show results",
-    "found": "{found, number} of {total, number}"
+    "found": "{found, number} of {total, number}",
+    "seeAll": "See all {count, number} results",
+    "clear": "Clear search"
   },
   "variant": {
     "label": "Variant",

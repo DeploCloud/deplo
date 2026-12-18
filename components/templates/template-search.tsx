@@ -5,22 +5,26 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import type { SuggestInputProps } from "@/components/templates/template-suggest";
 import { cn } from "@/lib/utils";
 
 export function TemplateSearchField({
   value,
   onChange,
   className,
+  inputProps,
 }: {
   value: string;
   onChange: (next: string) => void;
   className?: string;
+  inputProps?: SuggestInputProps;
 }) {
   const t = useTranslations("templates.search");
   return (
     <div className={cn("relative", className)}>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
+        {...inputProps}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={t("label")}
