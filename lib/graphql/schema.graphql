@@ -30,6 +30,11 @@ type Activity {
   actor: String
 
   """
+  The slug of the extension that acted, beside `actor` it acted for. Null when no extension did.
+  """
+  actorExtension: String
+
+  """
   The git host `actor` is a login on, when a webhook push wrote this row (`github`, `gitlab`, `bitbucket`, `gitea`). Null for a person on this instance and for an actor with no host, like `system`.
   """
   actorProvider: GitProviderKind

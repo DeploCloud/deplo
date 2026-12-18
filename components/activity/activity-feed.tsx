@@ -38,6 +38,7 @@ const PAGE = /* GraphQL */ `
       mentionAt
       actor
       actorProvider
+      actorExtension
       createdAt
       appId
       databaseId

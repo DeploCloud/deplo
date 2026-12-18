@@ -273,6 +273,7 @@
     },
     "clearFilters": "Cancella filtri",
     "times": "{count, plural, one {# volta} other {# volte}}",
+    "via": "tramite",
     "today": "Oggi",
     "yesterday": "Ieri"
   }

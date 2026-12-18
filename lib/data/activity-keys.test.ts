@@ -11,6 +11,7 @@ import { TRUNCATE_INFRA } from "./infra-test-helpers";
 import { activityText, localizeActivityText } from "../i18n/activity-text";
 import { listActivity, localizeActivity, recordActivity } from "./activity";
 import { decodeActivityParams, encodeActivityParams } from "./activity-params";
+import { notifyText } from "../notify/text";
 
 let db: TestDb;
 let pg: PGlite;
@@ -91,4 +92,28 @@ test("the link lands on the App's name, even when the name is also a word of the
   assert.deepEqual(en, { message: "Created app Created", mentionAt: 12 });
   const it = localizeActivityText("it", "apps.created", { app: "web" });
   assert.deepEqual(it, { message: "Creata l'App web", mentionAt: 13 });
+});
+
+test("an entry names the extension that acted, beside the person (ADR-0053 §5)", async () => {
+  const extension = {
+    slug: "uptime",
+    installationId: "ext_uptime",
+    capability: "control_apps" as const,
+    scope: null,
+  };
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A, extension }, () =>
+    recordActivity("app", "Restarted web", "Ada", null, TEAM_A),
+  );
+  await asUser1(() =>
+    recordActivity("app", "Restarted api", "Ada", null, TEAM_A),
+  );
+  const rows = await asUser1(() => listActivity(5));
+  const by = Object.fromEntries(rows.map((r) => [r.message, r]));
+  assert.equal(by["Restarted web"].actor, "Ada");
+  assert.equal(by["Restarted web"].actorExtension, "uptime");
+  assert.equal(by["Restarted api"].actorExtension, null);
+  assert.equal(
+    notifyText("it", "activity.byVia", { name: "Ada", extension: "uptime" }),
+    "Eseguito da Ada tramite uptime.",
+  );
 });
