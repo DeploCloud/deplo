@@ -1,12 +1,14 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, inArray, isNotNull } from "drizzle-orm";
+import { LIMITS } from "@deplocloud/sdk/package";
+import { and, asc, desc, eq, gt, inArray, isNotNull, ne } from "drizzle-orm";
 
 import { decryptSecretOrThrow } from "../../crypto";
 import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
+import { extensionInstallations } from "../../db/schema/control-plane/extensions";
 import { migrationRuns } from "../../db/schema/control-plane/migration";
 import {
   environments as environmentsTable,
@@ -18,6 +20,10 @@ import {
   deploMoveWorkloads,
 } from "../../db/schema/control-plane/deplo-move";
 import * as moveClient from "../../deplo-move/client";
+import {
+  installationFilesPresent,
+  restoreInstallationFiles,
+} from "../../extensions/files";
 import type {
   MoveWorkloadState,
   TargetMoveState,
@@ -401,8 +407,35 @@ async function deployAll(
         ? "1 app or database could not be copied: see why below, then try again."
         : `${failed} apps or databases could not be copied: see why below, then try again.`,
     );
+  await copyExtensionFiles(c, signal);
   await moveClient.finish(c);
   await setMoveState(row.id, "done", { error: "", finishedAt: nowIso() });
+}
+
+// After the workloads, so an extension that fails to come across never holds back an app's data.
+async function copyExtensionFiles(
+  c: moveClient.MoveCredential,
+  signal: AbortSignal,
+): Promise<void> {
+  const installed = await getDb()
+    .select({ id: extensionInstallations.id })
+    .from(extensionInstallations)
+    .where(ne(extensionInstallations.status, "removed"));
+  for (const { id } of installed) {
+    signal.throwIfAborted();
+    if (await installationFilesPresent(id)) continue;
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of moveClient.extension(c, id, signal)) {
+      size += chunk.length;
+      if (size > LIMITS.archive)
+        throw new Error(
+          "An extension package from the old Deplo is too large.",
+        );
+      chunks.push(chunk);
+    }
+    await restoreInstallationFiles(id, Buffer.concat(chunks));
+  }
 }
 
 export function skippedSentence(left: number): string {

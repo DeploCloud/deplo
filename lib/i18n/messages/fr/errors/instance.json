@@ -74,7 +74,9 @@
     "manifest": "Le manifeste de l'extension doit être un objet JSON.",
     "slug": "Le slug du manifeste doit compter de 3 à 48 lettres minuscules, chiffres ou tirets, et commencer par une lettre ou un chiffre.",
     "version": "La version du manifeste doit être un numéro de version comme 1.2.0.",
-    "installed": "{slug} est déjà installée. Supprimez-la d'abord.",
-    "notFound": "Installation de l'extension introuvable"
-  }
+    "installed": "{name} est déjà installée : désinstallez-la d'abord.",
+    "notFound": "Installation de l'extension introuvable",
+    "notStaged": "L'envoi a expiré ou a déjà été installé. Envoyez à nouveau le paquet."
+  },
+  "experimentalOff": "{label} est une fonctionnalité expérimentale, et les fonctionnalités expérimentales sont désactivées. Un administrateur de l'instance les active dans Paramètres → Plateforme."
 }

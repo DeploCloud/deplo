@@ -14,15 +14,24 @@ const SLUG = /^[a-z0-9][a-z0-9-]{2,47}$/;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 // shortcut: only what the registry reads is checked, until the .depx install brings the full manifest schema.
-function manifestHead(manifest: unknown): { slug: string; version: string } {
-  const m = manifest as { slug?: unknown; version?: unknown } | null;
+function manifestHead(manifest: unknown): {
+  slug: string;
+  version: string;
+  name: string;
+} {
+  const m = manifest as {
+    slug?: unknown;
+    version?: unknown;
+    name?: unknown;
+  } | null;
   if (typeof m !== "object" || m === null || Array.isArray(m))
     throw userError("instance.extensions.manifest");
   if (typeof m.slug !== "string" || !SLUG.test(m.slug))
     throw userError("instance.extensions.slug");
   if (typeof m.version !== "string" || !VERSION.test(m.version))
     throw userError("instance.extensions.version");
-  return { slug: m.slug, version: m.version };
+  const name = typeof m.name === "string" && m.name.trim() ? m.name : m.slug;
+  return { slug: m.slug, version: m.version, name };
 }
 
 /** Records an installed extension; a slug already installed and not removed is refused. */
@@ -31,7 +40,7 @@ export async function registerInstallation(input: {
   verified: boolean;
 }): Promise<ExtensionInstallation> {
   const { userId } = await requireInstanceAdmin();
-  const { slug, version } = manifestHead(input.manifest);
+  const { slug, version, name } = manifestHead(input.manifest);
   return getDb().transaction(async (tx) => {
     const [live] = await tx
       .select({ id: extensionInstallations.id })
@@ -43,7 +52,7 @@ export async function registerInstallation(input: {
         ),
       )
       .limit(1);
-    if (live) throw userError("instance.extensions.installed", { slug });
+    if (live) throw userError("instance.extensions.installed", { name });
     const [row] = await tx
       .insert(extensionInstallations)
       .values({

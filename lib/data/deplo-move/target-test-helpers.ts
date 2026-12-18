@@ -330,7 +330,8 @@ export function fakeOldDeplo(
         case "hostpath":
         case "files":
         case "image":
-        case "upload": {
+        case "upload":
+        case "extension": {
           const bytes = fake.data[dataKey(step, body)];
           if (!bytes)
             return Response.json({ error: "Not found" }, { status: 404 });

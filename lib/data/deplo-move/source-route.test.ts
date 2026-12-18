@@ -295,3 +295,33 @@ test("the route streams the dump and each data step as raw bytes", async () => {
   assert.deepEqual(await cancel.json(), { ok: true });
   assert.equal((await route("hello", { code })).status, 401);
 });
+
+test("an installed extension hands over its package, a removed one nothing", async () => {
+  await pg.exec(`delete from extension_installations;
+    insert into extension_installations (id, slug, version, manifest, installed_at)
+    values ('ext_up', 'uptime', '1.0.0', '{}', now());`);
+  const dir = join(dataDir, "extensions", "ext_up");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "package.depx"), "the package");
+  const caller = await copying();
+
+  const res = await route("extension", {
+    code: caller.code,
+    body: { id: "ext_up" },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(await res.text(), "the package");
+
+  await pg.exec(`update extension_installations
+    set status = 'removed', removed_at = now() where id = 'ext_up'`);
+  const gone = await route("extension", {
+    code: caller.code,
+    body: { id: "ext_up" },
+  });
+  assert.equal(gone.status, 409);
+  const unknown = await route("extension", {
+    code: caller.code,
+    body: { id: "../etc" },
+  });
+  assert.equal(unknown.status, 409);
+});

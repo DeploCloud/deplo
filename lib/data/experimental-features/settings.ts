@@ -8,6 +8,7 @@ import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { cache } from "../../request-cache";
+import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import {
   EXPERIMENTAL_FEATURES,
@@ -45,9 +46,7 @@ export async function requireExperimentalFeature(
 ): Promise<void> {
   if (await experimentalFeaturesOn()) return;
   const label = catalog.find((e) => e.key === key)?.label ?? key;
-  throw new Error(
-    `${label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings > Deplo.`,
-  );
+  throw userError("instance.experimentalOff", { label });
 }
 
 const NOT_USED: ExperimentalFeatureUsage = { usage: null, lockedOn: null };
