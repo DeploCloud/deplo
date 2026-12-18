@@ -53,11 +53,9 @@ export function railFade(hidden: boolean): MotionProps {
   };
 }
 
-/** A floating bar rising into place from the bottom edge. */
-export function floatIn(duration: number): MotionProps {
-  return {
-    initial: { opacity: 0, y: 16 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration, ease: "easeOut" },
-  };
-}
+/** A floating pill dropping into place from just above it. */
+export const FLOAT_IN: MotionProps = {
+  initial: { opacity: 0, y: -10, scale: 0.95 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  transition: { duration: 0.2, ease: EASE_OUT },
+};

@@ -21,7 +21,7 @@ import {
   type SectionFlags,
 } from "./draft-model";
 import { Spinner } from "@/components/ui/spinner";
-import { floatIn } from "@/components/motion/presets";
+import { FLOAT_IN } from "@/components/motion/presets";
 
 type SectionFns = {
   save: () => Promise<boolean>;
@@ -327,7 +327,7 @@ export function SaveBar() {
           "pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-4 shadow-lg",
           saved && "pr-4",
         )}
-        {...(s.shake > 0 ? SHAKE : floatIn(0.2))}
+        {...(s.shake > 0 ? SHAKE : FLOAT_IN)}
       >
         {saved ? (
           <span

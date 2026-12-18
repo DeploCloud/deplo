@@ -15,7 +15,8 @@ import {
   subscribeServerConnection,
 } from "@/lib/server-connection";
 import { Spinner } from "@/components/ui/spinner";
-import { floatIn } from "@/components/motion/presets";
+import { FLOAT_IN } from "@/components/motion/presets";
+import { FLOATING_PILL } from "@/components/shared/floating-bar";
 
 const HEARTBEAT_INTERVAL_MS = 10_000;
 
@@ -214,8 +215,8 @@ function DisconnectedNotification() {
         role="status"
         aria-live="polite"
         aria-labelledby="server-connection-lost-title"
-        className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80"
-        {...floatIn(0.3)}
+        className={FLOATING_PILL}
+        {...FLOAT_IN}
       >
         {restored ? (
           <Wifi className="size-4 shrink-0 text-[var(--success)]" />

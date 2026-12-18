@@ -1,6 +1,6 @@
 "use client";
 
-import { FLOATING_BAR } from "@/components/shared/floating-bar";
+import { FloatingPill } from "@/components/shared/floating-bar";
 import * as React from "react";
 import { MousePointerSquareDashed, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -107,43 +107,41 @@ export function SelectionBar({
   const t = useTranslations("shared.selection");
   if (count === 0) return null;
   return (
-    <div
+    <FloatingPill
       data-selection-bar=""
       role="toolbar"
       aria-label={t("bulkActions")}
       aria-busy={disabled}
-      className={FLOATING_BAR}
+      className="max-w-full flex-wrap justify-center rounded-3xl sm:rounded-full"
     >
-      <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-3xl border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80 sm:rounded-full">
-        <span
-          className="text-sm font-medium whitespace-nowrap"
-          aria-live="polite"
-        >
-          {t("selected", { count })}
-        </span>
-        <span className="mx-1.5 h-5 w-px bg-border" />
-        {children}
-        <span className="mx-1.5 h-5 w-px bg-border" />
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={disabled}
-          onClick={onSelectAll}
-        >
-          <MousePointerSquareDashed className="size-4" />
-          {t("selectAll")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={disabled}
-          aria-label={t("clear")}
-          onClick={onClear}
-        >
-          <X className="size-4" />
-        </Button>
-      </div>
-    </div>
+      <span
+        className="text-sm font-medium whitespace-nowrap"
+        aria-live="polite"
+      >
+        {t("selected", { count })}
+      </span>
+      <span className="mx-1.5 h-5 w-px bg-border" />
+      {children}
+      <span className="mx-1.5 h-5 w-px bg-border" />
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={disabled}
+        onClick={onSelectAll}
+      >
+        <MousePointerSquareDashed className="size-4" />
+        {t("selectAll")}
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled={disabled}
+        aria-label={t("clear")}
+        onClick={onClear}
+      >
+        <X className="size-4" />
+      </Button>
+    </FloatingPill>
   );
 }
 
