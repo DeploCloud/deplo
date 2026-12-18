@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/popover";
 import { LogoTile } from "@/components/templates/logo-tile";
 import { rankMatches } from "@/components/templates/search-rank";
-import type { StoreTemplate } from "@/components/templates/template-card";
+import type { StoreTemplate } from "@/components/templates/store-template";
 import { useRouter } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 

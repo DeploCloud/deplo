@@ -133,10 +133,20 @@ export const templatesResponseSchema = z.object({
   pagination: paginationSchema,
 });
 
+const STORY_IMAGE = /^\/images\/storefront\/[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/;
+
 // The Templates page storefront, curated in DeploClub; the limits are the API's own.
 export const storefrontSchema = z.object({
   stories: z
-    .array(z.object({ slug: slugSchema, headline: z.string().min(1).max(80) }))
+    .array(
+      z.object({
+        slug: slugSchema,
+        headline: z.string().min(1).max(80),
+        // A banner's own picture, and whether its text reads dark on it.
+        image: z.string().regex(STORY_IMAGE).optional().catch(undefined),
+        tone: z.enum(["dark", "light"]).optional().catch(undefined),
+      }),
+    )
     .max(4),
   collections: z
     .array(
@@ -156,6 +166,7 @@ export const storefrontSchema = z.object({
 });
 
 export const templateAssetPathSchema = z.union([
+  z.string().regex(STORY_IMAGE),
   z
     .string()
     .regex(

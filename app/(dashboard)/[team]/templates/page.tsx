@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
-import { toStoreTemplate } from "@/components/templates/template-card";
+import { toStoreTemplate } from "@/components/templates/store-template";
 import { TemplateStore } from "@/components/templates/template-store";
 import { hasCapability } from "@/lib/membership";
 import { resolveOverviewPlacement } from "@/lib/data/placement";

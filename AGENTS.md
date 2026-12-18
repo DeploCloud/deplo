@@ -582,6 +582,10 @@ filled in, when it closes: `components/ui/overlay-stack.ts`, already in `dialog.
 or `useEdgeFade` (`components/ui/scroll-fade.tsx`). A box with a frame (a bordered table, a code
 row) keeps its edge; `tests/scroll-fade.test.ts` names each one.
 
+**On frosted glass a button is never a solid fill.** Inside anything with `backdrop-blur`, a ghost,
+secondary or outline `Button` fills and hovers with the text colour at low strength (white on dark,
+black on light) from `app/globals.css`; everywhere else colours stay opaque.
+
 ## UX philosophy to preserve
 
 - **Everything is scoped to the active team, and the URL is what names it** (ADR-0031):

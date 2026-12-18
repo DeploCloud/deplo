@@ -30,7 +30,7 @@ export function TemplateSearchField({
         placeholder={t("label")}
         aria-label={t("label")}
         enterKeyHint="search"
-        className="h-9 rounded-full ps-9"
+        className="h-9 ps-9"
       />
     </div>
   );

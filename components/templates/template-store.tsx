@@ -16,13 +16,13 @@ import { FeaturedGallery } from "@/components/templates/featured-gallery";
 import { rankMatches } from "@/components/templates/search-rank";
 import { TrademarkNote } from "@/components/templates/trademark-note";
 import { TemplatesNewMenu } from "@/components/templates/new-menu";
-import {
-  TemplateCard,
-  type StoreTemplate,
-} from "@/components/templates/template-card";
+import type { StoreTemplate } from "@/components/templates/store-template";
 import { TemplateList } from "@/components/templates/template-list";
-import { RailHeader, TemplateRail } from "@/components/templates/template-rail";
-import { TemplateShelf } from "@/components/templates/template-shelf";
+import { RailHeader } from "@/components/templates/template-rail";
+import {
+  SHELF_SIZE,
+  TemplateShelf,
+} from "@/components/templates/template-shelf";
 import { TemplateSearchField } from "@/components/templates/template-search";
 import { TemplateSuggest } from "@/components/templates/template-suggest";
 import { templateHref, type OverviewPlacement } from "@/lib/overview-links";
@@ -105,9 +105,9 @@ export function TemplateStore({
     () => categoryEntries(templates, curatedOrder(storefront), bySlug),
     [templates, storefront, bySlug],
   );
-  const features = storefront.stories.flatMap(({ slug, headline }) => {
+  const features = storefront.stories.flatMap(({ slug, ...story }) => {
     const template = bySlug.get(slug);
-    return template ? [{ template, headline }] : [];
+    return template ? [{ template, ...story }] : [];
   });
 
   return (
@@ -154,11 +154,7 @@ export function TemplateStore({
       </header>
 
       {features.length > 0 && (
-        <FeaturedGallery
-          features={features}
-          placement={placement}
-          canDeploy={canDeploy}
-        />
+        <FeaturedGallery features={features} placement={placement} />
       )}
 
       <div ref={results} className="scroll-mt-20">
@@ -178,7 +174,6 @@ export function TemplateStore({
         category={deferredCategory}
         q={search}
         collection={collection}
-        canDeploy={canDeploy}
         placement={placement}
         onClearSearch={() => onQuery("")}
         onSelectCategory={(slug) => {
@@ -205,7 +200,6 @@ const StoreResults = React.memo(function StoreResults({
   category,
   q,
   collection,
-  canDeploy,
   placement,
   onClearSearch,
   onSelectCategory,
@@ -219,7 +213,6 @@ const StoreResults = React.memo(function StoreResults({
   category: string;
   q: string;
   collection: string;
-  canDeploy: boolean;
   placement: OverviewPlacement | null;
   onClearSearch: () => void;
   onSelectCategory: (slug: string) => void;
@@ -276,7 +269,6 @@ const StoreResults = React.memo(function StoreResults({
             key={`${category} ${q} ${open?.title ?? ""}`}
             templates={filtered}
             placement={placement}
-            canDeploy={canDeploy}
           />
         ) : (
           <EmptyState
@@ -288,39 +280,18 @@ const StoreResults = React.memo(function StoreResults({
       </section>
     );
 
-  // Shelves alternate between a lit panel of rows and a rail of tall cards, so the page keeps a rhythm.
-  let shelf = 0;
   return (
     <div className="space-y-10">
-      {storefront.collections.map((c) => {
-        const picks = collectionPicks(c, bySlug);
-        if (picks.length < MIN_COLLECTION_SIZE) return null;
-        const subtitle = c.subtitle || undefined;
-        if (shelf++ % 2 === 0)
-          return (
-            <TemplateShelf
-              key={c.title}
-              title={c.title}
-              subtitle={subtitle}
-              templates={picks}
-              placement={placement}
-              canDeploy={canDeploy}
-              onSeeAll={() => onSeeCollection(c.title)}
-            />
-          );
-        return (
-          <TemplateRail key={c.title} title={c.title} subtitle={subtitle}>
-            {picks.map((tpl) => (
-              <TemplateCard
-                key={tpl.slug}
-                template={tpl}
-                href={templateHref(tpl.slug, placement)}
-                className="w-64"
-              />
-            ))}
-          </TemplateRail>
-        );
-      })}
+      {shelfPicks(storefront.collections, bySlug).map(({ c, picks }) => (
+        <TemplateShelf
+          key={c.title}
+          title={c.title}
+          subtitle={c.subtitle || undefined}
+          templates={picks}
+          placement={placement}
+          onSeeAll={() => onSeeCollection(c.title)}
+        />
+      ))}
 
       <section className="space-y-3">
         <RailHeader title={tr("browseByCategory")} />
@@ -332,11 +303,7 @@ const StoreResults = React.memo(function StoreResults({
           title={tr("allTemplates")}
           subtitle={tr("allSubtitle", { count: templates.length })}
         />
-        <TemplateList
-          templates={sorted}
-          placement={placement}
-          canDeploy={canDeploy}
-        />
+        <TemplateList templates={sorted} placement={placement} />
       </section>
     </div>
   );
@@ -347,7 +314,40 @@ export function collectionPicks(
   collection: { slugs: readonly string[] },
   bySlug: ReadonlyMap<string, StoreTemplate>,
 ) {
-  return collection.slugs.flatMap((slug) => bySlug.get(slug) ?? []);
+  return spreadByCategory(
+    collection.slugs.flatMap((slug) => bySlug.get(slug) ?? []),
+  );
+}
+
+/** Shelves top to bottom; what a shelf above already shows moves to the end of the next. */
+export function shelfPicks<C extends { slugs: readonly string[] }>(
+  collections: readonly C[],
+  bySlug: ReadonlyMap<string, StoreTemplate>,
+) {
+  const shown = new Set<string>();
+  return collections.flatMap((c) => {
+    const all = collectionPicks(c, bySlug);
+    if (all.length < MIN_COLLECTION_SIZE) return [];
+    const fresh = all.filter((t) => !shown.has(t.slug));
+    const picks = [
+      ...spreadByCategory(fresh),
+      ...all.filter((t) => shown.has(t.slug)),
+    ];
+    for (const t of picks.slice(0, SHELF_SIZE)) shown.add(t.slug);
+    return [{ c, picks }];
+  });
+}
+
+/** The order kept, but a template steps back when the two before it share its category. */
+export function spreadByCategory(templates: StoreTemplate[]): StoreTemplate[] {
+  const left = [...templates];
+  const out: StoreTemplate[] = [];
+  while (left.length) {
+    const near = new Set(out.slice(-2).map((t) => t.category.slug));
+    const i = left.findIndex((t) => !near.has(t.category.slug));
+    out.push(...left.splice(Math.max(i, 0), 1));
+  }
+  return out;
 }
 
 /** Every slug the storefront names, best known first: stories, collections, then the rest it lists. */

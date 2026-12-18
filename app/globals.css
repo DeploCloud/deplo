@@ -683,6 +683,25 @@ html body[data-scroll-locked] {
   border-radius: var(--radius-lg);
 }
 
+/* On frosted glass a button is never a solid fill: it takes the text colour at
+   low strength, so the blur shows through. Unlayered, so it wins over utilities. */
+[class*="backdrop-blur"] [data-variant="secondary"] {
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+[class*="backdrop-blur"] [data-variant="outline"] {
+  background-color: transparent;
+}
+@media (hover: hover) {
+  [class*="backdrop-blur"]
+    :is(
+      [data-variant="ghost"],
+      [data-variant="secondary"],
+      [data-variant="outline"]
+    ):hover {
+    background-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+  }
+}
+
 /* A violet-pink-blue brand sweep, brand artwork rather than UI colour. Two
    sets: a sweep bright enough for the dark theme washes out on the light one. */
 :root {

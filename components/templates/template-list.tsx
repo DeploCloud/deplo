@@ -1,8 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { TemplateLockup } from "@/components/templates/template-lockup";
-import type { StoreTemplate } from "@/components/templates/template-card";
+import {
+  LOCKUP_GRID,
+  TemplateLockup,
+} from "@/components/templates/template-lockup";
+import type { StoreTemplate } from "@/components/templates/store-template";
 import type { OverviewPlacement } from "@/lib/overview-links";
 import { cn } from "@/lib/utils";
 
@@ -12,12 +15,10 @@ const PAGE = 48;
 export function TemplateList({
   templates,
   placement,
-  canDeploy,
   className,
 }: {
   templates: StoreTemplate[];
   placement: OverviewPlacement | null;
-  canDeploy: boolean;
   className?: string;
 }) {
   const [shown, setShown] = React.useState(PAGE);
@@ -39,14 +40,9 @@ export function TemplateList({
 
   return (
     <div className={className}>
-      <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={LOCKUP_GRID}>
         {templates.slice(0, shown).map((t) => (
-          <TemplateLockup
-            key={t.slug}
-            template={t}
-            placement={placement}
-            canDeploy={canDeploy}
-          />
+          <TemplateLockup key={t.slug} template={t} placement={placement} />
         ))}
       </div>
       <div ref={end} aria-hidden className={cn(more && "h-px")} />

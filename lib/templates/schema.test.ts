@@ -134,6 +134,20 @@ test("Deplo's own storefront passes the storefront schema", () => {
   );
 });
 
+test("a story keeps a storefront picture and drops any other path", () => {
+  const story = (image: string) =>
+    storefrontSchema.parse({
+      ...DEFAULT_STOREFRONT,
+      stories: [{ slug: "immich", headline: "Photos", image, tone: "light" }],
+    }).stories[0];
+  assert.equal(
+    story("/images/storefront/immich.webp").image,
+    "/images/storefront/immich.webp",
+  );
+  assert.equal(story("/images/immich/logo.webp").image, undefined);
+  assert.equal(story("https://example.com/x.webp").image, undefined);
+});
+
 test("a storefront outside the API's limits is refused", () => {
   const five = Array.from({ length: 5 }, (_, i) => ({
     slug: `app-${i}`,

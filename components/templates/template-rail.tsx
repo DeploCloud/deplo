@@ -77,7 +77,7 @@ export function RailHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-end justify-between gap-4">
+    <div className="flex items-center justify-between gap-4">
       <div className="min-w-0">
         <h2 className={cn("flex items-center gap-2", titleClass.section)}>
           {icon}

@@ -130,9 +130,15 @@ export const getStorefront = held<Storefront>(
   "storefront",
   STOREFRONT_TTL,
   (last) =>
-    fetchJson("/storefront", storefrontSchema).catch(
-      () => last ?? DEFAULT_STOREFRONT,
-    ),
+    fetchJson("/storefront", storefrontSchema)
+      .then((storefront) => ({
+        ...storefront,
+        stories: storefront.stories.map((story) => ({
+          ...story,
+          image: story.image && templateAssetUrl(story.image),
+        })),
+      }))
+      .catch(() => last ?? DEFAULT_STOREFRONT),
 );
 
 export const listCatalog = held("catalog", CATALOG_TTL, fetchCatalog);

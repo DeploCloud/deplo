@@ -49,7 +49,7 @@ export function TemplatesNewMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="secondary" className="rounded-full">
+          <Button variant="secondary">
             <Plus />
             {t("new")}
             <ChevronDown />

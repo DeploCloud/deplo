@@ -18,6 +18,7 @@
   "about": "Descrição",
   "information": "Informações",
   "youMightLike": "Você também pode gostar",
+  "moreIn": "Mais Apps de {category}",
   "noMatch": {
     "title": "Nenhum modelo corresponde",
     "description": "Tente outra palavra ou escolha outra categoria."

@@ -4,9 +4,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { withIntl } from "@/lib/i18n/render-test-helpers";
-import type { StoreTemplate } from "./template-card";
+import type { StoreTemplate } from "./store-template";
 import { TemplateShelf } from "./template-shelf";
-import { categoryEntries, collectionPicks } from "./template-store";
+import {
+  categoryEntries,
+  collectionPicks,
+  shelfPicks,
+  spreadByCategory,
+} from "./template-store";
 
 const template = (
   slug: string,
@@ -44,7 +49,6 @@ test("See all on a shelf opens the collection instead of growing in place", () =
         title: "Serving hot now",
         templates: [],
         placement: null,
-        canDeploy: true,
         onSeeAll: () => {},
       }),
     ),
@@ -78,5 +82,37 @@ test("categories go biggest first, wearing curated logos before the rest", () =>
   assert.deepEqual(
     entries[0]!.faces.map((t) => t.slug),
     ["e", "a", "b"],
+  );
+});
+
+test("a curated list keeps its order but parts two neighbours of one category", () => {
+  const list = [
+    template("a", "ai"),
+    template("b", "ai"),
+    template("c", "ai"),
+    template("d", "media"),
+    template("e", "tools"),
+    template("f", "ai"),
+  ];
+  assert.deepEqual(
+    spreadByCategory(list).map((t) => t.slug),
+    ["a", "d", "e", "b", "c", "f"],
+  );
+});
+
+test("a template a shelf above shows moves to the end of the next one", () => {
+  const all = new Map(
+    ["a", "b", "c", "d", "e", "f"].map((s, i) => [s, template(s, String(i))]),
+  );
+  const shelves = shelfPicks(
+    [{ slugs: ["a", "b", "c", "d"] }, { slugs: ["b", "e", "a", "f"] }],
+    all,
+  );
+  assert.deepEqual(
+    shelves.map(({ picks }) => picks.map((t) => t.slug)),
+    [
+      ["a", "b", "c", "d"],
+      ["e", "f", "b", "a"],
+    ],
   );
 });

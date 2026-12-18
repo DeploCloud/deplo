@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { CategoryIcon } from "@/components/templates/category-icon";
 import { LogoTile } from "@/components/templates/logo-tile";
-import type { StoreTemplate } from "@/components/templates/template-card";
+import type { StoreTemplate } from "@/components/templates/store-template";
 
 export interface CategoryEntry {
   slug: string;

@@ -1,20 +1,21 @@
 import Link from "@/components/ui/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { BookOpen, Globe } from "lucide-react";
+import { BookOpen, ChevronRight, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { EmptyState } from "@/components/shared/empty-state";
 import { GitHubIcon } from "@/components/shared/brand-icons";
 import { CategoryIcon } from "@/components/templates/category-icon";
 import { LogoGlow, LogoTile } from "@/components/templates/logo-tile";
+import { toStoreTemplate } from "@/components/templates/store-template";
 import {
-  TemplateCard,
-  toStoreTemplate,
-} from "@/components/templates/template-card";
+  LOCKUP_GRID,
+  TemplateLockup,
+} from "@/components/templates/template-lockup";
 import { RemoteMarkdown } from "@/components/shared/remote-markdown";
 import { TemplateAlerts } from "@/components/templates/template-alerts";
 import { TemplateGallery } from "@/components/templates/template-gallery";
-import { TemplateRail } from "@/components/templates/template-rail";
+import { RailHeader } from "@/components/templates/template-rail";
 import { TrademarkNote } from "@/components/templates/trademark-note";
 import { VariantPicker } from "@/components/templates/variant-picker";
 import { auroraProps } from "@/components/templates/veil";
@@ -27,6 +28,7 @@ import {
   placementFromSearchParams,
   templateHref,
   templatesHref,
+  type OverviewPlacement,
 } from "@/lib/overview-links";
 import { pickRelated } from "@/lib/templates/related";
 import { getCatalogTemplate, listCatalog } from "@/lib/templates/catalog";
@@ -35,8 +37,7 @@ import { titleClass } from "@/components/shared/page-header";
 import { DeployButton, Fact, Row, TopBar } from "./template-parts";
 import { TemplateGoneArt } from "@/components/art/team";
 
-const RELATED_MIN = 6;
-const RELATED_MAX = 12;
+const RELATED = 6;
 
 export async function generateMetadata(
   props: PageProps<"/[team]/templates/[slug]">,
@@ -91,13 +92,23 @@ export default async function TemplatePage(
     listCatalog().catch(() => []),
     getFormatter().then(async (format) => formats(format, await getLocale())),
   ]);
+  const category = variant.category;
   const related = pickRelated(
     catalog,
     template.slug,
-    variant.category.slug,
-    RELATED_MIN,
-    RELATED_MAX,
+    category.slug,
+    RELATED,
+    RELATED,
   );
+  // "More Other apps" says nothing, so the catch-all category keeps the generic title.
+  const sameCategory =
+    category.slug !== "other" &&
+    related.every((t) => defaultVariant(t).category.slug === category.slug);
+  const inCategory = catalog.filter(
+    (t) =>
+      t.slug !== template.slug &&
+      defaultVariant(t).category.slug === category.slug,
+  ).length;
 
   const deployHref = newAppHref(placement, {
     template: template.slug,
@@ -232,16 +243,38 @@ export default async function TemplatePage(
       </div>
 
       {related.length > 0 && (
-        <TemplateRail title={tr("youMightLike")}>
-          {related.map((t) => (
-            <TemplateCard
-              key={t.slug}
-              template={toStoreTemplate(t)}
-              href={templateHref(t.slug, placement)}
-              className="w-64"
-            />
-          ))}
-        </TemplateRail>
+        <section className="space-y-3">
+          <RailHeader
+            title={
+              sameCategory
+                ? tr("moreIn", { category: category.name })
+                : tr("youMightLike")
+            }
+          >
+            {inCategory > related.length && (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="-me-2 text-muted-foreground hover:text-foreground"
+              >
+                <Link href={categoryHref(placement, category.slug)}>
+                  {tr("seeAll")}
+                  <ChevronRight />
+                </Link>
+              </Button>
+            )}
+          </RailHeader>
+          <div className={LOCKUP_GRID}>
+            {related.map((t) => (
+              <TemplateLockup
+                key={t.slug}
+                template={toStoreTemplate(t)}
+                placement={placement}
+              />
+            ))}
+          </div>
+        </section>
       )}
 
       <TrademarkNote />
@@ -269,6 +302,13 @@ function ExternalLink({
       <span className="truncate">{label}</span>
     </a>
   );
+}
+
+function categoryHref(placement: OverviewPlacement | null, slug: string) {
+  const [path, query] = templatesHref(placement).split("?");
+  const params = new URLSearchParams(query);
+  params.set("category", slug);
+  return `${path}?${params}`;
 }
 
 function hostOf(url: string): string {
