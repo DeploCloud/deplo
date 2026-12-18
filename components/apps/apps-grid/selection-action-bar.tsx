@@ -2,7 +2,7 @@
 
 import type * as React from "react";
 import { useTranslations } from "next-intl";
-import { FloatingPill } from "@/components/shared/floating-bar";
+import { FloatingBar } from "@/components/shared/floating-bar";
 import {
   Boxes,
   ChevronDown,
@@ -92,7 +92,6 @@ export function SelectionActionBar({
   const t = useTranslations("overview.selection");
   const ts = useTranslations("shared.selection");
   const tb = useTranslations("overview.bulkActions");
-  if (selection.count === 0) return null;
   const listClass = "max-h-72 w-52 overflow-y-auto";
   const folderItems = (
     <>
@@ -110,7 +109,7 @@ export function SelectionActionBar({
     </>
   );
   return (
-    <FloatingPill data-selection-bar="">
+    <FloatingBar open={selection.count > 0} data-selection-bar="">
       <span className="text-sm font-medium whitespace-nowrap">
         {ts("selected", { count: selection.count })}
       </span>
@@ -203,6 +202,6 @@ export function SelectionActionBar({
       >
         <X className="size-4" />
       </Button>
-    </FloatingPill>
+    </FloatingBar>
   );
 }

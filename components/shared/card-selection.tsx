@@ -1,6 +1,6 @@
 "use client";
 
-import { FloatingPill } from "@/components/shared/floating-bar";
+import { FloatingBar } from "@/components/shared/floating-bar";
 import * as React from "react";
 import { MousePointerSquareDashed, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -105,9 +105,9 @@ export function SelectionBar({
   children?: React.ReactNode;
 }) {
   const t = useTranslations("shared.selection");
-  if (count === 0) return null;
   return (
-    <FloatingPill
+    <FloatingBar
+      open={count > 0}
       data-selection-bar=""
       role="toolbar"
       aria-label={t("bulkActions")}
@@ -141,7 +141,7 @@ export function SelectionBar({
       >
         <X className="size-4" />
       </Button>
-    </FloatingPill>
+    </FloatingBar>
   );
 }
 
