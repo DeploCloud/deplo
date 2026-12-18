@@ -9,6 +9,7 @@ import { MetricHeadline } from "@/components/monitoring/metric-panel";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Spinner } from "@/components/ui/spinner";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { Bone } from "@/components/ui/skeleton";
 import { ChevronRight, Clock } from "lucide-react";
 import {
   diskSlices,
@@ -50,6 +51,22 @@ type Usage = {
 const POLL_MS = 60_000;
 const REFRESH_POLL_MS = 6_000;
 type DiskWords = ReturnType<typeof useTranslations<"monitoring.disk">>;
+// Until the first answer, rows in the shape most servers answer with: three apps, the rest, a cleanup, system, free.
+const BONES: DiskWorkloadRow[] = [
+  "web-frontend",
+  "postgres",
+  "worker",
+  "x",
+].map((name) => ({
+  id: `bone-${name}`,
+  kind: "app",
+  name,
+  logo: null,
+  logoTone: null,
+  engine: null,
+  href: null,
+  bytes: 1,
+}));
 
 // What takes the disk, as a ring: the apps, what a cleanup frees, the system and what is left.
 export function DiskBreakdown({
@@ -71,6 +88,7 @@ export function DiskBreakdown({
     (a) => (a?.serverDiskUsage?.refreshing ? REFRESH_POLL_MS : POLL_MS),
   )?.serverDiskUsage;
   // Until the first answer the ring shows only used and free: the split is unknown, not all system.
+  const loading = data === undefined;
   const slices = diskSlices({
     t,
     workloads: data?.workloads ?? [],
@@ -92,19 +110,24 @@ export function DiskBreakdown({
             </MetricHeadline>
           </div>
           <div className="w-full min-w-0 flex-1 divide-y divide-border">
-            {data !== undefined &&
-              slices.map((s) => (
-                <Row
-                  key={s.key}
-                  slice={s}
-                  total={total}
-                  href={
-                    s.kind === "others"
+            {(loading
+              ? diskSlices({ t, workloads: BONES, cleanable: 1, used, total })
+              : slices
+            ).map((s) => (
+              <Row
+                key={s.key}
+                slice={s}
+                total={total}
+                loading={loading && s.kind !== "free"}
+                href={
+                  loading
+                    ? null
+                    : s.kind === "others"
                       ? `/settings/servers/${serverId}?tab=apps&sort=memory`
                       : s.workload?.href
-                  }
-                />
-              ))}
+                }
+              />
+            ))}
           </div>
         </div>
       </AnimatedHeight>
@@ -207,10 +230,12 @@ function Row({
   slice: s,
   total,
   href,
+  loading,
 }: {
   slice: DiskSlice;
   total: number;
   href?: string | null;
+  loading: boolean;
 }) {
   const t = useTranslations("monitoring.disk");
   const f = useFormats();
@@ -226,7 +251,7 @@ function Row({
   const share = total > 0 ? (s.bytes / total) * 100 : 0;
   const name = (
     <span className="block truncate text-sm" title={s.label}>
-      {s.label}
+      <Bone loading={loading && (!!w || s.kind === "others")}>{s.label}</Bone>
     </span>
   );
   return (
@@ -237,18 +262,21 @@ function Row({
           className={cn(
             "size-2.5 shrink-0 rounded-[3px]",
             s.kind === "free" && "ring-1 ring-border ring-inset",
+            loading && "bg-muted",
           )}
-          style={{ background: s.color }}
+          style={{ background: loading ? undefined : s.color }}
         />
         {w && (
-          <AppLogo
-            logo={
-              w.logo ??
-              (w.engine ? (DB_LOGOS[w.engine as DatabaseType] ?? null) : null)
-            }
-            tone={w.logoTone as "dark" | "light" | null}
-            size={20}
-          />
+          <Bone box loading={loading}>
+            <AppLogo
+              logo={
+                w.logo ??
+                (w.engine ? (DB_LOGOS[w.engine as DatabaseType] ?? null) : null)
+              }
+              tone={w.logoTone as "dark" | "light" | null}
+              size={20}
+            />
+          </Bone>
         )}
         <span className="min-w-0">
           {href ? (
@@ -277,9 +305,13 @@ function Row({
           )}
         </span>
       </span>
-      <span className="text-right text-sm tabular-nums">{f.size(s.bytes)}</span>
+      <span className="text-right text-sm tabular-nums">
+        <Bone loading={loading}>{loading ? "00.0 GB" : f.size(s.bytes)}</Bone>
+      </span>
       <span className="text-right text-xs text-muted-foreground tabular-nums">
-        {share > 0 && share < 1 ? "<1" : Math.round(share)}%
+        <Bone loading={loading}>
+          {loading ? "00" : share > 0 && share < 1 ? "<1" : Math.round(share)}%
+        </Bone>
       </span>
     </div>
   );

@@ -127,7 +127,12 @@ export async function getServerDiskUsage(
 ): Promise<ServerDiskUsage | null> {
   await requireInstanceAdmin();
   const kept = last.get(serverId);
-  const due = Date.now() - (startedAt.get(serverId) ?? 0) > TTL_MS;
+  // From the end of the last measurement: on a big disk one takes minutes.
+  const since = Math.max(
+    startedAt.get(serverId) ?? 0,
+    kept ? Date.parse(kept.measuredAt) : 0,
+  );
+  const due = Date.now() - since > TTL_MS;
   const run = !kept || due ? remeasure(serverId) : undefined;
   const measured = kept ?? (await run);
   if (!measured) return null;
