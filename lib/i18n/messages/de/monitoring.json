@@ -10,6 +10,8 @@
     "unknown": "Dieser Server kann noch nicht sagen, was seine Festplatte belegt.",
     "measuredNow": "Gerade eben gemessen.",
     "measuredAgo": "Vor {min} min gemessen.",
+    "measuringAgain": "Wird gerade neu gemessen.",
+    "ofTotal": "von {total}",
     "used": "belegt"
   },
   "cleanup": {

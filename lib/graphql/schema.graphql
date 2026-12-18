@@ -7579,6 +7579,9 @@ type ServerDiskUsage {
   cleanableBytes: Float
   measuredAt: String
 
+  """A newer measurement is running; this one stays until it lands."""
+  refreshing: Boolean
+
   """Apps and databases keeping data, biggest first."""
   workloads: [DiskWorkload!]
 }

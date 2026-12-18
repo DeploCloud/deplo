@@ -45,11 +45,11 @@ export function useKept<T>(key: string, initial: (kept: T | undefined) => T) {
   return state;
 }
 
-/** A GraphQL read polled every `pollMs`, answering at once with the last answer this tab kept. */
+/** A GraphQL read polled every `pollMs` (which may follow the answer), answering at once with the last answer this tab kept. */
 export function useKeptQuery<T>(
   query: string,
   variables: Record<string, unknown>,
-  pollMs: number,
+  pollMs: number | ((answer: T | undefined) => number),
 ): T | undefined {
   const team = useTeamSlug();
   const vars = JSON.stringify(variables);
@@ -67,7 +67,9 @@ export function useKeptQuery<T>(
       });
       if (res.ok && res.data) keep(team, key, res.data);
     },
-    pollMs,
+    typeof pollMs === "function"
+      ? pollMs(entry?.value as T | undefined)
+      : pollMs,
     { key: `${team} ${key}` },
   );
   return entry?.value as T | undefined;

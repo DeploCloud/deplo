@@ -218,10 +218,27 @@ export function serverStats(
   ];
 }
 
-// What the chart is about in one line above it, and three numbers under it.
+/** What the chart is about, in one line above it. */
+export function MetricHeadline({
+  headline: [lead, rest],
+  children,
+}: {
+  headline: [string, string];
+  children?: React.ReactNode;
+}) {
+  return (
+    <p className="text-sm">
+      <span className="font-medium tabular-nums">{lead}</span>{" "}
+      <span className="text-muted-foreground">{rest}</span>
+      {children}
+    </p>
+  );
+}
+
+// The headline (unless the chart draws its own), the chart, and three numbers under it.
 export function MetricDetail({
   metric,
-  headline: [lead, rest],
+  headline,
   stats,
   chart,
   action,
@@ -229,7 +246,7 @@ export function MetricDetail({
   children,
 }: {
   metric: Metric;
-  headline: [string, string];
+  headline: [string, string] | null;
   stats: [string, React.ReactNode][];
   chart: React.ReactNode;
   action?: React.ReactNode;
@@ -238,10 +255,7 @@ export function MetricDetail({
 }) {
   return (
     <div className="space-y-4">
-      <p className="text-sm">
-        <span className="font-medium tabular-nums">{lead}</span>{" "}
-        <span className="text-muted-foreground">{rest}</span>
-      </p>
+      {headline && <MetricHeadline headline={headline} />}
       {chart}
       {showStats && (
         <div className="flex flex-wrap items-center gap-y-3">

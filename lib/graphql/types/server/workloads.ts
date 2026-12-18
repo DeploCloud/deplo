@@ -112,6 +112,10 @@ const ServerDiskUsageRef = builder
         description: "What a cleanup would free now; null when unknown.",
       }),
       measuredAt: t.exposeString("measuredAt"),
+      refreshing: t.exposeBoolean("refreshing", {
+        description:
+          "A newer measurement is running; this one stays until it lands.",
+      }),
     }),
   });
 

@@ -10,6 +10,8 @@
     "unknown": "Este servidor todavía no puede decir qué usa su disco.",
     "measuredNow": "Medido ahora mismo.",
     "measuredAgo": "Medido hace {min} min.",
+    "measuringAgain": "Nueva medición en curso.",
+    "ofTotal": "de {total}",
     "used": "usados"
   },
   "cleanup": {

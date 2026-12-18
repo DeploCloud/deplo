@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { nextSort, sortRows, type SortValue } from "./table-sort";
+import {
+  nextSort,
+  sortFromParam,
+  sortRows,
+  type SortValue,
+} from "./table-sort";
 
 type Row = { name: string; mem: number | null; status: string };
 const ROWS: Row[] = [
@@ -59,4 +64,14 @@ test("another column starts over at its own first direction", () => {
     key: "name",
     dir: "asc",
   });
+});
+
+test("a link's ?sort= opens that column biggest first, and only a real column", () => {
+  const columns = { name: 1, memory: 1 };
+  assert.deepEqual(sortFromParam("memory", columns), {
+    key: "memory",
+    dir: "desc",
+  });
+  assert.equal(sortFromParam("toString", columns), null);
+  assert.equal(sortFromParam(null, columns), null);
 });
