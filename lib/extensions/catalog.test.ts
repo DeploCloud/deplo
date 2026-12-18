@@ -1,12 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import * as sdk from "@deplocloud/sdk/manifest";
+import { NEVER_GRANTED } from "@deplocloud/sdk/manifest";
+
 import { ALL_CAPABILITIES } from "../types/identity";
 import { PROJECT_SCOPED_CAPABILITIES } from "../membership-shared";
 import {
   EXTENSION_ACTIONS,
+  EXTENSION_ONLY_PERMISSIONS,
   INSTANCE,
-  NEVER_GRANTED,
+  PARAMETRIZED_PERMISSIONS,
   isExtensionAction,
 } from "./catalog";
 
@@ -61,4 +65,19 @@ test("a name outside the catalog is not an action", () => {
   assert.ok(!isExtensionAction("apps.nuke"));
   assert.ok(!isExtensionAction("toString"));
   assert.ok(!isExtensionAction("storage.write"));
+});
+
+// The SDK validates manifests against its own copy of these names, so a drift would let a
+// package install with an action Deplo does not map, or refuse one Deplo does.
+test("the SDK names exactly the actions and permissions of this catalog", () => {
+  assert.deepEqual([...sdk.EXTENSION_ACTIONS], Object.keys(EXTENSION_ACTIONS));
+  assert.deepEqual(
+    [...sdk.EXTENSION_ONLY_PERMISSIONS],
+    [...EXTENSION_ONLY_PERMISSIONS],
+  );
+  assert.deepEqual(
+    [...sdk.PARAMETRIZED_PERMISSIONS],
+    [...PARAMETRIZED_PERMISSIONS],
+  );
+  assert.deepEqual([...sdk.DEPLO_CAPABILITIES], ALL_CAPABILITIES);
 });

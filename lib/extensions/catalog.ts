@@ -99,19 +99,6 @@ export const PARAMETRIZED_PERMISSIONS = [
   "ui.slot",
 ] as const;
 
-/** Never granted to an extension in v1: a manifest that asks for one does not install. */
-export const NEVER_GRANTED: readonly Capability[] = [
-  "manage_members",
-  "manage_roles",
-  "manage_team",
-  "delete_team",
-  "manage_tokens",
-  "manage_mcp",
-  "manage_git",
-  "manage_backup_destinations",
-  "move_databases",
-];
-
 export function isExtensionAction(name: string): name is ExtensionAction {
   return Object.hasOwn(EXTENSION_ACTIONS, name);
 }
