@@ -55,6 +55,11 @@ export function runWithIdentity<T>(identity: RequestIdentity, fn: () => T): T {
   return store.run(identity, fn);
 }
 
+// For a check that must read a person's own role, never the badge or token it would be clamped to.
+export function withoutIdentity<T>(fn: () => T): T {
+  return store.exit(fn);
+}
+
 export function currentIdentity(): RequestIdentity | null {
   return store.getStore() ?? null;
 }

@@ -1,0 +1,267 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+
+import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../db/client";
+import { currentIdentity, runWithIdentity } from "../auth/request-context";
+import { membershipCapabilities } from "../db/schema/control-plane/access-control";
+import {
+  extensionDecisions,
+  extensionInstallations,
+} from "../db/schema/control-plane/extensions";
+import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
+import { ExtensionForbidden, execute, judge, openRun } from "./judge";
+
+const VIEWER = "user_viewer";
+const INSTALL = "ext_uptime";
+
+const manifest = {
+  slug: "uptime",
+  version: "1.0.0",
+  permissions: [
+    "apps.read",
+    "apps.deploy",
+    "servers.manage",
+    "net.fetch: hooks.slack.com",
+  ],
+  actions: {
+    redeploy: "deploy_apps",
+    invoice: "ext.uptime.invoice",
+    members: "manage_members",
+  },
+};
+
+let db: TestDb;
+let pg: PGlite;
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await truncateAll(pg);
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: VIEWER, teamId: TEAM_A, role: "viewer", isInstanceAdmin: false },
+    ],
+  });
+  await db.insert(extensionInstallations).values({
+    id: INSTALL,
+    slug: "uptime",
+    version: "1.0.0",
+    manifest,
+    installedAt: "2026-01-01T00:00:00.000Z",
+  });
+});
+
+const alone = () =>
+  openRun({
+    installationId: INSTALL,
+    trigger: "cron",
+    teamId: null,
+    mainAction: "uptime.check",
+  });
+const click = (userId: string, fn: string) =>
+  openRun({
+    installationId: INSTALL,
+    trigger: "ui",
+    teamId: TEAM_A,
+    mainAction: fn,
+    userId,
+  });
+const decisions = () =>
+  db.select().from(extensionDecisions).orderBy(extensionDecisions.seq);
+const forbidden = (err: unknown) => err instanceof ExtensionForbidden;
+
+test("a declared action is allowed, logged, and runs under a one-capability badge", async () => {
+  const run = await alone();
+  const d = await judge(run, {
+    action: "apps.deploy",
+    teamId: TEAM_A,
+    target: "prj_1",
+  });
+  const badge = execute(d, () => currentIdentity()?.extension);
+  assert.equal(badge?.capability, "deploy_apps");
+  assert.equal(badge?.slug, "uptime");
+  const [row] = await decisions();
+  assert.equal(row.decision, "allow");
+  assert.equal(row.reason, null);
+  assert.equal(row.capability, "deploy_apps");
+  assert.equal(row.target, "prj_1");
+  assert.equal(row.superficial, false);
+});
+
+test("a decision is spent once", async () => {
+  const d = await judge(await alone(), { action: "apps.read", teamId: TEAM_A });
+  execute(d, () => null);
+  assert.throws(() => execute(d, () => null), forbidden);
+});
+
+test("an undeclared or unknown action gets the same FORBIDDEN, and its reason is logged", async () => {
+  const run = await alone();
+  for (const action of [
+    "apps.delete",
+    "no.such.action",
+    "net.fetch: evil.example",
+  ])
+    await assert.rejects(judge(run, { action, teamId: TEAM_A }), forbidden);
+  const rows = await decisions();
+  assert.deepEqual(
+    rows.map((r) => [r.decision, r.reason]),
+    Array(3).fill(["deny", "not declared in the manifest"]),
+  );
+});
+
+test("an extension-only permission passes without a team, but gives no badge", async () => {
+  const d = await judge(await alone(), {
+    action: "net.fetch: hooks.slack.com",
+    teamId: null,
+  });
+  assert.throws(() => execute(d, () => null), /no Deplo action/);
+});
+
+test("instance actions and team actions without a team are refused", async () => {
+  const run = await alone();
+  await assert.rejects(
+    judge(run, { action: "servers.manage", teamId: TEAM_A }),
+    forbidden,
+  );
+  await assert.rejects(
+    judge(run, { action: "apps.read", teamId: null }),
+    forbidden,
+  );
+  assert.deepEqual(
+    (await decisions()).map((r) => r.reason),
+    [
+      "instance actions wait for instance permissions",
+      "a Deplo action needs a team",
+    ],
+  );
+});
+
+test("a removed installation is refused", async () => {
+  const run = await alone();
+  await db
+    .update(extensionInstallations)
+    .set({ status: "removed", removedAt: "2026-01-02T00:00:00.000Z" })
+    .where(eq(extensionInstallations.id, INSTALL));
+  await assert.rejects(
+    judge(run, { action: "apps.read", teamId: TEAM_A }),
+    forbidden,
+  );
+});
+
+test("a click passes only while the person holds the function's permission", async () => {
+  const owner = await click(USER_1, "redeploy");
+  const d = await judge(owner, { action: "apps.deploy", teamId: TEAM_A });
+  assert.equal(
+    execute(d, () => currentIdentity()?.userId),
+    USER_1,
+    "the badge carries the person",
+  );
+  await assert.rejects(
+    judge(await click(VIEWER, "redeploy"), {
+      action: "apps.deploy",
+      teamId: TEAM_A,
+    }),
+    forbidden,
+  );
+  await db
+    .delete(membershipCapabilities)
+    .where(eq(membershipCapabilities.membershipId, `mem_${USER_1}`));
+  await assert.rejects(
+    judge(owner, { action: "apps.read", teamId: TEAM_A }),
+    forbidden,
+  );
+  assert.deepEqual(
+    (await decisions()).map((r) => [r.userPermission, r.reason]),
+    [
+      ["deploy_apps", null],
+      ["deploy_apps", "the person lacks the function's permission"],
+      ["deploy_apps", "the person lacks the function's permission"],
+    ],
+  );
+});
+
+test("a click reads the person's own role, not the badge it runs under", async () => {
+  const run = await click(VIEWER, "redeploy");
+  await assert.rejects(
+    runWithIdentity(
+      {
+        userId: VIEWER,
+        teamId: TEAM_A,
+        extension: {
+          slug: "uptime",
+          installationId: INSTALL,
+          capability: "deploy_apps",
+          scope: null,
+        },
+      },
+      () => judge(run, { action: "apps.deploy", teamId: TEAM_A }),
+    ),
+    forbidden,
+  );
+});
+
+test("extension permissions, never-granted ones and unknown functions are refused on a click", async () => {
+  for (const fn of ["invoice", "members", "ghost"])
+    await assert.rejects(
+      judge(await click(USER_1, fn), { action: "apps.read", teamId: TEAM_A }),
+      forbidden,
+    );
+  assert.deepEqual(
+    (await decisions()).map((r) => r.reason),
+    [
+      "extension permissions can't be assigned yet",
+      "the function's permission is never granted",
+      "the function is not in the manifest",
+    ],
+  );
+});
+
+test("no log row, no decision", async () => {
+  const ghost = {
+    id: "extrun_missing",
+    installationId: INSTALL,
+    teamId: null,
+    userId: null,
+    fn: null,
+  };
+  await assert.rejects(
+    judge(ghost, { action: "apps.read", teamId: TEAM_A }),
+    (err) => !(err instanceof ExtensionForbidden),
+  );
+  assert.equal((await decisions()).length, 0);
+});
+
+test("only a click runs for a person", async () => {
+  await assert.rejects(
+    openRun({
+      installationId: INSTALL,
+      trigger: "ui",
+      teamId: TEAM_A,
+      mainAction: "redeploy",
+    }),
+    /Only a click/,
+  );
+  await assert.rejects(
+    openRun({
+      installationId: INSTALL,
+      trigger: "cron",
+      teamId: null,
+      mainAction: "uptime.check",
+      userId: USER_1,
+    }),
+    /Only a click/,
+  );
+});

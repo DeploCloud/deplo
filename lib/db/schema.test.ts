@@ -126,6 +126,8 @@ const CONTROL_PLANE = [
   "api_token_apps",
   "activities",
   "extension_installations",
+  "extension_runs",
+  "extension_decisions",
   "activity_params",
   "notification_channels",
   "notification_alerts",

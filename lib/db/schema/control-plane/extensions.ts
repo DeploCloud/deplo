@@ -1,7 +1,9 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
+  index,
   jsonb,
   pgTable,
   text,
@@ -39,6 +41,70 @@ export const extensionInstallations = pgTable(
     check(
       "extension_installations_removed_check",
       sql`(${t.status} = 'removed') = (${t.removedAt} IS NOT NULL)`,
+    ),
+  ],
+);
+
+// One trigger and everything the extension did for it. Team and user ids are plain text: the log outlives them.
+export const extensionRuns = pgTable(
+  "extension_runs",
+  {
+    id: text("id").primaryKey(),
+    installationId: text("installation_id")
+      .notNull()
+      .references(() => extensionInstallations.id),
+    // NULL: an instance trigger, seen only by an instance admin.
+    teamId: text("team_id"),
+    triggeredByUser: text("triggered_by_user"),
+    trigger: text("trigger").notNull(),
+    mainAction: text("main_action").notNull(),
+    startedAt: isoTimestamptz("started_at").notNull(),
+  },
+  (t) => [
+    index("extension_runs_installation_idx").on(
+      t.installationId,
+      t.startedAt.desc(),
+    ),
+    check(
+      "extension_runs_trigger_check",
+      sql`${t.trigger} IN ('ui', 'cron', 'event', 'webhook', 'install')`,
+    ),
+  ],
+);
+
+// One row per yes or no of the Judge, written before the action runs (ADR-0053).
+export const extensionDecisions = pgTable(
+  "extension_decisions",
+  {
+    id: text("id").primaryKey(),
+    seq: bigint("seq", { mode: "number" }).generatedAlwaysAsIdentity(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => extensionRuns.id),
+    teamId: text("team_id"),
+    // Swept after 14 days; nothing is superficial yet.
+    superficial: boolean("superficial").notNull().default(false),
+    action: text("action").notNull(),
+    capability: text("capability"),
+    userPermission: text("user_permission"),
+    decision: text("decision").notNull(),
+    reason: text("reason"),
+    target: text("target"),
+    createdAt: isoTimestamptz("created_at").notNull(),
+  },
+  (t) => [
+    index("extension_decisions_run_idx").on(t.runId, t.seq),
+    index("extension_decisions_team_created_idx").on(
+      t.teamId,
+      t.createdAt.desc(),
+    ),
+    check(
+      "extension_decisions_decision_check",
+      sql`${t.decision} IN ('allow', 'deny')`,
+    ),
+    check(
+      "extension_decisions_reason_check",
+      sql`(${t.decision} = 'deny') = (${t.reason} IS NOT NULL)`,
     ),
   ],
 );
