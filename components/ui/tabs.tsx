@@ -7,6 +7,7 @@ import {
   useSlidingRect,
   SlidingBackground,
   SlidingUnderline,
+  SLIDING_ITEM_FOCUS,
 } from "@/components/ui/sliding-underline";
 
 const Tabs = TabsPrimitive.Root;
@@ -50,7 +51,7 @@ TabsList.displayName = TabsPrimitive.List.displayName;
 const TRIGGER_ICON = "gap-2 [&_svg]:size-4 [&_svg]:shrink-0";
 
 const triggerClass =
-  "inline-flex cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap max-md:h-10 max-md:px-3.5 max-md:text-[15px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground";
+  "inline-flex cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap max-md:h-10 max-md:px-3.5 max-md:text-[15px] text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground";
 
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
@@ -58,7 +59,13 @@ const TabsTrigger = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
-    className={cn(triggerClass, "relative z-10", TRIGGER_ICON, className)}
+    className={cn(
+      triggerClass,
+      SLIDING_ITEM_FOCUS,
+      "relative z-10",
+      TRIGGER_ICON,
+      className,
+    )}
     {...props}
   />
 ));
@@ -140,7 +147,7 @@ function UnderlineTabsList({
 UnderlineTabsList.displayName = "UnderlineTabsList";
 
 const underlineTabClass =
-  "inline-flex h-12 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:outline-none data-[state=active]:text-foreground";
+  "inline-flex h-12 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground data-[state=active]:text-foreground";
 
 const UnderlineTabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
@@ -148,7 +155,12 @@ const UnderlineTabsTrigger = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
-    className={cn(underlineTabClass, TRIGGER_ICON, className)}
+    className={cn(
+      underlineTabClass,
+      SLIDING_ITEM_FOCUS,
+      TRIGGER_ICON,
+      className,
+    )}
     {...props}
   />
 ));
