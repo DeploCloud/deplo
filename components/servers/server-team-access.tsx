@@ -223,6 +223,7 @@ export function TeamAccessPicker({
                   <span className="ps-2">
                     <TeamAvatarStack
                       teams={picked}
+                      max={2}
                       className="border-secondary"
                     />
                   </span>

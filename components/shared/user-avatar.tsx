@@ -120,7 +120,7 @@ export function TeamAvatarStack({
       {rest > 0 && (
         <span
           className={cn(
-            "relative grid place-items-center rounded-full border-2 bg-foreground/15 font-medium text-foreground tabular-nums",
+            "relative grid place-items-center rounded-full border-2 bg-[color-mix(in_srgb,var(--foreground)_12%,var(--secondary))] font-medium text-foreground tabular-nums",
             SIZE[size],
             className,
           )}

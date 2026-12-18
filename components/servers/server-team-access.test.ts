@@ -41,7 +41,7 @@ test("search reads the team name, any case, never the id", () => {
   assert.equal(matchesTeamName("team_a", "team", ["Acme"]), 0);
 });
 
-test("All teams shows no avatars, specific teams stack up to three", () => {
+test("All teams shows no avatars, specific teams show two and then +N", () => {
   const all = render(true, ids(2));
   assert.match(all, /aria-pressed="true"[^>]*>All teams</);
   assert.equal(stacked(all), 0);
@@ -55,9 +55,11 @@ test("All teams shows no avatars, specific teams stack up to three", () => {
   assert.ok(!two.includes(">+"));
   assert.ok(!two.includes("Neonflix"), "the list waits in the closed popover");
 
-  const five = render(false, ids(5));
-  assert.equal(stacked(five), 4, "three avatars and the +N chip");
-  assert.ok(five.includes(">+2<"));
+  const three = render(false, ids(3));
+  assert.equal(stacked(three), 3, "two avatars and the +N chip");
+  assert.ok(three.includes(">+1<"));
+
+  assert.ok(render(false, ids(5)).includes(">+3<"));
 });
 
 test("a picked team that no longer exists is not drawn", () => {
