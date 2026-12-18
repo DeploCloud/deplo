@@ -11,7 +11,7 @@
   "all": "Tous",
   "more": "Plus",
   "seeAll": "Tout voir",
-  "showLess": "Afficher moins",
+  "inCollection": "{count, plural, one {# modèle} other {# modèles}} dans « {title} »",
   "scrollLeft": "Faire défiler vers la gauche",
   "scrollRight": "Faire défiler vers la droite",
   "deploy": "Faire le deploy",

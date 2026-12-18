@@ -11,7 +11,7 @@
   "all": "Todas",
   "more": "Más",
   "seeAll": "Ver todos",
-  "showLess": "Mostrar menos",
+  "inCollection": "{count, plural, one {# plantilla} other {# plantillas}} en “{title}”",
   "scrollLeft": "Desplazar a la izquierda",
   "scrollRight": "Desplazar a la derecha",
   "deploy": "Hacer deploy",

@@ -57,12 +57,20 @@ export function TemplateStore({
   const [category, setCategory] = React.useState(
     () => searchParams.get("category") ?? "",
   );
+  const [collection, setCollection] = React.useState(
+    () => searchParams.get("collection") ?? "",
+  );
   const results = React.useRef<HTMLDivElement>(null);
   const showResults = () =>
     results.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   const commit = () => {
     setSearch(q.trim());
+    setCollection("");
     showResults();
+  };
+  const pickCategory = (slug: string) => {
+    setCategory(slug);
+    setCollection("");
   };
   const onQuery = (next: string) => {
     setQ(next);
@@ -76,6 +84,7 @@ export function TemplateStore({
       for (const [key, value] of [
         ["q", search],
         ["category", category],
+        ["collection", collection],
       ] as const)
         if (value) params.set(key, value);
         else params.delete(key);
@@ -88,7 +97,7 @@ export function TemplateStore({
         );
     }, 250);
     return () => clearTimeout(id);
-  }, [search, category]);
+  }, [search, category, collection]);
 
   // A tap stays instant while the results catch up.
   const deferredCategory = React.useDeferredValue(category);
@@ -126,7 +135,7 @@ export function TemplateStore({
         <CategoryChips
           categories={categories}
           active={category}
-          onSelect={setCategory}
+          onSelect={pickCategory}
           className="max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6 md:justify-center-safe"
         />
       </div>
@@ -137,13 +146,19 @@ export function TemplateStore({
         categories={categories}
         category={deferredCategory}
         q={search}
+        collection={collection}
         canDeploy={canDeploy}
         placement={placement}
         onClearSearch={() => onQuery("")}
         onSelectCategory={(slug) => {
-          setCategory(slug);
+          pickCategory(slug);
           showResults();
         }}
+        onSeeCollection={(title) => {
+          setCollection(title);
+          showResults();
+        }}
+        onCloseCollection={() => setCollection("")}
       />
 
       <TrademarkNote />
@@ -157,36 +172,50 @@ const StoreResults = React.memo(function StoreResults({
   categories,
   category,
   q,
+  collection,
   canDeploy,
   placement,
   onClearSearch,
   onSelectCategory,
+  onSeeCollection,
+  onCloseCollection,
 }: {
   templates: StoreTemplate[];
   storefront: Storefront;
   categories: Category[];
   category: string;
   q: string;
+  collection: string;
   canDeploy: boolean;
   placement: OverviewPlacement | null;
   onClearSearch: () => void;
   onSelectCategory: (slug: string) => void;
+  onSeeCollection: (title: string) => void;
+  onCloseCollection: () => void;
 }) {
   const tr = useTranslations("templates");
+  const tc = useTranslations("common");
   const bySlug = React.useMemo(
     () => new Map(templates.map((t) => [t.slug, t])),
     [templates],
   );
   const sorted = React.useMemo(() => [...templates].sort(byName), [templates]);
 
+  // A collection opens only from the browsing view, so a search or a category closes it.
+  const open =
+    !q && !category && collection
+      ? storefront.collections.find((c) => c.title === collection)
+      : undefined;
+
   const filtered = React.useMemo(() => {
+    if (open) return collectionPicks(open, bySlug);
     const shelf = category
       ? sorted.filter((t) => t.category.slug === category)
       : sorted;
     return q ? rankMatches(shelf, q) : shelf;
-  }, [sorted, category, q]);
+  }, [sorted, category, q, open, bySlug]);
 
-  const browsing = !q && !category;
+  const browsing = !q && !category && !open;
   const card = (t: StoreTemplate, className?: string) => (
     <TemplateCard
       key={t.slug}
@@ -201,9 +230,14 @@ const StoreResults = React.memo(function StoreResults({
       <section className="space-y-3">
         <div className="flex min-h-8 items-center gap-2">
           <p className="min-w-0 truncate text-sm text-muted-foreground">
-            {q
-              ? tr("resultsFor", { count: filtered.length, query: q })
-              : tr("results", { count: filtered.length })}
+            {open
+              ? tr("inCollection", {
+                  count: filtered.length,
+                  title: open.title,
+                })
+              : q
+                ? tr("resultsFor", { count: filtered.length, query: q })
+                : tr("results", { count: filtered.length })}
           </p>
           {q && (
             <Button variant="ghost" size="sm" onClick={onClearSearch}>
@@ -211,10 +245,16 @@ const StoreResults = React.memo(function StoreResults({
               {tr("search.clear")}
             </Button>
           )}
+          {open && (
+            <Button variant="ghost" size="sm" onClick={onCloseCollection}>
+              <X />
+              {tc("close")}
+            </Button>
+          )}
         </div>
         {filtered.length ? (
           <PagedGrid
-            key={`${category} ${q}`}
+            key={`${category} ${q} ${open?.title ?? ""}`}
             items={filtered}
             first={RESULTS_PAGE}
             card={card}
@@ -254,10 +294,7 @@ const StoreResults = React.memo(function StoreResults({
       )}
 
       {storefront.collections.map((collection) => {
-        const picks = collection.slugs.flatMap((slug) => {
-          const t = bySlug.get(slug);
-          return t ? [t] : [];
-        });
+        const picks = collectionPicks(collection, bySlug);
         if (picks.length < MIN_COLLECTION_SIZE) return null;
         return (
           <TemplateShelf
@@ -267,6 +304,7 @@ const StoreResults = React.memo(function StoreResults({
             templates={picks}
             placement={placement}
             canDeploy={canDeploy}
+            onSeeAll={() => onSeeCollection(collection.title)}
           />
         );
       })}
@@ -338,6 +376,14 @@ function PagedGrid({
       )}
     </>
   );
+}
+
+/** A collection's templates in its curated order, without the ones this catalog lacks. */
+export function collectionPicks(
+  collection: { slugs: readonly string[] },
+  bySlug: ReadonlyMap<string, StoreTemplate>,
+) {
+  return collection.slugs.flatMap((slug) => bySlug.get(slug) ?? []);
 }
 
 function byName(a: StoreTemplate, b: StoreTemplate) {

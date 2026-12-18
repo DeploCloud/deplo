@@ -11,7 +11,7 @@
   "all": "Tutti",
   "more": "Altro",
   "seeAll": "Vedi tutti",
-  "showLess": "Mostra meno",
+  "inCollection": "{count, plural, one {# template} other {# template}} in “{title}”",
   "scrollLeft": "Scorri a sinistra",
   "scrollRight": "Scorri a destra",
   "deploy": "Deploy",

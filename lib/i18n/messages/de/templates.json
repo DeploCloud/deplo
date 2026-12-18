@@ -11,7 +11,7 @@
   "all": "Alle",
   "more": "Mehr",
   "seeAll": "Alle ansehen",
-  "showLess": "Weniger anzeigen",
+  "inCollection": "{count, plural, one {# Vorlage} other {# Vorlagen}} in „{title}“",
   "scrollLeft": "Nach links scrollen",
   "scrollRight": "Nach rechts scrollen",
   "deploy": "Deployen",
