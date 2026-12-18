@@ -77,5 +77,6 @@
     "installed": "{name} ya está instalada: desinstálala primero.",
     "notFound": "No se encontró la instalación de la extensión",
     "notStaged": "La subida caducó o ya se instaló. Vuelve a subir el paquete."
-  }
+  },
+  "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma."
 }

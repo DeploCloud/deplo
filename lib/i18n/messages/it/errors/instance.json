@@ -77,5 +77,6 @@
     "installed": "{name} è già installata: disinstallala prima.",
     "notFound": "Installazione dell'estensione non trovata",
     "notStaged": "Il caricamento è scaduto o è già stato installato. Carica di nuovo il pacchetto."
-  }
+  },
+  "experimentalOff": "{label} è una funzione sperimentale, e le funzioni sperimentali sono spente. Un amministratore dell'istanza le accende in Impostazioni → Piattaforma."
 }

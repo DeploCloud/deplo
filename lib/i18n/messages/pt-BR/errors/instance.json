@@ -77,5 +77,6 @@
     "installed": "{name} já está instalada: desinstale-a primeiro.",
     "notFound": "Instalação da extensão não encontrada",
     "notStaged": "O envio expirou ou já foi instalado. Envie o pacote de novo."
-  }
+  },
+  "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma."
 }

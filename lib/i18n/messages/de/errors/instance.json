@@ -77,5 +77,6 @@
     "installed": "{name} ist bereits installiert: deinstalliere sie zuerst.",
     "notFound": "Installation der Erweiterung nicht gefunden",
     "notStaged": "Der Upload ist abgelaufen oder wurde schon installiert. Lade das Paket noch einmal hoch."
-  }
+  },
+  "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein."
 }

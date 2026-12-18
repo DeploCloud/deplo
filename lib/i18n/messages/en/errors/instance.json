@@ -77,5 +77,6 @@
     "installed": "{name} is already installed: uninstall it first.",
     "notFound": "Extension installation not found",
     "notStaged": "That upload expired or was already installed. Upload the package again."
-  }
+  },
+  "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform."
 }
