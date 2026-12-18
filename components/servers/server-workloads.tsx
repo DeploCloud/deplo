@@ -535,6 +535,8 @@ const PLACEHOLDER_WORKLOADS: ServerWorkload[] = [
   status: "active",
   cpu: null,
   memUsed: null,
+  netRx: null,
+  netTx: null,
   restarts: 0,
   containers: [],
 }));
