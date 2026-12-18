@@ -3,7 +3,7 @@ import type { createTranslator } from "next-intl";
 import type { Messages } from "@/lib/i18n/catalog";
 import type { Formats } from "@/lib/i18n/format";
 import { fmtClock } from "./dashboard-parts";
-import { trafficStats, type Metric, type Stat } from "./metric-panel";
+import { rate, trafficStats, type Metric, type Stat } from "./metric-panel";
 import { spread } from "@/lib/monitoring/window-stats";
 
 // monitoring.readings, from useTranslations or getTranslations.
@@ -50,7 +50,6 @@ export interface Reading {
 }
 
 export const pct = (f: Formats, v: number) => `${f.fixed(v, v < 10 ? 1 : 0)}%`;
-const rate = (f: Formats, v: number) => `${f.size(v)}/s`;
 const cores = (t: ReadingWords, n: number) =>
   t("cores", { count: Number(n.toFixed(2)) });
 const copies = (s: ContainerSample) => Math.max(s.running, 1);

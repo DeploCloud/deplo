@@ -61,6 +61,14 @@ const ServerWorkloadRef = builder
       }),
       cpu: t.exposeFloat("cpu", { nullable: true }),
       memUsed: t.exposeFloat("memUsed", { nullable: true }),
+      netRx: t.exposeFloat("netRx", {
+        nullable: true,
+        description: "Bytes per second received, over its last two samples.",
+      }),
+      netTx: t.exposeFloat("netTx", {
+        nullable: true,
+        description: "Bytes per second sent, over its last two samples.",
+      }),
       restarts: t.exposeInt("restarts"),
       containers: t.field({
         type: [WorkloadContainerRef],

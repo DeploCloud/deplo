@@ -7909,6 +7909,12 @@ type ServerWorkload {
   logoTone: String
   memUsed: Float
   name: String
+
+  """Bytes per second received, over its last two samples."""
+  netRx: Float
+
+  """Bytes per second sent, over its last two samples."""
+  netTx: Float
   project: String
   restarts: Int
 

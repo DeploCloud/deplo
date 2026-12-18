@@ -30,7 +30,7 @@
     "empty": "No server found"
   },
   "topApps": {
-    "title": "Using the most {metric, select, cpu {CPU} other {memory}}",
+    "title": "Using the most {metric, select, cpu {CPU} network {network} other {memory}}",
     "all": "{count, plural, one {All # app} other {All # apps}}"
   },
   "services": {

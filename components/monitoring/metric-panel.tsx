@@ -53,7 +53,7 @@ export const METRIC_SERIES: Record<
 };
 
 const pct = (v: number) => `${Math.round(v)}%`;
-const rate = (f: Formats, v: number) => `${f.size(v)}/s`;
+export const rate = (f: Formats, v: number) => `${f.size(v)}/s`;
 
 export function metricValue(m: Metric, s: ServerMetrics): number {
   if (m === "cpu") return s.cpu;
@@ -337,7 +337,7 @@ export function MetricDetail({
     return (
       <div className="space-y-4">
         <div className="flex flex-col gap-6 lg:flex-row">
-          <dl className="grid grid-cols-3 content-start gap-x-6 gap-y-5 lg:w-44 lg:shrink-0 lg:grid-cols-1 lg:border-e lg:pe-6">
+          <dl className="grid grid-cols-3 content-center gap-x-6 gap-y-5 lg:w-44 lg:shrink-0 lg:grid-cols-1 lg:border-e lg:pe-6">
             {stats.map((s) => (
               <div key={s.label}>
                 <dt className="text-xs text-muted-foreground">{s.label}</dt>

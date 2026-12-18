@@ -362,12 +362,11 @@ export function MonitoringDashboard({
                   )
                 }
               />
-              {canManageServers &&
-                (metric === "cpu" || metric === "memory") && (
-                  <div className="pt-3">
-                    <TopApps serverId={selected.id} metric={metric} />
-                  </div>
-                )}
+              {canManageServers && metric !== "disk" && (
+                <div className="pt-3">
+                  <TopApps serverId={selected.id} metric={metric} />
+                </div>
+              )}
             </>
           )}
         </div>

@@ -30,7 +30,7 @@
     "empty": "Kein Server gefunden"
   },
   "topApps": {
-    "title": "Mit dem meisten {metric, select, cpu {CPU} other {Arbeitsspeicher}}",
+    "title": "Mit dem meisten {metric, select, cpu {CPU} network {Netzwerkverkehr} other {Arbeitsspeicher}}",
     "all": "{count, plural, one {Die einzige App} other {Alle # Apps}}"
   },
   "services": {

@@ -15,7 +15,10 @@ import {
   recordContainerInstances,
   recordContainerSample,
 } from "../monitoring/container-history";
-import type { ContainerInstanceMetrics } from "./container-metrics";
+import type {
+  ContainerInstanceMetrics,
+  ContainerMetricsSample,
+} from "./container-metrics";
 import { listServerWorkloads } from "./servers/workloads";
 
 let db: TestDb;
@@ -79,7 +82,11 @@ function container(
   };
 }
 
-function telemetry(id: string, rows: ContainerInstanceMetrics[]) {
+function telemetry(
+  id: string,
+  rows: ContainerInstanceMetrics[],
+  over: Partial<ContainerMetricsSample> = {},
+) {
   const running = rows.filter((r) => r.running);
   recordContainerSample({
     id,
@@ -97,6 +104,7 @@ function telemetry(id: string, rows: ContainerInstanceMetrics[]) {
     running: running.length,
     containers: rows.length,
     hostCores: 2,
+    ...over,
   });
   recordContainerInstances(id, rows);
 }
@@ -145,6 +153,28 @@ test("reads status, usage and restarts from the server's live stream", async () 
   );
   assert.equal(loop.status, "restarting");
   assert.equal(loop.restarts, 8);
+});
+
+test("reads an app's traffic per second from its last two samples", async () => {
+  await seedApp(db, { id: "prj_web", serverId: SERVER });
+  await seedApp(db, { id: "prj_new", serverId: SERVER });
+  const now = Date.now();
+  const web = [container("web-1")];
+  telemetry("prj_web", web, { ts: now - 2000, netRx: 1000, netTx: 500 });
+  telemetry("prj_web", web, { ts: now, netRx: 5000, netTx: 2500 });
+  telemetry("prj_new", [container("new-1")], { ts: now, netRx: 9000 });
+
+  const rows = await asAdmin();
+  const pick = (id: string) => rows.find((r) => r.id === id)!;
+
+  assert.deepEqual(
+    [pick("prj_web").netRx, pick("prj_web").netTx],
+    [2000, 1000],
+  );
+  assert.deepEqual(
+    [pick("prj_new").netRx, pick("prj_new").netTx],
+    [null, null],
+  );
 });
 
 test("an active app with no fresh telemetry shows its stored status and no usage", async () => {
