@@ -46,16 +46,14 @@
   },
   "readings": {
     "cores": "{count, plural, one {# cœur} other {# cœurs}}",
-    "ofOneCore": "d'un cœur",
-    "cpuLimit": "de sa limite, {used} sur {cores}",
-    "cpuServer": "du serveur, {used} sur {cores}",
-    "memoryLimit": "utilisés sur sa limite de {of}",
+    "coresUsed": "{used} sur {count, plural, one {# cœur} other {# cœurs}}",
     "memoryServer": "utilisés sur {of}",
     "diskRate": "lus · {rate} écrits",
-    "networkRate": "entrants · {rate} sortants",
     "stats": {
       "average": "Moyenne",
+      "peak": "Pic",
       "highest": "Maximum",
+      "capacity": "Capacité",
       "limit": "Limite",
       "used": "Utilisé",
       "read": "Lus",
@@ -63,11 +61,11 @@
       "received": "Reçus",
       "sent": "Envoyés",
       "none": "Aucune",
-      "cores": "Cœurs",
       "free": "Libre",
-      "total": "Total"
-    },
-    "busyAcross": "occupé sur {count, plural, one {# cœur} other {# cœurs}}"
+      "total": "Total",
+      "at": "à {time}",
+      "freeSize": "{size} libres"
+    }
   },
   "metrics": {
     "cpu": "CPU",

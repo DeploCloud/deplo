@@ -15,6 +15,8 @@ import { Bone } from "@/components/ui/skeleton";
 import type { ServerMetrics } from "@/lib/data/monitoring";
 import { cn } from "@/lib/utils";
 import type { ReadingWords } from "./container-readings";
+import { fmtClock } from "./dashboard-parts";
+import { spread, transferred } from "@/lib/monitoring/window-stats";
 import type { Formats } from "@/lib/i18n/format";
 
 export type Metric = "cpu" | "memory" | "disk" | "network";
@@ -160,25 +162,16 @@ export function MetricTabs({
   );
 }
 
-export function serverHeadline(
+/** The disk tab's sentence: how much of the disk is used. */
+export function serverDiskHeadline(
   t: ReadingWords,
   f: Formats,
-  m: Metric,
   cur: ServerMetrics,
 ): [string, string] {
-  if (m === "cpu")
-    return [pct(cur.cpu), t("busyAcross", { count: cur.cpuCores })];
-  if (m === "memory")
-    return [
-      f.size(cur.memUsed),
-      t("memoryServer", { of: f.size(cur.memTotal) }),
-    ];
-  if (m === "disk")
-    return [
-      f.size(cur.diskUsed),
-      t("memoryServer", { of: f.size(cur.diskTotal) }),
-    ];
-  return [rate(f, cur.netRx), t("networkRate", { rate: rate(f, cur.netTx) })];
+  return [
+    f.size(cur.diskUsed),
+    t("memoryServer", { of: f.size(cur.diskTotal) }),
+  ];
 }
 
 export function serverStats(
@@ -186,35 +179,86 @@ export function serverStats(
   f: Formats,
   m: Metric,
   window: ServerMetrics[],
-): [string, string][] {
+): Stat[] {
   const cur = window[window.length - 1];
-  const of = (pick: (s: ServerMetrics) => number) => window.map(pick);
-  const peak = (xs: number[]) => Math.max(...xs);
   if (m === "cpu") {
-    const cpu = of((s) => s.cpu);
-    const avg = cpu.reduce((a, b) => a + b, 0) / cpu.length;
+    const cpu = spread(window, (s) => s.cpu);
     return [
-      [t("stats.average"), pct(avg)],
-      [t("stats.highest"), pct(peak(cpu))],
-      [t("stats.cores"), String(cur.cpuCores)],
+      {
+        label: t("stats.average"),
+        value: pct(cpu.avg),
+        sub: t("coresUsed", {
+          used: f.fixed((cpu.avg / 100) * cur.cpuCores, 1),
+          count: cur.cpuCores,
+        }),
+      },
+      {
+        label: t("stats.peak"),
+        value: pct(cpu.peak),
+        sub: t("stats.at", { time: fmtClock(cpu.peakTs) }),
+      },
+      {
+        label: t("stats.capacity"),
+        value: t("cores", { count: cur.cpuCores }),
+      },
     ];
   }
-  if (m === "memory")
+  if (m === "memory") {
+    const mem = spread(window, (s) => s.memUsed);
     return [
-      [t("stats.used"), f.size(cur.memUsed)],
-      [t("stats.free"), f.size(cur.memTotal - cur.memUsed)],
-      [t("stats.highest"), pct(peak(of((s) => s.memPct)))],
+      {
+        label: t("stats.average"),
+        value: f.size(mem.avg),
+        sub: pct((mem.avg / cur.memTotal) * 100),
+      },
+      {
+        label: t("stats.peak"),
+        value: f.size(mem.peak),
+        sub: t("stats.at", { time: fmtClock(mem.peakTs) }),
+      },
+      {
+        label: t("stats.capacity"),
+        value: f.size(cur.memTotal),
+        sub: t("stats.freeSize", { size: f.size(cur.memTotal - cur.memUsed) }),
+      },
     ];
+  }
   if (m === "disk")
     return [
-      [t("stats.used"), f.size(cur.diskUsed)],
-      [t("stats.free"), f.size(cur.diskTotal - cur.diskUsed)],
-      [t("stats.total"), f.size(cur.diskTotal)],
+      { label: t("stats.used"), value: f.size(cur.diskUsed) },
+      { label: t("stats.free"), value: f.size(cur.diskTotal - cur.diskUsed) },
+      { label: t("stats.total"), value: f.size(cur.diskTotal) },
     ];
+  return trafficStats(t, f, window, (s) => [s.netRx, s.netTx]);
+}
+
+/** Average, peak and total of a window of received and sent rates. */
+export function trafficStats<T extends { ts: number }>(
+  t: ReadingWords,
+  f: Formats,
+  window: readonly T[],
+  rates: (x: T) => [number, number],
+): Stat[] {
+  const rx = (x: T) => rates(x)[0];
+  const tx = (x: T) => rates(x)[1];
+  const down = spread(window, rx);
+  const up = spread(window, tx);
   return [
-    [t("stats.received"), rate(f, cur.netRx)],
-    [t("stats.sent"), rate(f, cur.netTx)],
-    [t("stats.highest"), rate(f, peak(of((s) => s.netRx + s.netTx)))],
+    {
+      label: t("stats.average"),
+      value: { received: rate(f, down.avg), sent: rate(f, up.avg) },
+    },
+    {
+      label: t("stats.peak"),
+      value: { received: rate(f, down.peak), sent: rate(f, up.peak) },
+    },
+    {
+      label: t("stats.total"),
+      value: {
+        received: f.size(transferred(window, rx)),
+        sent: f.size(transferred(window, tx)),
+      },
+    },
   ];
 }
 
@@ -235,7 +279,43 @@ export function MetricHeadline({
   );
 }
 
-// The headline (unless the chart draws its own), the chart, and three numbers under it.
+/** A number beside the chart; a pair is what came in and what went out. */
+export interface Stat {
+  label: string;
+  value: React.ReactNode | { received: string; sent: string };
+  sub?: React.ReactNode;
+}
+
+const isPair = (v: Stat["value"]): v is { received: string; sent: string } =>
+  typeof v === "object" && v !== null && "received" in v;
+
+function StatValue({ value }: { value: Stat["value"] }) {
+  const t = useTranslations("monitoring.readings.stats");
+  if (!isPair(value)) return value;
+  const [inColor, outColor] = METRIC_SERIES.network.map((s) => s.color);
+  return (
+    <span className="flex flex-col gap-1 text-sm">
+      {(
+        [
+          [t("received"), value.received, inColor],
+          [t("sent"), value.sent, outColor],
+        ] as const
+      ).map(([label, v, color]) => (
+        <span key={label} className="flex items-center gap-1.5">
+          <span
+            aria-hidden
+            className="h-0.5 w-3 rounded-full"
+            style={{ background: color }}
+          />
+          <span className="sr-only">{label}</span>
+          {v}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+// Three numbers on the left of the chart; disk keeps its sentence and its row under the chart for now.
 export function MetricDetail({
   metric,
   headline,
@@ -247,19 +327,43 @@ export function MetricDetail({
 }: {
   metric: Metric;
   headline: [string, string] | null;
-  stats: [string, React.ReactNode][];
+  stats: Stat[];
   chart: React.ReactNode;
   action?: React.ReactNode;
   showStats?: boolean;
   children?: React.ReactNode;
 }) {
+  if (metric !== "disk")
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-col gap-6 lg:flex-row">
+          <dl className="grid grid-cols-3 content-start gap-x-6 gap-y-5 lg:w-44 lg:shrink-0 lg:grid-cols-1 lg:border-e lg:pe-6">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dt className="text-xs text-muted-foreground">{s.label}</dt>
+                <dd className="mt-1 text-xl leading-none font-semibold tracking-tight tabular-nums">
+                  <StatValue value={s.value} />
+                </dd>
+                {s.sub && (
+                  <dd className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                    {s.sub}
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+          <div className="min-w-0 flex-1">{chart}</div>
+        </div>
+        {children}
+      </div>
+    );
   return (
     <div className="space-y-4">
       {headline && <MetricHeadline headline={headline} />}
       {chart}
       {showStats && (
         <div className="flex flex-wrap items-center gap-y-3">
-          {stats.map(([label, value], i) => (
+          {stats.map(({ label, value }, i) => (
             <div
               key={label}
               className={cn("min-w-28 flex-1 pr-5", i > 0 && "border-l pl-5")}
@@ -273,7 +377,7 @@ export function MetricDetail({
                 {label}
               </p>
               <p className="mt-1 text-lg font-semibold tracking-tight tabular-nums">
-                {value}
+                <StatValue value={value} />
               </p>
             </div>
           ))}

@@ -20,7 +20,7 @@ import {
   METRIC_SERIES,
   MetricDetail,
   MetricTabs,
-  serverHeadline,
+  serverDiskHeadline,
   serverReadings,
   serverStats,
   type Metric,
@@ -318,7 +318,11 @@ export function MonitoringDashboard({
               />
               <MetricDetail
                 metric={metric}
-                headline={diskRing ? null : serverHeadline(tr, f, metric, cur)}
+                headline={
+                  metric === "disk" && !diskRing
+                    ? serverDiskHeadline(tr, f, cur)
+                    : null
+                }
                 stats={serverStats(tr, f, metric, inWindow)}
                 showStats={!diskRing}
                 chart={
@@ -336,6 +340,7 @@ export function MonitoringDashboard({
                       unit={metric === "network" ? "bytesPerSec" : "percent"}
                       windowMs={windowMs}
                       points={points}
+                      legendValues={metric !== "network"}
                       series={METRIC_SERIES[metric].map((s) => ({
                         ...s,
                         label: t(`metrics.${s.label}`),

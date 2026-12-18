@@ -46,16 +46,14 @@
   },
   "readings": {
     "cores": "{count, plural, one {# Kern} other {# Kerne}}",
-    "ofOneCore": "eines Kerns",
-    "cpuLimit": "seines Limits, {used} von {cores}",
-    "cpuServer": "des Servers, {used} von {cores}",
-    "memoryLimit": "von seinem Limit von {of} belegt",
+    "coresUsed": "{used} von {count, plural, one {# Kern} other {# Kernen}}",
     "memoryServer": "von {of} belegt",
     "diskRate": "gelesen · {rate} geschrieben",
-    "networkRate": "rein · {rate} raus",
     "stats": {
       "average": "Durchschnitt",
+      "peak": "Spitze",
       "highest": "Höchstwert",
+      "capacity": "Kapazität",
       "limit": "Limit",
       "used": "Belegt",
       "read": "Gelesen",
@@ -63,11 +61,11 @@
       "received": "Empfangen",
       "sent": "Gesendet",
       "none": "Keins",
-      "cores": "Kerne",
       "free": "Frei",
-      "total": "Gesamt"
-    },
-    "busyAcross": "ausgelastet über {count, plural, one {# Kern} other {# Kerne}}"
+      "total": "Gesamt",
+      "at": "um {time}",
+      "freeSize": "{size} frei"
+    }
   },
   "metrics": {
     "cpu": "CPU",

@@ -26,7 +26,7 @@ import {
   type Readings,
 } from "@/components/monitoring/metric-panel";
 import {
-  containerHeadline,
+  containerDiskHeadline,
   containerStats,
   formatReading,
   readings as toReadings,
@@ -326,24 +326,24 @@ export function ContainerMonitoringDashboard({
         <MetricTabs active={metric} onSelect={setMetric} readings={tabs} />
         <MetricDetail
           metric={metric}
-          headline={containerHeadline(tr, f, metric, cur, reading, limits)}
+          headline={
+            metric === "disk" ? containerDiskHeadline(tr, f, reading) : null
+          }
           stats={containerStats(tr, f, metric, inWindow, cur, limits).map(
-            (s) => [
-              s.label,
-              s.limit && limitsHref ? (
-                <>
-                  {s.value}
-                  <Link
-                    href={limitsHref}
-                    className="ml-2 align-middle text-xs font-normal text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
-                  >
-                    {tc("change")}
-                  </Link>
-                </>
-              ) : (
-                s.value
-              ),
-            ],
+            ({ limit, ...s }) =>
+              limit && limitsHref
+                ? {
+                    ...s,
+                    sub: (
+                      <Link
+                        href={limitsHref}
+                        className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+                      >
+                        {tc("change")}
+                      </Link>
+                    ),
+                  }
+                : s,
           )}
           action={metric === "disk" ? diskAction : undefined}
           chart={
@@ -357,6 +357,7 @@ export function ContainerMonitoringDashboard({
               }
               windowMs={windowMs}
               points={points}
+              legendValues={metric !== "network"}
               series={seriesFor(t, metric, servers)}
               markers={markers}
               ariaLabel={t("metrics.overTime", {

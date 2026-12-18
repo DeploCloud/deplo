@@ -137,6 +137,7 @@ export function TimeSeriesChart({
   height = 200,
   ariaLabel,
   markers = [],
+  legendValues = true,
 }: {
   series: ChartSeriesDef[];
   points: ChartPoint[];
@@ -145,6 +146,7 @@ export function TimeSeriesChart({
   height?: number;
   ariaLabel: string;
   markers?: ChartMarker[];
+  legendValues?: boolean;
 }) {
   const t = useTranslations("monitoring");
   const f = useFormats();
@@ -623,7 +625,7 @@ export function TimeSeriesChart({
                   style={{ background: s.color }}
                 />
                 <span className="text-muted-foreground">{s.label}</span>
-                {v != null && Number.isFinite(v) && (
+                {legendValues && v != null && Number.isFinite(v) && (
                   <span className="font-medium tabular-nums">
                     {fmtValue(f, v, unit)}
                   </span>
