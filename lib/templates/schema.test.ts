@@ -18,7 +18,6 @@ const variant = {
     slug: "cms",
   },
   developedBy: { label: "Ghost", url: "https://ghost.org" },
-  submittedBy: { label: "Deplo", url: "https://deplo.build" },
   links: { website: "https://ghost.org" },
   lastUpdate: "2026-09-01T00:00:00.000Z",
   createdAt: "2026-09-01T00:00:00.000Z",

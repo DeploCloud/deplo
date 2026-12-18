@@ -76,7 +76,6 @@ export const apiTemplateVariantSchema = z.object({
   shortDescription: z.string().min(20).max(240),
   category: apiCategorySchema,
   developedBy: apiLinkSchema,
-  submittedBy: apiLinkSchema,
   links: apiTemplateLinksSchema,
   alerts: z.array(apiTemplateAlertSchema).default([]),
   lastUpdate: z.iso.datetime(),

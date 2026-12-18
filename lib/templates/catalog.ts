@@ -85,9 +85,24 @@ function held<T>(name: string, ttl: number, load: (last?: T) => Promise<T>) {
   };
 }
 
+// The service writes English unasked; one older than its translations refuses `locale`.
+async function getLocalized(path: string, locale: string, revalidate?: number) {
+  if (locale === "en") return get(apiUrl(path), "application/json", revalidate);
+  const sep = path.includes("?") ? "&" : "?";
+  const url = apiUrl(`${path}${sep}locale=${encodeURIComponent(locale)}`);
+  const response = await get(url, "application/json", revalidate);
+  return response.status === 400
+    ? get(apiUrl(path), "application/json", revalidate)
+    : response;
+}
+
 // Never through Next's cache: what it reads is held in memory, and two caches would answer twice as old.
-async function fetchJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-  const response = await get(apiUrl(path), "application/json", 0);
+async function fetchJson<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  locale = "en",
+): Promise<T> {
+  const response = await getLocalized(path, locale, 0);
   if (!response.ok)
     throw new Error(`Template catalog returned ${response.status}.`);
   return schema.parse(await response.json());
@@ -105,12 +120,15 @@ async function fetchText(path: string, slug: string): Promise<string> {
   return response.text();
 }
 
-export async function getTemplates(query: TemplateListQuery = {}) {
+export async function getTemplates(
+  query: TemplateListQuery = {},
+  locale?: string,
+) {
   const parsed = templateListQuerySchema.parse(query);
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(parsed))
     if (value !== undefined) params.set(key, String(value));
-  return fetchJson(`/templates?${params}`, templatesResponseSchema);
+  return fetchJson(`/templates?${params}`, templatesResponseSchema, locale);
 }
 
 function withAssetUrls(t: ApiTemplate): CatalogTemplate {
@@ -141,39 +159,47 @@ export const getStorefront = held<Storefront>(
       .catch(() => last ?? DEFAULT_STOREFRONT),
 );
 
-export const listCatalog = held("catalog", CATALOG_TTL, fetchCatalog);
+const catalogs = new Map<string, () => Promise<CatalogTemplate[]>>();
+
+/** The whole catalog in the panel language `locale`, English where the service has no translation. */
+export function listCatalog(locale = "en"): Promise<CatalogTemplate[]> {
+  let read = catalogs.get(locale);
+  if (!read) {
+    read = held(`catalog.${locale}`, CATALOG_TTL, () => fetchCatalog(locale));
+    catalogs.set(locale, read);
+  }
+  return read();
+}
 
 /** One template as the store lists it; the service is asked only for one the list does not have yet. */
 export async function getCatalogTemplate(
   slug: string,
+  locale = "en",
 ): Promise<CatalogTemplate | null> {
-  const listed = (await listCatalog().catch(() => [])).find(
+  const listed = (await listCatalog(locale).catch(() => [])).find(
     (t) => t.slug === slug,
   );
   if (listed) return listed;
-  const template = await getTemplate(slug);
+  const template = await getTemplate(slug, locale);
   return template && withAssetUrls(template);
 }
 
-async function fetchCatalog(): Promise<CatalogTemplate[]> {
-  const first = await getTemplates({ page: 1, limit: 100 });
+async function fetchCatalog(locale: string): Promise<CatalogTemplate[]> {
+  const first = await getTemplates({ page: 1, limit: 100 }, locale);
   const rest = await Promise.all(
     Array.from(
       { length: Math.max(0, first.pagination.totalPages - 1) },
-      (_, i) => getTemplates({ page: i + 2, limit: 100 }),
+      (_, i) => getTemplates({ page: i + 2, limit: 100 }, locale),
     ),
   );
   return [first, ...rest].flatMap((page) => page.data).map(withAssetUrls);
 }
 
-export async function getTemplate(slug: string) {
+export async function getTemplate(slug: string, locale = "en") {
   const safe = slugSchema.safeParse(slug);
   if (!safe.success) return null;
 
-  const response = await get(
-    apiUrl(`/templates/${safe.data}`),
-    "application/json",
-  );
+  const response = await getLocalized(`/templates/${safe.data}`, locale);
   if (response.status === 404) return null;
   if (!response.ok)
     throw new Error(`Template catalog returned ${response.status}.`);
@@ -184,12 +210,13 @@ export async function getTemplate(slug: string) {
 export async function getTemplateVariant(
   templateSlug: string,
   variantSlug: string,
+  locale = "en",
 ) {
   const template = slugSchema.safeParse(templateSlug);
   const variant = slugSchema.safeParse(variantSlug);
   if (!template.success || !variant.success) return null;
 
-  const family = await getTemplate(template.data);
+  const family = await getTemplate(template.data, locale);
   if (!family) return null;
 
   const selected = family.variants.find(({ slug }) => slug === variant.data);

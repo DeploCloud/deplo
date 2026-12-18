@@ -1,6 +1,6 @@
 import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -17,7 +17,7 @@ export async function TopBar({
 }) {
   const [t, catalog, storefront] = await Promise.all([
     getTranslations("templates"),
-    listCatalog().catch(() => []),
+    getLocale().then((locale) => listCatalog(locale).catch(() => [])),
     getStorefront(),
   ]);
   return (

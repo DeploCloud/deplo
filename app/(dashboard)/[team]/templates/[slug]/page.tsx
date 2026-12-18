@@ -43,7 +43,9 @@ export async function generateMetadata(
   props: PageProps<"/[team]/templates/[slug]">,
 ) {
   const { slug } = await props.params;
-  const template = await getCatalogTemplate(slug).catch(() => null);
+  const template = await getCatalogTemplate(slug, await getLocale()).catch(
+    () => null,
+  );
   const t = await getTranslations("templates");
   return { title: template ? template.name : t("template") };
 }
@@ -51,15 +53,16 @@ export async function generateMetadata(
 export default async function TemplatePage(
   props: PageProps<"/[team]/templates/[slug]">,
 ) {
-  const [{ slug }, searchParams] = await Promise.all([
+  const [{ slug }, searchParams, locale] = await Promise.all([
     props.params,
     props.searchParams,
+    getLocale(),
   ]);
 
   const [placement, canDeploy, template] = await Promise.all([
     resolveOverviewPlacement(placementFromSearchParams(searchParams)),
     hasCapability("create_apps"),
-    getCatalogTemplate(slug).catch(() => null),
+    getCatalogTemplate(slug, locale).catch(() => null),
   ]);
   const tr = await getTranslations("templates");
 
@@ -89,8 +92,8 @@ export default async function TemplatePage(
   const manyVariants = template.variants.length > 1;
 
   const [catalog, f] = await Promise.all([
-    listCatalog().catch(() => []),
-    getFormatter().then(async (format) => formats(format, await getLocale())),
+    listCatalog(locale).catch(() => []),
+    getFormatter().then((format) => formats(format, locale)),
   ]);
   const category = variant.category;
   const related = pickRelated(
@@ -115,6 +118,10 @@ export default async function TemplatePage(
     variant: variant.slug,
   });
   const aurora = auroraProps(variant.accent);
+  const { github, website } = variant.links;
+  const docs = variant.links.docs?.find(
+    (url) => url !== github && url !== website,
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8">
@@ -175,12 +182,16 @@ export default async function TemplatePage(
             <Fact label={tr("details.developedBy")}>
               <span>{variant.developedBy.label}</span>
             </Fact>
-            <Fact label={tr("details.updated")}>
-              <span>{f.timeAgo(variant.lastUpdate)}</span>
-            </Fact>
-            <Fact label={tr("details.added")}>
-              <span>{f.date(variant.createdAt)}</span>
-            </Fact>
+            {known(variant.lastUpdate) && (
+              <Fact label={tr("details.updated")}>
+                <span>{f.timeAgo(variant.lastUpdate)}</span>
+              </Fact>
+            )}
+            {known(variant.createdAt) && (
+              <Fact label={tr("details.added")}>
+                <span>{f.date(variant.createdAt)}</span>
+              </Fact>
+            )}
           </dl>
         </ScrollFade>
       </header>
@@ -205,12 +216,6 @@ export default async function TemplatePage(
                 label={variant.developedBy.label}
               />
             </Row>
-            <Row label={tr("details.submittedBy")}>
-              <ExternalLink
-                href={variant.submittedBy.url}
-                label={variant.submittedBy.label}
-              />
-            </Row>
             {variant.links.github && (
               <Row label={tr("details.sourceCode")}>
                 <ExternalLink
@@ -229,15 +234,15 @@ export default async function TemplatePage(
                 />
               </Row>
             )}
-            {variant.links.docs?.map((url) => (
-              <Row key={url} label={tr("details.documentation")}>
+            {docs && (
+              <Row label={tr("details.documentation")}>
                 <ExternalLink
-                  href={url}
-                  label={hostOf(url)}
+                  href={docs}
+                  label={hostOf(docs)}
                   icon={<BookOpen className="size-3.5" />}
                 />
               </Row>
-            ))}
+            )}
           </dl>
         </section>
       </div>
@@ -310,6 +315,9 @@ function categoryHref(placement: OverviewPlacement | null, slug: string) {
   params.set("category", slug);
   return `${path}?${params}`;
 }
+
+// The catalog writes an unknown date as the Unix epoch.
+const known = (date: string) => Date.parse(date) > 0;
 
 function hostOf(url: string): string {
   try {

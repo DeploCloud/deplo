@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { toStoreTemplate } from "@/components/templates/store-template";
@@ -25,7 +25,7 @@ export default async function TemplatesPage(
   ]);
 
   const [templates, storefront] = await Promise.all([
-    listCatalog().catch(() => null),
+    getLocale().then((locale) => listCatalog(locale).catch(() => null)),
     getStorefront(),
   ]);
   const t = await getTranslations("templates");

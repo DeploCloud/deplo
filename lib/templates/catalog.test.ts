@@ -4,13 +4,15 @@ import assert from "node:assert/strict";
 import { getCatalogTemplate, getStorefront, listCatalog } from "./catalog";
 import { DEFAULT_STOREFRONT } from "./storefront-default";
 
-const HELD = ["catalog", "storefront"].map((n) =>
+const HELD = ["catalog.en", "catalog.it", "storefront"].map((n) =>
   Symbol.for(`deplo.templates.${n}`),
 );
 const STALE = 5 * 60_000;
 const realFetch = globalThis.fetch;
 
 let asked: string[] = [];
+let locales: (string | null)[] = [];
+let refuseLocale = false;
 let names: string[] = [];
 let down = false;
 let storefront: unknown = null;
@@ -33,7 +35,6 @@ const template = (slug: string) => ({
         description: "Blogs, sites and the tools around them.",
       },
       developedBy: { label: "Acme", url: "https://example.com" },
-      submittedBy: { label: "Acme", url: "https://example.com" },
       links: { website: "https://example.com" },
       lastUpdate: "2026-01-01T00:00:00.000Z",
       createdAt: "2026-01-01T00:00:00.000Z",
@@ -71,6 +72,8 @@ const slugs = async () => (await listCatalog()).map((t) => t.slug);
 beforeEach(() => {
   forget();
   asked = [];
+  locales = [];
+  refuseLocale = false;
   names = ["one"];
   down = false;
   storefront = null;
@@ -79,6 +82,12 @@ beforeEach(() => {
   globalThis.fetch = (async (input: string) => {
     const url = new URL(input);
     asked.push(url.pathname);
+    locales.push(url.searchParams.get("locale"));
+    if (refuseLocale && url.searchParams.has("locale"))
+      return Response.json(
+        { error: "Unknown query parameters: locale." },
+        { status: 400 },
+      );
     return down
       ? new Response("down", { status: 503 })
       : Response.json(answer(url));
@@ -144,4 +153,20 @@ test("a listed template is answered from memory, a newer one is asked for", asyn
   assert.deepEqual(asked, []);
   assert.equal((await getCatalogTemplate("brand-new"))?.slug, "brand-new");
   assert.deepEqual(asked, ["/templates/brand-new"]);
+});
+
+test("each language is read and held on its own, English without asking for it", async () => {
+  await listCatalog("it");
+  await listCatalog();
+  await listCatalog("it");
+  assert.deepEqual(locales, ["it", null]);
+});
+
+test("a service older than its translations is read in English", async () => {
+  refuseLocale = true;
+  assert.deepEqual(
+    (await listCatalog("it")).map((t) => t.slug),
+    ["one"],
+  );
+  assert.deepEqual(locales, ["it", null]);
 });
