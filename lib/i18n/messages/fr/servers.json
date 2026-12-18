@@ -362,7 +362,9 @@
     },
     "role": {
       "title": "Type de serveur",
-      "info": "Un serveur qui ne fait que des builds compile pour les Apps de vos autres serveurs, qui peuvent ainsi rester petits."
+      "info": "Un serveur qui ne fait que des builds compile pour les Apps de vos autres serveurs, qui peuvent ainsi rester petits.",
+      "confirmTitle": "Changer le type de serveur ?",
+      "stuckTitle": "Impossible de changer le type de serveur"
     },
     "concurrency": {
       "title": "Deploys simultanés",

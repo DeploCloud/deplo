@@ -362,7 +362,9 @@
     },
     "role": {
       "title": "Server type",
-      "info": "A server that only builds compiles for apps on your other servers, so those can stay small."
+      "info": "A server that only builds compiles for apps on your other servers, so those can stay small.",
+      "confirmTitle": "Change the server type?",
+      "stuckTitle": "Can't change the server type"
     },
     "concurrency": {
       "title": "Deploys at once",

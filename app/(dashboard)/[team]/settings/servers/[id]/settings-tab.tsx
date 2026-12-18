@@ -10,11 +10,20 @@ import {
   RefreshCw,
   Shapes,
   Tag,
+  TriangleAlert,
   Users,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -117,7 +126,14 @@ export function SettingsTab({
   ) => setDraft((d) => ({ ...d, [key]: value }));
   const changes = settingsChanges(saved, draft);
 
-  const stuckOnStorage = server.role === "storage" && !server.dockerVersion;
+  const [askedRole, setAskedRole] = React.useState<ServerRole>(server.role);
+  const [asking, setAsking] = React.useState(false);
+  function pickRole(role: ServerRole) {
+    if (role === draft.role) return;
+    if (!roleWarning(server, role)) return set("role", role);
+    setAskedRole(role);
+    setAsking(true);
+  }
 
   function write(change: SettingsChange) {
     const id = server.id;
@@ -273,15 +289,18 @@ export function SettingsTab({
         >
           <ServerRoleOptions
             value={draft.role}
-            onChange={(role) => set("role", role)}
-            disabled={(role) =>
-              pending || (stuckOnStorage && role !== "storage")
-            }
+            onChange={pickRole}
+            disabled={() => pending}
           />
-          <RoleWarnings
+          <RoleWarningDialog
             server={server}
-            role={draft.role}
-            stuck={stuckOnStorage}
+            role={askedRole}
+            open={asking}
+            onClose={() => setAsking(false)}
+            onContinue={() => {
+              set("role", askedRole);
+              setAsking(false);
+            }}
           />
         </SettingItem>
       </Section>
@@ -444,24 +463,59 @@ function Section({
   );
 }
 
-function RoleWarnings({
+function roleWarning(server: ServerSummary, role: ServerRole) {
+  if (server.role === "storage" && !server.dockerVersion)
+    return role === "storage" ? null : "noDocker";
+  if (role !== "everything" && server.role === "everything") return "moveFirst";
+  if (role === "everything" && server.role === "build") return "noProxy";
+  return null;
+}
+
+function RoleWarningDialog({
   server,
   role,
-  stuck,
+  open,
+  onClose,
+  onContinue,
 }: {
   server: ServerSummary;
   role: ServerRole;
-  stuck: boolean;
+  open: boolean;
+  onClose: () => void;
+  onContinue: () => void;
 }) {
-  const t = useTranslations("servers.settings.warnings");
-  const warning = stuck
-    ? t("noDocker")
-    : role !== "everything" && server.role === "everything"
-      ? t("moveFirst")
-      : role === "everything" && server.role === "build"
-        ? t("noProxy")
-        : null;
-  return warning ? <Badge variant="warning">{warning}</Badge> : null;
+  const t = useTranslations("servers.settings");
+  const tc = useTranslations("common");
+  const warning = roleWarning(server, role);
+  // noDocker: only reinstalling the server agent changes it, so there is nothing to continue to.
+  const blocked = warning === "noDocker";
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-balance">
+            <TriangleAlert className="size-4 shrink-0 text-warning" />
+            {t(blocked ? "role.stuckTitle" : "role.confirmTitle")}
+          </DialogTitle>
+          <DialogDescription className="text-balance">
+            {warning && t(`warnings.${warning}`)}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          {blocked ? (
+            <Button onClick={onClose}>{tc("close")}</Button>
+          ) : (
+            <>
+              <Button variant="outline" onClick={onClose}>
+                {tc("cancel")}
+              </Button>
+              <Button onClick={onContinue}>{tc("continue")}</Button>
+            </>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 function useAddressChoices(serverId: string, enabled: boolean) {

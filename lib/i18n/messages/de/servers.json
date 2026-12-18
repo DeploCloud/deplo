@@ -362,7 +362,9 @@
     },
     "role": {
       "title": "Servertyp",
-      "info": "Ein reiner Build-Server kompiliert für Apps auf deinen anderen Servern, damit die klein bleiben können."
+      "info": "Ein reiner Build-Server kompiliert für Apps auf deinen anderen Servern, damit die klein bleiben können.",
+      "confirmTitle": "Servertyp ändern?",
+      "stuckTitle": "Der Servertyp lässt sich nicht ändern"
     },
     "concurrency": {
       "title": "Gleichzeitige Deployments",

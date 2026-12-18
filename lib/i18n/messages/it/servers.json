@@ -362,7 +362,9 @@
     },
     "role": {
       "title": "Tipo di server",
-      "info": "Un server che fa solo build compila per le App sugli altri server, così quelli possono restare piccoli."
+      "info": "Un server che fa solo build compila per le App sugli altri server, così quelli possono restare piccoli.",
+      "confirmTitle": "Cambiare il tipo di server?",
+      "stuckTitle": "Non puoi cambiare il tipo di server"
     },
     "concurrency": {
       "title": "Deploy contemporanei",
