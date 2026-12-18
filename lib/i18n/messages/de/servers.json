@@ -364,7 +364,8 @@
       "title": "Servertyp",
       "info": "Ein reiner Build-Server kompiliert für Apps auf deinen anderen Servern, damit die klein bleiben können.",
       "confirmTitle": "Servertyp ändern?",
-      "stuckTitle": "Der Servertyp lässt sich nicht ändern"
+      "stuckTitle": "Der Servertyp lässt sich nicht ändern",
+      "confirm": "Typ ändern"
     },
     "concurrency": {
       "title": "Gleichzeitige Deployments",
@@ -392,9 +393,9 @@
       "fromAgent": "Vom Server-Agent gelesen"
     },
     "warnings": {
-      "noDocker": "Dieser Server wurde ohne Docker installiert und kann daher nur Backups halten. Führe den Installationsbefehl auf dem Host erneut aus, um das zu ändern.",
-      "moveFirst": "Apps und Datenbanken müssen zuerst von diesem Server verschoben werden.",
-      "noProxy": "Dieser Server hat keinen Proxy, seine Apps laufen also, sind über ihre Domains aber nicht erreichbar. Führe den Installationsbefehl auf dem Host erneut aus, um einen hinzuzufügen."
+      "noDocker": "Dieser Server wurde ohne Docker installiert und kann daher nur Backups halten. Führe den Installationsbefehl erneut aus, um das zu ändern.",
+      "inUse": "Hier laufen noch {apps, plural, one {# App} other {# Apps}} und {databases, plural, one {# Datenbank} other {# Datenbanken}}. Verschiebe sie zuerst auf einen anderen Server.",
+      "noProxy": "Seine Apps laufen, aber ihre Domains antworten erst, wenn du den Installationsbefehl erneut ausführst."
     }
   },
   "overview": {

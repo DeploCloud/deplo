@@ -52,6 +52,7 @@ import {
 import {
   concurrencyValue,
   rebaseDraft,
+  roleWarning,
   settingsChanges,
   type AddressMode,
   type ServerSettings,
@@ -62,6 +63,7 @@ import { cn } from "@/lib/utils";
 import { HOST_INFO_FIELDS, type HostInfo, type Reading } from "./host-info";
 import { RemoveServerRow } from "./remove-server";
 import type { ServerSummary } from "./server-detail-tabs";
+import type { ServerWorkload } from "@/lib/data/servers/workloads";
 
 type Choices = {
   ipv4: string | null;
@@ -98,12 +100,16 @@ export function SettingsTab({
   accessTeamIds,
   reading,
   onReading,
+  workloads,
+  onSeeWorkloads,
 }: {
   server: ServerSummary;
   teams: TeamOption[];
   accessTeamIds: string[];
   reading: Reading | null;
   onReading: (reading: Reading) => void;
+  workloads: ServerWorkload[];
+  onSeeWorkloads: () => void;
 }) {
   const t = useTranslations("servers");
   const pending = useSaveBarSaving();
@@ -130,7 +136,8 @@ export function SettingsTab({
   const [asking, setAsking] = React.useState(false);
   function pickRole(role: ServerRole) {
     if (role === draft.role) return;
-    if (!roleWarning(server, role)) return set("role", role);
+    if (!roleWarning(server, role, workloads.length > 0))
+      return set("role", role);
     setAskedRole(role);
     setAsking(true);
   }
@@ -295,11 +302,16 @@ export function SettingsTab({
           <RoleWarningDialog
             server={server}
             role={askedRole}
+            workloads={workloads}
             open={asking}
             onClose={() => setAsking(false)}
             onContinue={() => {
               set("role", askedRole);
               setAsking(false);
+            }}
+            onSeeWorkloads={() => {
+              setAsking(false);
+              onSeeWorkloads();
             }}
           />
         </SettingItem>
@@ -463,54 +475,63 @@ function Section({
   );
 }
 
-function roleWarning(server: ServerSummary, role: ServerRole) {
-  if (server.role === "storage" && !server.dockerVersion)
-    return role === "storage" ? null : "noDocker";
-  if (role !== "everything" && server.role === "everything") return "moveFirst";
-  if (role === "everything" && server.role === "build") return "noProxy";
-  return null;
-}
-
 function RoleWarningDialog({
   server,
   role,
+  workloads,
   open,
   onClose,
   onContinue,
+  onSeeWorkloads,
 }: {
   server: ServerSummary;
   role: ServerRole;
+  workloads: ServerWorkload[];
   open: boolean;
   onClose: () => void;
   onContinue: () => void;
+  onSeeWorkloads: () => void;
 }) {
-  const t = useTranslations("servers.settings");
+  const t = useTranslations("servers");
   const tc = useTranslations("common");
-  const warning = roleWarning(server, role);
-  // noDocker: only reinstalling the server agent changes it, so there is nothing to continue to.
-  const blocked = warning === "noDocker";
+  const warning = roleWarning(server, role, workloads.length > 0);
+  const apps = workloads.filter((w) => w.kind === "app").length;
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-balance">
             <TriangleAlert className="size-4 shrink-0 text-warning" />
-            {t(blocked ? "role.stuckTitle" : "role.confirmTitle")}
+            {warning === "noProxy"
+              ? t("settings.role.confirmTitle")
+              : t("settings.role.stuckTitle")}
           </DialogTitle>
           <DialogDescription className="text-balance">
-            {warning && t(`warnings.${warning}`)}
+            {warning === "inUse"
+              ? t("settings.warnings.inUse", {
+                  apps,
+                  databases: workloads.length - apps,
+                })
+              : warning && t(`settings.warnings.${warning}`)}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          {blocked ? (
-            <Button onClick={onClose}>{tc("close")}</Button>
-          ) : (
+          {warning === "noProxy" ? (
             <>
               <Button variant="outline" onClick={onClose}>
                 {tc("cancel")}
               </Button>
-              <Button onClick={onContinue}>{tc("continue")}</Button>
+              <Button onClick={onContinue}>{t("settings.role.confirm")}</Button>
             </>
+          ) : warning === "inUse" ? (
+            <>
+              <Button variant="outline" onClick={onClose}>
+                {tc("close")}
+              </Button>
+              <Button onClick={onSeeWorkloads}>{t("overview.seeAll")}</Button>
+            </>
+          ) : (
+            <Button onClick={onClose}>{tc("close")}</Button>
           )}
         </DialogFooter>
       </DialogContent>

@@ -364,7 +364,8 @@
       "title": "Type de serveur",
       "info": "Un serveur qui ne fait que des builds compile pour les Apps de vos autres serveurs, qui peuvent ainsi rester petits.",
       "confirmTitle": "Changer le type de serveur ?",
-      "stuckTitle": "Impossible de changer le type de serveur"
+      "stuckTitle": "Impossible de changer le type de serveur",
+      "confirm": "Changer de type"
     },
     "concurrency": {
       "title": "Deploys simultanés",
@@ -392,9 +393,9 @@
       "fromAgent": "Lu depuis l'agent du serveur"
     },
     "warnings": {
-      "noDocker": "Ce serveur a été installé sans Docker, il ne peut donc contenir que des sauvegardes. Relancez la commande d'installation sur l'hôte pour changer cela.",
-      "moveFirst": "Les Apps et bases de données doivent d'abord être déplacées hors de ce serveur.",
-      "noProxy": "Ce serveur n'a pas de proxy, donc ses Apps tournent mais restent injoignables sur leurs domaines. Relancez la commande d'installation sur l'hôte pour en ajouter un."
+      "noDocker": "Ce serveur a été installé sans Docker, il ne peut donc contenir que des sauvegardes. Relancez la commande d'installation pour changer cela.",
+      "inUse": "{apps, plural, one {# App} other {# Apps}} et {databases, plural, one {# base de données} other {# bases de données}} tournent encore ici. Déplacez-les d'abord vers un autre serveur.",
+      "noProxy": "Ses Apps tourneront, mais leurs domaines ne répondront pas tant que vous n'aurez pas relancé la commande d'installation."
     }
   },
   "overview": {

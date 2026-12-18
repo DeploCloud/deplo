@@ -364,7 +364,8 @@
       "title": "Server type",
       "info": "A server that only builds compiles for apps on your other servers, so those can stay small.",
       "confirmTitle": "Change the server type?",
-      "stuckTitle": "Can't change the server type"
+      "stuckTitle": "Can't change the server type",
+      "confirm": "Change type"
     },
     "concurrency": {
       "title": "Deploys at once",
@@ -392,9 +393,9 @@
       "fromAgent": "Read from the server agent"
     },
     "warnings": {
-      "noDocker": "This server was installed without Docker, so it can only hold backups. Re-run the install command on the host to change that.",
-      "moveFirst": "Apps and databases have to be moved off this server first.",
-      "noProxy": "This server has no proxy, so its apps run but stay unreachable on their domains. Re-run the install command on the host to add one."
+      "noDocker": "This server was installed without Docker, so it can only hold backups. Re-run the install command to change that.",
+      "inUse": "{apps, plural, one {# app} other {# apps}} and {databases, plural, one {# database} other {# databases}} still run here. Move them to another server first.",
+      "noProxy": "Its apps will run, but their domains won't open until you re-run the install command."
     }
   },
   "overview": {

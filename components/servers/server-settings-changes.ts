@@ -72,3 +72,18 @@ export function rebaseDraft(
       out[key] = after[key];
   return out as ServerSettings;
 }
+
+/** Why picking `role` needs a word first, or null when it can simply be picked. */
+export function roleWarning(
+  server: { role: ServerRole; dockerVersion: string },
+  role: ServerRole,
+  inUse: boolean,
+): "noDocker" | "inUse" | "noProxy" | null {
+  if (server.role === "storage" && !server.dockerVersion)
+    return role === "storage" ? null : "noDocker";
+  // setServerRole refuses a server that still runs apps or databases.
+  if (role !== "everything" && server.role === "everything")
+    return inUse ? "inUse" : null;
+  if (role === "everything" && server.role === "build") return "noProxy";
+  return null;
+}

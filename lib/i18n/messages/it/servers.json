@@ -364,7 +364,8 @@
       "title": "Tipo di server",
       "info": "Un server che fa solo build compila per le App sugli altri server, così quelli possono restare piccoli.",
       "confirmTitle": "Cambiare il tipo di server?",
-      "stuckTitle": "Non puoi cambiare il tipo di server"
+      "stuckTitle": "Non puoi cambiare il tipo di server",
+      "confirm": "Cambia tipo"
     },
     "concurrency": {
       "title": "Deploy contemporanei",
@@ -392,9 +393,9 @@
       "fromAgent": "Letto dall'agente del server"
     },
     "warnings": {
-      "noDocker": "Questo server è stato installato senza Docker, quindi può solo contenere backup. Riesegui il comando di installazione sull'host per cambiarlo.",
-      "moveFirst": "Prima devi spostare App e database da questo server.",
-      "noProxy": "Questo server non ha un proxy, quindi le sue App girano ma restano irraggiungibili sui loro domini. Riesegui il comando di installazione sull'host per aggiungerne uno."
+      "noDocker": "Questo server è stato installato senza Docker, quindi può solo contenere backup. Riesegui il comando di installazione per cambiarlo.",
+      "inUse": "Qui girano ancora {apps, plural, one {# App} other {# App}} e {databases, plural, one {# database} other {# database}}. Prima spostali su un altro server.",
+      "noProxy": "Le sue App gireranno, ma i loro domini non risponderanno finché non riesegui il comando di installazione."
     }
   },
   "overview": {
