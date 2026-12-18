@@ -7,8 +7,8 @@ import {
   Clock,
   Gauge,
   Globe,
-  Hammer,
   RefreshCw,
+  Shapes,
   Tag,
   Users,
 } from "lucide-react";
@@ -37,7 +37,7 @@ import {
 } from "@/components/servers/server-team-access";
 import { TimezonePicker } from "@/components/servers/timezone-picker";
 import {
-  SERVER_ROLES,
+  ServerRoleOptions,
   type ServerRole,
 } from "@/components/servers/server-role-options";
 import {
@@ -266,36 +266,18 @@ export function SettingsTab({
         </SettingItem>
         <SettingItem
           changed={changes.includes("role")}
-          icon={Hammer}
+          icon={Shapes}
           title={t("settings.role.title")}
           info={t("settings.role.info")}
           docs="build.serversHowItWorks"
-          control={
-            <Select
-              value={draft.role}
-              onValueChange={(v) => set("role", v as ServerRole)}
-              disabled={pending}
-            >
-              <SelectTrigger
-                className="w-56"
-                aria-label={t("settings.role.title")}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SERVER_ROLES.map((role) => (
-                  <SelectItem
-                    key={role.id}
-                    value={role.id}
-                    disabled={stuckOnStorage && role.id !== "storage"}
-                  >
-                    {t(`roles.${role.id}.title`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          }
         >
+          <ServerRoleOptions
+            value={draft.role}
+            onChange={(role) => set("role", role)}
+            disabled={(role) =>
+              pending || (stuckOnStorage && role !== "storage")
+            }
+          />
           <RoleWarnings
             server={server}
             role={draft.role}
