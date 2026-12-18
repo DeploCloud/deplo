@@ -55,6 +55,7 @@ import {
   undoRunnerFixture,
 } from "./runner-test-helpers";
 import { schedulesPaused } from "./schedules";
+import { packDepx } from "../../extensions/depx-test-helpers";
 import { moveBanner, moveStatus } from "./target-status";
 import {
   MOVE_CODE,
@@ -423,5 +424,31 @@ test("a teardown an earlier cancelled move queued never removes what this one de
   assert.deepEqual(
     (await db.select().from(pendingTeardowns)).map((t) => t.deployKey),
     ["other"],
+  );
+});
+
+test("an installed extension's files come across with its row", async () => {
+  setAfterRestore(async () => {
+    await pg.exec(`insert into extension_installations
+      (id, slug, version, manifest, installed_at)
+      values ('ext_up', 'uptime', '1.0.0', '{}', now()),
+        ('ext_gone', 'gone', '1.0.0', '{}', now());
+      update extension_installations set status = 'removed', removed_at = now()
+        where id = 'ext_gone';`);
+  });
+  old.data["extension:ext_up"] = packDepx();
+  const id = await startedMove();
+
+  assert.equal((await moveStatus(id))?.state, "done");
+  const dir = join(process.env.DEPLO_DATA_DIR!, "extensions", "ext_up");
+  assert.equal(
+    JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")).slug,
+    "uptime",
+  );
+  assert.ok(readFileSync(join(dir, "package.depx")).length > 0);
+  assert.deepEqual(
+    stepsCalled(old).filter((s) => s.startsWith("extension")),
+    ["extension:ext_up"],
+    "a removed extension is not asked for",
   );
 });

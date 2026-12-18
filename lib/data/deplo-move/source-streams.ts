@@ -1,17 +1,20 @@
 import "server-only";
 
 import { createReadStream } from "node:fs";
+import { join } from "node:path";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
+import { extensionInstallations } from "../../db/schema/control-plane/extensions";
 import type {
   MoveHostPathRequest,
   MoveImageRequest,
   MoveVolumeRequest,
   WorkloadRef,
 } from "../../deplo-move/protocol";
+import { PACKAGE_FILE, installationDir } from "../../extensions/files";
 import { connectAgent } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
@@ -164,5 +167,31 @@ export async function moveUpload(
     chunks: holdingLease(row.id, w.ref, file as AsyncIterable<Buffer>),
     close: () => file.destroy(),
     filename: archive.filename,
+  };
+}
+
+// Not a workload: no lease, and the file is on this panel's own disk.
+export async function moveExtension(
+  caller: MoveCaller,
+  id: string,
+): Promise<MoveDataStream> {
+  requireCopying(await auth(caller));
+  const [row] = id
+    ? await getDb()
+        .select({ id: extensionInstallations.id })
+        .from(extensionInstallations)
+        .where(
+          and(
+            eq(extensionInstallations.id, id),
+            ne(extensionInstallations.status, "removed"),
+          ),
+        )
+        .limit(1)
+    : [];
+  if (!row) throw notOwned(`No extension is installed as ${id || "that"}.`);
+  const file = createReadStream(join(installationDir(row.id), PACKAGE_FILE));
+  return {
+    chunks: file as AsyncIterable<Buffer>,
+    close: () => file.destroy(),
   };
 }

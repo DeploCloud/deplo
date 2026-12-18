@@ -171,7 +171,7 @@ export async function resetRunnerFixture(
   await pg.exec(`truncate table deplo_moves, deplo_move_servers,
     deplo_move_workloads, servers, apps, databases, deployments, activities,
     registration_links, membership_capabilities, memberships, users, teams,
-    instance_settings, pending_teardowns, migration_runs
+    instance_settings, pending_teardowns, migration_runs, extension_installations
     restart identity cascade;`);
   await seedIdentity(db, {
     teams: [{ id: TEAM_A, slug: "alpha" }],
