@@ -4,7 +4,7 @@ import { and, asc, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { appBasicAuthUsers as basicAuthTable } from "../db/schema/control-plane/domains";
-import { getCurrentUser } from "../auth/current-user";
+import { getCurrentUser, actorName } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
 import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
@@ -209,7 +209,7 @@ export async function updateBasicAuthUserPassword(
 }
 
 export async function removeBasicAuthUser(id: string): Promise<string> {
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const [existing] = await getDb()
     .select()
     .from(basicAuthTable)
@@ -226,7 +226,7 @@ export async function removeBasicAuthUser(id: string): Promise<string> {
   await recordActivity(
     "domain",
     activityText("domains.basicAuthRemoved", { name: existing.username }),
-    user.name,
+    actor,
     existing.appId,
   );
   return existing.appId;

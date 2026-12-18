@@ -7,7 +7,7 @@ import {
   apps as appsTable,
   appVolumes as appVolumesTable,
 } from "../../db/schema/control-plane/apps";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireMountHostVolumes } from "../../membership";
 import { composeServiceNames } from "../../deploy/compose-stack/compose-read";
@@ -227,7 +227,7 @@ export async function setAppVolumes(
   if (volumes.some((v) => v.type === "host")) {
     await requireMountHostVolumes();
   }
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await getDb().transaction(async (tx) => {
     const p = await loadAppGraph(id, tx);
     if (!p || p.teamId !== membership.teamId) throw userError("apps.notFound");
@@ -247,5 +247,5 @@ export async function setAppVolumes(
       .set({ updatedAt: nowIso() })
       .where(eq(appsTable.id, id));
   });
-  await recordActivity("app", activityText("apps.volumes"), user.name, id);
+  await recordActivity("app", activityText("apps.volumes"), actor, id);
 }

@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { assembleDatabase } from "../backup-rows";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { connectedAppsLabel, markLinkedAppsPending } from "../database-links";
@@ -24,7 +24,7 @@ export async function moveDatabaseToEnvironment(
   environmentId: string | null,
 ): Promise<void> {
   const { teamId } = await requireCapability("configure_databases");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const cur = await requireDatabase(id, teamId);
   const env = environmentId
     ? await environmentInTeam(environmentId, teamId)
@@ -62,7 +62,7 @@ export async function moveDatabaseToEnvironment(
     env
       ? `Moved ${cur.name} to another environment`
       : `Moved ${cur.name} out of its environment`,
-    user.name,
+    actor,
     null,
     teamId,
   );

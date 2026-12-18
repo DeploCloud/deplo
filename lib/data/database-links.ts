@@ -22,7 +22,7 @@ import {
   environments as environmentsTable,
   projects as projectsTable,
 } from "../db/schema/control-plane/projects";
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import {
   decryptSecretOrThrow,
   encryptSecret,
@@ -417,11 +417,11 @@ export async function connectDatabase(input: {
       );
   });
   await markPendingChanges([input.appId]);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "env",
     `Connected ${db.name} to ${app.name} as ${key}`,
-    user.name,
+    actor,
     input.appId,
     teamId,
     null,
@@ -472,11 +472,11 @@ async function unlinkVars(appId: string, vars: EnvVar[]): Promise<void> {
         })
         .where(and(eq(envVarsTable.id, v.id), eq(envVarsTable.appId, appId)));
   });
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "env",
     `${vars.map((v) => v.key).join(", ")} no longer ${vars.length === 1 ? "follows" : "follow"} ${db?.name ?? "its database"}`,
-    user.name,
+    actor,
     appId,
     teamId,
     null,

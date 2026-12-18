@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import { getDb } from "../db/client";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { nowIso } from "../ids";
@@ -226,8 +226,8 @@ export async function readAutoUpdateStatus(
 
 async function actor() {
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  return { teamId, name: user.name };
+  const actor = await actorName();
+  return { teamId, name: actor };
 }
 
 export async function setAutoUpdates(input: {

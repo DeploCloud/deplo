@@ -6,7 +6,7 @@ import { assertServerAccessibleTx } from "../servers/team-access";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { databaseToRow } from "../backup-rows";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireCapability, canExposePorts } from "../../membership";
 import { recordActivity } from "../activity";
@@ -71,7 +71,7 @@ export async function createDatabase(
   if (!opts.imported && RETIRED_DATABASE_TYPES.has(input.type))
     throw userError("databases.clickhouseTemplate");
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const name = cleanDatabaseName(input.name);
   const slug = databaseSlug(name);
   if (!/^[A-Za-z0-9._-]+$/.test(input.version))
@@ -207,7 +207,7 @@ export async function createDatabase(
   await recordActivity(
     "database",
     `Created database ${name} (${input.type})`,
-    user.name,
+    actor,
     null,
     teamId,
     null,

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { startDeployment } from "../../deploy/build/deploy-start";
 import { rerouteApp } from "../../deploy/build/reroute";
@@ -39,7 +39,7 @@ export async function setAppStatus(
 
 export async function stopApp(id: string): Promise<void> {
   const { membership } = await requireAppCapability(id, "control_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
@@ -49,7 +49,7 @@ export async function stopApp(id: string): Promise<void> {
   await recordActivity(
     "app",
     activityText("apps.stopping", { app: project.name }),
-    user.name,
+    actor,
     id,
   );
   try {
@@ -66,7 +66,7 @@ export async function stopApp(id: string): Promise<void> {
 
 export async function startApp(id: string): Promise<void> {
   const { membership } = await requireAppCapability(id, "control_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
@@ -99,7 +99,7 @@ export async function startApp(id: string): Promise<void> {
   await recordActivity(
     "app",
     activityText("apps.started", { app: project.name }),
-    user.name,
+    actor,
     id,
   );
 }
@@ -114,12 +114,12 @@ const REBUILD_MESSAGE: Record<DeploySource, string> = {
 
 export async function rebuildApp(id: string): Promise<void> {
   const { membership } = await requireAppCapability(id, "deploy_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const source = await appSourceInTeam(id, membership.teamId);
   if (!source) throw userError("apps.notFound");
   await startDeployment(id, {
     environment: "production",
-    creator: user.name,
+    creator: actor,
     commitMessage: REBUILD_MESSAGE[source],
     forceRecreate: true,
   });

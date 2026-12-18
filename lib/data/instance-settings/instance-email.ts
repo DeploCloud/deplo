@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { getCurrentUser } from "../../auth/current-user";
+import { getCurrentUser, actorName } from "../../auth/current-user";
 import { decryptSecretOrThrow, encryptSecret } from "../../crypto";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
@@ -77,7 +77,7 @@ export async function updateInstanceEmail(
 ): Promise<InstanceEmail> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const prev = await readRow();
   const provider = asProvider(input.provider);
   const smtp = provider === "smtp";
@@ -119,7 +119,7 @@ export async function updateInstanceEmail(
           provider: provider === "smtp" ? "SMTP" : "Resend",
         })
       : activityText("instance.emailOff"),
-    user.name,
+    actor,
     null,
     teamId,
   );

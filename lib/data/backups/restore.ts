@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
 import { assembleBackupRun } from "../backup-rows";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
@@ -24,7 +24,7 @@ import { userError } from "../../i18n/user-error";
 export async function restoreBackup(runId: string): Promise<void> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const runRows = await getDb()
     .select()
@@ -106,7 +106,7 @@ export async function restoreBackup(runId: string): Promise<void> {
     failure
       ? `Restore of ${target.label} failed: ${failure}`
       : `Restored ${target.label} from a backup`,
-    user.name,
+    actor,
     target.appId,
     teamId,
     null,

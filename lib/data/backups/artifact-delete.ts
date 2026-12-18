@@ -5,7 +5,7 @@ import { and, count, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
 import { assembleBackupRun } from "../backup-rows";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import {
   requireActiveTeamId,
   requireCapability,
@@ -38,7 +38,7 @@ import { userError } from "../../i18n/user-error";
 export async function deleteBackupRun(runId: string): Promise<void> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const runRows = await getDb()
     .select()
@@ -82,7 +82,7 @@ export async function deleteBackupRun(runId: string): Promise<void> {
     run.sizeBytes
       ? `Deleted a ${formatBytes(run.sizeBytes)} backup of ${target.label}`
       : `Deleted a backup of ${target.label}`,
-    user.name,
+    actor,
     run.appId,
     teamId,
     null,

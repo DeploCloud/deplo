@@ -7,7 +7,7 @@ import {
   apps as appsTable,
   appPorts as appPortsTable,
 } from "../../db/schema/control-plane/apps";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireExposePorts } from "../../membership";
 import {
@@ -63,7 +63,7 @@ export async function setAppPorts(
 
   // A published port is reachable past the proxy and every gate it applies, so it takes its own grant.
   if (ports.length > 0) await requireExposePorts();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const validated = validatePorts(ports);
 
   const [app] = await getDb()
@@ -89,5 +89,5 @@ export async function setAppPorts(
       .set({ pendingChangesAt: nowIso(), updatedAt: nowIso() })
       .where(eq(appsTable.id, id));
   });
-  await recordActivity("app", activityText("apps.ports"), user.name, id);
+  await recordActivity("app", activityText("apps.ports"), actor, id);
 }

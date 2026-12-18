@@ -10,7 +10,7 @@ import {
 import { serverToRow } from "../infra-rows";
 import { sourceAgentReachable } from "../agent-reach";
 import { isDeploHostServer, isThisMachineAddress } from "../../deploy/domains";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { newId, nowIso } from "../../ids";
 import { bootstrapBaseUrl } from "./panel-address";
@@ -51,7 +51,7 @@ export async function addServer(
 ): Promise<AddServerResult> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const importOnly = input.importOnly ?? false;
   let host = "";
   if (!importOnly && input.host?.trim())
@@ -126,7 +126,7 @@ export async function addServer(
   await recordActivity(
     "server",
     `Added server ${server.name}`,
-    user.name,
+    actor,
     null,
     teamId,
   );

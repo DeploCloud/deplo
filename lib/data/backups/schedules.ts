@@ -8,7 +8,6 @@ import {
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
 import { assembleBackup, backupToRow } from "../backup-rows";
-import { getCurrentUser } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import {
   reachesWholeTeam,
@@ -157,7 +156,7 @@ export async function createBackup(input: {
       ? await requireAppCapability(input.appId, "manage_backups")
       : await requireCapability("manage_backups");
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (!input.name.trim()) throw userError("backups.nameRequired");
   if (!input.destinationId) throw userError("backups.destinationRequired");
   const schedule = normalizeSchedule(
@@ -201,7 +200,7 @@ export async function createBackup(input: {
   await recordActivity(
     "backup",
     `Created backup schedule ${b.name}`,
-    user.name,
+    actor,
     b.appId,
     teamId,
     null,
@@ -247,7 +246,7 @@ export async function updateBackup(
 ): Promise<BackupDTO> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (!input.name.trim()) throw userError("backups.nameRequired");
   if (!input.destinationId) throw userError("backups.destinationRequired");
   const schedule = normalizeSchedule(input.schedule, id);
@@ -276,7 +275,7 @@ export async function updateBackup(
   await recordActivity(
     "backup",
     `Updated backup schedule ${b.name}`,
-    user.name,
+    actor,
     b.appId,
     teamId,
     null,

@@ -12,7 +12,7 @@ import {
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
 import { assembleBackupRun, backupRunToRow } from "../backup-rows";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
@@ -504,7 +504,7 @@ export async function cancelBackupsOfDeleted(targetId: string): Promise<void> {
 export async function cancelBackupRun(runId: string): Promise<boolean> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const runRows = await getDb()
     .select()
@@ -521,7 +521,7 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
     .update(backupRunsTable)
     .set({
       status: "canceled",
-      error: `Canceled by ${user.name}`,
+      error: `Canceled by ${actor}`,
       finishedAt: nowIso(),
     })
     .where(
@@ -545,7 +545,7 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
   await recordActivity(
     "backup",
     `Canceled a running backup of ${target.label}`,
-    user.name,
+    actor,
     run.appId,
     teamId,
     null,

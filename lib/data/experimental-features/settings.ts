@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { nowIso } from "../../ids";
@@ -85,13 +85,13 @@ export async function setExperimentalFeatures(
       set: { experimentalFeaturesEnabled: enabled, updatedAt: now },
     });
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "instance",
     enabled
       ? "Turned on experimental features"
       : "Turned off experimental features",
-    user.name,
+    actor,
     null,
     teamId,
   );

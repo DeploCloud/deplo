@@ -5,7 +5,7 @@ import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireCapability, requireMembership } from "../../membership";
 import { publishAppChanged } from "../../graphql/pubsub";
@@ -24,7 +24,7 @@ export const IN_PROGRESS: Deployment["status"][] = ["queued", "building"];
 
 export async function cancelDeployment(id: string): Promise<boolean> {
   await requireMembership();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const dep = await loadDeployment(id);
   if (!dep) throw userError("deployments.notFound");
   await requireAppCapability(dep.appId, "deploy_apps");
@@ -47,7 +47,7 @@ export async function cancelDeployment(id: string): Promise<boolean> {
   await recordActivity(
     "deployment",
     activityText("deploy.buildStopped"),
-    user.name,
+    actor,
     dep.appId,
   );
   return true;
@@ -121,14 +121,14 @@ async function mayManageAppFolder(
 
 export async function deleteDeployments(ids: string[]): Promise<number> {
   const { membership } = await requireMembership();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const unique = [...new Set(ids)];
   if (unique.length === 0) return 0;
   const rows = await terminalDeploymentRows(membership.teamId, { ids: unique });
   if (rows.length === 0) return 0;
   for (const sid of new Set(rows.map((r) => r.appId)))
     await requireAppCapability(sid, "delete_apps");
-  return removeDeploymentRows(rows, membership.teamId, user.name);
+  return removeDeploymentRows(rows, membership.teamId, actor);
 }
 
 async function folderPermittedRows(
@@ -154,7 +154,7 @@ export async function deleteAllDeployments(
   const { membership } = appId
     ? await requireAppCapability(appId, "delete_apps")
     : await requireCapability("delete_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (appId) {
     const rows = await terminalDeploymentRows(membership.teamId, {
       appId,
@@ -162,7 +162,7 @@ export async function deleteAllDeployments(
       environment: environment ?? undefined,
       status: status ?? undefined,
     });
-    return removeDeploymentRows(rows, membership.teamId, user.name);
+    return removeDeploymentRows(rows, membership.teamId, actor);
   }
   const rows = await terminalDeploymentRows(membership.teamId, {
     serverId: serverId ?? undefined,
@@ -170,7 +170,7 @@ export async function deleteAllDeployments(
     status: status ?? undefined,
   });
   const permitted = await folderPermittedRows(rows, "delete_apps");
-  return removeDeploymentRows(permitted, membership.teamId, user.name);
+  return removeDeploymentRows(permitted, membership.teamId, actor);
 }
 
 async function inProgressDeploymentRows(
@@ -264,7 +264,7 @@ export async function cancelAllDeployments(
   const { membership } = appId
     ? await requireAppCapability(appId, "deploy_apps")
     : await requireCapability("deploy_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (appId) {
     const rows = await inProgressDeploymentRows(membership.teamId, {
       appId,
@@ -272,7 +272,7 @@ export async function cancelAllDeployments(
       environment: environment ?? undefined,
       status: status ?? undefined,
     });
-    return cancelDeploymentRows(rows, membership.teamId, user.name);
+    return cancelDeploymentRows(rows, membership.teamId, actor);
   }
   const rows = await inProgressDeploymentRows(membership.teamId, {
     serverId: serverId ?? undefined,
@@ -280,5 +280,5 @@ export async function cancelAllDeployments(
     status: status ?? undefined,
   });
   const permitted = await folderPermittedRows(rows, "deploy_apps");
-  return cancelDeploymentRows(permitted, membership.teamId, user.name);
+  return cancelDeploymentRows(permitted, membership.teamId, actor);
 }

@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, desc, eq } from "drizzle-orm";
 
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { registries as registriesTable } from "../db/schema/control-plane/integrations";
@@ -117,7 +117,7 @@ export async function addRegistry(input: {
   password: string;
 }): Promise<void> {
   const { membership } = await requireCapability("manage_registries");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const name = input.name.trim();
   if (!name) throw userError("registries.nameRequired");
   const registryUrl = (
@@ -155,7 +155,7 @@ export async function addRegistry(input: {
   await recordActivity(
     "integration",
     `Added registry ${name}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
   );
@@ -163,7 +163,7 @@ export async function addRegistry(input: {
 
 export async function deleteRegistry(id: string): Promise<void> {
   const { membership } = await requireCapability("manage_registries");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const rows = await getDb()
     .select({ name: registriesTable.name })
     .from(registriesTable)
@@ -187,7 +187,7 @@ export async function deleteRegistry(id: string): Promise<void> {
   await recordActivity(
     "integration",
     `Removed registry ${r.name}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
   );

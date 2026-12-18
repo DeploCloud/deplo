@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, inArray, isNull } from "drizzle-orm";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { getCurrentUser, actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { apps } from "../../db/schema/control-plane/apps";
 import {
@@ -164,7 +164,7 @@ export async function ignoreSecurityUpdate(
 
 export async function unignoreSecurityUpdate(t: IgnoreTarget): Promise<void> {
   const target = await resolveTarget(t);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const removed = await getDb()
     .delete(securityIgnores)
     .where(
@@ -185,7 +185,7 @@ export async function unignoreSecurityUpdate(t: IgnoreTarget): Promise<void> {
   await recordActivity(
     "security_update",
     `Stopped ignoring ${what} in ${target.name}`,
-    user.name,
+    actor,
     target.appId,
     target.teamId,
     null,

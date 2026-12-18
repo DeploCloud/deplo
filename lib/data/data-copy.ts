@@ -8,7 +8,7 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import { migrationRunItems as runItemsTable } from "../db/schema/control-plane/migration";
 import { nowIso } from "../ids";
 import { recordActivity } from "./activity";
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import { requireCapability } from "../membership";
 import { loadAppGraph } from "./app-graph-load";
 import { requireAppCapability } from "./node-access";
@@ -105,7 +105,7 @@ export function __setDeployAnywayForTest(
 export async function acceptDataCopyLoss(
   target: DataCopyTarget,
 ): Promise<void> {
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (target.kind === "app") {
     const { membership } = await requireAppCapability(target.id, "deploy_apps");
     const app = await loadAppGraph(target.id);
@@ -141,19 +141,19 @@ export async function acceptDataCopyLoss(
     await recordActivity(
       "app",
       `Accepted that ${row.name} starts ${without}`,
-      user.name,
+      actor,
       target.id,
     );
     // The same click deploys it; Activity says "Deployed" only once that deploy is done.
     void deployAnyway(target.id)
       .then((depId) =>
-        sayWhenDeployed(depId, row.name, without, user.name, target.id),
+        sayWhenDeployed(depId, row.name, without, actor, target.id),
       )
       .catch((e) =>
         recordActivity(
           "app",
           `Could not deploy ${row.name} ${without}: ${messageOf(e)}`,
-          user.name,
+          actor,
           target.id,
         ),
       )
@@ -172,7 +172,7 @@ export async function acceptDataCopyLoss(
   await recordActivity(
     "database",
     `Accepted that ${row.name} starts without the data a migration could not copy`,
-    user.name,
+    actor,
     null,
     teamId,
     null,

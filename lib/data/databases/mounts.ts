@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databaseMounts as databaseMountsTable } from "../../db/schema/control-plane/databases";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { connectAgent } from "../../infra/agent-client/connect";
@@ -80,7 +80,7 @@ export async function setDatabaseMounts(
 ): Promise<void> {
   const { teamId } = await requireCapability("configure_databases");
   await assertNotPausedForMove("database", id);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   let name = "";
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
@@ -127,7 +127,7 @@ export async function setDatabaseMounts(
   await recordActivity(
     "database",
     `Updated the config files of ${name}`,
-    user.name,
+    actor,
     null,
     teamId,
     null,
