@@ -17,9 +17,10 @@ export const activities = pgTable(
   {
     id: text("id").primaryKey(),
     seq: bigint("seq", { mode: "number" }).generatedAlwaysAsIdentity(),
-    teamId: text("team_id")
-      .notNull()
-      .references(() => teams.id, { onDelete: "cascade" }),
+    // NULL: an instance event, listed in every team but only to an instance admin.
+    teamId: text("team_id").references(() => teams.id, {
+      onDelete: "cascade",
+    }),
     type: text("type").notNull(),
     message: text("message").notNull(),
     // The sentence's key in the `activity` messages; NULL for a sentence written before it had one.

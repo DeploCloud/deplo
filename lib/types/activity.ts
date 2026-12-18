@@ -35,7 +35,8 @@ export type StoredActivityParams = Record<string, ActivityParamValue>;
 export interface Activity {
   id: ID;
   seq: number;
-  teamId: ID;
+  // NULL for an instance event.
+  teamId: ID | null;
   type: ActivityType;
   // English as written, or the reader's language once localizeActivity has run.
   message: string;

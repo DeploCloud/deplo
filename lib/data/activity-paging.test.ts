@@ -23,6 +23,7 @@ import { seedDatabase } from "./backup-test-helpers";
 import { DEFAULT_BRAND, setCurrentBrand } from "../branding/current";
 import {
   ACTOR_SYSTEM,
+  activityCountsByType,
   listActivity,
   listActivityActors,
   recordActivity,
@@ -333,19 +334,38 @@ test("filters: a date that is not a date is refused by name, never sent to SQL",
   });
 });
 
-// c44: two teams created in the same instant tied for the oldest: a line no team owns lands on the same one each time.
-test("a line no team owns goes to the oldest team, the lower id on a tie", async () => {
-  await pg.exec(
-    `update teams set created_at = '${T0}' where id in ('${TEAM_A}', '${TEAM_B}');`,
-  );
-  // Rewritten last, TEAM_A is the row a scan meets second.
-  await pg.exec(`update teams set name = name where id = '${TEAM_A}';`);
+test("an instance event has no team, and only an instance admin sees it, in every team", async () => {
+  await pg.exec(`truncate table users, teams restart identity cascade;`);
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: "user_2", teamId: TEAM_B, role: "owner" },
+      { id: "user_3", teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
+    ],
+  });
   await recordActivity("server", "Cluster eu: a line for everyone", "Deplo");
   const [row] = await db
     .select({ teamId: activitiesTable.teamId })
     .from(activitiesTable)
     .where(eq(activitiesTable.message, "Cluster eu: a line for everyone"));
-  assert.equal(row?.teamId, TEAM_A);
+  assert.equal(row?.teamId, null);
+
+  const seen = (userId: string, teamId: string) =>
+    runWithIdentity({ userId, teamId }, async () => ({
+      list: (await listActivity(50)).map((a) => a.message),
+      counts: await activityCountsByType(),
+    }));
+  for (const [user, team] of [
+    [USER_1, TEAM_A],
+    ["user_2", TEAM_B],
+  ] as const) {
+    const { list, counts } = await seen(user, team);
+    assert.deepEqual(list, ["Cluster eu: a line for everyone"]);
+    assert.deepEqual(counts, [{ type: "server", count: 1 }]);
+  }
+  const member = await seen("user_3", TEAM_A);
+  assert.deepEqual(member.list, []);
+  assert.deepEqual(member.counts, []);
 });
 
 test("what the platform did on its own reads as the instance's brand", async () => {

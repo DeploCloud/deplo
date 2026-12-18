@@ -62,7 +62,9 @@ after(async () => {
 
 beforeEach(() => resetSourceFixture(db, pg, dataDir));
 
-async function messages(): Promise<{ teamId: string; message: string }[]> {
+async function messages(): Promise<
+  { teamId: string | null; message: string }[]
+> {
   return db
     .select({ teamId: activities.teamId, message: activities.message })
     .from(activities);

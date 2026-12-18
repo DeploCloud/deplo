@@ -32,7 +32,10 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
   description: "A single audit-log event in the active team's timeline.",
   fields: (t) => ({
     id: t.exposeID("id", { nullable: false }),
-    teamId: t.exposeID("teamId"),
+    teamId: t.exposeID("teamId", {
+      description:
+        "Null for an instance event, which every team lists to an instance admin only.",
+    }),
     type: t.field({ type: ActivityTypeEnum, resolve: (a) => a.type }),
     message: t.exposeString("message", {
       description:
