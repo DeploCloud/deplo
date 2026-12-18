@@ -3,7 +3,8 @@
     "updates": "Updates",
     "general": "General",
     "migrations": "Migrations",
-    "branding": "Branding"
+    "branding": "Branding",
+    "extensions": "Extensions"
   },
   "header": {
     "about": "About"
@@ -521,5 +522,45 @@
     "off": "Off",
     "test": "Send a test email",
     "testSent": "Test email sent to {email}"
+  },
+  "extensions": {
+    "title": "Installed extensions",
+    "upload": "Upload extension",
+    "uploadShort": "Upload",
+    "emptyTitle": "No extensions installed",
+    "emptyDescription": "Extensions add features to the panel. Upload a .depx package, or drop one on this page.",
+    "loadFailed": "Extensions could not be loaded",
+    "by": "{version} by {author}",
+    "unverified": "Unverified",
+    "unverifiedHint": "Not signed by the marketplace: it was uploaded by hand.",
+    "incompatible": "Incompatible",
+    "incompatibleHint": "This version of {brand} cannot run it.",
+    "uninstall": "Uninstall",
+    "uninstallTitle": "Uninstall {name}?",
+    "uninstallBody": "{name} is removed from {brand} and its files are deleted.",
+    "uninstalled": "{name} uninstalled",
+    "uploading": "Uploading {file}",
+    "checking": "Checking {file}",
+    "tooLarge": "the archive is {size}, over {max}",
+    "chooseAnother": "Choose another file",
+    "drop": "Drop the .depx to upload it",
+    "failed": {
+      "size": "Size check failed",
+      "paths": "File paths check failed",
+      "checksums": "Checksums check failed",
+      "signature": "Signature check failed",
+      "manifest": "Manifest check failed",
+      "conflict": "Already installed",
+      "other": "Upload failed"
+    },
+    "install": {
+      "title": "Install {name}?",
+      "unverifiedTitle": "Unverified package",
+      "unverifiedBody": "The marketplace did not sign it. Install it only if you trust where the file came from.",
+      "permissions": "Permissions it asks for",
+      "noPermissions": "It asks for no permissions.",
+      "confirm": "Install",
+      "done": "{name} installed"
+    }
   }
 }

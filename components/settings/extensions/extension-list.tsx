@@ -1,0 +1,339 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import {
+  MoreHorizontal,
+  Puzzle,
+  ShieldAlert,
+  Trash2,
+  TriangleAlert,
+  Upload,
+  X,
+} from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Bone } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { SimpleTooltip } from "@/components/ui/tooltip";
+import { Fill } from "@/components/motion/fill";
+import { AnimatedHeight } from "@/components/shared/animated-height";
+import { Collapse } from "@/components/shared/collapse";
+import { EmptyState } from "@/components/shared/empty-state";
+import { WarningNotice } from "@/components/shared/warning-notice";
+import { useLastShown } from "@/components/shared/use-last-shown";
+import { SettingCard } from "@/components/settings/deplo-settings-panel/setting-item";
+import {
+  ExtensionsFailedArt,
+  NoExtensionsArt,
+} from "@/components/art/settings";
+import type { InstalledExtension } from "@/lib/data/extension-packages";
+import type { UploadFailure } from "@/lib/extensions/upload-client";
+import { cn } from "@/lib/utils";
+
+export type ListState =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; extensions: InstalledExtension[] };
+
+export type UploadState =
+  | { kind: "idle" }
+  | { kind: "uploading"; file: string; progress: number }
+  | { kind: "failed"; file: string; failure: UploadFailure };
+
+export function ExtensionsView({
+  list,
+  upload,
+  dragging = false,
+  onUpload,
+  onRetry,
+  onUninstall,
+  onDismiss,
+}: {
+  list: ListState;
+  upload: UploadState;
+  dragging?: boolean;
+  onUpload: () => void;
+  onRetry: () => void;
+  onUninstall: (e: InstalledExtension) => void;
+  onDismiss: () => void;
+}) {
+  const t = useTranslations("platform.extensions");
+  const tc = useTranslations("common");
+  const busy = upload.kind === "uploading";
+  const uploadButton = (size: "sm" | "default") => (
+    <Button size={size} onClick={onUpload} disabled={busy}>
+      <Upload className="size-4" />
+      {size === "sm" ? (
+        <>
+          <span className="max-sm:hidden">{t("upload")}</span>
+          <span className="sm:hidden">{t("uploadShort")}</span>
+        </>
+      ) : (
+        t("upload")
+      )}
+    </Button>
+  );
+
+  const shown = useLastShown(upload.kind === "idle" ? null : upload);
+
+  return (
+    <div>
+      <Collapse open={upload.kind !== "idle"}>
+        <div className="pb-4">
+          <UploadStatus
+            upload={shown ?? upload}
+            onChooseAnother={onUpload}
+            onDismiss={onDismiss}
+          />
+        </div>
+      </Collapse>
+      {list.kind === "error" ? (
+        <EmptyState
+          graphic={<ExtensionsFailedArt />}
+          title={t("loadFailed")}
+          description={list.message}
+          action={
+            <Button variant="outline" onClick={onRetry}>
+              {tc("tryAgain")}
+            </Button>
+          }
+        />
+      ) : list.kind === "ready" && list.extensions.length === 0 ? (
+        <EmptyState
+          className={cn(
+            "transition-colors",
+            dragging && "border-primary bg-primary-wash",
+          )}
+          graphic={<NoExtensionsArt />}
+          title={dragging ? t("drop") : t("emptyTitle")}
+          description={t("emptyDescription")}
+          action={uploadButton("default")}
+        />
+      ) : (
+        <div
+          className={cn(
+            "rounded-xl transition-shadow",
+            dragging &&
+              "ring-2 ring-primary ring-offset-2 ring-offset-background",
+          )}
+        >
+          <SettingCard
+            title={dragging ? t("drop") : t("title")}
+            action={uploadButton("sm")}
+          >
+            <AnimatedHeight scroll={false}>
+              <div className="divide-y divide-border">
+                {list.kind === "loading"
+                  ? SKELETON.map((e) => (
+                      <ExtensionRow key={e.id} extension={e} loading />
+                    ))
+                  : list.extensions.map((e) => (
+                      <ExtensionRow
+                        key={e.id}
+                        extension={e}
+                        onUninstall={() => onUninstall(e)}
+                      />
+                    ))}
+              </div>
+            </AnimatedHeight>
+          </SettingCard>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const noop = () => {};
+
+export function ExtensionsSkeleton() {
+  return (
+    <ExtensionsView
+      list={{ kind: "loading" }}
+      upload={{ kind: "idle" }}
+      onUpload={noop}
+      onRetry={noop}
+      onUninstall={noop}
+      onDismiss={noop}
+    />
+  );
+}
+
+function ExtensionRow({
+  extension: e,
+  loading = false,
+  onUninstall,
+}: {
+  extension: InstalledExtension;
+  loading?: boolean;
+  onUninstall?: () => void;
+}) {
+  const t = useTranslations("platform.extensions");
+  const ts = useTranslations("shared");
+  return (
+    <div className="flex items-start gap-3 p-4 sm:px-5">
+      <Bone box loading={loading}>
+        <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-secondary">
+          <Puzzle className="size-5 text-muted-foreground" aria-hidden />
+        </div>
+      </Bone>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Bone loading={loading}>
+            <span className="truncate text-sm font-medium">{e.name}</span>
+          </Bone>
+          {!loading && !e.verified && (
+            <SimpleTooltip
+              content={
+                <span className="text-balance">{t("unverifiedHint")}</span>
+              }
+            >
+              <Badge variant="warning">
+                <ShieldAlert className="size-3" aria-hidden />
+                {t("unverified")}
+              </Badge>
+            </SimpleTooltip>
+          )}
+          {!loading && e.status === "incompatible" && (
+            <SimpleTooltip
+              content={
+                <span className="text-balance">{t("incompatibleHint")}</span>
+              }
+            >
+              <Badge variant="destructive">
+                <TriangleAlert className="size-3" aria-hidden />
+                {t("incompatible")}
+              </Badge>
+            </SimpleTooltip>
+          )}
+        </div>
+        <p className="text-sm text-balance text-muted-foreground">
+          <Bone loading={loading}>{e.description}</Bone>
+        </p>
+        <p className="text-xs text-muted-foreground">
+          <Bone loading={loading}>
+            {t("by", { version: e.version, author: e.author.name })}
+          </Bone>
+        </p>
+      </div>
+      {!loading && onUninstall && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="-me-1 -mt-1.5 shrink-0 text-muted-foreground hover:text-foreground"
+              aria-label={ts("actionsFor", { name: e.name })}
+            >
+              <MoreHorizontal className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem variant="destructive" onSelect={onUninstall}>
+              <Trash2 className="size-4" />
+              {t("uninstall")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </div>
+  );
+}
+
+function UploadStatus({
+  upload,
+  onChooseAnother,
+  onDismiss,
+}: {
+  upload: UploadState;
+  onChooseAnother: () => void;
+  onDismiss: () => void;
+}) {
+  const t = useTranslations("platform.extensions");
+  const tc = useTranslations("common");
+  if (upload.kind === "uploading") {
+    const checking = upload.progress >= 100;
+    return (
+      <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card px-4 py-3">
+        <Spinner className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="truncate">
+              {t(checking ? "checking" : "uploading", { file: upload.file })}
+            </span>
+            {!checking && (
+              <span className="shrink-0 text-muted-foreground tabular-nums">
+                {upload.progress}%
+              </span>
+            )}
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <Fill
+              className="h-full rounded-full bg-primary"
+              width={`${upload.progress}%`}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (upload.kind === "failed") {
+    const f = upload.failure;
+    const title = f.conflict
+      ? t("failed.conflict")
+      : t(`failed.${f.check ?? "other"}`);
+    return (
+      <WarningNotice
+        tone="destructive"
+        title={title}
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={onChooseAnother}>
+              {t("chooseAnother")}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={onDismiss}
+              aria-label={tc("dismiss")}
+            >
+              <X className="size-4" />
+            </Button>
+          </>
+        }
+      >
+        <span className="block text-balance break-words">
+          {sentence(f.message)}
+        </span>
+        <span className="mt-0.5 block truncate font-mono text-xs">
+          {upload.file}
+        </span>
+      </WarningNotice>
+    );
+  }
+  return null;
+}
+
+// Check messages start lowercase; a leading quote or path keeps its case.
+const sentence = (s: string) => s.replace(/^[a-z]/, (c) => c.toUpperCase());
+
+const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
+  (name, i) => ({
+    id: String(i),
+    slug: name,
+    name,
+    version: "1.0.0",
+    description: "Checks that every app answers on its address.",
+    author: { name: "Acme Labs", url: null },
+    verified: true,
+    status: "active",
+    installedAt: "",
+  }),
+);

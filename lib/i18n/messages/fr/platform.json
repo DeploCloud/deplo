@@ -3,7 +3,8 @@
     "updates": "Mises à jour",
     "general": "Général",
     "migrations": "Migrations",
-    "branding": "Image de marque"
+    "branding": "Image de marque",
+    "extensions": "Extensions"
   },
   "header": {
     "about": "À propos"
@@ -521,5 +522,45 @@
     "off": "Désactivé",
     "test": "Envoyer un e-mail de test",
     "testSent": "E-mail de test envoyé à {email}"
+  },
+  "extensions": {
+    "title": "Extensions installées",
+    "upload": "Téléverser une extension",
+    "uploadShort": "Téléverser",
+    "emptyTitle": "Aucune extension installée",
+    "emptyDescription": "Les extensions ajoutent des fonctions au panneau. Téléversez un paquet .depx, ou déposez-le sur cette page.",
+    "loadFailed": "Impossible de charger les extensions",
+    "by": "{version} par {author}",
+    "unverified": "Non vérifiée",
+    "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
+    "incompatible": "Incompatible",
+    "incompatibleHint": "Cette version de {brand} ne peut pas l'exécuter.",
+    "uninstall": "Désinstaller",
+    "uninstallTitle": "Désinstaller {name} ?",
+    "uninstallBody": "{name} est retirée de {brand} et ses fichiers sont supprimés.",
+    "uninstalled": "{name} désinstallée",
+    "uploading": "Téléversement de {file}",
+    "checking": "Vérification de {file}",
+    "tooLarge": "l'archive fait {size}, au-delà de {max}",
+    "chooseAnother": "Choisir un autre fichier",
+    "drop": "Déposez le .depx pour le téléverser",
+    "failed": {
+      "size": "Échec de la vérification de taille",
+      "paths": "Échec de la vérification des chemins",
+      "checksums": "Échec de la vérification des sommes de contrôle",
+      "signature": "Échec de la vérification de signature",
+      "manifest": "Échec de la vérification du manifest",
+      "conflict": "Déjà installée",
+      "other": "Échec du téléversement"
+    },
+    "install": {
+      "title": "Installer {name} ?",
+      "unverifiedTitle": "Paquet non vérifié",
+      "unverifiedBody": "Le marketplace ne l'a pas signé. Installez-le seulement si vous faites confiance à la provenance du fichier.",
+      "permissions": "Autorisations demandées",
+      "noPermissions": "Elle ne demande aucune autorisation.",
+      "confirm": "Installer",
+      "done": "{name} installée"
+    }
   }
 }

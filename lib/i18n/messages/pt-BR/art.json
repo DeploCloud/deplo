@@ -109,5 +109,7 @@
   "templateGone": "A caixa de um modelo que não está mais no catálogo",
   "catalogOffline": "A web e um servidor com o cabo entre eles desconectado",
   "noTemplatesMatch": "Três contornos de modelo e uma busca que não encontrou nenhum",
-  "paletteEmpty": "Uma barra de busca sobre resultados vazios"
+  "paletteEmpty": "Uma barra de busca sobre resultados vazios",
+  "noExtensions": "Uma janela do painel e espaço para uma extensão",
+  "extensionsFailed": "Uma placa de extensão com um aviso"
 }

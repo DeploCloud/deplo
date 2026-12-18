@@ -3,7 +3,8 @@
     "updates": "Actualizaciones",
     "general": "General",
     "migrations": "Migraciones",
-    "branding": "Marca"
+    "branding": "Marca",
+    "extensions": "Extensiones"
   },
   "header": {
     "about": "Acerca de"
@@ -521,5 +522,45 @@
     "off": "Desactivado",
     "test": "Enviar un correo de prueba",
     "testSent": "Correo de prueba enviado a {email}"
+  },
+  "extensions": {
+    "title": "Extensiones instaladas",
+    "upload": "Subir extensión",
+    "uploadShort": "Subir",
+    "emptyTitle": "No hay extensiones instaladas",
+    "emptyDescription": "Las extensiones añaden funciones al panel. Sube un paquete .depx, o suéltalo en esta página.",
+    "loadFailed": "No se pudieron cargar las extensiones",
+    "by": "{version} de {author}",
+    "unverified": "Sin verificar",
+    "unverifiedHint": "El marketplace no la firmó: se subió a mano.",
+    "incompatible": "Incompatible",
+    "incompatibleHint": "Esta versión de {brand} no puede ejecutarla.",
+    "uninstall": "Desinstalar",
+    "uninstallTitle": "¿Desinstalar {name}?",
+    "uninstallBody": "{name} se quita de {brand} y sus archivos se eliminan.",
+    "uninstalled": "{name} desinstalada",
+    "uploading": "Subiendo {file}",
+    "checking": "Comprobando {file}",
+    "tooLarge": "el archivo ocupa {size}, más de {max}",
+    "chooseAnother": "Elegir otro archivo",
+    "drop": "Suelta el .depx para subirlo",
+    "failed": {
+      "size": "Falló la comprobación de tamaño",
+      "paths": "Falló la comprobación de rutas",
+      "checksums": "Falló la comprobación de checksums",
+      "signature": "Falló la comprobación de firma",
+      "manifest": "Falló la comprobación del manifest",
+      "conflict": "Ya está instalada",
+      "other": "No se pudo subir"
+    },
+    "install": {
+      "title": "¿Instalar {name}?",
+      "unverifiedTitle": "Paquete sin verificar",
+      "unverifiedBody": "El marketplace no lo firmó. Instálalo solo si confías en el origen del archivo.",
+      "permissions": "Permisos que pide",
+      "noPermissions": "No pide permisos.",
+      "confirm": "Instalar",
+      "done": "{name} instalada"
+    }
   }
 }
