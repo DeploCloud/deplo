@@ -273,6 +273,7 @@
     },
     "clearFilters": "Filter zurücksetzen",
     "times": "{count, plural, one {# Mal} other {# Mal}}",
+    "via": "über",
     "today": "Heute",
     "yesterday": "Gestern"
   }

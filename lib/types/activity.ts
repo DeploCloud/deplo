@@ -47,6 +47,7 @@ export interface Activity {
   actorUserId: ID | null;
   actorUser: VarAuthor | null;
   actorProvider: string | null;
+  actorExtension: string | null;
   appId: ID | null;
   databaseId: ID | null;
   createdAt: string;

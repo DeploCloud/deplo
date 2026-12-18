@@ -59,6 +59,11 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
         "this instance and for an actor with no host, like `system`.",
       resolve: (x) => x.actorProvider as never,
     }),
+    actorExtension: t.exposeString("actorExtension", {
+      nullable: true,
+      description:
+        "The slug of the extension that acted, beside `actor` it acted for. Null when no extension did.",
+    }),
     appId: t.exposeID("appId", { nullable: true }),
     databaseId: t.exposeID("databaseId", { nullable: true }),
     createdAt: t.exposeString("createdAt"),

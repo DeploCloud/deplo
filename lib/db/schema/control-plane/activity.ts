@@ -27,6 +27,8 @@ export const activities = pgTable(
     actor: text("actor").notNull(),
     actorUserId: text("actor_user_id"),
     actorProvider: text("actor_provider"),
+    // The extension that acted, by slug, beside the person it acted for (ADR-0053 §5).
+    actorExtension: text("actor_extension"),
     appId: text("app_id").references(() => apps.id, {
       onDelete: "set null",
     }),

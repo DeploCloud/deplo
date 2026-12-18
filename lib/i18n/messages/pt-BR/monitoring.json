@@ -273,6 +273,7 @@
     },
     "clearFilters": "Limpar filtros",
     "times": "{count, plural, one {# vez} other {# vezes}}",
+    "via": "via",
     "today": "Hoje",
     "yesterday": "Ontem"
   }

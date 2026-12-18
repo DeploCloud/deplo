@@ -2164,6 +2164,13 @@
       "when": 1797251593464,
       "tag": "0319_environments_production_first",
       "breakpoints": true
+    },
+    {
+      "idx": 320,
+      "version": "7",
+      "when": 1797585628378,
+      "tag": "0320_activity_actor_extension",
+      "breakpoints": true
     }
   ]
 }

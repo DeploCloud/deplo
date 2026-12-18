@@ -9,7 +9,8 @@
     }
   },
   "activity": {
-    "by": "Eseguito da {name}."
+    "by": "Eseguito da {name}.",
+    "byVia": "Eseguito da {name} tramite {extension}."
   },
   "apps": {
     "crashLoop": {

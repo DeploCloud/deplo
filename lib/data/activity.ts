@@ -47,7 +47,7 @@ import {
   requireActiveTeamId,
 } from "../membership";
 import { appScopeWhere } from "./app-graph-load";
-import { narrowedScope } from "../auth/request-context";
+import { currentIdentity, narrowedScope } from "../auth/request-context";
 import { dispatchAlert } from "../notify/dispatch";
 import { notifyText } from "../notify/text";
 import type { Activity, ActivityType } from "../types/activity";
@@ -349,6 +349,7 @@ export async function recordActivity(
   const message = typeof text === "string" ? text : text.english;
   const name = typeof actor === "string" ? actor : actor.name;
   const provider = typeof actor === "string" ? null : actor.provider;
+  const extension = currentIdentity()?.extension?.slug ?? null;
   let written = false;
   try {
     const db = getDb();
@@ -378,6 +379,7 @@ export async function recordActivity(
       actorUserId: provider ? null : await resolveActorUserId(name),
       actorUser: null,
       actorProvider: provider,
+      actorExtension: extension,
       appId,
       databaseId,
       createdAt: activityTime(),
@@ -390,7 +392,7 @@ export async function recordActivity(
       dispatchAlert({
         teamId: resolved,
         key: alert,
-        ...alertCopy(text, name),
+        ...alertCopy(text, name, extension),
         path: "/activity",
       });
   } catch (e) {
@@ -399,13 +401,19 @@ export async function recordActivity(
   }
 }
 
-function alertCopy(text: string | ActivityText, name: string) {
+function alertCopy(
+  text: string | ActivityText,
+  name: string,
+  extension: string | null,
+) {
   const copy = (locale: Locale) => ({
     title:
       typeof text === "string"
         ? text
         : translateActivity(locale, text.key, text.params),
-    body: notifyText(locale, "activity.by", { name }),
+    body: extension
+      ? notifyText(locale, "activity.byVia", { name, extension })
+      : notifyText(locale, "activity.by", { name }),
   });
   return { ...copy(DEFAULT_LOCALE), text: copy };
 }
@@ -453,6 +461,7 @@ async function flushDroppedMarker(teamId: string): Promise<void> {
       actor: "Deplo",
       actorUserId: null,
       actorProvider: null,
+      actorExtension: null,
       appId: null,
       databaseId: null,
       createdAt: nowIso(),
