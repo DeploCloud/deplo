@@ -1,0 +1,214 @@
+import "server-only";
+
+import { type Manifest, NEVER_GRANTED } from "@deplocloud/sdk/manifest";
+import { eq } from "drizzle-orm";
+
+import { runWithIdentity, withoutIdentity } from "../auth/request-context";
+import { getDb } from "../db/client";
+import {
+  extensionDecisions,
+  extensionInstallations,
+  extensionRuns,
+} from "../db/schema/control-plane/extensions";
+import { newId, nowIso } from "../ids";
+import { membershipFor } from "../membership";
+import { ALL_CAPABILITIES, type Capability } from "../types/identity";
+import {
+  EXTENSION_ACTIONS,
+  EXTENSION_ONLY_PERMISSIONS,
+  INSTANCE,
+  isExtensionAction,
+  PARAMETRIZED_PERMISSIONS,
+} from "./catalog";
+
+export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
+
+/** One trigger: a click runs for its person, anything else runs as the extension alone. */
+export interface Run {
+  id: string;
+  installationId: string;
+  teamId: string | null;
+  userId: string | null;
+  fn: string | null;
+}
+
+/** The one answer to "no": the reason stays in the log, so the extension learns nothing from it. */
+export class ExtensionForbidden extends Error {
+  readonly code = "FORBIDDEN";
+  constructor() {
+    super("FORBIDDEN");
+  }
+}
+
+// Only `judge` issues one, and the Executor spends each one once (ADR-0053).
+const issued = new WeakSet<Decision>();
+
+declare const issuedByJudge: unique symbol;
+
+export type Decision = Readonly<{
+  slug: string;
+  installationId: string;
+  teamId: string | null;
+  userId: string | null;
+  capability: Capability | null;
+  [issuedByJudge]: true;
+}>;
+
+const issue = (fields: Omit<Decision, typeof issuedByJudge>): Decision => {
+  const d = Object.freeze({ ...fields }) as Decision;
+  issued.add(d);
+  return d;
+};
+
+/** Opens the group every decision of one trigger lands in; no row, no run. */
+export async function openRun(input: {
+  installationId: string;
+  trigger: Trigger;
+  teamId: string | null;
+  // The clicked function on a "ui" run, else the name the extension gives its work.
+  mainAction: string;
+  userId?: string;
+}): Promise<Run> {
+  const userId = input.userId ?? null;
+  if ((input.trigger === "ui") !== (userId !== null))
+    throw new Error("Only a click runs for a person.");
+  if (input.trigger === "ui" && input.teamId === null)
+    throw new Error("A click happens in a team.");
+  const id = newId("extrun");
+  await getDb().insert(extensionRuns).values({
+    id,
+    installationId: input.installationId,
+    teamId: input.teamId,
+    triggeredByUser: userId,
+    trigger: input.trigger,
+    mainAction: input.mainAction,
+    startedAt: nowIso(),
+  });
+  return {
+    id,
+    installationId: input.installationId,
+    teamId: input.teamId,
+    userId,
+    fn: userId ? input.mainAction : null,
+  };
+}
+
+/** Answers one action of a run: logs the answer first, then returns a Decision or throws. */
+export async function judge(
+  run: Run,
+  request: { action: string; teamId: string | null; target?: string },
+): Promise<Decision> {
+  const [installation] = await getDb()
+    .select({
+      slug: extensionInstallations.slug,
+      status: extensionInstallations.status,
+      manifest: extensionInstallations.manifest,
+    })
+    .from(extensionInstallations)
+    .where(eq(extensionInstallations.id, run.installationId))
+    .limit(1);
+  const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
+  const capability = isExtensionAction(request.action)
+    ? EXTENSION_ACTIONS[request.action].capability
+    : null;
+  const userPermission =
+    run.fn === null ? null : (manifest.actions?.[run.fn] ?? null);
+
+  const reason =
+    installation?.status !== "active"
+      ? "the installation is not active"
+      : (actionProblem(manifest, request) ??
+        (await personProblem(run, userPermission, request.teamId)));
+
+  await getDb()
+    .insert(extensionDecisions)
+    .values({
+      id: newId("extdec"),
+      runId: run.id,
+      teamId: request.teamId,
+      action: request.action,
+      capability: capability ?? null,
+      userPermission,
+      decision: reason ? "deny" : "allow",
+      reason,
+      target: request.target ?? null,
+      createdAt: nowIso(),
+    });
+  if (reason) throw new ExtensionForbidden();
+  return issue({
+    slug: installation!.slug,
+    installationId: run.installationId,
+    teamId: request.teamId,
+    userId: run.userId,
+    capability: capability === INSTANCE ? null : capability,
+  });
+}
+
+// Filter 1, the extension catalog. Filter 2, enabled teams, passes every team in v1.
+function actionProblem(
+  manifest: Partial<Manifest>,
+  { action, teamId }: { action: string; teamId: string | null },
+): string | null {
+  if (!manifest.permissions?.includes(action))
+    return "not declared in the manifest";
+  if (isExtensionAction(action)) {
+    if (EXTENSION_ACTIONS[action].capability === INSTANCE)
+      return "instance actions wait for instance permissions";
+    return teamId === null ? "a Deplo action needs a team" : null;
+  }
+  const [name, arg] = action.split(": ", 2);
+  const known =
+    arg === undefined
+      ? (EXTENSION_ONLY_PERMISSIONS as readonly string[]).includes(name)
+      : (PARAMETRIZED_PERMISSIONS as readonly string[]).includes(name);
+  return known ? null : "not an extension permission";
+}
+
+// Filter 3, re-read on every call: a person who loses the function's permission stops the run.
+async function personProblem(
+  run: Run,
+  permission: string | null,
+  teamId: string | null,
+): Promise<string | null> {
+  if (run.userId === null) return null;
+  if (permission === null) return "the function is not in the manifest";
+  if ((NEVER_GRANTED as readonly string[]).includes(permission))
+    return "the function's permission is never granted";
+  if (permission.startsWith("ext."))
+    return "extension permissions can't be assigned yet";
+  if (!(ALL_CAPABILITIES as string[]).includes(permission))
+    return "the function's permission is unknown";
+  const team = teamId ?? run.teamId!;
+  try {
+    const m = await withoutIdentity(() => membershipFor(run.userId!, team));
+    if (!m) return "the person is not a member of the team";
+    if (
+      permission !== "view" &&
+      !m.capabilities.includes(permission as Capability)
+    )
+      return "the person lacks the function's permission";
+    return null;
+  } catch {
+    return "the person can't act in the team";
+  }
+}
+
+/** The Executor: runs a Deplo action under the badge of one Decision, once. */
+export function execute<T>(decision: Decision, fn: () => T): T {
+  if (!issued.delete(decision)) throw new ExtensionForbidden();
+  if (decision.capability === null || decision.teamId === null)
+    throw new Error("This decision allows no Deplo action.");
+  return runWithIdentity(
+    {
+      userId: decision.userId ?? undefined,
+      teamId: decision.teamId,
+      extension: {
+        slug: decision.slug,
+        installationId: decision.installationId,
+        capability: decision.capability,
+        scope: null,
+      },
+    },
+    fn,
+  );
+}
