@@ -189,7 +189,7 @@ export function TeamAccessPicker({
   );
   const segment = (on: boolean) =>
     cn(
-      "flex h-8 items-center rounded-xl px-3 text-sm font-medium transition-colors disabled:opacity-50",
+      "flex h-8 items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50",
       on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
     );
 
