@@ -17,7 +17,7 @@ export function TemplateLockup({
   return (
     <div
       className={cn(
-        "group relative flex min-w-0 items-center gap-3.5 rounded-3xl p-3 transition-colors focus-within:bg-accent hover:bg-accent",
+        "relative flex min-w-0 items-center gap-3.5 rounded-3xl p-3 transition-colors focus-within:bg-accent hover:bg-accent",
         className,
       )}
     >
@@ -26,7 +26,7 @@ export function TemplateLockup({
         accent={template.accent}
         size={58}
         logoSize={40}
-        className="rounded-2xl transition-colors group-focus-within:bg-card group-hover:bg-card"
+        className="rounded-2xl"
       />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-base font-medium">
