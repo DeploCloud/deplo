@@ -37,6 +37,7 @@ import {
   NoExtensionsArt,
 } from "@/components/art/settings";
 import type { InstalledExtension } from "@/lib/data/extension-packages";
+import type { WorkerHealth } from "@/lib/extensions/breaker";
 import type { UploadFailure } from "@/lib/extensions/upload-client";
 import type { ActionResult } from "@/lib/result";
 import { useFormats } from "@/lib/i18n/format";
@@ -266,70 +267,72 @@ function ExtensionRow({
         )}
       </div>
       {!loading && e.worker && onResume && (
-        <WorkerNotice extension={e} onResume={onResume} />
+        <div className="pt-3 sm:ps-13">
+          <WorkerNotice name={e.name} worker={e.worker} onResume={onResume} />
+        </div>
       )}
     </div>
   );
 }
 
-// The last failure, and while paused the way back: on its own at `pausedUntil`, or now.
-function WorkerNotice({
-  extension: e,
+/** The last failure, and while paused the way back: on its own at `pausedUntil`, or now with `onResume`. */
+export function WorkerNotice({
+  name,
+  worker: w,
   onResume,
 }: {
-  extension: InstalledExtension;
-  onResume: () => Promise<ActionResult<unknown>>;
+  name: string;
+  worker: WorkerHealth;
+  onResume?: () => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations("platform.extensions.worker");
   const f = useFormats();
   const [resuming, startResuming] = React.useTransition();
-  const w = e.worker!;
   if (w.state === "running" || !w.lastError) return null;
   const paused = w.state === "paused";
   const resume = () =>
     startResuming(async () => {
-      const res = await onResume();
-      if (res.ok) toast.success(t("resumed", { name: e.name }));
+      const res = await onResume!();
+      if (res.ok) toast.success(t("resumed", { name }));
       else toast.error(res.error);
     });
   return (
-    <div className="pt-3 sm:ps-13">
-      <WarningNotice
-        tone={paused ? "warning" : "destructive"}
-        title={
-          <span className="text-balance">
-            {paused
-              ? t("pausedTitle")
-              : t("errorTitle", { when: f.timeAgo(w.lastErrorAt ?? "") })}
-          </span>
-        }
-        actions={
-          paused && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={resume}
-              disabled={resuming}
-            >
-              {resuming && <Spinner className="size-4" />}
-              {t("resume")}
-            </Button>
-          )
-        }
-      >
-        <span
-          className="line-clamp-3 font-mono text-xs break-words"
-          title={w.lastError}
-        >
-          {w.lastError}
+    <WarningNotice
+      tone={paused ? "warning" : "destructive"}
+      title={
+        <span className="text-balance" suppressHydrationWarning>
+          {paused
+            ? t("pausedTitle")
+            : t("errorTitle", { when: f.timeAgo(w.lastErrorAt ?? "") })}
         </span>
-        {paused && w.pausedUntil && (
-          <span className="mt-1 block text-balance">
-            {t("retry", { when: f.timeAgo(w.pausedUntil) })}
-          </span>
-        )}
-      </WarningNotice>
-    </div>
+      }
+      actions={
+        paused &&
+        onResume && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={resume}
+            disabled={resuming}
+          >
+            {resuming && <Spinner className="size-4" />}
+            {t("resume")}
+          </Button>
+        )
+      }
+    >
+      <span
+        className="line-clamp-3 font-mono text-xs break-words"
+        title={w.lastError}
+      >
+        {w.lastError}
+      </span>
+      {paused && w.pausedUntil && (
+        <span className="mt-1 block text-balance" suppressHydrationWarning>
+          {t("retry", { when: f.timeAgo(w.pausedUntil) })}
+        </span>
+      )}
+    </WarningNotice>
   );
 }
 

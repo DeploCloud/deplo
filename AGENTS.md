@@ -286,7 +286,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     `.../logs` (SSE), `.../attach`, `databases/[id]/logs` (SSE), `databases/[id]/attach` (SSE
     siblings of the app routes - reuse `lib/logs/session.ts` + `lib/attach/session.ts`),
     `backups/[runId]/download`, `backups/restore-upload`, `extensions/packages` (a `.depx`,
-    instance admin), `node-versions`,
+    instance admin), `extensions/[id]/token` and `extensions/[id]/call` (an extension page's
+    Shell; `call` also needs the Extension Context Token, bound to that session), `node-versions`,
     `database-versions`, `registry/images`, `github/callback|setup`,
     `deployments/[id]/screenshot` (run under the deployment's own team, so a tab on another team
     still loads it), `logo/[kind]/[id]` (an uploaded App or database logo, same rule; pages carry
@@ -312,6 +313,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     of DiceBear's own published option sets - never a free-form option, never a style off the list.
     `brand/[image]` serves the instance's logo and icon (ADR-0056): the login and the emails
     show them before any session; an SVG answers under the same sandbox CSP as `logo/[kind]/[id]`.
+    `extensions/[id]/ui/[[...path]]` serves an extension page's `dist/` and `static/`: its frame
+    is sandboxed with an opaque origin, so it sends no cookie, and every answer carries
+    `sandbox allow-scripts`.
     Also the GETs that serve files a stranger must read: `app/(scripts)/*` (the install and
     uninstall scripts and the agent binary) and `app/.well-known/*` (OAuth and MCP discovery).
     A write never joins them.
@@ -482,7 +486,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   `schema/auth.ts` are Better Auth's own and are not a precedent. `*_at` columns use
   the `isoTimestamptz` custom type, never plain `timestamp` (Better Auth tables aside).
 - **`DEPLO_SECRET` derives every key** via `deriveKey(purpose)`: `secrets` (AES-256-GCM), `session`
-  (HMAC), `state` (CSRF), `agent-mtls-ca` (CA seed), `better-auth`. Rotating it is destructive -
+  (HMAC), `state` (CSRF), `agent-mtls-ca` (CA seed), `better-auth`, `extension-context` (the
+  Extension Context Token, `lib/extensions/context-token.ts`). Rotating it is destructive -
   all `*_enc` become undecryptable, all sessions invalid, every agent cert re-mints. No key
   versioning.
 - **Three decrypt entry points, and picking the wrong one is silent.** `decryptSecret` is

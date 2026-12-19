@@ -116,6 +116,42 @@ export async function openRun(input: {
   };
 }
 
+/** Judges the click itself, before the worker runs: filter 3 on the function, logged under its name. */
+export async function judgeClick(run: Run): Promise<void> {
+  const [installation] = await getDb()
+    .select({
+      status: extensionInstallations.status,
+      manifest: extensionInstallations.manifest,
+    })
+    .from(extensionInstallations)
+    .where(eq(extensionInstallations.id, run.installationId))
+    .limit(1);
+  const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
+  const userPermission =
+    run.fn === null ? null : (manifest.actions?.[run.fn] ?? null);
+  const reason =
+    run.fn === null || run.userId === null
+      ? "only a person clicks a function"
+      : installation?.status !== "active"
+        ? "the installation is not active"
+        : await personProblem(run, userPermission, run.teamId);
+  await getDb()
+    .insert(extensionDecisions)
+    .values({
+      id: newId("extdec"),
+      runId: run.id,
+      teamId: run.teamId,
+      action: run.fn ?? "",
+      capability: null,
+      userPermission,
+      decision: reason ? "deny" : "allow",
+      reason,
+      target: null,
+      createdAt: nowIso(),
+    });
+  if (reason) throw new ExtensionForbidden();
+}
+
 /** Answers one action of a run: logs the answer first, then returns a Decision or throws. */
 export async function judge(
   run: Run,
@@ -195,13 +231,11 @@ function actionProblem(
   return known ? null : "not an extension permission";
 }
 
-// Filter 3, re-read on every call: a person who loses the function's permission stops the run.
-async function personProblem(
-  run: Run,
+/** Filter 3 on a member's capabilities: why the function's permission does not let them click it, or null. */
+export function functionPermissionProblem(
   permission: string | null,
-  teamId: string | null,
-): Promise<string | null> {
-  if (run.userId === null) return null;
+  capabilities: readonly Capability[],
+): string | null {
   if (permission === null) return "the function is not in the manifest";
   if ((NEVER_GRANTED as readonly string[]).includes(permission))
     return "the function's permission is never granted";
@@ -209,16 +243,23 @@ async function personProblem(
     return "extension permissions can't be assigned yet";
   if (!(ALL_CAPABILITIES as string[]).includes(permission))
     return "the function's permission is unknown";
+  if (permission !== "view" && !capabilities.includes(permission as Capability))
+    return "the person lacks the function's permission";
+  return null;
+}
+
+// Filter 3, re-read on every call: a person who loses the function's permission stops the run.
+async function personProblem(
+  run: Run,
+  permission: string | null,
+  teamId: string | null,
+): Promise<string | null> {
+  if (run.userId === null) return null;
   const team = teamId ?? run.teamId!;
   try {
     const m = await withoutIdentity(() => membershipFor(run.userId!, team));
     if (!m) return "the person is not a member of the team";
-    if (
-      permission !== "view" &&
-      !m.capabilities.includes(permission as Capability)
-    )
-      return "the person lacks the function's permission";
-    return null;
+    return functionPermissionProblem(permission, m.capabilities);
   } catch {
     return "the person can't act in the team";
   }

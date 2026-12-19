@@ -170,6 +170,9 @@ test("the sidebar swaps to a sub-menu only where there is one", () => {
   assert.equal(at("/settings"), "settings");
   assert.equal(at("/settings/servers"), "settings");
   assert.equal(at("/apps/shop/settings-preview"), "service");
+  assert.equal(at("/extensions"), "extensions");
+  assert.equal(at("/extensions/debug"), "extensions");
+  assert.equal(at("/extensions-of-mine"), "main");
   assert.equal(sidebarMenuFor("/apps/shop/settings").appSlug, "shop");
   assert.equal(sidebarMenuFor("/storage/databases/db_1").dbId, "db_1");
   assert.equal(sidebarMenuFor("/").appSlug, null);

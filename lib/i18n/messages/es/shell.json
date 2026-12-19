@@ -39,7 +39,8 @@
       "backToOverview": "Volver al resumen",
       "backToApp": "Volver a la App",
       "backToStorage": "Volver al almacenamiento",
-      "backToDatabase": "Volver a la base de datos"
+      "backToDatabase": "Volver a la base de datos",
+      "extensions": "Extensiones"
     },
     "tab": {
       "overview": "Resumen",
@@ -99,7 +100,8 @@
       "servers": "Los servidores donde se ejecutan tus Apps",
       "certificates": "Tus propios certificados, instalados donde se sirven sus dominios",
       "users": "Administración de usuarios de toda la instancia",
-      "instance": "Esta instancia: su dirección, actualizaciones, marca y migraciones"
+      "instance": "Esta instancia: su dirección, actualizaciones, marca y migraciones",
+      "extensions": "Páginas de las extensiones instaladas aquí"
     },
     "section": {
       "team": "Equipo",

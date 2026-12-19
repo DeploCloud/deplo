@@ -34,6 +34,7 @@ const DEPTH: Record<Menu, number> = {
   settings: 1,
   service: 1,
   "service-settings": 2,
+  extensions: 1,
 };
 
 export function SidebarNav({
@@ -147,7 +148,7 @@ export function SidebarNav({
             const active = isActive(item.href, item.exact);
             const Icon = item.icon;
             const iconless = !!section.iconless && !collapsed;
-            const label = t(`label.${item.label}`);
+            const label = item.text ?? t(`label.${item.label}`);
             if (item.disabledReason) {
               return (
                 <Tooltip key={item.href} delayDuration={collapsed ? 0 : 400}>
@@ -230,7 +231,7 @@ export function SidebarNav({
                 </TooltipTrigger>
                 <TooltipContent side="right">
                   {deployingTip ??
-                    (collapsed
+                    (collapsed || item.text
                       ? label
                       : (updateTip ?? t(`tip.${item.tooltip}`)))}
                 </TooltipContent>

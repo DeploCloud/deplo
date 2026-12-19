@@ -91,6 +91,7 @@ test("5 failures pause the worker; the card says so, and Activity has each one",
     ok: false,
     failure: null,
     message: "The extension is paused.",
+    code: "UNAVAILABLE",
   });
 
   const events = await db
@@ -108,7 +109,11 @@ test("refusals are not failures: FORBIDDEN, RATE_LIMITED and the rest never paus
   try {
     for (let i = 0; i < 6; i++) {
       const o = await fn("refused");
-      assert.deepEqual([o.ok, !o.ok && o.failure], [false, null]);
+      // The code travels with it, so a page learns which no it got.
+      assert.deepEqual(
+        [o.ok, !o.ok && o.failure, !o.ok && o.code],
+        [false, null, "FORBIDDEN"],
+      );
     }
     // A worker that lets RATE_LIMITED escape fails the run, but the breaker does not count it.
     await pg.query(

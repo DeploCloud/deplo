@@ -27,10 +27,10 @@ export interface RunMessage {
 export type ToChild =
   RunMessage | { t: "reply"; exec: string; callId: number; reply: CallReply };
 
-/** How one execution ended; `failure` null with ok false is a refusal the worker left uncaught. */
+/** How one execution ended; `failure` null with ok false is a refusal the worker left uncaught, with its code. */
 export type Outcome =
   | { ok: true; value: unknown }
-  | { ok: false; failure: Failure | null; message: string };
+  | { ok: false; failure: Failure | null; message: string; code?: ErrorCode };
 
 export type FromChild =
   | { t: "ready" }

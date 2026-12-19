@@ -67,7 +67,7 @@ export function NavRow({
   onClick?: () => void;
 }) {
   const t = useTranslations("shell.nav");
-  const label = t(`label.${item.label}`);
+  const label = item.text ?? t(`label.${item.label}`);
   if (item.disabledReason)
     return (
       <div
