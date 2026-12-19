@@ -16,6 +16,7 @@ import {
   extensionInstallations,
 } from "../db/schema/control-plane/extensions";
 import { instanceSettings } from "../db/schema/control-plane/instance";
+import { teamRoleCapabilities } from "../db/schema/control-plane/access-control";
 import {
   signContextToken,
   verifyContextToken,
@@ -195,15 +196,23 @@ test("filter 3 refuses a function the person's role does not grant, before it ru
   assert.equal(viewer.body.error.code, "FORBIDDEN");
   const owner = await run(USER_1, { token: tokenFor(USER_1), fn: "pages.env" });
   assert.deepEqual(owner.body, { ok: true, value: "env" });
-  // Nobody holds an extension permission yet, the owner included.
+  // The owner's role got the function's permission at install; a hand-picked set holds none.
+  // The sidebar renders before any click, and it adopts the team's built-in roles.
+  await as(USER_1, () => listExtensionPages("it"));
   const own = await run(USER_1, { token: tokenFor(USER_1), fn: "pages.own" });
-  assert.equal(own.body.error.code, "FORBIDDEN");
+  assert.deepEqual(own.body, { ok: true, value: "own" });
+  const custom = await run(VIEWER, {
+    token: tokenFor(VIEWER),
+    fn: "pages.own",
+  });
+  assert.equal(custom.body.error.code, "FORBIDDEN");
   assert.deepEqual(
     (await decisions()).map((d) => [d.action, d.decision, d.reason]),
     [
       ["pages.env", "deny", "the person lacks the function's permission"],
       ["pages.env", "allow", null],
-      ["pages.own", "deny", "extension permissions can't be assigned yet"],
+      ["pages.own", "allow", null],
+      ["pages.own", "deny", "the person lacks the function's permission"],
     ],
   );
 });
@@ -275,11 +284,16 @@ test("the token route signs for the active team only what the person may open", 
 
 test("the sidebar lists a page only to who may click one of its functions", async () => {
   await install(pagesDepx({ "pages.env": "manage_env" }, "locked"));
-  await install(pagesDepx({ "pages.own": "ext.never.own" }, "never"));
+  await install(pagesDepx({ "pages.own": "ext.own.own" }, "own"));
   const slugs = async (userId: string) =>
     (await as(userId, () => listExtensionPages("it"))).map((e) => e.slug);
-  assert.deepEqual(await slugs(USER_1), ["locked", "pages"]);
+  // "own" has only a function guarded by its own permission, which the owner's role holds.
+  assert.deepEqual(await slugs(USER_1), ["locked", "own", "pages"]);
   assert.deepEqual(await slugs(VIEWER), ["pages"]);
+  await db
+    .delete(teamRoleCapabilities)
+    .where(eq(teamRoleCapabilities.capability, "ext.own.own"));
+  assert.deepEqual(await slugs(USER_1), ["locked", "pages"]);
 
   const [own] = await as(VIEWER, () => listExtensionPages("it"));
   assert.equal(own.iconUrl, `/api/extensions/${pages}/ui/static/icon.svg`);

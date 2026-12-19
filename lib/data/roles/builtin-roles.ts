@@ -30,6 +30,11 @@ import {
   withinActor,
 } from "./member-capabilities";
 import { writeRoleScope } from "./scope";
+import {
+  builtinExtensionDefaults,
+  capabilityRow,
+  writeRoleExtensionPermissions,
+} from "./extension-grants";
 import { userError } from "../../i18n/user-error";
 
 export async function ensureTeamRoles(
@@ -77,7 +82,10 @@ export async function ensureTeamRoles(
     await db
       .insert(teamRoleCapabilitiesTable)
       .values(
-        capabilitiesForRole(key).map((c) => ({ roleId: id, capability: c })),
+        [
+          ...capabilitiesForRole(key),
+          ...(await builtinExtensionDefaults(db, key)),
+        ].map((c) => ({ roleId: id, capability: c })),
       );
     byKey.set(key, id);
   }
@@ -180,10 +188,16 @@ export async function resetRole(id: string): Promise<void> {
     await writeRoleScope(tx, role.id, null);
     await tx
       .delete(teamRoleCapabilitiesTable)
-      .where(eq(teamRoleCapabilitiesTable.roleId, role.id));
+      .where(and(eq(teamRoleCapabilitiesTable.roleId, role.id), capabilityRow));
     await tx
       .insert(teamRoleCapabilitiesTable)
       .values(capabilities.map((c) => ({ roleId: role.id, capability: c })));
+    await writeRoleExtensionPermissions(
+      tx,
+      role.id,
+      await builtinExtensionDefaults(tx, key),
+      { userId, teamId },
+    );
     await syncMembersOfRole(tx, teamId, role.id, capabilities, false);
     await assertTeamAdminCoverage(tx, teamId);
   });

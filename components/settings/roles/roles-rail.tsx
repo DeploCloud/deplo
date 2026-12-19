@@ -212,6 +212,7 @@ const SKELETON_ROLES: TeamRoleDTO[] = ["Owner", "Member", "Viewer"].map(
     description: null,
     builtinKey: null,
     capabilities: [],
+    extensionPermissions: [],
     requireTwoFactor: false,
     memberCount: 0,
     modified: false,

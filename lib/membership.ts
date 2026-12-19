@@ -2,8 +2,8 @@ import "server-only";
 
 import { cache } from "@/lib/request-cache";
 import { cookies, headers } from "next/headers";
-import { and, eq, sql } from "drizzle-orm";
-import { getDb } from "./db/client";
+import { and, eq, like, sql } from "drizzle-orm";
+import { getDb, type DbTx } from "./db/client";
 import { prepared } from "./db/prepared";
 import { holdsAPasskey, passkeyCountsForThisRequest } from "./passkey-policy";
 import { teamAvatarUrl } from "./avatar";
@@ -13,6 +13,7 @@ import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
   projectGrants as projectGrantsTable,
+  teamRoleCapabilities as teamRoleCapabilitiesTable,
   teamRoles as teamRolesTable,
 } from "./db/schema/control-plane/access-control";
 import { apps as appsTable } from "./db/schema/control-plane/apps";
@@ -524,6 +525,29 @@ export async function memberHoldsTeamWide(
   } catch {
     return false;
   }
+}
+
+/** The function permissions (ext.*) the member's role holds; a hand-picked "Custom" set holds none. */
+export async function roleExtensionGrants(
+  userId: string,
+  teamId: string,
+  db: ReturnType<typeof getDb> | DbTx = getDb(),
+): Promise<string[]> {
+  const rows = await db
+    .select({ name: teamRoleCapabilitiesTable.capability })
+    .from(membershipsTable)
+    .innerJoin(
+      teamRoleCapabilitiesTable,
+      eq(teamRoleCapabilitiesTable.roleId, membershipsTable.roleId),
+    )
+    .where(
+      and(
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.teamId, teamId),
+        like(teamRoleCapabilitiesTable.capability, "ext.%"),
+      ),
+    );
+  return rows.map((r) => r.name);
 }
 
 export async function currentMemberScope(): Promise<NodeScope | null> {
