@@ -218,6 +218,10 @@ export async function applyStorage(
     await exec.execute(
       sql`alter table ${tableRef(schema, table)} add column ${columnSql(column, tables[table].columns[column])}`,
     );
+  for (const { table, column } of diff.relaxedColumns)
+    await exec.execute(
+      sql`alter table ${tableRef(schema, table)} alter column ${ident(column)} drop not null`,
+    );
   for (const { table, columns } of diff.addedIndexes)
     await exec.execute(indexSql(schema, table, columns));
   return [];

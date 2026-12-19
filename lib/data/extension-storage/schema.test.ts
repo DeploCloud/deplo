@@ -130,7 +130,7 @@ test("a package with no storage permission and no db/schema.json gets no schema"
   assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
 });
 
-test("uninstall keeps the data, and the same slug installed again finds it with what it adds", async () => {
+test("uninstall keeps the data, and the same slug installed again finds it with what it adds or relaxes", async () => {
   const first = await install(notes(V1));
   await call("storage.write", { key: "seen", value: { n: 1 } });
   await call("storage.insert", { table: "user", rows: [{ id: "a" }] });
@@ -149,6 +149,8 @@ test("uninstall keeps the data, and the same slug installed again finds it with 
   };
   Object.assign(v2.tables.user.columns, {
     tag: { type: "text", nullable: true },
+    // A column that becomes optional keeps its data and drops its NOT NULL.
+    order: { type: "integer", default: 0, nullable: true },
   });
   v2.tables.user.indexes.push(["tag"]);
   v2.tables.log = {
@@ -163,6 +165,11 @@ test("uninstall keeps the data, and the same slug installed again finds it with 
   );
   const live = (await liveDbSchema(getDb(), SCHEMA))!;
   assert.deepEqual(live.tables.user.indexes, [["order", "at"], ["tag"]]);
+  assert.equal(live.tables.user.columns.order.nullable, true);
+  await call("storage.insert", {
+    table: "user",
+    rows: [{ id: "b", order: null }],
+  });
   assert.ok(live.tables.log);
   assert.deepEqual(await asAdmin(() => listRemovedExtensionData()), []);
 });
