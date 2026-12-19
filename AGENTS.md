@@ -589,7 +589,8 @@ row) keeps its edge; `tests/scroll-fade.test.ts` names each one.
 
 **On frosted glass a button is never a solid fill.** Inside anything with `backdrop-blur`, a ghost,
 secondary or outline `Button` fills and hovers with the text colour at low strength (white on dark,
-black on light) from `app/globals.css`; everywhere else colours stay opaque.
+black on light) from `app/globals.css`; everywhere else colours stay opaque. A frosted menu, popover
+or palette carries `glass` (in `MENU_SURFACE`), which turns its hovers, chips and dividers the same way.
 
 ## UX philosophy to preserve
 

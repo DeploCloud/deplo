@@ -17,7 +17,7 @@ export function FloatingPill({ className, ...props }: HTMLMotionProps<"div">) {
       {...FLOAT_IN}
       inert={!present}
       className={cn(
-        "pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 ps-4 pe-1.5 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80",
+        "glass pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 ps-4 pe-1.5 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80",
         className,
       )}
       {...props}

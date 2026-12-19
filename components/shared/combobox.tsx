@@ -304,9 +304,7 @@ export function Combobox<T>({
                           className={cn(
                             "w-full space-y-0.5 rounded-md px-2.5 py-2 text-left",
                             trailing && "pr-9",
-                            i === activeIndex
-                              ? "bg-accent"
-                              : "hover:bg-surface-strong",
+                            i === activeIndex ? "bg-accent" : "hover:bg-muted",
                           )}
                         >
                           {renderOption(item)}

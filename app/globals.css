@@ -654,6 +654,20 @@ html body[data-scroll-locked] {
   }
 }
 
+/* A frosted menu, popover or palette has no solid grey either: its hovers, chips
+   and lines read these tokens, so redefining them here reaches every item. */
+.glass {
+  --accent: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --secondary: var(--accent);
+  --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --border: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --input: var(--border);
+}
+:root:not(.dark) .glass {
+  --accent: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --muted: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+
 /* A violet-pink-blue brand sweep, brand artwork rather than UI colour. Two
    sets: a sweep bright enough for the dark theme washes out on the light one. */
 :root {
