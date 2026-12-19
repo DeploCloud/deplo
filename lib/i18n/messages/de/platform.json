@@ -537,7 +537,7 @@
     "incompatibleHint": "Diese Version von {brand} kann sie nicht ausführen.",
     "uninstall": "Deinstallieren",
     "uninstallTitle": "{name} deinstallieren?",
-    "uninstallBody": "{name} wird aus {brand} entfernt und ihre Dateien werden gelöscht.",
+    "uninstallBody": "{name} wird aus {brand} entfernt und ihre Dateien werden gelöscht. Ihre Daten bleiben erhalten: Installierst du sie wieder, findet sie sie vor.",
     "uninstalled": "{name} deinstalliert",
     "uploading": "{file} wird hochgeladen",
     "checking": "{file} wird geprüft",
@@ -571,6 +571,15 @@
       "retry": "Automatischer neuer Versuch {when}.",
       "resume": "Wieder einschalten",
       "resumed": "{name} ist wieder an"
+    },
+    "removedData": {
+      "title": "Daten entfernter Erweiterungen",
+      "meta": "{size} · entfernt {when}",
+      "delete": "Löschen",
+      "deleteTitle": "Daten von {name} löschen?",
+      "deleteBody": "Alles, was {name} gespeichert hat, wird endgültig gelöscht. Installierst du sie wieder, beginnt sie leer.",
+      "deleteConfirm": "Daten löschen",
+      "deleted": "Daten von {name} gelöscht"
     }
   }
 }

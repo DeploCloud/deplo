@@ -281,7 +281,7 @@ test("a write is not supported yet, an undeclared one and an unknown name are th
   const write = await call("apps.deploy", { appId: APP_A });
   assert.deepEqual([write.ok, write.code], [false, "UNAVAILABLE"]);
   assert.match(write.message!, /apps\.deploy is not supported yet/);
-  const extra = await call("storage.write", { key: "k", value: 1 });
+  const extra = await call("cron", {});
   assert.equal(extra.code, "UNAVAILABLE");
   const undeclared = await call("apps.delete", { appId: APP_A });
   const unknown = await call("apps.teleport", { appId: APP_A });
@@ -301,7 +301,7 @@ test("a write is not supported yet, an undeclared one and an unknown name are th
     "apps.delete",
     "apps.deploy",
     "apps.teleport",
-    "storage.write",
+    "cron",
   ]);
 });
 

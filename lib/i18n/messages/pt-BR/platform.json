@@ -537,7 +537,7 @@
     "incompatibleHint": "Esta versão do {brand} não consegue executá-la.",
     "uninstall": "Desinstalar",
     "uninstallTitle": "Desinstalar {name}?",
-    "uninstallBody": "{name} é removida do {brand} e seus arquivos são excluídos.",
+    "uninstallBody": "{name} é removida do {brand} e seus arquivos são excluídos. Os dados dela são mantidos: se você instalar de novo, ela os encontra.",
     "uninstalled": "{name} desinstalada",
     "uploading": "Enviando {file}",
     "checking": "Verificando {file}",
@@ -571,6 +571,15 @@
       "retry": "Ela tenta de novo sozinha {when}.",
       "resume": "Reativar",
       "resumed": "{name} está ativa de novo"
+    },
+    "removedData": {
+      "title": "Dados de extensões removidas",
+      "meta": "{size} · removida {when}",
+      "delete": "Excluir",
+      "deleteTitle": "Excluir os dados de {name}?",
+      "deleteBody": "Tudo o que {name} guardou é excluído para sempre. Se você instalar de novo, ela começa do zero.",
+      "deleteConfirm": "Excluir dados",
+      "deleted": "Dados de {name} excluídos"
     }
   }
 }

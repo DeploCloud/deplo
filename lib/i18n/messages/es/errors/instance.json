@@ -76,7 +76,9 @@
     "version": "La versión del manifiesto debe ser un número de versión como 1.2.0.",
     "installed": "{name} ya está instalada: desinstálala primero.",
     "notFound": "No se encontró la instalación de la extensión",
-    "notStaged": "La subida caducó o ya se instaló. Vuelve a subir el paquete."
+    "notStaged": "La subida caducó o ya se instaló. Vuelve a subir el paquete.",
+    "storageChanged": "{name} tiene datos de una instalación anterior que esta versión eliminaría o cambiaría: {changes}. Elimínalos en Datos de extensiones desinstaladas para instalar esta versión.",
+    "dataNotFound": "Esos datos ya se eliminaron o pertenecen a una extensión instalada."
   },
   "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma."
 }

@@ -76,7 +76,9 @@
     "version": "A versão do manifesto deve ser um número de versão como 1.2.0.",
     "installed": "{name} já está instalada: desinstale-a primeiro.",
     "notFound": "Instalação da extensão não encontrada",
-    "notStaged": "O envio expirou ou já foi instalado. Envie o pacote de novo."
+    "notStaged": "O envio expirou ou já foi instalado. Envie o pacote de novo.",
+    "storageChanged": "{name} tem dados de uma instalação anterior que esta versão excluiria ou mudaria: {changes}. Exclua-os em Dados de extensões removidas para instalar esta versão.",
+    "dataNotFound": "Esses dados já foram excluídos ou pertencem a uma extensão instalada."
   },
   "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma."
 }

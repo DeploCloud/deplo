@@ -537,7 +537,7 @@
     "incompatibleHint": "Cette version de {brand} ne peut pas l'exécuter.",
     "uninstall": "Désinstaller",
     "uninstallTitle": "Désinstaller {name} ?",
-    "uninstallBody": "{name} est retirée de {brand} et ses fichiers sont supprimés.",
+    "uninstallBody": "{name} est retirée de {brand} et ses fichiers sont supprimés. Ses données sont conservées : si vous la réinstallez, elle les retrouve.",
     "uninstalled": "{name} désinstallée",
     "uploading": "Téléversement de {file}",
     "checking": "Vérification de {file}",
@@ -571,6 +571,15 @@
       "retry": "Elle réessaiera d'elle-même {when}.",
       "resume": "Réactiver",
       "resumed": "{name} est de nouveau active"
+    },
+    "removedData": {
+      "title": "Données des extensions retirées",
+      "meta": "{size} · retirée {when}",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer les données de {name} ?",
+      "deleteBody": "Tout ce que {name} a enregistré est supprimé définitivement. Si vous la réinstallez, elle repart de zéro.",
+      "deleteConfirm": "Supprimer les données",
+      "deleted": "Données de {name} supprimées"
     }
   }
 }

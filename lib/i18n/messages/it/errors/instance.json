@@ -76,7 +76,9 @@
     "version": "La versione del manifest deve essere un numero di versione come 1.2.0.",
     "installed": "{name} è già installata: disinstallala prima.",
     "notFound": "Installazione dell'estensione non trovata",
-    "notStaged": "Il caricamento è scaduto o è già stato installato. Carica di nuovo il pacchetto."
+    "notStaged": "Il caricamento è scaduto o è già stato installato. Carica di nuovo il pacchetto.",
+    "storageChanged": "{name} ha dati di un'installazione precedente che questa versione eliminerebbe o cambierebbe: {changes}. Eliminali in Dati delle estensioni rimosse per installare questa versione.",
+    "dataNotFound": "Quei dati sono già stati eliminati o appartengono a un'estensione installata."
   },
   "experimentalOff": "{label} è una funzione sperimentale, e le funzioni sperimentali sono spente. Un amministratore dell'istanza le accende in Impostazioni → Piattaforma."
 }

@@ -537,7 +537,7 @@
     "incompatibleHint": "This version of {brand} cannot run it.",
     "uninstall": "Uninstall",
     "uninstallTitle": "Uninstall {name}?",
-    "uninstallBody": "{name} is removed from {brand} and its files are deleted.",
+    "uninstallBody": "{name} is removed from {brand} and its files are deleted. Its data is kept, so installing it again finds it.",
     "uninstalled": "{name} uninstalled",
     "uploading": "Uploading {file}",
     "checking": "Checking {file}",
@@ -571,6 +571,15 @@
       "retry": "It tries again on its own {when}.",
       "resume": "Turn back on",
       "resumed": "{name} is back on"
+    },
+    "removedData": {
+      "title": "Data of removed extensions",
+      "meta": "{size} · removed {when}",
+      "delete": "Delete",
+      "deleteTitle": "Delete the data of {name}?",
+      "deleteBody": "Everything {name} stored is deleted for good. Installing it again starts empty.",
+      "deleteConfirm": "Delete data",
+      "deleted": "Data of {name} deleted"
     }
   }
 }

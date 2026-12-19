@@ -1,19 +1,12 @@
 // The messages between the panel and the Extension Host child, over Node's IPC channel.
+import type { ErrorCode } from "@deplocloud/sdk/ui";
 
 export type Group = "functions" | "schedules" | "events";
 
 // A crash is the child dying; the child itself reports the other three.
 export type Failure = "crash" | "timeout" | "memory" | "exception";
 
-export type ErrorCode =
-  | "NOT_FOUND"
-  | "FORBIDDEN"
-  | "BAD_INPUT"
-  | "CONFLICT"
-  | "RATE_LIMITED"
-  | "UNAVAILABLE"
-  | "INTERNAL"
-  | "TIMEOUT";
+export type { ErrorCode } from "@deplocloud/sdk/ui";
 
 /** What `__deplo.call` resolves or rejects with; `refusal` marks a no that never counts as the worker's failure. */
 export type CallReply =

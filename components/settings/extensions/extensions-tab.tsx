@@ -10,6 +10,7 @@ import type {
   InstalledExtension,
   StagedPackage,
 } from "@/lib/data/extension-packages";
+import type { RemovedExtensionData } from "@/lib/data/extension-storage/removed";
 import {
   UploadRefused,
   uploadExtensionPackage,
@@ -21,22 +22,36 @@ import {
   type UploadState,
 } from "./extension-list";
 import { InstallDialog } from "./install-dialog";
+import { RemovedDataCard } from "./removed-data";
 
 const FIELDS = `id slug name version description author { name url } verified status installedAt worker { state lastError lastErrorAt pausedUntil }`;
 
-async function fetchList(): Promise<ListState> {
+async function fetchList(): Promise<{
+  list: ListState;
+  removed: RemovedExtensionData[];
+}> {
   try {
-    const data = await gql<{ extensions: InstalledExtension[] }>(
-      `query Extensions { extensions { ${FIELDS} } }`,
+    const data = await gql<{
+      extensions: InstalledExtension[];
+      removedExtensionData: RemovedExtensionData[];
+    }>(
+      `query Extensions { extensions { ${FIELDS} } removedExtensionData { slug name bytes removedAt } }`,
     );
-    return { kind: "ready", extensions: data.extensions };
+    return {
+      list: { kind: "ready", extensions: data.extensions },
+      removed: data.removedExtensionData,
+    };
   } catch (e) {
-    return { kind: "error", message: (e as Error).message };
+    return {
+      list: { kind: "error", message: (e as Error).message },
+      removed: [],
+    };
   }
 }
 
 export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
   const t = useTranslations("platform.extensions");
+  const tr = useTranslations("platform.extensions.removedData");
   const f = useFormats();
   const [list, setList] = React.useState<ListState>({ kind: "loading" });
   const [upload, setUpload] = React.useState<UploadState>({ kind: "idle" });
@@ -45,12 +60,21 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
     null,
   );
   const removingShown = useLastShown(removing);
+  const [removed, setRemoved] = React.useState<RemovedExtensionData[]>([]);
+  const [deleting, setDeleting] = React.useState<RemovedExtensionData | null>(
+    null,
+  );
+  const deletingShown = useLastShown(deleting);
   const [dragging, setDragging] = React.useState(false);
   const input = React.useRef<HTMLInputElement>(null);
 
-  const load = () => fetchList().then(setList);
+  const apply = (r: Awaited<ReturnType<typeof fetchList>>) => {
+    setList(r.list);
+    setRemoved(r.removed);
+  };
+  const load = () => fetchList().then(apply);
   React.useEffect(() => {
-    void fetchList().then(setList);
+    void fetchList().then(apply);
   }, []);
 
   function send(file: File) {
@@ -130,6 +154,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
         }}
         onDismiss={() => setUpload({ kind: "idle" })}
       />
+      <RemovedDataCard items={removed} onDelete={setDeleting} />
       <input
         ref={input}
         type="file"
@@ -176,6 +201,26 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
           const res = await gqlAction(
             `mutation UninstallExtension($id: ID!) { uninstallExtension(id: $id) }`,
             { id: gone.id },
+          );
+          await load();
+          return res;
+        }}
+      />
+
+      <ConfirmAction
+        open={deleting !== null}
+        onOpenChange={(v) => !v && setDeleting(null)}
+        title={tr("deleteTitle", { name: deletingShown?.name ?? "" })}
+        description={tr("deleteBody", { name: deletingShown?.name ?? "" })}
+        confirmLabel={tr("deleteConfirm")}
+        successMessage={tr("deleted", { name: deletingShown?.name ?? "" })}
+        optimistic
+        onConfirm={async () => {
+          const gone = deleting!;
+          setRemoved((r) => r.filter((d) => d.slug !== gone.slug));
+          const res = await gqlAction(
+            `mutation DeleteRemovedExtensionData($slug: ID!) { deleteRemovedExtensionData(slug: $slug) }`,
+            { slug: gone.slug },
           );
           await load();
           return res;

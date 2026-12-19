@@ -10,12 +10,18 @@ import {
   getDatabaseMetrics,
 } from "../../data/container-metrics";
 import { getDatabase, listDatabases } from "../../data/databases/rows";
+import {
+  runStorageCall,
+  storageRefusal,
+} from "../../data/extension-storage/calls";
 import { listDomains } from "../../data/domains/crud";
 import { listEnv } from "../../data/env";
 import { appLogsSnapshot } from "../../data/logs-snapshot";
 import { listMembers } from "../../data/members/roster";
 import { getServer, listServers } from "../../data/servers/roster";
 import { getTeam } from "../../data/teams";
+import type { StorageCall } from "@deplocloud/sdk/manifest";
+
 import type { App } from "../../types/app";
 import type { DatabaseDTO } from "../../data/databases/rows";
 import type { Server } from "../../types/server";
@@ -261,4 +267,38 @@ export function runRead(
   teamId: string,
 ): Promise<unknown> {
   return READS[action](input as Input, teamId);
+}
+
+export { storageRefusal };
+
+// Postgres said no to a value: a key taken is CONFLICT, a value off its column's type is BAD_INPUT.
+function storageFailure(e: unknown): unknown {
+  const err = e as { code?: string; message?: string; cause?: unknown };
+  const pg = (err.cause as typeof err | undefined)?.code
+    ? (err.cause as typeof err)
+    : err;
+  if (pg.code === "23505")
+    return new V1Error(
+      "CONFLICT",
+      "A row with that primary key already exists.",
+    );
+  if (pg.code?.startsWith("22") || pg.code === "23502")
+    return new V1Error(
+      "BAD_INPUT",
+      pg.message ?? "A value does not fit its column.",
+    );
+  return e;
+}
+
+/** Runs one storage call in the extension's own schema, under a spent Decision that named the slug. */
+export async function runStorage(
+  call: StorageCall,
+  input: Record<string, unknown>,
+  slug: string,
+): Promise<unknown> {
+  try {
+    return await runStorageCall(slug, call, input);
+  } catch (e) {
+    throw storageFailure(e);
+  }
 }

@@ -10,7 +10,8 @@
     "extensionUninstalled": "Se desinstaló la extensión {name}",
     "extensionFailed": "La extensión {name} se detuvo con un error: {error}",
     "extensionPaused": "Se pausó la extensión {name} tras errores repetidos",
-    "extensionResumed": "Se volvió a activar la extensión {name}"
+    "extensionResumed": "Se volvió a activar la extensión {name}",
+    "extensionDataDeleted": "Se eliminaron los datos de la extensión {name}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {Movido # dominio} other {Movidos # dominios}} al puerto {port}",

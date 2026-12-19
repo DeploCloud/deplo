@@ -104,3 +104,13 @@ test("the SDK names exactly the actions and permissions of this catalog", () => 
   );
   assert.deepEqual([...sdk.DEPLO_CAPABILITIES], ALL_CAPABILITIES);
 });
+
+test("every storage call needs one of the extension-only storage permissions", () => {
+  for (const [call, permission] of Object.entries(sdk.STORAGE_CALLS)) {
+    assert.ok(
+      (EXTENSION_ONLY_PERMISSIONS as readonly string[]).includes(permission),
+      call,
+    );
+    assert.ok(!isExtensionAction(call), call);
+  }
+});

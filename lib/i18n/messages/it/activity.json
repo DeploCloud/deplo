@@ -10,7 +10,8 @@
     "extensionUninstalled": "Disinstallata l'estensione {name}",
     "extensionFailed": "L'estensione {name} si è fermata con un errore: {error}",
     "extensionPaused": "Messa in pausa l'estensione {name} dopo errori ripetuti",
-    "extensionResumed": "Riaccesa l'estensione {name}"
+    "extensionResumed": "Riaccesa l'estensione {name}",
+    "extensionDataDeleted": "Eliminati i dati dell'estensione {name}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {Spostato # dominio} other {Spostati # domini}} sulla porta {port}",

@@ -1,6 +1,10 @@
 import "server-only";
 
-import { type Manifest, NEVER_GRANTED } from "@deplocloud/sdk/manifest";
+import {
+  type Manifest,
+  NEVER_GRANTED,
+  STORAGE_CALLS,
+} from "@deplocloud/sdk/manifest";
 import { eq } from "drizzle-orm";
 
 import { runWithIdentity, withoutIdentity } from "../auth/request-context";
@@ -33,7 +37,7 @@ export interface Run {
 }
 
 export type RefusalCode =
-  "FORBIDDEN" | "RATE_LIMITED" | "BAD_INPUT" | "UNAVAILABLE";
+  "FORBIDDEN" | "RATE_LIMITED" | "BAD_INPUT" | "UNAVAILABLE" | "CONFLICT";
 
 /** A no of the Judge, with its code; the reason stays in the log. */
 export class ExtensionRefused extends Error {
@@ -52,7 +56,7 @@ export class ExtensionForbidden extends ExtensionRefused {
   }
 }
 
-/** What a check after the filters refuses with: rate, support or input (architecture §3). */
+/** What a check after the filters refuses with: rate, support, input or quota (architecture §3). */
 export interface Refusal {
   code: Exclude<RefusalCode, "FORBIDDEN">;
   reason: string;
@@ -172,14 +176,18 @@ function actionProblem(
   manifest: Partial<Manifest>,
   { action, teamId }: { action: string; teamId: string | null },
 ): string | null {
-  if (!manifest.permissions?.includes(action))
+  // A storage call is declared by the one of its two permissions it needs.
+  const permission = Object.hasOwn(STORAGE_CALLS, action)
+    ? STORAGE_CALLS[action as keyof typeof STORAGE_CALLS]
+    : action;
+  if (!manifest.permissions?.includes(permission))
     return "not declared in the manifest";
   if (isExtensionAction(action)) {
     if (EXTENSION_ACTIONS[action].capability === INSTANCE)
       return "instance actions wait for instance permissions";
     return teamId === null ? "a Deplo action needs a team" : null;
   }
-  const [name, arg] = action.split(": ", 2);
+  const [name, arg] = permission.split(": ", 2);
   const known =
     arg === undefined
       ? (EXTENSION_ONLY_PERMISSIONS as readonly string[]).includes(name)
@@ -234,4 +242,12 @@ export function execute<T>(decision: Decision, fn: () => T): T {
     },
     fn,
   );
+}
+
+/** Spends a Decision for an extension-only call: no badge, only the slug of the extension it judged. */
+export function executeOwn<T>(decision: Decision, fn: (slug: string) => T): T {
+  if (!issued.delete(decision)) throw new ExtensionForbidden();
+  if (decision.capability !== null)
+    throw new Error("This decision is for a Deplo action.");
+  return fn(decision.slug);
 }

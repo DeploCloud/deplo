@@ -6,6 +6,11 @@ import {
   uninstallExtension,
   type InstalledExtension,
 } from "@/lib/data/extension-packages";
+import {
+  deleteRemovedExtensionData,
+  listRemovedExtensionData,
+  type RemovedExtensionData,
+} from "@/lib/data/extension-storage/removed";
 import type { WorkerHealth } from "@/lib/extensions/breaker";
 
 const ExtensionStatusEnum = builder.enumType("ExtensionStatus", {
@@ -69,7 +74,29 @@ const ExtensionRef = builder
     }),
   });
 
+const RemovedExtensionDataRef = builder
+  .objectRef<RemovedExtensionData>("RemovedExtensionData")
+  .implement({
+    description:
+      "The data an uninstalled extension left behind. Installing the same extension again finds it.",
+    fields: (t) => ({
+      slug: t.exposeID("slug", { nullable: false }),
+      name: t.exposeString("name", {
+        description: "The name of its last installation, or its slug.",
+      }),
+      bytes: t.exposeFloat("bytes"),
+      removedAt: t.exposeString("removedAt", { nullable: true }),
+    }),
+  });
+
 builder.queryFields((t) => ({
+  removedExtensionData: t.field({
+    type: [RemovedExtensionDataRef],
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: The data of every uninstalled extension that was not deleted.",
+    resolve: () => listRemovedExtensionData(),
+  }),
   extensions: t.field({
     type: [ExtensionRef],
     authScopes: { instanceAdmin: true },
@@ -96,11 +123,22 @@ builder.mutationFields((t) => ({
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => resumeExtension(String(id)),
   }),
+  deleteRemovedExtensionData: t.field({
+    type: "Boolean",
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: Delete for good the data an uninstalled extension left behind. Returns true.",
+    args: { slug: t.arg.id({ required: true }) },
+    resolve: async (_r, { slug }) => {
+      await deleteRemovedExtensionData(String(slug));
+      return true;
+    },
+  }),
   uninstallExtension: t.field({
     type: "Boolean",
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Uninstall an extension and delete its files. Returns true.",
+      "Experimental: Uninstall an extension and delete its files; its data is kept. Returns true.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await uninstallExtension(String(id));
