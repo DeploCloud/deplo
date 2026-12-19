@@ -24,7 +24,6 @@ import {
   requireActiveTeamId,
 } from "../membership";
 import { cache } from "../request-cache";
-import { rateLimit } from "../security";
 import { experimentalFeaturesOn } from "./experimental-features/settings";
 import { extensionPerson } from "./roles/extension-grants";
 
@@ -52,9 +51,6 @@ export interface ExtensionPageView extends ExtensionPages {
   worker: WorkerHealth | null;
   isAdmin: boolean;
 }
-
-// Pages per person and team: every action reaches a page only through one of its functions.
-export const PAGE_CALLS_PER_MINUTE = 60;
 
 const manifestOf = (row: Row) => row.manifest as Manifest;
 export const uiBase = (installationId: string) =>
@@ -225,15 +221,6 @@ export async function callExtensionFunction(
     return fail("BAD_INPUT", "The function name is not valid.");
   if (!(await experimentalFeaturesOn()))
     return fail("UNAVAILABLE", "Experimental features are off.");
-  const minute = await rateLimit(
-    `extension-page:${installationId}:${user.id}`,
-    { limit: PAGE_CALLS_PER_MINUTE, windowMs: 60_000 },
-  );
-  if (!minute.ok)
-    return fail(
-      "RATE_LIMITED",
-      `Over ${PAGE_CALLS_PER_MINUTE} calls a minute.`,
-    );
   const outcome = await runWorker(
     installationId,
     { group: "functions", name: request.fn },
