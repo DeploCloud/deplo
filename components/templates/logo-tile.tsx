@@ -38,27 +38,3 @@ export function LogoTile({
     </div>
   );
 }
-
-/** The logo again, blurred into a light behind it. */
-export function LogoGlow({
-  src,
-  className,
-}: {
-  src: string | null;
-  className?: string;
-}) {
-  if (!src) return null;
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt=""
-      aria-hidden
-      draggable={false}
-      className={cn(
-        "pointer-events-none absolute -z-10 object-contain opacity-60 blur-3xl saturate-150 select-none",
-        className,
-      )}
-    />
-  );
-}

@@ -88,7 +88,7 @@ export function Fact({
 }) {
   return (
     <div className="max-w-56 min-w-0 shrink-0 px-5 first:ps-0 md:max-w-none md:flex-1 md:px-6">
-      <dt className="text-xs text-foreground/60">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-1 flex min-w-0 items-center gap-1.5 text-sm font-semibold [&>span]:truncate">
         {children}
       </dd>

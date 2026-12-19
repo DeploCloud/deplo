@@ -6,7 +6,7 @@ import { ScrollFade } from "@/components/ui/scroll-fade";
 import { EmptyState } from "@/components/shared/empty-state";
 import { GitHubIcon } from "@/components/shared/brand-icons";
 import { CategoryIcon } from "@/components/templates/category-icon";
-import { LogoGlow, LogoTile } from "@/components/templates/logo-tile";
+import { LogoTile } from "@/components/templates/logo-tile";
 import { toStoreTemplate } from "@/components/templates/store-template";
 import {
   LOCKUP_GRID,
@@ -18,10 +18,8 @@ import { TemplateGallery } from "@/components/templates/template-gallery";
 import { RailHeader } from "@/components/templates/template-rail";
 import { TrademarkNote } from "@/components/templates/trademark-note";
 import { VariantPicker } from "@/components/templates/variant-picker";
-import { auroraProps } from "@/components/templates/veil";
 import { hasCapability } from "@/lib/membership";
 import { formats } from "@/lib/i18n/format";
-import { cn } from "@/lib/utils";
 import { resolveOverviewPlacement } from "@/lib/data/placement";
 import {
   newAppHref,
@@ -117,7 +115,6 @@ export default async function TemplatePage(
     template: template.slug,
     variant: variant.slug,
   });
-  const aurora = auroraProps(variant.accent);
   const { github, website } = variant.links;
   const docs = variant.links.docs?.find(
     (url) => url !== github && url !== website,
@@ -127,78 +124,42 @@ export default async function TemplatePage(
     <div className="mx-auto w-full max-w-6xl space-y-8">
       <TopBar placement={placement} />
 
-      <header
-        style={aurora.style}
-        className={cn(
-          "relative isolate overflow-hidden rounded-3xl border border-border",
-          aurora.className,
-        )}
-      >
-        <LogoGlow src={variant.logo} className="-start-24 -top-32 size-112" />
-        <div className="flex flex-col gap-6 p-6 md:flex-row md:items-end md:justify-between md:p-10">
-          <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
-            <LogoTile
-              src={variant.logo}
-              accent={variant.accent}
-              size={112}
-              logoSize={76}
-              className="rounded-[1.75rem]"
-              glass
-            />
-            <div className="min-w-0">
-              <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-                {template.name}
-              </h1>
-              <p className="mt-2 max-w-xl text-base text-balance text-foreground/75">
-                {variant.shortDescription}
-              </p>
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
-            {manyVariants && (
-              <VariantPicker
-                selected={variant.slug}
-                className="rounded-full border-foreground/15 bg-background/40 backdrop-blur-md"
-                variants={template.variants.map((v) => ({
-                  slug: v.slug,
-                  name: v.name,
-                  href: templateHref(template.slug, placement, v.slug),
-                }))}
-              />
-            )}
-            <DeployButton
-              canDeploy={canDeploy}
-              href={deployHref}
-              className="rounded-full px-5"
-            />
+      <header className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
+          <LogoTile
+            src={variant.logo}
+            accent={variant.accent}
+            size={112}
+            logoSize={76}
+            className="rounded-[1.75rem]"
+          />
+          <div className="min-w-0">
+            <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+              {template.name}
+            </h1>
+            <p className="mt-2 max-w-xl text-base text-balance text-muted-foreground">
+              {variant.shortDescription}
+            </p>
           </div>
         </div>
-        <ScrollFade className="border-t border-foreground/10 px-6 py-4 md:px-10">
-          <dl className="flex divide-x divide-foreground/10">
-            <Fact label={tr("details.category")}>
-              <Link
-                href={categoryHref(placement, category.slug)}
-                className="flex min-w-0 items-center gap-1.5 hover:text-muted-foreground"
-              >
-                <CategoryIcon icon={category.icon} className="size-4" />
-                <span className="truncate">{category.name}</span>
-              </Link>
-            </Fact>
-            <Fact label={tr("details.developedBy")}>
-              <span>{variant.developedBy.label}</span>
-            </Fact>
-            {known(variant.lastUpdate) && (
-              <Fact label={tr("details.updated")}>
-                <span>{f.timeAgo(variant.lastUpdate)}</span>
-              </Fact>
-            )}
-            {known(variant.createdAt) && (
-              <Fact label={tr("details.added")}>
-                <span>{f.date(variant.createdAt)}</span>
-              </Fact>
-            )}
-          </dl>
-        </ScrollFade>
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
+          {manyVariants && (
+            <VariantPicker
+              selected={variant.slug}
+              className="rounded-full"
+              variants={template.variants.map((v) => ({
+                slug: v.slug,
+                name: v.name,
+                href: templateHref(template.slug, placement, v.slug),
+              }))}
+            />
+          )}
+          <DeployButton
+            canDeploy={canDeploy}
+            href={deployHref}
+            className="rounded-full px-5"
+          />
+        </div>
       </header>
 
       {variant.alerts.length > 0 && <TemplateAlerts alerts={variant.alerts} />}
@@ -206,6 +167,33 @@ export default async function TemplatePage(
       {variant.images.length > 0 && (
         <TemplateGallery images={variant.images} name={template.name} />
       )}
+
+      <ScrollFade>
+        <dl className="flex divide-x divide-border">
+          <Fact label={tr("details.category")}>
+            <Link
+              href={categoryHref(placement, category.slug)}
+              className="flex min-w-0 items-center gap-1.5 hover:text-muted-foreground"
+            >
+              <CategoryIcon icon={category.icon} className="size-4" />
+              <span className="truncate">{category.name}</span>
+            </Link>
+          </Fact>
+          <Fact label={tr("details.developedBy")}>
+            <span>{variant.developedBy.label}</span>
+          </Fact>
+          {known(variant.lastUpdate) && (
+            <Fact label={tr("details.updated")}>
+              <span>{f.timeAgo(variant.lastUpdate)}</span>
+            </Fact>
+          )}
+          {known(variant.createdAt) && (
+            <Fact label={tr("details.added")}>
+              <span>{f.date(variant.createdAt)}</span>
+            </Fact>
+          )}
+        </dl>
+      </ScrollFade>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="min-w-0 space-y-3">
