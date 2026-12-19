@@ -67,7 +67,6 @@ test("alone, a badge carries exactly the capabilities of the read actions", () =
     .map(([name]) => name);
   assert.deepEqual(reads.sort(), [
     "activity.read",
-    "apps.env.read",
     "apps.list",
     "apps.read",
     "backups.read",
