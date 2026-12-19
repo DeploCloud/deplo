@@ -50,6 +50,10 @@ import {
 } from "./extension-installations";
 import { requireExperimentalFeature } from "./experimental-features/settings";
 import {
+  grantExtensionDefaults,
+  revokeExtensionPermissions,
+} from "./roles/extension-grants";
+import {
   applyStorage,
   storageChanges,
   storageSchema,
@@ -236,12 +240,13 @@ export async function installExtension(
     await mkdir(extensionsDir(), { recursive: true });
     await unpackInto(installationDir(row.id), zip, checked.contents);
     const schema = storageSchema(m.slug);
-    const changes = await getDb().transaction((tx) =>
-      usesStorage(m, declared)
-        ? applyStorage(tx, schema, declared)
-        : storageChanges(tx, schema, declared),
-    );
-    if (changes.length) throw storageRefused(m, changes);
+    await getDb().transaction(async (tx) => {
+      const changes = usesStorage(m, declared)
+        ? await applyStorage(tx, schema, declared)
+        : await storageChanges(tx, schema, declared);
+      if (changes.length) throw storageRefused(m, changes);
+      await grantExtensionDefaults(tx, m);
+    });
   } catch (e) {
     await removeInstallation(row.id).catch(() => {});
     await rm(installationDir(row.id), { recursive: true, force: true });
@@ -290,6 +295,7 @@ export async function uninstallExtension(id: string): Promise<void> {
   const row = (await listInstallations()).find((r) => r.id === id);
   if (!row) throw userError("instance.extensions.notFound");
   await removeInstallation(id);
+  await revokeExtensionPermissions(row.slug);
   await rm(installationDir(id), { recursive: true, force: true });
   const user = await getCurrentUser();
   await recordActivity(

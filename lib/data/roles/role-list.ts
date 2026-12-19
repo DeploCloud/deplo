@@ -22,6 +22,7 @@ import {
 } from "../../types/identity";
 import { ensureTeamRoles } from "./builtin-roles";
 import { EMPTY_SCOPE, loadRoleScopes, type ResolvedScope } from "./scope";
+import { roleExtensionPermissions } from "./extension-grants";
 
 export interface TeamRoleDTO {
   id: string;
@@ -29,6 +30,8 @@ export interface TeamRoleDTO {
   description: string | null;
   builtinKey: Role | null;
   capabilities: Capability[];
+  // Function permissions of installed extensions, apart from the capabilities.
+  extensionPermissions: string[];
   requireTwoFactor: boolean;
   memberCount: number;
   modified: boolean;
@@ -82,6 +85,10 @@ export async function listRoles(): Promise<TeamRoleDTO[]> {
     .from(membershipsTable)
     .where(eq(membershipsTable.teamId, teamId))
     .groupBy(membershipsTable.roleId);
+  const extByRole = await roleExtensionPermissions(
+    db,
+    rows.map((r) => r.id),
+  );
   const scopedIds = rows.filter((r) => r.scoped).map((r) => r.id);
   const scopeByRole = await loadRoleScopes(db, scopedIds);
   const countByRole = new Map(
@@ -101,6 +108,7 @@ export async function listRoles(): Promise<TeamRoleDTO[]> {
       description: r.description,
       builtinKey,
       capabilities,
+      extensionPermissions: extByRole.get(r.id) ?? [],
       requireTwoFactor: r.requireTwoFactor ?? false,
       memberCount: countByRole.get(r.id) ?? 0,
       modified: builtinKey

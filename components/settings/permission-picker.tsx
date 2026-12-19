@@ -16,6 +16,17 @@ import {
   CAPABILITY_META,
   capabilitySearchText,
 } from "@/lib/capabilities";
+import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
+import { ExtensionIcon } from "@/components/layout/extension-pages";
+
+/** The function permissions of installed extensions, one group each, under the capabilities. */
+export interface ExtensionPicks {
+  groups: ExtensionPermissionGroup[];
+  granted: string[];
+  onChange: (names: string[]) => void;
+  // Out of the role's reach, struck through like a muted capability.
+  muted: string[];
+}
 
 const OPTIONAL = ALL_CAPABILITIES.filter((c) => c !== "view");
 
@@ -32,9 +43,11 @@ export function PermissionPicker({
   disabled = false,
   hint,
   muted,
+  extensions,
   scroll = false,
   loading = false,
 }: {
+  extensions?: ExtensionPicks;
   loading?: boolean;
   capabilities: Capability[];
   onChange: (caps: Capability[]) => void;
@@ -69,8 +82,32 @@ export function PermissionPicker({
     shown: cat.caps.filter(matches),
   })).filter((cat) => cat.shown.length > 0);
   const viewShown = matches("view");
+  const extensionSections = (extensions?.groups ?? [])
+    .map((g) => ({
+      ...g,
+      shown: g.permissions.filter((p) =>
+        terms.every((term) =>
+          `${g.name} ${p.label} ${p.name}`.toLowerCase().includes(term),
+        ),
+      ),
+    }))
+    .filter((g) => g.shown.length > 0);
   const shownCount =
-    sections.reduce((n, s) => n + s.shown.length, 0) + (viewShown ? 1 : 0);
+    sections.reduce((n, s) => n + s.shown.length, 0) +
+    extensionSections.reduce((n, s) => n + s.shown.length, 0) +
+    (viewShown ? 1 : 0);
+  const extensionGranted = new Set(extensions?.granted ?? []);
+  const extensionMuted = new Set(extensions?.muted ?? []);
+
+  function setExtensions(names: string[], on: boolean) {
+    if (disabled || !extensions) return;
+    const next = new Set(extensions.granted);
+    for (const n of names) {
+      if (on) next.add(n);
+      else next.delete(n);
+    }
+    extensions.onChange([...next]);
+  }
   const grantedCount = capabilities.filter((c) => c !== "view").length;
 
   function write(next: Set<Capability>) {
@@ -150,7 +187,7 @@ export function PermissionPicker({
         )}
       </div>
 
-      {sections.length === 0 && !viewShown ? (
+      {sections.length === 0 && extensionSections.length === 0 && !viewShown ? (
         <p className="rounded-xl border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
           {t("picker.noMatch")}
         </p>
@@ -302,6 +339,100 @@ export function PermissionPicker({
               </div>
             </div>
           )}
+          {extensionSections.map((g) => {
+            const granted = g.permissions.filter((p) =>
+              extensionGranted.has(p.name),
+            ).length;
+            const allShownOn = g.shown.every((p) =>
+              extensionGranted.has(p.name),
+            );
+            return (
+              <section
+                key={g.slug}
+                className="overflow-hidden rounded-lg border border-border"
+              >
+                <header className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
+                  <ExtensionIcon
+                    url={g.iconUrl}
+                    className="size-4 shrink-0 text-muted-foreground"
+                  />
+                  <h4 className="min-w-0 truncate text-sm font-medium">
+                    {g.name}
+                  </h4>
+                  <Badge
+                    variant={granted === 0 ? "muted" : "secondary"}
+                    className="tabular-nums"
+                  >
+                    {granted}/{g.permissions.length}
+                  </Badge>
+                  {!disabled && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExtensions(
+                          g.shown.map((p) => p.name),
+                          !allShownOn,
+                        )
+                      }
+                      className="ms-auto shrink-0 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      {allShownOn
+                        ? t("picker.unselectAll")
+                        : t("picker.selectAll")}
+                    </button>
+                  )}
+                </header>
+                <div className="divide-y divide-border/60">
+                  {g.shown.map((p) => {
+                    const id = `perm-${p.name}`;
+                    const off = extensionMuted.has(p.name);
+                    return (
+                      <label
+                        key={p.name}
+                        htmlFor={id}
+                        className={cn(
+                          "flex items-center gap-3 px-3 py-2.5 transition-colors",
+                          disabled
+                            ? "cursor-default"
+                            : "cursor-pointer hover:bg-accent",
+                        )}
+                      >
+                        <Checkbox
+                          id={id}
+                          checked={extensionGranted.has(p.name)}
+                          disabled={disabled}
+                          onCheckedChange={(v) =>
+                            setExtensions([p.name], v === true)
+                          }
+                        />
+                        <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                          <span
+                            className={cn(
+                              "text-sm leading-tight font-medium text-balance",
+                              off &&
+                                "text-muted-foreground line-through decoration-muted-foreground/60",
+                            )}
+                          >
+                            {p.label}
+                          </span>
+                          {off && muted && (
+                            <SimpleTooltip content={muted.reason}>
+                              <span className="leading-none text-muted-foreground">
+                                <Ban
+                                  className="size-3.5"
+                                  aria-label={t("picker.outOfReach")}
+                                />
+                              </span>
+                            </SimpleTooltip>
+                          )}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
 

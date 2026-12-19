@@ -26,7 +26,8 @@
     "stillHeld": "{count, plural, one {# Mitglied hat} other {# Mitglieder haben}} noch die Rolle {role}. Verschiebe sie zuerst in eine andere Rolle.",
     "scopeWhole": "Deine eigene Rolle reicht nur bis zu einem Teil dieses Teams, also kannst du einer Rolle nicht das ganze Team geben.",
     "scopeReset": "Deine eigene Rolle reicht nur bis zu einem Teil dieses Teams, also kannst du eine Rolle nicht auf vollen Zugriff zurücksetzen.",
-    "customReset": "Nur eine Standardrolle kann zurückgesetzt werden - eine eigene Rolle hat keinen Standard, zu dem sie zurückkehren kann."
+    "customReset": "Nur eine Standardrolle kann zurückgesetzt werden - eine eigene Rolle hat keinen Standard, zu dem sie zurückkehren kann.",
+    "extensionGone": "Diese Berechtigungen gehören zu einer Erweiterung, die nicht mehr installiert ist: {permissions}. Lade die Seite neu und versuche es noch einmal."
   },
   "registration": {
     "notFound": "Link nicht gefunden",

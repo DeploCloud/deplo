@@ -15,7 +15,11 @@ import {
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
 import { newId, nowIso } from "../ids";
-import { membershipFor } from "../membership";
+import {
+  memberHoldsTeamWide,
+  membershipFor,
+  roleExtensionGrants,
+} from "../membership";
 import { ALL_CAPABILITIES, type Capability } from "../types/identity";
 import {
   EXTENSION_ACTIONS,
@@ -134,7 +138,7 @@ export async function judgeClick(run: Run): Promise<void> {
       ? "only a person clicks a function"
       : installation?.status !== "active"
         ? "the installation is not active"
-        : await personProblem(run, userPermission, run.teamId);
+        : await personProblem(run, userPermission, run.teamId, manifest);
   await getDb()
     .insert(extensionDecisions)
     .values({
@@ -179,7 +183,7 @@ export async function judge(
     installation?.status !== "active"
       ? "the installation is not active"
       : (actionProblem(manifest, request) ??
-        (await personProblem(run, userPermission, request.teamId)));
+        (await personProblem(run, userPermission, request.teamId, manifest)));
   const refused = !reason && check ? await check() : null;
 
   await getDb()
@@ -231,20 +235,52 @@ function actionProblem(
   return known ? null : "not an extension permission";
 }
 
-/** Filter 3 on a member's capabilities: why the function's permission does not let them click it, or null. */
+/** Who clicks, as filter 3 reads them: capabilities, their role's function permissions and reach. */
+export interface FunctionPerson {
+  capabilities: readonly Capability[];
+  extensionPermissions: readonly string[];
+  wholeTeam: boolean;
+}
+
+/** Filter 3 on a member: why the function's permission does not let them click it, or null. */
 export function functionPermissionProblem(
   permission: string | null,
-  capabilities: readonly Capability[],
+  person: FunctionPerson,
+  manifest: Partial<Manifest>,
 ): string | null {
   if (permission === null) return "the function is not in the manifest";
   if ((NEVER_GRANTED as readonly string[]).includes(permission))
     return "the function's permission is never granted";
   if (permission.startsWith("ext."))
-    return "extension permissions can't be assigned yet";
+    return extensionPermissionProblem(permission, person, manifest);
   if (!(ALL_CAPABILITIES as string[]).includes(permission))
     return "the function's permission is unknown";
-  if (permission !== "view" && !capabilities.includes(permission as Capability))
+  if (
+    permission !== "view" &&
+    !person.capabilities.includes(permission as Capability)
+  )
     return "the person lacks the function's permission";
+  return null;
+}
+
+function extensionPermissionProblem(
+  permission: string,
+  person: FunctionPerson,
+  manifest: Partial<Manifest>,
+): string | null {
+  if (!permission.startsWith(`ext.${manifest.slug}.`))
+    return "the function's permission belongs to another extension";
+  const declared = manifest.user_permissions?.find(
+    (u) => u.name === permission,
+  );
+  if (!declared) return "the function's permission is not declared";
+  if (declared.reach === "instance")
+    return "instance function permissions wait for instance permissions";
+  if (!person.extensionPermissions.includes(permission))
+    return "the person lacks the function's permission";
+  // shortcut: a call names no resource yet, so `resource` asks the whole team like `team`; upgrade once a call carries one.
+  if (!person.wholeTeam)
+    return "the person's role reaches only part of the team";
   return null;
 }
 
@@ -253,13 +289,22 @@ async function personProblem(
   run: Run,
   permission: string | null,
   teamId: string | null,
+  manifest: Partial<Manifest>,
 ): Promise<string | null> {
   if (run.userId === null) return null;
   const team = teamId ?? run.teamId!;
   try {
-    const m = await withoutIdentity(() => membershipFor(run.userId!, team));
+    const userId = run.userId;
+    const m = await withoutIdentity(() => membershipFor(userId, team));
     if (!m) return "the person is not a member of the team";
-    return functionPermissionProblem(permission, m.capabilities);
+    const person: FunctionPerson = {
+      capabilities: m.capabilities,
+      extensionPermissions: await roleExtensionGrants(userId, team),
+      wholeTeam: await withoutIdentity(() =>
+        memberHoldsTeamWide(userId, team, "view"),
+      ),
+    };
+    return functionPermissionProblem(permission, person, manifest);
   } catch {
     return "the person can't act in the team";
   }

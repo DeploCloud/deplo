@@ -721,6 +721,7 @@ const SKELETON_ROLES: TeamRoleDTO[] = [
   description,
   builtinKey: null,
   capabilities: [],
+  extensionPermissions: [],
   requireTwoFactor: false,
   memberCount: 0,
   modified: false,

@@ -1637,6 +1637,11 @@ input CreateDestinationInput {
 input CreateRoleInput {
   capabilities: [Capability!]
   description: String
+
+  """
+  Experimental: the installed extensions' function permissions the role holds. Omit to leave them as they are.
+  """
+  extensionPermissions: [String!]
   name: String!
   requireTwoFactor: Boolean
   scope: RoleScopeInput
@@ -8317,6 +8322,11 @@ type TeamRole {
   capabilities: [Capability!]
   createdAt: String
   description: String
+
+  """
+  Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions this role holds, apart from `capabilities`.
+  """
+  extensionPermissions: [String!]
   id: ID!
 
   """
@@ -8501,6 +8511,11 @@ input UpdateRoleInput {
   capabilities: [Capability!]
   clearScope: Boolean
   description: String
+
+  """
+  Experimental: the installed extensions' function permissions the role holds. Omit to leave them as they are.
+  """
+  extensionPermissions: [String!]
   id: ID!
   name: String!
   requireTwoFactor: Boolean

@@ -27,6 +27,10 @@ import {
   withinActor,
 } from "./member-capabilities";
 import { ensureTeamRoles } from "./builtin-roles";
+import {
+  capabilityRow,
+  writeRoleExtensionPermissions,
+} from "./extension-grants";
 import { type TeamRoleDTO } from "./role-list";
 import { resolveRoleScope, writeRoleScope, type RoleScopeInput } from "./scope";
 import { userError } from "../../i18n/user-error";
@@ -35,6 +39,7 @@ export async function createRole(input: {
   name: string;
   description?: string | null;
   capabilities?: Capability[];
+  extensionPermissions?: string[];
   requireTwoFactor?: boolean;
   scope?: RoleScopeInput | null;
 }): Promise<TeamRoleDTO> {
@@ -65,6 +70,12 @@ export async function createRole(input: {
     await tx
       .insert(teamRoleCapabilitiesTable)
       .values(capabilities.map((c) => ({ roleId: id, capability: c })));
+    await writeRoleExtensionPermissions(
+      tx,
+      id,
+      input.extensionPermissions ?? [],
+      { userId, teamId },
+    );
     await writeRoleScope(tx, id, scope);
   });
   await recordActivity(
@@ -80,6 +91,7 @@ export async function createRole(input: {
     description,
     builtinKey: null,
     capabilities,
+    extensionPermissions: [...new Set(input.extensionPermissions ?? [])],
     requireTwoFactor,
     memberCount: 0,
     modified: false,
@@ -94,6 +106,7 @@ export async function updateRole(input: {
   name: string;
   description?: string | null;
   capabilities?: Capability[];
+  extensionPermissions?: string[];
   requireTwoFactor?: boolean;
   scope?: RoleScopeInput | null;
 }): Promise<void> {
@@ -140,11 +153,20 @@ export async function updateRole(input: {
     if (capabilities !== undefined) {
       await tx
         .delete(teamRoleCapabilitiesTable)
-        .where(eq(teamRoleCapabilitiesTable.roleId, role.id));
+        .where(
+          and(eq(teamRoleCapabilitiesTable.roleId, role.id), capabilityRow),
+        );
       await tx
         .insert(teamRoleCapabilitiesTable)
         .values(capabilities.map((c) => ({ roleId: role.id, capability: c })));
     }
+    if (input.extensionPermissions !== undefined)
+      await writeRoleExtensionPermissions(
+        tx,
+        role.id,
+        input.extensionPermissions,
+        { userId, teamId },
+      );
     await syncMembersOfRole(tx, teamId, role.id, authored, scoped);
     // After the sync: scoping a role clamps its team-wide capabilities away, so a reach change can lose the last administrator.
     await assertTeamAdminCoverage(tx, teamId);

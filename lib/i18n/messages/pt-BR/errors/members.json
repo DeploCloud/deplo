@@ -26,7 +26,8 @@
     "stillHeld": "{count, plural, one {# membro ainda tem} other {# membros ainda têm}} a função {role}. Mova-os primeiro para outra função.",
     "scopeWhole": "A sua própria função só alcança parte desta equipe, então você não pode dar a uma função a equipe inteira.",
     "scopeReset": "A sua própria função só alcança parte desta equipe, então você não pode redefinir uma função para acesso total.",
-    "customReset": "Só uma função padrão pode ser redefinida - uma função personalizada não tem um padrão para onde voltar."
+    "customReset": "Só uma função padrão pode ser redefinida - uma função personalizada não tem um padrão para onde voltar.",
+    "extensionGone": "Essas permissões pertencem a uma extensão que não está mais instalada: {permissions}. Recarregue a página e tente de novo."
   },
   "registration": {
     "notFound": "Link não encontrado",

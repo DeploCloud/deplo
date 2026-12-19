@@ -213,7 +213,7 @@ test("a click reads the person's own role, not the badge it runs under", async (
   );
 });
 
-test("extension permissions, never-granted ones and unknown functions are refused on a click", async () => {
+test("undeclared extension permissions, never-granted ones and unknown functions are refused on a click", async () => {
   for (const fn of ["invoice", "members", "ghost"])
     await assert.rejects(
       judge(await click(USER_1, fn), { action: "apps.read", teamId: TEAM_A }),
@@ -222,7 +222,7 @@ test("extension permissions, never-granted ones and unknown functions are refuse
   assert.deepEqual(
     (await decisions()).map((r) => r.reason),
     [
-      "extension permissions can't be assigned yet",
+      "the function's permission is not declared",
       "the function's permission is never granted",
       "the function is not in the manifest",
     ],

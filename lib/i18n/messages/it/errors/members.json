@@ -26,7 +26,8 @@
     "stillHeld": "{count, plural, one {# membro ha ancora} other {# membri hanno ancora}} il ruolo {role}. Spostali prima su un altro ruolo.",
     "scopeWhole": "Il tuo ruolo arriva solo a una parte di questo team, quindi non puoi dare a un ruolo tutto il team.",
     "scopeReset": "Il tuo ruolo arriva solo a una parte di questo team, quindi non puoi riportare un ruolo all'accesso completo.",
-    "customReset": "Si può ripristinare solo un ruolo predefinito - un ruolo personalizzato non ha valori predefiniti a cui tornare."
+    "customReset": "Si può ripristinare solo un ruolo predefinito - un ruolo personalizzato non ha valori predefiniti a cui tornare.",
+    "extensionGone": "Questi permessi appartengono a un'estensione che non è più installata: {permissions}. Ricarica la pagina e riprova."
   },
   "registration": {
     "notFound": "Link non trovato",

@@ -52,6 +52,10 @@ export const TeamRoleRef = builder
           "Exactly what a member holding this role can do. `view` is always included.",
         resolve: (r) => r.capabilities,
       }),
+      extensionPermissions: t.exposeStringList("extensionPermissions", {
+        description:
+          "Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions this role holds, apart from `capabilities`.",
+      }),
       requireTwoFactor: t.exposeBoolean("requireTwoFactor", {
         description:
           "Holders of this role must have two-factor authentication; without it they resolve no capabilities at all, over the UI and the API alike.",
@@ -92,6 +96,11 @@ const CreateRoleInputType = builder.inputType("CreateRoleInput", {
     name: t.string({ required: true }),
     description: t.string({ required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
+    extensionPermissions: t.stringList({
+      required: false,
+      description:
+        "Experimental: the installed extensions' function permissions the role holds. Omit to leave them as they are.",
+    }),
     requireTwoFactor: t.boolean({ required: false }),
     scope: t.field({ type: RoleScopeInputType, required: false }),
   }),
@@ -103,6 +112,11 @@ const UpdateRoleInputType = builder.inputType("UpdateRoleInput", {
     name: t.string({ required: true }),
     description: t.string({ required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
+    extensionPermissions: t.stringList({
+      required: false,
+      description:
+        "Experimental: the installed extensions' function permissions the role holds. Omit to leave them as they are.",
+    }),
     requireTwoFactor: t.boolean({ required: false }),
     scope: t.field({ type: RoleScopeInputType, required: false }),
     clearScope: t.boolean({ required: false }),
@@ -130,6 +144,7 @@ builder.mutationFields((t) => ({
         name: input.name,
         description: input.description ?? null,
         capabilities: (input.capabilities ?? undefined) as never,
+        extensionPermissions: input.extensionPermissions ?? undefined,
         requireTwoFactor: input.requireTwoFactor ?? false,
         scope: input.scope
           ? {
@@ -153,6 +168,7 @@ builder.mutationFields((t) => ({
         name: input.name,
         description: input.description ?? null,
         capabilities: (input.capabilities ?? undefined) as never,
+        extensionPermissions: input.extensionPermissions ?? undefined,
         requireTwoFactor: input.requireTwoFactor ?? false,
         // Absent must never mean "widen", or a client predating this field unlimits a role it renames.
         scope: input.clearScope

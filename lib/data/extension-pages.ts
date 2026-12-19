@@ -26,6 +26,7 @@ import {
 import { cache } from "../request-cache";
 import { rateLimit } from "../security";
 import { experimentalFeaturesOn } from "./experimental-features/settings";
+import { extensionPerson } from "./roles/extension-grants";
 
 type Row = typeof extensionInstallations.$inferSelect;
 
@@ -101,6 +102,10 @@ const visibleInstallations = cache(async (): Promise<Row[]> => {
   const teamId = await requireActiveTeamId();
   const member = await membershipFor(user.id, teamId);
   if (!member) return [];
+  const person = {
+    ...(await extensionPerson(user.id, teamId)),
+    capabilities: member.capabilities,
+  };
   const rows = await getDb()
     .select()
     .from(extensionInstallations)
@@ -111,7 +116,7 @@ const visibleInstallations = cache(async (): Promise<Row[]> => {
     return (
       !!m.ui?.pages?.length &&
       Object.values(m.actions ?? {}).some(
-        (p) => functionPermissionProblem(p, member.capabilities) === null,
+        (p) => functionPermissionProblem(p, person, m) === null,
       )
     );
   });
