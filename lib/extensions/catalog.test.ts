@@ -7,6 +7,7 @@ import { NEVER_GRANTED } from "@deplocloud/sdk/manifest";
 import { ALL_CAPABILITIES } from "../types/identity";
 import { PROJECT_SCOPED_CAPABILITIES } from "../membership-shared";
 import {
+  ALONE_CAPABILITIES,
   EXTENSION_ACTIONS,
   EXTENSION_ONLY_PERMISSIONS,
   INSTANCE,
@@ -58,6 +59,29 @@ test("an action reaches one resource exactly when a limited role keeps its capab
       !teamViews.includes(name);
     assert.equal(a.reach === "resource", scoped, `${name}: ${a.reach}`);
   }
+});
+
+test("alone, a badge carries exactly the capabilities of the read actions", () => {
+  const reads = entries
+    .filter(([, a]) => ALONE_CAPABILITIES.includes(a.capability as never))
+    .map(([name]) => name);
+  assert.deepEqual(reads.sort(), [
+    "activity.read",
+    "apps.env.read",
+    "apps.list",
+    "apps.read",
+    "backups.read",
+    "databases.list",
+    "databases.read",
+    "domains.read",
+    "logs.read",
+    "members.read",
+    "metrics.read",
+    "servers.read",
+    "team.read",
+  ]);
+  const used = new Set(entries.map(([, a]) => a.capability));
+  for (const c of ALONE_CAPABILITIES) assert.ok(used.has(c), c);
 });
 
 test("a name outside the catalog is not an action", () => {

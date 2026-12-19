@@ -6,8 +6,8 @@ import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
   reachesWholeTeam,
+  requireActiveTeamId,
   requireCapability,
-  requireMembership,
 } from "../../membership";
 import {
   appCapabilities,
@@ -27,7 +27,7 @@ export async function filterBackupsToScope<
   ];
   if (appIds.length === 0) return [];
   const reach = await appCapabilitiesForTeam(
-    (await requireMembership()).teamId,
+    await requireActiveTeamId(),
     (
       await getDb()
         .select({

@@ -36,7 +36,12 @@ import {
   PROJECT_SCOPED_CAPABILITIES,
   boundedBy,
 } from "./membership-shared";
-import { currentIdentity, narrowedScope } from "./auth/request-context";
+import {
+  currentIdentity,
+  narrowedScope,
+  type ExtensionBadge,
+} from "./auth/request-context";
+import { ALONE_CAPABILITIES } from "./extensions/catalog";
 import { requestIsHttps } from "./public-url";
 import {
   ACTIVE_TEAM_COOKIE,
@@ -277,12 +282,8 @@ function clampToToken(
 ): Capability[] {
   const id = currentIdentity();
   if (!id || id.userId !== userId) return caps;
-  if (id.extension) {
-    // On a click the badge decides, never the person's role, and only in the extension's team (ADR-0053 §3, §6).
-    if (id.teamId !== teamId) return [];
-    const own = [id.extension.capability];
-    return narrowedScope() ? boundedBy(own, PROJECT_SCOPED_CAPABILITIES) : own;
-  }
+  // On a click the badge decides, never the person's role (ADR-0053 §3, §6).
+  if (id.extension) return badgeCapabilities(id.extension, id.teamId, teamId);
   if (!id.token || id.teamId !== teamId) return caps;
   const own = boundedBy(caps, id.token.capabilities);
   // Depth strips, breadth does not: a token holding this team WHOLLY keeps every capability it was given.
@@ -291,9 +292,37 @@ function clampToToken(
 
 export const clampCapabilitiesToToken = clampToToken;
 
+// A badge holds its one capability in the extension's own team, and nothing anywhere else.
+function badgeCapabilities(
+  badge: ExtensionBadge,
+  badgeTeamId: string,
+  teamId: string,
+): Capability[] {
+  if (badgeTeamId !== teamId) return [];
+  const own = [badge.capability];
+  return narrowedScope() ? boundedBy(own, PROJECT_SCOPED_CAPABILITIES) : own;
+}
+
+/** An extension with nobody on the request, holding a read badge: the only way it passes a gate alone. */
+export function readingAlone(): {
+  teamId: string;
+  badge: ExtensionBadge;
+} | null {
+  const id = currentIdentity();
+  if (!id?.extension || id.userId !== undefined) return null;
+  if (!ALONE_CAPABILITIES.includes(id.extension.capability)) return null;
+  return { teamId: id.teamId, badge: id.extension };
+}
+
+/** What the extension holds alone in `teamId`, or null when the request is not an extension reading alone. */
+export function aloneCapabilities(teamId: string): Capability[] | null {
+  const alone = readingAlone();
+  return alone && badgeCapabilities(alone.badge, alone.teamId, teamId);
+}
+
 export const getActiveTeamId = cache(async (): Promise<string | null> => {
   const user = await getCurrentUser();
-  if (!user) return null;
+  if (!user) return readingAlone()?.teamId ?? null;
   const teams = await teamsForUser(user.id);
   if (teams.length === 0) return null;
   const override = currentIdentity();
@@ -336,19 +365,14 @@ export async function requireMembership(): Promise<ActiveMembership> {
 }
 
 export async function hasCapability(cap: Capability): Promise<boolean> {
-  const user = await getCurrentUser();
-  if (!user) return false;
-  const teamId = await getActiveTeamId();
-  if (!teamId) return false;
-  const m = await membershipFor(user.id, teamId);
-  return Boolean(m && m.capabilities.includes(cap));
+  return (await currentCapabilities()).includes(cap);
 }
 
 export async function currentCapabilities(): Promise<Capability[]> {
   const user = await getCurrentUser();
-  if (!user) return [];
   const teamId = await getActiveTeamId();
   if (!teamId) return [];
+  if (!user) return aloneCapabilities(teamId) ?? [];
   return (await membershipFor(user.id, teamId))?.capabilities ?? [];
 }
 
@@ -514,8 +538,8 @@ export async function currentMemberScope(): Promise<NodeScope | null> {
 export async function reachesWholeTeam(): Promise<boolean> {
   if (narrowedScope()) return false;
   const user = await getCurrentUser();
-  // Fail closed: the next caller will not prove a session first.
-  if (!user) return false;
+  // Fail closed: the next caller will not prove a session first. Alone, the extension's reach is its team.
+  if (!user) return readingAlone() !== null;
   const teamId = await getActiveTeamId();
   if (!teamId) return false;
   return (await memberScopeFor(user.id, teamId)) == null;

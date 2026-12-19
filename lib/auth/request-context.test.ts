@@ -161,7 +161,7 @@ describe("an extension's badge (ADR-0053)", () => {
     );
   });
 
-  test("an extension alone is refused everywhere for now", async () => {
+  test("an extension alone with a write badge is refused everywhere", async () => {
     await runWithIdentity({ teamId: TEAM_A, extension: badge() }, async () => {
       assert.equal(await getCurrentUser(), null);
       await assert.rejects(requireCapability("control_apps"));
