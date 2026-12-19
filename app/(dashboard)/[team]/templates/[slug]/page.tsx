@@ -176,8 +176,13 @@ export default async function TemplatePage(
         <ScrollFade className="border-t border-foreground/10 px-6 py-4 md:px-10">
           <dl className="flex divide-x divide-foreground/10">
             <Fact label={tr("details.category")}>
-              <CategoryIcon icon={variant.category.icon} className="size-4" />
-              <span>{variant.category.name}</span>
+              <Link
+                href={categoryHref(placement, category.slug)}
+                className="flex min-w-0 items-center gap-1.5 hover:text-muted-foreground"
+              >
+                <CategoryIcon icon={category.icon} className="size-4" />
+                <span className="truncate">{category.name}</span>
+              </Link>
             </Fact>
             <Fact label={tr("details.developedBy")}>
               <span>{variant.developedBy.label}</span>

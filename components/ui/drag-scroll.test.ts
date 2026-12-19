@@ -76,3 +76,29 @@ test("a drag released off the row does not swallow the next click", () => {
   h.onPointerUp();
   assert.equal(click(), "kept");
 });
+
+test("a drag says when it starts and how far it went, a click says nothing", () => {
+  const calls: string[] = [];
+  const row = { scrollLeft: 0, setPointerCapture() {} };
+  const h = dragScroll({
+    start: () => calls.push("start"),
+    end: (dx) => calls.push(`end ${dx}`),
+  });
+  const press = (x: number) =>
+    h.onPointerDown({
+      pointerType: "mouse",
+      button: 0,
+      clientX: x,
+      pointerId: 1,
+      currentTarget: row,
+    });
+  press(300);
+  h.onPointerMove({ clientX: 302, currentTarget: row });
+  h.onPointerUp();
+  assert.deepEqual(calls, []);
+  press(300);
+  h.onPointerMove({ clientX: 250, currentTarget: row });
+  h.onPointerMove({ clientX: 180, currentTarget: row });
+  h.onPointerUp();
+  assert.deepEqual(calls, ["start", "end -120"]);
+});

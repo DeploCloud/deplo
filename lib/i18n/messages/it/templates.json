@@ -52,10 +52,7 @@
   },
   "gallery": {
     "title": "Screenshot",
-    "alt": "Screenshot {n, number} di {name}",
-    "previous": "Screenshot precedente",
-    "next": "Screenshot successivo",
-    "position": "{n, number} di {total, number}"
+    "alt": "Screenshot {n, number} di {name}"
   },
   "trademarks": {
     "title": "Marchi",

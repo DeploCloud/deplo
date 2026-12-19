@@ -16,11 +16,21 @@ interface Press {
   pointerId: number;
   currentTarget: Row;
 }
+/** `end` gets how far the mouse moved, negative when it went left. */
+export interface DragEvents {
+  start?(): void;
+  end?(dx: number): void;
+}
 
 /** Mouse-drag a sideways row. Touch already pans it natively, so only the mouse is handled. */
-export function dragScroll() {
+export function dragScroll(on: DragEvents = {}) {
   let start: { x: number; left: number; id: number } | null = null;
   let dragged = false;
+  let dx = 0;
+  const release = () => {
+    if (start && dragged) on.end?.(dx);
+    start = null;
+  };
   return {
     onPointerDown(e: Press) {
       dragged = false;
@@ -31,17 +41,18 @@ export function dragScroll() {
     },
     onPointerMove(e: Pick<Press, "clientX" | "currentTarget">) {
       if (!start) return;
-      const dx = e.clientX - start.x;
+      dx = e.clientX - start.x;
       if (!dragged && Math.abs(dx) < SLOP) return;
-      if (!dragged) e.currentTarget.setPointerCapture(start.id);
+      if (!dragged) {
+        e.currentTarget.setPointerCapture(start.id);
+        on.start?.();
+      }
       dragged = true;
       e.currentTarget.scrollLeft = start.left - dx;
     },
-    onPointerUp() {
-      start = null;
-    },
+    onPointerUp: release,
     onPointerCancel() {
-      start = null;
+      release();
       dragged = false;
     },
     onClickCapture(e: { preventDefault(): void; stopPropagation(): void }) {
@@ -54,6 +65,6 @@ export function dragScroll() {
 }
 
 /** Spread on the scrolling element: `<div {...useDragScroll()}>`. */
-export function useDragScroll() {
-  return React.useMemo(() => dragScroll(), []);
+export function useDragScroll(on?: DragEvents) {
+  return React.useMemo(() => dragScroll(on), [on]);
 }

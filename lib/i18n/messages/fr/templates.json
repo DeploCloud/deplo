@@ -52,10 +52,7 @@
   },
   "gallery": {
     "title": "Captures d’écran",
-    "alt": "Capture d’écran {n, number} de {name}",
-    "previous": "Capture précédente",
-    "next": "Capture suivante",
-    "position": "{n, number} sur {total, number}"
+    "alt": "Capture d’écran {n, number} de {name}"
   },
   "trademarks": {
     "title": "Marques",

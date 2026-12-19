@@ -52,10 +52,7 @@
   },
   "gallery": {
     "title": "Capturas de tela",
-    "alt": "Captura de tela {n, number} de {name}",
-    "previous": "Captura anterior",
-    "next": "Próxima captura",
-    "position": "{n, number} de {total, number}"
+    "alt": "Captura de tela {n, number} de {name}"
   },
   "trademarks": {
     "title": "Marcas",

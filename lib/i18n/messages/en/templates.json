@@ -52,10 +52,7 @@
   },
   "gallery": {
     "title": "Screenshots",
-    "alt": "{name} screenshot {n, number}",
-    "previous": "Previous screenshot",
-    "next": "Next screenshot",
-    "position": "{n, number} of {total, number}"
+    "alt": "{name} screenshot {n, number}"
   },
   "trademarks": {
     "title": "Trademarks",
