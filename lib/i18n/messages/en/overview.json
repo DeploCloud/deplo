@@ -161,7 +161,7 @@
     "nowDefault": "{name} is now the default",
     "environment": "Environment",
     "manage": "Manage {name}",
-    "default": "default",
+    "default": "Default",
     "rename": "Rename",
     "makeDefault": "Make default",
     "delete": "Delete",

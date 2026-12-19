@@ -161,7 +161,7 @@
     "nowDefault": "{name} es ahora el predeterminado",
     "environment": "Environment",
     "manage": "Gestionar {name}",
-    "default": "predeterminado",
+    "default": "Predeterminado",
     "rename": "Cambiar nombre",
     "makeDefault": "Hacer predeterminado",
     "delete": "Eliminar",

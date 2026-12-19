@@ -161,7 +161,7 @@
     "nowDefault": "{name} est désormais l'Environment par défaut",
     "environment": "Environment",
     "manage": "Gérer {name}",
-    "default": "par défaut",
+    "default": "Par défaut",
     "rename": "Renommer",
     "makeDefault": "Définir par défaut",
     "delete": "Supprimer",
