@@ -60,7 +60,8 @@ builder.mutationFields((t) => ({
         repo: input.repo ? repoInputToGitRepo(input.repo) : null,
         dockerImage: input.dockerImage ?? null,
         logo: input.logo ?? null,
-        logoFromTemplate: input.logoFromTemplate ?? false,
+        logoFromTemplate:
+          input.logoFromStore ?? input.logoFromTemplate ?? false,
         compose: input.compose ?? null,
         serverId: input.serverId ?? undefined,
         buildServerId: input.buildServerId ?? null,

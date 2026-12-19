@@ -186,7 +186,7 @@ export function buildCreateAppInput({
     composeUpArgs: useCompose ? composeUpArgs.trim() || null : null,
     dockerImage: image,
     logo: isTemplate ? template!.logo : null,
-    logoFromTemplate: isTemplate,
+    logoFromStore: isTemplate,
     compose: useCompose ? compose : null,
     env: filledEnv.length
       ? filledEnv.map((e) => ({

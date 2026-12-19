@@ -6,7 +6,7 @@
       "logs": "Logs",
       "storage": "Storage",
       "variables": "Variables",
-      "templates": "Templates",
+      "templates": "App Store",
       "activity": "Activity",
       "monitoring": "Monitoring",
       "pullRequests": "Pull requests",
@@ -54,7 +54,7 @@
       "logs": "Runtime and build logs",
       "storage": "Databases, backup destinations & backups",
       "variables": "App, shared & global environment variables",
-      "templates": "One-click deploy templates",
+      "templates": "Apps to deploy in one click",
       "activity": "Audit log of workspace events",
       "monitoring": "Real-time server metrics",
       "toAllApps": "Return to all apps",
@@ -160,7 +160,7 @@
       "members": "Members",
       "roles": "Roles",
       "cronJobs": "Cron jobs",
-      "templates": "Templates",
+      "templates": "App Store",
       "memberCount": "{count, plural, one {# member} other {# members}}"
     }
   },

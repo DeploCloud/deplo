@@ -62,8 +62,8 @@
     },
     "create_apps": {
       "label": "Crear Apps",
-      "description": "Añadir una App nueva desde un repositorio, una imagen, una plantilla o una subida.",
-      "keywords": "nueva app añadir deploy origen plantilla"
+      "description": "Añadir una App nueva desde un repositorio, una imagen, la App Store o una subida.",
+      "keywords": "nueva app añadir deploy origen plantilla store app-store"
     },
     "deploy_apps": {
       "label": "Hacer deploy de Apps",

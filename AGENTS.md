@@ -10,7 +10,7 @@ on the deeper docs it links (this file points; it does not restate them).
 - **Maintainers keep the other half of this brief private** (decisions, glossary, runbooks). When
   `../deplo-internal/agents/brief.md` exists beside this checkout, read it before writing code.
 
-**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 130 tables, 163 MCP
+**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 130 tables, 165 MCP
 tools, 43 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
 before you rely on it, and fix the line here when it has moved:
 
@@ -332,7 +332,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     Adding a tool is adding a row; adding an authorization check there is a bug - it belongs in
     `lib/data/*`. Regenerate nothing, but keep `lib/mcp/tools.test.ts` green: it validates every
     document against `lib/graphql/schema.graphql`, which is what stops a renamed field from silently
-    breaking all 163 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
+    breaking all 165 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
     **The list has a ceiling** (ADR-0052): a new setting joins its `update_*` tool's fields,
     a rare one is `graphql_mutate`'s, and raising the pinned count in that test is a decision
     to state in the commit.

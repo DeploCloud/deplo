@@ -1,15 +1,15 @@
 {
-  "title": "Modèles",
-  "template": "Modèle",
+  "title": "App Store",
+  "template": "App",
   "lead": "{count, number} Apps, bases de données et services, en un clic chacun.",
-  "allTemplates": "Tous les modèles",
-  "allSubtitle": "{count, plural, one {# modèle} other {# modèles}}, de A à Z",
+  "allTemplates": "Toutes les Apps",
+  "allSubtitle": "{count, plural, one {# App} other {# Apps}}, de A à Z",
   "browseByCategory": "Parcourir par catégorie",
-  "results": "{count, plural, one {# modèle} other {# modèles}}",
-  "resultsFor": "{count, plural, one {# modèle} other {# modèles}} pour « {query} »",
+  "results": "{count, plural, one {# App} other {# Apps}}",
+  "resultsFor": "{count, plural, one {# App} other {# Apps}} pour « {query} »",
   "all": "Tous",
   "seeAll": "Tout voir",
-  "inCollection": "{count, plural, one {# modèle} other {# modèles}} dans « {title} »",
+  "inCollection": "{count, plural, one {# App} other {# Apps}} dans « {title} »",
   "scrollLeft": "Faire défiler vers la gauche",
   "scrollRight": "Faire défiler vers la droite",
   "deploy": "Faire le deploy",
@@ -19,20 +19,20 @@
   "youMightLike": "Vous aimerez aussi",
   "moreIn": "Plus d’Apps dans {category}",
   "noMatch": {
-    "title": "Aucun modèle ne correspond",
+    "title": "Aucune App ne correspond",
     "description": "Essayez un autre mot, ou choisissez une autre catégorie."
   },
   "offline": {
-    "title": "Le catalogue de modèles est injoignable",
-    "description": "{brand} n'a pas pu joindre le service des modèles. Vérifiez l'accès à internet de ce serveur et réessayez."
+    "title": "L'App Store est injoignable",
+    "description": "{brand} n'a pas pu joindre l'App Store. Vérifiez l'accès à internet de ce serveur et réessayez."
   },
   "gone": {
-    "title": "Ce modèle n'est pas disponible",
-    "description": "Il a peut-être été renommé ou retiré du catalogue, ou le catalogue était injoignable.",
-    "back": "Retour aux modèles"
+    "title": "Cette App n'est pas disponible",
+    "description": "Elle a peut-être été renommée ou retirée de l'App Store, ou l'App Store était injoignable.",
+    "back": "Retour à l'App Store"
   },
   "search": {
-    "label": "Chercher un modèle",
+    "label": "Chercher une App",
     "seeAll": "Voir les {count, number} résultats",
     "clear": "Effacer la recherche",
     "popular": "Recherches populaires"
@@ -62,7 +62,7 @@
     "new": "Nouveau",
     "compose": "Fichier compose",
     "composeLink": "Fichier compose depuis un lien",
-    "submit": "Proposer un modèle"
+    "submit": "Proposer une App"
   },
   "composeLink": {
     "title": "Faire le deploy d'un fichier compose depuis un lien",

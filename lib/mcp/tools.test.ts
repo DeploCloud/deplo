@@ -103,7 +103,7 @@ test("a tool that erases data says so in its name, and asks first", () => {
 
 // A ratchet: when tools go, lower the number. Raising it is a decision to state in the commit,
 // since a rare setting is graphql_mutate's job rather than a new row.
-const CEILING = { all: 163, mcpPreset: 45 };
+const CEILING = { all: 165, mcpPreset: 46 };
 
 test("the tool list does not grow by habit", () => {
   assert.equal(

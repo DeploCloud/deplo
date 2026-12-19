@@ -15,10 +15,10 @@
     "projectEmpty": "Dieses Project ist leer",
     "projectEmptyHint": "Erstelle hier eine App, ziehe Apps aus der Übersicht auf dieses Project oder nutze im Menü einer App „In Ordner verschieben“.",
     "noApps": "Noch keine Apps",
-    "noAppsHint": "Importiere ein Git-Repository oder starte mit einer Vorlage, um deine erste App zu deployen.",
+    "noAppsHint": "Importiere ein Git-Repository oder wähle eine aus dem App Store, um deine erste App zu deployen.",
     "newApp": "Neue App",
     "backToOverview": "Zurück zur Übersicht",
-    "browseTemplates": "Vorlagen durchsuchen",
+    "browseTemplates": "App Store durchsuchen",
     "migrate": "Du kommst von einer anderen Plattform? Bring deine Apps hierher"
   },
   "appCard": {

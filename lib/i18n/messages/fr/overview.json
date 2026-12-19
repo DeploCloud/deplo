@@ -15,10 +15,10 @@
     "projectEmpty": "Ce Project est vide",
     "projectEmptyHint": "Créez une App ici, faites glisser des Apps sur ce Project depuis la vue d'ensemble, ou utilisez le menu « Déplacer vers un dossier » d'une App.",
     "noApps": "Aucune App pour l'instant",
-    "noAppsHint": "Importez un dépôt Git ou partez d'un modèle pour faire le deploy de votre première App.",
+    "noAppsHint": "Importez un dépôt Git ou choisissez-en une dans l'App Store pour faire le deploy de votre première App.",
     "newApp": "Nouvelle App",
     "backToOverview": "Retour à la vue d'ensemble",
-    "browseTemplates": "Parcourir les modèles",
+    "browseTemplates": "Parcourir l'App Store",
     "migrate": "Vous venez d'une autre plateforme ? Amenez vos Apps ici"
   },
   "appCard": {

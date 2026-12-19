@@ -62,8 +62,8 @@
     },
     "create_apps": {
       "label": "Creare App",
-      "description": "Aggiungere una nuova App da un repository, un'immagine, un template o un upload.",
-      "keywords": "nuova app aggiungi deploy sorgente template"
+      "description": "Aggiungere una nuova App da un repository, un'immagine, l'App Store o un upload.",
+      "keywords": "nuova app aggiungi deploy sorgente template store app-store"
     },
     "deploy_apps": {
       "label": "Fare il deploy delle App",

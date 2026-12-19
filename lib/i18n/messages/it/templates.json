@@ -1,15 +1,15 @@
 {
-  "title": "Template",
-  "template": "Template",
+  "title": "App Store",
+  "template": "App",
   "lead": "{count, number} App, database e servizi, ognuno con un clic.",
-  "allTemplates": "Tutti i template",
-  "allSubtitle": "{count, plural, one {# template} other {# template}}, dalla A alla Z",
+  "allTemplates": "Tutte le App",
+  "allSubtitle": "{count, plural, one {# App} other {# App}}, dalla A alla Z",
   "browseByCategory": "Sfoglia per categoria",
-  "results": "{count, plural, one {# template} other {# template}}",
-  "resultsFor": "{count, plural, one {# template} other {# template}} per “{query}”",
+  "results": "{count, plural, one {# App} other {# App}}",
+  "resultsFor": "{count, plural, one {# App} other {# App}} per “{query}”",
   "all": "Tutti",
   "seeAll": "Vedi tutti",
-  "inCollection": "{count, plural, one {# template} other {# template}} in “{title}”",
+  "inCollection": "{count, plural, one {# App} other {# App}} in “{title}”",
   "scrollLeft": "Scorri a sinistra",
   "scrollRight": "Scorri a destra",
   "deploy": "Deploy",
@@ -19,20 +19,20 @@
   "youMightLike": "Potrebbero interessarti",
   "moreIn": "Altre App in {category}",
   "noMatch": {
-    "title": "Nessun template corrisponde",
+    "title": "Nessuna App corrisponde",
     "description": "Prova un'altra parola, oppure scegli un'altra categoria."
   },
   "offline": {
-    "title": "Il catalogo dei template non è raggiungibile",
-    "description": "{brand} non è riuscito a raggiungere il servizio dei template. Controlla l'accesso a internet di questo server e riprova."
+    "title": "L'App Store non è raggiungibile",
+    "description": "{brand} non è riuscito a raggiungere l'App Store. Controlla l'accesso a internet di questo server e riprova."
   },
   "gone": {
-    "title": "Questo template non è disponibile",
-    "description": "Potrebbe essere stato rinominato o rimosso dal catalogo, oppure il catalogo non era raggiungibile.",
-    "back": "Torna ai template"
+    "title": "Questa App non è disponibile",
+    "description": "Potrebbe essere stata rinominata o rimossa dall'App Store, oppure l'App Store non era raggiungibile.",
+    "back": "Torna all'App Store"
   },
   "search": {
-    "label": "Cerca template",
+    "label": "Cerca App",
     "seeAll": "Vedi tutti i {count, number} risultati",
     "clear": "Cancella la ricerca",
     "popular": "Ricerche popolari"
@@ -62,7 +62,7 @@
     "new": "Nuovo",
     "compose": "File compose",
     "composeLink": "File compose da un link",
-    "submit": "Proponi un template"
+    "submit": "Proponi un'App"
   },
   "composeLink": {
     "title": "Fai il deploy di un file compose da un link",

@@ -74,7 +74,7 @@ const data: SearchData = {
         team: beta,
       },
     ],
-    templates: [
+    storeApps: [
       { slug: "ghost", name: "Ghost", logo: "/ghost.svg", logoTone: "dark" },
       { slug: "plain", name: "Plain", logo: null, logoTone: null },
     ],
@@ -104,7 +104,7 @@ test("another team's hit links into that team, never the active one", () => {
   assert.equal(got["domain:dom_1"], "/beta/apps/web/domains");
   assert.equal(got["role:role_1"], "/beta/settings/roles/role_1");
   assert.equal(got["cron:cron_1"], "/beta/apps/web/cron-jobs");
-  assert.equal(got["template:ghost"], "/templates/ghost", "no team to name");
+  assert.equal(got["template:ghost"], "/app-store/ghost", "no team to name");
 });
 
 test("a member opens where the viewer can actually read them", () => {

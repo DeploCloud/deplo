@@ -7,6 +7,7 @@ the source; a key exists in every language or falls back to English.
 
 - **App, Environment, Project, deploy**: Deplo's own things. The sentence around them is in Français.
 - **`{brand}`**: the product name; a white-labelled instance shows its own. Never write "Deplo" in a message.
+- **App Store**: the section where Apps are picked, a proper name written exactly "App Store". An entry in it is an **App**; "modèle" is never used for it in UI copy, only for the permission presets of API tokens, OAuth and MCP.
 - Names of other products (GitHub, GitLab, Cloudflare, Let's Encrypt), code, commands, file paths,
   variable names, URLs, and every ICU placeholder, plural keyword and tag (`{count}`, `one`, `<strong>`).
 
@@ -68,7 +69,9 @@ the source; a key exists in every language or falls back to English.
 | webhook                         | webhook                            |
 | pull request preview            | aperçu de la pull request          |
 | preview                         | aperçu                             |
-| template                        | modèle                             |
+| App Store (the section)         | App Store (m., l'App Store)        |
+| an entry in the App Store       | App                                |
+| template (token preset)         | modèle                             |
 | one-click App                   | App en un clic                     |
 | Git connection                  | connexion Git                      |
 | repository                      | dépôt                              |

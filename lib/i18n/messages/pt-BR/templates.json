@@ -1,15 +1,15 @@
 {
-  "title": "Modelos",
-  "template": "Modelo",
+  "title": "App Store",
+  "template": "App",
   "lead": "{count, number} Apps, bancos de dados e serviços, com um clique cada.",
-  "allTemplates": "Todos os modelos",
-  "allSubtitle": "{count, plural, one {# modelo} other {# modelos}}, de A a Z",
+  "allTemplates": "Todas as Apps",
+  "allSubtitle": "{count, plural, one {# App} other {# Apps}}, de A a Z",
   "browseByCategory": "Navegar por categoria",
-  "results": "{count, plural, one {# modelo} other {# modelos}}",
-  "resultsFor": "{count, plural, one {# modelo} other {# modelos}} para “{query}”",
+  "results": "{count, plural, one {# App} other {# Apps}}",
+  "resultsFor": "{count, plural, one {# App} other {# Apps}} para “{query}”",
   "all": "Todos",
   "seeAll": "Ver todos",
-  "inCollection": "{count, plural, one {# modelo} other {# modelos}} em “{title}”",
+  "inCollection": "{count, plural, one {# App} other {# Apps}} em “{title}”",
   "scrollLeft": "Rolar para a esquerda",
   "scrollRight": "Rolar para a direita",
   "deploy": "Fazer deploy",
@@ -19,20 +19,20 @@
   "youMightLike": "Você também pode gostar",
   "moreIn": "Mais Apps de {category}",
   "noMatch": {
-    "title": "Nenhum modelo corresponde",
+    "title": "Nenhuma App corresponde",
     "description": "Tente outra palavra ou escolha outra categoria."
   },
   "offline": {
-    "title": "O catálogo de modelos está inacessível",
-    "description": "{brand} não conseguiu acessar o serviço de modelos. Verifique o acesso à internet deste servidor e tente de novo."
+    "title": "A App Store está inacessível",
+    "description": "{brand} não conseguiu acessar a App Store. Verifique o acesso à internet deste servidor e tente de novo."
   },
   "gone": {
-    "title": "Esse modelo não está disponível",
-    "description": "Ele pode ter sido renomeado ou removido do catálogo, ou o catálogo não pôde ser acessado.",
-    "back": "Voltar aos modelos"
+    "title": "Essa App não está disponível",
+    "description": "Ela pode ter sido renomeada ou removida da App Store, ou a App Store não pôde ser acessada.",
+    "back": "Voltar à App Store"
   },
   "search": {
-    "label": "Buscar modelos",
+    "label": "Buscar Apps",
     "seeAll": "Ver todos os {count, number} resultados",
     "clear": "Limpar a busca",
     "popular": "Buscas populares"
@@ -62,7 +62,7 @@
     "new": "Novo",
     "compose": "Arquivo compose",
     "composeLink": "Arquivo compose a partir de um link",
-    "submit": "Enviar um modelo"
+    "submit": "Enviar uma App"
   },
   "composeLink": {
     "title": "Fazer deploy de um arquivo compose a partir de um link",

@@ -129,7 +129,7 @@ export function TemplateStore({
           </h1>
           <p className="mt-1 text-sm text-balance text-muted-foreground">
             {t("lead", { count: templates.length })}{" "}
-            <DocsLink topic="deploy.fromTemplate" />
+            <DocsLink topic="deploy.appStore" />
           </p>
         </div>
         <div className="flex items-center gap-2 md:w-[28rem]">

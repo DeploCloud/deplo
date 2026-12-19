@@ -1,15 +1,15 @@
 {
-  "title": "Templates",
-  "template": "Template",
+  "title": "App Store",
+  "template": "App",
   "lead": "{count, number} apps, databases and services, one click each.",
-  "allTemplates": "All templates",
-  "allSubtitle": "{count, plural, one {# template} other {# templates}}, A to Z",
+  "allTemplates": "All apps",
+  "allSubtitle": "{count, plural, one {# app} other {# apps}}, A to Z",
   "browseByCategory": "Browse by category",
-  "results": "{count, plural, one {# template} other {# templates}}",
-  "resultsFor": "{count, plural, one {# template} other {# templates}} for “{query}”",
+  "results": "{count, plural, one {# app} other {# apps}}",
+  "resultsFor": "{count, plural, one {# app} other {# apps}} for “{query}”",
   "all": "All",
   "seeAll": "See all",
-  "inCollection": "{count, plural, one {# template} other {# templates}} in “{title}”",
+  "inCollection": "{count, plural, one {# app} other {# apps}} in “{title}”",
   "scrollLeft": "Scroll left",
   "scrollRight": "Scroll right",
   "deploy": "Deploy",
@@ -19,20 +19,20 @@
   "youMightLike": "You might also like",
   "moreIn": "More {category} apps",
   "noMatch": {
-    "title": "No templates match",
+    "title": "No apps match",
     "description": "Try a different word, or pick another category."
   },
   "offline": {
-    "title": "The template catalog is unreachable",
-    "description": "{brand} could not reach the template service. Check this server's internet access and try again."
+    "title": "The App Store is unreachable",
+    "description": "{brand} could not reach the App Store. Check this server's internet access and try again."
   },
   "gone": {
-    "title": "That template isn't available",
-    "description": "It may have been renamed or removed from the catalog, or the catalog could not be reached.",
-    "back": "Back to templates"
+    "title": "That app isn't available",
+    "description": "It may have been renamed or removed from the App Store, or the App Store could not be reached.",
+    "back": "Back to the App Store"
   },
   "search": {
-    "label": "Search templates",
+    "label": "Search apps",
     "seeAll": "See all {count, number} results",
     "clear": "Clear search",
     "popular": "Popular searches"
@@ -62,7 +62,7 @@
     "new": "New",
     "compose": "Compose file",
     "composeLink": "Compose file from a link",
-    "submit": "Submit a template"
+    "submit": "Submit an app"
   },
   "composeLink": {
     "title": "Deploy a compose file from a link",

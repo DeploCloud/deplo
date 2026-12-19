@@ -41,11 +41,11 @@ describe("route loading states", () => {
   }
 
   // Their catalog is in memory, and a fallback once shown stays 300ms: one here, or above, is a flash.
-  it("Templates opens complete, with no loading state over it", () => {
+  it("the App Store opens complete, with no loading state over it", () => {
     const over = loadings.filter((file) => {
       const dir = path.dirname(file).split(path.sep).join("/");
       return (
-        dir.startsWith("(dashboard)/[team]/templates") ||
+        dir.startsWith("(dashboard)/[team]/app-store") ||
         ["(dashboard)/[team]", "(dashboard)", "."].includes(dir)
       );
     });

@@ -6,7 +6,7 @@
       "logs": "Logs",
       "storage": "Speicher",
       "variables": "Variablen",
-      "templates": "Vorlagen",
+      "templates": "App Store",
       "activity": "Aktivität",
       "monitoring": "Monitoring",
       "pullRequests": "Pull-Requests",
@@ -54,7 +54,7 @@
       "logs": "Laufzeit- und Build-Logs",
       "storage": "Datenbanken, Backup-Ziele & Backups",
       "variables": "App-, geteilte & globale Umgebungsvariablen",
-      "templates": "Vorlagen für Apps mit einem Klick",
+      "templates": "Apps zum Deployen mit einem Klick",
       "activity": "Audit-Log aller Ereignisse im Team",
       "monitoring": "Server-Metriken in Echtzeit",
       "toAllApps": "Zurück zu allen Apps",
@@ -160,7 +160,7 @@
       "members": "Mitglieder",
       "roles": "Rollen",
       "cronJobs": "Cronjobs",
-      "templates": "Vorlagen",
+      "templates": "App Store",
       "memberCount": "{count, plural, one {# Mitglied} other {# Mitglieder}}"
     }
   },

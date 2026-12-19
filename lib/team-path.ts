@@ -31,6 +31,7 @@ const FLAT_SEGMENTS = [
 
 const TEAM_SECTIONS = [
   "activity",
+  "app-store",
   "apps",
   "deployments",
   "extensions",

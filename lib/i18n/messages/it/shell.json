@@ -6,7 +6,7 @@
       "logs": "Log",
       "storage": "Archiviazione",
       "variables": "Variabili",
-      "templates": "Template",
+      "templates": "App Store",
       "activity": "Attività",
       "monitoring": "Monitoraggio",
       "pullRequests": "Pull request",
@@ -54,7 +54,7 @@
       "logs": "Log di esecuzione e di build",
       "storage": "Database, destinazioni dei backup e backup",
       "variables": "Variabili d'ambiente delle App, condivise e globali",
-      "templates": "Template per il deploy con un clic",
+      "templates": "App pronte per il deploy con un clic",
       "activity": "Registro degli eventi del team",
       "monitoring": "Metriche dei server in tempo reale",
       "toAllApps": "Torna a tutte le App",
@@ -160,7 +160,7 @@
       "members": "Membri",
       "roles": "Ruoli",
       "cronJobs": "Cron job",
-      "templates": "Template",
+      "templates": "App Store",
       "memberCount": "{count, plural, one {# membro} other {# membri}}"
     }
   },

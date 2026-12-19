@@ -121,43 +121,99 @@ export function updateSourceVariables(
   };
 }
 
+const STORE_CREATE_FIELDS = {
+  variantSlug: z
+    .string()
+    .optional()
+    .describe('The variantSlug. Omit to use the "default" variant.'),
+  name: z
+    .string()
+    .optional()
+    .describe("The new App name. Omit to use the app's own name."),
+  serverId: z.string().optional(),
+  projectId: z.string().optional(),
+  environmentId: z.string().optional(),
+  folderId: z.string().optional(),
+  deploy: z
+    .boolean()
+    .optional()
+    .default(false)
+    .describe(
+      "Request the first deployment. Defaults to false; a token also needs deploy_apps.",
+    ),
+};
+
+const storeInputs = (list: string) =>
+  z
+    .record(z.string(), z.string())
+    .optional()
+    .describe(
+      `A value for each input ${list} names, keyed by its env. Ask the user for them.`,
+    );
+
+function storeCreateInput(a: {
+  variantSlug?: string;
+  name?: string;
+  serverId?: string;
+  projectId?: string;
+  environmentId?: string;
+  folderId?: string;
+  deploy?: boolean;
+  inputs?: Record<string, string>;
+}) {
+  return {
+    variantSlug: a.variantSlug,
+    name: a.name,
+    serverId: a.serverId,
+    projectId: a.projectId,
+    environmentId: a.environmentId,
+    folderId: a.folderId,
+    deploy: a.deploy ?? false,
+    inputs: Object.entries(a.inputs ?? {}).map(([env, value]) => ({
+      env,
+      value,
+    })),
+  };
+}
+
 export const APPS_CONFIG: McpToolDef[] = [
+  tool({
+    name: "create_app_from_store",
+    title: "Create an app from the App Store",
+    description:
+      "Create an idle App from an app in the App Store. Set deploy=true to request its first deployment. Generated credentials are stored in the App Variables and are never returned by this tool.",
+    group: "Apps",
+    requires: "create_apps",
+    input: z.object({
+      storeAppSlug: z
+        .string()
+        .describe("The storeAppSlug from list_store_apps."),
+      ...STORE_CREATE_FIELDS,
+      inputs: storeInputs("list_store_apps"),
+    }),
+    query: /* GraphQL */ `
+      mutation McpCreateAppFromStore($input: CreateAppFromStoreInput!) {
+        createAppFromStore(input: $input) { ${APP_FIELDS} }
+      }
+    `,
+    variables: (a) => ({
+      input: { storeAppSlug: a.storeAppSlug, ...storeCreateInput(a) },
+    }),
+  }),
+  // The deprecated name, kept working until the next major (ADR-0052).
   tool({
     name: "create_app_from_template",
     title: "Create an app from a template",
     description:
-      "Create an idle App from a public catalog template. Set deploy=true to request its first deployment. Generated credentials are stored in the App Variables and are never returned by this tool.",
+      "Deprecated: use create_app_from_store, which names the slug storeAppSlug.",
     group: "Apps",
     requires: "create_apps",
     input: z.object({
       templateSlug: z
         .string()
         .describe("The templateSlug from list_templates."),
-      variantSlug: z
-        .string()
-        .optional()
-        .describe('The variantSlug. Omit to use the "default" variant.'),
-      name: z
-        .string()
-        .optional()
-        .describe("The new App name. Omit to use the template name."),
-      serverId: z.string().optional(),
-      projectId: z.string().optional(),
-      environmentId: z.string().optional(),
-      folderId: z.string().optional(),
-      deploy: z
-        .boolean()
-        .optional()
-        .default(false)
-        .describe(
-          "Request the first deployment. Defaults to false; a token also needs deploy_apps.",
-        ),
-      inputs: z
-        .record(z.string(), z.string())
-        .optional()
-        .describe(
-          "A value for each input list_templates names, keyed by its env. Ask the user for them.",
-        ),
+      ...STORE_CREATE_FIELDS,
+      inputs: storeInputs("list_templates"),
     }),
     query: /* GraphQL */ `
       mutation McpCreateAppFromTemplate($input: CreateAppFromTemplateInput!) {
@@ -165,20 +221,7 @@ export const APPS_CONFIG: McpToolDef[] = [
       }
     `,
     variables: (a) => ({
-      input: {
-        templateSlug: a.templateSlug,
-        variantSlug: a.variantSlug,
-        name: a.name,
-        serverId: a.serverId,
-        projectId: a.projectId,
-        environmentId: a.environmentId,
-        folderId: a.folderId,
-        deploy: a.deploy ?? false,
-        inputs: Object.entries(a.inputs ?? {}).map(([env, value]) => ({
-          env,
-          value,
-        })),
-      },
+      input: { templateSlug: a.templateSlug, ...storeCreateInput(a) },
     }),
   }),
   tool({

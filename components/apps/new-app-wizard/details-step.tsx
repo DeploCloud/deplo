@@ -183,7 +183,7 @@ function TemplateIntro({ logo }: { logo: React.ReactNode }) {
     <div className="flex items-center gap-4 rounded-xl border border-border p-3">
       {logo}
       <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-        {t("templateIntro")} <DocsLink topic="deploy.fromTemplate" />
+        {t("templateIntro")} <DocsLink topic="deploy.appStore" />
       </p>
     </div>
   );

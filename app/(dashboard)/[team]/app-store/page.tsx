@@ -15,7 +15,7 @@ export async function generateMetadata() {
 }
 
 export default async function TemplatesPage(
-  props: PageProps<"/[team]/templates">,
+  props: PageProps<"/[team]/app-store">,
 ) {
   const searchParams = await props.searchParams;
 
@@ -33,7 +33,7 @@ export default async function TemplatesPage(
   if (!templates)
     return (
       <div className="space-y-6">
-        <PageHeader title={t("title")} docs="deploy.fromTemplate" />
+        <PageHeader title={t("title")} docs="deploy.appStore" />
         <EmptyState
           graphic={<CatalogOfflineArt />}
           title={t("offline.title")}

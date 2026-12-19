@@ -32,12 +32,17 @@ export const DEPLOYMENT_FIELDS = /* GraphQL */ `
   url
 `;
 
-export const APPS_READ: McpToolDef[] = [
-  tool({
-    name: "list_templates",
-    title: "List templates",
-    description:
-      "List deployable variants from the public template catalog: templateSlug and variantSlug pick one, inputs lists what create_app_from_template must be given.",
+// list_templates is the deprecated name, kept working until the next major (ADR-0052).
+const listStoreApps = (deprecated: boolean) => {
+  const [op, field, slug] = deprecated
+    ? ["McpListTemplates", "templateVariants", "templateSlug"]
+    : ["McpListStoreApps", "storeApps", "storeAppSlug"];
+  return tool({
+    name: deprecated ? "list_templates" : "list_store_apps",
+    title: deprecated ? "List templates" : "List App Store apps",
+    description: deprecated
+      ? "Deprecated: use list_store_apps, which names the slug storeAppSlug."
+      : "List the deployable variants of the apps in the App Store: storeAppSlug and variantSlug pick one, inputs lists what create_app_from_store must be given.",
     group: "Apps",
     requires: "view",
     readOnly: true,
@@ -48,15 +53,15 @@ export const APPS_READ: McpToolDef[] = [
         .string()
         .optional()
         .describe(
-          "Keep variants whose template, variant, category or description matches.",
+          "Keep variants whose app, variant, category or description matches.",
         ),
       category: z.string().optional().describe("Filter by category slug."),
       ...page,
     }),
     query: /* GraphQL */ `
-      query McpListTemplates($q: String, $category: String) {
-        templateVariants(q: $q, category: $category) {
-          templateSlug
+      query ${op}($q: String, $category: String) {
+        ${field}(q: $q, category: $category) {
+          ${slug}
           variantSlug
           name
           variantName
@@ -72,7 +77,12 @@ export const APPS_READ: McpToolDef[] = [
         }
       }
     `,
-  }),
+  });
+};
+
+export const APPS_READ: McpToolDef[] = [
+  listStoreApps(false),
+  listStoreApps(true),
   tool({
     name: "list_apps",
     title: "List apps",

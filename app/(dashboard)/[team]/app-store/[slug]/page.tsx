@@ -38,7 +38,7 @@ import { TemplateGoneArt } from "@/components/art/team";
 const RELATED = 6;
 
 export async function generateMetadata(
-  props: PageProps<"/[team]/templates/[slug]">,
+  props: PageProps<"/[team]/app-store/[slug]">,
 ) {
   const { slug } = await props.params;
   const template = await getCatalogTemplate(slug, await getLocale()).catch(
@@ -49,7 +49,7 @@ export async function generateMetadata(
 }
 
 export default async function TemplatePage(
-  props: PageProps<"/[team]/templates/[slug]">,
+  props: PageProps<"/[team]/app-store/[slug]">,
 ) {
   const [{ slug }, searchParams, locale] = await Promise.all([
     props.params,

@@ -6,7 +6,7 @@
       "logs": "Logs",
       "storage": "Almacenamiento",
       "variables": "Variables",
-      "templates": "Plantillas",
+      "templates": "App Store",
       "activity": "Actividad",
       "monitoring": "Monitoreo",
       "pullRequests": "Pull requests",
@@ -54,7 +54,7 @@
       "logs": "Logs de ejecución y de build",
       "storage": "Bases de datos, destinos de las copias y copias de seguridad",
       "variables": "Variables de entorno de las Apps, compartidas y globales",
-      "templates": "Plantillas de deploy en un clic",
+      "templates": "Apps listas para hacer deploy en un clic",
       "activity": "Registro de auditoría de los eventos del equipo",
       "monitoring": "Métricas del servidor en tiempo real",
       "toAllApps": "Volver a todas las Apps",
@@ -160,7 +160,7 @@
       "members": "Miembros",
       "roles": "Roles",
       "cronJobs": "Cron jobs",
-      "templates": "Plantillas",
+      "templates": "App Store",
       "memberCount": "{count, plural, one {# miembro} other {# miembros}}"
     }
   },

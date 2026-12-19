@@ -6,8 +6,8 @@
     "tooLong": "Le nom de l'App doit faire {max} caractères au maximum."
   },
   "pickScope": "Choisissez un dossier ou un Project sur lequel agir",
-  "templateUnavailable": "Ce modèle ou cette variante n'est pas disponible.",
-  "templateInputsMissing": "Ce modèle a besoin d'une valeur pour {names} avant son premier deploy.",
+  "templateUnavailable": "Cette App ou cette variante n'est pas dans l'App Store.",
+  "templateInputsMissing": "Cette App a besoin d'une valeur pour {names} avant son premier deploy.",
   "variableNameInvalid": "Nom de variable non valide : {key}",
   "frameworkUnknown": "Framework inconnu « {value} »",
   "configFile": {
@@ -115,7 +115,7 @@
     "mountPathInvalid": "Le chemin dans l'App doit être absolu, sans espaces, \":\" ni \"$\" : \"{path}\"",
     "mountPathDotDot": "Le chemin dans l'App ne peut pas contenir \"..\" : \"{path}\"",
     "mountPathReserved": "Le chemin dans l'App \"{path}\" est réservé par le système.",
-    "mountPathConfigFile": "Le chemin dans l'App \"{path}\" entre en conflit avec un fichier de configuration du modèle.",
+    "mountPathConfigFile": "Le chemin dans l'App \"{path}\" entre en conflit avec un fichier de configuration fourni avec l'App.",
     "mountPathDuplicate": "Chemin dans l'App en double : \"{path}\"",
     "filesPathRelative": "Le chemin dans File de cette App doit être relatif, par exemple \"config.toml\" : \"{path}\"",
     "filesPathChars": "Le chemin dans File de cette App ne peut pas contenir d'espaces, \":\" ni \"$\" : \"{path}\"",

@@ -65,7 +65,7 @@ export const DATABASES: McpToolDef[] = [
     name: "create_database",
     title: "Create a database",
     description:
-      "Provision a managed Postgres, MySQL, MariaDB, MongoDB or Redis. ClickHouse is a template: create_app_from_template.",
+      "Provision a managed Postgres, MySQL, MariaDB, MongoDB or Redis. ClickHouse is in the App Store: create_app_from_store.",
     group: "Databases",
     requires: "create_databases",
     input: z.object({

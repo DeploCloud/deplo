@@ -62,8 +62,8 @@
     },
     "create_apps": {
       "label": "Apps erstellen",
-      "description": "Eine neue App aus einem Repository, einem Image, einer Vorlage oder einem Upload hinzufügen.",
-      "keywords": "neu app hinzufügen deploy quelle vorlage"
+      "description": "Eine neue App aus einem Repository, einem Image, dem App Store oder einem Upload hinzufügen.",
+      "keywords": "neu app hinzufügen deploy quelle vorlage store app-store"
     },
     "deploy_apps": {
       "label": "Apps deployen",

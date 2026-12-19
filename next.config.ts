@@ -64,10 +64,19 @@ const nextConfig: NextConfig = {
   ],
   outputFileTracingIncludes: {
     // Either arch's musl build: the image is built for amd64 and arm64, each on its own runner.
-    "/[team]/templates": [
+    "/[team]/app-store": [
       "./node_modules/@img/sharp-linuxmusl-*/**",
       "./node_modules/@img/sharp-libvips-linuxmusl-*/lib/*.so*",
     ],
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:team/templates/:path*",
+        destination: "/:team/app-store/:path*",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

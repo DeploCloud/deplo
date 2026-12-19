@@ -17,6 +17,10 @@ import { decryptSecret } from "../../crypto";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { seedServer, TRUNCATE_PROJECT_GRAPH } from "../app-graph-test-helpers";
 import { createAppFromTemplate } from "./create";
+import { getCurrentUser } from "../../auth/current-user";
+import { getActiveTeamId, reachableCapabilities } from "../../membership";
+import { runGraphql } from "../../mcp/execute";
+import type { GraphQLContext } from "../../graphql/context";
 
 let db: TestDb;
 let pg: PGlite;
@@ -121,4 +125,37 @@ test("an input's value becomes the App variable it names, a secret one as a secr
   assert.equal(byKey.API_KEY.type, "secret");
   assert.equal(decryptSecret(byKey.API_KEY.value), "sk-123");
   assert.equal(byKey.MODEL.type, "plain");
+});
+
+test("createAppFromStore and the deprecated createAppFromTemplate each read their own slug", async () => {
+  const identity = { userId: USER_1, teamId: TEAM_A };
+  const ctx = await runWithIdentity(
+    identity,
+    async (): Promise<GraphQLContext> => ({
+      viewer: await getCurrentUser(),
+      teamId: await getActiveTeamId(),
+      capabilities: await reachableCapabilities(),
+      via: "cookie",
+      identity,
+    }),
+  );
+  for (const [field, input, slug] of [
+    ["createAppFromStore", "CreateAppFromStoreInput", "storeAppSlug"],
+    ["createAppFromTemplate", "CreateAppFromTemplateInput", "templateSlug"],
+  ]) {
+    const r = await runGraphql(
+      `mutation ($input: ${input}!) { ${field}(input: $input) { name } }`,
+      {
+        input: {
+          [slug]: "keyed",
+          name: `via-${slug}`,
+          inputs: [{ env: "API_KEY", value: "sk-1" }],
+        },
+      },
+      ctx,
+    );
+    assert.equal(r.error, undefined, field);
+    const data = r.data as Record<string, { name: string }>;
+    assert.equal(data[field].name, `via-${slug}`);
+  }
 });

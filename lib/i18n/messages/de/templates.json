@@ -1,15 +1,15 @@
 {
-  "title": "Vorlagen",
-  "template": "Vorlage",
+  "title": "App Store",
+  "template": "App",
   "lead": "{count, number} Apps, Datenbanken und Dienste, jeweils mit einem Klick.",
-  "allTemplates": "Alle Vorlagen",
-  "allSubtitle": "{count, plural, one {# Vorlage} other {# Vorlagen}}, von A bis Z",
+  "allTemplates": "Alle Apps",
+  "allSubtitle": "{count, plural, one {# App} other {# Apps}}, von A bis Z",
   "browseByCategory": "Nach Kategorie durchsuchen",
-  "results": "{count, plural, one {# Vorlage} other {# Vorlagen}}",
-  "resultsFor": "{count, plural, one {# Vorlage} other {# Vorlagen}} für „{query}“",
+  "results": "{count, plural, one {# App} other {# Apps}}",
+  "resultsFor": "{count, plural, one {# App} other {# Apps}} für „{query}“",
   "all": "Alle",
   "seeAll": "Alle ansehen",
-  "inCollection": "{count, plural, one {# Vorlage} other {# Vorlagen}} in „{title}“",
+  "inCollection": "{count, plural, one {# App} other {# Apps}} in „{title}“",
   "scrollLeft": "Nach links scrollen",
   "scrollRight": "Nach rechts scrollen",
   "deploy": "Deployen",
@@ -19,20 +19,20 @@
   "youMightLike": "Das könnte dir auch gefallen",
   "moreIn": "Weitere {category}-Apps",
   "noMatch": {
-    "title": "Keine Vorlage passt",
+    "title": "Keine App passt",
     "description": "Versuche ein anderes Wort oder wähle eine andere Kategorie."
   },
   "offline": {
-    "title": "Der Vorlagenkatalog ist nicht erreichbar",
-    "description": "{brand} konnte den Vorlagendienst nicht erreichen. Prüfe den Internetzugang dieses Servers und versuche es erneut."
+    "title": "Der App Store ist nicht erreichbar",
+    "description": "{brand} konnte den App Store nicht erreichen. Prüfe den Internetzugang dieses Servers und versuche es erneut."
   },
   "gone": {
-    "title": "Diese Vorlage ist nicht verfügbar",
-    "description": "Sie wurde vielleicht umbenannt oder aus dem Katalog entfernt, oder der Katalog war nicht erreichbar.",
-    "back": "Zurück zu den Vorlagen"
+    "title": "Diese App ist nicht verfügbar",
+    "description": "Sie wurde vielleicht umbenannt oder aus dem App Store entfernt, oder der App Store war nicht erreichbar.",
+    "back": "Zurück zum App Store"
   },
   "search": {
-    "label": "Vorlagen durchsuchen",
+    "label": "Apps durchsuchen",
     "seeAll": "Alle {count, number} Ergebnisse anzeigen",
     "clear": "Suche löschen",
     "popular": "Beliebte Suchen"
@@ -62,7 +62,7 @@
     "new": "Neu",
     "compose": "Compose-Datei",
     "composeLink": "Compose-Datei über einen Link",
-    "submit": "Vorlage einreichen"
+    "submit": "App einreichen"
   },
   "composeLink": {
     "title": "Eine Compose-Datei über einen Link deployen",

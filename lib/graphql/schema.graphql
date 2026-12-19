@@ -1503,6 +1503,31 @@ type ContainerMetricsShare {
   server: String
 }
 
+input CreateAppFromStoreInput {
+  """
+  Request the first deployment. Defaults to false; a token also needs deploy_apps.
+  """
+  deploy: Boolean
+  environmentId: ID
+  folderId: ID
+
+  """
+  A value for each input the variant lists in storeApps. Refused when one is missing.
+  """
+  inputs: [StoreAppInputValue!]
+
+  """The new App name. Omitted uses the app's own name."""
+  name: String
+  projectId: ID
+  serverId: ID
+
+  """The app's slug from storeApps."""
+  storeAppSlug: String!
+
+  """The variant slug. Omitted uses the "default" variant."""
+  variantSlug: String
+}
+
 input CreateAppFromTemplateInput {
   """
   Request the first deployment. Defaults to false; a token also needs deploy_apps.
@@ -1516,12 +1541,12 @@ input CreateAppFromTemplateInput {
   """
   inputs: [TemplateInputValue!]
 
-  """The new App name. Omitted uses the template name."""
+  """The new App name. Omitted uses the app's own name."""
   name: String
   projectId: ID
   serverId: ID
 
-  """The catalog template slug from templateVariants."""
+  """The app's slug from templateVariants."""
   templateSlug: String!
 
   """The variant slug. Omitted uses the "default" variant."""
@@ -1561,9 +1586,10 @@ input CreateAppInput {
   logo: String
 
   """
-  The logo above is a template's own. Deplo reads it once for the plate that keeps a monochrome mark visible on both themes.
+  The logo above is an App Store app's own. Deplo reads it once for the plate that keeps a monochrome mark visible on both themes.
   """
-  logoFromTemplate: Boolean
+  logoFromStore: Boolean
+  logoFromTemplate: Boolean @deprecated(reason: "Use logoFromStore.")
   mounts: [MountInput!]
   name: String!
   projectId: ID
@@ -4509,7 +4535,12 @@ type Mutation {
   """
   connectGitProvider(input: ConnectGitProviderInput!): GitConnection
   createApp(input: CreateAppInput!): App
-  createAppFromTemplate(input: CreateAppFromTemplateInput!): App
+
+  """Create an idle App from an app in the App Store."""
+  createAppFromStore(input: CreateAppFromStoreInput!): App
+
+  """Create an idle App from an app in the App Store."""
+  createAppFromTemplate(input: CreateAppFromTemplateInput!): App @deprecated(reason: "Use createAppFromStore.")
 
   """Create a backup schedule. Returns true."""
   createBackupSchedule(input: CreateBackupScheduleInput!): Boolean
@@ -6796,6 +6827,15 @@ type Query {
   """
   sourceMove: SourceMove
 
+  """List the deployable variants of the apps in the App Store."""
+  storeApps(
+    """Filter by the category slug."""
+    category: String
+
+    """Keep variants whose app, variant, category or description matches."""
+    q: String
+  ): [StoreAppVariant!]
+
   """
   Experimental: The takeover in progress, or null. The screen that replaces the dashboard reads its own state server-side; this is the poll behind the buttons, and only an instance admin has any.
   """
@@ -6819,16 +6859,14 @@ type Query {
   """Every role of the active team - defaults first, then the team's own."""
   teamRoles: [TeamRole!]
 
-  """List the compact deployable variants in the public template catalog."""
+  """List the deployable variants of the apps in the App Store."""
   templateVariants(
     """Filter by the category slug."""
     category: String
 
-    """
-    Keep variants whose template, variant, category or description matches.
-    """
+    """Keep variants whose app, variant, category or description matches."""
     q: String
-  ): [TemplateVariantSummary!]
+  ): [TemplateVariantSummary!] @deprecated(reason: "Use storeApps.")
 
   """
   Check the upstream repository for a newer Deplo release; cached for an hour.
@@ -7255,7 +7293,10 @@ enum SearchKind {
   project
   role
   server
-  template
+
+  """An app in the App Store."""
+  store_app
+  template @deprecated(reason: "Use store_app.")
 }
 
 """
@@ -7292,7 +7333,8 @@ type SearchResults {
   projects: [SearchProject!]
   roles: [SearchRole!]
   servers: [SearchServer!]
-  templates: [SearchTemplate!]
+  storeApps: [SearchStoreApp!]
+  templates: [SearchTemplate!] @deprecated(reason: "Use storeApps.")
 }
 
 """A team role a search matched, by name or description."""
@@ -7314,6 +7356,18 @@ type SearchServer {
   status: ServerStatus
 }
 
+"""An app in the App Store a search matched. Public, so it names no team."""
+type SearchStoreApp {
+  logo: String
+
+  """
+  `dark` or `light` when the logo is a single flat tone that needs a contrasting plate behind it.
+  """
+  logoTone: String
+  name: String
+  slug: String
+}
+
 """The team a search hit was found in."""
 type SearchTeam {
   avatarUrl: String
@@ -7322,7 +7376,7 @@ type SearchTeam {
   slug: String
 }
 
-"""A catalogue template a search matched. Public, so it names no team."""
+"""An app in the App Store a search matched. Public, so it names no team."""
 type SearchTemplate {
   logo: String
 
@@ -8157,6 +8211,36 @@ enum SourceMoveState {
   done
 }
 
+"""
+A value only the user has, such as an API key, that the app needs before its first deploy.
+"""
+type StoreAppInput {
+  """The App variable it fills; the key in createAppFromStore inputs."""
+  env: String
+  help: String
+  label: String
+  secret: Boolean
+}
+
+input StoreAppInputValue {
+  env: String!
+  value: String!
+}
+
+"""A deployable variant of an app in the App Store."""
+type StoreAppVariant {
+  category: String
+  docsUrl: String
+
+  """What createAppFromStore must be given in inputs."""
+  inputs: [StoreAppInput!]
+  name: String
+  shortDescription: String
+  storeAppSlug: String
+  variantName: String
+  variantSlug: String
+}
+
 """An offline server whose agent the offered Deplo version would refuse."""
 type StrandedServer {
   id: ID!
@@ -8351,7 +8435,7 @@ type TeamRole {
 }
 
 """
-A value only the user has, such as an API key, that the template needs before its first deploy.
+A value only the user has, such as an API key, that the app needs before its first deploy.
 """
 type TemplateInput {
   """The App variable it fills; the key in createAppFromTemplate inputs."""
@@ -8366,7 +8450,7 @@ input TemplateInputValue {
   value: String!
 }
 
-"""A compact, deployable variant from the public template catalog."""
+"""A deployable variant of an app in the App Store."""
 type TemplateVariantSummary {
   category: String
   docsUrl: String

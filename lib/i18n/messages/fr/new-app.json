@@ -1,6 +1,6 @@
 {
   "title": "Nouvelle App",
-  "backToTemplates": "Retour aux modèles",
+  "backToTemplates": "Retour à l'App Store",
   "deploy": "Deploy",
   "next": "Suivant",
   "reset": "Réinitialiser",
@@ -14,14 +14,14 @@
     "cantCreateDescription": "Demandez à un admin de l'équipe l'autorisation de créer des Apps, ou choisissez dans la vue d'ensemble une App que vous avez déjà.",
     "detectedTitle": "Importer un nouveau dépôt",
     "detectedDescription": "Choisissez-en un à configurer. {brand} le compile et le met en ligne.",
-    "templateGoneTitle": "Ce modèle n'est pas disponible",
-    "templateGoneDescription": "{brand} n'a pas pu charger ce modèle depuis le catalogue. Choisissez-en un autre, ou créez l'App depuis Git ou une image Docker.",
+    "templateGoneTitle": "Cette App n'est pas disponible",
+    "templateGoneDescription": "{brand} n'a pas pu charger cette App depuis l'App Store. Choisissez-en une autre, ou faites le deploy depuis Git ou une image Docker.",
     "repoGoneTitle": "Ce dépôt n'est pas disponible",
     "repoGoneDescription": "Ce bouton Deploy doit pointer vers un dépôt public GitHub ou GitLab.",
     "composeGoneTitle": "Ce fichier compose n'est pas disponible",
     "createFromScratch": "Partir de zéro",
     "importedFrom": "Depuis {origin}",
-    "importedWarning": "Ne vient pas du catalogue {brand}. Vérifiez-le avant le deploy."
+    "importedWarning": "Ne vient pas de l'App Store. Vérifiez-le avant le deploy."
   },
   "wizard": {
     "sourceDescription": "Où se trouve votre code ? {brand} s'occupe du reste et le met en ligne.",
@@ -72,8 +72,8 @@
       "blurb": "Envoyez un zip ou une archive tar de votre code."
     },
     "template": {
-      "label": "Modèle",
-      "blurb": "Partez d'un stack prêt à l'emploi."
+      "label": "App Store",
+      "blurb": "Partez d'une App toute prête."
     }
   },
   "sourceFields": {
@@ -84,8 +84,8 @@
     "deployFrom": "Deploy depuis {source}",
     "hostAccess": "Ce stack accède au serveur lui-même, il lui faut donc l'autorisation d'accès à l'hôte.",
     "templateIntro": "{brand} l'installe sur votre serveur et lui donne une adresse.",
-    "skeletonName": "Nom du modèle",
-    "skeletonDescription": "Ce que ce modèle exécute et à quoi il sert, en une courte ligne de texte simple.",
+    "skeletonName": "Nom de l'App",
+    "skeletonDescription": "Ce que fait cette App et à quoi elle sert, en une courte ligne de texte simple.",
     "skeletonServer": "main-server",
     "nameLabel": "Nom de l'App",
     "nameInfo": "Affiché partout dans {brand}. Il définit aussi l'URL de l'App, figée après la création.",

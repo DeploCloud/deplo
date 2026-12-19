@@ -7,7 +7,7 @@
   "agentTooOld": "L'agente di questo server è troppo vecchio per aggiornare l'immagine di un database. {brand} lo aggiorna da solo; riprova tra qualche minuto.",
   "agentError": "errore dell'agente",
   "provisioning": "Il database è ancora in fase di creazione - aspetta che finisca prima di {action, select, start {avviarlo o fermarlo} restart {riavviarlo} redeploy {rifarne il deploy} rebuild {ricostruirlo} other {modificarlo}}.",
-  "clickhouseTemplate": "I nuovi database ClickHouse si creano dal template ClickHouse in Template.",
+  "clickhouseTemplate": "I nuovi database ClickHouse si creano dall'App ClickHouse nell'App Store.",
   "versionInvalid": "La versione deve essere un tag di immagine valido.",
   "customCommandMultiline": "Il comando personalizzato deve stare su una sola riga.",
   "customImageInvalid": "L'immagine personalizzata deve essere un semplice riferimento a un'immagine (repo[:tag] o repo@digest), senza spazi né virgolette.",

@@ -6,8 +6,8 @@
     "tooLong": "El nombre de la App debe tener {max} caracteres como máximo."
   },
   "pickScope": "Elige una carpeta o un Project sobre el que actuar",
-  "templateUnavailable": "Esa plantilla o variante no está disponible.",
-  "templateInputsMissing": "Esta plantilla necesita un valor para {names} antes de su primer deploy.",
+  "templateUnavailable": "Esa App o variante no está en la App Store.",
+  "templateInputsMissing": "Esta App necesita un valor para {names} antes de su primer deploy.",
   "variableNameInvalid": "Nombre de variable no válido: {key}",
   "frameworkUnknown": "Framework desconocido \"{value}\"",
   "configFile": {
@@ -115,7 +115,7 @@
     "mountPathInvalid": "La ruta dentro de la App debe ser absoluta, sin espacios, \":\" ni \"$\": \"{path}\"",
     "mountPathDotDot": "La ruta dentro de la App no puede contener \"..\": \"{path}\"",
     "mountPathReserved": "La ruta dentro de la App \"{path}\" está reservada por el sistema.",
-    "mountPathConfigFile": "La ruta dentro de la App \"{path}\" choca con un archivo de configuración de la plantilla.",
+    "mountPathConfigFile": "La ruta dentro de la App \"{path}\" choca con un archivo de configuración que trae la App.",
     "mountPathDuplicate": "Ruta dentro de la App duplicada: \"{path}\"",
     "filesPathRelative": "La ruta en File de esta App debe ser relativa, por ejemplo \"config.toml\": \"{path}\"",
     "filesPathChars": "La ruta en File de esta App no puede contener espacios, \":\" ni \"$\": \"{path}\"",

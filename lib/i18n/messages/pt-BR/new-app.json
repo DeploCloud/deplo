@@ -1,6 +1,6 @@
 {
   "title": "Nova App",
-  "backToTemplates": "Voltar aos modelos",
+  "backToTemplates": "Voltar à App Store",
   "deploy": "Deploy",
   "next": "Avançar",
   "reset": "Redefinir",
@@ -14,14 +14,14 @@
     "cantCreateDescription": "Peça a um admin da equipe permissão para criar Apps, ou escolha na visão geral uma App que você já tem.",
     "detectedTitle": "Importar um repositório novo",
     "detectedDescription": "Escolha um para configurar. {brand} faz o build e coloca no ar.",
-    "templateGoneTitle": "Esse modelo não está disponível",
-    "templateGoneDescription": "{brand} não conseguiu carregar esse modelo do catálogo. Escolha outro, ou crie a App a partir do Git ou de uma imagem Docker.",
+    "templateGoneTitle": "Essa App não está disponível",
+    "templateGoneDescription": "{brand} não conseguiu carregar essa App da App Store. Escolha outra, ou faça deploy a partir do Git ou de uma imagem Docker.",
     "repoGoneTitle": "Esse repositório não está disponível",
     "repoGoneDescription": "Este botão Deploy precisa apontar para um repositório público do GitHub ou do GitLab.",
     "composeGoneTitle": "Esse arquivo compose não está disponível",
     "createFromScratch": "Criar do zero",
     "importedFrom": "De {origin}",
-    "importedWarning": "Não vem do catálogo do {brand}. Revise antes de fazer deploy."
+    "importedWarning": "Não vem da App Store. Revise antes de fazer deploy."
   },
   "wizard": {
     "sourceDescription": "Onde está o seu código? {brand} cuida do resto e coloca no ar.",
@@ -72,8 +72,8 @@
       "blurb": "Envie um zip ou tarball do seu código."
     },
     "template": {
-      "label": "Modelo",
-      "blurb": "Comece de um stack pronto."
+      "label": "App Store",
+      "blurb": "Comece com uma App pronta."
     }
   },
   "sourceFields": {
@@ -84,8 +84,8 @@
     "deployFrom": "Deploy a partir de {source}",
     "hostAccess": "Este stack acessa o próprio servidor, então precisa da permissão de acesso ao host.",
     "templateIntro": "{brand} configura no seu servidor e dá um endereço a ele.",
-    "skeletonName": "Nome do modelo",
-    "skeletonDescription": "O que este modelo executa e para que as pessoas o usam, em uma linha curta de texto simples.",
+    "skeletonName": "Nome da App",
+    "skeletonDescription": "O que esta App faz e para que as pessoas a usam, em uma linha curta de texto simples.",
     "skeletonServer": "main-server",
     "nameLabel": "Nome da App",
     "nameInfo": "Aparece em todo o {brand}. Também define a URL da App, que não muda depois da criação.",

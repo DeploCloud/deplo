@@ -6,8 +6,8 @@
     "tooLong": "Der App-Name darf höchstens {max} Zeichen lang sein."
   },
   "pickScope": "Wähle einen Ordner oder ein Project, auf das die Aktion angewendet wird",
-  "templateUnavailable": "Diese Vorlage oder Variante ist nicht verfügbar.",
-  "templateInputsMissing": "Diese Vorlage braucht vor dem ersten Deploy einen Wert für {names}.",
+  "templateUnavailable": "Diese App oder Variante ist nicht im App Store.",
+  "templateInputsMissing": "Diese App braucht vor dem ersten Deploy einen Wert für {names}.",
   "variableNameInvalid": "Ungültiger Variablenname: {key}",
   "frameworkUnknown": "Unbekanntes Framework \"{value}\"",
   "configFile": {
@@ -115,7 +115,7 @@
     "mountPathInvalid": "Der Pfad in der App muss absolut sein, ohne Leerzeichen, \":\" oder \"$\": \"{path}\"",
     "mountPathDotDot": "Der Pfad in der App darf kein \"..\" enthalten: \"{path}\"",
     "mountPathReserved": "Der Pfad in der App \"{path}\" ist vom System reserviert.",
-    "mountPathConfigFile": "Der Pfad in der App \"{path}\" kollidiert mit einer Konfigurationsdatei der Vorlage.",
+    "mountPathConfigFile": "Der Pfad in der App \"{path}\" kollidiert mit einer Konfigurationsdatei, die die App mitbringt.",
     "mountPathDuplicate": "Doppelter Pfad in der App: \"{path}\"",
     "filesPathRelative": "Der Pfad unter File dieser App muss relativ sein, zum Beispiel \"config.toml\": \"{path}\"",
     "filesPathChars": "Der Pfad unter File dieser App darf keine Leerzeichen, \":\" oder \"$\" enthalten: \"{path}\"",

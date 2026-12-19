@@ -6,8 +6,8 @@
     "tooLong": "App name must be {max} characters or fewer."
   },
   "pickScope": "Pick a folder or a project to act on",
-  "templateUnavailable": "That template or variant isn't available.",
-  "templateInputsMissing": "This template needs a value for {names} before its first deploy.",
+  "templateUnavailable": "That app or variant isn't in the App Store.",
+  "templateInputsMissing": "This app needs a value for {names} before its first deploy.",
   "variableNameInvalid": "Invalid variable name: {key}",
   "frameworkUnknown": "Unknown framework \"{value}\"",
   "configFile": {
@@ -115,7 +115,7 @@
     "mountPathInvalid": "Mount path must be an absolute path with no spaces, \":\" or \"$\": \"{path}\"",
     "mountPathDotDot": "Mount path must not contain \"..\": \"{path}\"",
     "mountPathReserved": "Mount path \"{path}\" is reserved by the system.",
-    "mountPathConfigFile": "Mount path \"{path}\" conflicts with a template config file.",
+    "mountPathConfigFile": "Mount path \"{path}\" conflicts with a config file the app ships with.",
     "mountPathDuplicate": "Duplicate mount path: \"{path}\"",
     "filesPathRelative": "The path in this app's Files must be relative, for example \"config.toml\": \"{path}\"",
     "filesPathChars": "The path in this app's Files cannot contain spaces, \":\" or \"$\": \"{path}\"",

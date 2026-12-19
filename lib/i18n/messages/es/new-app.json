@@ -1,6 +1,6 @@
 {
   "title": "Nueva App",
-  "backToTemplates": "Volver a las plantillas",
+  "backToTemplates": "Volver a la App Store",
   "deploy": "Deploy",
   "next": "Siguiente",
   "reset": "Restablecer",
@@ -14,14 +14,14 @@
     "cantCreateDescription": "Pide a un admin del equipo permiso para crear Apps, o elige en el resumen una App que ya tengas.",
     "detectedTitle": "Importar un repositorio nuevo",
     "detectedDescription": "Elige uno para configurarlo. {brand} lo compila y lo pone en línea.",
-    "templateGoneTitle": "Esa plantilla no está disponible",
-    "templateGoneDescription": "{brand} no pudo cargar esta plantilla del catálogo. Elige otra, o crea la App desde Git o una imagen de Docker.",
+    "templateGoneTitle": "Esa App no está disponible",
+    "templateGoneDescription": "{brand} no pudo cargar esta App de la App Store. Elige otra, o haz deploy desde Git o una imagen de Docker.",
     "repoGoneTitle": "Ese repositorio no está disponible",
     "repoGoneDescription": "Este botón Deploy tiene que enlazar a un repositorio público de GitHub o GitLab.",
     "composeGoneTitle": "Ese archivo compose no está disponible",
     "createFromScratch": "Crear desde cero",
     "importedFrom": "De {origin}",
-    "importedWarning": "No viene del catálogo de {brand}. Revísalo antes de hacer deploy."
+    "importedWarning": "No viene de la App Store. Revísalo antes de hacer deploy."
   },
   "wizard": {
     "sourceDescription": "¿Dónde está tu código? {brand} se encarga del resto y lo pone en línea.",
@@ -72,8 +72,8 @@
       "blurb": "Envía un zip o un tarball de tu código."
     },
     "template": {
-      "label": "Plantilla",
-      "blurb": "Empieza desde un stack ya preparado."
+      "label": "App Store",
+      "blurb": "Empieza con una App ya lista."
     }
   },
   "sourceFields": {
@@ -84,8 +84,8 @@
     "deployFrom": "Deploy desde {source}",
     "hostAccess": "Este stack llega al propio servidor, así que necesita el permiso de acceso al host.",
     "templateIntro": "{brand} la configura en tu servidor y le da una dirección.",
-    "skeletonName": "Nombre de la plantilla",
-    "skeletonDescription": "Qué ejecuta esta plantilla y para qué se usa, en una línea corta de texto sencillo.",
+    "skeletonName": "Nombre de la App",
+    "skeletonDescription": "Qué hace esta App y para qué se usa, en una línea corta de texto sencillo.",
     "skeletonServer": "main-server",
     "nameLabel": "Nombre de la App",
     "nameInfo": "Se muestra en todo {brand}. También define la URL de la App, que no cambia después de crearla.",

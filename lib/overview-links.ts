@@ -76,12 +76,12 @@ export function templateHref(
   const params = placementParams(p);
   if (variant) params.set("variant", variant);
   const qs = params.toString();
-  return qs ? `/templates/${slug}?${qs}` : `/templates/${slug}`;
+  return qs ? `/app-store/${slug}?${qs}` : `/app-store/${slug}`;
 }
 
 export function templatesHref(p?: OverviewPlacement | null): string {
   const qs = placementParams(p).toString();
-  return qs ? `/templates?${qs}` : "/templates";
+  return qs ? `/app-store?${qs}` : "/app-store";
 }
 
 export function placementFromSearchParams(sp: {

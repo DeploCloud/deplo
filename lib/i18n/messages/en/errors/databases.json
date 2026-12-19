@@ -7,7 +7,7 @@
   "agentTooOld": "This server's agent is too old to update a database image. {brand} updates it on its own; try again in a few minutes.",
   "agentError": "agent error",
   "provisioning": "Database is still provisioning - wait for it to finish before {action, select, start {starting or stopping it} restart {restarting it} redeploy {redeploying it} rebuild {rebuilding it} other {editing it}}.",
-  "clickhouseTemplate": "New ClickHouse databases come from the ClickHouse template in Templates.",
+  "clickhouseTemplate": "New ClickHouse databases come from the ClickHouse app in the App Store.",
   "versionInvalid": "Version must be a valid image tag.",
   "customCommandMultiline": "Custom command must be a single line.",
   "customImageInvalid": "Custom image must be a plain image reference (repo[:tag] or repo@digest) with no spaces or quotes.",

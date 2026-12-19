@@ -62,8 +62,8 @@
     },
     "create_apps": {
       "label": "Créer des Apps",
-      "description": "Ajouter une App depuis un dépôt, une image, un modèle ou un envoi de fichiers.",
-      "keywords": "nouvelle app ajouter deploy source modèle"
+      "description": "Ajouter une App depuis un dépôt, une image, l'App Store ou un envoi de fichiers.",
+      "keywords": "nouvelle app ajouter deploy source modèle store app-store"
     },
     "deploy_apps": {
       "label": "Déployer des Apps",
