@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import {
   MoreHorizontal,
   Puzzle,
@@ -27,6 +28,7 @@ import { Fill } from "@/components/motion/fill";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Collapse } from "@/components/shared/collapse";
 import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { useLastShown } from "@/components/shared/use-last-shown";
 import { SettingCard } from "@/components/settings/deplo-settings-panel/setting-item";
@@ -36,6 +38,8 @@ import {
 } from "@/components/art/settings";
 import type { InstalledExtension } from "@/lib/data/extension-packages";
 import type { UploadFailure } from "@/lib/extensions/upload-client";
+import type { ActionResult } from "@/lib/result";
+import { useFormats } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 
 export type ListState =
@@ -55,6 +59,7 @@ export function ExtensionsView({
   onUpload,
   onRetry,
   onUninstall,
+  onResume,
   onDismiss,
 }: {
   list: ListState;
@@ -63,6 +68,7 @@ export function ExtensionsView({
   onUpload: () => void;
   onRetry: () => void;
   onUninstall: (e: InstalledExtension) => void;
+  onResume: (e: InstalledExtension) => Promise<ActionResult<unknown>>;
   onDismiss: () => void;
 }) {
   const t = useTranslations("platform.extensions");
@@ -140,6 +146,7 @@ export function ExtensionsView({
                         key={e.id}
                         extension={e}
                         onUninstall={() => onUninstall(e)}
+                        onResume={() => onResume(e)}
                       />
                     ))}
               </div>
@@ -161,6 +168,7 @@ export function ExtensionsSkeleton() {
       onUpload={noop}
       onRetry={noop}
       onUninstall={noop}
+      onResume={async () => ({ ok: true })}
       onDismiss={noop}
     />
   );
@@ -170,79 +178,157 @@ function ExtensionRow({
   extension: e,
   loading = false,
   onUninstall,
+  onResume,
 }: {
   extension: InstalledExtension;
   loading?: boolean;
   onUninstall?: () => void;
+  onResume?: () => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations("platform.extensions");
   const ts = useTranslations("shared");
   return (
-    <div className="flex items-start gap-3 p-4 sm:px-5">
-      <Bone box loading={loading}>
-        <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-secondary">
-          <Puzzle className="size-5 text-muted-foreground" aria-hidden />
+    <div className="p-4 sm:px-5">
+      <div className="flex items-start gap-3">
+        <Bone box loading={loading}>
+          <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-secondary">
+            <Puzzle className="size-5 text-muted-foreground" aria-hidden />
+          </div>
+        </Bone>
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Bone loading={loading}>
+              <span className="truncate text-sm font-medium">{e.name}</span>
+            </Bone>
+            {!loading && !e.verified && (
+              <SimpleTooltip
+                content={
+                  <span className="text-balance">{t("unverifiedHint")}</span>
+                }
+              >
+                <Badge variant="warning">
+                  <ShieldAlert className="size-3" aria-hidden />
+                  {t("unverified")}
+                </Badge>
+              </SimpleTooltip>
+            )}
+            {!loading && e.worker && (
+              <StatusBadge
+                status={e.worker.state}
+                labels={{
+                  running: t("worker.running"),
+                  error: t("worker.error"),
+                  paused: t("worker.paused"),
+                }}
+              />
+            )}
+            {!loading && e.status === "incompatible" && (
+              <SimpleTooltip
+                content={
+                  <span className="text-balance">{t("incompatibleHint")}</span>
+                }
+              >
+                <Badge variant="destructive">
+                  <TriangleAlert className="size-3" aria-hidden />
+                  {t("incompatible")}
+                </Badge>
+              </SimpleTooltip>
+            )}
+          </div>
+          <p className="text-sm text-balance text-muted-foreground">
+            <Bone loading={loading}>{e.description}</Bone>
+          </p>
+          <p className="text-xs text-muted-foreground">
+            <Bone loading={loading}>
+              {t("by", { version: e.version, author: e.author.name })}
+            </Bone>
+          </p>
         </div>
-      </Bone>
-      <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Bone loading={loading}>
-            <span className="truncate text-sm font-medium">{e.name}</span>
-          </Bone>
-          {!loading && !e.verified && (
-            <SimpleTooltip
-              content={
-                <span className="text-balance">{t("unverifiedHint")}</span>
-              }
-            >
-              <Badge variant="warning">
-                <ShieldAlert className="size-3" aria-hidden />
-                {t("unverified")}
-              </Badge>
-            </SimpleTooltip>
-          )}
-          {!loading && e.status === "incompatible" && (
-            <SimpleTooltip
-              content={
-                <span className="text-balance">{t("incompatibleHint")}</span>
-              }
-            >
-              <Badge variant="destructive">
-                <TriangleAlert className="size-3" aria-hidden />
-                {t("incompatible")}
-              </Badge>
-            </SimpleTooltip>
-          )}
-        </div>
-        <p className="text-sm text-balance text-muted-foreground">
-          <Bone loading={loading}>{e.description}</Bone>
-        </p>
-        <p className="text-xs text-muted-foreground">
-          <Bone loading={loading}>
-            {t("by", { version: e.version, author: e.author.name })}
-          </Bone>
-        </p>
+        {!loading && onUninstall && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="-me-1 -mt-1.5 shrink-0 text-muted-foreground hover:text-foreground"
+                aria-label={ts("actionsFor", { name: e.name })}
+              >
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem variant="destructive" onSelect={onUninstall}>
+                <Trash2 className="size-4" />
+                {t("uninstall")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
-      {!loading && onUninstall && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="-me-1 -mt-1.5 shrink-0 text-muted-foreground hover:text-foreground"
-              aria-label={ts("actionsFor", { name: e.name })}
-            >
-              <MoreHorizontal className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem variant="destructive" onSelect={onUninstall}>
-              <Trash2 className="size-4" />
-              {t("uninstall")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      {!loading && e.worker && onResume && (
+        <WorkerNotice extension={e} onResume={onResume} />
       )}
+    </div>
+  );
+}
+
+// The last failure, and while paused the way back: on its own at `pausedUntil`, or now.
+function WorkerNotice({
+  extension: e,
+  onResume,
+}: {
+  extension: InstalledExtension;
+  onResume: () => Promise<ActionResult<unknown>>;
+}) {
+  const t = useTranslations("platform.extensions.worker");
+  const f = useFormats();
+  const [resuming, startResuming] = React.useTransition();
+  const w = e.worker!;
+  if (w.state === "running" || !w.lastError) return null;
+  const paused = w.state === "paused";
+  const resume = () =>
+    startResuming(async () => {
+      const res = await onResume();
+      if (res.ok) toast.success(t("resumed", { name: e.name }));
+      else toast.error(res.error);
+    });
+  return (
+    <div className="pt-3 sm:ps-13">
+      <WarningNotice
+        tone={paused ? "warning" : "destructive"}
+        title={
+          <span className="text-balance">
+            {paused
+              ? t("pausedTitle")
+              : t("errorTitle", { when: f.timeAgo(w.lastErrorAt ?? "") })}
+          </span>
+        }
+        actions={
+          paused && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={resume}
+              disabled={resuming}
+            >
+              {resuming && <Spinner className="size-4" />}
+              {t("resume")}
+            </Button>
+          )
+        }
+      >
+        <span
+          className="line-clamp-3 font-mono text-xs break-words"
+          title={w.lastError}
+        >
+          {w.lastError}
+        </span>
+        {paused && w.pausedUntil && (
+          <span className="mt-1 block text-balance">
+            {t("retry", { when: f.timeAgo(w.pausedUntil) })}
+          </span>
+        )}
+      </WarningNotice>
     </div>
   );
 }
@@ -335,5 +421,6 @@ const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
     verified: true,
     status: "active",
     installedAt: "",
+    worker: null,
   }),
 );

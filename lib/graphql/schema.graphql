@@ -3053,6 +3053,9 @@ type Extension {
   """Signed by the marketplace. A package uploaded by hand is not."""
   verified: Boolean
   version: String
+
+  """Null for an extension with no code on the server."""
+  worker: ExtensionWorker
 }
 
 type ExtensionAuthor {
@@ -3064,6 +3067,25 @@ type ExtensionAuthor {
 enum ExtensionStatus {
   active
   incompatible
+}
+
+"""How the extension's code on the server is doing."""
+type ExtensionWorker {
+  lastError: String
+  lastErrorAt: String
+
+  """When it tries again on its own; set only while paused."""
+  pausedUntil: String
+  state: ExtensionWorkerState
+}
+
+"""
+`error`: its last run failed. `paused`: it failed too often and waits until `pausedUntil`.
+"""
+enum ExtensionWorkerState {
+  error
+  paused
+  running
 }
 
 """
@@ -5096,6 +5118,11 @@ type Mutation {
   Restore a backup run in place (overwrites the live target). Returns true.
   """
   restoreBackup(runId: ID!): Boolean
+
+  """
+  Experimental: Turn a paused extension back on now, instead of at its next retry.
+  """
+  resumeExtension(id: ID!): Extension
 
   """
   Turn on the cron jobs and backup schedules a Deplo move left paused here, so they never run on both Deplos at once.

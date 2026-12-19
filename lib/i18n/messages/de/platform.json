@@ -561,6 +561,16 @@
       "noPermissions": "Sie fragt keine Berechtigungen an.",
       "confirm": "Installieren",
       "done": "{name} installiert"
+    },
+    "worker": {
+      "running": "Läuft",
+      "error": "Fehler",
+      "paused": "Pausiert",
+      "errorTitle": "Der letzte Lauf ist {when} fehlgeschlagen",
+      "pausedTitle": "Nach wiederholten Fehlern pausiert",
+      "retry": "Automatischer neuer Versuch {when}.",
+      "resume": "Wieder einschalten",
+      "resumed": "{name} ist wieder an"
     }
   }
 }

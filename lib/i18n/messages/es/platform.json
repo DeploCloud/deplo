@@ -561,6 +561,16 @@
       "noPermissions": "No pide permisos.",
       "confirm": "Instalar",
       "done": "{name} instalada"
+    },
+    "worker": {
+      "running": "En ejecución",
+      "error": "Error",
+      "paused": "En pausa",
+      "errorTitle": "Su última ejecución falló {when}",
+      "pausedTitle": "En pausa tras errores repetidos",
+      "retry": "Vuelve a intentarlo sola {when}.",
+      "resume": "Volver a activar",
+      "resumed": "{name} vuelve a estar activa"
     }
   }
 }
