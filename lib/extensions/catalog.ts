@@ -40,7 +40,7 @@ export const EXTENSION_ACTIONS = {
   "domains.write": action("manage_domains", "resource"),
   "domains.delete": action("manage_domains", "resource"),
   "apps.basic_auth.write": action("manage_basic_auth", "resource"),
-  "apps.env.read": action("view", "resource"),
+  "apps.env.read": action("manage_env", "resource"),
   "apps.env.write": action("manage_env", "resource"),
   "apps.env.delete": action("manage_env", "resource"),
   "secrets.reveal": action("reveal_secrets", "resource"),

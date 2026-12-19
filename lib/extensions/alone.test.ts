@@ -14,6 +14,7 @@ import {
 import { activities } from "../db/schema/control-plane/activity";
 import { deployments } from "../db/schema/control-plane/deployments";
 import { domains } from "../db/schema/control-plane/domains";
+import { envVars } from "../db/schema/control-plane/env-vars";
 import { folders } from "../db/schema/control-plane/projects";
 import { servers, serverTeams } from "../db/schema/control-plane/servers";
 import {
@@ -32,6 +33,7 @@ import {
 import { UserError } from "../i18n/user-error";
 import type { Capability } from "../types/identity";
 import { requireCapability } from "../membership";
+import { EXTENSION_ACTIONS } from "./catalog";
 import { getAppBySlug, listApps } from "../data/apps/listing";
 import { listDomains } from "../data/domains/crud";
 import { listEnv } from "../data/env";
@@ -239,7 +241,6 @@ test("alone, a badge reads only what its capability covers", async () => {
       ok: false,
       reason: "forbidden",
     });
-    // apps.env.read carries view, but Deplo lists variables only with manage_env.
     assert.deepEqual(await listEnv(APP_1), []);
   });
 });
@@ -322,6 +323,27 @@ test("a click and a plain user read as before", async () => {
   );
   await as({ ...viewer, extension: badge("view") }, async () =>
     assert.rejects(redeploy(APP_1), withKey("access.permissionMissing")),
+  );
+});
+
+test("apps.env.read lists variables on a click, as manage_env does for a person", async () => {
+  await db.insert(envVars).values({
+    id: "env_1",
+    appId: APP_1,
+    key: "PORT",
+    valueEnc: "3000",
+    type: "plain",
+    createdAt: T0,
+    updatedAt: T0,
+  });
+  const read = EXTENSION_ACTIONS["apps.env.read"].capability as Capability;
+  await as(
+    { userId: USER_1, teamId: TEAM_A, extension: badge(read) },
+    async () =>
+      assert.deepEqual(
+        (await listEnv(APP_1)).map((e) => e.key),
+        ["PORT"],
+      ),
   );
 });
 
