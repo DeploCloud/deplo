@@ -1,0 +1,211 @@
+import "server-only";
+
+import { fork, type ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
+import { newId } from "../../ids";
+import type { CallReply, FromChild, Group, Outcome, ToChild } from "./protocol";
+
+export interface Execution {
+  slug: string;
+  source: string;
+  group: Group;
+  name: string;
+  input: unknown;
+  timeoutMs: number;
+  memoryLimitMb: number;
+  onCall: (action: string, input: string) => Promise<CallReply>;
+}
+
+interface Job extends Execution {
+  exec: string;
+  done: (o: Outcome) => void;
+}
+
+// Past the worker's own limit, the child itself is stuck: it is killed and the run times out.
+const WATCHDOG_GRACE_MS = 5_000;
+const RESTART_MS = 1_000;
+
+interface HostState {
+  child: ChildProcess | null;
+  ready: boolean;
+  // Whether the panel wants a host: a child that dies is started again only then.
+  wanted: boolean;
+  queue: Job[];
+  current: Job | null;
+  watchdog: ReturnType<typeof setTimeout> | null;
+  restart: ReturnType<typeof setTimeout> | null;
+}
+
+const KEY = Symbol.for("deplo.extensions.host");
+const g = globalThis as unknown as { [KEY]?: HostState };
+const state: HostState = (g[KEY] ??= {
+  child: null,
+  ready: false,
+  wanted: false,
+  queue: [],
+  current: null,
+  watchdog: null,
+  restart: null,
+});
+
+// The image ships the child bundled beside server.js; a checkout runs its source through tsx.
+function entry(): { file: string; execArgv: string[] } {
+  const bundled = join(process.cwd(), "extension-host.mjs");
+  if (existsSync(bundled)) return { file: bundled, execArgv: [] };
+  return {
+    file: join(process.cwd(), "lib/extensions/host/vm-process.ts"),
+    execArgv: ["--import", "tsx"],
+  };
+}
+
+function spawnChild(): void {
+  const { file, execArgv } = entry();
+  // Its own file, not bundled; no inherited environment, so no DEPLO_SECRET or database address.
+  const child = fork(/* turbopackIgnore: true */ file, [], {
+    execArgv,
+    env: { NODE_ENV: process.env.NODE_ENV ?? "production" },
+    stdio: ["ignore", "inherit", "inherit", "ipc"],
+  });
+  state.child = child;
+  state.ready = false;
+  child.on("message", (m: FromChild) => onMessage(child, m));
+  child.on("exit", () => onExit(child));
+  child.on("error", (e) =>
+    console.error("[extensions] the extension host failed:", e),
+  );
+}
+
+function onMessage(child: ChildProcess, m: FromChild): void {
+  if (child !== state.child) return;
+  if (m.t === "ready") {
+    state.ready = true;
+    pump();
+    return;
+  }
+  const job = state.current;
+  if (!job || job.exec !== m.exec) return;
+  if (m.t === "log") {
+    const line = `[extension:${job.slug}] ${m.text}`;
+    if (m.level === "error") console.error(line);
+    else console.log(line);
+  } else if (m.t === "call") {
+    void job
+      .onCall(m.action, m.input)
+      .catch((e): CallReply => {
+        console.error(`[extension:${job.slug}] a call failed:`, e);
+        return {
+          ok: false,
+          code: "INTERNAL",
+          message: "INTERNAL",
+          refusal: false,
+        };
+      })
+      .then((reply) => {
+        if (state.current === job && state.child === child)
+          send({ t: "reply", exec: job.exec, callId: m.callId, reply });
+      });
+  } else if (m.t === "done") settle(job, m.outcome);
+}
+
+function onExit(child: ChildProcess): void {
+  if (child !== state.child) return;
+  state.child = null;
+  state.ready = false;
+  const job = state.current;
+  if (job)
+    settle(job, {
+      ok: false,
+      failure: "crash",
+      message: "The extension host stopped while it ran.",
+    });
+  if (state.wanted && !state.restart) {
+    state.restart = setTimeout(() => {
+      state.restart = null;
+      if (state.wanted && !state.child) spawnChild();
+    }, RESTART_MS);
+    state.restart.unref?.();
+  }
+}
+
+function send(m: ToChild): void {
+  state.child?.send(m);
+}
+
+function settle(job: Job, outcome: Outcome): void {
+  if (state.current !== job) return;
+  if (state.watchdog) clearTimeout(state.watchdog);
+  state.watchdog = null;
+  state.current = null;
+  job.done(outcome);
+  pump();
+}
+
+function pump(): void {
+  if (state.current || !state.ready || !state.child) return;
+  const job = state.queue.shift();
+  if (!job) return;
+  state.current = job;
+  const child = state.child;
+  state.watchdog = setTimeout(() => {
+    settle(job, {
+      ok: false,
+      failure: "timeout",
+      message: `It ran past ${job.timeoutMs} ms.`,
+    });
+    child.kill("SIGKILL");
+  }, job.timeoutMs + WATCHDOG_GRACE_MS);
+  send({
+    t: "run",
+    exec: job.exec,
+    source: job.source,
+    group: job.group,
+    name: job.name,
+    input: job.input,
+    timeoutMs: job.timeoutMs,
+    memoryLimitMb: job.memoryLimitMb,
+  });
+}
+
+/** Starts the Extension Host if it is not running, and keeps it up until `stopHost`. */
+export function startHost(): void {
+  state.wanted = true;
+  if (!state.child && !state.restart) spawnChild();
+}
+
+/** Stops the Extension Host; whatever was waiting ends without counting as the workers' failure. */
+export function stopHost(): void {
+  state.wanted = false;
+  if (state.restart) clearTimeout(state.restart);
+  state.restart = null;
+  for (const job of state.queue.splice(0))
+    job.done({
+      ok: false,
+      failure: null,
+      message: "The extension host stopped.",
+    });
+  const child = state.child;
+  if (state.current)
+    settle(state.current, {
+      ok: false,
+      failure: null,
+      message: "The extension host stopped.",
+    });
+  state.child = null;
+  state.ready = false;
+  child?.kill("SIGKILL");
+}
+
+export function hostPid(): number | null {
+  return state.child?.pid ?? null;
+}
+
+/** Runs one export of a worker in a fresh VM, queued behind the executions already waiting. */
+export function executeInHost(execution: Execution): Promise<Outcome> {
+  startHost();
+  return new Promise((done) => {
+    state.queue.push({ ...execution, exec: newId("exec"), done });
+    pump();
+  });
+}

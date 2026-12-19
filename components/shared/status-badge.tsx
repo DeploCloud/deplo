@@ -34,7 +34,8 @@ type AnyStatus =
   | "unreachable"
   | "not_deployed"
   | "blocked"
-  | "evicted";
+  | "evicted"
+  | "paused";
 
 const COLORS: Record<string, string> = {
   ready: "bg-[var(--success)]",
@@ -59,6 +60,7 @@ const COLORS: Record<string, string> = {
   unhealthy: "bg-[var(--warning)]",
   unresponsive: "bg-[var(--warning)]",
   warning: "bg-[var(--warning)]",
+  paused: "bg-[var(--warning)]",
   never: "bg-muted-foreground",
   error: "bg-destructive",
   failed: "bg-destructive",
@@ -104,6 +106,7 @@ const VARIANTS: Record<
   blocked: "warning",
   cloudflare: "warning",
   warning: "warning",
+  paused: "warning",
   restarting: "warning",
   unhealthy: "warning",
   unresponsive: "warning",

@@ -7,7 +7,10 @@
     "email": "Email from the platform now goes through {provider}",
     "emailOff": "Turned off email from the platform",
     "extensionInstalled": "Installed the {name} extension {version}",
-    "extensionUninstalled": "Uninstalled the {name} extension"
+    "extensionUninstalled": "Uninstalled the {name} extension",
+    "extensionFailed": "The {name} extension stopped with an error: {error}",
+    "extensionPaused": "Paused the {name} extension after repeated errors",
+    "extensionResumed": "Turned the {name} extension back on"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",

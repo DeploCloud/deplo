@@ -561,6 +561,16 @@
       "noPermissions": "Elle ne demande aucune autorisation.",
       "confirm": "Installer",
       "done": "{name} installée"
+    },
+    "worker": {
+      "running": "En cours d'exécution",
+      "error": "Erreur",
+      "paused": "En pause",
+      "errorTitle": "Sa dernière exécution a échoué {when}",
+      "pausedTitle": "En pause après des erreurs répétées",
+      "retry": "Elle réessaiera d'elle-même {when}.",
+      "resume": "Réactiver",
+      "resumed": "{name} est de nouveau active"
     }
   }
 }

@@ -32,12 +32,31 @@ export interface Run {
   fn: string | null;
 }
 
-/** The one answer to "no": the reason stays in the log, so the extension learns nothing from it. */
-export class ExtensionForbidden extends Error {
-  readonly code = "FORBIDDEN";
+export type RefusalCode =
+  "FORBIDDEN" | "RATE_LIMITED" | "BAD_INPUT" | "UNAVAILABLE";
+
+/** A no of the Judge, with its code; the reason stays in the log. */
+export class ExtensionRefused extends Error {
+  constructor(
+    readonly code: RefusalCode,
+    message: string = code,
+  ) {
+    super(message);
+  }
+}
+
+/** The one answer to a filter's "no", so the extension learns nothing from it. */
+export class ExtensionForbidden extends ExtensionRefused {
   constructor() {
     super("FORBIDDEN");
   }
+}
+
+/** What a check after the filters refuses with: rate, support or input (architecture §3). */
+export interface Refusal {
+  code: Exclude<RefusalCode, "FORBIDDEN">;
+  reason: string;
+  message: string;
 }
 
 // Only `judge` issues one, and the Executor spends each one once (ADR-0053).
@@ -97,6 +116,8 @@ export async function openRun(input: {
 export async function judge(
   run: Run,
   request: { action: string; teamId: string | null; target?: string },
+  // Runs only once the filters pass, so a forbidden action learns nothing about its input.
+  check?: () => Promise<Refusal | null>,
 ): Promise<Decision> {
   const [installation] = await getDb()
     .select({
@@ -119,6 +140,7 @@ export async function judge(
       ? "the installation is not active"
       : (actionProblem(manifest, request) ??
         (await personProblem(run, userPermission, request.teamId)));
+  const refused = !reason && check ? await check() : null;
 
   await getDb()
     .insert(extensionDecisions)
@@ -129,12 +151,13 @@ export async function judge(
       action: request.action,
       capability: capability ?? null,
       userPermission,
-      decision: reason ? "deny" : "allow",
-      reason,
+      decision: reason || refused ? "deny" : "allow",
+      reason: reason ?? refused?.reason ?? null,
       target: request.target ?? null,
       createdAt: nowIso(),
     });
   if (reason) throw new ExtensionForbidden();
+  if (refused) throw new ExtensionRefused(refused.code, refused.message);
   return issue({
     slug: installation!.slug,
     installationId: run.installationId,

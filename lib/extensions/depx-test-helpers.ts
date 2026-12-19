@@ -30,13 +30,14 @@ export const UPTIME = {
 /** A .depx built by the SDK's own `deplo-ext pack`, with a worker and the manifest given. */
 export function packDepx(
   over: Partial<typeof UPTIME> & Record<string, unknown> = {},
+  worker = "export default {};\n",
 ): Buffer {
   const m = { ...UPTIME, ...over };
   const dir = mkdtempSync(join(tmpdir(), "depx-"));
   try {
     writeFileSync(join(dir, "manifest.json"), JSON.stringify(m));
     mkdirSync(join(dir, "worker"));
-    writeFileSync(join(dir, "worker/index.mjs"), "export default {};\n");
+    writeFileSync(join(dir, "worker/index.mjs"), worker);
     execFileSync(CLI, ["pack"], { cwd: dir, stdio: "pipe" });
     return readFileSync(join(dir, `${m.slug}-${m.version}.depx`));
   } finally {

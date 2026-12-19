@@ -19,6 +19,11 @@ import {
 
 import { getCurrentUser } from "../auth/current-user";
 import {
+  resumeWorker,
+  workerHealth,
+  type WorkerHealth,
+} from "../extensions/breaker";
+import {
   PACKAGE_FILE,
   extensionsDir,
   installationDir,
@@ -60,6 +65,8 @@ export interface InstalledExtension extends ExtensionSummary {
   id: string;
   status: "active" | "incompatible";
   installedAt: string;
+  // Null for an extension with no worker: nothing of it runs on the server.
+  worker: WorkerHealth | null;
 }
 
 export type StageResult =
@@ -136,7 +143,10 @@ export async function stageExtensionPackage(
   };
 }
 
-function installedOf(row: ExtensionInstallation): InstalledExtension {
+function installedOf(
+  row: ExtensionInstallation,
+  health?: WorkerHealth,
+): InstalledExtension {
   // Written by installExtension only after checkPackage passed it.
   const m = row.manifest as Manifest;
   return {
@@ -144,7 +154,15 @@ function installedOf(row: ExtensionInstallation): InstalledExtension {
     ...summaryOf(m, row.verified),
     status: row.status as InstalledExtension["status"],
     installedAt: row.installedAt,
+    worker: m.worker ? (health ?? null) : null,
   };
+}
+
+async function withHealth(
+  rows: ExtensionInstallation[],
+): Promise<InstalledExtension[]> {
+  const health = await workerHealth(rows);
+  return rows.map((r) => installedOf(r, health.get(r.id)));
 }
 
 async function readStaged(stagedId: string): Promise<Uint8Array> {
@@ -188,13 +206,29 @@ export async function installExtension(
     }),
     user?.name ?? "",
   );
-  return installedOf(row);
+  return (await withHealth([row]))[0];
 }
 
 /** Every installed extension, newest first. */
 export async function listExtensions(): Promise<InstalledExtension[]> {
   await requireExtensions();
-  return (await listInstallations()).map(installedOf);
+  return withHealth(await listInstallations());
+}
+
+/** Turns a paused extension back on at once, instead of waiting for its next retry. */
+export async function resumeExtension(id: string): Promise<InstalledExtension> {
+  await requireExtensions();
+  const row = (await listInstallations()).find((r) => r.id === id);
+  if (!row || !(await resumeWorker(id)))
+    throw userError("instance.extensions.notFound");
+  const user = await getCurrentUser();
+  await recordActivity(
+    "instance",
+    activityText("instance.extensionResumed", { name: installedOf(row).name }),
+    user?.name ?? "",
+  );
+  const [fresh] = (await listInstallations()).filter((r) => r.id === id);
+  return (await withHealth([fresh]))[0];
 }
 
 /** Uninstalls an extension and deletes its files; the installation row stays, marked removed. */

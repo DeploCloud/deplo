@@ -27,6 +27,7 @@ const uptime: InstalledExtension = {
   verified: false,
   status: "active",
   installedAt: "2026-12-18T10:00:00.000Z",
+  worker: null,
 };
 
 const text = (list: ListState, upload: UploadState = { kind: "idle" }) =>
@@ -41,6 +42,7 @@ const text = (list: ListState, upload: UploadState = { kind: "idle" }) =>
           onUpload: noop,
           onRetry: noop,
           onUninstall: noop,
+          onResume: async () => ({ ok: true as const }),
           onDismiss: noop,
         }),
       ),
@@ -75,6 +77,35 @@ test("an installed extension shows its name, version, author and badges", () => 
   assert.match(out, /1\.0\.0 by Acme Labs/);
   assert.match(out, /Ledger .*Incompatible/);
   assert.equal(out.match(/Unverified/g)?.length, 1);
+});
+
+test("an extension with code on the server shows its state, last error and the way back", () => {
+  const at = new Date(Date.now() - 3 * 60_000).toISOString();
+  const until = new Date(Date.now() + 5 * 60_000 + 30_000).toISOString();
+  const row = (worker: InstalledExtension["worker"]) =>
+    text({ kind: "ready", extensions: [{ ...uptime, worker }] });
+  const base = { lastError: null, lastErrorAt: null, pausedUntil: null };
+
+  const running = row({ ...base, state: "running" });
+  assert.match(running, /Uptime .*Running/);
+  assert.doesNotMatch(running, /Turn back on|failed/);
+
+  const error = { lastError: "Error: boom", lastErrorAt: at };
+  const failed = row({ ...base, ...error, state: "error" });
+  assert.match(failed, /Uptime .*Error/);
+  assert.match(failed, /Its last run failed 3 minutes ago Error: boom/);
+  assert.doesNotMatch(failed, /Turn back on/);
+
+  const paused = row({ ...error, state: "paused", pausedUntil: until });
+  assert.match(paused, /Uptime .*Paused/);
+  assert.match(paused, /Paused after repeated errors Error: boom/);
+  assert.match(paused, /It tries again on its own in 5 minutes\./);
+  assert.match(paused, /Turn back on/);
+
+  assert.doesNotMatch(
+    text({ kind: "ready", extensions: [uptime] }),
+    /Running|Paused/,
+  );
 });
 
 test("a failed load says so and offers to try again", () => {

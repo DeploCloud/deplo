@@ -22,7 +22,7 @@ import {
 } from "./extension-list";
 import { InstallDialog } from "./install-dialog";
 
-const FIELDS = `id slug name version description author { name url } verified status installedAt`;
+const FIELDS = `id slug name version description author { name url } verified status installedAt worker { state lastError lastErrorAt pausedUntil }`;
 
 async function fetchList(): Promise<ListState> {
   try {
@@ -120,6 +120,14 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
           void load();
         }}
         onUninstall={setRemoving}
+        onResume={async (x) => {
+          const res = await gqlAction(
+            `mutation ResumeExtension($id: ID!) { resumeExtension(id: $id) { id } }`,
+            { id: x.id },
+          );
+          if (res.ok) await load();
+          return res;
+        }}
         onDismiss={() => setUpload({ kind: "idle" })}
       />
       <input

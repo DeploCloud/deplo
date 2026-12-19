@@ -561,6 +561,16 @@
       "noPermissions": "It asks for no permissions.",
       "confirm": "Install",
       "done": "{name} installed"
+    },
+    "worker": {
+      "running": "Running",
+      "error": "Error",
+      "paused": "Paused",
+      "errorTitle": "Its last run failed {when}",
+      "pausedTitle": "Paused after repeated errors",
+      "retry": "It tries again on its own {when}.",
+      "resume": "Turn back on",
+      "resumed": "{name} is back on"
     }
   }
 }

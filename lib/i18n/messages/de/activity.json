@@ -7,7 +7,10 @@
     "email": "E-Mails der Plattform gehen jetzt über {provider}",
     "emailOff": "E-Mails der Plattform ausgeschaltet",
     "extensionInstalled": "Erweiterung {name} {version} installiert",
-    "extensionUninstalled": "Erweiterung {name} deinstalliert"
+    "extensionUninstalled": "Erweiterung {name} deinstalliert",
+    "extensionFailed": "Erweiterung {name} mit einem Fehler beendet: {error}",
+    "extensionPaused": "Erweiterung {name} nach wiederholten Fehlern pausiert",
+    "extensionResumed": "Erweiterung {name} wieder eingeschaltet"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# Domain} other {# Domains}} auf Port {port} verschoben",
