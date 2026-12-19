@@ -8,6 +8,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { crc32 } from "node:zlib";
+
+import { checksumsFile } from "@deplocloud/sdk/package";
 
 const CLI = join(import.meta.dirname, "../../node_modules/.bin/deplo-ext");
 
@@ -25,7 +28,9 @@ export const UPTIME = {
 };
 
 /** A .depx built by the SDK's own `deplo-ext pack`, with a worker and the manifest given. */
-export function packDepx(over: Partial<typeof UPTIME> = {}): Buffer {
+export function packDepx(
+  over: Partial<typeof UPTIME> & Record<string, unknown> = {},
+): Buffer {
   const m = { ...UPTIME, ...over };
   const dir = mkdtempSync(join(tmpdir(), "depx-"));
   try {
@@ -37,4 +42,44 @@ export function packDepx(over: Partial<typeof UPTIME> = {}): Buffer {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/** A stored zip of `files`, checksummed unless they bring their own: for packages `pack` refuses to build. */
+export function zipDepx(files: Record<string, string>): Buffer {
+  const all = new Map(
+    Object.entries(files).map(([k, v]) => [k, Buffer.from(v)]),
+  );
+  if (!all.has("checksums.sha256"))
+    all.set("checksums.sha256", Buffer.from(checksumsFile(all)));
+  const local: Buffer[] = [];
+  const central: Buffer[] = [];
+  let offset = 0;
+  for (const [path, data] of all) {
+    const name = Buffer.from(path);
+    const fields = (b: Buffer, at: number) => {
+      b.writeUInt16LE(20, at);
+      b.writeUInt32LE(crc32(data), at + 10);
+      b.writeUInt32LE(data.length, at + 14);
+      b.writeUInt32LE(data.length, at + 18);
+      b.writeUInt16LE(name.length, at + 22);
+    };
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0);
+    fields(lh, 4);
+    const ch = Buffer.alloc(46);
+    ch.writeUInt32LE(0x02014b50, 0);
+    fields(ch, 6);
+    ch.writeUInt32LE(offset, 42);
+    local.push(lh, name, data);
+    central.push(ch, name);
+    offset += lh.length + name.length + data.length;
+  }
+  const cd = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(all.size, 8);
+  end.writeUInt16LE(all.size, 10);
+  end.writeUInt32LE(cd.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...local, cd, end]);
 }
