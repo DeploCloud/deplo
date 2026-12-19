@@ -18,6 +18,7 @@
     "start": "NODE_OPTIONS=--max-semi-space-size=64 next start",
     "lint": "eslint",
     "build:recover": "node scripts/build-recover.mjs",
+    "build:extension-host": "node scripts/build-extension-host.mjs",
     "recover": "node --require ./lib/test/server-only-shim.cjs --import tsx scripts/recover.ts",
     "usage-report:send": "node --require ./lib/test/server-only-shim.cjs --import tsx scripts/usage-report-send.ts",
     "api:snapshot": "NODE_TEST_CONTEXT=1 node --require ./lib/test/server-only-shim.cjs --import tsx scripts/api-contract-snapshot.mts",
