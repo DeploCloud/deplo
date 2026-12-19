@@ -1,0 +1,156 @@
+import "server-only";
+
+import { and, count, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
+
+import { getDb } from "../db/client";
+import {
+  extensionInstallations,
+  extensionRuns,
+} from "../db/schema/control-plane/extensions";
+
+// extension-decisions.md §4e: 5 failures in 10 minutes, then waits of 1 m, 5 m, 30 m, 2 h and 6 h.
+export const FAILURES_TO_PAUSE = 5;
+export const FAILURE_WINDOW_MS = 10 * 60_000;
+export const BACKOFF_MS = [
+  60_000,
+  5 * 60_000,
+  30 * 60_000,
+  2 * 3_600_000,
+  6 * 3_600_000,
+] as const;
+
+const later = (a: string, b: string | null) => (b && b > a ? b : a);
+
+export const isPaused = (
+  row: { pausedUntil: string | null },
+  now: Date = new Date(),
+): boolean => !!row.pausedUntil && new Date(row.pausedUntil) > now;
+
+/** Counts a failure already written on its run; returns the time it is paused until, or null. */
+export async function recordFailure(
+  installationId: string,
+  now: Date = new Date(),
+): Promise<string | null> {
+  const [row] = await getDb()
+    .select({
+      pauses: extensionInstallations.pauses,
+      resumedAt: extensionInstallations.resumedAt,
+    })
+    .from(extensionInstallations)
+    .where(eq(extensionInstallations.id, installationId));
+  if (!row) return null;
+  // Back from a pause, one more failure pauses it again for the next, longer wait.
+  let trip = row.pauses > 0;
+  if (!trip) {
+    const since = later(
+      new Date(now.getTime() - FAILURE_WINDOW_MS).toISOString(),
+      row.resumedAt,
+    );
+    const [{ n }] = await getDb()
+      .select({ n: count() })
+      .from(extensionRuns)
+      .where(
+        and(
+          eq(extensionRuns.installationId, installationId),
+          isNotNull(extensionRuns.failure),
+          gt(extensionRuns.startedAt, since),
+        ),
+      );
+    trip = n >= FAILURES_TO_PAUSE;
+  }
+  if (!trip) return null;
+  const wait = BACKOFF_MS[Math.min(row.pauses, BACKOFF_MS.length - 1)];
+  const until = new Date(now.getTime() + wait).toISOString();
+  await getDb()
+    .update(extensionInstallations)
+    .set({
+      pausedUntil: until,
+      pauses: sql`${extensionInstallations.pauses} + 1`,
+    })
+    .where(eq(extensionInstallations.id, installationId));
+  return until;
+}
+
+/** A run that worked closes the breaker for good. */
+export async function recordSuccess(installationId: string): Promise<void> {
+  await getDb()
+    .update(extensionInstallations)
+    .set({ pausedUntil: null, pauses: 0 })
+    .where(
+      and(
+        eq(extensionInstallations.id, installationId),
+        gt(extensionInstallations.pauses, 0),
+      ),
+    );
+}
+
+/** The admin's "turn back on": runs at once, and the failures before now no longer count. */
+export async function resumeWorker(
+  installationId: string,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const done = await getDb()
+    .update(extensionInstallations)
+    .set({ pausedUntil: null, pauses: 0, resumedAt: now.toISOString() })
+    .where(eq(extensionInstallations.id, installationId))
+    .returning({ id: extensionInstallations.id });
+  return done.length > 0;
+}
+
+export interface WorkerHealth {
+  state: "running" | "error" | "paused";
+  lastError: string | null;
+  lastErrorAt: string | null;
+  pausedUntil: string | null;
+}
+
+/** What the card shows for each worker: its state, from the breaker and its last run, and its last failure. */
+export async function workerHealth(
+  rows: { id: string; pausedUntil: string | null }[],
+  now: Date = new Date(),
+): Promise<Map<string, WorkerHealth>> {
+  const ids = rows.map((r) => r.id);
+  if (ids.length === 0) return new Map();
+  const latest = (failedOnly: boolean) =>
+    getDb()
+      .selectDistinctOn([extensionRuns.installationId], {
+        id: extensionRuns.installationId,
+        failure: extensionRuns.failure,
+        error: extensionRuns.error,
+        at: extensionRuns.startedAt,
+      })
+      .from(extensionRuns)
+      .where(
+        and(
+          inArray(extensionRuns.installationId, ids),
+          failedOnly ? isNotNull(extensionRuns.failure) : undefined,
+        ),
+      )
+      .orderBy(
+        extensionRuns.installationId,
+        desc(extensionRuns.startedAt),
+        desc(extensionRuns.id),
+      );
+  const [last, failed] = await Promise.all([latest(false), latest(true)]);
+  const lastRun = new Map(last.map((r) => [r.id, r]));
+  const lastFailure = new Map(failed.map((r) => [r.id, r]));
+  return new Map(
+    rows.map((r) => {
+      const f = lastFailure.get(r.id);
+      const paused = isPaused(r, now);
+      return [
+        r.id,
+        {
+          state: paused
+            ? "paused"
+            : lastRun.get(r.id)?.failure
+              ? "error"
+              : "running",
+          lastError: f?.error ?? null,
+          lastErrorAt: f?.at ?? null,
+          pausedUntil: paused ? r.pausedUntil : null,
+        },
+      ];
+    }),
+  );
+}

@@ -7,7 +7,10 @@
     "email": "Os e-mails da plataforma agora saem por {provider}",
     "emailOff": "Os e-mails da plataforma foram desligados",
     "extensionInstalled": "A extensão {name} {version} foi instalada",
-    "extensionUninstalled": "A extensão {name} foi desinstalada"
+    "extensionUninstalled": "A extensão {name} foi desinstalada",
+    "extensionFailed": "A extensão {name} parou com um erro: {error}",
+    "extensionPaused": "A extensão {name} foi pausada após erros repetidos",
+    "extensionResumed": "A extensão {name} foi religada"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domínio movido} other {# domínios movidos}} para a porta {port}",

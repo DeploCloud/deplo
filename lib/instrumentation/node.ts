@@ -225,6 +225,13 @@ export async function register(): Promise<void> {
     console.error("[deplo] cron scheduler startup failed:", e);
   }
   try {
+    const { startExtensionScheduler } =
+      await import("@/lib/extensions/schedules");
+    startExtensionScheduler();
+  } catch (e) {
+    console.error("[deplo] extension scheduler startup failed:", e);
+  }
+  try {
     const { startSecurityUpdatesScheduler } =
       await import("@/lib/security-updates/scheduler");
     startSecurityUpdatesScheduler();
@@ -323,6 +330,9 @@ export async function register(): Promise<void> {
         ),
         import("@/lib/crons/scheduler").then(({ releaseCronSchedulerLease }) =>
           releaseCronSchedulerLease(),
+        ),
+        import("@/lib/extensions/schedules").then(
+          ({ stopExtensionScheduler }) => stopExtensionScheduler(),
         ),
         import("@/lib/security-updates/scheduler").then(
           ({ releaseSecurityUpdatesLease }) => releaseSecurityUpdatesLease(),

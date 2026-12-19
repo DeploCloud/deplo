@@ -7,7 +7,10 @@
     "email": "Les e-mails de la plateforme passent maintenant par {provider}",
     "emailOff": "Les e-mails de la plateforme ont été désactivés",
     "extensionInstalled": "Extension {name} {version} installée",
-    "extensionUninstalled": "Extension {name} désinstallée"
+    "extensionUninstalled": "Extension {name} désinstallée",
+    "extensionFailed": "L'extension {name} s'est arrêtée sur une erreur : {error}",
+    "extensionPaused": "Extension {name} mise en pause après des erreurs répétées",
+    "extensionResumed": "Extension {name} réactivée"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domaine déplacé} other {# domaines déplacés}} vers le port {port}",

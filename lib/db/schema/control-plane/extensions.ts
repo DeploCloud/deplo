@@ -4,6 +4,7 @@ import {
   boolean,
   check,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -29,6 +30,10 @@ export const extensionInstallations = pgTable(
     }),
     installedAt: isoTimestamptz("installed_at").notNull(),
     removedAt: isoTimestamptz("removed_at"),
+    // The worker breaker: paused until this time, after `pauses` trips in a row; failures before `resumedAt` no longer count.
+    pausedUntil: isoTimestamptz("paused_until"),
+    pauses: integer("pauses").notNull().default(0),
+    resumedAt: isoTimestamptz("resumed_at"),
   },
   (t) => [
     uniqueIndex("extension_installations_live_slug_idx")
@@ -59,6 +64,9 @@ export const extensionRuns = pgTable(
     trigger: text("trigger").notNull(),
     mainAction: text("main_action").notNull(),
     startedAt: isoTimestamptz("started_at").notNull(),
+    // Set when the worker failed: what the breaker counts. A refusal it left uncaught is not a failure.
+    failure: text("failure"),
+    error: text("error"),
   },
   (t) => [
     index("extension_runs_installation_idx").on(
@@ -68,6 +76,10 @@ export const extensionRuns = pgTable(
     check(
       "extension_runs_trigger_check",
       sql`${t.trigger} IN ('ui', 'cron', 'event', 'webhook', 'install')`,
+    ),
+    check(
+      "extension_runs_failure_check",
+      sql`${t.failure} IN ('crash', 'timeout', 'memory', 'exception')`,
     ),
   ],
 );
