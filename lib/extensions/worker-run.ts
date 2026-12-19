@@ -20,17 +20,16 @@ import { installationDir } from "./files";
 import { executeInHost, startHost, stopHost } from "./host/process";
 import type { Group, Outcome } from "./host/protocol";
 import { hostCall, type CallContext } from "./host/sdk-host";
-import { openRun, type Trigger } from "./judge";
+import { judgeClick, openRun, type Trigger } from "./judge";
 
 // extension-package.md §4: 32 MB unless the manifest says (64 at most), and 10 s for one run.
 export const DEFAULT_MEMORY_MB = 32;
 export const DEFAULT_TIMEOUT_MS = 10_000;
 
-const skipped = (message: string): Outcome => ({
-  ok: false,
-  failure: null,
-  message,
-});
+const skipped = (
+  message: string,
+  code: "UNAVAILABLE" | "NOT_FOUND" | "FORBIDDEN" = "UNAVAILABLE",
+): Outcome => ({ ok: false, failure: null, message, code });
 
 /** Runs one export of an installation's worker: one run in the log, a fresh VM, and its outcome on the breaker. */
 export async function runWorker(
@@ -53,6 +52,12 @@ export async function runWorker(
   if (!(await experimentalFeaturesOn()))
     return skipped("Experimental features are off.");
   if (isPaused(row)) return skipped("The extension is paused.");
+  const click = opts.trigger === "ui";
+  if (click && !Object.hasOwn(manifest.actions ?? {}, target.name))
+    return skipped(
+      `The extension has no function ${target.name}.`,
+      "NOT_FOUND",
+    );
 
   const run = await openRun({
     installationId,
@@ -61,6 +66,12 @@ export async function runWorker(
     mainAction: target.name,
     userId: opts.userId,
   });
+  if (click)
+    try {
+      await judgeClick(run);
+    } catch {
+      return skipped("FORBIDDEN", "FORBIDDEN");
+    }
   const ctx: CallContext = { run, calls: 0 };
   // checkPackage kept the entry inside worker/ when it installed the package.
   const source = await readFile(

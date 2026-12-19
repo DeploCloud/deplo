@@ -33,6 +33,7 @@ const TEAM_SECTIONS = [
   "activity",
   "apps",
   "deployments",
+  "extensions",
   "logs",
   "members",
   "monitoring",

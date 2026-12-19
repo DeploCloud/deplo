@@ -13,6 +13,7 @@ import {
 
 import type {
   CallReply,
+  ErrorCode,
   Failure,
   FromChild,
   Outcome,
@@ -106,6 +107,7 @@ async function execute(
   replies.set(job.exec, pending);
   // Errors the panel refused with, kept alive so their identity can't be reused while we compare.
   const refusals = new Map<number, JSValueHandle>();
+  const refusalCodes = new Map<number, ErrorCode>();
   let nextCall = 0;
   let logged = 0;
 
@@ -153,7 +155,10 @@ async function execute(
                 vm.newString(reply.code),
                 vm.newString(reply.message),
               );
-              if (reply.refusal) refusals.set(err.identity, err.dup());
+              if (reply.refusal) {
+                refusals.set(err.identity, err.dup());
+                refusalCodes.set(err.identity, reply.code);
+              }
               deferred.reject(err);
             }
             vm.executePendingJobs();
@@ -228,6 +233,7 @@ async function execute(
                           ok: false,
                           failure: null,
                           message: describe(error),
+                          code: refusalCodes.get(o.error.identity),
                         });
                       return finish(failed(error, job, deadline));
                     }

@@ -39,7 +39,8 @@
       "backToOverview": "Back to overview",
       "backToApp": "Back to app",
       "backToStorage": "Back to storage",
-      "backToDatabase": "Back to database"
+      "backToDatabase": "Back to database",
+      "extensions": "Extensions"
     },
     "tab": {
       "overview": "Overview",
@@ -99,7 +100,8 @@
       "servers": "The servers your apps run on",
       "certificates": "Your own certificates, installed where their domains are served",
       "users": "Instance-wide user administration",
-      "instance": "This instance: its address, updates, branding and migrations"
+      "instance": "This instance: its address, updates, branding and migrations",
+      "extensions": "Pages of the extensions installed here"
     },
     "section": {
       "team": "Team",

@@ -39,7 +39,8 @@
       "backToOverview": "Torna alla panoramica",
       "backToApp": "Torna all'App",
       "backToStorage": "Torna all'archiviazione",
-      "backToDatabase": "Torna al database"
+      "backToDatabase": "Torna al database",
+      "extensions": "Estensioni"
     },
     "tab": {
       "overview": "Panoramica",
@@ -99,7 +100,8 @@
       "servers": "I server su cui girano le tue App",
       "certificates": "I tuoi certificati, installati dove sono serviti i loro domini",
       "users": "Gestione degli utenti di tutta l'istanza",
-      "instance": "Questa istanza: indirizzo, aggiornamenti, marchio e migrazioni"
+      "instance": "Questa istanza: indirizzo, aggiornamenti, marchio e migrazioni",
+      "extensions": "Pagine delle estensioni installate qui"
     },
     "section": {
       "team": "Team",

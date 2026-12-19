@@ -67,6 +67,8 @@ export function proxy(request: NextRequest) {
     }`,
     `font-src 'self' data:`,
     `connect-src 'self'${ownOrigin ? ` ${ownOrigin}` : ""}`,
+    // Extension pages only come from here: one that navigates its frame elsewhere is stopped.
+    `frame-src 'self'`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self' https://github.com`,
