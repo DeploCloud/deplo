@@ -4625,6 +4625,11 @@ type Mutation {
   deleteRegistry(id: ID!): Boolean
 
   """
+  Experimental: Delete for good the data an uninstalled extension left behind. Returns true.
+  """
+  deleteRemovedExtensionData(slug: ID!): Boolean
+
+  """
   Delete a custom role. Refuses while any member still holds it. Returns true.
   """
   deleteRole(id: ID!): Boolean
@@ -5642,7 +5647,7 @@ type Mutation {
   ): Boolean
 
   """
-  Experimental: Uninstall an extension and delete its files. Returns true.
+  Experimental: Uninstall an extension and delete its files; its data is kept. Returns true.
   """
   uninstallExtension(id: ID!): Boolean
 
@@ -6700,6 +6705,11 @@ type Query {
   registries: [Registry!]
 
   """
+  Experimental: The data of every uninstalled extension that was not deleted.
+  """
+  removedExtensionData: [RemovedExtensionData!]
+
+  """
   The update of Deplo under way, or null. A second update is refused until it ends or stalls.
   """
   runningDeploUpdate: RunningDeploUpdate
@@ -6960,6 +6970,18 @@ enum RegistryType {
   generic
   ghcr
   gitlab
+}
+
+"""
+The data an uninstalled extension left behind. Installing the same extension again finds it.
+"""
+type RemovedExtensionData {
+  bytes: Float
+
+  """The name of its last installation, or its slug."""
+  name: String
+  removedAt: String
+  slug: ID!
 }
 
 """

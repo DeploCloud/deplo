@@ -76,7 +76,9 @@
     "version": "Die Version des Manifests muss eine Versionsnummer wie 1.2.0 sein.",
     "installed": "{name} ist bereits installiert: deinstalliere sie zuerst.",
     "notFound": "Installation der Erweiterung nicht gefunden",
-    "notStaged": "Der Upload ist abgelaufen oder wurde schon installiert. Lade das Paket noch einmal hoch."
+    "notStaged": "Der Upload ist abgelaufen oder wurde schon installiert. Lade das Paket noch einmal hoch.",
+    "storageChanged": "{name} hat Daten aus einer früheren Installation, die diese Version löschen oder ändern würde: {changes}. Lösche sie unter Daten entfernter Erweiterungen, um diese Version zu installieren.",
+    "dataNotFound": "Diese Daten wurden schon gelöscht oder gehören zu einer installierten Erweiterung."
   },
   "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein."
 }

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { parseDbSchema } from "@deplocloud/sdk/manifest";
 import { eq, sql } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
@@ -24,6 +25,13 @@ import {
   wildcardEmbeddedIp,
 } from "../../deploy/domains";
 import { parseHostAddress } from "../../host-address";
+import {
+  applyStorage,
+  ident,
+  isStorageSchema,
+  storageSchemas,
+  tableRef,
+} from "../extension-storage/schema";
 import { serverWildcardIp } from "../servers/addresses";
 import { listAllServers } from "../servers/roster";
 import { isSealed, resultRows, sealValue } from "./rekey";
@@ -55,6 +63,7 @@ export interface KeptServer {
 
 type Row = Record<string, unknown>;
 type RowsFrame = Extract<DumpFrame, { kind: "rows" }>;
+type StorageFrame = Extract<DumpFrame, { kind: "storage" | "storageRows" }>;
 
 interface OldServer {
   name: string;
@@ -84,10 +93,12 @@ const NO_PEER = "This move lost its connection to the old Deplo.";
 const TARGET_GONE =
   "A server chosen for the copy is no longer on this Deplo. Choose again, then try again.";
 
-// Empties every copied table but `servers`: each of this Deplo's servers stays, open to every team again.
+// Empties every copied table but `servers`, and drops every extension schema: each of this Deplo's servers stays, open to every team again.
 export async function wipeForMove(
   tx: DbTx,
 ): Promise<{ keptServers: KeptServer[] }> {
+  for (const schema of await storageSchemas(tx))
+    await tx.execute(sql`drop schema ${ident(schema, "schema")} cascade`);
   for (const [table, policy] of Object.entries(MOVE_TABLES))
     if (policy.kind === "skip" && policy.clear)
       await tx.execute(sql.raw(`delete from ${quoteIdent(table)}`));
@@ -148,6 +159,7 @@ export async function restoreInstance(
       let at = 0;
       let rows = 0;
       let unreadable = 0;
+      const schemas = new Set<string>();
       for (;;) {
         const next = await frames.next();
         if (next.done) throw new Error(CUT);
@@ -156,6 +168,11 @@ export async function restoreInstance(
           if (frame.rows !== rows || frame.unreadable !== unreadable)
             throw new Error(CUT);
           break;
+        }
+        if (frame.kind === "storage" || frame.kind === "storageRows") {
+          if (frame.kind === "storageRows") rows += frame.rows?.length ?? 0;
+          await insertStorage(tx, frame, schemas);
+          continue;
         }
         if (frame.kind !== "rows" || !Array.isArray(frame.rows))
           throw new Error(DAMAGED);
@@ -284,6 +301,34 @@ async function insertFrame(
   }
   await tx.execute(
     sql`insert into ${t} overriding system value select * from json_populate_recordset(null::${t}, ${JSON.stringify(rows)}::json)${merge}`,
+  );
+}
+
+// An extension schema is rebuilt here from its description, never from SQL the stream carries.
+async function insertStorage(
+  tx: DbTx,
+  frame: StorageFrame,
+  schemas: Set<string>,
+): Promise<void> {
+  if (frame.kind === "storage") {
+    const parsed = parseDbSchema(frame.tables);
+    if (
+      !isStorageSchema(frame.schema) ||
+      !parsed.ok ||
+      schemas.has(frame.schema)
+    )
+      throw new Error(DAMAGED);
+    if ((await applyStorage(tx, frame.schema, parsed.schema)).length)
+      throw new Error(DAMAGED);
+    schemas.add(frame.schema);
+    return;
+  }
+  if (!schemas.has(frame.schema) || !Array.isArray(frame.rows))
+    throw new Error(DAMAGED);
+  if (frame.rows.length === 0) return;
+  const t = tableRef(frame.schema, frame.table);
+  await tx.execute(
+    sql`insert into ${t} select * from json_populate_recordset(null::${t}, ${JSON.stringify(frame.rows)}::json)`,
   );
 }
 

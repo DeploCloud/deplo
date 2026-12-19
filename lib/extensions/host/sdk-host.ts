@@ -1,5 +1,6 @@
 import "server-only";
 
+import { type StorageCall, storageInputs } from "@deplocloud/sdk/manifest";
 import { asc, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -11,11 +12,12 @@ import { rateLimit } from "../../security";
 import {
   ExtensionRefused,
   execute,
+  executeOwn,
   judge,
   type Refusal,
   type Run,
 } from "../judge";
-import { runRead, V1Error } from "./executor";
+import { runRead, runStorage, storageRefusal, V1Error } from "./executor";
 import type { CallReply } from "./protocol";
 import { isV1Read, V1_READS } from "./v1";
 
@@ -110,6 +112,10 @@ export async function hostCall(
   const input = parse(rawInput);
   // The Resolver, by name only: v1 names its reads as the catalog does; anything else is judged as it is.
   const read = isV1Read(action) ? V1_READS[action] : null;
+  const storage = Object.hasOwn(storageInputs, action)
+    ? (action as StorageCall)
+    : null;
+  const schema = read?.input ?? (storage && storageInputs[storage]);
   let parsed: Record<string, unknown> = {};
   let checked: Promise<Refusal | null> | null = null;
   // Once per call, however many teams a list reaches.
@@ -129,13 +135,13 @@ export async function hostCall(
           "RATE_LIMITED",
           `over ${CALLS_PER_MINUTE} calls a minute`,
         );
-      if (!read)
+      if (!schema)
         return refusal(
           "UNAVAILABLE",
           "not supported yet",
           `${action} is not supported yet.`,
         );
-      const p = read.input.safeParse(input);
+      const p = schema.safeParse(input);
       if (!p.success)
         return refusal(
           "BAD_INPUT",
@@ -143,10 +149,26 @@ export async function hostCall(
           p.error.issues[0]?.message ?? "The input does not match.",
         );
       parsed = p.data as Record<string, unknown>;
-      return null;
+      return storage
+        ? storageRefusal(ctx.run.installationId, storage, parsed)
+        : null;
     })());
 
   try {
+    // One storage per installation: a cron and a click reach the same data, with or without a team.
+    if (storage) {
+      const decision = await judge(
+        ctx.run,
+        { action, teamId: ctx.run.teamId },
+        check,
+      );
+      return {
+        ok: true,
+        value: await executeOwn(decision, (slug) =>
+          runStorage(storage, parsed, slug),
+        ),
+      };
+    }
     const target =
       field(input, "appId") ?? field(input, "databaseId") ?? undefined;
     const results: unknown[] = [];

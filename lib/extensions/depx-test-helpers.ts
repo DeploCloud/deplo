@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { crc32 } from "node:zlib";
 
 import { checksumsFile } from "@deplocloud/sdk/package";
@@ -27,10 +27,11 @@ export const UPTIME = {
   worker: { entry: "worker/index.mjs", runtime: "quickjs" },
 };
 
-/** A .depx built by the SDK's own `deplo-ext pack`, with a worker and the manifest given. */
+/** A .depx built by the SDK's own `deplo-ext pack`, with a worker, the manifest given and any other files. */
 export function packDepx(
   over: Partial<typeof UPTIME> & Record<string, unknown> = {},
   worker = "export default {};\n",
+  files: Record<string, string> = {},
 ): Buffer {
   const m = { ...UPTIME, ...over };
   const dir = mkdtempSync(join(tmpdir(), "depx-"));
@@ -38,6 +39,10 @@ export function packDepx(
     writeFileSync(join(dir, "manifest.json"), JSON.stringify(m));
     mkdirSync(join(dir, "worker"));
     writeFileSync(join(dir, "worker/index.mjs"), worker);
+    for (const [path, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), body);
+    }
     execFileSync(CLI, ["pack"], { cwd: dir, stdio: "pipe" });
     return readFileSync(join(dir, `${m.slug}-${m.version}.depx`));
   } finally {

@@ -1,5 +1,7 @@
 // The wire between two Deplos during a Deplo move (ADR-0035). Both sides run this file; a change bumps MOVE_PROTOCOL.
-export const MOVE_PROTOCOL = 4;
+import type { DbSchema } from "@deplocloud/sdk/manifest";
+
+export const MOVE_PROTOCOL = 5;
 
 // A move code names itself, so it is never mistaken for an API token (`deplo_`).
 export const MOVE_CODE_PREFIX = "dmove_";
@@ -147,7 +149,7 @@ export interface MoveImageRequest extends WorkloadRef {
   imageRef: string;
 }
 
-// The dump is NDJSON, one frame per line, tables in copy order.
+// The dump is NDJSON, one frame per line, tables in copy order, then each extension's schema and its rows.
 export type DumpFrame =
   | { kind: "begin"; protocol: number; schema: string; tables: string[] }
   | {
@@ -156,5 +158,13 @@ export type DumpFrame =
       rows: Record<string, unknown>[];
       // [row index in this frame, column] for a re-keyed value the source could not open: kept as ciphertext.
       unreadable: [number, string][];
+    }
+  // Its tables as db/schema.json describes them: the new Deplo builds the DDL itself.
+  | { kind: "storage"; schema: string; tables: DbSchema }
+  | {
+      kind: "storageRows";
+      schema: string;
+      table: string;
+      rows: Record<string, unknown>[];
     }
   | { kind: "end"; rows: number; unreadable: number };

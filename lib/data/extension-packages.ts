@@ -10,7 +10,11 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Manifest } from "@deplocloud/sdk/manifest";
+import {
+  type DbSchema,
+  type Manifest,
+  parseDbSchema,
+} from "@deplocloud/sdk/manifest";
 import {
   checkPackage,
   type CheckName,
@@ -31,8 +35,9 @@ import {
   stagedRoot,
   unpackInto,
 } from "../extensions/files";
+import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
-import { userError } from "../i18n/user-error";
+import { userError, type UserError } from "../i18n/user-error";
 import { newId } from "../ids";
 import { requireInstanceAdmin } from "../membership";
 import { DEPLO_VERSION } from "../version";
@@ -44,6 +49,11 @@ import {
   type ExtensionInstallation,
 } from "./extension-installations";
 import { requireExperimentalFeature } from "./experimental-features/settings";
+import {
+  applyStorage,
+  storageChanges,
+  storageSchema,
+} from "./extension-storage/schema";
 
 export const STAGED_TTL_MS = 60 * 60_000;
 
@@ -92,6 +102,27 @@ const summaryOf = (m: Manifest, verified: boolean): ExtensionSummary => ({
 const check = (zip: Uint8Array): CheckResult =>
   checkPackage(zip, { deploVersion: DEPLO_VERSION });
 
+// checkPackage already refused a db/schema.json that does not parse.
+function declaredTables(
+  contents: ReadonlyMap<string, Uint8Array>,
+): DbSchema | null {
+  const raw = contents.get("db/schema.json");
+  if (!raw) return null;
+  const parsed = parseDbSchema(JSON.parse(new TextDecoder().decode(raw)));
+  if (!parsed.ok) throw new Error(parsed.errors.join("; "));
+  return parsed.schema;
+}
+
+const usesStorage = (m: Manifest, declared: DbSchema | null) =>
+  declared !== null ||
+  m.permissions.some((p) => p === "storage.read" || p === "storage.write");
+
+const storageRefused = (m: Manifest, changes: string[]): UserError =>
+  userError("instance.extensions.storageChanged", {
+    name: m.name,
+    changes: changes.join("; "),
+  });
+
 async function liveWithSlug(slug: string) {
   return (await listInstallations()).find((r) => r.slug === slug);
 }
@@ -128,6 +159,18 @@ export async function stageExtensionPackage(
       message: userError("instance.extensions.installed", { name: m.name })
         .localized,
       conflict: true,
+    };
+  // Data kept from an earlier install only grows: a package that would drop or change it is refused.
+  const changes = await storageChanges(
+    getDb(),
+    storageSchema(m.slug),
+    declaredTables(checked.contents),
+  );
+  if (changes.length)
+    return {
+      ok: false,
+      check: "manifest",
+      message: storageRefused(m, changes).localized,
     };
   const stagedId = newId("stg");
   const dir = join(stagedRoot(), stagedId);
@@ -187,11 +230,21 @@ export async function installExtension(
     manifest: checked.manifest,
     verified: checked.verified,
   });
+  const m = checked.manifest;
+  const declared = declaredTables(checked.contents);
   try {
     await mkdir(extensionsDir(), { recursive: true });
     await unpackInto(installationDir(row.id), zip, checked.contents);
+    const schema = storageSchema(m.slug);
+    const changes = await getDb().transaction((tx) =>
+      usesStorage(m, declared)
+        ? applyStorage(tx, schema, declared)
+        : storageChanges(tx, schema, declared),
+    );
+    if (changes.length) throw storageRefused(m, changes);
   } catch (e) {
     await removeInstallation(row.id).catch(() => {});
+    await rm(installationDir(row.id), { recursive: true, force: true });
     throw e;
   }
   await rm(stagedDir(stagedId)!, { recursive: true, force: true }).catch(

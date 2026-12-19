@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { STORAGE_CALLS } from "@deplocloud/sdk/manifest";
 import { asc } from "drizzle-orm";
 import { NextRequest } from "next/server";
 
@@ -60,6 +61,8 @@ const EXTRAS = [
   ...EXTENSION_ONLY_PERMISSIONS,
   ...PARAMETRIZED_PERMISSIONS.map((p) => `${p}: ${PARAM_EXAMPLES[p]}`),
 ];
+// Every storage call the debug example 0.2.0 makes, judged by the permission it needs.
+const STORAGE = Object.keys(STORAGE_CALLS);
 const DEBUG = {
   slug: "debug",
   name: "Debug",
@@ -230,7 +233,7 @@ test("the Judge allows every declared team action, under a badge of exactly its 
       decision: null,
       reason: "instance actions wait for instance permissions",
     });
-  for (const permission of EXTRAS) {
+  for (const permission of [...EXTRAS, ...STORAGE]) {
     const { decision } = await ask(run, permission, null);
     assert.ok(decision, permission);
     assert.throws(() => execute(decision, () => null), /no Deplo action/);
@@ -240,7 +243,7 @@ test("the Judge allows every declared team action, under a badge of exactly its 
 
 test("an extension that declares nothing is refused every action", async () => {
   const run = await alone(bareId);
-  for (const action of [...ACTIONS, ...EXTRAS])
+  for (const action of [...ACTIONS, ...EXTRAS, ...STORAGE])
     assert.deepEqual(await ask(run, action), {
       decision: null,
       reason: "not declared in the manifest",
