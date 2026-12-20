@@ -73,7 +73,7 @@ export const probeDepx = (over: Record<string, unknown> = {}) =>
       name: "Probe",
       permissions: [
         ...READS,
-        "domains.write",
+        "apps.console",
         "cron",
         "storage.write",
         "net.fetch: hooks.example.com",

@@ -39,7 +39,7 @@ const eslintConfig = defineConfig([
       "lib/extensions/host/*.ts",
     ],
     ignores: [
-      "lib/extensions/host/executor.ts",
+      "lib/extensions/host/executor*.ts",
       "lib/extensions/host/*test*.ts",
     ],
     rules: {
@@ -61,7 +61,7 @@ const eslintConfig = defineConfig([
             {
               group: ["**/data/*", "@/lib/data/*"],
               message:
-                "Only the Executor (lib/extensions/host/executor.ts) imports lib/data.",
+                "Only the Executor (lib/extensions/host/executor*.ts) imports lib/data.",
             },
           ],
         },

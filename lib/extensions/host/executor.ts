@@ -79,21 +79,20 @@ import type {
   StorageCall,
   WriteAction,
   WriteInput,
-  writeInputs,
 } from "@deplocloud/sdk/manifest";
-import type { z } from "zod";
 
 import type { App, DeploySource } from "../../types/app";
 import type { BuildConfig } from "../../types/build";
 import type { DatabaseDTO } from "../../data/databases/rows";
 import type { Server } from "../../types/server";
 import type { Environment, Folder, Project } from "../../types/team";
+import { APP_FEATURE_WRITES, type WriteRunners } from "./executor-app";
 import type { ErrorCode } from "./protocol";
 import {
   v1AppStatus,
   v1DatabaseStatus,
   v1DeploymentStatus,
-  v1DomainStatus,
+  v1Domain,
   type V1Activity,
   type V1App,
   type V1AppDetail,
@@ -230,21 +229,11 @@ const READS: Record<V1Read, (i: Input, teamId: string) => Promise<unknown>> = {
     };
   },
   "domains.read": async ({ appId }, teamId): Promise<V1Domain[]> =>
-    (await listDomains(appId)).map((d) => ({
-      id: d.id,
-      teamId,
-      appId: d.appId,
-      name: d.name,
-      status: v1DomainStatus(d.status),
-      primary: d.primary,
-      https: d.ssl,
-      redirectTo: d.redirectTo,
-      pathPrefix: d.pathPrefix ?? null,
-      createdAt: d.createdAt,
-    })),
+    (await listDomains(appId)).map((d) => v1Domain(d, teamId)),
   "apps.env.read": async ({ appId }): Promise<V1EnvVar[]> => {
     if (!(await getAppById(appId!))) throw notFound("app");
     return (await listEnv(appId!)).map((e) => ({
+      id: e.id,
       key: e.key,
       value: e.masked ? null : e.value,
       secret: e.type === "secret",
@@ -387,11 +376,8 @@ const accepted = (deploymentId: string) => ({
 
 // Each input is the MCP tool's; the same lib/data calls its GraphQL mutations make, in the same order.
 // The parsed input: the SDK schema's defaults are filled in.
-const WRITES: {
-  [A in WriteAction]: (
-    i: z.output<(typeof writeInputs)[A]>,
-  ) => Promise<unknown>;
-} = {
+const WRITES: WriteRunners<WriteAction> = {
+  ...APP_FEATURE_WRITES,
   "folders.create": async ({ name, color, parentId }) =>
     folder(await createFolder(name, color ?? null, parentId ?? null)),
   "folders.organize": async ({ id, name, color, parentId }) => {
