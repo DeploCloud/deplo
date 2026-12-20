@@ -3,12 +3,13 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join, relative, isAbsolute } from "node:path";
 
-import type { Manifest } from "@deplocloud/sdk/manifest";
+import { type Manifest, readAction } from "@deplocloud/sdk/manifest";
 import type { ErrorCode } from "@deplocloud/sdk/ui";
 import { and, eq } from "drizzle-orm";
 
 import { currentSessionId, getCurrentUser } from "../auth/current-user";
 import { getDb } from "../db/client";
+import { memberships } from "../db/schema/control-plane/access-control";
 import { extensionInstallations } from "../db/schema/control-plane/extensions";
 import { workerHealth, type WorkerHealth } from "../extensions/breaker";
 import {
@@ -16,16 +17,22 @@ import {
   verifyContextToken,
 } from "../extensions/context-token";
 import { installationDir } from "../extensions/files";
-import { functionPermissionProblem } from "../extensions/judge";
+import {
+  functionPermissionProblem,
+  type FunctionPerson,
+} from "../extensions/judge";
 import { runWorker } from "../extensions/worker-run";
 import {
   isInstanceAdmin,
+  memberExtensionGrants,
+  memberHoldsTeamWide,
   membershipFor,
   requireActiveTeamId,
+  storedInstanceAdmin,
 } from "../membership";
 import { cache } from "../request-cache";
 import { experimentalFeaturesOn } from "./experimental-features/settings";
-import { extensionPerson } from "./roles/extension-grants";
+import { ensureTeamRoles } from "./roles/builtin-roles";
 
 type Row = typeof extensionInstallations.$inferSelect;
 
@@ -98,9 +105,17 @@ const visibleInstallations = cache(async (): Promise<Row[]> => {
   const teamId = await requireActiveTeamId();
   const member = await membershipFor(user.id, teamId);
   if (!member) return [];
-  const person = {
-    ...(await extensionPerson(user.id, teamId)),
+  // A team that never opened Members or Roles adopts its built-in roles here, and with them their function permissions.
+  const [own] = await getDb()
+    .select({ roleId: memberships.roleId })
+    .from(memberships)
+    .where(eq(memberships.id, member.id));
+  if (own && !own.roleId) await ensureTeamRoles(getDb(), teamId);
+  const person: FunctionPerson = {
     capabilities: member.capabilities,
+    extensionPermissions: await memberExtensionGrants(user.id, teamId),
+    wholeTeam: await memberHoldsTeamWide(user.id, teamId, "view"),
+    instanceAdmin: await storedInstanceAdmin(user.id),
   };
   const rows = await getDb()
     .select()
@@ -112,7 +127,7 @@ const visibleInstallations = cache(async (): Promise<Row[]> => {
     return (
       !!m.ui?.pages?.length &&
       Object.values(m.actions ?? {}).some(
-        (p) => functionPermissionProblem(p, person, m) === null,
+        (p) => functionPermissionProblem(readAction(p), person, m) === null,
       )
     );
   });

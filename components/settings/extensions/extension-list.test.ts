@@ -160,6 +160,7 @@ test("the install confirm lists the manifest's exact permission names", () => {
     ...uptime,
     stagedId: "stg_1",
     permissions: ["apps.list", "net.fetch: status.example.com"],
+    userPermissions: [],
   };
   const out = renderToStaticMarkup(
     withIntl(createElement(InstallDetails, { staged })),
@@ -176,6 +177,47 @@ test("the install confirm lists the manifest's exact permission names", () => {
   );
   assert.match(none, /It asks for no permissions/);
   assert.doesNotMatch(none, /Unverified/);
+  assert.doesNotMatch(none, /Who can use its functions/);
+});
+
+test("the install confirm shows each function permission with its reach and role defaults", () => {
+  const staged: StagedPackage = {
+    ...uptime,
+    stagedId: "stg_1",
+    permissions: [],
+    userPermissions: [
+      {
+        name: "ext.uptime.add_check",
+        label: "Add a check to an app",
+        reach: "resource",
+        roles: ["owner", "member"],
+      },
+      {
+        name: "ext.uptime.manage_slack",
+        label: "Choose the Slack channel",
+        reach: "team",
+        roles: [],
+      },
+      {
+        name: "ext.uptime.clean",
+        label: "Clean every server",
+        reach: "instance",
+        roles: [],
+      },
+    ],
+  };
+  const out = renderToStaticMarkup(
+    withIntl(createElement(InstallDetails, { staged })),
+  )
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
+  assert.match(out, /Who can use its functions/);
+  assert.match(
+    out,
+    /Add a check to an app One app, database or project · Given to Owner, Member/,
+  );
+  assert.match(out, /Choose the Slack channel Whole team · Given to no role/);
+  assert.match(out, /Clean every server Whole instance · Instance admins only/);
 });
 
 test("uninstall offers to keep the data, selected, or delete it, with its size", () => {

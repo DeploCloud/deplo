@@ -568,6 +568,16 @@
       "unverifiedBody": "Il marketplace non l'ha firmato. Installalo solo se ti fidi della provenienza del file.",
       "permissions": "Permessi che chiede",
       "noPermissions": "Non chiede permessi.",
+      "functions": "Chi può usare le sue funzioni",
+      "functionsHint": "I ruoli predefiniti di ogni team li ricevono all'installazione. Puoi cambiarli poi in Ruoli.",
+      "reach": {
+        "resource": "Un'App, un database o un Project",
+        "team": "Tutto il team",
+        "instance": "Tutta l'istanza"
+      },
+      "givenTo": "Dato a {roles}",
+      "givenToNone": "Non dato a nessun ruolo",
+      "adminsOnly": "Solo gli amministratori dell'istanza",
       "confirm": "Installa",
       "done": "{name} installata"
     },

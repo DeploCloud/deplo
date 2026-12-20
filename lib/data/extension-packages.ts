@@ -45,6 +45,8 @@ import { activityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
 import { newId } from "../ids";
 import { requireInstanceAdmin } from "../membership";
+import { BUILTIN_ROLE_KEYS } from "../membership-shared";
+import type { Role } from "../types/identity";
 import { DEPLO_VERSION } from "../version";
 import { recordActivity } from "./activity";
 import {
@@ -79,6 +81,16 @@ export interface ExtensionSummary {
 export interface StagedPackage extends ExtensionSummary {
   stagedId: string;
   permissions: string[];
+  // Its function permissions, and which built-in roles the install gives each one to.
+  userPermissions: StagedUserPermission[];
+}
+
+export interface StagedUserPermission {
+  name: string;
+  label: string;
+  reach: "resource" | "team" | "instance";
+  // Empty for instance reach: nobody is given it, only an instance admin uses it.
+  roles: Role[];
 }
 
 export interface InstalledExtension extends ExtensionSummary {
@@ -218,6 +230,15 @@ export async function stageExtensionPackage(
       stagedId,
       ...summaryOf(m, checked.verified),
       permissions: [...m.permissions],
+      userPermissions: (m.user_permissions ?? []).map((u) => ({
+        name: u.name,
+        label: u.label,
+        reach: u.reach,
+        roles:
+          u.reach === "instance"
+            ? []
+            : BUILTIN_ROLE_KEYS.filter((key) => u.defaults[key]),
+      })),
     },
   };
 }

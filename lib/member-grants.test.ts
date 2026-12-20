@@ -5,7 +5,7 @@ import {
   buildGrants,
   groupNodes,
   savedGroups,
-} from "@/app/(dashboard)/[team]/settings/members/[id]/member-detail-tabs";
+} from "@/app/(dashboard)/[team]/settings/members/[id]/access-selection";
 import type { Capability } from "./types/identity";
 
 const node = (

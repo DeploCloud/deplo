@@ -568,6 +568,16 @@
       "unverifiedBody": "O marketplace não o assinou. Instale-o só se você confia na origem do arquivo.",
       "permissions": "Permissões que pede",
       "noPermissions": "Não pede permissões.",
+      "functions": "Permissões para usá-la",
+      "functionsHint": "As funções padrão de cada equipe recebem isto na instalação. Altere depois em Funções.",
+      "reach": {
+        "resource": "Um App, um banco de dados ou um Project",
+        "team": "A equipe toda",
+        "instance": "A instância toda"
+      },
+      "givenTo": "Para {roles}",
+      "givenToNone": "Para nenhuma função",
+      "adminsOnly": "Só administradores da instância",
       "confirm": "Instalar",
       "done": "{name} instalada"
     },

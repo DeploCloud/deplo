@@ -13,7 +13,6 @@ import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
   projectGrants as projectGrantsTable,
-  teamRoleCapabilities as teamRoleCapabilitiesTable,
   teamRoles as teamRolesTable,
 } from "./db/schema/control-plane/access-control";
 import { apps as appsTable } from "./db/schema/control-plane/apps";
@@ -50,7 +49,14 @@ import {
   TEAM_HEADER,
   pickActiveTeam,
 } from "./team-path";
-import { memberScopeFor, type NodeScope } from "./data/node-scope";
+import {
+  appInScope,
+  loadMemberScope,
+  memberScopeFor,
+  projectInScope,
+  type NodeScope,
+} from "./data/node-scope";
+import { databases as databasesTable } from "./db/schema/control-plane/databases";
 import { messagesFor } from "./i18n/catalog";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/locales";
 import { translateError, UserError, userError } from "./i18n/user-error";
@@ -265,7 +271,9 @@ export const membershipFor = cache(async function membershipFor(
           eq(membershipCapabilitiesTable.membershipId, sql.placeholder("id")),
         ),
     ).execute({ id: m.id })
-  ).map((r) => r.capability as Capability);
+  )
+    .map((r) => r.capability)
+    .filter(isCapability);
   return {
     id: m.id,
     userId: m.userId,
@@ -527,27 +535,84 @@ export async function memberHoldsTeamWide(
   }
 }
 
-/** The function permissions (ext.*) the member's role holds; a hand-picked "Custom" set holds none. */
-export async function roleExtensionGrants(
+const CAPABILITY_NAMES = new Set<string>(ALL_CAPABILITIES);
+// membership_capabilities also holds the member's function permissions (ext.*), which are never a Capability.
+const isCapability = (name: string): name is Capability =>
+  CAPABILITY_NAMES.has(name);
+
+/** The function permissions (ext.*) the member holds: their effective set, as a role edit or their own set wrote it. */
+export async function memberExtensionGrants(
   userId: string,
   teamId: string,
   db: ReturnType<typeof getDb> | DbTx = getDb(),
 ): Promise<string[]> {
   const rows = await db
-    .select({ name: teamRoleCapabilitiesTable.capability })
+    .select({ name: membershipCapabilitiesTable.capability })
     .from(membershipsTable)
     .innerJoin(
-      teamRoleCapabilitiesTable,
-      eq(teamRoleCapabilitiesTable.roleId, membershipsTable.roleId),
+      membershipCapabilitiesTable,
+      eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
     )
     .where(
       and(
         eq(membershipsTable.userId, userId),
         eq(membershipsTable.teamId, teamId),
-        like(teamRoleCapabilitiesTable.capability, "ext.%"),
+        like(membershipCapabilitiesTable.capability, "ext.%"),
       ),
     );
   return rows.map((r) => r.name);
+}
+
+export async function storedInstanceAdmin(userId: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ isInstanceAdmin: usersTable.isInstanceAdmin })
+    .from(usersTable)
+    .where(eq(usersTable.id, userId))
+    .limit(1);
+  return Boolean(rows[0]?.isInstanceAdmin);
+}
+
+export type ResourceKind = "app" | "database" | "project";
+
+/** Whether the member's reach covers one resource of the team, as it does for a project-scoped capability. */
+export async function memberReachesResource(
+  userId: string,
+  teamId: string,
+  kind: ResourceKind,
+  id: string,
+): Promise<boolean> {
+  const db = getDb();
+  const table =
+    kind === "app"
+      ? appsTable
+      : kind === "database"
+        ? databasesTable
+        : projectsTable;
+  const [row] = await db
+    .select({ id: table.id })
+    .from(table)
+    .where(and(eq(table.id, id), eq(table.teamId, teamId)))
+    .limit(1);
+  if (!row) return false;
+  if (await storedInstanceAdmin(userId)) return true;
+  const scope = await memberScopeFor(userId, teamId);
+  if (scope === null) return true;
+  // A limited role reaches no database, as getDatabaseForTeam answers it.
+  if (kind === "database") return false;
+  // Like node-access: the member's own grants reach past their role's scope.
+  const scopes = [scope, await loadMemberScope(userId, teamId)];
+  if (kind === "project") return scopes.some((s) => projectInScope(s, id));
+  const [app] = await db
+    .select({
+      id: appsTable.id,
+      folderId: appsTable.folderId,
+      projectId: appsTable.projectId,
+      environmentId: appsTable.environmentId,
+    })
+    .from(appsTable)
+    .where(eq(appsTable.id, id))
+    .limit(1);
+  return scopes.some((s) => appInScope(s, app));
 }
 
 export async function currentMemberScope(): Promise<NodeScope | null> {

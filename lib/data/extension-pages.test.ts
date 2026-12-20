@@ -16,7 +16,10 @@ import {
   extensionInstallations,
 } from "../db/schema/control-plane/extensions";
 import { instanceSettings } from "../db/schema/control-plane/instance";
-import { teamRoleCapabilities } from "../db/schema/control-plane/access-control";
+import {
+  membershipCapabilities,
+  teamRoleCapabilities,
+} from "../db/schema/control-plane/access-control";
 import {
   signContextToken,
   verifyContextToken,
@@ -304,9 +307,14 @@ test("the sidebar lists a page only to who may click one of its functions", asyn
   // "own" has only a function guarded by its own permission, which the owner's role holds.
   assert.deepEqual(await slugs(USER_1), ["locked", "own", "pages"]);
   assert.deepEqual(await slugs(VIEWER), ["pages"]);
+  // It reads the member's own set: a role row deleted behind Deplo's back changes nothing until a role edit.
   await db
     .delete(teamRoleCapabilities)
     .where(eq(teamRoleCapabilities.capability, "ext.own.own"));
+  assert.deepEqual(await slugs(USER_1), ["locked", "own", "pages"]);
+  await db
+    .delete(membershipCapabilities)
+    .where(eq(membershipCapabilities.capability, "ext.own.own"));
   assert.deepEqual(await slugs(USER_1), ["locked", "pages"]);
 
   const [own] = await as(VIEWER, () => listExtensionPages("it"));

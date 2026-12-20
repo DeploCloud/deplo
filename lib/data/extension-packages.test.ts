@@ -173,6 +173,7 @@ test("a good package is staged, unverified, and described from its manifest", as
       author: { name: "Acme Labs", url: "https://acme.example" },
       verified: false,
       permissions: ["apps.list", "storage.write"],
+      userPermissions: [],
     },
   );
   assert.ok(

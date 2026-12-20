@@ -10,6 +10,7 @@
     "selectAll": "Tout sélectionner",
     "unselectAll": "Tout désélectionner",
     "outOfReach": "Hors de portée",
+    "instanceOnly": "Seuls les administrateurs de l'instance peuvent l'utiliser. Il ne peut être donné à personne.",
     "sensitive": "Autorisation sensible",
     "sensitiveTip": "Sensible : elle peut détruire des données ou céder l'accès. Accordez-la en connaissance de cause.",
     "alwaysGranted": "Toujours accordée",

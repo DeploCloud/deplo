@@ -68,7 +68,7 @@ export async function runWorker(
   });
   if (click)
     try {
-      await judgeClick(run);
+      await judgeClick(run, opts.input);
     } catch {
       return skipped("FORBIDDEN", "FORBIDDEN");
     }

@@ -54,6 +54,10 @@ export const UserTeamAccessRef = builder
           "The set on the membership - their own when they hold one, else their role's.",
         resolve: (a) => a.baseCapabilities,
       }),
+      extensionPermissions: t.exposeStringList("extensionPermissions", {
+        description:
+          "Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions they hold, from their role or their own set.",
+      }),
       customCapabilities: t.exposeBoolean("customCapabilities", {
         description:
           "That set is theirs, so saving their role no longer rewrites it.",
@@ -89,6 +93,11 @@ const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
     granular: t.boolean({ required: true }),
     targets: t.field({ type: [AccessTargetInputType], required: false }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
+    extensionPermissions: t.stringList({
+      required: false,
+      description:
+        "Experimental: the installed extensions' function permissions of their own set. Omit to keep them as they are.",
+    }),
   }),
 });
 
@@ -113,6 +122,7 @@ builder.mutationFields((t) => ({
           capabilities: g.capabilities as never,
         })),
         capabilities: (input.capabilities as Capability[] | null) ?? undefined,
+        extensionPermissions: input.extensionPermissions ?? undefined,
       };
       return input.teamId
         ? setUserTeamAccess({ ...access, teamId: input.teamId })

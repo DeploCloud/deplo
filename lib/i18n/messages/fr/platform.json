@@ -568,6 +568,16 @@
       "unverifiedBody": "Le marketplace ne l'a pas signé. Installez-le seulement si vous faites confiance à la provenance du fichier.",
       "permissions": "Autorisations demandées",
       "noPermissions": "Elle ne demande aucune autorisation.",
+      "functions": "Qui peut utiliser ses fonctions",
+      "functionsHint": "Les rôles par défaut de chaque équipe les reçoivent à l'installation. Modifiez-les ensuite dans Rôles.",
+      "reach": {
+        "resource": "Une App, une base de données ou un Project",
+        "team": "Toute l'équipe",
+        "instance": "Toute l'instance"
+      },
+      "givenTo": "Pour {roles}",
+      "givenToNone": "Pour aucun rôle",
+      "adminsOnly": "Administrateurs de l'instance uniquement",
       "confirm": "Installer",
       "done": "{name} installée"
     },

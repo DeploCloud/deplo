@@ -22,6 +22,7 @@ import {
 } from "../../types/identity";
 import { type Db } from "./role-guards";
 import { userError } from "../../i18n/user-error";
+import { memberCapabilityRow, syncExtensionGrants } from "./extension-grants";
 
 // Strip these from everyone and the team locks itself out of member and team administration irrecoverably.
 export const CRITICAL_CAPABILITIES: Capability[] = [
@@ -53,6 +54,7 @@ export async function capabilitiesByMembership(
     .from(membershipCapabilitiesTable)
     .where(inArray(membershipCapabilitiesTable.membershipId, membershipIds));
   for (const r of rows) {
+    if (!(ALL_CAPABILITIES as string[]).includes(r.capability)) continue;
     const list = byId.get(r.membershipId) ?? [];
     list.push(r.capability as Capability);
     byId.set(r.membershipId, list);
@@ -127,6 +129,7 @@ export async function syncMembersOfRole(
             membershipCapabilitiesTable.capability,
             NODE_GRANTABLE_CAPABILITIES,
           ),
+          memberCapabilityRow,
         ),
       );
   }
@@ -140,18 +143,26 @@ export async function syncMembersOfRole(
         eq(membershipsTable.customCapabilities, false),
       ),
     );
-  if (members.length === 0) return 0;
   const ids = members.map((m) => m.id);
-  await tx
-    .delete(membershipCapabilitiesTable)
-    .where(inArray(membershipCapabilitiesTable.membershipId, ids));
-  await tx
-    .insert(membershipCapabilitiesTable)
-    .values(
-      ids.flatMap((membershipId) =>
-        caps.map((capability) => ({ membershipId, capability })),
-      ),
-    );
+  if (ids.length > 0) {
+    await tx
+      .delete(membershipCapabilitiesTable)
+      .where(
+        and(
+          inArray(membershipCapabilitiesTable.membershipId, ids),
+          memberCapabilityRow,
+        ),
+      );
+    await tx
+      .insert(membershipCapabilitiesTable)
+      .values(
+        ids.flatMap((membershipId) =>
+          caps.map((capability) => ({ membershipId, capability })),
+        ),
+      );
+  }
+  // Its function permissions too, for custom holders as well: a scope change can take one out of their reach.
+  await syncExtensionGrants(tx, { roleIds: [roleId] });
   return ids.length;
 }
 

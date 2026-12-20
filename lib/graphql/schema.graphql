@@ -8092,6 +8092,11 @@ type ServerWorkload {
 
 input SetMemberAccessInput {
   capabilities: [Capability!]
+
+  """
+  Experimental: the installed extensions' function permissions of their own set. Omit to keep them as they are.
+  """
+  extensionPermissions: [String!]
   granular: Boolean!
   roleId: ID!
   targets: [AccessTargetInput!]
@@ -8789,6 +8794,11 @@ type UserTeamAccess {
 
   """That set is theirs, so saving their role no longer rewrites it."""
   customCapabilities: Boolean
+
+  """
+  Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions they hold, from their role or their own set.
+  """
+  extensionPermissions: [String!]
 
   """
   Their reach IS the targets below: they touch those and nothing else, whatever their role reaches. Stored as the admin's choice, so deleting the last target doesn't silently turn it off.
