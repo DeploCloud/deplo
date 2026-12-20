@@ -43,6 +43,7 @@ import { roleAssignment } from "./roles/role-assignment";
 import {
   effectiveExtensionGrantsNow,
   memberCapabilityRow,
+  roleExtensionBeyond,
   roleExtensionPermissions,
   syncExtensionGrants,
   writeMemberExtensionPermissions,
@@ -322,6 +323,14 @@ async function writeAccess(
     if (beyond.length > 0)
       throw userError("teams.access.beyondYours", {
         permission: permissionName(beyond[0]),
+      });
+    const extBeyond = await roleExtensionBeyond(db, assignment, {
+      userId: actor.userId,
+      teamId: input.teamId,
+    });
+    if (extBeyond.length > 0)
+      throw userError("teams.access.beyondYours", {
+        permission: extBeyond[0],
       });
     if (assignment.rank === "owner" && actor.role !== "owner")
       throw userError("teams.access.ownerMakesOwner");

@@ -633,6 +633,41 @@ test("a Custom member holds their own function permissions, bounded by the actor
   assert.deepEqual(await held(VIEWER), [INSPECT]);
 });
 
+test("assigning a role is bounded like a capability: none that gives function permissions the actor lacks", async () => {
+  await install(dbg());
+  const viewer = await builtinRole("viewer");
+  const memberRole = await builtinRole("member");
+  await asOwner(() =>
+    updateRole({
+      id: memberRole,
+      name: "Member",
+      capabilities: [...CAPABILITY_PRESETS.member, "manage_members"],
+      extensionPermissions: [],
+    }),
+  );
+  const asDev = <T>(fn: () => Promise<T>) =>
+    runWithIdentity({ userId: DEV, teamId: TEAM_A }, fn);
+  // The viewer role gives INSPECT, which DEV does not hold.
+  await assert.rejects(
+    asDev(() => updateMember({ userId: MEMBER, roleId: viewer })),
+    (e) => e instanceof UserError && e.key === "members.roleBeyondYours",
+  );
+  await assert.rejects(
+    asDev(() =>
+      setMemberAccess({ userId: MEMBER, roleId: viewer, granular: false }),
+    ),
+    (e) => e instanceof UserError && e.key === "teams.access.beyondYours",
+  );
+  assert.deepEqual(await held(MEMBER), []);
+  await asOwner(() =>
+    updateRole({ id: viewer, name: "Viewer", extensionPermissions: [] }),
+  );
+  await asDev(() => updateMember({ userId: MEMBER, roleId: viewer }));
+  await asDev(() =>
+    setMemberAccess({ userId: MEMBER, roleId: memberRole, granular: false }),
+  );
+});
+
 test("adopting a built-in role writes its function permissions with it, or neither", async () => {
   await install(dbg());
   await pg.exec(`
