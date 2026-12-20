@@ -17,6 +17,7 @@ import {
   verifyContextToken,
 } from "../extensions/context-token";
 import { installationDir } from "../extensions/files";
+import { STATIC_TYPES } from "../extensions/static-files";
 import {
   functionPermissionProblem,
   type FunctionPerson,
@@ -336,7 +337,8 @@ export async function extensionAsset(
   if (!file) return null;
   const ext = file.slice(file.lastIndexOf(".") + 1).toLowerCase();
   const type = TYPES[ext];
-  if (!type) return null;
+  if (!type || (segments[0] === "static" && !STATIC_TYPES.has(ext)))
+    return null;
   try {
     return { body: new Uint8Array(await readFile(file)), type };
   } catch {

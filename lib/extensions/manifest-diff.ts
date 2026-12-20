@@ -41,6 +41,8 @@ export interface ManifestDiff {
   changed: UserPermissionChange[];
   // More permissions, destinations, default grants or a wider reach than the installed version (architecture §9).
   asksMore: boolean;
+  // The function permissions behind `asksMore`, by name; every added catalog permission is behind it too.
+  asksMoreFor: string[];
 }
 
 const REACH_RANK = { resource: 0, team: 1, instance: 2 } as const;
@@ -148,6 +150,10 @@ export function diffManifests(
   );
   const newUser = addedUser.map(stagedUserPermission);
   const changed = changedUserPermissions(installed, next);
+  const asksMoreFor = [
+    ...newUser.filter((u) => u.roles.length > 0).map((u) => u.name),
+    ...changed.filter(asksMoreOf).map((c) => c.after.name),
+  ];
   return {
     added: {
       permissions: addedPerms,
@@ -166,9 +172,7 @@ export function diffManifests(
       db: [],
     },
     changed,
-    asksMore:
-      addedPerms.length > 0 ||
-      newUser.some((u) => u.roles.length > 0) ||
-      changed.some(asksMoreOf),
+    asksMore: addedPerms.length > 0 || asksMoreFor.length > 0,
+    asksMoreFor,
   };
 }

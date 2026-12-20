@@ -9,7 +9,7 @@ import {
 
 /** Why an upload was refused: `check` names the install check that failed, when one did. */
 export interface UploadFailure {
-  check: CheckName | null;
+  check: CheckName | "static" | null;
   conflict: boolean;
   message: string;
 }
@@ -26,6 +26,7 @@ const CHECKS: readonly string[] = [
   "checksums",
   "signature",
   "manifest",
+  "static",
 ];
 
 /** Reads the route's error body: `{ check, message }` from a failed check, `{ error }` otherwise. */
@@ -37,7 +38,7 @@ export function failureOf(status: number, body: unknown): UploadFailure {
   };
   if (typeof b.check === "string" && CHECKS.includes(b.check))
     return {
-      check: b.check as CheckName,
+      check: b.check as UploadFailure["check"],
       conflict: status === 409,
       message: typeof b.message === "string" ? b.message : "",
     };

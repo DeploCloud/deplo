@@ -7,7 +7,11 @@ import { Check, Globe, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapse } from "@/components/shared/collapse";
-import { isDestination, plainSentences } from "@/lib/extensions/plain";
+import {
+  isDestination,
+  plainSentences,
+  type PlainSentence,
+} from "@/lib/extensions/plain";
 import { cn } from "@/lib/utils";
 
 /** One line of a plain list: an icon, the sentence, and the exact names under "Show details". */
@@ -76,6 +80,7 @@ export function PermissionRows({
 }) {
   const t = useTranslations("platform.extensions.plain");
   const picked = permissions.filter((p) => isDestination(p) === destinations);
+  const text = plainText(t, settingLabels);
   return plainSentences(picked).map((s) => (
     <PlainRow
       key={`${s.key}:${s.param ?? ""}`}
@@ -86,16 +91,25 @@ export function PermissionRows({
       details={details}
       detail={s.names.join(", ")}
     >
-      {t(s.key, {
-        host: s.param ?? "",
-        setting: settingLabels[s.param ?? ""] ?? s.param ?? "",
-        event: s.param ?? "",
-        slot: s.param ?? "",
-        name: s.param ?? "",
-      })}
+      {text(s)}
     </PlainRow>
   ));
 }
+
+/** The sentence a row of PermissionRows shows. */
+export const plainText =
+  (
+    t: ReturnType<typeof useTranslations<"platform.extensions.plain">>,
+    settingLabels: Record<string, string>,
+  ) =>
+  (s: PlainSentence) =>
+    t(s.key, {
+      host: s.param ?? "",
+      setting: settingLabels[s.param ?? ""] ?? s.param ?? "",
+      event: s.param ?? "",
+      slot: s.param ?? "",
+      name: s.param ?? "",
+    });
 
 export function DetailsToggle({
   open,

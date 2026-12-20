@@ -559,6 +559,7 @@
       "checksums": "Échec de la vérification des sommes de contrôle",
       "signature": "Échec de la vérification de signature",
       "manifest": "Échec de la vérification du manifest",
+      "static": "Échec de la vérification des fichiers statiques",
       "conflict": "Déjà installée",
       "other": "Échec du téléversement"
     },
@@ -663,6 +664,8 @@
       "unverifiedBody": "Le marketplace ne l'a pas signé. Ne mettez à jour que si vous faites confiance à l'origine du fichier.",
       "asksMoreTitle": "Elle demande plus qu'avant",
       "asksMoreBody": "Tant que vous ne mettez pas à jour, la {from} reste installée et continue de tourner.",
+      "asksMoreBecause": "Ce qui demande plus :",
+      "reloaded": "Quelqu'un a déjà mis à jour {name} vers la {version}. {brand} revérifie le fichier par rapport à la {version}.",
       "nothingMore": "Elle ne demande rien de nouveau. Tant que vous ne mettez pas à jour, la {from} reste installée.",
       "onlyCode": "Elle ne demande rien de nouveau : seul son code change. Tant que vous ne mettez pas à jour, la {from} reste installée.",
       "added": "Ce qu'elle ajoute",

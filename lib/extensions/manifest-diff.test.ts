@@ -59,6 +59,7 @@ test("the diff lists what an update adds and removes, a changed schedule on both
     addedIndexes: [],
   });
   assert.equal(d.asksMore, true);
+  assert.deepEqual(d.asksMoreFor, ["ext.uptime.mute"]);
   assert.deepEqual(d.added.permissions, [
     "apps.delete",
     "net.fetch: new.example.com",
@@ -162,6 +163,7 @@ test("a function permission given by default, or reaching further, asks for more
     },
   ]);
   assert.deepEqual(d.added.userPermissions, []);
+  assert.deepEqual(d.asksMoreFor, ["ext.uptime.add_check"]);
   // From instance to team narrows, but the roles it now goes to did not have it.
   const admins = user({ reach: "instance" });
   assert.equal(diffManifests(admins, user({}), null).asksMore, true);

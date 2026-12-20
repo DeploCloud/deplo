@@ -559,6 +559,7 @@
       "checksums": "Prüfsummenprüfung fehlgeschlagen",
       "signature": "Signaturprüfung fehlgeschlagen",
       "manifest": "Manifest-Prüfung fehlgeschlagen",
+      "static": "Prüfung der statischen Dateien fehlgeschlagen",
       "conflict": "Bereits installiert",
       "other": "Hochladen fehlgeschlagen"
     },
@@ -663,6 +664,8 @@
       "unverifiedBody": "Der Marketplace hat es nicht signiert. Aktualisiere nur, wenn du der Herkunft der Datei vertraust.",
       "asksMoreTitle": "Sie verlangt mehr als vorher",
       "asksMoreBody": "Bis du aktualisierst, bleibt {from} installiert und läuft weiter.",
+      "asksMoreBecause": "Was mehr verlangt:",
+      "reloaded": "Jemand hat {name} bereits auf {version} aktualisiert. {brand} prüft die Datei erneut gegen {version}.",
       "nothingMore": "Sie verlangt nichts Neues. Bis du aktualisierst, bleibt {from} installiert.",
       "onlyCode": "Sie verlangt nichts Neues: Nur ihr Code ändert sich. Bis du aktualisierst, bleibt {from} installiert.",
       "added": "Was hinzukommt",

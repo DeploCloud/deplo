@@ -54,6 +54,7 @@ async function fetchList(): Promise<{
 export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
   const t = useTranslations("platform.extensions");
   const tr = useTranslations("platform.extensions.removedData");
+  const tu = useTranslations("platform.extensions.update");
   const f = useFormats();
   const [list, setList] = React.useState<ListState>({ kind: "loading" });
   const [upload, setUpload] = React.useState<UploadState>({ kind: "idle" });
@@ -71,6 +72,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
   const deletingShown = useLastShown(deleting);
   const [dragging, setDragging] = React.useState(false);
   const input = React.useRef<HTMLInputElement>(null);
+  const lastFile = React.useRef<File | null>(null);
 
   const apply = (r: Awaited<ReturnType<typeof fetchList>>) => {
     setList(r.list);
@@ -95,6 +97,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
       });
       return;
     }
+    lastFile.current = file;
     setUpload({ kind: "uploading", file: file.name, progress: 0 });
     uploadExtensionPackage(file, (progress) =>
       setUpload({ kind: "uploading", file: file.name, progress }),
@@ -195,8 +198,27 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
             `mutation UpdateExtension($stagedId: String!, $fromVersion: String!) { updateExtension(stagedId: $stagedId, fromVersion: $fromVersion) { id } }`,
             { stagedId: p.stagedId, fromVersion: p.update!.fromVersion },
           );
-          if (res.ok) await load();
-          return res;
+          const now = await fetchList();
+          apply(now);
+          const live =
+            now.list.kind === "ready"
+              ? now.list.extensions.find((x) => x.slug === p.slug)
+              : undefined;
+          const file = lastFile.current;
+          if (
+            res.ok ||
+            !file ||
+            !live ||
+            live.version === p.update!.fromVersion
+          )
+            return res;
+          // Another admin updated it meanwhile: the same file is checked again, for a diff from the new version.
+          setStaged(null);
+          send(file);
+          return {
+            ok: false,
+            error: tu("reloaded", { name: p.name, version: live.version }),
+          };
         }}
       />
 

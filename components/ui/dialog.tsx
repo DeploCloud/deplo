@@ -11,6 +11,7 @@ import { overlayAutoFocus } from "@/components/ui/overlay-autofocus";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { DiscardPrompt, SheetHandle } from "@/components/ui/sheet-chrome";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
+import { useSheetToastRoom } from "@/components/ui/sheet-toast-room";
 import { useOverlayStack } from "@/components/ui/overlay-stack";
 import {
   OverlayRoot,
@@ -93,6 +94,7 @@ const DialogContent = React.forwardRef<
       [contentRef, playExit(motionProps)],
       [overlayRef, playExit(phone ? RISE_SCRIM : FADE)],
     ]);
+    useSheetToastRoom(contentRef, open && phone);
     const sheet = useSheetDrag();
     const sheetRef = sheet.ref;
     // A flush dialog pads its own sections: the sheet adds only the pill's room and the safe area.

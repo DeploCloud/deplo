@@ -159,6 +159,26 @@ test("a package that fails a check answers with the check and why", async () => 
   assert.deepEqual(stagedDirs(), []);
 });
 
+test("check 6: static/ refuses other types and files whose bytes lie about their type", async () => {
+  for (const [files, path] of [
+    [
+      { "static/page.html": "<p>hi</p>" },
+      /"static\/page\.html" cannot ship in static\//,
+    ],
+    [
+      { "static/icon.png": "<svg/>" },
+      /"static\/icon\.png" is not really a PNG file/,
+    ],
+  ] as const) {
+    const res = await upload(packDepx({}, undefined, files));
+    assert.equal(res.status, 422);
+    const body = await res.json();
+    assert.equal(body.check, "static");
+    assert.match(body.message, path);
+  }
+  assert.deepEqual(stagedDirs(), []);
+});
+
 test("a good package is staged, unverified, and described from its manifest", async () => {
   const s = await staged();
   assert.match(s.stagedId, /^stg_/);

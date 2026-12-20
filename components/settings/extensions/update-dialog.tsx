@@ -20,6 +20,7 @@ import type {
   ManifestChanges,
   UserPermissionChange,
 } from "@/lib/extensions/manifest-diff";
+import { plainSentences } from "@/lib/extensions/plain";
 import type { ActionResult } from "@/lib/result";
 import { UserPermissionRow, UserPermissionScope } from "./install-dialog";
 import {
@@ -27,6 +28,7 @@ import {
   PermissionRows,
   PlainList,
   PlainRow,
+  plainText,
 } from "./plain-permissions";
 
 const isEmpty = (c: ManifestChanges) =>
@@ -74,11 +76,24 @@ export function UpdateDialog({
 export function UpdateDetails({ staged }: { staged: StagedPackage }) {
   const ti = useTranslations("platform.extensions.install");
   const tu = useTranslations("platform.extensions.update");
+  const tp = useTranslations("platform.extensions.plain");
   const [details, setDetails] = React.useState(false);
   const { diff, fromVersion } = staged.update!;
   const added = !isEmpty(diff.added);
   const changed = diff.changed.length > 0;
   const removed = !isEmpty(diff.removed);
+  // Every added catalog permission asks for more, and the function permissions the diff names.
+  const labels = new Map(
+    [...diff.added.userPermissions, ...diff.changed.map((c) => c.after)].map(
+      (u) => [u.name, u.label],
+    ),
+  );
+  const asking = [
+    ...plainSentences(diff.added.permissions).map(
+      plainText(tp, staged.settingLabels),
+    ),
+    ...diff.asksMoreFor.map((n) => labels.get(n) ?? n),
+  ];
   const toggle = (
     <DetailsToggle open={details} onToggle={() => setDetails((d) => !d)} />
   );
@@ -91,7 +106,19 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
       )}
       {diff.asksMore ? (
         <WarningNotice title={tu("asksMoreTitle")}>
-          <span className="text-balance">
+          {asking.length > 0 && (
+            <>
+              <span className="block">{tu("asksMoreBecause")}</span>
+              {/* Spans, not a list: the notice puts its body in a <p>. */}
+              {asking.map((text) => (
+                <span key={text} className="flex gap-2 text-foreground">
+                  <span aria-hidden>•</span>
+                  <span className="text-balance">{text}</span>
+                </span>
+              ))}
+            </>
+          )}
+          <span className="mt-1 block text-balance">
             {tu("asksMoreBody", { from: fromVersion })}
           </span>
         </WarningNotice>

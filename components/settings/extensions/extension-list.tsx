@@ -266,7 +266,7 @@ function ExtensionRow({
           </DropdownMenu>
         )}
       </div>
-      {!loading && e.worker && onResume && (
+      {!loading && e.worker && onResume && hasNotice(e.worker) && (
         <div className="pt-3 sm:ps-13">
           <WorkerNotice name={e.name} worker={e.worker} onResume={onResume} />
         </div>
@@ -274,6 +274,8 @@ function ExtensionRow({
     </div>
   );
 }
+
+const hasNotice = (w: WorkerHealth) => w.state !== "running" && !!w.lastError;
 
 /** The last failure, and while paused the way back: on its own at `pausedUntil`, or now with `onResume`. */
 export function WorkerNotice({
