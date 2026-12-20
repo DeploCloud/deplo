@@ -77,17 +77,21 @@ export function InstallDetails({ staged }: { staged: StagedPackage }) {
               <li key={p.name} className="space-y-1 px-3 py-2">
                 <p className="text-sm text-balance">{p.label}</p>
                 <p className="text-xs text-muted-foreground">
-                  {ti(`reach.${p.reach}`)}
-                  {" · "}
-                  {p.reach === "instance"
-                    ? ti("adminsOnly")
-                    : p.roles.length
-                      ? ti("givenTo", {
-                          roles: p.roles
-                            .map((r) => ROLE_DEFAULTS[r].name)
-                            .join(", "),
-                        })
-                      : ti("givenToNone")}
+                  <span className="inline-block">
+                    {ti(`reach.${p.reach}`)}
+                    {" ·"}
+                  </span>{" "}
+                  <span className="inline-block">
+                    {p.reach === "instance"
+                      ? ti("adminsOnly")
+                      : p.roles.length
+                        ? ti("givenTo", {
+                            roles: p.roles
+                              .map((r) => ROLE_DEFAULTS[r].name)
+                              .join(", "),
+                          })
+                        : ti("givenToNone")}
+                  </span>
                 </p>
               </li>
             ))}
