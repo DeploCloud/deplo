@@ -1,7 +1,16 @@
 import "server-only";
 
 import type { Manifest } from "@deplocloud/sdk/manifest";
-import { and, eq, inArray, isNotNull, like, notLike } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  like,
+  notExists,
+  notLike,
+  sql,
+} from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
 import {
@@ -341,6 +350,45 @@ export async function syncExtensionGrants(
     tx,
     members.map((m) => m.id),
     (id) => next.get(id) ?? [],
+  );
+}
+
+/** Writes the function permissions role holders miss, from before members held them (PR #467); safe to run again. */
+export async function backfillExtensionGrants(): Promise<void> {
+  const db = getDb();
+  const missing = await db
+    .selectDistinct({ id: membershipsTable.id })
+    .from(membershipsTable)
+    .innerJoin(
+      teamRoleCapabilitiesTable,
+      eq(teamRoleCapabilitiesTable.roleId, membershipsTable.roleId),
+    )
+    .where(
+      and(
+        eq(membershipsTable.customCapabilities, false),
+        like(teamRoleCapabilitiesTable.capability, "ext.%"),
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(membershipCapabilitiesTable)
+            .where(
+              and(
+                eq(
+                  membershipCapabilitiesTable.membershipId,
+                  membershipsTable.id,
+                ),
+                eq(
+                  membershipCapabilitiesTable.capability,
+                  teamRoleCapabilitiesTable.capability,
+                ),
+              ),
+            ),
+        ),
+      ),
+    );
+  if (missing.length === 0) return;
+  await db.transaction((tx) =>
+    syncExtensionGrants(tx, { membershipIds: missing.map((m) => m.id) }),
   );
 }
 

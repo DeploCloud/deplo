@@ -40,7 +40,10 @@ import { memberExtensionGrants as memberGrants } from "../../membership";
 import { CAPABILITY_PRESETS } from "../../membership-shared";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { ensureTeamRoles, resetRole } from "./builtin-roles";
-import { extensionPermissionGroups } from "./extension-grants";
+import {
+  backfillExtensionGrants,
+  extensionPermissionGroups,
+} from "./extension-grants";
 import { createRole, updateRole } from "./role-editing";
 import { listRoles } from "./role-list";
 
@@ -666,6 +669,31 @@ test("assigning a role is bounded like a capability: none that gives function pe
   await asDev(() =>
     setMemberAccess({ userId: MEMBER, roleId: memberRole, granular: false }),
   );
+});
+
+test("the boot backfill writes the rows role holders miss, once, and leaves own sets alone", async () => {
+  await install(dbg());
+  const viewer = await builtinRole("viewer");
+  await asOwner(() =>
+    setMemberAccess({
+      userId: DEV,
+      roleId: viewer,
+      granular: false,
+      extensionPermissions: [],
+    }),
+  );
+  // An install made before members held their function permissions.
+  await db
+    .delete(membershipCapabilities)
+    .where(like(membershipCapabilities.capability, "ext.%"));
+  await backfillExtensionGrants();
+  assert.deepEqual(await held(USER_1), [INSPECT, REPORT]);
+  assert.deepEqual(await held(MEMBER), [INSPECT, REPORT]);
+  assert.deepEqual(await held(VIEWER), [INSPECT]);
+  assert.deepEqual(await held(DEV), []);
+  const before = await db.select().from(membershipCapabilities);
+  await backfillExtensionGrants();
+  assert.deepEqual(await db.select().from(membershipCapabilities), before);
 });
 
 test("adopting a built-in role writes its function permissions with it, or neither", async () => {

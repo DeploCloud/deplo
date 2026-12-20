@@ -161,6 +161,15 @@ export async function register(): Promise<void> {
       .catch((e) =>
         console.error("[deplo] old activity entries could not be keyed:", e),
       );
+  if (!frozenAtBoot)
+    void import("@/lib/data/roles/extension-grants")
+      .then((m) => m.backfillExtensionGrants())
+      .catch((e) =>
+        console.error(
+          "[deplo] members' extension permissions could not be written:",
+          e,
+        ),
+      );
   try {
     const { resumeAppDeletes } = await import("@/lib/data/apps/delete");
     if (!frozenAtBoot)
