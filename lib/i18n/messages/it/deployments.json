@@ -237,7 +237,7 @@
     "stopped": "{count, plural, one {# build fermata} other {# build fermate}}",
     "stopAll": "Ferma tutte le build",
     "moreActions": "Altre azioni",
-    "deleteFinished": "Elimina tutti i finiti",
+    "deleteFinished": "Elimina tutti i deploy completati",
     "selectNone": "Nessun deploy finito da selezionare",
     "deselectAll": "Deseleziona tutto",
     "selectFinished": "Seleziona tutti i deploy finiti",
@@ -270,7 +270,7 @@
     "stopAllConsequence": "Una build già in corso sul suo server potrebbe finire in background, ma il risultato non andrà in deploy."
   },
   "row": {
-    "migrating": "Questa App è ancora in arrivo con una migrazione",
+    "migrating": "Questa App è ancora in fase di migrazione",
     "cancelFirst": "Annulla questa build prima di poterla eliminare",
     "select": "Seleziona per l'eliminazione",
     "selectLabel": "Seleziona il deploy {sha}",

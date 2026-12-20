@@ -268,8 +268,8 @@
   },
   "bulkActions": {
     "actions": "Azioni",
-    "menuTip": "Esegui un'azione su {count, plural, one {l'App} other {tutte le # App}} all'interno",
-    "noneYours": "Nessuna di queste App è tua da gestire.",
+    "menuTip": "Esegui un'azione {count, plural, one {sull'App} other {su tutte le # App}} all'interno",
+    "noneYours": "Non puoi gestire nessuna di queste App.",
     "start": {
       "label": "Avvia",
       "title": "Avviare {count, plural, other {# App}}?",
@@ -301,7 +301,7 @@
       "label": "Rifai il deploy",
       "title": "Rifare il deploy di {count, plural, other {# App}}?",
       "confirm": "Rifai il deploy delle App",
-      "description": "Rifà il deploy di {count, plural, one {l'App} other {tutte le # App}} in {name}. Ognuna riparte dalla propria sorgente.",
+      "description": "Rifà il deploy {count, plural, one {dell'App} other {di tutte le # App}} in {name}. Ognuna riparte dalla propria sorgente.",
       "selected": "Rifà il deploy {count, plural, one {dell'App selezionata} other {delle # App selezionate}}. Ognuna riparte dalla propria sorgente.",
       "done": "Nuovo deploy di {count, plural, one {# App} other {# App}}",
       "partial": "Nuovo deploy di {ok} su {count, plural, one {# App} other {# App}} - {error}"

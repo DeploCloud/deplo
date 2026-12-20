@@ -66,7 +66,7 @@
     "hostMissing": "Aggiungi l'indirizzo del server SMTP",
     "portInvalid": "La porta è un numero da 1 a 65535",
     "keyMissing": "Aggiungi la chiave API di Resend",
-    "off": "L'invio delle email è spento. Scegli come {brand} invia le email in Impostazioni → Piattaforma.",
+    "off": "L'invio delle email è disattivato. Scegli come {brand} invia le email in Impostazioni → Piattaforma.",
     "senderMissing": "Prima aggiungi l'indirizzo del mittente nella scheda Marchio",
     "noAddress": "Il tuo account non ha un indirizzo email a cui inviare la prova"
   },
@@ -80,5 +80,5 @@
     "storageChanged": "{name} ha dati di un'installazione precedente che questa versione eliminerebbe o cambierebbe: {changes}. Eliminali in Dati delle estensioni rimosse per installare questa versione.",
     "dataNotFound": "Quei dati sono già stati eliminati o appartengono a un'estensione installata."
   },
-  "experimentalOff": "{label} è una funzione sperimentale, e le funzioni sperimentali sono spente. Un amministratore dell'istanza le accende in Impostazioni → Piattaforma."
+  "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma."
 }

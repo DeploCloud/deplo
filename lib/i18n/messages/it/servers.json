@@ -171,8 +171,8 @@
     },
     "title": "Prontezza al deploy di {serverName}",
     "description": "Cosa può fare davvero questo server, chiesto ora. <strong>Non si salva niente</strong> - rieseguilo quando vuoi.",
-    "checkingServer": "Controllo di {serverName}…",
-    "checking": "Controllo…",
+    "checkingServer": "Controllo di {serverName}",
+    "checking": "Controllo",
     "runAgain": "Esegui di nuovo"
   },
   "list": {
@@ -216,10 +216,10 @@
     },
     "checked": "Controllato {ago}",
     "provisioningTip": "In attesa che l'agente di questo server si colleghi. Esegui il comando di installazione sull'host.",
-    "checkingTip": "Controllo dell'agente di questo server…",
+    "checkingTip": "Controllo dell'agente di questo server",
     "staleTip": "Ultimo controllo {ago}. Il suo stato potrebbe essere cambiato da allora.",
     "neverTip": "Questo server non è ancora stato controllato.",
-    "checking": "Controllo…",
+    "checking": "Controllo",
     "unknown": "Sconosciuto",
     "toasts": {
       "upToDate": "Controllato un attimo fa - lo stato è aggiornato",
@@ -251,7 +251,7 @@
       "containers": "{count, plural, one {# container} other {# container}}",
       "volumes": "{count, plural, one {# volume} other {# volumi}}",
       "both": "{containers} e {volumes}",
-      "untouched": "I {what} delle sue App restano intatti, decidi tu:"
+      "untouched": "{what} delle sue App restano intatti, decidi tu:"
     }
   },
   "rename": {
@@ -301,9 +301,9 @@
     },
     "report": {
       "failed": "Riavviati {restarted}; {failed} non riusciti: {list}",
-      "nothingSkipped": "Niente da riavviare, {skipped} lasciati stare",
+      "nothingSkipped": "Niente da riavviare, {skipped} saltati",
       "nothingRunning": "Niente è in esecuzione su questo server",
-      "restarted": "{count, plural, one {Riavviato # elemento} other {Riavviati # elementi}}{skipped, plural, =0 {} one {, # lasciato stare} other {, # lasciati stare}}"
+      "restarted": "{count, plural, one {Riavviato # elemento} other {Riavviati # elementi}}{skipped, plural, =0 {} one {, # saltato} other {, # saltati}}"
     }
   },
   "remove": {
@@ -375,7 +375,7 @@
     },
     "buildFallback": {
       "title": "Build per altri server",
-      "description": "Quando il loro server di build è giù",
+      "description": "Quando il loro server di build è offline",
       "info": "Solo per le App il cui server ha lo stesso tipo di processore di questo."
     },
     "address": {

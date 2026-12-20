@@ -15,11 +15,11 @@
     "clean": "Riparti da zero",
     "cleanBlurb": "{panel} e tutto ciò che contiene vengono eliminati per sempre.",
     "migrate": "Porta qui i tuoi dati",
-    "migrateBlurb": "Le tue app e i database si spostano qui, poi {panel} se ne va."
+    "migrateBlurb": "Le tue App e i database si spostano qui, poi {panel} se ne va."
   },
   "sourceStep": {
     "title": "Cosa stai migrando?",
-    "lead": "Copia tra istanze di {brand}, o porta qui le app da un altro pannello.",
+    "lead": "Copia tra istanze di {brand}, o porta qui le App da un altro pannello.",
     "incoming": "È in corso un trasferimento verso questo {brand}.",
     "showProgress": "Mostra l'avanzamento",
     "between": "Tra {brand}",
@@ -41,7 +41,7 @@
       "title": "Cosa arriva?",
       "lead": "Un intero {brand}, o solo alcuni dei suoi team.",
       "everything": "Tutto",
-      "everythingBlurb": "Ogni team, persona, app e database, dati compresi. Solo in un {brand} vuoto.",
+      "everythingBlurb": "Ogni team, persona, App e database, dati compresi. Solo in un {brand} vuoto.",
       "some": "Solo alcuni team",
       "someBlurb": "Copia i team che scegli sui server di questo {brand}. Il resto dell'altro {brand} resta com'è."
     }
@@ -118,7 +118,7 @@
       "done": "Fatto"
     },
     "badge": {
-      "blocking": "{count, plural, one {# richiede te} other {# richiedono te}}",
+      "blocking": "{count, plural, one {# richiede il tuo intervento} other {# richiedono il tuo intervento}}",
       "failed": "{count, plural, one {# non riuscito} other {# non riusciti}}",
       "created": "{count, plural, one {# creato} other {# creati}}",
       "skipped": "{count, plural, one {# già qui} other {# già qui}}",
@@ -128,7 +128,7 @@
       "running": "In corso",
       "reverted": "Annullata",
       "partlyReverted": "Annullata in parte",
-      "blocking": "Richiede te",
+      "blocking": "Richiede intervento",
       "failed": "Non riuscita",
       "stopped": "Fermata",
       "done": "Fatto"
@@ -137,8 +137,8 @@
   "report": {
     "uncovered": "Ancora su quel pannello: {teams}.",
     "bringOver": "Portalo qui",
-    "title": "I tuoi progetti sono su {brand}",
-    "lead": "Non c'è ancora nessun deploy. Apri un'app, controllala e premi Deploy quando vuoi il traffico.",
+    "title": "I tuoi Project sono su {brand}",
+    "lead": "Non c'è ancora nessun deploy. Apri un'App, controllala e premi Deploy quando sei pronto a ricevere traffico.",
     "showLog": "Mostra il log"
   },
   "removeSources": {
@@ -157,7 +157,7 @@
     "outcome": "Esito",
     "allOutcomes": "Tutti gli esiti",
     "level": {
-      "blocking": "Richiede te",
+      "blocking": "Richiede intervento",
       "failed": "Non riuscito",
       "created": "Creato",
       "skipped": "Già qui",
@@ -212,7 +212,7 @@
     "teamEmpty": "Niente da portare da questo team.",
     "liveCopySummary": "Lascialo in funzione",
     "liveCopy": "Lascia tutto in funzione su {panel}",
-    "liveCopyHint": "Crea una copia per test o staging. I database arrivano come istantanea, i file vengono copiati mentre le app continuano a scrivere, e cron, backup e deploy al push arrivano spenti. Scegli tu quando passare.",
+    "liveCopyHint": "Crea una copia per test o staging. I database arrivano come istantanea, i file vengono copiati mentre le App continuano a scrivere, e cron, backup e deploy al push arrivano spenti. Scegli tu quando passare.",
     "stopped": "<n>{count}</n> {count, plural, one {servizio viene fermato su {panel} all'avvio e non viene riavviato.} other {servizi vengono fermati su {panel} all'avvio e non vengono riavviati.}}",
     "migrateTeams": "Migra {count, plural, one {# team} other {# team}}",
     "start": "Avvia la migrazione"
@@ -251,14 +251,14 @@
   "tree": {
     "nothingToImport": "Niente da importare",
     "selected": "{on} di {total} selezionati",
-    "search": "Cerca app e database",
+    "search": "Cerca App e database",
     "searchLabel": "Cerca tra ciò che arriverà",
     "clearSearch": "Cancella la ricerca",
-    "buildAllHint": "Fai la build di ogni app su questo server",
+    "buildAllHint": "Fai la build di ogni App su questo server",
     "buildAll": "Build di tutto su",
     "buildAllLabel": "Fai la build di tutto su",
     "noMatch": "Niente corrisponde a “{query}”.",
-    "emptyProject": "Progetto vuoto",
+    "emptyProject": "Project vuoto",
     "empty": "Vuoto",
     "status": {
       "exists": "Già qui",
@@ -322,17 +322,17 @@
     "waitingTitle": "In attesa di partire",
     "undoingLead": "{brand} sta rimuovendo tutto ciò che questa migrazione ha creato e sta togliendo il suo agente del server dalle macchine che leggeva. Non resta nulla trasferito a metà.",
     "runningTakeoverLead": "{brand} lo sta facendo sul server. Ricarica questa pagina quando vuoi per tornarci.",
-    "runningLead": "{brand} lo sta facendo sul server. Chiudi pure la pagina - il chip nell'intestazione ti riporta qui.",
+    "runningLead": "{brand} lo sta facendo sul server. Chiudi pure la pagina - l'indicatore nell'intestazione ti riporta qui.",
     "waitingLead": "{brand} non ha ancora avviato questa migrazione. Parte da sola entro un paio di minuti. Fermala se preferisci ricominciare.",
     "team": "team {at} di {of}",
     "removing": "Rimozione di ciò che è arrivato",
     "notStarted": "Non ancora avviata",
-    "project": "Progetto {at} di {of}",
+    "project": "Project {at} di {of}",
     "stop": "Ferma",
     "stopTitle": "Fermare la migrazione e annullarla?",
     "stopConfirm": "Ferma e annulla",
     "stopBody": "{brand} annulla questa migrazione e toglie il suo agente del server dalle macchine che leggeva. <strong>Non c'è uno stato a metà da tenere.</strong>",
-    "stopConsequence": "Ogni app, database e progetto creato qui viene rimosso con i suoi dati, e tutto ciò che ha fermato su {panel} riparte.",
+    "stopConsequence": "Ogni App, database e Project creato qui viene rimosso con i suoi dati, e tutto ciò che ha fermato su {panel} riparte.",
     "showLog": "Mostra il log",
     "runningFor": "In corso da {time}",
     "timeLeft": "circa {time} rimanenti"
@@ -341,7 +341,7 @@
     "takenOverTitle": "Questa macchina è di {brand}",
     "title": "Sei su {brand}",
     "opening": "Apertura di {url}",
-    "lead": "Non c'è ancora nessun deploy. Apri un'app, controllala e premi Deploy quando vuoi il traffico.",
+    "lead": "Non c'è ancora nessun deploy. Apri un'App, controllala e premi Deploy quando sei pronto a ricevere traffico.",
     "showLog": "Mostra il log",
     "again": "Migra un altro",
     "open": "Apri {brand}",
@@ -358,7 +358,7 @@
     "nothingSelected": "Non è selezionato niente, quindi non c'è niente da migrare.",
     "startFailed": "{brand} non è riuscito ad avviare la migrazione.",
     "teamFailed": "{brand} non è riuscito a creare il team.",
-    "stopped": "La migrazione è stata fermata. Il suo report è in Migrazioni passate"
+    "stopped": "La migrazione è stata fermata. Il suo report è in Migrazioni passate."
   },
   "wizard": {
     "startingTitle": "La migrazione sta partendo",

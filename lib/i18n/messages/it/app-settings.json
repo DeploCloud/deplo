@@ -162,7 +162,7 @@
     "tokenHint": "Le chiamate richiedono un token API con <strong>{permission}</strong>. Creane uno in <link>Token API</link> - il template <strong>Deploy hook & CI</strong> è proprio questo."
   },
   "buildServer": {
-    "info": "Fare la build su un altro server lascia libero dal carico quello che esegue l'App. Solo un server con la stessa architettura CPU può fare la build per lui.",
+    "info": "Fare la build su un altro server lascia libero dal carico quello che esegue l'App. Solo un server con la stessa architettura CPU può fare la build al suo posto.",
     "always": "Fa sempre la build su {server}, dove gira.",
     "auto": "Usa un server di build in automatico.",
     "noBuildServer": "Ancora nessun server di build in questa flotta, quindi fa la build su {server}.",
@@ -255,7 +255,7 @@
       "deny": "Ignorale",
       "allow": "Fanne la build in automatico"
     },
-    "serverInfo": "Quale server esegue le anteprime. Quello dell'App è la scelta onesta; una macchina libera tiene le build delle pull request lontane da chi serve i tuoi utenti.",
+    "serverInfo": "Quale server esegue le anteprime. Quello dell'App è la scelta più semplice; una macchina libera tiene le build delle pull request lontane da chi serve i tuoi utenti.",
     "sameAsApp": "Come l'App",
     "sameAsAppNamed": "Come l'App ({server})",
     "offTitle": "Disattivare le anteprime delle pull request?",
@@ -267,7 +267,7 @@
     "title": "Limiti di risorse",
     "stackDescription": "Limita quanto dell'host può usare ogni servizio di questo stack. Vuoto vuol dire nessun limite; vince il limite compose del servizio.",
     "description": "Limita quanto dell'host può usare {noun, select, database {questo database} other {questa App}}. Vuoto vuol dire nessun limite.",
-    "appliedRedeploy": "Si applica al prossimo redeploy.",
+    "appliedRedeploy": "Si applica al prossimo nuovo deploy.",
     "clearAll": "Svuota tutto",
     "size": "Taglia",
     "noLimit": "Nessun limite",
@@ -296,7 +296,7 @@
     "memoryBelowPeak": "Sotto il picco recente - con questa taglia l'App verrebbe terminata.",
     "cpu": "Limite di CPU",
     "cpuInfo": "Core CPU massimi. 0.5 = mezzo core, 2 = due core. Frazioni ammesse.",
-    "cpuBelowPeak": "Sotto il picco recente - {noun, select, database {il database} other {l'App}} verrebbe rallentata.",
+    "cpuBelowPeak": "Sotto il picco recente - {noun, select, database {il database verrebbe rallentato} other {l'App verrebbe rallentata}}.",
     "cores": "core",
     "advanced": {
       "title": "Limiti avanzati",
@@ -309,7 +309,7 @@
       "count": "numero",
       "score": "punteggio",
       "memoryReservation": "Memoria riservata",
-      "memoryReservationInfo": "Soglia minima morbida di RAM che lo scheduler cerca di tenere libera per questa App sotto contesa. Deve essere ≤ il limite di memoria.",
+      "memoryReservationInfo": "Soglia minima non vincolante di RAM che lo scheduler cerca di riservare a questa App quando le risorse sono contese. Deve essere ≤ il limite di memoria.",
       "swap": "Limite di swap",
       "swapInfo": "Tetto totale di memoria + swap. Richiede un limite di memoria, e deve essere ≥ a esso (la differenza è lo swap che l'App può usare).",
       "cpuShares": "Quote CPU",
@@ -342,7 +342,7 @@
     "confirm": "Trasferisci App",
     "success": "App trasferita",
     "loadFailed": "Impossibile caricare i team che possono ricevere questa App. Chiudi e riprova.",
-    "noTargets": "Non fai parte di un altro team che possa ricevere questa App. Un team di destinazione ti vuole come membro con il permesso di fare il deploy.",
+    "noTargets": "Non fai parte di un altro team che possa ricevere questa App. Devi essere membro del team di destinazione con il permesso di fare il deploy.",
     "destinationInfo": "Solo i team di cui fai parte, e in cui puoi fare il deploy, possono ricevere un'App.",
     "destination": "Team di destinazione",
     "pickTeam": "Scegli un team",
@@ -369,7 +369,7 @@
     },
     "started": "Ricostruzione avviata",
     "title": "Ricostruisci da zero",
-    "description": "Volume, domini e dati restano intatti, e la versione attuale continua a servire finché la nuova build non è pronta.",
+    "description": "Volumi, domini e dati restano intatti, e la versione attuale continua a servire finché la nuova build non è pronta.",
     "starting": "Avvio della ricostruzione"
   }
 }

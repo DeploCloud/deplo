@@ -56,7 +56,7 @@
   },
   "trademarks": {
     "title": "Marchi",
-    "body": "I nomi e i loghi dei prodotti appartengono ai rispettivi proprietari. {brand} li mostra per identificare il software, il che non è un'affiliazione né un'approvazione."
+    "body": "I nomi e i loghi dei prodotti appartengono ai rispettivi proprietari. {brand} li mostra per identificare il software; ciò non implica alcuna affiliazione né approvazione."
   },
   "newMenu": {
     "new": "Nuovo",
@@ -73,11 +73,11 @@
   "storefront": {
     "stories": {
       "immich": "Le tue foto, senza abbonamento",
-      "uptimeKuma": "Sappi subito quando un sito va giù"
+      "uptimeKuma": "Scopri subito quando un sito va giù"
     },
     "collections": {
       "popular": {
-        "title": "I più scelti ora",
+        "title": "Le più scelte ora",
         "subtitle": "Quello che i team mettono sui propri server"
       },
       "light": {

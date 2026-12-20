@@ -23,7 +23,7 @@
   "restore": {
     "running": "C'è già un ripristino in corso per {kind, select, app {questa App} other {questo database}} - aspetta che finisca",
     "busy": "{kind, select, app {Questa App è occupata} other {Questo database è occupato}} con un deploy, uno spostamento o un'altra modifica - riprova quando finisce",
-    "neverDeployed": "Questa App non ha mai fatto un deploy sul suo server, quindi non c'è niente in cui ripristinare. Fai il deploy una volta, poi ripristina il backup sopra."
+    "neverDeployed": "Non è mai stato fatto un deploy di questa App sul suo server, quindi non c'è nulla su cui ripristinare. Fai il deploy una volta, poi ripristina il backup."
   },
   "artifact": {
     "empty": "Il file è vuoto.",

@@ -22,12 +22,14 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Italiano message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
+- In ICU plurals, keep articulated prepositions inside the branches (`{count, plural, one {sull'App} other {su tutte le # App}}`, never `su {..., one {l'App}}`) and omit `#` after a singular definite article (`one {il file}`, never `one {il # file}`).
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
+- Literal English calques: use **copre / accede a** instead of _raggiunge / arriva a_ (for permissions and scope), **disattivo / attivo** instead of _spento / acceso_ (for toggles and features), **direttamente / sovrascrivendo** instead of _sul posto_ (for _in place_), and **offline / si riavvia** instead of _è giù / torna su_ (for _is down / comes back up_).
 
 ## Terms
 

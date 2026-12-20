@@ -30,13 +30,13 @@
     "empty": "Nessun server trovato"
   },
   "topApps": {
-    "title": "Che usano più {metric, select, cpu {CPU} network {rete} other {memoria}}",
+    "title": "Consumo maggiore di {metric, select, cpu {CPU} network {rete} other {memoria}}",
     "all": "{count, plural, one {L'unica App} other {Tutte le # App}}"
   },
   "services": {
     "title": "Servizi che usano più {metric, select, cpu {CPU} other {memoria}}",
     "states": {
-      "unhealthy": "non in salute",
+      "unhealthy": "non funzionante",
       "starting": "in avvio",
       "restarting": "in riavvio",
       "crashed": "andato in crash",
@@ -93,7 +93,7 @@
   "fleet": {
     "server": "Server",
     "agentOutdated": "Agente non aggiornato",
-    "dockerStatsTip": "Questo server campiona tramite docker stats, che gli costa più CPU. Di solito il prossimo aggiornamento di {brand} lo riporta indietro.",
+    "dockerStatsTip": "Questo server campiona tramite docker stats, che consuma più CPU. Di solito il prossimo aggiornamento di {brand} ripristina il metodo normale.",
     "dockerStatsLabel": "Campionamento tramite docker stats, la via più lenta",
     "cpuTrend": "Andamento CPU di {name}"
   },
@@ -102,7 +102,7 @@
     "unsupportedTitle": "In attesa di un aggiornamento del server",
     "unsupported": "Il server di {kind, select, app {questa App} other {questo database}} usa una versione vecchia che non riporta l'uso. {brand} lo aggiorna da solo, e questa scheda si riempie appena fatto.",
     "noMetricsTitle": "Ancora nessuna metrica",
-    "noMetrics": "Non è arrivato niente per {kind, select, app {questa App} other {questo database}}. Le metriche compaiono appena il suo server inizia a inviarle - se dura, controlla quel server nella pagina Server.",
+    "noMetrics": "Non è arrivato niente per {kind, select, app {questa App} other {questo database}}. Le metriche compaiono appena il suo server inizia a inviarle - se continua, controlla quel server nella pagina Server.",
     "collectingTitle": "Raccolta",
     "collecting": "In attesa della prima misurazione da questo server.",
     "notRunningTitle": "Non in esecuzione",
@@ -114,7 +114,7 @@
       "offline": "La macchina è spenta o ha perso internet. Accendila o ricollegala: torna da sola.",
       "disk": "Un admin apre il server, sceglie <strong>Disco</strong> e clicca <strong>Pulisci</strong>. Ancora pieno? Rimuovi i dati che non ti servono più, o ingrandisci il disco.",
       "memory": "Apri il server e scegli <strong>Memoria</strong> per trovare l'App. Dalle un limite di memoria, spostala su un altro server o aggiungi memoria.",
-      "cpu": "Una build lo tiene occupato per un minuto. Se dura, apri il server e scegli <strong>CPU</strong> per trovare l'App, poi limitala o spostala."
+      "cpu": "Una build lo tiene occupato per un minuto. Se continua, apri il server e scegli <strong>CPU</strong> per trovare l'App, poi limitala o spostala."
     },
     "problems": {
       "offline": "{name} è offline",
@@ -203,7 +203,7 @@
     "attachDisabled": "Non c'è niente in esecuzione, quindi nessun processo a cui collegarsi.",
     "gate": {
       "title": "Aprire la console?",
-      "description": "Un terminale dal vivo dentro l'App o il database in esecuzione. <strong>I comandi hanno effetto davvero.</strong>",
+      "description": "Un terminale interattivo dentro l'App o il database in esecuzione. <strong>I comandi hanno effetto davvero.</strong>",
       "leave": "Esci dalla pagina",
       "understand": "Ho capito"
     }

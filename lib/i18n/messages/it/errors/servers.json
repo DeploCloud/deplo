@@ -21,7 +21,7 @@
     "destinations": "Prima rimuovi le destinazioni dei backup su questo server, che puntano ancora qui: {names}{more, plural, =0 {} one { e un'altra} other { e altre #}}. La finestra Rimuovi server nella pagina di questo server le elenca e le rimuove una per una.",
     "gone": "{kind, select, app {Quell'App non è più} database {Quel database non è più} other {Quella destinazione non è più}} su questo server.",
     "deploHost": "{server} è l'host su cui gira {brand} - non si può rimuovere, perché taglierebbe fuori questa dashboard dal suo stesso server.",
-    "failed": "Impossibile rimuovere {server} (la sua fiducia è stata ripristinata): {error}",
+    "failed": "Impossibile rimuovere {server} (l'attendibilità del server è stata ripristinata): {error}",
     "notMigrationSource": "{server} è un server della tua flotta, non un'origine della migrazione. Rimuovilo dalla sua pagina se vuoi eliminarlo.",
     "stranded": "{names}{more, plural, =0 {} one { e un'altra} other { e altre #}} {count, plural, one {era in spostamento} other {erano in spostamento}} da {server}: i dati sono ancora su quel server e {brand} ha appena dimenticato dove. Copiali altrove prima di disinstallare con --purge-data."
   },
@@ -93,5 +93,5 @@
     "timedOut": "Questo server non ha risposto in tempo - potrebbe essere sovraccarico o irraggiungibile.",
     "offline": "Questo server è offline. Verifica che la macchina sia accesa e connessa a internet."
   },
-  "readinessMigrationSource": "{server} è un'origine della migrazione - lì non si fa il deploy di nulla, quindi non c'è nessuna prontezza da verificare."
+  "readinessMigrationSource": "{server} è un'origine della migrazione - lì non si fa il deploy di nulla, quindi non c'è nessuno stato di disponibilità da verificare."
 }
