@@ -43,10 +43,22 @@ test("each card waits one 30ms beat more, up to the 9th", () => {
   assert.equal(delay(40), 0.24);
 });
 
-test("the cards replacing a skeleton skip the growth it already did", () => {
+test("the cards replacing a skeleton pick up where it was, whichever way it moved", () => {
   assert.equal(cardArrival("swap", 2, 100).transition.delay, -0.04);
   assert.equal(cardArrival("swap", 2).transition.delay, 0.06);
-  assert.equal(cardArrival("forward", 2, 100).transition.delay, 0.06);
+  assert.equal(cardArrival("forward", 2, 100).transition.delay, -0.04);
+  assert.equal(cardArrival("back", 0, 50).transition.delay, -0.05);
+});
+
+test("a skeleton that already finished leaves its cards nothing to play", () => {
+  const over = (slide: "swap" | "forward", skipMs: number) => {
+    const { delay, duration } = cardArrival(slide, 8, skipMs).transition;
+    return delay + duration <= 0;
+  };
+  assert.equal(over("swap", 740), true);
+  assert.equal(over("swap", 700), false);
+  assert.equal(over("forward", 560), true);
+  assert.equal(over("forward", Infinity), true);
 });
 
 test("leaving cards head back the way you came", () => {

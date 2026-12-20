@@ -23,9 +23,10 @@ const LAST_BEAT = 8;
 const SHIFT = 24;
 const CARDS = ".deplo-cards > *";
 
-/** Where the nth card of a grid starts and how it gets home: one 30ms beat apart, up to the 9th. */
+/** Where the nth card of a grid starts and how it gets home: one 30ms beat apart, up to the 9th.
+ * `skipMs` is how far a skeleton already took it, so the card picks up there. */
 export function cardArrival(slide: CardsSlide, i: number, skipMs = 0) {
-  const wait = Math.min(i, LAST_BEAT) * BEAT_MS;
+  const wait = Math.min(i, LAST_BEAT) * BEAT_MS - skipMs;
   // A scale alone on the slide's curve is over in ~80ms, before the eye sees it.
   if (slide === "swap")
     return {
@@ -33,7 +34,7 @@ export function cardArrival(slide: CardsSlide, i: number, skipMs = 0) {
       transition: {
         duration: 0.5,
         ease: [0.33, 1, 0.68, 1] as const,
-        delay: (wait - skipMs) / 1000,
+        delay: wait / 1000,
       } satisfies Transition,
     };
   return {
@@ -64,6 +65,7 @@ function arrive(root: Element, slide: CardsSlide, skipMs: number) {
     Array.from(grid.children as HTMLCollectionOf<HTMLElement>).forEach(
       (card, i) => {
         const { from, transition } = cardArrival(slide, i, skipMs);
+        if (transition.delay + transition.duration <= 0) return;
         void animate(
           card,
           {
@@ -77,11 +79,14 @@ function arrive(root: Element, slide: CardsSlide, skipMs: number) {
     );
 }
 
+let departed: { to: Direction; at: number } | null = null;
+
 /** Sends `targets` off, toward where you came from. */
 export function leaveCards(
   targets: HTMLElement[],
   to: Direction,
 ): Promise<void> {
+  departed = { to, at: performance.now() };
   const { to: end, transition } = cardsDeparture(to);
   return animate(targets, end, transition).then(() => undefined);
 }
@@ -111,27 +116,43 @@ export function useCardsSlide<T extends HTMLElement>(
 }
 
 let lastOverview: SlideAt | null = null;
-let skeletonAt = 0;
+let skeleton: { slide: CardsSlide; at: number } | null = null;
 const noSubscribe = () => () => {};
 
-// A skeleton the server drew is gone before hydration, so only a client-drawn one grows in.
-export function useSkeletonSlide(): CardsSlide | undefined {
-  const drawn = React.useSyncExternalStore(
+/** True when this component came in the server's HTML: it is already on screen, so it never grows in. */
+export function useServerDrawn(): boolean {
+  const hydrating = React.useSyncExternalStore(
     noSubscribe,
-    () => true,
     () => false,
+    () => true,
   );
-  React.useLayoutEffect(() => {
-    skeletonAt = performance.now();
-    return () => void (skeletonAt = 0);
-  }, []);
-  return drawn ? "swap" : undefined;
+  return React.useState(hydrating)[0];
 }
 
-// Ms the skeleton being replaced already grew, so its cards pick that up instead of starting over
-// (a useState initializer: it has to read the skeleton before the commit removes it).
-export function skeletonHandoff(): number {
-  return skeletonAt ? Math.round(performance.now() - skeletonAt) : 0;
+// A skeleton plays the arrival its page will have: the way the old cards just left, or growing in.
+export function useSkeletonSlide(): CardsSlide | undefined {
+  const fromServer = useServerDrawn();
+  const [slide] = React.useState<CardsSlide>(() =>
+    departed && performance.now() - departed.at < 1000 ? departed.to : "swap",
+  );
+  React.useLayoutEffect(() => {
+    skeleton = { slide, at: fromServer ? -Infinity : performance.now() };
+    return () => void (skeleton = null);
+  }, [slide, fromServer]);
+  return fromServer ? undefined : slide;
+}
+
+/** The arrival the skeleton being replaced started and how far it got, so the cards finish it
+ * (a useState initializer: the commit removes the skeleton). */
+export function skeletonHandoff(): {
+  slide: CardsSlide;
+  skipMs: number;
+} | null {
+  if (!skeleton) return null;
+  return {
+    slide: skeleton.slide,
+    skipMs: Math.round(performance.now() - skeleton.at),
+  };
 }
 
 // The Overview grid remounts on every path change, so where it came from has to outlive it.

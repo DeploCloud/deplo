@@ -9,6 +9,7 @@ import {
   skeletonHandoff,
   useCardsSlide,
   useOverviewSlide,
+  useServerDrawn,
 } from "@/components/shared/cards-slide";
 import { usePathname } from "@/lib/nav";
 import { useOverviewAppStates } from "./overview-runtime";
@@ -45,13 +46,18 @@ export function AppsGrid(props: AppsGridProps) {
     onRestored: unhide,
   };
   const open = props.openFolder ?? props.openProject;
-  const slide = useOverviewSlide({
+  const own = useOverviewSlide({
     page: usePathname(),
     key: open?.id ?? "",
     depth: open ? props.folderPath.length : 0,
   });
+  const fromServer = useServerDrawn();
   const [handoff] = React.useState(skeletonHandoff);
-  const { ref, still } = useCardsSlide<HTMLDivElement>(slide, "", handoff);
+  const { ref, still } = useCardsSlide<HTMLDivElement>(
+    fromServer ? undefined : (handoff?.slide ?? own),
+    "",
+    handoff?.skipMs ?? 0,
+  );
   const search = useSearchParams().toString();
   const left = React.useRef(false);
 

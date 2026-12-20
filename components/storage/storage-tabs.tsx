@@ -8,6 +8,7 @@ import {
   leaveCards,
   skeletonHandoff,
   useCardsSlide,
+  useServerDrawn,
   type CardsSlide,
 } from "@/components/shared/cards-slide";
 import { usePathname } from "@/lib/nav";
@@ -38,17 +39,19 @@ export function StorageTabs({
     key: active,
     depth: TABS.indexOf(active),
   };
+  const fromServer = useServerDrawn();
+  const [handoff] = React.useState(skeletonHandoff);
   const [prev, setPrev] = React.useState(at);
   const [slide, setSlide] = React.useState<CardsSlide | undefined>(
-    skeleton ? undefined : "swap",
+    skeleton || fromServer ? undefined : (handoff?.slide ?? "swap"),
   );
-  const [handoff, setHandoff] = React.useState(skeletonHandoff);
+  const [skipMs, setSkipMs] = React.useState(handoff?.skipMs ?? 0);
   if (prev.page !== at.page || prev.key !== at.key) {
     setPrev(at);
     setSlide(cardsSlide(prev, at));
-    setHandoff(0);
+    setSkipMs(0);
   }
-  const { ref, still } = useCardsSlide<HTMLDivElement>(slide, active, handoff);
+  const { ref, still } = useCardsSlide<HTMLDivElement>(slide, active, skipMs);
   const pick = React.useRef(0);
 
   // The open panel slides out toward where you came from before the next one comes in.
