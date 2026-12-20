@@ -166,6 +166,13 @@ export async function hostCall(
           "not supported yet",
           `${action} is not supported yet.`,
         );
+      // Until the writes alone land (EXT-29), a write needs the person of a click.
+      if (write && ctx.run.userId === null)
+        return refusal(
+          "UNAVAILABLE",
+          "writes without a person are not available yet",
+          `${action} without a person is not available yet.`,
+        );
       const p = schema.safeParse(input);
       if (!p.success)
         return refusal(

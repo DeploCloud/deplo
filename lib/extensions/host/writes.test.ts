@@ -286,12 +286,27 @@ test("what the person cannot reach is NOT_FOUND, and an input off the MCP shape 
   );
 });
 
-test("alone, a write stays refused", async () => {
+test("alone, a write is UNAVAILABLE and its decision row says why", async () => {
   const r = await call(
     "folders.create",
     { teamId: TEAM_A, name: "Cron" },
     "alone",
   );
-  assert.deepEqual([r.ok, r.code], [false, "FORBIDDEN"]);
+  assert.deepEqual([r.ok, r.code], [false, "UNAVAILABLE"]);
   assert.equal((await db.select().from(folders)).length, 0);
+  const rows = await db
+    .select({
+      decision: extensionDecisions.decision,
+      reason: extensionDecisions.reason,
+    })
+    .from(extensionDecisions)
+    .where(eq(extensionDecisions.action, "folders.create"));
+  assert.deepEqual(rows, [
+    {
+      decision: "deny",
+      reason: "writes without a person are not available yet",
+    },
+  ]);
+  // A read alone still runs.
+  assert.ok((await call("apps.list", { teamId: TEAM_A }, "alone")).ok);
 });
