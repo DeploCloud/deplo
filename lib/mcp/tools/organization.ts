@@ -335,7 +335,7 @@ export const STRUCTURE: McpToolDef[] = [
     name: "delete_environment",
     title: "Delete an environment",
     description:
-      "Delete a project's environment and everything deployed in it. The default environment cannot be deleted.",
+      "Delete a project's environment. Its apps and databases move to the project's default environment; nothing is deleted with it. The default environment cannot be deleted.",
     group: "Organization",
     requires: "manage_environments",
     destructive: true,
@@ -460,7 +460,7 @@ export const STRUCTURE: McpToolDef[] = [
     name: "set_folder_access",
     title: "Share a folder or change someone's access",
     description:
-      "Give a member access to a folder with exactly these capabilities, replacing what they had. Pass an empty list to remove them.",
+      "Share a folder with a member, exactly these capabilities (capped by yours); an empty list removes them. Only the folder's owner, a member with manage_team or an instance admin may; a token also needs organize_folders.",
     group: "Organization",
     requires: "organize_folders",
     idempotent: true,
