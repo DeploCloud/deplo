@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, desc, eq, ne } from "drizzle-orm";
 
-import { getDb } from "../db/client";
+import { getDb, type DbTx } from "../db/client";
 import { extensionInstallations } from "../db/schema/control-plane/extensions";
 import { newId, nowIso } from "../ids";
 import { userError } from "../i18n/user-error";
@@ -67,6 +67,28 @@ export async function registerInstallation(input: {
       .returning();
     return row;
   });
+}
+
+/** Moves a live installation to a new manifest, in the caller's transaction once it checked the instance admin; refused when another update got there first. */
+export async function switchInstallationVersion(
+  tx: DbTx,
+  from: Pick<ExtensionInstallation, "id" | "version">,
+  manifest: unknown,
+  verified: boolean,
+): Promise<void> {
+  const { version } = manifestHead(manifest);
+  const done = await tx
+    .update(extensionInstallations)
+    .set({ version, manifest, verified })
+    .where(
+      and(
+        eq(extensionInstallations.id, from.id),
+        eq(extensionInstallations.version, from.version),
+        ne(extensionInstallations.status, "removed"),
+      ),
+    )
+    .returning({ id: extensionInstallations.id });
+  if (done.length === 0) throw userError("instance.extensions.notFound");
 }
 
 /** Every installation, newest first; removed ones only when asked. */

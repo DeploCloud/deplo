@@ -1,15 +1,27 @@
 "use client";
 
+import * as React from "react";
 import { useTranslations } from "next-intl";
+import { Users } from "lucide-react";
 
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { useLastShown } from "@/components/shared/use-last-shown";
-import type { StagedPackage } from "@/lib/data/extension-packages";
+import type {
+  StagedPackage,
+  StagedUserPermission,
+} from "@/lib/data/extension-packages";
+import { isDestination } from "@/lib/extensions/plain";
 import { ROLE_DEFAULTS } from "@/lib/membership-shared";
 import type { ActionResult } from "@/lib/result";
+import {
+  DetailsToggle,
+  PermissionRows,
+  PlainList,
+  PlainRow,
+} from "./plain-permissions";
 
-/** One confirm grants the whole manifest; the names shown are the manifest's own. */
+/** One confirm grants the whole manifest, said in plain sentences; "Show details" opens the exact names. */
 export function InstallDialog({
   staged,
   onClose,
@@ -21,10 +33,11 @@ export function InstallDialog({
 }) {
   const t = useTranslations("platform.extensions");
   const ti = useTranslations("platform.extensions.install");
-  const shown = useLastShown(staged);
+  const install = staged && !staged.update ? staged : null;
+  const shown = useLastShown(install);
   return (
     <ConfirmAction
-      open={staged !== null}
+      open={install !== null}
       onOpenChange={(v) => !v && onClose()}
       variant="default"
       title={shown ? ti("title", { name: shown.name }) : ""}
@@ -43,6 +56,8 @@ export function InstallDialog({
 
 export function InstallDetails({ staged }: { staged: StagedPackage }) {
   const ti = useTranslations("platform.extensions.install");
+  const [details, setDetails] = React.useState(false);
+  const can = staged.permissions.filter((p) => !isDestination(p));
   return (
     <div className="space-y-4">
       {!staged.verified && (
@@ -51,17 +66,41 @@ export function InstallDetails({ staged }: { staged: StagedPackage }) {
         </WarningNotice>
       )}
       <div className="space-y-2">
-        <p className="text-sm font-medium">{ti("permissions")}</p>
-        {staged.permissions.length === 0 ? (
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-sm font-medium">{ti("permissions")}</p>
+          <DetailsToggle
+            open={details}
+            onToggle={() => setDetails((d) => !d)}
+          />
+        </div>
+        {can.length === 0 ? (
           <p className="text-sm text-muted-foreground">{ti("noPermissions")}</p>
         ) : (
-          <ul className="divide-y divide-border rounded-lg border border-border">
-            {staged.permissions.map((p) => (
-              <li key={p} className="px-3 py-2 font-mono text-xs break-all">
-                {p}
-              </li>
-            ))}
-          </ul>
+          <PlainList>
+            <PermissionRows
+              permissions={can}
+              settingLabels={staged.settingLabels}
+              destinations={false}
+              details={details}
+            />
+          </PlainList>
+        )}
+      </div>
+      <div className="space-y-2">
+        <p className="text-sm font-medium">{ti("destinations")}</p>
+        {can.length === staged.permissions.length ? (
+          <p className="text-sm text-muted-foreground">
+            {ti("noDestinations")}
+          </p>
+        ) : (
+          <PlainList>
+            <PermissionRows
+              permissions={staged.permissions}
+              settingLabels={staged.settingLabels}
+              destinations
+              details={details}
+            />
+          </PlainList>
         )}
       </div>
       {staged.userPermissions.length > 0 && (
@@ -72,32 +111,55 @@ export function InstallDetails({ staged }: { staged: StagedPackage }) {
               {ti("functionsHint")}
             </p>
           </div>
-          <ul className="divide-y divide-border rounded-lg border border-border">
+          <PlainList>
             {staged.userPermissions.map((p) => (
-              <li key={p.name} className="space-y-1 px-3 py-2">
-                <p className="text-sm text-balance">{p.label}</p>
-                <p className="text-xs text-muted-foreground">
-                  <span className="inline-block">
-                    {ti(`reach.${p.reach}`)}
-                    {" ·"}
-                  </span>{" "}
-                  <span className="inline-block">
-                    {p.reach === "instance"
-                      ? ti("adminsOnly")
-                      : p.roles.length
-                        ? ti("givenTo", {
-                            roles: p.roles
-                              .map((r) => ROLE_DEFAULTS[r].name)
-                              .join(", "),
-                          })
-                        : ti("givenToNone")}
-                  </span>
-                </p>
-              </li>
+              <UserPermissionRow key={p.name} p={p} details={details} />
             ))}
-          </ul>
+          </PlainList>
         </div>
       )}
     </div>
+  );
+}
+
+/** A function permission: its label, where it reaches and which built-in roles get it. */
+export function UserPermissionRow({
+  p,
+  details,
+  removed = false,
+}: {
+  p: StagedUserPermission;
+  details: boolean;
+  removed?: boolean;
+}) {
+  const ti = useTranslations("platform.extensions.install");
+  const tu = useTranslations("platform.extensions.update");
+  return (
+    <PlainRow icon={Users} details={details} detail={p.name}>
+      <span className="block">{p.label}</span>
+      <span className="block text-xs text-muted-foreground">
+        {removed ? (
+          tu("takenFromAll")
+        ) : (
+          <>
+            <span className="inline-block">
+              {ti(`reach.${p.reach}`)}
+              {" ·"}
+            </span>{" "}
+            <span className="inline-block">
+              {p.reach === "instance"
+                ? ti("adminsOnly")
+                : p.roles.length
+                  ? ti("givenTo", {
+                      roles: p.roles
+                        .map((r) => ROLE_DEFAULTS[r].name)
+                        .join(", "),
+                    })
+                  : ti("givenToNone")}
+            </span>
+          </>
+        )}
+      </span>
+    </PlainRow>
   );
 }

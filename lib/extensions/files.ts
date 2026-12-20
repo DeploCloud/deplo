@@ -44,12 +44,24 @@ export async function unpackInto(
       await writeFile(file, bytes);
     }
     await writeFile(join(tmp, PACKAGE_FILE), zip);
-    await rm(target, { recursive: true, force: true });
-    await rename(tmp, target);
   } catch (e) {
     await rm(tmp, { recursive: true, force: true }).catch(() => {});
     throw e;
   }
+  // The files already there move aside first, and come back if the new ones cannot take their place.
+  const old = `${tmp}-old`;
+  const had = await rename(target, old).then(
+    () => true,
+    () => false,
+  );
+  try {
+    await rename(tmp, target);
+  } catch (e) {
+    if (had) await rename(old, target).catch(() => {});
+    await rm(tmp, { recursive: true, force: true }).catch(() => {});
+    throw e;
+  }
+  if (had) await rm(old, { recursive: true, force: true }).catch(() => {});
 }
 
 /** A Deplo move puts an installation's files back from its package; one already whole is left alone. */

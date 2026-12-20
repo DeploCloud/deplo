@@ -174,6 +174,8 @@ test("a good package is staged, unverified, and described from its manifest", as
       verified: false,
       permissions: ["apps.list", "storage.write"],
       userPermissions: [],
+      settingLabels: {},
+      update: null,
     },
   );
   assert.ok(
@@ -209,13 +211,14 @@ test("install unpacks the package, lists it, and records it in Activity", async 
   );
 });
 
-test("a second upload of an installed slug is refused by name", async () => {
+test("a second upload of an installed slug in the same version is refused by name", async () => {
   await asAdmin(async () => installExtension((await staged()).stagedId));
   const res = await upload(good);
   assert.equal(res.status, 409);
   assert.deepEqual(await res.json(), {
     check: "manifest",
-    message: "Uptime is already installed: uninstall it first.",
+    message:
+      "Uptime 1.0.0 is installed, and 1.0.0 is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
   });
 });
 

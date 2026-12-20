@@ -11,7 +11,8 @@
     "extensionFailed": "A extensão {name} parou com um erro: {error}",
     "extensionPaused": "A extensão {name} foi pausada após erros repetidos",
     "extensionResumed": "A extensão {name} foi religada",
-    "extensionDataDeleted": "Os dados da extensão {name} foram excluídos"
+    "extensionDataDeleted": "Os dados da extensão {name} foram excluídos",
+    "extensionUpdated": "Atualizou a extensão {name} da {from} para a {version}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domínio movido} other {# domínios movidos}} para a porta {port}",

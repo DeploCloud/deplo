@@ -5781,6 +5781,11 @@ type Mutation {
   """
   updateEmail(currentPassword: String!, email: String!): Boolean
 
+  """
+  Experimental: Update an installed extension to a higher version staged by POST /api/extensions/packages, checked again from disk. Nothing changes until it all succeeds.
+  """
+  updateExtension(stagedId: String!): Extension
+
   """Experimental: Rename a git connection or rotate its token."""
   updateGitConnection(id: ID!, input: UpdateGitConnectionInput!): GitConnection
 

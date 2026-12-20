@@ -4,6 +4,7 @@ import {
   listExtensions,
   resumeExtension,
   uninstallExtension,
+  updateExtension,
   type InstalledExtension,
 } from "@/lib/data/extension-packages";
 import {
@@ -119,6 +120,14 @@ builder.mutationFields((t) => ({
       "Experimental: Install a package staged by POST /api/extensions/packages, checked again from disk. A staged package expires after an hour.",
     args: { stagedId: t.arg.string({ required: true }) },
     resolve: (_r, { stagedId }) => installExtension(stagedId),
+  }),
+  updateExtension: t.field({
+    type: ExtensionRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: Update an installed extension to a higher version staged by POST /api/extensions/packages, checked again from disk. Nothing changes until it all succeeds.",
+    args: { stagedId: t.arg.string({ required: true }) },
+    resolve: (_r, { stagedId }) => updateExtension(stagedId),
   }),
   resumeExtension: t.field({
     type: ExtensionRef,

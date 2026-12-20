@@ -11,6 +11,7 @@ import {
 import { join } from "node:path";
 
 import {
+  compareSemver,
   type DbSchema,
   type Manifest,
   parseDbSchema,
@@ -41,30 +42,37 @@ import {
   judgeStorageDrop,
   judgeStorageSchema,
 } from "../extensions/judge";
+import {
+  diffManifests,
+  stagedUserPermission,
+  type ManifestDiff,
+  type StagedUserPermission,
+} from "../extensions/manifest-diff";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
 import { newId } from "../ids";
 import { requireInstanceAdmin } from "../membership";
-import { BUILTIN_ROLE_KEYS } from "../membership-shared";
-import type { Role } from "../types/identity";
 import { DEPLO_VERSION } from "../version";
 import { recordActivity } from "./activity";
 import {
   listInstallations,
   registerInstallation,
   removeInstallation,
+  switchInstallationVersion,
   type ExtensionInstallation,
 } from "./extension-installations";
 import { requireExperimentalFeature } from "./experimental-features/settings";
 import {
   grantExtensionDefaults,
   revokeExtensionPermissions,
+  updateExtensionGrants,
 } from "./roles/extension-grants";
 import { dropStorage, storageSizes } from "./extension-storage/removed";
 import {
   applyStorage,
   storageChanges,
+  storageDiff,
   storageSchema,
 } from "./extension-storage/schema";
 
@@ -84,15 +92,19 @@ export interface StagedPackage extends ExtensionSummary {
   permissions: string[];
   // Its function permissions, and which built-in roles the install gives each one to.
   userPermissions: StagedUserPermission[];
+  // The label of each url setting a `net.fetch.configurable` destination names.
+  settingLabels: Record<string, string>;
+  // Set when its slug is installed in a lower version: the upload is an update.
+  update: StagedUpdate | null;
 }
 
-export interface StagedUserPermission {
-  name: string;
-  label: string;
-  reach: "resource" | "team" | "instance";
-  // Empty for instance reach: nobody is given it, only an instance admin uses it.
-  roles: Role[];
+export interface StagedUpdate {
+  installationId: string;
+  fromVersion: string;
+  diff: ManifestDiff;
 }
+
+export type { StagedUserPermission };
 
 export interface InstalledExtension extends ExtensionSummary {
   id: string;
@@ -142,10 +154,23 @@ const usesStorage = (m: Manifest, declared: DbSchema | null) =>
   declared !== null ||
   m.permissions.some((p) => p === "storage.read" || p === "storage.write");
 
-const storageRefused = (m: Manifest, changes: string[]): UserError =>
-  userError("instance.extensions.storageChanged", {
+const storageRefused = (
+  m: Manifest,
+  changes: string[],
+  update = false,
+): UserError =>
+  userError(
+    update
+      ? "instance.extensions.updateStorageChanged"
+      : "instance.extensions.storageChanged",
+    { name: m.name, version: m.version, changes: changes.join("; ") },
+  );
+
+const notNewer = (m: Manifest, installed: string): UserError =>
+  userError("instance.extensions.notNewer", {
     name: m.name,
-    changes: changes.join("; "),
+    version: m.version,
+    installed,
   });
 
 // The Judge logs the DDL before it runs, and refuses it when it would drop or change kept data.
@@ -154,21 +179,29 @@ async function judgeDdl(
   m: Manifest,
   schema: string,
   declared: DbSchema | null,
+  mainAction: "install" | "update" = "install",
 ): Promise<Decision> {
   let changes: string[] = [];
   try {
-    return await judgeStorageSchema(installationId, schema, async () => {
-      changes = await storageChanges(getDb(), schema, declared);
-      return changes.length
-        ? {
-            code: "CONFLICT",
-            reason: `kept data would change: ${changes.join("; ")}`,
-            message: "The data kept from an earlier install would change.",
-          }
-        : null;
-    });
+    return await judgeStorageSchema(
+      installationId,
+      schema,
+      async () => {
+        changes = await storageChanges(getDb(), schema, declared);
+        return changes.length
+          ? {
+              code: "CONFLICT",
+              reason: `kept data would change: ${changes.join("; ")}`,
+              message: "The data kept from an earlier install would change.",
+            }
+          : null;
+      },
+      mainAction,
+    );
   } catch (e) {
-    throw changes.length ? storageRefused(m, changes) : e;
+    throw changes.length
+      ? storageRefused(m, changes, mainAction === "update")
+      : e;
   }
 }
 
@@ -191,7 +224,7 @@ async function sweepStaged(): Promise<void> {
   );
 }
 
-/** Runs the install checks on an uploaded .depx and keeps it for an hour, until installed. */
+/** Runs the install checks on an uploaded .depx and keeps it for an hour, until installed or updated to. */
 export async function stageExtensionPackage(
   zip: Uint8Array,
 ): Promise<StageResult> {
@@ -201,25 +234,26 @@ export async function stageExtensionPackage(
   if (!checked.ok)
     return { ok: false, check: checked.check, message: checked.message };
   const m = checked.manifest;
-  if (await liveWithSlug(m.slug))
+  const live = await liveWithSlug(m.slug);
+  // Only a higher version updates: going back is an uninstall, which keeps the data.
+  if (live && compareSemver(m.version, live.version) <= 0)
     return {
       ok: false,
       check: "manifest",
-      message: userError("instance.extensions.installed", { name: m.name })
-        .localized,
+      message: notNewer(m, live.version).localized,
       conflict: true,
     };
-  // Data kept from an earlier install only grows: a package that would drop or change it is refused.
-  const changes = await storageChanges(
+  // Kept data only grows: a package that would drop or change it is refused.
+  const db = await storageDiff(
     getDb(),
     storageSchema(m.slug),
     declaredTables(checked.contents),
   );
-  if (changes.length)
+  if (db.errors.length)
     return {
       ok: false,
       check: "manifest",
-      message: storageRefused(m, changes).localized,
+      message: storageRefused(m, db.errors, !!live).localized,
     };
   const stagedId = newId("stg");
   const dir = join(stagedRoot(), stagedId);
@@ -231,15 +265,17 @@ export async function stageExtensionPackage(
       stagedId,
       ...summaryOf(m, checked.verified),
       permissions: [...m.permissions],
-      userPermissions: (m.user_permissions ?? []).map((u) => ({
-        name: u.name,
-        label: u.label,
-        reach: u.reach,
-        roles:
-          u.reach === "instance"
-            ? []
-            : BUILTIN_ROLE_KEYS.filter((key) => u.defaults[key]),
-      })),
+      userPermissions: (m.user_permissions ?? []).map(stagedUserPermission),
+      settingLabels: Object.fromEntries(
+        Object.entries(m.settings ?? {}).map(([k, v]) => [k, v.label]),
+      ),
+      update: live
+        ? {
+            installationId: live.id,
+            fromVersion: live.version,
+            diff: diffManifests(live.manifest as Manifest, m, db),
+          }
+        : null,
     },
   };
 }
@@ -332,6 +368,54 @@ export async function installExtension(
     user?.name ?? "",
   );
   return (await withHealth([row]))[0];
+}
+
+/** Switches an installed extension to a staged higher version, checked again from disk; nothing changes until it all succeeds. */
+export async function updateExtension(
+  stagedId: string,
+): Promise<InstalledExtension> {
+  await requireExtensions();
+  const zip = await readStaged(stagedId);
+  const checked = check(zip);
+  if (!checked.ok) throw new Error(checked.message);
+  const m = checked.manifest;
+  const live = await liveWithSlug(m.slug);
+  if (!live) throw userError("instance.extensions.notFound");
+  if (compareSemver(m.version, live.version) <= 0)
+    throw notNewer(m, live.version);
+  const declared = declaredTables(checked.contents);
+  const schema = storageSchema(m.slug);
+  const decision = usesStorage(m, declared)
+    ? await judgeDdl(live.id, m, schema, declared, "update")
+    : null;
+  await getDb().transaction(async (tx) => {
+    const changes = decision
+      ? await executeOwn(decision, (slug) =>
+          applyStorage(tx, storageSchema(slug), declared),
+        )
+      : await storageChanges(tx, schema, declared);
+    if (changes.length) throw storageRefused(m, changes, true);
+    await switchInstallationVersion(tx, live, m, checked.verified);
+    await updateExtensionGrants(tx, live.manifest as Manifest, m);
+    // Last, so a failed write rolls the rest back; the worker reads these files on its next run.
+    await mkdir(extensionsDir(), { recursive: true });
+    await unpackInto(installationDir(live.id), zip, checked.contents);
+  });
+  await rm(stagedDir(stagedId)!, { recursive: true, force: true }).catch(
+    () => {},
+  );
+  const user = await getCurrentUser();
+  await recordActivity(
+    "instance",
+    activityText("instance.extensionUpdated", {
+      name: m.name,
+      from: live.version,
+      version: m.version,
+    }),
+    user?.name ?? "",
+  );
+  const [fresh] = (await listInstallations()).filter((r) => r.id === live.id);
+  return (await withHealth([fresh]))[0];
 }
 
 /** Every installed extension, newest first. */

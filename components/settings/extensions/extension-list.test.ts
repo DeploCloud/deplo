@@ -15,6 +15,7 @@ import {
   type UploadState,
 } from "./extension-list";
 import { InstallDetails } from "./install-dialog";
+import { UpdateDetails } from "./update-dialog";
 import { UninstallDataChoice } from "./uninstall-choice";
 
 const noop = () => {};
@@ -155,29 +156,110 @@ test("a refused upload names the check that failed", () => {
   );
 });
 
-test("the install confirm lists the manifest's exact permission names", () => {
+const flat = (html: string) =>
+  html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+test("the install confirm speaks plain sentences, sensitive first, with the exact names under details", () => {
   const staged: StagedPackage = {
     ...uptime,
     stagedId: "stg_1",
-    permissions: ["apps.list", "net.fetch: status.example.com"],
+    permissions: [
+      "apps.list",
+      "apps.read",
+      "apps.delete",
+      "net.fetch: status.example.com",
+    ],
     userPermissions: [],
+    settingLabels: {},
+    update: null,
   };
-  const out = renderToStaticMarkup(
-    withIntl(createElement(InstallDetails, { staged })),
+  const out = flat(
+    renderToStaticMarkup(withIntl(createElement(InstallDetails, { staged }))),
   );
   assert.match(out, /Unverified package/);
-  assert.match(out, />apps\.list</);
-  assert.match(out, />net\.fetch: status\.example\.com</);
-  const none = renderToStaticMarkup(
-    withIntl(
-      createElement(InstallDetails, {
-        staged: { ...staged, verified: true, permissions: [] },
-      }),
+  assert.match(
+    out,
+    /What it can do Show details Deletes apps Sensitive apps\.delete Reads your apps apps\.list, apps\.read/,
+  );
+  assert.match(
+    out,
+    /Where it connects Calls status\.example\.com net\.fetch: status\.example\.com/,
+  );
+  const none = flat(
+    renderToStaticMarkup(
+      withIntl(
+        createElement(InstallDetails, {
+          staged: { ...staged, verified: true, permissions: [] },
+        }),
+      ),
     ),
   );
   assert.match(none, /It asks for no permissions/);
+  assert.match(none, /It connects to nothing outside Deplo/);
   assert.doesNotMatch(none, /Unverified/);
   assert.doesNotMatch(none, /Who can use its functions/);
+});
+
+test("the update confirm shows both versions, what it adds and removes, and stops when it asks for more", () => {
+  const empty = {
+    permissions: [],
+    userPermissions: [],
+    functions: [],
+    schedules: [],
+    pages: [],
+    db: [],
+  };
+  const staged = (asksMore: boolean): StagedPackage => ({
+    ...uptime,
+    version: "1.1.0",
+    verified: true,
+    stagedId: "stg_2",
+    permissions: [],
+    userPermissions: [],
+    settingLabels: { target: "Report target" },
+    update: {
+      installationId: "ext_1",
+      fromVersion: "1.0.0",
+      diff: {
+        asksMore,
+        added: asksMore
+          ? {
+              ...empty,
+              permissions: ["net.fetch.configurable: target"],
+              functions: [{ name: "uptime.mute", permission: "view" }],
+              db: [{ kind: "column", table: "probes", column: "note" }],
+            }
+          : empty,
+        removed: asksMore ? { ...empty, permissions: ["apps.delete"] } : empty,
+      },
+    },
+  });
+  const more = flat(
+    renderToStaticMarkup(
+      withIntl(createElement(UpdateDetails, { staged: staged(true) })),
+    ),
+  );
+  assert.match(more, /It asks for more than before/);
+  assert.match(
+    more,
+    /Until you update, 1\.0\.0 stays installed and keeps running/,
+  );
+  assert.match(
+    more,
+    /What it adds Show details Calls the address set in “Report target” .* Function “uptime\.mute” view New field “note” in “probes”/,
+  );
+  assert.match(more, /What it removes Deletes apps/);
+  const same = flat(
+    renderToStaticMarkup(
+      withIntl(createElement(UpdateDetails, { staged: staged(false) })),
+    ),
+  );
+  assert.match(same, /It asks for nothing new/);
+  assert.match(
+    same,
+    /only its code changes\. Until you update, 1\.0\.0 stays installed/,
+  );
+  assert.doesNotMatch(same, /What it adds|What it removes/);
 });
 
 test("the install confirm shows each function permission with its reach and role defaults", () => {
@@ -185,6 +267,8 @@ test("the install confirm shows each function permission with its reach and role
     ...uptime,
     stagedId: "stg_1",
     permissions: [],
+    settingLabels: {},
+    update: null,
     userPermissions: [
       {
         name: "ext.uptime.add_check",
