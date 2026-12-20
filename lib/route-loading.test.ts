@@ -52,13 +52,19 @@ describe("route loading states", () => {
     assert.deepEqual(over, []);
   });
 
-  it("the Overview skeleton stops at six cards, whole rows of two or three", () => {
-    const src = readFileSync(
+  it("the Overview skeleton draws the cards the place had, six when it never saw it", () => {
+    const loading = readFileSync(
       path.join(ROOT, "(dashboard)/[team]/(overview)/loading.tsx"),
       "utf8",
     );
+    assert.match(loading, /<OverviewSkeleton\b/);
+    const src = readFileSync(
+      path.join(ROOT, "../components/apps/overview-skeleton.tsx"),
+      "utf8",
+    );
     assert.match(src, /<AppCardSkeleton\b/);
-    assert.match(src, /length: 6 \}/);
+    assert.match(src, /readOverviewShape\(/);
+    assert.match(src, /apps: 6, recent: 6/);
   });
 
   // A settings page without its own loading state would show none, or another page's.
