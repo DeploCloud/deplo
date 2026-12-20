@@ -70,7 +70,13 @@ export const probeDepx = (over: Record<string, unknown> = {}) =>
     {
       slug: "probe",
       name: "Probe",
-      permissions: [...READS, "apps.deploy", "cron", "storage.write"],
+      permissions: [
+        ...READS,
+        "apps.deploy",
+        "cron",
+        "storage.write",
+        "net.fetch: hooks.example.com",
+      ],
       actions: FUNCTIONS,
       schedules: [{ id: "tick", cron: "* * * * *" }],
       // Wall clock, host calls included: room for a hundred pglite reads.

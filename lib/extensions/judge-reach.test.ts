@@ -36,7 +36,8 @@ import { createRole, updateRole } from "../data/roles/role-editing";
 import { nowIso } from "../ids";
 import { packDepx } from "./depx-test-helpers";
 import { install } from "./host/host-test-helpers";
-import { judge, judgeClick, openRun } from "./judge";
+import type { Capability } from "../types/identity";
+import { ExtensionForbidden, judge, judgeClick, openRun } from "./judge";
 
 const DEV = "user_dev";
 const VIEWER = "user_viewer";
@@ -64,6 +65,7 @@ const depx = () =>
       "rch.db": { permission: DB, resource: { database: "databaseId" } },
       "rch.project": { permission: PROJ, resource: { project: "projectId" } },
       "rch.bare": BARE,
+      "rch.deploy": "deploy_apps",
     },
   });
 
@@ -135,11 +137,11 @@ const reason = async (userId: string, fn: string, input: unknown) =>
   (await click(userId, fn, input)).reason;
 
 /** DEV's role reaches only the project prc_in, with every function permission. */
-async function limitDev(): Promise<string> {
+async function limitDev(capabilities: Capability[] = ["view"]) {
   return runWithIdentity({ userId: USER_1, teamId: TEAM_A }, async () => {
     const role = await createRole({
       name: "Site dev",
-      capabilities: ["view"],
+      capabilities,
       extensionPermissions: [APP, DB, PROJ, BARE],
       scope: { projectIds: ["prc_in"] },
     });
@@ -179,6 +181,36 @@ test("a whole-team holder reaches every resource of the team, and none of anothe
   assert.equal(
     await reason(VIEWER, "rch.app", { appId: "app_in" }),
     "the person lacks the function's permission",
+  );
+});
+
+test("a function guarded by a project-scoped capability passes only a team-wide holder", async () => {
+  assert.equal(await reason(DEV, "rch.deploy", { appId: "app_in" }), null);
+  await limitDev(["view", "deploy_apps"]);
+  const run = await openRun({
+    installationId: installation,
+    trigger: "ui",
+    teamId: TEAM_A,
+    mainAction: "rch.deploy",
+    userId: DEV,
+  });
+  // Refused even on an app inside the role's projects: the capability is never matched to a resource.
+  await assert.rejects(
+    judgeClick(run, { appId: "app_in" }),
+    (e) => e instanceof ExtensionForbidden,
+  );
+  const [d] = await db
+    .select()
+    .from(extensionDecisions)
+    .where(eq(extensionDecisions.runId, run.id));
+  assert.deepEqual(
+    [d.action, d.userPermission, d.decision, d.reason],
+    [
+      "rch.deploy",
+      "deploy_apps",
+      "deny",
+      "the person's role reaches only part of the team",
+    ],
   );
 });
 

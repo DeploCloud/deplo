@@ -143,6 +143,39 @@ test("an extension-only permission passes without a team, but gives no badge", a
   assert.throws(() => execute(d, () => null), /no Deplo action/);
 });
 
+test("a fetch passes only to the exact host the manifest declares", async () => {
+  const run = await alone();
+  const d = await judge(run, {
+    action: "net.fetch",
+    teamId: null,
+    target: "https://hooks.slack.com/services/T0/B0",
+  });
+  assert.equal(
+    executeOwn(d, (slug) => slug),
+    "uptime",
+  );
+  for (const target of [
+    "https://evil.example/",
+    "https://api.hooks.slack.com/",
+    "https://hooks.slack.com.evil.example/",
+    "https://hooks.slack.com:8443/",
+    "not a url",
+    undefined,
+  ])
+    await assert.rejects(
+      judge(run, { action: "net.fetch", teamId: null, target }),
+      forbidden,
+      String(target),
+    );
+  assert.deepEqual(
+    (await decisions()).map((r) => [r.action, r.decision, r.reason]),
+    [
+      ["net.fetch", "allow", null],
+      ...Array(6).fill(["net.fetch", "deny", "not declared in the manifest"]),
+    ],
+  );
+});
+
 test("instance actions and team actions without a team are refused", async () => {
   const run = await alone();
   await assert.rejects(
