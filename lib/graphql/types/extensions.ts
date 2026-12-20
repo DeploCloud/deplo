@@ -71,6 +71,11 @@ const ExtensionRef = builder
         description: "Null for an extension with no code on the server.",
         resolve: (e) => e.worker,
       }),
+      dataBytes: t.exposeFloat("dataBytes", {
+        nullable: true,
+        description:
+          "The space its data takes in bytes. Null when it keeps no data.",
+      }),
     }),
   });
 
@@ -138,10 +143,15 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Uninstall an extension and delete its files; its data is kept. Returns true.",
-    args: { id: t.arg.id({ required: true }) },
-    resolve: async (_r, { id }) => {
-      await uninstallExtension(String(id));
+      "Experimental: Uninstall an extension and delete its files. Its data is kept unless deleteData is true. Returns true.",
+    args: {
+      id: t.arg.id({ required: true }),
+      deleteData: t.arg.boolean({
+        description: "Delete the extension's data for good. Defaults to false.",
+      }),
+    },
+    resolve: async (_r, { id, deleteData }) => {
+      await uninstallExtension(String(id), { deleteData: deleteData === true });
       return true;
     },
   }),

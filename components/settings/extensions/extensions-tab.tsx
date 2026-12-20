@@ -23,8 +23,9 @@ import {
 } from "./extension-list";
 import { InstallDialog } from "./install-dialog";
 import { RemovedDataCard } from "./removed-data";
+import { UninstallDataChoice } from "./uninstall-choice";
 
-const FIELDS = `id slug name version description author { name url } verified status installedAt worker { state lastError lastErrorAt pausedUntil }`;
+const FIELDS = `id slug name version description author { name url } verified status installedAt worker { state lastError lastErrorAt pausedUntil } dataBytes`;
 
 async function fetchList(): Promise<{
   list: ListState;
@@ -60,6 +61,8 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
     null,
   );
   const removingShown = useLastShown(removing);
+  const [deleteData, setDeleteData] = React.useState(false);
+  const removingData = removingShown?.dataBytes ?? null;
   const [removed, setRemoved] = React.useState<RemovedExtensionData[]>([]);
   const [deleting, setDeleting] = React.useState<RemovedExtensionData | null>(
     null,
@@ -143,7 +146,10 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
           setList({ kind: "loading" });
           void load();
         }}
-        onUninstall={setRemoving}
+        onUninstall={(x) => {
+          setDeleteData(false);
+          setRemoving(x);
+        }}
         onResume={async (x) => {
           const res = await gqlAction(
             `mutation ResumeExtension($id: ID!) { resumeExtension(id: $id) { id } }`,
@@ -184,9 +190,27 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
         open={removing !== null}
         onOpenChange={(v) => !v && setRemoving(null)}
         title={t("uninstallTitle", { name: removingShown?.name ?? "" })}
-        description={t("uninstallBody", { name: removingShown?.name ?? "" })}
+        description={t(
+          removingData === null ? "uninstallBody" : "uninstallBodyData",
+          { name: removingShown?.name ?? "" },
+        )}
+        extra={
+          removingData !== null && (
+            <UninstallDataChoice
+              name={removingShown?.name ?? ""}
+              bytes={removingData}
+              deleteData={deleteData}
+              onChange={setDeleteData}
+            />
+          )
+        }
         confirmLabel={t("uninstall")}
-        successMessage={t("uninstalled", { name: removingShown?.name ?? "" })}
+        successMessage={t(
+          deleteData ? "uninstalledDataDeleted" : "uninstalled",
+          {
+            name: removingShown?.name ?? "",
+          },
+        )}
         optimistic
         onConfirm={async () => {
           const gone = removing!;
@@ -199,8 +223,8 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
               : l,
           );
           const res = await gqlAction(
-            `mutation UninstallExtension($id: ID!) { uninstallExtension(id: $id) }`,
-            { id: gone.id },
+            `mutation UninstallExtension($id: ID!, $deleteData: Boolean) { uninstallExtension(id: $id, deleteData: $deleteData) }`,
+            { id: gone.id, deleteData },
           );
           await load();
           return res;

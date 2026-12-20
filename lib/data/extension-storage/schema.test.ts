@@ -8,7 +8,10 @@ import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
 import { runWithIdentity } from "../../auth/request-context";
 import { activities } from "../../db/schema/control-plane/activity";
-import { extensionInstallations } from "../../db/schema/control-plane/extensions";
+import {
+  extensionDecisions,
+  extensionInstallations,
+} from "../../db/schema/control-plane/extensions";
 import { users } from "../../db/schema/control-plane/identity";
 import { UserError } from "../../i18n/user-error";
 import { packDepx } from "../../extensions/depx-test-helpers";
@@ -19,6 +22,7 @@ import {
 } from "../../extensions/host/host-test-helpers";
 import {
   installExtension,
+  listExtensions,
   stageExtensionPackage,
   uninstallExtension,
 } from "../extension-packages";
@@ -125,12 +129,37 @@ test("an install creates ext_<slug> with kv and every declared table, names quot
   );
 });
 
+test("the DDL is a decision of the Judge, logged before it runs: no row, no schema", async () => {
+  await install(notes(V1));
+  const rows = await db.select().from(extensionDecisions);
+  assert.deepEqual(
+    rows.map((r) => [r.action, r.decision, r.target]),
+    [["storage.schema", "allow", SCHEMA]],
+  );
+  await truncateAll(pg);
+  await seedInstance(db);
+  await pg.exec(`
+    create function refuse() returns trigger language plpgsql as $$ begin raise exception 'log down'; end $$;
+    create trigger refuse before insert on extension_decisions for each row execute function refuse();`);
+  try {
+    await assert.rejects(
+      install(notes(V1)),
+      /insert into "extension_decisions"/,
+    );
+    assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
+  } finally {
+    await pg.exec(
+      `drop trigger refuse on extension_decisions; drop function refuse();`,
+    );
+  }
+});
+
 test("a package with no storage permission and no db/schema.json gets no schema", async () => {
   await install(notes(null, { permissions: [] }));
   assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
 });
 
-test("uninstall keeps the data, and the same slug installed again finds it with what it adds", async () => {
+test("uninstall keeps the data, and the same slug installed again finds it with what it adds or relaxes", async () => {
   const first = await install(notes(V1));
   await call("storage.write", { key: "seen", value: { n: 1 } });
   await call("storage.insert", { table: "user", rows: [{ id: "a" }] });
@@ -149,6 +178,8 @@ test("uninstall keeps the data, and the same slug installed again finds it with 
   };
   Object.assign(v2.tables.user.columns, {
     tag: { type: "text", nullable: true },
+    // A column that becomes optional keeps its data and drops its NOT NULL.
+    order: { type: "integer", default: 0, nullable: true },
   });
   v2.tables.user.indexes.push(["tag"]);
   v2.tables.log = {
@@ -163,6 +194,11 @@ test("uninstall keeps the data, and the same slug installed again finds it with 
   );
   const live = (await liveDbSchema(getDb(), SCHEMA))!;
   assert.deepEqual(live.tables.user.indexes, [["order", "at"], ["tag"]]);
+  assert.equal(live.tables.user.columns.order.nullable, true);
+  await call("storage.insert", {
+    table: "user",
+    rows: [{ id: "b", order: null }],
+  });
   assert.ok(live.tables.log);
   assert.deepEqual(await asAdmin(() => listRemovedExtensionData()), []);
 });
@@ -195,9 +231,46 @@ test("a version that would drop or change kept data is refused at upload and at 
     .from(extensionInstallations)
     .where(eq(extensionInstallations.slug, SLUG));
   assert.ok(live.every((r) => r.status === "removed"));
+  const denied = (await db.select().from(extensionDecisions)).filter(
+    (r) => r.decision === "deny",
+  );
+  assert.deepEqual(
+    denied.map((r) => [r.action, r.reason]),
+    [
+      [
+        "storage.schema",
+        'kept data would change: column "user.order" is changed',
+      ],
+    ],
+  );
   assert.equal(
     (await liveDbSchema(getDb(), SCHEMA))!.tables.user.columns.order.type,
     "integer",
+  );
+});
+
+test("uninstall keeps the data by default, and deletes it when the admin chooses", async () => {
+  const plain = await install(
+    notes(null, { slug: "plain-app", permissions: [] }),
+  );
+  const id = await install(notes(V1));
+  const bytes = new Map(
+    (await asAdmin(() => listExtensions())).map((e) => [e.id, e.dataBytes]),
+  );
+  assert.equal(bytes.get(plain), null);
+  assert.ok(bytes.get(id)! > 0);
+  await asAdmin(() => uninstallExtension(id, { deleteData: true }));
+  assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
+  assert.deepEqual(await asAdmin(() => listRemovedExtensionData()), []);
+  const keys = (await db.select().from(activities)).map((a) => a.messageKey);
+  assert.ok(keys.includes("instance.extensionDataDeleted"));
+
+  // Nothing stored: deleting finds nothing to drop and says nothing about data.
+  await asAdmin(() => uninstallExtension(plain, { deleteData: true }));
+  const after = (await db.select().from(activities)).map((a) => a.messageKey);
+  assert.equal(
+    after.filter((k) => k === "instance.extensionDataDeleted").length,
+    1,
   );
 });
 

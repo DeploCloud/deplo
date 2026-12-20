@@ -11,9 +11,19 @@ import { membershipCapabilities } from "../db/schema/control-plane/access-contro
 import {
   extensionDecisions,
   extensionInstallations,
+  extensionRuns,
 } from "../db/schema/control-plane/extensions";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
-import { ExtensionForbidden, execute, judge, openRun } from "./judge";
+import {
+  ExtensionForbidden,
+  ExtensionRefused,
+  STORAGE_SCHEMA,
+  execute,
+  executeOwn,
+  judge,
+  judgeStorageSchema,
+  openRun,
+} from "./judge";
 
 const VIEWER = "user_viewer";
 const INSTALL = "ext_uptime";
@@ -225,6 +235,46 @@ test("undeclared extension permissions, never-granted ones and unknown functions
       "the function's permission is not declared",
       "the function's permission is never granted",
       "the function is not in the manifest",
+    ],
+  );
+});
+
+test("an install's DDL is its own run, logged, and runs on the extension's slug", async () => {
+  const d = await judgeStorageSchema(INSTALL, "ext_uptime", async () => null);
+  assert.equal(
+    executeOwn(d, (slug) => slug),
+    "uptime",
+  );
+  const [row] = await decisions();
+  assert.deepEqual(
+    [row.action, row.decision, row.teamId, row.capability, row.target],
+    [STORAGE_SCHEMA, "allow", null, null, "ext_uptime"],
+  );
+  const [run] = await db.select().from(extensionRuns);
+  assert.deepEqual(
+    [run.trigger, run.mainAction, run.teamId, run.triggeredByUser],
+    ["install", "install", null, null],
+  );
+});
+
+test("a DDL that is not additive is refused and logged; a worker never gets one", async () => {
+  await assert.rejects(
+    judgeStorageSchema(INSTALL, "ext_uptime", async () => ({
+      code: "CONFLICT",
+      reason: 'kept data would change: table "t" is dropped',
+      message: "no",
+    })),
+    (e) => e instanceof ExtensionRefused && e.code === "CONFLICT",
+  );
+  await assert.rejects(
+    judge(await alone(), { action: STORAGE_SCHEMA, teamId: null }),
+    forbidden,
+  );
+  assert.deepEqual(
+    (await decisions()).map((r) => [r.decision, r.reason]),
+    [
+      ["deny", 'kept data would change: table "t" is dropped'],
+      ["deny", "only Deplo builds the storage"],
     ],
   );
 });

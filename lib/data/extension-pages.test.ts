@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, ne } from "drizzle-orm";
 import { NextRequest } from "next/server";
 
 import { runWithIdentity } from "../auth/request-context";
@@ -22,6 +22,7 @@ import {
   verifyContextToken,
 } from "../extensions/context-token";
 import { packDepx } from "../extensions/depx-test-helpers";
+import { STORAGE_SCHEMA } from "../extensions/judge";
 import { install, probeWorker } from "../extensions/host/host-test-helpers";
 import { stopHost } from "../extensions/host/process";
 import { nowIso } from "../ids";
@@ -167,7 +168,12 @@ async function run(
 }
 
 const decisions = () =>
-  db.select().from(extensionDecisions).orderBy(asc(extensionDecisions.seq));
+  db
+    .select()
+    .from(extensionDecisions)
+    // The install's own DDL decision is not the worker's.
+    .where(ne(extensionDecisions.action, STORAGE_SCHEMA))
+    .orderBy(asc(extensionDecisions.seq));
 
 test("a click runs the function as the person, storage in the token's team", async () => {
   const r = await run(USER_1, {
@@ -185,6 +191,14 @@ test("a click runs the function as the person, storage in the token's team", asy
       ["storage.read", "allow", TEAM_A],
     ],
   );
+});
+
+test("a person's clicks have no limit of their own, only the installation's", async () => {
+  // 61 clicks: past the 60 a minute PR #464 made up, under the 600 of the design.
+  for (let i = 0; i < 61; i++) {
+    const r = await run(USER_1, { token: tokenFor(USER_1), fn: "pages.echo" });
+    assert.equal(r.status, 200, `click ${i}: ${JSON.stringify(r.body)}`);
+  }
 });
 
 test("filter 3 refuses a function the person's role does not grant, before it runs", async () => {

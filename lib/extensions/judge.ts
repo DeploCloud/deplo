@@ -120,6 +120,26 @@ export async function openRun(input: {
   };
 }
 
+// Building or extending `ext_<slug>` from `db/`: Deplo asks it at install, a worker never can.
+export const STORAGE_SCHEMA = "storage.schema";
+const installRuns = new WeakSet<Run>();
+
+/** Judges an install's DDL in a run of its own, logged before Deplo runs it (architecture §7, §11). */
+export async function judgeStorageSchema(
+  installationId: string,
+  target: string,
+  check: () => Promise<Refusal | null>,
+): Promise<Decision> {
+  const run = await openRun({
+    installationId,
+    trigger: "install",
+    teamId: null,
+    mainAction: "install",
+  });
+  installRuns.add(run);
+  return judge(run, { action: STORAGE_SCHEMA, teamId: null, target }, check);
+}
+
 /** Judges the click itself, before the worker runs: filter 3 on the function, logged under its name. */
 export async function judgeClick(run: Run): Promise<void> {
   const [installation] = await getDb()
@@ -182,7 +202,7 @@ export async function judge(
   const reason =
     installation?.status !== "active"
       ? "the installation is not active"
-      : (actionProblem(manifest, request) ??
+      : (actionProblem(run, manifest, request) ??
         (await personProblem(run, userPermission, request.teamId, manifest)));
   const refused = !reason && check ? await check() : null;
 
@@ -213,9 +233,12 @@ export async function judge(
 
 // Filter 1, the extension catalog. Filter 2, enabled teams, passes every team in v1.
 function actionProblem(
+  run: Run,
   manifest: Partial<Manifest>,
   { action, teamId }: { action: string; teamId: string | null },
 ): string | null {
+  if (action === STORAGE_SCHEMA)
+    return installRuns.has(run) ? null : "only Deplo builds the storage";
   // A storage call is declared by the one of its two permissions it needs.
   const permission = Object.hasOwn(STORAGE_CALLS, action)
     ? STORAGE_CALLS[action as keyof typeof STORAGE_CALLS]

@@ -425,5 +425,6 @@ const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
     status: "active",
     installedAt: "",
     worker: null,
+    dataBytes: null,
   }),
 );

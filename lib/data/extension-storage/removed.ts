@@ -33,15 +33,37 @@ async function requireExtensions(): Promise<void> {
   await requireExperimentalFeature("extensions");
 }
 
-async function removedData(): Promise<RemovedExtensionData[]> {
-  const schemas = resultRows<{ schema: string; bytes: string }>(
+/** Every extension schema in this database, with the bytes its tables take. */
+export async function storageSizes(): Promise<
+  { schema: string; bytes: number }[]
+> {
+  return resultRows<{ schema: string; bytes: string }>(
     await getDb().execute(sql`
       select n.nspname::text as schema,
         coalesce(sum(pg_total_relation_size(c.oid)) filter (where c.relkind = 'r'), 0)::text as bytes
       from pg_namespace n left join pg_class c on c.relnamespace = n.oid
       where n.nspname like ${`${STORAGE_PREFIX}%`}
       group by n.nspname order by n.nspname`),
-  ).filter((r) => isStorageSchema(r.schema));
+  )
+    .filter((r) => isStorageSchema(r.schema))
+    .map((r) => ({ schema: r.schema, bytes: Number(r.bytes) }));
+}
+
+/** Drops an extension's schema for good, and says so in the Activity. */
+export async function dropStorage(slug: string, name: string): Promise<void> {
+  await getDb().execute(
+    sql`drop schema ${ident(storageSchema(slug), "schema")} cascade`,
+  );
+  const user = await getCurrentUser();
+  await recordActivity(
+    "instance",
+    activityText("instance.extensionDataDeleted", { name }),
+    user?.name ?? "",
+  );
+}
+
+async function removedData(): Promise<RemovedExtensionData[]> {
+  const schemas = await storageSizes();
   // Newest first: the first row of a slug is its live installation, or its last removed one.
   const installs = await getDb()
     .select({
@@ -61,7 +83,7 @@ async function removedData(): Promise<RemovedExtensionData[]> {
     out.push({
       slug,
       name: name || slug,
-      bytes: Number(bytes),
+      bytes,
       removedAt: last?.removedAt ?? null,
     });
   }
@@ -83,13 +105,5 @@ export async function deleteRemovedExtensionData(slug: string): Promise<void> {
     ? (await removedData()).find((d) => d.slug === slug)
     : undefined;
   if (!found) throw userError("instance.extensions.dataNotFound");
-  await getDb().execute(
-    sql`drop schema ${ident(storageSchema(slug), "schema")} cascade`,
-  );
-  const user = await getCurrentUser();
-  await recordActivity(
-    "instance",
-    activityText("instance.extensionDataDeleted", { name: found.name }),
-    user?.name ?? "",
-  );
+  await dropStorage(slug, found.name);
 }

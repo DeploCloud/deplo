@@ -537,8 +537,17 @@
     "incompatibleHint": "Cette version de {brand} ne peut pas l'exécuter.",
     "uninstall": "Désinstaller",
     "uninstallTitle": "Désinstaller {name} ?",
-    "uninstallBody": "{name} est retirée de {brand} et ses fichiers sont supprimés. Ses données sont conservées : si vous la réinstallez, elle les retrouve.",
+    "uninstallBody": "{name} est retirée de {brand} et ses fichiers sont supprimés.",
+    "uninstallBodyData": "{name} est retirée de {brand} et ses fichiers sont supprimés. Choisissez ce que deviennent ses données.",
     "uninstalled": "{name} désinstallée",
+    "uninstalledDataDeleted": "{name} désinstallée et ses données supprimées",
+    "uninstallData": {
+      "label": "Les données de l'extension",
+      "keep": "Garder les données de l'extension",
+      "keepHint": "{size} restent : en réinstallant {name}, elle les retrouve.",
+      "delete": "Supprimer les données de l'extension",
+      "deleteHint": "{size} sont supprimés définitivement. Impossible d'annuler."
+    },
     "uploading": "Téléversement de {file}",
     "checking": "Vérification de {file}",
     "tooLarge": "l'archive fait {size}, au-delà de {max}",

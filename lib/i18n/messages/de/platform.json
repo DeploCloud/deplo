@@ -537,8 +537,17 @@
     "incompatibleHint": "Diese Version von {brand} kann sie nicht ausführen.",
     "uninstall": "Deinstallieren",
     "uninstallTitle": "{name} deinstallieren?",
-    "uninstallBody": "{name} wird aus {brand} entfernt und ihre Dateien werden gelöscht. Ihre Daten bleiben erhalten: Installierst du sie wieder, findet sie sie vor.",
+    "uninstallBody": "{name} wird aus {brand} entfernt und ihre Dateien werden gelöscht.",
+    "uninstallBodyData": "{name} wird aus {brand} entfernt und ihre Dateien werden gelöscht. Wähle, was mit ihren Daten passiert.",
     "uninstalled": "{name} deinstalliert",
+    "uninstalledDataDeleted": "{name} deinstalliert und ihre Daten gelöscht",
+    "uninstallData": {
+      "label": "Die Daten der Erweiterung",
+      "keep": "Daten der Erweiterung behalten",
+      "keepHint": "{size} bleiben, eine erneute Installation von {name} findet sie wieder.",
+      "delete": "Daten der Erweiterung löschen",
+      "deleteHint": "{size} werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+    },
     "uploading": "{file} wird hochgeladen",
     "checking": "{file} wird geprüft",
     "tooLarge": "das Archiv ist {size} groß, über {max}",

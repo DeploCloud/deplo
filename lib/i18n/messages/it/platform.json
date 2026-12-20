@@ -537,8 +537,17 @@
     "incompatibleHint": "Questa versione di {brand} non può eseguirla.",
     "uninstall": "Disinstalla",
     "uninstallTitle": "Disinstallare {name}?",
-    "uninstallBody": "{name} viene rimossa da {brand} e i suoi file vengono eliminati. I suoi dati restano: se la reinstalli, li ritrova.",
+    "uninstallBody": "{name} viene rimossa da {brand} e i suoi file vengono eliminati.",
+    "uninstallBodyData": "{name} viene rimossa da {brand} e i suoi file vengono eliminati. Scegli cosa fare dei suoi dati.",
     "uninstalled": "{name} disinstallata",
+    "uninstalledDataDeleted": "{name} disinstallata e i suoi dati eliminati",
+    "uninstallData": {
+      "label": "I dati dell'estensione",
+      "keep": "Tieni i dati dell'estensione",
+      "keepHint": "{size} restano: se reinstalli {name}, li ritrova.",
+      "delete": "Elimina i dati dell'estensione",
+      "deleteHint": "{size} vengono eliminati per sempre. Non si può annullare."
+    },
     "uploading": "Caricamento di {file}",
     "checking": "Controllo di {file}",
     "tooLarge": "l'archivio è di {size}, oltre {max}",

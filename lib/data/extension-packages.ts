@@ -35,6 +35,11 @@ import {
   stagedRoot,
   unpackInto,
 } from "../extensions/files";
+import {
+  type Decision,
+  executeOwn,
+  judgeStorageSchema,
+} from "../extensions/judge";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
@@ -53,6 +58,7 @@ import {
   grantExtensionDefaults,
   revokeExtensionPermissions,
 } from "./roles/extension-grants";
+import { dropStorage, storageSizes } from "./extension-storage/removed";
 import {
   applyStorage,
   storageChanges,
@@ -81,6 +87,8 @@ export interface InstalledExtension extends ExtensionSummary {
   installedAt: string;
   // Null for an extension with no worker: nothing of it runs on the server.
   worker: WorkerHealth | null;
+  // What its `ext_<slug>` schema takes; null when it keeps no data.
+  dataBytes: number | null;
 }
 
 export type StageResult =
@@ -126,6 +134,30 @@ const storageRefused = (m: Manifest, changes: string[]): UserError =>
     name: m.name,
     changes: changes.join("; "),
   });
+
+// The Judge logs the DDL before it runs, and refuses it when it would drop or change kept data.
+async function judgeDdl(
+  installationId: string,
+  m: Manifest,
+  schema: string,
+  declared: DbSchema | null,
+): Promise<Decision> {
+  let changes: string[] = [];
+  try {
+    return await judgeStorageSchema(installationId, schema, async () => {
+      changes = await storageChanges(getDb(), schema, declared);
+      return changes.length
+        ? {
+            code: "CONFLICT",
+            reason: `kept data would change: ${changes.join("; ")}`,
+            message: "The data kept from an earlier install would change.",
+          }
+        : null;
+    });
+  } catch (e) {
+    throw changes.length ? storageRefused(m, changes) : e;
+  }
+}
 
 async function liveWithSlug(slug: string) {
   return (await listInstallations()).find((r) => r.slug === slug);
@@ -193,6 +225,7 @@ export async function stageExtensionPackage(
 function installedOf(
   row: ExtensionInstallation,
   health?: WorkerHealth,
+  dataBytes: number | null = null,
 ): InstalledExtension {
   // Written by installExtension only after checkPackage passed it.
   const m = row.manifest as Manifest;
@@ -202,14 +235,21 @@ function installedOf(
     status: row.status as InstalledExtension["status"],
     installedAt: row.installedAt,
     worker: m.worker ? (health ?? null) : null,
+    dataBytes,
   };
 }
 
 async function withHealth(
   rows: ExtensionInstallation[],
 ): Promise<InstalledExtension[]> {
-  const health = await workerHealth(rows);
-  return rows.map((r) => installedOf(r, health.get(r.id)));
+  const [health, sizes] = await Promise.all([
+    workerHealth(rows),
+    storageSizes(),
+  ]);
+  const bytes = new Map(sizes.map((s) => [s.schema, s.bytes]));
+  return rows.map((r) =>
+    installedOf(r, health.get(r.id), bytes.get(storageSchema(r.slug)) ?? null),
+  );
 }
 
 async function readStaged(stagedId: string): Promise<Uint8Array> {
@@ -240,9 +280,14 @@ export async function installExtension(
     await mkdir(extensionsDir(), { recursive: true });
     await unpackInto(installationDir(row.id), zip, checked.contents);
     const schema = storageSchema(m.slug);
+    const decision = usesStorage(m, declared)
+      ? await judgeDdl(row.id, m, schema, declared)
+      : null;
     await getDb().transaction(async (tx) => {
-      const changes = usesStorage(m, declared)
-        ? await applyStorage(tx, schema, declared)
+      const changes = decision
+        ? await executeOwn(decision, (slug) =>
+            applyStorage(tx, storageSchema(slug), declared),
+          )
         : await storageChanges(tx, schema, declared);
       if (changes.length) throw storageRefused(m, changes);
       await grantExtensionDefaults(tx, m);
@@ -289,20 +334,28 @@ export async function resumeExtension(id: string): Promise<InstalledExtension> {
   return (await withHealth([fresh]))[0];
 }
 
-/** Uninstalls an extension and deletes its files; the installation row stays, marked removed. */
-export async function uninstallExtension(id: string): Promise<void> {
+/** Uninstalls an extension and deletes its files; its data stays unless the admin deletes it. The row stays, marked removed. */
+export async function uninstallExtension(
+  id: string,
+  opts: { deleteData?: boolean } = {},
+): Promise<void> {
   await requireExtensions();
   const row = (await listInstallations()).find((r) => r.id === id);
   if (!row) throw userError("instance.extensions.notFound");
   await removeInstallation(id);
   await revokeExtensionPermissions(row.slug);
   await rm(installationDir(id), { recursive: true, force: true });
+  const { name } = installedOf(row);
   const user = await getCurrentUser();
   await recordActivity(
     "instance",
-    activityText("instance.extensionUninstalled", {
-      name: installedOf(row).name,
-    }),
+    activityText("instance.extensionUninstalled", { name }),
     user?.name ?? "",
   );
+  const schema = storageSchema(row.slug);
+  if (
+    opts.deleteData &&
+    (await storageSizes()).some((s) => s.schema === schema)
+  )
+    await dropStorage(row.slug, name);
 }

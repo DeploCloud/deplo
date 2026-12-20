@@ -15,6 +15,7 @@ import {
   type UploadState,
 } from "./extension-list";
 import { InstallDetails } from "./install-dialog";
+import { UninstallDataChoice } from "./uninstall-choice";
 
 const noop = () => {};
 const uptime: InstalledExtension = {
@@ -28,6 +29,7 @@ const uptime: InstalledExtension = {
   status: "active",
   installedAt: "2026-12-18T10:00:00.000Z",
   worker: null,
+  dataBytes: null,
 };
 
 const text = (list: ListState, upload: UploadState = { kind: "idle" }) =>
@@ -174,4 +176,26 @@ test("the install confirm lists the manifest's exact permission names", () => {
   );
   assert.match(none, /It asks for no permissions/);
   assert.doesNotMatch(none, /Unverified/);
+});
+
+test("uninstall offers to keep the data, selected, or delete it, with its size", () => {
+  const html = (deleteData: boolean) =>
+    renderToStaticMarkup(
+      withIntl(
+        createElement(UninstallDataChoice, {
+          name: "Uptime",
+          bytes: 48 * 1024,
+          deleteData,
+          onChange: noop,
+        }),
+      ),
+    );
+  const checked = (out: string) =>
+    [...out.matchAll(/aria-checked="(true|false)"/g)].map((m) => m[1]);
+  const keep = html(false);
+  assert.match(keep, /Keep the extension&#x27;s data/);
+  assert.match(keep, /Delete the extension&#x27;s data/);
+  assert.match(keep, /48 KiB stays, so installing Uptime again finds it/);
+  assert.deepEqual(checked(keep), ["true", "false"]);
+  assert.deepEqual(checked(html(true)), ["false", "true"]);
 });
