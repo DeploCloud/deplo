@@ -270,7 +270,7 @@
     "stopAllConsequence": "Un build déjà lancé sur son serveur peut se terminer en arrière-plan, mais son résultat ne partira pas en deploy."
   },
   "row": {
-    "migrating": "Cette App est encore en cours de reprise par une migration",
+    "migrating": "Une migration est encore en cours pour cette App",
     "cancelFirst": "Annulez ce build avant de pouvoir le supprimer",
     "select": "Sélectionner pour suppression",
     "selectLabel": "Sélectionner le deploy {sha}",

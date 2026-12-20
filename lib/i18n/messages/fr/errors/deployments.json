@@ -16,12 +16,12 @@
     "serverSilent": "Le serveur de l'App ne répond pas, donc aucune capture n'a pu être prise.",
     "off": "Les captures sont désactivées pour cette App.",
     "oldAgent": "Le serveur de cette App a besoin d'un agent {brand} plus récent pour prendre des captures.",
-    "fork": "Une pull request venant d'un fork n'est jamais photographiée derrière la basic auth.",
+    "fork": "Aucune capture n'est prise pour une pull request venant d'un fork derrière la basic auth.",
     "noUrl": "Ce deploy n'a pas d'adresse à ouvrir.",
     "frozen": "Ce {brand} est en cours de déménagement ; réessayez une fois le déménagement terminé.",
-    "notLive": "Seul le deploy actif peut être photographié à nouveau.",
+    "notLive": "Seul le deploy actif peut faire l'objet d'une nouvelle capture.",
     "httpError": "Le site a répondu par une erreur ({status}).",
-    "blank": "La page est sortie vide.",
+    "blank": "La page s'est affichée vide.",
     "timeout": "Le site a mis trop de temps à charger.",
     "unreachable": "Le site n'a pas pu être joint."
   },
@@ -46,10 +46,10 @@
       "forkHostReach": "Un fork ne peut pas avoir d'aperçu tant que cette App accède au serveur (un Bind d'un dossier du serveur, ou un réglage compose privilégié).",
       "forkDenied": "Cette pull request vient d'un fork, et cette App ne compile pas les pull requests venant de forks.",
       "awaitingApproval": "Cette pull request vient d'un fork et doit être approuvée par un responsable avant d'être compilée.",
-      "evicted": "Cet aperçu a été arrêté pour rester dans la limite de {max} de l'App. Refaites son deploy pour le ramener."
+      "evicted": "Cet aperçu a été arrêté pour rester dans la limite de {max} de l'App. Refaites son deploy pour le rétablir."
     },
     "needsDomain": "{brand} ne connaît pas l'adresse de {server}, ses aperçus ont donc besoin d'un domaine des aperçus. Définissez-en un dans les réglages des aperçus de l'App.",
     "thisServer": "ce serveur"
   },
-  "hostReachRevoked": "Le compose de {app} accède au serveur, et la personne qui l'a enregistré n'a plus l'autorisation de laisser une App accéder au serveur. Un administrateur la rétablit avec « Lier des dossiers du serveur » dans Paramètres -> Utilisateurs, ou une personne qui l'a enregistre à nouveau le compose."
+  "hostReachRevoked": "Le compose de {app} accède au serveur, et la personne qui l'a enregistré n'a plus l'autorisation de laisser une App accéder au serveur. Un administrateur la rétablit avec « Lier des dossiers du serveur » dans Paramètres -> Utilisateurs, ou une personne disposant de cette autorisation enregistre à nouveau le compose."
 }

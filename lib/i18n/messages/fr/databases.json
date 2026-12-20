@@ -151,8 +151,8 @@
   "health": {
     "relabelTitle": "Refaites le deploy pour activer les outils en direct",
     "relabelBody": "Cette base de données a été créée avant le statut en direct, les logs et le terminal. Cliquez sur <strong>Refaire le deploy</strong> ci-dessus pour les activer - le volume de données est conservé.",
-    "label": "Santé",
-    "healthy": "En bonne santé",
+    "label": "État",
+    "healthy": "Opérationnelle",
     "noHealthcheck": "Aucun contrôle de santé",
     "up": "En marche depuis {time}",
     "noRestarts": "Aucun redémarrage",
@@ -169,8 +169,8 @@
   },
   "connection": {
     "settings": "Paramètres de connexion",
-    "internalIn": "Les Apps de {environment} sur {server} la joignent par son nom. Un réseau vit sur une seule machine, un autre serveur ne la joint donc jamais.",
-    "internalOutside": "Les Apps hors de tout Project sur {server} la joignent par son nom. Un réseau vit sur une seule machine, un autre serveur ne la joint donc jamais.",
+    "internalIn": "Les Apps de {environment} sur {server} la joignent par son nom. Un réseau est propre à une seule machine, un autre serveur ne la joint donc jamais.",
+    "internalOutside": "Les Apps hors de tout Project sur {server} la joignent par son nom. Un réseau est propre à une seule machine, un autre serveur ne la joint donc jamais.",
     "unencrypted": "Le trafic n'est pas chiffré - seul le mot de passe du moteur le protège.",
     "notPublished": "Non publiée",
     "database": "Base de données",
@@ -291,8 +291,8 @@
   "delete": {
     "title": "Supprimer la base de données ?",
     "description": "{name} est arrêtée, et toutes ses données ainsi que chaque sauvegarde stockée sont détruites définitivement.",
-    "consequence": "{apps} {count, plural, one {perd aussi sa} other {perdent aussi leur}} connexion à elle.",
-    "consequenceUnknown": "Impossible de vérifier quelles Apps y sont connectées. Toute App connectée perd aussi sa connexion à elle.",
+    "consequence": "{apps} {count, plural, one {perd aussi sa} other {perdent aussi leur}} connexion à cette base.",
+    "consequenceUnknown": "Impossible de vérifier quelles Apps y sont connectées. Toute App connectée perd aussi sa connexion à cette base.",
     "confirm": "Supprimer la base de données",
     "deleted": "Base de données supprimée",
     "forceLabel": "La supprimer quand même de {brand}",
@@ -308,7 +308,7 @@
     "success": "Apps déconnectées. Vous pouvez maintenant changer d'Environment."
   },
   "moveWithApp": {
-    "title": "Déplacer aussi {app} ?",
+    "title": "Déplacer aussi {app} ?",
     "description": "{app} utilise <strong>{name}</strong>, elles se déplacent donc ensemble. Les deux redémarrent brièvement.",
     "confirm": "Déplacer les deux",
     "success": "{name} et {app} déplacées"
@@ -345,7 +345,7 @@
     "restarted": "{count, plural, one {# base de données redémarrée} other {# bases de données redémarrées}}",
     "deleted": "{count, plural, one {# base de données supprimée} other {# bases de données supprimées}}",
     "deleteTitle": "Supprimer {count, plural, one {# base de données} other {# bases de données}} ?",
-    "deleteDescription": "{count, plural, one {Cette base de données est arrêtée} other {Ces bases de données sont arrêtées}}, et toutes leurs données et sauvegardes stockées sont détruites définitivement.",
+    "deleteDescription": "{count, plural, one {Cette base de données est arrêtée, et toutes ses données et sauvegardes stockées sont détruites définitivement.} other {Ces bases de données sont arrêtées, et toutes leurs données et sauvegardes stockées sont détruites définitivement.}}",
     "deleteConfirm": "{count, plural, one {Supprimer la base de données} other {Supprimer les bases de données}}"
   },
   "console": {
@@ -353,6 +353,6 @@
     "notRunningDescription": "Démarrez la base de données, puis revenez ouvrir une console dedans."
   },
   "logs": {
-    "noContainer": "Rien sur le serveur dont lire les logs. Refaites le deploy de la base de données pour la recréer."
+    "noContainer": "Rien sur le serveur dont on puisse lire les logs. Refaites le deploy de la base de données pour la recréer."
   }
 }

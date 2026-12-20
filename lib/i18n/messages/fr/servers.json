@@ -171,8 +171,8 @@
     },
     "title": "Prêt pour le deploy : {serverName}",
     "description": "Ce que ce serveur peut vraiment faire, demandé en direct. <strong>Rien n'est enregistré</strong> - relancez quand vous voulez.",
-    "checkingServer": "Vérification de {serverName}…",
-    "checking": "Vérification…",
+    "checkingServer": "Vérification de {serverName}",
+    "checking": "Vérification",
     "runAgain": "Relancer"
   },
   "list": {
@@ -216,10 +216,10 @@
     },
     "checked": "Vérifié {ago}",
     "provisioningTip": "En attente de la connexion de l'agent de ce serveur. Exécutez la commande d'installation sur l'hôte.",
-    "checkingTip": "Vérification de l'agent de ce serveur…",
+    "checkingTip": "Vérification de l'agent de ce serveur",
     "staleTip": "Dernière vérification {ago}. Son état a pu changer depuis.",
     "neverTip": "Ce serveur n'a pas encore été vérifié.",
-    "checking": "Vérification…",
+    "checking": "Vérification",
     "unknown": "Inconnu",
     "toasts": {
       "upToDate": "Vérifié à l'instant - l'état est à jour",
@@ -251,7 +251,7 @@
       "containers": "{count, plural, one {# conteneur} other {# conteneurs}}",
       "volumes": "{count, plural, one {# volume} other {# volumes}}",
       "both": "{containers} et {volumes}",
-      "untouched": "Les {what} de ses Apps restent intacts, à vous de décider :"
+      "untouched": "Ses Apps laissent {what} intacts, à vous de décider :"
     }
   },
   "rename": {
@@ -337,7 +337,7 @@
       "filesDeleted": "Les fichiers de sauvegarde sont aussi supprimés, et rien ne pourra plus être restauré à partir d'eux.",
       "filesStay": "Les fichiers de sauvegarde restent sur le serveur, et rien dans {brand} ne pourra les rouvrir.",
       "offline": "Le serveur est hors ligne, donc ses fichiers de sauvegarde restent là-bas et rien dans {brand} ne pourra les rouvrir.",
-      "alsoDelete": "Supprimer aussi {count, plural, one {le # fichier de sauvegarde} other {les # fichiers de sauvegarde}}",
+      "alsoDelete": "Supprimer aussi {count, plural, one {le fichier de sauvegarde} other {les # fichiers de sauvegarde}}",
       "confirm": "Retirer la destination",
       "removed": "Destination retirée"
     }

@@ -41,7 +41,7 @@
     "subdomain": "{name} fait partie de {zone} dans Cloudflare. Connectez plutôt {zone}.",
     "pickTeam": "Choisissez au moins une équipe",
     "teamsNotYours": "Vous ne pouvez choisir que des équipes où vous gérez les domaines",
-    "otherAccount": "Ce jeton atteint {zone} dans un autre compte Cloudflare. Déconnectez le domaine, puis connectez-le avec ce jeton.",
+    "otherAccount": "Ce jeton accède à {zone} dans un autre compte Cloudflare. Déconnectez le domaine, puis connectez-le avec ce jeton.",
     "noTunnels": "Ce jeton ne peut pas gérer les Cloudflare Tunnels, et les domaines sous {zone} les utilisent.",
     "notFound": "Fournisseur DNS introuvable"
   },
@@ -51,7 +51,7 @@
     "tokenRefusedReason": "Cloudflare a refusé le jeton d'API : {reason}. Il lui faut l'accès en modification à Cloudflare Tunnel et au DNS.",
     "answered": "Cloudflare a répondu {status}",
     "answeredReason": "Cloudflare a répondu {status} : {reason}",
-    "zoneUnreachable": "{name} n'est pas dans un domaine que ce jeton Cloudflare peut atteindre. Ajoutez le domaine à Cloudflare, ou donnez au jeton l'accès à ce domaine.",
+    "zoneUnreachable": "{name} n'est pas dans un domaine auquel ce jeton Cloudflare peut accéder. Ajoutez le domaine à Cloudflare, ou donnez au jeton l'accès à ce domaine.",
     "noTunnel": "Cloudflare n'a pas renvoyé le nouveau tunnel",
     "noTunnelToken": "Cloudflare n'a pas renvoyé le jeton du tunnel",
     "noRecord": "Cloudflare n'a pas renvoyé le nouvel enregistrement DNS",
@@ -71,7 +71,7 @@
     "notListed": "Ce certificat n'est pas dans la liste",
     "teamsGone": "Une ou plusieurs des équipes choisies n'existent plus.",
     "foreign": "D'autres équipes servent déjà des noms en dessous : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Partagez-le aussi avec ces équipes.",
-    "inUse": "{action, select, add {Ce certificat laisserait des domaines sans certificat} delete {Ce certificat ne peut pas être supprimé} other {Ces équipes ne peuvent pas encore le perdre}} : ces domaines l'utilisent encore : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Passez-les d'abord sur un autre certificat."
+    "inUse": "{action, select, add {Ce certificat laisserait des domaines sans certificat} delete {Ce certificat ne peut pas être supprimé} other {Ce certificat ne peut pas encore être retiré à ces équipes}}, car ces domaines l'utilisent encore : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Passez-les d'abord sur un autre certificat."
   },
   "address": {
     "invalidUrl": "{label} doit être une URL valide",

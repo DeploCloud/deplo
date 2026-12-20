@@ -62,7 +62,7 @@
     "open": "Voir le compose complet",
     "title": "Compose complet",
     "description": "Votre compose avec le routage, le réseau et les chemins de montage intégrés. <strong>Lecture seule</strong>, régénéré à chaque deploy.",
-    "rendering": "Génération…",
+    "rendering": "Génération",
     "empty": "Rien à afficher pour l'instant - faites un deploy de cette App une fois pour générer son stack."
   },
   "rollback": {
@@ -299,7 +299,7 @@
       "filePathMissing": "Ajoutez le chemin du fichier dans les Files de cette App",
       "filePathAbsolute": "Utilisez un chemin relatif aux Files de cette App, comme config.toml",
       "pathChars": "Le chemin ne peut pas contenir d'espaces ni « : »",
-      "nameChars": "Utilisez des minuscules, des chiffres, - ou _ , en commençant par une lettre ou un chiffre",
+      "nameChars": "Utilisez des minuscules, des chiffres, - ou _, en commençant par une lettre ou un chiffre",
       "nameLength": "Gardez le nom sous {max} caractères",
       "nameMissing": "Donnez un nom à ce stockage, comme uploads",
       "mountPathMissing": "Ajoutez un chemin dans l'App, comme /data",
@@ -362,7 +362,7 @@
     "lastChange": "Dernière modif.",
     "dialog": {
       "updated": "Mot de passe mis à jour - actif sur chaque domaine",
-      "adding": "Ajout de l'identifiant…",
+      "adding": "Ajout de l'identifiant",
       "added": "Identifiant ajouté - chaque domaine demande maintenant cette connexion",
       "changeTitle": "Changer le mot de passe - {username}",
       "addTitle": "Ajouter un identifiant basic-auth",
@@ -370,7 +370,7 @@
       "addDescription": "Cette connexion sera demandée sur chaque domaine de l'App, quelques secondes après l'enregistrement.",
       "newPassword": "Saisissez un nouveau mot de passe",
       "generate": "Générer un mot de passe robuste",
-      "saving": "Enregistrement…"
+      "saving": "Enregistrement"
     }
   },
   "controls": {

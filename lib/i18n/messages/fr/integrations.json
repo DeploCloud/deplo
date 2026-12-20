@@ -2,7 +2,7 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Connectez les hôtes où vit votre code, pour les imports et les deploys automatiques.",
+      "description": "Connectez les hôtes où est hébergé votre code, pour les imports et les deploys automatiques.",
       "outsideWhat": "Les connexions Git"
     },
     "connect": "Connecter",
@@ -15,8 +15,8 @@
     "removeAppDescription": "Les Apps importées d'ici perdent le deploy automatique et les clones privés échouent jusqu'à la reconnexion.",
     "appRemoved": "GitHub App retirée",
     "removeTitle": "Retirer cette connexion ?",
-    "removeUsed": "{count, plural, one {<strong># App</strong> fait son deploy par elle.} other {<strong># Apps</strong> font leur deploy par elle.}}",
-    "removeUnused": "Les clones privés par elle échoueront jusqu'à ce que vous la reconnectiez.",
+    "removeUsed": "{count, plural, one {<strong># App</strong> l'utilise pour ses deploys.} other {<strong># Apps</strong> l'utilisent pour leurs deploys.}}",
+    "removeUnused": "Les clones privés qui l'utilisent échoueront jusqu'à ce que vous la reconnectiez.",
     "removeConsequence": "Elles perdent le deploy automatique, et les clones privés échouent jusqu'à la reconnexion.",
     "removed": "Connexion retirée",
     "manage": "Gérer",
@@ -67,7 +67,7 @@
     "removed": "Registre retiré",
     "adding": "Ajout du registre",
     "added": "Registre ajouté",
-    "dialogDescription": "{brand} s'authentifie auprès de lui chaque fois qu'un deploy récupère une image privée.",
+    "dialogDescription": "{brand} s'authentifie auprès de ce registre chaque fois qu'un deploy récupère une image privée.",
     "name": "Nom",
     "namePlaceholder": "Mon registre",
     "type": "Type",
@@ -328,7 +328,7 @@
       },
       "server_resources_high": {
         "label": "Serveur en surchauffe",
-        "description": "Le CPU ou la mémoire d'un serveur est presque plein depuis un moment."
+        "description": "Le CPU ou la mémoire d'un serveur est presque saturé depuis un moment."
       },
       "server_disk_low": {
         "label": "Disque du serveur presque plein",
@@ -360,7 +360,7 @@
       },
       "deplo_auto_update_stopped": {
         "label": "Mise à jour automatique arrêtée",
-        "description": "Une mise à jour automatique n'a pas pris, ou une nouvelle version doit être installée à la main."
+        "description": "Une mise à jour automatique a échoué, ou une nouvelle version doit être installée manuellement."
       },
       "member_joined": {
         "label": "Nouveau membre",

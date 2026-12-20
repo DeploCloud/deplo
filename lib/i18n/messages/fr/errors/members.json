@@ -27,7 +27,7 @@
     "scopeWhole": "Votre propre rôle ne couvre qu'une partie de cette équipe, vous ne pouvez donc pas donner toute l'équipe à un rôle.",
     "scopeReset": "Votre propre rôle ne couvre qu'une partie de cette équipe, vous ne pouvez donc pas rétablir un rôle avec un accès complet.",
     "customReset": "Seul un rôle par défaut peut être rétabli - un rôle personnalisé n'a pas de valeur par défaut à laquelle revenir.",
-    "extensionGone": "Ces autorisations appartiennent à une extension qui n'est plus installée : {permissions}. Rechargez la page et réessayez."
+    "extensionGone": "Ces autorisations appartiennent à une extension qui n'est plus installée : {permissions}. Rechargez la page et réessayez."
   },
   "registration": {
     "notFound": "Lien introuvable",

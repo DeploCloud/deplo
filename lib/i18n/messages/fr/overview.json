@@ -269,7 +269,7 @@
   "bulkActions": {
     "actions": "Actions",
     "menuTip": "Lancer une action sur {count, plural, one {l'App} other {les # Apps}} à l'intérieur",
-    "noneYours": "Aucune de ces Apps ne relève de vous.",
+    "noneYours": "Vous n'avez pas l'autorisation d'agir sur ces Apps.",
     "start": {
       "label": "Démarrer",
       "title": "Démarrer {count, plural, one {# App} other {# Apps}} ?",

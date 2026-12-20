@@ -22,12 +22,14 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Français message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
+- In ICU plurals, omit `#` after a singular definite article or possessive (`one {son serveur}`, never `one {son # serveur}`), and agree verbs and participles inside the plural/select branches (`one {cesse} other {cessent}`, `mem {mémoire revenue}`). Pluralize **Apps** (`les Apps`) and keep **build** masculine (`le build`).
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
+- Literal English calques: use **couvre / accéder à / joindre** instead of _atteint / atteindre_ (for permissions, scope and network reach), **directement** instead of _sur place_ (for _in place_), and **capture** instead of _photographier_ (for _screenshot_). Keep glossary terms consistent (**sauvegarde**, **jeton**, **supervision**, **deploy**).
 
 ## Terms
 
