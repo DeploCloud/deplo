@@ -17,10 +17,12 @@ import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import {
   ExtensionForbidden,
   ExtensionRefused,
+  STORAGE_DROP,
   STORAGE_SCHEMA,
   execute,
   executeOwn,
   judge,
+  judgeStorageDrop,
   judgeStorageSchema,
   openRun,
 } from "./judge";
@@ -275,6 +277,39 @@ test("a DDL that is not additive is refused and logged; a worker never gets one"
     [
       ["deny", 'kept data would change: table "t" is dropped'],
       ["deny", "only Deplo changes the storage"],
+    ],
+  );
+});
+
+test("a removed installation lets only Deplo drop its data through", async () => {
+  await db
+    .update(extensionInstallations)
+    .set({ status: "removed", removedAt: "2026-01-02T00:00:00.000Z" })
+    .where(eq(extensionInstallations.id, INSTALL));
+  const d = await judgeStorageDrop(INSTALL, "ext_uptime");
+  assert.equal(
+    executeOwn(d, (slug) => slug),
+    "uptime",
+  );
+  await assert.rejects(
+    judgeStorageSchema(INSTALL, "ext_uptime", async () => null),
+    forbidden,
+  );
+  await assert.rejects(
+    judge(await alone(), { action: STORAGE_DROP, teamId: null }),
+    forbidden,
+  );
+  await assert.rejects(
+    judge(await alone(), { action: "apps.read", teamId: TEAM_A }),
+    forbidden,
+  );
+  assert.deepEqual(
+    (await decisions()).map((r) => [r.action, r.decision, r.reason]),
+    [
+      [STORAGE_DROP, "allow", null],
+      [STORAGE_SCHEMA, "deny", "the installation is not active"],
+      [STORAGE_DROP, "deny", "only Deplo changes the storage"],
+      ["apps.read", "deny", "the installation is not active"],
     ],
   );
 });

@@ -78,7 +78,8 @@
     "notFound": "No se encontró la instalación de la extensión",
     "notStaged": "La subida caducó o ya se instaló. Vuelve a subir el paquete.",
     "storageChanged": "{name} tiene datos de una instalación anterior que esta versión eliminaría o cambiaría: {changes}. Elimínalos en Datos de extensiones desinstaladas para instalar esta versión.",
-    "dataNotFound": "Esos datos ya se eliminaron o pertenecen a una extensión instalada."
+    "dataNotFound": "Esos datos ya se eliminaron o pertenecen a una extensión instalada.",
+    "dataNoInstallation": "No consta ninguna instalación de esta extensión, así que sus datos no se pueden eliminar. Los datos se conservan."
   },
   "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma."
 }
