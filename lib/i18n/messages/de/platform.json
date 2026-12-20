@@ -568,6 +568,16 @@
       "unverifiedBody": "Der Marketplace hat es nicht signiert. Installiere es nur, wenn du der Herkunft der Datei vertraust.",
       "permissions": "Angefragte Berechtigungen",
       "noPermissions": "Sie fragt keine Berechtigungen an.",
+      "functions": "Wer seine Funktionen nutzen kann",
+      "functionsHint": "Die Standardrollen jedes Teams erhalten sie bei der Installation. Ändere sie später unter Rollen.",
+      "reach": {
+        "resource": "Eine App, eine Datenbank oder ein Project",
+        "team": "Das ganze Team",
+        "instance": "Die ganze Instanz"
+      },
+      "givenTo": "Für {roles}",
+      "givenToNone": "Für keine Rolle",
+      "adminsOnly": "Nur Instanz-Admins",
       "confirm": "Installieren",
       "done": "{name} installiert"
     },

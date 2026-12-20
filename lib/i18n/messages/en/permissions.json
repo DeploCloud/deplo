@@ -10,6 +10,7 @@
     "selectAll": "Select all",
     "unselectAll": "Unselect all",
     "outOfReach": "Out of reach",
+    "instanceOnly": "Only instance admins can use this. It can't be given to anyone.",
     "sensitive": "Sensitive permission",
     "sensitiveTip": "Sensitive: this one can destroy data or hand over access. Give it deliberately.",
     "alwaysGranted": "Always granted",

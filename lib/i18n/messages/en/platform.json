@@ -568,6 +568,16 @@
       "unverifiedBody": "The marketplace did not sign it. Install it only if you trust where the file came from.",
       "permissions": "Permissions it asks for",
       "noPermissions": "It asks for no permissions.",
+      "functions": "Who can use its functions",
+      "functionsHint": "Each team's default roles get these on install. Change them later in Roles.",
+      "reach": {
+        "resource": "One app, database or project",
+        "team": "Whole team",
+        "instance": "Whole instance"
+      },
+      "givenTo": "Given to {roles}",
+      "givenToNone": "Given to no role",
+      "adminsOnly": "Instance admins only",
       "confirm": "Install",
       "done": "{name} installed"
     },

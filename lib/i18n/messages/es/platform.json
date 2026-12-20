@@ -568,6 +568,16 @@
       "unverifiedBody": "El marketplace no lo firmó. Instálalo solo si confías en el origen del archivo.",
       "permissions": "Permisos que pide",
       "noPermissions": "No pide permisos.",
+      "functions": "Quién puede usar sus funciones",
+      "functionsHint": "Los roles predeterminados de cada equipo los reciben al instalar. Cámbialos después en Roles.",
+      "reach": {
+        "resource": "Una App, una base de datos o un Project",
+        "team": "Todo el equipo",
+        "instance": "Toda la instancia"
+      },
+      "givenTo": "Para {roles}",
+      "givenToNone": "Para ningún rol",
+      "adminsOnly": "Solo administradores de la instancia",
       "confirm": "Instalar",
       "done": "{name} instalada"
     },

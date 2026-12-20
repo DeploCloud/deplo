@@ -17,6 +17,10 @@ import { capabilitiesForRole } from "../membership-shared";
 import { recordActivity } from "./activity";
 import { userError } from "../i18n/user-error";
 import { ensureTeamRoles } from "./roles/builtin-roles";
+import {
+  memberCapabilityRow,
+  syncExtensionGrants,
+} from "./roles/extension-grants";
 import { clearNodeGrants } from "./node-grants";
 import { stepUpCode, stepUpPassword } from "./two-factor";
 
@@ -89,13 +93,19 @@ export async function transferTeamOwnership(input: {
       );
     await tx
       .delete(membershipCapabilitiesTable)
-      .where(eq(membershipCapabilitiesTable.membershipId, target.membershipId));
+      .where(
+        and(
+          eq(membershipCapabilitiesTable.membershipId, target.membershipId),
+          memberCapabilityRow,
+        ),
+      );
     await tx.insert(membershipCapabilitiesTable).values(
       ownerCapabilities.map((c) => ({
         membershipId: target.membershipId,
         capability: c,
       })),
     );
+    await syncExtensionGrants(tx, { membershipIds: [target.membershipId] });
     await clearNodeGrants(tx, input.userId, teamId);
 
     await tx

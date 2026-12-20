@@ -12,23 +12,29 @@ import {
 } from "../../db/schema/control-plane/access-control";
 import { extensionInstallations } from "../../db/schema/control-plane/extensions";
 import { userError } from "../../i18n/user-error";
-import { memberHoldsTeamWide, roleExtensionGrants } from "../../membership";
+import { memberExtensionGrants } from "../../membership";
 import { type Role } from "../../types/identity";
 import { experimentalFeaturesOn } from "../experimental-features/settings";
-import { ensureTeamRoles } from "./builtin-roles";
 import { type Db } from "./role-guards";
 
-// A function permission is a role row beside the capabilities, named ext.<slug>.<function>.
+// A function permission is a row beside the capabilities, named ext.<slug>.<function>.
 export type UserPermission = NonNullable<Manifest["user_permissions"]>[number];
+type Reach = UserPermission["reach"];
 
-// shortcut: `instance` reach has no store yet (architecture §14), so only these reach a role; upgrade with instance permissions.
-const ASSIGNABLE: readonly UserPermission["reach"][] = ["resource", "team"];
+// `instance` reach has no store yet (architecture §14): only an instance admin uses it, and nobody is given it.
+const ASSIGNABLE: readonly Reach[] = ["resource", "team"];
 
 export const isExtensionPermission = (name: string) => name.startsWith("ext.");
 
 /** Rows of a role that are Deplo capabilities, never an extension's function permission. */
 export const capabilityRow = notLike(
   teamRoleCapabilitiesTable.capability,
+  "ext.%",
+);
+
+/** The same split on a member's effective set. */
+export const memberCapabilityRow = notLike(
+  membershipCapabilitiesTable.capability,
   "ext.%",
 );
 
@@ -59,26 +65,45 @@ async function activeManifests(
   }));
 }
 
-/** The function permissions a role can hold right now: active installations only. */
-async function assignableNames(db: Db): Promise<Set<string>> {
-  return new Set(
+/** The function permissions anybody can hold right now, with their reach: active installations only. */
+async function assignableReaches(db: Db): Promise<Map<string, Reach>> {
+  return new Map(
     (await activeManifests(db)).flatMap(({ manifest }) =>
-      assignable(manifest).map((u) => u.name),
+      assignable(manifest).map((u) => [u.name, u.reach] as const),
     ),
   );
 }
 
-/** One group per active extension with function permissions, for the roles editor; none with experimental features off. */
+/** What a holder keeps of `names`, like effectiveRoleCapabilities: a limited reach keeps only `resource`. */
+export function effectiveExtensionGrants(
+  names: readonly string[],
+  reaches: ReadonlyMap<string, Reach>,
+  limited: boolean,
+): string[] {
+  return [...new Set(names)].filter((n) => {
+    const reach = reaches.get(n);
+    return reach === "resource" || (reach === "team" && !limited);
+  });
+}
+
+/** effectiveExtensionGrants against the extensions installed right now. */
+export async function effectiveExtensionGrantsNow(
+  db: Db,
+  names: readonly string[],
+  limited: boolean,
+): Promise<string[]> {
+  return effectiveExtensionGrants(names, await assignableReaches(db), limited);
+}
+
+/** One group per active extension with function permissions, for the editors; none with experimental features off. */
 export async function extensionPermissionGroups(): Promise<
   ExtensionPermissionGroup[]
 > {
   if (!(await experimentalFeaturesOn())) return [];
   return (await activeManifests(getDb())).flatMap(({ id, manifest: m }) => {
-    const permissions = assignable(m).map(({ name, label, reach }) => ({
-      name,
-      label,
-      reach,
-    }));
+    const permissions = (m.user_permissions ?? []).map(
+      ({ name, label, reach }) => ({ name, label, reach }),
+    );
     if (!permissions.length) return [];
     return [
       {
@@ -98,7 +123,7 @@ export async function roleExtensionPermissions(
 ): Promise<Map<string, string[]>> {
   const out = new Map<string, string[]>();
   if (roleIds.length === 0) return out;
-  const live = await assignableNames(db);
+  const live = await assignableReaches(db);
   const rows = await db
     .select({
       roleId: teamRoleCapabilitiesTable.roleId,
@@ -117,31 +142,49 @@ export async function roleExtensionPermissions(
   return out;
 }
 
-/** Replaces a role's visible function permissions; an actor gives only what their own role holds, like a capability. */
+async function assertGrantable(
+  db: Db,
+  names: string[],
+  before: readonly string[],
+  actor: { userId: string; teamId: string } | null,
+  beyondError: (beyond: string[]) => Error,
+): Promise<Set<string>> {
+  const live = new Set((await assignableReaches(db)).keys());
+  const unknown = names.filter((n) => !live.has(n));
+  if (unknown.length)
+    throw userError("members.roles.extensionGone", {
+      permissions: unknown.join(", "),
+    });
+  if (actor) {
+    const held = new Set(
+      await memberExtensionGrants(actor.userId, actor.teamId, db),
+    );
+    const beyond = names.filter((n) => !before.includes(n) && !held.has(n));
+    if (beyond.length) throw beyondError(beyond);
+  }
+  return live;
+}
+
+/** Replaces a role's function permissions; an actor gives only what they hold, like a capability. */
 export async function writeRoleExtensionPermissions(
   tx: DbTx,
   roleId: string,
   wanted: string[],
   actor: { userId: string; teamId: string },
 ): Promise<void> {
-  const live = await assignableNames(tx);
   const names = [...new Set(wanted)];
-  const unknown = names.filter((n) => !live.has(n));
-  if (unknown.length)
-    throw userError("members.roles.extensionGone", {
-      permissions: unknown.join(", "),
-    });
   const current = await roleExtensionPermissions(tx, [roleId]);
-  const held = new Set(
-    await roleExtensionGrants(actor.userId, actor.teamId, tx),
+  const live = await assertGrantable(
+    tx,
+    names,
+    current.get(roleId) ?? [],
+    actor,
+    (beyond) =>
+      userError("members.roles.beyondYours", {
+        subject: "role",
+        permissions: beyond.join(", "),
+      }),
   );
-  const before = new Set(current.get(roleId) ?? []);
-  const beyond = names.filter((n) => !before.has(n) && !held.has(n));
-  if (beyond.length)
-    throw userError("members.roles.beyondYours", {
-      subject: "role",
-      permissions: beyond.join(", "),
-    });
   if (live.size)
     await tx
       .delete(teamRoleCapabilitiesTable)
@@ -157,6 +200,133 @@ export async function writeRoleExtensionPermissions(
       .values(names.map((capability) => ({ roleId, capability })));
 }
 
+/** A hand-picked "Custom" set's function permissions; an actor (null for an instance admin) gives only what they hold. */
+export async function writeMemberExtensionPermissions(
+  tx: DbTx,
+  membershipId: string,
+  wanted: string[],
+  actor: { userId: string; teamId: string } | null,
+): Promise<void> {
+  const names = [...new Set(wanted)];
+  const before = await tx
+    .select({ name: membershipCapabilitiesTable.capability })
+    .from(membershipCapabilitiesTable)
+    .where(
+      and(
+        eq(membershipCapabilitiesTable.membershipId, membershipId),
+        like(membershipCapabilitiesTable.capability, "ext.%"),
+      ),
+    );
+  await assertGrantable(
+    tx,
+    names,
+    before.map((r) => r.name),
+    actor,
+    (beyond) =>
+      userError("teams.access.beyondYours", { permission: beyond[0] }),
+  );
+  await replaceMemberGrants(tx, [membershipId], () => names);
+}
+
+async function replaceMemberGrants(
+  tx: Db,
+  membershipIds: string[],
+  next: (membershipId: string) => string[],
+): Promise<void> {
+  if (membershipIds.length === 0) return;
+  await tx
+    .delete(membershipCapabilitiesTable)
+    .where(
+      and(
+        inArray(membershipCapabilitiesTable.membershipId, membershipIds),
+        like(membershipCapabilitiesTable.capability, "ext.%"),
+      ),
+    );
+  const rows = membershipIds.flatMap((membershipId) =>
+    next(membershipId).map((capability) => ({ membershipId, capability })),
+  );
+  if (rows.length) await tx.insert(membershipCapabilitiesTable).values(rows);
+}
+
+// A role's holder gets the role's function permissions, a hand-picked set keeps what its reach allows:
+// every check then reads only the member's own set, never the role.
+export async function syncExtensionGrants(
+  tx: Db,
+  where: { roleIds: string[] } | { membershipIds: string[] },
+): Promise<void> {
+  const ids = "roleIds" in where ? where.roleIds : where.membershipIds;
+  if (ids.length === 0) return;
+  const members = await tx
+    .select({
+      id: membershipsTable.id,
+      roleId: membershipsTable.roleId,
+      custom: membershipsTable.customCapabilities,
+      granular: membershipsTable.granular,
+      scoped: teamRolesTable.scoped,
+    })
+    .from(membershipsTable)
+    .leftJoin(teamRolesTable, eq(teamRolesTable.id, membershipsTable.roleId))
+    .where(
+      inArray(
+        "roleIds" in where ? membershipsTable.roleId : membershipsTable.id,
+        ids,
+      ),
+    );
+  if (members.length === 0) return;
+  const reaches = await assignableReaches(tx);
+  const fromRole = (m: (typeof members)[number]) =>
+    m.roleId !== null && !m.custom;
+  const roleIds = [...new Set(members.filter(fromRole).map((m) => m.roleId!))];
+  const [roleRows, ownRows] = await Promise.all([
+    roleIds.length
+      ? tx
+          .select({
+            key: teamRoleCapabilitiesTable.roleId,
+            name: teamRoleCapabilitiesTable.capability,
+          })
+          .from(teamRoleCapabilitiesTable)
+          .where(
+            and(
+              inArray(teamRoleCapabilitiesTable.roleId, roleIds),
+              like(teamRoleCapabilitiesTable.capability, "ext.%"),
+            ),
+          )
+      : [],
+    tx
+      .select({
+        key: membershipCapabilitiesTable.membershipId,
+        name: membershipCapabilitiesTable.capability,
+      })
+      .from(membershipCapabilitiesTable)
+      .where(
+        and(
+          inArray(
+            membershipCapabilitiesTable.membershipId,
+            members.map((m) => m.id),
+          ),
+          like(membershipCapabilitiesTable.capability, "ext.%"),
+        ),
+      ),
+  ]);
+  const names = (rows: { key: string; name: string }[], key: string) =>
+    rows.filter((r) => r.key === key).map((r) => r.name);
+  const next = new Map(
+    members.map((m) => [
+      m.id,
+      effectiveExtensionGrants(
+        fromRole(m) ? names(roleRows, m.roleId!) : names(ownRows, m.id),
+        reaches,
+        Boolean(m.scoped) || m.granular,
+      ),
+    ]),
+  );
+  await replaceMemberGrants(
+    tx,
+    members.map((m) => m.id),
+    (id) => next.get(id) ?? [],
+  );
+}
+
 /** The defaults one built-in role gets from every active extension. */
 export async function builtinExtensionDefaults(
   db: Db,
@@ -169,7 +339,7 @@ export async function builtinExtensionDefaults(
   );
 }
 
-/** Gives every team's built-in roles the manifest's defaults; a row already there is left as it is. */
+/** Gives every team's built-in roles, and their holders, the manifest's defaults; a row already there stays. */
 export async function grantExtensionDefaults(
   tx: DbTx,
   manifest: Manifest,
@@ -185,11 +355,11 @@ export async function grantExtensionDefaults(
       .filter((u) => u.defaults[r.key as Role])
       .map((u) => ({ roleId: r.id, capability: u.name })),
   );
-  if (rows.length)
-    await tx
-      .insert(teamRoleCapabilitiesTable)
-      .values(rows)
-      .onConflictDoNothing();
+  if (!rows.length) return;
+  await tx.insert(teamRoleCapabilitiesTable).values(rows).onConflictDoNothing();
+  await syncExtensionGrants(tx, {
+    roleIds: [...new Set(rows.map((r) => r.roleId))],
+  });
 }
 
 /** Uninstalling takes the extension's function permissions out of every role and member; a reinstall starts from its defaults. */
@@ -203,35 +373,4 @@ export async function revokeExtensionPermissions(slug: string): Promise<void> {
       .delete(membershipCapabilitiesTable)
       .where(like(membershipCapabilitiesTable.capability, prefix));
   });
-}
-
-export interface ExtensionPerson {
-  // The function permissions the person's role holds; a hand-picked "Custom" set holds none.
-  extensionPermissions: string[];
-  wholeTeam: boolean;
-}
-
-/** What filter 3 reads about a member beyond their capabilities: their role's function permissions and reach. */
-export async function extensionPerson(
-  userId: string,
-  teamId: string,
-): Promise<ExtensionPerson> {
-  const db = getDb();
-  const [m] = await db
-    .select({ roleId: membershipsTable.roleId })
-    .from(membershipsTable)
-    .where(
-      and(
-        eq(membershipsTable.userId, userId),
-        eq(membershipsTable.teamId, teamId),
-      ),
-    )
-    .limit(1);
-  // A team nobody opened Members or Roles in has not adopted its built-in roles yet;
-  // the sidebar adopts them here, before any click reaches the Judge.
-  if (m && !m.roleId) await ensureTeamRoles(db, teamId);
-  return {
-    extensionPermissions: await roleExtensionGrants(userId, teamId),
-    wholeTeam: await memberHoldsTeamWide(userId, teamId, "view"),
-  };
 }

@@ -44,6 +44,7 @@ import type { MemberDTO } from "@/lib/data/members/roster";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import type { UserTeamAccessDTO } from "@/lib/data/user-access";
+import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
 import {
   buildGrants,
   coversRoleReach,
@@ -71,6 +72,7 @@ export function MemberDetailTabs({
   access,
   roles,
   tree,
+  extensions = [],
   canAssignOwner,
   isSelf,
   canManageAccount,
@@ -84,6 +86,7 @@ export function MemberDetailTabs({
   access: UserTeamAccessDTO;
   roles: TeamRoleDTO[];
   tree: ScopeTreeTeam[];
+  extensions?: ExtensionPermissionGroup[];
   canAssignOwner: boolean;
   isSelf: boolean;
   canManageAccount: boolean;
@@ -124,6 +127,7 @@ export function MemberDetailTabs({
         ? toSelection(access.nodes)
         : union(reachOf(savedRole, tree), toSelection(access.nodes)),
       capabilities: access.baseCapabilities,
+      extensionPermissions: access.extensionPermissions,
       groups: groupNodes(access.nodes),
     }),
     [access, savedRole, tree],
@@ -141,6 +145,21 @@ export function MemberDetailTabs({
     initial.selection,
   );
   const [caps, setCaps] = React.useState<Capability[]>(initial.capabilities);
+  const [extPerms, setExtPerms] = React.useState<string[]>(
+    initial.extensionPermissions,
+  );
+  const teamReach = React.useMemo(
+    () =>
+      extensions.flatMap((g) =>
+        g.permissions.filter((p) => p.reach === "team").map((p) => p.name),
+      ),
+    [extensions],
+  );
+  // A limited reach keeps only resource reach, as the server writes it.
+  const roleExtension = (r: TeamRoleDTO | null) =>
+    (r?.extensionPermissions ?? []).filter(
+      (n) => !r?.scope || !teamReach.includes(n),
+    );
 
   const role = roles.find((r) => r.id === roleId) ?? null;
   const roleReach = React.useMemo(() => reachOf(role, tree), [role, tree]);
@@ -152,6 +171,7 @@ export function MemberDetailTabs({
     setRoleId(id);
     setSelection(reachOf(next, tree));
     setCaps(effectiveCapabilities(next));
+    setExtPerms(roleExtension(next));
   }
 
   const ticked = tickedIds(selection);
@@ -169,7 +189,8 @@ export function MemberDetailTabs({
   const dirty =
     roleId !== baseline.roleId ||
     !sameSelection(selection, baseline.selection) ||
-    !sameCapabilities(caps, baseline.capabilities);
+    !sameCapabilities(caps, baseline.capabilities) ||
+    !sameNames(extPerms, baseline.extensionPermissions);
 
   const lockReason = access.isFounder
     ? t("detail.lock.founder")
@@ -209,6 +230,7 @@ export function MemberDetailTabs({
       setRoleId(baseline.roleId);
       setSelection(baseline.selection);
       setCaps(baseline.capabilities);
+      setExtPerms(baseline.extensionPermissions);
     },
     save: async () => {
       if (blocked || !roleId) return false;
@@ -229,6 +251,7 @@ export function MemberDetailTabs({
             granular,
             targets,
             capabilities: caps,
+            extensionPermissions: extPerms,
           },
         },
       );
@@ -240,6 +263,7 @@ export function MemberDetailTabs({
         roleId,
         selection,
         capabilities: caps,
+        extensionPermissions: extPerms,
         groups: savedGroups(targets),
       });
       return true;
@@ -390,6 +414,16 @@ export function MemberDetailTabs({
                             (c) => !NODE_GRANTABLE_CAPABILITIES.includes(c),
                           ),
                           reason: t("detail.mutedReason"),
+                        }
+                      : undefined
+                  }
+                  extensions={
+                    extensions.length
+                      ? {
+                          groups: extensions,
+                          granted: extPerms,
+                          onChange: setExtPerms,
+                          muted: reachLimited ? teamReach : [],
                         }
                       : undefined
                   }
@@ -618,6 +652,7 @@ export function MemberDetailSkeleton({
         rank: "member",
         granular: false,
         baseCapabilities: PARTIAL_CAPABILITIES,
+        extensionPermissions: [],
         customCapabilities: false,
         nodes: [],
         isFounder: false,
@@ -631,4 +666,8 @@ export function MemberDetailSkeleton({
       viewerTwoFactorEnabled={false}
     />
   );
+}
+
+function sameNames(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((n) => b.includes(n));
 }

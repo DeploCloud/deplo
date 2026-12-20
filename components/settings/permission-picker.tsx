@@ -340,10 +340,13 @@ export function PermissionPicker({
             </div>
           )}
           {extensionSections.map((g) => {
-            const granted = g.permissions.filter((p) =>
+            // Instance reach is shown but given to nobody: only an instance admin uses it.
+            const givable = g.permissions.filter((p) => p.reach !== "instance");
+            const shownGivable = g.shown.filter((p) => p.reach !== "instance");
+            const granted = givable.filter((p) =>
               extensionGranted.has(p.name),
             ).length;
-            const allShownOn = g.shown.every((p) =>
+            const allShownOn = shownGivable.every((p) =>
               extensionGranted.has(p.name),
             );
             return (
@@ -363,14 +366,14 @@ export function PermissionPicker({
                     variant={granted === 0 ? "muted" : "secondary"}
                     className="tabular-nums"
                   >
-                    {granted}/{g.permissions.length}
+                    {granted}/{givable.length}
                   </Badge>
-                  {!disabled && (
+                  {!disabled && shownGivable.length > 0 && (
                     <button
                       type="button"
                       onClick={() =>
                         setExtensions(
-                          g.shown.map((p) => p.name),
+                          shownGivable.map((p) => p.name),
                           !allShownOn,
                         )
                       }
@@ -386,6 +389,34 @@ export function PermissionPicker({
                   {g.shown.map((p) => {
                     const id = `perm-${p.name}`;
                     const off = extensionMuted.has(p.name);
+                    if (p.reach === "instance")
+                      return (
+                        <div
+                          key={p.name}
+                          className="flex items-start gap-3 px-3 py-2.5"
+                        >
+                          <Checkbox
+                            checked={false}
+                            disabled
+                            aria-label={p.label}
+                            className="mt-0.5"
+                          />
+                          <span className="min-w-0">
+                            <span className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-sm leading-tight font-medium text-balance text-muted-foreground">
+                                {p.label}
+                              </span>
+                              <Lock
+                                className="size-3.5 text-muted-foreground"
+                                aria-hidden
+                              />
+                            </span>
+                            <span className="block text-xs leading-snug text-balance text-muted-foreground">
+                              {t("picker.instanceOnly")}
+                            </span>
+                          </span>
+                        </div>
+                      );
                     return (
                       <label
                         key={p.name}

@@ -10,6 +10,7 @@
     "selectAll": "Seleziona tutto",
     "unselectAll": "Deseleziona tutto",
     "outOfReach": "Fuori portata",
+    "instanceOnly": "Solo gli amministratori dell'istanza possono usarlo. Non si può dare a nessuno.",
     "sensitive": "Permesso sensibile",
     "sensitiveTip": "Sensibile: può distruggere dati o cedere l'accesso. Concedilo con consapevolezza.",
     "alwaysGranted": "Sempre concesso",

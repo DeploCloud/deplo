@@ -17,6 +17,10 @@ import {
 import { ensureTeamRoles } from "../roles/builtin-roles";
 import { matchTeamRole, roleAssignment } from "../roles/role-assignment";
 import { CRITICAL_CAPABILITIES } from "../roles/member-capabilities";
+import {
+  memberCapabilityRow,
+  syncExtensionGrants,
+} from "../roles/extension-grants";
 import { boundedBy, withView } from "../folder-access";
 import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
@@ -114,6 +118,7 @@ export async function addExistingMember(input: {
     await tx
       .insert(membershipCapabilitiesTable)
       .values(caps.map((c) => ({ membershipId, capability: c })));
+    await syncExtensionGrants(tx, { membershipIds: [membershipId] });
   });
   await recordActivity(
     "member",
@@ -233,10 +238,16 @@ export async function updateMember(input: {
       .where(eq(membershipsTable.id, m.id));
     await tx
       .delete(membershipCapabilitiesTable)
-      .where(eq(membershipCapabilitiesTable.membershipId, m.id));
+      .where(
+        and(
+          eq(membershipCapabilitiesTable.membershipId, m.id),
+          memberCapabilityRow,
+        ),
+      );
     await tx
       .insert(membershipCapabilitiesTable)
       .values(caps.map((c) => ({ membershipId: m.id, capability: c })));
+    await syncExtensionGrants(tx, { membershipIds: [m.id] });
   });
   await recordActivity(
     "member",

@@ -10,6 +10,7 @@
     "selectAll": "Alle auswählen",
     "unselectAll": "Alle abwählen",
     "outOfReach": "Außer Reichweite",
+    "instanceOnly": "Nur Instanz-Admins können das nutzen. Es lässt sich niemandem geben.",
     "sensitive": "Sensible Berechtigung",
     "sensitiveTip": "Sensibel: Damit lassen sich Daten zerstören oder Zugriff weitergeben. Vergib sie bewusst.",
     "alwaysGranted": "Immer vergeben",

@@ -128,10 +128,14 @@ export function RoleEditor({
         : [],
     [scoped],
   );
-  // shortcut: the Judge asks a limited role for the whole team even on `resource`, until a call names its resource.
+  // A limited role keeps resource reach only, like its project-scoped capabilities.
   const mutedExt = React.useMemo(
     () =>
-      scoped ? extensions.flatMap((g) => g.permissions.map((p) => p.name)) : [],
+      scoped
+        ? extensions.flatMap((g) =>
+            g.permissions.filter((p) => p.reach === "team").map((p) => p.name),
+          )
+        : [],
     [scoped, extensions],
   );
   const outOfScope =
@@ -480,7 +484,11 @@ export function RoleEditor({
                 );
               })}
               {extensions.map((g) => {
-                const n = g.permissions.filter((p) =>
+                const givable = g.permissions.filter(
+                  (p) => p.reach !== "instance",
+                );
+                if (!givable.length) return null;
+                const n = givable.filter((p) =>
                   extPerms.includes(p.name),
                 ).length;
                 return (
@@ -502,7 +510,7 @@ export function RoleEditor({
                       variant={n === 0 ? "muted" : "secondary"}
                       className="tabular-nums"
                     >
-                      {n}/{g.permissions.length}
+                      {n}/{givable.length}
                     </Badge>
                   </div>
                 );

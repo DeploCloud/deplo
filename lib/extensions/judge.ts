@@ -1,8 +1,10 @@
 import "server-only";
 
 import {
+  type ActionPermission,
   type Manifest,
   NEVER_GRANTED,
+  readAction,
   STORAGE_CALLS,
 } from "@deplocloud/sdk/manifest";
 import { eq } from "drizzle-orm";
@@ -16,9 +18,11 @@ import {
 } from "../db/schema/control-plane/extensions";
 import { newId, nowIso } from "../ids";
 import {
+  memberExtensionGrants,
   memberHoldsTeamWide,
+  memberReachesResource,
   membershipFor,
-  roleExtensionGrants,
+  storedInstanceAdmin,
 } from "../membership";
 import { ALL_CAPABILITIES, type Capability } from "../types/identity";
 import {
@@ -140,8 +144,25 @@ export async function judgeStorageSchema(
   return judge(run, { action: STORAGE_SCHEMA, teamId: null, target }, check);
 }
 
+// The resource a click's input names, when its function's permission says which field holds it.
+const clickResources = new WeakMap<
+  Run,
+  { kind: NonNullable<ActionPermission["resource"]>["kind"]; id: string | null }
+>();
+
+const actionOf = (
+  manifest: Partial<Manifest>,
+  run: Run,
+): ActionPermission | null => {
+  const entry =
+    run.fn !== null && Object.hasOwn(manifest.actions ?? {}, run.fn)
+      ? manifest.actions![run.fn]
+      : null;
+  return entry === null ? null : readAction(entry);
+};
+
 /** Judges the click itself, before the worker runs: filter 3 on the function, logged under its name. */
-export async function judgeClick(run: Run): Promise<void> {
+export async function judgeClick(run: Run, input?: unknown): Promise<void> {
   const [installation] = await getDb()
     .select({
       status: extensionInstallations.status,
@@ -151,14 +172,23 @@ export async function judgeClick(run: Run): Promise<void> {
     .where(eq(extensionInstallations.id, run.installationId))
     .limit(1);
   const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
-  const userPermission =
-    run.fn === null ? null : (manifest.actions?.[run.fn] ?? null);
+  const action = actionOf(manifest, run);
+  if (action?.resource) {
+    const value = (input as Record<string, unknown> | null)?.[
+      action.resource.field
+    ];
+    clickResources.set(run, {
+      kind: action.resource.kind,
+      id: typeof value === "string" && value ? value : null,
+    });
+  }
+  const userPermission = action?.permission ?? null;
   const reason =
     run.fn === null || run.userId === null
       ? "only a person clicks a function"
       : installation?.status !== "active"
         ? "the installation is not active"
-        : await personProblem(run, userPermission, run.teamId, manifest);
+        : await personProblem(run, action, run.teamId, manifest);
   await getDb()
     .insert(extensionDecisions)
     .values({
@@ -196,14 +226,14 @@ export async function judge(
   const capability = isExtensionAction(request.action)
     ? EXTENSION_ACTIONS[request.action].capability
     : null;
-  const userPermission =
-    run.fn === null ? null : (manifest.actions?.[run.fn] ?? null);
+  const action = actionOf(manifest, run);
+  const userPermission = action?.permission ?? null;
 
   const reason =
     installation?.status !== "active"
       ? "the installation is not active"
       : (actionProblem(run, manifest, request) ??
-        (await personProblem(run, userPermission, request.teamId, manifest)));
+        (await personProblem(run, action, request.teamId, manifest)));
   const refused = !reason && check ? await check() : null;
 
   await getDb()
@@ -258,24 +288,29 @@ function actionProblem(
   return known ? null : "not an extension permission";
 }
 
-/** Who clicks, as filter 3 reads them: capabilities, their role's function permissions and reach. */
+/** Who clicks, as filter 3 reads them: their effective capabilities and function permissions, and reach. */
 export interface FunctionPerson {
   capabilities: readonly Capability[];
   extensionPermissions: readonly string[];
   wholeTeam: boolean;
+  instanceAdmin: boolean;
+  // Whether their reach covers the resource the click names; left out when nothing names one (the sidebar).
+  reachesResource?: boolean;
 }
 
 /** Filter 3 on a member: why the function's permission does not let them click it, or null. */
 export function functionPermissionProblem(
-  permission: string | null,
+  action: ActionPermission | null,
   person: FunctionPerson,
   manifest: Partial<Manifest>,
 ): string | null {
-  if (permission === null) return "the function is not in the manifest";
+  if (action === null) return "the function is not in the manifest";
+  const permission = action.permission;
   if ((NEVER_GRANTED as readonly string[]).includes(permission))
     return "the function's permission is never granted";
   if (permission.startsWith("ext."))
-    return extensionPermissionProblem(permission, person, manifest);
+    return extensionPermissionProblem(action, person, manifest);
+  if (action.resource) return "a Deplo capability names no resource";
   if (!(ALL_CAPABILITIES as string[]).includes(permission))
     return "the function's permission is unknown";
   if (
@@ -287,7 +322,7 @@ export function functionPermissionProblem(
 }
 
 function extensionPermissionProblem(
-  permission: string,
+  { permission, resource }: ActionPermission,
   person: FunctionPerson,
   manifest: Partial<Manifest>,
 ): string | null {
@@ -297,11 +332,19 @@ function extensionPermissionProblem(
     (u) => u.name === permission,
   );
   if (!declared) return "the function's permission is not declared";
+  if (resource && declared.reach !== "resource")
+    return "only a resource permission names a resource";
+  // Nobody is given an instance permission yet (decisions §4f): only an instance admin uses it.
   if (declared.reach === "instance")
-    return "instance function permissions wait for instance permissions";
+    return person.instanceAdmin
+      ? null
+      : "only an instance admin uses an instance permission";
   if (!person.extensionPermissions.includes(permission))
     return "the person lacks the function's permission";
-  // shortcut: a call names no resource yet, so `resource` asks the whole team like `team`; upgrade once a call carries one.
+  if (declared.reach === "resource" && resource)
+    return person.reachesResource === false
+      ? "the person's reach does not cover the resource"
+      : null;
   if (!person.wholeTeam)
     return "the person's role reaches only part of the team";
   return null;
@@ -310,7 +353,7 @@ function extensionPermissionProblem(
 // Filter 3, re-read on every call: a person who loses the function's permission stops the run.
 async function personProblem(
   run: Run,
-  permission: string | null,
+  action: ActionPermission | null,
   teamId: string | null,
   manifest: Partial<Manifest>,
 ): Promise<string | null> {
@@ -320,14 +363,28 @@ async function personProblem(
     const userId = run.userId;
     const m = await withoutIdentity(() => membershipFor(userId, team));
     if (!m) return "the person is not a member of the team";
+    const named = clickResources.get(run);
     const person: FunctionPerson = {
       capabilities: m.capabilities,
-      extensionPermissions: await roleExtensionGrants(userId, team),
+      extensionPermissions: await memberExtensionGrants(userId, team),
       wholeTeam: await withoutIdentity(() =>
         memberHoldsTeamWide(userId, team, "view"),
       ),
+      instanceAdmin: await storedInstanceAdmin(userId),
+      // A field that is missing or not an id reaches nothing: FORBIDDEN, before any input check (architecture §3).
+      reachesResource: action?.resource
+        ? Boolean(
+            named?.id &&
+            (await memberReachesResource(
+              userId,
+              run.teamId!,
+              named.kind,
+              named.id,
+            )),
+          )
+        : undefined,
     };
-    return functionPermissionProblem(permission, person, manifest);
+    return functionPermissionProblem(action, person, manifest);
   } catch {
     return "the person can't act in the team";
   }

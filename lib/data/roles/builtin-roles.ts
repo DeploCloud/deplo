@@ -33,6 +33,7 @@ import { writeRoleScope } from "./scope";
 import {
   builtinExtensionDefaults,
   capabilityRow,
+  syncExtensionGrants,
   writeRoleExtensionPermissions,
 } from "./extension-grants";
 import { userError } from "../../i18n/user-error";
@@ -139,6 +140,7 @@ async function adoptMatchingMemberships(
     db,
     rows.map((r) => r.id),
   );
+  const adopted: string[] = [];
   for (const m of rows) {
     const targetId = byKey.get(m.role as Role);
     if (!targetId) continue;
@@ -156,7 +158,10 @@ async function adoptMatchingMemberships(
       .update(membershipsTable)
       .set({ roleId: targetId })
       .where(eq(membershipsTable.id, m.id));
+    adopted.push(m.id);
   }
+  // An adopted member now holds the role's function permissions too.
+  if (adopted.length) await syncExtensionGrants(db, { membershipIds: adopted });
 }
 
 export async function resetRole(id: string): Promise<void> {

@@ -13,7 +13,6 @@ import {
   projectGrants as projectGrantsTable,
 } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { users as usersTable } from "../db/schema/control-plane/identity";
 import {
   environments as environmentsTable,
   folders as foldersTable,
@@ -29,6 +28,7 @@ import {
   permissionName,
   readingAlone,
   requireMembership,
+  storedInstanceAdmin,
   type ActiveMembership,
 } from "../membership";
 import { inAppScope } from "../auth/request-context";
@@ -444,14 +444,7 @@ function resolveFrom(
   return clamp(index.base);
 }
 
-export async function storedInstanceAdmin(userId: string): Promise<boolean> {
-  const rows = await getDb()
-    .select({ isInstanceAdmin: usersTable.isInstanceAdmin })
-    .from(usersTable)
-    .where(eq(usersTable.id, userId))
-    .limit(1);
-  return Boolean(rows[0]?.isInstanceAdmin);
-}
+export { storedInstanceAdmin };
 
 async function resolveOne(
   userId: string,
