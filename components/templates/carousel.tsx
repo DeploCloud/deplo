@@ -3,8 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowButton } from "@/components/ui/arrow-button";
 import { useDragScroll } from "@/components/ui/drag-scroll";
 import { useEdgeFade } from "@/components/ui/scroll-fade";
 import { cn } from "@/lib/utils";
@@ -94,6 +93,7 @@ export function CarouselControls({
   active: number;
   go: (i: number) => void;
 }) {
+  const t = useTranslations("templates");
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex h-10 items-center rounded-full bg-secondary px-2.5">
@@ -119,42 +119,19 @@ export function CarouselControls({
         ))}
       </div>
       <div className="flex items-center gap-2">
-        <CarouselArrow
+        <ArrowButton
           direction={-1}
           disabled={active === 0}
           onClick={() => go(active - 1)}
+          aria-label={t("scrollLeft")}
         />
-        <CarouselArrow
+        <ArrowButton
           direction={1}
           disabled={active === labels.length - 1}
           onClick={() => go(active + 1)}
+          aria-label={t("scrollRight")}
         />
       </div>
     </div>
-  );
-}
-
-function CarouselArrow({
-  direction,
-  disabled,
-  onClick,
-}: {
-  direction: -1 | 1;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  const t = useTranslations("templates");
-  const Icon = direction === -1 ? ChevronLeft : ChevronRight;
-  return (
-    <Button
-      variant="secondary"
-      size="icon"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={direction === -1 ? t("scrollLeft") : t("scrollRight")}
-      className="size-10 rounded-full max-md:size-11"
-    >
-      <Icon />
-    </Button>
   );
 }

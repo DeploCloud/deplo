@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DayPicker, type DayPickerProps } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
+import { arrowButtonClass } from "@/components/ui/arrow-button";
 
 export function Calendar({
   className,
@@ -24,13 +24,10 @@ export function Calendar({
         caption_label: "text-sm font-medium",
         nav: "flex items-center gap-1",
         button_previous: cn(
-          buttonVariants({ variant: "outline", size: "icon-sm" }),
-          "absolute top-3 left-3 z-10 opacity-50 hover:opacity-100",
+          arrowButtonClass(true),
+          "absolute top-3 left-3 z-10",
         ),
-        button_next: cn(
-          buttonVariants({ variant: "outline", size: "icon-sm" }),
-          "absolute top-3 right-3 z-10 opacity-50 hover:opacity-100",
-        ),
+        button_next: cn(arrowButtonClass(true), "absolute top-3 right-3 z-10"),
         month_grid: "w-full border-collapse",
         weekdays: "flex",
         weekday: "w-8 text-xs font-normal text-muted-foreground",

@@ -34,7 +34,7 @@ export function TemplateGallery({
       <div
         {...scroller}
         style={{
-          ...fadeMask(edges.left, edges.right),
+          ...fadeMask(Math.min(edges.left, bleed.left), edges.right),
           marginLeft: -bleed.left,
           paddingLeft: bleed.left,
           scrollPaddingLeft: bleed.left,

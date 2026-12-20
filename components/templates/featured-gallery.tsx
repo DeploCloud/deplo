@@ -104,7 +104,7 @@ function FeaturedBanner({
         <h3 className="mt-1 line-clamp-3 max-w-[16ch] text-3xl leading-[1.1] font-semibold tracking-tight text-balance md:text-4xl">
           <Link
             href={templateHref(template.slug, placement)}
-            className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:underline"
+            className="outline-none after:absolute after:inset-0 after:z-10 after:rounded-3xl focus-visible:underline"
           >
             {headline}
           </Link>
