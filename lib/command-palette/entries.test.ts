@@ -95,7 +95,7 @@ test("matching prefers a label prefix, then a word, then the hint", () => {
     "the label that starts with it",
   );
   assert.ok(
-    ranked.some((e) => e.label === "Templates"),
+    ranked.some((e) => e.label === "App Store"),
     "a hint-only match still lands, further down",
   );
 
