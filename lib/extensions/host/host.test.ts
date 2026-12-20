@@ -278,9 +278,9 @@ test("a list pages with limit and offset", async () => {
 });
 
 test("a write is not supported yet, an undeclared one and an unknown name are the same no", async () => {
-  const write = await call("apps.deploy", { appId: APP_A });
+  const write = await call("domains.write", { appId: APP_A });
   assert.deepEqual([write.ok, write.code], [false, "UNAVAILABLE"]);
-  assert.match(write.message!, /apps\.deploy is not supported yet/);
+  assert.match(write.message!, /domains\.write is not supported yet/);
   const extra = await call("cron", {});
   assert.equal(extra.code, "UNAVAILABLE");
   // A fetch reaches the Judge by its URL's host: the declared one passes on to "not supported yet".
@@ -304,9 +304,9 @@ test("a write is not supported yet, an undeclared one and an unknown name are th
     .where(eq(extensionDecisions.decision, "deny"));
   assert.deepEqual(denied.map((d) => d.action).sort(), [
     "apps.delete",
-    "apps.deploy",
     "apps.teleport",
     "cron",
+    "domains.write",
     "net.fetch",
     "net.fetch",
   ]);

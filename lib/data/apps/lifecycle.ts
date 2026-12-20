@@ -112,12 +112,13 @@ const REBUILD_MESSAGE: Record<DeploySource, string> = {
   compose: "Recreate the whole stack",
 };
 
-export async function rebuildApp(id: string): Promise<void> {
+/** Returns the id of the deployment it queued. */
+export async function rebuildApp(id: string): Promise<string> {
   const { membership } = await requireAppCapability(id, "deploy_apps");
   const actor = await actorName();
   const source = await appSourceInTeam(id, membership.teamId);
   if (!source) throw userError("apps.notFound");
-  await startDeployment(id, {
+  return startDeployment(id, {
     environment: "production",
     creator: actor,
     commitMessage: REBUILD_MESSAGE[source],

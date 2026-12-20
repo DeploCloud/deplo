@@ -2,7 +2,25 @@ import "server-only";
 
 // The Executor: the only module of the SDK Host that reaches lib/data, always under a Decision's badge.
 import { listActivity } from "../../data/activity";
+import {
+  setAppBuildServer,
+  updateAppBuild,
+} from "../../data/apps/build-settings";
+import { createApp } from "../../data/apps/create";
+import { startAppDelete } from "../../data/apps/delete";
+import { rebuildApp, startApp, stopApp } from "../../data/apps/lifecycle";
 import { getAppById, listApps } from "../../data/apps/listing";
+import { updateAppResources } from "../../data/apps/resources";
+import {
+  renameApp,
+  setAppFramework,
+  setAppReplicas,
+  setAppRestartWhenUnresponsive,
+  setAppRollbackKeep,
+  setAppStickySessions,
+  setAutoDeploy,
+  updateAppHealthCheck,
+} from "../../data/apps/settings";
 import { summarizeOne } from "../../data/apps/summary";
 import { listBackups } from "../../data/backups/schedules";
 import {
@@ -14,6 +32,12 @@ import {
   runStorageCall,
   storageRefusal,
 } from "../../data/extension-storage/calls";
+import {
+  cancelAllDeployments,
+  cancelDeployment,
+} from "../../data/deployments/cancel-and-delete";
+import { rollbackDeployment } from "../../data/deployments/rollback";
+import { redeploy } from "../../data/deployments/stack-actions";
 import { listDomains } from "../../data/domains/crud";
 import { listEnv } from "../../data/env";
 import {
@@ -27,10 +51,16 @@ import {
 import {
   createFolder,
   deleteFolder,
+  moveAppToFolder,
   moveFolder,
   renameFolder,
   setFolderColor,
 } from "../../data/folders";
+import { requireAppCapability } from "../../data/node-access";
+import {
+  moveAppToEnvironment,
+  moveAppToProject,
+} from "../../data/projects/placement";
 import {
   createProject,
   deleteProject,
@@ -41,6 +71,7 @@ import { appLogsSnapshot } from "../../data/logs-snapshot";
 import { listMembers } from "../../data/members/roster";
 import { getServer, listServers } from "../../data/servers/roster";
 import { getTeam } from "../../data/teams";
+import { remapBuildInput } from "../../graphql/types/build-input";
 import type {
   Environment as V1Environment,
   Folder as V1Folder,
@@ -48,9 +79,12 @@ import type {
   StorageCall,
   WriteAction,
   WriteInput,
+  writeInputs,
 } from "@deplocloud/sdk/manifest";
+import type { z } from "zod";
 
-import type { App } from "../../types/app";
+import type { App, DeploySource } from "../../types/app";
+import type { BuildConfig } from "../../types/build";
 import type { DatabaseDTO } from "../../data/databases/rows";
 import type { Server } from "../../types/server";
 import type { Environment, Folder, Project } from "../../types/team";
@@ -327,9 +361,36 @@ const project = async (p: Project): Promise<V1Project> => ({
   createdAt: p.createdAt,
 });
 
+const SOURCE: Record<WriteInput<"apps.create">["source"], DeploySource> = {
+  GIT: "git",
+  GITHUB: "github",
+  DOCKER_IMAGE: "docker-image",
+};
+
+// A long action answers once Deplo has the app in hand; the rest runs behind, as startAppDelete does.
+async function inBackground(
+  appId: string,
+  action: string,
+  run: () => Promise<void>,
+): Promise<{ accepted: true }> {
+  await requireAppCapability(appId, "control_apps");
+  void run().catch((e) =>
+    console.error(`[extensions] ${action} of ${appId} failed:`, e),
+  );
+  return { accepted: true };
+}
+
+const accepted = (deploymentId: string) => ({
+  accepted: true as const,
+  deploymentId,
+});
+
 // Each input is the MCP tool's; the same lib/data calls its GraphQL mutations make, in the same order.
+// The parsed input: the SDK schema's defaults are filled in.
 const WRITES: {
-  [A in WriteAction]: (i: WriteInput<A>) => Promise<unknown>;
+  [A in WriteAction]: (
+    i: z.output<(typeof writeInputs)[A]>,
+  ) => Promise<unknown>;
 } = {
   "folders.create": async ({ name, color, parentId }) =>
     folder(await createFolder(name, color ?? null, parentId ?? null)),
@@ -339,8 +400,8 @@ const WRITES: {
     if (parentId !== undefined) await moveFolder(id, parentId);
     return null;
   },
-  "folders.delete": async ({ id, deleteApps }) => {
-    await deleteFolder(id, { deleteApps: deleteApps ?? false });
+  "folders.delete": async ({ id }) => {
+    await deleteFolder(id);
     return null;
   },
   "projects.create": async ({ name, color }) =>
@@ -350,8 +411,8 @@ const WRITES: {
     if (color !== undefined) await setProjectColor(id, color);
     return null;
   },
-  "projects.delete": async ({ id, deleteApps }) => {
-    await deleteProject(id, { deleteApps: deleteApps ?? false });
+  "projects.delete": async ({ id }) => {
+    await deleteProject(id);
     return null;
   },
   "environments.manage": async (i) => {
@@ -365,6 +426,104 @@ const WRITES: {
     }
     return null;
   },
+  // create_app sends deploy: false, so the App is born idle.
+  "apps.create": async (i) => {
+    const url =
+      i.repoUrl ??
+      (i.source === "GITHUB" && i.repo?.trim()
+        ? `https://github.com/${i.repo.trim()}`
+        : undefined);
+    return app(
+      await createApp({
+        name: i.name,
+        source: SOURCE[i.source],
+        dockerImage: i.dockerImage ?? null,
+        serverId: i.serverId,
+        projectId: i.projectId ?? null,
+        environmentId: i.environmentId ?? null,
+        folderId: i.folderId ?? null,
+        autoDeploy: i.autoDeploy,
+        deploy: false,
+        repo: url
+          ? {
+              provider: i.source === "GITHUB" ? "github" : "git",
+              url,
+              repo: i.repo ?? "",
+              branch: i.branch ?? "main",
+              installationId: i.installationId,
+              connectionId: i.connectionId,
+              triggerType: "push",
+              watchPaths: [],
+              submodules: false,
+            }
+          : null,
+      }),
+    );
+  },
+  "apps.configure": async (i) => {
+    const id = i.appId;
+    if (i.name !== undefined) await renameApp(id, i.name);
+    if (i.build)
+      await updateAppBuild(
+        id,
+        remapBuildInput(i.build) as Partial<BuildConfig>,
+      );
+    if (i.resources) await updateAppResources(id, i.resources);
+    if (i.healthCheck !== undefined)
+      await updateAppHealthCheck(
+        id,
+        i.healthCheck && {
+          ...i.healthCheck,
+          path: i.healthCheck.path ?? null,
+          port: i.healthCheck.port ?? null,
+          command: i.healthCheck.command ?? null,
+        },
+      );
+    if (i.autoDeploy !== undefined) await setAutoDeploy(id, i.autoDeploy);
+    if (i.buildServerId !== undefined || i.buildFallback !== undefined)
+      await setAppBuildServer(id, {
+        buildServerId: i.buildServerId,
+        buildFallback: i.buildFallback,
+      });
+    if (i.framework !== undefined) await setAppFramework(id, i.framework);
+    if (i.replicas !== undefined) await setAppReplicas(id, i.replicas);
+    if (i.restartWhenUnresponsive !== undefined)
+      await setAppRestartWhenUnresponsive(id, i.restartWhenUnresponsive);
+    if (i.rollbackKeep !== undefined)
+      await setAppRollbackKeep(id, i.rollbackKeep);
+    if (i.stickySessions !== undefined)
+      await setAppStickySessions(id, i.stickySessions);
+    return null;
+  },
+  "apps.move": async ({ appId, folderId, projectId, environmentId }) => {
+    if (environmentId) await moveAppToEnvironment(appId, environmentId);
+    else if (projectId) await moveAppToProject(appId, projectId);
+    else await moveAppToFolder(appId, folderId ?? null);
+    return null;
+  },
+  "apps.delete": async ({ appId }) => {
+    await startAppDelete(appId);
+    return null;
+  },
+  "apps.deploy": async ({ appId }) => accepted((await redeploy(appId)).id),
+  "apps.redeploy": async ({ appId }) => accepted(await rebuildApp(appId)),
+  "apps.deploy.cancel": async ({ id, appId }) => {
+    if (id) await cancelDeployment(id);
+    else await cancelAllDeployments(appId);
+    return null;
+  },
+  "apps.rollback": async ({ deploymentId }) =>
+    accepted((await rollbackDeployment(deploymentId)).id),
+  "apps.start": ({ appId }) =>
+    inBackground(appId, "apps.start", () => startApp(appId)),
+  "apps.stop": ({ appId }) =>
+    inBackground(appId, "apps.stop", () => stopApp(appId)),
+  // Deplo has no restart of its own: the bulk action's stop, then start.
+  "apps.restart": ({ appId }) =>
+    inBackground(appId, "apps.restart", async () => {
+      await stopApp(appId);
+      await startApp(appId);
+    }),
 };
 
 /** Runs one v1 write inside `execute`: the badge carries only the action's capability. */
