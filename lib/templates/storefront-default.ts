@@ -8,15 +8,8 @@ export function defaultStorefront(locale: string): Storefront {
     .storefront;
   const { popular, light, money } = text.collections;
   return {
-    stories: [
-      ["n8n", text.stories.n8n],
-      ["openclaw", text.stories.openclaw],
-      ["home-assistant", text.stories.homeAssistant],
-    ].map(([slug, headline]) => ({
-      slug,
-      headline,
-      image: `/images/storefront/${slug}.webp`,
-    })),
+    // Featured apps are data: they come only from the published storefront.
+    stories: [],
     collections: [
       { ...popular, slugs: POPULAR },
       { ...light, slugs: LIGHT },

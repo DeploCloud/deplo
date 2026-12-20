@@ -71,11 +71,6 @@
     "invalid": "Eso no es un enlace https a un archivo compose."
   },
   "storefront": {
-    "stories": {
-      "n8n": "Automatiza todo, sin límite de ejecuciones",
-      "openclaw": "Un asistente de IA que hace el trabajo",
-      "homeAssistant": "Toda tu casa en una sola app"
-    },
     "collections": {
       "popular": {
         "title": "Lo más elegido ahora",

@@ -71,11 +71,6 @@
     "invalid": "Das ist kein https-Link zu einer Compose-Datei."
   },
   "storefront": {
-    "stories": {
-      "n8n": "Automatisiere alles, ohne Ausführungslimit",
-      "openclaw": "Ein KI-Assistent, der die Arbeit erledigt",
-      "homeAssistant": "Dein ganzes Zuhause in einer App"
-    },
     "collections": {
       "popular": {
         "title": "Gerade beliebt",

@@ -2,6 +2,7 @@ import { after, beforeEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { getCatalogTemplate, getStorefront, listCatalog } from "./catalog";
+import { templatesApiBase } from "./api-base";
 import { defaultStorefront } from "./storefront-default";
 
 const HELD = ["catalog.en", "catalog.it", "storefront"].map((n) =>
@@ -138,28 +139,25 @@ test("with nothing in memory a failure is told, and the next reader tries again"
 });
 
 test("the storefront is Deplo's own until one is published, then the last published", async () => {
-  const own = await getStorefront();
-  assert.deepEqual(
-    { ...own, stories: own.stories.map((s) => s.headline) },
-    {
-      ...defaultStorefront("en"),
-      stories: defaultStorefront("en").stories.map((s) => s.headline),
-    },
-  );
-  for (const story of own.stories) {
-    assert.match(story.image, /^https:\/\/.+\/images\/storefront\/.+\.webp$/);
-  }
+  assert.deepEqual(await getStorefront(), defaultStorefront("en"));
   const italian = await getStorefront("it");
+  assert.deepEqual(italian, defaultStorefront("it"));
   assert.notEqual(
-    italian.stories[0].headline,
-    defaultStorefront("en").stories[0].headline,
+    italian.collections[0].title,
+    defaultStorefront("en").collections[0].title,
   );
-  const published = { ...defaultStorefront("en"), stories: [] };
-  storefront = published;
+  const story = { slug: "one", headline: "One" };
+  storefront = {
+    ...defaultStorefront("en"),
+    stories: [{ ...story, image: "/images/storefront/one.webp" }],
+  };
   mock.timers.tick(STALE);
   await getStorefront();
   await refreshed();
-  assert.deepEqual(await getStorefront(), published);
+  const published = await getStorefront();
+  assert.deepEqual(published.stories, [
+    { ...story, image: `${templatesApiBase()}/images/storefront/one.webp` },
+  ]);
   assert.deepEqual(await getStorefront("it"), published);
   down = true;
   mock.timers.tick(STALE);
