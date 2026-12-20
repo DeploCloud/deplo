@@ -3,17 +3,17 @@
     "commitNotOffered": "El commit {commit} no es el que ofrece ahora el modo desarrollador. Vuelve a buscar actualizaciones.",
     "commitUnreadable": "{brand} no pudo leer ese commit.",
     "newest": "{brand} ya está en la versión más reciente (v{version}).",
-    "running": "{brand} ya se está actualizando a {kind, select, commit {el commit {ref}} other {la v{ref}}}. Espera a que termine.",
-    "runningBy": "{brand} ya se está actualizando a {kind, select, commit {el commit {ref}} other {la v{ref}}}, iniciado por {actor}. Espera a que termine.",
+    "running": "{brand} ya se está actualizando {kind, select, commit {al commit {ref}} other {a la v{ref}}}. Espera a que termine.",
+    "runningBy": "{brand} ya se está actualizando {kind, select, commit {al commit {ref}} other {a la v{ref}}}, iniciado por {actor}. Espera a que termine.",
     "hostNotServer": "La máquina donde se ejecuta {brand} no es uno de sus servidores, así que {brand} no puede actualizarse aquí.",
     "startFailed": "{brand} no pudo iniciar la actualización",
     "startFailedHere": "{brand} no pudo iniciar la actualización en este host"
   },
   "developerMode": {
     "needsCanary": "El modo desarrollador necesita primero las versiones canary activadas.",
-    "branchInvalid": "\"{branch}\" no es un nombre de branch.",
+    "branchInvalid": "\"{branch}\" no es un nombre de rama.",
     "off": "El modo desarrollador está desactivado.",
-    "branchMissing": "{repo} no tiene ningún branch llamado {branch}."
+    "branchMissing": "{repo} no tiene ninguna rama llamada {branch}."
   },
   "securityUpdates": {
     "advisoryCount": "Indica entre 1 y 500 avisos de seguridad",
@@ -47,7 +47,7 @@
     "tokenRefused": "Cloudflare rechazó este token para el túnel del panel. Necesita Cloudflare Tunnel: Edit en la cuenta donde está el túnel.",
     "noOtherAddress": "Dale primero al panel otra dirección a la que moverse",
     "sameAddress": "{hostname} solo llega al panel a través del túnel. Elige otra dirección.",
-    "connectTimeout": "El túnel no se conectó a Cloudflare en un minuto. Comprueba que este servidor puede llegar a internet"
+    "connectTimeout": "El túnel no se conectó a Cloudflare en un minuto. Comprueba que este servidor tiene acceso a internet"
   },
   "autoUpdates": {
     "hour": "Elige una hora entre las 00:00 y las 23:00.",

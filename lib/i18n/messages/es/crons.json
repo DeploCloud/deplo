@@ -16,7 +16,7 @@
     "timedout": "Se detuvo al llegar al tiempo límite del job. Súbelo en Avanzado si el comando realmente tarda tanto.",
     "skipped": "Esta ejecución nunca empezó, así que nada falló.",
     "lost": "{brand} perdió el rastro de esta ejecución cuando se reinició el agente del servidor. El comando puede haber terminado o no.",
-    "serverLost": "El comando puede haber quedado a medias. {brand} nunca repite solo una ejecución perdida: usa Ejecutar ahora si es seguro repetirla."
+    "serverLost": "El comando puede haber quedado a medias. {brand} nunca repite por su cuenta una ejecución perdida: usa Ejecutar ahora si es seguro repetirla."
   },
   "page": {
     "lockedTitle": "No puedes gestionar cron jobs",
@@ -103,7 +103,7 @@
     "user": "Usuario",
     "userInfo": "Con qué usuario se ejecuta el comando. Vacío ⇒ el usuario de la imagen.",
     "budget": "{attempts} intentos de {timeout, plural, one {{timeout} minuto} other {{timeout} minutos}} pueden durar hasta {hours, plural, one {# hora} other {# horas}}.",
-    "overBudget": "Baja el tiempo límite o los intentos para que quepa en 24.",
+    "overBudget": "Baja el tiempo límite o los intentos para no superar las 24 horas.",
     "variables": "Variables",
     "variablesInfo": "Solo para este job, además de las que ya hay. Los valores son de solo escritura: se pueden reemplazar, nunca volver a leer.",
     "unchanged": "Sin cambios",

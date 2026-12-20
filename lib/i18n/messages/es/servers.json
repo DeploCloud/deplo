@@ -79,7 +79,7 @@
     },
     "statuses": {
       "running": "En ejecución",
-      "stopped": "Detenido",
+      "stopped": "Detenida",
       "failing": "Con fallos"
     },
     "kinds": {
@@ -171,8 +171,8 @@
     },
     "title": "Preparación para deploy de {serverName}",
     "description": "Lo que este servidor puede hacer de verdad, preguntado en vivo. <strong>No se guarda nada</strong> - vuelve a ejecutarlo cuando quieras.",
-    "checkingServer": "Comprobando {serverName}…",
-    "checking": "Comprobando…",
+    "checkingServer": "Comprobando {serverName}",
+    "checking": "Comprobando",
     "runAgain": "Ejecutar de nuevo"
   },
   "list": {
@@ -216,10 +216,10 @@
     },
     "checked": "Comprobado {ago}",
     "provisioningTip": "Esperando a que el agente de este servidor se conecte. Ejecuta el comando de instalación en el host.",
-    "checkingTip": "Comprobando el agente de este servidor…",
+    "checkingTip": "Comprobando el agente de este servidor",
     "staleTip": "Última comprobación {ago}. Su estado puede haber cambiado desde entonces.",
     "neverTip": "Este servidor todavía no se ha comprobado.",
-    "checking": "Comprobando…",
+    "checking": "Comprobando",
     "unknown": "Desconocido",
     "toasts": {
       "upToDate": "Comprobado hace un momento - el estado está al día",
@@ -251,7 +251,7 @@
       "containers": "{count, plural, one {# contenedor} other {# contenedores}}",
       "volumes": "{count, plural, one {# volumen} other {# volúmenes}}",
       "both": "{containers} y {volumes}",
-      "untouched": "Los {what} de sus Apps siguen intactos, para que decidas tú:"
+      "untouched": "Sus Apps conservan {what} sin tocar, para que decidas tú:"
     }
   },
   "rename": {
@@ -278,7 +278,7 @@
   "actions": {
     "checkReadiness": "Comprobar si está listo",
     "menuLabel": "Acciones del servidor",
-    "rename": "Renombrar",
+    "rename": "Cambiar nombre",
     "restartWorkloads": "Reiniciar Apps y bases de datos",
     "restartRouting": "Reiniciar el enrutamiento",
     "restartPanel": "Reiniciar {brand}",

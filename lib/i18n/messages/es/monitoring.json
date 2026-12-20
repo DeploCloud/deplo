@@ -36,7 +36,7 @@
   "services": {
     "title": "Servicios que más {metric, select, cpu {CPU} other {memoria}} usan",
     "states": {
-      "unhealthy": "no saludable",
+      "unhealthy": "con problemas",
       "starting": "iniciando",
       "restarting": "reiniciando",
       "crashed": "caído",
@@ -114,7 +114,7 @@
       "offline": "La máquina está apagada o perdió internet. Enciéndela o vuelve a conectarla: vuelve sola.",
       "disk": "Un admin abre el servidor, elige <strong>Disco</strong> y pulsa <strong>Limpiar</strong>. ¿Sigue lleno? Quita los datos que ya no necesites o amplía el disco.",
       "memory": "Abre el servidor y elige <strong>Memoria</strong> para encontrar la App. Dale un límite de memoria, muévela a otro servidor o añade memoria.",
-      "cpu": "Un build lo mantiene ocupado un minuto. Si dura, abre el servidor y elige <strong>CPU</strong> para encontrar la App, y luego limítala o muévela."
+      "cpu": "Un build lo mantiene ocupado un minuto. Si se prolonga, abre el servidor y elige <strong>CPU</strong> para encontrar la App, y luego limítala o muévela."
     },
     "problems": {
       "offline": "{name} está sin conexión",
@@ -133,7 +133,7 @@
   "page": {
     "title": "Monitoreo",
     "description": "CPU, memoria, disco y red en tiempo real en todos tus servidores.",
-    "outsideDescription": "Tu rol llega a una parte de este equipo. Los hosts son de todo el equipo."
+    "outsideDescription": "Tu rol solo abarca una parte de este equipo. Los hosts son de todo el equipo."
   },
   "dashboard": {
     "noServersTitle": "Todavía no hay servidores",

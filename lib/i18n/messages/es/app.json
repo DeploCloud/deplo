@@ -62,7 +62,7 @@
     "open": "Ver el compose completo",
     "title": "Compose completo",
     "description": "Tu compose con el enrutamiento, la red y las rutas de montaje incluidos. <strong>Solo lectura</strong>, se regenera en cada deploy.",
-    "rendering": "Generando…",
+    "rendering": "Generando",
     "empty": "Todavía no hay nada que mostrar - haz deploy de esta App una vez para generar su stack."
   },
   "rollback": {
@@ -299,7 +299,7 @@
       "filePathMissing": "Añade la ruta del archivo en los Files de esta App",
       "filePathAbsolute": "Usa una ruta relativa a los Files de esta App, como config.toml",
       "pathChars": "La ruta no puede contener espacios ni \":\"",
-      "nameChars": "Usa minúsculas, dígitos, - o _ , empezando por una letra o un dígito",
+      "nameChars": "Usa minúsculas, dígitos, - o _, empezando por una letra o un dígito",
       "nameLength": "Mantén el nombre por debajo de {max} caracteres",
       "nameMissing": "Ponle un nombre a este almacenamiento, como uploads",
       "mountPathMissing": "Añade una ruta dentro de la App, como /data",
@@ -362,7 +362,7 @@
     "lastChange": "Último cambio",
     "dialog": {
       "updated": "Contraseña actualizada - activa en cada dominio",
-      "adding": "Añadiendo credencial…",
+      "adding": "Añadiendo credencial",
       "added": "Credencial añadida - cada dominio pide ahora este inicio de sesión",
       "changeTitle": "Cambiar contraseña - {username}",
       "addTitle": "Añadir credencial basic-auth",
@@ -370,7 +370,7 @@
       "addDescription": "Este inicio de sesión se pedirá en cada dominio de la App, segundos después de guardar.",
       "newPassword": "Escribe una contraseña nueva",
       "generate": "Generar una contraseña segura",
-      "saving": "Guardando…"
+      "saving": "Guardando"
     }
   },
   "controls": {

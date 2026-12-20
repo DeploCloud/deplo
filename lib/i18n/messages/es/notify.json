@@ -115,11 +115,11 @@
   "servers": {
     "online": {
       "title": "{name} vuelve a estar en línea",
-      "body": "{brand} puede volver a alcanzarlo."
+      "body": "{brand} puede volver a conectarse con él."
     },
     "unmanageable": {
       "title": "{name} no puede ejecutar Apps",
-      "body": "{brand} alcanzó el servidor, pero no la parte que ejecuta las Apps."
+      "body": "{brand} se conectó con el servidor, pero no con la parte que ejecuta las Apps."
     },
     "offline": {
       "title": "{name} está sin conexión",
@@ -202,7 +202,7 @@
       "body": "Estaba en la {previous}."
     },
     "held": {
-      "title": "{product} {version} hay que instalarlo a mano",
+      "title": "Hay que instalar {product} {version} a mano",
       "body": "Abre la pestaña Actualizaciones para instalarlo."
     },
     "didNotTake": {

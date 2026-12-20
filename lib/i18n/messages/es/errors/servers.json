@@ -58,8 +58,8 @@
   "agent": {
     "notProvisioned": "Este servidor todavía no está aprovisionado - termina de aprovisionarlo antes de actualizar su agente",
     "reinstall": "Este servidor no se puede usar hasta que se reinstale su agente del servidor. Un administrador de la instancia puede hacerlo desde la pestaña Avanzado del servidor.",
-    "cantReachDeplo": "Este servidor no puede llegar a {brand}. Comprueba que está conectado a internet.",
-    "cantReachDeploAt": "Este servidor no puede llegar a {brand} en {host}. Comprueba que está conectado a internet.",
+    "cantReachDeplo": "Este servidor no puede conectar con {brand}. Comprueba que está conectado a internet.",
+    "cantReachDeploAt": "Este servidor no puede conectar con {brand} en {host}. Comprueba que está conectado a internet.",
     "upToDate": "Este servidor ya ejecuta el agente v{version}. No hay nada que actualizar.",
     "updatingOnItsOwn": "{brand} está actualizando este servidor por su cuenta. Reintentar solo aparece si eso falla.",
     "updateRunning": "Ya hay una actualización en curso en este servidor.",

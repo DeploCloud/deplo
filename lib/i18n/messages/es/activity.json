@@ -2,8 +2,8 @@
   "instance": {
     "dropped": "{count, plural, one {No se pudo registrar # entrada de actividad en esta instancia} other {No se pudieron registrar # entradas de actividad en esta instancia}}",
     "branding": "Marca actualizada",
-    "generatedZone": "Las nuevas App ahora reciben su dirección en {zone}",
-    "generatedZoneDefault": "Las nuevas App ahora reciben su dirección en deplo.site",
+    "generatedZone": "Las nuevas Apps ahora reciben su dirección en {zone}",
+    "generatedZoneDefault": "Las nuevas Apps ahora reciben su dirección en deplo.site",
     "email": "El correo de la plataforma ahora sale por {provider}",
     "emailOff": "Se desactivó el correo de la plataforma",
     "extensionInstalled": "Se instaló la extensión {name} {version}",
@@ -88,7 +88,7 @@
     "appMovedOut": "{app} sacada de su carpeta",
     "manyMoved": "{count, plural, one {# App movida} other {# Apps movidas}} a {folder}",
     "manyMovedOut": "{count, plural, one {# App sacada} other {# Apps sacadas}} de su carpeta",
-    "lostNeighbours": "{app} se movió y ya no llega a {names}, a la que apunta. {count, plural, one {Muévela} other {Muévelas}} al mismo sitio, o la App fallará con \"cannot resolve host\" en su próximo deploy."
+    "lostNeighbours": "{app} se movió y ya no puede conectarse a {names}, {count, plural, one {a la que} other {a las que}} apunta. {count, plural, one {Muévela} other {Muévelas}} al mismo sitio, o la App fallará con \"cannot resolve host\" en su próximo deploy."
   },
   "projects": {
     "created": "Project {name} creado",
@@ -153,13 +153,13 @@
     "portRouted": "Tráfico dirigido al puerto {to}, el que escucha la App (antes era {from})",
     "loopStopped": "{app} detenida tras {count, plural, one {# reinicio} other {# reinicios}}",
     "loopStoppedDatabase": "{database} detenida tras {count, plural, one {# reinicio} other {# reinicios}}",
-    "buildStopped": "Build en curso detenida",
-    "buildsStopped": "{count, plural, one {# build en curso detenida} other {# builds en curso detenidas}}",
-    "deleted": "{count, plural, one {# deployment eliminado} other {# deployments eliminados}}",
+    "buildStopped": "Build en curso detenido",
+    "buildsStopped": "{count, plural, one {# build en curso detenido} other {# builds en curso detenidos}}",
+    "deleted": "{count, plural, one {# deploy eliminado} other {# deploys eliminados}}",
     "started": "Deploy de {app}",
     "preview": "Deploy de la vista previa de {app} para la pull request #{pr}",
     "rollback": "Rollback de {app} a {commit}",
-    "rollbackDate": "Rollback de {app} a la build del {date}",
+    "rollbackDate": "Rollback de {app} al build del {date}",
     "waitingGithub": "{app} espera a GitHub antes del deploy",
     "routingReloaded": "Enrutamiento recargado",
     "screenshotRetaken": "Captura de {app} rehecha",
@@ -174,17 +174,17 @@
     "restartsResumed": "Reinicios reanudados para {app}{why, select, deploy { tras un deploy} restart { tras un reinicio} quiet { tras 30 minutos tranquilos} agent { tras reiniciarse el agente del servidor} other {}}",
     "teardownDone": "Desmontaje de {what} en {server} terminado",
     "teardownAbandoned": "Desmontaje de {what} en {server} abandonado tras {count, plural, one {# intento} other {# intentos}}: {error}",
-    "netDatabasesPlaced": "Aislamiento de red: {count, plural, one {# base de datos colocada en el Environment que la usa} other {# bases de datos colocadas en los Environment que las usan}}",
+    "netDatabasesPlaced": "Aislamiento de red: {count, plural, one {# base de datos colocada en el Environment que la usa} other {# bases de datos colocadas en los Environments que las usan}}",
     "netAppStopped": "Aislamiento de red: esta App no estaba en ejecución, así que sigue en la red antigua hasta que se inicie o se haga deploy",
     "netAppFailed": "Aislamiento de red: no se pudo mover esta App a la red de su Environment: {error}",
     "netApplied": "Aislamiento de red aplicado: cada App y base de datos está en la red de su propio Environment",
     "netAppliedPartly": "Aislamiento de red aplicado, {count, plural, one {# stack se quedó} other {# stacks se quedaron}} en la red antigua: uno detenido se mueve cuando vuelva a iniciarse",
-    "netDatabaseShared": "Aislamiento de red: {host} se usa desde más de un sitio, así que se quedó en el nivel superior del equipo: las App dentro de un Environment ya no lo alcanzarán por nombre. Muévelo a él o a la base de datos para juntarlos."
+    "netDatabaseShared": "Aislamiento de red: {host} se usa desde más de un sitio, así que se quedó en el nivel superior del equipo: las Apps dentro de un Environment ya no podrán acceder a ella por nombre. Mueve la App o la base de datos para juntarlas."
   },
   "backups": {
-    "paused": "Programación de backup {name} pausada",
-    "resumed": "Programación de backup {name} reanudada",
-    "deleted": "Programación de backup {name} eliminada"
+    "paused": "Programación de copias {name} pausada",
+    "resumed": "Programación de copias {name} reanudada",
+    "deleted": "Programación de copias {name} eliminada"
   },
   "notifications": {
     "created": "Canal de notificación {name} añadido",

@@ -22,12 +22,14 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Español message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
+- In ICU plurals and selects, keep contractions (`al`, `del`) inside the branches (`{kind, select, commit {al commit {ref}} other {a la v{ref}}}`, never `a {..., commit {el commit}}`) and omit `#` after a singular definite article or possessive (`one {su servidor}`, never `one {su # servidor}`). Pluralize **Apps** and **Environments** (`las Apps`, `los Environments`), and keep **build** masculine (`el build`).
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
+- Literal English calques: use **abarca / acceder a / conectarse a** instead of _alcanza / llega a_ (for permissions, scope and network reach), **desactivado / activado** instead of _apagado / encendido_ (for toggles), **directamente** instead of _en su sitio_ (for _in place_), and **se ejecuta** instead of _corre_ (for _runs_).
 
 ## Terms
 
