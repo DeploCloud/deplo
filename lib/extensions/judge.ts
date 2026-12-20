@@ -404,11 +404,8 @@ async function personProblem(
       reachesResource: action?.resource
         ? Boolean(
             named?.id &&
-            (await memberReachesResource(
-              userId,
-              run.teamId!,
-              named.kind,
-              named.id,
+            (await withoutIdentity(() =>
+              memberReachesResource(userId, run.teamId!, named.kind, named.id!),
             )),
           )
         : undefined,

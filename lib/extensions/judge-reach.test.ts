@@ -10,9 +10,18 @@ import { eq } from "drizzle-orm";
 import { runWithIdentity } from "../auth/request-context";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb, getDb } from "../db/client";
+import {
+  appGrants,
+  environmentGrants,
+  folderGrants,
+} from "../db/schema/control-plane/access-control";
 import { extensionDecisions } from "../db/schema/control-plane/extensions";
 import { instanceSettings } from "../db/schema/control-plane/instance";
-import { projects } from "../db/schema/control-plane/projects";
+import {
+  environments,
+  folders,
+  projects,
+} from "../db/schema/control-plane/projects";
 import { seedApp, seedServer } from "../data/app-graph-test-helpers";
 import { seedDatabase } from "../data/backup-test-helpers";
 import {
@@ -215,3 +224,76 @@ test("each later call of the run re-checks the resource its click named", async 
     [null, null, OUT],
   );
 });
+
+test("an app in a folder is reached only as Deplo shows it: shared, owned or in the role's reach", async () => {
+  await limitDev();
+  for (const [id, ownerUserId] of [
+    ["fld_hidden", null],
+    ["fld_shared", null],
+    ["fld_own", DEV],
+  ] as const)
+    await db.insert(folders).values({
+      id,
+      teamId: TEAM_A,
+      name: id,
+      ownerUserId,
+      createdAt: T0,
+      updatedAt: T0,
+    });
+  for (const f of ["hidden", "shared", "own"])
+    await seedApp(db, { id: `app_${f}`, folderId: `fld_${f}` });
+  await seedApp(db, { id: "app_granted", folderId: "fld_hidden" });
+  await db.insert(folderGrants).values({
+    folderId: "fld_shared",
+    userId: DEV,
+    capability: "view",
+  });
+  // A grant on the app alone does not open the private folder around it.
+  await db.insert(appGrants).values({
+    appId: "app_granted",
+    userId: DEV,
+    capability: "view",
+  });
+  assert.equal(await reason(DEV, "rch.app", { appId: "app_hidden" }), OUT);
+  assert.equal(await reason(DEV, "rch.app", { appId: "app_granted" }), OUT);
+  assert.equal(await reason(DEV, "rch.app", { appId: "app_shared" }), null);
+  assert.equal(await reason(DEV, "rch.app", { appId: "app_own" }), null);
+  // Whole-team reach does not open a private folder either; managing the team does.
+  await updateMemberRole(DEV, "member");
+  assert.equal(await reason(DEV, "rch.app", { appId: "app_hidden" }), OUT);
+  assert.equal(await reason(USER_1, "rch.app", { appId: "app_hidden" }), null);
+});
+
+test("access to one Environment reaches its apps past the role's projects", async () => {
+  await limitDev();
+  await db.insert(environments).values({
+    id: "environ_out",
+    projectId: "prc_out",
+    name: "prod",
+    slug: "prod",
+    kind: "production",
+    position: 0,
+    createdAt: T0,
+    updatedAt: T0,
+  });
+  await seedApp(db, {
+    id: "app_env",
+    projectId: "prc_out",
+    environmentId: "environ_out",
+  });
+  assert.equal(await reason(DEV, "rch.app", { appId: "app_env" }), OUT);
+  await db.insert(environmentGrants).values({
+    environmentId: "environ_out",
+    userId: DEV,
+    capability: "view",
+  });
+  assert.equal(await reason(DEV, "rch.app", { appId: "app_env" }), null);
+  assert.equal(await reason(DEV, "rch.app", { appId: "app_out" }), OUT);
+});
+
+async function updateMemberRole(userId: string, key: "member") {
+  const roles = await ensureTeamRoles(getDb(), TEAM_A);
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    updateMember({ userId, roleId: roles.get(key)! }),
+  );
+}

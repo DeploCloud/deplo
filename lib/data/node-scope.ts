@@ -110,7 +110,7 @@ export const memberScopeFor = cache(async function memberScopeFor(
   return loadRoleScope(row.roleId, teamId);
 });
 
-export async function loadMemberScope(
+async function loadMemberScope(
   userId: string,
   teamId: string,
 ): Promise<NodeScope> {

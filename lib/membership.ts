@@ -49,13 +49,7 @@ import {
   TEAM_HEADER,
   pickActiveTeam,
 } from "./team-path";
-import {
-  appInScope,
-  loadMemberScope,
-  memberScopeFor,
-  projectInScope,
-  type NodeScope,
-} from "./data/node-scope";
+import { memberScopeFor, type NodeScope } from "./data/node-scope";
 import { databases as databasesTable } from "./db/schema/control-plane/databases";
 import { messagesFor } from "./i18n/catalog";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/locales";
@@ -574,45 +568,25 @@ export async function storedInstanceAdmin(userId: string): Promise<boolean> {
 
 export type ResourceKind = "app" | "database" | "project";
 
-/** Whether the member's reach covers one resource of the team, as it does for a project-scoped capability. */
+/** Whether the member sees one resource of the team, by the same rules Deplo shows it to them with. */
 export async function memberReachesResource(
   userId: string,
   teamId: string,
   kind: ResourceKind,
   id: string,
 ): Promise<boolean> {
-  const db = getDb();
-  const table =
-    kind === "app"
-      ? appsTable
-      : kind === "database"
-        ? databasesTable
-        : projectsTable;
-  const [row] = await db
-    .select({ id: table.id })
-    .from(table)
-    .where(and(eq(table.id, id), eq(table.teamId, teamId)))
-    .limit(1);
-  if (!row) return false;
-  if (await storedInstanceAdmin(userId)) return true;
-  const scope = await memberScopeFor(userId, teamId);
-  if (scope === null) return true;
-  // A limited role reaches no database, as getDatabaseForTeam answers it.
-  if (kind === "database") return false;
-  // Like node-access: the member's own grants reach past their role's scope.
-  const scopes = [scope, await loadMemberScope(userId, teamId)];
-  if (kind === "project") return scopes.some((s) => projectInScope(s, id));
-  const [app] = await db
-    .select({
-      id: appsTable.id,
-      folderId: appsTable.folderId,
-      projectId: appsTable.projectId,
-      environmentId: appsTable.environmentId,
-    })
-    .from(appsTable)
-    .where(eq(appsTable.id, id))
-    .limit(1);
-  return scopes.some((s) => appInScope(s, app));
+  if (kind === "database") {
+    // As loadDatabase reads it: a database is seen only with whole-team reach.
+    const [row] = await getDb()
+      .select({ id: databasesTable.id })
+      .from(databasesTable)
+      .where(and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)))
+      .limit(1);
+    return Boolean(row) && (await memberHoldsTeamWide(userId, teamId, "view"));
+  }
+  // Loaded late: node-access imports this module.
+  const { nodeCapabilitiesFor } = await import("./data/node-access");
+  return (await nodeCapabilitiesFor(userId, teamId, { kind, id })).length > 0;
 }
 
 export async function currentMemberScope(): Promise<NodeScope | null> {
