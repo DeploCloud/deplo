@@ -246,13 +246,13 @@ test("an app in a folder is reached only as Deplo shows it: shared, owned or in 
   await db.insert(folderGrants).values({
     folderId: "fld_shared",
     userId: DEV,
-    capability: "view",
+    capability: "view_logs",
   });
   // A grant on the app alone does not open the private folder around it.
   await db.insert(appGrants).values({
     appId: "app_granted",
     userId: DEV,
-    capability: "view",
+    capability: "view_logs",
   });
   assert.equal(await reason(DEV, "rch.app", { appId: "app_hidden" }), OUT);
   assert.equal(await reason(DEV, "rch.app", { appId: "app_granted" }), OUT);
@@ -285,7 +285,7 @@ test("access to one Environment reaches its apps past the role's projects", asyn
   await db.insert(environmentGrants).values({
     environmentId: "environ_out",
     userId: DEV,
-    capability: "view",
+    capability: "view_logs",
   });
   assert.equal(await reason(DEV, "rch.app", { appId: "app_env" }), null);
   assert.equal(await reason(DEV, "rch.app", { appId: "app_out" }), OUT);
