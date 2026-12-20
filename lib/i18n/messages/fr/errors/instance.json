@@ -78,6 +78,7 @@
     "notFound": "Installation de l'extension introuvable",
     "notStaged": "L'envoi a expiré ou a déjà été installé. Envoyez à nouveau le paquet.",
     "storageChanged": "{name} a des données d'une installation précédente que cette version supprimerait ou modifierait : {changes}. Supprimez-les dans Données des extensions retirées pour installer cette version.",
+    "storageOrphaned": "Cette version de {name} supprimerait ou modifierait des données déjà enregistrées à son nom : {changes}. Aucune installation n'en est enregistrée, un administrateur doit donc supprimer ces données sur le serveur avant que cette version puisse s'installer.",
     "dataNotFound": "Ces données ont déjà été supprimées ou appartiennent à une extension installée.",
     "dataNoInstallation": "Aucune installation de cette extension n'est enregistrée, ses données ne peuvent donc pas être supprimées. Les données sont conservées."
   },

@@ -250,6 +250,26 @@ test("a version that would drop or change kept data is refused at upload and at 
   );
 });
 
+test("data with no installation on record is refused without pointing at the card", async () => {
+  const early = await stage(notes(null, { version: "2.0.0" }));
+  assert.ok(early.ok);
+  await pg.exec(
+    `create schema ${SCHEMA}; create table ${SCHEMA}."user" (id text primary key);`,
+  );
+  const refused = await stage(notes(null, { version: "2.0.0" }));
+  assert.match(
+    !refused.ok ? refused.message : "",
+    /^This version of Notes would drop .*table "user" is dropped.*remove that data on the server/,
+  );
+  assert.doesNotMatch(!refused.ok ? refused.message : "", /Data of removed/);
+  await assert.rejects(
+    asAdmin(() => installExtension(early.ok ? early.staged.stagedId : "")),
+    (e) =>
+      e instanceof UserError && e.key === "instance.extensions.storageOrphaned",
+  );
+  assert.ok(await liveDbSchema(getDb(), SCHEMA));
+});
+
 test("uninstall keeps the data by default, and deletes it when the admin chooses", async () => {
   const plain = await install(
     notes(null, { slug: "plain-app", permissions: [] }),
