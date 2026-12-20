@@ -37,9 +37,9 @@
     "restartLoopOff": "Schutz vor Neustartschleifen für {app} ausgeschaltet",
     "restartUnresponsiveOn": "Neustart von {app}, wenn sie nicht mehr antwortet, eingeschaltet",
     "restartUnresponsiveOff": "Neustart von {app}, wenn sie nicht mehr antwortet, ausgeschaltet",
-    "replicas": "{app} auf {count, plural, one {# Replica} other {# Replicas}} gesetzt",
-    "stickyOn": "Jeder Besucher bleibt bei {app} auf derselben Replica",
-    "stickyOff": "Besucher bleiben bei {app} nicht mehr auf derselben Replica",
+    "replicas": "{app} auf {count, plural, one {# Replik} other {# Repliken}} gesetzt",
+    "stickyOn": "Jeder Besucher bleibt bei {app} auf derselben Replik",
+    "stickyOff": "Besucher bleiben bei {app} nicht mehr auf derselben Replik",
     "screenshotsOn": "Screenshots für {app} eingeschaltet",
     "screenshotsOff": "Screenshots für {app} ausgeschaltet",
     "uploaded": "{file} hochgeladen",
@@ -88,7 +88,7 @@
     "appMovedOut": "{app} aus ihrem Ordner genommen",
     "manyMoved": "{count, plural, one {# App} other {# Apps}} nach {folder} verschoben",
     "manyMovedOut": "{count, plural, one {# App} other {# Apps}} aus ihrem Ordner genommen",
-    "lostNeighbours": "{app} wurde verschoben und erreicht {names} nicht mehr, worauf sie zeigt. Verschiebe {count, plural, one {sie} other {sie}} an denselben Ort, sonst schlägt die App beim nächsten Deployment mit \"cannot resolve host\" fehl."
+    "lostNeighbours": "{app} wurde verschoben und erreicht {names} nicht mehr, auf die sie verweist. Verschiebe {count, plural, one {sie} other {sie}} an denselben Ort, sonst schlägt die App beim nächsten Deployment mit \"cannot resolve host\" fehl."
   },
   "projects": {
     "created": "Project {name} erstellt",
@@ -115,7 +115,7 @@
   },
   "previews": {
     "deployed": "Vorschau von {app} für Pull Request #{pr} deployt",
-    "approved": "Vorschau des Fork-Pull-Requests #{pr} freigegeben ({repo} bei {sha})",
+    "approved": "Vorschau des Fork-Pull-Requests #{pr} freigegeben ({repo} @ {sha})",
     "enabled": "Pull-Request-Vorschauen für {app} eingeschaltet",
     "disabled": "Pull-Request-Vorschauen für {app} ausgeschaltet",
     "overrideSet": "Vorschau-Override {key} für {app} gesetzt",

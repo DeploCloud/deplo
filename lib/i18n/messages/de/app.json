@@ -62,7 +62,7 @@
     "open": "Vollständiges Compose ansehen",
     "title": "Vollständiges Compose",
     "description": "Dein Compose mit eingefügtem Routing, Netzwerk und Mount-Pfaden. <strong>Nur lesen</strong>, bei jedem Deployment neu erzeugt.",
-    "rendering": "Wird erzeugt…",
+    "rendering": "Wird erzeugt",
     "empty": "Noch nichts zu zeigen - deploye diese App einmal, um ihren Stack zu erzeugen."
   },
   "rollback": {
@@ -130,11 +130,11 @@
       "notCreated": "Nicht erstellt"
     },
     "count": {
-      "restarting": "{count, plural, other {# starten neu}}",
+      "restarting": "{count, plural, one {# startet neu} other {# starten neu}}",
       "stopped": "{count, plural, other {# gestoppt}}",
       "unhealthy": "{count, plural, other {# fehlerhaft}}",
-      "starting": "{count, plural, other {# starten}}",
-      "running": "{count, plural, other {# laufen}}",
+      "starting": "{count, plural, one {# startet} other {# starten}}",
+      "running": "{count, plural, one {# läuft} other {# laufen}}",
       "notCreated": "{count, plural, other {# nicht erstellt}}"
     },
     "summary": {
@@ -237,7 +237,7 @@
       "label": "Was, wenn in diesem Ordner etwas eingebunden wird?",
       "rprivate": "Nur, was schon da ist (rprivate)",
       "rslave": "Mit dem Server mitgehen (rslave)",
-      "rshared": "Mitgehen und den Server die der App sehen lassen (rshared)"
+      "rshared": "Mitgehen und Einbindungen der App auch auf dem Server sichtbar machen (rshared)"
     },
     "readOnlyInfo": "Die App kann diese Daten lesen, aber nie schreiben. Praktisch für eine Konfigurationsdatei, die genau so bleiben soll, wie du sie geschrieben hast.",
     "readOnlyLabel": "Die App lesen, aber nicht ändern lassen (ro)",
@@ -299,7 +299,7 @@
       "filePathMissing": "Gib den Pfad der Datei in den Files dieser App an",
       "filePathAbsolute": "Nutze einen Pfad relativ zu den Files dieser App, etwa config.toml",
       "pathChars": "Der Pfad darf keine Leerzeichen oder \":\" enthalten",
-      "nameChars": "Nutze Kleinbuchstaben, Ziffern, - oder _ , beginnend mit einem Buchstaben oder einer Ziffer",
+      "nameChars": "Nutze Kleinbuchstaben, Ziffern, - oder _, beginnend mit einem Buchstaben oder einer Ziffer",
       "nameLength": "Halte den Namen unter {max} Zeichen",
       "nameMissing": "Gib diesem Speicher einen Namen, etwa uploads",
       "mountPathMissing": "Gib einen Pfad in der App an, etwa /data",
@@ -362,7 +362,7 @@
     "lastChange": "Letzte Änderung",
     "dialog": {
       "updated": "Passwort aktualisiert - auf jeder Domain aktiv",
-      "adding": "Zugang wird hinzugefügt…",
+      "adding": "Zugang wird hinzugefügt",
       "added": "Zugang hinzugefügt - jede Domain fragt jetzt nach diesem Login",
       "changeTitle": "Passwort ändern - {username}",
       "addTitle": "Basic-Auth-Zugang hinzufügen",
@@ -370,7 +370,7 @@
       "addDescription": "Dieser Login wird auf jeder Domain der App verlangt, Sekunden nach dem Speichern.",
       "newPassword": "Neues Passwort eingeben",
       "generate": "Ein starkes Passwort erzeugen",
-      "saving": "Wird gespeichert…"
+      "saving": "Wird gespeichert"
     }
   },
   "controls": {

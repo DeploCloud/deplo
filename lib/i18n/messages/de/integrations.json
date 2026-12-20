@@ -218,7 +218,7 @@
       },
       "security": {
         "label": "Sicherheit und Team",
-        "description": "Wer dieses Team erreicht und was er tun darf."
+        "description": "Wer Zugriff auf dieses Team hat und was diese Person tun darf."
       },
       "domains": {
         "label": "Domains und TLS",
@@ -244,7 +244,7 @@
       },
       "app_unresponsive": {
         "label": "App antwortet nicht mehr",
-        "description": "Eine App lief, antwortete aber nicht mehr, also hat {brand} sie neu gestartet. Du hörst vom ersten Neustart und dann, wenn sie wieder antwortet."
+        "description": "Eine App lief, antwortete aber nicht mehr, also hat {brand} sie neu gestartet. Du wirst beim ersten Neustart benachrichtigt und wieder, sobald sie erneut antwortet."
       },
       "app_restarts_paused": {
         "label": "App antwortet immer noch nicht",
@@ -284,7 +284,7 @@
       },
       "cron_run_lost": {
         "label": "Cronjob mit seinem Server verloren",
-        "description": "Der Server eines geplanten Befehls stoppte, bevor er fertig war. {brand} führt ihn nicht selbst erneut aus. Du hörst einmal pro Lauf davon."
+        "description": "Der Server eines geplanten Befehls stoppte, bevor er fertig war. {brand} führt ihn nicht selbst erneut aus. Du wirst einmal pro Lauf benachrichtigt."
       },
       "backup_succeeded": {
         "label": "Backup abgeschlossen",
@@ -352,7 +352,7 @@
       },
       "deplo_security_fix": {
         "label": "{brand}-Sicherheitsfix",
-        "description": "Ein neueres {brand} behebt eine Sicherheitslücke dieser Instanz. Wiederholt sich alle 3 Tage, bis du aktualisierst."
+        "description": "Eine neuere {brand}-Version behebt eine Sicherheitslücke dieser Instanz. Wiederholt sich alle 3 Tage, bis du aktualisierst."
       },
       "deplo_auto_updated": {
         "label": "{brand} hat sich selbst aktualisiert",
@@ -407,7 +407,7 @@
         "description": "Ein gespeichertes Zugriffstoken wurde widerrufen oder ist abgelaufen."
       },
       "git_access_missing": {
-        "label": "Git-Anbieter fehlen Rechte",
+        "label": "Fehlende Rechte beim Git-Anbieter",
         "description": "Ein Git-Host erlaubt etwas nicht mehr, das {brand} braucht."
       },
       "domain_dns_drift": {

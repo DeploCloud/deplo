@@ -266,7 +266,7 @@
     "deleteAllDescription": "Jedes fertige Deployment für <strong>{scope}</strong> wird mit seinen Build-Logs entfernt. Laufende Builds bleiben.",
     "deleteAll": "Alle löschen",
     "stopAllTitle": "{count, plural, one {# laufenden Build stoppen?} other {# laufende Builds stoppen?}}",
-    "stopAllDescription": "Jedes wartende oder bauende Deployment für <strong>{scope}</strong> wird abgebrochen.",
+    "stopAllDescription": "Jedes wartende oder laufende Deployment für <strong>{scope}</strong> wird abgebrochen.",
     "stopAllConsequence": "Ein Build, der auf seinem Server schon läuft, kann im Hintergrund fertig werden, aber sein Ergebnis wird nicht deployt."
   },
   "row": {

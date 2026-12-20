@@ -26,7 +26,7 @@
     "pwned": "Dieses Passwort ist in einem Datenleck aufgetaucht. Wähle ein anderes."
   },
   "instanceOwner": {
-    "none": "Diese Instanz hat keinen Inhaber, der übertragen werden kann. Stelle die Inhaberschaft auf dem Server mit `deplo recover owner` wieder her.",
+    "none": "Diese Instanz hat keinen Inhaber, dessen Inhaberschaft übertragen werden kann. Stelle die Inhaberschaft auf dem Server mit `deplo recover owner` wieder her.",
     "ownerOnly": "Nur der Inhaber der Instanz kann die Inhaberschaft übertragen",
     "alreadyYours": "Du bist bereits Inhaber dieser Instanz",
     "suspended": "Du kannst die Inhaberschaft nicht an ein gesperrtes Konto übertragen",

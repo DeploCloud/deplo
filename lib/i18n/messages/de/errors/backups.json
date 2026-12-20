@@ -23,7 +23,7 @@
   "restore": {
     "running": "Für {kind, select, app {diese App} other {diese Datenbank}} läuft bereits eine Wiederherstellung - warte, bis sie fertig ist",
     "busy": "{kind, select, app {Diese App} other {Diese Datenbank}} ist mit einem Deployment, einem Umzug oder einer anderen Änderung beschäftigt - versuch es erneut, wenn das vorbei ist",
-    "neverDeployed": "Diese App wurde auf ihrem Server noch nie deployt, es gibt also nichts, worin wiederhergestellt werden kann. Deploye sie einmal und stelle das Backup dann darüber wieder her."
+    "neverDeployed": "Diese App wurde auf ihrem Server noch nie deployt, daher gibt es noch kein Ziel für die Wiederherstellung. Deploye sie einmal und stelle das Backup dann darüber wieder her."
   },
   "artifact": {
     "empty": "Die Datei ist leer.",

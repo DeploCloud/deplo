@@ -22,12 +22,14 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Deutsch message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
+- In ICU plurals, always include a `one` branch when the verb or pronoun changes (`one {# läuft} other {# laufen}`) and omit `#` after a singular definite article (`one {die App}`, never `one {die # App}`). Git tags are neuter (**das Tag**, not _der Tag_).
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
+- Literal English calques: use **gilt für / Zugriff auf** instead of _reicht in / erreicht_ (for permissions and scope), **Wenn ausgeschaltet / Ist das aus** instead of bare _Aus ..._ at the start of a sentence, **speichert Backups** instead of _hält Backups_, and **online / startet neu** instead of _oben / kommt zurück_.
 
 ## Terms
 
