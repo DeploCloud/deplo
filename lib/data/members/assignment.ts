@@ -19,6 +19,7 @@ import { matchTeamRole, roleAssignment } from "../roles/role-assignment";
 import { CRITICAL_CAPABILITIES } from "../roles/member-capabilities";
 import {
   memberCapabilityRow,
+  roleExtensionBeyond,
   syncExtensionGrants,
 } from "../roles/extension-grants";
 import { boundedBy, withView } from "../folder-access";
@@ -40,14 +41,18 @@ async function resolveAssignment(
   db: ReturnType<typeof getDb> | DbTx,
   teamId: string,
   input: { roleId?: string; role?: Role; capabilities?: Capability[] },
-  actor: { role: Role; capabilities: Capability[] },
+  actor: { userId: string; role: Role; capabilities: Capability[] },
 ): Promise<ResolvedAssignment> {
   if (input.roleId) {
     const a = await roleAssignment(db, teamId, input.roleId);
     const beyond = a.capabilities.filter(
       (c) => !actor.capabilities.includes(c),
     );
-    if (beyond.length > 0)
+    if (
+      beyond.length > 0 ||
+      (await roleExtensionBeyond(db, a, { userId: actor.userId, teamId }))
+        .length > 0
+    )
       throw userError("members.roleBeyondYours", { role: a.name });
     return {
       rank: a.rank,

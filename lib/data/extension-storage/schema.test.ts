@@ -11,6 +11,7 @@ import { activities } from "../../db/schema/control-plane/activity";
 import {
   extensionDecisions,
   extensionInstallations,
+  extensionRuns,
 } from "../../db/schema/control-plane/extensions";
 import { users } from "../../db/schema/control-plane/identity";
 import { UserError } from "../../i18n/user-error";
@@ -259,11 +260,54 @@ test("uninstall keeps the data by default, and deletes it when the admin chooses
   );
   assert.equal(bytes.get(plain), null);
   assert.ok(bytes.get(id)! > 0);
+  // The decision log refuses the row: nothing is uninstalled and nothing is dropped.
+  await pg.exec(`
+    create function refuse() returns trigger language plpgsql as $$ begin raise exception 'log down'; end $$;
+    create trigger refuse before insert on extension_decisions for each row execute function refuse();`);
+  try {
+    await assert.rejects(
+      asAdmin(() => uninstallExtension(id, { deleteData: true })),
+      /insert into "extension_decisions"/,
+    );
+  } finally {
+    await pg.exec(
+      `drop trigger refuse on extension_decisions; drop function refuse();`,
+    );
+  }
+  assert.ok(await liveDbSchema(getDb(), SCHEMA));
+  const [still] = await db
+    .select({ status: extensionInstallations.status })
+    .from(extensionInstallations)
+    .where(eq(extensionInstallations.id, id));
+  assert.equal(still.status, "active");
+
   await asAdmin(() => uninstallExtension(id, { deleteData: true }));
   assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
   assert.deepEqual(await asAdmin(() => listRemovedExtensionData()), []);
   const keys = (await db.select().from(activities)).map((a) => a.messageKey);
   assert.ok(keys.includes("instance.extensionDataDeleted"));
+  const drops = await db
+    .select({
+      action: extensionDecisions.action,
+      decision: extensionDecisions.decision,
+      target: extensionDecisions.target,
+      trigger: extensionRuns.trigger,
+      mainAction: extensionRuns.mainAction,
+      user: extensionRuns.triggeredByUser,
+    })
+    .from(extensionDecisions)
+    .innerJoin(extensionRuns, eq(extensionRuns.id, extensionDecisions.runId))
+    .where(eq(extensionDecisions.action, "storage.drop"));
+  assert.deepEqual(drops, [
+    {
+      action: "storage.drop",
+      decision: "allow",
+      target: SCHEMA,
+      trigger: "install",
+      mainAction: "uninstall",
+      user: null,
+    },
+  ]);
 
   // Nothing stored: deleting finds nothing to drop and says nothing about data.
   await asAdmin(() => uninstallExtension(plain, { deleteData: true }));

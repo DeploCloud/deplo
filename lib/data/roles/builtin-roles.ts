@@ -140,28 +140,31 @@ async function adoptMatchingMemberships(
     db,
     rows.map((r) => r.id),
   );
-  const adopted: string[] = [];
-  for (const m of rows) {
+  const adoptions = rows.flatMap((m) => {
     const targetId = byKey.get(m.role as Role);
-    if (!targetId) continue;
-    if (
-      !sameCapabilities(
+    return targetId &&
+      sameCapabilities(
         caps.get(m.id) ?? [],
         effectiveRoleCapabilities(
           capsByRole.get(targetId) ?? [],
           scopedRoles.has(targetId),
         ),
       )
-    )
-      continue;
-    await db
-      .update(membershipsTable)
-      .set({ roleId: targetId })
-      .where(eq(membershipsTable.id, m.id));
-    adopted.push(m.id);
-  }
-  // An adopted member now holds the role's function permissions too.
-  if (adopted.length) await syncExtensionGrants(db, { membershipIds: adopted });
+      ? [{ id: m.id, roleId: targetId }]
+      : [];
+  });
+  if (adoptions.length === 0) return;
+  // An adopted member holds the role's function permissions too, written with the adoption or not at all.
+  await db.transaction(async (tx) => {
+    for (const a of adoptions)
+      await tx
+        .update(membershipsTable)
+        .set({ roleId: a.roleId })
+        .where(eq(membershipsTable.id, a.id));
+    await syncExtensionGrants(tx, {
+      membershipIds: adoptions.map((a) => a.id),
+    });
+  });
 }
 
 export async function resetRole(id: string): Promise<void> {

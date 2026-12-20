@@ -38,6 +38,7 @@ import {
 import {
   type Decision,
   executeOwn,
+  judgeStorageDrop,
   judgeStorageSchema,
 } from "../extensions/judge";
 import { getDb } from "../db/client";
@@ -363,6 +364,12 @@ export async function uninstallExtension(
   await requireExtensions();
   const row = (await listInstallations()).find((r) => r.id === id);
   if (!row) throw userError("instance.extensions.notFound");
+  const schema = storageSchema(row.slug);
+  // Judged while the installation is active: no log row, no uninstall and no drop.
+  const drop =
+    opts.deleteData && (await storageSizes()).some((s) => s.schema === schema)
+      ? await judgeStorageDrop(id, schema)
+      : null;
   await removeInstallation(id);
   await revokeExtensionPermissions(row.slug);
   await rm(installationDir(id), { recursive: true, force: true });
@@ -373,10 +380,5 @@ export async function uninstallExtension(
     activityText("instance.extensionUninstalled", { name }),
     user?.name ?? "",
   );
-  const schema = storageSchema(row.slug);
-  if (
-    opts.deleteData &&
-    (await storageSizes()).some((s) => s.schema === schema)
-  )
-    await dropStorage(row.slug, name);
+  if (drop) await executeOwn(drop, (slug) => dropStorage(slug, name));
 }

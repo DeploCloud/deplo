@@ -40,7 +40,10 @@ import { memberExtensionGrants as memberGrants } from "../../membership";
 import { CAPABILITY_PRESETS } from "../../membership-shared";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { ensureTeamRoles, resetRole } from "./builtin-roles";
-import { extensionPermissionGroups } from "./extension-grants";
+import {
+  backfillExtensionGrants,
+  extensionPermissionGroups,
+} from "./extension-grants";
 import { createRole, updateRole } from "./role-editing";
 import { listRoles } from "./role-list";
 
@@ -631,4 +634,89 @@ test("a Custom member holds their own function permissions, bounded by the actor
     }),
   );
   assert.deepEqual(await held(VIEWER), [INSPECT]);
+});
+
+test("assigning a role is bounded like a capability: none that gives function permissions the actor lacks", async () => {
+  await install(dbg());
+  const viewer = await builtinRole("viewer");
+  const memberRole = await builtinRole("member");
+  await asOwner(() =>
+    updateRole({
+      id: memberRole,
+      name: "Member",
+      capabilities: [...CAPABILITY_PRESETS.member, "manage_members"],
+      extensionPermissions: [],
+    }),
+  );
+  const asDev = <T>(fn: () => Promise<T>) =>
+    runWithIdentity({ userId: DEV, teamId: TEAM_A }, fn);
+  // The viewer role gives INSPECT, which DEV does not hold.
+  await assert.rejects(
+    asDev(() => updateMember({ userId: MEMBER, roleId: viewer })),
+    (e) => e instanceof UserError && e.key === "members.roleBeyondYours",
+  );
+  await assert.rejects(
+    asDev(() =>
+      setMemberAccess({ userId: MEMBER, roleId: viewer, granular: false }),
+    ),
+    (e) => e instanceof UserError && e.key === "teams.access.beyondYours",
+  );
+  assert.deepEqual(await held(MEMBER), []);
+  await asOwner(() =>
+    updateRole({ id: viewer, name: "Viewer", extensionPermissions: [] }),
+  );
+  await asDev(() => updateMember({ userId: MEMBER, roleId: viewer }));
+  await asDev(() =>
+    setMemberAccess({ userId: MEMBER, roleId: memberRole, granular: false }),
+  );
+});
+
+test("the boot backfill writes the rows role holders miss, once, and leaves own sets alone", async () => {
+  await install(dbg());
+  const viewer = await builtinRole("viewer");
+  await asOwner(() =>
+    setMemberAccess({
+      userId: DEV,
+      roleId: viewer,
+      granular: false,
+      extensionPermissions: [],
+    }),
+  );
+  // An install made before members held their function permissions.
+  await db
+    .delete(membershipCapabilities)
+    .where(like(membershipCapabilities.capability, "ext.%"));
+  await backfillExtensionGrants();
+  assert.deepEqual(await held(USER_1), [INSPECT, REPORT]);
+  assert.deepEqual(await held(MEMBER), [INSPECT, REPORT]);
+  assert.deepEqual(await held(VIEWER), [INSPECT]);
+  assert.deepEqual(await held(DEV), []);
+  const before = await db.select().from(membershipCapabilities);
+  await backfillExtensionGrants();
+  assert.deepEqual(await db.select().from(membershipCapabilities), before);
+});
+
+test("adopting a built-in role writes its function permissions with it, or neither", async () => {
+  await install(dbg());
+  await pg.exec(`
+    create function refuse() returns trigger language plpgsql as $$ begin raise exception 'grants down'; end $$;
+    create trigger refuse before insert on membership_capabilities for each row
+      when (new.capability like 'ext.%') execute function refuse();`);
+  try {
+    await assert.rejects(
+      ensureTeamRoles(getDb(), TEAM_B),
+      /insert into "membership_capabilities"/,
+    );
+  } finally {
+    await pg.exec(
+      `drop trigger refuse on membership_capabilities; drop function refuse();`,
+    );
+  }
+  const [b] = await db
+    .select({ roleId: memberships.roleId })
+    .from(memberships)
+    .where(eq(memberships.userId, "user_b"));
+  assert.equal(b.roleId, null);
+  await ensureTeamRoles(getDb(), TEAM_B);
+  assert.deepEqual(await held("user_b"), [INSPECT, REPORT]);
 });
