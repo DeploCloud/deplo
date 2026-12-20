@@ -22,7 +22,7 @@ export function StorageTabs({
   children,
 }: {
   defaultTab: StorageTabId;
-  // The loading skeleton grows in on its own terms (useSkeletonSlide).
+  // The loading skeleton fades in on its own terms (useSkeletonSlide).
   skeleton?: boolean;
   children: React.ReactNode;
 }) {

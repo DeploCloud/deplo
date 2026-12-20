@@ -24,13 +24,12 @@ test("going deeper slides forward, coming back slides back", () => {
   assert.equal(cardsSlide(at("fld_a", 1), at("prc_a", 1)), "forward");
 });
 
-test("forward cards come from the right, back ones from the left, a swap grows in place", () => {
+test("forward cards come from the right, back ones from the left, a swap fades in place", () => {
   assert.ok(cardArrival("forward", 0).from.x > 0);
   assert.ok(cardArrival("back", 0).from.x < 0);
   assert.equal(cardArrival("swap", 0).from.x, 0);
-  assert.ok(
-    cardArrival("swap", 0).from.scale < cardArrival("back", 0).from.scale,
-  );
+  for (const slide of ["forward", "back", "swap"] as const)
+    assert.ok(!("scale" in cardArrival(slide, 0).from), slide);
   for (const slide of ["forward", "back", "swap"] as const)
     assert.equal(cardArrival(slide, 3).from.opacity, 0, slide);
 });

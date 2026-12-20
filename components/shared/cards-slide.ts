@@ -7,7 +7,7 @@ export type SlideAt = { page: string; key: string; depth: number };
 export type CardsSlide = "forward" | "back" | "swap";
 type Direction = Exclude<CardsSlide, "swap">;
 
-// Arriving on a page has no direction, so it only grows in; deeper or level slides in from the
+// Arriving on a page has no direction, so it only fades in; deeper or level slides in from the
 // right, shallower from the left, and staying put does not move.
 export function cardsSlide(
   from: SlideAt | null,
@@ -27,10 +27,9 @@ const CARDS = ".deplo-cards > *";
  * `skipMs` is how far a skeleton already took it, so the card picks up there. */
 export function cardArrival(slide: CardsSlide, i: number, skipMs = 0) {
   const wait = Math.min(i, LAST_BEAT) * BEAT_MS - skipMs;
-  // A scale alone on the slide's curve is over in ~80ms, before the eye sees it.
   if (slide === "swap")
     return {
-      from: { opacity: 0, x: 0, scale: 0.9 },
+      from: { opacity: 0, x: 0 },
       transition: {
         duration: 0.5,
         ease: [0.33, 1, 0.68, 1] as const,
@@ -38,7 +37,7 @@ export function cardArrival(slide: CardsSlide, i: number, skipMs = 0) {
       } satisfies Transition,
     };
   return {
-    from: { opacity: 0, x: slide === "forward" ? SHIFT : -SHIFT, scale: 0.95 },
+    from: { opacity: 0, x: slide === "forward" ? SHIFT : -SHIFT },
     transition: {
       duration: 0.32,
       ease: EASE_OUT,
@@ -68,11 +67,7 @@ function arrive(root: Element, slide: CardsSlide, skipMs: number) {
         if (transition.delay + transition.duration <= 0) return;
         void animate(
           card,
-          {
-            opacity: [from.opacity, 1],
-            x: [from.x, 0],
-            scale: [from.scale, 1],
-          },
+          { opacity: [from.opacity, 1], x: [from.x, 0] },
           transition,
         ).then(() => clear(card));
       },
@@ -119,7 +114,7 @@ let lastOverview: SlideAt | null = null;
 let skeleton: { slide: CardsSlide; at: number } | null = null;
 const noSubscribe = () => () => {};
 
-/** True when this component came in the server's HTML: it is already on screen, so it never grows in. */
+/** True when this component came in the server's HTML: it is already on screen, so it never fades in. */
 export function useServerDrawn(): boolean {
   const hydrating = React.useSyncExternalStore(
     noSubscribe,
@@ -129,7 +124,7 @@ export function useServerDrawn(): boolean {
   return React.useState(hydrating)[0];
 }
 
-// A skeleton plays the arrival its page will have: the way the old cards just left, or growing in.
+// A skeleton plays the arrival its page will have: the way the old cards just left, or fading in.
 export function useSkeletonSlide(): CardsSlide | undefined {
   const fromServer = useServerDrawn();
   const [slide] = React.useState<CardsSlide>(() =>
