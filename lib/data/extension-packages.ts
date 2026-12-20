@@ -58,6 +58,7 @@ import {
   grantExtensionDefaults,
   revokeExtensionPermissions,
 } from "./roles/extension-grants";
+import { dropStorage, storageSizes } from "./extension-storage/removed";
 import {
   applyStorage,
   storageChanges,
@@ -86,6 +87,8 @@ export interface InstalledExtension extends ExtensionSummary {
   installedAt: string;
   // Null for an extension with no worker: nothing of it runs on the server.
   worker: WorkerHealth | null;
+  // What its `ext_<slug>` schema takes; null when it keeps no data.
+  dataBytes: number | null;
 }
 
 export type StageResult =
@@ -222,6 +225,7 @@ export async function stageExtensionPackage(
 function installedOf(
   row: ExtensionInstallation,
   health?: WorkerHealth,
+  dataBytes: number | null = null,
 ): InstalledExtension {
   // Written by installExtension only after checkPackage passed it.
   const m = row.manifest as Manifest;
@@ -231,14 +235,21 @@ function installedOf(
     status: row.status as InstalledExtension["status"],
     installedAt: row.installedAt,
     worker: m.worker ? (health ?? null) : null,
+    dataBytes,
   };
 }
 
 async function withHealth(
   rows: ExtensionInstallation[],
 ): Promise<InstalledExtension[]> {
-  const health = await workerHealth(rows);
-  return rows.map((r) => installedOf(r, health.get(r.id)));
+  const [health, sizes] = await Promise.all([
+    workerHealth(rows),
+    storageSizes(),
+  ]);
+  const bytes = new Map(sizes.map((s) => [s.schema, s.bytes]));
+  return rows.map((r) =>
+    installedOf(r, health.get(r.id), bytes.get(storageSchema(r.slug)) ?? null),
+  );
 }
 
 async function readStaged(stagedId: string): Promise<Uint8Array> {
@@ -323,20 +334,28 @@ export async function resumeExtension(id: string): Promise<InstalledExtension> {
   return (await withHealth([fresh]))[0];
 }
 
-/** Uninstalls an extension and deletes its files; the installation row stays, marked removed. */
-export async function uninstallExtension(id: string): Promise<void> {
+/** Uninstalls an extension and deletes its files; its data stays unless the admin deletes it. The row stays, marked removed. */
+export async function uninstallExtension(
+  id: string,
+  opts: { deleteData?: boolean } = {},
+): Promise<void> {
   await requireExtensions();
   const row = (await listInstallations()).find((r) => r.id === id);
   if (!row) throw userError("instance.extensions.notFound");
   await removeInstallation(id);
   await revokeExtensionPermissions(row.slug);
   await rm(installationDir(id), { recursive: true, force: true });
+  const { name } = installedOf(row);
   const user = await getCurrentUser();
   await recordActivity(
     "instance",
-    activityText("instance.extensionUninstalled", {
-      name: installedOf(row).name,
-    }),
+    activityText("instance.extensionUninstalled", { name }),
     user?.name ?? "",
   );
+  const schema = storageSchema(row.slug);
+  if (
+    opts.deleteData &&
+    (await storageSizes()).some((s) => s.schema === schema)
+  )
+    await dropStorage(row.slug, name);
 }

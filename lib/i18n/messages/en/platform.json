@@ -537,8 +537,17 @@
     "incompatibleHint": "This version of {brand} cannot run it.",
     "uninstall": "Uninstall",
     "uninstallTitle": "Uninstall {name}?",
-    "uninstallBody": "{name} is removed from {brand} and its files are deleted. Its data is kept, so installing it again finds it.",
+    "uninstallBody": "{name} is removed from {brand} and its files are deleted.",
+    "uninstallBodyData": "{name} is removed from {brand} and its files are deleted. Choose what happens to its data.",
     "uninstalled": "{name} uninstalled",
+    "uninstalledDataDeleted": "{name} uninstalled and its data deleted",
+    "uninstallData": {
+      "label": "The extension's data",
+      "keep": "Keep the extension's data",
+      "keepHint": "{size} stays, so installing {name} again finds it.",
+      "delete": "Delete the extension's data",
+      "deleteHint": "{size} is deleted for good. This can't be undone."
+    },
     "uploading": "Uploading {file}",
     "checking": "Checking {file}",
     "tooLarge": "the archive is {size}, over {max}",

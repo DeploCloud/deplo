@@ -22,6 +22,7 @@ import {
 } from "../../extensions/host/host-test-helpers";
 import {
   installExtension,
+  listExtensions,
   stageExtensionPackage,
   uninstallExtension,
 } from "../extension-packages";
@@ -245,6 +246,31 @@ test("a version that would drop or change kept data is refused at upload and at 
   assert.equal(
     (await liveDbSchema(getDb(), SCHEMA))!.tables.user.columns.order.type,
     "integer",
+  );
+});
+
+test("uninstall keeps the data by default, and deletes it when the admin chooses", async () => {
+  const plain = await install(
+    notes(null, { slug: "plain-app", permissions: [] }),
+  );
+  const id = await install(notes(V1));
+  const bytes = new Map(
+    (await asAdmin(() => listExtensions())).map((e) => [e.id, e.dataBytes]),
+  );
+  assert.equal(bytes.get(plain), null);
+  assert.ok(bytes.get(id)! > 0);
+  await asAdmin(() => uninstallExtension(id, { deleteData: true }));
+  assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
+  assert.deepEqual(await asAdmin(() => listRemovedExtensionData()), []);
+  const keys = (await db.select().from(activities)).map((a) => a.messageKey);
+  assert.ok(keys.includes("instance.extensionDataDeleted"));
+
+  // Nothing stored: deleting finds nothing to drop and says nothing about data.
+  await asAdmin(() => uninstallExtension(plain, { deleteData: true }));
+  const after = (await db.select().from(activities)).map((a) => a.messageKey);
+  assert.equal(
+    after.filter((k) => k === "instance.extensionDataDeleted").length,
+    1,
   );
 });
 

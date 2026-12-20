@@ -3074,6 +3074,9 @@ type ExperimentalFeatures {
 """An extension installed on this instance."""
 type Extension {
   author: ExtensionAuthor
+
+  """The space its data takes in bytes. Null when it keeps no data."""
+  dataBytes: Float
   description: String
   id: ID!
   installedAt: String
@@ -5683,9 +5686,13 @@ type Mutation {
   ): Boolean
 
   """
-  Experimental: Uninstall an extension and delete its files; its data is kept. Returns true.
+  Experimental: Uninstall an extension and delete its files. Its data is kept unless deleteData is true. Returns true.
   """
-  uninstallExtension(id: ID!): Boolean
+  uninstallExtension(
+    """Delete the extension's data for good. Defaults to false."""
+    deleteData: Boolean
+    id: ID!
+  ): Boolean
 
   """
   Take Deplo off a MIGRATION SOURCE: uninstall the server agent from the host (systemd unit, binary, state dir - never Docker), then forget the server. Only a server whose role is "import" - an ordinary server is removed with removeServer, which is trust revocation and leaves the host alone. `removed: false` means the host still has the server agent on it and the server row was KEPT; `uninstallCommand` is returned either way, because an unreachable or de-trusted host will always need the host-side path. A registration whose install command was never run has nothing to uninstall and is simply forgotten.
