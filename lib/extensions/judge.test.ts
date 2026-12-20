@@ -274,7 +274,7 @@ test("a DDL that is not additive is refused and logged; a worker never gets one"
     (await decisions()).map((r) => [r.decision, r.reason]),
     [
       ["deny", 'kept data would change: table "t" is dropped'],
-      ["deny", "only Deplo builds the storage"],
+      ["deny", "only Deplo changes the storage"],
     ],
   );
 });

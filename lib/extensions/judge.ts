@@ -124,24 +124,51 @@ export async function openRun(input: {
   };
 }
 
-// Building or extending `ext_<slug>` from `db/`: Deplo asks it at install, a worker never can.
+// Deplo's own DDL on `ext_<slug>`: building it at install, dropping it when the admin deletes the data.
 export const STORAGE_SCHEMA = "storage.schema";
-const installRuns = new WeakSet<Run>();
+export const STORAGE_DROP = "storage.drop";
+const DEPLO_STORAGE: readonly string[] = [STORAGE_SCHEMA, STORAGE_DROP];
+// A worker never gets one: only the run Deplo opened for that one action.
+const deploRuns = new WeakMap<Run, string>();
 
-/** Judges an install's DDL in a run of its own, logged before Deplo runs it (architecture §7, §11). */
-export async function judgeStorageSchema(
+async function judgeDeploStorage(
   installationId: string,
+  action: string,
+  mainAction: string,
   target: string,
-  check: () => Promise<Refusal | null>,
+  check?: () => Promise<Refusal | null>,
 ): Promise<Decision> {
   const run = await openRun({
     installationId,
     trigger: "install",
     teamId: null,
-    mainAction: "install",
+    mainAction,
   });
-  installRuns.add(run);
-  return judge(run, { action: STORAGE_SCHEMA, teamId: null, target }, check);
+  deploRuns.set(run, action);
+  return judge(run, { action, teamId: null, target }, check);
+}
+
+/** Judges an install's DDL in a run of its own, logged before Deplo runs it (architecture §7, §11). */
+export function judgeStorageSchema(
+  installationId: string,
+  target: string,
+  check: () => Promise<Refusal | null>,
+): Promise<Decision> {
+  return judgeDeploStorage(
+    installationId,
+    STORAGE_SCHEMA,
+    "install",
+    target,
+    check,
+  );
+}
+
+/** Judges deleting an extension's data on uninstall, logged before the schema is dropped. */
+export function judgeStorageDrop(
+  installationId: string,
+  target: string,
+): Promise<Decision> {
+  return judgeDeploStorage(installationId, STORAGE_DROP, "uninstall", target);
 }
 
 // The resource a click's input names, when its function's permission says which field holds it.
@@ -267,8 +294,10 @@ function actionProblem(
   manifest: Partial<Manifest>,
   { action, teamId }: { action: string; teamId: string | null },
 ): string | null {
-  if (action === STORAGE_SCHEMA)
-    return installRuns.has(run) ? null : "only Deplo builds the storage";
+  if (DEPLO_STORAGE.includes(action))
+    return deploRuns.get(run) === action
+      ? null
+      : "only Deplo changes the storage";
   // A storage call is declared by the one of its two permissions it needs.
   const permission = Object.hasOwn(STORAGE_CALLS, action)
     ? STORAGE_CALLS[action as keyof typeof STORAGE_CALLS]
