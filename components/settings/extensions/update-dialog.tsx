@@ -8,15 +8,20 @@ import {
   FileText,
   Minus,
   MousePointerClick,
+  Users,
 } from "lucide-react";
 
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { useLastShown } from "@/components/shared/use-last-shown";
 import type { StagedPackage } from "@/lib/data/extension-packages";
-import type { DbChange, ManifestChanges } from "@/lib/extensions/manifest-diff";
+import type {
+  DbChange,
+  ManifestChanges,
+  UserPermissionChange,
+} from "@/lib/extensions/manifest-diff";
 import type { ActionResult } from "@/lib/result";
-import { UserPermissionRow } from "./install-dialog";
+import { UserPermissionRow, UserPermissionScope } from "./install-dialog";
 import {
   DetailsToggle,
   PermissionRows,
@@ -72,7 +77,11 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
   const [details, setDetails] = React.useState(false);
   const { diff, fromVersion } = staged.update!;
   const added = !isEmpty(diff.added);
+  const changed = diff.changed.length > 0;
   const removed = !isEmpty(diff.removed);
+  const toggle = (
+    <DetailsToggle open={details} onToggle={() => setDetails((d) => !d)} />
+  );
   return (
     <div className="space-y-4">
       {!staged.verified && (
@@ -88,7 +97,7 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
         </WarningNotice>
       ) : (
         <p className="text-sm text-balance text-muted-foreground">
-          {tu(added || removed ? "nothingMore" : "onlyCode", {
+          {tu(added || changed || removed ? "nothingMore" : "onlyCode", {
             from: fromVersion,
           })}
         </p>
@@ -99,13 +108,21 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
           changes={diff.added}
           staged={staged}
           details={details}
-          toggle={
-            <DetailsToggle
-              open={details}
-              onToggle={() => setDetails((d) => !d)}
-            />
-          }
+          toggle={toggle}
         />
+      )}
+      {changed && (
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-sm font-medium">{tu("changed")}</p>
+            {!added && toggle}
+          </div>
+          <PlainList>
+            {diff.changed.map((c) => (
+              <ChangedRow key={c.after.name} change={c} details={details} />
+            ))}
+          </PlainList>
+        </div>
       )}
       {removed && (
         <ChangeList
@@ -114,17 +131,44 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
           staged={staged}
           details={details}
           removed
-          toggle={
-            !added && (
-              <DetailsToggle
-                open={details}
-                onToggle={() => setDetails((d) => !d)}
-              />
-            )
-          }
+          toggle={!added && !changed && toggle}
         />
       )}
     </div>
+  );
+}
+
+function ChangedRow({
+  change: { before, after },
+  details,
+}: {
+  change: UserPermissionChange;
+  details: boolean;
+}) {
+  const tu = useTranslations("platform.extensions.update");
+  const scope =
+    before.reach !== after.reach || before.roles.join() !== after.roles.join();
+  return (
+    <PlainRow icon={Users} details={details} detail={after.name}>
+      <span className="block">{after.label}</span>
+      <span className="block text-xs text-muted-foreground">
+        {before.label !== after.label && (
+          <span className="block">
+            {tu("wasLabel", { label: before.label })}
+          </span>
+        )}
+        {scope && (
+          <>
+            <span className="block">
+              {tu("before")} <UserPermissionScope p={before} />
+            </span>
+            <span className="block">
+              {tu("now")} <UserPermissionScope p={after} />
+            </span>
+          </>
+        )}
+      </span>
+    </PlainRow>
   );
 }
 

@@ -126,8 +126,16 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Experimental: Update an installed extension to a higher version staged by POST /api/extensions/packages, checked again from disk. Nothing changes until it all succeeds.",
-    args: { stagedId: t.arg.string({ required: true }) },
-    resolve: (_r, { stagedId }) => updateExtension(stagedId),
+    args: {
+      stagedId: t.arg.string({ required: true }),
+      fromVersion: t.arg.string({
+        required: true,
+        description:
+          "The installed version the update was staged against; refused if it changed since.",
+      }),
+    },
+    resolve: (_r, { stagedId, fromVersion }) =>
+      updateExtension(stagedId, fromVersion),
   }),
   resumeExtension: t.field({
     type: ExtensionRef,

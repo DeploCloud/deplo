@@ -231,6 +231,24 @@ test("the update confirm shows both versions, what it adds and removes, and stop
             }
           : empty,
         removed: asksMore ? { ...empty, permissions: ["apps.delete"] } : empty,
+        changed: asksMore
+          ? [
+              {
+                before: {
+                  name: "ext.uptime.mute",
+                  label: "Mute",
+                  reach: "resource",
+                  roles: ["owner"],
+                },
+                after: {
+                  name: "ext.uptime.mute",
+                  label: "Mute alerts",
+                  reach: "team",
+                  roles: ["owner"],
+                },
+              },
+            ]
+          : [],
       },
     },
   });
@@ -248,7 +266,10 @@ test("the update confirm shows both versions, what it adds and removes, and stop
     more,
     /What it adds Show details Calls the address set in “Report target” .* Function “uptime\.mute” view New field “note” in “probes”/,
   );
-  assert.match(more, /What it removes Deletes apps/);
+  assert.match(
+    more,
+    /What it changes Mute alerts Was “Mute” Before: One app, database or project · Given to Owner Now: Whole team · Given to Owner ext\.uptime\.mute What it removes Deletes apps/,
+  );
   const same = flat(
     renderToStaticMarkup(
       withIntl(createElement(UpdateDetails, { staged: staged(false) })),
@@ -259,7 +280,7 @@ test("the update confirm shows both versions, what it adds and removes, and stop
     same,
     /only its code changes\. Until you update, 1\.0\.0 stays installed/,
   );
-  assert.doesNotMatch(same, /What it adds|What it removes/);
+  assert.doesNotMatch(same, /What it adds|What it changes|What it removes/);
 });
 
 test("the install confirm shows each function permission with its reach and role defaults", () => {

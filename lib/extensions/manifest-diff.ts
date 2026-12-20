@@ -29,11 +29,47 @@ export interface ManifestChanges {
   db: DbChange[];
 }
 
+export interface UserPermissionChange {
+  before: StagedUserPermission;
+  after: StagedUserPermission;
+}
+
 export interface ManifestDiff {
   added: ManifestChanges;
   removed: ManifestChanges;
-  // It asks for a permission or a destination the installed version does not have (architecture §9).
+  // Same name, another label, reach or default roles.
+  changed: UserPermissionChange[];
+  // More permissions, destinations, default grants or a wider reach than the installed version (architecture §9).
   asksMore: boolean;
+}
+
+const REACH_RANK = { resource: 0, team: 1, instance: 2 } as const;
+
+// From instance to team it narrows, but the roles it now goes to by default did not have it.
+const asksMoreOf = ({ before, after }: UserPermissionChange) =>
+  REACH_RANK[after.reach] > REACH_RANK[before.reach] ||
+  (before.reach === "instance" && after.roles.length > 0);
+
+function changedUserPermissions(
+  installed: Manifest,
+  next: Manifest,
+): UserPermissionChange[] {
+  const was = new Map(
+    (installed.user_permissions ?? []).map((u) => [
+      u.name,
+      stagedUserPermission(u),
+    ]),
+  );
+  return (next.user_permissions ?? []).flatMap((u) => {
+    const before = was.get(u.name);
+    const after = stagedUserPermission(u);
+    const same =
+      before &&
+      before.label === after.label &&
+      before.reach === after.reach &&
+      before.roles.join() === after.roles.join();
+    return before && !same ? [{ before, after }] : [];
+  });
 }
 
 export function stagedUserPermission(
@@ -110,10 +146,12 @@ export function diffManifests(
     next.ui?.pages ?? [],
     (p) => `${p.path} ${p.title}`,
   );
+  const newUser = addedUser.map(stagedUserPermission);
+  const changed = changedUserPermissions(installed, next);
   return {
     added: {
       permissions: addedPerms,
-      userPermissions: addedUser.map(stagedUserPermission),
+      userPermissions: newUser,
       functions: addedFns,
       schedules: addedSchedules,
       pages: addedPages,
@@ -127,6 +165,10 @@ export function diffManifests(
       pages: removedPages,
       db: [],
     },
-    asksMore: addedPerms.length > 0,
+    changed,
+    asksMore:
+      addedPerms.length > 0 ||
+      newUser.some((u) => u.roles.length > 0) ||
+      changed.some(asksMoreOf),
   };
 }

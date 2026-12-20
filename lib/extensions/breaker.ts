@@ -106,7 +106,7 @@ export interface WorkerHealth {
 
 /** What the card shows for each worker: its state, from the breaker and its last run, and its last failure. */
 export async function workerHealth(
-  rows: { id: string; pausedUntil: string | null }[],
+  rows: { id: string; pausedUntil: string | null; updatedAt?: string | null }[],
   now: Date = new Date(),
 ): Promise<Map<string, WorkerHealth>> {
   const ids = rows.map((r) => r.id);
@@ -132,8 +132,14 @@ export async function workerHealth(
         desc(extensionRuns.id),
       );
   const [last, failed] = await Promise.all([latest(false), latest(true)]);
-  const lastRun = new Map(last.map((r) => [r.id, r]));
-  const lastFailure = new Map(failed.map((r) => [r.id, r]));
+  // A run of the version before an update stays in the log, not on the card.
+  const since = new Map(rows.map((r) => [r.id, r.updatedAt ?? null]));
+  const current = (r: { id: string | null; at: string }) => {
+    const u = since.get(r.id!);
+    return !u || r.at > u;
+  };
+  const lastRun = new Map(last.filter(current).map((r) => [r.id, r]));
+  const lastFailure = new Map(failed.filter(current).map((r) => [r.id, r]));
   return new Map(
     rows.map((r) => {
       const f = lastFailure.get(r.id);

@@ -109,6 +109,69 @@ test("an update that only drops something asks for nothing more", () => {
   assert.ok(Object.values(same.removed).every((l) => l.length === 0));
 });
 
+test("a function permission given by default, or reaching further, asks for more", () => {
+  const user = (over: Record<string, unknown>) =>
+    ({
+      ...base,
+      version: "1.1.0",
+      user_permissions: [{ ...base.user_permissions![0], ...over }],
+    }) as Manifest;
+  const extra = (u: Record<string, unknown>) =>
+    ({
+      ...base,
+      version: "1.1.0",
+      user_permissions: [...base.user_permissions!, u],
+    }) as Manifest;
+  const asks = (next: Manifest) => diffManifests(base, next, null).asksMore;
+  const fresh = { name: "ext.uptime.mute", label: "Mute", reach: "team" };
+  const none = { owner: false, member: false, viewer: false };
+  assert.equal(
+    asks(extra({ ...fresh, defaults: { ...none, viewer: true } })),
+    true,
+  );
+  assert.equal(asks(extra({ ...fresh, defaults: none })), false);
+  assert.equal(
+    asks(extra({ ...fresh, reach: "instance", defaults: none })),
+    false,
+  );
+  assert.equal(asks(user({ reach: "team" })), true, "resource to team widens");
+  assert.equal(asks(user({ label: "Add an uptime check" })), false);
+  assert.equal(
+    asks(user({ defaults: { owner: true, member: true, viewer: true } })),
+    false,
+  );
+  const d = diffManifests(
+    base,
+    user({ label: "Add a probe", reach: "team" }),
+    null,
+  );
+  assert.deepEqual(d.changed, [
+    {
+      before: {
+        name: "ext.uptime.add_check",
+        label: "Add a check",
+        reach: "resource",
+        roles: ["owner", "member"],
+      },
+      after: {
+        name: "ext.uptime.add_check",
+        label: "Add a probe",
+        reach: "team",
+        roles: ["owner", "member"],
+      },
+    },
+  ]);
+  assert.deepEqual(d.added.userPermissions, []);
+  // From instance to team narrows, but the roles it now goes to did not have it.
+  const admins = user({ reach: "instance" });
+  assert.equal(diffManifests(admins, user({}), null).asksMore, true);
+  assert.equal(diffManifests(user({}), admins, null).asksMore, true);
+  assert.equal(
+    diffManifests(admins, user({ defaults: none }), null).asksMore,
+    false,
+  );
+});
+
 test("plain sentences group catalog names, sensitive first, with each parameter", () => {
   const s = plainSentences([
     "apps.list",

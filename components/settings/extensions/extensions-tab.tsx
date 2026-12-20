@@ -192,8 +192,8 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
         onClose={() => setStaged(null)}
         onUpdate={async (p) => {
           const res = await gqlAction(
-            `mutation UpdateExtension($stagedId: String!) { updateExtension(stagedId: $stagedId) { id } }`,
-            { stagedId: p.stagedId },
+            `mutation UpdateExtension($stagedId: String!, $fromVersion: String!) { updateExtension(stagedId: $stagedId, fromVersion: $fromVersion) { id } }`,
+            { stagedId: p.stagedId, fromVersion: p.update!.fromVersion },
           );
           if (res.ok) await load();
           return res;

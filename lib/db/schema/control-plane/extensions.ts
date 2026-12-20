@@ -34,6 +34,8 @@ export const extensionInstallations = pgTable(
     pausedUntil: isoTimestamptz("paused_until"),
     pauses: integer("pauses").notNull().default(0),
     resumedAt: isoTimestamptz("resumed_at"),
+    // Last switched to a new version: the card shows no run from before it.
+    updatedAt: isoTimestamptz("updated_at"),
   },
   (t) => [
     uniqueIndex("extension_installations_live_slug_idx")
@@ -65,6 +67,8 @@ export const extensionRuns = pgTable(
     trigger: text("trigger").notNull(),
     mainAction: text("main_action").notNull(),
     startedAt: isoTimestamptz("started_at").notNull(),
+    // NULL while a worker run is going: an update waits for it before switching version.
+    finishedAt: isoTimestamptz("finished_at"),
     // Set when the worker failed: what the breaker counts. A refusal it left uncaught is not a failure.
     failure: text("failure"),
     error: text("error"),

@@ -132,34 +132,35 @@ export function UserPermissionRow({
   details: boolean;
   removed?: boolean;
 }) {
-  const ti = useTranslations("platform.extensions.install");
   const tu = useTranslations("platform.extensions.update");
   return (
     <PlainRow icon={Users} details={details} detail={p.name}>
       <span className="block">{p.label}</span>
       <span className="block text-xs text-muted-foreground">
-        {removed ? (
-          tu("takenFromAll")
-        ) : (
-          <>
-            <span className="inline-block">
-              {ti(`reach.${p.reach}`)}
-              {" ·"}
-            </span>{" "}
-            <span className="inline-block">
-              {p.reach === "instance"
-                ? ti("adminsOnly")
-                : p.roles.length
-                  ? ti("givenTo", {
-                      roles: p.roles
-                        .map((r) => ROLE_DEFAULTS[r].name)
-                        .join(", "),
-                    })
-                  : ti("givenToNone")}
-            </span>
-          </>
-        )}
+        {removed ? tu("takenFromAll") : <UserPermissionScope p={p} />}
       </span>
     </PlainRow>
+  );
+}
+
+/** Its reach and the roles it goes to by default, kept whole on a line each. */
+export function UserPermissionScope({ p }: { p: StagedUserPermission }) {
+  const ti = useTranslations("platform.extensions.install");
+  return (
+    <>
+      <span className="inline-block">
+        {ti(`reach.${p.reach}`)}
+        {" ·"}
+      </span>{" "}
+      <span className="inline-block">
+        {p.reach === "instance"
+          ? ti("adminsOnly")
+          : p.roles.length
+            ? ti("givenTo", {
+                roles: p.roles.map((r) => ROLE_DEFAULTS[r].name).join(", "),
+              })
+            : ti("givenToNone")}
+      </span>
+    </>
   );
 }

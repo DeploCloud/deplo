@@ -80,7 +80,8 @@
     "storageChanged": "{name} ha dati di un'installazione precedente che questa versione eliminerebbe o cambierebbe: {changes}. Eliminali in Dati delle estensioni rimosse per installare questa versione.",
     "dataNotFound": "Quei dati sono già stati eliminati o appartengono a un'estensione installata.",
     "notNewer": "È installata {name} {installed}, e la {version} non è più recente. Per tornare a una versione precedente, prima disinstallala: i suoi dati restano.",
-    "updateStorageChanged": "{name} {version} cancellerebbe o cambierebbe dati che la versione installata tiene: {changes}. Un aggiornamento può solo aggiungere dati."
+    "updateStorageChanged": "{name} {version} cancellerebbe o cambierebbe dati che la versione installata tiene: {changes}. Un aggiornamento può solo aggiungere dati.",
+    "updatedMeanwhile": "Qualcuno ha già aggiornato {name} alla {version}. Ricarica la pagina, poi carica di nuovo il file."
   },
   "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma."
 }

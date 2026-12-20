@@ -4,17 +4,18 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { Manifest } from "@deplocloud/sdk/manifest";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull, ne, sql } from "drizzle-orm";
 
 import { PRODUCT } from "../branding/current";
 import { recordActivity } from "../data/activity";
 import { experimentalFeaturesOn } from "../data/experimental-features/settings";
-import { getDb } from "../db/client";
+import { getDb, type DbTx } from "../db/client";
 import {
   extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
 import { activityText } from "../i18n/activity-text";
+import { nowIso } from "../ids";
 import { isPaused, recordFailure, recordSuccess } from "./breaker";
 import { installationDir } from "./files";
 import { executeInHost, startHost, stopHost } from "./host/process";
@@ -66,28 +67,46 @@ export async function runWorker(
     mainAction: target.name,
     userId: opts.userId,
   });
-  if (click)
-    try {
-      await judgeClick(run, opts.input);
-    } catch {
-      return skipped("FORBIDDEN", "FORBIDDEN");
+  let outcome: Outcome;
+  try {
+    // Waits out an update switching version; one that switched meanwhile runs again on the new version.
+    const [now] = await getDb()
+      .select({ version: extensionInstallations.version })
+      .from(extensionInstallations)
+      .where(eq(extensionInstallations.id, installationId))
+      .for("share");
+    if (now?.version !== row.version) {
+      await getDb().delete(extensionRuns).where(eq(extensionRuns.id, run.id));
+      return runWorker(installationId, target, opts);
     }
-  const ctx: CallContext = { run, calls: 0 };
-  // checkPackage kept the entry inside worker/ when it installed the package.
-  const source = await readFile(
-    join(installationDir(installationId), manifest.worker.entry),
-    "utf8",
-  );
-  const outcome = await executeInHost({
-    slug: row.slug,
-    source,
-    group: target.group,
-    name: target.name,
-    input: opts.input ?? null,
-    timeoutMs: manifest.worker.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-    memoryLimitMb: manifest.worker.memoryLimitMb ?? DEFAULT_MEMORY_MB,
-    onCall: (action, input) => hostCall(ctx, action, input),
-  });
+    if (click)
+      try {
+        await judgeClick(run, opts.input);
+      } catch {
+        return skipped("FORBIDDEN", "FORBIDDEN");
+      }
+    const ctx: CallContext = { run, calls: 0 };
+    // checkPackage kept the entry inside worker/ when it installed the package.
+    const source = await readFile(
+      join(installationDir(installationId), manifest.worker.entry),
+      "utf8",
+    );
+    outcome = await executeInHost({
+      slug: row.slug,
+      source,
+      group: target.group,
+      name: target.name,
+      input: opts.input ?? null,
+      timeoutMs: manifest.worker.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+      memoryLimitMb: manifest.worker.memoryLimitMb ?? DEFAULT_MEMORY_MB,
+      onCall: (action, input) => hostCall(ctx, action, input),
+    });
+  } finally {
+    await getDb()
+      .update(extensionRuns)
+      .set({ finishedAt: nowIso() })
+      .where(eq(extensionRuns.id, run.id));
+  }
   if (outcome.ok) await recordSuccess(installationId);
   else if (outcome.failure) {
     await getDb()
@@ -138,4 +157,33 @@ export async function reconcileHost(): Promise<boolean> {
   if (needed) startHost();
   else stopHost();
   return needed;
+}
+
+/** Waits for the installation's worker runs still going, at most its worker timeout: a run older than that is over. */
+export async function waitForRuns(
+  tx: DbTx,
+  installationId: string,
+  manifest: Manifest,
+  pollMs = 100,
+): Promise<void> {
+  if (!manifest.worker) return;
+  const timeoutMs = manifest.worker.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const since = new Date(Date.now() - timeoutMs).toISOString();
+    const [going] = await tx
+      .select({ id: extensionRuns.id })
+      .from(extensionRuns)
+      .where(
+        and(
+          eq(extensionRuns.installationId, installationId),
+          ne(extensionRuns.trigger, "install"),
+          isNull(extensionRuns.finishedAt),
+          gt(extensionRuns.startedAt, since),
+        ),
+      )
+      .limit(1);
+    if (!going || Date.now() >= deadline) return;
+    await new Promise((r) => setTimeout(r, pollMs));
+  }
 }
