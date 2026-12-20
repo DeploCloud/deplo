@@ -170,8 +170,12 @@ export async function hostCall(
         ),
       };
     }
+    // A fetch is judged by the host of its URL.
     const target =
-      field(input, "appId") ?? field(input, "databaseId") ?? undefined;
+      field(input, "appId") ??
+      field(input, "databaseId") ??
+      field(input, "url") ??
+      undefined;
     const results: unknown[] = [];
     for (const teamId of await teamsFor(ctx.run, input, read?.list ?? false)) {
       const decision = await judge(ctx.run, { action, teamId, target }, check);

@@ -25,6 +25,7 @@ import {
   membershipFor,
   storedInstanceAdmin,
 } from "../membership";
+import { NODE_GRANTABLE_CAPABILITIES } from "../membership-shared";
 import { ALL_CAPABILITIES, type Capability } from "../types/identity";
 import {
   EXTENSION_ACTIONS,
@@ -332,16 +333,23 @@ async function orphanProblem(run: Run, action: string): Promise<string | null> {
 function actionProblem(
   run: Run,
   manifest: Partial<Manifest>,
-  { action, teamId }: { action: string; teamId: string | null },
+  {
+    action,
+    teamId,
+    target,
+  }: { action: string; teamId: string | null; target?: string },
 ): string | null {
   if (DEPLO_STORAGE.includes(action))
     return deploRuns.get(run) === action
       ? null
       : "only Deplo changes the storage";
-  // A storage call is declared by the one of its two permissions it needs.
+  // A storage call is declared by the one of its two permissions it needs, a fetch by its host's line.
+  const host = action === "net.fetch" && hostOf(target);
   const permission = Object.hasOwn(STORAGE_CALLS, action)
     ? STORAGE_CALLS[action as keyof typeof STORAGE_CALLS]
-    : action;
+    : host
+      ? `net.fetch: ${host}`
+      : action;
   if (!manifest.permissions?.includes(permission))
     return "not declared in the manifest";
   if (isExtensionAction(action)) {
@@ -355,6 +363,15 @@ function actionProblem(
       ? (EXTENSION_ONLY_PERMISSIONS as readonly string[]).includes(name)
       : (PARAMETRIZED_PERMISSIONS as readonly string[]).includes(name);
   return known ? null : "not an extension permission";
+}
+
+// The exact host of the URL a fetch calls: the manifest has one line per host, and no wildcard.
+function hostOf(url?: string): string | null {
+  try {
+    return new URL(url ?? "").host || null;
+  } catch {
+    return null;
+  }
 }
 
 /** Who clicks, as filter 3 reads them: their effective capabilities and function permissions, and reach. */
@@ -387,6 +404,12 @@ export function functionPermissionProblem(
     !person.capabilities.includes(permission as Capability)
   )
     return "the person lacks the function's permission";
+  // A capability a role can hold on part of the team passes only team-wide: never matched to a resource (2026-12-20).
+  if (
+    (NODE_GRANTABLE_CAPABILITIES as string[]).includes(permission) &&
+    !person.wholeTeam
+  )
+    return "the person's role reaches only part of the team";
   return null;
 }
 
