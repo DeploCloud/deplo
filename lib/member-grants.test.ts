@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   buildGrants,
   groupNodes,
+  hasPickableNodes,
   savedGroups,
 } from "@/app/(dashboard)/[team]/settings/members/[id]/access-selection";
 import type { Capability } from "./types/identity";
@@ -122,4 +123,26 @@ test("a second save keeps the permissions the first one wrote", () => {
     false,
   );
   assert.deepEqual(second, first);
+});
+
+test("hasPickableNodes is false for an empty team and true once it has a resource", () => {
+  const emptyTeam = {
+    id: "team_1",
+    name: "Acme",
+    avatarUrl: null,
+    projects: [],
+    folders: [],
+    looseApps: [],
+  };
+  assert.equal(hasPickableNodes([]), false);
+  assert.equal(hasPickableNodes([emptyTeam]), false);
+  assert.equal(
+    hasPickableNodes([
+      {
+        ...emptyTeam,
+        looseApps: [{ id: "app_1", name: "Web", slug: "web", logo: null }],
+      },
+    ]),
+    true,
+  );
 });

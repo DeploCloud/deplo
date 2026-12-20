@@ -60,6 +60,13 @@ export const tickedIds = (s: ScopeSelection) => [
   ...s.appIds,
 ];
 
+export function hasPickableNodes(tree: ScopeTreeTeam[]): boolean {
+  return tree.some(
+    (t) =>
+      t.projects.length > 0 || t.folders.length > 0 || t.looseApps.length > 0,
+  );
+}
+
 export function union(a: ScopeSelection, b: ScopeSelection): ScopeSelection {
   const merge = (x: string[], y: string[]) => [...new Set([...x, ...y])];
   return {

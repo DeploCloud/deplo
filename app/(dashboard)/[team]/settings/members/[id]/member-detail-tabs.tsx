@@ -50,6 +50,7 @@ import {
   coversRoleReach,
   effectiveCapabilities,
   groupNodes,
+  hasPickableNodes,
   reachOf,
   sameSelection,
   savedGroups,
@@ -204,7 +205,7 @@ export function MemberDetailTabs({
   const canTransfer = viewerIsPrimaryOwner && !isSelf && !member.isPrimaryOwner;
   const onNodes = boundedBy(caps, NODE_GRANTABLE_CAPABILITIES);
   const reachLimited = granular || role?.scope != null;
-  const nothingTicked = ticked.length === 0 && tree.length > 0;
+  const nothingTicked = ticked.length === 0 && hasPickableNodes(tree);
   const nothingAllowed =
     (reachLimited ? onNodes : caps).filter((c) => c !== "view").length === 0;
   const blocked = readOnly || !roleId || nothingTicked || nothingAllowed;
