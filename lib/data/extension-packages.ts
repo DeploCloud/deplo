@@ -48,6 +48,7 @@ import {
   type ManifestDiff,
   type StagedUserPermission,
 } from "../extensions/manifest-diff";
+import { checkStaticFiles } from "../extensions/static-files";
 import { waitForRuns } from "../extensions/worker-run";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
@@ -120,7 +121,12 @@ export interface InstalledExtension extends ExtensionSummary {
 
 export type StageResult =
   | { ok: true; staged: StagedPackage }
-  | { ok: false; check: CheckName; message: string; conflict?: true };
+  | {
+      ok: false;
+      check: CheckName | "static";
+      message: string;
+      conflict?: true;
+    };
 
 async function requireExtensions(): Promise<{ userId: string }> {
   const admin = await requireInstanceAdmin();
@@ -167,6 +173,20 @@ const storageRefused = (
       : "instance.extensions.storageChanged",
     { name: m.name, version: m.version, changes: changes.join("; ") },
   );
+
+// shortcut: an SVG is checked to be an SVG, not cleaned (§5 check 6); cleaning waits on a design decision.
+function staticRefused(
+  contents: ReadonlyMap<string, Uint8Array>,
+): UserError | null {
+  const bad = checkStaticFiles(contents);
+  if (!bad) return null;
+  return bad.problem === "type"
+    ? userError("instance.extensions.staticType", { path: bad.path })
+    : userError("instance.extensions.staticContent", {
+        path: bad.path,
+        type: bad.type === "jpg" ? "JPEG" : bad.type.toUpperCase(),
+      });
+}
 
 const updatedMeanwhile = (m: Manifest, installed: string): UserError =>
   userError("instance.extensions.updatedMeanwhile", {
@@ -263,6 +283,9 @@ export async function stageExtensionPackage(
       check: "manifest",
       message: storageRefused(m, db.errors, !!live).localized,
     };
+  const refused = staticRefused(checked.contents);
+  if (refused)
+    return { ok: false, check: "static", message: refused.localized };
   const stagedId = newId("stg");
   const dir = join(stagedRoot(), stagedId);
   await mkdir(dir, { recursive: true });
@@ -336,6 +359,8 @@ export async function installExtension(
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
+  const refused = staticRefused(checked.contents);
+  if (refused) throw refused;
   const row = await registerInstallation({
     manifest: checked.manifest,
     verified: checked.verified,
@@ -387,6 +412,8 @@ export async function updateExtension(
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
+  const refused = staticRefused(checked.contents);
+  if (refused) throw refused;
   const m = checked.manifest;
   const live = await liveWithSlug(m.slug);
   if (!live) throw userError("instance.extensions.notFound");

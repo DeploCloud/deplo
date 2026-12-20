@@ -1,6 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -25,6 +25,7 @@ import {
   verifyContextToken,
 } from "../extensions/context-token";
 import { packDepx } from "../extensions/depx-test-helpers";
+import { installationDir } from "../extensions/files";
 import { STORAGE_SCHEMA } from "../extensions/judge";
 import { install, probeWorker } from "../extensions/host/host-test-helpers";
 import { stopHost } from "../extensions/host/process";
@@ -386,6 +387,9 @@ test("nothing outside dist/ and static/ is served, however the path climbs", asy
   ])
     assert.equal((await get(path)).status, 404, path.join("/"));
   assert.equal((await get([], "../ext")).status, 404);
+  // Written past the install checks: static/ serves only the types check 6 lets in.
+  writeFileSync(join(installationDir(pages), "static/old.gif"), "GIF89a");
+  assert.equal((await get(["static", "old.gif"])).status, 404);
   await db
     .update(instanceSettings)
     .set({ experimentalFeaturesEnabled: false })

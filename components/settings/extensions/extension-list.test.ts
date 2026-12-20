@@ -222,6 +222,7 @@ test("the update confirm shows both versions, what it adds and removes, and stop
       fromVersion: "1.0.0",
       diff: {
         asksMore,
+        asksMoreFor: asksMore ? ["ext.uptime.mute"] : [],
         added: asksMore
           ? {
               ...empty,
@@ -260,7 +261,7 @@ test("the update confirm shows both versions, what it adds and removes, and stop
   assert.match(more, /It asks for more than before/);
   assert.match(
     more,
-    /Until you update, 1\.0\.0 stays installed and keeps running/,
+    /What asks for more: • Calls the address set in “Report target” • Mute alerts Until you update, 1\.0\.0 stays installed and keeps running/,
   );
   assert.match(
     more,

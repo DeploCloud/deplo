@@ -559,6 +559,7 @@
       "checksums": "Falló la comprobación de checksums",
       "signature": "Falló la comprobación de firma",
       "manifest": "Falló la comprobación del manifest",
+      "static": "Falló la comprobación de los archivos estáticos",
       "conflict": "Ya está instalada",
       "other": "No se pudo subir"
     },
@@ -663,6 +664,8 @@
       "unverifiedBody": "El marketplace no lo firmó. Actualiza solo si confías en el origen del archivo.",
       "asksMoreTitle": "Pide más que antes",
       "asksMoreBody": "Hasta que actualices, la {from} sigue instalada y funcionando.",
+      "asksMoreBecause": "Lo que pide más:",
+      "reloaded": "Alguien ya actualizó {name} a la {version}. {brand} vuelve a comprobar el archivo frente a la {version}.",
       "nothingMore": "No pide nada nuevo. Hasta que actualices, la {from} sigue instalada.",
       "onlyCode": "No pide nada nuevo: solo cambia su código. Hasta que actualices, la {from} sigue instalada.",
       "added": "Qué añade",

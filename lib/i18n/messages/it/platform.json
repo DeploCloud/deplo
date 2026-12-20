@@ -559,6 +559,7 @@
       "checksums": "Controllo checksum non superato",
       "signature": "Controllo firma non superato",
       "manifest": "Controllo manifest non superato",
+      "static": "Controllo dei file statici non superato",
       "conflict": "Già installata",
       "other": "Caricamento non riuscito"
     },
@@ -663,6 +664,8 @@
       "unverifiedBody": "Il marketplace non l'ha firmato. Aggiorna solo se ti fidi della provenienza del file.",
       "asksMoreTitle": "Chiede più di prima",
       "asksMoreBody": "Finché non aggiorni, la {from} resta installata e continua a girare.",
+      "asksMoreBecause": "Cosa chiede di più:",
+      "reloaded": "Qualcuno ha già aggiornato {name} alla {version}. {brand} ricontrolla il file rispetto alla {version}.",
       "nothingMore": "Non chiede niente di nuovo. Finché non aggiorni, la {from} resta installata.",
       "onlyCode": "Non chiede niente di nuovo: cambia solo il suo codice. Finché non aggiorni, la {from} resta installata.",
       "added": "Cosa aggiunge",

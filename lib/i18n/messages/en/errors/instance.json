@@ -81,7 +81,9 @@
     "dataNotFound": "That data was already deleted or belongs to an installed extension.",
     "notNewer": "{name} {installed} is installed, and {version} is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
     "updateStorageChanged": "{name} {version} would drop or change data the installed version keeps: {changes}. An update can only add data.",
-    "updatedMeanwhile": "Someone already updated {name} to {version}. Reload the page, then upload the file again."
+    "updatedMeanwhile": "Someone already updated {name} to {version}. Reload the page, then upload the file again.",
+    "staticType": "\"{path}\" cannot ship in static/: a package keeps only PNG, WebP, JPEG, SVG, WOFF2 and JSON files there.",
+    "staticContent": "\"{path}\" is not really a {type} file: its content does not match its name."
   },
   "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform."
 }

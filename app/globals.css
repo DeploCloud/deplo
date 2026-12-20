@@ -453,6 +453,11 @@ html body[data-scroll-locked] {
         max(12px, env(safe-area-inset-bottom)) + 76px
       );
       --sheet-top-gap: max(4rem, calc(env(safe-area-inset-top) + 1.5rem));
+      /* Above an open bottom sheet, never off the top of the screen. */
+      --toast-bottom: max(
+        calc(var(--floating-bar-bottom) + var(--save-bar-room)),
+        min(calc(var(--sheet-room, 0px) + 12px), calc(100dvh - 7rem))
+      );
     }
     :root[data-save-bar] {
       --save-bar-room: 70px;

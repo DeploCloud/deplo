@@ -81,7 +81,9 @@
     "dataNotFound": "Ces données ont déjà été supprimées ou appartiennent à une extension installée.",
     "notNewer": "{name} {installed} est installée, et la {version} n'est pas plus récente. Pour revenir à une version précédente, désinstallez-la d'abord : ses données sont conservées.",
     "updateStorageChanged": "{name} {version} supprimerait ou modifierait des données que garde la version installée : {changes}. Une mise à jour ne peut qu'ajouter des données.",
-    "updatedMeanwhile": "Quelqu'un a déjà mis à jour {name} vers la {version}. Rechargez la page, puis téléversez de nouveau le fichier."
+    "updatedMeanwhile": "Quelqu'un a déjà mis à jour {name} vers la {version}. Rechargez la page, puis téléversez de nouveau le fichier.",
+    "staticType": "« {path} » ne peut pas être dans static/ : un paquet n'y garde que des fichiers PNG, WebP, JPEG, SVG, WOFF2 et JSON.",
+    "staticContent": "« {path} » n'est pas vraiment un fichier {type} : son contenu ne correspond pas à son nom."
   },
   "experimentalOff": "{label} est une fonctionnalité expérimentale, et les fonctionnalités expérimentales sont désactivées. Un administrateur de l'instance les active dans Paramètres → Plateforme."
 }
