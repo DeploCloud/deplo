@@ -21,7 +21,7 @@
       "hint": "Combínalo con el archivo, y cada proyecto que abras en Cursor podrá usar {brand}."
     },
     "vscode": {
-      "blurb": "Agent mode de Copilot, en todos tus proyectos.",
+      "blurb": "Agent mode de Copilot, global.",
       "hint": "Ejecuta MCP: Open User Configuration desde la Command Palette, combínalo y luego inícialo desde MCP: List Servers."
     },
     "windsurf": {

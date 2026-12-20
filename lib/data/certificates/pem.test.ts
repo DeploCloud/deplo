@@ -187,7 +187,7 @@ test("a certificate refusal reads in the panel's language and keeps English as i
     );
     assert.equal(
       e.localized,
-      `Quel certificato non si può eliminare: questi domini lo usano ancora: ${names} e altri 2. Passali prima a un altro certificato.`,
+      `Quel certificato non si può eliminare - questi domini lo usano ancora: ${names} e altri 2. Passali prima a un altro certificato.`,
     );
     assert.equal(
       inUseError(lost.slice(0, 1), "share").message,
