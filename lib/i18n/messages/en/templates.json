@@ -72,8 +72,9 @@
   },
   "storefront": {
     "stories": {
-      "immich": "Your photo library, no monthly plan",
-      "uptimeKuma": "Know the minute a site goes down"
+      "n8n": "Automate anything, with no task limits",
+      "openclaw": "An AI assistant that does the work",
+      "homeAssistant": "Your whole home, in one app"
     },
     "collections": {
       "popular": {

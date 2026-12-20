@@ -145,19 +145,23 @@ export const templatesResponseSchema = z.object({
 
 const STORY_IMAGE = /^\/images\/storefront\/[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/;
 
+const storySchema = z.object({
+  slug: slugSchema,
+  headline: z.string().min(1).max(80),
+  // A banner's picture, and whether its text reads dark on it.
+  image: z.string().regex(STORY_IMAGE),
+  tone: z.enum(["dark", "light"]).optional().catch(undefined),
+});
+
 // The Templates page storefront, curated in DeploClub; the limits are the API's own.
 export const storefrontSchema = z.object({
+  // A story without its picture drops out alone: a banner never shows on a plain card.
   stories: z
-    .array(
-      z.object({
-        slug: slugSchema,
-        headline: z.string().min(1).max(80),
-        // A banner's own picture, and whether its text reads dark on it.
-        image: z.string().regex(STORY_IMAGE).optional().catch(undefined),
-        tone: z.enum(["dark", "light"]).optional().catch(undefined),
-      }),
-    )
-    .max(4),
+    .array(z.unknown())
+    .max(4)
+    .transform((entries) =>
+      entries.flatMap((entry) => storySchema.safeParse(entry).data ?? []),
+    ),
   collections: z
     .array(
       z.object({

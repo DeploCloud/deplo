@@ -72,8 +72,9 @@
   },
   "storefront": {
     "stories": {
-      "immich": "Deine Fotos, ohne Monatsabo",
-      "uptimeKuma": "Jeden Ausfall sofort erkennen"
+      "n8n": "Automatisiere alles, ohne Ausführungslimit",
+      "openclaw": "Ein KI-Assistent, der die Arbeit erledigt",
+      "homeAssistant": "Dein ganzes Zuhause in einer App"
     },
     "collections": {
       "popular": {

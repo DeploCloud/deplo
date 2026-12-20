@@ -148,20 +148,19 @@ const publishedStorefront = held<Storefront | null>(
   "storefront",
   STOREFRONT_TTL,
   (last) =>
-    fetchJson("/storefront", storefrontSchema)
-      .then((storefront) => ({
-        ...storefront,
-        stories: storefront.stories.map((story) => ({
-          ...story,
-          image: story.image && templateAssetUrl(story.image),
-        })),
-      }))
-      .catch(() => last ?? null),
+    fetchJson("/storefront", storefrontSchema).catch(() => last ?? null),
 );
 
 /** The storefront DeploClub publishes; an older or private catalog without one gets Deplo's own, in `locale`. */
 export async function getStorefront(locale = "en"): Promise<Storefront> {
-  return (await publishedStorefront()) ?? defaultStorefront(locale);
+  const storefront = (await publishedStorefront()) ?? defaultStorefront(locale);
+  return {
+    ...storefront,
+    stories: storefront.stories.map((story) => ({
+      ...story,
+      image: templateAssetUrl(story.image),
+    })),
+  };
 }
 
 const catalogs = new Map<string, () => Promise<CatalogTemplate[]>>();

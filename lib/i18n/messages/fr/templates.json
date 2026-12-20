@@ -72,8 +72,9 @@
   },
   "storefront": {
     "stories": {
-      "immich": "Vos photos, sans abonnement",
-      "uptimeKuma": "Sachez dès qu'un site tombe en panne"
+      "n8n": "Automatisez tout, sans limite d'exécutions",
+      "openclaw": "Un assistant IA qui fait le travail",
+      "homeAssistant": "Toute votre maison dans une seule app"
     },
     "collections": {
       "popular": {

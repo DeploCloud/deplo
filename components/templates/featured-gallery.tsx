@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export interface Feature {
   template: StoreTemplate;
   headline: string;
-  image?: string;
+  image: string;
   tone?: "dark" | "light";
 }
 
@@ -59,7 +59,7 @@ export function FeaturedGallery({
   );
 }
 
-/** A story: its own picture when the storefront has one, otherwise the app's screenshot or icon on a plain card. */
+/** A story on its banner picture, which every story carries. */
 function FeaturedBanner({
   template,
   headline,
@@ -67,24 +67,20 @@ function FeaturedBanner({
   tone,
   placement,
 }: Feature & { placement: OverviewPlacement | null }) {
-  const bare = !image && !template.screenshot;
   return (
     <article
       className={cn(
         "relative isolate flex h-96 overflow-hidden rounded-3xl md:h-[26rem]",
-        !image && "bg-secondary",
-        image && (tone === "light" ? "text-black" : "text-white"),
+        tone === "light" ? "text-black" : "text-white",
       )}
     >
-      {image && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={image}
-          alt=""
-          draggable={false}
-          className="absolute inset-0 -z-10 size-full object-cover object-left select-none"
-        />
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image}
+        alt=""
+        draggable={false}
+        className="absolute inset-0 -z-10 size-full object-cover object-[left_20%] select-none"
+      />
       <div className="flex w-full flex-col justify-center p-6 md:w-[46%] md:p-10">
         <LogoTile
           src={template.logo}
@@ -93,11 +89,10 @@ function FeaturedBanner({
           logoSize={64}
           className={cn(
             "rounded-3xl shadow-xl",
-            bare && "md:hidden",
             // The picture, not the theme, decides the glass.
-            image && (tone === "light" ? "bg-white" : "dark bg-black/30"),
+            tone === "light" ? "bg-white" : "dark bg-black/30",
           )}
-          glass={!!image}
+          glass
         />
         <p className="mt-5 text-base font-medium opacity-75 md:text-lg">
           {template.name}
@@ -111,29 +106,6 @@ function FeaturedBanner({
           </Link>
         </h3>
       </div>
-      {!image && (
-        <div aria-hidden className="relative hidden flex-1 md:block">
-          {template.screenshot ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={template.screenshot}
-              alt=""
-              draggable={false}
-              className="absolute start-0 top-12 w-[150%] max-w-none rounded-2xl shadow-2xl select-none"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <LogoTile
-                src={template.logo}
-                accent={template.accent}
-                size={176}
-                logoSize={120}
-                className="rounded-[2.5rem] bg-card shadow-xl"
-              />
-            </div>
-          )}
-        </div>
-      )}
     </article>
   );
 }
