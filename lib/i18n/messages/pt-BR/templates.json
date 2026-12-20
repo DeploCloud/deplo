@@ -66,7 +66,7 @@
   },
   "composeLink": {
     "title": "Fazer deploy de um arquivo compose a partir de um link",
-    "description": "O assistente de novo App abre com ele, para você ler antes de ele rodar.",
+    "description": "O assistente de nova App abre com ele, para você ler antes de ela rodar.",
     "label": "Link",
     "invalid": "Isso não é um link https para um arquivo compose."
   },

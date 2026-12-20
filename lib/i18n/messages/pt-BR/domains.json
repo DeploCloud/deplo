@@ -127,7 +127,7 @@
     "addRecord": "Adicione um <b>registro {type}</b> para <mono>{name}</mono> →",
     "andRecord": "e um <b>registro {type}</b> →",
     "theServer": "- o servidor onde esta App roda. Ele é verificado de novo sozinho.",
-    "pointA": "Aponte o <b>registro A</b> dele (e AAAA para IPv6) para o servidor onde esta App tem o deploy. Ele é verificado de novo sozinho.",
+    "pointA": "Aponte o <b>registro A</b> dele (e AAAA para IPv6) para o servidor onde o deploy desta App foi feito. Ele é verificado de novo sozinho.",
     "orBehindProxy": "Ou ative <b>Atrás de um proxy</b> se uma CDN ou outro proxy responde por ele.",
     "notSet": "Não definido",
     "composeService": "Serviço compose “{service}” no stack deplo-{slug}",
@@ -186,13 +186,13 @@
   "autoDns": {
     "manages": "{brand} gerencia o registro DNS em <mono>{zone}</mono>.",
     "tunnel": "Usar Cloudflare Tunnel",
-    "tunnelInfo": "O Cloudflare chega a este servidor por uma conexão que ele mesmo abre: nenhuma porta para abrir, com HTTPS incluído. O primeiro reinicia o proxy do servidor por um instante.",
+    "tunnelInfo": "O Cloudflare chega a este servidor por uma conexão que ele mesmo abre: nenhuma porta para abrir, com HTTPS incluído. Ao criar o primeiro, o proxy do servidor reinicia por um instante.",
     "proxy": "Passar pelo proxy do Cloudflare",
     "proxyInfo": "Os visitantes chegam primeiro ao Cloudflare, que esconde o endereço deste servidor. Desligado, o registro aponta direto para o servidor."
   },
   "cloudflareNote": {
     "title": "Cloudflare detectado",
-    "body": "O Cloudflare serve o HTTPS dele, então não há mais nada para configurar. Pelo DNS, {brand} não consegue saber se os registros ainda chegam a <ip></ip>. Mantenha-os apontando para lá com o proxy ligado.",
+    "body": "O Cloudflare serve o HTTPS dele, então não há mais nada para configurar. Pelo DNS, {brand} não consegue saber se os registros ainda apontam para <ip></ip>. Mantenha-os apontando para lá com o proxy ligado.",
     "thisServer": "este servidor"
   },
   "dns": {
@@ -230,7 +230,7 @@
     "disconnect": "Desconectar",
     "disconnectTitle": "Desconectar {zone}?",
     "disconnectDescription": "Domínios novos sob ele não têm mais o DNS criado. Conecte de novo e os domínios dele voltam a funcionar na hora.",
-    "disconnectConsequence": "Os domínios servidos pelos Cloudflare Tunnels dele param de responder até você conectá-lo de novo. Os registros DNS e túneis deles ficam no Cloudflare.",
+    "disconnectConsequence": "Os domínios servidos por esses Cloudflare Tunnels param de responder até você conectá-lo de novo. Os registros DNS e túneis deles ficam no Cloudflare.",
     "disconnected": "{zone} desconectado",
     "saved": "Salvo",
     "editTitle": "Editar {zone}",

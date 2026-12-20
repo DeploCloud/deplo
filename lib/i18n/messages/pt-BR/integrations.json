@@ -12,7 +12,7 @@
     "emptyTitle": "Nenhum host Git conectado",
     "emptyDescription": "Conecte um host e os repositórios dele ficam prontos para importar, com deploy a cada push.",
     "removeAppTitle": "Remover o GitHub App?",
-    "removeAppDescription": "Os Apps importados por ele param o deploy automático e os clones privados falham até você reconectar.",
+    "removeAppDescription": "As Apps importadas por ele param o deploy automático e os clones privados falham até você reconectar.",
     "appRemoved": "GitHub App removido",
     "removeTitle": "Remover esta conexão?",
     "removeUsed": "{count, plural, one {<strong># App</strong> faz deploy por ela.} other {<strong># Apps</strong> fazem deploy por ela.}}",
@@ -29,7 +29,7 @@
     "failing": "Esta conexão parou de funcionar",
     "failingFallback": "O provedor recusou o token salvo.",
     "replaceToken": "Substituir o token",
-    "tokenMissingAccess": "Falta acesso a este token em {name}",
+    "tokenMissingAccess": "Este token está sem acesso em {name}",
     "tokenMissingNote": "Crie um token novo com estas opções marcadas e troque-o aqui.",
     "checked": "Verificada {when}",
     "connected": "Conectada",
@@ -45,7 +45,7 @@
     "connectDialog": {
       "connected": "Provedor conectado",
       "title": "Conectar {provider}",
-      "description": "Cole um token uma vez. Todos os Apps desta equipe podem fazer deploy com ele.",
+      "description": "Cole um token uma vez. Todas as Apps desta equipe podem fazer deploy com ele.",
       "address": "Endereço",
       "addressInfo": "O endereço que você abre no navegador, não o da API. Um domínio sozinho vira https://.",
       "usernameInfo": "A conta dona do token. Mantenha o valor sugerido, a menos que seu provedor diga outra coisa.",
@@ -190,15 +190,15 @@
     "categories": {
       "deployments": {
         "label": "Deploys",
-        "description": "O código que vai para os seus Apps."
+        "description": "O código que vai para as suas Apps."
       },
       "apps": {
         "label": "Apps",
-        "description": "Como os seus Apps se comportam enquanto rodam."
+        "description": "Como as suas Apps se comportam enquanto rodam."
       },
       "crons": {
         "label": "Tarefas cron",
-        "description": "Comandos agendados que rodam dentro dos seus Apps."
+        "description": "Comandos agendados que rodam dentro das suas Apps."
       },
       "databases": {
         "label": "Bancos de dados",
@@ -210,11 +210,11 @@
       },
       "servers": {
         "label": "Servidores",
-        "description": "Os servidores em que o {brand} roda os seus Apps."
+        "description": "Os servidores em que o {brand} roda as suas Apps."
       },
       "instance": {
         "label": "Esta instância do {brand}",
-        "description": "O próprio painel, não os Apps que ele roda."
+        "description": "O próprio painel, não as Apps que ele roda."
       },
       "security": {
         "label": "Segurança e equipe",
@@ -222,7 +222,7 @@
       },
       "domains": {
         "label": "Domínios e TLS",
-        "description": "Onde os seus Apps respondem e os certificados que usam."
+        "description": "Onde as suas Apps respondem e os certificados que usam."
       }
     },
     "catalog": {
@@ -239,24 +239,24 @@
         "description": "Um deploy foi cortado quando o {brand} reiniciou."
       },
       "app_crash_loop": {
-        "label": "O App reinicia sem parar",
-        "description": "Um App inicia, trava e reinicia."
+        "label": "A App reinicia sem parar",
+        "description": "Uma App inicia, trava e reinicia."
       },
       "app_unresponsive": {
-        "label": "O App parou de responder",
-        "description": "Um App estava rodando mas não respondia, então o {brand} o reiniciou. Você é avisado no primeiro reinício e quando ele volta a responder."
+        "label": "A App parou de responder",
+        "description": "Uma App estava rodando mas não respondia, então o {brand} o reiniciou. Você é avisado no primeiro reinício e quando ele volta a responder."
       },
       "app_restarts_paused": {
-        "label": "O App ainda não responde",
-        "description": "O {brand} reiniciou um App várias vezes e ele ainda não responde, então parou de reiniciá-lo."
+        "label": "A App ainda não responde",
+        "description": "O {brand} reiniciou uma App várias vezes e ele ainda não responde, então parou de reiniciá-lo."
       },
       "security_update_available": {
         "label": "Atualização de segurança disponível",
-        "description": "Um App ou banco de dados precisa de uma correção para uma falha crítica ou já usada em ataques."
+        "description": "Uma App ou banco de dados precisa de uma correção para uma falha crítica ou já usada em ataques."
       },
       "app_out_of_memory": {
-        "label": "O App ficou sem memória",
-        "description": "Um App usou toda a memória permitida e foi parado."
+        "label": "A App ficou sem memória",
+        "description": "Uma App usou toda a memória permitida e foi parado."
       },
       "database_ready": {
         "label": "Banco de dados pronto",
@@ -312,7 +312,7 @@
       },
       "server_unmanageable": {
         "label": "O servidor não consegue rodar Apps",
-        "description": "O {brand} alcança um servidor mas não consegue iniciar nem parar nada nele."
+        "description": "O {brand} se conecta ao servidor, mas não consegue iniciar nem parar nada nele."
       },
       "server_trust_changed": {
         "label": "Identidade do servidor mudou",
@@ -360,7 +360,7 @@
       },
       "deplo_auto_update_stopped": {
         "label": "Atualização automática parada",
-        "description": "Uma atualização automática não pegou, ou uma versão nova precisa ser instalada à mão."
+        "description": "Uma atualização automática não foi aplicada, ou uma versão nova precisa ser instalada à mão."
       },
       "member_joined": {
         "label": "Novo membro",
@@ -372,7 +372,7 @@
       },
       "member_access_changed": {
         "label": "Acesso de um membro alterado",
-        "description": "O papel ou as permissões de alguém mudaram."
+        "description": "A função ou as permissões de alguém mudaram."
       },
       "token_created": {
         "label": "Token de API criado",

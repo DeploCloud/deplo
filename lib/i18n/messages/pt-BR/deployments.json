@@ -270,7 +270,7 @@
     "stopAllConsequence": "Um build que já está rodando no servidor pode terminar em segundo plano, mas o resultado não vai para o ar."
   },
   "row": {
-    "migrating": "Esta App ainda está chegando por uma migração",
+    "migrating": "Esta App ainda está sendo migrada",
     "cancelFirst": "Cancele este build antes de poder excluí-lo",
     "select": "Selecionar para excluir",
     "selectLabel": "Selecionar o deploy {sha}",

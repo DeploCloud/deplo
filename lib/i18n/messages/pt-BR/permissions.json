@@ -133,7 +133,7 @@
     },
     "reveal_secrets": {
       "label": "Revelar valores secretos",
-      "description": "Ler de volta o valor de uma variável oculta, string de conexão ou senha.",
+      "description": "Ver o valor de uma variável oculta, string de conexão ou senha.",
       "keywords": "mostrar revelar descriptografar senha conexão"
     },
     "create_folders": {

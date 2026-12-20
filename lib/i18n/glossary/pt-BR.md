@@ -22,12 +22,14 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Português (Brasil) message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
+- In ICU plurals, keep contractions (`na`, `no`, `da`, `do`) inside the branches (`{count, plural, one {na App} other {em todas as # Apps}}`, never `em {..., one {a App}}`) and omit `#` after a singular definite article (`one {a App}`, never `one {a # App}`). Keep **App** feminine (`a App`, `as Apps`) and **build** masculine (`o build`).
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
+- Literal English calques: use **acessa / tem acesso a / se conecta a** instead of _alcança / chega a_ (for permissions, scope and network reach), **diretamente** instead of _no lugar_ (for _in place_), and **equipe** / **função** instead of _time_ / _papel_.
 
 ## Terms
 

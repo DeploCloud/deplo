@@ -23,7 +23,7 @@
     },
     "outOfMemory": {
       "title": "{name} ficou sem memória",
-      "body": "Ela usou toda a memória a que tem direito e foi encerrada. Dê mais memória a ela em Recursos ou procure um vazamento nos logs."
+      "body": "Ela usou toda a memória permitida e foi encerrada. Dê mais memória a ela em Recursos ou procure um vazamento nos logs."
     },
     "unresponsive": {
       "title": "{name} parou de responder",

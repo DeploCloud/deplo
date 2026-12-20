@@ -18,7 +18,7 @@
     },
     "cursor": {
       "blurb": "Uma vez para todo projeto.",
-      "hint": "Junte ao arquivo, e todo projeto que você abrir no Cursor pode usar o {brand}."
+      "hint": "Mescle no arquivo, e todo projeto que você abrir no Cursor pode usar o {brand}."
     },
     "vscode": {
       "blurb": "Agent mode do Copilot, em tudo.",
@@ -34,7 +34,7 @@
     },
     "gemini-cli": {
       "blurb": "Uma entrada no arquivo settings.",
-      "hint": "Junte ao arquivo e rode /mcp na CLI para conferir se o {brand} aparece na lista."
+      "hint": "Mescle no arquivo e rode /mcp na CLI para conferir se o {brand} aparece na lista."
     },
     "codex-cli": {
       "blurb": "Uma entrada no arquivo config.",
@@ -60,7 +60,7 @@
     "description": "Só você vê esta lista. <strong>Remover</strong> desconecta um agente na hora.",
     "removeTitle": "Remover {name}?",
     "removeBody": "<strong>{name}</strong> é desconectado e o token dele é excluído.",
-    "removeConsequence": "Ele para de funcionar na hora, em cada equipe que alcançava. Não dá para desfazer.",
+    "removeConsequence": "Ele para de funcionar na hora, em cada equipe que acessava. Não dá para desfazer.",
     "removed": "Agente removido",
     "removeName": "Remover {name}",
     "lastUsed": "Último uso {when}",
@@ -112,7 +112,7 @@
     "checkAgain": "Verificar de novo",
     "waiting": "Aguardando {agent} chamar o {brand}",
     "webNote": "Depois, o {brand} pede que você entre e escolha o que ele pode fazer. Nada é compartilhado até você aprovar.",
-    "httpsOnly": "{agent} só alcança endereços servidos por https. Defina um em Configurações → Geral.",
+    "httpsOnly": "{agent} só acessa endereços servidos por https. Defina um em Configurações → Geral.",
     "docs": "Documentação do {agent}",
     "notHeard": "O {brand} ainda não teve notícias de {agent}. Inicie-o, ou peça para ele listar as ferramentas dele."
   },
@@ -128,8 +128,8 @@
     "permissionsLead": "Comece de um modelo e marque exatamente o que ele precisa.",
     "templateInfo": "Um conjunto inicial que você pode ajustar depois. Personalizado aparece quando as marcações deixam de corresponder a algum.",
     "permissionsHint": "Marque exatamente o que este agente deve poder fazer. Um segredo nunca pode ser lido por MCP, seja o que for marcado aqui.",
-    "accessTitle": "O que {agent} pode alcançar",
-    "accessTitleAny": "O que este agente pode alcançar",
+    "accessTitle": "O que {agent} pode acessar",
+    "accessTitleAny": "O que este agente pode acessar",
     "accessBody": "<strong>Nada marcado significa todas as equipes</strong> a que você pode conectar agentes. Marque uma para limitar.",
     "accessInfo": "Onde este agente pode trabalhar. Nada marcado é cada equipe a que você pode conectar agentes; uma marcação o limita a ela."
   }
