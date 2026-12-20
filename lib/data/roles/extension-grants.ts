@@ -23,6 +23,7 @@ import { extensionInstallations } from "../../db/schema/control-plane/extensions
 import { userError } from "../../i18n/user-error";
 import { memberExtensionGrants } from "../../membership";
 import { type Role } from "../../types/identity";
+import { assetUrl } from "../../extensions/files";
 import { experimentalFeaturesOn } from "../experimental-features/settings";
 import { type Db } from "./role-guards";
 
@@ -59,10 +60,11 @@ const assignable = (m: Partial<Manifest>) =>
 
 async function activeManifests(
   db: Db,
-): Promise<{ id: string; manifest: Partial<Manifest> }[]> {
+): Promise<{ id: string; version: string; manifest: Partial<Manifest> }[]> {
   const rows = await db
     .select({
       id: extensionInstallations.id,
+      version: extensionInstallations.version,
       manifest: extensionInstallations.manifest,
     })
     .from(extensionInstallations)
@@ -70,6 +72,7 @@ async function activeManifests(
     .orderBy(extensionInstallations.slug);
   return rows.map((r) => ({
     id: r.id,
+    version: r.version,
     manifest: r.manifest as Partial<Manifest>,
   }));
 }
@@ -109,20 +112,22 @@ export async function extensionPermissionGroups(): Promise<
   ExtensionPermissionGroup[]
 > {
   if (!(await experimentalFeaturesOn())) return [];
-  return (await activeManifests(getDb())).flatMap(({ id, manifest: m }) => {
-    const permissions = (m.user_permissions ?? []).map(
-      ({ name, label, reach }) => ({ name, label, reach }),
-    );
-    if (!permissions.length) return [];
-    return [
-      {
-        slug: m.slug ?? "",
-        name: m.name ?? m.slug ?? "",
-        iconUrl: m.ui?.icon ? `/api/extensions/${id}/ui/${m.ui.icon}` : null,
-        permissions,
-      },
-    ];
-  });
+  return (await activeManifests(getDb())).flatMap(
+    ({ id, version, manifest: m }) => {
+      const permissions = (m.user_permissions ?? []).map(
+        ({ name, label, reach }) => ({ name, label, reach }),
+      );
+      if (!permissions.length) return [];
+      return [
+        {
+          slug: m.slug ?? "",
+          name: m.name ?? m.slug ?? "",
+          iconUrl: m.ui?.icon ? assetUrl(id, version, m.ui.icon) : null,
+          permissions,
+        },
+      ];
+    },
+  );
 }
 
 /** The function permissions each role holds that an active extension still declares. */

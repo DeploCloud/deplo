@@ -81,9 +81,7 @@
     "dataNotFound": "Esos datos ya se eliminaron o pertenecen a una extensión instalada.",
     "notNewer": "{name} {installed} está instalada y la {version} no es más reciente. Para volver a una versión anterior, desinstálala primero: sus datos se conservan.",
     "updateStorageChanged": "{name} {version} borraría o cambiaría datos que guarda la versión instalada: {changes}. Una actualización solo puede añadir datos.",
-    "updatedMeanwhile": "Alguien ya actualizó {name} a la {version}. Recarga la página y vuelve a subir el archivo.",
-    "staticType": "\"{path}\" no puede ir en static/: ahí un paquete solo lleva archivos PNG, WebP, JPEG, SVG, WOFF2 y JSON.",
-    "staticContent": "\"{path}\" no es realmente un archivo {type}: su contenido no coincide con su nombre."
+    "updatedMeanwhile": "Alguien ya actualizó {name} a la {version}. Recarga la página y vuelve a subir el archivo."
   },
   "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma."
 }

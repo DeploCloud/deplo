@@ -16,8 +16,7 @@ import {
   signContextToken,
   verifyContextToken,
 } from "../extensions/context-token";
-import { installationDir } from "../extensions/files";
-import { STATIC_TYPES } from "../extensions/static-files";
+import { assetUrl, installationDir } from "../extensions/files";
 import {
   functionPermissionProblem,
   type FunctionPerson,
@@ -140,7 +139,7 @@ function pagesOf(row: Row, messages: Record<string, string>): ExtensionPages {
     installationId: row.id,
     slug: row.slug,
     name: messages.name ?? m.name,
-    iconUrl: m.ui?.icon ? `${uiBase(row.id)}/${m.ui.icon}` : null,
+    iconUrl: m.ui?.icon ? assetUrl(row.id, m.version, m.ui.icon) : null,
     pages: (m.ui?.pages ?? []).map((p) => ({
       path: p.path,
       title: messages[`pages.${p.path}.title`] ?? p.title,
@@ -271,6 +270,16 @@ export const PAGE_CSP = [
 
 const SEGMENT = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
 const SERVED_DIRS = new Set(["dist", "static"]);
+// Install check 6's types: a package installed before it cannot serve another one either.
+const STATIC_TYPES = new Set([
+  "png",
+  "webp",
+  "jpg",
+  "jpeg",
+  "svg",
+  "woff2",
+  "json",
+]);
 const TYPES: Record<string, string> = {
   mjs: "text/javascript; charset=utf-8",
   js: "text/javascript; charset=utf-8",
@@ -302,15 +311,23 @@ export function assetFile(dir: string, segments: string[]): string | null {
 const escapeAttr = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-function wrapper(installationId: string, ui: NonNullable<Manifest["ui"]>) {
-  const base = uiBase(installationId);
+function wrapper(installationId: string, m: Manifest) {
+  const ui = m.ui as NonNullable<Manifest["ui"]>;
+  const url = (path: string) =>
+    escapeAttr(assetUrl(installationId, m.version, path));
   const style = ui.styles
-    ? `<link rel="stylesheet" href="${escapeAttr(`${base}/${ui.styles}`)}">`
+    ? `<link rel="stylesheet" href="${url(ui.styles)}">`
     : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style}</head><body><script type="module" src="${escapeAttr(`${base}/${ui.entry}`)}"></script></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style}</head><body><script type="module" src="${url(ui.entry)}"></script></body></html>`;
 }
 
-/** What the page route serves: the HTML around `ui.entry` for no segments, else a packaged file. */
+const versionOnDisk = (dir: string) =>
+  readFile(join(dir, "manifest.json"), "utf8").then(
+    (raw) => (JSON.parse(raw) as { version?: unknown }).version,
+    () => null,
+  );
+
+/** What the page route serves: the HTML around `ui.entry` for no segments, else a packaged file of the installed version. */
 export async function extensionAsset(
   installationId: string,
   segments: string[],
@@ -326,19 +343,23 @@ export async function extensionAsset(
         eq(extensionInstallations.status, "active"),
       ),
     );
-  const ui = row && manifestOf(row).ui;
-  if (!ui) return null;
+  const m = row && manifestOf(row);
+  if (!m?.ui) return null;
   if (segments.length === 0)
     return {
-      body: wrapper(installationId, ui),
+      body: wrapper(installationId, m),
       type: "text/html; charset=utf-8",
     };
-  const file = assetFile(installationDir(installationId), segments);
+  // Cached for good, so only the version asked for; an update swaps the files just before its row commits.
+  const [version, ...path] = segments;
+  const dir = installationDir(installationId);
+  if (version !== m.version || version !== (await versionOnDisk(dir)))
+    return null;
+  const file = assetFile(dir, path);
   if (!file) return null;
   const ext = file.slice(file.lastIndexOf(".") + 1).toLowerCase();
   const type = TYPES[ext];
-  if (!type || (segments[0] === "static" && !STATIC_TYPES.has(ext)))
-    return null;
+  if (!type || (path[0] === "static" && !STATIC_TYPES.has(ext))) return null;
   try {
     return { body: new Uint8Array(await readFile(file)), type };
   } catch {

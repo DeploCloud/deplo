@@ -14,7 +14,7 @@ import { instanceSettings } from "../db/schema/control-plane/instance";
 import { activities } from "../db/schema/control-plane/activity";
 import { UserError } from "../i18n/user-error";
 import { nowIso } from "../ids";
-import { packDepx } from "../extensions/depx-test-helpers";
+import { packDepx, UPTIME, zipDepx } from "../extensions/depx-test-helpers";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { listInstallations } from "./extension-installations";
 import {
@@ -159,18 +159,23 @@ test("a package that fails a check answers with the check and why", async () => 
   assert.deepEqual(stagedDirs(), []);
 });
 
-test("check 6: static/ refuses other types and files whose bytes lie about their type", async () => {
+test("check 6: static/ refuses other types, lying bytes and active SVGs", async () => {
   for (const [files, path] of [
+    [{ "static/page.html": "<p>hi</p>" }, /"static\/page\.html" is not a PNG/],
+    [{ "static/icon.png": "<svg/>" }, /"static\/icon\.png" is not really PNG/],
     [
-      { "static/page.html": "<p>hi</p>" },
-      /"static\/page\.html" cannot ship in static\//,
-    ],
-    [
-      { "static/icon.png": "<svg/>" },
-      /"static\/icon\.png" is not really a PNG file/,
+      { "static/logo.svg": "<svg onload='alert(1)'/>" },
+      /"static\/logo\.svg" is an SVG with an event handler/,
     ],
   ] as const) {
-    const res = await upload(packDepx({}, undefined, files));
+    // `pack` runs check 6 too, so the package is zipped by hand.
+    const res = await upload(
+      zipDepx({
+        "manifest.json": JSON.stringify(UPTIME),
+        "worker/index.mjs": "export default {};\n",
+        ...files,
+      }),
+    );
     assert.equal(res.status, 422);
     const body = await res.json();
     assert.equal(body.check, "static");
