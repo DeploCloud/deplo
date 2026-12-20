@@ -560,6 +560,7 @@
       "signature": "Falhou a verificação de assinatura",
       "manifest": "Falhou a verificação do manifest",
       "static": "Falhou a verificação dos arquivos estáticos",
+      "code": "Falhou a verificação do código",
       "conflict": "Já instalada",
       "other": "Falha no envio"
     },

@@ -1,6 +1,6 @@
 import "server-only";
 
-// The Executor's reads: the only module of the SDK Host that reaches lib/data, always under a Decision's badge.
+// The Executor: the only module of the SDK Host that reaches lib/data, always under a Decision's badge.
 import { listActivity } from "../../data/activity";
 import { getAppById, listApps } from "../../data/apps/listing";
 import { summarizeOne } from "../../data/apps/summary";
@@ -16,15 +16,44 @@ import {
 } from "../../data/extension-storage/calls";
 import { listDomains } from "../../data/domains/crud";
 import { listEnv } from "../../data/env";
+import {
+  createEnvironment,
+  deleteEnvironment,
+  listEnvironmentsForProject,
+  renameEnvironment,
+  setDefaultEnvironment,
+  setEnvironmentBranch,
+} from "../../data/environments";
+import {
+  createFolder,
+  deleteFolder,
+  moveFolder,
+  renameFolder,
+  setFolderColor,
+} from "../../data/folders";
+import {
+  createProject,
+  deleteProject,
+  renameProject,
+  setProjectColor,
+} from "../../data/projects/lifecycle";
 import { appLogsSnapshot } from "../../data/logs-snapshot";
 import { listMembers } from "../../data/members/roster";
 import { getServer, listServers } from "../../data/servers/roster";
 import { getTeam } from "../../data/teams";
-import type { StorageCall } from "@deplocloud/sdk/manifest";
+import type {
+  Environment as V1Environment,
+  Folder as V1Folder,
+  Project as V1Project,
+  StorageCall,
+  WriteAction,
+  WriteInput,
+} from "@deplocloud/sdk/manifest";
 
 import type { App } from "../../types/app";
 import type { DatabaseDTO } from "../../data/databases/rows";
 import type { Server } from "../../types/server";
+import type { Environment, Folder, Project } from "../../types/team";
 import type { ErrorCode } from "./protocol";
 import {
   v1AppStatus,
@@ -267,6 +296,83 @@ export function runRead(
   teamId: string,
 ): Promise<unknown> {
   return READS[action](input as Input, teamId);
+}
+
+const folder = (f: Folder): V1Folder => ({
+  id: f.id,
+  teamId: f.teamId,
+  name: f.name,
+  parentId: f.parentId ?? null,
+  color: f.color ?? null,
+  createdAt: f.createdAt,
+});
+
+const environment = (e: Environment): V1Environment => ({
+  id: e.id,
+  projectId: e.projectId,
+  name: e.name,
+  slug: e.slug,
+  kind: e.kind,
+  gitBranch: e.gitBranch,
+  isDefault: e.isDefault,
+});
+
+const project = async (p: Project): Promise<V1Project> => ({
+  id: p.id,
+  teamId: p.teamId,
+  name: p.name,
+  slug: p.slug,
+  color: p.color ?? null,
+  environments: (await listEnvironmentsForProject(p.id)).map(environment),
+  createdAt: p.createdAt,
+});
+
+// Each input is the MCP tool's; the same lib/data calls its GraphQL mutations make, in the same order.
+const WRITES: {
+  [A in WriteAction]: (i: WriteInput<A>) => Promise<unknown>;
+} = {
+  "folders.create": async ({ name, color, parentId }) =>
+    folder(await createFolder(name, color ?? null, parentId ?? null)),
+  "folders.organize": async ({ id, name, color, parentId }) => {
+    if (name !== undefined) await renameFolder(id, name);
+    if (color !== undefined) await setFolderColor(id, color);
+    if (parentId !== undefined) await moveFolder(id, parentId);
+    return null;
+  },
+  "folders.delete": async ({ id, deleteApps }) => {
+    await deleteFolder(id, { deleteApps: deleteApps ?? false });
+    return null;
+  },
+  "projects.create": async ({ name, color }) =>
+    project(await createProject(name, color ?? null)),
+  "projects.organize": async ({ id, name, color }) => {
+    if (name !== undefined) await renameProject(id, name);
+    if (color !== undefined) await setProjectColor(id, color);
+    return null;
+  },
+  "projects.delete": async ({ id, deleteApps }) => {
+    await deleteProject(id, { deleteApps: deleteApps ?? false });
+    return null;
+  },
+  "environments.manage": async (i) => {
+    if (i.op === "create")
+      return environment(await createEnvironment(i.projectId, i.name));
+    if (i.op === "delete") await deleteEnvironment(i.id);
+    else {
+      if (i.name !== undefined) await renameEnvironment(i.id, i.name);
+      if (i.makeDefault) await setDefaultEnvironment(i.id);
+      if (i.branch !== undefined) await setEnvironmentBranch(i.id, i.branch);
+    }
+    return null;
+  },
+};
+
+/** Runs one v1 write inside `execute`: the badge carries only the action's capability. */
+export function runWrite(
+  action: WriteAction,
+  input: unknown,
+): Promise<unknown> {
+  return (WRITES[action] as (i: unknown) => Promise<unknown>)(input);
 }
 
 export { storageRefusal };

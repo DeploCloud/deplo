@@ -560,6 +560,7 @@
       "signature": "Signaturprüfung fehlgeschlagen",
       "manifest": "Manifest-Prüfung fehlgeschlagen",
       "static": "Prüfung der statischen Dateien fehlgeschlagen",
+      "code": "Prüfung des Codes fehlgeschlagen",
       "conflict": "Bereits installiert",
       "other": "Hochladen fehlgeschlagen"
     },

@@ -20,6 +20,7 @@ import {
 } from "../../data/backup-test-helpers";
 import {
   seedIdentity,
+  type SeedUser,
   TEAM_A,
   TEAM_B,
   USER_1,
@@ -104,12 +105,16 @@ export async function install(zip: Uint8Array): Promise<string> {
 }
 
 /** Two teams, with one of everything the reads look at in team A, and experimental features on. */
-export async function seedInstance(db: TestDb): Promise<void> {
+export async function seedInstance(
+  db: TestDb,
+  more: SeedUser[] = [],
+): Promise<void> {
   process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-host-"));
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner" },
       { id: "user_b", teamId: TEAM_B, role: "owner" },
+      ...more,
     ],
   });
   await db.insert(instanceSettings).values({

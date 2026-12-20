@@ -1,6 +1,11 @@
 import "server-only";
 
-import { type StorageCall, storageInputs } from "@deplocloud/sdk/manifest";
+import {
+  type StorageCall,
+  storageInputs,
+  type WriteAction,
+  writeInputs,
+} from "@deplocloud/sdk/manifest";
 import { asc, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -17,7 +22,13 @@ import {
   type Refusal,
   type Run,
 } from "../judge";
-import { runRead, runStorage, storageRefusal, V1Error } from "./executor";
+import {
+  runRead,
+  runStorage,
+  runWrite,
+  storageRefusal,
+  V1Error,
+} from "./executor";
 import type { CallReply } from "./protocol";
 import { isV1Read, V1_READS } from "./v1";
 
@@ -84,16 +95,24 @@ function reply(e: unknown): CallReply {
   if (e instanceof V1Error)
     return { ok: false, code: e.code, message: e.message, refusal: false };
   // Deplo's own check said no under the badge: the second lock (ADR-0053 §6).
-  if (e instanceof UserError && /^(auth|access)\./.test(e.key))
+  if (
+    e instanceof UserError &&
+    /(^|\.)(auth|access)\.|\.partialAccess$/.test(e.key)
+  )
     return {
       ok: false,
       code: "FORBIDDEN",
       message: "FORBIDDEN",
       refusal: true,
     };
+  // What the person cannot see answers like what does not exist.
+  if (e instanceof UserError && /(\.n|N)otFound$/.test(e.key))
+    return { ok: false, code: "NOT_FOUND", message: e.message, refusal: false };
+  if (e instanceof UserError && /\.nameTaken$/.test(e.key))
+    return { ok: false, code: "CONFLICT", message: e.message, refusal: false };
   if (e instanceof UserError)
     return { ok: false, code: "BAD_INPUT", message: e.message, refusal: false };
-  console.error("[extensions] a read failed:", e);
+  console.error("[extensions] a call failed:", e);
   return {
     ok: false,
     code: "INTERNAL",
@@ -110,12 +129,18 @@ export async function hostCall(
 ): Promise<CallReply> {
   ctx.calls++;
   const input = parse(rawInput);
-  // The Resolver, by name only: v1 names its reads as the catalog does; anything else is judged as it is.
+  // The Resolver, by name only: v1 names its reads and writes as the catalog does; anything else is judged as it is.
   const read = isV1Read(action) ? V1_READS[action] : null;
   const storage = Object.hasOwn(storageInputs, action)
     ? (action as StorageCall)
     : null;
-  const schema = read?.input ?? (storage && storageInputs[storage]);
+  const write = Object.hasOwn(writeInputs, action)
+    ? (action as WriteAction)
+    : null;
+  const schema =
+    read?.input ??
+    (storage && storageInputs[storage]) ??
+    (write && writeInputs[write]);
   let parsed: Record<string, unknown> = {};
   let checked: Promise<Refusal | null> | null = null;
   // Once per call, however many teams a list reaches.
@@ -174,6 +199,8 @@ export async function hostCall(
     const target =
       field(input, "appId") ??
       field(input, "databaseId") ??
+      field(input, "id") ??
+      field(input, "projectId") ??
       field(input, "url") ??
       undefined;
     const results: unknown[] = [];
@@ -181,7 +208,9 @@ export async function hostCall(
       const decision = await judge(ctx.run, { action, teamId, target }, check);
       results.push(
         await execute(decision, () =>
-          runRead(action as never, parsed, teamId!),
+          write
+            ? runWrite(write, parsed)
+            : runRead(action as never, parsed, teamId!),
         ),
       );
     }
