@@ -78,6 +78,7 @@
     "notFound": "Installation der Erweiterung nicht gefunden",
     "notStaged": "Der Upload ist abgelaufen oder wurde schon installiert. Lade das Paket noch einmal hoch.",
     "storageChanged": "{name} hat Daten aus einer früheren Installation, die diese Version löschen oder ändern würde: {changes}. Lösche sie unter Daten entfernter Erweiterungen, um diese Version zu installieren.",
+    "storageOrphaned": "Diese Version von {name} würde Daten löschen oder ändern, die unter ihrem Namen schon gespeichert sind: {changes}. Es ist keine Installation davon verzeichnet, daher muss ein Admin diese Daten auf dem Server entfernen, bevor sich diese Version installieren lässt.",
     "dataNotFound": "Diese Daten wurden schon gelöscht oder gehören zu einer installierten Erweiterung.",
     "dataNoInstallation": "Für diese Erweiterung ist keine Installation verzeichnet, daher lassen sich ihre Daten nicht löschen. Die Daten bleiben erhalten."
   },
