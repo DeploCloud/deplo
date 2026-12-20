@@ -250,7 +250,7 @@ test("a version that would drop or change kept data is refused at upload and at 
   );
 });
 
-test("data with no installation on record is refused without pointing at the card", async () => {
+test("data with no installation on record is refused pointing at the card", async () => {
   const early = await stage(notes(null, { version: "2.0.0" }));
   assert.ok(early.ok);
   await pg.exec(
@@ -259,13 +259,12 @@ test("data with no installation on record is refused without pointing at the car
   const refused = await stage(notes(null, { version: "2.0.0" }));
   assert.match(
     !refused.ok ? refused.message : "",
-    /^This version of Notes would drop .*table "user" is dropped.*remove that data on the server/,
+    /^Notes has data from an earlier install .*table "user" is dropped.*Delete it under Data of removed extensions/,
   );
-  assert.doesNotMatch(!refused.ok ? refused.message : "", /Data of removed/);
   await assert.rejects(
     asAdmin(() => installExtension(early.ok ? early.staged.stagedId : "")),
     (e) =>
-      e instanceof UserError && e.key === "instance.extensions.storageOrphaned",
+      e instanceof UserError && e.key === "instance.extensions.storageChanged",
   );
   assert.ok(await liveDbSchema(getDb(), SCHEMA));
 });
@@ -404,7 +403,7 @@ test("an admin deletes the data of a removed extension, and only that", async ()
   ]);
 });
 
-test("data with no installation row behind it is listed but never deleted", async () => {
+test("data with no installation row behind it is deleted through the Judge", async () => {
   await pg.exec(
     `create schema ext_orphan_app; create table ext_orphan_app.t (id text primary key);`,
   );
@@ -412,12 +411,45 @@ test("data with no installation row behind it is listed but never deleted", asyn
     (await asAdmin(() => listRemovedExtensionData())).map((d) => d.slug),
     ["orphan-app"],
   );
-  await assert.rejects(
-    asAdmin(() => deleteRemovedExtensionData("orphan-app")),
-    (e) =>
-      e instanceof UserError &&
-      e.key === "instance.extensions.dataNoInstallation",
-  );
+  // The decision log refuses the row: the data stays.
+  await pg.exec(`
+    create function refuse() returns trigger language plpgsql as $$ begin raise exception 'log down'; end $$;
+    create trigger refuse before insert on extension_decisions for each row execute function refuse();`);
+  try {
+    await assert.rejects(
+      asAdmin(() => deleteRemovedExtensionData("orphan-app")),
+      /insert into "extension_decisions"/,
+    );
+  } finally {
+    await pg.exec(
+      `drop trigger refuse on extension_decisions; drop function refuse();`,
+    );
+  }
   assert.ok(await liveDbSchema(getDb(), "ext_orphan_app"));
-  assert.deepEqual(await db.select().from(extensionDecisions), []);
+
+  await asAdmin(() => deleteRemovedExtensionData("orphan-app"));
+  assert.equal(await liveDbSchema(getDb(), "ext_orphan_app"), null);
+  const drops = await db
+    .select({
+      installationId: extensionRuns.installationId,
+      teamId: extensionRuns.teamId,
+      trigger: extensionRuns.trigger,
+      mainAction: extensionRuns.mainAction,
+      action: extensionDecisions.action,
+      decision: extensionDecisions.decision,
+      target: extensionDecisions.target,
+    })
+    .from(extensionDecisions)
+    .innerJoin(extensionRuns, eq(extensionRuns.id, extensionDecisions.runId));
+  assert.deepEqual(drops, [
+    {
+      installationId: null,
+      teamId: null,
+      trigger: "install",
+      mainAction: "uninstall",
+      action: "storage.drop",
+      decision: "allow",
+      target: "ext_orphan_app",
+    },
+  ]);
 });

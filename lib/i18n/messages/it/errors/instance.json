@@ -78,9 +78,7 @@
     "notFound": "Installazione dell'estensione non trovata",
     "notStaged": "Il caricamento è scaduto o è già stato installato. Carica di nuovo il pacchetto.",
     "storageChanged": "{name} ha dati di un'installazione precedente che questa versione eliminerebbe o cambierebbe: {changes}. Eliminali in Dati delle estensioni rimosse per installare questa versione.",
-    "storageOrphaned": "Questa versione di {name} eliminerebbe o cambierebbe dati già salvati a suo nome: {changes}. Non risulta nessuna sua installazione, quindi un admin deve rimuovere quei dati sul server prima che questa versione si possa installare.",
-    "dataNotFound": "Quei dati sono già stati eliminati o appartengono a un'estensione installata.",
-    "dataNoInstallation": "Nessuna installazione di questa estensione risulta registrata, quindi i suoi dati non si possono eliminare. I dati restano."
+    "dataNotFound": "Quei dati sono già stati eliminati o appartengono a un'estensione installata."
   },
   "experimentalOff": "{label} è una funzione sperimentale, e le funzioni sperimentali sono spente. Un amministratore dell'istanza le accende in Impostazioni → Piattaforma."
 }
