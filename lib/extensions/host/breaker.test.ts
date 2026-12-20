@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { eq, like } from "drizzle-orm";
+import { and, eq, like, ne } from "drizzle-orm";
 
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import {
+  extensionDecisions,
   extensionInstallations,
   extensionRuns,
 } from "../../db/schema/control-plane/extensions";
@@ -220,7 +221,12 @@ test("a cron schedule fires once a minute across panels, through the lease", asy
   const runs = await db
     .select({ trigger: extensionRuns.trigger, teamId: extensionRuns.teamId })
     .from(extensionRuns)
-    .where(eq(extensionRuns.installationId, probe));
+    .where(
+      and(
+        eq(extensionRuns.installationId, probe),
+        ne(extensionRuns.trigger, "install"),
+      ),
+    );
   assert.deepEqual(runs, [{ trigger: "cron", teamId: null }]);
   // The next minute, the lease holder fires again.
   assert.equal(
@@ -257,6 +263,9 @@ test("the host runs only with experimental features on and a worker installed", 
     .update(instanceSettings)
     .set({ experimentalFeaturesEnabled: true })
     .where(eq(instanceSettings.id, "default"));
+  // The install's DDL run points at the installation.
+  await db.delete(extensionDecisions);
+  await db.delete(extensionRuns);
   await db.delete(extensionInstallations);
   // A UI-only extension: nothing for the host to run.
   const ui = {

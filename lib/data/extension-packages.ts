@@ -35,6 +35,11 @@ import {
   stagedRoot,
   unpackInto,
 } from "../extensions/files";
+import {
+  type Decision,
+  executeOwn,
+  judgeStorageSchema,
+} from "../extensions/judge";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
@@ -126,6 +131,30 @@ const storageRefused = (m: Manifest, changes: string[]): UserError =>
     name: m.name,
     changes: changes.join("; "),
   });
+
+// The Judge logs the DDL before it runs, and refuses it when it would drop or change kept data.
+async function judgeDdl(
+  installationId: string,
+  m: Manifest,
+  schema: string,
+  declared: DbSchema | null,
+): Promise<Decision> {
+  let changes: string[] = [];
+  try {
+    return await judgeStorageSchema(installationId, schema, async () => {
+      changes = await storageChanges(getDb(), schema, declared);
+      return changes.length
+        ? {
+            code: "CONFLICT",
+            reason: `kept data would change: ${changes.join("; ")}`,
+            message: "The data kept from an earlier install would change.",
+          }
+        : null;
+    });
+  } catch (e) {
+    throw changes.length ? storageRefused(m, changes) : e;
+  }
+}
 
 async function liveWithSlug(slug: string) {
   return (await listInstallations()).find((r) => r.slug === slug);
@@ -240,9 +269,14 @@ export async function installExtension(
     await mkdir(extensionsDir(), { recursive: true });
     await unpackInto(installationDir(row.id), zip, checked.contents);
     const schema = storageSchema(m.slug);
+    const decision = usesStorage(m, declared)
+      ? await judgeDdl(row.id, m, schema, declared)
+      : null;
     await getDb().transaction(async (tx) => {
-      const changes = usesStorage(m, declared)
-        ? await applyStorage(tx, schema, declared)
+      const changes = decision
+        ? await executeOwn(decision, (slug) =>
+            applyStorage(tx, storageSchema(slug), declared),
+          )
         : await storageChanges(tx, schema, declared);
       if (changes.length) throw storageRefused(m, changes);
       await grantExtensionDefaults(tx, m);

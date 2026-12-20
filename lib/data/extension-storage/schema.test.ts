@@ -8,7 +8,10 @@ import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
 import { runWithIdentity } from "../../auth/request-context";
 import { activities } from "../../db/schema/control-plane/activity";
-import { extensionInstallations } from "../../db/schema/control-plane/extensions";
+import {
+  extensionDecisions,
+  extensionInstallations,
+} from "../../db/schema/control-plane/extensions";
 import { users } from "../../db/schema/control-plane/identity";
 import { UserError } from "../../i18n/user-error";
 import { packDepx } from "../../extensions/depx-test-helpers";
@@ -125,6 +128,31 @@ test("an install creates ext_<slug> with kv and every declared table, names quot
   );
 });
 
+test("the DDL is a decision of the Judge, logged before it runs: no row, no schema", async () => {
+  await install(notes(V1));
+  const rows = await db.select().from(extensionDecisions);
+  assert.deepEqual(
+    rows.map((r) => [r.action, r.decision, r.target]),
+    [["storage.schema", "allow", SCHEMA]],
+  );
+  await truncateAll(pg);
+  await seedInstance(db);
+  await pg.exec(`
+    create function refuse() returns trigger language plpgsql as $$ begin raise exception 'log down'; end $$;
+    create trigger refuse before insert on extension_decisions for each row execute function refuse();`);
+  try {
+    await assert.rejects(
+      install(notes(V1)),
+      /insert into "extension_decisions"/,
+    );
+    assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
+  } finally {
+    await pg.exec(
+      `drop trigger refuse on extension_decisions; drop function refuse();`,
+    );
+  }
+});
+
 test("a package with no storage permission and no db/schema.json gets no schema", async () => {
   await install(notes(null, { permissions: [] }));
   assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
@@ -202,6 +230,18 @@ test("a version that would drop or change kept data is refused at upload and at 
     .from(extensionInstallations)
     .where(eq(extensionInstallations.slug, SLUG));
   assert.ok(live.every((r) => r.status === "removed"));
+  const denied = (await db.select().from(extensionDecisions)).filter(
+    (r) => r.decision === "deny",
+  );
+  assert.deepEqual(
+    denied.map((r) => [r.action, r.reason]),
+    [
+      [
+        "storage.schema",
+        'kept data would change: column "user.order" is changed',
+      ],
+    ],
+  );
   assert.equal(
     (await liveDbSchema(getDb(), SCHEMA))!.tables.user.columns.order.type,
     "integer",

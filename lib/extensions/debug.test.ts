@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { STORAGE_CALLS } from "@deplocloud/sdk/manifest";
-import { asc } from "drizzle-orm";
+import { asc, ne } from "drizzle-orm";
 import { NextRequest } from "next/server";
 
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
@@ -42,7 +42,14 @@ import {
   type ExtensionAction,
 } from "./catalog";
 import { packDepx, UPTIME, zipDepx } from "./depx-test-helpers";
-import { ExtensionForbidden, execute, judge, openRun, type Run } from "./judge";
+import {
+  ExtensionForbidden,
+  STORAGE_SCHEMA,
+  execute,
+  judge,
+  openRun,
+  type Run,
+} from "./judge";
 
 import { POST } from "@/app/api/extensions/packages/route";
 
@@ -165,7 +172,12 @@ beforeEach(async () => {
 // Every judge call, as the log must show it: [action, allowed].
 let logged: [string, boolean][] = [];
 const rows = () =>
-  db.select().from(extensionDecisions).orderBy(asc(extensionDecisions.seq));
+  db
+    .select()
+    .from(extensionDecisions)
+    // The install's own DDL decision is not the worker's.
+    .where(ne(extensionDecisions.action, STORAGE_SCHEMA))
+    .orderBy(asc(extensionDecisions.seq));
 
 async function ask(run: Run, action: string, teamId: string | null = TEAM_A) {
   let decision = null;

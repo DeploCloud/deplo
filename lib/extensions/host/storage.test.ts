@@ -2,14 +2,14 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { asc } from "drizzle-orm";
+import { asc, ne } from "drizzle-orm";
 
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { extensionDecisions } from "../../db/schema/control-plane/extensions";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
 import { packDepx } from "../depx-test-helpers";
-import { openRun, type Run } from "../judge";
+import { STORAGE_SCHEMA, openRun, type Run } from "../judge";
 import { install, seedInstance } from "./host-test-helpers";
 import { hostCall } from "./sdk-host";
 
@@ -97,7 +97,12 @@ const code = async (run: Run, action: string, input: unknown) => {
 };
 
 const decisions = () =>
-  db.select().from(extensionDecisions).orderBy(asc(extensionDecisions.seq));
+  db
+    .select()
+    .from(extensionDecisions)
+    // The install's own DDL decision is not the worker's.
+    .where(ne(extensionDecisions.action, STORAGE_SCHEMA))
+    .orderBy(asc(extensionDecisions.seq));
 
 test("a cron with no team and a click in a team share one storage", async () => {
   const alone = await cron();
