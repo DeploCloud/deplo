@@ -77,9 +77,19 @@ export async function switchInstallationVersion(
   verified: boolean,
 ): Promise<void> {
   const { version } = manifestHead(manifest);
+  const now = nowIso();
   const done = await tx
     .update(extensionInstallations)
-    .set({ version, manifest, verified })
+    // A new version starts with a closed breaker: the old code's failures no longer count.
+    .set({
+      version,
+      manifest,
+      verified,
+      pausedUntil: null,
+      pauses: 0,
+      resumedAt: now,
+      updatedAt: now,
+    })
     .where(
       and(
         eq(extensionInstallations.id, from.id),
@@ -89,6 +99,24 @@ export async function switchInstallationVersion(
     )
     .returning({ id: extensionInstallations.id });
   if (done.length === 0) throw userError("instance.extensions.notFound");
+}
+
+/** Locks a live installation until the transaction ends: its runs wait to start, and read the version it leaves. */
+export async function lockInstallation(
+  tx: DbTx,
+  id: string,
+): Promise<{ version: string } | undefined> {
+  const [row] = await tx
+    .select({ version: extensionInstallations.version })
+    .from(extensionInstallations)
+    .where(
+      and(
+        eq(extensionInstallations.id, id),
+        ne(extensionInstallations.status, "removed"),
+      ),
+    )
+    .for("update");
+  return row;
 }
 
 /** Every installation, newest first; removed ones only when asked. */

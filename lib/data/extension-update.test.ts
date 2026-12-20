@@ -17,6 +17,7 @@ import {
 } from "../db/schema/control-plane/access-control";
 import {
   extensionDecisions,
+  extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
 import { packDepx } from "../extensions/depx-test-helpers";
@@ -105,6 +106,9 @@ async function stage(zip: Uint8Array): Promise<StagedPackage> {
   return r.staged;
 }
 
+const apply = (s: StagedPackage) =>
+  asAdmin(() => updateExtension(s.stagedId, s.update!.fromVersion));
+
 const installed = async (zip = pkg("1.0.0")) =>
   asAdmin(async () => installExtension((await stage(zip)).stagedId));
 
@@ -188,7 +192,7 @@ test("an update with nothing new asks nothing more and still needs its confirm",
     Object.values(s.update!.diff.added).every((l) => l.length === 0) &&
       Object.values(s.update!.diff.removed).every((l) => l.length === 0),
   );
-  const done = await asAdmin(() => updateExtension(s.stagedId));
+  const done = await apply(s);
   assert.equal(done.id, ext.id);
   assert.equal(done.version, "1.0.1");
   const events = await db.select().from(activities);
@@ -200,7 +204,7 @@ test("an update with nothing new asks nothing more and still needs its confirm",
   );
   // A staged update applies once.
   await assert.rejects(
-    asAdmin(() => updateExtension(s.stagedId)),
+    apply(s),
     (e) => e instanceof UserError && e.key === "instance.extensions.notStaged",
   );
 });
@@ -208,7 +212,7 @@ test("an update with nothing new asks nothing more and still needs its confirm",
 test("after an update the worker runs the new code and the files are the new package", async () => {
   const ext = await installed();
   const s = await stage(pkg("2.0.0"));
-  await asAdmin(() => updateExtension(s.stagedId));
+  await apply(s);
   const o = await runWorker(
     ext.id,
     { group: "functions", name: "version" },
@@ -250,7 +254,7 @@ test("new function permissions get their defaults, kept ones keep the admin's se
     s.update?.diff.removed.userPermissions.map((u) => u.name),
     [GONE],
   );
-  await asAdmin(() => updateExtension(s.stagedId));
+  await apply(s);
   assert.deepEqual(await roleGrants("member"), [FRESH]);
   assert.deepEqual(await roleGrants("owner"), [FRESH, KEEP]);
   assert.deepEqual(await memberGrants(), [FRESH, KEEP]);
@@ -280,7 +284,7 @@ test("an additive db/ change runs through the Judge with its log row first", asy
     { kind: "column", table: "probes", column: "note" },
     { kind: "optional", table: "probes", column: "score" },
   ]);
-  await asAdmin(() => updateExtension(s.stagedId));
+  await apply(s);
   const decisions = await db
     .select({
       action: extensionDecisions.action,
@@ -324,4 +328,105 @@ test("a db/ change that drops data is refused and the installed version stays", 
   );
   const [still] = await asAdmin(() => listExtensions());
   assert.deepEqual([still.id, still.version], [ext.id, "1.0.0"]);
+});
+
+test("a confirm staged against a version someone already updated is refused", async () => {
+  const ext = await installed();
+  const first = await stage(pkg("1.1.0"));
+  const second = await stage(pkg("1.2.0"));
+  await apply(first);
+  await assert.rejects(
+    apply(second),
+    (e) =>
+      e instanceof UserError &&
+      e.message ===
+        "Someone already updated Upd to 1.1.0. Reload the page, then upload the file again.",
+  );
+  const [still] = await asAdmin(() => listExtensions());
+  assert.deepEqual([still.id, still.version], [ext.id, "1.1.0"]);
+});
+
+test("an update closes the breaker and a finished run is marked finished", async () => {
+  const ext = await installed();
+  await runWorker(
+    ext.id,
+    { group: "functions", name: "version" },
+    { trigger: "cron" },
+  );
+  const runs = await db
+    .select({ finishedAt: extensionRuns.finishedAt })
+    .from(extensionRuns)
+    .where(eq(extensionRuns.trigger, "cron"));
+  assert.ok(runs.length === 1 && runs[0].finishedAt);
+  await db
+    .update(extensionInstallations)
+    .set({
+      pausedUntil: new Date(Date.now() + 60_000).toISOString(),
+      pauses: 2,
+    })
+    .where(eq(extensionInstallations.id, ext.id));
+  await apply(await stage(pkg("1.1.0")));
+  const [row] = await db
+    .select()
+    .from(extensionInstallations)
+    .where(eq(extensionInstallations.id, ext.id));
+  assert.deepEqual([row.pausedUntil, row.pauses], [null, 0]);
+  assert.ok(row.resumedAt);
+});
+
+test("after an update the card shows Running, and the old version's error stays in the log", async () => {
+  const ext = await installed();
+  await db.insert(extensionRuns).values({
+    id: "extrun_failed",
+    installationId: ext.id,
+    teamId: null,
+    trigger: "cron",
+    mainAction: "version",
+    startedAt: new Date().toISOString(),
+    finishedAt: new Date().toISOString(),
+    failure: "exception",
+    error: "boom",
+  });
+  const [before] = await asAdmin(() => listExtensions());
+  assert.deepEqual(
+    [before.worker?.state, before.worker?.lastError],
+    ["error", "boom"],
+  );
+  await apply(await stage(pkg("1.1.0")));
+  const [after] = await asAdmin(() => listExtensions());
+  assert.deepEqual(
+    [after.worker?.state, after.worker?.lastError],
+    ["running", null],
+  );
+  const log = await db
+    .select({ error: extensionRuns.error })
+    .from(extensionRuns)
+    .where(eq(extensionRuns.id, "extrun_failed"));
+  assert.deepEqual(log, [{ error: "boom" }]);
+});
+
+test("an update waits for a worker run still going, at most the worker timeout", async () => {
+  const ext = await installed();
+  const run = (trigger: string, agoMs: number) =>
+    db.insert(extensionRuns).values({
+      id: `extrun_${trigger}_${agoMs}`,
+      installationId: ext.id,
+      teamId: null,
+      trigger,
+      mainAction: "version",
+      startedAt: new Date(Date.now() - agoMs).toISOString(),
+    });
+  // Deplo's own runs and runs older than the 10 s timeout are not waited for.
+  await run("install", 0);
+  await run("cron", 60_000);
+  const timed = async (s: StagedPackage) => {
+    const t = Date.now();
+    await apply(s);
+    return Date.now() - t;
+  };
+  assert.ok((await timed(await stage(pkg("1.1.0")))) < 1_000, "no wait");
+  // pglite has one connection, so the run cannot end during the update: it ages out instead.
+  const next = await stage(pkg("1.2.0"));
+  await run("cron", 8_500);
+  assert.ok((await timed(next)) >= 1_400, "waited");
 });

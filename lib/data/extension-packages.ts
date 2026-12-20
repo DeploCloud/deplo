@@ -48,6 +48,7 @@ import {
   type ManifestDiff,
   type StagedUserPermission,
 } from "../extensions/manifest-diff";
+import { waitForRuns } from "../extensions/worker-run";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
@@ -57,6 +58,7 @@ import { DEPLO_VERSION } from "../version";
 import { recordActivity } from "./activity";
 import {
   listInstallations,
+  lockInstallation,
   registerInstallation,
   removeInstallation,
   switchInstallationVersion,
@@ -165,6 +167,12 @@ const storageRefused = (
       : "instance.extensions.storageChanged",
     { name: m.name, version: m.version, changes: changes.join("; ") },
   );
+
+const updatedMeanwhile = (m: Manifest, installed: string): UserError =>
+  userError("instance.extensions.updatedMeanwhile", {
+    name: m.name,
+    version: installed,
+  });
 
 const notNewer = (m: Manifest, installed: string): UserError =>
   userError("instance.extensions.notNewer", {
@@ -373,6 +381,7 @@ export async function installExtension(
 /** Switches an installed extension to a staged higher version, checked again from disk; nothing changes until it all succeeds. */
 export async function updateExtension(
   stagedId: string,
+  fromVersion: string,
 ): Promise<InstalledExtension> {
   await requireExtensions();
   const zip = await readStaged(stagedId);
@@ -381,6 +390,7 @@ export async function updateExtension(
   const m = checked.manifest;
   const live = await liveWithSlug(m.slug);
   if (!live) throw userError("instance.extensions.notFound");
+  if (live.version !== fromVersion) throw updatedMeanwhile(m, live.version);
   if (compareSemver(m.version, live.version) <= 0)
     throw notNewer(m, live.version);
   const declared = declaredTables(checked.contents);
@@ -389,6 +399,12 @@ export async function updateExtension(
     ? await judgeDdl(live.id, m, schema, declared, "update")
     : null;
   await getDb().transaction(async (tx) => {
+    const locked = await lockInstallation(tx, live.id);
+    if (!locked) throw userError("instance.extensions.notFound");
+    if (locked.version !== fromVersion)
+      throw updatedMeanwhile(m, locked.version);
+    // Code and manifest switch together: runs still going finish on the old version.
+    await waitForRuns(tx, live.id, live.manifest as Manifest);
     const changes = decision
       ? await executeOwn(decision, (slug) =>
           applyStorage(tx, storageSchema(slug), declared),
