@@ -10,7 +10,7 @@
     "title": "Conectar {name} ao {brand}",
     "redirectInfo": "Para onde o {brand} a manda de volta depois que você aprova. É a única coisa que esta app não pode inventar sobre si mesma.",
     "onlyWhatItNeeds": "Dê a ela só o que ela precisa.",
-    "getsInfo": "O que a app pode fazer e o que pode alcançar. Ela nunca pode fazer mais do que você.",
+    "getsInfo": "O que a app pode fazer e o que pode acessar. Ela nunca pode fazer mais do que você.",
     "gets": "O que ela recebe",
     "access": "Acesso",
     "changeAccess": "Alterar acesso",
@@ -19,7 +19,7 @@
     "selected": "{count, plural, one {# selecionada} other {# selecionadas}}",
     "authorize": "Autorizar",
     "connectingAs": "Conectando como {name} · Não é você? <logout>Sair</logout>",
-    "reachTitle": "O que {name} pode alcançar",
+    "reachTitle": "O que {name} pode acessar",
     "reachDescription": "Sem nada marcado, vale para todas as equipes que você pode conectar, agora e depois. Marque equipes, Projects, pastas ou Apps para limitar.",
     "scopeInfo": "Em quais equipes esta app pode trabalhar, e quanto de cada uma. Sem nada marcado são todas as equipes às quais você pode conectar agentes; uma marcação limita a elas.",
     "doTitle": "O que {name} pode fazer",
@@ -27,7 +27,7 @@
     "template": "Modelo",
     "templateInfo": "Um conjunto inicial que você pode ajustar depois. Personalizado aparece quando as marcações deixam de corresponder a um modelo.",
     "custom": "Personalizado",
-    "permissionsHint": "Marque exatamente o que esta app deve poder fazer. Um segredo nunca pode ser lido via MCP, seja o que for marcado aqui."
+    "permissionsHint": "Marque exatamente o que esta app deve poder fazer. Um segredo nunca pode ser lido via MCP, independente do que estiver marcado aqui."
   },
   "refusal": {
     "invalidTitle": "Este link de aprovação não é válido",

@@ -16,10 +16,10 @@
     "serverSilent": "Der Server der App antwortet nicht, daher konnte kein Screenshot erstellt werden.",
     "off": "Screenshots sind für diese App ausgeschaltet.",
     "oldAgent": "Der Server dieser App braucht einen neueren Agent von {brand}, um Screenshots zu erstellen.",
-    "fork": "Ein Pull-Request aus einem Fork wird hinter Basic Auth nie fotografiert.",
+    "fork": "Von einem Pull-Request aus einem Fork wird hinter Basic Auth nie ein Screenshot erstellt.",
     "noUrl": "Dieses Deployment hat keine Adresse zum Öffnen.",
     "frozen": "Dieses {brand} wird gerade umgezogen; versuche es nach dem Umzug erneut.",
-    "notLive": "Nur das Deployment, das live ist, kann erneut fotografiert werden.",
+    "notLive": "Nur vom aktuell laufenden Deployment kann erneut ein Screenshot erstellt werden.",
     "httpError": "Die Website hat mit einem Fehler geantwortet ({status}).",
     "blank": "Die Seite war leer.",
     "timeout": "Die Website hat zu lange zum Laden gebraucht.",
@@ -43,7 +43,7 @@
       "previewsOff": "Pull-Request-Vorschauen sind für diese App ausgeschaltet.",
       "notGithub": "Pull-Request-Vorschauen brauchen eine App, die aus einem GitHub-Repository deployt wird.",
       "forkInlineEnv": "Ein Fork kann keine Vorschau bekommen, solange die Compose-Datei dieser App Umgebungswerte direkt enthält. Verschiebe sie in die Variablen der App.",
-      "forkHostReach": "Ein Fork kann keine Vorschau bekommen, solange diese App den Server erreicht (ein Bind eines Server-Ordners oder eine privilegierte Compose-Einstellung).",
+      "forkHostReach": "Ein Fork kann keine Vorschau bekommen, solange diese App Zugriff auf den Server hat (ein Bind eines Server-Ordners oder eine privilegierte Compose-Einstellung).",
       "forkDenied": "Dieser Pull-Request kommt aus einem Fork, und diese App baut keine Pull-Requests aus Forks.",
       "awaitingApproval": "Dieser Pull-Request kommt aus einem Fork und muss von einer verantwortlichen Person freigegeben werden, bevor er gebaut wird.",
       "evicted": "Diese Vorschau wurde gestoppt, um im Limit von {max} der App zu bleiben. Deploye sie erneut, um sie zurückzuholen."
@@ -51,5 +51,5 @@
     "needsDomain": "{brand} kennt die Adresse von {server} nicht, daher brauchen dessen Vorschauen eine Vorschau-Domain. Setze eine in den Vorschau-Einstellungen der App.",
     "thisServer": "diesem Server"
   },
-  "hostReachRevoked": "Das Compose von {app} greift auf den Server zu, und wer es gespeichert hat, darf einer App keinen Zugriff auf den Server mehr geben. Ein Admin stellt das mit „Serverordner einbinden“ unter Einstellungen -> Benutzer wieder her, oder jemand mit dieser Berechtigung speichert das Compose erneut."
+  "hostReachRevoked": "Die Compose-Datei von {app} greift auf den Server zu, und wer sie gespeichert hat, darf einer App keinen Zugriff mehr auf den Server geben. Ein Admin stellt das mit „Serverordner einbinden“ unter Einstellungen -> Benutzer wieder her, oder jemand mit dieser Berechtigung speichert das Compose erneut."
 }

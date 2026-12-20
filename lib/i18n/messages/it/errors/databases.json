@@ -1,6 +1,6 @@
 {
   "notFound": "Database non trovato",
-  "partOfTeam": "Il tuo ruolo raggiunge una parte di questo team, non i suoi database.",
+  "partOfTeam": "Il tuo ruolo copre solo una parte di questo team, non i suoi database.",
   "createdNotConnected": "{db} è stato creato, ma non è stato possibile collegarlo a {app}: {why}",
   "environmentConnected": "{db} è collegato a {apps}. Scollega ogni App prima di cambiarne l'Environment.",
   "otherApps": "{count, plural, one {# altra App} other {# altre App}}",
@@ -31,7 +31,7 @@
     "required": "Serve una porta del server per esporre pubblicamente il database",
     "invalid": "La porta {port} non è valida - scegli una porta non privilegiata ({min}-{max})",
     "taken": "La porta {port} è già in uso su {server}. Scegli un'altra porta.",
-    "noneFree": "Non è stato possibile trovare da solo una porta libera su questo server. Inseriscine una a mano."
+    "noneFree": "Impossibile trovare automaticamente una porta libera su questo server. Inseriscine una a mano."
   },
   "server": {
     "noneAvailable": "Nessun server disponibile",

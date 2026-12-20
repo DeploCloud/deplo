@@ -30,11 +30,11 @@
     "empty": "Kein Server gefunden"
   },
   "topApps": {
-    "title": "Mit dem meisten {metric, select, cpu {CPU} network {Netzwerkverkehr} other {Arbeitsspeicher}}",
+    "title": "Mit der höchsten {metric, select, cpu {CPU-Auslastung} network {Netzwerkauslastung} other {Arbeitsspeicherauslastung}}",
     "all": "{count, plural, one {Die einzige App} other {Alle # Apps}}"
   },
   "services": {
-    "title": "Dienste mit dem meisten {metric, select, cpu {CPU} other {Arbeitsspeicher}}",
+    "title": "Dienste mit der höchsten {metric, select, cpu {CPU-Auslastung} other {Arbeitsspeicherauslastung}}",
     "states": {
       "unhealthy": "fehlerhaft",
       "starting": "startet",
@@ -111,7 +111,7 @@
   },
   "status": {
     "help": {
-      "offline": "Die Maschine ist aus oder hat ihr Internet verloren. Starte sie oder verbinde sie neu: Sie kommt von selbst zurück.",
+      "offline": "Die Maschine ist aus oder hat die Internetverbindung verloren. Starte sie oder verbinde sie neu: Sie meldet sich von selbst wieder.",
       "disk": "Ein Admin öffnet den Server, wählt <strong>Festplatte</strong> und klickt auf <strong>Aufräumen</strong>. Noch voll? Entferne Daten, die du nicht mehr brauchst, oder vergrößere die Festplatte.",
       "memory": "Öffne den Server und wähle <strong>Arbeitsspeicher</strong>, um die App zu finden. Gib ihr ein Speicherlimit, verschiebe sie auf einen anderen Server oder füge Speicher hinzu.",
       "cpu": "Ein Build lastet ihn eine Minute aus. Hält es an, öffne den Server und wähle <strong>CPU</strong>, um die App zu finden, und begrenze oder verschiebe sie dann."
@@ -126,14 +126,14 @@
     "oneFine": "Dein Server ist in Ordnung",
     "attention": "{count, plural, one {# Server braucht Aufmerksamkeit} other {# Server brauchen Aufmerksamkeit}}",
     "seeAll": "Alle Server ansehen",
-    "allQuiet": "{count, plural, one {# Server} other {# Server}}, gerade braucht dich nichts.",
-    "quiet": "Gerade braucht dich nichts.",
+    "allQuiet": "{count, plural, one {# Server} other {# Server}}, gerade gibt es nichts zu tun.",
+    "quiet": "Gerade gibt es nichts zu tun.",
     "more": "{count} weitere"
   },
   "page": {
     "title": "Monitoring",
     "description": "CPU, Arbeitsspeicher, Festplatte und Netzwerk in Echtzeit über alle deine Server.",
-    "outsideDescription": "Deine Rolle reicht in einen Teil dieses Teams. Die Hosts gehören dem ganzen Team."
+    "outsideDescription": "Deine Rolle gilt nur für einen Teil dieses Teams. Die Hosts gehören dem ganzen Team."
   },
   "dashboard": {
     "noServersTitle": "Noch keine Server",

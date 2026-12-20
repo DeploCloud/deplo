@@ -41,7 +41,7 @@
     "subdomain": "{name} faz parte de {zone} no Cloudflare. Conecte {zone} no lugar.",
     "pickTeam": "Escolha pelo menos uma equipe",
     "teamsNotYours": "Você só pode escolher equipes em que gerencia domínios",
-    "otherAccount": "Este token chega a {zone} em outra conta do Cloudflare. Desconecte o domínio e depois conecte-o com este token.",
+    "otherAccount": "Este token tem acesso a {zone} em outra conta do Cloudflare. Desconecte o domínio e depois conecte-o com este token.",
     "noTunnels": "Este token não pode gerenciar Cloudflare Tunnels, e os domínios sob {zone} os usam.",
     "notFound": "Provedor de DNS não encontrado"
   },
@@ -51,7 +51,7 @@
     "tokenRefusedReason": "O Cloudflare recusou o token de API: {reason}. Ele precisa de acesso de edição ao Cloudflare Tunnel e ao DNS.",
     "answered": "O Cloudflare respondeu {status}",
     "answeredReason": "O Cloudflare respondeu {status}: {reason}",
-    "zoneUnreachable": "{name} não está em um domínio que este token do Cloudflare alcança. Adicione o domínio ao Cloudflare, ou dê ao token acesso a ele.",
+    "zoneUnreachable": "{name} não está em um domínio ao qual este token do Cloudflare tenha acesso. Adicione o domínio ao Cloudflare, ou dê ao token acesso a ele.",
     "noTunnel": "O Cloudflare não retornou o novo túnel",
     "noTunnelToken": "O Cloudflare não retornou o token do túnel",
     "noRecord": "O Cloudflare não retornou o novo registro DNS",
@@ -80,5 +80,5 @@
     "invalidHost": "{label} precisa ser um nome de host válido",
     "unresolved": "Não foi possível encontrar {label}. Confira o nome ou tente de novo em instantes"
   },
-  "letsencryptLimit": "Este time atingiu o limite de {max} domínios do Let's Encrypt. Remova um domínio com certificado, ou adicione o domínio sem certificado, antes de adicionar outro."
+  "letsencryptLimit": "Esta equipe atingiu o limite de {max} domínios do Let's Encrypt. Remova um domínio com certificado, ou adicione o domínio sem certificado, antes de adicionar outro."
 }

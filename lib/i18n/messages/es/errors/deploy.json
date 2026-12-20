@@ -1,7 +1,7 @@
 {
   "compose": {
     "tooLarge": "El archivo compose es demasiado grande (256 KiB como máximo).",
-    "tooManyEntries": "El archivo compose se expande en demasiadas entradas - escribe por extenso sus anclas YAML.",
+    "tooManyEntries": "El archivo compose se expande en demasiadas entradas - expande directamente sus anclas YAML.",
     "invalid": "Archivo docker-compose no válido: {error}",
     "noServices": "El archivo compose no tiene servicios de los que hacer deploy",
     "cannotJoinProxy": "El servicio {service} no puede unirse a la red del proxy"
@@ -21,7 +21,7 @@
     "domainMissing": "Se necesita un dominio para publicar el panel de {brand}",
     "backupEmpty": "La dirección de respaldo del panel no puede estar vacía",
     "invalidHostname": "\"{host}\" no es un nombre de host válido",
-    "noTarget": "{brand} no sabe a dónde debe enviar su proxy el panel en este servidor"
+    "noTarget": "{brand} no sabe adónde debe dirigir el proxy para el panel en este servidor"
   },
   "proxy": {
     "readOnlyMount": "El proxy de este servidor monta {mount} en solo lectura, así que {brand} no puede añadirle {purpose, select, certificate {un archivo de certificado} other {la ruta del propio panel}}. Haz que esa ruta se pueda escribir, o apunta --providers.file.directory a una carpeta donde {brand} pueda añadir un archivo.",

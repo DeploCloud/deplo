@@ -23,7 +23,7 @@
     },
     "outOfMemory": {
       "title": "{name} ha esaurito la memoria",
-      "body": "Ha usato tutta la memoria che le spetta ed è stata terminata. Assegnale più memoria in Risorse, o cerca un leak nei log."
+      "body": "Ha usato tutta la memoria assegnata ed è stata terminata. Assegnale più memoria in Risorse, o cerca un leak nei log."
     },
     "unresponsive": {
       "title": "{name} ha smesso di rispondere",
@@ -173,8 +173,8 @@
       "body": "Il suo token scade il {date}. Sostituiscilo in Impostazioni → Git."
     },
     "missing": {
-      "connection": "Alla connessione Git {label} manca un accesso",
-      "githubApp": "Alla GitHub App {name} manca un accesso",
+      "connection": "Alla connessione Git {label} mancano dei permessi",
+      "githubApp": "Alla GitHub App {name} mancano dei permessi",
       "body": "Cosa {brand} non può fare: {unlocks}. Consenti {permissions} e tornerà a funzionare."
     }
   },

@@ -43,7 +43,7 @@
     "other": {
       "label": "Autre chose",
       "blurb": "Tout autre client MCP, configuré à la main.",
-      "hint": "Les deux lignes que demande tout client MCP. {brand} parle Streamable HTTP, révision du protocole 2026-07-28."
+      "hint": "Les deux lignes que demande tout client MCP. {brand} utilise Streamable HTTP, révision du protocole 2026-07-28."
     }
   },
   "art": {
@@ -127,7 +127,7 @@
     "permissionsTitleAny": "Ce que cet agent peut faire",
     "permissionsLead": "Partez d'un modèle, puis cochez exactement ce dont il a besoin.",
     "templateInfo": "Un ensemble de départ que vous pouvez ensuite ajuster. Personnalisé apparaît dès que les cases ne correspondent plus à aucun.",
-    "permissionsHint": "Cochez exactement ce que cet agent doit pouvoir faire. Un secret ne peut jamais être lu via MCP, quoi qu'il soit coché ici.",
+    "permissionsHint": "Cochez exactement ce que cet agent doit pouvoir faire. Un secret ne peut jamais être lu via MCP, quelles que soient les cases cochées ici.",
     "accessTitle": "Ce que {agent} peut atteindre",
     "accessTitleAny": "Ce que cet agent peut atteindre",
     "accessBody": "<strong>Rien de coché signifie chaque équipe</strong> à laquelle vous pouvez connecter des agents. Cochez-en une pour le limiter.",

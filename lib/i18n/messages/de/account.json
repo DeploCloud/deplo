@@ -73,7 +73,7 @@
       "advanced": "Erweiterte Rechte",
       "adminNote": "Für einen Instanz-Admin immer an. Gilt, sobald dieser Schalter aus ist.",
       "ports": "Ports veröffentlichen",
-      "portsInfo": "Erlaubt einem Compose-Stack, mit ports: eines Service einen Port direkt auf dem Server zu öffnen. Öffentliche Domains und Routen brauchen das nicht.",
+      "portsInfo": "Erlaubt einem Compose-Stack, über ports: eines Dienstes einen Port direkt auf dem Server zu öffnen. Öffentliche Domains und Routen brauchen das nicht.",
       "foldersInfo": "Erlaubt diesem Konto, eine App auf einen Ordner zu richten, der schon auf dem Server existiert (die Art Bind in den Speicher-Einstellungen einer App).",
       "traefik": "Traefik konfigurieren",
       "traefikInfo": "Erlaubt eigene Proxy-Labels, auch Routen, die andere Teams auf demselben Server betreffen können."
@@ -88,7 +88,7 @@
       "info": "Anders als alles darüber gilt das sofort nach deiner Bestätigung. Es wartet nicht auf Änderungen speichern.",
       "resetTwoFactor": "Zwei-Faktor zurücksetzen",
       "resetTwoFactorInfo": "Für jemanden, der Telefon und Wiederherstellungscodes verloren hat. Das Konto ist dann wieder nur per Passwort geschützt.",
-      "reactivateInfo": "Lässt diese Person wieder anmelden. Alles, was sie hatte, ist noch da.",
+      "reactivateInfo": "Lässt diese Person sich wieder anmelden. Alles, was sie hatte, ist noch da.",
       "reactivate": "Reaktivieren",
       "suspendInfo": "Meldet die Person ab und sperrt die Anmeldung. Teams, Apps und Daten bleiben erhalten, und du kannst es hier jederzeit rückgängig machen.",
       "suspend": "Sperren",

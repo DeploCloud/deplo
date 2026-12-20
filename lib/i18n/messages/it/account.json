@@ -101,11 +101,11 @@
       "suspendConsequence": "I suoi team, le sue App e tutto ciò che possiede restano: non si elimina nulla.",
       "resetTitle": "Reimpostare i due fattori di @{username}?",
       "resetDescription": "L'app di autenticazione e i codici di recupero smettono di funzionare, e il prossimo accesso chiede solo la password.",
-      "resetConsequence": "Verifica che sia davvero lei a chiederlo.",
+      "resetConsequence": "Verifica che sia davvero l'utente a chiederlo.",
       "resetDone": "Due fattori reimpostati",
       "passkeysTitle": "{count, plural, one {Rimuovere la passkey di @{username}?} other {Rimuovere le # passkey di @{username}?}}",
       "passkeysDescription": "Non può più accedere con i dispositivi che ha registrato, e il suo account torna alla sola password.",
-      "passkeysConsequence": "Fallo quando il dispositivo non c'è più: verifica che sia davvero lei a chiederlo.",
+      "passkeysConsequence": "Fallo quando il dispositivo non c'è più: verifica che sia davvero l'utente a chiederlo.",
       "passkeysDone": "Passkey rimosse"
     }
   }

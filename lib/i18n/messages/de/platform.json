@@ -59,7 +59,7 @@
     "confirm": "Ausschalten"
   },
   "https": {
-    "info": "Aus liefert das Panel über einfaches http aus, für ein internes Netz, in dem kein Zertifikat ausgestellt werden kann. Passwörter gehen dann im Klartext übers Netz.",
+    "info": "Wenn ausgeschaltet, liefert das Panel über einfaches http aus, für ein internes Netz, in dem kein Zertifikat ausgestellt werden kann. Passwörter gehen dann im Klartext übers Netz.",
     "selfSigned": "Selbstsigniert",
     "turnOff": "HTTPS ausschalten",
     "turnOn": "HTTPS einschalten",
@@ -130,11 +130,11 @@
     }
   },
   "updates": {
-    "art": "Eine Zeitleiste der {product}-Versionen, die dieser Instanz ist markiert",
+    "art": "Eine Zeitleiste der {product}-Versionen, wobei die Version dieser Instanz markiert ist",
     "safeInfo": "{product} sichert zuerst seine Datenbank, behält jede Einstellung und stellt die alte Version wieder her, wenn die neue scheitert.",
     "commitTarget": "Commit {sha}",
     "confirmTitle": "{product} auf {target} aktualisieren?",
-    "confirmTitleFleet": "{product} auf {target} aktualisieren, danach {count, plural, one {seinen # Server} other {seine # Server}}?",
+    "confirmTitleFleet": "{product} auf {target} aktualisieren, danach {count, plural, one {seinen Server} other {seine # Server}}?",
     "confirmDev": "Die Maschine, auf der {product} läuft, <strong>baut den Commit</strong> und startet dann das Panel neu. Das dauert einige Minuten.",
     "confirmRelease": "Die Maschine, auf der {product} läuft, lädt die neue Version und startet das Panel neu. Das dauert etwa eine <strong>Minute</strong>.",
     "confirmConsequence": "Das Dashboard ist während des Neustarts nicht erreichbar. Deployte Apps, Seiten und Datenbanken laufen weiter.",
@@ -205,7 +205,7 @@
     "description": "Jedes Update von {product} der letzten 90 Tage, in der Zeit von <strong>{tz}</strong>.",
     "loading": "Update-Protokoll wird geladen",
     "empty": "Noch keine Updates",
-    "emptyBody": "Jedes Update von {product} erscheint hier, mit wer es gestartet hat und wie es lief.",
+    "emptyBody": "Jedes Update von {product} erscheint hier – wer es gestartet hat und wie es lief.",
     "when": "Wann",
     "what": "Was passiert ist",
     "version": "Version",
@@ -285,10 +285,10 @@
     }
   },
   "fleet": {
-    "paused": "Updates bei {name} gestoppt: sein neuer Server-Agent blieb nicht oben, daher behalten die anderen Server ihre Version.",
+    "paused": "Updates bei {name} gestoppt: Sein neuer Server-Agent blieb nicht online, daher behalten die anderen Server ihre Version.",
     "behindAll": "{product} aktualisiert jeden davon selbst und wiederholt ein fehlgeschlagenes Update 24 Stunden lang.",
     "behindSome": "{product} aktualisiert die erreichbaren Server selbst und wiederholt ein fehlgeschlagenes Update 24 Stunden lang. Jede Zeile sagt, was die anderen brauchen.",
-    "behindNone": "{product} erreicht diese Server nicht, um sie zu aktualisieren. Jede Zeile sagt, was einen zurückbringt.",
+    "behindNone": "{product} erreicht diese Server nicht, um sie zu aktualisieren. Jede Zeile zeigt, wie du den jeweiligen Server wieder online bringst.",
     "readMore": "Mehr lesen",
     "behindTitle": "{count, plural, one {# Server ist} other {# Server sind}} hinter v{version}",
     "isOn": "ist auf v{version}",
@@ -376,7 +376,7 @@
   },
   "usage": {
     "title": "Anonyme Nutzungsstatistiken",
-    "info": "Aus stoppt den nächsten Bericht und löscht die Instanz-ID, ein erneutes Einschalten beginnt also einen Verlauf, der sich nicht mit dem alten verbinden lässt.",
+    "info": "Wenn ausgeschaltet, wird der nächste Bericht gestoppt und die Instanz-ID gelöscht; ein erneutes Einschalten beginnt also einen Verlauf, der sich nicht mit dem alten verbinden lässt.",
     "description": "Ein Bericht pro Tag mit Versionen, Zahlen und Funktionsschaltern, und nichts, was diese Instanz benennt.",
     "forcedOff": "Durch die Installation ausgeschaltet",
     "lastSent": "Zuletzt gesendet: {when}",
@@ -411,7 +411,7 @@
   "teamAgents": {
     "art": "Mehrere KI-Agenten erreichen {brand} durch eine Tür",
     "title": "KI-Agenten",
-    "info": "Aus kann kein Mitglied dieses Team von einem Agenten aus erreichen, und bereits verbundene Agenten funktionieren hier nicht mehr.",
+    "info": "Wenn ausgeschaltet, kann kein Mitglied dieses Team über einen Agenten erreichen, und bereits verbundene Agenten funktionieren hier nicht mehr.",
     "allow": "KI-Agenten erlauben",
     "description": "Mitglieder können hier ihre eigenen KI-Agenten verbinden.",
     "count": "{count, plural, =0 {Noch keine Agenten.} one {# Agent verbunden.} other {# Agenten verbunden.}}",
@@ -497,7 +497,7 @@
     },
     "docsLinks": {
       "title": "Links zum Handbuch",
-      "description": "Jedes „Mehr erfahren“ öffnet das Handbuch von {product}. Aus blendet alle aus."
+      "description": "Jedes „Mehr erfahren“ öffnet das Handbuch von {product}. Wenn ausgeschaltet, werden alle ausgeblendet."
     },
     "upload": "Hochladen",
     "replace": "Ersetzen",
@@ -568,7 +568,7 @@
       "unverifiedBody": "Der Marketplace hat es nicht signiert. Installiere es nur, wenn du der Herkunft der Datei vertraust.",
       "permissions": "Was sie darf",
       "noPermissions": "Sie fragt keine Berechtigungen an.",
-      "functions": "Wer seine Funktionen nutzen kann",
+      "functions": "Wer ihre Funktionen nutzen kann",
       "functionsHint": "Die Standardrollen jedes Teams erhalten sie bei der Installation. Ändere sie später unter Rollen.",
       "reach": {
         "resource": "Eine App, eine Datenbank oder ein Project",

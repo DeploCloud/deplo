@@ -98,7 +98,7 @@
     "body": "Niente è fermo: continuano a funzionare, e ognuno si sposta al prossimo deploy. Attività dice quali e perché."
   },
   "outsideAccess": {
-    "title": "Fuori dal tuo accesso",
+    "title": "Fuori dai tuoi permessi",
     "description": "Il tuo ruolo raggiunge solo una parte di questo team. {what} appartiene al team intero."
   },
   "recopy": {
@@ -270,7 +270,7 @@
     "unhealthy": "È tutto in esecuzione, ma {names} non supera il controllo di stato - gira, ma non funziona.",
     "aPartOfIt": "una sua parte",
     "restartsPaused": "{brand} ha riavviato questa App più volte e ancora non risponde, quindi ha smesso di riavviarla. L'App è ancora in esecuzione. La scheda Log spiega perché.",
-    "restoring": "{brand} sta ripristinando un backup. L'App è ferma durante la scrittura, e torna su da sola.",
+    "restoring": "{brand} sta ripristinando un backup. L'App è ferma durante la scrittura e si riavvia da sola.",
     "unread": "{brand} non è riuscito a controllare questa App proprio ora e continua a riprovare."
   },
   "open": "Apri {name}",

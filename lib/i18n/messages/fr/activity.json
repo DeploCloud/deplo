@@ -2,8 +2,8 @@
   "instance": {
     "dropped": "{count, plural, one {# entrée d'activité n'a pas pu être enregistrée sur cette instance} other {# entrées d'activité n'ont pas pu être enregistrées sur cette instance}}",
     "branding": "Image de marque mise à jour",
-    "generatedZone": "Les nouvelles App reçoivent maintenant leur adresse sur {zone}",
-    "generatedZoneDefault": "Les nouvelles App reçoivent maintenant leur adresse sur deplo.site",
+    "generatedZone": "Les nouvelles Apps reçoivent maintenant leur adresse sur {zone}",
+    "generatedZoneDefault": "Les nouvelles Apps reçoivent maintenant leur adresse sur deplo.site",
     "email": "Les e-mails de la plateforme passent maintenant par {provider}",
     "emailOff": "Les e-mails de la plateforme ont été désactivés",
     "extensionInstalled": "Extension {name} {version} installée",
@@ -89,7 +89,7 @@
     "appMovedOut": "{app} sortie de son dossier",
     "manyMoved": "{count, plural, one {# App déplacée} other {# Apps déplacées}} dans {folder}",
     "manyMovedOut": "{count, plural, one {# App sortie} other {# Apps sorties}} de leur dossier",
-    "lostNeighbours": "{app} a été déplacée et n'atteint plus {names}, vers qui elle pointe. {count, plural, one {Déplace-la} other {Déplace-les}} au même endroit, sinon l'App échouera avec \"cannot resolve host\" à son prochain deploy."
+    "lostNeighbours": "{app} a été déplacée et n'atteint plus {names}, qu'elle utilise. {count, plural, one {Déplacez-la} other {Déplacez-les}} au même endroit, sinon l'App échouera avec \"cannot resolve host\" à son prochain deploy."
   },
   "projects": {
     "created": "Project {name} créé",
@@ -156,7 +156,7 @@
     "loopStoppedDatabase": "{database} arrêtée après {count, plural, one {# redémarrage} other {# redémarrages}}",
     "buildStopped": "Build en cours arrêté",
     "buildsStopped": "{count, plural, one {# build en cours arrêté} other {# builds en cours arrêtés}}",
-    "deleted": "{count, plural, one {# deployment supprimé} other {# deployments supprimés}}",
+    "deleted": "{count, plural, one {# deploy supprimé} other {# deploys supprimés}}",
     "started": "Deploy de {app}",
     "preview": "Deploy de l'aperçu de {app} pour la pull request #{pr}",
     "rollback": "Rollback de {app} vers {commit}",
@@ -168,7 +168,7 @@
     "previewDestroyedOrphan": "Aperçu de la pull request #{pr} supprimé ({reason, select, merged {pull request fusionnée} closed {pull request fermée} idle {aucune activité sur la pull request} closedOnGithub {la pull request est fermée sur GitHub} other {supprimé depuis {brand}}})",
     "previewUnreachable": "Serveur injoignable pour supprimer l'aperçu de la pull request #{pr} de {app} : {brand} réessaiera",
     "previewUnreachableOrphan": "Serveur injoignable pour supprimer l'aperçu de la pull request #{pr} : {brand} réessaiera",
-    "restarted": "{app}{replica, select, none {} other { (réplica {replica})}} redémarrée : ne répondait plus depuis {seconds} s",
+    "restarted": "{app}{replica, select, none {} other { (réplique {replica})}} redémarrée : ne répondait plus depuis {seconds} s",
     "previewRestarted": "Aperçu de la pull request #{pr} de {app} redémarré : ne répondait plus depuis {seconds} s",
     "restartsPaused": "Redémarrages suspendus pour {app} : redémarrée {count, plural, one {# fois} other {# fois}} en 30 minutes et ne répond toujours pas",
     "previewRestartsPaused": "Redémarrages suspendus pour l'aperçu de la pull request #{pr} de {app} : redémarré {count, plural, one {# fois} other {# fois}} en 30 minutes et ne répond toujours pas",
@@ -180,12 +180,12 @@
     "netAppFailed": "Isolation réseau : impossible de déplacer cette App sur le réseau de son Environment : {error}",
     "netApplied": "Isolation réseau appliquée : chaque App et base de données est sur le réseau de son propre Environment",
     "netAppliedPartly": "Isolation réseau appliquée, {count, plural, one {# stack est resté} other {# stacks sont restés}} sur l'ancien réseau : un stack arrêté change au prochain démarrage",
-    "netDatabaseShared": "Isolation réseau : {host} est utilisée depuis plusieurs endroits, elle reste donc au niveau principal de l'équipe : les App d'un Environment ne la joindront plus par son nom. Déplacez-la, ou la base de données, pour les réunir."
+    "netDatabaseShared": "Isolation réseau : {host} est utilisée depuis plusieurs endroits, elle reste donc au niveau principal de l'équipe : les Apps d'un Environment ne la joindront plus par son nom. Déplacez-la, ou la base de données, pour les réunir."
   },
   "backups": {
-    "paused": "Planification de backup {name} mise en pause",
-    "resumed": "Planification de backup {name} reprise",
-    "deleted": "Planification de backup {name} supprimée"
+    "paused": "Planification de sauvegarde {name} mise en pause",
+    "resumed": "Planification de sauvegarde {name} reprise",
+    "deleted": "Planification de sauvegarde {name} supprimée"
   },
   "notifications": {
     "created": "Canal de notification {name} ajouté",

@@ -39,7 +39,7 @@
     },
     "loopStopped": {
       "title": "{name} wurde gestoppt",
-      "body": "Sie hat {count, plural, one {einmal} other {#-mal}} in einer halben Stunde neu gestartet, darum hat {brand} sie gestoppt. Die Logs sagen, warum."
+      "body": "Sie ist in einer halben Stunde {count, plural, one {einmal} other {#-mal}} neu gestartet, darum hat {brand} sie gestoppt. Die Logs sagen, warum."
     }
   },
   "deployments": {
@@ -57,7 +57,7 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# Deployment wurde unterbrochen} other {# Deployments wurden unterbrochen}}",
-      "body": "{brand} wurde während ihres Builds neu gestartet. Deploye erneut, wenn du so weit bist."
+      "body": "{brand} wurde während des Builds neu gestartet. Deploye erneut, wenn du so weit bist."
     }
   },
   "crons": {
@@ -105,7 +105,7 @@
     "restoreFailed": "Wiederherstellung von {label} fehlgeschlagen",
     "restored": {
       "title": "{label} wiederhergestellt",
-      "body": "Die Daten sind wieder an ihrem Platz."
+      "body": "Die Daten wurden wiederhergestellt."
     },
     "leftover": {
       "title": "Übrig gebliebene Backups",
@@ -219,8 +219,8 @@
     },
     "unknown": {
       "title": "Hier wird nichts bereitgestellt",
-      "body": "Keine App auf diesem {brand} antwortet für diese Adresse. Wenn sie dir gehört, füge sie deiner App als Domain hinzu.",
-      "neutral": "Keine App hier antwortet für diese Adresse. Wenn sie dir gehört, füge sie deiner App als Domain hinzu."
+      "body": "Keine App auf diesem {brand} ist unter dieser Adresse erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu.",
+      "neutral": "Keine App hier ist unter dieser Adresse erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu."
     }
   },
   "instanceEmail": {

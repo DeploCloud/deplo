@@ -156,7 +156,7 @@
     "title": "Noms déjà utilisés",
     "description": "<strong>{owners}</strong> répond déjà à ces noms ici, et un réseau ne peut pas répondre deux fois au même nom.",
     "becomes": "devient",
-    "hint": "Tout ce qui, dans le stack, utilisait un service renommé le suit. Vous préférez vos propres noms ? Annulez et modifiez le stack sous Avancé.",
+    "hint": "Tout ce qui, dans le stack, utilisait un service renommé est mis à jour en conséquence. Vous préférez vos propres noms ? Annulez et modifiez le stack sous Avancé.",
     "rename": "Renommer et faire le deploy"
   },
   "card": {
@@ -240,7 +240,7 @@
     "onPush": "Au push sur la branche",
     "onTag": "À chaque nouveau tag",
     "submodules": "Inclure les sous-modules",
-    "submodulesInfo": "Clone aussi les sous-modules imbriqués (<code>git clone --recurse-submodules</code>) depuis le même serveur git, pour que leur code soit là au build. Laissez désactivé sinon",
+    "submodulesInfo": "Clone aussi les sous-modules imbriqués (<code>git clone --recurse-submodules</code>) depuis le même serveur git, pour que leur code soit là au build. Laissez désactivé sinon.",
     "submodulesInfoLabel": "Que sont les sous-modules ?",
     "submodulesHint": "Cloner les sous-modules git du dépôt.",
     "watchPaths": "Chemins surveillés",
@@ -262,7 +262,7 @@
     "connectBody": "{brand} crée une GitHub App avec uniquement les autorisations nécessaires, puis vous choisissez les dépôts auxquels elle accède.",
     "useUrl": "Utiliser l'URL d'un dépôt",
     "appLabel": "GitHub App",
-    "appInfo": "La GitHub App connectée dont vous utilisez les dépôts pour le deploy. Deux Apps sur un même compte peuvent atteindre des dépôts différents.",
+    "appInfo": "La GitHub App connectée dont vous utilisez les dépôts pour le deploy. Deux Apps sur un même compte peuvent accéder à des dépôts différents.",
     "notConnected": "Non connectée - choisissez une App",
     "noApps": "Aucune App connectée",
     "connectedApps": "GitHub Apps connectées",
@@ -291,7 +291,7 @@
   },
   "repos": {
     "label": "Dépôt",
-    "info": "Cherchez parmi les dépôts que ces identifiants atteignent. Il en manque un ? Donnez-lui l'accès chez votre fournisseur git.",
+    "info": "Cherchez parmi les dépôts auxquels ces identifiants donnent accès. Il en manque un ? Donnez-lui l'accès chez votre fournisseur git.",
     "private": "Privé",
     "public": "Public",
     "all": "Tous",
@@ -305,7 +305,7 @@
     "sort": "Trier les dépôts",
     "recent": "Mis à jour récemment",
     "byName": "Nom (A-Z)",
-    "unreachable": "<name>{repo}</name> ne fait pas partie des dépôts que ces identifiants atteignent. Donnez-lui l'accès, ou choisissez un autre dépôt.",
+    "unreachable": "<name>{repo}</name> ne fait pas partie des dépôts auxquels ces identifiants donnent accès. Donnez-lui l'accès, ou choisissez un autre dépôt.",
     "empty": "Aucun dépôt à afficher.",
     "noMatchSearch": "Aucun dépôt ne correspond à votre recherche.",
     "noMatchFilters": "Aucun dépôt ne correspond à vos filtres.",
@@ -329,7 +329,7 @@
   },
   "upload": {
     "art": "Une archive qui tombe dans un bac ouvert",
-    "saved": "Archive enregistrée - cliquez sur Enregistrer et faire le deploy pour en faire le deploy",
+    "saved": "Archive enregistrée - cliquez sur Enregistrer et faire le deploy pour la mettre en ligne",
     "failed": "Le téléversement a échoué",
     "uploaded": "{size} · téléversée {time}",
     "ready": "{size} · prête pour le deploy",

@@ -5,8 +5,8 @@
     "tooLong": "El nombre del Project debe tener {max} caracteres como máximo."
   },
   "reorderDenied": "No tienes permiso para reordenar los Projects",
-  "partialAccess": "Tu acceso solo llega a una parte de este Project, así que no puede hacer este cambio.",
-  "appOutOfScope": "Tu rol solo llega a una parte de este equipo, así que no puedes sacar una App de ella.",
+  "partialAccess": "Solo tienes acceso a una parte de este Project, así que no puedes hacer este cambio.",
+  "appOutOfScope": "Tu rol solo abarca una parte de este equipo, así que no puedes sacar una App de ella.",
   "environment": {
     "notFound": "Environment no encontrado",
     "name": {

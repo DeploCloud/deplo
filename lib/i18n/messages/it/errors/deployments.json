@@ -16,12 +16,12 @@
     "serverSilent": "Il server dell'App non risponde, quindi non è stato possibile fare lo screenshot.",
     "off": "Gli screenshot sono disattivati per questa App.",
     "oldAgent": "Il server di questa App ha bisogno di un agente di {brand} più recente per fare screenshot.",
-    "fork": "Una pull request da un fork non viene mai fotografata dietro la basic auth.",
+    "fork": "Non viene mai acquisito uno screenshot di una pull request da un fork dietro la basic auth.",
     "noUrl": "Questo deploy non ha un indirizzo da aprire.",
     "frozen": "Questo {brand} è in fase di trasferimento; riprova quando il trasferimento è finito.",
-    "notLive": "Si può rifare la foto solo del deploy attivo.",
+    "notLive": "Si può rifare lo screenshot solo del deploy attivo.",
     "httpError": "Il sito ha risposto con un errore ({status}).",
-    "blank": "La pagina è venuta vuota.",
+    "blank": "La pagina è risultata vuota.",
     "timeout": "Il sito ha impiegato troppo a caricarsi.",
     "unreachable": "Il sito non è raggiungibile."
   },
@@ -43,7 +43,7 @@
       "previewsOff": "Le anteprime delle pull request sono disattivate per questa App.",
       "notGithub": "Le anteprime delle pull request richiedono un'App che fa il deploy da un repository GitHub.",
       "forkInlineEnv": "Non si può fare l'anteprima di un fork finché il file compose di questa App contiene valori d'ambiente scritti dentro. Spostali nelle variabili dell'App.",
-      "forkHostReach": "Non si può fare l'anteprima di un fork finché questa App raggiunge il server (un Bind di una cartella del server, o un'impostazione compose privilegiata).",
+      "forkHostReach": "Non si può fare l'anteprima di un fork finché questa App accede al server (un Bind di una cartella del server, o un'impostazione compose privilegiata).",
       "forkDenied": "Questa pull request viene da un fork, e questa App non fa la build delle pull request dai fork.",
       "awaitingApproval": "Questa pull request viene da un fork e serve che un maintainer la approvi prima della build.",
       "evicted": "Questa anteprima è stata fermata per restare nel limite di {max} dell'App. Rifai il deploy per riportarla indietro."
@@ -51,5 +51,5 @@
     "needsDomain": "{brand} non conosce l'indirizzo di {server}, quindi le sue anteprime hanno bisogno di un dominio delle anteprime. Impostane uno nelle impostazioni delle anteprime dell'App.",
     "thisServer": "questo server"
   },
-  "hostReachRevoked": "Il compose di {app} raggiunge il server, e chi l'ha salvato non ha più il permesso di far raggiungere il server a un'App. Un amministratore lo ripristina con “Collegare cartelle del server” in Impostazioni -> Utenti, oppure chi ha quel permesso salva di nuovo il compose."
+  "hostReachRevoked": "Il compose di {app} accede al server, e chi l'ha salvato non ha più il permesso di far accedere un'App al server. Un amministratore lo ripristina con “Collegare cartelle del server” in Impostazioni -> Utenti, oppure chi ha quel permesso salva di nuovo il compose."
 }

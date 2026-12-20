@@ -268,7 +268,7 @@
   },
   "bulkActions": {
     "actions": "Ações",
-    "menuTip": "Executar uma ação em {count, plural, one {a App} other {todas as # Apps}} aqui dentro",
+    "menuTip": "Executar uma ação {count, plural, one {na App} other {em todas as # Apps}} aqui dentro",
     "noneYours": "Nenhuma destas Apps é sua para gerenciar.",
     "start": {
       "label": "Iniciar",

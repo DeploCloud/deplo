@@ -42,7 +42,7 @@
       "shownOnce": "Incolla questo codice sul nuovo {brand}. Viene mostrato una sola volta.",
       "waiting": "Un codice di trasferimento attende il nuovo {brand}.",
       "bound": "Collegato da <peer></peer>. Avvia la copia da lì.",
-      "copying": "Copia verso <peer></peer> in corso. Le App con dati si fermano un attimo mentre i loro vengono copiati.",
+      "copying": "Copia verso <peer></peer> in corso. Le App con dati si fermano un attimo mentre i loro dati vengono copiati.",
       "done": "Copiato su <peer></peer>.",
       "expiresIn": "Scade tra {minutes} min.",
       "expired": "Scaduto."
@@ -107,7 +107,7 @@
       "failed": "Non riuscito",
       "skipped": "Escluso"
     },
-    "unreadable": "{count, plural, one {# segreto salvato non si è potuto leggere sul vecchio {brand} e va inserito di nuovo.} other {# segreti salvati non si sono potuti leggere sul vecchio {brand} e vanno inseriti di nuovo.}}",
+    "unreadable": "{count, plural, one {Impossibile leggere # segreto salvato sul vecchio {brand}: va inserito di nuovo.} other {Impossibile leggere # segreti salvati sul vecchio {brand}: vanno inseriti di nuovo.}}",
     "signIn": "Accedi",
     "useAccount": "Usa l'account che avevi su <peer></peer>.",
     "setUp": "Configura questo {brand}",

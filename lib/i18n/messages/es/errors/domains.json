@@ -41,17 +41,17 @@
     "subdomain": "{name} forma parte de {zone} en Cloudflare. Conecta {zone} en su lugar.",
     "pickTeam": "Elige al menos un equipo",
     "teamsNotYours": "Solo puedes elegir equipos en los que gestionas dominios",
-    "otherAccount": "Este token llega a {zone} en otra cuenta de Cloudflare. Desconecta el dominio y luego conéctalo con este token.",
+    "otherAccount": "Este token accede a {zone} en otra cuenta de Cloudflare. Desconecta el dominio y luego conéctalo con este token.",
     "noTunnels": "Este token no puede gestionar Cloudflare Tunnels, y los dominios bajo {zone} los usan.",
     "notFound": "Proveedor DNS no encontrado"
   },
   "cloudflare": {
-    "unreachable": "{brand} no pudo llegar a Cloudflare ({error})",
+    "unreachable": "{brand} no pudo conectar con Cloudflare ({error})",
     "tokenRefused": "Cloudflare rechazó el token de API. Necesita acceso de edición a Cloudflare Tunnel y DNS.",
     "tokenRefusedReason": "Cloudflare rechazó el token de API: {reason}. Necesita acceso de edición a Cloudflare Tunnel y DNS.",
     "answered": "Cloudflare respondió {status}",
     "answeredReason": "Cloudflare respondió {status}: {reason}",
-    "zoneUnreachable": "{name} no está en un dominio al que llegue este token de Cloudflare. Añade el dominio a Cloudflare, o da al token acceso a él.",
+    "zoneUnreachable": "{name} no está en un dominio al que tenga acceso este token de Cloudflare. Añade el dominio a Cloudflare, o da al token acceso a él.",
     "noTunnel": "Cloudflare no devolvió el túnel nuevo",
     "noTunnelToken": "Cloudflare no devolvió el token del túnel",
     "noRecord": "Cloudflare no devolvió el registro DNS nuevo",
@@ -70,7 +70,7 @@
     "otherTeams": "Un certificado que cubre {host} pertenece a otros equipos. Pide a un administrador de la instancia que lo comparta con este equipo.",
     "notListed": "Ese certificado no está en la lista",
     "teamsGone": "Uno o más de los equipos elegidos ya no existen.",
-    "foreign": "Otros equipos ya sirven nombres bajo él: {names}{more, plural, =0 {} other { y # más}}. Compártelo también con esos equipos.",
+    "foreign": "Otros equipos ya sirven dominios con este certificado: {names}{more, plural, =0 {} other { y # más}}. Compártelo también con esos equipos.",
     "inUse": "{action, select, add {Ese certificado dejaría dominios sin certificado} delete {Ese certificado no se puede eliminar} other {Esos equipos aún no pueden perderlo}}: estos dominios todavía lo usan: {names}{more, plural, =0 {} other { y # más}}. Pásalos antes a otro certificado."
   },
   "address": {

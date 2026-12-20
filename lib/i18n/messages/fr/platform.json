@@ -119,14 +119,14 @@
     "nothingTied": "Rien sur cette instance n'est encore lié à l'ancienne adresse.",
     "getBackIn": "Vous pouvez toujours revenir via <mono>{url}</mono>",
     "rows": {
-      "passkeys": "{passkeys, plural, one {# clé d'accès} other {# clés d'accès}} sur {people, plural, one {# compte} other {# comptes}} cessent de fonctionner - chacun en enregistre une nouvelle",
+      "passkeys": "{passkeys, plural, one {# clé d'accès} other {# clés d'accès}} sur {people, plural, one {# compte} other {# comptes}} {passkeys, plural, one {cesse} other {cessent}} de fonctionner - chacun en enregistre une nouvelle",
       "losesHttps": "Les navigateurs qui ont chargé ce panneau en https refuseront ici le http simple pendant des mois",
       "deployHooks": "{count, plural, one {# deploy hook garde} other {# deploy hooks gardent}} l'ancienne adresse - recopiez chaque URL depuis les paramètres de l'App",
       "inviteLinks": "{count, plural, one {# lien d'invitation pointe} other {# liens d'invitation pointent}} vers l'ancienne adresse - copiez-les et renvoyez-les",
       "push": "{count, plural, one {# abonnement aux notifications s'arrête} other {# abonnements aux notifications s'arrêtent}} - chacun les réactive",
       "mcp": "{count, plural, one {# client IA connecté doit} other {# clients IA connectés doivent}} se reconnecter",
       "servers": "{count, plural, one {# serveur attend} other {# serveurs attendent}} encore la commande d'installation - générez-la à nouveau",
-      "sessions": "{sessions, plural, one {# connexion} other {# connexions}} sur {people, plural, one {# compte} other {# comptes}} se terminent - tout le monde se reconnecte, vous compris"
+      "sessions": "{sessions, plural, one {# connexion} other {# connexions}} sur {people, plural, one {# compte} other {# comptes}} {sessions, plural, one {se termine} other {se terminent}} - tout le monde se reconnecte, vous compris"
     }
   },
   "updates": {
@@ -134,7 +134,7 @@
     "safeInfo": "{product} sauvegarde d'abord sa base de données, garde chaque paramètre et remet l'ancienne version si la nouvelle échoue.",
     "commitTarget": "le commit {sha}",
     "confirmTitle": "Mettre à jour {product} vers {target} ?",
-    "confirmTitleFleet": "Mettre à jour {product} vers {target}, puis {count, plural, one {son # serveur} other {ses # serveurs}} ?",
+    "confirmTitleFleet": "Mettre à jour {product} vers {target}, puis {count, plural, one {son serveur} other {ses # serveurs}} ?",
     "confirmDev": "La machine où tourne {product} <strong>compile le commit</strong>, puis redémarre le panneau. Cela prend plusieurs minutes.",
     "confirmRelease": "La machine où tourne {product} récupère la nouvelle version et redémarre le panneau. Cela prend environ une <strong>minute</strong>.",
     "confirmConsequence": "Le tableau de bord est injoignable pendant le redémarrage. Les Apps, sites et bases de données continuent de tourner.",
@@ -157,7 +157,7 @@
     "manual": "Exécutez-la sur la machine où tourne {product}. Vos Apps continuent de tourner.",
     "hero": {
       "stalled": "La mise à jour n'a pas abouti",
-      "stillOnLog": "{product} est toujours en {version}. La machine a écrit l'exécution dans {log}.",
+      "stillOnLog": "{product} est toujours en {version}. Le journal de la mise à jour a été écrit dans {log}.",
       "stillOn": "{product} est toujours en {version}.",
       "startedBy": "{actor} l'a lancée.",
       "automatic": "Une mise à jour automatique.",
@@ -259,7 +259,7 @@
     "postponedToast": "Reportée d'une nuit",
     "changeSchedule": "Changer l'horaire",
     "line": {
-      "provider": "Les mises à jour de {product} sont gérées par qui administre cette installation.",
+      "provider": "Les mises à jour de {product} sont gérées par la personne qui administre cette installation.",
       "canary": "Les versions canary ne s'installent que lorsque vous cliquez sur Mettre à jour.",
       "host": "{product} ne peut pas se mettre à jour seul sur cette machine.",
       "off": "Désactivées. Les nouvelles versions s'installent quand vous cliquez sur Mettre à jour.",
@@ -288,7 +288,7 @@
     "paused": "Mises à jour arrêtées sur {name} : son nouvel agent du serveur n'est pas resté en marche, les autres serveurs gardent donc leur version.",
     "behindAll": "{product} met à jour chacun d'eux tout seul et réessaie une mise à jour échouée pendant 24 heures.",
     "behindSome": "{product} met à jour tout seul les serveurs qu'il peut joindre et réessaie une mise à jour échouée pendant 24 heures. Chaque ligne dit ce qu'il faut aux autres.",
-    "behindNone": "{product} ne peut pas joindre ces serveurs pour les mettre à jour. Chaque ligne dit ce qui en ramène un.",
+    "behindNone": "{product} ne peut pas joindre ces serveurs pour les mettre à jour. Chaque ligne indique comment le reconnecter.",
     "readMore": "Lire la suite",
     "behindTitle": "{count, plural, one {# serveur est} other {# serveurs sont}} en retard sur la v{version}",
     "isOn": "est en v{version}",
@@ -459,7 +459,7 @@
     },
     "icon": {
       "title": "Icône",
-      "description": "Carrée : l'onglet du navigateur, l'écran d'accueil et l'app installée."
+      "description": "Carrée : l'onglet du navigateur, l'écran d'accueil et l'app installée."
     },
     "supportUrl": {
       "title": "Assistance",
@@ -511,9 +511,9 @@
     }
   },
   "generatedZone": {
-    "title": "Adresses des App",
-    "description": "Le domaine sur lequel les nouvelles App reçoivent leur adresse. Laissez-le vide pour utiliser deplo.site, qui ne demande aucune configuration.",
-    "info": "Faites d'abord pointer un enregistrement générique (*.votre-domaine) vers votre serveur. Les App qui ont déjà une adresse la gardent."
+    "title": "Adresses des Apps",
+    "description": "Le domaine sur lequel les nouvelles Apps reçoivent leur adresse. Laissez-le vide pour utiliser deplo.site, qui ne demande aucune configuration.",
+    "info": "Faites d'abord pointer un enregistrement générique (*.votre-domaine) vers votre serveur. Les Apps qui ont déjà une adresse la gardent."
   },
   "email": {
     "title": "Envoi des e-mails",
@@ -532,11 +532,11 @@
     "loadFailed": "Impossible de charger les extensions",
     "by": "{version} par {author}",
     "unverified": "Non vérifiée",
-    "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
+    "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
     "incompatible": "Incompatible",
     "incompatibleHint": "Cette version de {brand} ne peut pas l'exécuter.",
     "uninstall": "Désinstaller",
-    "uninstallTitle": "Désinstaller {name} ?",
+    "uninstallTitle": "Désinstaller {name} ?",
     "uninstallBody": "{name} est retirée de {brand} et ses fichiers sont supprimés.",
     "uninstallBodyData": "{name} est retirée de {brand} et ses fichiers sont supprimés. Choisissez ce que deviennent ses données.",
     "uninstalled": "{name} désinstallée",
@@ -544,7 +544,7 @@
     "uninstallData": {
       "label": "Les données de l'extension",
       "keep": "Garder les données de l'extension",
-      "keepHint": "{size} restent : en réinstallant {name}, elle les retrouve.",
+      "keepHint": "{size} restent : en réinstallant {name}, elle les retrouve.",
       "delete": "Supprimer les données de l'extension",
       "deleteHint": "{size} sont supprimés définitivement. Impossible d'annuler."
     },
@@ -563,7 +563,7 @@
       "other": "Échec du téléversement"
     },
     "install": {
-      "title": "Installer {name} ?",
+      "title": "Installer {name} ?",
       "unverifiedTitle": "Paquet non vérifié",
       "unverifiedBody": "Le marketplace ne l'a pas signé. Installez-le seulement si vous faites confiance à la provenance du fichier.",
       "permissions": "Ce qu'elle peut faire",

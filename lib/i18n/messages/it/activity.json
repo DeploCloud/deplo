@@ -54,8 +54,8 @@
     "moved": "Spostata {app} su {server}{why, select, none {} other {: {why}}}",
     "sourceUpdated": "Sorgente del deploy aggiornata",
     "traefikLabels": "Label di Traefik aggiornate",
-    "volumesKept": "{app} ora tiene {what} come {count, plural, one {Volume} other {Volume}}, così i dati sopravvivono a un nuovo deploy e la seguono quando si sposta",
-    "volumes": "Volume aggiornati"
+    "volumesKept": "{app} ora tiene {what} come {count, plural, one {volume} other {volumi}}, così i dati sopravvivono a un nuovo deploy e la seguono quando si sposta",
+    "volumes": "Volumi aggiornati"
   },
   "env": {
     "updated": "Variabile d'ambiente {key} aggiornata",
@@ -156,7 +156,7 @@
     "loopStoppedDatabase": "{database} fermato dopo {count, plural, one {# riavvio} other {# riavvii}}",
     "buildStopped": "Fermata una build in corso",
     "buildsStopped": "{count, plural, one {Fermata # build in corso} other {Fermate # build in corso}}",
-    "deleted": "{count, plural, one {Eliminato # deployment} other {Eliminati # deployment}}",
+    "deleted": "{count, plural, one {Eliminato # deploy} other {Eliminati # deploy}}",
     "started": "Deploy di {app}",
     "preview": "Deploy dell'anteprima di {app} per la pull request #{pr}",
     "rollback": "Rollback di {app} a {commit}",
@@ -176,11 +176,11 @@
     "teardownDone": "Completato lo smontaggio di {what} su {server}",
     "teardownAbandoned": "Smontaggio di {what} su {server} abbandonato dopo {count, plural, one {# tentativo} other {# tentativi}}: {error}",
     "netDatabasesPlaced": "Isolamento di rete: {count, plural, one {# database spostato nell'Environment che lo usa} other {# database spostati negli Environment che li usano}}",
-    "netAppStopped": "Isolamento di rete: questa App non era in esecuzione, quindi resta sulla vecchia rete finché non viene avviata o deployata",
+    "netAppStopped": "Isolamento di rete: questa App non era in esecuzione, quindi resta sulla vecchia rete finché non viene avviata o non si fa un nuovo deploy",
     "netAppFailed": "Isolamento di rete: impossibile spostare questa App sulla rete del suo Environment: {error}",
     "netApplied": "Isolamento di rete applicato: ogni App e database è sulla rete del proprio Environment",
     "netAppliedPartly": "Isolamento di rete applicato, {count, plural, one {# stack è rimasto} other {# stack sono rimasti}} sulla vecchia rete: uno fermo si sposta al prossimo avvio",
-    "netDatabaseShared": "Isolamento di rete: {host} è usato da più punti, quindi è rimasto al livello principale del team: le App dentro un Environment non lo raggiungeranno più per nome. Sposta lui o il database per metterli insieme."
+    "netDatabaseShared": "Isolamento di rete: {host} è usato da più punti, quindi è rimasto al livello principale del team: le App dentro un Environment non lo raggiungeranno più per nome. Spostalo o sposta il database per metterli insieme."
   },
   "backups": {
     "paused": "Pianificazione di backup {name} sospesa",

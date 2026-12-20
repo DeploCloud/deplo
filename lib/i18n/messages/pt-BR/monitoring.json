@@ -192,7 +192,7 @@
     "running": "rodando",
     "stopped": "parado",
     "instanceTip": "{name} · diretório de trabalho {workdir} · {image}",
-    "appTag": "app",
+    "appTag": "App",
     "clear": "Limpar",
     "connected": "Conectado a {name} ({image})",
     "hint": "Digite um comando, ou 'exit' para fechar a sessão.",
@@ -226,7 +226,7 @@
       "showMore": "Mostrar mais {count}"
     },
     "title": "Atividade",
-    "description": "Um registro de tudo o que acontece no seu workspace.",
+    "description": "Um registro de tudo o que acontece na sua equipe.",
     "noMatchTitle": "Nenhuma atividade correspondente",
     "noneTitle": "Ainda sem atividade",
     "noMatch": "Ninguém fez nada disso neste período. Amplie os filtros para ver mais.",

@@ -267,7 +267,7 @@
     "waiting": "Migración en espera",
     "step": "Migración {step}/{total}",
     "running": "Migración en curso",
-    "notPicked": "Ningún panel ha recogido todavía esta migración. Empieza sola en uno o dos minutos.",
+    "notPicked": "Ningún panel ha tomado todavía esta migración. Empieza sola en uno o dos minutos.",
     "copying": "Copiando datos: {step}",
     "importing": "Importando: {step}",
     "bringing": "{actor} está trayendo una plataforma a este equipo.",

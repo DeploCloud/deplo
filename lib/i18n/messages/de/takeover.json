@@ -6,7 +6,7 @@
     "agentTitle": "Der Server-Agent dieser Maschine antwortet nicht",
     "agentBody": "{brand} liest ein Volume über den Agent auf der Festplatte, die es enthält, daher kann nichts kopiert werden, bis er antwortet. {detail}",
     "diskTitle": "{free} von {total} frei",
-    "diskBody": "Jedes übernommene Volume wird ein zweites Mal geschrieben, bevor das alte verschwindet, daher braucht die Kopie Platz für beide. Schaff zuerst Platz oder hol weniger Projekte auf einmal."
+    "diskBody": "Jedes übernommene Volume wird ein zweites Mal geschrieben, bevor das alte verschwindet, daher braucht die Kopie Platz für beide. Schaff zuerst Platz oder übernimm weniger Projects auf einmal."
   },
   "confirm": {
     "takeOver": "Maschine übernehmen",

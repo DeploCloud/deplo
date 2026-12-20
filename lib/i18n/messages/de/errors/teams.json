@@ -20,7 +20,7 @@
   },
   "ownership": {
     "alreadyYours": "Du bist bereits Inhaber dieses Teams",
-    "none": "Dieses Team hat keinen Hauptinhaber, der übertragen werden kann.",
+    "none": "Dieses Team hat keinen Hauptinhaber, dessen Inhaberschaft übertragen werden kann.",
     "ownerOnly": "Nur der Hauptinhaber des Teams kann die Inhaberschaft übertragen",
     "notMember": "Diese Person ist kein Mitglied dieses Teams",
     "suspended": "Du kannst dieses Team nicht an ein gesperrtes Konto übergeben"

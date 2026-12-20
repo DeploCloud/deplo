@@ -8,7 +8,7 @@
     "clearSearch": "Suche leeren",
     "noMatch": "Keine Berechtigung passt zu deiner Suche.",
     "selectAll": "Alle auswählen",
-    "unselectAll": "Alle abwählen",
+    "unselectAll": "Auswahl aufheben",
     "outOfReach": "Außer Reichweite",
     "instanceOnly": "Nur Instanz-Admins können das nutzen. Es lässt sich niemandem geben.",
     "sensitive": "Sensible Berechtigung",
@@ -68,7 +68,7 @@
     },
     "deploy_apps": {
       "label": "Apps deployen",
-      "description": "Deployen, erneut deployen und ein laufendes Deploy abbrechen.",
+      "description": "Deployen, erneut deployen und ein laufendes Deployment abbrechen.",
       "keywords": "redeploy build release veröffentlichen"
     },
     "rollback_apps": {

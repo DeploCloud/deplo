@@ -16,8 +16,8 @@
     "nothingSelected": "Rien n'est sélectionné, il n'y a donc rien à migrer.",
     "liveCopyDeploOnly": "Une copie qui laisse tourner la source n'est proposée que lors d'un transfert depuis un autre {brand}.",
     "queuedNothingSelected": "Une équipe en file d'attente n'a rien de sélectionné à migrer.",
-    "cannotCreateProjects": "Vous ne pouvez pas créer de projets dans l'une des équipes choisies.",
-    "queuedTeamName": "Une équipe en file d'attente a besoin d'un nom sous lequel arriver."
+    "cannotCreateProjects": "Vous ne pouvez pas créer de Projects dans l'une des équipes choisies.",
+    "queuedTeamName": "Une équipe en file d'attente doit avoir un nom."
   },
   "source": {
     "cannotMove": "Vous ne pouvez pas déplacer une source de migration hors de cette équipe.",
@@ -52,7 +52,7 @@
   "coolify": {
     "tokenRecipe": "Créez un nouveau jeton avec root coché, par un admin ou un owner, et reconnectez-vous.",
     "cannotReadValues": "Ce jeton ne peut pas lire les valeurs, chaque variable et chaque mot de passe de base de données arriveraient donc vides. {recipe}",
-    "cannotStop": "Ce jeton ne peut pas arrêter un service, et l'étape des données arrête chacun avant de copier ses données. {recipe}",
+    "cannotStop": "Ce jeton ne peut pas arrêter un service, et l'étape des données arrête chaque service avant de copier ses données. {recipe}",
     "cannotReadCompose": "Ce jeton ne peut pas lire les fichiers compose, chaque service en un clic arriverait donc sans rien pour faire un deploy. {recipe}"
   },
   "detect": {

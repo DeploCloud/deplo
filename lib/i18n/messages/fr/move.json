@@ -126,6 +126,6 @@
     "skip": "Ignorer",
     "skipTitle": "Ignorer {name} ?",
     "skipBody": "Le transfert continue sans.",
-    "skipConsequence": "Il reste en dehors de ce {brand} : ajoutez-le à nouveau à la main."
+    "skipConsequence": "Il reste en dehors de ce {brand} : ajoutez-le manuellement."
   }
 }

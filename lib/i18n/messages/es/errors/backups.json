@@ -11,7 +11,7 @@
   "targetDeleted": "La copia de seguridad de {label} se detuvo: su App o base de datos se eliminó mientras se ejecutaba",
   "notDownloadable": "Esta copia de seguridad no terminó correctamente y no se puede descargar",
   "notRestorable": "Esta copia de seguridad no terminó correctamente y no se puede restaurar",
-  "noServerReaches": "Ningún servidor de esta instancia llega al destino donde se guarda esta copia de seguridad",
+  "noServerReaches": "Ningún servidor de esta instancia puede conectar con el destino donde se guarda esta copia de seguridad",
   "fileNotDeleted": "No se pudo eliminar el archivo de la copia de seguridad.",
   "artifactsNotDeleted": "No se {count, plural, one {pudo eliminar # archivo de copia de seguridad} other {pudieron eliminar # archivos de copia de seguridad}}.",
   "targetNotDeleted": "No se pudieron eliminar todas las copias de seguridad (falló en {count, plural, one {# destino} other {# destinos}}). {kind, select, app {La App no se eliminó} other {La base de datos no se eliminó}} - comprueba que el destino sea accesible y vuelve a intentarlo.",

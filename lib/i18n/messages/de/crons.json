@@ -10,7 +10,7 @@
     "timedout": "Zeit überschritten",
     "skipped": "Übersprungen",
     "lost": "Unbekannt",
-    "serverLost": "Verloren: Sein Server hat gestoppt"
+    "serverLost": "Verloren: Der Server wurde gestoppt"
   },
   "runNote": {
     "timedout": "Beim Timeout des Jobs gestoppt. Erhöhe ihn unter Erweitert, wenn der Befehl wirklich so lange braucht.",
@@ -37,7 +37,7 @@
     "editAria": "{name} bearbeiten",
     "deleteAria": "{name} löschen",
     "deleteTitle": "Cronjob löschen?",
-    "deleteDescription": "{name} verschwindet samt Verlauf. Ein laufender Lauf wird gestoppt.",
+    "deleteDescription": "{name} verschwindet samt Verlauf. Ein aktiver Lauf wird gestoppt.",
     "offTitle": "Cronjobs sind aus",
     "offDescription": "Schalte sie unter Einstellungen → Erweitert ein, um einen Befehl nach Zeitplan auszuführen.",
     "openAdvanced": "Erweiterte Einstellungen öffnen",
@@ -103,7 +103,7 @@
     "user": "Benutzer",
     "userInfo": "Als wer der Befehl läuft. Leer ⇒ der Benutzer des Images.",
     "budget": "{attempts} Versuche zu {timeout, plural, one {{timeout} Minute} other {{timeout} Minuten}} können bis zu {hours, plural, one {# Stunde} other {# Stunden}} dauern.",
-    "overBudget": "Senke den Timeout oder die Versuche, damit es in 24 passt.",
+    "overBudget": "Senke den Timeout oder die Versuche, damit es in 24 Stunden passt.",
     "variables": "Variablen",
     "variablesInfo": "Nur für diesen Job, zusätzlich zu den bereits gesetzten. Werte lassen sich nur schreiben: ersetzen ja, wieder auslesen nie.",
     "unchanged": "Unverändert",

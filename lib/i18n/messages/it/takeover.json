@@ -20,7 +20,7 @@
     "deleteLead": "{brand} prende le porte 80 e 443, poi {platform} e tutto ciò che esegue qui vengono eliminati.",
     "deleteTrigger": "Eliminalo e prendi il controllo",
     "deleteDialogTitle": "Eliminare {platform} da questa macchina?",
-    "deleteConsequence": "Le sue app, i team, le reti, le immagini e la cartella vengono eliminati e non arriva nulla. I volumi restano sul disco finché non li rimuovi tu.",
+    "deleteConsequence": "Le sue app, i team, le reti, le immagini e la cartella vengono eliminati e non viene importato nulla. I volumi restano sul disco finché non li rimuovi tu.",
     "deleteUnderstand": "Capisco che ogni app e tutti i suoi dati su questa macchina vengono distrutti",
     "deleteUnderstandHint": "Non è stato portato nulla e non ne resta traccia da nessuna parte.",
     "deleteConfirm": "Eliminalo",

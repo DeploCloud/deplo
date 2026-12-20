@@ -177,14 +177,14 @@
   "phone": {
     "install": "{brand} installieren",
     "installHint": "Öffne es wie eine App vom Home-Bildschirm",
-    "alertsOn": "Warnungen für {team} erreichen dieses Handy",
+    "alertsOn": "Warnungen für {team} kommen auf diesem Handy an",
     "forTeam": "Für {team}",
     "installFirst": "Installiere zuerst {brand}, um hier Warnungen zu erhalten",
     "unsupported": "Dieser Browser kann keine Warnungen anzeigen",
     "askAdmin": "Bitte einen Admin, Warnungen aufs Handy einzuschalten",
     "turnedOff": "In den Benachrichtigungseinstellungen ausgeschaltet",
     "notifications": "Benachrichtigungen auf diesem Handy",
-    "iosDescription": "Es öffnet sich im Vollbild, und <strong>Warnungen können dieses Handy erreichen</strong>.",
+    "iosDescription": "Es öffnet sich im Vollbild, und <strong>Warnungen können auf diesem Handy ankommen</strong>.",
     "iosShare": "Tippe in der Safari-Leiste auf <icon></icon> Teilen",
     "iosAdd": "Tippe auf <icon></icon> Zum Home-Bildschirm",
     "iosOpen": "Tippe auf Hinzufügen und öffne {brand} dann vom Home-Bildschirm"
@@ -270,7 +270,7 @@
     "notPicked": "Das Panel hat diese Migration noch nicht übernommen. Sie startet von selbst in ein bis zwei Minuten.",
     "copying": "Daten werden kopiert: {step}",
     "importing": "Import: {step}",
-    "bringing": "{actor} holt eine Plattform in dieses Team.",
+    "bringing": "{actor} migriert eine Plattform in dieses Team.",
     "finished": "Migration abgeschlossen",
     "openReport": "{counts} Öffne den Bericht; beim Schließen verschwindet dieser Hinweis."
   },

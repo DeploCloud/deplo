@@ -6,7 +6,7 @@
     "agentTitle": "O agente do servidor desta máquina não está respondendo",
     "agentBody": "{brand} lê um volume pedindo ao agente do disco que o contém, então nada pode ser copiado até ele responder. {detail}",
     "diskTitle": "{free} livres de {total}",
-    "diskBody": "Cada volume trazido é gravado uma segunda vez antes de o antigo sair, então a cópia precisa de espaço para os dois. Libere espaço primeiro ou traga menos projetos por vez."
+    "diskBody": "Cada volume trazido é gravado uma segunda vez antes de o antigo sair, então a cópia precisa de espaço para os dois. Libere espaço primeiro ou traga menos Projects por vez."
   },
   "confirm": {
     "takeOver": "Assumir a máquina",
@@ -20,8 +20,8 @@
     "deleteLead": "{brand} assume as portas 80 e 443, e depois o {platform} e tudo o que ele executa aqui são excluídos.",
     "deleteTrigger": "Excluir e assumir",
     "deleteDialogTitle": "Excluir o {platform} desta máquina?",
-    "deleteConsequence": "Os apps, equipes, redes, imagens e o diretório dele são excluídos, e nada é trazido. Os volumes continuam no disco até você removê-los.",
-    "deleteUnderstand": "Entendo que todos os apps e todos os dados deles nesta máquina serão destruídos",
+    "deleteConsequence": "As Apps, equipes, redes, imagens e o diretório dele são excluídos, e nada é trazido. Os volumes continuam no disco até você removê-los.",
+    "deleteUnderstand": "Entendo que todas as Apps e todos os dados delas nesta máquina serão destruídos",
     "deleteUnderstandHint": "Nada foi trazido, e nada dele fica guardado em lugar nenhum.",
     "deleteConfirm": "Excluir",
     "description": "{brand} assume as portas 80 e 443, e depois <strong>o {platform} sai desta máquina</strong>.",

@@ -1,6 +1,6 @@
 {
   "notFound": "Datenbank nicht gefunden",
-  "partOfTeam": "Deine Rolle reicht nur in einen Teil dieses Teams, nicht in seine Datenbanken.",
+  "partOfTeam": "Deine Rolle gilt nur für einen Teil dieses Teams und umfasst nicht seine Datenbanken.",
   "createdNotConnected": "{db} wurde erstellt, konnte aber nicht mit {app} verbunden werden: {why}",
   "environmentConnected": "{db} ist mit {apps} verbunden. Trenne jede App, bevor du das Environment änderst.",
   "otherApps": "{count, plural, one {# weiteren App} other {# weiteren Apps}}",

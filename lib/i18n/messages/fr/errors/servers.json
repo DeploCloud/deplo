@@ -57,7 +57,7 @@
   },
   "agent": {
     "notProvisioned": "Ce serveur n'est pas encore provisionné - terminez le provisionnement avant de mettre à jour son agent",
-    "reinstall": "Ce serveur est inutilisable tant que son agent du serveur n'est pas réinstallé. Un administrateur de l'instance peut le faire depuis l'onglet Avancé du serveur.",
+    "reinstall": "Ce serveur est inutilisable tant que son agent n'est pas réinstallé. Un administrateur de l'instance peut le faire depuis l'onglet Avancé du serveur.",
     "cantReachDeplo": "Ce serveur ne parvient pas à joindre {brand}. Vérifiez qu'il est connecté à internet.",
     "cantReachDeploAt": "Ce serveur ne parvient pas à joindre {brand} à {host}. Vérifiez qu'il est connecté à internet.",
     "upToDate": "Ce serveur exécute déjà l'agent v{version}. Rien à mettre à jour.",

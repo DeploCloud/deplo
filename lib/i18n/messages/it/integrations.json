@@ -172,7 +172,7 @@
       "deployFailed": "api: deploy fallito",
       "deployFailedBody": "L'errore è nel log.",
       "diskFull": "eu-main-1 disco al 92%",
-      "diskFullBody": "Piena, i deploy falliscono.",
+      "diskFullBody": "Se si riempie, i deploy falliscono.",
       "backedUp": "Backup quotedb fatto",
       "backedUpBody": "412 MB caricati."
     }
@@ -352,7 +352,7 @@
       },
       "deplo_security_fix": {
         "label": "Correzione di sicurezza per {brand}",
-        "description": "Un {brand} più recente corregge una falla di sicurezza di questa istanza. Si ripete ogni 3 giorni finché non aggiorni."
+        "description": "Una versione più recente di {brand} corregge una falla di sicurezza di questa istanza. Si ripete ogni 3 giorni finché non aggiorni."
       },
       "deplo_auto_updated": {
         "label": "{brand} si è aggiornato da solo",

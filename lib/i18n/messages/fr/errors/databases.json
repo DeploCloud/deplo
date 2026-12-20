@@ -82,7 +82,7 @@
   },
   "reach": {
     "otherTeam": "{db} appartient à une autre équipe. Connectez plutôt une des bases de données de cette équipe.",
-    "otherServer": "{db} tourne sur un autre serveur que {app} et n'est pas accessible publiquement. Placez l'une à côté de l'autre, ou activez l'accès public pour {db}.",
+    "otherServer": "{db} tourne sur un autre serveur que {app} et n'est pas accessible publiquement. Placez-les sur le même serveur, ou activez l'accès public pour {db}.",
     "otherEnvironment": "{db} est {dbPlace, select, none {hors de tout Environment} other {dans {dbPlace}}} et {app} est {appPlace, select, none {hors de tout Environment} other {dans {appPlace}}}. Pour y accéder, {db} doit être {appPlace, select, none {hors de tout Environment, comme {app}} other {dans {appPlace}, le même Environment que {app}}}{apart, select, yes {, sur le même serveur} other {}}, ou avoir l'accès public activé."
   }
 }

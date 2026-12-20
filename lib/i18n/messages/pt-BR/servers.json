@@ -171,8 +171,8 @@
     },
     "title": "Prontidão para deploy de {serverName}",
     "description": "O que este servidor realmente consegue fazer, perguntado ao vivo. <strong>Nada é salvo</strong> - rode de novo quando quiser.",
-    "checkingServer": "Verificando {serverName}…",
-    "checking": "Verificando…",
+    "checkingServer": "Verificando {serverName}",
+    "checking": "Verificando",
     "runAgain": "Rodar de novo"
   },
   "list": {
@@ -216,10 +216,10 @@
     },
     "checked": "Verificado {ago}",
     "provisioningTip": "Esperando o agente deste servidor se conectar. Rode o comando de instalação no host.",
-    "checkingTip": "Verificando o agente deste servidor…",
+    "checkingTip": "Verificando o agente deste servidor",
     "staleTip": "Última verificação {ago}. O status pode ter mudado desde então.",
     "neverTip": "Este servidor ainda não foi verificado.",
-    "checking": "Verificando…",
+    "checking": "Verificando",
     "unknown": "Desconhecido",
     "toasts": {
       "upToDate": "Verificado agora há pouco - o status está atualizado",

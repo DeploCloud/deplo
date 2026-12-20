@@ -10,7 +10,7 @@
     "apps": "{count, plural, one {# App a besoin} other {# Apps ont besoin}} de mises à jour de sécurité",
     "databases": "{count, plural, one {# base de données a besoin} other {# bases de données ont besoin}} de mises à jour de sécurité",
     "both": "{apps, plural, one {# App} other {# Apps}} et {databases, plural, one {# base de données} other {# bases de données}} ont besoin de mises à jour de sécurité",
-    "exploited": "{count, plural, one {# d'entre elles exécute} other {# d'entre elles exécutent}} quelque chose déjà utilisé dans des attaques."
+    "exploited": "{count, plural, one {L'une d'entre elles exécute} other {# d'entre elles exécutent}} quelque chose déjà utilisé dans des attaques."
   },
   "applyFixes": "Appliquez les correctifs pour combler les failles de sécurité connues.",
   "updates": "{count, plural, one {# mise à jour} other {# mises à jour}}",
@@ -70,7 +70,7 @@
   "ignore": {
     "done": "{name} est ignoré pendant {days, plural, one {# jour} other {# jours}}",
     "title": "Ignorer cette mise à jour ?",
-    "description": "<strong>{name}</strong> ne compte plus et n'alerte plus jusque-là. Une nouvelle faille dedans s'affiche quand même.",
+    "description": "<strong>{name}</strong> ne compte plus et n'alerte plus jusque-là. Toute nouvelle faille qui y apparaît s'affiche quand même.",
     "reason": "Raison",
     "reasonPlaceholder": "Non accessible depuis l'extérieur, corrigé dans la prochaine version",
     "for": "Ignorer pendant",

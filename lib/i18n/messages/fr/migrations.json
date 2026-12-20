@@ -15,17 +15,17 @@
     "clean": "Repartir de zéro",
     "cleanBlurb": "{panel} et tout ce qu'il contient sont supprimés définitivement.",
     "migrate": "Récupérer vos données",
-    "migrateBlurb": "Vos apps et bases de données sont déplacées, puis {panel} s'en va."
+    "migrateBlurb": "Vos Apps et bases de données sont déplacées, puis {panel} s'en va."
   },
   "sourceStep": {
     "title": "Que migrez-vous ?",
-    "lead": "Copiez entre instances de {brand}, ou importez ici des apps depuis un autre panneau.",
+    "lead": "Copiez entre instances de {brand}, ou importez ici des Apps depuis un autre panneau.",
     "incoming": "Un transfert vers ce {brand} est en cours.",
     "showProgress": "Voir la progression",
     "between": "Entre {brand}",
     "betweenBlurb": "Copiez ce {brand} vers un autre, ou faites venir ici un autre {brand}.",
     "panels": "Autres panneaux",
-    "panelsBlurb": "Leurs projets, apps et bases de données, dans des équipes d'ici.",
+    "panelsBlurb": "Leurs projets, Apps et bases de données, dans des équipes d'ici.",
     "direction": {
       "title": "Dans quel sens ?",
       "lead": "Choisissez où va la copie. La source continue de tourner.",
@@ -41,7 +41,7 @@
       "title": "Que faut-il transférer ?",
       "lead": "Un {brand} entier, ou seulement certaines de ses équipes.",
       "everything": "Tout",
-      "everythingBlurb": "Chaque équipe, personne, app et base de données, données comprises. Uniquement vers un {brand} vide.",
+      "everythingBlurb": "Chaque équipe, personne, App et base de données, données comprises. Uniquement vers un {brand} vide.",
       "some": "Seulement certaines équipes",
       "someBlurb": "Copie les équipes choisies sur les serveurs de ce {brand}. Le reste de l'autre {brand} reste tel quel."
     }
@@ -137,8 +137,8 @@
   "report": {
     "uncovered": "Encore sur ce panneau : {teams}.",
     "bringOver": "Le transférer",
-    "title": "Vos projets sont sur {brand}",
-    "lead": "Aucun deploy n'a encore été fait. Ouvrez une app, vérifiez-la, puis appuyez sur Deploy quand vous voulez le trafic.",
+    "title": "Vos Projects sont sur {brand}",
+    "lead": "Aucun deploy n'a encore été fait. Ouvrez une App, vérifiez-la, puis appuyez sur Deploy quand vous voulez le trafic.",
     "showLog": "Afficher le log"
   },
   "removeSources": {
@@ -212,7 +212,7 @@
     "teamEmpty": "Rien à transférer depuis cette équipe.",
     "liveCopySummary": "Le laisser tourner",
     "liveCopy": "Tout laisser tourner sur {panel}",
-    "liveCopyHint": "Crée une copie pour tester ou pour du staging. Les bases de données arrivent sous forme d'instantané, les fichiers sont copiés pendant que les apps continuent d'écrire, et les crons, sauvegardes et deploys au push arrivent désactivés. Vous choisissez quand basculer.",
+    "liveCopyHint": "Crée une copie pour tester ou pour du staging. Les bases de données arrivent sous forme d'instantané, les fichiers sont copiés pendant que les Apps continuent d'écrire, et les crons, sauvegardes et deploys au push arrivent désactivés. Vous choisissez quand basculer.",
     "stopped": "<n>{count}</n> {count, plural, one {service est arrêté sur {panel} au démarrage et n'est pas relancé.} other {services sont arrêtés sur {panel} au démarrage et ne sont pas relancés.}}",
     "migrateTeams": "Migrer {count, plural, one {# équipe} other {# équipes}}",
     "start": "Lancer la migration"
@@ -251,10 +251,10 @@
   "tree": {
     "nothingToImport": "Rien à importer",
     "selected": "{on} sur {total} sélectionnés",
-    "search": "Rechercher des apps et bases de données",
+    "search": "Rechercher des Apps et bases de données",
     "searchLabel": "Rechercher dans ce qui sera transféré",
     "clearSearch": "Effacer la recherche",
-    "buildAllHint": "Compiler toutes les apps sur ce serveur",
+    "buildAllHint": "Compiler toutes les Apps sur ce serveur",
     "buildAll": "Tout compiler sur",
     "buildAllLabel": "Tout compiler sur",
     "noMatch": "Rien ne correspond à « {query} ».",
@@ -327,21 +327,21 @@
     "team": "équipe {at} sur {of}",
     "removing": "Retrait de ce qui a été transféré",
     "notStarted": "Pas encore démarrée",
-    "project": "Projet {at} sur {of}",
+    "project": "Project {at} sur {of}",
     "stop": "Arrêter",
     "stopTitle": "Arrêter la migration et l'annuler ?",
     "stopConfirm": "Arrêter et annuler",
     "stopBody": "{brand} annule cette migration et enlève son agent du serveur des machines qu'il lisait. <strong>Il n'y a pas d'état à moitié migré à conserver.</strong>",
-    "stopConsequence": "Chaque app, base de données et projet créé ici est supprimé avec ses données, et tout ce qui a été arrêté sur {panel} redémarre.",
+    "stopConsequence": "Chaque App, base de données et Project créé ici est supprimé avec ses données, et tout ce qui a été arrêté sur {panel} redémarre.",
     "showLog": "Afficher le log",
     "runningFor": "En cours depuis {time}",
-    "timeLeft": "environ {time} restantes"
+    "timeLeft": "encore environ {time}"
   },
   "done": {
     "takenOverTitle": "Cette machine appartient à {brand}",
     "title": "Vous êtes sur {brand}",
     "opening": "Ouverture de {url}",
-    "lead": "Aucun deploy n'a encore été fait. Ouvrez une app, vérifiez-la, puis appuyez sur Deploy quand vous voulez le trafic.",
+    "lead": "Aucun deploy n'a encore été fait. Ouvrez une App, vérifiez-la, puis appuyez sur Deploy quand vous voulez le trafic.",
     "showLog": "Afficher le log",
     "again": "Migrer autre chose",
     "open": "Ouvrir {brand}",
@@ -358,7 +358,7 @@
     "nothingSelected": "Rien n'est sélectionné, il n'y a donc rien à migrer.",
     "startFailed": "{brand} n'a pas pu lancer la migration.",
     "teamFailed": "{brand} n'a pas pu créer l'équipe.",
-    "stopped": "La migration a été arrêtée. Son rapport se trouve dans Migrations passées"
+    "stopped": "La migration a été arrêtée. Son rapport se trouve dans Migrations passées."
   },
   "wizard": {
     "startingTitle": "La migration démarre",

@@ -134,7 +134,7 @@
     "safeInfo": "{product} guarda primero una copia de su base de datos, mantiene cada ajuste y vuelve a la versión anterior si la nueva falla.",
     "commitTarget": "el commit {sha}",
     "confirmTitle": "¿Actualizar {product} a {target}?",
-    "confirmTitleFleet": "¿Actualizar {product} a {target} y luego {count, plural, one {su # servidor} other {sus # servidores}}?",
+    "confirmTitleFleet": "¿Actualizar {product} a {target} y luego {count, plural, one {su servidor} other {sus # servidores}}?",
     "confirmDev": "La máquina donde corre {product} <strong>compila el commit</strong> y luego reinicia el panel. Tarda varios minutos.",
     "confirmRelease": "La máquina donde corre {product} descarga la nueva versión y reinicia el panel. Tarda alrededor de un <strong>minuto</strong>.",
     "confirmConsequence": "El panel no está disponible mientras se reinicia. Las Apps, sitios y bases de datos siguen funcionando.",
@@ -315,7 +315,7 @@
     "version": "Versión",
     "source": "Fuente",
     "empty": "No hay paquetes en la lista",
-    "emptyBody": "Esta build de {product} no incluye una lista de licencias.",
+    "emptyBody": "Este build de {product} no incluye una lista de licencias.",
     "noMatch": "Ningún paquete coincide",
     "noMatchBody": "Ningún paquete coincide con la búsqueda y el filtro actuales.",
     "noFile": "Este paquete no incluye un archivo de licencia; su código fuente lleva la licencia."
@@ -497,7 +497,7 @@
     },
     "docsLinks": {
       "title": "Enlaces al manual",
-      "description": "Cada “Más información” abre el manual de {product}. Apagado los oculta todos."
+      "description": "Cada “Más información” abre el manual de {product}. Desactivado los oculta todos."
     },
     "upload": "Subir",
     "replace": "Reemplazar",
@@ -511,9 +511,9 @@
     }
   },
   "generatedZone": {
-    "title": "Direcciones de las App",
-    "description": "El dominio en el que las nuevas App reciben su dirección. Déjalo vacío para usar deplo.site, que no necesita configuración.",
-    "info": "Primero apunta un registro comodín (*.tu-dominio) a tu servidor. Las App que ya tienen una dirección la conservan."
+    "title": "Direcciones de las Apps",
+    "description": "El dominio en el que las nuevas Apps reciben su dirección. Déjalo vacío para usar deplo.site, que no necesita configuración.",
+    "info": "Primero apunta un registro comodín (*.tu-dominio) a tu servidor. Las Apps que ya tienen una dirección la conservan."
   },
   "email": {
     "title": "Envío de correo",

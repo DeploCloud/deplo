@@ -171,7 +171,7 @@
     "waitingAuto": "En attente du DNS, vérifié automatiquement",
     "pointHere": "Faites-le pointer vers ce serveur.",
     "pointHereRecords": "Faites-le pointer vers ce serveur : <records></records>.",
-    "cachesForget": "Les caches oublient l'ancien enregistrement de {name}",
+    "cachesForget": "Les caches purgent l'ancien enregistrement de {name}",
     "hitVerify": "Cliquez sur Vérifier une fois l'enregistrement en place.",
     "onItsOwn": "Le routage démarre tout seul une fois l'enregistrement en place.",
     "everyThirty": "Vérifié toutes les 30 secondes, auprès des serveurs de noms du domaine lui-même."
@@ -186,7 +186,7 @@
   "autoDns": {
     "manages": "{brand} gère l'enregistrement DNS dans <mono>{zone}</mono>.",
     "tunnel": "Utiliser Cloudflare Tunnel",
-    "tunnelInfo": "Cloudflare joint ce serveur par une connexion qu'il ouvre lui-même : aucun port à ouvrir, HTTPS compris. Le premier redémarre brièvement le proxy du serveur.",
+    "tunnelInfo": "Cloudflare joint ce serveur par une connexion qu'il ouvre lui-même : aucun port à ouvrir, HTTPS compris. Le premier tunnel redémarre brièvement le proxy du serveur.",
     "proxy": "Passer par le proxy Cloudflare",
     "proxyInfo": "Les visiteurs arrivent d'abord chez Cloudflare, qui masque l'adresse de ce serveur. Désactivé, l'enregistrement pointe droit vers le serveur."
   },
@@ -246,7 +246,7 @@
     "emptyDescription": "Les domaines reçoivent un certificat gratuit automatiquement. N'en ajoutez un que pour un wildcard ou un certificat que vous avez déjà.",
     "deleteTitle": "Supprimer le certificat ?",
     "deleteDescription": "{brand} retire le certificat de <strong>{subject}</strong> de tous les serveurs.",
-    "deleteKeptOn": "Il est aussi retiré de {servers}, où il a été trouvé : ce qu'il y servait le perd.",
+    "deleteKeptOn": "Il est aussi retiré de {servers}, où il a été trouvé : les domaines qu'il y couvrait le perdent.",
     "deleteGone": "Sa clé privée disparaît pour de bon : pour le réutiliser, téléversez-le à nouveau.",
     "delete": "Supprimer",
     "deleted": "Certificat supprimé",

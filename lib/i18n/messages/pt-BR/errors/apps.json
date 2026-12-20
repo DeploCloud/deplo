@@ -89,7 +89,7 @@
     "externalMerge": "`{key}` junta configuração de outro arquivo, que {brand} não consegue verificar antes do deploy - ele poderia trazer acesso ao servidor ou o nome de host de outra equipe passando pelas verificações. Copie o que precisar para este arquivo compose.",
     "reservedName": "`{name}` é um nome ao qual a infraestrutura de {brand} responde, e o proxy o resolve de dentro da sua rede - dois serviços com o mesmo nome dividem o tráfego. Renomeie o serviço, ou o `hostname:` dele se for isso que usa o nome.",
     "hostnameFromVariable": "`hostname` do serviço `{service}` vem de uma variável, então {brand} não consegue saber a qual nome ele responde na rede. Escreva o valor no arquivo compose.",
-    "swappableEnvFile": "O serviço `{service}` lê o arquivo de variáveis `{file}` de `./{folder}`, onde o serviço `{writer}` pode escrever, então um contêiner poderia trocar esse arquivo por um link para um segredo do servidor. Monte essa pasta como somente leitura (`:ro`) ou mantenha o arquivo de variáveis fora dela."
+    "swappableEnvFile": "O serviço `{service}` lê o arquivo de variáveis `{file}` de `./{folder}`, onde o serviço `{writer}` pode escrever, então esse serviço poderia trocar o arquivo por um link para um segredo do servidor. Monte essa pasta como somente leitura (`:ro`) ou mantenha o arquivo de variáveis fora dela."
   },
   "composeArgs": {
     "tooMany": "São {count} argumentos - {max} é o máximo que uma inicialização aceita.",
@@ -117,9 +117,9 @@
     "mountPathReserved": "O caminho dentro da App \"{path}\" é reservado pelo sistema.",
     "mountPathConfigFile": "O caminho dentro da App \"{path}\" conflita com um arquivo de configuração que vem com a App.",
     "mountPathDuplicate": "Caminho dentro da App duplicado: \"{path}\"",
-    "filesPathRelative": "O caminho em File desta App deve ser relativo, por exemplo \"config.toml\": \"{path}\"",
-    "filesPathChars": "O caminho em File desta App não pode conter espaços, \":\" ou \"$\": \"{path}\"",
-    "filesPathDotDot": "O caminho em File desta App não pode conter \"..\": \"{path}\"",
+    "filesPathRelative": "O caminho nos arquivos desta App deve ser relativo, por exemplo \"config.toml\": \"{path}\"",
+    "filesPathChars": "O caminho nos arquivos desta App não pode conter espaços, \":\" ou \"$\": \"{path}\"",
+    "filesPathDotDot": "O caminho nos arquivos desta App não pode conter \"..\": \"{path}\"",
     "hostPathInvalid": "O caminho no servidor deve ser absoluto, sem espaços, \":\" ou \"$\": \"{path}\"",
     "hostPathDotDot": "O caminho no servidor não pode conter \"..\": \"{path}\"",
     "propagationUnknown": "Propagação desconhecida \"{value}\" - use {options}.",
@@ -133,7 +133,7 @@
     "tooLarge": "O arquivo é grande demais para salvar (máximo de 1 MiB)",
     "serverSilent": "O servidor que executa esta App não respondeu, então {brand} não conseguiu ler este arquivo. Ele pode estar offline.",
     "readFailed": "{brand} não conseguiu ler este arquivo do servidor que executa esta App.",
-    "pathRequired": "É preciso um caminho em File desta App"
+    "pathRequired": "É preciso um caminho nos arquivos desta App"
   },
   "basicAuth": {
     "notFound": "Não encontrado",

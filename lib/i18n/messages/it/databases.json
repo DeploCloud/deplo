@@ -14,7 +14,7 @@
   "storage": {
     "description": "Database gestiti, destinazioni dei backup e backup pianificati.",
     "lockedDescription": "Database, destinazioni dei backup e backup.",
-    "outsideDescription": "Il tuo ruolo arriva solo a una parte di questo team. Database e destinazioni appartengono al team intero.",
+    "outsideDescription": "Il tuo ruolo copre solo una parte di questo team. Database e destinazioni appartengono al team intero.",
     "tabs": {
       "databases": "Database",
       "destinations": "Destinazioni",
@@ -135,7 +135,7 @@
     "restarted": "Database riavviato"
   },
   "redeploy": {
-    "done": "Nuovo deploy del database fatto",
+    "done": "Nuovo deploy del database completato",
     "tip": "Riapplica le impostazioni ricreando il database - breve interruzione, il volume dei dati resta",
     "redeploying": "Nuovo deploy in corso"
   },
@@ -146,7 +146,7 @@
     "missing": "Questo database dovrebbe essere in esecuzione, ma manca dal suo server. Rifai il deploy per ricrearlo.",
     "notRunning": "Questo database dovrebbe essere in esecuzione, ma non lo è. La scheda Log mostra il suo ultimo output.",
     "unhealthy": "Il database è attivo ma non supera il controllo di stato - gira, ma il motore non risponde.",
-    "unread": "{brand} non è riuscito a controllare questo database proprio ora e continua a riprovare."
+    "unread": "{brand} non è riuscito a controllare questo database in questo momento e continua a riprovare."
   },
   "health": {
     "relabelTitle": "Rifai il deploy per attivare gli strumenti in tempo reale",
@@ -315,7 +315,7 @@
   },
   "transfer": {
     "title": "Trasferire {name} a un altro team?",
-    "description": "I suoi dati e la stringa di connessione vanno con lui. <strong>Solo il nuovo team può restituirlo.</strong>",
+    "description": "I suoi dati e la stringa di connessione vengono trasferiti insieme al database. <strong>Solo il nuovo team può restituirlo.</strong>",
     "stopsReaching": "{names} in questo team non lo raggiungeranno più.",
     "confirm": "Trasferisci database",
     "success": "Database trasferito",
@@ -345,7 +345,7 @@
     "restarted": "{count, plural, one {# database riavviato} other {# database riavviati}}",
     "deleted": "{count, plural, one {# database eliminato} other {# database eliminati}}",
     "deleteTitle": "Eliminare {count, plural, one {# database} other {# database}}?",
-    "deleteDescription": "{count, plural, one {Questo database viene fermato} other {Questi database vengono fermati}}, e tutti i loro dati e ogni backup salvato vengono distrutti per sempre.",
+    "deleteDescription": "{count, plural, one {Questo database viene fermato, e tutti i suoi dati e ogni backup salvato vengono distrutti per sempre.} other {Questi database vengono fermati, e tutti i loro dati e ogni backup salvato vengono distrutti per sempre.}}",
     "deleteConfirm": "{count, plural, one {Elimina database} other {Elimina database}}"
   },
   "console": {

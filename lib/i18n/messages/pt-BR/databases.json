@@ -67,7 +67,7 @@
     "title": "Criar banco de dados",
     "description": "Um banco de dados que o {brand} executa para você, no seu servidor.",
     "selectServer": "Selecione um servidor",
-    "environmentInfo": "As Apps alcançam este banco de dados pelo nome só no mesmo Environment e no mesmo servidor: uma rede não atravessa máquinas.",
+    "environmentInfo": "As Apps acessam este banco de dados pelo nome apenas no mesmo Environment e no mesmo servidor: uma rede não atravessa servidores.",
     "submit": "Criar banco de dados",
     "creating": "Criando {engine}",
     "provisioning": "O banco de dados {name} está sendo preparado"
@@ -169,8 +169,8 @@
   },
   "connection": {
     "settings": "Configurações de conexão",
-    "internalIn": "As Apps em {environment} no {server} o alcançam pelo nome. Uma rede vive em uma só máquina, então outro servidor nunca o alcança.",
-    "internalOutside": "As Apps fora de qualquer Project no {server} o alcançam pelo nome. Uma rede vive em uma só máquina, então outro servidor nunca o alcança.",
+    "internalIn": "As Apps em {environment} no {server} o acessam pelo nome. Uma rede fica em um único servidor, então outro servidor não consegue acessá-lo.",
+    "internalOutside": "As Apps fora de qualquer Project no {server} o acessam pelo nome. Uma rede fica em um único servidor, então outro servidor não consegue acessá-lo.",
     "unencrypted": "O tráfego não é criptografado - só a senha do motor o protege.",
     "notPublished": "Não publicado",
     "database": "Banco de dados",
@@ -298,7 +298,7 @@
     "forceLabel": "Excluir do {brand} mesmo assim",
     "forceDescription": "O banco de dados some do {brand} agora, e o {brand} continua tentando removê-lo do servidor junto com o volume de dados.",
     "forceConfirm": "Excluir mesmo assim",
-    "forceDeleted": "Removido do {brand}, o servidor ainda vai ser limpo"
+    "forceDeleted": "Removido do {brand}; o servidor ainda será limpo"
   },
   "disconnect": {
     "title": "Desconecte as Apps primeiro",

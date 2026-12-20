@@ -25,7 +25,7 @@
     "between": "Entre {brand}",
     "betweenBlurb": "Copie este {brand} para outro, ou traga outro {brand} para cá.",
     "panels": "Outros painéis",
-    "panelsBlurb": "Os projetos, apps e bancos de dados deles, em equipes daqui.",
+    "panelsBlurb": "Os Projects, Apps e bancos de dados deles, em equipes daqui.",
     "direction": {
       "title": "Em qual direção?",
       "lead": "Escolha para onde vai a cópia. A origem continua funcionando.",
@@ -137,7 +137,7 @@
   "report": {
     "uncovered": "Ainda naquele painel: {teams}.",
     "bringOver": "Trazer para cá",
-    "title": "Seus projetos estão no {brand}",
+    "title": "Seus Projects estão no {brand}",
     "lead": "Nenhum deploy foi feito ainda. Abra uma app, confira e clique em Deploy quando quiser o tráfego.",
     "showLog": "Ver o log"
   },
@@ -182,7 +182,7 @@
   },
   "people": {
     "title": "As pessoas que estavam no {panel}",
-    "lead": "Cada um entra com um link de uso único e chega como membro comum, seja o que for lá. Você pode convidar qualquer outra pessoa depois em Membros.",
+    "lead": "Cada um entra com um link de uso único e chega como membro comum, independentemente da função que tinha lá. Você pode convidar qualquer outra pessoa depois em Membros.",
     "emptyTitle": "Ninguém mais para trazer",
     "emptyDescription": "Não há mais ninguém no {panel}.",
     "emptyOneTeam": "Não há mais ninguém no {panel} para esta equipe.",
@@ -206,7 +206,7 @@
     "noServerTitle": "Nenhum servidor para o deploy",
     "noServerDescription": "Adicione um servidor em Configurações, Servidores antes de migrar.",
     "nothingTitle": "Nada para trazer",
-    "nothingDescription": "Não há projetos no {panel}, ou o token não consegue vê-los.",
+    "nothingDescription": "Não há Projects no {panel}, ou o token não consegue vê-los.",
     "onPanel": "no {panel}",
     "teamSkipped": "Nada está marcado aqui, então esta equipe é ignorada.",
     "teamEmpty": "Nada para trazer desta equipe.",
@@ -258,7 +258,7 @@
     "buildAll": "Build de tudo em",
     "buildAllLabel": "Fazer build de tudo em",
     "noMatch": "Nada corresponde a “{query}”.",
-    "emptyProject": "Projeto vazio",
+    "emptyProject": "Project vazio",
     "empty": "Vazio",
     "status": {
       "exists": "Já aqui",
@@ -267,7 +267,7 @@
     },
     "publishes": "{kind} · Publica {port}",
     "note": "Nota",
-    "whereBuilt": "Onde {name} é compilada",
+    "whereBuilt": "Onde é feito o build de {name}",
     "whereRuns": "Onde {name} roda",
     "chooseServer": "Escolha um servidor",
     "automatic": "Automático",
@@ -327,12 +327,12 @@
     "team": "equipe {at} de {of}",
     "removing": "Removendo o que veio",
     "notStarted": "Ainda não iniciada",
-    "project": "Projeto {at} de {of}",
+    "project": "Project {at} de {of}",
     "stop": "Parar",
     "stopTitle": "Parar a migração e desfazê-la?",
     "stopConfirm": "Parar e desfazer",
     "stopBody": "O {brand} desfaz esta migração e tira o agente do servidor das máquinas que estava lendo. <strong>Não há um estado migrado pela metade para manter.</strong>",
-    "stopConsequence": "Cada app, banco de dados e projeto criado aqui é removido com os dados, e tudo o que foi parado no {panel} é iniciado de novo.",
+    "stopConsequence": "Cada App, banco de dados e Project criado aqui é removido com os dados, e tudo o que foi parado no {panel} é iniciado de novo.",
     "showLog": "Ver o log",
     "runningFor": "Em andamento há {time}",
     "timeLeft": "cerca de {time} restantes"

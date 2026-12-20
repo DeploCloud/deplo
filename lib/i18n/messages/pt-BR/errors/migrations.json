@@ -5,7 +5,7 @@
   "privateAddress": "Só um administrador da instância pode apontar o {brand} para um endereço privado",
   "apiKeyMissing": "Cole a chave de API do painel",
   "runNotInTeam": "Essa execução de importação não pertence a esta equipe.",
-  "projectGone": "Esse projeto não está mais na instância de origem.",
+  "projectGone": "Esse Project não está mais na instância de origem.",
   "serverNotInTeam": "Esse servidor não está disponível para esta equipe.",
   "panelSilent": "{panel} não respondeu por {service} desta vez. Nada foi copiado e nada mudou aqui - execute a cópia de novo.",
   "serviceGone": "Esse serviço não está mais na instância do {panel}.",
@@ -16,7 +16,7 @@
     "nothingSelected": "Nada está selecionado, então não há nada para migrar.",
     "liveCopyDeploOnly": "Uma cópia que mantém a origem rodando só é oferecida ao transferir de outro {brand}.",
     "queuedNothingSelected": "Uma equipe na fila não tem nada selecionado para migrar.",
-    "cannotCreateProjects": "Você não pode criar projetos em uma das equipes escolhidas.",
+    "cannotCreateProjects": "Você não pode criar Projects em uma das equipes escolhidas.",
     "queuedTeamName": "Uma equipe na fila precisa de um nome com o qual chegar."
   },
   "source": {
@@ -31,7 +31,7 @@
     "noAgent": "{name} não tem agente",
     "silent": "{name} não responde",
     "panelHost": "a máquina do próprio painel",
-    "panelCantReach": "Nada foi iniciado: {panel} não conseguiu alcançar o servidor em que {count, plural, one {roda} other {rodam}} {services}. Verifique se esses servidores estão online lá e comece de novo.",
+    "panelCantReach": "Nada foi iniciado: {panel} não conseguiu acessar o servidor em que {count, plural, one {roda} other {rodam}} {services}. Verifique se esses servidores estão online lá e comece de novo.",
     "gone": "{panel} não lista mais a máquina em que este serviço roda, então o {brand} não sabe qual máquina tem os dados dele.",
     "noAgentHost": "O {brand} não tem agente na máquina que tem os dados deste serviço, então os dados não podem ser copiados. Adicione primeiro essa máquina como servidor - a etapa Conectar a lista e instala o agente para você."
   },

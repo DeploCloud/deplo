@@ -1,6 +1,6 @@
 {
   "notFound": "Base de datos no encontrada",
-  "partOfTeam": "Tu rol alcanza una parte de este equipo, no sus bases de datos.",
+  "partOfTeam": "Tu rol solo abarca una parte de este equipo, no sus bases de datos.",
   "createdNotConnected": "Se creó {db}, pero no se pudo conectar a {app}: {why}",
   "environmentConnected": "{db} está conectada a {apps}. Desconecta todas las Apps antes de cambiar su Environment.",
   "otherApps": "{count, plural, one {# App más} other {# Apps más}}",
@@ -83,6 +83,6 @@
   "reach": {
     "otherTeam": "{db} pertenece a otro equipo. Conecta una de las bases de datos de este equipo.",
     "otherServer": "{db} funciona en otro servidor distinto del de {app} y no es accesible públicamente. Mueve una de las dos junto a la otra, o activa el acceso público de {db}.",
-    "otherEnvironment": "{db} está {dbPlace, select, none {fuera de cualquier Environment} other {en {dbPlace}}} y {app} está {appPlace, select, none {fuera de cualquier Environment} other {en {appPlace}}}. Para llegar a ella, {db} tiene que estar {appPlace, select, none {fuera de cualquier Environment, como {app}} other {en {appPlace}, el mismo Environment que {app}}}{apart, select, yes {, en el mismo servidor} other {}}, o tener el acceso público activado."
+    "otherEnvironment": "{db} está {dbPlace, select, none {fuera de cualquier Environment} other {en {dbPlace}}} y {app} está {appPlace, select, none {fuera de cualquier Environment} other {en {appPlace}}}. Para poder conectarse a ella, {db} tiene que estar {appPlace, select, none {fuera de cualquier Environment, como {app}} other {en {appPlace}, el mismo Environment que {app}}}{apart, select, yes {, en el mismo servidor} other {}}, o tener el acceso público activado."
   }
 }

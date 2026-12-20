@@ -14,13 +14,13 @@
     "primaryOwner": "L'accesso del proprietario principale del team non può essere modificato.",
     "instanceOwner": "Quell'account è il proprietario dell'istanza - solo lui può modificarlo.",
     "notMember": "Questa persona non è nel team",
-    "teamWideOnly": "“{permission}” vale per tutto il team, quindi non può essere dato su un singolo Project, cartella o App",
+    "teamWideOnly": "“{permission}” vale per tutto il team, quindi non può essere assegnato a singoli Project, cartelle o App",
     "gone": "Uno di questi non è più nel team",
     "notThereYourself": "Non hai “{permission}” lì, quindi non puoi darlo ad altri"
   },
   "ownership": {
     "alreadyYours": "Sei già il proprietario di questo team",
-    "none": "Questo team non ha un proprietario principale da trasferire.",
+    "none": "Questo team non ha un proprietario principale di cui trasferire la proprietà.",
     "ownerOnly": "Solo il proprietario principale del team può trasferirne la proprietà",
     "notMember": "Questa persona non è un membro del team",
     "suspended": "Non puoi cedere questo team a un account sospeso"

@@ -66,7 +66,7 @@
     "hostMissing": "Aggiungi l'indirizzo del server SMTP",
     "portInvalid": "La porta è un numero da 1 a 65535",
     "keyMissing": "Aggiungi la chiave API di Resend",
-    "off": "L'invio delle email è spento. Scegli come {brand} invia le email in Impostazioni → Piattaforma.",
+    "off": "L'invio delle email è disattivato. Scegli come {brand} invia le email in Impostazioni → Piattaforma.",
     "senderMissing": "Prima aggiungi l'indirizzo del mittente nella scheda Marchio",
     "noAddress": "Il tuo account non ha un indirizzo email a cui inviare la prova"
   },
@@ -82,5 +82,5 @@
     "notNewer": "È installata {name} {installed}, e la {version} non è più recente. Per tornare a una versione precedente, prima disinstallala: i suoi dati restano.",
     "updateStorageChanged": "{name} {version} cancellerebbe o cambierebbe dati che la versione installata tiene: {changes}. Un aggiornamento può solo aggiungere dati."
   },
-  "experimentalOff": "{label} è una funzione sperimentale, e le funzioni sperimentali sono spente. Un amministratore dell'istanza le accende in Impostazioni → Piattaforma."
+  "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma."
 }

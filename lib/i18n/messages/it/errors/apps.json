@@ -153,7 +153,7 @@
     "githubAccountNotFound": "Account GitHub non trovato",
     "gitAccountNotFound": "Account Git non trovato",
     "composeMissing": "{repo} non ha {file} su {ref}.",
-    "githubAppCantCreate": "La GitHub App di {brand} su {account} non può creare repository. Ricreala dalla schermata della nuova App: quella nuova ha tutto ciò che serve, e le tue App passano a lei.",
+    "githubAppCantCreate": "La GitHub App di {brand} su {account} non può creare repository. Ricreala dalla schermata della nuova App: quella nuova ha tutto ciò che serve, e le tue App passeranno a quella nuova.",
     "signInAs": "Accedi a GitHub come {account} per creare lì un repository.",
     "signedInAsOther": "Hai fatto l'accesso a GitHub come {login}, non come {account}. Accedi come {account} per creare lì un repository.",
     "copyFailed": "{brand} ha creato {url} ma non è riuscito a copiarci il codice ({error}). Elimina quel repository su GitHub, poi riprova.",

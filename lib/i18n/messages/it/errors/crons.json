@@ -5,7 +5,7 @@
   "switchedOff": "Qui i cron job sono disattivati. Prima attivali nelle Impostazioni.",
   "tooMany": "Al massimo {max} cron job per App o database.",
   "nameTaken": "Qui esiste già un cron job chiamato “{name}”",
-  "rootNeedsHostFolders": "Questa App raggiunge il server, quindi eseguire un job come root richiede il permesso “Collegare cartelle del server”. Eseguilo con un altro utente.",
+  "rootNeedsHostFolders": "Questa App accede al server, quindi eseguire un job come root richiede il permesso “Collegare cartelle del server”. Eseguilo con un altro utente.",
   "name": {
     "required": "Dai un nome al cron job",
     "tooLong": "Il nome deve avere al massimo {max} caratteri"

@@ -16,14 +16,14 @@
     "serverSilent": "El servidor de la App no responde, así que no se pudo hacer la captura.",
     "off": "Las capturas están desactivadas para esta App.",
     "oldAgent": "El servidor de esta App necesita un agente de {brand} más reciente para hacer capturas.",
-    "fork": "Una pull request de un fork nunca se fotografía detrás de la basic auth.",
+    "fork": "Nunca se hacen capturas de una pull request de un fork protegida con basic auth.",
     "noUrl": "Este deploy no tiene ninguna dirección que abrir.",
     "frozen": "Este {brand} se está trasladando; vuelve a intentarlo cuando termine el traslado.",
-    "notLive": "Solo se puede volver a fotografiar el deploy que está activo.",
+    "notLive": "Solo se puede volver a hacer una captura del deploy que está activo.",
     "httpError": "El sitio respondió con un error ({status}).",
     "blank": "La página salió en blanco.",
     "timeout": "El sitio tardó demasiado en cargar.",
-    "unreachable": "No se pudo llegar al sitio."
+    "unreachable": "No se pudo acceder al sitio."
   },
   "preview": {
     "notFound": "Vista previa no encontrada",
@@ -43,7 +43,7 @@
       "previewsOff": "Las vistas previas de pull requests están desactivadas para esta App.",
       "notGithub": "Las vistas previas de pull requests necesitan una App que haga deploy desde un repositorio de GitHub.",
       "forkInlineEnv": "No se puede hacer una vista previa de un fork mientras el archivo compose de esta App lleve valores de entorno escritos dentro. Muévelos a las variables de la App.",
-      "forkHostReach": "No se puede hacer una vista previa de un fork mientras esta App llegue al servidor (un Bind de una carpeta del servidor, o un ajuste compose privilegiado).",
+      "forkHostReach": "No se puede hacer una vista previa de un fork mientras esta App tenga acceso al servidor (un Bind de una carpeta del servidor, o un ajuste compose privilegiado).",
       "forkDenied": "Esta pull request viene de un fork, y esta App no compila pull requests de forks.",
       "awaitingApproval": "Esta pull request viene de un fork y necesita que un responsable del repositorio la apruebe antes de compilarla.",
       "evicted": "Esta vista previa se detuvo para no pasar el límite de {max} de la App. Vuelve a hacer deploy para recuperarla."
@@ -51,5 +51,5 @@
     "needsDomain": "{brand} no conoce la dirección de {server}, así que sus vistas previas necesitan un dominio de vistas previas. Pon uno en los ajustes de vistas previas de la App.",
     "thisServer": "este servidor"
   },
-  "hostReachRevoked": "El compose de {app} llega al servidor, y quien lo guardó ya no tiene permiso para dejar que una App acceda al servidor. Un administrador lo restablece con “Vincular carpetas del servidor” en Configuración -> Usuarios, o alguien que tenga ese permiso guarda el compose de nuevo."
+  "hostReachRevoked": "El compose de {app} accede al servidor, y quien lo guardó ya no tiene permiso para dejar que una App acceda al servidor. Un administrador lo restablece con “Vincular carpetas del servidor” en Configuración -> Usuarios, o alguien que tenga ese permiso guarda el compose de nuevo."
 }
