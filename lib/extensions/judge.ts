@@ -405,7 +405,9 @@ export function functionPermissionProblem(
   )
     return "the person lacks the function's permission";
   // A capability a role can hold on part of the team passes only team-wide: never matched to a resource (2026-12-20).
+  // `view` is the exception: being a member is enough (extension-permissions.md).
   if (
+    permission !== "view" &&
     (NODE_GRANTABLE_CAPABILITIES as string[]).includes(permission) &&
     !person.wholeTeam
   )
