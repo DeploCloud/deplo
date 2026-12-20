@@ -37,7 +37,13 @@ import { nowIso } from "../ids";
 import { packDepx } from "./depx-test-helpers";
 import { install } from "./host/host-test-helpers";
 import type { Capability } from "../types/identity";
-import { ExtensionForbidden, judge, judgeClick, openRun } from "./judge";
+import {
+  ExtensionForbidden,
+  functionPermissionProblem,
+  judge,
+  judgeClick,
+  openRun,
+} from "./judge";
 
 const DEV = "user_dev";
 const VIEWER = "user_viewer";
@@ -66,6 +72,7 @@ const depx = () =>
       "rch.project": { permission: PROJ, resource: { project: "projectId" } },
       "rch.bare": BARE,
       "rch.deploy": "deploy_apps",
+      "rch.view": "view",
     },
   });
 
@@ -211,6 +218,30 @@ test("a function guarded by a project-scoped capability passes only a team-wide 
       "deny",
       "the person's role reaches only part of the team",
     ],
+  );
+});
+
+test("a function guarded by view passes every member, a limited role included", async () => {
+  await limitDev(["view", "deploy_apps"]);
+  assert.equal(await reason(DEV, "rch.view", {}), null);
+  assert.equal(
+    await reason(DEV, "rch.deploy", {}),
+    "the person's role reaches only part of the team",
+  );
+  // The sidebar asks the same question with no resource: a view-guarded page shows to a limited role.
+  const limited = {
+    capabilities: ["view", "deploy_apps"] as Capability[],
+    extensionPermissions: [],
+    wholeTeam: false,
+    instanceAdmin: false,
+  };
+  assert.equal(
+    functionPermissionProblem({ permission: "view" }, limited, {}),
+    null,
+  );
+  assert.equal(
+    functionPermissionProblem({ permission: "deploy_apps" }, limited, {}),
+    "the person's role reaches only part of the team",
   );
 });
 
