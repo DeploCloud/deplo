@@ -54,6 +54,8 @@ test("a file whose bytes are not its type is refused by content", () => {
     ["static/x.json", bytes([0xff, 0xfe])],
     ["static/x.svg", bytes("<html><svg/></html>")],
     ["static/x.svg", bytes("<script>alert(1)</script>")],
+    ["static/x.svg", bytes("<!-- never closed <svg/>")],
+    ["static/x.svg", bytes("<!--".repeat(20_000))],
   ] as const)
     assert.equal(check({ [path]: body })?.problem, "content", path);
 });

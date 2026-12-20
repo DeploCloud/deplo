@@ -21,9 +21,25 @@ function text(b: Uint8Array): string | null {
   }
 }
 
-// The root element after any XML declaration, comments and doctype.
-const SVG_ROOT =
-  /^\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*|<!DOCTYPE[^>]*>\s*)*<svg[\s>/]/i;
+// The root element after any XML declaration, comments and doctype; a scan, not a regex, so it stays linear.
+function svgRoot(s: string): boolean {
+  let i = 0;
+  for (;;) {
+    while (i < s.length && /\s/.test(s[i])) i++;
+    const close = s.startsWith("<?", i)
+      ? "?>"
+      : s.startsWith("<!--", i)
+        ? "-->"
+        : s.slice(i, i + 9).toUpperCase() === "<!DOCTYPE"
+          ? ">"
+          : null;
+    if (!close) break;
+    const end = s.indexOf(close, i + 2);
+    if (end < 0) return false;
+    i = end + close.length;
+  }
+  return /^<svg[\s>/]/i.test(s.slice(i, i + 5));
+}
 
 const CONTENT: Record<string, (b: Uint8Array) => boolean> = {
   png: (b) => startsWith(b, [0x89, ...ascii("PNG\r\n"), 0x1a, 0x0a]),
@@ -31,7 +47,7 @@ const CONTENT: Record<string, (b: Uint8Array) => boolean> = {
   jpeg: (b) => startsWith(b, [0xff, 0xd8, 0xff]),
   webp: (b) => startsWith(b, ascii("RIFF")) && startsWith(b, ascii("WEBP"), 8),
   woff2: (b) => startsWith(b, ascii("wOF2")),
-  svg: (b) => SVG_ROOT.test(text(b)?.replace(/^\uFEFF/, "") ?? ""),
+  svg: (b) => svgRoot(text(b)?.replace(/^\uFEFF/, "") ?? ""),
   json: (b) => {
     const s = text(b);
     if (s === null) return false;
