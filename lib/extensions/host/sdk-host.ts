@@ -208,6 +208,7 @@ export async function hostCall(
       field(input, "databaseId") ??
       field(input, "id") ??
       field(input, "projectId") ??
+      field(input, "deploymentId") ??
       field(input, "url") ??
       undefined;
     const results: unknown[] = [];

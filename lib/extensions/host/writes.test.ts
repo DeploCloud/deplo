@@ -247,12 +247,14 @@ test("a person without the function's capability is FORBIDDEN, with a decision r
   );
 });
 
-test("the badge carries one capability: deleting a folder's apps with it is FORBIDDEN", async () => {
+test("a folder or project delete takes no deleteApps: an app goes through apps.delete", async () => {
   const f = await call("folders.create", { name: "Holds an app" });
   const id = (f.value as { id: string }).id;
   await db.update(apps).set({ folderId: id }).where(eq(apps.id, APP_A));
   const r = await call("folders.delete", { id, deleteApps: true });
-  assert.deepEqual([r.ok, r.code], [false, "FORBIDDEN"]);
+  assert.deepEqual([r.ok, r.code], [false, "BAD_INPUT"]);
+  const p = await call("projects.delete", { id: "prc_x", deleteApps: true });
+  assert.equal(p.code, "BAD_INPUT");
   assert.equal(
     (await db.select().from(apps).where(eq(apps.id, APP_A))).length,
     1,
