@@ -1,0 +1,2 @@
+ALTER TABLE "extension_runs" ALTER COLUMN "installation_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "extension_runs" ADD CONSTRAINT "extension_runs_installation_check" CHECK ("extension_runs"."installation_id" IS NOT NULL OR ("extension_runs"."trigger" = 'install' AND "extension_runs"."team_id" IS NULL AND "extension_runs"."triggered_by_user" IS NULL));

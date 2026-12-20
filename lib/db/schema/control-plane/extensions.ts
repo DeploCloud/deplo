@@ -55,9 +55,10 @@ export const extensionRuns = pgTable(
   "extension_runs",
   {
     id: text("id").primaryKey(),
-    installationId: text("installation_id")
-      .notNull()
-      .references(() => extensionInstallations.id),
+    // NULL only for Deplo dropping data no installation is on record for.
+    installationId: text("installation_id").references(
+      () => extensionInstallations.id,
+    ),
     // NULL: an instance trigger, seen only by an instance admin.
     teamId: text("team_id"),
     triggeredByUser: text("triggered_by_user"),
@@ -76,6 +77,10 @@ export const extensionRuns = pgTable(
     check(
       "extension_runs_trigger_check",
       sql`${t.trigger} IN ('ui', 'cron', 'event', 'webhook', 'install')`,
+    ),
+    check(
+      "extension_runs_installation_check",
+      sql`${t.installationId} IS NOT NULL OR (${t.trigger} = 'install' AND ${t.teamId} IS NULL AND ${t.triggeredByUser} IS NULL)`,
     ),
     check(
       "extension_runs_failure_check",

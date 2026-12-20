@@ -20,6 +20,7 @@ import { newId, nowIso } from "../ids";
 import {
   memberExtensionGrants,
   memberHoldsTeamWide,
+  isInstanceAdmin,
   memberReachesResource,
   membershipFor,
   storedInstanceAdmin,
@@ -38,7 +39,8 @@ export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
 /** One trigger: a click runs for its person, anything else runs as the extension alone. */
 export interface Run {
   id: string;
-  installationId: string;
+  // Null only on Deplo's own drop of data no installation is on record for.
+  installationId: string | null;
   teamId: string | null;
   userId: string | null;
   fn: string | null;
@@ -78,7 +80,7 @@ declare const issuedByJudge: unique symbol;
 
 export type Decision = Readonly<{
   slug: string;
-  installationId: string;
+  installationId: string | null;
   teamId: string | null;
   userId: string | null;
   capability: Capability | null;
@@ -93,7 +95,7 @@ const issue = (fields: Omit<Decision, typeof issuedByJudge>): Decision => {
 
 /** Opens the group every decision of one trigger lands in; no row, no run. */
 export async function openRun(input: {
-  installationId: string;
+  installationId: string | null;
   trigger: Trigger;
   teamId: string | null;
   // The clicked function on a "ui" run, else the name the extension gives its work.
@@ -105,6 +107,8 @@ export async function openRun(input: {
     throw new Error("Only a click runs for a person.");
   if (input.trigger === "ui" && input.teamId === null)
     throw new Error("A click happens in a team.");
+  if (input.installationId === null && input.trigger !== "install")
+    throw new Error("Only Deplo runs with no installation.");
   const id = newId("extrun");
   await getDb().insert(extensionRuns).values({
     id,
@@ -130,13 +134,16 @@ export const STORAGE_DROP = "storage.drop";
 const DEPLO_STORAGE: readonly string[] = [STORAGE_SCHEMA, STORAGE_DROP];
 // A worker never gets one: only the run Deplo opened for that one action.
 const deploRuns = new WeakMap<Run, string>();
+// The slug of a run with no installation behind it: its data is all that is left.
+const orphanSlugs = new WeakMap<Run, string>();
 
 async function judgeDeploStorage(
-  installationId: string,
+  installationId: string | null,
   action: string,
   mainAction: string,
   target: string,
   check?: () => Promise<Refusal | null>,
+  slug?: string,
 ): Promise<Decision> {
   const run = await openRun({
     installationId,
@@ -145,6 +152,7 @@ async function judgeDeploStorage(
     mainAction,
   });
   deploRuns.set(run, action);
+  if (slug) orphanSlugs.set(run, slug);
   return judge(run, { action, teamId: null, target }, check);
 }
 
@@ -169,6 +177,21 @@ export function judgeStorageDrop(
   target: string,
 ): Promise<Decision> {
   return judgeDeploStorage(installationId, STORAGE_DROP, "uninstall", target);
+}
+
+/** Judges deleting data no installation is on record for, in an instance run of its own; only an instance admin asks it. */
+export function judgeOrphanStorageDrop(
+  slug: string,
+  target: string,
+): Promise<Decision> {
+  return judgeDeploStorage(
+    null,
+    STORAGE_DROP,
+    "uninstall",
+    target,
+    undefined,
+    slug,
+  );
 }
 
 // The resource a click's input names, when its function's permission says which field holds it.
@@ -196,7 +219,7 @@ export async function judgeClick(run: Run, input?: unknown): Promise<void> {
       manifest: extensionInstallations.manifest,
     })
     .from(extensionInstallations)
-    .where(eq(extensionInstallations.id, run.installationId))
+    .where(eq(extensionInstallations.id, run.installationId ?? ""))
     .limit(1);
   const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
   const action = actionOf(manifest, run);
@@ -247,7 +270,7 @@ export async function judge(
       manifest: extensionInstallations.manifest,
     })
     .from(extensionInstallations)
-    .where(eq(extensionInstallations.id, run.installationId))
+    .where(eq(extensionInstallations.id, run.installationId ?? ""))
     .limit(1);
   const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
   const capability = isExtensionAction(request.action)
@@ -260,10 +283,13 @@ export async function judge(
   const live =
     installation?.status === "active" ||
     (installation?.status === "removed" && request.action === STORAGE_DROP);
-  const reason = !live
-    ? "the installation is not active"
-    : (actionProblem(run, manifest, request) ??
-      (await personProblem(run, action, request.teamId, manifest)));
+  const reason =
+    run.installationId === null
+      ? await orphanProblem(run, request.action)
+      : !live
+        ? "the installation is not active"
+        : (actionProblem(run, manifest, request) ??
+          (await personProblem(run, action, request.teamId, manifest)));
   const refused = !reason && check ? await check() : null;
 
   await getDb()
@@ -283,12 +309,22 @@ export async function judge(
   if (reason) throw new ExtensionForbidden();
   if (refused) throw new ExtensionRefused(refused.code, refused.message);
   return issue({
-    slug: installation!.slug,
+    slug: installation?.slug ?? orphanSlugs.get(run)!,
     installationId: run.installationId,
     teamId: request.teamId,
     userId: run.userId,
     capability: capability === INSTANCE ? null : capability,
   });
+}
+
+// A run with no installation drops one schema, opened by Deplo for an instance admin, and does nothing else.
+async function orphanProblem(run: Run, action: string): Promise<string | null> {
+  return action === STORAGE_DROP &&
+    deploRuns.get(run) === action &&
+    orphanSlugs.has(run) &&
+    (await isInstanceAdmin())
+    ? null
+    : "a run with no installation only drops data for an instance admin";
 }
 
 // Filter 1, the extension catalog. Filter 2, enabled teams, passes every team in v1.
@@ -422,7 +458,11 @@ async function personProblem(
 /** The Executor: runs a Deplo action under the badge of one Decision, once. */
 export function execute<T>(decision: Decision, fn: () => T): T {
   if (!issued.delete(decision)) throw new ExtensionForbidden();
-  if (decision.capability === null || decision.teamId === null)
+  if (
+    decision.capability === null ||
+    decision.teamId === null ||
+    decision.installationId === null
+  )
     throw new Error("This decision allows no Deplo action.");
   return runWithIdentity(
     {

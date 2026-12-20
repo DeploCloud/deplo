@@ -149,8 +149,9 @@ export async function hostCall(
           p.error.issues[0]?.message ?? "The input does not match.",
         );
       parsed = p.data as Record<string, unknown>;
+      // A worker's run always has its installation: only Deplo's own drop runs without one.
       return storage
-        ? storageRefusal(ctx.run.installationId, storage, parsed)
+        ? storageRefusal(ctx.run.installationId!, storage, parsed)
         : null;
     })());
 

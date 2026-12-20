@@ -22,6 +22,7 @@ import {
   execute,
   executeOwn,
   judge,
+  judgeOrphanStorageDrop,
   judgeStorageDrop,
   judgeStorageSchema,
   openRun,
@@ -310,6 +311,55 @@ test("a removed installation lets only Deplo drop its data through", async () =>
       [STORAGE_SCHEMA, "deny", "the installation is not active"],
       [STORAGE_DROP, "deny", "only Deplo changes the storage"],
       ["apps.read", "deny", "the installation is not active"],
+    ],
+  );
+});
+
+test("a run with no installation drops data for an instance admin, and nothing else", async () => {
+  const as = <T>(userId: string, fn: () => Promise<T>) =>
+    runWithIdentity({ userId, teamId: TEAM_A }, fn);
+  const d = await as(USER_1, () => judgeOrphanStorageDrop("gone", "ext_gone"));
+  assert.equal(
+    executeOwn(d, (slug) => slug),
+    "gone",
+  );
+  await assert.rejects(
+    as(VIEWER, () => judgeOrphanStorageDrop("gone", "ext_gone")),
+    forbidden,
+  );
+  const orphan = () =>
+    openRun({
+      installationId: null,
+      trigger: "install",
+      teamId: null,
+      mainAction: "uninstall",
+    });
+  for (const action of [STORAGE_DROP, STORAGE_SCHEMA, "apps.read"])
+    await assert.rejects(
+      as(USER_1, async () =>
+        judge(await orphan(), { action, teamId: null, target: "ext_gone" }),
+      ),
+      forbidden,
+    );
+  await assert.rejects(
+    openRun({
+      installationId: null,
+      trigger: "cron",
+      teamId: null,
+      mainAction: "uninstall",
+    }),
+    /Only Deplo runs with no installation/,
+  );
+  const why =
+    "a run with no installation only drops data for an instance admin";
+  assert.deepEqual(
+    (await decisions()).map((r) => [r.action, r.decision, r.reason]),
+    [
+      [STORAGE_DROP, "allow", null],
+      [STORAGE_DROP, "deny", why],
+      [STORAGE_DROP, "deny", why],
+      [STORAGE_SCHEMA, "deny", why],
+      ["apps.read", "deny", why],
     ],
   );
 });

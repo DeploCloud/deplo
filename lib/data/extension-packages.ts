@@ -41,10 +41,7 @@ import {
   judgeStorageDrop,
   judgeStorageSchema,
 } from "../extensions/judge";
-import { and, eq, ne } from "drizzle-orm";
-
 import { getDb } from "../db/client";
-import { extensionInstallations } from "../db/schema/control-plane/extensions";
 import { activityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
 import { newId } from "../ids";
@@ -145,30 +142,11 @@ const usesStorage = (m: Manifest, declared: DbSchema | null) =>
   declared !== null ||
   m.permissions.some((p) => p === "storage.read" || p === "storage.write");
 
-// Data with no installation on record can't be deleted from the card: an admin removes it on the server.
-async function storageRefused(
-  m: Manifest,
-  changes: string[],
-  except: string | null = null,
-  db: Pick<ReturnType<typeof getDb>, "select"> = getDb(),
-): Promise<UserError> {
-  const [earlier] = await db
-    .select({ id: extensionInstallations.id })
-    .from(extensionInstallations)
-    .where(
-      and(
-        eq(extensionInstallations.slug, m.slug),
-        except ? ne(extensionInstallations.id, except) : undefined,
-      ),
-    )
-    .limit(1);
-  return userError(
-    earlier
-      ? "instance.extensions.storageChanged"
-      : "instance.extensions.storageOrphaned",
-    { name: m.name, changes: changes.join("; ") },
-  );
-}
+const storageRefused = (m: Manifest, changes: string[]): UserError =>
+  userError("instance.extensions.storageChanged", {
+    name: m.name,
+    changes: changes.join("; "),
+  });
 
 // The Judge logs the DDL before it runs, and refuses it when it would drop or change kept data.
 async function judgeDdl(
@@ -190,7 +168,7 @@ async function judgeDdl(
         : null;
     });
   } catch (e) {
-    throw changes.length ? await storageRefused(m, changes, installationId) : e;
+    throw changes.length ? storageRefused(m, changes) : e;
   }
 }
 
@@ -241,7 +219,7 @@ export async function stageExtensionPackage(
     return {
       ok: false,
       check: "manifest",
-      message: (await storageRefused(m, changes)).localized,
+      message: storageRefused(m, changes).localized,
     };
   const stagedId = newId("stg");
   const dir = join(stagedRoot(), stagedId);
@@ -333,7 +311,7 @@ export async function installExtension(
             applyStorage(tx, storageSchema(slug), declared),
           )
         : await storageChanges(tx, schema, declared);
-      if (changes.length) throw await storageRefused(m, changes, row.id, tx);
+      if (changes.length) throw storageRefused(m, changes);
       await grantExtensionDefaults(tx, m);
     });
   } catch (e) {

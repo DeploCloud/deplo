@@ -6,7 +6,11 @@ import { desc, sql } from "drizzle-orm";
 import { getCurrentUser } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { extensionInstallations } from "../../db/schema/control-plane/extensions";
-import { executeOwn, judgeStorageDrop } from "../../extensions/judge";
+import {
+  executeOwn,
+  judgeOrphanStorageDrop,
+  judgeStorageDrop,
+} from "../../extensions/judge";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { requireInstanceAdmin } from "../../membership";
@@ -111,12 +115,9 @@ export async function deleteRemovedExtensionData(slug: string): Promise<void> {
     ? (await removedData()).find((d) => d.slug === slug)
     : undefined;
   if (!found) throw userError("instance.extensions.dataNotFound");
-  // No installation row, no run to log the decision in: the data stays.
-  if (!found.installationId)
-    throw userError("instance.extensions.dataNoInstallation");
-  const decision = await judgeStorageDrop(
-    found.installationId,
-    storageSchema(slug),
-  );
+  // With no installation on record, the decision gets an instance run of its own.
+  const decision = found.installationId
+    ? await judgeStorageDrop(found.installationId, storageSchema(slug))
+    : await judgeOrphanStorageDrop(slug, storageSchema(slug));
   await executeOwn(decision, (s) => dropStorage(s, found.name));
 }
