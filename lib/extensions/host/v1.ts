@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { AppStatus } from "../../types/app";
 import type { DatabaseStatus } from "../../types/database";
 import type { DeploymentStatus } from "../../types/deployment";
-import type { DomainStatus } from "../../types/domain";
+import type { Domain, DomainStatus } from "../../types/domain";
 import type { ExtensionAction } from "../catalog";
 
 // The v1 read contract: one input schema per action, outputs below. See extension-sdk.md §4.
@@ -174,7 +174,21 @@ export interface V1Domain {
   createdAt: string;
 }
 
+export const v1Domain = (d: Domain, teamId: string): V1Domain => ({
+  id: d.id,
+  teamId,
+  appId: d.appId,
+  name: d.name,
+  status: v1DomainStatus(d.status),
+  primary: d.primary,
+  https: d.ssl,
+  redirectTo: d.redirectTo,
+  pathPrefix: d.pathPrefix ?? null,
+  createdAt: d.createdAt,
+});
+
 export interface V1EnvVar {
+  id: string;
   key: string;
   // Null for a secret: an extension never reads one through this action.
   value: string | null;
