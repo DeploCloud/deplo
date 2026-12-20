@@ -25,33 +25,34 @@ export function FeaturedGallery({
   placement: OverviewPlacement | null;
 }) {
   const t = useTranslations("templates");
-  const { active, go, edges, scroller } = useCarousel();
+  const { viewport, edges, ...carousel } = useCarousel({ autoplay: true });
   const many = features.length > 1;
 
   return (
     <section aria-label={t("featured")} className="space-y-4">
       <div
-        {...scroller}
+        ref={viewport}
         style={fadeMask(0, edges.right)}
-        className="-ms-4 scrollbar-none flex snap-x snap-mandatory overflow-x-auto"
+        className="-ms-4 overflow-hidden"
       >
-        {features.map((f) => (
-          <div
-            key={f.template.slug}
-            className={cn(
-              "w-full shrink-0 snap-start ps-4",
-              many && "w-[90%] md:w-[88%] xl:w-[80%]",
-            )}
-          >
-            <FeaturedBanner {...f} placement={placement} />
-          </div>
-        ))}
+        <div className="flex touch-pan-y touch-pinch-zoom">
+          {features.map((f) => (
+            <div
+              key={f.template.slug}
+              className={cn(
+                "w-full shrink-0 ps-4",
+                many && "w-[90%] md:w-[88%] xl:w-[80%]",
+              )}
+            >
+              <FeaturedBanner {...f} placement={placement} />
+            </div>
+          ))}
+        </div>
       </div>
       {many && (
         <CarouselControls
           labels={features.map((f) => f.template.name)}
-          active={active}
-          go={go}
+          {...carousel}
         />
       )}
     </section>

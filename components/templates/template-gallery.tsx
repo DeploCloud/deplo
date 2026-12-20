@@ -20,8 +20,9 @@ export function TemplateGallery({
 }) {
   const t = useTranslations("templates.gallery");
   const [open, setOpen] = React.useState<number | null>(null);
-  const { active, go, edges, scroller } = useCarousel();
-  const bleed = useBleed(scroller.ref);
+  const { viewport, edges, ...carousel } = useCarousel();
+  const column = React.useRef<HTMLElement>(null);
+  const bleed = useBleed(column);
   const alt = (i: number) => t("alt", { name, n: i + 1 });
   // The focus moves with the shown screenshot, so the arrow keys never leave a ring behind.
   const show = (i: number, dialog: HTMLElement) => {
@@ -30,48 +31,45 @@ export function TemplateGallery({
   };
 
   return (
-    <section aria-label={t("title")} className="space-y-4">
+    <section ref={column} aria-label={t("title")} className="space-y-4">
       <div
-        {...scroller}
+        ref={viewport}
         style={{
           ...fadeMask(Math.min(edges.left, bleed.left), edges.right),
           marginLeft: -bleed.left,
           paddingLeft: bleed.left,
-          scrollPaddingLeft: bleed.left,
           marginRight: -bleed.right,
           paddingRight: Math.max(0, bleed.right - GAP),
         }}
-        className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto py-1"
+        className="overflow-hidden py-1"
       >
-        {images.map((src, i) => (
-          <div
-            key={src}
-            className="shrink-0 snap-start"
-            style={{ paddingInlineEnd: GAP }}
-          >
-            <button
-              type="button"
-              onClick={() => setOpen(i)}
-              className="block w-[80vw] cursor-zoom-in overflow-hidden rounded-3xl border border-border sm:w-lg lg:w-2xl"
+        <div className="flex touch-pan-y touch-pinch-zoom">
+          {images.map((src, i) => (
+            <div
+              key={src}
+              className="shrink-0"
+              style={{ paddingInlineEnd: GAP }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={src}
-                alt={alt(i)}
-                loading="lazy"
-                draggable={false}
-                className="aspect-16/10 w-full object-cover select-none"
-              />
-            </button>
-          </div>
-        ))}
+              <button
+                type="button"
+                onClick={() => setOpen(i)}
+                className="block w-[80vw] cursor-zoom-in overflow-hidden rounded-3xl border border-border sm:w-lg lg:w-2xl"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={src}
+                  alt={alt(i)}
+                  loading="lazy"
+                  draggable={false}
+                  className="aspect-16/10 w-full object-cover select-none"
+                />
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
       {images.length > 1 && (
-        <CarouselControls
-          labels={images.map((_, i) => alt(i))}
-          active={active}
-          go={go}
-        />
+        <CarouselControls labels={images.map((_, i) => alt(i))} {...carousel} />
       )}
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
@@ -145,7 +143,7 @@ export function TemplateGallery({
 function useBleed(ref: React.RefObject<HTMLElement | null>) {
   const [bleed, setBleed] = React.useState({ left: 0, right: 0 });
   React.useEffect(() => {
-    const column = ref.current?.parentElement;
+    const column = ref.current;
     const page = column?.closest("main");
     if (!column || !page) return;
     const measure = () => {

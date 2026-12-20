@@ -2,102 +2,98 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 import { ArrowButton } from "@/components/ui/arrow-button";
-import { useDragScroll } from "@/components/ui/drag-scroll";
-import { useEdgeFade } from "@/components/ui/scroll-fade";
+import { edgeFade } from "@/components/ui/scroll-fade";
 import { cn } from "@/lib/utils";
 
-/** A row of equal slides that snaps one at a time: swipe it, scroll it or drag it with the mouse. */
-export function useCarousel() {
-  const { ref, edges, onScroll } = useEdgeFade();
-  const [active, setActive] = React.useState(0);
-  const settling = React.useRef<AbortController>(null);
+// Paused while the pointer or the focus is on a slide, and again after a swipe.
+const AUTOPLAY = {
+  delay: 6000,
+  stopOnInteraction: false,
+  stopOnMouseEnter: true,
+};
+
+/**
+ * A row of slides that snaps one at a time: swipe it or drag it with the mouse.
+ * `viewport` is the ref for the frame, whose first child is the row; `autoplay` moves it on its own.
+ */
+export function useCarousel({ autoplay = false } = {}) {
+  const still = useReducedMotion();
+  const [viewport, api] = useEmblaCarousel(
+    { align: "start" },
+    autoplay && !still ? [Autoplay(AUTOPLAY)] : [],
+  );
+  const [at, setAt] = React.useState<{ active: number; snaps?: number }>({
+    active: 0,
+  });
+  const [edges, setEdges] = React.useState({ left: 0, right: 0 });
+
+  React.useEffect(() => {
+    if (!api) return;
+    const select = () =>
+      setAt({
+        active: api.selectedScrollSnap(),
+        snaps: api.scrollSnapList().length,
+      });
+    // The row moves instead of scrolling, so how far it travelled stands in for the scroll.
+    const scroll = () => {
+      const { limit, location } = api.internalEngine();
+      const next = edgeFade({
+        scrollLeft: limit.max - location.get(),
+        clientWidth: 0,
+        scrollWidth: limit.length,
+      });
+      setEdges((prev) =>
+        prev.left === next.left && prev.right === next.right ? prev : next,
+      );
+    };
+    select();
+    scroll();
+    api
+      .on("select", select)
+      .on("reInit", select)
+      .on("scroll", scroll)
+      .on("reInit", scroll);
+    return () => {
+      api
+        .off("select", select)
+        .off("reInit", select)
+        .off("scroll", scroll)
+        .off("reInit", scroll);
+    };
+  }, [api]);
 
   const go = React.useCallback(
     (i: number) => {
-      const el = ref.current;
-      const slide = el?.children[i] as HTMLElement | undefined;
-      const first = el?.children[0] as HTMLElement | undefined;
-      if (el && slide && first)
-        el.scrollTo({
-          left: slide.offsetLeft - first.offsetLeft,
-          behavior: "smooth",
-        });
+      api?.scrollTo(i);
+      // A step the reader took restarts the wait, so the next slide never follows at once.
+      api?.plugins().autoplay?.reset();
     },
-    [ref],
+    [api],
   );
 
-  const track = () => {
-    onScroll();
-    const el = ref.current;
-    const first = el?.children[0] as HTMLElement | undefined;
-    if (!el || !first) return;
-    const last = el.children.length - 1;
-    // The last slides may never reach the start, so the end of the row is the last one.
-    const end = el.scrollLeft >= el.scrollWidth - el.clientWidth - 1;
-    const i = Math.round(el.scrollLeft / first.offsetWidth);
-    setActive(end ? last : Math.min(last, i));
-  };
-
-  // Snapping would fight the mouse, so it pauses until the row has settled on a slide.
-  const drag = useDragScroll(
-    React.useMemo(
-      () => ({
-        start() {
-          settling.current?.abort();
-          if (ref.current) ref.current.style.scrollSnapType = "none";
-        },
-        end(dx: number) {
-          const el = ref.current;
-          const first = el?.children[0] as HTMLElement | undefined;
-          if (!el || !first) return;
-          const at = el.scrollLeft / first.offsetWidth;
-          const i = dx < 0 ? Math.ceil(at - 0.15) : Math.floor(at + 0.15);
-          go(Math.max(0, Math.min(el.children.length - 1, i)));
-          const done = new AbortController();
-          settling.current = done;
-          const resume = () => {
-            done.abort();
-            el.style.scrollSnapType = "";
-          };
-          el.addEventListener("scrollend", resume, { signal: done.signal });
-          const timer = setTimeout(resume, 800);
-          done.signal.addEventListener("abort", () => clearTimeout(timer));
-        },
-      }),
-      [ref, go],
-    ),
-  );
-
-  return {
-    active,
-    go,
-    edges,
-    scroller: {
-      ref,
-      onScroll: track,
-      onDragStart: (e: React.DragEvent) => e.preventDefault(),
-      ...drag,
-    },
-  };
+  return { viewport, edges, ...at, go };
 }
 
 /** Dots that say which slide is showing, and arrows that step to the next one. */
 export function CarouselControls({
   labels,
   active,
+  snaps,
   go,
 }: {
   labels: string[];
-  active: number;
-  go: (i: number) => void;
-}) {
+} & Pick<ReturnType<typeof useCarousel>, "active" | "snaps" | "go">) {
   const t = useTranslations("templates");
+  // Slides at the end that can never reach the start share the last stop.
+  const stops = labels.slice(0, snaps);
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex h-10 items-center rounded-full bg-secondary px-2.5">
-        {labels.map((label, i) => (
+        {stops.map((label, i) => (
           <button
             key={label}
             type="button"
@@ -127,7 +123,7 @@ export function CarouselControls({
         />
         <ArrowButton
           direction={1}
-          disabled={active === labels.length - 1}
+          disabled={active >= stops.length - 1}
           onClick={() => go(active + 1)}
           aria-label={t("scrollRight")}
         />
