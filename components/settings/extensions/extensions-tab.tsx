@@ -23,6 +23,7 @@ import {
 } from "./extension-list";
 import { InstallDialog } from "./install-dialog";
 import { RemovedDataCard } from "./removed-data";
+import { UpdateDialog } from "./update-dialog";
 import { UninstallDataChoice } from "./uninstall-choice";
 
 const FIELDS = `id slug name version description author { name url } verified status installedAt worker { state lastError lastErrorAt pausedUntil } dataBytes`;
@@ -179,6 +180,19 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
         onInstall={async (p) => {
           const res = await gqlAction(
             `mutation InstallExtension($stagedId: String!) { installExtension(stagedId: $stagedId) { id } }`,
+            { stagedId: p.stagedId },
+          );
+          if (res.ok) await load();
+          return res;
+        }}
+      />
+
+      <UpdateDialog
+        staged={staged}
+        onClose={() => setStaged(null)}
+        onUpdate={async (p) => {
+          const res = await gqlAction(
+            `mutation UpdateExtension($stagedId: String!) { updateExtension(stagedId: $stagedId) { id } }`,
             { stagedId: p.stagedId },
           );
           if (res.ok) await load();

@@ -398,7 +398,8 @@ test("the same slug and version installs once", async () => {
   assert.equal(res.status, 409);
   assert.deepEqual(await res.json(), {
     check: "manifest",
-    message: "Debug is already installed: uninstall it first.",
+    message:
+      "Debug 1.0.0 is installed, and 1.0.0 is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
   });
   // Staged before the first install, a second copy is still refused when installed.
   const first = await stage(packDepx({ slug: "twice" }));

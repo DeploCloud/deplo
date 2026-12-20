@@ -427,6 +427,31 @@ export async function grantExtensionDefaults(
   });
 }
 
+/** An update gives defaults only to new function permissions, keeps the admin's settings for the rest and drops removed ones. */
+export async function updateExtensionGrants(
+  tx: DbTx,
+  installed: Manifest,
+  next: Manifest,
+): Promise<void> {
+  const was = new Set(assignable(installed).map((u) => u.name));
+  const kept = new Set(assignable(next).map((u) => u.name));
+  const gone = [...was].filter((n) => !kept.has(n));
+  if (gone.length)
+    await tx
+      .delete(teamRoleCapabilitiesTable)
+      .where(inArray(teamRoleCapabilitiesTable.capability, gone));
+  await grantExtensionDefaults(tx, {
+    ...next,
+    user_permissions: assignable(next).filter((u) => !was.has(u.name)),
+  });
+  // Every holder is read again against the new manifest: removed names and a narrower reach drop out.
+  const holders = await tx
+    .selectDistinct({ id: membershipCapabilitiesTable.membershipId })
+    .from(membershipCapabilitiesTable)
+    .where(like(membershipCapabilitiesTable.capability, `ext.${next.slug}.%`));
+  await syncExtensionGrants(tx, { membershipIds: holders.map((h) => h.id) });
+}
+
 /** Uninstalling takes the extension's function permissions out of every role and member; a reinstall starts from its defaults. */
 export async function revokeExtensionPermissions(slug: string): Promise<void> {
   const prefix = `ext.${slug}.%`;

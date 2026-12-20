@@ -78,7 +78,9 @@
     "notFound": "Installation der Erweiterung nicht gefunden",
     "notStaged": "Der Upload ist abgelaufen oder wurde schon installiert. Lade das Paket noch einmal hoch.",
     "storageChanged": "{name} hat Daten aus einer früheren Installation, die diese Version löschen oder ändern würde: {changes}. Lösche sie unter Daten entfernter Erweiterungen, um diese Version zu installieren.",
-    "dataNotFound": "Diese Daten wurden schon gelöscht oder gehören zu einer installierten Erweiterung."
+    "dataNotFound": "Diese Daten wurden schon gelöscht oder gehören zu einer installierten Erweiterung.",
+    "notNewer": "{name} {installed} ist installiert, und {version} ist nicht neuer. Um zu einer früheren Version zurückzukehren, deinstalliere sie zuerst: Ihre Daten bleiben erhalten.",
+    "updateStorageChanged": "{name} {version} würde Daten löschen oder ändern, die die installierte Version speichert: {changes}. Ein Update kann nur Daten hinzufügen."
   },
   "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein."
 }

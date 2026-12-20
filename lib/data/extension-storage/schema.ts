@@ -5,6 +5,7 @@ import {
   DB_NAME,
   type DbColumn,
   type DbSchema,
+  type DbSchemaDiff,
   type DbTable,
   diffDbSchema,
 } from "@deplocloud/sdk/manifest";
@@ -180,14 +181,22 @@ function normalized(s: DbSchema | null): DbSchema | null {
   return { tables };
 }
 
+/** What installing `declared` over the data kept in `schema` adds, and in `errors` what it would drop or change. */
+export async function storageDiff(
+  exec: Exec,
+  schema: string,
+  declared: DbSchema | null,
+): Promise<DbSchemaDiff> {
+  return diffDbSchema(await liveDbSchema(exec, schema), normalized(declared));
+}
+
 /** What installing `declared` over the data kept in `schema` would drop or change; empty when it only adds. */
 export async function storageChanges(
   exec: Exec,
   schema: string,
   declared: DbSchema | null,
 ): Promise<string[]> {
-  return diffDbSchema(await liveDbSchema(exec, schema), normalized(declared))
-    .errors;
+  return (await storageDiff(exec, schema, declared)).errors;
 }
 
 /** Creates or extends `schema` to `declared` plus Deplo's `kv`; touches nothing and returns the changes when it would not only add. */

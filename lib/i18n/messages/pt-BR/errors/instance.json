@@ -78,7 +78,9 @@
     "notFound": "Instalação da extensão não encontrada",
     "notStaged": "O envio expirou ou já foi instalado. Envie o pacote de novo.",
     "storageChanged": "{name} tem dados de uma instalação anterior que esta versão excluiria ou mudaria: {changes}. Exclua-os em Dados de extensões removidas para instalar esta versão.",
-    "dataNotFound": "Esses dados já foram excluídos ou pertencem a uma extensão instalada."
+    "dataNotFound": "Esses dados já foram excluídos ou pertencem a uma extensão instalada.",
+    "notNewer": "{name} {installed} está instalada, e a {version} não é mais nova. Para voltar a uma versão anterior, desinstale-a primeiro: os dados dela são mantidos.",
+    "updateStorageChanged": "{name} {version} apagaria ou alteraria dados que a versão instalada guarda: {changes}. Uma atualização só pode adicionar dados."
   },
   "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma."
 }

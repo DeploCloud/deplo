@@ -11,7 +11,8 @@
     "extensionFailed": "L'extension {name} s'est arrêtée sur une erreur : {error}",
     "extensionPaused": "Extension {name} mise en pause après des erreurs répétées",
     "extensionResumed": "Extension {name} réactivée",
-    "extensionDataDeleted": "Données de l'extension {name} supprimées"
+    "extensionDataDeleted": "Données de l'extension {name} supprimées",
+    "extensionUpdated": "A mis à jour l'extension {name} de la {from} à la {version}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domaine déplacé} other {# domaines déplacés}} vers le port {port}",

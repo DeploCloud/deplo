@@ -156,16 +156,17 @@ async function judgeDeploStorage(
   return judge(run, { action, teamId: null, target }, check);
 }
 
-/** Judges an install's DDL in a run of its own, logged before Deplo runs it (architecture §7, §11). */
+/** Judges the DDL of an install or an update in a run of its own, logged before Deplo runs it (architecture §7, §11). */
 export function judgeStorageSchema(
   installationId: string,
   target: string,
   check: () => Promise<Refusal | null>,
+  mainAction: "install" | "update" = "install",
 ): Promise<Decision> {
   return judgeDeploStorage(
     installationId,
     STORAGE_SCHEMA,
-    "install",
+    mainAction,
     target,
     check,
   );
