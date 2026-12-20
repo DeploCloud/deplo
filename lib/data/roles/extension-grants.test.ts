@@ -472,7 +472,7 @@ test("the roles editor lists one group per active extension, only with experimen
     {
       slug: "dbg",
       name: "Dbg",
-      iconUrl: `/api/extensions/${id}/ui/static/icon.svg`,
+      iconUrl: `/api/extensions/${id}/ui/1.0.0/static/icon.svg`,
       permissions: [
         { name: INSPECT, label: "Inspect one app", reach: "resource" },
         // Listed, so the editor can say why nobody is given it.

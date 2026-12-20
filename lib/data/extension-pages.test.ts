@@ -1,6 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -319,7 +319,10 @@ test("the sidebar lists a page only to who may click one of its functions", asyn
   assert.deepEqual(await slugs(USER_1), ["locked", "pages"]);
 
   const [own] = await as(VIEWER, () => listExtensionPages("it"));
-  assert.equal(own.iconUrl, `/api/extensions/${pages}/ui/static/icon.svg`);
+  assert.equal(
+    own.iconUrl,
+    `/api/extensions/${pages}/ui/1.0.0/static/icon.svg`,
+  );
   // Italian where the package has it, English where it does not.
   assert.deepEqual(own.pages, [
     { path: "/", title: "Pagine", href: "/extensions/pages" },
@@ -333,16 +336,23 @@ test("the sidebar lists a page only to who may click one of its functions", asyn
   assert.deepEqual(await slugs(USER_1), []);
 });
 
-const get = (path: string[], id = pages) =>
-  asset(new Request(`https://deplo.test/x`), params({ id, path }));
+const get = (path: string[], id = pages, version = "1.0.0") =>
+  asset(
+    new Request(`https://deplo.test/x`),
+    params({ id, path: path.length ? [version, ...path] : [] }),
+  );
 
 test("every page asset answers under the sandbox CSP", async () => {
   const html = await get([]);
   assert.equal(html.status, 200);
   assert.match(html.headers.get("content-type")!, /^text\/html/);
   const body = await html.text();
-  assert.ok(body.includes(`src="/api/extensions/${pages}/ui/dist/index.mjs"`));
-  assert.ok(body.includes(`href="/api/extensions/${pages}/ui/dist/style.css"`));
+  assert.ok(
+    body.includes(`src="/api/extensions/${pages}/ui/1.0.0/dist/index.mjs"`),
+  );
+  assert.ok(
+    body.includes(`href="/api/extensions/${pages}/ui/1.0.0/dist/style.css"`),
+  );
   for (const [path, type] of [
     [["dist", "index.mjs"], /^text\/javascript/],
     [["dist", "style.css"], /^text\/css/],
@@ -351,6 +361,42 @@ test("every page asset answers under the sandbox CSP", async () => {
     const res = await get([...path]);
     assert.equal(res.status, 200, path.join("/"));
     assert.match(res.headers.get("content-type")!, type);
+    assert.equal(
+      res.headers.get("cache-control"),
+      "public, max-age=31536000, immutable",
+    );
+  }
+  // The wrapper names the current version's files, so it is never kept.
+  assert.equal(html.headers.get("cache-control"), "no-cache");
+  // Another version's URL is never answered with these files.
+  for (const version of ["0.9.0", "1.0.1", "", ".."])
+    assert.equal(
+      (await get(["dist", "index.mjs"], pages, version)).status,
+      404,
+      version,
+    );
+  assert.equal(
+    (
+      await asset(
+        new Request(`https://deplo.test/x`),
+        params({ id: pages, path: ["dist", "index.mjs"] }),
+      )
+    ).status,
+    404,
+  );
+  // Mid-update the files on disk are already the next version's: neither URL gets them.
+  const manifestFile = join(installationDir(pages), "manifest.json");
+  const manifest = readFileSync(manifestFile, "utf8");
+  writeFileSync(manifestFile, manifest.replace('"1.0.0"', '"1.1.0"'));
+  try {
+    for (const version of ["1.0.0", "1.1.0"])
+      assert.equal(
+        (await get(["dist", "index.mjs"], pages, version)).status,
+        404,
+        version,
+      );
+  } finally {
+    writeFileSync(manifestFile, manifest);
   }
   for (const res of [
     html,

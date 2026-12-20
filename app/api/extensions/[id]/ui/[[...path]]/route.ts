@@ -19,7 +19,10 @@ export async function GET(
     headers: {
       "Content-Type": asset.type,
       "Content-Security-Policy": PAGE_CSP,
-      "Cache-Control": "no-cache",
+      // The wrapper names the current version's files; each file's URL carries its version.
+      "Cache-Control": path.length
+        ? "public, max-age=31536000, immutable"
+        : "no-cache",
       "X-Content-Type-Options": "nosniff",
       // A module script from an opaque origin is a CORS request.
       "Access-Control-Allow-Origin": "*",

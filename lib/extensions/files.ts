@@ -16,6 +16,10 @@ const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 export const extensionsDir = () => join(dataDir(), "extensions");
 export const stagedRoot = () => join(extensionsDir(), "staged");
 
+/** Where a packaged file is served: the version in the path lets browsers cache it for good. */
+export const assetUrl = (id: string, version: string, path: string) =>
+  `/api/extensions/${id}/ui/${version}/${path}`;
+
 export function installationDir(id: string): string {
   if (!SAFE_ID.test(id) || id === "staged")
     throw new Error("That extension is named in a way Deplo never writes.");
