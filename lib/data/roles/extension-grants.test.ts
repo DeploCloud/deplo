@@ -632,3 +632,28 @@ test("a Custom member holds their own function permissions, bounded by the actor
   );
   assert.deepEqual(await held(VIEWER), [INSPECT]);
 });
+
+test("adopting a built-in role writes its function permissions with it, or neither", async () => {
+  await install(dbg());
+  await pg.exec(`
+    create function refuse() returns trigger language plpgsql as $$ begin raise exception 'grants down'; end $$;
+    create trigger refuse before insert on membership_capabilities for each row
+      when (new.capability like 'ext.%') execute function refuse();`);
+  try {
+    await assert.rejects(
+      ensureTeamRoles(getDb(), TEAM_B),
+      /insert into "membership_capabilities"/,
+    );
+  } finally {
+    await pg.exec(
+      `drop trigger refuse on membership_capabilities; drop function refuse();`,
+    );
+  }
+  const [b] = await db
+    .select({ roleId: memberships.roleId })
+    .from(memberships)
+    .where(eq(memberships.userId, "user_b"));
+  assert.equal(b.roleId, null);
+  await ensureTeamRoles(getDb(), TEAM_B);
+  assert.deepEqual(await held("user_b"), [INSPECT, REPORT]);
+});
