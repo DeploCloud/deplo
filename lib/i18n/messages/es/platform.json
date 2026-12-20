@@ -560,6 +560,7 @@
       "signature": "Falló la comprobación de firma",
       "manifest": "Falló la comprobación del manifest",
       "static": "Falló la comprobación de los archivos estáticos",
+      "code": "Falló la comprobación del código",
       "conflict": "Ya está instalada",
       "other": "No se pudo subir"
     },

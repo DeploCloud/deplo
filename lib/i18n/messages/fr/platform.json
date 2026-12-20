@@ -560,6 +560,7 @@
       "signature": "Échec de la vérification de signature",
       "manifest": "Échec de la vérification du manifest",
       "static": "Échec de la vérification des fichiers statiques",
+      "code": "Échec de la vérification du code",
       "conflict": "Déjà installée",
       "other": "Échec du téléversement"
     },

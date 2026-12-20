@@ -560,6 +560,7 @@
       "signature": "Controllo firma non superato",
       "manifest": "Controllo manifest non superato",
       "static": "Controllo dei file statici non superato",
+      "code": "Controllo del codice non superato",
       "conflict": "Già installata",
       "other": "Caricamento non riuscito"
     },

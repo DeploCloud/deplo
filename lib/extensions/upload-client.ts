@@ -27,6 +27,7 @@ const CHECKS: readonly string[] = [
   "signature",
   "manifest",
   "static",
+  "code",
 ];
 
 /** Reads the route's error body: `{ check, message }` from a failed check, `{ error }` otherwise. */

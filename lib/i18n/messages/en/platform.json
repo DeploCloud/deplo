@@ -560,6 +560,7 @@
       "signature": "Signature check failed",
       "manifest": "Manifest check failed",
       "static": "Static files check failed",
+      "code": "Code check failed",
       "conflict": "Already installed",
       "other": "Upload failed"
     },
