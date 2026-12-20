@@ -340,8 +340,64 @@ test("an admin deletes the data of a removed extension, and only that", async ()
     (e) =>
       e instanceof UserError && e.key === "instance.extensions.dataNotFound",
   );
+  // The decision log refuses the row: the data stays.
+  await pg.exec(`
+    create function refuse() returns trigger language plpgsql as $$ begin raise exception 'log down'; end $$;
+    create trigger refuse before insert on extension_decisions for each row execute function refuse();`);
+  try {
+    await assert.rejects(
+      asAdmin(() => deleteRemovedExtensionData(SLUG)),
+      /insert into "extension_decisions"/,
+    );
+  } finally {
+    await pg.exec(
+      `drop trigger refuse on extension_decisions; drop function refuse();`,
+    );
+  }
+  assert.ok(await liveDbSchema(getDb(), SCHEMA));
+
   await asAdmin(() => deleteRemovedExtensionData(SLUG));
   assert.equal(await liveDbSchema(getDb(), SCHEMA), null);
   const keys = (await db.select().from(activities)).map((a) => a.messageKey);
   assert.ok(keys.includes("instance.extensionDataDeleted"));
+  const drops = await db
+    .select({
+      installationId: extensionRuns.installationId,
+      trigger: extensionRuns.trigger,
+      mainAction: extensionRuns.mainAction,
+      action: extensionDecisions.action,
+      decision: extensionDecisions.decision,
+      target: extensionDecisions.target,
+    })
+    .from(extensionDecisions)
+    .innerJoin(extensionRuns, eq(extensionRuns.id, extensionDecisions.runId))
+    .where(eq(extensionDecisions.action, "storage.drop"));
+  assert.deepEqual(drops, [
+    {
+      installationId: id,
+      trigger: "install",
+      mainAction: "uninstall",
+      action: "storage.drop",
+      decision: "allow",
+      target: SCHEMA,
+    },
+  ]);
+});
+
+test("data with no installation row behind it is listed but never deleted", async () => {
+  await pg.exec(
+    `create schema ext_orphan_app; create table ext_orphan_app.t (id text primary key);`,
+  );
+  assert.deepEqual(
+    (await asAdmin(() => listRemovedExtensionData())).map((d) => d.slug),
+    ["orphan-app"],
+  );
+  await assert.rejects(
+    asAdmin(() => deleteRemovedExtensionData("orphan-app")),
+    (e) =>
+      e instanceof UserError &&
+      e.key === "instance.extensions.dataNoInstallation",
+  );
+  assert.ok(await liveDbSchema(getDb(), "ext_orphan_app"));
+  assert.deepEqual(await db.select().from(extensionDecisions), []);
 });

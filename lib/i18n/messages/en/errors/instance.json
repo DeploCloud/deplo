@@ -78,7 +78,8 @@
     "notFound": "Extension installation not found",
     "notStaged": "That upload expired or was already installed. Upload the package again.",
     "storageChanged": "{name} has data from an earlier install that this version would drop or change: {changes}. Delete it under Data of removed extensions to install this version.",
-    "dataNotFound": "That data was already deleted or belongs to an installed extension."
+    "dataNotFound": "That data was already deleted or belongs to an installed extension.",
+    "dataNoInstallation": "No installation of this extension is on record, so its data can't be deleted. The data was kept."
   },
   "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform."
 }

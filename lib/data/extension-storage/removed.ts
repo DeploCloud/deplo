@@ -6,6 +6,7 @@ import { desc, sql } from "drizzle-orm";
 import { getCurrentUser } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { extensionInstallations } from "../../db/schema/control-plane/extensions";
+import { executeOwn, judgeStorageDrop } from "../../extensions/judge";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { requireInstanceAdmin } from "../../membership";
@@ -62,11 +63,15 @@ export async function dropStorage(slug: string, name: string): Promise<void> {
   );
 }
 
-async function removedData(): Promise<RemovedExtensionData[]> {
+// The slug's last installation: the decision log's run opens on it (architecture §8).
+type Removed = RemovedExtensionData & { installationId: string | null };
+
+async function removedData(): Promise<Removed[]> {
   const schemas = await storageSizes();
   // Newest first: the first row of a slug is its live installation, or its last removed one.
   const installs = await getDb()
     .select({
+      id: extensionInstallations.id,
       slug: extensionInstallations.slug,
       status: extensionInstallations.status,
       manifest: extensionInstallations.manifest,
@@ -74,7 +79,7 @@ async function removedData(): Promise<RemovedExtensionData[]> {
     })
     .from(extensionInstallations)
     .orderBy(desc(extensionInstallations.installedAt));
-  const out: RemovedExtensionData[] = [];
+  const out: Removed[] = [];
   for (const { schema, bytes } of schemas) {
     const slug = slugOfSchema(schema);
     const last = installs.find((i) => i.slug === slug);
@@ -85,6 +90,7 @@ async function removedData(): Promise<RemovedExtensionData[]> {
       name: name || slug,
       bytes,
       removedAt: last?.removedAt ?? null,
+      installationId: last?.id ?? null,
     });
   }
   return out;
@@ -105,5 +111,12 @@ export async function deleteRemovedExtensionData(slug: string): Promise<void> {
     ? (await removedData()).find((d) => d.slug === slug)
     : undefined;
   if (!found) throw userError("instance.extensions.dataNotFound");
-  await dropStorage(slug, found.name);
+  // No installation row, no run to log the decision in: the data stays.
+  if (!found.installationId)
+    throw userError("instance.extensions.dataNoInstallation");
+  const decision = await judgeStorageDrop(
+    found.installationId,
+    storageSchema(slug),
+  );
+  await executeOwn(decision, (s) => dropStorage(s, found.name));
 }

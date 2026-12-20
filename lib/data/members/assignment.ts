@@ -65,6 +65,18 @@ async function resolveAssignment(
   const raw = cleanCapabilities(input.capabilities, input.role);
   const caps = withView(boundedBy(raw, actor.capabilities));
   const matched = await matchTeamRole(db, teamId, input.role, caps);
+  // The member takes the matched role's function permissions too: bounded like an assigned role.
+  if (
+    matched &&
+    (
+      await roleExtensionBeyond(
+        db,
+        { roleId: matched.id, scoped: false },
+        { userId: actor.userId, teamId },
+      )
+    ).length > 0
+  )
+    throw userError("members.roleBeyondYours", { role: matched.name });
   return {
     rank: input.role,
     roleId: matched?.id ?? null,

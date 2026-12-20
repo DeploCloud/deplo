@@ -29,7 +29,7 @@ import { judgeClick, openRun } from "../../extensions/judge";
 import { UserError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
 import { uninstallExtension } from "../extension-packages";
-import { updateMember } from "../members/assignment";
+import { addExistingMember, updateMember } from "../members/assignment";
 import { transferTeamOwnership } from "../team-ownership";
 import {
   addUserToTeam,
@@ -719,4 +719,47 @@ test("adopting a built-in role writes its function permissions with it, or neith
   assert.equal(b.roleId, null);
   await ensureTeamRoles(getDb(), TEAM_B);
   assert.deepEqual(await held("user_b"), [INSPECT, REPORT]);
+});
+
+test("a hand-picked set that matches a role is bounded by the role's function permissions", async () => {
+  await install(dbg());
+  const viewer = await builtinRole("viewer");
+  const memberRole = await builtinRole("member");
+  await asOwner(() =>
+    updateRole({
+      id: memberRole,
+      name: "Member",
+      capabilities: [...CAPABILITY_PRESETS.member, "manage_members"],
+      extensionPermissions: [],
+    }),
+  );
+  const asDev = <T>(fn: () => Promise<T>) =>
+    runWithIdentity({ userId: DEV, teamId: TEAM_A }, fn);
+  const viewerSet = {
+    role: "viewer" as const,
+    capabilities: [...CAPABILITY_PRESETS.viewer],
+  };
+  // The set matches the Viewer role, which gives INSPECT: DEV does not hold it.
+  await assert.rejects(
+    asDev(() => updateMember({ userId: MEMBER, ...viewerSet })),
+    (e) => e instanceof UserError && e.key === "members.roleBeyondYours",
+  );
+  await assert.rejects(
+    asDev(() => addExistingMember({ userId: "user_b", ...viewerSet })),
+    (e) => e instanceof UserError && e.key === "members.roleBeyondYours",
+  );
+  const [before] = await db
+    .select({ roleId: memberships.roleId })
+    .from(memberships)
+    .where(eq(memberships.userId, MEMBER));
+  assert.equal(before.roleId, memberRole);
+  await asOwner(() =>
+    updateRole({ id: viewer, name: "Viewer", extensionPermissions: [] }),
+  );
+  await asDev(() => updateMember({ userId: MEMBER, ...viewerSet }));
+  const [m] = await db
+    .select({ roleId: memberships.roleId })
+    .from(memberships)
+    .where(eq(memberships.userId, MEMBER));
+  assert.equal(m.roleId, viewer);
 });

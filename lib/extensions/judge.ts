@@ -163,7 +163,7 @@ export function judgeStorageSchema(
   );
 }
 
-/** Judges deleting an extension's data on uninstall, logged before the schema is dropped. */
+/** Judges deleting an extension's data, on uninstall or for a removed one, logged before the schema is dropped. */
 export function judgeStorageDrop(
   installationId: string,
   target: string,
@@ -256,11 +256,14 @@ export async function judge(
   const action = actionOf(manifest, run);
   const userPermission = action?.permission ?? null;
 
-  const reason =
-    installation?.status !== "active"
-      ? "the installation is not active"
-      : (actionProblem(run, manifest, request) ??
-        (await personProblem(run, action, request.teamId, manifest)));
+  // A removed installation's data is the one thing still acted on: the admin deletes it.
+  const live =
+    installation?.status === "active" ||
+    (installation?.status === "removed" && request.action === STORAGE_DROP);
+  const reason = !live
+    ? "the installation is not active"
+    : (actionProblem(run, manifest, request) ??
+      (await personProblem(run, action, request.teamId, manifest)));
   const refused = !reason && check ? await check() : null;
 
   await getDb()
