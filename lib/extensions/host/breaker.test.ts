@@ -1,0 +1,312 @@
+import { test, before, after, beforeEach, mock } from "node:test";
+import assert from "node:assert/strict";
+import { setTimeout as sleep } from "node:timers/promises";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { and, eq, like, ne } from "drizzle-orm";
+
+import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { activities } from "../../db/schema/control-plane/activity";
+import { instanceSettings } from "../../db/schema/control-plane/instance";
+import {
+  extensionDecisions,
+  extensionInstallations,
+  extensionRuns,
+} from "../../db/schema/control-plane/extensions";
+import { listExtensions, resumeExtension } from "../../data/extension-packages";
+import { EXTENSION_SCHEDULER_LEASE, releaseLease } from "../../scheduler/lease";
+import { BACKOFF_MS, isPaused, recordFailure } from "../breaker";
+import { UPTIME, zipDepx } from "../depx-test-helpers";
+import { __forgetLastFire, runExtensionSchedulerTick } from "../schedules";
+import { reconcileHost, runWorker } from "../worker-run";
+import { hostPid, startHost, stopHost } from "./process";
+import { asAdmin, install, probeDepx, seedInstance } from "./host-test-helpers";
+
+let db: TestDb;
+let pg: PGlite;
+let probe: string;
+const depx = probeDepx();
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  stopHost();
+  await releaseLease(EXTENSION_SCHEDULER_LEASE, "panel-a");
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  stopHost();
+  await truncateAll(pg);
+  await seedInstance(db);
+  probe = await install(depx);
+});
+
+const quiet = () => {
+  const off = mock.method(console, "error", () => {});
+  return () => off.mock.restore();
+};
+
+const fn = (name: string, input: unknown = null) =>
+  runWorker(probe, { group: "functions", name }, { trigger: "cron", input });
+
+const installation = async () =>
+  (
+    await db
+      .select()
+      .from(extensionInstallations)
+      .where(eq(extensionInstallations.id, probe))
+  )[0];
+
+const health = async () =>
+  (await asAdmin(listExtensions)).find((e) => e.id === probe)!.worker!;
+
+test("5 failures pause the worker; the card says so, and Activity has each one", async () => {
+  const restore = quiet();
+  try {
+    for (let i = 0; i < 4; i++) await fn("boom");
+    assert.equal(isPaused(await installation()), false);
+    assert.equal((await health()).state, "error");
+    await fn("boom");
+  } finally {
+    restore();
+  }
+  const row = await installation();
+  assert.equal(isPaused(row), true);
+  assert.equal(row.pauses, 1);
+  const wait = new Date(row.pausedUntil!).getTime() - Date.now();
+  assert.ok(wait > 55_000 && wait <= 60_000, `paused for ${wait} ms`);
+
+  const h = await health();
+  assert.equal(h.state, "paused");
+  assert.match(h.lastError!, /boom/);
+  assert.equal(h.pausedUntil, row.pausedUntil);
+
+  // Paused: the next run is skipped, not run and not counted.
+  assert.deepEqual(await fn("counter"), {
+    ok: false,
+    failure: null,
+    message: "The extension is paused.",
+    code: "UNAVAILABLE",
+  });
+
+  const events = await db
+    .select({ key: activities.messageKey, teamId: activities.teamId })
+    .from(activities)
+    .where(like(activities.messageKey, "instance.extension%"));
+  const keys = events.map((e) => e.key);
+  assert.equal(keys.filter((k) => k === "instance.extensionFailed").length, 5);
+  assert.equal(keys.filter((k) => k === "instance.extensionPaused").length, 1);
+  assert.ok(events.every((e) => e.teamId === null));
+});
+
+test("refusals are not failures: FORBIDDEN, RATE_LIMITED and the rest never pause", async () => {
+  const restore = quiet();
+  try {
+    for (let i = 0; i < 6; i++) {
+      const o = await fn("refused");
+      // The code travels with it, so a page learns which no it got.
+      assert.deepEqual(
+        [o.ok, !o.ok && o.failure, !o.ok && o.code],
+        [false, null, "FORBIDDEN"],
+      );
+    }
+    // A worker that lets RATE_LIMITED escape fails the run, but the breaker does not count it.
+    await pg.query(
+      `insert into rate_limits ("key", "count", "reset_at") values ($1, 600, now() + interval '1 minute')`,
+      [`extension:${probe}`],
+    );
+    for (let i = 0; i < 6; i++) {
+      const o = await runWorker(
+        probe,
+        { group: "schedules", name: "tick" },
+        { trigger: "cron" },
+      );
+      assert.deepEqual(
+        [o.ok, !o.ok && o.failure],
+        [false, null],
+        JSON.stringify(o),
+      );
+    }
+  } finally {
+    restore();
+  }
+  const row = await installation();
+  assert.equal(isPaused(row), false);
+  assert.equal(row.pauses, 0);
+  const failed = await db
+    .select({ failure: extensionRuns.failure })
+    .from(extensionRuns)
+    .where(eq(extensionRuns.installationId, probe));
+  assert.ok(failed.every((r) => r.failure === null));
+  assert.equal((await health()).state, "running");
+});
+
+test("each pause waits longer: 1m, 5m, 30m, 2h, then 6h", async () => {
+  const restore = quiet();
+  try {
+    for (let i = 0; i < 5; i++) await fn("boom");
+  } finally {
+    restore();
+  }
+  let now = new Date(
+    new Date((await installation()).pausedUntil!).getTime() + 1,
+  );
+  const waits: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    // Back from a pause, one failure is enough to pause again.
+    const until = await recordFailure(probe, now);
+    waits.push(new Date(until!).getTime() - now.getTime());
+    now = new Date(new Date(until!).getTime() + 1);
+  }
+  assert.deepEqual(waits, [...BACKOFF_MS.slice(1), BACKOFF_MS[4]]);
+  assert.equal((await installation()).pauses, 6);
+});
+
+test("an admin turns it back on at once, and the old failures stop counting", async () => {
+  const restore = quiet();
+  try {
+    for (let i = 0; i < 5; i++) await fn("boom");
+    assert.equal((await health()).state, "paused");
+    const back = await asAdmin(() => resumeExtension(probe));
+    assert.equal(back.worker!.state, "error");
+    assert.deepEqual(await fn("counter"), {
+      ok: true,
+      value: { runs: 1, leak: 1 },
+    });
+    assert.equal((await health()).state, "running");
+    // Four failures after the resume are not five: the ones before it are forgiven.
+    for (let i = 0; i < 4; i++) await fn("boom");
+  } finally {
+    restore();
+  }
+  assert.equal(isPaused(await installation()), false);
+  const [resumed] = await db
+    .select({ teamId: activities.teamId })
+    .from(activities)
+    .where(eq(activities.messageKey, "instance.extensionResumed"));
+  assert.equal(resumed.teamId, null);
+});
+
+test("a success after a pause closes the breaker for good", async () => {
+  const restore = quiet();
+  try {
+    for (let i = 0; i < 5; i++) await fn("boom");
+  } finally {
+    restore();
+  }
+  await db
+    .update(extensionInstallations)
+    .set({ pausedUntil: new Date(Date.now() - 1).toISOString() })
+    .where(eq(extensionInstallations.id, probe));
+  assert.equal((await fn("counter")).ok, true);
+  assert.equal((await installation()).pauses, 0);
+});
+
+test("a cron schedule fires once a minute across panels, through the lease", async () => {
+  const now = new Date("2026-12-19T10:00:30Z");
+  const a = await runExtensionSchedulerTick(now, "panel-a");
+  assert.equal(a.length, 1);
+  assert.deepEqual(await a[0], { ok: true, value: 2 });
+  // The same panel, the same minute: nothing.
+  assert.deepEqual(await runExtensionSchedulerTick(now, "panel-a"), []);
+  // Another panel, which never fired: the lease says no.
+  __forgetLastFire();
+  assert.deepEqual(await runExtensionSchedulerTick(now, "panel-b"), []);
+  const runs = await db
+    .select({ trigger: extensionRuns.trigger, teamId: extensionRuns.teamId })
+    .from(extensionRuns)
+    .where(
+      and(
+        eq(extensionRuns.installationId, probe),
+        ne(extensionRuns.trigger, "install"),
+      ),
+    );
+  assert.deepEqual(runs, [{ trigger: "cron", teamId: null }]);
+  // The next minute, the lease holder fires again.
+  assert.equal(
+    (
+      await runExtensionSchedulerTick(
+        new Date("2026-12-19T10:01:05Z"),
+        "panel-a",
+      )
+    ).length,
+    1,
+  );
+});
+
+test("the host runs only with experimental features on and a worker installed", async () => {
+  assert.equal(await reconcileHost(), true);
+  assert.ok(hostPid());
+
+  await db
+    .update(instanceSettings)
+    .set({ experimentalFeaturesEnabled: false })
+    .where(eq(instanceSettings.id, "default"));
+  assert.equal(await reconcileHost(), false);
+  assert.equal(hostPid(), null);
+  assert.deepEqual(
+    await runExtensionSchedulerTick(
+      new Date("2026-12-19T11:00:00Z"),
+      "panel-a",
+    ),
+    [],
+  );
+  assert.equal(hostPid(), null);
+
+  await db
+    .update(instanceSettings)
+    .set({ experimentalFeaturesEnabled: true })
+    .where(eq(instanceSettings.id, "default"));
+  // The install's DDL run points at the installation.
+  await db.delete(extensionDecisions);
+  await db.delete(extensionRuns);
+  await db.delete(extensionInstallations);
+  // A UI-only extension: nothing for the host to run.
+  const ui = {
+    ...UPTIME,
+    slug: "plain",
+    worker: undefined,
+    ui: { entry: "dist/ui.js" },
+  };
+  await install(
+    zipDepx({ "manifest.json": JSON.stringify(ui), "dist/ui.js": "" }),
+  );
+  assert.equal(await reconcileHost(), false);
+  assert.equal(hostPid(), null);
+});
+
+test("a host that dies is started again, and the run it held fails as a crash", async () => {
+  startHost();
+  const first = hostPid()!;
+  const restore = quiet();
+  let outcome;
+  try {
+    const hung = runWorker(
+      probe,
+      { group: "functions", name: "hang" },
+      { trigger: "cron" },
+    );
+    await sleep(300);
+    process.kill(first, "SIGKILL");
+    outcome = await hung;
+  } finally {
+    restore();
+  }
+  assert.deepEqual(
+    [outcome.ok, !outcome.ok && outcome.failure],
+    [false, "crash"],
+  );
+  for (let i = 0; i < 40 && !hostPid(); i++) await sleep(100);
+  assert.ok(hostPid());
+  assert.notEqual(hostPid(), first);
+  assert.deepEqual(await fn("counter"), {
+    ok: true,
+    value: { runs: 1, leak: 1 },
+  });
+});

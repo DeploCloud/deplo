@@ -111,16 +111,16 @@
     "tokenLead": "Der Token steckt schon darin. Nur jetzt kann {brand} dieses Secret anzeigen.",
     "checkAgain": "Erneut prüfen",
     "waiting": "Warte darauf, dass {agent} {brand} aufruft",
-    "webNote": "Danach bittet {brand} dich, dich anzumelden und festzulegen, was es tun darf. Nichts wird geteilt, bevor du zustimmst.",
+    "webNote": "Danach bittet {brand} dich, dich anzumelden und festzulegen, was er tun darf. Nichts wird geteilt, bevor du zustimmst.",
     "httpsOnly": "{agent} erreicht nur Adressen über https. Lege eine unter Einstellungen → Allgemein fest.",
     "docs": "Dokumentation von {agent}",
-    "notHeard": "{brand} hat noch nichts von {agent} gehört. Starte es oder bitte es, seine Tools aufzulisten."
+    "notHeard": "{brand} hat noch nichts von {agent} gehört. Starte ihn oder bitte ihn, seine Tools aufzulisten."
   },
   "done": {
     "connected": "Erfolgreich verbunden!",
     "setUp": "{agent} ist eingerichtet",
-    "connectedLead": "Es hat {brand} zum ersten Mal aufgerufen. Ändere oder entferne es jederzeit auf dieser Seite.",
-    "waitingLead": "{brand} hat noch nichts von {agent} gehört. Es erscheint hier, sobald es zum ersten Mal aufruft."
+    "connectedLead": "Er hat {brand} zum ersten Mal aufgerufen. Ändere oder entferne ihn jederzeit auf dieser Seite.",
+    "waitingLead": "{brand} hat noch nichts von {agent} gehört. Er erscheint hier, sobald er sich zum ersten Mal meldet."
   },
   "dialogs": {
     "permissionsTitle": "Was {agent} tun darf",
@@ -130,7 +130,7 @@
     "permissionsHint": "Hake genau an, was dieser Agent können soll. Ein Secret ist über MCP nie lesbar, egal was hier angehakt ist.",
     "accessTitle": "Was {agent} erreichen kann",
     "accessTitleAny": "Was dieser Agent erreichen kann",
-    "accessBody": "<strong>Nichts angehakt heißt jedes Team</strong>, mit dem du Agenten verbinden kannst. Hake eins an, um ihn zu beschränken.",
-    "accessInfo": "Wo dieser Agent arbeiten darf. Nichts angehakt ist jedes Team, mit dem du Agenten verbinden kannst; ein Häkchen beschränkt ihn darauf."
+    "accessBody": "<strong>Ohne Auswahl gilt jedes Team</strong>, mit dem du Agenten verbinden kannst. Hake einzelne an, um ihn einzuschränken.",
+    "accessInfo": "Wo dieser Agent arbeiten darf. Ohne Auswahl gilt jedes Team, mit dem du Agenten verbinden kannst; ein Häkchen beschränkt ihn darauf."
   }
 }

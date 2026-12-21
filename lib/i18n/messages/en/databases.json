@@ -178,8 +178,7 @@
     "created": "Created",
     "skeletonInternalInfo": "Apps on the same network reach it by name.",
     "skeletonEnvironmentInfo": "Only apps here reach the internal address.",
-    "encryptionWarning": "Encryption warning",
-    "locked": "Connected to apps. Disconnect them to change the environment."
+    "encryptionWarning": "Encryption warning"
   },
   "connectionString": {
     "copy": "Copy connection string",
@@ -307,6 +306,12 @@
     "consequence": "{count, plural, one {That app stops following {name}. Its variables keep today's value, which stops working once it moves.} other {Those apps stop following {name}. Their variables keep today's value, which stops working once it moves.}}",
     "confirm": "Disconnect all apps",
     "success": "Apps disconnected. You can change the environment now."
+  },
+  "moveWithApp": {
+    "title": "Move {app} too?",
+    "description": "{app} uses <strong>{name}</strong>, so they move together. Both restart briefly.",
+    "confirm": "Move both",
+    "success": "{name} and {app} moved"
   },
   "transfer": {
     "title": "Transfer {name} to another team?",

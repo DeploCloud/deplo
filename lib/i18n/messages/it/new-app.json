@@ -1,6 +1,6 @@
 {
   "title": "Nuova App",
-  "backToTemplates": "Torna ai template",
+  "backToTemplates": "Torna all'App Store",
   "deploy": "Deploy",
   "next": "Avanti",
   "reset": "Ripristina",
@@ -14,14 +14,14 @@
     "cantCreateDescription": "Chiedi a un admin del team il permesso di creare App, oppure scegli dalla panoramica un'App che hai già.",
     "detectedTitle": "Importa un nuovo repository",
     "detectedDescription": "Scegline uno da configurare. {brand} ne fa la build e lo mette online.",
-    "templateGoneTitle": "Questo template non è disponibile",
-    "templateGoneDescription": "{brand} non è riuscito a caricare questo template dal catalogo. Scegline un altro, oppure crea l'App da Git o da un'immagine Docker.",
+    "templateGoneTitle": "Questa App non è disponibile",
+    "templateGoneDescription": "{brand} non è riuscito a caricare questa App dall'App Store. Scegline un'altra, oppure fai il deploy da Git o da un'immagine Docker.",
     "repoGoneTitle": "Questo repository non è disponibile",
     "repoGoneDescription": "Questo pulsante Deploy deve puntare a un repository pubblico su GitHub o GitLab.",
     "composeGoneTitle": "Questo file compose non è disponibile",
     "createFromScratch": "Crea da zero",
     "importedFrom": "Da {origin}",
-    "importedWarning": "Non viene dal catalogo di {brand}. Controllalo prima del deploy."
+    "importedWarning": "Non viene dall'App Store. Controllalo prima del deploy."
   },
   "wizard": {
     "sourceDescription": "Dove si trova il tuo codice? Al resto pensa {brand} e lo mette online.",
@@ -72,8 +72,8 @@
       "blurb": "Invia uno zip o un tarball del tuo codice."
     },
     "template": {
-      "label": "Template",
-      "blurb": "Parti da uno stack già pronto."
+      "label": "App Store",
+      "blurb": "Parti da un'App già pronta."
     }
   },
   "sourceFields": {
@@ -84,12 +84,14 @@
     "deployFrom": "Deploy da {source}",
     "hostAccess": "Questo stack raggiunge il server stesso, quindi serve il permesso di accesso all'host.",
     "templateIntro": "{brand} lo configura sul tuo server e gli dà un indirizzo.",
-    "skeletonName": "Nome del template",
-    "skeletonDescription": "Cosa esegue questo template e a cosa serve, in una breve riga di testo semplice.",
+    "skeletonName": "Nome dell'App",
+    "skeletonDescription": "Cosa fa questa App e a cosa serve, in una breve riga di testo semplice.",
     "skeletonServer": "main-server",
     "nameLabel": "Nome dell'App",
     "nameInfo": "Compare ovunque in {brand}. Determina anche l'URL dell'App, che non cambia più dopo la creazione.",
-    "namePlaceholder": "my-app"
+    "namePlaceholder": "my-app",
+    "inputsTitle": "Serve per partire",
+    "inputsHint": "L'App ne ha bisogno per funzionare. Puoi cambiarli dopo in Variabili."
   },
   "configure": {
     "title": "Configura l'App",
@@ -238,7 +240,7 @@
     "onPush": "Push sul branch",
     "onTag": "Nuovo tag",
     "submodules": "Includi i submodule",
-    "submodulesInfo": "Clona anche i repo submodule annidati (<code>git clone --recurse-submodules</code>) dallo stesso server git, così il loro codice c'è durante la build. Lascialo spento se non ne hai",
+    "submodulesInfo": "Clona anche i repo submodule annidati (<code>git clone --recurse-submodules</code>) dallo stesso server git, così il loro codice c'è durante la build. Lascialo disattivo se non ne hai.",
     "submodulesInfoLabel": "Cosa sono i submodule?",
     "submodulesHint": "Clona i submodule git del repository.",
     "watchPaths": "Percorsi osservati",
@@ -251,7 +253,7 @@
     "personal": "Account personale",
     "organization": "Organizzazione",
     "orgTitle": "Collega un'organizzazione",
-    "orgDescription": "GitHub ti chiede di creare la App dentro l'organizzazione che indichi.",
+    "orgDescription": "GitHub ti chiede di creare l'App dentro l'organizzazione che indichi.",
     "orgInfo": "Il nome nell'indirizzo dell'organizzazione su github.com, come github.com/acme.",
     "orgPlaceholder": "acme"
   },
@@ -261,7 +263,7 @@
     "useUrl": "Usa l'URL di un repository",
     "appLabel": "GitHub App",
     "appInfo": "La GitHub App collegata da cui prendi i repository per il deploy. Due App sullo stesso account possono raggiungere repository diversi.",
-    "notConnected": "Non collegata - scegli una App",
+    "notConnected": "Non collegata - scegli un'App",
     "noApps": "Nessuna App collegata",
     "connectedApps": "GitHub App collegate",
     "connectAnother": "Collega un'altra GitHub App",
@@ -327,7 +329,7 @@
   },
   "upload": {
     "art": "Un archivio che cade in un vassoio aperto",
-    "saved": "Archivio salvato - clicca Salva e fai il deploy per mandarlo in deploy",
+    "saved": "Archivio salvato - clicca Salva e fai il deploy per avviarlo",
     "failed": "Caricamento non riuscito",
     "uploaded": "{size} · caricato {time}",
     "ready": "{size} · pronto per il deploy",

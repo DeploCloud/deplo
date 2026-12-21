@@ -6,7 +6,8 @@
     "tooLong": "El nombre de la App debe tener {max} caracteres como máximo."
   },
   "pickScope": "Elige una carpeta o un Project sobre el que actuar",
-  "templateUnavailable": "Esa plantilla o variante no está disponible.",
+  "templateUnavailable": "Esa App o variante no está en la App Store.",
+  "templateInputsMissing": "Esta App necesita un valor para {names} antes de su primer deploy.",
   "variableNameInvalid": "Nombre de variable no válido: {key}",
   "frameworkUnknown": "Framework desconocido \"{value}\"",
   "configFile": {
@@ -32,7 +33,7 @@
   },
   "logo": {
     "unsupported": "Imagen de logo no admitida",
-    "serverSilent": "El servidor que ejecuta esta App no respondió, así que {brand} no pudo leer sus archivos. Puede que esté offline.",
+    "serverSilent": "El servidor que ejecuta esta App no respondió, así que {brand} no pudo leer sus archivos. Puede que esté sin conexión.",
     "noIconRunning": "No se encontró ningún icono. {brand} buscó en los archivos de esta App y le pidió el favicon a la App en ejecución - comprueba que la App esté en ejecución y sirva uno.",
     "noFavicon": "No se encontró ningún archivo llamado favicon (SVG, PNG o ICO) en los archivos de esta App"
   },
@@ -114,11 +115,11 @@
     "mountPathInvalid": "La ruta dentro de la App debe ser absoluta, sin espacios, \":\" ni \"$\": \"{path}\"",
     "mountPathDotDot": "La ruta dentro de la App no puede contener \"..\": \"{path}\"",
     "mountPathReserved": "La ruta dentro de la App \"{path}\" está reservada por el sistema.",
-    "mountPathConfigFile": "La ruta dentro de la App \"{path}\" choca con un archivo de configuración de la plantilla.",
+    "mountPathConfigFile": "La ruta dentro de la App \"{path}\" choca con un archivo de configuración que trae la App.",
     "mountPathDuplicate": "Ruta dentro de la App duplicada: \"{path}\"",
-    "filesPathRelative": "La ruta en File de esta App debe ser relativa, por ejemplo \"config.toml\": \"{path}\"",
-    "filesPathChars": "La ruta en File de esta App no puede contener espacios, \":\" ni \"$\": \"{path}\"",
-    "filesPathDotDot": "La ruta en File de esta App no puede contener \"..\": \"{path}\"",
+    "filesPathRelative": "La ruta en Archivos de esta App debe ser relativa, por ejemplo \"config.toml\": \"{path}\"",
+    "filesPathChars": "La ruta en Archivos de esta App no puede contener espacios, \":\" ni \"$\": \"{path}\"",
+    "filesPathDotDot": "La ruta en Archivos de esta App no puede contener \"..\": \"{path}\"",
     "hostPathInvalid": "La ruta en el servidor debe ser absoluta, sin espacios, \":\" ni \"$\": \"{path}\"",
     "hostPathDotDot": "La ruta en el servidor no puede contener \"..\": \"{path}\"",
     "propagationUnknown": "Propagación desconocida \"{value}\" - usa {options}.",
@@ -130,9 +131,9 @@
     "envFile": "El archivo .env lo escribe {brand} a partir de las variables de la App - edítalas en Configuración → Variables.",
     "traversal": "La ruta no puede salir de los archivos de la App",
     "tooLarge": "El archivo es demasiado grande para guardarlo (1 MiB como máximo)",
-    "serverSilent": "El servidor que ejecuta esta App no respondió, así que {brand} no pudo leer este archivo. Puede que esté offline.",
+    "serverSilent": "El servidor que ejecuta esta App no respondió, así que {brand} no pudo leer este archivo. Puede que esté sin conexión.",
     "readFailed": "{brand} no pudo leer este archivo desde el servidor que ejecuta esta App.",
-    "pathRequired": "Hace falta una ruta en File de esta App"
+    "pathRequired": "Hace falta una ruta en Archivos de esta App"
   },
   "basicAuth": {
     "notFound": "No encontrado",

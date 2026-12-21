@@ -13,6 +13,7 @@ import {
 import { listMembers } from "@/lib/data/members/roster";
 import { getMemberAccess } from "@/lib/data/user-access";
 import { listRoles } from "@/lib/data/roles/role-list";
+import { extensionPermissionGroups } from "@/lib/data/roles/extension-grants";
 import { listTeamScopeTree } from "@/lib/data/tokens/scope-tree";
 import { listApps } from "@/lib/data/apps/listing";
 import { listDatabases } from "@/lib/data/databases/rows";
@@ -47,14 +48,16 @@ export default async function MemberPage(
   if (!(await hasCapability("manage_members"))) notFound();
   const { id } = await props.params;
 
-  const [viewer, members, access, roles, tree, isAdmin] = await Promise.all([
-    getCurrentUser(),
-    listMembers(),
-    getMemberAccess(id),
-    listRoles(),
-    listTeamScopeTree(),
-    isInstanceAdmin(),
-  ]);
+  const [viewer, members, access, roles, tree, isAdmin, extensions] =
+    await Promise.all([
+      getCurrentUser(),
+      listMembers(),
+      getMemberAccess(id),
+      listRoles(),
+      listTeamScopeTree(),
+      isInstanceAdmin(),
+      extensionPermissionGroups(),
+    ]);
   const member = members.find((m) => m.userId === id);
   if (!member || !access) notFound();
 
@@ -89,6 +92,7 @@ export default async function MemberPage(
         access={access}
         roles={roles}
         tree={tree}
+        extensions={extensions}
         canAssignOwner={viewerIsOwner}
         isSelf={viewer?.id === member.userId}
         canManageAccount={isAdmin}

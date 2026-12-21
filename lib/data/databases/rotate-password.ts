@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { markLinkedAppsPending } from "../database-links";
@@ -87,7 +87,7 @@ export async function rotateDatabasePassword(
 ): Promise<string> {
   const teamId = (await requireCapability("configure_databases")).teamId;
   await assertNotPausedForMove("database", id);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const newPassword = input.password?.trim() || randomToken(24);
   assertPasswordSafe(newPassword);
@@ -177,7 +177,7 @@ export async function rotateDatabasePassword(
   await recordActivity(
     "database",
     `Rotated the password of ${name}`,
-    user.name,
+    actor,
     null,
     teamId,
     null,

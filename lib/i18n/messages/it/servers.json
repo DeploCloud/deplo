@@ -123,7 +123,9 @@
     "specificTeams": "Team specifici",
     "specificDescription": "Solo i team che scegli",
     "selected": "{count, plural, one {# team selezionato.} other {# team selezionati.}}",
-    "noTeams": "Nessun team da scegliere."
+    "noTeams": "Nessun team da scegliere.",
+    "search": "Cerca team",
+    "noMatch": "Nessun team trovato"
   },
   "add": {
     "trigger": "Aggiungi",
@@ -135,7 +137,7 @@
     "httpWarning": "Questo pannello è su un indirizzo http, quindi l'installer si scarica su una connessione non cifrata. Dai a {brand} un dominio con HTTPS prima di aggiungere server su una rete non affidabile.",
     "nameLabel": "Nome visualizzato",
     "roleInfo": "Cambia cosa installa il comando sull'host. Quasi tutti i server dovrebbero fare tutto.",
-    "roleLabel": "A cosa serve questo server",
+    "roleLabel": "Tipo di server",
     "unencryptedLabel": "Ho capito che questo server si installa su una connessione non cifrata",
     "unencryptedHint": "Questo {brand} è su un indirizzo http, quindi chiunque stia tra il server e {brand} può sostituire l'installer o rubarne il token. Su una rete non affidabile, dai prima a {brand} un dominio con HTTPS.",
     "submit": "Aggiungi server",
@@ -169,8 +171,8 @@
     },
     "title": "Prontezza al deploy di {serverName}",
     "description": "Cosa può fare davvero questo server, chiesto ora. <strong>Non si salva niente</strong> - rieseguilo quando vuoi.",
-    "checkingServer": "Controllo di {serverName}…",
-    "checking": "Controllo…",
+    "checkingServer": "Controllo di {serverName}",
+    "checking": "Controllo",
     "runAgain": "Esegui di nuovo"
   },
   "list": {
@@ -214,10 +216,10 @@
     },
     "checked": "Controllato {ago}",
     "provisioningTip": "In attesa che l'agente di questo server si colleghi. Esegui il comando di installazione sull'host.",
-    "checkingTip": "Controllo dell'agente di questo server…",
+    "checkingTip": "Controllo dell'agente di questo server",
     "staleTip": "Ultimo controllo {ago}. Il suo stato potrebbe essere cambiato da allora.",
     "neverTip": "Questo server non è ancora stato controllato.",
-    "checking": "Controllo…",
+    "checking": "Controllo",
     "unknown": "Sconosciuto",
     "toasts": {
       "upToDate": "Controllato un attimo fa - lo stato è aggiornato",
@@ -249,7 +251,7 @@
       "containers": "{count, plural, one {# container} other {# container}}",
       "volumes": "{count, plural, one {# volume} other {# volumi}}",
       "both": "{containers} e {volumes}",
-      "untouched": "I {what} delle sue App restano intatti, decidi tu:"
+      "untouched": "{what} delle sue App restano intatti, decidi tu:"
     }
   },
   "rename": {
@@ -299,9 +301,9 @@
     },
     "report": {
       "failed": "Riavviati {restarted}; {failed} non riusciti: {list}",
-      "nothingSkipped": "Niente da riavviare, {skipped} lasciati stare",
+      "nothingSkipped": "Niente da riavviare, {skipped} saltati",
       "nothingRunning": "Niente è in esecuzione su questo server",
-      "restarted": "{count, plural, one {Riavviato # elemento} other {Riavviati # elementi}}{skipped, plural, =0 {} one {, # lasciato stare} other {, # lasciati stare}}"
+      "restarted": "{count, plural, one {Riavviato # elemento} other {Riavviati # elementi}}{skipped, plural, =0 {} one {, # saltato} other {, # saltati}}"
     }
   },
   "remove": {
@@ -361,8 +363,11 @@
       "title": "Chi può fare il deploy"
     },
     "role": {
-      "title": "A cosa serve questo server",
-      "info": "Un server che fa solo build compila per le App sugli altri server, così quelli possono restare piccoli."
+      "title": "Tipo di server",
+      "info": "Un server che fa solo build compila per le App sugli altri server, così quelli possono restare piccoli.",
+      "confirmTitle": "Cambiare il tipo di server?",
+      "stuckTitle": "Non puoi cambiare il tipo di server",
+      "confirm": "Cambia tipo"
     },
     "concurrency": {
       "title": "Deploy contemporanei",
@@ -370,7 +375,7 @@
     },
     "buildFallback": {
       "title": "Build per altri server",
-      "description": "Quando il loro server di build è giù",
+      "description": "Quando il loro server di build è offline",
       "info": "Solo per le App il cui server ha lo stesso tipo di processore di questo."
     },
     "address": {
@@ -390,9 +395,9 @@
       "fromAgent": "Letto dall'agente del server"
     },
     "warnings": {
-      "noDocker": "Questo server è stato installato senza Docker, quindi può solo contenere backup. Riesegui il comando di installazione sull'host per cambiarlo.",
-      "moveFirst": "Prima devi spostare App e database da questo server.",
-      "noProxy": "Questo server non ha un proxy, quindi le sue App girano ma restano irraggiungibili sui loro domini. Riesegui il comando di installazione sull'host per aggiungerne uno."
+      "noDocker": "Questo server è stato installato senza Docker, quindi può solo contenere backup. Riesegui il comando di installazione per cambiarlo.",
+      "inUse": "Qui girano ancora {apps, plural, one {# App} other {# App}} e {databases, plural, one {# database} other {# database}}. Prima spostali su un altro server.",
+      "noProxy": "Le sue App gireranno, ma i loro domini non risponderanno finché non riesegui il comando di installazione."
     }
   },
   "overview": {
@@ -409,7 +414,7 @@
     "empty": "Le App e i database messi su questo server compaiono qui.",
     "upToDate": "Aggiornato",
     "details": "Dettagli",
-    "role": "A cosa serve",
+    "role": "Tipo",
     "access": "Chi può fare il deploy",
     "agent": "Agente del server",
     "system": "Sistema",

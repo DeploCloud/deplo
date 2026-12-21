@@ -61,13 +61,13 @@
     "refused": "GitHub lo rechazó ({status})",
     "refusedDetail": "GitHub lo rechazó ({status}): {detail}",
     "repoTaken": "{owner} ya tiene un repositorio llamado {name}, o GitHub rechazó el nombre. Elige otro nombre.",
-    "publicUrlMissing": "Configura DEPLO_PUBLIC_URL con una URL pública y accesible desde fuera (no localhost) para que GitHub pueda llegar a esta instancia antes de conectar.",
+    "publicUrlMissing": "Configura DEPLO_PUBLIC_URL con una URL pública y accesible desde fuera (no localhost) para que GitHub pueda conectar con esta instancia antes de conectar.",
     "appNotFound": "No se encontró la GitHub App"
   },
   "clone": {
     "unreachable": "{brand} no pudo contactar con {host}.",
     "notPublic": "{repo} no es un repositorio público de {provider}, o no existe.",
-    "githubLimited": "GitHub está limitando la frecuencia con la que {brand} puede preguntar. Vuelve a intentarlo en unos minutos.",
+    "githubLimited": "GitHub está limitando la frecuencia de las solicitudes de {brand}. Vuelve a intentarlo en unos minutos.",
     "tooLargeFiles": "Este repositorio es demasiado grande para copiarlo (máximo {max} MiB de archivos).",
     "tooManyFiles": "Este repositorio tiene demasiados archivos para copiarlo (máximo {max}).",
     "downloadFailed": "{brand} no pudo descargar el código de {host}.",

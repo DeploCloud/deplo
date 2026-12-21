@@ -20,7 +20,7 @@ import {
   METRIC_SERIES,
   MetricDetail,
   MetricTabs,
-  serverHeadline,
+  serverDiskHeadline,
   serverReadings,
   serverStats,
   type Metric,
@@ -28,6 +28,7 @@ import {
 import { TopApps } from "@/components/monitoring/top-apps";
 import { DiskBreakdown } from "@/components/monitoring/disk-breakdown";
 import {
+  LiveDot,
   LiveStatusLine,
   mergeSamples,
   newestRows,
@@ -266,24 +267,31 @@ export function MonitoringDashboard({
                   onSelect={setSelectedId}
                 />
               ) : (
-                <>
-                  <span
-                    className="max-w-full truncate text-sm font-medium"
-                    title={serverLabel(selected)}
-                  >
-                    {serverLabel(selected)}
-                  </span>
-                  {canManageServers && (
-                    <ManageServerButton id={selected.id} className="mr-0" />
-                  )}
-                </>
-              )}
-              {cur && <LiveStatusLine stale={stale} asOf={cur.ts} />}
-              {cur && cur.uptimeSec > 0 && (
-                <span className="text-xs text-muted-foreground">
-                  {upFor(t, cur.uptimeSec)}
+                <span
+                  className="max-w-full truncate text-sm font-medium"
+                  title={serverLabel(selected)}
+                >
+                  {serverLabel(selected)}
                 </span>
               )}
+              {cur && !stale && (
+                <LiveDot
+                  detail={
+                    cur.uptimeSec > 0 ? upFor(t, cur.uptimeSec) : undefined
+                  }
+                />
+              )}
+              {!showFleet && canManageServers && (
+                <ManageServerButton id={selected.id} className="mr-0" />
+              )}
+              {diskRing && online && (
+                <CleanupNowButton
+                  button
+                  serverId={selected.id}
+                  serverName={serverLabel(selected)}
+                />
+              )}
+              {cur && stale && <LiveStatusLine stale asOf={cur.ts} />}
             </div>
             {online && cur && (
               <WindowSelector windowMs={windowMs} onChange={setWindowMs} />
@@ -310,14 +318,17 @@ export function MonitoringDashboard({
               />
               <MetricDetail
                 metric={metric}
-                headline={serverHeadline(tr, f, metric, cur)}
+                headline={
+                  metric === "disk" && !diskRing
+                    ? serverDiskHeadline(tr, f, cur)
+                    : null
+                }
                 stats={serverStats(tr, f, metric, inWindow)}
                 showStats={!diskRing}
                 chart={
                   diskRing ? (
                     <DiskBreakdown
                       serverId={selected.id}
-                      serverName={serverLabel(selected)}
                       used={cur.diskUsed}
                       total={cur.diskTotal}
                       pct={cur.diskPct}
@@ -329,6 +340,7 @@ export function MonitoringDashboard({
                       unit={metric === "network" ? "bytesPerSec" : "percent"}
                       windowMs={windowMs}
                       points={points}
+                      legend={metric !== "network"}
                       series={METRIC_SERIES[metric].map((s) => ({
                         ...s,
                         label: t(`metrics.${s.label}`),
@@ -350,12 +362,11 @@ export function MonitoringDashboard({
                   )
                 }
               />
-              {canManageServers &&
-                (metric === "cpu" || metric === "memory") && (
-                  <div className="pt-3">
-                    <TopApps serverId={selected.id} metric={metric} />
-                  </div>
-                )}
+              {canManageServers && metric !== "disk" && (
+                <div className="pt-3">
+                  <TopApps serverId={selected.id} metric={metric} />
+                </div>
+              )}
             </>
           )}
         </div>

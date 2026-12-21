@@ -181,7 +181,7 @@
     "device": "Dispositivo",
     "ip": "Dirección IP",
     "lastSeen": "Última actividad",
-    "lastSeenInfo": "Las sesiones se renuevan a medida que se usan, así que este dato es preciso a unos quince minutos, no al segundo.",
+    "lastSeenInfo": "Las sesiones se renuevan a medida que se usan, así que este dato tiene una precisión de unos quince minutos, no al segundo.",
     "signedIn": "Sesión iniciada",
     "unknown": "Desconocido",
     "signOut": "Cerrar sesión",

@@ -128,7 +128,9 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
 
   const template =
     templateId && variantId
-      ? await getTemplateVariant(templateId, variantId).catch(() => null)
+      ? await getTemplateVariant(templateId, variantId, locale).catch(
+          () => null,
+        )
       : null;
   const exitHref = template
     ? templatesHref(placement)
@@ -296,6 +298,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                 exposes: blueprint?.exposes ?? [],
                 autoDomain,
                 mounts: blueprint?.mounts ?? [],
+                inputs: template.variant.inputs,
               }
             : imported && blueprint
               ? {

@@ -18,6 +18,7 @@ import {
   type MoveCaller,
 } from "@/lib/data/deplo-move/source-auth";
 import {
+  moveExtension,
   moveFiles,
   moveHostPath,
   moveImage,
@@ -147,6 +148,8 @@ async function run(
       );
     case "upload":
       return dataResponse(moveUpload(caller, ref));
+    case "extension":
+      return dataResponse(moveExtension(caller, field("id")));
     case "finish":
       return Response.json(await moveFinish(caller));
     case "cancel":

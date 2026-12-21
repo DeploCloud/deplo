@@ -20,6 +20,12 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] could not read the instance's brand:", e);
   }
+  // Read once at start, so the first visit to Templates opens as fast as the next.
+  void import("@/lib/templates/catalog")
+    .then((m) => Promise.all([m.listCatalog(), m.getStorefront()]))
+    .catch((e) =>
+      console.error("[deplo] the template catalog could not be read:", e),
+    );
   // Before the door opens, so server status hears every link come and go.
   try {
     const { startServerLinkStatus } = await import("@/lib/data/server-health");
@@ -155,6 +161,15 @@ export async function register(): Promise<void> {
       .catch((e) =>
         console.error("[deplo] old activity entries could not be keyed:", e),
       );
+  if (!frozenAtBoot)
+    void import("@/lib/data/roles/extension-grants")
+      .then((m) => m.backfillExtensionGrants())
+      .catch((e) =>
+        console.error(
+          "[deplo] members' extension permissions could not be written:",
+          e,
+        ),
+      );
   try {
     const { resumeAppDeletes } = await import("@/lib/data/apps/delete");
     if (!frozenAtBoot)
@@ -217,6 +232,13 @@ export async function register(): Promise<void> {
     startCronScheduler();
   } catch (e) {
     console.error("[deplo] cron scheduler startup failed:", e);
+  }
+  try {
+    const { startExtensionScheduler } =
+      await import("@/lib/extensions/schedules");
+    startExtensionScheduler();
+  } catch (e) {
+    console.error("[deplo] extension scheduler startup failed:", e);
   }
   try {
     const { startSecurityUpdatesScheduler } =
@@ -317,6 +339,9 @@ export async function register(): Promise<void> {
         ),
         import("@/lib/crons/scheduler").then(({ releaseCronSchedulerLease }) =>
           releaseCronSchedulerLease(),
+        ),
+        import("@/lib/extensions/schedules").then(
+          ({ stopExtensionScheduler }) => stopExtensionScheduler(),
         ),
         import("@/lib/security-updates/scheduler").then(
           ({ releaseSecurityUpdatesLease }) => releaseSecurityUpdatesLease(),

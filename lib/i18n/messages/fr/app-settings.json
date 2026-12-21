@@ -43,8 +43,8 @@
     "startHelp": "Remplace la commande qui démarre votre App.",
     "outputDirectory": "Dossier de sortie",
     "outputHelp": "Sert ce dossier comme site statique. Laissez-le vide pour une App qui lance son propre serveur.",
-    "nodeInfo": "Fixe la version majeure de Node.js. Vide, elle est lue dans votre projet.",
-    "nodePlaceholder": "lue dans votre projet"
+    "nodeInfo": "Fixe la version majeure de Node.js. Vide, elle est lue dans votre dépôt.",
+    "nodePlaceholder": "lue dans votre dépôt"
   },
   "rootDirectory": {
     "label": "Dossier racine",
@@ -255,7 +255,7 @@
       "deny": "Les ignorer",
       "allow": "Les compiler automatiquement"
     },
-    "serverInfo": "Quel serveur exécute les aperçus. Celui de l'App est le choix honnête ; une machine libre éloigne les builds de pull requests de celle qui sert vos utilisateurs.",
+    "serverInfo": "Quel serveur exécute les aperçus. Celui de l'App est le choix le plus simple ; une machine libre éloigne les builds de pull requests de celle qui sert vos utilisateurs.",
     "sameAsApp": "Comme l'App",
     "sameAsAppNamed": "Comme l'App ({server})",
     "offTitle": "Désactiver les aperçus de pull requests ?",
@@ -267,7 +267,7 @@
     "title": "Limites de ressources",
     "stackDescription": "Limitez la part de l'hôte que chaque service de cette stack peut utiliser. Vide signifie sans limite ; la limite compose d'un service l'emporte.",
     "description": "Limitez la part de l'hôte que {noun, select, database {cette base de données} other {cette App}} peut utiliser. Vide signifie sans limite.",
-    "appliedRedeploy": "Appliqué au prochain redeploy.",
+    "appliedRedeploy": "Appliqué au prochain deploy.",
     "clearAll": "Tout vider",
     "size": "Taille",
     "noLimit": "Sans limite",
@@ -334,7 +334,9 @@
   },
   "transfer": {
     "title": "Transférer {name} à une autre équipe ?",
-    "description": "Tout ce qu'elle possède part avec elle. <strong>Seule la nouvelle équipe peut la rendre.</strong>",
+    "titleTo": "Transférer {name} à {team} ?",
+    "description": "Ses domaines, variables et deploys la suivent.",
+    "handBack": "<strong>Seule la nouvelle équipe peut la rendre.</strong>",
     "stopsReaching": "Elle n'atteint plus {names}, qui {count, plural, one {reste} other {restent}} dans cette équipe.",
     "losesAccess": "Cette équipe y perd l'accès.",
     "confirm": "Transférer l'App",
@@ -345,18 +347,19 @@
     "destination": "Équipe de destination",
     "pickTeam": "Choisir une équipe",
     "blocked": "{team} ne peut pas utiliser le serveur où tourne cette App ({server}). Un administrateur de l'instance donne accès à un serveur dans Paramètres → Serveurs.",
-    "leavesHome": "Quitte {home} et arrive au premier niveau de {team}.",
-    "sharedVars": "{count, plural, one {# variable partagée n'est plus injectée - elle appartient} other {# variables partagées ne sont plus injectées - elles appartiennent}} à cette équipe. Le changement s'applique au prochain deploy.",
-    "backups": "{count, plural, one {# planification de backup est supprimée : elle écrit} other {# planifications de backup sont supprimées : elles écrivent}} dans le stockage de cette équipe. Les backups déjà faits restent ici.",
+    "sharedVars": "Elle perd {count, plural, one {# variable partagée} other {# variables partagées}} au prochain deploy.",
+    "backups": "{count, plural, one {# planification de sauvegarde est supprimée} other {# planifications de sauvegarde sont supprimées}}. Les sauvegardes déjà faites restent ici.",
     "crons": "{count, plural, one {# tâche cron est supprimée} other {# tâches cron sont supprimées}}.",
     "people": "{count, plural, one {# personne} other {# personnes}}",
     "tokens": "{count, plural, one {# jeton d'API} other {# jetons d'API}}",
-    "losingAccess": "{who} ayant accès seulement à cette App le perdent.",
-    "githubFollows": "Le dépôt reste connecté via la GitHub App de {team}.",
-    "githubLost": "Le dépôt est déconnecté - {team} n'a pas de GitHub App sur ce compte. Le deploy automatique se désactive. Reconnectez le dépôt depuis {team}.",
-    "gitConnectionLost": "Le dépôt est déconnecté - la connexion {connection} appartient à cette équipe. Le deploy automatique se désactive. Reconnectez le dépôt depuis {team}.",
-    "restarts": "Elle redémarre brièvement sur le réseau de {team}, sur {server}. Rien n'est recompilé.",
-    "staysStopped": "Elle reste arrêtée, sur {server}."
+    "losingAccess": "Accès perdu pour {who} n'ayant accès qu'à cette App.",
+    "repositoryLost": "Le deploy automatique s'arrête : reconnectez le dépôt depuis {team}.",
+    "restarts": "Elle redémarre brièvement.",
+    "losesAccessTo": "Cette équipe perd l'accès à {names}.",
+    "othersStopReaching": "{apps} {count, plural, one {ne joindra} other {ne joindront}} plus {name}.",
+    "databasesToo": "Transférer aussi {count, plural, one {sa base de données} other {ses bases de données}}",
+    "databaseShared": "{apps} {count, plural, one {l'utilise} other {l'utilisent}} aussi.",
+    "databaseNotAllowed": "Il vous faut l'autorisation de déplacer des bases de données dans les deux équipes."
   },
   "rebuild": {
     "tip": {

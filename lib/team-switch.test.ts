@@ -11,7 +11,7 @@ test("stays on team-agnostic section pages", () => {
     "/logs",
     "/storage",
     "/variables",
-    "/templates",
+    "/app-store",
     "/members",
     "/settings/members",
     "/settings/roles",
@@ -31,7 +31,7 @@ test("stays on team-agnostic section pages", () => {
 test("drops the query string - filters and selections name the old team's rows", () => {
   assert.equal(teamSwitchDestination("/variables?tab=shared"), "/variables");
   assert.equal(teamSwitchDestination("/?project=prc_1&env=environ_1"), "/");
-  assert.equal(teamSwitchDestination("/templates?folder=fld_1"), "/templates");
+  assert.equal(teamSwitchDestination("/app-store?folder=fld_1"), "/app-store");
   assert.equal(teamSwitchDestination("/new?template=t&repo=o%2Fr"), "/new");
   assert.equal(teamSwitchDestination("/logs?app=my-app"), "/logs");
 });

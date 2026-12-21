@@ -7,8 +7,8 @@
     "credentials": "Gib die Adresse des alten {brand} ohne Namen oder Passwort ein."
   },
   "notEmpty": {
-    "workloads": "Braucht ein leeres {brand}, und dieses hat schon Apps oder Datenbanken. Hol stattdessen nur einige Teams.",
-    "people": "Braucht ein leeres {brand}, und dieses hat schon andere Teams oder Personen. Hol stattdessen nur einige Teams."
+    "workloads": "Dafür wird ein leeres {brand} benötigt, aber dieses hat schon Apps oder Datenbanken. Hol stattdessen nur einige Teams.",
+    "people": "Dafür wird ein leeres {brand} benötigt, aber dieses hat schon andere Teams oder Personen. Hol stattdessen nur einige Teams."
   },
   "alreadyUnderWay": "Ein Umzug in dieses {brand} läuft bereits: Öffne ihn, um ihn erneut zu versuchen oder abzubrechen.",
   "isThisDeplo": "Diese Adresse ist dieses {brand}: Gib die Adresse des {brand} ein, von dem du umziehst.",

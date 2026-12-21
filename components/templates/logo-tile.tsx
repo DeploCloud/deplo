@@ -1,34 +1,31 @@
 import { Package } from "lucide-react";
 import { LogoImage } from "@/components/shared/project-logo";
-import { plateClass, veilProps } from "@/components/templates/veil";
+import { plateClass } from "@/components/templates/veil";
 import type { LogoAccent } from "@/lib/templates/logo-color";
 import { cn } from "@/lib/utils";
 
+/** A template's logo as an app icon: a solid tile, or frosted where it sits on an image. */
 export function LogoTile({
   src,
   accent,
   size,
   logoSize,
   className,
-  flat = false,
+  glass = false,
 }: {
   src: string | null;
   accent?: LogoAccent | null;
   size: number;
   logoSize: number;
   className?: string;
-  /** No colour wash behind the logo, for tiles that sit on a card of their own. */
-  flat?: boolean;
+  glass?: boolean;
 }) {
-  const veil: ReturnType<typeof veilProps> = flat
-    ? {}
-    : veilProps(accent, "on");
   return (
     <div
-      style={{ ...veil.style, width: size, height: size }}
+      style={{ width: size, height: size }}
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-xl border border-border",
-        veil.className,
+        "flex shrink-0 items-center justify-center rounded-xl",
+        glass ? "bg-background/40 shadow-lg backdrop-blur-md" : "bg-secondary",
         className,
       )}
     >

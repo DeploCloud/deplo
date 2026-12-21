@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Globe, Pencil, TriangleAlert } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { TeamAvatar } from "@/components/shared/user-avatar";
+import { TeamAvatarStack } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -262,17 +262,7 @@ export function ConsentForm({
                 disabled={pending}
               >
                 {accessTeams.length ? (
-                  <span className="flex -space-x-1.5">
-                    {accessTeams.map((t) => (
-                      <TeamAvatar
-                        key={t.id}
-                        name={t.name}
-                        avatarUrl={t.avatarUrl}
-                        size="md"
-                        className="border-2 border-card"
-                      />
-                    ))}
-                  </span>
+                  <TeamAvatarStack teams={accessTeams} />
                 ) : null}
                 <span className="truncate font-medium">{accessLabel.text}</span>
               </SummaryRow>

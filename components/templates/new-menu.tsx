@@ -75,7 +75,7 @@ export function TemplatesNewMenu({
             <a href={SUBMIT_URL} target="_blank" rel="noreferrer noopener">
               <GitHubIcon className="size-4" />
               {t("submit")}
-              <ArrowUpRight className="ml-auto text-muted-foreground" />
+              <ArrowUpRight className="ms-auto text-muted-foreground" />
             </a>
           </DropdownMenuItem>
         </DropdownMenuContent>

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DB_LOGOS } from "@/components/storage/db-engines";
-import { METRICS } from "@/components/monitoring/metric-panel";
+import { METRICS, rate } from "@/components/monitoring/metric-panel";
 import { useKeptQuery } from "@/components/monitoring/tab-memory";
 import type { ServerWorkload } from "@/lib/data/servers/workloads";
 import type { DatabaseType } from "@/lib/types/database";
@@ -13,7 +13,16 @@ import { useFormats } from "@/lib/i18n/format";
 
 type Row = Pick<
   ServerWorkload,
-  "id" | "name" | "logo" | "logoTone" | "engine" | "href" | "cpu" | "memUsed"
+  | "id"
+  | "name"
+  | "logo"
+  | "logoTone"
+  | "engine"
+  | "href"
+  | "cpu"
+  | "memUsed"
+  | "netRx"
+  | "netTx"
 >;
 
 const QUERY = /* GraphQL */ `
@@ -27,6 +36,8 @@ const QUERY = /* GraphQL */ `
       href
       cpu
       memUsed
+      netRx
+      netTx
     }
   }
 `;
@@ -34,20 +45,25 @@ const QUERY = /* GraphQL */ `
 const POLL_MS = 10_000;
 const SHOWN = 6;
 
-// The apps behind the chart: who is using this server's CPU or memory right now.
+// The apps behind the chart: who is using this server's CPU, memory or network right now.
 export function TopApps({
   serverId,
   metric,
 }: {
   serverId: string;
-  metric: "cpu" | "memory";
+  metric: "cpu" | "memory" | "network";
 }) {
   const t = useTranslations("monitoring.topApps");
   const f = useFormats();
   const all =
     useKeptQuery<{ serverWorkloads: Row[] }>(QUERY, { id: serverId }, POLL_MS)
       ?.serverWorkloads ?? [];
-  const value = (w: Row) => (metric === "cpu" ? w.cpu : w.memUsed) ?? 0;
+  const value = (w: Row) =>
+    (metric === "cpu"
+      ? w.cpu
+      : metric === "memory"
+        ? w.memUsed
+        : (w.netRx ?? 0) + (w.netTx ?? 0)) ?? 0;
   const top = all
     .filter((w) => value(w) > 0)
     .sort((a, b) => value(b) - value(a))
@@ -92,7 +108,9 @@ export function TopApps({
               <span className="text-right text-sm tabular-nums">
                 {metric === "cpu"
                   ? `${f.fixed(value(w), 1)}%`
-                  : f.size(value(w))}
+                  : metric === "memory"
+                    ? f.size(value(w))
+                    : rate(f, value(w))}
               </span>
               <ChevronRight className="size-4 text-muted-foreground" />
             </>

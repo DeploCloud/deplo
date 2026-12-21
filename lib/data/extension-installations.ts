@@ -1,0 +1,153 @@
+import "server-only";
+
+import { and, desc, eq, ne } from "drizzle-orm";
+
+import { getDb, type DbTx } from "../db/client";
+import { extensionInstallations } from "../db/schema/control-plane/extensions";
+import { newId, nowIso } from "../ids";
+import { userError } from "../i18n/user-error";
+import { requireInstanceAdmin } from "../membership";
+
+export type ExtensionInstallation = typeof extensionInstallations.$inferSelect;
+
+const SLUG = /^[a-z0-9][a-z0-9-]{2,47}$/;
+const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+// shortcut: only what the registry reads is checked, until the .depx install brings the full manifest schema.
+function manifestHead(manifest: unknown): {
+  slug: string;
+  version: string;
+  name: string;
+} {
+  const m = manifest as {
+    slug?: unknown;
+    version?: unknown;
+    name?: unknown;
+  } | null;
+  if (typeof m !== "object" || m === null || Array.isArray(m))
+    throw userError("instance.extensions.manifest");
+  if (typeof m.slug !== "string" || !SLUG.test(m.slug))
+    throw userError("instance.extensions.slug");
+  if (typeof m.version !== "string" || !VERSION.test(m.version))
+    throw userError("instance.extensions.version");
+  const name = typeof m.name === "string" && m.name.trim() ? m.name : m.slug;
+  return { slug: m.slug, version: m.version, name };
+}
+
+/** Records an installed extension; a slug already installed and not removed is refused. */
+export async function registerInstallation(input: {
+  manifest: unknown;
+  verified: boolean;
+}): Promise<ExtensionInstallation> {
+  const { userId } = await requireInstanceAdmin();
+  const { slug, version, name } = manifestHead(input.manifest);
+  return getDb().transaction(async (tx) => {
+    const [live] = await tx
+      .select({ id: extensionInstallations.id })
+      .from(extensionInstallations)
+      .where(
+        and(
+          eq(extensionInstallations.slug, slug),
+          ne(extensionInstallations.status, "removed"),
+        ),
+      )
+      .limit(1);
+    if (live) throw userError("instance.extensions.installed", { name });
+    const [row] = await tx
+      .insert(extensionInstallations)
+      .values({
+        id: newId("ext"),
+        slug,
+        version,
+        manifest: input.manifest,
+        verified: input.verified,
+        installedBy: userId,
+        installedAt: nowIso(),
+      })
+      .returning();
+    return row;
+  });
+}
+
+/** Moves a live installation to a new manifest, in the caller's transaction once it checked the instance admin; refused when another update got there first. */
+export async function switchInstallationVersion(
+  tx: DbTx,
+  from: Pick<ExtensionInstallation, "id" | "version">,
+  manifest: unknown,
+  verified: boolean,
+): Promise<void> {
+  const { version } = manifestHead(manifest);
+  const now = nowIso();
+  const done = await tx
+    .update(extensionInstallations)
+    // A new version starts with a closed breaker: the old code's failures no longer count.
+    .set({
+      version,
+      manifest,
+      verified,
+      pausedUntil: null,
+      pauses: 0,
+      resumedAt: now,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(extensionInstallations.id, from.id),
+        eq(extensionInstallations.version, from.version),
+        ne(extensionInstallations.status, "removed"),
+      ),
+    )
+    .returning({ id: extensionInstallations.id });
+  if (done.length === 0) throw userError("instance.extensions.notFound");
+}
+
+/** Locks a live installation until the transaction ends: its runs wait to start, and read the version it leaves. */
+export async function lockInstallation(
+  tx: DbTx,
+  id: string,
+): Promise<{ version: string } | undefined> {
+  const [row] = await tx
+    .select({ version: extensionInstallations.version })
+    .from(extensionInstallations)
+    .where(
+      and(
+        eq(extensionInstallations.id, id),
+        ne(extensionInstallations.status, "removed"),
+      ),
+    )
+    .for("update");
+  return row;
+}
+
+/** Every installation, newest first; removed ones only when asked. */
+export async function listInstallations(
+  opts: { removed?: boolean } = {},
+): Promise<ExtensionInstallation[]> {
+  await requireInstanceAdmin();
+  return getDb()
+    .select()
+    .from(extensionInstallations)
+    .where(
+      opts.removed ? undefined : ne(extensionInstallations.status, "removed"),
+    )
+    .orderBy(
+      desc(extensionInstallations.installedAt),
+      desc(extensionInstallations.id),
+    );
+}
+
+/** Marks an installation removed; the row stays for the decision log. */
+export async function removeInstallation(id: string): Promise<void> {
+  await requireInstanceAdmin();
+  const done = await getDb()
+    .update(extensionInstallations)
+    .set({ status: "removed", removedAt: nowIso() })
+    .where(
+      and(
+        eq(extensionInstallations.id, id),
+        ne(extensionInstallations.status, "removed"),
+      ),
+    )
+    .returning({ id: extensionInstallations.id });
+  if (done.length === 0) throw userError("instance.extensions.notFound");
+}

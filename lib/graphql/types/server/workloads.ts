@@ -61,6 +61,14 @@ const ServerWorkloadRef = builder
       }),
       cpu: t.exposeFloat("cpu", { nullable: true }),
       memUsed: t.exposeFloat("memUsed", { nullable: true }),
+      netRx: t.exposeFloat("netRx", {
+        nullable: true,
+        description: "Bytes per second received, over its last two samples.",
+      }),
+      netTx: t.exposeFloat("netTx", {
+        nullable: true,
+        description: "Bytes per second sent, over its last two samples.",
+      }),
       restarts: t.exposeInt("restarts"),
       containers: t.field({
         type: [WorkloadContainerRef],
@@ -112,6 +120,10 @@ const ServerDiskUsageRef = builder
         description: "What a cleanup would free now; null when unknown.",
       }),
       measuredAt: t.exposeString("measuredAt"),
+      refreshing: t.exposeBoolean("refreshing", {
+        description:
+          "A newer measurement is running; this one stays until it lands.",
+      }),
     }),
   });
 

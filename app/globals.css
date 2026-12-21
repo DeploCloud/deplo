@@ -453,6 +453,11 @@ html body[data-scroll-locked] {
         max(12px, env(safe-area-inset-bottom)) + 76px
       );
       --sheet-top-gap: max(4rem, calc(env(safe-area-inset-top) + 1.5rem));
+      /* Above an open bottom sheet, never off the top of the screen. */
+      --toast-bottom: max(
+        calc(var(--floating-bar-bottom) + var(--save-bar-room)),
+        min(calc(var(--sheet-room, 0px) + 12px), calc(100dvh - 7rem))
+      );
     }
     :root[data-save-bar] {
       --save-bar-room: 70px;
@@ -633,6 +638,39 @@ html body[data-scroll-locked] {
 .tpl-logo,
 .tpl-logo img {
   border-radius: var(--radius-lg);
+}
+
+/* On frosted glass a button is never a solid fill: it takes the text colour at
+   low strength, so the blur shows through. Unlayered, so it wins over utilities. */
+[class*="backdrop-blur"] [data-variant="secondary"] {
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+[class*="backdrop-blur"] [data-variant="outline"] {
+  background-color: transparent;
+}
+@media (hover: hover) {
+  [class*="backdrop-blur"]
+    :is(
+      [data-variant="ghost"],
+      [data-variant="secondary"],
+      [data-variant="outline"]
+    ):hover {
+    background-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+  }
+}
+
+/* A frosted menu, popover or palette has no solid grey either: its hovers, chips
+   and lines read these tokens, so redefining them here reaches every item. */
+.glass {
+  --accent: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --secondary: var(--accent);
+  --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --border: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --input: var(--border);
+}
+:root:not(.dark) .glass {
+  --accent: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --muted: color-mix(in oklab, var(--foreground) 4%, transparent);
 }
 
 /* A violet-pink-blue brand sweep, brand artwork rather than UI colour. Two

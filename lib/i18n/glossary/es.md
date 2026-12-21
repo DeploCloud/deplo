@@ -7,6 +7,7 @@ the source; a key exists in every language or falls back to English.
 
 - **App, Environment, Project, deploy**: Deplo's own things. The sentence around them is in Español.
 - **`{brand}`**: the product name; a white-labelled instance shows its own. Never write "Deplo" in a message.
+- **App Store**: the section where Apps are picked, a proper name written exactly "App Store". An entry in it is an **App**; "plantilla" is never used for it in UI copy, only for the permission presets of API tokens, OAuth and MCP.
 - Names of other products (GitHub, GitLab, Cloudflare, Let's Encrypt), code, commands, file paths,
   variable names, URLs, and every ICU placeholder, plural keyword and tag (`{count}`, `one`, `<strong>`).
 
@@ -21,12 +22,14 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Español message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
+- In ICU plurals and selects, keep contractions (`al`, `del`) inside the branches (`{kind, select, commit {al commit {ref}} other {a la v{ref}}}`, never `a {..., commit {el commit}}`) and omit `#` after a singular definite article or possessive (`one {su servidor}`, never `one {su # servidor}`). Pluralize **Apps** and **Environments** (`las Apps`, `los Environments`), and keep **build** masculine (`el build`).
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
+- Literal English calques: use **abarca / acceder a / conectarse a** instead of _alcanza / llega a_ (for permissions, scope and network reach), **desactivado / activado** instead of _apagado / encendido_ (for toggles), **directamente** instead of _en su sitio_ (for _in place_), and **se ejecuta** instead of _corre_ (for _runs_).
 
 ## Terms
 
@@ -68,7 +71,9 @@ the source; a key exists in every language or falls back to English.
 | webhook                         | webhook                          |
 | pull request preview            | vista previa de la pull request  |
 | preview                         | vista previa                     |
-| template                        | plantilla                        |
+| App Store (the section)         | App Store (f., la App Store)     |
+| an entry in the App Store       | App                              |
+| template (token preset)         | plantilla                        |
 | one-click App                   | App en un clic                   |
 | Git connection                  | conexión de Git                  |
 | repository                      | repositorio                      |

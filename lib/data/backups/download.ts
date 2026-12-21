@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
 import { assembleBackupRun } from "../backup-rows";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
 import {
@@ -27,7 +27,7 @@ export async function downloadBackupArtifact(runId: string): Promise<{
 }> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const runRows = await getDb()
     .select()
@@ -66,7 +66,7 @@ export async function downloadBackupArtifact(runId: string): Promise<{
   await recordActivity(
     "backup",
     `Started downloading a backup of ${label}`,
-    user.name,
+    actor,
     run.appId,
     teamId,
     null,

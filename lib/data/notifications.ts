@@ -115,9 +115,10 @@ function rowToInstance(
   row: ChannelRow,
   alerts: AlertKey[],
 ): NotificationChannelInstance {
-  // A bearer token (an AI agent above all) sees which service, never the path that posts into the room.
+  // A bearer token (an AI agent above all) or an extension sees which service, never the path that posts into the room.
+  const id = currentIdentity();
   const masked =
-    Boolean(currentIdentity()?.token) && URL_IS_CREDENTIAL.has(row.kind);
+    Boolean(id?.token || id?.extension) && URL_IS_CREDENTIAL.has(row.kind);
   return {
     id: row.id,
     kind: row.kind as NotificationChannel,

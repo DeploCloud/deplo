@@ -84,6 +84,10 @@ const DatabaseAppLinkRef = builder
         description: "Empty without manage_env on the app.",
       }),
       canManage: t.exposeBoolean("canManage"),
+      environmentId: t.exposeID("environmentId", {
+        nullable: true,
+        description: "The Environment the app is in, null outside any.",
+      }),
       reach: t.field({ type: DatabaseReachEnum, resolve: (l) => l.reach }),
       hint: t.exposeString("hint", {
         nullable: true,

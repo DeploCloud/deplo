@@ -3,7 +3,7 @@
     "tooLarge": "Le fichier compose est trop volumineux (256 Kio maximum).",
     "tooManyEntries": "Le fichier compose se développe en trop d'entrées - écrivez ses ancres YAML en entier.",
     "invalid": "Fichier docker-compose invalide : {error}",
-    "noServices": "Le fichier compose n'a aucun service dont faire le deploy",
+    "noServices": "Le fichier compose ne contient aucun service pour lequel faire un deploy",
     "cannotJoinProxy": "Le service {service} ne peut pas rejoindre le réseau du proxy"
   },
   "nameClash": {

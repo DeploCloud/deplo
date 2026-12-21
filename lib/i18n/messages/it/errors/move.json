@@ -24,7 +24,7 @@
     "needsAppServer": "{server} contiene App o database, quindi gli serve qui un server che esegua App.",
     "needsServer": "A {server} serve qui un server che possa {role, select, workloads {eseguire App} build {fare la build delle App} other {conservare i backup}}."
   },
-  "serverMapUnknown": "La mappa dei server nomina un server che il vecchio {brand} non ha.",
+  "serverMapUnknown": "La mappa dei server indica un server che il vecchio {brand} non ha.",
   "noSuchMove": "Questo trasferimento non esiste su questo {brand}.",
   "anotherRunning": "Un altro trasferimento è in corso su questo {brand} in questo momento.",
   "alreadyStarted": "Questo trasferimento è già iniziato.",
@@ -37,7 +37,7 @@
   "oldAnswersAgain": "Il vecchio {brand} risponde di nuovo: riprova invece.",
   "changedMeanwhile": "Questo trasferimento è cambiato nel frattempo: ricarica la pagina.",
   "leaveOutOnlyDeploying": "Solo un trasferimento che sta facendo il deploy delle App qui può escluderne una.",
-  "leaveOutOnlyFailed": "Si può escludere solo un'App o un database non riuscito.",
+  "leaveOutOnlyFailed": "Si può escludere solo un'App o un database il cui deploy non è riuscito.",
   "paused": {
     "message": "{name} è in pausa mentre una copia di questo {brand} ne legge i dati. Riprova tra qualche minuto.",
     "thisApp": "Questa App",

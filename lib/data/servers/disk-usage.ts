@@ -24,6 +24,8 @@ export interface ServerDiskUsage {
   /** What a cleanup would free now; null when the server could not say. */
   cleanableBytes: number | null;
   measuredAt: string;
+  /** A newer measurement is running; this one stays until it lands. */
+  refreshing: boolean;
 }
 
 interface Measured {
@@ -34,8 +36,25 @@ interface Measured {
 
 // Measuring walks every volume on the disk, so one answer serves every viewer for a while; links stay each viewer's.
 const TTL_MS = 5 * 60_000;
-const cache = new Map<string, Promise<Measured | null>>();
-const cachedAt = new Map<string, number>();
+const last = new Map<string, Measured>();
+const running = new Map<string, Promise<Measured | null>>();
+const startedAt = new Map<string, number>();
+
+function remeasure(serverId: string): Promise<Measured | null> {
+  let run = running.get(serverId);
+  if (!run) {
+    startedAt.set(serverId, Date.now());
+    run = measure(serverId)
+      .catch(() => null)
+      .then((m) => {
+        if (m) last.set(serverId, m);
+        running.delete(serverId);
+        return m;
+      });
+    running.set(serverId, run);
+  }
+  return run;
+}
 
 /** Bytes each workload keeps on disk: the sum of its volumes that exist. */
 export function bytesByWorkload(
@@ -102,22 +121,20 @@ async function measure(serverId: string): Promise<Measured | null> {
   };
 }
 
-/** What takes a server's disk: its apps and databases, and what a cleanup would free. Null when its agent cannot measure. */
+/** What takes a server's disk: the last measurement at once, a newer one started once it is old. Null when its agent cannot measure. */
 export async function getServerDiskUsage(
   serverId: string,
 ): Promise<ServerDiskUsage | null> {
   await requireInstanceAdmin();
-  const at = cachedAt.get(serverId) ?? 0;
-  let pending = cache.get(serverId);
-  if (!pending || Date.now() - at > TTL_MS) {
-    pending = measure(serverId).catch(() => null);
-    cache.set(serverId, pending);
-    cachedAt.set(serverId, Date.now());
-    void pending.then((r) => {
-      if (r === null) cache.delete(serverId);
-    });
-  }
-  const measured = await pending;
+  const kept = last.get(serverId);
+  // From the end of the last measurement: on a big disk one takes minutes.
+  const since = Math.max(
+    startedAt.get(serverId) ?? 0,
+    kept ? Date.parse(kept.measuredAt) : 0,
+  );
+  const due = Date.now() - since > TTL_MS;
+  const run = !kept || due ? remeasure(serverId) : undefined;
+  const measured = kept ?? (await run);
   if (!measured) return null;
   return {
     workloads: (await listServerWorkloads(serverId))
@@ -135,5 +152,6 @@ export async function getServerDiskUsage(
       .sort((a, b) => b.bytes - a.bytes),
     cleanableBytes: measured.cleanableBytes,
     measuredAt: measured.measuredAt,
+    refreshing: running.has(serverId),
   };
 }

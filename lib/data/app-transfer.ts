@@ -21,6 +21,7 @@ import {
   backupRuns as backupRunsTable,
 } from "../db/schema/control-plane/backups";
 import { cronJobs as cronJobsTable } from "../db/schema/control-plane/crons";
+import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { teamAppOrder } from "../db/schema/control-plane/display-order";
 import { sharedEnvVarApps as sharedEnvVarAppsTable } from "../db/schema/control-plane/env-vars";
@@ -39,6 +40,11 @@ import { getCurrentUser } from "../auth/current-user";
 import { nowIso } from "../ids";
 import { recordActivity } from "./activity";
 import { databaseUsesInTeam } from "./database-usage";
+import {
+  databaseTransferInfo,
+  planDatabaseTransfer,
+  type DatabaseTransferInfo,
+} from "./databases/team-transfer";
 import { reapplyNetworkAfterMove } from "../deploy/build/reroute";
 import {
   CLASH_SUBJECT,
@@ -53,13 +59,14 @@ import {
   assertHostnameNotAnotherTeams,
   assertPreviewBaseNotAnotherTeams,
 } from "./domains/hostname-claim";
-import { withKeyedLock } from "./keyed-mutex";
+import { withKeyedLocks } from "./keyed-mutex";
 import {
   requireTransferDestination,
   serverAccess,
   transferCandidates,
 } from "./team-transfer-targets";
 import { userError } from "../i18n/user-error";
+import type { DatabaseType } from "../types/database";
 
 export interface AppTransferTarget {
   id: string;
@@ -67,6 +74,17 @@ export interface AppTransferTarget {
   avatarUrl: string | null;
   serverAvailable: boolean;
   githubFollows: boolean;
+}
+
+export interface AppTransferDatabase {
+  id: string;
+  name: string;
+  type: DatabaseType;
+  logo: string | null;
+  // The other apps of this team that use it, and stop reaching it once it leaves.
+  alsoUsedBy: string[];
+  // Null when the viewer cannot hand it over.
+  transfer: DatabaseTransferInfo | null;
 }
 
 export interface AppTransferInfo {
@@ -79,6 +97,7 @@ export interface AppTransferInfo {
   gitConnectionLabel: string | null;
   cronCount: number;
   databasesLost: string[];
+  databases: AppTransferDatabase[];
   peopleLosingAccess: number;
   tokensLosingAccess: number;
   running: boolean;
@@ -213,6 +232,11 @@ export const appTransferInfo = cache(
       gitConnectionLabel: connectionLabel,
       cronCount: Number(crons[0]?.n ?? 0),
       databasesLost: uses.map((u) => u.databaseName),
+      databases: await transferDatabases(
+        teamId,
+        appId,
+        uses.map((u) => u.databaseId),
+      ),
       peopleLosingAccess: people.size,
       tokensLosingAccess: Number(tokens[0]?.n ?? 0),
       running: app.status === "active",
@@ -226,6 +250,42 @@ export const appTransferInfo = cache(
     };
   },
 );
+
+async function transferDatabases(
+  teamId: string,
+  appId: string,
+  ids: string[],
+): Promise<AppTransferDatabase[]> {
+  if (ids.length === 0) return [];
+  const [rows, uses] = await Promise.all([
+    getDb()
+      .select({
+        id: databasesTable.id,
+        name: databasesTable.name,
+        type: databasesTable.type,
+        logo: databasesTable.logo,
+      })
+      .from(databasesTable)
+      .where(inArray(databasesTable.id, ids))
+      .orderBy(databasesTable.name),
+    databaseUsesInTeam(teamId, { databaseIds: ids }),
+  ]);
+  return Promise.all(
+    rows.map(async (d) => {
+      const transfer = await databaseTransferInfo(d.id).catch(() => null);
+      return {
+        ...d,
+        type: d.type as DatabaseType,
+        alsoUsedBy: transfer
+          ? uses
+              .filter((u) => u.databaseId === d.id && u.appId !== appId)
+              .map((u) => u.appName)
+          : [],
+        transfer,
+      };
+    }),
+  );
+}
 
 async function homeLabelFor(app: {
   folderId: string | null;
@@ -269,6 +329,7 @@ async function homeLabelFor(app: {
 export async function transferAppToTeam(
   appId: string,
   destTeamId: string,
+  databaseIds: string[] = [],
 ): Promise<void> {
   const { userId, teamId } = await requireAppCapability(appId, "move_apps");
   await requireAppCapability(appId, "manage_env");
@@ -312,6 +373,12 @@ export async function transferAppToTeam(
       destTeamId,
       appId,
     );
+  // Sorted, so two transfers sharing databases take their locks in the same order.
+  const databases = await Promise.all(
+    [...new Set(databaseIds)]
+      .sort()
+      .map((id) => planDatabaseTransfer(id, destTeamId)),
+  );
   const [claimSource] = await db
     .select({ slug: appsTable.slug, compose: appsTable.compose })
     .from(appsTable)
@@ -363,8 +430,11 @@ export async function transferAppToTeam(
         exceptId: appId,
         subject: CLASH_SUBJECT.app,
       });
-      await withKeyedLock(`app-lifecycle:${appId}`, async () => {
+      for (const d of databases) await d.assertFree();
+      const locks = [`app-lifecycle:${appId}`, ...databases.map((d) => d.id)];
+      await withKeyedLocks(locks, async () => {
         await db.transaction(async (tx) => {
+          for (const d of databases) await d.write(tx);
           await assertServerAccessibleTx(tx, app.serverId, destTeamId);
           if (app.previewServerId)
             await assertServerAccessibleTx(tx, app.previewServerId, destTeamId);
@@ -433,6 +503,7 @@ export async function transferAppToTeam(
     },
   );
 
+  for (const d of databases) await d.finish();
   await reapplyNetworkAfterMove([appId]);
 
   await recordActivity(

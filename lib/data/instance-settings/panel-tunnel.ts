@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import * as cloudflare from "../../cloudflare/tunnel-api";
 import { decryptSecretOrThrow, encryptSecret } from "../../crypto";
 import {
@@ -144,7 +144,7 @@ export async function setPanelTunnel(input: {
 }): Promise<PanelTunnel> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const hostname = new URL(normalizePanelUrl(input.hostname)).hostname;
   const url = `https://${hostname}`;
@@ -284,7 +284,7 @@ export async function setPanelTunnel(input: {
       : `Served the panel through a Cloudflare Tunnel at ${url}`) +
       passkeyLossSuffix(lostPasskeys) +
       (warning ? ` (${warning})` : ""),
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -300,7 +300,7 @@ export async function replacePanelTunnelToken(
 ): Promise<PanelTunnel> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const token = apiToken.trim();
   if (!token) throw userError("domains.provider.tokenMissing");
   const stored = await loadPanelTunnel();
@@ -313,7 +313,7 @@ export async function replacePanelTunnelToken(
   await recordActivity(
     "instance",
     "Gave the panel's Cloudflare Tunnel a new API token",
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -326,7 +326,7 @@ export async function disablePanelTunnel(
 ): Promise<PanelTunnel> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const stored = await loadPanelTunnel();
   if (!stored) throw userError("instance.tunnel.off");
@@ -383,7 +383,7 @@ export async function disablePanelTunnel(
     `Turned off the panel's Cloudflare Tunnel and moved the panel to ${target}` +
       passkeyLossSuffix(lostPasskeys) +
       (warning ? ` (${warning})` : ""),
-    user.name,
+    actor,
     null,
     teamId,
   );

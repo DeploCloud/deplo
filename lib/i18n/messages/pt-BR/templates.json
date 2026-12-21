@@ -1,35 +1,41 @@
 {
-  "title": "Modelos",
-  "template": "Modelo",
-  "lead": "<n>{count, number}</n> Apps, bancos de dados e serviços, com um clique cada.",
-  "allTemplates": "Todos os modelos <muted>{count, number}</muted>",
-  "aToZ": "De A a Z",
+  "title": "App Store",
+  "template": "App",
+  "lead": "{count, number} Apps, bancos de dados e serviços, com um clique cada.",
+  "allTemplates": "Todas as Apps",
+  "allSubtitle": "{count, plural, one {# App} other {# Apps}}, de A a Z",
   "browseByCategory": "Navegar por categoria",
-  "results": "{count, plural, one {# modelo} other {# modelos}}",
-  "showMore": "Mostrar mais {count, number}",
+  "results": "{count, plural, one {# App} other {# Apps}}",
+  "resultsFor": "{count, plural, one {# App} other {# Apps}} para “{query}”",
   "all": "Todos",
-  "more": "Mais",
+  "seeAll": "Ver todos",
+  "inCollection": "{count, plural, one {# App} other {# Apps}} em “{title}”",
   "scrollLeft": "Rolar para a esquerda",
   "scrollRight": "Rolar para a direita",
   "deploy": "Fazer deploy",
-  "related": "Relacionados",
+  "featured": "Destaques",
+  "about": "Descrição",
+  "information": "Informações",
+  "youMightLike": "Você também pode gostar",
+  "moreIn": "Mais Apps de {category}",
   "noMatch": {
-    "title": "Nenhum modelo corresponde",
+    "title": "Nenhuma App corresponde",
     "description": "Tente outra palavra ou escolha outra categoria."
   },
   "offline": {
-    "title": "O catálogo de modelos está inacessível",
-    "description": "{brand} não conseguiu acessar o serviço de modelos. Verifique o acesso à internet deste servidor e tente de novo."
+    "title": "A App Store está inacessível",
+    "description": "{brand} não conseguiu acessar a App Store. Verifique o acesso à internet deste servidor e tente de novo."
   },
   "gone": {
-    "title": "Esse modelo não está disponível",
-    "description": "Ele pode ter sido renomeado ou removido do catálogo, ou o catálogo não pôde ser acessado.",
-    "back": "Voltar aos modelos"
+    "title": "Essa App não está disponível",
+    "description": "Ela pode ter sido renomeada ou removida da App Store, ou a App Store não pôde ser acessada.",
+    "back": "Voltar à App Store"
   },
   "search": {
-    "label": "Buscar modelos",
-    "submit": "Ver resultados",
-    "found": "{found, number} de {total, number}"
+    "label": "Buscar Apps",
+    "seeAll": "Ver todos os {count, number} resultados",
+    "clear": "Limpar a busca",
+    "popular": "Buscas populares"
   },
   "variant": {
     "label": "Variante",
@@ -38,10 +44,15 @@
   "details": {
     "category": "Categoria",
     "developedBy": "Desenvolvido por",
-    "submittedBy": "Enviado por",
     "sourceCode": "Código-fonte",
     "website": "Site",
-    "documentation": "Documentação"
+    "documentation": "Documentação",
+    "updated": "Atualizado",
+    "added": "Adicionado"
+  },
+  "gallery": {
+    "title": "Capturas de tela",
+    "alt": "Captura de tela {n, number} de {name}"
   },
   "trademarks": {
     "title": "Marcas",
@@ -51,19 +62,12 @@
     "new": "Novo",
     "compose": "Arquivo compose",
     "composeLink": "Arquivo compose a partir de um link",
-    "submit": "Enviar um modelo"
+    "submit": "Enviar uma App"
   },
   "composeLink": {
     "title": "Fazer deploy de um arquivo compose a partir de um link",
-    "description": "O assistente de novo App abre com ele, para você ler antes de ele rodar.",
+    "description": "O assistente de nova App abre com ele, para você ler antes de ela rodar.",
     "label": "Link",
     "invalid": "Isso não é um link https para um arquivo compose."
-  },
-  "skeleton": {
-    "name": "Nome do modelo",
-    "description": "Uma breve descrição do que este modelo executa.",
-    "value": "Espaço reservado",
-    "about": "Um serviço completo que você pode colocar no ar com um clique, com armazenamento e endereço já configurados. Ele começa com padrões sensatos, mantém os dados entre deploys e se atualiza quando você decidir. Tudo de que ele precisa está descrito no modelo, então cada deploy dá o mesmo resultado.",
-    "setup": "Abra-o quando estiver no ar para concluir a configuração inicial."
   }
 }

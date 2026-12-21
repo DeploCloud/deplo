@@ -46,7 +46,7 @@ export {
   type RuntimeContainer,
 } from "./runtime";
 
-const CONSOLE_OFF_MESSAGE = "! the console is turned off for this app";
+export const CONSOLE_OFF_MESSAGE = "! the console is turned off for this app";
 
 async function serverOf(p: App): Promise<Server | undefined> {
   return (await getServerById(p.serverId)) ?? undefined;

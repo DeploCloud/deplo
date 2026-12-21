@@ -9,6 +9,10 @@ const useIsoLayoutEffect =
 
 const SLIDE = { duration: 0.3, ease: [0.25, 1, 0.5, 1] } as const;
 
+// Drawn inside the item, so it never lands on the container's border or on a neighbour.
+export const SLIDING_ITEM_FOCUS =
+  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:ring-offset-0 focus-visible:outline-none";
+
 export interface SlideRect {
   top: number;
   left: number;
@@ -37,9 +41,14 @@ export function useSlidingRect(
       const c = container.getBoundingClientRect();
       const r = el.getBoundingClientRect();
       const scale = c.width / container.offsetWidth || 1;
+      // The indicator is positioned from inside the container's border, not its edge.
       const next: SlideRect = {
-        top: (r.top - c.top) / scale + container.scrollTop,
-        left: (r.left - c.left) / scale + container.scrollLeft,
+        top:
+          (r.top - c.top) / scale - container.clientTop + container.scrollTop,
+        left:
+          (r.left - c.left) / scale -
+          container.clientLeft +
+          container.scrollLeft,
         width: r.width / scale,
         height: r.height / scale,
       };
@@ -95,12 +104,19 @@ function SlidingIndicator({
   underline?: boolean;
   transition?: Transition;
 }) {
-  // The first place it lands is not a move: it appears there.
+  // The first place it lands is not a move: it appears there. An item that only
+  // resizes (its own content animating) is followed frame by frame, not chased.
   const [prev, setPrev] = React.useState(rect);
   const [moves, setMoves] = React.useState(false);
   if (rect !== prev) {
     setPrev(rect);
-    setMoves(!!prev && !!rect);
+    setMoves(
+      !!prev &&
+        !!rect &&
+        (moves ||
+          Math.abs(prev.left - rect.left) > 1 ||
+          Math.abs(prev.top - rect.top) > 1),
+    );
   }
   const target = rect
     ? {
@@ -124,6 +140,7 @@ function SlidingIndicator({
       initial={{ opacity: 0 }}
       animate={target}
       transition={moves ? transition : { duration: 0 }}
+      onAnimationComplete={() => setMoves(false)}
     />
   );
 }

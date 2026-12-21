@@ -123,7 +123,9 @@
     "specificTeams": "Équipes précises",
     "specificDescription": "Seulement les équipes que vous choisissez",
     "selected": "{count, plural, one {# équipe sélectionnée.} other {# équipes sélectionnées.}}",
-    "noTeams": "Aucune équipe à choisir."
+    "noTeams": "Aucune équipe à choisir.",
+    "search": "Rechercher des équipes",
+    "noMatch": "Aucune équipe trouvée"
   },
   "add": {
     "trigger": "Ajouter",
@@ -135,7 +137,7 @@
     "httpWarning": "Ce panneau est sur une adresse http, donc l'installateur se télécharge par une connexion non chiffrée. Donnez à {brand} un domaine en HTTPS avant d'ajouter des serveurs via un réseau non fiable.",
     "nameLabel": "Nom affiché",
     "roleInfo": "Change ce que la commande d'installation met en place sur l'hôte. La plupart des serveurs devraient tout faire.",
-    "roleLabel": "À quoi sert ce serveur",
+    "roleLabel": "Type de serveur",
     "unencryptedLabel": "Je comprends que ce serveur s'installe via une connexion non chiffrée",
     "unencryptedHint": "Ce {brand} est sur une adresse http, donc toute personne entre le serveur et {brand} peut remplacer l'installateur ou prendre son jeton. Sur un réseau non fiable, donnez d'abord à {brand} un domaine en HTTPS.",
     "submit": "Ajouter le serveur",
@@ -169,8 +171,8 @@
     },
     "title": "Prêt pour le deploy : {serverName}",
     "description": "Ce que ce serveur peut vraiment faire, demandé en direct. <strong>Rien n'est enregistré</strong> - relancez quand vous voulez.",
-    "checkingServer": "Vérification de {serverName}…",
-    "checking": "Vérification…",
+    "checkingServer": "Vérification de {serverName}",
+    "checking": "Vérification",
     "runAgain": "Relancer"
   },
   "list": {
@@ -214,10 +216,10 @@
     },
     "checked": "Vérifié {ago}",
     "provisioningTip": "En attente de la connexion de l'agent de ce serveur. Exécutez la commande d'installation sur l'hôte.",
-    "checkingTip": "Vérification de l'agent de ce serveur…",
+    "checkingTip": "Vérification de l'agent de ce serveur",
     "staleTip": "Dernière vérification {ago}. Son état a pu changer depuis.",
     "neverTip": "Ce serveur n'a pas encore été vérifié.",
-    "checking": "Vérification…",
+    "checking": "Vérification",
     "unknown": "Inconnu",
     "toasts": {
       "upToDate": "Vérifié à l'instant - l'état est à jour",
@@ -249,7 +251,7 @@
       "containers": "{count, plural, one {# conteneur} other {# conteneurs}}",
       "volumes": "{count, plural, one {# volume} other {# volumes}}",
       "both": "{containers} et {volumes}",
-      "untouched": "Les {what} de ses Apps restent intacts, à vous de décider :"
+      "untouched": "Ses Apps laissent {what} intacts, à vous de décider :"
     }
   },
   "rename": {
@@ -335,7 +337,7 @@
       "filesDeleted": "Les fichiers de sauvegarde sont aussi supprimés, et rien ne pourra plus être restauré à partir d'eux.",
       "filesStay": "Les fichiers de sauvegarde restent sur le serveur, et rien dans {brand} ne pourra les rouvrir.",
       "offline": "Le serveur est hors ligne, donc ses fichiers de sauvegarde restent là-bas et rien dans {brand} ne pourra les rouvrir.",
-      "alsoDelete": "Supprimer aussi {count, plural, one {le # fichier de sauvegarde} other {les # fichiers de sauvegarde}}",
+      "alsoDelete": "Supprimer aussi {count, plural, one {le fichier de sauvegarde} other {les # fichiers de sauvegarde}}",
       "confirm": "Retirer la destination",
       "removed": "Destination retirée"
     }
@@ -361,8 +363,11 @@
       "title": "Qui peut faire un deploy"
     },
     "role": {
-      "title": "À quoi sert ce serveur",
-      "info": "Un serveur qui ne fait que des builds compile pour les Apps de vos autres serveurs, qui peuvent ainsi rester petits."
+      "title": "Type de serveur",
+      "info": "Un serveur qui ne fait que des builds compile pour les Apps de vos autres serveurs, qui peuvent ainsi rester petits.",
+      "confirmTitle": "Changer le type de serveur ?",
+      "stuckTitle": "Impossible de changer le type de serveur",
+      "confirm": "Changer de type"
     },
     "concurrency": {
       "title": "Deploys simultanés",
@@ -390,9 +395,9 @@
       "fromAgent": "Lu depuis l'agent du serveur"
     },
     "warnings": {
-      "noDocker": "Ce serveur a été installé sans Docker, il ne peut donc contenir que des sauvegardes. Relancez la commande d'installation sur l'hôte pour changer cela.",
-      "moveFirst": "Les Apps et bases de données doivent d'abord être déplacées hors de ce serveur.",
-      "noProxy": "Ce serveur n'a pas de proxy, donc ses Apps tournent mais restent injoignables sur leurs domaines. Relancez la commande d'installation sur l'hôte pour en ajouter un."
+      "noDocker": "Ce serveur a été installé sans Docker, il ne peut donc contenir que des sauvegardes. Relancez la commande d'installation pour changer cela.",
+      "inUse": "{apps, plural, one {# App} other {# Apps}} et {databases, plural, one {# base de données} other {# bases de données}} tournent encore ici. Déplacez-les d'abord vers un autre serveur.",
+      "noProxy": "Ses Apps tourneront, mais leurs domaines ne répondront pas tant que vous n'aurez pas relancé la commande d'installation."
     }
   },
   "overview": {
@@ -409,7 +414,7 @@
     "empty": "Les Apps et bases de données placées sur ce serveur apparaissent ici.",
     "upToDate": "À jour",
     "details": "Détails",
-    "role": "À quoi il sert",
+    "role": "Type",
     "access": "Qui peut faire un deploy",
     "agent": "Agent du serveur",
     "system": "Système",

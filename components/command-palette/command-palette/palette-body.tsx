@@ -300,7 +300,7 @@ export function PaletteBody({
 
       <div
         aria-hidden
-        className="flex h-11 shrink-0 items-center gap-4 border-t border-border bg-surface px-4 text-xs text-muted-foreground max-md:hidden"
+        className="flex h-11 shrink-0 items-center gap-4 border-t border-border px-4 text-xs text-muted-foreground max-md:hidden"
       >
         <Hint chord="↵" label={t("palette.select")} />
         <span className="ml-auto flex items-center gap-1.5">

@@ -70,7 +70,7 @@ function isUnder(path: string, prefix: string): boolean {
   return flat === prefix || flat.startsWith(prefix + "/");
 }
 
-const TRANSIENT_PREFIXES = ["/new", "/templates"];
+const TRANSIENT_PREFIXES = ["/new", "/app-store"];
 
 function jump(delta: number): "jumped" {
   navigating = true;

@@ -6,7 +6,11 @@ import {
   storefrontSchema,
   templatesResponseSchema,
 } from "./schema";
-import { DEFAULT_STOREFRONT } from "./storefront-default";
+const STOREFRONT = {
+  stories: [],
+  collections: [{ title: "Hot", subtitle: "", slugs: ["immich"] }],
+  constellation: { top: [], bottom: [], searches: ["photos"], backdrop: [] },
+};
 
 const variant = {
   name: "Ghost",
@@ -18,7 +22,6 @@ const variant = {
     slug: "cms",
   },
   developedBy: { label: "Ghost", url: "https://ghost.org" },
-  submittedBy: { label: "Deplo", url: "https://deplo.build" },
   links: { website: "https://ghost.org" },
   lastUpdate: "2026-09-01T00:00:00.000Z",
   createdAt: "2026-09-01T00:00:00.000Z",
@@ -88,6 +91,28 @@ test("catalog responses ignore new fields without changing known data", () => {
   );
 });
 
+test("a catalog page keeps its readable templates when one is not", () => {
+  const entry = {
+    name: "Ghost",
+    slug: "ghost",
+    logo: null,
+    variants: [variant],
+  };
+  const noDefault = {
+    ...entry,
+    slug: "ghost-lite",
+    variants: [{ ...variant, slug: "lite" }],
+  };
+  const page = templatesResponseSchema.parse({
+    data: [noDefault, entry],
+    pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
+  });
+  assert.deepEqual(
+    page.data.map(({ slug }) => slug),
+    ["ghost"],
+  );
+});
+
 test("a logo's accent is read when sound and dropped when not", () => {
   const accent = (value?: unknown) =>
     apiTemplateVariantSchema.parse(
@@ -105,11 +130,23 @@ test("a logo's accent is read when sound and dropped when not", () => {
     assert.equal(accent(unsound), null);
 });
 
-test("Deplo's own storefront passes the storefront schema", () => {
-  assert.deepEqual(
-    storefrontSchema.parse(DEFAULT_STOREFRONT),
-    DEFAULT_STOREFRONT,
+test("a story keeps its storefront picture, and one without drops out alone", () => {
+  const story = (image?: string) =>
+    storefrontSchema.parse({
+      ...STOREFRONT,
+      stories: [{ slug: "immich", headline: "Photos", image, tone: "light" }],
+    }).stories[0];
+  assert.equal(
+    story("/images/storefront/immich.webp")?.image,
+    "/images/storefront/immich.webp",
   );
+  for (const image of [
+    undefined,
+    "/images/immich/logo.webp",
+    "https://example.com/x.webp",
+  ]) {
+    assert.equal(story(image), undefined, image);
+  }
 });
 
 test("a storefront outside the API's limits is refused", () => {
@@ -118,8 +155,7 @@ test("a storefront outside the API's limits is refused", () => {
     headline: "Headline",
   }));
   assert.equal(
-    storefrontSchema.safeParse({ ...DEFAULT_STOREFRONT, stories: five })
-      .success,
+    storefrontSchema.safeParse({ ...STOREFRONT, stories: five }).success,
     false,
   );
 });

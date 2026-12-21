@@ -42,7 +42,7 @@
       "shownOnce": "Füge diesen Code im neuen {brand} ein. Er wird nur einmal angezeigt.",
       "waiting": "Ein Umzugscode wartet auf das neue {brand}.",
       "bound": "Verbunden von <peer></peer>. Starte dort das Kopieren.",
-      "copying": "Kopieren nach <peer></peer>. Apps mit Daten pausieren kurz, während ihre kopiert werden.",
+      "copying": "Kopieren nach <peer></peer>. Apps mit Daten pausieren kurz, während ihre Daten kopiert werden.",
       "done": "Kopiert nach <peer></peer>.",
       "expiresIn": "Läuft in {minutes} Min. ab.",
       "expired": "Abgelaufen."

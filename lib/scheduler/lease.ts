@@ -21,6 +21,8 @@ export const AUTO_UPDATE_LEASE = "auto-updates";
 
 export const MAINTENANCE_SWEEP_LEASE = "maintenance-sweep";
 
+export const EXTENSION_SCHEDULER_LEASE = "extension-scheduler";
+
 export interface LeaseRow {
   owner: string;
   heartbeatAt: Date;

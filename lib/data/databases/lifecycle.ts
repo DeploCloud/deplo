@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { getServerById } from "../servers/roster";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { deleteBackupsWithTarget } from "../backups/artifact-delete";
@@ -73,7 +73,7 @@ export async function setDatabaseRunning(
 
 export async function restartDatabase(id: string): Promise<void> {
   const teamId = (await requireCapability("control_databases")).teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   let name = "";
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
@@ -101,7 +101,7 @@ export async function restartDatabase(id: string): Promise<void> {
   await recordActivity(
     "database",
     `Restarted database ${name}`,
-    user.name,
+    actor,
     null,
     teamId,
     null,
@@ -115,7 +115,7 @@ export async function redeployDatabase(
   opts: { pull?: boolean } = {},
 ): Promise<void> {
   const teamId = (await requireCapability("control_databases")).teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   let name = "";
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
@@ -155,7 +155,7 @@ export async function redeployDatabase(
     opts.pull
       ? `Updated database ${name} to the latest build of its image`
       : `Redeployed database ${name}`,
-    user.name,
+    actor,
     null,
     teamId,
     null,
@@ -165,7 +165,7 @@ export async function redeployDatabase(
 
 export async function wipeDatabase(id: string): Promise<void> {
   const teamId = (await requireCapability("delete_databases")).teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   let name = "";
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
@@ -203,7 +203,7 @@ export async function wipeDatabase(id: string): Promise<void> {
   await recordActivity(
     "database",
     `Rebuilt database ${name} from scratch (data volume wiped)`,
-    user.name,
+    actor,
     null,
     teamId,
     "database_rebuilt",
@@ -216,7 +216,7 @@ export async function deleteDatabase(
   opts: { force?: boolean } = {},
 ): Promise<void> {
   const { membership } = await requireCapability("delete_databases");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const db = await requireDatabase(id, membership.teamId);
   const server = await getServerById(db.serverId);
   const where = server ? server.name : "its server";
@@ -280,7 +280,7 @@ export async function deleteDatabase(
         ? `Deleted database ${db.name} from Deplo, but ${failure.why}. Deplo ` +
             `will retry the teardown of its container and volume on ${where}.`
         : `Deleted database ${db.name}`,
-      user.name,
+      actor,
       null,
       db.teamId,
       "database_deleted",

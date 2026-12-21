@@ -1,6 +1,6 @@
 "use client";
 
-import { FLOATING_BAR } from "@/components/shared/floating-bar";
+import { FloatingBar } from "@/components/shared/floating-bar";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useFlatPathname, useRouter, useSearchParams } from "@/lib/nav";
@@ -460,33 +460,29 @@ export function DeploymentsTable({
         </div>
       )}
 
-      {selectedCount > 0 && (
-        <div className={FLOATING_BAR}>
-          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80">
-            <span className="text-sm font-medium whitespace-nowrap">
-              {tsel("selected", { count: selectedCount })}
-            </span>
-            <span className="mx-1.5 h-5 w-px bg-border" />
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-destructive hover:text-destructive"
-              onClick={() => setDeleteSelectedOpen(true)}
-            >
-              <Trash2 className="size-4" />
-              {t("deleteSelected", { count: selectedCount })}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelected(new Set())}
-            >
-              <X className="size-4" />
-              {t("clear")}
-            </Button>
-          </div>
-        </div>
-      )}
+      <FloatingBar open={selectedCount > 0}>
+        <span className="text-sm font-medium whitespace-nowrap">
+          {tsel("selected", { count: selectedCount })}
+        </span>
+        <span className="mx-1.5 h-5 w-px bg-border" />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-destructive hover:text-destructive"
+          onClick={() => setDeleteSelectedOpen(true)}
+        >
+          <Trash2 className="size-4" />
+          {t("deleteSelected", { count: selectedCount })}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setSelected(new Set())}
+        >
+          <X className="size-4" />
+          {t("clear")}
+        </Button>
+      </FloatingBar>
 
       <ConfirmAction
         open={deleteSelectedOpen}

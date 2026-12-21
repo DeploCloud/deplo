@@ -101,7 +101,7 @@
     "hostPort": "Puerto del servidor",
     "hostPortInfo": "El puerto al que se conectan los clientes. Usa un puerto no privilegiado libre ({min}-{max}), o haz clic en Generar.",
     "exposePublicly": "Exponer públicamente",
-    "exposeHint": "Publica el puerto en internet. Déjalo apagado si no hace falta."
+    "exposeHint": "Publica el puerto en internet. Déjalo desactivado si no hace falta."
   },
   "card": {
     "renamed": "Base de datos renombrada",
@@ -178,8 +178,7 @@
     "created": "Creada",
     "skeletonInternalInfo": "Las Apps de la misma red llegan a ella por nombre.",
     "skeletonEnvironmentInfo": "Solo las Apps de aquí llegan a la dirección interna.",
-    "encryptionWarning": "Aviso de cifrado",
-    "locked": "Conectada a Apps. Desconéctalas para cambiar el Environment."
+    "encryptionWarning": "Aviso de cifrado"
   },
   "connectionString": {
     "copy": "Copiar la cadena de conexión",
@@ -248,7 +247,7 @@
     "fileName": "Nombre del archivo",
     "fileNameInfo": "El nombre del archivo en la carpeta de archivos de esta base de datos en el servidor.",
     "mountPath": "Ruta en la base de datos",
-    "mountPathInfo": "Donde el motor lo lee por dentro. Cualquier cosa bajo {dir} se rechaza - son los propios datos.",
+    "mountPathInfo": "La ruta desde la que el motor lo lee. Cualquier cosa bajo {dir} se rechaza - son los propios datos.",
     "content": "Contenido del archivo",
     "contentInfo": "Lo que {brand} escribe en el archivo.",
     "add": "Añadir archivo",
@@ -308,10 +307,16 @@
     "confirm": "Desconectar todas las Apps",
     "success": "Apps desconectadas. Ya puedes cambiar el Environment."
   },
+  "moveWithApp": {
+    "title": "¿Mover también {app}?",
+    "description": "{app} usa <strong>{name}</strong>, así que se mueven juntas. Ambas se reinician un momento.",
+    "confirm": "Mover ambas",
+    "success": "{name} y {app} movidas"
+  },
   "transfer": {
     "title": "¿Transferir {name} a otro equipo?",
     "description": "Sus datos y su cadena de conexión van con ella. <strong>Solo el nuevo equipo puede devolverla.</strong>",
-    "stopsReaching": "{names} de este equipo dejarán de llegar a ella.",
+    "stopsReaching": "{names} de este equipo dejarán de poder conectarse a ella.",
     "confirm": "Transferir base de datos",
     "success": "Base de datos transferida",
     "loadFailed": "No se pudieron cargar los equipos que pueden recibir esta base de datos. Cierra esto y vuelve a intentarlo.",
@@ -319,7 +324,7 @@
     "destinationInfo": "Solo los equipos a los que perteneces, y donde puedes mover bases de datos, pueden recibir una.",
     "blocked": "{team} no puede usar el servidor de esta base de datos ({server}). Un administrador de la instancia da acceso a un servidor en Configuración → Servidores.",
     "nameTaken": "{team} ya tiene una base de datos llamada {name}. Cambia el nombre de una de ellas primero.",
-    "leaves": "Sale del Environment {environment} y llega al nivel superior de {team}.",
+    "leaves": "Sale del Environment {environment} y pasa al nivel superior de {team}.",
     "restarts": "Se reinicia un momento en la red de {team}; sus datos se quedan en {server}.",
     "staysStopped": "Sigue detenida, en {server}, con sus datos."
   },

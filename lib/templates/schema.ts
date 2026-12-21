@@ -49,6 +49,16 @@ const apiTemplateAlertSchema = z.object({
   link: httpsUrlSchema.optional(),
 });
 
+// A value only the user has, asked for before Deploy and written into the variable `env`.
+const apiTemplateInputSchema = z.object({
+  env: z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),
+  label: z.string().min(2).max(60),
+  help: z.string().min(2).max(200),
+  secret: z.boolean().default(false),
+});
+
+export type TemplateInput = z.infer<typeof apiTemplateInputSchema>;
+
 const apiTemplateVariantFilesSchema = z.object({
   config: z
     .string()
@@ -76,9 +86,9 @@ export const apiTemplateVariantSchema = z.object({
   shortDescription: z.string().min(20).max(240),
   category: apiCategorySchema,
   developedBy: apiLinkSchema,
-  submittedBy: apiLinkSchema,
   links: apiTemplateLinksSchema,
   alerts: z.array(apiTemplateAlertSchema).default([]),
+  inputs: z.array(apiTemplateInputSchema).default([]),
   lastUpdate: z.iso.datetime(),
   createdAt: z.iso.datetime(),
   description: z.string().min(20).max(20_000),
@@ -124,15 +134,34 @@ const paginationSchema = z.object({
 });
 
 export const templatesResponseSchema = z.object({
-  data: z.array(apiTemplateSchema),
+  // One entry this panel cannot read drops out alone, not with its whole page.
+  data: z
+    .array(z.unknown())
+    .transform((entries) =>
+      entries.flatMap((entry) => apiTemplateSchema.safeParse(entry).data ?? []),
+    ),
   pagination: paginationSchema,
+});
+
+const STORY_IMAGE = /^\/images\/storefront\/[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/;
+
+const storySchema = z.object({
+  slug: slugSchema,
+  headline: z.string().min(1).max(80),
+  // A banner's picture, and whether its text reads dark on it.
+  image: z.string().regex(STORY_IMAGE),
+  tone: z.enum(["dark", "light"]).optional().catch(undefined),
 });
 
 // The Templates page storefront, curated in DeploClub; the limits are the API's own.
 export const storefrontSchema = z.object({
+  // A story without its picture drops out alone: a banner never shows on a plain card.
   stories: z
-    .array(z.object({ slug: slugSchema, headline: z.string().min(1).max(80) }))
-    .max(4),
+    .array(z.unknown())
+    .max(4)
+    .transform((entries) =>
+      entries.flatMap((entry) => storySchema.safeParse(entry).data ?? []),
+    ),
   collections: z
     .array(
       z.object({
@@ -151,6 +180,7 @@ export const storefrontSchema = z.object({
 });
 
 export const templateAssetPathSchema = z.union([
+  z.string().regex(STORY_IMAGE),
   z
     .string()
     .regex(

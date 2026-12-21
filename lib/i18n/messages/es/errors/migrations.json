@@ -10,14 +10,14 @@
   "panelSilent": "{panel} no respondió por {service} esta vez. No se copió nada y aquí no cambió nada: vuelve a ejecutar la copia.",
   "serviceGone": "Ese servicio ya no está en la instancia de {panel}.",
   "nothingLanded": "Esta importación no creó nada para {service}, así que aquí no hay dónde copiar sus datos. Importa primero su configuración.",
-  "stillMigrating": "{name} todavía está llegando con una migración. Espera a que termine, o detenla desde Configuración → {brand} → Migraciones: hasta entonces {what, select, app {esta App} database {esta base de datos} project {este Project} environment {este Environment} other {este {what}}} lo escribe la migración.",
+  "stillMigrating": "{name} todavía está llegando con una migración. Espera a que termine, o detenla desde Configuración → {brand} → Migraciones: hasta entonces es la migración la que modifica {what, select, app {esta App} database {esta base de datos} project {este Project} environment {este Environment} other {{what}}}.",
   "dataNotCopied": "Los datos de {name} no llegaron: {error}. Iniciarlo ahora lo haría arrancar con el almacenamiento vacío. Trae los datos tú mismo, o elige \"Hacer deploy igualmente\" en su página para aceptar iniciarlo sin ellos.",
   "start": {
     "nothingSelected": "No hay nada seleccionado, así que no hay nada que migrar.",
     "liveCopyDeploOnly": "Una copia que mantiene el origen funcionando solo se ofrece al trasladarse desde otro {brand}.",
     "queuedNothingSelected": "Un equipo en cola no tiene nada seleccionado para migrar.",
-    "cannotCreateProjects": "No puedes crear proyectos en uno de los equipos elegidos.",
-    "queuedTeamName": "Un equipo en cola necesita un nombre bajo el que llegar."
+    "cannotCreateProjects": "No puedes crear Projects en uno de los equipos elegidos.",
+    "queuedTeamName": "Un equipo en cola necesita un nombre con el que importarse."
   },
   "source": {
     "cannotMove": "No puedes mover una fuente de migración fuera de ese equipo.",
@@ -31,7 +31,7 @@
     "noAgent": "{name} no tiene agente",
     "silent": "{name} no responde",
     "panelHost": "la máquina del propio panel",
-    "panelCantReach": "No se inició nada: {panel} no pudo llegar al servidor en el que {count, plural, one {se ejecuta} other {se ejecutan}} {services}. Comprueba que esos servidores estén en línea allí y vuelve a empezar.",
+    "panelCantReach": "No se inició nada: {panel} no pudo conectar con el servidor en el que {count, plural, one {se ejecuta} other {se ejecutan}} {services}. Comprueba que esos servidores estén en línea allí y vuelve a empezar.",
     "gone": "{panel} ya no lista la máquina en la que se ejecuta este servicio, así que {brand} no sabe qué máquina tiene sus datos.",
     "noAgentHost": "{brand} no tiene agente en la máquina que tiene los datos de este servicio, así que sus datos no se pueden copiar. Añade primero esa máquina como servidor: el paso Conectar la lista e instala el agente por ti."
   },

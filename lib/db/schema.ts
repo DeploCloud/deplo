@@ -28,6 +28,7 @@ export * from "./schema/control-plane/dns-providers";
 export * from "./schema/control-plane/docker-cleanup";
 export * from "./schema/control-plane/domains";
 export * from "./schema/control-plane/env-vars";
+export * from "./schema/control-plane/extensions";
 export * from "./schema/control-plane/identity";
 export * from "./schema/control-plane/instance";
 export * from "./schema/control-plane/integrations";
@@ -67,6 +68,7 @@ import * as cpDnsProviders from "./schema/control-plane/dns-providers";
 import * as cpDockerCleanup from "./schema/control-plane/docker-cleanup";
 import * as cpDomains from "./schema/control-plane/domains";
 import * as cpEnvVars from "./schema/control-plane/env-vars";
+import * as cpExtensions from "./schema/control-plane/extensions";
 import * as cpIdentity from "./schema/control-plane/identity";
 import * as cpInstance from "./schema/control-plane/instance";
 import * as cpIntegrations from "./schema/control-plane/integrations";
@@ -106,6 +108,7 @@ export const schema = {
   ...cpDockerCleanup,
   ...cpDomains,
   ...cpEnvVars,
+  ...cpExtensions,
   ...cpIdentity,
   ...cpInstance,
   ...cpIntegrations,

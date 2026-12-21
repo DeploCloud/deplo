@@ -10,7 +10,7 @@ import {
   appBuildMethodSettings as appBuildMethodSettingsTable,
   appMounts as appMountsTable,
 } from "../../db/schema/control-plane/apps";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireCapability, requireMembership } from "../../membership";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
@@ -75,6 +75,11 @@ import {
   getTemplateVariant,
   templateLogoDataUri,
 } from "@/lib/templates/catalog";
+import {
+  inputVariables,
+  missingInputs,
+  withoutInputs,
+} from "@/lib/templates/inputs";
 import { syncAppWebhook } from "../git-connections";
 import { insertEnvVars, loadAppGraph } from "../app-graph-load";
 import { appToRow, mountsToRows } from "../app-graph-rows/app";
@@ -182,6 +187,8 @@ export interface CreateAppFromTemplateInput {
   environmentId?: string;
   folderId?: string;
   deploy?: boolean;
+  /** A value for each of the variant's inputs, keyed by its env. */
+  inputs?: Record<string, string>;
 }
 
 export interface ComposeNameClash {
@@ -269,7 +276,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   if (claimsAHostname) await requireCapability("manage_domains");
   // create_apps is gated on the DESTINATION: a per-folder grant can hold it where the team role does not.
   const placement = await resolveNewAppPlacement(input, membership.teamId);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const slugBase = input.name
     .toLowerCase()
     .trim()
@@ -520,11 +527,11 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   await recordActivity(
     "app",
     activityText("apps.created", { app: project.name }),
-    user.name,
+    actor,
     project.id,
   );
   for (const note of renameNotes)
-    await recordActivity("app", note, user.name, project.id);
+    await recordActivity("app", note, actor, project.id);
   if (appEnvVars.length > 0) await autoLinkAppEnv(project.id);
   if (!input.noWebhook) await syncAppWebhook(project.repo).catch(() => {});
 
@@ -608,7 +615,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   ) {
     await startDeployment(project.id, {
       environment: "production",
-      creator: user.name,
+      creator: actor,
       commitMessage: "Initial deployment",
     });
   } else if (!isUpload) {
@@ -629,6 +636,13 @@ export async function createAppFromTemplate(
     input.variantSlug?.trim() || DEFAULT_VARIANT_SLUG,
   );
   if (!template) throw userError("apps.templateUnavailable");
+  const { inputs } = template.variant;
+  const values = input.inputs ?? {};
+  const missing = missingInputs(inputs, values);
+  if (missing.length)
+    throw userError("apps.templateInputsMissing", {
+      names: missing.map((i) => i.env).join(", "),
+    });
 
   const autoDomain = productionDomain(
     template.slug,
@@ -645,7 +659,14 @@ export async function createAppFromTemplate(
     logo,
     logoFromTemplate: true,
     compose: blueprint.compose,
-    env: blueprint.env,
+    env: [
+      ...withoutInputs(blueprint.env, inputs),
+      ...inputVariables(inputs, values).map(({ key, value, secret }) => ({
+        key,
+        value,
+        type: secret ? ("secret" as const) : ("plain" as const),
+      })),
+    ],
     autoDeploy: false,
     composeService: blueprint.expose?.service ?? null,
     composePort: blueprint.expose?.port ?? null,

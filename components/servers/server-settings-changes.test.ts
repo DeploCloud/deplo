@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   concurrencyValue,
   rebaseDraft,
+  roleWarning,
   settingsChanges,
   type ServerSettings,
 } from "./server-settings-changes";
@@ -108,5 +109,34 @@ describe("rebaseDraft", () => {
       ...after,
       concurrency: "8",
     });
+  });
+});
+
+describe("roleWarning", () => {
+  const everything = { role: "everything" as const, dockerVersion: "27.3.1" };
+
+  it("lets an empty server stop running apps without a word", () => {
+    assert.equal(roleWarning(everything, "build", false), null);
+    assert.equal(roleWarning(everything, "storage", false), null);
+  });
+
+  it("stops a server that still runs apps or databases", () => {
+    assert.equal(roleWarning(everything, "build", true), "inUse");
+    assert.equal(roleWarning(everything, "storage", true), "inUse");
+  });
+
+  it("warns a build server it gets no domains until reinstalled", () => {
+    const build = { role: "build" as const, dockerVersion: "27.3.1" };
+    assert.equal(roleWarning(build, "everything", false), "noProxy");
+    assert.equal(roleWarning(build, "storage", false), null);
+  });
+
+  it("keeps a backups server installed without Docker where it is", () => {
+    const stuck = { role: "storage" as const, dockerVersion: "" };
+    assert.equal(roleWarning(stuck, "everything", false), "noDocker");
+    assert.equal(roleWarning(stuck, "build", false), "noDocker");
+    assert.equal(roleWarning(stuck, "storage", false), null);
+    const withDocker = { role: "storage" as const, dockerVersion: "27.3.1" };
+    assert.equal(roleWarning(withDocker, "everything", false), null);
   });
 });

@@ -30,6 +30,7 @@ import { gridClass } from "@/components/apps/apps-grid/grid-contract";
 import { NewRepoCards } from "@/components/apps/new-repo-cards";
 import { SecurityOverviewNotice } from "@/components/security-updates/security-overview-notice";
 import { OverviewViewProvider } from "@/components/apps/overview-view";
+import { RememberOverviewShape } from "@/components/apps/overview-skeleton";
 import { databaseSecurityCounts } from "@/lib/data/security-updates/read";
 import { securitySubjects } from "@/lib/security-updates/subjects";
 import { ArchiveDropZone } from "@/components/apps/archive-drop-zone";
@@ -266,6 +267,14 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
   return (
     <OverviewViewProvider initial={view}>
       <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_300px]">
+        <RememberOverviewShape
+          place={{ folder: folderId, project: projectId, env: envId, flat }}
+          shape={{
+            containers: visibleFolders.length + visibleProjects.length,
+            apps: visibleApps.length,
+            recent: activity.length,
+          }}
+        />
         <WelcomeCelebration
           show={welcome === "1" || firstRun}
           takeoverOf={takenOverFrom?.slice(0, 40) || null}

@@ -336,6 +336,15 @@ export function image(
   return dataStream(c, "image", { ...ref(w), imageRef }, signal);
 }
 
+// An installed extension's package, by its installation id.
+export function extension(
+  c: MoveCredential,
+  id: string,
+  signal?: AbortSignal,
+): AsyncIterable<Buffer> {
+  return dataStream(c, "extension", { id }, signal);
+}
+
 function headerFilename(res: Response): string {
   const raw = res.headers.get(MOVE_FILENAME_HEADER) ?? "";
   try {

@@ -137,7 +137,7 @@
     "back": "Volver a los deploys",
     "framework": "Framework",
     "builtWith": "Compilado con",
-    "runsOn": "Corre en",
+    "runsOn": "Se ejecuta en",
     "builtOn": "Compilado en",
     "domainCount": "{count, plural, one {# dominio} other {# dominios}}",
     "needAttention": "{count, plural, one {# requiere atención} other {# requieren atención}}",
@@ -153,7 +153,7 @@
   "shortcuts": {
     "logs": {
       "title": "Logs de ejecución",
-      "line": "Mira lo que imprime la App mientras corre"
+      "line": "Mira lo que imprime la App mientras se ejecuta"
     },
     "monitoring": {
       "title": "Monitoreo",
@@ -165,7 +165,7 @@
     },
     "environment": {
       "title": "Variables de entorno",
-      "line": "Los valores con los que corre esta App"
+      "line": "Los valores con los que se ejecuta esta App"
     }
   },
   "sections": {
@@ -267,10 +267,10 @@
     "deleteAll": "Eliminar todos",
     "stopAllTitle": "{count, plural, one {¿Detener # build en curso?} other {¿Detener # builds en curso?}}",
     "stopAllDescription": "Se cancela cada deploy en cola o compilando de <strong>{scope}</strong>.",
-    "stopAllConsequence": "Un build que ya corre en su servidor puede terminar en segundo plano, pero su resultado no llegará a producción."
+    "stopAllConsequence": "Un build que ya está en ejecución en su servidor puede terminar en segundo plano, pero su resultado no llegará a producción."
   },
   "row": {
-    "migrating": "Esta App todavía está llegando con una migración",
+    "migrating": "Esta App todavía se está migrando",
     "cancelFirst": "Cancela este build antes de poder eliminarlo",
     "select": "Seleccionar para eliminar",
     "selectLabel": "Seleccionar el deploy {sha}",

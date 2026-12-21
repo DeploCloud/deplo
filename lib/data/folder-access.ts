@@ -209,8 +209,9 @@ async function requireFolderOwnerOrAdmin(
   const user = await assertUser();
   const f = await folderRow(folderId);
   if (!f) throw userError("folders.notFound");
-  // A token stands in for its owner only inside its own scope, and shares only with organize_folders.
-  if (currentIdentity()?.token) {
+  // A token or an extension stands in for its person only inside its own scope, and shares only with organize_folders.
+  const id = currentIdentity();
+  if (id?.token || id?.extension) {
     if (!inFolderScope(folderId)) throw userError("folders.notFound");
     if (write) await requireFolderCapability(folderId, "organize_folders");
   }

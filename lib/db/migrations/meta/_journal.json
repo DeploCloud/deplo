@@ -2157,6 +2157,62 @@
       "when": 1797121364888,
       "tag": "0318_drop_shared_env_team_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 319,
+      "version": "7",
+      "when": 1797251593464,
+      "tag": "0319_environments_production_first",
+      "breakpoints": true
+    },
+    {
+      "idx": 320,
+      "version": "7",
+      "when": 1797585628378,
+      "tag": "0320_activity_actor_extension",
+      "breakpoints": true
+    },
+    {
+      "idx": 321,
+      "version": "7",
+      "when": 1797589198686,
+      "tag": "0321_extension_installations",
+      "breakpoints": true
+    },
+    {
+      "idx": 322,
+      "version": "7",
+      "when": 1797596872235,
+      "tag": "0322_instance_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 323,
+      "version": "7",
+      "when": 1797620384234,
+      "tag": "0323_extension_decisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 324,
+      "version": "7",
+      "when": 1797685425108,
+      "tag": "0324_extension_breaker",
+      "breakpoints": true
+    },
+    {
+      "idx": 325,
+      "version": "7",
+      "when": 1797762792486,
+      "tag": "0325_extension_orphan_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 326,
+      "version": "7",
+      "when": 1797775945775,
+      "tag": "0326_extension_update_runs",
+      "breakpoints": true
     }
   ]
 }

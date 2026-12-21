@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { backupDestination as destTable } from "../../db/schema/control-plane/backups";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
@@ -27,7 +27,7 @@ export async function revealRecoveryKey(id: string): Promise<{
   if (!d) throw userError("notFound");
   if (!d.ageIdentityEnc || !d.ageRecipient)
     throw userError("backups.destination.notEncrypted");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const identity = decryptSecret(d.ageIdentityEnc);
   if (!identity) throw userError("backups.destination.keyUnreadable");
   await getDb()
@@ -37,7 +37,7 @@ export async function revealRecoveryKey(id: string): Promise<{
   await recordActivity(
     "s3",
     `Downloaded the recovery key for backup destination ${d.name}`,
-    user.name,
+    actor,
     null,
     teamId,
   );

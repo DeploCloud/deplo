@@ -39,8 +39,10 @@ import {
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import { sameCapabilities } from "@/lib/membership-shared";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
+import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
 import { useFormats, type Formats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 export function RoleEditor({
   mode,
@@ -48,8 +50,10 @@ export function RoleEditor({
   basedOn,
   canManage,
   tree,
+  extensions = [],
   loading = false,
 }: {
+  extensions?: ExtensionPermissionGroup[];
   loading?: boolean;
   mode: "create" | "edit";
   role?: TeamRoleDTO;
@@ -78,6 +82,8 @@ export function RoleEditor({
         (loading && mode === "edit"
           ? PARTIAL_CAPABILITIES
           : ["view" as Capability]),
+      // A role the team creates starts without function permissions, even copied from another.
+      extensionPermissions: role?.extensionPermissions ?? [],
       requireTwoFactor:
         role?.requireTwoFactor ?? basedOn?.requireTwoFactor ?? false,
       scope:
@@ -97,6 +103,9 @@ export function RoleEditor({
   const [name, setName] = React.useState(initial.name);
   const [description, setDescription] = React.useState(initial.description);
   const [caps, setCaps] = React.useState<Capability[]>(initial.capabilities);
+  const [extPerms, setExtPerms] = React.useState<string[]>(
+    initial.extensionPermissions,
+  );
   const [twoFactor, setTwoFactor] = React.useState(initial.requireTwoFactor);
   const [scope, setScope] = React.useState<ScopeSelection>(initial.scope);
 
@@ -119,12 +128,25 @@ export function RoleEditor({
         : [],
     [scoped],
   );
-  const outOfScope = caps.filter((c) => mutedCaps.includes(c)).length;
+  // A limited role keeps resource reach only, like its project-scoped capabilities.
+  const mutedExt = React.useMemo(
+    () =>
+      scoped
+        ? extensions.flatMap((g) =>
+            g.permissions.filter((p) => p.reach === "team").map((p) => p.name),
+          )
+        : [],
+    [scoped, extensions],
+  );
+  const outOfScope =
+    caps.filter((c) => mutedCaps.includes(c)).length +
+    extPerms.filter((n) => mutedExt.includes(n)).length;
   const dirty =
     name !== baseline.name ||
     description !== baseline.description ||
     twoFactor !== baseline.requireTwoFactor ||
     !sameCapabilities(caps, baseline.capabilities) ||
+    !sameNames(extPerms, baseline.extensionPermissions) ||
     !sameScope(scope, baseline.scope);
 
   useSaveBarSection({
@@ -135,6 +157,7 @@ export function RoleEditor({
       setName(baseline.name);
       setDescription(baseline.description);
       setCaps(baseline.capabilities);
+      setExtPerms(baseline.extensionPermissions);
       setTwoFactor(baseline.requireTwoFactor);
       setScope(baseline.scope);
     },
@@ -147,6 +170,7 @@ export function RoleEditor({
             name,
             description,
             capabilities: caps,
+            extensionPermissions: extPerms,
             requireTwoFactor: twoFactor,
             scope: scoped ? scopeInput(scope) : undefined,
             clearScope: !scoped,
@@ -161,6 +185,7 @@ export function RoleEditor({
         name,
         description,
         capabilities: caps,
+        extensionPermissions: extPerms,
         requireTwoFactor: twoFactor,
         scope,
       });
@@ -182,6 +207,7 @@ export function RoleEditor({
             name,
             description,
             capabilities: caps,
+            extensionPermissions: extPerms,
             requireTwoFactor: twoFactor,
             scope: scoped ? scopeInput(scope) : null,
           },
@@ -315,6 +341,16 @@ export function RoleEditor({
                     }
                   : undefined
               }
+              extensions={
+                extensions.length
+                  ? {
+                      groups: extensions,
+                      granted: extPerms,
+                      onChange: setExtPerms,
+                      muted: mutedExt,
+                    }
+                  : undefined
+              }
             />
           </CardContent>
         </Card>
@@ -444,6 +480,38 @@ export function RoleEditor({
                         {n}/{cat.caps.length}
                       </Badge>
                     </Bone>
+                  </div>
+                );
+              })}
+              {extensions.map((g) => {
+                const givable = g.permissions.filter(
+                  (p) => p.reach !== "instance",
+                );
+                if (!givable.length) return null;
+                const n = givable.filter((p) =>
+                  extPerms.includes(p.name),
+                ).length;
+                return (
+                  <div
+                    key={g.slug}
+                    className="flex items-center justify-between gap-2 text-xs"
+                  >
+                    <span
+                      className={cn(
+                        "truncate",
+                        n === 0
+                          ? "text-muted-foreground/60"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {g.name}
+                    </span>
+                    <Badge
+                      variant={n === 0 ? "muted" : "secondary"}
+                      className="tabular-nums"
+                    >
+                      {n}/{givable.length}
+                    </Badge>
                   </div>
                 );
               })}
@@ -585,6 +653,10 @@ function scopeInput(scope: ScopeSelection) {
     folderIds: scope.folderIds,
     appIds: scope.appIds,
   };
+}
+
+function sameNames(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((n) => b.includes(n));
 }
 
 function sameScope(a: ScopeSelection, b: ScopeSelection): boolean {

@@ -7,6 +7,7 @@ the source; a key exists in every language or falls back to English.
 
 - **App, Environment, Project, deploy**: Deplo's own things. The sentence around them is in Français.
 - **`{brand}`**: the product name; a white-labelled instance shows its own. Never write "Deplo" in a message.
+- **App Store**: the section where Apps are picked, a proper name written exactly "App Store". An entry in it is an **App**; "modèle" is never used for it in UI copy, only for the permission presets of API tokens, OAuth and MCP.
 - Names of other products (GitHub, GitLab, Cloudflare, Let's Encrypt), code, commands, file paths,
   variable names, URLs, and every ICU placeholder, plural keyword and tag (`{count}`, `one`, `<strong>`).
 
@@ -21,12 +22,14 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Français message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
+- In ICU plurals, omit `#` after a singular definite article or possessive (`one {son serveur}`, never `one {son # serveur}`), and agree verbs and participles inside the plural/select branches (`one {cesse} other {cessent}`, `mem {mémoire revenue}`). Pluralize **Apps** (`les Apps`) and keep **build** masculine (`le build`).
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
+- Literal English calques: use **couvre / accéder à / joindre** instead of _atteint / atteindre_ (for permissions, scope and network reach), **directement** instead of _sur place_ (for _in place_), and **capture** instead of _photographier_ (for _screenshot_). Keep glossary terms consistent (**sauvegarde**, **jeton**, **supervision**, **deploy**).
 
 ## Terms
 
@@ -68,7 +71,9 @@ the source; a key exists in every language or falls back to English.
 | webhook                         | webhook                            |
 | pull request preview            | aperçu de la pull request          |
 | preview                         | aperçu                             |
-| template                        | modèle                             |
+| App Store (the section)         | App Store (m., l'App Store)        |
+| an entry in the App Store       | App                                |
+| template (token preset)         | modèle                             |
 | one-click App                   | App en un clic                     |
 | Git connection                  | connexion Git                      |
 | repository                      | dépôt                              |

@@ -18,7 +18,7 @@ export const DOCS = {
   "deploy.fromGit": "guides/deploy/from-git",
   "deploy.newRepos": "guides/deploy/from-git#deploy-a-repository",
   "deploy.dockerImage": "guides/deploy/docker-image",
-  "deploy.fromTemplate": "guides/deploy/from-template",
+  "deploy.appStore": "guides/deploy/app-store",
   "deploy.button": "guides/deploy/deploy-button",
   "deploy.upload": "guides/deploy/upload-code",
 
@@ -182,7 +182,7 @@ export const DOCS = {
 
   "servers.overview": "operations/servers/settings",
   "servers.add": "operations/servers/add-a-server",
-  "servers.role": "operations/servers/add-a-server#choose-what-its-for",
+  "servers.role": "operations/servers/add-a-server#choose-a-server-type",
   "servers.readiness": "operations/servers/add-a-server#check-readiness",
   "servers.teams": "operations/servers/add-a-server#let-teams-use-it",
   "servers.remove": "operations/remove-a-server-or-uninstall",

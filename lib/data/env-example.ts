@@ -6,7 +6,7 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { envExampleKeys, envVars } from "../db/schema/control-plane/env-vars";
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import { openRepoRoot } from "../apps/framework-source";
 import { resolveBuildDir } from "../deploy/source";
 import { KEY_RE, parseEnvFile, type EnvFileEntry } from "../env-file";
@@ -206,7 +206,7 @@ export async function listEnvExampleKeys(
 }
 
 export async function dismissEnvExampleKey(id: string): Promise<void> {
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const [row] = await getDb()
     .select({ appId: envExampleKeys.appId, key: envExampleKeys.key })
     .from(envExampleKeys)
@@ -222,7 +222,7 @@ export async function dismissEnvExampleKey(id: string): Promise<void> {
   await recordActivity(
     "env",
     activityText("env.exampleRemoved", { key: row.key }),
-    user.name,
+    actor,
     row.appId,
   );
 }

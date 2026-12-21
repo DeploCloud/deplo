@@ -42,7 +42,7 @@
       "shownOnce": "Cole este código no {brand} novo. Ele só é mostrado uma vez.",
       "waiting": "Um código de transferência está esperando o {brand} novo.",
       "bound": "Conectado a partir de <peer></peer>. Inicie a cópia lá.",
-      "copying": "Copiando para <peer></peer>. Apps com dados pausam rapidamente enquanto os delas são copiados.",
+      "copying": "Copiando para <peer></peer>. Apps com dados pausam rapidamente enquanto esses dados são copiados.",
       "done": "Copiado para <peer></peer>.",
       "expiresIn": "Expira em {minutes} min.",
       "expired": "Expirado."

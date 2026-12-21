@@ -10,14 +10,14 @@
   "panelSilent": "{panel} non ha risposto per {service} questa volta. Non è stato copiato nulla e qui non è cambiato nulla: esegui di nuovo la copia.",
   "serviceGone": "Quel servizio non c'è più sull'istanza di {panel}.",
   "nothingLanded": "Questa importazione non ha creato nulla per {service}, quindi qui non c'è nulla in cui copiarne i dati. Importa prima la sua configurazione.",
-  "stillMigrating": "{name} è ancora in arrivo con una migrazione. Aspetta che finisca, o fermala da Impostazioni → {brand} → Migrazioni: fino ad allora {what, select, app {questa App} database {questo database} project {questo Project} environment {questo Environment} other {questo {what}}} lo scrive la migrazione.",
+  "stillMigrating": "{name} è ancora in fase di migrazione. Aspetta che finisca, o fermala da Impostazioni → {brand} → Migrazioni: fino ad allora è la migrazione a gestire {what, select, app {questa App} database {questo database} project {questo Project} environment {questo Environment} other {questo {what}}}.",
   "dataNotCopied": "I dati di {name} non sono arrivati: {error}. Avviarlo ora lo farebbe partire con l'archiviazione vuota. Porta i dati tu stesso, o scegli \"Fai comunque il deploy\" nella sua pagina per accettare di avviarlo senza.",
   "start": {
     "nothingSelected": "Non è selezionato nulla, quindi non c'è nulla da migrare.",
     "liveCopyDeploOnly": "Una copia che lascia in funzione l'origine è disponibile solo quando ti trasferisci da un altro {brand}.",
     "queuedNothingSelected": "Un team in coda non ha nulla di selezionato da migrare.",
-    "cannotCreateProjects": "Non puoi creare progetti in uno dei team scelti.",
-    "queuedTeamName": "Un team in coda ha bisogno di un nome sotto cui arrivare."
+    "cannotCreateProjects": "Non puoi creare Project in uno dei team scelti.",
+    "queuedTeamName": "Un team in coda ha bisogno di un nome per essere importato."
   },
   "source": {
     "cannotMove": "Non puoi spostare una sorgente di migrazione fuori da quel team.",
@@ -45,14 +45,14 @@
     "answeredSaid": "Quel {brand} ha risposto {status}: {said}",
     "said": "Quel {brand} ha detto: {said}",
     "nothingToRead": "Quel {brand} ha risposto senza nulla da leggere.",
-    "tooOldToHandOver": "Quel {brand} è troppo vecchio per cedersi. Aggiornalo, poi collegati di nuovo.",
+    "tooOldToHandOver": "Quel {brand} è troppo vecchio per il trasferimento. Aggiornalo, poi collegati di nuovo.",
     "newer": "Quel {brand} è più recente di questo. Aggiorna questo {brand}, poi collegati di nuovo.",
     "older": "Quel {brand} è più vecchio di questo. Aggiornalo, poi collegati di nuovo."
   },
   "coolify": {
     "tokenRecipe": "Crea un nuovo token con root spuntato, da un admin o un owner, e collegati di nuovo.",
     "cannotReadValues": "Questo token non può leggere i valori, quindi ogni variabile e ogni password dei database arriverebbe vuota. {recipe}",
-    "cannotStop": "Questo token non può fermare un servizio, e il passaggio dei dati ferma ciascuno prima di copiarne i dati. {recipe}",
+    "cannotStop": "Questo token non può fermare un servizio, e la fase di copia ferma ciascun servizio prima di copiarne i dati. {recipe}",
     "cannotReadCompose": "Questo token non può leggere i file compose, quindi ogni servizio con un clic arriverebbe senza nulla di cui fare il deploy. {recipe}"
   },
   "detect": {

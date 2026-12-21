@@ -62,7 +62,7 @@
     "open": "Ver o compose completo",
     "title": "Compose completo",
     "description": "Seu compose com roteamento, rede e caminhos de montagem incluídos. <strong>Somente leitura</strong>, gerado de novo a cada deploy.",
-    "rendering": "Gerando…",
+    "rendering": "Gerando",
     "empty": "Nada para mostrar ainda - faça deploy desta App uma vez para gerar o stack dela."
   },
   "rollback": {
@@ -362,7 +362,7 @@
     "lastChange": "Última alteração",
     "dialog": {
       "updated": "Senha atualizada - ativa em cada domínio",
-      "adding": "Adicionando credencial…",
+      "adding": "Adicionando credencial",
       "added": "Credencial adicionada - cada domínio agora pede este login",
       "changeTitle": "Trocar senha - {username}",
       "addTitle": "Adicionar credencial basic-auth",
@@ -370,7 +370,7 @@
       "addDescription": "Este login será exigido em cada domínio da App, segundos depois de salvar.",
       "newPassword": "Digite uma nova senha",
       "generate": "Gerar uma senha forte",
-      "saving": "Salvando…"
+      "saving": "Salvando"
     }
   },
   "controls": {

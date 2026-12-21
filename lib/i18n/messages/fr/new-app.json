@@ -1,6 +1,6 @@
 {
   "title": "Nouvelle App",
-  "backToTemplates": "Retour aux modèles",
+  "backToTemplates": "Retour à l'App Store",
   "deploy": "Deploy",
   "next": "Suivant",
   "reset": "Réinitialiser",
@@ -14,14 +14,14 @@
     "cantCreateDescription": "Demandez à un admin de l'équipe l'autorisation de créer des Apps, ou choisissez dans la vue d'ensemble une App que vous avez déjà.",
     "detectedTitle": "Importer un nouveau dépôt",
     "detectedDescription": "Choisissez-en un à configurer. {brand} le compile et le met en ligne.",
-    "templateGoneTitle": "Ce modèle n'est pas disponible",
-    "templateGoneDescription": "{brand} n'a pas pu charger ce modèle depuis le catalogue. Choisissez-en un autre, ou créez l'App depuis Git ou une image Docker.",
+    "templateGoneTitle": "Cette App n'est pas disponible",
+    "templateGoneDescription": "{brand} n'a pas pu charger cette App depuis l'App Store. Choisissez-en une autre, ou faites le deploy depuis Git ou une image Docker.",
     "repoGoneTitle": "Ce dépôt n'est pas disponible",
     "repoGoneDescription": "Ce bouton Deploy doit pointer vers un dépôt public GitHub ou GitLab.",
     "composeGoneTitle": "Ce fichier compose n'est pas disponible",
     "createFromScratch": "Partir de zéro",
     "importedFrom": "Depuis {origin}",
-    "importedWarning": "Ne vient pas du catalogue {brand}. Vérifiez-le avant le deploy."
+    "importedWarning": "Ne vient pas de l'App Store. Vérifiez-le avant le deploy."
   },
   "wizard": {
     "sourceDescription": "Où se trouve votre code ? {brand} s'occupe du reste et le met en ligne.",
@@ -72,8 +72,8 @@
       "blurb": "Envoyez un zip ou une archive tar de votre code."
     },
     "template": {
-      "label": "Modèle",
-      "blurb": "Partez d'un stack prêt à l'emploi."
+      "label": "App Store",
+      "blurb": "Partez d'une App toute prête."
     }
   },
   "sourceFields": {
@@ -84,12 +84,14 @@
     "deployFrom": "Deploy depuis {source}",
     "hostAccess": "Ce stack accède au serveur lui-même, il lui faut donc l'autorisation d'accès à l'hôte.",
     "templateIntro": "{brand} l'installe sur votre serveur et lui donne une adresse.",
-    "skeletonName": "Nom du modèle",
-    "skeletonDescription": "Ce que ce modèle exécute et à quoi il sert, en une courte ligne de texte simple.",
+    "skeletonName": "Nom de l'App",
+    "skeletonDescription": "Ce que fait cette App et à quoi elle sert, en une courte ligne de texte simple.",
     "skeletonServer": "main-server",
     "nameLabel": "Nom de l'App",
     "nameInfo": "Affiché partout dans {brand}. Il définit aussi l'URL de l'App, figée après la création.",
-    "namePlaceholder": "my-app"
+    "namePlaceholder": "my-app",
+    "inputsTitle": "Nécessaire pour démarrer",
+    "inputsHint": "L'App en a besoin pour fonctionner. Vous pourrez les modifier ensuite dans Variables."
   },
   "configure": {
     "title": "Configurer l'App",
@@ -154,7 +156,7 @@
     "title": "Noms déjà utilisés",
     "description": "<strong>{owners}</strong> répond déjà à ces noms ici, et un réseau ne peut pas répondre deux fois au même nom.",
     "becomes": "devient",
-    "hint": "Tout ce qui, dans le stack, utilisait un service renommé le suit. Vous préférez vos propres noms ? Annulez et modifiez le stack sous Avancé.",
+    "hint": "Tout ce qui, dans le stack, utilisait un service renommé est mis à jour en conséquence. Vous préférez vos propres noms ? Annulez et modifiez le stack sous Avancé.",
     "rename": "Renommer et faire le deploy"
   },
   "card": {
@@ -238,7 +240,7 @@
     "onPush": "Au push sur la branche",
     "onTag": "À chaque nouveau tag",
     "submodules": "Inclure les sous-modules",
-    "submodulesInfo": "Clone aussi les sous-modules imbriqués (<code>git clone --recurse-submodules</code>) depuis le même serveur git, pour que leur code soit là au build. Laissez désactivé sinon",
+    "submodulesInfo": "Clone aussi les sous-modules imbriqués (<code>git clone --recurse-submodules</code>) depuis le même serveur git, pour que leur code soit là au build. Laissez désactivé sinon.",
     "submodulesInfoLabel": "Que sont les sous-modules ?",
     "submodulesHint": "Cloner les sous-modules git du dépôt.",
     "watchPaths": "Chemins surveillés",
@@ -260,7 +262,7 @@
     "connectBody": "{brand} crée une GitHub App avec uniquement les autorisations nécessaires, puis vous choisissez les dépôts auxquels elle accède.",
     "useUrl": "Utiliser l'URL d'un dépôt",
     "appLabel": "GitHub App",
-    "appInfo": "La GitHub App connectée dont vous utilisez les dépôts pour le deploy. Deux Apps sur un même compte peuvent atteindre des dépôts différents.",
+    "appInfo": "La GitHub App connectée dont vous utilisez les dépôts pour le deploy. Deux Apps sur un même compte peuvent accéder à des dépôts différents.",
     "notConnected": "Non connectée - choisissez une App",
     "noApps": "Aucune App connectée",
     "connectedApps": "GitHub Apps connectées",
@@ -289,7 +291,7 @@
   },
   "repos": {
     "label": "Dépôt",
-    "info": "Cherchez parmi les dépôts que ces identifiants atteignent. Il en manque un ? Donnez-lui l'accès chez votre fournisseur git.",
+    "info": "Cherchez parmi les dépôts auxquels ces identifiants donnent accès. Il en manque un ? Donnez-lui l'accès chez votre fournisseur git.",
     "private": "Privé",
     "public": "Public",
     "all": "Tous",
@@ -303,7 +305,7 @@
     "sort": "Trier les dépôts",
     "recent": "Mis à jour récemment",
     "byName": "Nom (A-Z)",
-    "unreachable": "<name>{repo}</name> ne fait pas partie des dépôts que ces identifiants atteignent. Donnez-lui l'accès, ou choisissez un autre dépôt.",
+    "unreachable": "<name>{repo}</name> ne fait pas partie des dépôts auxquels ces identifiants donnent accès. Donnez-lui l'accès, ou choisissez un autre dépôt.",
     "empty": "Aucun dépôt à afficher.",
     "noMatchSearch": "Aucun dépôt ne correspond à votre recherche.",
     "noMatchFilters": "Aucun dépôt ne correspond à vos filtres.",
@@ -327,7 +329,7 @@
   },
   "upload": {
     "art": "Une archive qui tombe dans un bac ouvert",
-    "saved": "Archive enregistrée - cliquez sur Enregistrer et faire le deploy pour en faire le deploy",
+    "saved": "Archive enregistrée - cliquez sur Enregistrer et faire le deploy pour la mettre en ligne",
     "failed": "Le téléversement a échoué",
     "uploaded": "{size} · téléversée {time}",
     "ready": "{size} · prête pour le deploy",

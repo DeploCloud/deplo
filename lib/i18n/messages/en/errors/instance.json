@@ -69,5 +69,19 @@
     "off": "Email sending is off. Choose how {brand} sends email in Settings → Platform.",
     "senderMissing": "Add the sender's address on the Branding tab first",
     "noAddress": "Your account has no email address to send the test to"
-  }
+  },
+  "extensions": {
+    "manifest": "The extension's manifest must be a JSON object.",
+    "slug": "The manifest's slug must be 3 to 48 lowercase letters, digits or hyphens, starting with a letter or digit.",
+    "version": "The manifest's version must be a version number like 1.2.0.",
+    "installed": "{name} is already installed: uninstall it first.",
+    "notFound": "Extension installation not found",
+    "notStaged": "That upload expired or was already installed. Upload the package again.",
+    "storageChanged": "{name} has data from an earlier install that this version would drop or change: {changes}. Delete it under Data of removed extensions to install this version.",
+    "dataNotFound": "That data was already deleted or belongs to an installed extension.",
+    "notNewer": "{name} {installed} is installed, and {version} is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
+    "updateStorageChanged": "{name} {version} would drop or change data the installed version keeps: {changes}. An update can only add data.",
+    "updatedMeanwhile": "Someone already updated {name} to {version}. Reload the page, then upload the file again."
+  },
+  "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform."
 }

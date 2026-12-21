@@ -2,10 +2,6 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-
-import TeamLoading from "@/app/(dashboard)/[team]/loading";
 
 // A loading state shows the page's real header, so its strings must be the page's own.
 const ROOT = path.join(import.meta.dirname, "..", "app");
@@ -44,20 +40,31 @@ describe("route loading states", () => {
     });
   }
 
-  // It covers every page under the team, so a shape here would belong to none of them.
-  it("the team-level fallback draws no page's shape", () => {
-    const html = renderToStaticMarkup(createElement(TeamLoading));
-    assert.match(html, /aria-busy/);
-    assert.doesNotMatch(html, /data-slot="skeleton"/);
+  // Their catalog is in memory, and a fallback once shown stays 300ms: one here, or above, is a flash.
+  it("the App Store opens complete, with no loading state over it", () => {
+    const over = loadings.filter((file) => {
+      const dir = path.dirname(file).split(path.sep).join("/");
+      return (
+        dir.startsWith("(dashboard)/[team]/app-store") ||
+        ["(dashboard)/[team]", "(dashboard)", "."].includes(dir)
+      );
+    });
+    assert.deepEqual(over, []);
   });
 
-  it("the Overview skeleton stops at six cards, whole rows of two or three", () => {
-    const src = readFileSync(
+  it("the Overview skeleton draws the cards the place had, six when it never saw it", () => {
+    const loading = readFileSync(
       path.join(ROOT, "(dashboard)/[team]/(overview)/loading.tsx"),
       "utf8",
     );
+    assert.match(loading, /<OverviewSkeleton\b/);
+    const src = readFileSync(
+      path.join(ROOT, "../components/apps/overview-skeleton.tsx"),
+      "utf8",
+    );
     assert.match(src, /<AppCardSkeleton\b/);
-    assert.match(src, /length: 6 \}/);
+    assert.match(src, /readOverviewShape\(/);
+    assert.match(src, /apps: 6, recent: 6/);
   });
 
   // A settings page without its own loading state would show none, or another page's.

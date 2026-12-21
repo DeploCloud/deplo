@@ -25,13 +25,8 @@ import { appCapabilitiesForTeam, requireAppCapability } from "./node-access";
 import { assertNotMigrating } from "./migration-guard";
 import { recordActivity } from "./activity";
 import { activityText, type ActivityText } from "../i18n/activity-text";
-import { reapplyNetworkAfterMove } from "../deploy/build/reroute";
-import {
-  CLASH_SUBJECT,
-  assertNoNameClash,
-  withNetworkLock,
-} from "./name-clash";
-import { lostNeighboursNotice } from "./reachability";
+import { CLASH_SUBJECT, assertNoNameClash } from "./name-clash";
+import { relocateApps } from "./relocate-apps";
 import { composeNamesOnNetwork } from "../deploy/compose-stack/compose-read";
 import { stackName } from "../deploy/deploy-key";
 import { inFolderScope } from "../auth/request-context";
@@ -459,24 +454,7 @@ export async function moveAppToFolder(
     await requireCapability("move_apps");
     msg = activityText("folders.appMovedOut", { app: p.name });
   }
-  const lostNotice = await lostNeighboursNotice([appId], {
-    teamId,
-    environmentId: null,
-  });
-  await withNetworkLock({ teamId, environmentId: null }, async () => {
-    if (folderId) await assertAppNamesFreeAtTeamLevel([appId], teamId);
-    await getDb()
-      .update(appsTable)
-      .set({
-        folderId,
-        ...(folderId ? { projectId: null, environmentId: null } : {}),
-        updatedAt: nowIso(),
-      })
-      .where(eq(appsTable.id, appId));
-  });
-  // The placement IS the network (ADR-0028), so the stack has to be brought up again to follow.
-  await reapplyNetworkAfterMove([appId]);
-  await lostNotice();
+  await relocateToFolder([appId], folderId, teamId);
   if (msg) await recordActivity("app", msg, userName, appId, teamId);
 }
 
@@ -535,23 +513,7 @@ export async function moveAppsToFolder(
   for (const p of owned)
     if (toMove.includes(p.id))
       assertNotMigrating("app", p.name, p.migrationRunId);
-  const lostNotice = await lostNeighboursNotice(toMove, {
-    teamId,
-    environmentId: null,
-  });
-  await withNetworkLock({ teamId, environmentId: null }, async () => {
-    if (folderId) await assertAppNamesFreeAtTeamLevel(toMove, teamId);
-    await getDb()
-      .update(appsTable)
-      .set({
-        folderId,
-        ...(folderId ? { projectId: null, environmentId: null } : {}),
-        updatedAt: nowIso(),
-      })
-      .where(inArray(appsTable.id, toMove));
-  });
-  await reapplyNetworkAfterMove(toMove);
-  await lostNotice();
+  await relocateToFolder(toMove, folderId, teamId);
   await recordActivity(
     "app",
     folderId
@@ -586,6 +548,24 @@ export async function reorderFolders(orderedIds: string[]): Promise<void> {
         .values(
           next.map((folderId, position) => ({ teamId, folderId, position })),
         );
+  });
+}
+
+function relocateToFolder(
+  appIds: string[],
+  folderId: string | null,
+  teamId: string,
+): Promise<void> {
+  return relocateApps({
+    appIds,
+    to: { teamId, environmentId: null },
+    set: {
+      folderId,
+      ...(folderId ? { projectId: null, environmentId: null } : {}),
+    },
+    assertNamesFree: async () => {
+      if (folderId) await assertAppNamesFreeAtTeamLevel(appIds, teamId);
+    },
   });
 }
 

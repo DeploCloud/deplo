@@ -1,35 +1,41 @@
 {
-  "title": "Plantillas",
-  "template": "Plantilla",
-  "lead": "<n>{count, number}</n> Apps, bases de datos y servicios, con un clic cada uno.",
-  "allTemplates": "Todas las plantillas <muted>{count, number}</muted>",
-  "aToZ": "De la A a la Z",
+  "title": "App Store",
+  "template": "App",
+  "lead": "{count, number} Apps, bases de datos y servicios, con un clic cada uno.",
+  "allTemplates": "Todas las Apps",
+  "allSubtitle": "{count, plural, one {# App} other {# Apps}}, de la A a la Z",
   "browseByCategory": "Explorar por categoría",
-  "results": "{count, plural, one {# plantilla} other {# plantillas}}",
-  "showMore": "Mostrar {count, number} más",
+  "results": "{count, plural, one {# App} other {# Apps}}",
+  "resultsFor": "{count, plural, one {# App} other {# Apps}} para “{query}”",
   "all": "Todas",
-  "more": "Más",
+  "seeAll": "Ver todos",
+  "inCollection": "{count, plural, one {# App} other {# Apps}} en “{title}”",
   "scrollLeft": "Desplazar a la izquierda",
   "scrollRight": "Desplazar a la derecha",
   "deploy": "Hacer deploy",
-  "related": "Relacionadas",
+  "featured": "Destacadas",
+  "about": "Descripción",
+  "information": "Información",
+  "youMightLike": "También te puede interesar",
+  "moreIn": "Más Apps de {category}",
   "noMatch": {
-    "title": "Ninguna plantilla coincide",
+    "title": "Ninguna App coincide",
     "description": "Prueba con otra palabra, o elige otra categoría."
   },
   "offline": {
-    "title": "No se puede acceder al catálogo de plantillas",
-    "description": "{brand} no pudo conectar con el servicio de plantillas. Revisa el acceso a internet de este servidor y vuelve a intentarlo."
+    "title": "No se puede acceder a la App Store",
+    "description": "{brand} no pudo conectar con la App Store. Revisa el acceso a internet de este servidor y vuelve a intentarlo."
   },
   "gone": {
-    "title": "Esa plantilla no está disponible",
-    "description": "Puede que se haya renombrado o retirado del catálogo, o que no se haya podido acceder al catálogo.",
-    "back": "Volver a las plantillas"
+    "title": "Esa App no está disponible",
+    "description": "Puede que se haya renombrado o retirado de la App Store, o que no se haya podido acceder a la App Store.",
+    "back": "Volver a la App Store"
   },
   "search": {
-    "label": "Buscar plantillas",
-    "submit": "Ver resultados",
-    "found": "{found, number} de {total, number}"
+    "label": "Buscar Apps",
+    "seeAll": "Ver los {count, number} resultados",
+    "clear": "Borrar la búsqueda",
+    "popular": "Búsquedas populares"
   },
   "variant": {
     "label": "Variante",
@@ -38,10 +44,15 @@
   "details": {
     "category": "Categoría",
     "developedBy": "Desarrollado por",
-    "submittedBy": "Enviado por",
     "sourceCode": "Código fuente",
     "website": "Sitio web",
-    "documentation": "Documentación"
+    "documentation": "Documentación",
+    "updated": "Actualizada",
+    "added": "Añadida"
+  },
+  "gallery": {
+    "title": "Capturas de pantalla",
+    "alt": "Captura {n, number} de {name}"
   },
   "trademarks": {
     "title": "Marcas",
@@ -51,19 +62,12 @@
     "new": "Nuevo",
     "compose": "Archivo compose",
     "composeLink": "Archivo compose desde un enlace",
-    "submit": "Enviar una plantilla"
+    "submit": "Enviar una App"
   },
   "composeLink": {
     "title": "Hacer deploy de un archivo compose desde un enlace",
     "description": "El asistente de nueva App se abre con él, para que puedas leerlo antes de que se ejecute.",
     "label": "Enlace",
     "invalid": "Eso no es un enlace https a un archivo compose."
-  },
-  "skeleton": {
-    "name": "Nombre de la plantilla",
-    "description": "Una breve descripción de lo que ejecuta esta plantilla.",
-    "value": "Marcador",
-    "about": "Un servicio completo del que puedes hacer deploy con un clic, con su almacenamiento y su dirección ya configurados. Arranca con valores razonables, conserva sus datos entre deploys y se actualiza cuando tú lo decides. Todo lo que necesita está descrito en la plantilla, así que cada deploy da el mismo resultado.",
-    "setup": "Ábrela cuando esté en línea para terminar la configuración inicial."
   }
 }

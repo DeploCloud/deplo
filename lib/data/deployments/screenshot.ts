@@ -4,7 +4,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { CaptureOutcome } from "../../agent/gen/index.deplo.agent.v1";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import {
   captureDeploymentScreenshot,
   isLiveDeployment,
@@ -176,7 +176,7 @@ export async function retakeDeploymentScreenshot(id: string): Promise<void> {
     .limit(1);
   if (!dep) throw userError("deployments.notFound");
   await requireAppCapability(dep.appId, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   let res: CaptureResult;
   try {
     res = await captureDeploymentScreenshot(id);
@@ -192,7 +192,7 @@ export async function retakeDeploymentScreenshot(id: string): Promise<void> {
   await recordActivity(
     "app",
     activityText("deploy.screenshotRetaken", { app: dep.appName }),
-    user.name,
+    actor,
     dep.appId,
   );
 }

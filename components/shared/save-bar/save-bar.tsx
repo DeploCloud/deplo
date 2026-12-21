@@ -4,7 +4,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { motion, type MotionProps } from "motion/react";
+import { AnimatePresence, type MotionProps } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
@@ -21,7 +21,7 @@ import {
   type SectionFlags,
 } from "./draft-model";
 import { Spinner } from "@/components/ui/spinner";
-import { floatIn } from "@/components/motion/presets";
+import { FloatingPill } from "@/components/shared/floating-bar";
 
 type SectionFns = {
   save: () => Promise<boolean>;
@@ -309,80 +309,81 @@ export function SaveBar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [visible, saveAll]);
 
-  if (!s || !visible) return null;
-  const saving = s.phase === "saving";
+  const saving = s?.phase === "saving";
   return (
-    <div
-      className={cn(
-        "pointer-events-none sticky bottom-0 flex h-[calc(var(--floating-bar-bottom)+var(--save-bar-room))] items-end justify-center px-4 pb-(--floating-bar-bottom)",
-        // Above the leave dialog's backdrop, so the shake shows where to save.
-        s.blocked ? "z-[46]" : "z-40",
-      )}
-    >
-      <motion.div
-        key={s.shake}
-        role="toolbar"
-        aria-label={t("toolbar")}
-        className={cn(
-          "pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover py-1.5 pr-1.5 pl-4 shadow-lg",
-          saved && "pr-4",
-        )}
-        {...(s.shake > 0 ? SHAKE : floatIn(0.2))}
-      >
-        {saved ? (
-          <span
-            role="status"
-            className="flex h-8 items-center gap-2 text-sm font-medium whitespace-nowrap max-md:h-11"
+    <AnimatePresence>
+      {s && visible && (
+        <div
+          key="save-bar"
+          className={cn(
+            "pointer-events-none sticky bottom-0 flex h-[calc(var(--floating-bar-bottom)+var(--save-bar-room))] items-end justify-center px-4 pb-(--floating-bar-bottom)",
+            // Above the leave dialog's backdrop, so the shake shows where to save.
+            s.blocked ? "z-[46]" : "z-40",
+          )}
+        >
+          <FloatingPill
+            key={s.shake}
+            role="toolbar"
+            aria-label={t("toolbar")}
+            className={cn(saved && "pe-4")}
+            {...(s.shake > 0 ? SHAKE : {})}
           >
-            <Check className="size-4 text-success" />
-            {t("saved")}
-          </span>
-        ) : (
-          <>
-            {s.problems > 0 ? (
-              <button
-                type="button"
-                onClick={s.showProblem}
-                className="flex cursor-pointer items-center gap-2 text-sm font-medium whitespace-nowrap text-destructive"
-              >
-                <span className="size-2 rounded-full bg-destructive" />
-                {t("problems", { count: s.problems })}
-              </button>
-            ) : (
+            {saved ? (
               <span
-                aria-live="polite"
-                className="flex items-center gap-2 text-sm font-medium whitespace-nowrap"
+                role="status"
+                className="flex h-8 items-center gap-2 text-sm font-medium whitespace-nowrap max-md:h-11"
               >
-                <span className="size-2 rounded-full bg-warning" />
-                {t("changes", { count: s.count })}
+                <Check className="size-4 text-success" />
+                {t("saved")}
               </span>
+            ) : (
+              <>
+                {s.problems > 0 ? (
+                  <button
+                    type="button"
+                    onClick={s.showProblem}
+                    className="flex cursor-pointer items-center gap-2 text-sm font-medium whitespace-nowrap text-destructive"
+                  >
+                    <span className="size-2 rounded-full bg-destructive" />
+                    {t("problems", { count: s.problems })}
+                  </button>
+                ) : (
+                  <span
+                    aria-live="polite"
+                    className="flex items-center gap-2 text-sm font-medium whitespace-nowrap"
+                  >
+                    <span className="size-2 rounded-full bg-warning" />
+                    {t("changes", { count: s.count })}
+                  </span>
+                )}
+                <span className="mx-1.5 h-5 w-px bg-border" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={saving}
+                  onClick={s.discardAll}
+                >
+                  {t("discard")}
+                </Button>
+                <Button
+                  size="sm"
+                  className="rounded-full"
+                  disabled={saving || s.problems > 0}
+                  onClick={s.saveAll}
+                  aria-keyshortcuts="Meta+S Control+S"
+                >
+                  {saving && <Spinner className="" />}
+                  {saving ? t("saving") : tc("save")}
+                  <kbd className="font-sans text-[11px] opacity-60 max-md:hidden">
+                    {mac ? "⌘S" : "Ctrl S"}
+                  </kbd>
+                </Button>
+              </>
             )}
-            <span className="mx-1.5 h-5 w-px bg-border" />
-            <Button
-              variant="ghost"
-              size="sm"
-              className="rounded-full"
-              disabled={saving}
-              onClick={s.discardAll}
-            >
-              {t("discard")}
-            </Button>
-            <Button
-              size="sm"
-              className="rounded-full"
-              disabled={saving || s.problems > 0}
-              onClick={s.saveAll}
-              aria-keyshortcuts="Meta+S Control+S"
-            >
-              {saving && <Spinner className="" />}
-              {saving ? t("saving") : tc("save")}
-              <kbd className="font-sans text-[11px] opacity-60 max-md:hidden">
-                {mac ? "⌘S" : "Ctrl S"}
-              </kbd>
-            </Button>
-          </>
-        )}
-      </motion.div>
-    </div>
+          </FloatingPill>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }

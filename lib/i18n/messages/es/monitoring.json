@@ -10,6 +10,8 @@
     "unknown": "Este servidor todavía no puede decir qué usa su disco.",
     "measuredNow": "Medido ahora mismo.",
     "measuredAgo": "Medido hace {min} min.",
+    "measuringAgain": "Nueva medición en curso.",
+    "ofTotal": "de {total}",
     "used": "usados"
   },
   "cleanup": {
@@ -28,13 +30,13 @@
     "empty": "No se encontró ningún servidor"
   },
   "topApps": {
-    "title": "Las que más {metric, select, cpu {CPU} other {memoria}} usan",
+    "title": "Las que más {metric, select, cpu {CPU} network {red} other {memoria}} usan",
     "all": "{count, plural, one {La única App} other {Las # Apps}}"
   },
   "services": {
     "title": "Servicios que más {metric, select, cpu {CPU} other {memoria}} usan",
     "states": {
-      "unhealthy": "no saludable",
+      "unhealthy": "con problemas",
       "starting": "iniciando",
       "restarting": "reiniciando",
       "crashed": "caído",
@@ -44,16 +46,14 @@
   },
   "readings": {
     "cores": "{count, plural, one {# núcleo} other {# núcleos}}",
-    "ofOneCore": "de un núcleo",
-    "cpuLimit": "de su límite, {used} de {cores}",
-    "cpuServer": "del servidor, {used} de {cores}",
-    "memoryLimit": "usados de su límite de {of}",
+    "coresUsed": "{used} de {count, plural, one {# núcleo} other {# núcleos}}",
     "memoryServer": "usados de {of}",
     "diskRate": "leídos · {rate} escritos",
-    "networkRate": "de entrada · {rate} de salida",
     "stats": {
       "average": "Media",
+      "peak": "Pico",
       "highest": "Máximo",
+      "capacity": "Capacidad",
       "limit": "Límite",
       "used": "Usado",
       "read": "Leídos",
@@ -61,11 +61,11 @@
       "received": "Recibidos",
       "sent": "Enviados",
       "none": "Ninguno",
-      "cores": "Núcleos",
       "free": "Libre",
-      "total": "Total"
-    },
-    "busyAcross": "ocupado en {count, plural, one {# núcleo} other {# núcleos}}"
+      "total": "Total",
+      "at": "a las {time}",
+      "freeSize": "{size} libres"
+    }
   },
   "metrics": {
     "cpu": "CPU",
@@ -114,7 +114,7 @@
       "offline": "La máquina está apagada o perdió internet. Enciéndela o vuelve a conectarla: vuelve sola.",
       "disk": "Un admin abre el servidor, elige <strong>Disco</strong> y pulsa <strong>Limpiar</strong>. ¿Sigue lleno? Quita los datos que ya no necesites o amplía el disco.",
       "memory": "Abre el servidor y elige <strong>Memoria</strong> para encontrar la App. Dale un límite de memoria, muévela a otro servidor o añade memoria.",
-      "cpu": "Un build lo mantiene ocupado un minuto. Si dura, abre el servidor y elige <strong>CPU</strong> para encontrar la App, y luego limítala o muévela."
+      "cpu": "Un build lo mantiene ocupado un minuto. Si se prolonga, abre el servidor y elige <strong>CPU</strong> para encontrar la App, y luego limítala o muévela."
     },
     "problems": {
       "offline": "{name} está sin conexión",
@@ -133,7 +133,7 @@
   "page": {
     "title": "Monitoreo",
     "description": "CPU, memoria, disco y red en tiempo real en todos tus servidores.",
-    "outsideDescription": "Tu rol llega a una parte de este equipo. Los hosts son de todo el equipo."
+    "outsideDescription": "Tu rol solo abarca una parte de este equipo. Los hosts son de todo el equipo."
   },
   "dashboard": {
     "noServersTitle": "Todavía no hay servidores",
@@ -273,6 +273,7 @@
     },
     "clearFilters": "Quitar filtros",
     "times": "{count, plural, one {# vez} other {# veces}}",
+    "via": "a través de",
     "today": "Hoy",
     "yesterday": "Ayer"
   }

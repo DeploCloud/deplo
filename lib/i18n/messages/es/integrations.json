@@ -119,7 +119,7 @@
     "saveToTest": "Guarda para probar",
     "saving": "Guardando",
     "removeTitle": "¿Quitar el canal?",
-    "removeDescription": "{name} deja de recibir alertas, y lo que tenía suscrito se olvida.",
+    "removeDescription": "{name} deja de recibir alertas y se borran sus suscripciones.",
     "thisChannel": "Este canal",
     "removed": "Canal quitado",
     "needsSetup": "Falta configurarlo",
@@ -312,7 +312,7 @@
       },
       "server_unmanageable": {
         "label": "El servidor no puede ejecutar Apps",
-        "description": "{brand} llega a un servidor pero no puede iniciar ni detener nada en él."
+        "description": "{brand} puede conectarse a un servidor, pero no puede iniciar ni detener nada en él."
       },
       "server_trust_changed": {
         "label": "La identidad del servidor cambió",
@@ -352,7 +352,7 @@
       },
       "deplo_security_fix": {
         "label": "Corrección de seguridad de {brand}",
-        "description": "Un {brand} más reciente corrige un fallo de seguridad de esta instancia. Se repite cada 3 días hasta que actualices."
+        "description": "Una versión más reciente de {brand} corrige un fallo de seguridad de esta instancia. Se repite cada 3 días hasta que actualices."
       },
       "deplo_auto_updated": {
         "label": "{brand} se actualizó solo",

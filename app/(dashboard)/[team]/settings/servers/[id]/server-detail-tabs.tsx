@@ -120,6 +120,8 @@ export function ServerDetailTabs({
             accessTeamIds={accessTeamIds}
             reading={host.reading}
             onReading={setReading}
+            workloads={workloads}
+            onSeeWorkloads={() => selectTab("apps")}
           />
         </TabsContent>
       )}

@@ -15,7 +15,7 @@ import {
   githubAppToRow,
   githubInstallationToRow,
 } from "./infra-rows";
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
 import { userError } from "../i18n/user-error";
 import {
@@ -123,7 +123,7 @@ export async function createGithubApp(
   conversion: ManifestConversion,
 ): Promise<GithubApp> {
   const { membership } = await requireCapability("manage_git");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const app: GithubApp = {
     id: newId("gha"),
     teamId: membership.teamId,
@@ -141,7 +141,7 @@ export async function createGithubApp(
   await recordActivity(
     "integration",
     `Connected GitHub App ${app.name}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
   );
@@ -226,7 +226,7 @@ export async function upsertInstallation(input: {
   avatarUrl: string;
 }): Promise<GithubInstallation> {
   const { membership } = await requireCapability("manage_git");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const db = getDb();
   const app = await db
     .select({ id: githubAppsTable.id })
@@ -265,12 +265,12 @@ export async function upsertInstallation(input: {
   await recordActivity(
     "integration",
     `Installed GitHub App on ${input.accountLogin}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
   );
   const installed = assembleGithubInstallation(row);
-  await replaceOlderInstallations(membership.teamId, installed, user.name);
+  await replaceOlderInstallations(membership.teamId, installed, actor);
   return installed;
 }
 
@@ -339,7 +339,7 @@ async function replaceOlderInstallations(
 
 export async function removeGithubApp(id: string): Promise<void> {
   const { membership } = await requireCapability("manage_git");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const db = getDb();
   const app = await db
     .select({ id: githubAppsTable.id, name: githubAppsTable.name })
@@ -356,7 +356,7 @@ export async function removeGithubApp(id: string): Promise<void> {
   await recordActivity(
     "integration",
     `Removed GitHub App ${app[0]!.name}`,
-    user.name,
+    actor,
     null,
     membership.teamId,
   );

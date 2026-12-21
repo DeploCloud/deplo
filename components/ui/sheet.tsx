@@ -12,6 +12,7 @@ import { overlayAutoFocus } from "@/components/ui/overlay-autofocus";
 import { DialogOverlay } from "@/components/ui/dialog";
 import { DiscardPrompt, SheetHandle } from "@/components/ui/sheet-chrome";
 import { useSheetDrag } from "@/components/ui/use-sheet-drag";
+import { useOverlayStack } from "@/components/ui/overlay-stack";
 import {
   OverlayRoot,
   playExit,
@@ -74,6 +75,7 @@ const SheetContent = React.forwardRef<
       children,
       onInteractOutside,
       onOpenAutoFocus,
+      onCloseAutoFocus,
       ...props
     },
     ref,
@@ -83,6 +85,7 @@ const SheetContent = React.forwardRef<
     const contentRef = React.useRef<HTMLDivElement | null>(null);
     const overlayRef = React.useRef<HTMLDivElement | null>(null);
     const open = useOverlayOpen();
+    const { covered, nested, returnFocus } = useOverlayStack(open);
     const phone = usePhone();
     const motionProps = phone ? RISE : SLIDES[side ?? "left"];
     const shown = useOverlayExit(children, [
@@ -104,7 +107,7 @@ const SheetContent = React.forwardRef<
       <AnimatePresence>
         {open && (
           <SheetPortal forceMount>
-            <DialogOverlay ref={overlayRef} />
+            <DialogOverlay ref={overlayRef} nested={nested} />
             <SheetPrimitive.Content
               forceMount
               asChild
@@ -122,6 +125,10 @@ const SheetContent = React.forwardRef<
                 onOpenAutoFocus?.(event);
                 overlayAutoFocus(event, contentRef.current);
               }}
+              onCloseAutoFocus={(event) => {
+                onCloseAutoFocus?.(event);
+                returnFocus(event);
+              }}
               {...props}
             >
               <motion.div
@@ -129,6 +136,7 @@ const SheetContent = React.forwardRef<
                 className={cn(sheetVariants({ side }), className)}
                 style={{ translateY: sheet.offset }}
                 {...motionProps}
+                animate={covered ? motionProps.exit : motionProps.animate}
               >
                 <SheetHandle />
                 <SheetPrimitive.Close className="absolute top-4 right-4 cursor-pointer rounded-md opacity-70 transition-opacity hover:opacity-100 focus:outline-none max-md:sr-only">

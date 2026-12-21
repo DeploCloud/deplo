@@ -49,6 +49,11 @@ import {
   peekPendingArchive,
 } from "@/lib/deploy/pending-archive";
 import type { DeploySource } from "@/lib/types/app";
+import {
+  inputVariables,
+  missingInputs,
+  withoutInputs,
+} from "@/lib/templates/inputs";
 import type { GitProviderChoice } from "@/lib/types/git";
 import type { GitConnectionDTO } from "@/lib/data/git-connections";
 import type { GithubInstallationDTO } from "@/lib/data/github";
@@ -71,6 +76,7 @@ import {
 } from "./create-app";
 import { AppNameField, DetailsStep } from "./details-step";
 import { SourceFields } from "./source-fields";
+import { TemplateInputs } from "./template-inputs";
 import {
   nameFromArchive,
   nameFromRepo,
@@ -224,8 +230,12 @@ export function NewAppWizard({
     DEFAULT_GIT_DEPLOY_OPTIONS,
   );
   const [composeUpArgs, setComposeUpArgs] = React.useState("");
-  const [envRows, setEnvRows] = React.useState<DraftEnvRow[]>(
-    template?.env ?? [],
+  const inputs = template?.inputs ?? [];
+  const [inputValues, setInputValues] = React.useState<Record<string, string>>(
+    {},
+  );
+  const [envRows, setEnvRows] = React.useState<DraftEnvRow[]>(() =>
+    withoutInputs(template?.env ?? [], inputs),
   );
   const [sharedIds, setSharedIds] = React.useState<string[]>([]);
   const [composeOpen, setComposeOpen] = React.useState(false);
@@ -318,7 +328,9 @@ export function NewAppWizard({
 
   const nextDisabled =
     step === "details"
-      ? !sourceReady() || (!usesGit && !name.trim())
+      ? !sourceReady() ||
+        (!usesGit && !name.trim()) ||
+        missingInputs(inputs, inputValues).length > 0
       : !name.trim();
 
   function onBack() {
@@ -361,7 +373,7 @@ export function NewAppWizard({
       gitOptions,
       buildsImage,
       build,
-      envRows,
+      envRows: [...envRows, ...inputVariables(inputs, inputValues)],
       sharedIds,
       usesGit,
       autoDeploy,
@@ -614,6 +626,15 @@ export function NewAppWizard({
             routeCandidates={routeCandidates}
             extraRouted={extraRouted}
             setExtraRouted={setExtraRouted}
+            inputsField={
+              <TemplateInputs
+                inputs={inputs}
+                values={inputValues}
+                onChange={(env, value) =>
+                  setInputValues((prev) => ({ ...prev, [env]: value }))
+                }
+              />
+            }
             nameField={nameField}
             noServer={noServer}
             hasServers={servers.length > 0}

@@ -48,7 +48,7 @@ const DATABASE_SETTINGS_INPUT = z.object({
     .nullable()
     .optional()
     .describe(
-      "Place it in a project's environment (null: team top level), which decides the apps it shares a network with. Refused while an app is connected.",
+      "Place it in a project's environment (null: team top level), which decides the apps it shares a network with. Refused while a connected app is anywhere else.",
     ),
   exposedPublicly: z
     .boolean()

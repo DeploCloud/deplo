@@ -10,7 +10,7 @@ on the deeper docs it links (this file points; it does not restate them).
 - **Maintainers keep the other half of this brief private** (decisions, glossary, runbooks). When
   `../deplo-internal/agents/brief.md` exists beside this checkout, read it before writing code.
 
-**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 130 tables, 163 MCP
+**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 130 tables, 165 MCP
 tools, 43 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
 before you rely on it, and fix the line here when it has moved:
 
@@ -285,7 +285,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   - **Session cookie** (`getCurrentUser()`, no bearer token): `apps/[id]/upload` (raw archive),
     `.../logs` (SSE), `.../attach`, `databases/[id]/logs` (SSE), `databases/[id]/attach` (SSE
     siblings of the app routes - reuse `lib/logs/session.ts` + `lib/attach/session.ts`),
-    `backups/[runId]/download`, `backups/restore-upload`, `node-versions`,
+    `backups/[runId]/download`, `backups/restore-upload`, `extensions/packages` (a `.depx`,
+    instance admin), `extensions/[id]/token` and `extensions/[id]/call` (an extension page's
+    Shell; `call` also needs the Extension Context Token, bound to that session), `node-versions`,
     `database-versions`, `registry/images`, `github/callback|setup`,
     `deployments/[id]/screenshot` (run under the deployment's own team, so a tab on another team
     still loads it), `logo/[kind]/[id]` (an uploaded App or database logo, same rule; pages carry
@@ -311,6 +313,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     of DiceBear's own published option sets - never a free-form option, never a style off the list.
     `brand/[image]` serves the instance's logo and icon (ADR-0056): the login and the emails
     show them before any session; an SVG answers under the same sandbox CSP as `logo/[kind]/[id]`.
+    `extensions/[id]/ui/[[...path]]` serves an extension page's `dist/` and `static/`: its frame
+    is sandboxed with an opaque origin, so it sends no cookie, and every answer carries
+    `sandbox allow-scripts`.
     Also the GETs that serve files a stranger must read: `app/(scripts)/*` (the install and
     uninstall scripts and the agent binary) and `app/.well-known/*` (OAuth and MCP discovery).
     A write never joins them.
@@ -327,7 +332,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     Adding a tool is adding a row; adding an authorization check there is a bug - it belongs in
     `lib/data/*`. Regenerate nothing, but keep `lib/mcp/tools.test.ts` green: it validates every
     document against `lib/graphql/schema.graphql`, which is what stops a renamed field from silently
-    breaking all 163 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
+    breaking all 165 of them (`MCP_TOOLS` in `lib/mcp/tools/catalog.ts`).
     **The list has a ceiling** (ADR-0052): a new setting joins its `update_*` tool's fields,
     a rare one is `graphql_mutate`'s, and raising the pinned count in that test is a decision
     to state in the commit.
@@ -481,7 +486,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   `schema/auth.ts` are Better Auth's own and are not a precedent. `*_at` columns use
   the `isoTimestamptz` custom type, never plain `timestamp` (Better Auth tables aside).
 - **`DEPLO_SECRET` derives every key** via `deriveKey(purpose)`: `secrets` (AES-256-GCM), `session`
-  (HMAC), `state` (CSRF), `agent-mtls-ca` (CA seed), `better-auth`. Rotating it is destructive -
+  (HMAC), `state` (CSRF), `agent-mtls-ca` (CA seed), `better-auth`, `extension-context` (the
+  Extension Context Token, `lib/extensions/context-token.ts`). Rotating it is destructive -
   all `*_enc` become undecryptable, all sessions invalid, every agent cert re-mints. No key
   versioning.
 - **Three decrypt entry points, and picking the wrong one is silent.** `decryptSecret` is
@@ -573,6 +579,18 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 **Nothing jumps: a height that changes animates**, on a page as much as in a modal. `Collapse`
 (`components/shared/collapse.tsx`) opens and closes, `AnimatedHeight` follows content that changes;
 `tests/height-animates.test.ts` guards it.
+
+**Never a modal over a modal.** One opened from another takes its place and gives it back, still
+filled in, when it closes: `components/ui/overlay-stack.ts`, already in `dialog.tsx` and `sheet.tsx`.
+
+**A row that scrolls sideways fades the edge it hides**, never an item cut in half: `ScrollFade`
+or `useEdgeFade` (`components/ui/scroll-fade.tsx`). A box with a frame (a bordered table, a code
+row) keeps its edge; `tests/scroll-fade.test.ts` names each one.
+
+**On frosted glass a button is never a solid fill.** Inside anything with `backdrop-blur`, a ghost,
+secondary or outline `Button` fills and hovers with the text colour at low strength (white on dark,
+black on light) from `app/globals.css`; everywhere else colours stay opaque. A frosted menu, popover
+or palette carries `glass` (in `MENU_SURFACE`), which turns its hovers, chips and dividers the same way.
 
 ## UX philosophy to preserve
 
@@ -671,3 +689,21 @@ no URL prefix; copy lives in `lib/i18n/messages/<locale>/<area>.json`, and Engli
   watcher, Playwright harness, a throwaway control plane on another port) MUST be stopped once the
   task is 100% done: `kill <the PID you spawned>`, **never `pkill -f next-server`** (it kills
   deployed apps).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

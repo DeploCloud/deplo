@@ -15,10 +15,10 @@
     "projectEmpty": "Este Project está vazio",
     "projectEmptyHint": "Crie uma App aqui, arraste Apps para este Project na visão geral, ou use o menu “Mover para pasta” de uma App.",
     "noApps": "Nenhuma App ainda",
-    "noAppsHint": "Importe um repositório Git ou comece de um modelo para fazer deploy da sua primeira App.",
+    "noAppsHint": "Importe um repositório Git ou escolha uma na App Store para fazer deploy da sua primeira App.",
     "newApp": "Nova App",
     "backToOverview": "Voltar para a visão geral",
-    "browseTemplates": "Ver modelos",
+    "browseTemplates": "Ver a App Store",
     "migrate": "Vindo de outra plataforma? Traga suas Apps para cá"
   },
   "appCard": {
@@ -161,7 +161,7 @@
     "nowDefault": "{name} agora é o padrão",
     "environment": "Environment",
     "manage": "Gerenciar {name}",
-    "default": "padrão",
+    "default": "Padrão",
     "rename": "Renomear",
     "makeDefault": "Tornar padrão",
     "delete": "Excluir",
@@ -268,7 +268,7 @@
   },
   "bulkActions": {
     "actions": "Ações",
-    "menuTip": "Executar uma ação em {count, plural, one {a App} other {todas as # Apps}} aqui dentro",
+    "menuTip": "Executar uma ação {count, plural, one {na App} other {em todas as # Apps}} aqui dentro",
     "noneYours": "Nenhuma destas Apps é sua para gerenciar.",
     "start": {
       "label": "Iniciar",

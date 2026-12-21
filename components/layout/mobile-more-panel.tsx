@@ -22,6 +22,7 @@ import { MOBILE_TABS } from "./nav-config/mobile-tabs";
 import { canSee } from "./nav-config/nav-item";
 import { SETTINGS_NAV } from "./nav-config/settings-nav";
 import { useNavSections } from "./use-nav-sections";
+import { useExtensionNav } from "./extension-pages";
 import {
   Card,
   Label,
@@ -62,6 +63,7 @@ export function MobileMorePanel({
   const [createOpen, setCreateOpen] = React.useState(false);
   const caps = new Set(capabilities);
   const here = useNavSections(capabilities, isAdmin);
+  const extensionPages = useExtensionNav();
   const inService = here.menu === "service" || here.menu === "service-settings";
 
   React.useEffect(() => {
@@ -191,6 +193,17 @@ export function MobileMorePanel({
               </Link>
             ))}
           </div>
+        </>
+      )}
+
+      {extensionPages.length > 0 && (
+        <>
+          <Label>{nav("label.extensions")}</Label>
+          <Card>
+            {extensionPages.map((i) => (
+              <NavRow key={i.href} item={i} onClick={onClose} />
+            ))}
+          </Card>
         </>
       )}
 

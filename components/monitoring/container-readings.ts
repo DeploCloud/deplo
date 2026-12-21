@@ -2,7 +2,9 @@ import type { createTranslator } from "next-intl";
 
 import type { Messages } from "@/lib/i18n/catalog";
 import type { Formats } from "@/lib/i18n/format";
-import type { Metric } from "./metric-panel";
+import { fmtClock } from "./dashboard-parts";
+import { rate, trafficStats, type Metric, type Stat } from "./metric-panel";
+import { spread } from "@/lib/monitoring/window-stats";
 
 // monitoring.readings, from useTranslations or getTranslations.
 export type ReadingWords = ReturnType<
@@ -48,7 +50,6 @@ export interface Reading {
 }
 
 export const pct = (f: Formats, v: number) => `${f.fixed(v, v < 10 ? 1 : 0)}%`;
-const rate = (f: Formats, v: number) => `${f.size(v)}/s`;
 const cores = (t: ReadingWords, n: number) =>
   t("cores", { count: Number(n.toFixed(2)) });
 const copies = (s: ContainerSample) => Math.max(s.running, 1);
@@ -115,41 +116,16 @@ export function formatReading(f: Formats, m: Metric, r: Reading): string {
   return FORMAT[m](f, VALUE[m](r));
 }
 
-export function containerHeadline(
+/** The disk tab's sentence: what is read and written now. */
+export function containerDiskHeadline(
   t: ReadingWords,
   f: Formats,
-  m: Metric,
-  s: ContainerSample,
   r: Reading,
-  limits: Limits,
 ): [string, string] {
-  if (m === "cpu") {
-    const allowed = allowedCores(s, limits);
-    if (!(allowed > 0)) return [pct(f, r.cpu), t("ofOneCore")];
-    const words = {
-      used: f.fixed(s.cpu / 100, 2),
-      cores: cores(t, allowed),
-    };
-    return [
-      pct(f, r.cpu),
-      limits.cpuCores != null ? t("cpuLimit", words) : t("cpuServer", words),
-    ];
-  }
-  if (m === "memory") {
-    const of = f.size(s.memLimit);
-    return [
-      f.size(s.memUsed),
-      limits.memoryMb != null
-        ? t("memoryLimit", { of })
-        : t("memoryServer", { of }),
-    ];
-  }
-  if (m === "disk")
-    return [rate(f, r.read), t("diskRate", { rate: rate(f, r.write) })];
-  return [rate(f, r.rx), t("networkRate", { rate: rate(f, r.tx) })];
+  return [rate(f, r.read), t("diskRate", { rate: rate(f, r.write) })];
 }
 
-/** The three numbers under the chart; `limit` marks the one a "Change" link goes with. */
+/** The three numbers beside the chart; `limit` marks the one a "Change" link goes with. */
 export function containerStats(
   t: ReadingWords,
   f: Formats,
@@ -157,15 +133,28 @@ export function containerStats(
   window: readonly Reading[],
   s: ContainerSample,
   limits: Limits,
-): { label: string; value: string; limit?: boolean }[] {
-  const values = window.map(VALUE[m]);
-  const avg = values.reduce((a, b) => a + b, 0) / Math.max(values.length, 1);
-  const peak = Math.max(0, ...values);
-  const last = window[window.length - 1];
-  if (m === "cpu")
+): (Stat & { limit?: boolean })[] {
+  if (m === "network") return trafficStats(t, f, window, (r) => [r.rx, r.tx]);
+  const { avg, peak, peakTs } = spread(window, VALUE[m]);
+  if (m === "cpu") {
+    const allowed = allowedCores(s, limits);
     return [
-      { label: t("stats.average"), value: pct(f, avg) },
-      { label: t("stats.highest"), value: pct(f, peak) },
+      {
+        label: t("stats.average"),
+        value: pct(f, avg),
+        sub:
+          allowed > 0
+            ? t("coresUsed", {
+                used: f.fixed((avg / 100) * allowed, 2),
+                count: Number(allowed.toFixed(2)),
+              })
+            : undefined,
+      },
+      {
+        label: t("stats.peak"),
+        value: pct(f, peak),
+        sub: t("stats.at", { time: fmtClock(peakTs) }),
+      },
       {
         label: t("stats.limit"),
         value:
@@ -175,10 +164,16 @@ export function containerStats(
         limit: true,
       },
     ];
-  if (m === "memory")
+  }
+  if (m === "memory") {
+    const size = (share: number) => f.size((share / 100) * s.memLimit);
     return [
-      { label: t("stats.used"), value: f.size(s.memUsed) },
-      { label: t("stats.highest"), value: pct(f, peak) },
+      { label: t("stats.average"), value: size(avg), sub: pct(f, avg) },
+      {
+        label: t("stats.peak"),
+        value: size(peak),
+        sub: t("stats.at", { time: fmtClock(peakTs) }),
+      },
       {
         label: t("stats.limit"),
         value:
@@ -188,15 +183,11 @@ export function containerStats(
         limit: true,
       },
     ];
-  if (m === "disk")
-    return [
-      { label: t("stats.read"), value: rate(f, last?.read ?? 0) },
-      { label: t("stats.written"), value: rate(f, last?.write ?? 0) },
-      { label: t("stats.highest"), value: rate(f, peak) },
-    ];
+  }
+  const last = window[window.length - 1];
   return [
-    { label: t("stats.received"), value: rate(f, last?.rx ?? 0) },
-    { label: t("stats.sent"), value: rate(f, last?.tx ?? 0) },
+    { label: t("stats.read"), value: rate(f, last?.read ?? 0) },
+    { label: t("stats.written"), value: rate(f, last?.write ?? 0) },
     { label: t("stats.highest"), value: rate(f, peak) },
   ];
 }

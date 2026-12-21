@@ -9,6 +9,7 @@ import {
   Mail,
   MousePointerClick,
   Package,
+  Puzzle,
   Scale,
   SearchX,
   ShieldCheck,
@@ -131,4 +132,14 @@ export const NoPasskeysArt = art("noPasskeys", [
 export const NoUpdatesArt = art("noUpdates", [
   server(X(0)),
   badge(X(1.1, 1.3, 0.5), History),
+]);
+
+export const NoExtensionsArt = art("noExtensions", [
+  panel(X(0), win(rows(2, true)), { w: 1.6, h: 1.1 }),
+  crate(X(2.6), { ghost: true, icon: Puzzle }),
+]);
+
+export const ExtensionsFailedArt = art("extensionsFailed", [
+  sign(X(0), Puzzle, { s: 1 }),
+  badge(X(1, 1, 0.3), TriangleAlert),
 ]);

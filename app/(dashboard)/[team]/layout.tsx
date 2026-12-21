@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
 import { getTeamIdentity, listMyTeams } from "@/lib/data/teams";
 import { reachableCapabilities, isInstanceAdmin } from "@/lib/membership";
 import { getBreadcrumbGraph } from "@/lib/data/breadcrumb";
+import { listExtensionPages } from "@/lib/data/extension-pages";
 import { takeoverBlocksDashboard } from "@/lib/data/takeover";
 import { userHasPasskey } from "@/lib/passkey-policy";
 import { AppShell } from "@/components/layout/app-shell";
@@ -26,15 +28,17 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
   const wrongTeam = wrongTeamScreen(teams, addressed);
   if (wrongTeam) return wrongTeam;
 
-  let team, capabilities, isAdmin, breadcrumb, hasPasskey;
+  let team, capabilities, isAdmin, breadcrumb, hasPasskey, extensionPages;
   try {
-    [team, capabilities, isAdmin, breadcrumb, hasPasskey] = await Promise.all([
-      getTeamIdentity(),
-      reachableCapabilities(),
-      isInstanceAdmin(),
-      getBreadcrumbGraph(),
-      userHasPasskey(user.id),
-    ]);
+    [team, capabilities, isAdmin, breadcrumb, hasPasskey, extensionPages] =
+      await Promise.all([
+        getTeamIdentity(),
+        reachableCapabilities(),
+        isInstanceAdmin(),
+        getBreadcrumbGraph(),
+        userHasPasskey(user.id),
+        listExtensionPages(await getLocale()),
+      ]);
   } catch (e) {
     return lockedTeamScreen(e, user, teams);
   }
@@ -48,6 +52,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       capabilities={capabilities}
       isAdmin={isAdmin}
       hasPasskey={hasPasskey}
+      extensionPages={extensionPages}
       banner={
         <>
           <MoveBanner />

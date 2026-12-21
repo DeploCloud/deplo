@@ -1,0 +1,1 @@
+ALTER TABLE "activities" ALTER COLUMN "team_id" DROP NOT NULL;

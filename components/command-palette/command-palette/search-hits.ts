@@ -79,7 +79,7 @@ export interface SearchData {
       targetName: string;
       team: HitTeam;
     }[];
-    templates: {
+    storeApps: {
       slug: string;
       name: string;
       logo: string | null;
@@ -224,7 +224,7 @@ export function toHits(data: SearchData, ctx: HitContext, t: HitWords): Hit[] {
       team: c.team,
       icon: Clock,
     })),
-    ...s.templates.map((tpl) => ({
+    ...s.storeApps.map((tpl) => ({
       id: `template:${tpl.slug}`,
       label: tpl.name,
       group: t("templates"),

@@ -6,6 +6,7 @@ import { getDb, type DbTx } from "../../db/client";
 import { MOVE_PROTOCOL, type DumpFrame } from "../../deplo-move/protocol";
 import { schemaTag } from "../../deplo-move/schema-tag";
 import { copyOrder, copyPolicy, quoteIdent } from "../../deplo-move/tables";
+import { liveDbSchema, storageSchemas } from "../extension-storage/schema";
 import { isSealed, openValue, resultRows } from "./rekey";
 
 const BATCH = 500;
@@ -46,25 +47,48 @@ async function writeDump(
   });
   let rows = 0;
   let unreadable = 0;
-  for (const table of tables) {
-    await tx.execute(
-      sql.raw(
-        `declare ${CURSOR} no scroll cursor for select row_to_json(t)::text as j from ${quoteIdent(table)} t`,
-      ),
-    );
-    for (;;) {
-      const batch = resultRows<{ j: string }>(
-        await tx.execute(sql.raw(`fetch ${BATCH} from ${CURSOR}`)),
-      ).map((r) => JSON.parse(r.j) as Record<string, unknown>);
-      if (batch.length === 0) break;
+  for (const table of tables)
+    await eachBatch(tx, quoteIdent(table), async (batch) => {
       const lost = await openSecrets(table, batch);
       rows += batch.length;
       unreadable += lost.length;
       await frame({ kind: "rows", table, rows: batch, unreadable: lost });
-    }
-    await tx.execute(sql.raw(`close ${CURSOR}`));
+    });
+  // Every extension's schema, installed or left behind: kept data moves with the instance.
+  for (const schema of await storageSchemas(tx)) {
+    const live = (await liveDbSchema(tx, schema))!;
+    await frame({ kind: "storage", schema, tables: live });
+    for (const table of ["kv", ...Object.keys(live.tables)])
+      await eachBatch(
+        tx,
+        `${quoteIdent(schema)}.${quoteIdent(table)}`,
+        async (batch) => {
+          rows += batch.length;
+          await frame({ kind: "storageRows", schema, table, rows: batch });
+        },
+      );
   }
   await frame({ kind: "end", rows, unreadable });
+}
+
+async function eachBatch(
+  tx: DbTx,
+  from: string,
+  fn: (rows: Record<string, unknown>[]) => Promise<void>,
+): Promise<void> {
+  await tx.execute(
+    sql.raw(
+      `declare ${CURSOR} no scroll cursor for select row_to_json(t)::text as j from ${from} t`,
+    ),
+  );
+  for (;;) {
+    const batch = resultRows<{ j: string }>(
+      await tx.execute(sql.raw(`fetch ${BATCH} from ${CURSOR}`)),
+    ).map((r) => JSON.parse(r.j) as Record<string, unknown>);
+    if (batch.length === 0) break;
+    await fn(batch);
+  }
+  await tx.execute(sql.raw(`close ${CURSOR}`));
 }
 
 // Opens re-keyed values in place; a value that will not open stays ciphertext and is reported.

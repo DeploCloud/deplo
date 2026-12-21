@@ -1,7 +1,7 @@
 {
   "picker": {
     "title": "Autorisations",
-    "hint": "Chaque action que {brand} peut contrôler, une autorisation chacune. Cochez exactement ce que ce rôle doit pouvoir faire - cherchez par ce que vous voulez qu'il atteigne.",
+    "hint": "Chaque action que {brand} peut contrôler, une autorisation chacune. Cochez exactement ce que ce rôle doit pouvoir faire - recherchez l'action ou la ressource à autoriser.",
     "granted": "{granted} sur {total} accordées",
     "clearAll": "Tout retirer",
     "search": "Rechercher des autorisations",
@@ -10,6 +10,7 @@
     "selectAll": "Tout sélectionner",
     "unselectAll": "Tout désélectionner",
     "outOfReach": "Hors de portée",
+    "instanceOnly": "Seuls les administrateurs de l'instance peuvent l'utiliser. Elle ne peut être donnée à personne.",
     "sensitive": "Autorisation sensible",
     "sensitiveTip": "Sensible : elle peut détruire des données ou céder l'accès. Accordez-la en connaissance de cause.",
     "alwaysGranted": "Toujours accordée",
@@ -23,7 +24,7 @@
   "categories": {
     "apps": {
       "label": "Apps",
-      "description": "Créer, déployer et faire tourner les Apps de l'équipe."
+      "description": "Créer, faire le deploy et faire tourner les Apps de l'équipe."
     },
     "app-config": {
       "label": "Configuration des Apps",
@@ -46,7 +47,7 @@
       "description": "Tout ce avec quoi {brand} communique au nom de l'équipe."
     },
     "observability": {
-      "label": "Logs et monitoring",
+      "label": "Logs et supervision",
       "description": "Voir ce que font les Apps et bases de données de l'équipe."
     },
     "team": {
@@ -57,22 +58,22 @@
   "caps": {
     "view": {
       "label": "Voir l'équipe",
-      "description": "Accès en lecture seule aux Apps, bases de données, déploiements et paramètres.",
+      "description": "Accès en lecture seule aux Apps, bases de données, deploys et paramètres.",
       "keywords": "lecture accès tableau de bord voir"
     },
     "create_apps": {
       "label": "Créer des Apps",
-      "description": "Ajouter une App depuis un dépôt, une image, un modèle ou un envoi de fichiers.",
-      "keywords": "nouvelle app ajouter deploy source modèle"
+      "description": "Ajouter une App depuis un dépôt, une image, l'App Store ou un envoi de fichiers.",
+      "keywords": "nouvelle app ajouter deploy source modèle store app-store"
     },
     "deploy_apps": {
-      "label": "Déployer des Apps",
-      "description": "Déployer, redéployer et annuler un déploiement en cours.",
+      "label": "Faire un deploy d'Apps",
+      "description": "Faire un deploy, refaire un deploy et annuler un deploy en cours.",
       "keywords": "redeploy build publier livrer"
     },
     "rollback_apps": {
       "label": "Revenir en arrière sur des Apps",
-      "description": "Remettre une App sur un déploiement précédent, sans nouveau build.",
+      "description": "Remettre une App sur un deploy précédent, sans nouveau build.",
       "keywords": "rollback revenir version précédente annuler restaurer"
     },
     "control_apps": {
@@ -82,12 +83,12 @@
     },
     "configure_apps": {
       "label": "Configurer des Apps",
-      "description": "Changer le nom, le logo, la source de déploiement, les paramètres de build, les volumes et les fichiers de configuration qu'ils montent, les limites de ressources et le déploiement automatique d'une App.",
+      "description": "Changer le nom, le logo, la source de deploy, les paramètres de build, les volumes et les fichiers de configuration qu'ils montent, les limites de ressources et le deploy automatique d'une App.",
       "keywords": "paramètres build renommer ressources volumes limites déploiement automatique"
     },
     "delete_apps": {
       "label": "Supprimer des Apps",
-      "description": "Supprimer définitivement des Apps et leur historique de déploiement.",
+      "description": "Supprimer définitivement des Apps et leur historique des deploys.",
       "keywords": "retirer détruire effacer"
     },
     "move_apps": {
@@ -102,7 +103,7 @@
     },
     "manage_previews": {
       "label": "Gérer les aperçus de pull requests",
-      "description": "Activer les aperçus de pull requests, changer leurs paramètres, et en déployer, redéployer ou supprimer un.",
+      "description": "Activer les aperçus de pull requests, changer leurs paramètres, et faire ou refaire le deploy d'un aperçu, ou en supprimer un.",
       "keywords": "aperçu pull request pr branch éphémère fork approuver"
     },
     "manage_crons": {
@@ -182,7 +183,7 @@
     },
     "control_databases": {
       "label": "Démarrer et arrêter des bases de données",
-      "description": "Démarrer, arrêter, redémarrer et redéployer une base de données.",
+      "description": "Démarrer, arrêter, redémarrer et refaire le deploy d'une base de données.",
       "keywords": "redémarrer redeploy cycle de vie"
     },
     "delete_databases": {
@@ -251,12 +252,12 @@
       "keywords": "sortie stdout stderr build exécution tail journaux"
     },
     "view_metrics": {
-      "label": "Voir le monitoring",
+      "label": "Voir la supervision",
       "description": "Voir l'utilisation du CPU, de la mémoire, du disque et du réseau, en direct et dans le temps.",
       "keywords": "monitoring cpu mémoire disque graphiques statistiques"
     },
     "manage_monitoring": {
-      "label": "Changer les paramètres de monitoring",
+      "label": "Changer les paramètres de supervision",
       "description": "Activer ou désactiver l'historique des métriques des serveurs, Apps et bases de données.",
       "keywords": "historique rétention enregistrer métriques paramètres"
     },

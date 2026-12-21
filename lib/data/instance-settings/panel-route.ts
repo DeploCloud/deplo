@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import {
@@ -113,7 +113,7 @@ export async function setPanelUrl(
 ): Promise<InstanceSettings> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (await panelTunnelHostname())
     throw userError("instance.tunnel.servesPanel");
 
@@ -139,7 +139,7 @@ export async function setPanelUrl(
     (url
       ? `Set the Deplo panel address to ${url}`
       : "Cleared the Deplo panel address") + passkeyLossSuffix(lostPasskeys),
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -230,7 +230,7 @@ export async function getPanelHttps(): Promise<PanelHttps> {
 export async function setPanelHttps(enabled: boolean): Promise<PanelHttps> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const host = await requireDeploHost();
   if (await panelTunnelHostname())
@@ -271,7 +271,7 @@ export async function setPanelHttps(enabled: boolean): Promise<PanelHttps> {
         ? `Moved the panel to https://${moved.domain}`
         : `Moved the panel to http://${moved.domain}`) +
         passkeyLossSuffix(lostPasskeys),
-      user.name,
+      actor,
       null,
       teamId,
     );
@@ -291,7 +291,7 @@ export async function setPanelFallback(
 ): Promise<InstanceSettings> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const host = await requireDeploHost();
 
@@ -337,7 +337,7 @@ export async function setPanelFallback(
     enabled
       ? `Turned the panel's backup address back on (${panelFallbackHost()})`
       : "Turned the panel's backup address off",
-    user.name,
+    actor,
     null,
     teamId,
   );

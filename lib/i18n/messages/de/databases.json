@@ -14,7 +14,7 @@
   "storage": {
     "description": "Verwaltete Datenbanken, Backup-Ziele und geplante Backups.",
     "lockedDescription": "Datenbanken, Backup-Ziele und Backups.",
-    "outsideDescription": "Deine Rolle reicht nur in einen Teil dieses Teams. Datenbanken und Ziele gehören dem ganzen Team.",
+    "outsideDescription": "Deine Rolle gilt nur für einen Teil dieses Teams. Datenbanken und Ziele gehören dem ganzen Team.",
     "tabs": {
       "databases": "Datenbanken",
       "destinations": "Ziele",
@@ -178,8 +178,7 @@
     "created": "Erstellt",
     "skeletonInternalInfo": "Apps im selben Netzwerk erreichen sie über ihren Namen.",
     "skeletonEnvironmentInfo": "Nur Apps hier erreichen die interne Adresse.",
-    "encryptionWarning": "Hinweis zur Verschlüsselung",
-    "locked": "Mit Apps verbunden. Trenne sie, um das Environment zu ändern."
+    "encryptionWarning": "Hinweis zur Verschlüsselung"
   },
   "connectionString": {
     "copy": "Verbindungs-String kopieren",
@@ -228,7 +227,7 @@
     "connect": "Verbinden",
     "connectedAs": "Verbunden als {keys}",
     "connectedToast": {
-      "description": "Das wirkt ab dem nächsten Deploy.",
+      "description": "Gilt ab dem nächsten Deployment.",
       "redeploy": "Erneut deployen",
       "started": "Erneutes Deployment gestartet"
     }
@@ -304,9 +303,15 @@
   "disconnect": {
     "title": "Zuerst Apps trennen",
     "description": "<strong>{name}</strong> ist mit {apps} verbunden. Ihr Environment kann sich ändern, sobald keine App mehr verbunden ist.",
-    "consequence": "{count, plural, one {Diese App folgt {name} nicht mehr. Ihre Variablen behalten den heutigen Wert, der nach dem Umzug nicht mehr funktioniert.} other {Diese Apps folgen {name} nicht mehr. Ihre Variablen behalten den heutigen Wert, der nach dem Umzug nicht mehr funktioniert.}}",
+    "consequence": "{count, plural, one {Diese App folgt {name} nicht mehr. Ihre Variablen behalten den aktuellen Wert, der nach dem Umzug nicht mehr funktioniert.} other {Diese Apps folgen {name} nicht mehr. Ihre Variablen behalten den aktuellen Wert, der nach dem Umzug nicht mehr funktioniert.}}",
     "confirm": "Alle Apps trennen",
     "success": "Apps getrennt. Du kannst das Environment jetzt ändern."
+  },
+  "moveWithApp": {
+    "title": "{app} auch verschieben?",
+    "description": "{app} nutzt <strong>{name}</strong>, deshalb ziehen beide zusammen um. Beide starten kurz neu.",
+    "confirm": "Beide verschieben",
+    "success": "{name} und {app} verschoben"
   },
   "transfer": {
     "title": "{name} an ein anderes Team übertragen?",
@@ -314,7 +319,7 @@
     "stopsReaching": "{names} in diesem Team erreichen sie dann nicht mehr.",
     "confirm": "Datenbank übertragen",
     "success": "Datenbank übertragen",
-    "loadFailed": "Die Teams, die diese Datenbank übernehmen können, konnten nicht geladen werden. Schließe das und versuche es erneut.",
+    "loadFailed": "Die Teams, die diese Datenbank übernehmen können, konnten nicht geladen werden. Schließe diesen Dialog und versuche es erneut.",
     "noTargets": "Du gehörst zu keinem anderen Team, das diese Datenbank übernehmen könnte. Dort brauchst du auch die Berechtigung, Datenbanken zu verschieben.",
     "destinationInfo": "Nur Teams, in denen du Mitglied bist und Datenbanken verschieben darfst, können eine übernehmen.",
     "blocked": "{team} darf den Server dieser Datenbank ({server}) nicht nutzen. Ein Instanz-Admin gibt einem Team Zugriff auf einen Server unter Einstellungen → Server.",

@@ -40,6 +40,14 @@ import { teamFounderUserId } from "./members/roster";
 import { assertNotInstanceOwnerOf } from "./instance-owner";
 import { ensureTeamRoles } from "./roles/builtin-roles";
 import { roleAssignment } from "./roles/role-assignment";
+import {
+  effectiveExtensionGrantsNow,
+  memberCapabilityRow,
+  roleExtensionBeyond,
+  roleExtensionPermissions,
+  syncExtensionGrants,
+  writeMemberExtensionPermissions,
+} from "./roles/extension-grants";
 import { nodeCapabilitiesFor, withView } from "./node-access";
 import {
   clearNodeGrants,
@@ -65,6 +73,8 @@ export interface UserTeamAccessDTO {
   rank: string;
   granular: boolean;
   baseCapabilities: Capability[];
+  // The function permissions (ext.*) the member holds, from their role or their own set.
+  extensionPermissions: string[];
   customCapabilities: boolean;
   nodes: AccessNodeGrant[];
   isFounder: boolean;
@@ -129,7 +139,15 @@ async function loadUserAccess(
       ),
     );
   const capsByMembership = new Map<string, Capability[]>();
+  const extByMembership = new Map<string, string[]>();
   for (const c of capRows) {
+    if (c.capability.startsWith("ext.")) {
+      extByMembership.set(c.membershipId, [
+        ...(extByMembership.get(c.membershipId) ?? []),
+        c.capability,
+      ]);
+      continue;
+    }
     const list = capsByMembership.get(c.membershipId) ?? [];
     list.push(c.capability as Capability);
     capsByMembership.set(c.membershipId, list);
@@ -146,6 +164,7 @@ async function loadUserAccess(
     granular: r.granular,
     customCapabilities: r.customCapabilities,
     baseCapabilities: withView(capsByMembership.get(r.membershipId) ?? []),
+    extensionPermissions: extByMembership.get(r.membershipId) ?? [],
     nodes: nodes.get(r.teamId) ?? [],
     isFounder: r.founderUserId === userId,
   }));
@@ -239,6 +258,7 @@ export async function setUserTeamAccess(input: {
   granular: boolean;
   grants?: NodeGrantInput[];
   capabilities?: Capability[];
+  extensionPermissions?: string[];
 }): Promise<UserTeamAccessDTO[]> {
   const { userId: actingUserId } = await requireInstanceAdmin();
   await writeAccess(actingUserId, input, null);
@@ -251,6 +271,7 @@ export async function setMemberAccess(input: {
   granular: boolean;
   grants?: NodeGrantInput[];
   capabilities?: Capability[];
+  extensionPermissions?: string[];
 }): Promise<UserTeamAccessDTO[]> {
   const {
     teamId,
@@ -270,6 +291,7 @@ async function writeAccess(
     granular: boolean;
     grants?: NodeGrantInput[];
     capabilities?: Capability[];
+    extensionPermissions?: string[];
   },
   actor: Membership | null,
 ): Promise<void> {
@@ -277,10 +299,23 @@ async function writeAccess(
   await ensureTeamRoles(db, input.teamId);
   const assignment = await roleAssignment(db, input.teamId, input.roleId);
   const effective = memberCapabilities(assignment, input);
-  const customCapabilities = !sameCapabilities(
-    effective,
-    assignment.capabilities,
+  // Omitted, the member keeps the role's function permissions, or their own set when they hold one.
+  const ownExtension = input.extensionPermissions;
+  const limited = assignment.scoped || input.granular;
+  const roleExtension = await effectiveExtensionGrantsNow(
+    db,
+    (await roleExtensionPermissions(db, [assignment.roleId])).get(
+      assignment.roleId,
+    ) ?? [],
+    limited,
   );
+  const customCapabilities =
+    !sameCapabilities(effective, assignment.capabilities) ||
+    (ownExtension !== undefined &&
+      !sameNames(
+        await effectiveExtensionGrantsNow(db, ownExtension, limited),
+        roleExtension,
+      ));
   if (actor) {
     const beyond = [...assignment.capabilities, ...effective].filter(
       (c) => !actor.capabilities.includes(c),
@@ -288,6 +323,14 @@ async function writeAccess(
     if (beyond.length > 0)
       throw userError("teams.access.beyondYours", {
         permission: permissionName(beyond[0]),
+      });
+    const extBeyond = await roleExtensionBeyond(db, assignment, {
+      userId: actor.userId,
+      teamId: input.teamId,
+    });
+    if (extBeyond.length > 0)
+      throw userError("teams.access.beyondYours", {
+        permission: extBeyond[0],
       });
     if (assignment.rank === "owner" && actor.role !== "owner")
       throw userError("teams.access.ownerMakesOwner");
@@ -331,13 +374,26 @@ async function writeAccess(
       .where(eq(membershipsTable.id, m.id));
     await tx
       .delete(membershipCapabilitiesTable)
-      .where(eq(membershipCapabilitiesTable.membershipId, m.id));
+      .where(
+        and(
+          eq(membershipCapabilitiesTable.membershipId, m.id),
+          memberCapabilityRow,
+        ),
+      );
     await tx.insert(membershipCapabilitiesTable).values(
       effective.map((c) => ({
         membershipId: m.id,
         capability: c,
       })),
     );
+    if (customCapabilities && ownExtension !== undefined)
+      await writeMemberExtensionPermissions(
+        tx,
+        m.id,
+        ownExtension,
+        actor && { userId: actor.userId, teamId: input.teamId },
+      );
+    await syncExtensionGrants(tx, { membershipIds: [m.id] });
     if (input.granular || input.grants !== undefined || m.granular) {
       await clearNodeGrants(tx, input.userId, input.teamId);
       await writeNodeGrants(tx, input.userId, resolved);
@@ -354,6 +410,9 @@ async function writeAccess(
         : `the ${assignment.name} role`,
   );
 }
+
+const sameNames = (a: string[], b: string[]) =>
+  new Set(a).size === new Set(b).size && a.every((n) => b.includes(n));
 
 function memberCapabilities(
   assignment: { capabilities: Capability[]; scoped: boolean },
@@ -407,6 +466,7 @@ export async function addUserToTeam(input: {
         capability: c,
       })),
     );
+    await syncExtensionGrants(tx, { membershipIds: [membershipId] });
   });
 
   await recordUserAccess(

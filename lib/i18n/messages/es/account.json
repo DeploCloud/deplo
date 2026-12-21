@@ -71,7 +71,7 @@
       "ownerAlwaysAdmin": "El propietario de la instancia siempre es administrador: primero transfiere la propiedad.",
       "notYourOwn": "No puedes cambiar tu propio estado de administrador: tiene que hacerlo otro administrador de la instancia.",
       "advanced": "Permisos avanzados",
-      "adminNote": "Siempre activo para un administrador de la instancia: se aplica cuando ese interruptor está apagado.",
+      "adminNote": "Siempre activo para un administrador de la instancia: se aplica cuando ese interruptor está desactivado.",
       "ports": "Publicar puertos",
       "portsInfo": "Deja que un stack de compose abra un puerto en el propio servidor, con el ports: de un servicio. Los dominios públicos y las rutas no lo necesitan.",
       "foldersInfo": "Deja que esta cuenta apunte una App a una carpeta que ya existe en el servidor (el tipo Bind en los ajustes de Almacenamiento de una App).",

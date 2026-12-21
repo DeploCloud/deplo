@@ -11,7 +11,7 @@
   "targetDeleted": "La sauvegarde de {label} s'est arrêtée : son App ou sa base de données a été supprimée pendant l'exécution",
   "notDownloadable": "Cette sauvegarde ne s'est pas terminée correctement et ne peut pas être téléchargée",
   "notRestorable": "Cette sauvegarde ne s'est pas terminée correctement et ne peut pas être restaurée",
-  "noServerReaches": "Aucun serveur de cette instance n'atteint la destination où cette sauvegarde est conservée",
+  "noServerReaches": "Aucun serveur de cette instance ne peut joindre la destination où cette sauvegarde est conservée",
   "fileNotDeleted": "Le fichier de sauvegarde n'a pas pu être supprimé.",
   "artifactsNotDeleted": "Impossible de supprimer {count, plural, one {# fichier de sauvegarde} other {# fichiers de sauvegarde}}.",
   "targetNotDeleted": "Impossible de supprimer toutes les sauvegardes (échec pour {count, plural, one {# destination} other {# destinations}}). {kind, select, app {L'App n'a pas été supprimée} other {La base de données n'a pas été supprimée}} - vérifiez que la destination est accessible et réessayez.",
@@ -51,7 +51,7 @@
     "notEncrypted": "Les sauvegardes de cette destination ne sont pas chiffrées, elle n'a donc pas de clé de récupération",
     "keyUnreadable": "La clé de récupération de cette destination n'a pas pu être lue. Elle a été chiffrée avec un autre DEPLO_SECRET, donc cette instance ne peut pas non plus déchiffrer les sauvegardes de cette destination.",
     "encryptedFiles": "{count, plural, one {Le fichier de sauvegarde conservé dans {name} est chiffré} other {Les # fichiers de sauvegarde conservés dans {name} sont chiffrés}}, et retirer la destination supprime la seule clé qui {count, plural, one {l'ouvre} other {les ouvre}}. Téléchargez d'abord sa clé de récupération, ou supprimez aussi les fichiers de sauvegarde.",
-    "noServerReaches": "Aucun serveur de cette instance n'atteint cette destination pour supprimer ses fichiers de sauvegarde",
+    "noServerReaches": "Aucun serveur de cette instance ne peut joindre cette destination pour supprimer ses fichiers de sauvegarde",
     "filesNotDeleted": "Impossible de supprimer {count, plural, one {# fichier de sauvegarde} other {# fichiers de sauvegarde}}. La destination n'a pas été retirée.",
     "s3Args": {
       "tooMany": "Cela fait {count} flags - {max} est le maximum pour une destination.",

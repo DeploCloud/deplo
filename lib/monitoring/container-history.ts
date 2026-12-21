@@ -5,6 +5,7 @@ import type {
   ContainerMetricsSample,
   MemberShare,
 } from "../data/container-metrics";
+import { GAP_MS } from "./chart-gaps";
 
 export const CONTAINER_HISTORY_WINDOW_MS = 16 * 60_000;
 
@@ -102,6 +103,20 @@ export function getContainerHistory(id: string): ContainerMetricsSample[] {
   if (!buf || buf.length === 0) return [];
   evict(buf, Date.now());
   return [...buf];
+}
+
+/** Bytes per second in and out over the last two samples, null without two close enough. */
+export function latestNetRate(id: string): { rx: number; tx: number } | null {
+  const buf = buffers.get(id);
+  if (!buf || buf.length < 2) return null;
+  const [a, b] = buf.slice(-2);
+  const dt = (b.ts - a.ts) / 1000;
+  if (dt <= 0 || b.ts - a.ts > GAP_MS) return null;
+  // A restarted container starts its counters again: that drop is not traffic.
+  return {
+    rx: Math.max(0, (b.netRx - a.netRx) / dt),
+    tx: Math.max(0, (b.netTx - a.netTx) / dt),
+  };
 }
 
 export function latestContainerSampleTs(id: string): number {

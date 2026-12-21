@@ -117,11 +117,11 @@ test("a database name whose stack is still being torn down on that host is taken
   );
 });
 
-test("a new ClickHouse is refused, the template replaces it", async () => {
+test("a new ClickHouse is refused, the App Store app replaces it", async () => {
   await asUser1(() =>
     assert.rejects(
       () => createDatabase({ type: "clickhouse", version: "25.8", name: "ch" }),
-      /ClickHouse template/,
+      /ClickHouse app in the App Store/,
     ),
   );
 });

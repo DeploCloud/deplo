@@ -12,7 +12,7 @@
   },
   "alreadyUnderWay": "Uma transferência para este {brand} já está em andamento: abra-a para tentar de novo ou cancelá-la.",
   "isThisDeplo": "Esse endereço é este {brand}: digite o endereço do {brand} de onde você está saindo.",
-  "oldIsOlder": "O {brand} antigo roda uma versão mais antiga ({version}): atualize-o e conecte de novo.",
+  "oldIsOlder": "O {brand} antigo roda uma versão anterior ({version}): atualize-o e conecte de novo.",
   "thisIsOlder": "Este {brand} é mais antigo que o antigo ({version}): atualize este {brand} e conecte de novo.",
   "notAMoveCode": "Isso não é um código de transferência: crie um no {brand} antigo em Configurações, Migrações, Transferir este {brand}.",
   "noPanelAddress": "Este {brand} ainda não tem endereço: defina-o em Configurações, para que o {brand} antigo possa mandar as pessoas para cá.",

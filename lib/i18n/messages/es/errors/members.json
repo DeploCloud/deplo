@@ -24,9 +24,10 @@
     "ownerLocked": "El rol Owner siempre tiene acceso completo y no se puede editar.",
     "builtinDelete": "Los roles predeterminados no se pueden eliminar. Restablécelo a sus valores predeterminados.",
     "stillHeld": "{count, plural, one {# miembro todavía tiene} other {# miembros todavía tienen}} el rol {role}. Pásalos primero a otro rol.",
-    "scopeWhole": "Tu propio rol solo llega a una parte de este equipo, así que no puedes dar a un rol el equipo entero.",
-    "scopeReset": "Tu propio rol solo llega a una parte de este equipo, así que no puedes restablecer un rol con acceso completo.",
-    "customReset": "Solo se puede restablecer un rol predeterminado - un rol personalizado no tiene valores predeterminados a los que volver."
+    "scopeWhole": "Tu propio rol solo abarca una parte de este equipo, así que no puedes dar a un rol el equipo entero.",
+    "scopeReset": "Tu propio rol solo abarca una parte de este equipo, así que no puedes restablecer un rol con acceso completo.",
+    "customReset": "Solo se puede restablecer un rol predeterminado - un rol personalizado no tiene valores predeterminados a los que volver.",
+    "extensionGone": "Estos permisos pertenecen a una extensión que ya no está instalada: {permissions}. Recarga la página y vuelve a intentarlo."
   },
   "registration": {
     "notFound": "Enlace no encontrado",

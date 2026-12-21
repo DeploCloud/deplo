@@ -10,6 +10,8 @@
     "unknown": "Este servidor ainda não consegue dizer o que usa o disco dele.",
     "measuredNow": "Medido agora mesmo.",
     "measuredAgo": "Medido há {min} min.",
+    "measuringAgain": "Nova medição em andamento.",
+    "ofTotal": "de {total}",
     "used": "usados"
   },
   "cleanup": {
@@ -28,7 +30,7 @@
     "empty": "Nenhum servidor encontrado"
   },
   "topApps": {
-    "title": "As que mais usam {metric, select, cpu {CPU} other {memória}}",
+    "title": "As que mais usam {metric, select, cpu {CPU} network {rede} other {memória}}",
     "all": "{count, plural, one {A única App} other {Todas as # Apps}}"
   },
   "services": {
@@ -44,16 +46,14 @@
   },
   "readings": {
     "cores": "{count, plural, one {# núcleo} other {# núcleos}}",
-    "ofOneCore": "de um núcleo",
-    "cpuLimit": "do limite dele, {used} de {cores}",
-    "cpuServer": "do servidor, {used} de {cores}",
-    "memoryLimit": "usados do limite de {of}",
+    "coresUsed": "{used} de {count, plural, one {# núcleo} other {# núcleos}}",
     "memoryServer": "usados de {of}",
     "diskRate": "lidos · {rate} gravados",
-    "networkRate": "de entrada · {rate} de saída",
     "stats": {
       "average": "Média",
+      "peak": "Pico",
       "highest": "Máximo",
+      "capacity": "Capacidade",
       "limit": "Limite",
       "used": "Usado",
       "read": "Lidos",
@@ -61,11 +61,11 @@
       "received": "Recebidos",
       "sent": "Enviados",
       "none": "Nenhum",
-      "cores": "Núcleos",
       "free": "Livre",
-      "total": "Total"
-    },
-    "busyAcross": "ocupado em {count, plural, one {# núcleo} other {# núcleos}}"
+      "total": "Total",
+      "at": "às {time}",
+      "freeSize": "{size} livres"
+    }
   },
   "metrics": {
     "cpu": "CPU",
@@ -192,7 +192,7 @@
     "running": "rodando",
     "stopped": "parado",
     "instanceTip": "{name} · diretório de trabalho {workdir} · {image}",
-    "appTag": "app",
+    "appTag": "App",
     "clear": "Limpar",
     "connected": "Conectado a {name} ({image})",
     "hint": "Digite um comando, ou 'exit' para fechar a sessão.",
@@ -226,7 +226,7 @@
       "showMore": "Mostrar mais {count}"
     },
     "title": "Atividade",
-    "description": "Um registro de tudo o que acontece no seu workspace.",
+    "description": "Um registro de tudo o que acontece na sua equipe.",
     "noMatchTitle": "Nenhuma atividade correspondente",
     "noneTitle": "Ainda sem atividade",
     "noMatch": "Ninguém fez nada disso neste período. Amplie os filtros para ver mais.",
@@ -273,6 +273,7 @@
     },
     "clearFilters": "Limpar filtros",
     "times": "{count, plural, one {# vez} other {# vezes}}",
+    "via": "via",
     "today": "Hoje",
     "yesterday": "Ontem"
   }

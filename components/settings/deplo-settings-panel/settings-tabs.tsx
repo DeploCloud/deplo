@@ -3,7 +3,13 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
-import { Cable, CircleFadingArrowUp, Globe, Palette } from "lucide-react";
+import {
+  Cable,
+  CircleFadingArrowUp,
+  Globe,
+  Palette,
+  Puzzle,
+} from "lucide-react";
 
 import {
   Tabs,
@@ -63,6 +69,8 @@ import {
   type BrandingDraft,
 } from "@/components/settings/branding/branding-tab";
 import { shownVersion } from "@/components/settings/deplo-about-dialog";
+import { ExtensionsTab } from "@/components/settings/extensions/extensions-tab";
+import { ExtensionsSkeleton } from "@/components/settings/extensions/extension-list";
 
 export function DeploSettingsPanel({
   settings,
@@ -78,8 +86,10 @@ export function DeploSettingsPanel({
   migrations,
   branding,
   email,
+  extensionMaxBytes,
 }: {
   branding: BrandingDraft | null;
+  extensionMaxBytes: number;
   email: InstanceEmailDraft;
   developerMode: DeveloperMode;
   experimentalFeatures: ExperimentalFeaturesState;
@@ -95,7 +105,8 @@ export function DeploSettingsPanel({
 }) {
   const t = useTranslations("platform");
   const params = useSearchParams();
-  const active = tabOf(params.get("tab"));
+  const extensions = experimentalFeatures.enabled;
+  const active = tabOf(params.get("tab"), { extensions });
   // "move" opened Move this Deplo when Migrations was a page of its own.
   const [openOutbound] = React.useState(() => params.get("view") === "move");
   // Mounted on first visit, then kept: unmounting the wizard abandons a migration being set up.
@@ -121,7 +132,7 @@ export function DeploSettingsPanel({
 
   return (
     <Tabs value={active} onValueChange={selectTab} className="space-y-3">
-      <TabBar branding={branding != null} />
+      <TabBar branding={branding != null} extensions={extensions} />
 
       <TabsContent
         value="updates"
@@ -200,6 +211,12 @@ export function DeploSettingsPanel({
           <MigrationsTab data={migrations} openOutbound={openOutbound} />
         </TabsContent>
       )}
+
+      {extensions && (
+        <TabsContent value="extensions">
+          <ExtensionsTab maxBytes={extensionMaxBytes} />
+        </TabsContent>
+      )}
     </Tabs>
   );
 }
@@ -219,7 +236,13 @@ function GeneralLayout({
   );
 }
 
-function TabBar({ branding }: { branding: boolean }) {
+function TabBar({
+  branding,
+  extensions,
+}: {
+  branding: boolean;
+  extensions: boolean;
+}) {
   const t = useTranslations("platform.tabs");
   return (
     <UnderlineTabsList>
@@ -242,6 +265,13 @@ function TabBar({ branding }: { branding: boolean }) {
         {t("migrations")}
         <BetaChip />
       </UnderlineTabsTrigger>
+      {extensions && (
+        <UnderlineTabsTrigger value="extensions">
+          <Puzzle className="size-4" />
+          {t("extensions")}
+          <BetaChip />
+        </UnderlineTabsTrigger>
+      )}
     </UnderlineTabsList>
   );
 }
@@ -313,10 +343,11 @@ export function DeploSettingsHeader({
 }
 
 export function DeploSettingsPanelSkeleton() {
-  const active = tabOf(useSearchParams().get("tab"));
+  // A skeleton cannot know the switch: a link to Extensions shows its tab.
+  const active = tabOf(useSearchParams().get("tab"), { extensions: true });
   return (
     <Tabs value={active} className="space-y-3">
-      <TabBar branding />
+      <TabBar branding extensions={active === "extensions"} />
       <TabsContent value="updates">
         <UpdatesSkeleton />
       </TabsContent>
@@ -331,6 +362,9 @@ export function DeploSettingsPanelSkeleton() {
       </TabsContent>
       <TabsContent value="migrations">
         <MigrationsTabSkeleton />
+      </TabsContent>
+      <TabsContent value="extensions">
+        <ExtensionsSkeleton />
       </TabsContent>
     </Tabs>
   );

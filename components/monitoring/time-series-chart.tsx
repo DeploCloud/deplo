@@ -12,6 +12,7 @@ import {
 import { useFormats, type Formats, type Formatter } from "@/lib/i18n/format";
 import { motion } from "motion/react";
 import { FADE } from "@/components/motion/presets";
+import { CollectingChart } from "./collecting-chart";
 
 export interface ChartSeriesDef {
   key: string;
@@ -137,6 +138,7 @@ export function TimeSeriesChart({
   height = 200,
   ariaLabel,
   markers = [],
+  legend = true,
 }: {
   series: ChartSeriesDef[];
   points: ChartPoint[];
@@ -145,6 +147,8 @@ export function TimeSeriesChart({
   height?: number;
   ariaLabel: string;
   markers?: ChartMarker[];
+  // Off where the numbers beside the chart already say which line is which.
+  legend?: boolean;
 }) {
   const t = useTranslations("monitoring");
   const f = useFormats();
@@ -199,8 +203,9 @@ export function TimeSeriesChart({
   const yTicks = yTicksFor(unit, dataMax);
   const yMax = yTicks[yTicks.length - 1];
   const yLabels = yTicks.map((t) => fmtAxis(f, format, t, unit));
+  // Wide enough for "97.7 KB/s", so a percent chart and a traffic chart share one grid.
   const mLeft = Math.max(
-    34,
+    70,
     Math.round(Math.max(...yLabels.map((l) => l.length)) * 6.2 + 14),
   );
 
@@ -526,12 +531,13 @@ export function TimeSeriesChart({
           )}
         </svg>
       ) : (
-        <div
-          style={{ height }}
-          className="flex items-center justify-center rounded-lg bg-surface text-xs text-muted-foreground"
-        >
-          {t("chart.collecting")}
-        </div>
+        <CollectingChart
+          width={width}
+          height={height}
+          plot={{ x: 0, y: M_TOP, w: width, h: plotH }}
+          color={series[0]?.color ?? "var(--muted-foreground)"}
+          label={t("chart.collecting")}
+        />
       )}
 
       {hoverInGap && hoverTs != null && width > 0 && (
@@ -597,7 +603,7 @@ export function TimeSeriesChart({
         </div>
       )}
 
-      {series.length > 1 && (
+      {legend && series.length > 1 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
           {series.map((s) => {
             const isHidden = hidden.has(s.key);

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { LIMITS } from "@deplocloud/sdk/package";
 
 import {
   DeploSettingsHeader,
@@ -141,6 +142,7 @@ export default async function DeploSettingsPage() {
         migrations={migrations}
         branding={branding}
         email={email}
+        extensionMaxBytes={LIMITS.archive}
       />
     </div>
   );

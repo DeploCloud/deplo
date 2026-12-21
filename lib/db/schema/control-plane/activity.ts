@@ -17,9 +17,10 @@ export const activities = pgTable(
   {
     id: text("id").primaryKey(),
     seq: bigint("seq", { mode: "number" }).generatedAlwaysAsIdentity(),
-    teamId: text("team_id")
-      .notNull()
-      .references(() => teams.id, { onDelete: "cascade" }),
+    // NULL: an instance event, listed in every team but only to an instance admin.
+    teamId: text("team_id").references(() => teams.id, {
+      onDelete: "cascade",
+    }),
     type: text("type").notNull(),
     message: text("message").notNull(),
     // The sentence's key in the `activity` messages; NULL for a sentence written before it had one.
@@ -27,6 +28,8 @@ export const activities = pgTable(
     actor: text("actor").notNull(),
     actorUserId: text("actor_user_id"),
     actorProvider: text("actor_provider"),
+    // The extension that acted, by slug, beside the person it acted for (ADR-0053 §5).
+    actorExtension: text("actor_extension"),
     appId: text("app_id").references(() => apps.id, {
       onDelete: "set null",
     }),

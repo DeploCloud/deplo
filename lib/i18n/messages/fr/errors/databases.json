@@ -7,7 +7,7 @@
   "agentTooOld": "L'agent de ce serveur est trop ancien pour mettre à jour l'image d'une base de données. {brand} le met à jour tout seul ; réessayez dans quelques minutes.",
   "agentError": "erreur de l'agent",
   "provisioning": "La base de données est encore en cours de création - attendez qu'elle soit prête avant de {action, select, start {la démarrer ou l'arrêter} restart {la redémarrer} redeploy {refaire son deploy} rebuild {la reconstruire} other {la modifier}}.",
-  "clickhouseTemplate": "Les nouvelles bases de données ClickHouse se créent depuis le modèle ClickHouse dans Modèles.",
+  "clickhouseTemplate": "Les nouvelles bases de données ClickHouse se créent depuis l'App ClickHouse de l'App Store.",
   "versionInvalid": "La version doit être un tag d'image valide.",
   "customCommandMultiline": "La commande personnalisée doit tenir sur une seule ligne.",
   "customImageInvalid": "L'image personnalisée doit être une simple référence d'image (repo[:tag] ou repo@digest), sans espaces ni guillemets.",
@@ -82,7 +82,7 @@
   },
   "reach": {
     "otherTeam": "{db} appartient à une autre équipe. Connectez plutôt une des bases de données de cette équipe.",
-    "otherServer": "{db} tourne sur un autre serveur que {app} et n'est pas accessible publiquement. Placez l'une à côté de l'autre, ou activez l'accès public pour {db}.",
+    "otherServer": "{db} tourne sur un autre serveur que {app} et n'est pas accessible publiquement. Placez-les sur le même serveur, ou activez l'accès public pour {db}.",
     "otherEnvironment": "{db} est {dbPlace, select, none {hors de tout Environment} other {dans {dbPlace}}} et {app} est {appPlace, select, none {hors de tout Environment} other {dans {appPlace}}}. Pour y accéder, {db} doit être {appPlace, select, none {hors de tout Environment, comme {app}} other {dans {appPlace}, le même Environment que {app}}}{apart, select, yes {, sur le même serveur} other {}}, ou avoir l'accès public activé."
   }
 }

@@ -14,8 +14,10 @@ import { TeamPulseProvider } from "./team-pulse";
 import { MigrationActivityProvider } from "./migration-activity";
 import { LogsDisplayVars } from "@/components/shared/logs-display";
 import { SaveBarProvider } from "@/components/shared/save-bar/save-bar";
+import { ExtensionPagesProvider } from "./extension-pages";
 import { CommandPalette } from "@/components/command-palette/command-palette/palette-dialog";
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
+import type { ExtensionPages } from "@/lib/data/extension-pages";
 import type { PublicUser } from "@/lib/types/identity";
 import type { TeamIdentity, TeamSummary } from "@/lib/types/team";
 
@@ -27,6 +29,7 @@ export function AppShell({
   capabilities,
   isAdmin,
   hasPasskey = false,
+  extensionPages = [],
   banner,
   children,
 }: {
@@ -38,70 +41,73 @@ export function AppShell({
   isAdmin: boolean;
   // A passkey that works here already counts as a second factor (ADR-0024).
   hasPasskey?: boolean;
+  extensionPages?: ExtensionPages[];
   // Shown between the top bar and the page, e.g. while a Deplo move pauses changes.
   banner?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
-      <LogsDisplayVars />
-      <React.Suspense fallback={null}>
-        <NavProgress />
-        <ScrollToTop />
-      </React.Suspense>
-      <TeamPulseProvider key={team.id} userId={user.id}>
-        <DeployActivityProvider key={team.id}>
-          <MigrationActivityProvider key={team.id}>
-            <UpdateProvider enabled={isAdmin}>
-              <SaveBarProvider>
-                <ShellFrame
-                  contentKey={team.id}
-                  banner={banner}
-                  sidebar={
-                    <>
-                      <NavigationHistoryTracker />
-                      <GitConnectToast />
-                      <Sidebar
+    <ExtensionPagesProvider pages={extensionPages}>
+      <SidebarProvider>
+        <LogsDisplayVars />
+        <React.Suspense fallback={null}>
+          <NavProgress />
+          <ScrollToTop />
+        </React.Suspense>
+        <TeamPulseProvider key={team.id} userId={user.id}>
+          <DeployActivityProvider key={team.id}>
+            <MigrationActivityProvider key={team.id}>
+              <UpdateProvider enabled={isAdmin}>
+                <SaveBarProvider>
+                  <ShellFrame
+                    contentKey={team.id}
+                    banner={banner}
+                    sidebar={
+                      <>
+                        <NavigationHistoryTracker />
+                        <GitConnectToast />
+                        <Sidebar
+                          capabilities={capabilities}
+                          isAdmin={isAdmin}
+                          hasSecondFactor={user.twoFactorEnabled || hasPasskey}
+                        />
+                      </>
+                    }
+                    header={
+                      <Topbar
+                        user={user}
+                        team={team}
+                        teams={teams}
+                        breadcrumb={breadcrumb}
                         capabilities={capabilities}
                         isAdmin={isAdmin}
-                        hasSecondFactor={user.twoFactorEnabled || hasPasskey}
                       />
-                    </>
-                  }
-                  header={
-                    <Topbar
-                      user={user}
-                      team={team}
-                      teams={teams}
-                      breadcrumb={breadcrumb}
-                      capabilities={capabilities}
-                      isAdmin={isAdmin}
-                    />
-                  }
-                >
-                  {children}
-                </ShellFrame>
-                <MobileNav
-                  user={user}
-                  team={team}
-                  teams={teams}
-                  capabilities={capabilities}
-                  isAdmin={isAdmin}
-                  hasSecondFactor={user.twoFactorEnabled || hasPasskey}
-                />
-                <CommandPalette
-                  userId={user.id}
-                  team={team}
-                  teams={teams}
-                  breadcrumb={breadcrumb}
-                  capabilities={capabilities}
-                  isAdmin={isAdmin}
-                />
-              </SaveBarProvider>
-            </UpdateProvider>
-          </MigrationActivityProvider>
-        </DeployActivityProvider>
-      </TeamPulseProvider>
-    </SidebarProvider>
+                    }
+                  >
+                    {children}
+                  </ShellFrame>
+                  <MobileNav
+                    user={user}
+                    team={team}
+                    teams={teams}
+                    capabilities={capabilities}
+                    isAdmin={isAdmin}
+                    hasSecondFactor={user.twoFactorEnabled || hasPasskey}
+                  />
+                  <CommandPalette
+                    userId={user.id}
+                    team={team}
+                    teams={teams}
+                    breadcrumb={breadcrumb}
+                    capabilities={capabilities}
+                    isAdmin={isAdmin}
+                  />
+                </SaveBarProvider>
+              </UpdateProvider>
+            </MigrationActivityProvider>
+          </DeployActivityProvider>
+        </TeamPulseProvider>
+      </SidebarProvider>
+    </ExtensionPagesProvider>
   );
 }

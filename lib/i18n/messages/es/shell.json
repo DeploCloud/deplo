@@ -6,7 +6,7 @@
       "logs": "Logs",
       "storage": "Almacenamiento",
       "variables": "Variables",
-      "templates": "Plantillas",
+      "templates": "App Store",
       "activity": "Actividad",
       "monitoring": "Monitoreo",
       "pullRequests": "Pull requests",
@@ -39,7 +39,8 @@
       "backToOverview": "Volver al resumen",
       "backToApp": "Volver a la App",
       "backToStorage": "Volver al almacenamiento",
-      "backToDatabase": "Volver a la base de datos"
+      "backToDatabase": "Volver a la base de datos",
+      "extensions": "Extensiones"
     },
     "tab": {
       "overview": "Resumen",
@@ -53,7 +54,7 @@
       "logs": "Logs de ejecución y de build",
       "storage": "Bases de datos, destinos de las copias y copias de seguridad",
       "variables": "Variables de entorno de las Apps, compartidas y globales",
-      "templates": "Plantillas de deploy en un clic",
+      "templates": "Apps listas para hacer deploy en un clic",
       "activity": "Registro de auditoría de los eventos del equipo",
       "monitoring": "Métricas del servidor en tiempo real",
       "toAllApps": "Volver a todas las Apps",
@@ -99,7 +100,8 @@
       "servers": "Los servidores donde se ejecutan tus Apps",
       "certificates": "Tus propios certificados, instalados donde se sirven sus dominios",
       "users": "Administración de usuarios de toda la instancia",
-      "instance": "Esta instancia: su dirección, actualizaciones, marca y migraciones"
+      "instance": "Esta instancia: su dirección, actualizaciones, marca y migraciones",
+      "extensions": "Páginas de las extensiones instaladas aquí"
     },
     "section": {
       "team": "Equipo",
@@ -158,7 +160,7 @@
       "members": "Miembros",
       "roles": "Roles",
       "cronJobs": "Cron jobs",
-      "templates": "Plantillas",
+      "templates": "App Store",
       "memberCount": "{count, plural, one {# miembro} other {# miembros}}"
     }
   },
@@ -265,7 +267,7 @@
     "waiting": "Migración en espera",
     "step": "Migración {step}/{total}",
     "running": "Migración en curso",
-    "notPicked": "Ningún panel ha recogido todavía esta migración. Empieza sola en uno o dos minutos.",
+    "notPicked": "Ningún panel ha tomado todavía esta migración. Empieza sola en uno o dos minutos.",
     "copying": "Copiando datos: {step}",
     "importing": "Importando: {step}",
     "bringing": "{actor} está trayendo una plataforma a este equipo.",

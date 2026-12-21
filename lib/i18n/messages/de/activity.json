@@ -5,7 +5,14 @@
     "generatedZone": "Neue Apps bekommen ihre Adresse jetzt auf {zone}",
     "generatedZoneDefault": "Neue Apps bekommen ihre Adresse jetzt auf deplo.site",
     "email": "E-Mails der Plattform gehen jetzt über {provider}",
-    "emailOff": "E-Mails der Plattform ausgeschaltet"
+    "emailOff": "E-Mails der Plattform ausgeschaltet",
+    "extensionInstalled": "Erweiterung {name} {version} installiert",
+    "extensionUninstalled": "Erweiterung {name} deinstalliert",
+    "extensionFailed": "Erweiterung {name} mit einem Fehler beendet: {error}",
+    "extensionPaused": "Erweiterung {name} nach wiederholten Fehlern pausiert",
+    "extensionResumed": "Erweiterung {name} wieder eingeschaltet",
+    "extensionDataDeleted": "Daten der Erweiterung {name} gelöscht",
+    "extensionUpdated": "Hat die Erweiterung {name} von {from} auf {version} aktualisiert"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# Domain} other {# Domains}} auf Port {port} verschoben",
@@ -31,9 +38,9 @@
     "restartLoopOff": "Schutz vor Neustartschleifen für {app} ausgeschaltet",
     "restartUnresponsiveOn": "Neustart von {app}, wenn sie nicht mehr antwortet, eingeschaltet",
     "restartUnresponsiveOff": "Neustart von {app}, wenn sie nicht mehr antwortet, ausgeschaltet",
-    "replicas": "{app} auf {count, plural, one {# Replica} other {# Replicas}} gesetzt",
-    "stickyOn": "Jeder Besucher bleibt bei {app} auf derselben Replica",
-    "stickyOff": "Besucher bleiben bei {app} nicht mehr auf derselben Replica",
+    "replicas": "{app} auf {count, plural, one {# Replik} other {# Repliken}} gesetzt",
+    "stickyOn": "Jeder Besucher bleibt bei {app} auf derselben Replik",
+    "stickyOff": "Besucher bleiben bei {app} nicht mehr auf derselben Replik",
     "screenshotsOn": "Screenshots für {app} eingeschaltet",
     "screenshotsOff": "Screenshots für {app} ausgeschaltet",
     "uploaded": "{file} hochgeladen",
@@ -82,7 +89,7 @@
     "appMovedOut": "{app} aus ihrem Ordner genommen",
     "manyMoved": "{count, plural, one {# App} other {# Apps}} nach {folder} verschoben",
     "manyMovedOut": "{count, plural, one {# App} other {# Apps}} aus ihrem Ordner genommen",
-    "lostNeighbours": "{app} wurde verschoben und erreicht {names} nicht mehr, worauf sie zeigt. Verschiebe {count, plural, one {sie} other {sie}} an denselben Ort, sonst schlägt die App beim nächsten Deployment mit \"cannot resolve host\" fehl."
+    "lostNeighbours": "{app} wurde verschoben und erreicht {names} nicht mehr, auf die sie verweist. Verschiebe {count, plural, one {sie} other {sie}} an denselben Ort, sonst schlägt die App beim nächsten Deployment mit \"cannot resolve host\" fehl."
   },
   "projects": {
     "created": "Project {name} erstellt",
@@ -94,7 +101,8 @@
     "movedInto": "{app} in das Project {project} ({environment}) verschoben",
     "movedIntoNoEnv": "{app} in das Project {project} verschoben",
     "movedOut": "{app} aus ihrem Project genommen",
-    "movedEnv": "{app} nach {environment} im Project {project} verschoben"
+    "movedEnv": "{app} nach {environment} im Project {project} verschoben",
+    "databaseFollowed": "{database} zusammen mit {app} verschoben"
   },
   "domains": {
     "added": "Domain {domain} hinzugefügt{dns, select, tunnel {, über einen Cloudflare Tunnel ausgeliefert} created { und DNS-Eintrag in Cloudflare angelegt} other {}}",
@@ -108,7 +116,7 @@
   },
   "previews": {
     "deployed": "Vorschau von {app} für Pull Request #{pr} deployt",
-    "approved": "Vorschau des Fork-Pull-Requests #{pr} freigegeben ({repo} bei {sha})",
+    "approved": "Vorschau des Fork-Pull-Requests #{pr} freigegeben ({repo} @ {sha})",
     "enabled": "Pull-Request-Vorschauen für {app} eingeschaltet",
     "disabled": "Pull-Request-Vorschauen für {app} ausgeschaltet",
     "overrideSet": "Vorschau-Override {key} für {app} gesetzt",

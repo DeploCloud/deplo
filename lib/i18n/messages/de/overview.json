@@ -15,10 +15,10 @@
     "projectEmpty": "Dieses Project ist leer",
     "projectEmptyHint": "Erstelle hier eine App, ziehe Apps aus der Übersicht auf dieses Project oder nutze im Menü einer App „In Ordner verschieben“.",
     "noApps": "Noch keine Apps",
-    "noAppsHint": "Importiere ein Git-Repository oder starte mit einer Vorlage, um deine erste App zu deployen.",
+    "noAppsHint": "Importiere ein Git-Repository oder wähle eine aus dem App Store, um deine erste App zu deployen.",
     "newApp": "Neue App",
     "backToOverview": "Zurück zur Übersicht",
-    "browseTemplates": "Vorlagen durchsuchen",
+    "browseTemplates": "App Store durchsuchen",
     "migrate": "Du kommst von einer anderen Plattform? Bring deine Apps hierher"
   },
   "appCard": {
@@ -173,7 +173,7 @@
     "add": "Hinzufügen",
     "saving": "Wird gespeichert",
     "deleteTitle": "Environment löschen?",
-    "deleteBody": "Wenn du {name} löschst, gehen seine Variablen und sein isoliertes Deploy-Ziel mit. Das lässt sich nicht rückgängig machen.",
+    "deleteBody": "Wenn du {name} löschst, werden auch seine Variablen und sein isoliertes Deploy-Ziel gelöscht. Das lässt sich nicht rückgängig machen.",
     "thisEnvironment": "dieses Environment",
     "deleteConfirm": "Environment löschen",
     "deleted": "Environment gelöscht"
@@ -268,13 +268,13 @@
   },
   "bulkActions": {
     "actions": "Aktionen",
-    "menuTip": "Eine Aktion auf {count, plural, one {die # App} other {alle # Apps}} darin anwenden",
+    "menuTip": "Eine Aktion auf {count, plural, one {die App} other {alle # Apps}} darin anwenden",
     "noneYours": "Keine dieser Apps darfst du bedienen.",
     "start": {
       "label": "Starten",
       "title": "{count, plural, one {# App} other {# Apps}} starten?",
       "confirm": "Apps starten",
-      "description": "Startet {count, plural, one {die # App} other {alle # Apps}} in {name}. Laufende bleiben, wie sie sind.",
+      "description": "Startet {count, plural, one {die App} other {alle # Apps}} in {name}. Laufende bleiben, wie sie sind.",
       "selected": "Startet {count, plural, one {die ausgewählte App} other {die # ausgewählten Apps}}. Laufende bleiben, wie sie sind.",
       "done": "{count, plural, one {# App gestartet} other {# Apps gestartet}}",
       "partial": "{ok} von {count, plural, one {# App} other {# Apps}} gestartet - {error}"
@@ -283,7 +283,7 @@
       "label": "Stoppen",
       "title": "{count, plural, one {# App} other {# Apps}} stoppen?",
       "confirm": "Apps stoppen",
-      "description": "Stoppt {count, plural, one {die # App} other {alle # Apps}} in {name}. Ihre Seiten sind offline, bis du sie wieder startest.",
+      "description": "Stoppt {count, plural, one {die App} other {alle # Apps}} in {name}. Ihre Seiten sind offline, bis du sie wieder startest.",
       "selected": "Stoppt {count, plural, one {die ausgewählte App} other {die # ausgewählten Apps}}. Ihre Seiten sind offline, bis du sie wieder startest.",
       "done": "{count, plural, one {# App gestoppt} other {# Apps gestoppt}}",
       "partial": "{ok} von {count, plural, one {# App} other {# Apps}} gestoppt - {error}"
@@ -292,7 +292,7 @@
       "label": "Neu starten",
       "title": "{count, plural, one {# App} other {# Apps}} neu starten?",
       "confirm": "Apps neu starten",
-      "description": "Stoppt und startet {count, plural, one {die # App} other {alle # Apps}} in {name}. Ihre Seiten sind kurz offline.",
+      "description": "Stoppt und startet {count, plural, one {die App} other {alle # Apps}} in {name}. Ihre Seiten sind kurz offline.",
       "selected": "Stoppt und startet {count, plural, one {die ausgewählte App} other {die # ausgewählten Apps}}. Ihre Seiten sind kurz offline.",
       "done": "{count, plural, one {# App neu gestartet} other {# Apps neu gestartet}}",
       "partial": "{ok} von {count, plural, one {# App} other {# Apps}} neu gestartet - {error}"
@@ -301,7 +301,7 @@
       "label": "Erneut deployen",
       "title": "{count, plural, one {# App} other {# Apps}} erneut deployen?",
       "confirm": "Apps erneut deployen",
-      "description": "Deployt {count, plural, one {die # App} other {alle # Apps}} in {name} erneut. Jede wird aus ihrer eigenen Quelle neu deployt.",
+      "description": "Deployt {count, plural, one {die App} other {alle # Apps}} in {name} erneut. Jede wird aus ihrer eigenen Quelle neu deployt.",
       "selected": "Deployt {count, plural, one {die ausgewählte App} other {die # ausgewählten Apps}} erneut. Jede wird aus ihrer eigenen Quelle neu deployt.",
       "done": "{count, plural, one {# App wird erneut deployt} other {# Apps werden erneut deployt}}",
       "partial": "{ok} von {count, plural, one {# App} other {# Apps}} werden erneut deployt - {error}"

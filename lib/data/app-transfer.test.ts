@@ -13,7 +13,7 @@ import {
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
-import { seedS3, seedBackup } from "./backup-test-helpers";
+import { seedS3, seedBackup, seedDatabase } from "./backup-test-helpers";
 import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
@@ -21,8 +21,10 @@ import {
 import { activities as activitiesTable } from "../db/schema/control-plane/activity";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { backups as backupsTable } from "../db/schema/control-plane/backups";
+import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { teamAppOrder } from "../db/schema/control-plane/display-order";
 import {
+  envVars as envVarsTable,
   sharedEnvVarApps as sharedEnvVarAppsTable,
   sharedEnvVars as sharedEnvVarsTable,
 } from "../db/schema/control-plane/env-vars";
@@ -35,6 +37,7 @@ import {
   servers as serversTable,
   serverTeams as serverTeamsTable,
 } from "../db/schema/control-plane/servers";
+import { encryptSecret } from "../crypto";
 import { createFolder } from "./folders";
 import { appTransferInfo, transferAppToTeam } from "./app-transfer";
 import type { Capability } from "../types/identity";
@@ -741,4 +744,85 @@ test("appTransferInfo names what the move costs beyond the app itself", async ()
     "a grant and a scoped role, one person",
   );
   assert.equal(info.tokensLosingAccess, 1);
+});
+
+async function useDatabase(appId: string, databaseId: string, host: string) {
+  await db.insert(envVarsTable).values({
+    id: `env_${appId}_${databaseId}`,
+    appId,
+    key: "DATABASE_URL",
+    valueEnc: encryptSecret(`postgres://u:p@${host}:5432/x`),
+    type: "secret",
+    databaseId,
+    createdAt: T0,
+    updatedAt: T0,
+  });
+}
+
+const databaseTeam = async (id: string) =>
+  (
+    await db
+      .select({ teamId: databasesTable.teamId })
+      .from(databasesTable)
+      .where(eq(databasesTable.id, id))
+  )[0]?.teamId;
+
+test("the app takes its database along when asked, in one go", async () => {
+  await joinTeam(USER_1, TEAM_B, [
+    "view",
+    "move_apps",
+    "manage_env",
+    "move_databases",
+  ]);
+  await seedDatabase(db, { id: "db_shop", name: "shop", status: "stopped" });
+  await seedApp(db, { id: "prj_admin", teamId: TEAM_A });
+  await useDatabase(APP, "db_shop", "db-shop");
+  await useDatabase("prj_admin", "db_shop", "db-shop");
+
+  await asOwner(async () => {
+    const [offered] = (await appTransferInfo(APP)).databases;
+    assert.equal(offered?.id, "db_shop");
+    assert.deepEqual(offered?.alsoUsedBy, ["prj_admin"]);
+    assert.deepEqual(
+      offered?.transfer?.targets.map((x) => x.id),
+      [TEAM_B],
+    );
+    await transferAppToTeam(APP, TEAM_B, ["db_shop"]);
+  });
+  assert.equal((await appRow())?.teamId, TEAM_B);
+  assert.equal(await databaseTeam("db_shop"), TEAM_B);
+});
+
+test("a database that cannot go keeps the app here too", async () => {
+  await joinTeam(USER_1, TEAM_B, [
+    "view",
+    "move_apps",
+    "manage_env",
+    "move_databases",
+  ]);
+  await seedDatabase(db, { id: "db_shop", name: "shop", status: "stopped" });
+  await seedDatabase(db, {
+    id: "db_theirs",
+    name: "shop",
+    teamId: TEAM_B,
+  });
+  await asOwner(() =>
+    assert.rejects(
+      transferAppToTeam(APP, TEAM_B, ["db_shop"]),
+      /already has a database named "shop"/,
+    ),
+  );
+  assert.equal((await appRow())?.teamId, TEAM_A);
+  assert.equal(await databaseTeam("db_shop"), TEAM_A);
+});
+
+test("a database is offered only to someone who may move it", async () => {
+  await joinTeam("user_2", TEAM_B, ["view", "move_apps"]);
+  await seedDatabase(db, { id: "db_shop", name: "shop", status: "stopped" });
+  await useDatabase(APP, "db_shop", "db-shop");
+  await asUser("user_2", async () => {
+    const [offered] = (await appTransferInfo(APP)).databases;
+    assert.equal(offered?.transfer, null);
+    assert.deepEqual(offered?.alsoUsedBy, []);
+  });
 });

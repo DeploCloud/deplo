@@ -244,6 +244,7 @@ export async function writeMark(pg: PGlite): Promise<string> {
   return res.rows[0].x;
 }
 
+// Also drops every extension's `ext_*` schema, which Deplo creates at install.
 export async function truncateAll(pg: PGlite): Promise<void> {
   await pg.exec(RESET_ALL);
 }
@@ -255,5 +256,8 @@ const RESET_ALL = `DO $$ DECLARE s text; BEGIN
   IF s IS NOT NULL THEN EXECUTE s; END IF;
   SELECT string_agg(format('alter sequence public.%I restart', sequencename), '; ') INTO s
     FROM pg_sequences WHERE schemaname = 'public';
+  IF s IS NOT NULL THEN EXECUTE s; END IF;
+  SELECT string_agg(format('drop schema %I cascade', nspname), '; ') INTO s
+    FROM pg_namespace WHERE nspname LIKE 'ext\\_%';
   IF s IS NOT NULL THEN EXECUTE s; END IF;
 END $$;`;

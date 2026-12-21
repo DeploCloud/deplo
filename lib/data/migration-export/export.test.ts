@@ -436,9 +436,9 @@ test("projects leave in the team's order, with their colour and each environment
   assert.deepEqual(
     out.projects[0].environments.map((e) => [e.name, e.kind, e.gitBranch]),
     [
-      ["Development", "development", ""],
-      ["Preview", "preview", ""],
       ["Production", "production", "main"],
+      ["Preview", "preview", ""],
+      ["Development", "development", ""],
     ],
   );
 });

@@ -10,6 +10,7 @@ const FULL_BLEED = [
   /^\/storage\/databases\/[^/]+\/logs\/?$/,
   /^\/apps\/[^/]+\/console\/?$/,
   /^\/storage\/databases\/[^/]+\/console\/?$/,
+  /^\/extensions\/[^/]+/,
 ];
 
 const DOTTED = [

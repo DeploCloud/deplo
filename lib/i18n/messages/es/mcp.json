@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Conecta tus agentes de IA a {brand}, con una conexión que solo controlas tú. Alcanza cada equipo que lo permite.",
+    "description": "Conecta tus agentes de IA a {brand}, con una conexión que solo controlas tú. Tiene acceso a cada equipo que lo permite.",
     "what": "La conexión MCP"
   },
   "agents": {
@@ -21,7 +21,7 @@
       "hint": "Combínalo con el archivo, y cada proyecto que abras en Cursor podrá usar {brand}."
     },
     "vscode": {
-      "blurb": "Agent mode de Copilot, en todo.",
+      "blurb": "Agent mode de Copilot, global.",
       "hint": "Ejecuta MCP: Open User Configuration desde la Command Palette, combínalo y luego inícialo desde MCP: List Servers."
     },
     "windsurf": {
@@ -43,7 +43,7 @@
     "other": {
       "label": "Otro",
       "blurb": "Cualquier otro cliente MCP, a mano.",
-      "hint": "Las dos líneas que pide todo cliente MCP. {brand} habla Streamable HTTP, revisión del protocolo 2026-07-28."
+      "hint": "Las dos líneas que pide todo cliente MCP. {brand} usa Streamable HTTP, revisión del protocolo 2026-07-28."
     }
   },
   "art": {
@@ -60,7 +60,7 @@
     "description": "Solo los ves tú. <strong>Quitar</strong> desconecta un agente al instante.",
     "removeTitle": "¿Quitar {name}?",
     "removeBody": "<strong>{name}</strong> se desconecta y su token se elimina.",
-    "removeConsequence": "Deja de funcionar al instante, en cada equipo que alcanzaba. No se puede deshacer.",
+    "removeConsequence": "Deja de funcionar al instante, en todos los equipos a los que tenía acceso. No se puede deshacer.",
     "removed": "Agente quitado",
     "removeName": "Quitar {name}",
     "lastUsed": "Último uso {when}",
@@ -90,7 +90,7 @@
     "title": "Los agentes de IA están desactivados en {team}",
     "lead": "Así los miembros pueden conectar sus propios agentes. Cada uno hace solo lo que su token permite.",
     "turnOn": "Activar los agentes de IA en este equipo",
-    "askAdmin": "Un admin del equipo tiene que activarlos antes de que un agente pueda conectarse."
+    "askAdmin": "Un administrador del equipo tiene que activarlos antes de que un agente pueda conectarse."
   },
   "picker": {
     "title": "¿Qué agente vas a conectar?",
@@ -112,7 +112,7 @@
     "checkAgain": "Volver a comprobar",
     "waiting": "Esperando a que {agent} llame a {brand}",
     "webNote": "Después {brand} te pide iniciar sesión y elegir qué puede hacer. No se comparte nada hasta que lo apruebes.",
-    "httpsOnly": "{agent} solo llega a direcciones servidas por https. Configura una en Configuración → General.",
+    "httpsOnly": "{agent} solo puede conectarse a direcciones servidas por https. Configura una en Configuración → General.",
     "docs": "Documentación de {agent}",
     "notHeard": "{brand} todavía no ha recibido nada de {agent}. Inícialo, o pídele que liste sus herramientas."
   },
@@ -128,8 +128,8 @@
     "permissionsLead": "Empieza desde una plantilla y marca exactamente lo que necesita.",
     "templateInfo": "Un conjunto de partida que luego puedes ajustar. Personalizado aparece cuando las marcas dejan de coincidir con alguno.",
     "permissionsHint": "Marca exactamente lo que este agente debe poder hacer. Un secreto nunca se puede leer por MCP, marques lo que marques aquí.",
-    "accessTitle": "Qué puede alcanzar {agent}",
-    "accessTitleAny": "Qué puede alcanzar este agente",
+    "accessTitle": "A qué puede acceder {agent}",
+    "accessTitleAny": "A qué puede acceder este agente",
     "accessBody": "<strong>Nada marcado significa cada equipo</strong> al que puedes conectar agentes. Marca uno para limitarlo.",
     "accessInfo": "Dónde puede trabajar este agente. Nada marcado es cada equipo al que puedes conectar agentes; una marca lo limita a eso."
   }

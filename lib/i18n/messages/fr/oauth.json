@@ -8,7 +8,7 @@
     "everyTeam": "Toutes les équipes que vous pouvez connecter ({count})",
     "wrongOrigin": "Vous avez ouvert {brand} à une adresse différente de celle qu'il publie ({origin}). L'approbation sera refusée. Ouvrez {brand} à cette adresse et relancez la connexion.",
     "title": "Connecter {name} à {brand}",
-    "redirectInfo": "Où {brand} la renvoie après votre approbation. C'est la seule chose que cette app ne peut pas inventer sur elle-même.",
+    "redirectInfo": "Où {brand} la renvoie après votre approbation. C'est la seule chose que cette app ne peut pas falsifier.",
     "onlyWhatItNeeds": "Donnez-lui seulement ce dont elle a besoin.",
     "getsInfo": "Ce que l'app peut faire, et ce qu'elle peut atteindre. Elle ne peut jamais faire plus que vous.",
     "gets": "Ce qu'elle obtient",

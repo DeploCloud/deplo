@@ -9,7 +9,7 @@ import {
   envVars as envVarsTable,
   envVarTargets as envVarTargetsTable,
 } from "../db/schema/control-plane/env-vars";
-import { getCurrentUser } from "../auth/current-user";
+import { getCurrentUser, actorName } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
 import { requireMembership } from "../membership";
 import { recordActivity } from "./activity";
@@ -239,7 +239,7 @@ export async function upsertEnv(input: {
   note?: string | null;
 }): Promise<AutoLink[]> {
   const { userId } = await requireAppCapability(input.appId, "manage_env");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const key = input.key.trim();
   if (!KEY_RE.test(key)) throw userError("env.variableNameInvalid");
   const note = input.note === undefined ? undefined : noteInput(input.note);
@@ -252,7 +252,7 @@ export async function upsertEnv(input: {
   await recordActivity(
     "env",
     activityText("env.updated", { key }),
-    user.name,
+    actor,
     input.appId,
   );
   return autoLinkAppEnv(input.appId);
@@ -317,7 +317,7 @@ export async function addEnv(
   targets?: EnvTarget[],
 ): Promise<EnvAddResult> {
   const { userId } = await requireAppCapability(appId, "manage_env");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const sanitized = targets?.length ? sanitizeTargets(targets) : null;
   const written: string[] = [];
   let skippedSecrets = 0;
@@ -358,7 +358,7 @@ export async function addEnv(
     await recordActivity(
       "env",
       activityText("env.updated", { key }),
-      user.name,
+      actor,
       appId,
     );
   return {
@@ -375,7 +375,7 @@ export async function setAppEnv(
   opts?: { overwriteSecrets?: boolean },
 ): Promise<number> {
   const { userId } = await requireAppCapability(appId, "manage_env");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const targets = defaultTargets?.length
     ? sanitizeTargets(defaultTargets)
     : [...ALL_ENV_TARGETS];
@@ -443,7 +443,7 @@ export async function setAppEnv(
   await recordActivity(
     "env",
     activityText("env.edited", { count: wanted.size }),
-    user.name,
+    actor,
     appId,
   );
   await autoLinkAppEnv(appId);
@@ -451,7 +451,7 @@ export async function setAppEnv(
 }
 
 export async function deleteEnv(id: string): Promise<void> {
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const e = await loadEnvVar(id);
   if (!e) throw userError("notFound");
   await requireAppCapability(e.appId, "manage_env");
@@ -460,7 +460,7 @@ export async function deleteEnv(id: string): Promise<void> {
   await recordActivity(
     "env",
     activityText("env.deleted", { key: e.key }),
-    user.name,
+    actor,
     e.appId,
   );
 }
@@ -481,13 +481,13 @@ export async function setEnvNote(
     .where(
       and(eq(envVarsTable.id, id), eq(envVarsTable.appId, existing.appId)),
     );
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "env",
     activityText(note ? "env.noteUpdated" : "env.noteRemoved", {
       key: existing.key,
     }),
-    user.name,
+    actor,
     existing.appId,
   );
   return existing.appId;
@@ -504,11 +504,11 @@ export async function makeEnvSecret(id: string): Promise<void> {
     .returning({ key: envVarsTable.key });
   if (!changed.length) return;
   await markPendingChanges([existing.appId]);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "env",
     activityText("env.madeSecret", { key: changed[0].key }),
-    user.name,
+    actor,
     existing.appId,
   );
 }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
 import { dispatchAlert } from "../../notify/dispatch";
@@ -31,7 +31,7 @@ export async function prepareUploadRestore(input: {
 }> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const appId = input.kind === "app" ? input.targetId : null;
   const databaseId = input.kind === "database" ? input.targetId : null;
 
@@ -106,7 +106,7 @@ export async function prepareUploadRestore(input: {
       problem
         ? `Restore of ${resolved.label} from an uploaded file failed: ${problem}`
         : `Restored ${resolved.label} from an uploaded file`,
-      user.name,
+      actor,
       resolved.appId,
       teamId,
       null,

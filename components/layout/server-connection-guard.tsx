@@ -4,7 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePoll } from "@/components/shared/use-poll";
@@ -15,7 +15,7 @@ import {
   subscribeServerConnection,
 } from "@/lib/server-connection";
 import { Spinner } from "@/components/ui/spinner";
-import { floatIn } from "@/components/motion/presets";
+import { FloatingPill } from "@/components/shared/floating-bar";
 
 const HEARTBEAT_INTERVAL_MS = 10_000;
 
@@ -39,8 +39,11 @@ export function ServerConnectionGuard() {
     return () => window.removeEventListener("offline", onOffline);
   }, [disconnected]);
 
-  if (!disconnected) return null;
-  return <DisconnectedNotification />;
+  return (
+    <AnimatePresence>
+      {disconnected && <DisconnectedNotification key="disconnected" />}
+    </AnimatePresence>
+  );
 }
 
 const RECONNECT_BASE_DELAY_MS = 2_000;
@@ -210,12 +213,10 @@ function DisconnectedNotification() {
 
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[2147483647] flex justify-center px-4">
-      <motion.div
+      <FloatingPill
         role="status"
         aria-live="polite"
         aria-labelledby="server-connection-lost-title"
-        className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80"
-        {...floatIn(0.3)}
       >
         {restored ? (
           <Wifi className="size-4 shrink-0 text-[var(--success)]" />
@@ -267,7 +268,7 @@ function DisconnectedNotification() {
             )}
           </span>
         </Button>
-      </motion.div>
+      </FloatingPill>
     </div>,
     document.body,
   );

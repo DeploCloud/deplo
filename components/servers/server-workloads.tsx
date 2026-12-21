@@ -15,7 +15,11 @@ import { DB_LOGOS, DB_NAMES } from "@/components/storage/db-engines";
 import { useUrlFacets } from "@/components/shared/filter-facet";
 import { usePoll } from "@/components/shared/use-poll";
 import { countBy, teamFacetOptions } from "@/components/shared/facet-filtering";
-import { SortableHead, useTableSort } from "@/components/ui/table-sort";
+import {
+  SortableHead,
+  sortFromParam,
+  useTableSort,
+} from "@/components/ui/table-sort";
 import {
   Table,
   TableBody,
@@ -39,6 +43,7 @@ import type {
 } from "@/lib/data/servers/workloads";
 import { WorkloadsEmptyArt, WorkloadsErrorArt } from "@/components/art/team";
 import { useFormats } from "@/lib/i18n/format";
+import { useSearchParams } from "@/lib/nav";
 import { ExpandChevron } from "@/components/motion/expand-chevron";
 
 const WORKLOADS = /* GraphQL */ `
@@ -102,6 +107,8 @@ export function ServerWorkloads({
   const [error, setError] = React.useState<string | null>(null);
   const [query, setQuery] = React.useState("");
   const [picked, setPicked] = useUrlFacets(FACETS);
+  // A link naming a column, like the disk ring's, opens with its biggest first.
+  const asked = useSearchParams().get("sort");
   const [open, setOpen] = React.useState<Set<string>>(() => new Set());
 
   usePoll(
@@ -132,6 +139,7 @@ export function ServerWorkloads({
       teams: picked.team,
     }),
     WORKLOAD_SORT,
+    sortFromParam(asked, WORKLOAD_SORT),
   );
 
   if (rows === null && error)
@@ -527,6 +535,8 @@ const PLACEHOLDER_WORKLOADS: ServerWorkload[] = [
   status: "active",
   cpu: null,
   memUsed: null,
+  netRx: null,
+  netTx: null,
   restarts: 0,
   containers: [],
 }));

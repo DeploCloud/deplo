@@ -53,7 +53,7 @@ export const NAV: NavSection[] = [
       },
       {
         label: "templates",
-        href: "/templates",
+        href: "/app-store",
         icon: LayoutTemplate,
         tooltip: "templates",
       },

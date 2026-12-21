@@ -9,7 +9,8 @@
     }
   },
   "activity": {
-    "by": "Par {name}."
+    "by": "Par {name}.",
+    "byVia": "Par {name} via {extension}."
   },
   "apps": {
     "crashLoop": {
@@ -22,7 +23,7 @@
     },
     "outOfMemory": {
       "title": "{name} a manqué de mémoire",
-      "body": "Elle a utilisé toute la mémoire à laquelle elle a droit et a été arrêtée. Donnez-lui plus dans Ressources, ou cherchez une fuite dans les logs."
+      "body": "Elle a utilisé toute la mémoire à laquelle elle a droit et a été arrêtée. Donnez-lui-en plus dans Ressources, ou cherchez une fuite dans les logs."
     },
     "unresponsive": {
       "title": "{name} ne répond plus",
@@ -142,7 +143,7 @@
       "body": "Au-dessus de {limit} % depuis cinq minutes."
     },
     "normal": {
-      "title": "{server} : {metric, select, cpu {CPU} mem {mémoire} other {disque}} revenu à la normale",
+      "title": "{server} : {metric, select, cpu {CPU revenu} mem {mémoire revenue} other {disque revenu}} à la normale",
       "body": "Maintenant à {value} %."
     },
     "cleanupFailed": "Échec du nettoyage sur {name}",
@@ -164,12 +165,12 @@
   "git": {
     "failing": {
       "title": "La connexion Git {label} ne fonctionne plus",
-      "body": "{reason} Les deploys depuis cette connexion échoueront tant que le token n'est pas remplacé.",
-      "reason": "Le fournisseur a refusé le token enregistré."
+      "body": "{reason} Les deploys depuis cette connexion échoueront tant que le jeton n'est pas remplacé.",
+      "reason": "Le fournisseur a refusé le jeton enregistré."
     },
     "expiring": {
       "title": "La connexion Git {label} expire bientôt",
-      "body": "Son token expire le {date}. Remplacez-le dans Paramètres → Git."
+      "body": "Son jeton expire le {date}. Remplacez-le dans Paramètres → Git."
     },
     "missing": {
       "connection": "Il manque un accès à la connexion Git {label}",

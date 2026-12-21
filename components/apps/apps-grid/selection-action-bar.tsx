@@ -2,7 +2,7 @@
 
 import type * as React from "react";
 import { useTranslations } from "next-intl";
-import { FLOATING_BAR } from "@/components/shared/floating-bar";
+import { FloatingBar } from "@/components/shared/floating-bar";
 import {
   Boxes,
   ChevronDown,
@@ -92,7 +92,6 @@ export function SelectionActionBar({
   const t = useTranslations("overview.selection");
   const ts = useTranslations("shared.selection");
   const tb = useTranslations("overview.bulkActions");
-  if (selection.count === 0) return null;
   const listClass = "max-h-72 w-52 overflow-y-auto";
   const folderItems = (
     <>
@@ -110,101 +109,99 @@ export function SelectionActionBar({
     </>
   );
   return (
-    <div data-selection-bar="" className={FLOATING_BAR}>
-      <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-popover/95 py-1.5 pr-1.5 pl-4 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-popover/80">
-        <span className="text-sm font-medium whitespace-nowrap">
-          {ts("selected", { count: selection.count })}
-        </span>
-        <span className="mx-1.5 h-5 w-px bg-border" />
-        {selection.appActions && (
-          <PillMenu
-            icon={BulkActionsIcon}
-            label={tb("actions")}
-            contentClassName="w-44"
-          >
-            {selection.appActions(DROPDOWN_KIT)}
-          </PillMenu>
-        )}
-        {selection.appCount > 0 && (canCreateFolder || canCreateProject) && (
-          <PillMenu icon={Plus} label={t("new")} contentClassName="w-44">
-            {canCreateFolder && (
-              <DropdownMenuItem onSelect={selection.onNewFolderWithSelection}>
-                <Folder className="size-4" />
-                {t("folder")}
-              </DropdownMenuItem>
-            )}
-            {canCreateProject && (
-              <DropdownMenuItem onSelect={selection.onNewProjectWithSelection}>
-                <Boxes className="size-4" />
-                {t("project")}
-              </DropdownMenuItem>
-            )}
-          </PillMenu>
-        )}
-        {canMoveApps && selection.appCount > 0 && (
-          <PillMenu
-            icon={FolderInput}
-            label={t("moveTo")}
-            contentClassName={
-              selection.projectTargets.length > 0 ? "w-44" : listClass
-            }
-          >
-            {selection.projectTargets.length > 0 ? (
-              <>
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <Folder className="size-4" />
-                    {t("folder")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className={listClass}>
-                    {folderItems}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <Boxes className="size-4" />
-                    {t("project")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className={listClass}>
-                    {selection.projectTargets.map((p) => (
-                      <DropdownMenuItem
-                        key={p.id}
-                        onSelect={() => selection.onMoveToProject(p.id)}
-                      >
-                        <GroupIcon color={p.color} />
-                        {p.name}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              </>
-            ) : (
-              folderItems
-            )}
-          </PillMenu>
-        )}
-        {selection.canDelete && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-destructive hover:text-destructive"
-            onClick={selection.onDelete}
-          >
-            <Trash2 className="size-4" />
-            {t("delete")}
-          </Button>
-        )}
-        <span className="mx-1.5 h-5 w-px bg-border" />
+    <FloatingBar open={selection.count > 0} data-selection-bar="">
+      <span className="text-sm font-medium whitespace-nowrap">
+        {ts("selected", { count: selection.count })}
+      </span>
+      <span className="mx-1.5 h-5 w-px bg-border" />
+      {selection.appActions && (
+        <PillMenu
+          icon={BulkActionsIcon}
+          label={tb("actions")}
+          contentClassName="w-44"
+        >
+          {selection.appActions(DROPDOWN_KIT)}
+        </PillMenu>
+      )}
+      {selection.appCount > 0 && (canCreateFolder || canCreateProject) && (
+        <PillMenu icon={Plus} label={t("new")} contentClassName="w-44">
+          {canCreateFolder && (
+            <DropdownMenuItem onSelect={selection.onNewFolderWithSelection}>
+              <Folder className="size-4" />
+              {t("folder")}
+            </DropdownMenuItem>
+          )}
+          {canCreateProject && (
+            <DropdownMenuItem onSelect={selection.onNewProjectWithSelection}>
+              <Boxes className="size-4" />
+              {t("project")}
+            </DropdownMenuItem>
+          )}
+        </PillMenu>
+      )}
+      {canMoveApps && selection.appCount > 0 && (
+        <PillMenu
+          icon={FolderInput}
+          label={t("moveTo")}
+          contentClassName={
+            selection.projectTargets.length > 0 ? "w-44" : listClass
+          }
+        >
+          {selection.projectTargets.length > 0 ? (
+            <>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <Folder className="size-4" />
+                  {t("folder")}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className={listClass}>
+                  {folderItems}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <Boxes className="size-4" />
+                  {t("project")}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className={listClass}>
+                  {selection.projectTargets.map((p) => (
+                    <DropdownMenuItem
+                      key={p.id}
+                      onSelect={() => selection.onMoveToProject(p.id)}
+                    >
+                      <GroupIcon color={p.color} />
+                      {p.name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </>
+          ) : (
+            folderItems
+          )}
+        </PillMenu>
+      )}
+      {selection.canDelete && (
         <Button
           variant="ghost"
-          className="rounded-full!"
-          size="icon-sm"
-          aria-label={ts("clear")}
-          onClick={selection.onClear}
+          size="sm"
+          className="text-destructive hover:text-destructive"
+          onClick={selection.onDelete}
         >
-          <X className="size-4" />
+          <Trash2 className="size-4" />
+          {t("delete")}
         </Button>
-      </div>
-    </div>
+      )}
+      <span className="mx-1.5 h-5 w-px bg-border" />
+      <Button
+        variant="ghost"
+        className="rounded-full!"
+        size="icon-sm"
+        aria-label={ts("clear")}
+        onClick={selection.onClear}
+      >
+        <X className="size-4" />
+      </Button>
+    </FloatingBar>
   );
 }

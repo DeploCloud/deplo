@@ -1,6 +1,6 @@
 {
   "title": "Nova App",
-  "backToTemplates": "Voltar aos modelos",
+  "backToTemplates": "Voltar à App Store",
   "deploy": "Deploy",
   "next": "Avançar",
   "reset": "Redefinir",
@@ -14,14 +14,14 @@
     "cantCreateDescription": "Peça a um admin da equipe permissão para criar Apps, ou escolha na visão geral uma App que você já tem.",
     "detectedTitle": "Importar um repositório novo",
     "detectedDescription": "Escolha um para configurar. {brand} faz o build e coloca no ar.",
-    "templateGoneTitle": "Esse modelo não está disponível",
-    "templateGoneDescription": "{brand} não conseguiu carregar esse modelo do catálogo. Escolha outro, ou crie a App a partir do Git ou de uma imagem Docker.",
+    "templateGoneTitle": "Essa App não está disponível",
+    "templateGoneDescription": "{brand} não conseguiu carregar essa App da App Store. Escolha outra, ou faça deploy a partir do Git ou de uma imagem Docker.",
     "repoGoneTitle": "Esse repositório não está disponível",
     "repoGoneDescription": "Este botão Deploy precisa apontar para um repositório público do GitHub ou do GitLab.",
     "composeGoneTitle": "Esse arquivo compose não está disponível",
     "createFromScratch": "Criar do zero",
     "importedFrom": "De {origin}",
-    "importedWarning": "Não vem do catálogo do {brand}. Revise antes de fazer deploy."
+    "importedWarning": "Não vem da App Store. Revise antes de fazer deploy."
   },
   "wizard": {
     "sourceDescription": "Onde está o seu código? {brand} cuida do resto e coloca no ar.",
@@ -72,8 +72,8 @@
       "blurb": "Envie um zip ou tarball do seu código."
     },
     "template": {
-      "label": "Modelo",
-      "blurb": "Comece de um stack pronto."
+      "label": "App Store",
+      "blurb": "Comece com uma App pronta."
     }
   },
   "sourceFields": {
@@ -84,21 +84,23 @@
     "deployFrom": "Deploy a partir de {source}",
     "hostAccess": "Este stack acessa o próprio servidor, então precisa da permissão de acesso ao host.",
     "templateIntro": "{brand} configura no seu servidor e dá um endereço a ele.",
-    "skeletonName": "Nome do modelo",
-    "skeletonDescription": "O que este modelo executa e para que as pessoas o usam, em uma linha curta de texto simples.",
+    "skeletonName": "Nome da App",
+    "skeletonDescription": "O que esta App faz e para que as pessoas a usam, em uma linha curta de texto simples.",
     "skeletonServer": "main-server",
     "nameLabel": "Nome da App",
     "nameInfo": "Aparece em todo o {brand}. Também define a URL da App, que não muda depois da criação.",
-    "namePlaceholder": "my-app"
+    "namePlaceholder": "my-app",
+    "inputsTitle": "Necessário para começar",
+    "inputsHint": "A App precisa deles para funcionar. Você pode mudá-los depois em Variáveis."
   },
   "configure": {
     "title": "Configure a App",
     "description": "{brand} leu o seu repositório. Mude o que parecer errado.",
     "detectedCaption": "Detectado no seu repositório",
-    "detectionPaused": "A detecção volta às {time}, o limite do GitHub acabou.",
+    "detectionPaused": "A detecção volta às {time}; o limite do GitHub acabou.",
     "buildCommand": "Comando de build",
     "buildCommandInfo": "Executado para compilar a App. Deixe vazio e o builder descobre.",
-    "startCommand": "Comando de deploy",
+    "startCommand": "Comando de início",
     "startCommandInfo": "Executado para iniciar a sua App. Deixe vazio e o builder descobre.",
     "detectedAtBuild": "Detectado no build",
     "autoDeploy": "Deploys automáticos",
@@ -221,7 +223,7 @@
     "composeFile": "Arquivo Compose",
     "composeFilePlaceholder": "docker-compose.yml",
     "composeFileHelp": "Caminho no seu repositório. Vazio procura compose.yaml, compose.yml, docker-compose.yaml ou docker-compose.yml.",
-    "spa": "Aplicação de página única",
+    "spa": "App de página única",
     "spaInfo": "Envia todo caminho desconhecido para index.html, para o roteamento no cliente funcionar.",
     "alwaysRailpack": "Sempre fazer build com Railpack",
     "alwaysRailpackInfo": "Ignora o seu Dockerfile e arquivo Compose, mesmo que o código tenha um.",
@@ -238,7 +240,7 @@
     "onPush": "No push para a branch",
     "onTag": "Em tag nova",
     "submodules": "Incluir submódulos",
-    "submodulesInfo": "Também clona os submódulos aninhados (<code>git clone --recurse-submodules</code>) do mesmo servidor git, para o código deles estar lá no build. Deixe desligado se não tiver",
+    "submodulesInfo": "Também clona os submódulos aninhados (<code>git clone --recurse-submodules</code>) do mesmo servidor git, para o código deles estar lá no build. Deixe desligado se não tiver.",
     "submodulesInfoLabel": "O que são submódulos?",
     "submodulesHint": "Clonar os submódulos git do repositório.",
     "watchPaths": "Caminhos observados",

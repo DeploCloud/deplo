@@ -9,7 +9,7 @@ import {
   githubInstallation as githubInstallationTable,
 } from "../db/schema/control-plane/integrations";
 import { listInstallationRepos, listRepoBranches } from "../github/app";
-import { getCurrentUser } from "../auth/current-user";
+import { getCurrentUser, actorName } from "../auth/current-user";
 import { decryptSecretOrThrow, encryptSecret } from "../crypto";
 import { newId, nowIso } from "../ids";
 import {
@@ -306,11 +306,11 @@ export async function updateGitConnection(
     )
     .returning();
   if (updated.length === 0) throw userError("integrations.git.notFound");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "integration",
     `Updated the ${updated[0].label} git connection`,
-    user.name,
+    actor,
     null,
     teamId,
   );
@@ -363,11 +363,11 @@ export async function removeGitConnection(id: string): Promise<number> {
     return affected.length;
   });
 
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "integration",
     `Disconnected the ${row.label} git connection`,
-    user.name,
+    actor,
     null,
     teamId,
   );

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Puzzle } from "lucide-react";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import Link from "@/components/ui/link";
 import { useFormatter, useTranslations } from "next-intl";
@@ -24,6 +25,7 @@ export interface ActivityItem {
   actor: string;
   actorUser: VarAuthor | null;
   actorProvider: string | null;
+  actorExtension?: string | null;
   createdAt: string;
   appId: string | null;
   databaseId: string | null;
@@ -70,6 +72,7 @@ export function toActivityItem(a: Activity): ActivityItem {
     actor: a.actor,
     actorUser: a.actorUser,
     actorProvider: a.actorProvider,
+    actorExtension: a.actorExtension,
     createdAt: a.createdAt,
     appId: a.appId,
     databaseId: a.databaseId,
@@ -285,6 +288,18 @@ export function ActivityRow({
             <Bone loading={loading}>{item.actor}</Bone>
           </span>
         ))}
+      {showActor && item.actorExtension && (
+        <span className={cn(meta, "whitespace-nowrap")}>
+          {t("via")}{" "}
+          <span className="font-medium">
+            <Puzzle
+              aria-hidden
+              className="me-1 inline size-3.5 align-[-0.125em]"
+            />
+            {item.actorExtension}
+          </span>
+        </span>
+      )}
       <time
         dateTime={item.createdAt}
         title={new Date(item.createdAt).toUTCString()}

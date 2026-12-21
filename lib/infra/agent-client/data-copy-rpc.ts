@@ -55,6 +55,9 @@ export function dataCopyRpc(
       })();
     },
     volumeUsage(volumeNames: string[]) {
+      // The agent refuses an empty list, and nothing asked weighs nothing.
+      if (!volumeNames.length)
+        return Promise.resolve(new Map<string, number>());
       return new Promise<Map<string, number>>((resolve, reject) => {
         client.volumeUsage(
           { volumeNames, setAsideOf: [] },
@@ -72,6 +75,7 @@ export function dataCopyRpc(
       });
     },
     volumeSizes(volumeNames: string[]) {
+      if (!volumeNames.length) return Promise.resolve({ bytes: 0, largest: 0 });
       return new Promise<{ bytes: number; largest: number }>(
         (resolve, reject) => {
           client.volumeUsage(

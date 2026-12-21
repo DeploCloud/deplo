@@ -41,7 +41,10 @@ import {
 import { RENAME_DATABASE } from "@/components/storage/database-actions-menu";
 import { DeleteDatabaseDialog } from "@/components/storage/delete-database-dialog";
 import { TransferDatabaseDialog } from "@/components/storage/transfer-database-dialog";
-import { DisconnectAppsDialog } from "@/components/storage/disconnect-apps-dialog";
+import {
+  useMoveDatabase,
+  type ConnectedApp,
+} from "@/components/storage/use-move-database";
 import { DatabaseConnectionString } from "@/components/storage/database-connection-string";
 import { DatabaseLiveStatusProvider } from "@/components/storage/database-live-status";
 import {
@@ -358,11 +361,11 @@ function CardActions({
   const tc = useTranslations("databases.controls");
   const te = useTranslations("databases.environment");
   const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
+  const [busy, startTransition] = React.useTransition();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [transferOpen, setTransferOpen] = React.useState(false);
-  const [lockedBy, setLockedBy] = React.useState<string[]>([]);
-  const [lockOpen, setLockOpen] = React.useState(false);
+  const moving = useMoveDatabase({ databaseId: db.id, databaseName: db.name });
+  const pending = busy || moving.pending;
   const running = db.status === "running";
   const href = `/storage/databases/${db.id}`;
 
@@ -380,43 +383,25 @@ function CardActions({
     });
   }
 
-  // An app reaches a database by name only from its own environment (ADR-0028).
   function moveToEnvironment(environmentId: string | null) {
     startTransition(async () => {
       const linked = await gql<{
-        databaseAppLinks: { links: { appName: string }[] } | null;
+        databaseAppLinks: { links: ConnectedApp[] } | null;
       }>(
         /* GraphQL */ `
           query ($id: ID!) {
             databaseAppLinks(databaseId: $id) {
               links {
+                appId
                 appName
+                environmentId
               }
             }
           }
         `,
         { id: db.id },
       ).catch(() => null);
-      const apps = [
-        ...new Set(linked?.databaseAppLinks?.links.map((l) => l.appName)),
-      ];
-      if (apps.length > 0) {
-        setLockedBy(apps);
-        return setLockOpen(true);
-      }
-      const res = await gqlAction(
-        `mutation($id: ID!, $environmentId: ID) {
-           moveDatabaseToEnvironment(id: $id, environmentId: $environmentId)
-         }`,
-        { id: db.id, environmentId },
-      );
-      if (!res.ok) toast.error(res.error);
-      else {
-        toast.success(
-          environmentId ? t("movedToEnvironment") : t("movedOutOfEnvironment"),
-        );
-        router.refresh();
-      }
+      moving.move(environmentId, linked?.databaseAppLinks?.links ?? []);
     });
   }
 
@@ -535,13 +520,7 @@ function CardActions({
         databaseName={db.name}
         onTransferred={() => router.refresh()}
       />
-      <DisconnectAppsDialog
-        open={lockOpen}
-        onOpenChange={setLockOpen}
-        databaseId={db.id}
-        databaseName={db.name}
-        apps={lockedBy}
-      />
+      {moving.dialog}
       <DeleteDatabaseDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

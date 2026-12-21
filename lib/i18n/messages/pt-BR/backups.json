@@ -150,7 +150,7 @@
     "disable": "Desativar",
     "onlySuccessDownload": "Só um backup bem-sucedido pode ser baixado",
     "onlySuccessRestore": "Só um backup bem-sucedido pode ser restaurado",
-    "restoreTip": "Restaurar este backup no lugar",
+    "restoreTip": "Restaurar este backup diretamente",
     "downloadTip": "Baixar o arquivo deste backup",
     "deleteTip": "Excluir este backup permanentemente",
     "stopTip": "Parar este backup e descartar o que ele gravou"
@@ -168,7 +168,7 @@
     "cancelDescription": "O dump para no servidor e nada é guardado: o arquivo gravado pela metade é removido, então não sobra nenhum backup.",
     "restoreTitle": "Restaurar este backup?",
     "restoreStarted": "Restauração iniciada",
-    "restoreDescription": "Sobrescreve <strong>{name}</strong> no lugar com o backup de {when}.",
+    "restoreDescription": "Sobrescreve diretamente <strong>{name}</strong> com o backup de {when}.",
     "restoreConsequence": "{kind, select, app {A App é parada} other {O banco de dados é parado}} e seus dados atuais são apagados. O estado atual não pode ser recuperado.",
     "offlineConsequence": "{kind, select, app {A App fica offline} other {O banco de dados fica offline}} durante a restauração, e seu estado atual não pode ser recuperado.",
     "deleteTitle": "Excluir este backup?",
@@ -374,7 +374,7 @@
     "failed": "A restauração falhou",
     "fileTitle": "Restaurar de um arquivo",
     "finished": "Restauração concluída",
-    "fileDescription": "Sobrescreve <strong>{name}</strong> no lugar com o arquivo que você enviar.",
+    "fileDescription": "Sobrescreve diretamente <strong>{name}</strong> com o arquivo que você enviar.",
     "appKeepsSettings": "Os volumes e arquivos vêm do arquivo. A App mantém suas configurações atuais.",
     "backupFile": "Arquivo de backup",
     "backupFileInfo": "O arquivo que um backup gerou: o que o {brand} baixa, ou o artefato .age guardado no destino.",
@@ -385,7 +385,7 @@
     "restoring": "{kind, select, app {Restaurando a App no servidor dela} other {Restaurando o banco de dados no servidor dele}}",
     "loadFailed": "Não foi possível carregar as execuções",
     "title": "Restaurar {name}",
-    "pickDescription": "Escolha um backup para restaurar no lugar. Ele <strong>sobrescreve {kind, select, app {a App em uso} other {o banco de dados em uso}}</strong>.",
+    "pickDescription": "Escolha um backup para restaurar diretamente. Ele <strong>sobrescreve {kind, select, app {a App em uso} other {o banco de dados em uso}}</strong>.",
     "loading": "Carregando backups",
     "none": "Nenhum backup concluído para restaurar ainda."
   }

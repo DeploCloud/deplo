@@ -2,7 +2,7 @@ import "server-only";
 
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { isValidPreviewBaseDomain } from "../../deploy/domains";
@@ -40,7 +40,7 @@ export async function setGeneratedDomainZone(
 ): Promise<InstanceSettings> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const zone = normalizeGeneratedZone(raw);
   const now = nowIso();
   await getDb()
@@ -55,7 +55,7 @@ export async function setGeneratedDomainZone(
     zone
       ? activityText("instance.generatedZone", { zone })
       : activityText("instance.generatedZoneDefault"),
-    user.name,
+    actor,
     null,
     teamId,
   );

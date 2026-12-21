@@ -6,7 +6,8 @@
     "tooLong": "Der App-Name darf höchstens {max} Zeichen lang sein."
   },
   "pickScope": "Wähle einen Ordner oder ein Project, auf das die Aktion angewendet wird",
-  "templateUnavailable": "Diese Vorlage oder Variante ist nicht verfügbar.",
+  "templateUnavailable": "Diese App oder Variante ist nicht im App Store.",
+  "templateInputsMissing": "Diese App braucht vor dem ersten Deployment einen Wert für {names}.",
   "variableNameInvalid": "Ungültiger Variablenname: {key}",
   "frameworkUnknown": "Unbekanntes Framework \"{value}\"",
   "configFile": {
@@ -72,7 +73,7 @@
     "composeMissing": "Füge die Compose-Datei ein, die diese App ausführt.",
     "composeFilePath": "Die Compose-Datei muss ein Pfad innerhalb des Repositorys sein, etwa docker-compose.yml oder deploy/compose.yaml",
     "dataNotCopied": "Die Daten von {app} sind bei der Migration nicht angekommen - kopiere sie erneut oder wähle auf ihrer Seite „Trotzdem deployen“, bevor du sie verschiebst.",
-    "moveWhileBusy": "{app} ist gerade mit einem Deploy, einer Datenkopie oder einer Wiederherstellung beschäftigt. Warte, bis das fertig ist, und verschiebe sie dann auf den anderen Server.",
+    "moveWhileBusy": "{app} ist gerade mit einem Deployment, einer Datenkopie oder einer Wiederherstellung beschäftigt. Warte, bis das fertig ist, und verschiebe sie dann auf den anderen Server.",
     "portTaken": "Port {port} ist auf {server} bereits veröffentlicht. Ändere ihn zuerst unter Veröffentlichte Ports oder wähle einen anderen Server.",
     "thatServer": "diesem Server",
     "moveDeployFailed": "Der Umzug wurde gespeichert, aber das erste Deployment auf dem neuen Server ließ sich nicht starten ({error}). Starte ein Produktions-Deployment, um den Umzug abzuschließen und die Daten zu migrieren."
@@ -114,11 +115,11 @@
     "mountPathInvalid": "Der Pfad in der App muss absolut sein, ohne Leerzeichen, \":\" oder \"$\": \"{path}\"",
     "mountPathDotDot": "Der Pfad in der App darf kein \"..\" enthalten: \"{path}\"",
     "mountPathReserved": "Der Pfad in der App \"{path}\" ist vom System reserviert.",
-    "mountPathConfigFile": "Der Pfad in der App \"{path}\" kollidiert mit einer Konfigurationsdatei der Vorlage.",
+    "mountPathConfigFile": "Der Pfad in der App \"{path}\" kollidiert mit einer Konfigurationsdatei, die die App mitbringt.",
     "mountPathDuplicate": "Doppelter Pfad in der App: \"{path}\"",
-    "filesPathRelative": "Der Pfad unter File dieser App muss relativ sein, zum Beispiel \"config.toml\": \"{path}\"",
-    "filesPathChars": "Der Pfad unter File dieser App darf keine Leerzeichen, \":\" oder \"$\" enthalten: \"{path}\"",
-    "filesPathDotDot": "Der Pfad unter File dieser App darf kein \"..\" enthalten: \"{path}\"",
+    "filesPathRelative": "Der Pfad in den Dateien dieser App muss relativ sein, zum Beispiel \"config.toml\": \"{path}\"",
+    "filesPathChars": "Der Pfad in den Dateien dieser App darf keine Leerzeichen, \":\" oder \"$\" enthalten: \"{path}\"",
+    "filesPathDotDot": "Der Pfad in den Dateien dieser App darf kein \"..\" enthalten: \"{path}\"",
     "hostPathInvalid": "Der Pfad auf dem Server muss absolut sein, ohne Leerzeichen, \":\" oder \"$\": \"{path}\"",
     "hostPathDotDot": "Der Pfad auf dem Server darf kein \"..\" enthalten: \"{path}\"",
     "propagationUnknown": "Unbekannte Propagation \"{value}\" - verwende {options}.",
@@ -132,7 +133,7 @@
     "tooLarge": "Die Datei ist zu groß zum Speichern (höchstens 1 MiB)",
     "serverSilent": "Der Server, auf dem diese App läuft, hat nicht geantwortet, daher konnte {brand} diese Datei nicht lesen. Er ist vielleicht offline.",
     "readFailed": "{brand} konnte diese Datei nicht von dem Server lesen, auf dem diese App läuft.",
-    "pathRequired": "Ein Pfad unter File dieser App ist erforderlich"
+    "pathRequired": "Ein Pfad in den Dateien dieser App ist erforderlich"
   },
   "basicAuth": {
     "notFound": "Nicht gefunden",
@@ -152,7 +153,7 @@
     "githubAccountNotFound": "GitHub-Konto nicht gefunden",
     "gitAccountNotFound": "Git-Konto nicht gefunden",
     "composeMissing": "{repo} hat kein {file} auf {ref}.",
-    "githubAppCantCreate": "Die GitHub App von {brand} auf {account} kann keine Repositorys erstellen. Erstelle sie über den Bildschirm für neue Apps neu: Die neue hat alles, was sie braucht, und deine Apps ziehen zu ihr um.",
+    "githubAppCantCreate": "Die GitHub App von {brand} auf {account} kann keine Repositorys erstellen. Erstelle sie über die Seite für neue Apps neu: Die neue hat alles, was sie braucht, und deine Apps ziehen zu ihr um.",
     "signInAs": "Melde dich bei GitHub als {account} an, um dort ein Repository zu erstellen.",
     "signedInAsOther": "Du bist bei GitHub als {login} angemeldet, nicht als {account}. Melde dich als {account} an, um dort ein Repository zu erstellen.",
     "copyFailed": "{brand} hat {url} erstellt, konnte den Code aber nicht hineinkopieren ({error}). Lösche dieses Repository auf GitHub und versuche es dann erneut.",

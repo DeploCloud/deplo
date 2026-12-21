@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import {
   SlidingBackground,
   useSlidingRect,
+  SLIDING_ITEM_FOCUS,
 } from "@/components/ui/sliding-underline";
 import {
   activeMobileTab,
@@ -108,12 +109,13 @@ export function MobileTabBar({
     >
       <SlidingBackground
         rect={rect}
-        className="top-[-1px] left-[-1px] rounded-full bg-[color-mix(in_srgb,var(--foreground)_12%,var(--card))]"
+        className="rounded-full bg-[color-mix(in_srgb,var(--foreground)_12%,var(--card))]"
       />
       {MOBILE_TABS.map((tab) => {
         const on = tab.id === active;
         const className = cn(
-          "relative z-10 flex min-w-0 cursor-pointer flex-col items-center justify-center gap-[3px] rounded-full text-[0.6875rem] font-medium tracking-tight text-muted-foreground transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring min-[360px]:text-xs",
+          "relative z-10 flex min-w-0 cursor-pointer flex-col items-center justify-center gap-[3px] rounded-full text-[0.6875rem] font-medium tracking-tight text-muted-foreground transition-colors duration-300 min-[360px]:text-xs",
+          SLIDING_ITEM_FOCUS,
           on && "text-foreground",
         );
         const body = (

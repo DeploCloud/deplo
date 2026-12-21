@@ -1,0 +1,353 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { asc, ne } from "drizzle-orm";
+
+import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { extensionDecisions } from "../../db/schema/control-plane/extensions";
+import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
+import { packDepx } from "../depx-test-helpers";
+import { STORAGE_SCHEMA, openRun, type Run } from "../judge";
+import { install, seedInstance } from "./host-test-helpers";
+import { hostCall } from "./sdk-host";
+
+let db: TestDb;
+let pg: PGlite;
+let store: string;
+let reader: string;
+let bare: string;
+
+const SCHEMA = {
+  tables: {
+    item: {
+      columns: {
+        id: { type: "text" },
+        n: { type: "integer", default: 0 },
+        note: { type: "text", nullable: true },
+        order: { type: "integer", nullable: true },
+      },
+      primaryKey: ["id"],
+    },
+  },
+};
+const withTables = { "db/schema.json": JSON.stringify(SCHEMA) };
+const pkg = (slug: string, permissions: string[], quotaMb?: number) =>
+  packDepx(
+    {
+      slug,
+      name: slug,
+      permissions,
+      actions: { notes: "view" },
+      ...(quotaMb ? { storage: { quotaMb } } : {}),
+    },
+    undefined,
+    withTables,
+  );
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await truncateAll(pg);
+  await seedInstance(db);
+  store = await install(pkg("store", ["storage.read", "storage.write"], 1));
+  reader = await install(pkg("reader", ["storage.read"]));
+  bare = await install(pkg("bare", []));
+});
+
+const cron = (installationId = store) =>
+  openRun({
+    installationId,
+    trigger: "cron",
+    teamId: null,
+    mainAction: "tick",
+  });
+
+const click = () =>
+  openRun({
+    installationId: store,
+    trigger: "ui",
+    teamId: TEAM_A,
+    mainAction: "notes",
+    userId: USER_1,
+  });
+
+const call = (run: Run, action: string, input: unknown) =>
+  hostCall({ run, calls: 0 }, action, JSON.stringify(input));
+
+const value = async (run: Run, action: string, input: unknown) => {
+  const r = await call(run, action, input);
+  assert.ok(r.ok, `${action}: ${JSON.stringify(r)}`);
+  return r.value;
+};
+
+const code = async (run: Run, action: string, input: unknown) => {
+  const r = await call(run, action, input);
+  assert.ok(!r.ok, `${action} passed`);
+  return r.code;
+};
+
+const decisions = () =>
+  db
+    .select()
+    .from(extensionDecisions)
+    // The install's own DDL decision is not the worker's.
+    .where(ne(extensionDecisions.action, STORAGE_SCHEMA))
+    .orderBy(asc(extensionDecisions.seq));
+
+test("a cron with no team and a click in a team share one storage", async () => {
+  const alone = await cron();
+  assert.equal(
+    await value(alone, "storage.write", { key: "k", value: { a: [1] } }),
+    null,
+  );
+  await value(alone, "storage.insert", { table: "item", rows: [{ id: "a" }] });
+  const person = await click();
+  assert.deepEqual(await value(person, "storage.read", { key: "k" }), {
+    a: [1],
+  });
+  assert.equal(await value(person, "storage.read", { key: "missing" }), null);
+  assert.deepEqual(await value(person, "storage.select", { table: "item" }), [
+    { id: "a", n: 0, note: null, order: null },
+  ]);
+  const log = await decisions();
+  assert.deepEqual(
+    log.map((d) => [d.action, d.decision, d.teamId, d.capability]),
+    [
+      ["storage.write", "allow", null, null],
+      ["storage.insert", "allow", null, null],
+      ["storage.read", "allow", TEAM_A, null],
+      ["storage.read", "allow", TEAM_A, null],
+      ["storage.select", "allow", TEAM_A, null],
+    ],
+  );
+  assert.equal(log[2].userPermission, "view");
+});
+
+test("every table call works on declared names, and values never become SQL", async () => {
+  const run = await cron();
+  const evil = `x'); drop table "item"; --`;
+  assert.deepEqual(
+    await value(run, "storage.insert", {
+      table: "item",
+      rows: [
+        { id: "a", n: 1, order: 2 },
+        { id: "b", n: 5, note: evil },
+        { id: "c", n: 9 },
+      ],
+    }),
+    { count: 3 },
+  );
+  assert.deepEqual(
+    await value(run, "storage.select", {
+      table: "item",
+      columns: ["id", "order"],
+      where: { n: { gte: 1, lt: 9 } },
+      orderBy: [{ column: "n", direction: "desc" }],
+      limit: 1,
+    }),
+    [{ id: "b", order: null }],
+  );
+  assert.deepEqual(
+    await value(run, "storage.select", {
+      table: "item",
+      columns: ["id"],
+      where: { order: null },
+      orderBy: [{ column: "id" }],
+      offset: 1,
+    }),
+    [{ id: "c" }],
+  );
+  assert.deepEqual(
+    await value(run, "storage.update", {
+      table: "item",
+      where: { note: { ne: null } },
+      set: { order: 7, note: null },
+    }),
+    { count: 1 },
+  );
+  assert.deepEqual(
+    await value(run, "storage.delete", { table: "item", where: { order: 7 } }),
+    { count: 1 },
+  );
+  assert.deepEqual(
+    await value(run, "storage.select", {
+      table: "item",
+      columns: ["id"],
+      orderBy: [{ column: "id" }],
+    }),
+    [{ id: "a" }, { id: "c" }],
+  );
+});
+
+test("the Judge refuses an undeclared permission, an unknown name and a bad input, and logs each", async () => {
+  assert.equal(
+    await code(await cron(reader), "storage.insert", {
+      table: "item",
+      rows: [{ id: "a" }],
+    }),
+    "FORBIDDEN",
+  );
+  assert.equal(
+    await code(await cron(reader), "storage.write", { key: "k", value: 1 }),
+    "FORBIDDEN",
+  );
+  assert.equal(
+    await code(await cron(bare), "storage.read", { key: "k" }),
+    "FORBIDDEN",
+  );
+  assert.deepEqual(
+    await value(await cron(reader), "storage.select", { table: "item" }),
+    [],
+  );
+
+  const run = await cron();
+  const cases: [string, object, string][] = [
+    ["storage.select", { table: "nope" }, "not a declared table"],
+    ["storage.select", { table: "kv" }, "not a declared table"],
+    [
+      "storage.select",
+      { table: "item", columns: ["ghost"] },
+      "not a declared column",
+    ],
+    [
+      "storage.select",
+      { table: "item", orderBy: [{ column: "ghost" }] },
+      "not a declared column",
+    ],
+    [
+      "storage.insert",
+      { table: "item", rows: [{ id: "a", ghost: 1 }] },
+      "not a declared column",
+    ],
+    [
+      "storage.update",
+      { table: "item", where: { id: "a" }, set: { ghost: 1 } },
+      "not a declared column",
+    ],
+    [
+      "storage.delete",
+      { table: "item", where: { ghost: 1 } },
+      "not a declared column",
+    ],
+    [
+      "storage.delete",
+      { table: "item", where: {} },
+      "the input does not match the schema",
+    ],
+    [
+      "storage.select",
+      { table: "Item" },
+      "the input does not match the schema",
+    ],
+    [
+      "storage.select",
+      { table: "item", limit: 5000 },
+      "the input does not match the schema",
+    ],
+    [
+      "storage.read",
+      { key: "x".repeat(201) },
+      "the input does not match the schema",
+    ],
+    ["storage.write", { key: "k" }, "the input does not match the schema"],
+  ];
+  for (const [action, input] of cases)
+    assert.equal(
+      await code(run, action, input),
+      "BAD_INPUT",
+      JSON.stringify(input),
+    );
+  const log = await decisions();
+  assert.deepEqual(
+    log.map((d) => [d.action, d.decision, d.reason]),
+    [
+      ["storage.insert", "deny", "not declared in the manifest"],
+      ["storage.write", "deny", "not declared in the manifest"],
+      ["storage.read", "deny", "not declared in the manifest"],
+      ["storage.select", "allow", null],
+      ...cases.map(([action, , reason]) => [action, "deny", reason]),
+    ],
+  );
+});
+
+test("a value off its column type is BAD_INPUT, a taken primary key CONFLICT, and the insert is all or nothing", async () => {
+  const run = await cron();
+  await value(run, "storage.insert", { table: "item", rows: [{ id: "a" }] });
+  assert.equal(
+    await code(run, "storage.insert", {
+      table: "item",
+      rows: [{ id: "b", n: "many" }],
+    }),
+    "BAD_INPUT",
+  );
+  assert.equal(
+    await code(run, "storage.insert", { table: "item", rows: [{ id: null }] }),
+    "BAD_INPUT",
+  );
+  assert.equal(
+    await code(run, "storage.insert", {
+      table: "item",
+      rows: [{ id: "b" }, { id: "a" }],
+    }),
+    "CONFLICT",
+  );
+  assert.equal(
+    await code(run, "storage.select", { table: "item", where: { n: true } }),
+    "BAD_INPUT",
+  );
+  assert.deepEqual(
+    await value(run, "storage.select", { table: "item", columns: ["id"] }),
+    [{ id: "a" }],
+  );
+});
+
+test("over its quota, every write answers CONFLICT while reads and deletes still work", async () => {
+  await pg.query(
+    `insert into ext_store.item (id, note) select g::text, (select string_agg(md5(random()::text), '') from generate_series(1, 40)) from generate_series(1, 1000) g`,
+  );
+  const run = await cron();
+  for (const [action, input] of [
+    ["storage.write", { key: "k", value: 1 }],
+    ["storage.insert", { table: "item", rows: [{ id: "new" }] }],
+    ["storage.update", { table: "item", where: { id: "1" }, set: { n: 2 } }],
+  ] as const) {
+    const r = await call(run, action, input);
+    assert.deepEqual(
+      r.ok ? r : [r.code, r.refusal],
+      ["CONFLICT", true],
+      action,
+    );
+    assert.match(
+      !r.ok ? r.message : "",
+      /quota exceeded: this extension may keep 1 MB/,
+    );
+  }
+  assert.equal(
+    (
+      (await value(run, "storage.select", {
+        table: "item",
+        limit: 5,
+      })) as unknown[]
+    ).length,
+    5,
+  );
+  assert.deepEqual(
+    await value(run, "storage.delete", { table: "item", where: { id: "1" } }),
+    { count: 1 },
+  );
+  const reasons = (await decisions()).map((d) => d.reason);
+  assert.deepEqual(
+    reasons.slice(0, 3),
+    Array(3).fill("over the storage quota"),
+  );
+});

@@ -1,7 +1,7 @@
 {
   "picker": {
     "title": "Permessi",
-    "hint": "Ogni azione che {brand} può limitare, un permesso ciascuna. Spunta esattamente ciò che questo ruolo deve poter fare - cerca in base a cosa vuoi che raggiunga.",
+    "hint": "Ogni azione che {brand} può limitare ha un proprio permesso. Spunta esattamente ciò che questo ruolo deve poter fare - cerca in base a ciò a cui vuoi dare accesso.",
     "granted": "{granted} di {total} concessi",
     "clearAll": "Togli tutti",
     "search": "Cerca permessi",
@@ -10,6 +10,7 @@
     "selectAll": "Seleziona tutto",
     "unselectAll": "Deseleziona tutto",
     "outOfReach": "Fuori portata",
+    "instanceOnly": "Solo gli amministratori dell'istanza possono usarlo. Non si può dare a nessuno.",
     "sensitive": "Permesso sensibile",
     "sensitiveTip": "Sensibile: può distruggere dati o cedere l'accesso. Concedilo con consapevolezza.",
     "alwaysGranted": "Sempre concesso",
@@ -62,8 +63,8 @@
     },
     "create_apps": {
       "label": "Creare App",
-      "description": "Aggiungere una nuova App da un repository, un'immagine, un template o un upload.",
-      "keywords": "nuova app aggiungi deploy sorgente template"
+      "description": "Aggiungere una nuova App da un repository, un'immagine, l'App Store o un upload.",
+      "keywords": "nuova app aggiungi deploy sorgente template store app-store"
     },
     "deploy_apps": {
       "label": "Fare il deploy delle App",
@@ -217,7 +218,7 @@
     },
     "manage_backup_destinations": {
       "label": "Gestire le destinazioni dei backup",
-      "description": "Collegare, provare e rimuovere i posti in cui sono salvati i backup e, con Rivelare i valori segreti, scaricare la chiave che li decifra.",
+      "description": "Collegare, testare e rimuovere le destinazioni in cui sono salvati i backup e, con Rivelare i valori segreti, scaricare la chiave che li decifra.",
       "keywords": "bucket s3 server disco archiviazione remoto credenziali minio garage percorso chiave di recupero"
     },
     "manage_registries": {
@@ -237,12 +238,12 @@
     },
     "manage_mcp": {
       "label": "Collegare agenti AI",
-      "description": "Lasciare che i propri agenti AI guidino questo team via MCP. Spegnere MCP per tutto il team è un'impostazione del team.",
+      "description": "Consentire ai propri agenti AI di operare in questo team via MCP. Disattivare MCP per tutto il team è un'impostazione del team.",
       "keywords": "mcp ai agente assistente llm claude cursor copilot chatgpt gemini"
     },
     "manage_notifications": {
       "label": "Gestire le notifiche",
-      "description": "Scegliere quali eventi vengono annunciati e dove vengono inviati.",
+      "description": "Scegliere quali eventi vengono notificati e dove vengono inviati.",
       "keywords": "avvisi email webhook discord slack"
     },
     "view_logs": {

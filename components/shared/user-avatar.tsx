@@ -3,7 +3,9 @@
 import * as React from "react";
 
 import { Users } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 
+import { QUICK } from "@/components/shared/animated-height";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { initialsFallbackUrl } from "@/lib/apps/avatar-shared";
 import { cn } from "@/lib/utils";
@@ -90,6 +92,56 @@ export function TeamAvatar({
       size={size}
       className={className}
     />
+  );
+}
+
+export function TeamAvatarStack({
+  teams,
+  max = 3,
+  size = "md",
+  className = "border-card",
+}: {
+  teams: { id: string; name: string; avatarUrl?: string | null }[];
+  max?: number;
+  size?: AvatarSize;
+  /** Border colour: the surface the stack sits on, so each avatar cuts the next. */
+  className?: string;
+}) {
+  const rest = teams.length - max;
+  const enter = {
+    initial: { opacity: 0, scale: 0.95 },
+    animate: { opacity: 1, scale: 1 },
+    transition: QUICK,
+  };
+  return (
+    <span className="flex -space-x-1.5">
+      {/* Only what is added later enters; what is there on first render just shows. */}
+      <AnimatePresence initial={false}>
+        {teams.slice(0, max).map((team) => (
+          <motion.span key={team.id} className="flex" {...enter}>
+            <TeamAvatar
+              name={team.name}
+              avatarUrl={team.avatarUrl}
+              size={size}
+              className={cn("border-2", className)}
+            />
+          </motion.span>
+        ))}
+        {rest > 0 && (
+          <motion.span
+            key="rest"
+            className={cn(
+              "relative grid place-items-center rounded-full border-2 bg-[color-mix(in_srgb,var(--foreground)_12%,var(--secondary))] font-medium text-foreground tabular-nums",
+              SIZE[size],
+              className,
+            )}
+            {...enter}
+          >
+            +{rest}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
   );
 }
 

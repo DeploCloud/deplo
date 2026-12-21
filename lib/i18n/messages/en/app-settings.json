@@ -334,7 +334,9 @@
   },
   "transfer": {
     "title": "Transfer {name} to another team?",
-    "description": "Everything it owns goes with it. <strong>Only the new team can hand it back.</strong>",
+    "titleTo": "Transfer {name} to {team}?",
+    "description": "Its domains, variables and deployments go with it.",
+    "handBack": "<strong>Only the new team can hand it back.</strong>",
     "stopsReaching": "It stops reaching {names}, which {count, plural, one {stays} other {stay}} in this team.",
     "losesAccess": "This team loses access to it.",
     "confirm": "Transfer app",
@@ -345,18 +347,19 @@
     "destination": "Destination team",
     "pickTeam": "Pick a team",
     "blocked": "{team} can't use the server this app runs on ({server}). An instance admin grants a team access to a server in Settings → Servers.",
-    "leavesHome": "Leaves its {home} and lands at the top level of {team}.",
-    "sharedVars": "{count, plural, one {# shared variable} other {# shared variables}} stop being injected - they belong to this team. The change applies on the next deploy.",
-    "backups": "{count, plural, one {# backup schedule is removed: it writes} other {# backup schedules are removed: they write}} to this team's storage. Backups already taken stay here.",
+    "sharedVars": "It loses {count, plural, one {# shared variable} other {# shared variables}} on the next deploy.",
+    "backups": "{count, plural, one {# backup schedule is} other {# backup schedules are}} removed. Backups already taken stay here.",
     "crons": "{count, plural, one {# cron job is} other {# cron jobs are}} removed.",
     "people": "{count, plural, one {# person} other {# people}}",
     "tokens": "{count, plural, one {# API token} other {# API tokens}}",
     "losingAccess": "{who} with access to just this app lose it.",
-    "githubFollows": "The repository stays connected through {team}'s own GitHub App.",
-    "githubLost": "The repository is disconnected - {team} has no GitHub App on that account. Auto-deploy turns off. Reconnect the repository from {team}.",
-    "gitConnectionLost": "The repository is disconnected - the {connection} connection belongs to this team. Auto-deploy turns off. Reconnect the repository from {team}.",
-    "restarts": "It restarts briefly on {team}'s network, on {server}. Nothing is rebuilt.",
-    "staysStopped": "It stays stopped, on {server}."
+    "repositoryLost": "Auto-deploy stops: reconnect the repository from {team}.",
+    "restarts": "It restarts briefly.",
+    "losesAccessTo": "This team loses access to {names}.",
+    "othersStopReaching": "{apps} {count, plural, one {stops} other {stop}} reaching {name}.",
+    "databasesToo": "Transfer its {count, plural, one {database} other {databases}} too",
+    "databaseShared": "{apps} {count, plural, one {uses} other {use}} it too.",
+    "databaseNotAllowed": "You need permission to move databases in both teams."
   },
   "rebuild": {
     "tip": {

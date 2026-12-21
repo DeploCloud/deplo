@@ -1,13 +1,13 @@
 {
   "notFound": "Database non trovato",
-  "partOfTeam": "Il tuo ruolo raggiunge una parte di questo team, non i suoi database.",
+  "partOfTeam": "Il tuo ruolo copre solo una parte di questo team, non i suoi database.",
   "createdNotConnected": "{db} è stato creato, ma non è stato possibile collegarlo a {app}: {why}",
   "environmentConnected": "{db} è collegato a {apps}. Scollega ogni App prima di cambiarne l'Environment.",
   "otherApps": "{count, plural, one {# altra App} other {# altre App}}",
   "agentTooOld": "L'agente di questo server è troppo vecchio per aggiornare l'immagine di un database. {brand} lo aggiorna da solo; riprova tra qualche minuto.",
   "agentError": "errore dell'agente",
   "provisioning": "Il database è ancora in fase di creazione - aspetta che finisca prima di {action, select, start {avviarlo o fermarlo} restart {riavviarlo} redeploy {rifarne il deploy} rebuild {ricostruirlo} other {modificarlo}}.",
-  "clickhouseTemplate": "I nuovi database ClickHouse si creano dal template ClickHouse in Template.",
+  "clickhouseTemplate": "I nuovi database ClickHouse si creano dall'App ClickHouse nell'App Store.",
   "versionInvalid": "La versione deve essere un tag di immagine valido.",
   "customCommandMultiline": "Il comando personalizzato deve stare su una sola riga.",
   "customImageInvalid": "L'immagine personalizzata deve essere un semplice riferimento a un'immagine (repo[:tag] o repo@digest), senza spazi né virgolette.",
@@ -31,7 +31,7 @@
     "required": "Serve una porta del server per esporre pubblicamente il database",
     "invalid": "La porta {port} non è valida - scegli una porta non privilegiata ({min}-{max})",
     "taken": "La porta {port} è già in uso su {server}. Scegli un'altra porta.",
-    "noneFree": "Non è stato possibile trovare da solo una porta libera su questo server. Inseriscine una a mano."
+    "noneFree": "Impossibile trovare automaticamente una porta libera su questo server. Inseriscine una a mano."
   },
   "server": {
     "noneAvailable": "Nessun server disponibile",

@@ -123,7 +123,9 @@
     "specificTeams": "Specific teams",
     "specificDescription": "Only the teams you pick",
     "selected": "{count, plural, one {# team selected.} other {# teams selected.}}",
-    "noTeams": "No teams to choose from."
+    "noTeams": "No teams to choose from.",
+    "search": "Search teams",
+    "noMatch": "No team found"
   },
   "add": {
     "trigger": "Add",
@@ -135,7 +137,7 @@
     "httpWarning": "This panel is on an http address, so the installer is downloaded over an unencrypted connection. Give {brand} a domain with HTTPS before adding servers over an untrusted network.",
     "nameLabel": "Display name",
     "roleInfo": "Changes what the install command sets up on the host. Most servers should do everything.",
-    "roleLabel": "What this server is for",
+    "roleLabel": "Server type",
     "unencryptedLabel": "I understand this server installs over an unencrypted connection",
     "unencryptedHint": "This {brand} is on an http address, so anyone between the server and {brand} can swap the installer or take its token. On a network you do not trust, give {brand} a domain with HTTPS first.",
     "submit": "Add server",
@@ -361,8 +363,11 @@
       "title": "Who can deploy"
     },
     "role": {
-      "title": "What this server is for",
-      "info": "A server that only builds compiles for apps on your other servers, so those can stay small."
+      "title": "Server type",
+      "info": "A server that only builds compiles for apps on your other servers, so those can stay small.",
+      "confirmTitle": "Change the server type?",
+      "stuckTitle": "Can't change the server type",
+      "confirm": "Change type"
     },
     "concurrency": {
       "title": "Deploys at once",
@@ -390,9 +395,9 @@
       "fromAgent": "Read from the server agent"
     },
     "warnings": {
-      "noDocker": "This server was installed without Docker, so it can only hold backups. Re-run the install command on the host to change that.",
-      "moveFirst": "Apps and databases have to be moved off this server first.",
-      "noProxy": "This server has no proxy, so its apps run but stay unreachable on their domains. Re-run the install command on the host to add one."
+      "noDocker": "This server was installed without Docker, so it can only hold backups. Re-run the install command to change that.",
+      "inUse": "{apps, plural, one {# app} other {# apps}} and {databases, plural, one {# database} other {# databases}} still run here. Move them to another server first.",
+      "noProxy": "Its apps will run, but their domains won't open until you re-run the install command."
     }
   },
   "overview": {
@@ -409,7 +414,7 @@
     "empty": "Apps and databases placed on this server show up here.",
     "upToDate": "Up to date",
     "details": "Details",
-    "role": "What it's for",
+    "role": "Type",
     "access": "Who can deploy",
     "agent": "Server agent",
     "system": "System",

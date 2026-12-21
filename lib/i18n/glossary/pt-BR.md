@@ -7,6 +7,7 @@ the source; a key exists in every language or falls back to English.
 
 - **App, Environment, Project, deploy**: Deplo's own things. The sentence around them is in Português (Brasil).
 - **`{brand}`**: the product name; a white-labelled instance shows its own. Never write "Deplo" in a message.
+- **App Store**: the section where Apps are picked, a proper name written exactly "App Store". An entry in it is an **App**; "modelo" is never used for it in UI copy, only for the permission presets of API tokens, OAuth and MCP.
 - Names of other products (GitHub, GitLab, Cloudflare, Let's Encrypt), code, commands, file paths,
   variable names, URLs, and every ICU placeholder, plural keyword and tag (`{count}`, `one`, `<strong>`).
 
@@ -21,12 +22,14 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Português (Brasil) message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
+- In ICU plurals, keep contractions (`na`, `no`, `da`, `do`) inside the branches (`{count, plural, one {na App} other {em todas as # Apps}}`, never `em {..., one {a App}}`) and omit `#` after a singular definite article (`one {a App}`, never `one {a # App}`). Keep **App** feminine (`a App`, `as Apps`) and **build** masculine (`o build`).
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
+- Literal English calques: use **acessa / tem acesso a / se conecta a** instead of _alcança / chega a_ (for permissions, scope and network reach), **diretamente** instead of _no lugar_ (for _in place_), and **equipe** / **função** instead of _time_ / _papel_.
 
 ## Terms
 
@@ -68,7 +71,9 @@ the source; a key exists in every language or falls back to English.
 | webhook                         | webhook                            |
 | pull request preview            | prévia da pull request             |
 | preview                         | prévia                             |
-| template                        | modelo                             |
+| App Store (the section)         | App Store (f., a App Store)        |
+| an entry in the App Store       | App                                |
+| template (token preset)         | modelo                             |
 | one-click App                   | App com um clique                  |
 | Git connection                  | conexão Git                        |
 | repository                      | repositório                        |

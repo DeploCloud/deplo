@@ -5,7 +5,14 @@
     "generatedZone": "New Apps now get their address on {zone}",
     "generatedZoneDefault": "New Apps now get their address on deplo.site",
     "email": "Email from the platform now goes through {provider}",
-    "emailOff": "Turned off email from the platform"
+    "emailOff": "Turned off email from the platform",
+    "extensionInstalled": "Installed the {name} extension {version}",
+    "extensionUninstalled": "Uninstalled the {name} extension",
+    "extensionFailed": "The {name} extension stopped with an error: {error}",
+    "extensionPaused": "Paused the {name} extension after repeated errors",
+    "extensionResumed": "Turned the {name} extension back on",
+    "extensionDataDeleted": "Deleted the data of the {name} extension",
+    "extensionUpdated": "Updated the {name} extension from {from} to {version}"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",
@@ -94,7 +101,8 @@
     "movedInto": "Moved {app} into project {project} ({environment})",
     "movedIntoNoEnv": "Moved {app} into project {project}",
     "movedOut": "Moved {app} out of its project",
-    "movedEnv": "Moved {app} to {environment} in project {project}"
+    "movedEnv": "Moved {app} to {environment} in project {project}",
+    "databaseFollowed": "Moved {database} along with {app}"
   },
   "domains": {
     "added": "Added domain {domain}{dns, select, tunnel {, served through a Cloudflare Tunnel} created { and created its DNS record in Cloudflare} other {}}",

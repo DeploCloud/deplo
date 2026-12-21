@@ -8,6 +8,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
   SlidingBackground,
   useSlidingRect,
+  SLIDING_ITEM_FOCUS,
 } from "@/components/ui/sliding-underline";
 
 const PILL = { duration: 0.5, ease: EASE_OUT };
@@ -86,7 +87,7 @@ export function WizardStepper<T extends string>({
               aria-current={active ? "step" : undefined}
               className={cn(
                 "relative z-10 flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                SLIDING_ITEM_FOCUS,
                 PACE,
                 active
                   ? "text-foreground"

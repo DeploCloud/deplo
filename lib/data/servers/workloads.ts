@@ -16,6 +16,7 @@ import { GAP_MS } from "../../monitoring/chart-gaps";
 import {
   latestContainerInstances,
   latestContainerSample,
+  latestNetRate,
 } from "../../monitoring/container-history";
 import { fromTelemetry } from "../console/overview-app-states";
 import type { AppStatus } from "../../types/app";
@@ -49,6 +50,9 @@ export type ServerWorkload = {
   status: DisplayStatus;
   cpu: number | null;
   memUsed: number | null;
+  // Bytes per second, received and sent.
+  netRx: number | null;
+  netTx: number | null;
   restarts: number;
   containers: WorkloadContainer[];
 };
@@ -82,6 +86,7 @@ function live(
       }))
     : [];
   const up = fresh && sample.running > 0;
+  const net = up ? latestNetRate(id) : null;
   return {
     status: displayStatus(
       status,
@@ -90,6 +95,8 @@ function live(
     ),
     cpu: up ? sample.cpu : null,
     memUsed: up ? sample.memUsed : null,
+    netRx: net?.rx ?? null,
+    netTx: net?.tx ?? null,
     restarts: containers.reduce((n, c) => n + c.restartCount, 0),
     containers,
   };

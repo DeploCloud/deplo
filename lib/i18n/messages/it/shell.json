@@ -6,7 +6,7 @@
       "logs": "Log",
       "storage": "Archiviazione",
       "variables": "Variabili",
-      "templates": "Template",
+      "templates": "App Store",
       "activity": "Attività",
       "monitoring": "Monitoraggio",
       "pullRequests": "Pull request",
@@ -39,7 +39,8 @@
       "backToOverview": "Torna alla panoramica",
       "backToApp": "Torna all'App",
       "backToStorage": "Torna all'archiviazione",
-      "backToDatabase": "Torna al database"
+      "backToDatabase": "Torna al database",
+      "extensions": "Estensioni"
     },
     "tab": {
       "overview": "Panoramica",
@@ -53,7 +54,7 @@
       "logs": "Log di esecuzione e di build",
       "storage": "Database, destinazioni dei backup e backup",
       "variables": "Variabili d'ambiente delle App, condivise e globali",
-      "templates": "Template per il deploy con un clic",
+      "templates": "App pronte per il deploy con un clic",
       "activity": "Registro degli eventi del team",
       "monitoring": "Metriche dei server in tempo reale",
       "toAllApps": "Torna a tutte le App",
@@ -99,7 +100,8 @@
       "servers": "I server su cui girano le tue App",
       "certificates": "I tuoi certificati, installati dove sono serviti i loro domini",
       "users": "Gestione degli utenti di tutta l'istanza",
-      "instance": "Questa istanza: indirizzo, aggiornamenti, marchio e migrazioni"
+      "instance": "Questa istanza: indirizzo, aggiornamenti, marchio e migrazioni",
+      "extensions": "Pagine delle estensioni installate qui"
     },
     "section": {
       "team": "Team",
@@ -158,7 +160,7 @@
       "members": "Membri",
       "roles": "Ruoli",
       "cronJobs": "Cron job",
-      "templates": "Template",
+      "templates": "App Store",
       "memberCount": "{count, plural, one {# membro} other {# membri}}"
     }
   },

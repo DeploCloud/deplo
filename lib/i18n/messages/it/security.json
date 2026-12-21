@@ -141,7 +141,7 @@
     "addedToast": "Passkey aggiunta",
     "addDescription": "Il dispositivo ti chiederà impronta, volto o PIN. Non ne esce altro che una chiave pubblica.",
     "currentPassword": "Password attuale",
-    "nameInfo": "La vedi solo tu. Dagli il nome del dispositivo che la contiene, così saprai quale rimuovere più avanti.",
+    "nameInfo": "La vedi solo tu. Dalle il nome del dispositivo che la contiene, così saprai quale rimuovere più avanti.",
     "name": "Nome",
     "rename": "Rinomina",
     "remove": "Rimuovi",

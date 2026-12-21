@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { nowIso } from "../../ids";
@@ -51,8 +51,8 @@ async function save(set: Partial<typeof instanceSettings.$inferInsert>) {
 
 async function record(message: string) {
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
-  await recordActivity("instance", message, user.name, null, teamId);
+  const actor = await actorName();
+  await recordActivity("instance", message, actor, null, teamId);
 }
 
 export async function setDeveloperMode(

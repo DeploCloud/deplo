@@ -27,19 +27,20 @@ import {
 
 const SearchKindEnum = builder.enumType("SearchKind", {
   description: "One kind of thing a search can return.",
-  values: [
-    "app",
-    "database",
-    "server",
-    "project",
-    "environment",
-    "folder",
-    "domain",
-    "member",
-    "role",
-    "cron",
-    "template",
-  ] as const,
+  values: {
+    app: {},
+    database: {},
+    server: {},
+    project: {},
+    environment: {},
+    folder: {},
+    domain: {},
+    member: {},
+    role: {},
+    cron: {},
+    store_app: { description: "An app in the App Store." },
+    template: { deprecationReason: "Use store_app." },
+  } as const,
 });
 
 const SearchTeamRef = builder.objectRef<SearchTeam>("SearchTeam").implement({
@@ -209,11 +210,10 @@ const SearchCronRef = builder.objectRef<SearchCron>("SearchCron").implement({
   }),
 });
 
-const SearchTemplateRef = builder
-  .objectRef<SearchTemplate>("SearchTemplate")
-  .implement({
+const storeAppHit = (name: string) =>
+  builder.objectRef<SearchTemplate>(name).implement({
     description:
-      "A catalogue template a search matched. Public, so it names no team.",
+      "An app in the App Store a search matched. Public, so it names no team.",
     fields: (t) => ({
       slug: t.exposeString("slug"),
       name: t.exposeString("name"),
@@ -224,6 +224,8 @@ const SearchTemplateRef = builder
       }),
     }),
   });
+const SearchStoreAppRef = storeAppHit("SearchStoreApp");
+const SearchTemplateRef = storeAppHit("SearchTemplate");
 
 const SearchResultsRef = builder
   .objectRef<SearchResults>("SearchResults")
@@ -249,8 +251,13 @@ const SearchResultsRef = builder
       members: t.field({ type: [SearchMemberRef], resolve: (r) => r.members }),
       roles: t.field({ type: [SearchRoleRef], resolve: (r) => r.roles }),
       cronJobs: t.field({ type: [SearchCronRef], resolve: (r) => r.cronJobs }),
+      storeApps: t.field({
+        type: [SearchStoreAppRef],
+        resolve: (r) => r.templates,
+      }),
       templates: t.field({
         type: [SearchTemplateRef],
+        deprecationReason: "Use storeApps.",
         resolve: (r) => r.templates,
       }),
     }),
@@ -281,6 +288,10 @@ builder.queryFields((t) => ({
           "separate read PER TEAM, so name the ones you need.",
       }),
     },
-    resolve: (_r, { q, kinds }) => search(q, kinds ?? undefined),
+    resolve: (_r, { q, kinds }) =>
+      search(
+        q,
+        kinds?.map((k) => (k === "store_app" ? "template" : k)),
+      ),
   }),
 }));

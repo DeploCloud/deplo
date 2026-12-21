@@ -1,6 +1,6 @@
 {
   "title": "New app",
-  "backToTemplates": "Back to templates",
+  "backToTemplates": "Back to the App Store",
   "deploy": "Deploy",
   "next": "Next",
   "reset": "Reset",
@@ -14,14 +14,14 @@
     "cantCreateDescription": "Ask a team admin for permission to create apps, or pick an app you already have from the overview.",
     "detectedTitle": "Import a new repository",
     "detectedDescription": "Pick one to set it up. {brand} builds it and puts it online.",
-    "templateGoneTitle": "That template isn't available",
-    "templateGoneDescription": "{brand} could not load this template from the catalog. Pick another one, or create the app from Git or a Docker image.",
+    "templateGoneTitle": "That app isn't available",
+    "templateGoneDescription": "{brand} could not load this app from the App Store. Pick another one, or deploy from Git or a Docker image instead.",
     "repoGoneTitle": "That repository isn't available",
     "repoGoneDescription": "This Deploy button has to link to a public GitHub or GitLab repository.",
     "composeGoneTitle": "That compose file isn't available",
     "createFromScratch": "Create from scratch",
     "importedFrom": "From {origin}",
-    "importedWarning": "Not from the {brand} catalog. Review it before you deploy."
+    "importedWarning": "Not from the App Store. Review it before you deploy."
   },
   "wizard": {
     "sourceDescription": "Where does your code live? {brand} takes it from there and puts it online.",
@@ -72,8 +72,8 @@
       "blurb": "Send a zip or tarball of your code."
     },
     "template": {
-      "label": "Template",
-      "blurb": "Start from a ready-made stack."
+      "label": "App Store",
+      "blurb": "Start from a ready-made app."
     }
   },
   "sourceFields": {
@@ -84,12 +84,14 @@
     "deployFrom": "Deploy from {source}",
     "hostAccess": "This stack reaches the server itself, so it needs the host access permission.",
     "templateIntro": "{brand} sets it up on your server and gives it an address.",
-    "skeletonName": "Template name",
-    "skeletonDescription": "What this template runs and what people use it for, in one short line of plain text.",
+    "skeletonName": "App name",
+    "skeletonDescription": "What this app does and what people use it for, in one short line of plain text.",
     "skeletonServer": "main-server",
     "nameLabel": "App name",
     "nameInfo": "Shown everywhere in {brand}. It also seeds the app's URL, which is frozen after creation.",
-    "namePlaceholder": "my-app"
+    "namePlaceholder": "my-app",
+    "inputsTitle": "Needed to start",
+    "inputsHint": "The App needs these to work. You can change them later in Variables."
   },
   "configure": {
     "title": "Set up the app",

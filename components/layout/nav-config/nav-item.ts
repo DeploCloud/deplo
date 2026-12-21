@@ -12,6 +12,8 @@ export type NavSectionTitle = keyof Words["section"];
 
 export interface NavItem {
   label: NavLabel;
+  // A name the panel does not translate, such as an extension page's title: it replaces label and tip.
+  text?: string;
   href: string;
   icon: ComponentType<{ className?: string }>;
   tooltip: NavTip;

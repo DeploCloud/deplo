@@ -15,10 +15,10 @@
     "projectEmpty": "Ce Project est vide",
     "projectEmptyHint": "Créez une App ici, faites glisser des Apps sur ce Project depuis la vue d'ensemble, ou utilisez le menu « Déplacer vers un dossier » d'une App.",
     "noApps": "Aucune App pour l'instant",
-    "noAppsHint": "Importez un dépôt Git ou partez d'un modèle pour faire le deploy de votre première App.",
+    "noAppsHint": "Importez un dépôt Git ou choisissez-en une dans l'App Store pour faire le deploy de votre première App.",
     "newApp": "Nouvelle App",
     "backToOverview": "Retour à la vue d'ensemble",
-    "browseTemplates": "Parcourir les modèles",
+    "browseTemplates": "Parcourir l'App Store",
     "migrate": "Vous venez d'une autre plateforme ? Amenez vos Apps ici"
   },
   "appCard": {
@@ -161,7 +161,7 @@
     "nowDefault": "{name} est désormais l'Environment par défaut",
     "environment": "Environment",
     "manage": "Gérer {name}",
-    "default": "par défaut",
+    "default": "Par défaut",
     "rename": "Renommer",
     "makeDefault": "Définir par défaut",
     "delete": "Supprimer",
@@ -269,7 +269,7 @@
   "bulkActions": {
     "actions": "Actions",
     "menuTip": "Lancer une action sur {count, plural, one {l'App} other {les # Apps}} à l'intérieur",
-    "noneYours": "Aucune de ces Apps ne relève de vous.",
+    "noneYours": "Vous n'avez pas l'autorisation d'agir sur ces Apps.",
     "start": {
       "label": "Démarrer",
       "title": "Démarrer {count, plural, one {# App} other {# Apps}} ?",

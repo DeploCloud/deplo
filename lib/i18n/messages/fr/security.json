@@ -61,7 +61,7 @@
     "app": "Application d'authentification",
     "enabledHint": "La connexion demande un code de votre application d'authentification.",
     "passkeyCarrying": "Votre clé d'accès est déjà votre second facteur. Une application d'authentification sert de secours.",
-    "passkeyIdle": "Votre clé d'accès compte comme second facteur, mais cette session s'est connectée avec votre mot de passe.",
+    "passkeyIdle": "Votre clé d'accès compte comme second facteur, mais vous vous êtes connecté à cette session avec votre mot de passe.",
     "passkeyFirst": "Connectez-vous avec votre clé d'accès pour l'activer.",
     "passwordOnly": "Votre mot de passe est la seule protection de ce compte.",
     "turnOn": "Activer",

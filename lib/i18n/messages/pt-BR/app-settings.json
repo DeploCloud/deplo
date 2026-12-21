@@ -43,8 +43,8 @@
     "startHelp": "Substitui o comando que inicia sua App.",
     "outputDirectory": "Pasta de saída",
     "outputHelp": "Serve esta pasta como site estático. Deixe vazio para uma App que roda seu próprio servidor.",
-    "nodeInfo": "Fixa a versão principal do Node.js. Vazio lê a versão do seu projeto.",
-    "nodePlaceholder": "lida do seu projeto"
+    "nodeInfo": "Fixa a versão principal do Node.js. Vazio lê a versão do seu repositório.",
+    "nodePlaceholder": "lida do seu repositório"
   },
   "rootDirectory": {
     "label": "Pasta raiz",
@@ -100,7 +100,7 @@
     "title": "Reiniciar quando parar de responder",
     "info": "Desative para uma App que foi feita para responder devagar. Vale a partir do próximo deploy.",
     "needsAgent": "O reinício automático precisa de um agente do servidor mais novo. O {brand} atualiza sozinho.",
-    "paused": "Sem resposta · reinícios pausados. Voltam depois do seu próximo deploy, de um reinício manual ou de 30 minutos tranquilos.",
+    "paused": "Sem resposta · reinícios pausados. Voltam depois do seu próximo deploy, de um reinício manual ou de 30 minutos sem falhas.",
     "ownCheck": "Reinicia a App quando ela continua falhando no próprio health check.",
     "default": "Reinicia a App depois de 3 verificações com falha seguidas. Sem um health check próprio, qualquer resposta em / conta."
   },
@@ -235,7 +235,7 @@
     "httpsInfo": "Dê a cada prévia seu próprio certificado. Precisa de um domínio das prévias - um endereço gerado nunca pode ter um.",
     "domainFirst": "Defina antes um domínio das prévias",
     "rebuild": "Refazer o build a cada commit",
-    "rebuildInfo": "Desativado, uma prévia é construída uma vez e só Fazer deploy de novo a atualiza - o que pede uma imagem pesada ou um builder cobrado por uso.",
+    "rebuildInfo": "Desativado, uma prévia é construída uma vez e só Fazer deploy de novo a atualiza - útil para uma imagem pesada ou um builder cobrado por uso.",
     "live": "Prévias ativas",
     "liveInfo": "Quantas prévias rodam ao mesmo tempo. No limite, uma nova pull request substitui a que ninguém toca há mais tempo, e Fazer deploy de novo a traz de volta.",
     "portInfo": "A porta em que uma prévia responde. Vazio significa a da App ({port}), o que mantém a prévia fiel à produção.",
@@ -255,7 +255,7 @@
       "deny": "Ignorar",
       "allow": "Fazer o build automaticamente"
     },
-    "serverInfo": "Qual servidor roda as prévias. O da App é a escolha honesta; uma máquina livre mantém os builds de pull requests longe da que atende seus usuários.",
+    "serverInfo": "Qual servidor roda as prévias. O da App é a escolha natural; uma máquina livre mantém os builds de pull requests longe da que atende seus usuários.",
     "sameAsApp": "Igual à App",
     "sameAsAppNamed": "Igual à App ({server})",
     "offTitle": "Desativar as prévias de pull requests?",
@@ -267,7 +267,7 @@
     "title": "Limites de recursos",
     "stackDescription": "Limite quanto do host cada serviço desta stack pode usar. Vazio significa sem limite; o limite compose do próprio serviço prevalece.",
     "description": "Limite quanto do host {noun, select, database {este banco de dados} other {esta App}} pode usar. Vazio significa sem limite.",
-    "appliedRedeploy": "Vale a partir do próximo redeploy.",
+    "appliedRedeploy": "Vale a partir do próximo novo deploy.",
     "clearAll": "Limpar tudo",
     "size": "Tamanho",
     "noLimit": "Sem limite",
@@ -334,7 +334,9 @@
   },
   "transfer": {
     "title": "Transferir {name} para outra equipe?",
-    "description": "Tudo o que ela tem vai junto. <strong>Só a nova equipe pode devolvê-la.</strong>",
+    "titleTo": "Transferir {name} para {team}?",
+    "description": "Os domínios, variáveis e deploys dela vão junto.",
+    "handBack": "<strong>Só a nova equipe pode devolvê-la.</strong>",
     "stopsReaching": "Ela deixa de alcançar {names}, que {count, plural, one {fica} other {ficam}} nesta equipe.",
     "losesAccess": "Esta equipe perde o acesso a ela.",
     "confirm": "Transferir App",
@@ -345,18 +347,19 @@
     "destination": "Equipe de destino",
     "pickTeam": "Escolha uma equipe",
     "blocked": "{team} não pode usar o servidor em que esta App roda ({server}). Um administrador da instância dá acesso a um servidor em Configurações → Servidores.",
-    "leavesHome": "Sai de {home} e vai para o nível principal de {team}.",
-    "sharedVars": "{count, plural, one {# variável compartilhada deixa de ser injetada - ela pertence} other {# variáveis compartilhadas deixam de ser injetadas - elas pertencem}} a esta equipe. A mudança vale a partir do próximo deploy.",
-    "backups": "{count, plural, one {# agendamento de backup é removido: ele grava} other {# agendamentos de backup são removidos: eles gravam}} no armazenamento desta equipe. Os backups já feitos ficam aqui.",
+    "sharedVars": "Ela perde {count, plural, one {# variável compartilhada} other {# variáveis compartilhadas}} no próximo deploy.",
+    "backups": "{count, plural, one {# agendamento de backup é removido} other {# agendamentos de backup são removidos}}. Os backups já feitos ficam aqui.",
     "crons": "{count, plural, one {# cron job é removido} other {# cron jobs são removidos}}.",
     "people": "{count, plural, one {# pessoa} other {# pessoas}}",
     "tokens": "{count, plural, one {# token de API} other {# tokens de API}}",
     "losingAccess": "{who} com acesso só a esta App perdem esse acesso.",
-    "githubFollows": "O repositório continua conectado pela GitHub App de {team}.",
-    "githubLost": "O repositório é desconectado - {team} não tem uma GitHub App nessa conta. O deploy automático é desativado. Reconecte o repositório a partir de {team}.",
-    "gitConnectionLost": "O repositório é desconectado - a conexão {connection} pertence a esta equipe. O deploy automático é desativado. Reconecte o repositório a partir de {team}.",
-    "restarts": "Ela reinicia rapidamente na rede de {team}, em {server}. Nada é reconstruído.",
-    "staysStopped": "Ela continua parada, em {server}."
+    "repositoryLost": "O deploy automático para: reconecte o repositório a partir de {team}.",
+    "restarts": "Ela reinicia rapidamente.",
+    "losesAccessTo": "Esta equipe perde o acesso a {names}.",
+    "othersStopReaching": "{apps} {count, plural, one {deixará} other {deixarão}} de alcançar {name}.",
+    "databasesToo": "Transferir também {count, plural, one {o banco de dados dela} other {os bancos de dados dela}}",
+    "databaseShared": "{apps} também o {count, plural, one {usa} other {usam}}.",
+    "databaseNotAllowed": "Você precisa de permissão para mover bancos de dados nas duas equipes."
   },
   "rebuild": {
     "tip": {

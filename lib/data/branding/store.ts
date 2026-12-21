@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { LOGO_IMAGE_TYPES, MAX_LOGO_STRING_LEN } from "../../apps/logo-shared";
 import { logoVersion } from "../../apps/logo-src";
 import { shrinkLogo } from "../../apps/logo-shrink";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import {
   DEFAULT_BRAND,
   PRODUCT,
@@ -224,7 +224,7 @@ export async function updateInstanceBranding(
 ): Promise<InstanceBranding> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const senderAddress = cleanText(
     input.senderAddress,
     BRAND_LIMITS.text,
@@ -266,7 +266,7 @@ export async function updateInstanceBranding(
   await recordActivity(
     "instance",
     activityText("instance.branding"),
-    user.name,
+    actor,
     null,
     teamId,
   );

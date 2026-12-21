@@ -11,7 +11,7 @@
   "targetDeleted": "O backup de {label} parou: a App ou o banco de dados dele foi excluído durante a execução",
   "notDownloadable": "Este backup não foi concluído com sucesso e não pode ser baixado",
   "notRestorable": "Este backup não foi concluído com sucesso e não pode ser restaurado",
-  "noServerReaches": "Nenhum servidor desta instância alcança o destino onde este backup está guardado",
+  "noServerReaches": "Nenhum servidor desta instância consegue acessar o destino onde este backup está guardado",
   "fileNotDeleted": "Não foi possível excluir o arquivo de backup.",
   "artifactsNotDeleted": "Não foi possível excluir {count, plural, one {# arquivo de backup} other {# arquivos de backup}}.",
   "targetNotDeleted": "Não foi possível excluir todos os backups (falhou em {count, plural, one {# destino} other {# destinos}}). {kind, select, app {A App não foi excluída} other {O banco de dados não foi excluído}} - verifique se o destino está acessível e tente de novo.",
@@ -56,9 +56,9 @@
     "s3Args": {
       "tooMany": "São {count} flags - {max} é o máximo para um destino.",
       "tooLong": "O argumento que começa com \"{start}\" passa de {max} caracteres.",
-      "notPlain": "\"{token}\" não é um flag simples. Escreva cada um separadamente como --flag=value, sem aspas nem sintaxe de shell.",
+      "notPlain": "\"{token}\" não é uma flag simples. Escreva cada um separadamente como --flag=value, sem aspas nem sintaxe de shell.",
       "noValue": "\"{token}\" precisa de um valor, como {token}=true.",
-      "unknown": "{brand} não conhece \"{name}\". Os flags que ele aplica são: {allowed}.",
+      "unknown": "{brand} não conhece \"{name}\". As flags que ele aplica são: {allowed}.",
       "notBoolean": "\"{name}\" aceita true ou false, não \"{value}\"."
     }
   }

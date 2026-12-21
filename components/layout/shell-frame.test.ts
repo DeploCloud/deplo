@@ -14,7 +14,7 @@ test("the grids that drag and select are dotted, nothing else", () => {
     "/storage/databases/db_1/settings/connection",
     "/servers",
     "/deployments",
-    "/templates",
+    "/app-store",
     "/settings/servers/srv_1",
   ])
     assert.equal(isDottedRoute(p), false, p);

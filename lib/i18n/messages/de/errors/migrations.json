@@ -5,7 +5,7 @@
   "privateAddress": "Nur ein Instanz-Admin kann {brand} auf eine private Adresse richten",
   "apiKeyMissing": "Füge den API-Schlüssel des Panels ein",
   "runNotInTeam": "Dieser Importlauf gehört nicht zu diesem Team.",
-  "projectGone": "Dieses Projekt ist nicht mehr auf der Quellinstanz.",
+  "projectGone": "Dieses Project ist nicht mehr auf der Quellinstanz.",
   "serverNotInTeam": "Dieser Server ist für dieses Team nicht verfügbar.",
   "panelSilent": "{panel} hat diesmal für {service} nicht geantwortet. Nichts wurde kopiert und hier hat sich nichts geändert - führe die Kopie erneut aus.",
   "serviceGone": "Dieser Dienst ist nicht mehr auf der {panel}-Instanz.",
@@ -16,7 +16,7 @@
     "nothingSelected": "Nichts ist ausgewählt, also gibt es nichts zu migrieren.",
     "liveCopyDeploOnly": "Eine Kopie, bei der die Quelle weiterläuft, gibt es nur beim Umzug von einem anderen {brand}.",
     "queuedNothingSelected": "Ein Team in der Warteschlange hat nichts zum Migrieren ausgewählt.",
-    "cannotCreateProjects": "Du kannst in einem der gewählten Teams keine Projekte anlegen.",
+    "cannotCreateProjects": "Du kannst in einem der gewählten Teams keine Projects anlegen.",
     "queuedTeamName": "Ein Team in der Warteschlange braucht einen Namen, unter dem es ankommt."
   },
   "source": {
@@ -45,7 +45,7 @@
     "answeredSaid": "Dieses {brand} hat mit {status} geantwortet: {said}",
     "said": "Dieses {brand} sagt: {said}",
     "nothingToRead": "Dieses {brand} hat ohne lesbaren Inhalt geantwortet.",
-    "tooOldToHandOver": "Dieses {brand} ist zu alt, um sich zu übergeben. Aktualisiere es und verbinde dich dann erneut.",
+    "tooOldToHandOver": "Diese {brand} ist zu alt um sie zu übergeben. Aktualisiere sie und verbinde dich dann erneut.",
     "newer": "Dieses {brand} ist neuer als dieses hier. Aktualisiere dieses {brand} und verbinde dich dann erneut.",
     "older": "Dieses {brand} ist älter als dieses hier. Aktualisiere es und verbinde dich dann erneut."
   },

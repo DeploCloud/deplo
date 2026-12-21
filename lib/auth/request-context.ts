@@ -5,10 +5,20 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { Capability } from "../types/identity";
 
 export interface RequestIdentity {
-  userId: string;
+  // Absent only for an extension acting alone (ADR-0053).
+  userId?: string;
   teamId: string;
   sessionId?: string;
   token?: TokenGrant;
+  extension?: ExtensionBadge;
+}
+
+// ADR-0053 §6: the one Capability of the action an extension is running, and where it reaches.
+export interface ExtensionBadge {
+  slug: string;
+  installationId: string;
+  capability: Capability;
+  scope: TokenScope | null;
 }
 
 export interface TokenGrant {
@@ -38,7 +48,16 @@ const store: AsyncLocalStorage<RequestIdentity> = (g[STORE_KEY] ??=
   new AsyncLocalStorage<RequestIdentity>());
 
 export function runWithIdentity<T>(identity: RequestIdentity, fn: () => T): T {
+  if (identity.userId === undefined && !identity.extension)
+    throw new Error("A request runs as a person or as an extension.");
+  if (identity.token && identity.extension)
+    throw new Error("An API token never carries an extension's badge.");
   return store.run(identity, fn);
+}
+
+// For a check that must read a person's own role, never the badge or token it would be clamped to.
+export function withoutIdentity<T>(fn: () => T): T {
+  return store.exit(fn);
 }
 
 export function currentIdentity(): RequestIdentity | null {
@@ -47,16 +66,18 @@ export function currentIdentity(): RequestIdentity | null {
 
 export function narrowedScope(): TokenScope | null {
   const id = currentIdentity();
-  const scope = id?.token?.scope;
+  const scope = id?.token?.scope ?? id?.extension?.scope;
   if (!scope) return null;
   return scope.wholeTeamIds.includes(id!.teamId) ? null : scope;
 }
 
 export function requirePersonalSession(what: string): void {
-  if (currentIdentity()?.token)
+  const id = currentIdentity();
+  if (id?.token)
     throw new Error(
       `An API token can't access ${what}. Sign in to the dashboard to do that.`,
     );
+  if (id?.extension) throw new Error(`An extension can't access ${what}.`);
 }
 
 export function inProjectScope(projectId: string | null | undefined): boolean {

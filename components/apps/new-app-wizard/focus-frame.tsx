@@ -2,7 +2,6 @@ import Link from "@/components/ui/link";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -28,10 +27,7 @@ export function FocusFrame({
   const t = useTranslations("common");
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between px-6 py-5">
-        <Link href="/" className="cursor-pointer">
-          <BrandLogo />
-        </Link>
+      <header className="flex items-center justify-end px-6 py-5">
         <Button variant="ghost" size="icon" asChild aria-label={t("close")}>
           <Link href={exitHref}>
             <X className="size-5" />

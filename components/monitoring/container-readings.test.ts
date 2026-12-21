@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createFormatter, createTranslator } from "next-intl";
 
 import {
-  containerHeadline,
+  containerDiskHeadline,
   containerStats,
   formatReading,
   readings,
@@ -43,10 +43,9 @@ test("CPU is a share of the server, never past 100%", () => {
   const s = sample({ cpu: 400 });
   const [r] = readings([s], NONE);
   assert.equal(r.cpu, 50);
-  assert.deepEqual(containerHeadline(t, f, "cpu", s, r, NONE), [
-    "50%",
-    "of the server, 4.00 of 8 cores",
-  ]);
+  const [average] = containerStats(t, f, "cpu", [r], s, NONE);
+  assert.equal(average.value, "50%");
+  assert.equal(average.sub, "4.00 of 8 cores");
 });
 
 test("with a limit, CPU is a share of the limit on every running copy", () => {
@@ -54,9 +53,9 @@ test("with a limit, CPU is a share of the limit on every running copy", () => {
   const s = sample({ cpu: 50, running: 2 });
   const [r] = readings([s], limits);
   assert.equal(r.cpu, 50);
-  assert.deepEqual(
-    containerHeadline(t, f, "cpu", s, r, limits)[1],
-    "of its limit, 0.50 of 1 core",
+  assert.equal(
+    containerStats(t, f, "cpu", [r], s, limits)[0].sub,
+    "0.50 of 1 core",
   );
   const limit = containerStats(t, f, "cpu", [r], s, limits).find(
     (x) => x.limit,
@@ -80,10 +79,21 @@ test("disk and network are rates between two samples", () => {
   const [first, second] = readings([a, b], NONE);
   assert.equal(formatReading(f, "disk", first), "0 B/s");
   assert.equal(formatReading(f, "disk", second), "1 KB/s");
-  assert.deepEqual(containerHeadline(t, f, "network", b, second, NONE), [
-    "2 KB/s",
-    "in · 512 B/s out",
+  assert.deepEqual(containerDiskHeadline(t, f, second), [
+    "1 KB/s",
+    "read · 0 B/s written",
   ]);
+  const [average, peak, total] = containerStats(
+    t,
+    f,
+    "network",
+    [first, second],
+    b,
+    NONE,
+  );
+  assert.deepEqual(average.value, { received: "1 KB/s", sent: "256 B/s" });
+  assert.deepEqual(peak.value, { received: "2 KB/s", sent: "512 B/s" });
+  assert.deepEqual(total.value, { received: "4 KB", sent: "1 KB" });
 });
 
 test("small shares keep a decimal, large ones round", () => {

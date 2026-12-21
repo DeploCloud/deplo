@@ -32,7 +32,10 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
   description: "A single audit-log event in the active team's timeline.",
   fields: (t) => ({
     id: t.exposeID("id", { nullable: false }),
-    teamId: t.exposeID("teamId"),
+    teamId: t.exposeID("teamId", {
+      description:
+        "Null for an instance event, which every team lists to an instance admin only.",
+    }),
     type: t.field({ type: ActivityTypeEnum, resolve: (a) => a.type }),
     message: t.exposeString("message", {
       description:
@@ -58,6 +61,11 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
         "row (`github`, `gitlab`, `bitbucket`, `gitea`). Null for a person on " +
         "this instance and for an actor with no host, like `system`.",
       resolve: (x) => x.actorProvider as never,
+    }),
+    actorExtension: t.exposeString("actorExtension", {
+      nullable: true,
+      description:
+        "The slug of the extension that acted, beside `actor` it acted for. Null when no extension did.",
     }),
     appId: t.exposeID("appId", { nullable: true }),
     databaseId: t.exposeID("databaseId", { nullable: true }),

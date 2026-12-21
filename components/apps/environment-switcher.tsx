@@ -34,6 +34,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { gqlAction } from "@/lib/graphql-client";
@@ -168,7 +169,7 @@ export function EnvironmentSwitcher({
           {envs.map((e) => {
             const isSelected = e.id === selectedId;
             return (
-              <div key={e.id} className="flex items-center gap-0.5">
+              <div key={e.id} className="group flex items-center gap-0.5">
                 <DropdownMenuItem
                   className="flex-1 cursor-pointer"
                   onSelect={() => select(e.id)}
@@ -180,12 +181,32 @@ export function EnvironmentSwitcher({
                     )}
                   />
                   <span className="flex-1 truncate">{e.name}</span>
-                  {e.isDefault && (
-                    <span className="text-xs text-muted-foreground">
-                      {t("default")}
-                    </span>
-                  )}
                 </DropdownMenuItem>
+                {e.isDefault ? (
+                  <SimpleTooltip content={t("default")}>
+                    <span
+                      role="img"
+                      aria-label={t("default")}
+                      className="flex size-7 shrink-0 items-center justify-center"
+                    >
+                      <Star className="size-4 fill-current" />
+                    </span>
+                  </SimpleTooltip>
+                ) : (
+                  canManage && (
+                    <SimpleTooltip content={t("makeDefault")}>
+                      <button
+                        type="button"
+                        aria-label={t("makeDefault")}
+                        disabled={pending}
+                        onClick={() => makeDefault(e)}
+                        className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-colors outline-none group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"
+                      >
+                        <Star className="size-4" />
+                      </button>
+                    </SimpleTooltip>
+                  )
+                )}
                 {canManage && (
                   <DropdownMenuSub>
                     <DropdownMenuPrimitive.SubTrigger asChild>

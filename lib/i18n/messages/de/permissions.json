@@ -8,8 +8,9 @@
     "clearSearch": "Suche leeren",
     "noMatch": "Keine Berechtigung passt zu deiner Suche.",
     "selectAll": "Alle auswählen",
-    "unselectAll": "Alle abwählen",
+    "unselectAll": "Auswahl aufheben",
     "outOfReach": "Außer Reichweite",
+    "instanceOnly": "Nur Instanz-Admins können das nutzen. Es lässt sich niemandem geben.",
     "sensitive": "Sensible Berechtigung",
     "sensitiveTip": "Sensibel: Damit lassen sich Daten zerstören oder Zugriff weitergeben. Vergib sie bewusst.",
     "alwaysGranted": "Immer vergeben",
@@ -62,12 +63,12 @@
     },
     "create_apps": {
       "label": "Apps erstellen",
-      "description": "Eine neue App aus einem Repository, einem Image, einer Vorlage oder einem Upload hinzufügen.",
-      "keywords": "neu app hinzufügen deploy quelle vorlage"
+      "description": "Eine neue App aus einem Repository, einem Image, dem App Store oder einem Upload hinzufügen.",
+      "keywords": "neu app hinzufügen deploy quelle vorlage store app-store"
     },
     "deploy_apps": {
       "label": "Apps deployen",
-      "description": "Deployen, erneut deployen und ein laufendes Deploy abbrechen.",
+      "description": "Deployen, erneut deployen und ein laufendes Deployment abbrechen.",
       "keywords": "redeploy build release veröffentlichen"
     },
     "rollback_apps": {

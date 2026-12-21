@@ -10,6 +10,7 @@
     "selectAll": "Selecionar tudo",
     "unselectAll": "Desmarcar tudo",
     "outOfReach": "Fora de alcance",
+    "instanceOnly": "Só administradores da instância podem usar isto. Não pode ser dado a ninguém.",
     "sensitive": "Permissão sensível",
     "sensitiveTip": "Sensível: pode destruir dados ou entregar acesso. Conceda com cuidado.",
     "alwaysGranted": "Sempre concedida",
@@ -62,8 +63,8 @@
     },
     "create_apps": {
       "label": "Criar Apps",
-      "description": "Adicionar uma App nova a partir de um repositório, imagem, modelo ou upload.",
-      "keywords": "nova app adicionar deploy origem modelo"
+      "description": "Adicionar uma App nova a partir de um repositório, de uma imagem, da App Store ou de um upload.",
+      "keywords": "nova app adicionar deploy origem modelo store app-store"
     },
     "deploy_apps": {
       "label": "Fazer deploy de Apps",
@@ -132,7 +133,7 @@
     },
     "reveal_secrets": {
       "label": "Revelar valores secretos",
-      "description": "Ler de volta o valor de uma variável oculta, string de conexão ou senha.",
+      "description": "Ver o valor de uma variável oculta, string de conexão ou senha.",
       "keywords": "mostrar revelar descriptografar senha conexão"
     },
     "create_folders": {

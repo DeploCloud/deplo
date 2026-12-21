@@ -1,13 +1,16 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { AppLogo } from "@/components/shared/project-logo";
 import { DB_LOGOS } from "@/components/storage/db-engines";
-import { CleanupNowButton } from "@/components/monitoring/cleanup-now-button";
 import { useKeptQuery } from "@/components/monitoring/tab-memory";
-import { Skeleton } from "@/components/ui/skeleton";
+import { MetricHeadline } from "@/components/monitoring/metric-panel";
+import { AnimatedHeight } from "@/components/shared/animated-height";
+import { Spinner } from "@/components/ui/spinner";
+import { SimpleTooltip } from "@/components/ui/tooltip";
+import { Bone } from "@/components/ui/skeleton";
+import { ChevronRight, Clock } from "lucide-react";
 import {
   diskSlices,
   type DiskSlice,
@@ -17,14 +20,13 @@ import type { DatabaseType } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 import { DocsLink } from "@/components/ui/docs-link";
 import { useFormats } from "@/lib/i18n/format";
-import { motion } from "motion/react";
-import { PULSE } from "@/components/motion/presets";
 
 const QUERY = /* GraphQL */ `
   query MonitoringDiskUsage($serverId: ID!) {
     serverDiskUsage(serverId: $serverId) {
       cleanableBytes
       measuredAt
+      refreshing
       workloads {
         id
         kind
@@ -43,79 +45,125 @@ type Usage = {
   workloads: DiskWorkloadRow[];
   cleanableBytes: number | null;
   measuredAt: string;
+  refreshing: boolean;
 };
 
 const POLL_MS = 60_000;
+const REFRESH_POLL_MS = 6_000;
 type DiskWords = ReturnType<typeof useTranslations<"monitoring.disk">>;
+// Until the first answer, rows in the shape most servers answer with: three apps, the rest, a cleanup, system, free.
+const BONES: DiskWorkloadRow[] = [
+  "web-frontend",
+  "postgres",
+  "worker",
+  "x",
+].map((name) => ({
+  id: `bone-${name}`,
+  kind: "app",
+  name,
+  logo: null,
+  logoTone: null,
+  engine: null,
+  href: null,
+  bytes: 1,
+}));
 
 // What takes the disk, as a ring: the apps, what a cleanup frees, the system and what is left.
 export function DiskBreakdown({
   serverId,
-  serverName,
   used,
   total,
   pct,
 }: {
   serverId: string;
-  serverName: string;
   used: number;
   total: number;
   pct: number;
 }) {
   const t = useTranslations("monitoring.disk");
+  const f = useFormats();
   const data = useKeptQuery<{ serverDiskUsage: Usage | null }>(
     QUERY,
     { serverId },
-    POLL_MS,
+    (a) => (a?.serverDiskUsage?.refreshing ? REFRESH_POLL_MS : POLL_MS),
   )?.serverDiskUsage;
-  // Until the first answer the split is unknown, not all system.
-  const slices =
-    data === undefined
-      ? []
-      : diskSlices({
-          t,
-          workloads: data?.workloads ?? [],
-          cleanable: data?.cleanableBytes ?? null,
-          used,
-          total,
-        });
+  // Until the first answer the ring shows only used and free: the split is unknown, not all system.
+  const loading = data === undefined;
+  const slices = diskSlices({
+    t,
+    workloads: data?.workloads ?? [],
+    cleanable: data?.cleanableBytes ?? null,
+    used,
+    total,
+  });
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col items-center gap-x-12 gap-y-6 py-2 md:flex-row">
-        <Ring slices={slices} total={total} pct={pct} />
-        <div className="w-full min-w-0 flex-1 divide-y divide-border">
-          {data === undefined &&
-            [0, 1, 2, 3].map((i) => (
-              <div key={i} className="flex min-h-11 items-center py-1.5">
-                <Skeleton className="h-4 w-2/3" />
-              </div>
+      <AnimatedHeight scroll={false}>
+        <div className="flex flex-col items-center gap-x-12 gap-y-6 py-2 md:flex-row">
+          <div className="flex shrink-0 flex-col items-center gap-4">
+            <Ring slices={slices} total={total} pct={pct} />
+            <MetricHeadline
+              headline={[f.size(used), t("ofTotal", { total: f.size(total) })]}
+            >
+              <MeasuredMark data={data} />
+            </MetricHeadline>
+          </div>
+          <div className="w-full min-w-0 flex-1 divide-y divide-border">
+            {(loading
+              ? diskSlices({ t, workloads: BONES, cleanable: 1, used, total })
+              : slices
+            ).map((s) => (
+              <Row
+                key={s.key}
+                slice={s}
+                total={total}
+                loading={loading && s.kind !== "free"}
+                href={
+                  loading
+                    ? null
+                    : s.kind === "others"
+                      ? `/settings/servers/${serverId}?tab=apps&sort=memory`
+                      : s.workload?.href
+                }
+              />
             ))}
-          {slices.map((s) => (
-            <Row
-              key={s.key}
-              slice={s}
-              total={total}
-              action={
-                s.kind === "cleanable" ? (
-                  <CleanupNowButton
-                    serverId={serverId}
-                    serverName={serverName}
-                  />
-                ) : undefined
-              }
-            />
-          ))}
+          </div>
         </div>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {data === undefined
-          ? t("measuring")
-          : data === null
-            ? t("unknown")
-            : measuredLine(t, data.measuredAt)}
-      </p>
+      </AnimatedHeight>
+      {data === null && (
+        <p className="text-xs text-muted-foreground">{t("unknown")}</p>
+      )}
     </div>
+  );
+}
+
+// When the numbers were measured, on hover; it turns while a newer one runs. Absolute, so the line stays centered.
+function MeasuredMark({ data }: { data: Usage | null | undefined }) {
+  const t = useTranslations("monitoring.disk");
+  if (data === null) return null;
+  const busy = data === undefined || data.refreshing;
+  const tip =
+    data === undefined
+      ? t("measuring")
+      : data.refreshing
+        ? `${measuredLine(t, data.measuredAt)} ${t("measuringAgain")}`
+        : measuredLine(t, data.measuredAt);
+  return (
+    <SimpleTooltip content={tip}>
+      <span
+        tabIndex={0}
+        role="img"
+        aria-label={tip}
+        className="absolute ms-2 mt-[3px] inline-flex text-muted-foreground"
+      >
+        {busy ? (
+          <Spinner className="size-3.5" />
+        ) : (
+          <Clock aria-hidden className="size-3.5" />
+        )}
+      </span>
+    </SimpleTooltip>
   );
 }
 
@@ -146,17 +194,6 @@ function Ring({
   return (
     <div className="relative size-60 shrink-0">
       <svg viewBox="0 0 240 240" className="size-full" aria-hidden>
-        {slices.length === 0 && (
-          <motion.circle
-            cx="120"
-            cy="120"
-            r={R}
-            fill="none"
-            stroke="var(--muted)"
-            strokeWidth={STROKE}
-            {...PULSE}
-          />
-        )}
         {slices.map((s, i) => {
           const len = lens[i];
           const offset = starts[i];
@@ -192,11 +229,13 @@ function Ring({
 function Row({
   slice: s,
   total,
-  action,
+  href,
+  loading,
 }: {
   slice: DiskSlice;
   total: number;
-  action?: React.ReactNode;
+  href?: string | null;
+  loading: boolean;
 }) {
   const t = useTranslations("monitoring.disk");
   const f = useFormats();
@@ -212,7 +251,7 @@ function Row({
   const share = total > 0 ? (s.bytes / total) * 100 : 0;
   const name = (
     <span className="block truncate text-sm" title={s.label}>
-      {s.label}
+      <Bone loading={loading && (!!w || s.kind === "others")}>{s.label}</Bone>
     </span>
   );
   return (
@@ -223,23 +262,38 @@ function Row({
           className={cn(
             "size-2.5 shrink-0 rounded-[3px]",
             s.kind === "free" && "ring-1 ring-border ring-inset",
+            loading && "bg-muted",
           )}
-          style={{ background: s.color }}
+          style={{ background: loading ? undefined : s.color }}
         />
         {w && (
-          <AppLogo
-            logo={
-              w.logo ??
-              (w.engine ? (DB_LOGOS[w.engine as DatabaseType] ?? null) : null)
-            }
-            tone={w.logoTone as "dark" | "light" | null}
-            size={20}
-          />
+          <Bone box loading={loading}>
+            <AppLogo
+              logo={
+                w.logo ??
+                (w.engine ? (DB_LOGOS[w.engine as DatabaseType] ?? null) : null)
+              }
+              tone={w.logoTone as "dark" | "light" | null}
+              size={20}
+            />
+          </Bone>
         )}
         <span className="min-w-0">
-          {w?.href ? (
-            <Link href={w.href} className="hover:underline">
+          {href ? (
+            <Link
+              href={href}
+              className={cn(
+                "flex max-w-full items-center gap-1",
+                s.kind === "others" ? "group" : "hover:underline",
+              )}
+            >
               {name}
+              {s.kind === "others" && (
+                <ChevronRight
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                />
+              )}
             </Link>
           ) : (
             name
@@ -250,11 +304,14 @@ function Row({
             </span>
           )}
         </span>
-        {action && <span className="ml-2 shrink-0">{action}</span>}
       </span>
-      <span className="text-right text-sm tabular-nums">{f.size(s.bytes)}</span>
+      <span className="text-right text-sm tabular-nums">
+        <Bone loading={loading}>{loading ? "00.0 GB" : f.size(s.bytes)}</Bone>
+      </span>
       <span className="text-right text-xs text-muted-foreground tabular-nums">
-        {share > 0 && share < 1 ? "<1" : Math.round(share)}%
+        <Bone loading={loading}>
+          {loading ? "00" : share > 0 && share < 1 ? "<1" : Math.round(share)}%
+        </Bone>
       </span>
     </div>
   );

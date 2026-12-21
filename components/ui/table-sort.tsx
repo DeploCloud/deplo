@@ -51,11 +51,22 @@ export function nextSort<T, K extends string>(
   return { key, dir: typeof sample === "number" ? "desc" : "asc" };
 }
 
+/** `?sort=<column>` from a link: that column, biggest first; anything else sorts nothing. */
+export function sortFromParam<K extends string>(
+  param: string | null,
+  columns: Record<K, unknown>,
+): SortState<K> {
+  return param && Object.hasOwn(columns, param)
+    ? { key: param as K, dir: "desc" }
+    : null;
+}
+
 export function useTableSort<T, K extends string>(
   rows: readonly T[],
   columns: Record<K, (row: T) => SortValue>,
+  initial: SortState<K> = null,
 ) {
-  const [sort, setSort] = React.useState<SortState<K>>(null);
+  const [sort, setSort] = React.useState<SortState<K>>(initial);
   return {
     rows: sort ? sortRows(rows, columns[sort.key], sort.dir) : [...rows],
     sort,

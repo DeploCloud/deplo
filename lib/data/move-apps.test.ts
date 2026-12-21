@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import {
   environments as environmentsTable,
   folders as foldersTable,
@@ -359,4 +360,101 @@ test("an app moved away from a database it points at says so in Activity", async
     .from(activities)
     .where(eq(activities.messageKey, "folders.lostNeighbours"));
   assert.equal(warned.length, 1);
+});
+
+const asOwner = <T>(fn: () => Promise<T>): Promise<T> =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+
+async function connect(appId: string, databaseId: string) {
+  await insertEnvVars(db as unknown as Parameters<typeof insertEnvVars>[0], [
+    {
+      id: `env_${appId}_${databaseId}`,
+      appId,
+      key: "DATABASE_URL",
+      valueEnc: encryptSecret("postgres://u:p@db-main:5432/app"),
+      targets: ["production"],
+      type: "secret",
+      note: null,
+      databaseId,
+      databaseUnlinked: false,
+      createdByUserId: null,
+      updatedByUserId: null,
+      createdAt: T0,
+      updatedAt: T0,
+    },
+  ]);
+}
+
+const databaseAt = async (id: string) =>
+  (
+    await db
+      .select({ environmentId: databasesTable.environmentId })
+      .from(databasesTable)
+      .where(eq(databasesTable.id, id))
+  )[0]?.environmentId;
+
+const entries = async (key: string) =>
+  (
+    await db
+      .select({ id: activities.id })
+      .from(activities)
+      .where(eq(activities.messageKey, key))
+  ).length;
+
+test("a database only this app uses follows it into an environment and back out", async () => {
+  await seedDatabase(db, { id: "db_main", name: "main", status: "stopped" });
+  await connect(APP, "db_main");
+  await asOwner(async () => {
+    await moveAppToProject(APP, PROJECT);
+    assert.equal(await databaseAt("db_main"), ENV_MAIN);
+    await moveAppToEnvironment(APP, ENV_SIDE);
+    assert.equal(await databaseAt("db_main"), ENV_SIDE);
+    await moveAppToFolder(APP, MY_FOLDER);
+    assert.equal(await databaseAt("db_main"), null);
+  });
+  assert.equal(await entries("projects.databaseFollowed"), 3);
+  assert.equal(await entries("folders.lostNeighbours"), 0);
+});
+
+test("a database another app still uses stays, until the last one moves", async () => {
+  await seedDatabase(db, { id: "db_main", name: "main", status: "stopped" });
+  await connect(APP, "db_main");
+  await connect(APP_2, "db_main");
+  await asOwner(async () => {
+    await moveAppToProject(APP, PROJECT);
+    assert.equal(await databaseAt("db_main"), null);
+    assert.equal(await entries("folders.lostNeighbours"), 1);
+    await moveAppToProject(APP_2, PROJECT);
+    assert.equal(await databaseAt("db_main"), ENV_MAIN);
+  });
+  assert.equal(await entries("folders.lostNeighbours"), 1);
+});
+
+test("apps moved together take the database they share", async () => {
+  await seedDatabase(db, { id: "db_main", name: "main", status: "stopped" });
+  await connect(APP, "db_main");
+  await connect(APP_2, "db_main");
+  await db.update(appsTable).set({
+    projectId: PROJECT,
+    environmentId: ENV_MAIN,
+  });
+  await db.update(databasesTable).set({ environmentId: ENV_MAIN });
+  await asOwner(() => moveAppsToFolder([APP, APP_2], MY_FOLDER));
+  assert.equal(await databaseAt("db_main"), null);
+});
+
+test("a database stays where its name is taken at the destination", async () => {
+  await seedDatabase(db, { id: "db_main", name: "main", status: "stopped" });
+  await connect(APP, "db_main");
+  await seedApp(db, {
+    id: "prj_clash",
+    slug: "clash",
+    projectId: PROJECT,
+    environmentId: ENV_MAIN,
+    compose: "services:\n  db-main:\n    image: postgres\n",
+  });
+  await asOwner(() => moveAppToProject(APP, PROJECT));
+  assert.equal((await placementOf()).environmentId, ENV_MAIN);
+  assert.equal(await databaseAt("db_main"), null);
+  assert.equal(await entries("folders.lostNeighbours"), 1);
 });

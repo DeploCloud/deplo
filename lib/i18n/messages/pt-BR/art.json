@@ -43,7 +43,7 @@
   "liveNoLogs": "Um App e uma janela de log ainda vazia",
   "newAppNoServer": "O contorno de um App com uma seta para um servidor que não existe",
   "noNewRepos": "Uma fileira de caixas de repositório vazias",
-  "newTemplateGone": "O cartão de um modelo que não pôde ser obtido",
+  "newTemplateGone": "O cartão de uma App que não pôde ser obtida",
   "newRepoGone": "A caixa de um repositório que não existe mais",
   "newComposeGone": "O contorno de um arquivo compose que não pôde ser lido",
   "metricsNotRunning": "Um gráfico plano ao lado de um App desligado",
@@ -106,8 +106,10 @@
   "noMatchingMembers": "Três pessoas e uma busca que não encontrou nenhuma",
   "noMatchingUsers": "Uma pessoa ao lado de uma lista de contas, e uma busca que não encontrou nenhuma",
   "noTokens": "Um cartão-chave ainda sem nada escrito",
-  "templateGone": "A caixa de um modelo que não está mais no catálogo",
+  "templateGone": "A caixa de uma App que não está mais na App Store",
   "catalogOffline": "A web e um servidor com o cabo entre eles desconectado",
-  "noTemplatesMatch": "Três contornos de modelo e uma busca que não encontrou nenhum",
-  "paletteEmpty": "Uma barra de busca sobre resultados vazios"
+  "noTemplatesMatch": "Três contornos de App e uma busca que não encontrou nenhuma",
+  "paletteEmpty": "Uma barra de busca sobre resultados vazios",
+  "noExtensions": "Uma janela do painel e espaço para uma extensão",
+  "extensionsFailed": "Uma placa de extensão com um aviso"
 }

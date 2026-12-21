@@ -47,6 +47,7 @@ test("leaves a path that belongs to no team", () => {
 });
 
 test("leaves an asset alone, page or not", () => {
+  assert.equal(withTeam("/app-store", "acme"), "/acme/app-store");
   assert.equal(withTeam("/templates", "acme"), "/acme/templates");
   assert.equal(withTeam("/templates/n8n.svg", "acme"), "/templates/n8n.svg");
   assert.equal(withTeam("/logo.svg", "acme"), "/logo.svg");

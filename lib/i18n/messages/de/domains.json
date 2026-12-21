@@ -99,7 +99,7 @@
     "path": "Interner Pfad",
     "pathInfo": "Nur Anfragen unter diesem Pfad gehen an dieses Ziel. Leer lassen, um den ganzen Host zu routen.",
     "strip": "Pfad vor dem Weiterleiten entfernen",
-    "stripInfo": "Entfernt das Präfix des internen Pfads vor dem Weiterleiten aus der Anfrage, sodass die App den Pfad ohne es bekommt (Traefik <code>stripprefix</code>).",
+    "stripInfo": "Entfernt das Präfix des internen Pfads vor dem Weiterleiten aus der Anfrage, sodass die App den Pfad ohne dieses Präfix bekommt (Traefik <code>stripprefix</code>).",
     "middlewares": "Middlewares",
     "middlewaresInfo": "Traefik-Middlewares, durch Kommas getrennt und der Reihe nach angewandt, z. B. <code>redirect-https, rate-limit, compress</code>. Jede muss am Proxy schon definiert sein."
   },
@@ -188,7 +188,7 @@
     "tunnel": "Cloudflare Tunnel nutzen",
     "tunnelInfo": "Cloudflare erreicht diesen Server über eine Verbindung, die es selbst öffnet: kein Port zu öffnen, HTTPS inklusive. Der erste startet den Proxy des Servers kurz neu.",
     "proxy": "Über den Cloudflare-Proxy",
-    "proxyInfo": "Besucher landen zuerst bei Cloudflare, das die Adresse dieses Servers verbirgt. Aus, zeigt der Eintrag direkt auf den Server."
+    "proxyInfo": "Besucher landen zuerst bei Cloudflare, das die Adresse dieses Servers verbirgt. Ist die Option aus, zeigt der Eintrag direkt auf den Server."
   },
   "cloudflareNote": {
     "title": "Cloudflare erkannt",
@@ -222,7 +222,7 @@
     "noTeams": "Du verwaltest in keinem Team Domains.",
     "noMatch": "Kein Team passt zu deiner Suche.",
     "shared": "Alle in diesen Teams dürfen sie nutzen",
-    "sharedInfo": "Aus, bekommst nur du automatisches DNS. An, auch jedes Mitglied dieser Teams, das Domains hinzufügen darf, mit deinem API-Token.",
+    "sharedInfo": "Ausgeschaltet bekommst nur du automatisches DNS. Eingeschaltet bekommt es auch jedes Mitglied dieser Teams, das Domains hinzufügen darf, über dein API-Token.",
     "noTeam": "Kein Team",
     "anyone": "Alle in diesen Teams",
     "onlyYou": "Nur du",
@@ -243,7 +243,7 @@
     "description": "Deine eigenen Zertifikate. {brand} installiert jedes auf den Servern, deren Domains es abdeckt.",
     "add": "Zertifikat hinzufügen",
     "emptyTitle": "Keine eigenen Zertifikate",
-    "emptyDescription": "Domains bekommen automatisch ein kostenloses Zertifikat. Füge eines nur für einen Wildcard oder ein Zertifikat hinzu, das du schon hast.",
+    "emptyDescription": "Domains bekommen automatisch ein kostenloses Zertifikat. Füge nur für eine Wildcard-Domain oder ein bereits vorhandenes Zertifikat eines hinzu.",
     "deleteTitle": "Zertifikat löschen?",
     "deleteDescription": "{brand} nimmt das Zertifikat für <strong>{subject}</strong> von jedem Server.",
     "deleteKeptOn": "Es verschwindet auch von {servers}, wo es gefunden wurde: Was es dort ausgeliefert hat, verliert es.",
@@ -268,7 +268,7 @@
     "certificateInfo": "Die vollständige Kette: erst dein Zertifikat, dann alle Zwischenzertifikate. Meist die Datei fullchain.pem.",
     "privateKey": "Privater Schlüssel",
     "privateKeyInfo": "Der Schlüssel, für den dieses Zertifikat ausgestellt wurde, ohne Passphrase. Er wird verschlüsselt gespeichert und nie wieder angezeigt.",
-    "teamsInfo": "Welche Teams es nutzen dürfen. Eines, das ein Zertifikat ersetzt, behält dessen Teams, außer du wählst hier.",
+    "teamsInfo": "Welche Teams es nutzen dürfen. Ein neues Zertifikat, das ein bestehendes ersetzt, behält dessen Teams, außer du wählst sie hier neu aus.",
     "everyTeam": "Jedes Team darf es nutzen",
     "added": "Zertifikat hinzugefügt: {brand} installiert es, wo es gebraucht wird",
     "adding": "Wird hinzugefügt",

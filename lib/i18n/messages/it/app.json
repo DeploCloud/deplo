@@ -62,7 +62,7 @@
     "open": "Vedi il compose completo",
     "title": "Compose completo",
     "description": "Il tuo compose con routing, rete e percorsi dei mount già inseriti. <strong>Sola lettura</strong>, rigenerato a ogni deploy.",
-    "rendering": "Generazione…",
+    "rendering": "Generazione",
     "empty": "Ancora niente da mostrare - fai il deploy di questa App una volta per generarne lo stack."
   },
   "rollback": {
@@ -132,7 +132,7 @@
     "count": {
       "restarting": "{count, plural, other {# in riavvio}}",
       "stopped": "{count, plural, one {# fermo} other {# fermi}}",
-      "unhealthy": "{count, plural, other {# non funzionanti}}",
+      "unhealthy": "{count, plural, one {# non funzionante} other {# non funzionanti}}",
       "starting": "{count, plural, other {# in avvio}}",
       "running": "{count, plural, other {# in esecuzione}}",
       "notCreated": "{count, plural, one {# non creato} other {# non creati}}"
@@ -307,7 +307,7 @@
       "mountPathChars": "Il percorso dentro l'App non può contenere spazi o \":\"",
       "reserved": "{path} appartiene al sistema e non si può sostituire",
       "samePath": "Due mount condividono il percorso {path}",
-      "sameName": "Due volume condividono il nome {name}"
+      "sameName": "Due volumi condividono il nome {name}"
     },
     "readout": {
       "readOnly": "L'App può leggerlo ma non modificarlo.",
@@ -362,7 +362,7 @@
     "lastChange": "Ultima modifica",
     "dialog": {
       "updated": "Password aggiornata - attiva su ogni dominio",
-      "adding": "Aggiunta della credenziale…",
+      "adding": "Aggiunta della credenziale",
       "added": "Credenziale aggiunta - ora ogni dominio chiede questo login",
       "changeTitle": "Cambia password - {username}",
       "addTitle": "Aggiungi una credenziale basic-auth",
@@ -370,7 +370,7 @@
       "addDescription": "Questo login sarà richiesto su ogni dominio dell'App, pochi secondi dopo il salvataggio.",
       "newPassword": "Inserisci una nuova password",
       "generate": "Genera una password robusta",
-      "saving": "Salvataggio…"
+      "saving": "Salvataggio"
     }
   },
   "controls": {

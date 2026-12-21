@@ -1,35 +1,41 @@
 {
-  "title": "Modèles",
-  "template": "Modèle",
-  "lead": "<n>{count, number}</n> Apps, bases de données et services, en un clic chacun.",
-  "allTemplates": "Tous les modèles <muted>{count, number}</muted>",
-  "aToZ": "De A à Z",
+  "title": "App Store",
+  "template": "App",
+  "lead": "{count, number} Apps, bases de données et services, en un clic chacun.",
+  "allTemplates": "Toutes les Apps",
+  "allSubtitle": "{count, plural, one {# App} other {# Apps}}, de A à Z",
   "browseByCategory": "Parcourir par catégorie",
-  "results": "{count, plural, one {# modèle} other {# modèles}}",
-  "showMore": "Afficher {count, number} de plus",
+  "results": "{count, plural, one {# App} other {# Apps}}",
+  "resultsFor": "{count, plural, one {# App} other {# Apps}} pour « {query} »",
   "all": "Tous",
-  "more": "Plus",
+  "seeAll": "Tout voir",
+  "inCollection": "{count, plural, one {# App} other {# Apps}} dans « {title} »",
   "scrollLeft": "Faire défiler vers la gauche",
   "scrollRight": "Faire défiler vers la droite",
   "deploy": "Faire le deploy",
-  "related": "Similaires",
+  "featured": "À la une",
+  "about": "Description",
+  "information": "Informations",
+  "youMightLike": "Vous aimerez aussi",
+  "moreIn": "Plus d’Apps dans {category}",
   "noMatch": {
-    "title": "Aucun modèle ne correspond",
+    "title": "Aucune App ne correspond",
     "description": "Essayez un autre mot, ou choisissez une autre catégorie."
   },
   "offline": {
-    "title": "Le catalogue de modèles est injoignable",
-    "description": "{brand} n'a pas pu joindre le service des modèles. Vérifiez l'accès à internet de ce serveur et réessayez."
+    "title": "L'App Store est injoignable",
+    "description": "{brand} n'a pas pu joindre l'App Store. Vérifiez l'accès à internet de ce serveur et réessayez."
   },
   "gone": {
-    "title": "Ce modèle n'est pas disponible",
-    "description": "Il a peut-être été renommé ou retiré du catalogue, ou le catalogue était injoignable.",
-    "back": "Retour aux modèles"
+    "title": "Cette App n'est pas disponible",
+    "description": "Elle a peut-être été renommée ou retirée de l'App Store, ou l'App Store était injoignable.",
+    "back": "Retour à l'App Store"
   },
   "search": {
-    "label": "Rechercher des modèles",
-    "submit": "Voir les résultats",
-    "found": "{found, number} sur {total, number}"
+    "label": "Chercher une App",
+    "seeAll": "Voir les {count, number} résultats",
+    "clear": "Effacer la recherche",
+    "popular": "Recherches populaires"
   },
   "variant": {
     "label": "Variante",
@@ -38,10 +44,15 @@
   "details": {
     "category": "Catégorie",
     "developedBy": "Développé par",
-    "submittedBy": "Proposé par",
     "sourceCode": "Code source",
     "website": "Site web",
-    "documentation": "Documentation"
+    "documentation": "Documentation",
+    "updated": "Mis à jour",
+    "added": "Ajouté"
+  },
+  "gallery": {
+    "title": "Captures d’écran",
+    "alt": "Capture d’écran {n, number} de {name}"
   },
   "trademarks": {
     "title": "Marques",
@@ -51,19 +62,12 @@
     "new": "Nouveau",
     "compose": "Fichier compose",
     "composeLink": "Fichier compose depuis un lien",
-    "submit": "Proposer un modèle"
+    "submit": "Proposer une App"
   },
   "composeLink": {
     "title": "Faire le deploy d'un fichier compose depuis un lien",
     "description": "L'assistant de nouvelle App s'ouvre avec lui, pour que vous puissiez le lire avant qu'il ne s'exécute.",
     "label": "Lien",
     "invalid": "Ce n'est pas un lien https vers un fichier compose."
-  },
-  "skeleton": {
-    "name": "Nom du modèle",
-    "description": "Une courte description de ce que ce modèle exécute.",
-    "value": "Espace réservé",
-    "about": "Un service autonome dont vous pouvez faire le deploy en un clic, avec son stockage et son adresse déjà prêts. Il démarre avec des réglages sensés, garde ses données d'un deploy à l'autre et se met à jour quand vous le décidez. Tout ce dont il a besoin est décrit dans le modèle, donc chaque deploy donne le même résultat.",
-    "setup": "Ouvrez-le une fois en ligne pour terminer la première configuration."
   }
 }

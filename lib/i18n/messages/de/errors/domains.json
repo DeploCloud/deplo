@@ -28,7 +28,7 @@
   "dns": {
     "notManaged": "{brand} verwaltet den DNS-Eintrag von {name} nicht und kann daher nicht ändern, wie Cloudflare sie ausliefert",
     "heldElsewhere": "Eine andere Domain auf {name} hält ihren DNS-Eintrag: Ändere Tunnel und Proxy dort",
-    "connectionGone": "Ihre Cloudflare-Verbindung gibt es in {brand} nicht mehr",
+    "connectionGone": "Die Cloudflare-Verbindung dieser Domain gibt es in {brand} nicht mehr",
     "noServer": "Diese App hat noch keinen Server und kann daher keinen Tunnel nutzen",
     "notConnected": "{name} liegt in keiner für automatisches DNS verbundenen Domain und kann daher keinen Cloudflare Tunnel nutzen",
     "noProxy": "{brand} hat den Proxy auf diesem Server nicht installiert und kann dort daher keinen Cloudflare Tunnel betreiben.",
@@ -71,7 +71,7 @@
     "notListed": "Dieses Zertifikat ist nicht in der Liste",
     "teamsGone": "Ein oder mehrere ausgewählte Teams gibt es nicht mehr.",
     "foreign": "Andere Teams liefern schon Namen darunter aus: {names}{more, plural, =0 {} other { und # weitere}}. Teile es auch mit diesen Teams.",
-    "inUse": "{action, select, add {Dieses Zertifikat würde Domains ohne Zertifikat lassen} delete {Dieses Zertifikat kann nicht gelöscht werden} other {Diese Teams können es noch nicht verlieren}}: Diese Domains nutzen es noch: {names}{more, plural, =0 {} other { und # weitere}}. Stelle sie zuerst auf ein anderes Zertifikat um."
+    "inUse": "{action, select, add {Dieses Zertifikat würde Domains ohne Zertifikat lassen} delete {Dieses Zertifikat kann nicht gelöscht werden} other {Diesen Teams kann der Zugriff noch nicht entzogen werden}}: Diese Domains nutzen es noch: {names}{more, plural, =0 {} other { und # weitere}}. Stelle sie zuerst auf ein anderes Zertifikat um."
   },
   "address": {
     "invalidUrl": "{label} muss eine gültige URL sein",

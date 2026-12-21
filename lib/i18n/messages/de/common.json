@@ -60,7 +60,7 @@
     "staleTitle": "{brand} wurde aktualisiert",
     "staleBody": "Dieser Tab läuft noch mit der vorherigen Version. Neu laden holt die neue.",
     "interruptedTitle": "Verbindung unterbrochen",
-    "interruptedBody": "Die Seite hat mitten im Laden aufgehört. Neu laden lädt sie weiter."
+    "interruptedBody": "Das Laden der Seite wurde unterbrochen. Lade sie neu, um es erneut zu versuchen."
   },
   "copy": "Kopieren",
   "copied": "Kopiert",

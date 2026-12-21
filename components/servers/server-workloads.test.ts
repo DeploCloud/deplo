@@ -46,6 +46,8 @@ function workload(over: Partial<ServerWorkload>): ServerWorkload {
     status: "active",
     cpu: 3,
     memUsed: 1024,
+    netRx: null,
+    netTx: null,
     restarts: 0,
     containers: [],
     ...over,

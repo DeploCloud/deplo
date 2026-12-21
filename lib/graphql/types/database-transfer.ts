@@ -29,7 +29,7 @@ const DatabaseTransferTargetRef = builder
     }),
   });
 
-const DatabaseTransferInfoRef = builder
+export const DatabaseTransferInfoRef = builder
   .objectRef<DatabaseTransferInfo>("DatabaseTransferInfo")
   .implement({
     description:

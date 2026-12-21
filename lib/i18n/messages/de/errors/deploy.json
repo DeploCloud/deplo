@@ -1,7 +1,7 @@
 {
   "compose": {
     "tooLarge": "Die Compose-Datei ist zu groß (höchstens 256 KiB).",
-    "tooManyEntries": "Die Compose-Datei erweitert sich zu zu vielen Einträgen - schreib ihre YAML-Anker aus.",
+    "tooManyEntries": "Die Compose-Datei erzeugt beim Auflösen zu viele Einträge - schreib die YAML-Anker aus.",
     "invalid": "Ungültige docker-compose-Datei: {error}",
     "noServices": "Die Compose-Datei hat keine Dienste zum Deployen",
     "cannotJoinProxy": "Der Dienst {service} kann dem Netzwerk des Proxys nicht beitreten"

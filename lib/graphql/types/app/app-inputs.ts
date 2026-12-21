@@ -180,10 +180,14 @@ export const CreateAppInputType = builder.inputType("CreateAppInput", {
     repo: t.field({ type: GitRepoInput, required: false }),
     dockerImage: t.string({ required: false }),
     logo: t.string({ required: false }),
-    logoFromTemplate: t.boolean({
+    logoFromStore: t.boolean({
       required: false,
       description:
-        "The logo above is a template's own. Deplo reads it once for the plate that keeps a monochrome mark visible on both themes.",
+        "The logo above is an App Store app's own. Deplo reads it once for the plate that keeps a monochrome mark visible on both themes.",
+    }),
+    logoFromTemplate: t.boolean({
+      required: false,
+      deprecationReason: "Use logoFromStore.",
     }),
     compose: t.string({ required: false }),
     serverId: t.id({ required: false }),

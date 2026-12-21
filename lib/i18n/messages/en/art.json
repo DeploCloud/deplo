@@ -43,7 +43,7 @@
   "liveNoLogs": "An app and a log window with nothing written yet",
   "newAppNoServer": "An app outline with an arrow to a server that is not there",
   "noNewRepos": "A row of empty repository crates",
-  "newTemplateGone": "A template card that could not be fetched",
+  "newTemplateGone": "An app card that could not be fetched",
   "newRepoGone": "A repository crate that is no longer there",
   "newComposeGone": "A compose file outline that could not be read",
   "metricsNotRunning": "A flat chart beside an app that is switched off",
@@ -106,8 +106,10 @@
   "noMatchingMembers": "Three people and a search that found none of them",
   "noMatchingUsers": "A person beside a list of accounts, and a search that found none",
   "noTokens": "A key card with nothing written on it yet",
-  "templateGone": "A template crate that is not in the catalog any more",
+  "templateGone": "An app crate that is not in the App Store any more",
   "catalogOffline": "The web and a server with the cable between them pulled out",
-  "noTemplatesMatch": "Three template outlines and a search that found none",
-  "paletteEmpty": "A search bar over blank results"
+  "noTemplatesMatch": "Three app outlines and a search that found none",
+  "paletteEmpty": "A search bar over blank results",
+  "noExtensions": "A panel window and room for an extension",
+  "extensionsFailed": "An extension sign with a warning"
 }

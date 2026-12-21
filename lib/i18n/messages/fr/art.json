@@ -43,7 +43,7 @@
   "liveNoLogs": "Une App et une fenêtre de log encore vide",
   "newAppNoServer": "Le contour d'une App avec une flèche vers un serveur absent",
   "noNewRepos": "Une rangée de caisses de dépôts vides",
-  "newTemplateGone": "La carte d'un modèle qui n'a pas pu être récupéré",
+  "newTemplateGone": "La carte d'une App qui n'a pas pu être récupérée",
   "newRepoGone": "La caisse d'un dépôt qui n'existe plus",
   "newComposeGone": "Le contour d'un fichier compose qui n'a pas pu être lu",
   "metricsNotRunning": "Un graphique plat à côté d'une App arrêtée",
@@ -106,8 +106,10 @@
   "noMatchingMembers": "Trois personnes et une recherche qui n'en a trouvé aucune",
   "noMatchingUsers": "Une personne à côté d'une liste de comptes, et une recherche qui n'en a trouvé aucun",
   "noTokens": "Une carte-clé sur laquelle rien n'est encore écrit",
-  "templateGone": "La caisse d'un modèle qui n'est plus dans le catalogue",
+  "templateGone": "La caisse d'une App qui n'est plus dans l'App Store",
   "catalogOffline": "Le web et un serveur avec le câble entre eux débranché",
-  "noTemplatesMatch": "Trois contours de modèle et une recherche qui n'en a trouvé aucun",
-  "paletteEmpty": "Une barre de recherche au-dessus de résultats vides"
+  "noTemplatesMatch": "Trois contours d'App et une recherche qui n'en a trouvé aucun",
+  "paletteEmpty": "Une barre de recherche au-dessus de résultats vides",
+  "noExtensions": "Une fenêtre du panneau et la place pour une extension",
+  "extensionsFailed": "Un panneau d'extension avec un avertissement"
 }

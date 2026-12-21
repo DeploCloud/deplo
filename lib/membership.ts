@@ -2,8 +2,8 @@ import "server-only";
 
 import { cache } from "@/lib/request-cache";
 import { cookies, headers } from "next/headers";
-import { and, eq, sql } from "drizzle-orm";
-import { getDb } from "./db/client";
+import { and, eq, like, sql } from "drizzle-orm";
+import { getDb, type DbTx } from "./db/client";
 import { prepared } from "./db/prepared";
 import { holdsAPasskey, passkeyCountsForThisRequest } from "./passkey-policy";
 import { teamAvatarUrl } from "./avatar";
@@ -36,7 +36,12 @@ import {
   PROJECT_SCOPED_CAPABILITIES,
   boundedBy,
 } from "./membership-shared";
-import { currentIdentity, narrowedScope } from "./auth/request-context";
+import {
+  currentIdentity,
+  narrowedScope,
+  type ExtensionBadge,
+} from "./auth/request-context";
+import { ALONE_CAPABILITIES } from "./extensions/catalog";
 import { requestIsHttps } from "./public-url";
 import {
   ACTIVE_TEAM_COOKIE,
@@ -45,6 +50,7 @@ import {
   pickActiveTeam,
 } from "./team-path";
 import { memberScopeFor, type NodeScope } from "./data/node-scope";
+import { databases as databasesTable } from "./db/schema/control-plane/databases";
 import { messagesFor } from "./i18n/catalog";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/locales";
 import { translateError, UserError, userError } from "./i18n/user-error";
@@ -259,7 +265,9 @@ export const membershipFor = cache(async function membershipFor(
           eq(membershipCapabilitiesTable.membershipId, sql.placeholder("id")),
         ),
     ).execute({ id: m.id })
-  ).map((r) => r.capability as Capability);
+  )
+    .map((r) => r.capability)
+    .filter(isCapability);
   return {
     id: m.id,
     userId: m.userId,
@@ -276,7 +284,10 @@ function clampToToken(
   teamId: string,
 ): Capability[] {
   const id = currentIdentity();
-  if (!id?.token || id.userId !== userId || id.teamId !== teamId) return caps;
+  if (!id || id.userId !== userId) return caps;
+  // On a click the badge decides, never the person's role (ADR-0053 §3, §6).
+  if (id.extension) return badgeCapabilities(id.extension, id.teamId, teamId);
+  if (!id.token || id.teamId !== teamId) return caps;
   const own = boundedBy(caps, id.token.capabilities);
   // Depth strips, breadth does not: a token holding this team WHOLLY keeps every capability it was given.
   return narrowedScope() ? boundedBy(own, PROJECT_SCOPED_CAPABILITIES) : own;
@@ -284,9 +295,37 @@ function clampToToken(
 
 export const clampCapabilitiesToToken = clampToToken;
 
+// A badge holds its one capability in the extension's own team, and nothing anywhere else.
+function badgeCapabilities(
+  badge: ExtensionBadge,
+  badgeTeamId: string,
+  teamId: string,
+): Capability[] {
+  if (badgeTeamId !== teamId) return [];
+  const own = [badge.capability];
+  return narrowedScope() ? boundedBy(own, PROJECT_SCOPED_CAPABILITIES) : own;
+}
+
+/** An extension with nobody on the request, holding a read badge: the only way it passes a gate alone. */
+export function readingAlone(): {
+  teamId: string;
+  badge: ExtensionBadge;
+} | null {
+  const id = currentIdentity();
+  if (!id?.extension || id.userId !== undefined) return null;
+  if (!ALONE_CAPABILITIES.includes(id.extension.capability)) return null;
+  return { teamId: id.teamId, badge: id.extension };
+}
+
+/** What the extension holds alone in `teamId`, or null when the request is not an extension reading alone. */
+export function aloneCapabilities(teamId: string): Capability[] | null {
+  const alone = readingAlone();
+  return alone && badgeCapabilities(alone.badge, alone.teamId, teamId);
+}
+
 export const getActiveTeamId = cache(async (): Promise<string | null> => {
   const user = await getCurrentUser();
-  if (!user) return null;
+  if (!user) return readingAlone()?.teamId ?? null;
   const teams = await teamsForUser(user.id);
   if (teams.length === 0) return null;
   const override = currentIdentity();
@@ -329,19 +368,14 @@ export async function requireMembership(): Promise<ActiveMembership> {
 }
 
 export async function hasCapability(cap: Capability): Promise<boolean> {
-  const user = await getCurrentUser();
-  if (!user) return false;
-  const teamId = await getActiveTeamId();
-  if (!teamId) return false;
-  const m = await membershipFor(user.id, teamId);
-  return Boolean(m && m.capabilities.includes(cap));
+  return (await currentCapabilities()).includes(cap);
 }
 
 export async function currentCapabilities(): Promise<Capability[]> {
   const user = await getCurrentUser();
-  if (!user) return [];
   const teamId = await getActiveTeamId();
   if (!teamId) return [];
+  if (!user) return aloneCapabilities(teamId) ?? [];
   return (await membershipFor(user.id, teamId))?.capabilities ?? [];
 }
 
@@ -442,10 +476,11 @@ export async function requireInstanceAdmin(): Promise<{ userId: string }> {
   return { userId: user.id };
 }
 
-// Instance-admin is opt-in PER TOKEN, never inherited from the person holding it.
+// Instance-admin is opt-in PER TOKEN, never inherited from the person holding it; an extension never holds it.
 function tokenHoldsInstanceAdmin(): boolean {
-  const token = currentIdentity()?.token;
-  return !token || token.instanceAdmin;
+  const id = currentIdentity();
+  if (id?.extension) return false;
+  return !id?.token || id.token.instanceAdmin;
 }
 
 export async function requireTeamWide(what: string): Promise<void> {
@@ -463,11 +498,12 @@ export async function holdsTeamWideCapability(
 ): Promise<boolean> {
   const user = await getCurrentUser();
   if (!user) return false;
-  const token = currentIdentity()?.token;
-  if (token) {
-    if (!token.capabilities.includes(cap)) return false;
-    if (token.scope && !token.scope.wholeTeamIds.includes(teamId)) return false;
-  }
+  const id = currentIdentity();
+  if (id?.extension && id.teamId !== teamId) return false;
+  const token = id?.token;
+  if (token && !token.capabilities.includes(cap)) return false;
+  const scope = token?.scope ?? id?.extension?.scope;
+  if (scope && !scope.wholeTeamIds.includes(teamId)) return false;
   if ((await memberScopeFor(user.id, teamId)) != null) return false;
   try {
     const m = await membershipFor(user.id, teamId);
@@ -493,6 +529,66 @@ export async function memberHoldsTeamWide(
   }
 }
 
+const CAPABILITY_NAMES = new Set<string>(ALL_CAPABILITIES);
+// membership_capabilities also holds the member's function permissions (ext.*), which are never a Capability.
+const isCapability = (name: string): name is Capability =>
+  CAPABILITY_NAMES.has(name);
+
+/** The function permissions (ext.*) the member holds: their effective set, as a role edit or their own set wrote it. */
+export async function memberExtensionGrants(
+  userId: string,
+  teamId: string,
+  db: ReturnType<typeof getDb> | DbTx = getDb(),
+): Promise<string[]> {
+  const rows = await db
+    .select({ name: membershipCapabilitiesTable.capability })
+    .from(membershipsTable)
+    .innerJoin(
+      membershipCapabilitiesTable,
+      eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
+    )
+    .where(
+      and(
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.teamId, teamId),
+        like(membershipCapabilitiesTable.capability, "ext.%"),
+      ),
+    );
+  return rows.map((r) => r.name);
+}
+
+export async function storedInstanceAdmin(userId: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ isInstanceAdmin: usersTable.isInstanceAdmin })
+    .from(usersTable)
+    .where(eq(usersTable.id, userId))
+    .limit(1);
+  return Boolean(rows[0]?.isInstanceAdmin);
+}
+
+export type ResourceKind = "app" | "database" | "project";
+
+/** Whether the member sees one resource of the team, by the same rules Deplo shows it to them with. */
+export async function memberReachesResource(
+  userId: string,
+  teamId: string,
+  kind: ResourceKind,
+  id: string,
+): Promise<boolean> {
+  if (kind === "database") {
+    // As loadDatabase reads it: a database is seen only with whole-team reach.
+    const [row] = await getDb()
+      .select({ id: databasesTable.id })
+      .from(databasesTable)
+      .where(and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)))
+      .limit(1);
+    return Boolean(row) && (await memberHoldsTeamWide(userId, teamId, "view"));
+  }
+  // Loaded late: node-access imports this module.
+  const { nodeCapabilitiesFor } = await import("./data/node-access");
+  return (await nodeCapabilitiesFor(userId, teamId, { kind, id })).length > 0;
+}
+
 export async function currentMemberScope(): Promise<NodeScope | null> {
   const user = await getCurrentUser();
   if (!user) return null;
@@ -505,8 +601,8 @@ export async function currentMemberScope(): Promise<NodeScope | null> {
 export async function reachesWholeTeam(): Promise<boolean> {
   if (narrowedScope()) return false;
   const user = await getCurrentUser();
-  // Fail closed: the next caller will not prove a session first.
-  if (!user) return false;
+  // Fail closed: the next caller will not prove a session first. Alone, the extension's reach is its team.
+  if (!user) return readingAlone() !== null;
   const teamId = await getActiveTeamId();
   if (!teamId) return false;
   return (await memberScopeFor(user.id, teamId)) == null;
@@ -520,7 +616,8 @@ async function hasGrant(
   caller = true,
 ): Promise<boolean> {
   if (!user) return false;
-  if (caller && narrowedScope()) return false;
+  // The per-user flags stay on the person (ADR-0053 §4): an extension never reaches the host through them.
+  if (caller && (narrowedScope() || currentIdentity()?.extension)) return false;
   const rows = await getDb()
     .select({
       isInstanceAdmin: usersTable.isInstanceAdmin,
@@ -558,7 +655,7 @@ export async function userMayConfigureTraefik(
 }
 
 export async function canConfigureTraefik(): Promise<boolean> {
-  if (narrowedScope()) return false;
+  if (narrowedScope() || currentIdentity()?.extension) return false;
   const user = await getCurrentUser();
   return Boolean(
     user && (await userMayConfigureTraefik(user.id, tokenHoldsInstanceAdmin())),

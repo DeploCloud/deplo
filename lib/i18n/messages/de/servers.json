@@ -5,7 +5,7 @@
     "unusable": "Unbenutzbar - {state}",
     "updating": "{brand} aktualisiert ihn",
     "running": "Server-Agent wird aktualisiert",
-    "noReturn": "Update gestoppt: Der neue Server-Agent ist nicht gelaufen",
+    "noReturn": "Update gestoppt: Der neue Server-Agent ist nicht gestartet",
     "gaveUp": "Update fehlgeschlagen (nach 24 h aufgegeben)",
     "retryingNow": "neuer Versuch läuft",
     "retryingIn": "neuer Versuch in {minutes} min",
@@ -36,7 +36,7 @@
     },
     "storage": {
       "label": "Nur Backups",
-      "title": "Dieser Server hält nur Backup-Dateien. Er hat kein Docker und hier wird nichts deployt."
+      "title": "Dieser Server speichert nur Backup-Dateien. Er hat kein Docker und hier wird nichts deployt."
     },
     "import": {
       "label": "Migrationsquelle",
@@ -54,7 +54,7 @@
     },
     "storage": {
       "title": "Backups",
-      "description": "Hält Backup-Dateien"
+      "description": "Speichert Backup-Dateien"
     }
   },
   "toolbar": {
@@ -123,7 +123,9 @@
     "specificTeams": "Bestimmte Teams",
     "specificDescription": "Nur die Teams, die du auswählst",
     "selected": "{count, plural, one {# Team ausgewählt.} other {# Teams ausgewählt.}}",
-    "noTeams": "Keine Teams zur Auswahl."
+    "noTeams": "Keine Teams zur Auswahl.",
+    "search": "Teams suchen",
+    "noMatch": "Kein Team gefunden"
   },
   "add": {
     "trigger": "Hinzufügen",
@@ -135,7 +137,7 @@
     "httpWarning": "Dieses Panel läuft unter einer http-Adresse, das Installationsprogramm wird also unverschlüsselt geladen. Gib {brand} eine Domain mit HTTPS, bevor du Server über ein nicht vertrauenswürdiges Netz hinzufügst.",
     "nameLabel": "Anzeigename",
     "roleInfo": "Ändert, was der Installationsbefehl auf dem Host einrichtet. Die meisten Server sollten alles machen.",
-    "roleLabel": "Wofür dieser Server da ist",
+    "roleLabel": "Servertyp",
     "unencryptedLabel": "Mir ist klar, dass dieser Server über eine unverschlüsselte Verbindung installiert wird",
     "unencryptedHint": "Dieses {brand} läuft unter einer http-Adresse, also kann jeder zwischen dem Server und {brand} das Installationsprogramm austauschen oder sein Token abgreifen. In einem nicht vertrauenswürdigen Netz gib {brand} zuerst eine Domain mit HTTPS.",
     "submit": "Server hinzufügen",
@@ -169,8 +171,8 @@
     },
     "title": "Deploy-Bereitschaft von {serverName}",
     "description": "Was dieser Server wirklich kann, live abgefragt. <strong>Nichts wird gespeichert</strong> - führe es aus, wann du willst.",
-    "checkingServer": "{serverName} wird geprüft…",
-    "checking": "Wird geprüft…",
+    "checkingServer": "{serverName} wird geprüft",
+    "checking": "Wird geprüft",
     "runAgain": "Erneut ausführen"
   },
   "list": {
@@ -214,10 +216,10 @@
     },
     "checked": "Geprüft {ago}",
     "provisioningTip": "Wartet darauf, dass sich der Agent dieses Servers meldet. Führe den Installationsbefehl auf dem Host aus.",
-    "checkingTip": "Agent dieses Servers wird geprüft…",
+    "checkingTip": "Agent dieses Servers wird geprüft",
     "staleTip": "Zuletzt geprüft {ago}. Sein Status kann sich seitdem geändert haben.",
     "neverTip": "Dieser Server wurde noch nicht geprüft.",
-    "checking": "Wird geprüft…",
+    "checking": "Wird geprüft",
     "unknown": "Unbekannt",
     "toasts": {
       "upToDate": "Gerade eben geprüft - der Status ist aktuell",
@@ -265,7 +267,7 @@
     "inSync": "Synchron",
     "ahead": "{amount} vor {brand}",
     "behind": "{amount} hinter {brand}",
-    "skewTip": "Eine so weit abweichende Uhr bricht die Zertifikatserneuerung und Zwei-Faktor-Codes. Prüfe die Zeitsynchronisation dieses Servers."
+    "skewTip": "Eine so weit abweichende Uhr stört die Zertifikatserneuerung und Zwei-Faktor-Codes. Prüfe die Zeitsynchronisation dieses Servers."
   },
   "tabs": {
     "overview": "Übersicht",
@@ -294,8 +296,8 @@
       "traefikTitle": "Routing auf {name} neu starten?",
       "panelTitle": "{brand} neu starten?",
       "workloads": "Jede App und Datenbank auf diesem Server wird gestoppt und wieder gestartet, eine nach der anderen. <strong>Jede ist kurz nicht erreichbar.</strong>",
-      "traefik": "<strong>Jede Website auf diesem Server ist nicht erreichbar</strong>, für die paar Sekunden, die Traefik zum Zurückkommen braucht. Deine Apps laufen weiter.",
-      "panel": "Dieses Dashboard ist ein paar Sekunden weg und kommt von selbst zurück. <strong>Deine Apps und Datenbanken bedienen weiter Traffic.</strong>"
+      "traefik": "<strong>Jede Website auf diesem Server ist nicht erreichbar</strong>, für die paar Sekunden, die Traefik für den Neustart braucht. Deine Apps laufen weiter.",
+      "panel": "Dieses Dashboard ist ein paar Sekunden nicht erreichbar und danach von selbst wieder da. <strong>Deine Apps und Datenbanken bleiben weiter erreichbar.</strong>"
     },
     "report": {
       "failed": "{restarted} neu gestartet; {failed} fehlgeschlagen: {list}",
@@ -335,7 +337,7 @@
       "filesDeleted": "Die Backup-Dateien werden ebenfalls gelöscht, und danach lässt sich nichts mehr daraus wiederherstellen.",
       "filesStay": "Die Backup-Dateien bleiben auf dem Server, und nichts in {brand} kann sie wieder öffnen.",
       "offline": "Der Server ist offline, also bleiben seine Backup-Dateien dort und nichts in {brand} kann sie wieder öffnen.",
-      "alsoDelete": "Auch {count, plural, one {die # Backup-Datei} other {die # Backup-Dateien}} löschen",
+      "alsoDelete": "Auch {count, plural, one {die Backup-Datei} other {die # Backup-Dateien}} löschen",
       "confirm": "Ziel entfernen",
       "removed": "Ziel entfernt"
     }
@@ -361,8 +363,11 @@
       "title": "Wer deployen darf"
     },
     "role": {
-      "title": "Wofür dieser Server da ist",
-      "info": "Ein reiner Build-Server kompiliert für Apps auf deinen anderen Servern, damit die klein bleiben können."
+      "title": "Servertyp",
+      "info": "Ein reiner Build-Server kompiliert für Apps auf deinen anderen Servern, damit die klein bleiben können.",
+      "confirmTitle": "Servertyp ändern?",
+      "stuckTitle": "Der Servertyp lässt sich nicht ändern",
+      "confirm": "Typ ändern"
     },
     "concurrency": {
       "title": "Gleichzeitige Deployments",
@@ -390,9 +395,9 @@
       "fromAgent": "Vom Server-Agent gelesen"
     },
     "warnings": {
-      "noDocker": "Dieser Server wurde ohne Docker installiert und kann daher nur Backups halten. Führe den Installationsbefehl auf dem Host erneut aus, um das zu ändern.",
-      "moveFirst": "Apps und Datenbanken müssen zuerst von diesem Server verschoben werden.",
-      "noProxy": "Dieser Server hat keinen Proxy, seine Apps laufen also, sind über ihre Domains aber nicht erreichbar. Führe den Installationsbefehl auf dem Host erneut aus, um einen hinzuzufügen."
+      "noDocker": "Dieser Server wurde ohne Docker installiert und kann daher nur Backups speichern. Führe den Installationsbefehl erneut aus, um das zu ändern.",
+      "inUse": "Hier laufen noch {apps, plural, one {# App} other {# Apps}} und {databases, plural, one {# Datenbank} other {# Datenbanken}}. Verschiebe sie zuerst auf einen anderen Server.",
+      "noProxy": "Seine Apps laufen, aber ihre Domains antworten erst, wenn du den Installationsbefehl erneut ausführst."
     }
   },
   "overview": {
@@ -409,7 +414,7 @@
     "empty": "Apps und Datenbanken auf diesem Server erscheinen hier.",
     "upToDate": "Aktuell",
     "details": "Details",
-    "role": "Wofür er da ist",
+    "role": "Typ",
     "access": "Wer deployen darf",
     "agent": "Server-Agent",
     "system": "System",

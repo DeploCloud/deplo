@@ -1,7 +1,7 @@
 {
   "picker": {
     "title": "Permisos",
-    "hint": "Cada acción que {brand} puede limitar, un permiso cada una. Marca exactamente lo que este rol debe poder hacer - busca por lo que quieres que alcance.",
+    "hint": "Cada acción que {brand} puede limitar, un permiso cada una. Marca exactamente lo que este rol debe poder hacer - busca por aquello a lo que quieres que tenga acceso.",
     "granted": "{granted} de {total} concedidos",
     "clearAll": "Quitar todos",
     "search": "Buscar permisos",
@@ -10,6 +10,7 @@
     "selectAll": "Seleccionar todo",
     "unselectAll": "Deseleccionar todo",
     "outOfReach": "Fuera de alcance",
+    "instanceOnly": "Solo los administradores de la instancia pueden usarlo. No se puede dar a nadie.",
     "sensitive": "Permiso sensible",
     "sensitiveTip": "Sensible: puede destruir datos o ceder el acceso. Concédelo a conciencia.",
     "alwaysGranted": "Siempre concedido",
@@ -62,8 +63,8 @@
     },
     "create_apps": {
       "label": "Crear Apps",
-      "description": "Añadir una App nueva desde un repositorio, una imagen, una plantilla o una subida.",
-      "keywords": "nueva app añadir deploy origen plantilla"
+      "description": "Añadir una App nueva desde un repositorio, una imagen, la App Store o una subida.",
+      "keywords": "nueva app añadir deploy origen plantilla store app-store"
     },
     "deploy_apps": {
       "label": "Hacer deploy de Apps",
@@ -226,7 +227,7 @@
       "keywords": "docker ghcr imagen credenciales pull registro"
     },
     "manage_git": {
-      "label": "Gestionar conexiones Git",
+      "label": "Gestionar conexiones de Git",
       "description": "Conectar y desconectar las GitHub Apps del equipo.",
       "keywords": "github repositorio conectar oauth"
     },
@@ -237,7 +238,7 @@
     },
     "manage_mcp": {
       "label": "Conectar agentes de IA",
-      "description": "Dejar que sus propios agentes de IA manejen este equipo por MCP. Apagar MCP para todo el equipo es una opción del equipo.",
+      "description": "Dejar que sus propios agentes de IA manejen este equipo por MCP. Desactivar MCP para todo el equipo es una opción del equipo.",
       "keywords": "mcp ia ai agente asistente llm claude cursor copilot chatgpt gemini"
     },
     "manage_notifications": {

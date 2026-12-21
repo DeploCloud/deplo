@@ -2,7 +2,7 @@ import "server-only";
 
 import { getDb } from "../db/client";
 import { monitoringSettings } from "../db/schema/control-plane/instance";
-import { assertUser, getCurrentUser } from "../auth/current-user";
+import { assertUser, actorName } from "../auth/current-user";
 import { nowIso } from "../ids";
 import { requireCapability, requireInstanceAdmin } from "../membership";
 import { recordActivity } from "./activity";
@@ -48,7 +48,7 @@ export async function setSaveMetrics(
   const { teamId } = await requireCapability("manage_monitoring");
   // One switch for every team on the instance.
   await requireInstanceAdmin();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const now = nowIso();
   await getDb()
@@ -70,7 +70,7 @@ export async function setSaveMetrics(
     enabled
       ? "Enabled saving server metrics on the control plane"
       : "Disabled saving server metrics (buffered history dropped)",
-    user.name,
+    actor,
     null,
     teamId,
   );

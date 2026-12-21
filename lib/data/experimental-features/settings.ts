@@ -2,12 +2,13 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { cache } from "../../request-cache";
+import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import {
   EXPERIMENTAL_FEATURES,
@@ -45,9 +46,7 @@ export async function requireExperimentalFeature(
 ): Promise<void> {
   if (await experimentalFeaturesOn()) return;
   const label = catalog.find((e) => e.key === key)?.label ?? key;
-  throw new Error(
-    `${label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings > Deplo.`,
-  );
+  throw userError("instance.experimentalOff", { label });
 }
 
 const NOT_USED: ExperimentalFeatureUsage = { usage: null, lockedOn: null };
@@ -86,13 +85,13 @@ export async function setExperimentalFeatures(
       set: { experimentalFeaturesEnabled: enabled, updatedAt: now },
     });
   const teamId = await requireActiveTeamId();
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   await recordActivity(
     "instance",
     enabled
       ? "Turned on experimental features"
       : "Turned off experimental features",
-    user.name,
+    actor,
     null,
     teamId,
   );

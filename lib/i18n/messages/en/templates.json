@@ -1,35 +1,41 @@
 {
-  "title": "Templates",
-  "template": "Template",
-  "lead": "<n>{count, number}</n> apps, databases and services, one click each.",
-  "allTemplates": "All templates <muted>{count, number}</muted>",
-  "aToZ": "A to Z",
+  "title": "App Store",
+  "template": "App",
+  "lead": "{count, number} apps, databases and services, one click each.",
+  "allTemplates": "All apps",
+  "allSubtitle": "{count, plural, one {# app} other {# apps}}, A to Z",
   "browseByCategory": "Browse by category",
-  "results": "{count, plural, one {# template} other {# templates}}",
-  "showMore": "Show {count, number} more",
+  "results": "{count, plural, one {# app} other {# apps}}",
+  "resultsFor": "{count, plural, one {# app} other {# apps}} for “{query}”",
   "all": "All",
-  "more": "More",
+  "seeAll": "See all",
+  "inCollection": "{count, plural, one {# app} other {# apps}} in “{title}”",
   "scrollLeft": "Scroll left",
   "scrollRight": "Scroll right",
   "deploy": "Deploy",
-  "related": "Related",
+  "featured": "Featured",
+  "about": "About",
+  "information": "Information",
+  "youMightLike": "You might also like",
+  "moreIn": "More {category} apps",
   "noMatch": {
-    "title": "No templates match",
+    "title": "No apps match",
     "description": "Try a different word, or pick another category."
   },
   "offline": {
-    "title": "The template catalog is unreachable",
-    "description": "{brand} could not reach the template service. Check this server's internet access and try again."
+    "title": "The App Store is unreachable",
+    "description": "{brand} could not reach the App Store. Check this server's internet access and try again."
   },
   "gone": {
-    "title": "That template isn't available",
-    "description": "It may have been renamed or removed from the catalog, or the catalog could not be reached.",
-    "back": "Back to templates"
+    "title": "That app isn't available",
+    "description": "It may have been renamed or removed from the App Store, or the App Store could not be reached.",
+    "back": "Back to the App Store"
   },
   "search": {
-    "label": "Search templates",
-    "submit": "Show results",
-    "found": "{found, number} of {total, number}"
+    "label": "Search apps",
+    "seeAll": "See all {count, number} results",
+    "clear": "Clear search",
+    "popular": "Popular searches"
   },
   "variant": {
     "label": "Variant",
@@ -38,10 +44,15 @@
   "details": {
     "category": "Category",
     "developedBy": "Developed by",
-    "submittedBy": "Submitted by",
     "sourceCode": "Source code",
     "website": "Website",
-    "documentation": "Documentation"
+    "documentation": "Documentation",
+    "updated": "Updated",
+    "added": "Added"
+  },
+  "gallery": {
+    "title": "Screenshots",
+    "alt": "{name} screenshot {n, number}"
   },
   "trademarks": {
     "title": "Trademarks",
@@ -51,19 +62,12 @@
     "new": "New",
     "compose": "Compose file",
     "composeLink": "Compose file from a link",
-    "submit": "Submit a template"
+    "submit": "Submit an app"
   },
   "composeLink": {
     "title": "Deploy a compose file from a link",
     "description": "The new-app wizard opens with it, so you can read it before it runs.",
     "label": "Link",
     "invalid": "That is not an https link to a compose file."
-  },
-  "skeleton": {
-    "name": "Template name",
-    "description": "A short description of what this template runs.",
-    "value": "Placeholder",
-    "about": "A self-contained service you can deploy in one click, with its storage and its address set up for you. It starts with sensible defaults, keeps its data across redeploys, and updates when you choose to. Everything it needs is described in the template, so a deploy gives you the same result every time.",
-    "setup": "Open it once it is live to finish the first-run setup."
   }
 }

@@ -3,7 +3,7 @@
   "notMember": "Du bist kein Mitglied dieses Teams",
   "permissionMissing": "Dir fehlt die Berechtigung „{permission}“",
   "instanceAdminOnly": "Das kann nur ein Instanz-Admin",
-  "partOfTeam": "Deine Rolle reicht nur in einen Teil dieses Teams und hat daher keinen Zugriff auf: {what}.",
+  "partOfTeam": "Deine Rolle gilt nur für einen Teil dieses Teams und hat daher keinen Zugriff auf: {what}.",
   "configureTraefik": "Du brauchst die Berechtigung „Traefik konfigurieren“. Ein Instanz-Admin kann sie unter Einstellungen > Benutzer erteilen.",
   "publishPorts": "Du darfst keine Ports veröffentlichen",
   "hostFolders": {

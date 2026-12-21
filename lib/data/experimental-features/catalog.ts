@@ -1,5 +1,7 @@
 import "server-only";
 
+import { listInstallations } from "../extension-installations";
+
 export interface ExperimentalFeatureUsage {
   // What uses it right now, e.g. "2 apps"; null when nothing does.
   usage: string | null;
@@ -16,5 +18,23 @@ export interface ExperimentalFeatureDef {
   usage?: () => Promise<ExperimentalFeatureUsage>;
 }
 
-// The features still in testing that the experimental features switch turns on; empty while none is.
-export const EXPERIMENTAL_FEATURES: readonly ExperimentalFeatureDef[] = [];
+// The features still in testing that the experimental features switch turns on.
+export const EXPERIMENTAL_FEATURES: readonly ExperimentalFeatureDef[] = [
+  {
+    key: "extensions",
+    label: "Extensions",
+    description:
+      "Upload and install extensions that add features to the panel. Only an instance admin installs them.",
+    offConsequence: "Extensions can no longer be uploaded or installed.",
+    // Locked on while one is installed: with the switch off, nothing could uninstall it.
+    usage: async () => {
+      const n = (await listInstallations()).length;
+      if (n === 0) return { usage: null, lockedOn: null };
+      return {
+        usage: n === 1 ? "1 extension" : `${n} extensions`,
+        lockedOn:
+          "Uninstall every extension first: an installed extension needs experimental features on.",
+      };
+    },
+  },
+];

@@ -1,6 +1,6 @@
 {
   "title": "Neue App",
-  "backToTemplates": "Zurück zu den Vorlagen",
+  "backToTemplates": "Zurück zum App Store",
   "deploy": "Deployen",
   "next": "Weiter",
   "reset": "Zurücksetzen",
@@ -14,14 +14,14 @@
     "cantCreateDescription": "Bitte einen Team-Admin um die Berechtigung, Apps zu erstellen, oder wähle in der Übersicht eine App, die du schon hast.",
     "detectedTitle": "Neues Repository importieren",
     "detectedDescription": "Wähle eines zum Einrichten. {brand} baut es und bringt es online.",
-    "templateGoneTitle": "Diese Vorlage ist nicht verfügbar",
-    "templateGoneDescription": "{brand} konnte diese Vorlage nicht aus dem Katalog laden. Wähle eine andere oder erstelle die App aus Git oder einem Docker-Image.",
+    "templateGoneTitle": "Diese App ist nicht verfügbar",
+    "templateGoneDescription": "{brand} konnte diese App nicht aus dem App Store laden. Wähle eine andere oder deploye stattdessen aus Git oder einem Docker-Image.",
     "repoGoneTitle": "Dieses Repository ist nicht verfügbar",
     "repoGoneDescription": "Dieser Deploy-Button muss auf ein öffentliches GitHub- oder GitLab-Repository verweisen.",
     "composeGoneTitle": "Diese Compose-Datei ist nicht verfügbar",
     "createFromScratch": "Neu erstellen",
     "importedFrom": "Von {origin}",
-    "importedWarning": "Nicht aus dem {brand}-Katalog. Prüfe es, bevor du deployst."
+    "importedWarning": "Nicht aus dem App Store. Prüfe es, bevor du deployst."
   },
   "wizard": {
     "sourceDescription": "Wo liegt dein Code? {brand} übernimmt ab da und bringt ihn online.",
@@ -72,8 +72,8 @@
       "blurb": "Ein Zip oder Tarball deines Codes senden."
     },
     "template": {
-      "label": "Vorlage",
-      "blurb": "Mit einem fertigen Stack starten."
+      "label": "App Store",
+      "blurb": "Starte mit einer fertigen App."
     }
   },
   "sourceFields": {
@@ -83,13 +83,15 @@
   "details": {
     "deployFrom": "Aus {source} deployen",
     "hostAccess": "Dieser Stack greift auf den Server selbst zu und braucht daher die Berechtigung für Host-Zugriff.",
-    "templateIntro": "{brand} richtet es auf deinem Server ein und gibt ihm eine Adresse.",
-    "skeletonName": "Name der Vorlage",
-    "skeletonDescription": "Was diese Vorlage ausführt und wofür man sie nutzt, in einer kurzen Zeile schlichtem Text.",
+    "templateIntro": "{brand} richtet sie auf deinem Server ein und gibt ihr eine Adresse.",
+    "skeletonName": "App-Name",
+    "skeletonDescription": "Was diese App tut und wofür man sie nutzt, in einer kurzen Zeile schlichten Textes.",
     "skeletonServer": "main-server",
     "nameLabel": "App-Name",
     "nameInfo": "Überall in {brand} angezeigt. Er bestimmt auch die URL der App, die nach dem Erstellen feststeht.",
-    "namePlaceholder": "my-app"
+    "namePlaceholder": "my-app",
+    "inputsTitle": "Zum Start nötig",
+    "inputsHint": "Die App braucht diese Angaben. Du kannst sie später unter Variablen ändern."
   },
   "configure": {
     "title": "App einrichten",
@@ -224,7 +226,7 @@
     "spa": "Single-Page-Anwendung",
     "spaInfo": "Leitet jeden unbekannten Pfad an index.html weiter, damit das clientseitige Routing funktioniert.",
     "alwaysRailpack": "Immer mit Railpack bauen",
-    "alwaysRailpackInfo": "Überspringt dein Dockerfile und deine Compose-Datei, auch wenn dein Code eines hat.",
+    "alwaysRailpackInfo": "Überspringt dein Dockerfile und deine Compose-Datei, auch wenn sie in deinem Code vorhanden sind.",
     "framework": "Framework",
     "frameworkInfo": "Wird bei jedem Deployment erkannt. Wähle nur eines, wenn {brand} falsch lag: Es legt auch den Port fest.",
     "detectAutomatically": "Automatisch erkennen",
@@ -260,14 +262,14 @@
     "connectBody": "{brand} erstellt eine GitHub App mit nur den Berechtigungen, die sie braucht, und du wählst, auf welche Repositorys sie zugreifen darf.",
     "useUrl": "Repository-URL verwenden",
     "appLabel": "GitHub App",
-    "appInfo": "Die verbundene GitHub App, aus deren Repositorys du deployst. Zwei Apps auf einem Konto können verschiedene Repositorys erreichen.",
+    "appInfo": "Die verbundene GitHub App, aus deren Repositorys du deployst. Zwei Apps auf einem Konto können auf verschiedene Repositorys zugreifen.",
     "notConnected": "Nicht verbunden - wähle eine App",
     "noApps": "Keine verbundenen Apps",
     "connectedApps": "Verbundene GitHub Apps",
     "connectAnother": "Weitere GitHub App verbinden",
     "manage": "Verbundene Apps verwalten",
     "openRepo": "Repository auf GitHub öffnen",
-    "noRepos": "Diese App hat Zugriff auf keine Repositorys.",
+    "noRepos": "Diese App hat keinen Zugriff auf Repositorys.",
     "chooseApp": "Wähle oben eine GitHub App, um ihre Repositorys anzuzeigen.",
     "configureAccess": "Repository-Zugriff auf GitHub einrichten"
   },
@@ -279,7 +281,7 @@
     "manageProviders": "Git-Anbieter verwalten",
     "failing": "Diese Verbindung funktioniert nicht mehr. Ersetze ihr Token unter Einstellungen → Git.",
     "openRepo": "Repository auf {provider} öffnen",
-    "noRepos": "Keine Repositorys, die dieses {provider}-Token erreicht.",
+    "noRepos": "Dieses {provider}-Token hat auf keine Repositorys Zugriff.",
     "urlInfo": "Die HTTPS-Clone-URL des Repositorys.",
     "urlPlaceholder": "https://git.example.com/acme/site.git",
     "branch": "Produktions-Branch",
@@ -289,7 +291,7 @@
   },
   "repos": {
     "label": "Repository",
-    "info": "Durchsuche die Repositorys, die diese Zugangsdaten erreichen. Eines fehlt? Gib ihm Zugriff bei deinem Git-Anbieter.",
+    "info": "Durchsuche die Repositorys, auf die diese Zugangsdaten zugreifen können. Eines fehlt? Gewähre bei deinem Git-Anbieter Zugriff darauf.",
     "private": "Privat",
     "public": "Öffentlich",
     "all": "Alle",
@@ -303,7 +305,7 @@
     "sort": "Repositorys sortieren",
     "recent": "Zuletzt aktualisiert",
     "byName": "Name (A-Z)",
-    "unreachable": "<name>{repo}</name> ist nicht unter den Repositorys, die diese Zugangsdaten erreichen. Gib ihm Zugriff oder wähle ein anderes Repository.",
+    "unreachable": "<name>{repo}</name> ist nicht unter den Repositorys, auf die diese Zugangsdaten zugreifen können. Gewähre Zugriff darauf oder wähle ein anderes Repository.",
     "empty": "Keine Repositorys vorhanden.",
     "noMatchSearch": "Kein Repository passt zu deiner Suche.",
     "noMatchFilters": "Kein Repository passt zu deinen Filtern.",

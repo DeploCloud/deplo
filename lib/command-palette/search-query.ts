@@ -112,7 +112,7 @@ export const SEARCH_QUERY = /* GraphQL */ `
           avatarUrl
         }
       }
-      templates {
+      storeApps {
         slug
         name
         logo

@@ -83,9 +83,15 @@ builder.mutationFields((t) => ({
     args: {
       id: t.arg.id({ required: true }),
       teamId: t.arg.id({ required: true }),
+      databaseIds: t.arg.idList({
+        required: false,
+        description:
+          "Databases to hand over with it, from appTransferInfo. Each needs " +
+          "move_databases in both teams; all of it moves, or nothing does.",
+      }),
     },
-    resolve: async (_r, { id: appId, teamId }) => {
-      await transferAppToTeam(appId, teamId);
+    resolve: async (_r, { id: appId, teamId, databaseIds }) => {
+      await transferAppToTeam(appId, teamId, databaseIds ?? []);
       return true;
     },
   }),

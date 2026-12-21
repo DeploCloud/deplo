@@ -8,7 +8,7 @@ import {
   backupRuns as backupRunsTable,
   backupDestination as destTable,
 } from "../../db/schema/control-plane/backups";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import {
   requireActiveTeamId,
   requireCapability,
@@ -83,8 +83,8 @@ export async function deleteDestination(
   const { membership } = await requireCapability("manage_backup_destinations");
   if (opts.deleteArtifacts) await requireCapability("delete_backups");
   else await refuseLosingTheKey(membership.teamId, id);
-  const user = (await getCurrentUser())!;
-  await dropDestination(membership.teamId, id, user.name, opts);
+  const actor = await actorName();
+  await dropDestination(membership.teamId, id, actor, opts);
 }
 
 // Removing the destination deletes the only key that opens the encrypted files it keeps.

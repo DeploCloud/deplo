@@ -30,6 +30,12 @@ import {
   withinActor,
 } from "./member-capabilities";
 import { writeRoleScope } from "./scope";
+import {
+  builtinExtensionDefaults,
+  capabilityRow,
+  syncExtensionGrants,
+  writeRoleExtensionPermissions,
+} from "./extension-grants";
 import { userError } from "../../i18n/user-error";
 
 export async function ensureTeamRoles(
@@ -77,7 +83,10 @@ export async function ensureTeamRoles(
     await db
       .insert(teamRoleCapabilitiesTable)
       .values(
-        capabilitiesForRole(key).map((c) => ({ roleId: id, capability: c })),
+        [
+          ...capabilitiesForRole(key),
+          ...(await builtinExtensionDefaults(db, key)),
+        ].map((c) => ({ roleId: id, capability: c })),
       );
     byKey.set(key, id);
   }
@@ -131,24 +140,31 @@ async function adoptMatchingMemberships(
     db,
     rows.map((r) => r.id),
   );
-  for (const m of rows) {
+  const adoptions = rows.flatMap((m) => {
     const targetId = byKey.get(m.role as Role);
-    if (!targetId) continue;
-    if (
-      !sameCapabilities(
+    return targetId &&
+      sameCapabilities(
         caps.get(m.id) ?? [],
         effectiveRoleCapabilities(
           capsByRole.get(targetId) ?? [],
           scopedRoles.has(targetId),
         ),
       )
-    )
-      continue;
-    await db
-      .update(membershipsTable)
-      .set({ roleId: targetId })
-      .where(eq(membershipsTable.id, m.id));
-  }
+      ? [{ id: m.id, roleId: targetId }]
+      : [];
+  });
+  if (adoptions.length === 0) return;
+  // An adopted member holds the role's function permissions too, written with the adoption or not at all.
+  await db.transaction(async (tx) => {
+    for (const a of adoptions)
+      await tx
+        .update(membershipsTable)
+        .set({ roleId: a.roleId })
+        .where(eq(membershipsTable.id, a.id));
+    await syncExtensionGrants(tx, {
+      membershipIds: adoptions.map((a) => a.id),
+    });
+  });
 }
 
 export async function resetRole(id: string): Promise<void> {
@@ -180,10 +196,16 @@ export async function resetRole(id: string): Promise<void> {
     await writeRoleScope(tx, role.id, null);
     await tx
       .delete(teamRoleCapabilitiesTable)
-      .where(eq(teamRoleCapabilitiesTable.roleId, role.id));
+      .where(and(eq(teamRoleCapabilitiesTable.roleId, role.id), capabilityRow));
     await tx
       .insert(teamRoleCapabilitiesTable)
       .values(capabilities.map((c) => ({ roleId: role.id, capability: c })));
+    await writeRoleExtensionPermissions(
+      tx,
+      role.id,
+      await builtinExtensionDefaults(tx, key),
+      { userId, teamId },
+    );
     await syncMembersOfRole(tx, teamId, role.id, capabilities, false);
     await assertTeamAdminCoverage(tx, teamId);
   });

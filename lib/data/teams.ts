@@ -141,15 +141,17 @@ export async function listMyTeams(): Promise<
 > {
   const user = await assertUser();
   const db = getDb();
-  const token = currentIdentity()?.token;
+  const id = currentIdentity();
+  const token = id?.token;
   const allowed = token
     ? await teamsWhereUserHolds(user.id, "manage_tokens")
     : null;
   const teams = (await teamsForUser(user.id)).filter(
     (t) =>
-      !token ||
-      ((!token.scope || token.scope.teamIds.includes(t.id)) &&
-        allowed!.has(t.id)),
+      (!id?.extension || t.id === id.teamId) &&
+      (!token ||
+        ((!token.scope || token.scope.teamIds.includes(t.id)) &&
+          allowed!.has(t.id))),
   );
   if (teams.length === 0) return [];
 
@@ -351,6 +353,7 @@ export async function createTeam(input: {
   image?: string | null;
 }): Promise<Team> {
   const user = await assertUser();
+  if (currentIdentity()?.extension) throw userError("auth.unauthorized");
   if (currentIdentity()?.token?.scope) throw userError("teams.scopedToken");
   const name = input.name.trim();
   if (!name) throw userError("teams.nameRequired");

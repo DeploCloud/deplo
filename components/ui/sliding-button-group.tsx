@@ -26,7 +26,7 @@ export function SlidingButtonGroup({
       ref={ref}
       role="group"
       className={cn(
-        "relative isolate flex items-center gap-0.5 rounded-lg border border-border p-0.5 [&_button]:relative [&_button]:z-10",
+        "relative isolate flex items-center gap-0.5 rounded-lg border border-border p-0.5 [&_button]:relative [&_button]:z-10 [&_button]:rounded-md [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-ring [&_button]:focus-visible:ring-offset-0 [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-inset",
         className,
       )}
       {...props}

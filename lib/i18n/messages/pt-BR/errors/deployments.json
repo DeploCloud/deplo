@@ -4,7 +4,7 @@
   "rollback": {
     "noImage": "Esta App não faz build de uma imagem que {brand} possa rodar de novo, então não tem para onde voltar. Só uma App que faz deploy de um repositório ou de um arquivo enviado pode.",
     "productionOnly": "Só é possível voltar para um deploy de produção - a prévia de uma pull request é removida junto com a pull request.",
-    "notReady": "Só é possível voltar para um deploy que terminou com sucesso (este está {status, select, queued {na fila} building {em build} error {com erro} canceled {cancelado} other {{status}}}).",
+    "notReady": "Só é possível voltar para um deploy que terminou com sucesso (este está {status, select, queued {na fila} building {fazendo build} error {com erro} canceled {cancelado} other {{status}}}).",
     "isRollback": "Este deploy já é um rollback. Volte para o deploy que fez build da imagem.",
     "alreadyRunning": "A App já está rodando este deploy.",
     "sameCommit": "A App já está rodando este commit.",
@@ -51,5 +51,5 @@
     "needsDomain": "{brand} não conhece o endereço de {server}, então as prévias dele precisam de um domínio das prévias. Defina um nas configurações de prévias da App.",
     "thisServer": "este servidor"
   },
-  "hostReachRevoked": "O compose de {app} acessa o servidor, e quem o salvou não tem mais permissão para deixar uma App acessar o servidor. Um administrador restaura isso com “Vincular pastas do servidor” em Configurações -> Usuários, ou alguém com essa permissão salva o compose de novo."
+  "hostReachRevoked": "O compose de {app} acessa o servidor, e quem o salvou não tem mais permissão para deixar uma App acessar o servidor. Um administrador restaura isso com “Vincular pastas do servidor” em Configurações → Usuários, ou alguém com essa permissão salva o compose de novo."
 }

@@ -68,6 +68,8 @@ async function capabilitiesByMembership(
     .from(membershipCapabilitiesTable)
     .where(inArray(membershipCapabilitiesTable.membershipId, membershipIds));
   for (const r of rows) {
+    // A function permission (ext.*) shares the table and is never a Capability.
+    if (r.capability.startsWith("ext.")) continue;
     const list = byId.get(r.membershipId) ?? [];
     list.push(r.capability as Capability);
     byId.set(r.membershipId, list);

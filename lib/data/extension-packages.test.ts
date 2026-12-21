@@ -1,0 +1,297 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readdirSync, utimesSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { NextRequest } from "next/server";
+
+import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../db/client";
+import { runWithIdentity } from "../auth/request-context";
+import { instanceSettings } from "../db/schema/control-plane/instance";
+import { activities } from "../db/schema/control-plane/activity";
+import { UserError } from "../i18n/user-error";
+import { nowIso } from "../ids";
+import { packDepx, UPTIME, zipDepx } from "../extensions/depx-test-helpers";
+import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
+import { listInstallations } from "./extension-installations";
+import {
+  STAGED_TTL_MS,
+  installExtension,
+  listExtensions,
+  uninstallExtension,
+  type StagedPackage,
+} from "./extension-packages";
+import { experimentalFeaturesState } from "./experimental-features/settings";
+
+import { POST } from "@/app/api/extensions/packages/route";
+
+const MEMBER = "user_member";
+let db: TestDb;
+let pg: PGlite;
+let dataDir: string;
+const good = packDepx();
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  dataDir = mkdtempSync(join(tmpdir(), "deplo-ext-"));
+  process.env.DEPLO_DATA_DIR = dataDir;
+  await truncateAll(pg);
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: MEMBER, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
+    ],
+  });
+  await switchOn(true);
+});
+
+async function switchOn(on: boolean) {
+  await db
+    .insert(instanceSettings)
+    .values({
+      id: "default",
+      experimentalFeaturesEnabled: on,
+      updatedAt: nowIso(),
+    })
+    .onConflictDoUpdate({
+      target: instanceSettings.id,
+      set: { experimentalFeaturesEnabled: on },
+    });
+}
+
+const asAdmin = <T>(fn: () => Promise<T>) =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+
+function upload(bytes: Uint8Array, userId = USER_1) {
+  const form = new FormData();
+  form.append("package", new Blob([new Uint8Array(bytes)]), "uptime.depx");
+  return runWithIdentity({ userId, teamId: TEAM_A }, () =>
+    POST(
+      new NextRequest("https://deplo.test/api/extensions/packages", {
+        method: "POST",
+        body: form,
+      }),
+    ),
+  );
+}
+
+async function staged(bytes = good): Promise<StagedPackage> {
+  const res = await upload(bytes);
+  assert.equal(res.status, 200, await res.clone().text());
+  return res.json();
+}
+
+const stagedDirs = () =>
+  existsSync(join(dataDir, "extensions/staged"))
+    ? readdirSync(join(dataDir, "extensions/staged"))
+    : [];
+
+test("only an instance admin uploads a package", async () => {
+  const res = await upload(good, MEMBER);
+  assert.equal(res.status, 403);
+  assert.deepEqual(stagedDirs(), []);
+});
+
+test("with experimental features off the upload is refused", async () => {
+  await switchOn(false);
+  const res = await upload(good);
+  assert.equal(res.status, 403);
+  assert.match(
+    (await res.json()).error,
+    /Extensions is an experimental feature/,
+  );
+  await assert.rejects(
+    asAdmin(() => listExtensions()),
+    /experimental/,
+  );
+});
+
+test("a body over the package limit is refused before it is read whole", async () => {
+  let pulled = 0;
+  const endless = new ReadableStream<Uint8Array>({
+    pull(c) {
+      pulled += 1;
+      c.enqueue(new Uint8Array(1024 * 1024));
+    },
+  });
+  const res = await asAdmin(() =>
+    POST(
+      new NextRequest("https://deplo.test/api/extensions/packages", {
+        method: "POST",
+        headers: { "content-type": "multipart/form-data; boundary=x" },
+        body: endless,
+        duplex: "half",
+      } as ConstructorParameters<typeof NextRequest>[1]),
+    ),
+  );
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).check, "size");
+  assert.ok(pulled < 10, `read ${pulled} MB`);
+  assert.deepEqual(stagedDirs(), []);
+});
+
+test("a package that fails a check answers with the check and why", async () => {
+  const res = await upload(
+    packDepx({
+      compat: { apiVersion: "v1", deploMin: "99.0.0", deploMax: null },
+    }),
+  );
+  assert.equal(res.status, 422);
+  const body = await res.json();
+  assert.equal(body.check, "manifest");
+  assert.match(body.message, /needs Deplo 99\.0\.0 or later/);
+
+  const junk = await upload(new TextEncoder().encode("not a zip"));
+  assert.equal(junk.status, 422);
+  assert.ok((await junk.json()).check);
+  assert.deepEqual(stagedDirs(), []);
+});
+
+test("check 6: static/ refuses other types, lying bytes and active SVGs", async () => {
+  for (const [files, path] of [
+    [{ "static/page.html": "<p>hi</p>" }, /"static\/page\.html" is not a PNG/],
+    [{ "static/icon.png": "<svg/>" }, /"static\/icon\.png" is not really PNG/],
+    [
+      { "static/logo.svg": "<svg onload='alert(1)'/>" },
+      /"static\/logo\.svg" is an SVG with an event handler/,
+    ],
+  ] as const) {
+    // `pack` runs check 6 too, so the package is zipped by hand.
+    const res = await upload(
+      zipDepx({
+        "manifest.json": JSON.stringify(UPTIME),
+        "worker/index.mjs": "export default {};\n",
+        ...files,
+      }),
+    );
+    assert.equal(res.status, 422);
+    const body = await res.json();
+    assert.equal(body.check, "static");
+    assert.match(body.message, path);
+  }
+  assert.deepEqual(stagedDirs(), []);
+});
+
+test("a good package is staged, unverified, and described from its manifest", async () => {
+  const s = await staged();
+  assert.match(s.stagedId, /^stg_/);
+  assert.deepEqual(
+    { ...s, stagedId: "" },
+    {
+      stagedId: "",
+      slug: "uptime",
+      name: "Uptime",
+      version: "1.0.0",
+      description: "Checks that apps answer.",
+      author: { name: "Acme Labs", url: "https://acme.example" },
+      verified: false,
+      permissions: ["apps.list", "storage.write"],
+      userPermissions: [],
+      settingLabels: {},
+      update: null,
+    },
+  );
+  assert.ok(
+    existsSync(join(dataDir, "extensions/staged", s.stagedId, "package.depx")),
+  );
+});
+
+test("install unpacks the package, lists it, and records it in Activity", async () => {
+  const s = await staged();
+  const installed = await asAdmin(() => installExtension(s.stagedId));
+  const dir = join(dataDir, "extensions", installed.id);
+  assert.ok(existsSync(join(dir, "manifest.json")));
+  assert.ok(existsSync(join(dir, "worker/index.mjs")));
+  assert.ok(existsSync(join(dir, "package.depx")));
+  assert.deepEqual(stagedDirs(), []);
+
+  const list = await asAdmin(() => listExtensions());
+  assert.deepEqual(
+    list.map((e) => [e.id, e.slug, e.name, e.status, e.verified]),
+    [[installed.id, "uptime", "Uptime", "active", false]],
+  );
+  const entries = await db.select().from(activities);
+  assert.deepEqual(
+    entries.map((a) => [a.messageKey, a.teamId]),
+    [["instance.extensionInstalled", null]],
+    "an instance event, in no team",
+  );
+
+  // A staged package installs once.
+  await assert.rejects(
+    asAdmin(() => installExtension(s.stagedId)),
+    (e) => e instanceof UserError && e.key === "instance.extensions.notStaged",
+  );
+});
+
+test("a second upload of an installed slug in the same version is refused by name", async () => {
+  await asAdmin(async () => installExtension((await staged()).stagedId));
+  const res = await upload(good);
+  assert.equal(res.status, 409);
+  assert.deepEqual(await res.json(), {
+    check: "manifest",
+    message:
+      "Uptime 1.0.0 is installed, and 1.0.0 is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
+  });
+});
+
+test("while one is installed, experimental features stay on", async () => {
+  await asAdmin(async () => installExtension((await staged()).stagedId));
+  const state = await asAdmin(() => experimentalFeaturesState());
+  const ext = state.features.find((f) => f.key === "extensions");
+  assert.equal(ext?.usage, "1 extension");
+  assert.ok(ext?.lockedOn);
+});
+
+test("uninstall deletes the files and keeps the row, marked removed", async () => {
+  const installed = await asAdmin(async () =>
+    installExtension((await staged()).stagedId),
+  );
+  await asAdmin(() => uninstallExtension(installed.id));
+  assert.ok(!existsSync(join(dataDir, "extensions", installed.id)));
+  assert.deepEqual(await asAdmin(() => listExtensions()), []);
+  const rows = await asAdmin(() => listInstallations({ removed: true }));
+  assert.deepEqual(
+    rows.map((r) => [r.id, r.status]),
+    [[installed.id, "removed"]],
+  );
+  const keys = (await db.select().from(activities)).map((a) => a.messageKey);
+  assert.ok(keys.includes("instance.extensionUninstalled"));
+  // Uninstalled, the same slug uploads again.
+  assert.equal((await upload(good)).status, 200);
+});
+
+test("a staged package expires after an hour and the next upload sweeps it", async () => {
+  const s = await staged();
+  const old = new Date(Date.now() - STAGED_TTL_MS - 60_000);
+  utimesSync(join(dataDir, "extensions/staged", s.stagedId), old, old);
+  await assert.rejects(
+    asAdmin(() => installExtension(s.stagedId)),
+    (e) => e instanceof UserError && e.key === "instance.extensions.notStaged",
+  );
+  assert.deepEqual(stagedDirs(), []);
+
+  const second = await staged();
+  utimesSync(join(dataDir, "extensions/staged", second.stagedId), old, old);
+  const third = await staged();
+  assert.deepEqual(stagedDirs(), [third.stagedId]);
+});
+
+test("a staged id that is not one Deplo wrote is refused", async () => {
+  await assert.rejects(
+    asAdmin(() => installExtension("../../etc")),
+    (e) => e instanceof UserError && e.key === "instance.extensions.notStaged",
+  );
+});

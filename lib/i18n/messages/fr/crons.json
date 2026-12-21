@@ -13,7 +13,7 @@
     "serverLost": "Perdu : son serveur s'est arrêté"
   },
   "runNote": {
-    "timedout": "Arrêté au délai de la tâche. Augmentez-le dans Avancé si la commande prend vraiment autant de temps.",
+    "timedout": "Arrêté après dépassement du délai de la tâche. Augmentez-le dans Avancé si la commande prend vraiment autant de temps.",
     "skipped": "Cette exécution n'a jamais démarré, donc rien n'a échoué.",
     "lost": "{brand} a perdu la trace de cette exécution quand l'agent du serveur a redémarré. La commande a pu se terminer, ou non.",
     "serverLost": "La commande est peut-être à moitié faite. {brand} ne relance jamais seul une exécution perdue : utilisez Exécuter maintenant si la répéter est sans risque."
@@ -37,7 +37,7 @@
     "editAria": "Modifier {name}",
     "deleteAria": "Supprimer {name}",
     "deleteTitle": "Supprimer la tâche cron ?",
-    "deleteDescription": "{name} part avec son historique. Une exécution en cours est arrêtée.",
+    "deleteDescription": "{name} est supprimée avec son historique. Toute exécution en cours est arrêtée.",
     "offTitle": "Les tâches cron sont désactivées",
     "offDescription": "Activez-les dans Paramètres → Avancé pour exécuter une commande selon une planification.",
     "openAdvanced": "Ouvrir les paramètres avancés",
@@ -80,7 +80,7 @@
     "timezone": "Fuseau horaire",
     "timezoneInfo": "L'horloge sur laquelle se lit cette planification. Par défaut la vôtre, donc 03:00 veut dire 03:00 chez vous.",
     "command": "Commande",
-    "commandInfo": "Exécutée telle que saisie par le shell choisi, donc les pipes et && marchent. Elle ne voit pas votre terminal : tout ce qui est interactif bloque jusqu'au délai.",
+    "commandInfo": "Exécutée telle que saisie par le shell choisi, donc les pipes et && marchent. Elle ne voit pas votre terminal : tout ce qui est interactif bloque jusqu'à expiration du délai.",
     "enabled": "Activée",
     "enabledInfo": "Une tâche désactivée garde ses réglages et son historique, elle ne se déclenche simplement pas.",
     "descriptionLabel": "Description",
@@ -103,7 +103,7 @@
     "user": "Utilisateur",
     "userInfo": "Avec quel utilisateur la commande s'exécute. Vide ⇒ celui de l'image.",
     "budget": "{attempts} tentatives de {timeout, plural, one {{timeout} minute} other {{timeout} minutes}} peuvent durer jusqu'à {hours, plural, one {# heure} other {# heures}}.",
-    "overBudget": "Baissez le délai ou les tentatives pour tenir en 24.",
+    "overBudget": "Réduisez le délai ou le nombre de tentatives pour rester sous 24 heures.",
     "variables": "Variables",
     "variablesInfo": "Uniquement pour cette tâche, en plus de celles déjà définies. Les valeurs sont en écriture seule : on peut les remplacer, jamais les relire.",
     "unchanged": "Inchangé",

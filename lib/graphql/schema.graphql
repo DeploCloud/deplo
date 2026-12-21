@@ -30,6 +30,11 @@ type Activity {
   actor: String
 
   """
+  The slug of the extension that acted, beside `actor` it acted for. Null when no extension did.
+  """
+  actorExtension: String
+
+  """
   The git host `actor` is a login on, when a webhook push wrote this row (`github`, `gitlab`, `bitbucket`, `gitea`). Null for a person on this instance and for an actor with no host, like `system`.
   """
   actorProvider: GitProviderKind
@@ -50,6 +55,10 @@ type Activity {
   What happened, in the panel's language for a session and in English for an API token.
   """
   message: String
+
+  """
+  Null for an instance event, which every team lists to an instance admin only.
+  """
   teamId: ID
   type: ActivityType
 }
@@ -659,6 +668,23 @@ type AppStorageFile {
   text: String
 }
 
+"""A database the app uses, which can go to the new team with it."""
+type AppTransferDatabase {
+  """
+  Other apps of the active team that use it. They stop reaching it once it leaves.
+  """
+  alsoUsedBy: [String!]
+  id: ID!
+  logo: String
+  name: String
+
+  """
+  What handing it over would cost and which teams could take it. Null when the viewer cannot transfer it.
+  """
+  transfer: DatabaseTransferInfo
+  type: DatabaseType
+}
+
 """
 What a transfer of this app would cost, plus the teams that could take it.
 """
@@ -672,6 +698,11 @@ type AppTransferInfo {
 
   """Cron jobs of this app - removed on transfer."""
   cronCount: Int
+
+  """
+  The same databases, with what it takes to transfer each one along through transferAppToTeam's databaseIds.
+  """
+  databases: [AppTransferDatabase!]
 
   """
   Databases of the active team this app names by host. They stay behind, so the app stops reaching them once it moves.
@@ -1472,6 +1503,31 @@ type ContainerMetricsShare {
   server: String
 }
 
+input CreateAppFromStoreInput {
+  """
+  Request the first deployment. Defaults to false; a token also needs deploy_apps.
+  """
+  deploy: Boolean
+  environmentId: ID
+  folderId: ID
+
+  """
+  A value for each input the variant lists in storeApps. Refused when one is missing.
+  """
+  inputs: [StoreAppInputValue!]
+
+  """The new App name. Omitted uses the app's own name."""
+  name: String
+  projectId: ID
+  serverId: ID
+
+  """The app's slug from storeApps."""
+  storeAppSlug: String!
+
+  """The variant slug. Omitted uses the "default" variant."""
+  variantSlug: String
+}
+
 input CreateAppFromTemplateInput {
   """
   Request the first deployment. Defaults to false; a token also needs deploy_apps.
@@ -1480,12 +1536,17 @@ input CreateAppFromTemplateInput {
   environmentId: ID
   folderId: ID
 
-  """The new App name. Omitted uses the template name."""
+  """
+  A value for each input the variant lists in templateVariants. Refused when one is missing.
+  """
+  inputs: [TemplateInputValue!]
+
+  """The new App name. Omitted uses the app's own name."""
   name: String
   projectId: ID
   serverId: ID
 
-  """The catalog template slug from templateVariants."""
+  """The app's slug from templateVariants."""
   templateSlug: String!
 
   """The variant slug. Omitted uses the "default" variant."""
@@ -1525,9 +1586,10 @@ input CreateAppInput {
   logo: String
 
   """
-  The logo above is a template's own. Deplo reads it once for the plate that keeps a monochrome mark visible on both themes.
+  The logo above is an App Store app's own. Deplo reads it once for the plate that keeps a monochrome mark visible on both themes.
   """
-  logoFromTemplate: Boolean
+  logoFromStore: Boolean
+  logoFromTemplate: Boolean @deprecated(reason: "Use logoFromStore.")
   mounts: [MountInput!]
   name: String!
   projectId: ID
@@ -1601,6 +1663,11 @@ input CreateDestinationInput {
 input CreateRoleInput {
   capabilities: [Capability!]
   description: String
+
+  """
+  Experimental: the installed extensions' function permissions the role holds. Omit to leave them as they are.
+  """
+  extensionPermissions: [String!]
   name: String!
   requireTwoFactor: Boolean
   scope: RoleScopeInput
@@ -1895,6 +1962,9 @@ type DatabaseAppLink {
   appName: String
   appSlug: String
   canManage: Boolean
+
+  """The Environment the app is in, null outside any."""
+  environmentId: ID
 
   """
   Why it cannot be connected, naming both places and the fix. Null when reachable.
@@ -2999,6 +3069,57 @@ One instance switch for every feature still in testing. Off until an instance ad
 type ExperimentalFeatures {
   enabled: Boolean
   features: [ExperimentalFeature!]
+}
+
+"""An extension installed on this instance."""
+type Extension {
+  author: ExtensionAuthor
+
+  """The space its data takes in bytes. Null when it keeps no data."""
+  dataBytes: Float
+  description: String
+  id: ID!
+  installedAt: String
+  name: String
+  slug: String
+  status: ExtensionStatus
+
+  """Signed by the marketplace. A package uploaded by hand is not."""
+  verified: Boolean
+  version: String
+
+  """Null for an extension with no code on the server."""
+  worker: ExtensionWorker
+}
+
+type ExtensionAuthor {
+  name: String
+  url: String
+}
+
+"""`incompatible`: this Deplo version cannot run it."""
+enum ExtensionStatus {
+  active
+  incompatible
+}
+
+"""How the extension's code on the server is doing."""
+type ExtensionWorker {
+  lastError: String
+  lastErrorAt: String
+
+  """When it tries again on its own; set only while paused."""
+  pausedUntil: String
+  state: ExtensionWorkerState
+}
+
+"""
+`error`: its last run failed. `paused`: it failed too often and waits until `pausedUntil`.
+"""
+enum ExtensionWorkerState {
+  error
+  paused
+  running
 }
 
 """
@@ -4417,7 +4538,12 @@ type Mutation {
   """
   connectGitProvider(input: ConnectGitProviderInput!): GitConnection
   createApp(input: CreateAppInput!): App
-  createAppFromTemplate(input: CreateAppFromTemplateInput!): App
+
+  """Create an idle App from an app in the App Store."""
+  createAppFromStore(input: CreateAppFromStoreInput!): App
+
+  """Create an idle App from an app in the App Store."""
+  createAppFromTemplate(input: CreateAppFromTemplateInput!): App @deprecated(reason: "Use createAppFromStore.")
 
   """Create a backup schedule. Returns true."""
   createBackupSchedule(input: CreateBackupScheduleInput!): Boolean
@@ -4536,6 +4662,11 @@ type Mutation {
 
   """Delete a registry credential. Returns true."""
   deleteRegistry(id: ID!): Boolean
+
+  """
+  Experimental: Delete for good the data an uninstalled extension left behind. Returns true.
+  """
+  deleteRemovedExtensionData(slug: ID!): Boolean
 
   """
   Delete a custom role. Refuses while any member still holds it. Returns true.
@@ -4712,6 +4843,11 @@ type Mutation {
     serviceIds: [ID!]
   ): MigrationProjectResult
 
+  """
+  Experimental: Install a package staged by POST /api/extensions/packages, checked again from disk. A staged package expires after an hour.
+  """
+  installExtension(stagedId: String!): Extension
+
   """Sign in with email + password. Sets the session cookie."""
   login(email: String!, password: String!): AuthPayload
 
@@ -4755,9 +4891,15 @@ type Mutation {
   moveAppsToFolder(appIds: [ID!]!, folderId: ID): Int
 
   """
-  Move a database into an Environment, or out to the team's top level (null). The placement is also the network it answers on, so the container is brought up again on the new one before this returns - an app reaches `db-<slug>` only from the same Environment. Refused while any app is connected to it: disconnectDatabaseFromAllApps first.
+  Move a database into an Environment, or out to the team's top level (null). The placement is also the network it answers on, so the container is brought up again on the new one before this returns - an app reaches `db-<slug>` only from the same Environment. Refused while a connected app is anywhere else: pass withApp when it is the only one, or disconnectDatabaseFromAllApps first.
   """
-  moveDatabaseToEnvironment(environmentId: ID, id: ID!): Boolean
+  moveDatabaseToEnvironment(
+    environmentId: ID
+    id: ID!
+
+    """Move the one app connected to it there too. Needs move_apps on it."""
+    withApp: Boolean
+  ): Boolean
 
   """
   Move a folder under a new parent folder, or to the top level when parentId is omitted/null. Rejects moving a folder into itself or a descendant.
@@ -5020,6 +5162,11 @@ type Mutation {
   Restore a backup run in place (overwrites the live target). Returns true.
   """
   restoreBackup(runId: ID!): Boolean
+
+  """
+  Experimental: Turn a paused extension back on now, instead of at its next retry.
+  """
+  resumeExtension(id: ID!): Extension
 
   """
   Turn on the cron jobs and backup schedules a Deplo move left paused here, so they never run on both Deplos at once.
@@ -5501,7 +5648,14 @@ type Mutation {
   """
   Hand this app over to another team the viewer belongs to. A live app restarts briefly on that team's network (nothing is rebuilt); it leaves its folder/project, loses its shared-variable links, backup schedules and cron jobs, and keeps its GitHub connection only if the destination team has its own installation on that account. Returns true.
   """
-  transferAppToTeam(id: ID!, teamId: ID!): Boolean
+  transferAppToTeam(
+    """
+    Databases to hand over with it, from appTransferInfo. Each needs move_databases in both teams; all of it moves, or nothing does.
+    """
+    databaseIds: [ID!]
+    id: ID!
+    teamId: ID!
+  ): Boolean
 
   """
   Hand this database, with its data, to another team the viewer belongs to. It lands at that team's top level and restarts on its network; backup schedules and cron jobs are removed. Returns true.
@@ -5529,6 +5683,15 @@ type Mutation {
     The advisory ids (`vulnId`) to act on: every advisory of one package, usually.
     """
     vulnIds: [ID!]!
+  ): Boolean
+
+  """
+  Experimental: Uninstall an extension and delete its files. Its data is kept unless deleteData is true. Returns true.
+  """
+  uninstallExtension(
+    """Delete the extension's data for good. Defaults to false."""
+    deleteData: Boolean
+    id: ID!
   ): Boolean
 
   """
@@ -5617,6 +5780,17 @@ type Mutation {
   Change the current user's email after re-checking their password. Returns true.
   """
   updateEmail(currentPassword: String!, email: String!): Boolean
+
+  """
+  Experimental: Update an installed extension to a higher version staged by POST /api/extensions/packages, checked again from disk. Nothing changes until it all succeeds.
+  """
+  updateExtension(
+    """
+    The installed version the update was staged against; refused if it changed since.
+    """
+    fromVersion: String!
+    stagedId: String!
+  ): Extension
 
   """Experimental: Rename a git connection or rotate its token."""
   updateGitConnection(id: ID!, input: UpdateGitConnectionInput!): GitConnection
@@ -6402,6 +6576,9 @@ type Query {
   """
   experimentalFeatures: ExperimentalFeatures
 
+  """Experimental: The extensions installed on this instance, newest first."""
+  extensions: [Extension!]
+
   """
   The fleet's agent versions, and whether Deplo is still rolling an update out to them.
   """
@@ -6582,6 +6759,11 @@ type Query {
   registries: [Registry!]
 
   """
+  Experimental: The data of every uninstalled extension that was not deleted.
+  """
+  removedExtensionData: [RemovedExtensionData!]
+
+  """
   The update of Deplo under way, or null. A second update is refused until it ends or stalls.
   """
   runningDeploUpdate: RunningDeploUpdate
@@ -6663,6 +6845,15 @@ type Query {
   """
   sourceMove: SourceMove
 
+  """List the deployable variants of the apps in the App Store."""
+  storeApps(
+    """Filter by the category slug."""
+    category: String
+
+    """Keep variants whose app, variant, category or description matches."""
+    q: String
+  ): [StoreAppVariant!]
+
   """
   Experimental: The takeover in progress, or null. The screen that replaces the dashboard reads its own state server-side; this is the poll behind the buttons, and only an instance admin has any.
   """
@@ -6686,16 +6877,14 @@ type Query {
   """Every role of the active team - defaults first, then the team's own."""
   teamRoles: [TeamRole!]
 
-  """List the compact deployable variants in the public template catalog."""
+  """List the deployable variants of the apps in the App Store."""
   templateVariants(
     """Filter by the category slug."""
     category: String
 
-    """
-    Keep variants whose template, variant, category or description matches.
-    """
+    """Keep variants whose app, variant, category or description matches."""
     q: String
-  ): [TemplateVariantSummary!]
+  ): [TemplateVariantSummary!] @deprecated(reason: "Use storeApps.")
 
   """
   Check the upstream repository for a newer Deplo release; cached for an hour.
@@ -6842,6 +7031,18 @@ enum RegistryType {
   generic
   ghcr
   gitlab
+}
+
+"""
+The data an uninstalled extension left behind. Installing the same extension again finds it.
+"""
+type RemovedExtensionData {
+  bytes: Float
+
+  """The name of its last installation, or its slug."""
+  name: String
+  removedAt: String
+  slug: ID!
 }
 
 """
@@ -7110,7 +7311,10 @@ enum SearchKind {
   project
   role
   server
-  template
+
+  """An app in the App Store."""
+  store_app
+  template @deprecated(reason: "Use store_app.")
 }
 
 """
@@ -7147,7 +7351,8 @@ type SearchResults {
   projects: [SearchProject!]
   roles: [SearchRole!]
   servers: [SearchServer!]
-  templates: [SearchTemplate!]
+  storeApps: [SearchStoreApp!]
+  templates: [SearchTemplate!] @deprecated(reason: "Use storeApps.")
 }
 
 """A team role a search matched, by name or description."""
@@ -7169,6 +7374,18 @@ type SearchServer {
   status: ServerStatus
 }
 
+"""An app in the App Store a search matched. Public, so it names no team."""
+type SearchStoreApp {
+  logo: String
+
+  """
+  `dark` or `light` when the logo is a single flat tone that needs a contrasting plate behind it.
+  """
+  logoTone: String
+  name: String
+  slug: String
+}
+
 """The team a search hit was found in."""
 type SearchTeam {
   avatarUrl: String
@@ -7177,7 +7394,7 @@ type SearchTeam {
   slug: String
 }
 
-"""A catalogue template a search matched. Public, so it names no team."""
+"""An app in the App Store a search matched. Public, so it names no team."""
 type SearchTemplate {
   logo: String
 
@@ -7536,6 +7753,9 @@ type ServerDiskUsage {
   cleanableBytes: Float
   measuredAt: String
 
+  """A newer measurement is running; this one stays until it lands."""
+  refreshing: Boolean
+
   """Apps and databases keeping data, biggest first."""
   workloads: [DiskWorkload!]
 }
@@ -7863,6 +8083,12 @@ type ServerWorkload {
   logoTone: String
   memUsed: Float
   name: String
+
+  """Bytes per second received, over its last two samples."""
+  netRx: Float
+
+  """Bytes per second sent, over its last two samples."""
+  netTx: Float
   project: String
   restarts: Int
 
@@ -7877,6 +8103,11 @@ type ServerWorkload {
 
 input SetMemberAccessInput {
   capabilities: [Capability!]
+
+  """
+  Experimental: the installed extensions' function permissions of their own set. Omit to keep them as they are.
+  """
+  extensionPermissions: [String!]
   granular: Boolean!
   roleId: ID!
   targets: [AccessTargetInput!]
@@ -8001,6 +8232,36 @@ enum SourceMoveState {
   bound
   copying
   done
+}
+
+"""
+A value only the user has, such as an API key, that the app needs before its first deploy.
+"""
+type StoreAppInput {
+  """The App variable it fills; the key in createAppFromStore inputs."""
+  env: String
+  help: String
+  label: String
+  secret: Boolean
+}
+
+input StoreAppInputValue {
+  env: String!
+  value: String!
+}
+
+"""A deployable variant of an app in the App Store."""
+type StoreAppVariant {
+  category: String
+  docsUrl: String
+
+  """What createAppFromStore must be given in inputs."""
+  inputs: [StoreAppInput!]
+  name: String
+  shortDescription: String
+  storeAppSlug: String
+  variantName: String
+  variantSlug: String
 }
 
 """An offline server whose agent the offered Deplo version would refuse."""
@@ -8168,6 +8429,11 @@ type TeamRole {
   capabilities: [Capability!]
   createdAt: String
   description: String
+
+  """
+  Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions this role holds, apart from `capabilities`.
+  """
+  extensionPermissions: [String!]
   id: ID!
 
   """
@@ -8191,10 +8457,29 @@ type TeamRole {
   scope: RoleScope
 }
 
-"""A compact, deployable variant from the public template catalog."""
+"""
+A value only the user has, such as an API key, that the app needs before its first deploy.
+"""
+type TemplateInput {
+  """The App variable it fills; the key in createAppFromTemplate inputs."""
+  env: String
+  help: String
+  label: String
+  secret: Boolean
+}
+
+input TemplateInputValue {
+  env: String!
+  value: String!
+}
+
+"""A deployable variant of an app in the App Store."""
 type TemplateVariantSummary {
   category: String
   docsUrl: String
+
+  """What createAppFromTemplate must be given in inputs."""
+  inputs: [TemplateInput!]
   name: String
   shortDescription: String
   templateSlug: String
@@ -8333,6 +8618,11 @@ input UpdateRoleInput {
   capabilities: [Capability!]
   clearScope: Boolean
   description: String
+
+  """
+  Experimental: the installed extensions' function permissions the role holds. Omit to leave them as they are.
+  """
+  extensionPermissions: [String!]
   id: ID!
   name: String!
   requireTwoFactor: Boolean
@@ -8515,6 +8805,11 @@ type UserTeamAccess {
 
   """That set is theirs, so saving their role no longer rewrites it."""
   customCapabilities: Boolean
+
+  """
+  Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions they hold, from their role or their own set.
+  """
+  extensionPermissions: [String!]
 
   """
   Their reach IS the targets below: they touch those and nothing else, whatever their role reaches. Stored as the admin's choice, so deleting the last target doesn't silently turn it off.

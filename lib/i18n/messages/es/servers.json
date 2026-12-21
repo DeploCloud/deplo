@@ -79,7 +79,7 @@
     },
     "statuses": {
       "running": "En ejecución",
-      "stopped": "Detenido",
+      "stopped": "Detenida",
       "failing": "Con fallos"
     },
     "kinds": {
@@ -123,7 +123,9 @@
     "specificTeams": "Equipos concretos",
     "specificDescription": "Solo los equipos que elijas",
     "selected": "{count, plural, one {# equipo seleccionado.} other {# equipos seleccionados.}}",
-    "noTeams": "No hay equipos para elegir."
+    "noTeams": "No hay equipos para elegir.",
+    "search": "Buscar equipos",
+    "noMatch": "No se encontró ningún equipo"
   },
   "add": {
     "trigger": "Añadir",
@@ -135,7 +137,7 @@
     "httpWarning": "Este panel está en una dirección http, así que el instalador se descarga por una conexión sin cifrar. Dale a {brand} un dominio con HTTPS antes de añadir servidores por una red no fiable.",
     "nameLabel": "Nombre visible",
     "roleInfo": "Cambia lo que el comando de instalación prepara en el host. La mayoría de los servidores deberían hacerlo todo.",
-    "roleLabel": "Para qué sirve este servidor",
+    "roleLabel": "Tipo de servidor",
     "unencryptedLabel": "Entiendo que este servidor se instala por una conexión sin cifrar",
     "unencryptedHint": "Este {brand} está en una dirección http, así que cualquiera entre el servidor y {brand} puede cambiar el instalador o quedarse con su token. En una red no fiable, dale antes a {brand} un dominio con HTTPS.",
     "submit": "Añadir servidor",
@@ -169,8 +171,8 @@
     },
     "title": "Preparación para deploy de {serverName}",
     "description": "Lo que este servidor puede hacer de verdad, preguntado en vivo. <strong>No se guarda nada</strong> - vuelve a ejecutarlo cuando quieras.",
-    "checkingServer": "Comprobando {serverName}…",
-    "checking": "Comprobando…",
+    "checkingServer": "Comprobando {serverName}",
+    "checking": "Comprobando",
     "runAgain": "Ejecutar de nuevo"
   },
   "list": {
@@ -214,10 +216,10 @@
     },
     "checked": "Comprobado {ago}",
     "provisioningTip": "Esperando a que el agente de este servidor se conecte. Ejecuta el comando de instalación en el host.",
-    "checkingTip": "Comprobando el agente de este servidor…",
+    "checkingTip": "Comprobando el agente de este servidor",
     "staleTip": "Última comprobación {ago}. Su estado puede haber cambiado desde entonces.",
     "neverTip": "Este servidor todavía no se ha comprobado.",
-    "checking": "Comprobando…",
+    "checking": "Comprobando",
     "unknown": "Desconocido",
     "toasts": {
       "upToDate": "Comprobado hace un momento - el estado está al día",
@@ -249,7 +251,7 @@
       "containers": "{count, plural, one {# contenedor} other {# contenedores}}",
       "volumes": "{count, plural, one {# volumen} other {# volúmenes}}",
       "both": "{containers} y {volumes}",
-      "untouched": "Los {what} de sus Apps siguen intactos, para que decidas tú:"
+      "untouched": "Sus Apps conservan {what} sin tocar, para que decidas tú:"
     }
   },
   "rename": {
@@ -276,7 +278,7 @@
   "actions": {
     "checkReadiness": "Comprobar si está listo",
     "menuLabel": "Acciones del servidor",
-    "rename": "Renombrar",
+    "rename": "Cambiar nombre",
     "restartWorkloads": "Reiniciar Apps y bases de datos",
     "restartRouting": "Reiniciar el enrutamiento",
     "restartPanel": "Reiniciar {brand}",
@@ -361,8 +363,11 @@
       "title": "Quién puede hacer deploy"
     },
     "role": {
-      "title": "Para qué sirve este servidor",
-      "info": "Un servidor que solo hace builds compila para las Apps de tus otros servidores, así que esos pueden seguir siendo pequeños."
+      "title": "Tipo de servidor",
+      "info": "Un servidor que solo hace builds compila para las Apps de tus otros servidores, así que esos pueden seguir siendo pequeños.",
+      "confirmTitle": "¿Cambiar el tipo de servidor?",
+      "stuckTitle": "No se puede cambiar el tipo de servidor",
+      "confirm": "Cambiar tipo"
     },
     "concurrency": {
       "title": "Deploys a la vez",
@@ -390,9 +395,9 @@
       "fromAgent": "Leída del agente del servidor"
     },
     "warnings": {
-      "noDocker": "Este servidor se instaló sin Docker, así que solo puede guardar copias de seguridad. Vuelve a ejecutar el comando de instalación en el host para cambiarlo.",
-      "moveFirst": "Primero hay que mover las Apps y bases de datos fuera de este servidor.",
-      "noProxy": "Este servidor no tiene proxy, así que sus Apps funcionan pero no se puede llegar a ellas por sus dominios. Vuelve a ejecutar el comando de instalación en el host para añadir uno."
+      "noDocker": "Este servidor se instaló sin Docker, así que solo puede guardar copias de seguridad. Vuelve a ejecutar el comando de instalación para cambiarlo.",
+      "inUse": "Aquí siguen {apps, plural, one {# App} other {# Apps}} y {databases, plural, one {# base de datos} other {# bases de datos}}. Muévelas primero a otro servidor.",
+      "noProxy": "Sus Apps funcionarán, pero sus dominios no responderán hasta que vuelvas a ejecutar el comando de instalación."
     }
   },
   "overview": {
@@ -409,7 +414,7 @@
     "empty": "Las Apps y bases de datos que se colocan en este servidor aparecen aquí.",
     "upToDate": "Al día",
     "details": "Detalles",
-    "role": "Para qué sirve",
+    "role": "Tipo",
     "access": "Quién puede hacer deploy",
     "agent": "Agente del servidor",
     "system": "Sistema",

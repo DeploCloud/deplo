@@ -1,0 +1,131 @@
+import { sql } from "drizzle-orm";
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+
+import { isoTimestamptz } from "../columns";
+import { users } from "./identity";
+
+// One row per installation: a removed one stays, so the decision log still names it (ADR-0053).
+export const extensionInstallations = pgTable(
+  "extension_installations",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull(),
+    version: text("version").notNull(),
+    manifest: jsonb("manifest").notNull(),
+    // Signed by the marketplace; a .depx uploaded by hand is not.
+    verified: boolean("verified").notNull().default(false),
+    status: text("status").notNull().default("active"),
+    installedBy: text("installed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    installedAt: isoTimestamptz("installed_at").notNull(),
+    removedAt: isoTimestamptz("removed_at"),
+    // The worker breaker: paused until this time, after `pauses` trips in a row; failures before `resumedAt` no longer count.
+    pausedUntil: isoTimestamptz("paused_until"),
+    pauses: integer("pauses").notNull().default(0),
+    resumedAt: isoTimestamptz("resumed_at"),
+    // Last switched to a new version: the card shows no run from before it.
+    updatedAt: isoTimestamptz("updated_at"),
+  },
+  (t) => [
+    uniqueIndex("extension_installations_live_slug_idx")
+      .on(t.slug)
+      .where(sql`${t.status} <> 'removed'`),
+    check(
+      "extension_installations_status_check",
+      sql`${t.status} IN ('active', 'incompatible', 'removed')`,
+    ),
+    check(
+      "extension_installations_removed_check",
+      sql`(${t.status} = 'removed') = (${t.removedAt} IS NOT NULL)`,
+    ),
+  ],
+);
+
+// One trigger and everything the extension did for it. Team and user ids are plain text: the log outlives them.
+export const extensionRuns = pgTable(
+  "extension_runs",
+  {
+    id: text("id").primaryKey(),
+    // NULL only for Deplo dropping data no installation is on record for.
+    installationId: text("installation_id").references(
+      () => extensionInstallations.id,
+    ),
+    // NULL: an instance trigger, seen only by an instance admin.
+    teamId: text("team_id"),
+    triggeredByUser: text("triggered_by_user"),
+    trigger: text("trigger").notNull(),
+    mainAction: text("main_action").notNull(),
+    startedAt: isoTimestamptz("started_at").notNull(),
+    // NULL while a worker run is going: an update waits for it before switching version.
+    finishedAt: isoTimestamptz("finished_at"),
+    // Set when the worker failed: what the breaker counts. A refusal it left uncaught is not a failure.
+    failure: text("failure"),
+    error: text("error"),
+  },
+  (t) => [
+    index("extension_runs_installation_idx").on(
+      t.installationId,
+      t.startedAt.desc(),
+    ),
+    check(
+      "extension_runs_trigger_check",
+      sql`${t.trigger} IN ('ui', 'cron', 'event', 'webhook', 'install')`,
+    ),
+    check(
+      "extension_runs_installation_check",
+      sql`${t.installationId} IS NOT NULL OR (${t.trigger} = 'install' AND ${t.teamId} IS NULL AND ${t.triggeredByUser} IS NULL)`,
+    ),
+    check(
+      "extension_runs_failure_check",
+      sql`${t.failure} IN ('crash', 'timeout', 'memory', 'exception')`,
+    ),
+  ],
+);
+
+// One row per yes or no of the Judge, written before the action runs (ADR-0053).
+export const extensionDecisions = pgTable(
+  "extension_decisions",
+  {
+    id: text("id").primaryKey(),
+    seq: bigint("seq", { mode: "number" }).generatedAlwaysAsIdentity(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => extensionRuns.id),
+    teamId: text("team_id"),
+    // Swept after 14 days; nothing is superficial yet.
+    superficial: boolean("superficial").notNull().default(false),
+    action: text("action").notNull(),
+    capability: text("capability"),
+    userPermission: text("user_permission"),
+    decision: text("decision").notNull(),
+    reason: text("reason"),
+    target: text("target"),
+    createdAt: isoTimestamptz("created_at").notNull(),
+  },
+  (t) => [
+    index("extension_decisions_run_idx").on(t.runId, t.seq),
+    index("extension_decisions_team_created_idx").on(
+      t.teamId,
+      t.createdAt.desc(),
+    ),
+    check(
+      "extension_decisions_decision_check",
+      sql`${t.decision} IN ('allow', 'deny')`,
+    ),
+    check(
+      "extension_decisions_reason_check",
+      sql`(${t.decision} = 'deny') = (${t.reason} IS NOT NULL)`,
+    ),
+  ],
+);

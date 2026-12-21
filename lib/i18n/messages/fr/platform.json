@@ -3,7 +3,8 @@
     "updates": "Mises à jour",
     "general": "Général",
     "migrations": "Migrations",
-    "branding": "Image de marque"
+    "branding": "Image de marque",
+    "extensions": "Extensions"
   },
   "header": {
     "about": "À propos"
@@ -118,14 +119,14 @@
     "nothingTied": "Rien sur cette instance n'est encore lié à l'ancienne adresse.",
     "getBackIn": "Vous pouvez toujours revenir via <mono>{url}</mono>",
     "rows": {
-      "passkeys": "{passkeys, plural, one {# clé d'accès} other {# clés d'accès}} sur {people, plural, one {# compte} other {# comptes}} cessent de fonctionner - chacun en enregistre une nouvelle",
+      "passkeys": "{passkeys, plural, one {# clé d'accès} other {# clés d'accès}} sur {people, plural, one {# compte} other {# comptes}} {passkeys, plural, one {cesse} other {cessent}} de fonctionner - chacun en enregistre une nouvelle",
       "losesHttps": "Les navigateurs qui ont chargé ce panneau en https refuseront ici le http simple pendant des mois",
       "deployHooks": "{count, plural, one {# deploy hook garde} other {# deploy hooks gardent}} l'ancienne adresse - recopiez chaque URL depuis les paramètres de l'App",
       "inviteLinks": "{count, plural, one {# lien d'invitation pointe} other {# liens d'invitation pointent}} vers l'ancienne adresse - copiez-les et renvoyez-les",
       "push": "{count, plural, one {# abonnement aux notifications s'arrête} other {# abonnements aux notifications s'arrêtent}} - chacun les réactive",
       "mcp": "{count, plural, one {# client IA connecté doit} other {# clients IA connectés doivent}} se reconnecter",
       "servers": "{count, plural, one {# serveur attend} other {# serveurs attendent}} encore la commande d'installation - générez-la à nouveau",
-      "sessions": "{sessions, plural, one {# connexion} other {# connexions}} sur {people, plural, one {# compte} other {# comptes}} se terminent - tout le monde se reconnecte, vous compris"
+      "sessions": "{sessions, plural, one {# connexion} other {# connexions}} sur {people, plural, one {# compte} other {# comptes}} {sessions, plural, one {se termine} other {se terminent}} - tout le monde se reconnecte, vous compris"
     }
   },
   "updates": {
@@ -133,7 +134,7 @@
     "safeInfo": "{product} sauvegarde d'abord sa base de données, garde chaque paramètre et remet l'ancienne version si la nouvelle échoue.",
     "commitTarget": "le commit {sha}",
     "confirmTitle": "Mettre à jour {product} vers {target} ?",
-    "confirmTitleFleet": "Mettre à jour {product} vers {target}, puis {count, plural, one {son # serveur} other {ses # serveurs}} ?",
+    "confirmTitleFleet": "Mettre à jour {product} vers {target}, puis {count, plural, one {son serveur} other {ses # serveurs}} ?",
     "confirmDev": "La machine où tourne {product} <strong>compile le commit</strong>, puis redémarre le panneau. Cela prend plusieurs minutes.",
     "confirmRelease": "La machine où tourne {product} récupère la nouvelle version et redémarre le panneau. Cela prend environ une <strong>minute</strong>.",
     "confirmConsequence": "Le tableau de bord est injoignable pendant le redémarrage. Les Apps, sites et bases de données continuent de tourner.",
@@ -156,7 +157,7 @@
     "manual": "Exécutez-la sur la machine où tourne {product}. Vos Apps continuent de tourner.",
     "hero": {
       "stalled": "La mise à jour n'a pas abouti",
-      "stillOnLog": "{product} est toujours en {version}. La machine a écrit l'exécution dans {log}.",
+      "stillOnLog": "{product} est toujours en {version}. Le journal de la mise à jour a été écrit dans {log}.",
       "stillOn": "{product} est toujours en {version}.",
       "startedBy": "{actor} l'a lancée.",
       "automatic": "Une mise à jour automatique.",
@@ -258,7 +259,7 @@
     "postponedToast": "Reportée d'une nuit",
     "changeSchedule": "Changer l'horaire",
     "line": {
-      "provider": "Les mises à jour de {product} sont gérées par qui administre cette installation.",
+      "provider": "Les mises à jour de {product} sont gérées par la personne qui administre cette installation.",
       "canary": "Les versions canary ne s'installent que lorsque vous cliquez sur Mettre à jour.",
       "host": "{product} ne peut pas se mettre à jour seul sur cette machine.",
       "off": "Désactivées. Les nouvelles versions s'installent quand vous cliquez sur Mettre à jour.",
@@ -287,7 +288,7 @@
     "paused": "Mises à jour arrêtées sur {name} : son nouvel agent du serveur n'est pas resté en marche, les autres serveurs gardent donc leur version.",
     "behindAll": "{product} met à jour chacun d'eux tout seul et réessaie une mise à jour échouée pendant 24 heures.",
     "behindSome": "{product} met à jour tout seul les serveurs qu'il peut joindre et réessaie une mise à jour échouée pendant 24 heures. Chaque ligne dit ce qu'il faut aux autres.",
-    "behindNone": "{product} ne peut pas joindre ces serveurs pour les mettre à jour. Chaque ligne dit ce qui en ramène un.",
+    "behindNone": "{product} ne peut pas joindre ces serveurs pour les mettre à jour. Chaque ligne indique comment le reconnecter.",
     "readMore": "Lire la suite",
     "behindTitle": "{count, plural, one {# serveur est} other {# serveurs sont}} en retard sur la v{version}",
     "isOn": "est en v{version}",
@@ -458,7 +459,7 @@
     },
     "icon": {
       "title": "Icône",
-      "description": "Carrée : l'onglet du navigateur, l'écran d'accueil et l'app installée."
+      "description": "Carrée : l'onglet du navigateur, l'écran d'accueil et l'app installée."
     },
     "supportUrl": {
       "title": "Assistance",
@@ -510,9 +511,9 @@
     }
   },
   "generatedZone": {
-    "title": "Adresses des App",
-    "description": "Le domaine sur lequel les nouvelles App reçoivent leur adresse. Laissez-le vide pour utiliser deplo.site, qui ne demande aucune configuration.",
-    "info": "Faites d'abord pointer un enregistrement générique (*.votre-domaine) vers votre serveur. Les App qui ont déjà une adresse la gardent."
+    "title": "Adresses des Apps",
+    "description": "Le domaine sur lequel les nouvelles Apps reçoivent leur adresse. Laissez-le vide pour utiliser deplo.site, qui ne demande aucune configuration.",
+    "info": "Faites d'abord pointer un enregistrement générique (*.votre-domaine) vers votre serveur. Les Apps qui ont déjà une adresse la gardent."
   },
   "email": {
     "title": "Envoi des e-mails",
@@ -521,5 +522,171 @@
     "off": "Désactivé",
     "test": "Envoyer un e-mail de test",
     "testSent": "E-mail de test envoyé à {email}"
+  },
+  "extensions": {
+    "title": "Extensions installées",
+    "upload": "Téléverser une extension",
+    "uploadShort": "Téléverser",
+    "emptyTitle": "Aucune extension installée",
+    "emptyDescription": "Les extensions ajoutent des fonctions au panneau. Téléversez un paquet .depx, ou déposez-le sur cette page.",
+    "loadFailed": "Impossible de charger les extensions",
+    "by": "{version} par {author}",
+    "unverified": "Non vérifiée",
+    "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
+    "incompatible": "Incompatible",
+    "incompatibleHint": "Cette version de {brand} ne peut pas l'exécuter.",
+    "uninstall": "Désinstaller",
+    "uninstallTitle": "Désinstaller {name} ?",
+    "uninstallBody": "{name} est retirée de {brand} et ses fichiers sont supprimés.",
+    "uninstallBodyData": "{name} est retirée de {brand} et ses fichiers sont supprimés. Choisissez ce que deviennent ses données.",
+    "uninstalled": "{name} désinstallée",
+    "uninstalledDataDeleted": "{name} désinstallée et ses données supprimées",
+    "uninstallData": {
+      "label": "Les données de l'extension",
+      "keep": "Garder les données de l'extension",
+      "keepHint": "{size} restent : en réinstallant {name}, elle les retrouve.",
+      "delete": "Supprimer les données de l'extension",
+      "deleteHint": "{size} sont supprimés définitivement. Impossible d'annuler."
+    },
+    "uploading": "Téléversement de {file}",
+    "checking": "Vérification de {file}",
+    "tooLarge": "l'archive fait {size}, au-delà de {max}",
+    "chooseAnother": "Choisir un autre fichier",
+    "drop": "Déposez le .depx pour le téléverser",
+    "failed": {
+      "size": "Échec de la vérification de taille",
+      "paths": "Échec de la vérification des chemins",
+      "checksums": "Échec de la vérification des sommes de contrôle",
+      "signature": "Échec de la vérification de signature",
+      "manifest": "Échec de la vérification du manifest",
+      "static": "Échec de la vérification des fichiers statiques",
+      "code": "Échec de la vérification du code",
+      "conflict": "Déjà installée",
+      "other": "Échec du téléversement"
+    },
+    "install": {
+      "title": "Installer {name} ?",
+      "unverifiedTitle": "Paquet non vérifié",
+      "unverifiedBody": "Le marketplace ne l'a pas signé. Installez-le seulement si vous faites confiance à la provenance du fichier.",
+      "permissions": "Ce qu'elle peut faire",
+      "noPermissions": "Elle ne demande aucune autorisation.",
+      "functions": "Qui peut utiliser ses fonctions",
+      "functionsHint": "Les rôles par défaut de chaque équipe les reçoivent à l'installation. Modifiez-les ensuite dans Rôles.",
+      "reach": {
+        "resource": "Une App, une base de données ou un Project",
+        "team": "Toute l'équipe",
+        "instance": "Toute l'instance"
+      },
+      "givenTo": "Pour {roles}",
+      "givenToNone": "Pour aucun rôle",
+      "adminsOnly": "Administrateurs de l'instance uniquement",
+      "confirm": "Installer",
+      "done": "{name} installée",
+      "sensitive": "Sensible",
+      "destinations": "Où elle se connecte",
+      "noDestinations": "Elle ne se connecte à rien en dehors de {brand}.",
+      "showDetails": "Afficher les détails",
+      "hideDetails": "Masquer les détails"
+    },
+    "worker": {
+      "running": "En cours d'exécution",
+      "error": "Erreur",
+      "paused": "En pause",
+      "errorTitle": "Sa dernière exécution a échoué {when}",
+      "pausedTitle": "En pause après des erreurs répétées",
+      "retry": "Elle réessaiera d'elle-même {when}.",
+      "resume": "Réactiver",
+      "resumed": "{name} est de nouveau active"
+    },
+    "removedData": {
+      "title": "Données des extensions retirées",
+      "meta": "{size} · retirée {when}",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer les données de {name} ?",
+      "deleteBody": "Tout ce que {name} a enregistré est supprimé définitivement. Si vous la réinstallez, elle repart de zéro.",
+      "deleteConfirm": "Supprimer les données",
+      "deleted": "Données de {name} supprimées"
+    },
+    "plain": {
+      "appsRead": "Lit vos Apps",
+      "appsCreate": "Crée des Apps",
+      "appsDeploy": "Fait le deploy de vos Apps",
+      "appsRollback": "Ramène vos Apps à un deploy précédent",
+      "appsControl": "Démarre, arrête et redémarre vos Apps",
+      "appsConfigure": "Modifie les réglages de vos Apps",
+      "appsDelete": "Supprime des Apps",
+      "appsMove": "Déplace des Apps entre dossiers, Projects et équipes",
+      "appsConsole": "Ouvre la console de vos Apps",
+      "appsPreviews": "Gère les aperçus des pull requests",
+      "appsCrons": "Gère les tâches cron de vos Apps",
+      "appsSecurity": "Masque des mises à jour de sécurité",
+      "domainsRead": "Lit vos domaines",
+      "domainsWrite": "Ajoute et retire des domaines",
+      "basicAuth": "Protège vos Apps par un mot de passe",
+      "envRead": "Lit les noms de vos variables, valeurs masquées",
+      "envWrite": "Modifie et supprime vos variables",
+      "secretsReveal": "Lit en clair les valeurs masquées",
+      "databasesRead": "Lit vos bases de données",
+      "databasesCreate": "Crée des bases de données",
+      "databasesConfigure": "Modifie les réglages des bases de données",
+      "databasesControl": "Démarre, arrête et redémarre des bases de données",
+      "databasesDelete": "Supprime des bases de données et leurs données",
+      "databasesConsole": "Ouvre la console d'une base de données",
+      "backupsRead": "Lit vos sauvegardes",
+      "backupsRun": "Lance et planifie des sauvegardes",
+      "backupsRestore": "Restaure des sauvegardes par-dessus les données actuelles",
+      "backupsDelete": "Supprime des sauvegardes",
+      "foldersWrite": "Crée et organise des dossiers",
+      "foldersDelete": "Supprime des dossiers",
+      "projectsWrite": "Crée et organise des Projects",
+      "projectsDelete": "Supprime des Projects",
+      "environments": "Gère les Environments des Projects",
+      "logs": "Lit les logs",
+      "metrics": "Lit les métriques",
+      "monitoring": "Active et désactive l'historique des métriques",
+      "activity": "Lit le journal d'activité",
+      "teamRead": "Lit votre équipe et ses membres",
+      "notifications": "Gère les notifications",
+      "registries": "Gère les registres privés",
+      "serversRead": "Voit vos serveurs",
+      "serversManage": "Gère les serveurs",
+      "storage": "Garde ses propres données",
+      "cron": "S'exécute seule selon un horaire",
+      "toast": "Affiche de courts messages dans le panneau",
+      "fetch": "Appelle {host}",
+      "fetchConfigurable": "Appelle l'adresse définie dans « {setting} »",
+      "events": "Est prévenue quand {event} se produit",
+      "slot": "S'ajoute dans {slot}",
+      "unknown": "{name}"
+    },
+    "update": {
+      "title": "Mettre à jour {name} ?",
+      "versions": "De la {from} à la {to}, par {author}",
+      "unverifiedBody": "Le marketplace ne l'a pas signé. Ne mettez à jour que si vous faites confiance à l'origine du fichier.",
+      "asksMoreTitle": "Elle demande plus qu'avant",
+      "asksMoreBody": "Tant que vous ne mettez pas à jour, la {from} reste installée et continue de tourner.",
+      "asksMoreBecause": "Ce qui demande plus :",
+      "reloaded": "Quelqu'un a déjà mis à jour {name} vers la {version}. {brand} revérifie le fichier par rapport à la {version}.",
+      "nothingMore": "Elle ne demande rien de nouveau. Tant que vous ne mettez pas à jour, la {from} reste installée.",
+      "onlyCode": "Elle ne demande rien de nouveau : seul son code change. Tant que vous ne mettez pas à jour, la {from} reste installée.",
+      "added": "Ce qu'elle ajoute",
+      "changed": "Ce qui change",
+      "removed": "Ce qu'elle retire",
+      "takenFromAll": "Retirée de tous les rôles et membres",
+      "wasLabel": "Avant : « {label} »",
+      "before": "Avant :",
+      "now": "Maintenant :",
+      "function": "Fonction « {name} »",
+      "schedule": "S'exécute seule : « {id} »",
+      "page": "Page « {title} »",
+      "db": {
+        "table": "Nouvelle table de données « {table} »",
+        "column": "Nouveau champ « {column} » dans « {table} »",
+        "optional": "« {column} » dans « {table} » devient facultatif",
+        "index": "Recherches plus rapides dans « {table} »"
+      },
+      "confirm": "Mettre à jour",
+      "done": "{name} mise à jour en {version}"
+    }
   }
 }

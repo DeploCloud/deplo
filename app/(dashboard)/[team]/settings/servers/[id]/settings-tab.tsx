@@ -7,14 +7,23 @@ import {
   Clock,
   Gauge,
   Globe,
-  Hammer,
   RefreshCw,
+  Shapes,
   Tag,
+  TriangleAlert,
   Users,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -24,35 +33,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import {
   useSaveBarSaving,
   useSaveBarSection,
 } from "@/components/shared/save-bar/save-bar";
 import {
-  TeamChecklist,
+  TeamAccessPicker,
   accessIsComplete,
   type TeamOption,
 } from "@/components/servers/server-team-access";
 import { TimezonePicker } from "@/components/servers/timezone-picker";
 import {
-  SERVER_ROLES,
+  ServerRoleOptions,
   type ServerRole,
 } from "@/components/servers/server-role-options";
 import {
   concurrencyValue,
   rebaseDraft,
+  roleWarning,
   settingsChanges,
   type AddressMode,
   type ServerSettings,
   type SettingsChange,
 } from "@/components/servers/server-settings-changes";
 import { gqlAction } from "@/lib/graphql-client";
-import { cn } from "@/lib/utils";
 import { HOST_INFO_FIELDS, type HostInfo, type Reading } from "./host-info";
 import { RemoveServerRow } from "./remove-server";
 import type { ServerSummary } from "./server-detail-tabs";
+import type { ServerWorkload } from "@/lib/data/servers/workloads";
 
 type Choices = {
   ipv4: string | null;
@@ -89,12 +98,16 @@ export function SettingsTab({
   accessTeamIds,
   reading,
   onReading,
+  workloads,
+  onSeeWorkloads,
 }: {
   server: ServerSummary;
   teams: TeamOption[];
   accessTeamIds: string[];
   reading: Reading | null;
   onReading: (reading: Reading) => void;
+  workloads: ServerWorkload[];
+  onSeeWorkloads: () => void;
 }) {
   const t = useTranslations("servers");
   const pending = useSaveBarSaving();
@@ -117,7 +130,15 @@ export function SettingsTab({
   ) => setDraft((d) => ({ ...d, [key]: value }));
   const changes = settingsChanges(saved, draft);
 
-  const stuckOnStorage = server.role === "storage" && !server.dockerVersion;
+  const [askedRole, setAskedRole] = React.useState<ServerRole>(server.role);
+  const [asking, setAsking] = React.useState(false);
+  function pickRole(role: ServerRole) {
+    if (role === draft.role) return;
+    if (!roleWarning(server, role, workloads.length > 0))
+      return set("role", role);
+    setAskedRole(role);
+    setAsking(true);
+  }
 
   function write(change: SettingsChange) {
     const id = server.id;
@@ -231,75 +252,41 @@ export function SettingsTab({
           title={t("settings.access.title")}
           docs="servers.teams"
           control={
-            <SlidingButtonGroup aria-label={t("settings.access.title")}>
-              {[
-                { all: true, label: t("teamAccess.allTeams") },
-                { all: false, label: t("teamAccess.specificTeams") },
-              ].map((o) => (
-                <button
-                  key={String(o.all)}
-                  type="button"
-                  aria-pressed={draft.allTeams === o.all}
-                  disabled={pending}
-                  onClick={() => set("allTeams", o.all)}
-                  className={cn(
-                    "rounded-xl px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50",
-                    draft.allTeams === o.all
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </SlidingButtonGroup>
-          }
-        >
-          {!draft.allTeams && (
-            <TeamChecklist
+            <TeamAccessPicker
+              label={t("settings.access.title")}
+              value={{ allTeams: draft.allTeams, teamIds: draft.teamIds }}
               teams={teams}
-              value={draft.teamIds}
-              onChange={(teamIds) => set("teamIds", teamIds)}
+              onChange={(access) => setDraft((d) => ({ ...d, ...access }))}
               disabled={pending}
             />
-          )}
-        </SettingItem>
+          }
+        />
         <SettingItem
           changed={changes.includes("role")}
-          icon={Hammer}
+          icon={Shapes}
           title={t("settings.role.title")}
           info={t("settings.role.info")}
           docs="build.serversHowItWorks"
-          control={
-            <Select
-              value={draft.role}
-              onValueChange={(v) => set("role", v as ServerRole)}
-              disabled={pending}
-            >
-              <SelectTrigger
-                className="w-56"
-                aria-label={t("settings.role.title")}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SERVER_ROLES.map((role) => (
-                  <SelectItem
-                    key={role.id}
-                    value={role.id}
-                    disabled={stuckOnStorage && role.id !== "storage"}
-                  >
-                    {t(`roles.${role.id}.title`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          }
         >
-          <RoleWarnings
+          <ServerRoleOptions
+            value={draft.role}
+            onChange={pickRole}
+            disabled={() => pending}
+          />
+          <RoleWarningDialog
             server={server}
-            role={draft.role}
-            stuck={stuckOnStorage}
+            role={askedRole}
+            workloads={workloads}
+            open={asking}
+            onClose={() => setAsking(false)}
+            onContinue={() => {
+              set("role", askedRole);
+              setAsking(false);
+            }}
+            onSeeWorkloads={() => {
+              setAsking(false);
+              onSeeWorkloads();
+            }}
           />
         </SettingItem>
       </Section>
@@ -462,24 +449,68 @@ function Section({
   );
 }
 
-function RoleWarnings({
+function RoleWarningDialog({
   server,
   role,
-  stuck,
+  workloads,
+  open,
+  onClose,
+  onContinue,
+  onSeeWorkloads,
 }: {
   server: ServerSummary;
   role: ServerRole;
-  stuck: boolean;
+  workloads: ServerWorkload[];
+  open: boolean;
+  onClose: () => void;
+  onContinue: () => void;
+  onSeeWorkloads: () => void;
 }) {
-  const t = useTranslations("servers.settings.warnings");
-  const warning = stuck
-    ? t("noDocker")
-    : role !== "everything" && server.role === "everything"
-      ? t("moveFirst")
-      : role === "everything" && server.role === "build"
-        ? t("noProxy")
-        : null;
-  return warning ? <Badge variant="warning">{warning}</Badge> : null;
+  const t = useTranslations("servers");
+  const tc = useTranslations("common");
+  const warning = roleWarning(server, role, workloads.length > 0);
+  const apps = workloads.filter((w) => w.kind === "app").length;
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-balance">
+            <TriangleAlert className="size-4 shrink-0 text-warning" />
+            {warning === "noProxy"
+              ? t("settings.role.confirmTitle")
+              : t("settings.role.stuckTitle")}
+          </DialogTitle>
+          <DialogDescription className="text-balance">
+            {warning === "inUse"
+              ? t("settings.warnings.inUse", {
+                  apps,
+                  databases: workloads.length - apps,
+                })
+              : warning && t(`settings.warnings.${warning}`)}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          {warning === "noProxy" ? (
+            <>
+              <Button variant="outline" onClick={onClose}>
+                {tc("cancel")}
+              </Button>
+              <Button onClick={onContinue}>{t("settings.role.confirm")}</Button>
+            </>
+          ) : warning === "inUse" ? (
+            <>
+              <Button variant="outline" onClick={onClose}>
+                {tc("close")}
+              </Button>
+              <Button onClick={onSeeWorkloads}>{t("overview.seeAll")}</Button>
+            </>
+          ) : (
+            <Button onClick={onClose}>{tc("close")}</Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 function useAddressChoices(serverId: string, enabled: boolean) {

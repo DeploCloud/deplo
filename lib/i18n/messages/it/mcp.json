@@ -90,7 +90,7 @@
     "title": "Gli agenti AI sono disattivati in {team}",
     "lead": "Poi i membri possono collegare i propri agenti. Ognuno fa solo ciò che il suo token permette.",
     "turnOn": "Attiva gli agenti AI per questo team",
-    "askAdmin": "Un admin del team deve attivarli prima che un agente possa collegarsi."
+    "askAdmin": "Un amministratore del team deve attivarli prima che un agente possa collegarsi."
   },
   "picker": {
     "title": "Quale agente stai collegando?",

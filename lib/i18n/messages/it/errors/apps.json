@@ -6,7 +6,8 @@
     "tooLong": "Il nome dell'App deve avere al massimo {max} caratteri."
   },
   "pickScope": "Scegli una cartella o un Project su cui agire",
-  "templateUnavailable": "Quel template o quella variante non è disponibile.",
+  "templateUnavailable": "Quell'App o quella variante non è nell'App Store.",
+  "templateInputsMissing": "Questa App ha bisogno di un valore per {names} prima del primo deploy.",
   "variableNameInvalid": "Nome di variabile non valido: {key}",
   "frameworkUnknown": "Framework sconosciuto \"{value}\"",
   "configFile": {
@@ -114,7 +115,7 @@
     "mountPathInvalid": "Il percorso dentro l'App deve essere assoluto, senza spazi, \":\" o \"$\": \"{path}\"",
     "mountPathDotDot": "Il percorso dentro l'App non può contenere \"..\": \"{path}\"",
     "mountPathReserved": "Il percorso dentro l'App \"{path}\" è riservato al sistema.",
-    "mountPathConfigFile": "Il percorso dentro l'App \"{path}\" è in conflitto con un file di configurazione del template.",
+    "mountPathConfigFile": "Il percorso dentro l'App \"{path}\" è in conflitto con un file di configurazione che l'App porta con sé.",
     "mountPathDuplicate": "Percorso dentro l'App duplicato: \"{path}\"",
     "filesPathRelative": "Il percorso nei File di questa App deve essere relativo, per esempio \"config.toml\": \"{path}\"",
     "filesPathChars": "Il percorso nei File di questa App non può contenere spazi, \":\" o \"$\": \"{path}\"",
@@ -152,7 +153,7 @@
     "githubAccountNotFound": "Account GitHub non trovato",
     "gitAccountNotFound": "Account Git non trovato",
     "composeMissing": "{repo} non ha {file} su {ref}.",
-    "githubAppCantCreate": "La GitHub App di {brand} su {account} non può creare repository. Ricreala dalla schermata della nuova App: quella nuova ha tutto ciò che serve, e le tue App passano a lei.",
+    "githubAppCantCreate": "La GitHub App di {brand} su {account} non può creare repository. Ricreala dalla schermata della nuova App: quella nuova ha tutto ciò che serve, e le tue App passeranno a quella nuova.",
     "signInAs": "Accedi a GitHub come {account} per creare lì un repository.",
     "signedInAsOther": "Hai fatto l'accesso a GitHub come {login}, non come {account}. Accedi come {account} per creare lì un repository.",
     "copyFailed": "{brand} ha creato {url} ma non è riuscito a copiarci il codice ({error}). Elimina quel repository su GitHub, poi riprova.",

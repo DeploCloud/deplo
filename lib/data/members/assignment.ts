@@ -17,6 +17,11 @@ import {
 import { ensureTeamRoles } from "../roles/builtin-roles";
 import { matchTeamRole, roleAssignment } from "../roles/role-assignment";
 import { CRITICAL_CAPABILITIES } from "../roles/member-capabilities";
+import {
+  memberCapabilityRow,
+  roleExtensionBeyond,
+  syncExtensionGrants,
+} from "../roles/extension-grants";
 import { boundedBy, withView } from "../folder-access";
 import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
@@ -36,14 +41,18 @@ async function resolveAssignment(
   db: ReturnType<typeof getDb> | DbTx,
   teamId: string,
   input: { roleId?: string; role?: Role; capabilities?: Capability[] },
-  actor: { role: Role; capabilities: Capability[] },
+  actor: { userId: string; role: Role; capabilities: Capability[] },
 ): Promise<ResolvedAssignment> {
   if (input.roleId) {
     const a = await roleAssignment(db, teamId, input.roleId);
     const beyond = a.capabilities.filter(
       (c) => !actor.capabilities.includes(c),
     );
-    if (beyond.length > 0)
+    if (
+      beyond.length > 0 ||
+      (await roleExtensionBeyond(db, a, { userId: actor.userId, teamId }))
+        .length > 0
+    )
       throw userError("members.roleBeyondYours", { role: a.name });
     return {
       rank: a.rank,
@@ -56,6 +65,18 @@ async function resolveAssignment(
   const raw = cleanCapabilities(input.capabilities, input.role);
   const caps = withView(boundedBy(raw, actor.capabilities));
   const matched = await matchTeamRole(db, teamId, input.role, caps);
+  // The member takes the matched role's function permissions too: bounded like an assigned role.
+  if (
+    matched &&
+    (
+      await roleExtensionBeyond(
+        db,
+        { roleId: matched.id, scoped: false },
+        { userId: actor.userId, teamId },
+      )
+    ).length > 0
+  )
+    throw userError("members.roleBeyondYours", { role: matched.name });
   return {
     rank: input.role,
     roleId: matched?.id ?? null,
@@ -114,6 +135,7 @@ export async function addExistingMember(input: {
     await tx
       .insert(membershipCapabilitiesTable)
       .values(caps.map((c) => ({ membershipId, capability: c })));
+    await syncExtensionGrants(tx, { membershipIds: [membershipId] });
   });
   await recordActivity(
     "member",
@@ -233,10 +255,16 @@ export async function updateMember(input: {
       .where(eq(membershipsTable.id, m.id));
     await tx
       .delete(membershipCapabilitiesTable)
-      .where(eq(membershipCapabilitiesTable.membershipId, m.id));
+      .where(
+        and(
+          eq(membershipCapabilitiesTable.membershipId, m.id),
+          memberCapabilityRow,
+        ),
+      );
     await tx
       .insert(membershipCapabilitiesTable)
       .values(caps.map((c) => ({ membershipId: m.id, capability: c })));
+    await syncExtensionGrants(tx, { membershipIds: [m.id] });
   });
   await recordActivity(
     "member",

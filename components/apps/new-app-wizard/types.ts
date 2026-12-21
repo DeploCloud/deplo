@@ -1,4 +1,5 @@
 import type { LogoAccent } from "@/lib/templates/logo-color";
+import type { TemplateInput } from "@/lib/templates/schema";
 
 export interface WizardServer {
   id: string;
@@ -40,6 +41,7 @@ export interface WizardTemplate {
   exposes: { service: string; port: number; host?: string; path?: string }[];
   autoDomain: string | null;
   mounts: { filePath: string; content: string }[];
+  inputs?: TemplateInput[];
   imported?: boolean;
 }
 

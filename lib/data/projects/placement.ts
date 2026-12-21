@@ -9,17 +9,11 @@ import {
   environments as environmentsTable,
 } from "../../db/schema/control-plane/projects";
 import { getCurrentUser } from "../../auth/current-user";
-import { nowIso } from "../../ids";
 import { currentMemberScope, requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
-import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
-import { lostNeighboursNotice } from "../reachability";
-import {
-  CLASH_SUBJECT,
-  assertNoNameClash,
-  withNetworkLock,
-} from "../name-clash";
+import { relocateApps } from "../relocate-apps";
+import { CLASH_SUBJECT, assertNoNameClash } from "../name-clash";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { stackName } from "../../deploy/deploy-key";
 import { requireAppCapability, requireNodeCapability } from "../node-access";
@@ -114,24 +108,16 @@ export async function moveAppToProject(
     await requireCapability("move_apps");
     msg = activityText("projects.movedOut", { app: s.name });
   }
-  const lostNotice = await lostNeighboursNotice([appId], {
-    teamId,
-    environmentId,
+  await relocateApps({
+    appIds: [appId],
+    to: { teamId, environmentId },
+    set: {
+      projectId,
+      environmentId,
+      ...(projectId ? { folderId: null } : {}),
+    },
+    assertNamesFree: () => assertAppNamesFreeAt(appId, teamId, environmentId),
   });
-  await withNetworkLock({ teamId, environmentId }, async () => {
-    await assertAppNamesFreeAt(appId, teamId, environmentId);
-    await getDb()
-      .update(appsTable)
-      .set({
-        projectId,
-        environmentId,
-        ...(projectId ? { folderId: null } : {}),
-        updatedAt: nowIso(),
-      })
-      .where(eq(appsTable.id, appId));
-  });
-  await reapplyNetworkAfterMove([appId]);
-  await lostNotice();
   await recordActivity("project", msg, userName, appId, teamId);
 }
 
@@ -186,24 +172,12 @@ export async function moveAppToEnvironment(
   // Moving in is placing an App there: the destination's own grants decide, not only the source's.
   await requireNodeCapability({ kind: "environment", id: env.id }, "move_apps");
   await assertContainerNotMigrating("environment", environmentId);
-  const lostNotice = await lostNeighboursNotice([appId], {
-    teamId,
-    environmentId: env.id,
+  await relocateApps({
+    appIds: [appId],
+    to: { teamId, environmentId: env.id },
+    set: { projectId: env.projectId, environmentId: env.id, folderId: null },
+    assertNamesFree: () => assertAppNamesFreeAt(appId, teamId, env.id),
   });
-  await withNetworkLock({ teamId, environmentId: env.id }, async () => {
-    await assertAppNamesFreeAt(appId, teamId, env.id);
-    await getDb()
-      .update(appsTable)
-      .set({
-        projectId: env.projectId,
-        environmentId: env.id,
-        folderId: null,
-        updatedAt: nowIso(),
-      })
-      .where(eq(appsTable.id, appId));
-  });
-  await reapplyNetworkAfterMove([appId]);
-  await lostNotice();
   await recordActivity(
     "project",
     activityText("projects.movedEnv", {

@@ -21,12 +21,13 @@
     "nameTaken": "Dieses Team hat bereits eine Rolle namens „{name}“",
     "twoFactorSelfFirst": "Du hast diese Rolle, also aktiviere zuerst die Zwei-Faktor-Authentifizierung für dein eigenes Konto.",
     "beyondYours": "Du kannst {subject, select, token {einem Token} other {einer Rolle}} nur Berechtigungen geben, die du selbst hast: {permissions}",
-    "ownerLocked": "Die Rolle Owner hat immer vollen Zugriff und kann nicht bearbeitet werden.",
+    "ownerLocked": "Die Inhaber-Rolle hat immer vollen Zugriff und kann nicht bearbeitet werden.",
     "builtinDelete": "Standardrollen können nicht gelöscht werden. Setze sie stattdessen auf den Standard zurück.",
     "stillHeld": "{count, plural, one {# Mitglied hat} other {# Mitglieder haben}} noch die Rolle {role}. Verschiebe sie zuerst in eine andere Rolle.",
-    "scopeWhole": "Deine eigene Rolle reicht nur bis zu einem Teil dieses Teams, also kannst du einer Rolle nicht das ganze Team geben.",
-    "scopeReset": "Deine eigene Rolle reicht nur bis zu einem Teil dieses Teams, also kannst du eine Rolle nicht auf vollen Zugriff zurücksetzen.",
-    "customReset": "Nur eine Standardrolle kann zurückgesetzt werden - eine eigene Rolle hat keinen Standard, zu dem sie zurückkehren kann."
+    "scopeWhole": "Deine eigene Rolle gilt nur für einen Teil dieses Teams, also kannst du einer Rolle nicht das ganze Team geben.",
+    "scopeReset": "Deine eigene Rolle gilt nur für einen Teil dieses Teams, also kannst du eine Rolle nicht auf vollen Zugriff zurücksetzen.",
+    "customReset": "Nur eine Standardrolle kann zurückgesetzt werden - eine eigene Rolle hat keinen Standard, zu dem sie zurückkehren kann.",
+    "extensionGone": "Diese Berechtigungen gehören zu einer Erweiterung, die nicht mehr installiert ist: {permissions}. Lade die Seite neu und versuche es noch einmal."
   },
   "registration": {
     "notFound": "Link nicht gefunden",

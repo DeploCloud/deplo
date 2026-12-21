@@ -46,6 +46,7 @@ export function DetailsStep({
   routeCandidates,
   extraRouted,
   setExtraRouted,
+  inputsField,
   nameField,
   noServer,
   hasServers,
@@ -70,6 +71,7 @@ export function DetailsStep({
   routeCandidates: ComposeRouteCandidate[];
   extraRouted: string[];
   setExtraRouted: React.Dispatch<React.SetStateAction<string[]>>;
+  inputsField?: React.ReactNode;
   nameField: React.ReactNode;
   noServer: React.ReactNode;
   hasServers: boolean;
@@ -144,6 +146,8 @@ export function DetailsStep({
         />
       )}
 
+      {inputsField}
+
       {useCompose && (!isTemplate || template!.imported) && (
         <ComposeSummary
           services={composeServices}
@@ -179,7 +183,7 @@ function TemplateIntro({ logo }: { logo: React.ReactNode }) {
     <div className="flex items-center gap-4 rounded-xl border border-border p-3">
       {logo}
       <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-        {t("templateIntro")} <DocsLink topic="deploy.fromTemplate" />
+        {t("templateIntro")} <DocsLink topic="deploy.appStore" />
       </p>
     </div>
   );

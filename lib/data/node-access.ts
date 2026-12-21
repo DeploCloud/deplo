@@ -13,7 +13,6 @@ import {
   projectGrants as projectGrantsTable,
 } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { users as usersTable } from "../db/schema/control-plane/identity";
 import {
   environments as environmentsTable,
   folders as foldersTable,
@@ -21,12 +20,15 @@ import {
 } from "../db/schema/control-plane/projects";
 import { getCurrentUser } from "../auth/current-user";
 import {
+  aloneCapabilities,
   clampCapabilitiesToToken,
   getActiveTeamId,
   isInstanceAdmin,
   membershipFor,
   permissionName,
+  readingAlone,
   requireMembership,
+  storedInstanceAdmin,
   type ActiveMembership,
 } from "../membership";
 import { inAppScope } from "../auth/request-context";
@@ -442,14 +444,7 @@ function resolveFrom(
   return clamp(index.base);
 }
 
-export async function storedInstanceAdmin(userId: string): Promise<boolean> {
-  const rows = await getDb()
-    .select({ isInstanceAdmin: usersTable.isInstanceAdmin })
-    .from(usersTable)
-    .where(eq(usersTable.id, userId))
-    .limit(1);
-  return Boolean(rows[0]?.isInstanceAdmin);
-}
+export { storedInstanceAdmin };
 
 async function resolveOne(
   userId: string,
@@ -517,7 +512,13 @@ export async function appCapabilitiesForTeam(
 ): Promise<Map<string, Capability[]>> {
   const out = new Map<string, Capability[]>();
   const user = await getCurrentUser();
-  if (!user || apps.length === 0) return out;
+  if (apps.length === 0) return out;
+  if (!user) {
+    // Alone the extension reaches every app of its team, with no person's grants or folder shares (EXT-29).
+    const caps = aloneCapabilities(teamId);
+    if (caps?.length) for (const app of apps) out.set(app.id, withView(caps));
+    return out;
+  }
   const index = await buildIndex(user.id, teamId, await isInstanceAdmin());
   if (!index) return out;
   for (const app of apps) {
@@ -588,12 +589,13 @@ export async function requireAppCapability(
 export const appCapabilities = cache(async function appCapabilities(
   appId: string,
 ): Promise<Capability[]> {
+  let teamId: string;
   try {
-    await requireMembership();
+    teamId = readingAlone()?.teamId ?? (await requireMembership()).teamId;
   } catch {
     return [];
   }
-  return (await appGate(appId))?.caps ?? [];
+  return (await appReach(appId, teamId))?.caps ?? [];
 });
 
 export async function hasAppCapability(
@@ -603,15 +605,23 @@ export async function hasAppCapability(
   return (await appCapabilities(appId)).includes(cap);
 }
 
-async function appGate(appId: string): Promise<{
-  ctx: ActiveMembership;
+// The write gate: it needs a person, so an extension alone never passes it.
+async function appGate(appId: string) {
+  const ctx = await requireMembership();
+  const reach = await appReach(appId, ctx.teamId);
+  return reach && { ctx, ...reach };
+}
+
+async function appReach(
+  appId: string,
+  teamId: string,
+): Promise<{
   folderId: string | null;
   caps: Capability[];
   deleting: boolean;
   name: string;
   migrationRunId: string | null;
 } | null> {
-  const ctx = await requireMembership();
   const rows = await getDb()
     .select({
       teamId: appsTable.teamId,
@@ -628,12 +638,12 @@ async function appGate(appId: string): Promise<{
   const app = rows[0];
   if (
     !app ||
-    app.teamId !== ctx.teamId ||
+    app.teamId !== teamId ||
     !inAppScope({ id: appId, folderId: app.folderId, projectId: app.projectId })
   ) {
     return null;
   }
-  const caps = await appCapabilitiesForTeam(ctx.teamId, [
+  const caps = await appCapabilitiesForTeam(teamId, [
     {
       id: appId,
       folderId: app.folderId ?? null,
@@ -642,7 +652,6 @@ async function appGate(appId: string): Promise<{
     },
   ]);
   return {
-    ctx,
     folderId: app.folderId ?? null,
     caps: caps.get(appId) ?? [],
     deleting: app.deletingAt != null,

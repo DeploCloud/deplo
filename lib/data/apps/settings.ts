@@ -8,7 +8,7 @@ import {
   deploymentScreenshots,
   deployments as deploymentsTable,
 } from "../../db/schema/control-plane/deployments";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireCapability } from "../../membership";
 import { healthCheckIssue } from "../../apps/health-check-model";
@@ -66,7 +66,7 @@ export async function updateAppHealthCheck(
   input: HealthCheck | null,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const [app] = await getDb()
     .select({ source: appsTable.source })
     .from(appsTable)
@@ -83,7 +83,7 @@ export async function updateAppHealthCheck(
   await recordActivity(
     "app",
     activityText(input ? "apps.healthCheckOn" : "apps.healthCheckOff"),
-    user.name,
+    actor,
     id,
   );
 }
@@ -93,7 +93,7 @@ export async function setAppRestartLoopGuard(
   enabled: boolean,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const rows = await getDb()
     .update(appsTable)
     .set({ restartLoopGuard: enabled, updatedAt: nowIso() })
@@ -105,7 +105,7 @@ export async function setAppRestartLoopGuard(
     activityText(enabled ? "apps.restartLoopOn" : "apps.restartLoopOff", {
       app: rows[0].name,
     }),
-    user.name,
+    actor,
     id,
   );
 }
@@ -116,7 +116,7 @@ export async function setAppRestartWhenUnresponsive(
   enabled: boolean,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const rows = await getDb()
     .update(appsTable)
     .set({
@@ -133,7 +133,7 @@ export async function setAppRestartWhenUnresponsive(
       enabled ? "apps.restartUnresponsiveOn" : "apps.restartUnresponsiveOff",
       { app: rows[0].name },
     ),
-    user.name,
+    actor,
     id,
   );
 }
@@ -144,7 +144,7 @@ export async function setAppReplicas(
   replicas: number,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (!validReplicas(replicas))
     throw userError("apps.replicas.range", { max: MAX_REPLICAS });
   const n = replicas;
@@ -160,7 +160,7 @@ export async function setAppReplicas(
   await recordActivity(
     "app",
     activityText("apps.replicas", { app: app.name, count: n }),
-    user.name,
+    actor,
     id,
   );
 }
@@ -171,7 +171,7 @@ export async function setAppStickySessions(
   enabled: boolean,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const app = await loadAppGraph(id);
   if (!app || app.teamId !== membership.teamId)
     throw userError("apps.notFound");
@@ -189,7 +189,7 @@ export async function setAppStickySessions(
     activityText(enabled ? "apps.stickyOn" : "apps.stickyOff", {
       app: app.name,
     }),
-    user.name,
+    actor,
     id,
   );
 }
@@ -200,7 +200,7 @@ export async function setAppScreenshots(
   enabled: boolean,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const rows = await getDb()
     .update(appsTable)
     .set({ screenshotsEnabled: enabled, updatedAt: nowIso() })
@@ -226,7 +226,7 @@ export async function setAppScreenshots(
     activityText(enabled ? "apps.screenshotsOn" : "apps.screenshotsOff", {
       app: rows[0].name,
     }),
-    user.name,
+    actor,
     id,
   );
 }
@@ -236,7 +236,7 @@ export async function setAppUpload(
   upload: UploadArchive,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const before = await loadAppGraph(id);
   await updateAppOwned(id, membership.teamId, {
     source: "upload",
@@ -263,7 +263,7 @@ export async function setAppUpload(
   await recordActivity(
     "app",
     activityText("apps.uploaded", { file: upload.filename }),
-    user.name,
+    actor,
     id,
   );
 }
@@ -283,7 +283,7 @@ export async function setAutoDeploy(id: string, value: boolean): Promise<void> {
 
 export async function renameApp(id: string, name: string): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const clean = cleanAppName(name);
   await updateAppOwned(id, membership.teamId, {
     name: clean,
@@ -292,7 +292,7 @@ export async function renameApp(id: string, name: string): Promise<void> {
   await recordActivity(
     "app",
     activityText("apps.renamed", { app: clean }),
-    user.name,
+    actor,
     id,
   );
 }
@@ -340,7 +340,7 @@ export async function setAppFramework(
   framework: string | null,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const value = framework?.trim() || null;
   if (value !== null && !isFrameworkId(value))
     throw userError("apps.frameworkUnknown", { value });
@@ -357,7 +357,7 @@ export async function setAppFramework(
           framework: frameworkById(value)?.name ?? value,
         })
       : activityText("apps.frameworkReset"),
-    user.name,
+    actor,
     id,
   );
   publishAppChanged(id);
@@ -368,7 +368,7 @@ export async function setAppComposeUpArgs(
   value: string | null,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const raw = value?.trim() || null;
   if (raw) {
     const issue = composeUpArgsIssue(raw);
@@ -397,7 +397,7 @@ export async function setAppComposeUpArgs(
           flags: parseComposeUpArgs(raw).join(" "),
         })
       : activityText("apps.composeFlagsCleared"),
-    user.name,
+    actor,
     id,
   );
   publishAppChanged(id);
@@ -408,7 +408,7 @@ export async function setAppRollbackKeep(
   count: number,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
 
   const keep = Number.isFinite(count)
     ? Math.min(MAX_ROLLBACK_KEEP, Math.max(0, Math.trunc(count)))
@@ -424,7 +424,7 @@ export async function setAppRollbackKeep(
     keep === 0
       ? activityText("apps.rollbacksOff")
       : activityText("apps.rollbacksKept", { count: keep }),
-    user.name,
+    actor,
     id,
   );
   publishAppChanged(id);

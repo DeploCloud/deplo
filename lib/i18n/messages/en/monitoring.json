@@ -10,6 +10,8 @@
     "unknown": "This server cannot say yet what uses its disk.",
     "measuredNow": "Measured just now.",
     "measuredAgo": "Measured {min} min ago.",
+    "measuringAgain": "Measuring it again now.",
+    "ofTotal": "of {total}",
     "used": "used"
   },
   "cleanup": {
@@ -28,7 +30,7 @@
     "empty": "No server found"
   },
   "topApps": {
-    "title": "Using the most {metric, select, cpu {CPU} other {memory}}",
+    "title": "Using the most {metric, select, cpu {CPU} network {network} other {memory}}",
     "all": "{count, plural, one {All # app} other {All # apps}}"
   },
   "services": {
@@ -44,16 +46,14 @@
   },
   "readings": {
     "cores": "{count, plural, one {# core} other {# cores}}",
-    "ofOneCore": "of one core",
-    "cpuLimit": "of its limit, {used} of {cores}",
-    "cpuServer": "of the server, {used} of {cores}",
-    "memoryLimit": "used of its {of} limit",
+    "coresUsed": "{used} of {count, plural, one {# core} other {# cores}}",
     "memoryServer": "used of {of}",
     "diskRate": "read · {rate} written",
-    "networkRate": "in · {rate} out",
     "stats": {
       "average": "Average",
+      "peak": "Peak",
       "highest": "Highest",
+      "capacity": "Capacity",
       "limit": "Limit",
       "used": "Used",
       "read": "Read",
@@ -61,11 +61,11 @@
       "received": "Received",
       "sent": "Sent",
       "none": "None",
-      "cores": "Cores",
       "free": "Free",
-      "total": "Total"
-    },
-    "busyAcross": "busy across {count, plural, one {# core} other {# cores}}"
+      "total": "Total",
+      "at": "at {time}",
+      "freeSize": "{size} free"
+    }
   },
   "metrics": {
     "cpu": "CPU",
@@ -273,6 +273,7 @@
     },
     "clearFilters": "Clear filters",
     "times": "{count, plural, one {# time} other {# times}}",
+    "via": "via",
     "today": "Today",
     "yesterday": "Yesterday"
   }
