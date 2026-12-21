@@ -7,7 +7,7 @@ export type SlideAt = { page: string; key: string; depth: number };
 export type CardsSlide = "forward" | "back" | "swap";
 type Direction = Exclude<CardsSlide, "swap">;
 
-// Arriving on a page has no direction, so it only fades in; deeper or level slides in from the
+// Arriving on a page has no direction, so it just appears; deeper or level slides in from the
 // right, shallower from the left, and staying put does not move.
 export function cardsSlide(
   from: SlideAt | null,
@@ -24,20 +24,12 @@ const SHIFT = 24;
 const CARDS = ".deplo-cards > *";
 
 /** Where the nth card of a grid starts and how it gets home: one 30ms beat apart, up to the 9th.
- * `skipMs` is how far a skeleton already took it, so the card picks up there. */
+ * `skipMs` is how far a skeleton already took it; a swap just appears. */
 export function cardArrival(slide: CardsSlide, i: number, skipMs = 0) {
+  if (slide === "swap") return null;
   const wait = Math.min(i, LAST_BEAT) * BEAT_MS - skipMs;
-  if (slide === "swap")
-    return {
-      from: { opacity: 0, x: 0 },
-      transition: {
-        duration: 0.5,
-        ease: [0.33, 1, 0.68, 1] as const,
-        delay: wait / 1000,
-      } satisfies Transition,
-    };
   return {
-    from: { opacity: 0, x: slide === "forward" ? SHIFT : -SHIFT },
+    from: { x: slide === "forward" ? SHIFT : -SHIFT },
     transition: {
       duration: 0.32,
       ease: EASE_OUT,
@@ -63,13 +55,13 @@ function arrive(root: Element, slide: CardsSlide, skipMs: number) {
   for (const grid of root.querySelectorAll(".deplo-cards"))
     Array.from(grid.children as HTMLCollectionOf<HTMLElement>).forEach(
       (card, i) => {
-        const { from, transition } = cardArrival(slide, i, skipMs);
+        const arrival = cardArrival(slide, i, skipMs);
+        if (!arrival) return;
+        const { from, transition } = arrival;
         if (transition.delay + transition.duration <= 0) return;
-        void animate(
-          card,
-          { opacity: [from.opacity, 1], x: [from.x, 0] },
-          transition,
-        ).then(() => clear(card));
+        void animate(card, { x: [from.x, 0] }, transition).then(() =>
+          clear(card),
+        );
       },
     );
 }
@@ -114,7 +106,7 @@ let lastOverview: SlideAt | null = null;
 let skeleton: { slide: CardsSlide; at: number } | null = null;
 const noSubscribe = () => () => {};
 
-/** True when this component came in the server's HTML: it is already on screen, so it never fades in. */
+/** True when this component came in the server's HTML: it is already on screen, so it never moves in. */
 export function useServerDrawn(): boolean {
   const hydrating = React.useSyncExternalStore(
     noSubscribe,
@@ -124,7 +116,7 @@ export function useServerDrawn(): boolean {
   return React.useState(hydrating)[0];
 }
 
-// A skeleton plays the arrival its page will have: the way the old cards just left, or fading in.
+// A skeleton plays the arrival its page will have: the way the old cards just left, or none.
 export function useSkeletonSlide(): CardsSlide | undefined {
   const fromServer = useServerDrawn();
   const [slide] = React.useState<CardsSlide>(() =>
