@@ -1,12 +1,27 @@
 import { z } from "zod";
 
 import type { AppStatus } from "../../types/app";
+import type { Backup } from "../../types/backup";
 import type { DatabaseStatus } from "../../types/database";
 import type { DeploymentStatus } from "../../types/deployment";
 import type { Domain, DomainStatus } from "../../types/domain";
 import type { ExtensionAction } from "../catalog";
+import type { ErrorCode } from "./protocol";
 
 // The v1 read contract: one input schema per action, outputs below. See extension-sdk.md §4.
+
+/** An answer with a fixed code, raised by the Executor; its message is not part of the contract. */
+export class V1Error extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export const notFound = (what: string) =>
+  new V1Error("NOT_FOUND", `No such ${what}.`);
 
 const id = z.string().min(1).max(100);
 const team = { teamId: id.optional() };
@@ -218,6 +233,22 @@ export interface V1Backup {
   lastStatus: "success" | "failed" | "running" | "cancelled" | "never";
   createdAt: string;
 }
+
+export const v1Backup = (b: Backup): V1Backup => ({
+  id: b.id,
+  teamId: b.teamId,
+  name: b.name,
+  target: {
+    kind: b.targetKind === "app" ? "app" : "database",
+    id: b.targetKind === "app" ? b.appId : b.databaseId,
+  },
+  schedule: b.schedule,
+  timezone: b.timezone,
+  enabled: b.enabled,
+  lastRunAt: b.lastRunAt,
+  lastStatus: b.lastStatus === "canceled" ? "cancelled" : b.lastStatus,
+  createdAt: b.createdAt,
+});
 
 export interface V1Logs {
   container: string;

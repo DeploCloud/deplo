@@ -106,7 +106,7 @@ function reply(e: unknown): CallReply {
       refusal: true,
     };
   // What the person cannot see answers like what does not exist.
-  if (e instanceof UserError && /(\.n|N)otFound$/.test(e.key))
+  if (e instanceof UserError && /(^n|\.n|N)otFound$/.test(e.key))
     return { ok: false, code: "NOT_FOUND", message: e.message, refusal: false };
   if (e instanceof UserError && /\.nameTaken$/.test(e.key))
     return { ok: false, code: "CONFLICT", message: e.message, refusal: false };
@@ -209,6 +209,7 @@ export async function hostCall(
       field(input, "id") ??
       field(input, "projectId") ??
       field(input, "deploymentId") ??
+      field(input, "runId") ??
       field(input, "url") ??
       undefined;
     const results: unknown[] = [];

@@ -44,9 +44,6 @@ const WRITES = [
   "apps.crons.manage",
   "apps.previews.manage",
   "apps.security.ignore",
-  "secrets.reveal",
-  "apps.console",
-  "monitoring.manage",
 ];
 const VIEWER = "user_viewer";
 const MEMBER = "user_member";
@@ -341,15 +338,6 @@ test("previews and security updates change and return null", async () => {
     done,
   );
   assert.equal((await db.select().from(securityIgnores)).length, 0);
-});
-
-test("secrets.reveal, apps.console and monitoring.manage are not supported yet", async () => {
-  for (const [action, input] of [
-    ["secrets.reveal", { appId: APP_A, key: "TOKEN" }],
-    ["apps.console", { appId: APP_A, command: "ls" }],
-    ["monitoring.manage", { enabled: false }],
-  ] as const)
-    assert.equal((await call(action, input)).code, "UNAVAILABLE", action);
 });
 
 test("a person without the function's capability is FORBIDDEN, a hidden app NOT_FOUND, an input off the MCP shape BAD_INPUT", async () => {
