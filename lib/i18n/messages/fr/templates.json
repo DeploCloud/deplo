@@ -69,27 +69,5 @@
     "description": "L'assistant de nouvelle App s'ouvre avec lui, pour que vous puissiez le lire avant qu'il ne s'exécute.",
     "label": "Lien",
     "invalid": "Ce n'est pas un lien https vers un fichier compose."
-  },
-  "storefront": {
-    "collections": {
-      "popular": {
-        "title": "En vogue en ce moment",
-        "subtitle": "Ce que les équipes installent sur leurs propres serveurs"
-      },
-      "light": {
-        "title": "Tourne sur le plus petit serveur",
-        "subtitle": "Des Apps légères qui demandent peu de mémoire et aucun matériel particulier"
-      },
-      "money": {
-        "title": "Soyez votre propre banque",
-        "subtitle": "Budgets, factures et comptes que vous tenez vous-même"
-      }
-    },
-    "searches": {
-      "passwords": "mots de passe",
-      "budget": "budget",
-      "diagrams": "schémas",
-      "chat": "chat"
-    }
   }
 }

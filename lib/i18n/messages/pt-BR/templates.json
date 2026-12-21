@@ -69,27 +69,5 @@
     "description": "O assistente de nova App abre com ele, para você ler antes de ela rodar.",
     "label": "Link",
     "invalid": "Isso não é um link https para um arquivo compose."
-  },
-  "storefront": {
-    "collections": {
-      "popular": {
-        "title": "Em alta agora",
-        "subtitle": "O que as equipes estão colocando nos próprios servidores"
-      },
-      "light": {
-        "title": "Roda no menor servidor",
-        "subtitle": "Apps leves que pedem pouca memória e nenhum hardware especial"
-      },
-      "money": {
-        "title": "Seja seu próprio banco",
-        "subtitle": "Orçamentos, faturas e contas que você mesmo controla"
-      }
-    },
-    "searches": {
-      "passwords": "senhas",
-      "budget": "orçamento",
-      "diagrams": "diagramas",
-      "chat": "chat"
-    }
   }
 }

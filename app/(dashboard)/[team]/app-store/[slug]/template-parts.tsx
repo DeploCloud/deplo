@@ -19,7 +19,7 @@ export async function TopBar({
   const [t, catalog, storefront] = await Promise.all([
     getTranslations("templates"),
     listCatalog(locale).catch(() => []),
-    getStorefront(locale),
+    getStorefront(),
   ]);
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

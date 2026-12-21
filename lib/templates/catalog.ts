@@ -3,7 +3,6 @@ import "server-only";
 import { z } from "zod";
 import { MAX_LOGO_BYTES } from "@/lib/apps/logo-shared";
 import { templatesApiBase } from "./api-base";
-import { defaultStorefront } from "./storefront-default";
 import {
   apiTemplateSchema,
   slugSchema,
@@ -151,9 +150,16 @@ const publishedStorefront = held<Storefront | null>(
     fetchJson("/storefront", storefrontSchema).catch(() => last ?? null),
 );
 
-/** The storefront DeploClub publishes; an older or private catalog without one gets Deplo's own, in `locale`. */
-export async function getStorefront(locale = "en"): Promise<Storefront> {
-  const storefront = (await publishedStorefront()) ?? defaultStorefront(locale);
+// Featured apps are data: until the template service publishes a storefront, the page has none.
+const NO_STOREFRONT: Storefront = {
+  stories: [],
+  collections: [],
+  constellation: { top: [], bottom: [], searches: [], backdrop: [] },
+};
+
+/** The storefront the template service publishes, or an empty one. */
+export async function getStorefront(): Promise<Storefront> {
+  const storefront = (await publishedStorefront()) ?? NO_STOREFRONT;
   return {
     ...storefront,
     stories: storefront.stories.map((story) => ({

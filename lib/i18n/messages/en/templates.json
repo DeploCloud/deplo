@@ -69,27 +69,5 @@
     "description": "The new-app wizard opens with it, so you can read it before it runs.",
     "label": "Link",
     "invalid": "That is not an https link to a compose file."
-  },
-  "storefront": {
-    "collections": {
-      "popular": {
-        "title": "Serving hot now",
-        "subtitle": "What teams are putting on their own servers"
-      },
-      "light": {
-        "title": "Runs on the smallest server",
-        "subtitle": "Light apps that need little memory and no special hardware"
-      },
-      "money": {
-        "title": "Be your own bank",
-        "subtitle": "Budgets, invoices and books you keep yourself"
-      }
-    },
-    "searches": {
-      "passwords": "passwords",
-      "budget": "budget",
-      "diagrams": "diagrams",
-      "chat": "chat"
-    }
   }
 }

@@ -6,10 +6,11 @@ import {
   storefrontSchema,
   templatesResponseSchema,
 } from "./schema";
-import { LOCALES } from "@/lib/i18n/locales";
-import { defaultStorefront } from "./storefront-default";
-
-const DEFAULT_STOREFRONT = defaultStorefront("en");
+const STOREFRONT = {
+  stories: [],
+  collections: [{ title: "Hot", subtitle: "", slugs: ["immich"] }],
+  constellation: { top: [], bottom: [], searches: ["photos"], backdrop: [] },
+};
 
 const variant = {
   name: "Ghost",
@@ -129,17 +130,10 @@ test("a logo's accent is read when sound and dropped when not", () => {
     assert.equal(accent(unsound), null);
 });
 
-test("Deplo's own storefront passes the storefront schema in every language", () => {
-  for (const locale of LOCALES) {
-    const own = defaultStorefront(locale);
-    assert.deepEqual(storefrontSchema.parse(own), own, locale);
-  }
-});
-
 test("a story keeps its storefront picture, and one without drops out alone", () => {
   const story = (image?: string) =>
     storefrontSchema.parse({
-      ...DEFAULT_STOREFRONT,
+      ...STOREFRONT,
       stories: [{ slug: "immich", headline: "Photos", image, tone: "light" }],
     }).stories[0];
   assert.equal(
@@ -161,8 +155,7 @@ test("a storefront outside the API's limits is refused", () => {
     headline: "Headline",
   }));
   assert.equal(
-    storefrontSchema.safeParse({ ...DEFAULT_STOREFRONT, stories: five })
-      .success,
+    storefrontSchema.safeParse({ ...STOREFRONT, stories: five }).success,
     false,
   );
 });

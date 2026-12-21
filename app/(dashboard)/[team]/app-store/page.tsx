@@ -27,7 +27,7 @@ export default async function TemplatesPage(
   const locale = await getLocale();
   const [templates, storefront] = await Promise.all([
     listCatalog(locale).catch(() => null),
-    getStorefront(locale),
+    getStorefront(),
   ]);
   const t = await getTranslations("templates");
   if (!templates)
