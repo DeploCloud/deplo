@@ -1,6 +1,7 @@
 import "server-only";
 
-// Group 3 of the writes: domains, variables, basic auth, crons, previews and security updates of an app.
+// Group 3 of the writes: domains, variables, basic auth, crons, previews and security updates of an app,
+// and the app's console (group 4).
 import type {
   BasicAuthUser,
   CronJob,
@@ -23,6 +24,7 @@ import {
   setCronEnabled,
   updateCronJob,
 } from "../../data/crons/job-crud";
+import { CONSOLE_OFF_MESSAGE, execInContainer } from "../../data/console";
 import { cancelCronRun, runCronJobNow } from "../../data/crons/runs";
 import { addDomain, removeDomain, updateDomain } from "../../data/domains/crud";
 import { verifyDomain } from "../../data/domains/dns-check";
@@ -50,7 +52,7 @@ import { isRoutableDomain } from "../../deploy/cloudflare";
 import { parseEnvFile } from "../../env-file";
 import { errorParam, userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
-import { v1Domain } from "./v1";
+import { v1Domain, V1Error } from "./v1";
 
 /** The runners of some writes, each on the SDK schema's parsed input. */
 export type WriteRunners<A extends WriteAction> = {
@@ -140,6 +142,7 @@ export const APP_FEATURE_WRITES: WriteRunners<
   | "apps.crons.manage"
   | "apps.previews.manage"
   | "apps.security.ignore"
+  | "apps.console"
 > = {
   "domains.write": async (i) => {
     if (i.op === "add") {
@@ -254,5 +257,12 @@ export const APP_FEATURE_WRITES: WriteRunners<
       });
     else await unignoreSecurityUpdate({ appId: i.appId, vulnIds: i.vulnIds });
     return null;
+  },
+  // Deplo's one-shot exec; its refusal of a console a person never turned on becomes a code.
+  "apps.console": async ({ appId, command, target }) => {
+    const { output } = await execInContainer(appId, command, target);
+    if (output === CONSOLE_OFF_MESSAGE)
+      throw new V1Error("BAD_INPUT", "The console is turned off for this app.");
+    return { output };
   },
 };

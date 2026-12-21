@@ -83,21 +83,21 @@ import type {
 
 import type { App, DeploySource } from "../../types/app";
 import type { BuildConfig } from "../../types/build";
-import type { DatabaseDTO } from "../../data/databases/rows";
 import type { Server } from "../../types/server";
 import type { Environment, Folder, Project } from "../../types/team";
 import { APP_FEATURE_WRITES, type WriteRunners } from "./executor-app";
-import type { ErrorCode } from "./protocol";
+import { DATABASE_WRITES, v1Database } from "./executor-database";
 import {
+  notFound,
   v1AppStatus,
-  v1DatabaseStatus,
+  v1Backup,
   v1DeploymentStatus,
   v1Domain,
+  V1Error,
   type V1Activity,
   type V1App,
   type V1AppDetail,
   type V1Backup,
-  type V1Database,
   type V1Domain,
   type V1EnvVar,
   type V1Logs,
@@ -107,18 +107,6 @@ import {
   type V1Server,
   type V1Team,
 } from "./v1";
-
-/** An answer with a fixed code, raised by a read; its message is not part of the contract. */
-export class V1Error extends Error {
-  constructor(
-    readonly code: ErrorCode,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-const notFound = (what: string) => new V1Error("NOT_FOUND", `No such ${what}.`);
 
 const app = (a: App): V1App => ({
   id: a.id,
@@ -131,17 +119,6 @@ const app = (a: App): V1App => ({
   environmentId: a.environmentId ?? null,
   folderId: a.folderId ?? null,
   updatedAt: a.updatedAt,
-});
-
-const database = (d: DatabaseDTO): V1Database => ({
-  id: d.id,
-  teamId: d.teamId,
-  name: d.name,
-  engine: d.type,
-  version: d.version,
-  status: v1DatabaseStatus(d.status),
-  environmentId: d.environmentId,
-  createdAt: d.createdAt,
 });
 
 const server = (s: Server): V1Server => ({
@@ -239,11 +216,11 @@ const READS: Record<V1Read, (i: Input, teamId: string) => Promise<unknown>> = {
       secret: e.type === "secret",
     }));
   },
-  "databases.list": async () => (await listDatabases()).map(database),
+  "databases.list": async () => (await listDatabases()).map(v1Database),
   "databases.read": async ({ databaseId }) => {
     const d = await getDatabase(databaseId!);
     if (!d) throw notFound("database");
-    return database(d);
+    return v1Database(d);
   },
   "backups.read": async ({ appId, databaseId }): Promise<V1Backup[]> =>
     (await listBackups())
@@ -252,21 +229,7 @@ const READS: Record<V1Read, (i: Input, teamId: string) => Promise<unknown>> = {
           (!appId || b.appId === appId) &&
           (!databaseId || b.databaseId === databaseId),
       )
-      .map((b) => ({
-        id: b.id,
-        teamId: b.teamId,
-        name: b.name,
-        target: {
-          kind: b.targetKind === "app" ? "app" : "database",
-          id: b.targetKind === "app" ? b.appId : b.databaseId,
-        },
-        schedule: b.schedule,
-        timezone: b.timezone,
-        enabled: b.enabled,
-        lastRunAt: b.lastRunAt,
-        lastStatus: b.lastStatus === "canceled" ? "cancelled" : b.lastStatus,
-        createdAt: b.createdAt,
-      })),
+      .map(v1Backup),
   "logs.read": async ({ appId, lines, container }): Promise<V1Logs> => {
     if (!(await getAppById(appId!))) throw notFound("app");
     try {
@@ -378,6 +341,7 @@ const accepted = (deploymentId: string) => ({
 // The parsed input: the SDK schema's defaults are filled in.
 const WRITES: WriteRunners<WriteAction> = {
   ...APP_FEATURE_WRITES,
+  ...DATABASE_WRITES,
   "folders.create": async ({ name, color, parentId }) =>
     folder(await createFolder(name, color ?? null, parentId ?? null)),
   "folders.organize": async ({ id, name, color, parentId }) => {
@@ -520,7 +484,7 @@ export function runWrite(
   return (WRITES[action] as (i: unknown) => Promise<unknown>)(input);
 }
 
-export { storageRefusal };
+export { storageRefusal, V1Error };
 
 // Postgres said no to a value: a key taken is CONFLICT, a value off its column's type is BAD_INPUT.
 function storageFailure(e: unknown): unknown {
