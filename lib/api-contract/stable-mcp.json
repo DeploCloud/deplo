@@ -326,6 +326,44 @@
       ]
     }
   },
+  "create_app_from_store": {
+    "deploy": {
+      "required": false,
+      "type": "boolean"
+    },
+    "environmentId": {
+      "required": false,
+      "type": "string"
+    },
+    "folderId": {
+      "required": false,
+      "type": "string"
+    },
+    "inputs": {
+      "required": false,
+      "type": "object"
+    },
+    "name": {
+      "required": false,
+      "type": "string"
+    },
+    "projectId": {
+      "required": false,
+      "type": "string"
+    },
+    "serverId": {
+      "required": false,
+      "type": "string"
+    },
+    "storeAppSlug": {
+      "required": true,
+      "type": "string"
+    },
+    "variantSlug": {
+      "required": false,
+      "type": "string"
+    }
+  },
   "create_app_from_template": {
     "deploy": {
       "required": false,
@@ -338,6 +376,10 @@
     "folderId": {
       "required": false,
       "type": "string"
+    },
+    "inputs": {
+      "required": false,
+      "type": "object"
     },
     "name": {
       "required": false,
@@ -1074,6 +1116,24 @@
   },
   "list_servers": {},
   "list_shared_vars": {},
+  "list_store_apps": {
+    "category": {
+      "required": false,
+      "type": "string"
+    },
+    "limit": {
+      "required": false,
+      "type": "integer"
+    },
+    "offset": {
+      "required": false,
+      "type": "integer"
+    },
+    "q": {
+      "required": false,
+      "type": "string"
+    }
+  },
   "list_teams": {},
   "list_templates": {
     "category": {
@@ -1663,6 +1723,10 @@
     "appId": {
       "required": true,
       "type": "string"
+    },
+    "databaseIds": {
+      "required": false,
+      "type": "array"
     },
     "teamId": {
       "required": true,
