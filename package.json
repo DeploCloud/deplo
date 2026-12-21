@@ -1,12 +1,12 @@
 {
   "name": "deplo",
-  "version": "0.9.2-canary.1",
+  "version": "0.9.2",
   "deplo": {
     "agent": "0.6.2",
     "agentMin": "0.5.5",
     "updateStop": false,
     "requiresStop": "0.6.0",
-    "securityFloor": "0.9.1"
+    "securityFloor": "0.9.2"
   },
   "license": "AGPL-3.0-only",
   "private": true,
