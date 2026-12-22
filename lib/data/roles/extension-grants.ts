@@ -25,6 +25,7 @@ import { userError } from "../../i18n/user-error";
 import { memberExtensionGrants } from "../../membership";
 import { type Role } from "../../types/identity";
 import { assetUrl } from "../../extensions/files";
+import { extensionMessages, localizeManifest } from "../../extensions/locales";
 import { experimentalFeaturesOn } from "../experimental-features/settings";
 import { type Db } from "./role-guards";
 
@@ -116,27 +117,28 @@ export async function effectiveExtensionGrantsNow(
   return effectiveExtensionGrants(names, await assignableReaches(db), limited);
 }
 
-/** One group per installed extension with function permissions, for the editors; none with experimental features off. */
-export async function extensionPermissionGroups(): Promise<
-  ExtensionPermissionGroup[]
-> {
+/** One group per installed extension with function permissions, for the editors, in `lang`; none with experimental features off. */
+export async function extensionPermissionGroups(
+  lang: string,
+): Promise<ExtensionPermissionGroup[]> {
   if (!(await experimentalFeaturesOn())) return [];
-  return (await liveManifests(getDb())).flatMap(
-    ({ id, version, active, manifest: m }) => {
-      const permissions = (m.user_permissions ?? []).map(
-        ({ name, label, reach }) => ({ name, label, reach }),
-      );
-      if (!permissions.length) return [];
-      return [
-        {
+  return Promise.all(
+    (await liveManifests(getDb()))
+      .filter(({ manifest }) => manifest.user_permissions?.length)
+      .map(async ({ id, version, active, manifest }) => {
+        const m = localizeManifest(manifest, await extensionMessages(id, lang));
+        return {
           slug: m.slug ?? "",
           name: m.name ?? m.slug ?? "",
           iconUrl:
             active && m.ui?.icon ? assetUrl(id, version, m.ui.icon) : null,
-          permissions,
-        },
-      ];
-    },
+          permissions: m.user_permissions!.map(({ name, label, reach }) => ({
+            name,
+            label,
+            reach,
+          })),
+        };
+      }),
   );
 }
 

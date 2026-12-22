@@ -417,7 +417,7 @@ test("uninstall takes the grants out; a reinstall starts again from the defaults
   );
   await asOwner(() => uninstallExtension(first));
   assert.deepEqual(await granted(TEAM_A), {});
-  assert.deepEqual(await asOwner(() => extensionPermissionGroups()), []);
+  assert.deepEqual(await asOwner(() => extensionPermissionGroups("en")), []);
   // The removed installation is no longer judged at all.
   assert.equal(
     await click(USER_1, "dbg.report"),
@@ -467,7 +467,7 @@ test("the roles editor lists one group per active extension, only with experimen
       },
     ),
   );
-  const groups = await asOwner(() => extensionPermissionGroups());
+  const groups = await asOwner(() => extensionPermissionGroups("en"));
   assert.deepEqual(groups, [
     {
       slug: "dbg",
@@ -481,7 +481,7 @@ test("the roles editor lists one group per active extension, only with experimen
     },
   ]);
   await db.update(instanceSettings).set({ experimentalFeaturesEnabled: false });
-  assert.deepEqual(await asOwner(() => extensionPermissionGroups()), []);
+  assert.deepEqual(await asOwner(() => extensionPermissionGroups("en")), []);
 });
 
 const builtinRole = async (key: string) =>

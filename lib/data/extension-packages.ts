@@ -44,6 +44,12 @@ import {
   judgeStorageSchema,
 } from "../extensions/judge";
 import {
+  extensionMessages,
+  localizeDiff,
+  localizeManifest,
+  packageMessages,
+} from "../extensions/locales";
+import {
   diffManifests,
   stagedUserPermission,
   type ManifestDiff,
@@ -53,6 +59,7 @@ import { webhookPath } from "../extensions/webhooks";
 import { waitForRuns } from "../extensions/worker-run";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
+import { currentLocale } from "../i18n/request-locale";
 import { userError, type UserError } from "../i18n/user-error";
 import { newId } from "../ids";
 import { requireInstanceAdmin } from "../membership";
@@ -287,23 +294,30 @@ export async function stageExtensionPackage(
   const dir = join(stagedRoot(), stagedId);
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, PACKAGE_FILE), zip);
+  const lang = currentLocale();
+  const messages = packageMessages(checked.contents, lang);
+  const shown = localizeManifest(m, messages);
   return {
     ok: true,
     staged: {
       stagedId,
-      ...summaryOf(m, checked.verified),
+      ...summaryOf(shown, checked.verified),
       permissions: [...m.permissions],
-      userPermissions: (m.user_permissions ?? []).map(stagedUserPermission),
+      userPermissions: (shown.user_permissions ?? []).map(stagedUserPermission),
       settingLabels: Object.fromEntries(
-        Object.entries(m.settings ?? {}).map(([k, v]) => [k, v.label]),
+        Object.entries(shown.settings ?? {}).map(([k, v]) => [k, v.label]),
       ),
-      settings: await extensionSettingsOf(m),
-      webhooks: m.webhooks ?? [],
+      settings: await extensionSettingsOf(shown),
+      webhooks: shown.webhooks ?? [],
       update: live
         ? {
             installationId: live.id,
             fromVersion: live.version,
-            diff: diffManifests(live.manifest as Manifest, m, db),
+            diff: localizeDiff(
+              diffManifests(live.manifest as Manifest, m, db),
+              await extensionMessages(live.id, lang),
+              messages,
+            ),
           }
         : null,
     },
@@ -312,13 +326,13 @@ export async function stageExtensionPackage(
 
 function installedOf(
   row: ExtensionInstallation,
+  // The row's manifest, in the language of who reads.
+  m: Manifest,
   baseUrl: string,
   settings: ExtensionSetting[],
   health?: WorkerHealth,
   dataBytes: number | null = null,
 ): InstalledExtension {
-  // Written by installExtension only after checkPackage passed it.
-  const m = row.manifest as Manifest;
   return {
     id: row.id,
     ...summaryOf(m, row.verified),
@@ -338,15 +352,25 @@ function installedOf(
 async function withHealth(
   rows: ExtensionInstallation[],
 ): Promise<InstalledExtension[]> {
+  const shown = await Promise.all(
+    rows.map(async (r) =>
+      // Written by installExtension only after checkPackage passed it.
+      localizeManifest(
+        r.manifest as Manifest,
+        await extensionMessages(r.id, currentLocale()),
+      ),
+    ),
+  );
   const [baseUrl, health, kept, settings] = await Promise.all([
     instancePublicBaseUrl(),
     workerHealth(rows),
     keptData(),
-    Promise.all(rows.map((r) => extensionSettingsOf(r.manifest as Manifest))),
+    Promise.all(shown.map(extensionSettingsOf)),
   ]);
   return rows.map((r, i) =>
     installedOf(
       r,
+      shown[i],
       baseUrl,
       settings[i],
       health.get(r.id),

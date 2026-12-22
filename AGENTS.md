@@ -489,7 +489,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   the `isoTimestamptz` custom type, never plain `timestamp` (Better Auth tables aside).
 - **`DEPLO_SECRET` derives every key** via `deriveKey(purpose)`: `secrets` (AES-256-GCM), `session`
   (HMAC), `state` (CSRF), `agent-mtls-ca` (CA seed), `better-auth`, `extension-context` (the
-  Extension Context Token, `lib/extensions/context-token.ts`). Rotating it is destructive -
+  Extension Context Token, `lib/extensions/context-token.ts`), `extension-webhook` (the secret in a
+  webhook address, `lib/extensions/webhooks.ts`). Rotating it is destructive -
   all `*_enc` become undecryptable, all sessions invalid, every agent cert re-mints. No key
   versioning.
 - **Three decrypt entry points, and picking the wrong one is silent.** `decryptSecret` is

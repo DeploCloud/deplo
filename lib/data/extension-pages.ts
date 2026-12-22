@@ -17,6 +17,7 @@ import {
   verifyContextToken,
 } from "../extensions/context-token";
 import { assetUrl, installationDir } from "../extensions/files";
+import { extensionMessages, pageText } from "../extensions/locales";
 import {
   functionPermissionProblem,
   type FunctionPerson,
@@ -66,38 +67,6 @@ export const uiBase = (installationId: string) =>
   `/api/extensions/${installationId}/ui`;
 const pageHref = (slug: string, path: string) =>
   `/extensions/${slug}${path === "/" ? "" : path}`;
-
-async function readLocale(
-  installationId: string,
-  lang: string,
-): Promise<Record<string, string>> {
-  try {
-    const raw = JSON.parse(
-      await readFile(
-        join(installationDir(installationId), "locales", `${lang}.json`),
-        "utf8",
-      ),
-    ) as unknown;
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-    return Object.fromEntries(
-      Object.entries(raw).filter(([, v]) => typeof v === "string"),
-    ) as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
-
-/** The package's messages in `lang`, each missing key filled from English. */
-export async function extensionMessages(
-  installationId: string,
-  lang: string,
-): Promise<Record<string, string>> {
-  const [en, own] = await Promise.all([
-    readLocale(installationId, "en"),
-    lang === "en" ? {} : readLocale(installationId, lang),
-  ]);
-  return { ...en, ...own };
-}
 
 /** The active installations, and the person who looks, as filter 3 reads them; null when nobody may see one. */
 export const extensionViewer = cache(
@@ -164,7 +133,7 @@ export function pagesOf(
     iconUrl: m.ui?.icon ? assetUrl(row.id, m.version, m.ui.icon) : null,
     pages: (m.ui?.pages ?? []).map((p) => ({
       path: p.path,
-      title: messages[`pages.${p.path}.title`] ?? p.title,
+      title: pageText(messages, p),
       href: pageHref(row.slug, p.path),
     })),
   };

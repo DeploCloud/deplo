@@ -196,7 +196,7 @@ test("a start stops what no longer fits, keeps its data and permissions, and bri
   assert.equal((await run()).ok, false);
   assert.deepEqual(await grants(), held);
   assert.deepEqual(
-    (await asAdmin(extensionPermissionGroups)).map((g) => g.slug),
+    (await asAdmin(() => extensionPermissionGroups("en"))).map((g) => g.slug),
     ["fit"],
   );
   assert.ok((await keptData()).has("fit"));

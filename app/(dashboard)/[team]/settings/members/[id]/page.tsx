@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -56,7 +56,7 @@ export default async function MemberPage(
       listRoles(),
       listTeamScopeTree(),
       isInstanceAdmin(),
-      extensionPermissionGroups(),
+      getLocale().then(extensionPermissionGroups),
     ]);
   const member = members.find((m) => m.userId === id);
   if (!member || !access) notFound();

@@ -10,13 +10,13 @@ import { eq, and } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { extensionBadges } from "../db/schema/control-plane/extensions";
 import { workerHealth } from "../extensions/breaker";
+import { extensionMessages } from "../extensions/locales";
 import {
   functionPermissionProblem,
   type FunctionPerson,
 } from "../extensions/judge";
 import {
   type ExtensionPageLink,
-  extensionMessages,
   extensionViewer,
   mayClickSome,
   pagesOf,
