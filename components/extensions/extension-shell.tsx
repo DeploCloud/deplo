@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type {
+  DropdownMessage,
   InitMessage,
   ResultMessage,
   ThemeMessage,
@@ -13,8 +14,10 @@ import { useTheme } from "@/components/theme-provider";
 import { useRouter } from "@/lib/nav";
 import type { ExtensionPageLink } from "@/lib/data/extension-pages";
 import { callFunction, fetchToken, type Token } from "./call-client";
+import { ExtensionDropdown } from "./extension-dropdown";
 import {
   asCall,
+  asDropdown,
   asNavigate,
   connectPort,
   pageError,
@@ -55,6 +58,10 @@ export function ExtensionShell({
   const frame = React.useRef<HTMLIFrameElement>(null);
   const port = React.useRef<MessagePort | null>(null);
   const token = React.useRef(initialToken);
+  const [dropdown, setDropdown] = React.useState<{
+    message: DropdownMessage;
+    from: MessagePort;
+  } | null>(null);
   const brand = useBrand();
   const { resolvedTheme } = useTheme();
   const mode = React.useRef(resolvedTheme);
@@ -103,6 +110,8 @@ export function ExtensionShell({
       received.onmessage = ({ data }) => {
         const page = asNavigate(data, pages);
         if (page) return navigate.current(page);
+        const message = asDropdown(data);
+        if (message) return setDropdown({ message, from: received });
         const c = asCall(data);
         if (!c) return;
         void call(c.fn, c.input).then(
@@ -135,6 +144,7 @@ export function ExtensionShell({
         },
         messages,
         ...(appId ? { appId } : {}),
+        dropdowns: true,
       } satisfies InitMessage);
     };
     window.addEventListener("message", onMessage);
@@ -155,11 +165,33 @@ export function ExtensionShell({
   React.useEffect(() => () => port.current?.close(), []);
 
   return (
-    <iframe
-      ref={frame}
-      title={title}
-      sandbox="allow-scripts"
-      className="min-h-0 w-full flex-1 border-0 bg-transparent"
-    />
+    <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-clip">
+      <iframe
+        ref={frame}
+        title={title}
+        sandbox="allow-scripts"
+        className="min-h-0 w-full flex-1 border-0 bg-transparent"
+      />
+      {dropdown && (
+        <ExtensionDropdown
+          key={dropdown.message.id}
+          message={dropdown.message}
+          onClose={(value) => {
+            setDropdown(null);
+            dropdown.from.postMessage({
+              type: "result",
+              id: dropdown.message.id,
+              ok: true,
+              value,
+            } satisfies ResultMessage);
+          }}
+          onFocusBack={() => {
+            // The page may have taken it already, on its <select>: asking again would drop that.
+            if (document.activeElement !== frame.current)
+              frame.current?.focus();
+          }}
+        />
+      )}
+    </div>
   );
 }

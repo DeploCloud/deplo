@@ -3,6 +3,8 @@ import {
   PROTOCOL_VERSION,
   THEME_VARIABLES,
   type CallMessage,
+  type DropdownMessage,
+  type DropdownOption,
   type ErrorCode,
   type Theme,
 } from "@deplocloud/sdk/ui";
@@ -26,6 +28,35 @@ export function asCall(data: unknown): CallMessage | null {
   if (!Number.isSafeInteger(d.id)) return null;
   if (typeof d.fn !== "string" || !d.fn || d.fn.length > 200) return null;
   return { type: "call", id: d.id!, fn: d.fn, input: d.input ?? {} };
+}
+
+const MAX_OPTIONS = 1000;
+const MAX_LABEL = 500;
+
+/** The dropdown a page asks for, checked field by field like a call. */
+export function asDropdown(data: unknown): DropdownMessage | null {
+  const d = data as Partial<DropdownMessage> | null;
+  if (typeof d !== "object" || d === null || d.type !== "dropdown") return null;
+  if (!Number.isSafeInteger(d.id) || !Number.isSafeInteger(d.selected))
+    return null;
+  if (!Array.isArray(d.options) || !d.options.length) return null;
+  if (d.options.length > MAX_OPTIONS) return null;
+  const text = (v: unknown) =>
+    typeof v === "string" ? v.slice(0, MAX_LABEL) : "";
+  const { x, y, width, height } = d.rect ?? ({} as Record<string, unknown>);
+  if (![x, y, width, height].every(Number.isFinite)) return null;
+  return {
+    type: "dropdown",
+    id: d.id!,
+    options: d.options.map((o: Partial<DropdownOption> | null) => ({
+      label: text(o?.label),
+      ...(o?.disabled === true ? { disabled: true } : {}),
+      ...(text(o?.group) ? { group: text(o?.group) } : {}),
+    })),
+    selected: d.selected! < d.options.length ? d.selected! : -1,
+    label: text(d.label),
+    rect: { x, y, width, height } as DropdownMessage["rect"],
+  };
 }
 
 /** The page a frame asks to go to, when it is one this extension has. */

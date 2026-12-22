@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 
 import { PROTOCOL_VERSION } from "@deplocloud/sdk/ui";
 
-import { asCall, asNavigate, connectPort, pageError } from "./shell-protocol";
+import {
+  asCall,
+  asDropdown,
+  asNavigate,
+  connectPort,
+  pageError,
+} from "./shell-protocol";
 
 const frame = {} as Window;
 const { port1 } = new MessageChannel();
@@ -51,6 +57,49 @@ test("a call is read field by field, and anything else is dropped", () => {
     { type: "call", id: 1, fn: "x".repeat(201) },
   ])
     assert.equal(asCall(bad), null, JSON.stringify(bad));
+});
+
+test("a dropdown is read field by field, and a malformed one is dropped", () => {
+  const rect = { x: 1, y: 2, width: 3, height: 4 };
+  const good = {
+    type: "dropdown",
+    id: 1,
+    options: [
+      { label: "Web" },
+      { label: "Demo", disabled: true, group: "Off" },
+    ],
+    selected: 1,
+    label: "App",
+    rect,
+  };
+  assert.deepEqual(asDropdown(good), good);
+  assert.deepEqual(
+    asDropdown({
+      ...good,
+      options: [{ label: 7, disabled: "yes", html: "<b>" }, null],
+      selected: 9,
+      label: undefined,
+      rect: { ...rect, z: 1 },
+    }),
+    {
+      ...good,
+      options: [{ label: "" }, { label: "" }],
+      selected: -1,
+      label: "",
+    },
+  );
+  for (const bad of [
+    null,
+    { ...good, type: "call" },
+    { ...good, id: "1" },
+    { ...good, selected: undefined },
+    { ...good, options: [] },
+    { ...good, options: "Web" },
+    { ...good, options: Array(1001).fill({ label: "a" }) },
+    { ...good, rect: undefined },
+    { ...good, rect: { ...rect, width: Infinity } },
+  ])
+    assert.equal(asDropdown(bad), null);
 });
 
 test("an answer reaches the page only with one of the SDK's codes", () => {
