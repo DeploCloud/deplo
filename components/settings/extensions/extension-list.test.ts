@@ -35,6 +35,7 @@ const uptime: InstalledExtension = {
   worker: null,
   dataBytes: null,
   settings: [],
+  webhooks: [],
 };
 
 const text = (list: ListState, upload: UploadState = { kind: "idle" }) =>
@@ -221,6 +222,7 @@ test("the update confirm shows both versions, what it adds and removes, and stop
     functions: [],
     schedules: [],
     pages: [],
+    webhooks: [],
     db: [],
   };
   const staged = (asksMore: boolean): StagedPackage => ({

@@ -596,7 +596,8 @@
       "destinations": "Où elle se connecte",
       "noDestinations": "Elle ne se connecte à rien en dehors de {brand}.",
       "showDetails": "Afficher les détails",
-      "hideDetails": "Masquer les détails"
+      "hideDetails": "Masquer les détails",
+      "webhooks": "Qui peut l'appeler de l'extérieur"
     },
     "worker": {
       "running": "En cours d'exécution",
@@ -666,7 +667,7 @@
       "fetch": "Appelle {host}",
       "fetchConfigurable": "Appelle l'adresse définie dans « {setting} »",
       "events": "Est prévenue quand {event} se produit",
-      "slot": "S'ajoute dans {slot}",
+      "slot": "Ajoute une carte à la page de chaque app",
       "unknown": "{name}"
     },
     "update": {
@@ -696,7 +697,8 @@
         "index": "Recherches plus rapides dans « {table} »"
       },
       "confirm": "Mettre à jour",
-      "done": "{name} mise à jour en {version}"
+      "done": "{name} mise à jour en {version}",
+      "webhook": "Peut être appelée de l'extérieur : « {label} »"
     },
     "settings": {
       "menu": "Paramètres",
@@ -712,7 +714,11 @@
       "saved": "Paramètres de {name} enregistrés",
       "missingTitle": "Elle attend ses paramètres",
       "missingBody": "Remplissez {labels} pour qu'elle fonctionne.",
-      "open": "Ouvrir les paramètres"
+      "open": "Ouvrir les paramètres",
+      "webhookInfo": "Collez-la dans le service qui l'appelle. Toute personne ayant cette adresse le peut.",
+      "webhookCopy": "Copier l'adresse",
+      "webhookShow": "Afficher l'adresse",
+      "webhookHide": "Masquer l'adresse"
     }
   }
 }

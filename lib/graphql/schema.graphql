@@ -3142,6 +3142,7 @@ type Extension {
   """Signed by the marketplace. A package uploaded by hand is not."""
   verified: Boolean
   version: String
+  webhooks: [ExtensionWebhook!]
 
   """Null for an extension with no code on the server."""
   worker: ExtensionWorker
@@ -3209,6 +3210,15 @@ enum ExtensionSettingType {
 enum ExtensionStatus {
   active
   incompatible
+}
+
+"""
+An address outside services call to reach the extension. Whoever has it can.
+"""
+type ExtensionWebhook {
+  id: String
+  label: String
+  url: String
 }
 
 """How the extension's code on the server is doing."""

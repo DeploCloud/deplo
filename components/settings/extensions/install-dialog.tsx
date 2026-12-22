@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Users } from "lucide-react";
+import { Users, Webhook } from "lucide-react";
 
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { WarningNotice } from "@/components/shared/warning-notice";
@@ -140,6 +140,23 @@ export function InstallDetails({
           </PlainList>
         )}
       </div>
+      {staged.webhooks.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm font-medium">{ti("webhooks")}</p>
+          <PlainList>
+            {staged.webhooks.map((w) => (
+              <PlainRow
+                key={w.id}
+                icon={Webhook}
+                details={details}
+                detail={w.id}
+              >
+                {w.label}
+              </PlainRow>
+            ))}
+          </PlainList>
+        </div>
+      )}
       {staged.userPermissions.length > 0 && (
         <div className="space-y-2">
           <div className="space-y-1">

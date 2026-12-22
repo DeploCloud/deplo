@@ -26,6 +26,7 @@ export interface ManifestChanges {
   functions: { name: string; permission: string }[];
   schedules: { id: string; cron: string }[];
   pages: { path: string; title: string }[];
+  webhooks: { id: string; label: string }[];
   db: DbChange[];
 }
 
@@ -39,7 +40,7 @@ export interface ManifestDiff {
   removed: ManifestChanges;
   // Same name, another label, reach or default roles.
   changed: UserPermissionChange[];
-  // More permissions, destinations, default grants or a wider reach than the installed version (architecture §9).
+  // More permissions, destinations, addresses open to the outside, default grants or a wider reach than the installed version (architecture §9).
   asksMore: boolean;
   // The function permissions behind `asksMore`, by name; every added catalog permission is behind it too.
   asksMoreFor: string[];
@@ -148,6 +149,11 @@ export function diffManifests(
     next.ui?.pages ?? [],
     (p) => `${p.path} ${p.title}`,
   );
+  const [addedHooks, removedHooks] = sides(
+    installed.webhooks ?? [],
+    next.webhooks ?? [],
+    (w) => w.id,
+  );
   const newUser = addedUser.map(stagedUserPermission);
   const changed = changedUserPermissions(installed, next);
   const asksMoreFor = [
@@ -161,6 +167,7 @@ export function diffManifests(
       functions: addedFns,
       schedules: addedSchedules,
       pages: addedPages,
+      webhooks: addedHooks,
       db: dbChanges(db),
     },
     removed: {
@@ -169,10 +176,12 @@ export function diffManifests(
       functions: removedFns,
       schedules: removedSchedules,
       pages: removedPages,
+      webhooks: removedHooks,
       db: [],
     },
     changed,
-    asksMore: addedPerms.length > 0 || asksMoreFor.length > 0,
+    asksMore:
+      addedPerms.length > 0 || addedHooks.length > 0 || asksMoreFor.length > 0,
     asksMoreFor,
   };
 }

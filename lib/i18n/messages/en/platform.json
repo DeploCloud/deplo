@@ -596,7 +596,8 @@
       "destinations": "Where it connects",
       "noDestinations": "It connects to nothing outside {brand}.",
       "showDetails": "Show details",
-      "hideDetails": "Hide details"
+      "hideDetails": "Hide details",
+      "webhooks": "Who can call it from outside"
     },
     "worker": {
       "running": "Running",
@@ -666,7 +667,7 @@
       "fetch": "Calls {host}",
       "fetchConfigurable": "Calls the address set in “{setting}”",
       "events": "Is told when {event} happens",
-      "slot": "Adds itself to {slot}",
+      "slot": "Adds a card to each app's page",
       "unknown": "{name}"
     },
     "update": {
@@ -696,7 +697,8 @@
         "index": "Faster lookups in “{table}”"
       },
       "confirm": "Update",
-      "done": "{name} updated to {version}"
+      "done": "{name} updated to {version}",
+      "webhook": "Can be called from outside: “{label}”"
     },
     "settings": {
       "menu": "Settings",
@@ -712,7 +714,11 @@
       "saved": "Settings of {name} saved",
       "missingTitle": "It is waiting for its settings",
       "missingBody": "Fill in {labels} so it can work.",
-      "open": "Open settings"
+      "open": "Open settings",
+      "webhookInfo": "Paste it in the service that calls it. Whoever has this address can.",
+      "webhookCopy": "Copy the address",
+      "webhookShow": "Show the address",
+      "webhookHide": "Hide the address"
     }
   }
 }

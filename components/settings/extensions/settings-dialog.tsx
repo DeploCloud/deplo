@@ -3,6 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
+import { InfoTip } from "@/components/ui/info-tip";
+import { RevealChip } from "@/components/shared/reveal-chip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useLastShown } from "@/components/shared/use-last-shown";
 import type { InstalledExtension } from "@/lib/data/extension-packages";
@@ -14,6 +16,30 @@ import {
   SettingsFields,
   type SettingsDraft,
 } from "./settings-fields";
+
+/** The secret address of one webhook, to paste in the service that calls it. */
+function WebhookAddress({ label, url }: { label: string; url: string }) {
+  const t = useTranslations("platform.extensions.settings");
+  const [revealed, setRevealed] = React.useState(false);
+  return (
+    <div className="space-y-2">
+      <p className="flex items-center gap-1.5 text-sm font-medium">
+        {label}
+        <InfoTip content={t("webhookInfo")} />
+      </p>
+      <RevealChip
+        placeholder={url.replace(/[^/]+$/, "••••••••••••")}
+        placeholderClassName="text-muted-foreground/70"
+        value={url}
+        revealed={revealed}
+        onToggle={() => setRevealed((r) => !r)}
+        onCopy={async () => url}
+        copyLabel={t("webhookCopy")}
+        labels={{ reveal: t("webhookShow"), hide: t("webhookHide") }}
+      />
+    </div>
+  );
+}
 
 /** What an extension reads and only a person writes; one value for the whole instance (architecture §9). */
 export function ExtensionSettingsDialog({
@@ -53,11 +79,16 @@ export function ExtensionSettingsDialog({
       successMessage={shown ? t("saved", { name: shown.name }) : undefined}
       extra={
         shown && (
-          <SettingsFields
-            settings={shown.settings}
-            draft={draft}
-            onChange={setDraft}
-          />
+          <div className="space-y-4">
+            <SettingsFields
+              settings={shown.settings}
+              draft={draft}
+              onChange={setDraft}
+            />
+            {shown.webhooks.map((w) => (
+              <WebhookAddress key={w.id} label={w.label} url={w.url} />
+            ))}
+          </div>
         )
       }
       onConfirm={() => onSave(shown!, changes)}

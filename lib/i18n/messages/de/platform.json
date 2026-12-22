@@ -596,7 +596,8 @@
       "destinations": "Wohin sie sich verbindet",
       "noDestinations": "Sie verbindet sich mit nichts außerhalb von {brand}.",
       "showDetails": "Details anzeigen",
-      "hideDetails": "Details ausblenden"
+      "hideDetails": "Details ausblenden",
+      "webhooks": "Wer sie von außen aufrufen kann"
     },
     "worker": {
       "running": "Läuft",
@@ -666,7 +667,7 @@
       "fetch": "Ruft {host} auf",
       "fetchConfigurable": "Ruft die Adresse aus „{setting}“ auf",
       "events": "Wird benachrichtigt, wenn {event} eintritt",
-      "slot": "Erscheint in {slot}",
+      "slot": "Fügt der Seite jeder App eine Karte hinzu",
       "unknown": "{name}"
     },
     "update": {
@@ -696,7 +697,8 @@
         "index": "Schnellere Suche in „{table}“"
       },
       "confirm": "Aktualisieren",
-      "done": "{name} auf {version} aktualisiert"
+      "done": "{name} auf {version} aktualisiert",
+      "webhook": "Kann von außen aufgerufen werden: „{label}“"
     },
     "settings": {
       "menu": "Einstellungen",
@@ -712,7 +714,11 @@
       "saved": "Einstellungen von {name} gespeichert",
       "missingTitle": "Sie wartet auf ihre Einstellungen",
       "missingBody": "Fülle {labels} aus, damit sie funktioniert.",
-      "open": "Einstellungen öffnen"
+      "open": "Einstellungen öffnen",
+      "webhookInfo": "Füge sie in den Dienst ein, der sie aufruft. Jeder mit dieser Adresse kann das.",
+      "webhookCopy": "Adresse kopieren",
+      "webhookShow": "Adresse anzeigen",
+      "webhookHide": "Adresse verbergen"
     }
   }
 }

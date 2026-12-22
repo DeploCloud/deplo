@@ -596,7 +596,8 @@
       "destinations": "Onde ela se conecta",
       "noDestinations": "Ela não se conecta a nada fora do {brand}.",
       "showDetails": "Mostrar detalhes",
-      "hideDetails": "Ocultar detalhes"
+      "hideDetails": "Ocultar detalhes",
+      "webhooks": "Quem pode chamá-la de fora"
     },
     "worker": {
       "running": "Em execução",
@@ -666,7 +667,7 @@
       "fetch": "Chama {host}",
       "fetchConfigurable": "Chama o endereço definido em “{setting}”",
       "events": "É avisada quando {event} acontece",
-      "slot": "Aparece em {slot}",
+      "slot": "Adiciona um cartão à página de cada app",
       "unknown": "{name}"
     },
     "update": {
@@ -696,7 +697,8 @@
         "index": "Buscas mais rápidas em “{table}”"
       },
       "confirm": "Atualizar",
-      "done": "{name} atualizada para a {version}"
+      "done": "{name} atualizada para a {version}",
+      "webhook": "Pode ser chamada de fora: “{label}”"
     },
     "settings": {
       "menu": "Configurações",
@@ -712,7 +714,11 @@
       "saved": "Configurações de {name} salvas",
       "missingTitle": "Ela espera as configurações",
       "missingBody": "Preencha {labels} para ela funcionar.",
-      "open": "Abrir as configurações"
+      "open": "Abrir as configurações",
+      "webhookInfo": "Cole no serviço que a chama. Quem tiver este endereço pode chamar.",
+      "webhookCopy": "Copiar o endereço",
+      "webhookShow": "Mostrar o endereço",
+      "webhookHide": "Ocultar o endereço"
     }
   }
 }

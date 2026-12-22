@@ -596,7 +596,8 @@
       "destinations": "Adónde se conecta",
       "noDestinations": "No se conecta a nada fuera de {brand}.",
       "showDetails": "Mostrar detalles",
-      "hideDetails": "Ocultar detalles"
+      "hideDetails": "Ocultar detalles",
+      "webhooks": "Quién puede llamarla desde fuera"
     },
     "worker": {
       "running": "En ejecución",
@@ -666,7 +667,7 @@
       "fetch": "Llama a {host}",
       "fetchConfigurable": "Llama a la dirección indicada en “{setting}”",
       "events": "Recibe un aviso cuando ocurre {event}",
-      "slot": "Se añade en {slot}",
+      "slot": "Añade una tarjeta a la página de cada app",
       "unknown": "{name}"
     },
     "update": {
@@ -696,7 +697,8 @@
         "index": "Búsquedas más rápidas en “{table}”"
       },
       "confirm": "Actualizar",
-      "done": "{name} actualizada a la {version}"
+      "done": "{name} actualizada a la {version}",
+      "webhook": "Se puede llamar desde fuera: “{label}”"
     },
     "settings": {
       "menu": "Configuración",
@@ -712,7 +714,11 @@
       "saved": "Configuración de {name} guardada",
       "missingTitle": "Espera su configuración",
       "missingBody": "Rellena {labels} para que funcione.",
-      "open": "Abrir la configuración"
+      "open": "Abrir la configuración",
+      "webhookInfo": "Pégala en el servicio que la llama. Cualquiera con esta dirección puede hacerlo.",
+      "webhookCopy": "Copiar la dirección",
+      "webhookShow": "Mostrar la dirección",
+      "webhookHide": "Ocultar la dirección"
     }
   }
 }

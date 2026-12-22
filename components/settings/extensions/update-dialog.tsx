@@ -9,6 +9,7 @@ import {
   Minus,
   MousePointerClick,
   Users,
+  Webhook,
 } from "lucide-react";
 
 import { ConfirmAction } from "@/components/shared/confirm-action";
@@ -92,6 +93,7 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
     ...plainSentences(diff.added.permissions).map(
       plainText(tp, staged.settingLabels),
     ),
+    ...diff.added.webhooks.map((w) => tu("webhook", { label: w.label })),
     ...diff.asksMoreFor.map((n) => labels.get(n) ?? n),
   ];
   const toggle = (
@@ -269,6 +271,16 @@ function ChangeList({
             detail={p.path}
           >
             {tu("page", { title: p.title })}
+          </PlainRow>
+        ))}
+        {c.webhooks.map((w) => (
+          <PlainRow
+            key={w.id}
+            icon={gone ?? Webhook}
+            details={details}
+            detail={w.id}
+          >
+            {tu("webhook", { label: w.label })}
           </PlainRow>
         ))}
         {c.db.map((d) => (

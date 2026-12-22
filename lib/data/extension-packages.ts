@@ -49,6 +49,7 @@ import {
   type ManifestDiff,
   type StagedUserPermission,
 } from "../extensions/manifest-diff";
+import { webhookPath } from "../extensions/webhooks";
 import { waitForRuns } from "../extensions/worker-run";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
@@ -74,6 +75,7 @@ import {
   type ExtensionSetting,
   type SettingChange,
 } from "./extension-settings";
+import { instancePublicBaseUrl } from "./instance-settings/settings-store";
 import {
   grantExtensionDefaults,
   revokeExtensionPermissions,
@@ -107,6 +109,8 @@ export interface StagedPackage extends ExtensionSummary {
   settingLabels: Record<string, string>;
   // What the install asks to fill in; one kept from an earlier install says so.
   settings: ExtensionSetting[];
+  // The addresses it opens to the outside, one per webhook.
+  webhooks: { id: string; label: string }[];
   // Set when its slug is installed in a lower version: the upload is an update.
   update: StagedUpdate | null;
 }
@@ -130,6 +134,8 @@ export interface InstalledExtension extends ExtensionSummary {
   // What its `ext_<slug>` schema takes; null when it keeps no data and no setting.
   dataBytes: number | null;
   settings: ExtensionSetting[];
+  // Whoever has the address can call it: only an instance admin reads it.
+  webhooks: { id: string; label: string; url: string }[];
 }
 
 export type StageResult =
@@ -292,6 +298,7 @@ export async function stageExtensionPackage(
         Object.entries(m.settings ?? {}).map(([k, v]) => [k, v.label]),
       ),
       settings: await extensionSettingsOf(m),
+      webhooks: m.webhooks ?? [],
       update: live
         ? {
             installationId: live.id,
@@ -305,6 +312,7 @@ export async function stageExtensionPackage(
 
 function installedOf(
   row: ExtensionInstallation,
+  baseUrl: string,
   settings: ExtensionSetting[],
   health?: WorkerHealth,
   dataBytes: number | null = null,
@@ -320,19 +328,30 @@ function installedOf(
     worker: m.worker ? (health ?? null) : null,
     dataBytes,
     settings,
+    webhooks: (m.webhooks ?? []).map((w) => ({
+      ...w,
+      url: `${baseUrl}${webhookPath(row.id, w.id)}`,
+    })),
   };
 }
 
 async function withHealth(
   rows: ExtensionInstallation[],
 ): Promise<InstalledExtension[]> {
-  const [health, kept, settings] = await Promise.all([
+  const [baseUrl, health, kept, settings] = await Promise.all([
+    instancePublicBaseUrl(),
     workerHealth(rows),
     keptData(),
     Promise.all(rows.map((r) => extensionSettingsOf(r.manifest as Manifest))),
   ]);
   return rows.map((r, i) =>
-    installedOf(r, settings[i], health.get(r.id), kept.get(r.slug) ?? null),
+    installedOf(
+      r,
+      baseUrl,
+      settings[i],
+      health.get(r.id),
+      kept.get(r.slug) ?? null,
+    ),
   );
 }
 

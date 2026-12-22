@@ -261,7 +261,7 @@ function ExtensionRow({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              {e.settings.length > 0 && (
+              {e.settings.length + e.webhooks.length > 0 && (
                 <DropdownMenuItem onSelect={onSettings}>
                   <Settings2 className="size-4" />
                   {t("settings.menu")}
@@ -474,5 +474,6 @@ const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
     worker: null,
     dataBytes: null,
     settings: [],
+    webhooks: [],
   }),
 );

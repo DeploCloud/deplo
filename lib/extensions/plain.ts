@@ -1,3 +1,5 @@
+import { SENSITIVE_EVENTS } from "@deplocloud/sdk/manifest";
+
 import { CAPABILITY_META } from "../capabilities";
 import { EXTENSION_ACTIONS, INSTANCE, isExtensionAction } from "./catalog";
 
@@ -81,8 +83,13 @@ const PARAMETRIZED: Record<string, SentenceKey> = {
   "ui.slot": "slot",
 };
 
-/** A Deplo action is sensitive when its capability is (CAPABILITY_META); the instance one carries no flag yet. */
+const SENSITIVE = new Set(
+  SENSITIVE_EVENTS.map((e) => `events.subscribe: ${e}`),
+);
+
+/** A security event is sensitive, and a Deplo action when its capability is (CAPABILITY_META); the instance one carries no flag yet. */
 export function isSensitive(name: string): boolean {
+  if (SENSITIVE.has(name)) return true;
   if (!isExtensionAction(name)) return false;
   const cap = EXTENSION_ACTIONS[name].capability;
   return cap !== INSTANCE && CAPABILITY_META[cap].sensitive === true;

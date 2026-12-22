@@ -596,7 +596,8 @@
       "destinations": "Dove si collega",
       "noDestinations": "Non si collega a niente fuori da {brand}.",
       "showDetails": "Mostra dettagli",
-      "hideDetails": "Nascondi dettagli"
+      "hideDetails": "Nascondi dettagli",
+      "webhooks": "Chi può chiamarla da fuori"
     },
     "worker": {
       "running": "In esecuzione",
@@ -666,7 +667,7 @@
       "fetch": "Chiama {host}",
       "fetchConfigurable": "Chiama l'indirizzo impostato in “{setting}”",
       "events": "Viene avvisata quando succede {event}",
-      "slot": "Si aggiunge in {slot}",
+      "slot": "Aggiunge una card alla pagina di ogni app",
       "unknown": "{name}"
     },
     "update": {
@@ -696,7 +697,8 @@
         "index": "Ricerche più veloci in “{table}”"
       },
       "confirm": "Aggiorna",
-      "done": "{name} aggiornata alla {version}"
+      "done": "{name} aggiornata alla {version}",
+      "webhook": "Può essere chiamata da fuori: “{label}”"
     },
     "settings": {
       "menu": "Impostazioni",
@@ -712,7 +714,11 @@
       "saved": "Impostazioni di {name} salvate",
       "missingTitle": "Aspetta le sue impostazioni",
       "missingBody": "Compila {labels} per farla funzionare.",
-      "open": "Apri le impostazioni"
+      "open": "Apri le impostazioni",
+      "webhookInfo": "Incollalo nel servizio che la chiama. Chi ha questo indirizzo può farlo.",
+      "webhookCopy": "Copia l'indirizzo",
+      "webhookShow": "Mostra l'indirizzo",
+      "webhookHide": "Nascondi l'indirizzo"
     }
   }
 }

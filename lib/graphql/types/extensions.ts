@@ -113,6 +113,18 @@ const ExtensionSettingRef = builder
     }),
   });
 
+const ExtensionWebhookRef = builder
+  .objectRef<InstalledExtension["webhooks"][number]>("ExtensionWebhook")
+  .implement({
+    description:
+      "An address outside services call to reach the extension. Whoever has it can.",
+    fields: (t) => ({
+      id: t.exposeString("id"),
+      label: t.exposeString("label"),
+      url: t.exposeString("url"),
+    }),
+  });
+
 const ExtensionSettingInput = builder.inputType("ExtensionSettingInput", {
   fields: (t) => ({
     name: t.string({ required: true }),
@@ -162,6 +174,10 @@ const ExtensionRef = builder
       settings: t.field({
         type: [ExtensionSettingRef],
         resolve: (e) => e.settings,
+      }),
+      webhooks: t.field({
+        type: [ExtensionWebhookRef],
+        resolve: (e) => e.webhooks,
       }),
     }),
   });
