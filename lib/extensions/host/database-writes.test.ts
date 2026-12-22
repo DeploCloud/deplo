@@ -11,6 +11,7 @@ import { apps } from "../../db/schema/control-plane/apps";
 import { backupRuns, backups } from "../../db/schema/control-plane/backups";
 import { databases } from "../../db/schema/control-plane/databases";
 import { extensionDecisions } from "../../db/schema/control-plane/extensions";
+import { monitoringSettings } from "../../db/schema/control-plane/instance";
 import { notificationAlerts } from "../../db/schema/control-plane/notifications";
 import { seedRun, settleProvisioning } from "../../data/backup-test-helpers";
 import { seedServer } from "../../data/app-graph-test-helpers";
@@ -42,7 +43,6 @@ const WRITES = [
   "backups.delete",
   "notifications.manage",
   "registries.manage",
-  "secrets.reveal",
   "monitoring.manage",
 ];
 const VIEWER = "user_viewer";
@@ -393,12 +393,22 @@ test("registries.manage: added, listed without its password, deleted", async () 
   );
 });
 
-test("secrets.reveal and monitoring.manage are not supported yet", async () => {
-  for (const [action, input] of [
-    ["secrets.reveal", { appId: APP_A, key: "TOKEN" }],
-    ["monitoring.manage", { enabled: false }],
-  ] as const)
-    assert.equal((await call(action, input)).code, "UNAVAILABLE", action);
+test("monitoring.manage flips the instance's switch for whoever has the function, admin or not", async () => {
+  const run = (input: object) =>
+    call("monitoring.manage", input, { userId: VIEWER });
+  assert.deepEqual(await run({ op: "read" }), {
+    ok: true,
+    value: { saveMetrics: true },
+  });
+  assert.deepEqual(await run({ op: "switch", enabled: false }), {
+    ok: true,
+    value: { saveMetrics: false },
+  });
+  const rows = await db.select().from(monitoringSettings);
+  assert.deepEqual(
+    rows.map((r) => r.saveMetrics),
+    [false],
+  );
 });
 
 test("a person without the function's capability is FORBIDDEN, an input past the action's capability BAD_INPUT", async () => {

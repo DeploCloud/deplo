@@ -285,12 +285,10 @@ test("a list pages with limit and offset", async () => {
   assert.deepEqual(await page(5, 2), []);
 });
 
-test("a write is not supported yet, an undeclared one and an unknown name are the same no", async () => {
-  const write = await call("secrets.reveal", { appId: APP_A });
-  assert.deepEqual([write.ok, write.code], [false, "UNAVAILABLE"]);
-  assert.match(write.message!, /secrets\.reveal is not supported yet/);
+test("a declared name with no call is UNAVAILABLE, an undeclared one and an unknown name are the same no", async () => {
   const extra = await call("cron", {});
-  assert.equal(extra.code, "UNAVAILABLE");
+  assert.deepEqual([extra.ok, extra.code], [false, "UNAVAILABLE"]);
+  assert.match(extra.message!, /cron is not supported yet/);
   // A fetch reaches the Judge by its URL's host.
   const elsewhere = await call("net.fetch", { url: "https://evil.example/" });
   assert.equal(elsewhere.code, "FORBIDDEN");
@@ -313,7 +311,6 @@ test("a write is not supported yet, an undeclared one and an unknown name are th
     "apps.teleport",
     "cron",
     "net.fetch",
-    "secrets.reveal",
   ]);
 });
 

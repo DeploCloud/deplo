@@ -22,7 +22,6 @@ const SENTENCES = {
   basicAuth: ["apps.basic_auth.write"],
   envRead: ["apps.env.read"],
   envWrite: ["apps.env.write", "apps.env.delete"],
-  secretsReveal: ["secrets.reveal"],
   databasesRead: ["databases.list", "databases.read"],
   databasesCreate: ["databases.create"],
   databasesConfigure: ["databases.configure"],

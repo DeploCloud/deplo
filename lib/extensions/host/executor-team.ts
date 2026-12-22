@@ -1,9 +1,13 @@
 import "server-only";
 
-// Group 5 of the writes: what belongs to the team itself, its notification channels and registries.
+// Group 5 of the writes: the team's notification channels and registries, and the instance's metrics switch.
 import type { NotificationChannel, Registry } from "@deplocloud/sdk/manifest";
 
 import { DEFAULT_ALERTS } from "../../alerts";
+import {
+  getMonitoringSettings,
+  setSaveMetrics,
+} from "../../data/monitoring-settings";
 import {
   deleteNotificationChannel,
   listNotificationChannels,
@@ -41,7 +45,7 @@ const registry = (r: RegistryDTO): Registry => ({
 });
 
 export const TEAM_WRITES: WriteRunners<
-  "notifications.manage" | "registries.manage"
+  "notifications.manage" | "registries.manage" | "monitoring.manage"
 > = {
   "notifications.manage": async (i) => {
     if (i.op === "list") return (await listNotificationChannels()).map(channel);
@@ -72,5 +76,12 @@ export const TEAM_WRITES: WriteRunners<
     if (i.op === "add") await addRegistry(i);
     else await deleteRegistry(i.id);
     return null;
+  },
+  "monitoring.manage": async (i) => {
+    const { saveMetrics } =
+      i.op === "switch"
+        ? await setSaveMetrics(i.enabled)
+        : await getMonitoringSettings();
+    return { saveMetrics };
   },
 };

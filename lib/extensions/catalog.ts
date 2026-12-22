@@ -43,7 +43,6 @@ export const EXTENSION_ACTIONS = {
   "apps.env.read": action("manage_env", "resource"),
   "apps.env.write": action("manage_env", "resource"),
   "apps.env.delete": action("manage_env", "resource"),
-  "secrets.reveal": action("reveal_secrets", "resource"),
 
   "databases.list": action("view", "team"),
   "databases.read": action("view", "team"),

@@ -359,6 +359,15 @@ test("a cron creates a database and writes its backups", async () => {
   assert.equal((await db.select().from(backupRuns)).length, 0);
 });
 
+test("a cron reads and flips the metrics switch", async () => {
+  const run = (input: object) =>
+    value("monitoring.manage", { teamId: TEAM_A, ...input });
+  assert.deepEqual(await run({ op: "switch", enabled: false }), {
+    saveMetrics: false,
+  });
+  assert.deepEqual(await run({ op: "read" }), { saveMetrics: false });
+});
+
 test("without a team the call is BAD_INPUT, and another team's resource NOT_FOUND", async () => {
   for (const [action, input] of [
     ["folders.create", { name: "Nowhere" }],
