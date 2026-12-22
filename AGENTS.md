@@ -669,6 +669,11 @@ no URL prefix; copy lives in `lib/i18n/messages/<locale>/<area>.json`, and Engli
   **A docs page is wired into the UI in the same task, without asking.** Every relevant tooltip
   (`docs=` on `InfoTip` / `FieldLabel`) and description (an inline `<DocsLink>`) gets a "Learn
   more" to its section: a topic in `lib/docs.ts`, then `scripts/check-docs-links.mts` green.
+- **A new feature takes extensions into account.** Classify it in the same commit: a new Capability
+  gets an action in `lib/extensions/catalog.ts` or is never granted to an extension, a new alert
+  key gets its event (or `null`) in `EVENT_OF` (`lib/extensions/events.ts`), and a data action an
+  extension reaches works with nobody on the request (ADR-0053). The names live in
+  `@deplocloud/sdk` too, and the tests beside those two files fail on anything left out.
 - **Commits = Conventional Commits with a scope**: `type(scope): imperative lowercase summary`
   (`feat(apps): redeploy a stack from the app page`). **Title 50 characters or fewer, no trailing
   period.** Body only when the why does not fit the title, 2-3 lines at most.

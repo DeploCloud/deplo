@@ -33,6 +33,16 @@ test("no action carries a capability never granted to an extension", () => {
     );
 });
 
+test("every capability has an action for extensions or is never granted to one", () => {
+  const given = new Set<string>(entries.map(([, a]) => a.capability));
+  assert.deepEqual(
+    ALL_CAPABILITIES.filter(
+      (c) => !given.has(c) && !NEVER_GRANTED.includes(c as never),
+    ),
+    [],
+  );
+});
+
 test("only the instance power reaches the instance", () => {
   for (const [name, a] of entries)
     assert.equal(
