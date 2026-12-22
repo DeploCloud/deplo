@@ -191,5 +191,16 @@
     "created": "Benachrichtigungskanal {name} hinzugefügt",
     "updated": "Benachrichtigungskanal {name} aktualisiert",
     "deleted": "Benachrichtigungskanal {name} entfernt"
+  },
+  "extensions": {
+    "ui": "{action} ausgeführt",
+    "cron": "Cronjob {action} ausgeführt",
+    "event": "Ereignis {action} verarbeitet",
+    "webhook": "Webhook {action} verarbeitet",
+    "install": "Daten der Erweiterung {name} eingerichtet",
+    "update": "Daten der Erweiterung {name} für das Update geprüft",
+    "uninstall": "Daten der Erweiterung {name} entfernt",
+    "leftover": "Zurückgelassene Daten einer Erweiterung entfernt",
+    "deletedUser": "Gelöschter Benutzer"
   }
 }

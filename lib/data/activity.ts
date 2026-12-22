@@ -21,8 +21,8 @@ import {
   activities as activitiesTable,
   activityParams as activityParamsTable,
 } from "../db/schema/control-plane/activity";
-import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { databases as databasesTable } from "../db/schema/control-plane/databases";
+import { countRuns, listRunEntries } from "./activity-runs";
+import { pickedResources, inScopedApps } from "./activity-scope";
 import { assembleActivity, activityToRow } from "./infra-rows";
 import { authorOf, loadUserIdentities } from "./user-identity";
 import { getCurrentUser } from "../auth/current-user";
@@ -41,13 +41,11 @@ import {
   type ActivityParamRow,
 } from "./activity-params";
 import {
-  currentMemberScope,
   hasCapability,
   isInstanceAdmin,
   requireActiveTeamId,
 } from "../membership";
-import { appScopeWhere } from "./app-graph-load";
-import { currentIdentity, narrowedScope } from "../auth/request-context";
+import { currentIdentity } from "../auth/request-context";
 import { dispatchAlert } from "../notify/dispatch";
 import { notifyText } from "../notify/text";
 import type { Activity, ActivityType } from "../types/activity";
@@ -63,6 +61,12 @@ export interface ActivityFilter {
   from?: string;
   to?: string;
   resourceIds?: string[];
+  // Slugs, removed extensions included.
+  extensions?: string[];
+  // Only what happened with no team, for an instance admin.
+  instance?: boolean;
+  // Extension runs beside the log's own entries.
+  runs?: boolean;
   cursor?: { createdAt: string; seq: number };
 }
 
@@ -108,39 +112,17 @@ function activityFilterWhere(
   if (f.types?.length) out.push(inArray(activitiesTable.type, f.types));
   if (f.from) out.push(gte(activitiesTable.createdAt, f.from));
   if (f.to) out.push(lt(activitiesTable.createdAt, f.to));
-  if (f.resourceIds?.length)
+  if (f.extensions?.length)
+    out.push(inArray(activitiesTable.actorExtension, f.extensions));
+  if (f.resourceIds?.length) {
+    const picked = pickedResources(teamId, f.resourceIds);
     out.push(
       or(
-        inArray(
-          activitiesTable.appId,
-          getDb()
-            .select({ id: appsTable.id })
-            .from(appsTable)
-            .where(
-              and(
-                eq(appsTable.teamId, teamId),
-                or(
-                  inArray(appsTable.id, f.resourceIds),
-                  inArray(appsTable.folderId, f.resourceIds),
-                  inArray(appsTable.projectId, f.resourceIds),
-                )!,
-              ),
-            ),
-        ),
-        inArray(
-          activitiesTable.databaseId,
-          getDb()
-            .select({ id: databasesTable.id })
-            .from(databasesTable)
-            .where(
-              and(
-                eq(databasesTable.teamId, teamId),
-                inArray(databasesTable.id, f.resourceIds),
-              ),
-            ),
-        ),
+        inArray(activitiesTable.appId, picked.apps),
+        inArray(activitiesTable.databaseId, picked.databases),
       )!,
     );
+  }
   if (f.cursor)
     out.push(
       sql`(${activitiesTable.createdAt}, ${activitiesTable.seq}) < (${f.cursor.createdAt}::timestamptz, ${f.cursor.seq}::bigint)`,
@@ -153,13 +135,16 @@ async function queryActivity(
   filter: ActivityFilter,
 ): Promise<Activity[]> {
   const teamId = await requireActiveTeamId();
-  if (!(await hasCapability("view_activity"))) return [];
+  if (!(await mayRead(filter))) return [];
+  const runs = withRuns(filter)
+    ? await listRunEntries(teamId, limit, filter)
+    : [];
   const rows = await getDb()
     .select()
     .from(activitiesTable)
     .where(
       and(
-        await teamActivityWhere(teamId),
+        await teamActivityWhere(teamId, filter.instance),
         ...activityFilterWhere(teamId, filter),
         await scopedActivityWhere(),
       ),
@@ -170,7 +155,7 @@ async function queryActivity(
     loadUserIdentities(rows.map((r) => r.actorUserId)),
     loadActivityParams(rows.filter((r) => r.messageKey).map((r) => r.id)),
   ]);
-  return rows.map((row) => ({
+  const entries: Activity[] = rows.map((row) => ({
     ...assembleActivity(row),
     // What the platform did on its own was written as "Deplo": it reads as the instance's brand.
     ...(row.actorUserId == null && !row.actorProvider && row.actor === PRODUCT
@@ -179,6 +164,18 @@ async function queryActivity(
     params: decodeActivityParams(params.get(row.id) ?? []),
     actorUser: authorOf(row.actorUserId, authors),
   }));
+  if (runs.length === 0) return entries;
+  return [...entries, ...runs]
+    .sort(
+      (a, b) =>
+        Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.seq - a.seq,
+    )
+    .slice(0, limit);
+}
+
+async function mayRead(filter: ActivityFilter): Promise<boolean> {
+  if (!(await hasCapability("view_activity"))) return false;
+  return !filter.instance || (await isInstanceAdmin());
 }
 
 async function loadActivityParams(
@@ -202,11 +199,18 @@ async function loadActivityParams(
 export function localizeActivity(a: Activity, locale: Locale): Activity {
   const text =
     a.messageKey && localizeActivityText(locale, a.messageKey, a.params);
-  return text ? { ...a, ...text } : a;
+  const entry = text ? { ...a, ...text } : a;
+  return a.run && a.actorUserId && !a.actorUser
+    ? { ...entry, actor: translateActivity(locale, "extensions.deletedUser") }
+    : entry;
 }
 
 // An instance event (no team) shows in every team, to an instance admin only.
-async function teamActivityWhere(teamId: string): Promise<SQL> {
+async function teamActivityWhere(
+  teamId: string,
+  instance = false,
+): Promise<SQL> {
+  if (instance) return isNull(activitiesTable.teamId);
   const own = eq(activitiesTable.teamId, teamId);
   return (await isInstanceAdmin())
     ? or(own, isNull(activitiesTable.teamId))!
@@ -214,37 +218,17 @@ async function teamActivityWhere(teamId: string): Promise<SQL> {
 }
 
 async function scopedActivityWhere(): Promise<SQL | undefined> {
-  const roleScope = await currentMemberScope();
-  if (!narrowedScope() && !roleScope) return undefined;
-  const clauses = [appScopeWhere()].filter((c): c is SQL => c !== undefined);
-  if (roleScope) {
-    const alt: SQL[] = [];
-    if (roleScope.projectIds.length)
-      alt.push(inArray(appsTable.projectId, roleScope.projectIds));
-    if (roleScope.environmentIds.length)
-      alt.push(inArray(appsTable.environmentId, roleScope.environmentIds));
-    if (roleScope.folderIds.length)
-      alt.push(inArray(appsTable.folderId, roleScope.folderIds));
-    if (roleScope.appIds.length)
-      alt.push(inArray(appsTable.id, roleScope.appIds));
-    clauses.push(
-      alt.length === 0 ? sql`false` : alt.length === 1 ? alt[0] : or(...alt)!,
-    );
-  }
-  return inArray(
-    activitiesTable.appId,
-    getDb()
-      .select({ id: appsTable.id })
-      .from(appsTable)
-      .where(clauses.length === 1 ? clauses[0] : and(...clauses)),
-  );
+  return (await inScopedApps())?.(activitiesTable.appId);
 }
+
+const withRuns = (f: ActivityFilter): boolean =>
+  f.runs === true && (!f.types?.length || f.types.includes("extension"));
 
 export async function activityCountsByType(
   filter: ActivityFilter = {},
 ): Promise<{ type: ActivityType; count: number }[]> {
   const teamId = await requireActiveTeamId();
-  if (!(await hasCapability("view_activity"))) return [];
+  if (!(await mayRead(filter))) return [];
   const rows = await getDb()
     .select({
       type: activitiesTable.type,
@@ -253,23 +237,34 @@ export async function activityCountsByType(
     .from(activitiesTable)
     .where(
       and(
-        await teamActivityWhere(teamId),
+        await teamActivityWhere(teamId, filter.instance),
         ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
         await scopedActivityWhere(),
       ),
     )
     .groupBy(sql`1`)
     .orderBy(sql`2 desc, 1 asc`);
-  return rows.map((r) => ({ type: r.type as ActivityType, count: r.count }));
+  const out = rows.map((r) => ({
+    type: r.type as ActivityType,
+    count: r.count,
+  }));
+  if (!withRuns(filter)) return out;
+  const runs = await countRuns(teamId, { ...filter, cursor: undefined });
+  const count = runs.reduce((n, r) => n + r.count, 0);
+  return count > 0
+    ? [...out, { type: "extension" as const, count }].sort(
+        (a, b) => b.count - a.count || a.type.localeCompare(b.type),
+      )
+    : out;
 }
 
 export async function activityCountsByActor(
   filter: ActivityFilter = {},
 ): Promise<{ actorUserId: string; count: number }[]> {
   const teamId = await requireActiveTeamId();
-  if (!(await hasCapability("view_activity"))) return [];
+  if (!(await mayRead(filter))) return [];
   const actor = sql<string>`coalesce(${activitiesTable.actorUserId}, ${ACTOR_SYSTEM})`;
-  return getDb()
+  const rows = await getDb()
     .select({
       actorUserId: actor.as("actor_user_id"),
       count: sql<number>`count(*)::int`.as("count"),
@@ -277,13 +272,22 @@ export async function activityCountsByActor(
     .from(activitiesTable)
     .where(
       and(
-        await teamActivityWhere(teamId),
+        await teamActivityWhere(teamId, filter.instance),
         ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
         await scopedActivityWhere(),
       ),
     )
     .groupBy(sql`1`)
     .orderBy(sql`2 desc, 1 asc`);
+  if (!withRuns(filter)) return rows;
+  const byActor = new Map(rows.map((r) => [r.actorUserId, r.count]));
+  for (const r of await countRuns(teamId, { ...filter, cursor: undefined }))
+    byActor.set(r.actorUserId, (byActor.get(r.actorUserId) ?? 0) + r.count);
+  return [...byActor]
+    .map(([actorUserId, count]) => ({ actorUserId, count }))
+    .sort(
+      (a, b) => b.count - a.count || a.actorUserId.localeCompare(b.actorUserId),
+    );
 }
 
 export async function listActivityActors(): Promise<
@@ -298,6 +302,11 @@ export async function listActivityActors(): Promise<
     })
     .from(activitiesTable)
     .where(and(await teamActivityWhere(teamId), await scopedActivityWhere()));
+  for (const { actorUserId } of await countRuns(teamId, {}))
+    rows.push({
+      actorUserId: actorUserId === ACTOR_SYSTEM ? null : actorUserId,
+      actor: "Deleted user",
+    });
   const authors = await loadUserIdentities(rows.map((r) => r.actorUserId));
   const seen = new Set<string>();
   const out: { value: string; label: string; author: VarAuthor | null }[] = [];

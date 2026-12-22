@@ -249,7 +249,8 @@
       "instance": "Instanz-Einstellungen",
       "cleanup": "Docker-Aufräumen",
       "monitoring": "Monitoring",
-      "mcp": "MCP-Zugriff"
+      "mcp": "MCP-Zugriff",
+      "extension": "Erweiterungen"
     },
     "groups": {
       "apps": "Apps",
@@ -269,12 +270,27 @@
       "event": "Ereignis",
       "anyEvent": "Jedes Ereignis",
       "resource": "Ressource",
-      "anything": "Alles"
+      "anything": "Alles",
+      "extension": "Erweiterung",
+      "anyExtension": "Jede Erweiterung"
     },
     "clearFilters": "Filter zurücksetzen",
     "times": "{count, plural, one {# Mal} other {# Mal}}",
     "via": "über",
     "today": "Heute",
-    "yesterday": "Gestern"
+    "yesterday": "Gestern",
+    "instanceOnly": "Nur die Instanz",
+    "run": {
+      "show": "Was sie getan hat",
+      "none": "Sie wurde beendet, bevor sie {brand} um etwas gebeten hat.",
+      "allowed": "Erlaubt",
+      "denied": "Abgelehnt",
+      "failure": {
+        "crash": "Die Erweiterung ist abgestürzt.",
+        "timeout": "Die Ausführung dauerte zu lange und wurde beendet.",
+        "memory": "Die Ausführung hat zu viel Speicher verbraucht und wurde beendet.",
+        "exception": "Die Ausführung wurde mit einem Fehler beendet."
+      }
+    }
   }
 }

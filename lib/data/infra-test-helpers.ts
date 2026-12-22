@@ -113,7 +113,7 @@ export async function seedGithubInstallation(
 
 export async function seedActivity(
   db: TestDb,
-  opts: Partial<Activity> & { id: string; teamId: string },
+  opts: Partial<Activity> & { id: string; teamId: string | null },
 ): Promise<Omit<Activity, "seq">> {
   const a: Omit<Activity, "seq"> = {
     id: opts.id,

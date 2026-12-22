@@ -191,5 +191,16 @@
     "created": "Added notification channel {name}",
     "updated": "Updated notification channel {name}",
     "deleted": "Removed notification channel {name}"
+  },
+  "extensions": {
+    "ui": "Ran {action}",
+    "cron": "Ran the cron job {action}",
+    "event": "Reacted to {action}",
+    "webhook": "Answered the webhook {action}",
+    "install": "Set up the data of the {name} extension",
+    "update": "Checked the data of the {name} extension for its update",
+    "uninstall": "Removed the data of the {name} extension",
+    "leftover": "Removed data left by an extension",
+    "deletedUser": "Deleted user"
   }
 }

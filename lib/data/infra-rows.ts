@@ -235,7 +235,10 @@ export function activityToRow(a: Omit<Activity, "seq">): ActivityInsert {
     appId: a.appId,
     databaseId: a.databaseId,
     createdAt: a.createdAt,
-  } satisfies Record<keyof Omit<Activity, "seq">, unknown> as ActivityInsert;
+  } satisfies Record<
+    keyof Omit<Activity, "seq" | "run">,
+    unknown
+  > as ActivityInsert;
 }
 
 export function assembleActivity(row: ActivityRow): Activity {

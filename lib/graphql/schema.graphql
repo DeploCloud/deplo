@@ -57,10 +57,56 @@ type Activity {
   message: String
 
   """
+  Experimental: set on an `extension` entry, whose `id` reads its steps with `extensionRunSteps`.
+  """
+  run: ActivityRun
+
+  """
   Null for an instance event, which every team lists to an instance admin only.
   """
   teamId: ID
   type: ActivityType
+}
+
+"""Experimental: one run of an extension."""
+type ActivityRun {
+  """The extension's function or job that ran."""
+  action: String
+
+  """
+  What the extension said when it failed. Only for a run of this team, or an instance admin.
+  """
+  error: String
+  extensionName: String
+
+  """
+  Why the run stopped: `crash`, `timeout`, `memory` or `exception`. Null when it did not fail.
+  """
+  failure: String
+
+  """Null when the extension has no icon or is not active."""
+  iconUrl: String
+
+  """
+  `ui` (a person's click), `cron`, `event`, `webhook`, or `install` for what Deplo did to install, update or remove the extension.
+  """
+  trigger: String
+}
+
+"""
+Experimental: one thing an extension asked Deplo during a run, and the answer.
+"""
+type ActivityRunStep {
+  action: String
+  allowed: Boolean
+  createdAt: String
+  id: ID
+
+  """Why Deplo said no, in English."""
+  reason: String
+
+  """The id of what it asked about, when it named one."""
+  target: String
 }
 
 enum ActivityType {
@@ -72,6 +118,7 @@ enum ActivityType {
   deployment
   domain
   env
+  extension
   instance
   integration
   mcp
@@ -6225,9 +6272,19 @@ type Query {
     cursor: String
 
     """
+    Experimental: only what these extensions did, by slug. A removed one keeps its rows.
+    """
+    extensions: [String!]
+
+    """
     Only rows at or after this ISO 8601 date, like `2026-11-01` or `2026-11-01T09:00:00Z`.
     """
     from: String
+
+    """
+    Experimental: only what happened with no team. Empty for anyone but an instance admin.
+    """
+    instance: Boolean
 
     """Rows per page, 1 to 200. Default 20."""
     limit: Int
@@ -6575,6 +6632,17 @@ type Query {
   Experimental: The experimental features switch and the features it turns on.
   """
   experimentalFeatures: ExperimentalFeatures
+
+  """
+  Experimental: what an extension asked in one run, in order; only the steps in the active team.
+  """
+  extensionRunSteps(
+    """
+    The steps with no team instead. Empty for anyone but an instance admin.
+    """
+    instance: Boolean
+    runId: ID!
+  ): [ActivityRunStep!]
 
   """Experimental: The extensions installed on this instance, newest first."""
   extensions: [Extension!]
@@ -8197,7 +8265,7 @@ type ShellPulse {
   activeDeployments: Int
 
   """
-  Set when the team changed: "activity" (someone's action or a finished deploy), "backup" or "cron" (a run started or ended). Null when only the count moved.
+  Set when the team changed: "activity" (someone's action or a finished deploy), "backup" or "cron" (a run started or ended) or "extension" (an extension did something in it). Null when only the count moved.
   """
   changed: String
 

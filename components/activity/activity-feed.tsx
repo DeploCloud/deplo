@@ -22,6 +22,8 @@ const PAGE = /* GraphQL */ `
     $from: String
     $to: String
     $resourceIds: [ID!]
+    $extensions: [String!]
+    $instance: Boolean
   ) {
     activity(
       limit: $limit
@@ -31,12 +33,16 @@ const PAGE = /* GraphQL */ `
       from: $from
       to: $to
       resourceIds: $resourceIds
+      extensions: $extensions
+      instance: $instance
     ) {
       id
+      teamId
       type
       message
       mentionAt
       actor
+      actorUserId
       actorProvider
       actorExtension
       createdAt
@@ -49,6 +55,14 @@ const PAGE = /* GraphQL */ `
         username
         avatarColor
         avatarUrl
+      }
+      run {
+        trigger
+        action
+        extensionName
+        iconUrl
+        failure
+        error
       }
     }
   }

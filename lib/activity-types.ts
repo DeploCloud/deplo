@@ -11,6 +11,7 @@ import {
   HardDrive,
   KeyRound,
   Plug,
+  Puzzle,
   Rocket,
   Server,
   Settings,
@@ -87,6 +88,12 @@ export const ACTIVITY_TYPES: {
   { value: "cleanup", key: "cleanup", group: "platform", icon: Brush },
   { value: "monitoring", key: "monitoring", group: "platform", icon: Gauge },
   { value: "mcp", key: "mcp", group: "platform", icon: Bot },
+  {
+    value: "extension",
+    key: "extension",
+    group: "platform",
+    icon: Puzzle,
+  },
 ];
 
 export const ACTIVITY_ICON: Record<string, LucideIcon> = Object.fromEntries(

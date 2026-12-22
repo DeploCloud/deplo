@@ -249,7 +249,8 @@
       "instance": "Configuración de la instancia",
       "cleanup": "Limpieza de Docker",
       "monitoring": "Monitoreo",
-      "mcp": "Acceso MCP"
+      "mcp": "Acceso MCP",
+      "extension": "Extensiones"
     },
     "groups": {
       "apps": "Apps",
@@ -269,12 +270,27 @@
       "event": "Evento",
       "anyEvent": "Cualquier evento",
       "resource": "Recurso",
-      "anything": "Cualquier cosa"
+      "anything": "Cualquier cosa",
+      "extension": "Extensión",
+      "anyExtension": "Cualquier extensión"
     },
     "clearFilters": "Quitar filtros",
     "times": "{count, plural, one {# vez} other {# veces}}",
     "via": "a través de",
     "today": "Hoy",
-    "yesterday": "Ayer"
+    "yesterday": "Ayer",
+    "instanceOnly": "Solo la instancia",
+    "run": {
+      "show": "Qué hizo",
+      "none": "Se detuvo antes de pedirle algo a {brand}.",
+      "allowed": "Permitido",
+      "denied": "Denegado",
+      "failure": {
+        "crash": "La extensión falló de forma inesperada.",
+        "timeout": "La ejecución tardó demasiado y se detuvo.",
+        "memory": "La ejecución usó demasiada memoria y se detuvo.",
+        "exception": "La ejecución se detuvo con un error."
+      }
+    }
   }
 }

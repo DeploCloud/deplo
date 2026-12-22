@@ -3,7 +3,13 @@ import { GitProviderKindEnum } from "./enums";
 import { VarAuthorRef } from "./env";
 import { listActivity, localizeActivity } from "@/lib/data/activity";
 import { currentLocale } from "@/lib/i18n/request-locale";
-import type { Activity, ActivityType } from "@/lib/types/activity";
+import type {
+  Activity,
+  ActivityRun,
+  ActivityRunStep,
+  ActivityType,
+} from "@/lib/types/activity";
+import { listRunSteps } from "@/lib/data/activity-runs";
 
 const ActivityTypeEnum = builder.enumType("ActivityType", {
   values: [
@@ -25,8 +31,58 @@ const ActivityTypeEnum = builder.enumType("ActivityType", {
     "cleanup",
     "monitoring",
     "mcp",
+    "extension",
   ] as const,
 });
+
+const ActivityRunRef = builder.objectRef<ActivityRun>("ActivityRun").implement({
+  description: "Experimental: one run of an extension.",
+  fields: (t) => ({
+    trigger: t.exposeString("trigger", {
+      description:
+        "`ui` (a person's click), `cron`, `event`, `webhook`, or `install` for what Deplo did to install, update or remove the extension.",
+    }),
+    action: t.exposeString("action", {
+      description: "The extension's function or job that ran.",
+    }),
+    extensionName: t.exposeString("extensionName", { nullable: true }),
+    iconUrl: t.exposeString("iconUrl", {
+      nullable: true,
+      description: "Null when the extension has no icon or is not active.",
+    }),
+    failure: t.exposeString("failure", {
+      nullable: true,
+      description:
+        "Why the run stopped: `crash`, `timeout`, `memory` or `exception`. Null when it did not fail.",
+    }),
+    error: t.exposeString("error", {
+      nullable: true,
+      description:
+        "What the extension said when it failed. Only for a run of this team, or an instance admin.",
+    }),
+  }),
+});
+
+const ActivityRunStepRef = builder
+  .objectRef<ActivityRunStep>("ActivityRunStep")
+  .implement({
+    description:
+      "Experimental: one thing an extension asked Deplo during a run, and the answer.",
+    fields: (t) => ({
+      id: t.exposeID("id"),
+      action: t.exposeString("action"),
+      target: t.exposeString("target", {
+        nullable: true,
+        description: "The id of what it asked about, when it named one.",
+      }),
+      allowed: t.exposeBoolean("allowed"),
+      reason: t.exposeString("reason", {
+        nullable: true,
+        description: "Why Deplo said no, in English.",
+      }),
+      createdAt: t.exposeString("createdAt"),
+    }),
+  });
 
 const ActivityRef = builder.objectRef<Activity>("Activity").implement({
   description: "A single audit-log event in the active team's timeline.",
@@ -70,6 +126,13 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
     appId: t.exposeID("appId", { nullable: true }),
     databaseId: t.exposeID("databaseId", { nullable: true }),
     createdAt: t.exposeString("createdAt"),
+    run: t.field({
+      type: ActivityRunRef,
+      nullable: true,
+      description:
+        "Experimental: set on an `extension` entry, whose `id` reads its steps with `extensionRunSteps`.",
+      resolve: (a) => a.run ?? null,
+    }),
     cursor: t.string({ resolve: (a) => `${a.createdAt}|${a.seq}` }),
   }),
 });
@@ -117,6 +180,16 @@ builder.queryFields((t) => ({
         description:
           "Only rows about these apps or databases, or the apps in these folders or projects.",
       }),
+      extensions: t.arg.stringList({
+        required: false,
+        description:
+          "Experimental: only what these extensions did, by slug. A removed one keeps its rows.",
+      }),
+      instance: t.arg.boolean({
+        required: false,
+        description:
+          "Experimental: only what happened with no team. Empty for anyone but an instance admin.",
+      }),
     },
     resolve: async (_r, a) => {
       const rows = await listActivity(a.limit ?? undefined, {
@@ -125,10 +198,28 @@ builder.queryFields((t) => ({
         from: a.from ?? undefined,
         to: a.to ?? undefined,
         resourceIds: a.resourceIds?.map(String),
+        extensions: a.extensions ?? undefined,
+        instance: a.instance ?? undefined,
+        runs: true,
         cursor: parseCursor(a.cursor),
       });
       const locale = currentLocale();
       return rows.map((r) => localizeActivity(r, locale));
     },
+  }),
+  extensionRunSteps: t.field({
+    type: [ActivityRunStepRef],
+    authScopes: { capability: "view_activity" },
+    description:
+      "Experimental: what an extension asked in one run, in order; only the steps in the active team.",
+    args: {
+      runId: t.arg.id({ required: true }),
+      instance: t.arg.boolean({
+        required: false,
+        description:
+          "The steps with no team instead. Empty for anyone but an instance admin.",
+      }),
+    },
+    resolve: (_r, a) => listRunSteps(String(a.runId), a.instance ?? false),
   }),
 }));

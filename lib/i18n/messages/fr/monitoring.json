@@ -249,7 +249,8 @@
       "instance": "Paramètres de l'instance",
       "cleanup": "Nettoyage Docker",
       "monitoring": "Supervision",
-      "mcp": "Accès MCP"
+      "mcp": "Accès MCP",
+      "extension": "Extensions"
     },
     "groups": {
       "apps": "Apps",
@@ -269,12 +270,27 @@
       "event": "Événement",
       "anyEvent": "Tout événement",
       "resource": "Ressource",
-      "anything": "N'importe quoi"
+      "anything": "N'importe quoi",
+      "extension": "Extension",
+      "anyExtension": "Toute extension"
     },
     "clearFilters": "Effacer les filtres",
     "times": "{count, plural, one {# fois} other {# fois}}",
     "via": "via",
     "today": "Aujourd'hui",
-    "yesterday": "Hier"
+    "yesterday": "Hier",
+    "instanceOnly": "Instance seulement",
+    "run": {
+      "show": "Ce qu'elle a fait",
+      "none": "Elle s'est arrêtée avant de demander quoi que ce soit à {brand}.",
+      "allowed": "Autorisé",
+      "denied": "Refusé",
+      "failure": {
+        "crash": "L'extension a planté.",
+        "timeout": "L'exécution a duré trop longtemps et a été arrêtée.",
+        "memory": "L'exécution a utilisé trop de mémoire et a été arrêtée.",
+        "exception": "L'exécution s'est arrêtée sur une erreur."
+      }
+    }
   }
 }

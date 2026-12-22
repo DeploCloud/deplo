@@ -249,7 +249,8 @@
       "instance": "Impostazioni dell'istanza",
       "cleanup": "Pulizia di Docker",
       "monitoring": "Monitoraggio",
-      "mcp": "Accesso MCP"
+      "mcp": "Accesso MCP",
+      "extension": "Estensioni"
     },
     "groups": {
       "apps": "App",
@@ -269,12 +270,27 @@
       "event": "Evento",
       "anyEvent": "Qualsiasi evento",
       "resource": "Risorsa",
-      "anything": "Qualsiasi cosa"
+      "anything": "Qualsiasi cosa",
+      "extension": "Estensione",
+      "anyExtension": "Qualsiasi estensione"
     },
     "clearFilters": "Cancella filtri",
     "times": "{count, plural, one {# volta} other {# volte}}",
     "via": "tramite",
     "today": "Oggi",
-    "yesterday": "Ieri"
+    "yesterday": "Ieri",
+    "instanceOnly": "Solo l'istanza",
+    "run": {
+      "show": "Cosa ha fatto",
+      "none": "Si è fermata prima di chiedere qualcosa a {brand}.",
+      "allowed": "Consentito",
+      "denied": "Negato",
+      "failure": {
+        "crash": "L'estensione è andata in crash.",
+        "timeout": "L'esecuzione è durata troppo ed è stata fermata.",
+        "memory": "L'esecuzione ha usato troppa memoria ed è stata fermata.",
+        "exception": "L'esecuzione si è fermata con un errore."
+      }
+    }
   }
 }

@@ -23,7 +23,8 @@ export type ActivityType =
   | "cron"
   | "cleanup"
   | "monitoring"
-  | "mcp";
+  | "mcp"
+  | "extension";
 
 export type ActivityParamValue =
   | string
@@ -51,5 +52,26 @@ export interface Activity {
   actorExtension: string | null;
   appId: ID | null;
   databaseId: ID | null;
+  createdAt: string;
+  // Set on an "extension" entry: one run, whose steps are read on their own.
+  run?: ActivityRun;
+}
+
+export interface ActivityRun {
+  trigger: string;
+  action: string;
+  // Null on leftover data no installation is on record for.
+  extensionName: string | null;
+  iconUrl: string | null;
+  failure: string | null;
+  error: string | null;
+}
+
+export interface ActivityRunStep {
+  id: ID;
+  action: string;
+  target: string | null;
+  allowed: boolean;
+  reason: string | null;
   createdAt: string;
 }

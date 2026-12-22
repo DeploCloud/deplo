@@ -66,11 +66,14 @@ test("foldRuns folds a consecutive run by one person into one entry", () => {
   ]);
   assert.equal(runs.length, 1);
   assert.equal(runs[0]!.item.id, "a", "the newest row leads");
-  assert.deepEqual(runs[0]!.times, [
-    "2026-08-26T16:00:00.000Z",
-    "2026-08-26T15:00:00.000Z",
-    "2026-08-26T14:00:00.000Z",
-  ]);
+  assert.deepEqual(
+    runs[0]!.items.map((i) => i.createdAt),
+    [
+      "2026-08-26T16:00:00.000Z",
+      "2026-08-26T15:00:00.000Z",
+      "2026-08-26T14:00:00.000Z",
+    ],
+  );
 });
 
 test("foldRuns keeps a different person, message, app or database apart", () => {
@@ -101,7 +104,7 @@ test("foldRuns keeps two databases apart under one message", () => {
     dbRow("c", "db_2"),
   ]);
   assert.deepEqual(
-    runs.map((r) => [r.item.id, r.times.length]),
+    runs.map((r) => [r.item.id, r.items.length]),
     [
       ["a", 1],
       ["b", 2],
@@ -116,7 +119,7 @@ test("foldRuns only folds NEIGHBOURS, so the trail keeps its order", () => {
     row({ id: "c" }),
   ]);
   assert.deepEqual(
-    runs.map((r) => [r.item.id, r.times.length]),
+    runs.map((r) => [r.item.id, r.items.length]),
     [
       ["a", 1],
       ["b", 1],
@@ -172,7 +175,7 @@ test("the Activity page puts the time beside the name, not at the far edge", () 
   assert.match(html, /max-w-lg text-balance/, "a long message wraps evenly");
 });
 
-function headerClass(item: ActivityItem, repeats?: string[]): string {
+function headerClass(item: ActivityItem, repeats?: ActivityItem[]): string {
   const html = renderToStaticMarkup(
     withIntl(createElement(ActivityRow, { item, repeats })),
   );
@@ -182,8 +185,8 @@ function headerClass(item: ActivityItem, repeats?: string[]): string {
 test("the header line is the same height folded, unfolded or alone", () => {
   const one = headerClass(row({ id: "a" }));
   const run = headerClass(row({ id: "b" }), [
-    "2026-08-26T14:32:11.000Z",
-    "2026-08-26T14:30:00.000Z",
+    row({ id: "b" }),
+    row({ id: "c", createdAt: "2026-08-26T14:30:00.000Z" }),
   ]);
   for (const cls of [one, run]) {
     assert.match(cls, /(^|\s)min-h-8(\s|$)/, `no marker height in "${cls}"`);
@@ -217,4 +220,43 @@ test("the compact row keeps a long message to six lines, with the whole of it on
     withIntl(createElement(ActivityRow, { item, size: "lg" })),
   );
   assert.doesNotMatch(full, /line-clamp/, "the Activity page shows it all");
+});
+
+const run = (over: Partial<NonNullable<ActivityItem["run"]>> = {}) => ({
+  trigger: "cron",
+  action: "check",
+  extensionName: "Uptime",
+  iconUrl: null,
+  failure: null,
+  error: null,
+  ...over,
+});
+const ran = (over: Partial<ActivityItem> & { id: string }) =>
+  row({
+    type: "extension",
+    message: "Ran the cron job check",
+    actor: "Uptime",
+    actorExtension: "uptime",
+    appId: null,
+    teamId: "team_a",
+    run: run(),
+    ...over,
+  });
+const render = (item: ActivityItem) =>
+  renderToStaticMarkup(withIntl(createElement(ActivityRow, { item })));
+
+test("an extension's run names it once alone, and beside the person who clicked", () => {
+  assert.doesNotMatch(render(ran({ id: "a" })), /via/);
+  const click = render(ran({ id: "b", actor: "Ada", actorUserId: "usr_ada" }));
+  assert.match(click, /Ada.*via.*Uptime/);
+});
+
+test("a failed run says why, apart from the ones that worked", () => {
+  const failed = ran({
+    id: "b",
+    run: run({ failure: "timeout", error: "check: no answer" }),
+  });
+  assert.match(render(failed), /took too long.*check: no answer/);
+  assert.equal(foldRuns([ran({ id: "a" }), failed]).length, 2);
+  assert.equal(foldRuns([ran({ id: "a" }), ran({ id: "c" })]).length, 1);
 });

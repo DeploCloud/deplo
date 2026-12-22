@@ -30,7 +30,7 @@ const ShellPulseRef = builder.objectRef<ShellPulse>("ShellPulse").implement({
     changed: t.exposeString("changed", {
       nullable: true,
       description:
-        'Set when the team changed: "activity" (someone\'s action or a finished deploy), "backup" or "cron" (a run started or ended). Null when only the count moved.',
+        'Set when the team changed: "activity" (someone\'s action or a finished deploy), "backup" or "cron" (a run started or ended) or "extension" (an extension did something in it). Null when only the count moved.',
     }),
     changedBy: t.exposeString("changedBy", {
       nullable: true,
@@ -102,7 +102,12 @@ export function activeDeploymentsStream(
   });
 }
 
-const CHANGE_KINDS: readonly TeamChangeKind[] = ["activity", "backup", "cron"];
+const CHANGE_KINDS: readonly TeamChangeKind[] = [
+  "activity",
+  "backup",
+  "cron",
+  "extension",
+];
 
 async function* tagged<T>(source: AsyncIterable<string>, tag: T) {
   for await (const payload of source) yield { tag, payload };

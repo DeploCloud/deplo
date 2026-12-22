@@ -191,5 +191,16 @@
     "created": "Canale di notifica {name} aggiunto",
     "updated": "Canale di notifica {name} aggiornato",
     "deleted": "Canale di notifica {name} rimosso"
+  },
+  "extensions": {
+    "ui": "Eseguita {action}",
+    "cron": "Eseguito il cron job {action}",
+    "event": "Gestito l'evento {action}",
+    "webhook": "Gestito il webhook {action}",
+    "install": "Preparati i dati dell'estensione {name}",
+    "update": "Controllati i dati dell'estensione {name} per l'aggiornamento",
+    "uninstall": "Rimossi i dati dell'estensione {name}",
+    "leftover": "Rimossi i dati lasciati da un'estensione",
+    "deletedUser": "Utente eliminato"
   }
 }

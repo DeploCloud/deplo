@@ -11,9 +11,11 @@ import { recordActivity } from "../data/activity";
 import { experimentalFeaturesOn } from "../data/experimental-features/settings";
 import { getDb, type DbTx } from "../db/client";
 import {
+  extensionDecisions,
   extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
+import { publishTeamChanged } from "../graphql/pubsub";
 import { activityText } from "../i18n/activity-text";
 import { nowIso } from "../ids";
 import { isPaused, recordFailure, recordSuccess } from "./breaker";
@@ -107,6 +109,12 @@ export async function runWorker(
       .set({ finishedAt: nowIso() })
       .where(eq(extensionRuns.id, run.id));
   }
+  const touched = await getDb()
+    .selectDistinct({ teamId: extensionDecisions.teamId })
+    .from(extensionDecisions)
+    .where(eq(extensionDecisions.runId, run.id));
+  for (const { teamId } of touched)
+    if (teamId) publishTeamChanged(teamId, "extension", run.userId);
   if (outcome.ok) await recordSuccess(installationId);
   else if (outcome.failure) {
     await getDb()

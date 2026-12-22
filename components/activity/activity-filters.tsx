@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
-import { Boxes, UserRound, Zap } from "lucide-react";
+import { Boxes, Puzzle, Settings, UserRound, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,8 @@ export function ActivityFilters({
   folders,
   projects,
   databases,
+  extensions,
+  instanceFilter = false,
   actorCounts,
   typeCounts,
   layout = "bar",
@@ -54,6 +56,9 @@ export function ActivityFilters({
   folders?: ResourceOption[];
   projects?: ResourceOption[];
   databases?: DatabaseResourceOption[];
+  // The extensions Activity holds something of; none hides their event too.
+  extensions?: { slug: string; name: string }[];
+  instanceFilter?: boolean;
   actorCounts?: Record<string, number>;
   typeCounts?: Record<string, number>;
   layout?: "bar" | "rail";
@@ -63,7 +68,9 @@ export function ActivityFilters({
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
 
-  const eventOptions: FacetOption[] = ACTIVITY_TYPES.map((type) => ({
+  const eventOptions: FacetOption[] = ACTIVITY_TYPES.filter(
+    (type) => type.value !== "extension" || extensions?.length,
+  ).map((type) => ({
     value: type.value,
     label: t(`types.${type.key}`),
     hint: type.hint,
@@ -105,6 +112,88 @@ export function ActivityFilters({
   }
 
   const on = hasActivityFilters(params);
+  const facets = (
+    <>
+      {actors && (
+        <div className="flex min-w-0 flex-1">
+          <FacetCombobox
+            facet={facet(
+              "actor",
+              t("facets.user"),
+              t("facets.anyone"),
+              UserRound,
+              actors,
+            )}
+            counts={actorCounts}
+            values={params.actorUserIds}
+            onChange={(actorUserIds) => go({ actorUserIds })}
+          />
+        </div>
+      )}
+      <DateRangeFilter params={params} onChange={go} />
+      <div className="flex min-w-0 flex-1">
+        <FacetCombobox
+          facet={facet(
+            "event",
+            t("facets.event"),
+            t("facets.anyEvent"),
+            Zap,
+            eventOptions,
+          )}
+          counts={typeCounts}
+          values={params.types}
+          onChange={(types) => go({ types: types as ActivityType[] })}
+        />
+      </div>
+      {resources.length > 0 && (
+        <div className="flex min-w-0 flex-1">
+          <FacetCombobox
+            facet={facet(
+              "resource",
+              t("facets.resource"),
+              t("facets.anything"),
+              Boxes,
+              resources,
+            )}
+            values={params.resourceIds}
+            onChange={(resourceIds) => go({ resourceIds })}
+          />
+        </div>
+      )}
+      {extensions && extensions.length > 0 && (
+        <div className="flex min-w-0 flex-1">
+          <FacetCombobox
+            facet={facet(
+              "extension",
+              t("facets.extension"),
+              t("facets.anyExtension"),
+              Puzzle,
+              extensions.map((e) => ({ value: e.slug, label: e.name })),
+            )}
+            values={params.extensions}
+            onChange={(picked) => go({ extensions: picked })}
+          />
+        </div>
+      )}
+      {instanceFilter && (
+        <button
+          type="button"
+          aria-pressed={params.instance}
+          onClick={() => go({ instance: !params.instance })}
+          className={cn(
+            "flex h-9 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-transparent bg-field px-3 text-sm transition-colors max-md:h-11 max-md:text-[15px]",
+            "focus:ring-2 focus:ring-ring focus:ring-offset-1 focus:ring-offset-background focus:outline-none",
+            params.instance
+              ? "border-primary/60 bg-primary-wash text-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <Settings className="size-3.5 shrink-0" />
+          <span className="truncate">{t("instanceOnly")}</span>
+        </button>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -121,104 +210,16 @@ export function ActivityFilters({
           Number(params.actorUserIds.length > 0) +
           Number(params.types.length > 0) +
           Number(params.resourceIds.length > 0) +
+          Number(params.extensions.length > 0) +
+          Number(params.instance) +
           Number(params.range !== "" || params.from !== "" || params.to !== "")
         }
         onClear={() => router.replace(base)}
       >
-        {actors && (
-          <div className="flex min-w-0 flex-1">
-            <FacetCombobox
-              facet={facet(
-                "actor",
-                t("facets.user"),
-                t("facets.anyone"),
-                UserRound,
-                actors,
-              )}
-              counts={actorCounts}
-              values={params.actorUserIds}
-              onChange={(actorUserIds) => go({ actorUserIds })}
-            />
-          </div>
-        )}
-        <DateRangeFilter params={params} onChange={go} />
-        <div className="flex min-w-0 flex-1">
-          <FacetCombobox
-            facet={facet(
-              "event",
-              t("facets.event"),
-              t("facets.anyEvent"),
-              Zap,
-              eventOptions,
-            )}
-            counts={typeCounts}
-            values={params.types}
-            onChange={(types) => go({ types: types as ActivityType[] })}
-          />
-        </div>
-        {resources.length > 0 && (
-          <div className="flex min-w-0 flex-1">
-            <FacetCombobox
-              facet={facet(
-                "resource",
-                t("facets.resource"),
-                t("facets.anything"),
-                Boxes,
-                resources,
-              )}
-              values={params.resourceIds}
-              onChange={(resourceIds) => go({ resourceIds })}
-            />
-          </div>
-        )}
+        {facets}
       </FilterSheet>
       <div className="contents max-md:hidden">
-        {actors && (
-          <div className="flex min-w-0 flex-1">
-            <FacetCombobox
-              facet={facet(
-                "actor",
-                t("facets.user"),
-                t("facets.anyone"),
-                UserRound,
-                actors,
-              )}
-              counts={actorCounts}
-              values={params.actorUserIds}
-              onChange={(actorUserIds) => go({ actorUserIds })}
-            />
-          </div>
-        )}
-        <DateRangeFilter params={params} onChange={go} />
-        <div className="flex min-w-0 flex-1">
-          <FacetCombobox
-            facet={facet(
-              "event",
-              t("facets.event"),
-              t("facets.anyEvent"),
-              Zap,
-              eventOptions,
-            )}
-            counts={typeCounts}
-            values={params.types}
-            onChange={(types) => go({ types: types as ActivityType[] })}
-          />
-        </div>
-        {resources.length > 0 && (
-          <div className="flex min-w-0 flex-1">
-            <FacetCombobox
-              facet={facet(
-                "resource",
-                t("facets.resource"),
-                t("facets.anything"),
-                Boxes,
-                resources,
-              )}
-              values={params.resourceIds}
-              onChange={(resourceIds) => go({ resourceIds })}
-            />
-          </div>
-        )}
+        {facets}
         {on && (
           <Button
             variant="ghost"

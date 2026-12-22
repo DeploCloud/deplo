@@ -76,6 +76,8 @@ test("a person's own page ignores an actor picked in the URL", () => {
       actorUserIds: ["usr_ada"],
       types: ["deployment"],
       resourceIds: ["prj_1"],
+      extensions: [],
+      runs: true,
       from: "2026-08-24T00:00:00.000Z",
     },
   );
@@ -89,6 +91,8 @@ test("a resource's own tab ignores a resource picked in the URL", () => {
       actorUserIds: ["usr_ada"],
       types: [],
       resourceIds: ["prj_1"],
+      extensions: [],
+      runs: true,
       from: undefined,
       to: undefined,
     },

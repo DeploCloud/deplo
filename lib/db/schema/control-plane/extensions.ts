@@ -57,6 +57,7 @@ export const extensionRuns = pgTable(
   "extension_runs",
   {
     id: text("id").primaryKey(),
+    seq: bigint("seq", { mode: "number" }).generatedAlwaysAsIdentity(),
     // NULL only for Deplo dropping data no installation is on record for.
     installationId: text("installation_id").references(
       () => extensionInstallations.id,
@@ -78,6 +79,7 @@ export const extensionRuns = pgTable(
       t.installationId,
       t.startedAt.desc(),
     ),
+    index("extension_runs_started_idx").on(t.startedAt),
     check(
       "extension_runs_trigger_check",
       sql`${t.trigger} IN ('ui', 'cron', 'event', 'webhook', 'install')`,

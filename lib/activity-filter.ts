@@ -23,6 +23,8 @@ export interface ActivityParams {
   actorUserIds: string[];
   types: ActivityType[];
   resourceIds: string[];
+  extensions: string[];
+  instance: boolean;
   range: string;
   from: string;
   to: string;
@@ -32,6 +34,8 @@ export const EMPTY_ACTIVITY_PARAMS: ActivityParams = {
   actorUserIds: [],
   types: [],
   resourceIds: [],
+  extensions: [],
+  instance: false,
   range: "",
   from: "",
   to: "",
@@ -42,6 +46,8 @@ export function hasActivityFilters(p: ActivityParams): boolean {
     p.actorUserIds.length > 0 ||
     p.types.length > 0 ||
     p.resourceIds.length > 0 ||
+    p.extensions.length > 0 ||
+    p.instance ||
     p.range !== "" ||
     p.from !== "" ||
     p.to !== ""
@@ -71,6 +77,8 @@ export function parseActivityParams(
     actorUserIds: list(sp.actor),
     types: list(sp.event) as ActivityType[],
     resourceIds: list(sp.resource),
+    extensions: list(sp.extension),
+    instance: one(sp.instance) === "1",
     range: ACTIVITY_RANGES.some((r) => r.value === range) ? range : "",
     from: ISO_DAY.test(from) ? from : "",
     to: ISO_DAY.test(to) ? to : "",
@@ -82,6 +90,8 @@ export function activityHref(p: ActivityParams, base = "/activity"): string {
   if (p.actorUserIds.length) q.set("actor", p.actorUserIds.join(","));
   if (p.types.length) q.set("event", p.types.join(","));
   if (p.resourceIds.length) q.set("resource", p.resourceIds.join(","));
+  if (p.extensions.length) q.set("extension", p.extensions.join(","));
+  if (p.instance) q.set("instance", "1");
   if (p.range) q.set("range", p.range);
   else {
     if (p.from) q.set("from", p.from);
@@ -131,6 +141,8 @@ export function scopedActivityFilter(
   actorUserIds: string[];
   types: ActivityType[];
   resourceIds: string[];
+  extensions: string[];
+  runs: true;
   from?: string;
   to?: string;
 } {
@@ -138,6 +150,8 @@ export function scopedActivityFilter(
     actorUserIds: scope.kind === "actor" ? [scope.userId] : p.actorUserIds,
     types: p.types,
     resourceIds: scope.kind === "resource" ? [scope.resourceId] : p.resourceIds,
+    extensions: p.extensions,
+    runs: true,
     ...activityWindow(p, now),
   };
 }

@@ -11,11 +11,13 @@ import { DatabaseLogo } from "@/components/storage/database-logo";
 import { ACTIVITY_ICON, UNKNOWN_ACTIVITY_ICON } from "@/lib/activity-types";
 import type { ActivityWords } from "@/lib/activity-filter";
 import { cn, gitProfileUrl } from "@/lib/utils";
-import type { Activity, ActivityType } from "@/lib/types/activity";
+import type { Activity, ActivityRun, ActivityType } from "@/lib/types/activity";
 import type { DatabaseType } from "@/lib/types/database";
 import type { VarAuthor } from "@/lib/types/identity";
 import { useFormats, type Formatter } from "@/lib/i18n/format";
 import { Details, DetailsChevron } from "@/components/motion/details";
+import { ExtensionIcon } from "@/components/layout/extension-pages";
+import { RunDetails } from "./activity-run";
 
 export interface ActivityItem {
   id: string;
@@ -23,12 +25,16 @@ export interface ActivityItem {
   message: string;
   mentionAt?: number | null;
   actor: string;
+  actorUserId?: string | null;
   actorUser: VarAuthor | null;
   actorProvider: string | null;
   actorExtension?: string | null;
   createdAt: string;
   appId: string | null;
   databaseId: string | null;
+  // Null on what happened with no team: a run's steps are then the ones with none.
+  teamId?: string | null;
+  run?: ActivityRun | null;
   cursor: string;
 }
 
@@ -70,12 +76,15 @@ export function toActivityItem(a: Activity): ActivityItem {
     message: a.message,
     mentionAt: a.mentionAt,
     actor: a.actor,
+    actorUserId: a.actorUserId,
     actorUser: a.actorUser,
     actorProvider: a.actorProvider,
     actorExtension: a.actorExtension,
     createdAt: a.createdAt,
     appId: a.appId,
     databaseId: a.databaseId,
+    teamId: a.teamId,
+    run: a.run,
     cursor: `${a.createdAt}|${a.seq}`,
   };
 }
@@ -224,6 +233,7 @@ function ActivityMarker({
       />
     );
   const Icon = ACTIVITY_ICON[item.type] ?? UNKNOWN_ACTIVITY_ICON;
+  const glyph = size === "lg" ? "size-4" : "size-3";
   return (
     <span
       className={cn(
@@ -232,7 +242,11 @@ function ActivityMarker({
         box,
       )}
     >
-      <Icon className={size === "lg" ? "size-4" : "size-3"} />
+      {item.run ? (
+        <ExtensionIcon url={item.run.iconUrl} className={glyph} />
+      ) : (
+        <Icon className={glyph} />
+      )}
     </span>
   );
 }
@@ -248,7 +262,7 @@ export function ActivityRow({
   loading = false,
 }: {
   item: ActivityItem;
-  repeats?: string[];
+  repeats?: ActivityItem[];
   size?: "md" | "lg";
   showActor?: boolean;
   showMark?: boolean;
@@ -259,8 +273,8 @@ export function ActivityRow({
   const t = useTranslations("monitoring.activity");
   const f = useFormats();
   const format = useFormatter();
-  const times = repeats ?? [item.createdAt];
-  const many = times.length > 1;
+  const entries = repeats ?? [item];
+  const many = entries.length > 1;
   const sentence = messageWithLink(item, appLinks, databaseLinks, showMark);
   // The full page sits under a day heading, so the time alone dates a row.
   const full = size === "lg";
@@ -273,7 +287,19 @@ export function ActivityRow({
     size === "lg" ? "min-h-8" : "min-h-6",
   );
   // An extension with nobody behind it is the actor itself: "via" would say its name twice.
-  const alone = !item.actorUser && item.actorExtension === item.actor;
+  const alone = item.run
+    ? !item.actorUserId
+    : !item.actorUser && item.actorExtension === item.actor;
+  const runDetails = (entry: ActivityItem) =>
+    entry.run && (
+      <RunDetails
+        runId={entry.id}
+        run={entry.run}
+        instance={entry.teamId === null}
+        appLinks={appLinks}
+        databaseLinks={databaseLinks}
+      />
+    );
   const header = (
     <>
       {showActor &&
@@ -287,7 +313,7 @@ export function ActivityRow({
           />
         ) : (
           <span className="font-medium text-foreground">
-            {alone && (
+            {alone && !item.run && (
               <Puzzle
                 aria-hidden
                 className="me-1 inline size-3.5 align-[-0.125em] text-muted-foreground"
@@ -300,11 +326,11 @@ export function ActivityRow({
         <span className={cn(meta, "whitespace-nowrap")}>
           {t("via")}{" "}
           <span className="font-medium">
-            <Puzzle
-              aria-hidden
-              className="me-1 inline size-3.5 align-[-0.125em]"
+            <ExtensionIcon
+              url={item.run?.iconUrl ?? null}
+              className="me-1 inline-block size-3.5 align-[-0.125em]"
             />
-            {item.actorExtension}
+            {item.run?.extensionName ?? item.actorExtension}
           </span>
         </span>
       )}
@@ -320,7 +346,7 @@ export function ActivityRow({
         <Bone loading={loading}>
           ·{" "}
           {many
-            ? t("times", { count: times.length })
+            ? t("times", { count: entries.length })
             : full
               ? clock(item.createdAt)
               : stamp(format, item.createdAt)}
@@ -349,24 +375,33 @@ export function ActivityRow({
               <DetailsChevron className="size-3.5 self-center text-muted-foreground" />
             </summary>
             <ul className="mt-1 space-y-1">
-              {times.map((t, i) => (
+              {entries.map((entry) => (
                 <li
-                  key={`${t}-${i}`}
+                  key={entry.id}
                   className={cn(
                     "flex items-baseline gap-3 text-sm text-muted-foreground",
                     !full && "justify-between",
                   )}
                 >
                   {full && (
-                    <time dateTime={t} className="shrink-0 tabular-nums">
-                      {clock(t)}
+                    <time
+                      dateTime={entry.createdAt}
+                      className="shrink-0 tabular-nums"
+                    >
+                      {clock(entry.createdAt)}
                     </time>
                   )}
-                  <span className={cn("min-w-0", clamp)} title={fullText}>
+                  <div
+                    className={cn("min-w-0", entry.run ? "flex-1" : clamp)}
+                    title={fullText}
+                  >
                     {sentence}
-                  </span>
+                    {runDetails(entry)}
+                  </div>
                   {!full && (
-                    <span className="shrink-0 text-xs">{stamp(format, t)}</span>
+                    <span className="shrink-0 text-xs">
+                      {stamp(format, entry.createdAt)}
+                    </span>
                   )}
                 </li>
               ))}
@@ -381,6 +416,7 @@ export function ActivityRow({
             >
               <Bone loading={loading}>{sentence}</Bone>
             </p>
+            {runDetails(item)}
           </>
         )}
       </div>
@@ -390,8 +426,8 @@ export function ActivityRow({
 
 export function foldRuns(
   items: ActivityItem[],
-): { item: ActivityItem; times: string[] }[] {
-  const runs: { item: ActivityItem; times: string[] }[] = [];
+): { item: ActivityItem; items: ActivityItem[] }[] {
+  const runs: { item: ActivityItem; items: ActivityItem[] }[] = [];
   for (const item of items) {
     const last = runs[runs.length - 1];
     if (
@@ -400,10 +436,12 @@ export function foldRuns(
       last.item.message === item.message &&
       last.item.appId === item.appId &&
       last.item.databaseId === item.databaseId &&
+      last.item.run?.failure === item.run?.failure &&
+      last.item.run?.extensionName === item.run?.extensionName &&
       dayKey(last.item.createdAt) === dayKey(item.createdAt)
     )
-      last.times.push(item.createdAt);
-    else runs.push({ item, times: [item.createdAt] });
+      last.items.push(item);
+    else runs.push({ item, items: [item] });
   }
   return runs;
 }
@@ -476,7 +514,7 @@ export function ActivityTimeline({
       <ActivityRow
         key={run.item.id}
         item={run.item}
-        repeats={run.times}
+        repeats={run.items}
         size={size}
         showActor={showActor}
         showMark={showMark}

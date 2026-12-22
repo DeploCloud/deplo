@@ -8,10 +8,12 @@ import {
   listActivityActors,
   localizeActivity,
 } from "@/lib/data/activity";
+import { listActivityExtensions } from "@/lib/data/activity-runs";
 import { listApps } from "@/lib/data/apps/listing";
 import { listDatabases } from "@/lib/data/databases/rows";
 import { listFolders } from "@/lib/data/folders";
 import { listProjects } from "@/lib/data/projects/read";
+import { LivePulse } from "@/components/layout/team-pulse";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ActivityFilters } from "@/components/activity/activity-filters";
 import { ActivityFeed } from "@/components/activity/activity-feed";
@@ -34,7 +36,7 @@ import {
   hasActivityFilters,
   parseActivityParams,
 } from "@/lib/activity-filter";
-import { reachesWholeTeam } from "@/lib/membership";
+import { isInstanceAdmin, reachesWholeTeam } from "@/lib/membership";
 import type { FacetOption } from "@/components/env/env-filters/types";
 import { ActivityNoMatchArt, ActivityNoneArt } from "@/components/art/team";
 
@@ -54,6 +56,9 @@ export default async function ActivityPage(
     actorUserIds: params.actorUserIds,
     types: params.types,
     resourceIds: params.resourceIds,
+    extensions: params.extensions,
+    instance: params.instance,
+    runs: true,
     ...activityWindow(params),
   };
   const counted = { ...filter, ...activityCountWindow(params) };
@@ -67,6 +72,8 @@ export default async function ActivityPage(
     teamWide,
     typeCounts,
     actorCounts,
+    extensions,
+    instanceFilter,
   ] = await Promise.all([
     listActivity(ACTIVITY_PAGE_SIZE, filter),
     listActivityActors(),
@@ -76,6 +83,8 @@ export default async function ActivityPage(
     reachesWholeTeam(),
     activityCountsByType({ ...counted, types: [] }),
     activityCountsByActor({ ...counted, actorUserIds: [] }),
+    listActivityExtensions(),
+    isInstanceAdmin(),
   ]);
   const databases = teamWide
     ? withLogoSrc("database", await listDatabases())
@@ -96,6 +105,8 @@ export default async function ActivityPage(
       folders={folders}
       projects={projects}
       databases={databases}
+      extensions={extensions}
+      instanceFilter={instanceFilter}
       actorCounts={zeroed(
         actors.map((a) => a.value),
         byActor,
@@ -111,6 +122,7 @@ export default async function ActivityPage(
   if (activities.length === 0)
     return (
       <>
+        <LivePulse kind="extension" />
         {filtered && filters("bar")}
         <EmptyState
           graphic={filtered ? <ActivityNoMatchArt /> : <ActivityNoneArt />}
@@ -147,6 +159,7 @@ export default async function ActivityPage(
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+      <LivePulse kind="extension" />
       <aside className="h-fit space-y-4 sm:sticky sm:top-14 sm:z-20 lg:top-20 lg:col-start-2 lg:row-start-1">
         {filters("rail")}
         {summary("hidden lg:block")}
@@ -163,6 +176,8 @@ export default async function ActivityPage(
             actorUserIds: nonEmpty(params.actorUserIds),
             types: nonEmpty(params.types),
             resourceIds: nonEmpty(params.resourceIds),
+            extensions: nonEmpty(params.extensions),
+            instance: params.instance,
             from: filter.from ?? null,
             to: filter.to ?? null,
           }}

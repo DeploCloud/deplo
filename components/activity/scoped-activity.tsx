@@ -6,6 +6,7 @@ import {
   listActivityActors,
   localizeActivity,
 } from "@/lib/data/activity";
+import { listActivityExtensions } from "@/lib/data/activity-runs";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
   ActivityFilters,
@@ -75,14 +76,16 @@ export async function ScopedActivity({
   const noActors: Actor[] = [];
   const noCounts: ActorCount[] = [];
 
-  const [activities, actors, typeCounts, actorCounts] = await Promise.all([
-    listActivity(ACTIVITY_PAGE_SIZE, filter),
-    pinnedActor ? noActors : listActivityActors(),
-    activityCountsByType({ ...counted, types: [] }),
-    pinnedActor
-      ? noCounts
-      : activityCountsByActor({ ...counted, actorUserIds: [] }),
-  ]);
+  const [activities, actors, typeCounts, actorCounts, extensions] =
+    await Promise.all([
+      listActivity(ACTIVITY_PAGE_SIZE, filter),
+      pinnedActor ? noActors : listActivityActors(),
+      activityCountsByType({ ...counted, types: [] }),
+      pinnedActor
+        ? noCounts
+        : activityCountsByActor({ ...counted, actorUserIds: [] }),
+      listActivityExtensions(),
+    ]);
 
   const byType = Object.fromEntries(typeCounts.map((c) => [c.type, c.count]));
   const byActor = Object.fromEntries(
@@ -106,6 +109,7 @@ export async function ScopedActivity({
       folders={folders}
       projects={projects}
       databases={databases}
+      extensions={extensions}
       actorCounts={zeroed(
         actors.map((a) => a.value),
         byActor,
@@ -181,6 +185,7 @@ export async function ScopedActivity({
               : null,
             types: params.types.length ? params.types : null,
             resourceIds: filter.resourceIds.length ? filter.resourceIds : null,
+            extensions: params.extensions.length ? params.extensions : null,
             from: filter.from ?? null,
             to: filter.to ?? null,
           }}

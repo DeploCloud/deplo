@@ -308,7 +308,8 @@ test("schema: the previous stable release still reads and writes this database",
     nullable: string;
     def: string | null;
   }>(
-    `select table_name t, column_name c, is_nullable nullable, column_default def
+    `select table_name t, column_name c, is_nullable nullable,
+            coalesce(column_default, nullif(is_identity, 'NO')) def
      from information_schema.columns where table_schema = 'public'`,
   );
   const now = new Map(r.rows.map((x) => [`${x.t}.${x.c}`, x]));
