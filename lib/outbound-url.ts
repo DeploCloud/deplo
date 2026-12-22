@@ -2,7 +2,8 @@ import "server-only";
 
 import { lookup } from "node:dns/promises";
 import { Agent as HttpsAgent } from "node:https";
-import { isIP, type LookupFunction } from "node:net";
+import { BlockList, isIP, type LookupFunction } from "node:net";
+import { networkInterfaces } from "node:os";
 import { domainToASCII } from "node:url";
 
 import { Agent, buildConnector, fetch as undiciFetch } from "undici";
@@ -90,64 +91,114 @@ export async function assertSafeOutboundHost(
   return addresses[0].address;
 }
 
-// The check above runs before the request; this one runs where the socket opens, so a name cannot answer
+// The check above runs before the request; these run where the socket opens, so a name cannot answer
 // a public address to the check and an internal one to the dial.
-const publicLookup: LookupFunction = (host, opts, cb) => {
-  const answer = cb as (
-    err: Error | null,
-    address: string | { address: string; family: number }[],
-    family?: number,
-  ) => void;
-  const family =
-    opts.family === "IPv4" ? 4 : opts.family === "IPv6" ? 6 : opts.family;
-  dnsLookup(host).then(
-    (found) => {
-      const all = found
-        .map((a) => ({ address: a.address, family: isIP(a.address) }))
-        .filter((a) => !family || a.family === family);
-      if (all.length === 0 || all.some((a) => isInternalHost(a.address)))
-        return answer(
-          userError("domains.address.internal", { label: host }),
-          "",
-        );
-      if (opts.all) answer(null, all);
-      else answer(null, all[0].address, all[0].family);
-    },
-    (e: Error) => answer(e, ""),
-  );
-};
+type Refuses = (address: string) => boolean;
 
-const connectPublic = buildConnector({ lookup: publicLookup });
+const guardedLookup =
+  (refuses: Refuses): LookupFunction =>
+  (host, opts, cb) => {
+    const answer = cb as (
+      err: Error | null,
+      address: string | { address: string; family: number }[],
+      family?: number,
+    ) => void;
+    const family =
+      opts.family === "IPv4" ? 4 : opts.family === "IPv6" ? 6 : opts.family;
+    dnsLookup(host).then(
+      (found) => {
+        const all = found
+          .map((a) => ({ address: a.address, family: isIP(a.address) }))
+          .filter((a) => !family || a.family === family);
+        if (all.length === 0 || all.some((a) => refuses(a.address)))
+          return answer(
+            userError("domains.address.internal", { label: host }),
+            "",
+          );
+        if (opts.all) answer(null, all);
+        else answer(null, all[0].address, all[0].family);
+      },
+      (e: Error) => answer(e, ""),
+    );
+  };
+
+function guardedDispatcher(refuses: Refuses): Agent {
+  const connect = buildConnector({ lookup: guardedLookup(refuses) });
+  return new Agent({
+    connect: (opts, cb) => {
+      // A literal address skips the lookup, so it is judged here.
+      const host = opts.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+      if (isIP(host) && refuses(host))
+        return cb(userError("domains.address.internal", { label: host }), null);
+      connect(opts, cb);
+    },
+  });
+}
 
 /** For `fetch`: an address someone typed, dialed only where it is public, redirects included. */
-export const publicOnlyDispatcher = new Agent({
-  connect: (opts, cb) => {
-    // A literal address skips the lookup, so it is judged here.
-    const host = opts.hostname.replace(/^\[|\]$/g, "").toLowerCase();
-    if (isIP(host) && isInternalHost(host))
-      return cb(userError("domains.address.internal", { label: host }), null);
-    connectPublic(opts, cb);
-  },
-});
+export const publicOnlyDispatcher = guardedDispatcher(isInternalHost);
 
 /** The same rule for a client that takes a node:https agent. */
-export const publicOnlyHttpsAgent = new HttpsAgent({ lookup: publicLookup });
+export const publicOnlyHttpsAgent = new HttpsAgent({
+  lookup: guardedLookup(isInternalHost),
+});
+
+// What stays closed even where an admin allowed a private address: this machine and its link.
+const NEVER = new BlockList();
+for (const [net, bits] of [
+  ["0.0.0.0", 8],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["224.0.0.0", 3],
+] as const)
+  NEVER.addSubnet(net, bits, "ipv4");
+for (const [net, bits] of [
+  ["::", 127],
+  ["fe80::", 9],
+  ["ff00::", 8],
+] as const)
+  NEVER.addSubnet(net, bits, "ipv6");
+
+/** Whether an address is this machine, its link, or a network this process sits on: its own containers. */
+export function isOwnNetwork(address: string): boolean {
+  const own = new BlockList();
+  // Read on each dial: Docker can attach the panel to another network while it runs.
+  for (const i of Object.values(networkInterfaces()).flat())
+    if (i?.cidr) {
+      const [net, bits] = i.cidr.split("/");
+      own.addSubnet(net, Number(bits), i.family === "IPv6" ? "ipv6" : "ipv4");
+    }
+  const inside = (a: string) => {
+    const family = isIP(a) === 6 ? "ipv6" : "ipv4";
+    return NEVER.check(a, family) || own.check(a, family);
+  };
+  if (!isIP(address)) return true;
+  if (isIP(address) === 4) return inside(address);
+  const bare = address.split("%")[0];
+  const n = expandV6(bare);
+  const v4 = n && embeddedV4(n);
+  return !n || inside(bare) || (v4 !== null && inside(v4));
+}
+
+const privateDispatcher = guardedDispatcher(isOwnNetwork);
 
 // Node's own fetch takes an Agent only from the undici major it bundles; otherwise use the package's.
 const nodeFetchTakesAgent =
   process.versions.undici?.split(".")[0] ===
   undiciPackage.version.split(".")[0];
 
+/** `privateToo`: an admin allowed this address to be private; the panel's own networks stay closed. */
 export function fetchPublic(
   input: string | URL,
   init: RequestInit = {},
+  { privateToo = false } = {},
 ): Promise<Response> {
   const dial = nodeFetchTakesAgent
     ? fetch
     : (undiciFetch as unknown as typeof fetch);
   return dial(input, {
     ...init,
-    dispatcher: publicOnlyDispatcher,
+    dispatcher: privateToo ? privateDispatcher : publicOnlyDispatcher,
   } as RequestInit);
 }
 
