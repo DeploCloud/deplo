@@ -11,6 +11,9 @@ export const DEPLO_DEV_BUILD: boolean = process.env.DEPLO_DEV_BUILD === "1";
 export const AGENT_VERSION: string = agentPin.agent;
 export const AGENT_MIN_VERSION: string = agentPin.agentMin;
 
+/** The extension API versions this Deplo speaks: one a manifest names and this list lacks stops that extension. */
+export const EXTENSION_APIS: readonly string[] = agentPin.extensionApis;
+
 // ADR-0041: whether this release is an update stop, and the stop an instance must pass to install it.
 export const UPDATE_STOP: boolean = agentPin.updateStop;
 export const REQUIRED_STOP: string | null =

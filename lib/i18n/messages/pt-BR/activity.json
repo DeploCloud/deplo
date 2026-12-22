@@ -11,6 +11,8 @@
     "extensionFailed": "A extensão {name} parou com um erro: {error}",
     "extensionPaused": "A extensão {name} foi pausada após erros repetidos",
     "extensionResumed": "A extensão {name} foi religada",
+    "extensionIncompatible": "A extensão {name} parou: o {brand} {version} não consegue executá-la",
+    "extensionCompatible": "A extensão {name} voltou a funcionar: o {brand} {version} consegue executá-la",
     "extensionDataDeleted": "Os dados da extensão {name} foram excluídos",
     "extensionUpdated": "Atualizou a extensão {name} da {from} para a {version}",
     "extensionSettingsChanged": "As configurações da extensão {name} foram alteradas"

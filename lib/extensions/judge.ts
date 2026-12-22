@@ -306,9 +306,12 @@ export async function judge(
   const action = actionOf(manifest, run);
   const userPermission = action?.permission ?? null;
 
-  // A removed installation's data is the one thing still acted on: the admin deletes it.
+  // Stopped by a Deplo it does not fit, an extension runs nothing, but the admin still updates, sets and uninstalls it.
+  // A removed one's data is the one thing still acted on: the admin deletes it.
   const live =
     installation?.status === "active" ||
+    (installation?.status === "incompatible" &&
+      DEPLO_OWN.includes(request.action)) ||
     (installation?.status === "removed" && request.action === STORAGE_DROP);
   const destination =
     live && request.action === "net.fetch"

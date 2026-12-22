@@ -28,6 +28,7 @@ import {
   workerHealth,
   type WorkerHealth,
 } from "../extensions/breaker";
+import { compatProblem, type CompatProblem } from "../extensions/compat";
 import {
   PACKAGE_FILE,
   extensionsDir,
@@ -121,6 +122,8 @@ export type { StagedUserPermission };
 export interface InstalledExtension extends ExtensionSummary {
   id: string;
   status: "active" | "incompatible";
+  // Why this Deplo cannot run it; null while it can.
+  problem: CompatProblem | null;
   installedAt: string;
   // Null for an extension with no worker: nothing of it runs on the server.
   worker: WorkerHealth | null;
@@ -312,6 +315,7 @@ function installedOf(
     id: row.id,
     ...summaryOf(m, row.verified),
     status: row.status as InstalledExtension["status"],
+    problem: row.status === "incompatible" ? compatProblem(m) : null,
     installedAt: row.installedAt,
     worker: m.worker ? (health ?? null) : null,
     dataBytes,

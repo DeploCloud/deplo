@@ -222,7 +222,7 @@ function ExtensionRow({
                 </Badge>
               </SimpleTooltip>
             )}
-            {!loading && e.worker && (
+            {!loading && e.worker && e.status === "active" && (
               <StatusBadge
                 status={e.worker.state}
                 labels={{
@@ -233,16 +233,10 @@ function ExtensionRow({
               />
             )}
             {!loading && e.status === "incompatible" && (
-              <SimpleTooltip
-                content={
-                  <span className="text-balance">{t("incompatibleHint")}</span>
-                }
-              >
-                <Badge variant="destructive">
-                  <TriangleAlert className="size-3" aria-hidden />
-                  {t("incompatible")}
-                </Badge>
-              </SimpleTooltip>
+              <Badge variant="destructive">
+                <TriangleAlert className="size-3" aria-hidden />
+                {t("incompatible")}
+              </Badge>
             )}
           </div>
           <p className="text-sm text-balance text-muted-foreground">
@@ -281,7 +275,20 @@ function ExtensionRow({
           </DropdownMenu>
         )}
       </div>
-      {missing.length > 0 && (
+      {!loading && e.status === "incompatible" && (
+        <div className="pt-3 sm:ps-13">
+          <WarningNotice tone="destructive" title={t("incompatibleHint")}>
+            {e.problem && (
+              <span className="text-balance">
+                {t(`incompatibleBody.${e.problem.needs}`, {
+                  version: e.problem.version,
+                })}
+              </span>
+            )}
+          </WarningNotice>
+        </div>
+      )}
+      {e.status === "active" && missing.length > 0 && (
         <div className="pt-3 sm:ps-13">
           <WarningNotice
             title={t("settings.missingTitle")}
@@ -299,11 +306,15 @@ function ExtensionRow({
           </WarningNotice>
         </div>
       )}
-      {!loading && e.worker && onResume && hasNotice(e.worker) && (
-        <div className="pt-3 sm:ps-13">
-          <WorkerNotice name={e.name} worker={e.worker} onResume={onResume} />
-        </div>
-      )}
+      {!loading &&
+        e.status === "active" &&
+        e.worker &&
+        onResume &&
+        hasNotice(e.worker) && (
+          <div className="pt-3 sm:ps-13">
+            <WorkerNotice name={e.name} worker={e.worker} onResume={onResume} />
+          </div>
+        )}
     </div>
   );
 }
@@ -458,6 +469,7 @@ const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
     author: { name: "Acme Labs", url: null },
     verified: true,
     status: "active",
+    problem: null,
     installedAt: "",
     worker: null,
     dataBytes: null,

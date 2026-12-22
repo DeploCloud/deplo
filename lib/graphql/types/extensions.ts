@@ -14,12 +14,43 @@ import {
   type RemovedExtensionData,
 } from "@/lib/data/extension-storage/removed";
 import type { ExtensionSetting } from "@/lib/data/extension-settings";
+import type { CompatProblem, StrandedExtension } from "@/lib/extensions/compat";
 import type { WorkerHealth } from "@/lib/extensions/breaker";
 
 const ExtensionStatusEnum = builder.enumType("ExtensionStatus", {
   description: "`incompatible`: this Deplo version cannot run it.",
   values: ["active", "incompatible"] as const,
 });
+
+const ExtensionNeedsEnum = builder.enumType("ExtensionNeeds", {
+  description:
+    "What an extension needs from Deplo: `min` a newer version, `max` an older one, `api` an extension API version Deplo no longer speaks.",
+  values: ["min", "max", "api"] as const,
+});
+
+const ExtensionProblemRef = builder
+  .objectRef<CompatProblem>("ExtensionProblem")
+  .implement({
+    description: "Why a Deplo version cannot run an extension.",
+    fields: (t) => ({
+      needs: t.field({ type: ExtensionNeedsEnum, resolve: (p) => p.needs }),
+      version: t.exposeString("version", {
+        description: "The Deplo version, or the API version for `api`.",
+      }),
+    }),
+  });
+
+export const StrandedExtensionRef = builder
+  .objectRef<StrandedExtension>("StrandedExtension")
+  .implement({
+    description: "A working extension the offered Deplo version would stop.",
+    fields: (t) => ({
+      id: t.exposeID("id", { nullable: false }),
+      name: t.exposeString("name"),
+      needs: t.field({ type: ExtensionNeedsEnum, resolve: (e) => e.needs }),
+      version: t.exposeString("version"),
+    }),
+  });
 
 const ExtensionAuthorRef = builder
   .objectRef<InstalledExtension["author"]>("ExtensionAuthor")
@@ -109,6 +140,13 @@ const ExtensionRef = builder
           "Signed by the marketplace. A package uploaded by hand is not.",
       }),
       status: t.field({ type: ExtensionStatusEnum, resolve: (e) => e.status }),
+      problem: t.field({
+        type: ExtensionProblemRef,
+        nullable: true,
+        description:
+          "Why it is `incompatible`. Null while it is `active`; updating it or Deplo brings it back.",
+        resolve: (e) => e.problem,
+      }),
       installedAt: t.exposeString("installedAt"),
       worker: t.field({
         type: ExtensionWorkerRef,

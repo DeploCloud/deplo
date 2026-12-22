@@ -151,6 +151,11 @@
     "updateLog": "Update log",
     "stranded": "<strong>{name}</strong> is offline and will be unusable until its server agent updates.",
     "strandedOn": "<strong>{name}</strong> is offline on server agent v{version} and will be unusable until its server agent updates.",
+    "strandedExtension": {
+      "min": "<strong>{name}</strong> will stop: it needs {product} {version} or later. Its data is kept.",
+      "max": "<strong>{name}</strong> will stop: it works up to {product} {version}. Its data is kept.",
+      "api": "<strong>{name}</strong> will stop: it needs version {version} of the extension API. Its data is kept."
+    },
     "refused": "The update to {product} {version} did not install",
     "refusedAny": "An update did not install",
     "readFirst": "Before you update to {version}",
@@ -534,7 +539,12 @@
     "unverified": "Unverified",
     "unverifiedHint": "Not signed by the marketplace: it was uploaded by hand.",
     "incompatible": "Incompatible",
-    "incompatibleHint": "This version of {brand} cannot run it.",
+    "incompatibleHint": "This version of {brand} cannot run it",
+    "incompatibleBody": {
+      "min": "It needs {brand} {version} or later. Its code and pages are off and its data is kept. Update {brand} to bring it back.",
+      "max": "It works up to {brand} {version}. Its code and pages are off and its data is kept. Upload a newer version of it, or uninstall it.",
+      "api": "It needs version {version} of the extension API, which {brand} no longer has. Its code and pages are off and its data is kept. Upload a newer version of it, or uninstall it."
+    },
     "uninstall": "Uninstall",
     "uninstallTitle": "Uninstall {name}?",
     "uninstallBody": "{name} is removed from {brand} and its files are deleted.",

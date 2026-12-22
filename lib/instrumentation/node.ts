@@ -234,6 +234,13 @@ export async function register(): Promise<void> {
     console.error("[deplo] cron scheduler startup failed:", e);
   }
   try {
+    // Before anything of theirs runs: an update may have left some behind.
+    const { reconcileCompat } = await import("@/lib/extensions/compat");
+    if (!frozenAtBoot) await reconcileCompat();
+  } catch (e) {
+    console.error("[deplo] extensions could not be checked at boot:", e);
+  }
+  try {
     const { startExtensionScheduler } =
       await import("@/lib/extensions/schedules");
     startExtensionScheduler();

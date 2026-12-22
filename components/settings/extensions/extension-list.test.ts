@@ -30,6 +30,7 @@ const uptime: InstalledExtension = {
   author: { name: "Acme Labs", url: null },
   verified: false,
   status: "active",
+  problem: null,
   installedAt: "2026-12-18T10:00:00.000Z",
   worker: null,
   dataBytes: null,
@@ -76,6 +77,13 @@ test("an installed extension shows its name, version, author and badges", () => 
         name: "Ledger",
         verified: true,
         status: "incompatible",
+        problem: { needs: "max", version: "0.9.0" },
+        worker: {
+          state: "running",
+          lastError: null,
+          lastErrorAt: null,
+          pausedUntil: null,
+        },
       },
     ],
   });
@@ -83,6 +91,8 @@ test("an installed extension shows its name, version, author and badges", () => 
   assert.match(out, /Uptime .*Unverified/);
   assert.match(out, /1\.0\.0 by Acme Labs/);
   assert.match(out, /Ledger .*Incompatible/);
+  assert.match(out, /cannot run it It works up to \S+ 0\.9\.0\..*uninstall it/);
+  assert.doesNotMatch(out, /Running/, "nothing of it runs");
   assert.equal(out.match(/Unverified/g)?.length, 1);
 });
 

@@ -11,6 +11,8 @@
     "extensionFailed": "La extensión {name} se detuvo con un error: {error}",
     "extensionPaused": "Se pausó la extensión {name} tras errores repetidos",
     "extensionResumed": "Se volvió a activar la extensión {name}",
+    "extensionIncompatible": "Se detuvo la extensión {name}: {brand} {version} no puede ejecutarla",
+    "extensionCompatible": "Se volvió a iniciar la extensión {name}: {brand} {version} puede ejecutarla",
     "extensionDataDeleted": "Se eliminaron los datos de la extensión {name}",
     "extensionUpdated": "Actualizó la extensión {name} de la {from} a la {version}",
     "extensionSettingsChanged": "Se cambió la configuración de la extensión {name}"

@@ -7,6 +7,7 @@ import {
   inArray,
   isNotNull,
   like,
+  ne,
   notExists,
   notLike,
   sql,
@@ -58,29 +59,37 @@ export interface ExtensionPermissionGroup {
 const assignable = (m: Partial<Manifest>) =>
   (m.user_permissions ?? []).filter((u) => ASSIGNABLE.includes(u.reach));
 
-async function activeManifests(
-  db: Db,
-): Promise<{ id: string; version: string; manifest: Partial<Manifest> }[]> {
+// An incompatible one runs nothing but keeps what roles and members were given, for when it is back.
+async function liveManifests(db: Db): Promise<
+  {
+    id: string;
+    version: string;
+    active: boolean;
+    manifest: Partial<Manifest>;
+  }[]
+> {
   const rows = await db
     .select({
       id: extensionInstallations.id,
       version: extensionInstallations.version,
+      status: extensionInstallations.status,
       manifest: extensionInstallations.manifest,
     })
     .from(extensionInstallations)
-    .where(eq(extensionInstallations.status, "active"))
+    .where(ne(extensionInstallations.status, "removed"))
     .orderBy(extensionInstallations.slug);
   return rows.map((r) => ({
     id: r.id,
     version: r.version,
+    active: r.status === "active",
     manifest: r.manifest as Partial<Manifest>,
   }));
 }
 
-/** The function permissions anybody can hold right now, with their reach: active installations only. */
+/** The function permissions anybody can hold right now, with their reach: a removed extension's are gone. */
 async function assignableReaches(db: Db): Promise<Map<string, Reach>> {
   return new Map(
-    (await activeManifests(db)).flatMap(({ manifest }) =>
+    (await liveManifests(db)).flatMap(({ manifest }) =>
       assignable(manifest).map((u) => [u.name, u.reach] as const),
     ),
   );
@@ -107,13 +116,13 @@ export async function effectiveExtensionGrantsNow(
   return effectiveExtensionGrants(names, await assignableReaches(db), limited);
 }
 
-/** One group per active extension with function permissions, for the editors; none with experimental features off. */
+/** One group per installed extension with function permissions, for the editors; none with experimental features off. */
 export async function extensionPermissionGroups(): Promise<
   ExtensionPermissionGroup[]
 > {
   if (!(await experimentalFeaturesOn())) return [];
-  return (await activeManifests(getDb())).flatMap(
-    ({ id, version, manifest: m }) => {
+  return (await liveManifests(getDb())).flatMap(
+    ({ id, version, active, manifest: m }) => {
       const permissions = (m.user_permissions ?? []).map(
         ({ name, label, reach }) => ({ name, label, reach }),
       );
@@ -122,7 +131,8 @@ export async function extensionPermissionGroups(): Promise<
         {
           slug: m.slug ?? "",
           name: m.name ?? m.slug ?? "",
-          iconUrl: m.ui?.icon ? assetUrl(id, version, m.ui.icon) : null,
+          iconUrl:
+            active && m.ui?.icon ? assetUrl(id, version, m.ui.icon) : null,
           permissions,
         },
       ];
@@ -130,7 +140,7 @@ export async function extensionPermissionGroups(): Promise<
   );
 }
 
-/** The function permissions each role holds that an active extension still declares. */
+/** The function permissions each role holds that an installed extension still declares. */
 export async function roleExtensionPermissions(
   db: Db,
   roleIds: string[],
@@ -397,12 +407,12 @@ export async function backfillExtensionGrants(): Promise<void> {
   );
 }
 
-/** The defaults one built-in role gets from every active extension. */
+/** The defaults one built-in role gets from every installed extension. */
 export async function builtinExtensionDefaults(
   db: Db,
   key: Role,
 ): Promise<string[]> {
-  return (await activeManifests(db)).flatMap(({ manifest }) =>
+  return (await liveManifests(db)).flatMap(({ manifest }) =>
     assignable(manifest)
       .filter((u) => u.defaults[key])
       .map((u) => u.name),

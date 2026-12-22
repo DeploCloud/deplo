@@ -11,6 +11,8 @@
     "extensionFailed": "The {name} extension stopped with an error: {error}",
     "extensionPaused": "Paused the {name} extension after repeated errors",
     "extensionResumed": "Turned the {name} extension back on",
+    "extensionIncompatible": "Stopped the {name} extension: {brand} {version} cannot run it",
+    "extensionCompatible": "Started the {name} extension again: {brand} {version} can run it",
     "extensionDataDeleted": "Deleted the data of the {name} extension",
     "extensionUpdated": "Updated the {name} extension from {from} to {version}",
     "extensionSettingsChanged": "Changed the settings of the {name} extension"

@@ -151,6 +151,11 @@
     "updateLog": "Registro de actualizaciones",
     "stranded": "<strong>{name}</strong> está sin conexión y no se podrá usar hasta que su agente del servidor se actualice.",
     "strandedOn": "<strong>{name}</strong> está sin conexión con el agente del servidor v{version} y no se podrá usar hasta que se actualice.",
+    "strandedExtension": {
+      "min": "<strong>{name}</strong> se detendrá: necesita {product} {version} o posterior. Sus datos se conservan.",
+      "max": "<strong>{name}</strong> se detendrá: funciona hasta {product} {version}. Sus datos se conservan.",
+      "api": "<strong>{name}</strong> se detendrá: usa la versión {version} de la API de extensiones. Sus datos se conservan."
+    },
     "refused": "La actualización a {product} {version} no se instaló",
     "refusedAny": "Una actualización no se instaló",
     "readFirst": "Antes de actualizar a {version}",
@@ -534,7 +539,12 @@
     "unverified": "Sin verificar",
     "unverifiedHint": "El marketplace no la firmó: se subió a mano.",
     "incompatible": "Incompatible",
-    "incompatibleHint": "Esta versión de {brand} no puede ejecutarla.",
+    "incompatibleHint": "Esta versión de {brand} no puede ejecutarla",
+    "incompatibleBody": {
+      "min": "Necesita {brand} {version} o posterior. Su código y sus páginas están apagados y sus datos se conservan. Actualiza {brand} para recuperarla.",
+      "max": "Funciona hasta {brand} {version}. Su código y sus páginas están apagados y sus datos se conservan. Sube una versión más nueva de ella o desinstálala.",
+      "api": "Usa la versión {version} de la API de extensiones, que {brand} ya no tiene. Su código y sus páginas están apagados y sus datos se conservan. Sube una versión más nueva de ella o desinstálala."
+    },
     "uninstall": "Desinstalar",
     "uninstallTitle": "¿Desinstalar {name}?",
     "uninstallBody": "{name} se quita de {brand} y sus archivos se eliminan.",

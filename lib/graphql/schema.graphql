@@ -3130,6 +3130,11 @@ type Extension {
   id: ID!
   installedAt: String
   name: String
+
+  """
+  Why it is `incompatible`. Null while it is `active`; updating it or Deplo brings it back.
+  """
+  problem: ExtensionProblem
   settings: [ExtensionSetting!]
   slug: String
   status: ExtensionStatus
@@ -3145,6 +3150,23 @@ type Extension {
 type ExtensionAuthor {
   name: String
   url: String
+}
+
+"""
+What an extension needs from Deplo: `min` a newer version, `max` an older one, `api` an extension API version Deplo no longer speaks.
+"""
+enum ExtensionNeeds {
+  api
+  max
+  min
+}
+
+"""Why a Deplo version cannot run an extension."""
+type ExtensionProblem {
+  needs: ExtensionNeeds
+
+  """The Deplo version, or the API version for `api`."""
+  version: String
 }
 
 """
@@ -8383,6 +8405,14 @@ type StoreAppVariant {
   variantSlug: String
 }
 
+"""A working extension the offered Deplo version would stop."""
+type StrandedExtension {
+  id: ID!
+  name: String
+  needs: ExtensionNeeds
+  version: String
+}
+
 """An offline server whose agent the offered Deplo version would refuse."""
 type StrandedServer {
   id: ID!
@@ -8717,6 +8747,11 @@ type UpdateInfo {
   The update stop between this instance and `latest`, while it has not passed it. Before any newer release requires it, this release itself while it is a stop not passed yet.
   """
   stop: UpdateStop
+
+  """
+  Working extensions the `next` Deplo cannot run: they stop after the update and keep their data. They never hold it back. Empty when there is no update.
+  """
+  strandedExtensions: [StrandedExtension!]
 
   """
   Offline servers whose agent is older than the minimum the `next` Deplo supports. They cannot update while offline, so they stay unusable until they come back and their agent updates. Empty when there is no update or the release does not say.

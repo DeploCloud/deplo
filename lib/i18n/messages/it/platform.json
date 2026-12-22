@@ -151,6 +151,11 @@
     "updateLog": "Registro aggiornamenti",
     "stranded": "<strong>{name}</strong> è offline e resterà inutilizzabile finché il suo agente del server non si aggiorna.",
     "strandedOn": "<strong>{name}</strong> è offline con l'agente del server v{version} e resterà inutilizzabile finché non si aggiorna.",
+    "strandedExtension": {
+      "min": "<strong>{name}</strong> si fermerà: serve {product} {version} o successivo. I suoi dati restano.",
+      "max": "<strong>{name}</strong> si fermerà: funziona fino a {product} {version}. I suoi dati restano.",
+      "api": "<strong>{name}</strong> si fermerà: usa la versione {version} dell'API delle estensioni. I suoi dati restano."
+    },
     "refused": "L'aggiornamento a {product} {version} non si è installato",
     "refusedAny": "Un aggiornamento non si è installato",
     "readFirst": "Prima di aggiornare a {version}",
@@ -534,7 +539,12 @@
     "unverified": "Non verificata",
     "unverifiedHint": "Non firmata dal marketplace: è stata caricata a mano.",
     "incompatible": "Incompatibile",
-    "incompatibleHint": "Questa versione di {brand} non può eseguirla.",
+    "incompatibleHint": "Questa versione di {brand} non può eseguirla",
+    "incompatibleBody": {
+      "min": "Serve {brand} {version} o successivo. Il suo codice e le sue pagine sono spenti e i dati restano. Aggiorna {brand} per riaverla.",
+      "max": "Funziona fino a {brand} {version}. Il suo codice e le sue pagine sono spenti e i dati restano. Carica una sua versione più recente, oppure disinstallala.",
+      "api": "Usa la versione {version} dell'API delle estensioni, che {brand} non ha più. Il suo codice e le sue pagine sono spenti e i dati restano. Carica una sua versione più recente, oppure disinstallala."
+    },
     "uninstall": "Disinstalla",
     "uninstallTitle": "Disinstallare {name}?",
     "uninstallBody": "{name} viene rimossa da {brand} e i suoi file vengono eliminati.",

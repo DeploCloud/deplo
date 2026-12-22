@@ -15,7 +15,7 @@ const PRODUCT = "Deplo";
 
 export type UpdateOffer = Pick<
   UpdateInfo,
-  "updateAvailable" | "next" | "strandedServers"
+  "updateAvailable" | "next" | "strandedServers" | "strandedExtensions"
 > & { dev?: Pick<NonNullable<UpdateInfo["dev"]>, "sha" | "blocked"> | null };
 
 // The one Update confirmation, from the Updates page and from the top bar's chip alike.
@@ -79,7 +79,12 @@ export function UpdateDeploConfirm({
         strong: (c) => <strong>{c}</strong>,
       })}
       consequence={t("confirmConsequence")}
-      extra={<StrandedServers servers={offer.strandedServers ?? []} />}
+      extra={
+        <Stranded
+          servers={offer.strandedServers ?? []}
+          extensions={offer.strandedExtensions ?? []}
+        />
+      }
       confirmLabel={t("update")}
       trigger={trigger}
       onConfirm={start}
@@ -87,14 +92,16 @@ export function UpdateDeploConfirm({
   );
 }
 
-// Offline servers the new version refuses: they cannot update until they come back.
-function StrandedServers({
+// What the new version leaves behind: offline servers it refuses until they come back, and extensions it cannot run.
+function Stranded({
   servers,
+  extensions,
 }: {
   servers: NonNullable<UpdateInfo["strandedServers"]>;
+  extensions: NonNullable<UpdateInfo["strandedExtensions"]>;
 }) {
   const t = useTranslations("platform.updates");
-  if (servers.length === 0) return null;
+  if (servers.length + extensions.length === 0) return null;
   return (
     <ul className="space-y-1 text-sm">
       {servers.map((s) => (
@@ -111,6 +118,19 @@ function StrandedServers({
                   name: s.name,
                   strong: (c) => <strong>{c}</strong>,
                 })}
+          </span>
+        </li>
+      ))}
+      {extensions.map((e) => (
+        <li key={e.id} className="flex items-start gap-1.5">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--warning)]" />
+          <span>
+            {t.rich(`strandedExtension.${e.needs}`, {
+              name: e.name,
+              product: PRODUCT,
+              version: e.version,
+              strong: (c) => <strong>{c}</strong>,
+            })}
           </span>
         </li>
       ))}

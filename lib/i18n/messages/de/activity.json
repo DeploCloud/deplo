@@ -11,6 +11,8 @@
     "extensionFailed": "Erweiterung {name} mit einem Fehler beendet: {error}",
     "extensionPaused": "Erweiterung {name} nach wiederholten Fehlern pausiert",
     "extensionResumed": "Erweiterung {name} wieder eingeschaltet",
+    "extensionIncompatible": "Erweiterung {name} gestoppt: {brand} {version} kann sie nicht ausführen",
+    "extensionCompatible": "Erweiterung {name} wieder gestartet: {brand} {version} kann sie ausführen",
     "extensionDataDeleted": "Daten der Erweiterung {name} gelöscht",
     "extensionUpdated": "Hat die Erweiterung {name} von {from} auf {version} aktualisiert",
     "extensionSettingsChanged": "Einstellungen der Erweiterung {name} geändert"

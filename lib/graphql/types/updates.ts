@@ -5,6 +5,8 @@ import {
   strandedByPanelUpdate,
   type StrandedServer,
 } from "@/lib/data/servers/stranded-servers";
+import { extensionsStoppedByUpdate } from "@/lib/extensions/compat";
+import { StrandedExtensionRef } from "./extensions";
 import {
   fleetAgentStatus,
   type FleetAgentStatus,
@@ -276,6 +278,14 @@ const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
         "Offline servers whose agent is older than the minimum the `next` Deplo supports. They cannot update while offline, so they stay unusable until they come back and their agent updates. Empty when there is no update or the release does not say.",
       resolve: (info) =>
         info.next ? strandedByPanelUpdate(bareVersion(info.next)) : [],
+    }),
+    strandedExtensions: t.field({
+      type: [StrandedExtensionRef],
+      authScopes: { instanceAdmin: true },
+      description:
+        "Working extensions the `next` Deplo cannot run: they stop after the update and keep their data. They never hold it back. Empty when there is no update.",
+      resolve: (info) =>
+        info.next ? extensionsStoppedByUpdate(bareVersion(info.next)) : [],
     }),
     automatic: t.field({
       type: AutoUpdateStatusRef,

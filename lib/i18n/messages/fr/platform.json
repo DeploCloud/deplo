@@ -151,6 +151,11 @@
     "updateLog": "Journal des mises à jour",
     "stranded": "<strong>{name}</strong> est hors ligne et restera inutilisable tant que son agent du serveur n'est pas mis à jour.",
     "strandedOn": "<strong>{name}</strong> est hors ligne avec l'agent du serveur v{version} et restera inutilisable tant qu'il n'est pas mis à jour.",
+    "strandedExtension": {
+      "min": "<strong>{name}</strong> va s'arrêter : elle a besoin de {product} {version} ou plus récent. Ses données sont conservées.",
+      "max": "<strong>{name}</strong> va s'arrêter : elle fonctionne jusqu'à {product} {version}. Ses données sont conservées.",
+      "api": "<strong>{name}</strong> va s'arrêter : elle utilise la version {version} de l'API des extensions. Ses données sont conservées."
+    },
     "refused": "La mise à jour vers {product} {version} ne s'est pas installée",
     "refusedAny": "Une mise à jour ne s'est pas installée",
     "readFirst": "Avant de passer à {version}",
@@ -534,7 +539,12 @@
     "unverified": "Non vérifiée",
     "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
     "incompatible": "Incompatible",
-    "incompatibleHint": "Cette version de {brand} ne peut pas l'exécuter.",
+    "incompatibleHint": "Cette version de {brand} ne peut pas l'exécuter",
+    "incompatibleBody": {
+      "min": "Elle a besoin de {brand} {version} ou plus récent. Son code et ses pages sont arrêtés et ses données sont conservées. Mettez {brand} à jour pour la retrouver.",
+      "max": "Elle fonctionne jusqu'à {brand} {version}. Son code et ses pages sont arrêtés et ses données sont conservées. Envoyez une version plus récente de l'extension, ou désinstallez-la.",
+      "api": "Elle utilise la version {version} de l'API des extensions, que {brand} n'a plus. Son code et ses pages sont arrêtés et ses données sont conservées. Envoyez une version plus récente de l'extension, ou désinstallez-la."
+    },
     "uninstall": "Désinstaller",
     "uninstallTitle": "Désinstaller {name} ?",
     "uninstallBody": "{name} est retirée de {brand} et ses fichiers sont supprimés.",

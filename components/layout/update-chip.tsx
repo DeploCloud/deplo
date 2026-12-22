@@ -47,6 +47,12 @@ const OFFER_QUERY = /* GraphQL */ `
         name
         version
       }
+      strandedExtensions {
+        id
+        name
+        needs
+        version
+      }
     }
     fleetAgents {
       total

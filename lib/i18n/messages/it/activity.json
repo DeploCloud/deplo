@@ -11,6 +11,8 @@
     "extensionFailed": "L'estensione {name} si è fermata con un errore: {error}",
     "extensionPaused": "Messa in pausa l'estensione {name} dopo errori ripetuti",
     "extensionResumed": "Riaccesa l'estensione {name}",
+    "extensionIncompatible": "Fermata l'estensione {name}: {brand} {version} non può eseguirla",
+    "extensionCompatible": "Riavviata l'estensione {name}: {brand} {version} può eseguirla",
     "extensionDataDeleted": "Eliminati i dati dell'estensione {name}",
     "extensionUpdated": "Ha aggiornato l'estensione {name} dalla {from} alla {version}",
     "extensionSettingsChanged": "Modificate le impostazioni dell'estensione {name}"

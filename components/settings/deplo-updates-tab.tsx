@@ -67,6 +67,12 @@ const UPDATES_QUERY = /* GraphQL */ `
         name
         version
       }
+      strandedExtensions {
+        id
+        name
+        needs
+        version
+      }
       lastRefusedUpdate {
         version
         reason

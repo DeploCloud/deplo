@@ -85,6 +85,8 @@ export async function switchInstallationVersion(
       version,
       manifest,
       verified,
+      // Checked against this Deplo before it got here.
+      status: "active",
       pausedUntil: null,
       pauses: 0,
       resumedAt: now,

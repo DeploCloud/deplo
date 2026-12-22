@@ -151,6 +151,11 @@
     "updateLog": "Update-Protokoll",
     "stranded": "<strong>{name}</strong> ist offline und bleibt unbenutzbar, bis sein Server-Agent aktualisiert ist.",
     "strandedOn": "<strong>{name}</strong> ist offline mit Server-Agent v{version} und bleibt unbenutzbar, bis er aktualisiert ist.",
+    "strandedExtension": {
+      "min": "<strong>{name}</strong> wird gestoppt: Sie braucht {product} {version} oder neuer. Ihre Daten bleiben erhalten.",
+      "max": "<strong>{name}</strong> wird gestoppt: Sie läuft bis {product} {version}. Ihre Daten bleiben erhalten.",
+      "api": "<strong>{name}</strong> wird gestoppt: Sie braucht Version {version} der Erweiterungs-API. Ihre Daten bleiben erhalten."
+    },
     "refused": "Das Update auf {product} {version} wurde nicht installiert",
     "refusedAny": "Ein Update wurde nicht installiert",
     "readFirst": "Bevor du auf {version} aktualisierst",
@@ -534,7 +539,12 @@
     "unverified": "Nicht verifiziert",
     "unverifiedHint": "Nicht vom Marketplace signiert: Sie wurde von Hand hochgeladen.",
     "incompatible": "Inkompatibel",
-    "incompatibleHint": "Diese Version von {brand} kann sie nicht ausführen.",
+    "incompatibleHint": "Diese Version von {brand} kann sie nicht ausführen",
+    "incompatibleBody": {
+      "min": "Sie braucht {brand} {version} oder neuer. Ihr Code und ihre Seiten sind aus, ihre Daten bleiben erhalten. Aktualisiere {brand}, um sie zurückzuholen.",
+      "max": "Sie läuft bis {brand} {version}. Ihr Code und ihre Seiten sind aus, ihre Daten bleiben erhalten. Lade eine neuere Version von ihr hoch oder deinstalliere sie.",
+      "api": "Sie braucht Version {version} der Erweiterungs-API, die {brand} nicht mehr hat. Ihr Code und ihre Seiten sind aus, ihre Daten bleiben erhalten. Lade eine neuere Version von ihr hoch oder deinstalliere sie."
+    },
     "uninstall": "Deinstallieren",
     "uninstallTitle": "{name} deinstallieren?",
     "uninstallBody": "{name} wird aus {brand} entfernt und ihre Dateien werden gelöscht.",

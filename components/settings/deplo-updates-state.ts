@@ -1,6 +1,7 @@
 import type { createTranslator } from "next-intl";
 
 import type { AutoUpdateStatus } from "@/components/settings/auto-update-row";
+import type { StrandedExtension } from "@/lib/extensions/compat";
 import type { DocsTopic } from "@/lib/docs";
 import type { Messages } from "@/lib/i18n/catalog";
 import { DEPLO_COMMIT } from "@/lib/version";
@@ -33,6 +34,7 @@ export type UpdateInfo = {
   canary: boolean;
   error?: string | null;
   strandedServers?: { id: string; name: string; version: string | null }[];
+  strandedExtensions?: StrandedExtension[];
   lastRefusedUpdate?: RefusedUpdate | null;
   dev?: DevUpdate | null;
   devBranch?: string | null;
