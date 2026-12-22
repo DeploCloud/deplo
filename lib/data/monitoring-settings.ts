@@ -4,7 +4,12 @@ import { getDb } from "../db/client";
 import { monitoringSettings } from "../db/schema/control-plane/instance";
 import { assertUser, actorName } from "../auth/current-user";
 import { nowIso } from "../ids";
-import { requireCapability, requireInstanceAdmin } from "../membership";
+import { currentExtension } from "../auth/request-context";
+import {
+  extensionAlone,
+  requireCapability,
+  requireInstanceAdmin,
+} from "../membership";
 import { recordActivity } from "./activity";
 import { clearMetricsHistory } from "../monitoring/history";
 import { clearContainerHistory } from "../monitoring/container-history";
@@ -27,7 +32,7 @@ async function loadSettings(): Promise<MonitoringSettings> {
 }
 
 export async function getMonitoringSettings(): Promise<MonitoringSettings> {
-  await assertUser();
+  if (!extensionAlone()) await assertUser();
   return loadSettings();
 }
 
@@ -46,8 +51,8 @@ export async function setSaveMetrics(
   enabled: boolean,
 ): Promise<MonitoringSettings> {
   const { teamId } = await requireCapability("manage_monitoring");
-  // One switch for every team on the instance.
-  await requireInstanceAdmin();
+  // One switch for every team on the instance. An extension holds it by its manifest, which an instance admin installed.
+  if (!currentExtension()) await requireInstanceAdmin();
   const actor = await actorName();
 
   const now = nowIso();
