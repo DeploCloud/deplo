@@ -22,6 +22,8 @@ export default async function ExtensionPage(
   props: PageProps<"/[team]/extensions/[slug]/[[...path]]">,
 ) {
   const { slug, path } = await props.params;
+  const { app } = await props.searchParams;
+  const appId = typeof app === "string" ? app : undefined;
   const lang = await getLocale();
   const view = await getExtensionPage(slug, pathOf(path), lang);
   const token = view && (await issueContextToken(view.installationId));
@@ -39,13 +41,15 @@ export default async function ExtensionPage(
         </div>
       )}
       <ExtensionShell
-        key={`${view.installationId}${view.page.path}`}
+        key={`${view.installationId}${view.page.path}?${appId ?? ""}`}
         installationId={view.installationId}
         frameUrl={view.frameUrl}
         title={view.page.title}
         lang={lang}
         messages={view.messages}
         initialToken={token}
+        pages={view.pages}
+        appId={appId}
       />
     </>
   );

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { PROTOCOL_VERSION } from "@deplocloud/sdk/ui";
 
-import { asCall, connectPort, pageError } from "./shell-protocol";
+import { asCall, asNavigate, connectPort, pageError } from "./shell-protocol";
 
 const frame = {} as Window;
 const { port1 } = new MessageChannel();
@@ -66,4 +66,17 @@ test("an answer reaches the page only with one of the SDK's codes", () => {
     code: "INTERNAL",
     message: "INTERNAL",
   });
+});
+
+test("a page navigates only to one the extension has", () => {
+  const pages = [{ path: "/" }, { path: "/checks" }];
+  const go = (data: unknown) => asNavigate(data, pages)?.path;
+  assert.equal(go({ type: "navigate", path: "/checks" }), "/checks");
+  for (const data of [
+    { type: "navigate", path: "/other" },
+    { type: "navigate", path: "https://evil.example" },
+    { type: "call", path: "/checks" },
+    null,
+  ])
+    assert.equal(go(data), undefined);
 });

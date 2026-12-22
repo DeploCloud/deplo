@@ -21,7 +21,9 @@ import {
   functionPermissionProblem,
   type FunctionPerson,
 } from "../extensions/judge";
+import type { Toast } from "../extensions/host/executor-own";
 import { runWorker } from "../extensions/worker-run";
+import { currentLocale } from "../i18n/request-locale";
 import {
   isInstanceAdmin,
   memberExtensionGrants,
@@ -207,9 +209,11 @@ export async function issueContextToken(
   return { token, expiresAt: claims.expiresAt };
 }
 
-export type CallAnswer =
+/** `toasts`: what the worker had to say, in the language of who clicked; Deplo shows them, not the page. */
+export type CallAnswer = (
   | { ok: true; value: unknown }
-  | { ok: false; error: { code: ErrorCode | "EXPIRED"; message: string } };
+  | { ok: false; error: { code: ErrorCode | "EXPIRED"; message: string } }
+) & { toasts?: Toast[] };
 
 const fail = (code: ErrorCode | "EXPIRED", message: string): CallAnswer => ({
   ok: false,
@@ -246,12 +250,22 @@ export async function callExtensionFunction(
       input: request.input ?? null,
     },
   );
-  if (outcome.ok) return { ok: true, value: outcome.value };
-  if (outcome.code) return fail(outcome.code, outcome.message);
-  return fail(
-    outcome.failure === "timeout" ? "TIMEOUT" : "UNAVAILABLE",
-    outcome.message,
-  );
+  const answer: CallAnswer = outcome.ok
+    ? { ok: true, value: outcome.value }
+    : fail(
+        outcome.code ??
+          (outcome.failure === "timeout" ? "TIMEOUT" : "UNAVAILABLE"),
+        outcome.message,
+      );
+  if (!outcome.toasts) return answer;
+  const messages = await extensionMessages(installationId, currentLocale());
+  return {
+    ...answer,
+    toasts: outcome.toasts.map((t) => ({
+      ...t,
+      message: messages[t.message] ?? t.message,
+    })),
+  };
 }
 
 // Architecture §10: opened in a tab of its own it still runs sandboxed, never on the panel's origin.

@@ -7,16 +7,29 @@ import type {
   ThemeMessage,
 } from "@deplocloud/sdk/ui";
 import { PROTOCOL_VERSION } from "@deplocloud/sdk/ui";
+import { toast } from "sonner";
 
 import { useBrand } from "@/components/brand/brand-provider";
 import { useTheme } from "@/components/theme-provider";
+import { useRouter } from "@/lib/nav";
 import { TEAM_HEADER, teamSlugFromPath } from "@/lib/team-path";
-import { asCall, connectPort, pageError, readTheme } from "./shell-protocol";
+import type { CallAnswer, ExtensionPageLink } from "@/lib/data/extension-pages";
+import {
+  asCall,
+  asNavigate,
+  connectPort,
+  pageError,
+  readTheme,
+} from "./shell-protocol";
 
 interface Token {
   token: string;
   expiresAt: number;
 }
+
+/** A page's address in the panel, with the app a slot opened it for. */
+export const pageHref = (page: ExtensionPageLink, appId?: string) =>
+  appId ? `${page.href}?app=${encodeURIComponent(appId)}` : page.href;
 
 // Renewed two minutes before its ten run out, so a call never leaves with a stale one.
 const RENEW_BEFORE_MS = 2 * 60_000;
@@ -29,6 +42,9 @@ export function ExtensionShell({
   lang,
   messages,
   initialToken,
+  pages,
+  appId,
+  onNavigate,
 }: {
   installationId: string;
   frameUrl: string;
@@ -36,6 +52,11 @@ export function ExtensionShell({
   lang: string;
   messages: Record<string, string>;
   initialToken: Token;
+  pages: readonly ExtensionPageLink[];
+  // The app whose page the person came from, when a slot opened this one.
+  appId?: string;
+  // Without one the panel itself goes to the page.
+  onNavigate?: (page: ExtensionPageLink) => void;
 }) {
   const frame = React.useRef<HTMLIFrameElement>(null);
   const port = React.useRef<MessagePort | null>(null);
@@ -43,6 +64,14 @@ export function ExtensionShell({
   const brand = useBrand();
   const { resolvedTheme } = useTheme();
   const mode = React.useRef(resolvedTheme);
+  const router = useRouter();
+  const go =
+    onNavigate ??
+    ((page: ExtensionPageLink) => router.push(pageHref(page, appId)));
+  const navigate = React.useRef(go);
+  React.useEffect(() => {
+    navigate.current = go;
+  });
 
   const renew = React.useCallback(async (): Promise<boolean> => {
     const slug = teamSlugFromPath(location.pathname);
@@ -80,11 +109,8 @@ export function ExtensionShell({
       // An expired token is renewed once; the page never hears of it.
       if (res?.status === 401 && (await renew())) res = await send();
       if (!res) throw { code: "UNAVAILABLE", message: "Deplo did not answer." };
-      const answer = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        value?: unknown;
-        error?: unknown;
-      } | null;
+      const answer = (await res.json().catch(() => null)) as CallAnswer | null;
+      for (const t of answer?.toasts ?? []) toast[t.kind](t.message);
       if (answer?.ok) return answer.value;
       throw res.status === 401
         ? { code: "FORBIDDEN", message: "The page's access expired." }
@@ -100,6 +126,8 @@ export function ExtensionShell({
       port.current?.close();
       port.current = received;
       received.onmessage = ({ data }) => {
+        const page = asNavigate(data, pages);
+        if (page) return navigate.current(page);
         const c = asCall(data);
         if (!c) return;
         void call(c.fn, c.input).then(
@@ -131,6 +159,7 @@ export function ExtensionShell({
           ...(logo ? { logoUrl: new URL(logo, location.origin).href } : {}),
         },
         messages,
+        ...(appId ? { appId } : {}),
       } satisfies InitMessage);
     };
     window.addEventListener("message", onMessage);
@@ -138,7 +167,7 @@ export function ExtensionShell({
     if (frame.current && !frame.current.getAttribute("src"))
       frame.current.src = frameUrl;
     return () => window.removeEventListener("message", onMessage);
-  }, [brand, call, frameUrl, lang, messages]);
+  }, [appId, brand, call, frameUrl, lang, messages, pages]);
 
   React.useEffect(() => {
     mode.current = resolvedTheme;

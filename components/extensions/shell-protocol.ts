@@ -28,6 +28,16 @@ export function asCall(data: unknown): CallMessage | null {
   return { type: "call", id: d.id!, fn: d.fn, input: d.input ?? {} };
 }
 
+/** The page a frame asks to go to, when it is one this extension has. */
+export function asNavigate<T extends { path: string }>(
+  data: unknown,
+  pages: readonly T[],
+): T | null {
+  const d = data as { type?: unknown; path?: unknown } | null;
+  if (typeof d !== "object" || d === null || d.type !== "navigate") return null;
+  return pages.find((p) => p.path === d.path) ?? null;
+}
+
 /** The panel's theme as the page gets it: the 28 variables, read off the document. */
 export function readTheme(root: Element, mode: Theme["mode"]): Theme {
   const style = getComputedStyle(root);
