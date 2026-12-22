@@ -27,7 +27,9 @@ export function assembleEnvVar(
     databaseId: row.databaseId,
     databaseUnlinked: row.databaseUnlinked,
     createdByUserId: row.createdByUserId,
+    createdByExtension: row.createdByExtension,
     updatedByUserId: row.updatedByUserId,
+    updatedByExtension: row.updatedByExtension,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -44,7 +46,9 @@ export function envVarToRow(e: EnvVar): EnvVarInsert {
     databaseId: e.databaseId,
     databaseUnlinked: e.databaseUnlinked,
     createdByUserId: e.createdByUserId,
+    createdByExtension: e.createdByExtension,
     updatedByUserId: e.updatedByUserId,
+    updatedByExtension: e.updatedByExtension,
     createdAt: e.createdAt,
     updatedAt: e.updatedAt,
   };

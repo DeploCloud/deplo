@@ -41,7 +41,6 @@ import {
   narrowedScope,
   type ExtensionBadge,
 } from "./auth/request-context";
-import { ALONE_CAPABILITIES } from "./extensions/catalog";
 import { requestIsHttps } from "./public-url";
 import {
   ACTIVE_TEAM_COOKIE,
@@ -306,26 +305,25 @@ function badgeCapabilities(
   return narrowedScope() ? boundedBy(own, PROJECT_SCOPED_CAPABILITIES) : own;
 }
 
-/** An extension with nobody on the request, holding a read badge: the only way it passes a gate alone. */
-export function readingAlone(): {
+/** An extension with nobody on the request: a cron, an event, a webhook. Its badge answers every gate. */
+export function extensionAlone(): {
   teamId: string;
   badge: ExtensionBadge;
 } | null {
   const id = currentIdentity();
   if (!id?.extension || id.userId !== undefined) return null;
-  if (!ALONE_CAPABILITIES.includes(id.extension.capability)) return null;
   return { teamId: id.teamId, badge: id.extension };
 }
 
-/** What the extension holds alone in `teamId`, or null when the request is not an extension reading alone. */
+/** What the extension holds alone in `teamId`, or null when a person is on the request. */
 export function aloneCapabilities(teamId: string): Capability[] | null {
-  const alone = readingAlone();
+  const alone = extensionAlone();
   return alone && badgeCapabilities(alone.badge, alone.teamId, teamId);
 }
 
 export const getActiveTeamId = cache(async (): Promise<string | null> => {
   const user = await getCurrentUser();
-  if (!user) return readingAlone()?.teamId ?? null;
+  if (!user) return extensionAlone()?.teamId ?? null;
   const teams = await teamsForUser(user.id);
   if (teams.length === 0) return null;
   const override = currentIdentity();
@@ -354,12 +352,34 @@ export async function requireActiveTeamId(): Promise<string> {
 }
 
 export interface ActiveMembership {
-  userId: string;
+  // Null for an extension acting alone: a row's author is then its `*Extension` column (ADR-0053).
+  userId: string | null;
   teamId: string;
+  membership: Pick<Membership, "teamId" | "role" | "capabilities">;
+}
+
+export interface PersonMembership extends ActiveMembership {
+  userId: string;
   membership: Membership;
 }
 
 export async function requireMembership(): Promise<ActiveMembership> {
+  const alone = extensionAlone();
+  if (!alone) return requirePersonMembership();
+  const teamId = await requireActiveTeamId();
+  return {
+    userId: null,
+    teamId,
+    membership: {
+      teamId,
+      role: "member",
+      capabilities: aloneCapabilities(teamId) ?? [],
+    },
+  };
+}
+
+/** The twin for what only a person does: an extension alone is refused, whatever its badge. */
+export async function requirePersonMembership(): Promise<PersonMembership> {
   const user = await assertUser();
   const teamId = await requireActiveTeamId();
   const membership = await membershipFor(user.id, teamId);
@@ -381,9 +401,9 @@ export async function currentCapabilities(): Promise<Capability[]> {
 
 export const reachableCapabilities = cache(async (): Promise<Capability[]> => {
   const user = await getCurrentUser();
-  if (!user) return [];
   const teamId = await getActiveTeamId();
   if (!teamId) return [];
+  if (!user) return aloneCapabilities(teamId) ?? [];
   const own = (await membershipFor(user.id, teamId))?.capabilities ?? [];
   if (own.length === 0) return [];
 
@@ -439,7 +459,16 @@ export async function hasCapabilityAnywhere(cap: Capability): Promise<boolean> {
 export async function requireCapability(
   cap: Capability,
 ): Promise<ActiveMembership> {
-  const ctx = await requireMembership();
+  return holding(await requireMembership(), cap);
+}
+
+export async function requirePersonCapability(
+  cap: Capability,
+): Promise<PersonMembership> {
+  return holding(await requirePersonMembership(), cap);
+}
+
+function holding<T extends ActiveMembership>(ctx: T, cap: Capability): T {
   if (!ctx.membership.capabilities.includes(cap))
     throw userError("access.permissionMissing", {
       permission: permissionName(cap),
@@ -602,7 +631,7 @@ export async function reachesWholeTeam(): Promise<boolean> {
   if (narrowedScope()) return false;
   const user = await getCurrentUser();
   // Fail closed: the next caller will not prove a session first. Alone, the extension's reach is its team.
-  if (!user) return readingAlone() !== null;
+  if (!user) return extensionAlone() !== null;
   const teamId = await getActiveTeamId();
   if (!teamId) return false;
   return (await memberScopeFor(user.id, teamId)) == null;

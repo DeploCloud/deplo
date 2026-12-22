@@ -67,6 +67,8 @@ export const deployments = pgTable(
     creatorUserId: text("creator_user_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    // The extension that deployed it, by slug, beside the person or alone (ADR-0053 §5).
+    creatorExtension: text("creator_extension"),
     creatorProvider: text("creator_provider"),
     createdAt: isoTimestamptz("created_at").notNull(),
     // Queued until GitHub lets it through: the queue starts it then, and a cancel drops the wait with the row.
@@ -146,6 +148,7 @@ export const appPreviews = pgTable(
     approvedByUserId: text("approved_by_user_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    approvedByExtension: text("approved_by_extension"),
     approvedAt: isoTimestamptz("approved_at"),
     approvedSha: text("approved_sha"),
     deployKey: text("deploy_key").notNull(),

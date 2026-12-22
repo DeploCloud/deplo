@@ -20,7 +20,7 @@ import { newId, nowIso } from "../ids";
 import { assertUser, getCurrentUser } from "../auth/current-user";
 import {
   requireActiveTeamId,
-  requireCapability,
+  requirePersonCapability,
   requireInstanceAdmin,
   setActiveTeam,
   teamsForUser,
@@ -225,7 +225,7 @@ export async function updateTeam(input: {
   name?: string;
   requireTwoFactor?: boolean;
 }): Promise<Team> {
-  const { teamId, userId } = await requireCapability("manage_team");
+  const { teamId, userId } = await requirePersonCapability("manage_team");
   const name = input.name?.trim();
   if (name !== undefined && !name) throw userError("teams.nameRequired");
   if (input.requireTwoFactor && !(await meetsTwoFactorMandate(userId)))
@@ -264,7 +264,7 @@ export async function updateTeam(input: {
 }
 
 export async function updateTeamAvatar(image: string | null): Promise<Team> {
-  const { teamId } = await requireCapability("manage_team");
+  const { teamId } = await requirePersonCapability("manage_team");
   const next = image?.trim() || null;
   if (next && !isValidTeamAvatarValue(next))
     throw userError("account.pictureUnsupported");

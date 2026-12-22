@@ -262,9 +262,17 @@ test("alone, a list reads every team and a resource reads its own", async () => 
   assert.deepEqual(rows.map((r) => r.teamId).sort(), [TEAM_A, TEAM_B]);
 });
 
-test("alone, the variables stay closed: apps.env.read needs a person", async () => {
+test("alone, apps.env.read lists the variables, a secret's value never", async () => {
   const r = await call("apps.env.read", { appId: APP_A });
-  assert.deepEqual([r.ok, r.code], [false, "FORBIDDEN"]);
+  assert.deepEqual(
+    (r.value as { key: string; value: string | null }[])
+      .map((e) => [e.key, e.value])
+      .sort(),
+    [
+      ["PORT", "3000"],
+      ["TOKEN", null],
+    ],
+  );
 });
 
 test("a list pages with limit and offset", async () => {
@@ -324,8 +332,8 @@ test("an input off the schema is BAD_INPUT, after the permissions", async () => 
     (await call("metrics.read", { appId: APP_A, databaseId: DB_A })).code,
     "BAD_INPUT",
   );
-  // The Judge speaks first: alone, a read with no team is FORBIDDEN, and so is an undeclared action.
-  assert.equal((await call("apps.read", {})).code, "FORBIDDEN");
+  // The Judge speaks first: an undeclared action is FORBIDDEN whatever its input.
+  assert.equal((await call("apps.read", {})).code, "BAD_INPUT");
   assert.equal(
     (await call("apps.delete", { nonsense: true })).code,
     "FORBIDDEN",

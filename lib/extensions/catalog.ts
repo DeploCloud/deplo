@@ -83,14 +83,6 @@ export const EXTENSION_ACTIONS = {
 
 export type ExtensionAction = keyof typeof EXTENSION_ACTIONS;
 
-/** What a badge may carry with nobody on the request: the read actions' capabilities, so alone it only reads. */
-export const ALONE_CAPABILITIES: readonly Capability[] = [
-  "view",
-  "view_logs",
-  "view_metrics",
-  "view_activity",
-];
-
 /** Permissions that touch no Deplo resource: the Judge checks them against the manifest alone. */
 export const EXTENSION_ONLY_PERMISSIONS = [
   "storage.read",

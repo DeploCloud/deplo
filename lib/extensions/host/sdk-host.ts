@@ -6,11 +6,9 @@ import {
   type WriteAction,
   writeInputs,
 } from "@deplocloud/sdk/manifest";
-import { asc, eq } from "drizzle-orm";
+import { asc } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import { apps } from "../../db/schema/control-plane/apps";
-import { databases } from "../../db/schema/control-plane/databases";
 import { teams } from "../../db/schema/control-plane/identity";
 import { UserError } from "../../i18n/user-error";
 import { rateLimit } from "../../security";
@@ -30,6 +28,7 @@ import {
   V1Error,
 } from "./executor";
 import type { CallReply } from "./protocol";
+import { teamOfResource } from "./resource-team";
 import { isV1Read, V1_READS } from "./v1";
 
 export const CALLS_PER_RUN = 100;
@@ -54,28 +53,19 @@ const field = (input: unknown, key: string): string | null => {
   return typeof v === "string" ? v : null;
 };
 
-// The team a call lands in: its resource's, the one it names, the click's, or every team for a list alone.
+// The team a call lands in: its app's or database's, the one it names, the click's, its other resource's, or every
+// team for a list alone. Null when nothing says one: the Judge refuses it.
 async function teamsFor(
   run: Run,
+  action: string,
   input: unknown,
   fanOut: boolean,
 ): Promise<(string | null)[]> {
-  const appId = field(input, "appId");
-  const databaseId = field(input, "databaseId");
-  if (appId || databaseId) {
-    const [row] = appId
-      ? await getDb()
-          .select({ teamId: apps.teamId })
-          .from(apps)
-          .where(eq(apps.id, appId))
-      : await getDb()
-          .select({ teamId: databases.teamId })
-          .from(databases)
-          .where(eq(databases.id, databaseId!));
-    return [row?.teamId ?? run.teamId];
-  }
   const named = field(input, "teamId") ?? run.teamId;
-  if (named || !fanOut) return [named];
+  if (field(input, "appId") || field(input, "databaseId"))
+    return [(await teamOfResource(action, input)) ?? named];
+  if (named) return [named];
+  if (!fanOut) return [await teamOfResource(action, input)];
   const all = await getDb()
     .select({ id: teams.id })
     .from(teams)
@@ -166,13 +156,6 @@ export async function hostCall(
           "not supported yet",
           `${action} is not supported yet.`,
         );
-      // Until the writes alone land (EXT-29), a write needs the person of a click.
-      if (write && ctx.run.userId === null)
-        return refusal(
-          "UNAVAILABLE",
-          "writes without a person are not available yet",
-          `${action} without a person is not available yet.`,
-        );
       const p = schema.safeParse(input);
       if (!p.success)
         return refusal(
@@ -213,7 +196,12 @@ export async function hostCall(
       field(input, "url") ??
       undefined;
     const results: unknown[] = [];
-    for (const teamId of await teamsFor(ctx.run, input, read?.list ?? false)) {
+    for (const teamId of await teamsFor(
+      ctx.run,
+      action,
+      input,
+      read?.list ?? false,
+    )) {
       const decision = await judge(ctx.run, { action, teamId, target }, check);
       results.push(
         await execute(decision, () =>

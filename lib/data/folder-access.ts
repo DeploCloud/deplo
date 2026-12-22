@@ -10,8 +10,9 @@ import {
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { users as usersTable } from "../db/schema/control-plane/identity";
 import { folders as foldersTable } from "../db/schema/control-plane/projects";
-import { assertUser, getCurrentUser } from "../auth/current-user";
+import { actorName, assertUser, getCurrentUser } from "../auth/current-user";
 import {
+  aloneCapabilities,
   getActiveTeamId,
   isInstanceAdmin,
   membershipFor,
@@ -96,7 +97,7 @@ export async function requireFolderCapability(
     throw userError("folders.access.manageDenied");
   }
   const f = await folderRow(folderId);
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   return { teamId: f!.teamId, userName };
 }
 
@@ -145,6 +146,8 @@ export async function folderIsOwnerOrAdmin(folderId: string): Promise<boolean> {
 export async function visibleFolderIds(
   teamId: string,
 ): Promise<Set<string> | "all"> {
+  // Alone the extension reaches its whole team, with no person's shares.
+  if (aloneCapabilities(teamId)?.length) return "all";
   const user = await getCurrentUser();
   if (!user) return new Set();
   const admin = await isInstanceAdmin();

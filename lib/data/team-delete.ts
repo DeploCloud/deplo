@@ -17,7 +17,7 @@ import { localized } from "../notify/text";
 import { currentIdentity } from "../auth/request-context";
 import {
   isInstanceAdmin,
-  requireMembership,
+  requirePersonMembership,
   setActiveTeam,
   teamsForUser,
 } from "../membership";
@@ -51,7 +51,7 @@ interface DeleteTeamContext {
 
 // Deleting a team removes every membership including the founder's, so the gate is founder-or-instance-admin, not manage_team.
 async function deleteTeamContext(): Promise<DeleteTeamContext> {
-  const { userId, teamId, membership } = await requireMembership();
+  const { userId, teamId, membership } = await requirePersonMembership();
   const override = currentIdentity();
   if (override && override.teamId !== teamId) {
     throw userError("tokens.teamLeft");

@@ -5,7 +5,7 @@ import {
   type GithubAppDTO,
   type GithubInstallationDTO,
 } from "@/lib/data/github";
-import { requireCapability } from "@/lib/membership";
+import { requirePersonCapability } from "@/lib/membership";
 import {
   resolveManifestBaseUrl,
   PUBLIC_URL_PLACEHOLDER,
@@ -97,7 +97,7 @@ builder.mutationFields((t) => ({
       }),
     },
     resolve: async (_r, { org, returnTo }): Promise<GithubConnectStart> => {
-      const { userId } = await requireCapability("manage_git");
+      const { userId } = await requirePersonCapability("manage_git");
       const base = resolveManifestBaseUrl();
       if (base === PUBLIC_URL_PLACEHOLDER) {
         throw userError("integrations.github.publicUrlMissing");

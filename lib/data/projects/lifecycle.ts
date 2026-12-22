@@ -12,7 +12,7 @@ import {
   environments as environmentsTable,
 } from "../../db/schema/control-plane/projects";
 import { defaultEnvironmentRows } from "../environments";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import {
   requireCapability,
@@ -44,7 +44,7 @@ export async function createProject(
   color?: string | null,
 ): Promise<ProjectSummary> {
   const { teamId, userId } = await requireCapability("create_projects");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const clean = cleanName(name);
   const cleanColor = color ? cleanHexColor(color) : null;
   const slug = await uniqueProjectSlug(teamId, clean);
@@ -96,7 +96,7 @@ export async function renameProject(id: string, name: string): Promise<void> {
   const { teamId } = await requireCapability("organize_projects");
   await requireReachableProject(id, teamId);
   await assertContainerNotMigrating("project", id);
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const clean = cleanName(name);
   const updated = await getDb()
     .update(projectsTable)
@@ -130,7 +130,7 @@ export async function setProjectColor(
   const { teamId } = await requireCapability("organize_projects");
   await requireReachableProject(id, teamId);
   await assertContainerNotMigrating("project", id);
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const next = color ? cleanHexColor(color) : null;
   const rows = await getDb()
     .select()
@@ -162,7 +162,7 @@ export async function deleteProject(
   const { teamId } = await requireCapability("delete_projects");
   await requireReachableProject(id, teamId);
   await assertContainerNotMigrating("project", id);
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   if (opts.deleteApps) {
     const { deleteAppsIn } = await import("../apps/bulk");
     await deleteAppsIn({ projectId: id });

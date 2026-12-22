@@ -26,7 +26,6 @@ import {
   isInstanceAdmin,
   membershipFor,
   permissionName,
-  readingAlone,
   requireMembership,
   storedInstanceAdmin,
   type ActiveMembership,
@@ -478,9 +477,12 @@ async function resolveOne(
 
 export async function nodeCapabilities(node: NodeRef): Promise<Capability[]> {
   const user = await getCurrentUser();
-  if (!user) return [];
   const activeTeamId = await getActiveTeamId();
   if (!activeTeamId) return [];
+  if (!user)
+    return (await teamOf(node)) === activeTeamId
+      ? withView(aloneCapabilities(activeTeamId) ?? [])
+      : [];
   return resolveOne(user.id, node, await isInstanceAdmin(), activeTeamId);
 }
 
@@ -591,7 +593,7 @@ export const appCapabilities = cache(async function appCapabilities(
 ): Promise<Capability[]> {
   let teamId: string;
   try {
-    teamId = readingAlone()?.teamId ?? (await requireMembership()).teamId;
+    ({ teamId } = await requireMembership());
   } catch {
     return [];
   }
@@ -605,7 +607,6 @@ export async function hasAppCapability(
   return (await appCapabilities(appId)).includes(cap);
 }
 
-// The write gate: it needs a person, so an extension alone never passes it.
 async function appGate(appId: string) {
   const ctx = await requireMembership();
   const reach = await appReach(appId, ctx.teamId);

@@ -8,7 +8,7 @@ import {
   projects as projectsTable,
   environments as environmentsTable,
 } from "../../db/schema/control-plane/projects";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { currentMemberScope, requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
@@ -46,7 +46,7 @@ export async function moveAppToProject(
   projectId: string | null,
 ): Promise<void> {
   const { teamId } = await requireAppCapability(appId, "move_apps");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const s = (
     await getDb()
       .select({
@@ -126,7 +126,7 @@ export async function moveAppToEnvironment(
   environmentId: string,
 ): Promise<void> {
   const { teamId } = await requireAppCapability(appId, "move_apps");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const s = (
     await getDb()
       .select({

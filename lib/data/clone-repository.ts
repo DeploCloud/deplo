@@ -10,7 +10,7 @@ import {
 import { getCurrentUser } from "../auth/current-user";
 import {
   requireActiveTeamId,
-  requireCapability,
+  requirePersonCapability,
   requireTeamWide,
 } from "../membership";
 import { assembleGithubApp, assembleGithubInstallation } from "./infra-rows";
@@ -184,7 +184,7 @@ export async function githubSignInUrl(
   installationId: string,
   returnTo: string | null,
 ): Promise<string> {
-  const { teamId, userId } = await requireCapability("create_apps");
+  const { teamId, userId } = await requirePersonCapability("create_apps");
   const { app } = await installationInTeam(installationId, teamId);
   return userAuthorizeUrl({
     app,
@@ -357,7 +357,7 @@ async function cloneToConnection(
 export async function cloneRepository(
   input: CloneRepositoryInput,
 ): Promise<ClonedRepository> {
-  const { teamId, userId } = await requireCapability("create_apps");
+  const { teamId, userId } = await requirePersonCapability("create_apps");
   await requireTeamWide("the team's git accounts");
   const user = await getCurrentUser();
 

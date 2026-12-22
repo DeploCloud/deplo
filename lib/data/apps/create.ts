@@ -1,4 +1,5 @@
 import { authorizeComposeTraefik } from "./traefik-labels";
+import { currentExtension } from "../../auth/request-context";
 import "server-only";
 
 import { eq } from "drizzle-orm";
@@ -460,7 +461,9 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
         databaseId: null,
         databaseUnlinked: false,
         createdByUserId: userId,
+        createdByExtension: currentExtension(),
         updatedByUserId: userId,
+        updatedByExtension: currentExtension(),
         createdAt: now,
         updatedAt: now,
       } satisfies EnvVar;
@@ -497,6 +500,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
             await tx.insert(appsTable).values({
               ...appToRow(project),
               createdByUserId: userId,
+              createdByExtension: currentExtension(),
               hostReachBy: reach.length > 0 ? userId : null,
               traefikLabelsBy,
             });

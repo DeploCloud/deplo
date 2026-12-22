@@ -32,7 +32,10 @@ import {
 } from "../data/backup-test-helpers";
 import { UserError } from "../i18n/user-error";
 import type { Capability } from "../types/identity";
-import { requireCapability } from "../membership";
+import {
+  requireAppCapability,
+  requireNodeCapability,
+} from "../data/node-access";
 import { EXTENSION_ACTIONS } from "./catalog";
 import { getAppBySlug, listApps } from "../data/apps/listing";
 import { listDomains } from "../data/domains/crud";
@@ -289,23 +292,37 @@ test("alone, the badge scope narrows reach like a scoped token", async () => {
   );
 });
 
-test("alone, a write or a reveal is refused as it is today", async () => {
-  const unauthorized = withKey("auth.unauthorized");
-  await alone("deploy_apps", async () => {
-    await assert.rejects(redeploy(APP_1), unauthorized);
-    await assert.rejects(listApps(), withKey("access.noActiveTeam"));
+test("alone, a badge opens the gate of its one capability and no other", async () => {
+  const missing = withKey("access.permissionMissing");
+  await alone("control_apps", async () => {
+    assert.equal(
+      (await requireAppCapability(APP_F, "control_apps")).userId,
+      null,
+    );
+    await assert.rejects(requireAppCapability(APP_1, "deploy_apps"), missing);
+    await assert.rejects(redeploy(APP_1), missing);
+    await assert.rejects(
+      requireAppCapability(APP_B, "control_apps"),
+      withKey("apps.notFound"),
+    );
   });
-  await alone("reveal_secrets", async () => {
-    await assert.rejects(requireCapability("reveal_secrets"), unauthorized);
-    await assert.rejects(getConnectionString(DB_A), unauthorized);
+  await alone("organize_folders", async () => {
+    await requireNodeCapability(
+      { kind: "folder", id: "fld_private" },
+      "organize_folders",
+    );
+    await assert.rejects(
+      requireNodeCapability(
+        { kind: "folder", id: "fld_b" },
+        "organize_folders",
+      ),
+      withKey("folders.notFound"),
+    );
   });
-  await alone("open_app_console", async () =>
-    assert.rejects(execInContainer(APP_1, "ls"), unauthorized),
-  );
-  // A read badge opens no write gate either: those still need a person.
   await alone("view", async () => {
-    await assert.rejects(redeploy(APP_1), unauthorized);
-    await assert.rejects(requireCapability("view"), unauthorized);
+    await assert.rejects(redeploy(APP_1), missing);
+    await assert.rejects(execInContainer(APP_1, "ls"));
+    await assert.rejects(getConnectionString(DB_A), missing);
   });
   assert.equal((await db.select().from(deployments)).length, 0);
 });

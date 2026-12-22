@@ -40,7 +40,9 @@ export interface BasicAuthUser {
   passwordEnc: string;
   imported?: boolean;
   createdByUserId: ID | null;
+  createdByExtension?: string | null;
   updatedByUserId: ID | null;
+  updatedByExtension?: string | null;
   createdAt: string;
   updatedAt: string;
 }

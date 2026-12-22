@@ -39,6 +39,11 @@ export const VarAuthorRef = builder
         description:
           "Resolved profile picture: a chosen face or an uploaded image, else null for the monogram.",
       }),
+      extension: t.exposeString("extension", {
+        nullable: true,
+        description:
+          "The extension that wrote it, by slug: for this person, or with nobody behind it. Alone it is the author, so `name` and `username` are its slug and `id` starts with `ext:`.",
+      }),
     }),
   });
 

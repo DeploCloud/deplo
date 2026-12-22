@@ -64,6 +64,11 @@ export function currentIdentity(): RequestIdentity | null {
   return store.getStore() ?? null;
 }
 
+/** The slug of the extension acting, for a person or alone: what a row's author columns store beside the person. */
+export function currentExtension(): string | null {
+  return currentIdentity()?.extension?.slug ?? null;
+}
+
 export function narrowedScope(): TokenScope | null {
   const id = currentIdentity();
   const scope = id?.token?.scope ?? id?.extension?.scope;

@@ -54,6 +54,7 @@ import {
 import { composeNamesOnNetwork } from "../deploy/compose-stack/compose-read";
 import { stackName } from "../deploy/deploy-key";
 import { requireAppCapability } from "./node-access";
+import { requirePersonMembership } from "../membership";
 import { assertServerAccessibleTx } from "./servers/team-access";
 import {
   assertHostnameNotAnotherTeams,
@@ -134,7 +135,8 @@ const appColumns = {
 
 export const appTransferInfo = cache(
   async (appId: string): Promise<AppTransferInfo> => {
-    const { userId, teamId } = await requireAppCapability(appId, "move_apps");
+    const { userId, teamId } = await requirePersonMembership();
+    await requireAppCapability(appId, "move_apps");
     const db = getDb();
     const app = (
       await db
@@ -331,7 +333,8 @@ export async function transferAppToTeam(
   destTeamId: string,
   databaseIds: string[] = [],
 ): Promise<void> {
-  const { userId, teamId } = await requireAppCapability(appId, "move_apps");
+  const { userId, teamId } = await requirePersonMembership();
+  await requireAppCapability(appId, "move_apps");
   await requireAppCapability(appId, "manage_env");
   const userName = (await getCurrentUser())?.name ?? "Someone";
   const db = getDb();

@@ -7,7 +7,7 @@ import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { teamFolderOrder } from "../db/schema/control-plane/display-order";
 import { folders as foldersTable } from "../db/schema/control-plane/projects";
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
 import {
   requireActiveTeamId,
@@ -215,7 +215,7 @@ export async function createFolder(
   parentId?: string | null,
 ): Promise<FolderSummary> {
   const { teamId, userId } = await requireCapability("create_folders");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const clean = cleanName(name);
   const cleanColor = color ? cleanHexColor(color) : null;
   if (parentId) {
@@ -421,7 +421,7 @@ export async function moveAppToFolder(
   folderId: string | null,
 ): Promise<void> {
   const { teamId } = await requireAppCapability(appId, "move_apps");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const proj = await getDb()
     .select({
       id: appsTable.id,
@@ -463,7 +463,7 @@ export async function moveAppsToFolder(
   folderId: string | null,
 ): Promise<number> {
   const { teamId } = await requireCapability("move_apps");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   let folderName = "";
   if (folderId) {
     const f = await getDb()

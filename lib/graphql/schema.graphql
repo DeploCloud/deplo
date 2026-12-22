@@ -8842,6 +8842,11 @@ type VarAuthor {
   Resolved profile picture: a chosen face or an uploaded image, else null for the monogram.
   """
   avatarUrl: String
+
+  """
+  The extension that wrote it, by slug: for this person, or with nobody behind it. Alone it is the author, so `name` and `username` are its slug and `id` starts with `ext:`.
+  """
+  extension: String
   id: ID!
   name: String
   username: String

@@ -184,7 +184,7 @@ test("instance actions and team actions without a team are refused", async () =>
   );
   await assert.rejects(
     judge(run, { action: "apps.read", teamId: null }),
-    forbidden,
+    (e) => e instanceof ExtensionRefused && e.code === "BAD_INPUT",
   );
   assert.deepEqual(
     (await decisions()).map((r) => r.reason),

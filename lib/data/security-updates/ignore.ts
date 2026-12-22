@@ -2,7 +2,8 @@ import "server-only";
 
 import { and, eq, inArray, isNull } from "drizzle-orm";
 
-import { getCurrentUser, actorName } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
+import { currentExtension } from "../../auth/request-context";
 import { getDb } from "../../db/client";
 import { apps } from "../../db/schema/control-plane/apps";
 import {
@@ -38,7 +39,7 @@ async function resolveTarget(t: IgnoreTarget) {
   if (Boolean(t.appId) === Boolean(t.databaseId))
     throw userError("instance.securityUpdates.oneTarget");
   if (t.appId) {
-    const { teamId } = await requireAppCapability(
+    const { teamId, userId } = await requireAppCapability(
       t.appId,
       "ignore_security_updates",
     );
@@ -50,16 +51,24 @@ async function resolveTarget(t: IgnoreTarget) {
     if (!app) throw userError("apps.notFound");
     return {
       teamId,
+      userId,
       appId: t.appId,
       databaseId: null,
       name: app.name,
       vulnIds,
     };
   }
-  const { teamId } = await requireCapability("ignore_security_updates");
+  const { teamId, userId } = await requireCapability("ignore_security_updates");
   const db = await getDatabase(t.databaseId!);
   if (!db || db.teamId !== teamId) throw userError("databases.notFound");
-  return { teamId, appId: null, databaseId: db.id, name: db.name, vulnIds };
+  return {
+    teamId,
+    userId,
+    appId: null,
+    databaseId: db.id,
+    name: db.name,
+    vulnIds,
+  };
 }
 
 function subjectOf(appId: string | null, databaseId: string | null) {
@@ -112,7 +121,7 @@ export async function ignoreSecurityUpdate(
   if (!(IGNORE_DAYS as readonly number[]).includes(days))
     throw userError("instance.securityUpdates.days");
   const reason = (t.reason ?? "").trim().slice(0, MAX_REASON);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const now = nowIso();
   const expiresAt = new Date(Date.now() + days * 86_400_000).toISOString();
   await getDb()
@@ -126,8 +135,9 @@ export async function ignoreSecurityUpdate(
         vulnId,
         reason,
         expiresAt,
-        createdBy: user.name,
-        createdByUserId: user.id,
+        createdBy: actor,
+        createdByUserId: target.userId,
+        createdByExtension: currentExtension(),
         createdAt: now,
       })),
     )
@@ -140,8 +150,9 @@ export async function ignoreSecurityUpdate(
       set: {
         reason,
         expiresAt,
-        createdBy: user.name,
-        createdByUserId: user.id,
+        createdBy: actor,
+        createdByUserId: target.userId,
+        createdByExtension: currentExtension(),
         createdAt: now,
       },
     });
@@ -154,7 +165,7 @@ export async function ignoreSecurityUpdate(
   await recordActivity(
     "security_update",
     `Ignored ${what} in ${target.name} until ${expiresAt.slice(0, 10)}${reason ? `: ${reason}` : ""}`,
-    user.name,
+    actor,
     target.appId,
     target.teamId,
     null,

@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { githubApps as githubAppsTable } from "../db/schema/control-plane/integrations";
 import { getCurrentUser } from "../auth/current-user";
-import { requireCapability } from "../membership";
+import { requirePersonCapability } from "../membership";
 import { assembleGithubApp } from "./infra-rows";
 import { recordActivity } from "./activity";
 import { completeUserAuthorize } from "../github/user-token";
@@ -16,7 +16,7 @@ export async function completeGithubUserAuthorize(
   code: string,
   publicBase: string,
 ): Promise<void> {
-  const { teamId, userId } = await requireCapability("create_apps");
+  const { teamId, userId } = await requirePersonCapability("create_apps");
   const row = (
     await getDb()
       .select()

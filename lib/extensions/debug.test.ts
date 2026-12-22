@@ -13,7 +13,6 @@ import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { currentIdentity, runWithIdentity } from "../auth/request-context";
 import { activities } from "../db/schema/control-plane/activity";
-import { deployments } from "../db/schema/control-plane/deployments";
 import { envVars } from "../db/schema/control-plane/env-vars";
 import {
   extensionDecisions,
@@ -28,13 +27,22 @@ import { listActivity } from "../data/activity";
 import { getAppMetrics } from "../data/container-metrics";
 import { resolveLogsTarget } from "../data/console";
 import { listEnv } from "../data/env";
-import { redeploy } from "../data/deployments/stack-actions";
 import { UserError } from "../i18n/user-error";
 import { nowIso } from "../ids";
-import { requireCapability } from "../membership";
+import {
+  canConfigureTraefik,
+  canExposePorts,
+  canMountHostVolumes,
+  isInstanceAdmin,
+  requireCapability,
+  requireConfigureTraefik,
+  requireExposePorts,
+  requireInstanceAdmin,
+  requireMountHostVolumes,
+  requirePersonMembership,
+} from "../membership";
 import type { Capability } from "../types/identity";
 import {
-  ALONE_CAPABILITIES,
   EXTENSION_ACTIONS,
   EXTENSION_ONLY_PERMISSIONS,
   INSTANCE,
@@ -266,7 +274,7 @@ test("an extension that declares nothing is refused every action", async () => {
 const unauthorized = (e: unknown) =>
   e instanceof UserError && e.key === "auth.unauthorized";
 
-// One real read gate per capability an extension may use alone.
+// One real read gate per capability a read action carries.
 const READ_GATES: Record<string, () => Promise<void>> = {
   view: async () =>
     assert.deepEqual(
@@ -283,34 +291,53 @@ const READ_GATES: Record<string, () => Promise<void>> = {
     assert.ok((await listActivity()).some((a) => a.id === "act_1")),
 };
 
-test("alone, every read action reaches its read gate and every write is refused", async () => {
-  assert.deepEqual(
-    Object.keys(READ_GATES).sort(),
-    [...ALONE_CAPABILITIES].sort(),
-  );
+test("alone, every team action passes its gate, and only that one", async () => {
   const run = await alone();
-  let reads = 0;
   for (const action of teamActions) {
     const capability = EXTENSION_ACTIONS[action].capability as Capability;
     const { decision } = await ask(run, action);
     assert.ok(decision, action);
-    if (ALONE_CAPABILITIES.includes(capability)) {
-      reads++;
-      await execute(decision, READ_GATES[capability]);
-    } else
+    const gate = await execute(decision, async () => {
+      await READ_GATES[capability]?.();
+      const other = capability === "view_logs" ? "view_metrics" : "view_logs";
       await assert.rejects(
-        execute(decision, () => requireCapability(capability)),
-        unauthorized,
+        requireCapability(other),
+        (e) => e instanceof UserError && e.key === "access.permissionMissing",
         action,
       );
+      return requireCapability(capability);
+    });
+    assert.deepEqual(
+      [gate.userId, gate.teamId, gate.membership.capabilities],
+      [null, TEAM_A, [capability]],
+      action,
+    );
   }
-  assert.ok(reads > 0 && reads < teamActions.length);
-  const { decision } = await ask(run, "apps.deploy");
-  await assert.rejects(
-    execute(decision!, () => redeploy(APP_1)),
-    unauthorized,
-  );
-  assert.equal((await db.select().from(deployments)).length, 0);
+  await assertLog();
+});
+
+test("alone, what only a person holds is refused whatever the badge", async () => {
+  const run = await alone();
+  const { decision } = await ask(run, "apps.configure");
+  await execute(decision!, async () => {
+    for (const gate of [
+      requireInstanceAdmin,
+      requireExposePorts,
+      requireMountHostVolumes,
+      requireConfigureTraefik,
+      requirePersonMembership,
+    ])
+      await assert.rejects(gate(), unauthorized, gate.name);
+    assert.deepEqual(
+      await Promise.all([
+        isInstanceAdmin(),
+        canExposePorts(),
+        canMountHostVolumes(),
+        canConfigureTraefik(),
+      ]),
+      [false, false, false, false],
+    );
+  });
   await assertLog();
 });
 

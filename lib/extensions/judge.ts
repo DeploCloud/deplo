@@ -74,6 +74,13 @@ export interface Refusal {
   message: string;
 }
 
+const NO_TEAM: Refusal = {
+  code: "BAD_INPUT",
+  reason: "a Deplo action needs a team",
+  message:
+    "Deplo found no team for this call: name an existing resource, or give a teamId.",
+};
+
 // Only `judge` issues one, and the Executor spends each one once (ADR-0053).
 const issued = new WeakSet<Decision>();
 
@@ -292,7 +299,10 @@ export async function judge(
         ? "the installation is not active"
         : (actionProblem(run, manifest, request) ??
           (await personProblem(run, action, request.teamId, manifest)));
-  const refused = !reason && check ? await check() : null;
+  const refused = reason
+    ? null
+    : ((await check?.()) ??
+      (capability && request.teamId === null ? NO_TEAM : null));
 
   await getDb()
     .insert(extensionDecisions)
@@ -333,11 +343,7 @@ async function orphanProblem(run: Run, action: string): Promise<string | null> {
 function actionProblem(
   run: Run,
   manifest: Partial<Manifest>,
-  {
-    action,
-    teamId,
-    target,
-  }: { action: string; teamId: string | null; target?: string },
+  { action, target }: { action: string; target?: string },
 ): string | null {
   if (DEPLO_STORAGE.includes(action))
     return deploRuns.get(run) === action
@@ -355,7 +361,7 @@ function actionProblem(
   if (isExtensionAction(action)) {
     if (EXTENSION_ACTIONS[action].capability === INSTANCE)
       return "instance actions wait for instance permissions";
-    return teamId === null ? "a Deplo action needs a team" : null;
+    return null;
   }
   const [name, arg] = permission.split(": ", 2);
   const known =

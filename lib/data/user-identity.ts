@@ -43,6 +43,18 @@ export async function loadUserIdentities(
 export function authorOf(
   id: string | null,
   authors: Map<string, VarAuthor>,
+  extension?: string | null,
 ): VarAuthor | null {
-  return (id && authors.get(id)) || null;
+  const person = (id && authors.get(id)) || null;
+  if (!extension) return person;
+  return person
+    ? { ...person, extension }
+    : {
+        id: `ext:${extension}`,
+        name: extension,
+        username: extension,
+        avatarColor: "",
+        avatarUrl: null,
+        extension,
+      };
 }

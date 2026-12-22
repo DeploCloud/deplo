@@ -16,6 +16,7 @@ import { newId, nowIso } from "../ids";
 import {
   requireActiveTeamId,
   requireCapability,
+  requirePersonCapability,
   requireTeamWide,
 } from "../membership";
 import {
@@ -436,7 +437,9 @@ export async function channelsForAlert(
 }
 
 export async function sendTestNotification(channelId: string): Promise<void> {
-  const { teamId, userId } = await requireCapability("manage_notifications");
+  const { teamId, userId } = await requirePersonCapability(
+    "manage_notifications",
+  );
   if (
     !(await rateLimit(`notify-test:${userId}`, { limit: 10, windowMs: 60_000 }))
       .ok

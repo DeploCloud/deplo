@@ -13,7 +13,7 @@ import {
   getActiveTeamId,
   hasCapability,
   reachesWholeTeam,
-  requireMembership,
+  requirePersonMembership,
 } from "../membership";
 import { userError } from "../i18n/user-error";
 import type { GitRepo } from "../types/build";
@@ -113,7 +113,7 @@ export async function suggestNewReposEnabled(): Promise<boolean> {
 
 // A personal preference: it changes what this member sees, nothing anyone else does.
 export async function setSuggestNewRepos(enabled: boolean): Promise<boolean> {
-  const { userId, teamId } = await requireMembership();
+  const { userId, teamId } = await requirePersonMembership();
   const updated = await getDb()
     .update(memberships)
     .set({ suggestNewRepos: enabled })

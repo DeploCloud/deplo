@@ -3,7 +3,8 @@ import "server-only";
 import { cache } from "@/lib/request-cache";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 
-import { getCurrentUser } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
+import { currentExtension } from "../auth/request-context";
 import { encryptSecret } from "../crypto";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -228,7 +229,7 @@ export async function deployPullRequest(
 ): Promise<AppPreviewDTO> {
   await requireAppCapability(appId, "manage_previews");
   const app = await ownedApp(appId);
-  const user = await getCurrentUser();
+  const actor = await actorName();
   const full = app.repo ? githubFullName(app.repo) : null;
   if (!full || !app.repo?.installationId) {
     throw userError("deployments.preview.noRepo");
@@ -255,7 +256,7 @@ export async function deployPullRequest(
       baseBranch: pr.baseRef,
       isFork: pr.fromFork,
     },
-    { actor: user?.name ?? "Deplo", approve: true, manual: true },
+    { actor, approve: true, manual: true },
   );
   if (res.refusal) throw refusalError(res.refusal);
   const dto = await previewById(res.previewId!);
@@ -265,7 +266,7 @@ export async function deployPullRequest(
       app: app.name,
       pr: String(prNumber),
     }),
-    user?.name ?? "Deplo",
+    actor,
     appId,
   );
   return dto;
@@ -281,8 +282,8 @@ export async function redeployPreview(
   if (p.isFork ? p.approvedSha !== p.headSha : !p.approvedAt) {
     throw userError("deployments.preview.approveFork");
   }
-  const user = await getCurrentUser();
-  await deployPreviewRow(previewId, { actor: user?.name ?? "Deplo" });
+  const actor = await actorName();
+  await deployPreviewRow(previewId, { actor });
   return previewById(previewId);
 }
 
@@ -291,12 +292,13 @@ export async function approvePreview(
 ): Promise<AppPreviewDTO> {
   const p = await ownedPreview(previewId);
   const { userId } = await requireAppCapability(p.appId, "manage_previews");
-  const user = await getCurrentUser();
+  const actor = await actorName();
   const now = nowIso();
   const updated = await getDb()
     .update(appPreviewsTable)
     .set({
       approvedByUserId: userId,
+      approvedByExtension: currentExtension(),
       approvedAt: now,
       approvedSha: p.headSha,
       updatedAt: now,
@@ -316,10 +318,10 @@ export async function approvePreview(
       repo: p.headRepo || "fork",
       sha: p.headSha.slice(0, 7),
     }),
-    user?.name ?? "Deplo",
+    actor,
     p.appId,
   );
-  await deployPreviewRow(previewId, { actor: user?.name ?? "Deplo" });
+  await deployPreviewRow(previewId, { actor });
   return previewById(previewId);
 }
 
@@ -359,7 +361,7 @@ export async function writeAppPreviewSettings(
   const app = await loadAppGraph(appId);
   if (!app || app.teamId !== membership.teamId)
     throw userError("apps.notFound");
-  const user = await getCurrentUser();
+  const actor = await actorName();
 
   const patch: Partial<typeof appsTable.$inferInsert> = { updatedAt: nowIso() };
   if (input.enabled !== undefined) patch.previewEnabled = input.enabled;
@@ -460,7 +462,7 @@ export async function writeAppPreviewSettings(
       activityText(input.enabled ? "previews.enabled" : "previews.disabled", {
         app: app.name,
       }),
-      user?.name ?? "Deplo",
+      actor,
       appId,
     );
   }
@@ -518,7 +520,7 @@ export async function setPreviewEnvVar(
     .limit(1);
   if (stored[0]?.type === "secret")
     throw userError("env.secretImmutable", { key: clean });
-  const user = await getCurrentUser();
+  const actor = await actorName();
   const now = nowIso();
   await getDb()
     .insert(appPreviewEnvVarsTable)
@@ -545,7 +547,7 @@ export async function setPreviewEnvVar(
   await recordActivity(
     "app",
     activityText("previews.overrideSet", { key: clean, app: app.name }),
-    user?.name ?? "Deplo",
+    actor,
     appId,
   );
 }
@@ -556,7 +558,7 @@ export async function deletePreviewEnvVar(
 ): Promise<void> {
   await requireAppCapability(appId, "manage_env");
   const app = await ownedApp(appId);
-  const user = await getCurrentUser();
+  const actor = await actorName();
   const rows = await getDb()
     .delete(appPreviewEnvVarsTable)
     .where(
@@ -570,7 +572,7 @@ export async function deletePreviewEnvVar(
   await recordActivity(
     "app",
     activityText("previews.overrideRemoved", { key, app: app.name }),
-    user?.name ?? "Deplo",
+    actor,
     appId,
   );
 }

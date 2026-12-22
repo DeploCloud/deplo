@@ -9,7 +9,7 @@ import {
   domainMiddlewares as domainMiddlewaresTable,
   domainCorsOrigins as domainCorsOriginsTable,
 } from "../../db/schema/control-plane/domains";
-import { getCurrentUser, actorName } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
@@ -151,8 +151,11 @@ async function addDomainUnlocked(
   name: string,
   config: DomainConfig,
 ): Promise<Domain> {
-  const { membership } = await requireAppCapability(appId, "manage_domains");
-  const user = (await getCurrentUser())!;
+  const { membership, userId } = await requireAppCapability(
+    appId,
+    "manage_domains",
+  );
+  const actor = await actorName();
   const clean = name
     .trim()
     .toLowerCase()
@@ -206,7 +209,7 @@ async function addDomainUnlocked(
     appId,
     hostname: clean,
     teamId: membership.teamId,
-    userId: user.id,
+    userId,
     tunnel,
     proxied,
   });
@@ -258,7 +261,7 @@ async function addDomainUnlocked(
       domain: clean,
       dns: dnsKind(dns, tunnel),
     }),
-    user.name,
+    actor,
     appId,
   );
   return domain;
@@ -299,10 +302,10 @@ async function updateDomainUnlocked(
   id: string,
   patch: DomainPatch,
 ): Promise<string> {
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const current = await loadDomain(id);
   if (!current) throw userError("notFound");
-  const { membership } = await requireAppCapability(
+  const { membership, userId } = await requireAppCapability(
     current.appId,
     "manage_domains",
   );
@@ -406,7 +409,7 @@ async function updateDomainUnlocked(
         appId: current.appId,
         hostname: nextName,
         teamId: membership.teamId,
-        userId: user.id,
+        userId,
         tunnel,
         proxied: next.proxied === true,
       })
@@ -483,7 +486,7 @@ async function updateDomainUnlocked(
       switch: recordSwitchKind(switched),
       warning: dnsWarning || "none",
     }),
-    user.name,
+    actor,
     dom.appId,
   );
   return dom.appId;

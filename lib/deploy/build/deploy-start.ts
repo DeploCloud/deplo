@@ -1,5 +1,6 @@
 import "server-only";
 import { appTraefikOverrides } from "../../data/apps/traefik-labels";
+import { currentExtension } from "../../auth/request-context";
 
 import { and, eq, ne } from "drizzle-orm";
 import { recordActivity, resolveActorUserId } from "../../data/activity";
@@ -133,6 +134,7 @@ export async function startDeployment(
     creatorUserId: opts.creatorProvider
       ? null
       : await resolveActorUserId(opts.creator),
+    creatorExtension: opts.creatorProvider ? null : currentExtension(),
     creatorProvider: opts.creatorProvider ?? null,
     creatorUser: null,
     serverId: preview?.serverId || project.serverId,

@@ -35,10 +35,10 @@ export interface AutoDnsZone {
   provider: "cloudflare";
 }
 
-/** The zones this person may create records in for `teamId`: their own, and ones shared with the team. */
+/** The zones this person may create records in for `teamId`: their own, and ones shared with the team. Nobody has only the shared ones. */
 async function usableZones(
   teamId: string,
-  userId: string,
+  userId: string | null,
 ): Promise<(AutoDnsZone & { id: string; mine: boolean })[]> {
   const rows = await getDb()
     .select({
@@ -55,7 +55,10 @@ async function usableZones(
     .where(
       and(
         eq(dnsProviderTeams.teamId, teamId),
-        or(eq(dnsProviders.userId, userId), eq(dnsProviders.shared, true)),
+        or(
+          userId ? eq(dnsProviders.userId, userId) : undefined,
+          eq(dnsProviders.shared, true),
+        ),
       ),
     );
   if (rows.length === 0) return [];
@@ -101,7 +104,7 @@ export async function autoDnsZones(): Promise<AutoDnsZone[]> {
 export async function providerForHostname(
   hostname: string,
   teamId: string,
-  userId: string,
+  userId: string | null,
 ): Promise<{ id: string; zoneName: string } | null> {
   const zones = (await usableZones(teamId, userId)).filter((z) =>
     zoneCovers(z.zoneName, hostname),
@@ -132,7 +135,7 @@ export async function provisionDomainDns(input: {
   appId: string;
   hostname: string;
   teamId: string;
-  userId: string;
+  userId: string | null;
   tunnel: boolean;
   proxied?: boolean;
 }): Promise<ProvisionedDns | null> {

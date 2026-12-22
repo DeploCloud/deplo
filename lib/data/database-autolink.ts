@@ -7,6 +7,7 @@ import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { envVars as envVarsTable } from "../db/schema/control-plane/env-vars";
 import { getCurrentUser } from "../auth/current-user";
+import { currentExtension } from "../auth/request-context";
 import { tryDecryptSecret } from "../crypto";
 import { databaseReach, reachable } from "../databases/link";
 import { exactConnectionStrings, inSchemeOf } from "../deploy/database-compose";
@@ -46,7 +47,7 @@ export async function autoLinkAppEnv(appId: string): Promise<AutoLink[]> {
     and(eq(envVarsTable.appId, appId), notLinked()),
   );
   const user = await getCurrentUser();
-  return linkExact(rows, user?.name ?? "Deplo");
+  return linkExact(rows, user?.name ?? currentExtension() ?? "Deplo");
 }
 
 // The maintenance sweep: picks up variables written before their database existed.

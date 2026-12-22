@@ -43,6 +43,7 @@ export interface Deployment {
   rollbackOf: ID | null;
   creator: string;
   creatorUserId: ID | null;
+  creatorExtension?: string | null;
   creatorUser: VarAuthor | null;
   creatorProvider: string | null;
   // Queued until GitHub lets it through.

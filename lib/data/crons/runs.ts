@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, desc, eq } from "drizzle-orm";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { cronRuns as cronRunsTable } from "../../db/schema/control-plane/crons";
 import { requireActiveTeamId } from "../../membership";
@@ -38,8 +38,7 @@ export async function runCronJobNow(jobId: string): Promise<CronRunDTO> {
   if (!targetEnabled) {
     throw userError("crons.switchedOff");
   }
-  const user = await getCurrentUser();
-  const actor = user?.name ?? "Deplo";
+  const actor = await actorName();
   const schedulable = await loadSchedulableJob(jobId);
   if (!schedulable) throw userError("crons.notFound");
 
@@ -73,8 +72,7 @@ export async function cancelCronRun(runId: string): Promise<void> {
     throw userError(done ? "crons.runFinished" : "crons.runNotFound");
   }
   await gateJob(r.job.id);
-  const user = await getCurrentUser();
-  const actor = user?.name ?? "Deplo";
+  const actor = await actorName();
   await cancelRun(r, actor);
   await recordActivity(
     "cron",

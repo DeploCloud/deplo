@@ -11,7 +11,7 @@ import {
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { newId, nowIso } from "../../ids";
 import { recordActivity } from "../activity";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import {
   BUILTIN_ROLE_KEYS,
   ROLE_DEFAULTS,
@@ -169,7 +169,7 @@ async function adoptMatchingMemberships(
 
 export async function resetRole(id: string): Promise<void> {
   const { teamId, userId, membership } =
-    await requireCapability("manage_roles");
+    await requirePersonCapability("manage_roles");
   if (await memberScopeFor(userId, teamId))
     throw userError("members.roles.scopeReset");
   let name = "";

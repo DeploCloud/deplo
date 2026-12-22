@@ -27,7 +27,7 @@ import {
   isInstanceAdmin,
   requireCapability,
   requireInstanceAdmin,
-  requireMembership,
+  requirePersonMembership,
 } from "../membership";
 import { withRequestCache } from "../request-cache";
 import { listMyTeams } from "../data/teams";
@@ -161,11 +161,14 @@ describe("an extension's badge (ADR-0053)", () => {
     );
   });
 
-  test("an extension alone with a write badge is refused everywhere", async () => {
+  test("an extension alone passes the gate of its badge and nothing a person passes", async () => {
     await runWithIdentity({ teamId: TEAM_A, extension: badge() }, async () => {
       assert.equal(await getCurrentUser(), null);
-      await assert.rejects(requireCapability("control_apps"));
-      await assert.rejects(requireMembership());
+      const { userId } = await requireCapability("control_apps");
+      assert.equal(userId, null);
+      await assert.rejects(requireCapability("delete_apps"));
+      await assert.rejects(requirePersonMembership());
+      await assert.rejects(requireInstanceAdmin());
       await assert.rejects(listMyTeams());
     });
   });

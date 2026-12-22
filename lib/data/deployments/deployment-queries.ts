@@ -169,7 +169,11 @@ export async function listDeployments(filter?: {
       const serverId = rowServerId ?? p?.serverId ?? null;
       return {
         ...dep,
-        creatorUser: authorOf(dep.creatorUserId, creators),
+        creatorUser: authorOf(
+          dep.creatorUserId,
+          creators,
+          dep.creatorExtension,
+        ),
         canRollback: rollbackable.has(dep.id),
         rollbackRebuilds: rollbackable.get(dep.id) === "rebuild",
         appMigrating: Boolean(p?.migrationRunId),
@@ -247,7 +251,7 @@ export async function getDeployment(id: string): Promise<
   );
   return {
     ...dep,
-    creatorUser: authorOf(dep.creatorUserId, creators),
+    creatorUser: authorOf(dep.creatorUserId, creators, dep.creatorExtension),
     canRollback: mode !== null,
     rollbackRebuilds: mode === "rebuild",
     live: await isLiveDeployment(dep),

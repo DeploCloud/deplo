@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
 import { users as usersTable } from "../../db/schema/control-plane/identity";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import {
   clearNodeGrants,
@@ -23,7 +23,7 @@ export async function removeMember(userId: string): Promise<void> {
     teamId,
     userId: actingUserId,
     membership,
-  } = await requireCapability("manage_members");
+  } = await requirePersonCapability("manage_members");
   const actorIsOwner = membership.role === "owner";
   if (userId === actingUserId) throw userError("members.removeYourself");
   let username = "";

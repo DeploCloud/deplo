@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { currentExtension } from "../auth/request-context";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import {
@@ -389,7 +390,9 @@ export async function connectDatabase(input: {
           databaseId: db.id,
           databaseUnlinked: false,
           createdByUserId: userId,
+          createdByExtension: currentExtension(),
           updatedByUserId: userId,
+          updatedByExtension: currentExtension(),
           createdAt: nowIso(),
           updatedAt: nowIso(),
         },
@@ -404,6 +407,7 @@ export async function connectDatabase(input: {
         databaseId: db.id,
         databaseUnlinked: false,
         updatedByUserId: userId,
+        updatedByExtension: currentExtension(),
         updatedAt: nowIso(),
       })
       .where(eq(envVarsTable.id, existing.id));
@@ -468,6 +472,7 @@ async function unlinkVars(appId: string, vars: EnvVar[]): Promise<void> {
           databaseId: null,
           databaseUnlinked: true,
           updatedByUserId: userId,
+          updatedByExtension: currentExtension(),
           updatedAt: nowIso(),
         })
         .where(and(eq(envVarsTable.id, v.id), eq(envVarsTable.appId, appId)));

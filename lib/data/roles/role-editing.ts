@@ -10,7 +10,7 @@ import {
 } from "../../db/schema/control-plane/access-control";
 import { newId, nowIso } from "../../ids";
 import { recordActivity } from "../activity";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import { type Capability } from "../../types/identity";
 import {
   actorName,
@@ -44,7 +44,7 @@ export async function createRole(input: {
   scope?: RoleScopeInput | null;
 }): Promise<TeamRoleDTO> {
   const { teamId, userId, membership } =
-    await requireCapability("manage_roles");
+    await requirePersonCapability("manage_roles");
   const name = cleanRoleName(input.name);
   const description = cleanDescription(input.description);
   const capabilities = withinActor(input.capabilities, membership);
@@ -111,7 +111,7 @@ export async function updateRole(input: {
   scope?: RoleScopeInput | null;
 }): Promise<void> {
   const { teamId, userId, membership } =
-    await requireCapability("manage_roles");
+    await requirePersonCapability("manage_roles");
   const name = cleanRoleName(input.name);
   const description = cleanDescription(input.description);
   const current = await roleInTeam(getDb(), teamId, input.id);
@@ -182,7 +182,7 @@ export async function updateRole(input: {
 }
 
 export async function deleteRole(id: string): Promise<void> {
-  const { teamId } = await requireCapability("manage_roles");
+  const { teamId } = await requirePersonCapability("manage_roles");
   let name = "";
   await getDb().transaction(async (tx) => {
     const role = await roleInTeam(tx, teamId, id);

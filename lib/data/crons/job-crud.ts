@@ -2,7 +2,8 @@ import "server-only";
 
 import { and, count, eq } from "drizzle-orm";
 
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName, getCurrentUser } from "../../auth/current-user";
+import { currentExtension } from "../../auth/request-context";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { cronJobs as cronJobsTable } from "../../db/schema/control-plane/crons";
@@ -35,8 +36,7 @@ export async function writeCronEnabled(
   targetId: string,
   enabled: boolean,
 ): Promise<void> {
-  const user = await getCurrentUser();
-  const actor = user?.name ?? "Deplo";
+  const actor = await actorName();
   if (targetKind === "app") {
     const { app, teamId } = await gateApp(targetId);
     const rows = await getDb()
@@ -91,6 +91,7 @@ export async function insertCronJob(
   input: CronJobInput,
 ): Promise<CronJobDTO> {
   const user = await getCurrentUser();
+  const actor = await actorName();
   const gated =
     targetKind === "app"
       ? await gateApp(targetId)
@@ -141,6 +142,7 @@ export async function insertCronJob(
         workdir: patch.workdir ?? null,
         user: patch.user ?? null,
         createdByUserId: user?.id ?? null,
+        createdByExtension: currentExtension(),
         createdAt: now,
         updatedAt: now,
       });
@@ -152,7 +154,7 @@ export async function insertCronJob(
   await recordActivity(
     "cron",
     activityText("crons.created", { name: patch.name! }),
-    user?.name ?? "Deplo",
+    actor,
     targetKind === "app" ? targetId : null,
     teamId,
     null,
@@ -182,7 +184,7 @@ export async function updateCronJob(
   input: CronJobInput,
 ): Promise<CronJobDTO> {
   const { job, teamId, app } = await gateJob(jobId);
-  const user = await getCurrentUser();
+  const actor = await actorName();
   assertServiceInTarget(input.service?.trim(), app);
   const patch = buildPatch(input, job);
   await assertRunAsAllowed(app, patch.user ?? job.user);
@@ -207,7 +209,7 @@ export async function updateCronJob(
   await recordActivity(
     "cron",
     activityText("crons.updated", { name: patch.name ?? job.name }),
-    user?.name ?? "Deplo",
+    actor,
     job.appId,
     teamId,
     null,
@@ -218,8 +220,8 @@ export async function updateCronJob(
 
 export async function deleteCronJob(jobId: string): Promise<void> {
   const { job, teamId } = await gateJob(jobId);
-  const user = await getCurrentUser();
-  await stopRunsOf(jobId, user?.name ?? "Deplo");
+  const actor = await actorName();
+  await stopRunsOf(jobId, actor);
   const rows = await getDb()
     .delete(cronJobsTable)
     .where(and(eq(cronJobsTable.id, jobId), eq(cronJobsTable.teamId, teamId)))
@@ -228,7 +230,7 @@ export async function deleteCronJob(jobId: string): Promise<void> {
   await recordActivity(
     "cron",
     activityText("crons.deleted", { name: job.name }),
-    user?.name ?? "Deplo",
+    actor,
     job.appId,
     teamId,
     null,

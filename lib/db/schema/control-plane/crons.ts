@@ -49,6 +49,8 @@ export const cronJobs = pgTable(
     createdByUserId: text("created_by_user_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    // The extension that wrote it, by slug, beside the person or alone (ADR-0053 §5).
+    createdByExtension: text("created_by_extension"),
     createdAt: isoTimestamptz("created_at").notNull(),
     updatedAt: isoTimestamptz("updated_at").notNull(),
   },

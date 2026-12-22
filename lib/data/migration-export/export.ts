@@ -28,7 +28,7 @@ import { tryDecryptSecret } from "../../crypto";
 import { isDeploHostServer } from "../../deploy/domains";
 import {
   hasCapability,
-  requireCapability,
+  requirePersonCapability,
   requireTeamWide,
   teamsForUser,
 } from "../../membership";
@@ -56,7 +56,7 @@ export async function assertExportGate(): Promise<{
   userId: string;
 }> {
   await requireTeamWide("a team export");
-  return requireCapability("reveal_secrets");
+  return requirePersonCapability("reveal_secrets");
 }
 
 // A migration reads the export several times; one Activity line per sitting is the useful record.

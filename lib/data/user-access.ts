@@ -24,7 +24,7 @@ import { getCurrentUser } from "../auth/current-user";
 import { newId, nowIso } from "../ids";
 import {
   permissionName,
-  requireCapability,
+  requirePersonCapability,
   requireInstanceAdmin,
 } from "../membership";
 import { userError } from "../i18n/user-error";
@@ -247,7 +247,7 @@ async function nodeGrantsFor(
 export async function getMemberAccess(
   userId: string,
 ): Promise<UserTeamAccessDTO | null> {
-  const { teamId } = await requireCapability("manage_members");
+  const { teamId } = await requirePersonCapability("manage_members");
   return (await loadUserAccess(userId, teamId))[0] ?? null;
 }
 
@@ -277,7 +277,7 @@ export async function setMemberAccess(input: {
     teamId,
     userId: actingUserId,
     membership,
-  } = await requireCapability("manage_members");
+  } = await requirePersonCapability("manage_members");
   await writeAccess(actingUserId, { ...input, teamId }, membership);
   return loadUserAccess(input.userId, teamId);
 }

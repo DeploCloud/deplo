@@ -185,4 +185,6 @@ export interface VarAuthor {
   username: string;
   avatarColor: string;
   avatarUrl: string | null;
+  // The extension that wrote it, by slug: for this person, or alone and then it is the author.
+  extension?: string | null;
 }

@@ -22,7 +22,9 @@ export interface EnvVar {
   databaseId: ID | null;
   databaseUnlinked: boolean;
   createdByUserId: ID | null;
+  createdByExtension?: string | null;
   updatedByUserId: ID | null;
+  updatedByExtension?: string | null;
   createdAt: string;
   updatedAt: string;
 }

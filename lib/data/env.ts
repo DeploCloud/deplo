@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../db/client";
+import { currentExtension } from "../auth/request-context";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import {
@@ -64,8 +65,8 @@ function toDTO(
     connected: e.databaseId != null,
     database: ref(refs?.connected),
     detectedDatabase: ref(refs?.detected),
-    createdBy: authorOf(e.createdByUserId, authors),
-    updatedBy: authorOf(e.updatedByUserId, authors),
+    createdBy: authorOf(e.createdByUserId, authors, e.createdByExtension),
+    updatedBy: authorOf(e.updatedByUserId, authors, e.updatedByExtension),
     createdAt: e.createdAt,
     updatedAt: e.updatedAt,
   };
@@ -169,7 +170,7 @@ export async function listAllAppEnv(): Promise<AppEnvGroup[]> {
 
 async function writeEnvVar(
   tx: DbTx,
-  userId: string,
+  userId: string | null,
   input: {
     appId: string;
     key: string;
@@ -197,6 +198,7 @@ async function writeEnvVar(
         ...(note !== undefined && { note }),
         databaseId: null,
         updatedByUserId: userId,
+        updatedByExtension: currentExtension(),
         updatedAt: nowIso(),
       })
       .where(eq(envVarsTable.id, varId));
@@ -221,7 +223,9 @@ async function writeEnvVar(
         databaseId: null,
         databaseUnlinked: false,
         createdByUserId: userId,
+        createdByExtension: currentExtension(),
         updatedByUserId: userId,
+        updatedByExtension: currentExtension(),
         createdAt: nowIso(),
         updatedAt: nowIso(),
       },
@@ -282,7 +286,12 @@ export async function renameEnv(
   if (clash.length > 0) throw userError("env.keyTaken", { key: newKey });
   await getDb()
     .update(envVarsTable)
-    .set({ key: newKey, updatedByUserId: userId, updatedAt: nowIso() })
+    .set({
+      key: newKey,
+      updatedByUserId: userId,
+      updatedByExtension: currentExtension(),
+      updatedAt: nowIso(),
+    })
     .where(
       and(eq(envVarsTable.id, id), eq(envVarsTable.appId, existing.appId)),
     );
@@ -406,6 +415,7 @@ export async function setAppEnv(
             ...(note !== undefined && { note }),
             databaseId: null,
             updatedByUserId: userId,
+            updatedByExtension: currentExtension(),
             updatedAt: nowIso(),
           })
           .where(eq(envVarsTable.id, e.id));
@@ -421,7 +431,9 @@ export async function setAppEnv(
           databaseId: null,
           databaseUnlinked: false,
           createdByUserId: userId,
+          createdByExtension: currentExtension(),
           updatedByUserId: userId,
+          updatedByExtension: currentExtension(),
           createdAt: nowIso(),
           updatedAt: nowIso(),
         });
@@ -499,7 +511,12 @@ export async function makeEnvSecret(id: string): Promise<void> {
   const { userId } = await requireAppCapability(existing.appId, "manage_env");
   const changed = await getDb()
     .update(envVarsTable)
-    .set({ type: "secret", updatedByUserId: userId, updatedAt: nowIso() })
+    .set({
+      type: "secret",
+      updatedByUserId: userId,
+      updatedByExtension: currentExtension(),
+      updatedAt: nowIso(),
+    })
     .where(and(eq(envVarsTable.id, id), eq(envVarsTable.type, "plain")))
     .returning({ key: envVarsTable.key });
   if (!changed.length) return;

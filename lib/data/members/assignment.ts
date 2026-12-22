@@ -9,7 +9,7 @@ import {
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { newId, nowIso } from "../../ids";
 import { avatarUrlFor } from "../../avatar";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import {
   NODE_GRANTABLE_CAPABILITIES,
   cleanCapabilities,
@@ -91,7 +91,7 @@ export async function addExistingMember(input: {
   role?: Role;
   capabilities?: Capability[];
 }): Promise<MemberDTO> {
-  const { membership } = await requireCapability("manage_members");
+  const { membership } = await requirePersonCapability("manage_members");
   const teamId = membership.teamId;
   const db = getDb();
   await ensureTeamRoles(db, teamId);
@@ -205,7 +205,7 @@ export async function updateMember(input: {
     teamId,
     userId: actingUserId,
     membership,
-  } = await requireCapability("manage_members");
+  } = await requirePersonCapability("manage_members");
   const actorIsOwner = membership.role === "owner";
   if (input.userId === actingUserId && !actorIsOwner)
     throw userError("members.changeYourself");

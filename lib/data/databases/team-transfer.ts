@@ -17,7 +17,7 @@ import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { environments as environmentsTable } from "../../db/schema/control-plane/projects";
 import { getCurrentUser } from "../../auth/current-user";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { databaseUsesInTeam } from "../database-usage";
 import { withKeyedLock } from "../keyed-mutex";
@@ -57,7 +57,7 @@ export interface DatabaseTransferInfo {
 
 export const databaseTransferInfo = cache(
   async (id: string): Promise<DatabaseTransferInfo> => {
-    const { userId, teamId } = await requireCapability("move_databases");
+    const { userId, teamId } = await requirePersonCapability("move_databases");
     const cur = await requireDatabase(id, teamId);
     const db = getDb();
 
@@ -148,7 +148,7 @@ export async function planDatabaseTransfer(
   id: string,
   destTeamId: string,
 ): Promise<DatabaseTransferPlan> {
-  const { userId, teamId } = await requireCapability("move_databases");
+  const { userId, teamId } = await requirePersonCapability("move_databases");
   const userName = (await getCurrentUser())?.name ?? "Someone";
   const cur = await requireDatabase(id, teamId);
   if (cur.status === "provisioning")
