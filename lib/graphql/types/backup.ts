@@ -140,7 +140,10 @@ const UpdateBackupInputType = builder.inputType("UpdateBackupScheduleInput", {
     destinationId: t.id({ required: true }),
     schedule: t.string({ required: true }),
     timezone: t.string({ required: false }),
-    retentionCount: t.int({ required: true }),
+    retentionCount: t.int({
+      required: false,
+      description: "Left out, the schedule keeps the one it has.",
+    }),
   }),
 });
 
@@ -301,7 +304,7 @@ builder.mutationFields((t) => ({
         destinationId: input.destinationId,
         schedule: input.schedule,
         timezone: input.timezone ?? null,
-        retentionCount: input.retentionCount,
+        retentionCount: input.retentionCount ?? undefined,
       });
       return true;
     },

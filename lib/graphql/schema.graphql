@@ -8506,7 +8506,9 @@ type TwoFactorEnrolment {
 input UpdateBackupScheduleInput {
   destinationId: ID!
   name: String!
-  retentionCount: Int!
+
+  """Left out, the schedule keeps the one it has."""
+  retentionCount: Int
   schedule: String!
   timezone: String
 }

@@ -119,7 +119,6 @@ export const DATABASE_WRITES: WriteRunners<
     const { output } = await execInDatabase(databaseId, command);
     return { output };
   },
-  // set_backup_schedule fills a retention left out with 7.
   "backups.schedule.write": async (i) => {
     if (i.op === "create")
       return v1Backup(
@@ -140,7 +139,7 @@ export const DATABASE_WRITES: WriteRunners<
         destinationId: i.destinationId,
         schedule: i.schedule,
         timezone: i.timezone ?? null,
-        retentionCount: i.retentionCount ?? 7,
+        retentionCount: i.retentionCount,
       });
     else if (i.op === "switch") await toggleBackup(i.id, i.enabled);
     else await deleteBackup(i.id);

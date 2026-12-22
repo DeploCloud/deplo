@@ -172,6 +172,12 @@ test("toggleBackup / updateBackup / deleteBackup", async () => {
     assert.equal(updated.name, "renamed");
     assert.equal(updated.destinationName, "second");
     assert.equal(updated.retentionCount, 30);
+    const kept = await updateBackup("bkp_1", {
+      name: "renamed",
+      destinationId: "s3_2",
+      schedule: "0 5 * * *",
+    });
+    assert.equal(kept.retentionCount, 30, "left out, it stays");
   });
   const row = (
     await db.select().from(backupsTable).where(eq(backupsTable.id, "bkp_1"))

@@ -241,7 +241,8 @@ export async function updateBackup(
     destinationId: string;
     schedule: string;
     timezone?: string | null;
-    retentionCount: number;
+    /** Left out, the schedule keeps the one it has. */
+    retentionCount?: number;
   },
 ): Promise<BackupDTO> {
   const { membership } = await requireMembership();
@@ -266,7 +267,10 @@ export async function updateBackup(
       destinationId: input.destinationId,
       schedule,
       timezone,
-      retentionCount: clampRetention(input.retentionCount),
+      retentionCount:
+        input.retentionCount === undefined
+          ? cur.retentionCount
+          : clampRetention(input.retentionCount),
     })
     .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)))
     .returning();
