@@ -69,7 +69,7 @@ export default function Loading() {
           cloneRefusal={null}
           connectionAccess={[]}
           canManageGit={false}
-          rollbackKeep={3}
+          rollbackKeep={1}
         />
       </CapabilityFieldset>
     </SettingsLoading>

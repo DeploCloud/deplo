@@ -89,6 +89,6 @@ export interface App {
   updatedAt: string;
 }
 
-export const DEFAULT_ROLLBACK_KEEP = 3;
+export const DEFAULT_ROLLBACK_KEEP = 1;
 
 export const MAX_ROLLBACK_KEEP = 20;

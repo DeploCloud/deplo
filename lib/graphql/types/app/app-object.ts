@@ -276,8 +276,8 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
     rollbackKeep: t.exposeInt("rollbackKeep", {
       description:
         "How many previous deployments this app can be rolled back to (0-20, " +
-        "default 3). Retention: its server keeps this many of the app's images " +
-        "behind the running one. 0 means there is nothing to go back to.",
+        "default 1). Retention: its server keeps this many of the app's images " +
+        "behind the running one, at most 1 while its disk is almost full. 0 means there is nothing to go back to.",
     }),
     domainCount: t.exposeInt("domainCount"),
     createdAt: t.exposeString("createdAt"),

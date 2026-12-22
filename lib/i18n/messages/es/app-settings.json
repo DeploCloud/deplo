@@ -78,7 +78,7 @@
     "submodules": "submódulos",
     "rollbacksKept": "Rollbacks guardados",
     "rollbacksDescription": "Vuelve a uno de ellos al instante, sin volver a compilar.",
-    "rollbacksInfo": "Los más antiguos de un repositorio se vuelven a compilar desde su commit, lo que tarda unos minutos.",
+    "rollbacksInfo": "Los más antiguos de un repositorio se vuelven a compilar desde su commit, lo que tarda unos minutos. Mientras el disco del servidor esté casi lleno, solo se guarda 1.",
     "rollbackUnit": "{count, plural, one {rollback} other {rollbacks}}"
   },
   "screenshots": {

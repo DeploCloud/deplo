@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { DEFAULT_ROLLBACK_KEEP } from "../../types/app";
 import { decryptSecret } from "../../crypto";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
@@ -126,7 +127,7 @@ test("a Deplo too old to send them says the deploy settings start at the default
 
   const app = await landed("stack");
   assert.equal(app.composeUpArgs, null);
-  assert.equal(app.rollbackKeep, 3);
+  assert.equal(app.rollbackKeep, DEFAULT_ROLLBACK_KEEP);
   assert.match(
     (await reportLines(runId)).join(" | "),
     /too old to hand over its compose flags, rollback count and deploy hook/,

@@ -4,6 +4,8 @@ export interface CleanupPolicy {
   schedule: string;
   minAgeHours: number;
   keepImagesPerApp: number;
+  /** Rollbacks an app keeps at most while its server's disk is almost full. */
+  fullDiskRollbacks: number;
   scopes: readonly CleanupScopeId[];
 }
 
@@ -12,6 +14,7 @@ export const CLEANUP_POLICY: CleanupPolicy = {
   schedule: "0 4 * * *",
   minAgeHours: 24,
   keepImagesPerApp: 1,
+  fullDiskRollbacks: 1,
   scopes: CLEANUP_SCOPES,
 };
 

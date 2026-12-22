@@ -78,7 +78,7 @@
     "submodules": "submódulos",
     "rollbacksKept": "Rollbacks mantidos",
     "rollbacksDescription": "Volte para um deles na hora, sem refazer o build.",
-    "rollbacksInfo": "Os mais antigos de um repositório são reconstruídos a partir do commit, o que leva alguns minutos.",
+    "rollbacksInfo": "Os mais antigos de um repositório são reconstruídos a partir do commit, o que leva alguns minutos. Enquanto o disco do servidor estiver quase cheio, só 1 é mantido.",
     "rollbackUnit": "{count, plural, one {rollback} other {rollbacks}}"
   },
   "screenshots": {

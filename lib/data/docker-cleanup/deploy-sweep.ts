@@ -1,7 +1,7 @@
 import "server-only";
 
 import { runAgentCleanup } from "../../infra/agent-client/docker-cleanup";
-import { rollbackKeepBySlug } from "./live-inventory";
+import { liveStackSlugs, rollbackKeepBySlug } from "./live-inventory";
 import { CLEANUP_POLICY } from "./policy";
 import { listServersWithCleanupRunning } from "./run-history";
 import { DEPLOY_SWEEP_SCOPES } from "./scopes";
@@ -26,19 +26,20 @@ export async function sweepSupersededAppImages(
       minAgeHours: CLEANUP_POLICY.minAgeHours,
       keepImagesPerApp: CLEANUP_POLICY.keepImagesPerApp,
       keepPerSlug: await rollbackKeepBySlug(serverId),
-      liveSlugs: [],
+      // Names the living, so a deleted app's images go now and not at the nightly run.
+      liveSlugs: await liveStackSlugs(),
       liveNetworks: [],
     });
     if (!resp.ok) {
       console.warn(
-        `[cleanup] deploy-time image sweep on ${serverId} failed: ${resp.error || "unknown"}`,
+        `[cleanup] image sweep on ${serverId} failed: ${resp.error || "unknown"}`,
       );
       return 0;
     }
     return Number(resp.reclaimedBytes ?? 0);
   } catch (e) {
     console.warn(
-      `[cleanup] deploy-time image sweep on ${serverId} failed: ${e instanceof Error ? e.message : String(e)}`,
+      `[cleanup] image sweep on ${serverId} failed: ${e instanceof Error ? e.message : String(e)}`,
     );
     return 0;
   } finally {

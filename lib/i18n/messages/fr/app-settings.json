@@ -78,7 +78,7 @@
     "submodules": "sous-modules",
     "rollbacksKept": "Rollbacks conservés",
     "rollbacksDescription": "Revenez à l'un d'eux instantanément, sans recompiler.",
-    "rollbacksInfo": "Les plus anciens d'un dépôt sont recompilés depuis leur commit, ce qui prend quelques minutes.",
+    "rollbacksInfo": "Les plus anciens d'un dépôt sont recompilés depuis leur commit, ce qui prend quelques minutes. Tant que le disque du serveur est presque plein, un seul est conservé.",
     "rollbackUnit": "{count, plural, one {rollback} other {rollbacks}}"
   },
   "screenshots": {

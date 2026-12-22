@@ -78,7 +78,7 @@
     "submodules": "Submodule",
     "rollbacksKept": "Behaltene Rollbacks",
     "rollbacksDescription": "Spring sofort zu einem davon zurück, ohne neu zu bauen.",
-    "rollbacksInfo": "Ältere aus einem Repository werden aus ihrem Commit neu gebaut, was ein paar Minuten dauert.",
+    "rollbacksInfo": "Ältere aus einem Repository werden aus ihrem Commit neu gebaut, was ein paar Minuten dauert. Solange die Serverfestplatte fast voll ist, bleibt nur 1.",
     "rollbackUnit": "{count, plural, one {Rollback} other {Rollbacks}}"
   },
   "screenshots": {

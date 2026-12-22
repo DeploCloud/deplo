@@ -80,7 +80,7 @@ export const apps = pgTable(
     // A deploy has no user of its own, so this is who a revoked host-privilege grant is read against.
     traefikLabelsBy: text("traefik_labels_by"),
     hostReachBy: text("host_reach_by"),
-    rollbackKeep: integer("rollback_keep").notNull().default(3),
+    rollbackKeep: integer("rollback_keep").notNull().default(1),
     resourceMemLimitMb: integer("resource_mem_limit_mb"),
     resourceMemReservationMb: integer("resource_mem_reservation_mb"),
     resourceMemSwapMb: integer("resource_mem_swap_mb"),

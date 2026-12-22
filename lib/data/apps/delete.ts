@@ -15,6 +15,7 @@ import { withKeyedLock } from "../keyed-mutex";
 import { destroyPreviewsForApp } from "../../deploy/preview-lifecycle/close";
 import { removeUploads } from "../../deploy/upload";
 import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { sweepSupersededAppImages } from "../docker-cleanup/deploy-sweep";
 import { teardownOrQueue } from "../teardown-queue";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
@@ -123,6 +124,7 @@ async function destroyApp(project: App, actor: string): Promise<void> {
     `app-lifecycle:${id}`,
     () => removeApp(project, () => tearDownEverywhere(project)),
   );
+  void sweepSupersededAppImages(project.serverId);
   await reportMissed(project, missed, actor);
   const server = await getServerById(project.serverId);
   if (!tornDown) {
@@ -217,6 +219,8 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
       unreachable.push(`${project.name} (${server?.name ?? "its server"})`);
     }
   });
+  for (const serverId of new Set(apps.map((a) => a.serverId)))
+    void sweepSupersededAppImages(serverId);
 
   await recordActivity(
     "app",

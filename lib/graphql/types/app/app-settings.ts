@@ -59,7 +59,7 @@ const AppSettingsInput = builder.inputType("AppSettingsInput", {
     }),
     rollbackKeep: t.int({
       description:
-        "How many previous deployments the App can be rolled back to (0-20, default 3): the server keeps this many images behind the running one. Lowering it removes nothing now; raising it cannot bring back images already removed.",
+        "How many previous deployments the App can be rolled back to (0-20, default 1): the server keeps this many images behind the running one, and at most 1 while its disk is almost full. Lowering it removes nothing now; raising it cannot bring back images already removed.",
     }),
     screenshots: t.boolean({
       description:

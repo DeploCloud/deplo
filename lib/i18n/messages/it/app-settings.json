@@ -78,7 +78,7 @@
     "submodules": "submodule",
     "rollbacksKept": "Rollback conservati",
     "rollbacksDescription": "Torna a uno di questi all'istante, senza rifare la build.",
-    "rollbacksInfo": "Quelli più vecchi da un repository vengono ricostruiti dal loro commit, e servono alcuni minuti.",
+    "rollbacksInfo": "Quelli più vecchi da un repository vengono ricostruiti dal loro commit, e servono alcuni minuti. Finché il disco del server è quasi pieno, ne resta solo 1.",
     "rollbackUnit": "{count, plural, one {rollback} other {rollback}}"
   },
   "screenshots": {

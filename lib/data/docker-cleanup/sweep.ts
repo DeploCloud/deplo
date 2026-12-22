@@ -14,6 +14,7 @@ import { runAgentCleanup } from "../../infra/agent-client/docker-cleanup";
 import { unreachableMessage } from "../../infra/server-health";
 import { formatBytes } from "../../utils";
 import {
+  forgetOldRollbackImages,
   liveNetworkNames,
   liveStackSlugs,
   rollbackKeepBySlug,
@@ -37,6 +38,7 @@ import { userError } from "../../i18n/user-error";
 export async function fullCleanupRequest(
   serverId: string,
   dryRun: boolean,
+  mostRollbacks?: number,
 ): Promise<DockerCleanupRequest> {
   const [liveSlugs, liveNetworks] = await Promise.all([
     liveStackSlugs(),
@@ -51,7 +53,7 @@ export async function fullCleanupRequest(
     dryRun,
     minAgeHours: CLEANUP_POLICY.minAgeHours,
     keepImagesPerApp: CLEANUP_POLICY.keepImagesPerApp,
-    keepPerSlug: await rollbackKeepBySlug(serverId),
+    keepPerSlug: await rollbackKeepBySlug(serverId, mostRollbacks),
     liveSlugs,
     liveNetworks,
   };
@@ -124,6 +126,7 @@ interface FinishArgs {
   serverName: string;
   actor: string;
   teamId: string | null;
+  diskFull?: boolean;
 }
 
 async function finishCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
@@ -140,6 +143,9 @@ async function finishCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
 
 async function settleCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
   const { runId, serverId, serverName, actor, teamId } = args;
+  const mostRollbacks = args.diskFull
+    ? CLEANUP_POLICY.fullDiskRollbacks
+    : undefined;
 
   let failure: string | null = null;
   let reclaimedBytes = 0;
@@ -149,9 +155,11 @@ async function settleCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
     if (!server.agent?.certFingerprint)
       throw new Error(notProvisionedMessage(serverName));
 
+    if (mostRollbacks !== undefined)
+      await forgetOldRollbackImages(serverId, mostRollbacks);
     const resp = await runAgentCleanup(
       serverId,
-      await fullCleanupRequest(serverId, false),
+      await fullCleanupRequest(serverId, false, mostRollbacks),
     );
     reclaimedBytes = Number(resp.reclaimedBytes ?? 0);
     if (!resp.ok) failure = resp.error || "the agent reported a failed cleanup";
@@ -273,6 +281,7 @@ export async function runCleanupNow(serverId: string): Promise<CleanupRunDTO> {
 export async function runScheduledCleanup(
   serverId: string,
   serverName: string,
+  diskFull = false,
 ): Promise<void> {
   try {
     const server = await getServerById(serverId);
@@ -289,6 +298,7 @@ export async function runScheduledCleanup(
       serverName,
       actor: "Scheduler",
       teamId: null,
+      diskFull,
     });
   } catch (e) {
     console.warn(

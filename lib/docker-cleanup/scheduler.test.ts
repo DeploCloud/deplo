@@ -8,7 +8,14 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { dockerCleanupRuns as runsTable } from "../db/schema/control-plane/docker-cleanup";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
-import { seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
+import { seedApp, seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
+import type { DockerCleanupRequest } from "../agent/gen/index.deplo.agent.v1";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import type { AgentConnection } from "../infra/agent-client/connection";
+import {
+  CLEANUP_KEEP_PER_SLUG_CAPABILITY,
+  DOCKER_CLEANUP_CAPABILITY,
+} from "../infra/agent-client/hello-capabilities";
 import {
   seedCleanupRun,
   TRUNCATE_CLEANUP,
@@ -210,6 +217,41 @@ test("a full disk is swept before the nightly run, at most once an hour", async 
     2,
     "not again within the hour",
   );
+});
+
+test("a full disk caps the rollbacks it keeps, a roomy one does not", async (t) => {
+  t.after(() => __setAgentConnectorForTest());
+  const kept = new Map<string, DockerCleanupRequest["keepPerSlug"]>();
+  __setAgentConnectorForTest(async (serverId) => {
+    const conn = {
+      hello: async () => ({
+        capabilities: [
+          DOCKER_CLEANUP_CAPABILITY,
+          CLEANUP_KEEP_PER_SLUG_CAPABILITY,
+        ],
+      }),
+      dockerCleanup: async (req: DockerCleanupRequest) => {
+        kept.set(serverId, req.keepPerSlug);
+        return { ok: true, error: "", results: [], reclaimedBytes: 0 };
+      },
+      close: () => {},
+    };
+    return conn as unknown as AgentConnection;
+  });
+  await seedApp(db, { id: "prj_1", slug: "full", rollbackKeep: 5 });
+  await seedApp(db, {
+    id: "prj_2",
+    slug: "roomy",
+    rollbackKeep: 5,
+    serverId: SERVER_2,
+  });
+  scheduler.noteDiskPressure(SERVER_1, 95, NIGHTLY.getTime());
+  scheduler.noteDiskPressure(SERVER_2, 50, NIGHTLY.getTime());
+
+  await tick(NIGHTLY);
+
+  assert.deepEqual(kept.get(SERVER_1), { full: 2 });
+  assert.deepEqual(kept.get(SERVER_2), { roomy: 6 });
 });
 
 test("a stale disk reading triggers nothing", async () => {

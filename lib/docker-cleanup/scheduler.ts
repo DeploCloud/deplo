@@ -27,7 +27,7 @@ const TICK_MS = 60_000;
 
 const CATCHUP_AFTER_MS = 25 * 60 * 60_000;
 
-// A disk this full is swept before the nightly run, at most once an hour.
+// A disk this full is swept before the nightly run, at most once an hour, and keeps fewer rollbacks.
 export const DISK_PRESSURE_PCT = 85;
 const DISK_PRESSURE_EVERY_MS = 60 * 60_000;
 const DISK_READING_FRESH_MS = 2 * 60_000;
@@ -123,7 +123,7 @@ export async function runCleanupSchedulerTick(
       if (!(await acquireLease(DOCKER_CLEANUP_LEASE, state.owner))) break;
       state.lastFired.set(s.id, key);
       try {
-        await runScheduledCleanup(s.id, s.name);
+        await runScheduledCleanup(s.id, s.name, underDiskPressure(s.id, now));
       } catch (e) {
         console.warn(
           `[cleanup] scheduled cleanup on ${s.name} errored: ${e instanceof Error ? e.message : String(e)}`,

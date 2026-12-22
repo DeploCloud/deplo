@@ -2220,6 +2220,13 @@
       "when": 1797952220628,
       "tag": "0327_extension_authors",
       "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1797953464374,
+      "tag": "0328_rollback_keep_one",
+      "breakpoints": true
     }
   ]
 }

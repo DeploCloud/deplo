@@ -30,7 +30,7 @@ import {
 } from "./docker-cleanup/live-inventory";
 import { isInstanceAdmin } from "../membership";
 import { loadAppGraph, loadDeploymentsForApp } from "./app-graph-load";
-import { MAX_ROLLBACK_KEEP } from "../types/app";
+import { DEFAULT_ROLLBACK_KEEP, MAX_ROLLBACK_KEEP } from "../types/app";
 import { ALL_CAPABILITIES, type Capability } from "../types/identity";
 import { NODE_GRANTABLE_CAPABILITIES } from "../membership-shared";
 import { getDb } from "../db/client";
@@ -285,7 +285,10 @@ test("rollback_apps does NOT let someone change how many rollbacks are kept", as
     /permission/i,
     "being able to go back also let someone fill the host's disk",
   );
-  assert.equal((await loadAppGraph("prj_1"))?.rollbackKeep, 3);
+  assert.equal(
+    (await loadAppGraph("prj_1"))?.rollbackKeep,
+    DEFAULT_ROLLBACK_KEEP,
+  );
 });
 
 test("retention cannot be written across a team boundary", async () => {
@@ -294,7 +297,10 @@ test("retention cannot be written across a team boundary", async () => {
     () => as(OTHER, TEAM_B, () => setAppRollbackKeep("prj_1", 0)),
     /not found/i,
   );
-  assert.equal((await loadAppGraph("prj_1"))?.rollbackKeep, 3);
+  assert.equal(
+    (await loadAppGraph("prj_1"))?.rollbackKeep,
+    DEFAULT_ROLLBACK_KEEP,
+  );
 });
 
 test("retention is clamped, not trusted", async () => {
@@ -304,7 +310,7 @@ test("retention is clamped, not trusted", async () => {
     [0, 0],
     [999, 20],
     [3.9, 3],
-    [Number.NaN, 3],
+    [Number.NaN, DEFAULT_ROLLBACK_KEEP],
   ] as const) {
     await as(OWNER, TEAM_A, () => setAppRollbackKeep("prj_1", given));
     assert.equal(
@@ -346,7 +352,9 @@ test("an app that CANNOT roll back is absent from the map", async () => {
     compose: "services:\n  web:\n    image: nginx\n",
   });
   await seedApp(db, { id: "prj_g", teamId: TEAM_A, slug: "web" });
-  assert.deepEqual(await rollbackKeepBySlug(SERVER_1), { web: 4 });
+  assert.deepEqual(await rollbackKeepBySlug(SERVER_1), {
+    web: DEFAULT_ROLLBACK_KEEP + 1,
+  });
 });
 
 test("a value that got past the setter is still clamped on the way to the wire", async () => {
@@ -378,8 +386,16 @@ test("a rollback still in flight spares every image of its app", async () => {
     });
 
   const map = await rollbackKeepBySlug(SERVER_1);
-  assert.deepEqual(map, { web: SPARE_ALL_IMAGES, api: 4 });
+  assert.deepEqual(map, {
+    web: SPARE_ALL_IMAGES,
+    api: DEFAULT_ROLLBACK_KEEP + 1,
+  });
   assert.equal(SPARE_ALL_IMAGES | 0, SPARE_ALL_IMAGES, "fits the int32 wire");
+  // A full disk caps the depth, never the image a queued rollback is about to run.
+  assert.deepEqual(await rollbackKeepBySlug(SERVER_1, 0), {
+    web: SPARE_ALL_IMAGES,
+    api: 1,
+  });
 });
 
 test("a preview stack is deliberately absent from the map", async () => {

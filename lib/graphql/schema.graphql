@@ -340,7 +340,7 @@ type App {
   restartsPausedAt: String
 
   """
-  How many previous deployments this app can be rolled back to (0-20, default 3). Retention: its server keeps this many of the app's images behind the running one. 0 means there is nothing to go back to.
+  How many previous deployments this app can be rolled back to (0-20, default 1). Retention: its server keeps this many of the app's images behind the running one, at most 1 while its disk is almost full. 0 means there is nothing to go back to.
   """
   rollbackKeep: Int
 
@@ -603,7 +603,7 @@ input AppSettingsInput {
   restartWhenUnresponsive: Boolean
 
   """
-  How many previous deployments the App can be rolled back to (0-20, default 3): the server keeps this many images behind the running one. Lowering it removes nothing now; raising it cannot bring back images already removed.
+  How many previous deployments the App can be rolled back to (0-20, default 1): the server keeps this many images behind the running one, and at most 1 while its disk is almost full. Lowering it removes nothing now; raising it cannot bring back images already removed.
   """
   rollbackKeep: Int
 

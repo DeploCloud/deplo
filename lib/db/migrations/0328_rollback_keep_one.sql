@@ -1,0 +1,1 @@
+ALTER TABLE "apps" ALTER COLUMN "rollback_keep" SET DEFAULT 1;

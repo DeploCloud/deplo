@@ -78,7 +78,7 @@
     "submodules": "submodules",
     "rollbacksKept": "Rollbacks kept",
     "rollbacksDescription": "Go back to one of these instantly, without rebuilding.",
-    "rollbacksInfo": "Older ones from a repository are rebuilt from their commit, which takes a few minutes.",
+    "rollbacksInfo": "Older ones from a repository are rebuilt from their commit, which takes a few minutes. While the server's disk is almost full, only 1 is kept.",
     "rollbackUnit": "{count, plural, one {rollback} other {rollbacks}}"
   },
   "screenshots": {

@@ -8,10 +8,19 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { dockerCleanupRuns as runsTable } from "../db/schema/control-plane/docker-cleanup";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
+import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
+import type { DockerCleanupRequest } from "../agent/gen/index.deplo.agent.v1";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import type { AgentConnection } from "../infra/agent-client/connection";
+import {
+  CLEANUP_KEEP_PER_SLUG_CAPABILITY,
+  DOCKER_CLEANUP_CAPABILITY,
+} from "../infra/agent-client/hello-capabilities";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import {
   seedApp,
+  seedDeployment,
   seedPreview,
   seedServer,
   SERVER_1,
@@ -39,6 +48,7 @@ import {
   runScheduledCleanup,
 } from "./docker-cleanup/sweep";
 import { afterDeployReady } from "../deploy/build/deployment-state";
+import { deleteApp } from "./apps/delete";
 
 let db: TestDb;
 let pg: PGlite;
@@ -357,4 +367,97 @@ test("a torn-down preview vouches for neither a files dir nor a network", async 
   assert.ok(nets.includes("deplo-preview-web__pr-7"));
   assert.ok(nets.includes("deplo-preview-web__pr-9"));
   assert.ok(!nets.includes("deplo-preview-web__pr-8"), `networks: ${nets}`);
+});
+
+function fakeAgent(): DockerCleanupRequest[] {
+  const sent: DockerCleanupRequest[] = [];
+  __setAgentConnectorForTest(async () => {
+    const conn = {
+      hello: async () => ({
+        capabilities: [
+          DOCKER_CLEANUP_CAPABILITY,
+          CLEANUP_KEEP_PER_SLUG_CAPABILITY,
+        ],
+      }),
+      dockerCleanup: async (req: DockerCleanupRequest) => {
+        sent.push(req);
+        return { ok: true, error: "", results: [], reclaimedBytes: 0 };
+      },
+      destroyStack: async () => ({ ok: true, error: "" }),
+      listInstances: async () => [],
+      close: () => {},
+    };
+    return conn as unknown as AgentConnection;
+  });
+  return sent;
+}
+
+test("deleting an app sweeps its images at once, not at the nightly run", async (t) => {
+  t.after(() => __setAgentConnectorForTest());
+  await seedApp(db, { id: "prj_gone", slug: "gone" });
+  await seedApp(db, { id: "prj_live", slug: "web" });
+  const sent = fakeAgent();
+
+  await asOwner(() => deleteApp("prj_gone"));
+  while (serversWithDeploySweepInFlight().length > 0)
+    await new Promise((r) => setTimeout(r, 10));
+
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0]!.liveSlugs, ["web"]);
+});
+
+async function seedBuilds(rollbackKeep: number): Promise<void> {
+  await db
+    .update(serversTable)
+    .set({ agentCertFingerprint: "fp" })
+    .where(eq(serversTable.id, SERVER_1));
+  await seedApp(db, { id: "prj_1", slug: "web", rollbackKeep });
+  for (let i = 0; i < 4; i++)
+    await seedDeployment(db, {
+      id: `dpl_${i}`,
+      appId: "prj_1",
+      status: "ready",
+      createdAt: new Date(Date.UTC(2026, 0, 1, 12, -i)).toISOString(),
+      serverId: SERVER_1,
+      imageRef: `deplo/web:dpl_${i}`,
+      commitSha: `sha${i}`,
+    });
+}
+
+const withImage = async () =>
+  (await db.select().from(deploymentsTable))
+    .filter((d) => d.imageRef)
+    .map((d) => d.id)
+    .sort();
+
+test("a full disk keeps one rollback, and the older builds stop offering their image", async (t) => {
+  t.after(() => __setAgentConnectorForTest());
+  await seedBuilds(3);
+  // Back on dpl_3: the live row re-runs its image, so it must keep naming it.
+  await seedDeployment(db, {
+    id: "dpl_back",
+    appId: "prj_1",
+    status: "ready",
+    createdAt: new Date(Date.UTC(2026, 0, 1, 13)).toISOString(),
+    serverId: SERVER_1,
+    rollbackOf: "dpl_3",
+    imageRef: "deplo/web:dpl_3",
+  });
+  const sent = fakeAgent();
+
+  await runScheduledCleanup(SERVER_1, SERVER_1, true);
+
+  assert.deepEqual(sent[0]!.keepPerSlug, { web: 2 });
+  assert.deepEqual(await withImage(), ["dpl_0", "dpl_1", "dpl_back"]);
+});
+
+test("a disk with room keeps every rollback the app asked for", async (t) => {
+  t.after(() => __setAgentConnectorForTest());
+  await seedBuilds(3);
+  const sent = fakeAgent();
+
+  await runScheduledCleanup(SERVER_1, SERVER_1);
+
+  assert.deepEqual(sent[0]!.keepPerSlug, { web: 4 });
+  assert.equal((await withImage()).length, 4);
 });
