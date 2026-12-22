@@ -7,7 +7,7 @@ import { withTeam } from "../team-path";
 import { publicBaseUrl } from "../public-url";
 import { CHANNEL_TIMEOUT_MS, sendToChannel } from "./channels";
 import { shouldFire } from "./cooldown";
-import { teamsForServerAlerts } from "./server-teams";
+import { allTeamIds, teamsForServerAlerts } from "./server-teams";
 import type { AlertKey } from "../types/notification";
 import type { Localized } from "./text";
 
@@ -117,4 +117,13 @@ export async function dispatchToTeams(
   } catch (e) {
     console.error("[deplo] alert fan-out failed:", e);
   }
+}
+
+/** An alert about the instance itself: every team's channels decide. */
+export function dispatchInstanceAlert(alert: Omit<Alert, "teamId">): void {
+  track(
+    allTeamIds()
+      .then((teamIds) => dispatchToTeams(teamIds, alert))
+      .catch((e) => console.error("[deplo] instance alert fan-out failed:", e)),
+  );
 }

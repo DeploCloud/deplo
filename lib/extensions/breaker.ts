@@ -1,6 +1,18 @@
 import "server-only";
 
-import { and, count, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import {
@@ -61,14 +73,24 @@ export async function recordFailure(
   if (!trip) return null;
   const wait = BACKOFF_MS[Math.min(row.pauses, BACKOFF_MS.length - 1)];
   const until = new Date(now.getTime() + wait).toISOString();
-  await getDb()
+  // Two runs failing together are one pause.
+  const paused = await getDb()
     .update(extensionInstallations)
     .set({
       pausedUntil: until,
       pauses: sql`${extensionInstallations.pauses} + 1`,
     })
-    .where(eq(extensionInstallations.id, installationId));
-  return until;
+    .where(
+      and(
+        eq(extensionInstallations.id, installationId),
+        or(
+          isNull(extensionInstallations.pausedUntil),
+          lte(extensionInstallations.pausedUntil, now.toISOString()),
+        ),
+      ),
+    )
+    .returning({ id: extensionInstallations.id });
+  return paused.length > 0 ? until : null;
 }
 
 /** A run that worked closes the breaker for good. */

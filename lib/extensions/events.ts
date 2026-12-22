@@ -2,8 +2,8 @@ import type { EventName } from "@deplocloud/sdk/manifest";
 
 import { ALL_ALERTS, type AlertKey } from "../types/notification";
 
-// The v1 name of each of Deplo's alerts (architecture §6): an alert renamed inside keeps its event.
-export const EVENT_OF: Record<AlertKey, EventName> = {
+// The v1 name of each of Deplo's alerts (architecture §6): an alert renamed inside keeps its event. Null: no extension hears it.
+export const EVENT_OF: Record<AlertKey, EventName | null> = {
   deployment_failed: "deployment.failed",
   deployment_succeeded: "deployment.succeeded",
   deployment_interrupted: "deployment.interrupted",
@@ -40,6 +40,7 @@ export const EVENT_OF: Record<AlertKey, EventName> = {
   deplo_security_fix: "deplo.security_fix",
   deplo_auto_updated: "deplo.auto_updated",
   deplo_auto_update_stopped: "deplo.auto_update_stopped",
+  extension_paused: null,
   member_joined: "member.joined",
   member_removed: "member.removed",
   member_access_changed: "member.access_changed",
@@ -55,4 +56,7 @@ export const EVENT_OF: Record<AlertKey, EventName> = {
 
 /** The alerts an extension's event names stand for. */
 export const alertsOf = (events: readonly EventName[]): AlertKey[] =>
-  ALL_ALERTS.filter((a) => events.includes(EVENT_OF[a]));
+  ALL_ALERTS.filter((a) => {
+    const event = EVENT_OF[a];
+    return event !== null && events.includes(event);
+  });

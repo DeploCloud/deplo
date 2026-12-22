@@ -194,6 +194,7 @@ const WARN = new Set<AlertKey>([
   "teardown_abandoned",
   "git_access_missing",
   "deplo_auto_update_stopped",
+  "extension_paused",
 ]);
 
 function embedColor(key: AlertKey): number {

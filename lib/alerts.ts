@@ -232,6 +232,12 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
     keywords: "automatic auto version upgrade release rollback failed manual",
     defaultOn: true,
   },
+  extension_paused: {
+    label: "Extension paused",
+    description: "An extension kept failing, so Deplo paused it for a while.",
+    keywords: "extension plugin worker error crash stopped breaker",
+    defaultOn: true,
+  },
 
   member_joined: {
     label: "Member joined",
@@ -412,6 +418,7 @@ export const ALERT_CATEGORIES: {
       "deplo_security_fix",
       "deplo_auto_updated",
       "deplo_auto_update_stopped",
+      "extension_paused",
     ],
   },
   {

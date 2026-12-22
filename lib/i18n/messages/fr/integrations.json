@@ -362,6 +362,10 @@
         "label": "Mise à jour automatique arrêtée",
         "description": "Une mise à jour automatique a échoué, ou une nouvelle version doit être installée manuellement."
       },
+      "extension_paused": {
+        "label": "Extension en pause",
+        "description": "Une extension échouait sans cesse, donc {brand} l'a mise en pause pour un moment."
+      },
       "member_joined": {
         "label": "Nouveau membre",
         "description": "Quelqu'un a été ajouté à l'équipe."

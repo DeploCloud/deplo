@@ -11,6 +11,7 @@ import { apps } from "../../db/schema/control-plane/apps";
 import { backupRuns, backups } from "../../db/schema/control-plane/backups";
 import { databases } from "../../db/schema/control-plane/databases";
 import { extensionDecisions } from "../../db/schema/control-plane/extensions";
+import { notificationAlerts } from "../../db/schema/control-plane/notifications";
 import { seedRun, settleProvisioning } from "../../data/backup-test-helpers";
 import { seedServer } from "../../data/app-graph-test-helpers";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
@@ -348,6 +349,14 @@ test("notifications.manage: a channel speaks in events, and its address comes ba
   const made = c.value as { id: string; events: string[]; url: string };
   assert.deepEqual(made.events.sort(), ["backup.failed", "login.failed"]);
   assert.doesNotMatch(JSON.stringify(c.value), /secret-path|s3cret/);
+  const heard = await db
+    .select({ alert: notificationAlerts.alertKey })
+    .from(notificationAlerts)
+    .where(eq(notificationAlerts.enabled, true));
+  assert.ok(
+    heard.some((h) => h.alert === "extension_paused"),
+    "an alert with no event stays on",
+  );
   const list = await call("notifications.manage", { op: "list" });
   assert.deepEqual(
     (list.value as { id: string }[]).map((x) => x.id),

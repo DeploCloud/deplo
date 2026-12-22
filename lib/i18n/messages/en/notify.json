@@ -229,5 +229,11 @@
       "subject": "Test email from {brand}",
       "body": "This is a test from {brand}. If you are reading it, its email settings work."
     }
+  },
+  "extensions": {
+    "paused": {
+      "title": "The {name} extension is paused",
+      "body": "It kept failing, so {brand} stopped running it. It tries again on its own later, or you can turn it back on now."
+    }
   }
 }

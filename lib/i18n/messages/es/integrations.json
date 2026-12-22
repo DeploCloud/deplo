@@ -362,6 +362,10 @@
         "label": "Actualización automática detenida",
         "description": "Una actualización automática no se completó, o hay que instalar una versión nueva a mano."
       },
+      "extension_paused": {
+        "label": "Extensión en pausa",
+        "description": "Una extensión seguía fallando, así que {brand} la puso en pausa un tiempo."
+      },
       "member_joined": {
         "label": "Nuevo miembro",
         "description": "Alguien se añadió al equipo."

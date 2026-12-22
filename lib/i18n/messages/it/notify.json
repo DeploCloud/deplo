@@ -229,5 +229,11 @@
       "subject": "Email di prova da {brand}",
       "body": "Questa è una prova da {brand}. Se la stai leggendo, le impostazioni email funzionano."
     }
+  },
+  "extensions": {
+    "paused": {
+      "title": "L'estensione {name} è in pausa",
+      "body": "Continuava a fallire, quindi {brand} ha smesso di eseguirla. Più tardi riprova da sola, oppure puoi riattivarla subito."
+    }
   }
 }

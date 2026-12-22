@@ -362,6 +362,10 @@
         "label": "Automatisches Update gestoppt",
         "description": "Ein automatisches Update hat nicht gegriffen, oder eine neue Version muss von Hand installiert werden."
       },
+      "extension_paused": {
+        "label": "Erweiterung pausiert",
+        "description": "Eine Erweiterung ist immer wieder fehlgeschlagen, darum hat {brand} sie eine Zeit lang pausiert."
+      },
       "member_joined": {
         "label": "Mitglied beigetreten",
         "description": "Jemand wurde dem Team hinzugefügt."

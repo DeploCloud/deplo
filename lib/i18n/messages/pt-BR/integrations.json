@@ -362,6 +362,10 @@
         "label": "Atualização automática parada",
         "description": "Uma atualização automática não foi aplicada, ou uma versão nova precisa ser instalada à mão."
       },
+      "extension_paused": {
+        "label": "Extensão pausada",
+        "description": "Uma extensão continuava falhando, então o {brand} a pausou por um tempo."
+      },
       "member_joined": {
         "label": "Novo membro",
         "description": "Alguém foi adicionado à equipe."

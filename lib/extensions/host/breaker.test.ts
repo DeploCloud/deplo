@@ -16,6 +16,12 @@ import {
 } from "../../db/schema/control-plane/extensions";
 import { listExtensions, resumeExtension } from "../../data/extension-packages";
 import { EXTENSION_SCHEDULER_LEASE, releaseLease } from "../../scheduler/lease";
+import { runWithIdentity } from "../../auth/request-context";
+import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
+import { saveNotificationChannel } from "../../data/notifications";
+import { __settleAlertsForTest } from "../../notify/dispatch";
+import { captureFetch } from "../../notify/fetch-capture-test-helpers";
+import { __setDnsLookupForTest } from "../../outbound-url";
 import { BACKOFF_MS, isPaused, recordFailure } from "../breaker";
 import { UPTIME, zipDepx } from "../depx-test-helpers";
 import { __forgetLastFire, runExtensionSchedulerTick } from "../schedules";
@@ -103,6 +109,40 @@ test("5 failures pause the worker; the card says so, and Activity has each one",
   assert.equal(keys.filter((k) => k === "instance.extensionFailed").length, 5);
   assert.equal(keys.filter((k) => k === "instance.extensionPaused").length, 1);
   assert.ok(events.every((e) => e.teamId === null));
+});
+
+test("a pause alerts each team's channels once, however many runs fail together", async () => {
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    saveNotificationChannel(null, {
+      kind: "slack",
+      name: "Ops",
+      enabled: true,
+      url: "https://slack/hook",
+      target: "",
+      emailFrom: "",
+      emailProvider: "smtp",
+      smtpHost: "",
+      smtpPort: 587,
+      smtpUser: "",
+      alerts: ["extension_paused"],
+    }),
+  );
+  __setDnsLookupForTest(async () => [{ address: "93.184.216.34" }]);
+  const capture = captureFetch();
+  const restore = quiet();
+  try {
+    for (let i = 0; i < 4; i++) await fn("boom");
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 0, "a failure alone is no alert");
+    await Promise.all([fn("boom"), fn("boom"), fn("boom")]);
+    await __settleAlertsForTest();
+  } finally {
+    restore();
+    capture.restore();
+  }
+  assert.equal((await installation()).pauses, 1);
+  assert.equal(capture.calls.length, 1);
+  assert.match(JSON.stringify(capture.calls[0]!.body), /extension is paused/);
 });
 
 test("refusals are not failures: FORBIDDEN, RATE_LIMITED and the rest never pause", async () => {

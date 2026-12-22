@@ -229,5 +229,11 @@
       "subject": "Correo de prueba de {brand}",
       "body": "Esta es una prueba de {brand}. Si la estás leyendo, su configuración de correo funciona."
     }
+  },
+  "extensions": {
+    "paused": {
+      "title": "La extensión {name} está en pausa",
+      "body": "Seguía fallando, así que {brand} dejó de ejecutarla. Más tarde lo vuelve a intentar sola, o puedes volver a activarla ahora."
+    }
   }
 }

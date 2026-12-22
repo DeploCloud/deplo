@@ -362,6 +362,10 @@
         "label": "Automatic update stopped",
         "description": "An automatic update did not take, or a new version has to be installed by hand."
       },
+      "extension_paused": {
+        "label": "Extension paused",
+        "description": "An extension kept failing, so {brand} paused it for a while."
+      },
       "member_joined": {
         "label": "Member joined",
         "description": "Someone was added to the team."

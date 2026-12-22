@@ -3,6 +3,7 @@ import "server-only";
 // Group 5 of the writes: what belongs to the team itself, its notification channels and registries.
 import type { NotificationChannel, Registry } from "@deplocloud/sdk/manifest";
 
+import { DEFAULT_ALERTS } from "../../alerts";
 import {
   deleteNotificationChannel,
   listNotificationChannels,
@@ -27,7 +28,7 @@ const channel = (c: NotificationChannelInstance): NotificationChannel => ({
   enabled: c.enabled,
   url: c.url,
   target: c.target,
-  events: c.alerts.map((a) => EVENT_OF[a]),
+  events: c.alerts.map((a) => EVENT_OF[a]).filter((e) => e !== null),
 });
 
 const registry = (r: RegistryDTO): Registry => ({
@@ -48,10 +49,18 @@ export const TEAM_WRITES: WriteRunners<
     else if (i.op === "delete") await deleteNotificationChannel(i.id);
     else {
       const { events, secret, secret2, ...rest } = i;
+      // An alert no event names stays as the team left it.
+      const before =
+        i.op === "update"
+          ? (await listNotificationChannels()).find((c) => c.id === i.id)
+          : undefined;
+      const kept = (before?.alerts ?? DEFAULT_ALERTS).filter(
+        (a) => EVENT_OF[a] === null,
+      );
       return channel(
         await saveNotificationChannel(i.op === "update" ? i.id : null, {
           ...rest,
-          alerts: alertsOf(events),
+          alerts: [...alertsOf(events), ...kept],
           secrets: { secret, secret2 },
         }),
       );

@@ -18,6 +18,8 @@ import {
 import { publishTeamChanged } from "../graphql/pubsub";
 import { activityText } from "../i18n/activity-text";
 import { nowIso } from "../ids";
+import { dispatchInstanceAlert } from "../notify/dispatch";
+import { localized } from "../notify/text";
 import { isPaused, recordFailure, recordSuccess } from "./breaker";
 import { installationDir } from "./files";
 import { executeInHost, startHost, stopHost } from "./host/process";
@@ -135,12 +137,21 @@ export async function runWorker(
       }),
       PRODUCT,
     );
-    if (until)
+    if (until) {
       await recordActivity(
         "instance",
         activityText("instance.extensionPaused", { name: manifest.name }),
         PRODUCT,
       );
+      dispatchInstanceAlert({
+        key: "extension_paused",
+        ...localized((t) => ({
+          title: t("extensions.paused.title", { name: manifest.name }),
+          body: t("extensions.paused.body"),
+        })),
+        path: "/settings/platform?tab=extensions",
+      });
+    }
   }
   return toasts.length ? { ...outcome, toasts } : outcome;
 }
