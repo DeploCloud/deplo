@@ -2,6 +2,13 @@ import "server-only";
 
 // Group 4 of the writes: databases, their console, backup schedules and backups.
 import { deleteBackupRun } from "../../data/backups/artifact-delete";
+import { restoreBackup } from "../../data/backups/restore";
+import { isAppBackupRun } from "../../data/backups/run-listing";
+import {
+  runAppBackup,
+  runBackup,
+  runDatabaseBackup,
+} from "../../data/backups/run-now";
 import {
   createBackup,
   deleteBackup,
@@ -28,7 +35,13 @@ import {
 } from "../../data/databases/settings";
 import { requireCapability } from "../../membership";
 import type { WriteRunners } from "./executor-app";
-import { notFound, v1Backup, v1DatabaseStatus, type V1Database } from "./v1";
+import {
+  notFound,
+  v1Backup,
+  v1DatabaseStatus,
+  V1Error,
+  type V1Database,
+} from "./v1";
 
 export const v1Database = (d: DatabaseDTO): V1Database => ({
   id: d.id,
@@ -55,6 +68,23 @@ async function inBackground(
   return { accepted: true };
 }
 
+// Answers when the work says it started; before that a failure is the answer, after it is only logged.
+function onceStarted<T>(
+  action: string,
+  run: (onStarted: (value: T) => void) => Promise<unknown>,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    let started = false;
+    run((value) => {
+      started = true;
+      resolve(value);
+    }).catch((e) => {
+      if (started) console.error(`[extensions] ${action} failed:`, e);
+      else reject(e);
+    });
+  });
+}
+
 // Each input is the MCP tool's; the lib/data calls its GraphQL mutations make, in the same order.
 export const DATABASE_WRITES: WriteRunners<
   | "databases.create"
@@ -65,6 +95,8 @@ export const DATABASE_WRITES: WriteRunners<
   | "databases.delete"
   | "databases.console"
   | "backups.schedule.write"
+  | "backups.run"
+  | "backups.restore"
   | "backups.delete"
 > = {
   "databases.create": async (i) =>
@@ -144,6 +176,28 @@ export const DATABASE_WRITES: WriteRunners<
     else if (i.op === "switch") await toggleBackup(i.id, i.enabled);
     else await deleteBackup(i.id);
     return null;
+  },
+  "backups.run": async (i) => ({
+    accepted: true,
+    runId: await onceStarted<string>("backups.run", (onStarted) =>
+      i.scheduleId
+        ? runBackup(i.scheduleId, onStarted)
+        : i.appId
+          ? runAppBackup(i.appId, i.destinationId!, onStarted)
+          : runDatabaseBackup(i.databaseId!, i.destinationId!, onStarted),
+    ),
+  }),
+  // An app's restore replaces its files and its compose: v1 leaves it to a person.
+  "backups.restore": async ({ runId }) => {
+    if (await isAppBackupRun(runId))
+      throw new V1Error(
+        "UNAVAILABLE",
+        "Only a database's backup can be restored by an extension.",
+      );
+    await onceStarted<void>("backups.restore", (onStarted) =>
+      restoreBackup(runId, onStarted),
+    );
+    return { accepted: true };
   },
   "backups.delete": async ({ runId }) => {
     await deleteBackupRun(runId);

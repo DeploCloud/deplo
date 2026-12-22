@@ -87,6 +87,7 @@ import type { Server } from "../../types/server";
 import type { Environment, Folder, Project } from "../../types/team";
 import { APP_FEATURE_WRITES, type WriteRunners } from "./executor-app";
 import { DATABASE_WRITES, v1Database } from "./executor-database";
+import { TEAM_WRITES } from "./executor-team";
 import {
   notFound,
   v1AppStatus,
@@ -342,6 +343,7 @@ const accepted = (deploymentId: string) => ({
 const WRITES: WriteRunners<WriteAction> = {
   ...APP_FEATURE_WRITES,
   ...DATABASE_WRITES,
+  ...TEAM_WRITES,
   "folders.create": async ({ name, color, parentId }) =>
     folder(await createFolder(name, color ?? null, parentId ?? null)),
   "folders.organize": async ({ id, name, color, parentId }) => {

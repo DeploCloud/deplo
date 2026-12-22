@@ -39,6 +39,8 @@ const WRITES = [
   "backups.schedule.write",
   "backups.restore",
   "backups.delete",
+  "notifications.manage",
+  "registries.manage",
   "secrets.reveal",
   "monitoring.manage",
 ];
@@ -297,10 +299,93 @@ test("backups: a schedule's create returns the v1 Backup; update, switch, delete
   );
 });
 
-test("backups.run, backups.restore, secrets.reveal and monitoring.manage are not supported yet", async () => {
+test("backups.run answers with the run once it started; backups.restore refuses an app's", async () => {
+  const r = await call("backups.run", {
+    databaseId: DB_A,
+    destinationId: "dst_a",
+  });
+  assert.ok(r.ok, JSON.stringify(r));
+  const { accepted: yes, runId } = r.value as {
+    accepted: boolean;
+    runId: string;
+  };
+  assert.equal(yes, true);
+  const ended = async () =>
+    (await db.select().from(backupRuns).where(eq(backupRuns.id, runId)))[0]
+      .status !== "running";
+  for (let i = 0; i < 100 && !(await ended()); i++)
+    await new Promise((done) => setTimeout(done, 50));
+  assert.ok(await ended());
+
+  assert.equal(
+    (await call("backups.restore", { runId: "brun_none" })).code,
+    "NOT_FOUND",
+  );
+  await seedRun(db, {
+    id: "brun_app",
+    targetKind: "app",
+    destinationId: "dst_a",
+    appId: APP_A,
+  });
+  assert.equal(
+    (await call("backups.restore", { runId: "brun_app" })).code,
+    "UNAVAILABLE",
+  );
+});
+
+test("notifications.manage: a channel speaks in events, and its address comes back masked", async () => {
+  const url = "https://hooks.example.com/services/T0/secret-path";
+  const c = await call("notifications.manage", {
+    op: "create",
+    kind: "webhook",
+    name: "ops",
+    enabled: true,
+    url,
+    events: ["backup.failed", "login.failed"],
+    secret: "s3cret",
+  });
+  assert.ok(c.ok, JSON.stringify(c));
+  const made = c.value as { id: string; events: string[]; url: string };
+  assert.deepEqual(made.events.sort(), ["backup.failed", "login.failed"]);
+  assert.doesNotMatch(JSON.stringify(c.value), /secret-path|s3cret/);
+  const list = await call("notifications.manage", { op: "list" });
+  assert.deepEqual(
+    (list.value as { id: string }[]).map((x) => x.id),
+    [made.id],
+  );
+  assert.deepEqual(
+    await call("notifications.manage", { op: "delete", id: made.id }),
+    nothing,
+  );
+  assert.equal(
+    (await call("notifications.manage", { op: "delete", id: made.id })).code,
+    "NOT_FOUND",
+  );
+});
+
+test("registries.manage: added, listed without its password, deleted", async () => {
+  assert.deepEqual(
+    await call("registries.manage", {
+      op: "add",
+      name: "ghcr",
+      type: "ghcr",
+      username: "octo",
+      password: "s3cret",
+    }),
+    nothing,
+  );
+  const list = await call("registries.manage", { op: "list" });
+  assert.doesNotMatch(JSON.stringify(list), /s3cret/);
+  const [r] = list.value as { id: string; name: string }[];
+  assert.equal(r.name, "ghcr");
+  assert.deepEqual(
+    await call("registries.manage", { op: "delete", id: r.id }),
+    nothing,
+  );
+});
+
+test("secrets.reveal and monitoring.manage are not supported yet", async () => {
   for (const [action, input] of [
-    ["backups.run", { kind: "database", id: DB_A, destinationId: "dst_a" }],
-    ["backups.restore", { runId: "brun_1" }],
     ["secrets.reveal", { appId: APP_A, key: "TOKEN" }],
     ["monitoring.manage", { enabled: false }],
   ] as const)

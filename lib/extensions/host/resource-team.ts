@@ -17,6 +17,8 @@ import {
   domains,
 } from "../../db/schema/control-plane/domains";
 import { envVars } from "../../db/schema/control-plane/env-vars";
+import { registries } from "../../db/schema/control-plane/integrations";
+import { notificationChannels } from "../../db/schema/control-plane/notifications";
 import {
   environments,
   folders,
@@ -65,6 +67,7 @@ const BY_FIELD: Record<string, Find> = {
   parentId: owned(folders),
   deploymentId: ofApp(deployments),
   runId: owned(backupRuns),
+  scheduleId: owned(backups),
 };
 
 // What a bare `id` names, by action.
@@ -83,6 +86,8 @@ const BY_ID: Record<string, Find> = {
   "apps.crons.manage": owned(cronJobs),
   "apps.previews.manage": ofApp(appPreviews),
   "backups.schedule.write": owned(backups),
+  "notifications.manage": owned(notificationChannels),
+  "registries.manage": owned(registries),
 };
 
 const text = (v: unknown): string | null =>

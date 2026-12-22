@@ -68,7 +68,7 @@ const PARAM_EXAMPLES: Record<
 > = {
   "net.fetch": "hooks.example.com",
   "net.fetch.configurable": "webhook",
-  "events.subscribe": "app.deployed",
+  "events.subscribe": "deployment.succeeded",
   "ui.slot": "app.sidebar",
 };
 const ACTIONS = Object.keys(EXTENSION_ACTIONS) as ExtensionAction[];
@@ -83,6 +83,7 @@ const DEBUG = {
   name: "Debug",
   permissions: [...ACTIONS, ...EXTRAS],
   settings: { webhook: { type: "url", label: "Webhook" } },
+  slots: { "app.sidebar": { title: "Debug" } },
   actions: { deploy: "deploy_apps" },
 };
 const debugDepx = packDepx(DEBUG);

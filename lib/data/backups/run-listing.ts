@@ -44,6 +44,18 @@ export async function listBackupRuns(filter: {
   return (await q).map(assembleBackupRun);
 }
 
+/** Whether one backup of the active team is an app's; false also when there is no such backup. */
+export async function isAppBackupRun(runId: string): Promise<boolean> {
+  const teamId = await requireActiveTeamId();
+  const [run] = await getDb()
+    .select({ kind: backupRunsTable.targetKind })
+    .from(backupRunsTable)
+    .where(
+      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
+    );
+  return run?.kind === "app";
+}
+
 export interface DatabaseBackupSummary {
   schedules: Backup[];
   lastRunAt: string | null;
