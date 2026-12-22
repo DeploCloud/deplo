@@ -9,6 +9,7 @@ import type {
   InstalledExtension,
   StagedPackage,
 } from "@/lib/data/extension-packages";
+import type { ExtensionSetting } from "@/lib/data/extension-settings";
 import {
   ExtensionsView,
   type ListState,
@@ -16,6 +17,7 @@ import {
 } from "./extension-list";
 import { InstallDetails } from "./install-dialog";
 import { UpdateDetails } from "./update-dialog";
+import { missingSettings, settingChanges } from "./settings-fields";
 import { UninstallDataChoice } from "./uninstall-choice";
 
 const noop = () => {};
@@ -46,6 +48,7 @@ const text = (list: ListState, upload: UploadState = { kind: "idle" }) =>
           onUpload: noop,
           onRetry: noop,
           onUninstall: noop,
+          onSettings: noop,
           onResume: async () => ({ ok: true as const }),
           onDismiss: noop,
         }),
@@ -347,4 +350,49 @@ test("uninstall offers to keep the data, selected, or delete it, with its size",
   assert.match(keep, /48 KiB stays, so installing Uptime again finds it/);
   assert.deepEqual(checked(keep), ["true", "false"]);
   assert.deepEqual(checked(html(true)), ["false", "true"]);
+});
+
+const setting = (over: Partial<ExtensionSetting>): ExtensionSetting => ({
+  name: "token",
+  type: "secret",
+  label: "API token",
+  required: true,
+  destination: false,
+  set: false,
+  value: null,
+  allowPrivate: false,
+  ...over,
+});
+
+test("a card says which required setting is missing, and nothing once it is filled in", () => {
+  const card = (s: ExtensionSetting) =>
+    text({ kind: "ready", extensions: [{ ...uptime, settings: [s] }] });
+  assert.match(card(setting({})), /waiting for its settings.*API token/);
+  assert.doesNotMatch(card(setting({ set: true })), /waiting/);
+  assert.doesNotMatch(card(setting({ required: false })), /waiting/);
+});
+
+test("a save sends only what changed, and a saved secret is kept until removed", () => {
+  const token = setting({ required: false, set: true });
+  const target = setting({
+    name: "target",
+    type: "url",
+    destination: true,
+    set: true,
+    value: "https://a.example",
+  });
+  const all = [token, target];
+  assert.deepEqual(settingChanges(all, {}), []);
+  assert.deepEqual(
+    settingChanges(all, {
+      token: { value: null },
+      target: { allowPrivate: true },
+    }),
+    [
+      { name: "token", value: "", allowPrivate: false },
+      { name: "target", value: "https://a.example", allowPrivate: true },
+    ],
+  );
+  assert.deepEqual(missingSettings(all, { target: { value: " " } }), [target]);
+  assert.deepEqual(missingSettings([setting({ set: true })]), []);
 });

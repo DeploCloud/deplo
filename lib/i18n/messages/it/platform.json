@@ -687,6 +687,22 @@
       },
       "confirm": "Aggiorna",
       "done": "{name} aggiornata alla {version}"
+    },
+    "settings": {
+      "menu": "Impostazioni",
+      "title": "Impostazioni di {name}",
+      "description": "Un valore per tutta l'istanza. Le vede solo un amministratore dell'istanza.",
+      "optional": "(facoltativo)",
+      "stored": "Salvato. Scrivine uno nuovo per sostituirlo",
+      "remove": "Rimuovi",
+      "removed": "Rimosso quando salvi",
+      "keep": "Tienilo",
+      "allowPrivate": "Consenti un indirizzo privato",
+      "allowPrivateInfo": "Per un server nella tua rete. L'indirizzo e i servizi di {brand} restano chiusi.",
+      "saved": "Impostazioni di {name} salvate",
+      "missingTitle": "Aspetta le sue impostazioni",
+      "missingBody": "Compila {labels} per farla funzionare.",
+      "open": "Apri le impostazioni"
     }
   }
 }

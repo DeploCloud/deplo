@@ -11,6 +11,7 @@ import type {
   StagedPackage,
   StagedUserPermission,
 } from "@/lib/data/extension-packages";
+import type { SettingChange } from "@/lib/data/extension-settings";
 import { isDestination } from "@/lib/extensions/plain";
 import { ROLE_DEFAULTS } from "@/lib/membership-shared";
 import type { ActionResult } from "@/lib/result";
@@ -20,6 +21,12 @@ import {
   PlainList,
   PlainRow,
 } from "./plain-permissions";
+import {
+  missingSettings,
+  settingChanges,
+  SettingsFields,
+  type SettingsDraft,
+} from "./settings-fields";
 
 /** One confirm grants the whole manifest, said in plain sentences; "Show details" opens the exact names. */
 export function InstallDialog({
@@ -29,16 +36,24 @@ export function InstallDialog({
 }: {
   staged: StagedPackage | null;
   onClose: () => void;
-  onInstall: (p: StagedPackage) => Promise<ActionResult<unknown>>;
+  onInstall: (
+    p: StagedPackage,
+    settings: SettingChange[],
+  ) => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations("platform.extensions");
   const ti = useTranslations("platform.extensions.install");
   const install = staged && !staged.update ? staged : null;
   const shown = useLastShown(install);
+  const [draft, setDraft] = React.useState<SettingsDraft>({});
   return (
     <ConfirmAction
       open={install !== null}
-      onOpenChange={(v) => !v && onClose()}
+      onOpenChange={(open) => {
+        if (open) return;
+        setDraft({});
+        onClose();
+      }}
       variant="default"
       title={shown ? ti("title", { name: shown.name }) : ""}
       description={
@@ -47,14 +62,31 @@ export function InstallDialog({
           : ""
       }
       confirmLabel={ti("confirm")}
+      confirmDisabled={
+        !shown || missingSettings(shown.settings, draft).length > 0
+      }
       successMessage={shown ? ti("done", { name: shown.name }) : undefined}
-      extra={shown && <InstallDetails staged={shown} />}
-      onConfirm={() => onInstall(shown!)}
+      extra={
+        shown && (
+          <InstallDetails staged={shown} draft={draft} onDraft={setDraft} />
+        )
+      }
+      onConfirm={() =>
+        onInstall(shown!, settingChanges(shown!.settings, draft))
+      }
     />
   );
 }
 
-export function InstallDetails({ staged }: { staged: StagedPackage }) {
+export function InstallDetails({
+  staged,
+  draft = {},
+  onDraft = () => {},
+}: {
+  staged: StagedPackage;
+  draft?: SettingsDraft;
+  onDraft?: (draft: SettingsDraft) => void;
+}) {
   const ti = useTranslations("platform.extensions.install");
   const [details, setDetails] = React.useState(false);
   const can = staged.permissions.filter((p) => !isDestination(p));
@@ -65,6 +97,11 @@ export function InstallDetails({ staged }: { staged: StagedPackage }) {
           <span className="text-balance">{ti("unverifiedBody")}</span>
         </WarningNotice>
       )}
+      <SettingsFields
+        settings={staged.settings}
+        draft={draft}
+        onChange={onDraft}
+      />
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-sm font-medium">{ti("permissions")}</p>

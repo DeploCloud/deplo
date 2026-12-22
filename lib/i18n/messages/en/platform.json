@@ -687,6 +687,22 @@
       },
       "confirm": "Update",
       "done": "{name} updated to {version}"
+    },
+    "settings": {
+      "menu": "Settings",
+      "title": "{name} settings",
+      "description": "One value for the whole instance. Only an instance admin sees them.",
+      "optional": "(optional)",
+      "stored": "Saved. Type a new one to replace it",
+      "remove": "Remove",
+      "removed": "Removed when you save",
+      "keep": "Keep it",
+      "allowPrivate": "Allow a private address",
+      "allowPrivateInfo": "For a server on your own network. {brand}'s own address and services stay closed.",
+      "saved": "Settings of {name} saved",
+      "missingTitle": "It is waiting for its settings",
+      "missingBody": "Fill in {labels} so it can work.",
+      "open": "Open settings"
     }
   }
 }

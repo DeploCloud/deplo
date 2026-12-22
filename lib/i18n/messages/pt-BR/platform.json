@@ -687,6 +687,22 @@
       },
       "confirm": "Atualizar",
       "done": "{name} atualizada para a {version}"
+    },
+    "settings": {
+      "menu": "Configurações",
+      "title": "Configurações de {name}",
+      "description": "Um valor para toda a instância. Só um administrador da instância as vê.",
+      "optional": "(opcional)",
+      "stored": "Salvo. Digite um novo para substituir",
+      "remove": "Remover",
+      "removed": "Removido ao salvar",
+      "keep": "Manter",
+      "allowPrivate": "Permitir um endereço privado",
+      "allowPrivateInfo": "Para um servidor na sua própria rede. O endereço e os serviços do {brand} continuam fechados.",
+      "saved": "Configurações de {name} salvas",
+      "missingTitle": "Ela espera as configurações",
+      "missingBody": "Preencha {labels} para ela funcionar.",
+      "open": "Abrir as configurações"
     }
   }
 }

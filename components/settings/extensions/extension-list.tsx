@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import {
   MoreHorizontal,
   Puzzle,
+  Settings2,
   ShieldAlert,
   Trash2,
   TriangleAlert,
@@ -42,6 +43,7 @@ import type { UploadFailure } from "@/lib/extensions/upload-client";
 import type { ActionResult } from "@/lib/result";
 import { useFormats } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
+import { missingSettings } from "./settings-fields";
 
 export type ListState =
   | { kind: "loading" }
@@ -60,6 +62,7 @@ export function ExtensionsView({
   onUpload,
   onRetry,
   onUninstall,
+  onSettings,
   onResume,
   onDismiss,
 }: {
@@ -69,6 +72,7 @@ export function ExtensionsView({
   onUpload: () => void;
   onRetry: () => void;
   onUninstall: (e: InstalledExtension) => void;
+  onSettings: (e: InstalledExtension) => void;
   onResume: (e: InstalledExtension) => Promise<ActionResult<unknown>>;
   onDismiss: () => void;
 }) {
@@ -147,6 +151,7 @@ export function ExtensionsView({
                         key={e.id}
                         extension={e}
                         onUninstall={() => onUninstall(e)}
+                        onSettings={() => onSettings(e)}
                         onResume={() => onResume(e)}
                       />
                     ))}
@@ -169,6 +174,7 @@ export function ExtensionsSkeleton() {
       onUpload={noop}
       onRetry={noop}
       onUninstall={noop}
+      onSettings={noop}
       onResume={async () => ({ ok: true })}
       onDismiss={noop}
     />
@@ -179,15 +185,18 @@ function ExtensionRow({
   extension: e,
   loading = false,
   onUninstall,
+  onSettings,
   onResume,
 }: {
   extension: InstalledExtension;
   loading?: boolean;
   onUninstall?: () => void;
+  onSettings?: () => void;
   onResume?: () => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations("platform.extensions");
   const ts = useTranslations("shared");
+  const missing = missingSettings(e.settings);
   return (
     <div className="p-4 sm:px-5">
       <div className="flex items-start gap-3">
@@ -258,6 +267,12 @@ function ExtensionRow({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
+              {e.settings.length > 0 && (
+                <DropdownMenuItem onSelect={onSettings}>
+                  <Settings2 className="size-4" />
+                  {t("settings.menu")}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem variant="destructive" onSelect={onUninstall}>
                 <Trash2 className="size-4" />
                 {t("uninstall")}
@@ -266,6 +281,24 @@ function ExtensionRow({
           </DropdownMenu>
         )}
       </div>
+      {missing.length > 0 && (
+        <div className="pt-3 sm:ps-13">
+          <WarningNotice
+            title={t("settings.missingTitle")}
+            actions={
+              <Button variant="outline" size="sm" onClick={onSettings}>
+                {t("settings.open")}
+              </Button>
+            }
+          >
+            <span className="text-balance">
+              {t("settings.missingBody", {
+                labels: missing.map((s) => s.label).join(", "),
+              })}
+            </span>
+          </WarningNotice>
+        </div>
+      )}
       {!loading && e.worker && onResume && hasNotice(e.worker) && (
         <div className="pt-3 sm:ps-13">
           <WorkerNotice name={e.name} worker={e.worker} onResume={onResume} />

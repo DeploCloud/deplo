@@ -687,6 +687,22 @@
       },
       "confirm": "Actualizar",
       "done": "{name} actualizada a la {version}"
+    },
+    "settings": {
+      "menu": "Configuración",
+      "title": "Configuración de {name}",
+      "description": "Un valor para toda la instancia. Solo la ve un administrador de la instancia.",
+      "optional": "(opcional)",
+      "stored": "Guardado. Escribe uno nuevo para reemplazarlo",
+      "remove": "Quitar",
+      "removed": "Se quita al guardar",
+      "keep": "Conservarlo",
+      "allowPrivate": "Permitir una dirección privada",
+      "allowPrivateInfo": "Para un servidor de tu propia red. La dirección y los servicios de {brand} siguen cerrados.",
+      "saved": "Configuración de {name} guardada",
+      "missingTitle": "Espera su configuración",
+      "missingBody": "Rellena {labels} para que funcione.",
+      "open": "Abrir la configuración"
     }
   }
 }

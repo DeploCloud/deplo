@@ -687,6 +687,22 @@
       },
       "confirm": "Mettre à jour",
       "done": "{name} mise à jour en {version}"
+    },
+    "settings": {
+      "menu": "Paramètres",
+      "title": "Paramètres de {name}",
+      "description": "Une valeur pour toute l'instance. Seul un administrateur de l'instance les voit.",
+      "optional": "(facultatif)",
+      "stored": "Enregistré. Saisissez-en un nouveau pour le remplacer",
+      "remove": "Retirer",
+      "removed": "Retiré à l'enregistrement",
+      "keep": "Le garder",
+      "allowPrivate": "Autoriser une adresse privée",
+      "allowPrivateInfo": "Pour un serveur de votre propre réseau. L'adresse et les services de {brand} restent fermés.",
+      "saved": "Paramètres de {name} enregistrés",
+      "missingTitle": "Elle attend ses paramètres",
+      "missingBody": "Remplissez {labels} pour qu'elle fonctionne.",
+      "open": "Ouvrir les paramètres"
     }
   }
 }

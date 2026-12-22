@@ -23,10 +23,11 @@ import {
 } from "./extension-list";
 import { InstallDialog } from "./install-dialog";
 import { RemovedDataCard } from "./removed-data";
+import { ExtensionSettingsDialog } from "./settings-dialog";
 import { UpdateDialog } from "./update-dialog";
 import { UninstallDataChoice } from "./uninstall-choice";
 
-const FIELDS = `id slug name version description author { name url } verified status installedAt worker { state lastError lastErrorAt pausedUntil } dataBytes`;
+const FIELDS = `id slug name version description author { name url } verified status installedAt worker { state lastError lastErrorAt pausedUntil } dataBytes settings { name type label required destination set value allowPrivate }`;
 
 async function fetchList(): Promise<{
   list: ListState;
@@ -63,6 +64,9 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
     null,
   );
   const removingShown = useLastShown(removing);
+  const [settingUp, setSettingUp] = React.useState<InstalledExtension | null>(
+    null,
+  );
   const [deleteData, setDeleteData] = React.useState(false);
   const removingData = removingShown?.dataBytes ?? null;
   const [removed, setRemoved] = React.useState<RemovedExtensionData[]>([]);
@@ -154,6 +158,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
           setDeleteData(false);
           setRemoving(x);
         }}
+        onSettings={setSettingUp}
         onResume={async (x) => {
           const res = await gqlAction(
             `mutation ResumeExtension($id: ID!) { resumeExtension(id: $id) { id } }`,
@@ -180,10 +185,23 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
       <InstallDialog
         staged={staged}
         onClose={() => setStaged(null)}
-        onInstall={async (p) => {
+        onInstall={async (p, settings) => {
           const res = await gqlAction(
-            `mutation InstallExtension($stagedId: String!) { installExtension(stagedId: $stagedId) { id } }`,
-            { stagedId: p.stagedId },
+            `mutation InstallExtension($stagedId: String!, $settings: [ExtensionSettingInput!]) { installExtension(stagedId: $stagedId, settings: $settings) { id } }`,
+            { stagedId: p.stagedId, settings },
+          );
+          if (res.ok) await load();
+          return res;
+        }}
+      />
+
+      <ExtensionSettingsDialog
+        extension={settingUp}
+        onClose={() => setSettingUp(null)}
+        onSave={async (x, settings) => {
+          const res = await gqlAction(
+            `mutation SetExtensionSettings($id: ID!, $settings: [ExtensionSettingInput!]!) { setExtensionSettings(id: $id, settings: $settings) { id } }`,
+            { id: x.id, settings },
           );
           if (res.ok) await load();
           return res;
