@@ -108,7 +108,7 @@ function RunSteps({
   if (steps.length === 0)
     return <p className="mt-2 text-muted-foreground">{t("none")}</p>;
   return (
-    <ul className="mt-2 space-y-1.5">
+    <ul className="my-2 space-y-1.5">
       {steps.map((s) => (
         <li key={s.id} className="flex items-start gap-2">
           {s.allowed ? (
