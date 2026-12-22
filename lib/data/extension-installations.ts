@@ -3,7 +3,10 @@ import "server-only";
 import { and, desc, eq, ne } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../db/client";
-import { extensionInstallations } from "../db/schema/control-plane/extensions";
+import {
+  extensionBadges,
+  extensionInstallations,
+} from "../db/schema/control-plane/extensions";
 import { newId, nowIso } from "../ids";
 import { userError } from "../i18n/user-error";
 import { requireInstanceAdmin } from "../membership";
@@ -152,4 +155,7 @@ export async function removeInstallation(id: string): Promise<void> {
     )
     .returning({ id: extensionInstallations.id });
   if (done.length === 0) throw userError("instance.extensions.notFound");
+  await getDb()
+    .delete(extensionBadges)
+    .where(eq(extensionBadges.installationId, id));
 }

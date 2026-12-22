@@ -219,13 +219,20 @@ export async function hostCall(
     if (own) {
       const decision = await judge(
         ctx.run,
-        {
-          action,
-          teamId: ctx.run.teamId,
-          // A fetch is judged by its URL.
-          target:
-            field(input, own === "net.fetch" ? "url" : "name") ?? undefined,
-        },
+        own === "ui.slot"
+          ? {
+              // Declared slot by slot, as an event is.
+              action: `ui.slot: ${field(input, "slot")}`,
+              teamId: (await teamOfResource(action, input)) ?? ctx.run.teamId,
+              target: field(input, "appId") ?? undefined,
+            }
+          : {
+              action,
+              teamId: ctx.run.teamId,
+              // A fetch is judged by its URL.
+              target:
+                field(input, own === "net.fetch" ? "url" : "name") ?? undefined,
+            },
         check,
       );
       return {
@@ -233,6 +240,8 @@ export async function hostCall(
         value: await executeOwn(decision, (slug) =>
           runOwn(own, parsed, {
             slug,
+            installationId: ctx.run.installationId!,
+            userId: ctx.run.userId,
             manifest: ctx.manifest,
             privateToo: decision.privateToo,
             toasts: ctx.toasts,

@@ -106,6 +106,7 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   env_vars: { kind: "copy", rekey: { value_enc: SECRET } },
   environment_grants: COPY,
   environments: COPY,
+  extension_badges: COPY,
   extension_decisions: COPY,
   extension_installations: COPY,
   extension_runs: COPY,

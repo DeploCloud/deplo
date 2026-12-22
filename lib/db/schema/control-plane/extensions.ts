@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { isoTimestamptz } from "../columns";
+import { apps } from "./apps";
 import { users } from "./identity";
 
 // One row per installation: a removed one stays, so the decision log still names it (ADR-0053).
@@ -151,6 +152,31 @@ export const extensionSettings = pgTable(
     check(
       "extension_settings_type_check",
       sql`${t.type} IN ('string', 'secret', 'url')`,
+    ),
+  ],
+);
+
+// The badge an extension's worker last gave an app; no row, no badge.
+export const extensionBadges = pgTable(
+  "extension_badges",
+  {
+    installationId: text("installation_id")
+      .notNull()
+      .references(() => extensionInstallations.id, { onDelete: "cascade" }),
+    slot: text("slot").notNull(),
+    appId: text("app_id")
+      .notNull()
+      .references(() => apps.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    tone: text("tone").notNull(),
+    updatedAt: isoTimestamptz("updated_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.installationId, t.slot, t.appId] }),
+    index("extension_badges_app_idx").on(t.appId),
+    check(
+      "extension_badges_tone_check",
+      sql`${t.tone} IN ('neutral', 'success', 'warning', 'error')`,
     ),
   ],
 );

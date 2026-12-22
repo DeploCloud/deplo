@@ -99,43 +99,63 @@ export async function extensionMessages(
   return { ...en, ...own };
 }
 
-// Experimental features on, an active installation with pages, and a function this person may click.
-const visibleInstallations = cache(async (): Promise<Row[]> => {
-  if (!(await experimentalFeaturesOn())) return [];
-  const user = await getCurrentUser();
-  if (!user) return [];
-  const teamId = await requireActiveTeamId();
-  const member = await membershipFor(user.id, teamId);
-  if (!member) return [];
-  // A team that never opened Members or Roles adopts its built-in roles here, and with them their function permissions.
-  const [own] = await getDb()
-    .select({ roleId: memberships.roleId })
-    .from(memberships)
-    .where(eq(memberships.id, member.id));
-  if (own && !own.roleId) await ensureTeamRoles(getDb(), teamId);
-  const person: FunctionPerson = {
-    capabilities: member.capabilities,
-    extensionPermissions: await memberExtensionGrants(user.id, teamId),
-    wholeTeam: await memberHoldsTeamWide(user.id, teamId, "view"),
-    instanceAdmin: await storedInstanceAdmin(user.id),
-  };
-  const rows = await getDb()
-    .select()
-    .from(extensionInstallations)
-    .where(eq(extensionInstallations.status, "active"))
-    .orderBy(extensionInstallations.slug);
-  return rows.filter((row) => {
-    const m = manifestOf(row);
-    return (
-      !!m.ui?.pages?.length &&
-      Object.values(m.actions ?? {}).some(
-        (p) => functionPermissionProblem(readAction(p), person, m) === null,
-      )
-    );
-  });
+/** The active installations, and the person who looks, as filter 3 reads them; null when nobody may see one. */
+export const extensionViewer = cache(
+  async (): Promise<{
+    userId: string;
+    teamId: string;
+    person: FunctionPerson;
+    rows: Row[];
+  } | null> => {
+    if (!(await experimentalFeaturesOn())) return null;
+    const user = await getCurrentUser();
+    if (!user) return null;
+    const teamId = await requireActiveTeamId();
+    const member = await membershipFor(user.id, teamId);
+    if (!member) return null;
+    // A team that never opened Members or Roles adopts its built-in roles here, and with them their function permissions.
+    const [own] = await getDb()
+      .select({ roleId: memberships.roleId })
+      .from(memberships)
+      .where(eq(memberships.id, member.id));
+    if (own && !own.roleId) await ensureTeamRoles(getDb(), teamId);
+    const person: FunctionPerson = {
+      capabilities: member.capabilities,
+      extensionPermissions: await memberExtensionGrants(user.id, teamId),
+      wholeTeam: await memberHoldsTeamWide(user.id, teamId, "view"),
+      instanceAdmin: await storedInstanceAdmin(user.id),
+    };
+    const rows = await getDb()
+      .select()
+      .from(extensionInstallations)
+      .where(eq(extensionInstallations.status, "active"))
+      .orderBy(extensionInstallations.slug);
+    return { userId: user.id, teamId, person, rows };
+  },
+);
+
+/** Whether the person may click at least one of its functions: what makes an extension visible to them. */
+export const mayClickSome = (m: Manifest, person: FunctionPerson): boolean =>
+  Object.values(m.actions ?? {}).some(
+    (p) => functionPermissionProblem(readAction(p), person, m) === null,
+  );
+
+const clickableInstallations = cache(async (): Promise<Row[]> => {
+  const viewer = await extensionViewer();
+  return (viewer?.rows ?? []).filter((r) =>
+    mayClickSome(manifestOf(r), viewer!.person),
+  );
 });
 
-function pagesOf(row: Row, messages: Record<string, string>): ExtensionPages {
+const visibleInstallations = async (): Promise<Row[]> =>
+  (await clickableInstallations()).filter(
+    (r) => !!manifestOf(r).ui?.pages?.length,
+  );
+
+export function pagesOf(
+  row: Row,
+  messages: Record<string, string>,
+): ExtensionPages {
   const m = manifestOf(row);
   return {
     installationId: row.id,
@@ -195,7 +215,7 @@ export async function issueContextToken(
   const user = await getCurrentUser();
   const sessionId = await currentSessionId();
   if (!user || !sessionId) return null;
-  const row = (await visibleInstallations()).find(
+  const row = (await clickableInstallations()).find(
     (r) => r.id === installationId,
   );
   if (!row) return null;
