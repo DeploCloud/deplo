@@ -155,7 +155,7 @@ test("an app the person cannot reach, or none at all, gets no badge", async () =
   const other = await badge(APP_B, "Up");
   assert.equal(!other.ok && other.code, "FORBIDDEN");
   const none = await badge("prj_none", "Up");
-  assert.equal(!none.ok && none.code, "NOT_FOUND");
+  assert.match(none.ok ? "" : none.message, /No such app/);
   assert.equal((await db.select().from(extensionBadges)).length, 0);
 });
 

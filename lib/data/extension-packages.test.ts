@@ -201,6 +201,7 @@ test("a good package is staged, unverified, and described from its manifest", as
       userPermissions: [],
       settingLabels: {},
       settings: [],
+      webhooks: [],
       update: null,
     },
   );
