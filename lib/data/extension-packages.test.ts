@@ -200,6 +200,7 @@ test("a good package is staged, unverified, and described from its manifest", as
       permissions: ["apps.list", "storage.write"],
       userPermissions: [],
       settingLabels: {},
+      settings: [],
       update: null,
     },
   );
