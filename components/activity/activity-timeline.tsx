@@ -272,6 +272,8 @@ export function ActivityRow({
     "flex flex-wrap content-center items-baseline gap-x-1.5 text-sm",
     size === "lg" ? "min-h-8" : "min-h-6",
   );
+  // An extension with nobody behind it is the actor itself: "via" would say its name twice.
+  const alone = !item.actorUser && item.actorExtension === item.actor;
   const header = (
     <>
       {showActor &&
@@ -285,10 +287,16 @@ export function ActivityRow({
           />
         ) : (
           <span className="font-medium text-foreground">
+            {alone && (
+              <Puzzle
+                aria-hidden
+                className="me-1 inline size-3.5 align-[-0.125em] text-muted-foreground"
+              />
+            )}
             <Bone loading={loading}>{item.actor}</Bone>
           </span>
         ))}
-      {showActor && item.actorExtension && (
+      {showActor && item.actorExtension && !alone && (
         <span className={cn(meta, "whitespace-nowrap")}>
           {t("via")}{" "}
           <span className="font-medium">

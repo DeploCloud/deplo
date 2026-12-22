@@ -442,7 +442,7 @@ function SharedTab({
       `query($appId: ID!) {
         sharedVarsForApp(appId: $appId) {
           id key masked type targets linked inScope scope
-          updatedAt updatedBy { id name username avatarColor avatarUrl }
+          updatedAt updatedBy { id name username avatarColor avatarUrl extension }
         }
       }`,
       { appId },
