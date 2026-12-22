@@ -7,13 +7,12 @@ import type {
   ThemeMessage,
 } from "@deplocloud/sdk/ui";
 import { PROTOCOL_VERSION } from "@deplocloud/sdk/ui";
-import { toast } from "sonner";
 
 import { useBrand } from "@/components/brand/brand-provider";
 import { useTheme } from "@/components/theme-provider";
 import { useRouter } from "@/lib/nav";
-import { TEAM_HEADER, teamSlugFromPath } from "@/lib/team-path";
-import type { CallAnswer, ExtensionPageLink } from "@/lib/data/extension-pages";
+import type { ExtensionPageLink } from "@/lib/data/extension-pages";
+import { callFunction, fetchToken, type Token } from "./call-client";
 import {
   asCall,
   asNavigate,
@@ -21,11 +20,6 @@ import {
   pageError,
   readTheme,
 } from "./shell-protocol";
-
-interface Token {
-  token: string;
-  expiresAt: number;
-}
 
 /** A page's address in the panel, with the app a slot opened it for. */
 export const pageHref = (page: ExtensionPageLink, appId?: string) =>
@@ -74,14 +68,9 @@ export function ExtensionShell({
   });
 
   const renew = React.useCallback(async (): Promise<boolean> => {
-    const slug = teamSlugFromPath(location.pathname);
-    const res = await fetch(`/api/extensions/${installationId}/token`, {
-      method: "POST",
-      headers: slug ? { [TEAM_HEADER]: slug } : {},
-    }).catch(() => null);
-    if (!res?.ok) return false;
-    token.current = (await res.json()) as Token;
-    return true;
+    const fresh = await fetchToken(installationId);
+    if (fresh) token.current = fresh;
+    return !!fresh;
   }, [installationId]);
 
   React.useEffect(() => {
@@ -98,24 +87,10 @@ export function ExtensionShell({
   }, [renew]);
 
   const call = React.useCallback(
-    async (fn: string, input: unknown): Promise<unknown> => {
-      const send = () =>
-        fetch(`/api/extensions/${installationId}/call`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ token: token.current.token, fn, input }),
-        }).catch(() => null);
-      let res = await send();
-      // An expired token is renewed once; the page never hears of it.
-      if (res?.status === 401 && (await renew())) res = await send();
-      if (!res) throw { code: "UNAVAILABLE", message: "Deplo did not answer." };
-      const answer = (await res.json().catch(() => null)) as CallAnswer | null;
-      for (const t of answer?.toasts ?? []) toast[t.kind](t.message);
-      if (answer?.ok) return answer.value;
-      throw res.status === 401
-        ? { code: "FORBIDDEN", message: "The page's access expired." }
-        : answer?.error;
-    },
+    (fn: string, input: unknown) =>
+      callFunction(installationId, fn, input, async (again) =>
+        again && !(await renew()) ? null : token.current.token,
+      ),
     [installationId, renew],
   );
 

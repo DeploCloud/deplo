@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import { AppDomainNotices } from "@/components/domains/app-domain-notices";
 import { SecurityUpdatesNotice } from "@/components/security-updates/security-updates-notice";
 import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { AppSlots } from "@/components/extensions/app-slots";
+import { listAppSlots } from "@/lib/data/extension-slots";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { DataCopyNotice } from "@/components/shared/data-copy-notice";
@@ -69,6 +72,10 @@ export default async function AppOverview(
         canConfigure={canConfigure}
       />
 
+      <Suspense fallback={null}>
+        <ExtensionSlots app={project} />
+      </Suspense>
+
       <RecentDeployments
         slug={slug}
         deployments={deployments}
@@ -76,4 +83,10 @@ export default async function AppOverview(
       />
     </div>
   );
+}
+
+async function ExtensionSlots({ app }: { app: { id: string; name: string } }) {
+  const slots = await listAppSlots(app.id, await getLocale());
+  if (slots.length === 0) return null;
+  return <AppSlots app={{ id: app.id, name: app.name }} slots={slots} />;
 }

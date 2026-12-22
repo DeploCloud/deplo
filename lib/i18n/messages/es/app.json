@@ -418,5 +418,9 @@
       "emptyTitle": "Todavía no hay vistas previas de pull requests",
       "emptyDescription": "Abre una pull request contra la rama de deploy de esta App y {brand} le crea una vista previa con su propia URL, y publica el enlace en la pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} no pudo hacerlo.",
+    "confirm": "Lo ejecuta la extensión {name}, en <strong>{app}</strong>."
   }
 }

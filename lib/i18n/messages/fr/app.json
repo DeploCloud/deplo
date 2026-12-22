@@ -418,5 +418,9 @@
       "emptyTitle": "Pas encore d'aperçus de pull requests",
       "emptyDescription": "Ouvrez une pull request vers la branche de deploy de cette App et {brand} lui crée un aperçu avec sa propre URL, puis publie le lien sur la pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} n'a pas pu le faire.",
+    "confirm": "L'extension {name} l'exécute sur <strong>{app}</strong>."
   }
 }

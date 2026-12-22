@@ -418,5 +418,9 @@
       "emptyTitle": "Ancora nessuna anteprima di pull request",
       "emptyDescription": "Apri una pull request verso il branch di deploy di questa App e {brand} ne crea un'anteprima con un suo URL, poi pubblica il link sulla pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} non è riuscita a farlo.",
+    "confirm": "Lo esegue l'estensione {name}, su <strong>{app}</strong>."
   }
 }

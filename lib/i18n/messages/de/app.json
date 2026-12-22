@@ -418,5 +418,9 @@
       "emptyTitle": "Noch keine Pull-Request-Vorschauen",
       "emptyDescription": "Öffne einen Pull Request gegen den Deploy-Branch dieser App, und {brand} baut ihm eine Vorschau mit eigener URL und postet den Link im Pull Request."
     }
+  },
+  "extensions": {
+    "failed": "{name} konnte das nicht ausführen.",
+    "confirm": "Das führt die Erweiterung {name} für <strong>{app}</strong> aus."
   }
 }

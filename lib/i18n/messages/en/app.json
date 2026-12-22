@@ -418,5 +418,9 @@
       "emptyTitle": "No pull request previews yet",
       "emptyDescription": "Open a pull request against this app's deploy branch and {brand} builds it a preview with its own URL, then posts the link on the pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} could not do this.",
+    "confirm": "This runs in the {name} extension, on <strong>{app}</strong>."
   }
 }

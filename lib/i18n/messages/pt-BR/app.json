@@ -418,5 +418,9 @@
       "emptyTitle": "Nenhuma prévia de pull request ainda",
       "emptyDescription": "Abra uma pull request para o branch de deploy desta App e {brand} cria uma prévia com URL própria, depois publica o link na pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} não conseguiu fazer isso.",
+    "confirm": "A extensão {name} executa isso em <strong>{app}</strong>."
   }
 }
