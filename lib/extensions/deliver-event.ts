@@ -16,6 +16,7 @@ export async function deliverEvent(
   ids: Omit<EventPayload, "event" | "at">,
 ): Promise<void> {
   const event = EVENT_OF[key];
+  if (!event) return;
   const rows = await getDb()
     .select()
     .from(extensionInstallations)
