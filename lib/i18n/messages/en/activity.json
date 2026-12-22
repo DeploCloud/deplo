@@ -12,7 +12,8 @@
     "extensionPaused": "Paused the {name} extension after repeated errors",
     "extensionResumed": "Turned the {name} extension back on",
     "extensionDataDeleted": "Deleted the data of the {name} extension",
-    "extensionUpdated": "Updated the {name} extension from {from} to {version}"
+    "extensionUpdated": "Updated the {name} extension from {from} to {version}",
+    "extensionSettingsChanged": "Changed the settings of the {name} extension"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",

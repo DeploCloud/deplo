@@ -310,7 +310,7 @@ test("a DDL that is not additive is refused and logged; a worker never gets one"
     (await decisions()).map((r) => [r.decision, r.reason]),
     [
       ["deny", 'kept data would change: table "t" is dropped'],
-      ["deny", "only Deplo changes the storage"],
+      ["deny", "only Deplo does this, for an admin"],
     ],
   );
 });
@@ -342,7 +342,7 @@ test("a removed installation lets only Deplo drop its data through", async () =>
     [
       [STORAGE_DROP, "allow", null],
       [STORAGE_SCHEMA, "deny", "the installation is not active"],
-      [STORAGE_DROP, "deny", "only Deplo changes the storage"],
+      [STORAGE_DROP, "deny", "only Deplo does this, for an admin"],
       ["apps.read", "deny", "the installation is not active"],
     ],
   );

@@ -3,6 +3,7 @@ import {
   installExtension,
   listExtensions,
   resumeExtension,
+  setExtensionSettings,
   uninstallExtension,
   updateExtension,
   type InstalledExtension,
@@ -12,6 +13,7 @@ import {
   listRemovedExtensionData,
   type RemovedExtensionData,
 } from "@/lib/data/extension-storage/removed";
+import type { ExtensionSetting } from "@/lib/data/extension-settings";
 import type { WorkerHealth } from "@/lib/extensions/breaker";
 
 const ExtensionStatusEnum = builder.enumType("ExtensionStatus", {
@@ -49,6 +51,48 @@ const ExtensionWorkerRef = builder
     }),
   });
 
+const ExtensionSettingTypeEnum = builder.enumType("ExtensionSettingType", {
+  values: ["string", "secret", "url"] as const,
+});
+
+const ExtensionSettingRef = builder
+  .objectRef<ExtensionSetting>("ExtensionSetting")
+  .implement({
+    description:
+      "Something the extension asks a person to fill in, one value for the whole instance.",
+    fields: (t) => ({
+      name: t.exposeString("name"),
+      type: t.field({
+        type: ExtensionSettingTypeEnum,
+        resolve: (s) => s.type,
+      }),
+      label: t.exposeString("label"),
+      required: t.exposeBoolean("required"),
+      destination: t.exposeBoolean("destination", {
+        description: "The extension sends requests to this address.",
+      }),
+      set: t.exposeBoolean("set"),
+      value: t.exposeString("value", {
+        nullable: true,
+        description: "Null while not set, and always null for a secret.",
+      }),
+      allowPrivate: t.exposeBoolean("allowPrivate", {
+        description: "This destination may be a private address.",
+      }),
+    }),
+  });
+
+const ExtensionSettingInput = builder.inputType("ExtensionSettingInput", {
+  fields: (t) => ({
+    name: t.string({ required: true }),
+    value: t.string({ description: "Empty or null clears the setting." }),
+    allowPrivate: t.boolean({
+      description:
+        "Let this destination be a private address. This machine and Deplo's own networks stay closed. Defaults to false.",
+    }),
+  }),
+});
+
 const ExtensionRef = builder
   .objectRef<InstalledExtension>("Extension")
   .implement({
@@ -75,7 +119,11 @@ const ExtensionRef = builder
       dataBytes: t.exposeFloat("dataBytes", {
         nullable: true,
         description:
-          "The space its data takes in bytes. Null when it keeps no data.",
+          "The space its data takes in bytes. Null when it keeps no data and no setting.",
+      }),
+      settings: t.field({
+        type: [ExtensionSettingRef],
+        resolve: (e) => e.settings,
       }),
     }),
   });
@@ -118,8 +166,28 @@ builder.mutationFields((t) => ({
     authScopes: { instanceAdmin: true },
     description:
       "Experimental: Install a package staged by POST /api/extensions/packages, checked again from disk. A staged package expires after an hour.",
-    args: { stagedId: t.arg.string({ required: true }) },
-    resolve: (_r, { stagedId }) => installExtension(stagedId),
+    args: {
+      stagedId: t.arg.string({ required: true }),
+      settings: t.arg({
+        type: [ExtensionSettingInput],
+        description:
+          "The values of its settings. A required one not kept from an earlier install must be here.",
+      }),
+    },
+    resolve: (_r, { stagedId, settings }) =>
+      installExtension(stagedId, settings ?? []),
+  }),
+  setExtensionSettings: t.field({
+    type: ExtensionRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: Change an extension's settings. One left out stays as it is.",
+    args: {
+      id: t.arg.id({ required: true }),
+      settings: t.arg({ type: [ExtensionSettingInput], required: true }),
+    },
+    resolve: (_r, { id, settings }) =>
+      setExtensionSettings(String(id), settings),
   }),
   updateExtension: t.field({
     type: ExtensionRef,

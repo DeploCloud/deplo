@@ -81,7 +81,10 @@
     "dataNotFound": "Esos datos ya se eliminaron o pertenecen a una extensión instalada.",
     "notNewer": "{name} {installed} está instalada y la {version} no es más reciente. Para volver a una versión anterior, desinstálala primero: sus datos se conservan.",
     "updateStorageChanged": "{name} {version} borraría o cambiaría datos que guarda la versión instalada: {changes}. Una actualización solo puede añadir datos.",
-    "updatedMeanwhile": "Alguien ya actualizó {name} a la {version}. Recarga la página y vuelve a subir el archivo."
+    "updatedMeanwhile": "Alguien ya actualizó {name} a la {version}. Recarga la página y vuelve a subir el archivo.",
+    "settingRequired": "Rellena {label}: la extensión lo necesita.",
+    "settingUnknown": "Esta extensión no tiene esa configuración.",
+    "settingTooLong": "{label} puede tener como máximo {max} caracteres."
   },
   "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma."
 }

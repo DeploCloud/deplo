@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   type ActionPermission,
+  fetchDestination,
   type Manifest,
   NEVER_GRANTED,
   readAction,
@@ -34,6 +35,7 @@ import {
   isExtensionAction,
   PARAMETRIZED_PERMISSIONS,
 } from "./catalog";
+import { storedSettings } from "./settings";
 
 export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
 
@@ -92,6 +94,8 @@ export type Decision = Readonly<{
   teamId: string | null;
   userId: string | null;
   capability: Capability | null;
+  // A fetch to the address of a setting an admin allowed to be private.
+  privateToo: boolean;
   [issuedByJudge]: true;
 }>;
 
@@ -139,13 +143,19 @@ export async function openRun(input: {
 // Deplo's own DDL on `ext_<slug>`: building it at install, dropping it when the admin deletes the data.
 export const STORAGE_SCHEMA = "storage.schema";
 export const STORAGE_DROP = "storage.drop";
-const DEPLO_STORAGE: readonly string[] = [STORAGE_SCHEMA, STORAGE_DROP];
+// An admin setting one of the extension's settings: a worker only reads them.
+export const SETTINGS_WRITE = "settings.write";
+const DEPLO_OWN: readonly string[] = [
+  STORAGE_SCHEMA,
+  STORAGE_DROP,
+  SETTINGS_WRITE,
+];
 // A worker never gets one: only the run Deplo opened for that one action.
 const deploRuns = new WeakMap<Run, string>();
 // The slug of a run with no installation behind it: its data is all that is left.
 const orphanSlugs = new WeakMap<Run, string>();
 
-async function judgeDeploStorage(
+async function judgeDeploOwn(
   installationId: string | null,
   action: string,
   mainAction: string,
@@ -171,7 +181,7 @@ export function judgeStorageSchema(
   check: () => Promise<Refusal | null>,
   mainAction: "install" | "update" = "install",
 ): Promise<Decision> {
-  return judgeDeploStorage(
+  return judgeDeploOwn(
     installationId,
     STORAGE_SCHEMA,
     mainAction,
@@ -185,7 +195,15 @@ export function judgeStorageDrop(
   installationId: string,
   target: string,
 ): Promise<Decision> {
-  return judgeDeploStorage(installationId, STORAGE_DROP, "uninstall", target);
+  return judgeDeploOwn(installationId, STORAGE_DROP, "uninstall", target);
+}
+
+/** Judges an admin's change of one setting, logged by its name and never its value. */
+export function judgeSettingWrite(
+  installationId: string,
+  name: string,
+): Promise<Decision> {
+  return judgeDeploOwn(installationId, SETTINGS_WRITE, "settings", name);
 }
 
 /** Judges deleting data no installation is on record for, in an instance run of its own; only an instance admin asks it. */
@@ -193,7 +211,7 @@ export function judgeOrphanStorageDrop(
   slug: string,
   target: string,
 ): Promise<Decision> {
-  return judgeDeploStorage(
+  return judgeDeploOwn(
     null,
     STORAGE_DROP,
     "uninstall",
@@ -292,12 +310,16 @@ export async function judge(
   const live =
     installation?.status === "active" ||
     (installation?.status === "removed" && request.action === STORAGE_DROP);
+  const destination =
+    live && request.action === "net.fetch"
+      ? await destinationOf(installation.slug, manifest, request.target ?? "")
+      : null;
   const reason =
     run.installationId === null
       ? await orphanProblem(run, request.action)
       : !live
         ? "the installation is not active"
-        : (actionProblem(run, manifest, request) ??
+        : (actionProblem(run, manifest, request, destination) ??
           (await personProblem(run, action, request.teamId, manifest)));
   const refused = reason
     ? null
@@ -315,7 +337,11 @@ export async function judge(
       userPermission,
       decision: reason || refused ? "deny" : "allow",
       reason: reason ?? refused?.reason ?? null,
-      target: request.target ?? null,
+      // A webhook's address is its secret: the log keeps where a fetch went, not the path.
+      target:
+        (request.action === "net.fetch"
+          ? originOf(request.target)
+          : request.target) ?? null,
       createdAt: nowIso(),
     });
   if (reason) throw new ExtensionForbidden();
@@ -326,7 +352,32 @@ export async function judge(
     teamId: request.teamId,
     userId: run.userId,
     capability: capability === INSTANCE ? null : capability,
+    privateToo: destination?.privateToo ?? false,
   });
+}
+
+const originOf = (url = ""): string | undefined =>
+  URL.canParse(url) ? new URL(url).origin : undefined;
+
+// The declared line a fetch goes out by: a fixed host, or a setting whose exact origin an admin typed.
+async function destinationOf(
+  slug: string,
+  manifest: Partial<Manifest>,
+  url: string,
+): Promise<{ permission: string; privateToo: boolean } | null> {
+  const set = await storedSettings(slug, manifest.settings);
+  const found = fetchDestination(
+    manifest.permissions ?? [],
+    url,
+    Object.fromEntries([...set].map(([name, s]) => [name, s.value])),
+  );
+  if (!found) return null;
+  return "host" in found
+    ? { permission: `net.fetch: ${found.host}`, privateToo: false }
+    : {
+        permission: `net.fetch.configurable: ${found.setting}`,
+        privateToo: set.get(found.setting)!.allowPrivate,
+      };
 }
 
 // A run with no installation drops one schema, opened by Deplo for an instance admin, and does nothing else.
@@ -343,19 +394,19 @@ async function orphanProblem(run: Run, action: string): Promise<string | null> {
 function actionProblem(
   run: Run,
   manifest: Partial<Manifest>,
-  { action, target }: { action: string; target?: string },
+  { action }: { action: string },
+  destination: { permission: string } | null,
 ): string | null {
-  if (DEPLO_STORAGE.includes(action))
+  if (DEPLO_OWN.includes(action))
     return deploRuns.get(run) === action
       ? null
-      : "only Deplo changes the storage";
-  // A storage call is declared by the one of its two permissions it needs, a fetch by its host's line.
-  const host = action === "net.fetch" && hostOf(target);
+      : "only Deplo does this, for an admin";
+  // Asks for no permission: the manifest's `settings` say what there is to read, and the SDK Host checks the name.
+  if (action === "settings.read") return null;
+  // A storage call is declared by the one of its two permissions it needs, a fetch by its destination's line.
   const permission = Object.hasOwn(STORAGE_CALLS, action)
     ? STORAGE_CALLS[action as keyof typeof STORAGE_CALLS]
-    : host
-      ? `net.fetch: ${host}`
-      : action;
+    : (destination?.permission ?? action);
   if (!manifest.permissions?.includes(permission))
     return "not declared in the manifest";
   if (isExtensionAction(action)) {
@@ -369,15 +420,6 @@ function actionProblem(
       ? (EXTENSION_ONLY_PERMISSIONS as readonly string[]).includes(name)
       : (PARAMETRIZED_PERMISSIONS as readonly string[]).includes(name);
   return known ? null : "not an extension permission";
-}
-
-// The exact host of the URL a fetch calls: the manifest has one line per host, and no wildcard.
-function hostOf(url?: string): string | null {
-  try {
-    return new URL(url ?? "").host || null;
-  } catch {
-    return null;
-  }
 }
 
 /** Who clicks, as filter 3 reads them: their effective capabilities and function permissions, and reach. */

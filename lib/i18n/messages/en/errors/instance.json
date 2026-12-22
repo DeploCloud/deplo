@@ -81,7 +81,10 @@
     "dataNotFound": "That data was already deleted or belongs to an installed extension.",
     "notNewer": "{name} {installed} is installed, and {version} is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
     "updateStorageChanged": "{name} {version} would drop or change data the installed version keeps: {changes}. An update can only add data.",
-    "updatedMeanwhile": "Someone already updated {name} to {version}. Reload the page, then upload the file again."
+    "updatedMeanwhile": "Someone already updated {name} to {version}. Reload the page, then upload the file again.",
+    "settingRequired": "Fill in {label}: the extension needs it.",
+    "settingUnknown": "This extension has no such setting.",
+    "settingTooLong": "{label} can be at most {max} characters long."
   },
   "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform."
 }

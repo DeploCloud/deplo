@@ -82,7 +82,11 @@ const click = () =>
   });
 
 const call = (run: Run, action: string, input: unknown) =>
-  hostCall({ run, calls: 0 }, action, JSON.stringify(input));
+  hostCall(
+    { run, manifest: {} as never, calls: 0, toasts: [] },
+    action,
+    JSON.stringify(input),
+  );
 
 const value = async (run: Run, action: string, input: unknown) => {
   const r = await call(run, action, input);

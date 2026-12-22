@@ -12,6 +12,7 @@ import {
   installExtension,
   stageExtensionPackage,
 } from "../../data/extension-packages";
+import type { SettingChange } from "../../data/extension-settings";
 import { seedApp, seedServer } from "../../data/app-graph-test-helpers";
 import {
   seedBackup,
@@ -96,11 +97,14 @@ export const asAdmin = <T>(fn: () => Promise<T>) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 
 /** Installs a package through the same staging and install the Settings page uses. */
-export async function install(zip: Uint8Array): Promise<string> {
+export async function install(
+  zip: Uint8Array,
+  settings?: SettingChange[],
+): Promise<string> {
   return asAdmin(async () => {
     const staged = await stageExtensionPackage(zip);
     if (!staged.ok) throw new Error(staged.message);
-    return (await installExtension(staged.staged.stagedId)).id;
+    return (await installExtension(staged.staged.stagedId, settings)).id;
   });
 }
 

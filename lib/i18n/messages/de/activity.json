@@ -12,7 +12,8 @@
     "extensionPaused": "Erweiterung {name} nach wiederholten Fehlern pausiert",
     "extensionResumed": "Erweiterung {name} wieder eingeschaltet",
     "extensionDataDeleted": "Daten der Erweiterung {name} gelöscht",
-    "extensionUpdated": "Hat die Erweiterung {name} von {from} auf {version} aktualisiert"
+    "extensionUpdated": "Hat die Erweiterung {name} von {from} auf {version} aktualisiert",
+    "extensionSettingsChanged": "Einstellungen der Erweiterung {name} geändert"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# Domain} other {# Domains}} auf Port {port} verschoben",

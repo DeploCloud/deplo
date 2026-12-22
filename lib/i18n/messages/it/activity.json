@@ -12,7 +12,8 @@
     "extensionPaused": "Messa in pausa l'estensione {name} dopo errori ripetuti",
     "extensionResumed": "Riaccesa l'estensione {name}",
     "extensionDataDeleted": "Eliminati i dati dell'estensione {name}",
-    "extensionUpdated": "Ha aggiornato l'estensione {name} dalla {from} alla {version}"
+    "extensionUpdated": "Ha aggiornato l'estensione {name} dalla {from} alla {version}",
+    "extensionSettingsChanged": "Modificate le impostazioni dell'estensione {name}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {Spostato # dominio} other {Spostati # domini}} sulla porta {port}",

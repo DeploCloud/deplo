@@ -21,6 +21,7 @@ import { nowIso } from "../ids";
 import { isPaused, recordFailure, recordSuccess } from "./breaker";
 import { installationDir } from "./files";
 import { executeInHost, startHost, stopHost } from "./host/process";
+import type { Toast } from "./host/executor-own";
 import type { Group, Outcome } from "./host/protocol";
 import { hostCall, type CallContext } from "./host/sdk-host";
 import { judgeClick, openRun, type Trigger } from "./judge";
@@ -44,7 +45,7 @@ export async function runWorker(
     userId?: string;
     input?: unknown;
   },
-): Promise<Outcome> {
+): Promise<Outcome & { toasts?: Toast[] }> {
   const [row] = await getDb()
     .select()
     .from(extensionInstallations)
@@ -69,6 +70,7 @@ export async function runWorker(
     mainAction: target.name,
     userId: opts.userId,
   });
+  const toasts: Toast[] = [];
   let outcome: Outcome;
   try {
     // Waits out an update switching version; one that switched meanwhile runs again on the new version.
@@ -87,7 +89,7 @@ export async function runWorker(
       } catch {
         return skipped("FORBIDDEN", "FORBIDDEN");
       }
-    const ctx: CallContext = { run, calls: 0 };
+    const ctx: CallContext = { run, manifest, calls: 0, toasts };
     // checkPackage kept the entry inside worker/ when it installed the package.
     const source = await readFile(
       join(installationDir(installationId), manifest.worker.entry),
@@ -140,7 +142,7 @@ export async function runWorker(
         PRODUCT,
       );
   }
-  return outcome;
+  return toasts.length ? { ...outcome, toasts } : outcome;
 }
 
 /** Whether a host is needed: experimental features on and an active installation with a worker. */

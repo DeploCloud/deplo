@@ -1,6 +1,9 @@
 import "server-only";
 
 import {
+  type HostCall,
+  hostInputs,
+  type Manifest,
   type StorageCall,
   storageInputs,
   type WriteAction,
@@ -27,6 +30,7 @@ import {
   storageRefusal,
   V1Error,
 } from "./executor";
+import { runOwn, type Toast } from "./executor-own";
 import type { CallReply } from "./protocol";
 import { teamOfResource } from "./resource-team";
 import { isV1Read, V1_READS } from "./v1";
@@ -37,7 +41,31 @@ export const CALLS_PER_MINUTE = 600;
 /** One worker execution, as the SDK Host sees it: its run and the calls it made. */
 export interface CallContext {
   run: Run;
+  manifest: Manifest;
   calls: number;
+  // What the worker said to the person whose click this is, in order.
+  toasts: Toast[];
+}
+
+export const TOASTS_PER_RUN = 5;
+
+// What a call on no Deplo resource is refused for besides its schema.
+function ownRefusal(
+  ctx: CallContext,
+  call: HostCall,
+  input: Record<string, unknown>,
+): Refusal | null {
+  if (
+    call === "settings.read" &&
+    !Object.hasOwn(ctx.manifest.settings ?? {}, input.name as string)
+  )
+    return refusal("BAD_INPUT", "not one of the manifest's settings");
+  if (call !== "ui.toast") return null;
+  if (ctx.run.userId === null)
+    return refusal("BAD_INPUT", "there is no person to show a toast to");
+  return ctx.toasts.length >= TOASTS_PER_RUN
+    ? refusal("RATE_LIMITED", `over ${TOASTS_PER_RUN} toasts in one run`)
+    : null;
 }
 
 const parse = (raw: string): unknown => {
@@ -127,8 +155,10 @@ export async function hostCall(
   const write = Object.hasOwn(writeInputs, action)
     ? (action as WriteAction)
     : null;
+  const own = Object.hasOwn(hostInputs, action) ? (action as HostCall) : null;
   const schema =
     read?.input ??
+    (own && hostInputs[own]) ??
     (storage && storageInputs[storage]) ??
     (write && writeInputs[write]);
   let parsed: Record<string, unknown> = {};
@@ -164,6 +194,7 @@ export async function hostCall(
           p.error.issues[0]?.message ?? "The input does not match.",
         );
       parsed = p.data as Record<string, unknown>;
+      if (own) return ownRefusal(ctx, own, parsed);
       // A worker's run always has its installation: only Deplo's own drop runs without one.
       return storage
         ? storageRefusal(ctx.run.installationId!, storage, parsed)
@@ -185,7 +216,30 @@ export async function hostCall(
         ),
       };
     }
-    // A fetch is judged by the host of its URL.
+    if (own) {
+      const decision = await judge(
+        ctx.run,
+        {
+          action,
+          teamId: ctx.run.teamId,
+          // A fetch is judged by its URL.
+          target:
+            field(input, own === "net.fetch" ? "url" : "name") ?? undefined,
+        },
+        check,
+      );
+      return {
+        ok: true,
+        value: await executeOwn(decision, (slug) =>
+          runOwn(own, parsed, {
+            slug,
+            manifest: ctx.manifest,
+            privateToo: decision.privateToo,
+            toasts: ctx.toasts,
+          }),
+        ),
+      };
+    }
     const target =
       field(input, "appId") ??
       field(input, "databaseId") ??
@@ -194,7 +248,6 @@ export async function hostCall(
       field(input, "deploymentId") ??
       field(input, "runId") ??
       field(input, "scheduleId") ??
-      field(input, "url") ??
       undefined;
     const results: unknown[] = [];
     for (const teamId of await teamsFor(

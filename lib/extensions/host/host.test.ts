@@ -291,9 +291,7 @@ test("a write is not supported yet, an undeclared one and an unknown name are th
   assert.match(write.message!, /secrets\.reveal is not supported yet/);
   const extra = await call("cron", {});
   assert.equal(extra.code, "UNAVAILABLE");
-  // A fetch reaches the Judge by its URL's host: the declared one passes on to "not supported yet".
-  const fetch = await call("net.fetch", { url: "https://hooks.example.com/x" });
-  assert.equal(fetch.code, "UNAVAILABLE");
+  // A fetch reaches the Judge by its URL's host.
   const elsewhere = await call("net.fetch", { url: "https://evil.example/" });
   assert.equal(elsewhere.code, "FORBIDDEN");
   const undeclared = await call("apps.delete", { appId: APP_A });
@@ -314,7 +312,6 @@ test("a write is not supported yet, an undeclared one and an unknown name are th
     "apps.delete",
     "apps.teleport",
     "cron",
-    "net.fetch",
     "net.fetch",
     "secrets.reveal",
   ]);

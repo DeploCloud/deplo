@@ -31,6 +31,7 @@ const uptime: InstalledExtension = {
   installedAt: "2026-12-18T10:00:00.000Z",
   worker: null,
   dataBytes: null,
+  settings: [],
 };
 
 const text = (list: ListState, upload: UploadState = { kind: "idle" }) =>

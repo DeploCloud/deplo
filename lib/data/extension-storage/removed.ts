@@ -1,11 +1,14 @@
 import "server-only";
 
 import { SLUG } from "@deplocloud/sdk/manifest";
-import { desc, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 
 import { getCurrentUser } from "../../auth/current-user";
 import { getDb } from "../../db/client";
-import { extensionInstallations } from "../../db/schema/control-plane/extensions";
+import {
+  extensionInstallations,
+  extensionSettings,
+} from "../../db/schema/control-plane/extensions";
 import {
   executeOwn,
   judgeOrphanStorageDrop,
@@ -38,27 +41,37 @@ async function requireExtensions(): Promise<void> {
   await requireExperimentalFeature("extensions");
 }
 
-/** Every extension schema in this database, with the bytes its tables take. */
-export async function storageSizes(): Promise<
-  { schema: string; bytes: number }[]
-> {
-  return resultRows<{ schema: string; bytes: string }>(
+/** What each extension keeps here, by slug: the bytes of its schema's tables, 0 when it is only settings. */
+export async function keptData(): Promise<Map<string, number>> {
+  const set = await getDb()
+    .selectDistinct({ slug: extensionSettings.slug })
+    .from(extensionSettings);
+  const kept = new Map(set.map((s) => [s.slug, 0]));
+  const schemas = resultRows<{ schema: string; bytes: string }>(
     await getDb().execute(sql`
       select n.nspname::text as schema,
         coalesce(sum(pg_total_relation_size(c.oid)) filter (where c.relkind = 'r'), 0)::text as bytes
       from pg_namespace n left join pg_class c on c.relnamespace = n.oid
       where n.nspname like ${`${STORAGE_PREFIX}%`}
       group by n.nspname order by n.nspname`),
-  )
-    .filter((r) => isStorageSchema(r.schema))
-    .map((r) => ({ schema: r.schema, bytes: Number(r.bytes) }));
+  );
+  for (const r of schemas)
+    if (isStorageSchema(r.schema))
+      kept.set(slugOfSchema(r.schema), Number(r.bytes));
+  return kept;
 }
 
-/** Drops an extension's schema for good, and says so in the Activity. */
-export async function dropStorage(slug: string, name: string): Promise<void> {
-  await getDb().execute(
-    sql`drop schema ${ident(storageSchema(slug), "schema")} cascade`,
-  );
+/** Deletes an extension's schema and settings for good, and says so in the Activity. */
+export async function deleteKeptData(
+  slug: string,
+  name: string,
+): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    await tx.execute(
+      sql`drop schema if exists ${ident(storageSchema(slug), "schema")} cascade`,
+    );
+    await tx.delete(extensionSettings).where(eq(extensionSettings.slug, slug));
+  });
   const user = await getCurrentUser();
   await recordActivity(
     "instance",
@@ -71,7 +84,7 @@ export async function dropStorage(slug: string, name: string): Promise<void> {
 type Removed = RemovedExtensionData & { installationId: string | null };
 
 async function removedData(): Promise<Removed[]> {
-  const schemas = await storageSizes();
+  const kept = await keptData();
   // Newest first: the first row of a slug is its live installation, or its last removed one.
   const installs = await getDb()
     .select({
@@ -84,8 +97,7 @@ async function removedData(): Promise<Removed[]> {
     .from(extensionInstallations)
     .orderBy(desc(extensionInstallations.installedAt));
   const out: Removed[] = [];
-  for (const { schema, bytes } of schemas) {
-    const slug = slugOfSchema(schema);
+  for (const [slug, bytes] of [...kept].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const last = installs.find((i) => i.slug === slug);
     if (last && last.status !== "removed") continue;
     const name = (last?.manifest as { name?: string } | undefined)?.name;
@@ -100,7 +112,7 @@ async function removedData(): Promise<Removed[]> {
   return out;
 }
 
-/** Every extension schema with no installation behind it, with the space it takes. */
+/** What every extension with no installation behind it left here, with the space it takes. */
 export async function listRemovedExtensionData(): Promise<
   RemovedExtensionData[]
 > {
@@ -119,5 +131,5 @@ export async function deleteRemovedExtensionData(slug: string): Promise<void> {
   const decision = found.installationId
     ? await judgeStorageDrop(found.installationId, storageSchema(slug))
     : await judgeOrphanStorageDrop(slug, storageSchema(slug));
-  await executeOwn(decision, (s) => dropStorage(s, found.name));
+  await executeOwn(decision, (s) => deleteKeptData(s, found.name));
 }

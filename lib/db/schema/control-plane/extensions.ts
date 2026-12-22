@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
@@ -128,6 +129,28 @@ export const extensionDecisions = pgTable(
     check(
       "extension_decisions_reason_check",
       sql`(${t.decision} = 'deny') = (${t.reason} IS NOT NULL)`,
+    ),
+  ],
+);
+
+// What a person set for an extension, one value for the whole instance. By slug, like its storage: kept data waits for a reinstall.
+export const extensionSettings = pgTable(
+  "extension_settings",
+  {
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    // The type it was set under: a manifest that changes it finds the setting empty, so a secret is never shown.
+    type: text("type").notNull(),
+    valueEnc: text("value_enc").notNull(),
+    // An admin let this destination be a private address.
+    allowPrivate: boolean("allow_private").notNull().default(false),
+    updatedAt: isoTimestamptz("updated_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.slug, t.name] }),
+    check(
+      "extension_settings_type_check",
+      sql`${t.type} IN ('string', 'secret', 'url')`,
     ),
   ],
 );

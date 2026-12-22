@@ -3122,12 +3122,15 @@ type ExperimentalFeatures {
 type Extension {
   author: ExtensionAuthor
 
-  """The space its data takes in bytes. Null when it keeps no data."""
+  """
+  The space its data takes in bytes. Null when it keeps no data and no setting.
+  """
   dataBytes: Float
   description: String
   id: ID!
   installedAt: String
   name: String
+  settings: [ExtensionSetting!]
   slug: String
   status: ExtensionStatus
 
@@ -3142,6 +3145,42 @@ type Extension {
 type ExtensionAuthor {
   name: String
   url: String
+}
+
+"""
+Something the extension asks a person to fill in, one value for the whole instance.
+"""
+type ExtensionSetting {
+  """This destination may be a private address."""
+  allowPrivate: Boolean
+
+  """The extension sends requests to this address."""
+  destination: Boolean
+  label: String
+  name: String
+  required: Boolean
+  set: Boolean
+  type: ExtensionSettingType
+
+  """Null while not set, and always null for a secret."""
+  value: String
+}
+
+input ExtensionSettingInput {
+  """
+  Let this destination be a private address. This machine and Deplo's own networks stay closed. Defaults to false.
+  """
+  allowPrivate: Boolean
+  name: String!
+
+  """Empty or null clears the setting."""
+  value: String
+}
+
+enum ExtensionSettingType {
+  secret
+  string
+  url
 }
 
 """`incompatible`: this Deplo version cannot run it."""
@@ -4893,7 +4932,13 @@ type Mutation {
   """
   Experimental: Install a package staged by POST /api/extensions/packages, checked again from disk. A staged package expires after an hour.
   """
-  installExtension(stagedId: String!): Extension
+  installExtension(
+    """
+    The values of its settings. A required one not kept from an earlier install must be here.
+    """
+    settings: [ExtensionSettingInput!]
+    stagedId: String!
+  ): Extension
 
   """Sign in with email + password. Sets the session cookie."""
   login(email: String!, password: String!): AuthPayload
@@ -5446,6 +5491,11 @@ type Mutation {
   Experimental: Turn every experimental feature on or off. Off is refused while a feature still needs it (`lockedOn`).
   """
   setExperimentalFeatures(enabled: Boolean!): ExperimentalFeatures
+
+  """
+  Experimental: Change an extension's settings. One left out stays as it is.
+  """
+  setExtensionSettings(id: ID!, settings: [ExtensionSettingInput!]!): Extension
 
   """
   Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. Returns the fresh access list.

@@ -66,11 +66,19 @@ import {
 } from "./extension-installations";
 import { requireExperimentalFeature } from "./experimental-features/settings";
 import {
+  checkSettingChanges,
+  extensionSettingsOf,
+  judgeSettings,
+  writeSettings,
+  type ExtensionSetting,
+  type SettingChange,
+} from "./extension-settings";
+import {
   grantExtensionDefaults,
   revokeExtensionPermissions,
   updateExtensionGrants,
 } from "./roles/extension-grants";
-import { dropStorage, storageSizes } from "./extension-storage/removed";
+import { deleteKeptData, keptData } from "./extension-storage/removed";
 import {
   applyStorage,
   storageChanges,
@@ -96,6 +104,8 @@ export interface StagedPackage extends ExtensionSummary {
   userPermissions: StagedUserPermission[];
   // The label of each url setting a `net.fetch.configurable` destination names.
   settingLabels: Record<string, string>;
+  // What the install asks to fill in; one kept from an earlier install says so.
+  settings: ExtensionSetting[];
   // Set when its slug is installed in a lower version: the upload is an update.
   update: StagedUpdate | null;
 }
@@ -114,8 +124,9 @@ export interface InstalledExtension extends ExtensionSummary {
   installedAt: string;
   // Null for an extension with no worker: nothing of it runs on the server.
   worker: WorkerHealth | null;
-  // What its `ext_<slug>` schema takes; null when it keeps no data.
+  // What its `ext_<slug>` schema takes; null when it keeps no data and no setting.
   dataBytes: number | null;
+  settings: ExtensionSetting[];
 }
 
 export type StageResult =
@@ -277,6 +288,7 @@ export async function stageExtensionPackage(
       settingLabels: Object.fromEntries(
         Object.entries(m.settings ?? {}).map(([k, v]) => [k, v.label]),
       ),
+      settings: await extensionSettingsOf(m),
       update: live
         ? {
             installationId: live.id,
@@ -290,6 +302,7 @@ export async function stageExtensionPackage(
 
 function installedOf(
   row: ExtensionInstallation,
+  settings: ExtensionSetting[],
   health?: WorkerHealth,
   dataBytes: number | null = null,
 ): InstalledExtension {
@@ -302,19 +315,20 @@ function installedOf(
     installedAt: row.installedAt,
     worker: m.worker ? (health ?? null) : null,
     dataBytes,
+    settings,
   };
 }
 
 async function withHealth(
   rows: ExtensionInstallation[],
 ): Promise<InstalledExtension[]> {
-  const [health, sizes] = await Promise.all([
+  const [health, kept, settings] = await Promise.all([
     workerHealth(rows),
-    storageSizes(),
+    keptData(),
+    Promise.all(rows.map((r) => extensionSettingsOf(r.manifest as Manifest))),
   ]);
-  const bytes = new Map(sizes.map((s) => [s.schema, s.bytes]));
-  return rows.map((r) =>
-    installedOf(r, health.get(r.id), bytes.get(storageSchema(r.slug)) ?? null),
+  return rows.map((r, i) =>
+    installedOf(r, settings[i], health.get(r.id), kept.get(r.slug) ?? null),
   );
 }
 
@@ -331,11 +345,13 @@ async function readStaged(stagedId: string): Promise<Uint8Array> {
 /** Installs a staged package, checked again from disk: nothing the browser said about it is trusted. */
 export async function installExtension(
   stagedId: string,
+  settings: readonly SettingChange[] = [],
 ): Promise<InstalledExtension> {
   await requireExtensions();
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
+  const changes = await checkSettingChanges(checked.manifest, settings);
   const row = await registerInstallation({
     manifest: checked.manifest,
     verified: checked.verified,
@@ -349,6 +365,7 @@ export async function installExtension(
     const decision = usesStorage(m, declared)
       ? await judgeDdl(row.id, m, schema, declared)
       : null;
+    const judged = await judgeSettings(row.id, changes);
     await getDb().transaction(async (tx) => {
       const changes = decision
         ? await executeOwn(decision, (slug) =>
@@ -357,6 +374,7 @@ export async function installExtension(
         : await storageChanges(tx, schema, declared);
       if (changes.length) throw storageRefused(m, changes);
       await grantExtensionDefaults(tx, m);
+      await writeSettings(tx, judged);
     });
   } catch (e) {
     await removeInstallation(row.id).catch(() => {});
@@ -440,6 +458,29 @@ export async function listExtensions(): Promise<InstalledExtension[]> {
   return withHealth(await listInstallations());
 }
 
+/** Changes what the extension reads as its settings; a name left out stays as it is. */
+export async function setExtensionSettings(
+  id: string,
+  settings: readonly SettingChange[],
+): Promise<InstalledExtension> {
+  await requireExtensions();
+  const row = (await listInstallations()).find((r) => r.id === id);
+  if (!row) throw userError("instance.extensions.notFound");
+  const m = row.manifest as Manifest;
+  const judged = await judgeSettings(
+    id,
+    await checkSettingChanges(m, settings),
+  );
+  await getDb().transaction((tx) => writeSettings(tx, judged));
+  const user = await getCurrentUser();
+  await recordActivity(
+    "instance",
+    activityText("instance.extensionSettingsChanged", { name: m.name }),
+    user?.name ?? "",
+  );
+  return (await withHealth([row]))[0];
+}
+
 /** Turns a paused extension back on at once, instead of waiting for its next retry. */
 export async function resumeExtension(id: string): Promise<InstalledExtension> {
   await requireExtensions();
@@ -449,7 +490,9 @@ export async function resumeExtension(id: string): Promise<InstalledExtension> {
   const user = await getCurrentUser();
   await recordActivity(
     "instance",
-    activityText("instance.extensionResumed", { name: installedOf(row).name }),
+    activityText("instance.extensionResumed", {
+      name: (row.manifest as Manifest).name,
+    }),
     user?.name ?? "",
   );
   const [fresh] = (await listInstallations()).filter((r) => r.id === id);
@@ -467,18 +510,18 @@ export async function uninstallExtension(
   const schema = storageSchema(row.slug);
   // Judged while the installation is active: no log row, no uninstall and no drop.
   const drop =
-    opts.deleteData && (await storageSizes()).some((s) => s.schema === schema)
+    opts.deleteData && (await keptData()).has(row.slug)
       ? await judgeStorageDrop(id, schema)
       : null;
   await removeInstallation(id);
   await revokeExtensionPermissions(row.slug);
   await rm(installationDir(id), { recursive: true, force: true });
-  const { name } = installedOf(row);
+  const { name } = row.manifest as Manifest;
   const user = await getCurrentUser();
   await recordActivity(
     "instance",
     activityText("instance.extensionUninstalled", { name }),
     user?.name ?? "",
   );
-  if (drop) await executeOwn(drop, (slug) => dropStorage(slug, name));
+  if (drop) await executeOwn(drop, (slug) => deleteKeptData(slug, name));
 }

@@ -23,7 +23,8 @@ import type {
 
 const MAX_LOG_LINES = 200;
 const MAX_LOG_CHARS = 2_000;
-const MAX_INPUT_CHARS = 64 * 1024;
+// A 256 KB request body, escaped as JSON at its worst.
+const MAX_INPUT_CHARS = 2 * 1024 * 1024;
 const MAX_RESULT_CHARS = 1024 * 1024;
 
 // Captured before the worker runs, so it can't swap JSON or console underneath them.
