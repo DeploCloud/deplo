@@ -1,7 +1,7 @@
 // The messages between the panel and the Extension Host child, over Node's IPC channel.
 import type { ErrorCode } from "@deplocloud/sdk/ui";
 
-export type Group = "functions" | "schedules" | "events";
+export type Group = "functions" | "schedules" | "events" | "webhooks";
 
 // A crash is the child dying; the child itself reports the other three.
 export type Failure = "crash" | "timeout" | "memory" | "exception";

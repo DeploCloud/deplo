@@ -26,7 +26,7 @@ import { executeInHost, startHost, stopHost } from "./host/process";
 import type { Toast } from "./host/executor-own";
 import type { Group, Outcome } from "./host/protocol";
 import { hostCall, type CallContext } from "./host/sdk-host";
-import { judgeClick, openRun, type Trigger } from "./judge";
+import { judgeClick, judgeTrigger, openRun, type Trigger } from "./judge";
 
 // extension-package.md §4: 32 MB unless the manifest says (64 at most), and 10 s for one run.
 export const DEFAULT_MEMORY_MB = 32;
@@ -85,12 +85,12 @@ export async function runWorker(
       await getDb().delete(extensionRuns).where(eq(extensionRuns.id, run.id));
       return runWorker(installationId, target, opts);
     }
-    if (click)
-      try {
-        await judgeClick(run, opts.input);
-      } catch {
-        return skipped("FORBIDDEN", "FORBIDDEN");
-      }
+    try {
+      if (click) await judgeClick(run, opts.input);
+      else await judgeTrigger(run, target);
+    } catch {
+      return skipped("FORBIDDEN", "FORBIDDEN");
+    }
     const ctx: CallContext = { run, manifest, calls: 0, toasts };
     // checkPackage kept the entry inside worker/ when it installed the package.
     const source = await readFile(

@@ -42,13 +42,35 @@ export function dispatchAlert(alert: Alert): void {
   );
 }
 
+// The extensions that subscribe hear of it once, whatever the channels: loaded late, as a worker reaches all of lib/data.
+function tellExtensions(
+  key: AlertKey,
+  ids: { teamId?: string; appId?: string | null; serverId?: string },
+): void {
+  track(
+    import("../extensions/deliver-event")
+      .then(({ deliverEvent }) =>
+        deliverEvent(key, {
+          teamId: ids.teamId ?? null,
+          appId: ids.appId ?? null,
+          serverId: ids.serverId ?? null,
+        }),
+      )
+      .catch((e) => console.error("[extensions] an event failed:", e)),
+  );
+}
+
+const repeated = ({ key, dedupe }: Pick<Alert, "key" | "dedupe">) =>
+  !!dedupe && !shouldFire(key, dedupe.id, dedupe.state);
+
 export async function dispatchAlertNow(alert: Alert): Promise<void> {
+  if (repeated(alert)) return;
+  tellExtensions(alert.key, alert);
+  await sendToTeam(alert);
+}
+
+async function sendToTeam(alert: Omit<Alert, "dedupe">): Promise<void> {
   try {
-    if (
-      alert.dedupe &&
-      !shouldFire(alert.key, alert.dedupe.id, alert.dedupe.state)
-    )
-      return;
     const channels = await channelsForAlert(alert.teamId, alert.key);
     if (channels.length === 0) return;
 
@@ -93,27 +115,20 @@ export async function dispatchServerAlertNow(
 ): Promise<void> {
   // Mid-move a server stops answering this Deplo by design (ADR-0035); before the dedupe, so a resume still alerts.
   if (await instanceFrozen()) return;
-  if (
-    alert.dedupe &&
-    !shouldFire(alert.key, alert.dedupe.id, alert.dedupe.state)
-  )
-    return;
+  if (repeated(alert)) return;
+  tellExtensions(alert.key, { serverId });
   for (const teamId of await teamsForServerAlerts(serverId))
-    await dispatchAlertNow({ ...alert, teamId, dedupe: undefined });
+    await sendToTeam({ ...alert, teamId });
 }
 
 export async function dispatchToTeams(
   teamIds: string[],
   alert: Omit<Alert, "teamId">,
 ): Promise<void> {
-  if (
-    alert.dedupe &&
-    !shouldFire(alert.key, alert.dedupe.id, alert.dedupe.state)
-  )
-    return;
+  if (repeated(alert)) return;
+  tellExtensions(alert.key, {});
   try {
-    for (const teamId of teamIds)
-      await dispatchAlertNow({ ...alert, teamId, dedupe: undefined });
+    for (const teamId of teamIds) await sendToTeam({ ...alert, teamId });
   } catch (e) {
     console.error("[deplo] alert fan-out failed:", e);
   }

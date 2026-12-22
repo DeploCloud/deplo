@@ -283,6 +283,22 @@ export async function judgeClick(run: Run, input?: unknown): Promise<void> {
   if (reason) throw new ExtensionForbidden();
 }
 
+// A request that came in on one of the manifest's webhooks.
+const WEBHOOK = "webhook";
+
+/** Judges what Deplo is about to hand the extension: a cron that starts, an event, a webhook (architecture §7). */
+export async function judgeTrigger(
+  run: Run,
+  { group, name }: { group: string; name: string },
+): Promise<void> {
+  const action = {
+    schedules: "cron",
+    events: `events.subscribe: ${name}`,
+    webhooks: WEBHOOK,
+  }[group];
+  if (action) await judge(run, { action, teamId: run.teamId, target: name });
+}
+
 /** Answers one action of a run: logs the answer first, then returns a Decision or throws. */
 export async function judge(
   run: Run,
@@ -397,7 +413,7 @@ async function orphanProblem(run: Run, action: string): Promise<string | null> {
 function actionProblem(
   run: Run,
   manifest: Partial<Manifest>,
-  { action }: { action: string },
+  { action, target }: { action: string; target?: string },
   destination: { permission: string } | null,
 ): string | null {
   if (DEPLO_OWN.includes(action))
@@ -406,6 +422,10 @@ function actionProblem(
       : "only Deplo does this, for an admin";
   // Asks for no permission: the manifest's `settings` say what there is to read, and the SDK Host checks the name.
   if (action === "settings.read") return null;
+  if (action === WEBHOOK)
+    return manifest.webhooks?.some((w) => w.id === target)
+      ? null
+      : "not declared in the manifest";
   // A storage call is declared by the one of its two permissions it needs, a fetch by its destination's line.
   const permission = Object.hasOwn(STORAGE_CALLS, action)
     ? STORAGE_CALLS[action as keyof typeof STORAGE_CALLS]

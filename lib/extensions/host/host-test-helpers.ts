@@ -78,6 +78,7 @@ export const probeDepx = (over: Record<string, unknown> = {}) =>
         "cron",
         "storage.write",
         "net.fetch: hooks.example.com",
+        "events.subscribe: deployment.succeeded",
       ],
       actions: FUNCTIONS,
       schedules: [{ id: "tick", cron: "* * * * *" }],
