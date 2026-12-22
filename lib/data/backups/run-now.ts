@@ -15,7 +15,12 @@ import { MAX_RUNS_PER_TARGET } from "./retention";
 import type { Backup, BackupRun, BackupTargetKind } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
 
-export async function runBackup(id: string): Promise<void> {
+type OnStarted = (runId: string) => void;
+
+export async function runBackup(
+  id: string,
+  onStarted?: OnStarted,
+): Promise<void> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
   const actor = await actorName();
@@ -29,6 +34,7 @@ export async function runBackup(id: string): Promise<void> {
     appId: b.appId,
     destinationId: b.destinationId,
     retentionCount: b.retentionCount,
+    onStarted,
   });
 }
 
@@ -58,6 +64,7 @@ async function runAdHocBackup(
   kind: BackupTargetKind,
   targetId: string,
   destinationId: string,
+  onStarted?: OnStarted,
 ): Promise<BackupRun> {
   const { membership } =
     kind === "app"
@@ -83,19 +90,22 @@ async function runAdHocBackup(
     appId: kind === "app" ? targetId : null,
     destinationId,
     retentionCount: MAX_RUNS_PER_TARGET,
+    onStarted,
   });
 }
 
 export function runAppBackup(
   appId: string,
   destinationId: string,
+  onStarted?: OnStarted,
 ): Promise<BackupRun> {
-  return runAdHocBackup("app", appId, destinationId);
+  return runAdHocBackup("app", appId, destinationId, onStarted);
 }
 
 export function runDatabaseBackup(
   databaseId: string,
   destinationId: string,
+  onStarted?: OnStarted,
 ): Promise<BackupRun> {
-  return runAdHocBackup("database", databaseId, destinationId);
+  return runAdHocBackup("database", databaseId, destinationId, onStarted);
 }

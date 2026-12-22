@@ -132,9 +132,13 @@ test("a restored app is put back on the network it lives on TODAY", async () => 
     status: "success",
   });
 
+  let before = -1;
   await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
-    restoreBackup("run_1"),
+    restoreBackup("run_1", () => {
+      before = calls.length;
+    }),
   );
+  assert.equal(before, 0, "told it started before the server was touched");
 
   const reroutes = calls.filter((c) => c.m === "reroute");
   assert.equal(reroutes.length, 1, "the restore re-renders the stack");

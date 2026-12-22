@@ -79,9 +79,13 @@ test("runDatabaseBackup refuses a target or destination this team does not own",
 
 test("runDatabaseBackup records a failed run rather than throwing past the executor", async () => {
   await asUser1(async () => {
-    await assert.rejects(() => runDatabaseBackup("db_1", "s3_1"));
+    const started: string[] = [];
+    await assert.rejects(() =>
+      runDatabaseBackup("db_1", "s3_1", (id) => started.push(id)),
+    );
     const runs = await listBackupRuns({ databaseId: "db_1" });
     assert.equal(runs.length, 1);
+    assert.deepEqual(started, [runs[0]!.id], "its id came before its end");
     assert.equal(runs[0]!.status, "failed");
     assert.equal(runs[0]!.backupId, null);
     assert.equal(runs[0]!.databaseId, "db_1");

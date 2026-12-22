@@ -107,6 +107,8 @@ export async function executeBackup(
     retryMissedPause?: boolean;
     /** The second try of a run that missed its pause. */
     secondTry?: boolean;
+    /** Told the run's id once its row is saved, for a caller that does not wait for the end. */
+    onStarted?: (runId: string) => void;
   },
 ): Promise<BackupRun> {
   const startedAt = nowIso();
@@ -173,6 +175,7 @@ export async function executeBackup(
     }
   });
   publishTeamChanged(teamId, "backup");
+  opts.onStarted?.(runId);
 
   let label = await targetLabel(teamId, opts.kind, opts.databaseId, opts.appId);
   let activityAppId: string | null = opts.kind === "app" ? opts.appId : null;

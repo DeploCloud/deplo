@@ -21,7 +21,11 @@ import { resolveTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { userError } from "../../i18n/user-error";
 
-export async function restoreBackup(runId: string): Promise<void> {
+export async function restoreBackup(
+  runId: string,
+  /** Told once every check has passed, for a caller that does not wait for the end. */
+  onStarted?: () => void,
+): Promise<void> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
   const actor = await actorName();
@@ -58,6 +62,7 @@ export async function restoreBackup(runId: string): Promise<void> {
   // Held so a backup of the same target refuses to start until it is done.
   const withLifecycleLock = <T>(fn: () => Promise<T>): Promise<T> =>
     withKeyedLock(`restore:${run.targetId}`, () => lifecycle(fn));
+  onStarted?.();
   let target!: Awaited<ReturnType<typeof resolveTarget>>;
   await withLifecycleLock(async () => {
     target = await resolveTarget(
