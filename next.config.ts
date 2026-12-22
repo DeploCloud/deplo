@@ -84,6 +84,14 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        // An extension's page has an opaque origin, so its fonts are CORS requests.
+        source: "/extension-ui/:file(.+\\.woff2)",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=604800" },
+        ],
+      },
     ];
   },
 };

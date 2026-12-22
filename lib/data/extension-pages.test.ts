@@ -1,6 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -353,6 +353,13 @@ test("every page asset answers under the sandbox CSP", async () => {
   assert.ok(
     body.includes(`href="/api/extensions/${pages}/ui/1.0.0/dist/style.css"`),
   );
+  // The panel's defaults come first, so the extension's own styles win.
+  assert.ok(
+    body.indexOf('href="/extension-ui/base.css"') <
+      body.indexOf("/dist/style.css"),
+  );
+  for (const [, file] of body.matchAll(/href="(\/extension-ui\/[^"]+)"/g))
+    assert.ok(existsSync(`public${file}`), file);
   for (const [path, type] of [
     [["dist", "index.mjs"], /^text\/javascript/],
     [["dist", "style.css"], /^text\/css/],

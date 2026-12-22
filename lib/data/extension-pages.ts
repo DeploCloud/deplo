@@ -314,6 +314,11 @@ export function assetFile(dir: string, segments: string[]): string | null {
 const escapeAttr = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
+// The panel's fonts and controls, under the extension's own styles (public/extension-ui).
+const BASE_STYLE =
+  '<link rel="preload" href="/extension-ui/geist-latin.woff2" as="font" type="font/woff2" crossorigin>' +
+  '<link rel="stylesheet" href="/extension-ui/base.css">';
+
 function wrapper(installationId: string, m: Manifest) {
   const ui = m.ui as NonNullable<Manifest["ui"]>;
   const url = (path: string) =>
@@ -321,7 +326,7 @@ function wrapper(installationId: string, m: Manifest) {
   const style = ui.styles
     ? `<link rel="stylesheet" href="${url(ui.styles)}">`
     : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${style}</head><body><script type="module" src="${url(ui.entry)}"></script></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${BASE_STYLE}${style}</head><body><script type="module" src="${url(ui.entry)}"></script></body></html>`;
 }
 
 const versionOnDisk = (dir: string) =>

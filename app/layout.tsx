@@ -13,6 +13,7 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 import { BrandProvider } from "@/components/brand/brand-provider";
 import { getPublicBrand } from "@/lib/data/branding/store";
 
+// Extension pages load the same files from public/extension-ui: a new font goes there too.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
