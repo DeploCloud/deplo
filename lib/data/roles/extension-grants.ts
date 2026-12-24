@@ -9,6 +9,7 @@ import {
   like,
   ne,
   notExists,
+  notInArray,
   notLike,
   sql,
 } from "drizzle-orm";
@@ -20,7 +21,11 @@ import {
   teamRoles as teamRolesTable,
   teamRoleCapabilities as teamRoleCapabilitiesTable,
 } from "../../db/schema/control-plane/access-control";
-import { extensionInstallations } from "../../db/schema/control-plane/extensions";
+import {
+  extensionInstallations,
+  extensionUserGrants,
+} from "../../db/schema/control-plane/extensions";
+import { nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { memberExtensionGrants } from "../../membership";
 import { type Role } from "../../types/identity";
@@ -33,7 +38,7 @@ import { type Db } from "./role-guards";
 export type UserPermission = NonNullable<Manifest["user_permissions"]>[number];
 type Reach = UserPermission["reach"];
 
-// `instance` reach has no store yet (architecture §14): only an instance admin uses it, and nobody is given it.
+// What roles hold; `instance` reach is given person by person instead (extension_user_grants, decisions §4i).
 const ASSIGNABLE: readonly Reach[] = ["resource", "team"];
 
 export const isExtensionPermission = (name: string) => name.startsWith("ext.");
@@ -59,6 +64,11 @@ export interface ExtensionPermissionGroup {
 
 const assignable = (m: Partial<Manifest>) =>
   (m.user_permissions ?? []).filter((u) => ASSIGNABLE.includes(u.reach));
+
+const instanceWide = (m: Partial<Manifest>) =>
+  (m.user_permissions ?? [])
+    .filter((u) => u.reach === "instance")
+    .map((u) => u.name);
 
 // An incompatible one runs nothing but keeps what roles and members were given, for when it is back.
 async function liveManifests(db: Db): Promise<
@@ -140,6 +150,46 @@ export async function extensionPermissionGroups(
         };
       }),
   );
+}
+
+/** The extensions with instance-reach function permissions, for a person's account page, in `lang`. */
+export async function instancePermissionGroups(
+  lang: string,
+): Promise<ExtensionPermissionGroup[]> {
+  return (await extensionPermissionGroups(lang))
+    .map((g) => ({
+      ...g,
+      permissions: g.permissions.filter((p) => p.reach === "instance"),
+    }))
+    .filter((g) => g.permissions.length > 0);
+}
+
+/** Replaces the instance-reach function permissions given to a person; a name no installed extension declares so is refused. */
+export async function setUserInstanceGrants(
+  tx: DbTx,
+  userId: string,
+  names: readonly string[],
+): Promise<void> {
+  const live = new Set(
+    (await liveManifests(tx)).flatMap(({ manifest }) => instanceWide(manifest)),
+  );
+  const wanted = [...new Set(names)];
+  const unknown = wanted.filter((n) => !live.has(n));
+  if (unknown.length)
+    throw userError("members.roles.extensionGone", {
+      permissions: unknown.join(", "),
+    });
+  await tx
+    .delete(extensionUserGrants)
+    .where(eq(extensionUserGrants.userId, userId));
+  if (wanted.length)
+    await tx.insert(extensionUserGrants).values(
+      wanted.map((permission) => ({
+        userId,
+        permission,
+        grantedAt: nowIso(),
+      })),
+    );
 }
 
 /** The function permissions each role holds that an installed extension still declares. */
@@ -461,6 +511,18 @@ export async function updateExtensionGrants(
     ...next,
     user_permissions: assignable(next).filter((u) => !was.has(u.name)),
   });
+  // A person keeps an instance permission only while the new version still gives it that reach.
+  const stillInstance = instanceWide(next);
+  await tx
+    .delete(extensionUserGrants)
+    .where(
+      and(
+        like(extensionUserGrants.permission, `ext.${next.slug}.%`),
+        stillInstance.length
+          ? notInArray(extensionUserGrants.permission, stillInstance)
+          : undefined,
+      ),
+    );
   // Every holder is read again against the new manifest: removed names and a narrower reach drop out.
   const holders = await tx
     .selectDistinct({ id: membershipCapabilitiesTable.membershipId })
@@ -479,5 +541,8 @@ export async function revokeExtensionPermissions(slug: string): Promise<void> {
     await tx
       .delete(membershipCapabilitiesTable)
       .where(like(membershipCapabilitiesTable.capability, prefix));
+    await tx
+      .delete(extensionUserGrants)
+      .where(like(extensionUserGrants.permission, prefix));
   });
 }

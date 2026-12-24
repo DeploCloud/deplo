@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
 import { pageArgs, pageOf } from "../paging";
 import { MemberRankEnum, CapabilityEnum } from "./enums";
 import { addExistingMember, updateMember } from "@/lib/data/members/assignment";
@@ -148,6 +149,33 @@ const UserDetailTeamRef = builder
     }),
   });
 
+const UserExtensionPermissionRef = builder
+  .objectRef<ExtensionPermissionGroup["permissions"][number]>(
+    "UserExtensionPermission",
+  )
+  .implement({
+    fields: (t) => ({
+      name: t.exposeString("name"),
+      label: t.exposeString("label"),
+    }),
+  });
+
+const UserExtensionGroupRef = builder
+  .objectRef<ExtensionPermissionGroup>("UserExtensionGroup")
+  .implement({
+    description:
+      "Experimental: an installed extension with functions that work across every team.",
+    fields: (t) => ({
+      slug: t.exposeString("slug"),
+      name: t.exposeString("name"),
+      iconUrl: t.exposeString("iconUrl", { nullable: true }),
+      permissions: t.field({
+        type: [UserExtensionPermissionRef],
+        resolve: (g) => g.permissions,
+      }),
+    }),
+  });
+
 export const UserDetailRef = builder
   .objectRef<UserDetailDTO>("UserDetail")
   .implement({
@@ -183,6 +211,16 @@ export const UserDetailRef = builder
       }),
       createdAt: t.exposeString("createdAt"),
       teams: t.field({ type: [UserDetailTeamRef], resolve: (u) => u.teams }),
+      extensionGroups: t.field({
+        type: [UserExtensionGroupRef],
+        description:
+          "Experimental: the extensions whose functions work across every team; empty with experimental features off.",
+        resolve: (u) => u.extensionGroups,
+      }),
+      extensionGrants: t.exposeStringList("extensionGrants", {
+        description:
+          "Experimental: the functions of those extensions this person may use in every team. An instance admin may use them all.",
+      }),
     }),
   });
 
@@ -323,6 +361,11 @@ const UpdateUserAdminInputType = builder.inputType("UpdateUserAdminInput", {
     canExposePorts: t.boolean({ required: false }),
     canMountHostVolumes: t.boolean({ required: false }),
     canConfigureTraefik: t.boolean({ required: false }),
+    extensionGrants: t.stringList({
+      required: false,
+      description:
+        "Experimental: every extension function this person may use in every team. Left out, they stay as they are.",
+    }),
     newPassword: t.string({ required: false }),
   }),
 });
@@ -541,6 +584,7 @@ builder.mutationFields((t) => ({
           input.canMountHostVolumes ?? current.canMountHostVolumes,
         canConfigureTraefik:
           input.canConfigureTraefik ?? current.canConfigureTraefik,
+        extensionGrants: input.extensionGrants ?? undefined,
         newPassword: input.newPassword ?? undefined,
       });
       return getUserDetail(input.userId);

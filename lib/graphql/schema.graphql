@@ -8839,6 +8839,11 @@ input UpdateUserAdminInput {
   canConfigureTraefik: Boolean
   canExposePorts: Boolean
   canMountHostVolumes: Boolean
+
+  """
+  Experimental: every extension function this person may use in every team. Left out, they stay as they are.
+  """
+  extensionGrants: [String!]
   isInstanceAdmin: Boolean!
   newPassword: String
   suspended: Boolean!
@@ -8887,6 +8892,16 @@ type UserDetail {
   canMountHostVolumes: Boolean
   createdAt: String
   email: String
+
+  """
+  Experimental: the functions of those extensions this person may use in every team. An instance admin may use them all.
+  """
+  extensionGrants: [String!]
+
+  """
+  Experimental: the extensions whose functions work across every team; empty with experimental features off.
+  """
+  extensionGroups: [UserExtensionGroup!]
   isInstanceAdmin: Boolean
 
   """Owns the instance. Their account is editable only by themselves."""
@@ -8913,6 +8928,21 @@ type UserDetailTeam {
   teamAvatarUrl: String
   teamId: ID
   teamName: String
+}
+
+"""
+Experimental: an installed extension with functions that work across every team.
+"""
+type UserExtensionGroup {
+  iconUrl: String
+  name: String
+  permissions: [UserExtensionPermission!]
+  slug: String
+}
+
+type UserExtensionPermission {
+  label: String
+  name: String
 }
 
 """

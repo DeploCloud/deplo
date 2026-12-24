@@ -28,6 +28,7 @@ import { currentLocale } from "../i18n/request-locale";
 import {
   isInstanceAdmin,
   memberExtensionGrants,
+  userInstanceGrants,
   memberHoldsTeamWide,
   membershipFor,
   requireActiveTeamId,
@@ -90,7 +91,10 @@ export const extensionViewer = cache(
     if (own && !own.roleId) await ensureTeamRoles(getDb(), teamId);
     const person: FunctionPerson = {
       capabilities: member.capabilities,
-      extensionPermissions: await memberExtensionGrants(user.id, teamId),
+      extensionPermissions: [
+        ...(await memberExtensionGrants(user.id, teamId)),
+        ...(await userInstanceGrants(user.id)),
+      ],
       wholeTeam: await memberHoldsTeamWide(user.id, teamId, "view"),
       instanceAdmin: await storedInstanceAdmin(user.id),
     };

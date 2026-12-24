@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
+import type { Manifest } from "@deplocloud/sdk/manifest";
 import { and, asc, desc, eq, like } from "drizzle-orm";
 
 import { runWithIdentity } from "../../auth/request-context";
@@ -19,6 +20,7 @@ import {
 import {
   extensionDecisions,
   extensionInstallations,
+  extensionUserGrants,
 } from "../../db/schema/control-plane/extensions";
 import { users } from "../../db/schema/control-plane/identity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
@@ -43,7 +45,10 @@ import { ensureTeamRoles, resetRole } from "./builtin-roles";
 import {
   backfillExtensionGrants,
   extensionPermissionGroups,
+  instancePermissionGroups,
+  updateExtensionGrants,
 } from "./extension-grants";
+import { updateUserAdmin } from "../members/instance-users";
 import { createRole, updateRole } from "./role-editing";
 import { listRoles } from "./role-list";
 
@@ -56,31 +61,40 @@ const INSPECT = "ext.dbg.inspect_app";
 const REPORT = "ext.dbg.read_report";
 const RUN = "ext.dbg.run_suite";
 
+const DBG_PERMISSIONS = [
+  {
+    name: INSPECT,
+    label: "Inspect one app",
+    reach: "resource",
+    defaults: { owner: true, member: true, viewer: true },
+  },
+  {
+    name: REPORT,
+    label: "Read the report",
+    reach: "team",
+    defaults: { owner: true, member: true, viewer: false },
+  },
+  {
+    name: RUN,
+    label: "Run the suite",
+    reach: "instance",
+    defaults: { owner: true, member: false, viewer: false },
+  },
+] as const;
+
+const dbgManifest = (over: Record<string, unknown> = {}) =>
+  ({
+    slug: "dbg",
+    user_permissions: DBG_PERMISSIONS.map((u) => ({ ...u })),
+    ...over,
+  }) as unknown as Manifest;
+
 const dbg = (over: Record<string, unknown> = {}) =>
   packDepx({
     slug: "dbg",
     name: "Dbg",
     permissions: [],
-    user_permissions: [
-      {
-        name: INSPECT,
-        label: "Inspect one app",
-        reach: "resource",
-        defaults: { owner: true, member: true, viewer: true },
-      },
-      {
-        name: REPORT,
-        label: "Read the report",
-        reach: "team",
-        defaults: { owner: true, member: true, viewer: false },
-      },
-      {
-        name: RUN,
-        label: "Run the suite",
-        reach: "instance",
-        defaults: { owner: true, member: false, viewer: false },
-      },
-    ],
+    user_permissions: DBG_PERMISSIONS.map((u) => ({ ...u })),
     actions: {
       "dbg.inspect": INSPECT,
       "dbg.report": REPORT,
@@ -237,7 +251,7 @@ test("filter 3 passes an ext permission the person's role holds, by reach", asyn
   );
   assert.equal(await click(VIEWER, "dbg.inspect"), null);
   assert.equal(await click(VIEWER, "dbg.ping"), null);
-  // Instance reach is given to nobody: the instance admin uses it, an owner who is not one does not.
+  // Instance reach is in no role: the instance admin uses it, an owner who is not one does not.
   assert.equal(await click(USER_1, "dbg.run"), null);
   await db
     .update(users)
@@ -245,12 +259,82 @@ test("filter 3 passes an ext permission the person's role holds, by reach", asyn
     .where(eq(users.id, USER_1));
   assert.equal(
     await click(USER_1, "dbg.run"),
-    "only an instance admin uses an instance permission",
+    "the person lacks the function's permission",
   );
   assert.equal(
     await click(MEMBER, "dbg.run"),
-    "only an instance admin uses an instance permission",
+    "the person lacks the function's permission",
   );
+});
+
+const instanceGrants = async () =>
+  (await db.select().from(extensionUserGrants))
+    .map((g) => `${g.userId} ${g.permission}`)
+    .sort();
+const userAdmin = (userId: string, extensionGrants?: string[]) =>
+  asOwner(() =>
+    updateUserAdmin({
+      userId,
+      isInstanceAdmin: false,
+      suspended: false,
+      canExposePorts: false,
+      canMountHostVolumes: false,
+      extensionGrants,
+    }),
+  );
+
+test("an instance admin gives an instance permission to one person, for every team", async () => {
+  await install(dbg());
+  await userAdmin(MEMBER, [RUN]);
+  assert.equal(await click(MEMBER, "dbg.run"), null);
+  assert.equal(
+    await click(VIEWER, "dbg.run"),
+    "the person lacks the function's permission",
+  );
+  // Left out, the grants stay; an empty list takes them away.
+  await userAdmin(MEMBER);
+  assert.deepEqual(await instanceGrants(), [`${MEMBER} ${RUN}`]);
+  await userAdmin(MEMBER, []);
+  assert.deepEqual(await instanceGrants(), []);
+});
+
+test("only an installed extension's instance permission can be given", async () => {
+  await install(dbg());
+  for (const name of [REPORT, "ext.gone.run"])
+    await assert.rejects(
+      userAdmin(MEMBER, [name]),
+      (e) => e instanceof UserError && e.key === "members.roles.extensionGone",
+    );
+  assert.deepEqual(await instanceGrants(), []);
+});
+
+test("the person page lists only instance permissions", async () => {
+  await install(dbg());
+  const groups = await asOwner(() => instancePermissionGroups("en"));
+  assert.deepEqual(
+    groups.map((g) => g.permissions.map((p) => p.name)),
+    [[RUN]],
+  );
+});
+
+test("uninstalling takes instance permissions away; an update that drops one does too", async () => {
+  const id = await install(dbg());
+  await userAdmin(MEMBER, [RUN]);
+  await getDb().transaction((tx) =>
+    updateExtensionGrants(
+      tx,
+      dbgManifest(),
+      dbgManifest({
+        user_permissions: dbgManifest().user_permissions!.map((u) =>
+          u.name === RUN ? { ...u, reach: "team" } : u,
+        ),
+      }),
+    ),
+  );
+  assert.deepEqual(await instanceGrants(), []);
+  await userAdmin(MEMBER, [RUN]);
+  await asOwner(() => uninstallExtension(id));
+  assert.deepEqual(await instanceGrants(), []);
 });
 
 test("a limited role keeps resource permissions, and one naming no resource still needs the whole team", async () => {

@@ -16,6 +16,7 @@ import {
   teamRoles as teamRolesTable,
 } from "./db/schema/control-plane/access-control";
 import { apps as appsTable } from "./db/schema/control-plane/apps";
+import { extensionUserGrants } from "./db/schema/control-plane/extensions";
 import {
   teams as teamsTable,
   users as usersTable,
@@ -583,6 +584,15 @@ export async function memberExtensionGrants(
         like(membershipCapabilitiesTable.capability, "ext.%"),
       ),
     );
+  return rows.map((r) => r.name);
+}
+
+/** The instance-reach function permissions given to this person, for every team. */
+export async function userInstanceGrants(userId: string): Promise<string[]> {
+  const rows = await getDb()
+    .select({ name: extensionUserGrants.permission })
+    .from(extensionUserGrants)
+    .where(eq(extensionUserGrants.userId, userId));
   return rows.map((r) => r.name);
 }
 

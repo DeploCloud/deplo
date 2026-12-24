@@ -17,7 +17,13 @@ import { assertPasswordPolicy } from "../../auth/credential-rules";
 import { assertPasswordNotPwned } from "../../pwned-password";
 import { avatarUrlFor, teamAvatarUrl } from "../../avatar";
 import { instanceOwnerUserId } from "../instance-owner";
-import { requireInstanceAdmin } from "../../membership";
+import { requireInstanceAdmin, userInstanceGrants } from "../../membership";
+import { currentLocale } from "../../i18n/request-locale";
+import {
+  instancePermissionGroups,
+  setUserInstanceGrants,
+  type ExtensionPermissionGroup,
+} from "../roles/extension-grants";
 import { recordForEveryTeamOf } from "./activity-actor";
 import type { Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
@@ -55,6 +61,9 @@ export interface UserDetailDTO {
   twoFactorEnabled: boolean;
   passkeyCount: number;
   createdAt: string;
+  // Instance-reach function permissions: the extensions that declare some, and those this person was given.
+  extensionGroups: ExtensionPermissionGroup[];
+  extensionGrants: string[];
   teams: {
     teamId: string;
     teamName: string;
@@ -171,6 +180,8 @@ export async function getUserDetail(userId: string): Promise<UserDetailDTO> {
     twoFactorEnabled: u.twoFactorEnabled ?? false,
     passkeyCount: passkeyRows.length,
     createdAt: u.createdAt,
+    extensionGroups: await instancePermissionGroups(currentLocale()),
+    extensionGrants: await userInstanceGrants(userId),
     teams: teamRows.map((t) => ({
       teamId: t.teamId,
       teamName: t.teamName ?? "(unknown)",
@@ -200,6 +211,8 @@ export async function updateUserAdmin(input: {
   canExposePorts: boolean;
   canMountHostVolumes: boolean;
   canConfigureTraefik?: boolean;
+  // Left out: the grants stay as they are.
+  extensionGrants?: string[];
   newPassword?: string;
 }): Promise<void> {
   const { userId: actingUserId } = await requireInstanceAdmin();
@@ -274,6 +287,8 @@ export async function updateUserAdmin(input: {
         canConfigureTraefik: input.canConfigureTraefik,
       })
       .where(eq(usersTable.id, input.userId));
+    if (input.extensionGrants)
+      await setUserInstanceGrants(tx, input.userId, input.extensionGrants);
     if (newPassword) await setUserPassword(input.userId, newPassword, tx);
   });
 

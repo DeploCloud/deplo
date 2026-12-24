@@ -183,3 +183,16 @@ export const extensionBadges = pgTable(
     ),
   ],
 );
+
+// A function permission of reach `instance`, given to one person for every team: no role holds it (decisions §4i).
+export const extensionUserGrants = pgTable(
+  "extension_user_grants",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    permission: text("permission").notNull(),
+    grantedAt: isoTimestamptz("granted_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.permission] })],
+);

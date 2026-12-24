@@ -25,6 +25,7 @@ import {
   memberReachesResource,
   membershipFor,
   storedInstanceAdmin,
+  userInstanceGrants,
 } from "../membership";
 import { NODE_GRANTABLE_CAPABILITIES } from "../membership-shared";
 import { ALL_CAPABILITIES, type Capability } from "../types/identity";
@@ -511,11 +512,12 @@ function extensionPermissionProblem(
   if (!declared) return "the function's permission is not declared";
   if (resource && declared.reach !== "resource")
     return "only a resource permission names a resource";
-  // Nobody is given an instance permission yet (decisions §4f): only an instance admin uses it.
+  // Given person by person from their account, or held by an instance admin (decisions §4i).
   if (declared.reach === "instance")
-    return person.instanceAdmin
+    return person.instanceAdmin ||
+      person.extensionPermissions.includes(permission)
       ? null
-      : "only an instance admin uses an instance permission";
+      : "the person lacks the function's permission";
   if (!person.extensionPermissions.includes(permission))
     return "the person lacks the function's permission";
   if (declared.reach === "resource" && resource)
@@ -543,7 +545,10 @@ async function personProblem(
     const named = clickResources.get(run);
     const person: FunctionPerson = {
       capabilities: m.capabilities,
-      extensionPermissions: await memberExtensionGrants(userId, team),
+      extensionPermissions: [
+        ...(await memberExtensionGrants(userId, team)),
+        ...(await userInstanceGrants(userId)),
+      ],
       wholeTeam: await withoutIdentity(() =>
         memberHoldsTeamWide(userId, team, "view"),
       ),
