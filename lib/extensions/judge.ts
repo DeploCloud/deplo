@@ -200,7 +200,7 @@ export function judgeStorageDrop(
   return judgeDeploOwn(installationId, STORAGE_DROP, "uninstall", target);
 }
 
-/** Judges an admin's change of one setting, logged by its name and never its value. */
+/** Judges a person's change of one setting, logged by its name and never its value. */
 export function judgeSettingWrite(
   installationId: string,
   name: string,

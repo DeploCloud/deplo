@@ -23,7 +23,7 @@ import {
 } from "./extension-list";
 import { InstallDialog } from "./install-dialog";
 import { RemovedDataCard } from "./removed-data";
-import { ExtensionSettingsDialog } from "./settings-dialog";
+import { ExtensionSettingsDialog, saveSettings } from "./settings-dialog";
 import { UpdateDialog } from "./update-dialog";
 import { UninstallDataChoice } from "./uninstall-choice";
 
@@ -199,10 +199,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
         extension={settingUp}
         onClose={() => setSettingUp(null)}
         onSave={async (x, settings) => {
-          const res = await gqlAction(
-            `mutation SetExtensionSettings($id: ID!, $settings: [ExtensionSettingInput!]!) { setExtensionSettings(id: $id, settings: $settings) { id } }`,
-            { id: x.id, settings },
-          );
+          const res = await saveSettings(x, settings);
           if (res.ok) await load();
           return res;
         }}

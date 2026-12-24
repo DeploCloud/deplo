@@ -78,7 +78,9 @@
       "traefik": "Configurar Traefik",
       "traefikInfo": "Permite etiquetas de proxy personalizadas, incluidas rutas que pueden afectar a otros equipos del mismo servidor.",
       "extension": "Extensión {name}",
-      "extensionInfo": "Permite a esta persona usarla en todos los equipos a los que pertenece. Viene de la extensión {name} y desaparece si se desinstala."
+      "extensionInfo": "Permite a esta persona usarla en todos los equipos a los que pertenece. Viene de la extensión {name} y desaparece si se desinstala.",
+      "extensionSettings": "Cambiar su configuración",
+      "extensionSettingsInfo": "Permite a esta persona cambiar la configuración de {name}, un valor para toda la instancia, incluidas las direcciones a las que llama. Los webhooks, las actualizaciones y la desinstalación siguen siendo de los administradores de la instancia."
     },
     "secondFactors": {
       "title": "Segundos factores",

@@ -14,14 +14,18 @@ import {
 import { isDestinationSetting, storedSettings } from "../extensions/settings";
 import { userError } from "../i18n/user-error";
 import { nowIso } from "../ids";
-import { requireInstanceAdmin } from "../membership";
+import { currentIdentity } from "../auth/request-context";
+import { getCurrentUser } from "../auth/current-user";
+import { settingsPermission } from "../extensions/settings-permission";
+import { isInstanceAdmin, userInstanceGrants } from "../membership";
+import { cache } from "../request-cache";
 import { assertSafeOutboundUrl } from "../outbound-url";
 
 const MAX_VALUE = 4096;
 
 export type SettingType = "string" | "secret" | "url";
 
-/** One setting of an extension as the admin sees it: a secret says only whether it is set. */
+/** One setting of an extension as whoever may change it sees it: a secret says only whether it is set. */
 export interface ExtensionSetting {
   name: string;
   type: SettingType;
@@ -40,6 +44,19 @@ export interface SettingChange {
   value?: string | null;
   allowPrivate?: boolean | null;
 }
+
+/** Which extensions' settings the caller may change, by slug: all for an instance admin, else those this person was given. */
+export const settingsEditor = cache(
+  async (): Promise<(slug: string) => boolean> => {
+    if (await isInstanceAdmin()) return () => true;
+    const user = await getCurrentUser();
+    const id = currentIdentity();
+    // Given to the person at the panel: an API token or an extension of theirs never holds it.
+    if (!user || id?.token || id?.extension) return () => false;
+    const held = new Set(await userInstanceGrants(user.id));
+    return (slug) => held.has(settingsPermission(slug));
+  },
+);
 
 export async function extensionSettingsOf(
   m: Manifest,
@@ -81,7 +98,8 @@ export async function checkSettingChanges(
   m: Manifest,
   changes: readonly SettingChange[],
 ): Promise<CheckedChange[]> {
-  await requireInstanceAdmin();
+  if (!(await settingsEditor())(m.slug))
+    throw userError("access.instanceAdminOnly");
   const now = await extensionSettingsOf(m);
   const checked = await Promise.all(
     changes.map(async (c): Promise<CheckedChange> => {

@@ -78,7 +78,9 @@
       "traefik": "Configurar o Traefik",
       "traefikInfo": "Permite labels de proxy personalizadas, incluindo rotas que podem afetar outras equipes no mesmo servidor.",
       "extension": "Extensão {name}",
-      "extensionInfo": "Permite que esta pessoa a use em todos os times de que faz parte. Vem da extensão {name} e some se ela for desinstalada."
+      "extensionInfo": "Permite que esta pessoa a use em todos os times de que faz parte. Vem da extensão {name} e some se ela for desinstalada.",
+      "extensionSettings": "Alterar as configurações",
+      "extensionSettingsInfo": "Permite que esta pessoa altere as configurações de {name}, um valor para toda a instância, inclusive os endereços que ela chama. Webhooks, atualizações e desinstalação continuam com os administradores da instância."
     },
     "secondFactors": {
       "title": "Segundos fatores",

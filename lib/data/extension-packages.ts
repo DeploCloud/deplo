@@ -62,10 +62,11 @@ import { activityText } from "../i18n/activity-text";
 import { currentLocale } from "../i18n/request-locale";
 import { userError, type UserError } from "../i18n/user-error";
 import { newId } from "../ids";
-import { requireInstanceAdmin } from "../membership";
+import { isInstanceAdmin, requireInstanceAdmin } from "../membership";
 import { DEPLO_VERSION } from "../version";
 import { recordActivity } from "./activity";
 import {
+  listConfigurableInstallations,
   listInstallations,
   lockInstallation,
   registerInstallation,
@@ -73,7 +74,10 @@ import {
   switchInstallationVersion,
   type ExtensionInstallation,
 } from "./extension-installations";
-import { requireExperimentalFeature } from "./experimental-features/settings";
+import {
+  experimentalFeaturesOn,
+  requireExperimentalFeature,
+} from "./experimental-features/settings";
 import {
   checkSettingChanges,
   extensionSettingsOf,
@@ -505,13 +509,45 @@ export async function listExtensions(): Promise<InstalledExtension[]> {
   return withHealth(await listInstallations());
 }
 
+// Its webhook addresses, failures and data stay the instance admin's.
+async function forSettingsOnly(
+  rows: ExtensionInstallation[],
+): Promise<InstalledExtension[]> {
+  return (await withHealth(rows)).map((e) => ({
+    ...e,
+    worker: null,
+    dataBytes: null,
+    webhooks: [],
+  }));
+}
+
+/** The extensions whose settings the caller may change, with nothing else of them to act on. */
+export async function listConfigurableExtensions(): Promise<
+  InstalledExtension[]
+> {
+  if (!(await experimentalFeaturesOn())) return [];
+  return forSettingsOnly(
+    (await listConfigurableInstallations()).filter(hasSettings),
+  );
+}
+
+/** Whether a person who is no instance admin finds an extension to configure in Settings. */
+export async function configuresExtensions(): Promise<boolean> {
+  if ((await isInstanceAdmin()) || !(await experimentalFeaturesOn()))
+    return false;
+  return (await listConfigurableInstallations()).some(hasSettings);
+}
+
+const hasSettings = (r: ExtensionInstallation): boolean =>
+  Object.keys((r.manifest as Manifest).settings ?? {}).length > 0;
+
 /** Changes what the extension reads as its settings; a name left out stays as it is. */
 export async function setExtensionSettings(
   id: string,
   settings: readonly SettingChange[],
 ): Promise<InstalledExtension> {
-  await requireExtensions();
-  const row = (await listInstallations()).find((r) => r.id === id);
+  await requireExperimentalFeature("extensions");
+  const row = (await listConfigurableInstallations()).find((r) => r.id === id);
   if (!row) throw userError("instance.extensions.notFound");
   const m = row.manifest as Manifest;
   const judged = await judgeSettings(
@@ -525,7 +561,8 @@ export async function setExtensionSettings(
     activityText("instance.extensionSettingsChanged", { name: m.name }),
     user?.name ?? "",
   );
-  return (await withHealth([row]))[0];
+  const shown = (await isInstanceAdmin()) ? withHealth : forSettingsOnly;
+  return (await shown([row]))[0];
 }
 
 /** Turns a paused extension back on at once, instead of waiting for its next retry. */

@@ -78,7 +78,9 @@
       "traefik": "Configurare Traefik",
       "traefikInfo": "Consente etichette personalizzate per il proxy, comprese route che possono toccare altri team sullo stesso server.",
       "extension": "Estensione {name}",
-      "extensionInfo": "Permette a questa persona di usarla in ogni team di cui fa parte. Viene dall'estensione {name} e sparisce se la si disinstalla."
+      "extensionInfo": "Permette a questa persona di usarla in ogni team di cui fa parte. Viene dall'estensione {name} e sparisce se la si disinstalla.",
+      "extensionSettings": "Modificare le impostazioni",
+      "extensionSettingsInfo": "Permette a questa persona di modificare le impostazioni di {name}, un valore per tutta l'istanza, indirizzi che chiama compresi. Webhook, aggiornamenti e disinstallazione restano agli amministratori dell'istanza."
     },
     "secondFactors": {
       "title": "Secondi fattori",

@@ -702,7 +702,7 @@
     "settings": {
       "menu": "Impostazioni",
       "title": "Impostazioni di {name}",
-      "description": "Un valore per tutta l'istanza. Le vede solo un amministratore dell'istanza.",
+      "description": "Un valore per tutta l'istanza. Le vedono solo gli amministratori dell'istanza e le persone scelte da loro.",
       "optional": "(facoltativo)",
       "stored": "Salvato. Scrivine uno nuovo per sostituirlo",
       "remove": "Rimuovi",

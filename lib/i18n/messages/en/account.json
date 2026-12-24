@@ -78,7 +78,9 @@
       "traefik": "Configure Traefik",
       "traefikInfo": "Allow custom proxy labels, including routes that can affect other teams on the same server.",
       "extension": "{name} extension",
-      "extensionInfo": "Lets this person use it in every team they belong to. It comes from the {name} extension and goes away when it is uninstalled."
+      "extensionInfo": "Lets this person use it in every team they belong to. It comes from the {name} extension and goes away when it is uninstalled.",
+      "extensionSettings": "Change its settings",
+      "extensionSettingsInfo": "Lets this person change the settings of {name}, one value for the whole instance, addresses it calls included. Webhooks, updates and uninstalling stay with instance admins."
     },
     "secondFactors": {
       "title": "Second factors",

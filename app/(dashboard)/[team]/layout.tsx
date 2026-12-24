@@ -5,6 +5,8 @@ import { getTeamIdentity, listMyTeams } from "@/lib/data/teams";
 import { reachableCapabilities, isInstanceAdmin } from "@/lib/membership";
 import { getBreadcrumbGraph } from "@/lib/data/breadcrumb";
 import { listExtensionPages } from "@/lib/data/extension-pages";
+import { configuresExtensions } from "@/lib/data/extension-packages";
+import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 import { takeoverBlocksDashboard } from "@/lib/data/takeover";
 import { userHasPasskey } from "@/lib/passkey-policy";
 import { AppShell } from "@/components/layout/app-shell";
@@ -28,17 +30,31 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
   const wrongTeam = wrongTeamScreen(teams, addressed);
   if (wrongTeam) return wrongTeam;
 
-  let team, capabilities, isAdmin, breadcrumb, hasPasskey, extensionPages;
+  let team,
+    capabilities,
+    isAdmin,
+    breadcrumb,
+    hasPasskey,
+    extensionPages,
+    configures;
   try {
-    [team, capabilities, isAdmin, breadcrumb, hasPasskey, extensionPages] =
-      await Promise.all([
-        getTeamIdentity(),
-        reachableCapabilities(),
-        isInstanceAdmin(),
-        getBreadcrumbGraph(),
-        userHasPasskey(user.id),
-        listExtensionPages(await getLocale()),
-      ]);
+    [
+      team,
+      capabilities,
+      isAdmin,
+      breadcrumb,
+      hasPasskey,
+      extensionPages,
+      configures,
+    ] = await Promise.all([
+      getTeamIdentity(),
+      reachableCapabilities(),
+      isInstanceAdmin(),
+      getBreadcrumbGraph(),
+      userHasPasskey(user.id),
+      listExtensionPages(await getLocale()),
+      configuresExtensions(),
+    ]);
   } catch (e) {
     return lockedTeamScreen(e, user, teams);
   }
@@ -49,7 +65,9 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       team={team}
       teams={teams}
       breadcrumb={breadcrumb}
-      capabilities={capabilities}
+      capabilities={
+        configures ? [...capabilities, EXTENSION_SETTINGS_NAV] : capabilities
+      }
       isAdmin={isAdmin}
       hasPasskey={hasPasskey}
       extensionPages={extensionPages}

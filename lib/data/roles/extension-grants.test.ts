@@ -30,7 +30,13 @@ import { install } from "../../extensions/host/host-test-helpers";
 import { judgeClick, openRun } from "../../extensions/judge";
 import { UserError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
-import { uninstallExtension } from "../extension-packages";
+import {
+  configuresExtensions,
+  listConfigurableExtensions,
+  listExtensions,
+  setExtensionSettings,
+  uninstallExtension,
+} from "../extension-packages";
 import { addExistingMember, updateMember } from "../members/assignment";
 import { transferTeamOwnership } from "../team-ownership";
 import {
@@ -315,6 +321,100 @@ test("the person page lists only instance permissions", async () => {
     groups.map((g) => g.permissions.map((p) => p.name)),
     [[RUN]],
   );
+});
+
+const SETTINGS = "ext.dbg.settings.write";
+const withSettings = {
+  settings: {
+    url: { type: "string", label: "Address" },
+    key: { type: "secret", label: "Key" },
+  },
+  user_permissions: undefined,
+  actions: undefined,
+  webhooks: [{ id: "in", label: "Incoming" }],
+};
+
+test("an instance admin lets one person change an extension's settings, and nothing else of it", async () => {
+  const id = await install(dbg(withSettings));
+  await install(dbg({ slug: "other", name: "Other", ...withSettings }));
+  const groups = await asOwner(() => instancePermissionGroups("en"));
+  assert.deepEqual(
+    groups.map((g) => g.permissions.map((p) => [p.name, p.label])),
+    [
+      [[SETTINGS, "Change its settings"]],
+      [["ext.other.settings.write", "Change its settings"]],
+    ],
+  );
+  assert.deepEqual(await asOwner(() => extensionPermissionGroups("en")), []);
+
+  const as = <T>(user: string, fn: () => Promise<T>, token?: object) =>
+    runWithIdentity({ userId: user, teamId: TEAM_A, token } as never, fn);
+  const change = (user: string, token?: object, of = id) =>
+    as(
+      user,
+      () => setExtensionSettings(of, [{ name: "key", value: "s3cret" }]),
+      token,
+    );
+  const gone = (e: unknown) =>
+    e instanceof UserError && e.key === "instance.extensions.notFound";
+  await assert.rejects(change(MEMBER), gone);
+  assert.equal(await as(MEMBER, configuresExtensions), false);
+
+  await userAdmin(MEMBER, [SETTINGS]);
+  const after = await change(MEMBER);
+  assert.deepEqual(
+    [after.settings.find((s) => s.name === "key"), after.webhooks],
+    [
+      {
+        name: "key",
+        type: "secret",
+        label: "Key",
+        required: false,
+        destination: false,
+        set: true,
+        value: null,
+        allowPrivate: false,
+      },
+      [],
+    ],
+  );
+  assert.deepEqual(
+    (await as(MEMBER, listConfigurableExtensions)).map((e) => e.slug),
+    ["dbg"],
+  );
+  assert.equal(await as(MEMBER, configuresExtensions), true);
+
+  // Another extension, another person, their own API token and the admin's list stay closed.
+  const [other] = (await asOwner(listExtensions)).filter(
+    (e) => e.slug === "other",
+  );
+  await assert.rejects(change(MEMBER, undefined, other.id), gone);
+  await assert.rejects(change(VIEWER), gone);
+  await assert.rejects(
+    change(MEMBER, { instanceAdmin: false, capabilities: [] }),
+    gone,
+  );
+  await assert.rejects(as(MEMBER, listExtensions));
+  await assert.rejects(as(MEMBER, () => uninstallExtension(id)));
+
+  await userAdmin(MEMBER, []);
+  await assert.rejects(change(MEMBER), gone);
+});
+
+test("the settings permission leaves with the settings, or with the extension", async () => {
+  const id = await install(dbg(withSettings));
+  await userAdmin(MEMBER, [SETTINGS]);
+  const update = (over: Record<string, unknown>) =>
+    getDb().transaction((tx) =>
+      updateExtensionGrants(tx, dbgManifest(withSettings), dbgManifest(over)),
+    );
+  await update(withSettings);
+  assert.deepEqual(await instanceGrants(), [`${MEMBER} ${SETTINGS}`]);
+  await update({});
+  assert.deepEqual(await instanceGrants(), []);
+  await userAdmin(MEMBER, [SETTINGS]);
+  await asOwner(() => uninstallExtension(id));
+  assert.deepEqual(await instanceGrants(), []);
 });
 
 test("uninstalling takes instance permissions away; an update that drops one does too", async () => {

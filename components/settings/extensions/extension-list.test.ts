@@ -11,6 +11,7 @@ import type {
 } from "@/lib/data/extension-packages";
 import type { ExtensionSetting } from "@/lib/data/extension-settings";
 import {
+  ExtensionRow,
   ExtensionsView,
   type ListState,
   type UploadState,
@@ -407,4 +408,24 @@ test("a save sends only what changed, and a saved secret is kept until removed",
   );
   assert.deepEqual(missingSettings(all, { target: { value: " " } }), [target]);
   assert.deepEqual(missingSettings([setting({ set: true })]), []);
+});
+
+test("a person who may only change the settings gets that button and no menu", () => {
+  const row = (props: object) =>
+    renderToStaticMarkup(
+      withIntl(
+        createElement(
+          TooltipProvider,
+          null,
+          createElement(ExtensionRow, { extension: uptime, ...props }),
+        ),
+      ),
+    );
+  const person = row({ onSettings: noop });
+  assert.match(person, /aria-label="Uptime settings"/);
+  assert.doesNotMatch(person, /Actions for/);
+  assert.doesNotMatch(
+    row({ onSettings: noop, onUninstall: noop }),
+    /aria-label="Uptime settings"/,
+  );
 });

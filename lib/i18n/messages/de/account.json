@@ -78,7 +78,9 @@
       "traefik": "Traefik konfigurieren",
       "traefikInfo": "Erlaubt eigene Proxy-Labels, auch Routen, die andere Teams auf demselben Server betreffen können.",
       "extension": "Erweiterung {name}",
-      "extensionInfo": "Diese Person darf sie in jedem Team nutzen, dem sie angehört. Sie stammt aus der Erweiterung {name} und verschwindet, wenn diese deinstalliert wird."
+      "extensionInfo": "Diese Person darf sie in jedem Team nutzen, dem sie angehört. Sie stammt aus der Erweiterung {name} und verschwindet, wenn diese deinstalliert wird.",
+      "extensionSettings": "Einstellungen ändern",
+      "extensionSettingsInfo": "Diese Person darf die Einstellungen von {name} ändern, ein Wert für die ganze Instanz, auch die Adressen, die sie aufruft. Webhooks, Updates und Deinstallation bleiben bei den Instanz-Admins."
     },
     "secondFactors": {
       "title": "Zweite Faktoren",

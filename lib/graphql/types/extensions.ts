@@ -233,9 +233,9 @@ builder.mutationFields((t) => ({
   }),
   setExtensionSettings: t.field({
     type: ExtensionRef,
-    authScopes: { instanceAdmin: true },
+    authScopes: { loggedIn: true },
     description:
-      "Experimental: Change an extension's settings. One left out stays as it is.",
+      "Experimental: Change an extension's settings. One left out stays as it is. For an instance admin, or a person signed in to the panel whom one gave `ext.<slug>.settings.write`; that person reads no worker, data or webhooks back.",
     args: {
       id: t.arg.id({ required: true }),
       settings: t.arg({ type: [ExtensionSettingInput], required: true }),

@@ -31,6 +31,9 @@ import { memberExtensionGrants } from "../../membership";
 import { type Role } from "../../types/identity";
 import { assetUrl } from "../../extensions/files";
 import { extensionMessages, localizeManifest } from "../../extensions/locales";
+import { settingsPermission } from "../../extensions/settings-permission";
+import { messagesFor } from "../../i18n/catalog";
+import { asLocale, DEFAULT_LOCALE } from "../../i18n/locales";
 import { experimentalFeaturesOn } from "../experimental-features/settings";
 import { type Db } from "./role-guards";
 
@@ -65,10 +68,16 @@ export interface ExtensionPermissionGroup {
 const assignable = (m: Partial<Manifest>) =>
   (m.user_permissions ?? []).filter((u) => ASSIGNABLE.includes(u.reach));
 
-const instanceWide = (m: Partial<Manifest>) =>
-  (m.user_permissions ?? [])
+const hasSettings = (m: Partial<Manifest>) =>
+  Object.keys(m.settings ?? {}).length > 0;
+
+// Its instance-reach functions, and changing its settings when it asks for some.
+const instanceWide = (m: Partial<Manifest>) => [
+  ...(m.user_permissions ?? [])
     .filter((u) => u.reach === "instance")
-    .map((u) => u.name);
+    .map((u) => u.name),
+  ...(m.slug && hasSettings(m) ? [settingsPermission(m.slug)] : []),
+];
 
 // An incompatible one runs nothing but keeps what roles and members were given, for when it is back.
 async function liveManifests(db: Db): Promise<
@@ -127,44 +136,70 @@ export async function effectiveExtensionGrantsNow(
   return effectiveExtensionGrants(names, await assignableReaches(db), limited);
 }
 
-/** One group per installed extension with function permissions, for the editors, in `lang`; none with experimental features off. */
-export async function extensionPermissionGroups(
+/** One group per installed extension, in `lang`; none with experimental features off. */
+async function installedGroups(
   lang: string,
-): Promise<ExtensionPermissionGroup[]> {
+): Promise<(ExtensionPermissionGroup & { hasSettings: boolean })[]> {
   if (!(await experimentalFeaturesOn())) return [];
   return Promise.all(
-    (await liveManifests(getDb()))
-      .filter(({ manifest }) => manifest.user_permissions?.length)
-      .map(async ({ id, version, active, manifest }) => {
+    (await liveManifests(getDb())).map(
+      async ({ id, version, active, manifest }) => {
         const m = localizeManifest(manifest, await extensionMessages(id, lang));
         return {
           slug: m.slug ?? "",
           name: m.name ?? m.slug ?? "",
           iconUrl:
             active && m.ui?.icon ? assetUrl(id, version, m.ui.icon) : null,
-          permissions: m.user_permissions!.map(({ name, label, reach }) => ({
-            name,
-            label,
-            reach,
-          })),
+          permissions: (m.user_permissions ?? []).map(
+            ({ name, label, reach }) => ({ name, label, reach }),
+          ),
+          hasSettings: hasSettings(m),
         };
-      }),
+      },
+    ),
   );
 }
 
-/** The extensions with instance-reach function permissions, for a person's account page, in `lang`. */
+/** The extensions with function permissions, for the role and member editors. */
+export async function extensionPermissionGroups(
+  lang: string,
+): Promise<ExtensionPermissionGroup[]> {
+  return (await installedGroups(lang))
+    .filter((g) => g.permissions.length > 0)
+    .map(({ slug, name, iconUrl, permissions }) => ({
+      slug,
+      name,
+      iconUrl,
+      permissions,
+    }));
+}
+
+/** What an instance admin can give a person of each extension, for the account page: its instance-reach functions and its settings. */
 export async function instancePermissionGroups(
   lang: string,
 ): Promise<ExtensionPermissionGroup[]> {
-  return (await extensionPermissionGroups(lang))
-    .map((g) => ({
+  const { extensionSettings } = messagesFor(asLocale(lang) ?? DEFAULT_LOCALE)
+    .account.userEditor.permissions;
+  return (await installedGroups(lang))
+    .map(({ hasSettings: settable, ...g }) => ({
       ...g,
-      permissions: g.permissions.filter((p) => p.reach === "instance"),
+      permissions: [
+        ...g.permissions.filter((p) => p.reach === "instance"),
+        ...(settable
+          ? [
+              {
+                name: settingsPermission(g.slug),
+                label: extensionSettings,
+                reach: "instance" as const,
+              },
+            ]
+          : []),
+      ],
     }))
     .filter((g) => g.permissions.length > 0);
 }
 
-/** Replaces the instance-reach function permissions given to a person; a name no installed extension declares so is refused. */
+/** Replaces the instance-reach permissions given to a person; a name no installed extension offers so is refused. */
 export async function setUserInstanceGrants(
   tx: DbTx,
   userId: string,

@@ -101,7 +101,8 @@
       "certificates": "Deine eigenen Zertifikate, installiert dort, wo ihre Domains laufen",
       "users": "Benutzerverwaltung für die ganze Instanz",
       "instance": "Diese Instanz: Adresse, Updates, Branding und Migrationen",
-      "extensions": "Seiten der hier installierten Erweiterungen"
+      "extensions": "Seiten der hier installierten Erweiterungen",
+      "extensionSettings": "Einstellungen der Erweiterungen, die du konfigurieren darfst"
     },
     "section": {
       "team": "Team",

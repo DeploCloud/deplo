@@ -9,6 +9,7 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useLastShown } from "@/components/shared/use-last-shown";
 import type { InstalledExtension } from "@/lib/data/extension-packages";
 import type { SettingChange } from "@/lib/data/extension-settings";
+import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
 import {
   missingSettings,
@@ -40,6 +41,15 @@ function WebhookAddress({ label, url }: { label: string; url: string }) {
     </div>
   );
 }
+
+export const saveSettings = (
+  e: InstalledExtension,
+  settings: SettingChange[],
+) =>
+  gqlAction(
+    `mutation SetExtensionSettings($id: ID!, $settings: [ExtensionSettingInput!]!) { setExtensionSettings(id: $id, settings: $settings) { id } }`,
+    { id: e.id, settings },
+  );
 
 /** What an extension reads and only a person writes; one value for the whole instance (architecture §9). */
 export function ExtensionSettingsDialog({

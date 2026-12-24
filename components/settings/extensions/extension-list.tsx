@@ -181,7 +181,7 @@ export function ExtensionsSkeleton() {
   );
 }
 
-function ExtensionRow({
+export function ExtensionRow({
   extension: e,
   loading = false,
   onUninstall,
@@ -273,6 +273,18 @@ function ExtensionRow({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+        )}
+        {!loading && !onUninstall && onSettings && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            onClick={onSettings}
+            aria-label={t("settings.title", { name: e.name })}
+          >
+            <Settings2 className="size-4" />
+            <span className="max-sm:hidden">{t("settings.menu")}</span>
+          </Button>
         )}
       </div>
       {!loading && e.status === "incompatible" && (
@@ -459,7 +471,7 @@ function UploadStatus({
 // Check messages start lowercase; a leading quote or path keeps its case.
 const sentence = (s: string) => s.replace(/^[a-z]/, (c) => c.toUpperCase());
 
-const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
+export const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
   (name, i) => ({
     id: String(i),
     slug: name,

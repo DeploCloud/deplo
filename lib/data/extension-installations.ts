@@ -10,6 +10,7 @@ import {
 import { newId, nowIso } from "../ids";
 import { userError } from "../i18n/user-error";
 import { requireInstanceAdmin } from "../membership";
+import { settingsEditor } from "./extension-settings";
 
 export type ExtensionInstallation = typeof extensionInstallations.$inferSelect;
 
@@ -139,6 +140,19 @@ export async function listInstallations(
       desc(extensionInstallations.installedAt),
       desc(extensionInstallations.id),
     );
+}
+
+/** The installed extensions whose settings the caller may change; none for anybody else. */
+export async function listConfigurableInstallations(): Promise<
+  ExtensionInstallation[]
+> {
+  const may = await settingsEditor();
+  const rows = await getDb()
+    .select()
+    .from(extensionInstallations)
+    .where(ne(extensionInstallations.status, "removed"))
+    .orderBy(extensionInstallations.slug);
+  return rows.filter((r) => may(r.slug));
 }
 
 /** Marks an installation removed; the row stays for the decision log. */

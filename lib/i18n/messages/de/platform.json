@@ -702,7 +702,7 @@
     "settings": {
       "menu": "Einstellungen",
       "title": "Einstellungen von {name}",
-      "description": "Ein Wert für die ganze Instanz. Nur ein Instanz-Admin sieht sie.",
+      "description": "Ein Wert für die ganze Instanz. Nur Instanz-Admins und die von ihnen gewählten Personen sehen sie.",
       "optional": "(optional)",
       "stored": "Gespeichert. Gib einen neuen Wert ein, um ihn zu ersetzen",
       "remove": "Entfernen",

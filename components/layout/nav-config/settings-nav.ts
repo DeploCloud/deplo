@@ -13,7 +13,10 @@ import {
   FileLock2,
   SlidersHorizontal,
   Layers,
+  Puzzle,
 } from "lucide-react";
+
+import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 
 import { backSection, type NavSection } from "./nav-item";
 
@@ -122,6 +125,14 @@ export const SETTINGS_NAV: NavSection[] = [
         icon: Users,
         tooltip: "users",
         requiresAdmin: true,
+      },
+      // An instance admin has them on the Platform page instead.
+      {
+        label: "extensions",
+        href: "/settings/extensions",
+        icon: Puzzle,
+        tooltip: "extensionSettings",
+        requires: EXTENSION_SETTINGS_NAV,
       },
       {
         label: "instance",

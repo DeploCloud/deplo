@@ -702,7 +702,7 @@
     "settings": {
       "menu": "Paramètres",
       "title": "Paramètres de {name}",
-      "description": "Une valeur pour toute l'instance. Seul un administrateur de l'instance les voit.",
+      "description": "Une valeur pour toute l'instance. Seuls les administrateurs de l'instance et les personnes qu'ils choisissent les voient.",
       "optional": "(facultatif)",
       "stored": "Enregistré. Saisissez-en un nouveau pour le remplacer",
       "remove": "Retirer",

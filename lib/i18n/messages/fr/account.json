@@ -78,7 +78,9 @@
       "traefik": "Configurer Traefik",
       "traefikInfo": "Autorise des labels de proxy personnalisés, y compris des routes qui peuvent toucher d'autres équipes sur le même serveur.",
       "extension": "Extension {name}",
-      "extensionInfo": "Permet à cette personne de l'utiliser dans toutes les équipes dont elle fait partie. Elle vient de l'extension {name} et disparaît si celle-ci est désinstallée."
+      "extensionInfo": "Permet à cette personne de l'utiliser dans toutes les équipes dont elle fait partie. Elle vient de l'extension {name} et disparaît si celle-ci est désinstallée.",
+      "extensionSettings": "Modifier ses paramètres",
+      "extensionSettingsInfo": "Permet à cette personne de modifier les paramètres de {name}, une valeur pour toute l'instance, y compris les adresses qu'elle appelle. Les webhooks, les mises à jour et la désinstallation restent aux administrateurs de l'instance."
     },
     "secondFactors": {
       "title": "Seconds facteurs",

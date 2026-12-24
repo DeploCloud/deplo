@@ -702,7 +702,7 @@
     "settings": {
       "menu": "Configuración",
       "title": "Configuración de {name}",
-      "description": "Un valor para toda la instancia. Solo la ve un administrador de la instancia.",
+      "description": "Un valor para toda la instancia. Solo la ven los administradores de la instancia y las personas que ellos eligen.",
       "optional": "(opcional)",
       "stored": "Guardado. Escribe uno nuevo para reemplazarlo",
       "remove": "Quitar",

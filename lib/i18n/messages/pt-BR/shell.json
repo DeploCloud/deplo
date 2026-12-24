@@ -101,7 +101,8 @@
       "certificates": "Seus próprios certificados, instalados onde os domínios deles são servidos",
       "users": "Administração de usuários de toda a instância",
       "instance": "Esta instância: endereço, atualizações, marca e migrações",
-      "extensions": "Páginas das extensões instaladas aqui"
+      "extensions": "Páginas das extensões instaladas aqui",
+      "extensionSettings": "Configurações das extensões que você pode configurar"
     },
     "section": {
       "team": "Equipe",

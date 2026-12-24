@@ -11,6 +11,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
+import { settingsPermission } from "@/lib/extensions/settings-permission";
 import { RowNotice, Section, ToggleRow } from "./section-shell";
 
 function Group({
@@ -179,7 +180,12 @@ export function PermissionsSection({
               <ToggleRow
                 key={p.name}
                 title={p.label}
-                info={t("extensionInfo", { name: g.name })}
+                info={t(
+                  p.name === settingsPermission(g.slug)
+                    ? "extensionSettingsInfo"
+                    : "extensionInfo",
+                  { name: g.name },
+                )}
                 checked={admin || granted.has(p.name)}
                 disabled={admin || ownerLocked}
                 onChange={(on) => setGrant(p.name, on)}

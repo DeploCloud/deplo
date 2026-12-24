@@ -702,7 +702,7 @@
     "settings": {
       "menu": "Configurações",
       "title": "Configurações de {name}",
-      "description": "Um valor para toda a instância. Só um administrador da instância as vê.",
+      "description": "Um valor para toda a instância. Só os administradores da instância e as pessoas escolhidas por eles as veem.",
       "optional": "(opcional)",
       "stored": "Salvo. Digite um novo para substituir",
       "remove": "Remover",

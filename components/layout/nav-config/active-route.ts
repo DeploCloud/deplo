@@ -50,6 +50,7 @@ export const NON_TEAM_SETTINGS_PREFIXES = [
   "/settings/users",
   "/settings/servers",
   "/settings/certificates",
+  "/settings/extensions",
   "/settings/platform",
   "/settings/deplo",
 ];

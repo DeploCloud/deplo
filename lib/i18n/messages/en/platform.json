@@ -702,7 +702,7 @@
     "settings": {
       "menu": "Settings",
       "title": "{name} settings",
-      "description": "One value for the whole instance. Only an instance admin sees them.",
+      "description": "One value for the whole instance. Only instance admins and the people they choose see them.",
       "optional": "(optional)",
       "stored": "Saved. Type a new one to replace it",
       "remove": "Remove",
