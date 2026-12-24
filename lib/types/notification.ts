@@ -52,6 +52,7 @@ export type AlertKey =
   | "deplo_auto_updated"
   | "deplo_auto_update_stopped"
   | "extension_paused"
+  | "extension_log_full"
   | "member_joined"
   | "member_removed"
   | "member_access_changed"
@@ -102,6 +103,7 @@ export const ALL_ALERTS: AlertKey[] = [
   "deplo_auto_updated",
   "deplo_auto_update_stopped",
   "extension_paused",
+  "extension_log_full",
   "member_joined",
   "member_removed",
   "member_access_changed",

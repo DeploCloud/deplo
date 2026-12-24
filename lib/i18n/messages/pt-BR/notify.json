@@ -234,6 +234,10 @@
     "paused": {
       "title": "A extensão {name} está pausada",
       "body": "Ela continuava falhando, então o {brand} parou de executá-la. Mais tarde ela tenta de novo sozinha, ou você pode reativá-la agora."
+    },
+    "logFull": {
+      "title": "O registro de extensões passou de 1 GB",
+      "body": "Só restam decisões importantes, e o {brand} nunca as apaga, então ele continua crescendo. As extensões continuam funcionando."
     }
   }
 }

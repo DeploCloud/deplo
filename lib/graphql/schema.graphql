@@ -6024,6 +6024,7 @@ enum NotificationAlert {
   deployment_interrupted
   deployment_succeeded
   domain_dns_drift
+  extension_log_full
   extension_paused
   failed_logins
   git_access_missing

@@ -234,6 +234,10 @@
     "paused": {
       "title": "Die Erweiterung {name} ist pausiert",
       "body": "Sie ist immer wieder fehlgeschlagen, darum führt {brand} sie nicht mehr aus. Später versucht sie es von selbst erneut, oder du schaltest sie jetzt wieder ein."
+    },
+    "logFull": {
+      "title": "Das Erweiterungsprotokoll ist größer als 1 GB",
+      "body": "Es enthält nur noch wichtige Entscheidungen, und {brand} löscht diese nie, also wächst es weiter. Die Erweiterungen laufen weiter."
     }
   }
 }

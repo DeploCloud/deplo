@@ -234,6 +234,10 @@
     "paused": {
       "title": "The {name} extension is paused",
       "body": "It kept failing, so {brand} stopped running it. It tries again on its own later, or you can turn it back on now."
+    },
+    "logFull": {
+      "title": "The extension log is over 1 GB",
+      "body": "Only important decisions are left in it and {brand} never deletes those, so it keeps growing. Extensions keep running."
     }
   }
 }

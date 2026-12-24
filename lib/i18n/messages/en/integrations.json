@@ -366,6 +366,10 @@
         "label": "Extension paused",
         "description": "An extension kept failing, so {brand} paused it for a while."
       },
+      "extension_log_full": {
+        "label": "Extension log full",
+        "description": "The extensions' decision log is over its 1 GB cap and only important rows are left."
+      },
       "member_joined": {
         "label": "Member joined",
         "description": "Someone was added to the team."

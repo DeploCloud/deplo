@@ -366,6 +366,10 @@
         "label": "Erweiterung pausiert",
         "description": "Eine Erweiterung ist immer wieder fehlgeschlagen, darum hat {brand} sie eine Zeit lang pausiert."
       },
+      "extension_log_full": {
+        "label": "Erweiterungsprotokoll voll",
+        "description": "Das Entscheidungsprotokoll der Erweiterungen liegt über seiner Grenze von 1 GB und enthält nur noch wichtige Einträge."
+      },
       "member_joined": {
         "label": "Mitglied beigetreten",
         "description": "Jemand wurde dem Team hinzugefügt."

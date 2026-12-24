@@ -234,6 +234,10 @@
     "paused": {
       "title": "La extensión {name} está en pausa",
       "body": "Seguía fallando, así que {brand} dejó de ejecutarla. Más tarde lo vuelve a intentar sola, o puedes volver a activarla ahora."
+    },
+    "logFull": {
+      "title": "El registro de extensiones supera 1 GB",
+      "body": "Solo quedan decisiones importantes y {brand} nunca las borra, así que sigue creciendo. Las extensiones siguen funcionando."
     }
   }
 }

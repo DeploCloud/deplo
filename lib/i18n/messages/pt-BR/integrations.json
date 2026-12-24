@@ -366,6 +366,10 @@
         "label": "Extensão pausada",
         "description": "Uma extensão continuava falhando, então o {brand} a pausou por um tempo."
       },
+      "extension_log_full": {
+        "label": "Registro de extensões cheio",
+        "description": "O registro de decisões das extensões passou do limite de 1 GB e só restam linhas importantes."
+      },
       "member_joined": {
         "label": "Novo membro",
         "description": "Alguém foi adicionado à equipe."

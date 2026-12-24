@@ -366,6 +366,10 @@
         "label": "Estensione in pausa",
         "description": "Un'estensione continuava a fallire, quindi {brand} l'ha messa in pausa per un po'."
       },
+      "extension_log_full": {
+        "label": "Log delle estensioni pieno",
+        "description": "Il log delle decisioni delle estensioni supera il tetto di 1 GB e restano solo righe importanti."
+      },
       "member_joined": {
         "label": "Nuovo membro",
         "description": "Qualcuno è stato aggiunto al team."

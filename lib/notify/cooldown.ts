@@ -35,6 +35,7 @@ const COOLDOWN_MS: Partial<Record<AlertKey, number>> = {
   git_access_missing: 24 * 60 * 60_000,
   domain_dns_drift: 24 * 60 * 60_000,
   failed_logins: 15 * 60_000,
+  extension_log_full: 7 * 24 * 60 * 60_000,
 };
 
 const DEFAULT_COOLDOWN_MS = 30 * 60_000;

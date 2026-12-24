@@ -234,6 +234,10 @@
     "paused": {
       "title": "L'estensione {name} è in pausa",
       "body": "Continuava a fallire, quindi {brand} ha smesso di eseguirla. Più tardi riprova da sola, oppure puoi riattivarla subito."
+    },
+    "logFull": {
+      "title": "Il log delle estensioni supera 1 GB",
+      "body": "Ci restano solo decisioni importanti e {brand} non le cancella mai, quindi continua a crescere. Le estensioni continuano a funzionare."
     }
   }
 }

@@ -238,6 +238,13 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
     keywords: "extension plugin worker error crash stopped breaker",
     defaultOn: true,
   },
+  extension_log_full: {
+    label: "Extension log full",
+    description:
+      "The extensions' decision log is over its 1 GB cap and only important rows are left.",
+    keywords: "extension plugin log audit decisions space disk full cap",
+    defaultOn: true,
+  },
 
   member_joined: {
     label: "Member joined",
@@ -419,6 +426,7 @@ export const ALERT_CATEGORIES: {
       "deplo_auto_updated",
       "deplo_auto_update_stopped",
       "extension_paused",
+      "extension_log_full",
     ],
   },
   {

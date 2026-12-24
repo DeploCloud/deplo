@@ -366,6 +366,10 @@
         "label": "Extensión en pausa",
         "description": "Una extensión seguía fallando, así que {brand} la puso en pausa un tiempo."
       },
+      "extension_log_full": {
+        "label": "Registro de extensiones lleno",
+        "description": "El registro de decisiones de las extensiones supera su límite de 1 GB y solo quedan filas importantes."
+      },
       "member_joined": {
         "label": "Nuevo miembro",
         "description": "Alguien se añadió al equipo."

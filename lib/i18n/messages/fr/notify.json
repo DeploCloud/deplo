@@ -234,6 +234,10 @@
     "paused": {
       "title": "L'extension {name} est en pause",
       "body": "Elle échouait sans cesse, donc {brand} a cessé de l'exécuter. Elle réessaiera d'elle-même plus tard, ou vous pouvez la réactiver maintenant."
+    },
+    "logFull": {
+      "title": "Le journal des extensions dépasse 1 Go",
+      "body": "Il ne contient plus que des décisions importantes, que {brand} ne supprime jamais : il continue donc de grandir. Les extensions continuent de fonctionner."
     }
   }
 }
