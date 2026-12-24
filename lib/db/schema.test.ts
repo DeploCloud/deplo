@@ -130,6 +130,7 @@ const CONTROL_PLANE = [
   "extension_settings",
   "extension_badges",
   "extension_decisions",
+  "extension_user_grants",
   "activity_params",
   "notification_channels",
   "notification_alerts",
