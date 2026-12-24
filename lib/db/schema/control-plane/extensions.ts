@@ -107,7 +107,7 @@ export const extensionDecisions = pgTable(
       .notNull()
       .references(() => extensionRuns.id),
     teamId: text("team_id"),
-    // Swept after 14 days; nothing is superficial yet.
+    // Swept after 14 days, or sooner when the log is over its cap: see `isSuperficial`.
     superficial: boolean("superficial").notNull().default(false),
     action: text("action").notNull(),
     capability: text("capability"),
@@ -123,6 +123,9 @@ export const extensionDecisions = pgTable(
       t.teamId,
       t.createdAt.desc(),
     ),
+    index("extension_decisions_superficial_idx")
+      .on(t.createdAt)
+      .where(sql`${t.superficial}`),
     check(
       "extension_decisions_decision_check",
       sql`${t.decision} IN ('allow', 'deny')`,

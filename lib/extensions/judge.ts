@@ -35,6 +35,7 @@ import {
   isExtensionAction,
   PARAMETRIZED_PERMISSIONS,
 } from "./catalog";
+import { isV1Read } from "./host/v1";
 import { storedSettings } from "./settings";
 
 export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
@@ -299,6 +300,16 @@ export async function judgeTrigger(
   if (action) await judge(run, { action, teamId: run.teamId, target: name });
 }
 
+/** Swept after 14 days: an allowed step that changes nothing in Deplo and sends nothing out (architecture §8). */
+export const isSuperficial = (action: string): boolean =>
+  isV1Read(action) ||
+  Object.hasOwn(STORAGE_CALLS, action) ||
+  action === "ui.toast" ||
+  action.startsWith("ui.slot: ") ||
+  action === "cron" ||
+  action === WEBHOOK ||
+  action.startsWith("events.subscribe: ");
+
 /** Answers one action of a run: logs the answer first, then returns a Decision or throws. */
 export async function judge(
   run: Run,
@@ -354,6 +365,7 @@ export async function judge(
       action: request.action,
       capability: capability ?? null,
       userPermission,
+      superficial: !reason && !refused && isSuperficial(request.action),
       decision: reason || refused ? "deny" : "allow",
       reason: reason ?? refused?.reason ?? null,
       // A webhook's address is its secret: the log keeps where a fetch went, not the path.

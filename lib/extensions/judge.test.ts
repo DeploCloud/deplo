@@ -21,6 +21,7 @@ import {
   STORAGE_SCHEMA,
   execute,
   executeOwn,
+  isSuperficial,
   judge,
   judgeOrphanStorageDrop,
   judgeStorageDrop,
@@ -112,6 +113,42 @@ test("a declared action is allowed, logged, and runs under a one-capability badg
   assert.equal(row.capability, "deploy_apps");
   assert.equal(row.target, "prj_1");
   assert.equal(row.superficial, false);
+});
+
+test("an allowed read is superficial; a refused one and a write are not", async () => {
+  const run = await alone();
+  await judge(run, { action: "apps.read", teamId: TEAM_A });
+  await assert.rejects(judge(run, { action: "apps.read", teamId: null }));
+  await judge(run, { action: "apps.deploy", teamId: TEAM_A });
+  assert.deepEqual(
+    (await decisions()).map((r) => r.superficial),
+    [true, false, false],
+  );
+});
+
+test("superficial: what changes nothing in Deplo and sends nothing out", () => {
+  for (const a of [
+    "apps.list",
+    "logs.read",
+    "storage.insert",
+    "storage.read",
+    "ui.toast",
+    "ui.slot: app.sidebar",
+    "cron",
+    "webhook",
+    "events.subscribe: deployment.failed",
+  ])
+    assert.equal(isSuperficial(a), true, a);
+  for (const a of [
+    "apps.deploy",
+    "net.fetch",
+    "settings.read",
+    "monitoring.manage",
+    "storage.schema",
+    "storage.drop",
+    "settings.write",
+  ])
+    assert.equal(isSuperficial(a), false, a);
 });
 
 test("a decision is spent once", async () => {
