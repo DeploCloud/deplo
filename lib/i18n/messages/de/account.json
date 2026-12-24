@@ -70,13 +70,15 @@
       "adminInfo": "Verwaltet alle Benutzer, erstellt Registrierungslinks und administriert jedes Team und jeden Server. Hat außerdem alle erweiterten Rechte.",
       "ownerAlwaysAdmin": "Der Inhaber der Instanz ist immer Instanz-Admin. Übertrage zuerst die Inhaberschaft.",
       "notYourOwn": "Du kannst deinen eigenen Admin-Status nicht ändern. Das muss ein anderer Instanz-Admin tun.",
-      "advanced": "Erweiterte Rechte",
-      "adminNote": "Für einen Instanz-Admin immer an. Gilt, sobald dieser Schalter aus ist.",
+      "servers": "Serverzugriff",
+      "adminIncludes": "Ein Instanz-Admin hat bereits alles, was unten steht.",
       "ports": "Ports veröffentlichen",
       "portsInfo": "Erlaubt einem Compose-Stack, über ports: eines Dienstes einen Port direkt auf dem Server zu öffnen. Öffentliche Domains und Routen brauchen das nicht.",
       "foldersInfo": "Erlaubt diesem Konto, eine App auf einen Ordner zu richten, der schon auf dem Server existiert (die Art Bind in den Speicher-Einstellungen einer App).",
       "traefik": "Traefik konfigurieren",
-      "traefikInfo": "Erlaubt eigene Proxy-Labels, auch Routen, die andere Teams auf demselben Server betreffen können."
+      "traefikInfo": "Erlaubt eigene Proxy-Labels, auch Routen, die andere Teams auf demselben Server betreffen können.",
+      "extension": "Erweiterung {name}",
+      "extensionInfo": "Diese Person darf sie in jedem Team nutzen, dem sie angehört. Sie stammt aus der Erweiterung {name} und verschwindet, wenn diese deinstalliert wird."
     },
     "secondFactors": {
       "title": "Zweite Faktoren",

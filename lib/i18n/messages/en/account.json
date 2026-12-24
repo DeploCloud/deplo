@@ -70,13 +70,15 @@
       "adminInfo": "Manage every user, mint registration links, and administer every team and server. Instance admins also hold all advanced grants implicitly.",
       "ownerAlwaysAdmin": "The instance owner is always an instance admin - transfer ownership first.",
       "notYourOwn": "You can't change your own admin status - another instance admin has to.",
-      "advanced": "Advanced grants",
-      "adminNote": "Always on for an instance admin - it applies once that switch is off.",
+      "servers": "Server access",
+      "adminIncludes": "An instance admin already has everything below.",
       "ports": "Publish ports",
       "portsInfo": "Let a compose stack bind a port on the server itself, with a service's ports:. Public domains and routes don't need this.",
       "foldersInfo": "Let this account point an app at a folder that already exists on the server (the Bind kind in an app's Storage settings).",
       "traefik": "Configure Traefik",
-      "traefikInfo": "Allow custom proxy labels, including routes that can affect other teams on the same server."
+      "traefikInfo": "Allow custom proxy labels, including routes that can affect other teams on the same server.",
+      "extension": "{name} extension",
+      "extensionInfo": "Lets this person use it in every team they belong to. It comes from the {name} extension and goes away when it is uninstalled."
     },
     "secondFactors": {
       "title": "Second factors",

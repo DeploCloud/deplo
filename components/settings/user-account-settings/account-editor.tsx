@@ -46,7 +46,11 @@ interface Grants {
   canExposePorts: boolean;
   canMountHostVolumes: boolean;
   canConfigureTraefik: boolean;
+  extensionGrants: string[];
 }
+
+const sameSet = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((x) => b.includes(x));
 
 const UPDATE_USER = /* GraphQL */ `
   mutation ($input: UpdateUserAdminInput!) {
@@ -90,6 +94,7 @@ export function UserAccountSettings({
   const [configureTraefik, setConfigureTraefik] = React.useState(
     seed?.canConfigureTraefik ?? false,
   );
+  const [extensionGrants, setExtensionGrants] = React.useState<string[]>([]);
   const [password, setPassword] = React.useState("");
 
   const [suspended, setSuspended] = React.useState(seed?.suspended ?? false);
@@ -98,6 +103,7 @@ export function UserAccountSettings({
     canExposePorts: seed?.canExposePorts ?? false,
     canMountHostVolumes: seed?.canMountHostVolumes ?? false,
     canConfigureTraefik: seed?.canConfigureTraefik ?? false,
+    extensionGrants: [],
   });
 
   const [confirmSuspend, setConfirmSuspend] = React.useState(false);
@@ -107,13 +113,6 @@ export function UserAccountSettings({
   const [confirmResetPasskeys, setConfirmResetPasskeys] = React.useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = React.useState(false);
   const [passkeyCount, setPasskeyCount] = React.useState(0);
-  const [advancedOpen, setAdvancedOpen] = React.useState(
-    Boolean(
-      seed?.canExposePorts ||
-      seed?.canMountHostVolumes ||
-      seed?.canConfigureTraefik,
-    ),
-  );
   const hasSeed = seed != null;
 
   React.useEffect(() => {
@@ -136,6 +135,8 @@ export function UserAccountSettings({
           canConfigureTraefik
           twoFactorEnabled
           passkeyCount
+          extensionGroups { slug name iconUrl permissions { name label } }
+          extensionGrants
           teams { teamId teamName teamAvatarUrl role: rank }
         }
       }`,
@@ -150,7 +151,10 @@ export function UserAccountSettings({
           canExposePorts: res.data.canExposePorts,
           canMountHostVolumes: res.data.canMountHostVolumes,
           canConfigureTraefik: res.data.canConfigureTraefik,
+          extensionGrants: res.data.extensionGrants,
         });
+        // The seed from the list has no grants: they always come from here.
+        setExtensionGrants(res.data.extensionGrants);
         setSuspended(res.data.suspended);
         setTwoFactorEnabled(res.data.twoFactorEnabled);
         setPasskeyCount(res.data.passkeyCount);
@@ -159,12 +163,6 @@ export function UserAccountSettings({
           setExposePorts(res.data.canExposePorts);
           setMountHostVolumes(res.data.canMountHostVolumes);
           setConfigureTraefik(res.data.canConfigureTraefik);
-          if (
-            res.data.canExposePorts ||
-            res.data.canMountHostVolumes ||
-            res.data.canConfigureTraefik
-          )
-            setAdvancedOpen(true);
         }
       } else if (!res.ok) {
         toast.error(res.error);
@@ -190,6 +188,7 @@ export function UserAccountSettings({
     exposePorts !== savedGrants.canExposePorts ||
     mountHostVolumes !== savedGrants.canMountHostVolumes ||
     configureTraefik !== savedGrants.canConfigureTraefik ||
+    !sameSet(extensionGrants, savedGrants.extensionGrants) ||
     password.length > 0;
 
   function commit(patch: {
@@ -210,6 +209,8 @@ export function UserAccountSettings({
           canExposePorts: grants.canExposePorts,
           canMountHostVolumes: grants.canMountHostVolumes,
           canConfigureTraefik: grants.canConfigureTraefik,
+          // Before the detail arrives the grants are unknown: left out, they stay as they are.
+          extensionGrants: detail ? grants.extensionGrants : undefined,
           suspended: patch.suspended ?? suspended,
           newPassword: patch.newPassword || undefined,
         },
@@ -226,6 +227,7 @@ export function UserAccountSettings({
         canExposePorts: exposePorts,
         canMountHostVolumes: mountHostVolumes,
         canConfigureTraefik: configureTraefik,
+        extensionGrants,
       };
       const res = await commit({ grants, newPassword: password || undefined });
       if (res.ok) {
@@ -334,8 +336,10 @@ export function UserAccountSettings({
               isSelf={isSelf}
               ownerLocked={ownerLocked}
               ownerFlagsLocked={ownerFlagsLocked}
-              advancedOpen={advancedOpen}
-              onAdvancedOpenChange={setAdvancedOpen}
+              extensionGroups={detail?.extensionGroups ?? []}
+              extensionGrants={extensionGrants}
+              onExtensionGrantsChange={setExtensionGrants}
+              ready={detail != null}
             />
 
             <Section

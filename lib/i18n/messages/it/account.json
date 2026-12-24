@@ -70,13 +70,15 @@
       "adminInfo": "Gestisce ogni utente, crea link di registrazione e amministra ogni team e server. Ha anche tutti i permessi avanzati.",
       "ownerAlwaysAdmin": "Il proprietario dell'istanza è sempre amministratore: prima trasferisci la proprietà.",
       "notYourOwn": "Non puoi cambiare il tuo stato di amministratore: deve farlo un altro amministratore dell'istanza.",
-      "advanced": "Permessi avanzati",
-      "adminNote": "Sempre attivo per un amministratore dell'istanza: vale quando quell'interruttore è spento.",
+      "servers": "Accesso ai server",
+      "adminIncludes": "Un instance admin ha già tutto quello che c'è qui sotto.",
       "ports": "Pubblicare porte",
       "portsInfo": "Permette a uno stack compose di aprire una porta sul server stesso, con ports: di un servizio. Domini pubblici e route non ne hanno bisogno.",
       "foldersInfo": "Permette a questo account di collegare un'App a una cartella che esiste già sul server (il tipo Bind nelle impostazioni Archiviazione dell'App).",
       "traefik": "Configurare Traefik",
-      "traefikInfo": "Consente etichette personalizzate per il proxy, comprese route che possono toccare altri team sullo stesso server."
+      "traefikInfo": "Consente etichette personalizzate per il proxy, comprese route che possono toccare altri team sullo stesso server.",
+      "extension": "Estensione {name}",
+      "extensionInfo": "Permette a questa persona di usarla in ogni team di cui fa parte. Viene dall'estensione {name} e sparisce se la si disinstalla."
     },
     "secondFactors": {
       "title": "Secondi fattori",

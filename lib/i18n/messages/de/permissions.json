@@ -10,7 +10,7 @@
     "selectAll": "Alle auswählen",
     "unselectAll": "Auswahl aufheben",
     "outOfReach": "Außer Reichweite",
-    "instanceOnly": "Nur Instanz-Admins können das nutzen. Es lässt sich niemandem geben.",
+    "instanceOnly": "Gilt in jedem Team: Ein Instanz-Admin vergibt sie Person für Person unter Einstellungen > Benutzer.",
     "sensitive": "Sensible Berechtigung",
     "sensitiveTip": "Sensibel: Damit lassen sich Daten zerstören oder Zugriff weitergeben. Vergib sie bewusst.",
     "alwaysGranted": "Immer vergeben",

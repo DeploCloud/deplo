@@ -70,13 +70,15 @@
       "adminInfo": "Gerencia todos os usuários, cria links de cadastro e administra cada equipe e servidor. Também tem todas as permissões avançadas.",
       "ownerAlwaysAdmin": "O proprietário da instância é sempre administrador: transfira a propriedade primeiro.",
       "notYourOwn": "Você não pode mudar seu próprio status de administrador: outro administrador da instância precisa fazer isso.",
-      "advanced": "Permissões avançadas",
-      "adminNote": "Sempre ativa para um administrador da instância: passa a valer quando essa chave estiver desligada.",
+      "servers": "Acesso aos servidores",
+      "adminIncludes": "Um administrador da instância já tem tudo o que está abaixo.",
       "ports": "Publicar portas",
       "portsInfo": "Deixa um stack de compose abrir uma porta no próprio servidor, com o ports: de um serviço. Domínios públicos e rotas não precisam disso.",
       "foldersInfo": "Deixa esta conta apontar uma App para uma pasta que já existe no servidor (o tipo Bind nas configurações de Armazenamento de uma App).",
       "traefik": "Configurar o Traefik",
-      "traefikInfo": "Permite labels de proxy personalizadas, incluindo rotas que podem afetar outras equipes no mesmo servidor."
+      "traefikInfo": "Permite labels de proxy personalizadas, incluindo rotas que podem afetar outras equipes no mesmo servidor.",
+      "extension": "Extensão {name}",
+      "extensionInfo": "Permite que esta pessoa a use em todos os times de que faz parte. Vem da extensão {name} e some se ela for desinstalada."
     },
     "secondFactors": {
       "title": "Segundos fatores",

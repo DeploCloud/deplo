@@ -10,7 +10,7 @@
     "selectAll": "Seleccionar todo",
     "unselectAll": "Deseleccionar todo",
     "outOfReach": "Fuera de alcance",
-    "instanceOnly": "Solo los administradores de la instancia pueden usarlo. No se puede dar a nadie.",
+    "instanceOnly": "Vale en todos los equipos: la da un administrador de la instancia, persona por persona, en Configuración > Usuarios.",
     "sensitive": "Permiso sensible",
     "sensitiveTip": "Sensible: puede destruir datos o ceder el acceso. Concédelo a conciencia.",
     "alwaysGranted": "Siempre concedido",

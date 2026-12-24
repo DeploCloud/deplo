@@ -70,13 +70,15 @@
       "adminInfo": "Gère tous les utilisateurs, crée des liens d'inscription et administre chaque équipe et serveur. Détient aussi tous les droits avancés.",
       "ownerAlwaysAdmin": "Le propriétaire de l'instance est toujours admin de l'instance : transférez d'abord la propriété.",
       "notYourOwn": "Vous ne pouvez pas changer votre propre statut d'admin : un autre admin de l'instance doit le faire.",
-      "advanced": "Droits avancés",
-      "adminNote": "Toujours actif pour un admin de l'instance : s'applique une fois cet interrupteur désactivé.",
+      "servers": "Accès aux serveurs",
+      "adminIncludes": "Un administrateur de l'instance a déjà tout ce qui suit.",
       "ports": "Publier des ports",
       "portsInfo": "Permet à un stack compose d'ouvrir un port sur le serveur lui-même, avec le ports: d'un service. Les domaines publics et les routes n'en ont pas besoin.",
       "foldersInfo": "Permet à ce compte de relier une App à un dossier qui existe déjà sur le serveur (le type Bind dans les réglages Stockage d'une App).",
       "traefik": "Configurer Traefik",
-      "traefikInfo": "Autorise des labels de proxy personnalisés, y compris des routes qui peuvent toucher d'autres équipes sur le même serveur."
+      "traefikInfo": "Autorise des labels de proxy personnalisés, y compris des routes qui peuvent toucher d'autres équipes sur le même serveur.",
+      "extension": "Extension {name}",
+      "extensionInfo": "Permet à cette personne de l'utiliser dans toutes les équipes dont elle fait partie. Elle vient de l'extension {name} et disparaît si celle-ci est désinstallée."
     },
     "secondFactors": {
       "title": "Seconds facteurs",

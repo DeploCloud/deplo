@@ -70,13 +70,15 @@
       "adminInfo": "Gestiona a todos los usuarios, crea enlaces de registro y administra cada equipo y servidor. También tiene todos los permisos avanzados.",
       "ownerAlwaysAdmin": "El propietario de la instancia siempre es administrador: primero transfiere la propiedad.",
       "notYourOwn": "No puedes cambiar tu propio estado de administrador: tiene que hacerlo otro administrador de la instancia.",
-      "advanced": "Permisos avanzados",
-      "adminNote": "Siempre activo para un administrador de la instancia: se aplica cuando ese interruptor está desactivado.",
+      "servers": "Acceso a los servidores",
+      "adminIncludes": "Un administrador de la instancia ya tiene todo lo de abajo.",
       "ports": "Publicar puertos",
       "portsInfo": "Deja que un stack de compose abra un puerto en el propio servidor, con el ports: de un servicio. Los dominios públicos y las rutas no lo necesitan.",
       "foldersInfo": "Deja que esta cuenta apunte una App a una carpeta que ya existe en el servidor (el tipo Bind en los ajustes de Almacenamiento de una App).",
       "traefik": "Configurar Traefik",
-      "traefikInfo": "Permite etiquetas de proxy personalizadas, incluidas rutas que pueden afectar a otros equipos del mismo servidor."
+      "traefikInfo": "Permite etiquetas de proxy personalizadas, incluidas rutas que pueden afectar a otros equipos del mismo servidor.",
+      "extension": "Extensión {name}",
+      "extensionInfo": "Permite a esta persona usarla en todos los equipos a los que pertenece. Viene de la extensión {name} y desaparece si se desinstala."
     },
     "secondFactors": {
       "title": "Segundos factores",
