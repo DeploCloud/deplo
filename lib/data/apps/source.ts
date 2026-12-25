@@ -10,7 +10,7 @@ import {
   appPorts as appPortsTable,
 } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName, getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
@@ -99,7 +99,7 @@ interface SourceMove {
 /** Who writes, with every gate already answered: built by the gated door, or by Deplo for its own moves. */
 interface SourceWriter {
   teamId: string;
-  user: { id: string; name: string };
+  user: { id: string | null; name: string };
   servers: Server[];
   repo: GitRepo | null;
   editReach: string[];
@@ -140,7 +140,8 @@ async function sourceWriter(
   const servers = await listServersForTeam(teamId);
   return {
     teamId,
-    user: (await getCurrentUser())!,
+    // An extension acting alone has nobody on the request.
+    user: (await getCurrentUser()) ?? { id: null, name: await actorName() },
     servers,
     // A move re-writes the stored repo, already scoped when it was saved.
     repo: move ? input.repo : await scopeRepoCredentials(input.repo, teamId),
