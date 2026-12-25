@@ -23,7 +23,7 @@ import { MOBILE_TABS } from "./nav-config/mobile-tabs";
 import { canSee } from "./nav-config/nav-item";
 import { SETTINGS_NAV } from "./nav-config/settings-nav";
 import { useNavSections } from "./use-nav-sections";
-import { useExtensionNav } from "./extension-pages";
+import { useExtensionNav, useInstanceNav } from "./extension-pages";
 import {
   Card,
   Label,
@@ -74,6 +74,7 @@ function Panel({
   const caps = new Set(capabilities);
   const here = useNavSections(capabilities, isAdmin);
   const extensionPages = useExtensionNav();
+  const instancePages = useInstanceNav();
   const canCreateTeam = useCanCreateTeam();
   const inService = here.menu === "service" || here.menu === "service-settings";
 
@@ -118,6 +119,14 @@ function Panel({
       <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-tight">
         {nav("label.more")}
       </h1>
+
+      {instancePages.length > 0 && (
+        <Card className="mt-4">
+          {instancePages.map((i) => (
+            <NavRow key={i.href} item={i} onClick={onClose} />
+          ))}
+        </Card>
+      )}
 
       <Card className="mt-4">
         <Row href="/settings/account" onClick={onClose}>

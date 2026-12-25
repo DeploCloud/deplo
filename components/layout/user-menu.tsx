@@ -20,6 +20,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -60,7 +61,14 @@ const BRAND_LINKS = [
   { key: "terms", icon: ScrollText },
 ] as const;
 
-export function UserMenu({ user }: { user: PublicUser }) {
+export function UserMenu({
+  user,
+  settings = true,
+}: {
+  user: PublicUser;
+  // Settings live under a team: a person in none has nowhere to open them.
+  settings?: boolean;
+}) {
   const t = useTranslations("shell.userMenu");
   const tb = useTranslations("shell.brandLinks");
   const brand = useBrand();
@@ -89,33 +97,28 @@ export function UserMenu({ user }: { user: PublicUser }) {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuItem asChild className="gap-3 py-2">
-          <Link href="/settings/account" className="cursor-pointer">
-            <UserAvatar
-              name={user.name}
-              username={user.username}
-              avatarUrl={user.avatarUrl}
-              size="xl"
-            />
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-medium text-foreground">
-                {user.name || user.username}
-              </span>
-              <span className="truncate text-xs font-normal text-muted-foreground">
-                @{user.username}
-              </span>
-            </div>
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {ACCOUNT_LINKS.map(({ href, icon: Icon, label }) => (
-          <DropdownMenuItem key={href} asChild>
-            <Link href={href} className="cursor-pointer">
-              <Icon className="size-4" />
-              {nav(`label.${label}`)}
-            </Link>
-          </DropdownMenuItem>
-        ))}
+        {settings ? (
+          <>
+            <DropdownMenuItem asChild className="gap-3 py-2">
+              <Link href="/settings/account" className="cursor-pointer">
+                <Who user={user} />
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {ACCOUNT_LINKS.map(({ href, icon: Icon, label }) => (
+              <DropdownMenuItem key={href} asChild>
+                <Link href={href} className="cursor-pointer">
+                  <Icon className="size-4" />
+                  {nav(`label.${label}`)}
+                </Link>
+              </DropdownMenuItem>
+            ))}
+          </>
+        ) : (
+          <DropdownMenuLabel className="flex items-center gap-3 py-2">
+            <Who user={user} />
+          </DropdownMenuLabel>
+        )}
         <DropdownMenuSeparator />
         {[
           ...EXTERNAL_LINKS.filter(({ href }) =>
@@ -139,7 +142,7 @@ export function UserMenu({ user }: { user: PublicUser }) {
             </a>
           </DropdownMenuItem>
         ))}
-        {user.isInstanceAdmin && (
+        {settings && user.isInstanceAdmin && (
           <DropdownMenuItem asChild>
             <Link
               href="/settings/platform?view=about"
@@ -164,5 +167,26 @@ export function UserMenu({ user }: { user: PublicUser }) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function Who({ user }: { user: PublicUser }) {
+  return (
+    <>
+      <UserAvatar
+        name={user.name}
+        username={user.username}
+        avatarUrl={user.avatarUrl}
+        size="xl"
+      />
+      <div className="flex min-w-0 flex-col">
+        <span className="truncate text-sm font-medium text-foreground">
+          {user.name || user.username}
+        </span>
+        <span className="truncate text-xs font-normal text-muted-foreground">
+          @{user.username}
+        </span>
+      </div>
+    </>
   );
 }

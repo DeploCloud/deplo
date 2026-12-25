@@ -22,6 +22,8 @@ export interface NavItem {
     | { kind: "app"; logo: string | null }
     | { kind: "database"; logo: string | null; type: DatabaseType };
   back?: boolean;
+  // A page of the instance area: its address never takes the team.
+  outsideTeam?: boolean;
   // Opens a sidebar of its own, so it carries a chevron.
   submenu?: boolean;
   requires?: string;

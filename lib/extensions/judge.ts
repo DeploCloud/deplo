@@ -174,8 +174,6 @@ export async function openRun(input: {
   const userId = input.userId ?? null;
   if ((input.trigger === "ui") !== (userId !== null))
     throw new Error("Only a click runs for a person.");
-  if (input.trigger === "ui" && input.teamId === null)
-    throw new Error("A click happens in a team.");
   if (input.installationId === null && input.trigger !== "install")
     throw new Error("Only Deplo runs with no installation.");
   const id = newId("extrun");
@@ -295,6 +293,13 @@ const actionOf = (
   return entry === null ? null : readAction(entry);
 };
 
+const reachesInstance = (
+  manifest: Partial<Manifest>,
+  action: ActionPermission | null,
+): boolean =>
+  manifest.user_permissions?.find((u) => u.name === action?.permission)
+    ?.reach === "instance";
+
 /** Judges the click itself, before the worker runs: filter 3 on the function, logged under its name. Answers who clicked, as the function is told. */
 export async function judgeClick(run: Run, input?: unknown): Promise<Caller> {
   const installation = await installationOf(run);
@@ -315,12 +320,14 @@ export async function judgeClick(run: Run, input?: unknown): Promise<Caller> {
       ? "only a person clicks a function"
       : installation?.status !== "active"
         ? "the installation is not active"
-        : await personOf(
-            run,
-            action,
-            run.teamId,
-            await staffClick(run, action, installation),
-          );
+        : run.teamId === null && !reachesInstance(manifest, action)
+          ? "the function needs a team"
+          : await personOf(
+              run,
+              action,
+              run.teamId,
+              await staffClick(run, action, installation),
+            );
   const reason =
     typeof person === "string"
       ? person

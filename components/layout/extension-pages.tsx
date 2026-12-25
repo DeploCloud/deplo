@@ -7,17 +7,34 @@ import type { ExtensionPages } from "@/lib/data/extension-pages";
 import type { NavItem, NavSection } from "./nav-config/nav-item";
 
 const Pages = React.createContext<ExtensionPages[]>([]);
+const InstancePages = React.createContext<ExtensionPages[]>([]);
+const BackHref = React.createContext<string | null>("/");
 
-/** The extension pages the active team's person may open, for the sidebar and the phone menu. */
+/** The extension pages this person may open, for the sidebar and the phone menu. */
 export function ExtensionPagesProvider({
   pages,
+  instancePages = [],
+  backHref = "/",
   children,
 }: {
+  // The menu of the extensions: the active team's pages, or the instance area's while in it.
   pages: ExtensionPages[];
+  // The instance area's, each an entry above the team's own menu.
+  instancePages?: ExtensionPages[];
+  // Where that menu's way back leads; null for a person in no team.
+  backHref?: string | null;
   children: React.ReactNode;
 }) {
-  return <Pages value={pages}>{children}</Pages>;
+  return (
+    <Pages value={pages}>
+      <InstancePages value={instancePages}>
+        <BackHref value={backHref}>{children}</BackHref>
+      </InstancePages>
+    </Pages>
+  );
 }
+
+export const useExtensionsBackHref = () => React.useContext(BackHref);
 
 // Drawn in the text colour like every other icon, whatever colour the package's file has.
 export function ExtensionIcon({
@@ -71,6 +88,24 @@ export function useExtensionNav(): NavItem[] {
         }));
       }),
     [pages],
+  );
+}
+
+/** One nav item per extension with pages in the instance area, landing on its first. */
+export function useInstanceNav(): NavItem[] {
+  const extensions = React.useContext(InstancePages);
+  return React.useMemo(
+    () =>
+      extensions.map((e): NavItem => ({
+        label: "extensions",
+        text: e.name,
+        href: e.pages[0].href,
+        icon: iconFor(e.iconUrl),
+        tooltip: "extensions",
+        submenu: true,
+        outsideTeam: true,
+      })),
+    [extensions],
   );
 }
 

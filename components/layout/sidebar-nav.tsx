@@ -188,6 +188,7 @@ export function SidebarNav({
                 <TooltipTrigger asChild>
                   <Link
                     href={item.href}
+                    outsideTeam={item.outsideTeam}
                     onClick={(e) => handleNavClick(item, e)}
                     aria-label={
                       deployingTip ? `${label}, ${deployingTip}` : label

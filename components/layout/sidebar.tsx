@@ -51,10 +51,13 @@ export function Sidebar({
   capabilities = [],
   isAdmin = false,
   hasSecondFactor = true,
+  search = true,
 }: {
   capabilities?: string[];
   isAdmin?: boolean;
   hasSecondFactor?: boolean;
+  // The palette searches the active team; the instance area has none.
+  search?: boolean;
 }) {
   const { menu } = sidebarMenuFor(useFlatPathname());
   const {
@@ -115,17 +118,19 @@ export function Sidebar({
           </Link>
         </div>
 
-        <div className="px-2 pb-1">
-          <Tooltip delayDuration={tipDelay}>
-            <TooltipTrigger asChild>
-              <SearchTrigger compact={rail} />
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {t("search")}
-              <PaletteKbd className="ml-1.5" />
-            </TooltipContent>
-          </Tooltip>
-        </div>
+        {search && (
+          <div className="px-2 pb-1">
+            <Tooltip delayDuration={tipDelay}>
+              <TooltipTrigger asChild>
+                <SearchTrigger compact={rail} />
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {t("search")}
+                <PaletteKbd className="ml-1.5" />
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
 
         <div
           ref={scrollRef}

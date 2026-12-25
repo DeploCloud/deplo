@@ -4,7 +4,10 @@ import { requireUser } from "@/lib/auth/current-user";
 import { getTeamIdentity, listMyTeams, mayCreateTeams } from "@/lib/data/teams";
 import { reachableCapabilities, isInstanceAdmin } from "@/lib/membership";
 import { getBreadcrumbGraph } from "@/lib/data/breadcrumb";
-import { listExtensionPages } from "@/lib/data/extension-pages";
+import {
+  listExtensionPages,
+  listInstancePages,
+} from "@/lib/data/extension-pages";
 import { configuresExtensions } from "@/lib/data/extension-packages";
 import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 import { takeoverBlocksDashboard } from "@/lib/data/takeover";
@@ -45,6 +48,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     breadcrumb,
     hasPasskey,
     extensionPages,
+    instancePages,
     configures,
     life,
     canCreateTeam,
@@ -57,6 +61,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       breadcrumb,
       hasPasskey,
       extensionPages,
+      instancePages,
       configures,
       life,
       canCreateTeam,
@@ -68,6 +73,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       getBreadcrumbGraph(),
       userHasPasskey(user.id),
       listExtensionPages(await getLocale()),
+      listInstancePages(await getLocale()),
       configuresExtensions(),
       activeTeamLifecycle(),
       mayCreateTeams(),
@@ -102,6 +108,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
         isAdmin={isAdmin}
         hasPasskey={hasPasskey}
         extensionPages={extensionPages}
+        instancePages={instancePages}
         banner={
           <>
             <TeamStateBanner suspended={life.suspended} payUrl={life.payUrl} />

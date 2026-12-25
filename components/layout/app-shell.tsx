@@ -32,6 +32,7 @@ export function AppShell({
   isAdmin,
   hasPasskey = false,
   extensionPages = [],
+  instancePages = [],
   banner,
   children,
 }: {
@@ -44,12 +45,17 @@ export function AppShell({
   // A passkey that works here already counts as a second factor (ADR-0024).
   hasPasskey?: boolean;
   extensionPages?: ExtensionPages[];
+  // Pages outside every team, for the provider's own people.
+  instancePages?: ExtensionPages[];
   // Shown between the top bar and the page, e.g. while a Deplo move pauses changes.
   banner?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <ExtensionPagesProvider pages={extensionPages}>
+    <ExtensionPagesProvider
+      pages={extensionPages}
+      instancePages={instancePages}
+    >
       <SidebarProvider>
         <LogsDisplayVars />
         <WarmTabs />

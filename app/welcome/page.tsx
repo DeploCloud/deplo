@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
+import { instanceHome } from "@/lib/data/extension-pages";
 import { isInstanceAdmin } from "@/lib/membership";
 import { listMyTeams, mayCreateTeams } from "@/lib/data/teams";
 import { myClosingTeams } from "@/lib/data/team-lifecycle/closure";
@@ -18,7 +19,7 @@ export async function generateMetadata() {
 export default async function WelcomePage() {
   const user = await requireUser();
   const teams = await listMyTeams();
-  if (teams.length > 0) redirect("/");
+  if (teams.length > 0 || (await instanceHome())) redirect("/");
   // Before mayCreateTeams: an admin without 2FA counts as none, and needs the way to turn it on.
   const staffLock = await staffLockScreen(user.id);
   if (staffLock) return staffLock;

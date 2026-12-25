@@ -87,7 +87,7 @@ test("app/ is route groups plus a fixed set of flat routes", () => {
   assert.deepEqual(
     extra,
     [],
-    "put the route in a group: (dashboard), (focus), (auth), (legacy) or (scripts)",
+    "put the route in a group: (dashboard), (focus), (instance), (auth), (legacy) or (scripts)",
   );
 });
 

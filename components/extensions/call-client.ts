@@ -8,15 +8,15 @@ export interface Token {
   expiresAt: number;
 }
 
-/** A fresh Extension Context Token for the team in the address, or null when Deplo gives none. */
+/** A fresh Extension Context Token for the team in the address, or for the instance area when it names none; null when Deplo gives none. */
 export async function fetchToken(
   installationId: string,
 ): Promise<Token | null> {
   const slug = teamSlugFromPath(location.pathname);
-  const res = await fetch(`/api/extensions/${installationId}/token`, {
-    method: "POST",
-    headers: slug ? { [TEAM_HEADER]: slug } : {},
-  }).catch(() => null);
+  const res = await fetch(
+    `/api/extensions/${installationId}/token${slug ? "" : "?area=instance"}`,
+    { method: "POST", headers: slug ? { [TEAM_HEADER]: slug } : {} },
+  ).catch(() => null);
   return res?.ok ? ((await res.json()) as Token) : null;
 }
 

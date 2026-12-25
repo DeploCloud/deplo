@@ -23,6 +23,7 @@ import {
   executeOwn,
   isSuperficial,
   judge,
+  judgeClick,
   judgeOrphanStorageDrop,
   judgeStorageDrop,
   judgeStorageSchema,
@@ -492,5 +493,35 @@ test("a standard Deplo refuses an instance action", async () => {
   assert.deepEqual(
     [row.decision, row.reason],
     ["deny", "the extension is not for this Deplo's profile"],
+  );
+});
+
+test("a click without a team refuses a function of reach team", async () => {
+  await db
+    .update(extensionInstallations)
+    .set({
+      manifest: {
+        ...manifest,
+        user_permissions: [
+          { name: "ext.uptime.invoice", label: "Invoice", reach: "team" },
+        ],
+        actions: { ...manifest.actions, look: "view" },
+      },
+    })
+    .where(eq(extensionInstallations.id, INSTALL));
+  // USER_1 may click each of them in the team.
+  for (const fn of ["redeploy", "invoice", "look"]) {
+    const run = await openRun({
+      installationId: INSTALL,
+      trigger: "ui",
+      teamId: null,
+      mainAction: fn,
+      userId: USER_1,
+    });
+    await assert.rejects(judgeClick(run), forbidden, fn);
+  }
+  assert.deepEqual(
+    (await decisions()).map((d) => [d.decision, d.reason, d.teamId]),
+    Array(3).fill(["deny", "the function needs a team", null]),
   );
 });

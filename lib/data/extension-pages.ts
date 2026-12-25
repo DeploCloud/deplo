@@ -11,6 +11,7 @@ import { currentSessionId, getCurrentUser } from "../auth/current-user";
 import { staffNeedsTwoFactor } from "../auth/staff-two-factor";
 import { getDb } from "../db/client";
 import { memberships } from "../db/schema/control-plane/access-control";
+import { users } from "../db/schema/control-plane/identity";
 import { extensionInstallations } from "../db/schema/control-plane/extensions";
 import { workerHealth, type WorkerHealth } from "../extensions/breaker";
 import {
@@ -22,6 +23,7 @@ import { extensionMessages, pageText } from "../extensions/locales";
 import {
   functionPermissionProblem,
   type FunctionPerson,
+  profileInstallation,
 } from "../extensions/judge";
 import type { Toast } from "../extensions/host/executor-own";
 import { runWorker } from "../extensions/worker-run";
@@ -37,6 +39,7 @@ import {
 } from "../membership";
 import { cache } from "../request-cache";
 import { experimentalFeaturesOn } from "./experimental-features/settings";
+import { isHostingProfile } from "./hosting/profile";
 import { ensureTeamRoles } from "./roles/builtin-roles";
 
 type Row = typeof extensionInstallations.$inferSelect;
@@ -44,7 +47,7 @@ type Row = typeof extensionInstallations.$inferSelect;
 export interface ExtensionPageLink {
   path: string;
   title: string;
-  // Flat, under the team: /extensions/<slug> for the page at "/".
+  // Flat, /extensions/<slug> for the page at "/": under the team, or as it is in the instance area.
   href: string;
 }
 
@@ -64,11 +67,26 @@ export interface ExtensionPageView extends ExtensionPages {
   isAdmin: boolean;
 }
 
+/** Where a page lives: in a team, or outside every one of them. */
+export type PageArea = "team" | "instance";
+
 const manifestOf = (row: Row) => row.manifest as Manifest;
+const pagesIn = (row: Row, area: PageArea) =>
+  (manifestOf(row).ui?.pages ?? []).filter((p) => (p.area ?? "team") === area);
 export const uiBase = (installationId: string) =>
   `/api/extensions/${installationId}/ui`;
 const pageHref = (slug: string, path: string) =>
   `/extensions/${slug}${path === "/" ? "" : path}`;
+
+const activeInstallations = cache(async (): Promise<Row[]> =>
+  (await experimentalFeaturesOn())
+    ? getDb()
+        .select()
+        .from(extensionInstallations)
+        .where(eq(extensionInstallations.status, "active"))
+        .orderBy(extensionInstallations.slug)
+    : [],
+);
 
 /** The active installations, and the person who looks, as filter 3 reads them; null when nobody may see one. */
 export const extensionViewer = cache(
@@ -100,11 +118,7 @@ export const extensionViewer = cache(
       instanceAdmin: await storedInstanceAdmin(user.id),
       needsTwoFactor: await staffNeedsTwoFactor(user.id),
     };
-    const rows = await getDb()
-      .select()
-      .from(extensionInstallations)
-      .where(eq(extensionInstallations.status, "active"))
-      .orderBy(extensionInstallations.slug);
+    const rows = await activeInstallations();
     return { userId: user.id, teamId, person, rows };
   },
 );
@@ -123,13 +137,50 @@ const clickableInstallations = cache(async (): Promise<Row[]> => {
 });
 
 const visibleInstallations = async (): Promise<Row[]> =>
-  (await clickableInstallations()).filter(
-    (r) => !!manifestOf(r).ui?.pages?.length,
+  (await clickableInstallations()).filter((r) => pagesIn(r, "team").length > 0);
+
+// Asks for no team: whoever holds one of the extension's own `instance` permissions, or the instance admin.
+const instanceInstallations = cache(async (): Promise<Row[]> => {
+  const rows = (await activeInstallations()).filter(
+    (r) => pagesIn(r, "instance").length > 0,
   );
+  const user = rows.length ? await getCurrentUser() : null;
+  if (!user) return [];
+  if (await storedInstanceAdmin(user.id)) return rows;
+  const held = await userInstanceGrants(user.id);
+  return rows.filter((r) =>
+    manifestOf(r).user_permissions?.some(
+      (p) =>
+        p.reach === "instance" &&
+        p.name.startsWith(`ext.${r.slug}.`) &&
+        held.includes(p.name),
+    ),
+  );
+});
+
+/** What a person settles before the instance area opens to them: no team's gates run there. */
+export const instanceAreaLock = cache(
+  async (userId: string): Promise<"password" | "twoFactor" | null> => {
+    const [row] = await getDb()
+      .select({ mustChangePassword: users.mustChangePassword })
+      .from(users)
+      .where(eq(users.id, userId));
+    if (row?.mustChangePassword) return "password";
+    return (await staffNeedsTwoFactor(userId)) ? "twoFactor" : null;
+  },
+);
+
+const openInstanceInstallations = async (): Promise<Row[]> => {
+  const user = await getCurrentUser();
+  return user && !(await instanceAreaLock(user.id))
+    ? instanceInstallations()
+    : [];
+};
 
 export function pagesOf(
   row: Row,
   messages: Record<string, string>,
+  area: PageArea = "team",
 ): ExtensionPages {
   const m = manifestOf(row);
   return {
@@ -137,7 +188,7 @@ export function pagesOf(
     slug: row.slug,
     name: messages.name ?? m.name,
     iconUrl: m.ui?.icon ? assetUrl(row.id, m.version, m.ui.icon) : null,
-    pages: (m.ui?.pages ?? []).map((p) => ({
+    pages: pagesIn(row, area).map((p) => ({
       path: p.path,
       title: pageText(messages, p),
       href: pageHref(row.slug, p.path),
@@ -156,16 +207,51 @@ export async function listExtensionPages(
   );
 }
 
+/** The pages of the instance area this person may open, in `lang`: the entries above the team's own. */
+export async function listInstancePages(
+  lang: string,
+): Promise<ExtensionPages[]> {
+  return Promise.all(
+    (await instanceInstallations()).map(async (row) =>
+      pagesOf(row, await extensionMessages(row.id, lang), "instance"),
+    ),
+  );
+}
+
+/** Where a hosting Deplo's staff land: the first instance page of the profile's extension, or null for everyone else. */
+export async function instanceHome(): Promise<string | null> {
+  if (!(await isHostingProfile())) return null;
+  for (const row of await instanceInstallations())
+    if (await profileInstallation(row))
+      return pageHref(row.slug, pagesIn(row, "instance")[0].path);
+  return null;
+}
+
 /** One page of an extension the person may open, with what its Shell needs; null when they may not. */
-export async function getExtensionPage(
+export const getExtensionPage = async (
+  slug: string,
+  path: string,
+  lang: string,
+) => pageView(await visibleInstallations(), "team", slug, path, lang);
+
+/** The same for a page of the instance area, with no team asked. */
+export const getInstancePage = async (
+  slug: string,
+  path: string,
+  lang: string,
+) => pageView(await openInstanceInstallations(), "instance", slug, path, lang);
+
+async function pageView(
+  rows: Row[],
+  area: PageArea,
   slug: string,
   path: string,
   lang: string,
 ): Promise<ExtensionPageView | null> {
-  const row = (await visibleInstallations()).find((r) => r.slug === slug);
+  const row = rows.find((r) => r.slug === slug);
   if (!row) return null;
   const messages = await extensionMessages(row.id, lang);
-  const pages = pagesOf(row, messages);
+  const pages = pagesOf(row, messages, area);
   const page = pages.pages.find((p) => p.path === path);
   if (!page) return null;
   const [health, isAdmin] = await Promise.all([
@@ -183,23 +269,26 @@ export async function getExtensionPage(
   };
 }
 
-/** A fresh Extension Context Token for an installation the person may open, in the active team. */
+/** A fresh Extension Context Token for an installation the person may open, in the active team or in none. */
 export async function issueContextToken(
   installationId: string,
+  area: PageArea = "team",
 ): Promise<{ token: string; expiresAt: number } | null> {
   const user = await getCurrentUser();
   const sessionId = await currentSessionId();
   if (!user || !sessionId) return null;
-  const row = (await clickableInstallations()).find(
-    (r) => r.id === installationId,
-  );
+  const rows =
+    area === "instance"
+      ? await openInstanceInstallations()
+      : await clickableInstallations();
+  const row = rows.find((r) => r.id === installationId);
   if (!row) return null;
   const { token, claims } = signContextToken({
     installationId,
     slug: row.slug,
     userId: user.id,
     sessionId,
-    teamId: await requireActiveTeamId(),
+    teamId: area === "instance" ? null : await requireActiveTeamId(),
   });
   return { token, expiresAt: claims.expiresAt };
 }

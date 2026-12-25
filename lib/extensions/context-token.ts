@@ -13,7 +13,8 @@ export interface ContextClaims {
   slug: string;
   userId: string;
   sessionId: string;
-  teamId: string;
+  // Null for a page of the instance area, which lives in no team.
+  teamId: string | null;
   // Milliseconds since the epoch.
   expiresAt: number;
   id: string;
@@ -55,7 +56,8 @@ export function verifyContextToken(
     const c = JSON.parse(
       Buffer.from(parts[1], "base64url").toString("utf8"),
     ) as ContextClaims;
-    const strings = [c.installationId, c.slug, c.userId, c.sessionId, c.teamId];
+    const strings = [c.installationId, c.slug, c.userId, c.sessionId];
+    if (c.teamId !== null) strings.push(c.teamId);
     if (
       !strings.every((s) => typeof s === "string" && s) ||
       typeof c.expiresAt !== "number" ||
