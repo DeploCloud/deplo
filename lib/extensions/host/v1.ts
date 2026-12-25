@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { AppStatus } from "../../types/app";
+import type { App, AppStatus } from "../../types/app";
 import type { Backup } from "../../types/backup";
 import type { DatabaseStatus } from "../../types/database";
 import type { DeploymentStatus } from "../../types/deployment";
@@ -166,6 +166,19 @@ export interface V1App {
   folderId: string | null;
   updatedAt: string;
 }
+
+export const v1App = (a: App): V1App => ({
+  id: a.id,
+  teamId: a.teamId,
+  slug: a.slug,
+  name: a.name,
+  status: v1AppStatus(a.status),
+  url: a.productionUrl,
+  projectId: a.projectId ?? null,
+  environmentId: a.environmentId ?? null,
+  folderId: a.folderId ?? null,
+  updatedAt: a.updatedAt,
+});
 
 export interface V1AppDetail extends V1App {
   latestDeployment: {

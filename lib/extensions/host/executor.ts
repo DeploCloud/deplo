@@ -81,7 +81,7 @@ import type {
   WriteInput,
 } from "@deplocloud/sdk/manifest";
 
-import type { App, DeploySource } from "../../types/app";
+import type { DeploySource } from "../../types/app";
 import type { BuildConfig } from "../../types/build";
 import type { Server } from "../../types/server";
 import type { Environment, Folder, Project } from "../../types/team";
@@ -90,13 +90,12 @@ import { DATABASE_WRITES, v1Database } from "./executor-database";
 import { TEAM_WRITES } from "./executor-team";
 import {
   notFound,
-  v1AppStatus,
+  v1App,
   v1Backup,
   v1DeploymentStatus,
   v1Domain,
   V1Error,
   type V1Activity,
-  type V1App,
   type V1AppDetail,
   type V1Backup,
   type V1Domain,
@@ -108,19 +107,6 @@ import {
   type V1Server,
   type V1Team,
 } from "./v1";
-
-const app = (a: App): V1App => ({
-  id: a.id,
-  teamId: a.teamId,
-  slug: a.slug,
-  name: a.name,
-  status: v1AppStatus(a.status),
-  url: a.productionUrl,
-  projectId: a.projectId ?? null,
-  environmentId: a.environmentId ?? null,
-  folderId: a.folderId ?? null,
-  updatedAt: a.updatedAt,
-});
 
 const server = (s: Server): V1Server => ({
   id: s.id,
@@ -190,14 +176,14 @@ interface Input {
 
 // A list returns every row of its team; the SDK Host merges the teams and pages.
 const READS: Record<V1Read, (i: Input, teamId: string) => Promise<unknown>> = {
-  "apps.list": async () => (await listApps()).map(app),
+  "apps.list": async () => (await listApps()).map(v1App),
   "apps.read": async ({ appId }): Promise<V1AppDetail> => {
     const found = await getAppById(appId!);
     if (!found) throw notFound("app");
     const s = await summarizeOne(found);
     const d = s.latestDeployment;
     return {
-      ...app(s),
+      ...v1App(s),
       latestDeployment: d && {
         id: d.id,
         status: v1DeploymentStatus(d.status),
@@ -385,7 +371,7 @@ const WRITES: WriteRunners<WriteAction> = {
       (i.source === "GITHUB" && i.repo?.trim()
         ? `https://github.com/${i.repo.trim()}`
         : undefined);
-    return app(
+    return v1App(
       await createApp({
         name: i.name,
         source: SOURCE[i.source],
