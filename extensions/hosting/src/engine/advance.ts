@@ -1,0 +1,192 @@
+import type { Budget } from "../shared/host";
+import { all, claim, one, settings, update } from "../shared/store";
+import {
+  type Job,
+  ok,
+  type Refusal,
+  type Result,
+  refuse,
+  type ServiceRow,
+} from "../shared/types";
+import { CLEANUP } from "./cleanup";
+import { CREATE } from "./create";
+import { findRoom } from "./room";
+import {
+  at,
+  explained,
+  fail,
+  keyOf,
+  logFault,
+  type Next,
+  NEXT_MINUTE,
+  problem,
+  Refused,
+  Run,
+  SLOW,
+  SOON,
+  type Steps,
+} from "./run";
+
+const JOBS: Record<Job, Steps> = {
+  create: CREATE,
+  cleanup: CLEANUP,
+  plan: {},
+  move: {},
+};
+
+const deadline = async () =>
+  at((await settings()).maxWaitMinutes * NEXT_MINUTE);
+
+const TOO_LATE = (last: string | null): Refusal =>
+  problem(
+    "unavailable",
+    "provider",
+    `Deplo did not finish the service in time.${last ? ` The last problem: ${last}` : ""}`,
+  );
+
+/** What a step's error does to its job: only a creation gives up, the others try again. */
+function stumble(run: Run, e: unknown): Next {
+  const { service: s } = run;
+  logFault(`${s.job} ${s.step ?? "start"}`, e);
+  if (!(e instanceof Refused)) return SOON;
+  const why = explained(e);
+  if (s.job === "create" && !e.unclear)
+    return fail(run, { ...why, message: `Deplo refused: ${why.message}` });
+  // A cleanup keeps saying why the creation failed.
+  if (s.job !== "cleanup")
+    run.set({
+      error_code: why.code,
+      error_message: why.message,
+      error_owner: why.owner,
+    });
+  return s.job === "create" ? SOON : NEXT_MINUTE;
+}
+
+async function step(run: Run): Promise<Next> {
+  const { service: s } = run;
+  const steps = JOBS[s.job!];
+  const name = s.step ?? Object.keys(steps)[0];
+  if (s.job === "create") {
+    s.deadline_at ??= await deadline();
+    run.set({ deadline_at: s.deadline_at });
+    const late = Date.now() >= Date.parse(s.deadline_at);
+    // An App that is up is a service, however long it took to be seen.
+    if (late && name !== "wait" && name !== "done")
+      return fail(run, TOO_LATE(s.error_message));
+  }
+  return steps[name](run);
+}
+
+/** What a step costs at most, give or take: a run has 100 calls, and whoever starts it needs some. */
+const CALLS_EACH = 6;
+
+/** Works on one service while there is time, and calls. */
+export async function work(
+  service: ServiceRow,
+  budget: Budget,
+  calls = 72,
+): Promise<{ service: ServiceRow; spent: number }> {
+  if (!service.job || !budget.has(SLOW)) return { service, spent: 0 };
+  const key = keyOf(service);
+  const token = await claim("services", key);
+  const row = await one("services", key);
+  if (!token || !row) return { service: row ?? service, spent: 2 };
+  const customer = await one("customers", { id: row.customer_id });
+  if (!customer) throw new Error("A service without its customer.");
+  const run = new Run(row, customer, token);
+  let spent = 4;
+  let wait = 0;
+  while (row.job && spent < calls && budget.has(SLOW)) {
+    spent += CALLS_EACH;
+    const { job } = row;
+    let next: Next;
+    try {
+      next = await step(run);
+    } catch (e) {
+      next = stumble(run, e);
+    }
+    if (typeof next === "number") {
+      wait = next;
+      break;
+    }
+    run.set({ step: next });
+    // Once it takes things away, a run that dies must not leave a creation that goes on.
+    if (row.job && row.job !== job) await run.save();
+  }
+  await run.end({ next_run_at: at(wait) });
+  return { service: row, spent };
+}
+
+/** As many steps of its job as fit in the time left; safe to call at any time. */
+export const advance = async (
+  service: ServiceRow,
+  budget: Budget,
+): Promise<ServiceRow> => (await work(service, budget)).service;
+
+/** The App of a service changed: its job goes on at the next run. */
+export async function wake(appId: string): Promise<void> {
+  await update(
+    "services",
+    { app_id: appId, job: { ne: null } },
+    { next_run_at: at() },
+  );
+}
+
+/** A long job leaves some of the run to the others. */
+const SHARE = 40;
+
+export async function runAdvance(budget: Budget): Promise<void> {
+  const now = at();
+  const due = await all(
+    "services",
+    { job: { ne: null }, next_run_at: { lte: now }, lease_until: { lt: now } },
+    { orderBy: [{ column: "next_run_at" }], limit: 20 },
+  );
+  let left = 80;
+  for (const s of due) {
+    if (left < 10 || !budget.has(SLOW)) return;
+    const share = due.length > 1 ? Math.min(left, SHARE) : left;
+    try {
+      left -= (await work(s, budget, share)).spent;
+    } catch (e) {
+      logFault("advance", e);
+      left -= share;
+    }
+  }
+}
+
+/** Creates a failed service again: staff ask it, and so does a repeated order. */
+export async function retry(service: ServiceRow): Promise<Result<ServiceRow>> {
+  const row = await one("services", keyOf(service));
+  if (row?.state !== "failed")
+    return refuse(
+      "not_in_this_state",
+      "provider",
+      "Only a service whose creation failed can be created again.",
+    );
+  const customer = await one("customers", { id: row.customer_id });
+  const room = await findRoom(
+    row.integration_id,
+    customer,
+    row,
+    row.template_slug
+      ? { slug: row.template_slug, variant: row.variant_slug }
+      : null,
+  );
+  if (!room.ok) return room;
+  const again: Partial<ServiceRow> = {
+    state: "provisioning",
+    job: "create",
+    step: null,
+    job_json: JSON.stringify({ attempt: at() }),
+    deadline_at: await deadline(),
+    next_run_at: at(),
+    server_id: room.value.serverId,
+    error_code: null,
+    error_message: null,
+    error_owner: null,
+  };
+  // Of two that ask at once, one starts it; the other finds it started.
+  await update("services", { ...keyOf(row), state: "failed" }, again);
+  return ok((await one("services", keyOf(row)))!);
+}

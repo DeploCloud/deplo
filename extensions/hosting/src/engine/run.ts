@@ -1,0 +1,282 @@
+import type { InstanceTeam, InstanceUser } from "@deplocloud/sdk/manifest";
+import {
+  type Action,
+  attempt,
+  codeOf,
+  type Input,
+  type Output,
+} from "../shared/host";
+import { all, release, update } from "../shared/store";
+import type {
+  CustomerRow,
+  Job,
+  LifecycleOp,
+  Mode,
+  Owner,
+  Refusal,
+  ServiceRow,
+} from "../shared/types";
+
+export const EPOCH = "1970-01-01T00:00:00.000Z";
+/** A lease lasts this long: past it, whatever a dead run had started has ended. */
+const IN_FLIGHT_MS = 60_000;
+export const SOON = 30_000;
+export const NEXT_MINUTE = 60_000;
+/** What a slow action needs before it starts. */
+export const SLOW = 6_000;
+
+export const at = (ms = 0) => new Date(Date.now() + ms).toISOString();
+export const keyOf = ({ integration_id, order_id }: ServiceRow) => ({
+  integration_id,
+  order_id,
+});
+export const mayBeInFlight = (since: string) =>
+  Date.now() - Date.parse(since) < IN_FLIGHT_MS;
+
+/** Deplo said no to an action. A failed storage call is never one: nothing is decided on it. */
+export class Refused extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+  /** The work may be done or not: only reading says it. Any other code is Deplo's own no. */
+  get unclear(): boolean {
+    return ["UNAVAILABLE", "TIMEOUT", "RATE_LIMITED", "INTERNAL"].includes(
+      this.code,
+    );
+  }
+}
+
+export async function act<A extends Action>(
+  action: A,
+  input: Input<A>,
+): Promise<Output<A>> {
+  const done = await attempt(action, input);
+  if (done.code !== undefined) throw new Refused(done.code, done.message);
+  return done.value as Output<A>;
+}
+
+/** The same, null when the thing is gone. */
+export const actOrGone = <A extends Action>(
+  action: A,
+  input: Input<A>,
+): Promise<Output<A> | null> =>
+  act(action, input).catch((e: unknown) => {
+    if (e instanceof Refused && e.code === "NOT_FOUND") return null;
+    throw e;
+  });
+
+/** Null only when Deplo answered that there is no such team. */
+export const readTeam = async (teamId: string): Promise<InstanceTeam | null> =>
+  (await actOrGone("instance.teams.read", { teamId }))?.[0] ?? null;
+
+/** What `job_json` holds: what a dead run must leave to the next one. */
+export interface JobData {
+  /** When this creation, or move, began: the cause of its callbacks. */
+  attempt?: string;
+  /** Its team already holds room on the server for other Apps. */
+  counted?: boolean;
+  /** The App opens ports, so its address is the team's. */
+  ports?: boolean;
+  /** When a Managed service asked for its team. */
+  teamAt?: string;
+  /** The Apps of the team that no service names, before it asked for its own. */
+  apps?: string[];
+  domain?: "asked" | "added";
+  deployment?: string;
+  /** Addresses Deplo refused to give. */
+  refused?: string[];
+  /** The plan to go back to. */
+  before?: Partial<ServiceRow>;
+  from?: string;
+  to?: string;
+  /** What a move takes on the new server until the App is there. */
+  need?: { cpu: number; memory: number; disk: number };
+  /** Why a move goes back. */
+  why?: Refusal;
+  /** A lifecycle change that is written and not yet done. */
+  op?: {
+    op: LifecycleOp;
+    by: "billing" | "staff";
+    at: string;
+    payUrl?: string | null;
+  };
+}
+export const dataOf = (s: Pick<ServiceRow, "job_json">): JobData =>
+  JSON.parse(s.job_json ?? "{}");
+
+/** One service while its lease is ours. `set` is written by the next `save`, or at the end. */
+export class Run {
+  readonly data: JobData;
+  user?: InstanceUser | null;
+  private waiting: Partial<ServiceRow> = {};
+
+  constructor(
+    readonly service: ServiceRow,
+    readonly customer: CustomerRow,
+    private readonly token: string,
+  ) {
+    this.data = dataOf(service);
+  }
+
+  set(patch: Partial<ServiceRow>): void {
+    Object.assign(this.service, patch);
+    Object.assign(this.waiting, patch);
+  }
+
+  private written(patch: Partial<ServiceRow>): Partial<ServiceRow> {
+    this.set({
+      ...patch,
+      job_json: Object.keys(this.data).length
+        ? JSON.stringify(this.data)
+        : null,
+    });
+    const { waiting } = this;
+    this.waiting = {};
+    return waiting;
+  }
+
+  /** Before an action, and right after one that gives an id. */
+  async save(patch: Partial<ServiceRow> = {}): Promise<void> {
+    const count = await update(
+      "services",
+      { ...keyOf(this.service), lease_token: this.token },
+      this.written(patch),
+    );
+    if (count !== 1) throw new Error("The lease is somebody else's.");
+  }
+
+  async saveCustomer(patch: Partial<CustomerRow>): Promise<void> {
+    await update("customers", { id: this.customer.id }, patch);
+    Object.assign(this.customer, patch);
+  }
+
+  async end(patch: Partial<ServiceRow> = {}): Promise<void> {
+    await release(
+      "services",
+      keyOf(this.service),
+      this.token,
+      this.written(patch),
+    );
+    this.set({ lease_token: null, lease_until: EPOCH });
+  }
+
+  /** The job is over; with an error, it did not end as asked. */
+  over(error: Refusal | null = null): null {
+    const { op } = this.data;
+    for (const k of Object.keys(this.data))
+      delete this.data[k as keyof JobData];
+    if (op) this.data.op = op;
+    this.set({ job: null, step: null, deadline_at: null, ...errorOf(error) });
+    return null;
+  }
+}
+
+export const errorOf = (e: Refusal | null) => ({
+  error_code: e?.code ?? null,
+  error_message: e?.message ?? null,
+  error_owner: e?.owner ?? null,
+});
+export const problem = (
+  code: Refusal["code"],
+  owner: Owner,
+  message: string,
+): Refusal => ({ code, owner, message });
+export const explained = (e: Refused): Refusal =>
+  e.code === "UNAVAILABLE"
+    ? problem("server_unreachable", "provider", e.message)
+    : problem("unavailable", e.unclear ? "deplo" : "provider", e.message);
+
+/** The next step, how long to wait before this one runs again, or null when the job is over. */
+export type Next = string | number | null;
+export type Steps = Record<string, (run: Run) => Promise<Next>>;
+
+/** A creation that cannot go on: what it made is taken away, then the service is failed. */
+export function fail(run: Run, error: Refusal): Next {
+  run.set({ job: "cleanup" satisfies Job, ...errorOf(error) });
+  return "app";
+}
+
+/** At most 100 characters, as Deplo takes them, and never half of one. */
+export const shortName = (name: string, max = 100) =>
+  name
+    .slice(0, max)
+    .replace(/[\uD800-\uDBFF]$/, "")
+    .trim();
+export const teamName = (customerName: string, mode: Mode) =>
+  mode === "app"
+    ? `${shortName(customerName, 95)} apps`
+    : shortName(customerName);
+
+/** Nothing sold is no limit. */
+export const resourcesOf = (s: ServiceRow) => ({
+  ...(s.cpu_millis ? { cpuMilli: s.cpu_millis } : {}),
+  ...(s.memory_mb ? { memoryMb: s.memory_mb } : {}),
+});
+
+/** Whether a service still takes its part of the team's quota. */
+export const holdsPlan = (s: ServiceRow) =>
+  s.state !== "failed" && s.state !== "deleted" && s.job !== "cleanup";
+
+/** The other services with a part in the quota of a team of single Apps. */
+export const othersIn = async (teamId: string, s: ServiceRow) =>
+  (await all("services", { team_id: teamId })).filter(
+    (o) => o.id !== s.id && holdsPlan(o),
+  );
+
+export async function writeQuota(teamId: string, sold: ServiceRow[]) {
+  const sum = (
+    limit:
+      | "cpu_millis"
+      | "memory_mb"
+      | "processes"
+      | "disk_gb"
+      | "bandwidth_mbit"
+      | "apps"
+      | "databases"
+      | "backup_gb",
+  ) => {
+    const values = sold.map((s) => s[limit]).filter((v) => v !== null);
+    return values.length ? values.reduce((a, b) => a + b, 0) : null;
+  };
+  const newest = [...sold]
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .find((s) => s.upgrade_url);
+  await act("teams.quota", {
+    teamId,
+    // Zero of what Deplo sells by the unit is not sold; zero Apps is a limit.
+    quota: {
+      cpuMillis: sum("cpu_millis") || null,
+      memoryMb: sum("memory_mb") || null,
+      pids: sum("processes") || null,
+      diskGb: sum("disk_gb") || null,
+      bandwidthMbit: sum("bandwidth_mbit") || null,
+      backupGb: sum("backup_gb") || null,
+      maxApps: sum("apps"),
+      maxDatabases: sum("databases"),
+      upgradeUrl: newest?.upgrade_url ?? null,
+    },
+  });
+}
+
+/**
+ * A team of single Apps stops with its last one, and stays so when that closure is cancelled (design §6.3):
+ * it starts again for a service that must run. False when staff stopped it whole, which only staff undo.
+ */
+export async function openTeam(team: InstanceTeam): Promise<boolean> {
+  if (!team.suspendedAt) return true;
+  if (team.apps?.some((a) => !a.suspendedAt)) return false;
+  if (team.closesAt) await act("teams.cancel_close", { teamId: team.id });
+  await act("teams.reactivate", { teamId: team.id });
+  return true;
+}
+export const TEAM_STOPPED = problem(
+  "unavailable",
+  "provider",
+  "Deplo has the customer's whole team suspended. Reactivate the team there, then try again.",
+);
+
+export const logFault = (where: string, e: unknown) =>
+  console.error(`${where}: ${e instanceof Refused ? e.code : codeOf(e)}`);
