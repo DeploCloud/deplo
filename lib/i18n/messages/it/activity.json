@@ -16,6 +16,8 @@
     "extensionDataDeleted": "Eliminati i dati dell'estensione {name}",
     "extensionUpdated": "Ha aggiornato l'estensione {name} dalla {from} alla {version}",
     "extensionUpdatedAdding": "Ha aggiornato l'estensione {name} dalla {from} alla {version}. Ora può usare anche: {permissions}",
+    "extensionUploadReplaced": "Ha sostituito l'estensione caricata {old} {from} con {name} {version}, inclusa in {brand}. Impostazioni e permessi ripartono da zero.",
+    "extensionSignerReplaced": "Ha sostituito l'estensione {name} {from} con la {version}, inclusa in {brand}: {brand} non accetta la firma della {from}.",
     "extensionNotSetUp": "L'estensione Hosting inclusa in {brand} non si è potuta configurare: {error}",
     "extensionSettingsChanged": "Modificate le impostazioni dell'estensione {name}",
     "networkLogDays": "Impostati i log di rete: connessioni per {connections, plural, one {# giorno} other {# giorni}} e visite per {access, plural, one {# giorno} other {# giorni}}",

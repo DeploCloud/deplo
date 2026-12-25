@@ -16,6 +16,8 @@
     "extensionDataDeleted": "Deleted the data of the {name} extension",
     "extensionUpdated": "Updated the {name} extension from {from} to {version}",
     "extensionUpdatedAdding": "Updated the {name} extension from {from} to {version}. It can now also use: {permissions}",
+    "extensionUploadReplaced": "Replaced the uploaded {old} extension {from} with {name} {version}, which comes with {brand}. Its settings and permissions start over.",
+    "extensionSignerReplaced": "Replaced the {name} extension {from} with {version}, which comes with {brand}: {brand} does not accept the signature of {from}.",
     "extensionNotSetUp": "The hosting extension that comes with {brand} could not be set up: {error}",
     "extensionSettingsChanged": "Changed the settings of the {name} extension",
     "networkLogDays": "Set network logs to keep connections for {connections, plural, one {# day} other {# days}} and visits for {access, plural, one {# day} other {# days}}",

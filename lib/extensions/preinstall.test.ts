@@ -561,3 +561,57 @@ test("an uninstalled upload leaves the profile's extension no setting either", a
   assert.equal(await boot(), "installed");
   await nothingOfTheUpload();
 });
+
+for (const version of ["1.0.0", "99.0.0"])
+  test(`an upload in version ${version} gives way to the image's 1.0.0, and the Activity says so`, async () => {
+    await uploaded(version);
+    ship(pkg("1.0.0", signed));
+    assert.equal(await boot(), "updated");
+    const [row, ...others] = await rows();
+    assert.equal(others.length, 0);
+    assert.deepEqual([row.version, row.origin], ["1.0.0", "profile"]);
+    assert.match(worker(row.id), /1\.0\.0/);
+    assert.deepEqual((await said()).at(-1), [
+      "instance.extensionUploadReplaced",
+      `Replaced the uploaded Copy extension ${version} with Hosting 1.0.0, which comes with Deplo. Its settings and permissions start over.`,
+    ]);
+    assert.equal(await boot(), "current");
+  });
+
+test("a higher version signed with a key no longer valid gives way to the release, settings kept", async () => {
+  __setSigningForTest({ productionKey: production.pem, devBuild: true });
+  ship(pkg("1.1.0"), development.privateKey);
+  writeFileSync(join(image, "hosting.dev.pem"), development.pem);
+  assert.equal(await boot(), "installed");
+  const [{ id }] = await rows();
+  await asAdmin(() => setExtensionSettings(id, [{ name: "note", value: "x" }]));
+  // Still trusted: a lower image leaves it alone.
+  ship(pkg("1.0.0"), development.privateKey);
+  assert.equal(await boot(), "current");
+
+  __setSigningForTest({ productionKey: production.pem, devBuild: false });
+  ship(pkg("1.0.0"));
+  assert.equal(await boot(), "updated");
+  const [row] = await rows();
+  assert.deepEqual(
+    [row.id, row.version, row.signedBy],
+    [id, "1.0.0", "production"],
+  );
+  assert.match(worker(id), /1\.0\.0/);
+  assert.equal((await db.select().from(extensionSettings)).length, 1);
+  assert.deepEqual((await said()).at(-1), [
+    "instance.extensionSignerReplaced",
+    "Replaced the Hosting extension 1.1.0 with 1.0.0, which comes with Deplo: Deplo does not accept the signature of 1.1.0.",
+  ]);
+});
+
+test("a release that would drop what the untrusted version keeps leaves it, and the Activity says why", async () => {
+  await uploaded("99.0.0");
+  await db.execute(sql`alter table ext_hosting.customers add column more text`);
+  ship(pkg("1.0.0", signed));
+  assert.equal(await boot(), "failed");
+  const [row] = await rows();
+  assert.deepEqual([row.version, row.origin], ["99.0.0", "upload"]);
+  assert.equal((await db.select().from(extensionSettings)).length, 1);
+  assert.equal((await said()).at(-1)?.[0], "instance.extensionNotSetUp");
+});

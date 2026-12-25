@@ -5,6 +5,7 @@ import { mkdir, rm } from "node:fs/promises";
 import {
   type DbSchema,
   type Manifest,
+  compareSemver,
   parseDbSchema,
 } from "@deplocloud/sdk/manifest";
 import type { CheckResult } from "@deplocloud/sdk/package";
@@ -23,7 +24,7 @@ import {
 import { diffManifests } from "../extensions/manifest-diff";
 import type { Signer } from "../extensions/signing-keys";
 import { waitForRuns } from "../extensions/worker-run";
-import { activityText } from "../i18n/activity-text";
+import { activityText, type ActivityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
 import {
@@ -252,19 +253,30 @@ export async function updateChecked(
     await unpackInto(installationDir(live.id), zip, checked.contents);
     return switched;
   });
-  // The same version again only puts its signer or its files right.
-  if (m.version === fromVersion) return row;
-  const more = by.origin === "profile" ? askedMore(installed, m) : [];
   const names = { name: m.name, from: fromVersion, version: m.version };
-  await recordActivity(
-    "instance",
-    more.length
-      ? activityText("instance.extensionUpdatedAdding", {
-          ...names,
-          permissions: more.join(", "),
-        })
-      : activityText("instance.extensionUpdated", names),
-    by.actor,
-  );
+  const said = (text: ActivityText) =>
+    recordActivity("instance", text, by.actor);
+  if (live.origin !== by.origin)
+    await said(
+      activityText("instance.extensionUploadReplaced", {
+        ...names,
+        old: installed.name,
+      }),
+    );
+  // Only the boot goes back a version, from one whose signature this build no longer accepts.
+  else if (compareSemver(m.version, fromVersion) < 0)
+    await said(activityText("instance.extensionSignerReplaced", names));
+  // The same version again only puts its signer or its files right.
+  else if (m.version !== fromVersion) {
+    const more = by.origin === "profile" ? askedMore(installed, m) : [];
+    await said(
+      more.length
+        ? activityText("instance.extensionUpdatedAdding", {
+            ...names,
+            permissions: more.join(", "),
+          })
+        : activityText("instance.extensionUpdated", names),
+    );
+  }
   return row;
 }

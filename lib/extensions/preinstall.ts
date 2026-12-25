@@ -75,11 +75,11 @@ async function reconcile(dir: string): Promise<Outcome> {
     return "installed";
   }
   const newer = compareSemver(version, live.version);
-  if (newer < 0) return "current";
+  // Any other row gives way, whatever its version: every instance action is refused to it.
+  const trusted = live.origin === "profile" && trustedSigner(live.signedBy);
   if (
-    newer === 0 &&
-    trustedSigner(live.signedBy) &&
-    (await installationFilesPresent(live.id))
+    trusted &&
+    (newer < 0 || (newer === 0 && (await installationFilesPresent(live.id))))
   )
     return "current";
   await updateChecked(zip, checked, live.version, by);
