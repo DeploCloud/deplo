@@ -376,7 +376,7 @@
       "title": "Log de visitas",
       "description": "Cuánto tiempo conserva cada servidor quién visitó sus Apps."
     },
-    "info": "Un servidor conserva como máximo 1 GB de este log. Más allá, los días más antiguos se borran primero.",
+    "info": "Un servidor conserva como máximo 10 GB de este log. Más allá, los días más antiguos se borran primero.",
     "notApplied": "Aún sin cambiar en {servers}: cada uno lo toma la próxima vez que se conecte."
   },
   "history": {

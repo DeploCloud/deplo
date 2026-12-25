@@ -376,7 +376,7 @@
       "title": "Besuchs-Log",
       "description": "Wie lange jeder Server behält, wer seine Apps besucht hat."
     },
-    "info": "Ein Server behält höchstens 1 GB dieses Logs. Darüber hinaus gehen die ältesten Tage zuerst.",
+    "info": "Ein Server behält höchstens 10 GB dieses Logs. Darüber hinaus gehen die ältesten Tage zuerst.",
     "notApplied": "Auf {servers} noch nicht geändert: Jeder übernimmt es, sobald er sich wieder verbindet."
   },
   "history": {

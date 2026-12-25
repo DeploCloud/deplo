@@ -31,6 +31,8 @@ import { sendTeamSmtp } from "./smtp";
 import { serversRefusedForSharedUserIds } from "./userns";
 
 const MAX_INT32 = 2 ** 31 - 1;
+// 10 GB for each log of each server: past it the oldest days go first.
+const LOG_MAX_MB = 10 * 1024;
 
 /** Every time a hosting server links: port 25 as staff left it, the host guarded, the logs on; the host check once. */
 export async function hostingLinkSetup(
@@ -95,9 +97,9 @@ async function sendServerLogs(
       connections: {
         enabled: connections,
         keepDays: days.connections,
-        maxMb: 0,
+        maxMb: LOG_MAX_MB,
       },
-      access: { enabled: access, keepDays: days.access, maxMb: 0 },
+      access: { enabled: access, keepDays: days.access, maxMb: LOG_MAX_MB },
     });
   });
 }

@@ -176,8 +176,8 @@ const reports = (serverId: string, capability: string) =>
     [serverId, capability],
   );
 const logDays = (connections: number, access: number) => ({
-  connections: { enabled: true, keepDays: connections, maxMb: 0 },
-  access: { enabled: true, keepDays: access, maxMb: 0 },
+  connections: { enabled: true, keepDays: connections, maxMb: 10240 },
+  access: { enabled: true, keepDays: access, maxMb: 10240 },
 });
 
 test("standard profile: link sends no host-guard rpc", async () => {
@@ -279,8 +279,8 @@ test("each link call follows its own capability", async () => {
   assert.deepEqual(rpcs(), ["applyHostFirewall", "applyServerLogs"]);
   assert.deepEqual(calls[0]!.arg, { blockSmtp: false, guardHost: true });
   assert.deepEqual(calls[1]!.arg, {
-    connections: { enabled: true, keepDays: 30, maxMb: 0 },
-    access: { enabled: false, keepDays: 90, maxMb: 0 },
+    connections: { enabled: true, keepDays: 30, maxMb: 10240 },
+    access: { enabled: false, keepDays: 90, maxMb: 10240 },
   });
 });
 

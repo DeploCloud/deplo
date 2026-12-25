@@ -376,7 +376,7 @@
       "title": "Visits log",
       "description": "How long each server keeps who visited its Apps."
     },
-    "info": "A server keeps at most 1 GB of this log. Past that, the oldest days go first.",
+    "info": "A server keeps at most 10 GB of this log. Past that, the oldest days go first.",
     "notApplied": "Not changed yet on {servers}: each one takes it when it next connects."
   },
   "history": {
