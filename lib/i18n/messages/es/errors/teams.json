@@ -46,7 +46,8 @@
     "payUrlTooLong": "El enlace de pago puede tener como máximo {max} caracteres."
   },
   "closing": {
-    "cancelFirst": "Este equipo se está cerrando. Cancela el cierre antes de reactivarlo."
+    "cancelFirst": "Este equipo se está cerrando. Cancela el cierre antes de reactivarlo.",
+    "onlyTeam": "Este cierre te dejaría sin equipo. Crea primero otro equipo y vuelve a intentarlo."
   },
   "ceiling": {
     "unknown": "“{capability}” no es un permiso",

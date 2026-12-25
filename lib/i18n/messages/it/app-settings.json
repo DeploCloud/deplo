@@ -360,7 +360,8 @@
     "othersStopReaching": "{apps} non {count, plural, one {raggiungerà} other {raggiungeranno}} più {name}.",
     "databasesToo": "Trasferisci anche {count, plural, one {il suo database} other {i suoi database}}",
     "databaseShared": "Lo {count, plural, one {usa} other {usano}} anche {apps}.",
-    "databaseNotAllowed": "Ti serve il permesso di spostare i database in entrambi i team."
+    "databaseNotAllowed": "Ti serve il permesso di spostare i database in entrambi i team.",
+    "deletesTeam": "Questa è l'ultima App di questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup."
   },
   "rebuild": {
     "tip": {

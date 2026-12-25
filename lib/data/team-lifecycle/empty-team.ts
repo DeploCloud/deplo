@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, notExists, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, notExists, sql, type SQL } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -54,18 +54,35 @@ export async function markTeamDeleteWhenEmpty(
   return on;
 }
 
-/** After an App delete: a team marked delete-when-empty with no App left goes, and so does whoever it leaves with no team. */
+/** Whether the team is marked delete-when-empty and `appId` is the only App left in it. */
+export async function teamGoesWithout(
+  teamId: string,
+  appId: string,
+): Promise<boolean> {
+  return marksEmpty(getDb(), teamId, ne(appsTable.id, appId));
+}
+
+async function marksEmpty(
+  q: ReturnType<typeof getDb> | DbTx,
+  teamId: string,
+  counting?: SQL,
+): Promise<boolean> {
+  const [team] = await q
+    .select({ on: teamsTable.deleteWhenEmpty })
+    .from(teamsTable)
+    .where(eq(teamsTable.id, teamId))
+    .limit(1);
+  return (
+    team?.on === true &&
+    (await q.$count(appsTable, and(eq(appsTable.teamId, teamId), counting))) ===
+      0
+  );
+}
+
+/** After an App is deleted or transferred out: a team marked delete-when-empty with no App left goes, and so does whoever it leaves with no team. */
 export async function deleteTeamIfEmpty(teamId: string): Promise<boolean> {
   const db = getDb();
-  const emptyAndMarked = async (q: typeof db | DbTx) =>
-    (
-      await q
-        .select({ on: teamsTable.deleteWhenEmpty })
-        .from(teamsTable)
-        .where(eq(teamsTable.id, teamId))
-        .limit(1)
-    )[0]?.on === true &&
-    (await q.$count(appsTable, eq(appsTable.teamId, teamId))) === 0;
+  const emptyAndMarked = (q: typeof db | DbTx) => marksEmpty(q, teamId);
   if (!(await emptyAndMarked(db))) return false;
   const members = (
     await db

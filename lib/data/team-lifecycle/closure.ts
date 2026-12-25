@@ -1,12 +1,15 @@
 import "server-only";
 
-import { and, eq, isNotNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lte } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
+import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { requireInstanceAdmin } from "../../membership";
+import { requireInstanceAdmin, teamsForUser } from "../../membership";
+import { withoutRequestCache } from "../../request-cache";
+import { userError } from "../../i18n/user-error";
 import { actorName, getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { activityText } from "../../i18n/activity-text";
@@ -63,8 +66,26 @@ export async function closeTeam(
   teamId: string,
   reason?: string | null,
 ): Promise<string> {
-  await requireInstanceAdmin();
-  return scheduleTeamClosure(teamId, { reason, actor: await actorName() });
+  const { userId } = await requireInstanceAdmin();
+  const actor = await actorName();
+  return keepingATeam(userId, teamId, () =>
+    scheduleTeamClosure(teamId, { reason, actor }),
+  );
+}
+
+/** Refuses a closure that takes the caller's last team, and with it their way to cancel. */
+async function keepingATeam<T>(
+  userId: string,
+  teamId: string,
+  close: () => Promise<T>,
+): Promise<T> {
+  // deleteTeam's lock: a close and a delete at once would each see the other team alive.
+  return withKeyedLock(`team-delete:${userId}`, async () => {
+    const mine = await withoutRequestCache(() => teamsForUser(userId));
+    if (mine.length === 1 && mine[0]!.id === teamId)
+      throw userError("teams.closing.onlyTeam");
+    return close();
+  });
 }
 
 /** Ungated, for the hosting engine too. Returns when the team is deleted; a second call keeps that date. */
@@ -93,12 +114,22 @@ export async function scheduleTeamClosure(
   });
 }
 
-/** Whether the caller belongs to a closing team: with no other left, they see "No active services". */
-export async function inClosingTeam(): Promise<boolean> {
+export interface ClosingTeam {
+  id: string;
+  name: string;
+  closesAt: string;
+}
+
+/** The caller's closing teams: with no other left, members see "No active services" and an instance admin can cancel. */
+export async function myClosingTeams(): Promise<ClosingTeam[]> {
   const user = await getCurrentUser();
-  if (!user) return false;
-  const [row] = await getDb()
-    .select({ id: membershipsTable.id })
+  if (!user) return [];
+  const rows = await getDb()
+    .select({
+      id: teamsTable.id,
+      name: teamsTable.name,
+      closesAt: teamsTable.terminateAfter,
+    })
     .from(membershipsTable)
     .innerJoin(teamsTable, eq(teamsTable.id, membershipsTable.teamId))
     .where(
@@ -107,8 +138,22 @@ export async function inClosingTeam(): Promise<boolean> {
         isNotNull(teamsTable.terminateAfter),
       ),
     )
-    .limit(1);
-  return Boolean(row);
+    .orderBy(teamsTable.terminateAfter);
+  return rows.map((t) => ({ ...t, closesAt: t.closesAt! }));
+}
+
+/** Whether this Deplo may not land a closure: a copy is landing in it, or it was copied and the new Deplo names these backups (ADR-0035). */
+export async function closuresHeld(): Promise<boolean> {
+  if (await instanceFrozen()) return true;
+  return (
+    (await getDb().$count(
+      deploMoves,
+      and(
+        eq(deploMoves.side, "source"),
+        inArray(deploMoves.state, ["copying", "done"]),
+      ),
+    )) > 0
+  );
 }
 
 /** Staff: stop a closure inside its grace period. The team stays suspended. */
@@ -140,7 +185,6 @@ export async function cancelScheduledClosure(
 
 /** The lifecycle sweep: delete every team whose grace period is over, then whoever it leaves with no team. */
 export async function runDueTeamClosures(now = new Date()): Promise<number> {
-  if (await instanceFrozen()) return 0;
   const db = getDb();
   const due = await db
     .select({ id: teamsTable.id })
@@ -153,6 +197,7 @@ export async function runDueTeamClosures(now = new Date()): Promise<number> {
     );
   let closed = 0;
   for (const { id } of due) {
+    if (await closuresHeld()) break;
     const members = (
       await db
         .select({ userId: membershipsTable.userId })

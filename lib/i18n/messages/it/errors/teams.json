@@ -46,7 +46,8 @@
     "payUrlTooLong": "Il link per pagare può avere al massimo {max} caratteri."
   },
   "closing": {
-    "cancelFirst": "Questo team è in chiusura. Annulla la chiusura prima di riattivarlo."
+    "cancelFirst": "Questo team è in chiusura. Annulla la chiusura prima di riattivarlo.",
+    "onlyTeam": "Questa chiusura ti lascerebbe senza un team. Crea prima un altro team, poi riprova."
   },
   "ceiling": {
     "unknown": "“{capability}” non è un permesso",

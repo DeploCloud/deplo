@@ -202,6 +202,11 @@ const AppTransferInfoRef = builder
           "always dropped on transfer - a token is owned by the active team " +
           "and cannot be assumed to reach the repository from another one.",
       }),
+      deletesTeam: t.exposeBoolean("deletesTeam", {
+        description:
+          "Whether the active team is deleted with this transfer, databases and " +
+          "backups included: it was made for its Apps alone, and this is the last.",
+      }),
       cronCount: t.exposeInt("cronCount", {
         description: "Cron jobs of this app - removed on transfer.",
       }),

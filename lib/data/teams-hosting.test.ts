@@ -112,3 +112,23 @@ test("hosting: /welcome asks an admin without 2FA to turn it on", async () => {
   assert.notEqual(await welcome(USER_1), TwoFactorLockScreen);
   assert.notEqual(await welcome(USER_1), NoActiveServicesScreen);
 });
+
+const closing = (userId: string) =>
+  pg.query(
+    `update teams set suspended_at = now(), terminate_after = now() + interval '7 days'
+     where id in (select team_id from memberships where user_id = $1)`,
+    [userId],
+  );
+
+for (const profile of ["standard", "hosting"] as const)
+  test(`${profile}: /welcome lets an admin whose only team closes cancel it or start another`, async () => {
+    await seed(profile);
+    await enrolAdmin();
+    await closing(USER_1);
+    const screen = (await as(USER_1, WelcomePage)) as ReactElement;
+    assert.notEqual(screen.type, NoActiveServicesScreen);
+    const html = JSON.stringify(screen);
+    assert.match(html, new RegExp(`"closing":\\[\\{"id":"${TEAM_A}"`));
+    // Its members still read that nothing is left.
+    assert.equal(await welcome(CUSTOMER), NoActiveServicesScreen);
+  });

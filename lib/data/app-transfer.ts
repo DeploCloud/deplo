@@ -62,6 +62,10 @@ import {
 } from "./domains/hostname-claim";
 import { withKeyedLocks } from "./keyed-mutex";
 import {
+  deleteTeamIfEmpty,
+  teamGoesWithout,
+} from "./team-lifecycle/empty-team";
+import {
   requireTransferDestination,
   serverAccess,
   transferCandidates,
@@ -102,6 +106,8 @@ export interface AppTransferInfo {
   peopleLosingAccess: number;
   tokensLosingAccess: number;
   running: boolean;
+  // Its last App: a delete-when-empty team goes with it, databases and backups included.
+  deletesTeam: boolean;
   targets: AppTransferTarget[];
 }
 
@@ -242,6 +248,7 @@ export const appTransferInfo = cache(
       peopleLosingAccess: people.size,
       tokensLosingAccess: Number(tokens[0]?.n ?? 0),
       running: app.status === "active",
+      deletesTeam: await teamGoesWithout(teamId, appId),
       targets: candidates.map((c) => ({
         id: c.id,
         name: c.name,
@@ -523,4 +530,5 @@ export async function transferAppToTeam(
     appId,
     destTeamId,
   );
+  await deleteTeamIfEmpty(teamId);
 }

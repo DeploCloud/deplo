@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
+import { isInstanceAdmin } from "@/lib/membership";
 import { listMyTeams, mayCreateTeams } from "@/lib/data/teams";
-import { inClosingTeam } from "@/lib/data/team-lifecycle/closure";
+import { myClosingTeams } from "@/lib/data/team-lifecycle/closure";
 import { NoActiveServicesScreen } from "@/components/teams/no-active-services";
 import { staffLockScreen } from "@/components/teams/team-gate";
 import { AuthChrome } from "@/components/auth/auth-chrome";
@@ -22,13 +23,15 @@ export default async function WelcomePage() {
   const staffLock = await staffLockScreen(user.id);
   if (staffLock) return staffLock;
   // A hosting customer gets teams from the provider, so there is nothing to create here.
-  if ((await inClosingTeam()) || !(await mayCreateTeams()))
+  const closing = await myClosingTeams();
+  const admin = await isInstanceAdmin();
+  if ((closing.length > 0 && !admin) || !(await mayCreateTeams()))
     return <NoActiveServicesScreen />;
   return (
     <AuthFrame>
       <AuthChrome />
       <div className="relative z-10 flex w-full justify-center">
-        <WelcomeCreateTeam userName={user.name} />
+        <WelcomeCreateTeam userName={user.name} closing={closing} />
       </div>
     </AuthFrame>
   );

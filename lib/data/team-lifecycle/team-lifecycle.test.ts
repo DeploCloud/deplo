@@ -83,11 +83,13 @@ import {
 import {
   cancelTeamClosure,
   closeTeam,
-  inClosingTeam,
+  closuresHeld,
+  myClosingTeams,
   runDueTeamClosures,
   setTeamClosureGraceDays,
 } from "./closure";
 import { runLifecycleSweep } from "./sweep";
+import { withRequestCache } from "../../request-cache";
 import { listInstanceTeams } from "./list";
 import { listRoles } from "../roles/role-list";
 import { resetRole } from "../roles/builtin-roles";
@@ -668,7 +670,10 @@ describe("closure (DEP-279)", () => {
     );
     assert.deepEqual(await tokenReach(USER_1), [], "the bearer API too");
     await assert.rejects(as(MEMBER, () => requireCapability("view")));
-    assert.equal(await as(MEMBER, () => inClosingTeam()), true);
+    assert.deepEqual(
+      (await as(MEMBER, () => myClosingTeams())).map((t) => t.id),
+      [TEAM_A],
+    );
     const row = (await staff(() => listInstanceTeams())).find(
       (r) => r.id === TEAM_A,
     );
@@ -676,7 +681,7 @@ describe("closure (DEP-279)", () => {
 
     await staff(() => cancelTeamClosure(TEAM_A));
     assert.deepEqual(await ids(MEMBER), [TEAM_A]);
-    assert.equal(await as(MEMBER, () => inClosingTeam()), false);
+    assert.deepEqual(await as(MEMBER, () => myClosingTeams()), []);
     assert.equal(await as(USER_1, () => hasCapability("view")), true);
     assert.equal(
       await as(USER_1, () => hasCapability("deploy_apps")),
@@ -731,6 +736,79 @@ describe("closure (DEP-279)", () => {
     invalidateFrozen();
     assert.equal(await runDueTeamClosures(new Date(Date.now() + 30 * DAY)), 0);
     assert.equal((await db.select().from(teamsTable)).length, 2);
+  });
+
+  test("an old Deplo that was copied runs no closure, until the copy is cancelled", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    const due = new Date(Date.now() + 30 * DAY);
+    const move = (state: string) =>
+      db
+        .insert(deploMoves)
+        .values({
+          id: "dmove_old",
+          side: "source",
+          state,
+          startedBy: "test",
+          createdAt: nowIso(),
+          updatedAt: nowIso(),
+        })
+        .onConflictDoUpdate({ target: deploMoves.id, set: { state } });
+    for (const state of ["copying", "done"]) {
+      await move(state);
+      await runLifecycleSweep(due);
+      assert.equal(await runDueTeamClosures(due), 0, state);
+      assert.equal(await db.$count(teamsTable), 2, state);
+    }
+    // A code nobody used copied nothing.
+    for (const state of ["armed", "bound"]) {
+      await move(state);
+      assert.equal(await closuresHeld(), false, state);
+    }
+    await move("cancelled");
+    assert.equal(await runDueTeamClosures(due), 1);
+    await waitForTeardowns();
+  });
+
+  test("staff cannot close the only team they are in; another admin can, and with a second team they can too", async () => {
+    await assert.rejects(
+      staff(() => closeTeam(TEAM_B)),
+      refusal("teams.closing.onlyTeam"),
+    );
+    const [b] = await db
+      .select({ s: teamsTable.suspendedAt, at: teamsTable.terminateAfter })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, TEAM_B));
+    assert.deepEqual(b, { s: null, at: null }, "nothing was stopped");
+
+    // Not in it: closing it takes no team from them.
+    await staff(() => closeTeam(TEAM_A));
+    await staff(() => cancelTeamClosure(TEAM_A));
+
+    await db.insert(memberships).values({
+      id: "mem_staff_in_a",
+      userId: STAFF,
+      teamId: TEAM_A,
+      role: "member",
+      createdAt: nowIso(),
+    });
+    // One request closing both: the second sees what the first did.
+    const both = await staff(() =>
+      withRequestCache(async () => {
+        const at = await closeTeam(TEAM_B);
+        await assert.rejects(
+          closeTeam(TEAM_A),
+          refusal("teams.closing.onlyTeam"),
+        );
+        // Asked again for a team already closing: its date, as before.
+        assert.equal(await closeTeam(TEAM_B), at);
+        return at;
+      }),
+    );
+    assert.ok(both);
+    assert.deepEqual(
+      (await teamsForUser(STAFF)).map((t) => t.id),
+      [TEAM_A],
+    );
   });
 
   test("only an instance admin closes or cancels", async () => {

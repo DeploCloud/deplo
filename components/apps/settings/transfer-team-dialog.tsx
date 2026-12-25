@@ -58,6 +58,7 @@ type TransferInfo = {
   peopleLosingAccess: number;
   tokensLosingAccess: number;
   running: boolean;
+  deletesTeam: boolean;
   targets: TransferTarget[];
 };
 
@@ -91,6 +92,7 @@ const INFO_QUERY = /* GraphQL */ `
       peopleLosingAccess
       tokensLosingAccess
       running
+      deletesTeam
       targets {
         id
         name
@@ -215,6 +217,7 @@ export function TransferTeamDialog({
           name: d.name,
         }),
       ),
+    ...(info?.deletesTeam ? [t("deletesTeam")] : []),
   ];
 
   const changes = !info
@@ -391,7 +394,10 @@ export function TransferTeamDialog({
           `,
           { appId, teamId, databaseIds: going.map((d) => d.id) },
         );
-        if (res.ok) router.push("/");
+        if (res.ok && info?.deletesTeam) {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load: the URL and cached pages still name the deleted team
+          window.location.assign("/");
+        } else if (res.ok) router.push("/");
         return res;
       }}
     />

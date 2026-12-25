@@ -14,7 +14,10 @@ import {
 } from "../../db/schema/control-plane/deployments";
 import { backupRuns } from "../../db/schema/control-plane/backups";
 import { deploMoves } from "../../db/schema/control-plane/deplo-move";
-import { memberships } from "../../db/schema/control-plane/access-control";
+import {
+  membershipCapabilities,
+  memberships,
+} from "../../db/schema/control-plane/access-control";
 import { activities } from "../../db/schema/control-plane/activity";
 import { extensionUserGrants } from "../../db/schema/control-plane/extensions";
 import {
@@ -33,6 +36,7 @@ import {
   teamsForUser,
 } from "../../membership";
 import { SINGLE_APP_CEILING } from "../../capabilities";
+import { capabilitiesForRole } from "../../membership-shared";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { __settleAlertsForTest } from "../../notify/dispatch";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -90,6 +94,7 @@ import {
   suspendApp,
   suspendedAppPayUrl,
 } from "./app-suspension";
+import { appTransferInfo, transferAppToTeam } from "../app-transfer";
 import { deleteTeamIfEmpty, setTeamDeleteWhenEmpty } from "./empty-team";
 import { listInstanceTeamApps, listInstanceTeams } from "./list";
 import { __resetSuspendedPageForTest } from "./suspended-page";
@@ -972,6 +977,51 @@ describe("a team made for its Apps alone (DEP-279)", () => {
     assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
     assert.deepEqual(await appIds(), ["prj_new"]);
     assert.equal(await db.$count(pendingTeardowns), 0, "nothing torn down");
+  });
+
+  test("goes when its last App is transferred out, like a delete", async () => {
+    await db
+      .update(memberships)
+      .set({ role: "owner" })
+      .where(eq(memberships.id, "mem_also_b_in_a"));
+    await db.insert(membershipCapabilities).values(
+      capabilitiesForRole("owner").map((capability) => ({
+        membershipId: "mem_also_b_in_a",
+        capability,
+      })),
+    );
+    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    asHosting();
+    const move = (id: string) =>
+      as(ALSO_B, () => transferAppToTeam(id, TEAM_B));
+    const deletes = (id: string) =>
+      as(ALSO_B, async () => (await appTransferInfo(id)).deletesTeam);
+
+    assert.equal(await deletes("prj_other"), false);
+    await move("prj_other");
+    assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
+
+    assert.equal(await deletes("prj_web"), true);
+    await move("prj_web");
+    assert.deepEqual(await teamIds(), [TEAM_B]);
+    assert.deepEqual((await appIds()).sort(), ["prj_other", "prj_web"]);
+    assert.deepEqual(await people(), [ALSO_B, STAFF].sort());
+  });
+
+  test("a team not marked stays when its last App is transferred out", async () => {
+    await db.delete(appsTable).where(eq(appsTable.id, "prj_other"));
+    await db
+      .update(memberships)
+      .set({ role: "owner" })
+      .where(eq(memberships.id, "mem_also_b_in_a"));
+    await db.insert(membershipCapabilities).values(
+      capabilitiesForRole("owner").map((capability) => ({
+        membershipId: "mem_also_b_in_a",
+        capability,
+      })),
+    );
+    await as(ALSO_B, () => transferAppToTeam("prj_web", TEAM_B));
+    assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
   });
 
   test("goes with its last App however it is deleted", async () => {
