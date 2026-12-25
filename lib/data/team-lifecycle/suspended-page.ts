@@ -41,8 +41,12 @@ import type {
 } from "../../types/domain";
 import { messageOf } from "../../utils";
 import { instanceFrozen } from "../deplo-move/freeze";
-import { isHostingProfile } from "../hosting/profile";
 import { getServerById, listAllServers } from "../servers/roster";
+
+const isSuspended = and(
+  or(isNotNull(teamsTable.suspendedAt), isNotNull(appsTable.suspendedAt)),
+  isNull(appsTable.deletingAt),
+);
 
 // Read from the teams and domains as they are now, never kept: a removed domain or a lifted suspension leaves no router behind.
 async function suspendedHosts(
@@ -72,24 +76,18 @@ async function suspendedHosts(
         asc(domainsTable.name),
         asc(domainsTable.pathPrefix),
       )
-      // Only what the App's own router serves: a pending domain would have the proxy ordering a certificate it cannot get.
       .then((rows) =>
-        rows
-          .filter((r) =>
-            isServedDomain({ ...r, status: r.status as DomainStatus }),
-          )
-          .map((r) => ({
-            ...r,
-            path: normalizeRulePath(r.pathPrefix ?? undefined),
-          })),
+        rows.map((r) => ({
+          ...r,
+          path: normalizeRulePath(r.pathPrefix ?? undefined),
+        })),
       );
-  const rows = await domainRows(
-    and(
-      or(isNotNull(teamsTable.suspendedAt), isNotNull(appsTable.suspendedAt)),
-      isNull(appsTable.deletingAt),
-    ),
+  // Only what the App's own router serves: a pending domain would have the proxy ordering a certificate it cannot get.
+  const rows = (await domainRows(isSuspended)).filter((r) =>
+    isServedDomain({ ...r, status: r.status as DomainStatus }),
   );
   if (rows.length === 0) return [];
+  // Whatever its row says: a running App keeps the router of its last deploy, and one exclusion too many hides nothing.
   const active = await domainRows(
     and(
       isNull(teamsTable.suspendedAt),
@@ -253,8 +251,8 @@ export async function syncAfterLinkUp(serverId: string): Promise<void> {
   try {
     const due =
       r ||
-      // shortcut: a standard Deplo that restarted before a server dropped its page waits for the next sync.
-      ((await isHostingProfile()) && !s.read.has(serverId)) ||
+      // A page left from before this start: the retry that owed it is forgotten.
+      !s.read.has(serverId) ||
       (await suspendedHosts(serverId)).length > 0;
     if (due) await syncOrRetry(serverId);
   } catch (e) {
@@ -317,6 +315,18 @@ export function syncSuspendedPagesSoon(): Promise<void> {
     s.running = null;
   });
   return s.running;
+}
+
+/** After a domain is added or changed: a suspended App on the same host makes way for its path now, not at the next watch. */
+export async function followSuspendedHosts(names: string[]): Promise<void> {
+  const [shared] = await getDb()
+    .select({ id: domainsTable.id })
+    .from(domainsTable)
+    .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
+    .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
+    .where(and(isSuspended, inArray(domainsTable.name, names)))
+    .limit(1);
+  if (shared) void syncSuspendedPagesSoon();
 }
 
 const WATCH_MS = 60_000;

@@ -33,6 +33,7 @@ import {
 } from "../app-graph-rows/domain";
 import { appCapabilitiesForTeam, requireAppCapability } from "../node-access";
 import { withKeyedLock } from "../keyed-mutex";
+import { followSuspendedHosts } from "../team-lifecycle/suspended-page";
 import type { WwwRedirect } from "../../www-redirect";
 import type {
   CertProvider,
@@ -255,6 +256,7 @@ async function addDomainUnlocked(
   if (config.www && config.www !== "none" && !tunnel)
     await applyWwwRedirect(domain, config.www, membership.teamId);
   await syncProductionUrl(appId);
+  await followSuspendedHosts([clean]);
   await recordActivity(
     "domain",
     activityText("domains.added", {
@@ -478,6 +480,7 @@ async function updateDomainUnlocked(
   if (patch.www !== undefined)
     await applyWwwRedirect(dom, patch.www, membership.teamId);
   await syncProductionUrl(dom.appId);
+  await followSuspendedHosts([current.name, dom.name]);
   await recordActivity(
     "domain",
     activityText(renamed ? "domains.renamed" : "domains.updated", {
