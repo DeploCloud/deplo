@@ -67,6 +67,9 @@ export function DatabaseTab({
             place
             environment
             canExposePorts
+            needsDedicatedIp {
+              upgradeUrl
+            }
           }
           appDatabaseOptions(appId: $appId) {
             id

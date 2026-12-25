@@ -34,6 +34,7 @@ import {
 import { StorageTabs } from "@/components/storage/storage-tabs";
 import { Badge } from "@/components/ui/badge";
 import { CreateDatabase } from "@/components/storage/create-database";
+import { dedicatedIpHint } from "@/lib/data/quotas/quota";
 import { instanceAdminNames } from "@/lib/data/members/instance-admins";
 import { DatabasesGrid } from "@/components/storage/databases-grid";
 import { CreateDestination } from "@/components/storage/create-destination";
@@ -131,6 +132,10 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     requireActiveTeamId().then(capsServerChoice),
   ]);
 
+  const needsDedicatedIp = await dedicatedIpHint(
+    await requireActiveTeamId(),
+    mayExposePorts,
+  );
   const provisioned = new Set(
     servers.filter((s) => s.agent?.certFingerprint).map((s) => s.id),
   );
@@ -246,6 +251,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                         environments={dbEnvironments}
                         canCreate={canCreateDatabase}
                         canExposePorts={mayExposePorts}
+                        needsDedicatedIp={needsDedicatedIp}
                         autoOpen={autoOpenDatabase}
                         noServerHint={noServerHint}
                         size="sm"
@@ -276,6 +282,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                     environments={dbEnvironments}
                     canCreate={canCreateDatabase}
                     canExposePorts={mayExposePorts}
+                    needsDedicatedIp={needsDedicatedIp}
                     autoOpen={autoOpenDatabase}
                     noServerHint={noServerHint}
                   />

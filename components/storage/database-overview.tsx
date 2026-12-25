@@ -16,6 +16,7 @@ import type { DatabaseBackupSummary } from "@/lib/data/backups/run-listing";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import type { listDatabaseAppLinks } from "@/lib/data/database-links";
 import type { EnvironmentOption } from "./environment-combobox";
+import type { NeedsDedicatedIp } from "./database-exposure";
 
 export function DatabaseOverview({
   db,
@@ -24,6 +25,7 @@ export function DatabaseOverview({
   canReveal,
   canConfigure,
   canExposePorts,
+  needsDedicatedIp,
   canViewBackups,
   backups,
   dataStat,
@@ -40,6 +42,7 @@ export function DatabaseOverview({
   canReveal: boolean;
   canConfigure: boolean;
   canExposePorts: boolean;
+  needsDedicatedIp?: NeedsDedicatedIp;
   canViewBackups: boolean;
   backups: DatabaseBackupSummary;
   dataStat: React.ReactNode;
@@ -53,6 +56,7 @@ export function DatabaseOverview({
         canReveal={canReveal}
         canConfigure={canConfigure}
         canExposePorts={canExposePorts}
+        needsDedicatedIp={needsDedicatedIp}
         environmentLabel={environmentLabel}
         environments={environments ?? []}
         connectedApps={appLinks?.links}

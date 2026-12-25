@@ -20,6 +20,7 @@ import {
   useDatabaseExposure,
   ExposureSwitch,
   ExposurePortRow,
+  type NeedsDedicatedIp,
 } from "@/components/storage/database-exposure";
 import { DB_NAMES, ENGINE_CREDS } from "@/components/storage/db-engines";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
@@ -38,6 +39,7 @@ export function DatabaseConnectionCard({
   canReveal,
   canConfigure,
   canExposePorts,
+  needsDedicatedIp,
   environmentLabel,
   environments = [],
   connectedApps = [],
@@ -48,6 +50,7 @@ export function DatabaseConnectionCard({
   canReveal: boolean;
   canConfigure: boolean;
   canExposePorts: boolean;
+  needsDedicatedIp?: NeedsDedicatedIp;
   environmentLabel?: string | null;
   environments?: EnvironmentOption[];
   connectedApps?: ConnectedApp[];
@@ -126,6 +129,7 @@ export function DatabaseConnectionCard({
                 onCheckedChange={exposure.setExposed}
                 canExposePorts={canExposePorts}
                 canConfigure={canConfigure}
+                needsDedicatedIp={needsDedicatedIp}
               />
             </div>
           </div>

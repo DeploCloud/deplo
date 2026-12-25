@@ -98,6 +98,7 @@
     "portProblem": "Escolha uma porta entre {min} e {max}, ou clique em Gerar.",
     "noChangePermission": "Você não tem permissão para alterar este banco de dados",
     "noPublishPermission": "Você não tem permissão para publicar portas",
+    "needsDedicatedIp": "Um banco de dados público precisa de um endereço só seu, e seus bancos de dados usam o compartilhado do servidor.",
     "hostPort": "Porta do servidor",
     "hostPortInfo": "Porta à qual os clientes se conectam. Use uma porta livre não privilegiada ({min}-{max}), ou clique em Gerar.",
     "exposePublicly": "Expor publicamente",

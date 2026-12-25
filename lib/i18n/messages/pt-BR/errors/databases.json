@@ -31,7 +31,8 @@
     "required": "É preciso uma porta do servidor para expor o banco de dados publicamente",
     "invalid": "A porta {port} é inválida - escolha uma porta sem privilégios ({min}-{max})",
     "taken": "A porta {port} já está em uso em {server}. Escolha outra porta.",
-    "noneFree": "Não foi possível encontrar automaticamente uma porta livre neste servidor. Digite uma manualmente."
+    "noneFree": "Não foi possível encontrar automaticamente uma porta livre neste servidor. Digite uma manualmente.",
+    "needsDedicatedIp": "Um banco de dados público precisa de um endereço só seu. Peça ao seu provedor um IP dedicado no servidor deste banco de dados."
   },
   "server": {
     "noneAvailable": "Nenhum servidor disponível",

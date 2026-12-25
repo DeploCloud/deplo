@@ -98,6 +98,7 @@
     "portProblem": "Scegli una porta tra {min} e {max}, oppure fai clic su Genera.",
     "noChangePermission": "Non hai il permesso di modificare questo database",
     "noPublishPermission": "Non hai il permesso di pubblicare porte",
+    "needsDedicatedIp": "Un database pubblico richiede un indirizzo tutto tuo, e i tuoi database usano quello condiviso del server.",
     "hostPort": "Porta del server",
     "hostPortInfo": "La porta a cui si collegano i client. Usa una porta non privilegiata libera ({min}-{max}), oppure fai clic su Genera.",
     "exposePublicly": "Esponi pubblicamente",

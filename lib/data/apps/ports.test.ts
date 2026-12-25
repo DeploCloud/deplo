@@ -31,6 +31,8 @@ import {
 import { setPoolAddress } from "../ip-pool/pool";
 import { assignAddress } from "../ip-pool/assign";
 import { setAppPorts } from "./ports";
+import { ipAssignments } from "../../db/schema/control-plane/network";
+import { canExposePorts } from "../../membership";
 
 const PROFILE = Symbol.for("deplo.instance-profile");
 const STAFF = "user_staff";
@@ -124,4 +126,30 @@ test("hosting: a published port on a shared IP is refused with the upgrade reaso
   });
   await publish();
   assert.deepEqual(await published(), [PORT.published]);
+});
+
+test("hosting: an address on another server does not open the ports form", async () => {
+  hosting();
+  await seedServer(db, "srv_2", { provisioned: true });
+  await db.insert(ipAssignments).values({
+    id: "ipa_other",
+    serverId: "srv_2",
+    address: DEDICATED,
+    teamId: TEAM_A,
+    teamName: "Team A",
+    assignedBy: "staff",
+    assignedAt: "2026-12-25T00:00:00.000Z",
+  });
+  const may = () =>
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      canExposePorts({ serverId: SERVER_1, id: "prj_web" }),
+    );
+  assert.equal(await may(), false);
+  await assert.rejects(
+    publish(),
+    (e: unknown) =>
+      (e as { key?: string }).key === "apps.ports.needsDedicatedIp",
+  );
+  await db.update(ipAssignments).set({ serverId: SERVER_1 });
+  assert.equal(await may(), true);
 });

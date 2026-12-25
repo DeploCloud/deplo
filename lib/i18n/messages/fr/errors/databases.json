@@ -31,7 +31,8 @@
     "required": "Un port du serveur est nécessaire pour exposer la base de données publiquement",
     "invalid": "Le port {port} n'est pas valide - choisissez un port non privilégié ({min}-{max})",
     "taken": "Le port {port} est déjà utilisé sur {server}. Choisissez un autre port.",
-    "noneFree": "Impossible de trouver automatiquement un port libre sur ce serveur. Saisissez-en un à la main."
+    "noneFree": "Impossible de trouver automatiquement un port libre sur ce serveur. Saisissez-en un à la main.",
+    "needsDedicatedIp": "Une base de données publique demande une adresse à vous. Demandez à votre fournisseur une IP dédiée sur le serveur de cette base de données."
   },
   "server": {
     "noneAvailable": "Aucun serveur disponible",

@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { getCurrentUser } from "../../auth/current-user";
-import { requireCapability, canExposePorts } from "../../membership";
+import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { markLinkedAppsPending } from "../database-links";
 import { encryptSecret } from "../../crypto";
@@ -33,11 +33,16 @@ import type { Server } from "../../types/server";
 import { assertNotProvisioning, mountsFor, requireDatabase } from "./rows";
 import {
   databasePassword,
+  databasePortAddress,
   dbVolumeHostName,
   renderDatabaseStack,
   rerouteRequest,
 } from "./stack";
-import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
+import {
+  assertHostPortAvailable,
+  assertMayPublishDatabase,
+  resolveTeamServer,
+} from "./server-ports";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { errorParam, translateError, userError } from "../../i18n/user-error";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
@@ -73,14 +78,15 @@ async function writeDatabasePlacement(
 ): Promise<void> {
   const { teamId } = (await requireCapability("configure_databases"))
     .membership;
-  if (input.exposedPublicly && !(await canExposePorts()))
-    throw userError("access.publishPorts");
+  if (input.exposedPublicly) await assertMayPublishDatabase(null);
   const load = () => requireDatabase(id, teamId);
   const db = await load();
   if (input.serverId && input.serverId !== db.serverId)
     await assertServerChoiceAllowed(teamId);
   const targetId = input.serverId ?? db.serverId;
   const targetServer = await resolveTeamServer(teamId, targetId);
+  if (input.exposedPublicly)
+    await assertMayPublishDatabase(targetServer.id, id);
   await applyDatabasePlacement(id, input, {
     teamId,
     actor: (await getCurrentUser())!.name,
@@ -147,7 +153,13 @@ async function applyDatabasePlacement(
         type: cur.type,
         username: cur.username,
         password,
-        host: newExposedPort != null ? targetServer.host : cur.host,
+        host:
+          newExposedPort != null
+            ? ((await databasePortAddress({
+                ...cur,
+                serverId: targetServer.id,
+              })) ?? targetServer.host)
+            : cur.host,
         port: newExposedPort != null ? newExposedPort : cur.port,
         dbName: cur.dbName,
       }),
@@ -155,6 +167,7 @@ async function applyDatabasePlacement(
     const yaml = await renderDatabaseStack(
       {
         ...cur,
+        serverId: targetServer.id,
         exposedPublicly: exposed,
         exposedPort: newExposedPort,
       },

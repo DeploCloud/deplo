@@ -92,6 +92,7 @@ describe("a database created from an app", () => {
         place: "srv_2",
         environment: "Shop / Production",
         canExposePorts: true,
+        needsDedicatedIp: null,
       });
       const made = await createDatabaseForApp({
         appId: "prj_web",

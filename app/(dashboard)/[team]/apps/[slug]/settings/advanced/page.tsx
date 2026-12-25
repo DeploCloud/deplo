@@ -10,8 +10,7 @@ import { listBuildServerChoices } from "@/lib/data/servers/roster";
 import { RESTART_CAPABILITY } from "@/lib/infra/agent-client/hello-capabilities";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { canExposePorts } from "@/lib/membership";
-import { isHostingProfile } from "@/lib/data/hosting/profile";
-import { readTeamQuota } from "@/lib/data/quotas/quota";
+import { dedicatedIpHint } from "@/lib/data/quotas/quota";
 import { listAppCronJobs } from "@/lib/data/crons/listing";
 import {
   RowsCard,
@@ -61,19 +60,17 @@ export default async function AppAdvancedSettingsPage(
   ] = await Promise.all([
     hasAppCapability(project.id, "open_app_console"),
     hasAppCapability(project.id, "manage_crons"),
-    canExposePorts(),
+    canExposePorts({ serverId: project.serverId, id: project.id }),
     listBuildServerChoices(),
     canConfigureTraefik(),
     hasAppCapability(project.id, "configure_apps"),
     serverLacks(project.serverId, RESTART_CAPABILITY),
   ]);
   const mayConfigureTraefik = traefikAllowed && canConfigure;
-  const needsDedicatedIp =
-    !mayExposePorts && (await isHostingProfile())
-      ? {
-          upgradeUrl: (await readTeamQuota(project.teamId))?.upgradeUrl ?? null,
-        }
-      : null;
+  const needsDedicatedIp = await dedicatedIpHint(
+    project.teamId,
+    mayExposePorts,
+  );
 
   const isComposeStack = usesComposeStack(project);
   const buildsOwnImage = appBuildsItsOwnImage(project);

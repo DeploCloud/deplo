@@ -98,6 +98,7 @@
     "portProblem": "Pick a port between {min} and {max}, or click Generate.",
     "noChangePermission": "You don't have permission to change this database",
     "noPublishPermission": "You don't have permission to publish ports",
+    "needsDedicatedIp": "A public database needs an address of your own, and your databases use the server's shared one.",
     "hostPort": "Host port",
     "hostPortInfo": "Port clients connect to. Use a free unprivileged port ({min}-{max}), or click Generate.",
     "exposePublicly": "Expose publicly",

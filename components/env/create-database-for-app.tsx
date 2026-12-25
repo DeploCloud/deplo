@@ -38,6 +38,7 @@ export interface AppNewDatabase {
   place: string;
   environment: string | null;
   canExposePorts: boolean;
+  needsDedicatedIp: { upgradeUrl: string | null } | null;
 }
 
 const slugOf = (s: string) =>
@@ -170,6 +171,7 @@ export function CreateDatabaseForApp({
               f={f}
               serverId={target.serverId}
               canExposePorts={target.canExposePorts}
+              needsDedicatedIp={target.needsDedicatedIp}
             />
           </AnimatedHeight>
           <DialogFooter>

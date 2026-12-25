@@ -4,7 +4,7 @@ import { listServersForTeam, canHostWorkloads } from "../servers/roster";
 import {
   requireActiveTeamId,
   requireCapability,
-  canExposePorts,
+  requireExposePorts,
 } from "../../membership";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { mapCheckPortUnsupported } from "../../infra/agent-client/errors";
@@ -39,6 +39,17 @@ export async function resolveTeamServer(teamId: string, serverId?: string) {
   if (!server.agent?.certFingerprint)
     throw userError("databases.server.notProvisioned", { server: server.name });
   return server;
+}
+
+/** A public database: in hosting the team's address on that server (any, before it is known), elsewhere the person's grant. */
+export async function assertMayPublishDatabase(
+  serverId: string | null,
+  databaseId = "",
+): Promise<void> {
+  await requireExposePorts(
+    serverId ? { serverId, id: databaseId } : undefined,
+    "databases.port.needsDedicatedIp",
+  );
 }
 
 async function isHostPortFree(
@@ -84,8 +95,9 @@ export async function hostPortsInUse(
   ports: number[],
 ): Promise<{ checked: boolean; inUse: number[]; reason: string | null }> {
   const teamId = await requireActiveTeamId();
-  if (!(await canExposePorts())) throw userError("access.publishPorts");
+  await assertMayPublishDatabase(null);
   const server = await resolveTeamServer(teamId, serverId);
+  await assertMayPublishDatabase(server.id);
 
   const wanted = [...new Set(ports)]
     .filter((p) => Number.isInteger(p) && p >= 1 && p <= MAX_PORT)
@@ -116,8 +128,9 @@ export async function generateAvailableDbPort(input: {
   serverId?: string;
 }): Promise<number> {
   const { teamId } = await requireCapability("create_databases");
-  if (!(await canExposePorts())) throw userError("access.publishPorts");
+  await assertMayPublishDatabase(null);
   const server = await resolveTeamServer(teamId, input.serverId);
+  await assertMayPublishDatabase(server.id);
 
   const span = EXPOSE_PORT_MAX - EXPOSE_PORT_MIN + 1;
   const start = Math.floor(Math.random() * span);

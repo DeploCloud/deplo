@@ -14,6 +14,7 @@ import { actorName } from "../../auth/current-user";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { checkedPayUrl, teamState } from "../team-lifecycle/suspension";
 import { assertQuotaFits } from "./placement";
+import { isHostingProfile } from "../hosting/profile";
 
 export const QUOTA_FIELDS = [
   "cpuMillis",
@@ -89,6 +90,15 @@ export async function readTeamQuota(teamId: string): Promise<TeamQuota | null> {
     .where(eq(teamQuotas.teamId, teamId))
     .limit(1);
   return row ? quotaOfRow(row) : null;
+}
+
+/** Hosting, and the team may not publish there: the panel says why and links to the bigger plan. */
+export async function dedicatedIpHint(
+  teamId: string,
+  mayPublish: boolean,
+): Promise<{ upgradeUrl: string | null } | null> {
+  if (mayPublish || !(await isHostingProfile())) return null;
+  return { upgradeUrl: (await readTeamQuota(teamId))?.upgradeUrl ?? null };
 }
 
 export async function getTeamQuota(teamId: string): Promise<TeamQuota | null> {

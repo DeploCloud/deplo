@@ -98,6 +98,7 @@
     "portProblem": "Choisissez un port entre {min} et {max}, ou cliquez sur Générer.",
     "noChangePermission": "Vous n'avez pas l'autorisation de modifier cette base de données",
     "noPublishPermission": "Vous n'avez pas l'autorisation de publier des ports",
+    "needsDedicatedIp": "Une base de données publique demande une adresse à vous, et vos bases de données utilisent celle partagée du serveur.",
     "hostPort": "Port du serveur",
     "hostPortInfo": "Port auquel les clients se connectent. Prenez un port libre non privilégié ({min}-{max}), ou cliquez sur Générer.",
     "exposePublicly": "Exposer publiquement",

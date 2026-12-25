@@ -57,7 +57,12 @@ import { memberScopeFor, type NodeScope } from "./data/node-scope";
 import { databases as databasesTable } from "./db/schema/control-plane/databases";
 import { messagesFor } from "./i18n/catalog";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/locales";
-import { translateError, UserError, userError } from "./i18n/user-error";
+import {
+  translateError,
+  UserError,
+  userError,
+  type ErrorKey,
+} from "./i18n/user-error";
 import {
   boundsRefusal,
   heldWithinBounds,
@@ -65,7 +70,7 @@ import {
   withinBounds,
 } from "./data/team-lifecycle/bounds";
 import { isHostingProfile } from "./data/hosting/profile";
-import { teamAddresses } from "./data/ip-pool/binding";
+import { addressesOfApp, heldOn, teamAddresses } from "./data/ip-pool/binding";
 
 export {
   CAPABILITY_PRESETS,
@@ -752,15 +757,22 @@ async function hasGrant(
   return Boolean(raw && (admin || raw[flag]));
 }
 
-export async function canExposePorts(): Promise<boolean> {
+/** The App or database (by id, "" for a new one) whose port it is, on its server. */
+export type PortHome = { serverId: string; id: string };
+
+export async function canExposePorts(on?: PortHome): Promise<boolean> {
   // Hosting: the team's dedicated IP replaces the person's grant (decision 2026-12-25).
-  if (await isHostingProfile()) return activeTeamHoldsAddress();
+  if (await isHostingProfile()) return activeTeamHoldsAddress(on);
   return hasGrant(await getCurrentUser(), "canExposePorts");
 }
 
-async function activeTeamHoldsAddress(): Promise<boolean> {
+async function activeTeamHoldsAddress(on?: PortHome): Promise<boolean> {
   const teamId = await getActiveTeamId();
-  return Boolean(teamId && (await teamAddresses(teamId)).length > 0);
+  if (!teamId) return false;
+  if (!on) return (await teamAddresses(teamId)).length > 0;
+  return (
+    addressesOfApp(await heldOn(on.serverId), { id: on.id, teamId }).length > 0
+  );
 }
 
 export async function userMayConfigureTraefik(
@@ -796,11 +808,13 @@ export async function requireConfigureTraefik(): Promise<{ userId: string }> {
   return { userId: user.id };
 }
 
-export async function requireExposePorts(): Promise<{ userId: string }> {
+export async function requireExposePorts(
+  on?: PortHome,
+  needsAddress: ErrorKey = "apps.ports.needsDedicatedIp",
+): Promise<{ userId: string }> {
   const user = await assertUser();
   if (await isHostingProfile()) {
-    if (!(await activeTeamHoldsAddress()))
-      throw userError("apps.ports.needsDedicatedIp");
+    if (!(await activeTeamHoldsAddress(on))) throw userError(needsAddress);
   } else if (!(await hasGrant(user, "canExposePorts")))
     throw userError("access.publishPorts");
   return { userId: user.id };

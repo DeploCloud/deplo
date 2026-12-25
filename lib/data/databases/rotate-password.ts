@@ -22,7 +22,11 @@ import { assertPasswordNotPwned } from "../../pwned-password";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { assertPasswordSafe } from "./validate";
 import { requireDatabase } from "./rows";
-import { renderDatabaseStack, rerouteRequest } from "./stack";
+import {
+  databasePortAddress,
+  renderDatabaseStack,
+  rerouteRequest,
+} from "./stack";
 import { resolveTeamServer } from "./server-ports";
 import type { Database } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
@@ -146,7 +150,9 @@ export async function rotateDatabasePassword(
       type: cur.type,
       username: cur.username,
       password: newPassword,
-      host: server ? server.host : cur.host,
+      host: server
+        ? ((await databasePortAddress(cur)) ?? server.host)
+        : cur.host,
       port: exposedHostPort ?? cur.port,
       dbName: cur.dbName,
     });

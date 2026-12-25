@@ -18,7 +18,6 @@ import {
 import { MAX_PUBLISHED_PORTS } from "../../types/container";
 import { hostPortClaimed, lockHostPorts } from "../host-ports";
 import { appAddresses } from "../ip-pool/binding";
-import { isHostingProfile } from "../hosting/profile";
 import { portsToRows } from "../app-graph-rows/app";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
@@ -81,11 +80,8 @@ export async function setAppPorts(
       })
     )[0] ?? null;
   // A published port is reachable past the proxy, so it takes its own grant; in hosting, an address of the team's.
-  if (ports.length > 0) {
-    await requireExposePorts();
-    if (!address && (await isHostingProfile()))
-      throw userError("apps.ports.needsDedicatedIp");
-  }
+  if (ports.length > 0)
+    await requireExposePorts({ serverId: app.serverId, id });
 
   // ponytail: rows only, no agent probe - a port something OUTSIDE Deplo holds
   // surfaces as docker's own refusal on the deploy, like a compose stack's does.

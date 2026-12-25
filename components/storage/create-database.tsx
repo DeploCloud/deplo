@@ -38,6 +38,7 @@ import {
   DatabaseNameAndEngine,
   useDatabaseFields,
 } from "./database-fields";
+import type { NeedsDedicatedIp } from "./database-exposure";
 import {
   EnvironmentCombobox,
   NO_ENVIRONMENT,
@@ -50,6 +51,7 @@ export function CreateDatabase({
   environments = [],
   canCreate,
   canExposePorts = false,
+  needsDedicatedIp,
   autoOpen = false,
   size = "default",
   noServerHint,
@@ -64,6 +66,7 @@ export function CreateDatabase({
   environments?: EnvironmentOption[];
   canCreate: boolean;
   canExposePorts?: boolean;
+  needsDedicatedIp?: NeedsDedicatedIp;
   autoOpen?: boolean;
   size?: "sm" | "default";
   noServerHint?: string;
@@ -209,6 +212,7 @@ export function CreateDatabase({
               f={f}
               serverId={serverChoice ? effectiveServerId : null}
               canExposePorts={canExposePorts}
+              needsDedicatedIp={needsDedicatedIp}
             />
           </AnimatedHeight>
           <DialogFooter>

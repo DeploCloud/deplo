@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Network } from "lucide-react";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { canExposePorts, hasCapability } from "@/lib/membership";
+import { dedicatedIpHint } from "@/lib/data/quotas/quota";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { DatabaseConnectionSettings } from "@/components/storage/database-connection-settings";
 
@@ -15,12 +16,15 @@ export default async function DatabaseConnectionSettingsPage(
   props: PageProps<"/[team]/storage/databases/[id]/settings/connection">,
 ) {
   const { id } = await props.params;
-  const [db, mayExposePorts, canConfigure] = await Promise.all([
+  const [db, canConfigure] = await Promise.all([
     getDatabase(id),
-    canExposePorts(),
     hasCapability("configure_databases"),
   ]);
   if (!db) notFound();
+  const mayExposePorts = await canExposePorts({
+    serverId: db.serverId,
+    id: db.id,
+  });
   const t = await getTranslations("databases.pages");
   const tn = await getTranslations("shell.nav.label");
 
@@ -35,6 +39,7 @@ export default async function DatabaseConnectionSettingsPage(
       <DatabaseConnectionSettings
         db={db}
         canExposePorts={mayExposePorts}
+        needsDedicatedIp={await dedicatedIpHint(db.teamId, mayExposePorts)}
         canConfigure={canConfigure}
       />
     </section>

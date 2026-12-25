@@ -31,7 +31,8 @@
     "required": "A host port is required to expose the database publicly",
     "invalid": "Port {port} is invalid - choose an unprivileged port ({min}-{max})",
     "taken": "Port {port} is already in use on {server}. Pick a different port.",
-    "noneFree": "Could not find a free port on this server automatically. Enter one manually."
+    "noneFree": "Could not find a free port on this server automatically. Enter one manually.",
+    "needsDedicatedIp": "A public database needs an address of your own. Ask your provider for a dedicated IP on this database's server."
   },
   "server": {
     "noneAvailable": "No server available",

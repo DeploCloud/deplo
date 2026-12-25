@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -87,35 +88,53 @@ export function useDatabaseExposure(db: DatabaseDTO) {
 
 export type DatabaseExposure = ReturnType<typeof useDatabaseExposure>;
 
+export type NeedsDedicatedIp = { upgradeUrl: string | null } | null;
+
 export function ExposureSwitch({
   checked,
   onCheckedChange,
   canExposePorts,
   canConfigure,
+  needsDedicatedIp,
 }: {
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
   canExposePorts: boolean;
   canConfigure: boolean;
+  needsDedicatedIp?: NeedsDedicatedIp;
 }) {
   const t = useTranslations("databases.exposure");
+  const tr = useTranslations("teams.resources");
   const refusal = !canConfigure
     ? t("noChangePermission")
     : !canExposePorts
-      ? t("noPublishPermission")
+      ? needsDedicatedIp
+        ? t("needsDedicatedIp")
+        : t("noPublishPermission")
       : null;
 
   if (!refusal)
     return <Switch checked={checked} onCheckedChange={onCheckedChange} />;
+  const upgradeUrl = canConfigure ? needsDedicatedIp?.upgradeUrl : null;
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span tabIndex={0}>
-          <Switch checked={checked} disabled />
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{refusal}</TooltipContent>
-    </Tooltip>
+    <div className="flex items-center gap-2">
+      {upgradeUrl && (
+        <Button asChild variant="outline" size="sm">
+          <a href={upgradeUrl} target="_blank" rel="noopener noreferrer">
+            <ArrowUpRight className="size-4" />
+            {tr("upgrade")}
+          </a>
+        </Button>
+      )}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0}>
+            <Switch checked={checked} disabled />
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>{refusal}</TooltipContent>
+      </Tooltip>
+    </div>
   );
 }
 

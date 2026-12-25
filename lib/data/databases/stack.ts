@@ -38,14 +38,19 @@ export function mongoKeyfileFor(databaseId: string): string {
   return deriveKey(`mongo-keyfile:${databaseId}`).toString("base64");
 }
 
+/** Where a public database's port is bound: the team's address on its server, else every address (null). */
+export async function databasePortAddress(
+  db: Pick<Database, "id" | "teamId" | "serverId">,
+): Promise<string | null> {
+  return addressesOfApp(await heldOn(db.serverId), db)[0] ?? null;
+}
+
 export async function renderDatabaseStack(
   db: Database,
   password: string,
 ): Promise<string> {
   const exposed = db.exposedPublicly && db.exposedPort != null;
-  const address = exposed
-    ? (addressesOfApp(await heldOn(db.serverId), db)[0] ?? null)
-    : null;
+  const address = exposed ? await databasePortAddress(db) : null;
   if (exposed && !address && (await isHostingProfile()))
     throw userError("apps.ports.needsDedicatedIp");
   return renderDatabaseStackYaml(db, password, address);
@@ -187,7 +192,14 @@ export async function teardownDatabaseStack(
         password = randomToken(24);
       }
       const healed = await conn.reroute(
-        rerouteRequest(db, await renderDatabaseStack(db, password)),
+        // Only to tear it down: a port, and so an address, is not needed.
+        rerouteRequest(
+          db,
+          await renderDatabaseStack(
+            { ...db, exposedPublicly: false },
+            password,
+          ),
+        ),
       );
       if (healed.ok) res = await conn.destroyStack(db.host, true);
     }

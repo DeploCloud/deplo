@@ -31,7 +31,8 @@
     "required": "Se necesita un puerto del servidor para exponer la base de datos públicamente",
     "invalid": "El puerto {port} no es válido - elige un puerto sin privilegios ({min}-{max})",
     "taken": "El puerto {port} ya está en uso en {server}. Elige otro puerto.",
-    "noneFree": "No se pudo encontrar automáticamente un puerto libre en este servidor. Escribe uno a mano."
+    "noneFree": "No se pudo encontrar automáticamente un puerto libre en este servidor. Escribe uno a mano.",
+    "needsDedicatedIp": "Una base de datos pública necesita una dirección propia. Pide a tu proveedor una IP dedicada en el servidor de esta base de datos."
   },
   "server": {
     "noneAvailable": "No hay ningún servidor disponible",

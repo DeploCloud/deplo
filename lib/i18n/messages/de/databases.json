@@ -98,6 +98,7 @@
     "portProblem": "Wähle einen Port zwischen {min} und {max} oder klicke auf Generieren.",
     "noChangePermission": "Du darfst diese Datenbank nicht ändern",
     "noPublishPermission": "Du darfst keine Ports veröffentlichen",
+    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine eigene Adresse, und deine Datenbanken nutzen die geteilte des Servers.",
     "hostPort": "Server-Port",
     "hostPortInfo": "Port, mit dem sich Clients verbinden. Nimm einen freien, nicht privilegierten Port ({min}-{max}) oder klicke auf Generieren.",
     "exposePublicly": "Öffentlich erreichbar machen",

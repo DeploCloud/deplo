@@ -8,7 +8,7 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { databaseToRow } from "../backup-rows";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
-import { requireCapability, canExposePorts } from "../../membership";
+import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
@@ -41,8 +41,16 @@ import {
   sanitizeDbIdentifier,
 } from "./validate";
 import { databaseExists, toDTO, type DatabaseDTO } from "./rows";
-import { renderDatabaseStack, rerouteRequest } from "./stack";
-import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
+import {
+  databasePortAddress,
+  renderDatabaseStack,
+  rerouteRequest,
+} from "./stack";
+import {
+  assertHostPortAvailable,
+  assertMayPublishDatabase,
+  resolveTeamServer,
+} from "./server-ports";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import {
   RETIRED_DATABASE_TYPES,
@@ -89,12 +97,12 @@ export async function createDatabase(
   }
 
   const exposed = input.exposedPublicly ?? false;
-  if (exposed && !(await canExposePorts()))
-    throw userError("access.publishPorts");
+  if (exposed) await assertMayPublishDatabase(null);
 
   if (input.serverId && !opts.besideApp)
     await assertServerChoiceAllowed(teamId);
   const server = await resolveTeamServer(teamId, input.serverId);
+  if (exposed) await assertMayPublishDatabase(server.id);
 
   const nameTaken = await getDb()
     .select({ id: databasesTable.id })
@@ -161,7 +169,11 @@ export async function createDatabase(
     type: input.type,
     username,
     password,
-    host: exposedPort != null ? server.host : service,
+    host:
+      exposedPort != null
+        ? ((await databasePortAddress({ id, teamId, serverId: server.id })) ??
+          server.host)
+        : service,
     port: exposedPort != null ? exposedPort : port,
     dbName,
   });

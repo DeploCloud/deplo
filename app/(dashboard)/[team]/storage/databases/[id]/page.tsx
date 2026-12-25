@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getDatabase } from "@/lib/data/databases/rows";
-import { getDatabaseVolumeBytes } from "@/lib/data/databases/stack";
+import {
+  databasePortAddress,
+  getDatabaseVolumeBytes,
+} from "@/lib/data/databases/stack";
 import { getDatabaseBackupSummary } from "@/lib/data/backups/run-listing";
 import { getDatabaseMetrics } from "@/lib/data/container-metrics";
 import { getServerById } from "@/lib/data/servers/roster";
 import { canExposePorts, currentCapabilities } from "@/lib/membership";
+import { dedicatedIpHint } from "@/lib/data/quotas/quota";
 import { listAllEnvironmentsForTeam } from "@/lib/data/environments";
 import { listDatabaseAppLinks } from "@/lib/data/database-links";
 import { DatabaseOverview } from "@/components/storage/database-overview";
@@ -27,7 +31,7 @@ export default async function DatabaseOverviewPage(
     await Promise.all([
       getServerById(db.serverId),
       currentCapabilities(),
-      canExposePorts(),
+      canExposePorts({ serverId: db.serverId, id: db.id }),
       getDatabaseBackupSummary(db.id),
       getDatabaseMetrics(db.id),
       listDatabaseAppLinks(db.id),
@@ -65,10 +69,13 @@ export default async function DatabaseOverviewPage(
         environments={environments}
         db={db}
         serverName={server?.name ?? db.serverId}
-        serverHost={server?.host ?? server?.ip ?? ""}
+        serverHost={
+          (await databasePortAddress(db)) ?? server?.host ?? server?.ip ?? ""
+        }
         canReveal={can.has("reveal_secrets")}
         canConfigure={can.has("configure_databases")}
         canExposePorts={mayExposePorts}
+        needsDedicatedIp={await dedicatedIpHint(db.teamId, mayExposePorts)}
         canViewBackups={can.has("manage_backups")}
         backups={backups}
         appLinks={appLinks}

@@ -31,7 +31,8 @@
     "required": "Um die Datenbank öffentlich erreichbar zu machen, ist ein Port auf dem Server nötig",
     "invalid": "Port {port} ist ungültig - wähle einen nicht privilegierten Port ({min}-{max})",
     "taken": "Port {port} ist auf {server} bereits belegt. Wähle einen anderen Port.",
-    "noneFree": "Auf diesem Server wurde automatisch kein freier Port gefunden. Gib einen von Hand ein."
+    "noneFree": "Auf diesem Server wurde automatisch kein freier Port gefunden. Gib einen von Hand ein.",
+    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine eigene Adresse. Bitte deinen Anbieter um eine dedizierte IP auf dem Server dieser Datenbank."
   },
   "server": {
     "noneAvailable": "Kein Server verfügbar",

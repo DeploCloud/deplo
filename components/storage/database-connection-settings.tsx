@@ -21,6 +21,7 @@ import {
   useDatabaseExposure,
   ExposureSwitch,
   ExposurePortRow,
+  type NeedsDedicatedIp,
 } from "@/components/storage/database-exposure";
 import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
@@ -30,10 +31,12 @@ export function DatabaseConnectionSettings({
   db,
   canExposePorts,
   canConfigure,
+  needsDedicatedIp,
 }: {
   db: DatabaseDTO;
   canExposePorts: boolean;
   canConfigure: boolean;
+  needsDedicatedIp?: NeedsDedicatedIp;
 }) {
   return (
     <div className="space-y-6">
@@ -41,6 +44,7 @@ export function DatabaseConnectionSettings({
         db={db}
         canExposePorts={canExposePorts}
         canConfigure={canConfigure}
+        needsDedicatedIp={needsDedicatedIp}
       />
       <RotatePasswordCard db={db} />
     </div>
@@ -51,10 +55,12 @@ function ExposureCard({
   db,
   canExposePorts,
   canConfigure,
+  needsDedicatedIp,
 }: {
   db: DatabaseDTO;
   canExposePorts: boolean;
   canConfigure: boolean;
+  needsDedicatedIp?: NeedsDedicatedIp;
 }) {
   const t = useTranslations("databases.connectionSettings");
   const te = useTranslations("databases.exposure");
@@ -83,6 +89,7 @@ function ExposureCard({
               onCheckedChange={exposure.setExposed}
               canExposePorts={canExposePorts}
               canConfigure={canConfigure}
+              needsDedicatedIp={needsDedicatedIp}
             />
           </div>
           {exposure.exposed && (

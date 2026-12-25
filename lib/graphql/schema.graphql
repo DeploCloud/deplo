@@ -463,6 +463,7 @@ type AppNewDatabase {
 
   """"Project / Environment", null outside any."""
   environment: String
+  needsDedicatedIp: DedicatedIpHint
 
   """The app's server, by name."""
   place: String
@@ -2135,6 +2136,14 @@ enum DatabaseType {
   mysql
   postgres
   redis
+}
+
+"""
+Hosting: publishing needs an address of the team's own on that server, and it holds none there.
+"""
+type DedicatedIpHint {
+  """The team's bigger plan, when its provider set one."""
+  upgradeUrl: String
 }
 
 enum DefaultRole {
