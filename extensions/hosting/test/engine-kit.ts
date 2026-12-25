@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { mock } from "node:test";
+import type { TeamQuota } from "@deplocloud/sdk/manifest";
 import { DeploError } from "@deplocloud/sdk/test";
 import { budget } from "../src/shared/host";
-import { all, insert, one, type Table } from "../src/shared/store";
+import { all, insert, one, remove, type Table } from "../src/shared/store";
 import type {
   CallbackType,
   CustomerRow,
-  Job,
   ServiceRow,
 } from "../src/shared/types";
 import { problems } from "./contract";
@@ -101,6 +101,16 @@ export class Lab {
         writable(i.appId);
         return old(i as never);
       });
+    over("apps.move_server", (old, i: { appId: string; serverId: string }) => {
+      if (deplo.apps.get(i.appId)?.serverId === i.serverId)
+        throw no("The app is on that server already.");
+      return old(i as never);
+    });
+    over("ip.release", (old, i: { assignmentId: string }) => {
+      if (deplo.assignments.find((a) => a.id === i.assignmentId)?.releasedAt)
+        throw no("The address was released already.");
+      return old(i as never);
+    });
     over("apps.provision_template", (old, i: { teamId: string }) => {
       if (deplo.teams.get(i.teamId)?.suspendedAt)
         throw no("This team is suspended.");
@@ -128,6 +138,20 @@ export class Lab {
       const app = deplo.apps.get(i.appId);
       if (app) deplo.teams.get(app.teamId)!.closesAt = null;
       return old(i as never);
+    });
+    // A server that is already oversold still takes a smaller plan.
+    over("teams.quota", (old, i: { teamId: string; quota: TeamQuota }) => {
+      const was = deplo.teams.get(i.teamId)?.quota;
+      const grows = (["cpuMillis", "memoryMb", "diskGb"] as const).some(
+        (f) => (i.quota[f] ?? 0) > (was?.[f] ?? 0),
+      );
+      const { servers } = deplo;
+      if (!grows) deplo.servers = servers.map((s) => ({ ...s, size: null }));
+      try {
+        return old(i as never);
+      } finally {
+        deplo.servers = servers;
+      }
     });
     for (const a of ["teams.quota", "ip.assign", "apps.reactivate"])
       over(a, (old, i) => {
@@ -220,8 +244,9 @@ export class Lab {
         await this.life(() => this.host.schedule(s));
         assert.ok(this.host.calls.length < 100, "a run stays under its calls");
       }
-      const left = await this.run(() =>
-        all("services", { job: { ne: null as Job | null } }),
+      const left = (await this.run(() => all("services"))).filter(
+        // A lifecycle change half way is no job, but it is there.
+        (s) => s.job ?? s.job_json,
       );
       if (!left.length) return;
     }
@@ -260,11 +285,37 @@ export async function everyFault(
     for (let n = 1; ; n++) {
       const lab = await setup();
       lab.failNth(n, done);
-      await start(lab);
+      // Asked before anything is written, it throws: the worker answers 503.
+      await start(lab).catch((e: DeploError) => {
+        if (e.code !== "UNAVAILABLE") throw e;
+      });
       await lab.settle();
       await check(lab, `${lab.hit} ${done ? "lost" : "failed"} at ${n}`);
       if (!lab.hit) break;
       seen.push(lab.hit);
     }
   return seen;
+}
+
+/** A service that is up, made by the engine itself; `more` are other orders of the same customer. */
+export async function anActive(
+  change: Partial<ServiceRow> = {},
+  ...more: Partial<ServiceRow>[]
+): Promise<Lab> {
+  const lab = new Lab();
+  await lab.order(anOrder(change));
+  await lab.settle();
+  for (const [i, other] of more.entries()) {
+    const n = i + 2;
+    await lab.seed({
+      services: [
+        anOrder({ id: `svc_${n}`, order_id: `${1041 + n}`, ...other }),
+      ],
+    });
+    await lab.settle();
+  }
+  assert.equal((await lab.service()).state, "active");
+  await lab.run(() => remove("callbacks", { attempts: { gte: 0 } }));
+  lab.did.clear();
+  return lab;
 }

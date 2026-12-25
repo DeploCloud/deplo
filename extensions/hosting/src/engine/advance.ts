@@ -10,6 +10,8 @@ import {
 } from "../shared/types";
 import { CLEANUP } from "./cleanup";
 import { CREATE } from "./create";
+import { MOVE } from "./move";
+import { PLAN } from "./plan";
 import { findRoom } from "./room";
 import {
   at,
@@ -30,8 +32,8 @@ import {
 const JOBS: Record<Job, Steps> = {
   create: CREATE,
   cleanup: CLEANUP,
-  plan: {},
-  move: {},
+  plan: PLAN,
+  move: MOVE,
 };
 
 const deadline = async () =>

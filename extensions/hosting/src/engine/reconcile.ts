@@ -1,0 +1,179 @@
+import type { InstanceTeam } from "@deplocloud/sdk/manifest";
+import type { Budget } from "../shared/host";
+import { queueCallback } from "../shared/outbox";
+import { all, one, remove, settings, update } from "../shared/store";
+import type { ServiceRow, State } from "../shared/types";
+import { finishChange } from "./lifecycle";
+import {
+  act,
+  actOrGone,
+  at,
+  dataOf,
+  type JobData,
+  keyOf,
+  logFault,
+  othersIn,
+  readTeam,
+  Refused,
+  writeQuota,
+} from "./run";
+
+const EACH_MINUTE = 20;
+/** Of the 20, those that take many calls: the rest waits for the next minute. */
+const HEAVY = 4;
+
+/** What Deplo says of a service; null when its App, or its team, is not there. */
+export function realOf(
+  s: ServiceRow,
+  team: InstanceTeam | null,
+): Partial<ServiceRow> | null {
+  const app =
+    s.mode === "app" ? team?.apps?.find((a) => a.id === s.app_id) : undefined;
+  if (!team || (s.mode === "app" && !app)) return null;
+  // Whoever stops first: the App alone, or its whole team.
+  const own = app?.suspendedAt ? app : team;
+  const closes = [app?.closesAt, team.closesAt].filter((d) => d != null).sort();
+  const state: State = closes.length
+    ? "closing"
+    : own.suspendedAt
+      ? "suspended"
+      : "active";
+  return {
+    state,
+    suspended_at: own.suspendedAt,
+    pay_url: own.suspendedPayUrl,
+    delete_after: closes[0] ?? null,
+    ...(app
+      ? { server_id: app.serverId, app_name: app.name, url: app.url }
+      : {}),
+  };
+}
+
+/** The service is gone from Deplo: told once, and what it held is let go. Each part can be done again. */
+export async function bury(s: ServiceRow): Promise<ServiceRow> {
+  const gone = { state: "deleted", deleted_at: at() } as const;
+  await queueCallback({ ...s, ...gone }, "service.deleted", "deleted");
+  const team = s.team_id ? await readTeam(s.team_id) : null;
+  if (team && s.mode === "app") {
+    const others = await othersIn(team.id, s);
+    if (others.length) await writeQuota(team.id, others);
+  }
+  await remove("service_ips", { service_id: s.id });
+  const customer = await one("customers", { id: s.customer_id });
+  if (customer && !team) {
+    if (customer.team_id === s.team_id)
+      await update(
+        "customers",
+        { id: customer.id },
+        { team_id: null, team_name: null, team_intent_at: null },
+      );
+    if (
+      customer.user_id &&
+      (await act("users.read", { userId: customer.user_id })) === null
+    )
+      await update(
+        "customers",
+        { id: customer.id },
+        { user_id: null, user_intent_at: null, activated: false },
+      );
+  }
+  const set: Partial<ServiceRow> = {
+    ...gone,
+    job: null,
+    step: null,
+    job_json: null,
+    checked_at: at(),
+  };
+  await update("services", keyOf(s), set);
+  return { ...s, ...set };
+}
+
+const months = (back: number) => {
+  const d = new Date();
+  d.setUTCMonth(d.getUTCMonth() - back);
+  return d.toISOString();
+};
+async function dropOldLogs(): Promise<void> {
+  const { requestLogMonths, staffLogMonths } = await settings();
+  await remove("billing_requests", { at: { lt: months(requestLogMonths) } });
+  await remove("staff_actions", { at: { lt: months(staffLogMonths) } });
+}
+
+/** Staff may act in Deplo's own pages, and Deplo tells nobody of a deletion: the rows learn it here. */
+export async function runReconcile(budget: Budget): Promise<void> {
+  await dropOldLogs();
+  // Created and not deleted: a service that failed was never ready.
+  const rows = await all(
+    "services",
+    { ready_at: { ne: null }, deleted_at: null, lease_until: { lt: at() } },
+    { orderBy: [{ column: "checked_at" }], limit: EACH_MINUTE },
+  );
+  const teams = new Map<string, InstanceTeam | null>();
+  const look = async (id: string) => {
+    if (!teams.has(id))
+      teams.set(
+        id,
+        (await actOrGone("instance.teams.read", { teamId: id }))?.[0] ?? null,
+      );
+    return teams.get(id)!;
+  };
+  let heavy = 0;
+  for (const s of rows) {
+    if (heavy === HEAVY || !budget.has(2_000)) return;
+    try {
+      if (dataOf(s).op) {
+        if (!budget.has(6_000)) return;
+        heavy++;
+        await finishChange(s);
+        continue;
+      }
+      const seen: Partial<ServiceRow> = { checked_at: at() };
+      const real = realOf(s, s.team_id ? await look(s.team_id) : null);
+      if (!real) {
+        heavy++;
+        await bury(s);
+        continue;
+      }
+      if (real.state !== s.state) {
+        // Not asked from here, or the row would say it: staff did it in Deplo.
+        heavy++;
+        await queueCallback(
+          { ...s, ...real },
+          "service.state_changed",
+          [
+            real.state,
+            real.suspended_at,
+            real.delete_after,
+            s.suspended_at,
+            s.delete_after,
+          ].join(),
+        );
+        if (s.job) seen.next_run_at = at();
+      }
+      const { server_id, ...rest } = real;
+      Object.assign(seen, rest);
+      // Staff moved the App in Deplo's own pages: its addresses, and the billing, still have to follow.
+      if (
+        server_id &&
+        server_id !== s.server_id &&
+        !s.job &&
+        rest.state === "active"
+      )
+        Object.assign(seen, {
+          job: "move",
+          step: "undo",
+          job_json: JSON.stringify({
+            attempt: at(),
+            from: s.server_id,
+          } as JobData),
+          next_run_at: at(),
+        });
+      await update("services", { ...keyOf(s), state: s.state }, seen);
+    } catch (e) {
+      logFault("reconcile", e);
+      if (!(e instanceof Refused)) throw e;
+      // A server or a panel that does not answer says nothing about the service.
+      await update("services", keyOf(s), { checked_at: at() });
+    }
+  }
+}

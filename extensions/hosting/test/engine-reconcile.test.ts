@@ -1,0 +1,282 @@
+import assert from "node:assert/strict";
+import { after, mock, test } from "node:test";
+import { DeploError } from "@deplocloud/sdk/test";
+import { call } from "../src/shared/host";
+import { all, insert, one, update, writeKv } from "../src/shared/store";
+import { anActive, everyDeath, Lab, MANAGED } from "./engine-kit";
+import { aCustomer, aService, anIp } from "./host";
+
+after(() => mock.timers.reset());
+
+const minute = async (lab: Lab, n = 1) => {
+  for (let i = 0; i < n; i++) {
+    lab.tick();
+    await lab.host.schedule("reconcile");
+  }
+};
+const DAY = 24 * 3600_000;
+
+test("reconcile: a service closed by staff, one deleted, one server that does not answer", async () => {
+  const lab = await anActive({ ip_kind: "dedicated" });
+  const { app_id } = await lab.service();
+  await lab.run(() => call("apps.close", { appId: app_id! }));
+  await minute(lab, 3);
+  let s = await lab.service();
+  assert.equal(s.state, "closing");
+  assert.equal(s.delete_after, lab.deplo.apps.get(app_id!)!.closesAt);
+  let told = await lab.told();
+  assert.deepEqual(
+    told.map((t) => t.type),
+    ["service.state_changed"],
+  );
+  assert.equal(JSON.parse(told[0].body).service.state, "closing");
+
+  // Deplo does not answer: that is no deletion.
+  const read = lab.host.answers["instance.teams.read"];
+  for (const code of [
+    "UNAVAILABLE",
+    "TIMEOUT",
+    "INTERNAL",
+    "RATE_LIMITED",
+  ] as const) {
+    lab.host.answers["instance.teams.read"] = () => {
+      throw new DeploError(code, "Not now.");
+    };
+    await minute(lab);
+    assert.equal((await lab.service()).state, "closing", code);
+  }
+  lab.host.answers["instance.teams.read"] = read;
+
+  lab.tick(8 * DAY);
+  assert.equal(lab.deplo.apps.size, 0);
+  await minute(lab, 3);
+  s = await lab.service();
+  assert.equal(s.state, "deleted");
+  assert.ok(s.deleted_at);
+  assert.ok(s.delete_after, "it was expected");
+  told = await lab.told();
+  assert.deepEqual(
+    told.map((t) => t.type),
+    ["service.state_changed", "service.deleted"],
+  );
+  assert.equal(JSON.parse(told[1].body).service.state, "deleted");
+  assert.deepEqual(await lab.ips(), []);
+  const c = await lab.customer();
+  assert.deepEqual([c.team_id, c.user_id, c.activated], [null, null, false]);
+});
+
+test("a Managed: suspended by staff with a link, reactivated, then gone without a closing date", async () => {
+  const lab = await anActive(MANAGED);
+  const { team_id } = await lab.service();
+  const teamId = team_id!;
+  await lab.run(() =>
+    call("teams.suspend", { teamId, payUrl: "https://billing.example.com/1" }),
+  );
+  await minute(lab);
+  let s = await lab.service();
+  assert.deepEqual(
+    [s.state, s.pay_url],
+    ["suspended", "https://billing.example.com/1"],
+  );
+  assert.equal(s.suspended_at, lab.deplo.teams.get(teamId)!.suspendedAt);
+  await lab.run(() => call("teams.reactivate", { teamId }));
+  await minute(lab);
+  s = await lab.service();
+  assert.deepEqual(
+    [s.state, s.pay_url, s.suspended_at],
+    ["active", null, null],
+  );
+  lab.deplo.deleteTeam(teamId);
+  await minute(lab);
+  s = await lab.service();
+  assert.deepEqual(
+    [s.state, s.delete_after],
+    ["deleted", null],
+    "the Overview says nobody closed it",
+  );
+  assert.deepEqual(
+    (await lab.told()).map((t) => t.type),
+    ["service.state_changed", "service.state_changed", "service.deleted"],
+  );
+});
+
+test("one App of two deleted: the other keeps team, account and its own part of the quota", async () => {
+  const lab = await anActive({}, { memory_mb: 1024 });
+  const { app_id, team_id } = await lab.service();
+  lab.deplo.deleteApp(app_id!);
+  await minute(lab);
+  assert.equal((await lab.service()).state, "deleted");
+  assert.equal((await lab.service("svc_2")).state, "active");
+  assert.equal(lab.deplo.teams.get(team_id!)!.quota?.memoryMb, 1024);
+  const c = await lab.customer();
+  assert.equal(c.team_id, team_id);
+  assert.ok(c.user_id);
+});
+
+test("a customer with another team keeps the account", async () => {
+  const lab = await anActive({}, MANAGED);
+  lab.deplo.deleteApp((await lab.service()).app_id!);
+  await minute(lab);
+  const c = await lab.customer();
+  assert.equal(c.team_id, null);
+  assert.ok(c.user_id);
+});
+
+test("a deletion whose run dies is told once, and ends", async () => {
+  const seen = await everyDeath(
+    async () => {
+      const lab = await anActive({ ip_kind: "dedicated" }, { memory_mb: 1024 });
+      lab.deplo.deleteApp((await lab.service()).app_id!);
+      lab.tick();
+      return lab;
+    },
+    (lab) => lab.host.schedule("reconcile"),
+    async (lab, where) => {
+      await minute(lab, 2);
+      assert.equal((await lab.service()).state, "deleted", where);
+      assert.deepEqual(
+        (await lab.told()).map((t) => t.type),
+        ["service.deleted"],
+        where,
+      );
+      assert.deepEqual(await lab.ips(), [], where);
+      const team = [...lab.deplo.teams.values()][0];
+      assert.equal(team.quota?.memoryMb, 1024, where);
+    },
+  );
+  assert.ok(seen.includes("storage.delete"));
+});
+
+test("the App staff renamed or moved in Deplo: name, address and IP follow, and the billing hears", async () => {
+  const lab = await anActive({ ip_kind: "dedicated" });
+  const a = lab.deplo.apps.get((await lab.service()).app_id!)!;
+  Object.assign(a, { name: "shop", url: "https://shop.example.com" });
+  await minute(lab);
+  let s = await lab.service();
+  assert.deepEqual([s.app_name, s.url], ["shop", "https://shop.example.com"]);
+  assert.deepEqual(await lab.told(), []);
+
+  a.serverId = "srv_2";
+  await minute(lab);
+  await lab.settle();
+  s = await lab.service();
+  assert.deepEqual([s.server_id, s.job, s.error_code], ["srv_2", null, null]);
+  assert.deepEqual(
+    (await lab.ips()).map((i) => i.address),
+    ["198.51.100.11"],
+  );
+  assert.deepEqual(
+    lab.held().map((h) => h.address),
+    ["198.51.100.11"],
+  );
+  assert.deepEqual(
+    (await lab.told()).map((t) => t.type),
+    ["service.address_changed"],
+  );
+});
+
+test("twenty a minute, the oldest first, under the calls of a run even when all are gone", async () => {
+  const lab = new Lab();
+  const n = 45;
+  for (let i = 0; i < n; i++)
+    await lab.seed({
+      customers: [
+        aCustomer({
+          id: `cus_${i}`,
+          billing_id: `${i}`,
+          team_id: `team_${i}`,
+          user_id: `usr_${i}`,
+        }),
+      ],
+      services: [
+        aService({
+          id: `svc_${i}`,
+          order_id: `${i}`,
+          customer_id: `cus_${i}`,
+          team_id: `team_${i}`,
+          app_id: `app_${i}`,
+        }),
+      ],
+      service_ips: [anIp({ service_id: `svc_${i}` })],
+    });
+  for (let i = 0; i < 12; i++) {
+    lab.tick();
+    await lab.host.schedule("reconcile");
+    assert.ok(lab.host.calls.length < 90, `${lab.host.calls.length}`);
+  }
+  const rows = await lab.run(() => all("services", { state: "deleted" }));
+  assert.equal(rows.length, n);
+});
+
+test("one that cannot be read does not keep the others from their turn", async () => {
+  const lab = await anActive({}, MANAGED);
+  const bad = (await lab.service()).team_id;
+  const read = lab.host.answers["instance.teams.read"] as (i: {
+    teamId?: string;
+  }) => unknown;
+  lab.host.answers["instance.teams.read"] = (i: { teamId?: string }) => {
+    if (i.teamId === bad) throw new DeploError("INTERNAL", "Broken.");
+    return read(i);
+  };
+  const { team_id } = await lab.service("svc_2");
+  await lab.run(() => call("teams.suspend", { teamId: team_id! }));
+  await minute(lab);
+  assert.equal((await lab.service("svc_2")).state, "suspended");
+  assert.equal((await lab.service()).state, "active");
+});
+
+test("a service somebody is working on is left to them", async () => {
+  const lab = await anActive();
+  lab.deplo.deleteApp((await lab.service()).app_id!);
+  const until = new Date(Date.now() + 10 * 60_000).toISOString();
+  await lab.run(() =>
+    update(
+      "services",
+      { id: "svc_1" },
+      { lease_until: until, lease_token: "x" },
+    ),
+  );
+  await minute(lab);
+  assert.equal((await lab.service()).state, "active");
+});
+
+test("the logs go after the months of the settings", async () => {
+  const lab = new Lab();
+  const back = (days: number) =>
+    new Date(Date.now() - days * DAY).toISOString();
+  await lab.run(async () => {
+    await writeKv("settings", { staffLogMonths: 1 });
+    for (const [id, days] of [
+      ["new", 20],
+      ["old", 40],
+    ] as const) {
+      await insert("staff_actions", { id, at: back(days), action: "x" });
+      await insert("billing_requests", {
+        id,
+        at: back(days),
+        method: "GET",
+        path: "/",
+        status: 200,
+      });
+    }
+    await insert("billing_requests", {
+      id: "ancient",
+      at: back(400),
+      method: "GET",
+      path: "/",
+      status: 200,
+    });
+  });
+  await minute(lab);
+  await lab.run(async () => {
+    assert.deepEqual(
+      (await all("staff_actions")).map((r) => r.id),
+      ["new"],
+    );
+    assert.deepEqual((await all("billing_requests")).map((r) => r.id).sort(), [
+      "new",
+      "old",
+    ]);
+    assert.equal(await one("services", { id: "x" }), null);
+  });
+});

@@ -340,7 +340,9 @@ async function deploy(run: Run): Promise<Next> {
   data.deployment =
     latestDeployment?.id ??
     (await act("apps.deploy", { appId: s.app_id! })).deploymentId;
-  return "wait";
+  // It takes minutes: there is nothing to look at yet.
+  run.set({ step: "wait" });
+  return SOON;
 }
 
 const NOT_STARTED = (why: string) =>

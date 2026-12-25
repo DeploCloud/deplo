@@ -1,49 +1,84 @@
+import type { Budget } from "../shared/host";
+import { claim, one } from "../shared/store";
+import {
+  type Addons,
+  ok,
+  type ProductRow,
+  type Refusal,
+  type Result,
+  type ServiceRow,
+} from "../shared/types";
+import { work } from "./advance";
+import { beingWorkedOn, closedTo, noSuchService, notNow } from "./lifecycle";
+import { prepareMove } from "./move";
+import { preparePlan } from "./plan";
+import { keyOf, Run } from "./run";
+
 export { advance, retry, runAdvance, wake } from "./advance";
+export { lifecycle } from "./lifecycle";
+export { runReconcile } from "./reconcile";
 export { findRoom, type Room, type TemplateRef } from "./room";
 export { teamName } from "./run";
 
-import type { Budget } from "../shared/host";
-import {
-  type Addons,
-  type LifecycleOp,
-  ok,
-  type ProductRow,
-  type Result,
-  type ServiceRow,
-  type State,
-} from "../shared/types";
-
-const AFTER: Record<LifecycleOp, State> = {
-  suspend: "suspended",
-  reactivate: "active",
-  close: "closing",
-  cancel_close: "suspended",
-};
-/** What `by: "staff"` does reaches the billing as `service.state_changed`; what the billing asked does not. */
-export async function lifecycle(
+/** Writes a job on a service that is free, starts it, and says how it stands when the time ends. */
+async function begin(
   service: ServiceRow,
-  op: LifecycleOp,
-  _opts: { by: "billing" | "staff"; payUrl?: string | null },
+  budget: Budget,
+  prepare: (run: Run) => Promise<Refusal | null>,
 ): Promise<Result<ServiceRow>> {
-  return ok({ ...service, state: AFTER[op] });
+  const token = await claim("services", keyOf(service));
+  const row = await one("services", keyOf(service));
+  if (!row) return noSuchService();
+  if (!token) return notNow(row) ?? beingWorkedOn();
+  const run = new Run(
+    row,
+    (await one("customers", { id: row.customer_id }))!,
+    token,
+  );
+  let error: Refusal | null;
+  try {
+    error = notNow(row)?.error ?? (await prepare(run));
+  } finally {
+    await run.end();
+  }
+  if (error) return { ok: false, error };
+  const asked = row.job;
+  const { service: now } = await work(row, budget);
+  // Deplo's own no is already undone: whoever asked hears it now.
+  if (asked && !now.job && now.error_code)
+    return {
+      ok: false,
+      error: {
+        code: now.error_code as Refusal["code"],
+        owner: now.error_owner ?? "provider",
+        message: now.error_message ?? "",
+      },
+    };
+  return ok(now);
 }
 
 /** Null keeps the product, or the extras, it has. */
-export async function changePlan(
+export const changePlan = (
   service: ServiceRow,
-  _product: ProductRow | null,
-  _addons: Addons | null,
-  _budget: Budget,
-): Promise<Result<ServiceRow>> {
-  return ok(service);
-}
+  product: ProductRow | null,
+  addons: Addons | null,
+  budget: Budget,
+): Promise<Result<ServiceRow>> =>
+  begin(service, budget, async (run) => {
+    const { state } = run.service;
+    return state === "active" || state === "suspended"
+      ? preparePlan(run, product, addons)
+      : closedTo(run.service).error;
+  });
 
-export async function move(
+/** Moves a single app to another server. It answers at once: the copy takes minutes. */
+export const move = (
   service: ServiceRow,
-  _serverId: string,
-  _budget: Budget,
-): Promise<Result<ServiceRow>> {
-  return ok(service);
-}
-
-export async function runReconcile(_budget: Budget): Promise<void> {}
+  serverId: string,
+  budget: Budget,
+): Promise<Result<ServiceRow>> =>
+  begin(service, budget, async (run) =>
+    run.service.job === "plan"
+      ? beingWorkedOn().error
+      : prepareMove(run, serverId),
+  );
