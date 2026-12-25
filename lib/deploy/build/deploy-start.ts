@@ -92,11 +92,18 @@ export async function startDeployment(
   const branch = opts.branch ?? project.repo?.branch ?? "main";
   // Known up front, so a building deploy already shows its commit; the build re-stamps the SHA it cloned.
   const fullName = githubFullName(project.repo);
-  const head =
+  const depId = newId("dpl");
+  const deployServerId = preview?.serverId || project.serverId;
+  const [head, primaryRow, creatorUserId, buildServerId] = await Promise.all([
     rollback || preview || !project.repo?.installationId || !fullName
       ? null
-      : await branchHead(fullName, branch, project.repo.installationId);
-  const primaryRow = preview ? null : await primaryDomainRow(appId);
+      : branchHead(fullName, branch, project.repo.installationId),
+    preview ? null : primaryDomainRow(appId),
+    opts.creatorProvider ? null : resolveActorUserId(opts.creator),
+    rollback?.imageRef
+      ? null
+      : resolveBuildServerFor(project, deployServerId, depId),
+  ]);
   const domain = preview ? preview.host : (primaryRow?.name ?? "");
   const scheme = preview
     ? domainScheme({ certProvider: preview.certProvider })
@@ -104,7 +111,6 @@ export async function startDeployment(
       ? domainScheme(primaryRow)
       : "https";
   const url = domain ? `${scheme}://${domain}` : "";
-  const depId = newId("dpl");
   const deployKey = preview ? preview.deployKey : project.slug;
 
   const dep: Deployment = {
@@ -136,20 +142,14 @@ export async function startDeployment(
     imageRef: rollback?.imageRef ?? null,
     rollbackOf: rollback?.deploymentId ?? null,
     creator: opts.creator,
-    creatorUserId: opts.creatorProvider
-      ? null
-      : await resolveActorUserId(opts.creator),
+    creatorUserId,
     creatorExtension: opts.creatorProvider ? null : currentExtension(),
     creatorProvider: opts.creatorProvider ?? null,
     creatorUser: null,
-    serverId: preview?.serverId || project.serverId,
+    serverId: deployServerId,
     buildServerId: null,
   };
 
-  const deployServerId = preview?.serverId || project.serverId;
-  const buildServerId = rollback?.imageRef
-    ? null
-    : await resolveBuildServerFor(project, deployServerId, depId);
   await getDb()
     .insert(deploymentsTable)
     .values({

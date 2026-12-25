@@ -565,7 +565,10 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   for (const note of renameNotes)
     await recordActivity("app", note, actor, project.id);
   if (appEnvVars.length > 0) await autoLinkAppEnv(project.id);
-  if (!input.noWebhook) await syncAppWebhook(project.repo).catch(() => {});
+  // Beside the rest: the first deploy does not wait for the git provider to answer.
+  const webhook = input.noWebhook
+    ? null
+    : syncAppWebhook(project.repo).catch(() => {});
 
   const ip = serverIp;
   // Named by a template or another panel, so held to the rule every domain is.
@@ -657,6 +660,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
       .where(eq(appsTable.id, project.id));
   }
 
+  await webhook;
   return summarizeOne((await loadAppGraph(project.id))!);
 }
 
