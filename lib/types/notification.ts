@@ -48,6 +48,7 @@ export type AlertKey =
   | "agent_certificate_failed"
   | "cleanup_failed"
   | "teardown_abandoned"
+  | "ip_ports_not_moved"
   | "deplo_update_available"
   | "deplo_security_fix"
   | "deplo_auto_updated"
@@ -100,6 +101,7 @@ export const ALL_ALERTS: AlertKey[] = [
   "agent_certificate_failed",
   "cleanup_failed",
   "teardown_abandoned",
+  "ip_ports_not_moved",
   "deplo_update_available",
   "deplo_security_fix",
   "deplo_auto_updated",

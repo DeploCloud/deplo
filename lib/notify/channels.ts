@@ -193,6 +193,7 @@ const WARN = new Set<AlertKey>([
   "certificate_expiring",
   "domain_dns_drift",
   "teardown_abandoned",
+  "ip_ports_not_moved",
   "git_access_missing",
   "deplo_auto_update_stopped",
   "extension_paused",

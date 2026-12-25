@@ -6259,6 +6259,7 @@ enum NotificationAlert {
   failed_logins
   git_access_missing
   git_connection_failing
+  ip_ports_not_moved
   member_access_changed
   member_joined
   member_removed

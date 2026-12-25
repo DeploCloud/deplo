@@ -148,7 +148,11 @@
       "body": "Now at {value}%."
     },
     "cleanupFailed": "Cleanup failed on {name}",
-    "leftovers": "Leftovers after a delete"
+    "leftovers": "Leftovers after a delete",
+    "portsNotMoved": {
+      "title": "Ports still on {address}",
+      "body": "{brand} took {address} back on {server}, but could not move the ports of {names}. It is given to nobody until they are deployed or started again, or deleted."
+    }
   },
   "domains": {
     "drift": {

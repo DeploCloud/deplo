@@ -350,6 +350,10 @@
         "label": "Restos tras una eliminación",
         "description": "{brand} no pudo quitar lo que seguía en ejecución, o las copias, de algo que eliminaste."
       },
+      "ip_ports_not_moved": {
+        "label": "Puertos que quedaron en una dirección retirada",
+        "description": "{brand} retiró una dirección dedicada pero no pudo mover algunos puertos. Nadie recibe la dirección hasta que se muevan."
+      },
       "deplo_update_available": {
         "label": "Actualización de {brand} disponible",
         "description": "Se puede instalar una versión más reciente de {brand}."

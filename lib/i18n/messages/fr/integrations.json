@@ -350,6 +350,10 @@
         "label": "Restes après une suppression",
         "description": "{brand} n'a pas pu retirer ce qui tournait encore, ou les sauvegardes, d'un élément que vous avez supprimé."
       },
+      "ip_ports_not_moved": {
+        "label": "Ports restés sur une adresse reprise",
+        "description": "{brand} a repris une adresse dédiée mais n'a pas pu en déplacer certains ports. Personne ne reçoit l'adresse tant qu'ils n'ont pas bougé."
+      },
       "deplo_update_available": {
         "label": "Mise à jour de {brand} disponible",
         "description": "Une version plus récente de {brand} peut être installée."

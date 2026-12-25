@@ -350,6 +350,10 @@
         "label": "Sobras após uma exclusão",
         "description": "O {brand} não conseguiu remover o que ainda rodava, ou os backups, de algo que você excluiu."
       },
+      "ip_ports_not_moved": {
+        "label": "Portas que ficaram em um endereço retirado",
+        "description": "O {brand} retirou um endereço dedicado, mas não conseguiu mover algumas portas. Ninguém recebe o endereço até que elas sejam movidas."
+      },
       "deplo_update_available": {
         "label": "Atualização do {brand} disponível",
         "description": "Uma versão mais nova do {brand} pode ser instalada."

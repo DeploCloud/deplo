@@ -350,6 +350,10 @@
         "label": "Leftovers after a delete",
         "description": "{brand} could not remove what was still running, or the backups, of something you deleted."
       },
+      "ip_ports_not_moved": {
+        "label": "Ports left on a released address",
+        "description": "{brand} took back a dedicated address but could not move some ports off it. Nobody gets the address until they move."
+      },
       "deplo_update_available": {
         "label": "{brand} update available",
         "description": "A newer version of {brand} can be installed."

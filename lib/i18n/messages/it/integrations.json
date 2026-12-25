@@ -350,6 +350,10 @@
         "label": "Resti dopo un'eliminazione",
         "description": "{brand} non è riuscito a rimuovere ciò che restava in esecuzione, o i backup, di qualcosa che hai eliminato."
       },
+      "ip_ports_not_moved": {
+        "label": "Porte rimaste su un indirizzo ripreso",
+        "description": "{brand} ha ripreso un indirizzo dedicato ma non è riuscito a spostarne alcune porte. Nessuno riceve l'indirizzo finché non si spostano."
+      },
       "deplo_update_available": {
         "label": "Aggiornamento di {brand} disponibile",
         "description": "Si può installare una versione più recente di {brand}."

@@ -148,7 +148,11 @@
       "body": "Agora em {value}%."
     },
     "cleanupFailed": "A limpeza falhou em {name}",
-    "leftovers": "Restos depois de uma exclusão"
+    "leftovers": "Restos depois de uma exclusão",
+    "portsNotMoved": {
+      "title": "Portas ainda em {address}",
+      "body": "O {brand} retirou {address} em {server}, mas não conseguiu mover as portas de {names}. Ele não vai para ninguém até que façam um novo deploy, sejam iniciados de novo ou excluídos."
+    }
   },
   "domains": {
     "drift": {

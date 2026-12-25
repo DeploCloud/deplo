@@ -43,6 +43,7 @@ export const EVENT_OF: Record<AlertKey, EventName | null> = {
   deplo_auto_update_stopped: "deplo.auto_update_stopped",
   extension_paused: null,
   extension_log_full: null,
+  ip_ports_not_moved: null,
   member_joined: "member.joined",
   member_removed: "member.removed",
   member_access_changed: "member.access_changed",

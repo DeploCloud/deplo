@@ -148,7 +148,11 @@
       "body": "Maintenant à {value} %."
     },
     "cleanupFailed": "Échec du nettoyage sur {name}",
-    "leftovers": "Restes après une suppression"
+    "leftovers": "Restes après une suppression",
+    "portsNotMoved": {
+      "title": "Ports encore sur {address}",
+      "body": "{brand} a repris {address} sur {server}, mais n'a pas pu déplacer les ports de {names}. Elle n'est donnée à personne tant qu'ils ne sont pas de nouveau déployés ou démarrés, ou supprimés."
+    }
   },
   "domains": {
     "drift": {

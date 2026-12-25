@@ -212,6 +212,13 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
     keywords: "orphan teardown delete stack volumes leftover",
     defaultOn: true,
   },
+  ip_ports_not_moved: {
+    label: "Ports left on a released address",
+    description:
+      "Deplo took back a dedicated address but could not move some ports off it. Nobody gets the address until they move.",
+    keywords: "ip address dedicated release ports pool",
+    defaultOn: true,
+  },
 
   deplo_update_available: {
     label: "Deplo update available",
@@ -422,6 +429,7 @@ export const ALERT_CATEGORIES: {
       "agent_certificate_failed",
       "cleanup_failed",
       "teardown_abandoned",
+      "ip_ports_not_moved",
     ],
   },
   {

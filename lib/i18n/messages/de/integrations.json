@@ -350,6 +350,10 @@
         "label": "Reste nach dem Löschen",
         "description": "{brand} konnte Laufendes oder Backups von etwas, das du gelöscht hast, nicht entfernen."
       },
+      "ip_ports_not_moved": {
+        "label": "Ports auf einer zurückgenommenen Adresse",
+        "description": "{brand} hat eine dedizierte Adresse zurückgenommen, konnte aber einige Ports nicht verschieben. Niemand erhält die Adresse, bis sie verschoben sind."
+      },
       "deplo_update_available": {
         "label": "{brand}-Update verfügbar",
         "description": "Eine neuere Version von {brand} kann installiert werden."
