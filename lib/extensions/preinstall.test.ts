@@ -475,3 +475,89 @@ for (const [when, version, unpacked] of [
       "said once",
     );
   });
+
+/** An uploaded `hosting`, as one put here before this Deplo refused it, with all it can be given. */
+async function uploaded(version: string) {
+  await seedTeam();
+  profileIs("standard");
+  const id = await runWithIdentity(
+    { userId: USER_1, teamId: TEAM_A },
+    async () => {
+      const r = await stageExtensionPackage(
+        pkg(version, {
+          name: "Copy",
+          profile: undefined,
+          user_permissions: [perm(USE, true), perm(STAFF, false, "instance")],
+          actions: { a: USE, b: STAFF },
+        }),
+      );
+      assert.ok(r.ok, r.ok ? "" : r.message);
+      return (
+        await installExtension(r.staged.stagedId, [
+          { name: "note", value: "theirs" },
+        ])
+      ).id;
+    },
+  );
+  await db.insert(extensionDestinations).values({
+    slug: "hosting",
+    origin: "https://theirs.example.com",
+    approvedBy: USER_1,
+    approvedAt: nowIso(),
+  });
+  await db
+    .insert(extensionUserGrants)
+    .values({ userId: "user_m", permission: STAFF, grantedAt: nowIso() });
+  // The admin took it away from members: the signed one starts from its own defaults.
+  const mine = await db
+    .select({ id: teamRoles.id })
+    .from(teamRoles)
+    .where(eq(teamRoles.builtinKey, "member"));
+  await db
+    .delete(teamRoleCapabilities)
+    .where(
+      and(
+        eq(teamRoleCapabilities.roleId, mine[0].id),
+        eq(teamRoleCapabilities.capability, USE),
+      ),
+    );
+  profileIs("hosting");
+  return id;
+}
+
+const signed = {
+  user_permissions: [perm(USE, true), perm(STAFF, false, "instance")],
+  actions: { a: USE, b: STAFF },
+};
+
+async function nothingOfTheUpload() {
+  assert.deepEqual(await db.select().from(extensionSettings), []);
+  assert.deepEqual(await db.select().from(extensionDestinations), []);
+  assert.deepEqual(await db.select().from(extensionUserGrants), []);
+  assert.deepEqual(await roleGrants(), [`member ${USE}`, `owner ${USE}`]);
+  assert.deepEqual(await memberGrants(), [`${USER_1} ${USE}`, `user_m ${USE}`]);
+}
+
+test("an upload replaced by the profile's extension passes it no setting and no permission", async () => {
+  const id = await uploaded("0.9.0");
+  ship(pkg("1.0.0", signed));
+  assert.equal(await boot(), "updated");
+  const [row, ...others] = await rows();
+  assert.equal(others.length, 0);
+  assert.deepEqual(
+    [row.id, row.version, row.origin, row.signedBy],
+    [id, "1.0.0", "profile", "production"],
+  );
+  await nothingOfTheUpload();
+});
+
+test("an uninstalled upload leaves the profile's extension no setting either", async () => {
+  const id = await uploaded("0.9.0");
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    uninstallExtension(id),
+  );
+  assert.equal((await db.select().from(extensionSettings)).length, 1, "kept");
+  ship(pkg("1.0.0", signed));
+  assert.equal(await boot(), "installed");
+  await nothingOfTheUpload();
+});

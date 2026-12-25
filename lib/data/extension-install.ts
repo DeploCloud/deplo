@@ -9,7 +9,7 @@ import {
 } from "@deplocloud/sdk/manifest";
 import type { CheckResult } from "@deplocloud/sdk/package";
 
-import { getDb } from "../db/client";
+import { getDb, type DbTx } from "../db/client";
 import {
   extensionsDir,
   installationDir,
@@ -40,12 +40,14 @@ import {
   writeSettings,
   type CheckedChange,
 } from "./extension-settings";
+import { deleteKeptSettings } from "./extension-storage/removed";
 import {
   applyStorage,
   storageChanges,
   storageSchema,
 } from "./extension-storage/schema";
 import {
+  dropExtensionPermissions,
   grantExtensionDefaults,
   updateExtensionGrants,
 } from "./roles/extension-grants";
@@ -127,6 +129,12 @@ async function judgeDdl(
   }
 }
 
+// All of it is kept by slug: the profile's extension is signed, and takes nothing an upload was given under its name.
+async function forgetUpload(tx: DbTx, slug: string): Promise<void> {
+  await deleteKeptSettings(tx, slug);
+  await dropExtensionPermissions(tx, slug);
+}
+
 /** Installs a package that passed its checks, or finishes the install `cutShort` left; anything that fails takes the installation back out. */
 export async function installChecked(
   zip: Uint8Array,
@@ -155,6 +163,8 @@ export async function installChecked(
           )
         : await storageChanges(tx, schema, declared);
       if (changes.length) throw storageRefused(m, changes);
+      // It is never uninstalled, so what its slug still holds was an upload's.
+      if (by.origin === "profile") await forgetUpload(tx, m.slug);
       await grantExtensionDefaults(tx, m);
       await writeSettings(tx, judged);
       // Last, so a failed write rolls the rest back.
@@ -231,7 +241,12 @@ export async function updateChecked(
       verified: checked.verified,
       ...by,
     });
-    await updateExtensionGrants(tx, installed, m);
+    if (live.origin === by.origin)
+      await updateExtensionGrants(tx, installed, m);
+    else {
+      await forgetUpload(tx, m.slug);
+      await grantExtensionDefaults(tx, m);
+    }
     // Last, so a failed write rolls the rest back; the worker reads these files on its next run.
     await mkdir(extensionsDir(), { recursive: true });
     await unpackInto(installationDir(live.id), zip, checked.contents);

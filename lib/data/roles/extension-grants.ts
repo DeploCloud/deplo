@@ -564,18 +564,19 @@ export async function updateExtensionGrants(
   await syncExtensionGrants(tx, { membershipIds: holders.map((h) => h.id) });
 }
 
-/** Uninstalling takes the extension's function permissions out of every role and member; a reinstall starts from its defaults. */
-export async function revokeExtensionPermissions(slug: string): Promise<void> {
+/** Takes the extension's function permissions out of every role and member; what installs next starts from its defaults. */
+export async function dropExtensionPermissions(
+  tx: DbTx,
+  slug: string,
+): Promise<void> {
   const prefix = `ext.${slug}.%`;
-  await getDb().transaction(async (tx) => {
-    await tx
-      .delete(teamRoleCapabilitiesTable)
-      .where(like(teamRoleCapabilitiesTable.capability, prefix));
-    await tx
-      .delete(membershipCapabilitiesTable)
-      .where(like(membershipCapabilitiesTable.capability, prefix));
-    await tx
-      .delete(extensionUserGrants)
-      .where(like(extensionUserGrants.permission, prefix));
-  });
+  await tx
+    .delete(teamRoleCapabilitiesTable)
+    .where(like(teamRoleCapabilitiesTable.capability, prefix));
+  await tx
+    .delete(membershipCapabilitiesTable)
+    .where(like(membershipCapabilitiesTable.capability, prefix));
+  await tx
+    .delete(extensionUserGrants)
+    .where(like(extensionUserGrants.permission, prefix));
 }

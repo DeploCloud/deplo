@@ -80,7 +80,7 @@ import {
   type SettingChange,
 } from "./extension-settings";
 import { instancePublicBaseUrl } from "./instance-settings/settings-store";
-import { revokeExtensionPermissions } from "./roles/extension-grants";
+import { dropExtensionPermissions } from "./roles/extension-grants";
 import { deleteKeptData, keptData } from "./extension-storage/removed";
 import { storageDiff, storageSchema } from "./extension-storage/schema";
 
@@ -511,7 +511,7 @@ export async function uninstallExtension(
       ? await judgeStorageDrop(id, schema)
       : null;
   await removeInstallation(id);
-  await revokeExtensionPermissions(row.slug);
+  await getDb().transaction((tx) => dropExtensionPermissions(tx, row.slug));
   await rm(installationDir(id), { recursive: true, force: true });
   const { name } = row.manifest as Manifest;
   const user = await getCurrentUser();

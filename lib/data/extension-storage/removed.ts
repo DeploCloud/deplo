@@ -4,7 +4,7 @@ import { SLUG } from "@deplocloud/sdk/manifest";
 import { desc, eq, sql } from "drizzle-orm";
 
 import { getCurrentUser } from "../../auth/current-user";
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import {
   extensionDestinations,
   extensionInstallations,
@@ -67,6 +67,17 @@ export async function keptData(): Promise<Map<string, number>> {
   return kept;
 }
 
+/** Deletes what an extension was set up with: its settings and approved addresses. */
+export async function deleteKeptSettings(
+  tx: DbTx,
+  slug: string,
+): Promise<void> {
+  await tx.delete(extensionSettings).where(eq(extensionSettings.slug, slug));
+  await tx
+    .delete(extensionDestinations)
+    .where(eq(extensionDestinations.slug, slug));
+}
+
 /** Deletes an extension's schema, settings and approved addresses for good, and says so in the Activity. */
 export async function deleteKeptData(
   slug: string,
@@ -76,10 +87,7 @@ export async function deleteKeptData(
     await tx.execute(
       sql`drop schema if exists ${ident(storageSchema(slug), "schema")} cascade`,
     );
-    await tx.delete(extensionSettings).where(eq(extensionSettings.slug, slug));
-    await tx
-      .delete(extensionDestinations)
-      .where(eq(extensionDestinations.slug, slug));
+    await deleteKeptSettings(tx, slug);
   });
   const user = await getCurrentUser();
   await recordActivity(
