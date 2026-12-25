@@ -14,7 +14,9 @@ import { teamServerUsage } from "../../db/schema/control-plane/quotas";
 import { appNetwork, previewNetwork } from "../../deploy/network";
 import type { PortBinding } from "../../deploy/compose-stack/port-binding";
 import { parseHostAddress } from "../../host-address";
+import { isLoopbackIp, isWildcardIp } from "../../deploy/domains";
 import { isHostingProfile } from "../hosting/profile";
+import { serverWildcardIp, type AddressedServer } from "../servers/addresses";
 
 // DEP-282: which addresses an App publishes on and leaves from. Read at every render, never stored per port.
 
@@ -73,6 +75,21 @@ export function addressesOfApp(
 
 export async function appAddresses(app: BindingApp): Promise<string[]> {
   return addressesOfApp(await heldOn(app.serverId), app);
+}
+
+/** The address an App's generated names carry: its own or its team's on that server, else the server's. */
+export async function wildcardIpFor(
+  server: AddressedServer,
+  app: { id?: string; teamId: string },
+  held?: HeldAddress[],
+): Promise<string | null> {
+  const base = await serverWildcardIp(server);
+  const own = addressesOfApp(held ?? (await heldOn(server.id)), {
+    id: app.id ?? "",
+    teamId: app.teamId,
+  }).filter((a) => isWildcardIp(a) && !isLoopbackIp(a));
+  const family = base ? familyOf(base) : null;
+  return own.find((a) => familyOf(a) === family) ?? own[0] ?? base;
 }
 
 /** Every address the team holds now, on any server. */

@@ -5,13 +5,16 @@ import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
-import { __setTestDb, __resetTestDb } from "../../db/client";
+import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
 import {
   appPorts,
   apps as appsTable,
 } from "../../db/schema/control-plane/apps";
 import { activities } from "../../db/schema/control-plane/activity";
 import { ipAssignments } from "../../db/schema/control-plane/network";
+import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import { instanceSettings } from "../../db/schema/control-plane/instance";
+import { wildcardEmbeddedIp } from "../../deploy/domains";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -47,6 +50,15 @@ import { assignAddress, releaseAddress } from "./assign";
 import { prepareDeployNetwork } from "./egress";
 import { portBindingFor } from "./binding";
 import { hostPortClaimed } from "../host-ports";
+import {
+  __resetDnsResolve4ForTest,
+  __setDnsResolve4ForTest,
+  appServerAddresses,
+  checkDomainDns,
+} from "../domains/dns-check";
+import { insertDomain } from "../app-graph-load";
+import { createApp } from "../apps/create";
+import { uniqueAutoDomainName } from "../domains/hostname-claim";
 
 const STAFF = "user_staff";
 const DEDICATED = "203.0.113.20";
@@ -78,6 +90,7 @@ before(async () => {
   __setAgentAddressesForTest(async () => ["203.0.113.10", "2001:db8::10"]);
 });
 after(async () => {
+  __resetDnsResolve4ForTest();
   __setAgentConnectorForTest();
   __resetAgentAddressesForTest();
   __resetTestDb();
@@ -86,8 +99,9 @@ after(async () => {
 beforeEach(async () => {
   calls = [];
   caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+  __setDnsResolve4ForTest(async () => []);
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table server_ip_addresses, ip_assignments, activities restart identity cascade;
+    truncate table server_ip_addresses, ip_assignments, activities, instance_settings restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
   await seedIdentity(db, {
     users: [
@@ -354,5 +368,101 @@ describe("the IP pool (DEP-282)", () => {
       network: TEAM_NET,
     });
     assert.deepEqual(calls, []);
+  });
+  test("a customer's domain must point to the App's address", async () => {
+    await giveTeamA(V6);
+    const { server, ...dns } = await appServerAddresses("prj_web");
+    assert.deepEqual(dns, { v4: [], v6: [V6], v6Known: true });
+    assert.ok(server?.v4.length, "the server's own addresses are kept apart");
+  });
+
+  describe("generated names follow the team's address (WL-16)", () => {
+    const COMPOSE =
+      'services:\n  web:\n    image: nginx:1.27\n    expose:\n      - "80"\n';
+    const shop = () =>
+      as(USER_1, () =>
+        createApp({
+          name: "shop",
+          source: "compose",
+          repo: null,
+          compose: COMPOSE,
+          deploy: false,
+        }),
+      );
+    const namesOf = async (appId: string) =>
+      (
+        await db
+          .select({ name: domainsTable.name })
+          .from(domainsTable)
+          .where(eq(domainsTable.appId, appId))
+      ).map((d) => d.name);
+
+    test("a new App of a team holding an address is named after that address", async () => {
+      await giveTeamA(V6);
+      const [name] = await namesOf((await shop()).id);
+      assert.equal(wildcardEmbeddedIp(name), V6);
+    });
+
+    test("assign moves an App's generated name onto the address, release moves it back", async () => {
+      const name = await uniqueAutoDomainName("web", "10.0.0.1");
+      await insertDomain(getDb(), {
+        id: "dom_web",
+        appId: "prj_web",
+        name,
+        status: "misconfigured",
+        primary: true,
+        redirectTo: null,
+        ssl: false,
+        source: "auto",
+        port: 80,
+        certProvider: "none",
+        createdAt: "2026-12-10T00:00:00.000Z",
+      });
+
+      const id = await giveTeamA(V6);
+      const [held] = await namesOf("prj_web");
+      assert.equal(wildcardEmbeddedIp(held), V6);
+      const [row] = await db
+        .select({ status: domainsTable.status })
+        .from(domainsTable)
+        .where(eq(domainsTable.id, "dom_web"));
+      assert.equal(row.status, "valid");
+      const lines = (await db.select().from(activities)).map((a) => a.message);
+      assert.ok(
+        lines.some((m) => /Moved 1 generated address to/.test(m ?? "")),
+      );
+
+      await staff(() => releaseAddress(id));
+      assert.deepEqual(await namesOf("prj_web"), [name]);
+    });
+
+    test("a name in the instance's zone is born with a certificate and judged against the server too (WL-15)", async () => {
+      await db.insert(instanceSettings).values({
+        id: "default",
+        generatedDomainZone: "apps.acme.com",
+        updatedAt: "2026-12-10T00:00:00.000Z",
+      });
+      await giveTeamA();
+      const { server } = await appServerAddresses("prj_web");
+      // The provider's wildcard record points the zone at the server, not at the team's address.
+      __setDnsResolve4ForTest(async () => [server!.v4[0]]);
+      const app = await shop();
+      const [dom] = await db
+        .select()
+        .from(domainsTable)
+        .where(eq(domainsTable.appId, app.id));
+      assert.match(dom.name, /\.apps\.acme\.com$/);
+      assert.equal(dom.status, "valid");
+      assert.equal(dom.certProvider, "letsencrypt");
+      assert.equal(dom.ssl, true);
+      // Outside the zone the team's own address is still the only right one.
+      assert.equal(
+        await checkDomainDns(
+          "shop.example.com",
+          await appServerAddresses(app.id),
+        ),
+        "misconfigured",
+      );
+    });
   });
 });

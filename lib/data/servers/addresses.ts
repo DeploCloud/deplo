@@ -18,7 +18,7 @@ export interface ServerAddresses {
   v6Known: boolean;
 }
 
-type AddressedServer = Pick<Server, "id" | "ip" | "host" | "agent"> &
+export type AddressedServer = Pick<Server, "id" | "ip" | "host" | "agent"> &
   Partial<
     Pick<Server, "generatedAddressFamily" | "preferredAddress" | "deploHost">
   >;

@@ -19,6 +19,8 @@ import { loadDomain, loadAppGraph } from "../app-graph-load";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import { getServerById } from "../servers/roster";
 import { serverAddresses } from "../servers/addresses";
+import { appAddresses } from "../ip-pool/binding";
+import { parseHostAddress } from "../../host-address";
 import type { Domain } from "../../types/domain";
 import { syncProductionUrl } from "./primary-domain";
 import {
@@ -27,6 +29,7 @@ import {
 } from "./cloudflare-mode";
 import { certProviderForDnsWithinQuota } from "./letsencrypt-quota";
 import { resolveAtSource } from "./dns-resolve";
+import { generatedDomainZone } from "../instance-settings/generated-zone";
 
 export {
   __resetDnsResolve4ForTest,
@@ -35,12 +38,43 @@ export {
   resolveHostIpv4,
 } from "./dns-resolve";
 
-export async function appServerAddresses(appId: string): Promise<DnsTargets> {
+export interface AppDnsTargets extends DnsTargets {
+  // Set when the App has an address of its own: a name in the instance's zone may still point here.
+  server?: DnsTargets;
+}
+
+export async function appServerAddresses(
+  appId: string,
+): Promise<AppDnsTargets> {
   const project = await loadAppGraph(appId);
   const server = project?.serverId
     ? await getServerById(project.serverId)
     : null;
+  // DEP-282: an App with an address of its own answers there only: another of the server's is a wrong record.
+  const own = project?.serverId ? await appAddresses(project) : [];
+  if (own.length > 0)
+    return {
+      v4: own.filter((a) => parseHostAddress(a)?.kind === "ipv4"),
+      v6: own.filter((a) => parseHostAddress(a)?.kind === "ipv6"),
+      v6Known: true,
+      server: await serverAddresses(server),
+    };
   return serverAddresses(server);
+}
+
+// The zone's wildcard record is the provider's, aimed at the server: the customer cannot point it at their address.
+async function targetsFor(
+  name: string,
+  targets: AppDnsTargets,
+): Promise<DnsTargets> {
+  const zone = targets.server ? await generatedDomainZone() : null;
+  if (!zone || !targets.server || !name.endsWith(`.${zone}`)) return targets;
+  const { server } = targets;
+  return {
+    v4: [...new Set([...targets.v4, ...server.v4])],
+    v6: [...new Set([...targets.v6, ...server.v6])],
+    v6Known: server.v6Known,
+  };
 }
 
 export interface DomainDnsCheck {
@@ -51,19 +85,19 @@ export interface DomainDnsCheck {
 /** What the domain's own name servers say of it; null when they could not be asked, which is no verdict. */
 export async function inspectDomainDns(
   name: string,
-  targets: DnsTargets,
+  targets: AppDnsTargets,
 ): Promise<DomainDnsCheck | null> {
   const found = await resolveAtSource(name);
   if (!found) return null;
   const { a, aaaa } = found;
   if (a.length === 0 && aaaa.length === 0)
     return { status: "pending", stray: null };
-  return classifyDnsRecords({ a, aaaa }, targets);
+  return classifyDnsRecords({ a, aaaa }, await targetsFor(name, targets));
 }
 
 export async function checkDomainDns(
   name: string,
-  targets: DnsTargets,
+  targets: AppDnsTargets,
 ): Promise<"pending" | DomainDnsClass> {
   return (await inspectDomainDns(name, targets))?.status ?? "pending";
 }
@@ -163,7 +197,7 @@ export async function sweepDomainDns(): Promise<void> {
     .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
     .where(eq(domainsTable.status, "valid"));
 
-  const targets = new Map<string, Promise<DnsTargets>>();
+  const targets = new Map<string, Promise<AppDnsTargets>>();
   for (const row of rows) {
     if (row.proxied) continue;
     try {

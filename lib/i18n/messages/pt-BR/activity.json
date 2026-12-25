@@ -229,6 +229,7 @@
     "priority": "Prioridade definida como {priority, select, low {Baixa} high {Alta} other {Normal}}",
     "cpuOvercommitSet": "Divisão da CPU definida como {ratio}×",
     "ipAssigned": "Atribuído a este time o endereço {address}",
-    "ipReleased": "Retirado o endereço {address}"
+    "ipReleased": "Retirado o endereço {address}",
+    "ipNamesMoved": "{count, plural, one {# endereço gerado movido} other {# endereços gerados movidos}} para {address}"
   }
 }

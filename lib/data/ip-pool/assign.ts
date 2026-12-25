@@ -4,6 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import {
   ipAssignments,
@@ -16,10 +17,15 @@ import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { NETWORK_EGRESS_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import { rehostWildcard, wildcardEmbeddedIp } from "../../deploy/domains";
+import { rerouteApp } from "../../deploy/build/reroute";
 import { recordActivity } from "../activity";
+import { syncProductionUrl } from "../domains/primary-domain";
+import { repointRedirects } from "../domains/www-pairing";
 import { withKeyedLock } from "../keyed-mutex";
+import { serverWildcardIp } from "../servers/addresses";
 import { getServerById } from "../servers/roster";
-import { heldOn } from "./binding";
+import { heldOn, wildcardIpFor } from "./binding";
 import { applyEgressPlan, teamEgressPlan } from "./egress";
 import { bindOn, cleanPoolAddress } from "./pool";
 
@@ -112,6 +118,7 @@ export async function assignAddressAs(
       input.appId ?? null,
       input.teamId,
     );
+    await rehostTeamNames(server.id, input.teamId, address, opts.actor);
     return id;
   });
 }
@@ -163,7 +170,75 @@ export async function releaseAddressAs(
       row.appId,
       row.teamId,
     );
+    await rehostTeamNames(row.serverId, row.teamId, row.address, opts.actor);
   });
+}
+
+// A generated name carries the address the App answers on, so it follows the assign or release like a rename.
+async function rehostTeamNames(
+  serverId: string,
+  teamId: string,
+  changed: string,
+  actor: string,
+): Promise<void> {
+  const server = await getServerById(serverId);
+  if (!server) return;
+  const held = await heldOn(serverId);
+  // Only names on an address this change is about: the server's, the one that moved, the team's own.
+  const ours = new Set([
+    await serverWildcardIp(server),
+    changed,
+    ...held.filter((h) => h.teamId === teamId).map((h) => h.address),
+  ]);
+  const rows = await getDb()
+    .select({
+      id: domainsTable.id,
+      name: domainsTable.name,
+      appId: domainsTable.appId,
+    })
+    .from(domainsTable)
+    .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
+    .where(
+      and(
+        eq(appsTable.serverId, serverId),
+        eq(appsTable.teamId, teamId),
+        eq(domainsTable.source, "auto"),
+      ),
+    );
+  const moved = new Set<string>();
+  let renamed = 0;
+  let to = changed;
+  for (const row of rows) {
+    const from = wildcardEmbeddedIp(row.name);
+    if (!from || !ours.has(from)) continue;
+    const ip = await wildcardIpFor(server, { id: row.appId, teamId }, held);
+    const name = ip ? rehostWildcard(row.name, ip) : row.name;
+    if (name === row.name) continue;
+    await getDb()
+      .update(domainsTable)
+      // A generated name resolves to the address it carries, so it is right by construction.
+      .set({ name, status: "valid" })
+      .where(eq(domainsTable.id, row.id));
+    await repointRedirects(row.appId, row.name, name, teamId);
+    moved.add(row.appId);
+    renamed++;
+    to = ip!;
+  }
+  for (const appId of moved) {
+    await syncProductionUrl(appId);
+    // The rename is saved: a reroute that fails here lands with the deploy markPending asked for.
+    await rerouteApp(appId).catch((e) =>
+      console.warn(`[deplo] reroute after an address change failed:`, e),
+    );
+  }
+  if (renamed > 0)
+    await recordActivity(
+      "instance",
+      activityText("teams.ipNamesMoved", { count: renamed, address: to }),
+      actor,
+      null,
+      teamId,
+    );
 }
 
 async function moveNetworks(serverId: string, teamId: string): Promise<void> {

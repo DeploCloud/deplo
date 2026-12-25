@@ -67,7 +67,7 @@ import {
   productionDomain,
   rehostBlueprintHosts,
 } from "../../deploy/domains";
-import { serverWildcardIp } from "../servers/addresses";
+import { wildcardIpFor } from "../ip-pool/binding";
 import { isValidLogoValue } from "../../apps/logo-shared";
 import { shrinkLogo } from "../../apps/logo-shrink";
 import { logoToneFromDataUri } from "../../apps/logo-tone";
@@ -353,7 +353,8 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     if (issue) throw userError(`apps.composeArgs.${issue.id}`, issue);
   }
 
-  const serverIp = await serverWildcardIp(server);
+  // A team holding an address on this server is reached there, so its generated names carry it.
+  const serverIp = await wildcardIpFor(server, { teamId: membership.teamId });
   const hosts = rehostBlueprintHosts(
     {
       autoDomain: input.autoDomain,

@@ -229,6 +229,7 @@
     "priority": "Set priority to {priority, select, low {Low} high {High} other {Normal}}",
     "cpuOvercommitSet": "Set CPU sharing to {ratio}×",
     "ipAssigned": "Gave this team the address {address}",
-    "ipReleased": "Took back the address {address}"
+    "ipReleased": "Took back the address {address}",
+    "ipNamesMoved": "Moved {count, plural, one {# generated address} other {# generated addresses}} to {address}"
   }
 }
