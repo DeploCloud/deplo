@@ -19,10 +19,13 @@ export async function queueCallback(
   cause: string,
   extra: Extra = {},
 ): Promise<void> {
-  const [customer, ips] = await Promise.all([
+  const [integration, customer, ips] = await Promise.all([
+    one("integrations", { id: service.integration_id }),
     one("customers", { id: service.customer_id }),
     all("service_ips", { service_id: service.id }),
   ]);
+  // Its billing asks by itself: a notice nobody can receive would be a problem that is not there.
+  if (integration && !integration.callback_url) return;
   if (!customer) throw new Error("a service without its customer");
   const id = await sha256(JSON.stringify([service.id, type, cause]));
   const now = Date.now();

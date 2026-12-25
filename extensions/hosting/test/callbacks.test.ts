@@ -506,14 +506,22 @@ test("no approved destination: that integration waits and tries again, the other
   assert.ok((await rows(host)).every((r) => r.state === "delivered"));
 });
 
-test("no address, or an integration turned off: failed with a reason, no fetch", async () => {
+test("a billing with no address is told nothing: no queue, and no problem in the Overview", async () => {
+  const { host, sent } = await world([anIntegration({ callback_url: null })]);
+  await queue(host);
+  await run(host);
+  assert.deepEqual([sent, await rows(host)], [[], []]);
+});
+
+test("an address taken away, or an integration turned off: failed with a reason, no fetch", async () => {
   const at = new Date(START).toISOString();
   for (const [change, why] of [
     [{ callback_url: null }, "callback_missing"],
     [{ disabled_at: at }, "integration_disabled"],
   ] as const) {
-    const { host, sent } = await world([anIntegration(change)]);
+    const { host, sent } = await world();
     await queue(host);
+    await host.inside(() => update("integrations", { id: "int_1" }, change));
     await run(host);
     assert.equal(sent.length, 0);
     const [r] = await rows(host);

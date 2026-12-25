@@ -6,7 +6,7 @@ import type { ServiceRow } from "./shared/types";
 const MIB = 1024 ** 2;
 const WARN_AT = 0.8;
 /** The most `warnFull` asks of Deplo besides reading the usage. */
-export const WARN_CALLS = 7;
+export const WARN_CALLS = 9;
 
 /** Bytes used by this service alone; null is not measured, or nobody can say whose they are. */
 async function measured({ mode, team_id: teamId, app_id: appId }: ServiceRow) {
