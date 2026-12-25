@@ -78,7 +78,7 @@ async function send(
   return why;
 }
 
-/** One callback, then several at a time while the billing is quick enough. */
+/** Several callbacks at a time; one alone to a billing back from its pause, to hear if it answers. */
 async function serve(
   integration: IntegrationRow,
   budget: Budget,
@@ -101,6 +101,8 @@ async function serve(
   );
   let paused = integration.callback_failed_at !== null;
   let batch = due.splice(0, 1);
+  if (!paused)
+    batch.push(...due.splice(0, room(Math.min(AT_ONCE - 1, due.length))));
   while (batch.length && budget.has(FETCH_MS)) {
     const whys = await Promise.all(
       batch.map((row) => send(integration, row).catch(logged)),

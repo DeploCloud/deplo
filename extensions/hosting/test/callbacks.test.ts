@@ -270,7 +270,7 @@ test("two runs at once send it once", async () => {
   assert.equal(seen, 4);
 });
 
-test("a billing that hangs costs one fetch a run, and the other billing still gets its own", async () => {
+test("a billing that hangs costs 8 seconds, then one fetch each pause, and the other billing still gets its own", async () => {
   const slow = anIntegration({
     id: "int_0",
     callback_url: "https://slow.example.com/callback",
@@ -278,26 +278,29 @@ test("a billing that hangs costs one fetch a run, and the other billing still ge
   const { host, sent } = await world([slow, anIntegration()], async (s) => {
     if (!s.url.startsWith("https://slow.")) return answers(200);
     for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r));
-    mock.timers.tick(8_000);
+    // Those sent together end together.
+    mock.timers.tick(Math.max(0, s.at + 8_000 - Date.now()));
     throw new DeploError("TIMEOUT", "No answer in 8 s.");
   });
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 7; i++) {
     await queue(host, "int_0", `${i}`);
     await queue(host, "int_1", `${i}`);
   }
   const to = (id: string) =>
     sent.filter((s) => s.url.includes(id === "int_0" ? "slow." : "billing."));
+  const began = Date.now();
   await run(host);
-  assert.equal(to("int_0").length, 1);
-  assert.equal(to("int_1").length, 4);
+  assert.equal(Date.now() - began, 8_000);
+  assert.equal(to("int_0").length, 5);
+  assert.equal(to("int_1").length, 7);
   assert.ok((await integration(host, "int_0")).callback_failed_at);
   assert.equal((await integration(host)).callback_failed_at, null);
   mock.timers.tick(4 * MINUTE);
   await run(host);
-  assert.equal(to("int_0").length, 1, "it waits its five minutes");
+  assert.equal(to("int_0").length, 5, "it waits its five minutes");
   mock.timers.tick(MINUTE);
   await run(host);
-  assert.equal(to("int_0").length, 2, "then one more try");
+  assert.equal(to("int_0").length, 6, "then one more try");
   assert.equal(
     (
       await rows(host, {
@@ -305,27 +308,47 @@ test("a billing that hangs costs one fetch a run, and the other billing still ge
         last_error: "callback_failed: TIMEOUT",
       })
     ).length,
-    2,
+    6,
   );
 });
 
-test("a slow billing that does answer gets one callback a run", async () => {
+test("a billing back from its pause gets one callback, then the rest", async () => {
+  const { host, sent } = await world(
+    [
+      anIntegration({
+        callback_failed_at: new Date(START - 5 * MINUTE).toISOString(),
+      }),
+    ],
+    () => {
+      mock.timers.tick(600);
+      return answers(200);
+    },
+  );
+  for (let i = 0; i < 7; i++) await queue(host, "int_1", `${i}`);
+  await run(host);
+  assert.equal(sent.length, 1);
+  assert.equal((await integration(host)).callback_failed_at, null);
+  await run(host);
+  assert.equal(sent.length, 6);
+});
+
+test("a slow billing that does answer gets five callbacks a run", async () => {
   const { host, sent } = await world(undefined, () => {
     mock.timers.tick(600);
     return answers(200);
   });
-  for (const cause of ["a", "b", "c"]) await queue(host, "int_1", cause);
+  for (let i = 0; i < 12; i++) await queue(host, "int_1", `${i}`);
   await run(host);
-  assert.equal(sent.length, 1, "a second one would not have its 8 seconds");
+  assert.equal(sent.length, 5, "a sixth one would not have its 8 seconds");
   await run(host);
-  assert.equal(sent.length, 2);
+  assert.equal(sent.length, 10);
 });
 
-test("a billing that is down is asked once a run, and one bad event does not stop the others", async () => {
+test("a billing that is down is asked five times a run, and one bad event does not stop the others", async () => {
   const down = await world(undefined, refused("UNAVAILABLE"));
-  for (const cause of ["a", "b", "c"]) await queue(down.host, "int_1", cause);
+  for (let i = 0; i < 7; i++) await queue(down.host, "int_1", `${i}`);
   await run(down.host);
-  assert.equal(down.sent.length, 1);
+  assert.equal(down.sent.length, 5);
   assert.equal((await integration(down.host)).callback_failed_at, null);
 
   const { host, sent } = await world(undefined, (s) =>
@@ -349,15 +372,17 @@ test("the longest waiting go first", async () => {
     mock.timers.tick(600);
     return answers(200);
   });
-  for (const cause of ["a", "b", "c"]) {
+  const causes = [..."abcdefg"];
+  for (const cause of causes) {
     await queue(host, "int_1", cause, `https://panel.example.com/${cause}`);
     mock.timers.tick(1000);
   }
-  for (let i = 0; i < 3; i++) await run(host);
-  assert.deepEqual(
-    sent.map((s) => JSON.parse(s.body).activation_url.slice(-1)),
-    ["a", "b", "c"],
-  );
+  const order = () =>
+    sent.map((s) => JSON.parse(s.body).activation_url.slice(-1)).sort();
+  await run(host);
+  assert.deepEqual(order(), causes.slice(0, 5));
+  await run(host);
+  assert.deepEqual(order(), causes);
 });
 
 test("24 hours, then failed and never again; its body is empty", async () => {
@@ -578,6 +603,24 @@ test("several fast billings share the calls of a run", async () => {
   assert.ok(host.calls.length <= 100, `${host.calls.length} calls`);
   assert.ok(sent.length >= 20, `${sent.length} in the first run`);
   assert.equal(new Set(sent.map((s) => s.url)).size, 5);
+});
+
+test("many billings that all hang stay under the calls of a run", async () => {
+  for (const n of [3, 8, 14, 30]) {
+    const many = Array.from({ length: n }, (_, i) =>
+      anIntegration({
+        id: `int_${i}`,
+        callback_url: `https://b${i}.example.com/`,
+      }),
+    );
+    const { host, sent } = await world(many, refused("TIMEOUT"));
+    for (const { id } of many)
+      for (let c = 0; c < 6; c++) await queue(host, id, `${c}`);
+    await run(host);
+    assert.ok(host.calls.length <= 100, `${n}: ${host.calls.length} calls`);
+    const reached = new Set(sent.map((s) => s.url)).size;
+    assert.equal(reached, Math.min(n, 15), "nobody's turn is taken");
+  }
 });
 
 test("the test of the connection: what is sent, and what each answer means", async () => {
