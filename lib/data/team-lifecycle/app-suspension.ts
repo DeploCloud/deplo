@@ -19,6 +19,7 @@ import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { beginAppPurge, destroyApp } from "../apps/delete";
 import { teamBounds } from "./bounds";
+import { lastAppLock } from "./empty-team";
 import {
   cancelScheduledClosure,
   closuresHeld,
@@ -285,8 +286,11 @@ export async function closeApp(
   const { userId } = await requireInstanceAdmin();
   const actor = await actorName();
   const close = () => scheduleAppClosure(appId, { reason, actor });
-  const teamId = await emptiedTeam(appId);
-  return teamId ? keepingATeam(userId, teamId, close) : close();
+  const { teamId } = await appState(appId);
+  return withKeyedLock(lastAppLock(teamId), async () => {
+    const emptied = await emptiedTeam(appId);
+    return emptied ? keepingATeam(userId, emptied, close) : close();
+  });
 }
 
 /** Ungated, for the hosting engine too. Returns when the App is deleted; a second call keeps that date. */

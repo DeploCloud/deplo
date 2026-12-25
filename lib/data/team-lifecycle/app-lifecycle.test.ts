@@ -1150,6 +1150,23 @@ describe("a team made for its Apps alone (DEP-279)", () => {
     await as(USER_1, () => deleteApps(["prj_web", "prj_other"]));
     assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
   });
+
+  test("closing the last two Apps at once still keeps staff a team", async () => {
+    await staff(() => setTeamDeleteWhenEmpty(TEAM_B, true));
+    await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+    await seedApp(db, { id: "prj_b2", slug: "b2", teamId: TEAM_B });
+    const outcomes = await Promise.allSettled([
+      staff(() => closeApp("prj_b")),
+      staff(() => closeApp("prj_b2")),
+    ]);
+    const refused = outcomes.filter((o) => o.status === "rejected");
+    assert.equal(refused.length, 1);
+    assert.equal(refused[0].reason.key, "teams.closing.onlyTeam");
+    assert.deepEqual(
+      (await teamsForUser(STAFF)).map((t) => t.id),
+      [TEAM_B],
+    );
+  });
 });
 
 test("without create_apps each new App gets its own Environment", async () => {
