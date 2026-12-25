@@ -174,7 +174,7 @@
     "cachesForget": "Le cache dimenticano il vecchio record di {name}",
     "hitVerify": "Premi Verifica quando il record è pronto.",
     "onItsOwn": "L'instradamento parte da solo quando il record è pronto.",
-    "everyThirty": "Controllato ogni 30 secondi, sui name server del dominio."
+    "automatic": "Controllato in automatico, sui name server del dominio."
   },
   "notices": {
     "viewDomains": "Vedi i domini"

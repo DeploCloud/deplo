@@ -174,7 +174,7 @@
     "cachesForget": "Les caches purgent l'ancien enregistrement de {name}",
     "hitVerify": "Cliquez sur Vérifier une fois l'enregistrement en place.",
     "onItsOwn": "Le routage démarre tout seul une fois l'enregistrement en place.",
-    "everyThirty": "Vérifié toutes les 30 secondes, auprès des serveurs de noms du domaine lui-même."
+    "automatic": "Vérifié automatiquement, auprès des serveurs de noms du domaine lui-même."
   },
   "notices": {
     "viewDomains": "Voir les domaines"

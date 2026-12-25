@@ -13,7 +13,10 @@ import { poll } from "@/components/shared/use-poll";
 import { DomainNoticeContent } from "./domain-notice-content";
 import { Spinner } from "@/components/ui/spinner";
 
-const CHECK_INTERVAL_MS = 30_000;
+// Often while the record is likely being typed, then now and then.
+const CHECK_FAST_MS = 5_000;
+const CHECK_FAST_FOR_MS = 2 * 60_000;
+const CHECK_SLOW_MS = 30_000;
 // Resolvers forget a record within its TTL: Cloudflare's proxied ones live 5 minutes.
 const CACHES_FORGET_MS = 5 * 60_000;
 
@@ -110,8 +113,12 @@ export function DomainDnsAutoCheck({
       if (changed) router.refresh();
     }
 
-    const p = poll(checkAll, CHECK_INTERVAL_MS, () => {});
-    return () => p.stop();
+    const p = poll(checkAll, CHECK_FAST_MS, () => {});
+    const slow = setTimeout(() => p.setEvery(CHECK_SLOW_MS), CHECK_FAST_FOR_MS);
+    return () => {
+      clearTimeout(slow);
+      p.stop();
+    };
   }, [router, canVerify, t]);
 
   return (
@@ -152,7 +159,7 @@ export function DomainDnsAutoCheck({
             ? canVerify
               ? t("hitVerify")
               : t("onItsOwn")
-            : t("everyThirty")}
+            : t("automatic")}
         </p>
       </DomainNoticeContent>
     </div>

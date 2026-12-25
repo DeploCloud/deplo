@@ -174,7 +174,7 @@
     "cachesForget": "Os caches esquecem o registro antigo de {name}",
     "hitVerify": "Clique em Verificar quando o registro estiver pronto.",
     "onItsOwn": "O roteamento começa sozinho quando o registro estiver pronto.",
-    "everyThirty": "Verificado a cada 30 segundos, nos servidores de nomes do próprio domínio."
+    "automatic": "Verificado automaticamente, nos servidores de nomes do próprio domínio."
   },
   "notices": {
     "viewDomains": "Ver domínios"

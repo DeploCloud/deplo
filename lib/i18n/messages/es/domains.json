@@ -174,7 +174,7 @@
     "cachesForget": "Las cachés olvidan el registro antiguo de {name}",
     "hitVerify": "Pulsa Verificar cuando el registro esté listo.",
     "onItsOwn": "Empieza a enrutar solo cuando el registro esté listo.",
-    "everyThirty": "Se comprueba cada 30 segundos, en los servidores de nombres del propio dominio."
+    "automatic": "Se comprueba automáticamente, en los servidores de nombres del propio dominio."
   },
   "notices": {
     "viewDomains": "Ver dominios"

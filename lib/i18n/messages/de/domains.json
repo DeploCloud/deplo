@@ -174,7 +174,7 @@
     "cachesForget": "Caches vergessen den alten Eintrag von {name}",
     "hitVerify": "Klicke auf Prüfen, sobald der Eintrag steht.",
     "onItsOwn": "Das Routing startet von selbst, sobald der Eintrag steht.",
-    "everyThirty": "Alle 30 Sekunden geprüft, bei den Nameservern der Domain selbst."
+    "automatic": "Automatisch geprüft, bei den Nameservern der Domain selbst."
   },
   "notices": {
     "viewDomains": "Domains ansehen"
