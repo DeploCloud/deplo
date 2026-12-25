@@ -10,6 +10,7 @@ import { appPorts } from "../../db/schema/control-plane/apps";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
+import type { PublishedPort } from "../../types/container";
 import {
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
@@ -34,7 +35,12 @@ import { setAppPorts } from "./ports";
 const PROFILE = Symbol.for("deplo.instance-profile");
 const STAFF = "user_staff";
 const DEDICATED = "203.0.113.20";
-const PORT = { id: "prt_1", published: 15432, target: 5432, protocol: "tcp" };
+const PORT: PublishedPort = {
+  id: "prt_1",
+  published: 15432,
+  target: 5432,
+  protocol: "tcp",
+};
 
 let db: TestDb;
 let pg: PGlite;
