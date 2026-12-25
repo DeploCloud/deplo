@@ -7,7 +7,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ServerConnectionGuard } from "@/components/layout/server-connection-guard";
-import { clientMessages } from "@/lib/i18n/catalog";
 import { I18nProvider } from "@/components/i18n-provider";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { BrandProvider } from "@/components/brand/brand-provider";
@@ -77,7 +76,7 @@ export default async function RootLayout({
       style={{ colorScheme: theme }}
     >
       <body className="min-h-full bg-background text-foreground antialiased">
-        <I18nProvider locale={locale} messages={clientMessages(locale)}>
+        <I18nProvider locale={locale} brand={brand.name}>
           <BrandProvider brand={brand}>
             <ThemeProvider defaultTheme={theme}>
               <MotionProvider>

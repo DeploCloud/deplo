@@ -5,8 +5,9 @@ import path from "node:path";
 
 import { createTranslator } from "next-intl";
 
-import { CLIENT_AREAS, RAW } from "./catalog";
+import { RAW } from "./catalog";
 import { LOCALES } from "./locales";
+import clientAreas from "./messages/en/client";
 import { leaves, parse, sampleValues } from "./messages-test-helpers";
 
 function shape(message: string): string {
@@ -100,13 +101,11 @@ describe("i18n catalog", () => {
       }
     };
     for (const root of ["app", "components", "lib"]) walk(root);
-    const missing = [...used].filter(
-      (a) => !(CLIENT_AREAS as readonly string[]).includes(a),
-    );
+    const missing = [...used].filter((a) => !(a in clientAreas));
     assert.deepEqual(
       missing,
       [],
-      "add them to CLIENT_AREAS in lib/i18n/catalog.ts",
+      "add them to every lib/i18n/messages/<locale>/client.ts",
     );
   });
 
