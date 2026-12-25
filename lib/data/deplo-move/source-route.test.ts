@@ -11,7 +11,9 @@ process.env.DEPLO_PUBLIC_URL = "https://old.example";
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
+import type { MoveHello } from "../../deplo-move/protocol";
 import { apps } from "../../db/schema/control-plane/apps";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import {
   MOVE_FILENAME_HEADER,
   MOVE_PEER_HEADER,
@@ -20,6 +22,7 @@ import {
   type WorkloadRef,
 } from "../../deplo-move/protocol";
 import { seedApp } from "../app-graph-test-helpers";
+import { TEAM_A } from "../identity-test-helpers";
 import {
   moveFiles,
   moveHostPath,
@@ -209,9 +212,23 @@ test("the route refuses a missing or wrong code, and a wrong peer", async () => 
   const { code } = await mint();
   assert.equal((await route("hello", { code, peer: "" })).status, 400);
   assert.equal((await route("hello", { code, raw: "{nope" })).status, 400);
+  await db.insert(ipAssignments).values(
+    [null, "2026-12-02T00:00:00.000Z"].map((releasedAt, i) => ({
+      id: `ipa_${i}`,
+      serverId: "srv_1",
+      address: "203.0.113.40",
+      teamId: i ? "team_gone" : TEAM_A,
+      teamName: "A",
+      assignedBy: "staff",
+      assignedAt: "2026-12-01T00:00:00.000Z",
+      releasedAt,
+    })),
+  );
   const ok = await route("hello", { code });
   assert.equal(ok.status, 200);
-  assert.equal(((await ok.json()) as { state: string }).state, "bound");
+  const said = (await ok.json()) as MoveHello;
+  assert.equal(said.state, "bound");
+  assert.equal(said.dedicatedIpTeams?.length, 1);
 
   const wrong = await route("hello", { code, peer: "intruder" });
   assert.equal(wrong.status, 403);

@@ -15,6 +15,7 @@
   "oldIsOlder": "The old {brand} runs an older version ({version}): update it, then connect again.",
   "thisIsOlder": "This {brand} is older than the old one ({version}): update this {brand}, then connect again.",
   "profileDiffers": "The old {brand} has a different profile from this one: move between two Standard or two Hosting ones.",
+  "dedicatedIpsStay": "{count, plural, one {{teams} loses its dedicated IP} other {These teams lose their dedicated IPs: {teams}}}. The new machines do not have the old ones' addresses: after the move, give out the ones they have.",
   "notAMoveCode": "That is not a move code: create one on the old {brand} under Settings, Migrations, Move this {brand}.",
   "noPanelAddress": "This {brand} has no address yet: set it under Settings, so the old {brand} can send people here.",
   "notADeplo": "That address answered, but not as a {brand}.",

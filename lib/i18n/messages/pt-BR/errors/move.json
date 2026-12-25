@@ -15,6 +15,7 @@
   "oldIsOlder": "O {brand} antigo roda uma versão anterior ({version}): atualize-o e conecte de novo.",
   "thisIsOlder": "Este {brand} é mais antigo que o antigo ({version}): atualize este {brand} e conecte de novo.",
   "profileDiffers": "O {brand} antigo tem um perfil diferente deste: mude apenas entre dois Padrão ou dois Hospedagem.",
+  "dedicatedIpsStay": "{count, plural, one {{teams} perde o IP dedicado} other {Estas equipes perdem os IPs dedicados: {teams}}}. As máquinas novas não têm os endereços das antigas: depois da transferência, atribua os que elas têm.",
   "notAMoveCode": "Isso não é um código de transferência: crie um no {brand} antigo em Configurações, Migrações, Transferir este {brand}.",
   "noPanelAddress": "Este {brand} ainda não tem endereço: defina-o em Configurações, para que o {brand} antigo possa mandar as pessoas para cá.",
   "notADeplo": "Esse endereço respondeu, mas não como um {brand}.",

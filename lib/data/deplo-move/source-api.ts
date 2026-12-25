@@ -1,7 +1,7 @@
 import "server-only";
 
 import { instanceProfile } from "../hosting/profile";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -11,6 +11,7 @@ import {
   teams as teamsTable,
   users as usersTable,
 } from "../../db/schema/control-plane/identity";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { isDeploHostServer } from "../../deploy/domains";
 import {
@@ -75,7 +76,18 @@ export async function moveHello(caller: MoveCaller): Promise<MoveHello> {
     state: row.state as SourceMoveState,
     counts: { teams, users, apps, databases, servers },
     servers: await serverSummaries(),
+    dedicatedIpTeams: await dedicatedIpTeams(),
   };
+}
+
+async function dedicatedIpTeams(): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ id: teamsTable.id, name: teamsTable.name })
+    .from(ipAssignments)
+    .innerJoin(teamsTable, eq(teamsTable.id, ipAssignments.teamId))
+    .where(isNull(ipAssignments.releasedAt))
+    .orderBy(asc(teamsTable.name));
+  return rows.map((r) => r.name);
 }
 
 async function countByServer(

@@ -106,6 +106,8 @@ export interface MoveHello {
     servers: number;
   };
   servers: MoveServerSummary[];
+  // Teams with a dedicated IP, by name: the new machines do not have it.
+  dedicatedIpTeams?: string[];
 }
 
 export type WorkloadKind = "app" | "database";

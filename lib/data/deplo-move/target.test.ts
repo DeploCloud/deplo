@@ -330,6 +330,22 @@ test("an old server its Deplo cannot reach is a warning, not a block", async () 
   );
 });
 
+test("the preview names the teams that lose a dedicated IP", async () => {
+  old.hello = {
+    ...helloOf({
+      servers: [summary({ id: "srv_web", name: "web", apps: 1 })],
+    }),
+    dedicatedIpTeams: ["Acme", "Globex"],
+  };
+  const preview = await connect();
+  assert.equal(preview.canStart, true);
+  assert.ok(
+    preview.warnings.some((w) =>
+      w.startsWith("These teams lose their dedicated IPs: Acme, Globex. "),
+    ),
+  );
+});
+
 test("starting stores the server map, and refuses a map the roles do not allow", async () => {
   await seedServerRow(db, {
     id: "srv_vault",

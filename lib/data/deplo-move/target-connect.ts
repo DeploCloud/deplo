@@ -291,6 +291,14 @@ export async function inspect(
     warnings: [
       ...(hello.counts.apps > 0 ? [DOMAINS_WARNING] : []),
       ...addressWarning(hello.panelUrl),
+      ...(hello.dedicatedIpTeams?.length
+        ? [
+            translateError(currentLocale(), "move.dedicatedIpsStay", {
+              count: hello.dedicatedIpTeams.length,
+              teams: hello.dedicatedIpTeams.join(", "),
+            }),
+          ]
+        : []),
       ...unreachable.map(
         (s) =>
           `The old Deplo cannot reach ${s.name} right now, so its data cannot be copied until it is back.`,

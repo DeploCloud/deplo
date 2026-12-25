@@ -621,6 +621,73 @@ describe("Deplo move: dump and restore", () => {
     );
   });
 
+  test("a dedicated IP stays with the old machines: history only, and no name keeps it", async () => {
+    const IP = "198.51.100.40";
+    const HERE = "192.0.2.40";
+    await seedOldDeplo();
+    await q(
+      `insert into server_ip_addresses (server_id, address, kind, created_at)
+       values ('srv_worker', $1, 'dedicated', $2)`,
+      [IP, T0],
+    );
+    await q(
+      `insert into ip_assignments (id, server_id, address, team_id, team_name, assigned_by, assigned_at, released_by, released_at)
+       values ('ipa_held', 'srv_worker', $1, 'team_a', 'A', 'staff', $2, null, null),
+         ('ipa_past', 'srv_worker', $1, 'team_b', 'B', 'staff', $2, 'staff', $2)`,
+      [IP, T0],
+    );
+    await q(
+      `insert into ip_ports_left (assignment_id, kind, workload_id) values ('ipa_past', 'app', 'prj_web')`,
+    );
+    await q(`update domains set name = $1 where id = 'dom_auto'`, [
+      generated("web", IP),
+    ]);
+    await q(
+      `update domains set redirect_to = $1, source = 'redirect' where id = 'dom_custom'`,
+      [generated("web", IP)],
+    );
+    const lines = await collect(dumpInstance());
+    await becomeNewDeplo();
+    await q(
+      `insert into server_ip_addresses (server_id, address, kind, created_at)
+       values ('srv_new_host', $1, 'dedicated', $2)`,
+      [HERE, T1],
+    );
+    await restoreInstance(replay(lines), OPTS);
+
+    const pool = await q(`select server_id, address from server_ip_addresses`);
+    assert.deepEqual(pool.rows, [{ server_id: "srv_new_host", address: HERE }]);
+    const had = await q(
+      `select id, server_id, released_by, released_at is null as held from ip_assignments order by id`,
+    );
+    assert.deepEqual(had.rows, [
+      {
+        id: "ipa_held",
+        server_id: "srv_new_host",
+        released_by: "Deplo",
+        held: false,
+      },
+      {
+        id: "ipa_past",
+        server_id: "srv_new_host",
+        released_by: "staff",
+        held: false,
+      },
+    ]);
+    assert.deepEqual((await q(`select * from ip_ports_left`)).rows, []);
+    const names = await q(
+      `select id, name, redirect_to from domains where id in ('dom_auto', 'dom_custom') order by id`,
+    );
+    assert.deepEqual(names.rows, [
+      { id: "dom_auto", name: generated("web", SELF_IP), redirect_to: null },
+      {
+        id: "dom_custom",
+        name: "shop.example.com",
+        redirect_to: generated("web", SELF_IP),
+      },
+    ]);
+  });
+
   test("a server here takes every team when any old server it replaces had them", async () => {
     await seedOldDeplo();
     await q(`update servers set all_teams = true where id = 'srv_worker'`);
