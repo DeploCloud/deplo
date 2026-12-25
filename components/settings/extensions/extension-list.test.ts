@@ -170,7 +170,15 @@ test("the hosting profile's extension says it is part of it, and offers only its
 
   const lab = html({
     signedBy: "development",
-    webhooks: [{ id: "billing", label: "Billing", url: "https://acme.com/x" }],
+    webhooks: [
+      {
+        id: "billing",
+        label: "Billing",
+        url: "https://acme.com/x",
+        sync: true,
+        public: true,
+      },
+    ],
   });
   assert.match(lab, /Development key/);
   assert.match(lab, /Settings/);
