@@ -52,14 +52,16 @@ export interface ReadConnectionLogResponse {
   /** Ask again from here; the same cursor when nothing is new. */
   nextCursor: string;
   /**
-   * The log does not reach back to the cursor or to since_unix_ms: rows were removed by their keep time or the
-   * ceiling, or never kept.
+   * Part of what was asked is not in the log: it does not reach back to the cursor or to since_unix_ms, or it stopped
+   * being kept before until_unix_ms.
    */
   gap: boolean;
-  /** Connections the kernel reported faster than the agent could read them, since it started. */
+  /** Connections not kept since the agent started: too fast to read, or past the day's ceiling. */
   lost: number;
   /** Every row up to until_unix_ms was read: stop paging. Never set without until_unix_ms. */
   windowEnd: boolean;
+  /** The ceiling removed days that keep_days would still keep. */
+  trimmed: boolean;
 }
 
 export interface ConnectionRow {
@@ -85,6 +87,9 @@ export interface ReadAccessLogResponse {
   nextCursor: string;
   gap: boolean;
   windowEnd: boolean;
+  /** Requests not kept since the agent started: past the day's ceiling. */
+  lost: number;
+  trimmed: boolean;
 }
 
 export interface AccessRow {
@@ -538,7 +543,7 @@ export const ReadServerLogRequest: MessageFns<ReadServerLogRequest> = {
 };
 
 function createBaseReadConnectionLogResponse(): ReadConnectionLogResponse {
-  return { rows: [], nextCursor: "", gap: false, lost: 0, windowEnd: false };
+  return { rows: [], nextCursor: "", gap: false, lost: 0, windowEnd: false, trimmed: false };
 }
 
 export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = {
@@ -557,6 +562,9 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
     }
     if (message.windowEnd !== false) {
       writer.uint32(40).bool(message.windowEnd);
+    }
+    if (message.trimmed !== false) {
+      writer.uint32(48).bool(message.trimmed);
     }
     return writer;
   },
@@ -614,6 +622,14 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
             message.windowEnd = reader.bool();
             continue;
           }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.trimmed = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -641,6 +657,7 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
         : isSet(object.window_end)
         ? globalThis.Boolean(object.window_end)
         : false,
+      trimmed: isSet(object.trimmed) ? globalThis.Boolean(object.trimmed) : false,
     };
   },
 
@@ -661,6 +678,9 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
     if (message.windowEnd !== false) {
       obj.windowEnd = message.windowEnd;
     }
+    if (message.trimmed !== false) {
+      obj.trimmed = message.trimmed;
+    }
     return obj;
   },
 
@@ -674,6 +694,7 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
     message.gap = object.gap ?? false;
     message.lost = object.lost ?? 0;
     message.windowEnd = object.windowEnd ?? false;
+    message.trimmed = object.trimmed ?? false;
     return message;
   },
 };
@@ -969,7 +990,7 @@ export const ConnectionRow: MessageFns<ConnectionRow> = {
 };
 
 function createBaseReadAccessLogResponse(): ReadAccessLogResponse {
-  return { rows: [], nextCursor: "", gap: false, windowEnd: false };
+  return { rows: [], nextCursor: "", gap: false, windowEnd: false, lost: 0, trimmed: false };
 }
 
 export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
@@ -985,6 +1006,12 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
     }
     if (message.windowEnd !== false) {
       writer.uint32(32).bool(message.windowEnd);
+    }
+    if (message.lost !== 0) {
+      writer.uint32(40).int64(message.lost);
+    }
+    if (message.trimmed !== false) {
+      writer.uint32(48).bool(message.trimmed);
     }
     return writer;
   },
@@ -1034,6 +1061,22 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
             message.windowEnd = reader.bool();
             continue;
           }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.lost = longToNumber(reader.int64());
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.trimmed = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1060,6 +1103,8 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
         : isSet(object.window_end)
         ? globalThis.Boolean(object.window_end)
         : false,
+      lost: isSet(object.lost) ? globalThis.Number(object.lost) : 0,
+      trimmed: isSet(object.trimmed) ? globalThis.Boolean(object.trimmed) : false,
     };
   },
 
@@ -1077,6 +1122,12 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
     if (message.windowEnd !== false) {
       obj.windowEnd = message.windowEnd;
     }
+    if (message.lost !== 0) {
+      obj.lost = Math.round(message.lost);
+    }
+    if (message.trimmed !== false) {
+      obj.trimmed = message.trimmed;
+    }
     return obj;
   },
 
@@ -1089,6 +1140,8 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
     message.nextCursor = object.nextCursor ?? "";
     message.gap = object.gap ?? false;
     message.windowEnd = object.windowEnd ?? false;
+    message.lost = object.lost ?? 0;
+    message.trimmed = object.trimmed ?? false;
     return message;
   },
 };
