@@ -26,7 +26,11 @@ export async function resolveTeamServer(teamId: string, serverId?: string) {
     if (!server) throw userError("databases.server.notFound");
     await assertQuotaServer(teamId, server);
   } else {
-    server = await placeQuotaWorkload(teamId, servers);
+    // Only where the database could be provisioned, home or not.
+    server = await placeQuotaWorkload(
+      teamId,
+      servers.filter((s) => s.agent?.certFingerprint),
+    );
     // A capped member has no picker to answer with.
     if (!server && (servers.length === 1 || (await capsServerChoice(teamId))))
       server = servers.find((s) => s.agent?.certFingerprint) ?? servers[0];

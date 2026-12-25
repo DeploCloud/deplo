@@ -70,7 +70,7 @@ async function quotaPlacements(): Promise<
   }));
 }
 
-/** What each server can still sell to a team that is not on it yet; one with no specs is left out. */
+/** What each server can still sell to a team not on it; one with no specs is left out. */
 export async function serverRooms(
   serverIds: string[],
   exceptTeamId?: string,
@@ -149,7 +149,7 @@ async function serversOfTeam(teamId: string): Promise<string[]> {
   return [...new Set([...apps, ...dbs].map((r) => r.id))];
 }
 
-/** A new or bigger quota that does not fit a server the team runs on is refused before anything changes. */
+/** A bigger quota that does not fit a server the team runs on is refused, nothing changed. */
 export async function assertQuotaFits(
   teamId: string,
   quota: TeamQuota,
@@ -175,7 +175,7 @@ export async function assertQuotaFits(
 
 // shortcut: nothing locks the room between this read and the insert, so two creations at the same
 // instant can both take the last of it; lock per server if that is ever seen.
-/** Hosting's pick for a new App or database: a server the team runs on (services there reach each other), else for a quota the one with most room. Null leaves the caller's own pick. */
+/** Hosting's pick: the team's own server, else by quota the roomiest; null leaves the caller's. */
 export async function placeQuotaWorkload<
   S extends { id: string; name: string },
 >(teamId: string, candidates: S[]): Promise<S | null> {
@@ -203,7 +203,7 @@ export async function placeQuotaWorkload<
   return most(fit);
 }
 
-/** A server picked by hand for a quota team must have room for it, unless the team is already there. */
+/** A hand-picked server must have room for the quota, unless the team is already there. */
 export async function assertQuotaServer(
   teamId: string,
   server: { id: string; name: string },

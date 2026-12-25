@@ -121,14 +121,27 @@ const app = (userId: string, serverId?: string) =>
       deploy: false,
     }),
   );
+// Provisioning runs behind the call: wait, or it outlives the test database.
+async function settled<T extends { id: string }>(made: Promise<T>) {
+  const row = await made;
+  for (;;) {
+    const { rows } = await pg.query(
+      `select 1 from databases where id = '${row.id}' and status = 'provisioning'`,
+    );
+    if (!rows.length) return row;
+    await new Promise((r) => setTimeout(r, 10));
+  }
+}
 const database = (userId: string, serverId?: string) =>
-  as(userId, () =>
-    createDatabase({
-      name: "orders",
-      type: "postgres",
-      version: "16",
-      serverId,
-    }),
+  settled(
+    as(userId, () =>
+      createDatabase({
+        name: "orders",
+        type: "postgres",
+        version: "16",
+        serverId,
+      }),
+    ),
   );
 const count = async (table: string) =>
   Number(
@@ -272,14 +285,16 @@ test("hosting: a capped member picks no server at creation", async () => {
   assert.equal((await database(USER_1)).serverId, "srv_1");
   // Beside its App is not a choice.
   await seedApp(db, { id: "prj_web", serverId: "srv_2" });
-  const made = await as(USER_1, () =>
-    createDatabaseForApp({
-      appId: "prj_web",
-      key: "DATABASE_URL",
-      name: "cache",
-      type: "redis",
-      version: "7",
-    }),
+  const made = await settled(
+    as(USER_1, () =>
+      createDatabaseForApp({
+        appId: "prj_web",
+        key: "DATABASE_URL",
+        name: "cache",
+        type: "redis",
+        version: "7",
+      }),
+    ),
   );
   assert.equal(made.serverId, "srv_2");
   // Staff still pick.
@@ -354,4 +369,13 @@ test("an extension alone picks a server, if it has room", async () => {
     return keyOf("teams.quota.noRoom")(e);
   });
   assert.equal((await alone("srv_2")).serverId, "srv_2");
+});
+
+test("hosting: an unprovisioned server is nobody's home for a database", async () => {
+  hosting();
+  await cappedOnSecondServer();
+  await pg.exec(
+    `update servers set agent_cert_fingerprint = null where id = 'srv_2'`,
+  );
+  assert.equal((await database(USER_1)).serverId, "srv_1");
 });
