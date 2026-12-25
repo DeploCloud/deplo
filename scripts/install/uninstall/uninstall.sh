@@ -30,6 +30,7 @@ AGENT_DATA="/var/lib/deplo-agent"
 UNIT="/etc/systemd/system/deplo-agent.service"
 TRAEFIK_DIR="$AGENT_DATA/traefik"
 STACKS_DIR="/data/stacks"
+SYSCTL_DIR="/etc/sysctl.d"
 
 # Containers Deplo names explicitly (they carry no deplo.managed label, so the
 # label sweep below would miss them): the reverse proxy and the legacy SSH
@@ -302,6 +303,26 @@ if [ -f "$AGENT_BIN" ]; then
 else
   skip "No agent binary at $AGENT_BIN"
 fi
+
+# The agent's firewall outlives it: left behind, it keeps limiting and refusing containers' traffic.
+remove_agent_network_rules() {
+  local t f tables="" files=""
+  if command -v nft >/dev/null 2>&1; then
+    for t in deplo_bw deplo_egress deplo_hostguard; do
+      nft list table inet "$t" >/dev/null 2>&1 && tables="$tables $t"
+    done
+  fi
+  for f in "$SYSCTL_DIR"/60-deplo-ipv6-ra.conf "$SYSCTL_DIR"/60-deplo-ipv6-ra-*.conf; do
+    [ -f "$f" ] && files="$files $f"
+  done
+  [ -n "$tables$files" ] || return 0
+  step "Removing the agent's firewall rules and router advert settings"
+  for t in $tables; do run nft delete table inet "$t"; done
+  # shellcheck disable=SC2086 # word splitting is the point: one file per arg
+  [ -z "$files" ] || run rm -f $files
+  applied "Firewall rules removed"
+}
+remove_agent_network_rules
 
 # Only an IPv6-only server has these: its IPv4 through NAT64, and the DNS64 resolvers.
 if [ -f /etc/systemd/system/deplo-clat.service ]; then

@@ -1,0 +1,67 @@
+import "server-only";
+
+import { eq, isNull } from "drizzle-orm";
+
+import { getDb } from "../../db/client";
+import { users } from "../../db/schema/control-plane/identity";
+import { instanceSettings } from "../../db/schema/control-plane/instance";
+import { nowIso } from "../../ids";
+
+// EXT-4: the instance's profile, chosen by the installer and never changed afterwards.
+export type InstanceProfile = "standard" | "hosting";
+
+// A scalar global: the test runner puts it back after each file, and a written profile never changes.
+const KEY = Symbol.for("deplo.instance-profile");
+const slot = globalThis as unknown as { [KEY]?: InstanceProfile };
+
+export async function instanceProfile(): Promise<InstanceProfile> {
+  const known = slot[KEY];
+  if (known) return known;
+  const [row] = await getDb()
+    .select({ profile: instanceSettings.profile })
+    .from(instanceSettings)
+    .limit(1);
+  if (row?.profile !== "hosting" && row?.profile !== "standard")
+    return "standard";
+  return (slot[KEY] = row.profile);
+}
+
+export async function isHostingProfile(): Promise<boolean> {
+  return (await instanceProfile()) === "hosting";
+}
+
+/** At boot: writes the profile once, from DEPLO_PROFILE, and only on an instance nobody uses yet. */
+export async function writeProfileAtBoot(
+  env: string | undefined = process.env.DEPLO_PROFILE,
+): Promise<InstanceProfile> {
+  const db = getDb();
+  const [row] = await db
+    .select({ profile: instanceSettings.profile })
+    .from(instanceSettings)
+    .limit(1);
+  if (row?.profile === "hosting" || row?.profile === "standard")
+    return row.profile;
+  // An existing Deplo never becomes a hosting one: its teams and servers were not built for it.
+  const [anyone] = await db.select({ id: users.id }).from(users).limit(1);
+  const profile: InstanceProfile =
+    env?.trim() === "hosting" && !anyone ? "hosting" : "standard";
+  const set = {
+    profile,
+    // No admin exists yet to turn it on through the settings.
+    ...(profile === "hosting" ? { experimentalFeaturesEnabled: true } : {}),
+    updatedAt: nowIso(),
+  };
+  await db
+    .insert(instanceSettings)
+    .values({ id: "default", ...set })
+    .onConflictDoUpdate({
+      target: instanceSettings.id,
+      set,
+      setWhere: isNull(instanceSettings.profile),
+    });
+  const [after] = await db
+    .select({ profile: instanceSettings.profile })
+    .from(instanceSettings)
+    .where(eq(instanceSettings.id, "default"));
+  return (after?.profile as InstanceProfile | undefined) ?? profile;
+}

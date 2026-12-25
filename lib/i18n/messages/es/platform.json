@@ -333,7 +333,12 @@
     "runsOn": "Corre en",
     "agent": "Agente del servidor",
     "unknown": "desconocido",
-    "notAdded": "Servidor no añadido"
+    "notAdded": "Servidor no añadido",
+    "profile": "Perfil",
+    "profiles": {
+      "standard": "Estándar",
+      "hosting": "Hosting"
+    }
   },
   "owner": {
     "title": "Propietario de la instancia",

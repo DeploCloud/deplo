@@ -1,0 +1,176 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { bash, shellFn } from "./install-script-test-helpers";
+
+const STUBS = `ok(){ :; }; warn(){ :; }; note(){ :; }; err(){ echo "ERR $*" >&2; }; exec 9>/dev/null;`;
+
+test("a hosting proxy logs requests without query strings or headers", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-hosting-"));
+  try {
+    const out = await bash(
+      `${STUBS}
+       ${await shellFn("install-agent.sh", "hosting_traefik_blocks")}
+       ${await shellFn("install-agent.sh", "traefik_compose")}
+       hosting_traefik_blocks ${dir}
+       traefik_compose /acme | sed '/^$/d'`,
+    );
+    assert.match(
+      out,
+      /--accesslog\.filepath=\/var\/log\/deplo-access\/access\.log/,
+    );
+    assert.match(out, /--accesslog\.fields\.headers\.defaultmode=drop/);
+    assert.match(out, /--accesslog\.fields\.names\.RequestPath=keep/);
+    assert.ok(out.includes(`- ${dir}/access-log:/var/log/deplo-access`));
+    assert.equal(out.match(/userns_mode: "host"/g)?.length, 2);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("an ordinary proxy logs nothing and keeps Docker's user ids", async () => {
+  const out = await bash(
+    `${await shellFn("install-agent.sh", "traefik_compose")}
+     traefik_compose /acme | sed '/^$/d'`,
+  );
+  assert.doesNotMatch(out, /accesslog|userns_mode/);
+});
+
+test("the user id check refuses an unprivileged LXC container's 65536 ids", async () => {
+  const fn = await shellFn("install.sh", "userns_range_too_small");
+  const check = (map: string) =>
+    bash(
+      `userns_ids_available(){ echo $(( ${map} )); }
+       ${fn}
+       userns_range_too_small && echo small || echo enough`,
+    );
+  assert.equal((await check("65536")).trim(), "small");
+  assert.equal((await check("4294967295")).trim(), "enough");
+});
+
+test("hosting merges daemon.json and keeps what the operator set", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-daemon-"));
+  try {
+    const cfg = join(dir, "daemon.json");
+    await writeFile(cfg, JSON.stringify({ "log-driver": "local" }));
+    const fn = (await shellFn("install.sh", "configure_docker_hosting"))
+      .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
+      .replaceAll("mkdir -p /etc/docker", ":");
+    await bash(
+      `${STUBS} docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
+       ${fn}
+       configure_docker_hosting yes`,
+    );
+    assert.deepEqual(JSON.parse(await readFile(cfg, "utf8")), {
+      "log-driver": "local",
+      "no-new-privileges": true,
+      "userns-remap": "default",
+    });
+    await writeFile(cfg, "{}");
+    await bash(
+      `${STUBS} docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
+       ${fn}
+       configure_docker_hosting no`,
+    );
+    assert.deepEqual(JSON.parse(await readFile(cfg, "utf8")), {
+      "no-new-privileges": true,
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("without a remap the installer claims only what it set", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-daemon-"));
+  try {
+    const cfg = join(dir, "daemon.json");
+    const fn = (await shellFn("install.sh", "configure_docker_hosting"))
+      .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
+      .replaceAll("mkdir -p /etc/docker", ":");
+    const run = (remap: string) =>
+      bash(
+        `${STUBS} ok(){ echo "OK $*"; }; docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
+         ${fn}
+         configure_docker_hosting ${remap}`,
+      );
+    await writeFile(cfg, "{}");
+    assert.equal(
+      (await run("no")).trim(),
+      "OK No process in a container gains privileges",
+    );
+    assert.equal(
+      (await run("no")).trim(),
+      "OK No process in a container gains privileges",
+    );
+    await writeFile(cfg, "{}");
+    assert.equal(
+      (await run("yes")).trim(),
+      "OK Docker keeps customers' containers apart own user ids, no new privileges",
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("a remap Docker already runs is kept, whatever the user id count", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-daemon-"));
+  try {
+    const cfg = join(dir, "daemon.json");
+    await writeFile(cfg, JSON.stringify({ "userns-remap": "dockremap" }));
+    const out = await bash(
+      `${STUBS} warn(){ echo "WARN $*"; }; systemctl(){ :; }; dockerd(){ return 0; }
+       docker(){ [ "$1" = info ] && echo '[name=seccomp,profile=builtin name=userns name=cgroupns]'; return 0; }
+       userns_ids_available(){ echo 65536; }
+       ${await shellFn("install.sh", "userns_range_too_small")}
+       ${await shellFn("install.sh", "userns_remap_active")}
+       ${(await shellFn("install.sh", "configure_docker_hosting"))
+         .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
+         .replaceAll("mkdir -p /etc/docker", ":")}
+       ${await shellFn("install.sh", "apply_hosting_docker")}
+       apply_hosting_docker stop; echo applied`,
+    );
+    assert.equal(out.trim(), "applied");
+    assert.deepEqual(JSON.parse(await readFile(cfg, "utf8")), {
+      "userns-remap": "dockremap",
+      "no-new-privileges": true,
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("install.sh --hosting writes DEPLO_PROFILE and userns-remap", async () => {
+  const script = await readFile("install.sh", "utf8");
+  assert.match(script, /--hosting\)\s+DEPLO_HOSTING=1/);
+  assert.match(script, /env_put DEPLO_PROFILE hosting/);
+  assert.match(script, /- DEPLO_PROFILE=\\\$\{DEPLO_PROFILE:-\}/);
+  assert.match(script, /apply_hosting_docker stop\n/);
+  assert.match(script, /d\["userns-remap"\] = /);
+});
+
+test("install.sh --hosting stops on a host with Deplo", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-env-"));
+  try {
+    const env = join(dir, ".env");
+    const fn = await shellFn("install.sh", "resolve_hosting");
+    const run = (flag: number) =>
+      bash(
+        `set -u; ${STUBS} note(){ echo "$*" >&2; }; ENV_FILE=${env} DEPLO_HOSTING=${flag}
+         ${fn}
+         resolve_hosting; echo "hosting=$DEPLO_HOSTING"`,
+      );
+    assert.equal((await run(1)).trim(), "hosting=1");
+    await writeFile(env, "DEPLO_VERSION=1\n");
+    await assert.rejects(run(1), /already runs Deplo/);
+    assert.equal((await run(0)).trim(), "hosting=0");
+    // A re-run of a hosting install is its update: it stays one, with or without the flag.
+    await writeFile(env, "DEPLO_PROFILE=hosting\n");
+    assert.equal((await run(0)).trim(), "hosting=1");
+    assert.equal((await run(1)).trim(), "hosting=1");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

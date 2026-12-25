@@ -7,6 +7,7 @@ import {
   DeploSettingsPanel,
 } from "@/components/settings/deplo-settings-panel/settings-tabs";
 import { getInstanceSettings } from "@/lib/data/instance-settings/settings-store";
+import { instanceProfile } from "@/lib/data/hosting/profile";
 import { getInstanceEmail } from "@/lib/data/instance-settings/instance-email";
 import { viewerIsInstanceOwner } from "@/lib/data/instance-owner";
 import { listAllUsers } from "@/lib/data/members/instance-users";
@@ -143,6 +144,7 @@ export default async function DeploSettingsPage() {
         branding={branding}
         email={email}
         extensionMaxBytes={LIMITS.archive}
+        profile={await instanceProfile()}
       />
     </div>
   );

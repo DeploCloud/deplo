@@ -159,6 +159,7 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
       "panel_tunnel_id",
       "panel_tunnel_dns_record_id",
       "panel_tunnel_api_token_enc",
+      "profile",
       "booted_version",
       "agent_rollout_by",
       "network_sweep_at",

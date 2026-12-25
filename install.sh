@@ -346,6 +346,8 @@ usage() {
   printf '   --owner-email <e>     create the owner account with a temporary password\n'
   printf '   --owner-password <p>  that password; the owner replaces it at first sign-in\n'
   printf '                         (DEPLO_OWNER_PASSWORD keeps it out of the process list)\n'
+  printf '   --hosting        set this Deplo up to host customers (once, at the first install)\n'
+  printf '   --no-userns-remap  with --hosting: accept a server that cannot keep container users apart\n'
   printf '   --yes            take every default\n'
   printf '   --force          continue even if the preflight failed\n'
   printf '   --plain          ASCII output, no colour, no spinners\n'
@@ -372,6 +374,8 @@ IP_FAMILY="${DEPLO_IP_FAMILY:-}"
 # The background half of a takeover, run by deplo-takeover.service: same script,
 # same steps, and at the end it waits for the dashboard instead of a person.
 TAKEOVER_WORKER=false
+DEPLO_HOSTING="${DEPLO_HOSTING:-0}"
+NO_USERNS_REMAP="${DEPLO_NO_USERNS_REMAP:-0}"
 # Kept verbatim for the sudo re-exec below, which happens after they are consumed.
 ORIG_ARGS=("$@")
 while [ $# -gt 0 ]; do
@@ -391,6 +395,8 @@ while [ $# -gt 0 ]; do
     --ipv6)      IP_FAMILY=ipv6 ;;
     --log-file)  UI_LOG="${2:-}"; shift ;;
     --takeover-worker) TAKEOVER_WORKER=true; ASSUME_YES=true ;;
+    --hosting)   DEPLO_HOSTING=1 ;;
+    --no-userns-remap) NO_USERNS_REMAP=1 ;;
     --help|-h)   WANT_HELP=true ;;
     *)
       ui_init
@@ -1794,6 +1800,157 @@ fi
 # ==============================================================================
 # 1. Docker
 # ==============================================================================
+# Hosting profile (DEP-287): customers' container users stay apart from the host's, and no
+# process in a container gains privileges. Set by --hosting or DEPLO_HOSTING=1.
+# https://deplo.build/docs/hosting/server-security
+
+# How many user ids this machine has. An unprivileged LXC container maps 65536: too few for a
+# second range of 65536 that also holds the nobody user (65534) images run as.
+userns_ids_available() {
+  awk '{ n += $3 } END { print n + 0 }' /proc/self/uid_map 2>/dev/null || echo 0
+}
+
+userns_range_too_small() {
+  local have
+  have="$(userns_ids_available)"
+  [ "${have:-0}" -lt 165536 ]
+}
+
+# A remap the daemon already runs (an operator's range that fits an LXC, say) keeps users apart.
+userns_remap_active() {
+  docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q 'name=userns'
+}
+
+# Writes no-new-privileges into daemon.json, keeping the rest, and userns-remap when $1 = yes
+# ($1 = keep: a remap already runs; no: none).
+configure_docker_hosting() {
+  local remap="$1" CFG=/etc/docker/daemon.json TMP RUNNING
+  local said="Docker keeps customers' containers apart" how="own user ids, no new privileges"
+  [ "$remap" != no ] || { said="No process in a container gains privileges"; how=""; }
+  TMP="$(mktemp)"
+  if [ ! -f "$CFG" ]; then
+    echo '{}' > "$TMP.in"
+  else
+    cp "$CFG" "$TMP.in"
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import json,sys
+src, remap = sys.argv[1], sys.argv[2] == "yes"
+with open(src) as f: d = json.load(f)
+d["no-new-privileges"] = True
+if remap: d["userns-remap"] = d.get("userns-remap") or "default"
+sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" > "$TMP" 2>/dev/null || {
+      err "Could not parse $CFG as JSON, leaving it untouched."; rm -f "$TMP" "$TMP.in"; return 1; }
+  elif command -v jq >/dev/null 2>&1; then
+    jq --arg r "$remap" '.["no-new-privileges"] = true
+      | if $r == "yes" then .["userns-remap"] = (.["userns-remap"] // "default") else . end' \
+      "$TMP.in" > "$TMP" 2>/dev/null || {
+      err "Could not parse $CFG as JSON, leaving it untouched."; rm -f "$TMP" "$TMP.in"; return 1; }
+  else
+    err "Neither python3 nor jq is available to write $CFG safely."; rm -f "$TMP" "$TMP.in"; return 1
+  fi
+  rm -f "$TMP.in"
+  if cmp -s "$TMP" "$CFG" 2>/dev/null; then
+    rm -f "$TMP"; ok "$said" "$how"; return 0
+  fi
+  if command -v dockerd >/dev/null 2>&1 \
+     && ! dockerd --validate --config-file="$TMP" >&9 2>&9; then
+    err "The hosting Docker settings failed validation, leaving $CFG untouched."
+    rm -f "$TMP"; return 1
+  fi
+  RUNNING="$(docker ps -q 2>/dev/null | wc -l | tr -d ' ' || true)"
+  [ -f "$CFG" ] && cp "$CFG" "$CFG.deplo-bak"
+  mkdir -p /etc/docker
+  install -m 0644 "$TMP" "$CFG"
+  rm -f "$TMP"
+  # A remap gives Docker a fresh store: what runs now would vanish from view, so never under a workload.
+  if [ "${RUNNING:-0}" -gt 0 ]; then
+    err "Docker is running $RUNNING container(s), so it was NOT restarted."
+    err "Apply the hosting settings in a maintenance window: systemctl restart docker"
+    return 0
+  fi
+  systemctl restart docker >&9 2>&9 || true
+  local i=0
+  until docker info >/dev/null 2>&1; do
+    i=$((i + 1)); [ "$i" -ge 20 ] && break
+    sleep 1
+  done
+  if docker info >/dev/null 2>&1; then
+    ok "$said" "$how"
+  else
+    err "Docker did not come back with the hosting settings - rolling back."
+    if [ -f "$CFG.deplo-bak" ]; then mv "$CFG.deplo-bak" "$CFG"; else rm -f "$CFG"; fi
+    systemctl restart docker >&9 2>&9 || true
+    return 1
+  fi
+}
+
+# $1 = stop: refuse a host that cannot hold a remap (the panel installer); otherwise warn (a server
+# agent: the panel decides whether to accept it).
+apply_hosting_docker() {
+  local on_small="$1" remap=yes
+  if userns_remap_active; then
+    remap=keep
+  elif [ "${NO_USERNS_REMAP:-0}" = 1 ]; then
+    remap=no
+    warn "Installing without separate user ids (--no-userns-remap)."
+    note "Customers' containers share user ids with each other on this server."
+  elif userns_range_too_small; then
+    if [ "$on_small" = stop ]; then
+      err "This server cannot keep customers' container users apart."
+      note "It has only $(userns_ids_available) user ids (an unprivileged LXC container has 65536)."
+      note "Use a virtual machine or a privileged container, or re-run with --no-userns-remap to accept it."
+      exit 1
+    fi
+    remap=no
+    warn "This server cannot keep customers' container users apart ($(userns_ids_available) user ids)."
+    note "Deplo refuses it until staff accept that when they add the server."
+  fi
+  configure_docker_hosting "$remap" || {
+    err "The hosting Docker settings were not applied."
+    exit 1
+  }
+}
+
+# The proxy's blocks in a hosting install; $1 is the folder next to its compose file.
+hosting_traefik_blocks() {
+  local dir="$1"
+  mkdir -p "$dir/access-log"
+  TRAEFIK_ACCESS_LOG="$(printf '%s\n' \
+    '      - --accesslog=true' \
+    '      - --accesslog.format=json' \
+    '      - --accesslog.filepath=/var/log/deplo-access/access.log' \
+    '      - --accesslog.fields.defaultmode=drop' \
+    '      - --accesslog.fields.headers.defaultmode=drop' \
+    '      - --accesslog.fields.names.StartUTC=keep' \
+    '      - --accesslog.fields.names.RequestHost=keep' \
+    '      - --accesslog.fields.names.RequestMethod=keep' \
+    '      - --accesslog.fields.names.RequestPath=keep' \
+    '      - --accesslog.fields.names.DownstreamStatus=keep' \
+    '      - --accesslog.fields.names.ClientHost=keep' \
+    '      - --accesslog.fields.names.DownstreamContentSize=keep' \
+    '      - --accesslog.fields.names.Duration=keep' \
+    '      - --accesslog.fields.names.RouterName=keep' \
+    '      - --accesslog.fields.names.ServiceName=keep')"
+  TRAEFIK_ACCESS_LOG_MOUNT="      - $dir/access-log:/var/log/deplo-access"
+  # Both read root-only files of the host: the socket, and the certificates.
+  TRAEFIK_USERNS='    userns_mode: "host"'
+}
+
+# The profile is written at the first boot only, so a Deplo in use never becomes a hosting one.
+# A re-run of a hosting install is its update, and stays one.
+resolve_hosting() {
+  [ -f "$ENV_FILE" ] || return 0
+  if grep -q '^DEPLO_PROFILE=hosting$' "$ENV_FILE"; then DEPLO_HOSTING=1; return 0; fi
+  [ "${DEPLO_HOSTING:-0}" = 1 ] || return 0
+  err "This server already runs Deplo: --hosting only sets up a new install."
+  note "Re-run without --hosting to update it, or install the hosting Deplo on a clean server."
+  # Nothing was updated, so the Updates tab has no refusal to show.
+  REFUSED_LEFT=1
+  exit 1
+}
+resolve_hosting
+
 phase "Docker"
 
 docker_version() { docker --version 2>/dev/null | awk '{print $3}' | tr -d , || true; }
@@ -1985,6 +2142,12 @@ configure_docker_address_pools
 configure_docker_ipv6
 ensure_clat
 
+if [ "${DEPLO_HOSTING:-0}" = 1 ]; then
+  apply_hosting_docker stop
+  # The panel reads its own data folder on the host, owned by the host's root.
+  PANEL_USERNS='    userns_mode: "host"'
+fi
+
 # ==============================================================================
 # 2. Workspace, secrets and the platform network
 # ==============================================================================
@@ -2061,6 +2224,7 @@ env_put() {
 env_put DEPLO_DOMAIN "${DEPLO_DOMAIN:-}"
 env_put ACME_EMAIL "${ACME_EMAIL:-}"
 env_put DEPLO_IP_FAMILY "$IP_FAMILY"
+[ "${DEPLO_HOSTING:-0}" = 1 ] && env_put DEPLO_PROFILE hosting
 
 # The token that lets THIS machine enroll itself as a server (agent 0). Appended
 # rather than written in the block above so an instance installed before host
@@ -2273,6 +2437,7 @@ services:
   traefik:
     image: traefik:v3.7.20
     container_name: deplo-traefik
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -2287,6 +2452,7 @@ services:
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=deplo
 ${TRAEFIK_FILE_PROVIDER:-}
+${TRAEFIK_ACCESS_LOG:-}
       - --entrypoints.web.address=:80
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
@@ -2316,6 +2482,7 @@ ${ACME_EMAIL:+      - --certificatesresolvers.letsencrypt.acme.email=$ACME_EMAIL
       - "${PROXY_BIND:-}${HTTPS_PORT:-443}:443"
     volumes:
       - $1:/acme
+${TRAEFIK_ACCESS_LOG_MOUNT:-}
 ${TRAEFIK_CERT_MOUNT:-}
     networks:
       - deplo
@@ -2329,6 +2496,7 @@ ${TRAEFIK_CONFIG_MOUNT:-}
   # endpoints the docker provider reads.
   deplo-socket-proxy:
     image: tecnativa/docker-socket-proxy:v0.5.0
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -2365,6 +2533,7 @@ YAML
 # lines from an empty block are harmless YAML, but stripped so the file an operator
 # opens on the host reads like one somebody wrote.
 write_traefik_compose() {
+  [ "${DEPLO_HOSTING:-0}" = 1 ] && hosting_traefik_blocks "$(dirname "$TRAEFIK_COMPOSE")"
   traefik_compose /opt/deplo/acme | sed '/^$/d' > "$TRAEFIK_COMPOSE"
 }
 
@@ -2510,6 +2679,7 @@ services:
     restart: unless-stopped
     # Fixed, so a recreated container still owns the scheduler leases its predecessor held.
     hostname: deplo
+${PANEL_USERNS:-}
     logging:
       driver: local
       options:
@@ -2546,6 +2716,8 @@ services:
       - DEPLO_ACME_EMAIL=\${ACME_EMAIL}
       # off: whoever runs this install manages Deplo's updates, so the panel never installs one itself.
       - DEPLO_AUTO_UPDATE=\${DEPLO_AUTO_UPDATE:-}
+      # hosting: read once, at the first boot (EXT-4).
+      - DEPLO_PROFILE=\${DEPLO_PROFILE:-}
     # NO docker.sock. The panel is the one container on this host reachable from
     # the internet, and a socket mount is root on the box for whoever reaches it -
     # so ADR-0006's "the control plane never touches a Docker socket" has to hold

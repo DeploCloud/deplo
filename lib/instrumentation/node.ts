@@ -20,6 +20,13 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] could not read the instance's brand:", e);
   }
+  // Before any link: a hosting server is set up as its first link comes in.
+  try {
+    const { writeProfileAtBoot } = await import("@/lib/data/hosting/profile");
+    await writeProfileAtBoot();
+  } catch (e) {
+    console.error("[deplo] could not write the instance profile:", e);
+  }
   // Read once at start, so the first visit to Templates opens as fast as the next.
   void import("@/lib/templates/catalog")
     .then((m) => Promise.all([m.listCatalog(), m.getStorefront()]))

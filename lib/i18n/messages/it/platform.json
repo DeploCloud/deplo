@@ -333,7 +333,12 @@
     "runsOn": "Gira su",
     "agent": "Agente del server",
     "unknown": "sconosciuto",
-    "notAdded": "Non aggiunta come server"
+    "notAdded": "Non aggiunta come server",
+    "profile": "Profilo",
+    "profiles": {
+      "standard": "Standard",
+      "hosting": "Hosting"
+    }
   },
   "owner": {
     "title": "Proprietario dell'istanza",

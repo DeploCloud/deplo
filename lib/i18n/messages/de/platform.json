@@ -333,7 +333,12 @@
     "runsOn": "Läuft auf",
     "agent": "Server-Agent",
     "unknown": "unbekannt",
-    "notAdded": "Server nicht hinzugefügt"
+    "notAdded": "Server nicht hinzugefügt",
+    "profile": "Profil",
+    "profiles": {
+      "standard": "Standard",
+      "hosting": "Hosting"
+    }
   },
   "owner": {
     "title": "Inhaber der Instanz",

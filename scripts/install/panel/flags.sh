@@ -11,6 +11,8 @@ usage() {
   printf '   --owner-email <e>     create the owner account with a temporary password\n'
   printf '   --owner-password <p>  that password; the owner replaces it at first sign-in\n'
   printf '                         (DEPLO_OWNER_PASSWORD keeps it out of the process list)\n'
+  printf '   --hosting        set this Deplo up to host customers (once, at the first install)\n'
+  printf '   --no-userns-remap  with --hosting: accept a server that cannot keep container users apart\n'
   printf '   --yes            take every default\n'
   printf '   --force          continue even if the preflight failed\n'
   printf '   --plain          ASCII output, no colour, no spinners\n'
@@ -37,6 +39,8 @@ IP_FAMILY="${DEPLO_IP_FAMILY:-}"
 # The background half of a takeover, run by deplo-takeover.service: same script,
 # same steps, and at the end it waits for the dashboard instead of a person.
 TAKEOVER_WORKER=false
+DEPLO_HOSTING="${DEPLO_HOSTING:-0}"
+NO_USERNS_REMAP="${DEPLO_NO_USERNS_REMAP:-0}"
 # Kept verbatim for the sudo re-exec below, which happens after they are consumed.
 ORIG_ARGS=("$@")
 while [ $# -gt 0 ]; do
@@ -56,6 +60,8 @@ while [ $# -gt 0 ]; do
     --ipv6)      IP_FAMILY=ipv6 ;;
     --log-file)  UI_LOG="${2:-}"; shift ;;
     --takeover-worker) TAKEOVER_WORKER=true; ASSUME_YES=true ;;
+    --hosting)   DEPLO_HOSTING=1 ;;
+    --no-userns-remap) NO_USERNS_REMAP=1 ;;
     --help|-h)   WANT_HELP=true ;;
     *)
       ui_init

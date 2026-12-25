@@ -8,6 +8,7 @@ services:
   traefik:
     image: traefik:v3.7.20
     container_name: deplo-traefik
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -22,6 +23,7 @@ services:
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=deplo
 ${TRAEFIK_FILE_PROVIDER:-}
+${TRAEFIK_ACCESS_LOG:-}
       - --entrypoints.web.address=:80
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
@@ -51,6 +53,7 @@ ${ACME_EMAIL:+      - --certificatesresolvers.letsencrypt.acme.email=$ACME_EMAIL
       - "${PROXY_BIND:-}${HTTPS_PORT:-443}:443"
     volumes:
       - $1:/acme
+${TRAEFIK_ACCESS_LOG_MOUNT:-}
 ${TRAEFIK_CERT_MOUNT:-}
     networks:
       - deplo
@@ -64,6 +67,7 @@ ${TRAEFIK_CONFIG_MOUNT:-}
   # endpoints the docker provider reads.
   deplo-socket-proxy:
     image: tecnativa/docker-socket-proxy:v0.5.0
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local

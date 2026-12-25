@@ -9,6 +9,7 @@ phase "Reverse proxy"
 # lines from an empty block are harmless YAML, but stripped so the file an operator
 # opens on the host reads like one somebody wrote.
 write_traefik_compose() {
+  [ "${DEPLO_HOSTING:-0}" = 1 ] && hosting_traefik_blocks "$(dirname "$TRAEFIK_COMPOSE")"
   traefik_compose /opt/deplo/acme | sed '/^$/d' > "$TRAEFIK_COMPOSE"
 }
 

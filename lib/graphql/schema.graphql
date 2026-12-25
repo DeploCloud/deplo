@@ -3740,6 +3740,14 @@ enum InstanceEmailProvider {
 }
 
 """
+standard: a team's own Deplo. hosting: a provider's, hosting its customers. Chosen at install, never changed.
+"""
+enum InstanceProfile {
+  hosting
+  standard
+}
+
+"""
 Settings that belong to this Deplo instance rather than to a team or a host: the address the panel answers on, and what version it runs.
 """
 type InstanceSettings {
@@ -3808,6 +3816,9 @@ type InstanceSettings {
   `stored` (set here), `environment` (DEPLO_PUBLIC_URL, set at install time) or `request` (derived from the browser's own host, which is a guess).
   """
   panelUrlSource: PanelUrlSource
+
+  """Experimental: what this Deplo was installed for."""
+  profile: InstanceProfile
   storedPanelUrl: String
 
   """When the last Usage report left, or null when none ever has."""

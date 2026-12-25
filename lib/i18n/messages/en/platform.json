@@ -333,7 +333,12 @@
     "runsOn": "Runs on",
     "agent": "Server agent",
     "unknown": "unknown",
-    "notAdded": "Not added as a server"
+    "notAdded": "Not added as a server",
+    "profile": "Profile",
+    "profiles": {
+      "standard": "Standard",
+      "hosting": "Hosting"
+    }
   },
   "owner": {
     "title": "Instance owner",

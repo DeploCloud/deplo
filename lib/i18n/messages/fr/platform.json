@@ -333,7 +333,12 @@
     "runsOn": "Tourne sur",
     "agent": "Agent du serveur",
     "unknown": "inconnu",
-    "notAdded": "Serveur non ajouté"
+    "notAdded": "Serveur non ajouté",
+    "profile": "Profil",
+    "profiles": {
+      "standard": "Standard",
+      "hosting": "Hébergement"
+    }
   },
   "owner": {
     "title": "Propriétaire de l'instance",

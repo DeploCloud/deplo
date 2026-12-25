@@ -87,7 +87,9 @@ export function DeploSettingsPanel({
   branding,
   email,
   extensionMaxBytes,
+  profile = "standard",
 }: {
+  profile?: "standard" | "hosting";
   branding: BrandingDraft | null;
   extensionMaxBytes: number;
   email: InstanceEmailDraft;
@@ -159,6 +161,7 @@ export function DeploSettingsPanel({
                 deploHostName: settings.deploHostName,
                 expectedAgentVersion: fleet.expected,
                 hosts,
+                profile,
               }}
               owner={
                 <InstanceOwnerRow

@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -180,4 +187,40 @@ test("takes deplo-clat away and puts the DNS resolvers NAT64 replaced back", asy
     /rm -f \/etc\/systemd\/resolved\.conf\.d\/deplo-nat64\.conf/,
   );
   assert.match(script, /run mv "\$f\.deplo-bak" "\$f"/);
+});
+
+test("takes the agent's firewall tables and router advert settings with it", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-uninstall-"));
+  try {
+    await mkdir(join(dir, "bin"));
+    await mkdir(join(dir, "sysctl"));
+    for (const f of [
+      "60-deplo-ipv6-ra.conf",
+      "60-deplo-ipv6-ra-eth0.conf",
+      "99-other.conf",
+    ])
+      await writeFile(join(dir, "sysctl", f), "");
+    await writeFile(
+      join(dir, "bin", "nft"),
+      `#!/bin/bash
+[ "$1" = list ] && [ "$4" = deplo_egress ] && exit 1
+echo "nft $*" >> ${dir}/nft.log`,
+      { mode: 0o755 },
+    );
+    const fn = await shellFn("uninstall.sh", "remove_agent_network_rules");
+    await bash(
+      `set -Eeuo pipefail
+       SYSCTL_DIR=${dir}/sysctl; step(){ :; }; applied(){ :; }; run(){ "$@"; }
+       ${fn}
+       remove_agent_network_rules`,
+      join(dir, "bin"),
+    );
+    const log = await readFile(join(dir, "nft.log"), "utf8");
+    assert.match(log, /nft delete table inet deplo_bw\n/);
+    assert.match(log, /nft delete table inet deplo_hostguard\n/);
+    assert.doesNotMatch(log, /delete table inet deplo_egress/);
+    assert.deepEqual(await readdir(join(dir, "sysctl")), ["99-other.conf"]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

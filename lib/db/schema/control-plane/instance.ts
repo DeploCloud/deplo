@@ -85,6 +85,8 @@ export const instanceSettings = pgTable("instance_settings", {
   emailSmtpPort: integer("email_smtp_port"),
   emailSmtpUser: text("email_smtp_user"),
   emailSecretEnc: text("email_secret_enc"),
+  // standard | hosting, written once at the first boot from DEPLO_PROFILE; nothing changes it after.
+  profile: text("profile"),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 

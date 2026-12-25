@@ -23,6 +23,8 @@ type Facts = {
   deploHostName: string | null;
   expectedAgentVersion: string;
   hosts: DiagnosticHost[];
+  /** Chosen by the installer, never changed afterwards. */
+  profile?: "standard" | "hosting";
 };
 
 // Ready to paste into a bug report.
@@ -63,6 +65,7 @@ export function InstanceFactsCard({
     [t("address"), facts.panelUrl],
     [t("runsOn"), facts.deploHostName ?? t("notAdded")],
     [t("agent"), agent],
+    [t("profile"), t(`profiles.${facts.profile ?? "standard"}`)],
   ];
   return (
     <SettingCard

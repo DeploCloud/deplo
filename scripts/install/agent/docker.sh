@@ -55,3 +55,9 @@ else
   configure_docker_ipv6
   ensure_clat
 fi
+
+# @include scripts/install/shared/hosting.sh
+
+if [ "${HOSTING:-0}" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; then
+  apply_hosting_docker warn
+fi

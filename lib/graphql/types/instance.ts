@@ -1,3 +1,4 @@
+import { instanceProfile } from "@/lib/data/hosting/profile";
 import { builder } from "../builder";
 import { LocaleEnum } from "./enums";
 import {
@@ -48,12 +49,23 @@ const PanelUrlSourceEnum = builder.enumType("PanelUrlSource", {
   values: ["stored", "environment", "request"] as const,
 });
 
+const InstanceProfileEnum = builder.enumType("InstanceProfile", {
+  description:
+    "standard: a team's own Deplo. hosting: a provider's, hosting its customers. Chosen at install, never changed.",
+  values: ["standard", "hosting"] as const,
+});
+
 export const InstanceSettingsRef = builder
   .objectRef<InstanceSettings>("InstanceSettings")
   .implement({
     description:
       "Settings that belong to this Deplo instance rather than to a team or a host: the address the panel answers on, and what version it runs.",
     fields: (t) => ({
+      profile: t.field({
+        type: InstanceProfileEnum,
+        description: "Experimental: what this Deplo was installed for.",
+        resolve: () => instanceProfile(),
+      }),
       panelUrl: t.exposeString("panelUrl", {
         description:
           "The address Deplo uses for itself right now. Every install command, deploy hook URL and invite link is built from it.",
