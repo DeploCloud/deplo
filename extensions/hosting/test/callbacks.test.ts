@@ -455,17 +455,33 @@ test("a callback that expires while it is being sent still counts as delivered",
   assert.deepEqual([row.state, row.body], ["delivered", ""]);
 });
 
-test("no approved destination: failed with a reason, no fetch", async () => {
-  const { host, sent } = await world();
-  host.deplo.destinations.clear();
-  for (const cause of ["a", "b", "c"]) await queue(host, "int_1", cause);
+test("no approved destination: that integration waits and tries again, the others get theirs", async () => {
+  const other = "https://other.example.com";
+  const { host, sent } = await world([
+    anIntegration(),
+    anIntegration({ id: "int_2", callback_url: `${other}/callback` }),
+  ]);
+  const approved = new Map(host.deplo.destinations);
+  host.deplo.destinations.delete("https://billing.example.com");
+  for (let i = 0; i < 12; i++) await queue(host, "int_1", `${i}`);
+  await queue(host, "int_2");
   await run(host);
-  assert.equal(sent.length, 0);
-  for (const r of await rows(host)) {
-    assert.equal(r.state, "failed");
-    assert.equal(r.last_error, "callback_not_approved");
-    assert.equal(r.body, "");
+  assert.deepEqual(
+    sent.map((s) => new URL(s.url).origin),
+    [other],
+  );
+  const mine = (await rows(host)).filter((r) => r.integration_id === "int_1");
+  assert.ok(mine.every((r) => r.state === "queued" && r.body));
+  const tried = mine.filter((r) => r.attempts);
+  assert.equal(tried.length, 5);
+  for (const r of tried) assert.equal(r.last_error, "callback_not_approved");
+
+  for (const [origin, d] of approved) host.deplo.destinations.set(origin, d);
+  for (let i = 0; i < 3; i++) {
+    mock.timers.tick(MINUTE);
+    await run(host);
   }
+  assert.ok((await rows(host)).every((r) => r.state === "delivered"));
 });
 
 test("no address, or an integration turned off: failed with a reason, no fetch", async () => {

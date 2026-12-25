@@ -69,7 +69,10 @@ async function send(
         }
       : {
           ...tried,
-          last_error: `callback_failed: ${why}`,
+          last_error:
+            why === "FORBIDDEN"
+              ? "callback_not_approved"
+              : `callback_failed: ${why}`,
           next_at: iso(
             Date.now() + WAITS[Math.min(attempts, WAITS.length - 1)] * MINUTE,
           ),
@@ -107,15 +110,12 @@ async function serve(
     const whys = await Promise.all(
       batch.map((row) => send(integration, row).catch(logged)),
     );
-    if (whys.includes("FORBIDDEN")) {
-      await giveUp({ integration_id: id }, "callback_not_approved");
-      return;
-    }
     if (whys.includes("TIMEOUT")) {
       await update("integrations", { id }, { callback_failed_at: iso() });
       return;
     }
-    if (whys.includes("UNAVAILABLE")) return;
+    // The address may be approved again, or its DNS right again, before the 24 hours end.
+    if (whys.includes("UNAVAILABLE") || whys.includes("FORBIDDEN")) return;
     if (paused) {
       await update("integrations", { id }, { callback_failed_at: null });
       paused = false;
