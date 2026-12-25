@@ -65,6 +65,7 @@ const DEDICATED = "203.0.113.20";
 const SECOND = "203.0.113.21";
 const V6 = "2001:db8::20";
 const TEAM_NET = `deplo-team-${TEAM_A}`;
+const PROFILE = Symbol.for("deplo.instance-profile");
 
 let db: TestDb;
 let pg: PGlite;
@@ -105,6 +106,7 @@ beforeEach(async () => {
   calls = [];
   caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
   failing = null;
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
   __setDnsResolve4ForTest(async () => []);
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table server_ip_addresses, ip_assignments, activities, instance_settings restart identity cascade;
@@ -376,7 +378,7 @@ describe("the IP pool (DEP-282)", () => {
     assert.equal((await portBindingFor(web))?.address, DEDICATED);
   });
 
-  test("a port is claimed per address and protocol", async () => {
+  test("a port is claimed per address, and per protocol only in hosting", async () => {
     await giveTeamA();
     await db.insert(appPorts).values({
       appId: "prj_web",
@@ -392,9 +394,16 @@ describe("the IP pool (DEP-282)", () => {
         protocol,
       });
     assert.equal(await claimed(DEDICATED, "tcp"), true);
-    assert.equal(await claimed(DEDICATED, "udp"), false);
+    assert.equal(
+      await claimed(DEDICATED, "udp"),
+      true,
+      "a standard Deplo claims a port whatever its protocol, as before",
+    );
     assert.equal(await claimed("203.0.113.99", "tcp"), false);
     assert.equal(await hostPortClaimed(SERVER_1, 5432), true);
+    (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+    assert.equal(await claimed(DEDICATED, "udp"), false);
+    assert.equal(await claimed(DEDICATED, "tcp"), true);
   });
 
   test("the deploy leaves from the team's address", async () => {

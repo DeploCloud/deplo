@@ -9,6 +9,7 @@ import {
 } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { addressesOfApp, heldOn } from "./ip-pool/binding";
+import { isHostingProfile } from "./hosting/profile";
 
 // A port on no address in particular is on every address, so it collides with all of them.
 export async function hostPortClaimed(
@@ -19,6 +20,7 @@ export async function hostPortClaimed(
   on: { address?: string | null; protocol?: "tcp" | "udp" } = {},
 ): Promise<boolean> {
   const held = await heldOn(serverId, db);
+  const protocol = (await isHostingProfile()) ? on.protocol : undefined;
   const mine = on.address ?? null;
   const overlaps = (theirs: string | null) =>
     mine == null || theirs == null || theirs === mine;
@@ -33,7 +35,7 @@ export async function hostPortClaimed(
       ),
     );
   if (
-    on.protocol !== "udp" &&
+    protocol !== "udp" &&
     dbs.some(
       (r) =>
         r.id !== except?.databaseId &&
@@ -59,7 +61,7 @@ export async function hostPortClaimed(
   return claimed.some(
     (r) =>
       r.id !== except?.appId &&
-      (on.protocol == null || r.protocol === on.protocol) &&
+      (protocol == null || r.protocol === protocol) &&
       overlaps(addressesOfApp(held, r)[0] ?? null),
   );
 }
