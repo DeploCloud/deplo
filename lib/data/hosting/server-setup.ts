@@ -5,6 +5,7 @@ import { asc, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { serverReachProbes } from "../../db/schema/control-plane/network";
+import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { nowIso } from "../../ids";
 import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
@@ -133,6 +134,14 @@ export async function setNetworkLogDays(
 ): Promise<NetworkLogDaysChange> {
   await requireInstanceAdmin();
   const teamId = await requireActiveTeamId();
+  return writeNetworkLogDays(input, { actor: await actorName(), teamId });
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. No `teamId` is an instance event. */
+export async function writeNetworkLogDays(
+  input: Partial<NetworkLogDays>,
+  opts: { actor: string; teamId?: string },
+): Promise<NetworkLogDaysChange> {
   const { connections, access } = input;
   for (const days of [connections, access])
     if (
@@ -156,9 +165,9 @@ export async function setNetworkLogDays(
       connections: days.connections,
       access: days.access,
     }),
-    await actorName(),
+    opts.actor,
     null,
-    teamId,
+    opts.teamId,
   );
   return { ...days, notApplied: await resendServerLogs() };
 }
@@ -189,6 +198,44 @@ async function resendServerLogs(): Promise<string[]> {
       }),
   );
   return missed.flat();
+}
+
+/** Ungated, for the hosting engine: the caller holds its own gate. Whether customers may run where container users are not kept apart. */
+export async function acceptSharedUserIds(
+  serverId: string,
+  accepted: boolean,
+  opts: { actor: string },
+): Promise<void> {
+  const server = await getServerById(serverId);
+  if (!server) throw userError("apps.server.notFound");
+  if ((server.acceptSharedUserIds ?? false) === accepted) return;
+  await getDb()
+    .update(serversTable)
+    .set({ acceptSharedUserIds: accepted })
+    .where(eq(serversTable.id, serverId));
+  await recordActivity(
+    "instance",
+    activityText(
+      accepted
+        ? "instance.sharedUserIdsAccepted"
+        : "instance.sharedUserIdsRefused",
+      { server: server.name },
+    ),
+    opts.actor,
+  );
+  if (accepted) await setUpAccepted(serverId);
+}
+
+// The gate refused the setup at its link, so port 25 and the host are still open there.
+async function setUpAccepted(serverId: string): Promise<void> {
+  if (!(await isHostingProfile())) return;
+  try {
+    const conn = await readAgent(serverId);
+    const hello = await conn.hello().finally(() => conn.close());
+    await hostingLinkSetup(serverId, hello);
+  } catch (e) {
+    console.warn(`[deplo] hosting setup of ${serverId} once accepted:`, e);
+  }
 }
 
 export interface HostAuditDTO {

@@ -48,11 +48,13 @@ import { addServer, reissueBootstrap } from "../servers/enrollment";
 import { getServerById } from "../servers/roster";
 import { setTeamSmtp } from "./smtp";
 import {
+  acceptSharedUserIds,
   auditServerHostReach,
   hostingLinkSetup,
   networkLogDays,
   serverHostAudit,
   setNetworkLogDays,
+  writeNetworkLogDays,
 } from "./server-setup";
 import { serversRefusedForSharedUserIds, sharedUserIdsRefused } from "./userns";
 
@@ -589,4 +591,72 @@ test("enrollment command carries DEPLO_HOSTING=1 in hosting only", async () => {
     (await again(plain.server.id)).installCommand,
     /sudo DEPLO_REINSTALL=1 bash /,
   );
+});
+
+test("writeNetworkLogDays changes only the days given, as an instance event", async () => {
+  const by = { actor: "Anna via hosting" };
+  assert.deepEqual(await writeNetworkLogDays({ access: 7 }, by), {
+    connections: 30,
+    access: 7,
+    notApplied: [],
+  });
+  assert.deepEqual(sent()[0]!.arg, logDays(30, 7));
+  await assert.rejects(
+    writeNetworkLogDays({ access: 0 }, by),
+    refusal("instance.networkLogDays"),
+  );
+  await staff(() => setNetworkLogDays({ access: 8 }));
+  const log = await db.select().from(activities);
+  assert.deepEqual(
+    log.map((a) => [a.teamId, a.actor]),
+    [
+      [null, by.actor],
+      [TEAM_B, STAFF],
+    ],
+    "a person's entry stays in the team they were on",
+  );
+});
+
+test("acceptSharedUserIds lets a refused server in, guarded at once", async () => {
+  const by = { actor: "Anna via hosting" };
+  await reports(SERVER_1, "ip.bind");
+  const refused = async () =>
+    (await serversRefusedForSharedUserIds([(await getServerById(SERVER_1))!]))
+      .size;
+  assert.equal(await refused(), 1);
+
+  await acceptSharedUserIds(SERVER_1, true, by);
+  assert.equal(await refused(), 0);
+  // Its link was refused, so port 25 and the host guard were never set there.
+  assert.deepEqual(rpcs(), [
+    "applyHostFirewall",
+    "applyServerLogs",
+    "auditHostReach",
+  ]);
+
+  await acceptSharedUserIds(SERVER_1, false, by);
+  assert.equal(await refused(), 1);
+  await acceptSharedUserIds(SERVER_1, false, by);
+  assert.deepEqual(
+    (await db.select().from(activities)).map((a) => [
+      a.teamId,
+      a.actor,
+      a.messageKey,
+    ]),
+    [
+      [null, by.actor, "instance.sharedUserIdsAccepted"],
+      [null, by.actor, "instance.sharedUserIdsRefused"],
+    ],
+  );
+  await assert.rejects(
+    acceptSharedUserIds("srv_nobody", true, by),
+    refusal("apps.server.notFound"),
+  );
+});
+
+test("acceptSharedUserIds holds for a server that is offline: its next link sets it up", async () => {
+  down.add(SERVER_1);
+  await acceptSharedUserIds(SERVER_1, true, { actor: "hosting" });
+  assert.equal((await getServerById(SERVER_1))!.acceptSharedUserIds, true);
+  assert.deepEqual(rpcs(), []);
 });
