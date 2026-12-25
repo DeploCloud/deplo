@@ -57,7 +57,9 @@ export const STAFF_CODES = [
   "callback_missing",
   "callback_not_approved",
   "callback_failed",
+  "callback_refused",
   "admin_only",
+  "name_taken",
   "link_missing",
   "email_not_sent",
 ] as const;

@@ -120,6 +120,18 @@ async function dropUnusedOrigins(): Promise<void> {
       await attempt("destinations.approve", { op: "remove", origin });
 }
 
+/** Names are told apart only among the integrations that are on. */
+async function nameTaken(name: string, id?: string): Promise<boolean> {
+  const on = await all(
+    "integrations",
+    { disabled_at: null },
+    { columns: ["id", "name"] },
+  );
+  return on.some(
+    (o) => o.id !== id && o.name.toLowerCase() === name.toLowerCase(),
+  );
+}
+
 /** Lets notices go to `origin`, as a public address or as a private one. */
 async function approve(
   origin: string,
@@ -205,16 +217,7 @@ const save: Fn<SaveIntegration, IntegrationView> = async (input, who) => {
       "Without its address WHMCS never learns that an order is ready.",
     );
 
-  const others = await all(
-    "integrations",
-    { disabled_at: null },
-    { columns: ["id", "name"] },
-  );
-  if (
-    others.some(
-      (o) => o.id !== id && o.name.toLowerCase() === name.toLowerCase(),
-    )
-  )
+  if (await nameTaken(name, id))
     return refuse(
       "already_exists",
       "provider",
@@ -252,19 +255,52 @@ const save: Fn<SaveIntegration, IntegrationView> = async (input, who) => {
   return ok(view(saved, !!address && allowPrivate));
 };
 
-/** The only time the key is said. The one before it stops here. */
-const newKey: Fn<{ id: string }, { key: string }> = async ({ id }, who) => {
-  const found = await working(id);
-  if (!found.ok) return found;
+/** Whether one that is off can come back: turning it off gave up its name and its address. */
+async function mayReturn(
+  { id, name, callback_url }: IntegrationRow,
+  allowPrivate: boolean,
+): Promise<Result<null>> {
+  if (await nameTaken(name, id))
+    return refuse(
+      "name_taken",
+      "provider",
+      `Another integration is called "${name}" now. Rename that one first.`,
+    );
+  const origin = originOf(callback_url);
+  if (!origin) return ok(null);
+  const approved = await approve(origin, allowPrivate);
+  return !approved.ok && approved.error.code === "invalid_value"
+    ? refuse("callback_refused", "provider", approved.error.message, {
+        field: "allowPrivate",
+      })
+    : approved;
+}
+
+/** The only time the key is said. The one before it stops here; one that is off comes back on. */
+const newKey: Fn<
+  { id: string; allowPrivate?: boolean },
+  { key: string }
+> = async ({ id, allowPrivate }, who) => {
+  const row = await find(id);
+  if (!row) return notFound();
+  if (row.disabled_at) {
+    const may = await mayReturn(row, allowPrivate === true);
+    if (!may.ok) return may;
+  }
   const prefix = randomId("dhk").slice(0, 12);
   const key = `${prefix}_${randomSecret()}`;
   await update(
     "integrations",
     { id },
     // Nobody has called with this one: "The billing has called" starts again.
-    { key_prefix: prefix, key_hash: await sha256(key), last_seen_at: null },
+    {
+      key_prefix: prefix,
+      key_hash: await sha256(key),
+      last_seen_at: null,
+      disabled_at: null,
+    },
   );
-  await logStaff(who, "integrations.new_key", found.value.name, prefix);
+  await logStaff(who, "integrations.new_key", row.name, prefix);
   return ok({ key });
 };
 

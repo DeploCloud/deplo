@@ -368,7 +368,7 @@ test("a disabled integration keeps its data and refuses the rest", async () => {
   assert.ok(off.disabled_at);
   await value(act(host, "disable", id));
   assert.equal((await row(host, id)).disabled_at, off.disabled_at);
-  for (const name of ["new_key", "new_secret", "test"])
+  for (const name of ["new_secret", "test"])
     assert.equal(
       (await refused(act(host, name, id)))[0],
       "integration_disabled",
@@ -376,6 +376,100 @@ test("a disabled integration keeps its data and refuses the rest", async () => {
   assert.equal((await refused(save(host, { id })))[0], "integration_disabled");
   assert.deepEqual(await row(host, id), off);
   await value(save(host));
+});
+
+const turnOn = (host: HostingHost, id: string, allowPrivate?: boolean) =>
+  host.call<Result<{ key: string }>>("integrations.new_key", {
+    id,
+    allowPrivate,
+  });
+
+test("a new key turns an integration on again, and the old key stays dead", async () => {
+  const host = hosting();
+  const { id } = await value(save(host));
+  const { key: old } = await value(act<{ key: string }>(host, "new_key", id));
+  await host.inside(() =>
+    insert("callbacks", {
+      id: "evt_1",
+      integration_id: id,
+      type: "service.ready",
+      body: "{}",
+      state: "failed",
+      next_at: "2026-12-25T10:00:00Z",
+      expires_at: "2026-12-26T10:00:00Z",
+    }),
+  );
+  await value(act(host, "disable", id));
+  assert.deepEqual(origins(host), []);
+  const { callback_secret } = await row(host, id);
+
+  const { key } = await value(turnOn(host, id));
+  const on = await row(host, id);
+  assert.equal(on.disabled_at, null);
+  assert.equal(on.key_hash, await sha256(key));
+  assert.notEqual(on.key_hash, await sha256(old));
+  assert.equal(on.last_seen_at, null);
+  assert.equal(on.callback_secret, callback_secret);
+  assert.deepEqual(origins(host), [BILLING]);
+  const [notice] = await host.inside(() => all("callbacks"));
+  assert.equal(notice.state, "failed");
+});
+
+test("an integration with no address for notices turns on too", async () => {
+  const host = hosting();
+  const { id } = await value(save(host, { type: "custom", callbackUrl: null }));
+  await value(act(host, "disable", id));
+  await value(turnOn(host, id));
+  assert.equal((await row(host, id)).disabled_at, null);
+  assert.deepEqual(origins(host), []);
+});
+
+test("a name taken in the meantime keeps an integration off", async () => {
+  const host = hosting();
+  const { id } = await value(save(host));
+  await value(act(host, "disable", id));
+  const other = await value(save(host, { name: "main BILLING" }));
+  const off = await row(host, id);
+  assert.equal((await refused(turnOn(host, id)))[0], "name_taken");
+  assert.deepEqual(await row(host, id), off);
+  await value(save(host, { id: other.id, name: "Second" }));
+  await value(turnOn(host, id));
+});
+
+test("an address that cannot be approved keeps an integration off", async () => {
+  const host = hosting();
+  const { deplo } = host;
+  deplo.privateOrigins.add(BILLING);
+  deplo.instanceAdmin = true;
+  const { id } = await value(save(host, { allowPrivate: true }));
+  await value(act(host, "disable", id));
+  const off = await row(host, id);
+  assert.deepEqual(await refused(turnOn(host, id)), [
+    "callback_refused",
+    "allowPrivate",
+  ]);
+  deplo.instanceAdmin = false;
+  assert.deepEqual(await refused(turnOn(host, id, true)), [
+    "admin_only",
+    "allowPrivate",
+  ]);
+  assert.deepEqual(approved(host), []);
+  deplo.instanceAdmin = true;
+  host.loseAnswer("destinations.approve");
+  assert.equal((await refused(turnOn(host, id, true)))[0], "unavailable");
+  assert.deepEqual(await row(host, id), off);
+
+  await value(turnOn(host, id, true));
+  assert.deepEqual(approved(host), [[BILLING, true]]);
+  assert.equal((await listed(host))[0].private, true);
+});
+
+test("a new key of an integration that is on asks nothing of its address", async () => {
+  const host = hosting();
+  await value(save(host));
+  const [{ id }] = await listed(host);
+  await value(act(host, "new_key", id));
+  assert.ok(!host.calls.some((c) => c.action === "destinations.approve"));
 });
 
 test("what does not exist is refused in words, and an id that is a condition is no id", async () => {

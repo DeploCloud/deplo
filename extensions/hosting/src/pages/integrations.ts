@@ -120,6 +120,22 @@ export async function render(ctx: Ctx) {
       ? t("ui.integrations.called", { when: when(ctx, i.last_seen_at) })
       : t("ui.integrations.not_called");
 
+  function privateBox(checked: boolean) {
+    const input = h("input", { type: "checkbox", checked });
+    input.setAttribute("aria-describedby", "private-hint");
+    const node = h(
+      "div",
+      { className: "field", "data-field": "allowPrivate" },
+      h("label", null, input, " ", t("ui.integrations.private")),
+      h(
+        "p",
+        { id: "private-hint", className: "muted" },
+        t("ui.integrations.private_hint"),
+      ),
+    );
+    return { input, node };
+  }
+
   /** The fields of an integration, and what they say now. */
   function fields(i: IntegrationView | null) {
     let type: Kind = i?.type ?? "whmcs";
@@ -169,11 +185,7 @@ export async function render(ctx: Ctx) {
       className: "mono",
       spellcheck: false,
     });
-    const inside = h("input", {
-      type: "checkbox",
-      checked: i?.private ?? false,
-    });
-    inside.setAttribute("aria-describedby", "private-hint");
+    const inside = privateBox(i?.private ?? false);
     const perMinute = h("input", {
       type: "number",
       className: "short",
@@ -195,16 +207,7 @@ export async function render(ctx: Ctx) {
       h(
         "div",
         { className: "stack" },
-        h(
-          "div",
-          { className: "field", "data-field": "allowPrivate" },
-          h("label", null, inside, " ", t("ui.integrations.private")),
-          h(
-            "p",
-            { id: "private-hint", className: "muted" },
-            t("ui.integrations.private_hint"),
-          ),
-        ),
+        inside.node,
         field(t("ui.integrations.sender"), sender, {
           name: "activationBy",
           hint: t("ui.integrations.sender_hint"),
@@ -234,7 +237,7 @@ export async function render(ctx: Ctx) {
           allowedIps: ips.value.split(/[\s,;]+/).filter(Boolean),
           perMinute: perMinute.valueAsNumber,
           callbackUrl: callbackOf(type, site.value) || null,
-          allowPrivate: inside.checked,
+          allowPrivate: inside.input.checked,
           activationBy: sender.value as SaveIntegration["activationBy"],
         };
         const saved = await call("integrations.save", input);
@@ -294,6 +297,7 @@ export async function render(ctx: Ctx) {
         back(),
         head,
         notice(t("ui.integrations.is_off", { when: when(ctx, i.disabled_at) })),
+        turnOn(i),
         await requests(i),
       );
     show(
@@ -320,6 +324,42 @@ export async function render(ctx: Ctx) {
               await detail(id);
           },
           "danger",
+        ),
+      ),
+    );
+  }
+
+  function turnOn(i: IntegrationView) {
+    const inside = privateBox(i.private);
+    const label = i.type === "whmcs" ? "site" : "callback";
+    return h(
+      "section",
+      { className: "card" },
+      h("p", null, t("ui.integrations.on_text")),
+      !!i.callback_url &&
+        h(
+          "div",
+          { className: "stack" },
+          h(
+            "p",
+            null,
+            `${t(`ui.integrations.${label}`)}: ${siteOf(i.type, i.callback_url)}`,
+          ),
+          inside.node,
+        ),
+      h(
+        "div",
+        { className: "row" },
+        button(
+          t("ui.integrations.on"),
+          async () => {
+            const made = await call("integrations.new_key", {
+              id: i.id,
+              allowPrivate: inside.input.checked,
+            });
+            if (made) await detail(i.id, made.value);
+          },
+          "primary",
         ),
       ),
     );
