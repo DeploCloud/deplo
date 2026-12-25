@@ -214,12 +214,6 @@ export function scopedInstallationToken(
 
 export class GithubPermissionError extends UserError {}
 
-export async function installationWithApp(
-  installationId: string,
-): Promise<{ app: GithubApp; install: GithubInstallation } | null> {
-  return findInstallation(installationId);
-}
-
 // For a builder's version lookups on public repos: scoped to metadata, a leaked copy reads nothing private.
 export async function buildMetadataToken(
   teamId: string,

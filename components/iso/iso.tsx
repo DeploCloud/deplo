@@ -223,18 +223,6 @@ function Dashed({
   );
 }
 
-/** The brand's dimension cross, no label. */
-export function Tick({ at }: { at: P }) {
-  const [x, y] = pt(at);
-  return (
-    <path
-      d={`M${x - 5} ${y}h10M${x} ${y - 5}v10`}
-      className="stroke-muted-foreground"
-      strokeWidth="1"
-    />
-  );
-}
-
 /** The dashed legs under a slab, down to the plane below. */
 export function Legs({
   at: [x, y, z],
@@ -281,38 +269,6 @@ export function Ring({
 
 const RX = RUN * Math.SQRT2;
 const RY = UNIT / Math.SQRT2;
-
-/** An upright cylinder standing on the plane at `at` (its centre), `r` grid steps wide. */
-export function Cylinder({
-  at,
-  r,
-  h,
-  tone: t = plain,
-  className,
-  style,
-  children,
-}: {
-  at: P;
-  r: number;
-  h: number;
-  tone?: Tone;
-  children?: React.ReactNode;
-} & Styled) {
-  const [cx, cy] = pt(at);
-  const rx = RX * r;
-  const ry = RY * r;
-  const top = cy - h * UNIT;
-  return (
-    <g stroke={t.stroke} strokeWidth="1.5" className={className} style={style}>
-      <path
-        d={`M${cx - rx} ${top}V${cy}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}V${top}`}
-        fill={t.left}
-      />
-      <ellipse cx={cx} cy={top} rx={rx} ry={ry} fill={t.top} />
-      {children}
-    </g>
-  );
-}
 
 /** A flat isometric circle on the plane at `at`. */
 export function Disc({

@@ -1,6 +1,3 @@
-export type StorageFileState =
-  "text" | "new" | "folder" | "binary" | "too-large";
-
 export interface StorageFileDraft {
   path: string;
   status: "loading" | "editable" | "blocked" | "error";

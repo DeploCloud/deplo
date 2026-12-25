@@ -22,8 +22,6 @@ import { recordActivity } from "../activity";
 import { restoreTunnelConnectors, stopProviderConnectors } from "./tunnels";
 
 export type DnsProviderKind = "cloudflare";
-export const DNS_PROVIDERS: readonly DnsProviderKind[] = ["cloudflare"];
-
 export interface DnsProviderTeam {
   id: string;
   name: string;

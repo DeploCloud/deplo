@@ -141,22 +141,6 @@ export interface Membership {
   createdAt: string;
 }
 
-export type InviteStatus = "pending" | "accepted" | "revoked";
-
-export interface Invite {
-  id: ID;
-  teamId: ID;
-  email: string;
-  role: Role;
-  capabilities: Capability[];
-  tokenHash: string;
-  status: InviteStatus;
-  invitedBy: string;
-  expiresAt: string;
-  createdAt: string;
-  acceptedAt: string | null;
-}
-
 export type RegistrationLinkStatus = "pending" | "used" | "revoked";
 
 export interface RegistrationLink {
@@ -168,17 +152,6 @@ export interface RegistrationLink {
   expiresAt: string;
   createdAt: string;
   usedAt: string | null;
-}
-
-export interface ApiToken {
-  id: ID;
-  teamId: ID;
-  userId: ID;
-  name: string;
-  tokenHash: string;
-  prefix: string;
-  lastUsedAt: string | null;
-  createdAt: string;
 }
 
 export interface VarAuthor {

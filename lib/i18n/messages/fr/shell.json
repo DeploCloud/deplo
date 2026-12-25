@@ -234,7 +234,6 @@
     "fixes": "{product} {version} corrige une faille de sécurité",
     "available": "{product} {version} est disponible",
     "securityFix": "Correctif de sécurité",
-    "youHave": "{label} - vous avez la v{current}",
     "buildingCommit": "Build du commit {commit}",
     "updatingTo": "Mise à jour vers la v{version}",
     "restarting": "Les Apps en ligne continuent de tourner. Le tableau de bord est injoignable pendant le redémarrage de {product}."

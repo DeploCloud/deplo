@@ -154,17 +154,6 @@ export async function githubRequest(
   return res;
 }
 
-/** The next moment a budget lets a person's request through, or null when it is open now. */
-export async function githubOpensAt(bucket: string): Promise<string | null> {
-  try {
-    await assertGithubOpen(bucket);
-    return null;
-  } catch (e) {
-    if (e instanceof GithubLimitedError) return e.until;
-    throw e;
-  }
-}
-
 export async function sweepGithubLimits(): Promise<void> {
   try {
     await getDb().execute(

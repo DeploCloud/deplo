@@ -234,7 +234,6 @@
     "fixes": "{product} {version} corregge una falla di sicurezza",
     "available": "{product} {version} è disponibile",
     "securityFix": "Correzione di sicurezza",
-    "youHave": "{label} - hai la v{current}",
     "buildingCommit": "Build del commit {commit}",
     "updatingTo": "Aggiornamento alla v{version}",
     "restarting": "Le tue App continuano a funzionare. Il pannello non è raggiungibile mentre {product} si riavvia."

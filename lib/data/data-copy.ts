@@ -92,15 +92,8 @@ export async function clearDataCopyError(
   } catch {}
 }
 
-let deployAnyway = async (appId: string): Promise<string> =>
+const deployAnyway = async (appId: string): Promise<string> =>
   (await redeploy(appId)).id;
-
-/** Test seam: what "Deploy anyway" starts; the deploy's own id comes back. */
-export function __setDeployAnywayForTest(
-  fn?: (appId: string) => Promise<string>,
-): void {
-  deployAnyway = fn ?? (async (appId) => (await redeploy(appId)).id);
-}
 
 export async function acceptDataCopyLoss(
   target: DataCopyTarget,

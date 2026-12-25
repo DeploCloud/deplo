@@ -234,7 +234,6 @@
     "fixes": "{product} {version} corrige un fallo de seguridad",
     "available": "{product} {version} está disponible",
     "securityFix": "Corrección de seguridad",
-    "youHave": "{label} - tienes la v{current}",
     "buildingCommit": "Compilando el commit {commit}",
     "updatingTo": "Actualizando a la v{version}",
     "restarting": "Las Apps con deploy siguen funcionando. El panel no está disponible mientras {product} se reinicia."

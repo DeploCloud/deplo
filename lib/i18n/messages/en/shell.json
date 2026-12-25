@@ -234,7 +234,6 @@
     "fixes": "{product} {version} fixes a security flaw",
     "available": "{product} {version} is available",
     "securityFix": "Security fix",
-    "youHave": "{label} - you have v{current}",
     "buildingCommit": "Building commit {commit}",
     "updatingTo": "Updating to v{version}",
     "restarting": "Deployed apps keep running. The dashboard is unreachable while {product} restarts."

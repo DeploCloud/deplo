@@ -8,11 +8,6 @@ export const PROTECTED_RESOURCE_PATH = "/.well-known/oauth-protected-resource";
 
 export const AUTH_BASE_PATH = "/api/auth";
 
-export function oauthIssuer(): string | null {
-  const base = publicBaseUrl();
-  return base ? `${base}${AUTH_BASE_PATH}` : null;
-}
-
 export function mcpResource(): string | null {
   const base = publicBaseUrl();
   return base ? `${base}${MCP_RESOURCE_PATH}` : null;

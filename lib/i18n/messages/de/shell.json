@@ -234,7 +234,6 @@
     "fixes": "{product} {version} behebt eine Sicherheitslücke",
     "available": "{product} {version} ist verfügbar",
     "securityFix": "Sicherheitsupdate",
-    "youHave": "{label} - du hast v{current}",
     "buildingCommit": "Commit {commit} wird gebaut",
     "updatingTo": "Update auf v{version}",
     "restarting": "Deployte Apps laufen weiter. Das Dashboard ist nicht erreichbar, während {product} neu startet."

@@ -44,8 +44,6 @@ type Reach = UserPermission["reach"];
 // What roles hold; `instance` reach is given person by person instead (extension_user_grants, decisions §4i).
 const ASSIGNABLE: readonly Reach[] = ["resource", "team"];
 
-export const isExtensionPermission = (name: string) => name.startsWith("ext.");
-
 /** Rows of a role that are Deplo capabilities, never an extension's function permission. */
 export const capabilityRow = notLike(
   teamRoleCapabilitiesTable.capability,

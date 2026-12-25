@@ -95,7 +95,6 @@ const LOOSE_LIB = [
   "activity-filter.test.ts",
   "activity-filter.ts",
   "activity-types.ts",
-  "after-paint.ts",
   "agent-reachability.ts",
   "alerts.test.ts",
   "alerts.ts",
