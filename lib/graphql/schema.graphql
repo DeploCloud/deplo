@@ -3149,6 +3149,7 @@ type ExperimentalFeatures {
 
 """An extension installed on this instance."""
 type Extension {
+  approvedDestinations: [ExtensionDestination!]
   author: ExtensionAuthor
 
   """
@@ -3186,6 +3187,14 @@ type Extension {
 type ExtensionAuthor {
   name: String
   url: String
+}
+
+"""An address approved from the extension's own pages, for its requests."""
+type ExtensionDestination {
+  origin: String
+
+  """An instance admin let it be a private address."""
+  private: Boolean
 }
 
 """
@@ -5821,7 +5830,7 @@ type Mutation {
   setExperimentalFeatures(enabled: Boolean!): ExperimentalFeatures
 
   """
-  Experimental: Change an extension's settings. One left out stays as it is. For an instance admin, or a person signed in to the panel whom one gave `ext.<slug>.settings.write`; that person reads no worker, data or webhooks back.
+  Experimental: Change an extension's settings. One left out stays as it is. For an instance admin, or a person signed in to the panel whom one gave `ext.<slug>.settings.write`; that person reads no worker, data, webhooks or approved addresses back.
   """
   setExtensionSettings(id: ID!, settings: [ExtensionSettingInput!]!): Extension
 

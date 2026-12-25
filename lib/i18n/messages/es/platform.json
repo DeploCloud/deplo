@@ -739,7 +739,10 @@
       "webhookCopy": "Copiar la dirección",
       "webhookShow": "Mostrar la dirección",
       "webhookHide": "Ocultar la dirección",
-      "webhookPublic": "Cualquiera puede llamarla: la extensión comprueba la clave."
+      "webhookPublic": "Cualquiera puede llamarla: la extensión comprueba la clave.",
+      "approved": "Direcciones aprobadas",
+      "approvedInfo": "{brand} permite que la extensión envíe peticiones también a estas. Se aprueban desde sus páginas.",
+      "approvedPrivate": "Dirección privada"
     },
     "webhookSync": "Responde a quien la llama"
   }

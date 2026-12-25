@@ -190,7 +190,7 @@ export function ExtensionsSkeleton() {
 }
 
 const canSet = (e: InstalledExtension) =>
-  e.settings.length + e.webhooks.length > 0;
+  e.settings.length + e.webhooks.length + e.approvedDestinations.length > 0;
 
 export function ExtensionRow({
   extension: e,
@@ -523,5 +523,6 @@ export const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
     dataBytes: null,
     settings: [],
     webhooks: [],
+    approvedDestinations: [],
   }),
 );

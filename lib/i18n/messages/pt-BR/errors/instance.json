@@ -86,7 +86,8 @@
     "profileOwned": "{name} faz parte deste {brand} de hospedagem: ela se atualiza junto com ele e não pode ser substituída nem desinstalada.",
     "settingRequired": "Preencha {label}: a extensão precisa disso.",
     "settingUnknown": "Esta extensão não tem essa configuração.",
-    "settingTooLong": "{label} pode ter no máximo {max} caracteres."
+    "settingTooLong": "{label} pode ter no máximo {max} caracteres.",
+    "destinationsFull": "Uma extensão pode ter no máximo {max} endereços aprovados. Remova um primeiro."
   },
   "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma.",
   "networkLogDays": "Guarde os logs de rede por um número inteiro de dias, no mínimo 1."

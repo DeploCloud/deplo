@@ -227,6 +227,15 @@ export async function hostCall(
         );
       parsed = p.data as Record<string, unknown>;
       if (own) return ownRefusal(ctx, own, parsed);
+      if (
+        action === "destinations.approve" &&
+        parsed.op === "approve" &&
+        ctx.run.userId === null
+      )
+        return refusal(
+          "BAD_INPUT",
+          "only a person's click approves an address",
+        );
       // A worker's run always has its installation: only Deplo's own drop runs without one.
       return storage
         ? storageRefusal(ctx.run.installationId!, storage, parsed)

@@ -43,6 +43,7 @@ import {
   type ManifestDiff,
   type StagedUserPermission,
 } from "../extensions/manifest-diff";
+import { approvedDestinations } from "../extensions/settings";
 import type { Signer } from "../extensions/signing-keys";
 import { publicWebhookPath, webhookPath } from "../extensions/webhooks";
 import { getDb } from "../db/client";
@@ -133,6 +134,8 @@ export interface InstalledExtension extends ExtensionSummary {
   settings: ExtensionSetting[];
   // Whoever has the address can call it: only an instance admin reads it.
   webhooks: ExtensionWebhook[];
+  // Where staff let it send requests, besides its manifest's hosts and settings.
+  approvedDestinations: { origin: string; private: boolean }[];
 }
 
 export interface ExtensionWebhook {
@@ -281,6 +284,7 @@ function installedOf(
   m: Manifest,
   baseUrl: string,
   settings: ExtensionSetting[],
+  approved: InstalledExtension["approvedDestinations"],
   health?: WorkerHealth,
   dataBytes: number | null = null,
 ): InstalledExtension {
@@ -302,6 +306,7 @@ function installedOf(
       sync: w.sync ?? false,
       public: w.public ?? false,
     })),
+    approvedDestinations: approved,
   };
 }
 
@@ -317,11 +322,12 @@ async function withHealth(
       ),
     ),
   );
-  const [baseUrl, health, kept, settings] = await Promise.all([
+  const [baseUrl, health, kept, settings, approved] = await Promise.all([
     instancePublicBaseUrl(),
     workerHealth(rows),
     keptData(),
     Promise.all(shown.map(extensionSettingsOf)),
+    Promise.all(rows.map((r) => approvedDestinations(r.slug))),
   ]);
   return rows.map((r, i) =>
     installedOf(
@@ -329,6 +335,7 @@ async function withHealth(
       shown[i],
       baseUrl,
       settings[i],
+      approved[i],
       health.get(r.id),
       kept.get(r.slug) ?? null,
     ),
@@ -410,7 +417,7 @@ export async function listExtensions(): Promise<InstalledExtension[]> {
   return withHealth(await listInstallations());
 }
 
-// Its webhook addresses, failures and data stay the instance admin's.
+// Its webhook and approved addresses, failures and data stay the instance admin's.
 async function forSettingsOnly(
   rows: ExtensionInstallation[],
 ): Promise<InstalledExtension[]> {
@@ -419,6 +426,7 @@ async function forSettingsOnly(
     worker: null,
     dataBytes: null,
     webhooks: [],
+    approvedDestinations: [],
   }));
 }
 

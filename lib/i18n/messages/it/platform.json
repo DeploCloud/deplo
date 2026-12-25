@@ -739,7 +739,10 @@
       "webhookCopy": "Copia l'indirizzo",
       "webhookShow": "Mostra l'indirizzo",
       "webhookHide": "Nascondi l'indirizzo",
-      "webhookPublic": "Chiunque può chiamarlo: la chiave la controlla l'estensione."
+      "webhookPublic": "Chiunque può chiamarlo: la chiave la controlla l'estensione.",
+      "approved": "Indirizzi approvati",
+      "approvedInfo": "{brand} lascia che l'estensione mandi richieste anche a questi. Si approvano dalle sue pagine.",
+      "approvedPrivate": "Indirizzo privato"
     },
     "webhookSync": "Risponde a chi lo chiama"
   }

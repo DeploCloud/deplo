@@ -172,6 +172,20 @@ export const extensionSettings = pgTable(
   ],
 );
 
+// Where `net.fetch.approved` may go, by slug like its settings: who approved is plain text, so it outlives the account.
+export const extensionDestinations = pgTable(
+  "extension_destinations",
+  {
+    slug: text("slug").notNull(),
+    origin: text("origin").notNull(),
+    // An instance admin let it be a private address.
+    allowPrivate: boolean("allow_private").notNull().default(false),
+    approvedBy: text("approved_by").notNull(),
+    approvedAt: isoTimestamptz("approved_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.slug, t.origin] })],
+);
+
 // The badge an extension's worker last gave an app; no row, no badge.
 export const extensionBadges = pgTable(
   "extension_badges",

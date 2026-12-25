@@ -2360,6 +2360,13 @@
       "when": 1798243946350,
       "tag": "0347_extension_origin",
       "breakpoints": true
+    },
+    {
+      "idx": 348,
+      "version": "7",
+      "when": 1798243958937,
+      "tag": "0348_extension_destinations",
+      "breakpoints": true
     }
   ]
 }

@@ -27,7 +27,7 @@ import { ExtensionSettingsDialog, saveSettings } from "./settings-dialog";
 import { UpdateDialog } from "./update-dialog";
 import { UninstallDataChoice } from "./uninstall-choice";
 
-const FIELDS = `id slug name version description author { name url } verified status problem { needs version } installedAt origin signedBy worker { state lastError lastErrorAt pausedUntil } dataBytes settings { name type label required destination set value allowPrivate } webhooks { id label url sync public }`;
+const FIELDS = `id slug name version description author { name url } verified status problem { needs version } installedAt origin signedBy worker { state lastError lastErrorAt pausedUntil } dataBytes settings { name type label required destination set value allowPrivate } webhooks { id label url sync public } approvedDestinations { origin private }`;
 
 async function fetchList(): Promise<{
   list: ListState;

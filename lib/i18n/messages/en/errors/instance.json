@@ -86,7 +86,8 @@
     "profileOwned": "{name} is part of this hosting {brand}: it updates together with it, and can't be replaced or uninstalled.",
     "settingRequired": "Fill in {label}: the extension needs it.",
     "settingUnknown": "This extension has no such setting.",
-    "settingTooLong": "{label} can be at most {max} characters long."
+    "settingTooLong": "{label} can be at most {max} characters long.",
+    "destinationsFull": "An extension can have at most {max} approved addresses. Remove one first."
   },
   "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform.",
   "networkLogDays": "Keep network logs for a whole number of days, at least 1."

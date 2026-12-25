@@ -739,7 +739,10 @@
       "webhookCopy": "Adresse kopieren",
       "webhookShow": "Adresse anzeigen",
       "webhookHide": "Adresse verbergen",
-      "webhookPublic": "Jeder kann sie aufrufen: Die Erweiterung prüft den Schlüssel."
+      "webhookPublic": "Jeder kann sie aufrufen: Die Erweiterung prüft den Schlüssel.",
+      "approved": "Freigegebene Adressen",
+      "approvedInfo": "{brand} lässt die Erweiterung auch an diese Anfragen senden. Freigegeben werden sie auf ihren eigenen Seiten.",
+      "approvedPrivate": "Private Adresse"
     },
     "webhookSync": "Antwortet dem Aufrufer"
   }

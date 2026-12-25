@@ -86,7 +86,8 @@
     "profileOwned": "{name} fa parte di questo {brand} per hosting: si aggiorna insieme a lui e non si può sostituire né disinstallare.",
     "settingRequired": "Compila {label}: l'estensione ne ha bisogno.",
     "settingUnknown": "Questa estensione non ha questa impostazione.",
-    "settingTooLong": "{label} può avere al massimo {max} caratteri."
+    "settingTooLong": "{label} può avere al massimo {max} caratteri.",
+    "destinationsFull": "Un'estensione può avere al massimo {max} indirizzi approvati. Prima rimuovine uno."
   },
   "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma.",
   "networkLogDays": "Conserva i log di rete per un numero intero di giorni, almeno 1."

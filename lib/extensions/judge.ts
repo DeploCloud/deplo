@@ -48,7 +48,7 @@ import {
   PARAMETRIZED_PERMISSIONS,
 } from "./catalog";
 import { isV1Read } from "./host/v1";
-import { storedSettings } from "./settings";
+import { approvedDestinations, storedSettings } from "./settings";
 import { trustedSigner } from "./signing-keys";
 
 export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
@@ -150,7 +150,7 @@ export type Decision = Readonly<{
   instancePermission: InstancePermission | null;
   // Set on a staff click: the extension acts alone, and this is who it names (ADR-0053, amendment 3).
   clicker: Clicker | null;
-  // A fetch to the address of a setting an admin allowed to be private.
+  // A fetch to an address an admin allowed to be private.
   privateToo: boolean;
   [issuedByJudge]: true;
 }>;
@@ -391,7 +391,7 @@ export async function judge(
     (installation?.status === "removed" && request.action === STORAGE_DROP);
   const destination =
     live && request.action === "net.fetch"
-      ? await destinationOf(installation.slug, manifest, request.target ?? "")
+      ? await destinationOf(installation, request.target ?? "")
       : null;
   const staff = live ? await staffClick(run, action, installation) : null;
   const reason =
@@ -445,20 +445,32 @@ export async function judge(
 const originOf = (url = ""): string | undefined =>
   URL.canParse(url) ? new URL(url).origin : undefined;
 
-// The declared line a fetch goes out by: a fixed host, or a setting whose exact origin an admin typed.
+// The declared line a fetch goes out by: a fixed host, a setting whose exact origin an admin typed, or an origin
+// approved for the extension of the instance's profile.
 async function destinationOf(
-  slug: string,
-  manifest: Partial<Manifest>,
+  installation: Installation,
   url: string,
 ): Promise<{ permission: string; privateToo: boolean } | null> {
+  const { slug } = installation;
+  const manifest = installation.manifest as Partial<Manifest>;
   const set = await storedSettings(slug, manifest.settings);
+  const approved =
+    manifest.permissions?.includes("net.fetch.approved") &&
+    (await profileInstallation(installation))
+      ? await approvedDestinations(slug)
+      : [];
   const found = fetchDestination(
     manifest.permissions ?? [],
     url,
     Object.fromEntries([...set].map(([name, s]) => [name, s.value])),
+    approved.map((d) => d.origin),
   );
-  // No origin is approved yet, so none of them is ever the way out.
-  if (!found || "approved" in found) return null;
+  if (!found) return null;
+  if ("approved" in found)
+    return {
+      permission: "net.fetch.approved",
+      privateToo: approved.find((d) => d.origin === found.approved)!.private,
+    };
   return "host" in found
     ? { permission: `net.fetch: ${found.host}`, privateToo: false }
     : {

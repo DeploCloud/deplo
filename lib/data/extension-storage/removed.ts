@@ -6,6 +6,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { getCurrentUser } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import {
+  extensionDestinations,
   extensionInstallations,
   extensionSettings,
 } from "../../db/schema/control-plane/extensions";
@@ -41,11 +42,16 @@ async function requireExtensions(): Promise<void> {
   await requireExperimentalFeature("extensions");
 }
 
-/** What each extension keeps here, by slug: the bytes of its schema's tables, 0 when it is only settings. */
+/** What each extension keeps here, by slug: the bytes of its schema's tables, 0 when it is only settings or approved addresses. */
 export async function keptData(): Promise<Map<string, number>> {
   const set = await getDb()
     .selectDistinct({ slug: extensionSettings.slug })
-    .from(extensionSettings);
+    .from(extensionSettings)
+    .union(
+      getDb()
+        .selectDistinct({ slug: extensionDestinations.slug })
+        .from(extensionDestinations),
+    );
   const kept = new Map(set.map((s) => [s.slug, 0]));
   const schemas = resultRows<{ schema: string; bytes: string }>(
     await getDb().execute(sql`
@@ -61,7 +67,7 @@ export async function keptData(): Promise<Map<string, number>> {
   return kept;
 }
 
-/** Deletes an extension's schema and settings for good, and says so in the Activity. */
+/** Deletes an extension's schema, settings and approved addresses for good, and says so in the Activity. */
 export async function deleteKeptData(
   slug: string,
   name: string,
@@ -71,6 +77,9 @@ export async function deleteKeptData(
       sql`drop schema if exists ${ident(storageSchema(slug), "schema")} cascade`,
     );
     await tx.delete(extensionSettings).where(eq(extensionSettings.slug, slug));
+    await tx
+      .delete(extensionDestinations)
+      .where(eq(extensionDestinations.slug, slug));
   });
   const user = await getCurrentUser();
   await recordActivity(

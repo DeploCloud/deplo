@@ -120,6 +120,31 @@ export function ExtensionSettingsDialog({
             {shown.webhooks.map((w) => (
               <WebhookAddress key={w.id} webhook={w} />
             ))}
+            {shown.approvedDestinations.length > 0 && (
+              <div className="space-y-2">
+                <p className="flex items-center gap-1.5 text-sm font-medium">
+                  {t("approved")}
+                  <InfoTip content={t("approvedInfo")} />
+                </p>
+                <ul className="divide-y divide-border rounded-lg border border-border">
+                  {shown.approvedDestinations.map((d) => (
+                    <li
+                      key={d.origin}
+                      className="flex items-center gap-2 px-3 py-2"
+                    >
+                      <code className="min-w-0 flex-1 font-mono text-xs break-all">
+                        {d.origin}
+                      </code>
+                      {d.private && (
+                        <Badge variant="secondary">
+                          {t("approvedPrivate")}
+                        </Badge>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )
       }

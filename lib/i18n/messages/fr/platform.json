@@ -739,7 +739,10 @@
       "webhookCopy": "Copier l'adresse",
       "webhookShow": "Afficher l'adresse",
       "webhookHide": "Masquer l'adresse",
-      "webhookPublic": "Tout le monde peut l'appeler : l'extension vérifie la clé."
+      "webhookPublic": "Tout le monde peut l'appeler : l'extension vérifie la clé.",
+      "approved": "Adresses approuvées",
+      "approvedInfo": "{brand} laisse l'extension envoyer des requêtes à celles-ci aussi. On les approuve depuis ses pages.",
+      "approvedPrivate": "Adresse privée"
     },
     "webhookSync": "Répond à l'appelant"
   }

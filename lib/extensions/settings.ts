@@ -2,11 +2,14 @@ import "server-only";
 
 // The settings an extension's manifest asks a person for (architecture §9): written by lib/data only, read here for the worker.
 import type { Manifest } from "@deplocloud/sdk/manifest";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { tryDecryptSecret } from "../crypto";
 import { getDb } from "../db/client";
-import { extensionSettings } from "../db/schema/control-plane/extensions";
+import {
+  extensionDestinations,
+  extensionSettings,
+} from "../db/schema/control-plane/extensions";
 
 export interface StoredSetting {
   value: string;
@@ -42,3 +45,18 @@ export const isDestinationSetting = (
   name: string,
 ): boolean =>
   m.permissions?.includes(`net.fetch.configurable: ${name}`) ?? false;
+
+/** The origins approved for an extension, oldest first: written by lib/data only. */
+export const approvedDestinations = (slug: string) =>
+  getDb()
+    .select({
+      origin: extensionDestinations.origin,
+      private: extensionDestinations.allowPrivate,
+      approvedAt: extensionDestinations.approvedAt,
+    })
+    .from(extensionDestinations)
+    .where(eq(extensionDestinations.slug, slug))
+    .orderBy(
+      asc(extensionDestinations.approvedAt),
+      asc(extensionDestinations.origin),
+    );

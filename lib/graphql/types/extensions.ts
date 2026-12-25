@@ -145,6 +145,21 @@ const ExtensionWebhookRef = builder
     }),
   });
 
+const ExtensionDestinationRef = builder
+  .objectRef<InstalledExtension["approvedDestinations"][number]>(
+    "ExtensionDestination",
+  )
+  .implement({
+    description:
+      "An address approved from the extension's own pages, for its requests.",
+    fields: (t) => ({
+      origin: t.exposeString("origin"),
+      private: t.exposeBoolean("private", {
+        description: "An instance admin let it be a private address.",
+      }),
+    }),
+  });
+
 const ExtensionSettingInput = builder.inputType("ExtensionSettingInput", {
   fields: (t) => ({
     name: t.string({ required: true }),
@@ -207,6 +222,10 @@ const ExtensionRef = builder
         type: [ExtensionWebhookRef],
         resolve: (e) => e.webhooks,
       }),
+      approvedDestinations: t.field({
+        type: [ExtensionDestinationRef],
+        resolve: (e) => e.approvedDestinations,
+      }),
     }),
   });
 
@@ -263,7 +282,7 @@ builder.mutationFields((t) => ({
     type: ExtensionRef,
     authScopes: { loggedIn: true },
     description:
-      "Experimental: Change an extension's settings. One left out stays as it is. For an instance admin, or a person signed in to the panel whom one gave `ext.<slug>.settings.write`; that person reads no worker, data or webhooks back.",
+      "Experimental: Change an extension's settings. One left out stays as it is. For an instance admin, or a person signed in to the panel whom one gave `ext.<slug>.settings.write`; that person reads no worker, data, webhooks or approved addresses back.",
     args: {
       id: t.arg.id({ required: true }),
       settings: t.arg({ type: [ExtensionSettingInput], required: true }),
