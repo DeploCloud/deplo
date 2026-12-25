@@ -13,7 +13,8 @@ ARG DEPLO_DEV_BUILD=
 FROM oven/bun:1.4@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
+# Both libcs: `next build` runs on glibc, the image below on musl, and Bun installs only its own.
+RUN bun install --frozen-lockfile --libc='*'
 
 # Bun installs, NODE builds. `bun run build` segfaulted bun 1.3.14 itself
 # ("panic: Segmentation fault at address 0x13CB0", then SIGILL / exit 132) at the
@@ -105,6 +106,8 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=go /usr/local/go /usr/local/go
 
 COPY --from=builder /app/.next/standalone ./
+# The panel goes on without sharp when it cannot load, so a build that lost it must fail here.
+RUN node -e 'require("sharp")'
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/dist/recover.js ./recover.js
