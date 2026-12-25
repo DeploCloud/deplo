@@ -58,7 +58,11 @@
     "sourceUpdated": "Sorgente del deploy aggiornata",
     "traefikLabels": "Label di Traefik aggiornate",
     "volumesKept": "{app} ora tiene {what} come {count, plural, one {volume} other {volumi}}, così i dati sopravvivono a un nuovo deploy e la seguono quando si sposta",
-    "volumes": "Volumi aggiornati"
+    "volumes": "Volumi aggiornati",
+    "suspended": "{failed, plural, =0 {App {app} sospesa e fermata} other {App {app} sospesa; {brand} continua a provare a fermare ciò che non si è fermato}}",
+    "reactivated": "{failed, plural, =0 {App {app} riattivata, riavviato ciò che era in esecuzione} other {App {app} riattivata, ma lei o le sue anteprime non sono partite}}",
+    "closing": "App {app} chiusa; verrà eliminata il {date}",
+    "closingCancelled": "Chiusura dell'App {app} annullata; resta sospesa"
   },
   "env": {
     "updated": "Variabile d'ambiente {key} aggiornata",

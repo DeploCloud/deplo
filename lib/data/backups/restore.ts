@@ -42,7 +42,7 @@ export async function restoreBackup(
   const run = assembleBackupRun(runRows[0]);
   if (run.status !== "success") throw userError("backups.notRestorable");
   await requireBackupCapability(run, "restore_backups");
-  await assertTeamWritable(teamId);
+  await assertTeamWritable(teamId, run.appId);
   if (run.targetKind === "app" && run.appId)
     await assertNotPausedForMove("app", run.appId);
   if (run.targetKind === "database" && run.databaseId)

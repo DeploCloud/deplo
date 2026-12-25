@@ -235,6 +235,8 @@ describe("the ceiling (DEP-278)", () => {
       withinBounds(["ext.foo.run"], {
         ceiling: null,
         suspended: true,
+        suspendedApps: new Set(),
+        closingApps: new Set(),
       }),
       [],
     );

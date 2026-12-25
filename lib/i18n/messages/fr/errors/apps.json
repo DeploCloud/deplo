@@ -166,5 +166,11 @@
       "characters": "Utilisez uniquement des lettres, des chiffres, des points, des tirets et des tirets bas",
       "dotGit": "Un nom de dépôt ne peut pas se terminer par .git"
     }
+  },
+  "suspended": {
+    "readOnly": "Cette App est suspendue, elle ne peut donc pas être modifiée. Ses sauvegardes restent téléchargeables."
+  },
+  "closing": {
+    "cancelFirst": "Cette App est en cours de fermeture. Annulez la fermeture avant de la réactiver."
   }
 }

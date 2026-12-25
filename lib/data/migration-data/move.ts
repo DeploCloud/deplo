@@ -219,6 +219,7 @@ async function runMoveMigrationServiceData(
 
   if (landed.targetKind === "app") {
     await requireAppCapability(landed.targetId, "restore_backups");
+    await assertTeamWritable(teamId, landed.targetId);
   } else {
     if (!(await reachesWholeTeam())) throw userError("notFound");
     await requireCapability("restore_backups");

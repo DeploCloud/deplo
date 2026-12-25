@@ -3640,6 +3640,21 @@ type HostnameCertificate {
   subject: String
 }
 
+"""An App of a team, as staff see it."""
+type InstanceApp {
+  """When the App is deleted; null unless it is closing."""
+  closesAt: String
+  id: ID!
+  name: String
+  pendingStops: [String!]
+
+  """Where the App answers in production; null without a domain."""
+  productionUrl: String
+  slug: String
+  suspendedAt: String
+  suspendedReason: String
+}
+
 """
 The name, images and links this instance shows instead of Deplo's own (white-label). One brand per instance.
 """
@@ -3851,9 +3866,19 @@ type InstanceTeam {
   """
   closesAt: String
   databaseCount: Int
+
+  """
+  The team is deleted with its last App, and so is any member it leaves with no team.
+  """
+  deleteWhenEmpty: Boolean
   id: ID!
   memberCount: Int
   name: String
+
+  """
+  What a suspension of the team or one of its Apps has not stopped yet; Deplo keeps trying.
+  """
+  pendingStops: [String!]
   slug: String
 
   """When the team was suspended; null while it is active."""
@@ -4587,6 +4612,11 @@ type Mutation {
   cancelAllDeployments(appId: ID, environment: DeploymentEnvironment, serverId: ID, status: DeploymentStatus): Int
 
   """
+  Experimental: keep a closing App. It stays suspended until it is reactivated.
+  """
+  cancelAppClosure(appId: ID!): Boolean
+
+  """
   Stop a backup that is running: the record settles as canceled and the dump is aborted on the host it runs on. Returns false when it had already finished.
   """
   cancelBackupRun(runId: ID!): Boolean
@@ -4668,6 +4698,11 @@ type Mutation {
   Copy a public repository into a new repository on one of the team's git accounts. It never deletes or changes an existing repository.
   """
   cloneRepository(input: CloneRepositoryInput!): ClonedRepository
+
+  """
+  Experimental: suspend an App now and delete it once the grace period ends. Returns when.
+  """
+  closeApp(appId: ID!, reason: String): String
 
   """
   Experimental: suspend a team now and delete it once the grace period ends. Returns when.
@@ -5115,6 +5150,11 @@ type Mutation {
   Skip the next night of automatic updates, or the one after a night already skipped. Recorded in the update log.
   """
   postponeAutoUpdate: UpdateInfo
+
+  """
+  Experimental: lift an App's suspension and start again what was running.
+  """
+  reactivateApp(appId: ID!): TeamSwitchResult
 
   """Experimental: lift a suspension and start again what was running."""
   reactivateTeam(teamId: ID!): TeamSwitchResult
@@ -5723,8 +5763,15 @@ type Mutation {
   """
   setTeamCeiling(capabilities: [Capability!], teamId: ID!): [Capability!]
 
-  """Experimental: the days a closing team waits before it is deleted."""
+  """
+  Experimental: the days a closing team or App waits before it is deleted.
+  """
   setTeamClosureGraceDays(days: Int!): Int
+
+  """
+  Experimental: delete the team with its last App, as for a team made for its Apps alone.
+  """
+  setTeamDeleteWhenEmpty(on: Boolean!, teamId: ID!): Boolean
 
   """
   Turn anonymous usage statistics on or off for the whole instance. Off takes effect at once - no final report, no goodbye - and clears the instance id, so turning it on again starts a history that cannot be joined to the old one. Recorded in Activity. Has no effect while the install set DO_NOT_TRACK=1.
@@ -5809,6 +5856,19 @@ type Mutation {
 
   """Register this browser for push alerts in the active team."""
   subscribeWebPush(auth: String!, endpoint: String!, p256dh: String!): Boolean
+
+  """
+  Experimental: stop one App and its previews and make it read-only for its team.
+  """
+  suspendApp(
+    appId: ID!
+
+    """
+    Where the team goes to pay, shown on the App's notice: an absolute https URL.
+    """
+    payUrl: String
+    reason: String
+  ): TeamSwitchResult
 
   """
   Experimental: stop every App and database of a team and make it read-only for its members.
@@ -6867,6 +6927,9 @@ type Query {
   """
   instanceSettings: InstanceSettings
 
+  """Experimental: a team's Apps with their state."""
+  instanceTeamApps(teamId: ID!): [InstanceApp!]
+
   """Experimental: every team on this instance with its state and ceiling."""
   instanceTeams: [InstanceTeam!]
 
@@ -7091,7 +7154,9 @@ type Query {
   """
   targetMove: String
 
-  """Experimental: the days a closing team waits before it is deleted."""
+  """
+  Experimental: the days a closing team or App waits before it is deleted.
+  """
   teamClosureGraceDays: Int
 
   """

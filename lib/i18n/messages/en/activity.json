@@ -58,7 +58,11 @@
     "sourceUpdated": "Updated deploy source",
     "traefikLabels": "Updated Traefik labels",
     "volumesKept": "{app} keeps {what} as {count, plural, one {a Volume} other {Volumes}} now, so its data survives a redeploy and moves with it",
-    "volumes": "Updated volumes"
+    "volumes": "Updated volumes",
+    "suspended": "{failed, plural, =0 {Suspended {app} and stopped it} other {Suspended {app}; {brand} keeps trying to stop what did not stop}}",
+    "reactivated": "{failed, plural, =0 {Reactivated {app} and started what was running} other {Reactivated {app}, but it or its previews did not start}}",
+    "closing": "Closed {app}; it will be deleted on {date}",
+    "closingCancelled": "Cancelled the closure of {app}; it stays suspended"
   },
   "env": {
     "updated": "Updated env var {key}",

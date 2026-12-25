@@ -1,27 +1,22 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull, lte, notExists, sql } from "drizzle-orm";
+import { and, eq, isNotNull, lte } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
-import {
-  teams as teamsTable,
-  users as usersTable,
-} from "../../db/schema/control-plane/identity";
+import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { requireInstanceAdmin } from "../../membership";
 import { actorName, getCurrentUser } from "../../auth/current-user";
-import { isStaffUser } from "../../auth/staff-two-factor";
 import { nowIso } from "../../ids";
 import { activityText } from "../../i18n/activity-text";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { instanceFrozen } from "../deplo-move/freeze";
-import { instanceOwnerUserId } from "../instance-owner";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { purgeTeam } from "../team-delete";
 import { clampInt } from "../docker-cleanup/policy";
-import { isHostingProfile } from "../hosting/profile";
+import { deleteUsersLeftWithoutTeam } from "./empty-team";
 import { lifecycleLock, suspendLocked, teamState } from "./suspension";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -174,30 +169,4 @@ export async function runDueTeamClosures(now = new Date()): Promise<number> {
     await deleteUsersLeftWithoutTeam(members);
   }
   return closed;
-}
-
-// Only a hosting Deplo's accounts exist for their team; a standard Deplo keeps its people (decision 2026-12-25).
-async function deleteUsersLeftWithoutTeam(userIds: string[]): Promise<void> {
-  if (!userIds.length || !(await isHostingProfile())) return;
-  const db = getDb();
-  const owner = await instanceOwnerUserId();
-  const alone = await db
-    .select({ id: usersTable.id })
-    .from(usersTable)
-    .where(
-      and(
-        inArray(usersTable.id, userIds),
-        notExists(
-          db
-            .select({ one: sql`1` })
-            .from(membershipsTable)
-            .where(eq(membershipsTable.userId, usersTable.id)),
-        ),
-      ),
-    );
-  for (const u of alone) {
-    // Staff keep their account: it is how they reach the instance, not the team.
-    if (u.id === owner || (await isStaffUser(u.id))) continue;
-    await db.delete(usersTable).where(eq(usersTable.id, u.id));
-  }
 }

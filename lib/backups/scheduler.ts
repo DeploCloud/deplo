@@ -101,7 +101,7 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
       .where(
         and(
           eq(backupsTable.enabled, true),
-          // A suspended team's schedules wait for its reactivation.
+          // A suspended team's or App's schedules wait for its reactivation.
           notExists(
             getDb()
               .select({ one: sql`1` })
@@ -110,6 +110,17 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
                 and(
                   eq(teamsTable.id, backupsTable.teamId),
                   isNotNull(teamsTable.suspendedAt),
+                ),
+              ),
+          ),
+          notExists(
+            getDb()
+              .select({ one: sql`1` })
+              .from(appsTable)
+              .where(
+                and(
+                  eq(appsTable.id, backupsTable.appId),
+                  isNotNull(appsTable.suspendedAt),
                 ),
               ),
           ),

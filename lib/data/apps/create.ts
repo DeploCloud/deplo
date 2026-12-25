@@ -13,6 +13,7 @@ import {
 } from "../../db/schema/control-plane/apps";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
+import { needsOwnEnvironment, ownEnvironmentFor } from "./own-environment";
 import { requireCapability, requireMembership } from "../../membership";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
@@ -275,6 +276,17 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     ...(input.extraDomains ?? []).map((e) => e.host),
   ].some(isHostnameClaim);
   if (claimsAHostname) await requireCapability("manage_domains");
+  // shortcut: a refusal further down leaves the empty Project behind; clean it up if it shows.
+  if (
+    !input.folderId &&
+    !input.projectId &&
+    !input.environmentId &&
+    (await needsOwnEnvironment(membership.teamId))
+  )
+    input = {
+      ...input,
+      ...(await ownEnvironmentFor(membership.teamId, input.name, userId)),
+    };
   // create_apps is gated on the DESTINATION: a per-folder grant can hold it where the team role does not.
   const placement = await resolveNewAppPlacement(input, membership.teamId);
   const actor = await actorName();

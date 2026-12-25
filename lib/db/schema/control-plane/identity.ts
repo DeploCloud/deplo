@@ -6,10 +6,12 @@ import {
   primaryKey,
   uniqueIndex,
   index,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 import { isoTimestamptz } from "../columns";
+import { apps } from "./apps";
 
 export const users = pgTable(
   "users",
@@ -72,6 +74,8 @@ export const teams = pgTable(
     // Where a suspended team's members go to pay; given by whoever suspended it.
     suspendedPayUrl: text("suspended_pay_url"),
     terminateAfter: isoTimestamptz("terminate_after"),
+    // Set by whoever provisions the team for its Apps alone: it goes with its last App.
+    deleteWhenEmpty: boolean("delete_when_empty").notNull().default(false),
     createdAt: isoTimestamptz("created_at").notNull(),
   },
   (t) => [uniqueIndex("teams_slug_uq").on(t.slug)],
@@ -96,7 +100,7 @@ export const teamCeilingCapabilities = pgTable(
   (t) => [primaryKey({ columns: [t.teamId, t.capability] })],
 );
 
-// DEP-279: what was running when the team was suspended, so reactivation starts only that.
+// DEP-279: what was running when the team or App was suspended, so reactivation starts only that.
 export const suspensionRunning = pgTable(
   "suspension_running",
   {
@@ -105,6 +109,12 @@ export const suspensionRunning = pgTable(
     teamId: text("team_id")
       .notNull()
       .references(() => teams.id, { onDelete: "cascade" }),
+    // The suspended App this row belongs to; null is the team's own suspension.
+    appId: text("app_id").references((): AnyPgColumn => apps.id, {
+      onDelete: "cascade",
+    }),
+    // Set while the server did not stop it; the lifecycle sweep tries again.
+    stopError: text("stop_error"),
   },
   (t) => [
     primaryKey({ columns: [t.kind, t.id] }),

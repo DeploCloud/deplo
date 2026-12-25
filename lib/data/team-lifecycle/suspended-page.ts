@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isDeepStrictEqual } from "node:util";
-import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import { parse } from "yaml";
 
 import { getDb } from "../../db/client";
@@ -53,7 +53,7 @@ async function suspendedHosts(
     .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
     .where(
       and(
-        isNotNull(teamsTable.suspendedAt),
+        or(isNotNull(teamsTable.suspendedAt), isNotNull(appsTable.suspendedAt)),
         isNull(appsTable.deletingAt),
         serverId ? eq(appsTable.serverId, serverId) : undefined,
       ),
@@ -85,7 +85,7 @@ export type SuspendedPageOutcome = "applied" | "unchanged" | "skipped";
 // The proxy was read and still owes a change: a retry is due whatever else is known.
 class ChangeRefused extends Error {}
 
-/** Puts on the server's proxy the neutral page for exactly the suspended teams' domains it serves, or takes it off. */
+/** Puts on the server's proxy the neutral page for exactly the suspended teams' and Apps' domains it serves, or takes it off. */
 export async function syncSuspendedPage(
   serverId: string,
 ): Promise<SuspendedPageOutcome> {
@@ -230,15 +230,16 @@ export function __resetSuspendedPageForTest(): void {
 
 const REACTIVATION_WAIT_MS = 20_000;
 
-/** A team just reactivated: its servers drop the page before its Apps start, waited for up to `ms`; one that fails is retried. */
+/** A team or one App just reactivated: its servers drop the page before its Apps start, waited for up to `ms`; one that fails is retried. */
 export async function clearSuspendedPageFor(
   teamId: string,
   ms = REACTIVATION_WAIT_MS,
+  appId?: string,
 ): Promise<void> {
   const servers = await getDb()
     .selectDistinct({ id: appsTable.serverId })
     .from(appsTable)
-    .where(eq(appsTable.teamId, teamId));
+    .where(appId ? eq(appsTable.id, appId) : eq(appsTable.teamId, teamId));
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
     Promise.all(servers.map((r) => syncOrRetry(r.id, true))),
@@ -250,7 +251,7 @@ export async function clearSuspendedPageFor(
   clearTimeout(timer);
 }
 
-/** After a team is suspended or purged: runs in the background, coalescing calls made while one runs. */
+/** After a team or App is suspended or purged: runs in the background, coalescing calls made while one runs. */
 export function syncSuspendedPagesSoon(): Promise<void> {
   const s = state();
   if (s.running) {

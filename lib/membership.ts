@@ -355,12 +355,15 @@ export function aloneCapabilities(teamId: string): Capability[] | null {
   return alone && badgeCapabilities(alone.badge, alone.teamId, teamId);
 }
 
-/** What the extension may do alone in `teamId`: a suspended or closing team leaves it reading, like people; the ceiling does not bound it (decision 2026-12-25). */
-export async function aloneHeld(teamId: string): Promise<Capability[] | null> {
+/** What the extension may do alone in `teamId`, or on one of its Apps: a suspended or closing team or App leaves it reading, like people; the ceiling does not bound it (decision 2026-12-25). */
+export async function aloneHeld(
+  teamId: string,
+  appId?: string | null,
+): Promise<Capability[] | null> {
   const caps = aloneCapabilities(teamId);
   if (!caps) return null;
-  const { suspended } = await teamBounds(teamId);
-  return withinBounds(caps, { ceiling: null, suspended });
+  const bounds = await teamBounds(teamId);
+  return withinBounds(caps, { ...bounds, ceiling: null }, appId);
 }
 
 export const getActiveTeamId = cache(async (): Promise<string | null> => {
@@ -526,14 +529,16 @@ async function holding<T extends ActiveMembership>(
   return ctx;
 }
 
-/** The refusal for a capability a member lacks: the team's suspension or plan first, else `otherwise`. */
+/** The refusal for a capability a member lacks: the team's or App's suspension or plan first, else `otherwise`. */
 export async function missingCapability(
   teamId: string,
   cap: Capability,
   otherwise: () => UserError,
+  appId?: string,
 ): Promise<UserError> {
-  const why = await boundsRefusal(teamId, cap);
+  const why = await boundsRefusal(teamId, cap, appId);
   if (why === "suspended") return userError("teams.suspended.readOnly");
+  if (why === "appSuspended") return userError("apps.suspended.readOnly");
   if (why === "notInPlan")
     return userError("access.notInPlan", { permission: permissionName(cap) });
   return otherwise();

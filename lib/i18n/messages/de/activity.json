@@ -58,7 +58,11 @@
     "sourceUpdated": "Deployment-Quelle aktualisiert",
     "traefikLabels": "Traefik-Labels aktualisiert",
     "volumesKept": "{app} behält {what} jetzt als {count, plural, one {Volume} other {Volumes}}, damit die Daten ein neues Deployment überstehen und mit umziehen",
-    "volumes": "Volumes aktualisiert"
+    "volumes": "Volumes aktualisiert",
+    "suspended": "{failed, plural, =0 {App {app} gesperrt und gestoppt} other {App {app} gesperrt; {brand} versucht weiter, zu stoppen, was nicht gestoppt wurde}}",
+    "reactivated": "{failed, plural, =0 {App {app} reaktiviert, Laufendes wieder gestartet} other {App {app} reaktiviert, aber sie oder ihre Vorschauen wurden nicht gestartet}}",
+    "closing": "App {app} geschlossen; sie wird am {date} gelöscht",
+    "closingCancelled": "Schließung der App {app} abgebrochen; sie bleibt gesperrt"
   },
   "env": {
     "updated": "Umgebungsvariable {key} aktualisiert",

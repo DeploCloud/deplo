@@ -127,12 +127,13 @@ export async function listSchedulableJobs(): Promise<SchedulableJob[]> {
         eq(databasesTable.teamId, cronJobsTable.teamId),
       ),
     )
-    // A suspended team's jobs wait for its reactivation.
+    // A suspended team's or App's jobs wait for its reactivation.
     .innerJoin(teamsTable, eq(teamsTable.id, cronJobsTable.teamId))
     .where(
       and(
         eq(cronJobsTable.enabled, true),
         isNull(teamsTable.suspendedAt),
+        isNull(appsTable.suspendedAt),
         or(
           eq(appsTable.cronEnabled, true),
           eq(databasesTable.cronEnabled, true),

@@ -122,6 +122,18 @@ test("an address of a suspended team's App is neutral: one line, naming nobody",
   assert.equal((await answer("stranger.example.com")).status, 404);
 });
 
+test("an address of a suspended App is neutral too, its previews included", async () => {
+  await db
+    .update(appsTable)
+    .set({ suspendedAt: nowIso() })
+    .where(eq(appsTable.id, "prj_web"));
+  for (const host of ["web.acme.com", "web-pr-7.previews.acme.com"]) {
+    const res = await answer(host);
+    assert.equal(res.status, 503);
+    assert.match(await res.text(), UNAVAILABLE);
+  }
+});
+
 test("a white-labelled instance names neither itself nor Deplo on a customer's address", async () => {
   for (const brand of [
     { ...DEFAULT_BRAND, name: "Acme Cloud" },

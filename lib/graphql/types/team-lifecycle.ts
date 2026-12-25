@@ -1,7 +1,9 @@
 import { builder } from "../builder";
 import { CapabilityEnum } from "./enums";
 import {
+  listInstanceTeamApps,
   listInstanceTeams,
+  type InstanceAppDTO,
   type InstanceTeamDTO,
 } from "@/lib/data/team-lifecycle/list";
 import {
@@ -9,6 +11,13 @@ import {
   suspendTeam,
 } from "@/lib/data/team-lifecycle/suspension";
 import type { TeamSwitchResult } from "@/lib/data/team-lifecycle/running";
+import {
+  cancelAppClosure,
+  closeApp,
+  reactivateApp,
+  suspendApp,
+} from "@/lib/data/team-lifecycle/app-suspension";
+import { setTeamDeleteWhenEmpty } from "@/lib/data/team-lifecycle/empty-team";
 import {
   cancelTeamClosure,
   closeTeam,
@@ -46,6 +55,37 @@ const InstanceTeamRef = builder
           "The most any member of the team can hold, owners included; null when nothing is cut.",
         resolve: (x) => x.ceiling,
       }),
+      deleteWhenEmpty: t.exposeBoolean("deleteWhenEmpty", {
+        description:
+          "The team is deleted with its last App, and so is any member it leaves with no team.",
+      }),
+      pendingStops: t.exposeStringList("pendingStops", {
+        description:
+          "What a suspension of the team or one of its Apps has not stopped yet; Deplo keeps trying.",
+      }),
+    }),
+  });
+
+const InstanceAppRef = builder
+  .objectRef<InstanceAppDTO>("InstanceApp")
+  .implement({
+    description: "An App of a team, as staff see it.",
+    fields: (t) => ({
+      id: t.exposeID("id", { nullable: false }),
+      name: t.exposeString("name"),
+      slug: t.exposeString("slug"),
+      productionUrl: t.exposeString("productionUrl", {
+        nullable: true,
+        description:
+          "Where the App answers in production; null without a domain.",
+      }),
+      suspendedAt: t.exposeString("suspendedAt", { nullable: true }),
+      suspendedReason: t.exposeString("suspendedReason", { nullable: true }),
+      closesAt: t.exposeString("closesAt", {
+        nullable: true,
+        description: "When the App is deleted; null unless it is closing.",
+      }),
+      pendingStops: t.exposeStringList("pendingStops"),
     }),
   });
 
@@ -77,10 +117,17 @@ builder.queryFields((t) => ({
       "Experimental: every team on this instance with its state and ceiling.",
     resolve: () => listInstanceTeams(),
   }),
+  instanceTeamApps: t.field({
+    type: [InstanceAppRef],
+    authScopes: { instanceAdmin: true },
+    description: "Experimental: a team's Apps with their state.",
+    args: { teamId: t.arg.id({ required: true }) },
+    resolve: (_r, { teamId }) => listInstanceTeamApps(String(teamId)),
+  }),
   teamClosureGraceDays: t.int({
     authScopes: { loggedIn: true },
     description:
-      "Experimental: the days a closing team waits before it is deleted.",
+      "Experimental: the days a closing team or App waits before it is deleted.",
     resolve: () => teamClosureGraceDays(),
   }),
 }));
@@ -144,10 +191,65 @@ builder.mutationFields((t) => ({
     resolve: (_r, { teamId, capabilities }) =>
       setTeamCeiling(String(teamId), capabilities ?? null),
   }),
+  suspendApp: t.field({
+    type: SwitchResultRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: stop one App and its previews and make it read-only for its team.",
+    args: {
+      appId: t.arg.id({ required: true }),
+      reason: t.arg.string({ required: false }),
+      payUrl: t.arg.string({
+        required: false,
+        description:
+          "Where the team goes to pay, shown on the App's notice: an absolute https URL.",
+      }),
+    },
+    resolve: (_r, { appId, reason, payUrl }) =>
+      suspendApp(String(appId), reason, payUrl),
+  }),
+  reactivateApp: t.field({
+    type: SwitchResultRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: lift an App's suspension and start again what was running.",
+    args: { appId: t.arg.id({ required: true }) },
+    resolve: (_r, { appId }) => reactivateApp(String(appId)),
+  }),
+  closeApp: t.string({
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: suspend an App now and delete it once the grace period ends. Returns when.",
+    args: {
+      appId: t.arg.id({ required: true }),
+      reason: t.arg.string({ required: false }),
+    },
+    resolve: (_r, { appId, reason }) => closeApp(String(appId), reason),
+  }),
+  cancelAppClosure: t.boolean({
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: keep a closing App. It stays suspended until it is reactivated.",
+    args: { appId: t.arg.id({ required: true }) },
+    resolve: async (_r, { appId }) => {
+      await cancelAppClosure(String(appId));
+      return true;
+    },
+  }),
+  setTeamDeleteWhenEmpty: t.boolean({
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: delete the team with its last App, as for a team made for its Apps alone.",
+    args: {
+      teamId: t.arg.id({ required: true }),
+      on: t.arg.boolean({ required: true }),
+    },
+    resolve: (_r, { teamId, on }) => setTeamDeleteWhenEmpty(String(teamId), on),
+  }),
   setTeamClosureGraceDays: t.int({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: the days a closing team waits before it is deleted.",
+      "Experimental: the days a closing team or App waits before it is deleted.",
     args: { days: t.arg.int({ required: true }) },
     resolve: (_r, { days }) => setTeamClosureGraceDays(days),
   }),

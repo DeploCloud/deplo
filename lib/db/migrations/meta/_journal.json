@@ -2276,6 +2276,13 @@
       "when": 1798196400479,
       "tag": "0335_team_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 336,
+      "version": "7",
+      "when": 1798202997295,
+      "tag": "0336_app_lifecycle",
+      "breakpoints": true
     }
   ]
 }

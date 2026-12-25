@@ -72,7 +72,7 @@ export async function startDeployment(
   const project = await loadAppGraph(appId);
   if (!project) throw userError("apps.notFound");
   // Hooks, git pushes and previews reach here without a member's capability check.
-  if (!opts.pastSuspension) await assertTeamWritable(project.teamId);
+  if (!opts.pastSuspension) await assertTeamWritable(project.teamId, appId);
   const preview = opts.preview ?? null;
   await appTraefikOverrides(appId, Boolean(preview));
   if (!preview && !project.migrateFromServerId)

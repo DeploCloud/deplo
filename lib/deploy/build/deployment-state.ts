@@ -19,7 +19,7 @@ import { formatBytes } from "../../utils";
 import { syncPreviewComment } from "../preview-comment";
 import { captureAfterReady } from "./screenshot";
 import { destroyStack, stopContainer } from "./stack-lifecycle";
-import { teamBounds } from "../../data/team-lifecycle/bounds";
+import { appReadOnly, teamBounds } from "../../data/team-lifecycle/bounds";
 
 export function log(
   depId: string,
@@ -50,7 +50,7 @@ export async function settleMove(
     await setDep(depId, { status: "error" });
 }
 
-/** Only Deplo's own copies deploy in a suspended team (decision 2026-12-25): the App lands, then stays stopped. */
+/** Only Deplo's own copies deploy in a suspended team or App (decision 2026-12-25): the App lands, then stays stopped. */
 export async function holdIfSuspended(
   depId: string,
   appId: string,
@@ -60,14 +60,21 @@ export async function holdIfSuspended(
     .from(appsTable)
     .where(eq(appsTable.id, appId))
     .limit(1);
-  if (!app || !(await teamBounds(app.teamId)).suspended) return;
+  const bounds = app && (await teamBounds(app.teamId));
+  if (!bounds || !appReadOnly(bounds, appId)) return;
   await stopContainer(app.slug);
   await getDb()
     .update(appsTable)
     .set({ status: "idle", updatedAt: nowIso() })
     .where(eq(appsTable.id, appId));
   publishAppChanged(appId);
-  log(depId, "info", "Its team is suspended, so the app stays stopped.");
+  log(
+    depId,
+    "info",
+    bounds.suspended
+      ? "Its team is suspended, so the app stays stopped."
+      : "The app is suspended, so it stays stopped.",
+  );
 }
 
 export async function setDep(

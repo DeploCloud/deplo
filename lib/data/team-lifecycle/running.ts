@@ -125,16 +125,24 @@ const ORDER: Record<Kind, number> = { database: 0, app: 1, preview: 2 };
 const byOrder = (rows: Running[], dir: 1 | -1) =>
   [...rows].sort((a, b) => dir * (ORDER[a.kind] - ORDER[b.kind]));
 
-/** Stops each row; what its server did not stop is reported, and the rest stops anyway. */
+/** Stops each row; one its server did not stop keeps the error, and the lifecycle sweep tries again. */
 export async function stopRows(rows: Running[]): Promise<TeamSwitchResult> {
   const failed: TeamSwitchResult["failed"] = [];
   for (const r of byOrder(rows, -1)) {
     const t = await target(r);
+    let stopError: string | null = null;
     try {
       await t?.stop();
     } catch (e) {
-      failed.push({ kind: r.kind, name: t!.name, error: serverErrorText(e) });
+      stopError = serverErrorText(e);
+      failed.push({ kind: r.kind, name: t!.name, error: stopError });
     }
+    await getDb()
+      .update(suspensionRunning)
+      .set({ stopError })
+      .where(
+        and(eq(suspensionRunning.kind, r.kind), eq(suspensionRunning.id, r.id)),
+      );
   }
   return { failed };
 }
@@ -152,11 +160,21 @@ export async function startRows(rows: Running[]): Promise<TeamSwitchResult> {
   return { failed };
 }
 
-/** What the team's suspension remembered. */
-export async function remembered(teamId: string): Promise<Running[]> {
+/** What a suspension remembered: the team's own (appId null) or one App's. */
+export async function remembered(
+  teamId: string,
+  appId: string | null,
+): Promise<Running[]> {
   const rows = await getDb()
     .select({ kind: suspensionRunning.kind, id: suspensionRunning.id })
     .from(suspensionRunning)
-    .where(eq(suspensionRunning.teamId, teamId));
+    .where(
+      and(
+        eq(suspensionRunning.teamId, teamId),
+        appId
+          ? eq(suspensionRunning.appId, appId)
+          : isNull(suspensionRunning.appId),
+      ),
+    );
   return rows as Running[];
 }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -225,13 +225,13 @@ export async function hostnameIsServedHere(raw: string): Promise<boolean> {
   return preview.length > 0;
 }
 
-/** DEP-279: the address belongs to an App of a suspended team, so the fallback is the neutral page. */
+/** DEP-279: the address belongs to a suspended App or an App of a suspended team, so the fallback is the neutral page. */
 export async function hostnameIsSuspended(raw: string): Promise<boolean> {
   const host = normalizePreferredHost(raw).replace(/:\d+$/, "");
   if (!host) return false;
   const suspended = and(
     eq(teamsTable.id, appsTable.teamId),
-    isNotNull(teamsTable.suspendedAt),
+    or(isNotNull(teamsTable.suspendedAt), isNotNull(appsTable.suspendedAt)),
   );
   const claimed = await getDb()
     .select({ id: domainsTable.id })

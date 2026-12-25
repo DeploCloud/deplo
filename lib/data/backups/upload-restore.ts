@@ -40,7 +40,7 @@ export async function prepareUploadRestore(input: {
     { targetKind: input.kind, appId },
     "restore_backups",
   );
-  await assertTeamWritable(teamId);
+  await assertTeamWritable(teamId, appId);
 
   const lockKey = `${teamId} ${input.targetId}`;
   if (uploadRestoresInFlight.has(lockKey))

@@ -29,7 +29,7 @@ import {
 import { summarize, summarizeOne, type AppSummary } from "./summary";
 import type { App } from "../../types/app";
 import { appSecurityCounts } from "../security-updates/read";
-import { teamBounds } from "../team-lifecycle/bounds";
+import { appReadOnly, teamBounds } from "../team-lifecycle/bounds";
 
 async function appOrderRank(teamId: string): Promise<Map<string, number>> {
   const rows = await getDb()
@@ -70,7 +70,7 @@ export async function listApps(query?: string): Promise<AppSummary[]> {
     .map((p) => ({
       ...summarize(p, pre),
       capabilities: reach.get(p.id),
-      readOnly: bounds.suspended,
+      readOnly: appReadOnly(bounds, p.id),
       securityUpdates: security.get(p.id),
     }))
     .sort((a, b) => {

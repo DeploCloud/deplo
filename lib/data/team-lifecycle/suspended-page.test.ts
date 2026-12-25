@@ -39,6 +39,7 @@ import {
 } from "../app-graph-test-helpers";
 import { TRAEFIK_STACK } from "../certificate-test-fixtures";
 import { reactivateTeam, suspendTeam } from "./suspension";
+import { reactivateApp, suspendApp } from "./app-suspension";
 import {
   __resetSuspendedPageForTest,
   __suspendedPageRetriesForTest,
@@ -388,4 +389,19 @@ test("with nothing suspended, a link-up that fails or finds no page schedules no
   await syncAfterLinkUp("srv_panel");
   assert.deepEqual(__suspendedPageRetriesForTest(), {});
   assert.equal(hosts.get("srv_panel")!.applied, 0);
+});
+
+test("a suspended App's domains get the page on its server, its team's other Apps keep theirs", async () => {
+  await staff(() => suspendApp("app_x"));
+  await syncSuspendedPagesSoon();
+  assert.deepEqual(rules("srv_1"), [
+    "traefik.http.routers.deplo-suspended-websecure-letsencrypt.rule=Host(`x.example.com`)",
+  ]);
+  assert.equal(page("srv_2"), undefined);
+
+  events = [];
+  await staff(() => reactivateApp("app_x"));
+  assert.equal(page("srv_1"), undefined);
+  const firstStart = events.findIndex((e) => e.startsWith("start "));
+  assert.ok(firstStart > events.indexOf("proxy srv_1"), events.join(", "));
 });

@@ -146,6 +146,12 @@ export const apps = pgTable(
     // The extension that wrote it, by slug, beside the person or alone (ADR-0053 §5).
     createdByExtension: text("created_by_extension"),
     deletingAt: isoTimestamptz("deleting_at"),
+    // DEP-279: a suspended App is stopped and read-only; a closing one is deleted after terminate_after.
+    suspendedAt: isoTimestamptz("suspended_at"),
+    suspendedReason: text("suspended_reason"),
+    // Where the App's team goes to pay; given by whoever suspended it.
+    suspendedPayUrl: text("suspended_pay_url"),
+    terminateAfter: isoTimestamptz("terminate_after"),
     pendingChangesAt: isoTimestamptz("pending_changes_at"),
     createdAt: isoTimestamptz("created_at").notNull(),
     updatedAt: isoTimestamptz("updated_at").notNull(),

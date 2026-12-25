@@ -1,9 +1,13 @@
 import "server-only";
 
-import { asc, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
 import {
+  suspensionRunning,
   teamCeilingCapabilities,
   teams as teamsTable,
 } from "../../db/schema/control-plane/identity";
@@ -24,6 +28,71 @@ export interface InstanceTeamDTO {
   closesAt: string | null;
   /** Null when the team has no ceiling. */
   ceiling: Capability[] | null;
+  /** Deleted with its last App: a team provisioned for its Apps alone. */
+  deleteWhenEmpty: boolean;
+  /** What a suspension could not stop yet, its Apps' included; the lifecycle sweep keeps trying. */
+  pendingStops: string[];
+}
+
+export interface InstanceAppDTO {
+  id: string;
+  name: string;
+  slug: string;
+  productionUrl: string | null;
+  suspendedAt: string | null;
+  suspendedReason: string | null;
+  closesAt: string | null;
+  pendingStops: string[];
+}
+
+// What is still running though suspended, with the App it belongs to.
+async function pendingStops(teamId?: string) {
+  const rows = await getDb()
+    .select({
+      teamId: suspensionRunning.teamId,
+      appId: suspensionRunning.appId,
+      kind: suspensionRunning.kind,
+      id: suspensionRunning.id,
+      app: appsTable.name,
+      database: databasesTable.name,
+      preview: appPreviewsTable.deployKey,
+      previewApp: appPreviewsTable.appId,
+    })
+    .from(suspensionRunning)
+    .leftJoin(
+      appsTable,
+      and(
+        eq(suspensionRunning.kind, "app"),
+        eq(appsTable.id, suspensionRunning.id),
+      ),
+    )
+    .leftJoin(
+      databasesTable,
+      and(
+        eq(suspensionRunning.kind, "database"),
+        eq(databasesTable.id, suspensionRunning.id),
+      ),
+    )
+    .leftJoin(
+      appPreviewsTable,
+      and(
+        eq(suspensionRunning.kind, "preview"),
+        eq(appPreviewsTable.id, suspensionRunning.id),
+      ),
+    )
+    .where(
+      and(
+        isNotNull(suspensionRunning.stopError),
+        teamId ? eq(suspensionRunning.teamId, teamId) : undefined,
+      ),
+    );
+  return rows.map((r) => ({
+    teamId: r.teamId,
+    appId:
+      r.appId ??
+      (r.kind === "app" ? r.id : r.kind === "preview" ? r.previewApp : null),
+    name: r.app ?? r.database ?? r.preview ?? r.id,
+  }));
 }
 
 /** Every team on the instance with its state, for staff who see, suspend or limit teams. */
@@ -39,6 +108,7 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
       suspendedAt: teamsTable.suspendedAt,
       suspendedReason: teamsTable.suspendedReason,
       closesAt: teamsTable.terminateAfter,
+      deleteWhenEmpty: teamsTable.deleteWhenEmpty,
       memberCount: sql<number>`(select count(*)::int from memberships m where m.team_id = "teams"."id")`,
       appCount: sql<number>`(select count(*)::int from apps a where a.team_id = "teams"."id")`,
       databaseCount: sql<number>`(select count(*)::int from databases d where d.team_id = "teams"."id")`,
@@ -55,11 +125,40 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
   const byTeam = new Map<string, Set<string>>();
   for (const c of caps)
     byTeam.set(c.teamId, (byTeam.get(c.teamId) ?? new Set()).add(c.capability));
+  const pending = await pendingStops();
   return rows.map(({ image, limited, ...r }) => ({
     ...r,
     avatarUrl: teamAvatarUrl(image),
+    pendingStops: pending.filter((p) => p.teamId === r.id).map((p) => p.name),
     ceiling: limited
       ? ALL_CAPABILITIES.filter((c) => c === "view" || byTeam.get(r.id)?.has(c))
       : null,
+  }));
+}
+
+/** A team's Apps with their state, for staff who suspend or close one App. */
+export async function listInstanceTeamApps(
+  teamId: string,
+): Promise<InstanceAppDTO[]> {
+  await requireInstanceAdmin();
+  const [rows, pending] = await Promise.all([
+    getDb()
+      .select({
+        id: appsTable.id,
+        name: appsTable.name,
+        slug: appsTable.slug,
+        productionUrl: appsTable.productionUrl,
+        suspendedAt: appsTable.suspendedAt,
+        suspendedReason: appsTable.suspendedReason,
+        closesAt: appsTable.terminateAfter,
+      })
+      .from(appsTable)
+      .where(eq(appsTable.teamId, teamId))
+      .orderBy(asc(appsTable.name)),
+    pendingStops(teamId),
+  ]);
+  return rows.map((a) => ({
+    ...a,
+    pendingStops: pending.filter((p) => p.appId === a.id).map((p) => p.name),
   }));
 }

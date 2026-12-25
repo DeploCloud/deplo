@@ -166,5 +166,11 @@
       "characters": "Verwende nur Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche",
       "dotGit": "Ein Repository-Name darf nicht auf .git enden"
     }
+  },
+  "suspended": {
+    "readOnly": "Diese App ist gesperrt, daher lässt sie sich nicht ändern. Ihre Backups kannst du weiterhin herunterladen."
+  },
+  "closing": {
+    "cancelFirst": "Diese App wird geschlossen. Brich die Schließung ab, bevor du sie reaktivierst."
   }
 }

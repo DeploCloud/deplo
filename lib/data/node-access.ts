@@ -432,9 +432,12 @@ function resolveFrom(
       withinBounds(
         clampCapabilitiesToToken(caps, index.userId, index.teamId),
         index.bounds,
+        node.kind === "app" ? node.id : null,
       ),
     );
 
+  // DEP-279: an App in closure is gone for everyone in its team; staff keep it in Settings > Teams.
+  if (node.kind === "app" && index.bounds.closingApps.has(node.id)) return [];
   if (!reachesNode(index, node) && !hasOwnGrant(index, node)) return [];
 
   if (index.superUser) {
@@ -503,7 +506,12 @@ export async function nodeCapabilities(node: NodeRef): Promise<Capability[]> {
   if (!activeTeamId) return [];
   if (!user)
     return (await teamOf(node)) === activeTeamId
-      ? withView((await aloneHeld(activeTeamId)) ?? [])
+      ? withView(
+          (await aloneHeld(
+            activeTeamId,
+            node.kind === "app" ? node.id : null,
+          )) ?? [],
+        )
       : [];
   return resolveOne(user.id, node, await isInstanceAdmin(), activeTeamId);
 }
@@ -540,8 +548,8 @@ export async function appCapabilitiesForTeam(
   if (!user) {
     // Alone the extension reaches every app of its team, with no person's grants or folder shares (EXT-29).
     if (aloneCapabilities(teamId)?.length) {
-      const caps = withView((await aloneHeld(teamId)) ?? []);
-      for (const app of apps) out.set(app.id, caps);
+      for (const app of apps)
+        out.set(app.id, withView((await aloneHeld(teamId, app.id)) ?? []));
     }
     return out;
   }
@@ -587,10 +595,14 @@ export async function requireNodeCapability(
     );
   if (!caps.includes(cap)) {
     const teamId = await teamOf(node);
-    throw await missingCapability(teamId ?? "", cap, () =>
-      userError("folders.access.permissionHere", {
-        permission: permissionName(cap),
-      }),
+    throw await missingCapability(
+      teamId ?? "",
+      cap,
+      () =>
+        userError("folders.access.permissionHere", {
+          permission: permissionName(cap),
+        }),
+      node.kind === "app" ? node.id : undefined,
     );
   }
 }
@@ -604,13 +616,17 @@ export async function requireAppCapability(
   if (gate.deleting) throw userError("apps.beingDeleted");
   assertNotMigrating("app", gate.name, gate.migrationRunId);
   if (!gate.caps.includes(cap)) {
-    throw await missingCapability(gate.ctx.teamId, cap, () =>
-      userError(
-        gate.folderId
-          ? "folders.access.permissionInFolder"
-          : "access.permissionMissing",
-        { permission: permissionName(cap) },
-      ),
+    throw await missingCapability(
+      gate.ctx.teamId,
+      cap,
+      () =>
+        userError(
+          gate.folderId
+            ? "folders.access.permissionInFolder"
+            : "access.permissionMissing",
+          { permission: permissionName(cap) },
+        ),
+      appId,
     );
   }
   return gate.ctx;

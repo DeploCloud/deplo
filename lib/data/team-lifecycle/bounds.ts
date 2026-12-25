@@ -5,6 +5,7 @@ import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { cache } from "@/lib/request-cache";
 import { getDb } from "../../db/client";
+import { apps } from "../../db/schema/control-plane/apps";
 import {
   teamCeilingCapabilities,
   teamCeilings,
@@ -26,18 +27,37 @@ export const SUSPENDED_READS: readonly Capability[] = [
 export interface TeamBounds {
   ceiling: ReadonlySet<Capability> | null;
   suspended: boolean;
+  /** Apps suspended on their own, read-only like a suspended team. */
+  suspendedApps: ReadonlySet<string>;
+  /** Apps in closure: gone for members, like a deleted App. */
+  closingApps: ReadonlySet<string>;
 }
 
 export const teamBounds = cache(async function teamBounds(
   teamId: string,
 ): Promise<TeamBounds> {
   const [row] = await getDb()
-    .select({ suspendedAt: teams.suspendedAt, ceiling: teamCeilings.teamId })
+    .select({
+      suspendedAt: teams.suspendedAt,
+      ceiling: teamCeilings.teamId,
+      suspendedApps: sql<
+        string[]
+      >`array(select ${apps.id} from ${apps} where ${apps.teamId} = ${teams.id} and ${apps.suspendedAt} is not null)`,
+      closingApps: sql<
+        string[]
+      >`array(select ${apps.id} from ${apps} where ${apps.teamId} = ${teams.id} and ${apps.terminateAfter} is not null)`,
+    })
     .from(teams)
     .leftJoin(teamCeilings, eq(teamCeilings.teamId, teams.id))
     .where(eq(teams.id, teamId))
     .limit(1);
-  if (!row) return { ceiling: null, suspended: false };
+  if (!row)
+    return {
+      ceiling: null,
+      suspended: false,
+      suspendedApps: new Set(),
+      closingApps: new Set(),
+    };
   const ceiling = row.ceiling
     ? new Set<Capability>([
         "view",
@@ -49,7 +69,12 @@ export const teamBounds = cache(async function teamBounds(
         ).map((r) => r.capability as Capability),
       ])
     : null;
-  return { ceiling, suspended: row.suspendedAt != null };
+  return {
+    ceiling,
+    suspended: row.suspendedAt != null,
+    suspendedApps: new Set(row.suspendedApps ?? []),
+    closingApps: new Set(row.closingApps ?? []),
+  };
 });
 
 // Operator, 2026-12-25: a ceiling bounds Deplo's own capabilities; an extension's function permissions pass it.
@@ -58,12 +83,23 @@ const passesCeiling = (b: TeamBounds, name: string) =>
   name.startsWith("ext.") ||
   (b.ceiling as ReadonlySet<string>).has(name);
 
-/** DEP-278: a member's capabilities, cut to the team's ceiling and, while it is suspended, to reading. */
-export function withinBounds<T extends string>(caps: T[], b: TeamBounds): T[] {
+/** DEP-279: the team or the App is suspended, so the App takes no action at all. */
+export const appReadOnly = (
+  b: Pick<TeamBounds, "suspended" | "suspendedApps">,
+  appId?: string | null,
+) => b.suspended || (!!appId && b.suspendedApps.has(appId));
+
+/** DEP-278: a member's capabilities, cut to the team's ceiling and, while it or the App is suspended, to reading. */
+export function withinBounds<T extends string>(
+  caps: T[],
+  b: TeamBounds,
+  appId?: string | null,
+): T[] {
   return caps.filter(
     (c) =>
       passesCeiling(b, c) &&
-      (!b.suspended || (SUSPENDED_READS as readonly string[]).includes(c)),
+      (!appReadOnly(b, appId) ||
+        (SUSPENDED_READS as readonly string[]).includes(c)),
   );
 }
 
@@ -89,19 +125,33 @@ export function heldWithinBounds(
 export async function boundsRefusal(
   teamId: string,
   cap: Capability,
-): Promise<"suspended" | "notInPlan" | null> {
+  appId?: string | null,
+): Promise<"suspended" | "appSuspended" | "notInPlan" | null> {
   const b = await teamBounds(teamId);
-  if (b.suspended && !SUSPENDED_READS.includes(cap)) return "suspended";
+  if (!SUSPENDED_READS.includes(cap)) {
+    if (b.suspended) return "suspended";
+    if (appId && b.suspendedApps.has(appId)) return "appSuspended";
+  }
   if (b.ceiling && !b.ceiling.has(cap)) return "notInPlan";
   return null;
 }
 
-/** For a write a capability does not name (a restore, a deploy from a hook): refused while suspended. */
-export async function assertTeamWritable(teamId: string): Promise<void> {
+/** For a write a capability does not name (a restore, a deploy from a hook): refused while the team or App is suspended. */
+export async function assertTeamWritable(
+  teamId: string,
+  appId?: string | null,
+): Promise<void> {
   const [row] = await getDb()
     .select({ id: teams.id })
     .from(teams)
     .where(and(eq(teams.id, teamId), isNotNull(teams.suspendedAt)))
     .limit(1);
   if (row) throw userError("teams.suspended.readOnly");
+  if (!appId) return;
+  const [app] = await getDb()
+    .select({ id: apps.id })
+    .from(apps)
+    .where(and(eq(apps.id, appId), isNotNull(apps.suspendedAt)))
+    .limit(1);
+  if (app) throw userError("apps.suspended.readOnly");
 }

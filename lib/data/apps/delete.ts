@@ -29,6 +29,7 @@ import { errMsg } from "./lifecycle";
 import type { App } from "../../types/app";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
 import { userError } from "../../i18n/user-error";
+import { deleteTeamIfEmpty } from "../team-lifecycle/empty-team";
 
 // The point of no return: from here every gate refuses the app, and nothing ever clears the stamp.
 async function markAppsDeleting(ids: string[]): Promise<void> {
@@ -158,6 +159,7 @@ export async function destroyApp(project: App, actor: string): Promise<void> {
     null,
     project.teamId,
   );
+  await deleteTeamIfEmpty(project.teamId);
 }
 
 export async function deleteApp(id: string): Promise<void> {
@@ -250,6 +252,7 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
       apps[0]!.teamId,
     );
   }
+  await deleteTeamIfEmpty(apps[0]!.teamId);
 }
 
 export async function resumeAppDeletes(): Promise<void> {

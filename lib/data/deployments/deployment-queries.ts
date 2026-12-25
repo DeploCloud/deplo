@@ -26,6 +26,7 @@ import {
 import { loadDeployment, appInTeam, appScopeWhere } from "../app-graph-load";
 import { assembleDeployment } from "../app-graph-rows/deployment";
 import { authorOf, loadUserIdentities } from "../user-identity";
+import { appReadOnly, teamBounds } from "../team-lifecycle/bounds";
 import {
   appCapabilities,
   appCapabilitiesForTeam,
@@ -63,6 +64,7 @@ export async function listDeployments(filter?: {
     canRollback: boolean;
     rollbackRebuilds: boolean;
     appMigrating: boolean;
+    appReadOnly: boolean;
   })[]
 > {
   const teamId = await requireActiveTeamId();
@@ -154,7 +156,10 @@ export async function listDeployments(filter?: {
     }
   }
 
-  const creators = await loadUserIdentities(rows.map((r) => r.creatorUserId));
+  const [creators, bounds] = await Promise.all([
+    loadUserIdentities(rows.map((r) => r.creatorUserId)),
+    teamBounds(teamId),
+  ]);
 
   return rows
     .map((row) => ({ dep: assembleDeployment(row), rowServerId: row.serverId }))
@@ -177,6 +182,7 @@ export async function listDeployments(filter?: {
         canRollback: rollbackable.has(dep.id),
         rollbackRebuilds: rollbackable.get(dep.id) === "rebuild",
         appMigrating: Boolean(p?.migrationRunId),
+        appReadOnly: appReadOnly(bounds, dep.appId),
         serviceName: p?.name ?? "",
         appSlug: p?.slug ?? "",
         appLogo: logoOf.get(dep.appId) ?? null,

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -80,7 +80,7 @@ export async function applyTeamSuspension(
   );
 }
 
-function checkedPayUrl(raw: string | null | undefined): string | null {
+export function checkedPayUrl(raw: string | null | undefined): string | null {
   const value = raw?.trim();
   if (!value) return null;
   if (value.length > PAY_URL_MAX)
@@ -121,6 +121,7 @@ export async function suspendLocked(
         eq(databasesTable.status, "running"),
       ),
     );
+  // A suspended App's previews are its own suspension's.
   const previews = (
     await db
       .select({
@@ -131,7 +132,7 @@ export async function suspendLocked(
       })
       .from(appPreviewsTable)
       .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
-      .where(eq(appsTable.teamId, teamId))
+      .where(and(eq(appsTable.teamId, teamId), isNull(appsTable.suspendedAt)))
   ).filter(hasStack);
 
   const rows = await db.transaction(async (tx) => {
@@ -199,10 +200,15 @@ export async function releaseTeamSuspension(
       .where(eq(teamsTable.id, teamId));
     // Before the Apps start: the page's routers outrank theirs.
     await clearSuspendedPageFor(teamId);
-    const { failed } = await startRows(await remembered(teamId));
+    const { failed } = await startRows(await remembered(teamId, null));
     await db
       .delete(suspensionRunning)
-      .where(eq(suspensionRunning.teamId, teamId));
+      .where(
+        and(
+          eq(suspensionRunning.teamId, teamId),
+          isNull(suspensionRunning.appId),
+        ),
+      );
     await recordActivity(
       "instance",
       activityText("teams.reactivated", { failed: failed.length }),
