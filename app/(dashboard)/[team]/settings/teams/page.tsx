@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { isInstanceAdmin } from "@/lib/membership";
 import { listInstanceTeams } from "@/lib/data/team-lifecycle/list";
 import { teamClosureGraceDays } from "@/lib/data/team-lifecycle/closure";
+import { isHostingProfile } from "@/lib/data/hosting/profile";
 import { TeamsPanel } from "@/components/settings/teams/teams-panel";
 
 export async function generateMetadata() {
@@ -12,9 +13,10 @@ export async function generateMetadata() {
 
 export default async function SettingsTeamsPage() {
   if (!(await isInstanceAdmin())) notFound();
-  const [teams, graceDays] = await Promise.all([
+  const [teams, graceDays, hosting] = await Promise.all([
     listInstanceTeams(),
     teamClosureGraceDays(),
+    isHostingProfile(),
   ]);
-  return <TeamsPanel teams={teams} graceDays={graceDays} />;
+  return <TeamsPanel teams={teams} graceDays={graceDays} hosting={hosting} />;
 }

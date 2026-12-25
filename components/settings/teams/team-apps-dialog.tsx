@@ -32,10 +32,12 @@ const SKELETON_APPS = ["acme-web", "acme-api"];
 export function TeamAppsDialog({
   team,
   graceDays,
+  hosting,
   onClose,
 }: {
   team: InstanceTeamDTO;
   graceDays: number;
+  hosting: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
@@ -95,6 +97,12 @@ export function TeamAppsDialog({
                     app={app}
                     graceDays={graceDays}
                     onDone={changed}
+                    closesTeam={
+                      team.deleteWhenEmpty &&
+                      apps.every((a) => a.id === app.id || a.closesAt)
+                        ? { team: team.name, hosting }
+                        : null
+                    }
                   />
                 ))
               : SKELETON_APPS.map((name) => (
@@ -121,16 +129,24 @@ function AppRow({
   app,
   graceDays,
   onDone,
+  closesTeam,
 }: {
   app: InstanceAppDTO;
   graceDays: number;
   onDone: () => void;
+  /** The team's last live App, in a team that goes with it. */
+  closesTeam: { team: string; hosting: boolean } | null;
 }) {
   const t = useTranslations("teams.lifecycle.admin.app");
   const lifecycle = useLifecycleActions(
     { kind: "app", ...app },
     graceDays,
     onDone,
+    closesTeam
+      ? t(closesTeam.hosting ? "closesTeamHosting" : "closesTeam", {
+          team: closesTeam.team,
+        })
+      : undefined,
   );
   return (
     <li className="flex items-center justify-between gap-3 px-3 py-2">

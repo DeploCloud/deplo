@@ -85,6 +85,8 @@
         "reactivated": "App réactivée",
         "closeTitle": "Fermer {app} ?",
         "closeDescription": "Elle s'arrête maintenant et sera supprimée avec ses données et sauvegardes le {date}. Annulable jusque-là.",
+        "closesTeam": "C'est la dernière App de {team}, l'équipe ferme donc avec elle.",
+        "closesTeamHosting": "C'est la dernière App de {team}, l'équipe ferme donc avec elle et les membres sans autre équipe perdent leur compte.",
         "closing": "L'App ferme le {date}",
         "cancelCloseTitle": "Garder {app} ?",
         "cancelCloseDescription": "Rien n'est supprimé. L'App reste suspendue jusqu'à ce que vous la réactiviez.",

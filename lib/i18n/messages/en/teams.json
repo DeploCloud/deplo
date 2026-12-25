@@ -85,6 +85,8 @@
         "reactivated": "App reactivated",
         "closeTitle": "Close {app}?",
         "closeDescription": "It stops now and is deleted with its data and backups on {date}. You can cancel until then.",
+        "closesTeam": "This is the last App of {team}, so the team closes with it.",
+        "closesTeamHosting": "This is the last App of {team}, so the team closes with it, and members with no other team lose their account.",
         "closing": "App closes on {date}",
         "cancelCloseTitle": "Keep {app}?",
         "cancelCloseDescription": "Nothing is deleted. The App stays suspended until you reactivate it.",

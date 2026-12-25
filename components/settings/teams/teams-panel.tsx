@@ -35,9 +35,11 @@ import { TeamAppsDialog } from "./team-apps-dialog";
 export function TeamsPanel({
   teams,
   graceDays,
+  hosting,
 }: {
   teams: InstanceTeamDTO[];
   graceDays: number;
+  hosting: boolean;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
   return (
@@ -57,7 +59,12 @@ export function TeamsPanel({
           </TableHeader>
           <TableBody>
             {teams.map((team) => (
-              <TeamRow key={team.id} team={team} graceDays={graceDays} />
+              <TeamRow
+                key={team.id}
+                team={team}
+                graceDays={graceDays}
+                hosting={hosting}
+              />
             ))}
           </TableBody>
         </Table>
@@ -89,9 +96,11 @@ function TeamsHeader({ count }: { count: number | null }) {
 function TeamRow({
   team,
   graceDays,
+  hosting,
 }: {
   team: InstanceTeamDTO;
   graceDays: number;
+  hosting: boolean;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
   const router = useRouter();
@@ -156,6 +165,7 @@ function TeamRow({
           <TeamAppsDialog
             team={team}
             graceDays={graceDays}
+            hosting={hosting}
             onClose={() => setDialog(null)}
           />
         )}

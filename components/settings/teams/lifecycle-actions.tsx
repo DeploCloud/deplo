@@ -56,6 +56,7 @@ export function useLifecycleActions(
   target: LifecycleTarget,
   graceDays: number,
   onDone: () => void,
+  closeConsequence?: string,
 ): { items: React.ReactNode; dialogs: React.ReactNode } {
   const ta = useTranslations("teams.lifecycle.admin");
   const tk = useTranslations(
@@ -210,6 +211,7 @@ export function useLifecycleActions(
         description={tk("closeDescription", { date: closesOn })}
         confirmLabel={tk("close")}
         confirmText={target.slug}
+        consequence={closeConsequence}
         successMessage={tk("closing", { date: closesOn })}
         extra={target.suspendedAt ? undefined : reasonField}
         onConfirm={() => run(doc.close, { reason: true })}
