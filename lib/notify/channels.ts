@@ -183,6 +183,7 @@ const WARN = new Set<AlertKey>([
   "cron_run_lost",
   "app_unresponsive",
   "app_out_of_memory",
+  "team_usage_high",
   "security_update_available",
   "deployment_interrupted",
   "database_rebuilt",

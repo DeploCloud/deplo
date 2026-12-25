@@ -6197,6 +6197,7 @@ enum NotificationAlert {
   server_trust_changed
   server_unmanageable
   team_ownership_changed
+  team_usage_high
   teardown_abandoned
   token_created
   token_revoked

@@ -241,5 +241,15 @@
       "title": "El registro de extensiones supera 1 GB",
       "body": "Solo quedan decisiones importantes y {brand} nunca las borra, así que sigue creciendo. Las extensiones siguen funcionando."
     }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "A tu equipo le queda poco espacio en disco",
+      "body": "Ha usado al menos el 80% del espacio en disco de su plan. Elimina lo que ya no necesites o pide un plan más grande."
+    },
+    "backup": {
+      "title": "A tu equipo le queda poco espacio para copias de seguridad",
+      "body": "Ha usado al menos el 80% del espacio para copias de seguridad de su plan. Elimina las copias que ya no necesites o pide un plan más grande."
+    }
   }
 }

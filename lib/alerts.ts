@@ -61,6 +61,13 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
     keywords: "oom memory ram killed limit leak",
     defaultOn: true,
   },
+  team_usage_high: {
+    label: "Team space almost used",
+    description:
+      "Your team has used 80% of the disk or backup space in its plan.",
+    keywords: "plan quota storage space disk backup full usage",
+    defaultOn: true,
+  },
 
   database_ready: {
     label: "Database ready",
@@ -367,6 +374,7 @@ export const ALERT_CATEGORIES: {
       "app_unresponsive",
       "app_restarts_paused",
       "app_out_of_memory",
+      "team_usage_high",
       "security_update_available",
     ],
   },

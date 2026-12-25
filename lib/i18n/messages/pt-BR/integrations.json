@@ -258,6 +258,10 @@
         "label": "A App ficou sem memória",
         "description": "Uma App usou toda a memória permitida e foi parado."
       },
+      "team_usage_high": {
+        "label": "Espaço da equipe quase esgotado",
+        "description": "Sua equipe usou 80% do espaço em disco ou de backup do plano dela."
+      },
       "database_ready": {
         "label": "Banco de dados pronto",
         "description": "Um banco de dados novo terminou de ser configurado."

@@ -241,5 +241,15 @@
       "title": "Il log delle estensioni supera 1 GB",
       "body": "Ci restano solo decisioni importanti e {brand} non le cancella mai, quindi continua a crescere. Le estensioni continuano a funzionare."
     }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Il tuo team sta finendo lo spazio su disco",
+      "body": "Ha usato almeno l'80% dello spazio su disco del suo piano. Elimina ciò che non ti serve più, oppure chiedi un piano più grande."
+    },
+    "backup": {
+      "title": "Il tuo team sta finendo lo spazio per i backup",
+      "body": "Ha usato almeno l'80% dello spazio per i backup del suo piano. Elimina i backup che non ti servono più, oppure chiedi un piano più grande."
+    }
   }
 }

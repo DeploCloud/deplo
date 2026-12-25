@@ -16,6 +16,9 @@ import type {
   S3Target,
   StoreTarget,
   RestoreChunk_Header,
+  ApplyTeamBandwidthRequest,
+  ApplyTeamBandwidthResponse,
+  TeamUsage,
   ClaimServerRequest,
   ClaimServerResponse,
   DockerCleanupRequest,
@@ -183,6 +186,10 @@ export interface AgentConnection {
   }): Promise<{ ok: boolean; error: string }>;
   exportVolume(volumeName: string): AsyncGenerator<Buffer, void, unknown>;
   volumeUsage(volumeNames: string[]): Promise<Map<string, number>>;
+  teamUsage(teamIds: string[]): Promise<TeamUsage[]>;
+  applyTeamBandwidth(
+    req: ApplyTeamBandwidthRequest,
+  ): Promise<ApplyTeamBandwidthResponse>;
   /** What the volumes hold together, and their biggest file: a copy rebuilding it holds it twice meanwhile. */
   volumeSizes(
     volumeNames: string[],

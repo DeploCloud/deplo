@@ -258,6 +258,10 @@
         "label": "L'App a manqué de mémoire",
         "description": "Une App a utilisé toute la mémoire permise et a été arrêtée."
       },
+      "team_usage_high": {
+        "label": "Espace de l'équipe presque épuisé",
+        "description": "Votre équipe a utilisé 80% de l'espace disque ou de sauvegarde de son offre."
+      },
       "database_ready": {
         "label": "Base de données prête",
         "description": "Une nouvelle base de données a fini sa mise en place."

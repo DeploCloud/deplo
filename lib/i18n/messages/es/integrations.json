@@ -258,6 +258,10 @@
         "label": "La App se quedó sin memoria",
         "description": "Una App usó toda la memoria que tenía permitida y se detuvo a la fuerza."
       },
+      "team_usage_high": {
+        "label": "Espacio del equipo casi agotado",
+        "description": "Tu equipo ha usado el 80% del espacio en disco o para copias de seguridad de su plan."
+      },
       "database_ready": {
         "label": "Base de datos lista",
         "description": "Una base de datos nueva terminó de configurarse."

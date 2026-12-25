@@ -36,6 +36,9 @@ export const LOGS_TIMERANGE_CAPABILITY = "logs.timerange";
 
 export const VOLUME_USAGE_CAPABILITY = "volume-usage";
 
+// Without it the agent cannot count a team's traffic.
+export const QUOTA_BANDWIDTH_CAPABILITY = "quota.bandwidth";
+
 export const SELF_UPDATE_CAPABILITY = "self-update";
 
 export const SELF_UNINSTALL_CAPABILITY = "self-uninstall";

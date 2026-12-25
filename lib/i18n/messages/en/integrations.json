@@ -258,6 +258,10 @@
         "label": "App ran out of memory",
         "description": "An app used all the memory it may use and was killed."
       },
+      "team_usage_high": {
+        "label": "Team space almost used",
+        "description": "Your team has used 80% of the disk or backup space in its plan."
+      },
       "database_ready": {
         "label": "Database ready",
         "description": "A new database finished setting up."

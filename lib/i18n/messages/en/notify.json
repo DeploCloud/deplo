@@ -241,5 +241,15 @@
       "title": "The extension log is over 1 GB",
       "body": "Only important decisions are left in it and {brand} never deletes those, so it keeps growing. Extensions keep running."
     }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Your team is running low on disk space",
+      "body": "It has used at least 80% of the disk space in its plan. Delete what you no longer need, or ask for a bigger plan."
+    },
+    "backup": {
+      "title": "Your team is running low on backup space",
+      "body": "It has used at least 80% of the backup space in its plan. Delete backups you no longer need, or ask for a bigger plan."
+    }
   }
 }

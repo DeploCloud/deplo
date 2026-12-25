@@ -241,5 +241,15 @@
       "title": "Das Erweiterungsprotokoll ist größer als 1 GB",
       "body": "Es enthält nur noch wichtige Entscheidungen, und {brand} löscht diese nie, also wächst es weiter. Die Erweiterungen laufen weiter."
     }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Deinem Team geht der Festplattenspeicher aus",
+      "body": "Es hat mindestens 80% des Festplattenspeichers aus seinem Tarif belegt. Lösche, was du nicht mehr brauchst, oder frage nach einem größeren Tarif."
+    },
+    "backup": {
+      "title": "Deinem Team geht der Backup-Speicher aus",
+      "body": "Es hat mindestens 80% des Backup-Speichers aus seinem Tarif belegt. Lösche Backups, die du nicht mehr brauchst, oder frage nach einem größeren Tarif."
+    }
   }
 }

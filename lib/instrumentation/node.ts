@@ -236,6 +236,12 @@ export async function register(): Promise<void> {
     console.error("[deplo] team lifecycle sweep startup failed:", e);
   }
   try {
+    const { startTeamUsageSampler } = await import("@/lib/data/quotas/usage");
+    startTeamUsageSampler();
+  } catch (e) {
+    console.error("[deplo] team usage sampler startup failed:", e);
+  }
+  try {
     const { startPubSubBridge } = await import("@/lib/graphql/pubsub");
     startPubSubBridge();
   } catch (e) {

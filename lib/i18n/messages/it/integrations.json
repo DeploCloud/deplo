@@ -258,6 +258,10 @@
         "label": "L'App ha finito la memoria",
         "description": "Un'App ha usato tutta la memoria a sua disposizione ed è stata terminata."
       },
+      "team_usage_high": {
+        "label": "Spazio del team quasi esaurito",
+        "description": "Il tuo team ha usato l'80% dello spazio su disco o per i backup del suo piano."
+      },
       "database_ready": {
         "label": "Database pronto",
         "description": "Un nuovo database ha finito la configurazione."

@@ -241,5 +241,15 @@
       "title": "O registro de extensões passou de 1 GB",
       "body": "Só restam decisões importantes, e o {brand} nunca as apaga, então ele continua crescendo. As extensões continuam funcionando."
     }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Sua equipe está ficando sem espaço em disco",
+      "body": "Ela usou pelo menos 80% do espaço em disco do plano. Exclua o que não precisa mais ou peça um plano maior."
+    },
+    "backup": {
+      "title": "Sua equipe está ficando sem espaço de backup",
+      "body": "Ela usou pelo menos 80% do espaço de backup do plano. Exclua os backups de que não precisa mais ou peça um plano maior."
+    }
   }
 }

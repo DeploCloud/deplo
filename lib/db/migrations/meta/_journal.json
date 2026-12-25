@@ -2290,6 +2290,13 @@
       "when": 1798215720280,
       "tag": "0337_team_quotas",
       "breakpoints": true
+    },
+    {
+      "idx": 338,
+      "version": "7",
+      "when": 1798216850542,
+      "tag": "0338_fair_bastion",
+      "breakpoints": true
     }
   ]
 }

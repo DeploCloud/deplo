@@ -23,6 +23,8 @@ export const MAINTENANCE_SWEEP_LEASE = "maintenance-sweep";
 
 export const TEAM_LIFECYCLE_LEASE = "team-lifecycle";
 
+export const TEAM_USAGE_LEASE = "team-usage";
+
 export const EXTENSION_SCHEDULER_LEASE = "extension-scheduler";
 
 export interface LeaseRow {

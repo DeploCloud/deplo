@@ -13,6 +13,7 @@ export const EVENT_OF: Record<AlertKey, EventName | null> = {
   app_unresponsive: "app.unresponsive",
   app_restarts_paused: "app.restarts_paused",
   app_out_of_memory: "app.out_of_memory",
+  team_usage_high: null,
   security_update_available: "app.security_update_available",
   cron_job_failed: "cron.failed",
   cron_job_succeeded: "cron.succeeded",

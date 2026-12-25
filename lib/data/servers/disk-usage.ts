@@ -70,11 +70,11 @@ export function bytesByWorkload(
   return out;
 }
 
-async function volumeNamesOf(
-  workloads: ServerWorkload[],
+/** The volumes each App and database keeps on its server. */
+export async function volumeNamesFor(
+  appIds: string[],
+  dbIds: string[],
 ): Promise<Map<string, string[]>> {
-  const appIds = workloads.filter((w) => w.kind === "app").map((w) => w.id);
-  const dbIds = workloads.filter((w) => w.kind === "database").map((w) => w.id);
   const [apps, dbs] = await Promise.all([
     loadAppsByIds(appIds),
     dbIds.length
@@ -104,7 +104,9 @@ async function cleanableBytes(serverId: string): Promise<number | null> {
 
 async function measure(serverId: string): Promise<Measured | null> {
   const workloads = await listServerWorkloads(serverId);
-  const volumes = await volumeNamesOf(workloads);
+  const idsOf = (kind: DiskWorkload["kind"]) =>
+    workloads.filter((w) => w.kind === kind).map((w) => w.id);
+  const volumes = await volumeNamesFor(idsOf("app"), idsOf("database"));
   const names = [...new Set([...volumes.values()].flat())];
   // No volume is an answer (nothing on disk), not a failure to measure.
   let usage = new Map<string, number>();

@@ -241,5 +241,15 @@
       "title": "Le journal des extensions dépasse 1 Go",
       "body": "Il ne contient plus que des décisions importantes, que {brand} ne supprime jamais : il continue donc de grandir. Les extensions continuent de fonctionner."
     }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Votre équipe manque bientôt d'espace disque",
+      "body": "Elle a utilisé au moins 80% de l'espace disque de son offre. Supprimez ce dont vous n'avez plus besoin, ou demandez une offre plus grande."
+    },
+    "backup": {
+      "title": "Votre équipe manque bientôt d'espace de sauvegarde",
+      "body": "Elle a utilisé au moins 80% de l'espace de sauvegarde de son offre. Supprimez les sauvegardes dont vous n'avez plus besoin, ou demandez une offre plus grande."
+    }
   }
 }
