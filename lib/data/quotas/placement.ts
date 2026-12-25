@@ -175,14 +175,14 @@ export async function assertQuotaFits(
 
 // shortcut: nothing locks the room between this read and the insert, so two creations at the same
 // instant can both take the last of it; lock per server if that is ever seen.
-/** A quota team's new App or database: a server it already runs on, else the one with most room. Null without a quota. */
+/** Hosting's pick for a new App or database: a server the team runs on (services there reach each other), else for a quota the one with most room. Null leaves the caller's own pick. */
 export async function placeQuotaWorkload<
   S extends { id: string; name: string },
 >(teamId: string, candidates: S[]): Promise<S | null> {
   if (!candidates.length || !(await isHostingProfile())) return null;
   const quota = await readTeamQuota(teamId);
-  if (!quota) return null;
   const mine = new Set(await serversOfTeam(teamId));
+  if (!quota) return candidates.find((s) => mine.has(s.id)) ?? null;
   const rooms = await serverRooms(
     candidates.map((s) => s.id),
     teamId,

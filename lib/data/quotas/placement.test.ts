@@ -297,3 +297,61 @@ test("a hand pick is checked for room, except where the team already runs", asyn
   );
   await assertQuotaServer(TEAM_A, TWO[1]!);
 });
+
+async function cappedOnSecondServer() {
+  await as(STAFF, () =>
+    writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "t" }),
+  );
+  await seedApp(db, { id: "prj_web", serverId: "srv_2" });
+}
+
+test("hosting: without a quota Deplo keeps a team on its server", async () => {
+  hosting();
+  await cappedOnSecondServer();
+  assert.equal((await database(USER_1)).serverId, "srv_2");
+  assert.equal((await app(USER_1)).serverId, "srv_2");
+  // A pick is still a pick.
+  assert.equal((await app(STAFF, "srv_1")).serverId, "srv_1");
+});
+
+test("standard profile: without a quota the first server, as before", async () => {
+  await cappedOnSecondServer();
+  await assert.rejects(database(USER_1), keyOf("databases.server.pick"));
+  assert.equal((await app(USER_1)).serverId, "srv_1");
+});
+
+test("an extension alone picks a server, if it has room", async () => {
+  hosting();
+  await occupy("srv_1", { memoryMb: 6000 });
+  await quota(TEAM_A, { memoryMb: 6000 });
+  await as(STAFF, () =>
+    writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "t" }),
+  );
+  const alone = (serverId: string) =>
+    runWithIdentity(
+      {
+        teamId: TEAM_A,
+        extension: {
+          slug: "ops",
+          installationId: "inst_ops",
+          capability: "create_apps",
+          scope: null,
+        },
+      },
+      () =>
+        createApp({
+          name: "shop",
+          source: "docker-image",
+          dockerImage: "nginx:1",
+          repo: null,
+          serverId,
+          noAutoDomain: true,
+          deploy: false,
+        }),
+    );
+  await assert.rejects(alone("srv_1"), (e) => {
+    assert.match((e as Error).message, /srv_1 .*memory/);
+    return keyOf("teams.quota.noRoom")(e);
+  });
+  assert.equal((await alone("srv_2")).serverId, "srv_2");
+});
