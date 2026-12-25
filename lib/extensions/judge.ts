@@ -17,6 +17,8 @@ import {
   extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
+// eslint-disable-next-line no-restricted-imports -- a read of the stored profile, one of the Judge's locks: nothing acts.
+import { instanceProfile } from "../data/hosting/profile";
 import { newId, nowIso } from "../ids";
 import {
   memberExtensionGrants,
@@ -38,8 +40,30 @@ import {
 } from "./catalog";
 import { isV1Read } from "./host/v1";
 import { storedSettings } from "./settings";
+import { trustedSigner } from "./signing-keys";
 
 export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
+
+type ProfileRow = Pick<
+  typeof extensionInstallations.$inferSelect,
+  "origin" | "signedBy" | "manifest"
+>;
+
+// Locks 2 and 3 of ADR-0053: from the profile and signed, then of the profile this Deplo has.
+async function profileProblem(row: ProfileRow): Promise<string | null> {
+  if (row.origin !== "profile" || !trustedSigner(row.signedBy))
+    return "the installation is not the profile's, signed";
+  const profile = await instanceProfile();
+  return profile !== "standard" &&
+    (row.manifest as { profile?: string }).profile === profile
+    ? null
+    : "the extension is not for this Deplo's profile";
+}
+
+/** Whether this is the extension of the instance's own profile, signed by a key Deplo trusts; asked again on every use. */
+export async function profileInstallation(row: ProfileRow): Promise<boolean> {
+  return (await profileProblem(row)) === null;
+}
 
 /** One trigger: a click runs for its person, anything else runs as the extension alone. */
 export interface Run {
