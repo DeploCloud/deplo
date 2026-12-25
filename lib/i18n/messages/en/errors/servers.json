@@ -109,7 +109,7 @@
     "bindFailed": "{server} could not take {address}. Check that the address is routed to it.",
     "notDedicated": "{address} is not a dedicated address of this server. Mark it dedicated first.",
     "taken": "{address} already belongs to a team.",
-    "portsLeftOn": "{address} cannot be given yet: the ports of {names} are still on it. It frees up once they are deployed or started again, or deleted.",
+    "portsLeftOn": "{address} cannot be given yet: the ports of {names} are still on it. It frees up once they are deployed or started again, or removed from this server.",
     "appElsewhere": "That App is not in this team, or not on this server.",
     "notAssigned": "That address is not assigned anymore.",
     "usual": "{address} cannot belong to one team: {server} goes out from it, and so do all teams with no address of their own."

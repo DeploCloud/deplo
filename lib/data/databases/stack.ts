@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
@@ -32,9 +32,9 @@ import {
   addressesOfApp,
   everGivenOn,
   heldOn,
-  portsMovedOff,
   releasedOn,
   releasesWaitingOn,
+  stopWaiting,
 } from "../ip-pool/binding";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
@@ -159,6 +159,8 @@ export async function rehostPublicDatabases(
         eq(databasesTable.serverId, serverId),
         eq(databasesTable.teamId, teamId),
         eq(databasesTable.exposedPublicly, true),
+        // One being created saves its own once it is up, and holds its lock until then.
+        ne(databasesTable.status, "provisioning"),
       ),
     );
   for (const { id } of rows) await rehostPublicDatabase(id);
@@ -170,7 +172,7 @@ export async function databaseRendered(
   waiting: string[],
 ): Promise<void> {
   if (waiting.length > 0)
-    await portsMovedOff("database", db.id, inArray(ipAssignments.id, waiting));
+    await stopWaiting("database", db.id, inArray(ipAssignments.id, waiting));
   await saveEndpoint(db);
 }
 
@@ -295,7 +297,7 @@ export async function rerouteDatabase(
   if (!cur || cur.status === "provisioning") return "deferred";
   if (!opts.start && (await isSuspended(cur.teamId))) return "deferred";
   const password = databasePassword(cur);
-  const waiting = await releasesWaitingOn("database", id);
+  const waiting = await releasesWaitingOn("database", id, cur.serverId);
   const rendered = await renderDatabaseStack(cur, password);
   const whole =
     waiting.length > 0 ||

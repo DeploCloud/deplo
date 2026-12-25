@@ -141,7 +141,7 @@ export async function redeployDatabase(
     await assertNotPausedForMove("database", id);
     // Redis auth rides a --requirepass flag re-applied on every boot, so an empty password disables it.
     const password = databasePassword(cur);
-    const waiting = await releasesWaitingOn("database", id);
+    const waiting = await releasesWaitingOn("database", id, cur.serverId);
     const yaml = await renderDatabaseStack(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {
@@ -191,7 +191,7 @@ export async function wipeDatabase(id: string): Promise<void> {
     assertNotProvisioning(cur, "rebuild");
     await assertNotPausedForMove("database", id);
     const password = databasePassword(cur);
-    const waiting = await releasesWaitingOn("database", id);
+    const waiting = await releasesWaitingOn("database", id, cur.serverId);
     const yaml = await renderDatabaseStack(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {

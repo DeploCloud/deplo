@@ -132,6 +132,7 @@ export function releaseFixture(): void {
             deployed[slug] = archived[slug]!;
             yield { result: { ok: true, error: "" } };
           },
+          checkPort: async () => ({ available: true, reason: "" }),
           startStack: async (slug: string) => {
             calls.push(`start ${slug}`);
             return { ok: true, error: "" };

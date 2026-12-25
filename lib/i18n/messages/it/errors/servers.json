@@ -109,7 +109,7 @@
     "bindFailed": "{server} non è riuscito a prendere {address}. Controlla che l'indirizzo sia instradato verso di lui.",
     "notDedicated": "{address} non è un indirizzo dedicato di questo server. Segnalo prima come dedicato.",
     "taken": "{address} appartiene già a un team.",
-    "portsLeftOn": "{address} non si può ancora dare: ci sono ancora le porte di {names}. Si libera quando fanno di nuovo un deploy o un avvio, o vengono eliminati.",
+    "portsLeftOn": "{address} non si può ancora dare: ci sono ancora le porte di {names}. Si libera quando fanno di nuovo un deploy o un avvio, o vengono tolti da questo server.",
     "appElsewhere": "Quell'App non è in questo team, o non è su questo server.",
     "notAssigned": "Quell'indirizzo non è più assegnato.",
     "usual": "{address} non può essere di un solo team: {server} esce da lì, e così tutti i team senza un indirizzo loro."

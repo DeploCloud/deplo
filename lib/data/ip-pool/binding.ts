@@ -7,7 +7,6 @@ import {
   inArray,
   isNotNull,
   isNull,
-  ne,
   or,
   sql,
   type SQL,
@@ -172,47 +171,20 @@ export const waitsOn = (kind: PortsKind, id: string): SQL =>
       .where(waiter(kind, id)),
   );
 
-// A render says nothing of the server an App is still leaving.
-async function freedByRender(
-  kind: PortsKind,
-  id: string,
-): Promise<SQL | undefined> {
-  const [app] =
-    kind === "app"
-      ? await getDb()
-          .select({
-            on: appsTable.serverId,
-            from: appsTable.migrateFromServerId,
-          })
-          .from(appsTable)
-          .where(eq(appsTable.id, id))
-      : [];
-  const leaving = app && app.from !== app.on ? app.from : null;
-  return leaving ? ne(ipAssignments.serverId, leaving) : undefined;
-}
-
-/** The releases that wait on this workload's next render, which must then re-apply the whole stack: a failed one leaves its file ahead of its containers. */
+/** The releases that wait on this workload's next render on that server, which must then re-apply the whole stack: a failed one leaves its file ahead of its containers. */
 export async function releasesWaitingOn(
   kind: PortsKind,
   id: string,
+  serverId: string,
 ): Promise<string[]> {
   const rows = await getDb()
     .select({ id: ipAssignments.id })
     .from(ipAssignments)
-    .where(and(waitsOn(kind, id), await freedByRender(kind, id)));
+    .where(and(waitsOn(kind, id), eq(ipAssignments.serverId, serverId)));
   return rows.map((r) => r.id);
 }
 
-/** A workload just rendered its ports on what its team holds now: no released address waits on it anymore, or none of those `which` picks. */
-export async function portsMovedOff(
-  kind: PortsKind,
-  id: string,
-  which?: SQL,
-): Promise<void> {
-  await stopWaiting(kind, id, and(await freedByRender(kind, id), which));
-}
-
-/** Takes a workload off the releases `which` picks. */
+/** Takes a workload off the releases `which` picks: once it rendered its ports again on their server, or is gone from it. */
 export async function stopWaiting(
   kind: PortsKind,
   id: string,

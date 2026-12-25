@@ -22,7 +22,7 @@ import { syncPreviewComment } from "../preview-comment";
 import { captureAfterReady } from "./screenshot";
 import { destroyStack } from "./stack-lifecycle";
 import { teamBounds } from "../../data/team-lifecycle/bounds";
-import { portsMovedOff } from "../../data/ip-pool/binding";
+import { stopWaiting } from "../../data/ip-pool/binding";
 
 export function log(
   depId: string,
@@ -211,6 +211,9 @@ export async function setDeployState(
 const startOf = (depId: string) =>
   sql`(select ${deploymentsTable.startedAt} from ${deploymentsTable} where ${deploymentsTable.id} = ${depId})`;
 
+const ranOn = (depId: string) =>
+  sql`(select coalesce(${deploymentsTable.serverId}, ${appsTable.serverId}) from ${deploymentsTable} inner join ${appsTable} on ${appsTable.id} = ${deploymentsTable.appId} where ${deploymentsTable.id} = ${depId})`;
+
 // Only changes made before the build started are in it; one made during the build still needs a deploy.
 export async function clearPendingChangesCoveredBy(
   appId: string,
@@ -307,10 +310,14 @@ export async function commitOutcome(
   );
   if (ok && target.kind !== "preview") {
     await clearPendingChangesCoveredBy(target.appId, depId);
-    await portsMovedOff(
+    // Only on the server it ran on: a stack the App left on another one may still be up.
+    await stopWaiting(
       "app",
       target.appId,
-      lt(ipAssignments.releasedAt, startOf(depId)),
+      and(
+        eq(ipAssignments.serverId, ranOn(depId)),
+        lt(ipAssignments.releasedAt, startOf(depId)),
+      ),
     );
   }
   if (ok)

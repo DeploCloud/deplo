@@ -110,7 +110,7 @@ export async function setDatabaseMounts(
     if (cur.status === "provisioning") return;
     const password = databasePassword(cur);
     const next = { ...cur, mounts: validated };
-    const waiting = await releasesWaitingOn("database", id);
+    const waiting = await releasesWaitingOn("database", id, next.serverId);
     const conn = await connectAgent(cur.serverId);
     try {
       const res = await conn.reroute(

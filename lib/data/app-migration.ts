@@ -27,7 +27,8 @@ import {
   appOwnVolumeNames,
   assertSafeVolumeNames,
 } from "./project-backup-descriptor";
-import { portsMovedOff } from "./ip-pool/binding";
+import { stopWaiting } from "./ip-pool/binding";
+import { heldByTeamOn, waitFor } from "./ip-pool/foreign";
 import { getServerById } from "./servers/roster";
 import { dropTeardown, teardownOrQueue } from "./teardown-queue";
 import {
@@ -164,8 +165,8 @@ async function runMigration(
         () => false,
       ));
     await clearMarker(appId);
-    if (gone)
-      await portsMovedOff("app", appId, eq(ipAssignments.serverId, from));
+    if (gone) await stopWaiting("app", appId, eq(ipAssignments.serverId, from));
+    else await holdAddressesOn(app, from);
     emit(
       "info",
       hasStack
@@ -246,8 +247,9 @@ async function runMigration(
 
   let teardownNote = "";
   if (moved.missing.length > 0) {
-    await destroyStackOn(from, slug, false).catch((e) => {
+    await destroyStackOn(from, slug, false).catch(async (e) => {
       teardownNote = ` The stack on ${fromName} could not be stopped (${messageOf(e)}).`;
+      await holdAddressesOn(app, from);
     });
   } else if (hasStack || names.length > 0) {
     const gone = await teardownOrQueue(strayEntry(app, from, names)).catch(
@@ -259,7 +261,7 @@ async function runMigration(
 
   await clearMarker(appId);
   if (!teardownNote)
-    await portsMovedOff("app", appId, eq(ipAssignments.serverId, from));
+    await stopWaiting("app", appId, eq(ipAssignments.serverId, from));
   await clearDataCopyError({ kind: "app", id: appId });
   emit(
     teardownNote || !newUp ? "warn" : "info",
@@ -272,6 +274,11 @@ async function runMigration(
     appId,
   );
   return "done";
+}
+
+/** A stack the move could not remove, and nothing retries: the team's addresses there wait for it. */
+async function holdAddressesOn(app: App, serverId: string): Promise<void> {
+  await waitFor("app", app.id, await heldByTeamOn(app.teamId, [serverId]));
 }
 
 function strayEntry(app: App, serverId: string, reclaim?: string[]) {

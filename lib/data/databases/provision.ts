@@ -41,7 +41,13 @@ import {
   sanitizeDbIdentifier,
 } from "./validate";
 import { databaseExists, toDTO, type DatabaseDTO } from "./rows";
-import { databaseEndpoint, renderDatabaseStack, rerouteRequest } from "./stack";
+import {
+  databaseEndpoint,
+  renderDatabaseStack,
+  rerouteDatabase,
+  rerouteRequest,
+} from "./stack";
+import { releasesWaitingOn } from "../ip-pool/binding";
 import {
   assertHostPortAvailable,
   assertMayPublishDatabase,
@@ -275,6 +281,11 @@ async function provisionDatabase(
       .update(databasesTable)
       .set({ status: "running" })
       .where(eq(databasesTable.id, db.id));
+    // An address given back meanwhile is still in the file that just came up.
+    if ((await releasesWaitingOn("database", db.id, db.serverId)).length > 0)
+      await rerouteDatabase(db.id).catch((e) =>
+        console.warn(`[deplo] moving ${db.name} off a released address:`, e),
+      );
     publishDatabaseChanged(db.id);
     dispatchAlert({
       teamId: db.teamId,

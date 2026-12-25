@@ -23,6 +23,7 @@ import {
   teams as teamsTable,
 } from "../../db/schema/control-plane/identity";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { connectAgent } from "../../infra/agent-client/connect";
 import {
   AgentTooOldError,
@@ -38,7 +39,7 @@ import { setAppStatus, startAppStack } from "../apps/lifecycle";
 import { switchDatabaseStack } from "../databases/lifecycle";
 import { isPausedForMove } from "../deplo-move/source-guard";
 import { freeAfterStop } from "../ip-pool/assign";
-import { portsMovedOff } from "../ip-pool/binding";
+import { stopWaiting } from "../ip-pool/binding";
 import {
   IN_PROGRESS,
   stopDeploymentRun,
@@ -330,7 +331,12 @@ export async function stopRows(
       } else await forgetRow(r);
       if (r.kind === "app") await freeAfterStop(r.id);
       // Docker leaves a stopped database off, and Start renders it again.
-      if (r.kind === "database" && ran) await portsMovedOff("database", r.id);
+      if (r.kind === "database" && ran && t)
+        await stopWaiting(
+          "database",
+          r.id,
+          eq(ipAssignments.serverId, t.home),
+        );
     });
   }
   return { failed };

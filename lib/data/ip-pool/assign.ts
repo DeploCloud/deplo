@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -48,6 +48,7 @@ import { repointRedirects } from "../domains/www-pairing";
 import { withKeyedLock } from "../keyed-mutex";
 import { serverWildcardIp } from "../servers/addresses";
 import { getServerById } from "../servers/roster";
+import { destroyStackOn } from "../volume-migration";
 import {
   appReadOnly,
   teamBounds,
@@ -548,7 +549,7 @@ async function mayHavePorts(row: Released) {
         id: databasesTable.id,
         name: databasesTable.name,
         teamId: databasesTable.teamId,
-        status: databasesTable.status,
+        host: databasesTable.host,
       })
       .from(databasesTable)
       .where(
@@ -561,14 +562,14 @@ async function mayHavePorts(row: Released) {
                 eq(databasesTable.teamId, row.teamId),
                 eq(databasesTable.exposedPublicly, true),
                 // A stopped one publishes nothing, and Start renders it again.
-                eq(databasesTable.status, "running"),
+                ne(databasesTable.status, "stopped"),
               ),
         ),
       ),
   ]);
   return {
     apps: apps.map((a) => ({ ...a, marked: of("app").includes(a.id) })),
-    dbs,
+    dbs: dbs.map((d) => ({ ...d, marked: of("database").includes(d.id) })),
   };
 }
 
@@ -649,14 +650,26 @@ async function reapplyPorts(
       return mayPublishOn(app.id, row, stopFailed.has(app.id), app.marked);
     });
   for (const d of dbs)
-    await attempt("database", d, () =>
-      withKeyedLock(
+    await attempt("database", d, async () => {
+      const [now] = await db
+        .select({ status: databasesTable.status })
+        .from(databasesTable)
+        .where(eq(databasesTable.id, d.id));
+      // One being created moves off when it is up (provision.ts): its lock is held for the whole pull.
+      if (now?.status === "provisioning") return true;
+      if (now?.status === "error") {
+        const stack = await stackOn(row.serverId, d.host);
+        return (
+          stack.exists &&
+          (d.marked || stackPublishesOn(stack.yaml, row.address))
+        );
+      }
+      if (now?.status !== "running") return false;
+      return withKeyedLock(
         d.id,
-        async () =>
-          d.status === "running" &&
-          (await rerouteDatabase(d.id)) === "deferred",
-      ),
-    );
+        async () => (await rerouteDatabase(d.id)) === "deferred",
+      );
+    });
   if (!left) return;
   if (names.length > 0)
     await recordRelease(
@@ -690,50 +703,102 @@ export async function alertPortsNotMoved(
   });
 }
 
-// A deleted workload holds the address up only until its containers are gone.
+// What was deleted or moved away holds the address only until its containers are gone from there.
 async function portsStillOn(
   serverId: string,
   address: string,
 ): Promise<string[]> {
   const db = getDb();
-  const marks = await db
-    .select({ kind: ipPortsLeft.kind, id: ipPortsLeft.workloadId })
-    .from(ipPortsLeft)
-    .innerJoin(ipAssignments, eq(ipAssignments.id, ipPortsLeft.assignmentId))
-    .where(
-      and(
-        eq(ipAssignments.serverId, serverId),
-        eq(ipAssignments.address, address),
-      ),
-    );
+  const given = and(
+    eq(ipAssignments.serverId, serverId),
+    eq(ipAssignments.address, address),
+  );
+  const [marks, [last]] = await Promise.all([
+    db
+      .select({ kind: ipPortsLeft.kind, id: ipPortsLeft.workloadId })
+      .from(ipPortsLeft)
+      .innerJoin(ipAssignments, eq(ipAssignments.id, ipPortsLeft.assignmentId))
+      .where(given),
+    db
+      .select({ teamId: ipAssignments.teamId, appId: ipAssignments.appId })
+      .from(ipAssignments)
+      .where(given)
+      .orderBy(desc(ipAssignments.releasedAt))
+      .limit(1),
+  ]);
   const of = (kind: PortsKind) =>
     marks.filter((m) => m.kind === kind).map((m) => m.id);
-  const apps = of("app");
-  const dbs = of("database");
-  const [liveApps, liveDbs, deleted] = await Promise.all([
-    apps.length
-      ? db
-          .select({ name: appsTable.name })
-          .from(appsTable)
-          .where(inArray(appsTable.id, apps))
-      : [],
-    dbs.length
-      ? db
-          .select({ name: databasesTable.name })
-          .from(databasesTable)
-          .where(inArray(databasesTable.id, dbs))
-      : [],
+  const [apps, dbs, removals] = await Promise.all([
     db
-      .select({ name: pendingTeardowns.label })
+      .select({
+        id: appsTable.id,
+        name: appsTable.name,
+        slug: appsTable.slug,
+        on: appsTable.serverId,
+        from: appsTable.migrateFromServerId,
+      })
+      .from(appsTable)
+      .where(inArray(appsTable.id, of("app"))),
+    db
+      .select({ name: databasesTable.name })
+      .from(databasesTable)
+      .where(
+        and(
+          inArray(databasesTable.id, of("database")),
+          eq(databasesTable.serverId, serverId),
+        ),
+      ),
+    db
+      .select({
+        id: pendingTeardowns.projectLabel,
+        name: pendingTeardowns.label,
+      })
       .from(pendingTeardowns)
       .where(
         and(
           eq(pendingTeardowns.serverId, serverId),
-          inArray(pendingTeardowns.projectLabel, [...apps, ...dbs]),
+          or(
+            inArray(
+              pendingTeardowns.projectLabel,
+              marks.map((m) => m.id),
+            ),
+            last &&
+              and(
+                eq(pendingTeardowns.teamId, last.teamId),
+                last.appId
+                  ? eq(pendingTeardowns.projectLabel, last.appId)
+                  : undefined,
+              ),
+          ),
         ),
       ),
   ]);
-  return [...liveApps, ...liveDbs, ...deleted].map((w) => w.name);
+  const names = [...dbs, ...removals].map((w) => w.name);
+  for (const app of apps) {
+    if (removals.some((r) => r.id === app.id)) continue;
+    if (
+      app.on === serverId ||
+      app.from === serverId ||
+      !(await removeLeftStack(serverId, app))
+    )
+      names.push(app.name);
+  }
+  return [...new Set(names)];
+}
+
+/** The stack of an App that lives on another server now: its move could not remove it, so it goes here, its volumes kept. */
+async function removeLeftStack(
+  serverId: string,
+  app: { id: string; slug: string },
+): Promise<boolean> {
+  try {
+    await destroyStackOn(serverId, app.slug, false);
+  } catch (e) {
+    console.warn(`[deplo] ${app.slug} is still on ${serverId}:`, e);
+    return false;
+  }
+  await stopWaiting("app", app.id, eq(ipAssignments.serverId, serverId));
+  return true;
 }
 
 // Published ports move to the new address at the next deploy, as any other change that needs one.

@@ -17,6 +17,7 @@ import {
   seedServer,
   SERVER_1,
 } from "../app-graph-test-helpers";
+import { completePendingAppMigration } from "../app-migration";
 import {
   stackComesBackAlone,
   stackPublishesOn,
@@ -39,7 +40,6 @@ import { suspendApp } from "../team-lifecycle/app-suspension";
 import { reactivateTeam, suspendTeam } from "../team-lifecycle/suspension";
 import { retryPendingStops } from "../team-lifecycle/sweep";
 import { dedicatedIpHint } from "../quotas/quota";
-import { portsMovedOff } from "./binding";
 import {
   COMPOSE,
   GONE,
@@ -419,14 +419,13 @@ test("an App moving to another server holds the address until its old stack is g
   await release(gone);
   assert.deepEqual(await markOf(gone), onlyWeb);
   await assert.rejects(giveToB(), blockedBy(/^prj_web$/));
-  await portsMovedOff("app", "prj_web");
+  await rerouteApp("prj_web");
   assert.deepEqual(
     await markOf(gone),
     onlyWeb,
     "a render on the new server says nothing of the old one",
   );
-  await setWeb({ migrateFromServerId: null });
-  await portsMovedOff("app", "prj_web");
+  await completePendingAppMigration("prj_web", SERVER_2, () => {});
   assert.equal(await markOf(gone), null);
 });
 
