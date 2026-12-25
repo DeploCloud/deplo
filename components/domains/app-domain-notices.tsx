@@ -13,16 +13,13 @@ export async function AppDomainNotices({ app }: { app: App }) {
     )
   )
     return null;
-  const [serverIp, hints] = await Promise.all([
-    serverIpForApp(app.id),
-    domainDnsHints(app.id, domains),
-  ]);
+  const serverIp = await serverIpForApp(app.id);
   return (
     <DomainNotices
       appId={app.id}
       domains={domains}
       serverIp={serverIp}
-      serverIpv6={hints.serverIpv6}
+      hints={domainDnsHints(app.id, domains)}
       domainsHref={`/apps/${app.slug}/domains`}
     />
   );

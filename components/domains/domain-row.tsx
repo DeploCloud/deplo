@@ -19,10 +19,11 @@ import { Badge } from "@/components/ui/badge";
 import { Bone } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { AnimatedHeight } from "@/components/shared/animated-height";
 import { RowActions } from "@/components/shared/row-actions";
 import { cn } from "@/lib/utils";
 import { domainRoutingWarning } from "@/lib/domain-issues";
-import { dnsRecordsFor } from "@/lib/host-address";
+import { DnsRecordHint } from "./dns-record-hint";
 import { DomainNameField } from "./domain-name-field";
 import {
   Dialog,
@@ -33,7 +34,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { CopyButton } from "@/components/shared/copy-button";
 import { CloudflareIcon } from "@/components/shared/brand-icons";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import {
@@ -50,7 +50,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useAppCan } from "@/components/apps/app-capabilities";
 import { deriveWwwRedirect } from "@/lib/www-redirect";
 import type { Domain } from "@/lib/types/domain";
-import type { StrayRecord } from "@/lib/deploy/cloudflare";
+import type { DomainDnsHints } from "@/lib/data/domains/dns-check";
 import { DocsLink } from "@/components/ui/docs-link";
 import { DomainBadges } from "./domain-badges";
 import { AutoDnsField } from "./auto-dns-field";
@@ -76,36 +76,17 @@ const ROW =
 
 export function DomainRows({
   domains,
-  strays = {},
   siblings = domains,
   ...rest
 }: {
   domains: Row[];
-  strays?: Record<string, StrayRecord>;
-} & Omit<React.ComponentProps<typeof DomainRow>, "domain" | "stray">) {
+} & Omit<React.ComponentProps<typeof DomainRow>, "domain">) {
   return (
     <OptimisticList>
       {domains.map((d) => (
-        <DomainRow
-          key={d.id}
-          domain={d}
-          siblings={siblings}
-          stray={strays[d.id] ?? null}
-          {...rest}
-        />
+        <DomainRow key={d.id} domain={d} siblings={siblings} {...rest} />
       ))}
     </OptimisticList>
-  );
-}
-
-function AddressChip({ value }: { value: string }) {
-  return (
-    <>
-      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">
-        {value}
-      </code>
-      <CopyButton value={value} className="size-6" />
-    </>
   );
 }
 
@@ -115,9 +96,8 @@ export function DomainRow({
   isCompose,
   showContainer,
   serverIp,
-  serverIpv6,
+  hints,
   suggestedDomain,
-  stray,
   siblings = [],
   autoDnsZones = [],
 }: {
@@ -129,9 +109,8 @@ export function DomainRow({
   isCompose: boolean;
   showContainer: boolean;
   serverIp?: string | null;
-  serverIpv6?: string | null;
+  hints: Promise<DomainDnsHints>;
   suggestedDomain?: string;
-  stray?: StrayRecord | null;
 }) {
   const t = useTranslations("domains.row");
   const tc = useTranslations("domains.config.errors");
@@ -140,12 +119,6 @@ export function DomainRow({
   const b = (c: React.ReactNode) => (
     <span className="font-medium text-foreground">{c}</span>
   );
-  const mono = (c: React.ReactNode) => (
-    <span className="font-mono text-foreground">{c}</span>
-  );
-  const records = dnsRecordsFor(serverIp, serverIpv6);
-  const strayTarget =
-    records.find((r) => r.type === stray?.type)?.value ?? null;
   const router = useRouter();
   const canManage = useAppCan("manage_domains");
   const [pending, startTransition] = React.useTransition();
@@ -354,7 +327,10 @@ export function DomainRow({
         {!proxied &&
           (domain.status === "misconfigured" ||
             domain.status === "pending") && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+            <AnimatedHeight
+              scroll={false}
+              className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pt-1.5 text-xs text-muted-foreground"
+            >
               <TriangleAlert className="size-3.5 shrink-0 text-[var(--warning,#d97706)]" />
               {domain.ssl && (
                 <span className="order-last">{t("keepsAnswering")}</span>
@@ -364,60 +340,23 @@ export function DomainRow({
                 label={t("whatToDo")}
                 className="order-last"
               />
-              {stray ? (
-                <>
-                  <span>
-                    {t.rich("stray", {
-                      type: stray.type,
-                      address: stray.address,
-                      b,
-                      mono,
-                    })}{" "}
-                    {strayTarget ? t("strayPointAt") : t("strayRemove")}
-                  </span>
-                  {strayTarget && (
-                    <>
-                      <AddressChip value={strayTarget} />
-                      <span>{t("strayOrRemove")}</span>
-                    </>
-                  )}
-                </>
-              ) : records.length > 0 ? (
-                <>
-                  <span>
-                    {domain.status === "pending"
-                      ? t("notResolving")
-                      : t("notPointing")}{" "}
-                    {t.rich("addRecord", {
-                      type: records[0].type,
-                      name: domain.name,
-                      b,
-                      mono,
-                    })}
-                  </span>
-                  <AddressChip value={records[0].value} />
-                  {records[1] && (
-                    <>
-                      <span>
-                        {t.rich("andRecord", { type: records[1].type, b })}
-                      </span>
-                      <AddressChip value={records[1].value} />
-                    </>
-                  )}
-                  <span>{t("theServer")}</span>
-                </>
-              ) : (
-                <span>
-                  {domain.status === "pending"
-                    ? t("notResolving")
-                    : t("notPointing")}{" "}
-                  {t.rich("pointA", { b })}
-                </span>
-              )}
+              <React.Suspense
+                fallback={
+                  <Bone className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                    <DnsRecordHint domain={domain} serverIp={serverIp} />
+                  </Bone>
+                }
+              >
+                <DnsRecordHint
+                  domain={domain}
+                  serverIp={serverIp}
+                  hints={hints}
+                />
+              </React.Suspense>
               {domain.status === "misconfigured" && (
                 <span>{t.rich("orBehindProxy", { b })}</span>
               )}
-            </div>
+            </AnimatedHeight>
           )}
       </TableCell>
       {showContainer && (

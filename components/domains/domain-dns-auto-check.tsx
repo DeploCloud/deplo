@@ -6,10 +6,13 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 import { gqlAction } from "@/lib/graphql-client";
+import type { DomainDnsHints } from "@/lib/data/domains/dns-check";
 import { dnsRecordsFor } from "@/lib/host-address";
 import { useAppCan } from "@/components/apps/app-capabilities";
+import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Countdown, useNow } from "@/components/shared/live-state";
 import { poll } from "@/components/shared/use-poll";
+import { checkDomains } from "./check-domains";
 import { DomainNoticeContent } from "./domain-notice-content";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -33,19 +36,45 @@ const Code = ({ children }: { children: React.ReactNode }) => (
   </code>
 );
 
+// Without `hints`, the address known before the DNS was read.
+function PointHere({
+  serverIp,
+  hints,
+}: {
+  serverIp?: string | null;
+  hints?: Promise<DomainDnsHints>;
+}) {
+  const t = useTranslations("domains.dnsCheck");
+  const records = dnsRecordsFor(serverIp, hints && React.use(hints).serverIpv6);
+  return (
+    <p className="text-muted-foreground">
+      {records.length > 0
+        ? t.rich("pointHereRecords", {
+            records: () =>
+              records.map((r, i) => (
+                <React.Fragment key={r.type}>
+                  {i > 0 ? ", " : null}
+                  {r.type} → <Code>{r.value}</Code>
+                </React.Fragment>
+              )),
+          })
+        : t("pointHere")}
+    </p>
+  );
+}
+
 export function DomainDnsAutoCheck({
   domains,
   serverIp,
-  serverIpv6,
+  hints,
   action,
 }: {
   domains: UnsettledDomain[];
   serverIp?: string | null;
-  serverIpv6?: string | null;
+  hints: Promise<DomainDnsHints>;
   action?: React.ReactNode;
 }) {
   const t = useTranslations("domains.dnsCheck");
-  const records = dnsRecordsFor(serverIp, serverIpv6);
   const now = useNow(domains.some((d) => d.recordSwitchedAt));
   const switched = domains.filter(
     (d) =>
@@ -69,41 +98,37 @@ export function DomainDnsAutoCheck({
 
     async function checkAll(signal: AbortSignal) {
       setChecking(true);
-      let changed = false;
-      let failures = 0;
-      for (const d of domainsRef.current) {
-        const res = await gqlAction<{
-          verifyDomain: { id: string; status: string };
-        }>(
-          /* GraphQL */ `
-            mutation ($id: ID!) {
-              verifyDomain(id: $id) {
-                id
-                status
+      const { changed, allFailed } = await checkDomains(
+        domainsRef.current,
+        async (d) => {
+          const res = await gqlAction<{
+            verifyDomain: { id: string; status: string };
+          }>(
+            /* GraphQL */ `
+              mutation ($id: ID!) {
+                verifyDomain(id: $id) {
+                  id
+                  status
+                }
               }
-            }
-          `,
-          { id: d.id },
-          undefined,
-          { signal },
-        );
-        if (signal.aborted) break;
-        if (!res.ok) {
-          failures++;
-          continue;
-        }
-        const status = res.data?.verifyDomain.status;
-        if (status && status !== d.status) {
-          changed = true;
+            `,
+            { id: d.id },
+            undefined,
+            { signal },
+          );
+          return res.ok ? (res.data?.verifyDomain.status ?? d.status) : null;
+        },
+        (d, status) => {
           if (status === "valid")
             toast.success(t("verified", { name: d.name }));
           else if (status === "cloudflare")
             toast.warning(t("proxied", { name: d.name }));
-        }
-      }
+        },
+        signal,
+      );
       setChecking(false);
       if (signal.aborted) return;
-      if (failures > 0 && failures === domainsRef.current.length) {
+      if (allFailed) {
         failingSince ??= Date.now();
         if (Date.now() - failingSince >= CHECK_SLOW_MS) {
           setDisabled(true);
@@ -135,19 +160,11 @@ export function DomainDnsAutoCheck({
         <p className="font-medium">
           {disabled ? t("waiting") : t("waitingAuto")}
         </p>
-        <p className="text-muted-foreground">
-          {records.length > 0
-            ? t.rich("pointHereRecords", {
-                records: () =>
-                  records.map((r, i) => (
-                    <React.Fragment key={r.type}>
-                      {i > 0 ? ", " : null}
-                      {r.type} → <Code>{r.value}</Code>
-                    </React.Fragment>
-                  )),
-              })
-            : t("pointHere")}
-        </p>
+        <AnimatedHeight scroll={false}>
+          <React.Suspense fallback={<PointHere serverIp={serverIp} />}>
+            <PointHere serverIp={serverIp} hints={hints} />
+          </React.Suspense>
+        </AnimatedHeight>
         {switched.map((d) => (
           <div key={d.id} className="mt-2">
             <Countdown

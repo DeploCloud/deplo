@@ -34,14 +34,14 @@ export default async function AppDomainsPage(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
   const t = await getTranslations("domains.page");
-  const [[domains, hints], serverIp, zones, zone] = await Promise.all([
-    listDomains(project.id).then(
-      async (list) => [list, await domainDnsHints(project.id, list)] as const,
-    ),
+  const [domains, serverIp, zones, zone] = await Promise.all([
+    listDomains(project.id),
     serverIpForApp(project.id),
     autoDnsZones(),
     generatedDomainZone(),
   ]);
+  // Not awaited: a silent name server takes seconds to give up.
+  const hints = domainDnsHints(project.id, domains);
   const autoDns = zones.map((z) => z.zoneName);
   const suggestedDomain = serverIp
     ? productionDomain(project.slug, serverIp, zone)
@@ -85,7 +85,7 @@ export default async function AppDomainsPage(
           appId={project.id}
           domains={domains}
           serverIp={serverIp}
-          serverIpv6={hints.serverIpv6}
+          hints={hints}
         />
 
         <PendingList
@@ -107,8 +107,7 @@ export default async function AppDomainsPage(
             showContainer={showContainer}
             suggestedDomain={suggestedDomain}
             serverIp={serverIp}
-            serverIpv6={hints.serverIpv6}
-            strays={hints.strays}
+            hints={hints}
           >
             <PendingRows columns={showContainer ? 4 : 3} />
           </DomainTable>

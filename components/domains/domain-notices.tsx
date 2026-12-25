@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { isRoutableDomain } from "@/lib/deploy/cloudflare";
+import type { DomainDnsHints } from "@/lib/data/domains/dns-check";
 import type { Domain } from "@/lib/types/domain";
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
@@ -11,13 +12,13 @@ export function DomainNotices({
   appId,
   domains,
   serverIp,
-  serverIpv6,
+  hints,
   domainsHref,
 }: {
   appId: string;
   domains: Domain[];
   serverIp?: string | null;
-  serverIpv6?: string | null;
+  hints: Promise<DomainDnsHints>;
   domainsHref?: string;
 }) {
   const t = useTranslations("domains.notices");
@@ -41,7 +42,7 @@ export function DomainNotices({
         <DomainDnsAutoCheck
           domains={unsettled}
           serverIp={serverIp}
-          serverIpv6={serverIpv6}
+          hints={hints}
           action={action}
         />
       )}
