@@ -251,6 +251,31 @@ test("canDeleteTeam reports the gate and the only-team guard", async () => {
   );
 });
 
+test("the only team: the refusal names a way out the caller has", async () => {
+  await seedIdentity(db, {
+    teams: [{ id: TEAM_A, slug: "alpha" }],
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
+    ],
+  });
+  const refused = (key: string) =>
+    assert.rejects(
+      runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+        deleteTeam(TEAM_A),
+      ),
+      (e) => (e as { key?: string }).key === key,
+    );
+  const profile = Symbol.for("deplo.instance-profile");
+  const g = globalThis as Record<symbol, unknown>;
+  await refused("teams.delete.onlyTeam");
+  g[profile] = "hosting";
+  try {
+    await refused("teams.delete.onlyTeamHosting");
+  } finally {
+    delete g[profile];
+  }
+});
+
 test("a deleted team's stacks are queued for teardown, with no team left to name", async () => {
   await seedIdentity(db);
   await addMembership(USER_1, TEAM_B);

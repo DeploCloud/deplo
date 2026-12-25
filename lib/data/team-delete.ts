@@ -42,6 +42,7 @@ import {
 import { removeUploads } from "../deploy/upload";
 import { deleteReleasedDns, takeAppDns } from "./dns-providers/provision";
 import { syncSuspendedPagesSoon } from "./team-lifecycle/suspended-page";
+import { mayCreateTeams } from "./teams";
 
 interface DeleteTeamContext {
   userId: string;
@@ -305,11 +306,19 @@ export function teardownTeamResources(
   );
 }
 
+async function onlyTeamRefusal() {
+  return userError(
+    (await mayCreateTeams())
+      ? "teams.delete.onlyTeam"
+      : "teams.delete.onlyTeamHosting",
+  );
+}
+
 export async function deleteTeam(teamId: string): Promise<void> {
   const ctx = await deleteTeamContext();
   if (teamId !== ctx.teamId) throw userError("teams.delete.notActive");
   if (!ctx.allowed) throw userError("teams.delete.forbidden");
-  if (ctx.onlyTeam) throw userError("teams.delete.onlyTeam");
+  if (ctx.onlyTeam) throw await onlyTeamRefusal();
 
   await withKeyedLock(
     // Serialized per USER: two concurrent deletes would each see the other team alive and strand the caller with zero teams.
@@ -317,7 +326,7 @@ export async function deleteTeam(teamId: string): Promise<void> {
     async () => {
       const mine = await teamsForUser(ctx.userId);
       if (!mine.some((t) => t.id === ctx.teamId)) return;
-      if (mine.length <= 1) throw userError("teams.delete.onlyTeam");
+      if (mine.length <= 1) throw await onlyTeamRefusal();
       await purgeTeam(ctx.teamId);
     },
   );

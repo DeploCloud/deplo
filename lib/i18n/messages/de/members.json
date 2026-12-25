@@ -316,6 +316,7 @@
     "dangerInfo": "Gib dieses Team an ein anderes Mitglied ab oder lösche es endgültig samt Apps, Datenbanken und Mitgliedern.",
     "deleteTitle": "Team löschen",
     "onlyTeam": "Du kannst dein einziges Team nicht löschen - erstelle zuerst ein anderes Team.",
+    "onlyTeamHosting": "Du kannst dein einziges Team nicht löschen. Bitte deinen Anbieter, es zu schließen.",
     "deleteHint": "Jede App und jede Datenbank wird abgebaut (Daten-Volumes inklusive). Das lässt sich nicht rückgängig machen.",
     "deleteConfirmTitle": "Team löschen?",
     "deleteConfirmDescription": "Alles in <strong>{name}</strong> wird abgebaut. Das Aufräumen läuft im Hintergrund weiter.",

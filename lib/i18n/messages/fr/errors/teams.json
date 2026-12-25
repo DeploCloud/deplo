@@ -28,7 +28,8 @@
   "delete": {
     "notActive": "L'équipe à supprimer n'est plus l'équipe active - rechargez et réessayez",
     "forbidden": "Vous n'avez pas l'autorisation de supprimer cette équipe - seuls son propriétaire principal, avec l'autorisation de supprimer l'équipe, ou un administrateur de l'instance le peuvent",
-    "onlyTeam": "Vous ne pouvez pas supprimer votre seule équipe - créez d'abord une autre équipe"
+    "onlyTeam": "Vous ne pouvez pas supprimer votre seule équipe - créez d'abord une autre équipe",
+    "onlyTeamHosting": "Vous ne pouvez pas supprimer votre seule équipe. Demandez à votre fournisseur de la fermer."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Cette App est déjà dans cette équipe} other {Cette base de données est déjà dans cette équipe}}",

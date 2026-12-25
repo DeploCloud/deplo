@@ -316,6 +316,7 @@
     "dangerInfo": "Cedi questo team a un altro membro, o eliminalo per sempre con le sue App, i database e i membri.",
     "deleteTitle": "Elimina team",
     "onlyTeam": "Non puoi eliminare il tuo unico team: creane prima un altro.",
+    "onlyTeamHosting": "Non puoi eliminare il tuo unico team. Chiedi al tuo fornitore di chiuderlo.",
     "deleteHint": "Ogni App e database viene eliminato (volumi di dati compresi). Non si può annullare.",
     "deleteConfirmTitle": "Eliminare il team?",
     "deleteConfirmDescription": "Tutto ciò che è in <strong>{name}</strong> viene eliminato. La pulizia continua in background.",

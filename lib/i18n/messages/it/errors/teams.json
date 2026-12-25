@@ -28,7 +28,8 @@
   "delete": {
     "notActive": "Il team da eliminare non è più il team attivo - ricarica e riprova",
     "forbidden": "Non hai il permesso di eliminare questo team - possono farlo solo il proprietario principale, con il permesso di eliminare il team, o un amministratore dell'istanza",
-    "onlyTeam": "Non puoi eliminare il tuo unico team - creane prima un altro"
+    "onlyTeam": "Non puoi eliminare il tuo unico team - creane prima un altro",
+    "onlyTeamHosting": "Non puoi eliminare il tuo unico team. Chiedi al tuo fornitore di chiuderlo."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Questa App è già in questo team} other {Questo database è già in questo team}}",

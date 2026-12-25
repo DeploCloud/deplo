@@ -28,7 +28,8 @@
   "delete": {
     "notActive": "El equipo que quieres eliminar ya no es el equipo activo - recarga e inténtalo de nuevo",
     "forbidden": "No tienes permiso para eliminar este equipo - solo pueden hacerlo su propietario principal, con permiso para eliminar el equipo, o un administrador de la instancia",
-    "onlyTeam": "No puedes eliminar tu único equipo - crea otro equipo primero"
+    "onlyTeam": "No puedes eliminar tu único equipo - crea otro equipo primero",
+    "onlyTeamHosting": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Esa App ya está en este equipo} other {Esa base de datos ya está en este equipo}}",

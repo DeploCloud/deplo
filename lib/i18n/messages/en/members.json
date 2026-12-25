@@ -316,6 +316,7 @@
     "dangerInfo": "Hand this team to another member, or permanently delete it with its apps, databases and members.",
     "deleteTitle": "Delete team",
     "onlyTeam": "You can't delete your only team - create another team first.",
+    "onlyTeamHosting": "You can't delete your only team. Ask your provider to close it.",
     "deleteHint": "Every app and database stack is torn down (data volumes included). This cannot be undone.",
     "deleteConfirmTitle": "Delete team?",
     "deleteConfirmDescription": "Everything in <strong>{name}</strong> is torn down. Cleanup continues in the background.",

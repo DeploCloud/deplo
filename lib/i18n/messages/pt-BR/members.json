@@ -316,6 +316,7 @@
     "dangerInfo": "Passe esta equipe para outro membro, ou exclua-a para sempre com as Apps, os bancos de dados e os membros dela.",
     "deleteTitle": "Excluir a equipe",
     "onlyTeam": "Você não pode excluir a sua única equipe - crie outra equipe antes.",
+    "onlyTeamHosting": "Você não pode excluir sua única equipe. Peça ao seu provedor para encerrá-la.",
     "deleteHint": "Todas as Apps e bancos de dados são desmontados (volumes de dados incluídos). Isso não pode ser desfeito.",
     "deleteConfirmTitle": "Excluir a equipe?",
     "deleteConfirmDescription": "Tudo em <strong>{name}</strong> é desmontado. A limpeza continua em segundo plano.",

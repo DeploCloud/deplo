@@ -28,7 +28,8 @@
   "delete": {
     "notActive": "The team to delete is no longer the active team - reload and try again",
     "forbidden": "You don't have permission to delete this team - only its primary owner, with permission to delete the team, or an instance admin can",
-    "onlyTeam": "You can't delete your only team - create another team first"
+    "onlyTeam": "You can't delete your only team - create another team first",
+    "onlyTeamHosting": "You can't delete your only team. Ask your provider to close it."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {That app is already in this team} other {That database is already in this team}}",

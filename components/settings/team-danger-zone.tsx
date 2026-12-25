@@ -19,6 +19,7 @@ import {
 import { InfoTip } from "@/components/ui/info-tip";
 import { Bone } from "@/components/ui/skeleton";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { useCanCreateTeam } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,7 @@ export function TeamDangerZone({
   viewerTwoFactorEnabled: boolean;
 }) {
   const t = useTranslations("members.team");
+  const canCreateTeam = useCanCreateTeam();
   return (
     <DangerFrame twoColumns={canDelete && canTransfer}>
       {canTransfer && (
@@ -62,7 +64,11 @@ export function TeamDangerZone({
           <div className="min-w-0">
             <p className="text-sm font-medium">{t("deleteTitle")}</p>
             <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
-              {onlyTeam ? t("onlyTeam") : t("deleteHint")}
+              {!onlyTeam
+                ? t("deleteHint")
+                : canCreateTeam
+                  ? t("onlyTeam")
+                  : t("onlyTeamHosting")}
             </p>
           </div>
           <ConfirmAction

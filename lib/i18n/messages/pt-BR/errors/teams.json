@@ -28,7 +28,8 @@
   "delete": {
     "notActive": "A equipe a excluir não é mais a equipe ativa - recarregue e tente novamente",
     "forbidden": "Você não tem permissão para excluir esta equipe - só o proprietário principal, com permissão para excluir a equipe, ou um administrador da instância pode fazer isso",
-    "onlyTeam": "Você não pode excluir sua única equipe - crie outra equipe primeiro"
+    "onlyTeam": "Você não pode excluir sua única equipe - crie outra equipe primeiro",
+    "onlyTeamHosting": "Você não pode excluir sua única equipe. Peça ao seu provedor para encerrá-la."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Essa App já está nesta equipe} other {Esse banco de dados já está nesta equipe}}",
