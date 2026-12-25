@@ -23,5 +23,12 @@ export default async function InstanceExtensionPage(
   const token =
     view && (await issueContextToken(view.installationId, "instance"));
   if (!view || !token) notFound();
-  return <ExtensionPageFrame view={view} token={token} lang={lang} />;
+  return (
+    <ExtensionPageFrame
+      view={view}
+      token={token}
+      lang={lang}
+      searchParams={await props.searchParams}
+    />
+  );
 }

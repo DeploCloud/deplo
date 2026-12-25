@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type {
+  DownloadFile,
   DropdownMessage,
   InitMessage,
   ResultMessage,
@@ -18,15 +19,36 @@ import { ExtensionDropdown } from "./extension-dropdown";
 import { pageHref } from "./page-href";
 import {
   asCall,
+  asDownload,
   asDropdown,
   asNavigate,
+  asOpen,
   connectPort,
+  oncePerGesture,
   pageError,
   readTheme,
 } from "./shell-protocol";
 
 // Renewed two minutes before its ten run out, so a call never leaves with a stale one.
 const RENEW_BEFORE_MS = 2 * 60_000;
+
+// One for the tab: a page that opens another could spend the same click twice.
+const mayAct = oncePerGesture();
+
+// A click in the frame makes the panel active too, sandboxed or not; the focus says it was in the frame.
+const clickedIn = (frame: HTMLIFrameElement | null) =>
+  frame !== null &&
+  document.activeElement === frame &&
+  navigator.userActivation?.isActive === true;
+
+function saveFile({ name, type, text }: DownloadFile) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 /** The frame of an extension page and the panel's side of its channel: it holds the token, the page never does. */
 export function ExtensionShell({
@@ -38,6 +60,7 @@ export function ExtensionShell({
   initialToken,
   pages,
   appId,
+  query,
   onNavigate,
 }: {
   installationId: string;
@@ -49,6 +72,8 @@ export function ExtensionShell({
   pages: readonly ExtensionPageLink[];
   // The app whose page the person came from, when a slot opened this one.
   appId?: string;
+  // The query of the address that shows the page; a dialog has none.
+  query?: Record<string, string>;
   // Without one the panel itself goes to the page.
   onNavigate?: (page: ExtensionPageLink) => void;
 }) {
@@ -67,8 +92,10 @@ export function ExtensionShell({
     onNavigate ??
     ((page: ExtensionPageLink) => router.push(pageHref(page, appId)));
   const navigate = React.useRef(go);
+  const open = React.useRef(router.push);
   React.useEffect(() => {
     navigate.current = go;
+    open.current = router.push;
   });
 
   const renew = React.useCallback(async (): Promise<boolean> => {
@@ -107,6 +134,12 @@ export function ExtensionShell({
       received.onmessage = ({ data }) => {
         const page = asNavigate(data, pages);
         if (page) return navigate.current(page);
+        const path = asOpen(data, location.origin);
+        const file = asDownload(data);
+        if (path || file) {
+          if (!mayAct(clickedIn(frame.current))) return;
+          return path ? open.current(path) : saveFile(file!);
+        }
         const message = asDropdown(data);
         if (message) return setDropdown({ message, from: received });
         const c = asCall(data);
@@ -141,6 +174,7 @@ export function ExtensionShell({
         },
         messages,
         ...(appId ? { appId } : {}),
+        query: query ?? {},
         dropdowns: true,
       } satisfies InitMessage);
     };
@@ -149,7 +183,7 @@ export function ExtensionShell({
     if (frame.current && !frame.current.getAttribute("src"))
       frame.current.src = frameUrl;
     return () => window.removeEventListener("message", onMessage);
-  }, [appId, brand, call, frameUrl, lang, messages, pages]);
+  }, [appId, brand, call, frameUrl, lang, messages, pages, query]);
 
   React.useEffect(() => {
     mode.current = resolvedTheme;

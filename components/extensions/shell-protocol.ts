@@ -1,8 +1,11 @@
 import {
   ERROR_CODES,
+  isDownload,
+  isPanelPath,
   PROTOCOL_VERSION,
   THEME_VARIABLES,
   type CallMessage,
+  type DownloadFile,
   type DropdownMessage,
   type DropdownOption,
   type ErrorCode,
@@ -67,6 +70,63 @@ export function asNavigate<T extends { path: string }>(
   const d = data as { type?: unknown; path?: unknown } | null;
   if (typeof d !== "object" || d === null || d.type !== "navigate") return null;
   return pages.find((p) => p.path === d.path) ?? null;
+}
+
+/** The query of the panel's address as a page gets it: text only, the last value of a repeated name. */
+export function pageQuery(
+  params: Record<string, string | string[] | undefined>,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(params).flatMap(([name, value]) => {
+      const last = Array.isArray(value) ? value.at(-1) : value;
+      return last === undefined ? [] : [[name, last]];
+    }),
+  );
+}
+
+/** The panel page a frame asks to leave for, resolved on the panel's own origin; null for anything else. */
+export function asOpen(data: unknown, origin: string): string | null {
+  const d = data as { type?: unknown; path?: unknown } | null;
+  if (typeof d !== "object" || d === null || d.type !== "open") return null;
+  if (!isPanelPath(d.path) || !URL.canParse(d.path, origin)) return null;
+  const url = new URL(d.path, origin);
+  // A route is not a page: opening one would only run it.
+  if (url.origin !== origin || /^\/api(\/|$)/.test(url.pathname)) return null;
+  return url.pathname + url.search + url.hash;
+}
+
+const EXTENSION: Record<DownloadFile["type"], string> = {
+  "text/plain": ".txt",
+  "application/json": ".json",
+  "text/csv": ".csv",
+};
+
+/** The text file a frame asks to save. Its name always ends as its type does, so it is never opened as a page or a program. */
+export function asDownload(data: unknown): DownloadFile | null {
+  const d = data as { type?: unknown; file?: unknown } | null;
+  if (typeof d !== "object" || d === null || d.type !== "download") return null;
+  if (!isDownload(d.file)) return null;
+  const { type, text } = d.file;
+  const name = d.file.name.replace(/\p{Cf}/gu, "");
+  const end = EXTENSION[type];
+  return {
+    name: name.toLowerCase().endsWith(end) ? name : name + end,
+    type,
+    text,
+  };
+}
+
+// Browsers call a click "active" for at most five seconds, and nothing tells one from the next.
+const GESTURE_MS = 5_000;
+
+/** Lets one request through per gesture: after it, none until that gesture has run out. */
+export function oncePerGesture(now: () => number = Date.now) {
+  let last = -Infinity;
+  return (active: boolean): boolean => {
+    if (!active || now() - last < GESTURE_MS) return false;
+    last = now();
+    return true;
+  };
 }
 
 /** The panel's theme as the page gets it: the 28 variables, read off the document. */

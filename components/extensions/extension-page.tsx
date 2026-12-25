@@ -2,19 +2,23 @@ import type { ExtensionPageView } from "@/lib/data/extension-pages";
 import type { Token } from "./call-client";
 import { ExtensionShell } from "./extension-shell";
 import { ExtensionPageNotice } from "./page-notice";
+import { pageQuery } from "./shell-protocol";
 
 /** One extension page, in a team or in the instance area: its worker's notice, then the frame. */
 export function ExtensionPageFrame({
   view,
   token,
   lang,
+  searchParams,
   appId,
 }: {
   view: ExtensionPageView;
   token: Token;
   lang: string;
+  searchParams: Record<string, string | string[] | undefined>;
   appId?: string;
 }) {
+  const query = pageQuery(searchParams);
   return (
     <>
       {view.worker && view.worker.state !== "running" && (
@@ -28,7 +32,8 @@ export function ExtensionPageFrame({
         </div>
       )}
       <ExtensionShell
-        key={`${view.installationId}${view.page.path}?${appId ?? ""}`}
+        // The page reads its query once: another one starts it again.
+        key={`${view.installationId}${view.page.path}?${JSON.stringify(query)}`}
         installationId={view.installationId}
         frameUrl={view.frameUrl}
         title={view.page.title}
@@ -37,6 +42,7 @@ export function ExtensionPageFrame({
         initialToken={token}
         pages={view.pages}
         appId={appId}
+        query={query}
       />
     </>
   );

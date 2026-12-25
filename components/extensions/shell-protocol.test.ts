@@ -1,14 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { PROTOCOL_VERSION } from "@deplocloud/sdk/ui";
+import { MAX_DOWNLOAD_BYTES, PROTOCOL_VERSION } from "@deplocloud/sdk/ui";
 
 import {
   asCall,
+  asDownload,
   asDropdown,
   asNavigate,
+  asOpen,
   connectPort,
+  oncePerGesture,
   pageError,
+  pageQuery,
 } from "./shell-protocol";
 
 const frame = {} as Window;
@@ -128,4 +132,100 @@ test("a page navigates only to one the extension has", () => {
     null,
   ])
     assert.equal(go(data), undefined);
+});
+
+test("a page gets the query of the address as text, one value a name", () => {
+  assert.deepEqual(
+    pageQuery({ id: "c_1", tag: ["a", "b"], none: undefined, empty: "" }),
+    { id: "c_1", tag: "b", empty: "" },
+  );
+  assert.deepEqual(pageQuery({}), {});
+});
+
+test("a page opens only a page of the panel", () => {
+  const open = (path: unknown) =>
+    asOpen({ type: "open", path }, "https://deplo.test");
+  assert.equal(open("/settings"), "/settings");
+  assert.equal(
+    open("/extensions/hosting/customers?id=c_1#top"),
+    "/extensions/hosting/customers?id=c_1#top",
+  );
+  assert.equal(open("/apps/../settings"), "/settings");
+  for (const bad of [
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    "\\\\evil.example",
+    "/\t/evil.example",
+    "/.//evil.example",
+    "javascript:alert(1)",
+    "data:text/html,x",
+    "settings",
+    "",
+    " /settings",
+    "/api/auth/callback",
+    "/x/../api/health",
+    "/api",
+    7,
+    null,
+  ])
+    assert.equal(open(bad), null, JSON.stringify(bad));
+  assert.equal(
+    asOpen({ type: "navigate", path: "/settings" }, "https://d.t"),
+    null,
+  );
+  assert.equal(asOpen(null, "https://d.t"), null);
+});
+
+test("a page saves only a text file of the three types, under the cap", () => {
+  const file = { name: "customer.json", type: "application/json", text: "{}" };
+  const save = (over: object) =>
+    asDownload({ type: "download", file: { ...file, ...over } });
+  assert.deepEqual(save({}), file);
+  assert.equal(save({ text: "a".repeat(MAX_DOWNLOAD_BYTES) })?.name, file.name);
+  for (const bad of [
+    { type: "text/html" },
+    { type: "image/svg+xml" },
+    { type: "text/plain;charset=utf-8" },
+    { type: undefined },
+    { text: "a".repeat(MAX_DOWNLOAD_BYTES + 1) },
+    // Under the cap in characters, over it in bytes.
+    { text: "\u20ac".repeat(MAX_DOWNLOAD_BYTES / 2) },
+    { text: 7 },
+    { name: "../customer.json" },
+    { name: "a\\b.json" },
+    { name: "a\nb.json" },
+    { name: "" },
+    { name: "a".repeat(201) },
+  ])
+    assert.equal(save(bad), null, JSON.stringify(bad).slice(0, 60));
+  assert.equal(asDownload({ type: "open", file }), null);
+  assert.equal(asDownload({ type: "download" }), null);
+  assert.equal(asDownload(null), null);
+});
+
+test("a saved file's name ends as its type does, whatever the page calls it", () => {
+  const name = (n: string, type: string) =>
+    asDownload({ type: "download", file: { name: n, type, text: "" } })?.name;
+  assert.equal(name("proof.txt", "text/plain"), "proof.txt");
+  assert.equal(name("Proof.TXT", "text/plain"), "Proof.TXT");
+  assert.equal(name("usage.csv", "text/csv"), "usage.csv");
+  assert.equal(name("page.html", "text/plain"), "page.html.txt");
+  assert.equal(name("run.bat", "text/csv"), "run.bat.csv");
+  // A right-to-left mark would show another ending than the real one.
+  assert.equal(name("a\u202etxt.json", "application/json"), "atxt.json");
+});
+
+test("one gesture on the page lets one request through, and none lets none", () => {
+  let clock = 1_000_000;
+  const pass = oncePerGesture(() => clock);
+  assert.equal(pass(false), false);
+  assert.equal(pass(true), true);
+  // The same click is still "active" for the browser.
+  assert.equal(pass(true), false);
+  clock += 4_999;
+  assert.equal(pass(true), false);
+  clock += 1;
+  assert.equal(pass(false), false);
+  assert.equal(pass(true), true);
 });
