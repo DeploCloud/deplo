@@ -1,5 +1,10 @@
 import { insert, type New, type Table } from "../src/shared/store";
-import type { Refusal, Result, StaffActionRow } from "../src/shared/types";
+import type {
+  Refusal,
+  Result,
+  ServiceRow,
+  StaffActionRow,
+} from "../src/shared/types";
 import type { FakeApp, FakeTeam } from "./deplo";
 import { aCustomer, aService, type HostingHost } from "./host";
 
@@ -102,6 +107,23 @@ export async function twoCustomers(host: HostingHost) {
       }),
     ],
   });
+}
+
+/** What Deplo itself has of a service in this state. */
+export function inDeplo(host: HostingHost, s: ServiceRow, ownerUserId: string) {
+  if (!s.team_id || s.state === "deleted" || s.state === "failed") return;
+  const { teams } = host.deplo;
+  const team =
+    teams.get(s.team_id) ?? aTeam(host, s.team_id, s.team_name ?? "");
+  team.ownerUserId = ownerUserId;
+  if (s.mode === "managed")
+    Object.assign(team, { preset: "managed", deleteWhenEmpty: false });
+  const sold =
+    s.mode === "app" ? anApp(host, s.app_id!, team.id, s.server_id!) : team;
+  if (s.state === "suspended" || s.state === "closing")
+    sold.suspendedAt = new Date().toISOString();
+  if (s.state === "closing")
+    sold.closesAt = new Date(Date.now() + 7 * 24 * 3600_000).toISOString();
 }
 
 export const value = <T>(r: Result<T>): T => {

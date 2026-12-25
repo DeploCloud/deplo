@@ -17,6 +17,7 @@ import {
   short,
 } from "./api-helpers";
 import { aCustomer, anIp, aProduct, aService, type HostingHost } from "./host";
+import { aTeam, inDeplo } from "./sold";
 
 const STATES: State[] = [
   "provisioning",
@@ -36,9 +37,13 @@ async function sold(change: Partial<ServiceRow> = {}, answers = {}) {
   });
   await put(host, "products", aProduct());
   await put(host, "customers", aCustomer({ user_id: user.userId }));
-  await put(host, "services", aService(change));
   await put(host, "service_ips", anIp());
+  await soldTo(host, user.userId, aService(change));
   return { host, user };
+}
+async function soldTo(host: HostingHost, userId: string, service: ServiceRow) {
+  inDeplo(host, service, userId);
+  await put(host, "services", service);
 }
 const calls = (host: HostingHost, action: string) =>
   host.calls.filter((c) => c.action === action);
@@ -48,7 +53,7 @@ test("every operation of openapi.yaml has a route, and no route is outside it", 
 });
 
 test("every operation answers its schema", async () => {
-  const { host } = await sold();
+  const { host, user } = await sold();
   const asked: [string, unknown][] = [
     ["GET /ping", undefined],
     ["GET /products", undefined],
@@ -71,10 +76,16 @@ test("every operation answers its schema", async () => {
     const got = await ask(host, method as "GET", path, body);
     assert.ok(got.status < 300, `${what}: ${JSON.stringify(got.json)}`);
   }
-  await put(
+  await soldTo(
     host,
-    "services",
-    aService({ order_id: "7", id: "svc_7", state: "closing" }),
+    user.userId,
+    aService({
+      order_id: "7",
+      id: "svc_7",
+      state: "closing",
+      team_id: "team_7",
+      app_id: "app_7",
+    }),
   );
   const back = await ask(host, "POST", "/services/7/cancel-termination");
   assert.equal(back.json.state, "suspended");
@@ -381,6 +392,42 @@ test("the login link opens the App of a single app and the team of a Managed", a
   );
 });
 
+test("no login link: each reason is its own, and none asks to try again", async () => {
+  const link = async (host: HostingHost) => {
+    const got = await ask(host, "POST", "/services/1042/login-link");
+    return [short(got), got.json.error.owner, got.json.error.message];
+  };
+  const suspended = await sold();
+  Object.assign(suspended.user, { suspended: true });
+  assert.deepEqual(await link(suspended.host), [
+    "409 customer_no_access",
+    "provider",
+    "The customer's account is suspended in Deplo. Reactivate it in Users.",
+  ]);
+  const left = await sold();
+  left.host.deplo.teams.get("team_1")!.ownerUserId = "usr_other";
+  assert.deepEqual(await link(left.host), [
+    "409 customer_no_access",
+    "provider",
+    "The customer is no longer a member of the team of order 1042. Add them to it again.",
+  ]);
+  const gone = await sold();
+  gone.host.deplo.apps.clear();
+  assert.deepEqual(await link(gone.host), [
+    "409 service_closed",
+    "billing",
+    "The App or the team of order 1042 is no longer in Deplo.",
+  ]);
+  // Staff only since the reading.
+  const { host, user } = await sold();
+  const sign = host.answers["users.login_link"] as (i: object) => unknown;
+  host.answers["users.login_link"] = (input: object) => {
+    user.staff = true;
+    return sign(input);
+  };
+  assert.equal((await link(host))[0], "403 staff_account");
+});
+
 test("a customer: activated is what Deplo says now, and the language is never empty", async () => {
   const { host, user } = await sold();
   const read = async () => (await ask(host, "GET", "/customers/55")).json;
@@ -589,23 +636,28 @@ test("the email changes only before the activation, and then nothing else does",
 });
 
 test("an account activated, or an email taken, while the change is on its way", async () => {
-  const { host, user } = await sold(
-    {},
-    {
-      "users.update": () => {
-        throw new DeploError("CONFLICT", "no");
-      },
-    },
-  );
-  const patch = async () =>
-    short(
-      await ask(host, "PATCH", "/customers/55", { email: "new@example.com" }),
+  for (const [meanwhile, want] of [
+    [{ activated: true }, "409 customer_activated"],
+    [{ staff: true }, "403 staff_account"],
+    ["taken", "409 email_in_use"],
+    ["gone", "404 customer_not_found"],
+  ] as const) {
+    const { host, user } = await sold();
+    const change = host.answers["users.update"] as (i: object) => unknown;
+    host.answers["users.update"] = (input: object) => {
+      if (meanwhile === "taken")
+        host.deplo.addUser({ email: "new@example.com" });
+      else if (meanwhile === "gone") host.deplo.users.delete(user.userId);
+      else Object.assign(user, meanwhile);
+      return change(input);
+    };
+    assert.equal(
+      short(
+        await ask(host, "PATCH", "/customers/55", { email: "new@example.com" }),
+      ),
+      want,
     );
-  assert.equal(await patch(), "409 email_in_use");
-  let reads = 0;
-  host.answers["users.read"] = ({ userId }: { userId?: string }) =>
-    userId ? { ...user, activated: ++reads > 1 } : null;
-  assert.equal(await patch(), "409 customer_activated");
+  }
 });
 
 test("an email changes also before the account is made, but not while it is being made", async () => {

@@ -1,5 +1,6 @@
 import type { InstanceOutputs } from "@deplocloud/sdk/manifest";
 import { sendActivation } from "../activation";
+import { readTeam } from "../engine";
 import { type Budget, call, codeOf } from "../shared/host";
 import { staffUrl } from "../shared/service";
 import { all, one, update } from "../shared/store";
@@ -33,6 +34,13 @@ const activated = () =>
     "customer_activated",
     "billing",
     "The customer already activated the account.",
+  );
+
+const noAccount = () =>
+  refuse(
+    "customer_not_found",
+    "billing",
+    "This customer has no account in Deplo.",
   );
 
 const keyOf = ({ integration_id, billing_id }: CustomerRow) => ({
@@ -84,14 +92,7 @@ export async function activationLink(asked: Asked): Promise<Reply> {
   if (!found.ok) return found;
   const customer = found.value;
   const user = await accountOf(customer);
-  if (!user)
-    return (await isPreparing(customer))
-      ? notReady()
-      : refuse(
-          "customer_not_found",
-          "billing",
-          "This customer has no account in Deplo yet.",
-        );
+  if (!user) return (await isPreparing(customer)) ? notReady() : noAccount();
   if (user.staff) return staffAccount();
   if (user.activated) return activated();
   const sent = await sendActivation(customer, asked.integration);
@@ -161,10 +162,13 @@ async function changeAccount(
     await call("users.update", { userId, ...set });
     return null;
   } catch (e) {
-    if (codeOf(e) === "FORBIDDEN") return staffAccount();
-    if (codeOf(e) !== "CONFLICT") throw e;
+    // Deplo has one code for many reasons: the account as it is now says which.
     const now = await call("users.read", { userId });
-    return now?.activated ? activated() : emailInUse();
+    if (!now) return noAccount();
+    if (now.staff) return staffAccount();
+    if (set.email && now.activated) return activated();
+    if (codeOf(e) === "CONFLICT") return emailInUse();
+    throw e;
   }
 }
 
@@ -223,7 +227,7 @@ async function renameTeams(
         "The customer has many teams and not all have the new name yet. Send the request again as it is.",
         { retryAfter: 1 },
       );
-    const [team] = await call("instance.teams.read", { teamId: team_id });
+    const team = await readTeam(team_id);
     // A lost answer: the team has the new name and our row does not.
     if (team && (team.name === team_name || team.name === next)) {
       if (team.name !== next)

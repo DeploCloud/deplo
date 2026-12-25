@@ -13,6 +13,7 @@ import type { Locale } from "../src/shared/types";
 const DAY_MS = 24 * 3600_000;
 const now = () => new Date().toISOString();
 const ACCEPTED = { accepted: true } as const;
+const no = (message: string) => new DeploError("BAD_INPUT", message);
 const slugOf = (name: string) =>
   name
     .toLowerCase()
@@ -49,6 +50,7 @@ export interface FakeUser {
   locale: Locale | null;
   activated: boolean;
   staff: boolean;
+  suspended?: boolean;
 }
 export interface FakeTeam extends Suspendable {
   id: string;
@@ -295,8 +297,7 @@ export class Deplo {
   private app = (id: string) => this.found(this.apps.get(id), "app");
   private customer(id: string) {
     const user = this.user(id);
-    if (user.staff)
-      throw new DeploError("FORBIDDEN", "The account belongs to staff.");
+    if (user.staff) throw no("The account belongs to staff.");
     return user;
   }
   private byEmail = (email: string) =>
@@ -316,6 +317,12 @@ export class Deplo {
     ...new Set(this.appsOf(teamId).map((a) => a.serverId)),
   ];
 
+  /** What is suspended, or in a suspended team, is read-only. */
+  private writable(what: FakeApp | FakeTeam) {
+    const team = "teamId" in what ? this.team(what.teamId) : what;
+    if (what.suspendedAt || team.suspendedAt) throw no("It is suspended.");
+  }
+
   private suspend(
     s: Suspendable,
     input: { reason?: string; payUrl?: string | null },
@@ -330,8 +337,7 @@ export class Deplo {
     return ACCEPTED;
   }
   private reactivate(s: Suspendable) {
-    if (s.closesAt)
-      throw new DeploError("CONFLICT", "Cancel the closure first.");
+    if (s.closesAt) throw no("Cancel the closure first.");
     s.suspendedAt = s.suspendedReason = s.suspendedPayUrl = null;
     return ACCEPTED;
   }
@@ -355,15 +361,16 @@ export class Deplo {
       (userId ? this.users.get(userId) : this.byEmail(email ?? "")) ?? null,
     "users.update": ({ userId, ...set }) => {
       const user = this.customer(userId);
-      if (set.email && user.activated)
-        throw new DeploError("CONFLICT", "The user is activated.");
+      if (set.email && user.activated) throw no("The user is activated.");
+      const owner = set.email && this.byEmail(set.email);
+      if (owner && owner !== user)
+        throw new DeploError("CONFLICT", "The email is taken.");
       Object.assign(user, set);
       return null;
     },
     "users.activation_link": ({ userId, send }) => {
       const user = this.customer(userId);
-      if (user.activated)
-        throw new DeploError("CONFLICT", "The user is activated.");
+      if (user.activated) throw no("The user is activated.");
       const expiresAt = new Date(Date.now() + 7 * DAY_MS).toISOString();
       if (send) {
         this.activationEmails.push(user.email);
@@ -374,8 +381,13 @@ export class Deplo {
         expiresAt,
       };
     },
-    "users.login_link": ({ userId }) => {
+    "users.login_link": ({ userId, teamId, appId }) => {
+      const team = appId ? this.app(appId).teamId : teamId;
+      if (this.user(userId).suspended)
+        throw new DeploError("FORBIDDEN", "The account is suspended.");
       this.customer(userId);
+      if (team && this.team(team).ownerUserId !== userId)
+        throw no("They are not in that team.");
       return {
         url: `https://panel.example.com/login/link/${this.id("t")}`,
         expiresAt: new Date(Date.now() + 120_000).toISOString(),
@@ -446,7 +458,11 @@ export class Deplo {
         upgradeUrl: null,
         ...quota,
       };
-      if (full)
+      // A server that is already oversold still takes a smaller plan.
+      const grows = (["cpuMillis", "memoryMb", "diskGb"] as const).some(
+        (f) => (full?.[f] ?? 0) > (team.quota?.[f] ?? 0),
+      );
+      if (full && grows)
         for (const id of this.serversOf(teamId)) {
           const room = this.room(id, teamId);
           if (
@@ -454,12 +470,13 @@ export class Deplo {
             (room.memoryMb < (full.memoryMb ?? 0) ||
               room.diskGb < (full.diskGb ?? 0))
           )
-            throw new DeploError("CONFLICT", "The server has no room.");
+            throw no("The server has no room.");
         }
       return (team.quota = full);
     },
     "apps.provision_template": (i) => {
       const team = this.team(i.teamId);
+      this.writable(team);
       const template = this.found(
         this.templates.find((t) => t.slug === i.templateSlug),
         "template",
@@ -517,17 +534,32 @@ export class Deplo {
       app.status = "running";
       return done;
     },
+    // The team closes with its last App, and stays stopped when that closure is cancelled.
     "apps.close": (i) => {
       const app = this.app(i.appId);
       app.status = "stopped";
-      return this.close(app, i);
+      const done = this.close(app, i);
+      const team = this.team(app.teamId);
+      if (
+        team.deleteWhenEmpty &&
+        this.appsOf(team.id).every((a) => a.closesAt)
+      ) {
+        this.suspend(team, i);
+        team.closesAt ??= app.closesAt;
+      }
+      return done;
     },
     "apps.cancel_close": ({ appId }) => {
-      this.app(appId).closesAt = null;
+      const app = this.app(appId);
+      if (app.closesAt) this.team(app.teamId).closesAt = null;
+      app.closesAt = null;
       return ACCEPTED;
     },
     "apps.move_server": ({ appId, serverId }) => {
       const app = this.app(appId);
+      this.writable(app);
+      if (app.serverId === serverId)
+        throw no("The app is on that server already.");
       this.reach(app.serverId);
       this.reach(serverId);
       Object.assign(app, { serverId, status: "deploying" });
@@ -566,15 +598,13 @@ export class Deplo {
         "address",
       );
       if (this.holder(serverId, address))
-        throw new DeploError("CONFLICT", "Somebody holds the address.");
+        throw no("Somebody holds the address.");
       row.kind = kind;
       return null;
     },
     "ip.assign": (i) => {
       this.reach(i.serverId);
       const team = this.team(i.teamId);
-      if (i.appId && this.app(i.appId).teamId !== team.id)
-        throw new DeploError("NOT_FOUND", "No such app.");
       const row = this.found(
         this.pool.find(
           (p) => p.serverId === i.serverId && p.address === i.address,
@@ -582,7 +612,12 @@ export class Deplo {
         "address",
       );
       if (row.kind !== "dedicated" || this.holder(i.serverId, i.address))
-        throw new DeploError("CONFLICT", "The address is not free.");
+        throw no("The address is not free.");
+      if (i.appId) {
+        const app = this.apps.get(i.appId);
+        if (app?.teamId !== team.id || app.serverId !== i.serverId)
+          throw no("The app is elsewhere.");
+      }
       const id = this.id("ipa");
       this.assignments.push({
         id,
@@ -597,12 +632,10 @@ export class Deplo {
       return { ...ACCEPTED, assignmentId: id };
     },
     "ip.release": ({ assignmentId }) => {
-      const row = this.found(
-        this.assignments.find((a) => a.id === assignmentId),
-        "assignment",
-      );
+      const row = this.assignments.find((a) => a.id === assignmentId);
+      if (!row || row.releasedAt) throw no("Nobody holds that address.");
       this.reach(row.serverId);
-      row.releasedAt ??= now();
+      row.releasedAt = now();
       return ACCEPTED;
     },
     "ip.history": ({ serverId, address }) =>
@@ -621,8 +654,7 @@ export class Deplo {
         }))
         .reverse(),
     "instance.teams.read": ({ teamId, limit = 50, offset = 0 }) =>
-      [...this.teams.values()]
-        .filter((t) => !teamId || t.id === teamId)
+      (teamId ? [this.team(teamId)] : [...this.teams.values()])
         .slice(offset, offset + limit)
         .map(({ preset, ...t }) => ({
           ...t,
@@ -745,11 +777,13 @@ export class Deplo {
       return { ...this.appRead(app), latestDeployment: app.deployment };
     },
     "apps.configure": ({ appId, resources }: Input<"apps.configure">) => {
+      this.writable(this.app(appId));
       Object.assign(this.app(appId).resources, resources);
       return null;
     },
     "apps.deploy": ({ appId }: Input<"apps.deploy">) => {
       const app = this.app(appId);
+      this.writable(app);
       this.reach(app.serverId);
       const id = this.id("dep");
       app.status = "deploying";
@@ -765,7 +799,10 @@ export class Deplo {
       if (i.op !== "add") return null;
       const app = this.app(i.appId);
       if ([...this.apps.values()].some((a) => a.domains.includes(i.name)))
-        throw new DeploError("CONFLICT", "The domain is taken.");
+        throw no("The domain is taken.");
+      // Without a port it answers where the domain the App already has does.
+      if (i.port === undefined && !app.url && !app.domains.length)
+        throw no("The port is missing.");
       app.domains.push(i.name);
       return {
         id: this.id("dom"),

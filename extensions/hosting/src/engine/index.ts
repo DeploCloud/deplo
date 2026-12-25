@@ -18,7 +18,7 @@ export { advance, retry, runAdvance, wake } from "./advance";
 export { lifecycle } from "./lifecycle";
 export { runReconcile } from "./reconcile";
 export { findRoom, type Room, type TemplateRef } from "./room";
-export { teamName } from "./run";
+export { readTeam, teamName } from "./run";
 
 /** Writes a job on a service that is free, starts it, and says how it stands when the time ends. */
 async function begin(

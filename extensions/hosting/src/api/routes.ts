@@ -164,7 +164,26 @@ async function loginLink(asked: Asked): Promise<Reply> {
     });
     return reply({ url, expires_at: expiresAt });
   } catch (e) {
-    if (codeOf(e) === "FORBIDDEN") return staffAccount();
+    const noAccess = (why: string) =>
+      refuse("customer_no_access", "provider", why);
+    switch (codeOf(e)) {
+      case "FORBIDDEN":
+        return noAccess(
+          "The customer's account is suspended in Deplo. Reactivate it in Users.",
+        );
+      case "NOT_FOUND":
+        return refuse(
+          "service_closed",
+          "billing",
+          `The App or the team of order ${service.order_id} is no longer in Deplo.`,
+        );
+      case "BAD_INPUT":
+        return (await call("users.read", { userId: user.userId }))?.staff
+          ? staffAccount()
+          : noAccess(
+              `The customer is no longer a member of the team of order ${service.order_id}. Add them to it again.`,
+            );
+    }
     throw e;
   }
 }

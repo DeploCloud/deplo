@@ -71,7 +71,7 @@ test("Deplo in memory: a sold quota takes room, and the last App takes team and 
     const { closesAt } = await call("apps.close", { appId });
     assert.equal(
       (await attempt("apps.reactivate", { appId })).code,
-      "CONFLICT",
+      "BAD_INPUT",
     );
     deplo.sweep();
     assert.ok(deplo.apps.has(appId), "it waits for its days");
@@ -82,7 +82,10 @@ test("Deplo in memory: a sold quota takes room, and the last App takes team and 
       mock.timers.reset();
     }
     assert.equal(await call("users.read", { userId }), null);
-    assert.deepEqual(await call("instance.teams.read", { teamId }), []);
+    assert.equal(
+      (await attempt("instance.teams.read", { teamId })).code,
+      "NOT_FOUND",
+    );
     assert.deepEqual(await memory(), [16384, 16384]);
   });
 });
@@ -103,7 +106,7 @@ test("Deplo in memory: an address has one holder, and an App with ports needs on
     );
     const address = { serverId: "srv_1", address: "203.0.113.11", teamId };
     const { assignmentId } = await call("ip.assign", address);
-    assert.equal((await attempt("ip.assign", address)).code, "CONFLICT");
+    assert.equal((await attempt("ip.assign", address)).code, "BAD_INPUT");
     assert.ok((await attempt("apps.provision_template", game)).value);
     await call("ip.release", { assignmentId });
     assert.equal(host.deplo.holder("srv_1", "203.0.113.11"), undefined);

@@ -7,7 +7,6 @@ import { WARN_CALLS, warnFull } from "../warnings";
 import { finishChange } from "./lifecycle";
 import {
   act,
-  actOrGone,
   at,
   dataOf,
   type JobData,
@@ -117,11 +116,7 @@ export async function runReconcile(budget: Budget): Promise<void> {
   );
   const teams = new Map<string, InstanceTeam | null>();
   const look = async (id: string) => {
-    if (!teams.has(id))
-      teams.set(
-        id,
-        (await actOrGone("instance.teams.read", { teamId: id }))?.[0] ?? null,
-      );
+    if (!teams.has(id)) teams.set(id, await readTeam(id));
     return teams.get(id)!;
   };
   let left = CALLS;

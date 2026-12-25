@@ -1,4 +1,4 @@
-import { lifecycle, move, retry } from "../engine";
+import { lifecycle, move, readTeam, retry } from "../engine";
 import { budget, call } from "../shared/host";
 import { logStaff } from "../shared/log";
 import { all, one, type Where } from "../shared/store";
@@ -262,7 +262,7 @@ async function roomsOf(service: ServiceRow) {
 /** A server that is off keeps its Apps running: the state alone would say they are stopped. */
 async function pendingOf({ state, mode, team_id, app_id }: ServiceRow) {
   if (!team_id || (state !== "suspended" && state !== "closing")) return [];
-  const [team] = await call("instance.teams.read", { teamId: team_id });
+  const team = await readTeam(team_id);
   const held = mode === "app" ? team?.apps?.find((a) => a.id === app_id) : team;
   return held?.pendingStops ?? [];
 }

@@ -134,6 +134,7 @@ const CODES: Record<number, string[]> = {
     "service_not_closing",
     "service_moving",
     "customer_activated",
+    "customer_no_access",
   ],
   422: ["product_not_found", "addon_not_available", "invalid_value"],
   429: ["rate_limited"],

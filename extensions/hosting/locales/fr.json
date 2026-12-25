@@ -89,6 +89,7 @@
   "ui.error.service_not_closing": "Le service n'est pas en fermeture.",
   "ui.error.service_moving": "Le service change de serveur. Attendez la fin.",
   "ui.error.customer_activated": "Le client a déjà choisi un mot de passe.",
+  "ui.error.customer_no_access": "Le client ne peut pas ouvrir ce service : son compte est suspendu ou il n'est plus dans l'équipe.",
   "ui.error.product_not_found": "Ce produit n'existe pas ou n'est pas en vente.",
   "ui.error.addon_not_available": "Le produit ne vend pas cet extra.",
   "ui.error.invalid_value": "L'une des valeurs n'est pas acceptée.",

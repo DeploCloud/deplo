@@ -74,15 +74,18 @@ export async function sendActivation(
       console.error(`activation: ${codeOf(e)}`),
     );
 
-  const read = await attempt("users.read", { userId });
-  if (read.code !== undefined) return later();
-  const user = read.value;
-  if (!user) return noAccount();
-  if (user.staff) return staffAccount();
-  if (user.activated) {
+  const look = async () => {
+    const read = await attempt("users.read", { userId });
+    if (read.code !== undefined) return later();
+    if (!read.value) return noAccount();
+    if (read.value.staff) return staffAccount();
+    if (!read.value.activated) return ok(read.value);
     if (!customer.activated) await note({ activated: true });
     return activated();
-  }
+  };
+  const found = await look();
+  if (!found.ok) return found;
+  const user = found.value;
 
   const byBilling = integration.activation_by === "billing";
   const locale = user.locale ?? customer.locale ?? "en";
@@ -93,10 +96,11 @@ export async function sendActivation(
 
   const made = await attempt("users.activation_link", { userId, send });
   if (made.code !== undefined) {
-    if (made.code === "CONFLICT") return activated();
-    if (made.code === "FORBIDDEN") return staffAccount();
-    if (made.code === "NOT_FOUND") return noAccount();
-    if (!send || made.code === "RATE_LIMITED") return later();
+    if (made.code === "RATE_LIMITED") return later();
+    // Deplo has one code for many reasons: the account as it is now says which.
+    const now = await look();
+    if (!now.ok) return now;
+    if (!send) return later();
     await note({ activation_expires_at: null });
     return notSent();
   }

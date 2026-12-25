@@ -177,20 +177,26 @@ test("staff and activated customers get no link", async () => {
 });
 
 test("activated or made staff between the check and the link", async () => {
-  for (const [code, want] of [
-    ["CONFLICT", "customer_activated"],
-    ["FORBIDDEN", "staff_account"],
-    ["NOT_FOUND", "customer_not_found"],
+  for (const [meanwhile, want] of [
+    [{ activated: true }, "customer_activated"],
+    [{ staff: true }, "staff_account"],
+    [null, "customer_not_found"],
     ["RATE_LIMITED", "unavailable"],
   ] as const)
     for (const by of [deploSends, billingSends]) {
-      const { send } = await world({}, undefined, {
-        "users.activation_link": () => {
-          throw new DeploError(code, "no");
-        },
-      });
+      const { host, send, user, row } = await world();
+      const make = host.answers["users.activation_link"] as (
+        i: object,
+      ) => unknown;
+      host.answers["users.activation_link"] = (input: object) => {
+        if (typeof meanwhile === "string") throw new DeploError(meanwhile, "");
+        if (meanwhile) Object.assign(user, meanwhile);
+        else host.deplo.users.delete(user.userId);
+        return make(input);
+      };
       const r = await send(by);
       assert.equal(r.ok || r.error.code, want);
+      assert.equal((await row()).activated, want === "customer_activated");
     }
 });
 

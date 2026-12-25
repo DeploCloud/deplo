@@ -172,16 +172,6 @@ test("no login link and no activation link for a staff account", async () => {
     ),
     "403 staff_account",
   );
-  // Staff since the reading: the action itself refuses.
-  host.answers["users.read"] = { ...user, staff: false };
-  assert.equal(
-    short(await ask(host, "POST", "/services/1042/login-link")),
-    "403 staff_account",
-  );
-  assert.equal(
-    short(await ask(host, "PATCH", "/customers/55", { name: "Boss" })),
-    "403 staff_account",
-  );
 });
 
 test("an activated customer gets no activation link", async () => {

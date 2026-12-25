@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { mock } from "node:test";
-import type { TeamQuota } from "@deplocloud/sdk/manifest";
 import { DeploError } from "@deplocloud/sdk/test";
 import { budget } from "../src/shared/host";
 import { all, insert, one, remove, type Table } from "../src/shared/store";
@@ -15,7 +14,6 @@ import { aCustomer, aService, type HostingHost, hosting } from "./host";
 export const NOW = Date.parse("2026-12-25T12:00:00.000Z");
 /** Past the lease of a dead run, and the wait of any step. */
 const MINUTE = 61_000;
-type Answer = (input: never) => unknown;
 
 export const PORTS = { template_slug: "minecraft", variant_slug: "java" };
 export const MANAGED = {
@@ -59,7 +57,6 @@ export class Lab {
   constructor() {
     mock.timers.reset();
     mock.timers.enable({ apis: ["Date"], now: NOW });
-    this.likeTheCore();
     for (const [action, answer] of Object.entries(this.host.answers)) {
       if (typeof answer !== "function") continue;
       this.host.answers[action] = (input: never) => {
@@ -80,88 +77,6 @@ export class Lab {
   failNth(nth: number, done: boolean): void {
     this.asked = 0;
     this.fault = { nth, done };
-  }
-
-  /** What the small Deplo of host.ts leaves out. */
-  private likeTheCore() {
-    const { deplo } = this;
-    const { answers } = this.host;
-    const over = (action: string, wrap: (old: Answer, i: never) => unknown) => {
-      const old = answers[action] as Answer;
-      answers[action] = (i: never) => wrap(old, i);
-    };
-    const no = (message: string) => new DeploError("BAD_INPUT", message);
-    const writable = (id: string) => {
-      const app = deplo.apps.get(id);
-      if (app?.suspendedAt || deplo.teams.get(app?.teamId ?? "")?.suspendedAt)
-        throw no("This app is suspended.");
-    };
-    for (const a of ["apps.configure", "apps.deploy", "apps.move_server"])
-      over(a, (old, i: { appId: string }) => {
-        writable(i.appId);
-        return old(i as never);
-      });
-    over("apps.move_server", (old, i: { appId: string; serverId: string }) => {
-      if (deplo.apps.get(i.appId)?.serverId === i.serverId)
-        throw no("The app is on that server already.");
-      return old(i as never);
-    });
-    over("ip.release", (old, i: { assignmentId: string }) => {
-      if (deplo.assignments.find((a) => a.id === i.assignmentId)?.releasedAt)
-        throw no("The address was released already.");
-      return old(i as never);
-    });
-    over("apps.provision_template", (old, i: { teamId: string }) => {
-      if (deplo.teams.get(i.teamId)?.suspendedAt)
-        throw no("This team is suspended.");
-      return old(i as never);
-    });
-    over("instance.teams.read", (old, i: { teamId?: string }) => {
-      if (i.teamId && !deplo.teams.has(i.teamId))
-        throw new DeploError("NOT_FOUND", "No such team.");
-      return old(i as never);
-    });
-    // The team closes with its last App, and stays stopped when that closure is cancelled.
-    over("apps.close", (old, i: { appId: string; graceDays?: number }) => {
-      const done = old(i as never);
-      const team = deplo.teams.get(deplo.apps.get(i.appId)!.teamId)!;
-      if (
-        team.deleteWhenEmpty &&
-        deplo.appsOf(team.id).every((a) => a.closesAt)
-      ) {
-        team.suspendedAt ??= new Date().toISOString();
-        team.closesAt ??= deplo.apps.get(i.appId)!.closesAt;
-      }
-      return done;
-    });
-    over("apps.cancel_close", (old, i: { appId: string }) => {
-      const app = deplo.apps.get(i.appId);
-      if (app) deplo.teams.get(app.teamId)!.closesAt = null;
-      return old(i as never);
-    });
-    // A server that is already oversold still takes a smaller plan.
-    over("teams.quota", (old, i: { teamId: string; quota: TeamQuota }) => {
-      const was = deplo.teams.get(i.teamId)?.quota;
-      const grows = (["cpuMillis", "memoryMb", "diskGb"] as const).some(
-        (f) => (i.quota[f] ?? 0) > (was?.[f] ?? 0),
-      );
-      const { servers } = deplo;
-      if (!grows) deplo.servers = servers.map((s) => ({ ...s, size: null }));
-      try {
-        return old(i as never);
-      } finally {
-        deplo.servers = servers;
-      }
-    });
-    for (const a of ["teams.quota", "ip.assign", "apps.reactivate"])
-      over(a, (old, i) => {
-        try {
-          return old(i);
-        } catch (e) {
-          const { code, message } = e as DeploError;
-          throw code === "CONFLICT" ? no(message) : e;
-        }
-      });
   }
 
   run = <T>(fn: () => Promise<T>): Promise<T> => this.host.inside(fn);

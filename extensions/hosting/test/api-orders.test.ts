@@ -31,6 +31,7 @@ test("a new order leaves one customer and one service with the copy of what was 
   assert.equal(got.json.domain, "flows.example.com");
   assert.deepEqual(got.json.addons, { memory_mb: 1024, dedicated_ips: 1 });
   const [customer] = await rows(host, "customers");
+  const user = [...host.deplo.users.values()][0];
   assert.deepEqual(
     [
       customer.integration_id,
@@ -40,7 +41,7 @@ test("a new order leaves one customer and one service with the copy of what was 
       customer.locale,
       customer.user_id,
     ],
-    ["int_1", "55", "Mario Rossi", "mario@example.com", "it", null],
+    ["int_1", "55", "Mario Rossi", "mario@example.com", "it", user.userId],
   );
   const [service] = await rows(host, "services");
   assert.equal(service.customer_id, customer.id);
@@ -53,7 +54,7 @@ test("a new order leaves one customer and one service with the copy of what was 
       service.ip_kind,
       service.ip_count,
     ],
-    ["create", null, "srv_1", 3072, "dedicated", 1],
+    ["create", "wait", "srv_1", 3072, "dedicated", 1],
   );
   assert.deepEqual(
     [
@@ -214,7 +215,16 @@ test("two runs that insert the same order: the second reads the first", async ()
   // The same customer, new for both.
   const customer = { ...ORDER.customer, id: "77", email: "new@example.com" };
   rival = () =>
-    insert("customers", aCustomer({ billing_id: "77", id: "cus_rival" }));
+    insert(
+      "customers",
+      aCustomer({
+        billing_id: "77",
+        id: "cus_rival",
+        email: customer.email,
+        team_id: null,
+        team_name: null,
+      }),
+    );
   assert.equal((await order(host, { order_id: "4", customer })).status, 202);
   const all = await rows(host, "services");
   assert.equal(all.find((s) => s.order_id === "4")?.customer_id, "cus_rival");
