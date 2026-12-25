@@ -216,7 +216,7 @@ test("a move is only for a single app that works, to a server with room", async 
   assert.equal(await move("svc_1"), "ok");
   assert.deepEqual(
     (await actions(host)).map((a) => [a.action, a.target, a.detail]),
-    [["services.move", "svc_1", "server-2"]],
+    [["services.move", "n8n Small (1042)", "server-2"]],
   );
 });
 
@@ -315,7 +315,7 @@ test("only a failed creation is tried again, and it is written who did", async (
   assert.equal(more.length, 0);
   assert.deepEqual(
     [row.user_id, row.user_name, row.action, row.target],
-    ["usr_9", "Anna", "services.retry", "svc_1"],
+    ["usr_9", "Anna", "services.retry", "n8n Small (1042)"],
   );
 });
 

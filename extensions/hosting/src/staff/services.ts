@@ -45,6 +45,8 @@ const SHOWN = [
 export type ServiceShown = Pick<ServiceRow, (typeof SHOWN)[number]>;
 export const shown = (s: ServiceRow) =>
   Object.fromEntries(SHOWN.map((c) => [c, s[c]])) as unknown as ServiceShown;
+/** As the staff log names it: an id says nothing to who reads. */
+const nameOf = (s: ServiceRow) => `${s.product_name} (${s.order_id})`;
 const answered = (r: Result<ServiceRow>): Result<ServiceShown> =>
   r.ok ? ok(shown(r.value)) : r;
 
@@ -216,7 +218,7 @@ export const lifecycleAs =
     const refusal = refusalOf(service, op);
     if (refusal) return refusal;
     const done = await lifecycle(service, op, { by: "staff" });
-    if (done.ok) await logStaff(who, action, service.id, op);
+    if (done.ok) await logStaff(who, action, nameOf(service), op);
     return answered(done);
   };
 
@@ -301,7 +303,7 @@ const again: Fn<{ id: string }, ServiceShown> = async ({ id }, who) => {
   if (!service) return notFound();
   if (service.state !== "failed") return wrongState();
   const done = await retry(service);
-  if (done.ok) await logStaff(who, "services.retry", service.id);
+  if (done.ok) await logStaff(who, "services.retry", nameOf(service));
   return answered(done);
 };
 
@@ -337,7 +339,8 @@ const toServer: Fn<{ id: string; serverId: string }, ServiceShown> = async (
       `${target.name} has no room for this service.`,
     );
   const done = await move(service, serverId, time);
-  if (done.ok) await logStaff(who, "services.move", service.id, target.name);
+  if (done.ok)
+    await logStaff(who, "services.move", nameOf(service), target.name);
   return answered(done);
 };
 

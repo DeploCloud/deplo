@@ -129,6 +129,8 @@ export async function render(ctx: Ctx) {
           known(`ui.settings.field.${n}.label`, n),
         ),
       ];
+    if (action.endsWith(".lifecycle"))
+      return [target, known(`ui.common.op.${detail}`, detail ?? "")];
     return [target, detail];
   }
 

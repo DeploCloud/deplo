@@ -46,6 +46,9 @@ export type ExportPart = { activity: unknown[] } & Record<string, unknown>;
 const SERVICES_SHOWN = 200;
 const HOUR_MS = 3600_000;
 
+/** As the staff log names them: an id says nothing to who reads. */
+const nameOf = (c: CustomerRow) => `${c.name} (${c.billing_id})`;
+
 const notFound = () =>
   refuse("customer_not_found", "provider", "There is no such customer.");
 
@@ -153,7 +156,7 @@ const sendLink: Fn<{ id: string }, ActivationSent> = async ({ id }, who) => {
     await setCustomer(customer, {
       activation_expires_at: sent.value.expires_at,
     });
-    await logStaff(who, "customers.send_link", customer.id);
+    await logStaff(who, "customers.send_link", nameOf(customer));
   }
   return sent;
 };
@@ -202,7 +205,7 @@ const linkUser: Fn<{ id: string; email: string }, null> = async (
     user_id: user.userId,
     activated: user.activated,
   });
-  await logStaff(who, "customers.link_user", customer.id, user.userId);
+  await logStaff(who, "customers.link_user", nameOf(customer), user.name);
   return ok(null);
 };
 
@@ -226,17 +229,21 @@ const exportedService = (s: ServiceRow) => ({
 });
 
 /** One line for each export, however many pages: a read that starts from the middle has its own. */
-async function logExport(who: Caller | undefined, id: string, cursor?: string) {
+async function logExport(
+  who: Caller | undefined,
+  target: string,
+  cursor?: string,
+) {
   const action = "customers.export";
   const begun =
     cursor &&
     (await one("staff_actions", {
-      target: id,
+      target,
       action,
       user_id: who?.userId ?? null,
       at: { gt: new Date(Date.now() - HOUR_MS).toISOString() },
     }));
-  if (!begun) await logStaff(who, action, id);
+  if (!begun) await logStaff(who, action, target);
 }
 
 /** `part` is a piece of the file; the page asks again until `cursor` is null. */
@@ -264,7 +271,7 @@ const exportData: Fn<
   const activity = user?.activity ?? [];
   const next = user?.cursor ?? null;
   if (cursor) {
-    await logExport(who, customer.id, cursor);
+    await logExport(who, nameOf(customer), cursor);
     return ok({ part: { activity }, cursor: next });
   }
   const [services, integration] = await Promise.all([
@@ -275,7 +282,7 @@ const exportData: Fn<
     ),
     one("integrations", { id: customer.integration_id }),
   ]);
-  await logExport(who, customer.id);
+  await logExport(who, nameOf(customer));
   return ok({
     part: {
       exported_at: new Date().toISOString(),

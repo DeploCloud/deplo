@@ -220,7 +220,7 @@ test("the link goes to who has not activated yet, and never to nobody", async ()
 test("every write leaves one staff action, and it holds no link and no email text", async () => {
   const host = hosting();
   const user = host.deplo.addUser({ email: "mario@example.com" });
-  host.deplo.addUser({ email: "new@example.com" });
+  host.deplo.addUser({ email: "new@example.com", name: "Mario" });
   await seed(host, {
     customers: [{ user_id: user.userId }, {}],
     services: [{ pay_url: "https://pay.example.com/SECRET" }],
@@ -237,11 +237,15 @@ test("every write leaves one staff action, and it holds no link and no email tex
   await did("customers.read", { id: "cus_1" });
   const rows = await actions(host);
   assert.deepEqual(rows.map((r) => [r.action, r.target]).sort(), [
-    ["customers.export", "cus_1"],
-    ["customers.lifecycle", "svc_1"],
-    ["customers.link_user", "cus_2"],
-    ["customers.send_link", "cus_1"],
+    ["customers.export", "Mario Rossi (55)"],
+    ["customers.lifecycle", "n8n Small (1042)"],
+    ["customers.link_user", "Mario Rossi (56)"],
+    ["customers.send_link", "Mario Rossi (55)"],
   ]);
+  assert.ok(
+    !/usr_(?!9)|cus_|svc_/.test(JSON.stringify(rows)),
+    "names, not ids",
+  );
   for (const r of rows) assert.equal(r.user_name, "Anna");
   assert.ok(!/https?:|SECRET|@|\{link\}/.test(JSON.stringify(rows)));
 });
