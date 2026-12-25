@@ -14,6 +14,7 @@ import {
   type SuspendedHost,
 } from "../../deploy/suspended-page-stack";
 import { panelRouteFile } from "../../deploy/traefik-stack";
+import { isServedDomain } from "../../deploy/cloudflare";
 import {
   applyTraefikConfig,
   fetchHostInfo,
@@ -22,7 +23,11 @@ import {
 import { onAgentLink, serverAnswers } from "../../infra/agent-link/registry";
 import { offlinePageHtml } from "../../notify/offline-page";
 import { instanceLocale, notifyText } from "../../notify/text";
-import type { CertProvider, DomainEntrypoint } from "../../types/domain";
+import type {
+  CertProvider,
+  DomainEntrypoint,
+  DomainStatus,
+} from "../../types/domain";
 import { messageOf } from "../../utils";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { getServerById, listAllServers } from "../servers/roster";
@@ -38,6 +43,9 @@ async function suspendedHosts(
       certProvider: domainsTable.certProvider,
       entrypoint: domainsTable.entrypoint,
       tunnel: domainsTable.tunnel,
+      status: domainsTable.status,
+      proxied: domainsTable.proxied,
+      ssl: domainsTable.ssl,
     })
     .from(domainsTable)
     .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
@@ -50,13 +58,16 @@ async function suspendedHosts(
       ),
     )
     .orderBy(asc(appsTable.serverId), asc(domainsTable.name));
-  return rows.map((r) => ({
-    serverId: r.serverId,
-    name: r.name,
-    certProvider: (r.certProvider ?? undefined) as CertProvider | undefined,
-    entrypoint: (r.entrypoint ?? undefined) as DomainEntrypoint | undefined,
-    tunnel: r.tunnel ?? undefined,
-  }));
+  // Only what the App's own router serves: a pending domain would have the proxy ordering a certificate it cannot get.
+  return rows
+    .filter((r) => isServedDomain({ ...r, status: r.status as DomainStatus }))
+    .map((r) => ({
+      serverId: r.serverId,
+      name: r.name,
+      certProvider: (r.certProvider ?? undefined) as CertProvider | undefined,
+      entrypoint: (r.entrypoint ?? undefined) as DomainEntrypoint | undefined,
+      tunnel: r.tunnel ?? undefined,
+    }));
 }
 
 async function pageHtml(): Promise<string> {
@@ -96,14 +107,13 @@ export async function syncSuspendedPage(
   });
 }
 
-/** Every server once; one that does not answer gets it when it links again. */
+/** Every server once; one that does not answer, or fails, is retried until it takes the change. */
 export async function syncSuspendedPagesEverywhere(): Promise<void> {
   if (await instanceFrozen()) return;
   for (const s of await listAllServers()) {
-    if (s.importOnly || serverAnswers(s.id) === false) continue;
-    await syncSuspendedPage(s.id).catch((e) =>
-      console.warn(`[suspended-page] ${s.name}: ${messageOf(e)}`),
-    );
+    if (s.importOnly) continue;
+    if (serverAnswers(s.id) === false) retryLater(s.id);
+    else await syncOrRetry(s.id);
   }
 }
 
@@ -113,12 +123,74 @@ type SyncState = {
   again: boolean;
   seen: string | null;
   off: (() => void) | null;
+  pending: Set<string>;
+  retry: ReturnType<typeof setTimeout> | null;
 };
 const g = globalThis as unknown as { [SYNC]?: SyncState };
 const state = (): SyncState =>
-  (g[SYNC] ??= { running: null, again: false, seen: null, off: null });
+  (g[SYNC] ??= {
+    running: null,
+    again: false,
+    seen: null,
+    off: null,
+    pending: new Set(),
+    retry: null,
+  });
 
-/** After a team is suspended, released or purged: runs in the background, coalescing calls made while one runs. */
+const RETRY_MS = 30_000;
+
+function syncOrRetry(serverId: string): Promise<void> {
+  return syncSuspendedPage(serverId).then(
+    () => {},
+    (e) => {
+      console.warn(`[suspended-page] ${serverId}: ${messageOf(e)}`);
+      retryLater(serverId);
+    },
+  );
+}
+
+// A link-up would also do, but a server whose link stays up while its proxy refused would wait for nothing.
+function retryLater(serverId: string): void {
+  const s = state();
+  s.pending.add(serverId);
+  if (s.retry) return;
+  s.retry = setTimeout(() => void retryPendingSuspendedPages(), RETRY_MS);
+  s.retry.unref?.();
+}
+
+/** The servers a sync could not reach or change, tried again; the timer calls it, tests too. */
+export async function retryPendingSuspendedPages(): Promise<void> {
+  const s = state();
+  if (s.retry) clearTimeout(s.retry);
+  s.retry = null;
+  const ids = [...s.pending];
+  s.pending.clear();
+  await Promise.all(ids.map(syncOrRetry));
+}
+
+const REACTIVATION_WAIT_MS = 20_000;
+
+/** A team just reactivated: its servers drop the page before its Apps start, waited for up to `ms`; one that fails is retried. */
+export async function clearSuspendedPageFor(
+  teamId: string,
+  ms = REACTIVATION_WAIT_MS,
+): Promise<void> {
+  const servers = await getDb()
+    .selectDistinct({ id: appsTable.serverId })
+    .from(appsTable)
+    .where(eq(appsTable.teamId, teamId));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    Promise.all(servers.map((r) => syncOrRetry(r.id))),
+    new Promise<void>((done) => {
+      timer = setTimeout(done, ms);
+      timer.unref?.();
+    }),
+  ]);
+  clearTimeout(timer);
+}
+
+/** After a team is suspended or purged: runs in the background, coalescing calls made while one runs. */
 export function syncSuspendedPagesSoon(): Promise<void> {
   const s = state();
   if (s.running) {
@@ -165,9 +237,7 @@ export function startSuspendedPageSync(): void {
   timer.unref?.();
   const unlink = onAgentLink((e) => {
     if (e.type !== "up") return;
-    void syncSuspendedPage(e.serverId).catch((err) =>
-      console.warn(`[suspended-page] ${e.serverId}: ${messageOf(err)}`),
-    );
+    void syncOrRetry(e.serverId);
   });
   s.off = () => {
     clearInterval(timer);

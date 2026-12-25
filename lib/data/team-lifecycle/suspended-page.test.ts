@@ -39,7 +39,12 @@ import {
 } from "../app-graph-test-helpers";
 import { TRAEFIK_STACK } from "../certificate-test-fixtures";
 import { reactivateTeam, suspendTeam } from "./suspension";
-import { syncSuspendedPage, syncSuspendedPagesSoon } from "./suspended-page";
+import {
+  clearSuspendedPageFor,
+  retryPendingSuspendedPages,
+  syncSuspendedPage,
+  syncSuspendedPagesSoon,
+} from "./suspended-page";
 
 const STAFF = "user_staff";
 const T0 = "2026-01-01T00:00:00.000Z";
@@ -47,6 +52,9 @@ const T0 = "2026-01-01T00:00:00.000Z";
 let db: TestDb;
 let pg: PGlite;
 let hosts: Map<string, { yaml: string; applied: number }>;
+let refused: Set<string>;
+let hang: Map<string, Promise<void>>;
+let events: string[];
 
 type Service = { image?: string; labels?: string[]; command?: string[] };
 const stack = (serverId: string) =>
@@ -81,6 +89,9 @@ beforeEach(async () => {
     ],
   });
   hosts = new Map();
+  refused = new Set();
+  hang = new Map();
+  events = [];
   for (const id of ["srv_1", "srv_2", "srv_panel"]) {
     await seedServer(db, id);
     hosts.set(id, { yaml: TRAEFIK_STACK, applied: 0 });
@@ -96,14 +107,22 @@ beforeEach(async () => {
     const host = hosts.get(serverId)!;
     return {
       hello: async () => ({ capabilities: ["hostops"] }),
-      hostInfo: async () => ({ traefikComposeYaml: host.yaml }),
+      hostInfo: async () => {
+        await hang.get(serverId);
+        return { traefikComposeYaml: host.yaml };
+      },
       traefikConfig: async (req: { composeYaml: string }) => {
+        if (refused.has(serverId)) return { ok: false, error: "busy" };
+        events.push(`proxy ${serverId}`);
         host.applied++;
         host.yaml = req.composeYaml;
         return { ok: true, error: "", composeYaml: host.yaml };
       },
       stopStack: async () => ({ ok: true, error: "" }),
-      startStack: async () => ({ ok: true, error: "" }),
+      startStack: async (key: string) => {
+        events.push(`start ${key}`);
+        return { ok: true, error: "" };
+      },
       readStack: async () => ({ exists: false, yaml: "" }),
       listInstances: async () => [],
       close: () => {},
@@ -121,15 +140,16 @@ async function appWithDomain(
   serverId: string,
   name: string,
   certProvider = "letsencrypt",
+  reach: { status?: string; ssl?: boolean } = {},
 ) {
   await seedApp(db, { id, teamId, serverId, status: "active" });
   await db.insert(domainsTable).values({
     id: `dom_${id}`,
     appId: id,
     name,
-    status: "valid",
+    status: reach.status ?? "valid",
     isPrimary: true,
-    ssl: certProvider !== "none",
+    ssl: reach.ssl ?? certProvider !== "none",
     certProvider,
     createdAt: T0,
   });
@@ -232,4 +252,74 @@ test("the container answers 503 with the page, quoted for nginx and compose", ()
       .services,
     (parse(TRAEFIK_STACK) as { services: unknown }).services,
   );
+});
+
+test("only served domains are routed, so the proxy orders no certificate it cannot get", async () => {
+  await appWithDomain(
+    "app_new",
+    TEAM_A,
+    "srv_1",
+    "new.example.com",
+    undefined,
+    {
+      status: "pending",
+      ssl: false,
+    },
+  );
+  await appWithDomain(
+    "app_kept",
+    TEAM_A,
+    "srv_1",
+    "kept.example.com",
+    undefined,
+    {
+      status: "misconfigured",
+      ssl: true,
+    },
+  );
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  assert.deepEqual(rules("srv_1"), [
+    "traefik.http.routers.deplo-suspended-websecure-letsencrypt.rule=Host(`kept.example.com`) || Host(`x.example.com`)",
+  ]);
+});
+
+test("reactivation clears its servers before its Apps start, and retries one that refused", async () => {
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  assert.ok(page("srv_1") && page("srv_2"));
+  refused.add("srv_2");
+  hang.set("srv_1", new Promise((done) => setTimeout(done, 200)));
+  events = [];
+
+  await staff(() => reactivateTeam(TEAM_A));
+  assert.equal(page("srv_1"), undefined);
+  assert.ok(page("srv_2"), "the refusing server still shows it");
+  const firstStart = events.findIndex((e) => e.startsWith("start "));
+  assert.ok(firstStart > events.indexOf("proxy srv_1"), events.join(", "));
+
+  refused.delete("srv_2");
+  await retryPendingSuspendedPages();
+  assert.equal(page("srv_2"), undefined);
+});
+
+test("a server that does not answer holds reactivation back for a bounded time only", async () => {
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  let answer!: () => void;
+  hang.set("srv_2", new Promise((done) => (answer = done)));
+  await pg.query(`update teams set suspended_at = null where id = $1`, [
+    TEAM_A,
+  ]);
+
+  const t0 = Date.now();
+  await clearSuspendedPageFor(TEAM_A, 100);
+  assert.ok(Date.now() - t0 < 2_000);
+  assert.equal(page("srv_1"), undefined);
+  assert.ok(page("srv_2"));
+
+  answer();
+  for (let i = 0; i < 100 && page("srv_2"); i++)
+    await new Promise((done) => setTimeout(done, 20));
+  assert.equal(page("srv_2"), undefined);
 });
