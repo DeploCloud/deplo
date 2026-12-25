@@ -15,7 +15,11 @@ import {
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { needsOwnEnvironment, ownEnvironmentFor } from "./own-environment";
-import { requireCapability, requireMembership } from "../../membership";
+import {
+  extensionAlone,
+  requireCapability,
+  requireMembership,
+} from "../../membership";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { isReservedSharedName } from "../../deploy/compose-lint/reserved-names";
@@ -60,7 +64,10 @@ import {
   ensureAutoDomain,
   ensureExtraDomain,
 } from "../domains/auto-domains";
-import { isHostnameClaim } from "../domains/hostname-claim";
+import {
+  isHostnameClaim,
+  normalizePreferredHost,
+} from "../domains/hostname-claim";
 import { isRoutableService } from "../domains/route-config";
 import {
   blueprintWantsTls,
@@ -291,10 +298,18 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   );
   const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
 
+  // What the hosting engine creates is named in the provider's own zone: generated, so nobody's claim.
+  const zone = extensionAlone()?.badge.instancePermission
+    ? await generatedDomainZone()
+    : null;
   const claimsAHostname = [
     input.autoDomain,
     ...(input.extraDomains ?? []).map((e) => e.host),
-  ].some(isHostnameClaim);
+  ].some(
+    (host) =>
+      isHostnameClaim(host) &&
+      !(zone && normalizePreferredHost(host).endsWith(`.${zone}`)),
+  );
   if (claimsAHostname) await requireCapability("manage_domains");
   // shortcut: a refusal further down leaves the empty Project behind; clean it up if it shows.
   if (
