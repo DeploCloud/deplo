@@ -150,8 +150,16 @@ export function ExtensionsView({
                       <ExtensionRow
                         key={e.id}
                         extension={e}
-                        onUninstall={() => onUninstall(e)}
-                        onSettings={() => onSettings(e)}
+                        onUninstall={
+                          e.origin === "profile"
+                            ? undefined
+                            : () => onUninstall(e)
+                        }
+                        onSettings={
+                          e.origin === "profile" && !canSet(e)
+                            ? undefined
+                            : () => onSettings(e)
+                        }
                         onResume={() => onResume(e)}
                       />
                     ))}
@@ -180,6 +188,9 @@ export function ExtensionsSkeleton() {
     />
   );
 }
+
+const canSet = (e: InstalledExtension) =>
+  e.settings.length + e.webhooks.length > 0;
 
 export function ExtensionRow({
   extension: e,
@@ -222,6 +233,29 @@ export function ExtensionRow({
                 </Badge>
               </SimpleTooltip>
             )}
+            {!loading && e.origin === "profile" && (
+              <SimpleTooltip
+                content={
+                  <span className="text-balance">{t("profileHint")}</span>
+                }
+              >
+                <Badge variant="secondary">{t("profile")}</Badge>
+              </SimpleTooltip>
+            )}
+            {!loading && e.signedBy === "development" && (
+              <SimpleTooltip
+                content={
+                  <span className="text-balance">
+                    {t("developmentKeyHint")}
+                  </span>
+                }
+              >
+                <Badge variant="warning">
+                  <ShieldAlert className="size-3" aria-hidden />
+                  {t("developmentKey")}
+                </Badge>
+              </SimpleTooltip>
+            )}
             {!loading && e.worker && e.status === "active" && (
               <StatusBadge
                 status={e.worker.state}
@@ -261,7 +295,7 @@ export function ExtensionRow({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              {e.settings.length + e.webhooks.length > 0 && (
+              {canSet(e) && (
                 <DropdownMenuItem onSelect={onSettings}>
                   <Settings2 className="size-4" />
                   {t("settings.menu")}
@@ -483,6 +517,8 @@ export const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
     status: "active",
     problem: null,
     installedAt: "",
+    origin: "upload",
+    signedBy: null,
     worker: null,
     dataBytes: null,
     settings: [],

@@ -33,6 +33,8 @@ const uptime: InstalledExtension = {
   status: "active",
   problem: null,
   installedAt: "2026-12-18T10:00:00.000Z",
+  origin: "upload",
+  signedBy: null,
   worker: null,
   dataBytes: null,
   settings: [],
@@ -125,6 +127,54 @@ test("an extension with code on the server shows its state, last error and the w
     text({ kind: "ready", extensions: [uptime] }),
     /Running|Paused/,
   );
+});
+
+test("the hosting profile's extension says it is part of it, and offers only its settings", () => {
+  const html = (over: Partial<InstalledExtension>) =>
+    renderToStaticMarkup(
+      withIntl(
+        createElement(
+          TooltipProvider,
+          null,
+          createElement(ExtensionsView, {
+            list: {
+              kind: "ready",
+              extensions: [
+                {
+                  ...uptime,
+                  name: "Hosting",
+                  verified: true,
+                  origin: "profile",
+                  signedBy: "production",
+                  ...over,
+                },
+              ],
+            },
+            upload: { kind: "idle" },
+            onUpload: noop,
+            onRetry: noop,
+            onUninstall: noop,
+            onSettings: noop,
+            onResume: async () => ({ ok: true as const }),
+            onDismiss: noop,
+          }),
+        ),
+      ),
+    );
+  const plain = html({});
+  assert.match(plain, /Part of this hosting /);
+  assert.doesNotMatch(plain, /Development key|Unverified/);
+  assert.doesNotMatch(plain, /Actions for Hosting/, "no menu, so no Uninstall");
+  assert.doesNotMatch(plain, /Settings/, "nothing to set");
+
+  const lab = html({
+    signedBy: "development",
+    webhooks: [{ id: "billing", label: "Billing", url: "https://acme.com/x" }],
+  });
+  assert.match(lab, /Development key/);
+  assert.match(lab, /Settings/);
+
+  assert.match(html({ origin: "upload", signedBy: null }), /Actions for/);
 });
 
 test("a failed load says so and offers to try again", () => {

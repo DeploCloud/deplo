@@ -555,6 +555,10 @@
     "by": "{version} de {author}",
     "unverified": "Sin verificar",
     "unverifiedHint": "El marketplace no la firmó: se subió a mano.",
+    "profile": "Parte de este {brand} de hosting",
+    "profileHint": "Se actualiza junto con {brand} y no se puede desinstalar.",
+    "developmentKey": "Clave de desarrollo",
+    "developmentKeyHint": "Firmada con la clave de una build de prueba, no de una versión publicada.",
     "incompatible": "Incompatible",
     "incompatibleHint": "Esta versión de {brand} no puede ejecutarla",
     "incompatibleBody": {

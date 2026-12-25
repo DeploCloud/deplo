@@ -1,0 +1,376 @@
+import { test, before, after, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { signPackage } from "@deplocloud/sdk/package";
+import type { PGlite } from "@electric-sql/pglite";
+import { eq, sql } from "drizzle-orm";
+
+import { runWithIdentity } from "../auth/request-context";
+import {
+  extensionSettings,
+  extensionInstallations,
+} from "../db/schema/control-plane/extensions";
+import { activities } from "../db/schema/control-plane/activity";
+import { users } from "../db/schema/control-plane/identity";
+import { instanceSettings } from "../db/schema/control-plane/instance";
+import { __resetTestDb, __setTestDb } from "../db/client";
+import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
+import {
+  installExtension,
+  listExtensions,
+  setExtensionSettings,
+  stageExtensionPackage,
+  uninstallExtension,
+  updateExtension,
+} from "../data/extension-packages";
+import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
+import { UserError } from "../i18n/user-error";
+import { nowIso } from "../ids";
+import { packDepx } from "./depx-test-helpers";
+import { installationDir } from "./files";
+import { reconcileProfileExtension } from "./preinstall";
+import { __setSigningForTest } from "./signing-keys";
+
+const PROFILE = Symbol.for("deplo.instance-profile");
+const profileIs = (p: "hosting" | "standard") => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = p;
+};
+
+const pair = () => {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  return {
+    privateKey,
+    pem: publicKey.export({ type: "spki", format: "pem" }) as string,
+  };
+};
+const production = pair();
+const development = pair();
+
+const table = (columns: Record<string, unknown>) =>
+  JSON.stringify({
+    tables: {
+      customers: {
+        columns: { id: { type: "text" }, ...columns },
+        primaryKey: ["id"],
+      },
+    },
+  });
+const NAME = { name: { type: "text", nullable: true } };
+
+const pkg = (
+  version: string,
+  over: Record<string, unknown> = {},
+  columns: Record<string, unknown> = NAME,
+) =>
+  packDepx(
+    {
+      slug: "hosting",
+      name: "Hosting",
+      version,
+      profile: "hosting",
+      permissions: ["storage.read", "storage.write"],
+      settings: { note: { type: "string", label: "Note" } },
+      ...over,
+    },
+    `export const functions = { version: () => ${JSON.stringify(version)} };\n`,
+    { "db/schema.json": table(columns) },
+  );
+
+let db: TestDb;
+let pg: PGlite;
+let image: string;
+let dataDir: string;
+const quiet = { error: console.error, warn: console.warn };
+let logged: string[];
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await truncateAll(pg);
+  await db.execute(sql`drop schema if exists ext_hosting cascade`);
+  image = mkdtempSync(join(tmpdir(), "deplo-image-"));
+  dataDir = mkdtempSync(join(tmpdir(), "deplo-ext-"));
+  process.env.DEPLO_DATA_DIR = dataDir;
+  await db.insert(instanceSettings).values({
+    id: "default",
+    experimentalFeaturesEnabled: true,
+    updatedAt: nowIso(),
+  });
+  profileIs("hosting");
+  __setSigningForTest({ productionKey: production.pem, devBuild: false });
+  logged = [];
+  console.error = console.warn = (...a: unknown[]) =>
+    void logged.push(a.join(" "));
+});
+
+afterEach(() => {
+  Object.assign(console, quiet);
+  __setSigningForTest();
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
+  rmSync(image, { recursive: true, force: true });
+  rmSync(dataDir, { recursive: true, force: true });
+});
+
+const ship = (zip: Uint8Array, key = production.privateKey) =>
+  writeFileSync(join(image, "hosting.depx"), signPackage(zip, key));
+const boot = () => reconcileProfileExtension(image);
+const rows = () => db.select().from(extensionInstallations);
+const worker = (id: string) =>
+  readFileSync(join(installationDir(id), "worker/index.mjs"), "utf8");
+const said = async () =>
+  (await db.select().from(activities).orderBy(activities.seq)).map((a) => [
+    a.messageKey,
+    a.message,
+  ]);
+const asAdmin = async <T>(fn: () => Promise<T>) => {
+  await seedIdentity(db, {
+    users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
+  });
+  // A hosting Deplo's staff need a second factor.
+  await db.update(users).set({ twoFactorEnabled: true });
+  return runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+};
+const withKey = (key: string) => (e: unknown) =>
+  e instanceof UserError && e.key === key;
+
+test("standard profile: a package in the image installs nothing", async () => {
+  ship(pkg("1.0.0"));
+  profileIs("standard");
+  assert.equal(await boot(), "skipped");
+  assert.deepEqual(await rows(), []);
+  assert.deepEqual(logged, []);
+});
+
+test("with experimental features off nothing is installed", async () => {
+  ship(pkg("1.0.0"));
+  await db.update(instanceSettings).set({ experimentalFeaturesEnabled: false });
+  assert.equal(await boot(), "skipped");
+  assert.deepEqual(await rows(), []);
+});
+
+test("hosting: an image with no package says so once in the log and goes on", async () => {
+  assert.equal(await boot(), "skipped");
+  assert.equal(logged.length, 1);
+  assert.deepEqual(await said(), []);
+});
+
+test("hosting: a missing extension is installed, signed, with no person, and once", async () => {
+  ship(pkg("1.0.0"));
+  assert.equal(await boot(), "installed");
+  const [row] = await rows();
+  assert.deepEqual(
+    [row.slug, row.origin, row.signedBy, row.verified, row.installedBy],
+    ["hosting", "profile", "production", true, null],
+  );
+  assert.match(worker(row.id), /1\.0\.0/);
+  await db.execute(sql`insert into ext_hosting.customers (id) values ('c1')`);
+  assert.equal(await boot(), "current");
+  assert.equal((await rows()).length, 1);
+  assert.deepEqual(
+    (await said()).map(([key]) => key),
+    ["instance.extensionInstalled"],
+  );
+});
+
+test("a higher version updates, keeps storage and settings, and says what it adds", async () => {
+  ship(pkg("1.0.0"));
+  await boot();
+  const [{ id }] = await rows();
+  await db.execute(
+    sql`insert into ext_hosting.customers (id, name) values ('c1', 'Anna')`,
+  );
+  await asAdmin(() => setExtensionSettings(id, [{ name: "note", value: "x" }]));
+  ship(
+    pkg(
+      "1.1.0",
+      { permissions: ["storage.read", "storage.write", "teams.suspend"] },
+      { ...NAME, email: { type: "text", nullable: true } },
+    ),
+  );
+  assert.equal(await boot(), "updated");
+  const [row, ...others] = await rows();
+  assert.equal(others.length, 0);
+  assert.deepEqual([row.id, row.version, row.origin], [id, "1.1.0", "profile"]);
+  assert.match(worker(id), /1\.1\.0/);
+  const kept = await db.execute(
+    sql`select id, name, email from ext_hosting.customers`,
+  );
+  assert.deepEqual(kept.rows, [{ id: "c1", name: "Anna", email: null }]);
+  assert.equal((await db.select().from(extensionSettings)).length, 1);
+  assert.deepEqual((await said()).at(-1), [
+    "instance.extensionUpdatedAdding",
+    "Updated the Hosting extension from 1.0.0 to 1.1.0. It can now also use: teams.suspend",
+  ]);
+});
+
+test("an image with a lower version changes nothing", async () => {
+  ship(pkg("1.1.0"));
+  await boot();
+  ship(pkg("1.0.0"));
+  assert.equal(await boot(), "current");
+  const [row] = await rows();
+  assert.equal(row.version, "1.1.0");
+  assert.match(worker(row.id), /1\.1\.0/);
+});
+
+test("the same version signed for development is replaced by a release", async () => {
+  __setSigningForTest({ productionKey: production.pem, devBuild: true });
+  ship(pkg("1.0.0"), development.privateKey);
+  writeFileSync(join(image, "hosting.dev.pem"), development.pem);
+  assert.equal(await boot(), "installed");
+  assert.equal((await rows())[0].signedBy, "development");
+  assert.equal(await boot(), "current");
+  // The release that follows: it does not trust the development key.
+  __setSigningForTest({ productionKey: production.pem, devBuild: false });
+  assert.equal(await boot(), "failed");
+  assert.equal((await rows())[0].signedBy, "development");
+  ship(pkg("1.0.0"));
+  assert.equal(await boot(), "updated");
+  const [row, ...others] = await rows();
+  assert.equal(others.length, 0);
+  assert.deepEqual([row.version, row.signedBy], ["1.0.0", "production"]);
+});
+
+for (const [why, broken] of [
+  ["a signature by another key", () => ship(pkg("2.0.0"), pair().privateKey)],
+  [
+    "no signature",
+    () => writeFileSync(join(image, "hosting.depx"), pkg("2.0.0")),
+  ],
+  [
+    "a file that is no package",
+    () => writeFileSync(join(image, "hosting.depx"), "not a zip"),
+  ],
+  [
+    "a Deplo it does not fit",
+    () =>
+      ship(
+        pkg("2.0.0", {
+          compat: { apiVersion: "v1", deploMin: "99.0.0", deploMax: null },
+        }),
+      ),
+  ],
+  ["a storage change that drops data", () => ship(pkg("2.0.0", {}, {}))],
+] as const)
+  test(`a package that fails leaves the old version and the panel up: ${why}`, async () => {
+    ship(pkg("1.0.0"));
+    await boot();
+    broken();
+    assert.equal(await boot(), "failed");
+    const [row, ...others] = await rows();
+    assert.equal(others.length, 0);
+    assert.deepEqual([row.version, row.status], ["1.0.0", "active"]);
+    assert.match(worker(row.id), /1\.0\.0/);
+    assert.equal(
+      (await said()).at(-1)?.[0],
+      "instance.extensionNotSetUp",
+      "the Activity says it",
+    );
+  });
+
+test("a first install that fails leaves nothing live, and the next boot tries again", async () => {
+  await db.execute(sql`create schema ext_hosting`);
+  await db.execute(
+    sql`create table ext_hosting.customers (id integer primary key)`,
+  );
+  ship(pkg("1.0.0"));
+  assert.equal(await boot(), "failed");
+  assert.deepEqual(
+    (await rows()).map((r) => r.status),
+    ["removed"],
+  );
+  await db.execute(sql`drop schema ext_hosting cascade`);
+  assert.equal(await boot(), "installed");
+});
+
+test("even a database that does not answer never stops the boot", async () => {
+  __resetTestDb();
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
+  try {
+    assert.equal(await boot(), "failed");
+  } finally {
+    __setTestDb(db);
+  }
+  profileIs("hosting");
+  ship(pkg("1.0.0"));
+  assert.equal(await boot(), "installed", "the next one goes on as usual");
+});
+
+test("missing files on disk are unpacked again, and so is an install cut short", async () => {
+  ship(pkg("1.0.0"));
+  await boot();
+  const [{ id }] = await rows();
+  rmSync(installationDir(id), { recursive: true });
+  await db.execute(sql`drop schema ext_hosting cascade`);
+  assert.equal(await boot(), "updated");
+  assert.match(worker(id), /1\.0\.0/);
+  await db.execute(sql`insert into ext_hosting.customers (id) values ('c1')`);
+  assert.equal(await boot(), "current");
+  assert.deepEqual(
+    (await said()).map(([key]) => key),
+    ["instance.extensionInstalled"],
+    "a repair is not news",
+  );
+});
+
+test("the profile's extension cannot be uninstalled, and its settings stay the admin's", async () => {
+  ship(pkg("1.0.0"));
+  await boot();
+  const [{ id }] = await rows();
+  await asAdmin(async () => {
+    await assert.rejects(
+      uninstallExtension(id, { deleteData: true }),
+      withKey("instance.extensions.profileOwned"),
+    );
+    const [e] = await listExtensions();
+    assert.deepEqual(
+      [e.origin, e.signedBy, e.verified, e.status],
+      ["profile", "production", true, "active"],
+    );
+    const saved = await setExtensionSettings(id, [
+      { name: "note", value: "hi" },
+    ]);
+    assert.equal(saved.settings[0].value, "hi");
+  });
+  assert.match(worker(id), /1\.0\.0/);
+});
+
+test("an uploaded extension installs, updates and uninstalls as before", async () => {
+  ship(pkg("1.0.0"));
+  await boot();
+  await asAdmin(async () => {
+    const stage = async (version: string) => {
+      const r = await stageExtensionPackage(packDepx({ version }));
+      assert.ok(r.ok, r.ok ? "" : r.message);
+      return r.staged;
+    };
+    const one = await installExtension((await stage("1.0.0")).stagedId);
+    assert.deepEqual([one.origin, one.signedBy], ["upload", null]);
+    const next = await stage("1.1.0");
+    const two = await updateExtension(next.stagedId, "1.0.0");
+    assert.deepEqual([two.id, two.version], [one.id, "1.1.0"]);
+    assert.equal(two.origin, "upload");
+    await uninstallExtension(one.id);
+    assert.deepEqual(
+      (await listExtensions()).map((e) => e.slug),
+      ["hosting"],
+    );
+  });
+  const [row] = await db
+    .select()
+    .from(extensionInstallations)
+    .where(eq(extensionInstallations.slug, "uptime"));
+  assert.deepEqual([row.status, row.installedBy], ["removed", USER_1]);
+});

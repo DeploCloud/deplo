@@ -10,12 +10,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 
-import {
-  compareSemver,
-  type DbSchema,
-  type Manifest,
-  parseDbSchema,
-} from "@deplocloud/sdk/manifest";
+import { compareSemver, type Manifest } from "@deplocloud/sdk/manifest";
 import {
   checkPackage,
   type CheckName,
@@ -31,18 +26,11 @@ import {
 import { compatProblem, type CompatProblem } from "../extensions/compat";
 import {
   PACKAGE_FILE,
-  extensionsDir,
   installationDir,
   stagedDir,
   stagedRoot,
-  unpackInto,
 } from "../extensions/files";
-import {
-  type Decision,
-  executeOwn,
-  judgeStorageDrop,
-  judgeStorageSchema,
-} from "../extensions/judge";
+import { executeOwn, judgeStorageDrop } from "../extensions/judge";
 import {
   extensionMessages,
   localizeDiff,
@@ -55,8 +43,8 @@ import {
   type ManifestDiff,
   type StagedUserPermission,
 } from "../extensions/manifest-diff";
+import type { Signer } from "../extensions/signing-keys";
 import { webhookPath } from "../extensions/webhooks";
-import { waitForRuns } from "../extensions/worker-run";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
 import { currentLocale } from "../i18n/request-locale";
@@ -66,12 +54,16 @@ import { isInstanceAdmin, requireInstanceAdmin } from "../membership";
 import { DEPLO_VERSION } from "../version";
 import { recordActivity } from "./activity";
 import {
+  declaredTables,
+  installChecked,
+  storageRefused,
+  updateChecked,
+} from "./extension-install";
+import {
   listConfigurableInstallations,
   listInstallations,
-  lockInstallation,
-  registerInstallation,
+  liveInstallation,
   removeInstallation,
-  switchInstallationVersion,
   type ExtensionInstallation,
 } from "./extension-installations";
 import {
@@ -87,18 +79,9 @@ import {
   type SettingChange,
 } from "./extension-settings";
 import { instancePublicBaseUrl } from "./instance-settings/settings-store";
-import {
-  grantExtensionDefaults,
-  revokeExtensionPermissions,
-  updateExtensionGrants,
-} from "./roles/extension-grants";
+import { revokeExtensionPermissions } from "./roles/extension-grants";
 import { deleteKeptData, keptData } from "./extension-storage/removed";
-import {
-  applyStorage,
-  storageChanges,
-  storageDiff,
-  storageSchema,
-} from "./extension-storage/schema";
+import { storageDiff, storageSchema } from "./extension-storage/schema";
 
 export const STAGED_TTL_MS = 60 * 60_000;
 
@@ -140,6 +123,9 @@ export interface InstalledExtension extends ExtensionSummary {
   // Why this Deplo cannot run it; null while it can.
   problem: CompatProblem | null;
   installedAt: string;
+  // `profile`: it came inside Deplo, which updates it and never lets it go.
+  origin: "upload" | "profile";
+  signedBy: Signer | null;
   // Null for an extension with no worker: nothing of it runs on the server.
   worker: WorkerHealth | null;
   // What its `ext_<slug>` schema takes; null when it keeps no data and no setting.
@@ -172,77 +158,12 @@ const summaryOf = (m: Manifest, verified: boolean): ExtensionSummary => ({
 const check = (zip: Uint8Array): CheckResult =>
   checkPackage(zip, { deploVersion: DEPLO_VERSION });
 
-// checkPackage already refused a db/schema.json that does not parse.
-function declaredTables(
-  contents: ReadonlyMap<string, Uint8Array>,
-): DbSchema | null {
-  const raw = contents.get("db/schema.json");
-  if (!raw) return null;
-  const parsed = parseDbSchema(JSON.parse(new TextDecoder().decode(raw)));
-  if (!parsed.ok) throw new Error(parsed.errors.join("; "));
-  return parsed.schema;
-}
-
-const usesStorage = (m: Manifest, declared: DbSchema | null) =>
-  declared !== null ||
-  m.permissions.some((p) => p === "storage.read" || p === "storage.write");
-
-const storageRefused = (
-  m: Manifest,
-  changes: string[],
-  update = false,
-): UserError =>
-  userError(
-    update
-      ? "instance.extensions.updateStorageChanged"
-      : "instance.extensions.storageChanged",
-    { name: m.name, version: m.version, changes: changes.join("; ") },
-  );
-
-const updatedMeanwhile = (m: Manifest, installed: string): UserError =>
-  userError("instance.extensions.updatedMeanwhile", {
-    name: m.name,
-    version: installed,
-  });
-
 const notNewer = (m: Manifest, installed: string): UserError =>
   userError("instance.extensions.notNewer", {
     name: m.name,
     version: m.version,
     installed,
   });
-
-// The Judge logs the DDL before it runs, and refuses it when it would drop or change kept data.
-async function judgeDdl(
-  installationId: string,
-  m: Manifest,
-  schema: string,
-  declared: DbSchema | null,
-  mainAction: "install" | "update" = "install",
-): Promise<Decision> {
-  let changes: string[] = [];
-  try {
-    return await judgeStorageSchema(
-      installationId,
-      schema,
-      async () => {
-        changes = await storageChanges(getDb(), schema, declared);
-        return changes.length
-          ? {
-              code: "CONFLICT",
-              reason: `kept data would change: ${changes.join("; ")}`,
-              message: "The data kept from an earlier install would change.",
-            }
-          : null;
-      },
-      mainAction,
-    );
-  } catch (e) {
-    throw changes.length
-      ? storageRefused(m, changes, mainAction === "update")
-      : e;
-  }
-}
 
 // Uploads never carry instance actions: neither a package that asks for a profile, signed or not, nor one over the profile's own extension.
 const uploadProblem = (
@@ -256,10 +177,6 @@ const uploadProblem = (
           name: (live.manifest as Manifest).name,
         })
       : null;
-
-async function liveWithSlug(slug: string) {
-  return (await listInstallations()).find((r) => r.slug === slug);
-}
 
 const expired = (mtimeMs: number) => Date.now() - mtimeMs > STAGED_TTL_MS;
 
@@ -286,7 +203,7 @@ export async function stageExtensionPackage(
   if (!checked.ok)
     return { ok: false, check: checked.check, message: checked.message };
   const m = checked.manifest;
-  const live = await liveWithSlug(m.slug);
+  const live = await liveInstallation(m.slug);
   const problem = uploadProblem(m, live);
   if (problem)
     return { ok: false, check: "manifest", message: problem.localized };
@@ -359,6 +276,8 @@ function installedOf(
     status: row.status as InstalledExtension["status"],
     problem: row.status === "incompatible" ? compatProblem(m) : null,
     installedAt: row.installedAt,
+    origin: row.origin as InstalledExtension["origin"],
+    signedBy: row.signedBy as Signer | null,
     worker: m.worker ? (health ?? null) : null,
     dataBytes,
     settings,
@@ -409,62 +328,34 @@ async function readStaged(stagedId: string): Promise<Uint8Array> {
   return new Uint8Array(await readFile(join(dir, PACKAGE_FILE)));
 }
 
+const UPLOAD = { origin: "upload", signedBy: null } as const;
+
+const personName = async () => (await getCurrentUser())?.name ?? "";
+
+const dropStaged = (stagedId: string) =>
+  rm(stagedDir(stagedId)!, { recursive: true, force: true }).catch(() => {});
+
 /** Installs a staged package, checked again from disk: nothing the browser said about it is trusted. */
 export async function installExtension(
   stagedId: string,
   settings: readonly SettingChange[] = [],
 ): Promise<InstalledExtension> {
-  await requireExtensions();
+  const { userId } = await requireExtensions();
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
   const problem = uploadProblem(
     checked.manifest,
-    await liveWithSlug(checked.manifest.slug),
+    await liveInstallation(checked.manifest.slug),
   );
   if (problem) throw problem;
   const changes = await checkSettingChanges(checked.manifest, settings);
-  const row = await registerInstallation({
-    manifest: checked.manifest,
-    verified: checked.verified,
+  const row = await installChecked(zip, checked, changes, {
+    ...UPLOAD,
+    userId,
+    actor: await personName(),
   });
-  const m = checked.manifest;
-  const declared = declaredTables(checked.contents);
-  try {
-    await mkdir(extensionsDir(), { recursive: true });
-    await unpackInto(installationDir(row.id), zip, checked.contents);
-    const schema = storageSchema(m.slug);
-    const decision = usesStorage(m, declared)
-      ? await judgeDdl(row.id, m, schema, declared)
-      : null;
-    const judged = await judgeSettings(row.id, changes);
-    await getDb().transaction(async (tx) => {
-      const changes = decision
-        ? await executeOwn(decision, (slug) =>
-            applyStorage(tx, storageSchema(slug), declared),
-          )
-        : await storageChanges(tx, schema, declared);
-      if (changes.length) throw storageRefused(m, changes);
-      await grantExtensionDefaults(tx, m);
-      await writeSettings(tx, judged);
-    });
-  } catch (e) {
-    await removeInstallation(row.id).catch(() => {});
-    await rm(installationDir(row.id), { recursive: true, force: true });
-    throw e;
-  }
-  await rm(stagedDir(stagedId)!, { recursive: true, force: true }).catch(
-    () => {},
-  );
-  const user = await getCurrentUser();
-  await recordActivity(
-    "instance",
-    activityText("instance.extensionInstalled", {
-      name: checked.manifest.name,
-      version: checked.manifest.version,
-    }),
-    user?.name ?? "",
-  );
+  await dropStaged(stagedId);
   return (await withHealth([row]))[0];
 }
 
@@ -473,57 +364,27 @@ export async function updateExtension(
   stagedId: string,
   fromVersion: string,
 ): Promise<InstalledExtension> {
-  await requireExtensions();
+  const { userId } = await requireExtensions();
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
   const m = checked.manifest;
-  const live = await liveWithSlug(m.slug);
+  const live = await liveInstallation(m.slug);
   const problem = uploadProblem(m, live);
   if (problem) throw problem;
   if (!live) throw userError("instance.extensions.notFound");
-  if (live.version !== fromVersion) throw updatedMeanwhile(m, live.version);
-  if (compareSemver(m.version, live.version) <= 0)
+  if (
+    live.version === fromVersion &&
+    compareSemver(m.version, fromVersion) <= 0
+  )
     throw notNewer(m, live.version);
-  const declared = declaredTables(checked.contents);
-  const schema = storageSchema(m.slug);
-  const decision = usesStorage(m, declared)
-    ? await judgeDdl(live.id, m, schema, declared, "update")
-    : null;
-  await getDb().transaction(async (tx) => {
-    const locked = await lockInstallation(tx, live.id);
-    if (!locked) throw userError("instance.extensions.notFound");
-    if (locked.version !== fromVersion)
-      throw updatedMeanwhile(m, locked.version);
-    // Code and manifest switch together: runs still going finish on the old version.
-    await waitForRuns(tx, live.id, live.manifest as Manifest);
-    const changes = decision
-      ? await executeOwn(decision, (slug) =>
-          applyStorage(tx, storageSchema(slug), declared),
-        )
-      : await storageChanges(tx, schema, declared);
-    if (changes.length) throw storageRefused(m, changes, true);
-    await switchInstallationVersion(tx, live, m, checked.verified);
-    await updateExtensionGrants(tx, live.manifest as Manifest, m);
-    // Last, so a failed write rolls the rest back; the worker reads these files on its next run.
-    await mkdir(extensionsDir(), { recursive: true });
-    await unpackInto(installationDir(live.id), zip, checked.contents);
+  const row = await updateChecked(zip, checked, fromVersion, {
+    ...UPLOAD,
+    userId,
+    actor: await personName(),
   });
-  await rm(stagedDir(stagedId)!, { recursive: true, force: true }).catch(
-    () => {},
-  );
-  const user = await getCurrentUser();
-  await recordActivity(
-    "instance",
-    activityText("instance.extensionUpdated", {
-      name: m.name,
-      from: live.version,
-      version: m.version,
-    }),
-    user?.name ?? "",
-  );
-  const [fresh] = (await listInstallations()).filter((r) => r.id === live.id);
-  return (await withHealth([fresh]))[0];
+  await dropStaged(stagedId);
+  return (await withHealth([row]))[0];
 }
 
 /** Every installed extension, newest first. */
@@ -614,6 +475,10 @@ export async function uninstallExtension(
   await requireExtensions();
   const row = (await listInstallations()).find((r) => r.id === id);
   if (!row) throw userError("instance.extensions.notFound");
+  if (row.origin === "profile")
+    throw userError("instance.extensions.profileOwned", {
+      name: (row.manifest as Manifest).name,
+    });
   const schema = storageSchema(row.slug);
   // Judged while the installation is active: no log row, no uninstall and no drop.
   const drop =

@@ -28,12 +28,14 @@ export const EXPERIMENTAL_FEATURES: readonly ExperimentalFeatureDef[] = [
     offConsequence: "Extensions can no longer be uploaded or installed.",
     // Locked on while one is installed: with the switch off, nothing could uninstall it.
     usage: async () => {
-      const n = (await listInstallations()).length;
+      const all = await listInstallations();
+      const n = all.length;
       if (n === 0) return { usage: null, lockedOn: null };
       return {
         usage: n === 1 ? "1 extension" : `${n} extensions`,
-        lockedOn:
-          "Uninstall every extension first: an installed extension needs experimental features on.",
+        lockedOn: all.some((e) => e.origin === "profile")
+          ? "The hosting extension is part of this instance and needs experimental features on."
+          : "Uninstall every extension first: an installed extension needs experimental features on.",
       };
     },
   },

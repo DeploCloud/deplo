@@ -101,7 +101,7 @@ function upload(bytes: Uint8Array, userId = USER_1) {
   );
 }
 
-async function staged(bytes = good): Promise<StagedPackage> {
+async function staged(bytes: Uint8Array = good): Promise<StagedPackage> {
   const res = await upload(bytes);
   assert.equal(res.status, 200, await res.clone().text());
   return res.json();
@@ -116,6 +116,14 @@ test("only an instance admin uploads a package", async () => {
   const res = await upload(good, MEMBER);
   assert.equal(res.status, 403);
   assert.deepEqual(stagedDirs(), []);
+  const { stagedId } = await staged();
+  await assert.rejects(
+    runWithIdentity({ userId: MEMBER, teamId: TEAM_A }, () =>
+      installExtension(stagedId),
+    ),
+    (e: unknown) =>
+      e instanceof UserError && e.key === "access.instanceAdminOnly",
+  );
 });
 
 test("with experimental features off the upload is refused", async () => {

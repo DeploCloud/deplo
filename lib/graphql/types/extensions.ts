@@ -28,6 +28,18 @@ const ExtensionNeedsEnum = builder.enumType("ExtensionNeeds", {
   values: ["min", "max", "api"] as const,
 });
 
+const ExtensionOriginEnum = builder.enumType("ExtensionOrigin", {
+  description:
+    "`profile`: it is part of a hosting instance, which installs and updates it and never uninstalls it.",
+  values: ["upload", "profile"] as const,
+});
+
+const ExtensionSignerEnum = builder.enumType("ExtensionSigner", {
+  description:
+    "`development`: signed for a test build only, which is the only build that trusts it.",
+  values: ["production", "development"] as const,
+});
+
 const ExtensionProblemRef = builder
   .objectRef<CompatProblem>("ExtensionProblem")
   .implement({
@@ -160,6 +172,14 @@ const ExtensionRef = builder
         resolve: (e) => e.problem,
       }),
       installedAt: t.exposeString("installedAt"),
+      origin: t.field({ type: ExtensionOriginEnum, resolve: (e) => e.origin }),
+      signedBy: t.field({
+        type: ExtensionSignerEnum,
+        nullable: true,
+        description:
+          "The key that signed the extension of a hosting instance. Null for an upload.",
+        resolve: (e) => e.signedBy,
+      }),
       worker: t.field({
         type: ExtensionWorkerRef,
         nullable: true,

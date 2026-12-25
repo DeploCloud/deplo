@@ -15,6 +15,8 @@
     "extensionCompatible": "Erweiterung {name} wieder gestartet: {brand} {version} kann sie ausführen",
     "extensionDataDeleted": "Daten der Erweiterung {name} gelöscht",
     "extensionUpdated": "Hat die Erweiterung {name} von {from} auf {version} aktualisiert",
+    "extensionUpdatedAdding": "Hat die Erweiterung {name} von {from} auf {version} aktualisiert. Sie kann jetzt auch nutzen: {permissions}",
+    "extensionNotSetUp": "Die in {brand} enthaltene Hosting-Erweiterung konnte nicht eingerichtet werden: {error}",
     "extensionSettingsChanged": "Einstellungen der Erweiterung {name} geändert",
     "networkLogDays": "Netzwerk-Logs eingestellt: Verbindungen für {connections, plural, one {# Tag} other {# Tage}} und Besuche für {access, plural, one {# Tag} other {# Tage}}",
     "userChanged": "Kontodaten von @{user} geändert",

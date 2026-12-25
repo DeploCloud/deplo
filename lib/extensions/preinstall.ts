@@ -1,0 +1,85 @@
+import "server-only";
+
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { compareSemver } from "@deplocloud/sdk/manifest";
+
+import { PRODUCT } from "../branding/current";
+import { recordActivity } from "../data/activity";
+import { experimentalFeaturesOn } from "../data/experimental-features/settings";
+import { installChecked, updateChecked } from "../data/extension-install";
+import { liveInstallation } from "../data/extension-installations";
+import { isHostingProfile } from "../data/hosting/profile";
+import { activityText } from "../i18n/activity-text";
+import { UserError } from "../i18n/user-error";
+import { installationFilesPresent } from "./files";
+import { checkProfilePackage, trustedSigner } from "./signing-keys";
+
+type Outcome = "skipped" | "current" | "installed" | "updated" | "failed";
+
+const readIfThere = (path: string): Promise<Buffer | null> =>
+  readFile(path).catch((e: NodeJS.ErrnoException) => {
+    if (e.code === "ENOENT") return null;
+    throw e;
+  });
+
+/** At every start of a hosting Deplo: installs the extension its image carries, or brings it up to that version. Never throws. */
+export async function reconcileProfileExtension(
+  dir = join(process.cwd(), "extensions"),
+): Promise<Outcome> {
+  try {
+    return await reconcile(dir);
+  } catch (e) {
+    console.error("[deplo] the hosting extension could not be set up:", e);
+    await recordActivity(
+      "instance",
+      activityText("instance.extensionNotSetUp", {
+        error:
+          e instanceof UserError
+            ? e
+            : e instanceof Error
+              ? e.message
+              : String(e),
+      }),
+      PRODUCT,
+    ).catch(() => {});
+    return "failed";
+  }
+}
+
+async function reconcile(dir: string): Promise<Outcome> {
+  if (!(await isHostingProfile()) || !(await experimentalFeaturesOn()))
+    return "skipped";
+  const zip = await readIfThere(join(dir, "hosting.depx"));
+  if (!zip) {
+    console.warn("[deplo] this build carries no hosting extension");
+    return "skipped";
+  }
+  const devKey = await readIfThere(join(dir, "hosting.dev.pem"));
+  const read = checkProfilePackage(zip, devKey?.toString() ?? null);
+  if ("error" in read) throw new Error(read.error);
+  const { checked, signedBy } = read;
+  const by = {
+    origin: "profile",
+    signedBy,
+    userId: null,
+    actor: PRODUCT,
+  } as const;
+  const { slug, version } = checked.manifest;
+  const live = await liveInstallation(slug);
+  if (!live) {
+    await installChecked(zip, checked, [], by);
+    return "installed";
+  }
+  const newer = compareSemver(version, live.version);
+  if (newer < 0) return "current";
+  if (
+    newer === 0 &&
+    trustedSigner(live.signedBy) &&
+    (await installationFilesPresent(live.id))
+  )
+    return "current";
+  await updateChecked(zip, checked, live.version, by);
+  return "updated";
+}

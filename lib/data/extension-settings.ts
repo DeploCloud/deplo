@@ -86,7 +86,7 @@ export async function extensionSettingsOf(
   );
 }
 
-interface CheckedChange {
+export interface CheckedChange {
   name: string;
   type: SettingType;
   value: string;

@@ -3159,12 +3159,18 @@ type Extension {
   id: ID!
   installedAt: String
   name: String
+  origin: ExtensionOrigin
 
   """
   Why it is `incompatible`. Null while it is `active`; updating it or Deplo brings it back.
   """
   problem: ExtensionProblem
   settings: [ExtensionSetting!]
+
+  """
+  The key that signed the extension of a hosting instance. Null for an upload.
+  """
+  signedBy: ExtensionSigner
   slug: String
   status: ExtensionStatus
 
@@ -3189,6 +3195,14 @@ enum ExtensionNeeds {
   api
   max
   min
+}
+
+"""
+`profile`: it is part of a hosting instance, which installs and updates it and never uninstalls it.
+"""
+enum ExtensionOrigin {
+  profile
+  upload
 }
 
 """Why a Deplo version cannot run an extension."""
@@ -3233,6 +3247,14 @@ enum ExtensionSettingType {
   secret
   string
   url
+}
+
+"""
+`development`: signed for a test build only, which is the only build that trusts it.
+"""
+enum ExtensionSigner {
+  development
+  production
 }
 
 """`incompatible`: this Deplo version cannot run it."""

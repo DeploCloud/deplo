@@ -7,6 +7,7 @@ import {
   extensionBadges,
   extensionInstallations,
 } from "../db/schema/control-plane/extensions";
+import type { Signer } from "../extensions/signing-keys";
 import { newId, nowIso } from "../ids";
 import { userError } from "../i18n/user-error";
 import { requireInstanceAdmin } from "../membership";
@@ -38,12 +39,17 @@ function manifestHead(manifest: unknown): {
   return { slug: m.slug, version: m.version, name };
 }
 
-/** Records an installed extension; a slug already installed and not removed is refused. */
-export async function registerInstallation(input: {
+interface InstallationVersion {
   manifest: unknown;
   verified: boolean;
-}): Promise<ExtensionInstallation> {
-  const { userId } = await requireInstanceAdmin();
+  origin: "upload" | "profile";
+  signedBy: Signer | null;
+}
+
+/** Records an installed extension, once the caller checked the instance admin; a slug already installed and not removed is refused. */
+export async function registerInstallation(
+  input: InstallationVersion & { userId: string | null },
+): Promise<ExtensionInstallation> {
   const { slug, version, name } = manifestHead(input.manifest);
   return getDb().transaction(async (tx) => {
     const [live] = await tx
@@ -65,7 +71,9 @@ export async function registerInstallation(input: {
         version,
         manifest: input.manifest,
         verified: input.verified,
-        installedBy: userId,
+        origin: input.origin,
+        signedBy: input.signedBy,
+        installedBy: input.userId,
         installedAt: nowIso(),
       })
       .returning();
@@ -77,18 +85,19 @@ export async function registerInstallation(input: {
 export async function switchInstallationVersion(
   tx: DbTx,
   from: Pick<ExtensionInstallation, "id" | "version" | "origin">,
-  manifest: unknown,
-  verified: boolean,
-): Promise<void> {
+  { manifest, verified, origin, signedBy }: InstallationVersion,
+): Promise<ExtensionInstallation> {
   const { version } = manifestHead(manifest);
   const now = nowIso();
-  const done = await tx
+  const [row] = await tx
     .update(extensionInstallations)
     // A new version starts with a closed breaker: the old code's failures no longer count.
     .set({
       version,
       manifest,
       verified,
+      origin,
+      signedBy,
       // Checked against this Deplo before it got here.
       status: "active",
       pausedUntil: null,
@@ -104,8 +113,25 @@ export async function switchInstallationVersion(
         ne(extensionInstallations.status, "removed"),
       ),
     )
-    .returning({ id: extensionInstallations.id });
-  if (done.length === 0) throw userError("instance.extensions.notFound");
+    .returning();
+  if (!row) throw userError("instance.extensions.notFound");
+  return row;
+}
+
+/** The installation a slug has right now, for a caller that checked who asks. */
+export async function liveInstallation(
+  slug: string,
+): Promise<ExtensionInstallation | undefined> {
+  const [row] = await getDb()
+    .select()
+    .from(extensionInstallations)
+    .where(
+      and(
+        eq(extensionInstallations.slug, slug),
+        ne(extensionInstallations.status, "removed"),
+      ),
+    );
+  return row;
 }
 
 /** Locks a live installation until the transaction ends: its runs wait to start, and read the version it leaves. */
@@ -159,6 +185,11 @@ export async function listConfigurableInstallations(): Promise<
 /** Marks an installation removed; the row stays for the decision log. */
 export async function removeInstallation(id: string): Promise<void> {
   await requireInstanceAdmin();
+  await markInstallationRemoved(id);
+}
+
+/** The same with nobody asking: an install that failed takes its own row back out. */
+export async function markInstallationRemoved(id: string): Promise<void> {
   const done = await getDb()
     .update(extensionInstallations)
     .set({ status: "removed", removedAt: nowIso() })

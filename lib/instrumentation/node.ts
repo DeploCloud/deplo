@@ -267,6 +267,14 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] extensions could not be checked at boot:", e);
   }
+  if (!frozenAtBoot)
+    try {
+      const { reconcileProfileExtension } =
+        await import("@/lib/extensions/preinstall");
+      await reconcileProfileExtension();
+    } catch (e) {
+      console.error("[deplo] the hosting extension could not be set up:", e);
+    }
   try {
     const { startExtensionScheduler } =
       await import("@/lib/extensions/schedules");

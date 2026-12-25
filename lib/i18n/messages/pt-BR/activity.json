@@ -15,6 +15,8 @@
     "extensionCompatible": "A extensão {name} voltou a funcionar: o {brand} {version} consegue executá-la",
     "extensionDataDeleted": "Os dados da extensão {name} foram excluídos",
     "extensionUpdated": "Atualizou a extensão {name} da {from} para a {version}",
+    "extensionUpdatedAdding": "Atualizou a extensão {name} da {from} para a {version}. Agora ela também pode usar: {permissions}",
+    "extensionNotSetUp": "Não foi possível configurar a extensão de hospedagem que vem com o {brand}: {error}",
     "extensionSettingsChanged": "As configurações da extensão {name} foram alteradas",
     "networkLogDays": "Logs de rede ajustados: conexões por {connections, plural, one {# dia} other {# dias}} e visitas por {access, plural, one {# dia} other {# dias}}",
     "userChanged": "Dados da conta de @{user} alterados",

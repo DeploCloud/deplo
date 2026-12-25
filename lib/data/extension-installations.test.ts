@@ -42,12 +42,13 @@ beforeEach(async () => {
 const asAdmin = <T>(fn: () => Promise<T>) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 const uptime = { slug: "uptime", version: "1.0.0", permissions: [] };
+const BY = { origin: "upload", signedBy: null, userId: USER_1 } as const;
 const withKey = (key: string) => (err: unknown) =>
   err instanceof UserError && err.key === key;
 
 test("an installation keeps its manifest and who installed it", async () => {
   const row = await asAdmin(() =>
-    registerInstallation({ manifest: uptime, verified: false }),
+    registerInstallation({ manifest: uptime, verified: false, ...BY }),
   );
   assert.equal(row.slug, "uptime");
   assert.equal(row.version, "1.0.0");
@@ -62,10 +63,12 @@ test("an installation keeps its manifest and who installed it", async () => {
 
 test("a live slug is refused; once removed, a reinstall is a new row", async () => {
   const first = await asAdmin(() =>
-    registerInstallation({ manifest: uptime, verified: true }),
+    registerInstallation({ manifest: uptime, verified: true, ...BY }),
   );
   await assert.rejects(
-    asAdmin(() => registerInstallation({ manifest: uptime, verified: true })),
+    asAdmin(() =>
+      registerInstallation({ manifest: uptime, verified: true, ...BY }),
+    ),
     withKey("instance.extensions.installed"),
   );
   await asAdmin(() => removeInstallation(first.id));
@@ -73,6 +76,7 @@ test("a live slug is refused; once removed, a reinstall is a new row", async () 
     registerInstallation({
       manifest: { ...uptime, version: "1.1.0" },
       verified: true,
+      ...BY,
     }),
   );
   assert.notEqual(second.id, first.id);
@@ -99,7 +103,7 @@ test("a manifest without a usable slug or version is refused", async () => {
     [{ slug: "uptime", version: "latest" }, "instance.extensions.version"],
   ] as const)
     await assert.rejects(
-      asAdmin(() => registerInstallation({ manifest, verified: false })),
+      asAdmin(() => registerInstallation({ manifest, verified: false, ...BY })),
       withKey(key),
     );
   assert.equal(
@@ -111,10 +115,6 @@ test("a manifest without a usable slug or version is refused", async () => {
 test("only an instance admin, never a team owner or an extension, touches the registry", async () => {
   const deny = withKey("access.instanceAdminOnly");
   await runWithIdentity({ userId: MEMBER, teamId: TEAM_A }, async () => {
-    await assert.rejects(
-      registerInstallation({ manifest: uptime, verified: true }),
-      deny,
-    );
     await assert.rejects(listInstallations(), deny);
   });
   const extension = {
@@ -126,10 +126,6 @@ test("only an instance admin, never a team owner or an extension, touches the re
   await runWithIdentity(
     { userId: USER_1, teamId: TEAM_A, extension },
     async () => {
-      await assert.rejects(
-        registerInstallation({ manifest: uptime, verified: true }),
-        deny,
-      );
       await assert.rejects(removeInstallation("ext_uptime"), deny);
     },
   );

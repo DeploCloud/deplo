@@ -15,6 +15,8 @@
     "extensionCompatible": "Started the {name} extension again: {brand} {version} can run it",
     "extensionDataDeleted": "Deleted the data of the {name} extension",
     "extensionUpdated": "Updated the {name} extension from {from} to {version}",
+    "extensionUpdatedAdding": "Updated the {name} extension from {from} to {version}. It can now also use: {permissions}",
+    "extensionNotSetUp": "The hosting extension that comes with {brand} could not be set up: {error}",
     "extensionSettingsChanged": "Changed the settings of the {name} extension",
     "networkLogDays": "Set network logs to keep connections for {connections, plural, one {# day} other {# days}} and visits for {access, plural, one {# day} other {# days}}",
     "userChanged": "Changed the account details of @{user}",
