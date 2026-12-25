@@ -82,17 +82,17 @@ async function step(run: Run): Promise<Next> {
 /** What a step costs at most, give or take: a run has 100 calls, and whoever starts it needs some. */
 const CALLS_EACH = 6;
 
-/** Works on one service while there is time, and calls. */
+/** Works on one service while there is time, and calls; null when it did not even read it. */
 export async function work(
-  service: ServiceRow,
+  service: Pick<ServiceRow, "integration_id" | "order_id" | "job">,
   budget: Budget,
   calls = 72,
-): Promise<{ service: ServiceRow; spent: number }> {
-  if (!service.job || !budget.has(SLOW)) return { service, spent: 0 };
+): Promise<{ service: ServiceRow | null; spent: number }> {
+  if (!service.job || !budget.has(SLOW)) return { service: null, spent: 0 };
   const key = keyOf(service);
   const token = await claim("services", key);
   const row = await one("services", key);
-  if (!token || !row) return { service: row ?? service, spent: 2 };
+  if (!token || !row) return { service: row, spent: 2 };
   const customer = await one("customers", { id: row.customer_id });
   if (!customer) throw new Error("A service without its customer.");
   const run = new Run(row, customer, token);
@@ -121,9 +121,11 @@ export async function work(
 
 /** As many steps of its job as fit in the time left; safe to call at any time. */
 export const advance = async (
-  service: ServiceRow,
+  service: Parameters<typeof work>[0],
   budget: Budget,
-): Promise<ServiceRow> => (await work(service, budget)).service;
+): Promise<ServiceRow> =>
+  (await work(service, budget)).service ??
+  (await one("services", keyOf(service)))!;
 
 /** The App of a service changed: its job goes on at the next run. */
 export async function wake(appId: string): Promise<void> {

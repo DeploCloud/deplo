@@ -398,14 +398,22 @@ test("a body that does not hold says which field", async () => {
   assert.deepEqual(await rows(host, "customers"), []);
 });
 
-test("an order takes at most 40 calls with ten servers", async () => {
+test("an order takes 38 calls, and one more for each server that has no address", async () => {
   const host = await selling();
   host.deplo.servers = Array.from({ length: 10 }, (_, i) => ({
     ...host.deplo.servers[0],
     serverId: `srv_${i + 1}`,
   }));
   await order(host);
-  assert.ok(host.calls.length <= 40, `${host.calls.length} calls`);
+  assert.equal(host.calls.length, 38);
+  // The first order took room on srv_1, so it is the last one tried.
+  host.deplo.pool = [
+    { serverId: "srv_1", address: "203.0.113.10", kind: "shared" },
+  ];
+  const customer = { id: "56", name: "Anna", email: "anna@example.com" };
+  const last = await order(host, { order_id: "1043", customer });
+  assert.equal(last.status, 202);
+  assert.equal(host.calls.length, 38 + 9);
 });
 
 test("a Managed that is ready at once answers 200", async () => {

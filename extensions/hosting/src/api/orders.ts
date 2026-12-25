@@ -120,9 +120,9 @@ async function place(
     if (!customer && !(await addCustomer(customer_id))) continue;
     const { maxWaitMinutes } = await settings();
     const now = Date.now();
+    const key = { integration_id, order_id };
     const placed = await insert("services", {
-      integration_id,
-      order_id,
+      ...key,
       id: randomId("svc"),
       customer_id,
       request_hash,
@@ -143,8 +143,7 @@ async function place(
       created_at: new Date(now).toISOString(),
     });
     if (!placed) continue;
-    const service = await one("services", { integration_id, order_id });
-    return ok(await advance(service!, budget));
+    return ok(await advance({ ...key, job: "create" }, budget));
   }
   return refuse(
     "unavailable",

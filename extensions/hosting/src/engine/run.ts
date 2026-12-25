@@ -26,7 +26,10 @@ export const NEXT_MINUTE = 60_000;
 export const SLOW = 6_000;
 
 export const at = (ms = 0) => new Date(Date.now() + ms).toISOString();
-export const keyOf = ({ integration_id, order_id }: ServiceRow) => ({
+export const keyOf = ({
+  integration_id,
+  order_id,
+}: Pick<ServiceRow, "integration_id" | "order_id">) => ({
   integration_id,
   order_id,
 });
@@ -111,6 +114,8 @@ export const dataOf = (s: Pick<ServiceRow, "job_json">): JobData =>
 export class Run {
   readonly data: JobData;
   user?: InstanceUser | null;
+  /** This very run made the App: Deplo has nothing about it that we do not know. */
+  isNew = false;
   private waiting: Partial<ServiceRow> = {};
 
   constructor(

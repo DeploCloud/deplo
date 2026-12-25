@@ -43,7 +43,7 @@ async function begin(
   }
   if (error) return { ok: false, error };
   const asked = row.job;
-  const { service: now } = await work(row, budget);
+  const now = (await work(row, budget)).service ?? row;
   // Deplo's own no is already undone: whoever asked hears it now.
   if (asked && !now.job && now.error_code)
     return {

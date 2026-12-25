@@ -284,6 +284,7 @@ async function app(run: Run): Promise<Next> {
     serverId: s.server_id!,
     inputs: JSON.parse(s.inputs_json),
   });
+  run.isNew = true;
   await run.save({ app_id: made.id, app_name: made.name, url: made.url });
   return "limits";
 }
@@ -335,11 +336,12 @@ async function domain(run: Run): Promise<Next> {
 async function deploy(run: Run): Promise<Next> {
   const { service: s, data } = run;
   if (data.deployment) return "wait";
-  // The App is new: a deployment it has is the one of a lost answer.
-  const { latestDeployment } = await act("apps.read", { appId: s.app_id! });
+  // A deployment it has already is the one of a lost answer.
+  const last = run.isNew
+    ? null
+    : (await act("apps.read", { appId: s.app_id! })).latestDeployment;
   data.deployment =
-    latestDeployment?.id ??
-    (await act("apps.deploy", { appId: s.app_id! })).deploymentId;
+    last?.id ?? (await act("apps.deploy", { appId: s.app_id! })).deploymentId;
   // It takes minutes: there is nothing to look at yet.
   run.set({ step: "wait" });
   return SOON;
