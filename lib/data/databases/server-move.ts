@@ -267,8 +267,8 @@ async function applyDatabasePlacement(
       await writeRow();
     }
     publishDatabaseChanged(id);
-  });
-  await stopIfSuspended(teamId, { kind: "database", id });
+    // A move that failed may just have started the old copy again.
+  }).finally(() => stopIfSuspended(teamId, { kind: "database", id }));
   if (moveWarning) console.warn(`[databases] ${moveWarning}`);
   await recordActivity(
     "database",

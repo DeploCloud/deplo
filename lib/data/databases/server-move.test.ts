@@ -24,6 +24,7 @@ const SERVER_2 = "srv_2";
 const old = { copyFails: false, starts: true };
 let started: string[] = [];
 let stopped: string[] = [];
+let log: string[] = [];
 let midMove: (() => Promise<unknown>) | null = null;
 let midCopy: (() => Promise<unknown>) | null = null;
 let midStart: (() => Promise<unknown>) | null = null;
@@ -45,11 +46,13 @@ function fakeAgent(id: string): AgentConnection {
         return async () => {
           started.push(id);
           await midStart?.();
+          log.push(`started ${id}`);
           return { ok: !isOld || old.starts, error: "no room" };
         };
       if (m === "stopStack")
         return async () => {
           stopped.push(id);
+          log.push(`stopped ${id}`);
           return { ok: true, error: "" };
         };
       if (m === "destroyStack")
@@ -91,6 +94,7 @@ beforeEach(async () => {
   midMove = midCopy = midStart = null;
   started = [];
   stopped = [];
+  log = [];
   __setAgentConnectorForTest(async (id) => fakeAgent(id));
 });
 
@@ -168,4 +172,11 @@ test("a suspension that arrives while a database moves leaves it stopped", async
   started = [];
   await assert.rejects(move(), /rolled back/);
   assert.deepEqual(started, [], "when the copy fails too");
+});
+
+test("a suspension that arrives while a failed move starts the old copy again leaves it stopped", async () => {
+  old.copyFails = true;
+  midStart = () => applyTeamSuspension(TEAM_A, { actor: "staff" });
+  await assert.rejects(move(), /rolled back/);
+  assert.equal(log.at(-1), `stopped ${SERVER_1}`, log.join());
 });
