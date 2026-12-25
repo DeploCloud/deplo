@@ -42,6 +42,11 @@ const GIB = 1024 ** 3;
 const WARN_AT = 0.8;
 const TICK_MS = 5 * 60 * 1000;
 
+/** The month traffic counts in, in UTC: "2026-12". */
+export function trafficMonth(at: Date): string {
+  return at.toISOString().slice(0, 7);
+}
+
 /** The App and database rows of these teams: where each one runs. */
 async function workloadsOf(teamIds: string[]) {
   const db = getDb();
@@ -185,7 +190,7 @@ async function recordServerUsage(
           .insert(teamTraffic)
           .values({
             teamId,
-            month: now.toISOString().slice(0, 7),
+            month: trafficMonth(now),
             bytesIn,
             bytesOut,
           })

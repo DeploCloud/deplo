@@ -14,6 +14,12 @@ import { __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { folders as foldersTable } from "../../db/schema/control-plane/projects";
+import {
+  teamServerUsage,
+  teamTraffic,
+  teamWorkloadUsage,
+} from "../../db/schema/control-plane/quotas";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -48,6 +54,7 @@ import { setAppPriority, setDatabasePriority } from "./priority";
 import { teamResources } from "./resources";
 
 const STAFF = "user_staff";
+const MEMBER = "user_member";
 const PLAN = {
   cpuMillis: 2000,
   memoryMb: 2048,
@@ -106,12 +113,19 @@ beforeEach(async () => {
   sent = [];
   await pg.exec(`${TRUNCATE_BACKUPS}
     ${TRUNCATE_PROJECT_GRAPH}
-    truncate table team_quotas, activities restart identity cascade;
+    truncate table team_quotas, team_server_usage, team_workload_usage, team_traffic, activities restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
       { id: STAFF, teamId: TEAM_B, role: "owner", isInstanceAdmin: true },
+      {
+        id: MEMBER,
+        teamId: TEAM_A,
+        role: "member",
+        isInstanceAdmin: false,
+        capabilities: ["view"],
+      },
     ],
   });
   await seedServer(db);
@@ -263,4 +277,97 @@ test("priority is stored for an App and a database of the team only", async () =
   );
   await assert.rejects(asStaff(() => setAppPriority("prj_web", "low")));
   await assert.rejects(asStaff(() => setDatabasePriority("db_main", "high")));
+});
+
+const at = (minute: number) => `2026-01-01T10:0${minute}:00.000Z`;
+const month = () => new Date().toISOString().slice(0, 7);
+
+const workload = (
+  workloadId: string,
+  teamId: string,
+  cpuMillis: number,
+  memoryBytes: number,
+  minute = 0,
+) => ({
+  workloadId,
+  teamId,
+  serverId: "srv_1",
+  cpuMillis,
+  memoryBytes,
+  sampledAt: at(minute),
+});
+
+test("usage is null while nothing has measured the team", async () => {
+  await db
+    .insert(teamServerUsage)
+    .values({ teamId: TEAM_B, serverId: "srv_1", sampledAt: at(0) });
+  assert.equal((await asUser(() => teamResources())).usage, null);
+});
+
+test("usage sums the team's samples and the current month's traffic", async () => {
+  await seedServer(db, "srv_2");
+  await db.insert(teamServerUsage).values([
+    { teamId: TEAM_A, serverId: "srv_1", diskBytes: 100, sampledAt: at(1) },
+    { teamId: TEAM_A, serverId: "srv_2", diskBytes: 20, sampledAt: at(3) },
+    { teamId: TEAM_B, serverId: "srv_1", diskBytes: 9000, sampledAt: at(9) },
+  ]);
+  await db
+    .insert(teamWorkloadUsage)
+    .values([
+      workload("prj_a", TEAM_A, 500, 1000, 2),
+      workload("db_a", TEAM_A, 250, 40),
+      workload("prj_b", TEAM_B, 4000, 8000, 9),
+    ]);
+  await db.insert(teamTraffic).values([
+    { teamId: TEAM_A, month: month(), bytesIn: 7, bytesOut: 11 },
+    { teamId: TEAM_A, month: "2000-01", bytesIn: 500, bytesOut: 500 },
+    { teamId: TEAM_B, month: month(), bytesIn: 900, bytesOut: 900 },
+  ]);
+  const { usage } = await asUser(() => teamResources());
+  assert.deepEqual(
+    { ...usage, sampledAt: Date.parse(usage!.sampledAt) },
+    {
+      cpuMillis: 750,
+      memoryBytes: 1040,
+      diskBytes: 120,
+      trafficInBytes: 7,
+      trafficOutBytes: 11,
+      sampledAt: Date.parse(at(3)),
+    },
+  );
+});
+
+test("each workload shows its reading; a private folder's App stays out", async () => {
+  await db.insert(foldersTable).values({
+    id: "fld_secret",
+    teamId: TEAM_A,
+    name: "Secret",
+    parentId: null,
+    color: null,
+    ownerUserId: USER_1,
+    createdAt: at(0),
+    updatedAt: at(0),
+  });
+  await seedApp(db, { id: "prj_web", slug: "web" });
+  await seedApp(db, { id: "prj_hid", slug: "hid", folderId: "fld_secret" });
+  await seedDatabase(db, { id: "db_main", name: "main" });
+  await db
+    .insert(teamWorkloadUsage)
+    .values([
+      workload("prj_web", TEAM_A, 100, 10),
+      workload("prj_hid", TEAM_A, 900, 90),
+    ]);
+  const r = await runWithIdentity({ userId: MEMBER, teamId: TEAM_A }, () =>
+    teamResources(),
+  );
+  assert.deepEqual(
+    r.workloads.map((w) => [w.id, w.cpuMillis, w.memoryBytes]),
+    [
+      ["prj_web", 100, 10],
+      ["db_main", null, null],
+    ],
+  );
+  // The total is the team's real one, hidden App included.
+  assert.equal(r.usage!.cpuMillis, 1000);
+  assert.equal(r.usage!.memoryBytes, 100);
 });
