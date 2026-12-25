@@ -7,3 +7,7 @@ npm-debug.log*
 .env*
 README.md
 dist
+extensions/*/dist
+extensions/*/worker
+**/*.depx
+**/*.pem

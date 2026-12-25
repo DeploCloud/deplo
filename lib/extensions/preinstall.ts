@@ -19,14 +19,16 @@ import { checkProfilePackage, trustedSigner } from "./signing-keys";
 type Outcome = "skipped" | "current" | "installed" | "updated" | "failed";
 
 const readIfThere = (path: string): Promise<Buffer | null> =>
-  readFile(path).catch((e: NodeJS.ErrnoException) => {
-    if (e.code === "ENOENT") return null;
-    throw e;
-  });
+  readFile(/* turbopackIgnore: true */ path).catch(
+    (e: NodeJS.ErrnoException) => {
+      if (e.code === "ENOENT") return null;
+      throw e;
+    },
+  );
 
 /** At every start of a hosting Deplo: installs the extension its image carries, or brings it up to that version. Never throws. */
 export async function reconcileProfileExtension(
-  dir = join(process.cwd(), "extensions"),
+  dir = join(/* turbopackIgnore: true */ process.cwd(), "extensions"),
 ): Promise<Outcome> {
   try {
     return await reconcile(dir);
@@ -51,12 +53,16 @@ export async function reconcileProfileExtension(
 async function reconcile(dir: string): Promise<Outcome> {
   if (!(await isHostingProfile()) || !(await experimentalFeaturesOn()))
     return "skipped";
-  const zip = await readIfThere(join(dir, "hosting.depx"));
+  const zip = await readIfThere(
+    join(/* turbopackIgnore: true */ dir, "hosting.depx"),
+  );
   if (!zip) {
     console.warn("[deplo] this build carries no hosting extension");
     return "skipped";
   }
-  const devKey = await readIfThere(join(dir, "hosting.dev.pem"));
+  const devKey = await readIfThere(
+    join(/* turbopackIgnore: true */ dir, "hosting.dev.pem"),
+  );
   const read = checkProfilePackage(zip, devKey?.toString() ?? null);
   if ("error" in read) throw new Error(read.error);
   const { checked, signedBy } = read;

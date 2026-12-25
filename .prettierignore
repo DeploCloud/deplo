@@ -12,3 +12,4 @@ bun.lock
 .next/
 node_modules/
 dist/
+extensions/*/worker/

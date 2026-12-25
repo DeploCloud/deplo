@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* An extension's page has its own stylesheet. */
+@source not "../extensions";
 
 @custom-variant dark (&:is(.dark *));
 
