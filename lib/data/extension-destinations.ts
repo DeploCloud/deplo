@@ -27,7 +27,7 @@ export async function listDestinations(
   return approvedDestinations(slug);
 }
 
-/** Approves one origin for the person who clicked; one already approved stays as it is, private or not. */
+/** Approves one origin for the person who clicked. One already approved only follows `allowPrivate`, by the same rules. */
 export async function approveDestination(
   slug: string,
   { origin, allowPrivate = false }: { origin: string; allowPrivate?: boolean },
@@ -37,7 +37,8 @@ export async function approveDestination(
   if (!URL.canParse(origin) || new URL(origin).origin !== origin)
     throw userError("domains.address.invalidUrl", { label: origin });
   const now = await approvedDestinations(slug);
-  if (now.some((d) => d.origin === origin)) return now;
+  const known = now.find((d) => d.origin === origin);
+  if (known?.private === allowPrivate) return now;
   if (allowPrivate && !(await storedInstanceAdmin(by.userId)))
     throw userError("access.instanceAdminOnly");
   if (!origin.startsWith("https://"))
@@ -52,6 +53,17 @@ export async function approveDestination(
       sql`select pg_advisory_xact_lock(hashtext(${`extension-destinations:${slug}`}))`,
     );
     const mine = eq(extensionDestinations.slug, slug);
+    const saved = {
+      allowPrivate,
+      approvedBy: by.userId,
+      approvedAt: nowIso(),
+    };
+    const changed = await tx
+      .update(extensionDestinations)
+      .set(saved)
+      .where(and(mine, eq(extensionDestinations.origin, origin)))
+      .returning({ origin: extensionDestinations.origin });
+    if (changed.length) return;
     if (
       (await tx.$count(extensionDestinations, mine)) >=
       MAX_APPROVED_DESTINATIONS
@@ -59,16 +71,7 @@ export async function approveDestination(
       throw userError("instance.extensions.destinationsFull", {
         max: MAX_APPROVED_DESTINATIONS,
       });
-    await tx
-      .insert(extensionDestinations)
-      .values({
-        slug,
-        origin,
-        allowPrivate,
-        approvedBy: by.userId,
-        approvedAt: nowIso(),
-      })
-      .onConflictDoNothing();
+    await tx.insert(extensionDestinations).values({ slug, origin, ...saved });
   });
   return approvedDestinations(slug);
 }

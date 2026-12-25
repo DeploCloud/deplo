@@ -239,6 +239,39 @@ test("a private address needs an instance admin's click", async () => {
   assert.deepEqual([row.approvedBy, row.allowPrivate], [USER_1, true]);
 });
 
+test("approving again turns private on and off in place, by the rules of the first time", async () => {
+  const saved = async () =>
+    (await db.select().from(extensionDestinations)).map((d) => [
+      d.origin,
+      d.allowPrivate,
+      d.approvedBy,
+    ]);
+  await approve(BILLING);
+  assert.equal(await approve(BILLING, { allowPrivate: true }), "FORBIDDEN");
+  assert.deepEqual(await saved(), [[BILLING, false, STAFF]]);
+  assert.equal(await approve(BILLING, { allowPrivate: true }, USER_1), "ok");
+  assert.deepEqual(await saved(), [[BILLING, true, USER_1]]);
+  assert.equal(await approve(BILLING, { allowPrivate: true }), "ok");
+  assert.deepEqual(await saved(), [[BILLING, true, USER_1]]);
+  assert.equal(await approve(BILLING), "ok");
+  assert.deepEqual(await saved(), [[BILLING, false, STAFF]]);
+  assert.equal(await fetching(BILLING), "public");
+
+  await approve(LAN, { allowPrivate: true }, USER_1);
+  assert.equal(await approve(LAN, {}, USER_1), "BAD_INPUT");
+  assert.equal(await fetching(LAN), "private too");
+});
+
+test("at the cap, an approved origin still changes", async () => {
+  for (let i = 0; i < MAX_APPROVED_DESTINATIONS; i++)
+    await approve(`https://b${i}.example.com`);
+  assert.equal(
+    await approve("https://b3.example.com", { allowPrivate: true }, USER_1),
+    "ok",
+  );
+  assert.equal(await fetching("https://b3.example.com"), "private too");
+});
+
 test("an uploaded extension never fetches through an approved origin, whatever its row says", async () => {
   await approve(BILLING);
   await patch({ origin: "upload" });
