@@ -180,6 +180,12 @@ describe("the IP pool (DEP-282)", () => {
       staff(() => setPoolAddress(SERVER_1, "not-an-ip", "shared")),
       refusal("servers.ipPool.notAnAddress"),
     );
+    await assert.rejects(
+      staff(() => setPoolAddress(SERVER_1, "203.0.113.10", "dedicated")),
+      refusal("servers.ipPool.usual"),
+      "everybody on a shared address goes out from it",
+    );
+    await staff(() => setPoolAddress(SERVER_1, "203.0.113.10", "shared"));
   });
 
   test("assigning binds first, then moves the team's networks; releasing moves them back, then unbinds", async () => {

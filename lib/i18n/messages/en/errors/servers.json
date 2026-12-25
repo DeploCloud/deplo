@@ -111,7 +111,8 @@
     "taken": "{address} already belongs to a team.",
     "portsLeftOn": "{address} cannot be given yet: the ports of {names} are still on it. It frees up once they are deployed or started again, or deleted.",
     "appElsewhere": "That App is not in this team, or not on this server.",
-    "notAssigned": "That address is not assigned anymore."
+    "notAssigned": "That address is not assigned anymore.",
+    "usual": "{address} cannot belong to one team: {server} goes out from it, and so do all teams with no address of their own."
   },
   "networkLogs": {
     "hostingOnly": "Only a hosting {brand} keeps network logs.",

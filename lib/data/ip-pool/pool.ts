@@ -174,6 +174,12 @@ async function storePoolAddress(
     (await heldOn(serverId)).some((h) => h.address === address)
   )
     throw userError("servers.ipPool.held", { address });
+  // One team's address would also carry what everybody on a shared one sends out.
+  if (
+    kind === "dedicated" &&
+    (await serverAddresses(server)).usual.includes(address)
+  )
+    throw userError("servers.ipPool.usual", { address, server: server.name });
   const db = getDb();
   const change = { address, server: server.name };
   if (!kind) {

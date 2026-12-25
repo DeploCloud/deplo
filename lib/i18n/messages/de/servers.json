@@ -481,6 +481,7 @@
     "checkAgain": "Erneut prüfen",
     "reachable": "Erreichbar",
     "closed": "Geschlossen",
-    "passed": "{count, plural, one {# Prüfung bestanden} other {# Prüfungen bestanden}}"
+    "passed": "{count, plural, one {# Prüfung bestanden} other {# Prüfungen bestanden}}",
+    "freeUsual": "Frei. Der Server geht darüber ins Internet"
   }
 }

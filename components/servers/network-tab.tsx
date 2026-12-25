@@ -40,6 +40,7 @@ type PoolAddress = {
   address: string;
   kind: Kind | null;
   onServer: boolean;
+  usual: boolean;
   holder: {
     assignmentId: string;
     teamName: string | null;
@@ -84,7 +85,7 @@ export function NetworkTab({
     }>(
       `query AddressPool($id: ID!) {
         serverAddressPool(serverId: $id) {
-          address kind onServer
+          address kind onServer usual
           holder { assignmentId teamName appName }
         }
         ipAssignmentHistory(serverId: $id) {
@@ -163,7 +164,7 @@ export function NetworkTab({
                         })
                       : t("heldBy", { team: a.holder.teamName ?? "" })
                     : a.onServer
-                      ? t("free")
+                      ? t(a.usual ? "freeUsual" : "free")
                       : t("notOnServer")}
                 </div>
               </div>
@@ -181,7 +182,11 @@ export function NetworkTab({
                   </SelectTrigger>
                   <SelectContent>
                     {(["shared", "dedicated", NONE] as const).map((k) => (
-                      <SelectItem key={k} value={k}>
+                      <SelectItem
+                        key={k}
+                        value={k}
+                        disabled={k === "dedicated" && a.usual}
+                      >
                         {t(`kind.${k}`)}
                       </SelectItem>
                     ))}

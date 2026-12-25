@@ -481,6 +481,7 @@
     "checkAgain": "Check again",
     "reachable": "Reachable",
     "closed": "Closed",
-    "passed": "{count, plural, one {# check passed} other {# checks passed}}"
+    "passed": "{count, plural, one {# check passed} other {# checks passed}}",
+    "freeUsual": "Free. The server goes out from it"
   }
 }

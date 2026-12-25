@@ -111,7 +111,8 @@
     "taken": "{address} ya pertenece a un equipo.",
     "portsLeftOn": "{address} aún no se puede asignar: los puertos de {names} siguen en ella. Se libera cuando hagan otro deploy o se inicien de nuevo, o se eliminen.",
     "appElsewhere": "Esa App no está en este equipo, o no está en este servidor.",
-    "notAssigned": "Esa dirección ya no está asignada."
+    "notAssigned": "Esa dirección ya no está asignada.",
+    "usual": "{address} no puede ser de un solo equipo: {server} sale por ella, igual que todos los equipos sin una dirección propia."
   },
   "networkLogs": {
     "hostingOnly": "Solo un {brand} de hosting guarda logs de red.",

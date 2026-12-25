@@ -481,6 +481,7 @@
     "checkAgain": "Controlla di nuovo",
     "reachable": "Raggiungibile",
     "closed": "Chiuso",
-    "passed": "{count, plural, one {# controllo superato} other {# controlli superati}}"
+    "passed": "{count, plural, one {# controllo superato} other {# controlli superati}}",
+    "freeUsual": "Libero. Il server esce da qui"
   }
 }
