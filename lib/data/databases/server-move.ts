@@ -41,6 +41,7 @@ import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { errorParam, translateError, userError } from "../../i18n/user-error";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
+import { teamBounds } from "../team-lifecycle/bounds";
 
 interface UpdateDatabaseInput {
   exposedPublicly: boolean;
@@ -186,6 +187,8 @@ async function applyDatabasePlacement(
     }
 
     if (movingFrom) {
+      // A suspended team's database moves stopped and stays stopped, like its Apps.
+      const held = (await teamBounds(teamId)).suspended;
       await stopStackOn(targetServer.id, cur.host);
       await stopStackOn(movingFrom, cur.host);
       try {
@@ -199,12 +202,14 @@ async function applyDatabasePlacement(
           });
       } catch (copyErr) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
-        const oldUp = await startStackOn(movingFrom, cur.host).then(
-          () => true,
-          () => false,
-        );
+        const restored =
+          held ||
+          (await startStackOn(movingFrom, cur.host).then(
+            () => true,
+            () => false,
+          ));
         throw userError(
-          oldUp
+          restored
             ? "databases.move.copyFailed"
             : "databases.move.copyFailedStopped",
           {
@@ -218,11 +223,11 @@ async function applyDatabasePlacement(
         await writeRow();
       } catch (e) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
-        await startStackOn(movingFrom, cur.host).catch(() => {});
+        if (!held) await startStackOn(movingFrom, cur.host).catch(() => {});
         throw e;
       }
       try {
-        await startStackOn(targetServer.id, cur.host);
+        if (!held) await startStackOn(targetServer.id, cur.host);
       } catch (e) {
         moveWarning =
           `Moved ${cur.name}'s data to ${targetServer.name}, but its stack did not ` +

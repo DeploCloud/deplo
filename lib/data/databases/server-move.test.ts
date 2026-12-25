@@ -13,7 +13,7 @@ import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { seedServer, SERVER_1 } from "../app-graph-test-helpers";
 import { seedDatabase } from "../backup-test-helpers";
 import { dbVolumeHostName } from "./stack";
-import { updateDatabase } from "./server-move";
+import { relocateDatabaseOffServer, updateDatabase } from "./server-move";
 
 let db: TestDb;
 let pg: PGlite;
@@ -21,6 +21,7 @@ const SERVER_2 = "srv_2";
 
 // The old server: its copy can fail and its restart be refused; its teardown always is. Its volume is empty.
 const old = { copyFails: false, starts: true };
+let started: string[] = [];
 let midMove: (() => Promise<unknown>) | null = null;
 
 function fakeAgent(id: string): AgentConnection {
@@ -36,7 +37,10 @@ function fakeAgent(id: string): AgentConnection {
             yield gzipSync(Buffer.alloc(1024));
           })();
       if (m === "startStack")
-        return async () => ({ ok: !isOld || old.starts, error: "no room" });
+        return async () => {
+          started.push(id);
+          return { ok: !isOld || old.starts, error: "no room" };
+        };
       if (m === "destroyStack")
         return async () => ({ ok: !isOld, error: "disk busy" });
       if (m === "reroute")
@@ -74,6 +78,7 @@ beforeEach(async () => {
   await seedDatabase(db, { id: "db_main", name: "main", serverId: SERVER_1 });
   Object.assign(old, { copyFails: false, starts: true });
   midMove = null;
+  started = [];
   __setAgentConnectorForTest(async (id) => fakeAgent(id));
 });
 
@@ -107,4 +112,21 @@ test("a revoke that lands mid-move wins, and the database stays where it was", a
     await pg.query(`select server_id from databases where id = 'db_main'`)
   ).rows as { server_id: string }[];
   assert.equal(row!.server_id, SERVER_1);
+});
+
+test("a suspended team's database moved off a server stays stopped on the new one", async () => {
+  await relocateDatabaseOffServer("db_main", SERVER_2, "staff", "removal");
+  assert.deepEqual(started, [SERVER_2], "a team that is not suspended");
+
+  await pg.query(`update databases set server_id = $1`, [SERVER_1]);
+  await pg.query(`update teams set suspended_at = now() where id = $1`, [
+    TEAM_A,
+  ]);
+  started = [];
+  await relocateDatabaseOffServer("db_main", SERVER_2, "staff", "removal");
+  assert.deepEqual(started, []);
+  const [row] = (
+    await pg.query(`select server_id from databases where id = 'db_main'`)
+  ).rows as { server_id: string }[];
+  assert.equal(row!.server_id, SERVER_2);
 });
