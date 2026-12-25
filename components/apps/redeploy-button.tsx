@@ -8,7 +8,11 @@ import { RotateCw, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
-import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
+import {
+  CapabilityTip,
+  useAppCan,
+  useAppReadOnly,
+} from "@/components/apps/app-capabilities";
 import { useNeverDeployed } from "@/components/apps/app-live-status";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -37,6 +41,7 @@ export function RedeployButton({
   const [pending, startTransition] = React.useTransition();
   const router = useRouter();
   const can = useAppCan("deploy_apps");
+  const readOnly = useAppReadOnly();
   const first = useNeverDeployed();
   const label = first ? t("deploy") : (asked ?? t("redeploy"));
   const Icon = first ? Rocket : RotateCw;
@@ -62,6 +67,7 @@ export function RedeployButton({
     });
   }
 
+  if (readOnly) return null;
   if (!can) {
     return (
       <CapabilityTip cap="deploy_apps">

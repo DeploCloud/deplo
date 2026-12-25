@@ -57,6 +57,7 @@ export interface DeploymentRow {
   rollbackOf?: string | null;
   redeploy?: boolean;
   appMigrating?: boolean;
+  appReadOnly?: boolean;
 }
 
 export function useOpenDeployment() {
@@ -123,16 +124,18 @@ export function DeploymentTableRow({
             content={
               d.appMigrating
                 ? t("migrating")
-                : inProgress
-                  ? t("cancelFirst")
-                  : t("select")
+                : d.appReadOnly
+                  ? t("suspended")
+                  : inProgress
+                    ? t("cancelFirst")
+                    : t("select")
             }
           >
             <span className="inline-flex">
               <Bone box loading={loading} className="rounded-sm">
                 <Checkbox
                   checked={checked}
-                  disabled={inProgress || d.appMigrating}
+                  disabled={inProgress || d.appMigrating || d.appReadOnly}
                   onCheckedChange={(v) => onToggle(v === true)}
                   aria-label={t("selectLabel", { sha: d.commitSha })}
                 />
@@ -258,6 +261,7 @@ export function DeploymentTableRow({
             rollbackRebuilds={d.rollbackRebuilds}
             commitSha={d.commitSha}
             commitMessage={d.commitMessage}
+            appReadOnly={d.appReadOnly}
             onRemoved={onRemoved}
             onRestored={onRestored}
           />

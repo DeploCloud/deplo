@@ -271,6 +271,7 @@
   },
   "row": {
     "migrating": "Une migration est encore en cours pour cette App",
+    "suspended": "Cette App est suspendue",
     "cancelFirst": "Annulez ce build avant de pouvoir le supprimer",
     "select": "Sélectionner pour suppression",
     "selectLabel": "Sélectionner le deploy {sha}",

@@ -10,7 +10,11 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DocsLink } from "@/components/ui/docs-link";
 import { DisabledTip, SimpleTooltip } from "@/components/ui/tooltip";
 import Link from "@/components/ui/link";
-import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
+import {
+  CapabilityTip,
+  useAppCan,
+  useAppReadOnly,
+} from "@/components/apps/app-capabilities";
 import { CompactLabel } from "@/components/shared/compact-label";
 import { gqlAction } from "@/lib/graphql-client";
 
@@ -155,7 +159,9 @@ export function AppRollbackButton({
   const t = useTranslations("app.rollback");
   const canRollback = useAppCan("rollback_apps");
   const canBackups = useAppCan("manage_backups");
+  const readOnly = useAppReadOnly();
 
+  if (readOnly) return null;
   if (target)
     return (
       <RollbackButton

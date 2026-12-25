@@ -15,6 +15,7 @@ import { RepoLinkNotice } from "@/components/apps/repo-link-notice";
 import { repoCredentialMissing } from "@/lib/utils";
 import { RecentDeployments } from "@/components/apps/recent-deployments";
 import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
+import { appSuspension } from "@/lib/data/team-lifecycle/app-suspension";
 
 export default async function AppOverview(
   props: PageProps<"/[team]/apps/[slug]">,
@@ -23,12 +24,14 @@ export default async function AppOverview(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
 
-  const [deployments, canDeploy, shot, canConfigure] = await Promise.all([
-    listDeployments({ appId: project.id }),
-    hasAppCapability(project.id, "deploy_apps"),
-    project.latestDeployment ? getAppCoverScreenshot(project.id) : null,
-    hasAppCapability(project.id, "configure_apps"),
-  ]);
+  const [deployments, canDeploy, shot, canConfigure, suspension] =
+    await Promise.all([
+      listDeployments({ appId: project.id }),
+      hasAppCapability(project.id, "deploy_apps"),
+      project.latestDeployment ? getAppCoverScreenshot(project.id) : null,
+      hasAppCapability(project.id, "configure_apps"),
+      appSuspension(project.id),
+    ]);
   const prod =
     withRedeployMessages(deployments).find(
       (d) => d.id === project.latestDeployment?.id,
@@ -70,6 +73,7 @@ export default async function AppOverview(
         prod={prod}
         shot={shot}
         canConfigure={canConfigure}
+        readOnly={suspension != null}
       />
 
       <Suspense fallback={null}>

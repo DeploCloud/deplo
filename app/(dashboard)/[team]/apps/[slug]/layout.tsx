@@ -29,6 +29,11 @@ import {
 import { AppHeader } from "@/components/apps/app-header";
 import { AppRenameProvider, AppTitle } from "@/components/apps/app-title";
 import { getAppRuntime } from "@/lib/data/console";
+import {
+  appSuspension,
+  suspendedAppPayUrl,
+} from "@/lib/data/team-lifecycle/app-suspension";
+import { AppStateNotice } from "@/components/apps/app-state-notice";
 
 const PROJECT_TITLE_MAX = 24;
 
@@ -67,13 +72,17 @@ export default async function AppLayout(
   if (!project || project.deletingAt) notFound();
   const buildsOwnImage = appBuildsItsOwnImage(project);
   const logo = logoSrc("app", project.id, project.logo);
-  const [capabilities, rollback, latestScreenshotAt] = await Promise.all([
-    appCapabilities(project.id),
-    buildsOwnImage ? rollbackTarget(project.id) : null,
-    project.latestDeployment
-      ? screenshotCapturedAt(project.latestDeployment.id)
-      : null,
-  ]);
+  const [capabilities, rollback, latestScreenshotAt, suspension] =
+    await Promise.all([
+      appCapabilities(project.id),
+      buildsOwnImage ? rollbackTarget(project.id) : null,
+      project.latestDeployment
+        ? screenshotCapturedAt(project.latestDeployment.id)
+        : null,
+      appSuspension(project.id),
+    ]);
+  const payUrl =
+    suspension === "app" ? await suspendedAppPayUrl(project.id) : null;
 
   const runtime = project.status === "active" ? runtimeSeed(project.id) : null;
   const initialLive: LiveApp = {
@@ -94,9 +103,13 @@ export default async function AppLayout(
       initial={initialLive}
       runtimeSeed={runtime}
     >
-      <AppCapabilitiesProvider capabilities={capabilities}>
+      <AppCapabilitiesProvider
+        capabilities={capabilities}
+        readOnly={suspension != null}
+      >
         <DetailFrame
           locked={Boolean(project.migrationRunId)}
+          notice={suspension === "app" && <AppStateNotice payUrl={payUrl} />}
           mobile={{
             root: `/apps/${slug}`,
             name: project.name,

@@ -39,6 +39,7 @@ import {
 import { useAppRename } from "@/components/apps/app-title";
 import {
   useAppCan,
+  useAppReadOnly,
   useNeedsCapability,
 } from "@/components/apps/app-capabilities";
 import type { AppStatus } from "@/lib/types/app";
@@ -84,6 +85,8 @@ export function AppControls({
   const canDelete = useAppCan("delete_apps");
   const canConfigure = useAppCan("configure_apps");
   const canIgnore = useAppCan("ignore_security_updates");
+  // A suspended App keeps only what reads: visit, repository, security, settings.
+  const readOnly = useAppReadOnly();
 
   const tip = (cap: Capability, can: boolean, text: string) =>
     can ? text : needsCapability(cap);
@@ -102,7 +105,7 @@ export function AppControls({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
-          {rollback !== undefined && (
+          {rollback !== undefined && !readOnly && (
             <>
               <AppRollbackMenuItem
                 slug={slug}
@@ -112,17 +115,24 @@ export function AppControls({
               <DropdownMenuSeparator className="md:hidden" />
             </>
           )}
-          <SimpleTooltip
-            content={tip("configure_apps", canConfigure, ta("renameTip"))}
-            side="left"
-          >
-            <DropdownMenuItem onSelect={rename.start} disabled={!canConfigure}>
-              <Pencil className="size-4" />
-              {ta("rename")}
-            </DropdownMenuItem>
-          </SimpleTooltip>
-          <DropdownMenuSeparator />
-          {state === "never-deployed" ? null : (
+          {!readOnly && (
+            <>
+              <SimpleTooltip
+                content={tip("configure_apps", canConfigure, ta("renameTip"))}
+                side="left"
+              >
+                <DropdownMenuItem
+                  onSelect={rename.start}
+                  disabled={!canConfigure}
+                >
+                  <Pencil className="size-4" />
+                  {ta("rename")}
+                </DropdownMenuItem>
+              </SimpleTooltip>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {state === "never-deployed" || readOnly ? null : (
             <>
               {state === "restoring" ? (
                 <SimpleTooltip content={ta("restoringTip")} side="left">
@@ -215,18 +225,20 @@ export function AppControls({
               {t("security")}
             </DropdownMenuItem>
           </SimpleTooltip>
-          <SimpleTooltip
-            content={tip("move_apps", canMove, t("transferTip"))}
-            side="left"
-          >
-            <DropdownMenuItem
-              onSelect={() => setTransferOpen(true)}
-              disabled={!canMove}
+          {!readOnly && (
+            <SimpleTooltip
+              content={tip("move_apps", canMove, t("transferTip"))}
+              side="left"
             >
-              <ArrowLeftRight className="size-4" />
-              {t("transfer")}
-            </DropdownMenuItem>
-          </SimpleTooltip>
+              <DropdownMenuItem
+                onSelect={() => setTransferOpen(true)}
+                disabled={!canMove}
+              >
+                <ArrowLeftRight className="size-4" />
+                {t("transfer")}
+              </DropdownMenuItem>
+            </SimpleTooltip>
+          )}
 
           <SimpleTooltip content={ta("settingsTip")} side="left">
             <DropdownMenuItem asChild>
@@ -236,20 +248,24 @@ export function AppControls({
               </Link>
             </DropdownMenuItem>
           </SimpleTooltip>
-          <DropdownMenuSeparator />
-          <SimpleTooltip
-            content={tip("delete_apps", canDelete, ta("deleteTip"))}
-            side="left"
-          >
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={() => setDeleteOpen(true)}
-              disabled={!canDelete}
-            >
-              <Trash2 className="size-4" />
-              {ta("deleteConfirm")}
-            </DropdownMenuItem>
-          </SimpleTooltip>
+          {!readOnly && (
+            <>
+              <DropdownMenuSeparator />
+              <SimpleTooltip
+                content={tip("delete_apps", canDelete, ta("deleteTip"))}
+                side="left"
+              >
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => setDeleteOpen(true)}
+                  disabled={!canDelete}
+                >
+                  <Trash2 className="size-4" />
+                  {ta("deleteConfirm")}
+                </DropdownMenuItem>
+              </SimpleTooltip>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

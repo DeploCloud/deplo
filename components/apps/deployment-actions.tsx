@@ -27,6 +27,7 @@ import {
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { RowActionItem } from "@/components/shared/row-actions";
 import { RollbackDialog } from "@/components/apps/rollback-deployment";
+import { useAppReadOnly } from "@/components/apps/app-capabilities";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DeploymentStatus } from "@/lib/types/deployment";
 import { useAction } from "@/lib/use-graphql";
@@ -47,6 +48,7 @@ export function DeploymentActions({
   rollbackRebuilds = false,
   commitSha = "",
   commitMessage = "",
+  appReadOnly = false,
   onRemoved,
   onRestored,
 }: {
@@ -65,6 +67,8 @@ export function DeploymentActions({
   rollbackRebuilds?: boolean;
   commitSha?: string;
   commitMessage?: string;
+  // Its App or team is suspended: only the links stay. Inside the App's pages its context says so.
+  appReadOnly?: boolean;
   onRemoved?: () => void;
   onRestored?: () => void;
 }) {
@@ -73,6 +77,7 @@ export function DeploymentActions({
   const [pending, startAction] = useAction();
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [rollbackOpen, setRollbackOpen] = React.useState(false);
+  const readOnly = useAppReadOnly() || appReadOnly;
 
   const isBuilding = status === "building";
   const canCancel = isBuilding || status === "queued";
@@ -205,7 +210,7 @@ export function DeploymentActions({
               />
             )}
             {/* A preview whose pull request is gone has nothing left to rebuild. */}
-            {(!isPreview || previewId) && (
+            {(!isPreview || previewId) && !readOnly && (
               <DropdownMenuItem
                 onClick={redeploy}
                 disabled={pending || !canDeploy}
@@ -214,7 +219,7 @@ export function DeploymentActions({
                 {t("redeploy")}
               </DropdownMenuItem>
             )}
-            {canRollback && (
+            {canRollback && !readOnly && (
               <DropdownMenuItem
                 onSelect={() => setRollbackOpen(true)}
                 disabled={pending || !canRollbackApps}
@@ -231,7 +236,7 @@ export function DeploymentActions({
                 </a>
               </DropdownMenuItem>
             )}
-            {canCancel && (
+            {canCancel && !readOnly && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -244,7 +249,7 @@ export function DeploymentActions({
                 </DropdownMenuItem>
               </>
             )}
-            {canDelete && isTerminal && (
+            {canDelete && isTerminal && !readOnly && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

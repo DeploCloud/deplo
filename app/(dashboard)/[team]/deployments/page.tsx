@@ -79,6 +79,7 @@ export default async function DeploymentsPage(
             rollbackRebuilds: d.rollbackRebuilds,
             rollbackOf: d.rollbackOf,
             appMigrating: d.appMigrating,
+            appReadOnly: d.appReadOnly,
           }))}
         />
       )}

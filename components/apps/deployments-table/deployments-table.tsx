@@ -129,7 +129,10 @@ export function DeploymentsTable({
   const selectableIds = React.useMemo(
     () =>
       visible
-        .filter((d) => !IN_PROGRESS.has(d.status) && !d.appMigrating)
+        .filter(
+          (d) =>
+            !IN_PROGRESS.has(d.status) && !d.appMigrating && !d.appReadOnly,
+        )
         .map((d) => d.id),
     [visible],
   );

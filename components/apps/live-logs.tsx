@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ContainerLogs } from "@/components/apps/container-logs";
 import { useLiveApp } from "@/components/apps/app-live-status";
+import { useAppReadOnly } from "@/components/apps/app-capabilities";
 import {
   useAppRuntime,
   type AppRuntimeView,
@@ -173,6 +174,8 @@ function StartAfterLoopButton({ appId }: { appId: string }) {
   const t = useTranslations("overview.appCard");
   const router = useRouter();
   const [pending, startAction] = useAction();
+  const readOnly = useAppReadOnly();
+  if (readOnly) return null;
   return (
     <Button
       size="sm"

@@ -271,6 +271,7 @@
   },
   "row": {
     "migrating": "Diese App wird noch per Migration übernommen",
+    "suspended": "Diese App ist gesperrt",
     "cancelFirst": "Brich diesen Build ab, bevor er gelöscht werden kann",
     "select": "Zum Löschen auswählen",
     "selectLabel": "Deployment {sha} auswählen",

@@ -18,9 +18,12 @@ export interface ProductionHint {
 }
 
 // The footer states what ships production, so it reads every switch a push goes through.
+// A suspended App ships nothing, so it gets no footer (DEP-279).
 export function productionHint(
   app: Pick<App, "source" | "repo" | "compose" | "dockerImage" | "autoDeploy">,
+  readOnly = false,
 ): ProductionHint | null {
+  if (readOnly) return null;
   if (usesPastedCompose(app)) return { auto: false, kind: "pastedCompose" };
   if (app.repo) {
     const branch = app.repo.branch;

@@ -62,18 +62,20 @@ export function ProductionDeploymentCard({
   prod,
   shot,
   canConfigure,
+  readOnly,
 }: {
   project: AppRow;
   prod: DeploymentRow | AppRow["latestDeployment"] | null | undefined;
   shot: Shot;
   canConfigure: boolean;
+  readOnly: boolean;
 }) {
   const slug = project.slug;
   const t = useTranslations("app.production");
   const sourceWords = useTranslations("newApp.appSource");
   const f = useFormats();
   const src = describeAppSource(project, sourceWords);
-  const hint = productionHint(project);
+  const hint = productionHint(project, readOnly);
   const framework =
     supportsFrameworkDetection(project.build.buildMethod) &&
     effectiveFramework(project);

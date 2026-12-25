@@ -13,12 +13,15 @@ import type { Capability } from "@/lib/types/identity";
 const AppCapabilitiesContext = React.createContext<ReadonlySet<Capability>>(
   new Set<Capability>(),
 );
+const AppReadOnlyContext = React.createContext(false);
 
 export function AppCapabilitiesProvider({
   capabilities,
+  readOnly = false,
   children,
 }: {
   capabilities: Capability[];
+  readOnly?: boolean;
   children: React.ReactNode;
 }) {
   const key = capabilities.join(",");
@@ -28,13 +31,20 @@ export function AppCapabilitiesProvider({
   );
   return (
     <AppCapabilitiesContext.Provider value={value}>
-      {children}
+      <AppReadOnlyContext.Provider value={readOnly}>
+        {children}
+      </AppReadOnlyContext.Provider>
     </AppCapabilitiesContext.Provider>
   );
 }
 
 export function useAppCan(cap: Capability): boolean {
   return React.useContext(AppCapabilitiesContext).has(cap);
+}
+
+/** DEP-279: the App or its team is suspended, so its actions are hidden rather than disabled. */
+export function useAppReadOnly(): boolean {
+  return React.useContext(AppReadOnlyContext);
 }
 
 export function useNeedsCapability(): (cap: Capability) => string {

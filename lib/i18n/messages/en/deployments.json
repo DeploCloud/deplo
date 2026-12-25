@@ -271,6 +271,7 @@
   },
   "row": {
     "migrating": "This app is still being brought over by a migration",
+    "suspended": "This App is suspended",
     "cancelFirst": "Cancel this build before it can be deleted",
     "select": "Select for deletion",
     "selectLabel": "Select deployment {sha}",

@@ -96,6 +96,7 @@ export default async function AppDeploymentsPage(
             canRollback: d.canRollback,
             rollbackRebuilds: d.rollbackRebuilds,
             rollbackOf: d.rollbackOf,
+            appReadOnly: d.appReadOnly,
           }))}
         />
       )}

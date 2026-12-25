@@ -25,6 +25,7 @@ export function DetailFrame({
   header,
   sidecars,
   locked = false,
+  notice,
   mobile,
   busy = false,
   children,
@@ -32,6 +33,8 @@ export function DetailFrame({
   header: React.ReactNode;
   sidecars?: React.ReactNode;
   locked?: boolean;
+  /** Said above the content on every page, like a suspended App's state. */
+  notice?: React.ReactNode;
   mobile: MobileDetail;
   busy?: boolean;
   children: React.ReactNode;
@@ -49,6 +52,7 @@ export function DetailFrame({
       >
         {sidecars}
         <div className="px-4 md:hidden">{back}</div>
+        {notice && <div className="px-4 pb-3 md:px-6">{notice}</div>}
         {locked ? (
           <div inert className="flex min-h-0 flex-1 flex-col opacity-70">
             {children}
@@ -68,6 +72,7 @@ export function DetailFrame({
       {sidecars}
       <div className="-mt-3 mb-1 md:hidden">{back}</div>
       {locked && <MigrationNotice />}
+      {notice}
       <div
         inert={locked || undefined}
         className={cn("space-y-6", locked && "opacity-70")}

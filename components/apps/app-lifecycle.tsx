@@ -12,7 +12,11 @@ import {
   useLiveStatus,
   useNeverDeployed,
 } from "@/components/apps/app-live-status";
-import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
+import {
+  CapabilityTip,
+  useAppCan,
+  useAppReadOnly,
+} from "@/components/apps/app-capabilities";
 import type { AppStatus } from "@/lib/types/app";
 import { useAction } from "@/lib/use-graphql";
 import { Spinner } from "@/components/ui/spinner";
@@ -114,7 +118,8 @@ export function AppLifecycleButtons({
     appId,
     status,
   );
-  if (state === "never-deployed") return null;
+  const readOnly = useAppReadOnly();
+  if (state === "never-deployed" || readOnly) return null;
 
   const stopped = state === "stopped";
   const Icon = pending ? Loader2 : stopped ? Play : Square;
