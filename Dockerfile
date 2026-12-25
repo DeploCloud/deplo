@@ -53,7 +53,8 @@ RUN node scripts/third-party-notices.mjs && \
     if [ -n "$DEPLO_DEV_BUILD" ]; then \
       export NODE_OPTIONS=--max-old-space-size=2048 TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2; \
     fi && \
-    node node_modules/next/dist/bin/next build
+    node node_modules/next/dist/bin/next build && \
+    find .next/standalone/.next -name '*.nft.json' -delete
 
 # The break-glass CLI as one bundled file. The runtime image below has no source
 # tree, no bun and no tsx, so `bun run recover` cannot exist there - which left
@@ -94,20 +95,22 @@ RUN addgroup -g 10001 -S nodejs \
  && adduser -S -u 10001 -G nodejs deplo \
  && mkdir -p /data && chown deplo:nodejs /data
 
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/dist/recover.js ./recover.js
-COPY --from=builder /app/dist/extension-host.mjs /app/dist/quickjs.wasm ./
-COPY --from=go /usr/local/go /usr/local/go
-# What `deplo recover` on the host runs, and the name its own usage text prints.
-ENV DEPLO_RECOVER_CMD="deplo recover"
-
 # npm ships with the base image and the server never shells out to it (`node
 # server.js`). Left installed it contributes its own bundled dependency tree to
 # this image's vulnerability surface - tar, sigstore, ip-address, picomatch -
 # none of which belong to Deplo and none of which anything here loads.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
+# What rarely changes goes above what every build changes, so it is copied and exported once.
+COPY --from=go /usr/local/go /usr/local/go
+
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/dist/recover.js ./recover.js
+COPY --from=builder /app/dist/extension-host.mjs /app/dist/quickjs.wasm ./
+# What `deplo recover` on the host runs, and the name its own usage text prints.
+ENV DEPLO_RECOVER_CMD="deplo recover"
 
 # The fetch cache (the template catalog) is the one thing Next writes under /app.
 RUN mkdir -p .next/cache && chown deplo:nodejs .next/cache
