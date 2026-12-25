@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq, isNull } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import { users } from "../../db/schema/control-plane/identity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { nowIso } from "../../ids";
@@ -14,10 +14,12 @@ export type InstanceProfile = "standard" | "hosting";
 const KEY = Symbol.for("deplo.instance-profile");
 const slot = globalThis as unknown as { [KEY]?: InstanceProfile };
 
-export async function instanceProfile(): Promise<InstanceProfile> {
+export async function instanceProfile(
+  db: DbTx | ReturnType<typeof getDb> = getDb(),
+): Promise<InstanceProfile> {
   const known = slot[KEY];
   if (known) return known;
-  const [row] = await getDb()
+  const [row] = await db
     .select({ profile: instanceSettings.profile })
     .from(instanceSettings)
     .limit(1);
@@ -26,8 +28,10 @@ export async function instanceProfile(): Promise<InstanceProfile> {
   return (slot[KEY] = row.profile);
 }
 
-export async function isHostingProfile(): Promise<boolean> {
-  return (await instanceProfile()) === "hosting";
+export async function isHostingProfile(
+  db?: DbTx | ReturnType<typeof getDb>,
+): Promise<boolean> {
+  return (await instanceProfile(db)) === "hosting";
 }
 
 /** At boot: writes the profile once, from DEPLO_PROFILE, and only on an instance nobody uses yet. */

@@ -20,7 +20,7 @@ export async function hostPortClaimed(
   on: { address?: string | null; protocol?: "tcp" | "udp" } = {},
 ): Promise<boolean> {
   const held = await heldOn(serverId, db);
-  const protocol = (await isHostingProfile()) ? on.protocol : undefined;
+  const protocol = (await isHostingProfile(db)) ? on.protocol : undefined;
   const mine = on.address ?? null;
   const overlaps = (theirs: string | null) =>
     mine == null || theirs == null || theirs === mine;
