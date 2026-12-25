@@ -196,7 +196,6 @@ export interface AgentConnection {
   applyTeamBandwidth(
     req: ApplyTeamBandwidthRequest,
   ): Promise<ApplyTeamBandwidthResponse>;
-  // DEP-282: behind ip.bind and network.egress-ip (hello-capabilities.ts).
   bindAddress(req: BindAddressRequest): Promise<BindAddressResponse>;
   unbindAddress(req: UnbindAddressRequest): Promise<UnbindAddressResponse>;
   setNetworkEgress(

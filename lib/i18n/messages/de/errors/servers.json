@@ -96,8 +96,9 @@
   "readinessMigrationSource": "{server} ist eine Migrationsquelle - dort ist nichts deployt, daher gibt es keine Bereitschaft zu prüfen.",
   "ipPool": {
     "agentTooOld": "Dieser Server-Agent ist zu alt für dedizierte Adressen. Aktualisiere ihn zuerst.",
+    "dockerTooOld": "Docker auf diesem Server ist zu alt, um den Verkehr eines Teams über seine eigene Adresse hinauszuschicken. Nötig ist Version 28 oder neuer.",
     "notAnAddress": "{address} ist keine IP-Adresse.",
-    "kindInvalid": "Wähle geteilt, dediziert oder ausgehend.",
+    "kindInvalid": "Wähle geteilt oder dediziert.",
     "held": "Ein Team nutzt {address}. Gib sie zuerst frei.",
     "bindFailed": "{server} konnte {address} nicht übernehmen. Prüfe, ob die Adresse zu ihm geroutet wird.",
     "notDedicated": "{address} ist keine dedizierte Adresse dieses Servers. Markiere sie zuerst als dediziert.",

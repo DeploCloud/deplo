@@ -3936,11 +3936,10 @@ type IpPoolHolder {
 }
 
 """
-shared: Apps without their own address use it. dedicated: staff give it to one team or App. egress: networks without their own address leave from it.
+shared: Apps without their own address use it. dedicated: staff give it to one team or App.
 """
 enum IpPoolKind {
   dedicated
-  egress
   shared
 }
 

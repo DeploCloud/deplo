@@ -1,5 +1,5 @@
 {
-  "id": "600b1e53-9732-461c-90ee-89d4851dbb75",
+  "id": "2ef8378b-b4d0-4935-a030-19eaad35dc13",
   "prevId": "a0f7ff52-ed49-41ef-82fb-cd694b9c2b77",
   "version": "7",
   "dialect": "postgresql",
@@ -15076,7 +15076,12 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "server_ip_addresses_kind_check": {
+          "name": "server_ip_addresses_kind_check",
+          "value": "\"server_ip_addresses\".\"kind\" IN ('shared', 'dedicated')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.notification_alerts": {

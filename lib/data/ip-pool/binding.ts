@@ -6,10 +6,7 @@ import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
-import {
-  ipAssignments,
-  serverIpAddresses,
-} from "../../db/schema/control-plane/network";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { teamServerUsage } from "../../db/schema/control-plane/quotas";
 import { appNetwork, previewNetwork } from "../../deploy/network";
 import type { PortBinding } from "../../deploy/compose-stack/port-binding";
@@ -18,14 +15,8 @@ import { isLoopbackIp, isWildcardIp } from "../../deploy/domains";
 import { isHostingProfile } from "../hosting/profile";
 import { serverWildcardIp, type AddressedServer } from "../servers/addresses";
 
-// DEP-282: which addresses an App publishes on and leaves from. Read at every render, never stored per port.
-
-export type PoolKind = "shared" | "dedicated" | "egress";
-export const POOL_KINDS: readonly PoolKind[] = [
-  "shared",
-  "dedicated",
-  "egress",
-];
+export type PoolKind = "shared" | "dedicated";
+export const POOL_KINDS: readonly PoolKind[] = ["shared", "dedicated"];
 
 export interface HeldAddress {
   id: string;
@@ -112,40 +103,11 @@ export interface Egress {
 
 const familyOf = (a: string) => parseHostAddress(a)?.kind;
 
-export async function serverEgressAddresses(
-  serverId: string,
-): Promise<string[]> {
-  return (
-    await getDb()
-      .select({ address: serverIpAddresses.address })
-      .from(serverIpAddresses)
-      .where(
-        and(
-          eq(serverIpAddresses.serverId, serverId),
-          eq(serverIpAddresses.kind, "egress"),
-        ),
-      )
-      .orderBy(asc(serverIpAddresses.createdAt))
-  ).map((r) => r.address);
-}
-
-/** The first of each kind among `mine`, else among the server's egress addresses, else the host's own (empty). */
-export function pickEgress(mine: string[], shared: string[]): Egress {
+/** The first address of each family, else the host's own (empty). */
+export function pickEgress(mine: string[]): Egress {
   const pick = (family: "ipv4" | "ipv6") =>
-    mine.find((a) => familyOf(a) === family) ??
-    shared.find((a) => familyOf(a) === family) ??
-    "";
+    mine.find((a) => familyOf(a) === family) ?? "";
   return { ipv4: pick("ipv4"), ipv6: pick("ipv6") };
-}
-
-/** Whether staff gave this server a pool at all: without one everything stays as before. */
-export async function serverHasPool(serverId: string): Promise<boolean> {
-  const [row] = await getDb()
-    .select({ address: serverIpAddresses.address })
-    .from(serverIpAddresses)
-    .where(eq(serverIpAddresses.serverId, serverId))
-    .limit(1);
-  return Boolean(row);
 }
 
 /** An address as a compose short port syntax takes it: IPv6 in brackets. */

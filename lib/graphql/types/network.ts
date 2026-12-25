@@ -11,11 +11,10 @@ import {
 import { assignAddress, releaseAddress } from "@/lib/data/ip-pool/assign";
 import type { PoolKind } from "@/lib/data/ip-pool/binding";
 
-// https://deplo.build/docs/hosting/ip-addresses
 const PoolKindEnum = builder.enumType("IpPoolKind", {
   description:
-    "shared: Apps without their own address use it. dedicated: staff give it to one team or App. egress: networks without their own address leave from it.",
-  values: ["shared", "dedicated", "egress"] as const,
+    "shared: Apps without their own address use it. dedicated: staff give it to one team or App.",
+  values: ["shared", "dedicated"] as const,
 });
 
 const PoolHolderRef = builder

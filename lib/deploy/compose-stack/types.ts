@@ -43,7 +43,7 @@ export interface ComposeStackInput {
   takenNames?: readonly string[];
   /** The App's switch: a routed service with replicas keeps each visitor on one of them. */
   stickySessions?: boolean;
-  // DEP-282: where its ports are published; absent, they are rendered as written.
+  // Absent, ports are rendered as written.
   portBinding?: PortBinding;
 }
 

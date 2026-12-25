@@ -262,7 +262,7 @@ async function deployOnAgent(opts: {
         "one instead. Update the agent (reissue the install command from the server's actions menu).",
     );
   }
-  // DEP-282: BindAddress happened at assignment; the network leaves from it before the stack comes up.
+  // Before the stack makes the network: one made without its egress has to be recreated.
   if (!opts.buildOnly) await prepareDeployNetwork(hello.capabilities, opts);
   const req = await buildDeployRequest({
     ...opts,

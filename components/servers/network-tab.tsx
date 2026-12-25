@@ -30,7 +30,7 @@ import type { ActionResult } from "@/lib/result";
 import { useFormats } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 
-type Kind = "shared" | "dedicated" | "egress";
+type Kind = "shared" | "dedicated";
 type PoolAddress = {
   address: string;
   kind: Kind | null;
@@ -165,13 +165,11 @@ export function NetworkTab({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(["shared", "dedicated", "egress", NONE] as const).map(
-                      (k) => (
-                        <SelectItem key={k} value={k}>
-                          {t(`kind.${k}`)}
-                        </SelectItem>
-                      ),
-                    )}
+                    {(["shared", "dedicated", NONE] as const).map((k) => (
+                      <SelectItem key={k} value={k}>
+                        {t(`kind.${k}`)}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <div

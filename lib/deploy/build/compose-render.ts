@@ -228,7 +228,6 @@ networks:
 ${topVolsYaml}`;
 }
 
-// DEP-282: on the App's own address when it holds one, as "<ip>:<published>:<target>".
 export function portMappings(
   ports: App["ports"],
   address?: string | null,

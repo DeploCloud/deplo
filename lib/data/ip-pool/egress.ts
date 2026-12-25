@@ -12,24 +12,20 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import {
   heldOn,
   pickEgress,
-  serverEgressAddresses,
-  serverHasPool,
   teamNetworksOn,
   type Egress,
   type HeldAddress,
 } from "./binding";
 
-// DEP-283: every network of a team leaves from the team's address; an App's own address wins on its network.
+/** Every network of the team leaves from the team's first address; an App's own address wins on its network. */
 export async function teamEgressPlan(
   serverId: string,
   teamId: string,
   held: HeldAddress[],
 ): Promise<Map<string, Egress>> {
-  const shared = await serverEgressAddresses(serverId);
   const mine = held.filter((h) => h.teamId === teamId);
   const base = pickEgress(
     mine.filter((h) => h.appId == null).map((h) => h.address),
-    shared,
   );
   const plan = new Map<string, Egress>();
   for (const n of await teamNetworksOn(teamId, serverId)) plan.set(n, base);
@@ -51,7 +47,7 @@ export async function teamEgressPlan(
     const addresses = own
       .filter((h) => h.appId === app.id)
       .map((h) => h.address);
-    plan.set(appNetwork({ ...app, teamId }), pickEgress(addresses, shared));
+    plan.set(appNetwork({ ...app, teamId }), pickEgress(addresses));
   }
   return plan;
 }
@@ -65,7 +61,7 @@ export async function applyEgressPlan(
     await conn.setNetworkEgress({ network, ...egress });
 }
 
-/** Before a deploy: the network leaves from its address. */
+/** Before a deploy: a network with its own address leaves from it; any other is left alone. */
 export async function prepareDeployNetwork(
   capabilities: readonly string[],
   opts: { serverId: string; appId: string; network: string },
@@ -75,17 +71,16 @@ export async function prepareDeployNetwork(
     .from(appsTable)
     .where(eq(appsTable.id, opts.appId));
   if (!app) return;
-  const held = await heldOn(opts.serverId);
-  if (held.length === 0 && !(await serverHasPool(opts.serverId))) return;
-  const plan = await teamEgressPlan(opts.serverId, app.teamId, held);
-  const egress =
-    plan.get(opts.network) ??
-    pickEgress([], await serverEgressAddresses(opts.serverId));
-  if (!capabilities.includes(NETWORK_EGRESS_CAPABILITY)) {
-    if (egress.ipv4 || egress.ipv6)
-      throw userError("servers.ipPool.agentTooOld");
-    return;
-  }
+  const held = (await heldOn(opts.serverId)).filter(
+    (h) => h.teamId === app.teamId,
+  );
+  if (held.length === 0) return;
+  const egress = (await teamEgressPlan(opts.serverId, app.teamId, held)).get(
+    opts.network,
+  );
+  if (!egress?.ipv4 && !egress?.ipv6) return;
+  if (!capabilities.includes(NETWORK_EGRESS_CAPABILITY))
+    throw userError("servers.ipPool.dockerTooOld");
   const conn = await connectAgent(opts.serverId);
   try {
     await conn.setNetworkEgress({ network: opts.network, ...egress });

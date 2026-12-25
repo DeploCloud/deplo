@@ -10,7 +10,7 @@ import {
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { addressesOfApp, heldOn } from "./ip-pool/binding";
 
-// DEP-282: one claim per (address, port, protocol); a port on every address collides with all of them.
+// A port on no address in particular is on every address, so it collides with all of them.
 export async function hostPortClaimed(
   serverId: string,
   port: number,

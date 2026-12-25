@@ -96,8 +96,9 @@
   "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check.",
   "ipPool": {
     "agentTooOld": "This server agent is too old for dedicated addresses. Update it first.",
+    "dockerTooOld": "Docker on this server is too old to send a team's traffic out from its own address. It needs version 28 or later.",
     "notAnAddress": "{address} is not an IP address.",
-    "kindInvalid": "Pick shared, dedicated or outgoing.",
+    "kindInvalid": "Pick shared or dedicated.",
     "held": "A team holds {address}. Release it first.",
     "bindFailed": "{server} could not take {address}. Check that the address is routed to it.",
     "notDedicated": "{address} is not a dedicated address of this server. Mark it dedicated first.",

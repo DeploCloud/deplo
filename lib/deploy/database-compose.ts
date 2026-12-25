@@ -114,7 +114,6 @@ export function generateDatabaseCompose(input: {
   password: string;
   dbName: string;
   hostPort?: number;
-  // DEP-282: the team's own address on the server, so the port is not on every address.
   hostAddress?: string | null;
   resources?: ResourceLimits | null;
   customImage?: string | null;

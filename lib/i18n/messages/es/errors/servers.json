@@ -96,8 +96,9 @@
   "readinessMigrationSource": "{server} es un origen de migración - ahí no se hace deploy de nada, así que no hay preparación que comprobar.",
   "ipPool": {
     "agentTooOld": "Este agente del servidor es demasiado antiguo para las direcciones dedicadas. Actualízalo primero.",
+    "dockerTooOld": "Docker en este servidor es demasiado antiguo para que el tráfico de un equipo salga de su propia dirección. Necesita la versión 28 o posterior.",
     "notAnAddress": "{address} no es una dirección IP.",
-    "kindInvalid": "Elige compartida, dedicada o de salida.",
+    "kindInvalid": "Elige compartida o dedicada.",
     "held": "Un equipo tiene {address}. Libérala primero.",
     "bindFailed": "{server} no pudo tomar {address}. Comprueba que la dirección llega a él.",
     "notDedicated": "{address} no es una dirección dedicada de este servidor. Márcala primero como dedicada.",

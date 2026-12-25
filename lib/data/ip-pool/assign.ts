@@ -29,7 +29,6 @@ import { heldOn, wildcardIpFor } from "./binding";
 import { applyEgressPlan, teamEgressPlan } from "./egress";
 import { bindOn, cleanPoolAddress } from "./pool";
 
-// DEP-282: assign binds, then moves the team's networks onto it; release moves them off, then unbinds.
 export interface AssignAddressInput {
   serverId: string;
   address: string;
@@ -92,25 +91,34 @@ export async function assignAddressAs(
     }
     await bindOn(server.id, server.name, address);
     const id = newId("ipa");
-    await db.insert(ipAssignments).values({
-      id,
-      serverId: server.id,
-      address,
-      teamId: input.teamId,
-      teamName: team.name,
-      appId: input.appId ?? null,
-      appName,
-      billingClientRef: opts.billingClientRef ?? null,
-      assignedBy: opts.actor,
-      assignedAt: nowIso(),
-    });
     try {
+      await db.insert(ipAssignments).values({
+        id,
+        serverId: server.id,
+        address,
+        teamId: input.teamId,
+        teamName: team.name,
+        appId: input.appId ?? null,
+        appName,
+        billingClientRef: opts.billingClientRef ?? null,
+        assignedBy: opts.actor,
+        assignedAt: nowIso(),
+      });
       await moveNetworks(server.id, input.teamId);
+      await markPending(server.id, input.teamId, input.appId ?? null);
     } catch (e) {
+      // The bind outlives a reboot: without its row nobody would ever release it.
       await db.delete(ipAssignments).where(eq(ipAssignments.id, id));
+      await moveNetworks(server.id, input.teamId)
+        .then(() => unbind(server.id, address))
+        .catch((undo) =>
+          console.warn(
+            `[deplo] undoing the assign of ${address} failed:`,
+            undo,
+          ),
+        );
       throw e;
     }
-    await markPending(server.id, input.teamId, input.appId ?? null);
     await recordActivity(
       "instance",
       activityText("teams.ipAssigned", { address }),
@@ -133,14 +141,21 @@ export async function releaseAddressAs(
   opts: { actor: string },
 ): Promise<void> {
   const db = getDb();
-  const [row] = await db
-    .select()
-    .from(ipAssignments)
-    .where(
-      and(eq(ipAssignments.id, assignmentId), isNull(ipAssignments.releasedAt)),
-    );
-  if (!row) throw userError("servers.ipPool.notAssigned");
-  await withKeyedLock(poolLock(row.serverId), async () => {
+  const current = () =>
+    db
+      .select()
+      .from(ipAssignments)
+      .where(
+        and(
+          eq(ipAssignments.id, assignmentId),
+          isNull(ipAssignments.releasedAt),
+        ),
+      );
+  const [found] = await current();
+  if (!found) throw userError("servers.ipPool.notAssigned");
+  await withKeyedLock(poolLock(found.serverId), async () => {
+    const [row] = await current();
+    if (!row) throw userError("servers.ipPool.notAssigned");
     const at = nowIso();
     await db
       .update(ipAssignments)
@@ -148,12 +163,7 @@ export async function releaseAddressAs(
       .where(eq(ipAssignments.id, row.id));
     try {
       await moveNetworks(row.serverId, row.teamId);
-      const conn = await connectAgent(row.serverId);
-      try {
-        await conn.unbindAddress({ address: row.address });
-      } finally {
-        conn.close();
-      }
+      await unbind(row.serverId, row.address);
     } catch (e) {
       // Still on the server: the team keeps it until a release goes through.
       await db
@@ -248,8 +258,17 @@ async function moveNetworks(serverId: string, teamId: string): Promise<void> {
   try {
     const { capabilities } = await conn.hello();
     if (!capabilities.includes(NETWORK_EGRESS_CAPABILITY))
-      throw userError("servers.ipPool.agentTooOld");
+      throw userError("servers.ipPool.dockerTooOld");
     await applyEgressPlan(conn, plan);
+  } finally {
+    conn.close();
+  }
+}
+
+async function unbind(serverId: string, address: string): Promise<void> {
+  const conn = await connectAgent(serverId);
+  try {
+    await conn.unbindAddress({ address });
   } finally {
     conn.close();
   }

@@ -50,7 +50,7 @@ export async function appServerAddresses(
   const server = project?.serverId
     ? await getServerById(project.serverId)
     : null;
-  // DEP-282: an App with an address of its own answers there only: another of the server's is a wrong record.
+  // An App with its own address answers only there: another of the server's is a wrong record.
   const own = project?.serverId ? await appAddresses(project) : [];
   if (own.length > 0)
     return {

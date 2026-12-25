@@ -1,7 +1,6 @@
 import { interpolates } from "../compose-lint/document";
 import { userError } from "../../i18n/user-error";
 
-// DEP-282: a stack's ports land on the App's own address, never on every address of a shared server.
 export interface PortBinding {
   /** Where a port without an address goes; null when the App holds none. */
   address: string | null;

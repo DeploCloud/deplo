@@ -93,7 +93,6 @@ export async function assertComposeSavable(
   return reach;
 }
 
-// DEP-282: in hosting the right to publish is an address of the team's, and a `host_ip` names one of them.
 async function assertComposePortsSavable(
   compose: string,
   teamId: string | undefined,

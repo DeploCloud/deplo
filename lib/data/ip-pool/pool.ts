@@ -14,12 +14,14 @@ import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { userError } from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
-import { IP_BIND_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import {
+  IP_BIND_CAPABILITY,
+  NETWORK_EGRESS_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
 import { getServerById } from "../servers/roster";
 import { serverAddresses } from "../servers/addresses";
 import { heldOn, POOL_KINDS, type PoolKind } from "./binding";
 
-// https://deplo.build/docs/hosting/ip-addresses
 export interface PoolAddressDTO {
   address: string;
   family: "ipv4" | "ipv6";
@@ -133,8 +135,6 @@ export async function setPoolAddress(
       );
     return;
   }
-  // Networks leave from an egress address as soon as they deploy: it has to be on the server first.
-  if (kind === "egress") await bindOn(serverId, server.name, address);
   await db
     .insert(serverIpAddresses)
     .values({ serverId, address, kind, createdAt: nowIso() })
@@ -144,6 +144,7 @@ export async function setPoolAddress(
     });
 }
 
+/** Binds only on a server that can also send the team's traffic out from it, at assign and at every deploy. */
 export async function bindOn(
   serverId: string,
   serverName: string,
@@ -154,6 +155,8 @@ export async function bindOn(
     const { capabilities } = await conn.hello();
     if (!capabilities.includes(IP_BIND_CAPABILITY))
       throw userError("servers.ipPool.agentTooOld");
+    if (!capabilities.includes(NETWORK_EGRESS_CAPABILITY))
+      throw userError("servers.ipPool.dockerTooOld");
     await conn.bindAddress({ address, interface: "" });
   } catch (e) {
     if ((e as { key?: string }).key) throw e;

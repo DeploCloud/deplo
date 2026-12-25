@@ -452,7 +452,6 @@
     "kind": {
       "shared": "Condiviso",
       "dedicated": "Dedicato",
-      "egress": "In uscita",
       "none": "Non usato"
     },
     "give": "Dai a un team",

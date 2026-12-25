@@ -38,7 +38,7 @@ export const VOLUME_USAGE_CAPABILITY = "volume-usage";
 
 // Without it the agent cannot count a team's traffic.
 export const QUOTA_BANDWIDTH_CAPABILITY = "quota.bandwidth";
-// DEP-282: BindAddress/UnbindAddress, and SetNetworkEgress (Docker 28 or later on the server).
+// SetNetworkEgress needs Docker 28 or later on the server.
 export const IP_BIND_CAPABILITY = "ip.bind";
 export const NETWORK_EGRESS_CAPABILITY = "network.egress-ip";
 

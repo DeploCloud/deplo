@@ -753,7 +753,7 @@ async function hasGrant(
 }
 
 export async function canExposePorts(): Promise<boolean> {
-  // DEP-282: in hosting the right to publish is an address the team holds, never a person's flag.
+  // Hosting: the team's dedicated IP replaces the person's grant (decision 2026-12-25).
   if (await isHostingProfile()) return activeTeamHoldsAddress();
   return hasGrant(await getCurrentUser(), "canExposePorts");
 }

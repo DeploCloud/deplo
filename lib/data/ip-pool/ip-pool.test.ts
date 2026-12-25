@@ -70,6 +70,7 @@ let db: TestDb;
 let pg: PGlite;
 let calls: { rpc: string; arg: unknown }[] = [];
 let caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+let failing: string | null = null;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -77,6 +78,10 @@ before(async () => {
   __setAgentConnectorForTest(async () => {
     const log = (rpc: string) => async (arg: unknown) => {
       calls.push({ rpc, arg });
+      if (rpc === failing) {
+        failing = null;
+        throw new Error(`${rpc} failed`);
+      }
       return {};
     };
     return {
@@ -99,6 +104,7 @@ after(async () => {
 beforeEach(async () => {
   calls = [];
   caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+  failing = null;
   __setDnsResolve4ForTest(async () => []);
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table server_ip_addresses, ip_assignments, activities, instance_settings restart identity cascade;
@@ -245,10 +251,56 @@ describe("the IP pool (DEP-282)", () => {
     assert.deepEqual(calls, [], "nothing is asked of the server");
   });
 
-  test("a server agent without egress support leaves the address unassigned", async () => {
+  test("a server agent without egress support leaves the address unassigned and unbound", async () => {
     caps = [IP_BIND_CAPABILITY];
-    await assert.rejects(giveTeamA(), refusal("servers.ipPool.agentTooOld"));
+    await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
+    for (const teamId of [TEAM_A, TEAM_B])
+      await assert.rejects(
+        staff(() =>
+          assignAddress({ serverId: SERVER_1, address: DEDICATED, teamId }),
+        ),
+        refusal("servers.ipPool.dockerTooOld"),
+        "even a team with nothing on the server yet, whose first deploy would need it",
+      );
+    assert.deepEqual(calls, [], "nothing is asked of the server");
     assert.deepEqual(await staff(() => ipAssignmentHistory({})), []);
+  });
+
+  test("two releases of one assignment: the second finds it released", async () => {
+    const id = await giveTeamA();
+    calls = [];
+    const [one, two] = await Promise.allSettled([
+      staff(() => releaseAddress(id)),
+      staff(() => releaseAddress(id)),
+    ]);
+    assert.equal(one.status, "fulfilled");
+    assert.ok(
+      two.status === "rejected" &&
+        refusal("servers.ipPool.notAssigned")(two.reason),
+    );
+    assert.equal(
+      calls.filter((c) => c.rpc === "unbindAddress").length,
+      1,
+      "unbound once",
+    );
+  });
+
+  test("an assign that fails after the bind takes back the egress and the bind", async () => {
+    failing = "setNetworkEgress";
+    await assert.rejects(giveTeamA());
+    assert.deepEqual(calls, [
+      { rpc: "bindAddress", arg: { address: DEDICATED, interface: "" } },
+      {
+        rpc: "setNetworkEgress",
+        arg: { network: TEAM_NET, ipv4: DEDICATED, ipv6: "" },
+      },
+      {
+        rpc: "setNetworkEgress",
+        arg: { network: TEAM_NET, ipv4: "", ipv6: "" },
+      },
+      { rpc: "unbindAddress", arg: { address: DEDICATED } },
+    ]);
+    assert.deepEqual(await db.select().from(ipAssignments), []);
   });
 
   test("releasing the last dedicated IP resets the team's egress", async () => {
@@ -361,13 +413,33 @@ describe("the IP pool (DEP-282)", () => {
     ]);
   });
 
-  test("a server without a pool deploys as before", async () => {
+  test("a network without its own address deploys as before, from the server's address", async () => {
+    await staff(() => setPoolAddress(SERVER_1, SECOND, "shared"));
+    await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
+    await staff(() =>
+      assignAddress({ serverId: SERVER_1, address: DEDICATED, teamId: TEAM_B }),
+    );
+    calls = [];
     await prepareDeployNetwork([], {
       serverId: SERVER_1,
       appId: "prj_web",
       network: TEAM_NET,
     });
     assert.deepEqual(calls, []);
+  });
+
+  test("the pool has no outgoing kind: shared, dedicated or out", async () => {
+    await assert.rejects(
+      staff(() => setPoolAddress(SERVER_1, DEDICATED, "egress" as "shared")),
+      refusal("servers.ipPool.kindInvalid"),
+    );
+    await assert.rejects(
+      pg.exec(
+        `insert into server_ip_addresses values ('${SERVER_1}', '${DEDICATED}', 'egress', now())`,
+      ),
+    );
+    await staff(() => setPoolAddress(SERVER_1, SECOND, "shared"));
+    assert.deepEqual(calls, [], "putting an address in the pool binds nothing");
   });
   test("a customer's domain must point to the App's address", async () => {
     await giveTeamA(V6);

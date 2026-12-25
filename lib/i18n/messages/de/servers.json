@@ -452,7 +452,6 @@
     "kind": {
       "shared": "Geteilt",
       "dedicated": "Eigene",
-      "egress": "Ausgehend",
       "none": "Nicht genutzt"
     },
     "give": "Einem Team geben",

@@ -452,7 +452,6 @@
     "kind": {
       "shared": "Compartilhado",
       "dedicated": "Dedicado",
-      "egress": "De saída",
       "none": "Não usado"
     },
     "give": "Dar a uma equipe",

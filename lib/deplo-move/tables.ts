@@ -225,7 +225,6 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   registration_links: { kind: "copy", rekey: { token_enc: SECRET } },
   registries: { kind: "copy", rekey: { password_enc: SECRET } },
   scheduler_lease: { kind: "skip" },
-  // DEP-282: a server's addresses and who held them move with the server.
   server_ip_addresses: COPY,
   ip_assignments: COPY,
   security_findings: { kind: "skip", clear: true },

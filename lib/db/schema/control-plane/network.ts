@@ -1,9 +1,10 @@
-import { pgTable, text, primaryKey, index } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { pgTable, text, primaryKey, index, check } from "drizzle-orm/pg-core";
 
 import { isoTimestamptz } from "../columns";
 import { servers } from "./servers";
 
-// DEP-282: an address of a server Deplo may hand out. No row = out of the pool.
+// No row: the address is out of the pool.
 export const serverIpAddresses = pgTable(
   "server_ip_addresses",
   {
@@ -11,11 +12,16 @@ export const serverIpAddresses = pgTable(
       .notNull()
       .references(() => servers.id, { onDelete: "cascade" }),
     address: text("address").notNull(),
-    // shared | dedicated | egress (the address undedicated networks leave from).
     kind: text("kind").notNull(),
     createdAt: isoTimestamptz("created_at").notNull(),
   },
-  (t) => [primaryKey({ columns: [t.serverId, t.address] })],
+  (t) => [
+    primaryKey({ columns: [t.serverId, t.address] }),
+    check(
+      "server_ip_addresses_kind_check",
+      sql`${t.kind} IN ('shared', 'dedicated')`,
+    ),
+  ],
 );
 
 // Kept 24 months after release for abuse lookups: no foreign key, so it outlives its team and server.
