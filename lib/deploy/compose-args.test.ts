@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   composeUpCommandPreview,
+  forcedComposeUpArgs,
   parseComposeUpArgs,
   validateComposeUpArgs,
 } from "./compose-args";
@@ -97,6 +98,31 @@ test("the set is bounded", () => {
     validateComposeUpArgs(`--${"x".repeat(200)}`)!,
     /longer than 128/,
   );
+});
+
+test("a forced apply drops only what can leave an old container in place", () => {
+  for (const [saved, kept, dropped] of [
+    ["--wait web", "--wait", "web"],
+    ["--scale api=3 --build", "--scale api=3 --build", ""],
+    ["--profile jobs --no-recreate web", "--profile jobs", "--no-recreate web"],
+    ["--timeout 10 web", "--timeout 10", "web"],
+    ["-t 10 web api", "-t 10", "web api"],
+    ["--timeout=10 web", "--timeout=10", "web"],
+    ["--no-recreate=true", "", "--no-recreate=true"],
+    ["--dry-run --wait", "--wait", "--dry-run"],
+    ["--pull --no-recreate web", "--pull --no-recreate", "web"],
+    [
+      "--remove-orphans --remove-orphans=false",
+      "--remove-orphans",
+      "--remove-orphans=false",
+    ],
+    ["", "", ""],
+  ])
+    assert.deepEqual(
+      forcedComposeUpArgs(saved),
+      { args: parseComposeUpArgs(kept), dropped: parseComposeUpArgs(dropped) },
+      saved,
+    );
 });
 
 test("the preview is the command, not a description of it", () => {

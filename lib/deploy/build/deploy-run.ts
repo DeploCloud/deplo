@@ -26,6 +26,7 @@ import {
 } from "./build-attempt";
 import { keepUnnamedVolumes } from "../../data/apps/unnamed-volumes";
 import { releasedOn, releasesWaitingOn } from "../../data/ip-pool/binding";
+import { forcedComposeUpArgs } from "../compose-args";
 import { deployComposeStackViaAgent } from "./compose-stack-deploy";
 import { readyCheckFor } from "./ready-check";
 import { stopBeforeMove } from "./move-start";
@@ -149,18 +150,19 @@ async function runDeployment(depId: string): Promise<void> {
         return [];
       });
       if (kept.length) project.volumes = [...(project.volumes ?? []), ...kept];
+      const { args, dropped } = forcedComposeUpArgs(project.composeUpArgs);
       // They may keep the old container, which still publishes on the address that was given back.
       if (
-        project.composeUpArgs &&
+        dropped.length > 0 &&
         ((await releasesWaitingOn("apps", project.id)).length > 0 ||
           (await releasedOn({ ...project, serverId: runServerId })).length > 0)
       ) {
         log(
           depId,
           "info",
-          `Left out this app's compose flags (${project.composeUpArgs}): an IP address it could publish on was given back, so every service comes up with its current ports.`,
+          `Left out this app's compose flags (${dropped.join(" ")}): an IP address it could publish on was given back, so every service comes up with its current ports.`,
         );
-        project.composeUpArgs = null;
+        project.composeUpArgs = args.join(" ");
       }
     }
     // Nothing host-local happens here: every build method runs on the agent (ADR-0006).

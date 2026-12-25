@@ -184,7 +184,8 @@ const savedFlags = async () =>
       .where(eq(appsTable.id, "prj_stack"))
   )[0]!.flags;
 
-const FLAGS = "--wait web --no-recreate --force-recreate";
+const FLAGS = "--timeout 10 --no-recreate --wait web";
+const KEPT = ["--timeout", "10", "--wait"];
 
 const sent = async (run: () => Promise<unknown>) => {
   broughtUp.length = 0;
@@ -205,11 +206,14 @@ const deploy = async (id: string) => {
       .select({ text: deploymentLogs.text })
       .from(deploymentLogs)
       .where(eq(deploymentLogs.deploymentId, id))
-  ).filter((l) => l.text.includes(FLAGS)).length;
-  return { flags: deploys.at(-1)!.composeUpArgs, said };
+  ).filter((l) => l.text.startsWith("Left out"));
+  return {
+    flags: deploys.at(-1)!.composeUpArgs,
+    said: said.map((l) => /\((.*?)\)/.exec(l.text)?.[1]),
+  };
 };
 
-test("an apply a release needs sends none of the App's compose flags; any other sends them all", async () => {
+test("an apply a release needs leaves out the compose flags that can keep an old container; any other sends them all", async () => {
   agentCapabilities.push(REROUTE_SERVICES_CAPABILITY);
   await setStack({ composeUpArgs: FLAGS });
   const gone = await give(GONE);
@@ -219,12 +223,15 @@ test("an apply a release needs sends none of the App's compose flags; any other 
     "nothing was released yet",
   );
   upFails.add("stack");
-  assert.deepEqual(await sent(() => release(gone)), []);
+  assert.deepEqual(await sent(() => release(gone)), KEPT);
   assert.deepEqual(await markOf(gone), onlyStack);
   upFails.clear();
-  assert.deepEqual(await sent(() => rerouteApp("prj_stack")), [], "marked");
+  assert.deepEqual(await sent(() => rerouteApp("prj_stack")), KEPT, "marked");
   await setStack({ status: "idle" });
-  assert.deepEqual(await sent(() => asOwner(() => startApp("prj_stack"))), []);
+  assert.deepEqual(
+    await sent(() => asOwner(() => startApp("prj_stack"))),
+    KEPT,
+  );
   await setStack({ compose: COMPOSE.replace("nginx", "nginx:2") });
   assert.deepEqual(
     await sent(() => rerouteApp("prj_stack")),
@@ -234,11 +241,14 @@ test("an apply a release needs sends none of the App's compose flags; any other 
   assert.equal(await savedFlags(), FLAGS);
 });
 
-test("a deploy of an App that holds an address sends none of them, and its log says so", async () => {
+test("a deploy of an App that holds an address leaves them out too, and its log names them", async () => {
   await setStack({ composeUpArgs: FLAGS });
   const gone = await failedRelease("stack");
   assert.deepEqual(await markOf(gone), onlyStack);
-  assert.deepEqual(await deploy("dpl_1"), { flags: [], said: 1 });
+  assert.deepEqual(await deploy("dpl_1"), {
+    flags: KEPT,
+    said: ["--no-recreate web"],
+  });
   assert.equal(await markOf(gone), null);
   assert.equal(await savedFlags(), FLAGS);
 });
@@ -250,7 +260,10 @@ test("so does a deploy of a stopped App that holds nothing, once its team gave a
   await setStack({ status: "idle" });
   await release(gone);
   assert.equal(await markOf(gone), null);
-  assert.deepEqual(await deploy("dpl_1"), { flags: [], said: 1 });
+  assert.deepEqual(await deploy("dpl_1"), {
+    flags: KEPT,
+    said: ["--no-recreate web"],
+  });
 });
 
 test("a deploy in a team that never gave an address back sends them as saved", async () => {
@@ -258,6 +271,16 @@ test("a deploy in a team that never gave an address back sends them as saved", a
   await give(GONE);
   assert.deepEqual(await deploy("dpl_1"), {
     flags: FLAGS.split(" "),
-    said: 0,
+    said: [],
+  });
+});
+
+test("a forced deploy with nothing to leave out sends the flags as saved, and its log says nothing", async () => {
+  const flags = "--pull missing --build";
+  await setStack({ composeUpArgs: flags });
+  await failedRelease("stack");
+  assert.deepEqual(await deploy("dpl_1"), {
+    flags: flags.split(" "),
+    said: [],
   });
 });
