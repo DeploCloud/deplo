@@ -72,11 +72,19 @@ export function addressesOfApp(
   held: HeldAddress[],
   app: Pick<BindingApp, "id" | "teamId">,
 ): string[] {
-  const own = held.filter((h) => h.appId === app.id).map((h) => h.address);
-  if (own.length) return own;
-  return held
-    .filter((h) => h.teamId === app.teamId && h.appId == null)
-    .map((h) => h.address);
+  const mine = usableBy(held, app);
+  const own = mine.filter((h) => h.appId != null);
+  return (own.length ? own : mine).map((h) => h.address);
+}
+
+/** The ones an App's ports may name: its team's, and its own while it is in the team they were given to. */
+export function usableBy(
+  held: HeldAddress[],
+  app: Pick<BindingApp, "id" | "teamId">,
+): HeldAddress[] {
+  return held.filter(
+    (h) => h.teamId === app.teamId && (h.appId ?? app.id) === app.id,
+  );
 }
 
 export async function appAddresses(app: BindingApp): Promise<string[]> {
@@ -130,15 +138,15 @@ export function portHost(address: string): string {
   return familyOf(address) === "ipv6" ? `[${address}]` : address;
 }
 
-/** What a compose stack's ports bind to at a render; undefined outside hosting for a team that never held an address there. */
+/** What a compose stack's ports bind to at a render; undefined outside hosting on a server that never gave an address out. */
 export async function portBindingFor(
   app: BindingApp,
 ): Promise<PortBinding | undefined> {
   const held = await heldOn(app.serverId);
-  const owned = held
-    .filter((h) => h.teamId === app.teamId && (h.appId ?? app.id) === app.id)
-    .map((h) => h.address);
-  const released = (await releasedOn(app)).filter((a) => !owned.includes(a));
+  const owned = usableBy(held, app).map((h) => h.address);
+  const released = (await everGivenOn(app.serverId)).filter(
+    (a) => !owned.includes(a),
+  );
   const required = await isHostingProfile();
   if (!required && owned.length === 0 && released.length === 0)
     return undefined;
@@ -222,6 +230,15 @@ export async function stopWaiting(
         ),
       ),
     );
+}
+
+/** Every address ever given to somebody on that server (kept 24 months). */
+export async function everGivenOn(serverId: string): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ address: ipAssignments.address })
+    .from(ipAssignments)
+    .where(eq(ipAssignments.serverId, serverId));
+  return rows.map((r) => r.address);
 }
 
 /** The addresses its team, or the App itself, gave back on its server (kept 24 months). */

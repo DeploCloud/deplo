@@ -29,7 +29,7 @@ import { assembleDatabase } from "../backup-rows";
 import { mountsFor } from "../databases/rows";
 import {
   databasePassword,
-  databasePortAddress,
+  databaseEndpoint,
   renderDatabaseStack,
   rerouteRequest,
 } from "../databases/stack";
@@ -212,11 +212,9 @@ async function connectionHere(db: Database, password: string): Promise<string> {
       type: db.type,
       username: db.username,
       password,
-      host:
-        exposed && server
-          ? ((await databasePortAddress(db)) ?? server.host)
-          : db.host,
-      port: exposed ? db.exposedPort! : db.port,
+      ...(server
+        ? await databaseEndpoint(db, server)
+        : { host: db.host, port: exposed ? db.exposedPort! : db.port }),
       dbName: db.dbName,
     }),
   );

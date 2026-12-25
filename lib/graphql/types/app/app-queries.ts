@@ -223,6 +223,16 @@ const AppTransferInfoRef = builder
           "through transferAppToTeam's databaseIds.",
         resolve: (x) => x.databases,
       }),
+      dedicatedIps: t.exposeStringList("dedicatedIps", {
+        description:
+          "Dedicated IP addresses given to this app alone. They are freed on " +
+          "transfer: the app does not take them along.",
+      }),
+      portsClose: t.exposeBoolean("portsClose", {
+        description:
+          "True when freeing them closes the app's published ports until the " +
+          "new team has a dedicated IP address on that server.",
+      }),
       peopleLosingAccess: t.exposeInt("peopleLosingAccess", {
         description:
           "People granted this app on its own (a per-app grant or a role " +

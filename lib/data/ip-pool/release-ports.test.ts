@@ -281,7 +281,7 @@ test("a deleted workload no longer holds the address", async () => {
   await giveToB();
 });
 
-test("a public database's connection string follows the address on assign and release", async () => {
+test("a public database's connection string follows where its port is published", async () => {
   const host = async () => {
     const [main] = await db
       .select({ conn: databasesTable.connectionStringEnc })
@@ -292,7 +292,10 @@ test("a public database's connection string follows the address on assign and re
   const [server] = (
     await pg.query(`select host from servers where id = '${SERVER_1}'`)
   ).rows as { host: string }[];
+  const before = await host();
   const gone = await give(GONE);
+  assert.deepEqual(await host(), before, "nothing is published there yet");
+  await rerouteDatabase("db_main");
   assert.deepEqual(await host(), [GONE, "25432"]);
   const left = await give(LEFT);
   assert.deepEqual(await host(), [GONE, "25432"], "the first address keeps it");

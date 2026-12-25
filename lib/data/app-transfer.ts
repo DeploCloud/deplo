@@ -64,6 +64,16 @@ import {
   assertHostnameNotAnotherTeams,
   assertPreviewBaseNotAnotherTeams,
 } from "./domains/hostname-claim";
+import { isHostingProfile } from "./hosting/profile";
+import { rehostTeamNames } from "./ip-pool/assign";
+import { heldOn } from "./ip-pool/binding";
+import {
+  heldByTeamOn,
+  publishedAmong,
+  stopIfStillOn,
+  waitFor,
+} from "./ip-pool/foreign";
+import { releaseOrphanAddresses } from "./ip-pool/orphans";
 import { withKeyedLocks } from "./keyed-mutex";
 import {
   deleteTeamIfEmpty,
@@ -109,6 +119,8 @@ export interface AppTransferInfo {
   cronCount: number;
   databasesLost: string[];
   databases: AppTransferDatabase[];
+  dedicatedIps: string[];
+  portsClose: boolean;
   peopleLosingAccess: number;
   tokensLosingAccess: number;
   running: boolean;
@@ -141,6 +153,7 @@ const appColumns = {
   repoConnectionId: appsTable.repoConnectionId,
   autoDeploy: appsTable.autoDeploy,
   status: appsTable.status,
+  migrateFromServerId: appsTable.migrateFromServerId,
   previewServerId: appsTable.previewServerId,
   previewBaseDomain: appsTable.previewBaseDomain,
 };
@@ -234,6 +247,9 @@ export const appTransferInfo = cache(
           .from(apiTokenAppsTable)
           .where(eq(apiTokenAppsTable.appId, appId)),
       ]);
+    const dedicatedIps = (await heldOn(app.serverId))
+      .filter((h) => h.appId === appId && h.teamId === teamId)
+      .map((h) => h.address);
     const people = new Set([...granted, ...scoped].map((r) => r.userId));
 
     return {
@@ -251,6 +267,8 @@ export const appTransferInfo = cache(
         appId,
         uses.map((u) => u.databaseId),
       ),
+      dedicatedIps,
+      portsClose: dedicatedIps.length > 0 && (await isHostingProfile()),
       peopleLosingAccess: people.size,
       tokensLosingAccess: Number(tokens[0]?.n ?? 0),
       running: app.status === "active",
@@ -449,6 +467,7 @@ async function moveToTeam(
   const githubDropped =
     Boolean(app.repoInstallationId) && installationId === null;
 
+  let left: Awaited<ReturnType<typeof publishedAmong>> = [];
   await withNetworkLock(
     { teamId: destTeamId, environmentId: null },
     async () => {
@@ -463,7 +482,13 @@ async function moveToTeam(
       for (const d of databases) await d.assertFree();
       const locks = [`app-lifecycle:${appId}`, ...databases.map((d) => d.id)];
       await withKeyedLocks(locks, async () => {
+        left = await publishedAmong(
+          claimSource?.slug ?? "",
+          await heldByTeamOn(teamId, [app.serverId, app.migrateFromServerId]),
+        );
         await db.transaction(async (tx) => {
+          // In the move's own transaction: a Deplo that stops here still knows what is on the old team's addresses.
+          await waitFor("app", appId, left, tx);
           for (const d of databases) await d.write(tx);
           await assertServerAccessibleTx(tx, app.serverId, destTeamId);
           if (app.previewServerId)
@@ -550,7 +575,15 @@ async function moveToTeam(
   );
 
   for (const d of databases) await d.finish();
+  // Its generated names leave the old team's addresses with it, for the new team's or the server's.
+  const addresses = await Promise.all(
+    [teamId, destTeamId].map((t) => heldByTeamOn(t, [app.serverId])),
+  );
+  for (const address of new Set(addresses.flat().map((h) => h.address)))
+    await rehostTeamNames(app.serverId, destTeamId, address, userName);
   await reapplyNetworkAfterMove([appId]);
+  await stopIfStillOn("app", appId, left);
+  await releaseOrphanAddresses();
 
   await recordActivity(
     "app",

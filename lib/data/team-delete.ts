@@ -23,6 +23,7 @@ import {
 } from "../membership";
 import { mapLimit } from "../utils";
 import { userError } from "../i18n/user-error";
+import { releaseOrphanAddresses } from "./ip-pool/orphans";
 import { withKeyedLock } from "./keyed-mutex";
 import { loadAppsByTeam } from "./app-graph-load";
 import {
@@ -264,6 +265,7 @@ export function teardownTeamResources(
         await teardownOrQueue(e).catch(() => false);
       });
     });
+    await releaseOrphanAddresses();
     // Backups last: a sweep can take minutes, and the stacks are what keeps serving.
     for (const left of plan.backupLeftovers ?? [])
       announceLeftoverBackups(tag, left);

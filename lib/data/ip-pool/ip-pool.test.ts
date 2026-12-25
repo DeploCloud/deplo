@@ -11,6 +11,7 @@ import {
   apps as appsTable,
 } from "../../db/schema/control-plane/apps";
 import { activities } from "../../db/schema/control-plane/activity";
+import { appPreviews } from "../../db/schema/control-plane/deployments";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
@@ -50,7 +51,7 @@ import {
 import { assignAddress, releaseAddress } from "./assign";
 import { fakeAddressBook } from "./address-book-test-helpers";
 import { prepareDeployNetwork } from "./egress";
-import { portBindingFor } from "./binding";
+import { portBindingFor, teamNetworksOn } from "./binding";
 import { hostPortClaimed } from "../host-ports";
 import { getServerById, serverIpForApp } from "../servers/roster";
 import {
@@ -390,6 +391,32 @@ describe("the IP pool (DEP-282)", () => {
       "back on the server's own address",
     );
     assert.deepEqual((await as(USER_1, () => teamNetwork())).addresses, []);
+  });
+
+  test("a team's networks on a server are those of what runs there: a preview on its own server, an App still leaving", async () => {
+    await seedServer(db, "srv_2", { provisioned: true });
+    await seedServer(db, "srv_3", { provisioned: true });
+    await db.insert(appPreviews).values({
+      id: "prv_1",
+      appId: "prj_web",
+      prNumber: 1,
+      headBranch: "fix",
+      deployKey: "web-pr-1",
+      lastActivityAt: "2026-12-25T00:00:00.000Z",
+      host: "web-pr-1.acme.com",
+      serverId: "srv_2",
+      createdAt: "2026-12-25T00:00:00.000Z",
+      updatedAt: "2026-12-25T00:00:00.000Z",
+    });
+    await db
+      .update(appsTable)
+      .set({ migrateFromServerId: "srv_3" })
+      .where(eq(appsTable.id, "prj_web"));
+    assert.deepEqual(await teamNetworksOn(TEAM_A, SERVER_1), [TEAM_NET]);
+    assert.deepEqual(await teamNetworksOn(TEAM_A, "srv_2"), [
+      "deplo-preview-web-pr-1",
+    ]);
+    assert.deepEqual(await teamNetworksOn(TEAM_A, "srv_3"), [TEAM_NET]);
   });
 
   test("assignment history keeps 24 months", async () => {

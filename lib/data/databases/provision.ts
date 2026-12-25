@@ -41,11 +41,7 @@ import {
   sanitizeDbIdentifier,
 } from "./validate";
 import { databaseExists, toDTO, type DatabaseDTO } from "./rows";
-import {
-  databasePortAddress,
-  renderDatabaseStack,
-  rerouteRequest,
-} from "./stack";
+import { databaseEndpoint, renderDatabaseStack, rerouteRequest } from "./stack";
 import {
   assertHostPortAvailable,
   assertMayPublishDatabase,
@@ -169,12 +165,18 @@ export async function createDatabase(
     type: input.type,
     username,
     password,
-    host:
-      exposedPort != null
-        ? ((await databasePortAddress({ id, teamId, serverId: server.id })) ??
-          server.host)
-        : service,
-    port: exposedPort != null ? exposedPort : port,
+    ...(await databaseEndpoint(
+      {
+        id,
+        teamId,
+        serverId: server.id,
+        host: service,
+        port,
+        exposedPublicly: exposed,
+        exposedPort,
+      },
+      server,
+    )),
     dbName,
   });
 

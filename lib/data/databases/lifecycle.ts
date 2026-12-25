@@ -1,18 +1,17 @@
 import "server-only";
 
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { getServerById } from "../servers/roster";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { ipAssignments } from "../../db/schema/control-plane/network";
 import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { deleteBackupsWithTarget } from "../backups/artifact-delete";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { withKeyedLock } from "../keyed-mutex";
-import { portsMovedOff, releasesWaitingOn } from "../ip-pool/binding";
+import { releasesWaitingOn } from "../ip-pool/binding";
 import { forgetRow } from "../team-lifecycle/running";
 import { enqueueTeardowns } from "../teardown-queue";
 import { assertDataCopyIntact, clearDataCopyError } from "../data-copy";
@@ -21,6 +20,7 @@ import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { assertNotProvisioning, databaseExists, requireDatabase } from "./rows";
 import {
   databasePassword,
+  databaseRendered,
   renderDatabaseStack,
   rerouteDatabase,
   rerouteRequest,
@@ -159,8 +159,7 @@ export async function redeployDatabase(
     } finally {
       conn.close();
     }
-    if (waiting.length > 0)
-      await portsMovedOff("database", id, inArray(ipAssignments.id, waiting));
+    await databaseRendered(cur, waiting);
     await getDb()
       .update(databasesTable)
       .set({ status: "running" })
@@ -192,6 +191,7 @@ export async function wipeDatabase(id: string): Promise<void> {
     assertNotProvisioning(cur, "rebuild");
     await assertNotPausedForMove("database", id);
     const password = databasePassword(cur);
+    const waiting = await releasesWaitingOn("database", id);
     const yaml = await renderDatabaseStack(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {
@@ -212,6 +212,7 @@ export async function wipeDatabase(id: string): Promise<void> {
     } finally {
       conn.close();
     }
+    await databaseRendered(cur, waiting);
     await getDb()
       .update(databasesTable)
       .set({ status: "running" })

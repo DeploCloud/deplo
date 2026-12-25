@@ -33,7 +33,7 @@ import type { Server } from "../../types/server";
 import { assertNotProvisioning, mountsFor, requireDatabase } from "./rows";
 import {
   databasePassword,
-  databasePortAddress,
+  databaseEndpoint,
   dbVolumeHostName,
   renderDatabaseStack,
   rerouteRequest,
@@ -154,14 +154,15 @@ async function applyDatabasePlacement(
         type: cur.type,
         username: cur.username,
         password,
-        host:
-          newExposedPort != null
-            ? ((await databasePortAddress({
-                ...cur,
-                serverId: targetServer.id,
-              })) ?? targetServer.host)
-            : cur.host,
-        port: newExposedPort != null ? newExposedPort : cur.port,
+        ...(await databaseEndpoint(
+          {
+            ...cur,
+            serverId: targetServer.id,
+            exposedPublicly: exposed,
+            exposedPort: newExposedPort,
+          },
+          targetServer,
+        )),
         dbName: cur.dbName,
       }),
     );

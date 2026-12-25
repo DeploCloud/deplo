@@ -238,6 +238,7 @@
     "ipReleased": "Took back the address {address}",
     "ipNamesMoved": "Moved {count, plural, one {# generated address} other {# generated addresses}} to {address}",
     "ipPortsNotMoved": "Could not move the ports of {names} off {address}: they may still answer there until their next deploy",
+    "stoppedOffIp": "Stopped {name}: its ports were still on {address}, which is not its address any more. Deploy it again",
     "smtpOpened": "Opened port 25: this team's Apps can send mail",
     "smtpClosed": "Closed port 25: this team's Apps cannot send mail directly"
   }

@@ -9,6 +9,7 @@ import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
 import { recordActivity } from "../activity";
+import { closeAssignmentsOn } from "../ip-pool/pool";
 import { pendingTeardownsForServer } from "../teardown-queue";
 import { controlPlaneCert, uninstallCommand } from "../../agent/bootstrap";
 import { dropAgentChannel } from "../../infra/agent-client/channel-pool";
@@ -130,7 +131,10 @@ async function removeServerRow(
     .where(eq(serversTable.id, id));
 
   try {
-    await getDb().delete(serversTable).where(eq(serversTable.id, id));
+    await getDb().transaction(async (tx) => {
+      await tx.delete(serversTable).where(eq(serversTable.id, id));
+      await closeAssignmentsOn(id, actorName, tx);
+    });
   } catch (e) {
     await getDb()
       .update(serversTable)

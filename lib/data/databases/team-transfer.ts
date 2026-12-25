@@ -35,8 +35,10 @@ import {
   serverAccess,
   transferCandidates,
 } from "../team-transfer-targets";
+import { heldByTeamOn, stopIfStillOn, waitFor } from "../ip-pool/foreign";
 import { reapplyDatabaseNetwork } from "./environment-move";
 import { requireDatabase } from "./rows";
+import { databasePortAddress, rehostPublicDatabase } from "./stack";
 import { userError } from "../../i18n/user-error";
 
 export interface DatabaseTransferTarget {
@@ -165,6 +167,13 @@ export async function planDatabaseTransfer(
     serverId: cur.serverId,
   });
   const db = getDb();
+  const address = await databasePortAddress(cur);
+  const left =
+    cur.exposedPublicly && cur.status === "running"
+      ? (await heldByTeamOn(teamId, [cur.serverId])).filter(
+          (h) => h.address === address,
+        )
+      : [];
   const assertNameFree = async () => {
     const taken = await db
       .select({ id: databasesTable.id })
@@ -212,6 +221,7 @@ export async function planDatabaseTransfer(
         )
         .returning({ id: databasesTable.id });
       if (moved.length === 0) throw userError("notFound");
+      await waitFor("database", id, left, tx);
       await tx
         .update(suspensionRunning)
         .set({ teamId: destTeamId })
@@ -253,6 +263,8 @@ export async function planDatabaseTransfer(
     },
     finish: async () => {
       await reapplyDatabaseNetwork([id]);
+      await stopIfStillOn("database", id, left);
+      await rehostPublicDatabase(id);
       publishDatabaseChanged(id);
       await recordActivity(
         "database",

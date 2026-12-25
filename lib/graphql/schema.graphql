@@ -768,6 +768,11 @@ type AppTransferInfo {
   deletesTeam: Boolean
 
   """
+  Dedicated IP addresses given to this app alone. They are freed on transfer: the app does not take them along.
+  """
+  dedicatedIps: [String!]
+
+  """
   The git connection authenticating this app's clone, or null. It is always dropped on transfer - a token is owned by the active team and cannot be assumed to reach the repository from another one.
   """
   gitConnectionLabel: String
@@ -782,6 +787,11 @@ type AppTransferInfo {
   People granted this app on its own (a per-app grant or a role scoped to it). Those grants are removed on transfer.
   """
   peopleLosingAccess: Int
+
+  """
+  True when freeing them closes the app's published ports until the new team has a dedicated IP address on that server.
+  """
+  portsClose: Boolean
 
   """
   True when the app is live: it restarts briefly on the new team's network. Nothing is rebuilt.

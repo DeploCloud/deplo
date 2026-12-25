@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getDatabase } from "@/lib/data/databases/rows";
 import {
-  databasePortAddress,
+  databasePublicHost,
   getDatabaseVolumeBytes,
 } from "@/lib/data/databases/stack";
 import { getDatabaseBackupSummary } from "@/lib/data/backups/run-listing";
@@ -69,9 +69,10 @@ export default async function DatabaseOverviewPage(
         environments={environments}
         db={db}
         serverName={server?.name ?? db.serverId}
-        serverHost={
-          (await databasePortAddress(db)) ?? server?.host ?? server?.ip ?? ""
-        }
+        serverHost={await databasePublicHost(
+          db,
+          server?.host ?? server?.ip ?? "",
+        )}
         canReveal={can.has("reveal_secrets")}
         canConfigure={can.has("configure_databases")}
         canExposePorts={mayExposePorts}

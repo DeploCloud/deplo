@@ -14,7 +14,7 @@ import { hasPendingLock, holdKeyedLock } from "../keyed-mutex";
 import { assertNotAlreadyBackingUp } from "./execute-backup";
 import { requireBackupCapability } from "./target-access";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
-import { rerouteRestored, stopRestored } from "./restore";
+import { settleRestored, stopRestored } from "./restore";
 import { resolveTarget, type ResolvedTarget } from "./target-descriptor";
 import type { RestoreEvent } from "../../agent/gen/index.deplo.agent.v1";
 import type { BackupTargetKind } from "../../types/backup";
@@ -135,7 +135,7 @@ export async function prepareUploadRestore(input: {
     agent.close();
     uploadRestoresInFlight.delete(lockKey);
     release();
-    if (!problem && resolved.appId) await rerouteRestored(resolved.appId);
+    if (resolved.appId) await settleRestored(resolved.appId, !problem);
     await stopRestored(teamId, resolved);
   }
 

@@ -56,6 +56,8 @@ type TransferInfo = {
   gitConnectionLabel: string | null;
   cronCount: number;
   databases: TransferDatabase[];
+  dedicatedIps: string[];
+  portsClose: boolean;
   peopleLosingAccess: number;
   tokensLosingAccess: number;
   running: boolean;
@@ -90,6 +92,8 @@ const INFO_QUERY = /* GraphQL */ `
           }
         }
       }
+      dedicatedIps
+      portsClose
       peopleLosingAccess
       tokensLosingAccess
       running
@@ -244,6 +248,12 @@ export function TransferTeamDialog({
           (info.gitConnectionLabel ||
             (info.githubConnected && !target.githubFollows)) &&
           t("repositoryLost", { team: target.name }),
+        info.dedicatedIps.length > 0 &&
+          t("dedicatedIpFreed", {
+            count: info.dedicatedIps.length,
+            ips: f.list(info.dedicatedIps),
+          }),
+        target && info.portsClose && t("portsClose", { team: target.name }),
       ].filter((x): x is string => Boolean(x));
 
   return (

@@ -11,8 +11,14 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { DB_DATA_DIRS } from "../../deploy/database-compose";
 import { withKeyedLock } from "../keyed-mutex";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
+import { releasesWaitingOn } from "../ip-pool/binding";
 import { requireDatabase } from "./rows";
-import { databasePassword, renderDatabaseStack, rerouteRequest } from "./stack";
+import {
+  databasePassword,
+  databaseRendered,
+  renderDatabaseStack,
+  rerouteRequest,
+} from "./stack";
 import type { DatabaseMount, DatabaseType } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { translateError, userError } from "../../i18n/user-error";
@@ -104,6 +110,7 @@ export async function setDatabaseMounts(
     if (cur.status === "provisioning") return;
     const password = databasePassword(cur);
     const next = { ...cur, mounts: validated };
+    const waiting = await releasesWaitingOn("database", id);
     const conn = await connectAgent(cur.serverId);
     try {
       const res = await conn.reroute(
@@ -119,6 +126,7 @@ export async function setDatabaseMounts(
     } finally {
       conn.close();
     }
+    await databaseRendered(next, waiting);
   });
   await recordActivity(
     "database",

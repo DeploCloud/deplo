@@ -8,6 +8,7 @@ import { ipAssignments } from "../../db/schema/control-plane/network";
 import { assembleDatabase } from "../backup-rows";
 import { requireActiveTeamId } from "../../membership";
 import {
+  decryptSecret,
   decryptSecretOrThrow,
   deriveKey,
   encryptSecret,
@@ -19,6 +20,7 @@ import { serverSupports } from "../../infra/agent-client/preflight";
 import {
   buildConnectionString,
   generateDatabaseCompose,
+  parseConnectionHost,
   parseConnectionPassword,
 } from "../../deploy/database-compose";
 import { stackFilesDir } from "../../deploy/deploy-key";
@@ -28,6 +30,7 @@ import type { Database } from "../../types/database";
 import { isPausedForMove } from "../deplo-move/source-guard";
 import {
   addressesOfApp,
+  everGivenOn,
   heldOn,
   portsMovedOff,
   releasedOn,
@@ -60,13 +63,94 @@ export async function databasePortAddress(
   return addressesOfApp(await heldOn(db.serverId), db)[0] ?? null;
 }
 
-/** A public database's saved connection string names where its port is published: the team's address there, else the server. */
+type Reached = Pick<
+  Database,
+  | "id"
+  | "teamId"
+  | "serverId"
+  | "host"
+  | "port"
+  | "exposedPublicly"
+  | "exposedPort"
+>;
+
+/** Where a database answers: its published port, else its name on its own network. Hosting publishes nothing without an address of the team's. */
+export async function databaseEndpoint(
+  db: Reached,
+  server: { host: string },
+): Promise<{ host: string; port: number }> {
+  if (db.exposedPublicly && db.exposedPort != null) {
+    const address = await databasePortAddress(db);
+    if (address || !(await isHostingProfile()))
+      return { host: address ?? server.host, port: db.exposedPort };
+  }
+  return { host: db.host, port: db.port };
+}
+
+/** The host a public database's port answers on right now, "" while it is closed: a new address counts from the render that publishes on it. */
+export async function databasePublicHost(
+  db: Reached,
+  serverHost: string,
+): Promise<string> {
+  const { host } = await databaseEndpoint(db, { host: serverHost });
+  if (host === db.host) return "";
+  if (!(await databasePortAddress(db))) return host;
+  const [row] = await getDb()
+    .select({ conn: databasesTable.connectionStringEnc })
+    .from(databasesTable)
+    .where(eq(databasesTable.id, db.id));
+  const saved = parseConnectionHost(decryptSecret(row?.conn ?? ""));
+  return saved === db.host ? "" : saved;
+}
+
+/** The saved connection string names where the port is published, once a render has put it there. Untouched on a server that never gave an address out. */
+async function saveEndpoint(cur: Database): Promise<void> {
+  if (!cur.exposedPublicly || cur.exposedPort == null) return;
+  if (
+    !(await isHostingProfile()) &&
+    (await everGivenOn(cur.serverId)).length === 0
+  )
+    return;
+  const server = await getServerById(cur.serverId);
+  if (!server) return;
+  const conn = buildConnectionString({
+    type: cur.type,
+    username: cur.username,
+    password: databasePassword(cur),
+    ...(await databaseEndpoint(cur, server)),
+    dbName: cur.dbName,
+  });
+  await getDb()
+    .update(databasesTable)
+    .set({ connectionStringEnc: encryptSecret(conn) })
+    .where(
+      and(
+        eq(databasesTable.id, cur.id),
+        // A password rotated meanwhile is never written back.
+        eq(databasesTable.connectionStringEnc, cur.connectionStringEnc),
+      ),
+    );
+}
+
+/** A public database whose team or address changed: its saved connection string stops naming the old one, rendered again or not. */
+export async function rehostPublicDatabase(id: string): Promise<void> {
+  await withKeyedLock(id, async () => {
+    const [row] = await getDb()
+      .select()
+      .from(databasesTable)
+      .where(eq(databasesTable.id, id));
+    const cur = row && assembleDatabase(row, await mountsFor(id));
+    if (cur) await saveEndpoint(cur);
+  }).catch((e) =>
+    console.warn(`[deplo] ${id}: connection string not rehosted:`, e),
+  );
+}
+
+/** The same for every public database of the team on that server. */
 export async function rehostPublicDatabases(
   serverId: string,
   teamId: string,
 ): Promise<void> {
-  const server = await getServerById(serverId);
-  if (!server) return;
   const rows = await getDb()
     .select({ id: databasesTable.id })
     .from(databasesTable)
@@ -77,29 +161,17 @@ export async function rehostPublicDatabases(
         eq(databasesTable.exposedPublicly, true),
       ),
     );
-  for (const { id } of rows)
-    await withKeyedLock(id, async () => {
-      const [row] = await getDb()
-        .select()
-        .from(databasesTable)
-        .where(eq(databasesTable.id, id));
-      const cur = row && assembleDatabase(row, await mountsFor(id));
-      if (!cur?.exposedPublicly || cur.exposedPort == null) return;
-      const conn = buildConnectionString({
-        type: cur.type,
-        username: cur.username,
-        password: databasePassword(cur),
-        host: (await databasePortAddress(cur)) ?? server.host,
-        port: cur.exposedPort,
-        dbName: cur.dbName,
-      });
-      await getDb()
-        .update(databasesTable)
-        .set({ connectionStringEnc: encryptSecret(conn) })
-        .where(eq(databasesTable.id, id));
-    }).catch((e) =>
-      console.warn(`[deplo] ${id}: connection string not rehosted:`, e),
-    );
+  for (const { id } of rows) await rehostPublicDatabase(id);
+}
+
+/** What a render that just went through leaves true: no release waits on the database, and its connection string says where it answers. */
+export async function databaseRendered(
+  db: Database,
+  waiting: string[],
+): Promise<void> {
+  if (waiting.length > 0)
+    await portsMovedOff("database", db.id, inArray(ipAssignments.id, waiting));
+  await saveEndpoint(db);
 }
 
 export async function renderDatabaseStack(
@@ -246,8 +318,7 @@ export async function rerouteDatabase(
           ),
         );
     }
-    if (waiting.length > 0)
-      await portsMovedOff("database", id, inArray(ipAssignments.id, waiting));
+    await databaseRendered(cur, waiting);
     return unchanged ? "unchanged" : "rerouted";
   } finally {
     conn.close();

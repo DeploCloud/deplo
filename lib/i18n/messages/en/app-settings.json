@@ -355,6 +355,8 @@
     "tokens": "{count, plural, one {# API token} other {# API tokens}}",
     "losingAccess": "{who} with access to just this app lose it.",
     "repositoryLost": "Auto-deploy stops: reconnect the repository from {team}.",
+    "dedicatedIpFreed": "{count, plural, one {Its dedicated IP {ips} is} other {Its dedicated IPs {ips} are}} freed: the App does not take {count, plural, one {it} other {them}} along.",
+    "portsClose": "Its open ports close until {team} has a dedicated IP on this server.",
     "restarts": "It restarts briefly.",
     "losesAccessTo": "This team loses access to {names}.",
     "othersStopReaching": "{apps} {count, plural, one {stops} other {stop}} reaching {name}.",

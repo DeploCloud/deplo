@@ -355,6 +355,8 @@
     "tokens": "{count, plural, one {# jeton d'API} other {# jetons d'API}}",
     "losingAccess": "Accès perdu pour {who} n'ayant accès qu'à cette App.",
     "repositoryLost": "Le deploy automatique s'arrête : reconnectez le dépôt depuis {team}.",
+    "dedicatedIpFreed": "{count, plural, one {Son IP dédiée {ips} est libérée} other {Ses IP dédiées {ips} sont libérées}} : l'App ne {count, plural, one {l'emporte} other {les emporte}} pas.",
+    "portsClose": "Ses ports ouverts se ferment jusqu'à ce que {team} ait une IP dédiée sur ce serveur.",
     "restarts": "Elle redémarre brièvement.",
     "losesAccessTo": "Cette équipe perd l'accès à {names}.",
     "othersStopReaching": "{apps} {count, plural, one {ne joindra} other {ne joindront}} plus {name}.",

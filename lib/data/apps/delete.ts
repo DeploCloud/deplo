@@ -16,6 +16,7 @@ import { destroyPreviewsForApp } from "../../deploy/preview-lifecycle/close";
 import { removeUploads } from "../../deploy/upload";
 import { appOwnVolumeNames } from "../project-backup-descriptor";
 import { sweepSupersededAppImages } from "../docker-cleanup/deploy-sweep";
+import { releaseOrphanAddresses } from "../ip-pool/orphans";
 import { teardownOrQueue } from "../teardown-queue";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
@@ -198,6 +199,7 @@ export async function destroyApp(project: App, actor: string): Promise<void> {
     null,
     project.teamId,
   );
+  await releaseOrphanAddresses();
   await deleteTeamIfEmpty(project.teamId);
 }
 
@@ -307,6 +309,7 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
       apps[0]!.teamId,
     );
   }
+  await releaseOrphanAddresses();
   await deleteTeamIfEmpty(apps[0]!.teamId);
 }
 

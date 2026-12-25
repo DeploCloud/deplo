@@ -267,6 +267,14 @@ export function buildConnectionString(a: {
   }
 }
 
+export function parseConnectionHost(conn: string): string {
+  try {
+    return new URL(conn).hostname.replace(/^\[(.*)\]$/, "$1");
+  } catch {
+    return "";
+  }
+}
+
 export function parseConnectionPassword(conn: string): string {
   try {
     return decodeURIComponent(new URL(conn).password);

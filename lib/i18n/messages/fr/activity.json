@@ -238,6 +238,7 @@
     "ipReleased": "Repris l'adresse {address}",
     "ipNamesMoved": "{count, plural, one {# adresse générée déplacée} other {# adresses générées déplacées}} vers {address}",
     "ipPortsNotMoved": "Les ports de {names} n'ont pas quitté {address} : ils peuvent encore y répondre jusqu'à leur prochain deploy",
+    "stoppedOffIp": "{name} n'est plus en cours d'exécution : ses ports étaient encore sur {address}, qui n'est plus son adresse. Refaites un deploy",
     "smtpOpened": "Port 25 ouvert : les Apps de cette équipe peuvent envoyer des e-mails",
     "smtpClosed": "Port 25 fermé : les Apps de cette équipe ne peuvent pas envoyer d'e-mails directement"
   }

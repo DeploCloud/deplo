@@ -4,6 +4,10 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import {
+  environments as environmentsTable,
+  projects as projectsTable,
+} from "../../db/schema/control-plane/projects";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
   NETWORK_EGRESS_CAPABILITY,
@@ -27,13 +31,15 @@ export async function teamEgressPlan(
   serverId: string,
   teamId: string,
   held: HeldAddress[],
+  alsoOn: string[] = [],
 ): Promise<Map<string, Egress>> {
   const mine = held.filter((h) => h.teamId === teamId);
   const base = pickEgress(
     mine.filter((h) => h.appId == null).map((h) => h.address),
   );
   const plan = new Map<string, Egress>();
-  for (const n of await teamNetworksOn(teamId, serverId)) plan.set(n, base);
+  for (const n of [...(await teamNetworksOn(teamId, serverId)), ...alsoOn])
+    plan.set(n, base);
   const own = mine.filter((h) => h.appId != null);
   if (own.length === 0) return plan;
   const rows = await getDb()
@@ -55,6 +61,18 @@ export async function teamEgressPlan(
     plan.set(appNetwork({ ...app, teamId }), pickEgress(addresses));
   }
   return plan;
+}
+
+/** The networks of the team's top level and of each of its Environments, whatever runs there. */
+export async function homeNetworks(teamId: string): Promise<string[]> {
+  const rows = await getDb()
+    .select({ id: environmentsTable.id })
+    .from(environmentsTable)
+    .innerJoin(projectsTable, eq(projectsTable.id, environmentsTable.projectId))
+    .where(eq(projectsTable.teamId, teamId));
+  return [null, ...rows.map((r) => r.id)].map((environmentId) =>
+    appNetwork({ teamId, environmentId }),
+  );
 }
 
 /** Applies the plan on the server; a network that is not there yet takes it at its next deploy. */

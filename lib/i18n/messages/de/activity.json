@@ -238,6 +238,7 @@
     "ipReleased": "Die Adresse {address} zurückgenommen",
     "ipNamesMoved": "{count, plural, one {# generierte Adresse} other {# generierte Adressen}} auf {address} verschoben",
     "ipPortsNotMoved": "Die Ports von {names} wurden nicht von {address} verschoben: Sie können dort bis zum nächsten Deployment noch antworten",
+    "stoppedOffIp": "{name} wurde gestoppt: Die Ports lagen noch auf {address}, das nicht mehr die eigene Adresse ist. Bitte erneut deployen",
     "smtpOpened": "Port 25 geöffnet: Die Apps dieses Teams können Mails senden",
     "smtpClosed": "Port 25 geschlossen: Die Apps dieses Teams können keine Mails direkt senden"
   }

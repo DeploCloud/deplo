@@ -10,7 +10,7 @@ export interface PortBinding {
   required: boolean;
   /** A render, not a save: a port with no address of the team's to go on is left out. */
   drop?: boolean;
-  /** Addresses the team gave back there: a port written on one is read as written on none. */
+  /** Addresses there that are not this App's, or not any more: a port written on one is read as written on none. */
   released?: readonly string[];
 }
 

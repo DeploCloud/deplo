@@ -1,10 +1,20 @@
 import "server-only";
 
-import { and, asc, desc, eq, isNotNull, isNull, lt } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+} from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import {
   ipAssignments,
+  ipPortsLeft,
   serverIpAddresses,
 } from "../../db/schema/control-plane/network";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
@@ -202,6 +212,34 @@ export async function ipAssignmentHistory(filter: {
     .where(and(...where))
     .orderBy(desc(ipAssignments.assignedAt))
     .limit(200);
+}
+
+/** A server that goes takes its addresses with it: nobody holds them any more, and nothing waits on them. */
+export async function closeAssignmentsOn(
+  serverId: string,
+  actor: string,
+  tx: DbTx,
+): Promise<void> {
+  await tx
+    .delete(ipPortsLeft)
+    .where(
+      inArray(
+        ipPortsLeft.assignmentId,
+        tx
+          .select({ id: ipAssignments.id })
+          .from(ipAssignments)
+          .where(eq(ipAssignments.serverId, serverId)),
+      ),
+    );
+  await tx
+    .update(ipAssignments)
+    .set({ releasedAt: nowIso(), releasedBy: actor })
+    .where(
+      and(
+        eq(ipAssignments.serverId, serverId),
+        isNull(ipAssignments.releasedAt),
+      ),
+    );
 }
 
 /** The maintenance sweep: an assignment released 24 months ago is forgotten. */

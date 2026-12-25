@@ -62,6 +62,10 @@ export let unreachable = new Set<string>();
 export let neverDeployed = new Set<string>();
 export let stopRefused = new Set<string>();
 export let upFails = new Set<string>();
+/** Stacks whose containers survive a delete. */
+export let survives = new Set<string>();
+/** What a restore brings back up, by slug. */
+export let archived: Record<string, string> = {};
 export let agentCapabilities: string[] = [];
 export let broughtUp: {
   slug: string;
@@ -113,7 +117,21 @@ export function releaseFixture(): void {
               ? { ok: false, error: "the daemon is busy" }
               : { ok: true, error: "" };
           },
-          listInstances: async () => [],
+          listInstances: async (_id: string, slug: string) =>
+            survives.has(slug) ? [{ name: `deplo-${slug}` }] : [],
+          destroyStack: async (slug: string) => {
+            calls.push(`destroy ${slug}`);
+            if (survives.has(slug)) return { ok: false, error: "disk busy" };
+            neverDeployed.add(slug);
+            delete deployed[slug];
+            return { ok: true, error: "" };
+          },
+          removeImage: async () => ({ ok: true, error: "" }),
+          restore: async function* (req: { project?: { slug: string } }) {
+            const slug = req.project!.slug;
+            deployed[slug] = archived[slug]!;
+            yield { result: { ok: true, error: "" } };
+          },
           startStack: async (slug: string) => {
             calls.push(`start ${slug}`);
             return { ok: true, error: "" };
@@ -156,6 +174,8 @@ export function releaseFixture(): void {
     neverDeployed = new Set();
     stopRefused = new Set();
     upFails = new Set();
+    survives = new Set();
+    archived = {};
     agentCapabilities = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
     broughtUp = [];
     deploys = [];
@@ -164,7 +184,7 @@ export function releaseFixture(): void {
     calls = [];
     __resetCooldowns();
     await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table databases, server_ip_addresses, ip_assignments, activities restart identity cascade;
+    truncate table databases, pending_teardowns, backup_runs, backup_destination, server_ip_addresses, ip_assignments, activities restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
     await seedIdentity(db, {
       users: [

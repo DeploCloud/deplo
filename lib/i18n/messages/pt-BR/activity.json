@@ -238,6 +238,7 @@
     "ipReleased": "Retirado o endereço {address}",
     "ipNamesMoved": "{count, plural, one {# endereço gerado movido} other {# endereços gerados movidos}} para {address}",
     "ipPortsNotMoved": "As portas de {names} não saíram de {address}: elas ainda podem responder ali até o próximo deploy",
+    "stoppedOffIp": "{name} não está mais em execução: suas portas ainda estavam em {address}, que não é mais seu endereço. Faça outro deploy",
     "smtpOpened": "Porta 25 aberta: as Apps deste time podem enviar e-mail",
     "smtpClosed": "Porta 25 fechada: as Apps deste time não podem enviar e-mail diretamente"
   }

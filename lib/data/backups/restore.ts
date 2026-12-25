@@ -8,6 +8,13 @@ import { assembleBackupRun } from "../backup-rows";
 import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
+import { loadAppGraph } from "../app-graph-load";
+import {
+  notItsOwn,
+  publishedAmong,
+  stopIfStillOn,
+  waitFor,
+} from "../ip-pool/foreign";
 import { withKeyedLock } from "../keyed-mutex";
 import { assertNotAlreadyBackingUp } from "./execute-backup";
 import { dispatchAlert } from "../../notify/dispatch";
@@ -98,9 +105,8 @@ export async function restoreBackup(
     }
   });
 
-  if (!failure && run.targetKind === "app" && target.appId) {
-    await rerouteRestored(target.appId);
-  }
+  if (run.targetKind === "app" && target.appId)
+    await settleRestored(target.appId, failure === null);
   await stopRestored(teamId, target);
 
   await recordActivity(
@@ -147,14 +153,24 @@ export async function stopRestored(
   });
 }
 
-/** The agent brought the backed-up stack up: this puts it on what the App has now. */
-export async function rerouteRestored(appId: string): Promise<void> {
-  const { rerouteApp } = await import("../../deploy/build/reroute");
-  await rerouteApp(appId).catch((e) => {
-    console.warn(
-      `[deplo] ${appId} was restored but could not be put back on its network: ${
-        e instanceof Error ? e.message : String(e)
-      }`,
-    );
-  });
+/** The agent brought the backed-up stack up, on the ports it had then: this puts it on what the App has now. */
+export async function settleRestored(
+  appId: string,
+  restored: boolean,
+): Promise<void> {
+  const app = await loadAppGraph(appId);
+  if (!app) return;
+  const foreign = await publishedAmong(app.slug, await notItsOwn(app));
+  await waitFor("app", appId, foreign);
+  if (restored) {
+    const { rerouteApp } = await import("../../deploy/build/reroute");
+    await rerouteApp(appId).catch((e) => {
+      console.warn(
+        `[deplo] ${appId} was restored but could not be put back on its network: ${
+          e instanceof Error ? e.message : String(e)
+        }`,
+      );
+    });
+  }
+  await stopIfStillOn("app", appId, foreign);
 }

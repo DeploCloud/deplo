@@ -8,6 +8,7 @@ import {
   apps as appsTable,
 } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { pendingTeardowns } from "../../db/schema/control-plane/deployments";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import {
   suspensionRunning,
@@ -22,7 +23,7 @@ import {
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
-import { activityText } from "../../i18n/activity-text";
+import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { NETWORK_EGRESS_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
@@ -53,7 +54,7 @@ import {
   type TeamBounds,
 } from "../team-lifecycle/bounds";
 import { heldOn, stopWaiting, waitsOn, wildcardIpFor } from "./binding";
-import { applyEgressPlan, teamEgressPlan } from "./egress";
+import { applyEgressPlan, homeNetworks, teamEgressPlan } from "./egress";
 import { bindOn, cleanPoolAddress } from "./pool";
 
 export interface AssignAddressInput {
@@ -144,7 +145,6 @@ export async function assignAddressAs(
       if (!given.length) throw userError("servers.ipPool.taken", { address });
       await moveNetworks(server.id, input.teamId);
       await markPending(server.id, input.teamId, input.appId ?? null);
-      if (!input.appId) await rehostPublicDatabases(server.id, input.teamId);
     } catch (e) {
       // The bind outlives a reboot: without its row nobody would ever release it.
       await db.delete(ipAssignments).where(eq(ipAssignments.id, id));
@@ -200,28 +200,48 @@ export async function releaseAddressAs(
     const [row] = await current();
     if (!row) throw userError("servers.ipPool.notAssigned");
     const workloads = await mayHavePorts(row);
+    const deleted = await deletedStillOn(row);
     const at = nowIso();
     const marks = [
       ...workloads.apps.map((a) => ({ kind: "app" as const, id: a.id })),
       ...workloads.dbs.map((d) => ({ kind: "database" as const, id: d.id })),
+      ...deleted.map((id) => ({ kind: "app" as const, id })),
     ].map(({ kind, id }) => ({ assignmentId: row.id, kind, workloadId: id }));
+    let added: { kind: PortsKind; id: string }[] = [];
     // Marked before anything is tried: whatever stops Deplo from here on, the address stays held.
     await db.transaction(async (tx) => {
-      if (marks.length) await tx.insert(ipPortsLeft).values(marks);
+      if (marks.length)
+        added = await tx
+          .insert(ipPortsLeft)
+          .values(marks)
+          .onConflictDoNothing()
+          .returning({ kind: ipPortsLeft.kind, id: ipPortsLeft.workloadId });
       await tx
         .update(ipAssignments)
         .set({ releasedAt: at, releasedBy: opts.actor })
         .where(eq(ipAssignments.id, row.id));
     });
     try {
-      await moveNetworks(row.serverId, row.teamId);
+      // One that left the team, or was deleted, may still be on a network no App of the team is on any more.
+      const alsoOn =
+        deleted.length > 0 || workloads.apps.some((a) => a.marked)
+          ? await homeNetworks(row.teamId)
+          : [];
+      await moveNetworks(row.serverId, row.teamId, alsoOn);
       await unbind(row.serverId, row.address);
     } catch (e) {
       // Still on the server: the team keeps it until a release goes through.
       await db.transaction(async (tx) => {
-        await tx
-          .delete(ipPortsLeft)
-          .where(eq(ipPortsLeft.assignmentId, row.id));
+        for (const m of added)
+          await tx
+            .delete(ipPortsLeft)
+            .where(
+              and(
+                eq(ipPortsLeft.assignmentId, row.id),
+                eq(ipPortsLeft.kind, m.kind),
+                eq(ipPortsLeft.workloadId, m.id),
+              ),
+            );
         await tx
           .update(ipAssignments)
           .set({ releasedAt: null, releasedBy: null })
@@ -232,12 +252,10 @@ export async function releaseAddressAs(
     const bounds = await teamBounds(row.teamId);
     await reapplyPorts(row, workloads, opts.actor, bounds);
     if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
-    await recordActivity(
-      "instance",
+    await recordRelease(
+      row,
       activityText("teams.ipReleased", { address: row.address }),
       opts.actor,
-      row.appId,
-      row.teamId,
     );
     await rehostTeamNames(
       row.serverId,
@@ -250,7 +268,7 @@ export async function releaseAddressAs(
 }
 
 // A generated name carries the address the App answers on, so it follows the assign or release like a rename.
-async function rehostTeamNames(
+export async function rehostTeamNames(
   serverId: string,
   teamId: string,
   changed: string,
@@ -319,8 +337,40 @@ async function rehostTeamNames(
     );
 }
 
-async function moveNetworks(serverId: string, teamId: string): Promise<void> {
-  const plan = await teamEgressPlan(serverId, teamId, await heldOn(serverId));
+/** In the team's Activity, and the App's while it is still in it; a deleted team has none. */
+async function recordRelease(
+  row: Released,
+  text: ActivityText,
+  actor: string,
+): Promise<void> {
+  const db = getDb();
+  if (!(await db.$count(teamsTable, eq(teamsTable.id, row.teamId)))) return;
+  const own =
+    row.appId &&
+    (await db.$count(
+      appsTable,
+      and(eq(appsTable.id, row.appId), eq(appsTable.teamId, row.teamId)),
+    ));
+  await recordActivity(
+    "instance",
+    text,
+    actor,
+    own ? row.appId : null,
+    row.teamId,
+  );
+}
+
+async function moveNetworks(
+  serverId: string,
+  teamId: string,
+  alsoOn: string[] = [],
+): Promise<void> {
+  const plan = await teamEgressPlan(
+    serverId,
+    teamId,
+    await heldOn(serverId),
+    alsoOn,
+  );
   if (plan.size === 0) return;
   const conn = await connectAgent(serverId);
   try {
@@ -359,7 +409,7 @@ async function mayPublishOn(
   appId: string,
   row: { serverId: string; address: string },
   stopFailed: boolean,
-  marked = false,
+  marked: boolean,
 ): Promise<boolean> {
   const app = await loadAppGraph(appId);
   if (!app) return false;
@@ -415,14 +465,43 @@ const appsOf = (row: Released) =>
     row.appId ? eq(appsTable.id, row.appId) : undefined,
   );
 
-/** What a release re-applies, or finds to hold nothing. */
+/** Deleted stacks whose containers may still publish on the address: their teardown has not gone through. */
+async function deletedStillOn(row: Released): Promise<string[]> {
+  const pending = await getDb()
+    .select({
+      deployKey: pendingTeardowns.deployKey,
+      id: pendingTeardowns.projectLabel,
+    })
+    .from(pendingTeardowns)
+    .where(eq(pendingTeardowns.serverId, row.serverId));
+  const still: string[] = [];
+  for (const p of pending) {
+    const stack = await stackOn(row.serverId, p.deployKey).catch(() => null);
+    if (
+      p.id === row.appId ||
+      !stack ||
+      (stack.exists && stackPublishesOn(stack.yaml, row.address))
+    )
+      still.push(p.id);
+  }
+  return still;
+}
+
+/** What a release re-applies, or finds to hold nothing: the team's, and what a transfer or a restore left on the address. */
 async function mayHavePorts(row: Released) {
   const db = getDb();
+  const marked = await db
+    .select({ kind: ipPortsLeft.kind, id: ipPortsLeft.workloadId })
+    .from(ipPortsLeft)
+    .where(eq(ipPortsLeft.assignmentId, row.id));
+  const of = (kind: PortsKind) =>
+    marked.filter((m) => m.kind === kind).map((m) => m.id);
   const [apps, dbs] = await Promise.all([
     db
       .select({
         id: appsTable.id,
         name: appsTable.name,
+        teamId: appsTable.teamId,
         slug: appsTable.slug,
         serverId: appsTable.serverId,
         source: appsTable.source,
@@ -430,23 +509,34 @@ async function mayHavePorts(row: Released) {
         dockerImage: appsTable.dockerImage,
       })
       .from(appsTable)
-      .where(appsOf(row)),
-    row.appId
-      ? []
-      : db
-          .select({ id: databasesTable.id, name: databasesTable.name })
-          .from(databasesTable)
-          .where(
-            and(
-              eq(databasesTable.serverId, row.serverId),
-              eq(databasesTable.teamId, row.teamId),
-              eq(databasesTable.exposedPublicly, true),
-              // A stopped one publishes nothing, and Start renders it again.
-              eq(databasesTable.status, "running"),
-            ),
-          ),
+      .where(or(appsOf(row), inArray(appsTable.id, of("app")))),
+    db
+      .select({
+        id: databasesTable.id,
+        name: databasesTable.name,
+        teamId: databasesTable.teamId,
+        status: databasesTable.status,
+      })
+      .from(databasesTable)
+      .where(
+        or(
+          inArray(databasesTable.id, of("database")),
+          row.appId
+            ? undefined
+            : and(
+                eq(databasesTable.serverId, row.serverId),
+                eq(databasesTable.teamId, row.teamId),
+                eq(databasesTable.exposedPublicly, true),
+                // A stopped one publishes nothing, and Start renders it again.
+                eq(databasesTable.status, "running"),
+              ),
+        ),
+      ),
   ]);
-  return { apps, dbs };
+  return {
+    apps: apps.map((a) => ({ ...a, marked: of("app").includes(a.id) })),
+    dbs,
+  };
 }
 
 // Running ports would stay on the unbound address: they move now, not at the next deploy (decision 2026-12-25).
@@ -461,15 +551,22 @@ async function reapplyPorts(
     db
       .selectDistinct({ id: appPortsTable.appId })
       .from(appPortsTable)
-      .innerJoin(appsTable, eq(appsTable.id, appPortsTable.appId))
-      .where(appsOf(row)),
+      .where(
+        inArray(
+          appPortsTable.appId,
+          apps.map((a) => a.id),
+        ),
+      ),
     db
       .select({ id: suspensionRunning.id })
       .from(suspensionRunning)
       .where(
         and(
           eq(suspensionRunning.kind, "app"),
-          eq(suspensionRunning.teamId, row.teamId),
+          inArray(
+            suspensionRunning.id,
+            apps.map((a) => a.id),
+          ),
           isNotNull(suspensionRunning.stopError),
         ),
       ),
@@ -477,9 +574,10 @@ async function reapplyPorts(
   const ported = new Set(withPorts.map((p) => p.id));
   const stopFailed = new Set(unstopped.map((u) => u.id));
   const names: string[] = [];
+  let left = false;
   const attempt = async (
     kind: PortsKind,
-    w: { id: string; name: string },
+    w: { id: string; name: string; teamId: string },
     mayStay: () => Promise<boolean>,
   ) => {
     try {
@@ -488,19 +586,24 @@ async function reapplyPorts(
     } catch (e) {
       console.warn(`[deplo] moving ${w.name}'s ports off ${row.address}:`, e);
     }
-    names.push(w.name);
+    left = true;
+    // The team reads only its own names.
+    if (w.teamId === row.teamId) names.push(w.name);
   };
   for (const app of apps)
     await attempt("app", app, async () => {
       const elsewhere = app.serverId !== row.serverId;
       // A render would start a suspended App, and one moving away renders on its new server.
+      const theirs =
+        app.teamId === row.teamId ? bounds : await teamBounds(app.teamId);
       if (
         !elsewhere &&
         !stopFailed.has(app.id) &&
-        !appReadOnly(bounds, app.id)
+        !appReadOnly(theirs, app.id)
       ) {
         // Ports taken off since its last deploy, or a source changed since, still show in the stack.
         const publishes =
+          app.marked ||
           usesComposeStack({ ...app, repo: null }) ||
           ported.has(app.id) ||
           stackPublishesOn(
@@ -510,21 +613,34 @@ async function reapplyPorts(
         if (!publishes || (await rerouteApp(app.id)) !== "deferred")
           return false;
       }
-      return mayPublishOn(app.id, row, stopFailed.has(app.id));
+      return mayPublishOn(app.id, row, stopFailed.has(app.id), app.marked);
     });
   for (const d of dbs)
     await attempt("database", d, () =>
       withKeyedLock(
         d.id,
-        async () => (await rerouteDatabase(d.id)) === "deferred",
+        async () =>
+          d.status === "running" &&
+          (await rerouteDatabase(d.id)) === "deferred",
       ),
     );
-  if (names.length === 0) return;
-  const text = activityText("teams.ipPortsNotMoved", {
-    address: row.address,
-    names: names.join(", "),
-  });
-  await recordActivity("instance", text, actor, row.appId, row.teamId);
+  if (!left) return;
+  if (names.length > 0)
+    await recordRelease(
+      row,
+      activityText("teams.ipPortsNotMoved", {
+        address: row.address,
+        names: names.join(", "),
+      }),
+      actor,
+    );
+  await alertPortsNotMoved(row);
+}
+
+/** Tells the staff an address still has ports on it that are not its holder's. */
+export async function alertPortsNotMoved(
+  row: Pick<Released, "id" | "serverId" | "address">,
+): Promise<void> {
   const server = await getServerById(row.serverId);
   dispatchInstanceAlert({
     key: "ip_ports_not_moved",
@@ -540,7 +656,7 @@ async function reapplyPorts(
   });
 }
 
-// A workload deleted since needs nothing more: only the living ones still hold the address up.
+// A deleted workload holds the address up only until its containers are gone.
 async function portsStillOn(
   serverId: string,
   address: string,
@@ -560,7 +676,7 @@ async function portsStillOn(
     marks.filter((m) => m.kind === kind).map((m) => m.id);
   const apps = of("app");
   const dbs = of("database");
-  const [liveApps, liveDbs] = await Promise.all([
+  const [liveApps, liveDbs, deleted] = await Promise.all([
     apps.length
       ? db
           .select({ name: appsTable.name })
@@ -573,8 +689,17 @@ async function portsStillOn(
           .from(databasesTable)
           .where(inArray(databasesTable.id, dbs))
       : [],
+    db
+      .select({ name: pendingTeardowns.label })
+      .from(pendingTeardowns)
+      .where(
+        and(
+          eq(pendingTeardowns.serverId, serverId),
+          inArray(pendingTeardowns.projectLabel, [...apps, ...dbs]),
+        ),
+      ),
   ]);
-  return [...liveApps, ...liveDbs].map((w) => w.name);
+  return [...liveApps, ...liveDbs, ...deleted].map((w) => w.name);
 }
 
 // Published ports move to the new address at the next deploy, as any other change that needs one.
