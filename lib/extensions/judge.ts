@@ -320,14 +320,13 @@ export async function judgeClick(run: Run, input?: unknown): Promise<Caller> {
       ? "only a person clicks a function"
       : installation?.status !== "active"
         ? "the installation is not active"
-        : run.teamId === null && !reachesInstance(manifest, action)
-          ? "the function needs a team"
-          : await personOf(
-              run,
-              action,
-              run.teamId,
-              await staffClick(run, action, installation),
-            );
+        : await personOf(
+            run,
+            action,
+            run.teamId,
+            manifest,
+            await staffClick(run, action, installation),
+          );
   const reason =
     typeof person === "string"
       ? person
@@ -654,10 +653,14 @@ async function staffClick(
   installation: Installation | undefined,
 ): Promise<Staff | null> {
   if (run.userId === null || !installation) return null;
-  const { user_permissions } = installation.manifest as Partial<Manifest>;
-  const declared = user_permissions?.find((u) => u.name === action?.permission);
-  if (declared?.reach !== "instance") return null;
-  if (!(await profileInstallation(installation))) return null;
+  const manifest = installation.manifest as Partial<Manifest>;
+  if (!reachesInstance(manifest, action)) return null;
+  return (await profileInstallation(installation))
+    ? accountOf(run.userId)
+    : null;
+}
+
+async function accountOf(id: string): Promise<Staff> {
   const [user] = await getDb()
     .select({
       name: users.name,
@@ -665,10 +668,10 @@ async function staffClick(
       mustChangePassword: users.mustChangePassword,
     })
     .from(users)
-    .where(eq(users.id, run.userId))
+    .where(eq(users.id, id))
     .limit(1);
   return {
-    id: run.userId,
+    id,
     name: user?.name ?? "",
     active: Boolean(user && !user.suspended && !user.mustChangePassword),
   };
@@ -683,7 +686,7 @@ async function clickProblem(
   staff: Staff | null,
 ): Promise<string | null> {
   if (run.userId === null) return null;
-  const person = await personOf(run, action, teamId, staff);
+  const person = await personOf(run, action, teamId, manifest, staff);
   return typeof person === "string"
     ? person
     : functionPermissionProblem(action, person, manifest);
@@ -694,17 +697,21 @@ async function personOf(
   run: Run,
   action: ActionPermission | null,
   teamId: string | null,
+  manifest: Partial<Manifest>,
   staff: Staff | null,
 ): Promise<FunctionPerson | string> {
-  if (staff) {
-    // What the member's gates and lib/data ask of a person on the request: nobody is on this one.
-    if (!staff.active) return "the person's account is not active";
+  // Neither the click nor the call names a team: the instance area, where the person stays on the request.
+  if (staff || (teamId ?? run.teamId) === null) {
+    if (!reachesInstance(manifest, action)) return "the function needs a team";
+    const { id, active } = staff ?? (await accountOf(run.userId!));
+    // What the member's gates and lib/data ask of a person in a team: nobody asked it here.
+    if (!active) return "the person's account is not active";
     return {
       capabilities: [],
-      extensionPermissions: await userInstanceGrants(staff.id),
+      extensionPermissions: await userInstanceGrants(id),
       wholeTeam: false,
-      instanceAdmin: await storedInstanceAdmin(staff.id),
-      needsTwoFactor: await staffNeedsTwoFactor(staff.id),
+      instanceAdmin: await storedInstanceAdmin(id),
+      needsTwoFactor: await staffNeedsTwoFactor(id),
     };
   }
   const team = teamId ?? run.teamId!;

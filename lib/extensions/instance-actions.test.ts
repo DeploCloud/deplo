@@ -560,22 +560,35 @@ test("a staff click's Activity names the person and the extension, an extension 
   );
 });
 
-test("another extension's instance function still needs membership for a team action", async () => {
+// Not the profile's: an admin uploaded it, and STAFF holds its one instance permission.
+async function seedUptime(permissions = ["apps.deploy"]): Promise<void> {
   await db.insert(extensionInstallations).values({
     id: "ext_uptime",
     slug: "uptime",
     version: "1.0.0",
     manifest: {
       slug: "uptime",
-      permissions: ["apps.deploy"],
+      permissions,
       user_permissions: [
         { name: "ext.uptime.staff", label: "Staff", reach: "instance" },
       ],
-      actions: { staff: "ext.uptime.staff" },
+      actions: { staff: "ext.uptime.staff", member: "view" },
     },
     installedAt: "2026-01-01T00:00:00.000Z",
   });
   await grantInstance(db, STAFF, "ext.uptime.staff");
+}
+const areaClick = (userId = STAFF, fn = "staff") =>
+  openRun({
+    installationId: "ext_uptime",
+    trigger: "ui",
+    teamId: null,
+    mainAction: fn,
+    userId,
+  });
+
+test("another extension's instance function still needs membership for a team action", async () => {
+  await seedUptime();
   const run = await click(STAFF, {
     installationId: "ext_uptime",
     teamId: HOME,
@@ -591,6 +604,74 @@ test("another extension's instance function still needs membership for a team ac
     forbidden,
   );
   assert.equal(await lastReason(), "the person is not a member of the team");
+});
+
+test("another extension's click with no team asks for the grant, the second factor and the account", async () => {
+  await seedUptime(["storage.read"]);
+  const note = { action: "storage.select", teamId: null };
+  const run = await areaClick();
+  await judgeClick(run);
+  const d = await judge(run, note);
+  assert.deepEqual([d.userId, d.clicker, d.teamId], [STAFF, null, null]);
+
+  const refused = async (reason: string, userId = STAFF) => {
+    await assert.rejects(judgeClick(await areaClick(userId)), forbidden);
+    assert.equal(await lastReason(), reason);
+  };
+  await refused(NO_GRANT, PLAIN);
+  // The run already open stops too: every call asks again.
+  const account = async (set: Partial<typeof users.$inferInsert>) =>
+    db.update(users).set(set).where(eq(users.id, STAFF));
+  const stops: [Partial<typeof users.$inferInsert>, string][] = [
+    [{ twoFactorEnabled: false }, NO_2FA],
+    [{ suspended: true }, "the person's account is not active"],
+    [{ mustChangePassword: true }, "the person's account is not active"],
+  ];
+  for (const [set, reason] of stops) {
+    await account(set);
+    await refused(reason);
+    await assert.rejects(judge(run, note), forbidden);
+    assert.equal(await lastReason(), reason);
+    await account({
+      twoFactorEnabled: true,
+      suspended: false,
+      mustChangePassword: false,
+    });
+  }
+  await db
+    .delete(extensionUserGrants)
+    .where(eq(extensionUserGrants.permission, "ext.uptime.staff"));
+  await assert.rejects(judge(run, note), forbidden);
+  assert.equal(await lastReason(), NO_GRANT);
+});
+
+test("in a standard Deplo that click needs no second factor", async () => {
+  await seed("standard");
+  await seedUptime();
+  await twoFactor(STAFF, false);
+  await judgeClick(await areaClick());
+  assert.equal(await lastReason(), null);
+});
+
+test("a click with no team opens no team, no hosting action and no function of the team", async () => {
+  await seedUptime(["apps.deploy", "teams.suspend"]);
+  const run = await areaClick();
+  await judgeClick(run);
+  await assert.rejects(
+    judge(run, { action: "apps.deploy", teamId: TEAM_B }),
+    forbidden,
+  );
+  assert.equal(await lastReason(), "the person is not a member of the team");
+  await assert.rejects(
+    judge(run, { action: "apps.deploy", teamId: null }),
+    (e) => e instanceof ExtensionRefused,
+  );
+  for (const teamId of [TEAM_B, null]) {
+    await assert.rejects(judge(run, { ...suspend, teamId }), forbidden);
+    assert.equal(await lastReason(), NOT_SIGNED);
+  }
+  await assert.rejects(judgeClick(await areaClick(STAFF, "member")), forbidden);
+  assert.equal(await lastReason(), "the function needs a team");
 });
 
 test("servers.manage is still refused", async () => {

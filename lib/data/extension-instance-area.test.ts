@@ -183,6 +183,10 @@ test("an instance page opens for a grant holder in no team", async () => {
   assert.equal(await page(STAFF), "Customers");
   const token = await tokenOf(STAFF);
   assert.equal(verifyContextToken(token)?.teamId, null);
+  assert.deepEqual(await run(STAFF, token, "desk.look"), {
+    status: 200,
+    body: { ok: true, value: "seen" },
+  });
   // A function of the team stays shut to a page that is in none.
   assert.equal((await run(STAFF, token, "desk.team")).status, 403);
 });
@@ -191,6 +195,7 @@ test("an instance admin opens it with no permission of their own", async () => {
   assert.equal(await page(USER_1), "Customers");
   const token = await tokenOf(USER_1);
   assert.equal(verifyContextToken(token)?.teamId, null);
+  assert.equal((await run(USER_1, token, "desk.look")).status, 200);
 });
 
 test("a grant of another extension does not open it", async () => {
