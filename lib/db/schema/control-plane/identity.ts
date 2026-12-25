@@ -119,6 +119,8 @@ export const suspensionRunning = pgTable(
     }),
     // Set while the server did not stop it; the lifecycle sweep tries again.
     stopError: text("stop_error"),
+    // Since when its server answers and the start a reactivation owes fails.
+    startFailedAt: isoTimestamptz("start_failed_at"),
   },
   (t) => [
     primaryKey({ columns: [t.kind, t.id] }),

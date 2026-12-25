@@ -149,6 +149,10 @@
     },
     "cleanupFailed": "Cleanup failed on {name}",
     "leftovers": "Leftovers after a delete",
+    "startGivenUp": {
+      "title": "{name} did not start again",
+      "body": "{brand} tried for 24 hours to start {name} of {team} on {server} after its suspension was lifted, and stopped trying. It stays off until someone starts it. Last error: {reason}"
+    },
     "portsNotMoved": {
       "title": "Ports still on {address}",
       "body": "{brand} took {address} back on {server}, but could not move every port off it. It is given to nobody until those Apps and databases are deployed or started again, or deleted."

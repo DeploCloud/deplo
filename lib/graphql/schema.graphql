@@ -6380,6 +6380,7 @@ enum NotificationAlert {
   server_resources_high
   server_trust_changed
   server_unmanageable
+  start_given_up
   team_ownership_changed
   team_usage_high
   teardown_abandoned

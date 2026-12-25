@@ -149,6 +149,10 @@
     },
     "cleanupFailed": "Aufräumen auf {name} fehlgeschlagen",
     "leftovers": "Reste nach einem Löschen",
+    "startGivenUp": {
+      "title": "{name} wurde nicht wieder gestartet",
+      "body": "{brand} hat nach dem Ende der Sperre 24 Stunden lang versucht, {name} von {team} auf {server} zu starten, und versucht es nicht mehr. Es bleibt aus, bis jemand es startet. Letzter Fehler: {reason}"
+    },
     "portsNotMoved": {
       "title": "Ports noch auf {address}",
       "body": "{brand} hat {address} auf {server} zurückgenommen, konnte aber nicht alle Ports verschieben. Die Adresse geht an niemanden, bis diese Apps und Datenbanken ein neues Deployment haben, neu gestartet oder gelöscht werden."

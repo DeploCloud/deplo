@@ -149,6 +149,10 @@
     },
     "cleanupFailed": "A limpeza falhou em {name}",
     "leftovers": "Restos depois de uma exclusão",
+    "startGivenUp": {
+      "title": "{name} não iniciou de novo",
+      "body": "O {brand} tentou por 24 horas iniciar {name} de {team} em {server} depois do fim da suspensão, e parou de tentar. Continua parado até que alguém o inicie. Último erro: {reason}"
+    },
     "portsNotMoved": {
       "title": "Portas ainda em {address}",
       "body": "O {brand} retirou {address} em {server}, mas não conseguiu mover todas as portas. Ele não vai para ninguém até que essas Apps e bancos de dados façam um novo deploy, sejam iniciados de novo ou excluídos."

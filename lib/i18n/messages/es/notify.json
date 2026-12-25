@@ -149,6 +149,10 @@
     },
     "cleanupFailed": "Falló la limpieza en {name}",
     "leftovers": "Restos tras una eliminación",
+    "startGivenUp": {
+      "title": "{name} no volvió a iniciarse",
+      "body": "{brand} intentó durante 24 horas iniciar {name} de {team} en {server} después de levantarse su suspensión, y dejó de intentarlo. Seguirá sin funcionar hasta que alguien lo inicie. Último error: {reason}"
+    },
     "portsNotMoved": {
       "title": "Puertos aún en {address}",
       "body": "{brand} retiró {address} en {server}, pero no pudo mover todos los puertos. No se entrega a nadie hasta que esas Apps y bases de datos hagan otro deploy o se inicien de nuevo, o se eliminen."

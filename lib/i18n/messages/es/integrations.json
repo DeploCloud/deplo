@@ -350,6 +350,10 @@
         "label": "Restos tras una eliminación",
         "description": "{brand} no pudo quitar lo que seguía en ejecución, o las copias, de algo que eliminaste."
       },
+      "start_given_up": {
+        "label": "Sin volver a iniciarse tras una suspensión",
+        "description": "Una App o una base de datos no logró iniciarse durante 24 horas después de levantarse su suspensión, y {brand} dejó de intentarlo."
+      },
       "ip_ports_not_moved": {
         "label": "Puertos que quedaron en una dirección retirada",
         "description": "{brand} retiró una dirección dedicada pero no pudo mover algunos puertos. Nadie recibe la dirección hasta que se muevan."

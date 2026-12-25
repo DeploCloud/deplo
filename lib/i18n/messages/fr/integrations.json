@@ -350,6 +350,10 @@
         "label": "Restes après une suppression",
         "description": "{brand} n'a pas pu retirer ce qui tournait encore, ou les sauvegardes, d'un élément que vous avez supprimé."
       },
+      "start_given_up": {
+        "label": "Non redémarrés après une suspension",
+        "description": "Une App ou une base de données n'a pas réussi à démarrer pendant 24 heures après la levée de sa suspension, et {brand} a cessé d'essayer."
+      },
       "ip_ports_not_moved": {
         "label": "Ports restés sur une adresse reprise",
         "description": "{brand} a repris une adresse dédiée mais n'a pas pu en déplacer certains ports. Personne ne reçoit l'adresse tant qu'ils n'ont pas bougé."

@@ -194,6 +194,7 @@ const WARN = new Set<AlertKey>([
   "domain_dns_drift",
   "teardown_abandoned",
   "ip_ports_not_moved",
+  "start_given_up",
   "git_access_missing",
   "deplo_auto_update_stopped",
   "extension_paused",

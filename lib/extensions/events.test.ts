@@ -13,6 +13,7 @@ test("every event of the SDK is one alert of Deplo, and only a few alerts are no
     "extension_paused",
     "extension_log_full",
     "ip_ports_not_moved",
+    "start_given_up",
   ];
   const heard = ALL_ALERTS.filter((a) => !own.includes(a));
   for (const a of own) assert.equal(EVENT_OF[a as keyof typeof EVENT_OF], null);

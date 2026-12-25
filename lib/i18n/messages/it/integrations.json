@@ -350,6 +350,10 @@
         "label": "Resti dopo un'eliminazione",
         "description": "{brand} non è riuscito a rimuovere ciò che restava in esecuzione, o i backup, di qualcosa che hai eliminato."
       },
+      "start_given_up": {
+        "label": "Non ripartiti dopo una sospensione",
+        "description": "Un'App o un database non è riuscito ad avviarsi per 24 ore dopo la fine della sospensione, e {brand} ha smesso di provare."
+      },
       "ip_ports_not_moved": {
         "label": "Porte rimaste su un indirizzo ripreso",
         "description": "{brand} ha ripreso un indirizzo dedicato ma non è riuscito a spostarne alcune porte. Nessuno riceve l'indirizzo finché non si spostano."

@@ -44,6 +44,7 @@ export const EVENT_OF: Record<AlertKey, EventName | null> = {
   extension_paused: null,
   extension_log_full: null,
   ip_ports_not_moved: null,
+  start_given_up: null,
   member_joined: "member.joined",
   member_removed: "member.removed",
   member_access_changed: "member.access_changed",

@@ -25,10 +25,15 @@ import {
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { connectAgent } from "../../infra/agent-client/connect";
 import {
+  AgentTooOldError,
   AgentUnreachableError,
   toAgentError,
 } from "../../infra/agent-client/errors";
 import { serverErrorText } from "../../infra/server-health";
+import { nowIso } from "../../ids";
+import { dispatchStaffAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
+import { getServerById } from "../servers/roster";
 import { setAppStatus, startAppStack } from "../apps/lifecycle";
 import { switchDatabaseStack } from "../databases/lifecycle";
 import { isPausedForMove } from "../deplo-move/source-guard";
@@ -47,12 +52,15 @@ export interface Running {
   id: string;
   /** Set until its server stopped it. */
   stopError?: string | null;
+  /** Since when a start it is owed fails, its server answering. */
+  startFailedAt?: string | null;
 }
 
 // Written with the suspension itself, so a panel that restarts halfway knows what is still to stop.
 export const TO_STOP = "not stopped yet";
 // In error a workload may run or not: its server is asked, and what does not run is forgotten.
 export const TO_CHECK = "not checked yet";
+const GIVE_UP_MS = 24 * 60 * 60 * 1000;
 const unsure = (r: Running) => r.stopError?.startsWith(TO_CHECK) ?? false;
 
 export interface TeamSwitchResult {
@@ -95,8 +103,10 @@ async function runsOn(serverId: string, id: string, key: string) {
 /** The servers that did not answer in this pass, and why: nothing more is asked of them. */
 export type Silent = Map<string, unknown>;
 
+// Too old to be asked counts too: Deplo updates it on its own.
 const silence = (e: unknown) =>
-  toAgentError(e) instanceof AgentUnreachableError;
+  toAgentError(e) instanceof AgentUnreachableError ||
+  e instanceof AgentTooOldError;
 
 async function ask<T>(
   serverId: string,
@@ -349,7 +359,30 @@ export async function stopLate(
   return stopRows(rows);
 }
 
-/** Starts each row and forgets it; one that did not start is kept, and the lifecycle sweep tries again. */
+async function giveUp(r: Running, t: Target, reason: string): Promise<void> {
+  const [team] = await getDb()
+    .select({ name: teamsTable.name })
+    .from(suspensionRunning)
+    .innerJoin(teamsTable, eq(teamsTable.id, suspensionRunning.teamId))
+    .where(rowOf(r));
+  const server = (await getServerById(t.home))?.name ?? t.home;
+  await forgetRow(r);
+  dispatchStaffAlert({
+    key: "start_given_up",
+    ...localized((tr) => ({
+      title: tr("servers.startGivenUp.title", { name: t.name }),
+      body: tr("servers.startGivenUp.body", {
+        name: t.name,
+        team: team?.name ?? "",
+        server,
+        reason,
+      }),
+    })),
+    path: "/settings/teams",
+  });
+}
+
+/** Starts each row and forgets it; one that did not start is kept, and the lifecycle sweep tries again for a day. */
 export async function startRows(
   rows: Running[],
   silent: Silent = new Map(),
@@ -370,10 +403,14 @@ export async function startRows(
       try {
         if (t && !asItWas) await ask(t.home, silent, t.start);
       } catch (e) {
-        failed.push({ kind: r.kind, name: t!.name, error: serverErrorText(e) });
+        const error = serverErrorText(e);
+        failed.push({ kind: r.kind, name: t!.name, error });
+        const since = silence(e) ? null : (r.startFailedAt ?? nowIso());
+        if (since && Date.now() - Date.parse(since) >= GIVE_UP_MS)
+          return giveUp(r, t!, error);
         await getDb()
           .update(suspensionRunning)
-          .set({ stopError: null })
+          .set({ stopError: null, startFailedAt: since })
           .where(rowOf(r));
         return;
       }
@@ -403,6 +440,7 @@ export async function rowsTo(
       id: suspensionRunning.id,
       teamId: suspensionRunning.teamId,
       stopError: suspensionRunning.stopError,
+      startFailedAt: suspensionRunning.startFailedAt,
     })
     .from(suspensionRunning)
     .where(

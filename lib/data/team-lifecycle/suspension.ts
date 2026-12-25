@@ -241,6 +241,11 @@ export async function releaseTeamSuspension(
       .update(teamsTable)
       .set({ suspendedAt: null, suspendedReason: null, suspendedPayUrl: null })
       .where(eq(teamsTable.id, teamId));
+    // Each reactivation has its own 24 hours to start what it owes.
+    await db
+      .update(suspensionRunning)
+      .set({ startFailedAt: null })
+      .where(eq(suspensionRunning.teamId, teamId));
     // Before the Apps start: the page's routers outrank theirs.
     await clearSuspendedPageFor(teamId);
     const { failed } = await startRows(await rowsTo("start", { teamId }));

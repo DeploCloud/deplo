@@ -350,6 +350,10 @@
         "label": "Leftovers after a delete",
         "description": "{brand} could not remove what was still running, or the backups, of something you deleted."
       },
+      "start_given_up": {
+        "label": "Not started again after a suspension",
+        "description": "An App or a database kept failing to start for 24 hours after its suspension was lifted, and {brand} stopped trying."
+      },
       "ip_ports_not_moved": {
         "label": "Ports left on a released address",
         "description": "{brand} took back a dedicated address but could not move some ports off it. Nobody gets the address until they move."

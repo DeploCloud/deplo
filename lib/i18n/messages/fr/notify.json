@@ -149,6 +149,10 @@
     },
     "cleanupFailed": "Échec du nettoyage sur {name}",
     "leftovers": "Restes après une suppression",
+    "startGivenUp": {
+      "title": "{name} n'a pas redémarré",
+      "body": "{brand} a essayé pendant 24 heures de démarrer {name} de {team} sur {server} après la levée de sa suspension, puis a cessé d'essayer. L'arrêt dure jusqu'à ce que quelqu'un le démarre. Dernière erreur : {reason}"
+    },
     "portsNotMoved": {
       "title": "Ports encore sur {address}",
       "body": "{brand} a repris {address} sur {server}, mais n'a pas pu en déplacer tous les ports. Elle n'est donnée à personne tant que ces Apps et bases de données ne sont pas de nouveau déployées ou démarrées, ou supprimées."

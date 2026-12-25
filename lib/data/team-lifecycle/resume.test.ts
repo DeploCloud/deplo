@@ -1,11 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { TEAM_A } from "../identity-test-helpers";
-import { stopApp } from "../apps/lifecycle";
+import {
+  suspensionRunning,
+  teams,
+} from "../../db/schema/control-plane/identity";
+import { runWithIdentity } from "../../auth/request-context";
+import { __settleAlertsForTest } from "../../notify/dispatch";
+import { captureFetch } from "../../notify/fetch-capture-test-helpers";
+import { SERVER_1 } from "../app-graph-test-helpers";
+import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { saveNotificationChannel } from "../notifications";
+import { startApp, stopApp } from "../apps/lifecycle";
 import { setDatabaseRunning } from "../databases/lifecycle";
 import { reactivateApp, suspendApp } from "./app-suspension";
 import { reactivateTeam, suspendTeam } from "./suspension";
@@ -20,6 +29,7 @@ import {
   running,
   server,
   staff,
+  STAFF,
   statusOf,
   suspensionFixture,
   up,
@@ -106,6 +116,106 @@ test("a start that fails is tried again until it works", async () => {
   await runLifecycleSweep();
   assert.deepEqual(running(), RAN);
   assert.deepEqual(await remembered(), []);
+});
+
+const failedSince = (id: string) =>
+  db
+    .select({ at: suspensionRunning.startFailedAt })
+    .from(suspensionRunning)
+    .where(eq(suspensionRunning.id, id))
+    .then((r) => r[0]?.at ?? null);
+const hoursLater = async (hours: number) => {
+  await db.update(suspensionRunning).set({
+    startFailedAt: sql`${suspensionRunning.startFailedAt} - ${hours} * interval '1 hour'`,
+  });
+  await runLifecycleSweep();
+};
+async function hook(userId: string, teamId: string): Promise<void> {
+  await runWithIdentity({ userId, teamId }, () =>
+    saveNotificationChannel(null, {
+      kind: "webhook",
+      name: "",
+      enabled: true,
+      url: `https://${teamId.replaceAll("_", "-")}/hook`,
+      target: "",
+      emailFrom: "",
+      emailProvider: "resend",
+      smtpHost: "",
+      smtpPort: 587,
+      smtpUser: "",
+      alerts: ["start_given_up"],
+    }),
+  );
+}
+
+test("a start that fails for 24 hours is given up, and only the staff hear of it", async () => {
+  await hook(USER_1, TEAM_A);
+  await hook(STAFF, TEAM_B);
+  const capture = captureFetch();
+  try {
+    await suspend();
+    for (const key of ["web", "db-one"]) broken.add(key);
+    await reactivate();
+    await hoursLater(23);
+    assert.deepEqual(await remembered(), ["db_1", "prj_web"]);
+    assert.equal(capture.calls.length, 0);
+
+    await hoursLater(1);
+    assert.deepEqual(await remembered(), []);
+    assert.equal(await statusOf("prj_web"), "idle", "its team can press Start");
+    await __settleAlertsForTest();
+    assert.deepEqual(
+      [...new Set(capture.calls.map((c) => new URL(c.url).hostname))],
+      [TEAM_B.replaceAll("_", "-")],
+    );
+    const sent = capture.calls.map((c) => JSON.stringify(c.body)).join();
+    const [team] = await db
+      .select({ name: teams.name })
+      .from(teams)
+      .where(eq(teams.id, TEAM_A));
+    for (const name of ["prj_web", "one", team!.name, SERVER_1])
+      assert.ok(sent.includes(name), `${name}: ${sent}`);
+
+    forgetCalls();
+    await runLifecycleSweep();
+    assert.deepEqual(calls, []);
+    broken.clear();
+    await asOwner(() => startApp("prj_web"));
+    assert.ok(up.has("web"));
+  } finally {
+    capture.restore();
+  }
+});
+
+test("a server that does not answer is no failed start, however long", async () => {
+  await suspend();
+  broken.add("web");
+  await reactivate();
+  assert.ok(await failedSince("prj_web"));
+  server.offline = true;
+  await hoursLater(30);
+  assert.equal(await failedSince("prj_web"), null);
+  server.offline = false;
+  await runLifecycleSweep();
+  assert.deepEqual(await remembered(), ["prj_web"], "the 24 hours start over");
+});
+
+test("a stop is owed without end, and a new reactivation has its own 24 hours", async () => {
+  await suspend();
+  broken.add("web");
+  await reactivate();
+  await db
+    .update(suspensionRunning)
+    .set({ startFailedAt: "2020-01-01T00:00:00.000Z" });
+  await suspend();
+  await reactivate();
+  assert.deepEqual(await remembered(), ["prj_web"]);
+
+  up.add("web");
+  server.offline = true;
+  await suspend();
+  await hoursLater(1000);
+  assert.ok((await remembered()).includes("prj_web"));
 });
 
 test("suspended again before that start worked, it is still owed", async () => {

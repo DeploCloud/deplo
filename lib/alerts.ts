@@ -212,6 +212,13 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
     keywords: "orphan teardown delete stack volumes leftover",
     defaultOn: true,
   },
+  start_given_up: {
+    label: "Not started again after a suspension",
+    description:
+      "An App or a database kept failing to start for 24 hours after its suspension was lifted, and Deplo stopped trying.",
+    keywords: "suspended reactivated team customer start failed gave up",
+    defaultOn: true,
+  },
   ip_ports_not_moved: {
     label: "Ports left on a released address",
     description:
@@ -430,6 +437,7 @@ export const ALERT_CATEGORIES: {
       "cleanup_failed",
       "teardown_abandoned",
       "ip_ports_not_moved",
+      "start_given_up",
     ],
   },
   {

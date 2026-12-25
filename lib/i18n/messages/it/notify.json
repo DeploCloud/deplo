@@ -149,6 +149,10 @@
     },
     "cleanupFailed": "Pulizia non riuscita su {name}",
     "leftovers": "Resti dopo un'eliminazione",
+    "startGivenUp": {
+      "title": "{name} non è ripartito",
+      "body": "{brand} ha provato per 24 ore ad avviare {name} di {team} su {server} dopo la fine della sospensione, e ha smesso. Resta fermo finché qualcuno non lo avvia. Ultimo errore: {reason}"
+    },
     "portsNotMoved": {
       "title": "Porte ancora su {address}",
       "body": "{brand} ha ripreso {address} su {server}, ma non è riuscito a spostare tutte le porte. Non va a nessuno finché quelle App e quei database non fanno di nuovo un deploy o un avvio, o vengono eliminati."

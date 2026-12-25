@@ -1,0 +1,1 @@
+ALTER TABLE "suspension_running" ADD COLUMN "start_failed_at" timestamp with time zone;

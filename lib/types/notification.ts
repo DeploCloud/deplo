@@ -24,6 +24,7 @@ export type AlertKey =
   | "app_unresponsive"
   | "app_restarts_paused"
   | "app_out_of_memory"
+  | "start_given_up"
   | "team_usage_high"
   | "security_update_available"
   | "cron_job_failed"
@@ -77,6 +78,7 @@ export const ALL_ALERTS: AlertKey[] = [
   "app_unresponsive",
   "app_restarts_paused",
   "app_out_of_memory",
+  "start_given_up",
   "team_usage_high",
   "security_update_available",
   "cron_job_failed",

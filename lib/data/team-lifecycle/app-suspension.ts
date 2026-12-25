@@ -252,6 +252,10 @@ export async function releaseAppSuspension(
       .update(appsTable)
       .set({ suspendedAt: null, suspendedReason: null, suspendedPayUrl: null })
       .where(eq(appsTable.id, appId));
+    await db
+      .update(suspensionRunning)
+      .set({ startFailedAt: null })
+      .where(eq(suspensionRunning.appId, appId));
     let result: TeamSwitchResult = { failed: [] };
     if ((await teamState(app.teamId)).suspendedAt) {
       // Its team is still suspended: the team's reactivation starts it.
