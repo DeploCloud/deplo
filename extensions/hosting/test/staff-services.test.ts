@@ -281,6 +281,21 @@ test("while it moves nothing else is done to it, and an unknown operation is ref
     );
 });
 
+test("what Deplo refuses is not written down as done", async () => {
+  const no = () => {
+    throw new DeploError("BAD_INPUT", "Not this one.");
+  };
+  const host = hosting({ "apps.suspend": no });
+  await seed(host, { services: [{}] });
+  for (const fn of ["services.lifecycle", "customers.lifecycle"])
+    assert.notEqual(
+      codeOf(await host.call(fn, { serviceId: "svc_1", op: "suspend" })),
+      "ok",
+      fn,
+    );
+  assert.deepEqual(await actions(host), []);
+});
+
 test("only a failed creation is tried again, and it is written who did", async () => {
   const host = hosting();
   await seed(host, {
