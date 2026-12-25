@@ -96,13 +96,13 @@ function KeepTeam({ team }: { team: ClosingTeam }) {
       <ConfirmAction
         trigger={
           <Button variant="outline" size="sm">
-            {t("menu.cancelClose")}
+            {t("cancelClose")}
           </Button>
         }
         variant="default"
         title={t("cancelCloseTitle", { team: team.name })}
         description={t("cancelCloseDescription")}
-        confirmLabel={t("menu.cancelClose")}
+        confirmLabel={t("cancelClose")}
         successMessage={t("closeCancelled")}
         onConfirm={async () => {
           const res = await gqlAction(KEEP_TEAM, { teamId: team.id });

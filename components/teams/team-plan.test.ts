@@ -14,17 +14,19 @@ import { TeamDangerZone } from "@/components/settings/team-danger-zone";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import { TeamPlanProvider } from "./team-plan";
 
-const under = (
+function under(
   plan: { serverChoice?: boolean; canCreateTeam?: boolean },
-  child: ReactNode,
-) =>
-  renderServerView(
-    createElement(
-      TeamPlanProvider,
-      { outsidePlan: [], serverChoice: true, canCreateTeam: true, ...plan },
-      child,
-    ),
-  );
+  children: ReactNode,
+) {
+  const props = {
+    outsidePlan: [],
+    serverChoice: true,
+    canCreateTeam: true,
+    ...plan,
+    children,
+  };
+  return renderServerView(createElement(TeamPlanProvider, props));
+}
 
 const servers = [
   { id: "srv_1", name: "alpha", isDeploHost: true },
