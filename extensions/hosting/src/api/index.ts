@@ -1,6 +1,6 @@
 import type { WebhookAnswer, WebhookRequest } from "@deplocloud/sdk/manifest";
 import { sha256 } from "../shared/crypto";
-import { budget } from "../shared/host";
+import type { Budget } from "../shared/host";
 import { logRequest } from "../shared/log";
 import {
   type ApiCode,
@@ -114,6 +114,7 @@ async function log(
 /** One request of a billing. */
 export async function handleBilling(
   request: WebhookRequest,
+  budget: Budget,
 ): Promise<WebhookAnswer> {
   const path = request.path ?? "";
   const route = TABLE.find(
@@ -121,7 +122,7 @@ export async function handleBilling(
   );
   const asked = {
     request,
-    budget: budget(),
+    budget,
     id: route?.is.exec(path)?.[1] ?? "",
   };
   let integration: IntegrationRow | null = null;

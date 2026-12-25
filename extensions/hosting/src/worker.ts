@@ -1,4 +1,8 @@
-import type { Caller, WebhookRequest } from "@deplocloud/sdk/manifest";
+import type {
+  Caller,
+  EventPayload,
+  WebhookRequest,
+} from "@deplocloud/sdk/manifest";
 import { handleBilling, refusal } from "./api";
 import { runCallbacks } from "./callbacks";
 import { runAdvance, runReconcile } from "./engine";
@@ -39,13 +43,15 @@ export type Functions = typeof staff;
 const guarded =
   <A extends unknown[], T>(
     name: string,
-    run: (...args: A) => Promise<T>,
+    run: (time: Budget, ...args: A) => Promise<T>,
     instead: (refusal: Refusal) => T,
   ) =>
   async (...args: A): Promise<T> => {
+    // Deplo counts from here: the panel's address may take a while to come.
+    const time = budget();
     try {
       await loadPanel();
-      return await run(...args);
+      return await run(time, ...args);
     } catch (e) {
       const code = codeOf(e);
       console.error(`${name}: ${code}`);
@@ -62,14 +68,17 @@ const each = <V, W>(map: Record<string, V>, wrap: (name: string, v: V) => W) =>
   Object.fromEntries(Object.entries(map).map(([k, v]) => [k, wrap(k, v)]));
 
 const nothing = () => undefined;
-const timed = (name: string, run: (b: Budget) => Promise<void>) =>
-  guarded<[], void>(name, () => run(budget()), nothing);
+const timed = (name: string, run: (time: Budget) => Promise<void>) =>
+  guarded<[], void>(name, run, nothing);
 
 export const functions = each(
   staff as Record<string, (input: never, who?: Caller) => Promise<unknown>>,
   (name, run) =>
-    guarded(name, run, ({ code, owner, message, retryAfter }) =>
-      refuse(code, owner, message, { retryAfter }),
+    guarded(
+      name,
+      (_, input: never, who?: Caller) => run(input, who),
+      ({ code, owner, message, retryAfter }) =>
+        refuse(code, owner, message, { retryAfter }),
     ),
 );
 
@@ -80,13 +89,13 @@ export const schedules = {
 };
 
 export const events = each(eventHandlers, (name, run) =>
-  guarded(name, run, nothing),
+  guarded(name, (_, event: EventPayload) => run(event), nothing),
 );
 
 export const webhooks = {
   billing: guarded(
     "billing",
-    (request: WebhookRequest) => handleBilling(request),
+    (time, request: WebhookRequest) => handleBilling(request, time),
     (why) => refusal(503, why),
   ),
 };

@@ -312,6 +312,28 @@ test("a billing that hangs costs 8 seconds, then one fetch each pause, and the o
   );
 });
 
+test("a panel slow to answer takes its time from the run, which still ends before Deplo kills it", async () => {
+  const { host, sent } = await world(undefined, () => {
+    mock.timers.tick(8_000);
+    throw new DeploError("TIMEOUT", "No answer in 8 s.");
+  });
+  await queue(host);
+  const real = host.answers["hosting.settings.write"] as (i: object) => unknown;
+  let slow = 1_500;
+  host.answers["hosting.settings.write"] = (i: object) => {
+    mock.timers.tick(slow);
+    return real(i);
+  };
+  const began = Date.now();
+  await run(host);
+  assert.ok(Date.now() - began < 9_000, `${Date.now() - began} ms`);
+  assert.equal(sent.length, 0, "the next minute has the time");
+  slow = 300;
+  await run(host);
+  assert.equal(sent.length, 1);
+  assert.ok((await integration(host)).callback_failed_at);
+});
+
 test("a billing back from its pause gets one callback, then the rest", async () => {
   const { host, sent } = await world(
     [

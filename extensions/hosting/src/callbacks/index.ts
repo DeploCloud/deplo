@@ -16,7 +16,7 @@ const MINUTE = 60_000;
 const WAITS = [1, 2, 5, 15, 30, 60];
 const PAUSE_MS = 5 * MINUTE;
 /** What a request can take, 8 s, and writing how it went. */
-const FETCH_MS = 8_500;
+const FETCH_MS = 8_600;
 const AT_ONCE = 5;
 
 /** Of the 100 calls of a run: the first look at an integration and one callback, and each callback more. */
