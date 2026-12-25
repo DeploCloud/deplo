@@ -221,7 +221,8 @@
       "title": "Nada é servido aqui",
       "body": "Nenhuma App neste {brand} responde por este endereço. Se ele for seu, adicione-o como domínio à sua App.",
       "neutral": "Nenhuma App aqui responde por este endereço. Se ele for seu, adicione-o como domínio à sua App."
-    }
+    },
+    "unavailable": "Este serviço está temporariamente indisponível."
   },
   "instanceEmail": {
     "poweredBy": "Com tecnologia {product}",

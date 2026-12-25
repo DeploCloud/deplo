@@ -87,6 +87,8 @@ export const instanceSettings = pgTable("instance_settings", {
   emailSecretEnc: text("email_secret_enc"),
   // standard | hosting, written once at the first boot from DEPLO_PROFILE; nothing changes it after.
   profile: text("profile"),
+  // DEP-279: how long a closed team waits before it is deleted for good.
+  teamClosureGraceDays: integer("team_closure_grace_days").notNull().default(7),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 

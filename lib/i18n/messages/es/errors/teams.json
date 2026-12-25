@@ -36,5 +36,14 @@
     "noPermission": "{noun, select, app {No tienes permiso para gestionar Apps en ese equipo} other {No tienes permiso para gestionar bases de datos en ese equipo}}",
     "serverClosed": "{noun, select, app {{team} no puede usar el servidor en el que se ejecuta esta App ({server}). Un administrador de la instancia puede darle acceso a ese equipo en Configuración → Servidores.} other {{team} no puede usar el servidor en el que se ejecuta esta base de datos ({server}). Un administrador de la instancia puede darle acceso a ese equipo en Configuración → Servidores.}}"
   },
-  "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo."
+  "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo.",
+  "suspended": {
+    "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus backups aún se pueden descargar."
+  },
+  "closing": {
+    "cancelFirst": "Este equipo se está cerrando. Cancela el cierre antes de reactivarlo."
+  },
+  "ceiling": {
+    "unknown": "“{capability}” no es un permiso"
+  }
 }

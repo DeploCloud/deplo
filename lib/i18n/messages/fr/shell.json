@@ -40,7 +40,8 @@
       "backToApp": "Retour à l'App",
       "backToStorage": "Retour au stockage",
       "backToDatabase": "Retour à la base de données",
-      "extensions": "Extensions"
+      "extensions": "Extensions",
+      "teams": "Équipes"
     },
     "tab": {
       "overview": "Aperçu",
@@ -102,7 +103,8 @@
       "users": "Administration des utilisateurs de l'instance",
       "instance": "Cette instance : son adresse, ses mises à jour, son image de marque et ses migrations",
       "extensions": "Pages des extensions installées ici",
-      "extensionSettings": "Paramètres des extensions que vous pouvez configurer"
+      "extensionSettings": "Paramètres des extensions que vous pouvez configurer",
+      "teams": "Toutes les équipes de cette instance : suspendez, fermez ou limitez-en une"
     },
     "section": {
       "team": "Équipe",

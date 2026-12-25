@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../db/client";
+import { heldWithinBounds } from "./team-lifecycle/bounds";
 import {
   currentIdentity,
   requirePersonalSession,
@@ -179,6 +180,10 @@ export async function listMyTeams(): Promise<
       and(
         eq(membershipsTable.userId, user.id),
         inArray(membershipCapabilitiesTable.capability, TEAM_SETTINGS_CAPS),
+        heldWithinBounds(
+          membershipsTable.teamId,
+          membershipCapabilitiesTable.capability,
+        ),
       ),
     );
   const canManageTeam = new Set(manageable.map((m) => m.teamId));

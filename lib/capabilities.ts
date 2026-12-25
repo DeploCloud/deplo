@@ -394,6 +394,33 @@ export const CAPABILITY_CATEGORIES: {
   },
 ];
 
+// HOST-14: one App to use and configure, never to change its nature, limits or server.
+export const SINGLE_APP_CEILING: readonly Capability[] = [
+  "view",
+  "deploy_apps",
+  "rollback_apps",
+  "control_apps",
+  "manage_domains",
+  "manage_basic_auth",
+  "manage_env",
+  "reveal_secrets",
+  "manage_backups",
+  "restore_backups",
+  "delete_backups",
+  "view_logs",
+  "view_metrics",
+  "manage_monitoring",
+  "view_activity",
+  "manage_members",
+  "manage_roles",
+  "manage_team",
+  "manage_notifications",
+];
+
+export const MANAGED_CEILING: readonly Capability[] = ALL_CAPABILITIES.filter(
+  (c) => c !== "delete_team",
+);
+
 export const LEGACY_CAPABILITY_EXPANSION: Record<string, Capability[]> = {
   view: ["view", "view_logs", "view_metrics", "view_activity"],
   deploy: [

@@ -5,6 +5,7 @@ import { and, eq, inArray, notInArray, or } from "drizzle-orm";
 import { assertUser } from "../../auth/current-user";
 import * as cloudflare from "../../cloudflare/tunnel-api";
 import { getDb } from "../../db/client";
+import { heldWithinBounds } from "../team-lifecycle/bounds";
 import {
   memberships,
   membershipCapabilities,
@@ -78,6 +79,7 @@ async function usableZones(
           rows.map((r) => r.ownerId),
         ),
         eq(membershipCapabilities.capability, "manage_domains"),
+        heldWithinBounds(memberships.teamId, membershipCapabilities.capability),
       ),
     );
   const active = new Set(owners.map((o) => o.userId));

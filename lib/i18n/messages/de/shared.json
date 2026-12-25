@@ -259,7 +259,8 @@
     "idle": "Gestoppt",
     "stopped": "Gestoppt",
     "canceled": "Abgebrochen",
-    "notDeployed": "Nicht deployt"
+    "notDeployed": "Nicht deployt",
+    "suspended": "Gesperrt"
   },
   "appStatus": {
     "unreachable": "Der Server dieser App antwortet {brand} nicht, daher gilt die App als offline. Die Seite Server zeigt, warum.",

@@ -14,5 +14,78 @@
   "welcome": {
     "title": "Bienvenue, {name}",
     "description": "Vous ne faites partie d'aucune équipe pour le moment. Créez-en une pour continuer."
+  },
+  "lifecycle": {
+    "banner": {
+      "suspended": "Cette équipe est suspendue : elle est arrêtée et en lecture seule. Vous pouvez encore télécharger les sauvegardes."
+    },
+    "admin": {
+      "title": "Équipes",
+      "description": "Toutes les équipes de cette instance. Suspendez-en ou fermez-en une, ou limitez ce que ses membres peuvent faire.",
+      "columns": {
+        "team": "Équipe",
+        "members": "Membres",
+        "apps": "Apps",
+        "status": "Statut",
+        "permissions": "Autorisations",
+        "actions": "Actions"
+      },
+      "status": {
+        "active": "Active",
+        "suspended": "Suspendue",
+        "closing": "Ferme le {date}"
+      },
+      "reasonTip": "Motif : {reason}",
+      "plan": {
+        "all": "Toutes",
+        "limited": "{count} sur {total}"
+      },
+      "menu": "Actions pour {team}",
+      "editPlan": "Limiter les autorisations",
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver",
+      "close": "Fermer l'équipe",
+      "cancelClose": "Annuler la fermeture",
+      "reason": "Motif",
+      "reasonPlaceholder": "Seule l'équipe de l'instance le voit",
+      "suspendTitle": "Suspendre {team} ?",
+      "suspendDescription": "Chaque App et base de données s'arrête et les membres ne peuvent rien modifier. Données et sauvegardes restent.",
+      "suspended": "Équipe suspendue",
+      "notStopped": "{count, plural, one {# App ou base de données ne s'est pas arrêtée} other {# Apps ou bases de données ne se sont pas arrêtées}} : {names}",
+      "reactivateTitle": "Réactiver {team} ?",
+      "reactivateDescription": "Ce qui tournait lors de la suspension redémarre, et les membres peuvent de nouveau modifier.",
+      "reactivated": "Équipe réactivée",
+      "notStarted": "{count, plural, one {# App ou base de données n'a pas démarré} other {# Apps ou bases de données n'ont pas démarré}} : {names}",
+      "closeTitle": "Fermer {team} ?",
+      "closeDescription": "Elle s'arrête maintenant et sera supprimée avec ses données le {date}. Annulable jusque-là.",
+      "closing": "L'équipe ferme le {date}",
+      "cancelCloseTitle": "Garder {team} ?",
+      "cancelCloseDescription": "Rien n'est supprimé. L'équipe reste suspendue jusqu'à ce que vous la réactiviez.",
+      "closeCancelled": "Fermeture annulée",
+      "ceiling": {
+        "title": "Autorisations de {team}",
+        "description": "Le maximum que peut faire un membre de cette équipe, propriétaires compris.",
+        "presets": "Modèles",
+        "preset": {
+          "none": "Aucune limite",
+          "singleApp": "Une App",
+          "managed": "Géré",
+          "custom": "Personnalisé"
+        },
+        "noLimit": "Les membres peuvent faire tout ce que leur rôle permet.",
+        "pickerHint": "Cochez ce que cette équipe peut utiliser. Un rôle peut en lister plus, sans effet ici.",
+        "saved": "Autorisations enregistrées"
+      },
+      "grace": {
+        "card": "Fermeture des équipes",
+        "title": "Délai de grâce",
+        "description": "Combien de temps une équipe fermée attend avant que tout son contenu soit supprimé.",
+        "unit": "{count, plural, one {jour} other {jours}}"
+      }
+    }
+  },
+  "noServices": {
+    "title": "Aucun service actif",
+    "description": "Ce compte n'a aucun service actif pour le moment. Si vous pensez qu'il s'agit d'une erreur, contactez la personne qui vous a donné l'accès."
   }
 }

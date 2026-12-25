@@ -18,6 +18,7 @@ import {
 } from "@/lib/capabilities";
 import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
 import { ExtensionIcon } from "@/components/layout/extension-pages";
+import { useOutsidePlan } from "@/components/teams/team-plan";
 
 /** The function permissions of installed extensions, one group each, under the capabilities. */
 export interface ExtensionPicks {
@@ -43,6 +44,7 @@ export function PermissionPicker({
   disabled = false,
   hint,
   muted,
+  unavailable,
   extensions,
   scroll = false,
   loading = false,
@@ -55,8 +57,16 @@ export function PermissionPicker({
   hint?: string;
   scroll?: boolean;
   muted?: { caps: Capability[]; reason: string };
+  /** What can't be ticked here; the team picker defaults to what its plan leaves out. */
+  unavailable?: readonly Capability[];
 }) {
   const t = useTranslations("permissions");
+  const outsidePlan = useOutsidePlan();
+  const blockedKey = (unavailable ?? outsidePlan).join(",");
+  const blocked = React.useMemo(
+    () => new Set(blockedKey ? blockedKey.split(",") : []),
+    [blockedKey],
+  );
   const [query, setQuery] = React.useState("");
   const enabled = React.useMemo(() => new Set(capabilities), [capabilities]);
   const mutedKey = muted?.caps.join(",") ?? "";
@@ -116,7 +126,7 @@ export function PermissionPicker({
   }
 
   function toggle(cap: Capability, on: boolean) {
-    if (disabled || cap === "view") return;
+    if (disabled || cap === "view" || blocked.has(cap)) return;
     const next = new Set(capabilities);
     if (on) next.add(cap);
     else next.delete(cap);
@@ -127,6 +137,7 @@ export function PermissionPicker({
     if (disabled) return;
     const next = new Set(capabilities);
     for (const c of caps) {
+      if (blocked.has(c)) continue;
       if (on) next.add(c);
       else next.delete(c);
     }
@@ -201,7 +212,9 @@ export function PermissionPicker({
         >
           {sections.map((cat) => {
             const granted = cat.caps.filter((c) => enabled.has(c)).length;
-            const allShownOn = cat.shown.every((c) => enabled.has(c));
+            const allShownOn = cat.shown
+              .filter((c) => !blocked.has(c))
+              .every((c) => enabled.has(c));
             return (
               <section
                 key={cat.key}
@@ -240,13 +253,19 @@ export function PermissionPicker({
                   {cat.shown.map((cap) => {
                     const meta = CAPABILITY_META[cap];
                     const id = `perm-${cap}`;
+                    const off = blocked.has(cap);
+                    const why = off
+                      ? t("picker.notInPlan")
+                      : silenced.has(cap)
+                        ? muted?.reason
+                        : undefined;
                     return (
                       <label
                         key={cap}
                         htmlFor={id}
                         className={cn(
                           "flex items-start gap-3 px-3 py-2.5 transition-colors",
-                          disabled
+                          disabled || off
                             ? "cursor-default"
                             : "cursor-pointer hover:bg-accent",
                         )}
@@ -259,7 +278,7 @@ export function PermissionPicker({
                           <Checkbox
                             id={id}
                             checked={enabled.has(cap)}
-                            disabled={disabled}
+                            disabled={disabled || off}
                             onCheckedChange={(v) => toggle(cap, v === true)}
                             className={loading ? undefined : "mt-0.5"}
                           />
@@ -269,18 +288,22 @@ export function PermissionPicker({
                             <span
                               className={cn(
                                 "text-sm leading-tight font-medium",
-                                silenced.has(cap) &&
+                                why &&
                                   "text-muted-foreground line-through decoration-muted-foreground/60",
                               )}
                             >
                               {t(`caps.${cap}.label`)}
                             </span>
-                            {silenced.has(cap) && muted && (
-                              <SimpleTooltip content={muted.reason}>
+                            {why && (
+                              <SimpleTooltip content={why}>
                                 <span className="leading-none text-muted-foreground">
                                   <Ban
                                     className="size-3.5"
-                                    aria-label={t("picker.outOfReach")}
+                                    aria-label={
+                                      off
+                                        ? t("picker.notInPlan")
+                                        : t("picker.outOfReach")
+                                    }
                                   />
                                 </span>
                               </SimpleTooltip>

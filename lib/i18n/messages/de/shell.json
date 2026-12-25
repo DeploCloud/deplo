@@ -40,7 +40,8 @@
       "backToApp": "Zurück zur App",
       "backToStorage": "Zurück zum Speicher",
       "backToDatabase": "Zurück zur Datenbank",
-      "extensions": "Erweiterungen"
+      "extensions": "Erweiterungen",
+      "teams": "Teams"
     },
     "tab": {
       "overview": "Übersicht",
@@ -102,7 +103,8 @@
       "users": "Benutzerverwaltung für die ganze Instanz",
       "instance": "Diese Instanz: Adresse, Updates, Branding und Migrationen",
       "extensions": "Seiten der hier installierten Erweiterungen",
-      "extensionSettings": "Einstellungen der Erweiterungen, die du konfigurieren darfst"
+      "extensionSettings": "Einstellungen der Erweiterungen, die du konfigurieren darfst",
+      "teams": "Alle Teams dieser Instanz: eines sperren, schließen oder einschränken"
     },
     "section": {
       "team": "Team",

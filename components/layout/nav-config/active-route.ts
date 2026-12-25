@@ -48,6 +48,7 @@ export const NON_TEAM_SETTINGS_PREFIXES = [
   "/settings/security",
   "/settings/tokens",
   "/settings/users",
+  "/settings/teams",
   "/settings/servers",
   "/settings/certificates",
   "/settings/extensions",

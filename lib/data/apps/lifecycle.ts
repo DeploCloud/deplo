@@ -85,9 +85,7 @@ export async function startApp(id: string): Promise<void> {
     .where(eq(appsTable.id, id));
   await setAppStatus(id, "starting");
   try {
-    // compose start starts what it FINDS, on the network it was created with, so a moved stack must be re-rendered.
-    if ((await rerouteApp(id)) !== "rerouted")
-      await startContainer(project.slug);
+    await startAppStack(id, project.slug);
   } catch (e) {
     await setAppStatus(id, "idle");
     throw userError("apps.lifecycle.notStarted", {
@@ -102,6 +100,12 @@ export async function startApp(id: string): Promise<void> {
     actor,
     id,
   );
+}
+
+/** Ungated: what Start does to an App's stack, for a caller that resolved the App through its own gate. */
+export async function startAppStack(id: string, slug: string): Promise<void> {
+  // compose start starts what it FINDS, on the network it was created with, so a moved stack must be re-rendered.
+  if ((await rerouteApp(id)) !== "rerouted") await startContainer(slug);
 }
 
 const REBUILD_MESSAGE: Record<DeploySource, string> = {

@@ -1,4 +1,7 @@
-import { hostnameIsServedHere } from "@/lib/data/domains/hostname-claim";
+import {
+  hostnameIsServedHere,
+  hostnameIsSuspended,
+} from "@/lib/data/domains/hostname-claim";
 import { OFFLINE_PAGE_HEADER } from "@/lib/deploy/cloudflare";
 import { negotiateLocale, type Locale } from "@/lib/i18n/locales";
 import { whiteLabeled } from "@/lib/branding/current";
@@ -8,16 +11,24 @@ import { instanceLocale, notifyText } from "@/lib/notify/text";
 // The proxy's last-resort route: every address Deplo holds lands here when no app's
 // own router is up. https://deplo.build/docs/guides/networking/domains-and-https
 export async function GET(request: Request) {
-  const served = await hostnameIsServedHere(
-    request.headers.get("host") ?? "",
-  ).catch(() => true);
+  const host = request.headers.get("host") ?? "";
+  const served = await hostnameIsServedHere(host).catch(() => true);
+  const suspended =
+    served && (await hostnameIsSuspended(host).catch(() => false));
   // A visitor of the address, not a member: their browser's language, else the instance's.
   const locale =
     negotiateLocale(request.headers.get("accept-language")) ??
     (await instanceLocale());
   // DEP-301: a white-labelled instance names neither itself nor Deplo on its customers' domains.
   await refreshBrand();
-  return new Response(page(served, locale, whiteLabeled()), {
+  const html = suspended
+    ? page(notifyText(locale, "offlinePage.unavailable"), null, locale)
+    : copyPage(
+        served ? "offlinePage.stopped" : "offlinePage.unknown",
+        locale,
+        whiteLabeled(),
+      );
+  return new Response(html, {
     status: served ? 503 : 404,
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -31,10 +42,20 @@ export async function GET(request: Request) {
 
 export { GET as POST, GET as PUT, GET as PATCH, GET as DELETE };
 
-function page(served: boolean, locale: Locale, neutral: boolean): string {
-  const copy = served ? "offlinePage.stopped" : "offlinePage.unknown";
-  const title = notifyText(locale, `${copy}.title`);
-  const body = notifyText(locale, `${copy}.${neutral ? "neutral" : "body"}`);
+function copyPage(
+  copy: "offlinePage.stopped" | "offlinePage.unknown",
+  locale: Locale,
+  neutral: boolean,
+): string {
+  return page(
+    notifyText(locale, `${copy}.title`),
+    notifyText(locale, `${copy}.${neutral ? "neutral" : "body"}`),
+    locale,
+  );
+}
+
+// A suspended or closing service's page is one neutral line: no name, no logo, no reason.
+function page(title: string, body: string | null, locale: Locale): string {
   return `<!doctype html>
 <html lang="${locale}">
 <head>
@@ -55,7 +76,7 @@ p { margin: 0; color: #a1a1aa; }
 }
 </style>
 </head>
-<body><main><h1>${title}</h1><p>${body}</p></main></body>
+<body><main><h1>${title}</h1>${body ? `<p>${body}</p>` : ""}</main></body>
 </html>
 `;
 }

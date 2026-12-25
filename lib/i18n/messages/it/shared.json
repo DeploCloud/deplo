@@ -259,7 +259,8 @@
     "idle": "Ferma",
     "stopped": "Ferma",
     "canceled": "Annullato",
-    "notDeployed": "Nessun deploy"
+    "notDeployed": "Nessun deploy",
+    "suspended": "Sospesa"
   },
   "appStatus": {
     "unreachable": "Il server su cui gira questa App non risponde a {brand}, quindi l'App risulta offline. La pagina Server spiega perché.",

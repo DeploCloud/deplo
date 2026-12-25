@@ -40,6 +40,9 @@ const PRE_EXISTING = [
 const CONTROL_PLANE = [
   "users",
   "teams",
+  "team_ceilings",
+  "team_ceiling_capabilities",
+  "suspension_running",
   "folders",
   "folder_grants",
   "projects",

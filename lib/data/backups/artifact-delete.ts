@@ -214,6 +214,14 @@ export async function deleteBackupsWithTarget(input: {
     input.kind === "app"
       ? await requireAppCapability(input.targetId, "delete_apps")
       : await requireCapability("delete_databases");
+  await removeTargetBackups(teamId, input);
+}
+
+/** Ungated: the caller holds the target's delete gate, or is a closure the staff scheduled. */
+export async function removeTargetBackups(
+  teamId: string,
+  input: { kind: BackupTargetKind; targetId: string },
+): Promise<void> {
   await cancelBackupsOfDeleted(input.targetId);
   const failed = (await sweepTargetBackups(teamId, input)).failedDestinations;
   if (failed.length > 0)

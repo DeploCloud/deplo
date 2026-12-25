@@ -1,0 +1,148 @@
+import { builder } from "../builder";
+import { CapabilityEnum } from "./enums";
+import {
+  listInstanceTeams,
+  type InstanceTeamDTO,
+} from "@/lib/data/team-lifecycle/list";
+import {
+  reactivateTeam,
+  suspendTeam,
+} from "@/lib/data/team-lifecycle/suspension";
+import type { TeamSwitchResult } from "@/lib/data/team-lifecycle/running";
+import {
+  cancelTeamClosure,
+  closeTeam,
+  setTeamClosureGraceDays,
+  teamClosureGraceDays,
+} from "@/lib/data/team-lifecycle/closure";
+import { setTeamCeiling } from "@/lib/data/team-lifecycle/ceiling";
+
+const InstanceTeamRef = builder
+  .objectRef<InstanceTeamDTO>("InstanceTeam")
+  .implement({
+    description: "A team on this instance, as staff see it.",
+    fields: (t) => ({
+      id: t.exposeID("id", { nullable: false }),
+      name: t.exposeString("name"),
+      slug: t.exposeString("slug"),
+      avatarUrl: t.exposeString("avatarUrl", { nullable: true }),
+      memberCount: t.exposeInt("memberCount"),
+      appCount: t.exposeInt("appCount"),
+      databaseCount: t.exposeInt("databaseCount"),
+      suspendedAt: t.exposeString("suspendedAt", {
+        nullable: true,
+        description: "When the team was suspended; null while it is active.",
+      }),
+      suspendedReason: t.exposeString("suspendedReason", { nullable: true }),
+      closesAt: t.exposeString("closesAt", {
+        nullable: true,
+        description:
+          "When the team and everything in it is deleted; null unless it is closing.",
+      }),
+      ceiling: t.field({
+        type: [CapabilityEnum],
+        nullable: true,
+        description:
+          "The most any member of the team can hold, owners included; null when nothing is cut.",
+        resolve: (x) => x.ceiling,
+      }),
+    }),
+  });
+
+const SwitchFailureRef = builder
+  .objectRef<TeamSwitchResult["failed"][number]>("TeamSwitchFailure")
+  .implement({
+    fields: (t) => ({
+      kind: t.exposeString("kind"),
+      name: t.exposeString("name"),
+      error: t.exposeString("error"),
+    }),
+  });
+
+const SwitchResultRef = builder
+  .objectRef<TeamSwitchResult>("TeamSwitchResult")
+  .implement({
+    description:
+      "What could not be stopped or started; the team changed state anyway.",
+    fields: (t) => ({
+      failed: t.field({ type: [SwitchFailureRef], resolve: (x) => x.failed }),
+    }),
+  });
+
+builder.queryFields((t) => ({
+  instanceTeams: t.field({
+    type: [InstanceTeamRef],
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: every team on this instance with its state and ceiling.",
+    resolve: () => listInstanceTeams(),
+  }),
+  teamClosureGraceDays: t.int({
+    authScopes: { loggedIn: true },
+    description:
+      "Experimental: the days a closing team waits before it is deleted.",
+    resolve: () => teamClosureGraceDays(),
+  }),
+}));
+
+builder.mutationFields((t) => ({
+  suspendTeam: t.field({
+    type: SwitchResultRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: stop every App and database of a team and make it read-only for its members.",
+    args: {
+      teamId: t.arg.id({ required: true }),
+      reason: t.arg.string({ required: false }),
+    },
+    resolve: (_r, { teamId, reason }) => suspendTeam(String(teamId), reason),
+  }),
+  reactivateTeam: t.field({
+    type: SwitchResultRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: lift a suspension and start again what was running.",
+    args: { teamId: t.arg.id({ required: true }) },
+    resolve: (_r, { teamId }) => reactivateTeam(String(teamId)),
+  }),
+  closeTeam: t.string({
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: suspend a team now and delete it once the grace period ends. Returns when.",
+    args: {
+      teamId: t.arg.id({ required: true }),
+      reason: t.arg.string({ required: false }),
+    },
+    resolve: (_r, { teamId, reason }) => closeTeam(String(teamId), reason),
+  }),
+  cancelTeamClosure: t.boolean({
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: keep a closing team. It stays suspended until it is reactivated.",
+    args: { teamId: t.arg.id({ required: true }) },
+    resolve: async (_r, { teamId }) => {
+      await cancelTeamClosure(String(teamId));
+      return true;
+    },
+  }),
+  setTeamCeiling: t.field({
+    type: [CapabilityEnum],
+    nullable: true,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: the most any member of a team can hold, owners included. Null lifts it.",
+    args: {
+      teamId: t.arg.id({ required: true }),
+      capabilities: t.arg({ type: [CapabilityEnum], required: false }),
+    },
+    resolve: (_r, { teamId, capabilities }) =>
+      setTeamCeiling(String(teamId), capabilities ?? null),
+  }),
+  setTeamClosureGraceDays: t.int({
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: the days a closing team waits before it is deleted.",
+    args: { days: t.arg.int({ required: true }) },
+    resolve: (_r, { days }) => setTeamClosureGraceDays(days),
+  }),
+}));

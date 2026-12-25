@@ -14,5 +14,78 @@
   "welcome": {
     "title": "Willkommen, {name}",
     "description": "Du bist gerade in keinem Team. Erstelle eines, um weiterzumachen."
+  },
+  "lifecycle": {
+    "banner": {
+      "suspended": "Dieses Team ist gesperrt: Es ist gestoppt und schreibgeschützt. Backups kannst du weiterhin herunterladen."
+    },
+    "admin": {
+      "title": "Teams",
+      "description": "Alle Teams dieser Instanz. Sperre oder schließe eines, oder schränke ein, was seine Mitglieder dürfen.",
+      "columns": {
+        "team": "Team",
+        "members": "Mitglieder",
+        "apps": "Apps",
+        "status": "Status",
+        "permissions": "Berechtigungen",
+        "actions": "Aktionen"
+      },
+      "status": {
+        "active": "Aktiv",
+        "suspended": "Gesperrt",
+        "closing": "Schließt am {date}"
+      },
+      "reasonTip": "Grund: {reason}",
+      "plan": {
+        "all": "Alle",
+        "limited": "{count} von {total}"
+      },
+      "menu": "Aktionen für {team}",
+      "editPlan": "Berechtigungen begrenzen",
+      "suspend": "Sperren",
+      "reactivate": "Reaktivieren",
+      "close": "Team schließen",
+      "cancelClose": "Schließung abbrechen",
+      "reason": "Grund",
+      "reasonPlaceholder": "Nur das Team der Instanz sieht das",
+      "suspendTitle": "{team} sperren?",
+      "suspendDescription": "Alle Apps und Datenbanken stoppen, Mitglieder können nichts ändern. Daten und Backups bleiben.",
+      "suspended": "Team gesperrt",
+      "notStopped": "{count, plural, one {# App oder Datenbank wurde nicht gestoppt} other {# Apps oder Datenbanken wurden nicht gestoppt}}: {names}",
+      "reactivateTitle": "{team} reaktivieren?",
+      "reactivateDescription": "Was bei der Sperre lief, startet wieder, und Mitglieder können wieder Änderungen vornehmen.",
+      "reactivated": "Team reaktiviert",
+      "notStarted": "{count, plural, one {# App oder Datenbank wurde nicht gestartet} other {# Apps oder Datenbanken wurden nicht gestartet}}: {names}",
+      "closeTitle": "{team} schließen?",
+      "closeDescription": "Es stoppt sofort und wird am {date} mit allen Daten gelöscht. Bis dahin kannst du abbrechen.",
+      "closing": "Das Team schließt am {date}",
+      "cancelCloseTitle": "{team} behalten?",
+      "cancelCloseDescription": "Nichts wird gelöscht. Das Team bleibt gesperrt, bis du es reaktivierst.",
+      "closeCancelled": "Schließung abgebrochen",
+      "ceiling": {
+        "title": "Berechtigungen für {team}",
+        "description": "Das Höchste, was ein Mitglied dieses Teams darf, Inhaber eingeschlossen.",
+        "presets": "Vorlagen",
+        "preset": {
+          "none": "Kein Limit",
+          "singleApp": "Eine App",
+          "managed": "Verwaltet",
+          "custom": "Eigene"
+        },
+        "noLimit": "Mitglieder dürfen alles, was ihre Rolle erlaubt.",
+        "pickerHint": "Hake an, was dieses Team nutzen darf. Eine Rolle kann mehr enthalten, hier wirkt das aber nicht.",
+        "saved": "Berechtigungen gespeichert"
+      },
+      "grace": {
+        "card": "Teams schließen",
+        "title": "Schonfrist",
+        "description": "Wie lange ein geschlossenes Team wartet, bevor alles darin gelöscht wird.",
+        "unit": "{count, plural, one {Tag} other {Tage}}"
+      }
+    }
+  },
+  "noServices": {
+    "title": "Keine aktiven Dienste",
+    "description": "Dieses Konto hat gerade keine aktiven Dienste. Wenn du das für einen Fehler hältst, wende dich an die Person, die dir Zugang gegeben hat."
   }
 }

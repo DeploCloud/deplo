@@ -205,5 +205,13 @@
     "uninstall": "Rimossi i dati dell'estensione {name}",
     "leftover": "Rimossi i dati lasciati da un'estensione",
     "deletedUser": "Utente eliminato"
+  },
+  "teams": {
+    "suspended": "{failed, plural, =0 {Team sospeso, App e database fermati} one {Team sospeso; # App o database non si è fermato} other {Team sospeso; # App o database non si sono fermati}}",
+    "reactivated": "{failed, plural, =0 {Team riattivato, riavviato ciò che era in esecuzione} one {Team riattivato; # App o database non è partito} other {Team riattivato; # App o database non sono partiti}}",
+    "closing": "Team chiuso; verrà eliminato il {date}",
+    "closingCancelled": "Chiusura del team annullata; resta sospeso",
+    "ceilingSet": "Team limitato a {count, plural, one {# permesso} other {# permessi}}",
+    "ceilingLifted": "Limite di permessi del team rimosso"
   }
 }

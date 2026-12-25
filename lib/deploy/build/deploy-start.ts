@@ -12,6 +12,7 @@ import { clearDeploymentLogs } from "../../data/deployment-logs";
 import { assertNotPausedForMove } from "../../data/deplo-move/source-guard";
 import { primaryDomainRow } from "../../data/domains/primary-domain";
 import { assertNotMigrating } from "../../data/migration-guard";
+import { assertTeamWritable } from "../../data/team-lifecycle/bounds";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
@@ -68,6 +69,8 @@ export async function startDeployment(
 ): Promise<string> {
   const project = await loadAppGraph(appId);
   if (!project) throw userError("apps.notFound");
+  // Hooks, git pushes and previews reach here without a member's capability check.
+  await assertTeamWritable(project.teamId);
   const preview = opts.preview ?? null;
   await appTraefikOverrides(appId, Boolean(preview));
   if (!preview && !project.migrateFromServerId)

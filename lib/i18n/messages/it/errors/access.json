@@ -10,5 +10,6 @@
   "hostFolders": {
     "reach": "Non hai il permesso di far accedere un'App al server, e questa usa {reach}. Un amministratore lo attiva con “Collegare cartelle del server” in Impostazioni -> Utenti.",
     "add": "Non hai il permesso di aggiungere un Bind (una cartella sul server)"
-  }
+  },
+  "notInPlan": "Il piano di questo team non include il permesso “{permission}”"
 }

@@ -62,6 +62,7 @@ import { recordSourceStopped } from "./source-cutover";
 import { sourceDataHost } from "./source-data-host";
 import { sourceServices, type SourceService } from "./source-services";
 import { userError } from "../../i18n/user-error";
+import { assertTeamWritable } from "../team-lifecycle/bounds";
 
 export interface MoveInput extends ConnectInput {
   runId: string;
@@ -188,6 +189,7 @@ async function runMoveMigrationServiceData(
   input: MoveInput,
 ): Promise<DataMoveResult> {
   const { teamId } = await assertImportGate();
+  await assertTeamWritable(teamId);
   const c = await credentialFor(input);
   const panel = sourceClient(c).displayName;
   const saidHere = (text: string) => withPanel(text, panel);

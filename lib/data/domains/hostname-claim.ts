@@ -5,6 +5,7 @@ import { and, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { newId } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
@@ -213,6 +214,38 @@ export async function hostnameIsServedHere(raw: string): Promise<boolean> {
   const preview = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
+    .where(
+      and(
+        isNotNull(appsTable.previewBaseDomain),
+        sql`${base} <> ''`,
+        sql`(${host} = ${base} or right(${host}, length(${base}) + 1) = '.' || ${base})`,
+      ),
+    )
+    .limit(1);
+  return preview.length > 0;
+}
+
+/** DEP-279: the address belongs to an App of a suspended team, so the fallback is the neutral page. */
+export async function hostnameIsSuspended(raw: string): Promise<boolean> {
+  const host = normalizePreferredHost(raw).replace(/:\d+$/, "");
+  if (!host) return false;
+  const suspended = and(
+    eq(teamsTable.id, appsTable.teamId),
+    isNotNull(teamsTable.suspendedAt),
+  );
+  const claimed = await getDb()
+    .select({ id: domainsTable.id })
+    .from(domainsTable)
+    .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
+    .innerJoin(teamsTable, suspended)
+    .where(sql`lower(${domainsTable.name}) = ${host}`)
+    .limit(1);
+  if (claimed.length > 0) return true;
+  const base = sql`lower(trim(${appsTable.previewBaseDomain}))`;
+  const preview = await getDb()
+    .select({ id: appsTable.id })
+    .from(appsTable)
+    .innerJoin(teamsTable, suspended)
     .where(
       and(
         isNotNull(appsTable.previewBaseDomain),

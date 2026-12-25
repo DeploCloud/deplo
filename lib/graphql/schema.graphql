@@ -3836,6 +3836,31 @@ type InstanceSettings {
   version: String
 }
 
+"""A team on this instance, as staff see it."""
+type InstanceTeam {
+  appCount: Int
+  avatarUrl: String
+
+  """
+  The most any member of the team can hold, owners included; null when nothing is cut.
+  """
+  ceiling: [Capability!]
+
+  """
+  When the team and everything in it is deleted; null unless it is closing.
+  """
+  closesAt: String
+  databaseCount: Int
+  id: ID!
+  memberCount: Int
+  name: String
+  slug: String
+
+  """When the team was suspended; null while it is active."""
+  suspendedAt: String
+  suspendedReason: String
+}
+
 """
 The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
@@ -4586,6 +4611,11 @@ type Mutation {
   cancelTakeover(apiKey: String): TakeoverCancelResult
 
   """
+  Experimental: keep a closing team. It stays suspended until it is reactivated.
+  """
+  cancelTeamClosure(teamId: ID!): Boolean
+
+  """
   Change the current user's password after verifying the current one. Returns true.
   """
   changePassword(currentPassword: String!, newPassword: String!): Boolean
@@ -4638,6 +4668,11 @@ type Mutation {
   Copy a public repository into a new repository on one of the team's git accounts. It never deletes or changes an existing repository.
   """
   cloneRepository(input: CloneRepositoryInput!): ClonedRepository
+
+  """
+  Experimental: suspend a team now and delete it once the grace period ends. Returns when.
+  """
+  closeTeam(reason: String, teamId: ID!): String
 
   """First-run setup: create the first account + team. Signs in."""
   completeSetup(email: String!, image: String, key: String, name: String!, password: String!, teamImage: String, teamName: String!, username: String): AuthPayload
@@ -5080,6 +5115,9 @@ type Mutation {
   Skip the next night of automatic updates, or the one after a night already skipped. Recorded in the update log.
   """
   postponeAutoUpdate: UpdateInfo
+
+  """Experimental: lift a suspension and start again what was running."""
+  reactivateTeam(teamId: ID!): TeamSwitchResult
 
   """
   Rebuild the image from the current source and REPLACE the running container, even if nothing about the stack changed. Volumes, domains and data are untouched.
@@ -5681,6 +5719,14 @@ type Mutation {
   setSuggestNewRepos(enabled: Boolean!): Boolean
 
   """
+  Experimental: the most any member of a team can hold, owners included. Null lifts it.
+  """
+  setTeamCeiling(capabilities: [Capability!], teamId: ID!): [Capability!]
+
+  """Experimental: the days a closing team waits before it is deleted."""
+  setTeamClosureGraceDays(days: Int!): Int
+
+  """
   Turn anonymous usage statistics on or off for the whole instance. Off takes effect at once - no final report, no goodbye - and clears the instance id, so turning it on again starts a history that cannot be joined to the old one. Recorded in Activity. Has no effect while the install set DO_NOT_TRACK=1.
   """
   setUsageReportsEnabled(enabled: Boolean!): InstanceSettings
@@ -5763,6 +5809,11 @@ type Mutation {
 
   """Register this browser for push alerts in the active team."""
   subscribeWebPush(auth: String!, endpoint: String!, p256dh: String!): Boolean
+
+  """
+  Experimental: stop every App and database of a team and make it read-only for its members.
+  """
+  suspendTeam(reason: String, teamId: ID!): TeamSwitchResult
 
   """Switch the active team (sets a cookie server-side). Returns true."""
   switchTeam(teamId: ID!): Boolean
@@ -6811,6 +6862,9 @@ type Query {
   """
   instanceSettings: InstanceSettings
 
+  """Experimental: every team on this instance with its state and ceiling."""
+  instanceTeams: [InstanceTeam!]
+
   """Lighter instance list for the logs viewer."""
   logsInfo(appId: ID!): LogsInfo
 
@@ -7031,6 +7085,9 @@ type Query {
   The id of the move into this Deplo that is still open, or null. deploMoveStatus reads it.
   """
   targetMove: String
+
+  """Experimental: the days a closing team waits before it is deleted."""
+  teamClosureGraceDays: Int
 
   """
   Whether the active team sends alerts to phones: ON, OFF (a push channel exists but is turned off) or NONE.
@@ -8626,6 +8683,17 @@ type TeamRole {
   Where in the team this role reaches. Null means the whole of it, which is every role until one is limited. A scoped role also loses every capability that only means something team-wide.
   """
   scope: RoleScope
+}
+
+type TeamSwitchFailure {
+  error: String
+  kind: String
+  name: String
+}
+
+"""What could not be stopped or started; the team changed state anyway."""
+type TeamSwitchResult {
+  failed: [TeamSwitchFailure!]
 }
 
 """

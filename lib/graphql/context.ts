@@ -17,6 +17,7 @@ import { TEAM_HEADER, TeamUnavailableError } from "@/lib/team-path";
 import type { Capability, PublicUser } from "@/lib/types/identity";
 import { LOCALE_COOKIE, pickLocale, type Locale } from "@/lib/i18n/locales";
 import { instanceDefaultLocale } from "@/lib/data/instance-settings/settings-store";
+import { teamBounds } from "@/lib/data/team-lifecycle/bounds";
 
 export interface GraphQLContext {
   viewer: PublicUser | null;
@@ -26,6 +27,8 @@ export interface GraphQLContext {
   identity: RequestIdentity | null;
   /** A panel session's language; absent is English, which scripts and AI clients read. */
   locale?: Locale;
+  /** DEP-279: the active team is suspended, so a refused mutation says so. */
+  teamSuspended?: boolean;
 }
 
 export async function buildContext(request: Request): Promise<GraphQLContext> {
@@ -52,7 +55,14 @@ export async function buildContext(request: Request): Promise<GraphQLContext> {
       const viewer = await getCurrentUser();
       const teamId = await getActiveTeamId();
       const capabilities = await reachableCapabilities();
-      return { viewer, teamId, capabilities, via: "token" as const, identity };
+      return {
+        viewer,
+        teamId,
+        capabilities,
+        teamSuspended: await suspended(teamId),
+        via: "token" as const,
+        identity,
+      };
     });
   }
 
@@ -75,6 +85,7 @@ export async function buildContext(request: Request): Promise<GraphQLContext> {
     viewer,
     teamId,
     capabilities,
+    teamSuspended: await suspended(teamId),
     via: viewer ? "cookie" : "anonymous",
     identity: null,
     locale: pickLocale({
@@ -101,4 +112,8 @@ function forbidden(e: unknown): never {
       extensions: { code: "FORBIDDEN", http: { status: 403 } },
     });
   throw e;
+}
+
+async function suspended(teamId: string | null): Promise<boolean> {
+  return teamId ? (await teamBounds(teamId)).suspended : false;
 }

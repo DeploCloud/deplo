@@ -221,7 +221,8 @@
       "title": "Hier wird nichts bereitgestellt",
       "body": "Keine App auf diesem {brand} ist unter dieser Adresse erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu.",
       "neutral": "Keine App hier ist unter dieser Adresse erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu."
-    }
+    },
+    "unavailable": "Dieser Dienst ist vorübergehend nicht verfügbar."
   },
   "instanceEmail": {
     "poweredBy": "Powered by {product}",

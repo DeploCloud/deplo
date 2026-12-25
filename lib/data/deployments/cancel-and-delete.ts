@@ -28,6 +28,21 @@ export async function cancelDeployment(id: string): Promise<boolean> {
   const dep = await loadDeployment(id);
   if (!dep) throw userError("deployments.notFound");
   await requireAppCapability(dep.appId, "deploy_apps");
+  if (!(await stopDeploymentRun(id, dep.appId))) return false;
+  await recordActivity(
+    "deployment",
+    activityText("deploy.buildStopped"),
+    actor,
+    dep.appId,
+  );
+  return true;
+}
+
+/** Ungated: the caller resolved the deployment through its own gate. */
+export async function stopDeploymentRun(
+  id: string,
+  appId: string,
+): Promise<boolean> {
   const stopped = await getDb()
     .update(deploymentsTable)
     .set({ status: "canceled", buildDurationMs: elapsedBuildMs })
@@ -42,14 +57,8 @@ export async function cancelDeployment(id: string): Promise<boolean> {
   if (stopped.length === 0) return false;
   // Not awaited: an unreachable server would hold the answer, and its agent then finishes the deploy as before.
   void cancelAgentDeploys(id);
-  await settleAppAfterCancel(dep.appId);
-  publishAppChanged(dep.appId);
-  await recordActivity(
-    "deployment",
-    activityText("deploy.buildStopped"),
-    actor,
-    dep.appId,
-  );
+  await settleAppAfterCancel(appId);
+  publishAppChanged(appId);
   return true;
 }
 

@@ -318,7 +318,7 @@ async function writeAccess(
       ));
   if (actor) {
     const beyond = [...assignment.capabilities, ...effective].filter(
-      (c) => !actor.capabilities.includes(c),
+      (c) => !actor.capabilities.includes(c) && !actor.outsidePlan?.includes(c),
     );
     if (beyond.length > 0)
       throw userError("teams.access.beyondYours", {

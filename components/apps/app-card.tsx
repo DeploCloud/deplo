@@ -14,6 +14,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { AppLogo } from "@/components/shared/project-logo";
 import { AppStatusIndicator } from "@/components/apps/app-status-dot/status-renderer";
 import { AppCardMenu } from "@/components/apps/app-card-menu";
+import { SuspendedBadge } from "@/components/teams/suspended-badge";
 import type { OverviewAppStateView } from "./apps-grid/overview-state";
 import {
   RenameInput,
@@ -48,6 +49,8 @@ function LiveCardStatusDot({
 }) {
   const t = useTranslations("shared.status");
   const { status, neverDeployed } = cardStatus(project, liveState);
+  // DEP-279: a grey dot reads as "stopped"; a suspended App says why.
+  if (project.readOnly) return <SuspendedBadge label={t("suspended")} />;
   const statusLabel = neverDeployed
     ? t("notDeployed")
     : status === "idle"

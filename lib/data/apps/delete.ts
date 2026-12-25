@@ -19,7 +19,10 @@ import { sweepSupersededAppImages } from "../docker-cleanup/deploy-sweep";
 import { teardownOrQueue } from "../teardown-queue";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
-import { deleteBackupsWithTarget } from "../backups/artifact-delete";
+import {
+  deleteBackupsWithTarget,
+  removeTargetBackups,
+} from "../backups/artifact-delete";
 import { cancelBackupsOfDeleted } from "../backups/execute-backup";
 import { mapLimit } from "../../utils";
 import { errMsg } from "./lifecycle";
@@ -49,6 +52,15 @@ async function beginAppDelete(
   await deleteBackupsWithTarget({ kind: "app", targetId: id });
   await markAppsDeleting([id]);
   return { project, actor: by };
+}
+
+/** Ungated, for a closure whose grace period is over: deleteApp's first half, then `destroyApp`. */
+export async function beginAppPurge(id: string): Promise<App | null> {
+  const project = await loadAppGraph(id);
+  if (!project || project.deletingAt) return null;
+  await removeTargetBackups(project.teamId, { kind: "app", targetId: id });
+  await markAppsDeleting([id]);
+  return project;
 }
 
 /**
@@ -117,7 +129,7 @@ async function reportMissed(
   );
 }
 
-async function destroyApp(project: App, actor: string): Promise<void> {
+export async function destroyApp(project: App, actor: string): Promise<void> {
   const id = project.id;
 
   const { ok: tornDown, missed } = await withKeyedLock(

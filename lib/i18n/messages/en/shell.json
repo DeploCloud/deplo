@@ -40,7 +40,8 @@
       "backToApp": "Back to app",
       "backToStorage": "Back to storage",
       "backToDatabase": "Back to database",
-      "extensions": "Extensions"
+      "extensions": "Extensions",
+      "teams": "Teams"
     },
     "tab": {
       "overview": "Overview",
@@ -102,7 +103,8 @@
       "users": "Instance-wide user administration",
       "instance": "This instance: its address, updates, branding and migrations",
       "extensions": "Pages of the extensions installed here",
-      "extensionSettings": "Settings of the extensions you may configure"
+      "extensionSettings": "Settings of the extensions you may configure",
+      "teams": "Every team on this instance: suspend, close or limit one"
     },
     "section": {
       "team": "Team",

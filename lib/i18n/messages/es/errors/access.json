@@ -10,5 +10,6 @@
   "hostFolders": {
     "reach": "No tienes permiso para dejar que una App acceda al servidor, y esta usa {reach}. Un administrador lo activa con “Vincular carpetas del servidor” en Configuración -> Usuarios.",
     "add": "No tienes permiso para añadir un Bind (una carpeta en el servidor)"
-  }
+  },
+  "notInPlan": "El plan de este equipo no incluye el permiso “{permission}”"
 }

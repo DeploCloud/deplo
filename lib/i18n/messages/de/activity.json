@@ -205,5 +205,13 @@
     "uninstall": "Daten der Erweiterung {name} entfernt",
     "leftover": "Zurückgelassene Daten einer Erweiterung entfernt",
     "deletedUser": "Gelöschter Benutzer"
+  },
+  "teams": {
+    "suspended": "{failed, plural, =0 {Team gesperrt, Apps und Datenbanken gestoppt} one {Team gesperrt; # App oder Datenbank wurde nicht gestoppt} other {Team gesperrt; # Apps oder Datenbanken wurden nicht gestoppt}}",
+    "reactivated": "{failed, plural, =0 {Team reaktiviert, Laufendes wieder gestartet} one {Team reaktiviert; # App oder Datenbank wurde nicht gestartet} other {Team reaktiviert; # Apps oder Datenbanken wurden nicht gestartet}}",
+    "closing": "Team geschlossen; es wird am {date} gelöscht",
+    "closingCancelled": "Schließung des Teams abgebrochen; es bleibt gesperrt",
+    "ceilingSet": "Team auf {count, plural, one {# Berechtigung} other {# Berechtigungen}} beschränkt",
+    "ceilingLifted": "Berechtigungslimit des Teams entfernt"
   }
 }

@@ -1,0 +1,168 @@
+import "server-only";
+
+import { and, eq } from "drizzle-orm";
+
+import { getDb } from "../../db/client";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
+import {
+  suspensionRunning,
+  teams as teamsTable,
+} from "../../db/schema/control-plane/identity";
+import { actorName } from "../../auth/current-user";
+import { requireInstanceAdmin } from "../../membership";
+import { nowIso } from "../../ids";
+import { activityText } from "../../i18n/activity-text";
+import { userError } from "../../i18n/user-error";
+import { hasStack } from "../../deploy/preview-lifecycle/slots";
+import { recordActivity } from "../activity";
+import { withKeyedLock } from "../keyed-mutex";
+import {
+  isRunning,
+  remembered,
+  startRows,
+  stopInFlight,
+  stopRows,
+  type Running,
+  type TeamSwitchResult,
+} from "./running";
+
+export const lifecycleLock = (teamId: string) => `team-lifecycle:${teamId}`;
+
+export async function teamState(teamId: string) {
+  const [row] = await getDb()
+    .select({
+      suspendedAt: teamsTable.suspendedAt,
+      terminateAfter: teamsTable.terminateAfter,
+    })
+    .from(teamsTable)
+    .where(eq(teamsTable.id, teamId))
+    .limit(1);
+  if (!row) throw userError("teams.notFound");
+  return row;
+}
+
+/** Staff: stop every App, database and preview of a team and make it read-only for its members. */
+export async function suspendTeam(
+  teamId: string,
+  reason?: string | null,
+): Promise<TeamSwitchResult> {
+  await requireInstanceAdmin();
+  return applyTeamSuspension(teamId, { reason, actor: await actorName() });
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. A second call changes nothing. */
+export async function applyTeamSuspension(
+  teamId: string,
+  opts: { reason?: string | null; actor: string },
+): Promise<TeamSwitchResult> {
+  return withKeyedLock(lifecycleLock(teamId), async () => {
+    if ((await teamState(teamId)).suspendedAt) return { failed: [] };
+    const db = getDb();
+    const apps = await db
+      .select({
+        id: appsTable.id,
+        status: appsTable.status,
+        before: appsTable.statusBeforeDeploy,
+      })
+      .from(appsTable)
+      .where(eq(appsTable.teamId, teamId));
+    const databases = await db
+      .select({ id: databasesTable.id })
+      .from(databasesTable)
+      .where(
+        and(
+          eq(databasesTable.teamId, teamId),
+          eq(databasesTable.status, "running"),
+        ),
+      );
+    const previews = (
+      await db
+        .select({
+          id: appPreviewsTable.id,
+          status: appPreviewsTable.status,
+          tornDownAt: appPreviewsTable.tornDownAt,
+          latestDeploymentId: appPreviewsTable.latestDeploymentId,
+        })
+        .from(appPreviewsTable)
+        .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
+        .where(eq(appsTable.teamId, teamId))
+    ).filter(hasStack);
+
+    const rows = await db.transaction(async (tx) => {
+      await tx
+        .update(teamsTable)
+        .set({
+          suspendedAt: nowIso(),
+          suspendedReason: opts.reason?.trim() || null,
+        })
+        .where(eq(teamsTable.id, teamId));
+      const all: Running[] = [
+        ...apps
+          .filter(isRunning)
+          .map((a) => ({ kind: "app" as const, id: a.id })),
+        ...databases.map((d) => ({ kind: "database" as const, id: d.id })),
+        ...previews.map((p) => ({ kind: "preview" as const, id: p.id })),
+      ];
+      if (!all.length) return [];
+      return (await tx
+        .insert(suspensionRunning)
+        .values(all.map((r) => ({ ...r, teamId })))
+        .onConflictDoNothing()
+        .returning({
+          kind: suspensionRunning.kind,
+          id: suspensionRunning.id,
+        })) as Running[];
+    });
+
+    await stopInFlight(apps.map((a) => a.id));
+    const { failed } = await stopRows(rows);
+
+    await recordActivity(
+      "instance",
+      activityText("teams.suspended", { failed: failed.length }),
+      opts.actor,
+      null,
+      teamId,
+    );
+    return { failed };
+  });
+}
+
+/** Staff: lift a suspension, starting again exactly what was running when it began. */
+export async function reactivateTeam(
+  teamId: string,
+): Promise<TeamSwitchResult> {
+  await requireInstanceAdmin();
+  return releaseTeamSuspension(teamId, { actor: await actorName() });
+}
+
+/** Ungated, for the hosting engine too. A closing team needs its closure cancelled first. */
+export async function releaseTeamSuspension(
+  teamId: string,
+  opts: { actor: string },
+): Promise<TeamSwitchResult> {
+  return withKeyedLock(lifecycleLock(teamId), async () => {
+    const state = await teamState(teamId);
+    if (!state.suspendedAt) return { failed: [] };
+    if (state.terminateAfter) throw userError("teams.closing.cancelFirst");
+    const db = getDb();
+    await db
+      .update(teamsTable)
+      .set({ suspendedAt: null, suspendedReason: null })
+      .where(eq(teamsTable.id, teamId));
+    const { failed } = await startRows(await remembered(teamId));
+    await db
+      .delete(suspensionRunning)
+      .where(eq(suspensionRunning.teamId, teamId));
+    await recordActivity(
+      "instance",
+      activityText("teams.reactivated", { failed: failed.length }),
+      opts.actor,
+      null,
+      teamId,
+    );
+    return { failed };
+  });
+}

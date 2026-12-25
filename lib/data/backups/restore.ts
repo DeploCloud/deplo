@@ -19,6 +19,7 @@ import { restoreFromDestination } from "../backup-transport";
 import { requireBackupCapability } from "./target-access";
 import { resolveTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
+import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { userError } from "../../i18n/user-error";
 
 export async function restoreBackup(
@@ -41,6 +42,7 @@ export async function restoreBackup(
   const run = assembleBackupRun(runRows[0]);
   if (run.status !== "success") throw userError("backups.notRestorable");
   await requireBackupCapability(run, "restore_backups");
+  await assertTeamWritable(teamId);
   if (run.targetKind === "app" && run.appId)
     await assertNotPausedForMove("app", run.appId);
   if (run.targetKind === "database" && run.databaseId)

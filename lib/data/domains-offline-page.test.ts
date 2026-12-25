@@ -9,6 +9,7 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { nowIso } from "../ids";
 import {
   DEFAULT_BRAND,
@@ -100,6 +101,25 @@ test("a visitor reads the page in their browser's language, English when it is n
     await visit("it-IT,it;q=0.9"),
     /<html lang="it">[\s\S]*Questo sito non è attivo/,
   );
+});
+
+// The whole visible page: one neutral sentence, with no name, no logo and no reason.
+const UNAVAILABLE =
+  /<main><h1>This service is temporarily unavailable\.<\/h1><\/main>/;
+
+test("an address of a suspended team's App is neutral: one line, naming nobody", async () => {
+  await db
+    .update(teamsTable)
+    .set({ suspendedAt: nowIso() })
+    .where(eq(teamsTable.id, TEAM_A));
+  for (const host of ["web.acme.com", "web-pr-7.previews.acme.com"]) {
+    const res = await answer(host);
+    assert.equal(res.status, 503);
+    const html = await res.text();
+    assert.match(html, UNAVAILABLE);
+    assert.doesNotMatch(html, /Deplo|suspend|<img|<svg/i);
+  }
+  assert.equal((await answer("stranger.example.com")).status, 404);
 });
 
 test("a white-labelled instance names neither itself nor Deplo on a customer's address", async () => {

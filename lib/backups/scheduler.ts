@@ -3,12 +3,22 @@ import "server-only";
 import { hostname } from "node:os";
 import { randomBytes } from "node:crypto";
 
-import { and, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  notExists,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { backups as backupsTable } from "../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { assembleBackup } from "../data/backup-rows";
 import type { Backup } from "../types/backup";
 import { sweepOrphanedBackupArtifacts } from "../data/backups/orphan-sweep";
@@ -88,7 +98,23 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
     const enabledRows = await getDb()
       .select()
       .from(backupsTable)
-      .where(eq(backupsTable.enabled, true));
+      .where(
+        and(
+          eq(backupsTable.enabled, true),
+          // A suspended team's schedules wait for its reactivation.
+          notExists(
+            getDb()
+              .select({ one: sql`1` })
+              .from(teamsTable)
+              .where(
+                and(
+                  eq(teamsTable.id, backupsTable.teamId),
+                  isNotNull(teamsTable.suspendedAt),
+                ),
+              ),
+          ),
+        ),
+      );
     const enabled = new Map(enabledRows.map((r) => [r.id, assembleBackup(r)]));
     const due: { backup: Backup; firedFor: string }[] = [];
     for (const b of enabled.values()) {

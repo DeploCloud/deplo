@@ -38,37 +38,46 @@ export async function setDatabaseRunning(
     const cur = await requireDatabase(id, teamId);
     assertNotProvisioning(cur, "start");
     await assertNotPausedForMove("database", id);
-    // Reroute before starting: compose start returns the container to the network it was CREATED on.
-    if (running && (await rerouteDatabase(id)) === "rerouted") {
-      await getDb()
-        .update(databasesTable)
-        .set({ status: "running", restartLoopStoppedAt: null })
-        .where(eq(databasesTable.id, id));
-      publishDatabaseChanged(id);
-      return;
-    }
-    const conn = await connectAgent(serverId);
-    try {
-      const res = running
-        ? await conn.startStack(host)
-        : await conn.stopStack(host);
-      if (!res.ok)
-        throw new Error(
-          res.error ||
-            `agent failed to ${running ? "start" : "stop"} the database`,
-        );
-    } finally {
-      conn.close();
-    }
+    await switchDatabaseStack({ id, host, serverId }, running);
+  });
+}
+
+/** Ungated: what Start and Stop do to a database's stack, for a caller that resolved it through its own gate. */
+export async function switchDatabaseStack(
+  db: { id: string; host: string; serverId: string },
+  running: boolean,
+): Promise<void> {
+  const { id, host, serverId } = db;
+  // Reroute before starting: compose start returns the container to the network it was CREATED on.
+  if (running && (await rerouteDatabase(id)) === "rerouted") {
     await getDb()
       .update(databasesTable)
-      .set({
-        status: running ? "running" : "stopped",
-        ...(running ? { restartLoopStoppedAt: null } : {}),
-      })
+      .set({ status: "running", restartLoopStoppedAt: null })
       .where(eq(databasesTable.id, id));
     publishDatabaseChanged(id);
-  });
+    return;
+  }
+  const conn = await connectAgent(serverId);
+  try {
+    const res = running
+      ? await conn.startStack(host)
+      : await conn.stopStack(host);
+    if (!res.ok)
+      throw new Error(
+        res.error ||
+          `agent failed to ${running ? "start" : "stop"} the database`,
+      );
+  } finally {
+    conn.close();
+  }
+  await getDb()
+    .update(databasesTable)
+    .set({
+      status: running ? "running" : "stopped",
+      ...(running ? { restartLoopStoppedAt: null } : {}),
+    })
+    .where(eq(databasesTable.id, id));
+  publishDatabaseChanged(id);
 }
 
 export async function restartDatabase(id: string): Promise<void> {

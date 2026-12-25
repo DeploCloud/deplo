@@ -10,6 +10,7 @@ import {
   backupRuns as backupRunsTable,
   backups as backupsTable,
 } from "../db/schema/control-plane/backups";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import {
@@ -152,6 +153,16 @@ test("a disabled schedule and a non-due schedule do not fire", async () => {
 
   assert.equal((await runsFor("disabled")).length, 0);
   assert.equal((await runsFor("notDue")).length, 0);
+});
+
+test("a suspended team's schedule waits for its reactivation", async () => {
+  await seedDue("bkp_suspended");
+  await db
+    .update(teamsTable)
+    .set({ suspendedAt: NOW.toISOString() })
+    .where(eq(teamsTable.id, TEAM_A));
+  await tick(NOW);
+  assert.equal((await runsFor("bkp_suspended")).length, 0);
 });
 
 test("dedup: two ticks in the same minute fire a schedule only once", async () => {

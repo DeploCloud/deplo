@@ -1,6 +1,7 @@
 import {
   Server,
   Users,
+  UsersRound,
   Building2,
   User,
   Package,
@@ -124,6 +125,13 @@ export const SETTINGS_NAV: NavSection[] = [
         href: "/settings/users",
         icon: Users,
         tooltip: "users",
+        requiresAdmin: true,
+      },
+      {
+        label: "teams",
+        href: "/settings/teams",
+        icon: UsersRound,
+        tooltip: "teams",
         requiresAdmin: true,
       },
       // An instance admin has them on the Platform page instead.

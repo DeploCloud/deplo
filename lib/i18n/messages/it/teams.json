@@ -14,5 +14,78 @@
   "welcome": {
     "title": "Benvenuto, {name}",
     "description": "Al momento non sei in nessun team. Creane uno per continuare."
+  },
+  "lifecycle": {
+    "banner": {
+      "suspended": "Questo team è sospeso: è fermo e in sola lettura. Puoi ancora scaricare i backup."
+    },
+    "admin": {
+      "title": "Team",
+      "description": "Ogni team di questa istanza. Sospendine o chiudine uno, o limita cosa possono fare i suoi membri.",
+      "columns": {
+        "team": "Team",
+        "members": "Membri",
+        "apps": "App",
+        "status": "Stato",
+        "permissions": "Permessi",
+        "actions": "Azioni"
+      },
+      "status": {
+        "active": "Attivo",
+        "suspended": "Sospeso",
+        "closing": "Chiude il {date}"
+      },
+      "reasonTip": "Motivo: {reason}",
+      "plan": {
+        "all": "Tutti",
+        "limited": "{count} di {total}"
+      },
+      "menu": "Azioni per {team}",
+      "editPlan": "Limita i permessi",
+      "suspend": "Sospendi",
+      "reactivate": "Riattiva",
+      "close": "Chiudi il team",
+      "cancelClose": "Annulla la chiusura",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Lo vede solo lo staff",
+      "suspendTitle": "Sospendere {team}?",
+      "suspendDescription": "Ogni App e database si ferma e i membri non possono modificare nulla. Dati e backup restano.",
+      "suspended": "Team sospeso",
+      "notStopped": "{count, plural, one {# App o database non si è fermato} other {# App o database non si sono fermati}}: {names}",
+      "reactivateTitle": "Riattivare {team}?",
+      "reactivateDescription": "Ciò che era in esecuzione alla sospensione riparte, e i membri possono di nuovo modificare.",
+      "reactivated": "Team riattivato",
+      "notStarted": "{count, plural, one {# App o database non è partito} other {# App o database non sono partiti}}: {names}",
+      "closeTitle": "Chiudere {team}?",
+      "closeDescription": "Si ferma subito e viene eliminato con tutti i suoi dati il {date}. Puoi annullare fino ad allora.",
+      "closing": "Il team chiude il {date}",
+      "cancelCloseTitle": "Tenere {team}?",
+      "cancelCloseDescription": "Non viene eliminato nulla. Il team resta sospeso finché non lo riattivi.",
+      "closeCancelled": "Chiusura annullata",
+      "ceiling": {
+        "title": "Permessi di {team}",
+        "description": "Il massimo che può fare un membro di questo team, proprietari compresi.",
+        "presets": "Modelli",
+        "preset": {
+          "none": "Nessun limite",
+          "singleApp": "Una App",
+          "managed": "Gestito",
+          "custom": "Personalizzato"
+        },
+        "noLimit": "I membri possono fare tutto ciò che il loro ruolo consente.",
+        "pickerHint": "Spunta ciò che questo team può usare. Un ruolo può elencarne di più, ma qui non ha effetto.",
+        "saved": "Permessi salvati"
+      },
+      "grace": {
+        "card": "Chiusura dei team",
+        "title": "Periodo di grazia",
+        "description": "Quanto aspetta un team chiuso prima che tutto ciò che contiene venga eliminato.",
+        "unit": "{count, plural, one {giorno} other {giorni}}"
+      }
+    }
+  },
+  "noServices": {
+    "title": "Nessun servizio attivo",
+    "description": "Questo account non ha servizi attivi al momento. Se pensi sia un errore, contatta chi ti ha dato l'accesso."
   }
 }

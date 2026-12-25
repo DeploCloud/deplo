@@ -14,5 +14,78 @@
   "welcome": {
     "title": "Welcome, {name}",
     "description": "You are not in a team right now. Create one to keep going."
+  },
+  "lifecycle": {
+    "banner": {
+      "suspended": "This team is suspended: it is stopped and read-only. You can still download backups."
+    },
+    "admin": {
+      "title": "Teams",
+      "description": "Every team on this instance. Suspend or close one, or limit what its members can do.",
+      "columns": {
+        "team": "Team",
+        "members": "Members",
+        "apps": "Apps",
+        "status": "Status",
+        "permissions": "Permissions",
+        "actions": "Actions"
+      },
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "closing": "Closes {date}"
+      },
+      "reasonTip": "Reason: {reason}",
+      "plan": {
+        "all": "All",
+        "limited": "{count} of {total}"
+      },
+      "menu": "Actions for {team}",
+      "editPlan": "Limit permissions",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "close": "Close team",
+      "cancelClose": "Cancel closure",
+      "reason": "Reason",
+      "reasonPlaceholder": "Only staff see this",
+      "suspendTitle": "Suspend {team}?",
+      "suspendDescription": "Every App and database stops and members can't change anything. Data and backups stay.",
+      "suspended": "Team suspended",
+      "notStopped": "{count, plural, one {# App or database did not stop} other {# Apps or databases did not stop}}: {names}",
+      "reactivateTitle": "Reactivate {team}?",
+      "reactivateDescription": "What was running when it was suspended starts again, and members can make changes.",
+      "reactivated": "Team reactivated",
+      "notStarted": "{count, plural, one {# App or database did not start} other {# Apps or databases did not start}}: {names}",
+      "closeTitle": "Close {team}?",
+      "closeDescription": "It stops now and is deleted with all its data on {date}. You can cancel until then.",
+      "closing": "Team closes on {date}",
+      "cancelCloseTitle": "Keep {team}?",
+      "cancelCloseDescription": "Nothing is deleted. The team stays suspended until you reactivate it.",
+      "closeCancelled": "Closure cancelled",
+      "ceiling": {
+        "title": "Permissions for {team}",
+        "description": "The most any member of this team can do, owners included.",
+        "presets": "Presets",
+        "preset": {
+          "none": "No limit",
+          "singleApp": "One App",
+          "managed": "Managed",
+          "custom": "Custom"
+        },
+        "noLimit": "Members can do everything their role allows.",
+        "pickerHint": "Tick what this team may use. A role can list more, but it has no effect here.",
+        "saved": "Permissions saved"
+      },
+      "grace": {
+        "card": "Closing teams",
+        "title": "Grace period",
+        "description": "How long a closed team waits before everything in it is deleted.",
+        "unit": "{count, plural, one {day} other {days}}"
+      }
+    }
+  },
+  "noServices": {
+    "title": "No active services",
+    "description": "This account has no active services right now. If you think this is a mistake, contact whoever gave you access."
   }
 }

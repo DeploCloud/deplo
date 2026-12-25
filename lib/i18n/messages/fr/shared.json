@@ -259,7 +259,8 @@
     "idle": "Arrêtée",
     "stopped": "Arrêtée",
     "canceled": "Annulé",
-    "notDeployed": "Aucun deploy"
+    "notDeployed": "Aucun deploy",
+    "suspended": "Suspendue"
   },
   "appStatus": {
     "unreachable": "Le serveur de cette App ne répond pas à {brand}, elle est donc considérée hors ligne. La page Serveurs indique pourquoi.",

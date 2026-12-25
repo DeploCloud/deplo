@@ -259,7 +259,8 @@
     "idle": "Parada",
     "stopped": "Parada",
     "canceled": "Cancelado",
-    "notDeployed": "Sem deploy"
+    "notDeployed": "Sem deploy",
+    "suspended": "Suspensa"
   },
   "appStatus": {
     "unreachable": "O servidor desta App não está respondendo ao {brand}, então a App conta como offline. A página Servidores mostra o motivo.",

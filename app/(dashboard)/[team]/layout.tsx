@@ -17,6 +17,9 @@ import {
 } from "@/components/teams/team-gate";
 import { UnusableAgentsBanner } from "@/components/servers/unusable-agents-banner";
 import { MoveBanner } from "@/components/deplo-move/frozen-banner";
+import { activeTeamLifecycle } from "@/lib/data/team-lifecycle/ceiling";
+import { TeamPlanProvider } from "@/components/teams/team-plan";
+import { TeamStateBanner } from "@/components/teams/team-state-banner";
 
 export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
   const { team: addressed } = await props.params;
@@ -39,7 +42,8 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     breadcrumb,
     hasPasskey,
     extensionPages,
-    configures;
+    configures,
+    life;
   try {
     [
       team,
@@ -49,6 +53,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       hasPasskey,
       extensionPages,
       configures,
+      life,
     ] = await Promise.all([
       getTeamIdentity(),
       reachableCapabilities(),
@@ -57,31 +62,35 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       userHasPasskey(user.id),
       listExtensionPages(await getLocale()),
       configuresExtensions(),
+      activeTeamLifecycle(),
     ]);
   } catch (e) {
     return lockedTeamScreen(e, user, teams);
   }
 
   return (
-    <AppShell
-      user={user}
-      team={team}
-      teams={teams}
-      breadcrumb={breadcrumb}
-      capabilities={
-        configures ? [...capabilities, EXTENSION_SETTINGS_NAV] : capabilities
-      }
-      isAdmin={isAdmin}
-      hasPasskey={hasPasskey}
-      extensionPages={extensionPages}
-      banner={
-        <>
-          <MoveBanner />
-          {isAdmin && <UnusableAgentsBanner />}
-        </>
-      }
-    >
-      {children}
-    </AppShell>
+    <TeamPlanProvider outsidePlan={life.outsidePlan}>
+      <AppShell
+        user={user}
+        team={team}
+        teams={teams}
+        breadcrumb={breadcrumb}
+        capabilities={
+          configures ? [...capabilities, EXTENSION_SETTINGS_NAV] : capabilities
+        }
+        isAdmin={isAdmin}
+        hasPasskey={hasPasskey}
+        extensionPages={extensionPages}
+        banner={
+          <>
+            <TeamStateBanner suspended={life.suspended} />
+            <MoveBanner />
+            {isAdmin && <UnusableAgentsBanner />}
+          </>
+        }
+      >
+        {children}
+      </AppShell>
+    </TeamPlanProvider>
   );
 }

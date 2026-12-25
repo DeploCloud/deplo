@@ -36,5 +36,14 @@
     "noPermission": "{noun, select, app {Non hai il permesso di gestire le App in quel team} other {Non hai il permesso di gestire i database in quel team}}",
     "serverClosed": "{noun, select, app {{team} non può usare il server su cui gira questa App ({server}). Un amministratore dell'istanza può dare accesso a quel team in Impostazioni → Server.} other {{team} non può usare il server su cui gira questo database ({server}). Un amministratore dell'istanza può dare accesso a quel team in Impostazioni → Server.}}"
   },
-  "scopedToken": "Questo token API è limitato a un ambito, quindi non può creare un team."
+  "scopedToken": "Questo token API è limitato a un ambito, quindi non può creare un team.",
+  "suspended": {
+    "readOnly": "Questo team è sospeso, quindi non si può modificare nulla. I suoi backup si possono ancora scaricare."
+  },
+  "closing": {
+    "cancelFirst": "Questo team è in chiusura. Annulla la chiusura prima di riattivarlo."
+  },
+  "ceiling": {
+    "unknown": "“{capability}” non è un permesso"
+  }
 }

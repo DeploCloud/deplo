@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, eq, ne } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { heldWithinBounds } from "./team-lifecycle/bounds";
 import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
@@ -36,6 +37,10 @@ export async function transferCandidates(
       and(
         eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
         eq(membershipCapabilitiesTable.capability, cap),
+        heldWithinBounds(
+          membershipsTable.teamId,
+          membershipCapabilitiesTable.capability,
+        ),
       ),
     )
     .where(

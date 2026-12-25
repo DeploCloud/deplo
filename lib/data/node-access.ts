@@ -25,6 +25,7 @@ import {
   getActiveTeamId,
   isInstanceAdmin,
   membershipFor,
+  missingCapability,
   permissionName,
   requireMembership,
   storedInstanceAdmin,
@@ -42,6 +43,12 @@ import {
 import { assertNotMigrating } from "./migration-guard";
 import { ALL_CAPABILITIES, type Capability } from "../types/identity";
 import { userError } from "../i18n/user-error";
+import {
+  heldWithinBounds,
+  teamBounds,
+  withinBounds,
+  type TeamBounds,
+} from "./team-lifecycle/bounds";
 
 export type NodeRef =
   | { kind: "app"; id: string }
@@ -60,6 +67,7 @@ interface GrantIndex {
   teamId: string;
   userId: string;
   base: Capability[];
+  bounds: TeamBounds;
   superUser: boolean;
   instanceAdmin: boolean;
   roleScope: NodeScope | null;
@@ -118,6 +126,7 @@ const buildIndex = cache(async function buildIndex(
     roleScope,
     envRows,
     eGrants,
+    bounds,
   ] = await Promise.all([
     db
       .select({
@@ -204,12 +213,14 @@ const buildIndex = cache(async function buildIndex(
           eq(projectsTable.teamId, teamId),
         ),
       ),
+    teamBounds(teamId),
   ]);
 
   return {
     teamId,
     userId,
     base,
+    bounds,
     superUser: admin || superUser,
     instanceAdmin: admin,
     roleScope,
@@ -250,6 +261,10 @@ export async function holdsManageTeam(
         eq(membershipsTable.userId, userId),
         eq(membershipsTable.teamId, teamId),
         eq(membershipCapabilitiesTable.capability, "manage_team"),
+        heldWithinBounds(
+          membershipsTable.teamId,
+          membershipCapabilitiesTable.capability,
+        ),
       ),
     )
     .limit(1);
@@ -410,8 +425,14 @@ function resolveFrom(
     environmentId?: string | null;
   },
 ): Capability[] {
+  // Bounded after the clamp: an extension's badge, which the clamp hands back, stays inside the team's bounds too.
   const clamp = (caps: Capability[]) =>
-    withView(clampCapabilitiesToToken(caps, index.userId, index.teamId));
+    withView(
+      withinBounds(
+        clampCapabilitiesToToken(caps, index.userId, index.teamId),
+        index.bounds,
+      ),
+    );
 
   if (!reachesNode(index, node) && !hasOwnGrant(index, node)) return [];
 
@@ -562,9 +583,12 @@ export async function requireNodeCapability(
           : "projects.notFound",
     );
   if (!caps.includes(cap)) {
-    throw userError("folders.access.permissionHere", {
-      permission: permissionName(cap),
-    });
+    const teamId = await teamOf(node);
+    throw await missingCapability(teamId ?? "", cap, () =>
+      userError("folders.access.permissionHere", {
+        permission: permissionName(cap),
+      }),
+    );
   }
 }
 
@@ -577,11 +601,13 @@ export async function requireAppCapability(
   if (gate.deleting) throw userError("apps.beingDeleted");
   assertNotMigrating("app", gate.name, gate.migrationRunId);
   if (!gate.caps.includes(cap)) {
-    throw userError(
-      gate.folderId
-        ? "folders.access.permissionInFolder"
-        : "access.permissionMissing",
-      { permission: permissionName(cap) },
+    throw await missingCapability(gate.ctx.teamId, cap, () =>
+      userError(
+        gate.folderId
+          ? "folders.access.permissionInFolder"
+          : "access.permissionMissing",
+        { permission: permissionName(cap) },
+      ),
     );
   }
   return gate.ctx;

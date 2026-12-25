@@ -187,6 +187,7 @@ test("System closes on Deplo, wearing the mark", () => {
       "/settings/servers",
       "/settings/certificates",
       "/settings/users",
+      "/settings/teams",
       "/settings/extensions",
       "/settings/platform",
     ],

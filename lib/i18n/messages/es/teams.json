@@ -14,5 +14,78 @@
   "welcome": {
     "title": "Te damos la bienvenida, {name}",
     "description": "Ahora mismo no estás en ningún equipo. Crea uno para continuar."
+  },
+  "lifecycle": {
+    "banner": {
+      "suspended": "Este equipo está suspendido: está detenido y en solo lectura. Aún puedes descargar los backups."
+    },
+    "admin": {
+      "title": "Equipos",
+      "description": "Todos los equipos de esta instancia. Suspende o cierra uno, o limita lo que pueden hacer sus miembros.",
+      "columns": {
+        "team": "Equipo",
+        "members": "Miembros",
+        "apps": "Apps",
+        "status": "Estado",
+        "permissions": "Permisos",
+        "actions": "Acciones"
+      },
+      "status": {
+        "active": "Activo",
+        "suspended": "Suspendido",
+        "closing": "Cierra el {date}"
+      },
+      "reasonTip": "Motivo: {reason}",
+      "plan": {
+        "all": "Todos",
+        "limited": "{count} de {total}"
+      },
+      "menu": "Acciones para {team}",
+      "editPlan": "Limitar permisos",
+      "suspend": "Suspender",
+      "reactivate": "Reactivar",
+      "close": "Cerrar equipo",
+      "cancelClose": "Cancelar el cierre",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Solo lo ve el personal",
+      "suspendTitle": "¿Suspender {team}?",
+      "suspendDescription": "Todas las Apps y bases de datos se detienen y los miembros no pueden cambiar nada. Datos y backups se conservan.",
+      "suspended": "Equipo suspendido",
+      "notStopped": "{count, plural, one {# App o base de datos no se detuvo} other {# Apps o bases de datos no se detuvieron}}: {names}",
+      "reactivateTitle": "¿Reactivar {team}?",
+      "reactivateDescription": "Lo que estaba en marcha al suspenderlo se inicia de nuevo, y los miembros pueden hacer cambios.",
+      "reactivated": "Equipo reactivado",
+      "notStarted": "{count, plural, one {# App o base de datos no se inició} other {# Apps o bases de datos no se iniciaron}}: {names}",
+      "closeTitle": "¿Cerrar {team}?",
+      "closeDescription": "Se detiene ahora y se elimina con todos sus datos el {date}. Puedes cancelarlo hasta entonces.",
+      "closing": "El equipo cierra el {date}",
+      "cancelCloseTitle": "¿Conservar {team}?",
+      "cancelCloseDescription": "No se elimina nada. El equipo sigue suspendido hasta que lo reactives.",
+      "closeCancelled": "Cierre cancelado",
+      "ceiling": {
+        "title": "Permisos de {team}",
+        "description": "Lo máximo que puede hacer cualquier miembro de este equipo, propietarios incluidos.",
+        "presets": "Plantillas",
+        "preset": {
+          "none": "Sin límite",
+          "singleApp": "Una App",
+          "managed": "Gestionado",
+          "custom": "Personalizado"
+        },
+        "noLimit": "Los miembros pueden hacer todo lo que su rol permite.",
+        "pickerHint": "Marca lo que este equipo puede usar. Un rol puede incluir más, pero aquí no tiene efecto.",
+        "saved": "Permisos guardados"
+      },
+      "grace": {
+        "card": "Cierre de equipos",
+        "title": "Periodo de gracia",
+        "description": "Cuánto espera un equipo cerrado antes de que se elimine todo lo que contiene.",
+        "unit": "{count, plural, one {día} other {días}}"
+      }
+    }
+  },
+  "noServices": {
+    "title": "No hay servicios activos",
+    "description": "Esta cuenta no tiene servicios activos en este momento. Si crees que es un error, contacta con quien te dio acceso."
   }
 }

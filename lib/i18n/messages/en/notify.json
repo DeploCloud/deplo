@@ -221,7 +221,8 @@
       "title": "Nothing is served here",
       "body": "No app on this {brand} answers for this address. If it is yours, add it as a domain to your app.",
       "neutral": "No app here answers for this address. If it is yours, add it as a domain to your app."
-    }
+    },
+    "unavailable": "This service is temporarily unavailable."
   },
   "instanceEmail": {
     "poweredBy": "Powered by {product}",

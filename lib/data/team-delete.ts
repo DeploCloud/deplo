@@ -302,16 +302,34 @@ export async function deleteTeam(teamId: string): Promise<void> {
   if (!ctx.allowed) throw userError("teams.delete.forbidden");
   if (ctx.onlyTeam) throw userError("teams.delete.onlyTeam");
 
-  const db = getDb();
-  const plan = await withKeyedLock(
+  await withKeyedLock(
     // Serialized per USER: two concurrent deletes would each see the other team alive and strand the caller with zero teams.
     `team-delete:${ctx.userId}`,
-    async (): Promise<TeardownPlan | null> => {
+    async () => {
       const mine = await teamsForUser(ctx.userId);
-      if (!mine.some((t) => t.id === ctx.teamId)) return null;
+      if (!mine.some((t) => t.id === ctx.teamId)) return;
       if (mine.length <= 1) throw userError("teams.delete.onlyTeam");
+      await purgeTeam(ctx.teamId);
+    },
+  );
 
-      const services = await loadAppsByTeam(ctx.teamId);
+  const remaining = await teamsForUser(ctx.userId);
+  if (remaining[0]) await setActiveTeam(remaining[0].id).catch(() => {});
+}
+
+/** Deletes a team and everything it holds, the stacks torn down behind it. Ungated: every caller holds its own gate. */
+export async function purgeTeam(teamId: string): Promise<boolean> {
+  const db = getDb();
+  const plan = await withKeyedLock(
+    `team-purge:${teamId}`,
+    async (): Promise<TeardownPlan | null> => {
+      const [alive] = await db
+        .select({ id: teamsTable.id })
+        .from(teamsTable)
+        .where(eq(teamsTable.id, teamId))
+        .limit(1);
+      if (!alive) return null;
+      const services = await loadAppsByTeam(teamId);
       const previewStacks = (
         await db
           .select({
@@ -323,7 +341,7 @@ export async function deleteTeam(teamId: string): Promise<void> {
           .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
           .where(
             and(
-              eq(appsTable.teamId, ctx.teamId),
+              eq(appsTable.teamId, teamId),
               isNull(appPreviewsTable.tornDownAt),
             ),
           )
@@ -339,9 +357,9 @@ export async function deleteTeam(teamId: string): Promise<void> {
           serverId: databasesTable.serverId,
         })
         .from(databasesTable)
-        .where(eq(databasesTable.teamId, ctx.teamId));
+        .where(eq(databasesTable.teamId, teamId));
       const { sweeps: backupSweeps, leftovers: backupLeftovers } =
-        await backupSweepsForTeam(ctx.teamId);
+        await backupSweepsForTeam(teamId);
       const heldDns = await takeAppDns(services.map((a) => a.id)).catch(
         () => [],
       );
@@ -356,14 +374,13 @@ export async function deleteTeam(teamId: string): Promise<void> {
       await db.transaction(async (tx) => {
         const { previews, stacks, dbs } = teardownEntries(plan);
         await enqueueTeardowns([...previews, ...stacks, ...dbs], tx);
-        await tx.delete(teamsTable).where(eq(teamsTable.id, ctx.teamId));
+        await tx.delete(teamsTable).where(eq(teamsTable.id, teamId));
       });
       void deleteReleasedDns(heldDns).catch(() => null);
       return plan;
     },
   );
-  if (plan) teardownTeamResources(plan);
-
-  const remaining = await teamsForUser(ctx.userId);
-  if (remaining[0]) await setActiveTeam(remaining[0].id).catch(() => {});
+  if (!plan) return false;
+  teardownTeamResources(plan);
+  return true;
 }

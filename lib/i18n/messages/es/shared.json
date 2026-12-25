@@ -259,7 +259,8 @@
     "idle": "Detenida",
     "stopped": "Detenida",
     "canceled": "Cancelado",
-    "notDeployed": "Sin deploy"
+    "notDeployed": "Sin deploy",
+    "suspended": "Suspendida"
   },
   "appStatus": {
     "unreachable": "El servidor de esta App no responde a {brand}, así que la App cuenta como sin conexión. La página Servidores muestra por qué.",

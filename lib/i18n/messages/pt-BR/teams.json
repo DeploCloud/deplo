@@ -14,5 +14,78 @@
   "welcome": {
     "title": "Boas-vindas, {name}",
     "description": "No momento você não está em nenhuma equipe. Crie uma para continuar."
+  },
+  "lifecycle": {
+    "banner": {
+      "suspended": "Esta equipe está suspensa: está parada e somente leitura. Você ainda pode baixar os backups."
+    },
+    "admin": {
+      "title": "Equipes",
+      "description": "Todas as equipes desta instância. Suspenda ou encerre uma, ou limite o que os membros podem fazer.",
+      "columns": {
+        "team": "Equipe",
+        "members": "Membros",
+        "apps": "Apps",
+        "status": "Status",
+        "permissions": "Permissões",
+        "actions": "Ações"
+      },
+      "status": {
+        "active": "Ativa",
+        "suspended": "Suspensa",
+        "closing": "Encerra em {date}"
+      },
+      "reasonTip": "Motivo: {reason}",
+      "plan": {
+        "all": "Todas",
+        "limited": "{count} de {total}"
+      },
+      "menu": "Ações para {team}",
+      "editPlan": "Limitar permissões",
+      "suspend": "Suspender",
+      "reactivate": "Reativar",
+      "close": "Encerrar equipe",
+      "cancelClose": "Cancelar encerramento",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Só a equipe da instância vê isto",
+      "suspendTitle": "Suspender {team}?",
+      "suspendDescription": "Todas as Apps e bancos de dados param e os membros não podem alterar nada. Dados e backups ficam.",
+      "suspended": "Equipe suspensa",
+      "notStopped": "{count, plural, one {# App ou banco de dados não parou} other {# Apps ou bancos de dados não pararam}}: {names}",
+      "reactivateTitle": "Reativar {team}?",
+      "reactivateDescription": "O que estava rodando na suspensão volta a iniciar, e os membros podem fazer alterações.",
+      "reactivated": "Equipe reativada",
+      "notStarted": "{count, plural, one {# App ou banco de dados não iniciou} other {# Apps ou bancos de dados não iniciaram}}: {names}",
+      "closeTitle": "Encerrar {team}?",
+      "closeDescription": "Ela para agora e é excluída com todos os dados em {date}. Você pode cancelar até lá.",
+      "closing": "A equipe será encerrada em {date}",
+      "cancelCloseTitle": "Manter {team}?",
+      "cancelCloseDescription": "Nada é excluído. A equipe continua suspensa até você reativá-la.",
+      "closeCancelled": "Encerramento cancelado",
+      "ceiling": {
+        "title": "Permissões de {team}",
+        "description": "O máximo que qualquer membro desta equipe pode fazer, proprietários incluídos.",
+        "presets": "Modelos",
+        "preset": {
+          "none": "Sem limite",
+          "singleApp": "Uma App",
+          "managed": "Gerenciado",
+          "custom": "Personalizado"
+        },
+        "noLimit": "Os membros podem fazer tudo o que a função permite.",
+        "pickerHint": "Marque o que esta equipe pode usar. Uma função pode listar mais, mas aqui não tem efeito.",
+        "saved": "Permissões salvas"
+      },
+      "grace": {
+        "card": "Encerramento de equipes",
+        "title": "Período de carência",
+        "description": "Quanto tempo uma equipe encerrada espera antes de tudo nela ser excluído.",
+        "unit": "{count, plural, one {dia} other {dias}}"
+      }
+    }
+  },
+  "noServices": {
+    "title": "Nenhum serviço ativo",
+    "description": "Esta conta não tem serviços ativos no momento. Se você acha que isso é um erro, fale com quem te deu acesso."
   }
 }

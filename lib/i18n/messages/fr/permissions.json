@@ -16,7 +16,8 @@
     "alwaysGranted": "Toujours accordée",
     "alwaysGrantedLabel": "{permission}, toujours accordée",
     "alwaysGrantedTip": "Toujours accordée : chaque membre voit l'équipe, elle ne peut donc pas être retirée.",
-    "matches": "{count, plural, one {# autorisation correspond à « {query} ».} other {# autorisations correspondent à « {query} ».}}"
+    "matches": "{count, plural, one {# autorisation correspond à « {query} ».} other {# autorisations correspondent à « {query} ».}}",
+    "notInPlan": "Non inclus dans l'offre de cette équipe"
   },
   "grants": {
     "mountHostVolumes": "Lier des dossiers du serveur"

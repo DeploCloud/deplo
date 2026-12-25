@@ -10,5 +10,6 @@
   "hostFolders": {
     "reach": "Vous n'avez pas l'autorisation de laisser une App accéder au serveur, et celle-ci utilise {reach}. Un administrateur l'active avec « Lier des dossiers du serveur » dans Paramètres -> Utilisateurs.",
     "add": "Vous n'avez pas l'autorisation d'ajouter un Bind (un dossier sur le serveur)"
-  }
+  },
+  "notInPlan": "L'offre de cette équipe n'inclut pas l'autorisation « {permission} »"
 }

@@ -10,5 +10,6 @@
   "hostFolders": {
     "reach": "You don't have permission to let an app reach the server, and this one uses {reach}. An admin turns it on with \"Bind server folders\" in Settings -> Users.",
     "add": "You don't have permission to add a Bind (a folder on the server)"
-  }
+  },
+  "notInPlan": "This team's plan doesn't include permission to {permission}"
 }

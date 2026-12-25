@@ -10,5 +10,6 @@
   "hostFolders": {
     "reach": "Você não tem permissão para deixar uma App acessar o servidor, e esta usa {reach}. Um administrador ativa isso com “Vincular pastas do servidor” em Configurações → Usuários.",
     "add": "Você não tem permissão para adicionar um Bind (uma pasta no servidor)"
-  }
+  },
+  "notInPlan": "O plano desta equipe não inclui a permissão “{permission}”"
 }

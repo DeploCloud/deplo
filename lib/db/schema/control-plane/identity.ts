@@ -66,9 +66,48 @@ export const teams = pgTable(
     mcpEnabled: boolean("mcp_enabled").notNull().default(true),
     backupDefaultSeededAt: isoTimestamptz("backup_default_seeded_at"),
     image: text("image"),
+    // DEP-279: a suspended team is read-only and stopped; a closing one is deleted after terminate_after.
+    suspendedAt: isoTimestamptz("suspended_at"),
+    suspendedReason: text("suspended_reason"),
+    terminateAfter: isoTimestamptz("terminate_after"),
     createdAt: isoTimestamptz("created_at").notNull(),
   },
   (t) => [uniqueIndex("teams_slug_uq").on(t.slug)],
+);
+
+// DEP-278: the row exists = the team has a ceiling, and no member holds a capability outside it.
+export const teamCeilings = pgTable("team_ceilings", {
+  teamId: text("team_id")
+    .primaryKey()
+    .references(() => teams.id, { onDelete: "cascade" }),
+  updatedAt: isoTimestamptz("updated_at").notNull(),
+});
+
+export const teamCeilingCapabilities = pgTable(
+  "team_ceiling_capabilities",
+  {
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teamCeilings.teamId, { onDelete: "cascade" }),
+    capability: text("capability").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.teamId, t.capability] })],
+);
+
+// DEP-279: what was running when the team was suspended, so reactivation starts only that.
+export const suspensionRunning = pgTable(
+  "suspension_running",
+  {
+    kind: text("kind").notNull(),
+    id: text("id").notNull(),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.kind, t.id] }),
+    index("suspension_running_team_idx").on(t.teamId),
+  ],
 );
 
 export const invites = pgTable(

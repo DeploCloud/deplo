@@ -179,7 +179,9 @@ export function withinActor(
   subject: "role" | "token" = "role",
 ): Capability[] {
   const wanted = sanitizeCapabilities(caps);
-  const beyond = wanted.filter((c) => !actor.capabilities.includes(c));
+  const beyond = wanted.filter(
+    (c) => !actor.capabilities.includes(c) && !actor.outsidePlan?.includes(c),
+  );
   if (beyond.length > 0)
     throw userError("members.roles.beyondYours", {
       subject,

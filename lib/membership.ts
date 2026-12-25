@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "@/lib/request-cache";
 import { cookies, headers } from "next/headers";
-import { and, eq, like, sql } from "drizzle-orm";
+import { and, eq, isNull, like, sql } from "drizzle-orm";
 import { getDb, type DbTx } from "./db/client";
 import { prepared } from "./db/prepared";
 import { holdsAPasskey, passkeyCountsForThisRequest } from "./passkey-policy";
@@ -58,6 +58,12 @@ import { databases as databasesTable } from "./db/schema/control-plane/databases
 import { messagesFor } from "./i18n/catalog";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/locales";
 import { translateError, UserError, userError } from "./i18n/user-error";
+import {
+  boundsRefusal,
+  heldWithinBounds,
+  teamBounds,
+  withinBounds,
+} from "./data/team-lifecycle/bounds";
 
 export {
   CAPABILITY_PRESETS,
@@ -82,6 +88,10 @@ export const teamsWhereUserHolds = cache(async function teamsWhereUserHolds(
         and(
           eq(membershipsTable.userId, sql.placeholder("userId")),
           eq(membershipCapabilitiesTable.capability, sql.placeholder("cap")),
+          heldWithinBounds(
+            membershipsTable.teamId,
+            membershipCapabilitiesTable.capability,
+          ),
         ),
       ),
   ).execute({ userId, cap });
@@ -102,7 +112,13 @@ export const teamsForUser = cache(async (userId: string): Promise<Team[]> => {
       })
       .from(teamsTable)
       .innerJoin(membershipsTable, eq(membershipsTable.teamId, teamsTable.id))
-      .where(eq(membershipsTable.userId, sql.placeholder("userId")))
+      .where(
+        and(
+          eq(membershipsTable.userId, sql.placeholder("userId")),
+          // DEP-279: a team in closure is gone for its members, like one they are not in.
+          isNull(teamsTable.terminateAfter),
+        ),
+      )
       .orderBy(teamsTable.createdAt, teamsTable.id),
   ).execute({ userId });
   return rows.map((t) => ({
@@ -178,6 +194,7 @@ const memberGates = cache(
         and(
           eq(membershipsTable.userId, userId),
           eq(membershipsTable.teamId, teamId),
+          isNull(teamsTable.terminateAfter),
         ),
       )
       .limit(1);
@@ -226,7 +243,12 @@ export async function twoFactorMandateForCurrentUser(): Promise<
     .from(membershipsTable)
     .innerJoin(teamsTable, eq(teamsTable.id, membershipsTable.teamId))
     .leftJoin(teamRolesTable, eq(teamRolesTable.id, membershipsTable.roleId))
-    .where(eq(membershipsTable.userId, user.id));
+    .where(
+      and(
+        eq(membershipsTable.userId, user.id),
+        isNull(teamsTable.terminateAfter),
+      ),
+    );
   for (const r of rows) {
     if (r.roleRequires)
       return mandateName({ team: r.teamName, role: r.roleName }, true);
@@ -250,10 +272,12 @@ export const membershipFor = cache(async function membershipFor(
         createdAt: membershipsTable.createdAt,
       })
       .from(membershipsTable)
+      .innerJoin(teamsTable, eq(teamsTable.id, membershipsTable.teamId))
       .where(
         and(
           eq(membershipsTable.userId, sql.placeholder("userId")),
           eq(membershipsTable.teamId, sql.placeholder("teamId")),
+          isNull(teamsTable.terminateAfter),
         ),
       )
       .limit(1),
@@ -272,12 +296,17 @@ export const membershipFor = cache(async function membershipFor(
   )
     .map((r) => r.capability)
     .filter(isCapability);
+  const bounds = await teamBounds(teamId);
   return {
     id: m.id,
     userId: m.userId,
     teamId: m.teamId,
     role: m.role as Membership["role"],
-    capabilities: clampToToken(caps, userId, teamId),
+    // Bounded after the clamp: an extension's badge, which the clamp hands back, stays inside the team's bounds too.
+    capabilities: withinBounds(clampToToken(caps, userId, teamId), bounds),
+    ...(bounds.ceiling && {
+      outsidePlan: ALL_CAPABILITIES.filter((c) => !bounds.ceiling!.has(c)),
+    }),
     createdAt: m.createdAt,
   };
 });
@@ -445,8 +474,11 @@ export const reachableCapabilities = cache(async (): Promise<Capability[]> => {
         ),
       ),
   ]);
-  const granted = [...fromApps, ...fromFolders, ...fromProjects].map(
-    (r) => r.capability as Capability,
+  const granted = withinBounds(
+    [...fromApps, ...fromFolders, ...fromProjects].map(
+      (r) => r.capability as Capability,
+    ),
+    await teamBounds(teamId),
   );
   if (granted.length === 0) return own;
   const union = new Set<Capability>([
@@ -473,12 +505,30 @@ export async function requirePersonCapability(
   return holding(await requirePersonMembership(), cap);
 }
 
-function holding<T extends ActiveMembership>(ctx: T, cap: Capability): T {
+async function holding<T extends ActiveMembership>(
+  ctx: T,
+  cap: Capability,
+): Promise<T> {
   if (!ctx.membership.capabilities.includes(cap))
-    throw userError("access.permissionMissing", {
-      permission: permissionName(cap),
-    });
+    throw await missingCapability(ctx.teamId, cap, () =>
+      userError("access.permissionMissing", {
+        permission: permissionName(cap),
+      }),
+    );
   return ctx;
+}
+
+/** The refusal for a capability a member lacks: the team's suspension or plan first, else `otherwise`. */
+export async function missingCapability(
+  teamId: string,
+  cap: Capability,
+  otherwise: () => UserError,
+): Promise<UserError> {
+  const why = await boundsRefusal(teamId, cap);
+  if (why === "suspended") return userError("teams.suspended.readOnly");
+  if (why === "notInPlan")
+    return userError("access.notInPlan", { permission: permissionName(cap) });
+  return otherwise();
 }
 
 // English names a permission inside its sentence; a translation quotes the label its picker shows.
@@ -589,6 +639,10 @@ export async function memberExtensionGrants(
         eq(membershipsTable.userId, userId),
         eq(membershipsTable.teamId, teamId),
         like(membershipCapabilitiesTable.capability, "ext.%"),
+        heldWithinBounds(
+          membershipsTable.teamId,
+          membershipCapabilitiesTable.capability,
+        ),
       ),
     );
   return rows.map((r) => r.name);

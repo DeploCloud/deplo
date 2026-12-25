@@ -1,0 +1,620 @@
+import { test, describe, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { and, eq } from "drizzle-orm";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import {
+  membershipCapabilities,
+  memberships,
+} from "../../db/schema/control-plane/access-control";
+import { activities } from "../../db/schema/control-plane/activity";
+import { pendingTeardowns } from "../../db/schema/control-plane/deployments";
+import {
+  suspensionRunning,
+  teams as teamsTable,
+  users as usersTable,
+} from "../../db/schema/control-plane/identity";
+import { deploMoves } from "../../db/schema/control-plane/deplo-move";
+import { runWithIdentity } from "../../auth/request-context";
+import {
+  hasCapability,
+  memberExtensionGrants,
+  membershipFor,
+  requireCapability,
+  teamsForUser,
+  teamsWhereUserHolds,
+} from "../../membership";
+import { capabilitiesForRole } from "../../membership-shared";
+import { tokenReach } from "../tokens/reach";
+import { SINGLE_APP_CEILING } from "../../capabilities";
+import { invalidateFrozen } from "../deplo-move/freeze";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import { startDeployment } from "../../deploy/build/deploy-start";
+import { listSchedulableJobs } from "../../crons/runner/targets";
+import { nowIso } from "../../ids";
+import {
+  seedIdentity,
+  TEAM_A,
+  TEAM_B,
+  TRUNCATE_IDENTITY,
+  USER_1,
+} from "../identity-test-helpers";
+import {
+  seedApp,
+  seedServer,
+  TRUNCATE_PROJECT_GRAPH,
+} from "../app-graph-test-helpers";
+import { seedDatabase, TRUNCATE_BACKUPS } from "../backup-test-helpers";
+import { startApp } from "../apps/lifecycle";
+import { requireBackupCapability } from "../backups/target-access";
+import {
+  assertTeamWritable,
+  SUSPENDED_READS,
+  teamBounds,
+  withinBounds,
+} from "./bounds";
+import { readTeamCeiling, setTeamCeiling, writeTeamCeiling } from "./ceiling";
+import { reactivateTeam, suspendTeam } from "./suspension";
+import {
+  cancelTeamClosure,
+  closeTeam,
+  inClosingTeam,
+  runDueTeamClosures,
+  setTeamClosureGraceDays,
+} from "./closure";
+import { runLifecycleSweep } from "./sweep";
+import { listInstanceTeams } from "./list";
+import { listRoles } from "../roles/role-list";
+import { resetRole } from "../roles/builtin-roles";
+
+const STAFF = "user_staff";
+const MEMBER = "user_member";
+const ONLY_HERE = "user_only_here";
+const ALSO_B = "user_also_b";
+const DAY = 86_400_000;
+
+let db: TestDb;
+let pg: PGlite;
+let calls: string[] = [];
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        stopStack: async (key: string) => {
+          calls.push(`stop ${key}`);
+          return { ok: true, error: "" };
+        },
+        startStack: async (key: string) => {
+          calls.push(`start ${key}`);
+          return { ok: true, error: "" };
+        },
+        readStack: async () => ({ exists: false, yaml: "" }),
+        destroyStack: async () => ({ ok: true, error: "" }),
+        listInstances: async () => [],
+        reroute: async (r: { name?: string; project?: string }) => {
+          calls.push(`reroute ${r.name ?? r.project ?? ""}`);
+          return { ok: true, error: "" };
+        },
+        close() {},
+      }) as unknown as AgentConnection,
+  );
+});
+after(async () => {
+  __setAgentConnectorForTest();
+  __resetTestDb();
+  await pg.close();
+});
+beforeEach(async () => {
+  calls = [];
+  await pg.exec(`${TRUNCATE_BACKUPS}
+    ${TRUNCATE_PROJECT_GRAPH}
+    truncate table cron_jobs, deplo_moves, team_ceilings, suspension_running, activities restart identity cascade;
+    ${TRUNCATE_IDENTITY}`);
+  invalidateFrozen();
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
+      { id: MEMBER, teamId: TEAM_A, role: "member" },
+      { id: ONLY_HERE, teamId: TEAM_A, role: "member" },
+      { id: ALSO_B, teamId: TEAM_B, role: "owner", isInstanceAdmin: false },
+      { id: STAFF, teamId: TEAM_B, role: "member", isInstanceAdmin: true },
+    ],
+  });
+  await db.insert(memberships).values({
+    id: "mem_also_b_in_a",
+    userId: ALSO_B,
+    teamId: TEAM_A,
+    role: "member",
+    createdAt: nowIso(),
+  });
+  await seedServer(db);
+  await seedApp(db, { id: "prj_live", slug: "live", status: "active" });
+  await seedApp(db, { id: "prj_idle", slug: "idle", status: "idle" });
+  await seedDatabase(db, { id: "db_live", name: "pg", status: "running" });
+});
+
+const as = <T>(userId: string, fn: () => Promise<T>, teamId = TEAM_A) =>
+  runWithIdentity({ userId, teamId }, fn);
+const staff = <T>(fn: () => Promise<T>) => as(STAFF, fn, TEAM_B);
+const refusal = (key: string) => (e: unknown) =>
+  (e as { key?: string }).key === key;
+const instanceActivity = async (teamId: string) =>
+  (
+    await db
+      .select({ key: activities.messageKey })
+      .from(activities)
+      .where(
+        and(eq(activities.teamId, teamId), eq(activities.type, "instance")),
+      )
+  ).map((r) => r.key);
+
+describe("the ceiling (DEP-278)", () => {
+  test("binds the owner too, and says the plan is why", async () => {
+    await writeTeamCeiling(TEAM_A, SINGLE_APP_CEILING, { actor: "test" });
+    await as(USER_1, async () => {
+      await assert.rejects(
+        requireCapability("create_apps"),
+        refusal("access.notInPlan"),
+      );
+      assert.equal(await hasCapability("deploy_apps"), true);
+      const m = await membershipFor(USER_1, TEAM_A);
+      assert.ok(!m!.capabilities.includes("delete_team"));
+      assert.ok(m!.outsidePlan!.includes("create_apps"));
+    });
+  });
+
+  test("bounds apply to the ceilinged team only", async () => {
+    await db.insert(membershipCapabilities).values(
+      capabilitiesForRole("owner").map((capability) => ({
+        membershipId: "mem_also_b_in_a",
+        capability,
+      })),
+    );
+    await writeTeamCeiling(TEAM_A, SINGLE_APP_CEILING, { actor: "test" });
+    const inB = await as(ALSO_B, () => membershipFor(ALSO_B, TEAM_B), TEAM_B);
+    assert.deepEqual(inB!.capabilities, capabilitiesForRole("owner"));
+    assert.equal(inB!.outsidePlan, undefined);
+    const inA = await as(ALSO_B, () => membershipFor(ALSO_B, TEAM_A));
+    assert.ok(!inA!.capabilities.includes("create_apps"));
+    assert.deepEqual(
+      [...(await teamsWhereUserHolds(ALSO_B, "create_apps"))],
+      [TEAM_B],
+    );
+    await staff(() => suspendTeam(TEAM_A));
+    assert.equal(
+      await as(ALSO_B, () => hasCapability("deploy_apps"), TEAM_B),
+      true,
+    );
+  });
+
+  test("a ceiling keeps ext.* grants; a suspension cuts them", async () => {
+    await db
+      .insert(membershipCapabilities)
+      .values({ membershipId: `mem_${MEMBER}`, capability: "ext.foo.run" });
+    await writeTeamCeiling(TEAM_A, SINGLE_APP_CEILING, { actor: "test" });
+    assert.deepEqual(await memberExtensionGrants(MEMBER, TEAM_A), [
+      "ext.foo.run",
+    ]);
+    assert.deepEqual(
+      withinBounds(["ext.foo.run", "create_apps"], await teamBounds(TEAM_A)),
+      ["ext.foo.run"],
+    );
+    await staff(() => suspendTeam(TEAM_A));
+    assert.deepEqual(await memberExtensionGrants(MEMBER, TEAM_A), []);
+    assert.deepEqual(
+      withinBounds(["ext.foo.run"], {
+        ceiling: null,
+        suspended: true,
+      }),
+      [],
+    );
+  });
+
+  test("readers that query membership rows themselves see it too", async () => {
+    assert.deepEqual(
+      [...(await teamsWhereUserHolds(USER_1, "manage_team"))],
+      [TEAM_A],
+    );
+    await writeTeamCeiling(TEAM_A, ["deploy_apps"], { actor: "test" });
+    assert.deepEqual(
+      [...(await teamsWhereUserHolds(USER_1, "manage_team"))],
+      [],
+    );
+    assert.deepEqual(
+      [...(await teamsWhereUserHolds(USER_1, "deploy_apps"))],
+      [TEAM_A],
+    );
+    await writeTeamCeiling(TEAM_A, null, { actor: "test" });
+    await staff(() => suspendTeam(TEAM_A));
+    assert.deepEqual(
+      [...(await teamsWhereUserHolds(USER_1, "deploy_apps"))],
+      [],
+    );
+    assert.deepEqual(
+      [...(await teamsWhereUserHolds(USER_1, "view_logs"))],
+      [TEAM_A],
+    );
+  });
+
+  test("a role row outside it is not effective, and lifting it gives the row back", async () => {
+    await writeTeamCeiling(TEAM_A, ["deploy_apps"], { actor: "test" });
+    const m = await as(MEMBER, () => membershipFor(MEMBER, TEAM_A));
+    assert.deepEqual(m!.capabilities, ["view", "deploy_apps"]);
+    await writeTeamCeiling(TEAM_A, null, { actor: "test" });
+    const back = await as(MEMBER, () => membershipFor(MEMBER, TEAM_A));
+    assert.ok(back!.capabilities.includes("create_apps"));
+    assert.equal(back!.outsidePlan, undefined);
+  });
+
+  test("an owner under it still resets a default role that lists more", async () => {
+    await writeTeamCeiling(TEAM_A, SINGLE_APP_CEILING, { actor: "test" });
+    await as(USER_1, async () => {
+      const member = (await listRoles()).find(
+        (r) => r.builtinKey === "member",
+      )!;
+      await resetRole(member.id);
+    });
+  });
+
+  test("an API token cannot go past it either", async () => {
+    await writeTeamCeiling(TEAM_A, SINGLE_APP_CEILING, { actor: "test" });
+    await runWithIdentity(
+      {
+        userId: USER_1,
+        teamId: TEAM_A,
+        token: {
+          id: "tok_1",
+          capabilities: ["create_apps", "deploy_apps"],
+          scope: null,
+          instanceAdmin: false,
+        },
+      },
+      async () => {
+        assert.equal(await hasCapability("create_apps"), false);
+        assert.equal(await hasCapability("deploy_apps"), true);
+      },
+    );
+  });
+
+  test("only an instance admin sets it, the activity says so, view is always in", async () => {
+    await assert.rejects(as(USER_1, () => setTeamCeiling(TEAM_A, [])));
+    await staff(() => setTeamCeiling(TEAM_A, ["deploy_apps"]));
+    assert.deepEqual(await instanceActivity(TEAM_A), ["teams.ceilingSet"]);
+    assert.deepEqual(await readTeamCeiling(TEAM_A), ["view", "deploy_apps"]);
+    await assert.rejects(
+      staff(() => setTeamCeiling(TEAM_A, ["deploy"])),
+      refusal("teams.ceiling.unknown"),
+    );
+  });
+});
+
+describe("suspension (DEP-279)", () => {
+  test("stops what runs, remembers it, and leaves the team read-only", async () => {
+    const r = await staff(() => suspendTeam(TEAM_A, "unpaid"));
+    assert.deepEqual(r.failed, []);
+    assert.deepEqual(calls.sort(), ["stop db-pg", "stop live"]);
+    const ran = await db
+      .select({ kind: suspensionRunning.kind, id: suspensionRunning.id })
+      .from(suspensionRunning);
+    assert.deepEqual(ran.map((x) => `${x.kind}:${x.id}`).sort(), [
+      "app:prj_live",
+      "database:db_live",
+    ]);
+    const [app] = await db
+      .select({ status: appsTable.status })
+      .from(appsTable)
+      .where(eq(appsTable.id, "prj_live"));
+    assert.equal(app.status, "idle");
+    const [pgRow] = await db
+      .select({ status: databasesTable.status })
+      .from(databasesTable)
+      .where(eq(databasesTable.id, "db_live"));
+    assert.equal(pgRow.status, "stopped");
+    assert.deepEqual(await instanceActivity(TEAM_A), ["teams.suspended"]);
+
+    await as(USER_1, async () => {
+      await assert.rejects(
+        requireCapability("deploy_apps"),
+        refusal("teams.suspended.readOnly"),
+      );
+      assert.equal(await hasCapability("view_logs"), true);
+      assert.equal(await hasCapability("restore_backups"), true);
+    });
+    await assert.rejects(
+      assertTeamWritable(TEAM_A),
+      refusal("teams.suspended.readOnly"),
+    );
+    await assert.rejects(
+      startDeployment("prj_live", { creator: "hook" }),
+      refusal("teams.suspended.readOnly"),
+    );
+    await assertTeamWritable(TEAM_B);
+  });
+
+  test("startApp under a suspended team throws the suspension", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    await assert.rejects(
+      as(USER_1, () => startApp("prj_idle")),
+      refusal("teams.suspended.readOnly"),
+    );
+  });
+
+  test("a member keeps reading and downloading backups while suspended", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    await as(USER_1, async () => {
+      for (const cap of SUSPENDED_READS)
+        assert.equal(await hasCapability(cap), true, cap);
+      const appTarget = { targetKind: "app" as const, appId: "prj_live" };
+      const dbTarget = { targetKind: "database" as const, appId: null };
+      for (const target of [appTarget, dbTarget]) {
+        await requireBackupCapability(target, "restore_backups");
+        await requireBackupCapability(target, "reveal_secrets");
+        await assert.rejects(
+          requireBackupCapability(target, "manage_backups"),
+          refusal("teams.suspended.readOnly"),
+        );
+      }
+    });
+  });
+
+  test("suspend twice keeps the first list", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    await db
+      .update(appsTable)
+      .set({ status: "active" })
+      .where(eq(appsTable.id, "prj_idle"));
+    calls = [];
+    await staff(() => suspendTeam(TEAM_A));
+    assert.deepEqual(calls, []);
+    const ran = await db
+      .select({ kind: suspensionRunning.kind, id: suspensionRunning.id })
+      .from(suspensionRunning);
+    assert.deepEqual(ran.map((x) => `${x.kind}:${x.id}`).sort(), [
+      "app:prj_live",
+      "database:db_live",
+    ]);
+  });
+
+  test("reactivation starts only what was running, then the team is writable", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    calls = [];
+    const r = await staff(() => reactivateTeam(TEAM_A));
+    assert.deepEqual(r.failed, []);
+    const status = async (id: string) =>
+      (
+        await db
+          .select({ s: appsTable.status })
+          .from(appsTable)
+          .where(eq(appsTable.id, id))
+      )[0].s;
+    assert.equal(await status("prj_live"), "active");
+    assert.equal(await status("prj_idle"), "idle");
+    assert.ok(!calls.some((c) => c.includes("idle")), calls.join());
+    const [pgRow] = await db
+      .select({ status: databasesTable.status })
+      .from(databasesTable)
+      .where(eq(databasesTable.id, "db_live"));
+    assert.equal(pgRow.status, "running");
+    assert.equal(
+      (await db.select().from(suspensionRunning)).length,
+      0,
+      "the memory is spent",
+    );
+    assert.deepEqual((await instanceActivity(TEAM_A)).sort(), [
+      "teams.reactivated",
+      "teams.suspended",
+    ]);
+    await as(USER_1, () => requireCapability("deploy_apps"));
+  });
+
+  test("reactivate restarts only suspension_running", async () => {
+    await db
+      .update(databasesTable)
+      .set({ status: "stopped" })
+      .where(eq(databasesTable.id, "db_live"));
+    await seedApp(db, { id: "prj_live2", slug: "live2", status: "active" });
+    await staff(() => suspendTeam(TEAM_A));
+    calls = [];
+    await staff(() => reactivateTeam(TEAM_A));
+    const rows = await db
+      .select({ id: appsTable.id, s: appsTable.status })
+      .from(appsTable)
+      .where(eq(appsTable.teamId, TEAM_A));
+    assert.deepEqual(
+      rows.map((x) => `${x.id}:${x.s}`).sort(),
+      ["prj_idle:idle", "prj_live2:active", "prj_live:active"].sort(),
+    );
+    const started = calls.filter((c) => !c.startsWith("stop"));
+    assert.equal(started.length, 2, calls.join());
+    assert.ok(
+      started.some((c) => c.endsWith(" live")),
+      calls.join(),
+    );
+    assert.ok(
+      started.some((c) => c.endsWith(" live2")),
+      calls.join(),
+    );
+  });
+
+  test("only an instance admin suspends or reactivates", async () => {
+    await assert.rejects(as(USER_1, () => suspendTeam(TEAM_A)));
+    await staff(() => suspendTeam(TEAM_A));
+    await assert.rejects(as(USER_1, () => reactivateTeam(TEAM_A)));
+  });
+
+  test("a suspended team's cron jobs are not scheduled", async () => {
+    await db
+      .update(appsTable)
+      .set({ cronEnabled: true })
+      .where(eq(appsTable.id, "prj_live"));
+    await pg.exec(`insert into cron_jobs (id, team_id, target_kind, app_id, name, schedule, command, created_at, updated_at)
+      values ('cron_1', '${TEAM_A}', 'app', 'prj_live', 'tick', '* * * * *', 'true', now(), now())`);
+    assert.equal((await listSchedulableJobs()).length, 1);
+    await staff(() => suspendTeam(TEAM_A));
+    assert.equal((await listSchedulableJobs()).length, 0);
+  });
+});
+
+const waitForTeardowns = async () => {
+  // The stacks go in the background: wait, or that write lands in the next file's database.
+  for (let i = 0; i < 200 && (await db.$count(pendingTeardowns)) > 0; i++)
+    await new Promise((r) => setTimeout(r, 25));
+  assert.equal(await db.$count(pendingTeardowns), 0, "every stack torn down");
+};
+
+describe("closure (DEP-279)", () => {
+  test("suspends now, deletes after the grace period with whoever is left with no team", async () => {
+    await staff(() => setTeamClosureGraceDays(3));
+    const at = await staff(() => closeTeam(TEAM_A));
+    const days = (Date.parse(at) - Date.now()) / DAY;
+    assert.ok(days > 2.99 && days <= 3, `closes in ${days} days`);
+    const [t] = await db
+      .select({ s: teamsTable.suspendedAt })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, TEAM_A));
+    assert.ok(t.s, "closing suspends");
+    await assert.rejects(
+      staff(() => reactivateTeam(TEAM_A)),
+      refusal("teams.closing.cancelFirst"),
+    );
+
+    assert.equal(await runDueTeamClosures(new Date()), 0, "not due yet");
+    assert.equal(await runDueTeamClosures(new Date(Date.now() + 4 * DAY)), 1);
+    await waitForTeardowns();
+    const left = await db.select({ id: teamsTable.id }).from(teamsTable);
+    assert.deepEqual(
+      left.map((x) => x.id),
+      [TEAM_B],
+    );
+    assert.equal(
+      (await db.select().from(appsTable).where(eq(appsTable.teamId, TEAM_A)))
+        .length,
+      0,
+    );
+    const people = (await db.select({ id: usersTable.id }).from(usersTable))
+      .map((u) => u.id)
+      .sort();
+    assert.deepEqual(people, [ALSO_B, STAFF].sort(), "the team-less are gone");
+  });
+
+  test("the sweep purges a team past terminate_after", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    await runLifecycleSweep(new Date(Date.now() + 6 * DAY));
+    assert.equal((await db.select().from(teamsTable)).length, 2, "in grace");
+    await runLifecycleSweep(new Date(Date.now() + 8 * DAY));
+    await waitForTeardowns();
+    const left = await db.select({ id: teamsTable.id }).from(teamsTable);
+    assert.deepEqual(
+      left.map((x) => x.id),
+      [TEAM_B],
+    );
+  });
+
+  test("hides the team from its members like one they are not in, until it is cancelled", async () => {
+    const ids = async (userId: string) =>
+      (await teamsForUser(userId)).map((t) => t.id);
+    await staff(() => closeTeam(TEAM_A));
+    assert.deepEqual(await ids(MEMBER), []);
+    assert.deepEqual(await ids(ALSO_B), [TEAM_B]);
+    assert.equal(await membershipFor(USER_1, TEAM_A), null);
+    assert.equal(
+      (await teamsWhereUserHolds(USER_1, "view")).has(TEAM_A),
+      false,
+    );
+    assert.deepEqual(await tokenReach(USER_1), [], "the bearer API too");
+    await assert.rejects(as(MEMBER, () => requireCapability("view")));
+    assert.equal(await as(MEMBER, () => inClosingTeam()), true);
+    const row = (await staff(() => listInstanceTeams())).find(
+      (r) => r.id === TEAM_A,
+    );
+    assert.ok(row?.closesAt, "staff still see and manage it");
+
+    await staff(() => cancelTeamClosure(TEAM_A));
+    assert.deepEqual(await ids(MEMBER), [TEAM_A]);
+    assert.equal(await as(MEMBER, () => inClosingTeam()), false);
+    assert.equal(await as(USER_1, () => hasCapability("view")), true);
+    assert.equal(
+      await as(USER_1, () => hasCapability("deploy_apps")),
+      false,
+      "back as suspended",
+    );
+  });
+
+  test("cancelTeamClosure inside grace restores the team", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    await staff(() => cancelTeamClosure(TEAM_A));
+    const [t] = await db
+      .select({ at: teamsTable.terminateAfter })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, TEAM_A));
+    assert.equal(t.at, null);
+    assert.deepEqual(
+      (await teamsForUser(MEMBER)).map((x) => x.id),
+      [TEAM_A],
+    );
+    assert.deepEqual((await instanceActivity(TEAM_A)).sort(), [
+      "teams.closing",
+      "teams.closingCancelled",
+      "teams.suspended",
+    ]);
+  });
+
+  test("a cancelled closure deletes nothing and stays suspended", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    await staff(() => cancelTeamClosure(TEAM_A));
+    assert.equal(await runDueTeamClosures(new Date(Date.now() + 30 * DAY)), 0);
+    const [t] = await db
+      .select({ s: teamsTable.suspendedAt, at: teamsTable.terminateAfter })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, TEAM_A));
+    assert.ok(t.s);
+    assert.equal(t.at, null);
+    await staff(() => reactivateTeam(TEAM_A));
+  });
+
+  test("the sweep does nothing while this Deplo is frozen for a move", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    const now = nowIso();
+    await db.insert(deploMoves).values({
+      id: "dmove_1",
+      side: "target",
+      state: "copying",
+      startedBy: "test",
+      createdAt: now,
+      updatedAt: now,
+    });
+    invalidateFrozen();
+    assert.equal(await runDueTeamClosures(new Date(Date.now() + 30 * DAY)), 0);
+    assert.equal((await db.select().from(teamsTable)).length, 2);
+  });
+
+  test("only an instance admin closes or cancels", async () => {
+    await assert.rejects(as(USER_1, () => closeTeam(TEAM_A)));
+    await staff(() => closeTeam(TEAM_A));
+    await assert.rejects(as(USER_1, () => cancelTeamClosure(TEAM_A)));
+  });
+});
+
+test("staff see every team with its state", async () => {
+  await staff(() => suspendTeam(TEAM_A, "unpaid"));
+  await writeTeamCeiling(TEAM_B, ["deploy_apps"], { actor: "test" });
+  const rows = await staff(() => listInstanceTeams());
+  const a = rows.find((r) => r.id === TEAM_A)!;
+  assert.equal(a.suspendedReason, "unpaid");
+  assert.equal(a.appCount, 2);
+  assert.equal(a.ceiling, null);
+  assert.deepEqual(rows.find((r) => r.id === TEAM_B)!.ceiling, [
+    "view",
+    "deploy_apps",
+  ]);
+  await assert.rejects(as(USER_1, () => listInstanceTeams()));
+});

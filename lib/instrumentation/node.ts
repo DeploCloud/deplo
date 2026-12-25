@@ -222,6 +222,13 @@ export async function register(): Promise<void> {
     console.error("[deplo] preview reaper startup failed:", e);
   }
   try {
+    const { startLifecycleSweep } =
+      await import("@/lib/data/team-lifecycle/sweep");
+    startLifecycleSweep();
+  } catch (e) {
+    console.error("[deplo] team lifecycle sweep startup failed:", e);
+  }
+  try {
     const { startPubSubBridge } = await import("@/lib/graphql/pubsub");
     startPubSubBridge();
   } catch (e) {
