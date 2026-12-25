@@ -62,9 +62,10 @@ export function DomainDnsAutoCheck({
     domainsRef.current = domains;
   }, [domains]);
 
+  const ids = domains.map((d) => d.id).join();
   React.useEffect(() => {
     if (!canVerify) return;
-    let failedRounds = 0;
+    let failingSince: number | null = null;
 
     async function checkAll(signal: AbortSignal) {
       setChecking(true);
@@ -103,12 +104,13 @@ export function DomainDnsAutoCheck({
       setChecking(false);
       if (signal.aborted) return;
       if (failures > 0 && failures === domainsRef.current.length) {
-        if (++failedRounds >= 2) {
+        failingSince ??= Date.now();
+        if (Date.now() - failingSince >= CHECK_SLOW_MS) {
           setDisabled(true);
           return false;
         }
       } else {
-        failedRounds = 0;
+        failingSince = null;
       }
       if (changed) router.refresh();
     }
@@ -119,7 +121,8 @@ export function DomainDnsAutoCheck({
       clearTimeout(slow);
       p.stop();
     };
-  }, [router, canVerify, t]);
+    // Another domain starts the quick checks again.
+  }, [router, canVerify, t, ids]);
 
   return (
     <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm">
