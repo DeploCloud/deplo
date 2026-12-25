@@ -175,17 +175,16 @@ async function freedByRender(
   );
 }
 
-/** Whether a released address waits on this workload's next render, which must then re-apply the whole stack: a failed one leaves its file ahead of its containers. */
-export async function holdsReleased(
+/** The releases that wait on this workload's next render, which must then re-apply the whole stack: a failed one leaves its file ahead of its containers. */
+export async function releasesWaitingOn(
   kind: keyof PortsLeftOn,
   id: string,
-): Promise<boolean> {
+): Promise<string[]> {
   const rows = await getDb()
     .select({ id: ipAssignments.id })
     .from(ipAssignments)
-    .where(await freedByRender(kind, id))
-    .limit(1);
-  return rows.length > 0;
+    .where(await freedByRender(kind, id));
+  return rows.map((r) => r.id);
 }
 
 /** A workload just rendered its ports on what its team holds now: no released address waits on it anymore, or none of those `which` picks. */
@@ -194,16 +193,26 @@ export async function portsMovedOff(
   id: string,
   which?: SQL,
 ): Promise<void> {
+  await stopWaiting(kind, id, and(await freedByRender(kind, id), which));
+}
+
+/** Takes a workload off the releases `which` picks. */
+export async function stopWaiting(
+  kind: keyof PortsLeftOn,
+  id: string,
+  which: SQL | undefined,
+): Promise<void> {
   const left = ipAssignments.portsLeftOn;
   await getDb()
     .update(ipAssignments)
     .set({
       portsLeftOn: sql`nullif(jsonb_set(${left}, ${`{${kind}}`}::text[], (${left} -> ${kind}::text) - ${id}::text), '{"apps": [], "databases": []}'::jsonb)`,
     })
-    .where(and(await freedByRender(kind, id), which));
+    .where(and(waitsOn(kind, id), which));
 }
 
-async function releasedOn(app: BindingApp): Promise<string[]> {
+/** The addresses its team, or the App itself, gave back on its server (kept 24 months). */
+export async function releasedOn(app: BindingApp): Promise<string[]> {
   const rows = await getDb()
     .selectDistinct({ address: ipAssignments.address })
     .from(ipAssignments)

@@ -105,7 +105,7 @@ export async function startApp(id: string): Promise<void> {
 /** Ungated: what Start does to an App's stack, for a caller that resolved the App through its own gate. */
 export async function startAppStack(id: string, slug: string): Promise<void> {
   // compose start starts what it FINDS, on the network it was created with, so a moved stack must be re-rendered.
-  await rerouteApp(id);
+  await rerouteApp(id, { start: true });
   // A re-render brings up only the services it changed: the others start here.
   await startContainer(slug);
 }

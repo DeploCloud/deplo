@@ -51,7 +51,7 @@ import {
   teamBounds,
   type TeamBounds,
 } from "../team-lifecycle/bounds";
-import { heldOn, portsMovedOff, waitsOn, wildcardIpFor } from "./binding";
+import { heldOn, stopWaiting, waitsOn, wildcardIpFor } from "./binding";
 import { applyEgressPlan, teamEgressPlan } from "./egress";
 import { bindOn, cleanPoolAddress } from "./pool";
 
@@ -189,10 +189,22 @@ export async function releaseAddressAs(
   await withKeyedLock(poolLock(found.serverId), async () => {
     const [row] = await current();
     if (!row) throw userError("servers.ipPool.notAssigned");
+    const workloads = await mayHavePorts(row);
     const at = nowIso();
     await db
       .update(ipAssignments)
-      .set({ releasedAt: at, releasedBy: opts.actor })
+      // Marked before anything is tried: whatever stops Deplo from here on, the address stays held.
+      .set({
+        releasedAt: at,
+        releasedBy: opts.actor,
+        portsLeftOn:
+          workloads.apps.length + workloads.dbs.length > 0
+            ? {
+                apps: workloads.apps.map((a) => a.id),
+                databases: workloads.dbs.map((d) => d.id),
+              }
+            : null,
+      })
       .where(eq(ipAssignments.id, row.id));
     try {
       await moveNetworks(row.serverId, row.teamId);
@@ -201,12 +213,12 @@ export async function releaseAddressAs(
       // Still on the server: the team keeps it until a release goes through.
       await db
         .update(ipAssignments)
-        .set({ releasedAt: null, releasedBy: null })
+        .set({ releasedAt: null, releasedBy: null, portsLeftOn: null })
         .where(eq(ipAssignments.id, row.id));
       throw e;
     }
     const bounds = await teamBounds(row.teamId);
-    await reapplyPorts(row, opts.actor, bounds);
+    await reapplyPorts(row, workloads, opts.actor, bounds);
     if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
     await recordActivity(
       "instance",
@@ -366,26 +378,19 @@ export async function freeAfterStop(appId: string): Promise<void> {
   for (const row of rows)
     try {
       if (!(await mayPublishOn(appId, row, false, true)))
-        await portsMovedOff("apps", appId, eq(ipAssignments.id, row.id));
+        await stopWaiting("apps", appId, eq(ipAssignments.id, row.id));
     } catch (e) {
       console.warn(`[deplo] ${appId} still holds ${row.address}:`, e);
     }
 }
 
-// Running ports would stay on the unbound address: they move now, not at the next deploy (decision 2026-12-25).
-async function reapplyPorts(
-  row: {
-    id: string;
-    serverId: string;
-    teamId: string;
-    appId: string | null;
-    address: string;
-  },
-  actor: string,
-  bounds: TeamBounds,
-): Promise<void> {
-  const db = getDb();
-  const mine = and(
+type Released = Pick<
+  typeof ipAssignments.$inferSelect,
+  "id" | "serverId" | "teamId" | "appId" | "address"
+>;
+
+const appsOf = (row: Released) =>
+  and(
     or(
       eq(appsTable.serverId, row.serverId),
       eq(appsTable.migrateFromServerId, row.serverId),
@@ -393,7 +398,11 @@ async function reapplyPorts(
     eq(appsTable.teamId, row.teamId),
     row.appId ? eq(appsTable.id, row.appId) : undefined,
   );
-  const [apps, withPorts, dbs, unstopped] = await Promise.all([
+
+/** What a release re-applies, or finds to hold nothing. */
+async function mayHavePorts(row: Released) {
+  const db = getDb();
+  const [apps, dbs] = await Promise.all([
     db
       .select({
         id: appsTable.id,
@@ -405,12 +414,7 @@ async function reapplyPorts(
         dockerImage: appsTable.dockerImage,
       })
       .from(appsTable)
-      .where(mine),
-    db
-      .selectDistinct({ id: appPortsTable.appId })
-      .from(appPortsTable)
-      .innerJoin(appsTable, eq(appsTable.id, appPortsTable.appId))
-      .where(mine),
+      .where(appsOf(row)),
     row.appId
       ? []
       : db
@@ -425,6 +429,24 @@ async function reapplyPorts(
               eq(databasesTable.status, "running"),
             ),
           ),
+  ]);
+  return { apps, dbs };
+}
+
+// Running ports would stay on the unbound address: they move now, not at the next deploy (decision 2026-12-25).
+async function reapplyPorts(
+  row: Released,
+  { apps, dbs }: Awaited<ReturnType<typeof mayHavePorts>>,
+  actor: string,
+  bounds: TeamBounds,
+): Promise<void> {
+  const db = getDb();
+  const [withPorts, unstopped] = await Promise.all([
+    db
+      .selectDistinct({ id: appPortsTable.appId })
+      .from(appPortsTable)
+      .innerJoin(appsTable, eq(appsTable.id, appPortsTable.appId))
+      .where(appsOf(row)),
     db
       .select({ id: suspensionRunning.id })
       .from(suspensionRunning)
@@ -438,26 +460,20 @@ async function reapplyPorts(
   ]);
   const ported = new Set(withPorts.map((p) => p.id));
   const stopFailed = new Set(unstopped.map((u) => u.id));
-  const left: PortsLeftOn = { apps: [], databases: [] };
   const names: string[] = [];
-  const stay = (kind: keyof PortsLeftOn, w: { id: string; name: string }) => {
-    left[kind].push(w.id);
-    names.push(w.name);
-  };
-  const attempt = (
+  const attempt = async (
     kind: keyof PortsLeftOn,
     w: { id: string; name: string },
-    run: () => Promise<boolean>,
-  ) =>
-    run().then(
-      (left) => {
-        if (left) stay(kind, w);
-      },
-      (e) => {
-        stay(kind, w);
-        console.warn(`[deplo] moving ${w.name}'s ports off ${row.address}:`, e);
-      },
-    );
+    mayStay: () => Promise<boolean>,
+  ) => {
+    try {
+      if (!(await mayStay()))
+        return await stopWaiting(kind, w.id, eq(ipAssignments.id, row.id));
+    } catch (e) {
+      console.warn(`[deplo] moving ${w.name}'s ports off ${row.address}:`, e);
+    }
+    names.push(w.name);
+  };
   for (const app of apps)
     await attempt("apps", app, async () => {
       const elsewhere = app.serverId !== row.serverId;
@@ -488,10 +504,6 @@ async function reapplyPorts(
       ),
     );
   if (names.length === 0) return;
-  await db
-    .update(ipAssignments)
-    .set({ portsLeftOn: left })
-    .where(eq(ipAssignments.id, row.id));
   const text = activityText("teams.ipPortsNotMoved", {
     address: row.address,
     names: names.join(", "),

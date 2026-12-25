@@ -1,6 +1,9 @@
 import { appTraefikOverrides } from "../../data/apps/traefik-labels";
 import "server-only";
 
+import { inArray } from "drizzle-orm";
+
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { loadAppGraph } from "../../data/app-graph-load";
 import { basicAuthUsersValue } from "../../data/basic-auth";
 import { primaryDomainName } from "../../data/domains/primary-domain";
@@ -11,7 +14,7 @@ import { changedServices, composeFailureLine } from "./reroute-services";
 import type { App, AppStatus } from "../../types/app";
 import { mapLimit, usesComposeStack, usesPastedCompose } from "../../utils";
 import { ensureFileBinds } from "../agent-deploy";
-import { parseComposeUpArgs } from "../compose-args";
+import { parseComposeUpArgs, recreatingComposeUpArgs } from "../compose-args";
 import { buildComposeStack } from "../compose-stack/render";
 import { stackName } from "../deploy-key";
 import { fileBindsUnderFilesDir } from "../file-binds";
@@ -37,9 +40,10 @@ import { getServerById } from "../../data/servers/roster";
 import { ensureAppCertificates } from "../../data/certificates/sync";
 import {
   appAddresses,
-  holdsReleased,
   portBindingFor,
   portsMovedOff,
+  releasedOn,
+  releasesWaitingOn,
 } from "../../data/ip-pool/binding";
 import { isHostingProfile } from "../../data/hosting/profile";
 
@@ -53,15 +57,22 @@ const DEFERS_REROUTE = new Set<AppStatus>([
 
 export async function rerouteApp(
   appId: string,
+  // A stopped container keeps the ports it was made with, whatever the stack file says.
+  opts: { start?: boolean } = {},
 ): Promise<"rerouted" | "unchanged" | "deferred"> {
   // ponytail: per-process, like every other lock here. Two control planes on one
   // database still race; a Postgres advisory lock is the fix if that ever ships.
-  return withKeyedLock(`app-lifecycle:${appId}`, () => rerouteAppLocked(appId));
+  return withKeyedLock(`app-lifecycle:${appId}`, () =>
+    rerouteAppLocked(appId, opts.start ?? false),
+  );
 }
 
 type Rerouted = "rerouted" | "unchanged" | "deferred";
 
-async function rerouteAppLocked(appId: string): Promise<Rerouted> {
+async function rerouteAppLocked(
+  appId: string,
+  start: boolean,
+): Promise<Rerouted> {
   // Re-applying would start a stack a copy of this Deplo is reading (ADR-0035); the next deploy applies it.
   if (await isPausedForMove("app", appId)) return "deferred";
   const project = await loadAppGraph(appId);
@@ -69,9 +80,15 @@ async function rerouteAppLocked(appId: string): Promise<Rerouted> {
   const serverId = await owningServerIdForDeployKey(project.slug);
   if (!serverId) return "deferred";
   await ensureAppCertificates(appId, [serverId]);
-  const held = await holdsReleased("apps", appId);
-  const done = await rerouteOn(project, serverId, held);
-  if (held && done !== "deferred") await portsMovedOff("apps", appId);
+  const waiting = await releasesWaitingOn("apps", appId);
+  const whole =
+    waiting.length > 0 ||
+    (start &&
+      (await releasedOn({ id: appId, teamId: project.teamId, serverId }))
+        .length > 0);
+  const done = await rerouteOn(project, serverId, whole);
+  if (waiting.length > 0 && done !== "deferred")
+    await portsMovedOff("apps", appId, inArray(ipAssignments.id, waiting));
   return done;
 }
 
@@ -201,7 +218,9 @@ async function rerouteOn(
       env,
       mounts,
       network: deployNetwork(project),
-      composeUpArgs: parseComposeUpArgs(project.composeUpArgs),
+      composeUpArgs: whole
+        ? recreatingComposeUpArgs(project.composeUpArgs)
+        : parseComposeUpArgs(project.composeUpArgs),
       ...(only ? { services: only } : {}),
     });
     if (!r.ok)

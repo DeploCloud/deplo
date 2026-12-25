@@ -50,7 +50,7 @@ export async function switchDatabaseStack(
 ): Promise<void> {
   const { id, host, serverId } = db;
   // Reroute before starting: compose start returns the container to the network it was CREATED on.
-  if (running && (await rerouteDatabase(id)) === "rerouted") {
+  if (running && (await rerouteDatabase(id, { start: true })) === "rerouted") {
     await getDb()
       .update(databasesTable)
       .set({ status: "running", restartLoopStoppedAt: null })

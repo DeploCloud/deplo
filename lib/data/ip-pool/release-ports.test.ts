@@ -1,11 +1,7 @@
-import { test, before, after, beforeEach, afterEach } from "node:test";
+import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import type { PGlite } from "@electric-sql/pglite";
-import * as yaml from "js-yaml";
 import { eq } from "drizzle-orm";
 
-import { makeTestDb, type TestDb } from "../../db/test-harness";
-import { getDb, __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
 import {
   appPorts,
@@ -14,41 +10,20 @@ import {
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { runWithIdentity } from "../../auth/request-context";
-import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
-import type { AgentConnection } from "../../infra/agent-client/connection";
+import { REROUTE_SERVICES_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import {
-  IP_BIND_CAPABILITY,
-  NETWORK_EGRESS_CAPABILITY,
-  REROUTE_SERVICES_CAPABILITY,
-} from "../../infra/agent-client/hello-capabilities";
-import {
-  seedIdentity,
-  TEAM_A,
-  TEAM_B,
-  TRUNCATE_IDENTITY,
-  USER_1,
-} from "../identity-test-helpers";
-import {
-  seedApp,
   seedDeployment,
   seedServer,
   SERVER_1,
-  TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
-import { seedDatabase } from "../backup-test-helpers";
-import {
-  __resetAgentAddressesForTest,
-  __setAgentAddressesForTest,
-} from "../servers/addresses";
 import {
   stackComesBackAlone,
   stackPublishesOn,
 } from "../../deploy/build/stack-yaml";
-import { renderCompose } from "../../deploy/build/compose-render";
 import { rerouteApp } from "../../deploy/build/reroute";
 import { commitOutcome } from "../../deploy/build/deployment-state";
 import { decryptSecret } from "../../crypto";
-import { __resetCooldowns } from "../../notify/cooldown";
 import { __settleAlertsForTest } from "../../notify/dispatch";
 import {
   captureFetch,
@@ -57,8 +32,6 @@ import {
 import type { AlertKey } from "../../types/notification";
 import { saveNotificationChannel } from "../notifications";
 import { restartDatabase } from "../databases/lifecycle";
-import { insertDomain } from "../app-graph-load";
-import { uniqueAutoDomainName } from "../domains/hostname-claim";
 import { rerouteDatabase } from "../databases/stack";
 import { holdKeyedLock } from "../keyed-mutex";
 import { canExposePorts } from "../../membership";
@@ -66,178 +39,47 @@ import { suspendApp } from "../team-lifecycle/app-suspension";
 import { reactivateTeam, suspendTeam } from "../team-lifecycle/suspension";
 import { retryPendingStops } from "../team-lifecycle/sweep";
 import { dedicatedIpHint } from "../quotas/quota";
-import { setPoolAddress } from "./pool";
-import { assignAddress, releaseAddress } from "./assign";
 import { portsMovedOff } from "./binding";
+import {
+  COMPOSE,
+  GONE,
+  LEFT,
+  PROFILE,
+  SERVER_2,
+  STAFF,
+  agentCapabilities,
+  asOwner,
+  autoDomain,
+  blockedBy,
+  broughtUp,
+  calls,
+  db,
+  deployed,
+  failedRelease,
+  give,
+  giveToB,
+  markOf,
+  neverDeployed,
+  onlyWeb,
+  pg,
+  portsOf,
+  release,
+  rerouted,
+  setWeb,
+  staff,
+  stopRefused,
+  upFails,
+  releaseFixture,
+} from "./release-ports-test-helpers";
 
-const STAFF = "user_staff";
-const SERVER_2 = "srv_2";
-const GONE = "203.0.113.40";
-const LEFT = "203.0.113.41";
-const PROFILE = Symbol.for("deplo.instance-profile");
-const COMPOSE = `services:\n  api:\n    image: nginx\n    ports:\n      - "${GONE}:8080:80"\n      - "9000:9000"\n`;
-
-let db: TestDb;
-let pg: PGlite;
-let deployed: Record<string, string> = {};
-let rerouted: Record<string, string> = {};
-let unreachable = new Set<string>();
-let neverDeployed = new Set<string>();
-let stopRefused = new Set<string>();
-let upFails = new Set<string>();
-let agentCapabilities: string[] = [];
-let broughtUp: { slug: string; services?: string[] }[] = [];
-let calls: string[] = [];
 let capture: FetchCapture | null = null;
 
-before(async () => {
-  ({ db, pg } = await makeTestDb());
-  __setTestDb(db);
-  __setAgentConnectorForTest(
-    async () =>
-      ({
-        hello: async () => ({
-          capabilities: agentCapabilities,
-        }),
-        bindAddress: async () => ({}),
-        unbindAddress: async () => ({}),
-        setNetworkEgress: async () => ({}),
-        readStack: async (slug: string) => {
-          if (unreachable.has(slug)) throw new Error("server unreachable");
-          if (neverDeployed.has(slug)) return { exists: false, yaml: "" };
-          return { exists: true, yaml: deployed[slug] ?? "services: {}\n" };
-        },
-        stopStack: async (slug: string) => {
-          calls.push(`stop ${slug}`);
-          return stopRefused.has(slug)
-            ? { ok: false, error: "the daemon is busy" }
-            : { ok: true, error: "" };
-        },
-        startStack: async (slug: string) => {
-          calls.push(`start ${slug}`);
-          return { ok: true, error: "" };
-        },
-        reroute: async (req: {
-          slug: string;
-          composeYaml: string;
-          services?: string[];
-        }) => {
-          calls.push(`reroute ${req.slug}`);
-          broughtUp.push({ slug: req.slug, services: req.services });
-          // The agent saves the file first, and keeps it when the stack does not come up.
-          deployed[req.slug] = req.composeYaml;
-          if (upFails.has(req.slug))
-            return { ok: false, error: "no such image" };
-          rerouted[req.slug] = req.composeYaml;
-          return { ok: true, error: "" };
-        },
-        close() {},
-      }) as unknown as AgentConnection,
-  );
-  __setAgentAddressesForTest(async () => ["203.0.113.10"]);
-});
-after(async () => {
-  __setAgentConnectorForTest();
-  __resetAgentAddressesForTest();
-  __resetTestDb();
-  await pg.close();
-});
-beforeEach(async () => {
-  delete (globalThis as Record<symbol, unknown>)[PROFILE];
-  unreachable = new Set();
-  neverDeployed = new Set();
-  stopRefused = new Set();
-  upFails = new Set();
-  agentCapabilities = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
-  broughtUp = [];
-  calls = [];
-  __resetCooldowns();
-  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table databases, server_ip_addresses, ip_assignments, activities restart identity cascade;
-    ${TRUNCATE_IDENTITY}`);
-  await seedIdentity(db, {
-    users: [
-      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
-      { id: STAFF, teamId: TEAM_B, role: "owner", isInstanceAdmin: true },
-    ],
-  });
-  await pg.exec(
-    `update users set two_factor_enabled = true where id = '${STAFF}'`,
-  );
-  await seedServer(db, SERVER_1, { provisioned: true });
-  await seedApp(db, {
-    id: "prj_web",
-    slug: "web",
-    source: "docker-image",
-    repo: null,
-    status: "active",
-  });
-  await db.insert(appPorts).values({
-    appId: "prj_web",
-    position: 0,
-    portId: "p1",
-    published: 15432,
-    target: 5432,
-    protocol: "tcp",
-  });
-  await seedApp(db, {
-    id: "prj_stack",
-    slug: "stack",
-    source: "compose",
-    status: "active",
-    compose: COMPOSE,
-  });
-  await seedDatabase(db, {
-    id: "db_main",
-    name: "main",
-    serverId: SERVER_1,
-    exposedPublicly: true,
-    exposedPort: 25432,
-  });
-  deployed = {
-    web: renderCompose({
-      network: `deplo-team-${TEAM_A}`,
-      name: "deplo-web",
-      image: "deplo/web:abc",
-      port: 3000,
-      appId: "prj_web",
-      deployKey: "web",
-      routes: [],
-      env: {},
-      injectPort: false,
-      ports: [`${GONE}:15432:5432`],
-    }),
-  };
-});
+releaseFixture();
 
 afterEach(() => {
   capture?.restore();
   capture = null;
 });
-
-const staff = <T>(fn: () => Promise<T>) =>
-  runWithIdentity({ userId: STAFF, teamId: TEAM_B }, fn);
-const asOwner = <T>(fn: () => Promise<T>) =>
-  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
-
-async function give(address: string): Promise<string> {
-  await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
-  return staff(() =>
-    assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A }),
-  );
-}
-
-async function release(id: string): Promise<void> {
-  rerouted = {};
-  await staff(() => releaseAddress(id));
-}
-
-const portsOf = (stack: string | undefined, service: string) =>
-  (
-    yaml.load(stack ?? "") as {
-      services: Record<string, { ports?: unknown[] }>;
-    }
-  ).services[service]?.ports ?? [];
 
 async function storedUnchanged(): Promise<void> {
   assert.equal((await db.select().from(appPorts)).length, 1);
@@ -315,23 +157,6 @@ async function channels(alerts: AlertKey[]): Promise<void> {
     );
   capture = captureFetch();
 }
-
-async function failedRelease(...slugs: string[]): Promise<string> {
-  const gone = await give(GONE);
-  await give(LEFT);
-  unreachable = new Set(slugs);
-  await release(gone);
-  unreachable = new Set();
-  return gone;
-}
-
-const giveToB = () =>
-  staff(() =>
-    assignAddress({ serverId: SERVER_1, address: GONE, teamId: TEAM_B }),
-  );
-const blockedBy = (name: RegExp) => (e: unknown) =>
-  (e as { key?: string }).key === "servers.ipPool.portsLeftOn" &&
-  name.test(String((e as { params?: { names?: string } }).params?.names));
 
 test("hosting: a workload that cannot be re-applied does not stop the release; the staff hear of it, the team sees it", async () => {
   await channels(["ip_ports_not_moved"]);
@@ -481,19 +306,6 @@ test("a public database's connection string follows the address on assign and re
   assert.deepEqual(await host(), [server!.host, "25432"]);
 });
 
-const markOf = async (id: string) =>
-  (
-    await db
-      .select({ left: ipAssignments.portsLeftOn })
-      .from(ipAssignments)
-      .where(eq(ipAssignments.id, id))
-  )[0]!.left;
-
-const onlyWeb = { apps: ["prj_web"], databases: [] };
-
-const setWeb = (patch: Partial<typeof appsTable.$inferInsert>) =>
-  db.update(appsTable).set(patch).where(eq(appsTable.id, "prj_web"));
-
 const runningStack = (restart: string) =>
   [
     "services:",
@@ -524,7 +336,7 @@ for (const profile of ["standard", "hosting"])
     assert.deepEqual(capture!.calls, []);
     await giveToB();
 
-    calls = [];
+    calls.length = 0;
     assert.deepEqual(await staff(() => reactivateTeam(TEAM_A)), { failed: [] });
     assert.deepEqual(portsOf(rerouted.web, "deplo-web"), [
       `${LEFT}:15432:5432`,
@@ -645,40 +457,23 @@ for (const w of [
     assert.ok(!deployed[w.slug]!.includes(GONE), "the file is the new one");
     assert.deepEqual(await markOf(gone), held);
 
-    calls = [];
+    calls.length = 0;
     await assert.rejects(w.again());
     assert.deepEqual(calls, [`reroute ${w.slug}`]);
     assert.deepEqual(await markOf(gone), held);
     await assert.rejects(giveToB(), { key: "servers.ipPool.portsLeftOn" });
 
     upFails.clear();
-    calls = [];
+    calls.length = 0;
     assert.equal(await w.again(), "rerouted");
     assert.deepEqual(calls, [`reroute ${w.slug}`]);
     await giveToB();
-    calls = [];
+    calls.length = 0;
     assert.equal(await w.again(), "unchanged");
     assert.deepEqual(calls, [], "with no mark, nothing is brought up");
   });
 
 const TWO_SERVICES = `services:\n  api:\n    image: nginx\n    ports:\n      - "8080:80"\n  site:\n    image: nginx\n`;
-
-async function autoDomain(appId: string, slug: string, service?: string) {
-  await insertDomain(getDb(), {
-    id: `dom_${slug}`,
-    appId,
-    name: await uniqueAutoDomainName(slug, "10.0.0.1"),
-    status: "valid",
-    primary: true,
-    redirectTo: null,
-    ssl: false,
-    source: "auto",
-    port: 80,
-    service,
-    certProvider: "none",
-    createdAt: "2026-12-10T00:00:00.000Z",
-  });
-}
 
 test("the rename after a failed re-apply brings the whole stack up, not only the service whose name changed", async () => {
   agentCapabilities.push(REROUTE_SERVICES_CAPABILITY);
@@ -690,11 +485,11 @@ test("the rename after a failed re-apply brings the whole stack up, not only the
   const gone = await give(GONE);
   assert.deepEqual(portsOf(deployed.stack, "api"), [`${GONE}:8080:80`]);
   upFails.add("stack");
-  broughtUp = [];
+  broughtUp.length = 0;
   await release(gone);
   assert.deepEqual(
     broughtUp.filter((b) => b.slug === "stack").map((b) => b.services),
-    [["api"], undefined],
+    [undefined, undefined],
   );
   assert.deepEqual(await markOf(gone), { apps: ["prj_stack"], databases: [] });
 });
@@ -777,7 +572,7 @@ for (const [who, suspend] of [
     const gone = await give(GONE);
     await give(LEFT);
     await staff<unknown>(suspend);
-    calls = [];
+    calls.length = 0;
     await release(gone);
     assert.deepEqual(
       calls.filter((c) => c.endsWith(" web")),
@@ -790,7 +585,7 @@ for (const [who, suspend] of [
 test("restarting a stopped public database renders it first; a running one is stopped and started as it is", async () => {
   await asOwner(() => restartDatabase("db_main"));
   assert.deepEqual(calls, ["stop db-main", "start db-main"]);
-  calls = [];
+  calls.length = 0;
   await db.update(databasesTable).set({ status: "stopped" });
   await asOwner(() => restartDatabase("db_main"));
   assert.deepEqual(calls, ["reroute db-main"]);

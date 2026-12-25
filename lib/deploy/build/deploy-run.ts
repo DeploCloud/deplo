@@ -25,6 +25,8 @@ import {
   resolveBuildServerOpts,
 } from "./build-attempt";
 import { keepUnnamedVolumes } from "../../data/apps/unnamed-volumes";
+import { releasesWaitingOn } from "../../data/ip-pool/binding";
+import { recreatingComposeUpArgs } from "../compose-args";
 import { deployComposeStackViaAgent } from "./compose-stack-deploy";
 import { readyCheckFor } from "./ready-check";
 import { stopBeforeMove } from "./move-start";
@@ -148,6 +150,11 @@ async function runDeployment(depId: string): Promise<void> {
         return [];
       });
       if (kept.length) project.volumes = [...(project.volumes ?? []), ...kept];
+      // A deploy that kept the old container would free an address it still publishes on.
+      if ((await releasesWaitingOn("apps", project.id)).length > 0)
+        project.composeUpArgs = recreatingComposeUpArgs(
+          project.composeUpArgs,
+        ).join(" ");
     }
     // Nothing host-local happens here: every build method runs on the agent (ADR-0006).
     const { noCache, reason: noCacheReason } = noCacheForDeploy(project.build);

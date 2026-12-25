@@ -1,9 +1,10 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { assembleDatabase } from "../backup-rows";
 import { requireActiveTeamId } from "../../membership";
 import {
@@ -28,8 +29,9 @@ import { isPausedForMove } from "../deplo-move/source-guard";
 import {
   addressesOfApp,
   heldOn,
-  holdsReleased,
   portsMovedOff,
+  releasedOn,
+  releasesWaitingOn,
 } from "../ip-pool/binding";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
@@ -205,6 +207,8 @@ export async function getDatabaseVolumeBytes(
 
 export async function rerouteDatabase(
   id: string,
+  // A stopped container keeps the ports it was made with, whatever the stack file says.
+  opts: { start?: boolean } = {},
 ): Promise<"rerouted" | "unchanged" | "deferred"> {
   if (await isPausedForMove("database", id)) return "deferred";
   const rows = await getDb()
@@ -218,11 +222,14 @@ export async function rerouteDatabase(
   if (!cur || cur.status === "provisioning") return "deferred";
   const password = databasePassword(cur);
   const rendered = await renderDatabaseStack(cur, password);
-  const held = await holdsReleased("databases", id);
+  const waiting = await releasesWaitingOn("databases", id);
+  const whole =
+    waiting.length > 0 ||
+    (opts.start === true && (await releasedOn(cur)).length > 0);
   const conn = await connectAgent(cur.serverId);
   try {
     const current = await conn.readStack(cur.host);
-    const unchanged = !held && current.exists && current.yaml === rendered;
+    const unchanged = !whole && current.exists && current.yaml === rendered;
     if (!unchanged) {
       const r = await conn.reroute(rerouteRequest(cur, rendered));
       if (!r.ok)
@@ -232,7 +239,8 @@ export async function rerouteDatabase(
           ),
         );
     }
-    if (held) await portsMovedOff("databases", id);
+    if (waiting.length > 0)
+      await portsMovedOff("databases", id, inArray(ipAssignments.id, waiting));
     return unchanged ? "unchanged" : "rerouted";
   } finally {
     conn.close();
