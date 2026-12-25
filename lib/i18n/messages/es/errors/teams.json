@@ -51,5 +51,21 @@
     "unknown": "“{capability}” no es un permiso",
     "serverChoice": "En el plan de este equipo, los servidores se eligen por ti, así que aquí no se pueden elegir ni cambiar.",
     "serverDestination": "En el plan de este equipo, las copias de seguridad no pueden guardarse en el disco de un servidor. Usa un destino S3."
+  },
+  "quota": {
+    "outOfRange": "{field} debe estar entre {min} y {max}",
+    "priority": "La prioridad debe ser baja, normal o alta.",
+    "upgradeUrlInvalid": "El enlace para ampliar debe ser una dirección https:// completa de 2048 caracteres como máximo.",
+    "overcommitRange": "Elige un número de 1 a {max}.",
+    "field": {
+      "cpuMillis": "CPU (milésimas de núcleo)",
+      "memoryMb": "Memoria (MB)",
+      "pids": "Procesos",
+      "diskGb": "Disco (GB)",
+      "bandwidthMbit": "Ancho de banda (Mbit/s)",
+      "maxApps": "Apps",
+      "maxDatabases": "Bases de datos",
+      "backupGb": "Espacio para copias (GB)"
+    }
   }
 }

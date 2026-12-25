@@ -51,5 +51,21 @@
     "unknown": "„{capability}“ ist keine Berechtigung",
     "serverChoice": "Im Plan dieses Teams werden die Server für dich gewählt, daher können sie hier nicht ausgewählt oder geändert werden.",
     "serverDestination": "Im Plan dieses Teams können Backups nicht auf der Festplatte eines Servers liegen. Verwende ein S3-Ziel."
+  },
+  "quota": {
+    "outOfRange": "{field} muss zwischen {min} und {max} liegen",
+    "priority": "Die Priorität muss niedrig, normal oder hoch sein.",
+    "upgradeUrlInvalid": "Der Link zum größeren Plan muss eine vollständige https://-Adresse mit höchstens 2048 Zeichen sein.",
+    "overcommitRange": "Wähle eine Zahl von 1 bis {max}.",
+    "field": {
+      "cpuMillis": "CPU (Tausendstel eines Kerns)",
+      "memoryMb": "Arbeitsspeicher (MB)",
+      "pids": "Prozesse",
+      "diskGb": "Festplatte (GB)",
+      "bandwidthMbit": "Bandbreite (Mbit/s)",
+      "maxApps": "Apps",
+      "maxDatabases": "Datenbanken",
+      "backupGb": "Backup-Speicher (GB)"
+    }
   }
 }

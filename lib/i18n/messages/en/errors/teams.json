@@ -51,5 +51,21 @@
     "unknown": "“{capability}” is not a permission",
     "serverChoice": "In this team's plan, servers are chosen for you, so they can't be picked or changed here.",
     "serverDestination": "In this team's plan, backups can't be kept on a server's disk. Use an S3 destination."
+  },
+  "quota": {
+    "outOfRange": "{field} must be between {min} and {max}",
+    "priority": "Priority must be low, normal or high.",
+    "upgradeUrlInvalid": "The upgrade link must be a full https:// address of at most 2048 characters.",
+    "overcommitRange": "Pick a number from 1 to {max}.",
+    "field": {
+      "cpuMillis": "CPU (thousandths of a core)",
+      "memoryMb": "Memory (MB)",
+      "pids": "Processes",
+      "diskGb": "Disk (GB)",
+      "bandwidthMbit": "Bandwidth (Mbit/s)",
+      "maxApps": "Apps",
+      "maxDatabases": "Databases",
+      "backupGb": "Backup space (GB)"
+    }
   }
 }

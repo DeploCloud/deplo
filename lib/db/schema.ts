@@ -31,6 +31,7 @@ export * from "./schema/control-plane/env-vars";
 export * from "./schema/control-plane/extensions";
 export * from "./schema/control-plane/identity";
 export * from "./schema/control-plane/instance";
+export * from "./schema/control-plane/quotas";
 export * from "./schema/control-plane/integrations";
 export * from "./schema/control-plane/migration";
 export * from "./schema/control-plane/notifications";
@@ -71,6 +72,7 @@ import * as cpEnvVars from "./schema/control-plane/env-vars";
 import * as cpExtensions from "./schema/control-plane/extensions";
 import * as cpIdentity from "./schema/control-plane/identity";
 import * as cpInstance from "./schema/control-plane/instance";
+import * as cpQuotas from "./schema/control-plane/quotas";
 import * as cpIntegrations from "./schema/control-plane/integrations";
 import * as cpMigration from "./schema/control-plane/migration";
 import * as cpNotifications from "./schema/control-plane/notifications";
@@ -111,6 +113,7 @@ export const schema = {
   ...cpExtensions,
   ...cpIdentity,
   ...cpInstance,
+  ...cpQuotas,
   ...cpIntegrations,
   ...cpMigration,
   ...cpNotifications,

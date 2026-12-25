@@ -100,6 +100,7 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "/settings/servers": "cleanup prune disk fleet agent",
   "/settings/certificates": "tls ssl https wildcard pem custom certificate",
   "/settings/roles": "permission permissions capability access",
+  "/settings/resources": "cpu memory ram disk plan upgrade quota",
   "/settings/tokens": "apikey bearer cli automation",
   "/settings/platform": "version update upgrade",
   "/deployments": "rollback release build history",

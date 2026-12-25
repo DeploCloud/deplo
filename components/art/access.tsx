@@ -14,6 +14,7 @@ import {
   app,
   art,
   bare,
+  bars,
   chart,
   code,
   crate,
@@ -60,6 +61,11 @@ export const DeploymentLogsLockedArt = art("deploymentLogsLocked", [
   sign(X(0), Rocket),
   panel(X(1.3), win(rows(3)), { w: 1.5, h: 1.1 }),
   lock(2.4, 0.7),
+]);
+
+export const ResourcesLockedArt = art("resourcesLocked", [
+  panel(X(0), bare(bars([0.4, 0.7, 0.5])), { w: 1.4, h: 1 }),
+  lock(1.2, 0.7),
 ]);
 
 export const AppEnvLockedArt = art("appEnvLocked", [

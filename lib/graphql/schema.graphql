@@ -3880,6 +3880,9 @@ type InstanceTeam {
   What a suspension of the team or one of its Apps has not stopped yet; Deplo keeps trying.
   """
   pendingStops: [String!]
+
+  """What the team was sold; null when it has no plan."""
+  quota: TeamQuota
   slug: String
 
   """When the team was suspended; null while it is active."""
@@ -5534,6 +5537,9 @@ type Mutation {
   """Turn pull request previews on or off, and set their options."""
   setAppPreviewSettings(id: ID!, input: AppPreviewSettingsInput!): Boolean
 
+  """Experimental: how important an App is to its team."""
+  setAppPriority(id: ID!, priority: ResourcePriority!): Boolean
+
   """Experimental: change or remove the payment link of a suspended App."""
   setAppSuspensionPayUrl(appId: ID!, url: String): Boolean
   setAppTraefikLabels(id: ID!, labels: [TraefikLabelInput!]!): App
@@ -5578,6 +5584,9 @@ type Mutation {
   Replace the database's config files (whole set - an omitted file is removed) and APPLY them: the files are written next to the stack and the container is recreated, unlike the image/command overrides beside them. A path inside the engine's data directory is refused.
   """
   setDatabaseMounts(id: ID!, mounts: [DatabaseMountInput!]!): Database
+
+  """Experimental: how important a database is to its team."""
+  setDatabasePriority(id: ID!, priority: ResourcePriority!): Boolean
 
   """
   Turn restart loop protection on or off for one database. Applies at once - there is nothing to redeploy.
@@ -5711,6 +5720,11 @@ type Mutation {
   setProjectColor(color: String, id: ID!): Boolean
 
   """
+  Experimental: how many times its cores a server may hand out as team CPU.
+  """
+  setQuotaCpuOvercommit(ratio: Float!): Float
+
+  """
   Turn saving server metrics on the control plane on or off. Turning it off also drops the buffered history.
   """
   setSaveMetrics(enabled: Boolean!): MonitoringSettings
@@ -5777,6 +5791,11 @@ type Mutation {
   Experimental: delete the team with its last App, as for a team made for its Apps alone.
   """
   setTeamDeleteWhenEmpty(on: Boolean!, teamId: ID!): Boolean
+
+  """
+  Experimental: what a team was sold. Null removes it. Values only: nothing is limited.
+  """
+  setTeamQuota(quota: TeamQuotaInput, teamId: ID!): TeamQuota
 
   """Experimental: change or remove the payment link of a suspended team."""
   setTeamSuspensionPayUrl(teamId: ID!, url: String): Boolean
@@ -7045,6 +7064,11 @@ type Query {
   """All Project containers in the active team, in display order."""
   projects: [Project!]
 
+  """
+  Experimental: how many times its cores a server may hand out as team CPU.
+  """
+  quotaCpuOvercommit: Float
+
   """Pending + recent registration links, newest first."""
   registrationLinks: [RegistrationLink!]
 
@@ -7171,6 +7195,11 @@ type Query {
   Whether the active team sends alerts to phones: ON, OFF (a push channel exists but is turned off) or NONE.
   """
   teamPushChannel: TeamPushChannel
+
+  """
+  Experimental: the active team's plan, what it uses and each App's priority.
+  """
+  teamResources: TeamResources
 
   """Every role of the active team - defaults first, then the team's own."""
   teamRoles: [TeamRole!]
@@ -7377,6 +7406,15 @@ input ResourceLimitsInput {
   shmSizeMb: Int
   storageGb: Int
   swapMb: Int
+}
+
+"""
+How important an App or database is to its team. Stored and shown; nothing runs differently.
+"""
+enum ResourcePriority {
+  high
+  low
+  normal
 }
 
 """One workload that could not be restarted, and why."""
@@ -8721,6 +8759,96 @@ enum TeamPushChannel {
 }
 
 """
+Experimental: what a team was sold. A null field is not sold. Values only: nothing is limited by them.
+"""
+type TeamQuota {
+  """Backup space, in GiB."""
+  backupGb: Int
+
+  """Bandwidth each way, in Mbit/s."""
+  bandwidthMbit: Int
+
+  """CPU, in thousandths of a core."""
+  cpuMillis: Int
+
+  """Disk, in GiB."""
+  diskGb: Int
+
+  """Apps."""
+  maxApps: Int
+
+  """Databases."""
+  maxDatabases: Int
+
+  """Memory, in MiB."""
+  memoryMb: Int
+
+  """Processes running at once."""
+  pids: Int
+
+  """
+  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters.
+  """
+  upgradeUrl: String
+}
+
+"""What a team was sold. A field left out or null is not sold."""
+input TeamQuotaInput {
+  """Backup space, in GiB."""
+  backupGb: Int
+
+  """Bandwidth each way, in Mbit/s."""
+  bandwidthMbit: Int
+
+  """CPU, in thousandths of a core."""
+  cpuMillis: Int
+
+  """Disk, in GiB."""
+  diskGb: Int
+
+  """Apps."""
+  maxApps: Int
+
+  """Databases."""
+  maxDatabases: Int
+
+  """Memory, in MiB."""
+  memoryMb: Int
+
+  """Processes running at once."""
+  pids: Int
+
+  """
+  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters.
+  """
+  upgradeUrl: String
+}
+
+type TeamResourceUsage {
+  cpuMillis: Int
+  diskBytes: Float
+  memoryBytes: Float
+  sampledAt: String
+
+  """Received this month (UTC)."""
+  trafficInBytes: Float
+
+  """Sent this month (UTC)."""
+  trafficOutBytes: Float
+}
+
+"""Experimental: the active team's plan and what it uses."""
+type TeamResources {
+  appCount: Int
+  databaseCount: Int
+  quota: TeamQuota
+
+  """Null while nothing has measured the team."""
+  usage: TeamResourceUsage
+  workloads: [WorkloadResources!]
+}
+
+"""
 A named capability set members of the active team can be assigned. Three defaults (owner/member/viewer) plus any number the team authors itself.
 """
 type TeamRole {
@@ -9295,4 +9423,23 @@ type WorkloadContainer {
 enum WorkloadKind {
   app
   database
+}
+
+"""An App or database of the team, with its priority."""
+type WorkloadResources {
+  cpuMillis: Int
+  id: ID!
+
+  """app or database."""
+  kind: String
+  memoryBytes: Float
+
+  """Its own memory reservation, from its resource settings."""
+  memoryLowMb: Int
+
+  """Its own memory limit, from its resource settings."""
+  memoryMaxMb: Int
+  name: String
+  priority: ResourcePriority
+  slug: String
 }

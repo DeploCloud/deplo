@@ -30,7 +30,8 @@
         "apps": "Apps",
         "status": "Estado",
         "permissions": "Permisos",
-        "actions": "Acciones"
+        "actions": "Acciones",
+        "resources": "Recursos"
       },
       "status": {
         "active": "Activo",
@@ -118,11 +119,89 @@
         "title": "Periodo de gracia",
         "description": "Cuánto espera un equipo o una App cerrada antes de que se elimine todo lo que contiene.",
         "unit": "{count, plural, one {día} other {días}}"
-      }
+      },
+      "quota": {
+        "title": "Recursos de {team}",
+        "description": "Lo que incluye el plan de este equipo. El equipo ve estos valores, que no limitan nada.",
+        "field": {
+          "memoryMb": "Memoria",
+          "diskGb": "Disco",
+          "pids": "Procesos",
+          "bandwidthMbit": "Ancho de banda",
+          "cpuMillis": "CPU",
+          "maxApps": "Apps",
+          "maxDatabases": "Bases de datos",
+          "backupGb": "Espacio para copias",
+          "upgradeUrl": "Enlace para ampliar"
+        },
+        "unit": {
+          "cores": "núcleos",
+          "gib": "GiB",
+          "count": "máx.",
+          "mbit": "Mbit/s"
+        },
+        "blankHint": "Deja vacío lo que el plan no incluye.",
+        "remove": "Quitar plan",
+        "saved": "Recursos guardados",
+        "removed": "Plan eliminado",
+        "none": "Sin plan",
+        "limited": "Plan definido",
+        "cores": "{count, plural, one {# núcleo} other {# núcleos}}",
+        "disk": "{size} de disco"
+      },
+      "cpuShare": {
+        "card": "Recursos de los equipos",
+        "title": "CPU compartida",
+        "description": "Cuántas veces su CPU puede prometer un servidor a los equipos. La memoria y el disco nunca se prometen dos veces.",
+        "unit": "×"
+      },
+      "editQuota": "Definir recursos"
     }
   },
   "noServices": {
     "title": "No hay servicios activos",
     "description": "Esta cuenta no tiene servicios activos en este momento. Si crees que es un error, contacta con quien te dio acceso."
+  },
+  "resources": {
+    "title": "Recursos",
+    "description": "Lo que incluye el plan de tu equipo y lo que usan ahora sus Apps y bases de datos.",
+    "outsideWhat": "los recursos de tu equipo",
+    "empty": {
+      "title": "Sin plan de recursos",
+      "description": "No se ha definido ningún plan para tu equipo."
+    },
+    "cpu": "CPU",
+    "memory": "Memoria",
+    "disk": "Disco",
+    "processes": "Procesos",
+    "traffic": "Tráfico de este mes",
+    "cpuOf": "{used} de {total, plural, one {# núcleo} other {# núcleos}}",
+    "usedOf": "{used} de {total}",
+    "trafficValue": "{out} enviados, {in} recibidos",
+    "speedLimit": "Hasta {speed} Mbit/s en cada sentido",
+    "checked": "Comprobado",
+    "columns": {
+      "name": "Nombre",
+      "memory": "Memoria ahora",
+      "priority": "Prioridad"
+    },
+    "priorityTip": "Lo importante que es cada uno para ti. Hoy no cambia cómo funcionan.",
+    "priority": {
+      "low": "Baja",
+      "normal": "Normal",
+      "high": "Alta"
+    },
+    "priorityOf": "Prioridad de {name}",
+    "prioritySaved": "Prioridad de {name} guardada",
+    "cap": "Hasta {size}",
+    "reserve": "{size} reservados",
+    "cores": "{count, plural, one {# núcleo} other {# núcleos}}",
+    "noData": "Aún sin datos",
+    "noDataOf": "Aún sin datos, {total} en tu plan",
+    "bandwidth": "Ancho de banda",
+    "apps": "Apps",
+    "databases": "Bases de datos",
+    "backups": "Espacio para copias",
+    "upgrade": "Ampliar el plan"
   }
 }

@@ -41,6 +41,7 @@ const CONTROL_PLANE = [
   "users",
   "teams",
   "team_ceilings",
+  "team_quotas",
   "team_ceiling_capabilities",
   "suspension_running",
   "folders",

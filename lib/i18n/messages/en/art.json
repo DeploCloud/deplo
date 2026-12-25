@@ -111,5 +111,7 @@
   "noTemplatesMatch": "Three app outlines and a search that found none",
   "paletteEmpty": "A search bar over blank results",
   "noExtensions": "A panel window and room for an extension",
-  "extensionsFailed": "An extension sign with a warning"
+  "extensionsFailed": "An extension sign with a warning",
+  "noTeamPlan": "A server beside a chart of what it runs",
+  "resourcesLocked": "A usage chart behind a padlock"
 }

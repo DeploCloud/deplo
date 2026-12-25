@@ -223,6 +223,10 @@
     "ceilingLifted": "Límite de permisos del equipo eliminado",
     "graceDaysSet": "Periodo de gracia de los equipos en cierre establecido en {days, plural, one {# día} other {# días}}",
     "deleteWhenEmptySet": "Equipo configurado para eliminarse con su última App",
-    "deleteWhenEmptyCleared": "Equipo configurado para quedarse tras su última App"
+    "deleteWhenEmptyCleared": "Equipo configurado para quedarse tras su última App",
+    "quotaSet": "Recursos del equipo definidos",
+    "quotaLifted": "Plan de recursos del equipo eliminado",
+    "priority": "Prioridad cambiada a {priority, select, low {Baja} high {Alta} other {Normal}}",
+    "cpuOvercommitSet": "CPU compartida definida en {ratio}×"
   }
 }

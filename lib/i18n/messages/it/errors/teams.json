@@ -51,5 +51,21 @@
     "unknown": "“{capability}” non è un permesso",
     "serverChoice": "Nel piano di questo team i server li scegliamo noi, quindi qui non si possono scegliere né cambiare.",
     "serverDestination": "Nel piano di questo team i backup non possono stare sul disco di un server. Usa una destinazione S3."
+  },
+  "quota": {
+    "outOfRange": "{field}: scegli un valore tra {min} e {max}",
+    "priority": "La priorità può essere bassa, normale o alta.",
+    "upgradeUrlInvalid": "Il link al piano più grande deve essere un indirizzo https:// completo, di al massimo 2048 caratteri.",
+    "overcommitRange": "Scegli un numero da 1 a {max}.",
+    "field": {
+      "cpuMillis": "CPU (millesimi di core)",
+      "memoryMb": "Memoria (MB)",
+      "pids": "Processi",
+      "diskGb": "Disco (GB)",
+      "bandwidthMbit": "Banda (Mbit/s)",
+      "maxApps": "App",
+      "maxDatabases": "Database",
+      "backupGb": "Spazio backup (GB)"
+    }
   }
 }

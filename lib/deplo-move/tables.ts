@@ -258,6 +258,7 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   teams: COPY,
   team_ceiling_capabilities: COPY,
   team_ceilings: COPY,
+  team_quotas: COPY,
   suspension_running: COPY,
   // Re-read from each proxy: a server's import starts over on the Deplo it links to.
   tls_certificate_kept: { kind: "skip", clear: true },

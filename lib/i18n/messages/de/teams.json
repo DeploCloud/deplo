@@ -30,7 +30,8 @@
         "apps": "Apps",
         "status": "Status",
         "permissions": "Berechtigungen",
-        "actions": "Aktionen"
+        "actions": "Aktionen",
+        "resources": "Ressourcen"
       },
       "status": {
         "active": "Aktiv",
@@ -118,11 +119,89 @@
         "title": "Schonfrist",
         "description": "Wie lange ein geschlossenes Team oder eine geschlossene App wartet, bevor alles darin gelöscht wird.",
         "unit": "{count, plural, one {Tag} other {Tage}}"
-      }
+      },
+      "quota": {
+        "title": "Ressourcen von {team}",
+        "description": "Was der Plan dieses Teams umfasst. Das Team sieht diese Werte, sie begrenzen nichts.",
+        "field": {
+          "memoryMb": "Arbeitsspeicher",
+          "diskGb": "Festplatte",
+          "pids": "Prozesse",
+          "bandwidthMbit": "Bandbreite",
+          "cpuMillis": "CPU",
+          "maxApps": "Apps",
+          "maxDatabases": "Datenbanken",
+          "backupGb": "Backup-Speicher",
+          "upgradeUrl": "Link zum größeren Plan"
+        },
+        "unit": {
+          "cores": "Kerne",
+          "gib": "GiB",
+          "count": "max.",
+          "mbit": "Mbit/s"
+        },
+        "blankHint": "Lass leer, was der Plan nicht enthält.",
+        "remove": "Plan entfernen",
+        "saved": "Ressourcen gespeichert",
+        "removed": "Plan entfernt",
+        "none": "Kein Plan",
+        "limited": "Plan festgelegt",
+        "cores": "{count, plural, one {# Kern} other {# Kerne}}",
+        "disk": "{size} Festplatte"
+      },
+      "cpuShare": {
+        "card": "Team-Ressourcen",
+        "title": "CPU-Aufteilung",
+        "description": "Wie oft ein Server seine CPU an Teams versprechen darf. Arbeitsspeicher und Festplatte werden nie doppelt versprochen.",
+        "unit": "×"
+      },
+      "editQuota": "Ressourcen festlegen"
     }
   },
   "noServices": {
     "title": "Keine aktiven Dienste",
     "description": "Dieses Konto hat gerade keine aktiven Dienste. Wenn du das für einen Fehler hältst, wende dich an die Person, die dir Zugang gegeben hat."
+  },
+  "resources": {
+    "title": "Ressourcen",
+    "description": "Was der Plan deines Teams umfasst und was seine Apps und Datenbanken gerade nutzen.",
+    "outsideWhat": "die Ressourcen deines Teams",
+    "empty": {
+      "title": "Kein Ressourcenplan",
+      "description": "Für dein Team ist kein Plan festgelegt."
+    },
+    "cpu": "CPU",
+    "memory": "Arbeitsspeicher",
+    "disk": "Festplatte",
+    "processes": "Prozesse",
+    "traffic": "Traffic in diesem Monat",
+    "cpuOf": "{used} von {total, plural, one {# Kern} other {# Kernen}}",
+    "usedOf": "{used} von {total}",
+    "trafficValue": "{out} gesendet, {in} empfangen",
+    "speedLimit": "Bis zu {speed} Mbit/s in jede Richtung",
+    "checked": "Geprüft",
+    "columns": {
+      "name": "Name",
+      "memory": "Arbeitsspeicher jetzt",
+      "priority": "Priorität"
+    },
+    "priorityTip": "Wie wichtig dir jeder Eintrag ist. Am Betrieb ändert das heute nichts.",
+    "priority": {
+      "low": "Niedrig",
+      "normal": "Normal",
+      "high": "Hoch"
+    },
+    "priorityOf": "Priorität von {name}",
+    "prioritySaved": "Priorität von {name} gespeichert",
+    "cap": "Bis zu {size}",
+    "reserve": "{size} reserviert",
+    "cores": "{count, plural, one {# Kern} other {# Kerne}}",
+    "noData": "Noch keine Daten",
+    "noDataOf": "Noch keine Daten, {total} im Plan",
+    "bandwidth": "Bandbreite",
+    "apps": "Apps",
+    "databases": "Datenbanken",
+    "backups": "Backup-Speicher",
+    "upgrade": "Plan vergrößern"
   }
 }

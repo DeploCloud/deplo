@@ -30,7 +30,8 @@
         "apps": "Apps",
         "status": "Status",
         "permissions": "Permissions",
-        "actions": "Actions"
+        "actions": "Actions",
+        "resources": "Resources"
       },
       "status": {
         "active": "Active",
@@ -118,11 +119,89 @@
         "title": "Grace period",
         "description": "How long a closed team or App waits before everything in it is deleted.",
         "unit": "{count, plural, one {day} other {days}}"
-      }
+      },
+      "quota": {
+        "title": "Resources for {team}",
+        "description": "What this team's plan includes. The team sees these values; they limit nothing.",
+        "field": {
+          "memoryMb": "Memory",
+          "diskGb": "Disk",
+          "pids": "Processes",
+          "bandwidthMbit": "Bandwidth",
+          "cpuMillis": "CPU",
+          "maxApps": "Apps",
+          "maxDatabases": "Databases",
+          "backupGb": "Backup space",
+          "upgradeUrl": "Upgrade link"
+        },
+        "unit": {
+          "cores": "cores",
+          "gib": "GiB",
+          "count": "max",
+          "mbit": "Mbit/s"
+        },
+        "blankHint": "Leave a field empty when the plan does not include it.",
+        "remove": "Remove plan",
+        "saved": "Resources saved",
+        "removed": "Plan removed",
+        "none": "No plan",
+        "limited": "Plan set",
+        "cores": "{count, plural, one {# core} other {# cores}}",
+        "disk": "{size} disk"
+      },
+      "cpuShare": {
+        "card": "Team resources",
+        "title": "CPU sharing",
+        "description": "How many times its CPU a server may promise to teams. Memory and disk are never promised twice.",
+        "unit": "×"
+      },
+      "editQuota": "Set resources"
     }
   },
   "noServices": {
     "title": "No active services",
     "description": "This account has no active services right now. If you think this is a mistake, contact whoever gave you access."
+  },
+  "resources": {
+    "title": "Resources",
+    "description": "What your team's plan includes, and what its Apps and databases use now.",
+    "outsideWhat": "your team's resources",
+    "empty": {
+      "title": "No resource plan",
+      "description": "No plan has been set for your team."
+    },
+    "cpu": "CPU",
+    "memory": "Memory",
+    "disk": "Disk",
+    "processes": "Processes",
+    "traffic": "Traffic this month",
+    "cpuOf": "{used} of {total, plural, one {# core} other {# cores}}",
+    "usedOf": "{used} of {total}",
+    "trafficValue": "{out} sent, {in} received",
+    "speedLimit": "Up to {speed} Mbit/s each way",
+    "checked": "Checked",
+    "columns": {
+      "name": "Name",
+      "memory": "Memory now",
+      "priority": "Priority"
+    },
+    "priorityTip": "How important each one is to you. It does not change how they run today.",
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High"
+    },
+    "priorityOf": "Priority of {name}",
+    "prioritySaved": "Priority of {name} saved",
+    "cap": "Up to {size}",
+    "reserve": "{size} kept for it",
+    "cores": "{count, plural, one {# core} other {# cores}}",
+    "noData": "No data yet",
+    "noDataOf": "No data yet, {total} in your plan",
+    "bandwidth": "Bandwidth",
+    "apps": "Apps",
+    "databases": "Databases",
+    "backups": "Backup space",
+    "upgrade": "Upgrade plan"
   }
 }

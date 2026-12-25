@@ -77,6 +77,7 @@ import "./types/shared-env";
 import "./types/takeover";
 import "./types/team";
 import "./types/team-lifecycle";
+import "./types/quotas";
 import "./types/templates";
 import "./types/token";
 import "./types/two-factor";

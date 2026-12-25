@@ -111,5 +111,7 @@
   "noTemplatesMatch": "Drei App-Umrisse und eine Suche, die keinen davon fand",
   "paletteEmpty": "Eine Suchleiste über leeren Ergebnissen",
   "noExtensions": "Ein Panel-Fenster und Platz für eine Erweiterung",
-  "extensionsFailed": "Ein Erweiterungsschild mit einer Warnung"
+  "extensionsFailed": "Ein Erweiterungsschild mit einer Warnung",
+  "noTeamPlan": "Ein Server neben einem Diagramm dessen, was er ausführt",
+  "resourcesLocked": "Ein Nutzungsdiagramm hinter einem Vorhängeschloss"
 }

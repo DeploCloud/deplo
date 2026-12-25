@@ -104,7 +104,8 @@
       "instance": "Cette instance : son adresse, ses mises à jour, son image de marque et ses migrations",
       "extensions": "Pages des extensions installées ici",
       "extensionSettings": "Paramètres des extensions que vous pouvez configurer",
-      "teams": "Toutes les équipes de cette instance : suspendez, fermez ou limitez-en une"
+      "teams": "Toutes les équipes de cette instance : suspendez, fermez ou limitez-en une",
+      "teamResources": "Le plan de votre équipe et ce qu'elle utilise"
     },
     "section": {
       "team": "Équipe",

@@ -1,0 +1,249 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+
+process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { activities } from "../../db/schema/control-plane/activity";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { runWithIdentity } from "../../auth/request-context";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import {
+  ContractVersion,
+  type DeployRequest,
+} from "../../agent/gen/index.deplo.agent.v1";
+import {
+  seedIdentity,
+  TEAM_A,
+  TEAM_B,
+  TRUNCATE_IDENTITY,
+  USER_1,
+} from "../identity-test-helpers";
+import {
+  seedApp,
+  seedDeployment,
+  seedServer,
+  TRUNCATE_PROJECT_GRAPH,
+} from "../app-graph-test-helpers";
+import { seedDatabase, TRUNCATE_BACKUPS } from "../backup-test-helpers";
+import { createApp } from "../apps/create";
+import { runDeploymentGuarded } from "../../deploy/build/deploy-run";
+import {
+  cleanTeamQuota,
+  getTeamQuota,
+  quotaCpuOvercommit,
+  setQuotaCpuOvercommit,
+  setTeamQuota,
+} from "./quota";
+import { setAppPriority, setDatabasePriority } from "./priority";
+import { teamResources } from "./resources";
+
+const STAFF = "user_staff";
+const PLAN = {
+  cpuMillis: 2000,
+  memoryMb: 2048,
+  pids: 512,
+  diskGb: 20,
+  bandwidthMbit: 100,
+  maxApps: 1,
+  maxDatabases: 0,
+  backupGb: 10,
+  upgradeUrl: "https://billing.example.com/up",
+};
+
+let db: TestDb;
+let pg: PGlite;
+let sent: DeployRequest[] = [];
+const realFetch = globalThis.fetch;
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+  globalThis.fetch = (async () =>
+    new Response("offline", { status: 503 })) as typeof fetch;
+  __setAgentConnectorForTest(
+    async () =>
+      new Proxy(
+        {},
+        {
+          get(_t, prop: string) {
+            if (prop === "then") return undefined;
+            if (prop === "close") return () => {};
+            if (prop === "hello")
+              return async () => ({
+                contractVersion: ContractVersion.CONTRACT_VERSION_V1,
+                dockerAvailable: true,
+                agentVersion: "9.9.9",
+                capabilities: ["deploy.network", "deploy.compose.multi"],
+              });
+            if (prop === "deploy")
+              return async function* (req: DeployRequest) {
+                sent.push(req);
+                yield { seq: 1, result: { ready: true, error: "" } };
+              };
+            return async () => ({ ok: true, exists: false, yaml: "" });
+          },
+        },
+      ) as unknown as AgentConnection,
+  );
+});
+after(async () => {
+  globalThis.fetch = realFetch;
+  __setAgentConnectorForTest();
+  __resetTestDb();
+  await pg.close();
+});
+beforeEach(async () => {
+  sent = [];
+  await pg.exec(`${TRUNCATE_BACKUPS}
+    ${TRUNCATE_PROJECT_GRAPH}
+    truncate table team_quotas, activities restart identity cascade;
+    ${TRUNCATE_IDENTITY}`);
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
+      { id: STAFF, teamId: TEAM_B, role: "owner", isInstanceAdmin: true },
+    ],
+  });
+  await seedServer(db);
+});
+
+const asUser = <T>(fn: () => Promise<T>) =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+const asStaff = <T>(fn: () => Promise<T>) =>
+  runWithIdentity({ userId: STAFF, teamId: TEAM_B }, fn);
+const refusal = (key: string) => (e: unknown) =>
+  (e as { key?: string }).key === key;
+const teamActivity = async () =>
+  (await db.select().from(activities).where(eq(activities.teamId, TEAM_A))).map(
+    (a) => a.message,
+  );
+
+test("a quota is stored and read back with the three new fields and upgradeUrl", async () => {
+  assert.deepEqual(await asStaff(() => setTeamQuota(TEAM_A, PLAN)), PLAN);
+  assert.deepEqual(await asStaff(() => getTeamQuota(TEAM_A)), PLAN);
+  assert.equal(await asStaff(() => setTeamQuota(TEAM_A, null)), null);
+  assert.equal(await asStaff(() => getTeamQuota(TEAM_A)), null);
+  assert.deepEqual((await teamActivity()).sort(), [
+    "Removed this team's resource plan",
+    "Set this team's resources",
+  ]);
+});
+
+test("only an instance admin sets or reads a team's quota", async () => {
+  await assert.rejects(asUser(() => setTeamQuota(TEAM_A, PLAN)));
+  await assert.rejects(asUser(() => getTeamQuota(TEAM_A)));
+  await assert.rejects(asUser(() => setQuotaCpuOvercommit(2)));
+});
+
+test("cleaning keeps an unset field unsold, and refuses what is out of range", () => {
+  assert.deepEqual(cleanTeamQuota({ cpuMillis: 500, upgradeUrl: " " }), {
+    cpuMillis: 500,
+    memoryMb: null,
+    pids: null,
+    diskGb: null,
+    bandwidthMbit: null,
+    maxApps: null,
+    maxDatabases: null,
+    backupGb: null,
+    upgradeUrl: null,
+  });
+  assert.throws(
+    () => cleanTeamQuota({ pids: 2.5 }),
+    refusal("teams.quota.outOfRange"),
+  );
+  assert.throws(
+    () => cleanTeamQuota({ maxApps: -1 }),
+    refusal("teams.quota.outOfRange"),
+  );
+});
+
+test("upgradeUrl must be https", async () => {
+  for (const upgradeUrl of [
+    "http://billing.example.com",
+    "javascript:alert(1)",
+    "billing",
+    `https://example.com/${"a".repeat(2048)}`,
+  ])
+    await assert.rejects(
+      asStaff(() => setTeamQuota(TEAM_A, { upgradeUrl })),
+      refusal("teams.quota.upgradeUrlInvalid"),
+    );
+});
+
+test("the CPU sharing ratio is kept between 1 and 32", async () => {
+  assert.equal(await quotaCpuOvercommit(), 4);
+  assert.equal(await asStaff(() => setQuotaCpuOvercommit(2.54)), 2.5);
+  assert.equal(await quotaCpuOvercommit(), 2.5);
+  await assert.rejects(
+    asStaff(() => setQuotaCpuOvercommit(64)),
+    refusal("teams.quota.overcommitRange"),
+  );
+});
+
+test("a team over its sold maxApps can still create an App", async () => {
+  await asStaff(() => setTeamQuota(TEAM_A, PLAN));
+  for (const name of ["one", "two"])
+    await asUser(() =>
+      createApp({
+        name,
+        source: "compose",
+        repo: null,
+        compose: `services:\n  ${name}:\n    image: nginx:1.27\n    expose:\n      - "80"\n`,
+        deploy: false,
+      }),
+    );
+  const r = await asUser(() => teamResources());
+  assert.equal(r.appCount, 2);
+  assert.equal(r.quota?.maxApps, 1);
+});
+
+test("no deploy carries a team quota or a cgroup parent", async () => {
+  await asStaff(() => setTeamQuota(TEAM_A, PLAN));
+  await seedApp(db, {
+    id: "prj_web",
+    slug: "web",
+    source: "compose",
+    repo: null,
+    compose: "services:\n  web:\n    image: nginx:1.27\n",
+  });
+  await asUser(() => setAppPriority("prj_web", "high"));
+  await seedDeployment(db, { id: "dpl_1", appId: "prj_web", status: "queued" });
+  await runDeploymentGuarded("dpl_1");
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].teamQuota, undefined);
+  assert.match(sent[0].composeYaml, /nginx/);
+  assert.doesNotMatch(sent[0].composeYaml, /cgroup_parent/);
+});
+
+test("priority is stored for an App and a database of the team only", async () => {
+  await seedApp(db, { id: "prj_web", slug: "web" });
+  await seedDatabase(db, { id: "db_main", name: "main" });
+  await asUser(() => setAppPriority("prj_web", "high"));
+  await asUser(() => setDatabasePriority("db_main", "low"));
+  const [app] = await db
+    .select()
+    .from(appsTable)
+    .where(eq(appsTable.id, "prj_web"));
+  const [database] = await db
+    .select()
+    .from(databasesTable)
+    .where(eq(databasesTable.id, "db_main"));
+  assert.equal(app.resourcePriority, "high");
+  assert.equal(database.resourcePriority, "low");
+  await assert.rejects(
+    asUser(() => setAppPriority("prj_web", "urgent" as "low")),
+    refusal("teams.quota.priority"),
+  );
+  await assert.rejects(asStaff(() => setAppPriority("prj_web", "low")));
+  await assert.rejects(asStaff(() => setDatabasePriority("db_main", "high")));
+});

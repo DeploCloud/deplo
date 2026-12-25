@@ -30,7 +30,8 @@
         "apps": "Apps",
         "status": "Statut",
         "permissions": "Autorisations",
-        "actions": "Actions"
+        "actions": "Actions",
+        "resources": "Ressources"
       },
       "status": {
         "active": "Active",
@@ -118,11 +119,89 @@
         "title": "Délai de grâce",
         "description": "Combien de temps une équipe ou une App fermée attend avant que tout son contenu soit supprimé.",
         "unit": "{count, plural, one {jour} other {jours}}"
-      }
+      },
+      "quota": {
+        "title": "Ressources de {team}",
+        "description": "Ce que comprend le plan de cette équipe. L'équipe voit ces valeurs, qui ne limitent rien.",
+        "field": {
+          "memoryMb": "Mémoire",
+          "diskGb": "Disque",
+          "pids": "Processus",
+          "bandwidthMbit": "Bande passante",
+          "cpuMillis": "CPU",
+          "maxApps": "Apps",
+          "maxDatabases": "Bases de données",
+          "backupGb": "Espace de sauvegarde",
+          "upgradeUrl": "Lien vers un plan supérieur"
+        },
+        "unit": {
+          "cores": "cœurs",
+          "gib": "GiB",
+          "count": "max",
+          "mbit": "Mbit/s"
+        },
+        "blankHint": "Laissez vide ce que le plan ne comprend pas.",
+        "remove": "Retirer le plan",
+        "saved": "Ressources enregistrées",
+        "removed": "Plan retiré",
+        "none": "Aucun plan",
+        "limited": "Plan défini",
+        "cores": "{count, plural, one {# cœur} other {# cœurs}}",
+        "disk": "{size} de disque"
+      },
+      "cpuShare": {
+        "card": "Ressources des équipes",
+        "title": "Partage du CPU",
+        "description": "Combien de fois son CPU un serveur peut promettre aux équipes. La mémoire et le disque ne sont jamais promis deux fois.",
+        "unit": "×"
+      },
+      "editQuota": "Définir les ressources"
     }
   },
   "noServices": {
     "title": "Aucun service actif",
     "description": "Ce compte n'a aucun service actif pour le moment. Si vous pensez qu'il s'agit d'une erreur, contactez la personne qui vous a donné l'accès."
+  },
+  "resources": {
+    "title": "Ressources",
+    "description": "Ce que comprend le plan de votre équipe, et ce qu'utilisent maintenant ses Apps et bases de données.",
+    "outsideWhat": "les ressources de votre équipe",
+    "empty": {
+      "title": "Aucun plan de ressources",
+      "description": "Aucun plan n'est défini pour votre équipe."
+    },
+    "cpu": "CPU",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "processes": "Processus",
+    "traffic": "Trafic ce mois-ci",
+    "cpuOf": "{used} sur {total, plural, one {# cœur} other {# cœurs}}",
+    "usedOf": "{used} sur {total}",
+    "trafficValue": "{out} envoyés, {in} reçus",
+    "speedLimit": "Jusqu'à {speed} Mbit/s dans chaque sens",
+    "checked": "Vérifié",
+    "columns": {
+      "name": "Nom",
+      "memory": "Mémoire actuelle",
+      "priority": "Priorité"
+    },
+    "priorityTip": "L'importance de chacun pour vous. Cela ne change rien à leur fonctionnement aujourd'hui.",
+    "priority": {
+      "low": "Basse",
+      "normal": "Normale",
+      "high": "Haute"
+    },
+    "priorityOf": "Priorité de {name}",
+    "prioritySaved": "Priorité de {name} enregistrée",
+    "cap": "Jusqu'à {size}",
+    "reserve": "{size} réservés",
+    "cores": "{count, plural, one {# cœur} other {# cœurs}}",
+    "noData": "Pas encore de données",
+    "noDataOf": "Pas encore de données, {total} dans votre plan",
+    "bandwidth": "Bande passante",
+    "apps": "Apps",
+    "databases": "Bases de données",
+    "backups": "Espace de sauvegarde",
+    "upgrade": "Changer de plan"
   }
 }

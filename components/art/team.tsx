@@ -155,3 +155,8 @@ export const PaletteEmptyArt = art("paletteEmpty", [
   sheet(X(0, 0, 0.65), rows(1, true), { ghost: true, w: 1.8, d: 0.45 }),
   sheet(X(0, 0, 1.3), rows(1, true), { ghost: true, w: 1.8, d: 0.45 }),
 ]);
+
+export const NoTeamPlanArt = art("noTeamPlan", [
+  server(X(0), { units: 3 }),
+  panel(X(2.3), win(bars([0.35, 0.6, 0.25, 0.5], true)), { w: 1.6, h: 1.1 }),
+]);

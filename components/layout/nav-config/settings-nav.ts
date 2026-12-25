@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   Layers,
   Puzzle,
+  Gauge,
 } from "lucide-react";
 
 import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
@@ -44,6 +45,12 @@ export const SETTINGS_NAV: NavSection[] = [
         href: "/settings/roles",
         icon: ShieldCheck,
         tooltip: "roles",
+      },
+      {
+        label: "resources",
+        href: "/settings/resources",
+        icon: Gauge,
+        tooltip: "teamResources",
       },
       {
         label: "notifications",

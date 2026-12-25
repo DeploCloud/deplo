@@ -104,7 +104,8 @@
       "instance": "Questa istanza: indirizzo, aggiornamenti, marchio e migrazioni",
       "extensions": "Pagine delle estensioni installate qui",
       "extensionSettings": "Impostazioni delle estensioni che puoi configurare",
-      "teams": "Ogni team di questa istanza: sospendilo, chiudilo o limitalo"
+      "teams": "Ogni team di questa istanza: sospendilo, chiudilo o limitalo",
+      "teamResources": "Il piano del tuo team e cosa usa"
     },
     "section": {
       "team": "Team",

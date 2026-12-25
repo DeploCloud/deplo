@@ -1,4 +1,11 @@
-import { pgTable, text, integer, boolean, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  integer,
+  boolean,
+  index,
+  doublePrecision,
+} from "drizzle-orm/pg-core";
 
 import { isoTimestamptz } from "../columns";
 import { users } from "./identity";
@@ -89,6 +96,10 @@ export const instanceSettings = pgTable("instance_settings", {
   profile: text("profile"),
   // DEP-279: how long a closed team waits before it is deleted for good.
   teamClosureGraceDays: integer("team_closure_grace_days").notNull().default(7),
+  // How many times its cores a server may hand out as team CPU.
+  quotaCpuOvercommit: doublePrecision("quota_cpu_overcommit")
+    .notNull()
+    .default(4),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 

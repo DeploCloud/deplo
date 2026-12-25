@@ -1,0 +1,152 @@
+import "server-only";
+
+import { eq } from "drizzle-orm";
+
+import { getDb } from "../../db/client";
+import { instanceSettings } from "../../db/schema/control-plane/instance";
+import { teamQuotas } from "../../db/schema/control-plane/quotas";
+import { requireInstanceAdmin } from "../../membership";
+import { nowIso } from "../../ids";
+import { activityText } from "../../i18n/activity-text";
+import { translateError, userError } from "../../i18n/user-error";
+import { recordActivity } from "../activity";
+import { actorName } from "../../auth/current-user";
+import { SETTINGS_ID } from "../instance-settings/settings-store";
+import { checkedPayUrl, teamState } from "../team-lifecycle/suspension";
+
+export const QUOTA_FIELDS = [
+  "cpuMillis",
+  "memoryMb",
+  "pids",
+  "diskGb",
+  "bandwidthMbit",
+  "maxApps",
+  "maxDatabases",
+  "backupGb",
+] as const;
+
+type QuotaField = (typeof QUOTA_FIELDS)[number];
+
+/** What a team was sold, values only; null is not sold. */
+export type TeamQuota = Record<QuotaField, number | null> & {
+  upgradeUrl: string | null;
+};
+
+export type QuotaInput = Partial<TeamQuota>;
+
+const RANGE: Record<QuotaField, [number, number]> = {
+  cpuMillis: [10, 1_024_000],
+  memoryMb: [64, 16_777_216],
+  pids: [16, 4_194_304],
+  diskGb: [1, 1_048_576],
+  bandwidthMbit: [1, 1_000_000],
+  maxApps: [0, 100_000],
+  maxDatabases: [0, 100_000],
+  backupGb: [1, 1_048_576],
+};
+
+function cleanUpgradeUrl(raw: string | null | undefined): string | null {
+  try {
+    return checkedPayUrl(raw);
+  } catch {
+    throw userError("teams.quota.upgradeUrlInvalid");
+  }
+}
+
+export function cleanTeamQuota(input: QuotaInput): TeamQuota {
+  const out = { upgradeUrl: cleanUpgradeUrl(input.upgradeUrl) } as TeamQuota;
+  for (const field of QUOTA_FIELDS) {
+    const v = input[field] ?? null;
+    const [min, max] = RANGE[field];
+    if (v !== null && (!Number.isInteger(v) || v < min || v > max))
+      throw userError("teams.quota.outOfRange", {
+        field: (locale) => translateError(locale, `teams.quota.field.${field}`),
+        min,
+        max,
+      });
+    out[field] = v;
+  }
+  return out;
+}
+
+export function quotaOfRow(row: typeof teamQuotas.$inferSelect): TeamQuota {
+  const out = { upgradeUrl: row.upgradeUrl } as TeamQuota;
+  for (const field of QUOTA_FIELDS) out[field] = row[field];
+  return out;
+}
+
+export async function readTeamQuota(teamId: string): Promise<TeamQuota | null> {
+  const [row] = await getDb()
+    .select()
+    .from(teamQuotas)
+    .where(eq(teamQuotas.teamId, teamId))
+    .limit(1);
+  return row ? quotaOfRow(row) : null;
+}
+
+export async function getTeamQuota(teamId: string): Promise<TeamQuota | null> {
+  await requireInstanceAdmin();
+  return readTeamQuota(teamId);
+}
+
+/** Staff: set what a team was sold; null removes it. */
+export async function setTeamQuota(
+  teamId: string,
+  input: QuotaInput | null,
+): Promise<TeamQuota | null> {
+  await requireInstanceAdmin();
+  const actor = await actorName();
+  const quota = input ? cleanTeamQuota(input) : null;
+  await teamState(teamId);
+  const db = getDb();
+  if (quota) {
+    const row = { ...quota, updatedAt: nowIso() };
+    await db
+      .insert(teamQuotas)
+      .values({ teamId, ...row })
+      .onConflictDoUpdate({ target: teamQuotas.teamId, set: row });
+  } else await db.delete(teamQuotas).where(eq(teamQuotas.teamId, teamId));
+  await recordActivity(
+    "instance",
+    activityText(quota ? "teams.quotaSet" : "teams.quotaLifted"),
+    actor,
+    null,
+    teamId,
+  );
+  return quota;
+}
+
+const DEFAULT_CPU_OVERCOMMIT = 4;
+const MAX_CPU_OVERCOMMIT = 32;
+
+export async function quotaCpuOvercommit(): Promise<number> {
+  const [row] = await getDb()
+    .select({ ratio: instanceSettings.quotaCpuOvercommit })
+    .from(instanceSettings)
+    .where(eq(instanceSettings.id, SETTINGS_ID))
+    .limit(1);
+  return row?.ratio ?? DEFAULT_CPU_OVERCOMMIT;
+}
+
+/** Staff: how many times its cores a server may hand out as team CPU. */
+export async function setQuotaCpuOvercommit(ratio: number): Promise<number> {
+  await requireInstanceAdmin();
+  const actor = await actorName();
+  if (!Number.isFinite(ratio) || ratio < 1 || ratio > MAX_CPU_OVERCOMMIT)
+    throw userError("teams.quota.overcommitRange", { max: MAX_CPU_OVERCOMMIT });
+  const value = Math.round(ratio * 10) / 10;
+  const now = nowIso();
+  await getDb()
+    .insert(instanceSettings)
+    .values({ id: SETTINGS_ID, quotaCpuOvercommit: value, updatedAt: now })
+    .onConflictDoUpdate({
+      target: instanceSettings.id,
+      set: { quotaCpuOvercommit: value, updatedAt: now },
+    });
+  await recordActivity(
+    "instance",
+    activityText("teams.cpuOvercommitSet", { ratio: value }),
+    actor,
+  );
+  return value;
+}

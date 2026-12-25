@@ -2,9 +2,15 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { AppWindow, MoreHorizontal, SlidersHorizontal } from "lucide-react";
+import {
+  AppWindow,
+  Gauge,
+  MoreHorizontal,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useRouter } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { useFormats } from "@/lib/i18n/format";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import { PageHeader } from "@/components/shared/page-header";
@@ -28,6 +34,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CeilingDialog } from "./ceiling-dialog";
+import { CpuShareCard } from "./cpu-share-card";
+import { QuotaDialog } from "./quota-dialog";
 import { GraceDaysCard } from "./grace-days-card";
 import { StatusBadge, useLifecycleActions } from "./lifecycle-actions";
 import { TeamAppsDialog } from "./team-apps-dialog";
@@ -35,10 +43,12 @@ import { TeamAppsDialog } from "./team-apps-dialog";
 export function TeamsPanel({
   teams,
   graceDays,
+  cpuShare,
   hosting,
 }: {
   teams: InstanceTeamDTO[];
   graceDays: number;
+  cpuShare: number;
   hosting: boolean;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
@@ -54,6 +64,7 @@ export function TeamsPanel({
               <TableHead>{t("columns.apps")}</TableHead>
               <TableHead>{t("columns.status")}</TableHead>
               <TableHead>{t("columns.permissions")}</TableHead>
+              <TableHead>{t("columns.resources")}</TableHead>
               <TableHead className="text-end">{t("columns.actions")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -70,6 +81,7 @@ export function TeamsPanel({
         </Table>
       </div>
       <GraceDaysCard days={graceDays} />
+      <CpuShareCard ratio={cpuShare} />
     </div>
   );
 }
@@ -104,7 +116,9 @@ function TeamRow({
 }) {
   const t = useTranslations("teams.lifecycle.admin");
   const router = useRouter();
-  const [dialog, setDialog] = React.useState<"ceiling" | "apps" | null>(null);
+  const [dialog, setDialog] = React.useState<
+    "ceiling" | "quota" | "apps" | null
+  >(null);
   const lifecycle = useLifecycleActions(
     { kind: "team", ...team },
     graceDays,
@@ -132,6 +146,9 @@ function TeamRow({
             })
           : t("plan.all")}
       </TableCell>
+      <TableCell className="text-muted-foreground tabular-nums">
+        <QuotaSummary quota={team.quota} />
+      </TableCell>
       <TableCell className="text-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -153,6 +170,10 @@ function TeamRow({
               <SlidersHorizontal className="size-4" />
               {t("editPlan")}
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setDialog("quota")}>
+              <Gauge className="size-4" />
+              {t("editQuota")}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             {lifecycle.items}
           </DropdownMenuContent>
@@ -160,6 +181,9 @@ function TeamRow({
         {lifecycle.dialogs}
         {dialog === "ceiling" && (
           <CeilingDialog team={team} onClose={() => setDialog(null)} />
+        )}
+        {dialog === "quota" && (
+          <QuotaDialog team={team} onClose={() => setDialog(null)} />
         )}
         {dialog === "apps" && (
           <TeamAppsDialog
@@ -172,6 +196,19 @@ function TeamRow({
       </TableCell>
     </TableRow>
   );
+}
+
+function QuotaSummary({ quota }: { quota: InstanceTeamDTO["quota"] }) {
+  const t = useTranslations("teams.lifecycle.admin.quota");
+  const f = useFormats();
+  if (!quota) return t("none");
+  const parts = [
+    quota.cpuMillis != null && t("cores", { count: quota.cpuMillis / 1000 }),
+    quota.memoryMb != null && f.bytes(quota.memoryMb * 1024 * 1024),
+    quota.diskGb != null &&
+      t("disk", { size: f.bytes(quota.diskGb * 1024 ** 3) }),
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : t("limited");
 }
 
 const SKELETON_TEAMS = ["Acme", "Acme Labs", "Acme Studio"];
@@ -190,6 +227,7 @@ export function TeamsPanelSkeleton() {
               <TableHead>{t("columns.apps")}</TableHead>
               <TableHead>{t("columns.status")}</TableHead>
               <TableHead>{t("columns.permissions")}</TableHead>
+              <TableHead>{t("columns.resources")}</TableHead>
               <TableHead className="text-end">{t("columns.actions")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -213,6 +251,9 @@ export function TeamsPanelSkeleton() {
                 </TableCell>
                 <TableCell>
                   <Bone>{t("plan.all")}</Bone>
+                </TableCell>
+                <TableCell>
+                  <Bone>{t("quota.none")}</Bone>
                 </TableCell>
                 <TableCell />
               </TableRow>

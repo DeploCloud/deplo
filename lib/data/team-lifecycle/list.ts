@@ -11,7 +11,9 @@ import {
   teamCeilingCapabilities,
   teams as teamsTable,
 } from "../../db/schema/control-plane/identity";
+import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { requireInstanceAdmin } from "../../membership";
+import { quotaOfRow, type TeamQuota } from "../quotas/quota";
 import { teamAvatarUrl } from "../../avatar";
 import { ALL_CAPABILITIES, type Capability } from "../../types/identity";
 
@@ -29,6 +31,8 @@ export interface InstanceTeamDTO {
   closesAt: string | null;
   /** Null when the team has no ceiling. */
   ceiling: Capability[] | null;
+  /** Null when the team has no plan. */
+  quota: TeamQuota | null;
   /** Deleted with its last App: a team provisioned for its Apps alone. */
   deleteWhenEmpty: boolean;
   /** What a suspension could not stop yet, its Apps' included; the lifecycle sweep keeps trying. */
@@ -129,9 +133,13 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
   for (const c of caps)
     byTeam.set(c.teamId, (byTeam.get(c.teamId) ?? new Set()).add(c.capability));
   const pending = await pendingStops();
+  const quotas = new Map(
+    (await db.select().from(teamQuotas)).map((q) => [q.teamId, quotaOfRow(q)]),
+  );
   return rows.map(({ image, limited, ...r }) => ({
     ...r,
     avatarUrl: teamAvatarUrl(image),
+    quota: quotas.get(r.id) ?? null,
     pendingStops: pending.filter((p) => p.teamId === r.id).map((p) => p.name),
     ceiling: limited
       ? ALL_CAPABILITIES.filter((c) => c === "view" || byTeam.get(r.id)?.has(c))

@@ -104,7 +104,8 @@
       "instance": "Diese Instanz: Adresse, Updates, Branding und Migrationen",
       "extensions": "Seiten der hier installierten Erweiterungen",
       "extensionSettings": "Einstellungen der Erweiterungen, die du konfigurieren darfst",
-      "teams": "Alle Teams dieser Instanz: eines sperren, schließen oder einschränken"
+      "teams": "Alle Teams dieser Instanz: eines sperren, schließen oder einschränken",
+      "teamResources": "Der Plan deines Teams und was es nutzt"
     },
     "section": {
       "team": "Team",

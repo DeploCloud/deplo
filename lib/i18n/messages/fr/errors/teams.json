@@ -51,5 +51,21 @@
     "unknown": "« {capability} » n'est pas une autorisation",
     "serverChoice": "Dans l'offre de cette équipe, les serveurs sont choisis pour vous : ils ne peuvent pas être choisis ni changés ici.",
     "serverDestination": "Dans l'offre de cette équipe, les sauvegardes ne peuvent pas rester sur le disque d'un serveur. Utilisez une destination S3."
+  },
+  "quota": {
+    "outOfRange": "{field} doit être compris entre {min} et {max}",
+    "priority": "La priorité doit être basse, normale ou haute.",
+    "upgradeUrlInvalid": "Le lien vers un plan supérieur doit être une adresse https:// complète de 2048 caractères au maximum.",
+    "overcommitRange": "Choisissez un nombre de 1 à {max}.",
+    "field": {
+      "cpuMillis": "CPU (millièmes de cœur)",
+      "memoryMb": "Mémoire (Mo)",
+      "pids": "Processus",
+      "diskGb": "Disque (Go)",
+      "bandwidthMbit": "Bande passante (Mbit/s)",
+      "maxApps": "Apps",
+      "maxDatabases": "Bases de données",
+      "backupGb": "Espace de sauvegarde (Go)"
+    }
   }
 }

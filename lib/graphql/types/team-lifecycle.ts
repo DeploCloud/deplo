@@ -1,5 +1,6 @@
 import { builder } from "../builder";
 import { CapabilityEnum } from "./enums";
+import { TeamQuotaRef } from "./quotas";
 import {
   listInstanceTeamApps,
   listInstanceTeams,
@@ -57,6 +58,12 @@ const InstanceTeamRef = builder
         description:
           "The most any member of the team can hold, owners included; null when nothing is cut.",
         resolve: (x) => x.ceiling,
+      }),
+      quota: t.field({
+        type: TeamQuotaRef,
+        nullable: true,
+        description: "What the team was sold; null when it has no plan.",
+        resolve: (x) => x.quota,
       }),
       deleteWhenEmpty: t.exposeBoolean("deleteWhenEmpty", {
         description:

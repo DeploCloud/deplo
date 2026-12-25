@@ -223,6 +223,10 @@
     "ceilingLifted": "Removed this team's permission limit",
     "graceDaysSet": "Set the closing teams' grace period to {days, plural, one {# day} other {# days}}",
     "deleteWhenEmptySet": "Set this team to be deleted with its last App",
-    "deleteWhenEmptyCleared": "Set this team to stay after its last App"
+    "deleteWhenEmptyCleared": "Set this team to stay after its last App",
+    "quotaSet": "Set this team's resources",
+    "quotaLifted": "Removed this team's resource plan",
+    "priority": "Set priority to {priority, select, low {Low} high {High} other {Normal}}",
+    "cpuOvercommitSet": "Set CPU sharing to {ratio}×"
   }
 }

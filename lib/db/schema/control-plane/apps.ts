@@ -82,6 +82,8 @@ export const apps = pgTable(
     traefikLabelsBy: text("traefik_labels_by"),
     hostReachBy: text("host_reach_by"),
     rollbackKeep: integer("rollback_keep").notNull().default(1),
+    // low, normal or high: shown, nothing acts on it.
+    resourcePriority: text("resource_priority").notNull().default("normal"),
     resourceMemLimitMb: integer("resource_mem_limit_mb"),
     resourceMemReservationMb: integer("resource_mem_reservation_mb"),
     resourceMemSwapMb: integer("resource_mem_swap_mb"),

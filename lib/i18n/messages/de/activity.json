@@ -223,6 +223,10 @@
     "ceilingLifted": "Berechtigungslimit des Teams entfernt",
     "graceDaysSet": "Schonfrist für Teams in Schließung auf {days, plural, one {# Tag} other {# Tage}} gesetzt",
     "deleteWhenEmptySet": "Team wird mit seiner letzten App gelöscht",
-    "deleteWhenEmptyCleared": "Team bleibt nach seiner letzten App bestehen"
+    "deleteWhenEmptyCleared": "Team bleibt nach seiner letzten App bestehen",
+    "quotaSet": "Ressourcen des Teams festgelegt",
+    "quotaLifted": "Ressourcenplan des Teams entfernt",
+    "priority": "Priorität auf {priority, select, low {Niedrig} high {Hoch} other {Normal}} gesetzt",
+    "cpuOvercommitSet": "CPU-Aufteilung auf {ratio}× gesetzt"
   }
 }

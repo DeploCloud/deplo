@@ -111,5 +111,7 @@
   "noTemplatesMatch": "Três contornos de App e uma busca que não encontrou nenhuma",
   "paletteEmpty": "Uma barra de busca sobre resultados vazios",
   "noExtensions": "Uma janela do painel e espaço para uma extensão",
-  "extensionsFailed": "Uma placa de extensão com um aviso"
+  "extensionsFailed": "Uma placa de extensão com um aviso",
+  "noTeamPlan": "Um servidor ao lado de um gráfico do que ele roda",
+  "resourcesLocked": "Um gráfico de uso atrás de um cadeado"
 }

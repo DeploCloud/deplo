@@ -223,6 +223,10 @@
     "ceilingLifted": "Limite d'autorisations de l'équipe supprimée",
     "graceDaysSet": "Délai de grâce des équipes en fermeture fixé à {days, plural, one {# jour} other {# jours}}",
     "deleteWhenEmptySet": "Équipe configurée pour être supprimée avec sa dernière App",
-    "deleteWhenEmptyCleared": "Équipe configurée pour rester après sa dernière App"
+    "deleteWhenEmptyCleared": "Équipe configurée pour rester après sa dernière App",
+    "quotaSet": "Ressources de l'équipe définies",
+    "quotaLifted": "Plan de ressources de l'équipe supprimé",
+    "priority": "Priorité réglée sur {priority, select, low {Basse} high {Haute} other {Normale}}",
+    "cpuOvercommitSet": "Partage du CPU réglé sur {ratio}×"
   }
 }

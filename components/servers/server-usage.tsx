@@ -15,11 +15,13 @@ export function UsageMeter({
   label,
   value,
   percent,
+  barClassName,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: string;
   percent: number;
+  barClassName?: string;
 }) {
   return (
     <div className="space-y-1.5">
@@ -31,9 +33,10 @@ export function UsageMeter({
         <span className="tabular-nums">{value}</span>
       </div>
       <Progress
-        value={value === "-" ? 0 : Math.max(percent, 1)}
+        value={value === "-" || percent <= 0 ? 0 : Math.max(percent, 1)}
         aria-label={label}
         className="h-1.5"
+        indicatorClassName={barClassName}
       />
     </div>
   );

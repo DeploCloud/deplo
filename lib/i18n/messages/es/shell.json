@@ -104,7 +104,8 @@
       "instance": "Esta instancia: su dirección, actualizaciones, marca y migraciones",
       "extensions": "Páginas de las extensiones instaladas aquí",
       "extensionSettings": "Configuración de las extensiones que puedes configurar",
-      "teams": "Todos los equipos de esta instancia: suspende, cierra o limita uno"
+      "teams": "Todos los equipos de esta instancia: suspende, cierra o limita uno",
+      "teamResources": "El plan de tu equipo y lo que usa"
     },
     "section": {
       "team": "Equipo",

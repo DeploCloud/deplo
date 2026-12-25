@@ -104,7 +104,8 @@
       "instance": "This instance: its address, updates, branding and migrations",
       "extensions": "Pages of the extensions installed here",
       "extensionSettings": "Settings of the extensions you may configure",
-      "teams": "Every team on this instance: suspend, close or limit one"
+      "teams": "Every team on this instance: suspend, close or limit one",
+      "teamResources": "Your team's plan and what it uses"
     },
     "section": {
       "team": "Team",
