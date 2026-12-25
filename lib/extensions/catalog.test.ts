@@ -10,8 +10,10 @@ import {
   EXTENSION_ACTIONS,
   EXTENSION_ONLY_PERMISSIONS,
   INSTANCE,
+  INSTANCE_ACTIONS,
   PARAMETRIZED_PERMISSIONS,
   isExtensionAction,
+  isInstanceAction,
 } from "./catalog";
 
 const entries = Object.entries(EXTENSION_ACTIONS);
@@ -100,4 +102,30 @@ test("every storage call needs one of the extension-only storage permissions", (
     );
     assert.ok(!isExtensionAction(call), call);
   }
+});
+
+test("the instance catalog names the same actions as the SDK", () => {
+  assert.deepEqual(Object.keys(INSTANCE_ACTIONS), [...sdk.INSTANCE_ACTIONS]);
+  for (const name of sdk.INSTANCE_ACTIONS) {
+    assert.ok(isInstanceAction(name) && !isExtensionAction(name), name);
+    // A badge's instance permission is never a team Capability by another name.
+    assert.ok(
+      !(ALL_CAPABILITIES as string[]).includes(
+        INSTANCE_ACTIONS[name].permission,
+      ),
+      name,
+    );
+  }
+  assert.ok(!isInstanceAction("servers.manage"));
+  assert.ok(!isInstanceAction("toString"));
+});
+
+test("only the two App actions carry a Capability", () => {
+  const carried = Object.entries(INSTANCE_ACTIONS).flatMap(([name, a]) =>
+    "capability" in a ? [[name, a.capability]] : [],
+  );
+  assert.deepEqual(carried, [
+    ["apps.provision_template", "create_apps"],
+    ["apps.move_server", "configure_apps"],
+  ]);
 });

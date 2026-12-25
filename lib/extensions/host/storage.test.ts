@@ -355,3 +355,56 @@ test("over its quota, every write answers CONFLICT while reads and deletes still
     Array(3).fill("over the storage quota"),
   );
 });
+
+const ids = async (run: Run, where: unknown) =>
+  (
+    (await value(run, "storage.select", {
+      table: "item",
+      columns: ["id"],
+      where,
+      orderBy: [{ column: "id" }],
+    })) as { id: string }[]
+  ).map((r) => r.id);
+
+test("like finds a row in another case, and treats an escaped percent as text", async () => {
+  const run = await cron();
+  await value(run, "storage.insert", {
+    table: "item",
+    rows: [
+      { id: "a", note: "Anna Rossi" },
+      { id: "b", note: "100% cotton" },
+      { id: "c", note: "100 shirts" },
+      { id: "d" },
+    ],
+  });
+  assert.deepEqual(await ids(run, { note: { like: "%rOSSI" } }), ["a"]);
+  assert.deepEqual(await ids(run, { note: { like: "100_%" } }), ["b", "c"]);
+  assert.deepEqual(await ids(run, { note: { like: "100\\%%" } }), ["b"]);
+  assert.deepEqual(
+    await ids(run, { note: { like: "'; drop table item; --" } }),
+    [],
+  );
+  assert.deepEqual(
+    await ids(run, { note: { like: "100%" }, id: { ne: "b" } }),
+    ["c"],
+  );
+});
+
+test("like on a column that is not text is refused, whatever the call", async () => {
+  const run = await cron();
+  const where = { n: { like: "1%" } };
+  for (const [action, input] of [
+    ["storage.select", { table: "item", where }],
+    ["storage.update", { table: "item", where, set: { note: "x" } }],
+    ["storage.delete", { table: "item", where }],
+  ] as const) {
+    const r = await call(run, action, input);
+    assert.ok(!r.ok);
+    assert.deepEqual(
+      [r.code, r.message],
+      ["BAD_INPUT", 'Column "n" of "item" is not text.'],
+    );
+  }
+  // Compared as anything else, a number column still answers.
+  assert.deepEqual(await ids(run, { n: 1 }), []);
+});

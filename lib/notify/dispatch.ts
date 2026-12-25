@@ -125,12 +125,17 @@ export async function dispatchServerAlertNow(
     await sendToTeam({ ...alert, teamId });
 }
 
+type InstanceAlert = Omit<Alert, "teamId"> & {
+  // The server it is about, if any: only the extensions that subscribe read it.
+  serverId?: string;
+};
+
 export async function dispatchToTeams(
   teamIds: string[],
-  alert: Omit<Alert, "teamId">,
+  { serverId, ...alert }: InstanceAlert,
 ): Promise<void> {
   if (repeated(alert)) return;
-  tellExtensions(alert.key, {});
+  tellExtensions(alert.key, { serverId });
   try {
     for (const teamId of teamIds) await sendToTeam({ ...alert, teamId });
   } catch (e) {
@@ -148,7 +153,7 @@ export function dispatchStaffAlert(alert: Omit<Alert, "teamId">): void {
 }
 
 /** An alert about the instance itself: every team's channels decide, only the staff's in hosting. */
-export function dispatchInstanceAlert(alert: Omit<Alert, "teamId">): void {
+export function dispatchInstanceAlert(alert: InstanceAlert): void {
   track(
     teamsForInstanceAlerts()
       .then((teamIds) => dispatchToTeams(teamIds, alert))

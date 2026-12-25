@@ -1,7 +1,13 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, utimesSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -309,18 +315,26 @@ test("a staged id that is not one Deplo wrote is refused", async () => {
 test("an upload with a profile is refused, signed or not", async () => {
   const { privateKey } = generateKeyPairSync("ed25519");
   const profile = { slug: "hosting", name: "Hosting", profile: "hosting" };
-  for (const zip of [
-    zipDepx({
-      "manifest.json": JSON.stringify({ ...UPTIME, ...profile }),
-      "worker/index.mjs": "export default {};\n",
-    }),
-    signedDepx(privateKey, profile),
-  ]) {
+  for (const zip of [packDepx(profile), signedDepx(privateKey, profile)]) {
     const res = await upload(zip);
     assert.equal(res.status, 422);
-    assert.equal((await res.json()).check, "manifest");
+    const { check, message } = await res.json();
+    assert.equal(check, "manifest");
+    assert.match(message, /^Hosting is made for hosting providers/);
   }
   assert.deepEqual(stagedDirs(), []);
+  // Nor from a file put in the staged folder by hand: the install checks again.
+  const { stagedId } = await staged();
+  writeFileSync(
+    join(dataDir, "extensions/staged", stagedId, "package.depx"),
+    signedDepx(privateKey, profile),
+  );
+  await assert.rejects(
+    asAdmin(() => installExtension(stagedId)),
+    (e: unknown) =>
+      e instanceof UserError && e.key === "instance.extensions.profileOnly",
+  );
+  assert.deepEqual(await asAdmin(() => listInstallations()), []);
 });
 
 test("an upload is recorded as one, with no signer, even when it is signed", async () => {

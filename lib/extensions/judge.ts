@@ -403,7 +403,8 @@ async function destinationOf(
     url,
     Object.fromEntries([...set].map(([name, s]) => [name, s.value])),
   );
-  if (!found) return null;
+  // No origin is approved yet, so none of them is ever the way out.
+  if (!found || "approved" in found) return null;
   return "host" in found
     ? { permission: `net.fetch: ${found.host}`, privateToo: false }
     : {

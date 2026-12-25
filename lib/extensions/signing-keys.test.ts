@@ -2,6 +2,8 @@ import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 
+import { checkPackage } from "@deplocloud/sdk/package";
+
 import { packDepx, signedDepx, zipDepx, UPTIME } from "./depx-test-helpers";
 import {
   __setSigningForTest,
@@ -45,13 +47,12 @@ test("an unsigned profile package is an error", () => {
 test("a file changed after signing is an error", () => {
   __setSigningForTest({ productionKey: production.pem });
   const whole = signedDepx(production.privateKey);
-  const signature = whole.subarray(
-    whole.indexOf("signature.sig") + "signature.sig".length,
-  );
+  const first = checkPackage(whole, { deploVersion: null });
+  assert.ok(first.ok);
   const swapped = zipDepx({
     "manifest.json": JSON.stringify({ ...UPTIME, version: "9.0.0" }),
     "worker/index.mjs": "export default {};\n",
-    "signature.sig": signature.subarray(0, 64),
+    "signature.sig": first.contents.get("signature.sig")!,
   });
   assert.match(signer(swapped), /^error: .*signature/);
 });

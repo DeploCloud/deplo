@@ -1,3 +1,5 @@
+import type { InstanceAction } from "@deplocloud/sdk/manifest";
+
 import type { Capability } from "../types/identity";
 
 // Where a permission reaches: one resource, the whole team, or the whole instance (ADR-0053).
@@ -82,12 +84,72 @@ export const EXTENSION_ACTIONS = {
 
 export type ExtensionAction = keyof typeof EXTENSION_ACTIONS;
 
+// What a badge may do on the whole instance for one action; nobody's role or token ever holds one.
+export type InstancePermission =
+  | "view_users"
+  | "manage_users"
+  | "manage_services"
+  | "manage_team_limits"
+  | "view_servers"
+  | "manage_servers"
+  | "manage_ip_pool"
+  | "view_abuse_logs"
+  | "send_email"
+  | "manage_integrations"
+  | "manage_instance_settings";
+
+const instance = (permission: InstancePermission, capability?: Capability) =>
+  capability ? { permission, capability } : { permission };
+
+/** The actions of the hosting profile's extension; `capability` rides along in the target team only (ADR-0053). */
+export const INSTANCE_ACTIONS: Record<
+  InstanceAction,
+  { permission: InstancePermission; capability?: Capability }
+> = {
+  "users.provision": instance("manage_users"),
+  "users.read": instance("view_users"),
+  "users.update": instance("manage_users"),
+  "users.activation_link": instance("manage_users"),
+  "users.login_link": instance("manage_users"),
+  "users.export": instance("manage_users"),
+  "teams.provision": instance("manage_services"),
+  "teams.rename": instance("manage_services"),
+  "teams.suspend": instance("manage_services"),
+  "teams.reactivate": instance("manage_services"),
+  "teams.close": instance("manage_services"),
+  "teams.cancel_close": instance("manage_services"),
+  "teams.ceiling": instance("manage_team_limits"),
+  "teams.quota": instance("manage_team_limits"),
+  "teams.smtp": instance("manage_team_limits"),
+  "apps.provision_template": instance("manage_services", "create_apps"),
+  "apps.suspend": instance("manage_services"),
+  "apps.reactivate": instance("manage_services"),
+  "apps.close": instance("manage_services"),
+  "apps.cancel_close": instance("manage_services"),
+  "apps.move_server": instance("manage_services", "configure_apps"),
+  "ip.pool.read": instance("manage_ip_pool"),
+  "ip.pool.set": instance("manage_ip_pool"),
+  "ip.assign": instance("manage_ip_pool"),
+  "ip.release": instance("manage_ip_pool"),
+  "ip.history": instance("manage_ip_pool"),
+  "instance.teams.read": instance("view_users"),
+  "servers.capacity": instance("view_servers"),
+  "usage.read": instance("view_users"),
+  "templates.read": instance("view_servers"),
+  "abuse.search": instance("view_abuse_logs"),
+  "email.send": instance("send_email"),
+  "destinations.approve": instance("manage_integrations"),
+  "hosting.settings.write": instance("manage_instance_settings"),
+  "servers.accept": instance("manage_servers"),
+};
+
 /** Permissions that touch no Deplo resource: the Judge checks them against the manifest alone. */
 export const EXTENSION_ONLY_PERMISSIONS = [
   "storage.read",
   "storage.write",
   "cron",
   "ui.toast",
+  "net.fetch.approved",
 ] as const;
 
 /** The same, with a parameter after a colon: `net.fetch: hooks.slack.com`. */
@@ -100,4 +162,8 @@ export const PARAMETRIZED_PERMISSIONS = [
 
 export function isExtensionAction(name: string): name is ExtensionAction {
   return Object.hasOwn(EXTENSION_ACTIONS, name);
+}
+
+export function isInstanceAction(name: string): name is InstanceAction {
+  return Object.hasOwn(INSTANCE_ACTIONS, name);
 }

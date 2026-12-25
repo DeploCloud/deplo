@@ -16,6 +16,7 @@ import { TEAM_A, TEAM_B } from "../data/identity-test-helpers";
 import {
   __settleAlertsForTest,
   dispatchAlertNow,
+  dispatchInstanceAlert,
   dispatchServerAlertNow,
   dispatchToTeams,
 } from "../notify/dispatch";
@@ -33,11 +34,14 @@ const depx = packDepx(
       "events.subscribe: deployment.failed",
       "events.subscribe: server.offline",
       "events.subscribe: login.failed",
+      "events.subscribe: team.usage_high",
+      "events.subscribe: server.ip_ports_not_moved",
     ],
   },
   `const keep = (p) => { console.log("got " + JSON.stringify(p)); };
 export const events = {
   "deployment.failed": keep, "server.offline": keep, "login.failed": keep,
+  "team.usage_high": keep, "server.ip_ports_not_moved": keep,
 };`,
 );
 const copy = { title: "Title for people", body: "Body for people", text: {} };
@@ -154,4 +158,32 @@ test("a removed extension hears nothing", async () => {
     key: "deployment_failed",
   } as never);
   assert.deepEqual(await payloads(), []);
+});
+
+test("team_usage_high reaches a subscribed extension with its team", async () => {
+  await dispatchAlertNow({
+    ...copy,
+    teamId: TEAM_B,
+    key: "team_usage_high",
+  } as never);
+  const [p, ...rest] = await payloads();
+  assert.equal(rest.length, 0);
+  assert.deepEqual(
+    [p.event, p.teamId, p.serverId],
+    ["team.usage_high", TEAM_B, null],
+  );
+});
+
+test("ip_ports_not_moved reaches a subscribed extension with its server", async () => {
+  dispatchInstanceAlert({
+    ...copy,
+    key: "ip_ports_not_moved",
+    serverId: "srv_1",
+  } as never);
+  const [p, ...rest] = await payloads();
+  assert.equal(rest.length, 0);
+  assert.deepEqual(
+    [p.event, p.teamId, p.serverId],
+    ["server.ip_ports_not_moved", null, "srv_1"],
+  );
 });

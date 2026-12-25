@@ -73,7 +73,8 @@ const PARAM_EXAMPLES: Record<
 };
 const ACTIONS = Object.keys(EXTENSION_ACTIONS) as ExtensionAction[];
 const EXTRAS = [
-  ...EXTENSION_ONLY_PERMISSIONS,
+  // Only a manifest with a profile declares it, and those are never uploaded.
+  ...EXTENSION_ONLY_PERMISSIONS.filter((p) => p !== "net.fetch.approved"),
   ...PARAMETRIZED_PERMISSIONS.map((p) => `${p}: ${PARAM_EXAMPLES[p]}`),
 ];
 // Every storage call the debug example 0.2.0 makes, judged by the permission it needs.

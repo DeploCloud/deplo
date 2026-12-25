@@ -69,6 +69,13 @@ function namesIn(
   }
 }
 
+const likeColumns = (where: Where = {}) =>
+  Object.entries(where).flatMap(([c, cond]) =>
+    cond !== null && typeof cond === "object" && cond.like !== undefined
+      ? [c]
+      : [],
+  );
+
 /** Bytes the extension's tables take, indexes included. */
 export async function storageBytes(schema: string): Promise<number> {
   const [row] = resultRows<{ bytes: string }>(
@@ -97,12 +104,12 @@ export async function storageRefusal(
   const schema = storageSchema(row.slug);
   const names = namesIn(call, input);
   if (names) {
-    const declared = new Set(
-      resultRows<{ c: string }>(
+    const declared = new Map(
+      resultRows<{ c: string; type: string }>(
         await getDb().execute(sql`
-          select column_name::text as c from information_schema.columns
+          select column_name::text as c, data_type::text as type from information_schema.columns
           where table_schema = ${schema} and table_name = ${names.table} and table_name <> 'kv'`),
-      ).map((r) => r.c),
+      ).map((r) => [r.c, r.type]),
     );
     if (declared.size === 0)
       return {
@@ -116,6 +123,15 @@ export async function storageRefusal(
         code: "BAD_INPUT",
         reason: "not a declared column",
         message: `No column "${unknown}" in table "${names.table}".`,
+      };
+    const notText = likeColumns(input.where as Where | undefined).find(
+      (c) => declared.get(c) !== "text",
+    );
+    if (notText)
+      return {
+        code: "BAD_INPUT",
+        reason: "like on a column that is not text",
+        message: `Column "${notText}" of "${names.table}" is not text.`,
       };
   }
   if (STORAGE_CALLS[call] === "storage.write" && call !== "storage.delete") {
@@ -131,7 +147,15 @@ export async function storageRefusal(
   return null;
 }
 
-const OPS = { eq: "=", ne: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=" };
+const OPS = {
+  eq: "=",
+  ne: "<>",
+  lt: "<",
+  lte: "<=",
+  gt: ">",
+  gte: ">=",
+  like: "ilike",
+};
 
 // Every condition must hold; a bare value is eq, and eq or ne null is IS [NOT] NULL.
 function whereSql(where: Where | undefined): SQL {

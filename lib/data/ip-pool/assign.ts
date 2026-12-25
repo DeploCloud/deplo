@@ -644,6 +644,7 @@ export async function alertPortsNotMoved(
   const server = await getServerById(row.serverId);
   dispatchInstanceAlert({
     key: "ip_ports_not_moved",
+    serverId: row.serverId,
     dedupe: { id: row.id, state: "left" },
     ...localized((t) => ({
       title: t("servers.portsNotMoved.title", { address: row.address }),

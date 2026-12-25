@@ -470,3 +470,27 @@ test("only a click runs for a person", async () => {
     /Only a click/,
   );
 });
+
+test("an instance action is still refused", async () => {
+  await db
+    .update(extensionInstallations)
+    .set({
+      manifest: {
+        ...manifest,
+        profile: "hosting",
+        permissions: ["teams.suspend"],
+      },
+      origin: "profile",
+      signedBy: "production",
+    })
+    .where(eq(extensionInstallations.id, INSTALL));
+  await assert.rejects(
+    judge(await alone(), { action: "teams.suspend", teamId: TEAM_A }),
+    forbidden,
+  );
+  const [row] = await decisions();
+  assert.deepEqual(
+    [row.decision, row.reason],
+    ["deny", "not an extension permission"],
+  );
+});
