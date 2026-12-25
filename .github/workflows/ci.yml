@@ -62,15 +62,17 @@ jobs:
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
   test:
-    name: Tests
+    name: Tests (${{ matrix.shard }})
     needs: tested
     if: github.event_name != 'schedule' && needs.tested.outputs.skip != 'true'
     runs-on: ubuntu-latest
-    # The suite runs in-process against pglite and takes ~15 minutes on a decent
-    # box; a hosted runner is slower. The cap is a runaway guard, not a target,
-    # so it is set well clear of the real number rather than close to it - a
-    # timeout that trips is a red build that says nothing about the code.
-    timeout-minutes: 45
+    # A runaway guard, not a target: a shard takes about a minute.
+    timeout-minutes: 20
+    strategy:
+      # One red shard must not hide what the others found.
+      fail-fast: false
+      matrix:
+        shard: ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -88,7 +90,7 @@ jobs:
         # no Postgres service container here on purpose.
         env:
           DEPLO_SECRET: ci-test-secret-not-used-for-anything-real
-        run: bun run test
+        run: bun run test --shard=${{ matrix.shard }}
 
   audit:
     name: Dependency audit

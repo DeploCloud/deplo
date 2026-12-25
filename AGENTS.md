@@ -210,7 +210,7 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   journal), `db:migrate` (prod). Migrations **auto-apply at boot** via the `instrumentation.ts`
   hook (`lib/db/migrate.ts` → Drizzle migrator, idempotent, re-throws on failure); `db:migrate`
   stays available to apply them out-of-band.
-- **CI is `.github/workflows/ci.yml`** - tests, `tsc --noEmit` and `bun audit
+- **CI is `.github/workflows/ci.yml`** - tests (split over runners with `bun run test --shard=1/6`), `tsc --noEmit` and `bun audit
 --audit-level=high` on every push to any branch and every PR, plus a weekly audit run so a
   newly-published advisory turns the repo red on its own. **Lint is `lint.yml`**, never skipped:
   a commit green on it and on `ci.yml` is one developer mode offers as an update. The tests job must keep `DEPLO_DATABASE_URL` **unset** (the
