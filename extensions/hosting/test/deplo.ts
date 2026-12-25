@@ -26,6 +26,14 @@ interface Suspendable {
   closesAt: string | null;
   pendingStops: string[];
 }
+const NOT_MEASURED: AppUsage = {
+  cpuMillis: null,
+  memoryBytes: null,
+  diskBytes: null,
+  trafficInBytes: null,
+  trafficOutBytes: null,
+  sampledAt: null,
+};
 const running = (): Suspendable => ({
   suspendedAt: null,
   suspendedReason: null,
@@ -112,7 +120,7 @@ export class Deplo {
   >();
   /** Who Deplo itself sent an activation link to. */
   readonly activationEmails: string[] = [];
-  /** What usage.read says of a team or of an App, by its id; none is not measured. */
+  /** What usage.read says of a team or of an App, by its id; none, or a null, is not measured. */
   readonly usage = new Map<string, NonNullable<TeamUsage["usage"]>>();
   readonly appUsage = new Map<string, AppUsage>();
   readonly backupBytes = new Map<string, number>();
@@ -612,30 +620,24 @@ export class Deplo {
       const last = month === "previous";
       if (appId && this.app(appId).teamId !== teamId)
         throw new DeploError("NOT_FOUND", "No such app.");
-      const app = appId ? (this.appUsage.get(appId) ?? null) : undefined;
+      // The previous month keeps only the traffic.
+      const kept = last
+        ? {
+            cpuMillis: null,
+            memoryBytes: null,
+            diskBytes: null,
+            sampledAt: null,
+          }
+        : {};
       return {
         quota: team.quota,
-        usage:
-          usage && last
-            ? {
-                ...usage,
-                cpuMillis: null,
-                memoryBytes: null,
-                diskBytes: null,
-                sampledAt: null,
-              }
-            : usage,
+        usage: usage && { ...usage, ...kept },
         backupBytes: last ? null : (this.backupBytes.get(teamId) ?? 0),
         appCount: this.appsOf(teamId).length,
         databaseCount: 0,
-        ...(app === undefined
-          ? {}
-          : {
-              app:
-                app && last
-                  ? { ...app, diskBytes: null, sampledAt: null }
-                  : app,
-            }),
+        ...(appId && {
+          app: { ...(this.appUsage.get(appId) ?? NOT_MEASURED), ...kept },
+        }),
       };
     },
     "templates.read": ({ templateSlug }) =>
