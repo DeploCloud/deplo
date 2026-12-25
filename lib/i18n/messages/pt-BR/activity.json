@@ -217,6 +217,8 @@
     "closingCancelled": "Encerramento da equipe cancelado; ela continua suspensa",
     "ceilingSet": "Equipe limitada a {count, plural, one {# permissão} other {# permissões}}",
     "ceilingLifted": "Limite de permissões da equipe removido",
-    "graceDaysSet": "Período de carência das equipes em encerramento definido para {days, plural, one {# dia} other {# dias}}"
+    "graceDaysSet": "Período de carência das equipes em encerramento definido para {days, plural, one {# dia} other {# dias}}",
+    "deleteWhenEmptySet": "Equipe configurada para ser excluída com sua última App",
+    "deleteWhenEmptyCleared": "Equipe configurada para continuar após sua última App"
   }
 }

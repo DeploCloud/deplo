@@ -41,7 +41,6 @@ import {
 import {
   checkedPayUrl,
   lifecycleLock,
-  releaseTeamSuspension,
   teamState,
   type SuspensionOptions,
 } from "./suspension";
@@ -57,7 +56,6 @@ export async function appState(appId: string) {
       before: appsTable.statusBeforeDeploy,
       suspendedAt: appsTable.suspendedAt,
       terminateAfter: appsTable.terminateAfter,
-      deletingAt: appsTable.deletingAt,
     })
     .from(appsTable)
     .where(eq(appsTable.id, appId))
@@ -310,14 +308,28 @@ export async function cancelScheduledAppClosure(
   appId: string,
   opts: { actor: string },
 ): Promise<void> {
-  await underAppLock(appId, async () => {
+  const teamId = await underAppLock(appId, async () => {
     const app = await appState(appId);
-    if (!app.terminateAfter) return;
-    if (app.deletingAt) throw userError("apps.beingDeleted");
-    await getDb()
-      .update(appsTable)
-      .set({ terminateAfter: null })
-      .where(eq(appsTable.id, appId));
+    if (!app.terminateAfter) return null;
+    // A purge claimed on another process lands between any two reads, so only the row lock settles it.
+    const kept = await getDb().transaction(async (tx) => {
+      const [row] = await tx
+        .select({
+          at: appsTable.terminateAfter,
+          deletingAt: appsTable.deletingAt,
+        })
+        .from(appsTable)
+        .where(eq(appsTable.id, appId))
+        .for("update");
+      if (!row?.at) return false;
+      if (row.deletingAt) throw userError("apps.beingDeleted");
+      await tx
+        .update(appsTable)
+        .set({ terminateAfter: null })
+        .where(eq(appsTable.id, appId));
+      return true;
+    });
+    if (!kept) return null;
     await recordActivity(
       "instance",
       activityText("apps.closingCancelled", { app: app.name }),
@@ -325,18 +337,16 @@ export async function cancelScheduledAppClosure(
       appId,
       app.teamId,
     );
+    return app.teamId;
   });
-  // The team closed with this App (above) comes back with it; the App itself stays suspended.
-  const { teamId } = await appState(appId);
+  if (!teamId) return;
+  // The team closed with this App (above) stays, suspended like any cancelled closure (operator, 2026-12-25).
   const [team] = await getDb()
     .select({ on: teamsTable.deleteWhenEmpty, at: teamsTable.terminateAfter })
     .from(teamsTable)
     .where(eq(teamsTable.id, teamId))
     .limit(1);
-  if (team?.on && team.at) {
-    await cancelScheduledClosure(teamId, opts);
-    await releaseTeamSuspension(teamId, opts);
-  }
+  if (team?.on && team.at) await cancelScheduledClosure(teamId, opts);
 }
 
 /** The lifecycle sweep: delete every App whose grace period is over, the way deleteApp does. */
@@ -349,19 +359,17 @@ export async function runDueAppClosures(now = new Date()): Promise<number> {
       and(
         isNotNull(appsTable.terminateAfter),
         lte(appsTable.terminateAfter, now.toISOString()),
-        isNull(appsTable.deletingAt),
       ),
     );
   let closed = 0;
   for (const { id } of due) {
-    // Re-read under the lock: a closure cancelled since the list keeps its App.
-    const project = await underAppLock(id, async () => {
-      const at = (await appState(id)).terminateAfter;
-      return at && new Date(at) <= now ? beginAppPurge(id) : null;
-    }).catch((e) => {
-      console.warn(`[deplo] closing App ${id} did not start:`, e);
-      return null;
-    });
+    // The claim re-reads under the row lock: a closure cancelled since the list keeps its App.
+    const project = await underAppLock(id, () => beginAppPurge(id, now)).catch(
+      (e) => {
+        console.warn(`[deplo] closing App ${id} did not start:`, e);
+        return null;
+      },
+    );
     if (!project) continue;
     await destroyApp(project, "Deplo");
     closed++;

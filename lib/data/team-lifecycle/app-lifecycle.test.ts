@@ -8,7 +8,10 @@ import { graphql } from "graphql";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { appPreviews } from "../../db/schema/control-plane/deployments";
+import {
+  appPreviews,
+  pendingTeardowns,
+} from "../../db/schema/control-plane/deployments";
 import { backupRuns } from "../../db/schema/control-plane/backups";
 import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { memberships } from "../../db/schema/control-plane/access-control";
@@ -51,6 +54,8 @@ import { createApp } from "../apps/create";
 import { deleteApp } from "../apps/delete";
 import { startApp } from "../apps/lifecycle";
 import { listDeployments } from "../deployments/deployment-queries";
+import { restoreBackup } from "../backups/restore";
+import { prepareUploadRestore } from "../backups/upload-restore";
 import {
   seedIdentity,
   TEAM_A,
@@ -79,7 +84,7 @@ import {
   suspendApp,
   suspendedAppPayUrl,
 } from "./app-suspension";
-import { setTeamDeleteWhenEmpty } from "./empty-team";
+import { deleteTeamIfEmpty, setTeamDeleteWhenEmpty } from "./empty-team";
 import { listInstanceTeamApps, listInstanceTeams } from "./list";
 import { __resetSuspendedPageForTest } from "./suspended-page";
 import { retryPendingStops, runLifecycleSweep } from "./sweep";
@@ -226,6 +231,32 @@ const people = async () =>
   (await db.select({ id: usersTable.id }).from(usersTable))
     .map((u) => u.id)
     .sort();
+// Runs `meanwhile` just before the first transaction: past every read before it, ahead of the locked one.
+async function racing<T>(
+  meanwhile: (db: TestDb) => Promise<unknown>,
+  fn: () => Promise<T>,
+): Promise<{ result: T; raced: boolean }> {
+  let raced = false;
+  __setTestDb(
+    new Proxy(db, {
+      get(target, key, receiver) {
+        if (key !== "transaction") return Reflect.get(target, key, receiver);
+        return async (...args: Parameters<TestDb["transaction"]>) => {
+          if (!raced) {
+            raced = true;
+            await meanwhile(target);
+          }
+          return target.transaction(...args);
+        };
+      },
+    }),
+  );
+  try {
+    return { result: await fn(), raced };
+  } finally {
+    __setTestDb(db);
+  }
+}
 const instanceActivity = async () =>
   (
     await db
@@ -397,6 +428,25 @@ describe("suspending one App (DEP-279)", () => {
     assert.deepEqual(
       res.errors?.map((e) => e.message),
       [APP_SUSPENDED],
+    );
+  });
+
+  test("a restore into it is refused, from a run or an upload", async () => {
+    await staff(() => suspendApp("prj_web"));
+    await assert.rejects(
+      as(USER_1, () => restoreBackup("r_web")),
+      refusal("apps.suspended.readOnly"),
+    );
+    await assert.rejects(
+      as(USER_1, () =>
+        prepareUploadRestore({
+          kind: "app",
+          targetId: "prj_web",
+          recoveryKey: "key",
+          body: new ReadableStream(),
+        }),
+      ),
+      refusal("apps.suspended.readOnly"),
     );
   });
 });
@@ -625,6 +675,60 @@ describe("closing one App (DEP-279)", () => {
     await staff(() => reactivateApp("prj_web"));
   });
 
+  test("a cancel landing after the sweep's list is caught by the row lock", async () => {
+    await staff(() => closeApp("prj_web"));
+    const { result, raced } = await racing(
+      (target) =>
+        target
+          .update(appsTable)
+          .set({ terminateAfter: null })
+          .where(eq(appsTable.id, "prj_web")),
+      () => runDueAppClosures(later(30)),
+    );
+    assert.ok(raced, "the list let it through");
+    assert.equal(result, 0);
+    assert.ok((await appIds()).includes("prj_web"));
+    assert.deepEqual(deleted, [], "no backup removed");
+    assert.equal((await db.select().from(backupRuns)).length, 1);
+  });
+
+  test("a keep landing after the sweep claimed the App is refused", async () => {
+    await staff(() => closeApp("prj_web"));
+    const { result } = await racing(
+      (target) =>
+        target
+          .update(appsTable)
+          .set({ deletingAt: nowIso() })
+          .where(eq(appsTable.id, "prj_web")),
+      () =>
+        staff(() => cancelAppClosure("prj_web")).then(
+          () => null,
+          (e: unknown) => e,
+        ),
+    );
+    assert.ok(result && refusal("apps.beingDeleted")(result), "refused");
+    const [row] = await db
+      .select({ at: appsTable.terminateAfter })
+      .from(appsTable)
+      .where(eq(appsTable.id, "prj_web"));
+    assert.ok(row.at, "still closing");
+  });
+
+  test("a backup that cannot be deleted keeps the App claimed until the next sweep", async () => {
+    await staff(() => closeApp("prj_web"));
+    offline = true;
+    assert.equal(await runDueAppClosures(later(30)), 0);
+    offline = false;
+    assert.ok((await appIds()).includes("prj_web"));
+    await assert.rejects(
+      staff(() => cancelAppClosure("prj_web")),
+      refusal("apps.beingDeleted"),
+    );
+    assert.equal(await runDueAppClosures(later(30)), 1);
+    assert.deepEqual(await appIds(), ["prj_other"]);
+    assert.deepEqual(deleted, ["deplo/team_a/app/t/r_web.gz"]);
+  });
+
   test("the lifecycle sweep lands it, and does nothing while this Deplo is frozen", async () => {
     await staff(() => closeApp("prj_web"));
     const now = nowIso();
@@ -662,6 +766,11 @@ describe("a team made for its Apps alone (DEP-279)", () => {
       (t) => t.id === TEAM_A,
     )!;
     assert.equal(team.deleteWhenEmpty, true);
+    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, false));
+    assert.deepEqual(await instanceActivity(), [
+      "teams.deleteWhenEmptySet",
+      "teams.deleteWhenEmptyCleared",
+    ]);
   });
 
   test("closing the last App deletes a delete_when_empty team and its teamless users", async () => {
@@ -710,7 +819,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
     assert.deepEqual(await people(), [ALSO_B, ONLY_HERE, STAFF, USER_1].sort());
   });
 
-  test("closes with its last App, so its people see nothing; keeping the App brings it back", async () => {
+  test("closes with its last App, so its people see nothing; keeping the App keeps it, suspended", async () => {
     await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
     const visible = async () =>
       (await teamsForUser(USER_1)).map((t) => t.id).includes(TEAM_A);
@@ -724,7 +833,53 @@ describe("a team made for its Apps alone (DEP-279)", () => {
       .select({ at: teamsTable.terminateAfter, s: teamsTable.suspendedAt })
       .from(teamsTable)
       .where(eq(teamsTable.id, TEAM_A));
-    assert.deepEqual(team, { at: null, s: null });
+    assert.equal(team.at, null);
+    assert.ok(team.s, "reactivating it is staff's call");
+  });
+
+  test("keeping the last App leaves a team suspended by hand as it was (operator, 2026-12-25)", async () => {
+    await db.delete(appsTable).where(eq(appsTable.id, "prj_other"));
+    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await staff(() =>
+      suspendTeam(TEAM_A, "unpaid", "https://pay.example.com/a"),
+    );
+    const before = async () =>
+      (
+        await db
+          .select({
+            s: teamsTable.suspendedAt,
+            reason: teamsTable.suspendedReason,
+            pay: teamsTable.suspendedPayUrl,
+            at: teamsTable.terminateAfter,
+          })
+          .from(teamsTable)
+          .where(eq(teamsTable.id, TEAM_A))
+      )[0];
+    const suspended = await before();
+    await staff(() => closeApp("prj_web"));
+    assert.ok((await before()).at, "the team closes with its last App");
+    calls.splice(0);
+    await staff(() => cancelAppClosure("prj_web"));
+    assert.deepEqual(await before(), { ...suspended, at: null });
+    assert.deepEqual(calls, [], "nothing restarts");
+    await assert.rejects(
+      as(USER_1, () => requireAppCapability("prj_web", "deploy_apps")),
+      refusal("teams.suspended.readOnly"),
+    );
+  });
+
+  test("an App created while the empty team goes keeps the team, caught by the row lock", async () => {
+    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await db.delete(appsTable).where(eq(appsTable.teamId, TEAM_A));
+    const { result, raced } = await racing(
+      (target) => seedApp(target, { id: "prj_new", slug: "new" }),
+      () => deleteTeamIfEmpty(TEAM_A),
+    );
+    assert.ok(raced, "the first read let it through");
+    assert.equal(result, false);
+    assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
+    assert.deepEqual(await appIds(), ["prj_new"]);
+    assert.equal(await db.$count(pendingTeardowns), 0, "nothing torn down");
   });
 
   test("goes with its last App however it is deleted", async () => {

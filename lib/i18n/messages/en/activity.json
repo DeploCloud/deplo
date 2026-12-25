@@ -217,6 +217,8 @@
     "closingCancelled": "Cancelled this team's closure; it stays suspended",
     "ceilingSet": "Limited this team to {count, plural, one {# permission} other {# permissions}}",
     "ceilingLifted": "Removed this team's permission limit",
-    "graceDaysSet": "Set the closing teams' grace period to {days, plural, one {# day} other {# days}}"
+    "graceDaysSet": "Set the closing teams' grace period to {days, plural, one {# day} other {# days}}",
+    "deleteWhenEmptySet": "Set this team to be deleted with its last App",
+    "deleteWhenEmptyCleared": "Set this team to stay after its last App"
   }
 }

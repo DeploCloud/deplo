@@ -321,10 +321,12 @@ export async function deleteTeam(teamId: string): Promise<void> {
 /**
  * Deletes a team and everything it holds, the stacks torn down behind it. Ungated: every caller holds its own gate.
  * `closingBy`: only a closure due by then, read again in the delete's own transaction.
+ * `onlyIf`: asked again under the row lock, where no App can join the team any more.
  */
 export async function purgeTeam(
   teamId: string,
   closingBy?: Date,
+  onlyIf?: (q: ReturnType<typeof getDb> | DbTx) => Promise<boolean>,
 ): Promise<boolean> {
   const db = getDb();
   // A cancel on another process lands between any two reads, so only the row lock settles it.
@@ -346,7 +348,7 @@ export async function purgeTeam(
     `team-purge:${teamId}`,
     async (): Promise<TeardownPlan | null> => {
       const [alive] = await stillThere(db);
-      if (!alive) return null;
+      if (!alive || (onlyIf && !(await onlyIf(db)))) return null;
       suspended = alive.suspendedAt !== null;
       const services = await loadAppsByTeam(teamId);
       const previewStacks = (
@@ -389,7 +391,7 @@ export async function purgeTeam(
       // A restart after this commit still finds every stack: the queue drains them.
       const heldDns = await db.transaction(async (tx) => {
         const [due] = await stillThere(tx).for("update");
-        if (!due) return null;
+        if (!due || (onlyIf && !(await onlyIf(tx)))) return null;
         // A savepoint keeps the old best effort: a failed DNS read never blocks the delete.
         const held = await tx
           .transaction((sp) =>

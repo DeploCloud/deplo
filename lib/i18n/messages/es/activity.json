@@ -217,6 +217,8 @@
     "closingCancelled": "Cierre del equipo cancelado; sigue suspendido",
     "ceilingSet": "Equipo limitado a {count, plural, one {# permiso} other {# permisos}}",
     "ceilingLifted": "Límite de permisos del equipo eliminado",
-    "graceDaysSet": "Periodo de gracia de los equipos en cierre establecido en {days, plural, one {# día} other {# días}}"
+    "graceDaysSet": "Periodo de gracia de los equipos en cierre establecido en {days, plural, one {# día} other {# días}}",
+    "deleteWhenEmptySet": "Equipo configurado para eliminarse con su última App",
+    "deleteWhenEmptyCleared": "Equipo configurado para quedarse tras su última App"
   }
 }

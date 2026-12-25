@@ -11,8 +11,9 @@ import {
   backups as backupsTable,
 } from "../db/schema/control-plane/backups";
 import { teams as teamsTable } from "../db/schema/control-plane/identity";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
-import { seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
+import { seedApp, seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import {
   seedBackup,
   seedDatabase,
@@ -163,6 +164,21 @@ test("a suspended team's schedule waits for its reactivation", async () => {
     .where(eq(teamsTable.id, TEAM_A));
   await tick(NOW);
   assert.equal((await runsFor("bkp_suspended")).length, 0);
+});
+
+test("a suspended App's schedule waits; the team's others run", async () => {
+  await seedApp(db, { id: "prj_web", slug: "web" });
+  await seedDue("bkp_app", { targetKind: "app", appId: "prj_web" });
+  await seedDue("bkp_db");
+  await tick(NOW);
+  assert.equal((await runsFor("bkp_app")).length, 1, "it runs while active");
+  await db
+    .update(appsTable)
+    .set({ suspendedAt: NOW.toISOString() })
+    .where(eq(appsTable.id, "prj_web"));
+  await tick(new Date(NOW.getTime() + 60_000));
+  assert.equal((await runsFor("bkp_app")).length, 1);
+  assert.equal((await runsFor("bkp_db")).length, 2);
 });
 
 test("dedup: two ticks in the same minute fire a schedule only once", async () => {

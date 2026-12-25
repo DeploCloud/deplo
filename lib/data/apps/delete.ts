@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lte } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -55,12 +55,37 @@ async function beginAppDelete(
   return { project, actor: by };
 }
 
-/** Ungated, for a closure whose grace period is over: deleteApp's first half, then `destroyApp`. */
-export async function beginAppPurge(id: string): Promise<App | null> {
-  const project = await loadAppGraph(id);
-  if (!project || project.deletingAt) return null;
+/**
+ * Ungated, for a closure due by `closingBy`: claimed in its own transaction, then its backups go; `destroyApp` follows.
+ * A backup that cannot be deleted keeps the App claimed, and the next sweep tries again.
+ */
+export async function beginAppPurge(
+  id: string,
+  closingBy: Date,
+): Promise<App | null> {
+  // A cancel on another process lands between any two reads, so only the row lock settles it.
+  const claimed = await getDb().transaction(async (tx) => {
+    const [due] = await tx
+      .select({ deletingAt: appsTable.deletingAt })
+      .from(appsTable)
+      .where(
+        and(
+          eq(appsTable.id, id),
+          lte(appsTable.terminateAfter, closingBy.toISOString()),
+        ),
+      )
+      .for("update");
+    if (!due) return false;
+    if (!due.deletingAt)
+      await tx
+        .update(appsTable)
+        .set({ deletingAt: nowIso() })
+        .where(eq(appsTable.id, id));
+    return true;
+  });
+  const project = claimed ? await loadAppGraph(id) : null;
+  if (!project) return null;
   await removeTargetBackups(project.teamId, { kind: "app", targetId: id });
-  await markAppsDeleting([id]);
   return project;
 }
 
@@ -259,7 +284,10 @@ export async function resumeAppDeletes(): Promise<void> {
   const rows = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
-    .where(isNotNull(appsTable.deletingAt));
+    // A closure is the lifecycle sweep's to finish: its backups go first.
+    .where(
+      and(isNotNull(appsTable.deletingAt), isNull(appsTable.terminateAfter)),
+    );
   for (const { id } of rows) {
     const project = await loadAppGraph(id);
     if (!project) continue;

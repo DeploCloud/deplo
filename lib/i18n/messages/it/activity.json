@@ -217,6 +217,8 @@
     "closingCancelled": "Chiusura del team annullata; resta sospeso",
     "ceilingSet": "Team limitato a {count, plural, one {# permesso} other {# permessi}}",
     "ceilingLifted": "Limite di permessi del team rimosso",
-    "graceDaysSet": "Periodo di grazia dei team in chiusura impostato a {days, plural, one {# giorno} other {# giorni}}"
+    "graceDaysSet": "Periodo di grazia dei team in chiusura impostato a {days, plural, one {# giorno} other {# giorni}}",
+    "deleteWhenEmptySet": "Team impostato per essere eliminato con la sua ultima App",
+    "deleteWhenEmptyCleared": "Team impostato per restare dopo la sua ultima App"
   }
 }

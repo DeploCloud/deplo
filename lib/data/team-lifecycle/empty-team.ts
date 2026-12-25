@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, inArray, notExists, sql } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
 import {
@@ -12,6 +12,9 @@ import {
 import { requireInstanceAdmin } from "../../membership";
 import { isStaffUser } from "../../auth/staff-two-factor";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
+import { actorName } from "../../auth/current-user";
+import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { instanceOwnerUserId } from "../instance-owner";
 import { purgeTeam } from "../team-delete";
@@ -24,7 +27,17 @@ export async function setTeamDeleteWhenEmpty(
   on: boolean,
 ): Promise<boolean> {
   await requireInstanceAdmin();
-  return markTeamDeleteWhenEmpty(teamId, on);
+  await markTeamDeleteWhenEmpty(teamId, on);
+  await recordActivity(
+    "instance",
+    activityText(
+      on ? "teams.deleteWhenEmptySet" : "teams.deleteWhenEmptyCleared",
+    ),
+    await actorName(),
+    null,
+    teamId,
+  );
+  return on;
 }
 
 /** Ungated, for whoever provisions a team for its Apps alone (the hosting "app" team). */
@@ -44,27 +57,26 @@ export async function markTeamDeleteWhenEmpty(
 /** After an App delete: a team marked delete-when-empty with no App left goes, and so does whoever it leaves with no team. */
 export async function deleteTeamIfEmpty(teamId: string): Promise<boolean> {
   const db = getDb();
-  const marked = async () =>
+  const emptyAndMarked = async (q: typeof db | DbTx) =>
     (
-      await db
+      await q
         .select({ on: teamsTable.deleteWhenEmpty })
         .from(teamsTable)
         .where(eq(teamsTable.id, teamId))
         .limit(1)
-    )[0]?.on === true;
-  if (!(await marked())) return false;
+    )[0]?.on === true &&
+    (await q.$count(appsTable, eq(appsTable.teamId, teamId))) === 0;
+  if (!(await emptyAndMarked(db))) return false;
   const members = (
     await db
       .select({ userId: membershipsTable.userId })
       .from(membershipsTable)
       .where(eq(membershipsTable.teamId, teamId))
   ).map((m) => m.userId);
-  const purged = await withKeyedLock(lifecycleLock(teamId), async () => {
-    if (!(await marked())) return false;
-    if ((await db.$count(appsTable, eq(appsTable.teamId, teamId))) > 0)
-      return false;
-    return purgeTeam(teamId);
-  });
+  // An App created meanwhile is caught under purgeTeam's row lock, never deleted with the team.
+  const purged = await withKeyedLock(lifecycleLock(teamId), () =>
+    purgeTeam(teamId, undefined, emptyAndMarked),
+  );
   if (purged) await deleteUsersLeftWithoutTeam(members);
   return purged;
 }
