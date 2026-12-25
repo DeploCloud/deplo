@@ -8,6 +8,7 @@ import { NavigationHistoryTracker } from "./navigation-history";
 import { NavProgress } from "./nav-progress";
 import { ScrollToTop } from "./scroll-to-top";
 import { MobileNav } from "./mobile-nav";
+import { WarmTabs } from "./warm-tabs";
 import { GitConnectToast } from "@/components/shared/git-connect-toast";
 import { DeployActivityProvider } from "./deploy-activity";
 import { TeamPulseProvider } from "./team-pulse";
@@ -50,6 +51,7 @@ export function AppShell({
     <ExtensionPagesProvider pages={extensionPages}>
       <SidebarProvider>
         <LogsDisplayVars />
+        <WarmTabs />
         <React.Suspense fallback={null}>
           <NavProgress />
           <ScrollToTop />
