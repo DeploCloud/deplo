@@ -3013,9 +3013,9 @@ agent_is_ours() {
 # This machine's own server: its agent is replaced, never refused as a second install.
 run_agent_installer() {
   if grep -q token-stdin "$1"; then
-    printf '%s\n' "$HOST_TOKEN" | DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" bash "$1" - "$AGENT_BOOTSTRAP_URL" --quiet
+    printf '%s\n' "$HOST_TOKEN" | DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" DEPLO_NO_USERNS_REMAP="${NO_USERNS_REMAP:-0}" bash "$1" - "$AGENT_BOOTSTRAP_URL" --quiet
   else
-    DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" bash "$1" "$HOST_TOKEN" "$AGENT_BOOTSTRAP_URL" --quiet
+    DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" DEPLO_NO_USERNS_REMAP="${NO_USERNS_REMAP:-0}" bash "$1" "$HOST_TOKEN" "$AGENT_BOOTSTRAP_URL" --quiet
   fi
 }
 

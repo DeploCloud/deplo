@@ -1,13 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  readFile,
-  rm,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -193,13 +186,6 @@ test("takes the agent's firewall tables and keeps its router advert settings", a
   const dir = await mkdtemp(join(tmpdir(), "deplo-uninstall-"));
   try {
     await mkdir(join(dir, "bin"));
-    await mkdir(join(dir, "sysctl"));
-    for (const f of [
-      "60-deplo-ipv6-ra.conf",
-      "60-deplo-ipv6-ra-eth0.conf",
-      "99-other.conf",
-    ])
-      await writeFile(join(dir, "sysctl", f), "");
     await writeFile(
       join(dir, "bin", "nft"),
       `#!/bin/bash
@@ -219,8 +205,9 @@ echo "nft $*" >> ${dir}/nft.log`,
     assert.match(log, /nft delete table inet deplo_bw\n/);
     assert.match(log, /nft delete table inet deplo_hostguard\n/);
     assert.doesNotMatch(log, /delete table inet deplo_egress/);
-    // Docker keeps IPv6 forwarding on, so without these the host loses its RA-learned route.
-    assert.equal((await readdir(join(dir, "sysctl"))).length, 3);
+    // Docker keeps IPv6 forwarding on: without the router advert files the host loses its route.
+    const script = await readFile("uninstall.sh", "utf8");
+    assert.doesNotMatch(script, /sysctl\.d|60-deplo-ipv6-ra/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -236,3 +236,24 @@ test("a fresh --hosting install stops on a Docker with containers", async () => 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("the panel host's agent installer is told about --no-userns-remap", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-agent-zero-"));
+  try {
+    const say = 'echo "$DEPLO_HOSTING $DEPLO_NO_USERNS_REMAP"\n';
+    const current = join(dir, "current.sh");
+    const older = join(dir, "older.sh");
+    await writeFile(current, `# token-stdin\n${say}`);
+    await writeFile(older, say);
+    const out = await bash(
+      `set -euo pipefail; export DEPLO_HOSTING=1; NO_USERNS_REMAP=1
+       HOST_TOKEN=t AGENT_BOOTSTRAP_URL=http://127.0.0.1:3000
+       ${await shellFn("install.sh", "run_agent_installer")}
+       run_agent_installer ${current}
+       run_agent_installer ${older}`,
+    );
+    assert.equal(out, "1 1\n1 1\n");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
