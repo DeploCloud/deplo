@@ -559,6 +559,39 @@ describe("closure (DEP-279)", () => {
     assert.equal(await db.$count(pendingTeardowns), 0, "nothing torn down");
   });
 
+  test("a cancel landing after the first read is caught by the row lock", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    let cancelled = false;
+    // The cancel lands just before the delete's transaction: past the first read, before the locked one.
+    const racing = new Proxy(db, {
+      get(target, key, receiver) {
+        if (key !== "transaction") return Reflect.get(target, key, receiver);
+        return async (...args: Parameters<TestDb["transaction"]>) => {
+          if (!cancelled) {
+            cancelled = true;
+            await target
+              .update(teamsTable)
+              .set({ terminateAfter: null })
+              .where(eq(teamsTable.id, TEAM_A));
+          }
+          return target.transaction(...args);
+        };
+      },
+    });
+    __setTestDb(racing);
+    try {
+      assert.equal(
+        await purgeTeam(TEAM_A, new Date(Date.now() + 30 * DAY)),
+        false,
+      );
+    } finally {
+      __setTestDb(db);
+    }
+    assert.ok(cancelled, "the first read let it through");
+    assert.equal((await db.select().from(teamsTable)).length, 2);
+    assert.equal(await db.$count(pendingTeardowns), 0, "nothing torn down");
+  });
+
   test("changing the grace period is in the activity", async () => {
     await staff(() => setTeamClosureGraceDays(3));
     const [row] = await db
