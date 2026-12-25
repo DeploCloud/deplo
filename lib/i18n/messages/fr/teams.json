@@ -51,6 +51,7 @@
       "reasonPlaceholder": "Seule l'équipe de l'instance le voit",
       "payUrl": "Lien de paiement",
       "payUrlHint": "Facultatif. Les membres le voient dans le bandeau de suspension.",
+      "payUrlPlaceholder": "https://",
       "suspendTitle": "Suspendre {team} ?",
       "suspendDescription": "Chaque App et base de données s'arrête et les membres ne peuvent rien modifier. Données et sauvegardes restent.",
       "suspended": "Équipe suspendue",

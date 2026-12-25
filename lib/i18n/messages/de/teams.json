@@ -51,6 +51,7 @@
       "reasonPlaceholder": "Nur das Team der Instanz sieht das",
       "payUrl": "Zahlungslink",
       "payUrlHint": "Optional. Mitglieder sehen ihn im Hinweis zur Sperrung.",
+      "payUrlPlaceholder": "https://",
       "suspendTitle": "{team} sperren?",
       "suspendDescription": "Alle Apps und Datenbanken stoppen, Mitglieder können nichts ändern. Daten und Backups bleiben.",
       "suspended": "Team gesperrt",

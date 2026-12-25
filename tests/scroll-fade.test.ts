@@ -18,6 +18,7 @@ const FRAMED: Record<string, string> = {
   "components/settings/licenses-panel.tsx": "bordered tables",
   "components/settings/migrations/migration-tree/migration-tree.tsx":
     "a bordered tree",
+  "components/settings/teams/teams-panel.tsx": "bordered tables",
   "components/settings/tokens/token-created.tsx": "a bordered code row",
   "components/settings/users-panel.tsx": "a bordered table",
   "components/storage/database-connection-settings.tsx": "a bordered code row",

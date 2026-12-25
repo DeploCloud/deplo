@@ -176,7 +176,7 @@ function TeamRow({
         inputMode="url"
         value={payUrl}
         maxLength={PAY_URL_MAX}
-        placeholder="https://"
+        placeholder={t("payUrlPlaceholder")}
         onChange={(e) => setPayUrl(e.target.value)}
       />
       <p className="text-xs text-muted-foreground">{t("payUrlHint")}</p>

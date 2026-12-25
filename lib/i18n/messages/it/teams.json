@@ -51,6 +51,7 @@
       "reasonPlaceholder": "Lo vede solo lo staff",
       "payUrl": "Link per pagare",
       "payUrlHint": "Facoltativo. I membri lo vedono nell'avviso di sospensione.",
+      "payUrlPlaceholder": "https://",
       "suspendTitle": "Sospendere {team}?",
       "suspendDescription": "Ogni App e database si ferma e i membri non possono modificare nulla. Dati e backup restano.",
       "suspended": "Team sospeso",

@@ -51,6 +51,7 @@
       "reasonPlaceholder": "Only staff see this",
       "payUrl": "Payment link",
       "payUrlHint": "Optional. Members see it on the suspended banner.",
+      "payUrlPlaceholder": "https://",
       "suspendTitle": "Suspend {team}?",
       "suspendDescription": "Every App and database stops and members can't change anything. Data and backups stay.",
       "suspended": "Team suspended",
