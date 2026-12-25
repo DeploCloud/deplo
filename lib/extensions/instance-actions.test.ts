@@ -57,7 +57,12 @@ import { ALL_CAPABILITIES } from "../types/identity";
 import { INSTANCE_ACTIONS, isInstanceAction } from "./catalog";
 import { install, probeDepx } from "./host/host-test-helpers";
 import { startHost, stopHost } from "./host/process";
-import { type CallContext, hostCall } from "./host/sdk-host";
+import {
+  CALLS_PER_MINUTE,
+  type CallContext,
+  hostCall,
+  PROFILE_CALLS_PER_MINUTE,
+} from "./host/sdk-host";
 import {
   ExtensionForbidden,
   ExtensionRefused,
@@ -630,4 +635,47 @@ test("a call lands where its input says, whatever team the click came from", asy
       [TEAM_B, null, "deny"],
     ],
   );
+});
+
+test("the profile's extension has 6000 calls a minute, any other 600 whatever its manifest says", async () => {
+  assert.deepEqual([CALLS_PER_MINUTE, PROFILE_CALLS_PER_MINUTE], [600, 6000]);
+  await remanifest({ permissions: ["storage.read"] });
+  const refusedAfter = async (made: number) => {
+    await pg.query(
+      `insert into rate_limits ("key", "count", "reset_at") values ($1, $2, now() + interval '1 minute')
+       on conflict ("key") do update set "count" = excluded."count"`,
+      [`extension:${HOSTING_EXT}`, made],
+    );
+    const r = await hostCall(
+      {
+        run: await alone(),
+        manifest: (await hosting()).manifest as Manifest,
+        calls: 0,
+        toasts: [],
+      },
+      "storage.read",
+      "{}",
+    );
+    return !r.ok && r.code === "RATE_LIMITED";
+  };
+  const set = (over: Partial<typeof extensionInstallations.$inferInsert>) =>
+    db
+      .update(extensionInstallations)
+      .set(over)
+      .where(eq(extensionInstallations.id, HOSTING_EXT));
+
+  assert.equal(await refusedAfter(5999), false);
+  assert.equal(await refusedAfter(6000), true);
+  assert.equal(await lastReason(), "over 6000 calls a minute");
+  // The manifest still says `profile`: only where it came from and who signed it count.
+  for (const over of [
+    { origin: "upload", signedBy: "production" },
+    { origin: "upload", signedBy: null },
+    { origin: "profile", signedBy: "development" },
+  ]) {
+    await set(over);
+    assert.equal(await refusedAfter(599), false, JSON.stringify(over));
+    assert.equal(await refusedAfter(600), true, JSON.stringify(over));
+    assert.equal(await lastReason(), "over 600 calls a minute");
+  }
 });

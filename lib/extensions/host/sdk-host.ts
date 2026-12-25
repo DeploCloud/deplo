@@ -22,7 +22,9 @@ import {
   ExtensionRefused,
   execute,
   executeOwn,
+  type Installation,
   judge,
+  profileInstallation,
   type Refusal,
   type Run,
 } from "../judge";
@@ -41,6 +43,8 @@ import { isV1Read, V1_READS } from "./v1";
 
 export const CALLS_PER_RUN = 100;
 export const CALLS_PER_MINUTE = 600;
+// The profile's own extension answers every customer of the instance (decision 2026-12-25).
+export const PROFILE_CALLS_PER_MINUTE = 6000;
 
 /** One worker execution, as the SDK Host sees it: its run and the calls it made. */
 export interface CallContext {
@@ -191,22 +195,23 @@ export async function hostCall(
   let parsed: Record<string, unknown> = {};
   let checked: Promise<Refusal | null> | null = null;
   // Once per call, however many teams a list reaches.
-  const check = () =>
+  const check = (installation?: Installation) =>
     (checked ??= (async () => {
       if (ctx.calls > CALLS_PER_RUN)
         return refusal(
           "RATE_LIMITED",
           `over ${CALLS_PER_RUN} calls in one run`,
         );
+      const perMinute =
+        installation && (await profileInstallation(installation))
+          ? PROFILE_CALLS_PER_MINUTE
+          : CALLS_PER_MINUTE;
       const minute = await rateLimit(`extension:${ctx.run.installationId}`, {
-        limit: CALLS_PER_MINUTE,
+        limit: perMinute,
         windowMs: 60_000,
       });
       if (!minute.ok)
-        return refusal(
-          "RATE_LIMITED",
-          `over ${CALLS_PER_MINUTE} calls a minute`,
-        );
+        return refusal("RATE_LIMITED", `over ${perMinute} calls a minute`);
       if (!schema)
         return refusal(
           "UNAVAILABLE",

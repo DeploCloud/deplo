@@ -53,7 +53,7 @@ import { trustedSigner } from "./signing-keys";
 
 export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
 
-type Installation = Pick<
+export type Installation = Pick<
   typeof extensionInstallations.$inferSelect,
   "slug" | "status" | "origin" | "signedBy" | "manifest"
 >;
@@ -369,7 +369,7 @@ export async function judge(
   run: Run,
   request: { action: string; teamId: string | null; target?: string },
   // Runs only once the filters pass, so a forbidden action learns nothing about its input.
-  check?: () => Promise<Refusal | null>,
+  check?: (installation?: Installation) => Promise<Refusal | null>,
 ): Promise<Decision> {
   const installation = await installationOf(run);
   const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
@@ -406,7 +406,7 @@ export async function judge(
           (await clickProblem(run, action, request.teamId, manifest, staff)));
   const refused = reason
     ? null
-    : ((await check?.()) ??
+    : ((await check?.(installation)) ??
       (capability && request.teamId === null ? NO_TEAM : null));
 
   await getDb()
