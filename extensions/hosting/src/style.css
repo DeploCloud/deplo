@@ -421,8 +421,74 @@ button.cs-link:hover:enabled {
 /* services */
 
 /* products */
+.ps-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.ps-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ps-stack.ps-tight {
+  gap: 4px;
+}
+
+.ps-picker > select {
+  width: 100%;
+}
+
+.ps-extras {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ps-extras > legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.ps-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 4px 16px;
+}
+
+.ps-checks > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.ps-nowrap {
+  white-space: nowrap;
+}
+
+.row.ps-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.row.ps-actions > button {
+  white-space: nowrap;
+}
 
 /* servers */
+.ps-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
+}
 
 /* ips */
 

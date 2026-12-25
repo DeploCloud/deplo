@@ -1,23 +1,564 @@
 import type { IpAssignment, PoolAddress } from "@deplocloud/sdk/manifest";
-import { type Fn, type IpKind, ok } from "../shared/types";
+import type { ErrorCode } from "@deplocloud/sdk/ui";
+import { attempt, budget, call } from "../shared/host";
+import { logStaff } from "../shared/log";
+import {
+  all,
+  claim,
+  insert,
+  one,
+  release as giveBack,
+  remove,
+  update,
+} from "../shared/store";
+import {
+  type CustomerRow,
+  type Fn,
+  type IpKind,
+  ok,
+  type Refusal,
+  type Result,
+  refuse,
+  type ServiceIpRow,
+  type ServiceRow,
+} from "../shared/types";
 
-const list: Fn<{ serverId: string }, PoolAddress[]> = async () => ok([]);
+const AT_ONCE = 1000;
+
+interface Scanned {
+  services: ServiceRow;
+  customers: CustomerRow;
+}
+/** Every row of the table, page by page; only what `keep` takes stays in memory. */
+export async function scan<
+  T extends keyof Scanned,
+  C extends keyof Scanned[T] & string,
+>(
+  table: T,
+  columns: C[],
+  keep: (row: Pick<Scanned[T], C>) => boolean,
+): Promise<Pick<Scanned[T], C>[]> {
+  const kept: Pick<Scanned[T], C>[] = [];
+  for (let offset = 0; ; offset += AT_ONCE) {
+    const rows = (await all(table, undefined, {
+      columns: columns as never[],
+      orderBy: [{ column: "id" as never }],
+      limit: AT_ONCE,
+      offset,
+    })) as unknown as Pick<Scanned[T], C>[];
+    kept.push(...rows.filter(keep));
+    if (rows.length < AT_ONCE) return kept;
+  }
+}
+
+type SoldService = Pick<
+  ServiceRow,
+  "id" | "order_id" | "product_name" | "app_name" | "state"
+>;
+export interface Owner {
+  customer:
+    | (Pick<CustomerRow, "id" | "name" | "email" | "billing_id"> & {
+        /** The integration's name: two billings may use the same number. */
+        billing: string | null;
+      })
+    | null;
+  service: SoldService | null;
+  /** We sold the App to another team than the one asked about: it names nobody. */
+  moved: boolean;
+}
+
+/** Who we sold each team or App to; an answer for each one asked, in the same order. */
+export async function ownersOf(
+  asked: {
+    teamId: string | null;
+    appId: string | null;
+    /** The service that `service_ips` names for it. */
+    serviceId?: string | null;
+  }[],
+): Promise<Owner[]> {
+  if (!asked.length) return [];
+  const teams = new Set(asked.map((a) => a.teamId));
+  const apps = new Set(asked.map((a) => a.appId));
+  teams.delete(null);
+  apps.delete(null);
+  const services = await scan(
+    "services",
+    [
+      "id",
+      "order_id",
+      "product_name",
+      "app_name",
+      "state",
+      "mode",
+      "team_id",
+      "app_id",
+      "customer_id",
+    ],
+    (s) => teams.has(s.team_id) || apps.has(s.app_id),
+  );
+  const buyers = new Set(services.map((s) => s.customer_id));
+  const customers = await scan(
+    "customers",
+    ["id", "name", "email", "billing_id", "integration_id", "team_id"],
+    (c) => teams.has(c.team_id) || buyers.has(c.id),
+  );
+  const billings = await all("integrations", undefined, {
+    columns: ["id", "name"],
+    limit: AT_ONCE,
+  });
+  return asked.map(({ teamId, appId, serviceId }) => {
+    const byApp = appId && services.find((s) => s.app_id === appId);
+    if (!teamId || (byApp && byApp.team_id !== teamId))
+      return { customer: null, service: null, moved: !!byApp };
+    const ofTeam = services.filter((s) => s.team_id === teamId);
+    const service =
+      byApp ||
+      ofTeam.find((s) => s.id === serviceId) ||
+      ofTeam.find((s) => s.mode === "managed");
+    // The customer forgets a team that was deleted, its services do not.
+    const customer = customers.find((c) =>
+      service || ofTeam[0]
+        ? c.id === (service || ofTeam[0]).customer_id
+        : c.team_id === teamId,
+    );
+    return {
+      customer: customer
+        ? {
+            id: customer.id,
+            name: customer.name,
+            email: customer.email,
+            billing_id: customer.billing_id,
+            billing:
+              billings.find((b) => b.id === customer.integration_id)?.name ??
+              null,
+          }
+        : null,
+      service: service
+        ? {
+            id: service.id,
+            order_id: service.order_id,
+            product_name: service.product_name,
+            app_name: service.app_name,
+            state: service.state,
+          }
+        : null,
+      moved: false,
+    };
+  });
+}
+
+const holds = (s: { state: string }) =>
+  s.state !== "deleted" && s.state !== "failed";
+
+const noServer = () =>
+  refuse("server_not_found", "provider", "There is no such server.");
+const noAddress = () =>
+  refuse(
+    "address_not_found",
+    "provider",
+    "This server does not have that address.",
+  );
+const inUse = () =>
+  refuse("address_in_use", "provider", "Somebody already uses this address.");
+const again = (message = "The change did not end. Try again in a minute.") =>
+  refuse("unavailable", "deplo", message, { retryAfter: 60 });
+const unread = (code: ErrorCode) =>
+  code === "NOT_FOUND"
+    ? noServer()
+    : code === "RATE_LIMITED"
+      ? refuse("rate_limited", "deplo", "Too many requests. Wait a minute.")
+      : again();
+
+export interface IpList {
+  servers: { id: string; name: string; online: boolean }[];
+  /** Null when there is no server. */
+  serverId: string | null;
+  addresses: (PoolAddress & {
+    /** Null when nobody holds it as its own. */
+    owner: Owner | null;
+    /** How many services answer on it, when it is shared. */
+    users: number;
+  })[];
+  /** The services of this server that can get an address. */
+  services: (SoldService & { customer: string })[];
+}
+
+/** Without a server, the first one. */
+const list: Fn<{ serverId?: string }, IpList> = async ({ serverId }) => {
+  const servers = (await call("servers.capacity", {})).map((s) => ({
+    id: s.serverId,
+    name: s.name,
+    online: s.online,
+  }));
+  const server = serverId ?? servers[0]?.id;
+  if (server === undefined)
+    return ok({ servers, serverId: null, addresses: [], services: [] });
+  if (!servers.some((s) => s.id === server)) return noServer();
+  const pool = await attempt("ip.pool.read", { serverId: server });
+  if (pool.code) return unread(pool.code);
+
+  const rows = await addressesOn(server);
+  const here = await scan(
+    "services",
+    [
+      "id",
+      "order_id",
+      "product_name",
+      "app_name",
+      "state",
+      "job",
+      "server_id",
+      "customer_id",
+    ],
+    (s) => s.server_id === server && holds(s),
+  );
+  const buyers = new Set(here.map((s) => s.customer_id));
+  const names = await scan("customers", ["id", "name"], (c) =>
+    buyers.has(c.id),
+  );
+  const live = new Set(here.map((s) => s.id));
+  const held = pool.value.filter((a) => a.holder);
+  const owners = await ownersOf(
+    held.map((a) => ({
+      ...a.holder!,
+      serviceId: rows.find((r) => r.address === a.address && !isShared(r))
+        ?.service_id,
+    })),
+  );
+  return ok({
+    servers,
+    serverId: server,
+    addresses: pool.value.map((a) => ({
+      ...a,
+      owner: a.holder ? owners[held.indexOf(a)] : null,
+      users: rows.filter(
+        (r) => r.address === a.address && isShared(r) && live.has(r.service_id),
+      ).length,
+    })),
+    services: here
+      .filter(
+        (s) => (s.state === "active" || s.state === "suspended") && !s.job,
+      )
+      .map(({ id, order_id, product_name, app_name, state, customer_id }) => ({
+        id,
+        order_id,
+        product_name,
+        app_name,
+        state,
+        customer: names.find((c) => c.id === customer_id)?.name ?? "",
+      })),
+  });
+};
+
+const isShared = (r: ServiceIpRow) => r.kind === "shared";
+
+async function addressesOn(
+  server_id: string,
+  address?: string,
+): Promise<ServiceIpRow[]> {
+  const found: ServiceIpRow[] = [];
+  for (let offset = 0; ; offset += AT_ONCE) {
+    const rows = (await all(
+      "service_ips",
+      { server_id, ...(address === undefined ? {} : { address }) },
+      {
+        orderBy: [{ column: "service_id" }, { column: "address" }],
+        limit: AT_ONCE,
+        offset,
+      },
+    )) as ServiceIpRow[];
+    found.push(...rows);
+    if (rows.length < AT_ONCE) return found;
+  }
+}
 
 /** Null is out of the pool. */
 const setKind: Fn<
   { serverId: string; address: string; kind: IpKind | null },
   null
-> = async () => ok(null);
+> = async ({ serverId, address, kind }, who) => {
+  if (kind !== null && kind !== "shared" && kind !== "dedicated")
+    return refuse("invalid_value", "provider", "There is no such kind.");
+  const pool = await attempt("ip.pool.read", { serverId });
+  if (pool.code) return unread(pool.code);
+  const now = pool.value.find((a) => a.address === address);
+  if (!now) return noAddress();
+  if (now.kind === kind) return ok(null);
+  if (now.holder) return inUse();
+  const users = new Set(
+    (await addressesOn(serverId, address))
+      .filter(isShared)
+      .map((r) => r.service_id),
+  );
+  if (
+    users.size &&
+    (
+      await scan(
+        "services",
+        ["id", "state"],
+        (s) => users.has(s.id) && holds(s),
+      )
+    ).length
+  )
+    return inUse();
+  const done = await attempt("ip.pool.set", { serverId, address, kind });
+  // Deplo refuses it when somebody got the address in the meantime.
+  if (done.code === "CONFLICT" || done.code === "BAD_INPUT") return inUse();
+  if (done.code) return unread(done.code);
+  await logStaff(who, "ips.set_kind", address, kind ?? "not used");
+  return ok(null);
+};
+
+/** Runs alone on the service: neither its own jobs nor another click change its addresses meanwhile. */
+async function alone(
+  id: string,
+  run: (service: ServiceRow) => Promise<Result<null>>,
+): Promise<Result<null>> {
+  const token = await claim("services", { id });
+  const service = await one("services", { id });
+  if (!service)
+    return refuse("service_not_found", "provider", "There is no such service.");
+  if (!token) return again("The service is changing. Try again in a minute.");
+  try {
+    return await run(service);
+  } finally {
+    await giveBack("services", { id }, token, {});
+  }
+}
+
+const STATES: Partial<Record<ServiceRow["state"], Refusal["code"]>> = {
+  provisioning: "service_not_ready",
+  failed: "service_failed",
+  deleted: "service_closed",
+};
+function unready(
+  service: ServiceRow,
+  closing: boolean,
+): Refusal["code"] | null {
+  if (service.job === "move") return "service_moving";
+  const code = STATES[service.state];
+  if (code) return code;
+  if (service.state === "closing" && !closing) return "not_in_this_state";
+  if (service.job) return "unavailable";
+  if (!service.team_id || (service.mode === "app" && !service.app_id))
+    return "not_in_this_state";
+  return null;
+}
+
+// The single apps of a customer share one team: what the team holds is of the one `service_ips` names.
+const isOurs = (
+  service: ServiceRow,
+  holder: PoolAddress["holder"],
+  named: boolean,
+) =>
+  !!holder &&
+  holder.teamId === service.team_id &&
+  (service.mode === "managed" ||
+    (holder.appId === null ? named : holder.appId === service.app_id));
+
+const holderOf = async (serverId: string, address: string) => {
+  const pool = await attempt("ip.pool.read", { serverId });
+  return pool.code
+    ? { failed: unread(pool.code) }
+    : { found: pool.value.find((a) => a.address === address), all: pool.value };
+};
+
+/** Why an action on a server failed, once the pool says it did not happen. */
+async function whyNot(serverId: string) {
+  const { value } = await attempt("servers.capacity", {});
+  return value?.find((s) => s.serverId === serverId)?.online === false
+    ? refuse(
+        "server_unreachable",
+        "provider",
+        "The server does not answer. Try again when it is back.",
+      )
+    : again();
+}
 
 const assign: Fn<
   { serverId: string; address: string; serviceId: string },
   null
-> = async () => ok(null);
+> = async ({ serverId, address, serviceId }, who) => {
+  const time = budget();
+  return alone(serviceId, async (service) => {
+    const code = unready(service, false);
+    if (code) return refuse(code, "provider", "The service cannot change now.");
+    if (service.server_id !== serverId)
+      return refuse(
+        "invalid_value",
+        "provider",
+        "The service runs on another server.",
+      );
+    const before = await holderOf(serverId, address);
+    if (before.failed) return before.failed;
+    const at = before.found;
+    if (!at) return noAddress();
+    const rows = (await all("service_ips", {
+      service_id: service.id,
+    })) as ServiceIpRow[];
+    const named = rows.some((r) => r.address === address);
+    if (at.holder && !isOurs(service, at.holder, named)) return inUse();
+    if (!at.holder && at.kind !== "dedicated")
+      return refuse(
+        "invalid_value",
+        "provider",
+        "The address is not dedicated.",
+      );
 
-const release: Fn<{ serviceId: string; address: string }, null> = async () =>
-  ok(null);
+    const key = { service_id: service.id, address };
+    let assignmentId = at.holder?.assignmentId;
+    const main = !rows.some(
+      (r) => r.address !== address && !isShared(r) && r.main,
+    );
+    // Written first: a run that dies leaves a row that the next click completes.
+    await insert("service_ips", {
+      ...key,
+      server_id: serverId,
+      kind: "dedicated",
+      main,
+    });
+    if (!assignmentId) {
+      if (!time.has(6_000)) {
+        await remove("service_ips", key);
+        return again();
+      }
+      const customer = await one("customers", { id: service.customer_id });
+      const given = await attempt("ip.assign", {
+        serverId,
+        address,
+        teamId: service.team_id!,
+        ...(service.mode === "app" ? { appId: service.app_id! } : {}),
+        ...(customer ? { billingClientRef: customer.billing_id } : {}),
+      });
+      assignmentId = given.value?.assignmentId;
+      if (!assignmentId) {
+        // The answer may be lost and the work done: the pool knows.
+        const after = await holderOf(serverId, address);
+        if (after.failed) return after.failed;
+        const holder = after.found?.holder ?? null;
+        if (!isOurs(service, holder, false)) {
+          await remove("service_ips", key);
+          return holder ? inUse() : whyNot(serverId);
+        }
+        assignmentId = holder!.assignmentId;
+      }
+    }
+    await update("service_ips", key, {
+      kind: "dedicated",
+      main,
+      assignment_id: assignmentId,
+    });
+    // The customer answers on its own address now, and nobody else has this one.
+    await remove("service_ips", { service_id: service.id, kind: "shared" });
+    await remove("service_ips", {
+      server_id: serverId,
+      address,
+      service_id: { ne: service.id },
+    });
+    await logStaff(who, "ips.assign", address, `order ${service.order_id}`);
+    return ok(null);
+  });
+};
 
-const history: Fn<{ address: string }, IpAssignment[]> = async () => ok([]);
+const release: Fn<{ serviceId: string; address: string }, null> = async (
+  { serviceId, address },
+  who,
+) => {
+  const time = budget();
+  return alone(serviceId, async (service) => {
+    const code = unready(service, true);
+    if (code) return refuse(code, "provider", "The service cannot change now.");
+    const rows = (await all("service_ips", {
+      service_id: service.id,
+    })) as ServiceIpRow[];
+    const row = rows.find((r) => r.address === address);
+    const serverId = row?.server_id ?? service.server_id;
+    if (!serverId) return noAddress();
+    const needed = () =>
+      refuse(
+        "address_is_main",
+        "provider",
+        "The service needs this address. Give it another one first.",
+      );
+    if (row && isShared(row)) return needed();
+    const before = await holderOf(serverId, address);
+    if (before.failed) return before.failed;
+    const holder = before.found?.holder ?? null;
+    const held = isOurs(service, holder, !!row);
+    if (!held && !row) return noAddress();
+    const next = rows.find((r) => r.address !== address && !isShared(r));
+    if (held && !next && service.ip_kind === "dedicated") return needed();
+    if (held) {
+      if (!time.has(6_000)) return again();
+      const done = await attempt("ip.release", {
+        assignmentId: holder!.assignmentId,
+      });
+      if (done.code) {
+        const after = await holderOf(serverId, address);
+        if (after.failed) return after.failed;
+        if (isOurs(service, after.found?.holder ?? null, !!row))
+          return whyNot(serverId);
+      }
+    }
+    // The new main first: at every step the service has an address to show.
+    const shared = before.all?.find((a) => a.kind === "shared");
+    if (next && (!row || row.main))
+      await update(
+        "service_ips",
+        { service_id: service.id, address: next.address },
+        { main: true },
+      );
+    else if (!next && shared)
+      await insert("service_ips", {
+        service_id: service.id,
+        address: shared.address,
+        server_id: serverId,
+        kind: "shared",
+        main: true,
+      });
+    await remove("service_ips", { service_id: service.id, address });
+    await logStaff(who, "ips.release", address, `order ${service.order_id}`);
+    return ok(null);
+  });
+};
+
+/** `ip.history` answers no more than these, with no sign of what it left out. */
+export const HISTORY_ROWS = 200;
+
+export interface HistoryRow extends IpAssignment {
+  /** Null when the server is gone. */
+  serverName: string | null;
+  owner: Owner;
+}
+
+const history: Fn<
+  { address: string },
+  { rows: HistoryRow[]; cut: boolean }
+> = async ({ address }, who) => {
+  // Before the read, so one that dies half way is written too.
+  await logStaff(who, "ips.history", address);
+  const read = await attempt("ip.history", { address });
+  if (read.code === "BAD_INPUT")
+    return refuse("invalid_value", "provider", "This is not an IP address.");
+  if (read.code) return unread(read.code);
+  const links = (await all("service_ips", { address })) as ServiceIpRow[];
+  const owners = await ownersOf(
+    read.value.map((a) => ({
+      ...a,
+      serviceId: links.find((l) => l.assignment_id === a.id)?.service_id,
+    })),
+  );
+  const servers = await attempt("servers.capacity", {});
+  return ok({
+    rows: read.value.map((a, i) => ({
+      ...a,
+      serverName:
+        servers.value?.find((s) => s.serverId === a.serverId)?.name ?? null,
+      owner: owners[i],
+    })),
+    cut: read.value.length >= HISTORY_ROWS,
+  });
+};
 
 export const functions = {
   "ips.list": list,
