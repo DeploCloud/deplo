@@ -1,6 +1,6 @@
 "use client";
 
-import { Code, FileText, Rocket } from "lucide-react";
+import { ArrowUpRight, Code, FileText, Rocket } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Card,
@@ -50,6 +50,7 @@ export function DeploySourceCard({
   cloneRefusal,
   connectionAccess,
   canManageGit,
+  needsDedicatedIp,
 }: DeploymentSettingsProps & { settings: DeploymentSettings }) {
   const t = useTranslations("appSettings.source");
   const tn = useTranslations("newApp");
@@ -237,6 +238,10 @@ export function DeploySourceCard({
             </div>
           )}
 
+          {needsDedicatedIp && source === initialSource && (
+            <ComposePortsNeedAddress needsDedicatedIp={needsDedicatedIp} />
+          )}
+
           {settings.rootCardVisible && (
             <RootDirectoryFields
               build={settings.build}
@@ -261,5 +266,32 @@ export function DeploySourceCard({
         </CardFooter>
       )}
     </Card>
+  );
+}
+
+/** A stack whose saved ports are not published: the same reason and upgrade link as Published ports. */
+export function ComposePortsNeedAddress({
+  needsDedicatedIp,
+}: {
+  needsDedicatedIp: { upgradeUrl: string | null };
+}) {
+  const t = useTranslations("appSettings.ports");
+  const tr = useTranslations("teams.resources");
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <p className="text-sm text-muted-foreground">{t("needsDedicatedIp")}</p>
+      {needsDedicatedIp.upgradeUrl && (
+        <Button asChild variant="outline" size="sm">
+          <a
+            href={needsDedicatedIp.upgradeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ArrowUpRight className="size-4" />
+            {tr("upgrade")}
+          </a>
+        </Button>
+      )}
+    </div>
   );
 }

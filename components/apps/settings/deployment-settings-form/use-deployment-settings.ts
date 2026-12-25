@@ -11,6 +11,7 @@ import {
 import type { GithubSelection } from "@/components/apps/github-repo-picker";
 import type { GitSourceValue } from "@/components/apps/git-source-picker";
 import type { CurrentUpload } from "@/components/apps/upload-input";
+import type { NeedsDedicatedIp } from "@/components/storage/database-exposure";
 import {
   hasBlockingErrors,
   type LintDiagnostic,
@@ -57,6 +58,8 @@ export type DeploymentSettingsProps = {
   canManageGit: boolean;
   // Builds kept for an instant rollback; null when the app builds no image of its own.
   rollbackKeep: number | null;
+  // Hosting: the stack's ports are saved but not published, for want of an address.
+  needsDedicatedIp?: NeedsDedicatedIp;
 };
 
 export type DeploymentSettings = ReturnType<typeof useDeploymentSettings>;

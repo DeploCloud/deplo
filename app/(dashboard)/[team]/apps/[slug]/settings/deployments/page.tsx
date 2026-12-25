@@ -11,13 +11,19 @@ import { providerFor } from "@/lib/git/providers/registry";
 import { gitProviderChoices } from "@/lib/git/provider-choices";
 import { requiredAccess } from "@/lib/git/provider-access";
 import { repoCloneRefusal } from "@/lib/git/repo-access";
-import { hasCapability, isInstanceAdmin } from "@/lib/membership";
+import {
+  canExposePorts,
+  hasCapability,
+  isInstanceAdmin,
+} from "@/lib/membership";
+import { dedicatedIpHint } from "@/lib/data/quotas/quota";
+import { composePublishesPorts } from "@/lib/deploy/compose-lint/host-ports";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { redactComposeForDisplay } from "@/lib/deploy/compose-redact";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { DeploymentSettingsForm } from "@/components/apps/settings/deployment-settings-form/deployment-settings-form";
 import { CapabilityFieldset } from "@/components/apps/app-capabilities";
-import { appBuildsItsOwnImage } from "@/lib/utils";
+import { appBuildsItsOwnImage, usesComposeStack } from "@/lib/utils";
 import type { GitProviderId } from "@/lib/types/git";
 
 export async function generateMetadata() {
@@ -55,6 +61,15 @@ export default async function AppDeploymentSettingsPage(
     hasCapability("manage_git"),
   ]);
   const t = await getTranslations("appSettings");
+  const needsDedicatedIp =
+    usesComposeStack(project) &&
+    project.compose &&
+    composePublishesPorts(project.compose)
+      ? await dedicatedIpHint(
+          project.teamId,
+          await canExposePorts({ serverId: project.serverId, id: project.id }),
+        )
+      : null;
 
   return (
     <section className="space-y-4">
@@ -106,6 +121,7 @@ export default async function AppDeploymentSettingsPage(
               ? requiredAccess(project.repo.provider as GitProviderId)
               : []
           }
+          needsDedicatedIp={needsDedicatedIp}
         />
       </CapabilityFieldset>
     </section>
