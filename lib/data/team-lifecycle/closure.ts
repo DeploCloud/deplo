@@ -38,7 +38,14 @@ export async function teamClosureGraceDays(): Promise<number> {
 
 export async function setTeamClosureGraceDays(days: number): Promise<number> {
   await requireInstanceAdmin();
-  const actor = await actorName();
+  return writeTeamClosureGraceDays(days, { actor: await actorName() });
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. */
+export async function writeTeamClosureGraceDays(
+  days: number,
+  opts: { actor: string },
+): Promise<number> {
   const value = clampInt(
     days,
     0,
@@ -56,7 +63,7 @@ export async function setTeamClosureGraceDays(days: number): Promise<number> {
   await recordActivity(
     "instance",
     activityText("teams.graceDaysSet", { days: value }),
-    actor,
+    opts.actor,
   );
   return value;
 }

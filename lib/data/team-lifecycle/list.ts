@@ -113,6 +113,11 @@ async function pendingStops(teamId?: string) {
 /** Every team on the instance with its state, for staff who see, suspend or limit teams. */
 export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
   await requireInstanceAdmin();
+  return readInstanceTeams();
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. */
+export async function readInstanceTeams(): Promise<InstanceTeamDTO[]> {
   const db = getDb();
   const rows = await db
     .select({
@@ -165,6 +170,13 @@ export async function listInstanceTeamApps(
   teamId: string,
 ): Promise<InstanceAppDTO[]> {
   await requireInstanceAdmin();
+  return readInstanceTeamApps(teamId);
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. */
+export async function readInstanceTeamApps(
+  teamId: string,
+): Promise<InstanceAppDTO[]> {
   const [rows, pending, held] = await Promise.all([
     getDb()
       .select({

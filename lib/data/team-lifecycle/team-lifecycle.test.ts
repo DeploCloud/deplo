@@ -87,10 +87,17 @@ import {
   myClosingTeams,
   runDueTeamClosures,
   setTeamClosureGraceDays,
+  teamClosureGraceDays,
+  writeTeamClosureGraceDays,
 } from "./closure";
 import { runLifecycleSweep } from "./sweep";
 import { withRequestCache } from "../../request-cache";
-import { listInstanceTeams } from "./list";
+import {
+  listInstanceTeamApps,
+  listInstanceTeams,
+  readInstanceTeamApps,
+  readInstanceTeams,
+} from "./list";
 import { listRoles } from "../roles/role-list";
 import { resetRole } from "../roles/builtin-roles";
 
@@ -1062,4 +1069,21 @@ describe("the link to pay (decision 2026-12-25)", () => {
     await staff(() => suspendTeam(TEAM_A, null, longest));
     assert.equal(await link(), longest);
   });
+});
+
+test("the ungated twins read teams and Apps, and write the grace period, with nobody signed in", async () => {
+  assert.deepEqual(
+    await readInstanceTeams(),
+    await staff(() => listInstanceTeams()),
+  );
+  const apps = await readInstanceTeamApps(TEAM_A);
+  assert.deepEqual(apps.map((a) => a.id).sort(), ["prj_idle", "prj_live"]);
+  assert.deepEqual(apps, await staff(() => listInstanceTeamApps(TEAM_A)));
+  await assert.rejects(as(USER_1, () => listInstanceTeamApps(TEAM_A)));
+
+  await db.delete(activities);
+  assert.equal(await writeTeamClosureGraceDays(3, { actor: "hosting" }), 3);
+  assert.equal(await teamClosureGraceDays(), 3);
+  const [row] = await db.select().from(activities);
+  assert.deepEqual([row!.teamId, row!.actor], [null, "hosting"]);
 });
