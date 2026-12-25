@@ -30,6 +30,32 @@ import { aCustomer, anIp, aProduct, aService, billing, hosting } from "./host";
 
 const KEY = { integration_id: "int_1", order_id: "1042" };
 
+test("a full storage is not a key that is taken: what could not be written says so", async () => {
+  const host = hosting();
+  await host.inside(async () => {
+    const rows = {
+      products: aProduct(),
+      customers: aCustomer(),
+      services: aService(),
+      service_ips: anIp(),
+    };
+    host.full = true;
+    for (const [table, row] of Object.entries(rows))
+      await assert.rejects(insert(table as "products", row as ProductRow), {
+        code: "CONFLICT",
+      });
+    host.full = false;
+    for (const [table, row] of Object.entries(rows))
+      assert.ok(await insert(table as "products", row as ProductRow));
+    host.full = true;
+    for (const [table, row] of Object.entries(rows))
+      assert.equal(await insert(table as "products", row as ProductRow), false);
+    await assert.rejects(queueCallback(aService(), "service.deleted", "x"), {
+      code: "CONFLICT",
+    });
+  });
+});
+
 test("claim: of two callers one gets the token, and an expired lease is taken over", async () => {
   const host = hosting();
   await host.inside(async () => {

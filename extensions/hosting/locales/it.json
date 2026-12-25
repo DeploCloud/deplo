@@ -158,6 +158,7 @@
   "ui.overview.prepare": "Prepara un prodotto",
   "ui.overview.problems": "Cosa richiede il tuo intervento",
   "ui.overview.fine": "Niente, per ora.",
+  "ui.overview.problem.storage_full": "Lo spazio per i dati di questa estensione è finito. Ordini, modifiche e avvisi nuovi sono rifiutati finché non torna spazio.",
   "ui.overview.problem.creations_failed": "Servizi che non è stato possibile creare: {count}",
   "ui.overview.problem.services_gone": "Servizi eliminati negli ultimi 7 giorni senza una chiusura: {count}",
   "ui.overview.problem.servers_offline": "Server che non rispondono: {names}",

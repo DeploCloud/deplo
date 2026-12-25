@@ -32,6 +32,7 @@ const WHERE: Record<StepName, string> = {
   billing: "/integrations",
 };
 const TONES: Record<Problem["kind"], Tone> = {
+  storage_full: "bad",
   creations_failed: "bad",
   services_gone: "bad",
   servers_offline: "bad",
@@ -87,7 +88,8 @@ export async function render(ctx: Ctx) {
   const { counts, problems, steps, sold, can }: Overview = got.value;
   const mayOpen = (page: string) => can.includes(NEEDS[page]);
   const title = (page: string) => t(`ui.${page.slice(1)}.title`);
-  const go = (page: string) =>
+  const go = (page: string | null) =>
+    page !== null &&
     mayOpen(page) &&
     button(t("ui.overview.go", { page: title(page) }), () => ui.navigate(page));
 

@@ -95,18 +95,29 @@ export const one = async <T extends Table>(
 ): Promise<Rows[T] | null> =>
   ((await all(table, where, { limit: 1 })) as Rows[T][])[0] ?? null;
 
+const KEYS: { [T in Table]?: Column<T>[] } = {
+  customers: ["integration_id", "billing_id"],
+  services: ["integration_id", "order_id"],
+  service_ips: ["service_id", "address"],
+};
+
 /** False when the primary key is taken: another run was first. */
-export const insert = <T extends Table>(
+export async function insert<T extends Table>(
   table: T,
   row: New<T>,
-): Promise<boolean> =>
-  call("storage.insert", { table, rows: [row as never] }).then(
-    () => true,
-    (e: unknown) => {
-      if (codeOf(e) === "CONFLICT") return false;
-      throw e;
-    },
-  );
+): Promise<boolean> {
+  try {
+    await call("storage.insert", { table, rows: [row as never] });
+    return true;
+  } catch (e) {
+    if (codeOf(e) !== "CONFLICT") throw e;
+    // A full storage refuses with the same code, and then nobody was first.
+    const key = (KEYS[table] ?? ["id"]) as Column<T>[];
+    const taken = Object.fromEntries(key.map((c) => [c, row[c]]));
+    if (await one(table, taken as Where<T>)) return false;
+    throw e;
+  }
+}
 
 /** How many rows it changed. */
 export const update = async <T extends Table>(
@@ -127,6 +138,16 @@ export const remove = async <T extends Table>(
   where: Where<T>,
 ): Promise<number> =>
   (await call("storage.delete", { table, where: given(where) as never })).count;
+
+/** Deplo tells how much is used to nobody, but it refuses even a write that changes nothing once it is too much. */
+export const storageFull = (): Promise<boolean> =>
+  update("staff_actions", { id: "" }, { target: null }).then(
+    () => false,
+    (e: unknown) => {
+      if (codeOf(e) === "CONFLICT") return true;
+      throw e;
+    },
+  );
 
 type Leased = "services" | "callbacks";
 const EPOCH = "1970-01-01T00:00:00.000Z";

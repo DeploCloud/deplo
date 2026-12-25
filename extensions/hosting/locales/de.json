@@ -158,6 +158,7 @@
   "ui.overview.prepare": "Produkt vorbereiten",
   "ui.overview.problems": "Was dich braucht",
   "ui.overview.fine": "Gerade nichts.",
+  "ui.overview.problem.storage_full": "Der Speicher für die Daten dieser Erweiterung ist voll. Neue Bestellungen, Änderungen und Benachrichtigungen werden abgelehnt, bis wieder Platz ist.",
   "ui.overview.problem.creations_failed": "Dienste, die nicht erstellt werden konnten: {count}",
   "ui.overview.problem.services_gone": "In den letzten 7 Tagen ohne Schließung gelöschte Dienste: {count}",
   "ui.overview.problem.servers_offline": "Server, die nicht antworten: {names}",

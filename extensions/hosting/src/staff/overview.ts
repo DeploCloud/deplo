@@ -1,6 +1,6 @@
 import { attempt, call } from "../shared/host";
 import { logStaff } from "../shared/log";
-import { all, readKv, writeKv } from "../shared/store";
+import { all, readKv, storageFull, writeKv } from "../shared/store";
 import { type Fn, ok, refuse, type ServiceRow } from "../shared/types";
 
 /** "Start selling", in the order it is done. */
@@ -23,6 +23,7 @@ export interface Step {
 }
 
 export type ProblemKind =
+  | "storage_full"
   | "creations_failed"
   | "services_gone"
   | "servers_offline"
@@ -32,8 +33,8 @@ export type ProblemKind =
 export interface Problem {
   kind: ProblemKind;
   count: number;
-  /** The page of the extension that deals with it. */
-  page: string;
+  /** The page of the extension that deals with it, when one does. */
+  page: string | null;
   /** Of the servers. */
   names?: string[];
 }
@@ -144,6 +145,7 @@ const read: Fn<Record<string, never>, Overview> = async (_, who) => {
     names: list.map((s) => s.name),
   });
   const problems: Problem[] = [
+    { kind: "storage_full", count: Number(await storageFull()), page: null },
     { kind: "creations_failed", count: count("failed"), page: "/services" },
     { kind: "services_gone", count: gone.length, page: "/services" },
     { kind: "servers_offline", ...names(offline) },

@@ -158,6 +158,7 @@
   "ui.overview.prepare": "Prepare a product",
   "ui.overview.problems": "What needs you",
   "ui.overview.fine": "Nothing right now.",
+  "ui.overview.problem.storage_full": "The space for this extension's data is full. New orders, changes and notices are refused until there is room again.",
   "ui.overview.problem.creations_failed": "Services that could not be created: {count}",
   "ui.overview.problem.services_gone": "Services deleted in the last 7 days without being closed first: {count}",
   "ui.overview.problem.servers_offline": "Servers that do not answer: {names}",

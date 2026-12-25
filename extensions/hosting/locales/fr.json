@@ -158,6 +158,7 @@
   "ui.overview.prepare": "Préparer un produit",
   "ui.overview.problems": "Ce qui demande votre attention",
   "ui.overview.fine": "Rien pour le moment.",
+  "ui.overview.problem.storage_full": "L'espace pour les données de cette extension est plein. Les nouvelles commandes, les modifications et les avis sont refusés tant qu'il n'y a pas de place.",
   "ui.overview.problem.creations_failed": "Services qui n'ont pas pu être créés : {count}",
   "ui.overview.problem.services_gone": "Services supprimés ces 7 derniers jours sans fermeture : {count}",
   "ui.overview.problem.servers_offline": "Serveurs qui ne répondent pas : {names}",

@@ -62,6 +62,9 @@ export class HostingHost extends FakeHost {
     this.broken = message === null ? null : new DeploError(code, message);
   }
 
+  /** Over the quota Deplo refuses every write, and says CONFLICT as for a key that is taken. */
+  full = false;
+
   /** Runs `fn` as one run of the worker, for code no function of the manifest reaches alone. */
   async inside<T>(fn: () => Promise<T> | T): Promise<T> {
     let value: T | undefined;
@@ -100,6 +103,11 @@ export class HostingHost extends FakeHost {
         call: async (action, input) => {
           if (over) return never();
           if (this.broken && action.startsWith("storage.")) throw this.broken;
+          if (
+            this.full &&
+            /^storage\.(write|insert|update)$/.test(action as string)
+          )
+            throw new DeploError("CONFLICT", "Storage quota exceeded.");
           const last = ++calls === stopAfter;
           const settled = await real.call(action, input).then(
             (value) => () => value,

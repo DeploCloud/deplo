@@ -310,3 +310,17 @@ test("with many servers the reads of a run stay few", async () => {
   assert.ok(host.calls.length < 60, String(host.calls.length));
   assert.ok(await host.inside(() => one("integrations", { id: "int_1" })));
 });
+
+test("a full storage is said, and the overview still opens", async () => {
+  const host = hosting();
+  await host.inside(() => service(1, "active"));
+  assert.equal((await problems(host)).storage_full, undefined);
+  host.full = true;
+  assert.equal((await problems(host)).storage_full.count, 1);
+  host.full = false;
+  assert.deepEqual((await read(host)).problems, []);
+  assert.equal(
+    (await host.inside(() => one("services", { id: "svc_1" })))!.state,
+    "active",
+  );
+});
