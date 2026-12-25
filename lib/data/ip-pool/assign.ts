@@ -77,7 +77,12 @@ export async function assignAddress(
 /** Ungated, for the hosting engine too: the caller holds its own gate. */
 export async function assignAddressAs(
   input: AssignAddressInput,
-  opts: { actor: string; billingClientRef?: string | null },
+  opts: {
+    actor: string;
+    billingClientRef?: string | null;
+    /** Called once every next deploy uses the address: only the reroutes of what runs are left. */
+    onSaved?: (id: string) => void;
+  },
 ): Promise<string> {
   const address = cleanPoolAddress(input.address);
   const server = await getServerById(input.serverId);
@@ -169,7 +174,16 @@ export async function assignAddressAs(
       input.appId ?? null,
       input.teamId,
     );
-    await rehostTeamNames(server.id, input.teamId, address, opts.actor);
+    const moved = await moveTeamNames(
+      server.id,
+      input.teamId,
+      address,
+      opts.actor,
+    );
+    opts.onSaved?.(id);
+    // Behind the answer: each waits for whatever that database is doing now.
+    if (!input.appId) await rehostPublicDatabases(server.id, input.teamId);
+    await rerouteMoved(moved);
     return id;
   });
 }
@@ -181,7 +195,11 @@ export async function releaseAddress(assignmentId: string): Promise<void> {
 
 export async function releaseAddressAs(
   assignmentId: string,
-  opts: { actor: string },
+  opts: {
+    actor: string;
+    /** Called once the address is off the server: only the workloads that used it are left to re-apply. */
+    onSaved?: () => void;
+  },
 ): Promise<void> {
   const db = getDb();
   const current = () =>
@@ -250,33 +268,44 @@ export async function releaseAddressAs(
       throw e;
     }
     const bounds = await teamBounds(row.teamId);
-    await reapplyPorts(row, workloads, opts.actor, bounds);
-    if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
     await recordRelease(
       row,
       activityText("teams.ipReleased", { address: row.address }),
       opts.actor,
     );
-    await rehostTeamNames(
+    const moved = await moveTeamNames(
       row.serverId,
       row.teamId,
       row.address,
       opts.actor,
-      bounds,
     );
+    opts.onSaved?.();
+    await reapplyPorts(row, workloads, opts.actor, bounds);
+    if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
+    await rerouteMoved(moved, bounds);
   });
 }
 
-// A generated name carries the address the App answers on, so it follows the assign or release like a rename.
+/** After an App changed hands with an address: its names follow, and what runs is put on them. */
 export async function rehostTeamNames(
   serverId: string,
   teamId: string,
   changed: string,
   actor: string,
-  bounds?: TeamBounds,
 ): Promise<void> {
+  await rerouteMoved(await moveTeamNames(serverId, teamId, changed, actor));
+}
+
+// A generated name carries the address the App answers on, so it follows the assign or release like a rename.
+async function moveTeamNames(
+  serverId: string,
+  teamId: string,
+  changed: string,
+  actor: string,
+): Promise<Set<string>> {
+  const moved = new Set<string>();
   const server = await getServerById(serverId);
-  if (!server) return;
+  if (!server) return moved;
   const held = await heldOn(serverId);
   // Only names on an address this change is about: the server's, the one that moved, the team's own.
   const ours = new Set([
@@ -299,7 +328,6 @@ export async function rehostTeamNames(
         eq(domainsTable.source, "auto"),
       ),
     );
-  const moved = new Set<string>();
   let renamed = 0;
   let to = changed;
   for (const row of rows) {
@@ -318,15 +346,7 @@ export async function rehostTeamNames(
     renamed++;
     to = ip!;
   }
-  for (const appId of moved) {
-    await syncProductionUrl(appId);
-    // A release never brings a suspended App up: its next render carries the name.
-    if (bounds && appReadOnly(bounds, appId)) continue;
-    // The rename is saved: a reroute that fails here lands with the deploy markPending asked for.
-    await rerouteApp(appId).catch((e) =>
-      console.warn(`[deplo] reroute after an address change failed:`, e),
-    );
-  }
+  for (const appId of moved) await syncProductionUrl(appId);
   if (renamed > 0)
     await recordActivity(
       "instance",
@@ -335,6 +355,21 @@ export async function rehostTeamNames(
       null,
       teamId,
     );
+  return moved;
+}
+
+async function rerouteMoved(
+  moved: Set<string>,
+  bounds?: TeamBounds,
+): Promise<void> {
+  for (const appId of moved) {
+    // A release never brings a suspended App up: its next render carries the name.
+    if (bounds && appReadOnly(bounds, appId)) continue;
+    // The rename is saved: a reroute that fails here lands with the App's next deploy.
+    await rerouteApp(appId).catch((e) =>
+      console.warn(`[deplo] reroute after an address change failed:`, e),
+    );
+  }
 }
 
 /** In the team's Activity, and the App's while it is still in it; a deleted team has none. */
