@@ -291,6 +291,69 @@ dialog::backdrop {
 /* What only one page needs goes under its own line. */
 
 /* overview */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.row.between {
+  justify-content: space-between;
+}
+
+.row.between > :is(p, .kept) {
+  flex: 1 1 200px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.stats > div {
+  gap: 0;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+summary {
+  cursor: pointer;
+}
+
+details > summary + .stack {
+  margin-top: 16px;
+}
+
+details.card {
+  display: block;
+}
+
+.selling > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+ol {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.selling li + li {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
 
 /* customers */
 .cs-filters {
@@ -366,6 +429,22 @@ button.cs-link:hover:enabled {
 /* abuse */
 
 /* integrations */
+h2:focus-visible {
+  outline: none;
+}
+
+input.short {
+  max-width: 160px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* Kept on the page to be read aloud: until it says something it takes no room. */
+.card > [role="status"]:empty {
+  position: absolute;
+}
 
 /* email */
 
