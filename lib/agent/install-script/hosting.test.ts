@@ -243,7 +243,8 @@ test("the panel host's agent installer is told about --no-userns-remap", async (
     const say = 'echo "$DEPLO_HOSTING $DEPLO_NO_USERNS_REMAP"\n';
     const current = join(dir, "current.sh");
     const older = join(dir, "older.sh");
-    await writeFile(current, `# token-stdin\n${say}`);
+    // It reads the token as the real script does: exiting first is a SIGPIPE for printf.
+    await writeFile(current, `# token-stdin\ncat > /dev/null\n${say}`);
     await writeFile(older, say);
     const out = await bash(
       `set -euo pipefail; export DEPLO_HOSTING=1; NO_USERNS_REMAP=1
