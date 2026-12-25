@@ -522,7 +522,9 @@ describe("the link to pay (decision 2026-12-25)", () => {
       "https://pay.example.com/inv/42",
     );
     await staff(() => suspendApp("prj_web", null, "https://pay.example.com/b"));
-    assert.equal(await link(), "https://pay.example.com/inv/42", "kept");
+    assert.equal(await link(), "https://pay.example.com/b");
+    await staff(() => suspendApp("prj_web", null, ""));
+    assert.equal(await link(), "https://pay.example.com/b", "a blank dialog");
     await staff(() => reactivateApp("prj_web"));
     assert.equal(await link(), null);
     assert.equal(await as(USER_1, () => suspendedAppPayUrl("prj_web")), null);

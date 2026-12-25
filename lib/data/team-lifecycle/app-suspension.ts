@@ -58,6 +58,7 @@ export async function appState(appId: string) {
       status: appsTable.status,
       before: appsTable.statusBeforeDeploy,
       suspendedAt: appsTable.suspendedAt,
+      suspendedPayUrl: appsTable.suspendedPayUrl,
       terminateAfter: appsTable.terminateAfter,
     })
     .from(appsTable)
@@ -103,12 +104,13 @@ export async function suspendApp(
   await requireInstanceAdmin();
   return applyAppSuspension(appId, {
     reason,
-    payUrl,
+    // Blank in the dialog is no answer: staff take the link away with setAppSuspensionPayUrl.
+    payUrl: payUrl || undefined,
     actor: await actorName(),
   });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. A second call changes nothing, its link included. */
+/** Ungated, for the hosting engine too: the caller holds its own gate. A second call stops nothing, and a `payUrl` given with it replaces the link. */
 export async function applyAppSuspension(
   appId: string,
   opts: SuspensionOptions,
@@ -119,11 +121,17 @@ export async function applyAppSuspension(
 async function suspendAppLocked(
   appId: string,
   opts: SuspensionOptions,
+  terminateAfter?: string,
 ): Promise<TeamSwitchResult> {
   const payUrl = checkedPayUrl(opts.payUrl);
   const app = await appState(appId);
-  // Again: what the first one has not stopped yet.
-  if (app.suspendedAt) return stopRows(await rowsTo("stop", { appId }));
+  if (app.suspendedAt) {
+    if (opts.payUrl !== undefined && payUrl !== app.suspendedPayUrl)
+      await writePayUrl(appId, app, payUrl, opts.actor);
+    opts.onSaved?.();
+    // Again: what the first one has not stopped yet.
+    return stopRows(await rowsTo("stop", { appId }));
+  }
   const teamSuspended = !!(await teamState(app.teamId)).suspendedAt;
   const db = getDb();
   const previews = (
@@ -153,6 +161,9 @@ async function suspendAppLocked(
         suspendedAt: nowIso(),
         suspendedReason: opts.reason?.trim() || null,
         suspendedPayUrl: payUrl,
+        // With the suspension, so a restart while it stops cannot lose a closure already promised.
+        terminateAfter,
+        closingSince: terminateAfter && nowIso(),
       })
       .where(eq(appsTable.id, appId));
     // What its suspended team already stopped becomes the App's to start again.
@@ -191,6 +202,7 @@ async function suspendAppLocked(
         }));
   });
 
+  opts.onSaved?.();
   await stopInFlight([appId]);
   const { failed } = await stopRows(await rowsTo("stop", { appId }));
   void syncSuspendedPagesSoon();
@@ -215,20 +227,29 @@ export async function setAppSuspensionPayUrl(
   await underAppLock(appId, async () => {
     const app = await appState(appId);
     if (!app.suspendedAt) throw userError("apps.notSuspended");
-    await getDb()
-      .update(appsTable)
-      .set({ suspendedPayUrl: payUrl })
-      .where(eq(appsTable.id, appId));
-    await recordActivity(
-      "instance",
-      activityText(payUrl ? "apps.payUrlChanged" : "apps.payUrlRemoved", {
-        app: app.name,
-      }),
-      actor,
-      appId,
-      app.teamId,
-    );
+    await writePayUrl(appId, app, payUrl, actor);
   });
+}
+
+async function writePayUrl(
+  appId: string,
+  app: { name: string; teamId: string },
+  payUrl: string | null,
+  actor: string,
+): Promise<void> {
+  await getDb()
+    .update(appsTable)
+    .set({ suspendedPayUrl: payUrl })
+    .where(eq(appsTable.id, appId));
+  await recordActivity(
+    "instance",
+    activityText(payUrl ? "apps.payUrlChanged" : "apps.payUrlRemoved", {
+      app: app.name,
+    }),
+    actor,
+    appId,
+    app.teamId,
+  );
 }
 
 /** Staff: lift an App's suspension, starting again what was running when it began. */
@@ -240,12 +261,15 @@ export async function reactivateApp(appId: string): Promise<TeamSwitchResult> {
 /** Ungated, for the hosting engine too. A closing App needs its closure cancelled first. */
 export async function releaseAppSuspension(
   appId: string,
-  opts: { actor: string },
+  opts: Pick<SuspensionOptions, "actor" | "onSaved">,
 ): Promise<TeamSwitchResult> {
   return underAppLock(appId, async () => {
     const app = await appState(appId);
-    // Again: what the first one has not started yet.
-    if (!app.suspendedAt) return startRows(await rowsTo("start", { appId }));
+    if (!app.suspendedAt) {
+      opts.onSaved?.();
+      // Again: what the first one has not started yet.
+      return startRows(await rowsTo("start", { appId }));
+    }
     if (app.terminateAfter) throw userError("apps.closing.cancelFirst");
     const db = getDb();
     await db
@@ -256,6 +280,7 @@ export async function releaseAppSuspension(
       .update(suspensionRunning)
       .set({ startFailedAt: null })
       .where(eq(suspensionRunning.appId, appId));
+    opts.onSaved?.();
     let result: TeamSwitchResult = { failed: [] };
     if ((await teamState(app.teamId)).suspendedAt) {
       // Its team is still suspended: the team's reactivation starts it.
@@ -300,18 +325,34 @@ export async function closeApp(
 /** Ungated, for the hosting engine too. Returns when the App is deleted; a second call keeps that date. */
 export async function scheduleAppClosure(
   appId: string,
-  opts: { reason?: string | null; actor: string; graceDays?: number },
+  opts: {
+    reason?: string | null;
+    actor: string;
+    graceDays?: number;
+    onSaved?: (closesAt: string) => void;
+  },
 ): Promise<string> {
+  const { onSaved, ...rest } = opts;
   const at = await underAppLock(appId, async () => {
-    await suspendAppLocked(appId, opts);
     const app = await appState(appId);
-    if (app.terminateAfter) return app.terminateAfter;
+    if (app.terminateAfter) {
+      onSaved?.(app.terminateAfter);
+      return app.terminateAfter;
+    }
     const days = opts.graceDays ?? (await teamClosureGraceDays());
     const at = new Date(Date.now() + days * DAY_MS).toISOString();
-    await getDb()
-      .update(appsTable)
-      .set({ terminateAfter: at, closingSince: nowIso() })
-      .where(eq(appsTable.id, appId));
+    if (app.suspendedAt) {
+      await getDb()
+        .update(appsTable)
+        .set({ terminateAfter: at, closingSince: nowIso() })
+        .where(eq(appsTable.id, appId));
+      onSaved?.(at);
+    } else
+      await suspendAppLocked(
+        appId,
+        { ...rest, onSaved: () => onSaved?.(at) },
+        at,
+      );
     await recordActivity(
       "instance",
       activityText("apps.closing", { app: app.name, date: at.slice(0, 10) }),
@@ -322,7 +363,12 @@ export async function scheduleAppClosure(
     return at;
   });
   const teamId = await emptiedTeam(appId);
-  if (teamId) await scheduleTeamClosure(teamId, opts);
+  if (teamId) {
+    await scheduleTeamClosure(teamId, rest);
+    // Cancelled while its team was closing: that cancel looked at the team too early to keep it.
+    if (!(await appState(appId)).terminateAfter)
+      await cancelScheduledClosure(teamId, { actor: opts.actor });
+  }
   return at;
 }
 
