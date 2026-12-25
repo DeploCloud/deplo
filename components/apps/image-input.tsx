@@ -102,6 +102,7 @@ export function ImageInput({
     async function run() {
       if (!raw) {
         setSuggestions([]);
+        setLoading(false);
         return;
       }
       setLoading(true);
@@ -137,7 +138,8 @@ export function ImageInput({
         setHighlight(0);
       } catch {
       } finally {
-        setLoading(false);
+        // An aborted search leaves the spinner to the one that replaced it.
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
     run();
