@@ -122,7 +122,5 @@ export const registries = pgTable(
     passwordEnc: text("password_enc").notNull(),
     createdAt: isoTimestamptz("created_at").notNull(),
   },
-  (t) => [
-    index("registries_team_created_idx").on(t.teamId, t.createdAt.desc()),
-  ],
+  (t) => [index("registries_team_created_idx").on(t.teamId, t.createdAt)],
 );

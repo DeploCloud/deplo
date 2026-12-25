@@ -78,11 +78,7 @@ export const deployments = pgTable(
     waitCount: integer("wait_count").notNull().default(0),
   },
   (t) => [
-    index("deployments_app_created_idx").on(
-      t.appId,
-      t.createdAt.desc(),
-      t.seq.desc(),
-    ),
+    index("deployments_app_created_idx").on(t.appId, t.createdAt, t.seq),
     index("deployments_creator_user_idx").on(t.creatorUserId),
     index("deployments_queued_server_idx")
       .on(t.serverId, t.createdAt, t.seq)
@@ -94,11 +90,7 @@ export const deployments = pgTable(
     index("deployments_in_flight_app_idx")
       .on(t.appId)
       .where(sql`${t.status} in ('queued', 'building')`),
-    index("deployments_preview_idx").on(
-      t.previewId,
-      t.createdAt.desc(),
-      t.seq.desc(),
-    ),
+    index("deployments_preview_idx").on(t.previewId, t.createdAt, t.seq),
   ],
 );
 

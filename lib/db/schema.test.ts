@@ -359,3 +359,11 @@ test("schema: a column nothing reads any more is dropped", async () => {
     .map((x) => `${x.t}.${x.c}`);
   assert.deepEqual(leftover, [], "add a migration with DROP COLUMN IF EXISTS");
 });
+
+test("no index is NULLS LAST: ORDER BY ... DESC could not read it", async () => {
+  // Leave `.desc()` off an index; Postgres reads an ascending one backwards.
+  const { rows } = await pg.query<{ indexname: string }>(
+    "select indexname from pg_indexes where schemaname = 'public' and indexdef like '%NULLS LAST%'",
+  );
+  assert.deepEqual(rows, []);
+});

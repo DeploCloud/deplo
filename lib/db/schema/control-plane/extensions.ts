@@ -77,10 +77,10 @@ export const extensionRuns = pgTable(
     error: text("error"),
   },
   (t) => [
-    index("extension_runs_installation_idx").on(
-      t.installationId,
-      t.startedAt.desc(),
-    ),
+    index("extension_runs_installation_idx").on(t.installationId, t.startedAt),
+    index("extension_runs_failed_idx")
+      .on(t.installationId, t.startedAt)
+      .where(sql`${t.failure} IS NOT NULL`),
     index("extension_runs_started_idx").on(t.startedAt),
     check(
       "extension_runs_trigger_check",
@@ -119,10 +119,7 @@ export const extensionDecisions = pgTable(
   },
   (t) => [
     index("extension_decisions_run_idx").on(t.runId, t.seq),
-    index("extension_decisions_team_created_idx").on(
-      t.teamId,
-      t.createdAt.desc(),
-    ),
+    index("extension_decisions_team_created_idx").on(t.teamId, t.createdAt),
     index("extension_decisions_superficial_idx")
       .on(t.createdAt)
       .where(sql`${t.superficial}`),

@@ -54,10 +54,7 @@ export const backupDestination = pgTable(
     resolvedPath: text("resolved_path"),
   },
   (t) => [
-    index("backup_destination_team_created_idx").on(
-      t.teamId,
-      t.createdAt.desc(),
-    ),
+    index("backup_destination_team_created_idx").on(t.teamId, t.createdAt),
     index("backup_destination_last_test_server_idx").on(t.lastTestServerId),
     index("backup_destination_server_idx").on(t.serverId),
     check(
@@ -153,11 +150,7 @@ export const backupRuns = pgTable(
     finishedAt: isoTimestamptz("finished_at"),
   },
   (t) => [
-    index("backup_runs_team_started_idx").on(
-      t.teamId,
-      t.startedAt.desc(),
-      t.seq.desc(),
-    ),
+    index("backup_runs_team_started_idx").on(t.teamId, t.startedAt, t.seq),
     index("backup_runs_running_idx")
       .on(t.status)
       .where(sql`${t.status} = 'running'`),

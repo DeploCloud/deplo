@@ -50,6 +50,11 @@ export function getPool(): Pool {
     max: Number(process.env.DEPLO_DATABASE_POOL_MAX || 10),
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
+    // Compiling one of these queries costs more than running it: 24 of the 26 ms an Activity count took.
+    // Not a startup option: a pooler refuses those.
+    onConnect: async (client) => {
+      await client.query("set jit = off").catch(() => {});
+    },
   });
   return pool;
 }

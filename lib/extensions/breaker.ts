@@ -133,9 +133,9 @@ export async function workerHealth(
 ): Promise<Map<string, WorkerHealth>> {
   const ids = rows.map((r) => r.id);
   if (ids.length === 0) return new Map();
-  const latest = (failedOnly: boolean) =>
-    getDb()
-      .selectDistinctOn([extensionRuns.installationId], {
+  const latest = (failedOnly: boolean) => {
+    const run = getDb()
+      .select({
         id: extensionRuns.installationId,
         failure: extensionRuns.failure,
         error: extensionRuns.error,
@@ -144,15 +144,25 @@ export async function workerHealth(
       .from(extensionRuns)
       .where(
         and(
-          inArray(extensionRuns.installationId, ids),
+          eq(extensionRuns.installationId, extensionInstallations.id),
           failedOnly ? isNotNull(extensionRuns.failure) : undefined,
         ),
       )
-      .orderBy(
-        extensionRuns.installationId,
-        desc(extensionRuns.startedAt),
-        desc(extensionRuns.id),
-      );
+      .orderBy(desc(extensionRuns.startedAt), desc(extensionRuns.id))
+      .limit(1)
+      .as("run");
+    // One index probe each, not a read of the whole log.
+    return getDb()
+      .select({
+        id: run.id,
+        failure: run.failure,
+        error: run.error,
+        at: run.at,
+      })
+      .from(extensionInstallations)
+      .innerJoinLateral(run, sql`true`)
+      .where(inArray(extensionInstallations.id, ids));
+  };
   const [last, failed] = await Promise.all([latest(false), latest(true)]);
   // A run of the version before an update stays in the log, not on the card.
   const since = new Map(rows.map((r) => [r.id, r.updatedAt ?? null]));

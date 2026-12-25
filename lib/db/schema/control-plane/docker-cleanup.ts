@@ -24,8 +24,8 @@ export const dockerCleanupRuns = pgTable(
   (t) => [
     index("docker_cleanup_runs_server_started_idx").on(
       t.serverId,
-      t.startedAt.desc(),
-      t.seq.desc(),
+      t.startedAt,
+      t.seq,
     ),
     index("docker_cleanup_runs_running_idx")
       .on(t.status)
