@@ -107,7 +107,15 @@ export async function setTeamQuota(
   input: QuotaInput | null,
 ): Promise<TeamQuota | null> {
   await requireInstanceAdmin();
-  const actor = await actorName();
+  return writeTeamQuota(teamId, input, { actor: await actorName() });
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. */
+export async function writeTeamQuota(
+  teamId: string,
+  input: QuotaInput | null,
+  opts: { actor: string },
+): Promise<TeamQuota | null> {
   const clean = input ? cleanTeamQuota(input) : null;
   const quota =
     clean && Object.values(clean).some((v) => v !== null) ? clean : null;
@@ -124,7 +132,7 @@ export async function setTeamQuota(
   await recordActivity(
     "instance",
     activityText(quota ? "teams.quotaSet" : "teams.quotaLifted"),
-    actor,
+    opts.actor,
     null,
     teamId,
   );
@@ -146,7 +154,14 @@ export async function quotaCpuOvercommit(): Promise<number> {
 /** Staff: how many times its cores a server may hand out as team CPU. */
 export async function setQuotaCpuOvercommit(ratio: number): Promise<number> {
   await requireInstanceAdmin();
-  const actor = await actorName();
+  return writeQuotaCpuOvercommit(ratio, { actor: await actorName() });
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. */
+export async function writeQuotaCpuOvercommit(
+  ratio: number,
+  opts: { actor: string },
+): Promise<number> {
   if (!Number.isFinite(ratio) || ratio < 1 || ratio > MAX_CPU_OVERCOMMIT)
     throw userError("teams.quota.overcommitRange", { max: MAX_CPU_OVERCOMMIT });
   const value = Math.round(ratio * 10) / 10;
@@ -161,7 +176,7 @@ export async function setQuotaCpuOvercommit(ratio: number): Promise<number> {
   await recordActivity(
     "instance",
     activityText("teams.cpuOvercommitSet", { ratio: value }),
-    actor,
+    opts.actor,
   );
   return value;
 }

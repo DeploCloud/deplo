@@ -49,9 +49,11 @@ import {
   quotaCpuOvercommit,
   setQuotaCpuOvercommit,
   setTeamQuota,
+  writeQuotaCpuOvercommit,
+  writeTeamQuota,
 } from "./quota";
 import { setAppPriority, setDatabasePriority } from "./priority";
-import { teamResources } from "./resources";
+import { readTeamUsage, teamResources } from "./resources";
 
 const STAFF = "user_staff";
 const MEMBER = "user_member";
@@ -369,4 +371,91 @@ test("each workload shows its reading; a private folder's App stays out", async 
   // The total is the team's real one, hidden App included.
   assert.equal(r.usage!.cpuMillis, 1000);
   assert.equal(r.usage!.memoryBytes, 100);
+});
+
+test("writeTeamQuota needs nobody signed in and names who acts", async () => {
+  const by = { actor: "Anna via hosting" };
+  assert.deepEqual(await writeTeamQuota(TEAM_A, PLAN, by), PLAN);
+  assert.deepEqual(await asStaff(() => getTeamQuota(TEAM_A)), PLAN);
+  assert.equal(await writeTeamQuota(TEAM_A, null, by), null);
+  assert.deepEqual(
+    (await db.select().from(activities)).map((a) => [a.teamId, a.actor]),
+    [
+      [TEAM_A, by.actor],
+      [TEAM_A, by.actor],
+    ],
+  );
+  await assert.rejects(writeTeamQuota("team_nobody", PLAN, by), {
+    key: "teams.notFound",
+  });
+  await assert.rejects(writeTeamQuota(TEAM_A, { diskGb: 0 }, by), {
+    key: "teams.quota.outOfRange",
+  });
+});
+
+test("writeQuotaCpuOvercommit needs nobody signed in and keeps the range", async () => {
+  const by = { actor: "hosting" };
+  assert.equal(await writeQuotaCpuOvercommit(2.54, by), 2.5);
+  assert.equal(await quotaCpuOvercommit(), 2.5);
+  await assert.rejects(writeQuotaCpuOvercommit(33, by), {
+    key: "teams.quota.overcommitRange",
+  });
+  const [row] = await db.select().from(activities);
+  assert.deepEqual([row!.teamId, row!.actor], [null, by.actor]);
+});
+
+test("readTeamUsage reads any team; the previous month has traffic alone", async () => {
+  await db.insert(teamServerUsage).values({
+    teamId: TEAM_A,
+    serverId: "srv_1",
+    diskBytes: 9,
+    sampledAt: at(1),
+  });
+  await db.insert(teamTraffic).values([
+    { teamId: TEAM_A, month: "2026-03", bytesIn: 3, bytesOut: 4 },
+    { teamId: TEAM_A, month: "2026-02", bytesIn: 1, bytesOut: 2 },
+    { teamId: TEAM_B, month: "2026-02", bytesIn: 70, bytesOut: 80 },
+  ]);
+  await writeTeamQuota(TEAM_A, PLAN, { actor: "hosting" });
+  // The 31st: a month back by date arithmetic would land in March again.
+  const now = new Date("2026-03-31T23:00:00.000Z");
+  const current = await readTeamUsage(TEAM_A, "current", now);
+  assert.deepEqual(current.quota, PLAN);
+  assert.equal(current.usage!.diskBytes, 9);
+  assert.equal(current.usage!.trafficInBytes, 3);
+  const { usage } = await readTeamUsage(TEAM_A, "previous", now);
+  assert.deepEqual(usage, {
+    cpuMillis: null,
+    memoryBytes: null,
+    diskBytes: null,
+    trafficInBytes: 1,
+    trafficOutBytes: 2,
+    sampledAt: null,
+  });
+  assert.equal(
+    (await readTeamUsage(TEAM_B, "current", now)).usage,
+    null,
+    "nothing sampled",
+  );
+  const april = new Date("2026-04-15T00:00:00.000Z");
+  assert.equal(
+    (await readTeamUsage(TEAM_B, "previous", april)).usage,
+    null,
+    "a month nothing counted",
+  );
+  await assert.rejects(readTeamUsage("team_nobody", "current"), {
+    key: "teams.notFound",
+  });
+});
+
+test("readTeamUsage counts what the Resources page counts", async () => {
+  await seedApp(db, { id: "prj_web", slug: "web" });
+  await seedDatabase(db, { id: "db_main", name: "main" });
+  const mine = await asUser(() => teamResources());
+  const { appCount, databaseCount } = await readTeamUsage(TEAM_A, "current");
+  assert.deepEqual(
+    { appCount, databaseCount },
+    { appCount: mine.appCount, databaseCount: mine.databaseCount },
+  );
+  assert.deepEqual([appCount, databaseCount], [1, 1]);
 });

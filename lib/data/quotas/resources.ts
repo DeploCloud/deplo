@@ -12,6 +12,7 @@ import {
 } from "../../db/schema/control-plane/quotas";
 import { requireActiveTeamId, requireTeamWide } from "../../membership";
 import { appCapabilitiesForTeam } from "../node-access";
+import { teamState } from "../team-lifecycle/suspension";
 import { readTeamQuota, type TeamQuota } from "./quota";
 import { asPriority, type Priority } from "./priority";
 import { trafficMonth } from "./usage";
@@ -67,13 +68,80 @@ function teamTotals(
   };
 }
 
+type TeamTrafficUsage = Pick<
+  TeamUsageDTO,
+  "trafficInBytes" | "trafficOutBytes"
+> & {
+  [K in "cpuMillis" | "memoryBytes" | "diskBytes" | "sampledAt"]: null;
+};
+
+export interface TeamUsageReading {
+  quota: TeamQuota | null;
+  /** Null while nothing measured the team. A past month kept its traffic alone. */
+  usage: TeamUsageDTO | TeamTrafficUsage | null;
+  appCount: number;
+  databaseCount: number;
+}
+
+/** Ungated, for the hosting engine: the caller holds its own gate. The counts are always today's. */
+export async function readTeamUsage(
+  teamId: string,
+  month: "current" | "previous",
+  now = new Date(),
+): Promise<TeamUsageReading> {
+  await teamState(teamId);
+  const db = getDb();
+  const at = new Date(now);
+  if (month === "previous") at.setUTCDate(0);
+  const [{ quota, servers, readings, traffic }, appCount, databaseCount] =
+    await Promise.all([
+      usageRows(teamId, trafficMonth(at)),
+      db.$count(appsTable, eq(appsTable.teamId, teamId)),
+      db.$count(databasesTable, eq(databasesTable.teamId, teamId)),
+    ]);
+  const past = traffic && {
+    cpuMillis: null,
+    memoryBytes: null,
+    diskBytes: null,
+    trafficInBytes: traffic.bytesIn,
+    trafficOutBytes: traffic.bytesOut,
+    sampledAt: null,
+  };
+  return {
+    quota,
+    usage:
+      month === "current"
+        ? teamTotals(servers, readings, traffic)
+        : (past ?? null),
+    appCount,
+    databaseCount,
+  };
+}
+
+async function usageRows(teamId: string, month: string) {
+  const db = getDb();
+  const [quota, servers, readings, [traffic]] = await Promise.all([
+    readTeamQuota(teamId),
+    db.select().from(teamServerUsage).where(eq(teamServerUsage.teamId, teamId)),
+    db
+      .select()
+      .from(teamWorkloadUsage)
+      .where(eq(teamWorkloadUsage.teamId, teamId)),
+    db
+      .select()
+      .from(teamTraffic)
+      .where(and(eq(teamTraffic.teamId, teamId), eq(teamTraffic.month, month))),
+  ]);
+  return { quota, servers, readings, traffic };
+}
+
 /** The active team's plan and what it uses: what the Resources page shows its members. */
 export async function teamResources(): Promise<TeamResourcesDTO> {
   await requireTeamWide("resources");
   const teamId = await requireActiveTeamId();
   const db = getDb();
-  const [quota, apps, dbs, servers, readings, [traffic]] = await Promise.all([
-    readTeamQuota(teamId),
+  const [{ quota, servers, readings, traffic }, apps, dbs] = await Promise.all([
+    usageRows(teamId, trafficMonth(new Date())),
     db
       .select({
         id: appsTable.id,
@@ -101,20 +169,6 @@ export async function teamResources(): Promise<TeamResourcesDTO> {
       .from(databasesTable)
       .where(eq(databasesTable.teamId, teamId))
       .orderBy(asc(databasesTable.name)),
-    db.select().from(teamServerUsage).where(eq(teamServerUsage.teamId, teamId)),
-    db
-      .select()
-      .from(teamWorkloadUsage)
-      .where(eq(teamWorkloadUsage.teamId, teamId)),
-    db
-      .select()
-      .from(teamTraffic)
-      .where(
-        and(
-          eq(teamTraffic.teamId, teamId),
-          eq(teamTraffic.month, trafficMonth(new Date())),
-        ),
-      ),
   ]);
   // A private folder's App stays out of sight here too.
   const reach = await appCapabilitiesForTeam(teamId, apps);
