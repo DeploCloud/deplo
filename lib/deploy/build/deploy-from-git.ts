@@ -6,6 +6,7 @@ import { forkCloneUrl, resolveCloneUrl } from "../../git/clone-url";
 import { repoCloneRefusal } from "../../git/repo-access";
 import { buildMetadataToken } from "../../github/app";
 import { commitSignatureAt, publicBranchHead } from "../../github/commits";
+import { publishAppChanged } from "../../graphql/pubsub";
 import type { GitRepo } from "../../types/build";
 import { deployImageRef } from "../deploy-key";
 import {
@@ -29,6 +30,22 @@ import { log, setDep } from "./deployment-state";
 import { autoComposeSkip } from "./source-compose";
 import { destroyStack } from "./stack-lifecycle";
 import { userError } from "../../i18n/user-error";
+
+// Only the badge waits for GitHub: the App is already online by now.
+function stampSignature(
+  appId: string,
+  depId: string,
+  repo: GitRepo,
+  sha: string,
+): void {
+  void commitSignatureAt(repo, sha)
+    .then(async (commitSignature) => {
+      if (!commitSignature) return;
+      await setDep(depId, { commitSignature });
+      publishAppChanged(appId);
+    })
+    .catch(() => {});
+}
 
 export async function deployFromGit(
   ctx: DeployContext,
@@ -71,7 +88,12 @@ export async function deployFromGit(
   }
   const imageRef = deployImageRef(deployKey, depId);
   await setDep(depId, { imageRef });
-  const rendered = await renderStack(ctx, imageRef);
+  const [rendered, metadataToken] = await Promise.all([
+    renderStack(ctx, imageRef),
+    ctx.usesRailpack && !forkUrl
+      ? buildMetadataToken(project.teamId, repo.installationId ?? null)
+      : null,
+  ]);
   // An explicit compose method first only reads the file at this commit: there is no image stack yet.
   const composeYaml = ctx.stackFromSource ? "" : rendered.composeYaml;
   const { env, network } = rendered;
@@ -85,13 +107,6 @@ export async function deployFromGit(
       ? `git fetch ${fromFork ?? repo.url} (${pin.slice(0, 7)}) [on agent]`
       : `git clone ${fromFork ?? repo.url} (${dep.branch}) [on agent]`,
   );
-  const githubToken =
-    ctx.usesRailpack && !forkUrl
-      ? ((await buildMetadataToken(
-          project.teamId,
-          repo.installationId ?? null,
-        )) ?? undefined)
-      : undefined;
   const gitLeg = (
     build: typeof project.build,
     commit: string,
@@ -124,7 +139,7 @@ export async function deployFromGit(
       reuseFor: forkUrl ? undefined : depId,
       ready: ctx.ready,
       // A fork is a stranger's code: its build never borrows the team's GitHub identity.
-      githubToken,
+      githubToken: metadataToken ?? undefined,
       agentDeployId,
       ...ctx.buildServerOpts,
     });
@@ -134,13 +149,10 @@ export async function deployFromGit(
     throw new GithubCloneLimitedError();
   if (attempt.commitSha) {
     commitSha = attempt.commitSha;
-    await setDep(depId, {
-      commitSha,
-      // A preview starts with no SHA, and a push can land between start and clone.
-      ...(commitSha !== dep.commitSha && {
-        commitSignature: await commitSignatureAt(repo, commitSha),
-      }),
-    });
+    // A preview starts with no SHA, and a push can land between start and clone.
+    const moved = commitSha !== dep.commitSha;
+    await setDep(depId, { commitSha, ...(moved && { commitSignature: null }) });
+    if (moved) stampSignature(project.id, depId, repo, commitSha);
     if (
       forkUrl &&
       preview?.approvedSha &&
