@@ -22,7 +22,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
   const { team: addressed } = await props.params;
   const children = props.children;
   const user = await requireUser();
-  const staffLock = await staffLockScreen(user);
+  const staffLock = await staffLockScreen(user.id);
   if (staffLock) return staffLock;
   const [takeover, teams] = await Promise.all([
     takeoverBlocksDashboard(),

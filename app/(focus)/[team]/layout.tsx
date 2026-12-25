@@ -14,7 +14,7 @@ export default async function FocusLayout(props: LayoutProps<"/[team]">) {
   const { team: addressed } = await props.params;
   const children = props.children;
   const user = await requireUser();
-  const staffLock = await staffLockScreen(user);
+  const staffLock = await staffLockScreen(user.id);
   if (staffLock) return staffLock;
   const teams = await listMyTeams();
   if (teams.length === 0) redirect("/welcome");

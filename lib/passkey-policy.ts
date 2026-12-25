@@ -51,7 +51,10 @@ export async function passkeyCountsForThisRequest(): Promise<boolean> {
 }
 
 // The member gate's rule, for whoever is about to turn a mandate on: they must pass it themselves.
-export async function meetsTwoFactorMandate(userId: string): Promise<boolean> {
+export async function meetsTwoFactorMandate(
+  userId: string,
+  ofThisRequest = true,
+): Promise<boolean> {
   const [me] = await getDb()
     .select({
       enrolled: usersTable.twoFactorEnabled,
@@ -61,5 +64,6 @@ export async function meetsTwoFactorMandate(userId: string): Promise<boolean> {
     .where(eq(usersTable.id, userId))
     .limit(1);
   if (me?.enrolled) return true;
-  return Boolean(me?.hasPasskey) && (await passkeyCountsForThisRequest());
+  if (!me?.hasPasskey) return false;
+  return !ofThisRequest || (await passkeyCountsForThisRequest());
 }

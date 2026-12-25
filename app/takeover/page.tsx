@@ -28,6 +28,7 @@ import { TakeoverPreflight } from "@/components/takeover/takeover-preflight";
 import { sourceCopy } from "@/components/settings/migrations/sources";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { AuthChrome } from "@/components/auth/auth-chrome";
+import { staffLockScreen } from "@/components/teams/team-gate";
 import { formatHostPort } from "@/lib/host-address";
 
 export async function generateMetadata() {
@@ -46,8 +47,10 @@ export default async function TakeoverPage() {
   if (status.state === "removed")
     redirect(`/?welcome=1&takeover=${encodeURIComponent(copy.name)}`);
 
-  await requireUser();
+  const user = await requireUser();
   await noteBrowserReached();
+  const staffLock = await staffLockScreen(user.id);
+  if (staffLock) return staffLock;
 
   const sourceUrl = takeoverSourceUrl(status.platform);
 

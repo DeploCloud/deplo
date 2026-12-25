@@ -26,7 +26,10 @@ import {
   projects as projectsTable,
 } from "./db/schema/control-plane/projects";
 import { assertUser, getCurrentUser } from "./auth/current-user";
-import { staffNeedsTwoFactor } from "./auth/staff-two-factor";
+import {
+  adminAwaitingTwoFactor,
+  staffNeedsTwoFactor,
+} from "./auth/staff-two-factor";
 import {
   ALL_CAPABILITIES,
   type Capability,
@@ -502,10 +505,11 @@ export async function isInstanceAdmin(): Promise<boolean> {
 
 export async function requireInstanceAdmin(): Promise<{ userId: string }> {
   const user = await assertUser();
-  if (!user.isInstanceAdmin || !tokenHoldsInstanceAdmin())
+  if (!user.isInstanceAdmin || !tokenHoldsInstanceAdmin()) {
+    if (tokenHoldsInstanceAdmin() && (await adminAwaitingTwoFactor(user.id)))
+      throw userError("access.staffTwoFactor");
     throw userError("access.instanceAdminOnly");
-  if (await staffNeedsTwoFactor(user.id))
-    throw userError("access.staffTwoFactor");
+  }
   return { userId: user.id };
 }
 
@@ -605,7 +609,9 @@ export async function storedInstanceAdmin(userId: string): Promise<boolean> {
     .from(usersTable)
     .where(eq(usersTable.id, userId))
     .limit(1);
-  return Boolean(rows[0]?.isInstanceAdmin);
+  return (
+    Boolean(rows[0]?.isInstanceAdmin) && !(await staffNeedsTwoFactor(userId))
+  );
 }
 
 export type ResourceKind = "app" | "database" | "project";
@@ -670,7 +676,10 @@ async function hasGrant(
     .where(eq(usersTable.id, user.id))
     .limit(1);
   const raw = rows[0];
-  const admin = raw?.isInstanceAdmin && (!caller || tokenHoldsInstanceAdmin());
+  const admin =
+    raw?.isInstanceAdmin &&
+    (!caller || tokenHoldsInstanceAdmin()) &&
+    !(await staffNeedsTwoFactor(user.id));
   return Boolean(raw && (admin || raw[flag]));
 }
 
@@ -691,9 +700,9 @@ export async function userMayConfigureTraefik(
     .from(usersTable)
     .where(eq(usersTable.id, userId))
     .limit(1);
-  return Boolean(
-    row && !row.suspended && (row.granted || (allowAdmin && row.admin)),
-  );
+  if (!row || row.suspended) return false;
+  if (row.granted) return true;
+  return allowAdmin && row.admin && !(await staffNeedsTwoFactor(userId));
 }
 
 export async function canConfigureTraefik(): Promise<boolean> {

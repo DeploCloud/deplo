@@ -6,7 +6,7 @@ import {
   TwoFactorRequiredError,
 } from "@/lib/membership";
 import { userHasPasskey } from "@/lib/passkey-policy";
-import { staffNeedsTwoFactor } from "@/lib/auth/staff-two-factor";
+import { adminAwaitingTwoFactor } from "@/lib/auth/staff-two-factor";
 import { FinishSetupScreen } from "@/components/auth/finish-setup-screen";
 import { TwoFactorLockScreen } from "@/components/settings/security/two-factor-lock-screen";
 import { NoTeamAccessScreen } from "@/components/teams/no-team-access";
@@ -22,12 +22,8 @@ export function wrongTeamScreen(teams: MyTeam[], addressed: string, rest = "") {
 }
 
 /** A hosting instance admin without two-factor gets only the screen that turns it on. */
-export async function staffLockScreen(user: {
-  id: string;
-  isInstanceAdmin: boolean;
-}) {
-  if (!user.isInstanceAdmin || !(await staffNeedsTwoFactor(user.id)))
-    return null;
+export async function staffLockScreen(userId: string) {
+  if (!(await adminAwaitingTwoFactor(userId))) return null;
   return <TwoFactorLockScreen staff />;
 }
 

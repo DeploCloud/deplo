@@ -12,6 +12,7 @@ import type { PublicUser } from "../types/identity";
 import { asLocale } from "../i18n/locales";
 import { userError } from "../i18n/user-error";
 import { currentIdentity } from "./request-context";
+import { staffNeedsTwoFactor } from "./staff-two-factor";
 import { authHeaders } from "./session-cookies";
 import { SESSION_MAX_AGE_MS } from "./session-constants";
 
@@ -42,14 +43,15 @@ async function toPublic(u: {
   mustChangePassword: boolean | null;
   locale: string | null;
 }): Promise<PublicUser> {
+  // A temporary password the host also knows must not reach instance-admin powers.
+  const admin = (u.isInstanceAdmin ?? false) && !u.mustChangePassword;
   return {
     id: u.id,
     email: u.email,
     username: u.username,
     name: u.name,
     role: u.role as PublicUser["role"],
-    // A temporary password the host also knows must not reach instance-admin powers.
-    isInstanceAdmin: (u.isInstanceAdmin ?? false) && !u.mustChangePassword,
+    isInstanceAdmin: admin && !(await staffNeedsTwoFactor(u.id)),
     avatarColor: u.avatarColor,
     avatarUrl: avatarUrlFor(u),
     twoFactorEnabled: u.twoFactorEnabled ?? false,
@@ -74,10 +76,12 @@ const currentSession = cache(async () => {
   return s;
 });
 
+export async function signedInUserId(): Promise<string | undefined> {
+  return currentIdentity()?.userId ?? (await currentSession())?.user?.id;
+}
+
 export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
-  const override = currentIdentity();
-  let uid = override?.userId;
-  if (!uid) uid = (await currentSession())?.user?.id;
+  const uid = await signedInUserId();
   if (!uid) return null;
   const rows = await getDb()
     .select({ ...PUBLIC_USER_COLS, suspended: usersTable.suspended })

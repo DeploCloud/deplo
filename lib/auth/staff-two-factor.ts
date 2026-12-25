@@ -5,23 +5,43 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { users } from "../db/schema/control-plane/identity";
 import { isHostingProfile } from "../data/hosting/profile";
-import { storedInstanceAdmin, userInstanceGrants } from "../membership";
+import { userInstanceGrants } from "../membership";
+import { meetsTwoFactorMandate } from "../passkey-policy";
+import { signedInUserId } from "./current-user";
+
+// The column itself: storedInstanceAdmin already drops an admin this module refuses.
+async function adminRow(userId: string) {
+  const [row] = await getDb()
+    .select({
+      admin: users.isInstanceAdmin,
+      mustChangePassword: users.mustChangePassword,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  return row;
+}
 
 /** An instance admin, or anyone holding an extension permission of reach `instance`. */
 export async function isStaffUser(userId: string): Promise<boolean> {
   return (
-    (await storedInstanceAdmin(userId)) ||
+    Boolean((await adminRow(userId))?.admin) ||
     (await userInstanceGrants(userId)).length > 0
   );
 }
 
-/** A hosting Deplo's staff must have two-factor on; a passkey does not stand in for it. */
+/** A hosting Deplo's staff need a second factor, by the team mandate's rule: the sign-in method counts only for whoever is asking. */
 export async function staffNeedsTwoFactor(userId: string): Promise<boolean> {
   if (!(await isHostingProfile()) || !(await isStaffUser(userId))) return false;
-  const [me] = await getDb()
-    .select({ enabled: users.twoFactorEnabled })
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1);
-  return !me?.enabled;
+  return !(await meetsTwoFactorMandate(
+    userId,
+    (await signedInUserId()) === userId,
+  ));
+}
+
+/** An instance admin who counts as none until they add a second factor. */
+export async function adminAwaitingTwoFactor(userId: string): Promise<boolean> {
+  const row = await adminRow(userId);
+  if (!row?.admin || row.mustChangePassword) return false;
+  return staffNeedsTwoFactor(userId);
 }
