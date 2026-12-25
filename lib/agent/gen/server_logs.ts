@@ -28,8 +28,8 @@ export interface ApplyServerLogsResponse {
 }
 
 /**
- * With any of fields 4-7 set, a page may be empty yet carry a new next_cursor: keep paging while it changes and
- * the window is not over.
+ * With any of fields 4-7 set, a page may be empty yet move next_cursor. With until_unix_ms set, keep paging until
+ * window_end.
  */
 export interface ReadServerLogRequest {
   /** Where the last read stopped; empty starts at since_unix_ms, or at the oldest row kept. */
@@ -39,7 +39,7 @@ export interface ReadServerLogRequest {
   limit: number;
   /** The newest row wanted, inclusive; 0 means no upper bound. */
   untilUnixMs: number;
-  /** Exact address: egress_ip or source_ip of a connection, client_ip of a request. IPv6 in canonical form. */
+  /** The same address in any notation: egress_ip or source_ip of a connection, client_ip of a request. */
   matchIp: string;
   /** Requests only: the host, whole, in any case. */
   matchHost: string;
@@ -51,10 +51,15 @@ export interface ReadConnectionLogResponse {
   rows: ConnectionRow[];
   /** Ask again from here; the same cursor when nothing is new. */
   nextCursor: string;
-  /** Rows between the cursor and the first one sent were removed by their keep time or the ceiling. */
+  /**
+   * The log does not reach back to the cursor or to since_unix_ms: rows were removed by their keep time or the
+   * ceiling, or never kept.
+   */
   gap: boolean;
   /** Connections the kernel reported faster than the agent could read them, since it started. */
   lost: number;
+  /** Every row up to until_unix_ms was read: stop paging. Never set without until_unix_ms. */
+  windowEnd: boolean;
 }
 
 export interface ConnectionRow {
@@ -79,6 +84,7 @@ export interface ReadAccessLogResponse {
   rows: AccessRow[];
   nextCursor: string;
   gap: boolean;
+  windowEnd: boolean;
 }
 
 export interface AccessRow {
@@ -532,7 +538,7 @@ export const ReadServerLogRequest: MessageFns<ReadServerLogRequest> = {
 };
 
 function createBaseReadConnectionLogResponse(): ReadConnectionLogResponse {
-  return { rows: [], nextCursor: "", gap: false, lost: 0 };
+  return { rows: [], nextCursor: "", gap: false, lost: 0, windowEnd: false };
 }
 
 export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = {
@@ -548,6 +554,9 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
     }
     if (message.lost !== 0) {
       writer.uint32(32).int64(message.lost);
+    }
+    if (message.windowEnd !== false) {
+      writer.uint32(40).bool(message.windowEnd);
     }
     return writer;
   },
@@ -597,6 +606,14 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
             message.lost = longToNumber(reader.int64());
             continue;
           }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.windowEnd = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -619,6 +636,11 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
         : "",
       gap: isSet(object.gap) ? globalThis.Boolean(object.gap) : false,
       lost: isSet(object.lost) ? globalThis.Number(object.lost) : 0,
+      windowEnd: isSet(object.windowEnd)
+        ? globalThis.Boolean(object.windowEnd)
+        : isSet(object.window_end)
+        ? globalThis.Boolean(object.window_end)
+        : false,
     };
   },
 
@@ -636,6 +658,9 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
     if (message.lost !== 0) {
       obj.lost = Math.round(message.lost);
     }
+    if (message.windowEnd !== false) {
+      obj.windowEnd = message.windowEnd;
+    }
     return obj;
   },
 
@@ -648,6 +673,7 @@ export const ReadConnectionLogResponse: MessageFns<ReadConnectionLogResponse> = 
     message.nextCursor = object.nextCursor ?? "";
     message.gap = object.gap ?? false;
     message.lost = object.lost ?? 0;
+    message.windowEnd = object.windowEnd ?? false;
     return message;
   },
 };
@@ -943,7 +969,7 @@ export const ConnectionRow: MessageFns<ConnectionRow> = {
 };
 
 function createBaseReadAccessLogResponse(): ReadAccessLogResponse {
-  return { rows: [], nextCursor: "", gap: false };
+  return { rows: [], nextCursor: "", gap: false, windowEnd: false };
 }
 
 export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
@@ -956,6 +982,9 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
     }
     if (message.gap !== false) {
       writer.uint32(24).bool(message.gap);
+    }
+    if (message.windowEnd !== false) {
+      writer.uint32(32).bool(message.windowEnd);
     }
     return writer;
   },
@@ -997,6 +1026,14 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
             message.gap = reader.bool();
             continue;
           }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.windowEnd = reader.bool();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1018,6 +1055,11 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
         ? globalThis.String(object.next_cursor)
         : "",
       gap: isSet(object.gap) ? globalThis.Boolean(object.gap) : false,
+      windowEnd: isSet(object.windowEnd)
+        ? globalThis.Boolean(object.windowEnd)
+        : isSet(object.window_end)
+        ? globalThis.Boolean(object.window_end)
+        : false,
     };
   },
 
@@ -1032,6 +1074,9 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
     if (message.gap !== false) {
       obj.gap = message.gap;
     }
+    if (message.windowEnd !== false) {
+      obj.windowEnd = message.windowEnd;
+    }
     return obj;
   },
 
@@ -1043,6 +1088,7 @@ export const ReadAccessLogResponse: MessageFns<ReadAccessLogResponse> = {
     message.rows = object.rows?.map((e) => AccessRow.fromPartial(e)) || [];
     message.nextCursor = object.nextCursor ?? "";
     message.gap = object.gap ?? false;
+    message.windowEnd = object.windowEnd ?? false;
     return message;
   },
 };
