@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { prepared } from "../../db/prepared";
@@ -12,6 +12,7 @@ import {
   teams as teamsTable,
   users as usersTable,
 } from "../../db/schema/control-plane/identity";
+import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
 import { oauthAccessToken, oauthClient } from "../../db/schema/auth";
 import { OAUTH_ACCESS_TOKEN_PREFIX } from "../../auth/oauth-metadata";
 import { nowIso } from "../../ids";
@@ -54,6 +55,11 @@ export async function authenticateToken(
   raw: string,
   teamHint?: string | null,
 ): Promise<RequestIdentity | null> {
+  const row = await tokenRowFor(raw);
+  return row ? identityForTokenRow(row, teamHint) : null;
+}
+
+async function tokenRowFor(raw: string): Promise<TokenRow | null> {
   if (raw.startsWith("deplo_")) {
     const rows = await prepared("token-by-hash", (db) =>
       db
@@ -63,13 +69,37 @@ export async function authenticateToken(
         .where(eq(apiTokens.tokenHash, sql.placeholder("hash")))
         .limit(1),
     ).execute({ hash: sha256Hex(raw) });
-    return rows[0] ? identityForTokenRow(rows[0], teamHint) : null;
+    return rows[0] ?? null;
   }
-  if (raw.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) {
-    const row = await oauthTokenRow(raw);
-    return row ? identityForTokenRow(row, teamHint) : null;
-  }
+  if (raw.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) return oauthTokenRow(raw);
   return null;
+}
+
+/** The suspended or closing team a live token's owner belongs to, named by `teamHint` when given; null when none. */
+export async function suspendedTeamOfToken(
+  raw: string,
+  teamHint?: string | null,
+): Promise<string | null> {
+  const row = await tokenRowFor(raw);
+  if (!row || row.suspended) return null;
+  if (row.expiresAt && Date.parse(row.expiresAt) <= Date.now()) return null;
+  const scope = row.scoped ? await loadScope(row.id) : null;
+  const [hit] = await getDb()
+    .select({ id: teamsTable.id })
+    .from(membershipsTable)
+    .innerJoin(teamsTable, eq(teamsTable.id, membershipsTable.teamId))
+    .where(
+      and(
+        eq(membershipsTable.userId, row.userId),
+        isNotNull(teamsTable.suspendedAt),
+        scope ? inArray(teamsTable.id, scope.teamIds) : undefined,
+        teamHint
+          ? or(eq(teamsTable.id, teamHint), eq(teamsTable.slug, teamHint))
+          : undefined,
+      ),
+    )
+    .limit(1);
+  return hit?.id ?? null;
 }
 
 // A background job started by a token re-resolves it each pass, so revoking or narrowing it stops the job.

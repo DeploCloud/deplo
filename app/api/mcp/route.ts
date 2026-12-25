@@ -4,7 +4,11 @@ import {
 } from "@modelcontextprotocol/server";
 import { capRequestBody } from "@/lib/http/body-cap";
 import { TEAM_HEADER, TeamUnavailableError } from "@/lib/team-path";
-import { authenticateToken, stampMcpUse } from "@/lib/data/tokens/authenticate";
+import {
+  authenticateToken,
+  stampMcpUse,
+  suspendedTeamOfToken,
+} from "@/lib/data/tokens/authenticate";
 import { runWithIdentity } from "@/lib/auth/request-context";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getActiveTeamId, reachableCapabilities } from "@/lib/membership";
@@ -20,6 +24,8 @@ import {
 import { buildMcpServer, type McpPrincipal } from "@/lib/mcp/server";
 import { brandName } from "@/lib/branding/current";
 import { agentFromClientName, type McpAgentId } from "@/lib/mcp/agent-ids";
+import { translateError } from "@/lib/i18n/user-error";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,6 +97,10 @@ async function authenticateMcp(raw: string, team?: string | null) {
 
 type McpTeams = Awaited<ReturnType<typeof listMcpTeams>>;
 
+// A suspended or closing team drops out of a token's reach with its owner's rights, so the door says why in the panel's words.
+const suspensionRefusal = () =>
+  translateError(DEFAULT_LOCALE, "teams.suspended.readOnly");
+
 function refusalFor(
   team: string,
   known: McpTeams,
@@ -114,7 +124,10 @@ async function contextForTeam(
   const refusal = new Error(
     `This connection has no access to the team "${team}". Run list_teams to see the teams it can act in.`,
   );
-  if (!match) throw refusal;
+  if (!match)
+    throw (await suspendedTeamOfToken(raw, team))
+      ? new Error(suspensionRefusal())
+      : refusal;
 
   const identity = await authenticateMcp(raw, match.id).catch((e) => {
     if (e instanceof TeamUnavailableError) return null;
@@ -161,16 +174,25 @@ export async function POST(request: Request) {
   } catch (e) {
     if (!(e instanceof TeamUnavailableError))
       return refuse(request, e instanceof Error ? e.message : "Not authorized");
+    const why = (await suspendedTeamOfToken(raw, hint))
+      ? suspensionRefusal()
+      : e.message;
     // The MCP rules shut the named team before the route could say why: answer from a team still open.
     first = await authenticateMcp(raw).catch(() => null);
     if (!first)
       return Response.json(
-        { error: e.message },
+        { error: why },
         { status: 403, headers: OAUTH_CORS_HEADERS },
       );
-    shut = e.message;
+    shut = why;
   }
-  if (!first) return refuse(request, "That API token is not valid.");
+  if (!first)
+    return (await suspendedTeamOfToken(raw))
+      ? Response.json(
+          { error: suspensionRefusal() },
+          { status: 403, headers: OAUTH_CORS_HEADERS },
+        )
+      : refuse(request, "That API token is not valid.");
   const identity = first;
 
   type Prepared =

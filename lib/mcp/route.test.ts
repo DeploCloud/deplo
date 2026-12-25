@@ -702,6 +702,50 @@ test("losing manage_mcp everywhere refuses the door outright", async () => {
   assert.equal(ctx.teamId, TEAM_A);
 });
 
+test("a suspended team is refused at the door with the suspension's sentence, and nothing is read", async () => {
+  const { raw } = await mintToken(["view"]);
+  await pg.query(`update teams set suspended_at = now() where id = $1`, [
+    TEAM_A,
+  ]);
+  const res = await mcp(raw);
+  assert.equal(res.status, 403);
+  const error = String(res.body.error);
+  assert.match(
+    error,
+    /This team is suspended, so nothing in it can be changed/,
+  );
+  assert.doesNotMatch(error, /Connect AI agents/);
+  assert.ok(!res.body.result, "a tool answered in a suspended team");
+});
+
+test("naming a suspended team, by argument or header, gets the same refusal", async () => {
+  const conn = await connect(["view"], [TEAM_A, TEAM_B]);
+  await pg.query(`update teams set suspended_at = now() where id = $1`, [
+    TEAM_B,
+  ]);
+  const viaArg = await mcp(conn.accessToken, { toolArgs: { team: "beta" } });
+  const body = JSON.stringify(viaArg.body);
+  assert.match(body, /This team is suspended/, body);
+  assert.ok(!body.includes(`"id":"${TEAM_B}"`), "it answered about the team");
+  const viaHeader = await mcp(conn.accessToken, { team: "beta" });
+  assert.equal(viaHeader.status, 403);
+  assert.match(String(viaHeader.body.error), /This team is suspended/);
+  const home = await mcp(conn.accessToken);
+  assert.equal(toolJson(home.body).viewerTeam?.id, TEAM_A);
+});
+
+test("a closing team gets the same refusal", async () => {
+  const conn = await connect(["view"], [TEAM_A, TEAM_B]);
+  await pg.query(
+    `update teams set suspended_at = now(), terminate_after = now() + interval '7 days' where id = $1`,
+    [TEAM_B],
+  );
+  const viaArg = await mcp(conn.accessToken, { toolArgs: { team: "beta" } });
+  const body = JSON.stringify(viaArg.body);
+  assert.match(body, /This team is suspended/, body);
+  assert.ok(!body.includes(`"id":"${TEAM_B}"`), "it answered about the team");
+});
+
 test("losing manage_tokens narrows the connection to the teams that still allow it", async () => {
   const conn = await connect(["view"], [TEAM_A, TEAM_B]);
   await pg.query(
