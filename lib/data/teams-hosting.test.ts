@@ -2,16 +2,24 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 import type { ReactElement } from "react";
 
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
-import { __setTestDb, __resetTestDb } from "../db/client";
+import { __setTestDb, __resetTestDb, getDb } from "../db/client";
+import {
+  membershipCapabilities,
+  memberships,
+} from "../db/schema/control-plane/access-control";
+import { activities } from "../db/schema/control-plane/activity";
+import { teams } from "../db/schema/control-plane/identity";
+import { ALL_CAPABILITIES } from "../types/identity";
 import { runWithIdentity } from "../auth/request-context";
 import { UserError } from "../i18n/user-error";
 import { setStoredPublicBaseUrl } from "../public-url";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { writeProfileAtBoot } from "./hosting/profile";
-import { createTeam, mayCreateTeams } from "./teams";
+import { createTeam, insertTeam, mayCreateTeams, renameTeam } from "./teams";
 import WelcomePage from "../../app/welcome/page";
 import { NoActiveServicesScreen } from "../../components/teams/no-active-services";
 import { TwoFactorLockScreen } from "../../components/settings/security/two-factor-lock-screen";
@@ -132,3 +140,101 @@ for (const profile of ["standard", "hosting"] as const)
     // Its members still read that nothing is left.
     assert.equal(await welcome(CUSTOMER), NoActiveServicesScreen);
   });
+
+const teamRow = async (id: string) =>
+  (await db.select().from(teams).where(eq(teams.id, id)))[0];
+const ownersOf = (teamId: string) =>
+  db
+    .select({ userId: memberships.userId, role: memberships.role })
+    .from(memberships)
+    .where(eq(memberships.teamId, teamId));
+
+test("insertTeam makes the given person its owner, with nobody signed in", async () => {
+  await seed("hosting");
+  const team = await getDb().transaction((tx) =>
+    insertTeam(tx, { name: " Acme ", image: null, ownerUserId: CUSTOMER }),
+  );
+  assert.equal(team.name, "Acme");
+  assert.equal(team.slug, "acme");
+  assert.equal((await teamRow(team.id))!.founderUserId, CUSTOMER);
+  assert.deepEqual(await ownersOf(team.id), [
+    { userId: CUSTOMER, role: "owner" },
+  ]);
+  const caps = await db
+    .select({ capability: membershipCapabilities.capability })
+    .from(membershipCapabilities)
+    .innerJoin(
+      memberships,
+      eq(memberships.id, membershipCapabilities.membershipId),
+    )
+    .where(eq(memberships.teamId, team.id));
+  assert.equal(caps.length, ALL_CAPABILITIES.length);
+  const again = await getDb().transaction((tx) =>
+    insertTeam(tx, { name: "Acme", image: null, ownerUserId: CUSTOMER }),
+  );
+  assert.notEqual(again.slug, team.slug);
+});
+
+test("insertTeam leaves nothing behind when its transaction fails", async () => {
+  await seed("hosting");
+  const before = await db.$count(teams);
+  await assert.rejects(
+    getDb().transaction(async (tx) => {
+      await insertTeam(tx, {
+        name: "Acme",
+        image: null,
+        ownerUserId: CUSTOMER,
+      });
+      throw new Error("later step failed");
+    }),
+    /later step failed/,
+  );
+  assert.equal(await db.$count(teams), before);
+  const refuse = (input: { name: string; image: string | null }) =>
+    getDb().transaction((tx) =>
+      insertTeam(tx, { ...input, ownerUserId: CUSTOMER }),
+    );
+  await assert.rejects(
+    refuse({ name: " ", image: null }),
+    refusal("teams.nameRequired"),
+  );
+  await assert.rejects(
+    refuse({ name: "Bad", image: "https://x.io/a.png" }),
+    refusal("account.pictureUnsupported"),
+  );
+});
+
+test("standard: createTeam still makes the caller the owner", async () => {
+  await seed("standard");
+  // Past the rows it switches team, which needs a request's cookies.
+  await as(CUSTOMER, () => createTeam({ name: "Mine" })).catch(() => {});
+  const [mine] = await db.select().from(teams).where(eq(teams.slug, "mine"));
+  assert.equal(mine!.founderUserId, CUSTOMER);
+  assert.deepEqual(await ownersOf(mine!.id), [
+    { userId: CUSTOMER, role: "owner" },
+  ]);
+});
+
+test("renameTeam keeps the slug and names who did it, once per change", async () => {
+  await seed("hosting");
+  const before = (await teamRow(TEAM_A))!;
+  const by = { actor: "Anna via hosting" };
+  await renameTeam(TEAM_A, " Acme ", by);
+  await renameTeam(TEAM_A, "Acme", by);
+  const after = (await teamRow(TEAM_A))!;
+  assert.equal(after.name, "Acme");
+  assert.equal(after.slug, before.slug);
+  const log = await db.select().from(activities);
+  assert.deepEqual(
+    log.map((a) => [a.teamId, a.actor, a.message]),
+    [[TEAM_A, by.actor, `Renamed this team from ${before.name} to Acme`]],
+  );
+  await assert.rejects(
+    renameTeam(TEAM_A, " ", by),
+    refusal("teams.nameRequired"),
+  );
+  await assert.rejects(
+    renameTeam("team_nobody", "X", by),
+    refusal("teams.notFound"),
+  );
+});

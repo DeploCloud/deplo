@@ -1,7 +1,7 @@
 import "server-only";
 
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
-import { getDb } from "../db/client";
+import { getDb, type DbTx } from "../db/client";
 import { heldWithinBounds } from "./team-lifecycle/bounds";
 import {
   currentIdentity,
@@ -32,6 +32,7 @@ import {
 } from "../membership";
 import { recordActivity } from "./activity";
 import { holdsAPasskey, meetsTwoFactorMandate } from "../passkey-policy";
+import { activityText } from "../i18n/activity-text";
 import { userError } from "../i18n/user-error";
 import { isHostingProfile } from "./hosting/profile";
 import { teamAvatarUrl } from "../avatar";
@@ -270,6 +271,34 @@ export async function updateTeam(input: {
   return updated.team;
 }
 
+/** Ungated, for the hosting engine too: the caller holds its own gate. */
+export async function renameTeam(
+  teamId: string,
+  rawName: string,
+  opts: { actor: string },
+): Promise<void> {
+  const name = rawName.trim();
+  if (!name) throw userError("teams.nameRequired");
+  const from = await getDb().transaction(async (tx) => {
+    const [team] = await tx
+      .select({ name: teamsTable.name })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, teamId))
+      .for("update");
+    if (!team) throw userError("teams.notFound");
+    await tx.update(teamsTable).set({ name }).where(eq(teamsTable.id, teamId));
+    return team.name;
+  });
+  if (from === name) return;
+  await recordActivity(
+    "instance",
+    activityText("teams.renamed", { from, to: name }),
+    opts.actor,
+    null,
+    teamId,
+  );
+}
+
 export async function updateTeamAvatar(image: string | null): Promise<Team> {
   const { teamId } = await requirePersonCapability("manage_team");
   const next = image?.trim() || null;
@@ -368,53 +397,9 @@ export async function createTeam(input: {
   if (currentIdentity()?.extension) throw userError("auth.unauthorized");
   if (currentIdentity()?.token?.scope) throw userError("teams.scopedToken");
   if (!(await mayCreateTeams())) throw userError("teams.fromProvider");
-  const name = input.name.trim();
-  if (!name) throw userError("teams.nameRequired");
-  const image = input.image?.trim() || null;
-  if (image && !isValidTeamAvatarValue(image))
-    throw userError("account.pictureUnsupported");
-  const now = nowIso();
-  const team = await getDb().transaction(async (tx) => {
-    const slug = pickTeamSlug(
-      name,
-      (await tx.select({ slug: teamsTable.slug }).from(teamsTable)).map(
-        (r) => r.slug,
-      ),
-    );
-    const t: Team = {
-      id: newId("team"),
-      name,
-      slug,
-      plan: "pro",
-      founderUserId: user.id,
-      avatarUrl: teamAvatarUrl(image),
-      createdAt: now,
-    };
-    const membershipId = newId("mbr");
-    await tx.insert(teamsTable).values({
-      id: t.id,
-      name: t.name,
-      slug: t.slug,
-      plan: t.plan,
-      founderUserId: t.founderUserId,
-      image,
-      createdAt: t.createdAt,
-    });
-    await tx.insert(membershipsTable).values({
-      id: membershipId,
-      userId: user.id,
-      teamId: t.id,
-      role: "owner",
-      createdAt: now,
-    });
-    await tx.insert(membershipCapabilitiesTable).values(
-      capabilitiesForRole("owner").map((c) => ({
-        membershipId,
-        capability: c,
-      })),
-    );
-    return t;
-  });
+  const team = await getDb().transaction((tx) =>
+    insertTeam(tx, { ...input, ownerUserId: user.id }),
+  );
   await setActiveTeam(team.id);
   await recordActivity(
     "member",
@@ -422,6 +407,58 @@ export async function createTeam(input: {
     user.name,
     null,
     team.id,
+  );
+  return team;
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate, and writes the Activity. */
+export async function insertTeam(
+  tx: DbTx,
+  input: { name: string; image?: string | null; ownerUserId: string },
+): Promise<Team> {
+  const name = input.name.trim();
+  if (!name) throw userError("teams.nameRequired");
+  const image = input.image?.trim() || null;
+  if (image && !isValidTeamAvatarValue(image))
+    throw userError("account.pictureUnsupported");
+  const now = nowIso();
+  const slug = pickTeamSlug(
+    name,
+    (await tx.select({ slug: teamsTable.slug }).from(teamsTable)).map(
+      (r) => r.slug,
+    ),
+  );
+  const team: Team = {
+    id: newId("team"),
+    name,
+    slug,
+    plan: "pro",
+    founderUserId: input.ownerUserId,
+    avatarUrl: teamAvatarUrl(image),
+    createdAt: now,
+  };
+  const membershipId = newId("mbr");
+  await tx.insert(teamsTable).values({
+    id: team.id,
+    name: team.name,
+    slug: team.slug,
+    plan: team.plan,
+    founderUserId: team.founderUserId,
+    image,
+    createdAt: team.createdAt,
+  });
+  await tx.insert(membershipsTable).values({
+    id: membershipId,
+    userId: input.ownerUserId,
+    teamId: team.id,
+    role: "owner",
+    createdAt: now,
+  });
+  await tx.insert(membershipCapabilitiesTable).values(
+    capabilitiesForRole("owner").map((c) => ({
+      membershipId,
+      capability: c,
+    })),
   );
   return team;
 }
