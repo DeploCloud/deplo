@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "slug": "hosting",
+  "name": "Hosting",
+  "description": "Sells ready Apps and resource packages to your customers, driven by your billing.",
+  "version": "0.1.0",
+  "author": {
+    "name": "DeploCloud",
+    "url": "https://deplo.build"
+  },
+  "license": "AGPL-3.0-only",
+  "profile": "hosting",
+  "compat": {
+    "apiVersion": "v1",
+    "deploMin": "0.9.2",
+    "deploMax": null
+  },
+  "permissions": [
+    "users.provision",
+    "users.read",
+    "users.update",
+    "users.activation_link",
+    "users.login_link",
+    "users.export",
+    "teams.provision",
+    "teams.rename",
+    "teams.suspend",
+    "teams.reactivate",
+    "teams.close",
+    "teams.cancel_close",
+    "teams.quota",
+    "apps.provision_template",
+    "apps.suspend",
+    "apps.reactivate",
+    "apps.close",
+    "apps.cancel_close",
+    "apps.move_server",
+    "ip.pool.read",
+    "ip.pool.set",
+    "ip.assign",
+    "ip.release",
+    "ip.history",
+    "instance.teams.read",
+    "servers.capacity",
+    "usage.read",
+    "templates.read",
+    "abuse.search",
+    "email.send",
+    "destinations.approve",
+    "hosting.settings.write",
+    "servers.accept",
+    "apps.read",
+    "apps.configure",
+    "apps.deploy",
+    "domains.write",
+    "storage.read",
+    "storage.write",
+    "cron",
+    "net.fetch.approved",
+    "events.subscribe: deployment.succeeded",
+    "events.subscribe: deployment.failed",
+    "events.subscribe: database.ready",
+    "events.subscribe: team.usage_high",
+    "events.subscribe: server.offline",
+    "events.subscribe: server.online"
+  ],
+  "user_permissions": [
+    {
+      "name": "ext.hosting.view_overview",
+      "label": "See the overview",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.view_customers",
+      "label": "See customers",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.manage_customers",
+      "label": "Manage customers",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.view_services",
+      "label": "See services",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.manage_services",
+      "label": "Manage services",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.manage_products",
+      "label": "Manage products",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.view_servers",
+      "label": "See servers",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.manage_servers",
+      "label": "Accept servers",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.manage_ip_pool",
+      "label": "Manage IP addresses",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.search_abuse",
+      "label": "Find who used an IP address",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.manage_integrations",
+      "label": "Manage billing integrations",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.manage_email",
+      "label": "Edit the activation email",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    },
+    {
+      "name": "ext.hosting.manage_settings",
+      "label": "Change hosting settings",
+      "reach": "instance",
+      "defaults": {
+        "owner": false,
+        "member": false,
+        "viewer": false
+      }
+    }
+  ],
+  "actions": {
+    "overview.read": "ext.hosting.view_overview",
+    "overview.skip": "ext.hosting.manage_settings",
+    "customers.list": "ext.hosting.view_customers",
+    "customers.read": "ext.hosting.view_customers",
+    "customers.send_link": "ext.hosting.manage_customers",
+    "customers.link_user": "ext.hosting.manage_customers",
+    "customers.lifecycle": "ext.hosting.manage_customers",
+    "customers.export": "ext.hosting.manage_customers",
+    "services.list": "ext.hosting.view_services",
+    "services.read": "ext.hosting.view_services",
+    "services.lifecycle": "ext.hosting.manage_services",
+    "services.retry": "ext.hosting.manage_services",
+    "services.move": "ext.hosting.manage_services",
+    "products.list": "ext.hosting.manage_products",
+    "products.templates": "ext.hosting.manage_products",
+    "products.save": "ext.hosting.manage_products",
+    "products.activate": "ext.hosting.manage_products",
+    "servers.list": "ext.hosting.view_servers",
+    "servers.accept": "ext.hosting.manage_servers",
+    "ips.list": "ext.hosting.manage_ip_pool",
+    "ips.set_kind": "ext.hosting.manage_ip_pool",
+    "ips.assign": "ext.hosting.manage_ip_pool",
+    "ips.release": "ext.hosting.manage_ip_pool",
+    "ips.history": "ext.hosting.manage_ip_pool",
+    "abuse.search": "ext.hosting.search_abuse",
+    "integrations.list": "ext.hosting.manage_integrations",
+    "integrations.save": "ext.hosting.manage_integrations",
+    "integrations.new_key": "ext.hosting.manage_integrations",
+    "integrations.new_secret": "ext.hosting.manage_integrations",
+    "integrations.disable": "ext.hosting.manage_integrations",
+    "integrations.test": "ext.hosting.manage_integrations",
+    "integrations.requests": "ext.hosting.manage_integrations",
+    "email.read": "ext.hosting.manage_email",
+    "email.save": "ext.hosting.manage_email",
+    "email.test": "ext.hosting.manage_email",
+    "settings.read": "ext.hosting.manage_settings",
+    "settings.save": "ext.hosting.manage_settings",
+    "settings.staff_actions": "ext.hosting.manage_settings"
+  },
+  "schedules": [
+    {
+      "id": "advance",
+      "cron": "* * * * *"
+    },
+    {
+      "id": "callbacks",
+      "cron": "* * * * *"
+    },
+    {
+      "id": "reconcile",
+      "cron": "* * * * *"
+    }
+  ],
+  "webhooks": [
+    {
+      "id": "billing",
+      "label": "Billing API",
+      "sync": true,
+      "public": true
+    }
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "styles": "dist/style.css",
+    "icon": "static/icon.svg",
+    "pages": [
+      {
+        "path": "/",
+        "title": "Overview",
+        "area": "instance"
+      },
+      {
+        "path": "/customers",
+        "title": "Customers",
+        "area": "instance"
+      },
+      {
+        "path": "/services",
+        "title": "Services",
+        "area": "instance"
+      },
+      {
+        "path": "/products",
+        "title": "Products",
+        "area": "instance"
+      },
+      {
+        "path": "/servers",
+        "title": "Servers",
+        "area": "instance"
+      },
+      {
+        "path": "/ips",
+        "title": "IP addresses",
+        "area": "instance"
+      },
+      {
+        "path": "/abuse",
+        "title": "Abuse lookup",
+        "area": "instance"
+      },
+      {
+        "path": "/integrations",
+        "title": "Integrations",
+        "area": "instance"
+      },
+      {
+        "path": "/email",
+        "title": "Email",
+        "area": "instance"
+      },
+      {
+        "path": "/settings",
+        "title": "Settings",
+        "area": "instance"
+      }
+    ]
+  },
+  "worker": {
+    "entry": "worker/index.mjs",
+    "runtime": "quickjs",
+    "timeoutMs": 10000,
+    "memoryLimitMb": 64
+  },
+  "storage": {
+    "quotaMb": 1024
+  }
+}

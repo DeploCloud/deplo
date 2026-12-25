@@ -1,0 +1,770 @@
+openapi: 3.1.0
+info:
+  title: Deplo provisioning API
+  version: 1.0.0
+  license: { name: MIT, identifier: MIT }
+  description: |
+    How a billing system tells Deplo what to do: create a service, suspend it, close it, change its
+    plan, let the customer in. The WHMCS module uses only this API, so any other billing can do the same.
+
+    **You only use your own numbers.** `order_id` is one service sold, `customer_id` is one customer.
+    You never store an id of Deplo.
+
+    **No password ever travels.** The customer gets a link and picks the password in Deplo.
+
+    ## The key
+
+    Every billing system has its own key, shown once in Hosting > Integrations. Send it as
+    `Authorization: Bearer <key>`. Staff can limit it to some IP addresses. Each key has a limit of
+    requests per minute (120 unless staff change it): over it the answer is `429` with `Retry-After`.
+    An address that sends 20 wrong keys in a minute gets `429` until the minute is over.
+
+    ## Errors
+
+    `{ "error": { "code", "message", "owner" } }`. `owner` says whose problem it is: `billing` (the
+    request), `provider` (something to do in Deplo), `deplo` (try again later).
+
+    `502`, `503` and `504` with the code `unavailable` mean that Deplo could not answer. The work may
+    still finish: repeat the request as it is. A proxy in front of Deplo can answer the same codes
+    without this body.
+
+    ## States of a service
+
+    | State | Meaning |
+    | --- | --- |
+    | `provisioning` | Deplo is preparing it |
+    | `active` | It works |
+    | `suspended` | Stopped, data kept |
+    | `closing` | Stopped and hidden, deleted at `delete_after` |
+    | `deleted` | Gone for good |
+    | `failed` | The creation did not work and was cleaned up; `error` says why |
+
+    What each request does in each state (`409` = refused, the code says why):
+
+    | | provisioning | active | suspended | closing | deleted | failed |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | suspend | 409 | suspends | no change | 409 | 409 | 409 |
+    | unsuspend | 409 | no change | reactivates | 409 | 409 | 409 |
+    | terminate | 409 | closes | closes | no change | no change | marks deleted |
+    | cancel-termination | 409 | 409 | no change | suspended | 409 | 409 |
+    | change-plan | 409 | changes | changes | 409 | 409 | 409 |
+    | login-link | 409 | link | link | 409 | 409 | 409 |
+
+    "No change" is a `200` with the service as it is, so every request can be repeated safely. While
+    staff move a service to another server, every request that changes it answers `409`
+    `service_moving`.
+
+    ## Repeating a creation
+
+    The same `order_id` with the same data gives the same service, never a second one. If its creation
+    failed, the request starts it again: `202` with `provisioning`, or `200` with `active` for a Managed
+    service. In every other state nothing changes. The same
+    `order_id` with a different `product`, `customer.id`, `addons` or `domain` answers `409`
+    `order_conflict`. The comparison is with the request that created the service, also after a change
+    of plan. The customer's name, email and language are not compared.
+
+    ## Growing without breaking
+
+    New fields, error codes, extras and callback events can appear at any time: ignore what you do not
+    know. An incompatible change is a `v2` next to `v1`.
+
+    ## Callbacks
+
+    Deplo calls the address staff approved for the integration when something happens on its own. See
+    `webhooks` below. Every callback carries `X-Deplo-Signature: t=<unix seconds>,v1=<signature>`:
+
+    1. Take `t` and refuse it when it is more than 5 minutes away from your clock.
+    2. Compute the HMAC-SHA256 of `<t>.<raw body>` with the callback secret of the integration, in
+       lowercase hex.
+    3. Compare it to `v1` in constant time.
+
+    Answer any `2xx` within 8 seconds. Redirects are not followed. Otherwise Deplo tries again for 24
+    hours: every attempt has a new `t` and signature, and the same body with the same `id`. The same
+    `id` can arrive twice, and events can arrive out of order: compare `created_at`.
+
+    **Do not call this API before you have answered the callback.** Deplo may be waiting for your
+    answer before it handles other requests.
+servers:
+  - url: https://{panel}/api/extensions/hosting/hooks/billing/v1
+    variables:
+      panel:
+        { default: panel.example.com, description: Address of the Deplo panel }
+security:
+  - key: []
+tags:
+  - name: Connection
+  - name: Services
+  - name: Usage
+  - name: Customers
+
+paths:
+  /ping:
+    get:
+      tags: [Connection]
+      operationId: ping
+      summary: Check the key
+      responses:
+        "200":
+          description: The key works
+          content:
+            application/json:
+              schema: { $ref: "schemas.yaml#/Ping" }
+              example:
+                {
+                  integration: { name: Main billing, type: whmcs },
+                  version: v1,
+                }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /products:
+    get:
+      tags: [Connection]
+      operationId: listProducts
+      summary: The products on sale, for the menus of the billing
+      responses:
+        "200":
+          description: The active products
+          content:
+            application/json:
+              schema: { $ref: "schemas.yaml#/ProductList" }
+              example:
+                products:
+                  - id: n8n-small
+                    name: n8n Small
+                    mode: app
+                    app: n8n
+                    limits: { cpu_millis: 1000, memory_mb: 2048, disk_gb: 10 }
+                    ip: { kind: shared, count: 1 }
+                    addons: [memory_mb, dedicated_ips]
+                    upgrade_url: https://billing.example.com/upgrade
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services:
+    post:
+      tags: [Services]
+      operationId: createService
+      summary: Create a service
+      description: |
+        Answers right away. A single app takes minutes: the answer is `202` with `provisioning`, then
+        read the service or wait for `service.ready` or `service.failed`. A Managed service is ready at
+        once: `200` with `active`.
+
+        If there is no room, nothing is created: `503` `no_capacity`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "schemas.yaml#/ServiceCreate" }
+            example:
+              order_id: "1042"
+              product: n8n-small
+              customer:
+                {
+                  id: "55",
+                  name: Mario Rossi,
+                  email: mario@example.com,
+                  locale: it,
+                }
+              addons: { memory_mb: 1024 }
+              domain: flows.example.com
+      responses:
+        "200":
+          description: The service exists and is past its creation
+          content:
+            { application/json: { schema: { $ref: "schemas.yaml#/Service" } } }
+        "202":
+          description: Deplo is preparing it
+          content:
+            { application/json: { schema: { $ref: "schemas.yaml#/Service" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+    get:
+      tags: [Services]
+      operationId: listServices
+      summary: The services of one customer
+      parameters:
+        - name: customer_id
+          in: query
+          required: true
+          schema: { $ref: "schemas.yaml#/BillingId" }
+      responses:
+        "200":
+          description: Newest first, deleted ones included; empty if the customer is unknown
+          content:
+            {
+              application/json:
+                { schema: { $ref: "schemas.yaml#/ServiceList" } },
+            }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services/{order_id}:
+    parameters: [{ $ref: "#/components/parameters/OrderId" }]
+    get:
+      tags: [Services]
+      operationId: getService
+      summary: State, address, IPs, product, extras, dates
+      responses:
+        "200": { $ref: "#/components/responses/Service" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services/{order_id}/suspend:
+    parameters: [{ $ref: "#/components/parameters/OrderId" }]
+    post:
+      tags: [Services]
+      operationId: suspendService
+      summary: Stop the service and keep its data
+      description: |
+        Can be repeated. Repeat it with another `pay_url` to change the link the customer sees, or with
+        `null` to remove it; leave the field out to keep it.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "schemas.yaml#/Suspend" }
+            example:
+              {
+                pay_url: "https://billing.example.com/clientarea.php?action=invoices",
+              }
+      responses:
+        "200": { $ref: "#/components/responses/Service" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services/{order_id}/unsuspend:
+    parameters: [{ $ref: "#/components/parameters/OrderId" }]
+    post:
+      tags: [Services]
+      operationId: unsuspendService
+      summary: Start again what was running before the suspension
+      description: Can be repeated.
+      responses:
+        "200": { $ref: "#/components/responses/Service" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services/{order_id}/terminate:
+    parameters: [{ $ref: "#/components/parameters/OrderId" }]
+    post:
+      tags: [Services]
+      operationId: terminateService
+      summary: Close the service, with the grace period
+      description: |
+        Stopped and hidden at once, deleted at `delete_after`. Can be repeated: the date does not move.
+        Within the grace period the closure can be cancelled, from here with `cancel-termination` or by
+        staff in Deplo.
+      responses:
+        "200": { $ref: "#/components/responses/Service" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services/{order_id}/cancel-termination:
+    parameters: [{ $ref: "#/components/parameters/OrderId" }]
+    post:
+      tags: [Services]
+      operationId: cancelTermination
+      summary: Cancel the closure within the grace period
+      description: |
+        The service comes back `suspended`, with its data; `unsuspend` starts it. Can be repeated.
+      responses:
+        "200": { $ref: "#/components/responses/Service" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services/{order_id}/change-plan:
+    parameters: [{ $ref: "#/components/parameters/OrderId" }]
+    post:
+      tags: [Services]
+      operationId: changePlan
+      summary: New product or extras
+      description: |
+        The kind of service stays the same: same mode and, for a single app, same app in the same
+        variant, otherwise `409` `different_service_type`. A smaller plan that does not hold the disk
+        already used is refused with `409` `plan_too_small`. `addons` replaces the whole set of extras;
+        a field left out does not change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "schemas.yaml#/ChangePlan" }
+            example: { product: n8n-large, addons: { dedicated_ips: 1 } }
+      responses:
+        "200": { $ref: "#/components/responses/Service" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services/{order_id}/login-link:
+    parameters: [{ $ref: "#/components/parameters/OrderId" }]
+    post:
+      tags: [Services]
+      operationId: createLoginLink
+      summary: A link that lets the customer in, valid once and for 2 minutes
+      description: |
+        Send the browser there right away and do not store it. A customer with two-step verification or a
+        passkey is asked for it. A customer who has not picked a password yet can enter too. Refused with `403` `staff_account` when the account belongs to the
+        provider's staff.
+      responses:
+        "200":
+          description: The link
+          content:
+            application/json:
+              schema: { $ref: "schemas.yaml#/LoginLink" }
+              example:
+                {
+                  url: "https://panel.example.com/login/link/abc",
+                  expires_at: "2026-12-25T10:02:00Z",
+                }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /services/{order_id}/usage:
+    parameters: [{ $ref: "#/components/parameters/OrderId" }]
+    get:
+      tags: [Usage]
+      operationId: getServiceUsage
+      summary: This month and the previous one, next to what was sold
+      responses:
+        "200":
+          description: What the service used
+          content:
+            { application/json: { schema: { $ref: "schemas.yaml#/Usage" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /usage:
+    get:
+      tags: [Usage]
+      operationId: listUsage
+      summary: What every service of the integration used
+      description: |
+        For a daily update. Services in `active` and `suspended`, at most 200 at a time. A page can be
+        shorter, even empty, and not be the last: call again with `cursor` set to `next_cursor` until it
+        is `null`.
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+      responses:
+        "200":
+          description: One page
+          content:
+            {
+              application/json: { schema: { $ref: "schemas.yaml#/UsageList" } },
+            }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /customers/{customer_id}:
+    parameters: [{ $ref: "#/components/parameters/CustomerId" }]
+    get:
+      tags: [Customers]
+      operationId: getCustomer
+      summary: The customer and their services
+      responses:
+        "200": { $ref: "#/components/responses/Customer" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+    patch:
+      tags: [Customers]
+      operationId: updateCustomer
+      summary: Change name, language or email
+      description: |
+        Name and language can always change. The email only before the customer activates the account:
+        after that the answer is `409` `customer_activated`, and nothing else in the request is applied.
+        A new name also renames the customer's teams, except those the customer renamed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "schemas.yaml#/CustomerUpdate" }
+            example: { name: Mario Bianchi, locale: it }
+      responses:
+        "200": { $ref: "#/components/responses/Customer" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+  /customers/{customer_id}/activation-link:
+    parameters: [{ $ref: "#/components/parameters/CustomerId" }]
+    post:
+      tags: [Customers]
+      operationId: sendActivationLink
+      summary: Send the activation link again
+      description: |
+        The old link stops working. If staff chose "the billing sends it" for this integration, `url` is
+        the link and you must send it to the customer. Otherwise Deplo has sent it and `url` is `null`.
+        A customer who already activated the account answers `409` `customer_activated`.
+      responses:
+        "200":
+          description: A new link, valid for 7 days
+          content:
+            application/json:
+              schema: { $ref: "schemas.yaml#/ActivationLink" }
+              example:
+                {
+                  sent_by: deplo,
+                  url: null,
+                  expires_at: "2027-01-01T10:00:00Z",
+                }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "504": { $ref: "#/components/responses/Unavailable" }
+
+webhooks:
+  service.ready:
+    post:
+      operationId: onServiceReady
+      summary: A service is ready
+      description: |
+        Always sent when a creation ends well, also for a service that was `active` in the first answer.
+        `activation_url` is set only if the billing sends the activation link and the customer has not
+        activated the account yet.
+      parameters: [{ $ref: "#/components/parameters/Signature" }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "schemas.yaml#/ServiceReadyEvent" } },
+            },
+        }
+      responses: { 2XX: { description: Received } }
+  service.failed:
+    post:
+      operationId: onServiceFailed
+      summary: A creation failed; `service.error` says why
+      parameters: [{ $ref: "#/components/parameters/Signature" }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "schemas.yaml#/ServiceEvent" } },
+            },
+        }
+      responses: { 2XX: { description: Received } }
+  service.usage_warning:
+    post:
+      operationId: onServiceUsageWarning
+      summary: Disk or backups reached 80% of what was sold
+      parameters: [{ $ref: "#/components/parameters/Signature" }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "schemas.yaml#/UsageWarningEvent" } },
+            },
+        }
+      responses: { 2XX: { description: Received } }
+  service.deleted:
+    post:
+      operationId: onServiceDeleted
+      summary: The grace period is over and everything was deleted
+      parameters: [{ $ref: "#/components/parameters/Signature" }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "schemas.yaml#/ServiceEvent" } },
+            },
+        }
+      responses: { 2XX: { description: Received } }
+  service.state_changed:
+    post:
+      operationId: onServiceStateChanged
+      summary: Staff suspended, reactivated, closed or cancelled a closure in Deplo
+      description: |
+        `service.state` is the new state: `suspended`, `active` or `closing`. Never sent for what the
+        billing itself asked.
+      parameters: [{ $ref: "#/components/parameters/Signature" }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "schemas.yaml#/ServiceEvent" } },
+            },
+        }
+      responses: { 2XX: { description: Received } }
+  connection.test:
+    post:
+      operationId: onConnectionTest
+      summary: Staff try the connection from Hosting > Integrations
+      description: There is no service in it. Check the signature as always, then answer `2xx`.
+      parameters: [{ $ref: "#/components/parameters/Signature" }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "schemas.yaml#/ConnectionTestEvent" } },
+            },
+        }
+      responses: { 2XX: { description: Received } }
+  service.address_changed:
+    post:
+      operationId: onServiceAddressChanged
+      summary: The service moved to another server; `service` has the new address and IPs
+      parameters: [{ $ref: "#/components/parameters/Signature" }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "schemas.yaml#/ServiceEvent" } },
+            },
+        }
+      responses: { 2XX: { description: Received } }
+
+components:
+  securitySchemes:
+    key: { type: http, scheme: bearer, description: The key of the integration }
+
+  parameters:
+    OrderId:
+      name: order_id
+      in: path
+      required: true
+      description: Your order number
+      schema: { $ref: "schemas.yaml#/BillingId" }
+    CustomerId:
+      name: customer_id
+      in: path
+      required: true
+      description: Your customer number
+      schema: { $ref: "schemas.yaml#/BillingId" }
+    Signature:
+      name: X-Deplo-Signature
+      in: header
+      required: true
+      description: 't=<unix seconds>,v1=<HMAC-SHA256 of "t.body" in hex>'
+      schema: { type: string, pattern: "^t=[0-9]+,v1=[0-9a-f]{64}$" }
+
+  responses:
+    Service:
+      description: The service after the request
+      content:
+        { application/json: { schema: { $ref: "schemas.yaml#/Service" } } }
+    Customer:
+      description: The customer
+      content:
+        { application/json: { schema: { $ref: "schemas.yaml#/Customer" } } }
+    BadRequest:
+      description: |
+        `invalid_request`: the body is not JSON, or a field is missing or has the wrong type.
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              {
+                code: invalid_request,
+                message: The customer's email is missing.,
+                owner: billing,
+              }
+    Unauthorized:
+      description: "`invalid_key`: the key is missing, wrong or removed."
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              {
+                code: invalid_key,
+                message: This key is not valid. Create one in Hosting > Integrations.,
+                owner: billing,
+              }
+    Forbidden:
+      description: |
+        `ip_not_allowed`: the key does not accept this IP address. `staff_account`: the account belongs
+        to the provider's staff.
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              {
+                code: ip_not_allowed,
+                message: This key does not accept requests from 203.0.113.9.,
+                owner: provider,
+              }
+    NotFound:
+      description: "`service_not_found`, `customer_not_found`, or `not_found` for an unknown path."
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              {
+                code: service_not_found,
+                message: There is no service for order 1042.,
+                owner: billing,
+              }
+    Conflict:
+      description: |
+        | Code | Owner | When |
+        | --- | --- | --- |
+        | `order_conflict` | billing | The order exists with other data |
+        | `email_in_use` | provider | The email belongs to a Deplo user not linked to this customer; staff link it from the customer's page |
+        | `different_service_type` | billing | The new product is another mode, app or variant |
+        | `plan_too_small` | billing | The customer already uses more disk than the new plan has |
+        | `service_not_ready` | billing | Deplo is still preparing it |
+        | `service_failed` | provider | Its creation failed |
+        | `service_closed` | billing | It is closing or deleted |
+        | `service_not_closing` | billing | There is no closure to cancel: it is active |
+        | `service_moving` | provider | Staff are moving it to another server; try again later |
+        | `customer_activated` | billing | The customer already activated the account |
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              {
+                code: order_conflict,
+                message: Order 1042 already exists with another product.,
+                owner: billing,
+              }
+    Unprocessable:
+      description: |
+        | Code | Owner | When |
+        | --- | --- | --- |
+        | `product_not_found` | provider | No active product with this id |
+        | `addon_not_available` | provider | The product does not sell this extra |
+        | `invalid_value` | billing | An email, domain or link that cannot be used |
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              code: product_not_found
+              message: The product n8n-small does not exist. Create it in Products or check the name in the billing.
+              owner: provider
+    TooManyRequests:
+      description: "`rate_limited`: over the requests per minute of this key."
+      headers:
+        Retry-After:
+          required: true
+          description: Seconds to wait
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              {
+                code: rate_limited,
+                message: Too many requests. Try again in 20 seconds.,
+                owner: billing,
+              }
+    Unavailable:
+      description: |
+        `no_capacity` (provider): no server or IP has room, nothing was created. `server_unreachable`
+        (provider): the server of the service does not answer. `unavailable` (deplo): Deplo could not
+        answer, the only code of `502` and `504`. Repeat the last two as they are.
+      headers:
+        Retry-After:
+          required: false
+          description: Seconds to wait, when Deplo knows it
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              {
+                code: no_capacity,
+                message: No server has room for this product. Add a server or free some space.,
+                owner: provider,
+              }

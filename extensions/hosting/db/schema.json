@@ -1,0 +1,569 @@
+{
+  "tables": {
+    "products": {
+      "columns": {
+        "id": {
+          "type": "text"
+        },
+        "name": {
+          "type": "text"
+        },
+        "active": {
+          "type": "boolean",
+          "default": false
+        },
+        "mode": {
+          "type": "text"
+        },
+        "template_slug": {
+          "type": "text",
+          "nullable": true
+        },
+        "variant_slug": {
+          "type": "text",
+          "nullable": true
+        },
+        "inputs_json": {
+          "type": "text",
+          "default": "{}"
+        },
+        "cpu_millis": {
+          "type": "integer",
+          "nullable": true
+        },
+        "memory_mb": {
+          "type": "integer",
+          "nullable": true
+        },
+        "processes": {
+          "type": "integer",
+          "nullable": true
+        },
+        "disk_gb": {
+          "type": "integer",
+          "nullable": true
+        },
+        "backup_gb": {
+          "type": "integer",
+          "nullable": true
+        },
+        "bandwidth_mbit": {
+          "type": "integer",
+          "nullable": true
+        },
+        "apps": {
+          "type": "integer",
+          "nullable": true
+        },
+        "databases": {
+          "type": "integer",
+          "nullable": true
+        },
+        "ip_kind": {
+          "type": "text"
+        },
+        "ip_count": {
+          "type": "integer"
+        },
+        "addons_json": {
+          "type": "text",
+          "default": "[]"
+        },
+        "upgrade_url": {
+          "type": "text",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "updated_at": {
+          "type": "timestamptz",
+          "default": "now"
+        }
+      },
+      "primaryKey": ["id"]
+    },
+    "integrations": {
+      "columns": {
+        "id": {
+          "type": "text"
+        },
+        "name": {
+          "type": "text"
+        },
+        "type": {
+          "type": "text"
+        },
+        "key_prefix": {
+          "type": "text"
+        },
+        "key_hash": {
+          "type": "text"
+        },
+        "callback_secret": {
+          "type": "text"
+        },
+        "allowed_ips_json": {
+          "type": "text",
+          "default": "[]"
+        },
+        "per_minute": {
+          "type": "integer",
+          "default": 120
+        },
+        "callback_url": {
+          "type": "text",
+          "nullable": true
+        },
+        "activation_by": {
+          "type": "text",
+          "default": "deplo"
+        },
+        "window_start": {
+          "type": "timestamptz",
+          "default": "1970-01-01T00:00:00Z"
+        },
+        "window_count": {
+          "type": "integer",
+          "default": 0
+        },
+        "last_seen_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "callback_failed_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "disabled_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "timestamptz",
+          "default": "now"
+        }
+      },
+      "primaryKey": ["id"],
+      "indexes": [["key_prefix"]]
+    },
+    "customers": {
+      "columns": {
+        "integration_id": {
+          "type": "text"
+        },
+        "billing_id": {
+          "type": "text"
+        },
+        "id": {
+          "type": "text"
+        },
+        "name": {
+          "type": "text"
+        },
+        "email": {
+          "type": "text"
+        },
+        "locale": {
+          "type": "text",
+          "nullable": true
+        },
+        "user_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "user_intent_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "activated": {
+          "type": "boolean",
+          "default": false
+        },
+        "team_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "team_name": {
+          "type": "text",
+          "nullable": true
+        },
+        "team_intent_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "activation_expires_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "timestamptz",
+          "default": "now"
+        }
+      },
+      "primaryKey": ["integration_id", "billing_id"],
+      "indexes": [["id"], ["user_id"], ["name"], ["email"]]
+    },
+    "services": {
+      "columns": {
+        "integration_id": {
+          "type": "text"
+        },
+        "order_id": {
+          "type": "text"
+        },
+        "id": {
+          "type": "text"
+        },
+        "customer_id": {
+          "type": "text"
+        },
+        "request_hash": {
+          "type": "text"
+        },
+        "state": {
+          "type": "text"
+        },
+        "mode": {
+          "type": "text"
+        },
+        "product_id": {
+          "type": "text"
+        },
+        "product_name": {
+          "type": "text"
+        },
+        "template_slug": {
+          "type": "text",
+          "nullable": true
+        },
+        "variant_slug": {
+          "type": "text",
+          "nullable": true
+        },
+        "inputs_json": {
+          "type": "text",
+          "default": "{}"
+        },
+        "cpu_millis": {
+          "type": "integer",
+          "nullable": true
+        },
+        "memory_mb": {
+          "type": "integer",
+          "nullable": true
+        },
+        "processes": {
+          "type": "integer",
+          "nullable": true
+        },
+        "disk_gb": {
+          "type": "integer",
+          "nullable": true
+        },
+        "backup_gb": {
+          "type": "integer",
+          "nullable": true
+        },
+        "bandwidth_mbit": {
+          "type": "integer",
+          "nullable": true
+        },
+        "apps": {
+          "type": "integer",
+          "nullable": true
+        },
+        "databases": {
+          "type": "integer",
+          "nullable": true
+        },
+        "ip_kind": {
+          "type": "text"
+        },
+        "ip_count": {
+          "type": "integer"
+        },
+        "addons_json": {
+          "type": "text",
+          "default": "{}"
+        },
+        "domain": {
+          "type": "text",
+          "nullable": true
+        },
+        "upgrade_url": {
+          "type": "text",
+          "nullable": true
+        },
+        "job": {
+          "type": "text",
+          "nullable": true
+        },
+        "step": {
+          "type": "text",
+          "nullable": true
+        },
+        "job_json": {
+          "type": "text",
+          "nullable": true
+        },
+        "deadline_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "lease_token": {
+          "type": "text",
+          "nullable": true
+        },
+        "lease_until": {
+          "type": "timestamptz",
+          "default": "1970-01-01T00:00:00Z"
+        },
+        "next_run_at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "checked_at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "server_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "team_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "team_name": {
+          "type": "text",
+          "nullable": true
+        },
+        "app_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "app_name": {
+          "type": "text",
+          "nullable": true
+        },
+        "url": {
+          "type": "text",
+          "nullable": true
+        },
+        "pay_url": {
+          "type": "text",
+          "nullable": true
+        },
+        "warned_json": {
+          "type": "text",
+          "default": "{}"
+        },
+        "error_code": {
+          "type": "text",
+          "nullable": true
+        },
+        "error_message": {
+          "type": "text",
+          "nullable": true
+        },
+        "error_owner": {
+          "type": "text",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "ready_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "suspended_at": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "delete_after": {
+          "type": "timestamptz",
+          "nullable": true
+        },
+        "deleted_at": {
+          "type": "timestamptz",
+          "nullable": true
+        }
+      },
+      "primaryKey": ["integration_id", "order_id"],
+      "indexes": [
+        ["id"],
+        ["customer_id"],
+        ["app_id"],
+        ["team_id"],
+        ["job", "next_run_at"],
+        ["state", "created_at"],
+        ["checked_at"]
+      ]
+    },
+    "service_ips": {
+      "columns": {
+        "service_id": {
+          "type": "text"
+        },
+        "address": {
+          "type": "text"
+        },
+        "server_id": {
+          "type": "text"
+        },
+        "kind": {
+          "type": "text"
+        },
+        "main": {
+          "type": "boolean",
+          "default": false
+        },
+        "assignment_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "timestamptz",
+          "default": "now"
+        }
+      },
+      "primaryKey": ["service_id", "address"],
+      "indexes": [["address"]]
+    },
+    "callbacks": {
+      "columns": {
+        "id": {
+          "type": "text"
+        },
+        "integration_id": {
+          "type": "text"
+        },
+        "service_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "type": {
+          "type": "text"
+        },
+        "body": {
+          "type": "text"
+        },
+        "state": {
+          "type": "text",
+          "default": "queued"
+        },
+        "attempts": {
+          "type": "integer",
+          "default": 0
+        },
+        "next_at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "expires_at": {
+          "type": "timestamptz"
+        },
+        "lease_token": {
+          "type": "text",
+          "nullable": true
+        },
+        "lease_until": {
+          "type": "timestamptz",
+          "default": "1970-01-01T00:00:00Z"
+        },
+        "last_error": {
+          "type": "text",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "delivered_at": {
+          "type": "timestamptz",
+          "nullable": true
+        }
+      },
+      "primaryKey": ["id"],
+      "indexes": [["state", "next_at"], ["service_id"]]
+    },
+    "billing_requests": {
+      "columns": {
+        "id": {
+          "type": "text"
+        },
+        "at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "integration_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "method": {
+          "type": "text"
+        },
+        "path": {
+          "type": "text"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "code": {
+          "type": "text",
+          "nullable": true
+        },
+        "order_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "ip": {
+          "type": "text",
+          "nullable": true
+        },
+        "count": {
+          "type": "integer",
+          "default": 1
+        }
+      },
+      "primaryKey": ["id"],
+      "indexes": [["at"], ["integration_id", "at"]]
+    },
+    "staff_actions": {
+      "columns": {
+        "id": {
+          "type": "text"
+        },
+        "at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "user_id": {
+          "type": "text",
+          "nullable": true
+        },
+        "user_name": {
+          "type": "text",
+          "nullable": true
+        },
+        "action": {
+          "type": "text"
+        },
+        "target": {
+          "type": "text",
+          "nullable": true
+        },
+        "detail": {
+          "type": "text",
+          "nullable": true
+        }
+      },
+      "primaryKey": ["id"],
+      "indexes": [["at"], ["target"]]
+    }
+  }
+}

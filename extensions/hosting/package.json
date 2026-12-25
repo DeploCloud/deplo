@@ -1,0 +1,10 @@
+{
+  "name": "deplo-hosting",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "deplo-ext dev",
+    "build": "deplo-ext build",
+    "pack": "deplo-ext pack"
+  }
+}

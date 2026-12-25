@@ -1,0 +1,349 @@
+import type { Caller } from "@deplocloud/sdk/manifest";
+
+export const LOCALES = ["en", "it", "es", "de", "fr", "pt-BR"] as const;
+export type Locale = (typeof LOCALES)[number];
+
+export type State =
+  "provisioning" | "active" | "suspended" | "closing" | "deleted" | "failed";
+export type Job = "create" | "cleanup" | "plan" | "move";
+export type Mode = "app" | "managed";
+export type IpKind = "shared" | "dedicated";
+export type LifecycleOp = "suspend" | "reactivate" | "close" | "cancel_close";
+export type Owner = "billing" | "provider" | "deplo";
+
+/** The codes of openapi.yaml. */
+export const API_CODES = [
+  "invalid_request",
+  "invalid_key",
+  "ip_not_allowed",
+  "staff_account",
+  "not_found",
+  "service_not_found",
+  "customer_not_found",
+  "order_conflict",
+  "email_in_use",
+  "different_service_type",
+  "plan_too_small",
+  "service_not_ready",
+  "service_failed",
+  "service_closed",
+  "service_not_closing",
+  "service_moving",
+  "customer_activated",
+  "product_not_found",
+  "addon_not_available",
+  "invalid_value",
+  "rate_limited",
+  "no_capacity",
+  "server_unreachable",
+  "unavailable",
+] as const;
+export type ApiCode = (typeof API_CODES)[number];
+
+/** Only for the pages. */
+export const STAFF_CODES = [
+  "not_in_this_state",
+  "only_single_apps",
+  "user_not_found",
+  "user_already_linked",
+  "already_exists",
+  "asks_secret",
+  "server_not_found",
+  "address_not_found",
+  "address_in_use",
+  "address_is_main",
+  "integration_not_found",
+  "integration_disabled",
+  "callback_missing",
+  "callback_not_approved",
+  "callback_failed",
+  "link_missing",
+  "email_not_sent",
+] as const;
+export type StaffCode = (typeof STAFF_CODES)[number];
+
+export interface Refusal {
+  code: ApiCode | StaffCode;
+  /** For the provider's staff, in English: what happened and what to do. */
+  message: string;
+  owner: Owner;
+  /** Seconds. */
+  retryAfter?: number;
+  /** The field of a form that does not hold. */
+  field?: string;
+}
+export type Result<T> = { ok: true; value: T } | { ok: false; error: Refusal };
+
+export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
+export const refuse = (
+  code: Refusal["code"],
+  owner: Owner,
+  message: string,
+  more: Pick<Refusal, "retryAfter" | "field"> = {},
+): { ok: false; error: Refusal } => ({
+  ok: false,
+  error: { code, owner, message, ...more },
+});
+
+/** A function of the manifest: refusals are values, it never throws. */
+export type Fn<I, O> = (input: I, who?: Caller) => Promise<Result<O>>;
+
+/** At most PAGE_SIZE rows; `page` counts from 0. */
+export interface Page<T> {
+  rows: T[];
+  page: number;
+  more: boolean;
+}
+export const PAGE_SIZE = 50;
+
+export const LIMIT_NAMES = [
+  "cpu_millis",
+  "memory_mb",
+  "processes",
+  "disk_gb",
+  "backup_gb",
+  "bandwidth_mbit",
+  "apps",
+  "databases",
+] as const;
+export type LimitName = (typeof LIMIT_NAMES)[number];
+/** null is not sold. */
+export type Limits = Record<LimitName, number | null>;
+
+export const ADDON_NAMES = [...LIMIT_NAMES, "dedicated_ips"] as const;
+export type AddonName = (typeof ADDON_NAMES)[number];
+/** Quantities to add to the product. */
+export type Addons = Partial<Record<AddonName, number>>;
+
+export interface Sold extends Limits {
+  ip_kind: IpKind;
+  ip_count: number;
+}
+
+export interface CustomerInput {
+  id: string;
+  name: string;
+  email: string;
+  locale?: Locale;
+}
+export interface Order {
+  order_id: string;
+  product: string;
+  customer: CustomerInput;
+  addons: Addons;
+  domain: string | null;
+}
+
+// One row type per table of db/schema.json. A `*_json` column is JSON as text.
+
+export interface ProductRow extends Sold {
+  /** What the billing sends as `product`; never changes. */
+  id: string;
+  name: string;
+  active: boolean;
+  mode: Mode;
+  template_slug: string | null;
+  variant_slug: string | null;
+  /** Record<env, plain value>. */
+  inputs_json: string;
+  /** AddonName[]: the extras it sells. */
+  addons_json: string;
+  upgrade_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IntegrationRow {
+  id: string;
+  name: string;
+  type: "whmcs" | "custom";
+  key_prefix: string;
+  key_hash: string;
+  callback_secret: string;
+  /** string[]; empty lets every address in. */
+  allowed_ips_json: string;
+  per_minute: number;
+  callback_url: string | null;
+  /** Who sends the activation link. */
+  activation_by: "deplo" | "billing";
+  window_start: string;
+  window_count: number;
+  last_seen_at: string | null;
+  callback_failed_at: string | null;
+  disabled_at: string | null;
+  created_at: string;
+}
+
+export interface CustomerRow {
+  integration_id: string;
+  billing_id: string;
+  id: string;
+  name: string;
+  email: string;
+  locale: Locale | null;
+  user_id: string | null;
+  user_intent_at: string | null;
+  activated: boolean;
+  /** The team of the single Apps, never the one of a Managed service. */
+  team_id: string | null;
+  /** The last name we gave it: another one means the customer renamed it. */
+  team_name: string | null;
+  team_intent_at: string | null;
+  activation_expires_at: string | null;
+  created_at: string;
+}
+
+export interface ServiceRow extends Sold {
+  integration_id: string;
+  order_id: string;
+  id: string;
+  /** customers.id, not the billing's number. */
+  customer_id: string;
+  request_hash: string;
+  state: State;
+  mode: Mode;
+  product_id: string;
+  product_name: string;
+  template_slug: string | null;
+  variant_slug: string | null;
+  inputs_json: string;
+  /** Addons: the quantities bought. */
+  addons_json: string;
+  domain: string | null;
+  upgrade_url: string | null;
+  job: Job | null;
+  step: string | null;
+  job_json: string | null;
+  deadline_at: string | null;
+  lease_token: string | null;
+  lease_until: string;
+  next_run_at: string;
+  checked_at: string;
+  server_id: string | null;
+  team_id: string | null;
+  /** The last name we gave the team of a Managed service. */
+  team_name: string | null;
+  app_id: string | null;
+  app_name: string | null;
+  url: string | null;
+  pay_url: string | null;
+  /** Which usage warnings were sent. */
+  warned_json: string;
+  error_code: string | null;
+  error_message: string | null;
+  error_owner: Owner | null;
+  created_at: string;
+  ready_at: string | null;
+  suspended_at: string | null;
+  delete_after: string | null;
+  deleted_at: string | null;
+}
+
+export interface ServiceIpRow {
+  service_id: string;
+  address: string;
+  server_id: string;
+  kind: IpKind;
+  main: boolean;
+  assignment_id: string | null;
+  created_at: string;
+}
+
+export type CallbackType =
+  | "service.ready"
+  | "service.failed"
+  | "service.usage_warning"
+  | "service.deleted"
+  | "service.address_changed"
+  /** Staff acted from Deplo; never for what the billing asked. */
+  | "service.state_changed"
+  /** Staff try the connection: it carries no service. */
+  | "connection.test";
+
+export interface CallbackRow {
+  id: string;
+  integration_id: string;
+  service_id: string | null;
+  type: CallbackType;
+  body: string;
+  state: "queued" | "delivered" | "failed";
+  attempts: number;
+  next_at: string;
+  expires_at: string;
+  lease_token: string | null;
+  lease_until: string;
+  last_error: string | null;
+  created_at: string;
+  delivered_at: string | null;
+}
+
+export interface BillingRequestRow {
+  id: string;
+  at: string;
+  integration_id: string | null;
+  method: string;
+  path: string;
+  status: number;
+  code: string | null;
+  order_id: string | null;
+  ip: string | null;
+  /** Reads and refusals are counted in one row an hour. */
+  count: number;
+}
+
+export interface StaffActionRow {
+  id: string;
+  at: string;
+  user_id: string | null;
+  user_name: string | null;
+  action: string;
+  target: string | null;
+  detail: string | null;
+}
+
+/** What the API and the callbacks say of a service: `Service` of schemas.yaml. */
+export interface ApiService {
+  order_id: string;
+  customer_id: string;
+  state: State;
+  mode: Mode;
+  product: { id: string; name: string };
+  addons: Addons;
+  domain: string | null;
+  url: string | null;
+  ips: { address: string; kind: IpKind }[];
+  team: string | null;
+  app: string | null;
+  staff_url: string;
+  error: (Pick<Refusal, "message" | "owner"> & { code: string }) | null;
+  created_at: string;
+  ready_at: string | null;
+  suspended_at: string | null;
+  delete_after: string | null;
+  deleted_at: string | null;
+}
+
+/** null is not measured. */
+export interface ApiUsageMonth {
+  /** YYYY-MM, UTC. */
+  month: string;
+  disk_mb: number | null;
+  traffic_mb: number | null;
+  cpu_millis: number | null;
+  memory_mb: number | null;
+}
+export interface ApiUsage {
+  order_id: string;
+  sold: Partial<Record<LimitName, number>>;
+  current_month: ApiUsageMonth;
+  previous_month: ApiUsageMonth;
+}
+
+/** `ActivationLink` of schemas.yaml. */
+export interface ActivationSent {
+  sent_by: "deplo" | "billing";
+  url: string | null;
+  expires_at: string;
+}
+
+export type EmailTexts = Record<Locale, { subject: string; text: string }>;

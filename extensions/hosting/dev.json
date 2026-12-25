@@ -1,0 +1,302 @@
+{
+  "settings": {},
+  "answers": {
+    "users.read": {
+      "userId": "usr_1",
+      "name": "Mario Rossi",
+      "email": "mario@example.com",
+      "locale": "it",
+      "activated": false,
+      "staff": false
+    },
+    "users.provision": {
+      "userId": "usr_1"
+    },
+    "users.update": null,
+    "users.activation_link": {
+      "sent": true,
+      "expiresAt": "2027-01-01T10:00:00.000Z"
+    },
+    "users.login_link": {
+      "url": "https://panel.example.com/login/link/sample",
+      "expiresAt": "2026-12-25T10:02:00.000Z"
+    },
+    "users.export": {
+      "account": {
+        "userId": "usr_1",
+        "name": "Mario Rossi",
+        "username": "mario-rossi",
+        "email": "mario@example.com",
+        "locale": "it",
+        "createdAt": "2026-12-25T10:00:00.000Z"
+      },
+      "teams": [
+        {
+          "teamId": "team_1",
+          "name": "Mario Rossi apps",
+          "role": "owner"
+        }
+      ],
+      "activity": [],
+      "addresses": [],
+      "cursor": null
+    },
+    "teams.provision": {
+      "teamId": "team_1",
+      "slug": "mario-rossi-apps"
+    },
+    "teams.rename": null,
+    "teams.suspend": {
+      "accepted": true
+    },
+    "teams.reactivate": {
+      "accepted": true
+    },
+    "teams.close": {
+      "accepted": true,
+      "closesAt": "2027-01-02T10:00:00.000Z"
+    },
+    "teams.cancel_close": {
+      "accepted": true
+    },
+    "teams.quota": null,
+    "apps.provision_template": {
+      "id": "app_1",
+      "teamId": "team_1",
+      "slug": "n8n",
+      "name": "n8n",
+      "status": "stopped",
+      "url": "https://n8n.apps.example.com",
+      "projectId": null,
+      "environmentId": null,
+      "folderId": null,
+      "updatedAt": "2026-12-25T10:00:00.000Z"
+    },
+    "apps.suspend": {
+      "accepted": true
+    },
+    "apps.reactivate": {
+      "accepted": true
+    },
+    "apps.close": {
+      "accepted": true,
+      "closesAt": "2027-01-02T10:00:00.000Z"
+    },
+    "apps.cancel_close": {
+      "accepted": true
+    },
+    "apps.move_server": {
+      "accepted": true
+    },
+    "ip.pool.read": [
+      {
+        "address": "203.0.113.10",
+        "family": "ipv4",
+        "kind": "shared",
+        "onServer": true,
+        "holder": null
+      },
+      {
+        "address": "203.0.113.11",
+        "family": "ipv4",
+        "kind": "dedicated",
+        "onServer": true,
+        "holder": {
+          "assignmentId": "ipa_1",
+          "teamId": "team_1",
+          "teamName": "Mario Rossi apps",
+          "appId": "app_1",
+          "appName": "n8n",
+          "assignedAt": "2026-12-25T10:00:00.000Z"
+        }
+      },
+      {
+        "address": "203.0.113.12",
+        "family": "ipv4",
+        "kind": null,
+        "onServer": true,
+        "holder": null
+      }
+    ],
+    "ip.pool.set": null,
+    "ip.assign": {
+      "accepted": true,
+      "assignmentId": "ipa_2"
+    },
+    "ip.release": {
+      "accepted": true
+    },
+    "ip.history": [
+      {
+        "id": "ipa_1",
+        "serverId": "srv_1",
+        "address": "203.0.113.11",
+        "teamId": "team_1",
+        "teamName": "Mario Rossi apps",
+        "appId": "app_1",
+        "appName": "n8n",
+        "billingClientRef": "55",
+        "assignedAt": "2026-12-25T10:00:00.000Z",
+        "assignedBy": "hosting",
+        "releasedAt": null,
+        "releasedBy": null
+      }
+    ],
+    "instance.teams.read": [
+      {
+        "id": "team_1",
+        "name": "Mario Rossi apps",
+        "slug": "mario-rossi-apps",
+        "ownerUserId": "usr_1",
+        "memberCount": 1,
+        "appCount": 1,
+        "databaseCount": 0,
+        "ceiling": ["view"],
+        "quota": null,
+        "smtpOpen": false,
+        "deleteWhenEmpty": true,
+        "suspendedAt": null,
+        "suspendedReason": null,
+        "suspendedPayUrl": null,
+        "closesAt": null,
+        "pendingStops": []
+      }
+    ],
+    "servers.capacity": [
+      {
+        "serverId": "srv_1",
+        "name": "server-1",
+        "room": {
+          "cpuMillis": 6000,
+          "memoryMb": 12288,
+          "diskGb": 160
+        },
+        "sharedUserIds": false,
+        "accepted": false,
+        "online": true
+      },
+      {
+        "serverId": "srv_2",
+        "name": "server-2",
+        "room": {
+          "cpuMillis": 500,
+          "memoryMb": -1024,
+          "diskGb": 12
+        },
+        "sharedUserIds": true,
+        "accepted": false,
+        "online": true
+      },
+      {
+        "serverId": "srv_3",
+        "name": "server-3",
+        "room": null,
+        "sharedUserIds": null,
+        "accepted": false,
+        "online": false
+      }
+    ],
+    "usage.read": {
+      "quota": null,
+      "usage": {
+        "cpuMillis": 140,
+        "memoryBytes": 640679936,
+        "diskBytes": 851443712,
+        "trafficInBytes": 1073741824,
+        "trafficOutBytes": 4294967296,
+        "sampledAt": "2026-12-25T10:00:00.000Z"
+      },
+      "backupBytes": 0,
+      "appCount": 1,
+      "databaseCount": 0
+    },
+    "templates.read": [
+      {
+        "slug": "n8n",
+        "name": "n8n",
+        "variants": [
+          {
+            "slug": "small",
+            "name": "Small",
+            "publishesPorts": false,
+            "inputs": []
+          }
+        ]
+      },
+      {
+        "slug": "minecraft",
+        "name": "Minecraft",
+        "variants": [
+          {
+            "slug": "java",
+            "name": "Java",
+            "publishesPorts": true,
+            "inputs": []
+          }
+        ]
+      },
+      {
+        "slug": "assistant",
+        "name": "Assistant",
+        "variants": [
+          {
+            "slug": "cloud",
+            "name": "Cloud",
+            "publishesPorts": false,
+            "inputs": [
+              {
+                "env": "API_KEY",
+                "label": "API key",
+                "help": "",
+                "secret": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "abuse.search": {
+      "matches": [],
+      "unreachable": [],
+      "incomplete": []
+    },
+    "email.send": null,
+    "destinations.approve": [],
+    "hosting.settings.write": {
+      "graceDays": 7,
+      "connectionLogDays": 30,
+      "accessLogDays": 90,
+      "cpuOvercommit": 1,
+      "panelUrl": "https://panel.example.com",
+      "brandSet": true,
+      "appsZoneSet": false,
+      "emailSet": true
+    },
+    "servers.accept": null,
+    "apps.read": {
+      "id": "app_1",
+      "teamId": "team_1",
+      "slug": "n8n",
+      "name": "n8n",
+      "status": "running",
+      "url": "https://n8n.apps.example.com",
+      "projectId": null,
+      "environmentId": null,
+      "folderId": null,
+      "updatedAt": "2026-12-25T10:00:00.000Z",
+      "latestDeployment": null
+    },
+    "apps.configure": null,
+    "apps.deploy": {
+      "accepted": true,
+      "deploymentId": "dep_1"
+    },
+    "domains.write": null,
+    "net.fetch": {
+      "status": 200,
+      "headers": {},
+      "body": "",
+      "truncated": false
+    }
+  }
+}

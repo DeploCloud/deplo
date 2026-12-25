@@ -1,0 +1,400 @@
+# The data of openapi.yaml, which refers to this file.
+BillingId:
+  type: string
+  description: A number or code of the billing
+  pattern: "^[A-Za-z0-9._-]{1,64}$"
+CustomerName:
+  type: string
+  description: Up to 200 characters; Deplo shows the first 100
+  minLength: 1
+  maxLength: 200
+Locale:
+  type: string
+  description: Language of the panel and of the emails
+  enum: [en, it, es, de, fr, pt-BR]
+Timestamp: { type: string, format: date-time, description: UTC }
+
+Error:
+  type: object
+  required: [error]
+  properties:
+    error: { $ref: "#/ErrorDetail" }
+ErrorDetail:
+  type: object
+  required: [code, message, owner]
+  properties:
+    code:
+      { type: string, description: "For programs: it never changes meaning" }
+    message:
+      {
+        type: string,
+        description: "For the provider's staff: what happened and what to do",
+      }
+    owner:
+      type: string
+      enum: [billing, provider, deplo]
+      description: Whose problem it is
+
+Ping:
+  type: object
+  required: [integration, version]
+  properties:
+    integration:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string }
+        type: { type: string, enum: [whmcs, custom] }
+    version: { type: string, description: "Version of this API, `v1`" }
+
+Limits:
+  type: object
+  description: What was sold, extras included. A missing field has no value set.
+  properties:
+    cpu_millis:
+      { type: integer, minimum: 0, description: 1000 is one processor }
+    memory_mb: { type: integer, minimum: 0 }
+    processes: { type: integer, minimum: 0 }
+    disk_gb: { type: integer, minimum: 0 }
+    backup_gb: { type: integer, minimum: 0 }
+    bandwidth_mbit:
+      { type: integer, minimum: 0, description: "Speed, not monthly traffic" }
+    apps: { type: integer, minimum: 0 }
+    databases: { type: integer, minimum: 0 }
+
+AddonName:
+  type: string
+  enum:
+    [
+      cpu_millis,
+      memory_mb,
+      processes,
+      disk_gb,
+      backup_gb,
+      bandwidth_mbit,
+      apps,
+      databases,
+      dedicated_ips,
+    ]
+Addons:
+  type: object
+  description: |
+    Extras on top of the product, name and quantity to add: `{ "memory_mb": 1024 }` is 1 GB more.
+    `dedicated_ips` on a single app replaces the shared IP.
+  propertyNames: { $ref: "#/AddonName" }
+  additionalProperties: { type: integer, minimum: 1 }
+
+ProductList:
+  type: object
+  required: [products]
+  properties:
+    products: { type: array, items: { $ref: "#/Product" } }
+Product:
+  type: object
+  required: [id, name, mode, app, limits, ip, addons, upgrade_url]
+  properties:
+    id:
+      {
+        type: string,
+        pattern: "^[a-z0-9][a-z0-9-]{0,63}$",
+        description: What you send as `product`,
+      }
+    name: { type: string }
+    mode: { $ref: "#/Mode" }
+    app:
+      { type: [string, "null"], description: "The app sold, null for Managed" }
+    limits: { $ref: "#/Limits" }
+    ip:
+      type: object
+      required: [kind, count]
+      properties:
+        kind: { type: string, enum: [shared, dedicated] }
+        count: { type: integer, minimum: 1 }
+    addons:
+      type: array
+      description: The extras this product accepts
+      items: { $ref: "#/AddonName" }
+    upgrade_url: { type: [string, "null"], format: uri }
+Mode:
+  type: string
+  enum: [app, managed]
+  description: "`app` is one ready app, `managed` is a package of resources"
+
+ServiceCreate:
+  type: object
+  required: [order_id, product, customer]
+  properties:
+    order_id: { $ref: "#/BillingId" }
+    product: { type: string }
+    customer: { $ref: "#/CustomerInput" }
+    addons: { $ref: "#/Addons" }
+    domain:
+      {
+        type: string,
+        description: "A domain of the customer, for a single app",
+      }
+CustomerInput:
+  type: object
+  description: |
+    Creates the customer if the id is new. For a customer that exists only the id counts: change the
+    rest with `PATCH /customers/{customer_id}`.
+  required: [id, name, email]
+  properties:
+    id: { $ref: "#/BillingId" }
+    name: { $ref: "#/CustomerName" }
+    email: { type: string, format: email }
+    locale: { $ref: "#/Locale" }
+Suspend:
+  type: object
+  properties:
+    pay_url:
+      type: [string, "null"]
+      format: uri
+      description: "Where the customer pays, https only"
+ChangePlan:
+  type: object
+  minProperties: 1
+  properties:
+    product: { type: string }
+    addons: { $ref: "#/Addons" }
+
+ServiceList:
+  type: object
+  required: [services]
+  properties:
+    services: { type: array, items: { $ref: "#/Service" } }
+Service:
+  type: object
+  required:
+    [
+      order_id,
+      customer_id,
+      state,
+      mode,
+      product,
+      addons,
+      domain,
+      url,
+      ips,
+      team,
+      app,
+      staff_url,
+      error,
+      created_at,
+      ready_at,
+      suspended_at,
+      delete_after,
+      deleted_at,
+    ]
+  properties:
+    order_id: { $ref: "#/BillingId" }
+    customer_id: { $ref: "#/BillingId" }
+    state:
+      type: string
+      enum: [provisioning, active, suspended, closing, deleted, failed]
+    mode: { $ref: "#/Mode" }
+    product:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+    addons: { $ref: "#/Addons" }
+    domain:
+      { type: [string, "null"], description: The domain asked in the order }
+    url:
+      {
+        type: [string, "null"],
+        format: uri,
+        description: "Where the app answers, null for Managed or until it is known",
+      }
+    ips:
+      type: array
+      description: The main one first
+      items:
+        type: object
+        required: [address, kind]
+        properties:
+          address: { type: string }
+          kind: { type: string, enum: [shared, dedicated] }
+    team:
+      {
+        type: [string, "null"],
+        description: Name of the customer's team in Deplo,
+      }
+    app:
+      {
+        type: [string, "null"],
+        description: "Name of the app in Deplo, null for Managed",
+      }
+    staff_url:
+      {
+        type: string,
+        format: uri,
+        description: "The customer's page in Deplo, for the staff",
+      }
+    error:
+      description: "Why the creation failed, null in every other state"
+      oneOf:
+        - { $ref: "#/ErrorDetail" }
+        - { type: "null" }
+    created_at: { $ref: "#/Timestamp" }
+    ready_at: { $ref: "#/NullableTimestamp" }
+    suspended_at: { $ref: "#/NullableTimestamp" }
+    delete_after: { $ref: "#/NullableTimestamp" }
+    deleted_at: { $ref: "#/NullableTimestamp" }
+  example:
+    order_id: "1042"
+    customer_id: "55"
+    state: active
+    mode: app
+    product: { id: n8n-small, name: n8n Small }
+    addons: { memory_mb: 1024 }
+    domain: null
+    url: https://n8n-rossi.apps.example.com
+    ips: [{ address: 203.0.113.10, kind: shared }]
+    team: Mario Rossi apps
+    app: n8n
+    staff_url: https://panel.example.com/extensions/hosting/customers?customer=55
+    error: null
+    created_at: "2026-12-25T10:00:00Z"
+    ready_at: "2026-12-25T10:03:10Z"
+    suspended_at: null
+    delete_after: null
+    deleted_at: null
+NullableTimestamp:
+  { type: [string, "null"], format: date-time, description: UTC }
+
+LoginLink:
+  type: object
+  required: [url, expires_at]
+  properties:
+    url: { type: string, format: uri }
+    expires_at: { $ref: "#/Timestamp" }
+ActivationLink:
+  type: object
+  required: [sent_by, url, expires_at]
+  properties:
+    sent_by: { type: string, enum: [deplo, billing] }
+    url:
+      {
+        type: [string, "null"],
+        format: uri,
+        description: Set only when `sent_by` is `billing`,
+      }
+    expires_at: { $ref: "#/Timestamp" }
+
+UsageList:
+  type: object
+  required: [usage, next_cursor]
+  properties:
+    usage: { type: array, maxItems: 200, items: { $ref: "#/Usage" } }
+    next_cursor: { type: [string, "null"] }
+Usage:
+  type: object
+  required: [order_id, sold, current_month, previous_month]
+  properties:
+    order_id: { $ref: "#/BillingId" }
+    sold: { $ref: "#/Limits" }
+    current_month: { $ref: "#/UsageMonth" }
+    previous_month: { $ref: "#/UsageMonth" }
+  example:
+    order_id: "1042"
+    sold: { cpu_millis: 1000, memory_mb: 2048, disk_gb: 10 }
+    current_month:
+      {
+        month: 2026-12,
+        disk_mb: 812,
+        traffic_mb: 5120,
+        cpu_millis: 140,
+        memory_mb: 611,
+      }
+    previous_month:
+      {
+        month: 2026-11,
+        disk_mb: null,
+        traffic_mb: 4210,
+        cpu_millis: null,
+        memory_mb: null,
+      }
+UsageMonth:
+  type: object
+  description: '`null` is "not measured". Every number is of this service alone. For the current month disk, processor and memory are the last reading.'
+  required: [month, disk_mb, traffic_mb, cpu_millis, memory_mb]
+  properties:
+    month:
+      { type: string, pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$", description: UTC }
+    disk_mb: { type: [integer, "null"], minimum: 0 }
+    traffic_mb:
+      {
+        type: [integer, "null"],
+        minimum: 0,
+        description: "In and out, since the start of the month",
+      }
+    cpu_millis: { type: [integer, "null"], minimum: 0 }
+    memory_mb: { type: [integer, "null"], minimum: 0 }
+
+CustomerUpdate:
+  type: object
+  minProperties: 1
+  properties:
+    name: { $ref: "#/CustomerName" }
+    locale: { $ref: "#/Locale" }
+    email: { type: string, format: email }
+Customer:
+  type: object
+  required: [id, name, email, locale, activated, staff_url, services]
+  properties:
+    id: { $ref: "#/BillingId" }
+    name: { type: string }
+    email: { type: string, format: email }
+    locale: { $ref: "#/Locale" }
+    activated: { type: boolean, description: The customer picked a password }
+    staff_url: { type: string, format: uri }
+    services: { type: array, items: { $ref: "#/Service" } }
+
+ServiceEvent:
+  type: object
+  required: [id, type, created_at, service]
+  properties:
+    id: { type: string, description: The same at every attempt }
+    type:
+      type: string
+      enum:
+        [
+          service.ready,
+          service.failed,
+          service.usage_warning,
+          service.deleted,
+          service.state_changed,
+          service.address_changed,
+        ]
+    created_at: { $ref: "#/Timestamp" }
+    service: { $ref: "#/Service" }
+ConnectionTestEvent:
+  type: object
+  required: [id, type, created_at]
+  properties:
+    id: { type: string }
+    type: { type: string, enum: [connection.test] }
+    created_at: { $ref: "#/Timestamp" }
+ServiceReadyEvent:
+  allOf:
+    - { $ref: "#/ServiceEvent" }
+    - type: object
+      required: [activation_url]
+      properties:
+        activation_url: { type: [string, "null"], format: uri }
+UsageWarningEvent:
+  allOf:
+    - { $ref: "#/ServiceEvent" }
+    - type: object
+      required: [warning]
+      properties:
+        warning:
+          type: object
+          required: [resource, used_mb, sold_mb]
+          properties:
+            resource: { type: string, enum: [disk, backup] }
+            used_mb: { type: integer, minimum: 0 }
+            sold_mb: { type: integer, minimum: 1 }

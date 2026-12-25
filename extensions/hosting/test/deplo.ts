@@ -1,0 +1,742 @@
+import type {
+  AbuseResult,
+  AppUsage,
+  InstanceOutputs,
+  InstanceTemplate,
+  TeamQuota,
+  TeamUsage,
+} from "@deplocloud/sdk/manifest";
+import { type Answers, DeploError } from "@deplocloud/sdk/test";
+import type { Input } from "../src/shared/host";
+import type { Locale } from "../src/shared/types";
+
+const DAY_MS = 24 * 3600_000;
+const now = () => new Date().toISOString();
+const ACCEPTED = { accepted: true } as const;
+const slugOf = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+interface Suspendable {
+  suspendedAt: string | null;
+  suspendedReason: string | null;
+  suspendedPayUrl: string | null;
+  closesAt: string | null;
+  pendingStops: string[];
+}
+const running = (): Suspendable => ({
+  suspendedAt: null,
+  suspendedReason: null,
+  suspendedPayUrl: null,
+  closesAt: null,
+  pendingStops: [],
+});
+
+export interface FakeUser {
+  userId: string;
+  name: string;
+  email: string;
+  locale: Locale | null;
+  activated: boolean;
+  staff: boolean;
+}
+export interface FakeTeam extends Suspendable {
+  id: string;
+  name: string;
+  slug: string;
+  ownerUserId: string;
+  preset: "one_app" | "managed";
+  deleteWhenEmpty: boolean;
+  quota: TeamQuota | null;
+}
+export interface FakeApp extends Suspendable {
+  id: string;
+  teamId: string;
+  serverId: string;
+  name: string;
+  slug: string;
+  url: string;
+  status: "running" | "stopped" | "deploying" | "busy" | "error";
+  templateSlug: string;
+  inputs: Record<string, string>;
+  resources: { cpuMilli?: number; memoryMb?: number };
+  domains: string[];
+  deployment: {
+    id: string;
+    status: "queued" | "success" | "failed";
+    createdAt: string;
+    readyAt: string | null;
+  } | null;
+}
+export interface FakeServer {
+  serverId: string;
+  name: string;
+  size: { cpuMillis: number; memoryMb: number; diskGb: number } | null;
+  /** An offline server refuses whatever has to reach it. */
+  online: boolean;
+  sharedUserIds: boolean;
+  accepted: boolean;
+}
+export interface FakeAddress {
+  serverId: string;
+  address: string;
+  kind: "shared" | "dedicated" | null;
+}
+interface Assignment {
+  id: string;
+  serverId: string;
+  address: string;
+  teamId: string;
+  appId: string | null;
+  billingClientRef: string | null;
+  assignedAt: string;
+  releasedAt: string | null;
+}
+
+type Handlers = {
+  [A in keyof InstanceOutputs]?: (input: Input<A>) => InstanceOutputs[A];
+};
+
+/** A small Deplo in memory: what the hosting actions read and change, by the core's own rules. */
+export class Deplo {
+  readonly users = new Map<string, FakeUser>();
+  readonly teams = new Map<string, FakeTeam>();
+  readonly apps = new Map<string, FakeApp>();
+  readonly assignments: Assignment[] = [];
+  readonly emails: { to: string; subject: string; text: string }[] = [];
+  readonly destinations = new Map<
+    string,
+    InstanceOutputs["destinations.approve"][number]
+  >();
+  /** Who Deplo itself sent an activation link to. */
+  readonly activationEmails: string[] = [];
+  /** What usage.read says of a team or of an App, by its id; none is not measured. */
+  readonly usage = new Map<string, NonNullable<TeamUsage["usage"]>>();
+  readonly appUsage = new Map<string, AppUsage>();
+  readonly backupBytes = new Map<string, number>();
+  servers: FakeServer[] = ["srv_1", "srv_2"].map((serverId, i) => ({
+    serverId,
+    name: `server-${i + 1}`,
+    size: { cpuMillis: 8000, memoryMb: 16384, diskGb: 200 },
+    online: true,
+    sharedUserIds: false,
+    accepted: false,
+  }));
+  pool: FakeAddress[] = [
+    { serverId: "srv_1", address: "203.0.113.10", kind: "shared" },
+    { serverId: "srv_1", address: "203.0.113.11", kind: "dedicated" },
+    { serverId: "srv_1", address: "203.0.113.12", kind: "dedicated" },
+    { serverId: "srv_2", address: "198.51.100.10", kind: "shared" },
+    { serverId: "srv_2", address: "198.51.100.11", kind: "dedicated" },
+    { serverId: "srv_2", address: "198.51.100.12", kind: null },
+  ];
+  templates: InstanceTemplate[] = [
+    {
+      slug: "n8n",
+      name: "n8n",
+      variants: [
+        { slug: "small", name: "Small", publishesPorts: false, inputs: [] },
+        {
+          slug: "queue",
+          name: "With a queue",
+          publishesPorts: false,
+          inputs: [
+            { env: "QUEUE_NAME", label: "Queue", help: "", secret: false },
+          ],
+        },
+      ],
+    },
+    {
+      slug: "minecraft",
+      name: "Minecraft",
+      variants: [
+        { slug: "java", name: "Java", publishesPorts: true, inputs: [] },
+      ],
+    },
+    {
+      slug: "assistant",
+      name: "Assistant",
+      variants: [
+        {
+          slug: "cloud",
+          name: "Cloud",
+          publishesPorts: false,
+          inputs: [
+            { env: "API_KEY", label: "API key", help: "", secret: true },
+          ],
+        },
+      ],
+    },
+  ];
+  settings = {
+    graceDays: 7,
+    connectionLogDays: 30,
+    accessLogDays: 90,
+    cpuOvercommit: 1,
+    panelUrl: "https://panel.example.com",
+    brandSet: true,
+    appsZoneSet: true,
+    emailSet: true,
+  };
+  abuse: AbuseResult = { matches: [], unreachable: [], incomplete: [] };
+  private last = 0;
+  private id = (prefix: string) => `${prefix}_${++this.last}`;
+
+  addUser(user: Partial<FakeUser> & { email: string }): FakeUser {
+    const added = {
+      userId: this.id("usr"),
+      name: user.email,
+      locale: null,
+      activated: false,
+      staff: false,
+      ...user,
+    };
+    this.users.set(added.userId, added);
+    return added;
+  }
+
+  /** Ends the App's deploy or move, as the agent would minutes later. */
+  finish(appId: string, status: "running" | "error" = "running"): void {
+    const app = this.app(appId);
+    app.status = status;
+    if (app.deployment)
+      app.deployment = {
+        ...app.deployment,
+        status: status === "running" ? "success" : "failed",
+        readyAt: status === "running" ? now() : null,
+      };
+  }
+
+  /** The lifecycle sweep: deletes what is past its closing date. */
+  sweep(): void {
+    const due = (s: Suspendable) => s.closesAt !== null && s.closesAt <= now();
+    for (const a of [...this.apps.values()]) if (due(a)) this.deleteApp(a.id);
+    for (const t of [...this.teams.values()]) if (due(t)) this.deleteTeam(t.id);
+  }
+
+  deleteApp(appId: string): void {
+    const { teamId } = this.app(appId);
+    this.apps.delete(appId);
+    this.free((a) => a.appId === appId);
+    if (this.teams.get(teamId)?.deleteWhenEmpty && !this.appsOf(teamId).length)
+      this.deleteTeam(teamId);
+  }
+
+  deleteTeam(teamId: string): void {
+    const { ownerUserId } = this.team(teamId);
+    for (const a of this.appsOf(teamId)) this.apps.delete(a.id);
+    this.teams.delete(teamId);
+    this.free((a) => a.teamId === teamId);
+    const owns = [...this.teams.values()].some(
+      (t) => t.ownerUserId === ownerUserId,
+    );
+    if (!owns && !this.users.get(ownerUserId)?.staff)
+      this.users.delete(ownerUserId);
+  }
+
+  appsOf = (teamId: string) =>
+    [...this.apps.values()].filter((a) => a.teamId === teamId);
+  /** Who holds an address now. */
+  holder = (serverId: string, address: string) =>
+    this.assignments.find(
+      (a) => a.serverId === serverId && a.address === address && !a.releasedAt,
+    );
+
+  private free(whose: (a: Assignment) => boolean) {
+    for (const a of this.assignments)
+      if (!a.releasedAt && whose(a)) a.releasedAt = now();
+  }
+  private found<T>(row: T | undefined, what: string): T {
+    if (row === undefined)
+      throw new DeploError("NOT_FOUND", `No such ${what}.`);
+    return row;
+  }
+  private user = (id: string) => this.found(this.users.get(id), "user");
+  private team = (id: string) => this.found(this.teams.get(id), "team");
+  private app = (id: string) => this.found(this.apps.get(id), "app");
+  private customer(id: string) {
+    const user = this.user(id);
+    if (user.staff)
+      throw new DeploError("FORBIDDEN", "The account belongs to staff.");
+    return user;
+  }
+  private byEmail = (email: string) =>
+    [...this.users.values()].find(
+      (u) => u.email.toLowerCase() === email.toLowerCase(),
+    );
+  private reach(serverId: string) {
+    const s = this.found(
+      this.servers.find((x) => x.serverId === serverId),
+      "server",
+    );
+    if (!s.online)
+      throw new DeploError("UNAVAILABLE", `${s.name} does not answer.`);
+    return s;
+  }
+  private serversOf = (teamId: string) => [
+    ...new Set(this.appsOf(teamId).map((a) => a.serverId)),
+  ];
+
+  private suspend(
+    s: Suspendable,
+    input: { reason?: string; payUrl?: string | null },
+  ) {
+    if (s.suspendedAt) {
+      if (input.payUrl !== undefined) s.suspendedPayUrl = input.payUrl;
+      return ACCEPTED;
+    }
+    s.suspendedAt = now();
+    s.suspendedReason = input.reason ?? null;
+    s.suspendedPayUrl = input.payUrl ?? null;
+    return ACCEPTED;
+  }
+  private reactivate(s: Suspendable) {
+    if (s.closesAt)
+      throw new DeploError("CONFLICT", "Cancel the closure first.");
+    s.suspendedAt = s.suspendedReason = s.suspendedPayUrl = null;
+    return ACCEPTED;
+  }
+  private close(
+    s: Suspendable,
+    input: { reason?: string; graceDays?: number },
+  ) {
+    this.suspend(s, input);
+    const days = input.graceDays ?? this.settings.graceDays;
+    s.closesAt ??= new Date(Date.now() + days * DAY_MS).toISOString();
+    return { ...ACCEPTED, closesAt: s.closesAt };
+  }
+
+  private readonly instance: Handlers = {
+    "users.provision": ({ email, name, locale }) => {
+      if (this.byEmail(email))
+        throw new DeploError("CONFLICT", "The email is taken.");
+      return { userId: this.addUser({ email, name, locale }).userId };
+    },
+    "users.read": ({ userId, email }) =>
+      (userId ? this.users.get(userId) : this.byEmail(email ?? "")) ?? null,
+    "users.update": ({ userId, ...set }) => {
+      const user = this.customer(userId);
+      if (set.email && user.activated)
+        throw new DeploError("CONFLICT", "The user is activated.");
+      Object.assign(user, set);
+      return null;
+    },
+    "users.activation_link": ({ userId, send }) => {
+      const user = this.customer(userId);
+      if (user.activated)
+        throw new DeploError("CONFLICT", "The user is activated.");
+      const expiresAt = new Date(Date.now() + 7 * DAY_MS).toISOString();
+      if (send) {
+        this.activationEmails.push(user.email);
+        return { sent: true, expiresAt };
+      }
+      return {
+        url: `https://panel.example.com/activate/${this.id("t")}`,
+        expiresAt,
+      };
+    },
+    "users.login_link": ({ userId }) => {
+      this.customer(userId);
+      return {
+        url: `https://panel.example.com/login/link/${this.id("t")}`,
+        expiresAt: new Date(Date.now() + 120_000).toISOString(),
+      };
+    },
+    "users.export": ({ userId }) => {
+      const { name, email, locale } = this.user(userId);
+      const teams = [...this.teams.values()].filter(
+        (t) => t.ownerUserId === userId,
+      );
+      return {
+        account: {
+          userId,
+          name,
+          username: slugOf(name),
+          email,
+          locale,
+          createdAt: now(),
+        },
+        teams: teams.map((t) => ({
+          teamId: t.id,
+          name: t.name,
+          role: "owner" as const,
+        })),
+        activity: [],
+        addresses: [],
+        cursor: null,
+      };
+    },
+    "teams.provision": ({ name, ownerUserId, preset, deleteWhenEmpty }) => {
+      this.user(ownerUserId);
+      const id = this.id("team");
+      const slug = `${slugOf(name)}-${id}`;
+      this.teams.set(id, {
+        id,
+        name,
+        slug,
+        ownerUserId,
+        preset,
+        deleteWhenEmpty,
+        quota: null,
+        ...running(),
+      });
+      return { teamId: id, slug };
+    },
+    "teams.rename": ({ teamId, name }) => {
+      this.team(teamId).name = name;
+      return null;
+    },
+    "teams.suspend": (i) => this.suspend(this.team(i.teamId), i),
+    "teams.reactivate": ({ teamId }) => this.reactivate(this.team(teamId)),
+    "teams.close": (i) => this.close(this.team(i.teamId), i),
+    "teams.cancel_close": ({ teamId }) => {
+      this.team(teamId).closesAt = null;
+      return ACCEPTED;
+    },
+    "teams.quota": ({ teamId, quota }) => {
+      const team = this.team(teamId);
+      const full = quota && {
+        cpuMillis: null,
+        memoryMb: null,
+        pids: null,
+        diskGb: null,
+        bandwidthMbit: null,
+        maxApps: null,
+        maxDatabases: null,
+        backupGb: null,
+        upgradeUrl: null,
+        ...quota,
+      };
+      if (full)
+        for (const id of this.serversOf(teamId)) {
+          const room = this.room(id, teamId);
+          if (
+            room &&
+            (room.memoryMb < (full.memoryMb ?? 0) ||
+              room.diskGb < (full.diskGb ?? 0))
+          )
+            throw new DeploError("CONFLICT", "The server has no room.");
+        }
+      return (team.quota = full);
+    },
+    "apps.provision_template": (i) => {
+      const team = this.team(i.teamId);
+      const template = this.found(
+        this.templates.find((t) => t.slug === i.templateSlug),
+        "template",
+      );
+      const variant = this.found(
+        i.variantSlug
+          ? template.variants.find((v) => v.slug === i.variantSlug)
+          : template.variants[0],
+        "variant",
+      );
+      const inputs = i.inputs ?? {};
+      const missing = variant.inputs.find((x) => !inputs[x.env]);
+      if (missing)
+        throw new DeploError("BAD_INPUT", `${missing.env} is missing.`);
+      const { serverId } = this.reach(i.serverId ?? this.servers[0].serverId);
+      if (
+        variant.publishesPorts &&
+        !this.assignments.some(
+          (a) =>
+            a.teamId === team.id &&
+            a.serverId === serverId &&
+            !a.appId &&
+            !a.releasedAt,
+        )
+      )
+        throw new DeploError("FORBIDDEN", "Ports need an address of the team.");
+      const id = this.id("app");
+      const name = i.name ?? template.name;
+      const app: FakeApp = {
+        id,
+        teamId: team.id,
+        serverId,
+        name,
+        slug: `${slugOf(name)}-${id}`,
+        url: `https://${slugOf(name)}-${id}.apps.example.com`,
+        status: "stopped",
+        templateSlug: template.slug,
+        inputs,
+        resources: {},
+        domains: [],
+        deployment: null,
+        ...running(),
+      };
+      this.apps.set(id, app);
+      return this.appRead(app);
+    },
+    "apps.suspend": (i) => {
+      const app = this.app(i.appId);
+      if (!app.suspendedAt) app.status = "stopped";
+      return this.suspend(app, i);
+    },
+    "apps.reactivate": ({ appId }) => {
+      const app = this.app(appId);
+      const done = this.reactivate(app);
+      app.status = "running";
+      return done;
+    },
+    "apps.close": (i) => {
+      const app = this.app(i.appId);
+      app.status = "stopped";
+      return this.close(app, i);
+    },
+    "apps.cancel_close": ({ appId }) => {
+      this.app(appId).closesAt = null;
+      return ACCEPTED;
+    },
+    "apps.move_server": ({ appId, serverId }) => {
+      const app = this.app(appId);
+      this.reach(app.serverId);
+      this.reach(serverId);
+      Object.assign(app, { serverId, status: "deploying" });
+      return ACCEPTED;
+    },
+    "ip.pool.read": ({ serverId }) =>
+      this.pool
+        .filter((p) => p.serverId === serverId)
+        .map((p) => {
+          const held = this.holder(serverId, p.address);
+          return {
+            address: p.address,
+            family: p.address.includes(":")
+              ? ("ipv6" as const)
+              : ("ipv4" as const),
+            kind: p.kind,
+            onServer: true,
+            holder: held
+              ? {
+                  assignmentId: held.id,
+                  teamId: held.teamId,
+                  teamName: this.teams.get(held.teamId)?.name ?? "",
+                  appId: held.appId,
+                  appName: held.appId
+                    ? (this.apps.get(held.appId)?.name ?? null)
+                    : null,
+                  assignedAt: held.assignedAt,
+                }
+              : null,
+          };
+        }),
+    "ip.pool.set": ({ serverId, address, kind }) => {
+      const row = this.found(
+        this.pool.find((p) => p.serverId === serverId && p.address === address),
+        "address",
+      );
+      if (this.holder(serverId, address))
+        throw new DeploError("CONFLICT", "Somebody holds the address.");
+      row.kind = kind;
+      return null;
+    },
+    "ip.assign": (i) => {
+      this.reach(i.serverId);
+      const team = this.team(i.teamId);
+      if (i.appId && this.app(i.appId).teamId !== team.id)
+        throw new DeploError("NOT_FOUND", "No such app.");
+      const row = this.found(
+        this.pool.find(
+          (p) => p.serverId === i.serverId && p.address === i.address,
+        ),
+        "address",
+      );
+      if (row.kind !== "dedicated" || this.holder(i.serverId, i.address))
+        throw new DeploError("CONFLICT", "The address is not free.");
+      const id = this.id("ipa");
+      this.assignments.push({
+        id,
+        serverId: i.serverId,
+        address: i.address,
+        teamId: i.teamId,
+        appId: i.appId ?? null,
+        billingClientRef: i.billingClientRef ?? null,
+        assignedAt: now(),
+        releasedAt: null,
+      });
+      return { ...ACCEPTED, assignmentId: id };
+    },
+    "ip.release": ({ assignmentId }) => {
+      const row = this.found(
+        this.assignments.find((a) => a.id === assignmentId),
+        "assignment",
+      );
+      this.reach(row.serverId);
+      row.releasedAt ??= now();
+      return ACCEPTED;
+    },
+    "ip.history": ({ serverId, address }) =>
+      this.assignments
+        .filter(
+          (a) =>
+            (!serverId || a.serverId === serverId) &&
+            (!address || a.address === address),
+        )
+        .map((a) => ({
+          ...a,
+          teamName: this.teams.get(a.teamId)?.name ?? "",
+          appName: a.appId ? (this.apps.get(a.appId)?.name ?? null) : null,
+          assignedBy: "hosting",
+          releasedBy: a.releasedAt ? "hosting" : null,
+        }))
+        .reverse(),
+    "instance.teams.read": ({ teamId, limit = 50, offset = 0 }) =>
+      [...this.teams.values()]
+        .filter((t) => !teamId || t.id === teamId)
+        .slice(offset, offset + limit)
+        .map(({ preset, ...t }) => ({
+          ...t,
+          memberCount: 1,
+          appCount: this.appsOf(t.id).length,
+          databaseCount: 0,
+          ceiling: preset === "managed" ? ["view", "create_apps"] : ["view"],
+          smtpOpen: false,
+          ...(teamId ? { apps: this.appsOf(t.id) } : {}),
+        })),
+    "servers.capacity": () =>
+      this.servers.map(
+        ({ serverId, name, sharedUserIds, accepted, online }) => ({
+          serverId,
+          name,
+          room: this.room(serverId),
+          sharedUserIds,
+          accepted,
+          online,
+        }),
+      ),
+    "usage.read": ({ teamId, appId, month }) => {
+      const team = this.team(teamId);
+      const usage = this.usage.get(teamId) ?? null;
+      const last = month === "previous";
+      if (appId && this.app(appId).teamId !== teamId)
+        throw new DeploError("NOT_FOUND", "No such app.");
+      const app = appId ? (this.appUsage.get(appId) ?? null) : undefined;
+      return {
+        quota: team.quota,
+        usage:
+          usage && last
+            ? {
+                ...usage,
+                cpuMillis: null,
+                memoryBytes: null,
+                diskBytes: null,
+                sampledAt: null,
+              }
+            : usage,
+        backupBytes: last ? null : (this.backupBytes.get(teamId) ?? 0),
+        appCount: this.appsOf(teamId).length,
+        databaseCount: 0,
+        ...(app === undefined
+          ? {}
+          : {
+              app:
+                app && last
+                  ? { ...app, diskBytes: null, sampledAt: null }
+                  : app,
+            }),
+      };
+    },
+    "templates.read": ({ templateSlug }) =>
+      this.templates.filter((t) => !templateSlug || t.slug === templateSlug),
+    "abuse.search": () => this.abuse,
+    "email.send": (i) => {
+      if (!this.byEmail(i.to))
+        throw new DeploError("BAD_INPUT", "Nobody here has that address.");
+      this.emails.push(i);
+      return null;
+    },
+    "destinations.approve": (i) => {
+      if (i.op === "approve")
+        this.destinations.set(i.origin, {
+          origin: i.origin,
+          private: i.allowPrivate ?? false,
+          approvedAt: now(),
+        });
+      if (i.op === "remove") this.destinations.delete(i.origin);
+      return [...this.destinations.values()];
+    },
+    "hosting.settings.write": ({ op, ...set }) =>
+      op === "read"
+        ? this.settings
+        : (this.settings = { ...this.settings, ...set }),
+    "servers.accept": ({ serverId, accepted }) => {
+      this.reach(serverId).accepted = accepted;
+      return null;
+    },
+  };
+
+  /** Room left to sell: a team takes its whole quota on every server it uses. */
+  private room(serverId: string, exceptTeamId?: string) {
+    const size = this.servers.find((s) => s.serverId === serverId)?.size;
+    if (!size) return null;
+    const room = { ...size };
+    for (const t of this.teams.values()) {
+      if (t.id === exceptTeamId || !this.serversOf(t.id).includes(serverId))
+        continue;
+      room.cpuMillis -= t.quota?.cpuMillis ?? 0;
+      room.memoryMb -= t.quota?.memoryMb ?? 0;
+      room.diskGb -= t.quota?.diskGb ?? 0;
+    }
+    return room;
+  }
+
+  private appRead = (a: FakeApp) => ({
+    id: a.id,
+    teamId: a.teamId,
+    slug: a.slug,
+    name: a.name,
+    status: a.status,
+    url: a.url,
+    projectId: null,
+    environmentId: null,
+    folderId: null,
+    updatedAt: now(),
+  });
+
+  readonly answers: Answers = {
+    ...this.instance,
+    "apps.read": ({ appId }: Input<"apps.read">) => {
+      const app = this.app(appId);
+      return { ...this.appRead(app), latestDeployment: app.deployment };
+    },
+    "apps.configure": ({ appId, resources }: Input<"apps.configure">) => {
+      Object.assign(this.app(appId).resources, resources);
+      return null;
+    },
+    "apps.deploy": ({ appId }: Input<"apps.deploy">) => {
+      const app = this.app(appId);
+      this.reach(app.serverId);
+      const id = this.id("dep");
+      app.status = "deploying";
+      app.deployment = {
+        id,
+        status: "queued",
+        createdAt: now(),
+        readyAt: null,
+      };
+      return { accepted: true, deploymentId: id };
+    },
+    "domains.write": (i: Input<"domains.write">) => {
+      if (i.op !== "add") return null;
+      const app = this.app(i.appId);
+      if ([...this.apps.values()].some((a) => a.domains.includes(i.name)))
+        throw new DeploError("CONFLICT", "The domain is taken.");
+      app.domains.push(i.name);
+      return {
+        id: this.id("dom"),
+        teamId: app.teamId,
+        appId: app.id,
+        name: i.name,
+        status: "pending",
+        primary: false,
+        https: true,
+        redirectTo: null,
+        pathPrefix: null,
+        createdAt: now(),
+      };
+    },
+    "net.fetch": { status: 200, headers: {}, body: "", truncated: false },
+  };
+}
