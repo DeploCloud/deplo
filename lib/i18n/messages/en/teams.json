@@ -18,6 +18,7 @@
   "lifecycle": {
     "banner": {
       "suspended": "This team is suspended: it is stopped and read-only. You can still download backups.",
+      "appSuspended": "This App is suspended: it is stopped and read-only. You can still download its backups.",
       "pay": "Pay now"
     },
     "admin": {
@@ -55,7 +56,6 @@
       "suspendTitle": "Suspend {team}?",
       "suspendDescription": "Every App and database stops and members can't change anything. Data and backups stay.",
       "suspended": "Team suspended",
-      "notStopped": "{count, plural, one {# App or database did not stop} other {# Apps or databases did not stop}}: {names}",
       "reactivateTitle": "Reactivate {team}?",
       "reactivateDescription": "What was running when it was suspended starts again, and members can make changes.",
       "reactivated": "Team reactivated",
@@ -66,6 +66,30 @@
       "cancelCloseTitle": "Keep {team}?",
       "cancelCloseDescription": "Nothing is deleted. The team stays suspended until you reactivate it.",
       "closeCancelled": "Closure cancelled",
+      "apps": "Apps",
+      "pendingStops": "Not stopped yet: {names}. {brand} keeps trying.",
+      "appsDialog": {
+        "title": "Apps in {team}",
+        "description": "Suspend or close one App while the rest of the team carries on.",
+        "empty": "This team has no Apps yet."
+      },
+      "app": {
+        "menu": "Actions for {app}",
+        "close": "Close App",
+        "suspendTitle": "Suspend {app}?",
+        "suspendDescription": "The App and its previews stop and the team can't change it. Its data and backups stay.",
+        "payUrlHint": "Optional. The team sees it on the App's pages.",
+        "suspended": "App suspended",
+        "reactivateTitle": "Reactivate {app}?",
+        "reactivateDescription": "What was running when it was suspended starts again, and the team can change it.",
+        "reactivated": "App reactivated",
+        "closeTitle": "Close {app}?",
+        "closeDescription": "It stops now and is deleted with its data and backups on {date}. You can cancel until then.",
+        "closing": "App closes on {date}",
+        "cancelCloseTitle": "Keep {app}?",
+        "cancelCloseDescription": "Nothing is deleted. The App stays suspended until you reactivate it.",
+        "closeCancelled": "Closure cancelled"
+      },
       "ceiling": {
         "title": "Permissions for {team}",
         "description": "The most any member of this team can do, owners included.",
@@ -81,9 +105,9 @@
         "saved": "Permissions saved"
       },
       "grace": {
-        "card": "Closing teams",
+        "card": "Closing teams and Apps",
         "title": "Grace period",
-        "description": "How long a closed team waits before everything in it is deleted.",
+        "description": "How long a closed team or App waits before everything in it is deleted.",
         "unit": "{count, plural, one {day} other {days}}"
       }
     }

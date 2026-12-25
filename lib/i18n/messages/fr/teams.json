@@ -18,6 +18,7 @@
   "lifecycle": {
     "banner": {
       "suspended": "Cette équipe est suspendue : elle est arrêtée et en lecture seule. Vous pouvez encore télécharger les sauvegardes.",
+      "appSuspended": "Cette App est suspendue : elle est arrêtée et en lecture seule. Vous pouvez encore télécharger ses sauvegardes.",
       "pay": "Payer maintenant"
     },
     "admin": {
@@ -55,7 +56,6 @@
       "suspendTitle": "Suspendre {team} ?",
       "suspendDescription": "Chaque App et base de données s'arrête et les membres ne peuvent rien modifier. Données et sauvegardes restent.",
       "suspended": "Équipe suspendue",
-      "notStopped": "{count, plural, one {# App ou base de données ne s'est pas arrêtée} other {# Apps ou bases de données ne se sont pas arrêtées}} : {names}",
       "reactivateTitle": "Réactiver {team} ?",
       "reactivateDescription": "Ce qui tournait lors de la suspension redémarre, et les membres peuvent de nouveau modifier.",
       "reactivated": "Équipe réactivée",
@@ -66,6 +66,30 @@
       "cancelCloseTitle": "Garder {team} ?",
       "cancelCloseDescription": "Rien n'est supprimé. L'équipe reste suspendue jusqu'à ce que vous la réactiviez.",
       "closeCancelled": "Fermeture annulée",
+      "apps": "Apps",
+      "pendingStops": "Pas encore arrêté : {names}. {brand} continue d'essayer.",
+      "appsDialog": {
+        "title": "Apps de {team}",
+        "description": "Suspendez ou fermez une seule App pendant que le reste de l'équipe continue.",
+        "empty": "Cette équipe n'a pas encore d'App."
+      },
+      "app": {
+        "menu": "Actions pour {app}",
+        "close": "Fermer l'App",
+        "suspendTitle": "Suspendre {app} ?",
+        "suspendDescription": "L'App et ses aperçus s'arrêtent et l'équipe ne peut plus la modifier. Données et sauvegardes restent.",
+        "payUrlHint": "Facultatif. L'équipe le voit sur les pages de l'App.",
+        "suspended": "App suspendue",
+        "reactivateTitle": "Réactiver {app} ?",
+        "reactivateDescription": "Ce qui tournait lors de la suspension redémarre, et l'équipe peut de nouveau la modifier.",
+        "reactivated": "App réactivée",
+        "closeTitle": "Fermer {app} ?",
+        "closeDescription": "Elle s'arrête maintenant et sera supprimée avec ses données et sauvegardes le {date}. Annulable jusque-là.",
+        "closing": "L'App ferme le {date}",
+        "cancelCloseTitle": "Garder {app} ?",
+        "cancelCloseDescription": "Rien n'est supprimé. L'App reste suspendue jusqu'à ce que vous la réactiviez.",
+        "closeCancelled": "Fermeture annulée"
+      },
       "ceiling": {
         "title": "Autorisations de {team}",
         "description": "Le maximum que peut faire un membre de cette équipe, propriétaires compris.",
@@ -81,9 +105,9 @@
         "saved": "Autorisations enregistrées"
       },
       "grace": {
-        "card": "Fermeture des équipes",
+        "card": "Fermeture des équipes et des Apps",
         "title": "Délai de grâce",
-        "description": "Combien de temps une équipe fermée attend avant que tout son contenu soit supprimé.",
+        "description": "Combien de temps une équipe ou une App fermée attend avant que tout son contenu soit supprimé.",
         "unit": "{count, plural, one {jour} other {jours}}"
       }
     }

@@ -18,6 +18,7 @@
   "lifecycle": {
     "banner": {
       "suspended": "Esta equipe está suspensa: está parada e somente leitura. Você ainda pode baixar os backups.",
+      "appSuspended": "Esta App está suspensa: está parada e somente leitura. Você ainda pode baixar os backups dela.",
       "pay": "Pagar agora"
     },
     "admin": {
@@ -55,7 +56,6 @@
       "suspendTitle": "Suspender {team}?",
       "suspendDescription": "Todas as Apps e bancos de dados param e os membros não podem alterar nada. Dados e backups ficam.",
       "suspended": "Equipe suspensa",
-      "notStopped": "{count, plural, one {# App ou banco de dados não parou} other {# Apps ou bancos de dados não pararam}}: {names}",
       "reactivateTitle": "Reativar {team}?",
       "reactivateDescription": "O que estava rodando na suspensão volta a iniciar, e os membros podem fazer alterações.",
       "reactivated": "Equipe reativada",
@@ -66,6 +66,30 @@
       "cancelCloseTitle": "Manter {team}?",
       "cancelCloseDescription": "Nada é excluído. A equipe continua suspensa até você reativá-la.",
       "closeCancelled": "Encerramento cancelado",
+      "apps": "Apps",
+      "pendingStops": "Ainda não parado: {names}. {brand} continua tentando.",
+      "appsDialog": {
+        "title": "Apps de {team}",
+        "description": "Suspenda ou encerre uma única App enquanto o resto da equipe continua.",
+        "empty": "Esta equipe ainda não tem Apps."
+      },
+      "app": {
+        "menu": "Ações para {app}",
+        "close": "Encerrar App",
+        "suspendTitle": "Suspender {app}?",
+        "suspendDescription": "A App e suas prévias param e a equipe não pode alterá-la. Dados e backups ficam.",
+        "payUrlHint": "Opcional. A equipe o vê nas páginas da App.",
+        "suspended": "App suspensa",
+        "reactivateTitle": "Reativar {app}?",
+        "reactivateDescription": "O que estava rodando na suspensão volta a iniciar, e a equipe pode alterá-la.",
+        "reactivated": "App reativada",
+        "closeTitle": "Encerrar {app}?",
+        "closeDescription": "Ela para agora e é excluída com dados e backups em {date}. Você pode cancelar até lá.",
+        "closing": "A App será encerrada em {date}",
+        "cancelCloseTitle": "Manter {app}?",
+        "cancelCloseDescription": "Nada é excluído. A App continua suspensa até você reativá-la.",
+        "closeCancelled": "Encerramento cancelado"
+      },
       "ceiling": {
         "title": "Permissões de {team}",
         "description": "O máximo que qualquer membro desta equipe pode fazer, proprietários incluídos.",
@@ -81,9 +105,9 @@
         "saved": "Permissões salvas"
       },
       "grace": {
-        "card": "Encerramento de equipes",
+        "card": "Encerramento de equipes e Apps",
         "title": "Período de carência",
-        "description": "Quanto tempo uma equipe encerrada espera antes de tudo nela ser excluído.",
+        "description": "Quanto tempo uma equipe ou App encerrada espera antes de tudo nela ser excluído.",
         "unit": "{count, plural, one {dia} other {dias}}"
       }
     }

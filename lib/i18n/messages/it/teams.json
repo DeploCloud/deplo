@@ -18,6 +18,7 @@
   "lifecycle": {
     "banner": {
       "suspended": "Questo team è sospeso: è fermo e in sola lettura. Puoi ancora scaricare i backup.",
+      "appSuspended": "Questa App è sospesa: è ferma e in sola lettura. Puoi ancora scaricare i suoi backup.",
       "pay": "Paga ora"
     },
     "admin": {
@@ -55,7 +56,6 @@
       "suspendTitle": "Sospendere {team}?",
       "suspendDescription": "Ogni App e database si ferma e i membri non possono modificare nulla. Dati e backup restano.",
       "suspended": "Team sospeso",
-      "notStopped": "{count, plural, one {# App o database non si è fermato} other {# App o database non si sono fermati}}: {names}",
       "reactivateTitle": "Riattivare {team}?",
       "reactivateDescription": "Ciò che era in esecuzione alla sospensione riparte, e i membri possono di nuovo modificare.",
       "reactivated": "Team riattivato",
@@ -66,6 +66,30 @@
       "cancelCloseTitle": "Tenere {team}?",
       "cancelCloseDescription": "Non viene eliminato nulla. Il team resta sospeso finché non lo riattivi.",
       "closeCancelled": "Chiusura annullata",
+      "apps": "App",
+      "pendingStops": "Non ancora fermati: {names}. {brand} continua a provare.",
+      "appsDialog": {
+        "title": "App di {team}",
+        "description": "Sospendi o chiudi una sola App mentre il resto del team va avanti.",
+        "empty": "Questo team non ha ancora App."
+      },
+      "app": {
+        "menu": "Azioni per {app}",
+        "close": "Chiudi l'App",
+        "suspendTitle": "Sospendere {app}?",
+        "suspendDescription": "L'App e le sue anteprime si fermano e il team non può modificarla. Dati e backup restano.",
+        "payUrlHint": "Facoltativo. Il team lo vede nelle pagine dell'App.",
+        "suspended": "App sospesa",
+        "reactivateTitle": "Riattivare {app}?",
+        "reactivateDescription": "Ciò che era in esecuzione alla sospensione riparte, e il team può di nuovo modificarla.",
+        "reactivated": "App riattivata",
+        "closeTitle": "Chiudere {app}?",
+        "closeDescription": "Si ferma subito e viene eliminata con dati e backup il {date}. Puoi annullare fino ad allora.",
+        "closing": "L'App chiude il {date}",
+        "cancelCloseTitle": "Tenere {app}?",
+        "cancelCloseDescription": "Non viene eliminato nulla. L'App resta sospesa finché non la riattivi.",
+        "closeCancelled": "Chiusura annullata"
+      },
       "ceiling": {
         "title": "Permessi di {team}",
         "description": "Il massimo che può fare un membro di questo team, proprietari compresi.",
@@ -81,9 +105,9 @@
         "saved": "Permessi salvati"
       },
       "grace": {
-        "card": "Chiusura dei team",
+        "card": "Chiusura di team e App",
         "title": "Periodo di grazia",
-        "description": "Quanto aspetta un team chiuso prima che tutto ciò che contiene venga eliminato.",
+        "description": "Quanto aspetta un team o un'App chiusa prima che tutto ciò che contiene venga eliminato.",
         "unit": "{count, plural, one {giorno} other {giorni}}"
       }
     }

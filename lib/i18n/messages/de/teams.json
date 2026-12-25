@@ -18,6 +18,7 @@
   "lifecycle": {
     "banner": {
       "suspended": "Dieses Team ist gesperrt: Es ist gestoppt und schreibgeschützt. Backups kannst du weiterhin herunterladen.",
+      "appSuspended": "Diese App ist gesperrt: Sie ist gestoppt und schreibgeschützt. Ihre Backups kannst du weiterhin herunterladen.",
       "pay": "Jetzt bezahlen"
     },
     "admin": {
@@ -55,7 +56,6 @@
       "suspendTitle": "{team} sperren?",
       "suspendDescription": "Alle Apps und Datenbanken stoppen, Mitglieder können nichts ändern. Daten und Backups bleiben.",
       "suspended": "Team gesperrt",
-      "notStopped": "{count, plural, one {# App oder Datenbank wurde nicht gestoppt} other {# Apps oder Datenbanken wurden nicht gestoppt}}: {names}",
       "reactivateTitle": "{team} reaktivieren?",
       "reactivateDescription": "Was bei der Sperre lief, startet wieder, und Mitglieder können wieder Änderungen vornehmen.",
       "reactivated": "Team reaktiviert",
@@ -66,6 +66,30 @@
       "cancelCloseTitle": "{team} behalten?",
       "cancelCloseDescription": "Nichts wird gelöscht. Das Team bleibt gesperrt, bis du es reaktivierst.",
       "closeCancelled": "Schließung abgebrochen",
+      "apps": "Apps",
+      "pendingStops": "Noch nicht gestoppt: {names}. {brand} versucht es weiter.",
+      "appsDialog": {
+        "title": "Apps in {team}",
+        "description": "Sperre oder schließe eine einzelne App, während der Rest des Teams weiterläuft.",
+        "empty": "Dieses Team hat noch keine Apps."
+      },
+      "app": {
+        "menu": "Aktionen für {app}",
+        "close": "App schließen",
+        "suspendTitle": "{app} sperren?",
+        "suspendDescription": "Die App und ihre Vorschauen stoppen, und das Team kann sie nicht ändern. Daten und Backups bleiben.",
+        "payUrlHint": "Optional. Das Team sieht ihn auf den Seiten der App.",
+        "suspended": "App gesperrt",
+        "reactivateTitle": "{app} reaktivieren?",
+        "reactivateDescription": "Was bei der Sperre lief, startet wieder, und das Team kann sie wieder ändern.",
+        "reactivated": "App reaktiviert",
+        "closeTitle": "{app} schließen?",
+        "closeDescription": "Sie stoppt sofort und wird am {date} mit Daten und Backups gelöscht. Bis dahin kannst du abbrechen.",
+        "closing": "Die App schließt am {date}",
+        "cancelCloseTitle": "{app} behalten?",
+        "cancelCloseDescription": "Nichts wird gelöscht. Die App bleibt gesperrt, bis du sie reaktivierst.",
+        "closeCancelled": "Schließung abgebrochen"
+      },
       "ceiling": {
         "title": "Berechtigungen für {team}",
         "description": "Das Höchste, was ein Mitglied dieses Teams darf, Inhaber eingeschlossen.",
@@ -81,9 +105,9 @@
         "saved": "Berechtigungen gespeichert"
       },
       "grace": {
-        "card": "Teams schließen",
+        "card": "Teams und Apps schließen",
         "title": "Schonfrist",
-        "description": "Wie lange ein geschlossenes Team wartet, bevor alles darin gelöscht wird.",
+        "description": "Wie lange ein geschlossenes Team oder eine geschlossene App wartet, bevor alles darin gelöscht wird.",
         "unit": "{count, plural, one {Tag} other {Tage}}"
       }
     }

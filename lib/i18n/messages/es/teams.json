@@ -18,6 +18,7 @@
   "lifecycle": {
     "banner": {
       "suspended": "Este equipo está suspendido: está detenido y en solo lectura. Aún puedes descargar los backups.",
+      "appSuspended": "Esta App está suspendida: está detenida y en solo lectura. Aún puedes descargar sus backups.",
       "pay": "Pagar ahora"
     },
     "admin": {
@@ -55,7 +56,6 @@
       "suspendTitle": "¿Suspender {team}?",
       "suspendDescription": "Todas las Apps y bases de datos se detienen y los miembros no pueden cambiar nada. Datos y backups se conservan.",
       "suspended": "Equipo suspendido",
-      "notStopped": "{count, plural, one {# App o base de datos no se detuvo} other {# Apps o bases de datos no se detuvieron}}: {names}",
       "reactivateTitle": "¿Reactivar {team}?",
       "reactivateDescription": "Lo que estaba en marcha al suspenderlo se inicia de nuevo, y los miembros pueden hacer cambios.",
       "reactivated": "Equipo reactivado",
@@ -66,6 +66,30 @@
       "cancelCloseTitle": "¿Conservar {team}?",
       "cancelCloseDescription": "No se elimina nada. El equipo sigue suspendido hasta que lo reactives.",
       "closeCancelled": "Cierre cancelado",
+      "apps": "Apps",
+      "pendingStops": "Aún sin detener: {names}. {brand} lo sigue intentando.",
+      "appsDialog": {
+        "title": "Apps de {team}",
+        "description": "Suspende o cierra una sola App mientras el resto del equipo sigue en marcha.",
+        "empty": "Este equipo aún no tiene Apps."
+      },
+      "app": {
+        "menu": "Acciones para {app}",
+        "close": "Cerrar App",
+        "suspendTitle": "¿Suspender {app}?",
+        "suspendDescription": "La App y sus vistas previas se detienen y el equipo no puede cambiarla. Datos y backups se conservan.",
+        "payUrlHint": "Opcional. El equipo lo ve en las páginas de la App.",
+        "suspended": "App suspendida",
+        "reactivateTitle": "¿Reactivar {app}?",
+        "reactivateDescription": "Lo que estaba en marcha al suspenderla se inicia de nuevo, y el equipo puede cambiarla.",
+        "reactivated": "App reactivada",
+        "closeTitle": "¿Cerrar {app}?",
+        "closeDescription": "Se detiene ahora y se elimina con sus datos y backups el {date}. Puedes cancelarlo hasta entonces.",
+        "closing": "La App cierra el {date}",
+        "cancelCloseTitle": "¿Conservar {app}?",
+        "cancelCloseDescription": "No se elimina nada. La App sigue suspendida hasta que la reactives.",
+        "closeCancelled": "Cierre cancelado"
+      },
       "ceiling": {
         "title": "Permisos de {team}",
         "description": "Lo máximo que puede hacer cualquier miembro de este equipo, propietarios incluidos.",
@@ -81,9 +105,9 @@
         "saved": "Permisos guardados"
       },
       "grace": {
-        "card": "Cierre de equipos",
+        "card": "Cierre de equipos y Apps",
         "title": "Periodo de gracia",
-        "description": "Cuánto espera un equipo cerrado antes de que se elimine todo lo que contiene.",
+        "description": "Cuánto espera un equipo o una App cerrada antes de que se elimine todo lo que contiene.",
         "unit": "{count, plural, one {día} other {días}}"
       }
     }
