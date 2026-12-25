@@ -223,5 +223,11 @@
       "open": "Aberta",
       "closed": "Fechada"
     }
+  },
+  "lastApp": {
+    "one": "Esta é a última App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups.",
+    "oneHosting": "Esta é a última App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta.",
+    "many": "Depois disso não resta nenhuma App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups.",
+    "manyHosting": "Depois disso não resta nenhuma App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta."
   }
 }

@@ -8,9 +8,8 @@ import {
   FeatureRow,
   RowsCard,
 } from "@/components/apps/settings/settings-shared";
-import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
+import { DeleteAppDialog } from "@/components/apps/delete-app-dialog";
 import { TransferTeamDialog } from "@/components/apps/settings/transfer-team-dialog";
-import { gqlAction } from "@/lib/graphql-client";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 
 export function DangerSettings({
@@ -66,27 +65,15 @@ export function DangerSettings({
         description={t("deleteDescription")}
         control={
           canDelete ? (
-            <DeleteWithArtifacts
+            <DeleteAppDialog
               trigger={
                 <Button variant="destructive" size="sm">
                   <Trash2 className="size-4" />
                   {td("deleteConfirm")}
                 </Button>
               }
-              targetName={name}
-              title={td("deleteTitle")}
-              description={td.rich("deleteBody", {
-                name,
-                strong: (c) => <strong>{c}</strong>,
-              })}
-              consequence={td("deleteConsequence")}
-              confirmLabel={td("deleteConfirm")}
-              successMessage={td("deleted")}
-              deleteMutation={() =>
-                gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
-                  id: appId,
-                })
-              }
+              appId={appId}
+              name={name}
               onDeleted={() => router.push("/")}
             />
           ) : (

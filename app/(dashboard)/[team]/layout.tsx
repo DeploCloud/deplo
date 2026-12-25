@@ -18,6 +18,7 @@ import {
 import { UnusableAgentsBanner } from "@/components/servers/unusable-agents-banner";
 import { MoveBanner } from "@/components/deplo-move/frozen-banner";
 import { activeTeamLifecycle } from "@/lib/data/team-lifecycle/ceiling";
+import { isHostingProfile } from "@/lib/data/hosting/profile";
 import { TeamPlanProvider } from "@/components/teams/team-plan";
 import { TeamStateBanner } from "@/components/teams/team-state-banner";
 
@@ -44,7 +45,8 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     extensionPages,
     configures,
     life,
-    canCreateTeam;
+    canCreateTeam,
+    hosting;
   try {
     [
       team,
@@ -56,6 +58,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       configures,
       life,
       canCreateTeam,
+      hosting,
     ] = await Promise.all([
       getTeamIdentity(),
       reachableCapabilities(),
@@ -66,6 +69,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       configuresExtensions(),
       activeTeamLifecycle(),
       mayCreateTeams(),
+      isHostingProfile(),
     ]);
   } catch (e) {
     return lockedTeamScreen(e, user, teams);
@@ -76,6 +80,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       outsidePlan={life.outsidePlan}
       canCreateTeam={canCreateTeam}
       serverChoice={life.serverChoice}
+      hosting={hosting}
     >
       <AppShell
         user={user}

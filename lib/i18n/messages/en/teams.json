@@ -223,5 +223,11 @@
       "open": "Open",
       "closed": "Closed"
     }
+  },
+  "lastApp": {
+    "one": "This is the last App of this team, so the team is deleted with everything left in it, databases and backups included.",
+    "oneHosting": "This is the last App of this team, so the team is deleted with everything left in it, databases and backups included, and members with no other team lose their account.",
+    "many": "No App is left in this team after this, so the team is deleted with everything left in it, databases and backups included.",
+    "manyHosting": "No App is left in this team after this, so the team is deleted with everything left in it, databases and backups included, and members with no other team lose their account."
   }
 }

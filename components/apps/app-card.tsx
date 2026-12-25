@@ -21,9 +21,8 @@ import {
   useInlineRename,
 } from "@/components/shared/inline-rename";
 import { RENAME_APP } from "@/components/apps/app-title";
-import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
+import { DeleteAppDialog } from "@/components/apps/delete-app-dialog";
 import { usesComposeStack, cn, repoCredentialMissing } from "@/lib/utils";
-import { gqlAction } from "@/lib/graphql-client";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import { SecurityShield } from "@/components/security-updates/security-shield";
 import { useFormats } from "@/lib/i18n/format";
@@ -147,23 +146,11 @@ export function AppCard({
 
   const confirm = (
     <>
-      <DeleteWithArtifacts
+      <DeleteAppDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        targetName={project.name}
-        title={t("deleteTitle")}
-        description={t.rich("deleteBody", {
-          name: project.name,
-          strong: (c) => <strong>{c}</strong>,
-        })}
-        consequence={t("deleteConsequence")}
-        confirmLabel={t("deleteConfirm")}
-        successMessage={t("deleted")}
-        deleteMutation={() =>
-          gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
-            id: project.id,
-          })
-        }
+        appId={project.id}
+        name={project.name}
         onDeleted={() => {
           onDeleted?.();
           router.refresh();

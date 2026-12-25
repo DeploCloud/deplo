@@ -17,6 +17,7 @@ import {
   ConfirmAction,
   TypeToConfirm,
 } from "@/components/shared/confirm-action";
+import { useTeamGoesText } from "@/components/apps/team-goes";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -119,6 +120,7 @@ export function TransferTeamDialog({
 }) {
   const t = useTranslations("appSettings.transfer");
   const td = useTranslations("databases.transfer");
+  const teamGoesText = useTeamGoesText();
   const f = useFormats();
   const router = useRouter();
   const [internalOpen, setInternalOpen] = React.useState(false);
@@ -217,7 +219,7 @@ export function TransferTeamDialog({
           name: d.name,
         }),
       ),
-    ...(info?.deletesTeam ? [t("deletesTeam")] : []),
+    ...(info?.deletesTeam ? [teamGoesText(false)] : []),
   ];
 
   const changes = !info
@@ -384,15 +386,26 @@ export function TransferTeamDialog({
       onConfirm={async () => {
         const res = await gqlAction(
           /* GraphQL */ `
-            mutation ($appId: ID!, $teamId: ID!, $databaseIds: [ID!]) {
+            mutation (
+              $appId: ID!
+              $teamId: ID!
+              $databaseIds: [ID!]
+              $deleteEmptyTeam: Boolean
+            ) {
               transferAppToTeam(
                 id: $appId
                 teamId: $teamId
                 databaseIds: $databaseIds
+                deleteEmptyTeam: $deleteEmptyTeam
               )
             }
           `,
-          { appId, teamId, databaseIds: going.map((d) => d.id) },
+          {
+            appId,
+            teamId,
+            databaseIds: going.map((d) => d.id),
+            deleteEmptyTeam: info?.deletesTeam ?? false,
+          },
         );
         if (res.ok && info?.deletesTeam) {
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load: the URL and cached pages still name the deleted team

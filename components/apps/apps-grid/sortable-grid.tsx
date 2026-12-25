@@ -41,6 +41,7 @@ import { gridClass, type GridProps } from "./grid-contract";
 import { DroppableBreadcrumb, UNGROUP_DROP_ID } from "./folder-trail";
 import { SortableItem } from "./sortable-item";
 import { SelectionActionBar, type SelectionBulk } from "./selection-action-bar";
+import { useTeamGoes } from "@/components/apps/team-goes";
 import { BulkDeleteConfirm } from "./bulk-delete-confirm";
 import { useGridArrangement } from "./grid-arrangement";
 import { useGridMutations } from "./grid-mutations";
@@ -222,6 +223,14 @@ export function SortableGrid({
     bulkDeleteApps,
     onDeleted,
     onRestored,
+  });
+
+  const teamGoes = useTeamGoes(bulkDeleteOpen, {
+    appIds: selectedAppIds,
+    ...(bulkDeleteApps && {
+      folderIds: selectedFolderIds,
+      projectIds: selectedProjectIds,
+    }),
   });
 
   function openNewFolder(withSelection: boolean) {
@@ -583,7 +592,8 @@ export function SortableGrid({
         deleteApps={bulkDeleteApps}
         onDeleteAppsChange={setBulkDeleteApps}
         hasNestedApps={selectionHasNestedApps}
-        onConfirm={bulkDelete}
+        teamGoes={teamGoes}
+        onConfirm={() => bulkDelete(teamGoes)}
       />
       {appActions.dialog}
     </DndContext>

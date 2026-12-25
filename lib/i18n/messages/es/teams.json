@@ -223,5 +223,11 @@
       "open": "Abierto",
       "closed": "Cerrado"
     }
+  },
+  "lastApp": {
+    "one": "Esta es la última App de este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad.",
+    "oneHosting": "Esta es la última App de este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo pierden su cuenta.",
+    "many": "Después de esto no queda ninguna App en este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad.",
+    "manyHosting": "Después de esto no queda ninguna App en este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo pierden su cuenta."
   }
 }

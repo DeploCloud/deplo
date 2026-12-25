@@ -5,17 +5,20 @@ import * as React from "react";
 const OutsidePlanContext = React.createContext<readonly string[]>([]);
 const CanCreateTeamContext = React.createContext(true);
 const ServerChoiceContext = React.createContext(true);
+const HostingContext = React.createContext(false);
 
 /** DEP-278: the permissions the active team's ceiling leaves out, for every picker to show as unavailable. */
 export function TeamPlanProvider({
   outsidePlan,
   canCreateTeam,
   serverChoice,
+  hosting = false,
   children,
 }: {
   outsidePlan: string[];
   canCreateTeam: boolean;
   serverChoice: boolean;
+  hosting?: boolean;
   children: React.ReactNode;
 }) {
   const key = outsidePlan.join(",");
@@ -24,7 +27,9 @@ export function TeamPlanProvider({
     <OutsidePlanContext.Provider value={value}>
       <CanCreateTeamContext.Provider value={canCreateTeam}>
         <ServerChoiceContext.Provider value={serverChoice}>
-          {children}
+          <HostingContext.Provider value={hosting}>
+            {children}
+          </HostingContext.Provider>
         </ServerChoiceContext.Provider>
       </CanCreateTeamContext.Provider>
     </OutsidePlanContext.Provider>
@@ -43,4 +48,9 @@ export function useCanCreateTeam(): boolean {
 /** False when Deplo picks the active team's servers (design §6.2), so no screen offers one it would refuse. */
 export function useServerChoice(): boolean {
   return React.useContext(ServerChoiceContext);
+}
+
+/** A hosting Deplo, where an account goes with its last team. */
+export function useHosting(): boolean {
+  return React.useContext(HostingContext);
 }

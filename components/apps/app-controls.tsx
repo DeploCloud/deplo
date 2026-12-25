@@ -26,10 +26,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
+import { DeleteAppDialog } from "@/components/apps/delete-app-dialog";
 import { TransferTeamDialog } from "@/components/apps/settings/transfer-team-dialog";
 import { SecurityUpdatesDialog } from "@/components/security-updates/security-updates-dialog";
-import { gqlAction } from "@/lib/graphql-client";
 import { useAppLifecycle } from "@/components/apps/app-lifecycle";
 import {
   AppRollbackMenuItem,
@@ -293,23 +292,11 @@ export function AppControls({
         appId={appId}
         appName={name}
       />
-      <DeleteWithArtifacts
+      <DeleteAppDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        targetName={name}
-        title={ta("deleteTitle")}
-        description={ta.rich("deleteBody", {
-          name,
-          strong: (c) => <strong>{c}</strong>,
-        })}
-        consequence={ta("deleteConsequence")}
-        confirmLabel={ta("deleteConfirm")}
-        successMessage={ta("deleted")}
-        deleteMutation={() =>
-          gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
-            id: appId,
-          })
-        }
+        appId={appId}
+        name={name}
         onDeleted={() => router.push("/")}
       />
     </>

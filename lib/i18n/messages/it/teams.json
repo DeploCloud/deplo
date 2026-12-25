@@ -223,5 +223,11 @@
       "open": "Aperta",
       "closed": "Chiusa"
     }
+  },
+  "lastApp": {
+    "one": "Questa è l'ultima App di questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup.",
+    "oneHosting": "Questa è l'ultima App di questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup, e i membri senza altri team perdono l'account.",
+    "many": "Dopo questa operazione non resta nessuna App in questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup.",
+    "manyHosting": "Dopo questa operazione non resta nessuna App in questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup, e i membri senza altri team perdono l'account."
   }
 }
