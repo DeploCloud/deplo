@@ -8,7 +8,12 @@ import {
   teamCeilings,
 } from "../../db/schema/control-plane/identity";
 import { actorName } from "../../auth/current-user";
-import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
+import {
+  isInstanceAdmin,
+  requireActiveTeamId,
+  requireInstanceAdmin,
+} from "../../membership";
+import { isHostingProfile } from "../hosting/profile";
 import { nowIso } from "../../ids";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
@@ -38,6 +43,8 @@ export async function readTeamCeiling(
 
 export interface TeamLifecycle {
   suspended: boolean;
+  /** The link to pay that came with the suspension, if any. */
+  payUrl: string | null;
   /** What the team's ceiling leaves out, for the pickers to show as unavailable. */
   outsidePlan: Capability[];
 }
@@ -51,10 +58,25 @@ export async function activeTeamLifecycle(): Promise<TeamLifecycle> {
   ]);
   return {
     suspended: state.suspendedAt != null,
+    payUrl: state.suspendedAt ? state.suspendedPayUrl : null,
     outsidePlan: ceiling
       ? ALL_CAPABILITIES.filter((c) => !ceiling.includes(c))
       : [],
   };
+}
+
+/** Hosting: Deplo, not a member, picks where a capped team runs (design §6.2, decision 2026-12-25). */
+export async function capsServerChoice(teamId: string): Promise<boolean> {
+  return (
+    (await isHostingProfile()) &&
+    !(await isInstanceAdmin()) &&
+    (await readTeamCeiling(teamId)) !== null
+  );
+}
+
+export async function assertServerChoiceAllowed(teamId: string): Promise<void> {
+  if (await capsServerChoice(teamId))
+    throw userError("teams.ceiling.serverChoice");
 }
 
 /** Staff: set a team's ceiling; null lifts it. */

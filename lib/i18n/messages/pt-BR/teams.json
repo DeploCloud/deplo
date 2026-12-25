@@ -17,7 +17,8 @@
   },
   "lifecycle": {
     "banner": {
-      "suspended": "Esta equipe está suspensa: está parada e somente leitura. Você ainda pode baixar os backups."
+      "suspended": "Esta equipe está suspensa: está parada e somente leitura. Você ainda pode baixar os backups.",
+      "pay": "Pagar agora"
     },
     "admin": {
       "title": "Equipes",
@@ -48,6 +49,8 @@
       "cancelClose": "Cancelar encerramento",
       "reason": "Motivo",
       "reasonPlaceholder": "Só a equipe da instância vê isto",
+      "payUrl": "Link de pagamento",
+      "payUrlHint": "Opcional. Os membros o veem no aviso de suspensão.",
       "suspendTitle": "Suspender {team}?",
       "suspendDescription": "Todas as Apps e bancos de dados param e os membros não podem alterar nada. Dados e backups ficam.",
       "suspended": "Equipe suspensa",

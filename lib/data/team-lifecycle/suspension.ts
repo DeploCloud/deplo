@@ -34,6 +34,7 @@ export async function teamState(teamId: string) {
   const [row] = await getDb()
     .select({
       suspendedAt: teamsTable.suspendedAt,
+      suspendedPayUrl: teamsTable.suspendedPayUrl,
       terminateAfter: teamsTable.terminateAfter,
     })
     .from(teamsTable)
@@ -47,87 +48,123 @@ export async function teamState(teamId: string) {
 export async function suspendTeam(
   teamId: string,
   reason?: string | null,
+  payUrl?: string | null,
 ): Promise<TeamSwitchResult> {
   await requireInstanceAdmin();
-  return applyTeamSuspension(teamId, { reason, actor: await actorName() });
+  return applyTeamSuspension(teamId, {
+    reason,
+    payUrl,
+    actor: await actorName(),
+  });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. A second call changes nothing. */
+export interface SuspensionOptions {
+  reason?: string | null;
+  /** Where members go to pay, shown on their banner: an absolute https URL. */
+  payUrl?: string | null;
+  actor: string;
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. A second call changes nothing, its link included. */
 export async function applyTeamSuspension(
   teamId: string,
-  opts: { reason?: string | null; actor: string },
+  opts: SuspensionOptions,
 ): Promise<TeamSwitchResult> {
-  return withKeyedLock(lifecycleLock(teamId), async () => {
-    if ((await teamState(teamId)).suspendedAt) return { failed: [] };
-    const db = getDb();
-    const apps = await db
-      .select({
-        id: appsTable.id,
-        status: appsTable.status,
-        before: appsTable.statusBeforeDeploy,
-      })
-      .from(appsTable)
-      .where(eq(appsTable.teamId, teamId));
-    const databases = await db
-      .select({ id: databasesTable.id })
-      .from(databasesTable)
-      .where(
-        and(
-          eq(databasesTable.teamId, teamId),
-          eq(databasesTable.status, "running"),
-        ),
-      );
-    const previews = (
-      await db
-        .select({
-          id: appPreviewsTable.id,
-          status: appPreviewsTable.status,
-          tornDownAt: appPreviewsTable.tornDownAt,
-          latestDeploymentId: appPreviewsTable.latestDeploymentId,
-        })
-        .from(appPreviewsTable)
-        .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
-        .where(eq(appsTable.teamId, teamId))
-    ).filter(hasStack);
+  return withKeyedLock(lifecycleLock(teamId), () =>
+    suspendLocked(teamId, opts),
+  );
+}
 
-    const rows = await db.transaction(async (tx) => {
-      await tx
-        .update(teamsTable)
-        .set({
-          suspendedAt: nowIso(),
-          suspendedReason: opts.reason?.trim() || null,
-        })
-        .where(eq(teamsTable.id, teamId));
-      const all: Running[] = [
-        ...apps
-          .filter(isRunning)
-          .map((a) => ({ kind: "app" as const, id: a.id })),
-        ...databases.map((d) => ({ kind: "database" as const, id: d.id })),
-        ...previews.map((p) => ({ kind: "preview" as const, id: p.id })),
-      ];
-      if (!all.length) return [];
-      return (await tx
-        .insert(suspensionRunning)
-        .values(all.map((r) => ({ ...r, teamId })))
-        .onConflictDoNothing()
-        .returning({
-          kind: suspensionRunning.kind,
-          id: suspensionRunning.id,
-        })) as Running[];
-    });
+function checkedPayUrl(raw: string | null | undefined): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw userError("teams.suspended.payUrlInvalid");
+  }
+  if (url.protocol !== "https:" || !url.hostname)
+    throw userError("teams.suspended.payUrlInvalid");
+  return url.toString();
+}
 
-    await stopInFlight(apps.map((a) => a.id));
-    const { failed } = await stopRows(rows);
-
-    await recordActivity(
-      "instance",
-      activityText("teams.suspended", { failed: failed.length }),
-      opts.actor,
-      null,
-      teamId,
+/** applyTeamSuspension's body, for a caller already holding the team's lifecycle lock. */
+export async function suspendLocked(
+  teamId: string,
+  opts: SuspensionOptions,
+): Promise<TeamSwitchResult> {
+  const payUrl = checkedPayUrl(opts.payUrl);
+  if ((await teamState(teamId)).suspendedAt) return { failed: [] };
+  const db = getDb();
+  const apps = await db
+    .select({
+      id: appsTable.id,
+      status: appsTable.status,
+      before: appsTable.statusBeforeDeploy,
+    })
+    .from(appsTable)
+    .where(eq(appsTable.teamId, teamId));
+  const databases = await db
+    .select({ id: databasesTable.id })
+    .from(databasesTable)
+    .where(
+      and(
+        eq(databasesTable.teamId, teamId),
+        eq(databasesTable.status, "running"),
+      ),
     );
-    return { failed };
+  const previews = (
+    await db
+      .select({
+        id: appPreviewsTable.id,
+        status: appPreviewsTable.status,
+        tornDownAt: appPreviewsTable.tornDownAt,
+        latestDeploymentId: appPreviewsTable.latestDeploymentId,
+      })
+      .from(appPreviewsTable)
+      .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
+      .where(eq(appsTable.teamId, teamId))
+  ).filter(hasStack);
+
+  const rows = await db.transaction(async (tx) => {
+    await tx
+      .update(teamsTable)
+      .set({
+        suspendedAt: nowIso(),
+        suspendedReason: opts.reason?.trim() || null,
+        suspendedPayUrl: payUrl,
+      })
+      .where(eq(teamsTable.id, teamId));
+    const all: Running[] = [
+      ...apps
+        .filter(isRunning)
+        .map((a) => ({ kind: "app" as const, id: a.id })),
+      ...databases.map((d) => ({ kind: "database" as const, id: d.id })),
+      ...previews.map((p) => ({ kind: "preview" as const, id: p.id })),
+    ];
+    if (!all.length) return [];
+    return (await tx
+      .insert(suspensionRunning)
+      .values(all.map((r) => ({ ...r, teamId })))
+      .onConflictDoNothing()
+      .returning({
+        kind: suspensionRunning.kind,
+        id: suspensionRunning.id,
+      })) as Running[];
   });
+
+  await stopInFlight(apps.map((a) => a.id));
+  const { failed } = await stopRows(rows);
+
+  await recordActivity(
+    "instance",
+    activityText("teams.suspended", { failed: failed.length }),
+    opts.actor,
+    null,
+    teamId,
+  );
+  return { failed };
 }
 
 /** Staff: lift a suspension, starting again exactly what was running when it began. */
@@ -150,7 +187,7 @@ export async function releaseTeamSuspension(
     const db = getDb();
     await db
       .update(teamsTable)
-      .set({ suspendedAt: null, suspendedReason: null })
+      .set({ suspendedAt: null, suspendedReason: null, suspendedPayUrl: null })
       .where(eq(teamsTable.id, teamId));
     const { failed } = await startRows(await remembered(teamId));
     await db

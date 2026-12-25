@@ -38,12 +38,15 @@
   },
   "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo.",
   "suspended": {
-    "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus backups aún se pueden descargar."
+    "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus backups aún se pueden descargar.",
+    "payUrlInvalid": "El enlace de pago debe ser una dirección https:// completa."
   },
   "closing": {
     "cancelFirst": "Este equipo se está cerrando. Cancela el cierre antes de reactivarlo."
   },
   "ceiling": {
-    "unknown": "“{capability}” no es un permiso"
+    "unknown": "“{capability}” no es un permiso",
+    "serverChoice": "En el plan de este equipo, los servidores se eligen por ti, así que aquí no se pueden elegir ni cambiar.",
+    "serverDestination": "En el plan de este equipo, las copias de seguridad no pueden guardarse en el disco de un servidor. Usa un destino S3."
   }
 }

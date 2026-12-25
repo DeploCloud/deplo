@@ -17,7 +17,8 @@
   },
   "lifecycle": {
     "banner": {
-      "suspended": "Questo team è sospeso: è fermo e in sola lettura. Puoi ancora scaricare i backup."
+      "suspended": "Questo team è sospeso: è fermo e in sola lettura. Puoi ancora scaricare i backup.",
+      "pay": "Paga ora"
     },
     "admin": {
       "title": "Team",
@@ -48,6 +49,8 @@
       "cancelClose": "Annulla la chiusura",
       "reason": "Motivo",
       "reasonPlaceholder": "Lo vede solo lo staff",
+      "payUrl": "Link per pagare",
+      "payUrlHint": "Facoltativo. I membri lo vedono nell'avviso di sospensione.",
       "suspendTitle": "Sospendere {team}?",
       "suspendDescription": "Ogni App e database si ferma e i membri non possono modificare nulla. Dati e backup restano.",
       "suspended": "Team sospeso",

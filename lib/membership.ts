@@ -349,10 +349,18 @@ export function extensionAlone(): {
   return { teamId: id.teamId, badge: id.extension };
 }
 
-/** What the extension holds alone in `teamId`, or null when a person is on the request. */
+/** What the extension's badge names in `teamId`, or null when a person is on the request. Its reach, not what it may do: see aloneHeld. */
 export function aloneCapabilities(teamId: string): Capability[] | null {
   const alone = extensionAlone();
   return alone && badgeCapabilities(alone.badge, alone.teamId, teamId);
+}
+
+/** What the extension may do alone in `teamId`: a suspended or closing team leaves it reading, like people; the ceiling does not bound it (decision 2026-12-25). */
+export async function aloneHeld(teamId: string): Promise<Capability[] | null> {
+  const caps = aloneCapabilities(teamId);
+  if (!caps) return null;
+  const { suspended } = await teamBounds(teamId);
+  return withinBounds(caps, { ceiling: null, suspended });
 }
 
 export const getActiveTeamId = cache(async (): Promise<string | null> => {
@@ -407,7 +415,7 @@ export async function requireMembership(): Promise<ActiveMembership> {
     membership: {
       teamId,
       role: "member",
-      capabilities: aloneCapabilities(teamId) ?? [],
+      capabilities: (await aloneHeld(teamId)) ?? [],
     },
   };
 }
@@ -429,7 +437,7 @@ export async function currentCapabilities(): Promise<Capability[]> {
   const user = await getCurrentUser();
   const teamId = await getActiveTeamId();
   if (!teamId) return [];
-  if (!user) return aloneCapabilities(teamId) ?? [];
+  if (!user) return (await aloneHeld(teamId)) ?? [];
   return (await membershipFor(user.id, teamId))?.capabilities ?? [];
 }
 
@@ -437,7 +445,7 @@ export const reachableCapabilities = cache(async (): Promise<Capability[]> => {
   const user = await getCurrentUser();
   const teamId = await getActiveTeamId();
   if (!teamId) return [];
-  if (!user) return aloneCapabilities(teamId) ?? [];
+  if (!user) return (await aloneHeld(teamId)) ?? [];
   const own = (await membershipFor(user.id, teamId))?.capabilities ?? [];
   if (own.length === 0) return [];
 

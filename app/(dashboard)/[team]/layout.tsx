@@ -83,7 +83,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
         extensionPages={extensionPages}
         banner={
           <>
-            <TeamStateBanner suspended={life.suspended} />
+            <TeamStateBanner suspended={life.suspended} payUrl={life.payUrl} />
             <MoveBanner />
             {isAdmin && <UnusableAgentsBanner />}
           </>

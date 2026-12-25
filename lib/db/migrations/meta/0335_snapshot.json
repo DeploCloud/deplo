@@ -1,5 +1,5 @@
 {
-  "id": "2df4d6cc-78fc-4f4c-b8b3-55013cfab22c",
+  "id": "bc9bbce3-7989-48b7-ae23-12ce09501044",
   "prevId": "6b109702-a35d-45e9-a991-c18adedb5ce5",
   "version": "7",
   "dialect": "postgresql",
@@ -11942,6 +11942,12 @@
         },
         "suspended_reason": {
           "name": "suspended_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "suspended_pay_url": {
+          "name": "suspended_pay_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false

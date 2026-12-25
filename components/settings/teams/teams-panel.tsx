@@ -148,6 +148,8 @@ function TeamRow({
   >(null);
   const [reason, setReason] = React.useState("");
   const reasonId = React.useId();
+  const [payUrl, setPayUrl] = React.useState("");
+  const payUrlId = React.useId();
   const [closesAt, setClosesAt] = React.useState(0);
   const closesOn = f.date(new Date(closesAt));
   const opener = (d: typeof dialog) => (open: boolean) =>
@@ -162,6 +164,20 @@ function TeamRow({
         placeholder={t("reasonPlaceholder")}
         onChange={(e) => setReason(e.target.value)}
       />
+    </div>
+  );
+  const payUrlField = (
+    <div className="space-y-2">
+      <Label htmlFor={payUrlId}>{t("payUrl")}</Label>
+      <Input
+        id={payUrlId}
+        type="url"
+        inputMode="url"
+        value={payUrl}
+        placeholder="https://"
+        onChange={(e) => setPayUrl(e.target.value)}
+      />
+      <p className="text-xs text-muted-foreground">{t("payUrlHint")}</p>
     </div>
   );
 
@@ -243,11 +259,16 @@ function TeamRow({
           description={t("suspendDescription")}
           confirmLabel={t("suspend")}
           successMessage={t("suspended")}
-          extra={reasonField}
+          extra={
+            <div className="space-y-4">
+              {reasonField}
+              {payUrlField}
+            </div>
+          }
           onConfirm={async () => {
             const res = await gqlAction<{ suspendTeam: Switch }, Switch>(
-              `mutation ($id: ID!, $reason: String) { suspendTeam(teamId: $id, reason: $reason) { failed { name } } }`,
-              { id: team.id, reason: reason || null },
+              `mutation ($id: ID!, $reason: String, $payUrl: String) { suspendTeam(teamId: $id, reason: $reason, payUrl: $payUrl) { failed { name } } }`,
+              { id: team.id, reason: reason || null, payUrl: payUrl || null },
               (d) => d.suspendTeam,
             );
             failedToast(res, (count, names) =>

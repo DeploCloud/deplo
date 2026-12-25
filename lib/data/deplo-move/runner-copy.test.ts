@@ -162,9 +162,20 @@ test("a move copies, deploys every workload here with its data, databases first,
   ] as const)
     assert.deepEqual(agents.received.get(key), bytes, key);
 
+  // Copied even where its team is suspended there (decision 2026-12-25): it lands stopped.
   assert.deepEqual(deploys, [
-    { appId: "prj_site", rollbackOf: null, image: null },
-    { appId: "prj_web", rollbackOf: "dpl_web1", image: WEB_IMAGE },
+    {
+      appId: "prj_site",
+      rollbackOf: null,
+      image: null,
+      pastSuspension: true,
+    },
+    {
+      appId: "prj_web",
+      rollbackOf: "dpl_web1",
+      image: WEB_IMAGE,
+      pastSuspension: true,
+    },
   ]);
   const [site] = await db
     .select()

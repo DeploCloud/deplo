@@ -34,6 +34,7 @@ export {
   __resetDnsLookupForTest,
 } from "../../outbound-url";
 import { userError } from "../../i18n/user-error";
+import { capsServerChoice } from "../team-lifecycle/ceiling";
 
 export interface CreateDestinationInput {
   name: string;
@@ -75,6 +76,8 @@ export async function createDestination(
 
   let d: BackupDestination;
   if (input.kind === "server") {
+    if (await capsServerChoice(membership.teamId))
+      throw userError("teams.ceiling.serverDestination");
     d = { ...base, ...(await serverDestinationFields(input)) };
   } else {
     d = { ...base, ...(await s3DestinationFields(input)) };

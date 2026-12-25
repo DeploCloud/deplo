@@ -36,6 +36,15 @@ import { invalidateFrozen } from "../deplo-move/freeze";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { startDeployment } from "../../deploy/build/deploy-start";
+import { holdIfSuspended } from "../../deploy/build/deployment-state";
+import {
+  __resetQueueForTest,
+  __setRunnerForTest,
+} from "../../deploy/deploy-queue";
+import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
+import { relocateAppOffServer } from "../apps/source";
+import type { ExtensionBadge } from "../../auth/request-context";
+import { purgeTeam } from "../team-delete";
 import { listSchedulableJobs } from "../../crons/runner/targets";
 import { nowIso } from "../../ids";
 import {
@@ -59,7 +68,12 @@ import {
   teamBounds,
   withinBounds,
 } from "./bounds";
-import { readTeamCeiling, setTeamCeiling, writeTeamCeiling } from "./ceiling";
+import {
+  activeTeamLifecycle,
+  readTeamCeiling,
+  setTeamCeiling,
+  writeTeamCeiling,
+} from "./ceiling";
 import { reactivateTeam, suspendTeam } from "./suspension";
 import {
   cancelTeamClosure,
@@ -78,6 +92,10 @@ const MEMBER = "user_member";
 const ONLY_HERE = "user_only_here";
 const ALSO_B = "user_also_b";
 const DAY = 86_400_000;
+const PROFILE = Symbol.for("deplo.instance-profile");
+const asHosting = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+};
 
 let db: TestDb;
 let pg: PGlite;
@@ -86,6 +104,7 @@ let calls: string[] = [];
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
+  __setRunnerForTest(async () => {});
   __setAgentConnectorForTest(
     async () =>
       ({
@@ -109,12 +128,14 @@ before(async () => {
   );
 });
 after(async () => {
+  __resetQueueForTest();
   __setAgentConnectorForTest();
   __resetTestDb();
   await pg.close();
 });
 beforeEach(async () => {
   calls = [];
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
   await pg.exec(`${TRUNCATE_BACKUPS}
     ${TRUNCATE_PROJECT_GRAPH}
     truncate table cron_jobs, deplo_moves, team_ceilings, suspension_running, activities restart identity cascade;
@@ -472,7 +493,7 @@ const waitForTeardowns = async () => {
 };
 
 describe("closure (DEP-279)", () => {
-  test("suspends now, deletes after the grace period with whoever is left with no team", async () => {
+  test("suspends now, and in a hosting Deplo deletes after the grace period with whoever is left with no team", async () => {
     await staff(() => setTeamClosureGraceDays(3));
     const at = await staff(() => closeTeam(TEAM_A));
     const days = (Date.parse(at) - Date.now()) / DAY;
@@ -488,6 +509,7 @@ describe("closure (DEP-279)", () => {
     );
 
     assert.equal(await runDueTeamClosures(new Date()), 0, "not due yet");
+    asHosting();
     assert.equal(await runDueTeamClosures(new Date(Date.now() + 4 * DAY)), 1);
     await waitForTeardowns();
     const left = await db.select({ id: teamsTable.id }).from(teamsTable);
@@ -504,6 +526,46 @@ describe("closure (DEP-279)", () => {
       .map((u) => u.id)
       .sort();
     assert.deepEqual(people, [ALSO_B, STAFF].sort(), "the team-less are gone");
+  });
+
+  test("a standard Deplo deletes the closed team but keeps every account", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    assert.equal(await runDueTeamClosures(new Date(Date.now() + 8 * DAY)), 1);
+    await waitForTeardowns();
+    assert.deepEqual(
+      (await db.select({ id: teamsTable.id }).from(teamsTable)).map(
+        (x) => x.id,
+      ),
+      [TEAM_B],
+    );
+    const people = (await db.select({ id: usersTable.id }).from(usersTable))
+      .map((u) => u.id)
+      .sort();
+    assert.deepEqual(people, [ALSO_B, MEMBER, ONLY_HERE, STAFF, USER_1].sort());
+  });
+
+  test("a purge for a due closure keeps a team whose closure was cancelled meanwhile", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    // A cancel from another process: no lock of this one is held.
+    await db
+      .update(teamsTable)
+      .set({ terminateAfter: null })
+      .where(eq(teamsTable.id, TEAM_A));
+    assert.equal(
+      await purgeTeam(TEAM_A, new Date(Date.now() + 30 * DAY)),
+      false,
+    );
+    assert.equal((await db.select().from(teamsTable)).length, 2);
+    assert.equal(await db.$count(pendingTeardowns), 0, "nothing torn down");
+  });
+
+  test("changing the grace period is in the activity", async () => {
+    await staff(() => setTeamClosureGraceDays(3));
+    const [row] = await db
+      .select({ key: activities.messageKey, teamId: activities.teamId })
+      .from(activities)
+      .where(eq(activities.type, "instance"));
+    assert.deepEqual(row, { key: "teams.graceDaysSet", teamId: null });
   });
 
   test("the sweep purges a team past terminate_after", async () => {
@@ -617,4 +679,160 @@ test("staff see every team with its state", async () => {
     "deploy_apps",
   ]);
   await assert.rejects(as(USER_1, () => listInstanceTeams()));
+});
+
+describe("Deplo's own copies pass the suspension (decision 2026-12-25)", () => {
+  test("a Deplo move's deploy passes it; a hook's still does not", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    await assert.rejects(
+      startDeployment("prj_live", { creator: "hook" }),
+      refusal("teams.suspended.readOnly"),
+    );
+    const id = await startDeployment("prj_live", {
+      creator: "move",
+      pastSuspension: true,
+    });
+    assert.ok(id);
+  });
+
+  test("an App leaving a removed server is copied while its team is suspended", async () => {
+    await seedServer(db, "srv_2");
+    await staff(() => suspendTeam(TEAM_A));
+    await relocateAppOffServer(
+      "prj_live",
+      "srv_2",
+      { id: STAFF, name: STAFF },
+      "server removed",
+    );
+    const [app] = await db
+      .select({ serverId: appsTable.serverId })
+      .from(appsTable)
+      .where(eq(appsTable.id, "prj_live"));
+    assert.equal(app.serverId, "srv_2");
+    const deps = await db
+      .select({ id: deploymentsTable.id })
+      .from(deploymentsTable)
+      .where(eq(deploymentsTable.appId, "prj_live"));
+    assert.equal(deps.length, 1, "its deploy was queued");
+    assert.equal(
+      (await db.select().from(suspensionRunning)).length,
+      2,
+      "reactivation still knows it ran",
+    );
+  });
+
+  test("a deploy that lands in a suspended team leaves its App stopped", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    await db
+      .update(appsTable)
+      .set({ status: "active" })
+      .where(eq(appsTable.id, "prj_live"));
+    calls = [];
+    await holdIfSuspended("dpl_x", "prj_live");
+    assert.deepEqual(calls, ["stop live"]);
+    const [app] = await db
+      .select({ status: appsTable.status })
+      .from(appsTable)
+      .where(eq(appsTable.id, "prj_live"));
+    assert.equal(app.status, "idle");
+
+    await seedApp(db, {
+      id: "prj_b",
+      teamId: TEAM_B,
+      slug: "bee",
+      status: "active",
+    });
+    calls = [];
+    await holdIfSuspended("dpl_y", "prj_b");
+    assert.deepEqual(calls, [], "another team's deploy is left alone");
+  });
+});
+
+describe("an extension acting alone (decision 2026-12-25)", () => {
+  const badge = (capability: ExtensionBadge["capability"]): ExtensionBadge => ({
+    slug: "acme",
+    installationId: "ext_1",
+    capability,
+    scope: null,
+  });
+  const alone = <T>(cap: ExtensionBadge["capability"], fn: () => Promise<T>) =>
+    runWithIdentity({ teamId: TEAM_A, extension: badge(cap) }, fn);
+
+  test("a suspended team refuses its write and allows its read", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    await assert.rejects(
+      alone("control_apps", () => startApp("prj_idle")),
+      refusal("teams.suspended.readOnly"),
+    );
+    assert.equal(
+      await alone("view_logs", () => hasCapability("view_logs")),
+      true,
+    );
+    assert.equal(
+      await alone("deploy_apps", () => hasCapability("deploy_apps")),
+      false,
+    );
+  });
+
+  test("a ceiling does not bound it", async () => {
+    await writeTeamCeiling(TEAM_A, ["deploy_apps"], { actor: "test" });
+    assert.equal(
+      await alone("control_apps", () => hasCapability("control_apps")),
+      true,
+    );
+  });
+});
+
+describe("the link to pay (decision 2026-12-25)", () => {
+  const link = async () =>
+    (
+      await db
+        .select({ url: teamsTable.suspendedPayUrl })
+        .from(teamsTable)
+        .where(eq(teamsTable.id, TEAM_A))
+    )[0].url;
+
+  test("comes with the suspension, shows on the banner, and goes with the reactivation", async () => {
+    await staff(() =>
+      suspendTeam(TEAM_A, null, " https://pay.example.com/inv/42 "),
+    );
+    assert.equal(await link(), "https://pay.example.com/inv/42");
+    assert.equal(
+      (await as(USER_1, () => activeTeamLifecycle())).payUrl,
+      "https://pay.example.com/inv/42",
+    );
+    await staff(() => reactivateTeam(TEAM_A));
+    assert.equal(await link(), null);
+    assert.equal((await as(USER_1, () => activeTeamLifecycle())).payUrl, null);
+  });
+
+  test("is optional", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    assert.equal(await link(), null);
+  });
+
+  test("a second suspension keeps the first one's link", async () => {
+    await staff(() => suspendTeam(TEAM_A, null, "https://pay.example.com/a"));
+    await staff(() => suspendTeam(TEAM_A, null, "https://pay.example.com/b"));
+    assert.equal(await link(), "https://pay.example.com/a");
+  });
+
+  test("only an absolute https address", async () => {
+    for (const bad of [
+      "http://pay.example.com",
+      "pay.example.com",
+      "/pay",
+      "javascript:alert(1)",
+    ])
+      await assert.rejects(
+        staff(() => suspendTeam(TEAM_A, null, bad)),
+        refusal("teams.suspended.payUrlInvalid"),
+        bad,
+      );
+    const [t] = await db
+      .select({ s: teamsTable.suspendedAt })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, TEAM_A));
+    assert.equal(t.s, null, "nothing was suspended");
+  });
 });

@@ -49,6 +49,7 @@ import {
   commitOutcome,
   log,
   settleMove,
+  holdIfSuspended,
   afterDeployReady,
   type DeployTarget,
 } from "./deployment-state";
@@ -218,6 +219,7 @@ async function finishComposeStack(
       );
       if (environment === "production") {
         await settleMove(depId, project.id, opts.serverId);
+        await holdIfSuspended(depId, project.id);
       }
       afterDeployReady(depId, opts.serverId);
     }

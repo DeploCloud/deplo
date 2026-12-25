@@ -17,7 +17,8 @@
   },
   "lifecycle": {
     "banner": {
-      "suspended": "Este equipo está suspendido: está detenido y en solo lectura. Aún puedes descargar los backups."
+      "suspended": "Este equipo está suspendido: está detenido y en solo lectura. Aún puedes descargar los backups.",
+      "pay": "Pagar ahora"
     },
     "admin": {
       "title": "Equipos",
@@ -48,6 +49,8 @@
       "cancelClose": "Cancelar el cierre",
       "reason": "Motivo",
       "reasonPlaceholder": "Solo lo ve el personal",
+      "payUrl": "Enlace de pago",
+      "payUrlHint": "Opcional. Los miembros lo ven en el aviso de suspensión.",
       "suspendTitle": "¿Suspender {team}?",
       "suspendDescription": "Todas las Apps y bases de datos se detienen y los miembros no pueden cambiar nada. Datos y backups se conservan.",
       "suspended": "Equipo suspendido",

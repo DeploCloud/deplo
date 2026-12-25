@@ -38,12 +38,15 @@
   },
   "scopedToken": "Ce jeton d'API a une portée limitée, il ne peut donc pas créer d'équipe.",
   "suspended": {
-    "readOnly": "Cette équipe est suspendue, rien ne peut donc y être modifié. Ses sauvegardes restent téléchargeables."
+    "readOnly": "Cette équipe est suspendue, rien ne peut donc y être modifié. Ses sauvegardes restent téléchargeables.",
+    "payUrlInvalid": "Le lien de paiement doit être une adresse https:// complète."
   },
   "closing": {
     "cancelFirst": "Cette équipe est en cours de fermeture. Annulez la fermeture avant de la réactiver."
   },
   "ceiling": {
-    "unknown": "« {capability} » n'est pas une autorisation"
+    "unknown": "« {capability} » n'est pas une autorisation",
+    "serverChoice": "Dans l'offre de cette équipe, les serveurs sont choisis pour vous : ils ne peuvent pas être choisis ni changés ici.",
+    "serverDestination": "Dans l'offre de cette équipe, les sauvegardes ne peuvent pas rester sur le disque d'un serveur. Utilisez une destination S3."
   }
 }

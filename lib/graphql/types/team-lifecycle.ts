@@ -94,8 +94,14 @@ builder.mutationFields((t) => ({
     args: {
       teamId: t.arg.id({ required: true }),
       reason: t.arg.string({ required: false }),
+      payUrl: t.arg.string({
+        required: false,
+        description:
+          "Where members go to pay, shown on their banner: an absolute https URL.",
+      }),
     },
-    resolve: (_r, { teamId, reason }) => suspendTeam(String(teamId), reason),
+    resolve: (_r, { teamId, reason, payUrl }) =>
+      suspendTeam(String(teamId), reason, payUrl),
   }),
   reactivateTeam: t.field({
     type: SwitchResultRef,

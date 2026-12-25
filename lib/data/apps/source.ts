@@ -46,6 +46,7 @@ import type { Server } from "../../types/server";
 import type { GitRepo } from "../../types/build";
 import { messageOf } from "../../utils";
 import { translateError, userError } from "../../i18n/user-error";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 
 export interface UpdateSourceInput {
   source: DeploySource;
@@ -90,6 +91,8 @@ interface SourceMove {
   deploy: boolean;
   /** Why Deplo moved it, for Activity. */
   why?: string;
+  /** Deplo's own move: its deploy copies the App even while the team is suspended. */
+  pastSuspension?: boolean;
 }
 
 /** Who writes, with every gate already answered: built by the gated door, or by Deplo for its own moves. */
@@ -119,6 +122,15 @@ async function sourceWriter(
 ): Promise<SourceWriter> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   const teamId = membership.teamId;
+  if (input.serverId) {
+    const [row] = await getDb()
+      .select({ serverId: appsTable.serverId })
+      .from(appsTable)
+      .where(eq(appsTable.id, id))
+      .limit(1);
+    if (row && row.serverId !== input.serverId)
+      await assertServerChoiceAllowed(teamId);
+  }
   assertImageRef(input.source, input.dockerImage);
   const editReach = await assertComposeSavable(input.compose);
   const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
@@ -369,6 +381,7 @@ async function applyAppSource(
       await startDeployment(id, {
         creator: user.name,
         commitMessage: "Move to a different server",
+        pastSuspension: move?.pastSuspension,
       });
     } catch (e) {
       throw userError("apps.source.moveDeployFailed", { error: messageOf(e) });
@@ -402,6 +415,10 @@ export async function relocateAppOffServer(
       editReach: [],
       traefikLabelsBy: null,
     },
-    { deploy: app.source !== "upload" || app.upload != null, why },
+    {
+      deploy: app.source !== "upload" || app.upload != null,
+      why,
+      pastSuspension: true,
+    },
   );
 }

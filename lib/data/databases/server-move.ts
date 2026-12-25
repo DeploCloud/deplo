@@ -40,6 +40,7 @@ import {
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { errorParam, translateError, userError } from "../../i18n/user-error";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 
 interface UpdateDatabaseInput {
   exposedPublicly: boolean;
@@ -75,6 +76,8 @@ async function writeDatabasePlacement(
     throw userError("access.publishPorts");
   const load = () => requireDatabase(id, teamId);
   const db = await load();
+  if (input.serverId && input.serverId !== db.serverId)
+    await assertServerChoiceAllowed(teamId);
   const targetId = input.serverId ?? db.serverId;
   const targetServer = await resolveTeamServer(teamId, targetId);
   await applyDatabasePlacement(id, input, {

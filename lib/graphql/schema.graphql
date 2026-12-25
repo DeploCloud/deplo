@@ -5813,7 +5813,12 @@ type Mutation {
   """
   Experimental: stop every App and database of a team and make it read-only for its members.
   """
-  suspendTeam(reason: String, teamId: ID!): TeamSwitchResult
+  suspendTeam(
+    """Where members go to pay, shown on their banner: an absolute https URL."""
+    payUrl: String
+    reason: String
+    teamId: ID!
+  ): TeamSwitchResult
 
   """Switch the active team (sets a cookie server-side). Returns true."""
   switchTeam(teamId: ID!): Boolean

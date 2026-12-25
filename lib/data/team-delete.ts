@@ -1,7 +1,7 @@
 import "server-only";
 
-import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
-import { getDb } from "../db/client";
+import { and, eq, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import { getDb, type DbTx } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import {
   backupDestination as backupDestinationTable,
@@ -317,17 +317,33 @@ export async function deleteTeam(teamId: string): Promise<void> {
   if (remaining[0]) await setActiveTeam(remaining[0].id).catch(() => {});
 }
 
-/** Deletes a team and everything it holds, the stacks torn down behind it. Ungated: every caller holds its own gate. */
-export async function purgeTeam(teamId: string): Promise<boolean> {
+/**
+ * Deletes a team and everything it holds, the stacks torn down behind it. Ungated: every caller holds its own gate.
+ * `closingBy`: only a closure due by then, read again in the delete's own transaction.
+ */
+export async function purgeTeam(
+  teamId: string,
+  closingBy?: Date,
+): Promise<boolean> {
   const db = getDb();
+  // A cancel on another process lands between any two reads, so only the row lock settles it.
+  const stillThere = (q: ReturnType<typeof getDb> | DbTx) =>
+    q
+      .select({ id: teamsTable.id })
+      .from(teamsTable)
+      .where(
+        and(
+          eq(teamsTable.id, teamId),
+          closingBy
+            ? lte(teamsTable.terminateAfter, closingBy.toISOString())
+            : undefined,
+        ),
+      )
+      .limit(1);
   const plan = await withKeyedLock(
     `team-purge:${teamId}`,
     async (): Promise<TeardownPlan | null> => {
-      const [alive] = await db
-        .select({ id: teamsTable.id })
-        .from(teamsTable)
-        .where(eq(teamsTable.id, teamId))
-        .limit(1);
+      const [alive] = await stillThere(db);
       if (!alive) return null;
       const services = await loadAppsByTeam(teamId);
       const previewStacks = (
@@ -360,9 +376,6 @@ export async function purgeTeam(teamId: string): Promise<boolean> {
         .where(eq(databasesTable.teamId, teamId));
       const { sweeps: backupSweeps, leftovers: backupLeftovers } =
         await backupSweepsForTeam(teamId);
-      const heldDns = await takeAppDns(services.map((a) => a.id)).catch(
-        () => [],
-      );
       const plan: TeardownPlan = {
         services,
         previewStacks,
@@ -371,11 +384,24 @@ export async function purgeTeam(teamId: string): Promise<boolean> {
         backupLeftovers,
       };
       // A restart after this commit still finds every stack: the queue drains them.
-      await db.transaction(async (tx) => {
+      const heldDns = await db.transaction(async (tx) => {
+        const [due] = await stillThere(tx).for("update");
+        if (!due) return null;
+        // A savepoint keeps the old best effort: a failed DNS read never blocks the delete.
+        const held = await tx
+          .transaction((sp) =>
+            takeAppDns(
+              services.map((a) => a.id),
+              sp,
+            ),
+          )
+          .catch(() => []);
         const { previews, stacks, dbs } = teardownEntries(plan);
         await enqueueTeardowns([...previews, ...stacks, ...dbs], tx);
         await tx.delete(teamsTable).where(eq(teamsTable.id, teamId));
+        return held;
       });
+      if (!heldDns) return null;
       void deleteReleasedDns(heldDns).catch(() => null);
       return plan;
     },

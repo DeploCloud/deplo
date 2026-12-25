@@ -21,6 +21,7 @@ import { activityText } from "../../i18n/activity-text";
 import { markPendingChanges } from "../pending-changes";
 import type { BuildConfig } from "../../types/build";
 import { userError } from "../../i18n/user-error";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 
 // build.port is only which container port Traefik routes to, so it is not behind the expose-ports grant.
 export async function updateAppBuild(
@@ -116,6 +117,8 @@ export async function setAppBuildServer(
   let buildServerId: string | null =
     input.buildServerId === undefined ? (project.buildServerId ?? null) : null;
   if (input.buildServerId) {
+    if (input.buildServerId !== project.buildServerId)
+      await assertServerChoiceAllowed(membership.teamId);
     const servers = await listServersForTeam(membership.teamId);
     const picked = servers.find((s) => s.id === input.buildServerId);
     if (!picked) throw userError("apps.server.notInTeam");

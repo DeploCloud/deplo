@@ -377,6 +377,7 @@ async function rollbackTo(
   return starter(app.id, {
     environment: "production",
     creator,
+    pastSuspension: true,
     rollback: {
       deploymentId: dep?.rollbackOf || image.deploymentId,
       imageRef: image.ref,
@@ -455,6 +456,7 @@ async function copyApp(
     depId = await starter(app.id, {
       environment: "production",
       creator: opts.creator,
+      pastSuspension: true,
     });
   await waitForDeployment(depId, app.name, opts.signal);
 

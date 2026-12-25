@@ -21,7 +21,8 @@ import { instanceOwnerUserId } from "../instance-owner";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { purgeTeam } from "../team-delete";
 import { clampInt } from "../docker-cleanup/policy";
-import { applyTeamSuspension, lifecycleLock, teamState } from "./suspension";
+import { isHostingProfile } from "../hosting/profile";
+import { lifecycleLock, suspendLocked, teamState } from "./suspension";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const DEFAULT_CLOSURE_GRACE_DAYS = 7;
@@ -39,6 +40,7 @@ export async function teamClosureGraceDays(): Promise<number> {
 
 export async function setTeamClosureGraceDays(days: number): Promise<number> {
   await requireInstanceAdmin();
+  const actor = await actorName();
   const value = clampInt(
     days,
     0,
@@ -53,6 +55,11 @@ export async function setTeamClosureGraceDays(days: number): Promise<number> {
       target: instanceSettings.id,
       set: { teamClosureGraceDays: value, updatedAt: now },
     });
+  await recordActivity(
+    "instance",
+    activityText("teams.graceDaysSet", { days: value }),
+    actor,
+  );
   return value;
 }
 
@@ -70,8 +77,8 @@ export async function scheduleTeamClosure(
   teamId: string,
   opts: { reason?: string | null; actor: string; graceDays?: number },
 ): Promise<string> {
-  await applyTeamSuspension(teamId, opts);
   return withKeyedLock(lifecycleLock(teamId), async () => {
+    await suspendLocked(teamId, opts);
     const state = await teamState(teamId);
     if (state.terminateAfter) return state.terminateAfter;
     const days = opts.graceDays ?? (await teamClosureGraceDays());
@@ -160,7 +167,7 @@ export async function runDueTeamClosures(now = new Date()): Promise<number> {
     // Re-read under the lock: a closure cancelled since the list keeps its team.
     const purged = await withKeyedLock(lifecycleLock(id), async () => {
       const at = (await teamState(id).catch(() => null))?.terminateAfter;
-      return !!at && new Date(at) <= now && (await purgeTeam(id));
+      return !!at && new Date(at) <= now && (await purgeTeam(id, now));
     });
     if (!purged) continue;
     closed++;
@@ -169,8 +176,9 @@ export async function runDueTeamClosures(now = new Date()): Promise<number> {
   return closed;
 }
 
+// Only a hosting Deplo's accounts exist for their team; a standard Deplo keeps its people (decision 2026-12-25).
 async function deleteUsersLeftWithoutTeam(userIds: string[]): Promise<void> {
-  if (!userIds.length) return;
+  if (!userIds.length || !(await isHostingProfile())) return;
   const db = getDb();
   const owner = await instanceOwnerUserId();
   const alone = await db

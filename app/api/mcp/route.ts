@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { getActiveTeamId, reachableCapabilities } from "@/lib/membership";
 import { getMcpSettings } from "@/lib/data/mcp-settings";
 import { listMcpTeams } from "@/lib/data/mcp-clients";
-import type { GraphQLContext } from "@/lib/graphql/context";
+import { teamIsSuspended, type GraphQLContext } from "@/lib/graphql/context";
 import { rateLimit } from "@/lib/security";
 import { clientAddressKey } from "@/lib/http/client-address";
 import {
@@ -132,7 +132,14 @@ async function contextForTeam(
       getActiveTeamId(),
       reachableCapabilities(),
     ]);
-    return { viewer, teamId, capabilities, via: "token" as const, identity };
+    return {
+      viewer,
+      teamId,
+      capabilities,
+      teamSuspended: await teamIsSuspended(teamId),
+      via: "token" as const,
+      identity,
+    };
   });
 }
 
@@ -210,6 +217,7 @@ export async function POST(request: Request) {
             viewer,
             teamId,
             capabilities,
+            teamSuspended: await teamIsSuspended(teamId),
             via: "token",
             identity: resolved,
           },

@@ -59,7 +59,7 @@ export async function buildContext(request: Request): Promise<GraphQLContext> {
         viewer,
         teamId,
         capabilities,
-        teamSuspended: await suspended(teamId),
+        teamSuspended: await teamIsSuspended(teamId),
         via: "token" as const,
         identity,
       };
@@ -85,7 +85,7 @@ export async function buildContext(request: Request): Promise<GraphQLContext> {
     viewer,
     teamId,
     capabilities,
-    teamSuspended: await suspended(teamId),
+    teamSuspended: await teamIsSuspended(teamId),
     via: viewer ? "cookie" : "anonymous",
     identity: null,
     locale: pickLocale({
@@ -114,6 +114,6 @@ function forbidden(e: unknown): never {
   throw e;
 }
 
-async function suspended(teamId: string | null): Promise<boolean> {
+export async function teamIsSuspended(teamId: string | null): Promise<boolean> {
   return teamId ? (await teamBounds(teamId)).suspended : false;
 }

@@ -21,6 +21,7 @@ import {
 import { getCurrentUser } from "../auth/current-user";
 import {
   aloneCapabilities,
+  aloneHeld,
   clampCapabilitiesToToken,
   getActiveTeamId,
   isInstanceAdmin,
@@ -502,7 +503,7 @@ export async function nodeCapabilities(node: NodeRef): Promise<Capability[]> {
   if (!activeTeamId) return [];
   if (!user)
     return (await teamOf(node)) === activeTeamId
-      ? withView(aloneCapabilities(activeTeamId) ?? [])
+      ? withView((await aloneHeld(activeTeamId)) ?? [])
       : [];
   return resolveOne(user.id, node, await isInstanceAdmin(), activeTeamId);
 }
@@ -538,8 +539,10 @@ export async function appCapabilitiesForTeam(
   if (apps.length === 0) return out;
   if (!user) {
     // Alone the extension reaches every app of its team, with no person's grants or folder shares (EXT-29).
-    const caps = aloneCapabilities(teamId);
-    if (caps?.length) for (const app of apps) out.set(app.id, withView(caps));
+    if (aloneCapabilities(teamId)?.length) {
+      const caps = withView((await aloneHeld(teamId)) ?? []);
+      for (const app of apps) out.set(app.id, caps);
+    }
     return out;
   }
   const index = await buildIndex(user.id, teamId, await isInstanceAdmin());

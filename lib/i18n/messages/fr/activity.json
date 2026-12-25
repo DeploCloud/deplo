@@ -212,6 +212,7 @@
     "closing": "Équipe fermée ; elle sera supprimée le {date}",
     "closingCancelled": "Fermeture de l'équipe annulée ; elle reste suspendue",
     "ceilingSet": "Équipe limitée à {count, plural, one {# autorisation} other {# autorisations}}",
-    "ceilingLifted": "Limite d'autorisations de l'équipe supprimée"
+    "ceilingLifted": "Limite d'autorisations de l'équipe supprimée",
+    "graceDaysSet": "Délai de grâce des équipes en fermeture fixé à {days, plural, one {# jour} other {# jours}}"
   }
 }

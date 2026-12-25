@@ -18,6 +18,7 @@ CREATE TABLE "team_ceilings" (
 --> statement-breakpoint
 ALTER TABLE "teams" ADD COLUMN "suspended_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "teams" ADD COLUMN "suspended_reason" text;--> statement-breakpoint
+ALTER TABLE "teams" ADD COLUMN "suspended_pay_url" text;--> statement-breakpoint
 ALTER TABLE "teams" ADD COLUMN "terminate_after" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "instance_settings" ADD COLUMN "team_closure_grace_days" integer DEFAULT 7 NOT NULL;--> statement-breakpoint
 ALTER TABLE "suspension_running" ADD CONSTRAINT "suspension_running_team_id_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

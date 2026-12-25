@@ -4,7 +4,7 @@ import { and, eq, inArray, notInArray, or } from "drizzle-orm";
 
 import { assertUser } from "../../auth/current-user";
 import * as cloudflare from "../../cloudflare/tunnel-api";
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import { heldWithinBounds } from "../team-lifecycle/bounds";
 import {
   memberships,
@@ -264,9 +264,10 @@ type HeldRecord = {
 export async function takeDomainDns(
   domainIds: string[],
   names: Record<string, string> = {},
+  db: ReturnType<typeof getDb> | DbTx = getDb(),
 ): Promise<HeldRecord[]> {
   if (domainIds.length === 0) return [];
-  const rows = await getDb()
+  const rows = await db
     .select({
       domainId: domainDnsRecords.domainId,
       providerId: domainDnsRecords.providerId,
@@ -280,25 +281,30 @@ export async function takeDomainDns(
     .innerJoin(domains, eq(domains.id, domainDnsRecords.domainId))
     .where(inArray(domainDnsRecords.domainId, domainIds));
   if (rows.length === 0) return [];
-  await getDb()
-    .delete(domainDnsRecords)
-    .where(
-      inArray(
-        domainDnsRecords.domainId,
-        rows.map((r) => r.domainId),
-      ),
-    );
+  await db.delete(domainDnsRecords).where(
+    inArray(
+      domainDnsRecords.domainId,
+      rows.map((r) => r.domainId),
+    ),
+  );
   return rows.map((r) => ({ ...r, name: names[r.domainId] ?? r.name }));
 }
 
 /** All the records of these apps' domains, taken before the apps are deleted. */
-export async function takeAppDns(appIds: string[]): Promise<HeldRecord[]> {
+export async function takeAppDns(
+  appIds: string[],
+  db: ReturnType<typeof getDb> | DbTx = getDb(),
+): Promise<HeldRecord[]> {
   if (appIds.length === 0) return [];
-  const ids = await getDb()
+  const ids = await db
     .select({ id: domains.id })
     .from(domains)
     .where(inArray(domains.appId, appIds));
-  return takeDomainDns(ids.map((d) => d.id));
+  return takeDomainDns(
+    ids.map((d) => d.id),
+    {},
+    db,
+  );
 }
 
 /**

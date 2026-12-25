@@ -69,6 +69,8 @@ export const teams = pgTable(
     // DEP-279: a suspended team is read-only and stopped; a closing one is deleted after terminate_after.
     suspendedAt: isoTimestamptz("suspended_at"),
     suspendedReason: text("suspended_reason"),
+    // Where a suspended team's members go to pay; given by whoever suspended it.
+    suspendedPayUrl: text("suspended_pay_url"),
     terminateAfter: isoTimestamptz("terminate_after"),
     createdAt: isoTimestamptz("created_at").notNull(),
   },

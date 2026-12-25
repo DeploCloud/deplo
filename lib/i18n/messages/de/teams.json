@@ -17,7 +17,8 @@
   },
   "lifecycle": {
     "banner": {
-      "suspended": "Dieses Team ist gesperrt: Es ist gestoppt und schreibgeschützt. Backups kannst du weiterhin herunterladen."
+      "suspended": "Dieses Team ist gesperrt: Es ist gestoppt und schreibgeschützt. Backups kannst du weiterhin herunterladen.",
+      "pay": "Jetzt bezahlen"
     },
     "admin": {
       "title": "Teams",
@@ -48,6 +49,8 @@
       "cancelClose": "Schließung abbrechen",
       "reason": "Grund",
       "reasonPlaceholder": "Nur das Team der Instanz sieht das",
+      "payUrl": "Zahlungslink",
+      "payUrlHint": "Optional. Mitglieder sehen ihn im Hinweis zur Sperrung.",
       "suspendTitle": "{team} sperren?",
       "suspendDescription": "Alle Apps und Datenbanken stoppen, Mitglieder können nichts ändern. Daten und Backups bleiben.",
       "suspended": "Team gesperrt",

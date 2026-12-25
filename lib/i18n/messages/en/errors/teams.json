@@ -38,12 +38,15 @@
   },
   "scopedToken": "This API token is scoped, so it can't create a team.",
   "suspended": {
-    "readOnly": "This team is suspended, so nothing in it can be changed. Its backups can still be downloaded."
+    "readOnly": "This team is suspended, so nothing in it can be changed. Its backups can still be downloaded.",
+    "payUrlInvalid": "The payment link must be a full https:// address."
   },
   "closing": {
     "cancelFirst": "This team is closing. Cancel the closure before reactivating it."
   },
   "ceiling": {
-    "unknown": "“{capability}” is not a permission"
+    "unknown": "“{capability}” is not a permission",
+    "serverChoice": "In this team's plan, servers are chosen for you, so they can't be picked or changed here.",
+    "serverDestination": "In this team's plan, backups can't be kept on a server's disk. Use an S3 destination."
   }
 }

@@ -65,12 +65,14 @@ export async function startDeployment(
       commitSignature: CommitSignature | null;
       builtAt: string;
     } | null;
+    /** Deplo's own copy (a Deplo move, leaving a removed server): it lands in a suspended team, stopped. */
+    pastSuspension?: boolean;
   },
 ): Promise<string> {
   const project = await loadAppGraph(appId);
   if (!project) throw userError("apps.notFound");
   // Hooks, git pushes and previews reach here without a member's capability check.
-  await assertTeamWritable(project.teamId);
+  if (!opts.pastSuspension) await assertTeamWritable(project.teamId);
   const preview = opts.preview ?? null;
   await appTraefikOverrides(appId, Boolean(preview));
   if (!preview && !project.migrateFromServerId)

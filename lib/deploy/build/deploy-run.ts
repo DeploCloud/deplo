@@ -38,6 +38,7 @@ import {
   setDeployState,
   settleIfCanceled,
   settleMove,
+  holdIfSuspended,
   afterDeployReady,
   targetFor,
 } from "./deployment-state";
@@ -342,6 +343,7 @@ async function runDeployment(depId: string): Promise<void> {
         if (leg.observedPort) await adoptPort(ctx, leg.observedPort, null);
         if (dep.environment === "production") {
           await settleMove(depId, project.id, serverId);
+          await holdIfSuspended(depId, project.id);
         }
         afterDeployReady(depId, serverId);
       }

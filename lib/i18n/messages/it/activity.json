@@ -212,6 +212,7 @@
     "closing": "Team chiuso; verrà eliminato il {date}",
     "closingCancelled": "Chiusura del team annullata; resta sospeso",
     "ceilingSet": "Team limitato a {count, plural, one {# permesso} other {# permessi}}",
-    "ceilingLifted": "Limite di permessi del team rimosso"
+    "ceilingLifted": "Limite di permessi del team rimosso",
+    "graceDaysSet": "Periodo di grazia dei team in chiusura impostato a {days, plural, one {# giorno} other {# giorni}}"
   }
 }
