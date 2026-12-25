@@ -62,7 +62,9 @@
     "suspended": "{failed, plural, =0 {App {app} gesperrt und gestoppt} other {App {app} gesperrt; {brand} versucht weiter, zu stoppen, was nicht gestoppt wurde}}",
     "reactivated": "{failed, plural, =0 {App {app} reaktiviert, Laufendes wieder gestartet} other {App {app} reaktiviert, aber sie oder ihre Vorschauen wurden nicht gestartet}}",
     "closing": "App {app} geschlossen; sie wird am {date} gelöscht",
-    "closingCancelled": "Schließung der App {app} abgebrochen; sie bleibt gesperrt"
+    "closingCancelled": "Schließung der App {app} abgebrochen; sie bleibt gesperrt",
+    "payUrlChanged": "Hat den Zahlungslink von {app} geändert",
+    "payUrlRemoved": "Hat den Zahlungslink von {app} entfernt"
   },
   "env": {
     "updated": "Umgebungsvariable {key} aktualisiert",
@@ -215,6 +217,8 @@
     "reactivated": "{failed, plural, =0 {Team reaktiviert, Laufendes wieder gestartet} one {Team reaktiviert; # App oder Datenbank wurde nicht gestartet} other {Team reaktiviert; # Apps oder Datenbanken wurden nicht gestartet}}",
     "closing": "Team geschlossen; es wird am {date} gelöscht",
     "closingCancelled": "Schließung des Teams abgebrochen; es bleibt gesperrt",
+    "payUrlChanged": "Hat den Zahlungslink dieses Teams geändert",
+    "payUrlRemoved": "Hat den Zahlungslink dieses Teams entfernt",
     "ceilingSet": "Team auf {count, plural, one {# Berechtigung} other {# Berechtigungen}} beschränkt",
     "ceilingLifted": "Berechtigungslimit des Teams entfernt",
     "graceDaysSet": "Schonfrist für Teams in Schließung auf {days, plural, one {# Tag} other {# Tage}} gesetzt",

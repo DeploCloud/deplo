@@ -3652,6 +3652,7 @@ type InstanceApp {
   productionUrl: String
   slug: String
   suspendedAt: String
+  suspendedPayUrl: String
   suspendedReason: String
 }
 
@@ -3883,6 +3884,7 @@ type InstanceTeam {
 
   """When the team was suspended; null while it is active."""
   suspendedAt: String
+  suspendedPayUrl: String
   suspendedReason: String
 }
 
@@ -5531,6 +5533,9 @@ type Mutation {
 
   """Turn pull request previews on or off, and set their options."""
   setAppPreviewSettings(id: ID!, input: AppPreviewSettingsInput!): Boolean
+
+  """Experimental: change or remove the payment link of a suspended App."""
+  setAppSuspensionPayUrl(appId: ID!, url: String): Boolean
   setAppTraefikLabels(id: ID!, labels: [TraefikLabelInput!]!): App
 
   """
@@ -5772,6 +5777,9 @@ type Mutation {
   Experimental: delete the team with its last App, as for a team made for its Apps alone.
   """
   setTeamDeleteWhenEmpty(on: Boolean!, teamId: ID!): Boolean
+
+  """Experimental: change or remove the payment link of a suspended team."""
+  setTeamSuspensionPayUrl(teamId: ID!, url: String): Boolean
 
   """
   Turn anonymous usage statistics on or off for the whole instance. Off takes effect at once - no final report, no goodbye - and clears the instance id, so turning it on again starts a history that cannot be joined to the old one. Recorded in Activity. Has no effect while the install set DO_NOT_TRACK=1.

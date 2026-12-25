@@ -38,6 +38,7 @@
   },
   "scopedToken": "Este token de API tem escopo limitado, então não pode criar uma equipe.",
   "fromProvider": "Aqui os times são criados pelo seu provedor. Peça a ele se precisar de outro.",
+  "notSuspended": "Esta equipe não está suspensa.",
   "suspended": {
     "readOnly": "Esta equipe está suspensa, então nada nela pode ser alterado. Os backups ainda podem ser baixados.",
     "payUrlInvalid": "O link de pagamento precisa ser um endereço https:// completo.",

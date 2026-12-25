@@ -34,7 +34,7 @@ import {
 } from "../data/updates";
 import { dispatchToTeams } from "../notify/dispatch";
 import { localized } from "../notify/text";
-import { allTeamIds } from "../notify/server-teams";
+import { teamsForInstanceAlerts } from "../notify/server-teams";
 import { decideAutoUpdate, type AutoUpdateStep } from "./decide";
 import { currentSlot } from "./window";
 
@@ -176,9 +176,9 @@ function announcement(e: UpdateLogEntry) {
 export async function announceAutomaticUpdates(): Promise<void> {
   const pending = await unannouncedAutomatic();
   if (pending.length === 0) return;
-  const teams = await allTeamIds();
+  const teams = await teamsForInstanceAlerts();
   for (const e of pending) {
-    if (teams.length > 0) await dispatchToTeams(teams, announcement(e));
+    await dispatchToTeams(teams, announcement(e));
     await markAnnounced(e.id);
   }
 }

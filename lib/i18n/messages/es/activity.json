@@ -62,7 +62,9 @@
     "suspended": "{failed, plural, =0 {App {app} suspendida y detenida} other {App {app} suspendida; {brand} sigue intentando detener lo que no se detuvo}}",
     "reactivated": "{failed, plural, =0 {App {app} reactivada, se inició lo que estaba en marcha} other {App {app} reactivada, pero ella o sus vistas previas no se iniciaron}}",
     "closing": "App {app} cerrada; se eliminará el {date}",
-    "closingCancelled": "Cierre de la App {app} cancelado; sigue suspendida"
+    "closingCancelled": "Cierre de la App {app} cancelado; sigue suspendida",
+    "payUrlChanged": "Cambió el enlace de pago de {app}",
+    "payUrlRemoved": "Quitó el enlace de pago de {app}"
   },
   "env": {
     "updated": "Variable de entorno {key} actualizada",
@@ -215,6 +217,8 @@
     "reactivated": "{failed, plural, =0 {Equipo reactivado, se inició lo que estaba en marcha} one {Equipo reactivado; # App o base de datos no se inició} other {Equipo reactivado; # Apps o bases de datos no se iniciaron}}",
     "closing": "Equipo cerrado; se eliminará el {date}",
     "closingCancelled": "Cierre del equipo cancelado; sigue suspendido",
+    "payUrlChanged": "Cambió el enlace de pago de este equipo",
+    "payUrlRemoved": "Quitó el enlace de pago de este equipo",
     "ceilingSet": "Equipo limitado a {count, plural, one {# permiso} other {# permisos}}",
     "ceilingLifted": "Límite de permisos del equipo eliminado",
     "graceDaysSet": "Periodo de gracia de los equipos en cierre establecido en {days, plural, one {# día} other {# días}}",

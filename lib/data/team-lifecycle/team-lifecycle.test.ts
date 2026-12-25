@@ -74,7 +74,12 @@ import {
   setTeamCeiling,
   writeTeamCeiling,
 } from "./ceiling";
-import { reactivateTeam, suspendTeam } from "./suspension";
+import {
+  reactivateTeam,
+  setTeamSuspensionPayUrl,
+  suspendTeam,
+  teamState,
+} from "./suspension";
 import {
   cancelTeamClosure,
   closeTeam,
@@ -321,6 +326,40 @@ describe("the ceiling (DEP-278)", () => {
 });
 
 describe("suspension (DEP-279)", () => {
+  test("the pay link changes while suspended, nothing restarts", async () => {
+    await staff(() => suspendTeam(TEAM_A, null, "https://pay.example/old"));
+    calls = [];
+    await assert.rejects(
+      as(USER_1, () => setTeamSuspensionPayUrl(TEAM_A, null)),
+    );
+    await assert.rejects(
+      staff(() => setTeamSuspensionPayUrl(TEAM_A, "http://pay.example")),
+      refusal("teams.suspended.payUrlInvalid"),
+    );
+    await staff(() =>
+      setTeamSuspensionPayUrl(TEAM_A, "https://pay.example/new"),
+    );
+    assert.equal(
+      (await teamState(TEAM_A)).suspendedPayUrl,
+      "https://pay.example/new",
+    );
+    await staff(() => setTeamSuspensionPayUrl(TEAM_A, null));
+    assert.equal((await teamState(TEAM_A)).suspendedPayUrl, null);
+    assert.deepEqual(calls, []);
+    assert.deepEqual((await instanceActivity(TEAM_A)).sort(), [
+      "teams.payUrlChanged",
+      "teams.payUrlRemoved",
+      "teams.suspended",
+    ]);
+  });
+
+  test("the pay link cannot be set on a team that is not suspended", async () => {
+    await assert.rejects(
+      staff(() => setTeamSuspensionPayUrl(TEAM_A, "https://pay.example")),
+      refusal("teams.notSuspended"),
+    );
+  });
+
   test("stops what runs, remembers it, and leaves the team read-only", async () => {
     const r = await staff(() => suspendTeam(TEAM_A, "unpaid"));
     assert.deepEqual(r.failed, []);

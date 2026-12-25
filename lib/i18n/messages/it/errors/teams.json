@@ -38,6 +38,7 @@
   },
   "scopedToken": "Questo token API è limitato a un ambito, quindi non può creare un team.",
   "fromProvider": "I team li crea il tuo provider. Se te ne serve un altro, chiedilo a lui.",
+  "notSuspended": "Questo team non è sospeso.",
   "suspended": {
     "readOnly": "Questo team è sospeso, quindi non si può modificare nulla. I suoi backup si possono ancora scaricare.",
     "payUrlInvalid": "Il link per pagare deve essere un indirizzo https:// completo.",

@@ -25,6 +25,7 @@ export interface InstanceTeamDTO {
   databaseCount: number;
   suspendedAt: string | null;
   suspendedReason: string | null;
+  suspendedPayUrl: string | null;
   closesAt: string | null;
   /** Null when the team has no ceiling. */
   ceiling: Capability[] | null;
@@ -41,6 +42,7 @@ export interface InstanceAppDTO {
   productionUrl: string | null;
   suspendedAt: string | null;
   suspendedReason: string | null;
+  suspendedPayUrl: string | null;
   closesAt: string | null;
   pendingStops: string[];
 }
@@ -107,6 +109,7 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
       image: teamsTable.image,
       suspendedAt: teamsTable.suspendedAt,
       suspendedReason: teamsTable.suspendedReason,
+      suspendedPayUrl: teamsTable.suspendedPayUrl,
       closesAt: teamsTable.terminateAfter,
       deleteWhenEmpty: teamsTable.deleteWhenEmpty,
       memberCount: sql<number>`(select count(*)::int from memberships m where m.team_id = "teams"."id")`,
@@ -150,6 +153,7 @@ export async function listInstanceTeamApps(
         productionUrl: appsTable.productionUrl,
         suspendedAt: appsTable.suspendedAt,
         suspendedReason: appsTable.suspendedReason,
+        suspendedPayUrl: appsTable.suspendedPayUrl,
         closesAt: appsTable.terminateAfter,
       })
       .from(appsTable)

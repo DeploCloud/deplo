@@ -1,6 +1,7 @@
 {
   "notFound": "App not found",
   "beingDeleted": "This app is being deleted",
+  "notSuspended": "This App is not suspended.",
   "name": {
     "required": "App name is required.",
     "tooLong": "App name must be {max} characters or fewer."

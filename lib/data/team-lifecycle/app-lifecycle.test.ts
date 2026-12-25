@@ -82,6 +82,7 @@ import {
   closeApp,
   reactivateApp,
   runDueAppClosures,
+  setAppSuspensionPayUrl,
   suspendApp,
   suspendedAppPayUrl,
 } from "./app-suspension";
@@ -274,6 +275,31 @@ const instanceActivity = async () =>
   ).map((r) => r.key);
 
 describe("suspending one App (DEP-279)", () => {
+  test("the pay link changes while suspended, nothing restarts", async () => {
+    await staff(() => suspendApp("prj_web", null, "https://pay.example/old"));
+    calls = [];
+    await assert.rejects(
+      as(USER_1, () => setAppSuspensionPayUrl("prj_web", null)),
+    );
+    await staff(() =>
+      setAppSuspensionPayUrl("prj_web", "https://pay.example/new"),
+    );
+    assert.equal(
+      await as(USER_1, () => suspendedAppPayUrl("prj_web")),
+      "https://pay.example/new",
+    );
+    await staff(() => setAppSuspensionPayUrl("prj_web", ""));
+    assert.equal(await as(USER_1, () => suspendedAppPayUrl("prj_web")), null);
+    assert.deepEqual(calls, []);
+  });
+
+  test("the pay link cannot be set on an App that is not suspended", async () => {
+    await assert.rejects(
+      staff(() => setAppSuspensionPayUrl("prj_web", "https://pay.example")),
+      refusal("apps.notSuspended"),
+    );
+  });
+
   test("stops it and its previews, remembers them, and leaves only that App read-only", async () => {
     const r = await staff(() => suspendApp("prj_web", "unpaid"));
     assert.deepEqual(r.failed, []);

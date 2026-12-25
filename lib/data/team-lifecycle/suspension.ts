@@ -176,6 +176,31 @@ export async function suspendLocked(
   return { failed };
 }
 
+/** Staff: change or remove where a suspended team is sent to pay. Nothing is stopped or started. */
+export async function setTeamSuspensionPayUrl(
+  teamId: string,
+  url: string | null,
+): Promise<void> {
+  await requireInstanceAdmin();
+  const payUrl = checkedPayUrl(url);
+  const actor = await actorName();
+  await withKeyedLock(lifecycleLock(teamId), async () => {
+    if (!(await teamState(teamId)).suspendedAt)
+      throw userError("teams.notSuspended");
+    await getDb()
+      .update(teamsTable)
+      .set({ suspendedPayUrl: payUrl })
+      .where(eq(teamsTable.id, teamId));
+    await recordActivity(
+      "instance",
+      activityText(payUrl ? "teams.payUrlChanged" : "teams.payUrlRemoved"),
+      actor,
+      null,
+      teamId,
+    );
+  });
+}
+
 /** Staff: lift a suspension, starting again exactly what was running when it began. */
 export async function reactivateTeam(
   teamId: string,

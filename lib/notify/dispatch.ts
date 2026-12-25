@@ -7,7 +7,7 @@ import { withTeam } from "../team-path";
 import { publicBaseUrl } from "../public-url";
 import { CHANNEL_TIMEOUT_MS, sendToChannel } from "./channels";
 import { shouldFire } from "./cooldown";
-import { allTeamIds, teamsForServerAlerts } from "./server-teams";
+import { teamsForInstanceAlerts, teamsForServerAlerts } from "./server-teams";
 import type { AlertKey } from "../types/notification";
 import type { Localized } from "./text";
 
@@ -134,10 +134,10 @@ export async function dispatchToTeams(
   }
 }
 
-/** An alert about the instance itself: every team's channels decide. */
+/** An alert about the instance itself: every team's channels decide, only the staff's in hosting. */
 export function dispatchInstanceAlert(alert: Omit<Alert, "teamId">): void {
   track(
-    allTeamIds()
+    teamsForInstanceAlerts()
       .then((teamIds) => dispatchToTeams(teamIds, alert))
       .catch((e) => console.error("[deplo] instance alert fan-out failed:", e)),
   );

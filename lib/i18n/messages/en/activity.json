@@ -62,7 +62,9 @@
     "suspended": "{failed, plural, =0 {Suspended {app} and stopped it} other {Suspended {app}; {brand} keeps trying to stop what did not stop}}",
     "reactivated": "{failed, plural, =0 {Reactivated {app} and started what was running} other {Reactivated {app}, but it or its previews did not start}}",
     "closing": "Closed {app}; it will be deleted on {date}",
-    "closingCancelled": "Cancelled the closure of {app}; it stays suspended"
+    "closingCancelled": "Cancelled the closure of {app}; it stays suspended",
+    "payUrlChanged": "Changed the payment link of {app}",
+    "payUrlRemoved": "Removed the payment link of {app}"
   },
   "env": {
     "updated": "Updated env var {key}",
@@ -215,6 +217,8 @@
     "reactivated": "{failed, plural, =0 {Reactivated this team and started what was running} one {Reactivated this team; # App or database did not start} other {Reactivated this team; # Apps or databases did not start}}",
     "closing": "Closed this team; it will be deleted on {date}",
     "closingCancelled": "Cancelled this team's closure; it stays suspended",
+    "payUrlChanged": "Changed this team's payment link",
+    "payUrlRemoved": "Removed this team's payment link",
     "ceilingSet": "Limited this team to {count, plural, one {# permission} other {# permissions}}",
     "ceilingLifted": "Removed this team's permission limit",
     "graceDaysSet": "Set the closing teams' grace period to {days, plural, one {# day} other {# days}}",

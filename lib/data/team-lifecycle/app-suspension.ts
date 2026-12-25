@@ -193,6 +193,33 @@ async function suspendAppLocked(
   return { failed };
 }
 
+/** Staff: change or remove where a suspended App is sent to pay. Nothing is stopped or started. */
+export async function setAppSuspensionPayUrl(
+  appId: string,
+  url: string | null,
+): Promise<void> {
+  await requireInstanceAdmin();
+  const payUrl = checkedPayUrl(url);
+  const actor = await actorName();
+  await underAppLock(appId, async () => {
+    const app = await appState(appId);
+    if (!app.suspendedAt) throw userError("apps.notSuspended");
+    await getDb()
+      .update(appsTable)
+      .set({ suspendedPayUrl: payUrl })
+      .where(eq(appsTable.id, appId));
+    await recordActivity(
+      "instance",
+      activityText(payUrl ? "apps.payUrlChanged" : "apps.payUrlRemoved", {
+        app: app.name,
+      }),
+      actor,
+      appId,
+      app.teamId,
+    );
+  });
+}
+
 /** Staff: lift an App's suspension, starting again what was running when it began. */
 export async function reactivateApp(appId: string): Promise<TeamSwitchResult> {
   await requireInstanceAdmin();

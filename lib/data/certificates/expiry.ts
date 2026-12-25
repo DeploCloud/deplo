@@ -1,11 +1,7 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
-
-import { getDb } from "../../db/client";
-import { memberships } from "../../db/schema/control-plane/access-control";
-import { users as usersTable } from "../../db/schema/control-plane/identity";
 import type { Alert } from "../../notify/dispatch";
+import { instanceAdminTeamIds } from "../../notify/server-teams";
 import { localized } from "../../notify/text";
 import { loadCertificates } from "./uses";
 
@@ -21,6 +17,7 @@ export async function certificateExpiryAlerts(): Promise<{
   );
   if (due.length === 0) return { teamIds: [], alerts: [] };
   return {
+    // The teams an instance admin owns, not every team the certificate serves.
     teamIds: await instanceAdminTeamIds(),
     alerts: due.map((c) => {
       const { subject, expired, expiresInDays } = c.info!;
@@ -40,16 +37,4 @@ export async function certificateExpiryAlerts(): Promise<{
       };
     }),
   };
-}
-
-// The teams an instance admin owns, not every team the certificate serves.
-async function instanceAdminTeamIds(): Promise<string[]> {
-  const rows = await getDb()
-    .selectDistinct({ teamId: memberships.teamId })
-    .from(memberships)
-    .innerJoin(usersTable, eq(usersTable.id, memberships.userId))
-    .where(
-      and(eq(usersTable.isInstanceAdmin, true), eq(memberships.role, "owner")),
-    );
-  return rows.map((r) => r.teamId);
 }

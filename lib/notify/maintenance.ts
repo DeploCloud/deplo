@@ -48,7 +48,7 @@ import { autoLinkAllEnv } from "../data/database-autolink";
 import { sendUsageReport } from "../usage-report/send";
 import { dispatchAlert, dispatchToTeams } from "./dispatch";
 import { localized, type NotifyKey } from "./text";
-import { allTeamIds } from "./server-teams";
+import { teamsForInstanceAlerts } from "./server-teams";
 import type { GitProviderId } from "../types/git";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import {
@@ -175,9 +175,7 @@ async function checkDeploUpdate(): Promise<void> {
   const auto = statusFromPlan(await autoUpdatePlan(info));
   const alert = deploUpdateAlert(info, auto.installsAt !== null);
   if (!alert) return;
-  const teams = await allTeamIds();
-  if (teams.length === 0) return;
-  await dispatchToTeams(teams, alert);
+  await dispatchToTeams(await teamsForInstanceAlerts(), alert);
 }
 
 async function checkCustomCertificates(): Promise<void> {

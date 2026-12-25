@@ -1,11 +1,16 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { isHostingProfile } from "../data/hosting/profile";
+import { memberships } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
-import { teams as teamsTable } from "../db/schema/control-plane/identity";
+import {
+  teams as teamsTable,
+  users as usersTable,
+} from "../db/schema/control-plane/identity";
 import { serverTeams } from "../db/schema/control-plane/servers";
 
 async function teamsWithWorkloads(serverId: string): Promise<string[]> {
@@ -35,6 +40,9 @@ async function teamsWithWorkloads(serverId: string): Promise<string[]> {
 export async function teamsForServerAlerts(
   serverId: string,
 ): Promise<string[]> {
+  // A hosting Deplo's servers are the provider's business, never a customer's.
+  if (await isHostingProfile()) return instanceAdminTeamIds();
+
   const withWork = await teamsWithWorkloads(serverId);
   if (withWork.length > 0) return withWork;
 
@@ -47,9 +55,22 @@ export async function teamsForServerAlerts(
   return firstTeamId();
 }
 
-export async function allTeamIds(): Promise<string[]> {
+export async function teamsForInstanceAlerts(): Promise<string[]> {
+  if (await isHostingProfile()) return instanceAdminTeamIds();
   const rows = await getDb().select({ id: teamsTable.id }).from(teamsTable);
   return rows.map((r) => r.id);
+}
+
+// The stored flag: an admin still without a second factor hears of the instance all the same.
+export async function instanceAdminTeamIds(): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ teamId: memberships.teamId })
+    .from(memberships)
+    .innerJoin(usersTable, eq(usersTable.id, memberships.userId))
+    .where(
+      and(eq(usersTable.isInstanceAdmin, true), eq(memberships.role, "owner")),
+    );
+  return rows.map((r) => r.teamId);
 }
 
 async function firstTeamId(): Promise<string[]> {

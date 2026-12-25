@@ -8,6 +8,7 @@ import {
 } from "@/lib/data/team-lifecycle/list";
 import {
   reactivateTeam,
+  setTeamSuspensionPayUrl,
   suspendTeam,
 } from "@/lib/data/team-lifecycle/suspension";
 import type { TeamSwitchResult } from "@/lib/data/team-lifecycle/running";
@@ -15,6 +16,7 @@ import {
   cancelAppClosure,
   closeApp,
   reactivateApp,
+  setAppSuspensionPayUrl,
   suspendApp,
 } from "@/lib/data/team-lifecycle/app-suspension";
 import { setTeamDeleteWhenEmpty } from "@/lib/data/team-lifecycle/empty-team";
@@ -43,6 +45,7 @@ const InstanceTeamRef = builder
         description: "When the team was suspended; null while it is active.",
       }),
       suspendedReason: t.exposeString("suspendedReason", { nullable: true }),
+      suspendedPayUrl: t.exposeString("suspendedPayUrl", { nullable: true }),
       closesAt: t.exposeString("closesAt", {
         nullable: true,
         description:
@@ -81,6 +84,7 @@ const InstanceAppRef = builder
       }),
       suspendedAt: t.exposeString("suspendedAt", { nullable: true }),
       suspendedReason: t.exposeString("suspendedReason", { nullable: true }),
+      suspendedPayUrl: t.exposeString("suspendedPayUrl", { nullable: true }),
       closesAt: t.exposeString("closesAt", {
         nullable: true,
         description: "When the App is deleted; null unless it is closing.",
@@ -158,6 +162,19 @@ builder.mutationFields((t) => ({
     args: { teamId: t.arg.id({ required: true }) },
     resolve: (_r, { teamId }) => reactivateTeam(String(teamId)),
   }),
+  setTeamSuspensionPayUrl: t.boolean({
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: change or remove the payment link of a suspended team.",
+    args: {
+      teamId: t.arg.id({ required: true }),
+      url: t.arg.string({ required: false }),
+    },
+    resolve: async (_r, { teamId, url }) => {
+      await setTeamSuspensionPayUrl(String(teamId), url ?? null);
+      return true;
+    },
+  }),
   closeTeam: t.string({
     authScopes: { instanceAdmin: true },
     description:
@@ -215,6 +232,19 @@ builder.mutationFields((t) => ({
       "Experimental: lift an App's suspension and start again what was running.",
     args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => reactivateApp(String(appId)),
+  }),
+  setAppSuspensionPayUrl: t.boolean({
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: change or remove the payment link of a suspended App.",
+    args: {
+      appId: t.arg.id({ required: true }),
+      url: t.arg.string({ required: false }),
+    },
+    resolve: async (_r, { appId, url }) => {
+      await setAppSuspensionPayUrl(String(appId), url ?? null);
+      return true;
+    },
   }),
   closeApp: t.string({
     authScopes: { instanceAdmin: true },

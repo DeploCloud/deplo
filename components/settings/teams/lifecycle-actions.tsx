@@ -7,6 +7,7 @@ import {
   CalendarClock,
   CirclePause,
   CirclePlay,
+  Link2,
   Trash2,
   TriangleAlert,
   Undo2,
@@ -31,6 +32,7 @@ export interface LifecycleTarget {
   name: string;
   slug: string;
   suspendedAt: string | null;
+  suspendedPayUrl: string | null;
   closesAt: string | null;
 }
 
@@ -41,6 +43,7 @@ const DOCS = {
     reactivate: "reactivateTeam",
     close: "closeTeam",
     keep: "cancelTeamClosure",
+    setPayUrl: "setTeamSuspensionPayUrl",
   },
   app: {
     arg: "appId",
@@ -48,6 +51,7 @@ const DOCS = {
     reactivate: "reactivateApp",
     close: "closeApp",
     keep: "cancelAppClosure",
+    setPayUrl: "setAppSuspensionPayUrl",
   },
 } as const;
 
@@ -66,7 +70,7 @@ export function useLifecycleActions(
   );
   const f = useFormats();
   const [dialog, setDialog] = React.useState<
-    "suspend" | "reactivate" | "close" | "keep" | null
+    "suspend" | "reactivate" | "close" | "keep" | "payUrl" | null
   >(null);
   const [reason, setReason] = React.useState("");
   const [payUrl, setPayUrl] = React.useState("");
@@ -81,7 +85,7 @@ export function useLifecycleActions(
 
   async function run(
     field: string,
-    o: { reason?: boolean; payUrl?: boolean; result?: boolean },
+    o: { reason?: boolean; payUrl?: boolean; url?: boolean; result?: boolean },
   ) {
     const params = ["$id: ID!"];
     const args = [`${doc.arg}: $id`];
@@ -95,6 +99,11 @@ export function useLifecycleActions(
       params.push("$payUrl: String");
       args.push("payUrl: $payUrl");
       variables.payUrl = payUrl || null;
+    }
+    if (o.url) {
+      params.push("$url: String");
+      args.push("url: $url");
+      variables.url = payUrl || null;
     }
     const res = await gqlAction<Record<string, Switch | undefined>>(
       `mutation (${params.join(", ")}) { ${field}(${args.join(", ")})${o.result ? " { failed { name } }" : ""} }`,
@@ -124,7 +133,7 @@ export function useLifecycleActions(
       />
     </div>
   );
-  const payUrlField = (
+  const payUrlField = (hint: string) => (
     <div className="space-y-2">
       <Label htmlFor={payUrlId}>{ta("payUrl")}</Label>
       <Input
@@ -136,14 +145,19 @@ export function useLifecycleActions(
         placeholder={ta("payUrlPlaceholder")}
         onChange={(e) => setPayUrl(e.target.value)}
       />
-      <p className="text-xs text-muted-foreground">{tk("payUrlHint")}</p>
+      <p className="text-xs text-muted-foreground">{hint}</p>
     </div>
   );
 
   const items = (
     <>
       {!target.suspendedAt && (
-        <DropdownMenuItem onSelect={() => setDialog("suspend")}>
+        <DropdownMenuItem
+          onSelect={() => {
+            setPayUrl("");
+            setDialog("suspend");
+          }}
+        >
           <CirclePause className="size-4" />
           {ta("suspend")}
         </DropdownMenuItem>
@@ -152,6 +166,17 @@ export function useLifecycleActions(
         <DropdownMenuItem onSelect={() => setDialog("reactivate")}>
           <CirclePlay className="size-4" />
           {ta("reactivate")}
+        </DropdownMenuItem>
+      )}
+      {target.suspendedAt && (
+        <DropdownMenuItem
+          onSelect={() => {
+            setPayUrl(target.suspendedPayUrl ?? "");
+            setDialog("payUrl");
+          }}
+        >
+          <Link2 className="size-4" />
+          {ta("changePayUrl")}
         </DropdownMenuItem>
       )}
       {target.closesAt && (
@@ -187,12 +212,23 @@ export function useLifecycleActions(
         extra={
           <div className="space-y-4">
             {reasonField}
-            {payUrlField}
+            {payUrlField(tk("payUrlHint"))}
           </div>
         }
         onConfirm={() =>
           run(doc.suspend, { reason: true, payUrl: true, result: true })
         }
+      />
+      <ConfirmAction
+        open={dialog === "payUrl"}
+        onOpenChange={opener("payUrl")}
+        variant="default"
+        title={tk("changePayUrlTitle", names)}
+        description={tk("changePayUrlDescription")}
+        confirmLabel={ta("savePayUrl")}
+        successMessage={ta("payUrlSaved")}
+        extra={payUrlField(tk("payUrlHint"))}
+        onConfirm={() => run(doc.setPayUrl, { url: true })}
       />
       <ConfirmAction
         open={dialog === "reactivate"}
