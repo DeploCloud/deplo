@@ -225,6 +225,9 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   registration_links: { kind: "copy", rekey: { token_enc: SECRET } },
   registries: { kind: "copy", rekey: { password_enc: SECRET } },
   scheduler_lease: { kind: "skip" },
+  // DEP-282: a server's addresses and who held them move with the server.
+  server_ip_addresses: COPY,
+  ip_assignments: COPY,
   security_findings: { kind: "skip", clear: true },
   // A team's decisions, with who made them: they move with the team.
   security_ignores: COPY,
@@ -403,6 +406,7 @@ export const UNCONSTRAINED_SERVER_COLUMNS: Readonly<
   Record<string, readonly string[]>
 > = {
   deployments: ["server_id", "build_server_id"],
+  ip_assignments: ["server_id"],
   migration_run_servers: ["to_id"],
   migration_run_targets: ["server_id", "build_server_id"],
 };

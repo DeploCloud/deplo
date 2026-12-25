@@ -163,9 +163,10 @@ describe("Deplo move table policy", () => {
 
   test("only a table nothing points at loses rows to a server the map leaves out", () => {
     const dropped = serverDroppedTables();
+    // A server left out of the move takes its addresses and their history with it.
     assert.deepEqual(
       [...dropped].sort(),
-      ["migration_run_servers"],
+      ["ip_assignments", "migration_run_servers", "server_ip_addresses"],
       "a new table here is a decision: refuse it with needsServer, or drop it",
     );
     for (const table of dropped) {

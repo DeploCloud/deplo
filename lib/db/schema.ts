@@ -34,6 +34,7 @@ export * from "./schema/control-plane/instance";
 export * from "./schema/control-plane/quotas";
 export * from "./schema/control-plane/integrations";
 export * from "./schema/control-plane/migration";
+export * from "./schema/control-plane/network";
 export * from "./schema/control-plane/notifications";
 export * from "./schema/control-plane/projects";
 export * from "./schema/control-plane/security-updates";
@@ -75,6 +76,7 @@ import * as cpInstance from "./schema/control-plane/instance";
 import * as cpQuotas from "./schema/control-plane/quotas";
 import * as cpIntegrations from "./schema/control-plane/integrations";
 import * as cpMigration from "./schema/control-plane/migration";
+import * as cpNetwork from "./schema/control-plane/network";
 import * as cpNotifications from "./schema/control-plane/notifications";
 import * as cpProjects from "./schema/control-plane/projects";
 import * as cpSecurityUpdates from "./schema/control-plane/security-updates";
@@ -116,6 +118,7 @@ export const schema = {
   ...cpQuotas,
   ...cpIntegrations,
   ...cpMigration,
+  ...cpNetwork,
   ...cpNotifications,
   ...cpProjects,
   ...cpSecurityUpdates,
