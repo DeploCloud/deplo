@@ -1,5 +1,5 @@
 {
-  "id": "c21e8f7d-8784-4ea7-95b4-b7c4025c2f08",
+  "id": "56285a64-5c1c-472f-9fcd-5c27a5c078bd",
   "prevId": "bc9bbce3-7989-48b7-ae23-12ce09501044",
   "version": "7",
   "dialect": "postgresql",
@@ -4696,6 +4696,38 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "apps_suspended_team_idx": {
+          "name": "apps_suspended_team_idx",
+          "columns": [
+            {
+              "expression": "team_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"apps\".\"suspended_at\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "apps_closing_team_idx": {
+          "name": "apps_closing_team_idx",
+          "columns": [
+            {
+              "expression": "team_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"apps\".\"terminate_after\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}

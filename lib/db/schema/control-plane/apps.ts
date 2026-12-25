@@ -9,6 +9,7 @@ import {
   index,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 import { isoTimestamptz } from "../columns";
 import { deployments } from "./deployments";
@@ -164,6 +165,13 @@ export const apps = pgTable(
     index("apps_environment_idx").on(t.environmentId),
     index("apps_server_idx").on(t.serverId),
     index("apps_created_by_idx").on(t.createdByUserId),
+    // teamBounds reads both on every request; holding only suspended or closing Apps, they stay near empty.
+    index("apps_suspended_team_idx")
+      .on(t.teamId)
+      .where(sql`${t.suspendedAt} is not null`),
+    index("apps_closing_team_idx")
+      .on(t.teamId)
+      .where(sql`${t.terminateAfter} is not null`),
   ],
 );
 
