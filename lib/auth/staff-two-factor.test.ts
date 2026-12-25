@@ -187,7 +187,8 @@ test("hosting: an admin without 2FA counts as no admin anywhere", async () => {
     refusedFor2fa,
   );
   await enrol(USER_1);
-  assert.deepEqual(await powers(), all(true));
+  // In hosting a port follows the team's address, not the person: this team has none.
+  assert.deepEqual(await powers(), { ...all(true), ports: false });
 });
 
 test("hosting: an instance-admin token follows its owner's second factor", async () => {
