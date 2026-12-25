@@ -83,7 +83,24 @@ async function place(
 
     const { id: billing_id, name, email, locale } = order.customer;
     const customer = await one("customers", { integration_id, billing_id });
-    if (!customer && (await call("users.read", { email }))) return emailInUse();
+    const addCustomer = (id: string) =>
+      insert("customers", {
+        integration_id,
+        billing_id,
+        id,
+        name,
+        email,
+        locale: locale ?? null,
+      });
+    // With an intent on the row, the user may be the one our first order is making.
+    if (
+      !customer?.user_id &&
+      !customer?.user_intent_at &&
+      (await call("users.read", { email: customer?.email ?? email }))
+    ) {
+      if (!customer && !(await addCustomer(randomId("cus")))) continue;
+      return emailInUse();
+    }
 
     const room = await findRoom(
       integration_id,
@@ -96,18 +113,7 @@ async function place(
     if (!room.ok) return room;
 
     const customer_id = customer?.id ?? randomId("cus");
-    if (
-      !customer &&
-      !(await insert("customers", {
-        integration_id,
-        billing_id,
-        id: customer_id,
-        name,
-        email,
-        locale: locale ?? null,
-      }))
-    )
-      continue;
+    if (!customer && !(await addCustomer(customer_id))) continue;
     const { maxWaitMinutes } = await settings();
     const now = Date.now();
     const placed = await insert("services", {

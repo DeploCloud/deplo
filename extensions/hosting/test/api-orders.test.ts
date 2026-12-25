@@ -241,6 +241,14 @@ test("a run that dies at any call: the order, repeated, leaves one of each", asy
 test("a known customer orders with the number alone; a second service is theirs", async () => {
   const host = await selling();
   await order(host);
+  // The first order is making the account: the user is there, and not on our row yet.
+  await host.inside(() =>
+    update(
+      "customers",
+      { billing_id: "55" },
+      { user_intent_at: new Date().toISOString() },
+    ),
+  );
   host.deplo.addUser({ email: "mario@example.com" });
   const got = await order(host, { order_id: "1043" });
   assert.equal(got.status, 202);
@@ -248,20 +256,58 @@ test("a known customer orders with the number alone; a second service is theirs"
   assert.equal(new Set(all.map((s) => s.customer_id)).size, 1);
 });
 
-test("an email of an existing user, staff or not, is the same 409 and creates nothing", async () => {
+test("an email of an existing user, staff or not, is the same 409: the customer is kept, the order is not", async () => {
   const answers: unknown[] = [];
   for (const staff of [true, false])
     for (const activated of [true, false]) {
       const host = await selling();
       host.deplo.addUser({ email: "Mario@Example.com", staff, activated });
-      const got = await order(host);
-      assert.equal(short(got), "409 email_in_use");
-      assert.equal(got.json.error.owner, "provider");
-      answers.push(got.json);
-      assert.deepEqual(await rows(host, "customers"), []);
+      // The last: only a PATCH changes the email of a known customer.
+      const elsewhere = { ...ORDER.customer, email: "other@example.com" };
+      for (const change of [
+        {},
+        {},
+        { order_id: "1043" },
+        { customer: elsewhere },
+      ]) {
+        const got = await order(host, change);
+        assert.equal(short(got), "409 email_in_use");
+        assert.equal(got.json.error.owner, "provider");
+        answers.push(got.json);
+      }
+      assert.deepEqual(
+        (await rows(host, "customers")).map((c) => [
+          c.billing_id,
+          c.name,
+          c.email,
+          c.locale,
+          c.user_id,
+          c.user_intent_at,
+        ]),
+        [["55", "Mario Rossi", "mario@example.com", "it", null, null]],
+      );
       assert.deepEqual(await rows(host, "services"), []);
     }
   for (const a of answers) assert.deepEqual(a, answers[0]);
+});
+
+test("after email_in_use the order goes on once staff link the user, the user is gone or the billing has another email", async () => {
+  const ways: Record<string, (host: HostingHost, userId: string) => unknown> = {
+    linked: (host, user_id) =>
+      host.inside(() => update("customers", { billing_id: "55" }, { user_id })),
+    gone: (host, userId) => host.deplo.users.delete(userId),
+    changed: (host) =>
+      ask(host, "PATCH", "/customers/55", { email: "new@example.com" }),
+  };
+  for (const [way, act] of Object.entries(ways)) {
+    const host = await selling();
+    const { userId } = host.deplo.addUser({ email: "mario@example.com" });
+    assert.equal(short(await order(host)), "409 email_in_use", way);
+    await act(host, userId);
+    assert.equal((await order(host)).status, 202, way);
+    assert.equal((await rows(host, "customers")).length, 1, way);
+    assert.equal((await rows(host, "services")).length, 1, way);
+  }
 });
 
 test("no room: refused, and nothing is written", async () => {

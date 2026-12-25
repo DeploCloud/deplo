@@ -90,7 +90,7 @@ export async function activationLink(asked: Asked): Promise<Reply> {
       : refuse(
           "customer_not_found",
           "billing",
-          "This customer has no account in Deplo: the next order makes it.",
+          "This customer has no account in Deplo yet.",
         );
   if (user.staff) return staffAccount();
   if (user.activated) return activated();
