@@ -96,6 +96,8 @@
   "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check.",
   "hosting": {
     "sharedUserIds": "{server} cannot keep customers' container users apart, so {brand} does not use it. Add it again and accept that under Advanced, or install it on a virtual machine.",
+    "agentTooOld": "The server agent on {server} is too old to say whether it keeps customers' container users apart, so {brand} does not use it. Update it first.",
+    "unavailable": "{server} cannot be used right now. Pick another server, or ask your provider.",
     "auditTooOld": "This server agent is too old to check what customers' Apps can reach. Update it first."
   },
   "ipPool": {

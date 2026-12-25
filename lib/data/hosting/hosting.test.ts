@@ -39,6 +39,9 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
 import { prepareDeployNetwork } from "../ip-pool/egress";
+import { setAppBuildServer } from "../apps/build-settings";
+import { createApp } from "../apps/create";
+import { resolveTeamServer } from "../databases/server-ports";
 import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
 import { setTeamQuota } from "../quotas/quota";
 import { addServer, reissueBootstrap } from "../servers/enrollment";
@@ -304,8 +307,22 @@ test("hosting: a server without userns-remap is refused unless accepted", async 
       AGENT_VERSION,
       SERVER_1,
     );
-  await assert.rejects(reach([]), refusal("servers.hosting.sharedUserIds"));
+  const apart = [HOST_AUDIT_CAPABILITY];
+  await assert.rejects(
+    staff(() => reach(apart)),
+    refusal("servers.hosting.sharedUserIds"),
+  );
   assert.equal(closed, 1);
+  // Every agent since the audit reports it: without it the agent is only old.
+  await assert.rejects(
+    staff(() => reach([])),
+    refusal("servers.hosting.agentTooOld"),
+  );
+  await assert.rejects(
+    as(USER_1, () => reach(apart)),
+    refusal("servers.hosting.unavailable"),
+  );
+  await assert.rejects(reach(apart), refusal("servers.hosting.unavailable"));
   await reach([USERNS_REMAP_CAPABILITY]);
   await db.update(serversTable).set({ acceptSharedUserIds: true });
   await reach([]);
@@ -317,43 +334,105 @@ test("hosting: a server without userns-remap is refused unless accepted", async 
 test("the Servers pages name a refused server only once it said what it can do", async () => {
   const server = (await getServerById(SERVER_1))!;
   const refused = () => serversRefusedForSharedUserIds([server]);
-  assert.deepEqual(await refused(), new Set());
+  assert.deepEqual(await refused(), new Map());
   await reports(SERVER_1, "ip.bind");
-  assert.deepEqual(await refused(), new Set([SERVER_1]));
+  assert.deepEqual(await refused(), new Map([[SERVER_1, "agentTooOld"]]));
+  await reports(SERVER_1, HOST_AUDIT_CAPABILITY);
+  assert.deepEqual(await refused(), new Map([[SERVER_1, "sharedUserIds"]]));
   setProfile("standard");
-  assert.deepEqual(await refused(), new Set());
+  assert.deepEqual(await refused(), new Map());
 });
 
 test("placement names a refused server's own reason, and never picks it", async () => {
-  await reports(SERVER_1, "ip.bind");
+  await reports(SERVER_1, HOST_AUDIT_CAPABILITY);
   const first = (await getServerById(SERVER_1))!;
-  await assert.rejects(
-    assertQuotaServer(TEAM_A, first),
-    refusal("servers.hosting.sharedUserIds"),
-  );
-  await assert.rejects(
-    placeQuotaWorkload(TEAM_A, [first]),
-    refusal("servers.hosting.sharedUserIds"),
-  );
+  for (const [who, why] of [
+    [STAFF, "servers.hosting.sharedUserIds"],
+    [USER_1, "servers.hosting.unavailable"],
+  ] as const) {
+    await assert.rejects(
+      as(who, () => assertQuotaServer(TEAM_A, first)),
+      refusal(why),
+    );
+    await assert.rejects(
+      as(who, () => placeQuotaWorkload(TEAM_A, [first])),
+      refusal(why),
+    );
+  }
   await seedServer(db, "srv_2", { provisioned: true });
   const second = (await getServerById("srv_2"))!;
-  assert.equal(
-    (await placeQuotaWorkload(TEAM_A, [first, second]))?.id,
-    "srv_2",
-    "without a plan, even where the team already runs on the refused one",
-  );
   await staff(() => setTeamQuota(TEAM_A, { memoryMb: 1024 }));
   assert.equal(
     (await placeQuotaWorkload(TEAM_A, [first, second]))?.id,
     "srv_2",
   );
   await pg.exec(`update servers set memory_mb = 600 where id = 'srv_2'`);
-  await assert.rejects(placeQuotaWorkload(TEAM_A, [first, second]), (e) => {
+  const noRoom = (mine: string) => (e: unknown) => {
     const { message } = e as Error;
-    assert.ok(message.includes(`${first.name} cannot keep customers'`));
+    assert.ok(message.includes(`${first.name} ${mine}`), message);
     assert.ok(message.includes(`${second.name} doesn't have enough memory`));
     return refusal("teams.quota.noRoom")(e);
-  });
+  };
+  const place = () => placeQuotaWorkload(TEAM_A, [first, second]);
+  await assert.rejects(staff(place), noRoom("cannot keep customers'"));
+  await assert.rejects(as(USER_1, place), noRoom("cannot be used right now"));
+});
+
+test("without a plan, a refused server counts as not there, wherever it is in the list", async () => {
+  await pg.exec("delete from apps");
+  await seedServer(db, "srv_2", { provisioned: true });
+  await seedServer(db, "srv_3", { provisioned: true });
+  const ids = [SERVER_1, "srv_2", "srv_3"];
+  const order = async (id: string, at: number) =>
+    pg.query(`update servers set created_at = $1 where id = $2`, [
+      `2026-01-0${at + 1}T00:00:00Z`,
+      id,
+    ]);
+  for (const [at, id] of ids.entries()) await order(id, at);
+  const database = () => as(USER_1, () => resolveTeamServer(TEAM_A));
+  const pick = refusal("databases.server.pick");
+  for (const refused of ids) {
+    await pg.exec("delete from server_agent_capabilities");
+    await reports(refused, HOST_AUDIT_CAPABILITY);
+    await assert.rejects(database(), pick, `${refused} refused, two left`);
+  }
+  for (const left of ids) {
+    await pg.exec("delete from server_agent_capabilities");
+    for (const id of ids)
+      if (id !== left) await reports(id, HOST_AUDIT_CAPABILITY);
+    assert.equal((await database()).id, left);
+  }
+});
+
+test("a new App without a plan lands on the first server not refused", async () => {
+  await reports(SERVER_1, HOST_AUDIT_CAPABILITY);
+  await seedServer(db, "srv_2", { provisioned: true });
+  await pg.exec(
+    `update servers set created_at = '2030-01-01' where id = 'srv_2'`,
+  );
+  const make = (buildServerId?: string) =>
+    as(USER_1, () =>
+      createApp({
+        name: "shop",
+        source: "docker-image",
+        dockerImage: "nginx:1",
+        repo: null,
+        buildServerId,
+        noAutoDomain: true,
+        deploy: false,
+      }),
+    );
+  await assert.rejects(
+    make(SERVER_1),
+    refusal("servers.hosting.unavailable"),
+    "nor may a member pick it to build",
+  );
+  const made = await make();
+  assert.equal(made.serverId, "srv_2");
+  await assert.rejects(
+    as(USER_1, () => setAppBuildServer(made.id, { buildServerId: SERVER_1 })),
+    refusal("servers.hosting.unavailable"),
+  );
 });
 
 test("setTeamSmtp opens port 25 for that team only", async () => {

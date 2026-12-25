@@ -96,6 +96,8 @@
   "readinessMigrationSource": "{server} è un'origine della migrazione - lì non si fa il deploy di nulla, quindi non c'è nessuno stato di disponibilità da verificare.",
   "hosting": {
     "sharedUserIds": "{server} non riesce a tenere separati gli utenti dei container dei clienti, quindi {brand} non lo usa. Aggiungilo di nuovo accettandolo in Avanzate, oppure installalo su una macchina virtuale.",
+    "agentTooOld": "L'agente del server {server} è troppo vecchio per dire se tiene separati gli utenti dei container dei clienti, quindi {brand} non lo usa. Aggiornalo prima.",
+    "unavailable": "{server} non si può usare in questo momento. Scegli un altro server o chiedi al tuo provider.",
     "auditTooOld": "Questo agente del server è troppo vecchio per controllare cosa raggiungono le App dei clienti. Aggiornalo prima."
   },
   "ipPool": {

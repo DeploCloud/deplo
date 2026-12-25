@@ -8,8 +8,14 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { translateError, userError } from "../../i18n/user-error";
+import { isInstanceAdmin } from "../../membership";
 import { isHostingProfile } from "../hosting/profile";
-import { refusedServerIds } from "../hosting/userns";
+import {
+  assertNotRefused,
+  refusalError,
+  refusedServerIds,
+  type ServerRefusal,
+} from "../hosting/userns";
 import { quotaCpuOvercommit, readTeamQuota, type TeamQuota } from "./quota";
 
 export interface Room {
@@ -18,7 +24,7 @@ export interface Room {
   diskGb: number;
 }
 
-type Shortfall = "noSpecs" | "memory" | "disk" | "cpu" | "sharedUserIds";
+type Shortfall = "noSpecs" | "memory" | "disk" | "cpu";
 
 // Zeros are a server that never reported: unknown, not empty.
 // shortcut: a flat reserve for the system and Deplo; per-server reserves the day one is asked for.
@@ -120,12 +126,10 @@ function noRoom(
   quota: TeamQuota,
   servers: { id: string; name: string }[],
   rooms: Map<string, Room>,
-  refused?: Set<string>,
+  refused?: Map<string, ServerRefusal | "unavailable">,
 ) {
   const short = servers.flatMap((s) => {
-    const why = refused?.has(s.id)
-      ? "sharedUserIds"
-      : shortfall(quota, rooms.get(s.id));
+    const why = refused?.get(s.id) ?? shortfall(quota, rooms.get(s.id));
     return why ? [{ server: s.name, why }] : [];
   });
   return userError("teams.quota.noRoom", {
@@ -179,7 +183,7 @@ export async function assertQuotaFits(
 
 // shortcut: nothing locks the room between this read and the insert, so two creations at the same
 // instant can both take the last of it; lock per server if that is ever seen.
-/** Hosting's pick: the team's own server, else by quota the roomiest; null leaves the caller's. */
+/** Hosting's pick: the team's own server, else by quota the roomiest; null leaves the caller's, among those not refused. */
 export async function placeQuotaWorkload<
   S extends { id: string; name: string },
 >(teamId: string, candidates: S[]): Promise<S | null> {
@@ -189,10 +193,10 @@ export async function placeQuotaWorkload<
   const refused = await refusedServerIds(candidates.map((s) => s.id));
   const usable = candidates.filter((s) => !refused.has(s.id));
   if (!quota) {
-    if (!usable.length) throw sharesUserIds(candidates[0]!);
-    // The caller's own pick is its first server: never a refused one.
-    const first = refused.has(candidates[0]!.id) ? usable[0]! : null;
-    return usable.find((s) => mine.has(s.id)) ?? first;
+    const [first] = candidates;
+    if (!usable.length)
+      throw await refusalError(first!, refused.get(first!.id)!);
+    return usable.find((s) => mine.has(s.id)) ?? null;
   }
   const rooms = await serverRooms(
     usable.map((s) => s.id),
@@ -210,12 +214,14 @@ export async function placeQuotaWorkload<
   const home = usable.filter((s) => mine.has(s.id));
   if (home.length) return most(home);
   const fit = usable.filter((s) => quotaFits(quota, rooms.get(s.id)));
-  if (!fit.length) throw noRoom(quota, candidates, rooms, refused);
+  if (!fit.length) {
+    const said = (await isInstanceAdmin())
+      ? refused
+      : new Map([...refused.keys()].map((id) => [id, "unavailable" as const]));
+    throw noRoom(quota, candidates, rooms, said);
+  }
   return most(fit);
 }
-
-const sharesUserIds = (server: { name: string }) =>
-  userError("servers.hosting.sharedUserIds", { server: server.name });
 
 /** A hand-picked server must keep container users apart and have room for the quota, unless the team is already there. */
 export async function assertQuotaServer(
@@ -223,7 +229,7 @@ export async function assertQuotaServer(
   server: { id: string; name: string },
 ): Promise<void> {
   if (!(await isHostingProfile())) return;
-  if ((await refusedServerIds([server.id])).size) throw sharesUserIds(server);
+  await assertNotRefused(server);
   const quota = await readTeamQuota(teamId);
   if (!quota || (await serversOfTeam(teamId)).includes(server.id)) return;
   const rooms = await serverRooms([server.id], teamId);

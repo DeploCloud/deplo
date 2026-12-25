@@ -3,6 +3,7 @@ import "server-only";
 import { requireActiveTeamId } from "../../membership";
 import { isValidExposePort } from "../../databases/ports";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
+import { withoutRefused } from "../hosting/userns";
 import type { Report } from "./run-report";
 
 /** Where an import may land: the team's servers that run Apps. */
@@ -63,7 +64,9 @@ export async function resolvePlacements(
   const servers = await listServersForTeam(teamId);
   const canRun = new Set((await importTargets(teamId)).map((s) => s.id));
   const canBuild = new Set(
-    servers.filter((s) => !s.storageOnly && !s.importOnly).map((s) => s.id),
+    (await withoutRefused(servers))
+      .filter((s) => !s.storageOnly && !s.importOnly)
+      .map((s) => s.id),
   );
 
   for (const p of placements) {

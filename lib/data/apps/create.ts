@@ -89,6 +89,7 @@ import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { hasAppCapability } from "../node-access";
 import { summarizeOne, type AppSummary } from "./summary";
 import { resolveNewAppPlacement, resolvePlacement } from "./placement";
+import { assertNotRefused, withoutRefused } from "../hosting/userns";
 import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import {
@@ -217,7 +218,7 @@ export async function composeNameClashes(
   const server =
     deployable.find((s) => s.id === input.serverId) ??
     (await placeQuotaWorkload(teamId, deployable)) ??
-    deployable[0];
+    (await withoutRefused(deployable))[0];
   if (!server) return [];
   const taken = await namesOnNetwork(
     { teamId, environmentId: placement.environmentId, serverId: server.id },
@@ -292,7 +293,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     const server =
       picked ??
       (await placeQuotaWorkload(membership.teamId, deployable)) ??
-      deployable[0];
+      (await withoutRefused(deployable))[0];
     if (!server) throw userError("apps.server.noneAvailable");
     return { servers, server };
   };
@@ -344,6 +345,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     if (!picked) throw userError("apps.server.buildServerNotInTeam");
     if (picked.storageOnly) throw userError("apps.server.backupsOnlyBuild");
     if (picked.importOnly) throw userError("apps.server.migrationSource");
+    await assertNotRefused(picked);
     buildServerId = picked.id;
   }
 

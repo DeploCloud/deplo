@@ -243,7 +243,8 @@
     "connectedFrom": "Collegato da <mono>{address}</mono>",
     "removing": "{brand} sta rimuovendo il suo agente del server da questa macchina.",
     "removeFailed": "{brand} non è riuscito a rimuovere il suo agente: {error}",
-    "sharedUserIds": "{name} non riesce a tenere separati gli utenti dei container dei clienti, quindi {brand} non lo usa. Aggiungilo di nuovo e accettalo in Avanzate, oppure installalo su una macchina virtuale."
+    "sharedUserIds": "{name} non riesce a tenere separati gli utenti dei container dei clienti, quindi {brand} non lo usa. Aggiungilo di nuovo e accettalo in Avanzate, oppure installalo su una macchina virtuale.",
+    "agentTooOld": "L'agente del server {name} è troppo vecchio per dire se tiene separati gli utenti dei container dei clienti, quindi {brand} non lo usa. Aggiornalo prima."
   },
   "detail": {
     "pageTitle": "{name} · Server",

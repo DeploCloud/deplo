@@ -243,7 +243,8 @@
     "connectedFrom": "Connected from <mono>{address}</mono>",
     "removing": "{brand} is removing its server agent from this machine.",
     "removeFailed": "{brand} could not remove its agent: {error}",
-    "sharedUserIds": "{name} cannot keep customers' container users apart, so {brand} does not use it. Add it again and accept that under Advanced, or install it on a virtual machine."
+    "sharedUserIds": "{name} cannot keep customers' container users apart, so {brand} does not use it. Add it again and accept that under Advanced, or install it on a virtual machine.",
+    "agentTooOld": "The server agent on {name} is too old to say whether it keeps customers' container users apart, so {brand} does not use it. Update it first."
   },
   "detail": {
     "pageTitle": "{name} · Servers",

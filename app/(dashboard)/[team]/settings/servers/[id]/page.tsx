@@ -74,7 +74,7 @@ export default async function ServerDetailPage(
     generatedAddress,
     usages,
     hosting,
-    sharedIds,
+    refusals,
   ] = await Promise.all([
     getServerTeamIds(id),
     listAllTeamsForAdmin(),
@@ -90,6 +90,7 @@ export default async function ServerDetailPage(
   const [hydrated] = await hydrateServerSpecs([server]);
   const diskWarning =
     (await diskWarnings([{ id, name: serverLabel(server) }])).get(id) ?? "";
+  const refusal = refusals.get(id);
   const isDeploHost = isDeploHostServer(server);
   const teams: TeamOption[] = teamsRaw.map((t) => ({
     id: t.id,
@@ -172,16 +173,18 @@ export default async function ServerDetailPage(
                     </Badge>
                   </SimpleTooltip>
                 )}
-                {sharedIds.has(id) && (
+                {refusal && (
                   <SimpleTooltip
-                    content={ts("card.sharedUserIds", { name: summary.name })}
+                    content={ts(`card.${refusal}`, { name: summary.name })}
                   >
                     <Badge
                       variant="warning"
                       className="shrink-0 gap-1 whitespace-nowrap"
                     >
                       <TriangleAlert className="size-3" />
-                      {t("sharedUserIds")}
+                      {refusal === "agentTooOld"
+                        ? ts("agent.tooOld")
+                        : t("sharedUserIds")}
                     </Badge>
                   </SimpleTooltip>
                 )}

@@ -21,6 +21,7 @@ import { activityText } from "../../i18n/activity-text";
 import { markPendingChanges } from "../pending-changes";
 import type { BuildConfig } from "../../types/build";
 import { userError } from "../../i18n/user-error";
+import { assertNotRefused } from "../hosting/userns";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 
 // build.port is only which container port Traefik routes to, so it is not behind the expose-ports grant.
@@ -117,13 +118,14 @@ export async function setAppBuildServer(
   let buildServerId: string | null =
     input.buildServerId === undefined ? (project.buildServerId ?? null) : null;
   if (input.buildServerId) {
-    if (input.buildServerId !== project.buildServerId)
-      await assertServerChoiceAllowed(membership.teamId);
+    const changed = input.buildServerId !== project.buildServerId;
+    if (changed) await assertServerChoiceAllowed(membership.teamId);
     const servers = await listServersForTeam(membership.teamId);
     const picked = servers.find((s) => s.id === input.buildServerId);
     if (!picked) throw userError("apps.server.notInTeam");
     if (picked.storageOnly) throw userError("apps.server.backupsOnlyBuild");
     if (picked.importOnly) throw userError("apps.server.migrationSource");
+    if (changed) await assertNotRefused(picked);
     buildServerId = picked.id;
   }
   await getDb().transaction(async (tx) => {

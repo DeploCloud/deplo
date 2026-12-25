@@ -74,7 +74,7 @@ export default async function ServersPage(
     avatarUrl: t.avatarUrl,
   }));
 
-  const [usages, counts, positions, fullDisks, sharedIds, hosting] =
+  const [usages, counts, positions, fullDisks, refusals, hosting] =
     await Promise.all([
       serverUsages(serversRaw.map((s) => s.id)),
       appCounts(),
@@ -104,6 +104,7 @@ export default async function ServersPage(
   );
   const cards: ServerCardData[] = servers.map((server) => {
     const accessTeamIds = serverTeamIds.get(server.id) ?? [];
+    const refusal = refusals.get(server.id);
     return {
       id: server.id,
       name: serverLabel(server),
@@ -135,8 +136,8 @@ export default async function ServersPage(
       usage: usages.get(server.id) ?? null,
       apps: counts.byServer.get(server.id) ?? 0,
       diskWarning: fullDisks.get(server.id) ?? "",
-      usersWarning: sharedIds.has(server.id)
-        ? t("card.sharedUserIds", { name: serverLabel(server) })
+      usersWarning: refusal
+        ? t(`card.${refusal}`, { name: serverLabel(server) })
         : "",
     };
   });

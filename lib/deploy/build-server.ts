@@ -4,6 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
+import { withoutRefused } from "../data/hosting/userns";
 import { listServersForTeam } from "../data/servers/roster";
 import { isBuildFallbackServer, isDeploHostServer } from "./domains";
 import type { App } from "../types/app";
@@ -151,7 +152,7 @@ export async function resolveBuildPlan(
   app: Pick<App, "serverId" | "buildServerId" | "buildFallback" | "teamId">,
   target: Server,
 ): Promise<BuildPlan> {
-  const candidates = await listServersForTeam(app.teamId);
+  const candidates = await withoutRefused(await listServersForTeam(app.teamId));
   const usableIds = candidates
     .filter((s) => s.id !== target.id && !s.storageOnly && !s.importOnly)
     .map((s) => s.id);

@@ -11,6 +11,7 @@ import { mapCheckPortUnsupported } from "../../infra/agent-client/errors";
 import { MAX_PORT } from "../../databases/ports";
 import { hostPortClaimed } from "../host-ports";
 import { userError } from "../../i18n/user-error";
+import { withoutRefused } from "../hosting/userns";
 import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
 import { capsServerChoice } from "../team-lifecycle/ceiling";
 
@@ -32,8 +33,11 @@ export async function resolveTeamServer(teamId: string, serverId?: string) {
       servers.filter((s) => s.agent?.certFingerprint),
     );
     // A capped member has no picker to answer with.
-    if (!server && (servers.length === 1 || (await capsServerChoice(teamId))))
-      server = servers.find((s) => s.agent?.certFingerprint) ?? servers[0];
+    if (!server) {
+      const open = await withoutRefused(servers);
+      if (open.length === 1 || (await capsServerChoice(teamId)))
+        server = open.find((s) => s.agent?.certFingerprint) ?? open[0];
+    }
     if (!server) throw userError("databases.server.pick");
   }
   if (!server.agent?.certFingerprint)

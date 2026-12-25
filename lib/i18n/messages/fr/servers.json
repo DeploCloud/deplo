@@ -243,7 +243,8 @@
     "connectedFrom": "Connecté depuis <mono>{address}</mono>",
     "removing": "{brand} retire son agent du serveur de cette machine.",
     "removeFailed": "{brand} n'a pas pu retirer son agent : {error}",
-    "sharedUserIds": "{name} ne peut pas séparer les utilisateurs des conteneurs des clients, donc {brand} ne l'utilise pas. Ajoutez-le à nouveau et acceptez-le dans Avancé, ou installez-le sur une machine virtuelle."
+    "sharedUserIds": "{name} ne peut pas séparer les utilisateurs des conteneurs des clients, donc {brand} ne l'utilise pas. Ajoutez-le à nouveau et acceptez-le dans Avancé, ou installez-le sur une machine virtuelle.",
+    "agentTooOld": "L'agent du serveur {name} est trop ancien pour dire s'il sépare les utilisateurs des conteneurs des clients, donc {brand} n'utilise pas ce serveur. Mettez-le à jour d'abord."
   },
   "detail": {
     "pageTitle": "{name} · Serveurs",
