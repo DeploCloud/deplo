@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@deplocloud/sdk/ui";
 import { testCallback } from "../callbacks";
 import { randomId, randomSecret, sha256 } from "../shared/crypto";
 import { attempt, call } from "../shared/host";
@@ -18,7 +19,10 @@ import {
 export type IntegrationView = Omit<
   IntegrationRow,
   "key_hash" | "callback_secret"
->;
+> & {
+  /** Its address for notices may be one of a private network. */
+  private: boolean;
+};
 export interface IntegrationList {
   integrations: IntegrationView[];
   /** What the billing needs besides the key. */
@@ -31,6 +35,7 @@ export interface SaveIntegration {
   allowedIps: string[];
   perMinute: number;
   callbackUrl: string | null;
+  allowPrivate: boolean;
   activationBy: IntegrationRow["activation_by"];
 }
 
@@ -42,11 +47,10 @@ const notFound = () =>
 const wrong = (field: keyof SaveIntegration, message: string) =>
   refuse("invalid_value", "provider", message, { field });
 
-const view = ({
-  key_hash: _hash,
-  callback_secret: _secret,
-  ...shown
-}: IntegrationRow): IntegrationView => shown;
+const view = (
+  { key_hash: _hash, callback_secret: _secret, ...shown }: IntegrationRow,
+  isPrivate: boolean,
+): IntegrationView => ({ ...shown, private: isPrivate });
 
 // A page sends the id: anything but text would be a condition of its own.
 const find = async (id: unknown) =>
@@ -78,6 +82,8 @@ function addressOf(text: string): { origin: string; url: string } | null {
   };
 }
 
+const originOf = (url: string | null) => url && addressOf(url)?.origin;
+
 const V4 =
   /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 /** The address in the one form a request arrives with, or null. */
@@ -108,13 +114,71 @@ async function dropUnusedOrigins(): Promise<void> {
     { disabled_at: null },
     { columns: ["callback_url"] },
   );
-  const used = using.map(
-    ({ callback_url }) => callback_url && addressOf(callback_url)?.origin,
-  );
+  const used = using.map((i) => originOf(i.callback_url));
   const approved = await attempt("destinations.approve", { op: "list" });
   for (const { origin } of approved.value ?? [])
     if (!used.includes(origin))
       await attempt("destinations.approve", { op: "remove", origin });
+}
+
+// Never a real address: Deplo says only by approving one whether who clicked is an instance admin.
+const NOWHERE = "https://admin-check.invalid";
+
+/** Lets notices go to `origin`, as a public address or as a private one. */
+async function approve(
+  origin: string,
+  allowPrivate: boolean,
+): Promise<Result<null>> {
+  const ask = (at: string, asPrivate: boolean) =>
+    attempt("destinations.approve", {
+      op: "approve",
+      origin: at,
+      allowPrivate: asPrivate,
+    });
+  const remove = (at: string) =>
+    attempt("destinations.approve", { op: "remove", origin: at });
+  const said = (code: ErrorCode, asPrivate: boolean) => {
+    if (code === "FORBIDDEN" && asPrivate)
+      return refuse(
+        "admin_only",
+        "provider",
+        "Only an instance admin may confirm or change a private address.",
+        { field: "allowPrivate" },
+      );
+    if (code === "BAD_INPUT" || code === "FORBIDDEN")
+      return wrong(
+        "callbackUrl",
+        `${origin} is not a public address that can receive notices.`,
+      );
+    return refuse(
+      "unavailable",
+      "deplo",
+      "The address for notices could not be approved. Save again.",
+    );
+  };
+
+  const before = (await call("destinations.approve", { op: "list" })).find(
+    (d) => d.origin === origin,
+  );
+  if (!before || before.private === allowPrivate) {
+    const { code } = await ask(origin, allowPrivate);
+    return code ? said(code, allowPrivate) : ok(null);
+  }
+  // An approval never changes: it goes and comes back. Who could not put a private one back must not start.
+  const admin = await ask(NOWHERE, true);
+  await remove(NOWHERE);
+  if (admin.code) return said(admin.code, true);
+  const gone = await remove(origin);
+  const { code } = gone.code ? gone : await ask(origin, allowPrivate);
+  if (!code) return ok(null);
+  const back = await ask(origin, before.private);
+  return back.code
+    ? refuse(
+        "callback_not_approved",
+        "deplo",
+        `${origin} is not approved any more. Save the integration again.`,
+      )
+    : said(code, allowPrivate);
 }
 
 const list: Fn<Record<string, never>, IntegrationList> = async () => {
@@ -122,7 +186,14 @@ const list: Fn<Record<string, never>, IntegrationList> = async () => {
     orderBy: [{ column: "created_at" }],
   })) as IntegrationRow[];
   const { panelUrl } = await call("hosting.settings.write", { op: "read" });
-  return ok({ integrations: rows.map(view), panelUrl });
+  const approved = await call("destinations.approve", { op: "list" });
+  const inside = approved.filter((d) => d.private).map((d) => d.origin);
+  return ok({
+    integrations: rows.map((i) =>
+      view(i, inside.includes(originOf(i.callback_url) ?? "")),
+    ),
+    panelUrl,
+  });
 };
 
 const save: Fn<SaveIntegration, IntegrationView> = async (input, who) => {
@@ -182,22 +253,10 @@ const save: Fn<SaveIntegration, IntegrationView> = async (input, who) => {
       { field: "name" },
     );
 
+  const allowPrivate = input.allowPrivate === true;
   if (address) {
-    const { code } = await attempt("destinations.approve", {
-      op: "approve",
-      origin: address.origin,
-    });
-    if (code === "BAD_INPUT" || code === "FORBIDDEN")
-      return wrong(
-        "callbackUrl",
-        `${address.origin} is not a public address that can receive notices.`,
-      );
-    if (code)
-      return refuse(
-        "unavailable",
-        "deplo",
-        "The address for notices could not be approved. Save again.",
-      );
+    const approved = await approve(address.origin, allowPrivate);
+    if (!approved.ok) return approved;
   }
   const set = {
     name,
@@ -220,7 +279,8 @@ const save: Fn<SaveIntegration, IntegrationView> = async (input, who) => {
   else await update("integrations", { id }, set);
   await dropUnusedOrigins();
   await logStaff(who, "integrations.save", name);
-  return ok(view((await one("integrations", { id: key }))!));
+  const saved = (await one("integrations", { id: key }))!;
+  return ok(view(saved, !!address && allowPrivate));
 };
 
 /** The only time the key is said. The one before it stops here. */

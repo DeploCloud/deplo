@@ -24,6 +24,7 @@ const form = (change: Partial<SaveIntegration> = {}): SaveIntegration => ({
   allowedIps: [],
   perMinute: 120,
   callbackUrl: WHMCS,
+  allowPrivate: false,
   activationBy: "deplo",
   ...change,
 });
@@ -172,6 +173,148 @@ test("an origin that Deplo does not approve is refused on its field, and nothing
   });
   assert.deepEqual(await refused(save(host)), ["invalid_value", "callbackUrl"]);
   assert.deepEqual(await host.inside(() => all("integrations")), []);
+});
+
+/** As Deplo does it: an approved origin never changes, and a private one takes an instance admin. */
+function approvals(inside: string[] = []) {
+  const approved = new Map<string, boolean>();
+  const state = {
+    approved,
+    admin: false,
+    /** Called before each approval; what it throws is the refusal. */
+    before: undefined as ((origin: string) => void) | undefined,
+    /** Which of the next calls does its work and never answers, counted from 0. */
+    loseAt: -1,
+  };
+  const host = hosting({
+    "destinations.approve": (i: {
+      op: string;
+      origin: string;
+      allowPrivate?: boolean;
+    }) => {
+      if (i.op === "remove") approved.delete(i.origin);
+      if (i.op === "approve" && !approved.has(i.origin)) {
+        state.before?.(i.origin);
+        if (i.allowPrivate && !state.admin)
+          throw new DeploError("FORBIDDEN", "Only an instance admin.");
+        if (!i.allowPrivate && inside.includes(i.origin))
+          throw new DeploError("BAD_INPUT", "A private address.");
+        approved.set(i.origin, i.allowPrivate ?? false);
+      }
+      if (state.loseAt-- === 0)
+        throw new DeploError("UNAVAILABLE", "The answer is lost.");
+      return [...approved].map(([origin, isPrivate]) => ({
+        origin,
+        private: isPrivate,
+        approvedAt: "2026-12-26T00:00:00.000Z",
+      }));
+    },
+  });
+  return Object.assign(state, { host });
+}
+const BILLING = "https://billing.example.com";
+const listed = async (host: HostingHost) =>
+  (await value(host.call<Result<IntegrationList>>("integrations.list")))
+    .integrations;
+
+test("a private address takes an instance admin, and the page says it is one", async () => {
+  const d = approvals([BILLING]);
+  assert.deepEqual(await refused(save(d.host)), [
+    "invalid_value",
+    "callbackUrl",
+  ]);
+  assert.deepEqual(await refused(save(d.host, { allowPrivate: true })), [
+    "admin_only",
+    "allowPrivate",
+  ]);
+  assert.deepEqual(await listed(d.host), []);
+  assert.equal(d.approved.size, 0);
+
+  d.admin = true;
+  const saved = await value(save(d.host, { allowPrivate: true }));
+  assert.equal(saved.private, true);
+  assert.deepEqual([...d.approved], [[BILLING, true]]);
+  assert.equal((await listed(d.host))[0].private, true);
+
+  d.admin = false;
+  const again = await value(
+    save(d.host, { id: saved.id, name: "Renamed", allowPrivate: true }),
+  );
+  assert.equal(again.private, true, "what is approved already asks nobody");
+});
+
+test("a public address becomes private and back, and only for an instance admin", async () => {
+  const d = approvals();
+  const { id } = await value(save(d.host));
+  assert.equal((await listed(d.host))[0].private, false);
+  assert.deepEqual(await refused(save(d.host, { id, allowPrivate: true })), [
+    "admin_only",
+    "allowPrivate",
+  ]);
+  assert.deepEqual([...d.approved], [[BILLING, false]]);
+
+  d.admin = true;
+  assert.equal(
+    (await value(save(d.host, { id, allowPrivate: true }))).private,
+    true,
+  );
+  assert.deepEqual([...d.approved], [[BILLING, true]]);
+
+  d.admin = false;
+  assert.deepEqual(await refused(save(d.host, { id })), [
+    "admin_only",
+    "allowPrivate",
+  ]);
+  assert.deepEqual([...d.approved], [[BILLING, true]], "it could not go back");
+
+  d.admin = true;
+  assert.equal((await value(save(d.host, { id }))).private, false);
+  assert.deepEqual([...d.approved], [[BILLING, false]]);
+});
+
+test("an approval that cannot change stays as it was", async () => {
+  const d = approvals([BILLING]);
+  d.admin = true;
+  const { id } = await value(save(d.host, { allowPrivate: true }));
+  assert.deepEqual(await refused(save(d.host, { id })), [
+    "invalid_value",
+    "callbackUrl",
+  ]);
+  assert.deepEqual([...d.approved], [[BILLING, true]]);
+
+  let fails = 1;
+  d.before = (origin) => {
+    if (origin === BILLING && fails-- > 0)
+      throw new DeploError("UNAVAILABLE", "Try again.");
+  };
+  const { host, approved } = d;
+  assert.equal((await refused(save(host, { id })))[0], "unavailable");
+  assert.deepEqual([...approved], [[BILLING, true]]);
+
+  fails = 2;
+  assert.equal(
+    (await refused(save(host, { id })))[0],
+    "callback_not_approved",
+    "nothing could be put back: staff must know",
+  );
+  await value(save(host, { id, allowPrivate: true }));
+  assert.deepEqual([...approved], [[BILLING, true]]);
+});
+
+test("a lost answer in the middle of a change never leaves the address out", async () => {
+  for (let n = 0; n < 8; n++) {
+    const d = approvals();
+    d.admin = true;
+    const { id } = await value(save(d.host));
+    d.loseAt = n;
+    await d.host
+      .call("integrations.save", form({ id, allowPrivate: true }))
+      .catch(() => {});
+    assert.ok(d.approved.has(BILLING), `call ${n}`);
+    d.loseAt = -1;
+    await value(save(d.host, { id, allowPrivate: true }));
+    assert.deepEqual([...d.approved], [[BILLING, true]], `call ${n}`);
+  }
 });
 
 test("the address for notices is a plain https one, kept in one form", async () => {

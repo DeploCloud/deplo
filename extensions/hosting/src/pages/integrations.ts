@@ -169,6 +169,11 @@ export async function render(ctx: Ctx) {
       className: "mono",
       spellcheck: false,
     });
+    const inside = h("input", {
+      type: "checkbox",
+      checked: i?.private ?? false,
+    });
+    inside.setAttribute("aria-describedby", "private-hint");
     const perMinute = h("input", {
       type: "number",
       className: "short",
@@ -190,6 +195,16 @@ export async function render(ctx: Ctx) {
       h(
         "div",
         { className: "stack" },
+        h(
+          "div",
+          { className: "field", "data-field": "allowPrivate" },
+          h("label", null, inside, " ", t("ui.integrations.private")),
+          h(
+            "p",
+            { id: "private-hint", className: "muted" },
+            t("ui.integrations.private_hint"),
+          ),
+        ),
         field(t("ui.integrations.sender"), sender, {
           name: "activationBy",
           hint: t("ui.integrations.sender_hint"),
@@ -219,6 +234,7 @@ export async function render(ctx: Ctx) {
           allowedIps: ips.value.split(/[\s,;]+/).filter(Boolean),
           perMinute: perMinute.valueAsNumber,
           callbackUrl: callbackOf(type, site.value) || null,
+          allowPrivate: inside.checked,
           activationBy: sender.value as SaveIntegration["activationBy"],
         };
         const saved = await call("integrations.save", input);
