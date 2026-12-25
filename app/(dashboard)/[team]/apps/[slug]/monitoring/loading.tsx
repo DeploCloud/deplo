@@ -1,4 +1,4 @@
-import { MonitoringSkeleton } from "@/components/apps/app-tab-skeletons";
+import { MonitoringSkeleton } from "@/components/apps/tab-skeletons/monitoring";
 
 export default function Loading() {
   return <MonitoringSkeleton />;

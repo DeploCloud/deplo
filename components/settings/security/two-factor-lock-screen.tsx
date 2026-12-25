@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "@/components/ui/link";
 import { ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -14,9 +15,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { TwoFactorWizard } from "./two-factor-wizard";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { DocsLink } from "@/components/ui/docs-link";
+
+// Every dashboard page may show this screen; almost none opens the wizard.
+const TwoFactorWizard = dynamic(() =>
+  import("./two-factor-wizard").then((m) => m.TwoFactorWizard),
+);
 
 export function TwoFactorLockScreen({
   reason = "",

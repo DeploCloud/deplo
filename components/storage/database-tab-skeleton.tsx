@@ -1,15 +1,42 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useFlatPathname } from "@/lib/nav";
 import OverviewLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/loading";
-import ActivityLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/activity/loading";
-import BackupsLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/backups/loading";
-import CronJobsLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/cron-jobs/loading";
-import MonitoringLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/monitoring/loading";
-import LogsLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/logs/loading";
-import ConsoleLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/console/loading";
 
-const TABS: Record<string, () => React.ReactNode> = {
+// Each tab's code loads apart, only when the address names it.
+const loading = () => <div aria-busy />;
+const ActivityLoading = dynamic(
+  () =>
+    import("@/app/(dashboard)/[team]/storage/databases/[id]/activity/loading"),
+  { loading },
+);
+const BackupsLoading = dynamic(
+  () =>
+    import("@/app/(dashboard)/[team]/storage/databases/[id]/backups/loading"),
+  { loading },
+);
+const CronJobsLoading = dynamic(
+  () =>
+    import("@/app/(dashboard)/[team]/storage/databases/[id]/cron-jobs/loading"),
+  { loading },
+);
+const MonitoringLoading = dynamic(
+  () =>
+    import("@/app/(dashboard)/[team]/storage/databases/[id]/monitoring/loading"),
+  { loading },
+);
+const LogsLoading = dynamic(
+  () => import("@/app/(dashboard)/[team]/storage/databases/[id]/logs/loading"),
+  { loading },
+);
+const ConsoleLoading = dynamic(
+  () =>
+    import("@/app/(dashboard)/[team]/storage/databases/[id]/console/loading"),
+  { loading },
+);
+
+const TABS: Record<string, React.ComponentType> = {
   "": OverviewLoading,
   activity: ActivityLoading,
   backups: BackupsLoading,
