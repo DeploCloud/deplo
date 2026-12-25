@@ -2,6 +2,7 @@ import type { WebhookAnswer, WebhookRequest } from "@deplocloud/sdk/manifest";
 import { sha256 } from "../shared/crypto";
 import { budget } from "../shared/host";
 import { logRequest } from "../shared/log";
+import { update } from "../shared/store";
 import {
   type ApiCode,
   type IntegrationRow,
@@ -80,7 +81,7 @@ interface Entry {
   code: ApiCode | null;
 }
 
-/** One row a change; reads and refusals are counted in one row an hour. */
+/** One row a change; reads, refusals and unknown paths are counted in one row an hour. */
 async function log(
   { method, ip }: WebhookRequest,
   { route, id, integration, status, code }: Entry,
@@ -94,15 +95,20 @@ async function log(
     path: route?.path ?? "unknown",
     status,
     code,
-    ip: ip ? canonicalIp(ip) : null,
   };
-  if (method === "GET" || [401, 403, 429].includes(status)) {
+  const from = ip ? canonicalIp(ip) : null;
+  if (method === "GET" || !route || [401, 403, 429].includes(status)) {
     const hour = new Date().toISOString().slice(0, 13);
+    // Without the address: who changes it at each request would fill the storage.
     const what = [hour, ...Object.values(row)];
-    return logRequest({ ...row, id: await sha256(JSON.stringify(what)) });
+    const id = await sha256(JSON.stringify(what));
+    await logRequest({ ...row, ip: from, id });
+    await update("billing_requests", { id }, { ip: from }).catch(() => {});
+    return;
   }
   return logRequest({
     ...row,
+    ip: from,
     path: named ? row.path.replace(/\{\w+\}/, id) : row.path,
     order_id: named && route?.path.startsWith("/services") ? id : null,
   });

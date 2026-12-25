@@ -310,9 +310,13 @@ test("the log: one row a change, one row an hour for reads and refusals", async 
     await ask(host, "POST", "/services/1042/suspend");
     for (const id of ["1042", "7", "1042"])
       await ask(host, "GET", `/services/${id}`);
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 3; i++) {
       await billing(host, "POST", `/made-up-${i}`, "x", "wrong");
-    await billing(host, "GET", "/ping", undefined, "wrong", "192.0.2.51");
+      await ask(host, "POST", `/made-up-${i}`);
+    }
+    // Whoever changes address at each request still has one row.
+    for (let i = 1; i <= 5; i++)
+      await billing(host, "GET", "/ping", undefined, "wrong", `2001:db8::${i}`);
     const seen = (await rows(host, "billing_requests")).map((r) =>
       [
         r.integration_id,
@@ -326,7 +330,7 @@ test("the log: one row a change, one row an hour for reads and refusals", async 
       ].join(" "),
     );
     assert.deepEqual(seen.sort(), [
-      " GET /ping 401 invalid_key  192.0.2.51 1",
+      " GET /ping 401 invalid_key  2001:db8:0:0:0:0:0:5 5",
       " POST unknown 401 invalid_key  192.0.2.50 3",
       "int_1 GET /services/{order_id} 200   192.0.2.50 2",
       "int_1 GET /services/{order_id} 404 service_not_found  192.0.2.50 1",
@@ -334,12 +338,13 @@ test("the log: one row a change, one row an hour for reads and refusals", async 
       "int_1 POST /services 202  1042 192.0.2.50 1",
       "int_1 POST /services 409 order_conflict 1042 192.0.2.50 1",
       "int_1 POST /services/1042/suspend 409 service_not_ready 1042 192.0.2.50 1",
+      "int_1 POST unknown 404 not_found  192.0.2.50 3",
     ]);
     mock.timers.tick(3600_000);
     await ask(host, "GET", "/services/1042");
     assert.equal(
       (await rows(host, "billing_requests")).length,
-      9,
+      10,
       "a new hour is a new row",
     );
   } finally {
