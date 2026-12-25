@@ -191,6 +191,7 @@ test("a link to pay that cannot be used is refused, and none, null or empty body
     await pay("https://billing.example.com/clientarea.php?action=invoices"),
     "200",
   );
+  assert.equal(await pay("https://billing.example.com:65535/"), "200");
   assert.equal(await pay(null), "200");
   for (const url of [
     "http://billing.example.com",
@@ -198,6 +199,7 @@ test("a link to pay that cannot be used is refused, and none, null or empty body
     "https://",
     "https://good.example.com@evil.example.com/",
     "https://billing.example.com/a b",
+    "https://billing.example.com:65536/",
     `https://billing.example.com/${"a".repeat(2048)}`,
     "",
   ])

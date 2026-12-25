@@ -32,7 +32,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+$/;
 const DOMAIN = /^([a-z0-9_]([a-z0-9_-]*[a-z0-9_])?\.)+[a-z]{2,}$/;
 // The worker has no URL. No user name before the host: it would hide where the link goes.
 const HTTPS =
-  /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?([/?#][!-~]*)?$/i;
+  /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(?::(\d{1,5}))?([/?#][!-~]*)?$/i;
+function isLink(text: string): boolean {
+  const found = text.length <= 2048 ? HTTPS.exec(text) : null;
+  return !!found && Number(found[2] ?? 443) <= 65535;
+}
 
 function jsonBody(text: string): Result<Body> {
   let body: unknown;
@@ -126,7 +130,7 @@ export function readSuspend(text: string): Result<{ payUrl?: string | null }> {
   if (pay_url === undefined) return ok({});
   if (pay_url === null) return ok({ payUrl: null });
   if (typeof pay_url !== "string") return bad("The pay_url must be text.");
-  return pay_url.length <= 2048 && HTTPS.test(pay_url)
+  return isLink(pay_url)
     ? ok({ payUrl: pay_url })
     : unusable(
         "The pay_url cannot be used. Send a link that starts with https://.",
