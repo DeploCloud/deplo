@@ -149,6 +149,8 @@ function pump(): void {
   state.current = job;
   const child = state.child;
   state.watchdog = setTimeout(() => {
+    // Nothing queued may start on a child about to die.
+    state.ready = false;
     settle(job, {
       ok: false,
       failure: "timeout",
