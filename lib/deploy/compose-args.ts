@@ -56,17 +56,6 @@ export function parseComposeUpArgs(raw: string | null | undefined): string[] {
   return (raw ?? "").trim().split(/\s+/).filter(Boolean);
 }
 
-const SKIPS_RECREATE = new Set(["--no-recreate", "--dry-run"]);
-
-/** The saved flags without those that let an apply succeed while the old container stays as it was. */
-export function recreatingComposeUpArgs(
-  raw: string | null | undefined,
-): string[] {
-  return parseComposeUpArgs(raw).filter(
-    (token) => !SKIPS_RECREATE.has(token.split("=")[0]!),
-  );
-}
-
 export type ComposeUpArgsIssue =
   | { id: "tooMany"; count: number; max: number }
   | { id: "flagFirst"; token: string }

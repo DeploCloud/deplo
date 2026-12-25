@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import {
   composeUpCommandPreview,
   parseComposeUpArgs,
-  recreatingComposeUpArgs,
   validateComposeUpArgs,
 } from "./compose-args";
 
@@ -98,16 +97,6 @@ test("the set is bounded", () => {
     validateComposeUpArgs(`--${"x".repeat(200)}`)!,
     /longer than 128/,
   );
-});
-
-test("the flags that skip the recreate are left out, and nothing else", () => {
-  assert.deepEqual(
-    recreatingComposeUpArgs(
-      "--no-recreate --pull missing --dry-run=true --force-recreate --dry-run",
-    ),
-    ["--pull", "missing", "--force-recreate"],
-  );
-  assert.deepEqual(recreatingComposeUpArgs(null), []);
 });
 
 test("the preview is the command, not a description of it", () => {

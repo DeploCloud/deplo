@@ -25,8 +25,7 @@ import {
   resolveBuildServerOpts,
 } from "./build-attempt";
 import { keepUnnamedVolumes } from "../../data/apps/unnamed-volumes";
-import { releasesWaitingOn } from "../../data/ip-pool/binding";
-import { recreatingComposeUpArgs } from "../compose-args";
+import { releasedOn, releasesWaitingOn } from "../../data/ip-pool/binding";
 import { deployComposeStackViaAgent } from "./compose-stack-deploy";
 import { readyCheckFor } from "./ready-check";
 import { stopBeforeMove } from "./move-start";
@@ -150,11 +149,19 @@ async function runDeployment(depId: string): Promise<void> {
         return [];
       });
       if (kept.length) project.volumes = [...(project.volumes ?? []), ...kept];
-      // A deploy that kept the old container would free an address it still publishes on.
-      if ((await releasesWaitingOn("apps", project.id)).length > 0)
-        project.composeUpArgs = recreatingComposeUpArgs(
-          project.composeUpArgs,
-        ).join(" ");
+      // They may keep the old container, which still publishes on the address that was given back.
+      if (
+        project.composeUpArgs &&
+        ((await releasesWaitingOn("apps", project.id)).length > 0 ||
+          (await releasedOn({ ...project, serverId: runServerId })).length > 0)
+      ) {
+        log(
+          depId,
+          "info",
+          `Left out this app's compose flags (${project.composeUpArgs}): an IP address it could publish on was given back, so every service comes up with its current ports.`,
+        );
+        project.composeUpArgs = null;
+      }
     }
     // Nothing host-local happens here: every build method runs on the agent (ADR-0006).
     const { noCache, reason: noCacheReason } = noCacheForDeploy(project.build);

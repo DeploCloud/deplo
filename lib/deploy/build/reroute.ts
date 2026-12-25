@@ -14,7 +14,7 @@ import { changedServices, composeFailureLine } from "./reroute-services";
 import type { App, AppStatus } from "../../types/app";
 import { mapLimit, usesComposeStack, usesPastedCompose } from "../../utils";
 import { ensureFileBinds } from "../agent-deploy";
-import { parseComposeUpArgs, recreatingComposeUpArgs } from "../compose-args";
+import { parseComposeUpArgs } from "../compose-args";
 import { buildComposeStack } from "../compose-stack/render";
 import { stackName } from "../deploy-key";
 import { fileBindsUnderFilesDir } from "../file-binds";
@@ -218,9 +218,8 @@ async function rerouteOn(
       env,
       mounts,
       network: deployNetwork(project),
-      composeUpArgs: whole
-        ? recreatingComposeUpArgs(project.composeUpArgs)
-        : parseComposeUpArgs(project.composeUpArgs),
+      // Any of them may leave the old container as it was: `--no-recreate`, or the name of another service.
+      composeUpArgs: whole ? [] : parseComposeUpArgs(project.composeUpArgs),
       ...(only ? { services: only } : {}),
     });
     if (!r.ok)
