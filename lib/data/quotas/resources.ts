@@ -9,13 +9,16 @@ import {
   teamServerUsage,
   teamTraffic,
   teamWorkloadUsage,
+  workloadServerUsage,
+  workloadTraffic,
 } from "../../db/schema/control-plane/quotas";
+import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId, requireTeamWide } from "../../membership";
 import { appCapabilitiesForTeam } from "../node-access";
 import { teamState } from "../team-lifecycle/suspension";
 import { readTeamQuota, type TeamQuota } from "./quota";
 import { asPriority, type Priority } from "./priority";
-import { trafficMonth } from "./usage";
+import { backupUsed, trafficMonth } from "./usage";
 
 export interface WorkloadResourcesDTO {
   id: string;
@@ -79,6 +82,8 @@ export interface TeamUsageReading {
   quota: TeamQuota | null;
   /** Null while nothing measured the team. A past month kept its traffic alone. */
   usage: TeamUsageDTO | TeamTrafficUsage | null;
+  /** Of the backups kept now; null for the previous month. */
+  backupBytes: number | null;
   appCount: number;
   databaseCount: number;
 }
@@ -91,14 +96,17 @@ export async function readTeamUsage(
 ): Promise<TeamUsageReading> {
   await teamState(teamId);
   const db = getDb();
-  const at = new Date(now);
-  if (month === "previous") at.setUTCDate(0);
-  const [{ quota, servers, readings, traffic }, appCount, databaseCount] =
-    await Promise.all([
-      usageRows(teamId, trafficMonth(at)),
-      db.$count(appsTable, eq(appsTable.teamId, teamId)),
-      db.$count(databasesTable, eq(databasesTable.teamId, teamId)),
-    ]);
+  const [
+    { quota, servers, readings, traffic },
+    appCount,
+    databaseCount,
+    backupBytes,
+  ] = await Promise.all([
+    usageRows(teamId, monthOf(month, now)),
+    db.$count(appsTable, eq(appsTable.teamId, teamId)),
+    db.$count(databasesTable, eq(databasesTable.teamId, teamId)),
+    month === "current" ? backupUsed(teamId) : null,
+  ]);
   const past = traffic && {
     cpuMillis: null,
     memoryBytes: null,
@@ -113,9 +121,83 @@ export async function readTeamUsage(
       month === "current"
         ? teamTotals(servers, readings, traffic)
         : (past ?? null),
+    backupBytes,
     appCount,
     databaseCount,
   };
+}
+
+/** Null is "not measured", never 0. A past month kept its traffic alone. */
+export interface WorkloadUsageReading {
+  cpuMillis: number | null;
+  memoryBytes: number | null;
+  diskBytes: number | null;
+  trafficInBytes: number | null;
+  trafficOutBytes: number | null;
+  sampledAt: string | null;
+}
+
+/** One App (`prj_`) or database (`db_`) of the team. Ungated as `readTeamUsage`: the caller holds its own gate. */
+export async function readWorkloadUsage(
+  teamId: string,
+  workloadId: string,
+  month: "current" | "previous",
+  now = new Date(),
+): Promise<WorkloadUsageReading> {
+  const db = getDb();
+  const on = async (t: typeof appsTable | typeof databasesTable) =>
+    db
+      .select({ serverId: t.serverId })
+      .from(t)
+      .where(and(eq(t.id, workloadId), eq(t.teamId, teamId)));
+  const [workload] = [...(await on(appsTable)), ...(await on(databasesTable))];
+  if (!workload) throw userError("apps.notFound");
+  const [[traffic], [last], [reading]] = await Promise.all([
+    db
+      .select()
+      .from(workloadTraffic)
+      .where(
+        and(
+          eq(workloadTraffic.teamId, teamId),
+          eq(workloadTraffic.workloadId, workloadId),
+          eq(workloadTraffic.month, monthOf(month, now)),
+        ),
+      ),
+    db
+      .select()
+      .from(workloadServerUsage)
+      .where(
+        and(
+          eq(workloadServerUsage.workloadId, workloadId),
+          eq(workloadServerUsage.serverId, workload.serverId),
+          eq(workloadServerUsage.teamId, teamId),
+        ),
+      ),
+    db
+      .select()
+      .from(teamWorkloadUsage)
+      .where(
+        and(
+          eq(teamWorkloadUsage.workloadId, workloadId),
+          eq(teamWorkloadUsage.teamId, teamId),
+        ),
+      ),
+  ]);
+  const current = month === "current";
+  return {
+    cpuMillis: current ? (reading?.cpuMillis ?? null) : null,
+    memoryBytes: current ? (reading?.memoryBytes ?? null) : null,
+    diskBytes: current ? (last?.diskBytes ?? null) : null,
+    trafficInBytes: traffic?.bytesIn ?? null,
+    trafficOutBytes: traffic?.bytesOut ?? null,
+    sampledAt: current ? (last?.sampledAt ?? null) : null,
+  };
+}
+
+function monthOf(month: "current" | "previous", now: Date): string {
+  const at = new Date(now);
+  if (month === "previous") at.setUTCDate(0);
+  return trafficMonth(at);
 }
 
 async function usageRows(teamId: string, month: string) {

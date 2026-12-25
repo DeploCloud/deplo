@@ -269,9 +269,11 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   team_ceilings: COPY,
   team_quotas: COPY,
   team_traffic: COPY,
+  workload_traffic: COPY,
   // Sampled again by the Deplo that receives the servers.
   team_server_usage: { kind: "skip", clear: true },
   team_workload_usage: { kind: "skip", clear: true },
+  workload_server_usage: { kind: "skip", clear: true },
   suspension_running: COPY,
   // Re-read from each proxy: a server's import starts over on the Deplo it links to.
   tls_certificate_kept: { kind: "skip", clear: true },

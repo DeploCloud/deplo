@@ -3,7 +3,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { hostname } from "node:os";
 
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, notExists, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -14,12 +14,18 @@ import {
   teamServerUsage,
   teamTraffic,
   teamWorkloadUsage,
+  workloadServerUsage,
+  workloadTraffic,
 } from "../../db/schema/control-plane/quotas";
-import type { TeamTraffic } from "../../agent/gen/index.deplo.agent.v1";
+import type {
+  TeamTraffic,
+  TeamUsage,
+} from "../../agent/gen/index.deplo.agent.v1";
 import { connectAgent } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
   QUOTA_BANDWIDTH_CAPABILITY,
+  QUOTA_BANDWIDTH_WORKLOADS_CAPABILITY,
   VOLUME_USAGE_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
 import {
@@ -34,7 +40,7 @@ import {
   TEAM_USAGE_LEASE,
 } from "../../scheduler/lease";
 import { instanceFrozen } from "../deplo-move/freeze";
-import { volumeNamesFor } from "../servers/disk-usage";
+import { bytesByWorkload, volumeNamesFor } from "../servers/disk-usage";
 import { teamNetworksOn } from "../ip-pool/binding";
 
 const GIB = 1024 ** 3;
@@ -74,26 +80,36 @@ async function workloadsOf(teamIds: string[]) {
 
 type Workloads = Awaited<ReturnType<typeof workloadsOf>>;
 
-async function diskByTeam(
+/** Bytes on disk of each workload; one whose volumes do not exist yet has 0. */
+async function diskByWorkload(
   conn: AgentConnection,
   { apps, dbs }: Workloads,
-  teamIds: string[],
 ): Promise<Map<string, number>> {
   const volumes = await volumeNamesFor(
     apps.map((a) => a.id),
     dbs.map((d) => d.id),
   );
-  const names = new Map<string, string[]>(teamIds.map((t) => [t, []]));
-  for (const w of [...apps, ...dbs])
-    names.get(w.teamId)!.push(...(volumes.get(w.id) ?? []));
-  const usage = await conn.volumeUsage([...names.values()].flat());
-  return new Map(
-    [...names].map(([t, list]) => [
-      t,
-      list.reduce((sum, n) => sum + (usage.get(n) ?? 0), 0),
-    ]),
+  return bytesByWorkload(
+    volumes,
+    await conn.volumeUsage([...volumes.values()].flat()),
   );
 }
+
+/** What was last read on this server, by workload: those that left it included. */
+async function lastReadings(serverId: string, teamIds: string[]) {
+  const rows = await getDb()
+    .select()
+    .from(workloadServerUsage)
+    .where(
+      and(
+        eq(workloadServerUsage.serverId, serverId),
+        inArray(workloadServerUsage.teamId, teamIds),
+      ),
+    );
+  return new Map(rows.map((r) => [r.workloadId, r]));
+}
+
+type Readings = Awaited<ReturnType<typeof lastReadings>>;
 
 // Count only: a bandwidth of 0 puts no ceiling on the team.
 async function trafficByTeam(
@@ -101,29 +117,41 @@ async function trafficByTeam(
   serverId: string,
   workloads: Workloads,
   teamIds: string[],
-): Promise<Map<string, TeamTraffic>> {
+  counted: { id: string; teamId: string }[],
+): Promise<Map<string, TeamUsage>> {
   for (const teamId of teamIds)
     await teamNetworksOn(teamId, serverId, workloads)
       .then((networks) =>
-        conn.applyTeamBandwidth({ teamId, bandwidthMbit: 0, networks }),
+        conn.applyTeamBandwidth({
+          teamId,
+          bandwidthMbit: 0,
+          networks,
+          workloads: [
+            ...new Set(
+              counted.filter((w) => w.teamId === teamId).map((w) => w.id),
+            ),
+          ].sort(),
+        }),
       )
       .catch((e) =>
         console.warn(`[deplo] traffic of ${teamId} on ${serverId}:`, e),
       );
-  const out = new Map<string, TeamTraffic>();
-  for (const u of await conn.teamUsage(teamIds))
-    if (u.traffic) out.set(u.teamId, u.traffic);
-  return out;
+  return new Map((await conn.teamUsage(teamIds)).map((u) => [u.teamId, u]));
 }
 
-/** A counter that changed id was reset: everything it holds is new. */
-function delta(
-  prevId: string,
-  prev: number,
-  id: string,
-  value: number,
-): number {
-  return prevId === id ? Math.max(0, value - prev) : value;
+/** What a counter added since its last reading. One that changed id, or went back, was reset: all it holds is new. */
+function added(
+  prev: { counterId: string; counterIn: number; counterOut: number },
+  t: TeamTraffic,
+): { bytesIn: number; bytesOut: number } {
+  const reset =
+    prev.counterId !== t.counterId ||
+    t.bytesIn < prev.counterIn ||
+    t.bytesOut < prev.counterOut;
+  return {
+    bytesIn: reset ? t.bytesIn : t.bytesIn - prev.counterIn,
+    bytesOut: reset ? t.bytesOut : t.bytesOut - prev.counterOut,
+  };
 }
 
 async function recordServerUsage(
@@ -146,18 +174,7 @@ async function recordServerUsage(
       );
     // A counter never read before is a baseline: after a Deplo move it already holds months already billed.
     if (t && prev?.counterId) {
-      const bytesIn = delta(
-        prev.counterId,
-        prev.counterIn,
-        t.counterId,
-        t.bytesIn,
-      );
-      const bytesOut = delta(
-        prev.counterId,
-        prev.counterOut,
-        t.counterId,
-        t.bytesOut,
-      );
+      const { bytesIn, bytesOut } = added(prev, t);
       if (bytesIn || bytesOut)
         await tx
           .insert(teamTraffic)
@@ -193,6 +210,116 @@ async function recordServerUsage(
   });
 }
 
+/** Each App's and database's part, beside the team's own total and never in its way. */
+async function recordWorkloadUsage(
+  teamId: string,
+  serverId: string,
+  here: { id: string; teamId: string }[],
+  prev: Readings,
+  disk: Map<string, number> | undefined,
+  traffic: TeamUsage["workloadTraffic"],
+  now: Date,
+): Promise<void> {
+  const mine = new Set(
+    here.filter((w) => w.teamId === teamId).map((w) => w.id),
+  );
+  const read = new Map(
+    traffic.flatMap((w) => (w.traffic ? [[w.id, w.traffic] as const] : [])),
+  );
+  const left = [...prev.values()].filter(
+    (r) => r.teamId === teamId && !mine.has(r.workloadId),
+  );
+  const month = trafficMonth(now);
+  const rows: (typeof workloadServerUsage.$inferInsert)[] = [];
+  const months: (typeof workloadTraffic.$inferInsert)[] = [];
+  for (const workloadId of new Set([
+    ...mine,
+    ...left.map((r) => r.workloadId),
+  ])) {
+    const was = prev.get(workloadId);
+    const t = read.get(workloadId);
+    const measured = mine.has(workloadId) ? disk?.get(workloadId) : undefined;
+    if (
+      measured === undefined &&
+      !t &&
+      (mine.has(workloadId) || was?.diskBytes == null)
+    )
+      continue;
+    rows.push({
+      workloadId,
+      serverId,
+      teamId,
+      diskBytes: mine.has(workloadId)
+        ? (measured ?? was?.diskBytes ?? null)
+        : null,
+      counterId: t?.counterId ?? was?.counterId,
+      counterIn: t?.bytesIn ?? was?.counterIn,
+      counterOut: t?.bytesOut ?? was?.counterOut,
+      sampledAt: now.toISOString(),
+    });
+    // A first reading is a baseline, as the team's: its row of 0 says the month is measured.
+    if (t)
+      months.push({
+        teamId,
+        workloadId,
+        month,
+        ...(was?.counterId ? added(was, t) : { bytesIn: 0, bytesOut: 0 }),
+      });
+  }
+  if (!rows.length) return;
+  await getDb().transaction(async (tx) => {
+    if (months.length)
+      await tx
+        .insert(workloadTraffic)
+        .values(months)
+        .onConflictDoUpdate({
+          target: [
+            workloadTraffic.teamId,
+            workloadTraffic.workloadId,
+            workloadTraffic.month,
+          ],
+          set: {
+            bytesIn: sql`${workloadTraffic.bytesIn} + excluded.bytes_in`,
+            bytesOut: sql`${workloadTraffic.bytesOut} + excluded.bytes_out`,
+          },
+        });
+    await tx
+      .insert(workloadServerUsage)
+      .values(rows)
+      .onConflictDoUpdate({
+        target: [workloadServerUsage.workloadId, workloadServerUsage.serverId],
+        set: {
+          teamId: sql`excluded.team_id`,
+          diskBytes: sql`excluded.disk_bytes`,
+          counterId: sql`excluded.counter_id`,
+          counterIn: sql`excluded.counter_in`,
+          counterOut: sql`excluded.counter_out`,
+          sampledAt: sql`excluded.sampled_at`,
+        },
+      });
+  });
+}
+
+/** A workload deleted, or given to another team, has no last reading: there it starts from a baseline. */
+async function forgetGoneWorkloads(): Promise<void> {
+  const db = getDb();
+  const notIn = (t: typeof appsTable | typeof databasesTable) =>
+    notExists(
+      db
+        .select({ id: t.id })
+        .from(t)
+        .where(
+          and(
+            eq(t.id, workloadServerUsage.workloadId),
+            eq(t.teamId, workloadServerUsage.teamId),
+          ),
+        ),
+    );
+  await db
+    .delete(workloadServerUsage)
+    .where(and(notIn(appsTable), notIn(databasesTable)));
+}
+
 async function sampleServer(
   serverId: string,
   teamIds: string[],
@@ -207,21 +334,48 @@ async function sampleServer(
       return undefined;
     };
     const disk = capabilities.includes(VOLUME_USAGE_CAPABILITY)
-      ? await diskByTeam(conn, workloads, teamIds).catch(warn("disk"))
+      ? await diskByWorkload(conn, workloads).catch(warn("disk"))
       : undefined;
+    const here = [...workloads.apps, ...workloads.dbs];
+    const prev = await lastReadings(serverId, teamIds);
+    const perWorkload = capabilities.includes(
+      QUOTA_BANDWIDTH_WORKLOADS_CAPABILITY,
+    );
+    const counted = perWorkload
+      ? [
+          ...here,
+          ...[...prev.values()].map((r) => ({ ...r, id: r.workloadId })),
+        ]
+      : [];
     const traffic = capabilities.includes(QUOTA_BANDWIDTH_CAPABILITY)
-      ? await trafficByTeam(conn, serverId, workloads, teamIds).catch(
+      ? await trafficByTeam(conn, serverId, workloads, teamIds, counted).catch(
           warn("traffic"),
         )
       : undefined;
-    for (const teamId of teamIds)
+    for (const teamId of teamIds) {
+      const usage = traffic?.get(teamId);
+      const teamDisk =
+        disk &&
+        here
+          .filter((w) => w.teamId === teamId)
+          .reduce((sum, w) => sum + (disk.get(w.id) ?? 0), 0);
       await recordServerUsage(
         teamId,
         serverId,
-        disk?.get(teamId),
-        traffic?.get(teamId),
+        teamDisk,
+        usage?.traffic,
         now,
       ).catch(warn(`usage of ${teamId}`));
+      await recordWorkloadUsage(
+        teamId,
+        serverId,
+        here,
+        prev,
+        disk,
+        perWorkload ? (usage?.workloadTraffic ?? []) : [],
+        now,
+      ).catch(warn(`usage of each App of ${teamId}`));
+    }
   } finally {
     conn.close();
   }
@@ -265,7 +419,8 @@ async function diskUsed(teamId: string): Promise<number> {
   return Number(row.bytes);
 }
 
-async function backupUsed(teamId: string): Promise<number> {
+/** Bytes of the backups the team keeps now. */
+export async function backupUsed(teamId: string): Promise<number> {
   const [row] = await getDb()
     .select({
       bytes: sql<number>`coalesce(sum(${backupRunsTable.sizeBytes}), 0)::float8`,
@@ -311,6 +466,7 @@ export async function sampleTeamUsage(now = new Date()): Promise<void> {
   const quotas = await db.select().from(teamQuotas);
   if (!quotas.length) return;
   const ids = quotas.map((q) => q.teamId);
+  await forgetGoneWorkloads();
   const workloads = await workloadsOf(ids);
   // A server the team left is read once more, so its disk there drops to what is left.
   const sampled = await db

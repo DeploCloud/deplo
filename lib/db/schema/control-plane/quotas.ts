@@ -67,6 +67,45 @@ export const teamWorkloadUsage = pgTable(
   (t) => [index("team_workload_usage_team_idx").on(t.teamId)],
 );
 
+// The last reading of an App or database on one server, kept for one it left: its counter there still counts on.
+export const workloadServerUsage = pgTable(
+  "workload_server_usage",
+  {
+    workloadId: text("workload_id").notNull(),
+    serverId: text("server_id")
+      .notNull()
+      .references(() => servers.id, { onDelete: "cascade" }),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    // NULL = not measured, or no longer on this server.
+    diskBytes: bigint("disk_bytes", { mode: "number" }),
+    counterId: text("counter_id").notNull().default(""),
+    counterIn: bigint("counter_in", { mode: "number" }).notNull().default(0),
+    counterOut: bigint("counter_out", { mode: "number" }).notNull().default(0),
+    sampledAt: isoTimestamptz("sampled_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workloadId, t.serverId] }),
+    index("workload_server_usage_team_idx").on(t.teamId),
+  ],
+);
+
+// One App's or database's part of `team_traffic`. No row = that month was not measured.
+export const workloadTraffic = pgTable(
+  "workload_traffic",
+  {
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    workloadId: text("workload_id").notNull(),
+    month: text("month").notNull(),
+    bytesIn: bigint("bytes_in", { mode: "number" }).notNull().default(0),
+    bytesOut: bigint("bytes_out", { mode: "number" }).notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.teamId, t.workloadId, t.month] })],
+);
+
 // Bytes a team's Apps sent and received in a month (UTC, "2026-12").
 export const teamTraffic = pgTable(
   "team_traffic",

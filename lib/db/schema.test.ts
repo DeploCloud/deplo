@@ -45,6 +45,8 @@ const CONTROL_PLANE = [
   "team_traffic",
   "team_server_usage",
   "team_workload_usage",
+  "workload_server_usage",
+  "workload_traffic",
   "server_ip_addresses",
   "ip_assignments",
   "ip_ports_left",

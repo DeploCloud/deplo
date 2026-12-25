@@ -164,6 +164,17 @@ export interface TeamUsage {
   /** Unset without ApplyTeamBandwidth. */
   traffic?: TeamTraffic | undefined;
   sampledAtUnixMs: number;
+  /** Each App and database the bandwidth rule names (`quota.bandwidth.workloads`). */
+  workloadTraffic: WorkloadTraffic[];
+}
+
+/**
+ * The part of the team's traffic that is one App's or database's; a container whose address is not known yet is
+ * in the team's alone.
+ */
+export interface WorkloadTraffic {
+  id: string;
+  traffic?: TeamTraffic | undefined;
 }
 
 /** One child slice of the team: an App, a database, or "build". */
@@ -188,6 +199,8 @@ export interface ApplyTeamBandwidthRequest {
   bandwidthMbit: number;
   /** Every network of the team on this server: deplo-env-*, deplo-team-*, deplo-preview-*. */
   networks: string[];
+  /** Apps (prj_) and databases (db_) of the team counted one by one too, whole: one left out loses its counters. */
+  workloads: string[];
 }
 
 export interface ApplyTeamBandwidthResponse {
@@ -828,6 +841,7 @@ function createBaseTeamUsage(): TeamUsage {
     workloads: [],
     traffic: undefined,
     sampledAtUnixMs: 0,
+    workloadTraffic: [],
   };
 }
 
@@ -865,6 +879,9 @@ export const TeamUsage: MessageFns<TeamUsage> = {
     }
     if (message.sampledAtUnixMs !== 0) {
       writer.uint32(88).int64(message.sampledAtUnixMs);
+    }
+    for (const v of message.workloadTraffic) {
+      WorkloadTraffic.encode(v!, writer.uint32(98).fork()).join();
     }
     return writer;
   },
@@ -970,6 +987,14 @@ export const TeamUsage: MessageFns<TeamUsage> = {
             message.sampledAtUnixMs = longToNumber(reader.int64());
             continue;
           }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message.workloadTraffic.push(WorkloadTraffic.decode(reader, reader.uint32()));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1021,6 +1046,11 @@ export const TeamUsage: MessageFns<TeamUsage> = {
         : isSet(object.sampled_at_unix_ms)
         ? globalThis.Number(object.sampled_at_unix_ms)
         : 0,
+      workloadTraffic: globalThis.Array.isArray(object?.workloadTraffic)
+        ? object.workloadTraffic.map((e: any) => WorkloadTraffic.fromJSON(e))
+        : globalThis.Array.isArray(object?.workload_traffic)
+        ? object.workload_traffic.map((e: any) => WorkloadTraffic.fromJSON(e))
+        : [],
     };
   },
 
@@ -1059,6 +1089,9 @@ export const TeamUsage: MessageFns<TeamUsage> = {
     if (message.sampledAtUnixMs !== 0) {
       obj.sampledAtUnixMs = Math.round(message.sampledAtUnixMs);
     }
+    if (message.workloadTraffic?.length) {
+      obj.workloadTraffic = message.workloadTraffic.map((e) => WorkloadTraffic.toJSON(e));
+    }
     return obj;
   },
 
@@ -1080,6 +1113,94 @@ export const TeamUsage: MessageFns<TeamUsage> = {
       ? TeamTraffic.fromPartial(object.traffic)
       : undefined;
     message.sampledAtUnixMs = object.sampledAtUnixMs ?? 0;
+    message.workloadTraffic = object.workloadTraffic?.map((e) => WorkloadTraffic.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseWorkloadTraffic(): WorkloadTraffic {
+  return { id: "", traffic: undefined };
+}
+
+export const WorkloadTraffic: MessageFns<WorkloadTraffic> = {
+  encode(message: WorkloadTraffic, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.traffic !== undefined) {
+      TeamTraffic.encode(message.traffic, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): WorkloadTraffic {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseWorkloadTraffic();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.id = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.traffic = TeamTraffic.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): WorkloadTraffic {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      traffic: isSet(object.traffic) ? TeamTraffic.fromJSON(object.traffic) : undefined,
+    };
+  },
+
+  toJSON(message: WorkloadTraffic): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.traffic !== undefined) {
+      obj.traffic = TeamTraffic.toJSON(message.traffic);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<WorkloadTraffic>, I>>(base?: I): WorkloadTraffic {
+    return WorkloadTraffic.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<WorkloadTraffic>, I>>(object: I): WorkloadTraffic {
+    const message = createBaseWorkloadTraffic();
+    message.id = object.id ?? "";
+    message.traffic = (object.traffic !== undefined && object.traffic !== null)
+      ? TeamTraffic.fromPartial(object.traffic)
+      : undefined;
     return message;
   },
 };
@@ -1327,7 +1448,7 @@ export const TeamTraffic: MessageFns<TeamTraffic> = {
 };
 
 function createBaseApplyTeamBandwidthRequest(): ApplyTeamBandwidthRequest {
-  return { teamId: "", bandwidthMbit: 0, networks: [] };
+  return { teamId: "", bandwidthMbit: 0, networks: [], workloads: [] };
 }
 
 export const ApplyTeamBandwidthRequest: MessageFns<ApplyTeamBandwidthRequest> = {
@@ -1340,6 +1461,9 @@ export const ApplyTeamBandwidthRequest: MessageFns<ApplyTeamBandwidthRequest> = 
     }
     for (const v of message.networks) {
       writer.uint32(26).string(v!);
+    }
+    for (const v of message.workloads) {
+      writer.uint32(34).string(v!);
     }
     return writer;
   },
@@ -1381,6 +1505,14 @@ export const ApplyTeamBandwidthRequest: MessageFns<ApplyTeamBandwidthRequest> = 
             message.networks.push(reader.string());
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.workloads.push(reader.string());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1406,6 +1538,9 @@ export const ApplyTeamBandwidthRequest: MessageFns<ApplyTeamBandwidthRequest> = 
         ? globalThis.Number(object.bandwidth_mbit)
         : 0,
       networks: globalThis.Array.isArray(object?.networks) ? object.networks.map((e: any) => globalThis.String(e)) : [],
+      workloads: globalThis.Array.isArray(object?.workloads)
+        ? object.workloads.map((e: any) => globalThis.String(e))
+        : [],
     };
   },
 
@@ -1420,6 +1555,9 @@ export const ApplyTeamBandwidthRequest: MessageFns<ApplyTeamBandwidthRequest> = 
     if (message.networks?.length) {
       obj.networks = message.networks;
     }
+    if (message.workloads?.length) {
+      obj.workloads = message.workloads;
+    }
     return obj;
   },
 
@@ -1431,6 +1569,7 @@ export const ApplyTeamBandwidthRequest: MessageFns<ApplyTeamBandwidthRequest> = 
     message.teamId = object.teamId ?? "";
     message.bandwidthMbit = object.bandwidthMbit ?? 0;
     message.networks = object.networks?.map((e) => e) || [];
+    message.workloads = object.workloads?.map((e) => e) || [];
     return message;
   },
 };

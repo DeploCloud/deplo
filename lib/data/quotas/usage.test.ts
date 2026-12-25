@@ -11,7 +11,10 @@ import {
   teamServerUsage,
   teamTraffic,
   teamWorkloadUsage,
+  workloadServerUsage,
+  workloadTraffic,
 } from "../../db/schema/control-plane/quotas";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { VOLUME_USAGE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
@@ -46,6 +49,7 @@ import {
 } from "../backup-test-helpers";
 import { dbVolumeHostName } from "../databases/stack";
 import { sampleTeamUsage } from "./usage";
+import { readTeamUsage, readWorkloadUsage } from "./resources";
 
 const GIB = 1024 ** 3;
 const T0 = new Date("2026-12-31T23:50:00Z");
@@ -58,31 +62,48 @@ let pg: PGlite;
 let capture: FetchCapture;
 let capabilities: string[] = [];
 let sizes: Record<string, number> = {};
+let diskFails = false;
 let traffic = { bytesIn: 0, bytesOut: 0, counterId: "c1" };
 let trafficB = { bytesIn: 0, bytesOut: 0, counterId: "b1" };
-let bandwidth: { bandwidthMbit: number; networks: string[] }[] = [];
+let bandwidth: {
+  bandwidthMbit: number;
+  networks: string[];
+  workloads: string[];
+}[] = [];
+type Counter = { bytesIn: number; bytesOut: number; counterId: string };
+/** What each server's agent has counted, by App or database. */
+let perApp: Record<string, Record<string, Counter>> = {};
+let offline: string[] = [];
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
-  __setAgentConnectorForTest(
-    async () =>
-      ({
-        hello: async () => ({ capabilities }),
-        applyTeamBandwidth: async (req: (typeof bandwidth)[number]) => {
-          bandwidth.push(req);
-          return { missingNetworks: [] };
-        },
-        teamUsage: async (teamIds: string[]) =>
-          teamIds.map((teamId) => ({
-            teamId,
-            traffic: teamId === TEAM_B ? trafficB : traffic,
-          })),
-        volumeUsage: async (names: string[]) =>
-          new Map(names.map((n) => [n, sizes[n] ?? 0])),
-        close() {},
-      }) as unknown as AgentConnection,
-  );
+  __setAgentConnectorForTest(async (serverId: string) => {
+    if (offline.includes(serverId)) throw new Error("offline");
+    const asked = new Map<string, string[]>();
+    return {
+      hello: async () => ({ capabilities }),
+      applyTeamBandwidth: async (req: (typeof bandwidth)[number]) => {
+        bandwidth.push(req);
+        asked.set((req as unknown as { teamId: string }).teamId, req.workloads);
+        return { missingNetworks: [] };
+      },
+      teamUsage: async (teamIds: string[]) =>
+        teamIds.map((teamId) => ({
+          teamId,
+          traffic: teamId === TEAM_B ? trafficB : traffic,
+          workloadTraffic: (asked.get(teamId) ?? []).flatMap((id) => {
+            const c = perApp[serverId]?.[id];
+            return c ? [{ id, traffic: c }] : [];
+          }),
+        })),
+      volumeUsage: async (names: string[]) => {
+        if (diskFails) throw new Error("disk");
+        return new Map(names.map((n) => [n, sizes[n] ?? 0]));
+      },
+      close() {},
+    } as unknown as AgentConnection;
+  });
 });
 after(async () => {
   __setAgentConnectorForTest();
@@ -101,10 +122,13 @@ beforeEach(async () => {
   traffic = { bytesIn: 0, bytesOut: 0, counterId: "c1" };
   trafficB = { bytesIn: 0, bytesOut: 0, counterId: "b1" };
   bandwidth = [];
+  perApp = {};
+  offline = [];
+  diskFails = false;
   clearContainerHistory();
   await pg.exec(`${TRUNCATE_BACKUPS}
     ${TRUNCATE_PROJECT_GRAPH}
-    truncate table team_quotas, team_server_usage, team_workload_usage, team_traffic, notification_alerts, notification_channels restart identity cascade;
+    truncate table team_quotas, team_server_usage, team_workload_usage, team_traffic, workload_server_usage, workload_traffic, notification_alerts, notification_channels restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
   await seedIdentity(db);
   await seedServer(db);
@@ -346,4 +370,246 @@ test("one team that cannot be recorded does not stop the others", async () => {
     .from(teamQuotas)
     .where(eq(teamQuotas.teamId, TEAM_B));
   assert.equal(b.diskWarned, true);
+});
+
+const PER_APP = [
+  VOLUME_USAGE_CAPABILITY,
+  "quota.bandwidth",
+  "quota.bandwidth.workloads",
+];
+const at = (bytesIn: number, bytesOut: number, counterId = "a1"): Counter => ({
+  bytesIn,
+  bytesOut,
+  counterId,
+});
+const usageOf = (
+  id: string,
+  now: Date,
+  month: "current" | "previous" = "current",
+) => readWorkloadUsage(TEAM_A, id, month, now);
+const trafficOf = async (id: string, now: Date) => {
+  const u = await usageOf(id, now);
+  return [u.trafficInBytes, u.trafficOutBytes];
+};
+
+test("two workloads on one network: each has its own disk and traffic", async () => {
+  capabilities = PER_APP;
+  await quota({ diskGb: 100 });
+  sizes = { [APP_VOLUME]: 2 * GIB, [DB_VOLUME]: 3 * GIB };
+  perApp = { srv_1: { prj_web: at(0, 0), db_pg: at(0, 0, "d1") } };
+  await sampleTeamUsage(T0);
+  assert.deepEqual(bandwidth[0]!.workloads, ["db_pg", "prj_web"]);
+  assert.deepEqual(bandwidth[0]!.networks, [`deplo-team-${TEAM_A}`]);
+  traffic = { bytesIn: 100, bytesOut: 200, counterId: "c1" };
+  perApp = { srv_1: { prj_web: at(90, 150), db_pg: at(10, 50, "d1") } };
+  await sampleTeamUsage(later(5));
+  const web = await usageOf("prj_web", later(5));
+  assert.deepEqual(web, {
+    cpuMillis: null,
+    memoryBytes: null,
+    diskBytes: 2 * GIB,
+    trafficInBytes: 90,
+    trafficOutBytes: 150,
+    sampledAt: later(5).toISOString(),
+  });
+  assert.equal((await usageOf("db_pg", later(5))).diskBytes, 3 * GIB);
+  assert.deepEqual(await trafficOf("db_pg", later(5)), [10, 50]);
+  // The team's own number is still its own counter.
+  assert.deepEqual(await months(), [["2026-12", 100, 200]]);
+  // In January the traffic of December stays, the rest is not kept.
+  perApp.srv_1!.prj_web = at(95, 150);
+  await sampleTeamUsage(later(15));
+  assert.deepEqual(await trafficOf("prj_web", later(15)), [5, 0]);
+  assert.deepEqual(await usageOf("prj_web", later(15), "previous"), {
+    cpuMillis: null,
+    memoryBytes: null,
+    diskBytes: null,
+    trafficInBytes: 90,
+    trafficOutBytes: 150,
+    sampledAt: null,
+  });
+});
+
+test("an older agent: each App's traffic is not measured, the team's is", async () => {
+  await quota({ diskGb: 100 });
+  sizes = { [APP_VOLUME]: GIB };
+  perApp = { srv_1: { prj_web: at(5, 5) } };
+  await sampleTeamUsage(T0);
+  traffic = { bytesIn: 100, bytesOut: 200, counterId: "c1" };
+  await sampleTeamUsage(later(5));
+  for (const b of bandwidth) assert.deepEqual(b.workloads, []);
+  assert.deepEqual(await months(), [["2026-12", 100, 200]]);
+  assert.deepEqual(await trafficOf("prj_web", later(5)), [null, null]);
+  assert.equal((await usageOf("prj_web", later(5))).diskBytes, GIB);
+  // The agent is updated: what its first counter already holds was the team's before.
+  capabilities = PER_APP;
+  traffic = { bytesIn: 130, bytesOut: 200, counterId: "c1" };
+  await sampleTeamUsage(later(6));
+  assert.deepEqual(await months(), [["2026-12", 130, 200]]);
+  assert.deepEqual(await trafficOf("prj_web", later(6)), [0, 0]);
+});
+
+test("a counter that restarts adds what it holds, with the same id too", async () => {
+  capabilities = PER_APP;
+  await quota({ diskGb: 100 });
+  const sample = async (min: number, team: Counter, app: Counter) => {
+    traffic = team;
+    perApp = { srv_1: { prj_web: app } };
+    await sampleTeamUsage(later(min));
+  };
+  await sample(0, at(1000, 0, "c1"), at(1000, 0));
+  await sample(1, at(1100, 0, "c1"), at(1100, 0));
+  await sample(2, at(30, 0, "c2"), at(30, 0, "a2"));
+  assert.deepEqual(await months(), [["2026-12", 130, 0]]);
+  assert.deepEqual(await trafficOf("prj_web", later(2)), [130, 0]);
+  // Something emptied the firewall: the counters come back with the numbers they had.
+  await sample(3, at(7, 0, "c2"), at(7, 0, "a2"));
+  assert.deepEqual(await months(), [["2026-12", 137, 0]]);
+  assert.deepEqual(await trafficOf("prj_web", later(3)), [137, 0]);
+});
+
+test("an App that moves keeps its month, and both servers' bytes count once", async () => {
+  capabilities = PER_APP;
+  await seedServer(db, "srv_2");
+  await quota({ diskGb: 100 });
+  sizes = { [APP_VOLUME]: GIB };
+  perApp = { srv_1: { prj_web: at(0, 0) } };
+  await sampleTeamUsage(T0);
+  perApp = { srv_1: { prj_web: at(100, 0) } };
+  await sampleTeamUsage(later(1));
+  await db
+    .update(appsTable)
+    .set({ serverId: "srv_2" })
+    .where(eq(appsTable.id, "prj_web"));
+  // Moved, and not read there yet.
+  assert.equal((await usageOf("prj_web", later(1))).diskBytes, null);
+  // The old server's last bytes; the new one's counter was there before, with bytes of an earlier stay.
+  perApp = {
+    srv_1: { prj_web: at(110, 0) },
+    srv_2: { prj_web: at(5000, 0, "z1") },
+  };
+  await sampleTeamUsage(later(2));
+  assert.deepEqual(await trafficOf("prj_web", later(2)), [110, 0]);
+  assert.equal((await usageOf("prj_web", later(2))).diskBytes, GIB);
+  perApp.srv_2!.prj_web = at(5003, 0, "z1");
+  await sampleTeamUsage(later(3));
+  assert.deepEqual(await trafficOf("prj_web", later(3)), [113, 0]);
+  const rows = await db
+    .select()
+    .from(workloadServerUsage)
+    .where(eq(workloadServerUsage.workloadId, "prj_web"))
+    .orderBy(workloadServerUsage.serverId);
+  assert.deepEqual(
+    rows.map((r) => [r.serverId, r.diskBytes]),
+    [
+      ["srv_1", null],
+      ["srv_2", GIB],
+    ],
+  );
+});
+
+test("a server that is off adds nothing, and its bytes once it is back", async () => {
+  capabilities = PER_APP;
+  await quota({ diskGb: 100 });
+  sizes = { [APP_VOLUME]: GIB };
+  perApp = { srv_1: { prj_web: at(10, 10) } };
+  await sampleTeamUsage(T0);
+  offline = ["srv_1"];
+  await sampleTeamUsage(later(1));
+  assert.deepEqual(await trafficOf("prj_web", later(1)), [0, 0]);
+  offline = [];
+  perApp = { srv_1: { prj_web: at(25, 10) } };
+  diskFails = true;
+  sizes = {};
+  await sampleTeamUsage(later(2));
+  assert.deepEqual(await trafficOf("prj_web", later(2)), [15, 0]);
+  // A disk that could not be read keeps its last value.
+  assert.equal((await usageOf("prj_web", later(2))).diskBytes, GIB);
+});
+
+test("after a Deplo move the month goes on from a baseline", async () => {
+  capabilities = PER_APP;
+  await quota({ diskGb: 100 });
+  // The month is copied, the last counters are not.
+  await db.insert(workloadTraffic).values({
+    teamId: TEAM_A,
+    workloadId: "prj_web",
+    month: "2026-12",
+    bytesIn: 7,
+    bytesOut: 9,
+  });
+  perApp = { srv_1: { prj_web: at(9e9, 9e9) } };
+  await sampleTeamUsage(T0);
+  assert.deepEqual(await trafficOf("prj_web", T0), [7, 9]);
+  perApp = { srv_1: { prj_web: at(9e9 + 1, 9e9 + 2) } };
+  await sampleTeamUsage(later(1));
+  assert.deepEqual(await trafficOf("prj_web", later(1)), [8, 11]);
+});
+
+test("a deleted App is no longer asked for, and one that changes team starts from a baseline", async () => {
+  capabilities = PER_APP;
+  await quota({ diskGb: 100 });
+  await seedTeamB(100);
+  perApp = {
+    srv_1: { prj_web: at(0, 0), db_pg: at(0, 0, "d1"), prj_b: at(0, 0, "b") },
+  };
+  await sampleTeamUsage(T0);
+  perApp.srv_1!.prj_web = at(40, 0);
+  await sampleTeamUsage(later(1));
+  await db
+    .update(appsTable)
+    .set({ teamId: TEAM_B })
+    .where(eq(appsTable.id, "prj_web"));
+  await db.delete(appsTable).where(eq(appsTable.id, "prj_b"));
+  bandwidth = [];
+  perApp.srv_1!.prj_web = at(100, 0);
+  await sampleTeamUsage(later(2));
+  assert.deepEqual(
+    new Set(bandwidth.map((b) => b.workloads.join())),
+    new Set(["db_pg", "prj_web"]),
+  );
+  perApp.srv_1!.prj_web = at(101, 0);
+  await sampleTeamUsage(later(3));
+  const rows = await db
+    .select()
+    .from(workloadTraffic)
+    .where(eq(workloadTraffic.workloadId, "prj_web"))
+    .orderBy(workloadTraffic.teamId);
+  assert.deepEqual(
+    rows.map((r) => [r.teamId, r.bytesIn]),
+    [
+      [TEAM_A, 40],
+      [TEAM_B, 1],
+    ],
+  );
+  await assert.rejects(usageOf("prj_web", later(3)), { key: "apps.notFound" });
+  await assert.rejects(usageOf("prj_b", later(3)), { key: "apps.notFound" });
+});
+
+test("an App nothing measured says null, never 0", async () => {
+  await quota({ diskGb: 100 });
+  const none = {
+    cpuMillis: null,
+    memoryBytes: null,
+    diskBytes: null,
+    trafficInBytes: null,
+    trafficOutBytes: null,
+    sampledAt: null,
+  };
+  assert.deepEqual(await usageOf("prj_web", T0), none);
+  assert.deepEqual(await usageOf("prj_web", T0, "previous"), none);
+});
+
+test("readTeamUsage says what the kept backups weigh", async () => {
+  await quota({ backupGb: 10 });
+  await seedDestination(db, { id: "dst_1" });
+  await seedRun(db, {
+    id: "run_1",
+    destinationId: "dst_1",
+    databaseId: "db_pg",
+    sizeBytes: 5,
+    status: "success",
+  });
+  assert.equal((await readTeamUsage(TEAM_A, "current", T0)).backupBytes, 5);
+  assert.equal((await readTeamUsage(TEAM_A, "previous", T0)).backupBytes, null);
 });
