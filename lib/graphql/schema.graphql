@@ -3269,6 +3269,14 @@ An address outside services call to reach the extension. Whoever has it can.
 type ExtensionWebhook {
   id: String
   label: String
+
+  """
+  The address holds no secret: anyone can call it, and the extension checks who does.
+  """
+  public: Boolean
+
+  """The caller waits for the extension's own answer instead of a 202."""
+  sync: Boolean
   url: String
 }
 

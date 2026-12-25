@@ -738,7 +738,9 @@
       "webhookInfo": "Collez-la dans le service qui l'appelle. Toute personne ayant cette adresse le peut.",
       "webhookCopy": "Copier l'adresse",
       "webhookShow": "Afficher l'adresse",
-      "webhookHide": "Masquer l'adresse"
-    }
+      "webhookHide": "Masquer l'adresse",
+      "webhookPublic": "Tout le monde peut l'appeler : l'extension vérifie la clé."
+    },
+    "webhookSync": "Répond à l'appelant"
   }
 }

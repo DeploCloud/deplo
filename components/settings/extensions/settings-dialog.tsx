@@ -3,7 +3,9 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
+import { Badge } from "@/components/ui/badge";
 import { InfoTip } from "@/components/ui/info-tip";
+import { CopyButton } from "@/components/shared/copy-button";
 import { RevealChip } from "@/components/shared/reveal-chip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useLastShown } from "@/components/shared/use-last-shown";
@@ -18,26 +20,46 @@ import {
   type SettingsDraft,
 } from "./settings-fields";
 
-/** The secret address of one webhook, to paste in the service that calls it. */
-function WebhookAddress({ label, url }: { label: string; url: string }) {
+/** The address of one webhook, to paste in the service that calls it; hidden while it is the secret. */
+function WebhookAddress({
+  webhook: { label, url, sync, public: isPublic },
+}: {
+  webhook: InstalledExtension["webhooks"][number];
+}) {
   const t = useTranslations("platform.extensions.settings");
+  const te = useTranslations("platform.extensions");
   const [revealed, setRevealed] = React.useState(false);
   return (
     <div className="space-y-2">
       <p className="flex items-center gap-1.5 text-sm font-medium">
         {label}
-        <InfoTip content={t("webhookInfo")} />
+        {!isPublic && <InfoTip content={t("webhookInfo")} />}
+        {sync && <Badge variant="secondary">{te("webhookSync")}</Badge>}
       </p>
-      <RevealChip
-        placeholder={url.replace(/[^/]+$/, "••••••••••••")}
-        placeholderClassName="text-muted-foreground/70"
-        value={url}
-        revealed={revealed}
-        onToggle={() => setRevealed((r) => !r)}
-        onCopy={async () => url}
-        copyLabel={t("webhookCopy")}
-        labels={{ reveal: t("webhookShow"), hide: t("webhookHide") }}
-      />
+      {isPublic ? (
+        <>
+          <div className="flex items-center gap-2">
+            <code className="min-w-0 flex-1 font-mono text-xs break-all text-muted-foreground">
+              {url}
+            </code>
+            <CopyButton value={url} />
+          </div>
+          <p className="text-xs text-balance text-muted-foreground">
+            {t("webhookPublic")}
+          </p>
+        </>
+      ) : (
+        <RevealChip
+          placeholder={url.replace(/[^/]+$/, "••••••••••••")}
+          placeholderClassName="text-muted-foreground/70"
+          value={url}
+          revealed={revealed}
+          onToggle={() => setRevealed((r) => !r)}
+          onCopy={async () => url}
+          copyLabel={t("webhookCopy")}
+          labels={{ reveal: t("webhookShow"), hide: t("webhookHide") }}
+        />
+      )}
     </div>
   );
 }
@@ -96,7 +118,7 @@ export function ExtensionSettingsDialog({
               onChange={setDraft}
             />
             {shown.webhooks.map((w) => (
-              <WebhookAddress key={w.id} label={w.label} url={w.url} />
+              <WebhookAddress key={w.id} webhook={w} />
             ))}
           </div>
         )

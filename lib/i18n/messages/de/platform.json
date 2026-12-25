@@ -738,7 +738,9 @@
       "webhookInfo": "Füge sie in den Dienst ein, der sie aufruft. Jeder mit dieser Adresse kann das.",
       "webhookCopy": "Adresse kopieren",
       "webhookShow": "Adresse anzeigen",
-      "webhookHide": "Adresse verbergen"
-    }
+      "webhookHide": "Adresse verbergen",
+      "webhookPublic": "Jeder kann sie aufrufen: Die Erweiterung prüft den Schlüssel."
+    },
+    "webhookSync": "Antwortet dem Aufrufer"
   }
 }

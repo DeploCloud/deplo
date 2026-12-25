@@ -7,6 +7,7 @@ import { Users, Webhook } from "lucide-react";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { useLastShown } from "@/components/shared/use-last-shown";
+import { Badge } from "@/components/ui/badge";
 import type {
   StagedPackage,
   StagedUserPermission,
@@ -87,6 +88,7 @@ export function InstallDetails({
   draft?: SettingsDraft;
   onDraft?: (draft: SettingsDraft) => void;
 }) {
+  const te = useTranslations("platform.extensions");
   const ti = useTranslations("platform.extensions.install");
   const [details, setDetails] = React.useState(false);
   const can = staged.permissions.filter((p) => !isDestination(p));
@@ -152,6 +154,11 @@ export function InstallDetails({
                 detail={w.id}
               >
                 {w.label}
+                {w.sync && (
+                  <Badge variant="secondary" className="ms-2 align-middle">
+                    {te("webhookSync")}
+                  </Badge>
+                )}
               </PlainRow>
             ))}
           </PlainList>

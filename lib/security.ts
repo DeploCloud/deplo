@@ -1,8 +1,9 @@
 import "server-only";
 
-import { sql } from "drizzle-orm";
+import { and, eq, gt, gte, sql } from "drizzle-orm";
 
 import { getDb } from "./db/client";
+import { rateLimits } from "./db/schema/control-plane/instance";
 import { sha256Hex } from "./crypto";
 import { userError, type UserError } from "./i18n/user-error";
 
@@ -66,6 +67,30 @@ export async function rateLimit(
   } catch {
     // Fails open: a limiter that locks everyone out on a database blip is worse than one that stops counting.
     return { ok: true, remaining: opts.limit - 1, retryAfterSec: 0 };
+  }
+}
+
+/** Seconds until `rateLimit` lets this key through again, counting nothing; 0 while it still does. */
+export async function rateLimitSpent(
+  rawKey: string,
+  limit: number,
+): Promise<number> {
+  try {
+    const [row] = await getDb()
+      .select({
+        left: sql<number>`greatest(1, ceil(extract(epoch from (${rateLimits.resetAt} - now()))))::int`,
+      })
+      .from(rateLimits)
+      .where(
+        and(
+          eq(rateLimits.key, storedKey(rawKey)),
+          gte(rateLimits.count, limit),
+          gt(rateLimits.resetAt, sql`now()`),
+        ),
+      );
+    return row?.left ?? 0;
+  } catch {
+    return 0;
   }
 }
 

@@ -44,7 +44,7 @@ import {
   type StagedUserPermission,
 } from "../extensions/manifest-diff";
 import type { Signer } from "../extensions/signing-keys";
-import { webhookPath } from "../extensions/webhooks";
+import { publicWebhookPath, webhookPath } from "../extensions/webhooks";
 import { getDb } from "../db/client";
 import { activityText } from "../i18n/activity-text";
 import { currentLocale } from "../i18n/request-locale";
@@ -104,7 +104,7 @@ export interface StagedPackage extends ExtensionSummary {
   // What the install asks to fill in; one kept from an earlier install says so.
   settings: ExtensionSetting[];
   // The addresses it opens to the outside, one per webhook.
-  webhooks: { id: string; label: string }[];
+  webhooks: { id: string; label: string; sync: boolean }[];
   // Set when its slug is installed in a lower version: the upload is an update.
   update: StagedUpdate | null;
 }
@@ -132,7 +132,17 @@ export interface InstalledExtension extends ExtensionSummary {
   dataBytes: number | null;
   settings: ExtensionSetting[];
   // Whoever has the address can call it: only an instance admin reads it.
-  webhooks: { id: string; label: string; url: string }[];
+  webhooks: ExtensionWebhook[];
+}
+
+export interface ExtensionWebhook {
+  id: string;
+  label: string;
+  url: string;
+  // The caller waits for the extension's own answer.
+  sync: boolean;
+  // Its address holds no secret: the extension checks who calls.
+  public: boolean;
 }
 
 export type StageResult =
@@ -245,7 +255,11 @@ export async function stageExtensionPackage(
         Object.entries(shown.settings ?? {}).map(([k, v]) => [k, v.label]),
       ),
       settings: await extensionSettingsOf(shown),
-      webhooks: shown.webhooks ?? [],
+      webhooks: (shown.webhooks ?? []).map((w) => ({
+        id: w.id,
+        label: w.label,
+        sync: w.sync ?? false,
+      })),
       update: live
         ? {
             installationId: live.id,
@@ -282,8 +296,11 @@ function installedOf(
     dataBytes,
     settings,
     webhooks: (m.webhooks ?? []).map((w) => ({
-      ...w,
-      url: `${baseUrl}${webhookPath(row.id, w.id)}`,
+      id: w.id,
+      label: w.label,
+      url: `${baseUrl}${w.public ? publicWebhookPath(row.slug, w.id) : webhookPath(row.id, w.id)}`,
+      sync: w.sync ?? false,
+      public: w.public ?? false,
     })),
   };
 }

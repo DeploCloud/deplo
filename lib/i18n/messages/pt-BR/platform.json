@@ -738,7 +738,9 @@
       "webhookInfo": "Cole no serviço que a chama. Quem tiver este endereço pode chamar.",
       "webhookCopy": "Copiar o endereço",
       "webhookShow": "Mostrar o endereço",
-      "webhookHide": "Ocultar o endereço"
-    }
+      "webhookHide": "Ocultar o endereço",
+      "webhookPublic": "Qualquer pessoa pode chamá-lo: a extensão verifica a chave."
+    },
+    "webhookSync": "Responde a quem chama"
   }
 }

@@ -134,6 +134,14 @@ const ExtensionWebhookRef = builder
       id: t.exposeString("id"),
       label: t.exposeString("label"),
       url: t.exposeString("url"),
+      sync: t.exposeBoolean("sync", {
+        description:
+          "The caller waits for the extension's own answer instead of a 202.",
+      }),
+      public: t.exposeBoolean("public", {
+        description:
+          "The address holds no secret: anyone can call it, and the extension checks who does.",
+      }),
     }),
   });
 

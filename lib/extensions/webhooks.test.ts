@@ -2,7 +2,8 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
+import type { Manifest } from "@deplocloud/sdk/manifest";
+import { and, eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
@@ -11,26 +12,68 @@ import {
   extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
+import { deploMoves } from "../db/schema/control-plane/deplo-move";
+import { rateLimits } from "../db/schema/control-plane/instance";
+import { invalidateFrozen } from "../data/deplo-move/freeze";
 import { listExtensions } from "../data/extension-packages";
+import { nowIso } from "../ids";
 import { packDepx } from "./depx-test-helpers";
 import { asAdmin, install, seedInstance } from "./host/host-test-helpers";
 import { stopHost } from "./host/process";
 
-import { POST } from "@/app/api/extensions/[id]/hooks/[hook]/[secret]/route";
+import { POST } from "@/app/api/extensions/[id]/hooks/[hook]/[[...rest]]/route";
+import {
+  PUBLIC_REFUSALS_PER_MINUTE,
+  PUBLIC_REQUESTS_PER_MINUTE,
+  REQUESTS_PER_MINUTE,
+} from "./webhooks";
 
+const TIMEOUT_MS = 3_000;
+const WORKER = {
+  entry: "worker/index.mjs",
+  runtime: "quickjs",
+  timeoutMs: TIMEOUT_MS,
+};
+
+// `ask` answers what the body says, or its request; both spin for the body's `spin` first.
 const depx = packDepx(
   {
     slug: "hooked",
     permissions: [],
-    webhooks: [{ id: "incoming", label: "Tells the report" }],
+    webhooks: [
+      { id: "incoming", label: "Tells the report" },
+      { id: "ask", label: "Answers", sync: true },
+    ],
+    worker: WORKER,
   },
-  `export const webhooks = { incoming: (r) => { console.log("got " + JSON.stringify(r)); } };`,
+  `const read = (r) => {
+    const b = JSON.parse(r.body || "{}");
+    const until = Date.now() + (b.spin ?? 0);
+    while (Date.now() < until);
+    if (b.fail) throw new Error("boom");
+    return b;
+  };
+  export const webhooks = {
+    incoming: (r) => { read(r); console.log("got " + JSON.stringify(r)); },
+    ask: (r) => {
+      const { answer, big } = read(r);
+      if (big) return { status: 200, body: '"'.repeat(1024 * 1024) };
+      return answer ?? { status: 200, body: JSON.stringify(r) };
+    },
+  };`,
 );
+
+const setProfile = (p?: "standard" | "hosting") => {
+  (globalThis as Record<symbol, unknown>)[
+    Symbol.for("deplo.instance-profile")
+  ] = p;
+};
 
 let db: TestDb;
 let pg: PGlite;
 let id: string;
 let url: string;
+let ask: string;
 let got: string[];
 const log = console.log;
 
@@ -42,47 +85,88 @@ before(async () => {
 after(async () => {
   console.log = log;
   stopHost();
+  setProfile();
   __resetTestDb();
   await pg.close();
 });
 
 beforeEach(async () => {
+  setProfile("standard");
+  invalidateFrozen();
   await truncateAll(pg);
   await seedInstance(db);
   id = await install(depx);
-  url = (await asAdmin(() => listExtensions()))[0].webhooks[0].url;
+  const [shown] = await asAdmin(() => listExtensions());
+  url = shown.webhooks[0].url;
+  ask = shown.webhooks[1].url;
   got = [];
   console.log = (...a: unknown[]) => void got.push(a.join(" "));
 });
 
-function post(address: string, body = "{}") {
+function post(
+  address: string,
+  body: unknown = {},
+  headers: Record<string, string> = {},
+) {
   const full = new URL(address, "https://deplo.test");
-  const [, , , inst, , hook, secret] = full.pathname.split("/");
+  const [, , , inst, , hook, ...rest] = full.pathname.split("/");
   return POST(
     new NextRequest(full, {
       method: "POST",
-      body,
+      body: typeof body === "string" ? body : JSON.stringify(body),
       headers: {
         "content-type": "application/json",
         cookie: "session=1",
         "x-signature": "abc",
+        ...headers,
       },
     }),
-    { params: Promise.resolve({ id: inst, hook, secret }) },
+    { params: Promise.resolve({ id: inst, hook, rest }) },
   );
 }
 
-async function finished() {
-  for (let i = 0; i < 100; i++) {
-    const runs = await db.select().from(extensionRuns);
-    const hook = runs.find((r) => r.trigger === "webhook");
-    if (hook?.finishedAt) return hook;
+async function finished(action = "incoming") {
+  for (let i = 0; i < 300; i++) {
+    const [run] = await db
+      .select()
+      .from(extensionRuns)
+      .where(
+        and(
+          eq(extensionRuns.trigger, "webhook"),
+          eq(extensionRuns.mainAction, action),
+        ),
+      );
+    if (run?.finishedAt) return run;
     await new Promise((r) => setTimeout(r, 30));
   }
   throw new Error("the webhook never ran");
 }
 
-test("a request to the secret address reaches the worker, without the cookies", async () => {
+// The installation as the image's own: its public webhook is `ask`, at an address with no secret.
+async function asProfile(origin: "profile" | "upload" = "profile") {
+  setProfile("hosting");
+  const [row] = await db.select().from(extensionInstallations);
+  const m = row.manifest as Manifest;
+  await db.update(extensionInstallations).set({
+    origin,
+    signedBy: "production",
+    manifest: {
+      ...m,
+      profile: "hosting",
+      webhooks: m.webhooks!.map((w) =>
+        w.id === "ask" ? { ...w, public: true } : w,
+      ),
+    },
+  });
+}
+
+const PUBLIC = "/api/extensions/hooked/hooks/ask";
+const from = (ip: string) => ({ "x-forwarded-for": ip });
+const webhookRuns = async () =>
+  (await db.select().from(extensionRuns)).filter((r) => r.trigger === "webhook")
+    .length;
+
+test("a webhook without sync still answers 202 at the same address, and its worker sees no cookie", async () => {
   const res = await post(`${url}?team=a`, '{"n":1}');
   assert.equal(res.status, 202);
   const run = await finished();
@@ -112,4 +196,233 @@ test("a wrong secret, another webhook, a removed or paused extension: no run", a
   assert.equal((await post(url)).status, 404);
   const runs = await db.select().from(extensionRuns);
   assert.equal(runs.filter((r) => r.trigger === "webhook").length, 0);
+});
+
+test("a wrong secret, a slug on a private webhook and an unknown webhook are the same 404", async () => {
+  await asProfile();
+  const answers = await Promise.all(
+    [
+      `${url.slice(0, -2)}xx`,
+      `${url}/more`,
+      url.replace(/\/[^/]+$/, ""),
+      "/api/extensions/hooked/hooks/incoming",
+      "/api/extensions/hooked/hooks/other",
+      "/api/extensions/nobody/hooks/ask",
+    ].map(async (address) => {
+      // Even a body over the cap says nothing about which one exists.
+      const res = await post(address, "x".repeat(256 * 1024 + 1));
+      return `${res.status} ${await res.text()}`;
+    }),
+  );
+  assert.deepEqual(
+    [...new Set(answers)],
+    ['404 {"error":"Webhook not found"}'],
+  );
+  assert.equal(await webhookRuns(), 0);
+});
+
+test("sync returns the worker's status, headers and body", async () => {
+  const res = await post(ask, {
+    answer: {
+      status: 409,
+      headers: { "content-type": "application/json", "x-order": "7" },
+      body: '{"n":1}',
+    },
+  });
+  assert.equal(res.status, 409);
+  assert.equal(res.headers.get("content-type"), "application/json");
+  assert.equal(res.headers.get("x-order"), "7");
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  assert.equal(await res.text(), '{"n":1}');
+
+  // These carry no body, whatever the worker wrote.
+  for (const status of [204, 205, 304]) {
+    const empty = await post(ask, {
+      answer: { status, headers: { "cache-control": "max-age=60" }, body: "x" },
+    });
+    assert.deepEqual(
+      [empty.status, await empty.text(), empty.headers.get("cache-control")],
+      [status, "", "max-age=60"],
+    );
+  }
+
+  const big = '"'.repeat(1024 * 1024);
+  const full = await post(ask, { big: true });
+  assert.equal(await full.text(), big, "a whole 1 MB body, escaped on its way");
+});
+
+test("the wait includes the queue, and a run past its wait still finishes", async () => {
+  for (let i = 0; i < 2; i++)
+    assert.equal((await post(url, { spin: TIMEOUT_MS - 1_000 })).status, 202);
+  const since = Date.now();
+  const res = await post(ask);
+  const waited = Date.now() - since;
+  assert.equal(res.status, 504);
+  assert.ok(
+    waited >= TIMEOUT_MS - 50 && waited < TIMEOUT_MS + 900,
+    `${waited}`,
+  );
+  const run = await finished("ask");
+  assert.deepEqual([run.failure, run.error], [null, null]);
+});
+
+test("a worker that fails, or an answer Deplo does not send on, is a 502", async () => {
+  assert.equal((await post(ask, { fail: true })).status, 502);
+  for (const answer of [
+    { status: 200, headers: { "set-cookie": "deplo.session_token=x" } },
+    { status: 302, headers: { location: "https://elsewhere.example" } },
+    { status: 200, headers: { "x-middleware-rewrite": "/" } },
+    { status: 200, headers: { "x-a": "1\r\nset-cookie: a=1" } },
+    { status: 200, headers: { "x-a": "漢" } },
+    { status: 99 },
+    "hello",
+  ]) {
+    const res = await post(ask, { answer });
+    assert.equal(res.status, 502, JSON.stringify(answer));
+    for (const h of ["set-cookie", "location", "x-middleware-rewrite", "x-a"])
+      assert.equal(res.headers.get(h), null);
+  }
+});
+
+test("an HTML answer is sandboxed and nosniff", async () => {
+  const res = await post(ask, {
+    answer: {
+      status: 200,
+      headers: {
+        "content-type": "text/html",
+        "x-content-type-options": "none",
+      },
+      body: "<script>fetch('/api/graphql')</script>",
+    },
+  });
+  assert.equal(res.headers.get("content-type"), "text/html");
+  assert.equal(
+    res.headers.get("content-security-policy"),
+    "sandbox; default-src 'none'",
+  );
+  assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(res.headers.get("referrer-policy"), "no-referrer");
+});
+
+test("a public webhook gets path, query and the caller's IP, whatever address the caller writes", async () => {
+  await asProfile();
+  const res = await post(
+    `${PUBLIC}/v1/ping?a=b`,
+    {},
+    {
+      ...from("6.6.6.6, 203.0.113.9"),
+      "x-real-ip": "6.6.6.6",
+      "cf-connecting-ip": "6.6.6.6",
+    },
+  );
+  assert.equal(res.status, 200);
+  const got = await res.json();
+  assert.deepEqual(
+    [got.path, got.query, got.ip, got.headers.cookie],
+    ["v1/ping", { a: "b" }, "203.0.113.9", undefined],
+  );
+  assert.deepEqual(
+    await (await post(PUBLIC)).json().then((r) => [r.path, r.ip]),
+    ["", null],
+  );
+  const secret = await (await post(ask)).json();
+  assert.deepEqual([secret.path, secret.ip], [undefined, undefined]);
+});
+
+test("a public webhook of an uploaded extension is a 404, whatever its row says", async () => {
+  await asProfile("upload");
+  assert.equal((await post(PUBLIC)).status, 404);
+  await asProfile();
+  assert.equal((await post(PUBLIC)).status, 200);
+  setProfile("standard");
+  assert.equal((await post(PUBLIC)).status, 404);
+});
+
+test("public takes 1200 a minute, the others 120", async () => {
+  await asProfile();
+  const spent = (hook: string, count: number) =>
+    db
+      .insert(rateLimits)
+      .values({
+        key: `extension-webhook:${id}:${hook}`,
+        count,
+        resetAt: new Date(Date.now() + 40_000).toISOString(),
+      })
+      .onConflictDoUpdate({ target: rateLimits.key, set: { count } });
+  for (const [address, hook, cap] of [
+    [PUBLIC, "ask", PUBLIC_REQUESTS_PER_MINUTE],
+    [url, "incoming", REQUESTS_PER_MINUTE],
+  ] as const) {
+    await spent(hook, cap - 1);
+    assert.ok((await post(address)).status < 300, hook);
+    const over = await post(address);
+    assert.equal(over.status, 429, hook);
+    const wait = Number(over.headers.get("retry-after"));
+    assert.ok(wait > 0 && wait <= 40, `${wait}`);
+  }
+  assert.deepEqual(
+    [PUBLIC_REQUESTS_PER_MINUTE, REQUESTS_PER_MINUTE],
+    [1200, 120],
+  );
+});
+
+test("twenty 401 answers block that IP, not another, and no worker runs for it", async () => {
+  await asProfile();
+  const no = { answer: { status: 401 } };
+  for (let i = 0; i < PUBLIC_REFUSALS_PER_MINUTE; i++)
+    assert.equal((await post(PUBLIC, no, from("203.0.113.9"))).status, 401);
+  const runs = await webhookRuns();
+  // A forged first hop is still the same caller.
+  const blocked = await post(PUBLIC, {}, from("6.6.6.6, 203.0.113.9"));
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+  assert.equal(await webhookRuns(), runs);
+  const [cap] = await db
+    .select()
+    .from(rateLimits)
+    .where(eq(rateLimits.key, `extension-webhook:${id}:ask`));
+  assert.equal(cap.count, PUBLIC_REFUSALS_PER_MINUTE, "it spends no request");
+  assert.equal((await post(PUBLIC, {}, from("203.0.113.10"))).status, 200);
+});
+
+test("a frozen Deplo answers no webhook, a paused extension says when to retry", async () => {
+  await asProfile();
+  await db.insert(deploMoves).values({
+    id: "dmv_1",
+    side: "target",
+    state: "copying",
+    startedBy: "user_1",
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+  invalidateFrozen();
+  try {
+    for (const address of [url, ask, PUBLIC])
+      assert.equal((await post(address)).status, 503);
+    assert.equal(await webhookRuns(), 0);
+  } finally {
+    await db.delete(deploMoves);
+    invalidateFrozen();
+  }
+  await db
+    .update(extensionInstallations)
+    .set({ pausedUntil: new Date(Date.now() + 30_000).toISOString() });
+  const res = await post(PUBLIC);
+  assert.equal(res.status, 503);
+  assert.ok(Number(res.headers.get("retry-after")) > 20);
+});
+
+test("an instance admin reads which address is public and which one answers", async () => {
+  await asProfile();
+  // A hosting Deplo asks its admin for a second factor first.
+  setProfile("standard");
+  const [e] = await asAdmin(() => listExtensions());
+  assert.deepEqual(
+    e.webhooks.map((w) => [w.id, w.sync, w.public]),
+    [
+      ["incoming", false, false],
+      ["ask", true, true],
+    ],
+  );
+  assert.ok(e.webhooks[1].url.endsWith(PUBLIC));
 });

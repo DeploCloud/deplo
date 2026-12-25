@@ -738,7 +738,9 @@
       "webhookInfo": "Pégala en el servicio que la llama. Cualquiera con esta dirección puede hacerlo.",
       "webhookCopy": "Copiar la dirección",
       "webhookShow": "Mostrar la dirección",
-      "webhookHide": "Ocultar la dirección"
-    }
+      "webhookHide": "Ocultar la dirección",
+      "webhookPublic": "Cualquiera puede llamarla: la extensión comprueba la clave."
+    },
+    "webhookSync": "Responde a quien la llama"
   }
 }

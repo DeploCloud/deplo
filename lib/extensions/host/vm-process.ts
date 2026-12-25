@@ -27,6 +27,8 @@ const MAX_LOG_CHARS = 2_000;
 // A 256 KB request body, escaped as JSON at its worst.
 const MAX_INPUT_CHARS = 2 * 1024 * 1024;
 const MAX_RESULT_CHARS = 1024 * 1024;
+// The 1 MB body of a webhook's answer, escaped as JSON at its worst.
+const MAX_ANSWER_CHARS = 7 * 1024 * 1024;
 
 // Captured before the worker runs, so it can't swap JSON or console underneath them.
 const PRELUDE = `(() => {
@@ -245,7 +247,12 @@ async function execute(
                       return finish(failed(error, job, deadline));
                     }
                     const text = o.value.toString();
-                    if (text.length > MAX_RESULT_CHARS)
+                    if (
+                      text.length >
+                      (job.group === "webhooks"
+                        ? MAX_ANSWER_CHARS
+                        : MAX_RESULT_CHARS)
+                    )
                       return finish({
                         ok: false,
                         failure: "exception",

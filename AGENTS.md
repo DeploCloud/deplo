@@ -297,8 +297,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
     `git/webhook/[token]` (the URL token names the provider - sniffing headers would let the
     caller pick the verification rule), `agent/bootstrap` (one-shot enrollment token),
     `login-link/[token]` (single use, 2 minutes: opens a customer's session, never one of staff),
-    `extensions/[id]/hooks/[hook]/[secret]` (an extension's incoming webhook: the address carries
-    the secret, derived from `DEPLO_SECRET` in `lib/extensions/webhooks.ts`),
+    `extensions/[id]/hooks/[hook]/[[...rest]]` (an extension's incoming webhook: the address carries
+    the secret, derived from `DEPLO_SECRET` in `lib/extensions/webhooks.ts`; a `public` one, only of
+    the extension that ships with the profile, goes by slug and its worker checks the caller's key),
     `takeover` (Bearer `DEPLO_HOST_BOOTSTRAP_TOKEN`, dialed by the host's takeover unit),
     `deplo-move/[step]` (Bearer move code, bound to the new Deplo that first used it - ADR-0035).
   - **Better Auth's own surface**: `auth/[...all]`, mounted whole and gated shut (see below).

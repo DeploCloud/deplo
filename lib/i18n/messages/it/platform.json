@@ -738,7 +738,9 @@
       "webhookInfo": "Incollalo nel servizio che la chiama. Chi ha questo indirizzo può farlo.",
       "webhookCopy": "Copia l'indirizzo",
       "webhookShow": "Mostra l'indirizzo",
-      "webhookHide": "Nascondi l'indirizzo"
-    }
+      "webhookHide": "Nascondi l'indirizzo",
+      "webhookPublic": "Chiunque può chiamarlo: la chiave la controlla l'estensione."
+    },
+    "webhookSync": "Risponde a chi lo chiama"
   }
 }

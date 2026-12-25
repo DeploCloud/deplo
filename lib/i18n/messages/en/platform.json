@@ -738,7 +738,9 @@
       "webhookInfo": "Paste it in the service that calls it. Whoever has this address can.",
       "webhookCopy": "Copy the address",
       "webhookShow": "Show the address",
-      "webhookHide": "Hide the address"
-    }
+      "webhookHide": "Hide the address",
+      "webhookPublic": "Anyone can call it: the extension checks the key."
+    },
+    "webhookSync": "Answers the caller"
   }
 }
