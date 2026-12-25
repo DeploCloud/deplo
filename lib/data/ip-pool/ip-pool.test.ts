@@ -168,12 +168,12 @@ describe("the IP pool (DEP-282)", () => {
     await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
     const pool = await staff(() => serverAddressPool(SERVER_1));
     assert.deepEqual(
-      pool.map((a) => [a.address, a.kind, a.onServer]),
+      pool.map((a) => [a.address, a.kind, a.onServer, a.usual]),
       [
-        [DEDICATED, "dedicated", false],
-        ["10.0.0.1", null, true],
-        ["203.0.113.10", null, true],
-        ["2001:db8::10", null, true],
+        [DEDICATED, "dedicated", false, false],
+        ["10.0.0.1", null, true, false],
+        ["203.0.113.10", null, true, true],
+        ["2001:db8::10", null, true, true],
       ],
     );
     await assert.rejects(

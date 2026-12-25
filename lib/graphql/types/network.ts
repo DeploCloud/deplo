@@ -61,6 +61,10 @@ const PoolAddressRef = builder
       onServer: t.exposeBoolean("onServer", {
         description: "The server agent sees it on the server right now.",
       }),
+      usual: t.exposeBoolean("usual", {
+        description:
+          "The server goes out from it, and so does every team with no address of its own there.",
+      }),
       holder: t.field({
         type: PoolHolderRef,
         nullable: true,

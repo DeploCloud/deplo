@@ -56,11 +56,13 @@ test("a literal address is its own family; IPv6 is not known complete without th
     v4: ["198.51.100.1"],
     v6: [],
     v6Known: false,
+    usual: [],
   });
   assert.deepEqual(await serverAddresses(at("2001:0db8::1")), {
     v4: [],
     v6: ["2001:db8::1"],
     v6Known: false,
+    usual: [],
   });
 });
 
@@ -69,16 +71,18 @@ test("a server added by name has its name's A and AAAA records, never the panel'
     v4: ["198.51.100.7"],
     v6: ["2001:db8::7"],
     v6Known: false,
+    usual: [],
   });
   assert.deepEqual((await serverAddresses(at("gone.example"))).v4, []);
 });
 
 test("an agent that reports its addresses makes the IPv6 list complete, even when empty", async () => {
-  __setAgentAddressesForTest(async () => ["198.51.100.1", "2001:db8::42"]);
+  __setAgentAddressesForTest(async () => ["198.51.100.9", "2001:db8::42"]);
   assert.deepEqual(await serverAddresses(at("198.51.100.1", true)), {
-    v4: ["198.51.100.1"],
+    v4: ["198.51.100.1", "198.51.100.9"],
     v6: ["2001:db8::42"],
     v6Known: true,
+    usual: ["198.51.100.9", "2001:db8::42"],
   });
   __setAgentAddressesForTest(async () => []);
   assert.equal((await serverAddresses(at("198.51.100.1", true))).v6Known, true);

@@ -16,6 +16,8 @@ export interface ServerAddresses {
   v4: string[];
   v6: string[];
   v6Known: boolean;
+  /** What it goes out from, one per kind: its agent lists that one first. */
+  usual: string[];
 }
 
 export type AddressedServer = Pick<Server, "id" | "ip" | "host" | "agent"> &
@@ -157,7 +159,7 @@ export async function serverAddresses(
   };
   if (!server) {
     addInstance();
-    return { v4: [...v4], v6: [...v6], v6Known };
+    return { v4: [...v4], v6: [...v6], v6Known, usual: [] };
   }
   const names = new Set<string>();
   let loopback = false;
@@ -186,5 +188,11 @@ export async function serverAddresses(
   }
   // A loopback address can only mean the machine Deplo itself runs on.
   if (loopback || isDeploHostServer(server)) addInstance();
-  return { v4: [...v4], v6: [...v6], v6Known };
+  const usual = (["ipv4", "ipv6"] as const).flatMap(
+    (kind) =>
+      (reported ?? [])
+        .map((a) => parseHostAddress(a))
+        .find((p) => p?.kind === kind)?.host ?? [],
+  );
+  return { v4: [...v4], v6: [...v6], v6Known, usual };
 }

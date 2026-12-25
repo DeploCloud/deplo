@@ -43,6 +43,8 @@ export interface PoolAddressDTO {
   kind: PoolKind | null;
   /** The server agent reports it on the server right now. */
   onServer: boolean;
+  /** The server goes out from it, and so does every team with no address of its own there. */
+  usual: boolean;
   holder: {
     assignmentId: string;
     teamId: string;
@@ -72,7 +74,7 @@ export async function readAddressPool(
       .from(serverIpAddresses)
       .where(eq(serverIpAddresses.serverId, serverId))
       .orderBy(asc(serverIpAddresses.createdAt)),
-    serverAddresses(server).catch(() => ({ v4: [], v6: [] })),
+    serverAddresses(server).catch(() => ({ v4: [], v6: [], usual: [] })),
     heldOn(serverId),
     getDb()
       .select({
@@ -98,6 +100,7 @@ export async function readAddressPool(
         kind: (rows.find((r) => r.address === address)?.kind ??
           null) as PoolKind | null,
         onServer: onServer.has(address),
+        usual: live.usual.includes(address),
         holder:
           h && named
             ? {

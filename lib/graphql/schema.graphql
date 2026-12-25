@@ -763,14 +763,14 @@ type AppTransferInfo {
   databasesLost: [String!]
 
   """
-  Whether the active team is deleted with this transfer, databases and backups included: it was made for its Apps alone, and this is the last.
-  """
-  deletesTeam: Boolean
-
-  """
   Dedicated IP addresses given to this app alone. They are freed on transfer: the app does not take them along.
   """
   dedicatedIps: [String!]
+
+  """
+  Whether the active team is deleted with this transfer, databases and backups included: it was made for its Apps alone, and this is the last.
+  """
+  deletesTeam: Boolean
 
   """
   The git connection authenticating this app's clone, or null. It is always dropped on transfer - a token is owned by the active team and cannot be assumed to reach the repository from another one.
@@ -4026,6 +4026,11 @@ type IpPoolAddress {
 
   """The server agent sees it on the server right now."""
   onServer: Boolean
+
+  """
+  The server goes out from it, and so does every team with no address of its own there.
+  """
+  usual: Boolean
 }
 
 type IpPoolHolder {
