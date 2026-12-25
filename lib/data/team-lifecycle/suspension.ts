@@ -63,19 +63,22 @@ export async function suspendTeam(
   await requireInstanceAdmin();
   return applyTeamSuspension(teamId, {
     reason,
-    payUrl,
+    // Blank in the dialog is no answer: staff take the link away with setTeamSuspensionPayUrl.
+    payUrl: payUrl || undefined,
     actor: await actorName(),
   });
 }
 
 export interface SuspensionOptions {
   reason?: string | null;
-  /** Where members go to pay, shown on their banner: an absolute https URL. */
+  /** Where members go to pay, shown on their banner: an absolute https URL. While suspended, null removes it and undefined keeps it. */
   payUrl?: string | null;
   actor: string;
+  /** Called once the state is in the database, before anything is stopped or started. */
+  onSaved?: () => void;
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. A second call changes nothing, its link included. */
+/** Ungated, for the hosting engine too: the caller holds its own gate. A second call changes only the link, when it brings one. */
 export async function applyTeamSuspension(
   teamId: string,
   opts: SuspensionOptions,
@@ -101,15 +104,21 @@ export function checkedPayUrl(raw: string | null | undefined): string | null {
   return url.toString();
 }
 
-/** applyTeamSuspension's body, for a caller already holding the team's lifecycle lock. */
+/** applyTeamSuspension's body, for a caller already holding the team's lifecycle lock. `closesAt` dates a new suspension's closure with it. */
 export async function suspendLocked(
   teamId: string,
   opts: SuspensionOptions,
+  closesAt?: string,
 ): Promise<TeamSwitchResult> {
   const payUrl = checkedPayUrl(opts.payUrl);
-  // Again: what the first one has not stopped yet.
-  if ((await teamState(teamId)).suspendedAt)
+  const state = await teamState(teamId);
+  if (state.suspendedAt) {
+    if (opts.payUrl !== undefined && payUrl !== state.suspendedPayUrl)
+      await writePayUrl(teamId, payUrl, opts.actor);
+    opts.onSaved?.();
+    // Again: what the first one has not stopped yet.
     return stopRows(await rowsTo("stop", { teamId }));
+  }
   const db = getDb();
   const apps = await db
     .select({
@@ -149,6 +158,8 @@ export async function suspendLocked(
         suspendedAt: nowIso(),
         suspendedReason: opts.reason?.trim() || null,
         suspendedPayUrl: payUrl,
+        terminateAfter: closesAt,
+        closingSince: closesAt && nowIso(),
       })
       .where(eq(teamsTable.id, teamId));
     const all: Running[] = [
@@ -179,6 +190,7 @@ export async function suspendLocked(
         });
   });
 
+  opts.onSaved?.();
   await stopInFlight(apps.map((a) => a.id));
   const { failed } = await stopRows(await rowsTo("stop", { teamId }));
   void syncSuspendedPagesSoon();
@@ -193,6 +205,24 @@ export async function suspendLocked(
   return { failed };
 }
 
+async function writePayUrl(
+  teamId: string,
+  payUrl: string | null,
+  actor: string,
+): Promise<void> {
+  await getDb()
+    .update(teamsTable)
+    .set({ suspendedPayUrl: payUrl })
+    .where(eq(teamsTable.id, teamId));
+  await recordActivity(
+    "instance",
+    activityText(payUrl ? "teams.payUrlChanged" : "teams.payUrlRemoved"),
+    actor,
+    null,
+    teamId,
+  );
+}
+
 /** Staff: change or remove where a suspended team is sent to pay. Nothing is stopped or started. */
 export async function setTeamSuspensionPayUrl(
   teamId: string,
@@ -204,17 +234,7 @@ export async function setTeamSuspensionPayUrl(
   await withKeyedLock(lifecycleLock(teamId), async () => {
     if (!(await teamState(teamId)).suspendedAt)
       throw userError("teams.notSuspended");
-    await getDb()
-      .update(teamsTable)
-      .set({ suspendedPayUrl: payUrl })
-      .where(eq(teamsTable.id, teamId));
-    await recordActivity(
-      "instance",
-      activityText(payUrl ? "teams.payUrlChanged" : "teams.payUrlRemoved"),
-      actor,
-      null,
-      teamId,
-    );
+    await writePayUrl(teamId, payUrl, actor);
   });
 }
 
@@ -229,12 +249,15 @@ export async function reactivateTeam(
 /** Ungated, for the hosting engine too. A closing team needs its closure cancelled first. */
 export async function releaseTeamSuspension(
   teamId: string,
-  opts: { actor: string },
+  opts: Pick<SuspensionOptions, "actor" | "onSaved">,
 ): Promise<TeamSwitchResult> {
   return withKeyedLock(lifecycleLock(teamId), async () => {
     const state = await teamState(teamId);
-    // Again: what the first one has not started yet.
-    if (!state.suspendedAt) return startRows(await rowsTo("start", { teamId }));
+    if (!state.suspendedAt) {
+      opts.onSaved?.();
+      // Again: what the first one has not started yet.
+      return startRows(await rowsTo("start", { teamId }));
+    }
     if (state.terminateAfter) throw userError("teams.closing.cancelFirst");
     const db = getDb();
     await db
@@ -246,6 +269,7 @@ export async function releaseTeamSuspension(
       .update(suspensionRunning)
       .set({ startFailedAt: null })
       .where(eq(suspensionRunning.teamId, teamId));
+    opts.onSaved?.();
     // Before the Apps start: the page's routers outrank theirs.
     await clearSuspendedPageFor(teamId);
     const { failed } = await startRows(await rowsTo("start", { teamId }));

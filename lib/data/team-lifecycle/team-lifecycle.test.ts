@@ -75,6 +75,7 @@ import {
   writeTeamCeiling,
 } from "./ceiling";
 import {
+  applyTeamSuspension,
   reactivateTeam,
   setTeamSuspensionPayUrl,
   suspendTeam,
@@ -1034,9 +1035,25 @@ describe("the link to pay (decision 2026-12-25)", () => {
     assert.equal(await link(), null);
   });
 
-  test("a second suspension keeps the first one's link", async () => {
+  test("a second suspension replaces, removes or keeps the link, and stops nothing", async () => {
     await staff(() => suspendTeam(TEAM_A, null, "https://pay.example.com/a"));
-    await staff(() => suspendTeam(TEAM_A, null, "https://pay.example.com/b"));
+    calls = [];
+    const again = (payUrl?: string | null) =>
+      applyTeamSuspension(TEAM_A, { payUrl, actor: "hosting" });
+    await again("https://pay.example.com/b");
+    assert.equal(await link(), "https://pay.example.com/b");
+    await again();
+    assert.equal(await link(), "https://pay.example.com/b");
+    await staff(() => suspendTeam(TEAM_A, null, null));
+    assert.equal(await link(), "https://pay.example.com/b", "a blank dialog");
+    await again(null);
+    assert.equal(await link(), null);
+    assert.deepEqual(calls, []);
+  });
+
+  test("closing a suspended team keeps its link", async () => {
+    await staff(() => suspendTeam(TEAM_A, null, "https://pay.example.com/a"));
+    await staff(() => closeTeam(TEAM_A));
     assert.equal(await link(), "https://pay.example.com/a");
   });
 
