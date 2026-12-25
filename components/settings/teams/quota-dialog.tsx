@@ -36,7 +36,7 @@ const FIELDS = [
 
 type Draft = Record<(typeof FIELDS)[number][0] | "upgradeUrl", string>;
 
-const toDraft = (q: TeamQuota | null) =>
+export const toDraft = (q: TeamQuota | null) =>
   Object.fromEntries([
     ...FIELDS.map(([k, factor]) => [
       k,
@@ -45,7 +45,9 @@ const toDraft = (q: TeamQuota | null) =>
     ["upgradeUrl", q?.upgradeUrl ?? ""],
   ]) as Draft;
 
-function fromDraft(d: Draft): TeamQuota {
+/** Everything blank is no plan, the same as removing it. */
+export function fromDraft(d: Draft): TeamQuota | null {
+  if (Object.values(d).every((v) => !v.trim())) return null;
   const q = { upgradeUrl: d.upgradeUrl.trim() || null } as TeamQuota;
   for (const [k, factor] of FIELDS)
     q[k] = d[k].trim() === "" ? null : Math.round(Number(d[k]) * factor);

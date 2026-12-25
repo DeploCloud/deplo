@@ -78,7 +78,7 @@ test("the Resources page shows plan, usage and the upgrade button when upgradeUr
   assert.match(out, /512 MiB of 2 GiB/);
   assert.match(out, /3 GiB of 20 GiB/);
   assert.match(out, /2 of 3/);
-  assert.match(out, /Up to 100 Mbit\/s each way/);
+  assert.match(out, /100 Mbit\/s in your plan/);
   assert.match(
     out,
     /href="https:\/\/billing\.example\.com\/up"[^>]*target="_blank"/,

@@ -58,14 +58,14 @@
     "upgradeUrlInvalid": "The upgrade link must be a full https:// address of at most 2048 characters.",
     "overcommitRange": "Pick a number from 1 to {max}.",
     "field": {
-      "cpuMillis": "CPU (thousandths of a core)",
-      "memoryMb": "Memory (MB)",
+      "cpuMillis": "CPU (cores)",
+      "memoryMb": "Memory (GiB)",
       "pids": "Processes",
-      "diskGb": "Disk (GB)",
+      "diskGb": "Disk (GiB)",
       "bandwidthMbit": "Bandwidth (Mbit/s)",
       "maxApps": "Apps",
       "maxDatabases": "Databases",
-      "backupGb": "Backup space (GB)"
+      "backupGb": "Backup space (GiB)"
     }
   }
 }

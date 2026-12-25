@@ -45,6 +45,12 @@ const RANGE: Record<QuotaField, [number, number]> = {
   backupGb: [1, 1_048_576],
 };
 
+// Errors speak the dialog's units: cores and GiB, not what is stored.
+const SHOWN_AS: Partial<Record<QuotaField, number>> = {
+  cpuMillis: 1000,
+  memoryMb: 1024,
+};
+
 function cleanUpgradeUrl(raw: string | null | undefined): string | null {
   try {
     return checkedPayUrl(raw);
@@ -61,8 +67,8 @@ export function cleanTeamQuota(input: QuotaInput): TeamQuota {
     if (v !== null && (!Number.isInteger(v) || v < min || v > max))
       throw userError("teams.quota.outOfRange", {
         field: (locale) => translateError(locale, `teams.quota.field.${field}`),
-        min,
-        max,
+        min: min / (SHOWN_AS[field] ?? 1),
+        max: max / (SHOWN_AS[field] ?? 1),
       });
     out[field] = v;
   }
@@ -96,7 +102,9 @@ export async function setTeamQuota(
 ): Promise<TeamQuota | null> {
   await requireInstanceAdmin();
   const actor = await actorName();
-  const quota = input ? cleanTeamQuota(input) : null;
+  const clean = input ? cleanTeamQuota(input) : null;
+  const quota =
+    clean && Object.values(clean).some((v) => v !== null) ? clean : null;
   await teamState(teamId);
   const db = getDb();
   if (quota) {

@@ -152,7 +152,7 @@
       "cpuShare": {
         "card": "Team-Ressourcen",
         "title": "CPU-Aufteilung",
-        "description": "Wie oft ein Server seine CPU an Teams versprechen darf. Arbeitsspeicher und Festplatte werden nie doppelt versprochen.",
+        "description": "Für die Serverwahl zu einem Plan: wie oft die CPU eines Servers versprochen werden darf. Noch nicht verwendet.",
         "unit": "×"
       },
       "editQuota": "Ressourcen festlegen"
@@ -178,7 +178,7 @@
     "cpuOf": "{used} von {total, plural, one {# Kern} other {# Kernen}}",
     "usedOf": "{used} von {total}",
     "trafficValue": "{out} gesendet, {in} empfangen",
-    "speedLimit": "Bis zu {speed} Mbit/s in jede Richtung",
+    "speedLimit": "{speed} Mbit/s in deinem Plan",
     "checked": "Geprüft",
     "columns": {
       "name": "Name",

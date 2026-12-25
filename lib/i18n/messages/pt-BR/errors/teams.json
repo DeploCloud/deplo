@@ -58,14 +58,14 @@
     "upgradeUrlInvalid": "O link para um plano maior precisa ser um endereço https:// completo com no máximo 2048 caracteres.",
     "overcommitRange": "Escolha um número de 1 a {max}.",
     "field": {
-      "cpuMillis": "CPU (milésimos de núcleo)",
-      "memoryMb": "Memória (MB)",
+      "cpuMillis": "CPU (núcleos)",
+      "memoryMb": "Memória (GiB)",
       "pids": "Processos",
-      "diskGb": "Disco (GB)",
+      "diskGb": "Disco (GiB)",
       "bandwidthMbit": "Banda (Mbit/s)",
       "maxApps": "Apps",
       "maxDatabases": "Bancos de dados",
-      "backupGb": "Espaço de backup (GB)"
+      "backupGb": "Espaço de backup (GiB)"
     }
   }
 }

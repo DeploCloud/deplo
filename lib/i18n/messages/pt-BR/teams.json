@@ -152,7 +152,7 @@
       "cpuShare": {
         "card": "Recursos das equipes",
         "title": "Divisão da CPU",
-        "description": "Quantas vezes a CPU um servidor pode prometer às equipes. Memória e disco nunca são prometidos duas vezes.",
+        "description": "Para escolher o servidor de um plano: quantas vezes a CPU de um servidor pode ser prometida. Ainda não é usado.",
         "unit": "×"
       },
       "editQuota": "Definir recursos"
@@ -178,7 +178,7 @@
     "cpuOf": "{used} de {total, plural, one {# núcleo} other {# núcleos}}",
     "usedOf": "{used} de {total}",
     "trafficValue": "{out} enviados, {in} recebidos",
-    "speedLimit": "Até {speed} Mbit/s em cada sentido",
+    "speedLimit": "{speed} Mbit/s no seu plano",
     "checked": "Verificado",
     "columns": {
       "name": "Nome",

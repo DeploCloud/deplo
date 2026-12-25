@@ -6,14 +6,13 @@ import {
   SettingCard,
   SettingItem,
 } from "@/components/settings/deplo-settings-panel/setting-item";
-import {
-  UnitNumberInput,
-  clampTo,
-} from "@/components/settings/logs-retention-card";
+import { UnitNumberInput } from "@/components/settings/logs-retention-card";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 
-const clampRatio = (value: string) => clampTo(1, 32, value);
+// One decimal, as the server keeps it; clampTo would truncate.
+export const clampRatio = (value: string) =>
+  Math.round(Math.min(32, Math.max(1, Number(value) || 1)) * 10) / 10;
 
 export function CpuShareCard({ ratio }: { ratio: number }) {
   const t = useTranslations("teams.lifecycle.admin.cpuShare");

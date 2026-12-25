@@ -58,14 +58,14 @@
     "upgradeUrlInvalid": "Le lien vers un plan supérieur doit être une adresse https:// complète de 2048 caractères au maximum.",
     "overcommitRange": "Choisissez un nombre de 1 à {max}.",
     "field": {
-      "cpuMillis": "CPU (millièmes de cœur)",
-      "memoryMb": "Mémoire (Mo)",
+      "cpuMillis": "CPU (cœurs)",
+      "memoryMb": "Mémoire (GiB)",
       "pids": "Processus",
-      "diskGb": "Disque (Go)",
+      "diskGb": "Disque (GiB)",
       "bandwidthMbit": "Bande passante (Mbit/s)",
       "maxApps": "Apps",
       "maxDatabases": "Bases de données",
-      "backupGb": "Espace de sauvegarde (Go)"
+      "backupGb": "Espace de sauvegarde (GiB)"
     }
   }
 }

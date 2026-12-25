@@ -58,14 +58,14 @@
     "upgradeUrlInvalid": "El enlace para ampliar debe ser una dirección https:// completa de 2048 caracteres como máximo.",
     "overcommitRange": "Elige un número de 1 a {max}.",
     "field": {
-      "cpuMillis": "CPU (milésimas de núcleo)",
-      "memoryMb": "Memoria (MB)",
+      "cpuMillis": "CPU (núcleos)",
+      "memoryMb": "Memoria (GiB)",
       "pids": "Procesos",
-      "diskGb": "Disco (GB)",
+      "diskGb": "Disco (GiB)",
       "bandwidthMbit": "Ancho de banda (Mbit/s)",
       "maxApps": "Apps",
       "maxDatabases": "Bases de datos",
-      "backupGb": "Espacio para copias (GB)"
+      "backupGb": "Espacio para copias (GiB)"
     }
   }
 }

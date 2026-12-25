@@ -152,7 +152,7 @@
       "cpuShare": {
         "card": "Team resources",
         "title": "CPU sharing",
-        "description": "How many times its CPU a server may promise to teams. Memory and disk are never promised twice.",
+        "description": "For choosing a server for a team's plan: how many times its CPU a server may be promised. Not used yet.",
         "unit": "×"
       },
       "editQuota": "Set resources"
@@ -178,7 +178,7 @@
     "cpuOf": "{used} of {total, plural, one {# core} other {# cores}}",
     "usedOf": "{used} of {total}",
     "trafficValue": "{out} sent, {in} received",
-    "speedLimit": "Up to {speed} Mbit/s each way",
+    "speedLimit": "{speed} Mbit/s in your plan",
     "checked": "Checked",
     "columns": {
       "name": "Name",

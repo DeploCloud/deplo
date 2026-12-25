@@ -167,6 +167,23 @@ test("cleaning keeps an unset field unsold, and refuses what is out of range", (
   );
 });
 
+test("saving every field blank removes the plan", async () => {
+  await asStaff(() => setTeamQuota(TEAM_A, PLAN));
+  assert.equal(await asStaff(() => setTeamQuota(TEAM_A, {})), null);
+  assert.equal(await asStaff(() => getTeamQuota(TEAM_A)), null);
+});
+
+test("a range error speaks the dialog's units", () => {
+  assert.throws(
+    () => cleanTeamQuota({ cpuMillis: 0 }),
+    /CPU \(cores\) must be between 0\.01 and 1,?024$/,
+  );
+  assert.throws(
+    () => cleanTeamQuota({ memoryMb: 1 }),
+    /Memory \(GiB\) must be between 0\.06\d* and 16,?384$/,
+  );
+});
+
 test("upgradeUrl must be https", async () => {
   for (const upgradeUrl of [
     "http://billing.example.com",
