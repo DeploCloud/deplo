@@ -24,7 +24,7 @@ export async function logStaff(
   }).catch(swallow("staff log"));
 }
 
-/** One row a request; those that share an `id` are counted in one. Never a key or a body. */
+/** One row a request; those that share an `id` are counted in one, as the last of them. Never a key or a body. */
 export async function logRequest(
   row: Omit<New<"billing_requests">, "id"> & { id?: string },
 ): Promise<void> {
@@ -32,7 +32,7 @@ export async function logRequest(
   const write = async () => {
     if (await insert("billing_requests", { ...row, id })) return;
     const { count } = (await one("billing_requests", { id }))!;
-    await update("billing_requests", { id }, { count: count + 1 });
+    await update("billing_requests", { id }, { ...row, count: count + 1 });
   };
   await write().catch(swallow("request log"));
 }

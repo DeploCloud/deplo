@@ -2,7 +2,6 @@ import type { WebhookAnswer, WebhookRequest } from "@deplocloud/sdk/manifest";
 import { sha256 } from "../shared/crypto";
 import { budget } from "../shared/host";
 import { logRequest } from "../shared/log";
-import { update } from "../shared/store";
 import {
   type ApiCode,
   type IntegrationRow,
@@ -102,9 +101,7 @@ async function log(
     // Without the address: who changes it at each request would fill the storage.
     const what = [hour, ...Object.values(row)];
     const id = await sha256(JSON.stringify(what));
-    await logRequest({ ...row, ip: from, id });
-    await update("billing_requests", { id }, { ip: from }).catch(() => {});
-    return;
+    return logRequest({ ...row, ip: from, id });
   }
   return logRequest({
     ...row,
