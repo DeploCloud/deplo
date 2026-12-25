@@ -70,10 +70,12 @@ export default async function DeploymentDetailPage(
     hasAppCapability(project.id, "open_app_console"),
     hasAppCapability(project.id, "manage_env"),
   ]);
-  const logs = canReadLogs ? await getLogs(id) : [];
-  const queuePosition = await getQueuePosition(id);
-  const firstEver = await isFirstDeployment(deployment);
-  const shot = await getDeploymentScreenshot(id);
+  const [logs, queuePosition, firstEver, shot] = await Promise.all([
+    canReadLogs ? getLogs(id) : [],
+    getQueuePosition(id),
+    isFirstDeployment(deployment),
+    getDeploymentScreenshot(id),
+  ]);
   const sourceWords = await getTranslations("newApp.appSource");
   const tl = await getTranslations("app.pages.logs");
   const tp = await getTranslations("permissions.caps");

@@ -34,14 +34,15 @@ export default async function AppDomainsPage(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
   const t = await getTranslations("domains.page");
-  const [domains, serverIp, zones, zone] = await Promise.all([
-    listDomains(project.id),
+  const [[domains, hints], serverIp, zones, zone] = await Promise.all([
+    listDomains(project.id).then(
+      async (list) => [list, await domainDnsHints(project.id, list)] as const,
+    ),
     serverIpForApp(project.id),
     autoDnsZones(),
     generatedDomainZone(),
   ]);
   const autoDns = zones.map((z) => z.zoneName);
-  const hints = await domainDnsHints(project.id, domains);
   const suggestedDomain = serverIp
     ? productionDomain(project.slug, serverIp, zone)
     : undefined;
