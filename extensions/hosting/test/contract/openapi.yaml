@@ -326,8 +326,9 @@ paths:
       description: |
         The kind of service stays the same: same mode and, for a single app, same app in the same
         variant, otherwise `409` `different_service_type`. A smaller plan that does not hold the disk
-        already used is refused with `409` `plan_too_small`. `addons` replaces the whole set of extras;
-        a field left out does not change.
+        already used is refused with `409` `plan_too_small`, one its server has no room or IP for with
+        `503` `no_capacity`. `addons` replaces the whole set of extras; a field left out does not change.
+        A service keeps the product it has, and its extras can change, also after the product is retired.
       requestBody:
         required: true
         content:
@@ -354,8 +355,9 @@ paths:
       summary: A link that lets the customer in, valid once and for 2 minutes
       description: |
         Send the browser there right away and do not store it. A customer with two-step verification or a
-        passkey is asked for it. A customer who has not picked a password yet can enter too. Refused with `403` `staff_account` when the account belongs to the
-        provider's staff.
+        passkey is asked for it. A customer who has not picked a password yet can enter too. Refused with
+        `403` `staff_account` when the account belongs to the provider's staff, and with `409`
+        `customer_no_access` when it is suspended or no longer in the team.
       responses:
         "200":
           description: The link
@@ -443,7 +445,8 @@ paths:
       description: |
         Name and language can always change. The email only before the customer activates the account:
         after that the answer is `409` `customer_activated`, and nothing else in the request is applied.
-        A new name also renames the customer's teams, except those the customer renamed.
+        A new name also renames the customer's teams, except those the customer renamed. Refused with
+        `403` `staff_account` when the account belongs to the provider's staff.
       requestBody:
         required: true
         content:
@@ -471,7 +474,8 @@ paths:
       description: |
         The old link stops working. If staff chose "the billing sends it" for this integration, `url` is
         the link and you must send it to the customer. Otherwise Deplo has sent it and `url` is `null`.
-        A customer who already activated the account answers `409` `customer_activated`.
+        A customer who already activated the account answers `409` `customer_activated`, one whose
+        account Deplo is still making `409` `service_not_ready`.
       responses:
         "200":
           description: A new link, valid for 7 days
@@ -546,7 +550,7 @@ webhooks:
   service.deleted:
     post:
       operationId: onServiceDeleted
-      summary: The grace period is over and everything was deleted
+      summary: Everything was deleted, at the end of the grace period or by staff
       parameters: [{ $ref: "#/components/parameters/Signature" }]
       requestBody:
         {
@@ -702,10 +706,11 @@ components:
         | `plan_too_small` | billing | The customer already uses more disk than the new plan has |
         | `service_not_ready` | billing | Deplo is still preparing it |
         | `service_failed` | provider | Its creation failed |
-        | `service_closed` | billing | It is closing or deleted |
+        | `service_closed` | billing | It is closing or deleted, or its app is no longer in Deplo |
         | `service_not_closing` | billing | There is no closure to cancel: it is active |
         | `service_moving` | provider | Staff are moving it to another server; try again later |
         | `customer_activated` | billing | The customer already activated the account |
+        | `customer_no_access` | provider | The customer's account is suspended, or no longer in the service's team |
       content:
         application/json:
           schema: { $ref: "schemas.yaml#/Error" }
@@ -720,7 +725,7 @@ components:
       description: |
         | Code | Owner | When |
         | --- | --- | --- |
-        | `product_not_found` | provider | No active product with this id |
+        | `product_not_found` | provider | No active product with this id, and it is not the one the service has |
         | `addon_not_available` | provider | The product does not sell this extra |
         | `invalid_value` | billing | An email, domain or link that cannot be used |
       content:
@@ -752,7 +757,8 @@ components:
       description: |
         `no_capacity` (provider): no server or IP has room, nothing was created. `server_unreachable`
         (provider): the server of the service does not answer. `unavailable` (deplo): Deplo could not
-        answer, the only code of `502` and `504`. Repeat the last two as they are.
+        answer, the only code of `502` and `504`. Repeat the last two as they are. `unavailable` with
+        `provider`: staff have something to do first, and `message` says what.
       headers:
         Retry-After:
           required: false
