@@ -62,7 +62,7 @@ export function TwoFactorLockScreen({
               {t("turnOn")}
             </Button>
           )}
-          {!staff && (
+          {(!staff || hasPasskey) && (
             <p className="text-center text-sm text-balance text-muted-foreground">
               {hasPasskey
                 ? t("usePasskey")

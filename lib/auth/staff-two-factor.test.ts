@@ -8,7 +8,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { passkey, session } from "../db/schema/auth";
 import { extensionUserGrants } from "../db/schema/control-plane/extensions";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
-import { writeProfileAtBoot } from "../data/hosting/profile";
+import { instanceProfile, writeProfileAtBoot } from "../data/hosting/profile";
 import {
   canConfigureTraefik,
   canExposePorts,
@@ -22,7 +22,11 @@ import { setExperimentalFeatures } from "../data/experimental-features/settings"
 import { setStoredPublicBaseUrl } from "../public-url";
 import { UserError } from "../i18n/user-error";
 import { runWithIdentity } from "./request-context";
-import { isStaffUser, staffNeedsTwoFactor } from "./staff-two-factor";
+import {
+  adminAwaitingTwoFactor,
+  isStaffUser,
+  staffNeedsTwoFactor,
+} from "./staff-two-factor";
 
 const GRANTED = "user_granted";
 const CUSTOMER = "user_customer";
@@ -206,4 +210,19 @@ test("hosting: a passkey counts as it does for a team's mandate", async () => {
   // Someone else's sign-in says nothing about this person's: the stored passkey stands.
   assert.equal(await staffNeedsTwoFactor(USER_1), false);
   await withAdminToken(requireInstanceAdmin);
+});
+
+test("standard profile: the lock screen check reads no admin row", async () => {
+  await seed("standard");
+  await instanceProfile();
+  __setTestDb(
+    new Proxy({} as TestDb, {
+      get: () => assert.fail("a standard Deplo must not query here"),
+    }),
+  );
+  try {
+    assert.equal(await adminAwaitingTwoFactor(USER_1), false);
+  } finally {
+    __setTestDb(db);
+  }
 });

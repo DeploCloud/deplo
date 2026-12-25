@@ -41,6 +41,8 @@ export async function staffNeedsTwoFactor(userId: string): Promise<boolean> {
 
 /** An instance admin who counts as none until they add a second factor. */
 export async function adminAwaitingTwoFactor(userId: string): Promise<boolean> {
+  // Asked on every page render: a standard Deplo must not pay a query for it.
+  if (!(await isHostingProfile())) return false;
   const row = await adminRow(userId);
   if (!row?.admin || row.mustChangePassword) return false;
   return staffNeedsTwoFactor(userId);

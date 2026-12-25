@@ -24,7 +24,9 @@ export function wrongTeamScreen(teams: MyTeam[], addressed: string, rest = "") {
 /** A hosting instance admin without two-factor gets only the screen that turns it on. */
 export async function staffLockScreen(userId: string) {
   if (!(await adminAwaitingTwoFactor(userId))) return null;
-  return <TwoFactorLockScreen staff />;
+  return (
+    <TwoFactorLockScreen staff hasPasskey={await userHasPasskey(userId)} />
+  );
 }
 
 /** The screen a team shows instead of its pages while it locks the member out; any other error is rethrown. */
