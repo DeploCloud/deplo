@@ -10,6 +10,7 @@ import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import {
   seedServer,
   seedApp,
+  seedPreview,
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
@@ -28,7 +29,10 @@ import {
   sharedEnvVarApps as sharedEnvVarAppsTable,
   sharedEnvVars as sharedEnvVarsTable,
 } from "../db/schema/control-plane/env-vars";
-import { teams as teamsTable } from "../db/schema/control-plane/identity";
+import {
+  suspensionRunning,
+  teams as teamsTable,
+} from "../db/schema/control-plane/identity";
 import {
   githubApps as githubAppsTable,
   githubInstallation as githubInstallationTable,
@@ -319,6 +323,28 @@ test("transfers the app, and severs every tie to the team it came from", async (
     received.some((a) => /^Received /.test(a.message)),
     "the destination team is told it received the app",
   );
+});
+
+test("a start a reactivation still owes goes with the app and its previews", async () => {
+  await joinTeam(USER_1, TEAM_B, [
+    "view",
+    "move_apps",
+    "create_apps",
+    "manage_env",
+  ]);
+  await seedPreview(db, { id: "pv_1", appId: APP, prNumber: 1 });
+  await db.insert(suspensionRunning).values([
+    { kind: "app", id: APP, teamId: TEAM_A },
+    { kind: "preview", id: "pv_1", teamId: TEAM_A },
+    { kind: "app", id: "prj_other", teamId: TEAM_A },
+  ]);
+  await asOwner(() => transferAppToTeam(APP, TEAM_B));
+  const rows = await db.select().from(suspensionRunning);
+  assert.deepEqual(Object.fromEntries(rows.map((r) => [r.id, r.teamId])), {
+    [APP]: TEAM_B,
+    pv_1: TEAM_B,
+    prj_other: TEAM_A,
+  });
 });
 
 test("refuses a team the caller doesn't belong to, or can't deploy in", async () => {

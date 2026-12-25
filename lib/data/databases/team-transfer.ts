@@ -13,7 +13,10 @@ import {
 import { cronJobs as cronJobsTable } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { teamDatabaseOrder } from "../../db/schema/control-plane/display-order";
-import { teams as teamsTable } from "../../db/schema/control-plane/identity";
+import {
+  suspensionRunning,
+  teams as teamsTable,
+} from "../../db/schema/control-plane/identity";
 import { environments as environmentsTable } from "../../db/schema/control-plane/projects";
 import { getCurrentUser } from "../../auth/current-user";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
@@ -209,6 +212,15 @@ export async function planDatabaseTransfer(
         )
         .returning({ id: databasesTable.id });
       if (moved.length === 0) throw userError("notFound");
+      await tx
+        .update(suspensionRunning)
+        .set({ teamId: destTeamId })
+        .where(
+          and(
+            eq(suspensionRunning.kind, "database"),
+            eq(suspensionRunning.id, id),
+          ),
+        );
       await tx
         .delete(teamDatabaseOrder)
         .where(eq(teamDatabaseOrder.databaseId, id));

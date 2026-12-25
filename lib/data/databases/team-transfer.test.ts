@@ -32,6 +32,7 @@ import {
   servers as serversTable,
   serverTeams as serverTeamsTable,
 } from "../../db/schema/control-plane/servers";
+import { suspensionRunning } from "../../db/schema/control-plane/identity";
 import { environments as environmentsTable } from "../../db/schema/control-plane/projects";
 import { seedProject } from "../tokens/tokens-test-helpers";
 import { mentionsHost } from "../database-usage";
@@ -188,6 +189,16 @@ test("transfers the database and severs every tie to the team it came from", asy
         a.databaseId === DB,
     ),
   );
+});
+
+test("a start a reactivation still owes goes with the database", async () => {
+  await joinTeam(USER_1, TEAM_B, ["view", "move_databases"]);
+  await db
+    .insert(suspensionRunning)
+    .values({ kind: "database", id: DB, teamId: TEAM_A });
+  await as(USER_1, () => transferDatabaseToTeam(DB, TEAM_B));
+  const [row] = await db.select().from(suspensionRunning);
+  assert.equal(row!.teamId, TEAM_B);
 });
 
 test("leaves its Environment and lands at the top level", async () => {

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "@/lib/request-cache";
-import { and, count, eq, inArray, sql } from "drizzle-orm";
+import { and, count, eq, inArray, or, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { teamAvatarUrl } from "../avatar";
@@ -25,7 +25,11 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { teamAppOrder } from "../db/schema/control-plane/display-order";
 import { sharedEnvVarApps as sharedEnvVarAppsTable } from "../db/schema/control-plane/env-vars";
-import { teams as teamsTable } from "../db/schema/control-plane/identity";
+import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/deployments";
+import {
+  suspensionRunning,
+  teams as teamsTable,
+} from "../db/schema/control-plane/identity";
 import {
   gitConnections as gitConnectionsTable,
   githubApps as githubAppsTable,
@@ -479,6 +483,22 @@ async function moveToTeam(
               updatedAt: nowIso(),
             })
             .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)));
+          // A start its team's reactivation still owes.
+          await tx
+            .update(suspensionRunning)
+            .set({ teamId: destTeamId })
+            .where(
+              or(
+                eq(suspensionRunning.id, appId),
+                inArray(
+                  suspensionRunning.id,
+                  tx
+                    .select({ id: appPreviewsTable.id })
+                    .from(appPreviewsTable)
+                    .where(eq(appPreviewsTable.appId, appId)),
+                ),
+              ),
+            );
           await tx
             .delete(appEnvironmentsTable)
             .where(eq(appEnvironmentsTable.appId, appId));
