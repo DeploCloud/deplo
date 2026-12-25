@@ -355,8 +355,12 @@ async function mayPublishOn(
   if (!moving && MID_CHANGE.has(app.status)) return true;
   const stack = await stackOn(row.serverId, app.slug);
   if (!stack.exists) return false;
-  // Once marked, a file without the address is one whose re-apply failed: the old container still has it.
-  if (!stackPublishesOn(stack.yaml, row.address)) return marked;
+  // A file without the address may be one whose apply failed: the old container still has it, unless the App never had ports.
+  if (!stackPublishesOn(stack.yaml, row.address))
+    return (
+      (marked || moving || stopFailed || stackComesBackAlone(stack.yaml)) &&
+      Boolean(app.ports?.length || app.compose?.trim())
+    );
   if (moving || stopFailed || app.status !== "idle") return true;
   if (await isPausedForMove("app", appId)) return true;
   const renderable =

@@ -12,10 +12,17 @@ import { ipAssignments } from "../../db/schema/control-plane/network";
 import { runDeploymentGuarded } from "../../deploy/build/deploy-run";
 import { rerouteApp } from "../../deploy/build/reroute";
 import { REROUTE_SERVICES_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
-import { seedDeployment } from "../app-graph-test-helpers";
 import { startApp } from "../apps/lifecycle";
-import { setDatabaseRunning } from "../databases/lifecycle";
+import { redeployDatabase, setDatabaseRunning } from "../databases/lifecycle";
 import { rerouteDatabase } from "../databases/stack";
+import { suspendTeam } from "../team-lifecycle/suspension";
+import { retryPendingStops } from "../team-lifecycle/sweep";
+import {
+  seedDeployment,
+  seedServer,
+  SERVER_1,
+} from "../app-graph-test-helpers";
+import { TEAM_A } from "../identity-test-helpers";
 import {
   agentCapabilities,
   asOwner,
@@ -35,7 +42,10 @@ import {
   markOf,
   release,
   releaseFixture,
+  SERVER_2,
   setWeb,
+  staff,
+  stopRefused,
   upFails,
 } from "./release-ports-test-helpers";
 
@@ -283,4 +293,138 @@ test("a forced deploy with nothing to leave out sends the flags as saved, and it
     flags: flags.split(" "),
     said: [],
   });
+});
+
+const onlyWebMark = { apps: ["prj_web"], databases: [] };
+const onlyMain = { apps: [], databases: ["db_main"] };
+
+for (const [what, apply] of [
+  ["Redeploy", () => asOwner(() => redeployDatabase("db_main"))],
+  ["a reroute", () => rerouteDatabase("db_main")],
+] as const)
+  test(`${what} of a database rendered before the release does not free the address`, async () => {
+    const gone = await give(GONE);
+    await give(LEFT);
+    // The release lands while the stack it was rendered with, on the old address, comes up.
+    during.reroute = async () => {
+      delete during.reroute;
+      await db
+        .update(ipAssignments)
+        .set({ releasedAt: new Date().toISOString(), portsLeftOn: onlyMain })
+        .where(eq(ipAssignments.id, gone));
+    };
+    await apply();
+    assert.deepEqual(await markOf(gone), onlyMain);
+    await asOwner(() => redeployDatabase("db_main"));
+    assert.equal(await markOf(gone), null);
+  });
+
+const upArgs = () =>
+  broughtUp.filter((b) => b.slug === "db-main").map((b) => b.composeUpArgs);
+
+test("a release recreates a database only when its stack changes, and still applies one that did not", async () => {
+  await give(LEFT);
+  const spare = await give(GONE);
+  await rerouteDatabase("db_main");
+  broughtUp.length = 0;
+  await release(spare);
+  assert.deepEqual(upArgs(), [[]], "its port stays where it was");
+  assert.equal(await markOf(spare), null);
+
+  const [held] = await db
+    .select()
+    .from(ipAssignments)
+    .where(eq(ipAssignments.address, LEFT));
+  broughtUp.length = 0;
+  await release(held!.id);
+  assert.deepEqual(upArgs(), [["--force-recreate"]], "its port moves");
+});
+
+test("the first Start after a release recreates a database, as before", async () => {
+  const gone = await give(GONE);
+  await release(gone);
+  await db.update(databasesTable).set({ status: "stopped" });
+  broughtUp.length = 0;
+  await asOwner(() => setDatabaseRunning("db_main", true));
+  assert.deepEqual(upArgs(), [["--force-recreate"]]);
+});
+
+const noPorts = (yaml: string) => yaml.replace(/ {4}ports:\n( {6}- .*\n)+/, "");
+const WORKER = "services:\n  api:\n    image: nginx\n";
+
+for (const c of [
+  {
+    when: "its stop failed",
+    set: async () => {
+      stopRefused.add("web");
+      stopRefused.add("stack");
+      await staff(() => suspendTeam(TEAM_A));
+    },
+  },
+  {
+    when: "it is moving away",
+    set: async () => {
+      await seedServer(db, SERVER_2, { provisioned: true });
+      await db
+        .update(appsTable)
+        .set({ serverId: SERVER_2, migrateFromServerId: SERVER_1 });
+    },
+  },
+  {
+    when: "it is stopped and restarts always",
+    policy: "always",
+    set: async () => void (await db.update(appsTable).set({ status: "idle" })),
+  },
+])
+  test(`a file that no longer names the address is not trusted when ${c.when}, unless the App never had ports`, async () => {
+    const gone = await give(GONE);
+    // What a failed apply leaves: the new file, over the old containers.
+    deployed.web = deployed
+      .web!.replaceAll(GONE, LEFT)
+      .replace(/restart: .*/, `restart: ${c.policy ?? "unless-stopped"}`);
+    deployed.stack = WORKER + `    restart: ${c.policy ?? "no"}\n`;
+    await setStack({ compose: noPorts(COMPOSE) });
+    await c.set();
+    await release(gone);
+    assert.deepEqual((await markOf(gone))?.apps.toSorted(), [
+      "prj_stack",
+      "prj_web",
+    ]);
+    await assert.rejects(giveToB(), blockedBy(/prj_web/));
+  });
+
+for (const c of ["its stop failed", "it is moving away"])
+  test(`an App with no ports and no compose file holds nothing when ${c}`, async () => {
+    await db.delete(appPorts);
+    await db.delete(appsTable).where(eq(appsTable.id, "prj_stack"));
+    await db.delete(databasesTable);
+    deployed.web = noPorts(deployed.web!);
+    const gone = await give(GONE);
+    if (c === "its stop failed") {
+      stopRefused.add("web");
+      await staff(() => suspendTeam(TEAM_A));
+    } else {
+      await seedServer(db, SERVER_2, { provisioned: true });
+      await setWeb({ serverId: SERVER_2, migrateFromServerId: SERVER_1 });
+    }
+    await release(gone);
+    assert.equal(await markOf(gone), null);
+    await giveToB();
+  });
+
+test("a late stop frees the address of an App that never had ports", async () => {
+  await db.delete(appPorts);
+  deployed.web = noPorts(deployed.web!);
+  const gone = await give(GONE);
+  stopRefused.add("web");
+  await staff(() => suspendTeam(TEAM_A));
+  await release(gone);
+  // As a release that stopped halfway leaves it.
+  await db
+    .update(ipAssignments)
+    .set({ portsLeftOn: onlyWebMark })
+    .where(eq(ipAssignments.id, gone));
+  stopRefused.clear();
+  await retryPendingStops();
+  assert.equal(await markOf(gone), null);
 });

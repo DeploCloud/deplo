@@ -111,6 +111,7 @@ export function releaseFixture(): void {
               ? { ok: false, error: "the daemon is busy" }
               : { ok: true, error: "" };
           },
+          listInstances: async () => [],
           startStack: async (slug: string) => {
             calls.push(`start ${slug}`);
             return { ok: true, error: "" };

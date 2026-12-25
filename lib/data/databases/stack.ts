@@ -221,17 +221,22 @@ export async function rerouteDatabase(
   const cur = assembleDatabase(row, await mountsFor(row.id));
   if (!cur || cur.status === "provisioning") return "deferred";
   const password = databasePassword(cur);
-  const rendered = await renderDatabaseStack(cur, password);
   const waiting = await releasesWaitingOn("databases", id);
+  const rendered = await renderDatabaseStack(cur, password);
   const whole =
     waiting.length > 0 ||
     (opts.start === true && (await releasedOn(cur)).length > 0);
   const conn = await connectAgent(cur.serverId);
   try {
     const current = await conn.readStack(cur.host);
-    const unchanged = !whole && current.exists && current.yaml === rendered;
+    const same = current.exists && current.yaml === rendered;
+    const unchanged = !whole && same;
     if (!unchanged) {
-      const r = await conn.reroute(rerouteRequest(cur, rendered));
+      const r = await conn.reroute({
+        ...rerouteRequest(cur, rendered),
+        // Only a release asks: Compose recreates the container if it is not the one the file describes.
+        ...(same && !opts.start ? { composeUpArgs: [] } : {}),
+      });
       if (!r.ok)
         throw new Error(
           explainNetworkError(

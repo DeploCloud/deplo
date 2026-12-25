@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
+import { ipAssignments } from "../db/schema/control-plane/network";
 import { nowIso } from "../ids";
 import { publishAppChanged } from "../graphql/pubsub";
 import { connectAgent } from "../infra/agent-client/connect";
@@ -163,7 +164,8 @@ async function runMigration(
         () => false,
       ));
     await clearMarker(appId);
-    if (gone) await portsMovedOff("apps", appId);
+    if (gone)
+      await portsMovedOff("apps", appId, eq(ipAssignments.serverId, from));
     emit(
       "info",
       hasStack
@@ -256,7 +258,8 @@ async function runMigration(
   }
 
   await clearMarker(appId);
-  if (!teardownNote) await portsMovedOff("apps", appId);
+  if (!teardownNote)
+    await portsMovedOff("apps", appId, eq(ipAssignments.serverId, from));
   await clearDataCopyError({ kind: "app", id: appId });
   emit(
     teardownNote || !newUp ? "warn" : "info",

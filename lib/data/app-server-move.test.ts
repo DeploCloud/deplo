@@ -227,7 +227,7 @@ beforeEach(async () => {
   await pg.exec(TRUNCATE_PROJECT_GRAPH);
   await pg.exec(TRUNCATE_IDENTITY);
   await pg.exec(
-    `truncate table activities, pending_teardowns restart identity cascade;`,
+    `truncate table activities, pending_teardowns, ip_assignments restart identity cascade;`,
   );
   await seedIdentity(db, {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
@@ -388,19 +388,39 @@ async function pendingMove(opts: { from?: string; to?: string } = {}) {
     .where(eq(appsTable.id, APP));
 }
 
+// The App may still publish on an address its team gave back on each of these servers.
+async function releasedWithPorts(...servers: string[]): Promise<void> {
+  await db.insert(ipAssignments).values(
+    servers.map((serverId) => ({
+      id: `ipa_${serverId}`,
+      serverId,
+      address: "203.0.113.40",
+      teamId: TEAM_A,
+      teamName: "A",
+      assignedAt: T0,
+      assignedBy: "staff",
+      releasedAt: T0,
+      portsLeftOn: { apps: [APP], databases: [] },
+    })),
+  );
+}
+const stillWaiting = async () =>
+  (await db.select().from(ipAssignments))
+    .filter((r) => r.portsLeftOn)
+    .map((r) => r.serverId);
+
+test("a move with nothing to copy frees the old server's address, not one released on the new server", async () => {
+  await pendingMove();
+  await releasedWithPorts(SRV_A, SRV_B);
+  const A = host();
+  fleet({ [SRV_A]: A, [SRV_B]: host({ stackYaml: SINGLE_YAML }) });
+  await completePendingAppMigration(APP, SRV_B, collect([]));
+  assert.deepEqual(await stillWaiting(), [SRV_B]);
+});
+
 test("the data crosses, the new stack comes back up on it, the old host is torn down", async () => {
   await pendingMove();
-  await db.insert(ipAssignments).values({
-    id: "ipa_1",
-    serverId: SRV_A,
-    address: "203.0.113.40",
-    teamId: TEAM_A,
-    teamName: "A",
-    assignedAt: T0,
-    assignedBy: "staff",
-    releasedAt: T0,
-    portsLeftOn: { apps: [APP], databases: [] },
-  });
+  await releasedWithPorts(SRV_A, SRV_B);
   const A = host({
     stackYaml: SINGLE_YAML,
     running: true,
@@ -419,8 +439,7 @@ test("the data crosses, the new stack comes back up on it, the old host is torn 
   assert.equal(B.running, true);
   assert.equal(A.stackYaml, null, "the old stack is gone");
   assert.ok(A.calls.includes(`destroy:${SLUG}:v`), `${A.calls}`);
-  const [left] = await db.select().from(ipAssignments);
-  assert.equal(left!.portsLeftOn, null, "and so are its ports there");
+  assert.deepEqual(await stillWaiting(), [SRV_B], "and so are its ports there");
   assert.equal((await row()).migrateFromServerId, null);
   assert.equal(
     B.calls.includes(`importFiles:${SLUG}`),

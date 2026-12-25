@@ -1,17 +1,18 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { getServerById } from "../servers/roster";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { deleteBackupsWithTarget } from "../backups/artifact-delete";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { withKeyedLock } from "../keyed-mutex";
-import { portsMovedOff } from "../ip-pool/binding";
+import { portsMovedOff, releasesWaitingOn } from "../ip-pool/binding";
 import { enqueueTeardowns } from "../teardown-queue";
 import { assertDataCopyIntact, clearDataCopyError } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
@@ -138,6 +139,7 @@ export async function redeployDatabase(
     await assertNotPausedForMove("database", id);
     // Redis auth rides a --requirepass flag re-applied on every boot, so an empty password disables it.
     const password = databasePassword(cur);
+    const waiting = await releasesWaitingOn("databases", id);
     const yaml = await renderDatabaseStack(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {
@@ -155,7 +157,8 @@ export async function redeployDatabase(
     } finally {
       conn.close();
     }
-    await portsMovedOff("databases", id);
+    if (waiting.length > 0)
+      await portsMovedOff("databases", id, inArray(ipAssignments.id, waiting));
     await getDb()
       .update(databasesTable)
       .set({ status: "running" })
