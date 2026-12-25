@@ -129,12 +129,10 @@ async function trafficByTeam(
   teamIds: string[],
 ): Promise<Map<string, TeamTraffic>> {
   for (const teamId of teamIds)
-    await conn
-      .applyTeamBandwidth({
-        teamId,
-        bandwidthMbit: 0,
-        networks: await teamNetworksOn(teamId, serverId, workloads),
-      })
+    await teamNetworksOn(teamId, serverId, workloads)
+      .then((networks) =>
+        conn.applyTeamBandwidth({ teamId, bandwidthMbit: 0, networks }),
+      )
       .catch((e) =>
         console.warn(`[deplo] traffic of ${teamId} on ${serverId}:`, e),
       );
@@ -146,12 +144,12 @@ async function trafficByTeam(
 
 /** A counter that changed id was reset: everything it holds is new. */
 function delta(
-  prevId: string | undefined,
-  prev: number | undefined,
+  prevId: string,
+  prev: number,
   id: string,
   value: number,
 ): number {
-  return prevId === id ? Math.max(0, value - (prev ?? 0)) : value;
+  return prevId === id ? Math.max(0, value - prev) : value;
 }
 
 async function recordServerUsage(
@@ -172,16 +170,17 @@ async function recordServerUsage(
           eq(teamServerUsage.serverId, serverId),
         ),
       );
-    if (t) {
+    // A counter never read before is a baseline: after a Deplo move it already holds months already billed.
+    if (t && prev?.counterId) {
       const bytesIn = delta(
-        prev?.counterId,
-        prev?.counterIn,
+        prev.counterId,
+        prev.counterIn,
         t.counterId,
         t.bytesIn,
       );
       const bytesOut = delta(
-        prev?.counterId,
-        prev?.counterOut,
+        prev.counterId,
+        prev.counterOut,
         t.counterId,
         t.bytesOut,
       );
@@ -248,24 +247,25 @@ async function sampleServer(
         disk?.get(teamId),
         traffic?.get(teamId),
         now,
-      );
+      ).catch(warn(`usage of ${teamId}`));
   } finally {
     conn.close();
   }
 }
 
-/** The last container reading of each App and database; one gone quiet has none. */
+/** The last container reading of a team's Apps and databases; one gone quiet has none. */
 async function recordWorkloads(
-  teamIds: string[],
+  teamId: string,
   { apps, dbs }: Workloads,
   now: Date,
 ): Promise<void> {
   const rows = [...apps, ...dbs].flatMap((w) => {
+    if (w.teamId !== teamId) return [];
     const s = latestContainerSample(w.id);
     if (!s || now.getTime() - s.ts > MEMBER_FRESH_MS) return [];
     return {
       workloadId: w.id,
-      teamId: w.teamId,
+      teamId,
       serverId: w.serverId,
       // Docker's 100% is one core.
       cpuMillis: Math.round(s.cpu * 10),
@@ -276,7 +276,7 @@ async function recordWorkloads(
   await getDb().transaction(async (tx) => {
     await tx
       .delete(teamWorkloadUsage)
-      .where(inArray(teamWorkloadUsage.teamId, teamIds));
+      .where(eq(teamWorkloadUsage.teamId, teamId));
     if (rows.length) await tx.insert(teamWorkloadUsage).values(rows);
   });
 }
@@ -361,10 +361,17 @@ export async function sampleTeamUsage(now = new Date()): Promise<void> {
       console.warn(`[deplo] team usage on ${serverId}:`, e),
     );
   }
-  await recordWorkloads(ids, workloads, now);
   for (const q of quotas) {
-    await warnAt80(q.teamId, "disk", await diskUsed(q.teamId), q.diskGb);
-    await warnAt80(q.teamId, "backup", await backupUsed(q.teamId), q.backupGb);
+    // One team's failure, one deleted mid-run included, costs the others nothing.
+    const warn = (what: string) => (e: unknown) =>
+      console.warn(`[deplo] team ${what} of ${q.teamId}:`, e);
+    await recordWorkloads(q.teamId, workloads, now).catch(warn("workloads"));
+    await diskUsed(q.teamId)
+      .then((used) => warnAt80(q.teamId, "disk", used, q.diskGb))
+      .catch(warn("disk alert"));
+    await backupUsed(q.teamId)
+      .then((used) => warnAt80(q.teamId, "backup", used, q.backupGb))
+      .catch(warn("backup alert"));
   }
 }
 

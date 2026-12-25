@@ -29,6 +29,7 @@ import { saveNotificationChannel } from "../notifications";
 import {
   seedIdentity,
   TEAM_A,
+  TEAM_B,
   TRUNCATE_IDENTITY,
   USER_1,
 } from "../identity-test-helpers";
@@ -58,6 +59,7 @@ let capture: FetchCapture;
 let capabilities: string[] = [];
 let sizes: Record<string, number> = {};
 let traffic = { bytesIn: 0, bytesOut: 0, counterId: "c1" };
+let trafficB = { bytesIn: 0, bytesOut: 0, counterId: "b1" };
 let bandwidth: { bandwidthMbit: number; networks: string[] }[] = [];
 
 before(async () => {
@@ -71,7 +73,11 @@ before(async () => {
           bandwidth.push(req);
           return { missingNetworks: [] };
         },
-        teamUsage: async () => [{ teamId: TEAM_A, traffic }],
+        teamUsage: async (teamIds: string[]) =>
+          teamIds.map((teamId) => ({
+            teamId,
+            traffic: teamId === TEAM_B ? trafficB : traffic,
+          })),
         volumeUsage: async (names: string[]) =>
           new Map(names.map((n) => [n, sizes[n] ?? 0])),
         close() {},
@@ -93,6 +99,7 @@ beforeEach(async () => {
   capabilities = [VOLUME_USAGE_CAPABILITY, "quota.bandwidth"];
   sizes = {};
   traffic = { bytesIn: 0, bytesOut: 0, counterId: "c1" };
+  trafficB = { bytesIn: 0, bytesOut: 0, counterId: "b1" };
   bandwidth = [];
   clearContainerHistory();
   await pg.exec(`${TRUNCATE_BACKUPS}
@@ -157,12 +164,12 @@ test("bandwidth is applied with 0 only", async () => {
   await sampleTeamUsage(T0);
   traffic = { bytesIn: 3000, bytesOut: 5500, counterId: "c1" };
   await sampleTeamUsage(later(5));
-  assert.deepEqual(await months(), [["2026-12", 3000, 5500]]);
+  assert.deepEqual(await months(), [["2026-12", 2000, 500]]);
   // A counter that changed id starts from zero, and the month is the sample's.
   traffic = { bytesIn: 400, bytesOut: 100, counterId: "c2" };
   await sampleTeamUsage(later(15));
   assert.deepEqual(await months(), [
-    ["2026-12", 3000, 5500],
+    ["2026-12", 2000, 500],
     ["2027-01", 400, 100],
   ]);
   assert.equal(bandwidth.length, 3);
@@ -257,4 +264,86 @@ test("no quota or no diskGb: no alert", async () => {
     .from(teamQuotas)
     .where(eq(teamQuotas.teamId, TEAM_A));
   assert.equal(row.diskWarned, false);
+});
+
+// After a Deplo move the month is copied but the last counter is not, and the agent's kept running.
+test("the first reading of a counter is a baseline, never billed", async () => {
+  await quota({ diskGb: 10 });
+  await db
+    .insert(teamTraffic)
+    .values({ teamId: TEAM_A, month: "2026-12", bytesIn: 7, bytesOut: 9 });
+  // A row written by the disk alone has no counter either.
+  capabilities = [VOLUME_USAGE_CAPABILITY];
+  await sampleTeamUsage(T0);
+  capabilities = [VOLUME_USAGE_CAPABILITY, "quota.bandwidth"];
+  traffic = { bytesIn: 9e9, bytesOut: 9e9, counterId: "c1" };
+  await sampleTeamUsage(later(1));
+  assert.deepEqual(await months(), [["2026-12", 7, 9]]);
+  traffic = { bytesIn: 9e9 + 1, bytesOut: 9e9 + 2, counterId: "c1" };
+  await sampleTeamUsage(later(5));
+  assert.deepEqual(await months(), [["2026-12", 8, 11]]);
+});
+
+async function seedTeamB(diskGb: number) {
+  await seedApp(db, {
+    id: "prj_b",
+    slug: "other",
+    teamId: TEAM_B,
+    compose:
+      "services:\n  web:\n    image: nginx\n    volumes:\n      - data:/d\nvolumes:\n  data:\n",
+  });
+  await db
+    .insert(teamQuotas)
+    .values({ teamId: TEAM_B, diskGb, updatedAt: T0.toISOString() });
+}
+
+test("two teams on one server: neither disk nor traffic crosses over", async () => {
+  await quota({ diskGb: 100 });
+  await seedTeamB(100);
+  sizes = { [APP_VOLUME]: 2 * GIB, "deplo-other_data": 7 * GIB };
+  await sampleTeamUsage(T0);
+  traffic = { bytesIn: 10, bytesOut: 20, counterId: "c1" };
+  trafficB = { bytesIn: 300, bytesOut: 400, counterId: "b1" };
+  await sampleTeamUsage(later(5));
+  const disk = await db
+    .select()
+    .from(teamServerUsage)
+    .orderBy(teamServerUsage.teamId);
+  assert.deepEqual(
+    disk.map((r) => [r.teamId, r.diskBytes]),
+    [
+      [TEAM_A, 2 * GIB],
+      [TEAM_B, 7 * GIB],
+    ],
+  );
+  const bytes = await db.select().from(teamTraffic).orderBy(teamTraffic.teamId);
+  assert.deepEqual(
+    bytes.map((r) => [r.teamId, r.bytesIn, r.bytesOut]),
+    [
+      [TEAM_A, 10, 20],
+      [TEAM_B, 300, 400],
+    ],
+  );
+  for (const b of bandwidth)
+    assert.equal(b.networks.length, 1, "one team's networks per rule");
+});
+
+test("one team that cannot be recorded does not stop the others", async () => {
+  await quota({ diskGb: 100 });
+  await seedTeamB(10);
+  // Not a whole number of bytes: the database refuses team A's row.
+  traffic = { bytesIn: 1.5, bytesOut: 1.5, counterId: "c1" };
+  sizes = { [APP_VOLUME]: GIB, "deplo-other_data": 9 * GIB };
+  await sampleTeamUsage(T0);
+  await __settleAlertsForTest();
+  const rows = await db.select().from(teamServerUsage);
+  assert.deepEqual(
+    rows.map((r) => [r.teamId, r.diskBytes]),
+    [[TEAM_B, 9 * GIB]],
+  );
+  const [b] = await db
+    .select()
+    .from(teamQuotas)
+    .where(eq(teamQuotas.teamId, TEAM_B));
+  assert.equal(b.diskWarned, true);
 });
