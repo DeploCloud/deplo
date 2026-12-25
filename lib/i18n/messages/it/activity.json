@@ -63,8 +63,8 @@
     "reactivated": "{failed, plural, =0 {App {app} riattivata, riavviato ciò che era in esecuzione} other {App {app} riattivata, ma lei o le sue anteprime non sono partite}}",
     "closing": "App {app} chiusa; verrà eliminata il {date}",
     "closingCancelled": "Chiusura dell'App {app} annullata; resta sospesa",
-    "payUrlChanged": "Ha cambiato il link di pagamento di {app}",
-    "payUrlRemoved": "Ha tolto il link di pagamento di {app}"
+    "payUrlChanged": "Ha cambiato il link per pagare di {app}",
+    "payUrlRemoved": "Ha tolto il link per pagare di {app}"
   },
   "env": {
     "updated": "Variabile d'ambiente {key} aggiornata",
@@ -217,8 +217,8 @@
     "reactivated": "{failed, plural, =0 {Team riattivato, riavviato ciò che era in esecuzione} one {Team riattivato; # App o database non è partito} other {Team riattivato; # App o database non sono partiti}}",
     "closing": "Team chiuso; verrà eliminato il {date}",
     "closingCancelled": "Chiusura del team annullata; resta sospeso",
-    "payUrlChanged": "Ha cambiato il link di pagamento di questo team",
-    "payUrlRemoved": "Ha tolto il link di pagamento di questo team",
+    "payUrlChanged": "Ha cambiato il link per pagare di questo team",
+    "payUrlRemoved": "Ha tolto il link per pagare di questo team",
     "ceilingSet": "Team limitato a {count, plural, one {# permesso} other {# permessi}}",
     "ceilingLifted": "Limite di permessi del team rimosso",
     "graceDaysSet": "Periodo di grazia dei team in chiusura impostato a {days, plural, one {# giorno} other {# giorni}}",

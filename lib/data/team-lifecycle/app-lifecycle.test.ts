@@ -281,6 +281,10 @@ describe("suspending one App (DEP-279)", () => {
     await assert.rejects(
       as(USER_1, () => setAppSuspensionPayUrl("prj_web", null)),
     );
+    await assert.rejects(
+      staff(() => setAppSuspensionPayUrl("prj_web", "http://pay.example")),
+      refusal("teams.suspended.payUrlInvalid"),
+    );
     await staff(() =>
       setAppSuspensionPayUrl("prj_web", "https://pay.example/new"),
     );
@@ -291,6 +295,11 @@ describe("suspending one App (DEP-279)", () => {
     await staff(() => setAppSuspensionPayUrl("prj_web", ""));
     assert.equal(await as(USER_1, () => suspendedAppPayUrl("prj_web")), null);
     assert.deepEqual(calls, []);
+    assert.deepEqual((await instanceActivity()).sort(), [
+      "apps.payUrlChanged",
+      "apps.payUrlRemoved",
+      "apps.suspended",
+    ]);
   });
 
   test("the pay link cannot be set on an App that is not suspended", async () => {

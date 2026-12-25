@@ -8,6 +8,8 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
 import { seedApp, seedServer } from "../data/app-graph-test-helpers";
 import { seedIdentity, TEAM_A, TEAM_B } from "../data/identity-test-helpers";
+import { memberships } from "../db/schema/control-plane/access-control";
+import { nowIso } from "../ids";
 import { saveNotificationChannel } from "../data/notifications";
 import type { AlertKey } from "../types/notification";
 import { captureFetch, type FetchCapture } from "./fetch-capture-test-helpers";
@@ -49,6 +51,13 @@ beforeEach(async () => {
       { id: "customer", teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
       { id: "staff", teamId: TEAM_B, role: "owner", isInstanceAdmin: true },
     ],
+  });
+  await db.insert(memberships).values({
+    id: "mem_staff_in_a",
+    userId: "staff",
+    teamId: TEAM_A,
+    role: "member",
+    createdAt: nowIso(),
   });
   await seedServer(db);
   await seedApp(db, { id: "prj_a", teamId: TEAM_A });

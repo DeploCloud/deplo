@@ -2,11 +2,14 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
+import { isStaffUser } from "../auth/staff-two-factor";
+import { isHostingProfile } from "../data/hosting/profile";
 import { getDb } from "../db/client";
 import { memberships as membershipsTable } from "../db/schema/control-plane/access-control";
 import { users as usersTable } from "../db/schema/control-plane/identity";
 import { rateLimit } from "../security";
 import { dispatchToTeams } from "./dispatch";
+import { instanceAdminTeamIds } from "./server-teams";
 import { localized } from "./text";
 
 const BURST_LIMIT = 5;
@@ -20,8 +23,13 @@ export async function noteFailedLogin(subject: string): Promise<void> {
   if (burst.ok) return;
 
   try {
-    const teams = await teamsForSubject(subject);
-    if (teams.length === 0) return;
+    const account = await membershipsOf(subject);
+    if (account.length === 0) return;
+    // In a hosting Deplo a staff account's sign-ins are the provider's business, whatever team it joined.
+    const teams =
+      (await isHostingProfile()) && (await isStaffUser(account[0].userId))
+        ? await instanceAdminTeamIds()
+        : [...new Set(account.map((m) => m.teamId))];
     await dispatchToTeams(teams, {
       key: "failed_logins",
       dedupe: { id: `login:${subject}`, state: "burst" },
@@ -36,11 +44,13 @@ export async function noteFailedLogin(subject: string): Promise<void> {
   }
 }
 
-async function teamsForSubject(subject: string): Promise<string[]> {
-  const rows = await getDb()
-    .select({ teamId: membershipsTable.teamId })
+async function membershipsOf(subject: string) {
+  return getDb()
+    .select({
+      userId: membershipsTable.userId,
+      teamId: membershipsTable.teamId,
+    })
     .from(membershipsTable)
     .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
     .where(eq(usersTable.email, subject.toLowerCase()));
-  return [...new Set(rows.map((r) => r.teamId))];
 }
