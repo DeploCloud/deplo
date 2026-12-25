@@ -12,11 +12,6 @@ async function importTargets(teamId: string) {
   return (await listServersForTeam(teamId)).filter(canHostWorkloads);
 }
 
-// Where Deplo picks the servers, the person importing may name none.
-async function pickableTargets(teamId: string) {
-  return (await capsServerChoice(teamId)) ? [] : importTargets(teamId);
-}
-
 export interface ServerChoice {
   from: string;
   to: string;
@@ -28,7 +23,10 @@ export async function resolveServers(
   report: Report,
   projectName: string,
 ): Promise<Map<string, string | undefined>> {
-  const usable = new Set((await pickableTargets(teamId)).map((s) => s.id));
+  const deploPicks = await capsServerChoice(teamId);
+  const usable = new Set(
+    deploPicks ? [] : (await importTargets(teamId)).map((s) => s.id),
+  );
   const out = new Map<string, string | undefined>();
   for (const { from, to } of choices) {
     if (usable.has(to)) out.set(from, to);
@@ -38,8 +36,9 @@ export async function resolveServers(
         sourceKind: "server",
         sourceName: from || "the {panel} host",
         outcome: "manual",
-        message:
-          "The server picked for this {panel} host is not one this team can deploy to - Deplo's default server was used instead.",
+        message: deploPicks
+          ? "In this team's plan, servers are chosen for you, so the server picked for this {panel} host was not used."
+          : "The server picked for this {panel} host is not one this team can deploy to - Deplo's default server was used instead.",
       });
   }
   return out;
@@ -69,7 +68,9 @@ export async function resolvePlacements(
 
   const deploPicks = await capsServerChoice(teamId);
   const servers = deploPicks ? [] : await listServersForTeam(teamId);
-  const canRun = new Set((await pickableTargets(teamId)).map((s) => s.id));
+  const canRun = new Set(
+    deploPicks ? [] : (await importTargets(teamId)).map((s) => s.id),
+  );
   const canBuild = new Set(
     (await withoutRefused(servers))
       .filter((s) => !s.storageOnly && !s.importOnly)
@@ -83,8 +84,9 @@ export async function resolvePlacements(
         sourceKind: "server",
         sourceName: p.serviceId,
         outcome: "manual",
-        message:
-          "The server picked for this app is not one this team can deploy to - Deplo's default server was used instead.",
+        message: deploPicks
+          ? "In this team's plan, servers are chosen for you, so the server picked for this app was not used."
+          : "The server picked for this app is not one this team can deploy to - Deplo's default server was used instead.",
       });
       if (!deploPicks) continue;
     }
@@ -97,8 +99,9 @@ export async function resolvePlacements(
           sourceKind: "server",
           sourceName: p.serviceId,
           outcome: "manual",
-          message:
-            "The build server picked for this app is not one this team can build on - it builds automatically instead.",
+          message: deploPicks
+            ? "In this team's plan, servers are chosen for you, so the build server picked for this app was not used."
+            : "The build server picked for this app is not one this team can build on - it builds automatically instead.",
         });
     }
     let exposedPort = p.exposedPort;

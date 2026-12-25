@@ -9,6 +9,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { envVars as envVarsTable } from "../../db/schema/control-plane/env-vars";
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { ALL_CAPABILITIES } from "../../types/identity";
+import { getMigrationRun } from "./run-queries";
 import { writeTeamCeiling } from "../team-lifecycle/ceiling";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
 import { SERVER_1 } from "../app-graph-test-helpers";
@@ -174,6 +175,14 @@ test("hosting: a team with a ceiling imports its Apps and databases, on the serv
   const names = (await db.select().from(appsTable)).map((a) => a.name);
   assert.ok(names.includes("blink-web"), names.join());
   assert.match(await notesOf(runId), /not published, as chosen/);
+  const servers = (await asOwner(() => getMigrationRun(runId)))!.items
+    .filter((i) => i.sourceKind === "server")
+    .map((i) => i.message ?? "");
+  assert.equal(servers.length, 2);
+  for (const said of servers) {
+    assert.match(said, /servers are chosen for you, so the server picked/);
+    assert.doesNotMatch(said, /not one this team can deploy to/);
+  }
 });
 
 async function sourceOnThisServer() {
