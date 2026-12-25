@@ -5,6 +5,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
+import { isUniqueViolation } from "../../db/unique-violation";
 import {
   apps as appsTable,
   appBuild as appBuildTable,
@@ -101,19 +102,6 @@ import {
 } from "./source-guards";
 import { userError } from "../../i18n/user-error";
 import { generatedDomainZone } from "../instance-settings/generated-zone";
-
-function isUniqueViolation(err: unknown, constraint: string): boolean {
-  for (let e: unknown = err; e; e = (e as { cause?: unknown }).cause) {
-    const o = e as { code?: string; constraint?: string; message?: string };
-    if (o.code === "23505") {
-      return (
-        o.constraint === constraint ||
-        (o.message?.includes(constraint) ?? false)
-      );
-    }
-  }
-  return false;
-}
 
 const APP_NAME_MAX = 60;
 

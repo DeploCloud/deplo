@@ -2,9 +2,13 @@ import "server-only";
 
 import { and, eq, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { getIP } from "better-auth/api";
 import { generateRandomString, makeSignature } from "better-auth/crypto";
 import { getDb } from "../db/client";
-import { account as accountTable } from "../db/schema/auth";
+import {
+  account as accountTable,
+  session as sessionTable,
+} from "../db/schema/auth";
 import { users as usersTable } from "../db/schema/control-plane/identity";
 import { hashPassword, passwordNeedsRehash } from "../crypto";
 import {
@@ -21,6 +25,7 @@ import {
 import { signedInUserId } from "./current-user";
 import { SESSION_TTL_SECONDS } from "./session-constants";
 import { markSessionAuthMethod, revokeAllSessions } from "./session-records";
+import { LINK_SESSION } from "./link-sessions";
 import { isStaffUser } from "./staff-two-factor";
 import { userHasPasskey } from "../passkey-policy";
 import { passkeyRelyingParty } from "../public-url";
@@ -257,6 +262,26 @@ async function startTwoFactorStep(
   );
 }
 
+// Their row is locked, as it is by whoever promotes them: a session is either marked in time to be ended with the promotion, or refused here.
+async function markLinkSession(id: string, userId: string): Promise<void> {
+  const staff = await getDb().transaction(async (tx) => {
+    await tx
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.id, userId))
+      .for("update");
+    const now = await isStaffUser(userId, tx);
+    if (now) await tx.delete(sessionTable).where(eq(sessionTable.id, id));
+    else
+      await tx
+        .update(sessionTable)
+        .set({ authMethod: LINK_SESSION })
+        .where(eq(sessionTable.id, id));
+    return now;
+  });
+  if (staff) throw userError("accountLinks.staff");
+}
+
 /** Signs in the person a verified login link names, with no password. Answers the step they still owe: until then there is no session. */
 export async function startSessionForUser(
   userId: string,
@@ -286,9 +311,10 @@ export async function startSessionForUser(
     else {
       const from = await authHeaders();
       const session = await ctx.internalAdapter.createSession(userId, false, {
-        ipAddress: from.get("x-real-ip") ?? "",
+        ipAddress: getIP(from, ctx.options) ?? "",
         userAgent: from.get("user-agent") ?? "",
       });
+      await markLinkSession(session.id, userId);
       await setSignedCookie(
         ctx,
         ctx.authCookies.sessionToken,

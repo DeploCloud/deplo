@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
 import { gql } from "@/lib/graphql-client";
+import { loginLinkError } from "@/components/shared/login-link-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RevealInput } from "@/components/ui/password-field";
@@ -60,31 +61,21 @@ const VERIFY_2FA = /* GraphQL */ `
   }
 `;
 
-// What a login link that did not open a session sends here: a step still owed, or why it was refused.
-const LINK_STEPS = { code: "code", passkey: "passkey" } as const;
-const LINK_ERRORS = {
-  expired: "link.expired",
-  suspended: "link.suspended",
-  busy: "link.busy",
-} as const;
-
-const pick = <T extends object>(map: T, key: string | null) =>
-  key && Object.hasOwn(map, key) ? map[key as keyof T] : null;
-
 export default function LoginPage() {
   const t = useTranslations("auth.login");
   const tc = useTranslations("common");
   const tp = useTranslations("security.passkeyError");
   const params = useSearchParams();
   const next = params.get("next");
+  // From a login link that opened no session: the step still owed, or why it was refused.
   const link = params.get("link");
   const [error, setError] = useState<string | null>(() => {
-    const refused = pick(LINK_ERRORS, link);
-    return refused && t(refused);
+    const refused = loginLinkError(link);
+    return refused && t(`link.${refused}`);
   });
   const [pending, startTransition] = useTransition();
   const { step, leaving, go } = useStepSwap<"password" | "code" | "passkey">(
-    pick(LINK_STEPS, link) ?? "password",
+    link === "code" || link === "passkey" ? link : "password",
   );
   const [useRecovery, setUseRecovery] = useState(false);
   const [code, setCode] = useState("");

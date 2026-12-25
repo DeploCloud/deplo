@@ -9,14 +9,16 @@ import {
   setUserPassword,
   userHasPassword,
 } from "../../auth/password-credential";
-import { startSessionFor } from "../../auth/sign-in";
+import { logout, startSessionFor } from "../../auth/sign-in";
+import { isStaffUser } from "../../auth/staff-two-factor";
 import { getDb, type DbTx } from "../../db/client";
 import { memberships } from "../../db/schema/control-plane/access-control";
 import { accountLinks } from "../../db/schema/control-plane/account-links";
 import { users } from "../../db/schema/control-plane/identity";
+import { isUniqueViolation } from "../../db/unique-violation";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { asLocale } from "../../i18n/locales";
-import { userError } from "../../i18n/user-error";
+import { UserError, userError } from "../../i18n/user-error";
 import { requireInstanceAdmin } from "../../membership";
 import { emailLocale, notifyText } from "../../notify/text";
 import { assertPasswordNotPwned } from "../../pwned-password";
@@ -40,16 +42,32 @@ function cleanEmail(raw: string): string {
   return email;
 }
 
+const NAME_MAX = 80;
+
+// It goes into an email of the instance's, and a stranger may have typed it.
+function cleanName(raw: string): string {
+  const name = raw.trim();
+  if (!name) throw userError("account.nameRequired");
+  if (name.length > NAME_MAX || /[\r\n]|:\/\//.test(name))
+    throw userError("accountLinks.nameInvalid", { max: NAME_MAX });
+  return name;
+}
+
+const emailClash = (e: unknown) => isUniqueViolation(e, "users_email_lower_uq");
+const usernameClash = (e: unknown) =>
+  isUniqueViolation(e, "users_username_uq") ||
+  (e instanceof UserError && e.key === "account.usernameTaken");
+
 // The person's teams keep the entry; with none yet, it is the instance's own.
 async function recordForPerson(
   userId: string,
   text: ActivityText,
+  actor: string,
 ): Promise<void> {
   const rows = await getDb()
     .selectDistinct({ teamId: memberships.teamId })
     .from(memberships)
     .where(eq(memberships.userId, userId));
-  const actor = await actorName();
   for (const { teamId } of rows.length ? rows : [{ teamId: null }])
     await recordActivity("instance", text, actor, null, teamId);
 }
@@ -66,7 +84,11 @@ async function lockPerson(tx: DbTx, userId: string) {
     .where(eq(users.id, userId))
     .for("update");
   if (!person) throw userError("account.userNotFound");
-  return { ...person, active: await userHasPassword(userId, tx) };
+  return {
+    ...person,
+    active: await userHasPassword(userId, tx),
+    staff: await isStaffUser(userId, tx),
+  };
 }
 
 export interface PendingUserInput {
@@ -88,28 +110,43 @@ export async function insertPendingUser(
   input: PendingUserInput,
 ): Promise<{ userId: string }> {
   const email = cleanEmail(input.email);
-  const name = input.name.trim();
-  if (!name) throw userError("account.nameRequired");
+  const name = cleanName(input.name);
   const locale = asLocale(input.locale);
   if (input.locale && !locale) throw userError("locale.unknown");
-  const { id: userId } = await getDb().transaction(async (tx) => {
-    const taken = await tx.select({ username: users.username }).from(users);
-    return insertUserCore(tx, {
-      username: uniqueUsername(name, new Set(taken.map((u) => u.username))),
-      name,
-      email,
-      password: null,
-      locale,
+  const actor = await actorName();
+  const create = () =>
+    getDb().transaction(async (tx) => {
+      const taken = await tx.select({ username: users.username }).from(users);
+      return insertUserCore(tx, {
+        username: uniqueUsername(name, new Set(taken.map((u) => u.username))),
+        name,
+        email,
+        password: null,
+        locale,
+      });
     });
-  });
-  await recordForPerson(userId, activityText("instance.userCreated", { name }));
+  // Two people of one name at once pick the same free username: whoever loses picks again.
+  const { id: userId } = await create()
+    .catch((e) => {
+      if (usernameClash(e)) return create();
+      throw e;
+    })
+    .catch((e) => {
+      throw emailClash(e) ? userError("account.emailTaken") : e;
+    });
+  await recordForPerson(
+    userId,
+    activityText("instance.userCreated", { name }),
+    actor,
+  );
   return { userId };
 }
 
 async function newActivationLink(userId: string) {
   const base = await instancePublicBaseUrl();
   return getDb().transaction(async (tx) => {
-    const { name, email, active } = await lockPerson(tx, userId);
+    const { name, email, active, staff } = await lockPerson(tx, userId);
+    if (staff) throw userError("accountLinks.staffPending");
     if (active) throw userError("accountLinks.alreadyActive");
     await voidActivationLinks(tx, userId);
     const link = await insertLink(tx, base, {
@@ -129,10 +166,12 @@ export async function issueActivationLink(userId: string): Promise<IssuedLink> {
 
 /** Ungated, for the Hosting extension too: the caller holds its own gate. */
 export async function makeActivationLink(userId: string): Promise<IssuedLink> {
+  const actor = await actorName();
   const { name, link } = await newActivationLink(userId);
   await recordForPerson(
     userId,
     activityText("instance.activationLink", { name }),
+    actor,
   );
   return link;
 }
@@ -156,6 +195,7 @@ export async function mailActivationLink(
   userId: string,
   custom: ActivationWording = {},
 ): Promise<{ expiresAt: string }> {
+  const actor = await actorName();
   const { name, email, link } = await newActivationLink(userId);
   const locale = await emailLocale(email);
   const text = custom.text?.trim();
@@ -174,6 +214,7 @@ export async function mailActivationLink(
   await recordForPerson(
     userId,
     activityText("instance.activationEmail", { name }),
+    actor,
   );
   return { expiresAt: link.expiresAt };
 }
@@ -193,8 +234,10 @@ export async function writePendingEmail(
   rawEmail: string,
 ): Promise<void> {
   const email = cleanEmail(rawEmail);
-  const name = await getDb().transaction(async (tx) => {
+  const actor = await actorName();
+  const write = getDb().transaction(async (tx) => {
     const person = await lockPerson(tx, userId);
+    if (person.staff) throw userError("accountLinks.staffPending");
     if (person.active) throw userError("accountLinks.emailLocked");
     const [taken] = await tx
       .select({ id: users.id })
@@ -206,9 +249,13 @@ export async function writePendingEmail(
     await voidActivationLinks(tx, userId);
     return person.name;
   });
+  const name = await write.catch((e) => {
+    throw emailClash(e) ? userError("account.emailTaken") : e;
+  });
   await recordForPerson(
     userId,
     activityText("instance.pendingEmail", { name }),
+    actor,
   );
 }
 
@@ -223,6 +270,7 @@ export async function activationLinkInfo(
     .where(liveLink("activation", rawToken))
     .limit(1);
   if (!row || (await userHasPassword(row.userId))) return null;
+  if (await isStaffUser(row.userId)) return null;
   return { name: row.name, email: row.email };
 }
 
@@ -231,6 +279,8 @@ export async function activate(
   rawToken: string,
   password: string,
 ): Promise<void> {
+  if (!(await activationLinkInfo(rawToken)))
+    throw userError("accountLinks.linkInvalid");
   assertPasswordPolicy(password);
   await assertPasswordNotPwned(password);
   const email = await getDb().transaction(async (tx) => {
@@ -241,12 +291,17 @@ export async function activate(
       .limit(1);
     if (!found) throw userError("accountLinks.linkInvalid");
     const person = await lockPerson(tx, found.userId);
-    // Under the lock: staff may have set a password or changed the email while this page was open.
-    if (person.active || !(await consumeLink(tx, "activation", rawToken)))
+    // Under the lock: staff may have set a password, changed the email or promoted them while this page was open.
+    if (
+      person.active ||
+      person.staff ||
+      !(await consumeLink(tx, "activation", rawToken))
+    )
       throw userError("accountLinks.linkInvalid");
     if (person.suspended) throw userError("auth.signIn.suspended");
     await setUserPassword(found.userId, password, tx);
     return person.email;
   });
+  await logout();
   await startSessionFor(email, password);
 }

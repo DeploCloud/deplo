@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
-import { actorName } from "../../auth/current-user";
+import { actorName, getCurrentUser } from "../../auth/current-user";
 import { startSessionForUser } from "../../auth/sign-in";
 import { isStaffUser } from "../../auth/staff-two-factor";
 import { getDb } from "../../db/client";
@@ -50,6 +50,7 @@ export async function makeLoginLink(
   target: LoginLinkTarget,
 ): Promise<IssuedLink> {
   const db = getDb();
+  const actor = await actorName();
   const [person] = await db
     .select({ name: users.name, suspended: users.suspended })
     .from(users)
@@ -79,18 +80,25 @@ export async function makeLoginLink(
   await recordActivity(
     "instance",
     activityText("instance.loginLink", { name: person.name }),
-    await actorName(),
+    actor,
     null,
     teamId,
   );
   return link;
 }
 
+/** Where a link that opens nothing leads. Whoever is signed in never sees the sign-in page, so they are told in the panel. */
+export async function refusedLink(
+  why: "expired" | "suspended" | "busy",
+): Promise<string> {
+  return `${(await getCurrentUser()) ? "/" : "/login"}?link=${why}`;
+}
+
 /** Spends a login link and answers where its browser goes next: the page, the sign-in step still owed, or why not. */
 export async function openLoginLink(rawToken: string): Promise<string> {
   const db = getDb();
   const link = await consumeLink(db, "login", rawToken);
-  if (!link) return "/login?link=expired";
+  if (!link) return refusedLink("expired");
   const [at] = link.targetAppId
     ? await db
         .select({ teamId: teams.id, team: teams.slug, app: apps.slug })
@@ -103,7 +111,7 @@ export async function openLoginLink(rawToken: string): Promise<string> {
         .from(teams)
         .where(eq(teams.id, link.targetTeamId!))
         .limit(1);
-  if (!at) return "/login?link=expired";
+  if (!at) return refusedLink("expired");
   const page = "app" in at ? `/${at.team}/apps/${at.app}` : `/${at.team}`;
   try {
     const owed = await startSessionForUser(link.userId, at.teamId);
@@ -112,8 +120,8 @@ export async function openLoginLink(rawToken: string): Promise<string> {
       : page;
   } catch (e) {
     if (!(e instanceof UserError)) throw e;
-    return e.key === "auth.signIn.suspended"
-      ? "/login?link=suspended"
-      : "/login?link=expired";
+    return refusedLink(
+      e.key === "auth.signIn.suspended" ? "suspended" : "expired",
+    );
   }
 }

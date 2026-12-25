@@ -3,5 +3,7 @@
   "emailLocked": "Die E-Mail-Adresse lässt sich nur ändern, bevor die Person ein Passwort wählt",
   "linkInvalid": "Dieser Aktivierungslink funktioniert nicht mehr. Bitte um einen neuen.",
   "notMember": "Diese Person ist kein Mitglied dieses Teams",
-  "staff": "Ein Anmeldelink kann kein Konto aus dem Team der Instanz öffnen"
+  "staff": "Ein Anmeldelink kann kein Konto aus dem Team der Instanz öffnen",
+  "nameInvalid": "Der Name muss in eine Zeile mit höchstens {max} Zeichen passen und darf keine Webadresse enthalten",
+  "staffPending": "Aktivierungslinks gelten nicht für Konten aus dem Team der Instanz. Lege stattdessen ein Passwort für diese Person fest."
 }

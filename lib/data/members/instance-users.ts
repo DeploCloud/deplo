@@ -12,7 +12,9 @@ import {
   twoFactor as twoFactorTable,
 } from "../../db/schema/auth";
 import { setUserPassword } from "../../auth/password-credential";
+import { revokeLinkSessions } from "../../auth/link-sessions";
 import { revokeAllSessions } from "../../auth/session-records";
+import { isStaffUser } from "../../auth/staff-two-factor";
 import { assertPasswordPolicy } from "../../auth/credential-rules";
 import { assertPasswordNotPwned } from "../../pwned-password";
 import { avatarUrlFor, teamAvatarUrl } from "../../avatar";
@@ -289,6 +291,8 @@ export async function updateUserAdmin(input: {
       .where(eq(usersTable.id, input.userId));
     if (input.extensionGrants)
       await setUserInstanceGrants(tx, input.userId, input.extensionGrants);
+    if (await isStaffUser(input.userId, tx))
+      await revokeLinkSessions(tx, input.userId);
     if (newPassword) await setUserPassword(input.userId, newPassword, tx);
   });
 

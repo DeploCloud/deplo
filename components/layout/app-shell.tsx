@@ -10,6 +10,7 @@ import { ScrollToTop } from "./scroll-to-top";
 import { MobileNav } from "./mobile-nav";
 import { WarmTabs } from "./warm-tabs";
 import { GitConnectToast } from "@/components/shared/git-connect-toast";
+import { LoginLinkToast } from "@/components/shared/login-link-toast";
 import { DeployActivityProvider } from "./deploy-activity";
 import { TeamPulseProvider } from "./team-pulse";
 import { MigrationActivityProvider } from "./migration-activity";
@@ -68,6 +69,7 @@ export function AppShell({
                       <>
                         <NavigationHistoryTracker />
                         <GitConnectToast />
+                        <LoginLinkToast />
                         <Sidebar
                           capabilities={capabilities}
                           isAdmin={isAdmin}

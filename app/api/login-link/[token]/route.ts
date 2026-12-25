@@ -1,4 +1,7 @@
-import { openLoginLink } from "@/lib/data/account-links/login-link";
+import {
+  openLoginLink,
+  refusedLink,
+} from "@/lib/data/account-links/login-link";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { clientAddressKey } from "@/lib/http/client-address";
 import { rateLimit } from "@/lib/security";
@@ -26,7 +29,7 @@ export async function GET(
   return new Response(null, {
     status: 303,
     headers: {
-      location: ok ? await openLoginLink(token) : "/login?link=busy",
+      location: ok ? await openLoginLink(token) : await refusedLink("busy"),
       "cache-control": "no-store",
     },
   });

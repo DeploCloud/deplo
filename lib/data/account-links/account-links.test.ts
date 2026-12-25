@@ -148,8 +148,7 @@ async function open(browser: Browser, token: string) {
 }
 const whoIsIn = (browser: Browser) =>
   browser.visit(async () => (await getCurrentUser())?.id ?? null);
-async function signedIn(userId: string) {
-  const browser = makeBrowser();
+async function signedIn(userId: string, browser = makeBrowser()) {
   const res = await browser.visit(() =>
     login(`${userId}@example.io`, PASSWORD),
   );
@@ -364,6 +363,182 @@ test("a suspended person cannot activate, and the link still works once they are
   await makeBrowser().visit(() => activate(token, CHOSEN));
 });
 
+const saveUser = (userId: string, isInstanceAdmin: boolean) =>
+  staff(() =>
+    updateUserAdmin({
+      userId,
+      isInstanceAdmin,
+      suspended: false,
+      canExposePorts: false,
+      canMountHostVolumes: false,
+    }),
+  );
+
+test("a pending person made staff cannot be let in by an activation link", async () => {
+  await turnOnEmail();
+  for (const promote of [
+    (userId: string) => saveUser(userId, true),
+    (userId: string) => grant(userId),
+  ]) {
+    const { userId } = await pending();
+    const token = await activationLink(userId);
+    await promote(userId);
+
+    assert.equal(await activationLinkInfo(token), null);
+    await assert.rejects(
+      makeBrowser().visit(() => activate(token, CHOSEN)),
+      says("accountLinks.linkInvalid"),
+    );
+    for (const call of [
+      () => makeActivationLink(userId),
+      () => mailActivationLink(userId),
+      () => writePendingEmail(userId, "attacker@evil.com"),
+    ])
+      await assert.rejects(
+        staff(call as () => Promise<unknown>),
+        says("accountLinks.staffPending"),
+      );
+    assert.equal(mails.length, 0);
+    const [ada] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.id, userId));
+    assert.equal(ada.email, "ada@acme.com");
+    assert.deepEqual(await sessionsOf(userId), []);
+    await db.delete(usersTable).where(eq(usersTable.id, userId));
+  }
+});
+
+test("someone promoted while their login link was opening gets no session", async () => {
+  await pg.exec(`
+    create function promote() returns trigger language plpgsql as $$
+    begin
+      insert into extension_user_grants (user_id, permission, granted_at)
+      values (new.user_id, 'ext.hosting.support', now());
+      return new;
+    end $$;
+    create trigger promote after insert on session for each row execute function promote();
+  `);
+  try {
+    const browser = makeBrowser();
+    assert.equal(
+      (await open(browser, await loginLink())).to,
+      "/login?link=expired",
+    );
+    assert.equal(await whoIsIn(browser), null);
+    assert.deepEqual(await sessionsOf(CUSTOMER), []);
+  } finally {
+    await pg.exec("drop function promote() cascade");
+  }
+});
+
+test("becoming staff ends the sessions a link opened, and only those", async () => {
+  for (const promote of [
+    () => saveUser(CUSTOMER, true),
+    async () => {
+      await grant(CUSTOMER);
+      await saveUser(CUSTOMER, false);
+    },
+  ]) {
+    const byLink = makeBrowser();
+    await open(byLink, await loginLink());
+    const byPassword = await signedIn(CUSTOMER);
+    await saveUser(CUSTOMER, false);
+    assert.equal(await whoIsIn(byLink), CUSTOMER, "an ordinary save keeps it");
+
+    await promote();
+    assert.equal(await whoIsIn(byLink), null);
+    assert.equal(await whoIsIn(byPassword), CUSTOMER);
+    await db.delete(sessionTable);
+    await saveUser(CUSTOMER, false);
+  }
+});
+
+test("a dead activation link is refused before the password is looked at", async () => {
+  await assert.rejects(
+    makeBrowser().visit(() => activate("nothing", "weak")),
+    says("accountLinks.linkInvalid"),
+  );
+});
+
+test("activating signs whoever else is in out of that browser", async () => {
+  const { userId } = await pending();
+  const token = await activationLink(userId);
+  const browser = await signedIn(OTHER);
+  await browser.visit(() => activate(token, CHOSEN));
+  assert.equal(await whoIsIn(browser), userId);
+  assert.deepEqual(await sessionsOf(OTHER), []);
+});
+
+test("a pending person's name is short, on one line and carries no web address", async () => {
+  for (const name of [
+    "a".repeat(81),
+    "Ada\nYou won",
+    "you won, claim at https://evil.example",
+  ])
+    await assert.rejects(
+      staff(() => createPendingUser({ email: "x@x.io", name, locale: null })),
+      says("accountLinks.nameInvalid"),
+    );
+  await staff(() =>
+    createPendingUser({ email: "x@x.io", name: "a".repeat(80), locale: null }),
+  );
+});
+
+test("two creations at once: the username is chosen again, the email is refused by name", async () => {
+  const failOnce = (constraint: string) =>
+    pg.exec(`
+      create sequence clash_once;
+      create function clash() returns trigger language plpgsql as $$
+      begin
+        if nextval('clash_once') = 1 then
+          raise exception 'duplicate' using errcode = '23505', constraint = '${constraint}';
+        end if;
+        return new;
+      end $$;
+      create trigger clash before insert or update on users for each row execute function clash();
+    `);
+  const clear = () =>
+    pg.exec("drop function clash() cascade; drop sequence clash_once");
+
+  await failOnce("users_email_lower_uq");
+  await assert.rejects(pending(), says("account.emailTaken")).finally(clear);
+  await failOnce("users_username_uq");
+  const { userId } = await pending().finally(clear);
+  await failOnce("users_email_lower_uq");
+  await assert
+    .rejects(
+      staff(() => changePendingEmail(userId, "b@acme.com")),
+      says("account.emailTaken"),
+    )
+    .finally(clear);
+});
+
+test("with nobody to name in the activity, nothing is written or sent", async () => {
+  await turnOnEmail();
+  const { userId } = await pending();
+  const live = await activationLink(userId);
+  for (const call of [
+    () => insertPendingUser({ email: "x@x.io", name: "X", locale: null }),
+    () => makeActivationLink(userId),
+    () => mailActivationLink(userId),
+    () => writePendingEmail(userId, "x@x.io"),
+    () => makeLoginLink(CUSTOMER, { teamId: TEAM_A }),
+  ])
+    await assert.rejects(
+      makeBrowser().visit(call as () => Promise<unknown>),
+      says("auth.unauthorized"),
+    );
+  assert.equal(mails.length, 0);
+  assert.ok(await activationLinkInfo(live));
+  assert.equal((await db.select().from(accountLinks)).length, 1);
+  assert.equal(
+    (await db.select().from(usersTable).where(eq(usersTable.email, "x@x.io")))
+      .length,
+    0,
+  );
+});
+
 test("email changes only before activation", async () => {
   const { userId } = await pending();
   const old = await activationLink(userId);
@@ -545,6 +720,15 @@ test("two browsers opening one login link at once: only one gets in", async () =
   assert.equal((await sessionsOf(CUSTOMER)).length, 1);
 });
 
+test("a link session writes an IPv6 address the way a password sign-in does", async () => {
+  const at = () => makeBrowser(PANEL, "2001:db8:1:2:3:4:5:6");
+  await signedIn(CUSTOMER, at());
+  await open(at(), await loginLink());
+  const [a, b] = await sessionsOf(CUSTOMER);
+  assert.equal(a.ipAddress, b.ipAddress);
+  assert.match(a.ipAddress!, /^2001:0?db8:/);
+});
+
 test("the session keeps the browser's address, device and usual length", async () => {
   await open(makeBrowser(), await loginLink());
   const [row] = await sessionsOf(CUSTOMER);
@@ -627,7 +811,7 @@ test("another person signed in is signed out of that browser first", async () =>
 
 test("a refused link leaves whoever is signed in where they are", async () => {
   const browser = await signedIn(OTHER);
-  assert.equal((await open(browser, "nothing")).to, "/login?link=expired");
+  assert.equal((await open(browser, "nothing")).to, "/?link=expired");
   assert.equal(await whoIsIn(browser), OTHER);
 });
 

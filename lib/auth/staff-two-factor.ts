@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import { getDb } from "../db/client";
+import { getDb, type DbTx } from "../db/client";
 import { users } from "../db/schema/control-plane/identity";
 import { isHostingProfile } from "../data/hosting/profile";
 import { userInstanceGrants } from "../membership";
@@ -10,8 +10,8 @@ import { meetsTwoFactorMandate } from "../passkey-policy";
 import { signedInUserId } from "./current-user";
 
 // The column itself: storedInstanceAdmin already drops an admin this module refuses.
-async function adminRow(userId: string) {
-  const [row] = await getDb()
+async function adminRow(userId: string, tx?: DbTx) {
+  const [row] = await (tx ?? getDb())
     .select({
       admin: users.isInstanceAdmin,
       mustChangePassword: users.mustChangePassword,
@@ -23,10 +23,10 @@ async function adminRow(userId: string) {
 }
 
 /** An instance admin, or anyone holding an extension permission of reach `instance`. */
-export async function isStaffUser(userId: string): Promise<boolean> {
+export async function isStaffUser(userId: string, tx?: DbTx): Promise<boolean> {
   return (
-    Boolean((await adminRow(userId))?.admin) ||
-    (await userInstanceGrants(userId)).length > 0
+    Boolean((await adminRow(userId, tx))?.admin) ||
+    (await userInstanceGrants(userId, tx)).length > 0
   );
 }
 

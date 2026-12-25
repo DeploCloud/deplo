@@ -3,5 +3,7 @@
   "emailLocked": "L'email si può cambiare solo prima che la persona scelga una password",
   "linkInvalid": "Questo link di attivazione non funziona più. Chiedine uno nuovo.",
   "notMember": "Questa persona non è un membro di quel team",
-  "staff": "Un link di accesso non può aprire un account dello staff"
+  "staff": "Un link di accesso non può aprire un account dello staff",
+  "nameInvalid": "Il nome deve stare su una riga di massimo {max} caratteri, senza indirizzi web",
+  "staffPending": "I link di attivazione non valgono per gli account dello staff. Imposta tu una password per questa persona."
 }

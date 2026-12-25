@@ -3,5 +3,7 @@
   "emailLocked": "El correo solo se puede cambiar antes de que la persona elija una contraseña",
   "linkInvalid": "Este enlace de activación ya no funciona. Pide uno nuevo.",
   "notMember": "Esta persona no es miembro de ese equipo",
-  "staff": "Un enlace de inicio de sesión no puede abrir una cuenta del personal"
+  "staff": "Un enlace de inicio de sesión no puede abrir una cuenta del personal",
+  "nameInvalid": "El nombre debe caber en una línea de {max} caracteres como máximo, sin direcciones web",
+  "staffPending": "Los enlaces de activación no sirven para las cuentas del personal. Establece tú una contraseña para esta persona."
 }

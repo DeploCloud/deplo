@@ -11,6 +11,7 @@ import {
 } from "../lib/db/schema/auth";
 import { hashPassword } from "../lib/crypto";
 import { createOwnerWithTemporaryPassword } from "../lib/auth/create-account";
+import { revokeLinkSessions } from "../lib/auth/link-sessions";
 import {
   isDeploHostServer,
   isWildcardIp,
@@ -211,6 +212,7 @@ async function cmdOwner(handle: string) {
       .update(usersTable)
       .set({ isInstanceAdmin: true, suspended: false })
       .where(eq(usersTable.id, user.id));
+    await revokeLinkSessions(tx, user.id);
     await tx
       .insert(instanceSettings)
       .values({ id: "default", ownerUserId: user.id, updatedAt: now })
@@ -234,6 +236,7 @@ async function cmdAdmin(handle: string) {
     .update(usersTable)
     .set({ isInstanceAdmin: true })
     .where(eq(usersTable.id, user.id));
+  await revokeLinkSessions(getDb(), user.id);
   console.log(`\n  @${user.username} is now an instance admin.\n`);
 }
 

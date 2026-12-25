@@ -19,14 +19,17 @@ export const BROWSER_IP = "203.0.113.7";
 export const BROWSER_AGENT = "Mozilla/5.0 (test browser)";
 
 /** One browser: each `visit` is a request with Next's own cookie store, and what it sets is sent on the next one. */
-export function makeBrowser(origin = "https://deplo.example.com") {
+export function makeBrowser(
+  origin = "https://deplo.example.com",
+  ip = BROWSER_IP,
+) {
   const jar = new Map<string, string>();
   const url = new URL(origin);
   const headers = () =>
     new Headers({
       host: url.host,
       "x-forwarded-proto": url.protocol.slice(0, -1),
-      "x-forwarded-for": BROWSER_IP,
+      "x-forwarded-for": ip,
       "user-agent": BROWSER_AGENT,
       cookie: [...jar]
         .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)

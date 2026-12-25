@@ -3,5 +3,7 @@
   "emailLocked": "L'e-mail ne peut être modifié qu'avant que la personne choisisse un mot de passe",
   "linkInvalid": "Ce lien d'activation ne fonctionne plus. Demandez-en un nouveau.",
   "notMember": "Cette personne n'est pas membre de cette équipe",
-  "staff": "Un lien de connexion ne peut pas ouvrir un compte de l'équipe de l'instance"
+  "staff": "Un lien de connexion ne peut pas ouvrir un compte de l'équipe de l'instance",
+  "nameInvalid": "Le nom doit tenir sur une ligne de {max} caractères maximum, sans adresse web",
+  "staffPending": "Les liens d'activation ne sont pas destinés aux comptes de l'équipe de l'instance. Définissez plutôt un mot de passe pour cette personne."
 }

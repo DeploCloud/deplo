@@ -669,8 +669,11 @@ export async function memberExtensionGrants(
 }
 
 /** The instance-reach function permissions given to this person, for every team. */
-export async function userInstanceGrants(userId: string): Promise<string[]> {
-  const rows = await getDb()
+export async function userInstanceGrants(
+  userId: string,
+  tx?: DbTx,
+): Promise<string[]> {
+  const rows = await (tx ?? getDb())
     .select({ name: extensionUserGrants.permission })
     .from(extensionUserGrants)
     .where(eq(extensionUserGrants.userId, userId));
