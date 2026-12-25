@@ -16,11 +16,15 @@ import {
   Layers,
   Puzzle,
   Gauge,
+  FileSearch,
 } from "lucide-react";
 
 import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 
 import { backSection, type NavSection } from "./nav-item";
+
+/** The nav's word for a hosting Deplo: the shell only, never a check. */
+export const HOSTING_NAV = "hosting";
 
 export const SETTINGS_NAV: NavSection[] = [
   backSection("backToOverview", "/", "toOverview", true),
@@ -139,6 +143,14 @@ export const SETTINGS_NAV: NavSection[] = [
         href: "/settings/teams",
         icon: UsersRound,
         tooltip: "teams",
+        requiresAdmin: true,
+      },
+      {
+        label: "networkLogs",
+        href: "/settings/network-logs",
+        icon: FileSearch,
+        tooltip: "networkLogs",
+        requires: HOSTING_NAV,
         requiresAdmin: true,
       },
       // An instance admin has them on the Platform page instead.

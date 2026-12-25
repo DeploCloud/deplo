@@ -112,5 +112,12 @@
     "portsLeftOn": "{address} non si può ancora dare: ci sono ancora le porte di {names}. Si libera quando fanno di nuovo un deploy o un avvio, o vengono eliminati.",
     "appElsewhere": "Quell'App non è in questo team, o non è su questo server.",
     "notAssigned": "Quell'indirizzo non è più assegnato."
+  },
+  "networkLogs": {
+    "hostingOnly": "Solo un {brand} per hosting tiene i log di rete.",
+    "host": "{host} non è un dominio. Inseriscilo senza https:// né percorso.",
+    "time": "Inserisci una data e un'ora valide.",
+    "window": "Cerca da 1 minuto a 24 ore prima e dopo.",
+    "port": "Una porta è un numero da 1 a 65535."
   }
 }

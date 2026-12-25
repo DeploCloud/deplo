@@ -9,6 +9,7 @@ import { NAV } from "@/components/layout/nav-config/main-nav";
 import { canSee } from "@/components/layout/nav-config/nav-item";
 import { SETTINGS_NAV } from "@/components/layout/nav-config/settings-nav";
 import { messagesFor } from "@/lib/i18n/catalog";
+import { HOSTING_NAV } from "@/components/layout/nav-config/settings-nav";
 import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 import { SEARCH_QUERY } from "./search-query";
@@ -411,7 +412,11 @@ test("every gate names a capability that exists", () => {
     ...dbPageEntries("db_1", t),
     ...teamPageEntries([{ id: "t2", name: "Acme", slug: "acme" }], "t1", t),
   ];
-  const known = new Set<string>([...ALL_CAPABILITIES, EXTENSION_SETTINGS_NAV]);
+  const known = new Set<string>([
+    ...ALL_CAPABILITIES,
+    EXTENSION_SETTINGS_NAV,
+    HOSTING_NAV,
+  ]);
   for (const row of rows) {
     for (const cap of [row.requires, ...(row.requiresAny ?? [])]) {
       if (!cap) continue;

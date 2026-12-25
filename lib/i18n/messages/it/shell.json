@@ -41,7 +41,8 @@
       "backToStorage": "Torna all'archiviazione",
       "backToDatabase": "Torna al database",
       "extensions": "Estensioni",
-      "teams": "Team"
+      "teams": "Team",
+      "networkLogs": "Log di rete"
     },
     "tab": {
       "overview": "Panoramica",
@@ -105,7 +106,8 @@
       "extensions": "Pagine delle estensioni installate qui",
       "extensionSettings": "Impostazioni delle estensioni che puoi configurare",
       "teams": "Ogni team di questa istanza: sospendilo, chiudilo o limitalo",
-      "teamResources": "Il piano del tuo team e cosa usa"
+      "teamResources": "Il piano del tuo team e cosa usa",
+      "networkLogs": "Di chi è l'App che si è collegata o ha servito una visita, per le segnalazioni di abuso"
     },
     "section": {
       "team": "Team",

@@ -11,6 +11,7 @@ import { takeoverBlocksDashboard } from "@/lib/data/takeover";
 import { userHasPasskey } from "@/lib/passkey-policy";
 import { AppShell } from "@/components/layout/app-shell";
 import { LoginLinkToast } from "@/components/shared/login-link-toast";
+import { HOSTING_NAV } from "@/components/layout/nav-config/settings-nav";
 import {
   lockedTeamScreen,
   staffLockScreen,
@@ -93,9 +94,11 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
         team={team}
         teams={teams}
         breadcrumb={breadcrumb}
-        capabilities={
-          configures ? [...capabilities, EXTENSION_SETTINGS_NAV] : capabilities
-        }
+        capabilities={[
+          ...capabilities,
+          ...(configures ? [EXTENSION_SETTINGS_NAV] : []),
+          ...(hosting ? [HOSTING_NAV] : []),
+        ]}
         isAdmin={isAdmin}
         hasPasskey={hasPasskey}
         extensionPages={extensionPages}

@@ -6345,6 +6345,83 @@ type NetworkLogDaysChange {
   notApplied: [String!]
 }
 
+type NetworkLogMatch {
+  appId: ID
+
+  """The App's or the database's name."""
+  name: String
+  rows: [NetworkLogRow!]
+
+  """
+  Since when the team held the address; null when it was not the team's own.
+  """
+  since: String
+
+  """Null: no team is known for these rows."""
+  teamId: ID
+  teamName: String
+}
+
+"""
+offline: it did not answer. outdated: its server agent does not keep this log. removed: it is not in this instance anymore.
+"""
+enum NetworkLogNotReadReason {
+  offline
+  outdated
+  removed
+}
+
+type NetworkLogResult {
+  """Their logs do not go back to the start of the window."""
+  incomplete: [NetworkLogServer!]
+  matches: [NetworkLogMatch!]
+
+  """How many servers held the address in the window."""
+  searched: Int
+
+  """
+  There is more than the first 1000 rows, or more log than one search reads.
+  """
+  truncated: Boolean
+  unreachable: [NetworkLogUnreachable!]
+}
+
+"""
+A connection an App opened, or a visit to one: the fields of the other kind are null.
+"""
+type NetworkLogRow {
+  at: String
+  bytes: Float
+  destinationIp: String
+  destinationPort: Int
+  durationMs: Float
+
+  """The address the connection left the server from."""
+  egressIp: String
+  host: String
+  method: String
+
+  """Without the query string."""
+  path: String
+  protocol: String
+  serverName: String
+  sourceIp: String
+  sourcePort: Int
+  status: Int
+  visitorIp: String
+}
+
+type NetworkLogServer {
+  serverId: ID!
+  serverName: String
+}
+
+type NetworkLogUnreachable {
+  reason: NetworkLogNotReadReason
+  serverId: ID!
+  serverName: String
+}
+
 enum NotificationAlert {
   agent_certificate_failed
   agent_incompatible
@@ -7303,6 +7380,29 @@ type Query {
     """Part of a name, slug or id. Blank finds nothing."""
     q: String!
   ): SearchResults
+
+  """
+  Experimental: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port, the outgoing connections. Recorded in Activity.
+  """
+  searchNetworkLogs(
+    """ISO 8601."""
+    at: String!
+
+    """The domain visited."""
+    host: String
+
+    """An address of one of the servers, not a visitor's."""
+    ip: String!
+
+    """The port connected to."""
+    port: Int
+
+    """The visitor's address."""
+    visitor: String
+
+    """Minutes before and after `at`, 1 to 1440."""
+    windowMinutes: Int!
+  ): NetworkLogResult
 
   """Search registered users (by username/display name) to add to the team."""
   searchUsers(query: String!): [UserSearchResult!]

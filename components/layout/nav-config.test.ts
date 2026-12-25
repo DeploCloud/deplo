@@ -6,7 +6,8 @@ import { Layers } from "lucide-react";
 import { segmentLabelKey, sidebarMenuFor } from "./nav-config/active-route";
 import { appNav, appSettingsNav, type AppNavFlags } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
-import { SETTINGS_NAV } from "./nav-config/settings-nav";
+import { canSee } from "./nav-config/nav-item";
+import { HOSTING_NAV, SETTINGS_NAV } from "./nav-config/settings-nav";
 
 const FLAGS: AppNavFlags = {
   pathname: "/apps/blog",
@@ -188,11 +189,21 @@ test("System closes on Deplo, wearing the mark", () => {
       "/settings/certificates",
       "/settings/users",
       "/settings/teams",
+      "/settings/network-logs",
       "/settings/extensions",
       "/settings/platform",
     ],
   );
   assert.equal(system.items.at(-1)?.icon, Layers);
+});
+
+test("Network logs shows only to an admin of a hosting instance", () => {
+  const logs = SETTINGS_NAV.flatMap((s) => s.items).find(
+    (i) => i.href === "/settings/network-logs",
+  )!;
+  assert.equal(canSee(logs, new Set([HOSTING_NAV]), true), true);
+  assert.equal(canSee(logs, new Set([HOSTING_NAV]), false), false);
+  assert.equal(canSee(logs, new Set(), true), false);
 });
 
 test("Migrations is a tab of the Platform page, not a page of its own", () => {

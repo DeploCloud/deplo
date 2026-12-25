@@ -17,6 +17,7 @@
     "extensionUpdated": "Updated the {name} extension from {from} to {version}",
     "extensionSettingsChanged": "Changed the settings of the {name} extension",
     "networkLogDays": "Set network logs to keep connections for {connections, plural, one {# day} other {# days}} and visits for {access, plural, one {# day} other {# days}}",
+    "networkLogSearch": "Searched the network logs for {what}, from {from} to {to}",
     "userCreated": "Created an account for {name}",
     "activationLink": "Created an activation link for {name}",
     "activationEmail": "Emailed an activation link to {name}",

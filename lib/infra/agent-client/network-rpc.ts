@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { NetworkRpc } from "./connection";
-import { STACK_DEADLINE_MS } from "./deadlines";
+import { HOSTOPS_DEADLINE_MS, STACK_DEADLINE_MS } from "./deadlines";
 import { unary, type AgentChannel } from "./mtls-channel";
 
 export function networkRpc(channel: AgentChannel): NetworkRpc {
@@ -35,6 +35,16 @@ export function networkRpc(channel: AgentChannel): NetworkRpc {
     },
     applyServerLogs(req) {
       return unary(client.applyServerLogs.bind(client), req, STACK_DEADLINE_MS);
+    },
+    readConnectionLog(req) {
+      return unary(
+        client.readConnectionLog.bind(client),
+        req,
+        HOSTOPS_DEADLINE_MS,
+      );
+    },
+    readAccessLog(req) {
+      return unary(client.readAccessLog.bind(client), req, HOSTOPS_DEADLINE_MS);
     },
   };
 }

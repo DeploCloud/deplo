@@ -41,7 +41,8 @@
       "backToStorage": "Zurück zum Speicher",
       "backToDatabase": "Zurück zur Datenbank",
       "extensions": "Erweiterungen",
-      "teams": "Teams"
+      "teams": "Teams",
+      "networkLogs": "Netzwerk-Logs"
     },
     "tab": {
       "overview": "Übersicht",
@@ -105,7 +106,8 @@
       "extensions": "Seiten der hier installierten Erweiterungen",
       "extensionSettings": "Einstellungen der Erweiterungen, die du konfigurieren darfst",
       "teams": "Alle Teams dieser Instanz: eines sperren, schließen oder einschränken",
-      "teamResources": "Der Plan deines Teams und was es nutzt"
+      "teamResources": "Der Plan deines Teams und was es nutzt",
+      "networkLogs": "Wessen App sich verbunden oder einen Besuch beantwortet hat, für Missbrauchsmeldungen"
     },
     "section": {
       "team": "Team",

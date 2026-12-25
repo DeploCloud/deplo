@@ -52,6 +52,9 @@ import type {
   UpdateControlPlaneRequest,
   UpdateControlPlaneResponse,
   LinkAddresses,
+  ReadAccessLogResponse,
+  ReadConnectionLogResponse,
+  ReadServerLogRequest,
 } from "../../agent/gen/index.deplo.agent.v1";
 export type {
   HostInfoResponse,
@@ -165,6 +168,10 @@ export interface NetworkRpc {
   applyServerLogs(
     req: ApplyServerLogsRequest,
   ): Promise<ApplyServerLogsResponse>;
+  readConnectionLog(
+    req: ReadServerLogRequest,
+  ): Promise<ReadConnectionLogResponse>;
+  readAccessLog(req: ReadServerLogRequest): Promise<ReadAccessLogResponse>;
 }
 
 export interface AgentConnection extends NetworkRpc {

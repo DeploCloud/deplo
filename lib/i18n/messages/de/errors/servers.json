@@ -112,5 +112,12 @@
     "portsLeftOn": "{address} kann noch nicht vergeben werden: Die Ports von {names} liegen noch darauf. Sie wird frei, sobald diese ein neues Deployment haben, neu gestartet oder gelöscht werden.",
     "appElsewhere": "Diese App ist nicht in diesem Team oder nicht auf diesem Server.",
     "notAssigned": "Diese Adresse ist nicht mehr zugewiesen."
+  },
+  "networkLogs": {
+    "hostingOnly": "Nur ein {brand} für Hosting führt Netzwerk-Logs.",
+    "host": "{host} ist keine Domain. Gib sie ohne https:// und ohne Pfad ein.",
+    "time": "Gib ein gültiges Datum und eine gültige Uhrzeit ein.",
+    "window": "Suche von 1 Minute bis 24 Stunden davor und danach.",
+    "port": "Ein Port ist eine Zahl von 1 bis 65535."
   }
 }

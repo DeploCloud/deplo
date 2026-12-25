@@ -112,5 +112,12 @@
     "portsLeftOn": "{address} aún no se puede asignar: los puertos de {names} siguen en ella. Se libera cuando hagan otro deploy o se inicien de nuevo, o se eliminen.",
     "appElsewhere": "Esa App no está en este equipo, o no está en este servidor.",
     "notAssigned": "Esa dirección ya no está asignada."
+  },
+  "networkLogs": {
+    "hostingOnly": "Solo un {brand} de hosting guarda logs de red.",
+    "host": "{host} no es un dominio. Escríbelo sin https:// ni ruta.",
+    "time": "Escribe una fecha y una hora válidas.",
+    "window": "Busca de 1 minuto a 24 horas antes y después.",
+    "port": "Un puerto es un número del 1 al 65535."
   }
 }

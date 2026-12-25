@@ -41,7 +41,8 @@
       "backToStorage": "Back to storage",
       "backToDatabase": "Back to database",
       "extensions": "Extensions",
-      "teams": "Teams"
+      "teams": "Teams",
+      "networkLogs": "Network logs"
     },
     "tab": {
       "overview": "Overview",
@@ -105,7 +106,8 @@
       "extensions": "Pages of the extensions installed here",
       "extensionSettings": "Settings of the extensions you may configure",
       "teams": "Every team on this instance: suspend, close or limit one",
-      "teamResources": "Your team's plan and what it uses"
+      "teamResources": "Your team's plan and what it uses",
+      "networkLogs": "Whose App connected where or served a visit, for abuse reports"
     },
     "section": {
       "team": "Team",

@@ -17,6 +17,7 @@
     "extensionUpdated": "A mis à jour l'extension {name} de la {from} à la {version}",
     "extensionSettingsChanged": "Paramètres de l'extension {name} modifiés",
     "networkLogDays": "Logs réseau réglés : connexions pendant {connections, plural, one {# jour} other {# jours}} et visites pendant {access, plural, one {# jour} other {# jours}}",
+    "networkLogSearch": "Recherche de {what} dans les logs réseau, de {from} à {to}",
     "userCreated": "Compte créé pour {name}",
     "activationLink": "Lien d'activation créé pour {name}",
     "activationEmail": "Lien d'activation envoyé par e-mail à {name}",
