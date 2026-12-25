@@ -72,20 +72,24 @@ export async function stopBeforeMove(
   );
   return async () => {
     if ((await loadDeployment(depId))?.status === "ready") return;
-    await startStackOn(from, slug)
-      .then(() =>
-        log(
-          depId,
-          "warn",
-          `The move did not finish, so ${app.name} runs on ${where} again.`,
+    const { unlessSuspended } =
+      await import("../../data/team-lifecycle/suspension");
+    await unlessSuspended(app.teamId, app.id, () =>
+      startStackOn(from, slug)
+        .then(() =>
+          log(
+            depId,
+            "warn",
+            `The move did not finish, so ${app.name} runs on ${where} again.`,
+          ),
+        )
+        .catch((e) =>
+          log(
+            depId,
+            "error",
+            `The move did not finish and ${app.name} did not start again on ${where} (${messageOf(e)}).`,
+          ),
         ),
-      )
-      .catch((e) =>
-        log(
-          depId,
-          "error",
-          `The move did not finish and ${app.name} did not start again on ${where} (${messageOf(e)}).`,
-        ),
-      );
+    );
   };
 }

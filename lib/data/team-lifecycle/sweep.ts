@@ -20,34 +20,52 @@ import { instanceFrozen } from "../deplo-move/freeze";
 import { noDeployInFlight } from "../restart-loop-guard";
 import { runDueAppClosures } from "./app-suspension";
 import { runDueTeamClosures } from "./closure";
-import { rowsTo, startRows, stopRows, type Running } from "./running";
+import {
+  byOrder,
+  rowsTo,
+  startRows,
+  stopLate,
+  stopRows,
+  type Running,
+  type Silent,
+} from "./running";
 import { lifecycleLock } from "./suspension";
 
 // Often enough that a closure lands within the hour of its date.
 const TICK_MS = 15 * 60 * 1000;
 
-async function finish(
-  what: "stop" | "start",
-  run: typeof stopRows,
-): Promise<number> {
-  const teams = new Set((await rowsTo(what)).map((r) => r.teamId));
+// The lock is taken for one workload at a time: a suspension or a reactivation waits for that one only.
+async function finish(what: "stop" | "start"): Promise<number> {
+  const [run, dir] =
+    what === "stop" ? ([stopRows, -1] as const) : ([startRows, 1] as const);
+  const silent: Silent = new Map();
   let done = 0;
-  for (const teamId of teams)
-    done += await withKeyedLock(lifecycleLock(teamId), async () => {
+  for (const row of byOrder(await rowsTo(what), dir))
+    done += await withKeyedLock(lifecycleLock(row.teamId), async () => {
       // Read again under the lock: a suspension or a reactivation since the list wins.
-      const rows = await rowsTo(what, { teamId });
-      return rows.length - (await run(rows)).failed.length;
+      const rows = await rowsTo(what, { row });
+      return rows.length - (await run(rows, silent)).failed.length;
     });
   return done;
 }
 
 /** Stops what a suspension could not, its server not answering or this panel restarting halfway. */
-export const retryPendingStops = () => finish("stop", stopRows);
+export const retryPendingStops = () => finish("stop");
 
 /** Starts what a reactivation could not, for the same reasons. */
-export const retryPendingStarts = () => finish("start", startRows);
+export const retryPendingStarts = () => finish("start");
 
-// A deploy or a server move is Deplo's own copy landing: it stops the App itself when it is done.
+async function nothingSuspended(): Promise<boolean> {
+  const [row] = await getDb()
+    .select({
+      any: sql<boolean>`exists (select 1 from ${teamsTable} where suspended_at is not null)
+        or exists (select 1 from ${appsTable} where suspended_at is not null)`,
+    })
+    .from(sql`(select 1) as one`);
+  return !row?.any;
+}
+
+// A deploy, or the copy that ends a move, stops the App itself when it is done.
 async function suspendedAmong(
   serverId: string,
   ids: string[],
@@ -55,7 +73,6 @@ async function suspendedAmong(
   const db = getDb();
   const off = and(
     or(isNotNull(teamsTable.suspendedAt), isNotNull(appsTable.suspendedAt)),
-    isNull(appsTable.migrateFromServerId),
     isNull(appsTable.deletingAt),
     noDeployInFlight(),
   );
@@ -65,7 +82,14 @@ async function suspendedAmong(
       .from(appsTable)
       .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
       .where(
-        and(inArray(appsTable.id, ids), eq(appsTable.serverId, serverId), off),
+        and(
+          inArray(appsTable.id, ids),
+          or(
+            eq(appsTable.serverId, serverId),
+            eq(appsTable.migrateFromServerId, serverId),
+          ),
+          off,
+        ),
       ),
     db
       .select({ id: databasesTable.id, teamId: databasesTable.teamId })
@@ -94,7 +118,9 @@ async function suspendedAmong(
       ),
   ]);
   return [
-    ...apps.map((a) => ({ kind: "app" as const, ...a })),
+    ...apps
+      .filter((a) => !hasPendingLock(`app-lifecycle:${a.id}`))
+      .map((a) => ({ kind: "app" as const, ...a })),
     ...dbs.map((d) => ({ kind: "database" as const, ...d })),
     ...previews.map((p) => ({ kind: "preview" as const, ...p })),
   ];
@@ -105,20 +131,18 @@ export async function stopWhatCameBack(
   serverId: string,
   running: string[],
 ): Promise<void> {
+  if (await nothingSuspended()) return;
   const found = await suspendedAmong(serverId, running);
   if (!found.length || (await instanceFrozen())) return;
-  for (const teamId of new Set(found.map((r) => r.teamId))) {
-    // Being suspended or reactivated right now: the server's next report asks again.
-    if (hasPendingLock(lifecycleLock(teamId))) continue;
+  // Being suspended or reactivated right now: the server's next report asks again.
+  const free = found.filter((r) => !hasPendingLock(lifecycleLock(r.teamId)));
+  for (const { id, teamId } of byOrder(free, -1))
     await withKeyedLock(lifecycleLock(teamId), async () => {
-      const still = await suspendedAmong(serverId, running);
-      const { failed } = await stopRows(
-        still.filter((r) => r.teamId === teamId),
-      );
+      const still = await suspendedAmong(serverId, [id]);
+      const { failed } = await stopLate(teamId, still);
       for (const f of failed)
         console.warn(`[deplo] ${f.name} is suspended but runs: ${f.error}`);
     });
-  }
 }
 
 const held = globalThis as { __deploLifecycleLease?: string };
@@ -136,8 +160,8 @@ export async function runLifecycleSweep(now = new Date()): Promise<void> {
   held.__deploLifecycleLease = owner;
   try {
     for (const [what, step] of [
-      ["pending stops", () => retryPendingStops()],
       ["pending starts", () => retryPendingStarts()],
+      ["pending stops", () => retryPendingStops()],
       ["team closures", () => runDueTeamClosures(now)],
       ["App closures", () => runDueAppClosures(now)],
     ] as const)

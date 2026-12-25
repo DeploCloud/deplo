@@ -20,8 +20,8 @@ import type { Deployment, LogLine } from "../../types/deployment";
 import { formatBytes } from "../../utils";
 import { syncPreviewComment } from "../preview-comment";
 import { captureAfterReady } from "./screenshot";
-import { destroyStack, stopContainer } from "./stack-lifecycle";
-import { appReadOnly, teamBounds } from "../../data/team-lifecycle/bounds";
+import { destroyStack } from "./stack-lifecycle";
+import { teamBounds } from "../../data/team-lifecycle/bounds";
 import { portsMovedOff } from "../../data/ip-pool/binding";
 
 export function log(
@@ -59,23 +59,19 @@ export async function holdIfSuspended(
   appId: string,
 ): Promise<void> {
   const [app] = await getDb()
-    .select({ slug: appsTable.slug, teamId: appsTable.teamId })
+    .select({ teamId: appsTable.teamId })
     .from(appsTable)
     .where(eq(appsTable.id, appId))
     .limit(1);
-  const bounds =
-    app && (await withoutRequestCache(() => teamBounds(app.teamId)));
-  if (!bounds || !appReadOnly(bounds, appId)) return;
-  await stopContainer(app.slug);
-  await getDb()
-    .update(appsTable)
-    .set({ status: "idle", updatedAt: nowIso() })
-    .where(eq(appsTable.id, appId));
-  publishAppChanged(appId);
+  if (!app) return;
+  // Imported here: the suspension's own modules reach this one.
+  const { stopLanded } = await import("../../data/team-lifecycle/suspension");
+  if (!(await stopLanded(app.teamId, appId))) return;
+  const { suspended } = await withoutRequestCache(() => teamBounds(app.teamId));
   log(
     depId,
     "info",
-    bounds.suspended
+    suspended
       ? "Its team is suspended, so the app stays stopped."
       : "The app is suspended, so it stays stopped.",
   );

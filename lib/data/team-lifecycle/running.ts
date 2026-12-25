@@ -22,11 +22,12 @@ import {
   suspensionRunning,
   teams as teamsTable,
 } from "../../db/schema/control-plane/identity";
-import {
-  startContainer,
-  stopContainer,
-} from "../../deploy/build/stack-lifecycle";
+import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { connectAgent } from "../../infra/agent-client/connect";
+import {
+  AgentUnreachableError,
+  toAgentError,
+} from "../../infra/agent-client/errors";
 import { serverErrorText } from "../../infra/server-health";
 import { setAppStatus, startAppStack } from "../apps/lifecycle";
 import { switchDatabaseStack } from "../databases/lifecycle";
@@ -37,6 +38,8 @@ import {
   IN_PROGRESS,
   stopDeploymentRun,
 } from "../deployments/cancel-and-delete";
+import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
+import { startStackOn, stopStackOn } from "../volume-migration";
 
 export type Kind = "app" | "database" | "preview";
 export interface Running {
@@ -80,9 +83,32 @@ export function toStop(a: {
 async function runsOn(serverId: string, id: string, key: string) {
   const conn = await connectAgent(serverId);
   try {
-    return (await conn.listInstances(id, key, "")).some((i) => i.running);
+    // Between two crashes nothing runs, and Docker is about to start it again.
+    return (await conn.listInstances(id, key, "")).some(
+      (i) => i.running || i.state === "restarting",
+    );
   } finally {
     conn.close();
+  }
+}
+
+/** The servers that did not answer in this pass, and why: nothing more is asked of them. */
+export type Silent = Map<string, unknown>;
+
+const silence = (e: unknown) =>
+  toAgentError(e) instanceof AgentUnreachableError;
+
+async function ask<T>(
+  serverId: string,
+  silent: Silent,
+  fn: () => Promise<T>,
+): Promise<T> {
+  if (silent.has(serverId)) throw silent.get(serverId);
+  try {
+    return await fn();
+  } catch (e) {
+    if (silence(e)) silent.set(serverId, e);
+    throw e;
   }
 }
 
@@ -101,8 +127,27 @@ export async function stopInFlight(appIds: string[]): Promise<void> {
   for (const d of inFlight) await stopDeploymentRun(d.id, d.appId);
 }
 
-// Null when the App, database or preview is gone: nothing is left to switch.
-async function target(r: Running) {
+interface Target {
+  name: string;
+  /** Deplo has it on. */
+  on: boolean;
+  /** On, or on its way there. */
+  up: boolean;
+  /** Something else is bringing it up, or copying its data. */
+  busy: boolean;
+  /** Its container's names on a server. */
+  id: string;
+  key: string;
+  /** Where it may run: two servers while an App moves. */
+  servers: string[];
+  /** Where it starts. */
+  home: string;
+  stopped: () => Promise<void>;
+  start: () => Promise<void>;
+}
+
+// Undefined when the App, database or preview is gone: nothing is left to switch.
+async function target(r: Running): Promise<Target | undefined> {
   const db = getDb();
   if (r.kind === "app") {
     const [a] = await db
@@ -110,33 +155,41 @@ async function target(r: Running) {
         name: appsTable.name,
         slug: appsTable.slug,
         serverId: appsTable.serverId,
+        from: appsTable.migrateFromServerId,
         status: appsTable.status,
       })
       .from(appsTable)
       .where(eq(appsTable.id, r.id))
       .limit(1);
-    return (
-      a && {
-        name: a.name,
-        on: a.status === "active",
-        busy: ["building", "queued", "restoring"].includes(a.status),
-        runs: () => runsOn(a.serverId, r.id, a.slug),
-        stop: async () => {
-          await stopContainer(a.slug);
+    if (!a) return;
+    const { from } = a;
+    return {
+      name: a.name,
+      on: a.status === "active",
+      up: a.status === "active" || a.status === "starting",
+      busy:
+        a.status === "building" ||
+        a.status === "queued" ||
+        (!!from && hasPendingLock(`app-lifecycle:${r.id}`)),
+      id: r.id,
+      key: a.slug,
+      servers: from ? [a.serverId, from] : [a.serverId],
+      home: from ?? a.serverId,
+      stopped: () => setAppStatus(r.id, "idle"),
+      start: async () => {
+        await setAppStatus(r.id, "starting");
+        try {
+          // Its data is still on the server it leaves; its next deploy takes it to the new one.
+          await (from
+            ? startStackOn(from, a.slug)
+            : startAppStack(r.id, a.slug));
+        } catch (e) {
           await setAppStatus(r.id, "idle");
-        },
-        start: async () => {
-          await setAppStatus(r.id, "starting");
-          try {
-            await startAppStack(r.id, a.slug);
-          } catch (e) {
-            await setAppStatus(r.id, "idle");
-            throw e;
-          }
-          await setAppStatus(r.id, "active");
-        },
-      }
-    );
+          throw e;
+        }
+        await setAppStatus(r.id, "active");
+      },
+    };
   }
   if (r.kind === "database") {
     const [d] = await db
@@ -154,16 +207,30 @@ async function target(r: Running) {
       d && {
         name: d.name,
         on: d.status === "running",
+        up: d.status === "running",
         busy: d.status === "provisioning",
-        runs: () => runsOn(d.serverId, d.id, d.host),
-        stop: () => switchDatabaseStack(d, false),
+        id: d.id,
+        key: d.host,
+        servers: [d.serverId],
+        home: d.serverId,
+        stopped: async () => {
+          await db
+            .update(databasesTable)
+            .set({ status: "stopped" })
+            .where(eq(databasesTable.id, d.id));
+          publishDatabaseChanged(d.id);
+        },
         start: () => switchDatabaseStack(d, true),
       }
     );
   }
   const [p] = await db
-    .select({ key: appPreviewsTable.deployKey })
+    .select({
+      key: appPreviewsTable.deployKey,
+      serverId: sql<string>`coalesce(${appPreviewsTable.serverId}, ${appsTable.previewServerId}, ${appsTable.serverId})`,
+    })
     .from(appPreviewsTable)
+    .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
     .where(
       and(eq(appPreviewsTable.id, r.id), isNull(appPreviewsTable.tornDownAt)),
     )
@@ -172,77 +239,146 @@ async function target(r: Running) {
     p && {
       name: p.key,
       on: false,
+      up: false,
       busy: false,
-      runs: async () => true,
-      stop: () => stopContainer(p.key),
-      start: () => startContainer(p.key),
+      id: r.id,
+      key: p.key,
+      servers: [p.serverId],
+      home: p.serverId,
+      stopped: async () => {},
+      start: () => startStackOn(p.serverId, p.key),
     }
   );
 }
 
+// A move or a restore holds it: switched now, its data would end half copied. It stays owed.
+const beingCopied = (r: Running) =>
+  hasPendingLock(r.kind === "database" ? r.id : `restore:${r.id}`);
+const alone = <T>(r: Running, fn: () => Promise<T>) =>
+  r.kind === "database" ? withKeyedLock(r.id, fn) : fn();
+
+/** Stops it wherever it may run, and says whether it ran and what went wrong. */
+async function stopEverywhere(
+  t: Target,
+  asked: boolean,
+  silent: Silent,
+): Promise<{ ran: boolean; error: string | null }> {
+  const runs = (s: string) => ask(s, silent, () => runsOn(s, t.id, t.key));
+  let ran = !asked;
+  let error: string | null = null;
+  for (const s of t.servers)
+    try {
+      const here = asked ? await runs(s) : true;
+      ran ||= here;
+      await ask(s, silent, () => stopStackOn(s, t.key)).catch(async (e) => {
+        // A server refuses to stop a stack it does not have, as the one an App has not moved to yet.
+        const known = asked || t.servers.length > 1;
+        if (silence(e) || !known || (await runs(s))) throw e;
+      });
+    } catch (e) {
+      error ??= serverErrorText(e);
+    }
+  return { ran, error };
+}
+
 // Databases come up before the Apps that use them, and go down after.
 const ORDER: Record<Kind, number> = { database: 0, app: 1, preview: 2 };
-const byOrder = (rows: Running[], dir: 1 | -1) =>
+export const byOrder = <T extends Running>(rows: T[], dir: 1 | -1) =>
   [...rows].sort((a, b) => dir * (ORDER[a.kind] - ORDER[b.kind]));
 
 const rowOf = (r: Running) =>
   and(eq(suspensionRunning.kind, r.kind), eq(suspensionRunning.id, r.id));
 
 /** Stops each row; one its server did not stop keeps the error, and the lifecycle sweep tries again. */
-export async function stopRows(rows: Running[]): Promise<TeamSwitchResult> {
+export async function stopRows(
+  rows: Running[],
+  silent: Silent = new Map(),
+): Promise<TeamSwitchResult> {
   const failed: TeamSwitchResult["failed"] = [];
   for (const r of byOrder(rows, -1)) {
-    const t = await target(r);
-    try {
-      if (t && unsure(r) && !(await t.runs())) {
-        await forgetRow(r);
-        continue;
+    if (beingCopied(r)) continue;
+    await alone(r, async () => {
+      const t = await target(r);
+      const { ran, error } = t
+        ? await stopEverywhere(t, unsure(r), silent)
+        : { ran: true, error: null };
+      if (error !== null) {
+        failed.push({ kind: r.kind, name: t!.name, error });
+        await getDb()
+          .update(suspensionRunning)
+          // Seen running, it is owed a start even if it is off by the next try.
+          .set({ stopError: ran ? error : `${TO_CHECK}: ${error}` })
+          .where(rowOf(r));
+        return;
       }
-      await t?.stop();
-    } catch (e) {
-      const error = serverErrorText(e);
-      failed.push({ kind: r.kind, name: t!.name, error });
-      await getDb()
-        .update(suspensionRunning)
-        .set({ stopError: unsure(r) ? `${TO_CHECK}: ${error}` : error })
-        .where(rowOf(r));
-      continue;
-    }
-    await getDb()
-      .update(suspensionRunning)
-      .set({ stopError: null })
-      .where(rowOf(r));
-    if (r.kind === "app") await freeAfterStop(r.id);
-    // Docker leaves a stopped database off, and Start renders it again.
-    if (r.kind === "database") await portsMovedOff("databases", r.id);
+      if (ran) {
+        await t?.stopped();
+        await getDb()
+          .update(suspensionRunning)
+          .set({ stopError: null })
+          .where(rowOf(r));
+      } else await forgetRow(r);
+      if (r.kind === "app") await freeAfterStop(r.id);
+      // Docker leaves a stopped database off, and Start renders it again.
+      if (r.kind === "database" && ran) await portsMovedOff("databases", r.id);
+    });
   }
   return { failed };
 }
 
+/** The same for what came up once its team or App was suspended: what Deplo itself has on is owed a start, what Docker brought back is not. */
+export async function stopLate(
+  teamId: string,
+  rows: Running[],
+): Promise<TeamSwitchResult> {
+  for (const r of rows)
+    if ((await target(r))?.up)
+      await getDb()
+        .insert(suspensionRunning)
+        .values({
+          kind: r.kind,
+          id: r.id,
+          teamId,
+          appId:
+            r.kind === "app"
+              ? sql`(select id from ${appsTable} where id = ${r.id} and suspended_at is not null)`
+              : null,
+          stopError: TO_STOP,
+        })
+        .onConflictDoNothing();
+  return stopRows(rows);
+}
+
 /** Starts each row and forgets it; one that did not start is kept, and the lifecycle sweep tries again. */
-export async function startRows(rows: Running[]): Promise<TeamSwitchResult> {
+export async function startRows(
+  rows: Running[],
+  silent: Silent = new Map(),
+): Promise<TeamSwitchResult> {
   const failed: TeamSwitchResult["failed"] = [];
   for (const r of byOrder(rows, 1)) {
-    const t = await target(r);
-    // A deploy, a restore or a copy of this Deplo has it: looked at again once that is over.
-    if (
-      t?.busy ||
-      (r.kind !== "preview" && (await isPausedForMove(r.kind, r.id)))
-    )
-      continue;
-    // In error and never stopped, or started just before the panel went away: it is as it was.
-    const asItWas = r.stopError ? unsure(r) : t?.on;
-    try {
-      if (!asItWas) await t?.start();
-    } catch (e) {
-      failed.push({ kind: r.kind, name: t!.name, error: serverErrorText(e) });
-      await getDb()
-        .update(suspensionRunning)
-        .set({ stopError: null })
-        .where(rowOf(r));
-      continue;
-    }
-    await forgetRow(r);
+    if (beingCopied(r)) continue;
+    await alone(r, async () => {
+      const t = await target(r);
+      // A deploy, a restore or a copy of this Deplo has it: looked at again once that is over.
+      if (
+        t?.busy ||
+        (r.kind !== "preview" && (await isPausedForMove(r.kind, r.id)))
+      )
+        return;
+      // In error and never stopped, or started just before the panel went away: it is as it was.
+      const asItWas = r.stopError ? unsure(r) : t?.on;
+      try {
+        if (t && !asItWas) await ask(t.home, silent, t.start);
+      } catch (e) {
+        failed.push({ kind: r.kind, name: t!.name, error: serverErrorText(e) });
+        await getDb()
+          .update(suspensionRunning)
+          .set({ stopError: null })
+          .where(rowOf(r));
+        return;
+      }
+      await forgetRow(r);
+    });
   }
   return { failed };
 }
@@ -259,7 +395,7 @@ export const stillSuspended: SQL = sql`(${suspensionRunning.teamId} in (select i
 /** What is left to do: stop what a suspension has not stopped yet, or start what a reactivation still owes. */
 export async function rowsTo(
   what: "stop" | "start",
-  of: { teamId?: string; appId?: string } = {},
+  of: { teamId?: string; appId?: string; row?: Running } = {},
 ): Promise<(Running & { teamId: string })[]> {
   const rows = await getDb()
     .select({
@@ -276,6 +412,7 @@ export async function rowsTo(
           : not(stillSuspended),
         of.teamId ? eq(suspensionRunning.teamId, of.teamId) : undefined,
         of.appId ? eq(suspensionRunning.appId, of.appId) : undefined,
+        of.row ? rowOf(of.row) : undefined,
       ),
     );
   return rows as (Running & { teamId: string })[];

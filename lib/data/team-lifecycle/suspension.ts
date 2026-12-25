@@ -18,6 +18,7 @@ import { userError } from "../../i18n/user-error";
 import { PAY_URL_MAX } from "../../types/team";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
 import { recordActivity } from "../activity";
+import { setAppStatus } from "../apps/lifecycle";
 import { withKeyedLock } from "../keyed-mutex";
 import { isSuspended } from "./bounds";
 import {
@@ -28,6 +29,7 @@ import {
   rowsTo,
   startRows,
   stopInFlight,
+  stopLate,
   stopRows,
   TO_CHECK,
   TO_STOP,
@@ -258,9 +260,37 @@ export async function stopIfSuspended(
   teamId: string,
   r: { kind: "app" | "database"; id: string },
 ): Promise<void> {
-  if (!(await isSuspended(teamId, r.kind === "app" ? r.id : null))) return;
+  const off = () => isSuspended(teamId, r.kind === "app" ? r.id : null);
+  if (!(await off())) return;
   await withKeyedLock(lifecycleLock(teamId), async () => {
-    if (await isSuspended(teamId, r.kind === "app" ? r.id : null))
-      await stopRows([r]);
+    if (await off()) await stopLate(teamId, [r]);
+  });
+}
+
+/** Deplo's own deploy landed on a suspended App: it stays off, and is owed only the start it already was. Called holding no lock; false when it is not suspended. */
+export async function stopLanded(
+  teamId: string,
+  appId: string,
+): Promise<boolean> {
+  if (!(await isSuspended(teamId, appId))) return false;
+  return withKeyedLock(lifecycleLock(teamId), async () => {
+    if (!(await isSuspended(teamId, appId))) return false;
+    const { failed } = await stopRows([{ kind: "app", id: appId }]);
+    for (const f of failed) {
+      console.warn(`[deplo] ${appId} is suspended but may run: ${f.error}`);
+      await setAppStatus(appId, "idle");
+    }
+    return true;
+  });
+}
+
+/** Runs `start` unless the team or its App is suspended, which it cannot become meanwhile. Called holding no lock. */
+export async function unlessSuspended(
+  teamId: string,
+  appId: string,
+  start: () => Promise<void>,
+): Promise<void> {
+  await withKeyedLock(lifecycleLock(teamId), async () => {
+    if (!(await isSuspended(teamId, appId))) await start();
   });
 }

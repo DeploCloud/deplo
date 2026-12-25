@@ -72,6 +72,17 @@ test("a reactivation the panel left halfway starts the rest by itself", async ()
   assert.deepEqual(calls, []);
 });
 
+test("a reactivation left halfway, after a suspension its server never heard, is not undone", async () => {
+  server.offline = true;
+  await suspend();
+  server.offline = false;
+  await diesAt("reroute web", reactivate);
+  await runLifecycleSweep();
+  assert.ok(!calls.some((c) => c.startsWith("stop")), calls.join());
+  assert.deepEqual(running(), RAN);
+  assert.deepEqual(await remembered(), []);
+});
+
 test("Reactivate again starts what the first one left off, once each", async () => {
   await suspend();
   await diesAt("reroute web", reactivate);

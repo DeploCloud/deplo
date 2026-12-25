@@ -12,6 +12,7 @@ import { suspensionRunning } from "../../db/schema/control-plane/identity";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
+import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import { __resetLocalLeases } from "../../scheduler/lease";
 import {
   seedApp,
@@ -35,27 +36,45 @@ const LOCKS = Symbol.for("deplo.data.keyed-mutex");
 export let db: TestDb;
 export let pg: PGlite;
 export let calls: string[] = [];
-/** Which stacks run on the server, by their key. */
+/** Which stacks run on the server, by their key; on another server, `srv_2/<key>`. */
 export let up = new Set<string>();
+/** What Docker is restarting right now: not running, and back in a moment. */
+export let restarting = new Set<string>();
+/** The stacks another server has: it refuses to stop or start any other, as the agent does. */
+export let elsewhere = new Set<string>();
+/** Which servers were asked anything. */
+export let asked: string[] = [];
 /** What its server does not start. */
 export let broken = new Set<string>();
-export const server: { offline: boolean; dies?: string; died?: () => void } = {
-  offline: false,
-};
+export const server: {
+  offline: boolean | string;
+  dies?: string;
+  died?: () => void;
+  /** What happens while the server does `<verb> <key>`. */
+  during: Record<string, () => Promise<unknown>>;
+} = { offline: false, during: {} };
+export const SERVER_2 = "srv_2";
 
 /** web and db-one run, idle and broken do not, failed runs though Deplo has it in error. */
 export function suspensionFixture(): void {
   before(async () => {
     ({ db, pg } = await makeTestDb());
     __setTestDb(db);
-    __setAgentConnectorForTest(async () => {
-      if (server.offline) throw new Error("the server is not answering");
-      const act = (what: string, runs: boolean) => async (slug: string) => {
+    __setAgentConnectorForTest(async (id) => {
+      asked.push(id);
+      if (server.offline === true || server.offline === id)
+        throw new AgentUnreachableError("the server is not answering");
+      const here = (slug: string) => (id === SERVER_1 ? slug : `${id}/${slug}`);
+      const act = (what: string, runs: boolean) => async (key: string) => {
+        const slug = here(key);
         if (server.dies === `${what} ${slug}`) {
           server.died?.();
           await new Promise(() => {});
         }
         calls.push(`${what} ${slug}`);
+        await server.during[`${what} ${slug}`]?.();
+        if (id !== SERVER_1 && !elsewhere.has(slug))
+          return { ok: false, error: "no such stack" };
         if (runs && broken.has(slug)) return { ok: false, error: "no image" };
         if (runs) up.add(slug);
         else up.delete(slug);
@@ -68,7 +87,11 @@ export function suspensionFixture(): void {
         reroute: async (r: { slug: string }) => act("reroute", true)(r.slug),
         readStack: async () => ({ exists: true, yaml: "services: {}\n" }),
         listInstances: async (_id: string, slug: string) => [
-          { name: slug, running: up.has(slug) },
+          {
+            name: slug,
+            running: up.has(here(slug)),
+            state: restarting.has(here(slug)) ? "restarting" : "",
+          },
         ],
         close() {},
       } as unknown as AgentConnection;
@@ -80,8 +103,9 @@ export function suspensionFixture(): void {
     await pg.close();
   });
   beforeEach(async () => {
-    Object.assign(server, { offline: false, dies: undefined });
+    Object.assign(server, { offline: false, dies: undefined, during: {} });
     __resetLocalLeases();
+    forgetLocks();
     await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
       truncate table databases, suspension_running, activities restart identity cascade;
       ${TRUNCATE_IDENTITY}`);
@@ -92,6 +116,7 @@ export function suspensionFixture(): void {
       ],
     });
     await seedServer(db, SERVER_1, { provisioned: true });
+    await seedServer(db, SERVER_2, { provisioned: true });
     for (const [slug, status] of [
       ["web", "active"],
       ["idle", "idle"],
@@ -113,11 +138,31 @@ export function suspensionFixture(): void {
       .where(eq(databasesTable.id, "db_2"));
     up = new Set(["web", "failed", "db-one"]);
     broken = new Set();
+    restarting = new Set();
+    elsewhere = new Set();
     calls = [];
+    asked = [];
   });
 }
 
-export const forgetCalls = () => void (calls = []);
+export const forgetCalls = () => {
+  calls = [];
+  asked = [];
+};
+/** web keeps data on SERVER_1 and moves to SERVER_2; its deploy there has not finished. */
+export const moveWeb = () =>
+  db
+    .update(appsTable)
+    .set({
+      serverId: SERVER_2,
+      migrateFromServerId: SERVER_1,
+      compose: `${STACK}    volumes: [data:/data]\nvolumes:\n  data: {}\n`,
+    })
+    .where(eq(appsTable.id, "prj_web"));
+export const rowsLeft = async () =>
+  Object.fromEntries(
+    (await db.select().from(suspensionRunning)).map((r) => [r.id, r.stopError]),
+  );
 export const staff = <T>(fn: () => Promise<T>) =>
   runWithIdentity({ userId: STAFF, teamId: TEAM_B }, fn);
 export const asOwner = <T>(fn: () => Promise<T>) =>
@@ -131,6 +176,11 @@ export const dockerRestarts = (...slugs: string[]) => {
   for (const s of slugs) up.add(s);
   calls = [];
 };
+
+const forgetLocks = () =>
+  (globalThis as unknown as Record<symbol, Map<string, unknown>>)[
+    LOCKS
+  ]!.clear();
 
 /** The panel goes away while its server is doing `at`, and comes back holding no lock. */
 export async function diesAt(
@@ -149,8 +199,6 @@ export async function diesAt(
   assert.equal(await Promise.race([reached, late]), "died");
   clearTimeout(timer);
   server.dies = undefined;
-  (globalThis as unknown as Record<symbol, Map<string, unknown>>)[
-    LOCKS
-  ]!.clear();
+  forgetLocks();
   calls = [];
 }

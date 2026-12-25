@@ -1,9 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { eq } from "drizzle-orm";
-
-import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { appPreviews } from "../../db/schema/control-plane/deployments";
 import type { ContainerStat } from "../../agent/gen/index.deplo.agent.v1";
 import { rerouteApp } from "../../deploy/build/reroute";
@@ -11,7 +8,6 @@ import { reconcileAppStatusFromTelemetry } from "../app-status-reconcile";
 import {
   seedDeployment,
   seedPreview,
-  seedServer,
   SERVER_1,
 } from "../app-graph-test-helpers";
 import { rerouteDatabase } from "../databases/stack";
@@ -104,16 +100,13 @@ test("only the suspended App and its previews are stopped again", async () => {
   ]);
 });
 
-test("a deploy or a move of Deplo's own is left to finish; another server's report is not its business", async () => {
+test("a deploy or a copy of Deplo's own is left to finish; another server's report is not its business", async () => {
   await staff(() => suspendTeam(TEAM_A));
-  await seedServer(db, "srv_2", { provisioned: true });
   await seedDeployment(db, { id: "dpl", appId: "prj_web", status: "building" });
-  await db
-    .update(appsTable)
-    .set({ migrateFromServerId: "srv_2" })
-    .where(eq(appsTable.id, "prj_idle"));
+  const copied = await holdKeyedLock("app-lifecycle:prj_idle");
   dockerRestarts("web", "idle", "failed");
   assert.deepEqual(await report("prj_web", "prj_idle"), []);
+  copied();
   await stopWhatCameBack("srv_2", ["prj_failed", "db_1"]);
   assert.deepEqual(calls, []);
 });
