@@ -227,6 +227,7 @@
     "deletedUser": "Utente eliminato"
   },
   "teams": {
+    "created": "Team creato",
     "suspended": "{failed, plural, =0 {Team sospeso, App e database fermati} one {Team sospeso; # App o database non si è fermato} other {Team sospeso; # App o database non si sono fermati}}",
     "reactivated": "{failed, plural, =0 {Team riattivato, riavviato ciò che era in esecuzione} one {Team riattivato; # App o database non è partito} other {Team riattivato; # App o database non sono partiti}}",
     "closing": "Team chiuso; verrà eliminato il {date}",

@@ -2,7 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import {
   teamCeilingCapabilities,
   teamCeilings,
@@ -94,6 +94,22 @@ export async function setTeamCeiling(
   return writeTeamCeiling(teamId, capabilities, { actor: await actorName() });
 }
 
+/** For a team with no ceiling yet, a new one included, in the caller's transaction. */
+export async function insertCeiling(
+  tx: DbTx,
+  teamId: string,
+  capabilities: readonly string[],
+): Promise<Capability[]> {
+  const caps = ALL_CAPABILITIES.filter(
+    (c) => c === "view" || capabilities.includes(c),
+  );
+  await tx.insert(teamCeilings).values({ teamId, updatedAt: nowIso() });
+  await tx
+    .insert(teamCeilingCapabilities)
+    .values(caps.map((capability) => ({ teamId, capability })));
+  return caps;
+}
+
 /** Ungated, for the hosting engine too: the caller holds its own gate. */
 export async function writeTeamCeiling(
   teamId: string,
@@ -107,16 +123,9 @@ export async function writeTeamCeiling(
     throw userError("teams.ceiling.unknown", { capability: unknown });
   return withKeyedLock(lifecycleLock(teamId), async () => {
     await teamState(teamId);
-    const caps = capabilities
-      ? ALL_CAPABILITIES.filter((c) => c === "view" || capabilities.includes(c))
-      : null;
-    await getDb().transaction(async (tx) => {
+    const caps = await getDb().transaction(async (tx) => {
       await tx.delete(teamCeilings).where(eq(teamCeilings.teamId, teamId));
-      if (!caps) return;
-      await tx.insert(teamCeilings).values({ teamId, updatedAt: nowIso() });
-      await tx
-        .insert(teamCeilingCapabilities)
-        .values(caps.map((capability) => ({ teamId, capability })));
+      return capabilities && insertCeiling(tx, teamId, capabilities);
     });
     await recordActivity(
       "instance",
