@@ -39,7 +39,8 @@
   "scopedToken": "Este token de API tem escopo limitado, então não pode criar uma equipe.",
   "suspended": {
     "readOnly": "Esta equipe está suspensa, então nada nela pode ser alterado. Os backups ainda podem ser baixados.",
-    "payUrlInvalid": "O link de pagamento precisa ser um endereço https:// completo."
+    "payUrlInvalid": "O link de pagamento precisa ser um endereço https:// completo.",
+    "payUrlTooLong": "O link de pagamento pode ter no máximo {max} caracteres."
   },
   "closing": {
     "cancelFirst": "Esta equipe está sendo encerrada. Cancele o encerramento antes de reativá-la."

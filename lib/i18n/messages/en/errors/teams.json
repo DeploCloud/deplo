@@ -39,7 +39,8 @@
   "scopedToken": "This API token is scoped, so it can't create a team.",
   "suspended": {
     "readOnly": "This team is suspended, so nothing in it can be changed. Its backups can still be downloaded.",
-    "payUrlInvalid": "The payment link must be a full https:// address."
+    "payUrlInvalid": "The payment link must be a full https:// address.",
+    "payUrlTooLong": "The payment link can be at most {max} characters."
   },
   "closing": {
     "cancelFirst": "This team is closing. Cancel the closure before reactivating it."

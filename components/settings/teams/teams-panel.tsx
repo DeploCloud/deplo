@@ -17,6 +17,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useFormats } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
+import { PAY_URL_MAX } from "@/lib/types/team";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import { PageHeader } from "@/components/shared/page-header";
 import { TeamAvatar } from "@/components/shared/user-avatar";
@@ -174,6 +175,7 @@ function TeamRow({
         type="url"
         inputMode="url"
         value={payUrl}
+        maxLength={PAY_URL_MAX}
         placeholder="https://"
         onChange={(e) => setPayUrl(e.target.value)}
       />

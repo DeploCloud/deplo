@@ -15,6 +15,7 @@ import { requireInstanceAdmin } from "../../membership";
 import { nowIso } from "../../ids";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
+import { PAY_URL_MAX } from "../../types/team";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
@@ -82,6 +83,8 @@ export async function applyTeamSuspension(
 function checkedPayUrl(raw: string | null | undefined): string | null {
   const value = raw?.trim();
   if (!value) return null;
+  if (value.length > PAY_URL_MAX)
+    throw userError("teams.suspended.payUrlTooLong", { max: PAY_URL_MAX });
   let url: URL;
   try {
     url = new URL(value);

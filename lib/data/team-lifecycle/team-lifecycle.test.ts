@@ -868,4 +868,15 @@ describe("the link to pay (decision 2026-12-25)", () => {
       .where(eq(teamsTable.id, TEAM_A));
     assert.equal(t.s, null, "nothing was suspended");
   });
+
+  test("at most 2048 characters", async () => {
+    const base = "https://pay.example.com/";
+    const longest = base + "a".repeat(2048 - base.length);
+    await assert.rejects(
+      staff(() => suspendTeam(TEAM_A, null, `${longest}a`)),
+      refusal("teams.suspended.payUrlTooLong"),
+    );
+    await staff(() => suspendTeam(TEAM_A, null, longest));
+    assert.equal(await link(), longest);
+  });
 });

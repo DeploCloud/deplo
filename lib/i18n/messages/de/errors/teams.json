@@ -39,7 +39,8 @@
   "scopedToken": "Dieses API-Token ist eingeschränkt und kann daher kein Team erstellen.",
   "suspended": {
     "readOnly": "Dieses Team ist gesperrt, daher lässt sich darin nichts ändern. Seine Backups kannst du weiterhin herunterladen.",
-    "payUrlInvalid": "Der Zahlungslink muss eine vollständige https://-Adresse sein."
+    "payUrlInvalid": "Der Zahlungslink muss eine vollständige https://-Adresse sein.",
+    "payUrlTooLong": "Der Zahlungslink darf höchstens {max} Zeichen lang sein."
   },
   "closing": {
     "cancelFirst": "Dieses Team wird geschlossen. Brich die Schließung ab, bevor du es reaktivierst."

@@ -39,7 +39,8 @@
   "scopedToken": "Ce jeton d'API a une portée limitée, il ne peut donc pas créer d'équipe.",
   "suspended": {
     "readOnly": "Cette équipe est suspendue, rien ne peut donc y être modifié. Ses sauvegardes restent téléchargeables.",
-    "payUrlInvalid": "Le lien de paiement doit être une adresse https:// complète."
+    "payUrlInvalid": "Le lien de paiement doit être une adresse https:// complète.",
+    "payUrlTooLong": "Le lien de paiement peut contenir au plus {max} caractères."
   },
   "closing": {
     "cancelFirst": "Cette équipe est en cours de fermeture. Annulez la fermeture avant de la réactiver."
