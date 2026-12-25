@@ -104,6 +104,34 @@ test("the detail holds what the page needs, and opens when the use cannot be rea
   assert.deepEqual(reader.may, { manage: false, customers: false });
 });
 
+test("what is internal of a service never leaves the worker, nor an email for who may not see it", async () => {
+  const host = hosting();
+  const kept = {
+    request_hash: "SECRET-hash",
+    lease_token: "SECRET-lease",
+    pay_url: "https://billing.example.com/SECRET",
+    job_json: '{"attempt":"SECRET"}',
+  };
+  await seed(host, {
+    services: [kept, { ...kept, state: "failed" }, kept, kept],
+  });
+  for (const [fn, input] of [
+    ["services.list", { page: 0 }],
+    ["services.read", { id: "svc_1" }],
+    ["customers.read", { id: "cus_1" }],
+    ["services.lifecycle", { serviceId: "svc_1", op: "suspend" }],
+    ["customers.lifecycle", { serviceId: "svc_3", op: "suspend" }],
+    ["services.retry", { id: "svc_2" }],
+    ["services.move", { id: "svc_4", serverId: "srv_2" }],
+  ] as const) {
+    const r = await host.call<Result<unknown>>(fn, input);
+    const said = JSON.stringify(good(r));
+    assert.doesNotMatch(said, /SECRET|lease|checked_at/, fn);
+    if (fn.startsWith("services."))
+      assert.doesNotMatch(said, /mario@example\.com/, fn);
+  }
+});
+
 test("the servers to move to: on, accepted, another one, with room for all the customer has", async () => {
   const host = hosting();
   await seed(host, { services: [{ memory_mb: 2048 }] });

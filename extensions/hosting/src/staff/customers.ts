@@ -16,14 +16,20 @@ import {
   refuse,
   type ServiceRow,
 } from "../shared/types";
-import { byId, lifecycleAs, search } from "./services";
+import {
+  byId,
+  lifecycleAs,
+  search,
+  type ServiceShown,
+  shown,
+} from "./services";
 
 /** `billing` is the name of the integration that sent them. */
 export type CustomerListed = CustomerRow & { billing: string };
 
 export interface CustomerCard {
   customer: CustomerRow;
-  services: ServiceRow[];
+  services: ServiceShown[];
   /** Null when Deplo has no user for them, or no longer. */
   user: InstanceUser | null;
   /** `sends_link`: the billing sends the activation link, not Deplo. */
@@ -97,7 +103,7 @@ const read: Fn<{ id: string }, CustomerCard> = async ({ id }, who) => {
     !!who?.permissions.includes(`ext.hosting.${name}`);
   return ok({
     customer,
-    services: services as ServiceRow[],
+    services: (services as ServiceRow[]).map(shown),
     user,
     billing: {
       name: integration?.name ?? "",

@@ -11,8 +11,8 @@ import {
   skeleton,
   when,
 } from "../shared/kit";
-import type { ServiceRow } from "../shared/types";
 import type { CustomerCard, ExportPart } from "../staff/customers";
+import type { ServiceShown } from "../staff/services";
 import {
   addressOf,
   facts,
@@ -220,7 +220,7 @@ export function render(ctx: Ctx) {
     );
   }
 
-  const serviceCard = (card: CustomerCard, s: ServiceRow) =>
+  const serviceCard = (card: CustomerCard, s: ServiceShown) =>
     h(
       "section",
       { className: "card" },

@@ -20,10 +20,13 @@ import {
   type LimitName,
   type Page,
   type Result,
-  type ServiceRow,
   type State,
 } from "../shared/types";
-import { opsOf, type ServiceDetail } from "../staff/services";
+import {
+  opsOf,
+  type ServiceDetail,
+  type ServiceShown,
+} from "../staff/services";
 
 const DAY_MS = 24 * 3600_000;
 const POLL_MS = 10_000;
@@ -125,8 +128,10 @@ export const facts = (rows: [string, Node | string | null | false][]) =>
       ),
   );
 
-export const stateBadge = ({ t }: Ctx, { state }: Pick<ServiceRow, "state">) =>
-  badge(t(`ui.common.state.${state}`), TONE[state]);
+export const stateBadge = (
+  { t }: Ctx,
+  { state }: Pick<ServiceShown, "state">,
+) => badge(t(`ui.common.state.${state}`), TONE[state]);
 
 const day = ({ ui }: Ctx, at: number) =>
   new Date(at).toLocaleDateString(ui.lang, { dateStyle: "long" });
@@ -146,16 +151,16 @@ const STEP: Record<string, string> = {
 };
 
 /** It is there: it has an address, and something to measure. */
-const exists = ({ state }: ServiceRow) =>
+const exists = ({ state }: ServiceShown) =>
   state === "active" || state === "suspended" || state === "closing";
 /** Where the service answers; nothing once it is gone. */
-export const addressOf = (s: ServiceRow) => (exists(s) ? s.url : null);
+export const addressOf = (s: ServiceShown) => (exists(s) ? s.url : null);
 
-const inProgress = ({ state, job }: ServiceRow) =>
+const inProgress = ({ state, job }: ServiceShown) =>
   state === "provisioning" || job !== null;
 
 /** What is going on, when the state alone does not say it: a creation, a closure, a failure. */
-export function standing(ctx: Ctx, s: ServiceRow): HTMLElement | null {
+export function standing(ctx: Ctx, s: ServiceShown): HTMLElement | null {
   const { t } = ctx;
   if (s.job === "cleanup") return notice(t("ui.services.cleanup"), "warn");
   if (s.state === "provisioning")
@@ -221,7 +226,7 @@ export function standing(ctx: Ctx, s: ServiceRow): HTMLElement | null {
 /** The buttons its state allows; what stops the service asks first. */
 export function operations(
   ctx: Ctx,
-  s: ServiceRow,
+  s: ServiceShown,
   more: { customer: string; graceDays: number },
   run: (op: LifecycleOp) => unknown,
 ): HTMLButtonElement[] {

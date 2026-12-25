@@ -7,24 +7,55 @@ import {
   type CustomerRow,
   type Fn,
   type LifecycleOp,
+  LIMIT_NAMES,
   ok,
   type Page,
   PAGE_SIZE,
   refuse,
+  type Result,
   type ServiceIpRow,
   type ServiceRow,
   type State,
 } from "../shared/types";
 import { usageOf } from "../usage";
 
-export type ServiceListed = ServiceRow & { customer_name: string };
+/** All that a page shows of a service: nothing else of its row leaves the worker. */
+const SHOWN = [
+  "id",
+  "order_id",
+  "product_name",
+  "state",
+  "mode",
+  "job",
+  "step",
+  "deadline_at",
+  "app_name",
+  "url",
+  "domain",
+  "error_code",
+  "error_message",
+  "error_owner",
+  "created_at",
+  "ready_at",
+  "suspended_at",
+  "delete_after",
+  "deleted_at",
+  ...LIMIT_NAMES,
+] as const satisfies (keyof ServiceRow)[];
+export type ServiceShown = Pick<ServiceRow, (typeof SHOWN)[number]>;
+export const shown = (s: ServiceRow) =>
+  Object.fromEntries(SHOWN.map((c) => [c, s[c]])) as unknown as ServiceShown;
+const answered = (r: Result<ServiceRow>): Result<ServiceShown> =>
+  r.ok ? ok(shown(r.value)) : r;
+
+export type ServiceListed = ServiceShown & { customer_name: string };
 
 export interface ServiceDetail {
-  service: ServiceRow;
+  service: ServiceShown;
   ips: ServiceIpRow[];
   /** Null when it cannot be measured now. */
   usage: ApiUsage | null;
-  customer: Pick<CustomerRow, "id" | "name" | "email"> | null;
+  customer: Pick<CustomerRow, "id" | "name"> | null;
   /** The name of its server. */
   server: string | null;
   /** Where it can move now; empty when it cannot. */
@@ -106,7 +137,7 @@ const list: Fn<
   return ok({
     ...found,
     rows: found.rows.map((s) => ({
-      ...s,
+      ...shown(s),
       customer_name: names.get(s.customer_id)!,
     })),
   });
@@ -176,7 +207,7 @@ function refusalOf(service: Standing, op: LifecycleOp) {
 
 /** `customers.lifecycle` and `services.lifecycle` differ only in the permission they need. */
 export const lifecycleAs =
-  (action: string): Fn<{ serviceId: string; op: LifecycleOp }, ServiceRow> =>
+  (action: string): Fn<{ serviceId: string; op: LifecycleOp }, ServiceShown> =>
   async ({ serviceId, op }, who) => {
     if (!Object.hasOwn(ALLOWED, String(op)))
       return refuse("invalid_request", "provider", "Unknown operation.");
@@ -186,7 +217,7 @@ export const lifecycleAs =
     if (refusal) return refusal;
     const done = await lifecycle(service, op, { by: "staff" });
     if (done.ok) await logStaff(who, action, service.id, op);
-    return done;
+    return answered(done);
   };
 
 /**
@@ -253,14 +284,10 @@ const read: Fn<{ id: string }, ServiceDetail> = async ({ id }, who) => {
   const may = (name: string) =>
     !!who?.permissions.includes(`ext.hosting.${name}`);
   return ok({
-    service,
+    service: shown(service),
     ips: ips.sort((a, b) => Number(b.main) - Number(a.main)),
     usage,
-    customer: customer && {
-      id: customer.id,
-      name: customer.name,
-      email: customer.email,
-    },
+    customer: customer && { id: customer.id, name: customer.name },
     server: servers.find((s) => s.serverId === service.server_id)?.name ?? null,
     rooms: rooms.map((s) => ({ id: s.serverId, name: s.name })),
     pending,
@@ -269,16 +296,16 @@ const read: Fn<{ id: string }, ServiceDetail> = async ({ id }, who) => {
   });
 };
 
-const again: Fn<{ id: string }, ServiceRow> = async ({ id }, who) => {
+const again: Fn<{ id: string }, ServiceShown> = async ({ id }, who) => {
   const service = await byId("services", id);
   if (!service) return notFound();
   if (service.state !== "failed") return wrongState();
   const done = await retry(service);
   if (done.ok) await logStaff(who, "services.retry", service.id);
-  return done;
+  return answered(done);
 };
 
-const toServer: Fn<{ id: string; serverId: string }, ServiceRow> = async (
+const toServer: Fn<{ id: string; serverId: string }, ServiceShown> = async (
   { id, serverId },
   who,
 ) => {
@@ -311,7 +338,7 @@ const toServer: Fn<{ id: string; serverId: string }, ServiceRow> = async (
     );
   const done = await move(service, serverId, time);
   if (done.ok) await logStaff(who, "services.move", service.id, target.name);
-  return done;
+  return answered(done);
 };
 
 export const functions = {
