@@ -13,16 +13,20 @@ const START = Date.parse("2026-12-26T10:00:00.000Z");
 beforeEach(() => mock.timers.enable({ apis: ["Date"], now: START }));
 afterEach(() => mock.timers.reset());
 
-const app = (mb: number | null): AppUsage => ({
-  diskBytes: mb === null ? null : mb * MB,
+const used = {
+  cpuMillis: null,
+  memoryBytes: null,
   trafficInBytes: 0,
   trafficOutBytes: 0,
   sampledAt: null,
+};
+const app = (mb: number | null): AppUsage => ({
+  ...used,
+  diskBytes: mb === null ? null : mb * MB,
 });
 const team = (mb: number): NonNullable<TeamUsage["usage"]> => ({
-  ...app(mb),
-  cpuMillis: null,
-  memoryBytes: null,
+  ...used,
+  diskBytes: mb * MB,
 });
 
 /** A team with these services: a single app gets its App, as the engine would have left it. */
