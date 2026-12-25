@@ -426,3 +426,76 @@ test("an instance admin reads which address is public and which one answers", as
   );
   assert.ok(e.webhooks[1].url.endsWith(PUBLIC));
 });
+
+test("on a public webhook Deplo's own errors say whose they are, a private one keeps its words", async () => {
+  await asProfile();
+  const told = async (address: string, body: unknown = {}) => {
+    const res = await post(address, body);
+    return [res.status, (await res.json()).error];
+  };
+  const down = (message: string) => ({
+    code: "unavailable",
+    message,
+    owner: "deplo",
+  });
+  const failed = "The extension did not answer";
+  const late = "The extension took too long to answer";
+  const paused = "The extension is paused: try again later";
+  const busy = "Too many requests";
+  assert.deepEqual(await told(PUBLIC, { fail: true }), [502, down(failed)]);
+  assert.deepEqual(await told(ask, { fail: true }), [502, failed]);
+  for (const [address, error] of [
+    [PUBLIC, down(late)],
+    [ask, late],
+  ] as const) {
+    assert.equal((await post(url, { spin: TIMEOUT_MS - 500 })).status, 202);
+    assert.deepEqual(await told(address, { spin: 1_000 }), [504, error]);
+  }
+
+  const key = `extension-webhook:${id}:ask`;
+  const resetAt = new Date(Date.now() + 40_000).toISOString();
+  const count = PUBLIC_REQUESTS_PER_MINUTE;
+  await db
+    .insert(rateLimits)
+    .values({ key, count, resetAt })
+    .onConflictDoUpdate({ target: rateLimits.key, set: { count, resetAt } });
+  const limited = await post(PUBLIC);
+  assert.ok(Number(limited.headers.get("retry-after")) > 0);
+  assert.deepEqual(
+    [limited.status, await limited.json()],
+    [429, { error: { code: "rate_limited", message: busy, owner: "billing" } }],
+  );
+  assert.deepEqual(await told(ask), [429, busy]);
+
+  await db
+    .update(extensionInstallations)
+    .set({ pausedUntil: new Date(Date.now() + 30_000).toISOString() });
+  assert.deepEqual(await told(PUBLIC), [503, down(paused)]);
+  assert.deepEqual(await told(ask), [503, paused]);
+
+  await db.insert(deploMoves).values({
+    id: "dmv_1",
+    side: "target",
+    state: "copying",
+    startedBy: "user_1",
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+  invalidateFrozen();
+  try {
+    const [status, words] = await told(ask);
+    assert.equal(status, 503);
+    assert.equal(typeof words, "string");
+    assert.deepEqual(await told(PUBLIC), [503, down(words)]);
+  } finally {
+    await db.delete(deploMoves);
+    invalidateFrozen();
+  }
+});
+
+test("an error the worker answers reaches the caller as it wrote it", async () => {
+  await asProfile();
+  const body = '{"error":{"code":"x","message":"y","owner":"provider"}}';
+  const res = await post(PUBLIC, { answer: { status: 503, body } });
+  assert.deepEqual([res.status, await res.text()], [503, body]);
+});

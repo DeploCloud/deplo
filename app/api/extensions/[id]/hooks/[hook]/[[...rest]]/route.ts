@@ -25,13 +25,25 @@ const ANSWERS = {
   timeout: [504, "The extension took too long to answer"],
 } as const;
 
+// Whoever calls a public webhook reads whose problem it is.
+const owned = (status: number, message: string) =>
+  status === 429
+    ? { code: "rate_limited", message, owner: "billing" }
+    : { code: "unavailable", message, owner: "deplo" };
+
 function answer(
   result: Exclude<WebhookResult, { kind: "answer" }>["kind"],
+  isPublic = false,
   retryAfterSec?: number,
 ): Response {
   const [status, message] = ANSWERS[result];
   return Response.json(
-    status < 400 ? { status: message } : { error: message },
+    status < 400
+      ? { status: message }
+      : {
+          error:
+            isPublic && result !== "unknown" ? owned(status, message) : message,
+        },
     {
       status,
       headers: {
@@ -76,7 +88,13 @@ async function handle(
   const installationId = isPublic ? await publicWebhook(id, hook) : id;
   if (!installationId) return answer("unknown");
   const paused = await refuseWhileFrozen();
-  if (paused) return paused;
+  if (paused)
+    return isPublic
+      ? Response.json(
+          { error: owned(503, (await paused.json()).error) },
+          { status: 503 },
+        )
+      : paused;
   const body = await readTextCapped(request, MAX_BODY);
   if (body instanceof Response) return body;
   const result = await receiveWebhook(
@@ -97,6 +115,7 @@ async function handle(
     ? workerAnswer(result.answer)
     : answer(
         result.kind,
+        isPublic,
         "retryAfterSec" in result ? result.retryAfterSec : undefined,
       );
 }
