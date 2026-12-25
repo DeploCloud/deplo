@@ -491,8 +491,18 @@ button.cs-link:hover:enabled {
 }
 
 /* ips */
+.ps-narrow {
+  max-width: 320px;
+}
+
+.ps-holder {
+  min-width: 160px;
+}
 
 /* abuse */
+.row.ps-spread {
+  justify-content: space-between;
+}
 
 /* integrations */
 h2:focus-visible {
