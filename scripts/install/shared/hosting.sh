@@ -86,7 +86,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" > "$TMP" 2>
 # $1 = stop: refuse a host that cannot hold a remap (the panel installer); otherwise warn (a server
 # agent: the panel decides whether to accept it).
 apply_hosting_docker() {
-  local on_small="$1" remap=yes
+  local on_small="$1" remap=yes containers
   if userns_remap_active; then
     remap=keep
   elif [ "${NO_USERNS_REMAP:-0}" = 1 ]; then
@@ -103,7 +103,11 @@ apply_hosting_docker() {
     remap=no
     warn "This server cannot keep customers' container users apart ($(userns_ids_available) user ids)."
     note "Deplo refuses it until staff accept that when they add the server."
-  elif [ "$on_small" = warn ] && [ -n "$(docker ps -aq 2>/dev/null)" ]; then
+  elif ! containers="$(docker ps -aq 2>/dev/null)"; then
+    # It may hold containers nobody can count now, and a remap would hide them.
+    remap=no
+    warn "Docker is not answering, so it does not get separate user ids."
+  elif [ "$on_small" = warn ] && [ -n "$containers" ]; then
     # A remap gives Docker a fresh store: these containers and their volumes would vanish from it.
     remap=no
     warn "Docker already has containers, so it does not get separate user ids."

@@ -326,10 +326,15 @@ test("the agent's container check comes before anything changes the server", asy
 });
 
 test("an agent never gives Docker new user ids under containers already there", async () => {
-  const apply = async (mode: string, containers: string, active = false) =>
+  const apply = async (
+    mode: string,
+    containers: string,
+    active = false,
+    answers = 0,
+  ) =>
     bash(
       `set -Eeuo pipefail; ${STUBS} warn(){ echo "WARN $*"; }; note(){ echo "NOTE $*"; }
-       docker(){ [ "$1" = ps ] && printf '%s' '${containers}'; return 0; }
+       docker(){ [ "$1" = ps ] && printf '%s' '${containers}'; return ${answers}; }
        userns_remap_active(){ ${active}; }; userns_range_too_small(){ false; }
        configure_docker_hosting(){ echo "remap=$1"; }
        ${await shellFn("install-agent.sh", "apply_hosting_docker")}
@@ -339,4 +344,10 @@ test("an agent never gives Docker new user ids under containers already there", 
   assert.equal(await apply("warn", "abc\n", true), "remap=keep\n");
   assert.equal(await apply("warn", ""), "remap=yes\n");
   assert.equal(await apply("stop", "abc\n"), "remap=yes\n");
+  // A Docker that does not answer may hold containers: --force and a reinstall reach this too.
+  for (const mode of ["warn", "stop"])
+    assert.match(
+      await apply(mode, "", false, 1),
+      /^WARN Docker is not answering[^\n]+\nremap=no\n$/,
+    );
 });
