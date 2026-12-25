@@ -3,6 +3,7 @@ import { isMap } from "yaml";
 import { OFFLINE_PAGE_HEADER } from "./cloudflare";
 import { domainTlsConfig } from "./domains";
 import { defaultLogging } from "./resources";
+import { composeLiteral, hash6, normalizeRulePath } from "./routing";
 import { dump, parseCompose } from "./traefik-compose";
 import { userError } from "../i18n/user-error";
 import type { CertProvider, DomainEntrypoint } from "../types/domain";
@@ -21,6 +22,9 @@ export type SuspendedHost = {
   certProvider?: CertProvider;
   entrypoint?: DomainEntrypoint;
   tunnel?: boolean;
+  pathPrefix?: string;
+  // Paths under it that an active App of the same domain still serves.
+  except?: string[];
 };
 
 export function hasSuspendedPage(currentYaml: string): boolean {
@@ -78,25 +82,38 @@ export function withSuspendedPage(
   return dump(doc);
 }
 
+const prefixRule = (path: string) => `PathPrefix(\`${composeLiteral(path)}\`)`;
+
 // Each address on the entrypoint and certificate its own App's router uses.
 function routerLabels(hosts: SuspendedHost[]): string[] {
   const groups = new Map<
     string,
-    { tls: ReturnType<typeof domainTlsConfig>; names: Set<string> }
+    {
+      tls: ReturnType<typeof domainTlsConfig>;
+      names: Set<string>;
+      path: string;
+      paths: string;
+    }
   >();
   for (const h of hosts) {
     const name = h.name.trim().toLowerCase();
     if (!/^[a-z0-9.-]+$/.test(name)) continue;
     const tls = domainTlsConfig({ ...h, name });
+    const path = normalizeRulePath(h.pathPrefix);
+    const paths = [
+      ...(path ? [prefixRule(path)] : []),
+      ...[...new Set(h.except)].sort().map((p) => `!${prefixRule(p)}`),
+    ].join(" && ");
     const key = [
       SUSPENDED_PAGE_SERVICE,
       tls.entrypoint,
       ...(tls.tls ? [tls.certResolver || "owncert"] : []),
+      ...(paths ? ["path", hash6(paths)] : []),
     ]
       .join("-")
       .replace(/[^a-z0-9-]+/gi, "-")
       .toLowerCase();
-    const group = groups.get(key) ?? { tls, names: new Set<string>() };
+    const group = groups.get(key) ?? { tls, names: new Set(), path, paths };
     group.names.add(name);
     groups.set(key, group);
   }
@@ -106,21 +123,22 @@ function routerLabels(hosts: SuspendedHost[]): string[] {
     `traefik.docker.network=${PLATFORM_NETWORK}`,
     `traefik.http.services.${SUSPENDED_PAGE_SERVICE}.loadbalancer.server.port=80`,
   ];
-  for (const [key, { tls, names }] of [...groups].sort(([a], [b]) =>
-    a.localeCompare(b),
+  for (const [key, { tls, names, path, paths }] of [...groups].sort(
+    ([a], [b]) => a.localeCompare(b),
   )) {
     const at = `traefik.http.routers.${key}`;
+    const hostRule = [...names]
+      .sort()
+      .map((n) => `Host(\`${n}\`)`)
+      .join(" || ");
     labels.push(
-      `${at}.rule=${[...names]
-        .sort()
-        .map((n) => `Host(\`${n}\`)`)
-        .join(" || ")}`,
+      `${at}.rule=${paths ? `(${hostRule}) && ${paths}` : hostRule}`,
       `${at}.entrypoints=${tls.entrypoint}`,
       ...(tls.tls ? [`${at}.tls=true`] : []),
       ...(tls.certResolver
         ? [`${at}.tls.certresolver=${tls.certResolver}`]
         : []),
-      `${at}.priority=${PRIORITY}`,
+      `${at}.priority=${PRIORITY + path.length}`,
       `${at}.service=${SUSPENDED_PAGE_SERVICE}`,
     );
   }

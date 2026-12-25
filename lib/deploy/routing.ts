@@ -28,7 +28,7 @@ export interface RouterLabelOptions {
 const PATH_PRIORITY_BASE = 1_000_000;
 
 // Every label lands in compose YAML, and compose reads a `$` as a variable from the app's env-file.
-const composeLiteral = (s: string): string => s.replace(/\$/g, "$$$$");
+export const composeLiteral = (s: string): string => s.replace(/\$/g, "$$$$");
 
 export function traefikRouterLabels(opts: RouterLabelOptions): string[] {
   if (opts.routes.length === 0) return ["traefik.enable=false"];
@@ -162,7 +162,7 @@ function normalizeRedirectTarget(input?: string): string {
   return t.replace(/\/+$/, "");
 }
 
-function normalizeRulePath(input?: string): string {
+export function normalizeRulePath(input?: string): string {
   let p = (input ?? "").trim().replace(/`/g, "");
   if (!p) return "";
   if (!p.startsWith("/")) p = `/${p}`;

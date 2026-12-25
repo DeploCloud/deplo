@@ -52,6 +52,7 @@ import {
 
 const STAFF = "user_staff";
 const T0 = "2026-01-01T00:00:00.000Z";
+const PROFILE = Symbol.for("deplo.instance-profile");
 
 let db: TestDb;
 let pg: PGlite;
@@ -61,6 +62,8 @@ let hang: Map<string, Promise<void>>;
 let events: string[];
 let noHostOps: Set<string>;
 let broken: Set<string>;
+let throwing: Set<string>;
+let reads: string[];
 
 type Service = { image?: string; labels?: string[]; command?: string[] };
 const stack = (serverId: string) =>
@@ -100,6 +103,9 @@ beforeEach(async () => {
   events = [];
   noHostOps = new Set();
   broken = new Set();
+  throwing = new Set();
+  reads = [];
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
   __resetSuspendedPageForTest();
   for (const id of ["srv_1", "srv_2", "srv_panel"]) {
     await seedServer(db, id);
@@ -119,11 +125,13 @@ beforeEach(async () => {
         capabilities: noHostOps.has(serverId) ? [] : ["hostops"],
       }),
       hostInfo: async () => {
+        reads.push(serverId);
         await hang.get(serverId);
         if (broken.has(serverId)) throw new Error("the agent went away");
         return { traefikComposeYaml: host.yaml };
       },
       traefikConfig: async (req: { composeYaml: string }) => {
+        if (throwing.has(serverId)) throw new Error("the link dropped");
         if (refused.has(serverId)) return { ok: false, error: "busy" };
         events.push(`proxy ${serverId}`);
         host.applied++;
@@ -152,7 +160,7 @@ async function appWithDomain(
   serverId: string,
   name: string,
   certProvider = "letsencrypt",
-  reach: { status?: string; ssl?: boolean } = {},
+  reach: { status?: string; ssl?: boolean; pathPrefix?: string } = {},
 ) {
   await seedApp(db, { id, teamId, serverId, status: "active" });
   await db.insert(domainsTable).values({
@@ -163,6 +171,7 @@ async function appWithDomain(
     isPrimary: true,
     ssl: reach.ssl ?? certProvider !== "none",
     certProvider,
+    pathPrefix: reach.pathPrefix ?? null,
     createdAt: T0,
   });
 }
@@ -381,13 +390,125 @@ test("a refusing proxy is retried from 30 s, doubling to 10 min, and its link-up
   assert.equal(page("srv_1"), undefined);
 });
 
-test("with nothing suspended, a link-up that fails or finds no page schedules nothing", async () => {
-  broken.add("srv_1");
-  noHostOps.add("srv_2");
+test("with nothing suspended, a link-up asks the agent nothing", async () => {
+  for (const id of ["srv_1", "srv_2", "srv_panel"]) await syncAfterLinkUp(id);
+  assert.deepEqual(reads, []);
+  assert.deepEqual(__suspendedPageRetriesForTest(), {});
+});
+
+test("a link-up reads a server that serves a suspended domain or owes a change", async () => {
+  await staff(() => suspendApp("app_x"));
+  await syncSuspendedPagesSoon();
+  reads = [];
   await syncAfterLinkUp("srv_1");
   await syncAfterLinkUp("srv_2");
-  await syncAfterLinkUp("srv_panel");
+  assert.deepEqual(reads, ["srv_1"]);
+
+  refused.add("srv_1");
+  await staff(() => reactivateApp("app_x"));
+  assert.ok(page("srv_1"));
+  refused.delete("srv_1");
+  await syncAfterLinkUp("srv_1");
+  assert.equal(page("srv_1"), undefined);
+});
+
+test("hosting: a page left from before a restart goes at the server's first link-up, even if the proxy drops the call", async () => {
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  await pg.query(`update teams set suspended_at = null where id = $1`, [
+    TEAM_A,
+  ]);
+  __resetSuspendedPageForTest();
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+
+  throwing.add("srv_1");
+  await syncAfterLinkUp("srv_1");
+  assert.ok(page("srv_1"), "the customer still reads the suspended page");
+  assert.equal(__suspendedPageRetriesForTest().srv_1, 30_000);
+
+  throwing.delete("srv_1");
+  await retryPendingSuspendedPages();
+  assert.equal(page("srv_1"), undefined);
   assert.deepEqual(__suspendedPageRetriesForTest(), {});
+
+  reads = [];
+  await syncAfterLinkUp("srv_1");
+  assert.deepEqual(reads, [], "read once per start");
+});
+
+test("a proxy that throws on reactivation is retried like one that refuses", async () => {
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  throwing.add("srv_1");
+  await staff(() => reactivateTeam(TEAM_A));
+  assert.equal(__suspendedPageRetriesForTest().srv_1, 30_000);
+  throwing.delete("srv_1");
+  await syncAfterLinkUp("srv_1");
+  assert.equal(page("srv_1"), undefined);
+});
+
+const rule = (serverId: string, path: string) =>
+  rules(serverId)
+    .find((l) => l.includes(path))!
+    .split(".rule=")[1];
+
+test("a suspended App on a path leaves the App on the rest of the domain alone", async () => {
+  await appWithDomain("app_api", TEAM_A, "srv_1", "shop.example.com", "none", {
+    pathPrefix: "/api",
+  });
+  await appWithDomain("app_root", TEAM_A, "srv_1", "shop.example.com", "none");
+  await staff(() => suspendApp("app_api"));
+  await syncSuspendedPagesSoon();
+  assert.deepEqual(
+    rules("srv_1").map((l) => l.split(".rule=")[1]),
+    ["(Host(`shop.example.com`)) && PathPrefix(`/api`)"],
+  );
+});
+
+test("a suspended App on the root leaves the active paths of its domain alone, and only those", async () => {
+  const on = (id: string, pathPrefix?: string, serverId = "srv_1") =>
+    appWithDomain(id, TEAM_A, serverId, "shop.example.com", "none", {
+      pathPrefix,
+    });
+  await on("app_root");
+  await on("app_api", "/api");
+  await on("app_docs", "/docs");
+  await on("app_v2", "/api/v2");
+  await staff(() => suspendApp("app_root"));
+  await staff(() => suspendApp("app_v2"));
+  await syncSuspendedPagesSoon();
+  assert.equal(
+    rule("srv_1", "!PathPrefix"),
+    "(Host(`shop.example.com`)) && !PathPrefix(`/api`) && !PathPrefix(`/docs`)",
+  );
+  // Suspended under an active path: its own router, which nothing excludes.
+  assert.ok(
+    rules("srv_1").some((l) =>
+      l.endsWith("(Host(`shop.example.com`)) && PathPrefix(`/api/v2`)"),
+    ),
+  );
+
+  // A new path of an active App is followed: nothing else changed.
+  await staff(() => reactivateApp("app_v2"));
+  await syncSuspendedPagesSoon();
+  assert.equal(
+    rule("srv_1", "!PathPrefix"),
+    "(Host(`shop.example.com`)) && !PathPrefix(`/api`) && !PathPrefix(`/api/v2`) && !PathPrefix(`/docs`)",
+  );
+
+  // The whole team suspended: every path reads the page.
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  assert.ok(!rules("srv_1").some((l) => l.includes("!PathPrefix")));
+});
+
+test("on the panel's server a suspended App never takes over an active one's domain", async () => {
+  await appWithDomain("app_api", TEAM_A, "srv_panel", "s.example.com", "none", {
+    pathPrefix: "/api",
+  });
+  await appWithDomain("app_root", TEAM_A, "srv_panel", "s.example.com", "none");
+  await staff(() => suspendApp("app_root"));
+  await syncSuspendedPagesSoon();
   assert.equal(hosts.get("srv_panel")!.applied, 0);
 });
 

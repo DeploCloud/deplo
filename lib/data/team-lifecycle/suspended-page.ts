@@ -1,7 +1,16 @@
 import "server-only";
 
 import { isDeepStrictEqual } from "node:util";
-import { and, asc, eq, isNotNull, isNull, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import { parse } from "yaml";
 
 import { getDb } from "../../db/client";
@@ -13,6 +22,7 @@ import {
   withSuspendedPage,
   type SuspendedHost,
 } from "../../deploy/suspended-page-stack";
+import { normalizeRulePath } from "../../deploy/routing";
 import { panelRouteFile } from "../../deploy/traefik-stack";
 import { isServedDomain } from "../../deploy/cloudflare";
 import {
@@ -31,44 +41,80 @@ import type {
 } from "../../types/domain";
 import { messageOf } from "../../utils";
 import { instanceFrozen } from "../deplo-move/freeze";
+import { isHostingProfile } from "../hosting/profile";
 import { getServerById, listAllServers } from "../servers/roster";
 
 // Read from the teams and domains as they are now, never kept: a removed domain or a lifted suspension leaves no router behind.
 async function suspendedHosts(
   serverId?: string,
 ): Promise<(SuspendedHost & { serverId: string })[]> {
-  const rows = await getDb()
-    .select({
-      serverId: appsTable.serverId,
-      name: domainsTable.name,
-      certProvider: domainsTable.certProvider,
-      entrypoint: domainsTable.entrypoint,
-      tunnel: domainsTable.tunnel,
-      status: domainsTable.status,
-      proxied: domainsTable.proxied,
-      ssl: domainsTable.ssl,
-    })
-    .from(domainsTable)
-    .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
-    .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
-    .where(
-      and(
-        or(isNotNull(teamsTable.suspendedAt), isNotNull(appsTable.suspendedAt)),
-        isNull(appsTable.deletingAt),
-        serverId ? eq(appsTable.serverId, serverId) : undefined,
-      ),
-    )
-    .orderBy(asc(appsTable.serverId), asc(domainsTable.name));
-  // Only what the App's own router serves: a pending domain would have the proxy ordering a certificate it cannot get.
-  return rows
-    .filter((r) => isServedDomain({ ...r, status: r.status as DomainStatus }))
-    .map((r) => ({
-      serverId: r.serverId,
-      name: r.name,
-      certProvider: (r.certProvider ?? undefined) as CertProvider | undefined,
-      entrypoint: (r.entrypoint ?? undefined) as DomainEntrypoint | undefined,
-      tunnel: r.tunnel ?? undefined,
-    }));
+  const domainRows = (which: SQL | undefined) =>
+    getDb()
+      .select({
+        serverId: appsTable.serverId,
+        name: domainsTable.name,
+        pathPrefix: domainsTable.pathPrefix,
+        certProvider: domainsTable.certProvider,
+        entrypoint: domainsTable.entrypoint,
+        tunnel: domainsTable.tunnel,
+        status: domainsTable.status,
+        proxied: domainsTable.proxied,
+        ssl: domainsTable.ssl,
+      })
+      .from(domainsTable)
+      .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
+      .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
+      .where(
+        and(which, serverId ? eq(appsTable.serverId, serverId) : undefined),
+      )
+      .orderBy(
+        asc(appsTable.serverId),
+        asc(domainsTable.name),
+        asc(domainsTable.pathPrefix),
+      )
+      // Only what the App's own router serves: a pending domain would have the proxy ordering a certificate it cannot get.
+      .then((rows) =>
+        rows
+          .filter((r) =>
+            isServedDomain({ ...r, status: r.status as DomainStatus }),
+          )
+          .map((r) => ({
+            ...r,
+            path: normalizeRulePath(r.pathPrefix ?? undefined),
+          })),
+      );
+  const rows = await domainRows(
+    and(
+      or(isNotNull(teamsTable.suspendedAt), isNotNull(appsTable.suspendedAt)),
+      isNull(appsTable.deletingAt),
+    ),
+  );
+  if (rows.length === 0) return [];
+  const active = await domainRows(
+    and(
+      isNull(teamsTable.suspendedAt),
+      isNull(appsTable.suspendedAt),
+      isNotNull(domainsTable.pathPrefix),
+      inArray(domainsTable.name, [...new Set(rows.map((r) => r.name))]),
+    ),
+  );
+  return rows.map((r) => ({
+    serverId: r.serverId,
+    name: r.name,
+    certProvider: (r.certProvider ?? undefined) as CertProvider | undefined,
+    entrypoint: (r.entrypoint ?? undefined) as DomainEntrypoint | undefined,
+    tunnel: r.tunnel ?? undefined,
+    pathPrefix: r.path,
+    except: active
+      .filter(
+        (a) =>
+          a.serverId === r.serverId &&
+          a.name === r.name &&
+          a.path !== r.path &&
+          a.path.startsWith(r.path),
+      )
+      .map((a) => a.path),
+  }));
 }
 
 async function pageHtml(): Promise<string> {
@@ -81,9 +127,6 @@ async function pageHtml(): Promise<string> {
 }
 
 export type SuspendedPageOutcome = "applied" | "unchanged" | "skipped";
-
-// The proxy was read and still owes a change: a retry is due whatever else is known.
-class ChangeRefused extends Error {}
 
 /** Puts on the server's proxy the neutral page for exactly the suspended teams' and Apps' domains it serves, or takes it off. */
 export async function syncSuspendedPage(
@@ -104,7 +147,7 @@ export async function syncSuspendedPage(
     if (isDeepStrictEqual(parse(next), parse(yaml))) return "unchanged";
     const res = await applyTraefikConfig(serverId, { composeYaml: next });
     if (!res.ok)
-      throw new ChangeRefused(
+      throw new Error(
         res.error || `The proxy on ${server.name} did not take the change`,
       );
     return "applied";
@@ -117,7 +160,7 @@ export async function syncSuspendedPagesEverywhere(): Promise<void> {
   for (const s of await listAllServers()) {
     if (s.importOnly) continue;
     if (serverAnswers(s.id) === false) retryLater(s.id);
-    else await syncOrRetry(s.id, true);
+    else await syncOrRetry(s.id);
   }
 }
 
@@ -130,6 +173,8 @@ type SyncState = {
   off: (() => void) | null;
   retries: Map<string, Retry>;
   unsupported: Set<string>;
+  // Servers read since this process started, which forgot the retries of the one before.
+  read: Set<string>;
 };
 const g = globalThis as unknown as { [SYNC]?: SyncState };
 const state = (): SyncState =>
@@ -140,6 +185,7 @@ const state = (): SyncState =>
     off: null,
     retries: new Map(),
     unsupported: new Set(),
+    read: new Set(),
   });
 
 const RETRY_MS = 30_000;
@@ -151,14 +197,11 @@ function forget(serverId: string): void {
   state().retries.delete(serverId);
 }
 
-/**
- * `mayOwe`: the server may carry a page that must change, as after a suspension or a reactivation. A link-up
- * owes nothing unless its server has suspended domains, a retry already pending, or a proxy that refused.
- */
-async function syncOrRetry(serverId: string, mayOwe: boolean): Promise<void> {
+async function syncOrRetry(serverId: string): Promise<void> {
   const s = state();
   try {
     await syncSuspendedPage(serverId);
+    s.read.add(serverId);
     forget(serverId);
   } catch (e) {
     // An agent without host operations never takes the page: said once, tried again at its next link-up.
@@ -169,12 +212,6 @@ async function syncOrRetry(serverId: string, mayOwe: boolean): Promise<void> {
       console.warn(`[suspended-page] ${serverId}: ${messageOf(e)}`);
       return;
     }
-    const owes =
-      mayOwe ||
-      s.retries.has(serverId) ||
-      e instanceof ChangeRefused ||
-      (await suspendedHosts(serverId).catch(() => [])).length > 0;
-    if (!owes) return;
     console.warn(`[suspended-page] ${serverId}: ${messageOf(e)}`);
     retryLater(serverId);
   }
@@ -189,7 +226,7 @@ function retryLater(serverId: string): void {
   r.delay = r.delay ? Math.min(r.delay * 2, RETRY_MAX_MS) : RETRY_MS;
   r.timer = setTimeout(() => {
     r.timer = null;
-    void syncOrRetry(serverId, true);
+    void syncOrRetry(serverId);
   }, r.delay);
   r.timer.unref?.();
 }
@@ -201,18 +238,28 @@ export async function retryPendingSuspendedPages(): Promise<void> {
     clearTimeout(r.timer!);
     r.timer = null;
   }
-  await Promise.all(due.map(([id]) => syncOrRetry(id, true)));
+  await Promise.all(due.map(([id]) => syncOrRetry(id)));
 }
 
-/** A server's link came up: its backoff starts over, and a server that owes nothing gets no retry. */
+/** A server's link came up: its backoff starts over, and a server that owes nothing is asked nothing. */
 export async function syncAfterLinkUp(serverId: string): Promise<void> {
-  const r = state().retries.get(serverId);
+  const s = state();
+  const r = s.retries.get(serverId);
   if (r) {
     if (r.timer) clearTimeout(r.timer);
     r.timer = null;
     r.delay = 0;
   }
-  await syncOrRetry(serverId, false);
+  try {
+    const due =
+      r ||
+      // shortcut: a standard Deplo that restarted before a server dropped its page waits for the next sync.
+      ((await isHostingProfile()) && !s.read.has(serverId)) ||
+      (await suspendedHosts(serverId)).length > 0;
+    if (due) await syncOrRetry(serverId);
+  } catch (e) {
+    console.warn(`[suspended-page] ${serverId}: ${messageOf(e)}`);
+  }
 }
 
 export function __suspendedPageRetriesForTest(): Record<string, number> {
@@ -226,6 +273,7 @@ export function __suspendedPageRetriesForTest(): Record<string, number> {
 export function __resetSuspendedPageForTest(): void {
   for (const id of [...state().retries.keys()]) forget(id);
   state().unsupported.clear();
+  state().read.clear();
 }
 
 const REACTIVATION_WAIT_MS = 20_000;
@@ -242,7 +290,7 @@ export async function clearSuspendedPageFor(
     .where(appId ? eq(appsTable.id, appId) : eq(appsTable.teamId, teamId));
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
-    Promise.all(servers.map((r) => syncOrRetry(r.id, true))),
+    Promise.all(servers.map((r) => syncOrRetry(r.id))),
     new Promise<void>((done) => {
       timer = setTimeout(done, ms);
       timer.unref?.();
