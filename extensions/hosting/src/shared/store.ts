@@ -71,14 +71,21 @@ interface Options<T extends Table, C extends Column<T>> {
   offset?: number;
 }
 
-export const all = <T extends Table, C extends Column<T> = Column<T>>(
+/** An undefined value is lost on its way to Deplo, and what is left could match every row. */
+function given<W extends object | undefined>(where: W): W {
+  for (const [column, value] of Object.entries(where ?? {}))
+    if (value === undefined) throw new Error(`no value for ${column}`);
+  return where;
+}
+
+export const all = async <T extends Table, C extends Column<T> = Column<T>>(
   table: T,
   where?: Where<T>,
   options?: Options<T, C>,
-) =>
+): Promise<Pick<Rows[T], C>[]> =>
   call("storage.select", {
     table,
-    where: where as StorageSelectInput["where"],
+    where: given(where) as StorageSelectInput["where"],
     ...options,
   }) as Promise<Pick<Rows[T], C>[]>;
 
@@ -110,7 +117,7 @@ export const update = async <T extends Table>(
   (
     await call("storage.update", {
       table,
-      where: where as never,
+      where: given(where) as never,
       set: set as never,
     })
   ).count;
@@ -119,7 +126,7 @@ export const remove = async <T extends Table>(
   table: T,
   where: Where<T>,
 ): Promise<number> =>
-  (await call("storage.delete", { table, where: where as never })).count;
+  (await call("storage.delete", { table, where: given(where) as never })).count;
 
 type Leased = "services" | "callbacks";
 const EPOCH = "1970-01-01T00:00:00.000Z";

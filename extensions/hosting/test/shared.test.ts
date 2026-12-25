@@ -18,6 +18,7 @@ import {
   insert,
   one,
   release,
+  remove,
   settings,
   update,
   writeKv,
@@ -379,5 +380,17 @@ test("budget counts down and never below zero", () => {
 test("an update that finds nothing says so", async () => {
   await hosting().inside(async () => {
     assert.equal(await update("services", KEY, { state: "failed" }), 0);
+  });
+});
+
+test("a filter with a missing value is refused, not dropped", async () => {
+  await hosting().inside(async () => {
+    const id = undefined;
+    await assert.rejects(() => one("customers", { id }), /no value for id/);
+    await assert.rejects(() => remove("customers", { id }), /no value for id/);
+    await assert.rejects(
+      () => update("customers", { id }, { name: "x" }),
+      /no value for id/,
+    );
   });
 });
