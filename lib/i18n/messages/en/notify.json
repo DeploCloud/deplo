@@ -151,7 +151,7 @@
     "leftovers": "Leftovers after a delete",
     "portsNotMoved": {
       "title": "Ports still on {address}",
-      "body": "{brand} took {address} back on {server}, but could not move the ports of {names}. It is given to nobody until they are deployed or started again, or deleted."
+      "body": "{brand} took {address} back on {server}, but could not move every port off it. It is given to nobody until those Apps and databases are deployed or started again, or deleted."
     }
   },
   "domains": {

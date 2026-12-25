@@ -151,7 +151,7 @@
     "leftovers": "Resti dopo un'eliminazione",
     "portsNotMoved": {
       "title": "Porte ancora su {address}",
-      "body": "{brand} ha ripreso {address} su {server}, ma non è riuscito a spostare le porte di {names}. Non va a nessuno finché non fanno di nuovo un deploy o un avvio, o vengono eliminati."
+      "body": "{brand} ha ripreso {address} su {server}, ma non è riuscito a spostare tutte le porte. Non va a nessuno finché quelle App e quei database non fanno di nuovo un deploy o un avvio, o vengono eliminati."
     }
   },
   "domains": {

@@ -52,6 +52,7 @@ import {
 import type { AlertKey } from "../../types/notification";
 import { saveNotificationChannel } from "../notifications";
 import { rerouteDatabase } from "../databases/stack";
+import { holdKeyedLock } from "../keyed-mutex";
 import { canExposePorts } from "../../membership";
 import { dedicatedIpHint } from "../quotas/quota";
 import { setPoolAddress } from "./pool";
@@ -309,7 +310,73 @@ test("hosting: a workload that cannot be re-applied does not stop the release; t
     ["staff"],
     "an instance alert: only the staff's team in hosting",
   );
-  assert.match(JSON.stringify(capture!.calls[0]!.body), /prj_web/);
+  const sent = JSON.stringify(capture!.calls[0]!.body);
+  assert.match(sent, new RegExp(GONE.replace(/\./g, "\\.")));
+  assert.doesNotMatch(sent, /prj_web|prj_stack/, "no workload is named");
+});
+
+test("standard profile: every team hears of it, and no team reads another's workload names", async () => {
+  await channels(["ip_ports_not_moved"]);
+  await failedRelease("web");
+  await __settleAlertsForTest();
+  assert.deepEqual(capture!.calls.map((c) => new URL(c.url).hostname).sort(), [
+    "customer",
+    "staff",
+  ]);
+  for (const call of capture!.calls)
+    assert.doesNotMatch(JSON.stringify(call.body), /prj_web|prj_stack/);
+});
+
+test("an App whose re-apply is deferred keeps the address held until it deploys", async () => {
+  const gone = await give(GONE);
+  await give(LEFT);
+  await db
+    .update(appsTable)
+    .set({ status: "queued" })
+    .where(eq(appsTable.id, "prj_web"));
+  await release(gone);
+  assert.equal(rerouted.web, undefined, "a queued App is not re-applied now");
+  const [row] = await db
+    .select()
+    .from(ipAssignments)
+    .where(eq(ipAssignments.id, gone));
+  assert.deepEqual(row!.portsLeftOn, { apps: ["prj_web"], databases: [] });
+  await assert.rejects(giveToB(), blockedBy(/prj_web/));
+  await seedDeployment(db, {
+    id: "dpl_1",
+    appId: "prj_web",
+    status: "building",
+  });
+  await commitOutcome(
+    "dpl_1",
+    { kind: "app", appId: "prj_web", teamId: TEAM_A, name: "web", slug: "web" },
+    { status: "ready" },
+    {},
+  );
+  await giveToB();
+});
+
+test("a database is re-applied under its own lock, as Start and Redeploy are", async () => {
+  const gone = await give(GONE);
+  await give(LEFT);
+  const unlock = await holdKeyedLock("db_main");
+  const done = release(gone).then(() => "done");
+  let waited: unknown;
+  let dbWhileHeld: string | undefined;
+  try {
+    waited = await Promise.race([
+      done,
+      new Promise((r) => setTimeout(() => r("waiting"), 1000)),
+    ]);
+    dbWhileHeld = rerouted["db-main"];
+  } finally {
+    unlock();
+  }
+  assert.equal(waited, "waiting");
+  assert.ok(rerouted.web, "the Apps moved meanwhile");
+  assert.equal(dbWhileHeld, undefined, "the database waits its turn");
+  assert.equal(await done, "done");
+  assert.match(rerouted["db-main"] ?? "", new RegExp(`"${LEFT}:25432:5432"`));
 });
 
 test("the address is given to nobody, with the reason, until each workload renders its ports again", async () => {

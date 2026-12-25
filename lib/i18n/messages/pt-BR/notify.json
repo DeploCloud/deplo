@@ -151,7 +151,7 @@
     "leftovers": "Restos depois de uma exclusão",
     "portsNotMoved": {
       "title": "Portas ainda em {address}",
-      "body": "O {brand} retirou {address} em {server}, mas não conseguiu mover as portas de {names}. Ele não vai para ninguém até que façam um novo deploy, sejam iniciados de novo ou excluídos."
+      "body": "O {brand} retirou {address} em {server}, mas não conseguiu mover todas as portas. Ele não vai para ninguém até que essas Apps e bancos de dados façam um novo deploy, sejam iniciados de novo ou excluídos."
     }
   },
   "domains": {

@@ -151,7 +151,7 @@
     "leftovers": "Restes après une suppression",
     "portsNotMoved": {
       "title": "Ports encore sur {address}",
-      "body": "{brand} a repris {address} sur {server}, mais n'a pas pu déplacer les ports de {names}. Elle n'est donnée à personne tant qu'ils ne sont pas de nouveau déployés ou démarrés, ou supprimés."
+      "body": "{brand} a repris {address} sur {server}, mais n'a pas pu en déplacer tous les ports. Elle n'est donnée à personne tant que ces Apps et bases de données ne sont pas de nouveau déployées ou démarrées, ou supprimées."
     }
   },
   "domains": {

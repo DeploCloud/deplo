@@ -342,21 +342,32 @@ async function reapplyPorts(
   const ported = new Set(withPorts.map((p) => p.id));
   const left: PortsLeftOn = { apps: [], databases: [] };
   const names: string[] = [];
+  const stay = (kind: keyof PortsLeftOn, w: { id: string; name: string }) => {
+    left[kind].push(w.id);
+    names.push(w.name);
+  };
+  // Deferred is not moved: the running stack keeps its old ports until a render applies (decision 2026-12-25).
   const attempt = (
     kind: keyof PortsLeftOn,
     w: { id: string; name: string },
-    run: () => Promise<unknown>,
+    run: () => Promise<"rerouted" | "unchanged" | "deferred">,
   ) =>
-    run().catch((e) => {
-      left[kind].push(w.id);
-      names.push(w.name);
-      console.warn(`[deplo] moving ${w.name}'s ports off ${row.address}:`, e);
-    });
+    run().then(
+      (done) => {
+        if (done === "deferred") stay(kind, w);
+      },
+      (e) => {
+        stay(kind, w);
+        console.warn(`[deplo] moving ${w.name}'s ports off ${row.address}:`, e);
+      },
+    );
   for (const app of apps)
     if (usesComposeStack({ ...app, repo: null }) || ported.has(app.id))
       await attempt("apps", app, () => rerouteApp(app.id));
   for (const d of dbs)
-    await attempt("databases", d, () => rerouteDatabase(d.id));
+    await attempt("databases", d, () =>
+      withKeyedLock(d.id, () => rerouteDatabase(d.id)),
+    );
   if (names.length === 0) return;
   await db
     .update(ipAssignments)
@@ -376,7 +387,6 @@ async function reapplyPorts(
       body: t("servers.portsNotMoved.body", {
         address: row.address,
         server: server?.name ?? row.serverId,
-        names: names.join(", "),
       }),
     })),
     path: `/settings/servers/${row.serverId}?tab=network`,
