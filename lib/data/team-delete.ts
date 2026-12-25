@@ -41,6 +41,7 @@ import {
 } from "./teardown-queue";
 import { removeUploads } from "../deploy/upload";
 import { deleteReleasedDns, takeAppDns } from "./dns-providers/provision";
+import { syncSuspendedPagesSoon } from "./team-lifecycle/suspended-page";
 
 interface DeleteTeamContext {
   userId: string;
@@ -329,7 +330,7 @@ export async function purgeTeam(
   // A cancel on another process lands between any two reads, so only the row lock settles it.
   const stillThere = (q: ReturnType<typeof getDb> | DbTx) =>
     q
-      .select({ id: teamsTable.id })
+      .select({ id: teamsTable.id, suspendedAt: teamsTable.suspendedAt })
       .from(teamsTable)
       .where(
         and(
@@ -340,11 +341,13 @@ export async function purgeTeam(
         ),
       )
       .limit(1);
+  let suspended = false;
   const plan = await withKeyedLock(
     `team-purge:${teamId}`,
     async (): Promise<TeardownPlan | null> => {
       const [alive] = await stillThere(db);
       if (!alive) return null;
+      suspended = alive.suspendedAt !== null;
       const services = await loadAppsByTeam(teamId);
       const previewStacks = (
         await db
@@ -408,5 +411,6 @@ export async function purgeTeam(
   );
   if (!plan) return false;
   teardownTeamResources(plan);
+  if (suspended) void syncSuspendedPagesSoon();
   return true;
 }

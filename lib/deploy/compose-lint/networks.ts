@@ -15,6 +15,7 @@ export const RESERVED_SHARED_NETWORK_NAMES = new Set([
   "postgres",
   "traefik",
   "deplo-traefik",
+  "deplo-suspended",
   "deplo-socket-proxy",
   "docker-socket-proxy",
 ]);

@@ -1,0 +1,235 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+import { parse } from "yaml";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { runWithIdentity } from "../../auth/request-context";
+import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import {
+  __resetQueueForTest,
+  __setRunnerForTest,
+} from "../../deploy/deploy-queue";
+import {
+  DEFAULT_PANEL_TARGET,
+  withPanelRoute,
+} from "../../deploy/traefik-stack";
+import {
+  nginxConf,
+  SUSPENDED_PAGE_IMAGE,
+  SUSPENDED_PAGE_SERVICE,
+  withSuspendedPage,
+} from "../../deploy/suspended-page-stack";
+import { invalidateFrozen } from "../deplo-move/freeze";
+import {
+  seedIdentity,
+  TEAM_A,
+  TEAM_B,
+  TRUNCATE_IDENTITY,
+} from "../identity-test-helpers";
+import {
+  seedApp,
+  seedServer,
+  TRUNCATE_PROJECT_GRAPH,
+} from "../app-graph-test-helpers";
+import { TRAEFIK_STACK } from "../certificate-test-fixtures";
+import { reactivateTeam, suspendTeam } from "./suspension";
+import { syncSuspendedPage, syncSuspendedPagesSoon } from "./suspended-page";
+
+const STAFF = "user_staff";
+const T0 = "2026-01-01T00:00:00.000Z";
+
+let db: TestDb;
+let pg: PGlite;
+let hosts: Map<string, { yaml: string; applied: number }>;
+
+type Service = { image?: string; labels?: string[]; command?: string[] };
+const stack = (serverId: string) =>
+  parse(hosts.get(serverId)!.yaml) as {
+    services: Record<string, Service>;
+  };
+const page = (serverId: string) =>
+  stack(serverId).services[SUSPENDED_PAGE_SERVICE];
+const rules = (serverId: string) =>
+  (page(serverId)?.labels ?? []).filter((l) => /\.rule=/.test(l));
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+  __setRunnerForTest(async () => {});
+});
+after(async () => {
+  __resetQueueForTest();
+  __setAgentConnectorForTest();
+  __resetTestDb();
+  await pg.close();
+});
+beforeEach(async () => {
+  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
+    truncate table suspension_running, activities restart identity cascade;
+    ${TRUNCATE_IDENTITY}`);
+  invalidateFrozen();
+  await seedIdentity(db, {
+    users: [
+      { id: "user_owner_a", teamId: TEAM_A, role: "owner" },
+      { id: STAFF, teamId: TEAM_B, role: "member", isInstanceAdmin: true },
+    ],
+  });
+  hosts = new Map();
+  for (const id of ["srv_1", "srv_2", "srv_panel"]) {
+    await seedServer(db, id);
+    hosts.set(id, { yaml: TRAEFIK_STACK, applied: 0 });
+  }
+  hosts.get("srv_panel")!.yaml = withPanelRoute(TRAEFIK_STACK, {
+    domain: "panel.example.com",
+    fallbackDomain: null,
+    https: true,
+    certResolver: "letsencrypt",
+    target: DEFAULT_PANEL_TARGET,
+  });
+  __setAgentConnectorForTest(async (serverId) => {
+    const host = hosts.get(serverId)!;
+    return {
+      hello: async () => ({ capabilities: ["hostops"] }),
+      hostInfo: async () => ({ traefikComposeYaml: host.yaml }),
+      traefikConfig: async (req: { composeYaml: string }) => {
+        host.applied++;
+        host.yaml = req.composeYaml;
+        return { ok: true, error: "", composeYaml: host.yaml };
+      },
+      stopStack: async () => ({ ok: true, error: "" }),
+      startStack: async () => ({ ok: true, error: "" }),
+      readStack: async () => ({ exists: false, yaml: "" }),
+      listInstances: async () => [],
+      close: () => {},
+    } as unknown as AgentConnection;
+  });
+  await appWithDomain("app_x", TEAM_A, "srv_1", "x.example.com");
+  await appWithDomain("app_y", TEAM_A, "srv_2", "y.example.com", "none");
+  await appWithDomain("app_z", TEAM_B, "srv_2", "z.example.com");
+  await appWithDomain("app_p", TEAM_A, "srv_panel", "p.example.com");
+});
+
+async function appWithDomain(
+  id: string,
+  teamId: string,
+  serverId: string,
+  name: string,
+  certProvider = "letsencrypt",
+) {
+  await seedApp(db, { id, teamId, serverId, status: "active" });
+  await db.insert(domainsTable).values({
+    id: `dom_${id}`,
+    appId: id,
+    name,
+    status: "valid",
+    isPrimary: true,
+    ssl: certProvider !== "none",
+    certProvider,
+    createdAt: T0,
+  });
+}
+
+const staff = <T>(fn: () => Promise<T>) =>
+  runWithIdentity({ userId: STAFF, teamId: TEAM_B }, fn);
+
+test("a suspension routes its domains to the page on each App's own server, and only them", async () => {
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+
+  assert.equal(page("srv_1")!.image, SUSPENDED_PAGE_IMAGE);
+  assert.deepEqual(rules("srv_1"), [
+    "traefik.http.routers.deplo-suspended-websecure-letsencrypt.rule=Host(`x.example.com`)",
+  ]);
+  // Plain HTTP, as its own App's router: z belongs to a team that is not suspended.
+  assert.deepEqual(rules("srv_2"), [
+    "traefik.http.routers.deplo-suspended-web.rule=Host(`y.example.com`)",
+  ]);
+  assert.ok(!page("srv_2")!.labels!.some((l) => l.includes("tls")));
+  // The panel's catch-all already answers on its own proxy.
+  assert.equal(page("srv_panel"), undefined);
+  assert.equal(hosts.get("srv_panel")!.applied, 0);
+});
+
+test("unknown hosts are left as they were: no catch-all, the proxy itself untouched", async () => {
+  const before = stack("srv_1").services.traefik;
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+
+  assert.deepEqual(stack("srv_1").services.traefik, before);
+  assert.deepEqual(Object.keys(stack("srv_1").services).sort(), [
+    SUSPENDED_PAGE_SERVICE,
+    "traefik",
+  ]);
+  for (const rule of rules("srv_1"))
+    assert.match(
+      rule,
+      /\.rule=Host\(`[a-z0-9.-]+`\)(?: \|\| Host\(`[a-z0-9.-]+`\))*$/,
+    );
+});
+
+test("reactivation takes the page off every server", async () => {
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  assert.ok(page("srv_1"));
+
+  await staff(() => reactivateTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  assert.equal(page("srv_1"), undefined);
+  assert.equal(page("srv_2"), undefined);
+  assert.deepEqual(
+    stack("srv_1").services,
+    (parse(TRAEFIK_STACK) as { services: unknown }).services,
+  );
+});
+
+test("a domain removed during the suspension leaves no router behind, and a second sync changes nothing", async () => {
+  await appWithDomain("app_x2", TEAM_A, "srv_1", "x2.example.com");
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  assert.match(rules("srv_1")[0], /x2\.example\.com/);
+
+  await db.delete(domainsTable).where(eq(domainsTable.id, "dom_app_x2"));
+  assert.equal(await syncSuspendedPage("srv_1"), "applied");
+  assert.deepEqual(rules("srv_1"), [
+    "traefik.http.routers.deplo-suspended-websecure-letsencrypt.rule=Host(`x.example.com`)",
+  ]);
+  assert.equal(await syncSuspendedPage("srv_1"), "unchanged");
+
+  await db.delete(domainsTable).where(eq(domainsTable.id, "dom_app_x"));
+  assert.equal(await syncSuspendedPage("srv_1"), "applied");
+  assert.equal(page("srv_1"), undefined);
+});
+
+test("the container answers 503 with the page, quoted for nginx and compose", () => {
+  const conf = nginxConf("<p class='a'>$x\\</p>\n<b>y</b>");
+  assert.match(
+    conf,
+    /return 503 '<p class=\\'a\\'>&#36;x\\\\<\/p> <b>y<\/b>';/,
+  );
+  assert.match(conf, /add_header x-deplo-offline 1 always;/);
+  assert.doesNotMatch(conf, /\$/);
+
+  const yaml = withSuspendedPage(
+    TRAEFIK_STACK,
+    [{ name: "A.example.com", certProvider: "letsencrypt" }],
+    "<p>x</p>",
+  );
+  const service = (parse(yaml) as { services: Record<string, Service> })
+    .services[SUSPENDED_PAGE_SERVICE];
+  assert.match(service.command!.join(" "), /"\$\$DEPLO_PAGE_CONF"/);
+  assert.ok(service.labels!.includes("traefik.enable=true"));
+  assert.ok(
+    service.labels!.some((l) => l.endsWith(".rule=Host(`a.example.com`)")),
+  );
+  assert.deepEqual(
+    (parse(withSuspendedPage(yaml, [], "<p>x</p>")) as { services: unknown })
+      .services,
+    (parse(TRAEFIK_STACK) as { services: unknown }).services,
+  );
+});

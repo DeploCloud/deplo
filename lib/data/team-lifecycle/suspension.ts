@@ -18,6 +18,7 @@ import { userError } from "../../i18n/user-error";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
+import { syncSuspendedPagesSoon } from "./suspended-page";
 import {
   isRunning,
   remembered,
@@ -156,6 +157,7 @@ export async function suspendLocked(
 
   await stopInFlight(apps.map((a) => a.id));
   const { failed } = await stopRows(rows);
+  void syncSuspendedPagesSoon();
 
   await recordActivity(
     "instance",
@@ -189,6 +191,8 @@ export async function releaseTeamSuspension(
       .update(teamsTable)
       .set({ suspendedAt: null, suspendedReason: null, suspendedPayUrl: null })
       .where(eq(teamsTable.id, teamId));
+    // Before the Apps start, so the page's routers are not the ones answering for them.
+    void syncSuspendedPagesSoon();
     const { failed } = await startRows(await remembered(teamId));
     await db
       .delete(suspensionRunning)

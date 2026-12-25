@@ -58,6 +58,13 @@ export async function register(): Promise<void> {
     console.error("[deplo] certificates could not follow their servers:", e);
   }
   try {
+    const { startSuspendedPageSync } =
+      await import("@/lib/data/team-lifecycle/suspended-page");
+    startSuspendedPageSync();
+  } catch (e) {
+    console.error("[deplo] suspended teams' page could not follow servers:", e);
+  }
+  try {
     const { startPanelClaims } = await import("@/lib/data/servers/panel-claim");
     startPanelClaims();
   } catch (e) {

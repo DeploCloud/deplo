@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { SUSPENDED_PAGE_SERVICE } from "../deploy/suspended-page-stack";
 import { renderUninstallScript } from "./uninstall-script";
 import { uninstallCommand } from "./bootstrap";
 import { bash, shellFn } from "./install-script/install-script-test-helpers";
@@ -29,6 +30,10 @@ test("removes the agent service, binary, state, proxy and network", async () => 
   assert.match(script, /--filter label=deplo\.managed=true/);
   assert.match(script, /deplo-traefik/);
   assert.match(script, /deplo-ssh-gateway/);
+  assert.match(
+    script,
+    new RegExp(`NAMED_CONTAINERS=\\([^)]*\\b${SUSPENDED_PAGE_SERVICE}\\b`),
+  );
 });
 
 test("removes the control plane, by compose, before Traefik goes away under it", async () => {

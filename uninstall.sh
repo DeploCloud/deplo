@@ -33,10 +33,12 @@ TRAEFIK_DIR="$AGENT_DATA/traefik"
 STACKS_DIR="/data/stacks"
 
 # Containers Deplo names explicitly (they carry no deplo.managed label, so the
-# label sweep below would miss them): the reverse proxy and the legacy SSH
-# gateway pair (dev mode was removed from Deplo; hosts provisioned before the
-# removal may still carry the two gateway containers, so the sweep stays).
-NAMED_CONTAINERS=(deplo-traefik deplo-dns-cache deplo-ssh-gateway deplo-ssh-gateway-proxy)
+# label sweep below would miss them): the reverse proxy, the page it shows for a
+# suspended team (SUSPENDED_PAGE_SERVICE in lib/deploy/suspended-page-stack.ts)
+# and the legacy SSH gateway pair (dev mode was removed from Deplo; hosts
+# provisioned before the removal may still carry the two gateway containers, so
+# the sweep stays).
+NAMED_CONTAINERS=(deplo-traefik deplo-suspended deplo-dns-cache deplo-ssh-gateway deplo-ssh-gateway-proxy)
 
 # The control plane's own containers, named by compose from the directory it
 # lives in: /opt/deplo -> project `deplo`, /opt/deplo/traefik -> project `traefik`.
