@@ -845,6 +845,38 @@ describe("closing one App (DEP-279)", () => {
     await runLifecycleSweep(later(30));
     assert.deepEqual(await appIds(), ["prj_other"]);
   });
+
+  test("an old Deplo that was copied closes no App and deletes no backup file", async () => {
+    await staff(() => closeApp("prj_web"));
+    await db.insert(deploMoves).values({
+      id: "dmove_old",
+      side: "source",
+      state: "done",
+      startedBy: "test",
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    });
+    assert.equal(await runDueAppClosures(later(30)), 0);
+    assert.ok((await appIds()).includes("prj_web"));
+    assert.deepEqual(deleted, []);
+  });
+
+  test("staff cannot close the last App of the only team they are in", async () => {
+    await staff(() => setTeamDeleteWhenEmpty(TEAM_B, true));
+    await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+    await assert.rejects(
+      staff(() => closeApp("prj_b")),
+      refusal("teams.closing.onlyTeam"),
+    );
+    const [app] = await db
+      .select({ s: appsTable.suspendedAt })
+      .from(appsTable)
+      .where(eq(appsTable.id, "prj_b"));
+    assert.equal(app.s, null, "nothing was stopped");
+    // One App of two empties nothing.
+    await seedApp(db, { id: "prj_b2", slug: "b2", teamId: TEAM_B });
+    await staff(() => closeApp("prj_b"));
+  });
 });
 
 describe("a team made for its Apps alone (DEP-279)", () => {

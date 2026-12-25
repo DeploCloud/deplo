@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull, isNull, lte, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lte, ne, or } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -18,10 +18,11 @@ import { hasStack } from "../../deploy/preview-lifecycle/slots";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { beginAppPurge, destroyApp } from "../apps/delete";
-import { instanceFrozen } from "../deplo-move/freeze";
 import { teamBounds } from "./bounds";
 import {
   cancelScheduledClosure,
+  closuresHeld,
+  keepingATeam,
   scheduleTeamClosure,
   teamClosureGraceDays,
 } from "./closure";
@@ -281,8 +282,11 @@ export async function closeApp(
   appId: string,
   reason?: string | null,
 ): Promise<string> {
-  await requireInstanceAdmin();
-  return scheduleAppClosure(appId, { reason, actor: await actorName() });
+  const { userId } = await requireInstanceAdmin();
+  const actor = await actorName();
+  const close = () => scheduleAppClosure(appId, { reason, actor });
+  const teamId = await emptiedTeam(appId);
+  return teamId ? keepingATeam(userId, teamId, close) : close();
 }
 
 /** Ungated, for the hosting engine too. Returns when the App is deleted; a second call keeps that date. */
@@ -314,7 +318,7 @@ export async function scheduleAppClosure(
   return at;
 }
 
-// A team kept only for its Apps closes with the last one, so its people see "No active services".
+// A team kept only for its Apps closes with the last one (this App), so its people see "No active services".
 async function emptiedTeam(appId: string): Promise<string | null> {
   const { teamId } = await appState(appId);
   const [team] = await getDb()
@@ -326,7 +330,13 @@ async function emptiedTeam(appId: string): Promise<string | null> {
   const [live] = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
-    .where(and(eq(appsTable.teamId, teamId), isNull(appsTable.terminateAfter)))
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        ne(appsTable.id, appId),
+        isNull(appsTable.terminateAfter),
+      ),
+    )
     .limit(1);
   return live ? null : teamId;
 }
@@ -385,7 +395,6 @@ export async function cancelScheduledAppClosure(
 
 /** The lifecycle sweep: delete every App whose grace period is over, the way deleteApp does. */
 export async function runDueAppClosures(now = new Date()): Promise<number> {
-  if (await instanceFrozen()) return 0;
   const due = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
@@ -397,6 +406,7 @@ export async function runDueAppClosures(now = new Date()): Promise<number> {
     );
   let closed = 0;
   for (const { id } of due) {
+    if (await closuresHeld()) break;
     // The claim re-reads under the row lock: a closure cancelled since the list keeps its App.
     const project = await underAppLock(id, () => beginAppPurge(id, now)).catch(
       (e) => {

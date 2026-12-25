@@ -74,7 +74,7 @@ export async function closeTeam(
 }
 
 /** Refuses a closure that takes the caller's last team, and with it their way to cancel. */
-async function keepingATeam<T>(
+export async function keepingATeam<T>(
   userId: string,
   teamId: string,
   close: () => Promise<T>,
