@@ -109,7 +109,8 @@
     },
     "leftover": {
       "title": "Copias de seguridad sobrantes",
-      "body": "No se pudieron quitar de {destination} las copias de seguridad de un equipo eliminado: {error}. Borra a mano lo que queda en {prefix}."
+      "body": "No se pudieron quitar de {destination} las copias de seguridad de un equipo eliminado: {error}. Borra a mano lo que queda en {prefix}.",
+      "appBody": "No se pudieron quitar de {destination} las copias de seguridad de una App eliminada: {error}. Borra a mano lo que queda en {prefix}."
     }
   },
   "servers": {

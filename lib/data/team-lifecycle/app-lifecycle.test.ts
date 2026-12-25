@@ -34,6 +34,7 @@ import {
 } from "../../membership";
 import { SINGLE_APP_CEILING } from "../../capabilities";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import { __settleAlertsForTest } from "../../notify/dispatch";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { startDeployment } from "../../deploy/build/deploy-start";
 import { holdIfSuspended } from "../../deploy/build/deployment-state";
@@ -106,6 +107,7 @@ let pg: PGlite;
 let calls: string[] = [];
 let deleted: string[] = [];
 let offline = false;
+let refuseDeletes = false;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -125,6 +127,8 @@ before(async () => {
               calls.push(`${prop} ${String(args[0])}`);
             if (prop === "s3Delete" || prop === "storeDelete") {
               const t = args[0] as { objectKey?: string; key?: string };
+              if (refuseDeletes)
+                return { ok: false, error: "AccessDenied", deleted: 0 };
               deleted.push(t.objectKey ?? t.key ?? "");
               return { ok: true, error: "", deleted: 1 };
             }
@@ -150,6 +154,7 @@ beforeEach(async () => {
   calls = [];
   deleted = [];
   offline = false;
+  refuseDeletes = false;
   delete (globalThis as Record<symbol, unknown>)[PROFILE];
   __resetSuspendedPageForTest();
   await pg.exec(`${TRUNCATE_BACKUPS}
@@ -714,19 +719,26 @@ describe("closing one App (DEP-279)", () => {
     assert.ok(row.at, "still closing");
   });
 
-  test("a backup that cannot be deleted keeps the App claimed until the next sweep", async () => {
+  test("a destination that always refuses leaves its backups behind, said to staff; the App goes anyway (operator, 2026-12-25)", async (t) => {
+    const warn = t.mock.method(console, "warn", () => {});
     await staff(() => closeApp("prj_web"));
-    offline = true;
-    assert.equal(await runDueAppClosures(later(30)), 0);
-    offline = false;
-    assert.ok((await appIds()).includes("prj_web"));
-    await assert.rejects(
-      staff(() => cancelAppClosure("prj_web")),
-      refusal("apps.beingDeleted"),
-    );
+    refuseDeletes = true;
     assert.equal(await runDueAppClosures(later(30)), 1);
+    await __settleAlertsForTest();
     assert.deepEqual(await appIds(), ["prj_other"]);
-    assert.deepEqual(deleted, ["deplo/team_a/app/t/r_web.gz"]);
+    assert.deepEqual(deleted, []);
+    const said = warn.mock.calls.map((c) => String(c.arguments[0]));
+    assert.ok(
+      said.some(
+        (m) =>
+          m.startsWith(
+            "[app-closure] Could not remove a deleted App's backups",
+          ) &&
+          m.includes("AccessDenied") &&
+          m.includes("deplo/team_a/app/prj_web/"),
+      ),
+      said.join("\n"),
+    );
   });
 
   test("the lifecycle sweep lands it, and does nothing while this Deplo is frozen", async () => {

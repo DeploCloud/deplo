@@ -30,6 +30,7 @@ import type { App } from "../../types/app";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
 import { userError } from "../../i18n/user-error";
 import { deleteTeamIfEmpty } from "../team-lifecycle/empty-team";
+import { announceLeftoverBackups } from "../team-delete";
 
 // The point of no return: from here every gate refuses the app, and nothing ever clears the stamp.
 async function markAppsDeleting(ids: string[]): Promise<void> {
@@ -57,7 +58,7 @@ async function beginAppDelete(
 
 /**
  * Ungated, for a closure due by `closingBy`: claimed in its own transaction, then its backups go; `destroyApp` follows.
- * A backup that cannot be deleted keeps the App claimed, and the next sweep tries again.
+ * A backup that cannot be deleted is left behind and announced, as a team closure does (operator, 2026-12-25).
  */
 export async function beginAppPurge(
   id: string,
@@ -85,7 +86,13 @@ export async function beginAppPurge(
   });
   const project = claimed ? await loadAppGraph(id) : null;
   if (!project) return null;
-  await removeTargetBackups(project.teamId, { kind: "app", targetId: id });
+  const leftovers = await removeTargetBackups(
+    project.teamId,
+    { kind: "app", targetId: id },
+    { leaveLeftovers: true },
+  );
+  for (const left of leftovers)
+    announceLeftoverBackups("app-closure", left, "app");
   return project;
 }
 

@@ -187,14 +187,22 @@ async function relayServerFor(teamId: string): Promise<string> {
   return host?.id ?? "";
 }
 
-function announceLeftoverBackups(tag: string, left: BackupLeftover): void {
+/** Backups a delete past its point of no return could not remove: staff hear of them and clear them by hand. */
+export function announceLeftoverBackups(
+  tag: string,
+  left: BackupLeftover,
+  of: "team" | "app" = "team",
+): void {
   const copy = localized((t) => ({
     title: t("backups.leftover.title"),
-    body: t("backups.leftover.body", {
-      destination: left.destination,
-      error: left.error,
-      prefix: left.prefix,
-    }),
+    body: t(
+      of === "app" ? "backups.leftover.appBody" : "backups.leftover.body",
+      {
+        destination: left.destination,
+        error: left.error,
+        prefix: left.prefix,
+      },
+    ),
   }));
   console.warn(`[${tag}] ${copy.body}`);
   dispatchServerAlert(left.viaServerId, {

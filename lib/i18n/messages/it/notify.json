@@ -109,7 +109,8 @@
     },
     "leftover": {
       "title": "Backup rimasti",
-      "body": "Impossibile rimuovere da {destination} i backup di un team eliminato: {error}. Elimina a mano quello che resta in {prefix}."
+      "body": "Impossibile rimuovere da {destination} i backup di un team eliminato: {error}. Elimina a mano quello che resta in {prefix}.",
+      "appBody": "Impossibile rimuovere da {destination} i backup di un'App eliminata: {error}. Elimina a mano quello che resta in {prefix}."
     }
   },
   "servers": {

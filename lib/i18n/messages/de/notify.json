@@ -109,7 +109,8 @@
     },
     "leftover": {
       "title": "Übrig gebliebene Backups",
-      "body": "Die Backups eines gelöschten Teams konnten nicht aus {destination} entfernt werden: {error}. Lösche dort von Hand, was unter {prefix} übrig ist."
+      "body": "Die Backups eines gelöschten Teams konnten nicht aus {destination} entfernt werden: {error}. Lösche dort von Hand, was unter {prefix} übrig ist.",
+      "appBody": "Die Backups einer gelöschten App konnten nicht aus {destination} entfernt werden: {error}. Lösche dort von Hand, was unter {prefix} übrig ist."
     }
   },
   "servers": {

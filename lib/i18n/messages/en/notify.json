@@ -109,7 +109,8 @@
     },
     "leftover": {
       "title": "Leftover backups",
-      "body": "Could not remove a deleted team's backups from {destination}: {error}. Delete what is left under {prefix} there by hand."
+      "body": "Could not remove a deleted team's backups from {destination}: {error}. Delete what is left under {prefix} there by hand.",
+      "appBody": "Could not remove a deleted App's backups from {destination}: {error}. Delete what is left under {prefix} there by hand."
     }
   },
   "servers": {

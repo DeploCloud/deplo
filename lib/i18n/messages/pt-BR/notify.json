@@ -109,7 +109,8 @@
     },
     "leftover": {
       "title": "Backups restantes",
-      "body": "Não foi possível remover de {destination} os backups de uma equipe excluída: {error}. Exclua manualmente o que sobrou em {prefix}."
+      "body": "Não foi possível remover de {destination} os backups de uma equipe excluída: {error}. Exclua manualmente o que sobrou em {prefix}.",
+      "appBody": "Não foi possível remover de {destination} os backups de uma App excluída: {error}. Exclua manualmente o que sobrou em {prefix}."
     }
   },
   "servers": {

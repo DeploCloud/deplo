@@ -109,7 +109,8 @@
     },
     "leftover": {
       "title": "Sauvegardes restantes",
-      "body": "Impossible de retirer de {destination} les sauvegardes d'une équipe supprimée : {error}. Supprimez à la main ce qui reste sous {prefix}."
+      "body": "Impossible de retirer de {destination} les sauvegardes d'une équipe supprimée : {error}. Supprimez à la main ce qui reste sous {prefix}.",
+      "appBody": "Impossible de retirer de {destination} les sauvegardes d'une App supprimée : {error}. Supprimez à la main ce qui reste sous {prefix}."
     }
   },
   "servers": {
