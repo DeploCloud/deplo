@@ -37,7 +37,10 @@ import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { __settleAlertsForTest } from "../../notify/dispatch";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { startDeployment } from "../../deploy/build/deploy-start";
-import { holdIfSuspended } from "../../deploy/build/deployment-state";
+import {
+  commitOutcome,
+  holdIfSuspended,
+} from "../../deploy/build/deployment-state";
 import {
   __resetQueueForTest,
   __setRunnerForTest,
@@ -54,6 +57,7 @@ import { getAppBySlug, listApps } from "../apps/listing";
 import { createApp } from "../apps/create";
 import { deleteApp } from "../apps/delete";
 import { startApp } from "../apps/lifecycle";
+import { stopDeploymentRun } from "../deployments/cancel-and-delete";
 import { listDeployments } from "../deployments/deployment-queries";
 import { restoreBackup } from "../backups/restore";
 import { prepareUploadRestore } from "../backups/upload-restore";
@@ -573,6 +577,47 @@ describe("Deplo's own copies pass an App's suspension (decision 2026-12-25)", ()
     calls = [];
     await holdIfSuspended("dpl_y", "prj_other");
     assert.deepEqual(calls, [], "the team's other App is left alone");
+  });
+});
+
+describe("a deploy the suspension stopped", () => {
+  const landed = () =>
+    commitOutcome(
+      "dpl_first",
+      {
+        kind: "app",
+        appId: "prj_new",
+        teamId: TEAM_A,
+        name: "new",
+        slug: "new",
+      },
+      { status: "ready" },
+      { status: "active" },
+    );
+  beforeEach(async () => {
+    await seedApp(db, { id: "prj_new", slug: "new", status: "building" });
+    await seedDeployment(db, {
+      id: "dpl_first",
+      appId: "prj_new",
+      status: "building",
+    });
+  });
+
+  test("and its server finished anyway does not stay up, nor start at the reactivation", async () => {
+    await staff(() => suspendTeam(TEAM_A));
+    calls = [];
+    assert.equal(await landed(), false);
+    assert.deepEqual(calls, ["stopStack new"]);
+    assert.equal(await status("prj_new"), "idle");
+    calls = [];
+    await staff(() => reactivateTeam(TEAM_A));
+    assert.ok(!calls.includes("startStack new"), calls.join());
+  });
+
+  test("Stop build alone stops nothing that runs", async () => {
+    await stopDeploymentRun("dpl_first", "prj_new");
+    assert.equal(await landed(), false);
+    assert.deepEqual(calls, []);
   });
 });
 

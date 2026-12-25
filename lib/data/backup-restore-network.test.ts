@@ -14,7 +14,12 @@ import {
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
-import { seedRun, seedS3, TRUNCATE_BACKUPS } from "./backup-test-helpers";
+import {
+  seedDatabase,
+  seedRun,
+  seedS3,
+  TRUNCATE_BACKUPS,
+} from "./backup-test-helpers";
 import {
   environments as environmentsTable,
   projects as projectsTable,
@@ -22,10 +27,12 @@ import {
 import { restoreBackup } from "./backups/restore";
 import { executeBackup } from "./backups/execute-backup";
 import { holdKeyedLock } from "./keyed-mutex";
+import { applyTeamSuspension } from "./team-lifecycle/suspension";
 
 let db: TestDb;
 let pg: PGlite;
 let calls: { m: string; args: unknown[] }[] = [];
+let midRestore: (() => Promise<unknown>) | null = null;
 
 const T0 = "2026-01-01T00:00:00.000Z";
 
@@ -44,6 +51,7 @@ before(async () => {
               return (...args: unknown[]) => {
                 calls.push({ m: prop, args });
                 return (async function* () {
+                  await midRestore?.();
                   yield { result: { ok: true, error: "" } };
                 })();
               };
@@ -112,6 +120,7 @@ beforeEach(async () => {
     updatedAt: T0,
   } as never);
   calls = [];
+  midRestore = null;
 });
 
 test("a restored app is put back on the network it lives on TODAY", async () => {
@@ -219,3 +228,36 @@ test("a restore and a backup of the same app never run at once", async () => {
     release();
   }
 });
+
+for (const kind of ["app", "database"] as const)
+  test(`a restore of ${kind === "app" ? "an App" : "a database"} running when the suspension arrives does not bring it back up`, async () => {
+    if (kind === "app") await seedApp(db, { id: "prj_a", slug: "a" });
+    else await seedDatabase(db, { id: "db_a", name: "a" });
+    const key = kind === "app" ? "a" : "db-a";
+    const dest = await seedS3(db, { id: "dst_1" });
+    await seedRun(db, {
+      id: "run_1",
+      destinationId: dest,
+      targetKind: kind,
+      ...(kind === "app" ? { appId: "prj_a" } : { databaseId: "db_a" }),
+      status: "success",
+    });
+    midRestore = async () => {
+      await applyTeamSuspension(TEAM_A, { actor: "staff" });
+      calls = [];
+    };
+    await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      restoreBackup("run_1"),
+    );
+    const switches = calls.filter((c) =>
+      ["reroute", "startStack", "stopStack"].includes(c.m),
+    );
+    assert.deepEqual(
+      switches.map((c) => `${c.m} ${String(c.args[0])}`),
+      [`stopStack ${key}`],
+    );
+    const [row] = (await pg.query(`select status from ${kind}s`)).rows as {
+      status: string;
+    }[];
+    assert.equal(row!.status, kind === "app" ? "idle" : "stopped");
+  });

@@ -20,6 +20,7 @@ import { requireBackupCapability } from "./target-access";
 import { resolveTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
+import { stopIfSuspended } from "../team-lifecycle/suspension";
 import { userError } from "../../i18n/user-error";
 
 export async function restoreBackup(
@@ -100,6 +101,7 @@ export async function restoreBackup(
   if (!failure && run.targetKind === "app" && target.appId) {
     await rerouteRestored(target.appId);
   }
+  await stopRestored(teamId, target);
 
   await recordActivity(
     "backup",
@@ -130,6 +132,19 @@ export async function restoreBackup(
     appId: target.appId,
   });
   if (failure) throw new Error(failure);
+}
+
+/** Its team or App was suspended while the restore ran, and the restore brought it up. */
+export async function stopRestored(
+  teamId: string,
+  t: { appId: string | null; databaseId: string | null },
+): Promise<void> {
+  const id = t.appId ?? t.databaseId;
+  if (!id) return;
+  await stopIfSuspended(teamId, {
+    kind: t.appId ? "app" : "database",
+    id,
+  });
 }
 
 /** The agent brought the backed-up stack up: this puts it on what the App has now. */

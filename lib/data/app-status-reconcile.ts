@@ -1,16 +1,27 @@
 import "server-only";
 
-import { and, eq, inArray, isNull, notExists, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  notExists,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { publishAppChanged } from "../graphql/pubsub";
 import { nowIso } from "../ids";
 import type { ContainerStat as PbContainerStat } from "../agent/gen/index.deplo.agent.v1";
 import type { Deployment } from "../types/deployment";
 import { reportAppHealth, reportOutOfMemory } from "../notify/apps";
 import { stopLoopingWorkloads } from "./restart-loop-guard";
+import { stopWhatCameBack } from "./team-lifecycle/sweep";
 
 const IN_PROGRESS: Deployment["status"][] = ["queued", "building"];
 
@@ -41,6 +52,11 @@ export async function reconcileAppStatusFromTelemetry(
   void stopLoopingWorkloads(serverId, byProject).catch((e) =>
     console.error("[deplo] restart-loop guard failed:", e),
   );
+  const up = [...running, ...crashing];
+  if (up.length > 0)
+    void stopWhatCameBack(serverId, up).catch((e) =>
+      console.error("[deplo] stopping what is suspended failed:", e),
+    );
   if (running.length === 0) return [];
 
   try {
@@ -57,6 +73,15 @@ export async function reconcileAppStatusFromTelemetry(
           eq(appsTable.serverId, serverId),
           eq(appsTable.status, "error"),
           isNull(appsTable.migrateFromServerId),
+          // Suspended: it is about to be stopped.
+          isNull(appsTable.suspendedAt),
+          notInArray(
+            appsTable.teamId,
+            getDb()
+              .select({ id: teamsTable.id })
+              .from(teamsTable)
+              .where(isNotNull(teamsTable.suspendedAt)),
+          ),
           notExists(
             getDb()
               .select({ one: sql`1` })

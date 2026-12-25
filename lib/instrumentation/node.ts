@@ -371,6 +371,9 @@ export async function register(): Promise<void> {
         import("@/lib/previews/reaper").then(({ releasePreviewReaperLease }) =>
           releasePreviewReaperLease(),
         ),
+        import("@/lib/data/team-lifecycle/sweep").then(
+          ({ releaseLifecycleLease }) => releaseLifecycleLease(),
+        ),
         import("@/lib/crons/scheduler").then(({ releaseCronSchedulerLease }) =>
           releaseCronSchedulerLease(),
         ),

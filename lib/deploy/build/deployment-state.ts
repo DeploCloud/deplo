@@ -13,6 +13,7 @@ import {
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { publishAppChanged, publishTeamChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
+import { withoutRequestCache } from "../../request-cache";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import type { Deployment, LogLine } from "../../types/deployment";
@@ -62,7 +63,8 @@ export async function holdIfSuspended(
     .from(appsTable)
     .where(eq(appsTable.id, appId))
     .limit(1);
-  const bounds = app && (await teamBounds(app.teamId));
+  const bounds =
+    app && (await withoutRequestCache(() => teamBounds(app.teamId)));
   if (!bounds || !appReadOnly(bounds, appId)) return;
   await stopContainer(app.slug);
   await getDb()
@@ -288,6 +290,11 @@ export async function commitOutcome(
   // The CAS is the cancel check: a "Stop build" that already claimed the row must win over this outcome.
   if (!(await setDep(depId, depPatch, { onlyIfNotCanceled: true }))) {
     await markStopped(depId, target);
+    // Stopped by a suspension, but its server finished it: a first deploy is on no list of what to stop.
+    if (target.kind === "app")
+      await holdIfSuspended(depId, target.appId).catch((e) =>
+        console.warn(`[deplo] ${target.appId} is suspended but may run:`, e),
+      );
     return false;
   }
   const ok = depPatch.status === "ready";

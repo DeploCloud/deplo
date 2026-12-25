@@ -36,6 +36,7 @@ import {
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
 import { isHostingProfile } from "../hosting/profile";
+import { isSuspended } from "../team-lifecycle/bounds";
 
 export function dbVolumeHostName(slug: string): string {
   return `deplo-${slug}_${slug}-data`;
@@ -220,6 +221,7 @@ export async function rerouteDatabase(
   if (!row) return "deferred";
   const cur = assembleDatabase(row, await mountsFor(row.id));
   if (!cur || cur.status === "provisioning") return "deferred";
+  if (!opts.start && (await isSuspended(cur.teamId))) return "deferred";
   const password = databasePassword(cur);
   const waiting = await releasesWaitingOn("databases", id);
   const rendered = await renderDatabaseStack(cur, password);

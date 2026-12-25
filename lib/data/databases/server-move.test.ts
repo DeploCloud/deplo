@@ -7,6 +7,7 @@ import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { runWithIdentity } from "../../auth/request-context";
 import { pendingTeardowns } from "../../db/schema/control-plane/deployments";
+import { applyTeamSuspension } from "../team-lifecycle/suspension";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
@@ -22,7 +23,10 @@ const SERVER_2 = "srv_2";
 // The old server: its copy can fail and its restart be refused; its teardown always is. Its volume is empty.
 const old = { copyFails: false, starts: true };
 let started: string[] = [];
+let stopped: string[] = [];
 let midMove: (() => Promise<unknown>) | null = null;
+let midCopy: (() => Promise<unknown>) | null = null;
+let midStart: (() => Promise<unknown>) | null = null;
 
 function fakeAgent(id: string): AgentConnection {
   const isOld = id === SERVER_1;
@@ -33,13 +37,20 @@ function fakeAgent(id: string): AgentConnection {
       if (m === "exportVolume")
         return () =>
           (async function* () {
+            await midCopy?.();
             if (old.copyFails) throw new Error("the link dropped");
             yield gzipSync(Buffer.alloc(1024));
           })();
       if (m === "startStack")
         return async () => {
           started.push(id);
+          await midStart?.();
           return { ok: !isOld || old.starts, error: "no room" };
+        };
+      if (m === "stopStack")
+        return async () => {
+          stopped.push(id);
+          return { ok: true, error: "" };
         };
       if (m === "destroyStack")
         return async () => ({ ok: !isOld, error: "disk busy" });
@@ -68,7 +79,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(
-    `truncate table databases, pending_teardowns, servers, users, teams restart identity cascade;`,
+    `truncate table databases, suspension_running, activities, pending_teardowns, servers, users, teams restart identity cascade;`,
   );
   await seedIdentity(db, {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
@@ -77,8 +88,9 @@ beforeEach(async () => {
   await seedServer(db, SERVER_2, { provisioned: true });
   await seedDatabase(db, { id: "db_main", name: "main", serverId: SERVER_1 });
   Object.assign(old, { copyFails: false, starts: true });
-  midMove = null;
+  midMove = midCopy = midStart = null;
   started = [];
+  stopped = [];
   __setAgentConnectorForTest(async (id) => fakeAgent(id));
 });
 
@@ -129,4 +141,31 @@ test("a suspended team's database moved off a server stays stopped on the new on
     await pg.query(`select server_id from databases where id = 'db_main'`)
   ).rows as { server_id: string }[];
   assert.equal(row!.server_id, SERVER_2);
+});
+
+test("a suspension that arrives while a database moves leaves it stopped", async () => {
+  const suspend = () => applyTeamSuspension(TEAM_A, { actor: "staff" });
+  midCopy = suspend;
+  await move();
+  assert.deepEqual(started, [], "during the copy");
+
+  await pg.exec(`update teams set suspended_at = null;
+    truncate table suspension_running;
+    update databases set server_id = '${SERVER_1}', status = 'running';`);
+  midCopy = null;
+  midStart = suspend;
+  stopped = [];
+  await move();
+  assert.deepEqual(started, [SERVER_2]);
+  assert.equal(stopped.at(-1), SERVER_2, "while it starts on the new server");
+
+  await pg.exec(`update teams set suspended_at = null;
+    truncate table suspension_running;
+    update databases set server_id = '${SERVER_1}', status = 'running';`);
+  old.copyFails = true;
+  midStart = null;
+  midCopy = suspend;
+  started = [];
+  await assert.rejects(move(), /rolled back/);
+  assert.deepEqual(started, [], "when the copy fails too");
 });

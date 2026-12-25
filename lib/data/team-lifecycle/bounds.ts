@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
-import { cache } from "@/lib/request-cache";
+import { cache, withoutRequestCache } from "@/lib/request-cache";
 import { getDb } from "../../db/client";
 import { apps } from "../../db/schema/control-plane/apps";
 import {
@@ -88,6 +88,10 @@ export const appReadOnly = (
   b: Pick<TeamBounds, "suspended" | "suspendedApps">,
   appId?: string | null,
 ) => b.suspended || (!!appId && b.suspendedApps.has(appId));
+
+/** The same, read now: a deploy or a sweep can outlive the request that started it. */
+export const isSuspended = async (teamId: string, appId?: string | null) =>
+  appReadOnly(await withoutRequestCache(() => teamBounds(teamId)), appId);
 
 /** DEP-278: a member's capabilities, cut to the team's ceiling and, while it or the App is suspended, to reading. */
 export function withinBounds<T extends string>(

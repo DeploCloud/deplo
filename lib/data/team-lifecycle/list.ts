@@ -13,6 +13,7 @@ import {
 } from "../../db/schema/control-plane/identity";
 import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { requireInstanceAdmin } from "../../membership";
+import { stillSuspended } from "./running";
 import { quotaOfRow, type TeamQuota } from "../quotas/quota";
 import { teamAvatarUrl } from "../../avatar";
 import { ALL_CAPABILITIES, type Capability } from "../../types/identity";
@@ -91,6 +92,7 @@ async function pendingStops(teamId?: string) {
     .where(
       and(
         isNotNull(suspensionRunning.stopError),
+        stillSuspended,
         teamId ? eq(suspensionRunning.teamId, teamId) : undefined,
       ),
     );

@@ -13,6 +13,7 @@ import { deleteBackupsWithTarget } from "../backups/artifact-delete";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { withKeyedLock } from "../keyed-mutex";
 import { portsMovedOff, releasesWaitingOn } from "../ip-pool/binding";
+import { forgetRow } from "../team-lifecycle/running";
 import { enqueueTeardowns } from "../teardown-queue";
 import { assertDataCopyIntact, clearDataCopyError } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
@@ -41,6 +42,7 @@ export async function setDatabaseRunning(
     const cur = await requireDatabase(id, teamId);
     assertNotProvisioning(cur, "start");
     await assertNotPausedForMove("database", id);
+    if (!running) await forgetRow({ kind: "database", id });
     await switchDatabaseStack({ id, host, serverId }, running);
   });
 }

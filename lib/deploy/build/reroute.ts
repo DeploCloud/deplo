@@ -46,6 +46,7 @@ import {
   releasesWaitingOn,
 } from "../../data/ip-pool/binding";
 import { isHostingProfile } from "../../data/hosting/profile";
+import { isSuspended } from "../../data/team-lifecycle/bounds";
 
 const DEFERS_REROUTE = new Set<AppStatus>([
   "idle",
@@ -77,6 +78,8 @@ async function rerouteAppLocked(
   if (await isPausedForMove("app", appId)) return "deferred";
   const project = await loadAppGraph(appId);
   if (!project) return "deferred";
+  // It would bring a suspended App up; the reactivation renders it again.
+  if (!start && (await isSuspended(project.teamId, appId))) return "deferred";
   const serverId = await owningServerIdForDeployKey(project.slug);
   if (!serverId) return "deferred";
   await ensureAppCertificates(appId, [serverId]);

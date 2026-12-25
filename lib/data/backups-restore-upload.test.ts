@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import zlib from "node:zlib";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
@@ -19,6 +20,7 @@ import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { apps } from "../db/schema/control-plane/apps";
 import { hasPendingLock, holdKeyedLock } from "./keyed-mutex";
+import { applyTeamSuspension } from "./team-lifecycle/suspension";
 import { seedDatabase, TRUNCATE_BACKUPS } from "./backup-test-helpers";
 import {
   prepareUploadRestore,
@@ -42,7 +44,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(`${TRUNCATE_BACKUPS}${TRUNCATE_IDENTITY}
-    truncate table app_build_method_settings, app_build, apps, servers
+    truncate table suspension_running, app_build_method_settings, app_build, apps, servers
       restart identity cascade;`);
   await seedIdentity(db, {
     users: [
@@ -347,6 +349,53 @@ test("an App restored from a file is rendered again once the restore is over, as
       assert.deepEqual(calls, expected);
       ok = false;
     }
+  } finally {
+    __setAgentConnectorForTest();
+  }
+});
+
+test("an upload restore running when the suspension arrives does not bring the App back up", async () => {
+  const calls: string[] = [];
+  const suspend = () => applyTeamSuspension(TEAM_A, { actor: "staff" });
+  const act = (what: string) => async () => {
+    calls.push(what);
+    return { ok: true, error: "" };
+  };
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        hello: async () => ({
+          capabilities: ["backup", "backup-store", "backup-untrusted-config"],
+        }),
+        readStack: async () => ({ exists: true, yaml: "services: {}\n" }),
+        restoreFrom: async function* () {
+          await suspend();
+          calls.push("restored");
+          yield { result: { ok: true, error: "", path: "" } };
+        },
+        reroute: act("reroute"),
+        stopStack: act("stop"),
+        close() {},
+      }) as unknown as AgentConnection,
+  );
+  try {
+    const { events } = await asUser1(() =>
+      prepareUploadRestore({
+        kind: "app",
+        targetId: "prj_1",
+        recoveryKey: "",
+        body: bodyOf(appArtifact()),
+      }),
+    );
+    await asUser1(async () => {
+      for await (const ev of events) void ev;
+    });
+    assert.deepEqual(calls.slice(calls.indexOf("restored")), [
+      "restored",
+      "stop",
+    ]);
+    const [app] = await db.select().from(apps).where(eq(apps.id, "prj_1"));
+    assert.equal(app!.status, "idle");
   } finally {
     __setAgentConnectorForTest();
   }

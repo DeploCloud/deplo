@@ -46,7 +46,8 @@ import {
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { errorParam, translateError, userError } from "../../i18n/user-error";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
-import { teamBounds } from "../team-lifecycle/bounds";
+import { isSuspended } from "../team-lifecycle/bounds";
+import { stopIfSuspended } from "../team-lifecycle/suspension";
 
 interface UpdateDatabaseInput {
   exposedPublicly: boolean;
@@ -200,8 +201,6 @@ async function applyDatabasePlacement(
     }
 
     if (movingFrom) {
-      // A suspended team's database moves stopped and stays stopped, like its Apps.
-      const held = (await teamBounds(teamId)).suspended;
       await stopStackOn(targetServer.id, cur.host);
       await stopStackOn(movingFrom, cur.host);
       try {
@@ -216,7 +215,7 @@ async function applyDatabasePlacement(
       } catch (copyErr) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
         const restored =
-          held ||
+          (await isSuspended(teamId)) ||
           (await startStackOn(movingFrom, cur.host).then(
             () => true,
             () => false,
@@ -236,11 +235,14 @@ async function applyDatabasePlacement(
         await writeRow();
       } catch (e) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
-        if (!held) await startStackOn(movingFrom, cur.host).catch(() => {});
+        if (!(await isSuspended(teamId)))
+          await startStackOn(movingFrom, cur.host).catch(() => {});
         throw e;
       }
       try {
-        if (!held) await startStackOn(targetServer.id, cur.host);
+        // A suspended team's database moves stopped and stays stopped, like its Apps.
+        if (!(await isSuspended(teamId)))
+          await startStackOn(targetServer.id, cur.host);
       } catch (e) {
         moveWarning =
           `Moved ${cur.name}'s data to ${targetServer.name}, but its stack did not ` +
@@ -266,6 +268,7 @@ async function applyDatabasePlacement(
     }
     publishDatabaseChanged(id);
   });
+  await stopIfSuspended(teamId, { kind: "database", id });
   if (moveWarning) console.warn(`[databases] ${moveWarning}`);
   await recordActivity(
     "database",

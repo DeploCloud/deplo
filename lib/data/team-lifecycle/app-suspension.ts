@@ -26,11 +26,12 @@ import {
   teamClosureGraceDays,
 } from "./closure";
 import {
-  isRunning,
-  remembered,
+  rowsTo,
   startRows,
   stopInFlight,
   stopRows,
+  TO_STOP,
+  toStop,
   type Running,
   type TeamSwitchResult,
 } from "./running";
@@ -119,7 +120,9 @@ async function suspendAppLocked(
 ): Promise<TeamSwitchResult> {
   const payUrl = checkedPayUrl(opts.payUrl);
   const app = await appState(appId);
-  if (app.suspendedAt) return { failed: [] };
+  // Again: what the first one has not stopped yet.
+  if (app.suspendedAt) return stopRows(await rowsTo("stop", { appId }));
+  const teamSuspended = !!(await teamState(app.teamId)).suspendedAt;
   const db = getDb();
   const previews = (
     await db
@@ -133,11 +136,15 @@ async function suspendAppLocked(
       .where(eq(appPreviewsTable.appId, appId))
   ).filter(hasStack);
   const mine: Running[] = [
-    ...(isRunning(app) ? [{ kind: "app" as const, id: appId }] : []),
-    ...previews.map((p) => ({ kind: "preview" as const, id: p.id })),
-  ];
+    { kind: "app" as const, id: appId, stopError: toStop(app) },
+    ...previews.map((p) => ({
+      kind: "preview" as const,
+      id: p.id,
+      stopError: TO_STOP,
+    })),
+  ].filter((r) => r.stopError);
 
-  const rows = await db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await tx
       .update(appsTable)
       .set({
@@ -169,19 +176,21 @@ async function suspendAppLocked(
           ),
         ),
       );
-    if (!mine.length) return [];
-    return (await tx
+    if (!mine.length) return;
+    const insert = tx
       .insert(suspensionRunning)
-      .values(mine.map((r) => ({ ...r, teamId: app.teamId, appId })))
-      .onConflictDoNothing()
-      .returning({
-        kind: suspensionRunning.kind,
-        id: suspensionRunning.id,
-      })) as Running[];
+      .values(mine.map((r) => ({ ...r, teamId: app.teamId, appId })));
+    // The team's suspension already stopped a row it left; a reactivation that has not finished did not.
+    await (teamSuspended
+      ? insert.onConflictDoNothing()
+      : insert.onConflictDoUpdate({
+          target: [suspensionRunning.kind, suspensionRunning.id],
+          set: { stopError: TO_STOP },
+        }));
   });
 
   await stopInFlight([appId]);
-  const { failed } = await stopRows(rows);
+  const { failed } = await stopRows(await rowsTo("stop", { appId }));
   void syncSuspendedPagesSoon();
   await recordActivity(
     "instance",
@@ -233,7 +242,8 @@ export async function releaseAppSuspension(
 ): Promise<TeamSwitchResult> {
   return underAppLock(appId, async () => {
     const app = await appState(appId);
-    if (!app.suspendedAt) return { failed: [] };
+    // Again: what the first one has not started yet.
+    if (!app.suspendedAt) return startRows(await rowsTo("start", { appId }));
     if (app.terminateAfter) throw userError("apps.closing.cancelFirst");
     const db = getDb();
     await db
@@ -250,10 +260,7 @@ export async function releaseAppSuspension(
     } else {
       // Before it starts: the page's routers outrank its own.
       await clearSuspendedPageFor(app.teamId, undefined, appId);
-      result = await startRows(await remembered(app.teamId, appId));
-      await db
-        .delete(suspensionRunning)
-        .where(eq(suspensionRunning.appId, appId));
+      result = await startRows(await rowsTo("start", { appId }));
     }
     await recordActivity(
       "instance",

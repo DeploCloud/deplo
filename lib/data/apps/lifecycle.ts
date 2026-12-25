@@ -16,6 +16,7 @@ import { appSourceInTeam, loadAppGraph } from "../app-graph-load";
 import { requireAppCapability } from "../node-access";
 import { assertDataCopyIntact } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
+import { forgetRow } from "../team-lifecycle/running";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { publishAppChanged } from "../../graphql/pubsub";
@@ -45,6 +46,7 @@ export async function stopApp(id: string): Promise<void> {
     throw userError("apps.notFound");
   await assertNotPausedForMove("app", id);
 
+  await forgetRow({ kind: "app", id });
   await setAppStatus(id, "stopping");
   await recordActivity(
     "app",

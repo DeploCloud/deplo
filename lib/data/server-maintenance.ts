@@ -1,12 +1,13 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import type { AppStatus } from "../types/app";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { isDeploHostServer } from "../deploy/domains";
 import { ownContainerHint } from "../infra/own-container";
 import { recordActivity } from "./activity";
@@ -113,8 +114,10 @@ export async function restartServerWorkloads(
         slug: appsTable.slug,
         name: appsTable.name,
         status: appsTable.status,
+        suspended: sql<boolean>`${appsTable.suspendedAt} is not null or ${teamsTable.suspendedAt} is not null`,
       })
       .from(appsTable)
+      .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
       .where(eq(appsTable.serverId, id)),
     db
       .select({
@@ -122,8 +125,10 @@ export async function restartServerWorkloads(
         host: databasesTable.host,
         name: databasesTable.name,
         status: databasesTable.status,
+        suspended: sql<boolean>`${teamsTable.suspendedAt} is not null`,
       })
       .from(databasesTable)
+      .innerJoin(teamsTable, eq(teamsTable.id, databasesTable.teamId))
       .where(eq(databasesTable.serverId, id)),
   ]);
 
@@ -139,14 +144,14 @@ export async function restartServerWorkloads(
       id: a.id,
       slug: a.slug,
       name: a.name,
-      restart: !LEAVE_ALONE_APP_STATUSES.has(a.status),
+      restart: !a.suspended && !LEAVE_ALONE_APP_STATUSES.has(a.status),
     })),
     ...dbRows.map((d) => ({
       kind: "database" as const,
       id: d.id,
       slug: d.host,
       name: d.name,
-      restart: !LEAVE_ALONE_DB_STATUSES.has(d.status),
+      restart: !d.suspended && !LEAVE_ALONE_DB_STATUSES.has(d.status),
     })),
   ];
 
