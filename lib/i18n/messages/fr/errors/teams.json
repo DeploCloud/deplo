@@ -37,6 +37,7 @@
     "serverClosed": "{noun, select, app {{team} ne peut pas utiliser le serveur sur lequel tourne cette App ({server}). Un administrateur de l'instance peut donner accès à cette équipe dans Paramètres → Serveurs.} other {{team} ne peut pas utiliser le serveur sur lequel tourne cette base de données ({server}). Un administrateur de l'instance peut donner accès à cette équipe dans Paramètres → Serveurs.}}"
   },
   "scopedToken": "Ce jeton d'API a une portée limitée, il ne peut donc pas créer d'équipe.",
+  "fromProvider": "Ici, les équipes sont créées par votre fournisseur. Demandez-lui si vous en voulez une autre.",
   "suspended": {
     "readOnly": "Cette équipe est suspendue, rien ne peut donc y être modifié. Ses sauvegardes restent téléchargeables.",
     "payUrlInvalid": "Le lien de paiement doit être une adresse https:// complète.",

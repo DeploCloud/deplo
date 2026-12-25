@@ -14,6 +14,7 @@ import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
+import { useCanCreateTeam } from "@/components/teams/team-plan";
 import { useFlatPathname, useRouter } from "@/lib/nav";
 import { teamSwitchDestination } from "@/lib/team-switch";
 import { withTeam } from "@/lib/team-path";
@@ -64,6 +65,7 @@ export function MobileMorePanel({
   const caps = new Set(capabilities);
   const here = useNavSections(capabilities, isAdmin);
   const extensionPages = useExtensionNav();
+  const canCreateTeam = useCanCreateTeam();
   const inService = here.menu === "service" || here.menu === "service-settings";
 
   React.useEffect(() => {
@@ -171,10 +173,12 @@ export function MobileMorePanel({
             {other.id === team.id && <Check className="size-5 shrink-0" />}
           </Row>
         ))}
-        <Row onClick={() => setCreateOpen(true)}>
-          <RowIcon icon={Plus} />
-          <Text title={t("createTeam")} />
-        </Row>
+        {canCreateTeam && (
+          <Row onClick={() => setCreateOpen(true)}>
+            <RowIcon icon={Plus} />
+            <Text title={t("createTeam")} />
+          </Row>
+        )}
       </Card>
 
       {workspace.length > 0 && (
@@ -227,7 +231,9 @@ export function MobileMorePanel({
         />
       </Card>
 
-      <CreateTeamDialog open={createOpen} onOpenChange={setCreateOpen} />
+      {canCreateTeam && (
+        <CreateTeamDialog open={createOpen} onOpenChange={setCreateOpen} />
+      )}
     </nav>
   );
 }

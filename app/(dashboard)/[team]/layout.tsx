@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
-import { getTeamIdentity, listMyTeams } from "@/lib/data/teams";
+import { getTeamIdentity, listMyTeams, mayCreateTeams } from "@/lib/data/teams";
 import { reachableCapabilities, isInstanceAdmin } from "@/lib/membership";
 import { getBreadcrumbGraph } from "@/lib/data/breadcrumb";
 import { listExtensionPages } from "@/lib/data/extension-pages";
@@ -43,7 +43,8 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     hasPasskey,
     extensionPages,
     configures,
-    life;
+    life,
+    canCreateTeam;
   try {
     [
       team,
@@ -54,6 +55,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       extensionPages,
       configures,
       life,
+      canCreateTeam,
     ] = await Promise.all([
       getTeamIdentity(),
       reachableCapabilities(),
@@ -63,13 +65,17 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       listExtensionPages(await getLocale()),
       configuresExtensions(),
       activeTeamLifecycle(),
+      mayCreateTeams(),
     ]);
   } catch (e) {
     return lockedTeamScreen(e, user, teams);
   }
 
   return (
-    <TeamPlanProvider outsidePlan={life.outsidePlan}>
+    <TeamPlanProvider
+      outsidePlan={life.outsidePlan}
+      canCreateTeam={canCreateTeam}
+    >
       <AppShell
         user={user}
         team={team}

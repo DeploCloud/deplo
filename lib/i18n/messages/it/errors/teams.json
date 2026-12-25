@@ -37,6 +37,7 @@
     "serverClosed": "{noun, select, app {{team} non può usare il server su cui gira questa App ({server}). Un amministratore dell'istanza può dare accesso a quel team in Impostazioni → Server.} other {{team} non può usare il server su cui gira questo database ({server}). Un amministratore dell'istanza può dare accesso a quel team in Impostazioni → Server.}}"
   },
   "scopedToken": "Questo token API è limitato a un ambito, quindi non può creare un team.",
+  "fromProvider": "I team li crea il tuo provider. Se te ne serve un altro, chiedilo a lui.",
   "suspended": {
     "readOnly": "Questo team è sospeso, quindi non si può modificare nulla. I suoi backup si possono ancora scaricare.",
     "payUrlInvalid": "Il link per pagare deve essere un indirizzo https:// completo.",

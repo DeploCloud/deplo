@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
-import { listMyTeams } from "@/lib/data/teams";
+import { listMyTeams, mayCreateTeams } from "@/lib/data/teams";
 import { inClosingTeam } from "@/lib/data/team-lifecycle/closure";
 import { NoActiveServicesScreen } from "@/components/teams/no-active-services";
+import { staffLockScreen } from "@/components/teams/team-gate";
 import { AuthChrome } from "@/components/auth/auth-chrome";
 import { WelcomeCreateTeam } from "@/components/teams/welcome-create-team";
 import { AuthFrame } from "@/components/auth/auth-frame";
@@ -17,7 +18,12 @@ export default async function WelcomePage() {
   const user = await requireUser();
   const teams = await listMyTeams();
   if (teams.length > 0) redirect("/");
-  if (await inClosingTeam()) return <NoActiveServicesScreen />;
+  // Before mayCreateTeams: an admin without 2FA counts as none, and needs the way to turn it on.
+  const staffLock = await staffLockScreen(user.id);
+  if (staffLock) return staffLock;
+  // A hosting customer gets teams from the provider, so there is nothing to create here.
+  if ((await inClosingTeam()) || !(await mayCreateTeams()))
+    return <NoActiveServicesScreen />;
   return (
     <AuthFrame>
       <AuthChrome />

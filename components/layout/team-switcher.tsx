@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
+import { useCanCreateTeam } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import { teamSwitchDestination } from "@/lib/team-switch";
 import { withTeam } from "@/lib/team-path";
@@ -88,6 +89,7 @@ export function TeamSwitcher({
     });
   }
   const [createOpen, setCreateOpen] = React.useState(false);
+  const canCreate = useCanCreateTeam();
 
   function switchTo(target: TeamSummary, to?: string) {
     const dest = withTeam(to ?? teamSwitchDestination(pathname), target.slug);
@@ -135,18 +137,24 @@ export function TeamSwitcher({
               ))}
             </SortableContext>
           </DndContext>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="cursor-pointer"
-            onSelect={() => setCreateOpen(true)}
-          >
-            <Plus className="size-4" />
-            {t("create")}
-          </DropdownMenuItem>
+          {canCreate && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onSelect={() => setCreateOpen(true)}
+              >
+                <Plus className="size-4" />
+                {t("create")}
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <CreateTeamDialog open={createOpen} onOpenChange={setCreateOpen} />
+      {canCreate && (
+        <CreateTeamDialog open={createOpen} onOpenChange={setCreateOpen} />
+      )}
     </>
   );
 }

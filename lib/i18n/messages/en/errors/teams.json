@@ -37,6 +37,7 @@
     "serverClosed": "{noun, select, app {{team} can't use the server this app runs on ({server}). An instance admin can give that team access in Settings → Servers.} other {{team} can't use the server this database runs on ({server}). An instance admin can give that team access in Settings → Servers.}}"
   },
   "scopedToken": "This API token is scoped, so it can't create a team.",
+  "fromProvider": "Your provider creates the teams here. Ask them if you need another one.",
   "suspended": {
     "readOnly": "This team is suspended, so nothing in it can be changed. Its backups can still be downloaded.",
     "payUrlInvalid": "The payment link must be a full https:// address.",

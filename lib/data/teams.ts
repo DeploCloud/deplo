@@ -22,6 +22,7 @@ import { assertUser, getCurrentUser } from "../auth/current-user";
 import {
   requireActiveTeamId,
   requirePersonCapability,
+  isInstanceAdmin,
   requireInstanceAdmin,
   setActiveTeam,
   teamsForUser,
@@ -32,6 +33,7 @@ import {
 import { recordActivity } from "./activity";
 import { holdsAPasskey, meetsTwoFactorMandate } from "../passkey-policy";
 import { userError } from "../i18n/user-error";
+import { isHostingProfile } from "./hosting/profile";
 import { teamAvatarUrl } from "../avatar";
 import { isValidTeamAvatarValue } from "../apps/avatar-shared";
 import type { Team } from "../types/team";
@@ -353,6 +355,11 @@ export async function membersWithoutTwoFactor(): Promise<{
   };
 }
 
+/** EXT-4: in hosting a team is the billing's or staff's to create, never a customer's. */
+export async function mayCreateTeams(): Promise<boolean> {
+  return !(await isHostingProfile()) || isInstanceAdmin();
+}
+
 export async function createTeam(input: {
   name: string;
   image?: string | null;
@@ -360,6 +367,7 @@ export async function createTeam(input: {
   const user = await assertUser();
   if (currentIdentity()?.extension) throw userError("auth.unauthorized");
   if (currentIdentity()?.token?.scope) throw userError("teams.scopedToken");
+  if (!(await mayCreateTeams())) throw userError("teams.fromProvider");
   const name = input.name.trim();
   if (!name) throw userError("teams.nameRequired");
   const image = input.image?.trim() || null;

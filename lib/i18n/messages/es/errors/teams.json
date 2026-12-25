@@ -37,6 +37,7 @@
     "serverClosed": "{noun, select, app {{team} no puede usar el servidor en el que se ejecuta esta App ({server}). Un administrador de la instancia puede darle acceso a ese equipo en Configuración → Servidores.} other {{team} no puede usar el servidor en el que se ejecuta esta base de datos ({server}). Un administrador de la instancia puede darle acceso a ese equipo en Configuración → Servidores.}}"
   },
   "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo.",
+  "fromProvider": "Aquí los equipos los crea tu proveedor. Pídeselo si necesitas otro.",
   "suspended": {
     "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus backups aún se pueden descargar.",
     "payUrlInvalid": "El enlace de pago debe ser una dirección https:// completa.",
