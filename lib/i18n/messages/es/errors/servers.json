@@ -93,5 +93,16 @@
     "timedOut": "Este servidor no respondió a tiempo - puede estar sobrecargado o ser inalcanzable.",
     "offline": "Este servidor está sin conexión. Comprueba que la máquina está encendida y conectada a internet."
   },
-  "readinessMigrationSource": "{server} es un origen de migración - ahí no se hace deploy de nada, así que no hay preparación que comprobar."
+  "readinessMigrationSource": "{server} es un origen de migración - ahí no se hace deploy de nada, así que no hay preparación que comprobar.",
+  "ipPool": {
+    "agentTooOld": "Este agente del servidor es demasiado antiguo para las direcciones dedicadas. Actualízalo primero.",
+    "notAnAddress": "{address} no es una dirección IP.",
+    "kindInvalid": "Elige compartida, dedicada o de salida.",
+    "held": "Un equipo tiene {address}. Libérala primero.",
+    "bindFailed": "{server} no pudo tomar {address}. Comprueba que la dirección llega a él.",
+    "notDedicated": "{address} no es una dirección dedicada de este servidor. Márcala primero como dedicada.",
+    "taken": "{address} ya pertenece a un equipo.",
+    "appElsewhere": "Esa App no está en este equipo, o no está en este servidor.",
+    "notAssigned": "Esa dirección ya no está asignada."
+  }
 }

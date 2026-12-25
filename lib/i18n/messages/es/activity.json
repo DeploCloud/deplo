@@ -227,6 +227,8 @@
     "quotaSet": "Recursos del equipo definidos",
     "quotaLifted": "Plan de recursos del equipo eliminado",
     "priority": "Prioridad cambiada a {priority, select, low {Baja} high {Alta} other {Normal}}",
-    "cpuOvercommitSet": "CPU compartida definida en {ratio}×"
+    "cpuOvercommitSet": "CPU compartida definida en {ratio}×",
+    "ipAssigned": "Asignada a este equipo la dirección {address}",
+    "ipReleased": "Retirada la dirección {address}"
   }
 }

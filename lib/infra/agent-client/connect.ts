@@ -21,6 +21,7 @@ import {
 } from "./errors";
 import { filesRpc } from "./files-rpc";
 import { quotaRpc } from "./quota-rpc";
+import { networkRpc } from "./network-rpc";
 import { hostRpc } from "./host-rpc";
 import { inventoryRpc } from "./inventory-rpc";
 import { metricsRpc } from "./metrics-rpc";
@@ -45,6 +46,7 @@ function connectionOn(channel: AgentChannel): AgentConnection {
     ...cronRpc(channel),
     ...filesRpc(channel),
     ...quotaRpc(channel),
+    ...networkRpc(channel),
     close() {
       channel.close();
     },

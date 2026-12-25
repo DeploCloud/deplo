@@ -1,0 +1,239 @@
+import "server-only";
+
+import { and, asc, desc, eq, isNotNull, isNull, lt } from "drizzle-orm";
+
+import { getDb } from "../../db/client";
+import {
+  ipAssignments,
+  serverIpAddresses,
+} from "../../db/schema/control-plane/network";
+import { servers as serversTable } from "../../db/schema/control-plane/servers";
+import { parseHostAddress } from "../../host-address";
+import { isLoopbackIp } from "../../deploy/domains";
+import { nowIso } from "../../ids";
+import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
+import { userError } from "../../i18n/user-error";
+import { connectAgent } from "../../infra/agent-client/connect";
+import { IP_BIND_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import { getServerById } from "../servers/roster";
+import { serverAddresses } from "../servers/addresses";
+import { heldOn, POOL_KINDS, type PoolKind } from "./binding";
+
+// https://deplo.build/docs/hosting/ip-addresses
+export interface PoolAddressDTO {
+  address: string;
+  family: "ipv4" | "ipv6";
+  /** null: the server has it, but it is not in the pool. */
+  kind: PoolKind | null;
+  /** The server agent reports it on the server right now. */
+  onServer: boolean;
+  holder: {
+    assignmentId: string;
+    teamId: string;
+    teamName: string;
+    appId: string | null;
+    appName: string | null;
+    assignedAt: string;
+  } | null;
+}
+
+export async function serverAddressPool(
+  serverId: string,
+): Promise<PoolAddressDTO[]> {
+  await requireInstanceAdmin();
+  const server = await getServerById(serverId);
+  if (!server) throw userError("apps.server.notFound");
+  const [rows, live, held, names] = await Promise.all([
+    getDb()
+      .select()
+      .from(serverIpAddresses)
+      .where(eq(serverIpAddresses.serverId, serverId))
+      .orderBy(asc(serverIpAddresses.createdAt)),
+    serverAddresses(server).catch(() => ({ v4: [], v6: [] })),
+    heldOn(serverId),
+    getDb()
+      .select({
+        id: ipAssignments.id,
+        teamName: ipAssignments.teamName,
+        appName: ipAssignments.appName,
+        assignedAt: ipAssignments.assignedAt,
+      })
+      .from(ipAssignments)
+      .where(eq(ipAssignments.serverId, serverId)),
+  ]);
+  const onServer = new Set([...live.v4, ...live.v6]);
+  const all = [...new Set([...rows.map((r) => r.address), ...onServer])];
+  return all.flatMap((address) => {
+    const family = parseHostAddress(address)?.kind;
+    if (family !== "ipv4" && family !== "ipv6") return [];
+    const h = held.find((x) => x.address === address);
+    const named = h && names.find((n) => n.id === h.id);
+    return [
+      {
+        address,
+        family,
+        kind: (rows.find((r) => r.address === address)?.kind ??
+          null) as PoolKind | null,
+        onServer: onServer.has(address),
+        holder:
+          h && named
+            ? {
+                assignmentId: h.id,
+                teamId: h.teamId,
+                teamName: named.teamName,
+                appId: h.appId,
+                appName: named.appName,
+                assignedAt: named.assignedAt,
+              }
+            : null,
+      },
+    ];
+  });
+}
+
+export function cleanPoolAddress(raw: string): string {
+  const p = parseHostAddress(raw);
+  if (
+    (p?.kind !== "ipv4" && p?.kind !== "ipv6") ||
+    (p.kind === "ipv4" && isLoopbackIp(p.host)) ||
+    p.host === "::1" ||
+    p.host === "0.0.0.0" ||
+    p.host === "::"
+  )
+    throw userError("servers.ipPool.notAnAddress", { address: raw });
+  return p.host;
+}
+
+/** Puts an address in the pool as a kind, or takes it out (null). An address a team holds stays dedicated. */
+export async function setPoolAddress(
+  serverId: string,
+  rawAddress: string,
+  kind: PoolKind | null,
+): Promise<void> {
+  await requireInstanceAdmin();
+  if (kind && !POOL_KINDS.includes(kind))
+    throw userError("servers.ipPool.kindInvalid");
+  const address = cleanPoolAddress(rawAddress);
+  const server = await getServerById(serverId);
+  if (!server) throw userError("apps.server.notFound");
+  if (
+    kind !== "dedicated" &&
+    (await heldOn(serverId)).some((h) => h.address === address)
+  )
+    throw userError("servers.ipPool.held", { address });
+  const db = getDb();
+  if (!kind) {
+    await db
+      .delete(serverIpAddresses)
+      .where(
+        and(
+          eq(serverIpAddresses.serverId, serverId),
+          eq(serverIpAddresses.address, address),
+        ),
+      );
+    return;
+  }
+  // Networks leave from an egress address as soon as they deploy: it has to be on the server first.
+  if (kind === "egress") await bindOn(serverId, server.name, address);
+  await db
+    .insert(serverIpAddresses)
+    .values({ serverId, address, kind, createdAt: nowIso() })
+    .onConflictDoUpdate({
+      target: [serverIpAddresses.serverId, serverIpAddresses.address],
+      set: { kind },
+    });
+}
+
+export async function bindOn(
+  serverId: string,
+  serverName: string,
+  address: string,
+): Promise<void> {
+  const conn = await connectAgent(serverId);
+  try {
+    const { capabilities } = await conn.hello();
+    if (!capabilities.includes(IP_BIND_CAPABILITY))
+      throw userError("servers.ipPool.agentTooOld");
+    await conn.bindAddress({ address, interface: "" });
+  } catch (e) {
+    if ((e as { key?: string }).key) throw e;
+    throw userError("servers.ipPool.bindFailed", {
+      address,
+      server: serverName,
+    });
+  } finally {
+    conn.close();
+  }
+}
+
+export interface IpAssignmentDTO {
+  id: string;
+  serverId: string;
+  address: string;
+  teamId: string;
+  teamName: string;
+  appId: string | null;
+  appName: string | null;
+  billingClientRef: string | null;
+  assignedBy: string;
+  assignedAt: string;
+  releasedBy: string | null;
+  releasedAt: string | null;
+}
+
+export const IP_ASSIGNMENT_KEEP_MONTHS = 24;
+
+export async function ipAssignmentHistory(filter: {
+  serverId?: string | null;
+  address?: string | null;
+}): Promise<IpAssignmentDTO[]> {
+  await requireInstanceAdmin();
+  const where = [];
+  if (filter.serverId) where.push(eq(ipAssignments.serverId, filter.serverId));
+  if (filter.address)
+    where.push(eq(ipAssignments.address, cleanPoolAddress(filter.address)));
+  return getDb()
+    .select()
+    .from(ipAssignments)
+    .where(and(...where))
+    .orderBy(desc(ipAssignments.assignedAt))
+    .limit(200);
+}
+
+/** The maintenance sweep: an assignment released 24 months ago is forgotten. */
+export async function sweepIpAssignments(now = new Date()): Promise<number> {
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - IP_ASSIGNMENT_KEEP_MONTHS);
+  const gone = await getDb()
+    .delete(ipAssignments)
+    .where(
+      and(
+        isNotNull(ipAssignments.releasedAt),
+        lt(ipAssignments.releasedAt, cutoff.toISOString()),
+      ),
+    )
+    .returning({ id: ipAssignments.id });
+  return gone.length;
+}
+
+export interface TeamNetworkDTO {
+  addresses: { address: string; serverName: string; appName: string | null }[];
+}
+
+/** What the active team sees of its network: its dedicated addresses. */
+export async function teamNetwork(): Promise<TeamNetworkDTO> {
+  const teamId = await requireActiveTeamId();
+  const addresses = await getDb()
+    .select({
+      address: ipAssignments.address,
+      serverName: serversTable.name,
+      appName: ipAssignments.appName,
+    })
+    .from(ipAssignments)
+    .innerJoin(serversTable, eq(serversTable.id, ipAssignments.serverId))
+    .where(
+      and(eq(ipAssignments.teamId, teamId), isNull(ipAssignments.releasedAt)),
+    )
+    .orderBy(asc(ipAssignments.assignedAt));
+  return { addresses };
+}

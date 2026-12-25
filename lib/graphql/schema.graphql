@@ -3892,6 +3892,59 @@ type InstanceTeam {
 }
 
 """
+Experimental: who held a dedicated address and when, kept 24 months after release.
+"""
+type IpAssignment {
+  address: String
+  appId: ID
+  appName: String
+  assignedAt: String
+  assignedBy: String
+  billingClientRef: String
+  id: ID!
+  releasedAt: String
+  releasedBy: String
+  serverId: ID!
+  teamId: ID!
+  teamName: String
+}
+
+"""
+Experimental: an address of a server, as its server agent reports it or as staff added it.
+"""
+type IpPoolAddress {
+  address: String
+
+  """ipv4 or ipv6."""
+  family: String
+  holder: IpPoolHolder
+
+  """Null: not in the pool."""
+  kind: IpPoolKind
+
+  """The server agent sees it on the server right now."""
+  onServer: Boolean
+}
+
+type IpPoolHolder {
+  appId: ID
+  appName: String
+  assignedAt: String
+  assignmentId: ID!
+  teamId: ID!
+  teamName: String
+}
+
+"""
+shared: Apps without their own address use it. dedicated: staff give it to one team or App. egress: networks without their own address leave from it.
+"""
+enum IpPoolKind {
+  dedicated
+  egress
+  shared
+}
+
+"""
 The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
 scalar JSON @specifiedBy(url: "http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
@@ -4580,6 +4633,11 @@ type Mutation {
   approvePreview(id: ID!): AppPreview
 
   """
+  Experimental: give a dedicated address to a team, or to one of its Apps. Its Apps leave from it at once and publish ports on it at their next deploy.
+  """
+  assignAddress(address: String!, appId: ID, serverId: ID!, teamId: ID!): ID
+
+  """
   Approve an AI client: mint a personal API token with the chosen capabilities and scope, and link it to the client. It cannot grant more than the approver holds. The OAuth handshake itself is finished by the browser posting to `/api/auth/oauth2/consent`. `teamIds` names the teams the connection may work in, each gated on `manage_mcp` there; naming nothing means every team the approver may connect agents to, live.
   """
   authorizeMcpClient(
@@ -5204,6 +5262,11 @@ type Mutation {
   ): AddServerPayload
 
   """
+  Experimental: take a dedicated address back. The history keeps it 24 months.
+  """
+  releaseAddress(id: ID!): Boolean
+
+  """
   Re-apply the app's routing (domains + basic auth) to the running stack without a rebuild. Returns 'rerouted', 'unchanged', or 'deferred'.
   """
   reloadApp(id: ID!): String
@@ -5705,6 +5768,11 @@ type Mutation {
   Set the address this Deplo answers on, or pass no url to fall back to DEPLO_PUBLIC_URL. A bare domain becomes https://. The value is validated as a hostname with no path, no credentials and no shell metacharacters, because it is interpolated into copy-and-run strings such as a server's install command. On a Deplo that publishes itself through its own proxy this MOVES the panel's route too, and puts the old one back if the new address does not answer; DNS still has to point at the server first.
   """
   setPanelUrl(url: String): InstanceSettings
+
+  """
+  Experimental: put a server's address in the pool as a kind, or take it out (kind null).
+  """
+  setPoolAddress(address: String!, kind: IpPoolKind, serverId: ID!): Boolean
 
   """
   Set a preview-only override for one variable (advanced). It outranks the app's own value and any shared variable, in previews only.
@@ -6961,6 +7029,11 @@ type Query {
   """Experimental: every team on this instance with its state and ceiling."""
   instanceTeams: [InstanceTeam!]
 
+  """
+  Experimental: the last 200 assignments of a server or an address, newest first.
+  """
+  ipAssignmentHistory(address: String, serverId: ID): [IpAssignment!]
+
   """Lighter instance list for the logs viewer."""
   logsInfo(appId: ID!): LogsInfo
 
@@ -7114,6 +7187,9 @@ type Query {
   securityUpdatesStatus: SecurityUpdatesStatus
   server(id: ID!): Server
 
+  """Experimental: a server's addresses and who holds each."""
+  serverAddressPool(serverId: ID!): [IpPoolAddress!]
+
   """
   What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its server agent cannot measure.
   """
@@ -7191,6 +7267,7 @@ type Query {
   Experimental: the days a closing team or App waits before it is deleted.
   """
   teamClosureGraceDays: Int
+  teamNetwork: TeamNetwork
 
   """
   Whether the active team sends alerts to phones: ON, OFF (a push channel exists but is turned off) or NONE.
@@ -8746,6 +8823,19 @@ type TeamMembership {
   plan: TeamPlan
   rank: MemberRank
   slug: String
+}
+
+"""Experimental: the active team's own addresses."""
+type TeamNetwork {
+  addresses: [TeamNetworkAddress!]
+}
+
+type TeamNetworkAddress {
+  address: String
+
+  """Set when the address is one App's alone."""
+  appName: String
+  serverName: String
 }
 
 enum TeamPlan {

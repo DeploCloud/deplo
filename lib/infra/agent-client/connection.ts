@@ -19,6 +19,12 @@ import type {
   ApplyTeamBandwidthRequest,
   ApplyTeamBandwidthResponse,
   TeamUsage,
+  BindAddressRequest,
+  BindAddressResponse,
+  UnbindAddressRequest,
+  UnbindAddressResponse,
+  SetNetworkEgressRequest,
+  SetNetworkEgressResponse,
   ClaimServerRequest,
   ClaimServerResponse,
   DockerCleanupRequest,
@@ -190,6 +196,12 @@ export interface AgentConnection {
   applyTeamBandwidth(
     req: ApplyTeamBandwidthRequest,
   ): Promise<ApplyTeamBandwidthResponse>;
+  // DEP-282: behind ip.bind and network.egress-ip (hello-capabilities.ts).
+  bindAddress(req: BindAddressRequest): Promise<BindAddressResponse>;
+  unbindAddress(req: UnbindAddressRequest): Promise<UnbindAddressResponse>;
+  setNetworkEgress(
+    req: SetNetworkEgressRequest,
+  ): Promise<SetNetworkEgressResponse>;
   /** What the volumes hold together, and their biggest file: a copy rebuilding it holds it twice meanwhile. */
   volumeSizes(
     volumeNames: string[],

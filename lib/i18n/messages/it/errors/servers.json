@@ -93,5 +93,16 @@
     "timedOut": "Questo server non ha risposto in tempo - potrebbe essere sovraccarico o irraggiungibile.",
     "offline": "Questo server è offline. Verifica che la macchina sia accesa e connessa a internet."
   },
-  "readinessMigrationSource": "{server} è un'origine della migrazione - lì non si fa il deploy di nulla, quindi non c'è nessuno stato di disponibilità da verificare."
+  "readinessMigrationSource": "{server} è un'origine della migrazione - lì non si fa il deploy di nulla, quindi non c'è nessuno stato di disponibilità da verificare.",
+  "ipPool": {
+    "agentTooOld": "Questo agente del server è troppo vecchio per gli indirizzi dedicati. Aggiornalo prima.",
+    "notAnAddress": "{address} non è un indirizzo IP.",
+    "kindInvalid": "Scegli condiviso, dedicato o in uscita.",
+    "held": "Un team usa {address}. Rilascialo prima.",
+    "bindFailed": "{server} non è riuscito a prendere {address}. Controlla che l'indirizzo sia instradato verso di lui.",
+    "notDedicated": "{address} non è un indirizzo dedicato di questo server. Segnalo prima come dedicato.",
+    "taken": "{address} appartiene già a un team.",
+    "appElsewhere": "Quell'App non è in questo team, o non è su questo server.",
+    "notAssigned": "Quell'indirizzo non è più assegnato."
+  }
 }

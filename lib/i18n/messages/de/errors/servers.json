@@ -93,5 +93,16 @@
     "timedOut": "Dieser Server hat nicht rechtzeitig geantwortet - er ist vielleicht überlastet oder nicht erreichbar.",
     "offline": "Dieser Server ist offline. Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist."
   },
-  "readinessMigrationSource": "{server} ist eine Migrationsquelle - dort ist nichts deployt, daher gibt es keine Bereitschaft zu prüfen."
+  "readinessMigrationSource": "{server} ist eine Migrationsquelle - dort ist nichts deployt, daher gibt es keine Bereitschaft zu prüfen.",
+  "ipPool": {
+    "agentTooOld": "Dieser Server-Agent ist zu alt für dedizierte Adressen. Aktualisiere ihn zuerst.",
+    "notAnAddress": "{address} ist keine IP-Adresse.",
+    "kindInvalid": "Wähle geteilt, dediziert oder ausgehend.",
+    "held": "Ein Team nutzt {address}. Gib sie zuerst frei.",
+    "bindFailed": "{server} konnte {address} nicht übernehmen. Prüfe, ob die Adresse zu ihm geroutet wird.",
+    "notDedicated": "{address} ist keine dedizierte Adresse dieses Servers. Markiere sie zuerst als dediziert.",
+    "taken": "{address} gehört bereits einem Team.",
+    "appElsewhere": "Diese App ist nicht in diesem Team oder nicht auf diesem Server.",
+    "notAssigned": "Diese Adresse ist nicht mehr zugewiesen."
+  }
 }

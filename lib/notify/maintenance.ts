@@ -40,6 +40,7 @@ import {
 } from "../data/updates";
 import { sweepUpdateLog } from "../data/update-log";
 import { sweepOldHistory } from "../data/history-retention";
+import { sweepIpAssignments } from "../data/ip-pool/pool";
 import { sweepExtensionLog } from "../extensions/log-retention";
 import { autoUpdatePlan, statusFromPlan } from "../data/auto-updates";
 import { sweepFinishedMigrationMarks } from "../data/migration-import/run-report";
@@ -96,6 +97,7 @@ async function sweepAll(): Promise<void> {
   await settle("expired sessions", sweepExpiredSessions);
   await settle("update log", () => sweepUpdateLog());
   await settle("old history", () => sweepOldHistory());
+  await settle("ip assignments", async () => void (await sweepIpAssignments()));
   await settle("extension log", () => sweepExtensionLog());
   await settle("usage report", async () => {
     await sendUsageReport();

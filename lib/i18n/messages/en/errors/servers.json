@@ -93,5 +93,16 @@
     "timedOut": "This server did not answer in time - it may be overloaded, or unreachable.",
     "offline": "This server is offline. Check that the machine is on and connected to the internet."
   },
-  "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check."
+  "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check.",
+  "ipPool": {
+    "agentTooOld": "This server agent is too old for dedicated addresses. Update it first.",
+    "notAnAddress": "{address} is not an IP address.",
+    "kindInvalid": "Pick shared, dedicated or outgoing.",
+    "held": "A team holds {address}. Release it first.",
+    "bindFailed": "{server} could not take {address}. Check that the address is routed to it.",
+    "notDedicated": "{address} is not a dedicated address of this server. Mark it dedicated first.",
+    "taken": "{address} already belongs to a team.",
+    "appElsewhere": "That App is not in this team, or not on this server.",
+    "notAssigned": "That address is not assigned anymore."
+  }
 }

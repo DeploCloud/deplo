@@ -8,6 +8,7 @@ import {
   ReadyCheck,
   type SourceCompose,
 } from "../agent/gen/index.deplo.agent.v1";
+import { prepareDeployNetwork } from "../data/ip-pool/egress";
 import { explainNetworkError } from "./network";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 import { connectAgent } from "../infra/agent-client/connect";
@@ -261,6 +262,8 @@ async function deployOnAgent(opts: {
         "one instead. Update the agent (reissue the install command from the server's actions menu).",
     );
   }
+  // DEP-282: BindAddress happened at assignment; the network leaves from it before the stack comes up.
+  if (!opts.buildOnly) await prepareDeployNetwork(hello.capabilities, opts);
   const req = await buildDeployRequest({
     ...opts,
     // A fork preview is a stranger's code, so every pull of this deploy goes unauthenticated.

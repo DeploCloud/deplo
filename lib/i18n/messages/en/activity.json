@@ -227,6 +227,8 @@
     "quotaSet": "Set this team's resources",
     "quotaLifted": "Removed this team's resource plan",
     "priority": "Set priority to {priority, select, low {Low} high {High} other {Normal}}",
-    "cpuOvercommitSet": "Set CPU sharing to {ratio}×"
+    "cpuOvercommitSet": "Set CPU sharing to {ratio}×",
+    "ipAssigned": "Gave this team the address {address}",
+    "ipReleased": "Took back the address {address}"
   }
 }

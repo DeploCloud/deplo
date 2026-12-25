@@ -3,20 +3,18 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { hostname } from "node:os";
 
-import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
 import {
   teamQuotas,
   teamServerUsage,
   teamTraffic,
   teamWorkloadUsage,
 } from "../../db/schema/control-plane/quotas";
-import { appNetwork, previewNetwork } from "../../deploy/network";
 import type { TeamTraffic } from "../../agent/gen/index.deplo.agent.v1";
 import { connectAgent } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -37,6 +35,7 @@ import {
 } from "../../scheduler/lease";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { volumeNamesFor } from "../servers/disk-usage";
+import { teamNetworksOn } from "../ip-pool/binding";
 
 const GIB = 1024 ** 3;
 const WARN_AT = 0.8;
@@ -94,31 +93,6 @@ async function diskByTeam(
       list.reduce((sum, n) => sum + (usage.get(n) ?? 0), 0),
     ]),
   );
-}
-
-/** Every network of the team on that server: its Environments', its top level's, its previews'. */
-async function teamNetworksOn(
-  teamId: string,
-  serverId: string,
-  { apps, dbs }: Workloads,
-): Promise<string[]> {
-  const previews = await getDb()
-    .select({ deployKey: appPreviewsTable.deployKey })
-    .from(appPreviewsTable)
-    .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
-    .where(
-      and(
-        eq(appsTable.teamId, teamId),
-        eq(appsTable.serverId, serverId),
-        isNull(appPreviewsTable.tornDownAt),
-      ),
-    );
-  return [
-    ...new Set([
-      ...[...apps, ...dbs].filter((w) => w.teamId === teamId).map(appNetwork),
-      ...previews.map((p) => previewNetwork(p.deployKey)),
-    ]),
-  ].sort();
 }
 
 // Count only: a bandwidth of 0 puts no ceiling on the team.

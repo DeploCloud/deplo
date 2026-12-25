@@ -1,0 +1,311 @@
+import { test, describe, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { activities } from "../../db/schema/control-plane/activity";
+import { ipAssignments } from "../../db/schema/control-plane/network";
+import { runWithIdentity } from "../../auth/request-context";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import {
+  IP_BIND_CAPABILITY,
+  NETWORK_EGRESS_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
+import {
+  seedIdentity,
+  TEAM_A,
+  TEAM_B,
+  TRUNCATE_IDENTITY,
+  USER_1,
+} from "../identity-test-helpers";
+import {
+  seedApp,
+  seedServer,
+  SERVER_1,
+  TRUNCATE_PROJECT_GRAPH,
+} from "../app-graph-test-helpers";
+import {
+  __resetAgentAddressesForTest,
+  __setAgentAddressesForTest,
+} from "../servers/addresses";
+import {
+  ipAssignmentHistory,
+  serverAddressPool,
+  setPoolAddress,
+  sweepIpAssignments,
+  teamNetwork,
+} from "./pool";
+import { assignAddress, releaseAddress } from "./assign";
+import { prepareDeployNetwork } from "./egress";
+
+const STAFF = "user_staff";
+const DEDICATED = "203.0.113.20";
+const SECOND = "203.0.113.21";
+const V6 = "2001:db8::20";
+const TEAM_NET = `deplo-team-${TEAM_A}`;
+
+let db: TestDb;
+let pg: PGlite;
+let calls: { rpc: string; arg: unknown }[] = [];
+let caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+  __setAgentConnectorForTest(async () => {
+    const log = (rpc: string) => async (arg: unknown) => {
+      calls.push({ rpc, arg });
+      return {};
+    };
+    return {
+      hello: async () => ({ capabilities: caps }),
+      bindAddress: log("bindAddress"),
+      unbindAddress: log("unbindAddress"),
+      setNetworkEgress: log("setNetworkEgress"),
+      close() {},
+    } as unknown as AgentConnection;
+  });
+  __setAgentAddressesForTest(async () => ["203.0.113.10", "2001:db8::10"]);
+});
+after(async () => {
+  __setAgentConnectorForTest();
+  __resetAgentAddressesForTest();
+  __resetTestDb();
+  await pg.close();
+});
+beforeEach(async () => {
+  calls = [];
+  caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
+    truncate table server_ip_addresses, ip_assignments, activities restart identity cascade;
+    ${TRUNCATE_IDENTITY}`);
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
+      { id: STAFF, teamId: TEAM_B, role: "member", isInstanceAdmin: true },
+    ],
+  });
+  await seedServer(db, SERVER_1, { provisioned: true });
+  await seedApp(db, { id: "prj_web", slug: "web", status: "active" });
+});
+
+const as = <T>(userId: string, fn: () => Promise<T>, teamId = TEAM_A) =>
+  runWithIdentity({ userId, teamId }, fn);
+const staff = <T>(fn: () => Promise<T>) => as(STAFF, fn, TEAM_B);
+const refusal = (key: string) => (e: unknown) =>
+  (e as { key?: string }).key === key;
+
+async function giveTeamA(address = DEDICATED): Promise<string> {
+  await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
+  return staff(() =>
+    assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A }),
+  );
+}
+
+describe("the IP pool (DEP-282)", () => {
+  test("only the instance admin sees and changes it", async () => {
+    await assert.rejects(as(USER_1, () => serverAddressPool(SERVER_1)));
+    await assert.rejects(
+      as(USER_1, () => setPoolAddress(SERVER_1, DEDICATED, "dedicated")),
+    );
+    await assert.rejects(
+      as(USER_1, () =>
+        assignAddress({
+          serverId: SERVER_1,
+          address: DEDICATED,
+          teamId: TEAM_A,
+        }),
+      ),
+    );
+    await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
+    const pool = await staff(() => serverAddressPool(SERVER_1));
+    assert.deepEqual(
+      pool.map((a) => [a.address, a.kind, a.onServer]),
+      [
+        [DEDICATED, "dedicated", false],
+        ["10.0.0.1", null, true],
+        ["203.0.113.10", null, true],
+        ["2001:db8::10", null, true],
+      ],
+    );
+    await assert.rejects(
+      staff(() => setPoolAddress(SERVER_1, "not-an-ip", "shared")),
+      refusal("servers.ipPool.notAnAddress"),
+    );
+  });
+
+  test("assigning binds first, then moves the team's networks; releasing moves them back, then unbinds", async () => {
+    const id = await giveTeamA();
+    assert.deepEqual(calls, [
+      { rpc: "bindAddress", arg: { address: DEDICATED, interface: "" } },
+      {
+        rpc: "setNetworkEgress",
+        arg: { network: TEAM_NET, ipv4: DEDICATED, ipv6: "" },
+      },
+    ]);
+    const [web] = await db
+      .select({ pending: appsTable.pendingChangesAt })
+      .from(appsTable)
+      .where(eq(appsTable.id, "prj_web"));
+    assert.ok(web.pending, "ports move at the next deploy");
+    assert.deepEqual(
+      (await as(USER_1, () => teamNetwork())).addresses.map((a) => a.address),
+      [DEDICATED],
+    );
+    const logged = await db.select().from(activities);
+    assert.deepEqual(
+      logged.map((a) => [a.type, a.teamId]),
+      [["instance", TEAM_A]],
+    );
+
+    calls = [];
+    await staff(() => releaseAddress(id));
+    assert.deepEqual(calls, [
+      {
+        rpc: "setNetworkEgress",
+        arg: { network: TEAM_NET, ipv4: "", ipv6: "" },
+      },
+      { rpc: "unbindAddress", arg: { address: DEDICATED } },
+    ]);
+    const [row] = await staff(() =>
+      ipAssignmentHistory({ serverId: SERVER_1 }),
+    );
+    assert.equal(row.teamName.length > 0, true);
+    assert.ok(row.releasedAt);
+    assert.equal((await db.select().from(activities)).length, 2);
+  });
+
+  test("one team per address, only dedicated ones, and a held one stays dedicated", async () => {
+    await giveTeamA();
+    await assert.rejects(
+      staff(() =>
+        assignAddress({
+          serverId: SERVER_1,
+          address: DEDICATED,
+          teamId: TEAM_B,
+        }),
+      ),
+      refusal("servers.ipPool.taken"),
+    );
+    await assert.rejects(
+      staff(() => setPoolAddress(SERVER_1, DEDICATED, "shared")),
+      refusal("servers.ipPool.held"),
+    );
+    await staff(() => setPoolAddress(SERVER_1, SECOND, "shared"));
+    await assert.rejects(
+      staff(() =>
+        assignAddress({
+          serverId: SERVER_1,
+          address: SECOND,
+          teamId: TEAM_B,
+        }),
+      ),
+      refusal("servers.ipPool.notDedicated"),
+    );
+  });
+
+  test("assign refuses a server without ip.bind", async () => {
+    caps = [NETWORK_EGRESS_CAPABILITY];
+    await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
+    await assert.rejects(
+      staff(() =>
+        assignAddress({
+          serverId: SERVER_1,
+          address: DEDICATED,
+          teamId: TEAM_A,
+        }),
+      ),
+      refusal("servers.ipPool.agentTooOld"),
+    );
+    assert.deepEqual(await db.select().from(ipAssignments), []);
+    assert.deepEqual(calls, [], "nothing is asked of the server");
+  });
+
+  test("a server agent without egress support leaves the address unassigned", async () => {
+    caps = [IP_BIND_CAPABILITY];
+    await assert.rejects(giveTeamA(), refusal("servers.ipPool.agentTooOld"));
+    assert.deepEqual(await staff(() => ipAssignmentHistory({})), []);
+  });
+
+  test("releasing the last dedicated IP resets the team's egress", async () => {
+    const first = await giveTeamA();
+    const second = await giveTeamA(SECOND);
+
+    calls = [];
+    await staff(() => releaseAddress(first));
+    assert.deepEqual(
+      calls.filter((c) => c.rpc === "setNetworkEgress"),
+      [
+        {
+          rpc: "setNetworkEgress",
+          arg: { network: TEAM_NET, ipv4: SECOND, ipv6: "" },
+        },
+      ],
+      "the team still leaves from the address it keeps",
+    );
+
+    calls = [];
+    await staff(() => releaseAddress(second));
+    assert.deepEqual(
+      calls.filter((c) => c.rpc === "setNetworkEgress"),
+      [
+        {
+          rpc: "setNetworkEgress",
+          arg: { network: TEAM_NET, ipv4: "", ipv6: "" },
+        },
+      ],
+      "back on the server's own address",
+    );
+    assert.deepEqual((await as(USER_1, () => teamNetwork())).addresses, []);
+  });
+
+  test("assignment history keeps 24 months", async () => {
+    const released = await giveTeamA();
+    await giveTeamA(SECOND);
+    await staff(() => releaseAddress(released));
+    const month = 31 * 86_400_000;
+    assert.equal(
+      await sweepIpAssignments(new Date(Date.now() + 23 * month)),
+      0,
+    );
+    assert.equal(
+      await sweepIpAssignments(new Date(Date.now() + 25 * month)),
+      1,
+    );
+    assert.deepEqual(
+      (await db.select().from(ipAssignments)).map((r) => r.address),
+      [SECOND],
+      "an address still held is never forgotten",
+    );
+  });
+
+  test("the deploy leaves from the team's address", async () => {
+    await giveTeamA(V6);
+    calls = [];
+    await prepareDeployNetwork(caps, {
+      serverId: SERVER_1,
+      appId: "prj_web",
+      network: TEAM_NET,
+    });
+    assert.deepEqual(calls, [
+      {
+        rpc: "setNetworkEgress",
+        arg: { network: TEAM_NET, ipv4: "", ipv6: V6 },
+      },
+    ]);
+  });
+
+  test("a server without a pool deploys as before", async () => {
+    await prepareDeployNetwork([], {
+      serverId: SERVER_1,
+      appId: "prj_web",
+      network: TEAM_NET,
+    });
+    assert.deepEqual(calls, []);
+  });
+});

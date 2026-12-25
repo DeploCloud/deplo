@@ -46,6 +46,7 @@ import "./types/migration/queries";
 import "./types/migration/run-mutations";
 import "./types/migration/run-types";
 import "./types/monitoring";
+import "./types/network";
 import "./types/notifications";
 import "./types/passkey";
 import "./types/preview";
