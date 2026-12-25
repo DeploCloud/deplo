@@ -24,6 +24,14 @@ import {
   type UntypedServiceImplementation,
 } from "@grpc/grpc-js";
 import {
+  BindAddressRequest,
+  BindAddressResponse,
+  SetNetworkEgressRequest,
+  SetNetworkEgressResponse,
+  UnbindAddressRequest,
+  UnbindAddressResponse,
+} from "./addresses";
+import {
   BackupEvent,
   BackupRequest,
   ReadStoreFileRequest,
@@ -140,6 +148,14 @@ import {
   WriteFileRequest,
 } from "./files";
 import {
+  ApplyHostFirewallRequest,
+  ApplyHostFirewallResponse,
+  ApplyTeamSmtpRequest,
+  ApplyTeamSmtpResponse,
+  AuditHostReachRequest,
+  AuditHostReachResponse,
+} from "./firewall";
+import {
   HostInfoRequest,
   HostInfoResponse,
   RestartControlPlaneRequest,
@@ -183,7 +199,26 @@ import {
   MetricsSample,
   MetricsStreamRequest,
 } from "./metrics";
+import {
+  ApplyTeamBandwidthRequest,
+  ApplyTeamBandwidthResponse,
+  ApplyTeamQuotaRequest,
+  ApplyTeamQuotaResponse,
+  RemoveTeamBandwidthRequest,
+  RemoveTeamBandwidthResponse,
+  RemoveTeamQuotaRequest,
+  RemoveTeamQuotaResponse,
+  TeamUsageRequest,
+  TeamUsageResponse,
+} from "./quota";
 import { SelfUninstallRequest, SelfUninstallResponse, SelfUpdateRequest, SelfUpdateResponse } from "./self_update";
+import {
+  ApplyServerLogsRequest,
+  ApplyServerLogsResponse,
+  ReadAccessLogResponse,
+  ReadConnectionLogResponse,
+  ReadServerLogRequest,
+} from "./server_logs";
 import {
   CheckPortRequest,
   CheckPortResponse,
@@ -1525,6 +1560,170 @@ export const AgentService = {
     responseSerialize: (value: ClaimServerResponse): Buffer => Buffer.from(ClaimServerResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): ClaimServerResponse => ClaimServerResponse.decode(value),
   },
+  /**
+   * A team's quota as a systemd slice with its App and database slices (deplo ADR-0057), written to
+   * /etc/systemd/system and applied live. Advertised as `quota.team-slice`.
+   */
+  applyTeamQuota: {
+    path: "/deplo.agent.v1.Agent/ApplyTeamQuota" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ApplyTeamQuotaRequest): Buffer =>
+      Buffer.from(ApplyTeamQuotaRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ApplyTeamQuotaRequest => ApplyTeamQuotaRequest.decode(value),
+    responseSerialize: (value: ApplyTeamQuotaResponse): Buffer =>
+      Buffer.from(ApplyTeamQuotaResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ApplyTeamQuotaResponse => ApplyTeamQuotaResponse.decode(value),
+  },
+  /** Lifts the team's limits live and removes its unit files and its builder. */
+  removeTeamQuota: {
+    path: "/deplo.agent.v1.Agent/RemoveTeamQuota" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: RemoveTeamQuotaRequest): Buffer =>
+      Buffer.from(RemoveTeamQuotaRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): RemoveTeamQuotaRequest => RemoveTeamQuotaRequest.decode(value),
+    responseSerialize: (value: RemoveTeamQuotaResponse): Buffer =>
+      Buffer.from(RemoveTeamQuotaResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): RemoveTeamQuotaResponse => RemoveTeamQuotaResponse.decode(value),
+  },
+  /** What each team uses now, read from its slice, and its traffic counters. */
+  teamUsage: {
+    path: "/deplo.agent.v1.Agent/TeamUsage" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: TeamUsageRequest): Buffer => Buffer.from(TeamUsageRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): TeamUsageRequest => TeamUsageRequest.decode(value),
+    responseSerialize: (value: TeamUsageResponse): Buffer => Buffer.from(TeamUsageResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): TeamUsageResponse => TeamUsageResponse.decode(value),
+  },
+  /**
+   * One bandwidth ceiling per team and direction across its networks, and its traffic counters,
+   * kept across a restart. Advertised as `quota.bandwidth`.
+   */
+  applyTeamBandwidth: {
+    path: "/deplo.agent.v1.Agent/ApplyTeamBandwidth" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ApplyTeamBandwidthRequest): Buffer =>
+      Buffer.from(ApplyTeamBandwidthRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ApplyTeamBandwidthRequest => ApplyTeamBandwidthRequest.decode(value),
+    responseSerialize: (value: ApplyTeamBandwidthResponse): Buffer =>
+      Buffer.from(ApplyTeamBandwidthResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ApplyTeamBandwidthResponse => ApplyTeamBandwidthResponse.decode(value),
+  },
+  removeTeamBandwidth: {
+    path: "/deplo.agent.v1.Agent/RemoveTeamBandwidth" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: RemoveTeamBandwidthRequest): Buffer =>
+      Buffer.from(RemoveTeamBandwidthRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): RemoveTeamBandwidthRequest => RemoveTeamBandwidthRequest.decode(value),
+    responseSerialize: (value: RemoveTeamBandwidthResponse): Buffer =>
+      Buffer.from(RemoveTeamBandwidthResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): RemoveTeamBandwidthResponse => RemoveTeamBandwidthResponse.decode(value),
+  },
+  /** Puts an address on the host's interface, kept across a reboot. Advertised as `ip.bind`. */
+  bindAddress: {
+    path: "/deplo.agent.v1.Agent/BindAddress" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: BindAddressRequest): Buffer => Buffer.from(BindAddressRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): BindAddressRequest => BindAddressRequest.decode(value),
+    responseSerialize: (value: BindAddressResponse): Buffer => Buffer.from(BindAddressResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): BindAddressResponse => BindAddressResponse.decode(value),
+  },
+  unbindAddress: {
+    path: "/deplo.agent.v1.Agent/UnbindAddress" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: UnbindAddressRequest): Buffer => Buffer.from(UnbindAddressRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): UnbindAddressRequest => UnbindAddressRequest.decode(value),
+    responseSerialize: (value: UnbindAddressResponse): Buffer =>
+      Buffer.from(UnbindAddressResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): UnbindAddressResponse => UnbindAddressResponse.decode(value),
+  },
+  /**
+   * The address a tenant network's traffic leaves from; a change makes the network again. Advertised as
+   * `network.egress-ip`.
+   */
+  setNetworkEgress: {
+    path: "/deplo.agent.v1.Agent/SetNetworkEgress" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: SetNetworkEgressRequest): Buffer =>
+      Buffer.from(SetNetworkEgressRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): SetNetworkEgressRequest => SetNetworkEgressRequest.decode(value),
+    responseSerialize: (value: SetNetworkEgressResponse): Buffer =>
+      Buffer.from(SetNetworkEgressResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): SetNetworkEgressResponse => SetNetworkEgressResponse.decode(value),
+  },
+  /** Server-wide container firewall, kept across a restart. Advertised as `egress.smtp-block` and `host.guard`. */
+  applyHostFirewall: {
+    path: "/deplo.agent.v1.Agent/ApplyHostFirewall" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ApplyHostFirewallRequest): Buffer =>
+      Buffer.from(ApplyHostFirewallRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ApplyHostFirewallRequest => ApplyHostFirewallRequest.decode(value),
+    responseSerialize: (value: ApplyHostFirewallResponse): Buffer =>
+      Buffer.from(ApplyHostFirewallResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ApplyHostFirewallResponse => ApplyHostFirewallResponse.decode(value),
+  },
+  applyTeamSmtp: {
+    path: "/deplo.agent.v1.Agent/ApplyTeamSmtp" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ApplyTeamSmtpRequest): Buffer => Buffer.from(ApplyTeamSmtpRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ApplyTeamSmtpRequest => ApplyTeamSmtpRequest.decode(value),
+    responseSerialize: (value: ApplyTeamSmtpResponse): Buffer =>
+      Buffer.from(ApplyTeamSmtpResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ApplyTeamSmtpResponse => ApplyTeamSmtpResponse.decode(value),
+  },
+  /** What a container on a tenant network reaches of the host and the platform. Advertised as `host.audit`. */
+  auditHostReach: {
+    path: "/deplo.agent.v1.Agent/AuditHostReach" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: AuditHostReachRequest): Buffer =>
+      Buffer.from(AuditHostReachRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): AuditHostReachRequest => AuditHostReachRequest.decode(value),
+    responseSerialize: (value: AuditHostReachResponse): Buffer =>
+      Buffer.from(AuditHostReachResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): AuditHostReachResponse => AuditHostReachResponse.decode(value),
+  },
+  /** Which logs this server keeps and for how long. Advertised as `egress.log` and `proxy.access-log`. */
+  applyServerLogs: {
+    path: "/deplo.agent.v1.Agent/ApplyServerLogs" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ApplyServerLogsRequest): Buffer =>
+      Buffer.from(ApplyServerLogsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ApplyServerLogsRequest => ApplyServerLogsRequest.decode(value),
+    responseSerialize: (value: ApplyServerLogsResponse): Buffer =>
+      Buffer.from(ApplyServerLogsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ApplyServerLogsResponse => ApplyServerLogsResponse.decode(value),
+  },
+  readConnectionLog: {
+    path: "/deplo.agent.v1.Agent/ReadConnectionLog" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ReadServerLogRequest): Buffer => Buffer.from(ReadServerLogRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ReadServerLogRequest => ReadServerLogRequest.decode(value),
+    responseSerialize: (value: ReadConnectionLogResponse): Buffer =>
+      Buffer.from(ReadConnectionLogResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ReadConnectionLogResponse => ReadConnectionLogResponse.decode(value),
+  },
+  readAccessLog: {
+    path: "/deplo.agent.v1.Agent/ReadAccessLog" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ReadServerLogRequest): Buffer => Buffer.from(ReadServerLogRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ReadServerLogRequest => ReadServerLogRequest.decode(value),
+    responseSerialize: (value: ReadAccessLogResponse): Buffer =>
+      Buffer.from(ReadAccessLogResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ReadAccessLogResponse => ReadAccessLogResponse.decode(value),
+  },
 } as const;
 
 export interface AgentServer extends UntypedServiceImplementation {
@@ -1978,6 +2177,38 @@ export interface AgentServer extends UntypedServiceImplementation {
    * and restarts to load only this one's state. Advertised as `panel.claim`.
    */
   claimServer: handleUnaryCall<ClaimServerRequest, ClaimServerResponse>;
+  /**
+   * A team's quota as a systemd slice with its App and database slices (deplo ADR-0057), written to
+   * /etc/systemd/system and applied live. Advertised as `quota.team-slice`.
+   */
+  applyTeamQuota: handleUnaryCall<ApplyTeamQuotaRequest, ApplyTeamQuotaResponse>;
+  /** Lifts the team's limits live and removes its unit files and its builder. */
+  removeTeamQuota: handleUnaryCall<RemoveTeamQuotaRequest, RemoveTeamQuotaResponse>;
+  /** What each team uses now, read from its slice, and its traffic counters. */
+  teamUsage: handleUnaryCall<TeamUsageRequest, TeamUsageResponse>;
+  /**
+   * One bandwidth ceiling per team and direction across its networks, and its traffic counters,
+   * kept across a restart. Advertised as `quota.bandwidth`.
+   */
+  applyTeamBandwidth: handleUnaryCall<ApplyTeamBandwidthRequest, ApplyTeamBandwidthResponse>;
+  removeTeamBandwidth: handleUnaryCall<RemoveTeamBandwidthRequest, RemoveTeamBandwidthResponse>;
+  /** Puts an address on the host's interface, kept across a reboot. Advertised as `ip.bind`. */
+  bindAddress: handleUnaryCall<BindAddressRequest, BindAddressResponse>;
+  unbindAddress: handleUnaryCall<UnbindAddressRequest, UnbindAddressResponse>;
+  /**
+   * The address a tenant network's traffic leaves from; a change makes the network again. Advertised as
+   * `network.egress-ip`.
+   */
+  setNetworkEgress: handleUnaryCall<SetNetworkEgressRequest, SetNetworkEgressResponse>;
+  /** Server-wide container firewall, kept across a restart. Advertised as `egress.smtp-block` and `host.guard`. */
+  applyHostFirewall: handleUnaryCall<ApplyHostFirewallRequest, ApplyHostFirewallResponse>;
+  applyTeamSmtp: handleUnaryCall<ApplyTeamSmtpRequest, ApplyTeamSmtpResponse>;
+  /** What a container on a tenant network reaches of the host and the platform. Advertised as `host.audit`. */
+  auditHostReach: handleUnaryCall<AuditHostReachRequest, AuditHostReachResponse>;
+  /** Which logs this server keeps and for how long. Advertised as `egress.log` and `proxy.access-log`. */
+  applyServerLogs: handleUnaryCall<ApplyServerLogsRequest, ApplyServerLogsResponse>;
+  readConnectionLog: handleUnaryCall<ReadServerLogRequest, ReadConnectionLogResponse>;
+  readAccessLog: handleUnaryCall<ReadServerLogRequest, ReadAccessLogResponse>;
 }
 
 export interface AgentClient extends Client {
@@ -3660,6 +3891,234 @@ export interface AgentClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: ClaimServerResponse) => void,
+  ): ClientUnaryCall;
+  /**
+   * A team's quota as a systemd slice with its App and database slices (deplo ADR-0057), written to
+   * /etc/systemd/system and applied live. Advertised as `quota.team-slice`.
+   */
+  applyTeamQuota(
+    request: ApplyTeamQuotaRequest,
+    callback: (error: ServiceError | null, response: ApplyTeamQuotaResponse) => void,
+  ): ClientUnaryCall;
+  applyTeamQuota(
+    request: ApplyTeamQuotaRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ApplyTeamQuotaResponse) => void,
+  ): ClientUnaryCall;
+  applyTeamQuota(
+    request: ApplyTeamQuotaRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ApplyTeamQuotaResponse) => void,
+  ): ClientUnaryCall;
+  /** Lifts the team's limits live and removes its unit files and its builder. */
+  removeTeamQuota(
+    request: RemoveTeamQuotaRequest,
+    callback: (error: ServiceError | null, response: RemoveTeamQuotaResponse) => void,
+  ): ClientUnaryCall;
+  removeTeamQuota(
+    request: RemoveTeamQuotaRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: RemoveTeamQuotaResponse) => void,
+  ): ClientUnaryCall;
+  removeTeamQuota(
+    request: RemoveTeamQuotaRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: RemoveTeamQuotaResponse) => void,
+  ): ClientUnaryCall;
+  /** What each team uses now, read from its slice, and its traffic counters. */
+  teamUsage(
+    request: TeamUsageRequest,
+    callback: (error: ServiceError | null, response: TeamUsageResponse) => void,
+  ): ClientUnaryCall;
+  teamUsage(
+    request: TeamUsageRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: TeamUsageResponse) => void,
+  ): ClientUnaryCall;
+  teamUsage(
+    request: TeamUsageRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: TeamUsageResponse) => void,
+  ): ClientUnaryCall;
+  /**
+   * One bandwidth ceiling per team and direction across its networks, and its traffic counters,
+   * kept across a restart. Advertised as `quota.bandwidth`.
+   */
+  applyTeamBandwidth(
+    request: ApplyTeamBandwidthRequest,
+    callback: (error: ServiceError | null, response: ApplyTeamBandwidthResponse) => void,
+  ): ClientUnaryCall;
+  applyTeamBandwidth(
+    request: ApplyTeamBandwidthRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ApplyTeamBandwidthResponse) => void,
+  ): ClientUnaryCall;
+  applyTeamBandwidth(
+    request: ApplyTeamBandwidthRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ApplyTeamBandwidthResponse) => void,
+  ): ClientUnaryCall;
+  removeTeamBandwidth(
+    request: RemoveTeamBandwidthRequest,
+    callback: (error: ServiceError | null, response: RemoveTeamBandwidthResponse) => void,
+  ): ClientUnaryCall;
+  removeTeamBandwidth(
+    request: RemoveTeamBandwidthRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: RemoveTeamBandwidthResponse) => void,
+  ): ClientUnaryCall;
+  removeTeamBandwidth(
+    request: RemoveTeamBandwidthRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: RemoveTeamBandwidthResponse) => void,
+  ): ClientUnaryCall;
+  /** Puts an address on the host's interface, kept across a reboot. Advertised as `ip.bind`. */
+  bindAddress(
+    request: BindAddressRequest,
+    callback: (error: ServiceError | null, response: BindAddressResponse) => void,
+  ): ClientUnaryCall;
+  bindAddress(
+    request: BindAddressRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: BindAddressResponse) => void,
+  ): ClientUnaryCall;
+  bindAddress(
+    request: BindAddressRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: BindAddressResponse) => void,
+  ): ClientUnaryCall;
+  unbindAddress(
+    request: UnbindAddressRequest,
+    callback: (error: ServiceError | null, response: UnbindAddressResponse) => void,
+  ): ClientUnaryCall;
+  unbindAddress(
+    request: UnbindAddressRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: UnbindAddressResponse) => void,
+  ): ClientUnaryCall;
+  unbindAddress(
+    request: UnbindAddressRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: UnbindAddressResponse) => void,
+  ): ClientUnaryCall;
+  /**
+   * The address a tenant network's traffic leaves from; a change makes the network again. Advertised as
+   * `network.egress-ip`.
+   */
+  setNetworkEgress(
+    request: SetNetworkEgressRequest,
+    callback: (error: ServiceError | null, response: SetNetworkEgressResponse) => void,
+  ): ClientUnaryCall;
+  setNetworkEgress(
+    request: SetNetworkEgressRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: SetNetworkEgressResponse) => void,
+  ): ClientUnaryCall;
+  setNetworkEgress(
+    request: SetNetworkEgressRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: SetNetworkEgressResponse) => void,
+  ): ClientUnaryCall;
+  /** Server-wide container firewall, kept across a restart. Advertised as `egress.smtp-block` and `host.guard`. */
+  applyHostFirewall(
+    request: ApplyHostFirewallRequest,
+    callback: (error: ServiceError | null, response: ApplyHostFirewallResponse) => void,
+  ): ClientUnaryCall;
+  applyHostFirewall(
+    request: ApplyHostFirewallRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ApplyHostFirewallResponse) => void,
+  ): ClientUnaryCall;
+  applyHostFirewall(
+    request: ApplyHostFirewallRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ApplyHostFirewallResponse) => void,
+  ): ClientUnaryCall;
+  applyTeamSmtp(
+    request: ApplyTeamSmtpRequest,
+    callback: (error: ServiceError | null, response: ApplyTeamSmtpResponse) => void,
+  ): ClientUnaryCall;
+  applyTeamSmtp(
+    request: ApplyTeamSmtpRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ApplyTeamSmtpResponse) => void,
+  ): ClientUnaryCall;
+  applyTeamSmtp(
+    request: ApplyTeamSmtpRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ApplyTeamSmtpResponse) => void,
+  ): ClientUnaryCall;
+  /** What a container on a tenant network reaches of the host and the platform. Advertised as `host.audit`. */
+  auditHostReach(
+    request: AuditHostReachRequest,
+    callback: (error: ServiceError | null, response: AuditHostReachResponse) => void,
+  ): ClientUnaryCall;
+  auditHostReach(
+    request: AuditHostReachRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: AuditHostReachResponse) => void,
+  ): ClientUnaryCall;
+  auditHostReach(
+    request: AuditHostReachRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: AuditHostReachResponse) => void,
+  ): ClientUnaryCall;
+  /** Which logs this server keeps and for how long. Advertised as `egress.log` and `proxy.access-log`. */
+  applyServerLogs(
+    request: ApplyServerLogsRequest,
+    callback: (error: ServiceError | null, response: ApplyServerLogsResponse) => void,
+  ): ClientUnaryCall;
+  applyServerLogs(
+    request: ApplyServerLogsRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ApplyServerLogsResponse) => void,
+  ): ClientUnaryCall;
+  applyServerLogs(
+    request: ApplyServerLogsRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ApplyServerLogsResponse) => void,
+  ): ClientUnaryCall;
+  readConnectionLog(
+    request: ReadServerLogRequest,
+    callback: (error: ServiceError | null, response: ReadConnectionLogResponse) => void,
+  ): ClientUnaryCall;
+  readConnectionLog(
+    request: ReadServerLogRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ReadConnectionLogResponse) => void,
+  ): ClientUnaryCall;
+  readConnectionLog(
+    request: ReadServerLogRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ReadConnectionLogResponse) => void,
+  ): ClientUnaryCall;
+  readAccessLog(
+    request: ReadServerLogRequest,
+    callback: (error: ServiceError | null, response: ReadAccessLogResponse) => void,
+  ): ClientUnaryCall;
+  readAccessLog(
+    request: ReadServerLogRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ReadAccessLogResponse) => void,
+  ): ClientUnaryCall;
+  readAccessLog(
+    request: ReadServerLogRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ReadAccessLogResponse) => void,
   ): ClientUnaryCall;
 }
 

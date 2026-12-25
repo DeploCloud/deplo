@@ -148,6 +148,7 @@ test("a repository's compose file is read, then deployed as a stack under its ow
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
         }
       : {
           ready: false,
@@ -157,6 +158,7 @@ test("a repository's compose file is read, then deployed as a stack under its ow
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: { path: "docker-compose.yml", content: COMPOSE },
         };
   await runDeploymentGuarded("dpl_1");
@@ -211,6 +213,7 @@ test("an explicit Compose app whose file reaches the server is refused before an
     builtWith: "",
     listeningPorts: [],
     imageVolumes: [],
+    quotaFailure: 0,
     sourceCompose: {
       path: "compose.yaml",
       content: "services:\n  web:\n    build: .\n    privileged: true\n",
@@ -233,6 +236,7 @@ test("Detect automatically records the Dockerfile the agent found", async () => 
     builtWith: "dockerfile",
     listeningPorts: [3000],
     imageVolumes: [],
+    quotaFailure: 0,
   });
   await runDeploymentGuarded("dpl_1");
   assert.equal(sent.length, 1);
@@ -252,6 +256,7 @@ test("a port the app really listens on is adopted, with its domains", async () =
     builtWith: "railpack",
     listeningPorts: [8080],
     imageVolumes: [],
+    quotaFailure: 0,
   });
   await runDeploymentGuarded("dpl_1");
   const build = (
@@ -277,6 +282,7 @@ test("a compose file of images only falls back to Railpack under Detect automati
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: {
             path: "docker-compose.yml",
             content: "services:\n  mysql:\n    image: mysql:9\n",
@@ -290,6 +296,7 @@ test("a compose file of images only falls back to Railpack under Detect automati
           builtWith: "",
           listeningPorts: [3000],
           imageVolumes: [],
+          quotaFailure: 0,
         };
   await runDeploymentGuarded("dpl_1");
   assert.equal(sent.length, 2);
@@ -325,6 +332,7 @@ test("a repository's traefik labels never route, even when an admin saved labels
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
         }
       : {
           ready: false,
@@ -334,6 +342,7 @@ test("a repository's traefik labels never route, even when an admin saved labels
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: {
             path: "compose.yaml",
             content:
@@ -356,6 +365,7 @@ test("a stack's real port is adopted from the port its check used", async () => 
           builtWith: "",
           listeningPorts: [8080],
           imageVolumes: [],
+          quotaFailure: 0,
         }
       : {
           ready: false,
@@ -365,6 +375,7 @@ test("a stack's real port is adopted from the port its check used", async () => 
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: { path: "docker-compose.yml", content: COMPOSE },
         };
   await runDeploymentGuarded("dpl_1");
@@ -389,6 +400,7 @@ test("a single-image deploy drops the stack a source deployed before", async () 
     builtWith: "",
     listeningPorts: [3000],
     imageVolumes: [],
+    quotaFailure: 0,
   });
   await runDeploymentGuarded("dpl_1");
   const app = (await db.select().from(apps).where(eq(apps.id, "prj_1")))[0];
@@ -406,6 +418,7 @@ test("a stack that fails is not stored as the app's stack", async () => {
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
         }
       : {
           ready: false,
@@ -415,6 +428,7 @@ test("a stack that fails is not stored as the app's stack", async () => {
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: { path: "docker-compose.yml", content: COMPOSE },
         };
   await runDeploymentGuarded("dpl_1");
@@ -447,6 +461,7 @@ test("the app's submodules setting reaches the agent on both legs of a stack", a
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
         }
       : {
           ready: false,
@@ -456,6 +471,7 @@ test("the app's submodules setting reaches the agent on both legs of a stack", a
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: { path: "docker-compose.yml", content: COMPOSE },
         };
   await runDeploymentGuarded("dpl_1");
@@ -478,6 +494,7 @@ test("an agent too old for submodules builds without them and says so", async ()
     builtWith: "",
     listeningPorts: [3000],
     imageVolumes: [],
+    quotaFailure: 0,
   });
   await runDeploymentGuarded("dpl_1");
   assert.equal(sent[0].git?.submodules, false);
@@ -500,6 +517,7 @@ test("a compose file Detect automatically could not deploy falls back to Railpac
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: {
             path: "docker-compose.yml",
             content:
@@ -514,6 +532,7 @@ test("a compose file Detect automatically could not deploy falls back to Railpac
           builtWith: "",
           listeningPorts: [3000],
           imageVolumes: [],
+          quotaFailure: 0,
         };
   await runDeploymentGuarded("dpl_1");
   assert.equal(sent.length, 2);
@@ -546,6 +565,7 @@ test("a compose file of images only is named as the app when Railpack then finds
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: {
             path: "compose.yml",
             content:
@@ -561,6 +581,7 @@ test("a compose file of images only is named as the app when Railpack then finds
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
         };
   await runDeploymentGuarded("dpl_1");
   const logs = (
@@ -590,6 +611,7 @@ test("a repository's stack with replicas starts beside the live one from the ima
     builtWith: "",
     listeningPorts: [],
     imageVolumes: [],
+    quotaFailure: 0,
     ...(req.buildKind === BuildKind.BUILD_KIND_COMPOSE
       ? {}
       : { sourceCompose: { path: "compose.yaml", content: compose } }),
@@ -619,6 +641,7 @@ test("a built image that declares a volume keeps it as a Volume and starts again
     listeningPorts: [3000],
     // Only the build reads the image: the second leg starts what was built.
     imageVolumes: req.buildSpec ? ["/var/lib/app"] : [],
+    quotaFailure: 0,
   });
   await runDeploymentGuarded("dpl_1");
   assert.equal(sent.length, 2, "one build, then one start on the Volume");
@@ -654,6 +677,7 @@ const stackAnswer =
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
         }
       : {
           ready: false,
@@ -663,6 +687,7 @@ const stackAnswer =
           builtWith: "",
           listeningPorts: [],
           imageVolumes: [],
+          quotaFailure: 0,
           sourceCompose: { path: "docker-compose.yml", content: compose },
         };
 

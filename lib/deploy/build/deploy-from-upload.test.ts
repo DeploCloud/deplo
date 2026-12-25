@@ -85,6 +85,7 @@ const fakeAgent = () =>
                 builtWith: "dockerfile",
                 listeningPorts: [],
                 imageVolumes: [],
+                quotaFailure: 0,
               },
             };
           };

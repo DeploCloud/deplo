@@ -126,6 +126,8 @@ export function hello(over: Partial<HelloResponse> = {}): HelloResponse {
     hostArch: "amd64",
     publicAddresses: [],
     listening: false,
+    diskQuota: "",
+    diskQuotaReason: "",
     ...over,
   };
 }

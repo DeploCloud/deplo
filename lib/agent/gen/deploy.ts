@@ -21,6 +21,7 @@ import {
 } from "./build";
 import { RestartRule } from "./health";
 import { LogLine } from "./logs";
+import { QuotaFailure, quotaFailureFromJSON, quotaFailureToJSON, TeamQuotaBuild } from "./quota";
 import { MountFile } from "./stack";
 
 export enum DeployPhase {
@@ -246,6 +247,11 @@ export interface DeployRequest {
    * checkout in step for a failover. Hello `deploy.compose.checkout`.
    */
   checkoutOnly: boolean;
+  /**
+   * The App's team has a quota: its build runs in the team's builder, inside the team's slice.
+   * Hello `quota.team-slice`.
+   */
+  teamQuota?: TeamQuotaBuild | undefined;
 }
 
 export interface DeployRequest_EnvEntry {
@@ -354,6 +360,8 @@ export interface DeployResult {
    * Hello capability `deploy.image-volumes`.
    */
   imageVolumes: string[];
+  /** Set when a deploy with team_quota failed on the team's quota. */
+  quotaFailure: QuotaFailure;
 }
 
 /** A compose file read from the app's source. */
@@ -398,6 +406,7 @@ function createBaseDeployRequest(): DeployRequest {
     startAfterReady: [],
     adoptVolumes: [],
     checkoutOnly: false,
+    teamQuota: undefined,
   };
 }
 
@@ -498,6 +507,9 @@ export const DeployRequest: MessageFns<DeployRequest> = {
     }
     if (message.checkoutOnly !== false) {
       writer.uint32(256).bool(message.checkoutOnly);
+    }
+    if (message.teamQuota !== undefined) {
+      TeamQuotaBuild.encode(message.teamQuota, writer.uint32(266).fork()).join();
     }
     return writer;
   },
@@ -774,6 +786,14 @@ export const DeployRequest: MessageFns<DeployRequest> = {
             message.checkoutOnly = reader.bool();
             continue;
           }
+          case 33: {
+            if (tag !== 266) {
+              break;
+            }
+
+            message.teamQuota = TeamQuotaBuild.decode(reader, reader.uint32());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -935,6 +955,11 @@ export const DeployRequest: MessageFns<DeployRequest> = {
         : isSet(object.checkout_only)
         ? globalThis.Boolean(object.checkout_only)
         : false,
+      teamQuota: isSet(object.teamQuota)
+        ? TeamQuotaBuild.fromJSON(object.teamQuota)
+        : isSet(object.team_quota)
+        ? TeamQuotaBuild.fromJSON(object.team_quota)
+        : undefined,
     };
   },
 
@@ -1042,6 +1067,9 @@ export const DeployRequest: MessageFns<DeployRequest> = {
     if (message.checkoutOnly !== false) {
       obj.checkoutOnly = message.checkoutOnly;
     }
+    if (message.teamQuota !== undefined) {
+      obj.teamQuota = TeamQuotaBuild.toJSON(message.teamQuota);
+    }
     return obj;
   },
 
@@ -1100,6 +1128,9 @@ export const DeployRequest: MessageFns<DeployRequest> = {
     message.startAfterReady = object.startAfterReady?.map((e) => e) || [];
     message.adoptVolumes = object.adoptVolumes?.map((e) => VolumeAdoption.fromPartial(e)) || [];
     message.checkoutOnly = object.checkoutOnly ?? false;
+    message.teamQuota = (object.teamQuota !== undefined && object.teamQuota !== null)
+      ? TeamQuotaBuild.fromPartial(object.teamQuota)
+      : undefined;
     return message;
   },
 };
@@ -1917,6 +1948,7 @@ function createBaseDeployResult(): DeployResult {
     sourceCompose: undefined,
     listeningPorts: [],
     imageVolumes: [],
+    quotaFailure: 0,
   };
 }
 
@@ -1949,6 +1981,9 @@ export const DeployResult: MessageFns<DeployResult> = {
     }
     for (const v of message.imageVolumes) {
       writer.uint32(66).string(v!);
+    }
+    if (message.quotaFailure !== 0) {
+      writer.uint32(72).int32(message.quotaFailure);
     }
     return writer;
   },
@@ -2040,6 +2075,14 @@ export const DeployResult: MessageFns<DeployResult> = {
             message.imageVolumes.push(reader.string());
             continue;
           }
+          case 9: {
+            if (tag !== 72) {
+              break;
+            }
+
+            message.quotaFailure = reader.int32() as any;
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -2086,6 +2129,11 @@ export const DeployResult: MessageFns<DeployResult> = {
         : globalThis.Array.isArray(object?.image_volumes)
         ? object.image_volumes.map((e: any) => globalThis.String(e))
         : [],
+      quotaFailure: isSet(object.quotaFailure)
+        ? quotaFailureFromJSON(object.quotaFailure)
+        : isSet(object.quota_failure)
+        ? quotaFailureFromJSON(object.quota_failure)
+        : 0,
     };
   },
 
@@ -2115,6 +2163,9 @@ export const DeployResult: MessageFns<DeployResult> = {
     if (message.imageVolumes?.length) {
       obj.imageVolumes = message.imageVolumes;
     }
+    if (message.quotaFailure !== 0) {
+      obj.quotaFailure = quotaFailureToJSON(message.quotaFailure);
+    }
     return obj;
   },
 
@@ -2133,6 +2184,7 @@ export const DeployResult: MessageFns<DeployResult> = {
       : undefined;
     message.listeningPorts = object.listeningPorts?.map((e) => e) || [];
     message.imageVolumes = object.imageVolumes?.map((e) => e) || [];
+    message.quotaFailure = object.quotaFailure ?? 0;
     return message;
   },
 };

@@ -88,6 +88,7 @@ const result = (
   builtWith: "",
   listeningPorts: [],
   imageVolumes: [],
+  quotaFailure: 0,
   ...over,
 });
 

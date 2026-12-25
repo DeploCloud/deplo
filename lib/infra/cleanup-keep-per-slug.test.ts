@@ -25,6 +25,8 @@ const hello = (caps: string[]): HelloResponse => ({
   hostArch: "amd64",
   publicAddresses: [],
   listening: false,
+  diskQuota: "",
+  diskQuotaReason: "",
 });
 
 const req = (

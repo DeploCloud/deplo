@@ -98,6 +98,13 @@ export interface HelloResponse {
    * agent link works. Trusted only with the "agent-link" capability.
    */
   listening: boolean;
+  /**
+   * How a team's disk quota holds here: "measured" (checked every few minutes) or "team-disk".
+   * Empty from an agent older than quotas: measured.
+   */
+  diskQuota: string;
+  /** Why this server has no disk per team, e.g. "docker" (one data-root for every team). */
+  diskQuotaReason: string;
 }
 
 /** The panel addresses an agent links to: a primary and, while the panel keeps one, its fallback. */
@@ -286,6 +293,8 @@ function createBaseHelloResponse(): HelloResponse {
     publicAddresses: [],
     linkAddresses: undefined,
     listening: false,
+    diskQuota: "",
+    diskQuotaReason: "",
   };
 }
 
@@ -320,6 +329,12 @@ export const HelloResponse: MessageFns<HelloResponse> = {
     }
     if (message.listening !== false) {
       writer.uint32(80).bool(message.listening);
+    }
+    if (message.diskQuota !== "") {
+      writer.uint32(90).string(message.diskQuota);
+    }
+    if (message.diskQuotaReason !== "") {
+      writer.uint32(98).string(message.diskQuotaReason);
     }
     return writer;
   },
@@ -417,6 +432,22 @@ export const HelloResponse: MessageFns<HelloResponse> = {
             message.listening = reader.bool();
             continue;
           }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.diskQuota = reader.string();
+            continue;
+          }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message.diskQuotaReason = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -475,6 +506,16 @@ export const HelloResponse: MessageFns<HelloResponse> = {
         ? LinkAddresses.fromJSON(object.link_addresses)
         : undefined,
       listening: isSet(object.listening) ? globalThis.Boolean(object.listening) : false,
+      diskQuota: isSet(object.diskQuota)
+        ? globalThis.String(object.diskQuota)
+        : isSet(object.disk_quota)
+        ? globalThis.String(object.disk_quota)
+        : "",
+      diskQuotaReason: isSet(object.diskQuotaReason)
+        ? globalThis.String(object.diskQuotaReason)
+        : isSet(object.disk_quota_reason)
+        ? globalThis.String(object.disk_quota_reason)
+        : "",
     };
   },
 
@@ -510,6 +551,12 @@ export const HelloResponse: MessageFns<HelloResponse> = {
     if (message.listening !== false) {
       obj.listening = message.listening;
     }
+    if (message.diskQuota !== "") {
+      obj.diskQuota = message.diskQuota;
+    }
+    if (message.diskQuotaReason !== "") {
+      obj.diskQuotaReason = message.diskQuotaReason;
+    }
     return obj;
   },
 
@@ -530,6 +577,8 @@ export const HelloResponse: MessageFns<HelloResponse> = {
       ? LinkAddresses.fromPartial(object.linkAddresses)
       : undefined;
     message.listening = object.listening ?? false;
+    message.diskQuota = object.diskQuota ?? "";
+    message.diskQuotaReason = object.diskQuotaReason ?? "";
     return message;
   },
 };

@@ -107,6 +107,8 @@ function hello(
     linkAddresses,
     // Still on its own port, as every agent that moved from before the link is.
     listening: true,
+    diskQuota: "",
+    diskQuotaReason: "",
   };
 }
 
@@ -146,6 +148,8 @@ test("an agent that already keeps the panel's pair and listens nowhere is sent n
   await agentHelloSeen(REMOTE, {
     ...hello({ primary: PANEL, fallback: FALLBACK }),
     listening: false,
+    diskQuota: "",
+    diskQuotaReason: "",
   });
   assert.equal(sent.size, 0);
   assert.deepEqual(stopped, []);

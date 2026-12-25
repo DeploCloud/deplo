@@ -149,6 +149,8 @@ export interface CheckPortRequest {
    * available with a reason, never a bind attempt.
    */
   port: number;
+  /** One address of the host to test the port on; empty tests every address. */
+  address: string;
 }
 
 export interface CheckPortResponse {
@@ -1267,13 +1269,16 @@ export const InspectResponse: MessageFns<InspectResponse> = {
 };
 
 function createBaseCheckPortRequest(): CheckPortRequest {
-  return { port: 0 };
+  return { port: 0, address: "" };
 }
 
 export const CheckPortRequest: MessageFns<CheckPortRequest> = {
   encode(message: CheckPortRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.port !== 0) {
       writer.uint32(8).int32(message.port);
+    }
+    if (message.address !== "") {
+      writer.uint32(18).string(message.address);
     }
     return writer;
   },
@@ -1299,6 +1304,14 @@ export const CheckPortRequest: MessageFns<CheckPortRequest> = {
             message.port = reader.int32();
             continue;
           }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.address = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1312,13 +1325,19 @@ export const CheckPortRequest: MessageFns<CheckPortRequest> = {
   },
 
   fromJSON(object: any): CheckPortRequest {
-    return { port: isSet(object.port) ? globalThis.Number(object.port) : 0 };
+    return {
+      port: isSet(object.port) ? globalThis.Number(object.port) : 0,
+      address: isSet(object.address) ? globalThis.String(object.address) : "",
+    };
   },
 
   toJSON(message: CheckPortRequest): unknown {
     const obj: any = {};
     if (message.port !== 0) {
       obj.port = Math.round(message.port);
+    }
+    if (message.address !== "") {
+      obj.address = message.address;
     }
     return obj;
   },
@@ -1329,6 +1348,7 @@ export const CheckPortRequest: MessageFns<CheckPortRequest> = {
   fromPartial<I extends Exact<DeepPartial<CheckPortRequest>, I>>(object: I): CheckPortRequest {
     const message = createBaseCheckPortRequest();
     message.port = object.port ?? 0;
+    message.address = object.address ?? "";
     return message;
   },
 };

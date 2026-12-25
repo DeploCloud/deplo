@@ -5,6 +5,7 @@
 
 /* eslint-disable */
 
+export * from "./addresses";
 export * from "./logs";
 export * from "./stack";
 export * from "./backups";
@@ -20,12 +21,15 @@ export * from "./console";
 export * from "./cron";
 export * from "./build";
 export * from "./health";
+export * from "./quota";
 export * from "./deploy";
 export * from "./dev";
 export * from "./files";
+export * from "./firewall";
 export * from "./host";
 export * from "./identity";
 export * from "./images";
 export * from "./metrics";
+export * from "./server_logs";
 export * from "./volumes";
 export * from "./agent";
