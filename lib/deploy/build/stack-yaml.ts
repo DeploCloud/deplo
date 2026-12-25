@@ -84,7 +84,6 @@ export function parseStackPorts(yamlText: string, service: string): string[] {
   }
 }
 
-/** Whether a service of the stack runs the agent's port probe, which a re-render must keep. */
 const servicesOf = (yamlText: string) =>
   Object.values(
     (
@@ -126,6 +125,7 @@ export function stackComesBackAlone(yamlText: string): boolean {
   }
 }
 
+/** Whether a service of the stack runs the agent's port probe, which a re-render must keep. */
 export function stackRunsAgentProbe(yamlText: string): boolean {
   try {
     const doc = yaml.load(yamlText) as {
