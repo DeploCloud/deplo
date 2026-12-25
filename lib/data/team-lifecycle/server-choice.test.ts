@@ -29,6 +29,8 @@ import { moveAppToServer } from "../apps/source";
 import { setAppBuildServer } from "../apps/build-settings";
 import { updateDatabase } from "../databases/server-move";
 import { createDestination } from "../destinations/create";
+import { setAppPreviewSettings } from "../previews";
+import type { ExtensionBadge } from "../../auth/request-context";
 import { capsServerChoice, writeTeamCeiling } from "./ceiling";
 
 // Design §6.2, decision 2026-12-25: in a hosting Deplo, Deplo picks where a capped team runs.
@@ -95,6 +97,11 @@ const choices: [string, () => Promise<unknown>, string][] = [
     CHOICE,
   ],
   [
+    "picking the preview server",
+    () => setAppPreviewSettings("prj_web", { serverId: "srv_2" }),
+    CHOICE,
+  ],
+  [
     "a backup destination on a server's disk",
     () =>
       createDestination({ name: "disk", kind: "server", serverId: "srv_2" }),
@@ -125,7 +132,29 @@ test("an unchanged server is not a choice", async () => {
   (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
   await writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "test" });
   await asOwner(() => setAppBuildServer("prj_web", { buildFallback: true }));
+  await asOwner(() => setAppPreviewSettings("prj_web", { serverId: "srv_1" }));
   await asOwner(() =>
     updateDatabase("db_main", { exposedPublicly: false, serverId: "srv_1" }),
   ).catch((e) => assert.ok(!OURS.includes(keyOf(e)!), keyOf(e)));
+});
+
+// Decision 2: the ceiling never bounds an extension acting alone, so its own badge and the suspension decide.
+test("hosting: an extension alone still moves a capped team's preview server", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  await writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "test" });
+  const badge: ExtensionBadge = {
+    slug: "ops",
+    installationId: "inst_ops",
+    capability: "manage_previews",
+    scope: null,
+  };
+  const alone = <T>(fn: () => Promise<T>) =>
+    runWithIdentity({ teamId: TEAM_A, extension: badge }, fn);
+  assert.equal(await alone(() => capsServerChoice(TEAM_A)), false);
+  await alone(() => setAppPreviewSettings("prj_web", { serverId: "srv_2" }));
+  const [row] = (
+    await pg.query(`select preview_server_id from apps where id = 'prj_web'`)
+  ).rows as { preview_server_id: string | null }[];
+  assert.equal(row!.preview_server_id, "srv_2");
+  assert.equal(await asOwner(() => capsServerChoice(TEAM_A)), true);
 });

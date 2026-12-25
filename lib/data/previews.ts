@@ -40,6 +40,7 @@ import { loadAppGraph } from "./app-graph-load";
 import { assertPreviewBaseNotAnotherTeams } from "./domains/hostname-claim";
 import { canHostWorkloads, listServersForTeam } from "./servers/roster";
 import { assertServerAccessibleTx } from "./servers/team-access";
+import { assertServerChoiceAllowed } from "./team-lifecycle/ceiling";
 import { requireAppCapability, requireNodeCapability } from "./node-access";
 import { userError } from "../i18n/user-error";
 
@@ -409,7 +410,10 @@ export async function writeAppPreviewSettings(
     const own = (await previewSettings(appId))?.serverId ?? null;
     const current = own ?? app.serverId;
     const next = patch.previewServerId ?? app.serverId;
-    if (next !== current) await stopPreviewsForServerChange(appId, next);
+    if (next !== current) {
+      await assertServerChoiceAllowed(membership.teamId);
+      await stopPreviewsForServerChange(appId, next);
+    }
   }
   if (input.https !== undefined) patch.previewHttps = Boolean(input.https);
   if (input.autoDeploy !== undefined) {

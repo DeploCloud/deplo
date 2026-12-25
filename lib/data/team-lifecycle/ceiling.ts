@@ -9,6 +9,7 @@ import {
 } from "../../db/schema/control-plane/identity";
 import { actorName } from "../../auth/current-user";
 import {
+  extensionAlone,
   isInstanceAdmin,
   requireActiveTeamId,
   requireInstanceAdmin,
@@ -65,9 +66,10 @@ export async function activeTeamLifecycle(): Promise<TeamLifecycle> {
   };
 }
 
-/** Hosting: Deplo, not a member, picks where a capped team runs (design §6.2, decision 2026-12-25). */
+/** Hosting: Deplo, not a member, picks where a capped team runs (design §6.2, decision 2026-12-25). An extension alone is no member, and no ceiling bounds it. */
 export async function capsServerChoice(teamId: string): Promise<boolean> {
   return (
+    extensionAlone() === null &&
     (await isHostingProfile()) &&
     !(await isInstanceAdmin()) &&
     (await readTeamCeiling(teamId)) !== null
