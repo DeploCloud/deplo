@@ -138,6 +138,45 @@ test("an unchanged server is not a choice", async () => {
   ).catch((e) => assert.ok(!OURS.includes(keyOf(e)!), keyOf(e)));
 });
 
+test("hosting: a capped team cannot undo the build server staff picked", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  const builder = async () =>
+    (
+      (
+        await pg.query(
+          `select build_server_id b from apps where id = 'prj_web'`,
+        )
+      ).rows as { b: string | null }[]
+    )[0]!.b;
+  // No ceiling yet: the same person still picks, and picks nothing.
+  await asOwner(() => setAppBuildServer("prj_web", { buildServerId: "srv_2" }));
+  await asOwner(() => setAppBuildServer("prj_web", { buildServerId: null }));
+  assert.equal(await builder(), null);
+  await asOwner(() => setAppBuildServer("prj_web", { buildServerId: "srv_2" }));
+
+  await writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "test" });
+  for (const buildServerId of [null, ""])
+    await assert.rejects(
+      asOwner(() => setAppBuildServer("prj_web", { buildServerId })),
+      (e) => keyOf(e) === CHOICE,
+    );
+  await asOwner(() =>
+    setAppBuildServer("prj_web", {
+      buildServerId: "srv_2",
+      buildFallback: false,
+    }),
+  );
+  assert.equal(await builder(), "srv_2");
+});
+
+test("hosting: saving an automatic build server unchanged is not a choice", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  await writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "test" });
+  await asOwner(() =>
+    setAppBuildServer("prj_web", { buildServerId: null, buildFallback: true }),
+  );
+});
+
 // Decision 2: the ceiling never bounds an extension acting alone, so its own badge and the suspension decide.
 test("hosting: an extension alone still moves a capped team's preview server", async () => {
   (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";

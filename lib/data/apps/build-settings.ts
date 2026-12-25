@@ -117,9 +117,14 @@ export async function setAppBuildServer(
 
   let buildServerId: string | null =
     input.buildServerId === undefined ? (project.buildServerId ?? null) : null;
+  // Automatic is a choice too: it would undo the server staff picked.
+  if (
+    input.buildServerId !== undefined &&
+    (input.buildServerId || null) !== (project.buildServerId ?? null)
+  )
+    await assertServerChoiceAllowed(membership.teamId);
   if (input.buildServerId) {
     const changed = input.buildServerId !== project.buildServerId;
-    if (changed) await assertServerChoiceAllowed(membership.teamId);
     const servers = await listServersForTeam(membership.teamId);
     const picked = servers.find((s) => s.id === input.buildServerId);
     if (!picked) throw userError("apps.server.notInTeam");

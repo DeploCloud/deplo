@@ -41,6 +41,7 @@ import { useRouter } from "@/lib/nav";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { usePendingCreate } from "@/components/shared/pending-create";
+import { useServerChoice } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import { KindCard } from "@/components/shared/kind-card";
 import { offerRecoveryKey } from "@/components/storage/recovery-key";
@@ -100,6 +101,40 @@ const EMPTY_S3 = {
   secretKey: "",
 };
 
+export function DestinationKindPicker({
+  kind,
+  onChange,
+}: {
+  kind: DestinationKind;
+  onChange: (kind: DestinationKind) => void;
+}) {
+  const t = useTranslations("backups.create");
+  if (!useServerChoice()) return null;
+  return (
+    <div
+      role="radiogroup"
+      aria-label={t("type")}
+      className="grid grid-cols-2 gap-3"
+    >
+      <KindCard
+        selected={kind === "server"}
+        onSelect={() => onChange("server")}
+        icon={<Server className="size-4" />}
+        title={t("server")}
+        caption={t("serverCaption")}
+        badge={<BetaChip />}
+      />
+      <KindCard
+        selected={kind === "s3"}
+        onSelect={() => onChange("s3")}
+        icon={<Cloud className="size-4" />}
+        title={t("s3")}
+        caption={t("s3Caption")}
+      />
+    </div>
+  );
+}
+
 export function CreateDestination({
   canCreate,
   servers,
@@ -128,7 +163,9 @@ export function CreateDestination({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [kind, setKind] = React.useState<DestinationKind>("server");
+  const [kind, setKind] = React.useState<DestinationKind>(
+    useServerChoice() ? "server" : "s3",
+  );
   const [name, setName] = React.useState("");
   const [serverId, setServerId] = React.useState(servers[0]?.id ?? "");
   const [path, setPath] = React.useState("");
@@ -285,27 +322,7 @@ export function CreateDestination({
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <AnimatedHeight className="space-y-4">
-            <div
-              role="radiogroup"
-              aria-label={t("type")}
-              className="grid grid-cols-2 gap-3"
-            >
-              <KindCard
-                selected={kind === "server"}
-                onSelect={() => setKind("server")}
-                icon={<Server className="size-4" />}
-                title={t("server")}
-                caption={t("serverCaption")}
-                badge={<BetaChip />}
-              />
-              <KindCard
-                selected={kind === "s3"}
-                onSelect={() => setKind("s3")}
-                icon={<Cloud className="size-4" />}
-                title={t("s3")}
-                caption={t("s3Caption")}
-              />
-            </div>
+            <DestinationKindPicker kind={kind} onChange={setKind} />
 
             <div className="space-y-2">
               <Label htmlFor="destination-name">{tb("fields.name")}</Label>

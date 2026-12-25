@@ -50,6 +50,7 @@ import {
   truncateName,
 } from "./source-tree";
 import { migrationMachines } from "./source-machines";
+import { capsServerChoice } from "../team-lifecycle/ceiling";
 import {
   resolvePlacements,
   resolveServers,
@@ -117,6 +118,7 @@ async function runImportMigrationProject(
   );
 
   const mayExposePorts = await canExposePorts();
+  const deploPicks = await capsServerChoice(teamId);
   const liveCopy = await isLiveCopy(report.id);
 
   let machineHosts: Map<string, string | null> | null = null;
@@ -373,9 +375,11 @@ async function runImportMigrationProject(
           if (appId) appIds.push(appId);
         } else {
           const placement = placed.get(svc.id);
-          const serverId = await targetServerFor(
-            placement?.serverId ?? serverMap.get(sourceServerId),
-          );
+          const serverId = deploPicks
+            ? undefined
+            : await targetServerFor(
+                placement?.serverId ?? serverMap.get(sourceServerId),
+              );
           await importDatabaseService(
             c,
             svc,

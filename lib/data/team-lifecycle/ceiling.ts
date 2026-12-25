@@ -48,14 +48,17 @@ export interface TeamLifecycle {
   payUrl: string | null;
   /** What the team's ceiling leaves out, for the pickers to show as unavailable. */
   outsidePlan: Capability[];
+  /** False when Deplo, not the viewer, picks where the team runs. */
+  serverChoice: boolean;
 }
 
 /** For the dashboard: the banner and the pickers of the active team. */
 export async function activeTeamLifecycle(): Promise<TeamLifecycle> {
   const teamId = await requireActiveTeamId();
-  const [state, ceiling] = await Promise.all([
+  const [state, ceiling, capped] = await Promise.all([
     teamState(teamId),
     readTeamCeiling(teamId),
+    capsServerChoice(teamId),
   ]);
   return {
     suspended: state.suspendedAt != null,
@@ -63,6 +66,7 @@ export async function activeTeamLifecycle(): Promise<TeamLifecycle> {
     outsidePlan: ceiling
       ? ALL_CAPABILITIES.filter((c) => !ceiling.includes(c))
       : [],
+    serverChoice: !capped,
   };
 }
 

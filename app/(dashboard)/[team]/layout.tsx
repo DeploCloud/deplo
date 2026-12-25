@@ -75,6 +75,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     <TeamPlanProvider
       outsidePlan={life.outsidePlan}
       canCreateTeam={canCreateTeam}
+      serverChoice={life.serverChoice}
     >
       <AppShell
         user={user}

@@ -7,7 +7,10 @@ import { eq } from "drizzle-orm";
 import { decryptSecret } from "../../crypto";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { envVars as envVarsTable } from "../../db/schema/control-plane/env-vars";
-import { USER_1 } from "../identity-test-helpers";
+import { users as usersTable } from "../../db/schema/control-plane/identity";
+import { ALL_CAPABILITIES } from "../../types/identity";
+import { writeTeamCeiling } from "../team-lifecycle/ceiling";
+import { TEAM_A, USER_1 } from "../identity-test-helpers";
 import { SERVER_1 } from "../app-graph-test-helpers";
 import { settleProvisioning } from "../backup-test-helpers";
 import { importMigrationProject } from "./project-import";
@@ -138,6 +141,39 @@ test("the source holding the port is not a reason to drop it - it is stopped", a
   const row = await dbRowOf(db, "blink-db");
   assert.equal(row?.exposedPublicly, true, "and the port came over anyway");
   assert.equal(row?.exposedPort, 5432);
+});
+
+test("hosting: a team with a ceiling imports its Apps and databases, on the servers Deplo picks", async () => {
+  const profile = Symbol.for("deplo.instance-profile");
+  const g = globalThis as Record<symbol, unknown>;
+  await provisionServer1(db);
+  await db
+    .update(usersTable)
+    .set({ isInstanceAdmin: false })
+    .where(eq(usersTable.id, USER_1));
+  await writeTeamCeiling(TEAM_A, ALL_CAPABILITIES, { actor: "test" });
+  const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  g[profile] = "hosting";
+  try {
+    await asOwner(() =>
+      importMigrationProject({
+        ...CONNECT,
+        runId,
+        projectId: "dok-prj-blink",
+        servers: [{ from: "", to: SERVER_1 }],
+        placements: [
+          { serviceId: "dok-pg-1", serverId: SERVER_1, exposedPort: null },
+        ],
+      }),
+    );
+    await settleProvisioning(db);
+  } finally {
+    delete g[profile];
+  }
+  assert.equal((await dbRowOf(db, "blink-db"))?.exposedPublicly, false);
+  const names = (await db.select().from(appsTable)).map((a) => a.name);
+  assert.ok(names.includes("blink-web"), names.join());
+  assert.match(await notesOf(runId), /not published, as chosen/);
 });
 
 async function sourceOnThisServer() {

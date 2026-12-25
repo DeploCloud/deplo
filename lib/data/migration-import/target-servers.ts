@@ -4,11 +4,17 @@ import { requireActiveTeamId } from "../../membership";
 import { isValidExposePort } from "../../databases/ports";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { withoutRefused } from "../hosting/userns";
+import { capsServerChoice } from "../team-lifecycle/ceiling";
 import type { Report } from "./run-report";
 
 /** Where an import may land: the team's servers that run Apps. */
 async function importTargets(teamId: string) {
   return (await listServersForTeam(teamId)).filter(canHostWorkloads);
+}
+
+// Where Deplo picks the servers, the person importing may name none.
+async function pickableTargets(teamId: string) {
+  return (await capsServerChoice(teamId)) ? [] : importTargets(teamId);
 }
 
 export interface ServerChoice {
@@ -22,7 +28,7 @@ export async function resolveServers(
   report: Report,
   projectName: string,
 ): Promise<Map<string, string | undefined>> {
-  const usable = new Set((await importTargets(teamId)).map((s) => s.id));
+  const usable = new Set((await pickableTargets(teamId)).map((s) => s.id));
   const out = new Map<string, string | undefined>();
   for (const { from, to } of choices) {
     if (usable.has(to)) out.set(from, to);
@@ -47,7 +53,7 @@ export interface ServicePlacement {
 }
 
 export interface ResolvedPlacement {
-  serverId: string;
+  serverId?: string;
   buildServerId: string | null;
   exposedPort?: number | null;
 }
@@ -61,8 +67,9 @@ export async function resolvePlacements(
   const out = new Map<string, ResolvedPlacement>();
   if (placements.length === 0) return out;
 
-  const servers = await listServersForTeam(teamId);
-  const canRun = new Set((await importTargets(teamId)).map((s) => s.id));
+  const deploPicks = await capsServerChoice(teamId);
+  const servers = deploPicks ? [] : await listServersForTeam(teamId);
+  const canRun = new Set((await pickableTargets(teamId)).map((s) => s.id));
   const canBuild = new Set(
     (await withoutRefused(servers))
       .filter((s) => !s.storageOnly && !s.importOnly)
@@ -79,7 +86,7 @@ export async function resolvePlacements(
         message:
           "The server picked for this app is not one this team can deploy to - Deplo's default server was used instead.",
       });
-      continue;
+      if (!deploPicks) continue;
     }
     let buildServerId: string | null = null;
     if (p.buildServerId) {
@@ -105,7 +112,11 @@ export async function resolvePlacements(
       });
       exposedPort = undefined;
     }
-    out.set(p.serviceId, { serverId: p.serverId, buildServerId, exposedPort });
+    out.set(p.serviceId, {
+      serverId: deploPicks ? undefined : p.serverId,
+      buildServerId,
+      exposedPort,
+    });
   }
   return out;
 }
