@@ -32,6 +32,7 @@ import {
 import { enqueueTeardowns } from "./teardown-queue";
 import { handOverFolders } from "./node-grants";
 import type { Capability } from "../types/identity";
+import { teamFounderUserId } from "./members/roster";
 
 export interface DeleteUserTeamImpact {
   teamId: string;
@@ -504,7 +505,7 @@ export async function deleteUser(
         if (deletedTeamIds.includes(t.teamId)) continue;
         const heir = t.isFounder
           ? actingUserId
-          : ((await teamFounderOf(tx, t.teamId)) ?? actingUserId);
+          : ((await teamFounderUserId(tx, t.teamId)) ?? actingUserId);
         const n = await handOverFolders(tx, userId, t.teamId, heir);
         if (n > 0) handed.set(t.teamId, n);
       }
@@ -550,15 +551,6 @@ export async function deleteUser(
       );
   }
   return result;
-}
-
-async function teamFounderOf(tx: DbTx, teamId: string): Promise<string | null> {
-  const rows = await tx
-    .select({ founderUserId: teamsTable.founderUserId })
-    .from(teamsTable)
-    .where(eq(teamsTable.id, teamId))
-    .limit(1);
-  return rows[0]?.founderUserId ?? null;
 }
 
 async function healCriticalCapabilities(

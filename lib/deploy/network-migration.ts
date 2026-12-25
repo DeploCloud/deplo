@@ -13,6 +13,7 @@ import { requireInstanceAdmin } from "../membership";
 import { reapplyDatabaseNetwork } from "../data/databases/environment-move";
 import { usesAsHost } from "./cross-network";
 import { rerouteApp } from "./build/reroute";
+import { messageOf } from "../utils";
 
 export async function runNetworkIsolationSweep(): Promise<void> {
   const db = getDb();
@@ -67,7 +68,7 @@ export async function runNetworkIsolationSweep(): Promise<void> {
         failed++;
         await recordActivity(
           "app",
-          activityText("deploy.netAppFailed", { error: message(e) }),
+          activityText("deploy.netAppFailed", { error: messageOf(e) }),
           "Deplo",
           id,
           null,
@@ -174,10 +175,6 @@ async function safeAppEnv(appId: string): Promise<Record<string, string>> {
   } catch {
     return {};
   }
-}
-
-function message(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
 }
 
 export async function networkSweepFailures(): Promise<number> {

@@ -26,6 +26,7 @@ import type {
   S3TestLogLine,
 } from "@/lib/data/s3-test-report";
 import type { DestinationKind, S3Provider } from "@/lib/types/backup";
+import { destinationWhere } from "../../data/destinations/dto";
 
 const DestinationStatusEnum = builder.enumType("DestinationStatus", {
   values: ["connected", "error", "unverified"] as const,
@@ -53,7 +54,7 @@ export const BackupDestinationRef = builder
       teamId: t.exposeID("teamId"),
       name: t.exposeString("name"),
       kind: t.field({ type: DestinationKindEnum, resolve: (d) => d.kind }),
-      where: t.string({ resolve: (d) => destinationWhereField(d) }),
+      where: t.string({ resolve: (d) => destinationWhere(d) }),
       status: t.field({
         type: DestinationStatusEnum,
         resolve: (d) => d.status,
@@ -140,13 +141,6 @@ const DestinationRemovalImpactRef = builder
       artifacts: t.exposeInt("artifacts"),
     }),
   });
-
-function destinationWhereField(d: DestinationDTO): string {
-  if (d.kind === "s3") return d.endpoint ?? "";
-  const server = d.serverName ?? "a removed server";
-  const path = d.resolvedPath ?? d.path;
-  return path ? `${server} · ${path}` : server;
-}
 
 const RecoveryKeyRef = builder
   .objectRef<{

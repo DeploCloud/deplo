@@ -23,6 +23,7 @@ import {
 } from "../../deploy/panel-tunnel-stack";
 import { newId, nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
+import { messageOf } from "../../utils";
 
 export interface ProviderSecret {
   id: string;
@@ -332,8 +333,4 @@ function tunnelName(server: string): string {
     .replace(/^-|-$/g, "")
     .slice(0, 30);
   return `deplo-${slug || "server"}-${randomBytes(3).toString("hex")}`;
-}
-
-function messageOf(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
 }

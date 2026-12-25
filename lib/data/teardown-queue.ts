@@ -11,7 +11,7 @@ import type { AgentConnection } from "../infra/agent-client/connection";
 import { dispatchServerAlert } from "../notify/dispatch";
 import { notifyText } from "../notify/text";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
-import { mapLimit } from "../utils";
+import { mapLimit, messageOf } from "../utils";
 import { recordActivity } from "./activity";
 import {
   activityText,
@@ -52,10 +52,6 @@ const INLINE_GRACE_MS = 4 * 60_000;
 const REOPEN_AFTER_MS = 60 * 60_000;
 
 const SEEN_RECENTLY_MS = 5 * 60_000;
-
-function errMsg(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
 
 type TeardownAgent = Pick<
   AgentConnection,
@@ -146,7 +142,7 @@ async function attemptTeardown(
   try {
     conn = await dial(entry.serverId);
   } catch (e) {
-    return { gone: false, error: errMsg(e) };
+    return { gone: false, error: messageOf(e) };
   }
   try {
     // A stack with no container left may still hold the volumes and copies a delete removes.
@@ -175,7 +171,7 @@ async function attemptTeardown(
       }`,
     };
   } catch (e) {
-    return { gone: false, error: errMsg(e) };
+    return { gone: false, error: messageOf(e) };
   } finally {
     conn.close();
   }
@@ -302,7 +298,7 @@ export async function dropTeardown(
 
 export async function drainTeardowns(now: Date = new Date()): Promise<void> {
   await reopenReachableTeardowns(now).catch((e) =>
-    console.error("[deplo] could not reopen teardowns:", errMsg(e)),
+    console.error("[deplo] could not reopen teardowns:", messageOf(e)),
   );
   const due = await getDb()
     .select({
@@ -354,7 +350,7 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
     } catch (e) {
       console.error(
         `[deplo] teardown of ${row.deployKey} on ${row.serverName} did not finish:`,
-        errMsg(e),
+        messageOf(e),
       );
     }
   });

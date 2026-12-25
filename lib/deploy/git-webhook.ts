@@ -1,4 +1,5 @@
 import type { GitTriggerType } from "@/lib/types/build";
+import { normalizeRootRel } from "./source";
 
 export interface GitPushEvent {
   isTag: boolean;
@@ -13,10 +14,6 @@ export interface RepoTriggerConfig {
   watchPaths: string[];
   rootDirectory?: string | null;
   skipUnchanged?: boolean;
-}
-
-function normalizeRoot(rootDirectory: string | null | undefined): string {
-  return (rootDirectory || ".").replace(/\\/g, "/").replace(/^\.?\/?/, "");
 }
 
 export interface RawPushPayload {
@@ -79,7 +76,7 @@ export function shouldAutoDeploy(
   }
 
   if (cfg.skipUnchanged && ev.changedPaths.length > 0) {
-    const root = normalizeRoot(cfg.rootDirectory);
+    const root = normalizeRootRel(cfg.rootDirectory);
     if (root && root !== ".") {
       return ev.changedPaths.some((f) =>
         pathMatchesGlob(normalizePath(f), root),

@@ -18,13 +18,10 @@ import { assertImportGate } from "./gates";
 import { appendRunItem, refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
 import { userError } from "../../i18n/user-error";
+import { messageOf } from "../../utils";
 
 // What the run's log names as left behind is still here, so the run must not read as undone.
 const PARTLY_REVERTED = "partly-reverted";
-
-function revertError(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
 
 export async function stopMigration(runId: string): Promise<void> {
   const { teamId } = await assertImportGate();
@@ -129,7 +126,7 @@ async function runRevertMigration(
     try {
       result.apps = await deleteApps(appIds);
     } catch (e) {
-      failed.push(`Apps: ${revertError(e)}`);
+      failed.push(`Apps: ${messageOf(e)}`);
     }
   }
 
@@ -139,7 +136,7 @@ async function runRevertMigration(
       await deleteDatabase(id);
       result.databases += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${revertError(e)}`);
+      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
     }
   }
 
@@ -150,7 +147,7 @@ async function runRevertMigration(
       await deleteProject(id);
       result.projects += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${revertError(e)}`);
+      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
     }
   }
 
@@ -163,7 +160,7 @@ async function runRevertMigration(
         await deleteSharedVar(id);
         result.sharedVars += 1;
       } catch (e) {
-        failed.push(`${nameOf(id)}: ${revertError(e)}`);
+        failed.push(`${nameOf(id)}: ${messageOf(e)}`);
       }
     }
   }
@@ -175,7 +172,7 @@ async function runRevertMigration(
       await deleteEnvironment(id);
       result.environments += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${revertError(e)}`);
+      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
     }
   }
 

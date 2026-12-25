@@ -131,12 +131,6 @@ export async function getInstanceBranding(): Promise<InstanceBranding> {
   return brandingOf(await readRow());
 }
 
-/** The brand as the instance settings read it; any instance admin sees it. */
-export async function brandingForSettings(): Promise<InstanceBranding> {
-  await requireInstanceAdmin();
-  return brandingOf(await readRow());
-}
-
 function brandingOf(row: Row | null): InstanceBranding {
   return {
     ...publicOf(row),

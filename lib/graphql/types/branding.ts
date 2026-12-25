@@ -1,7 +1,6 @@
 import { builder } from "../builder";
 import { InstanceSettingsRef } from "./instance";
 import {
-  brandingForSettings,
   getInstanceBranding,
   updateInstanceBranding,
   type InstanceBranding,
@@ -110,6 +109,6 @@ builder.objectField(InstanceSettingsRef, "branding", (t) =>
     type: InstanceBrandingRef,
     description:
       "The brand this instance shows: name, images, links and switches.",
-    resolve: () => brandingForSettings(),
+    resolve: () => getInstanceBranding(),
   }),
 );

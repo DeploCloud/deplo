@@ -36,6 +36,7 @@ import {
   startStackOn,
   stopStackOn,
 } from "./volume-migration";
+import { messageOf } from "../utils";
 
 type Emit = (level: "info" | "warn" | "error", text: string) => void;
 
@@ -50,9 +51,6 @@ export async function completePendingAppMigration(
     runMigration(appId, deployedOn, emit),
   );
 }
-
-const errMsg = (e: unknown): string =>
-  e instanceof Error ? e.message : String(e);
 
 const isUnreachable = (e: unknown): boolean =>
   e instanceof AgentUnreachableError ||
@@ -240,14 +238,14 @@ async function runMigration(
     newUp = false;
     emit(
       "warn",
-      `Data copied, but the stack did not start on ${toName} (${errMsg(e)}). Redeploy to bring it up.`,
+      `Data copied, but the stack did not start on ${toName} (${messageOf(e)}). Redeploy to bring it up.`,
     );
   }
 
   let teardownNote = "";
   if (moved.missing.length > 0) {
     await destroyStackOn(from, slug, false).catch((e) => {
-      teardownNote = ` The stack on ${fromName} could not be stopped (${errMsg(e)}).`;
+      teardownNote = ` The stack on ${fromName} could not be stopped (${messageOf(e)}).`;
     });
   } else if (hasStack || names.length > 0) {
     const gone = await teardownOrQueue(strayEntry(app, from, names)).catch(
@@ -308,7 +306,7 @@ async function rollback(
   publishAppChanged(app.id);
   emit(
     "error",
-    `Failed to copy ${app.name}'s data to ${ctx.toName} (${errMsg(ctx.error)}). ` +
+    `Failed to copy ${app.name}'s data to ${ctx.toName} (${messageOf(ctx.error)}). ` +
       `The move was rolled back - the app is still on ${ctx.fromName}` +
       (oldUp
         ? "."
@@ -337,7 +335,7 @@ async function hold(
     await stopStackOn(app.serverId, app.slug).catch(() => {});
   await markDataCopyFailed(
     { kind: "app", id: app.id },
-    `${ctx.fromName} could not be reached to copy it: ${errMsg(ctx.error)}`,
+    `${ctx.fromName} could not be reached to copy it: ${messageOf(ctx.error)}`,
   );
   await getDb()
     .update(appsTable)
@@ -346,7 +344,7 @@ async function hold(
   publishAppChanged(app.id);
   emit(
     "error",
-    `${ctx.fromName} could not be reached (${errMsg(ctx.error)}), so ${app.name}'s data was not copied. ` +
+    `${ctx.fromName} could not be reached (${messageOf(ctx.error)}), so ${app.name}'s data was not copied. ` +
       `The app is kept stopped on ${ctx.toName}: redeploy once ${ctx.fromName} is back to copy it, ` +
       `or choose "Deploy anyway" on the app page to start without it.`,
   );

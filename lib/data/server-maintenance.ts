@@ -14,6 +14,7 @@ import { isPausedForMove } from "./deplo-move/source-guard";
 import { assertNotMigrationSource, requireAdminServer } from "./servers/roster";
 import { stopStackOn, startStackOn } from "./volume-migration";
 import { userError } from "../i18n/user-error";
+import { messageOf } from "../utils";
 
 export type ServerHostInfo = {
   cpuModel: string;
@@ -164,7 +165,11 @@ export async function restartServerWorkloads(
     } catch (e) {
       if (e instanceof AgentUnreachableError && typeof e.code === "number")
         throw e;
-      failures.push({ kind: target.kind, name: target.name, error: reason(e) });
+      failures.push({
+        kind: target.kind,
+        name: target.name,
+        error: messageOf(e),
+      });
       continue;
     }
     try {
@@ -174,7 +179,7 @@ export async function restartServerWorkloads(
       failures.push({
         kind: target.kind,
         name: target.name,
-        error: `stopped, but did not start again: ${reason(e)}`,
+        error: `stopped, but did not start again: ${messageOf(e)}`,
       });
     }
   }
@@ -201,9 +206,6 @@ const LEAVE_ALONE_DB_STATUSES: ReadonlySet<string> = new Set([
   "stopped",
   "provisioning",
 ]);
-
-const reason = (e: unknown): string =>
-  e instanceof Error ? e.message : String(e);
 
 export async function restartServerTraefik(id: string): Promise<void> {
   const { teamId, user, server } = await requireAdminServer(id);

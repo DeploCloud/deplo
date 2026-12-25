@@ -3,7 +3,7 @@ import "server-only";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 import { count, eq, inArray, sql } from "drizzle-orm";
 
-import { plural, withDeadline } from "../../utils";
+import { plural, withDeadline, messageOf } from "../../utils";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
@@ -86,10 +86,6 @@ export interface FleetAgentStatus {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
-}
-
-function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
 }
 
 async function rolloutActor(): Promise<string | null> {
@@ -352,7 +348,7 @@ export async function attemptAgentUpdate(
     try {
       before = await helloVersion(server.id);
     } catch (e) {
-      return fail("unreachable", errorText(e));
+      return fail("unreachable", messageOf(e));
     }
     const release = await fleetAgentRelease();
     if (!release)
@@ -371,7 +367,7 @@ export async function attemptAgentUpdate(
           "busy",
           "A backup, a restore or a copy is running on it; Deplo updates it once that ends.",
         );
-      return fail("error", errorText(e));
+      return fail("error", messageOf(e));
     }
     const { version, back, seconds } = await confirmUpdated(server.id, before);
     if (!version)
@@ -396,7 +392,7 @@ export async function attemptAgentUpdate(
       actor,
     );
   } catch (e) {
-    await fail("error", errorText(e)).catch(() => {});
+    await fail("error", messageOf(e)).catch(() => {});
   }
 }
 
