@@ -4,6 +4,8 @@ import { fork, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
+import type { Caller } from "@deplocloud/sdk/manifest";
+
 import { newId } from "../../ids";
 import type { CallReply, FromChild, Group, Outcome, ToChild } from "./protocol";
 
@@ -13,6 +15,7 @@ export interface Execution {
   group: Group;
   name: string;
   input: unknown;
+  caller?: Caller;
   timeoutMs: number;
   memoryLimitMb: number;
   onCall: (action: string, input: string) => Promise<CallReply>;
@@ -165,6 +168,7 @@ function pump(): void {
     group: job.group,
     name: job.name,
     input: job.input,
+    caller: job.caller,
     timeoutMs: job.timeoutMs,
     memoryLimitMb: job.memoryLimitMb,
   });

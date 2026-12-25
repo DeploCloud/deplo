@@ -45,7 +45,7 @@ const PRELUDE = `(() => {
   globalThis.__deplo = Object.freeze({
     call: (action, input) => call(toText(action), stringify(input === undefined ? {} : input) ?? "null"),
   });
-  return (fn, input) => Promise.resolve().then(() => fn(input)).then((v) => stringify(v === undefined ? null : v) ?? "null");
+  return (fn, ...args) => Promise.resolve().then(() => fn(...args)).then((v) => stringify(v === undefined ? null : v) ?? "null");
 })()`;
 
 const send = (m: FromChild) => process.send!(m);
@@ -228,6 +228,7 @@ async function execute(
               vm.undefined,
               fn,
               vm.hostToHandle(job.input),
+              ...(job.caller ? [vm.hostToHandle(job.caller)] : []),
             );
             vm.executePendingJobs();
             void vm

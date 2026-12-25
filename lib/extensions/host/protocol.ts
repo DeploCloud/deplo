@@ -1,4 +1,5 @@
 // The messages between the panel and the Extension Host child, over Node's IPC channel.
+import type { Caller } from "@deplocloud/sdk/manifest";
 import type { ErrorCode } from "@deplocloud/sdk/ui";
 
 export type Group = "functions" | "schedules" | "events" | "webhooks";
@@ -20,6 +21,8 @@ export interface RunMessage {
   group: Group;
   name: string;
   input: unknown;
+  // Who clicked, for a function alone.
+  caller?: Caller;
   timeoutMs: number;
   memoryLimitMb: number;
 }

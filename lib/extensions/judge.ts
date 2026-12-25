@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   type ActionPermission,
+  type Caller,
   fetchDestination,
   type Manifest,
   NEVER_GRANTED,
@@ -294,8 +295,8 @@ const actionOf = (
   return entry === null ? null : readAction(entry);
 };
 
-/** Judges the click itself, before the worker runs: filter 3 on the function, logged under its name. */
-export async function judgeClick(run: Run, input?: unknown): Promise<void> {
+/** Judges the click itself, before the worker runs: filter 3 on the function, logged under its name. Answers who clicked, as the function is told. */
+export async function judgeClick(run: Run, input?: unknown): Promise<Caller> {
   const installation = await installationOf(run);
   const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
   const action = actionOf(manifest, run);
@@ -309,18 +310,21 @@ export async function judgeClick(run: Run, input?: unknown): Promise<void> {
     });
   }
   const userPermission = action?.permission ?? null;
-  const reason =
+  const person =
     run.fn === null || run.userId === null
       ? "only a person clicks a function"
       : installation?.status !== "active"
         ? "the installation is not active"
-        : await clickProblem(
+        : await personOf(
             run,
             action,
             run.teamId,
-            manifest,
             await staffClick(run, action, installation),
           );
+  const reason =
+    typeof person === "string"
+      ? person
+      : functionPermissionProblem(action, person, manifest);
   await getDb()
     .insert(extensionDecisions)
     .values({
@@ -335,8 +339,38 @@ export async function judgeClick(run: Run, input?: unknown): Promise<void> {
       target: null,
       createdAt: nowIso(),
     });
-  if (reason) throw new ExtensionForbidden();
+  if (reason || typeof person === "string") throw new ExtensionForbidden();
+  const userId = run.userId!;
+  const [user] = await getDb()
+    .select({ name: users.name })
+    .from(users)
+    .where(eq(users.id, userId));
+  return {
+    userId,
+    name: user?.name ?? "",
+    permissions: heldPermissions(action, person, manifest),
+  };
 }
+
+// The extension's own permissions this click could have used: one of reach `resource` on the resource it names.
+const heldPermissions = (
+  action: ActionPermission | null,
+  person: FunctionPerson,
+  manifest: Partial<Manifest>,
+): string[] =>
+  (manifest.user_permissions ?? [])
+    .filter(
+      ({ name, reach }) =>
+        functionPermissionProblem(
+          {
+            permission: name,
+            resource: reach === "resource" ? action?.resource : undefined,
+          },
+          person,
+          manifest,
+        ) === null,
+    )
+    .map((u) => u.name);
 
 // A request that came in on one of the manifest's webhooks.
 const WEBHOOK = "webhook";
@@ -633,6 +667,7 @@ async function staffClick(
   };
 }
 
+// Filter 3, re-read on every call: a person who loses the function's permission stops the run.
 async function clickProblem(
   run: Run,
   action: ActionPermission | null,
@@ -640,37 +675,38 @@ async function clickProblem(
   manifest: Partial<Manifest>,
   staff: Staff | null,
 ): Promise<string | null> {
-  if (!staff) return personProblem(run, action, teamId, manifest);
-  // What the member's gates and lib/data ask of a person on the request: nobody is on this one.
-  if (!staff.active) return "the person's account is not active";
-  return functionPermissionProblem(
-    action,
-    {
+  if (run.userId === null) return null;
+  const person = await personOf(run, action, teamId, staff);
+  return typeof person === "string"
+    ? person
+    : functionPermissionProblem(action, person, manifest);
+}
+
+/** Who clicked, as filter 3 reads them, or why they may click nothing. */
+async function personOf(
+  run: Run,
+  action: ActionPermission | null,
+  teamId: string | null,
+  staff: Staff | null,
+): Promise<FunctionPerson | string> {
+  if (staff) {
+    // What the member's gates and lib/data ask of a person on the request: nobody is on this one.
+    if (!staff.active) return "the person's account is not active";
+    return {
       capabilities: [],
       extensionPermissions: await userInstanceGrants(staff.id),
       wholeTeam: false,
       instanceAdmin: await storedInstanceAdmin(staff.id),
       needsTwoFactor: await staffNeedsTwoFactor(staff.id),
-    },
-    manifest,
-  );
-}
-
-// Filter 3, re-read on every call: a person who loses the function's permission stops the run.
-async function personProblem(
-  run: Run,
-  action: ActionPermission | null,
-  teamId: string | null,
-  manifest: Partial<Manifest>,
-): Promise<string | null> {
-  if (run.userId === null) return null;
+    };
+  }
   const team = teamId ?? run.teamId!;
   try {
-    const userId = run.userId;
+    const userId = run.userId!;
     const m = await withoutIdentity(() => membershipFor(userId, team));
     if (!m) return "the person is not a member of the team";
     const named = clickResources.get(run);
-    const person: FunctionPerson = {
+    return {
       capabilities: m.capabilities,
       extensionPermissions: [
         ...(await memberExtensionGrants(userId, team)),
@@ -691,7 +727,6 @@ async function personProblem(
           )
         : undefined,
     };
-    return functionPermissionProblem(action, person, manifest);
   } catch {
     return "the person can't act in the team";
   }

@@ -4,7 +4,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Manifest } from "@deplocloud/sdk/manifest";
+import type { Caller, Manifest } from "@deplocloud/sdk/manifest";
 import { and, eq, gt, isNotNull, isNull, ne, sql } from "drizzle-orm";
 
 import { PRODUCT } from "../branding/current";
@@ -86,8 +86,9 @@ export async function runWorker(
       await getDb().delete(extensionRuns).where(eq(extensionRuns.id, run.id));
       return runWorker(installationId, target, opts);
     }
+    let caller: Caller | undefined;
     try {
-      if (click) await judgeClick(run, opts.input);
+      if (click) caller = await judgeClick(run, opts.input);
       else await judgeTrigger(run, target);
     } catch {
       return skipped("FORBIDDEN", "FORBIDDEN");
@@ -106,6 +107,7 @@ export async function runWorker(
       group: target.group,
       name: target.name,
       input: opts.input ?? null,
+      caller,
       timeoutMs: manifest.worker.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       memoryLimitMb: manifest.worker.memoryLimitMb ?? DEFAULT_MEMORY_MB,
       // A call arrives in the context of whoever started the host: a click is judged on its own sign-in.
