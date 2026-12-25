@@ -149,6 +149,12 @@ async function instanceEmailConfig(): Promise<EmailConfig> {
       };
 }
 
+/** Ungated: whether the instance can send email at all, never how. */
+export async function instanceEmailReady(): Promise<boolean> {
+  const [row, brand] = await Promise.all([readRow(), brandForEmail()]);
+  return asProvider(row?.provider) !== null && Boolean(brand.senderAddress);
+}
+
 /** Sends one message from the instance, in its brand; extensions and future mail go through here. */
 export async function sendInstanceEmail(msg: {
   to: string;

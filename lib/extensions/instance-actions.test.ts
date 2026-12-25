@@ -612,8 +612,8 @@ test("a call lands where its input says, whatever team the click came from", asy
   };
   const calls = [
     ["teams.suspend", { teamId: TEAM_B }, "UNAVAILABLE"],
-    ["apps.suspend", { appId: APP_B }, "UNAVAILABLE"],
-    ["ip.history", { address: "203.0.113.7" }, "UNAVAILABLE"],
+    ["apps.suspend", { appId: APP_B }, false],
+    ["ip.history", { address: "203.0.113.7" }, false],
     ["teams.suspend", { teamId: TEAM_B, nope: 1 }, "BAD_INPUT"],
     ["teams.close", { teamId: TEAM_B }, "FORBIDDEN"],
   ] as const;

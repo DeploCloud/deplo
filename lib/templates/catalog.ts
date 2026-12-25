@@ -108,7 +108,11 @@ async function fetchJson<T>(
   return schema.parse(await response.json());
 }
 
-async function fetchText(path: string, slug: string): Promise<string> {
+/** One of a variant's files, as the template service has it. */
+export async function templateFile(
+  path: string,
+  slug: string,
+): Promise<string> {
   const response = await get(
     templateAssetUrl(path),
     "text/plain",
@@ -233,8 +237,8 @@ export async function getTemplateVariant(
   if (!selected) return null;
 
   const [compose, config] = await Promise.all([
-    fetchText(selected.files.compose, template.data),
-    fetchText(selected.files.config, template.data),
+    templateFile(selected.files.compose, template.data),
+    templateFile(selected.files.config, template.data),
   ]);
   return { ...family, variant: selected, compose, config };
 }
