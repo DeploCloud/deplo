@@ -20,6 +20,7 @@ import {
   fetchHostInfo,
   withTraefikStackLock,
 } from "../../infra/agent-client/host-ops";
+import { AgentHostOpsUnsupportedError } from "../../infra/agent-client/errors";
 import { onAgentLink, serverAnswers } from "../../infra/agent-link/registry";
 import { offlinePageHtml } from "../../notify/offline-page";
 import { instanceLocale, notifyText } from "../../notify/text";
@@ -81,6 +82,9 @@ async function pageHtml(): Promise<string> {
 
 export type SuspendedPageOutcome = "applied" | "unchanged" | "skipped";
 
+// The proxy was read and still owes a change: a retry is due whatever else is known.
+class ChangeRefused extends Error {}
+
 /** Puts on the server's proxy the neutral page for exactly the suspended teams' domains it serves, or takes it off. */
 export async function syncSuspendedPage(
   serverId: string,
@@ -100,7 +104,7 @@ export async function syncSuspendedPage(
     if (isDeepStrictEqual(parse(next), parse(yaml))) return "unchanged";
     const res = await applyTraefikConfig(serverId, { composeYaml: next });
     if (!res.ok)
-      throw new Error(
+      throw new ChangeRefused(
         res.error || `The proxy on ${server.name} did not take the change`,
       );
     return "applied";
@@ -113,18 +117,19 @@ export async function syncSuspendedPagesEverywhere(): Promise<void> {
   for (const s of await listAllServers()) {
     if (s.importOnly) continue;
     if (serverAnswers(s.id) === false) retryLater(s.id);
-    else await syncOrRetry(s.id);
+    else await syncOrRetry(s.id, true);
   }
 }
 
+type Retry = { delay: number; timer: ReturnType<typeof setTimeout> | null };
 const SYNC = Symbol.for("deplo.suspended-page.sync");
 type SyncState = {
   running: Promise<void> | null;
   again: boolean;
   seen: string | null;
   off: (() => void) | null;
-  pending: Set<string>;
-  retry: ReturnType<typeof setTimeout> | null;
+  retries: Map<string, Retry>;
+  unsupported: Set<string>;
 };
 const g = globalThis as unknown as { [SYNC]?: SyncState };
 const state = (): SyncState =>
@@ -133,39 +138,94 @@ const state = (): SyncState =>
     again: false,
     seen: null,
     off: null,
-    pending: new Set(),
-    retry: null,
+    retries: new Map(),
+    unsupported: new Set(),
   });
 
 const RETRY_MS = 30_000;
+const RETRY_MAX_MS = 10 * 60_000;
 
-function syncOrRetry(serverId: string): Promise<void> {
-  return syncSuspendedPage(serverId).then(
-    () => {},
-    (e) => {
+function forget(serverId: string): void {
+  const r = state().retries.get(serverId);
+  if (r?.timer) clearTimeout(r.timer);
+  state().retries.delete(serverId);
+}
+
+/**
+ * `mayOwe`: the server may carry a page that must change, as after a suspension or a reactivation. A link-up
+ * owes nothing unless its server has suspended domains, a retry already pending, or a proxy that refused.
+ */
+async function syncOrRetry(serverId: string, mayOwe: boolean): Promise<void> {
+  const s = state();
+  try {
+    await syncSuspendedPage(serverId);
+    forget(serverId);
+  } catch (e) {
+    // An agent without host operations never takes the page: said once, tried again at its next link-up.
+    if (e instanceof AgentHostOpsUnsupportedError) {
+      forget(serverId);
+      if (s.unsupported.has(serverId)) return;
+      s.unsupported.add(serverId);
       console.warn(`[suspended-page] ${serverId}: ${messageOf(e)}`);
-      retryLater(serverId);
-    },
+      return;
+    }
+    const owes =
+      mayOwe ||
+      s.retries.has(serverId) ||
+      e instanceof ChangeRefused ||
+      (await suspendedHosts(serverId).catch(() => [])).length > 0;
+    if (!owes) return;
+    console.warn(`[suspended-page] ${serverId}: ${messageOf(e)}`);
+    retryLater(serverId);
+  }
+}
+
+// 30 s doubling to 10 min: a server that stays away costs a few connects an hour, and its link-up starts over.
+function retryLater(serverId: string): void {
+  const s = state();
+  const r = s.retries.get(serverId) ?? { delay: 0, timer: null };
+  s.retries.set(serverId, r);
+  if (r.timer) return;
+  r.delay = r.delay ? Math.min(r.delay * 2, RETRY_MAX_MS) : RETRY_MS;
+  r.timer = setTimeout(() => {
+    r.timer = null;
+    void syncOrRetry(serverId, true);
+  }, r.delay);
+  r.timer.unref?.();
+}
+
+/** Every scheduled retry, now rather than at its time; the backoff carries on from where it was. */
+export async function retryPendingSuspendedPages(): Promise<void> {
+  const due = [...state().retries].filter(([, r]) => r.timer);
+  for (const [, r] of due) {
+    clearTimeout(r.timer!);
+    r.timer = null;
+  }
+  await Promise.all(due.map(([id]) => syncOrRetry(id, true)));
+}
+
+/** A server's link came up: its backoff starts over, and a server that owes nothing gets no retry. */
+export async function syncAfterLinkUp(serverId: string): Promise<void> {
+  const r = state().retries.get(serverId);
+  if (r) {
+    if (r.timer) clearTimeout(r.timer);
+    r.timer = null;
+    r.delay = 0;
+  }
+  await syncOrRetry(serverId, false);
+}
+
+export function __suspendedPageRetriesForTest(): Record<string, number> {
+  return Object.fromEntries(
+    [...state().retries]
+      .filter(([, r]) => r.timer)
+      .map(([id, r]) => [id, r.delay]),
   );
 }
 
-// A link-up would also do, but a server whose link stays up while its proxy refused would wait for nothing.
-function retryLater(serverId: string): void {
-  const s = state();
-  s.pending.add(serverId);
-  if (s.retry) return;
-  s.retry = setTimeout(() => void retryPendingSuspendedPages(), RETRY_MS);
-  s.retry.unref?.();
-}
-
-/** The servers a sync could not reach or change, tried again; the timer calls it, tests too. */
-export async function retryPendingSuspendedPages(): Promise<void> {
-  const s = state();
-  if (s.retry) clearTimeout(s.retry);
-  s.retry = null;
-  const ids = [...s.pending];
-  s.pending.clear();
-  await Promise.all(ids.map(syncOrRetry));
+export function __resetSuspendedPageForTest(): void {
+  for (const id of [...state().retries.keys()]) forget(id);
+  state().unsupported.clear();
 }
 
 const REACTIVATION_WAIT_MS = 20_000;
@@ -181,7 +241,7 @@ export async function clearSuspendedPageFor(
     .where(eq(appsTable.teamId, teamId));
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
-    Promise.all(servers.map((r) => syncOrRetry(r.id))),
+    Promise.all(servers.map((r) => syncOrRetry(r.id, true))),
     new Promise<void>((done) => {
       timer = setTimeout(done, ms);
       timer.unref?.();
@@ -237,7 +297,7 @@ export function startSuspendedPageSync(): void {
   timer.unref?.();
   const unlink = onAgentLink((e) => {
     if (e.type !== "up") return;
-    void syncOrRetry(e.serverId);
+    void syncAfterLinkUp(e.serverId);
   });
   s.off = () => {
     clearInterval(timer);

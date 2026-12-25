@@ -1,4 +1,4 @@
-import { test, before, after, beforeEach } from "node:test";
+import { test, before, after, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
@@ -40,8 +40,11 @@ import {
 import { TRAEFIK_STACK } from "../certificate-test-fixtures";
 import { reactivateTeam, suspendTeam } from "./suspension";
 import {
+  __resetSuspendedPageForTest,
+  __suspendedPageRetriesForTest,
   clearSuspendedPageFor,
   retryPendingSuspendedPages,
+  syncAfterLinkUp,
   syncSuspendedPage,
   syncSuspendedPagesSoon,
 } from "./suspended-page";
@@ -55,6 +58,8 @@ let hosts: Map<string, { yaml: string; applied: number }>;
 let refused: Set<string>;
 let hang: Map<string, Promise<void>>;
 let events: string[];
+let noHostOps: Set<string>;
+let broken: Set<string>;
 
 type Service = { image?: string; labels?: string[]; command?: string[] };
 const stack = (serverId: string) =>
@@ -92,6 +97,9 @@ beforeEach(async () => {
   refused = new Set();
   hang = new Map();
   events = [];
+  noHostOps = new Set();
+  broken = new Set();
+  __resetSuspendedPageForTest();
   for (const id of ["srv_1", "srv_2", "srv_panel"]) {
     await seedServer(db, id);
     hosts.set(id, { yaml: TRAEFIK_STACK, applied: 0 });
@@ -106,9 +114,12 @@ beforeEach(async () => {
   __setAgentConnectorForTest(async (serverId) => {
     const host = hosts.get(serverId)!;
     return {
-      hello: async () => ({ capabilities: ["hostops"] }),
+      hello: async () => ({
+        capabilities: noHostOps.has(serverId) ? [] : ["hostops"],
+      }),
       hostInfo: async () => {
         await hang.get(serverId);
+        if (broken.has(serverId)) throw new Error("the agent went away");
         return { traefikComposeYaml: host.yaml };
       },
       traefikConfig: async (req: { composeYaml: string }) => {
@@ -326,4 +337,55 @@ test("a server that does not answer holds reactivation back for a bounded time o
   for (let i = 0; i < 100 && page("srv_2"); i++)
     await new Promise((done) => setTimeout(done, 20));
   assert.equal(page("srv_2"), undefined);
+});
+
+test("an agent without host operations is said once and never retried", async () => {
+  const warn = mock.method(console, "warn", () => {});
+  try {
+    noHostOps.add("srv_2");
+    await staff(() => suspendTeam(TEAM_A));
+    await syncSuspendedPagesSoon();
+    await syncSuspendedPagesSoon();
+    assert.ok(page("srv_1"));
+    assert.deepEqual(__suspendedPageRetriesForTest(), {});
+    const said = warn.mock.calls.filter((c) =>
+      String(c.arguments[0]).includes("srv_2"),
+    );
+    assert.equal(said.length, 1);
+  } finally {
+    warn.mock.restore();
+  }
+});
+
+test("a refusing proxy is retried from 30 s, doubling to 10 min, and its link-up starts over", async () => {
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  refused.add("srv_1");
+  await staff(() => reactivateTeam(TEAM_A));
+  const delays = [__suspendedPageRetriesForTest().srv_1];
+  for (let i = 0; i < 6; i++) {
+    await retryPendingSuspendedPages();
+    delays.push(__suspendedPageRetriesForTest().srv_1);
+  }
+  assert.deepEqual(
+    delays.map((ms) => ms / 1000),
+    [30, 60, 120, 240, 480, 600, 600],
+  );
+
+  await syncAfterLinkUp("srv_1");
+  assert.equal(__suspendedPageRetriesForTest().srv_1, 30_000);
+  refused.delete("srv_1");
+  await retryPendingSuspendedPages();
+  assert.deepEqual(__suspendedPageRetriesForTest(), {});
+  assert.equal(page("srv_1"), undefined);
+});
+
+test("with nothing suspended, a link-up that fails or finds no page schedules nothing", async () => {
+  broken.add("srv_1");
+  noHostOps.add("srv_2");
+  await syncAfterLinkUp("srv_1");
+  await syncAfterLinkUp("srv_2");
+  await syncAfterLinkUp("srv_panel");
+  assert.deepEqual(__suspendedPageRetriesForTest(), {});
+  assert.equal(hosts.get("srv_panel")!.applied, 0);
 });
