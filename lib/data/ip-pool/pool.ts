@@ -9,6 +9,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  ne,
 } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
@@ -22,12 +23,14 @@ import { parseHostAddress } from "../../host-address";
 import { isLoopbackIp } from "../../deploy/domains";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
+import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
 import {
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
+import { recordActivity } from "../activity";
 import { teamSmtpOpen } from "../hosting/smtp";
 import { getServerById } from "../servers/roster";
 import { serverAddresses } from "../servers/addresses";
@@ -54,6 +57,13 @@ export async function serverAddressPool(
   serverId: string,
 ): Promise<PoolAddressDTO[]> {
   await requireInstanceAdmin();
+  return readAddressPool(serverId);
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. */
+export async function readAddressPool(
+  serverId: string,
+): Promise<PoolAddressDTO[]> {
   const server = await getServerById(serverId);
   if (!server) throw userError("apps.server.notFound");
   const [rows, live, held, names] = await Promise.all([
@@ -124,6 +134,33 @@ export async function setPoolAddress(
   kind: PoolKind | null,
 ): Promise<void> {
   await requireInstanceAdmin();
+  await storePoolAddress(serverId, rawAddress, kind);
+}
+
+/** Ungated, for the hosting engine: the caller holds its own gate. One Activity per change. */
+export async function writePoolAddress(
+  serverId: string,
+  rawAddress: string,
+  kind: PoolKind | null,
+  opts: { actor: string },
+): Promise<void> {
+  const changed = await storePoolAddress(serverId, rawAddress, kind);
+  if (!changed) return;
+  await recordActivity(
+    "instance",
+    kind
+      ? activityText("instance.ipPoolSet", { ...changed, kind })
+      : activityText("instance.ipPoolRemoved", changed),
+    opts.actor,
+  );
+}
+
+// The address and its server's name, or null when the pool already said so.
+async function storePoolAddress(
+  serverId: string,
+  rawAddress: string,
+  kind: PoolKind | null,
+): Promise<{ address: string; server: string } | null> {
   if (kind && !POOL_KINDS.includes(kind))
     throw userError("servers.ipPool.kindInvalid");
   const address = cleanPoolAddress(rawAddress);
@@ -135,24 +172,29 @@ export async function setPoolAddress(
   )
     throw userError("servers.ipPool.held", { address });
   const db = getDb();
+  const change = { address, server: server.name };
   if (!kind) {
-    await db
+    const gone = await db
       .delete(serverIpAddresses)
       .where(
         and(
           eq(serverIpAddresses.serverId, serverId),
           eq(serverIpAddresses.address, address),
         ),
-      );
-    return;
+      )
+      .returning({ address: serverIpAddresses.address });
+    return gone.length ? change : null;
   }
-  await db
+  const set = await db
     .insert(serverIpAddresses)
     .values({ serverId, address, kind, createdAt: nowIso() })
     .onConflictDoUpdate({
       target: [serverIpAddresses.serverId, serverIpAddresses.address],
       set: { kind },
-    });
+      setWhere: ne(serverIpAddresses.kind, kind),
+    })
+    .returning({ address: serverIpAddresses.address });
+  return set.length ? change : null;
 }
 
 /** Binds only on a server that can also send the team's traffic out from it, at assign and at every deploy. */
@@ -202,6 +244,14 @@ export async function ipAssignmentHistory(filter: {
   address?: string | null;
 }): Promise<IpAssignmentDTO[]> {
   await requireInstanceAdmin();
+  return readIpHistory(filter);
+}
+
+/** Ungated, for the hosting engine too: the caller holds its own gate. */
+export async function readIpHistory(filter: {
+  serverId?: string | null;
+  address?: string | null;
+}): Promise<IpAssignmentDTO[]> {
   const where = [];
   if (filter.serverId) where.push(eq(ipAssignments.serverId, filter.serverId));
   if (filter.address)

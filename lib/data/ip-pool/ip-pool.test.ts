@@ -43,10 +43,13 @@ import {
 } from "../servers/addresses";
 import {
   ipAssignmentHistory,
+  readAddressPool,
+  readIpHistory,
   serverAddressPool,
   setPoolAddress,
   sweepIpAssignments,
   teamNetwork,
+  writePoolAddress,
 } from "./pool";
 import { assignAddress, releaseAddress } from "./assign";
 import { fakeAddressBook } from "./address-book-test-helpers";
@@ -417,6 +420,48 @@ describe("the IP pool (DEP-282)", () => {
       "deplo-preview-web-pr-1",
     ]);
     assert.deepEqual(await teamNetworksOn(TEAM_A, "srv_3"), [TEAM_NET]);
+  });
+
+  test("the ungated twins read and write the pool with nobody signed in", async () => {
+    const by = { actor: "Anna via hosting" };
+    await writePoolAddress(SERVER_1, DEDICATED, "dedicated", by);
+    await writePoolAddress(SERVER_1, DEDICATED, "dedicated", by);
+    assert.deepEqual(
+      await readAddressPool(SERVER_1),
+      await staff(() => serverAddressPool(SERVER_1)),
+    );
+    await giveTeamA();
+    await assert.rejects(
+      writePoolAddress(SERVER_1, DEDICATED, null, by),
+      refusal("servers.ipPool.held"),
+    );
+    const filter = { serverId: SERVER_1, address: DEDICATED };
+    const history = await readIpHistory(filter);
+    assert.deepEqual(
+      history.map((h) => [h.address, h.teamId]),
+      [[DEDICATED, TEAM_A]],
+    );
+    assert.deepEqual(history, await staff(() => ipAssignmentHistory(filter)));
+    await writePoolAddress(SERVER_1, SECOND, "shared", by);
+    await writePoolAddress(SERVER_1, SECOND, null, by);
+    await writePoolAddress(SERVER_1, SECOND, null, by);
+    const log = (await db.select().from(activities)).filter((a) =>
+      a.messageKey?.startsWith("instance.ipPool"),
+    );
+    assert.deepEqual(
+      log.map((a) => [a.messageKey, a.teamId, a.actor]),
+      [
+        ["instance.ipPoolSet", null, by.actor],
+        ["instance.ipPoolSet", null, by.actor],
+        ["instance.ipPoolRemoved", null, by.actor],
+      ],
+      "one entry per change, none for a repeat",
+    );
+  });
+
+  test("a person's change to the pool writes no Activity, as before", async () => {
+    await staff(() => setPoolAddress(SERVER_1, SECOND, "shared"));
+    assert.deepEqual(await db.select().from(activities), []);
   });
 
   test("assignment history keeps 24 months", async () => {
