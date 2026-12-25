@@ -1,4 +1,3 @@
-import type { ErrorCode } from "@deplocloud/sdk/ui";
 import { testCallback } from "../callbacks";
 import { randomId, randomSecret, sha256 } from "../shared/crypto";
 import { attempt, call } from "../shared/host";
@@ -121,64 +120,34 @@ async function dropUnusedOrigins(): Promise<void> {
       await attempt("destinations.approve", { op: "remove", origin });
 }
 
-// Never a real address: Deplo says only by approving one whether who clicked is an instance admin.
-const NOWHERE = "https://admin-check.invalid";
-
 /** Lets notices go to `origin`, as a public address or as a private one. */
 async function approve(
   origin: string,
   allowPrivate: boolean,
 ): Promise<Result<null>> {
-  const ask = (at: string, asPrivate: boolean) =>
-    attempt("destinations.approve", {
-      op: "approve",
-      origin: at,
-      allowPrivate: asPrivate,
-    });
-  const remove = (at: string) =>
-    attempt("destinations.approve", { op: "remove", origin: at });
-  const said = (code: ErrorCode, asPrivate: boolean) => {
-    if (code === "FORBIDDEN" && asPrivate)
-      return refuse(
-        "admin_only",
-        "provider",
-        "Only an instance admin may confirm or change a private address.",
-        { field: "allowPrivate" },
-      );
-    if (code === "BAD_INPUT" || code === "FORBIDDEN")
-      return wrong(
-        "callbackUrl",
-        `${origin} is not a public address that can receive notices.`,
-      );
-    return refuse(
-      "unavailable",
-      "deplo",
-      "The address for notices could not be approved. Save again.",
-    );
-  };
-
-  const before = (await call("destinations.approve", { op: "list" })).find(
-    (d) => d.origin === origin,
-  );
-  if (!before || before.private === allowPrivate) {
-    const { code } = await ask(origin, allowPrivate);
-    return code ? said(code, allowPrivate) : ok(null);
-  }
-  // An approval never changes: it goes and comes back. Who could not put a private one back must not start.
-  const admin = await ask(NOWHERE, true);
-  await remove(NOWHERE);
-  if (admin.code) return said(admin.code, true);
-  const gone = await remove(origin);
-  const { code } = gone.code ? gone : await ask(origin, allowPrivate);
+  const { code } = await attempt("destinations.approve", {
+    op: "approve",
+    origin,
+    allowPrivate,
+  });
   if (!code) return ok(null);
-  const back = await ask(origin, before.private);
-  return back.code
-    ? refuse(
-        "callback_not_approved",
-        "deplo",
-        `${origin} is not approved any more. Save the integration again.`,
-      )
-    : said(code, allowPrivate);
+  if (code === "FORBIDDEN" && allowPrivate)
+    return refuse(
+      "admin_only",
+      "provider",
+      "Only an instance admin may confirm a private address.",
+      { field: "allowPrivate" },
+    );
+  if (code === "BAD_INPUT" || code === "FORBIDDEN")
+    return wrong(
+      "callbackUrl",
+      `${origin} is not a public address that can receive notices.`,
+    );
+  return refuse(
+    "unavailable",
+    "deplo",
+    "The address for notices could not be approved. Save again.",
+  );
 }
 
 const list: Fn<Record<string, never>, IntegrationList> = async () => {

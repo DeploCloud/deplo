@@ -118,6 +118,10 @@ export class Deplo {
     string,
     InstanceOutputs["destinations.approve"][number]
   >();
+  /** Whether who clicks is an instance admin, whom only a private destination asks for. */
+  instanceAdmin = false;
+  /** The origins whose address is on a private network. */
+  readonly privateOrigins = new Set<string>();
   /** Who Deplo itself sent an activation link to. */
   readonly activationEmails: string[] = [];
   /** What usage.read says of a team or of an App, by its id; none, or a null, is not measured. */
@@ -650,12 +654,20 @@ export class Deplo {
       return null;
     },
     "destinations.approve": (i) => {
-      if (i.op === "approve")
-        this.destinations.set(i.origin, {
-          origin: i.origin,
-          private: i.allowPrivate ?? false,
-          approvedAt: now(),
-        });
+      if (i.op === "approve") {
+        const asPrivate = i.allowPrivate ?? false;
+        if (this.destinations.get(i.origin)?.private !== asPrivate) {
+          if (asPrivate && !this.instanceAdmin)
+            throw new DeploError("FORBIDDEN", "Only an instance admin.");
+          if (!asPrivate && this.privateOrigins.has(i.origin))
+            throw new DeploError("BAD_INPUT", "The address is private.");
+          this.destinations.set(i.origin, {
+            origin: i.origin,
+            private: asPrivate,
+            approvedAt: now(),
+          });
+        }
+      }
       if (i.op === "remove") this.destinations.delete(i.origin);
       return [...this.destinations.values()];
     },
