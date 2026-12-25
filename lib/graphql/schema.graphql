@@ -6379,6 +6379,15 @@ type Mutation {
   writeAppFile(content: String!, id: ID!, path: String!): String
 }
 
+"""
+own: it was this team's alone. shared: nobody's alone. other: it was given to another team or App.
+"""
+enum NetworkLogAddress {
+  other
+  own
+  shared
+}
+
 type NetworkLogDaysChange {
   access: Int
   connections: Int
@@ -6390,44 +6399,86 @@ type NetworkLogDaysChange {
 }
 
 type NetworkLogMatch {
+  """
+  Whose the address was at that time. Null for visits, whose log does not say which address they reached.
+  """
+  address: NetworkLogAddress
+
+  """Also of an App deleted since."""
   appId: ID
 
-  """The App's or the database's name."""
+  """The App's or the database's name. Null: it was not recognised."""
   name: String
+
+  """
+  The team the App or the database belongs to today, when it is another one.
+  """
+  nowTeamId: ID
+  nowTeamName: String
+
+  """The log does not prove the team: it is only the owner today."""
+  ownerToday: Boolean
   rows: [NetworkLogRow!]
 
-  """
-  Since when the team held the address; null when it was not the team's own.
-  """
+  """Since when the address was the team's own; null when it was not."""
   since: String
 
-  """Null: no team is known for these rows."""
+  """The team at the time of the rows. Null: none is known for them."""
   teamId: ID
   teamName: String
+
+  """Null: the team was deleted."""
+  teamSlug: String
+
+  """Until when; null while it still is."""
+  until: String
 }
 
 """
-offline: it did not answer. outdated: its server agent does not keep this log. removed: it is not in this instance anymore.
+offline: it did not answer. stopped: it stopped answering midway, so its rows are only some. outdated: its server agent does not keep this log. removed: it is not in this instance anymore.
 """
 enum NetworkLogNotReadReason {
   offline
   outdated
   removed
+  stopped
 }
 
 type NetworkLogResult {
-  """Their logs do not go back to the start of the window."""
+  """
+  The address joined their pool after the window: it may have been elsewhere then.
+  """
+  addedLater: [NetworkLogServer!]
+
+  """Their logs do not cover the whole window."""
   incomplete: [NetworkLogServer!]
+
+  """
+  Their server agent could not keep every row since it started, maybe not in this window.
+  """
+  lost: [NetworkLogServer!]
+
+  """Who had the address at the time asked comes first."""
   matches: [NetworkLogMatch!]
 
-  """How many servers held the address in the window."""
+  """How many servers had the address in the window, or have it today."""
   searched: Int
 
   """
-  There is more than the first 1000 rows, or more log than one search reads.
+  Their log reached its ceiling and dropped days the settings still keep.
+  """
+  trimmed: [NetworkLogServer!]
+
+  """
+  There is more than the 1000 rows nearest to the time asked, or than one search reads in a minute.
   """
   truncated: Boolean
   unreachable: [NetworkLogUnreachable!]
+
+  """
+  They do not have the address on themselves, so their log cannot be searched by it.
+  """
+  unseen: [NetworkLogServer!]
 }
 
 """
@@ -6436,6 +6487,9 @@ A connection an App opened, or a visit to one: the fields of the other kind are 
 type NetworkLogRow {
   at: String
   bytes: Float
+
+  """Empty: it was gone before its name could be read."""
+  container: String
   destinationIp: String
   destinationPort: Int
   durationMs: Float
@@ -6444,10 +6498,16 @@ type NetworkLogRow {
   egressIp: String
   host: String
   method: String
+  network: String
 
-  """Without the query string."""
+  """
+  Without the query string; on the panel's own addresses a token reads as `…`.
+  """
   path: String
   protocol: String
+
+  """The proxy's route that answered."""
+  router: String
   serverName: String
   sourceIp: String
   sourcePort: Int
@@ -7426,11 +7486,14 @@ type Query {
   ): SearchResults
 
   """
-  Experimental: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port, the outgoing connections. Recorded in Activity.
+  Experimental: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port or a destination, the outgoing connections. Recorded in Activity.
   """
   searchNetworkLogs(
     """ISO 8601."""
     at: String!
+
+    """The address connected to."""
+    destination: String
 
     """The domain visited."""
     host: String

@@ -24,7 +24,7 @@
     "ipPoolRemoved": "{address} em {server} definido como não usado",
     "sharedUserIdsAccepted": "{server} aceito sem usuários de contêineres separados",
     "sharedUserIdsRefused": "{server} não é mais aceito sem usuários de contêineres separados",
-    "networkLogSearch": "Busca por {what} nos logs de rede, de {from} a {to}",
+    "networkLogSearch": "Busca por {what}{visitor, select, yes { · um visitante} other {}} nos logs de rede, de {from} a {to}",
     "userCreated": "Conta criada para {name}",
     "activationLink": "Link de ativação criado para {name}",
     "activationEmail": "Link de ativação enviado por e-mail para {name}",

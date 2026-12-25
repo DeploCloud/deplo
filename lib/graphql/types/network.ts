@@ -189,18 +189,34 @@ const NetworkLogRowRef = builder
       }),
       destinationIp: t.exposeString("destinationIp", { nullable: true }),
       destinationPort: t.exposeInt("destinationPort", { nullable: true }),
+      container: t.exposeString("container", {
+        nullable: true,
+        description: "Empty: it was gone before its name could be read.",
+      }),
+      network: t.exposeString("network", { nullable: true }),
       visitorIp: t.exposeString("visitorIp", { nullable: true }),
       method: t.exposeString("method", { nullable: true }),
       host: t.exposeString("host", { nullable: true }),
       path: t.exposeString("path", {
         nullable: true,
-        description: "Without the query string.",
+        description:
+          "Without the query string; on the panel's own addresses a token reads as `…`.",
       }),
       status: t.exposeInt("status", { nullable: true }),
       bytes: t.exposeFloat("bytes", { nullable: true }),
       durationMs: t.exposeFloat("durationMs", { nullable: true }),
+      router: t.exposeString("router", {
+        nullable: true,
+        description: "The proxy's route that answered.",
+      }),
     }),
   });
+
+const NetworkLogAddressEnum = builder.enumType("NetworkLogAddress", {
+  description:
+    "own: it was this team's alone. shared: nobody's alone. other: it was given to another team or App.",
+  values: ["own", "shared", "other"] as const,
+});
 
 const NetworkLogMatchRef = builder
   .objectRef<NetworkLogMatch>("NetworkLogMatch")
@@ -208,18 +224,48 @@ const NetworkLogMatchRef = builder
     fields: (t) => ({
       teamId: t.exposeID("teamId", {
         nullable: true,
-        description: "Null: no team is known for these rows.",
+        description:
+          "The team at the time of the rows. Null: none is known for them.",
       }),
       teamName: t.exposeString("teamName", { nullable: true }),
-      appId: t.exposeID("appId", { nullable: true }),
+      teamSlug: t.exposeString("teamSlug", {
+        nullable: true,
+        description: "Null: the team was deleted.",
+      }),
+      nowTeamId: t.exposeID("nowTeamId", {
+        nullable: true,
+        description:
+          "The team the App or the database belongs to today, when it is another one.",
+      }),
+      nowTeamName: t.exposeString("nowTeamName", { nullable: true }),
+      appId: t.exposeID("appId", {
+        nullable: true,
+        description: "Also of an App deleted since.",
+      }),
       name: t.exposeString("name", {
         nullable: true,
-        description: "The App's or the database's name.",
+        description:
+          "The App's or the database's name. Null: it was not recognised.",
+      }),
+      ownerToday: t.exposeBoolean("ownerToday", {
+        description:
+          "The log does not prove the team: it is only the owner today.",
+      }),
+      address: t.field({
+        type: NetworkLogAddressEnum,
+        nullable: true,
+        description:
+          "Whose the address was at that time. Null for visits, whose log does not say which address they reached.",
+        resolve: (m) => m.address,
       }),
       since: t.exposeString("since", {
         nullable: true,
         description:
-          "Since when the team held the address; null when it was not the team's own.",
+          "Since when the address was the team's own; null when it was not.",
+      }),
+      until: t.exposeString("until", {
+        nullable: true,
+        description: "Until when; null while it still is.",
       }),
       rows: t.field({ type: [NetworkLogRowRef], resolve: (m) => m.rows }),
     }),
@@ -227,8 +273,8 @@ const NetworkLogMatchRef = builder
 
 const NotReadReasonEnum = builder.enumType("NetworkLogNotReadReason", {
   description:
-    "offline: it did not answer. outdated: its server agent does not keep this log. removed: it is not in this instance anymore.",
-  values: ["offline", "outdated", "removed"] as const,
+    "offline: it did not answer. stopped: it stopped answering midway, so its rows are only some. outdated: its server agent does not keep this log. removed: it is not in this instance anymore.",
+  values: ["offline", "stopped", "outdated", "removed"] as const,
 });
 
 const NetworkLogServerRef = builder
@@ -256,10 +302,12 @@ const NetworkLogResultRef = builder
     fields: (t) => ({
       matches: t.field({
         type: [NetworkLogMatchRef],
+        description: "Who had the address at the time asked comes first.",
         resolve: (r) => r.matches,
       }),
       searched: t.exposeInt("searched", {
-        description: "How many servers held the address in the window.",
+        description:
+          "How many servers had the address in the window, or have it today.",
       }),
       unreachable: t.field({
         type: [NetworkLogUnreachableRef],
@@ -267,12 +315,36 @@ const NetworkLogResultRef = builder
       }),
       incomplete: t.field({
         type: [NetworkLogServerRef],
-        description: "Their logs do not go back to the start of the window.",
+        description: "Their logs do not cover the whole window.",
         resolve: (r) => r.incomplete,
+      }),
+      lost: t.field({
+        type: [NetworkLogServerRef],
+        description:
+          "Their server agent could not keep every row since it started, maybe not in this window.",
+        resolve: (r) => r.lost,
+      }),
+      trimmed: t.field({
+        type: [NetworkLogServerRef],
+        description:
+          "Their log reached its ceiling and dropped days the settings still keep.",
+        resolve: (r) => r.trimmed,
+      }),
+      unseen: t.field({
+        type: [NetworkLogServerRef],
+        description:
+          "They do not have the address on themselves, so their log cannot be searched by it.",
+        resolve: (r) => r.unseen,
+      }),
+      addedLater: t.field({
+        type: [NetworkLogServerRef],
+        description:
+          "The address joined their pool after the window: it may have been elsewhere then.",
+        resolve: (r) => r.addedLater,
       }),
       truncated: t.exposeBoolean("truncated", {
         description:
-          "There is more than the first 1000 rows, or more log than one search reads.",
+          "There is more than the 1000 rows nearest to the time asked, or than one search reads in a minute.",
       }),
     }),
   });
@@ -282,7 +354,7 @@ builder.queryFields((t) => ({
     type: NetworkLogResultRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port, the outgoing connections. Recorded in Activity.",
+      "Experimental: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port or a destination, the outgoing connections. Recorded in Activity.",
     args: {
       ip: t.arg.string({
         required: true,
@@ -294,6 +366,7 @@ builder.queryFields((t) => ({
         description: "Minutes before and after `at`, 1 to 1440.",
       }),
       port: t.arg.int({ description: "The port connected to." }),
+      destination: t.arg.string({ description: "The address connected to." }),
       host: t.arg.string({ description: "The domain visited." }),
       visitor: t.arg.string({ description: "The visitor's address." }),
     },

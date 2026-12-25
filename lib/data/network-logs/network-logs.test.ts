@@ -1,193 +1,47 @@
-import { test, before, after, beforeEach } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 
-import type { PGlite } from "@electric-sql/pglite";
-
-import type {
-  AccessRow,
-  ConnectionRow,
-  ReadServerLogRequest,
-} from "../../agent/gen/server_logs";
-import { runWithIdentity } from "../../auth/request-context";
-import { __setTestDb, __resetTestDb } from "../../db/client";
-import { activities } from "../../db/schema/control-plane/activity";
-import { domains } from "../../db/schema/control-plane/domains";
 import {
-  ipAssignments,
-  serverIpAddresses,
-} from "../../db/schema/control-plane/network";
-import { makeTestDb, type TestDb } from "../../db/test-harness";
-import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
-import type { AgentConnection } from "../../infra/agent-client/connection";
+  activities,
+  activityParams,
+} from "../../db/schema/control-plane/activity";
 import { AgentTooOldError } from "../../infra/agent-client/errors";
 import {
   ACCESS_LOG_CAPABILITY,
   EGRESS_LOG_CAPABILITY,
+  HOST_ADDRESSES_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
+import { runWithIdentity } from "../../auth/request-context";
+import { seedApp, seedServer, SERVER_1 } from "../app-graph-test-helpers";
+import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { listActivity } from "../activity";
 import {
-  seedApp,
-  seedServer,
-  SERVER_1,
-  TRUNCATE_PROJECT_GRAPH,
-} from "../app-graph-test-helpers";
-import {
-  seedIdentity,
-  TEAM_A,
-  TEAM_B,
-  TRUNCATE_IDENTITY,
-  USER_1,
-} from "../identity-test-helpers";
-import {
-  MAX_PAGES,
-  MAX_ROWS,
-  runNetworkLogSearch,
-  searchNetworkLogs,
-  type NetworkLogSearch,
-} from "./search";
+  assigned,
+  AT,
+  bench,
+  conn,
+  IP,
+  MEMBER_B,
+  MINUTE,
+  pooled,
+  search,
+  setProfile,
+  STAFF,
+  T,
+  setUpBench,
+  type Page,
+} from "./network-logs-test-helpers";
+import { MAX_PAGES, MAX_ROWS, runNetworkLogSearch, SEARCH_MS } from "./search";
+import type { ConnectionRow } from "../../agent/gen/server_logs";
 
-const STAFF = "user_staff";
-const PROFILE = Symbol.for("deplo.instance-profile");
-const IP = "203.0.113.20";
-const AT = "2026-12-20T10:00:00.000Z";
-const T = Date.parse(AT);
-const BOTH = [EGRESS_LOG_CAPABILITY, ACCESS_LOG_CAPABILITY];
+setUpBench();
 
-interface Page<R> {
-  rows?: R[];
-  nextCursor?: string;
-  gap?: boolean;
-  windowEnd?: boolean;
-}
-type Read<R> = (req: ReadServerLogRequest, server: string) => Page<R>;
-
-let db: TestDb;
-let pg: PGlite;
-let asked: { server: string; rpc: string; req: ReadServerLogRequest }[] = [];
-let connected: string[] = [];
-let caps: Record<string, string[]> = {};
-let down: Record<string, Error> = {};
-let connections: Read<ConnectionRow>;
-let access: Read<AccessRow>;
-
-before(async () => {
-  ({ db, pg } = await makeTestDb());
-  __setTestDb(db);
-  __setAgentConnectorForTest(async (server) => {
-    connected.push(server);
-    if (down[server]) throw down[server];
-    const answer =
-      (rpc: string, read: () => Read<unknown>) =>
-      async (req: ReadServerLogRequest) => {
-        asked.push({ server, rpc, req });
-        const page = read()(req, server);
-        return {
-          rows: [],
-          nextCursor: "",
-          gap: false,
-          windowEnd: true,
-          ...page,
-        };
-      };
-    return {
-      hello: async () => ({ capabilities: caps[server] ?? BOTH }),
-      readConnectionLog: answer("connections", () => connections),
-      readAccessLog: answer("access", () => access),
-      close() {},
-    } as unknown as AgentConnection;
-  });
-});
-after(async () => {
-  __setAgentConnectorForTest();
-  __resetTestDb();
-  await pg.close();
-});
-
-const setProfile = (profile: "standard" | "hosting") => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = profile;
-};
-
-beforeEach(async () => {
-  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table server_ip_addresses, ip_assignments, domains, instance_settings, activities restart identity cascade;
-    ${TRUNCATE_IDENTITY}`);
-  setProfile("hosting");
-  await seedIdentity(db, {
-    users: [
-      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
-      { id: STAFF, teamId: TEAM_B, role: "owner", isInstanceAdmin: true },
-    ],
-  });
-  await pg.exec(
-    `update users set two_factor_enabled = true where id = '${STAFF}'`,
-  );
-  await seedServer(db, SERVER_1, { provisioned: true });
-  await seedServer(db, "srv_2", { provisioned: true });
-  await seedApp(db, { id: "prj_web", slug: "web" });
-  asked = [];
-  connected = [];
-  caps = {};
-  down = {};
-  connections = () => ({});
-  access = () => ({});
-});
-
-const search = (over: Partial<NetworkLogSearch> = {}, userId = STAFF) =>
-  runWithIdentity({ userId, teamId: userId === STAFF ? TEAM_B : TEAM_A }, () =>
-    searchNetworkLogs({ ip: IP, at: AT, windowMinutes: 15, ...over }),
-  );
 const refusal = (key: string) => (e: unknown) =>
   (e as { key?: string }).key === key;
-const pooled = (
-  serverId = SERVER_1,
-  kind: "shared" | "dedicated" = "shared",
-  address = IP,
-) =>
-  db
-    .insert(serverIpAddresses)
-    .values({ serverId, address, kind, createdAt: AT });
-const assigned = (over: Partial<typeof ipAssignments.$inferInsert> = {}) =>
-  db.insert(ipAssignments).values({
-    id: `ipa_${Math.random()}`,
-    serverId: SERVER_1,
-    address: IP,
-    teamId: TEAM_A,
-    teamName: "Team A",
-    assignedBy: "staff",
-    assignedAt: "2026-12-01T00:00:00.000Z",
-    ...over,
-  });
-const conn = (over: Partial<ConnectionRow> = {}): ConnectionRow => ({
-  unixMs: T,
-  protocol: "tcp",
-  sourceIp: "172.18.0.2",
-  sourcePort: 40000,
-  destinationIp: "198.51.100.9",
-  destinationPort: 25,
-  egressIp: IP,
-  network: "",
-  container: "web-1",
-  appId: "prj_web",
-  slug: "web",
-  teamId: "",
-  ...over,
-});
-const visit = (over: Partial<AccessRow> = {}): AccessRow => ({
-  unixMs: T,
-  host: "shop.acme.com",
-  method: "GET",
-  path: "/",
-  status: 200,
-  clientIp: "198.51.100.7",
-  bytes: 10,
-  durationMs: 3,
-  router: "deplo-web@docker",
-  service: "deplo-web@docker",
-  ...over,
-});
 
 test("asks only servers that held the IP in the window", async () => {
   for (const id of ["srv_3", "srv_4", "srv_5"])
-    await seedServer(db, id, { provisioned: true });
+    await seedServer(bench.db, id, { provisioned: true });
   await pooled(SERVER_1);
   await pooled("srv_2", "shared", "203.0.113.99");
   // Moved away since, but after the window.
@@ -196,27 +50,27 @@ test("asks only servers that held the IP in the window", async () => {
   await assigned({ serverId: "srv_4", releasedAt: "2026-12-20T09:00:00Z" });
   await assigned({ serverId: "srv_5", assignedAt: "2026-12-20T10:30:00Z" });
   const res = await search();
-  assert.deepEqual(connected.sort(), [SERVER_1, "srv_3"].sort());
+  assert.deepEqual(bench.connected.sort(), [SERVER_1, "srv_3"].sort());
   assert.equal(res.searched, 2);
 });
 
 test("a search no server can answer says it asked none", async () => {
   assert.equal((await search()).searched, 0);
-  assert.deepEqual(connected, []);
+  assert.deepEqual(bench.connected, []);
 });
 
 test("a server offline is listed in unreachable, not an error", async () => {
   await pooled(SERVER_1);
   await pooled("srv_2");
   for (const id of ["srv_3", "srv_4"]) {
-    await seedServer(db, id, { provisioned: true });
+    await seedServer(bench.db, id, { provisioned: true });
     await pooled(id);
   }
   await assigned({ serverId: "srv_gone" });
-  down["srv_2"] = new Error("offline");
-  caps["srv_3"] = [ACCESS_LOG_CAPABILITY];
-  down["srv_4"] = new AgentTooOldError("0.5.0");
-  connections = () => ({ rows: [conn()] });
+  bench.down["srv_2"] = new Error("offline");
+  bench.caps["srv_3"] = [ACCESS_LOG_CAPABILITY];
+  bench.down["srv_4"] = new AgentTooOldError("0.5.0");
+  bench.connections = () => ({ rows: [conn()] });
   const res = await search();
   assert.deepEqual(
     Object.fromEntries(res.unreachable.map((u) => [u.serverId, u.reason])),
@@ -227,24 +81,24 @@ test("a server offline is listed in unreachable, not an error", async () => {
       srv_gone: "removed",
     },
   );
-  assert.equal(res.matches[0]!.rows.length, 1);
+  assert.equal(res.matches.find((m) => m.rows.length)!.rows.length, 1);
 });
 
 test("a server that stops answering midway keeps what it already said", async () => {
   await pooled();
-  connections = (req) => {
+  bench.connections = (req) => {
     if (req.cursor) throw new Error("deadline");
     return { rows: [conn()], nextCursor: "20261220:1", windowEnd: false };
   };
   const res = await search();
   assert.equal(res.matches[0]!.rows.length, 1);
-  assert.equal(res.unreachable[0]!.reason, "offline");
+  assert.equal(res.unreachable[0]!.reason, "stopped");
 });
 
 test("maps the IP and time to the team and App that held it", async () => {
   await pooled(SERVER_1, "dedicated");
   await assigned();
-  connections = () => ({ rows: [conn()] });
+  bench.connections = () => ({ rows: [conn()] });
   const [match, ...rest] = (await search()).matches;
   assert.deepEqual(rest, []);
   assert.equal(match!.teamId, TEAM_A);
@@ -263,13 +117,15 @@ test("maps the IP and time to the team and App that held it", async () => {
     egressIp: IP,
     destinationIp: "198.51.100.9",
     destinationPort: 25,
+    container: "web-1",
+    network: "",
   });
 });
 
 test("on a shared IP each row goes to its own team, with no since", async () => {
   await pooled();
-  await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
-  connections = () => ({
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  bench.connections = () => ({
     rows: [
       conn(),
       conn({ appId: "prj_b" }),
@@ -287,7 +143,7 @@ test("on a shared IP each row goes to its own team, with no since", async () => 
       [null, null, null, null],
       [TEAM_B, "prj_b", "prj_b", null],
       [TEAM_A, "prj_web", "prj_web", null],
-      [TEAM_B, null, "x", null],
+      [TEAM_B, "prj_x", "x", null],
     ],
   );
 });
@@ -304,7 +160,7 @@ test("the team that held the IP is named even with no row to show", async () => 
 test("every search writes an Activity row", async () => {
   await search({ port: 25 });
   await search({ host: "Shop.acme.com." });
-  const rows = await db.select().from(activities);
+  const rows = await bench.db.select().from(activities);
   assert.equal(rows.length, 2);
   for (const r of rows) {
     assert.equal(r.type, "instance");
@@ -317,15 +173,40 @@ test("every search writes an Activity row", async () => {
   assert.match(text, /2026-12-20 10:15/);
 });
 
+test("a visitor's address is never written in Activity", async () => {
+  await search({ visitor: "198.51.100.7", host: "a.acme.com" });
+  const [row] = await bench.db.select().from(activities);
+  assert.match(
+    row!.message,
+    /203\.0\.113\.20 · a\.acme\.com · a visitor, from/,
+  );
+  assert.doesNotMatch(row!.message, /198\.51/);
+  const params = await bench.db.select().from(activityParams);
+  assert.ok(params.every((p) => !p.value.includes("198.51")));
+});
+
+test("no team reads in its Activity that a search was made", async () => {
+  await search({ host: "suspect.com" });
+  const [row] = await bench.db.select().from(activities);
+  assert.equal(row!.teamId, null);
+  const read = (userId: string, teamId: string) =>
+    runWithIdentity({ userId, teamId }, () => listActivity());
+  const about = (list: { message: string }[]) =>
+    list.filter((a) => a.message.includes("suspect.com")).length;
+  // A member of the very team the admin searched from.
+  assert.equal(about(await read(MEMBER_B, TEAM_B)), 0);
+  assert.equal(about(await read(STAFF, TEAM_B)), 1);
+});
+
 test("the hosting engine searches with nobody on the request, and it is recorded", async () => {
   await pooled();
-  connections = () => ({ rows: [conn()] });
+  bench.connections = () => ({ rows: [conn()] });
   const res = await runNetworkLogSearch(
     { ip: IP, at: AT, windowMinutes: 15 },
-    { actor: "Hosting" },
+    { actor: "Hosting", teamId: TEAM_A },
   );
   assert.equal(res.matches[0]!.appId, "prj_web");
-  const [entry] = await db.select().from(activities);
+  const [entry] = await bench.db.select().from(activities);
   assert.equal(entry!.actor, "Hosting");
   assert.equal(entry!.teamId, null);
 });
@@ -337,55 +218,229 @@ test("pages until window_end, across empty pages", async () => {
     { rows: [], nextCursor: "20261220:2", windowEnd: false },
     { rows: [conn()], nextCursor: "20261220:3", windowEnd: true },
   ];
-  connections = () => pages[asked.length - 1]!;
-  const res = await search();
+  bench.connections = () => pages[bench.asked.length - 1]!;
+  const res = await search({ windowMinutes: 1 });
   assert.deepEqual(
-    asked.map((a) => a.req.cursor),
+    bench.asked.map((a) => a.req.cursor),
     ["", "20261220:1", "20261220:2"],
   );
   assert.equal(res.matches[0]!.rows.length, 2);
   assert.equal(res.truncated, false);
 });
 
+const many = (n: number, unixMs = T) =>
+  Array.from({ length: n }, () => conn({ unixMs }));
+
 test("stops at the row cap and says so, but not at exactly the cap", async () => {
   await pooled();
-  const many = (n: number) => Array.from({ length: n }, () => conn());
-  connections = (req) => ({ rows: many(req.limit), windowEnd: false });
-  const cut = await search();
+  bench.connections = () => ({ rows: many(MAX_ROWS + 1) });
+  const cut = await search({ windowMinutes: 1 });
   assert.equal(cut.truncated, true);
   assert.equal(cut.matches[0]!.rows.length, MAX_ROWS);
-  connections = () => ({ rows: many(MAX_ROWS), windowEnd: true });
-  const whole = await search();
+  bench.connections = () => ({ rows: many(MAX_ROWS) });
+  const whole = await search({ windowMinutes: 1 });
   assert.equal(whole.truncated, false);
   assert.equal(whole.matches[0]!.rows.length, MAX_ROWS);
 });
 
-test("two servers together stay under the cap, oldest rows first", async () => {
+test("two servers together stay under the cap, nearest rows first", async () => {
   await pooled(SERVER_1);
   await pooled("srv_2");
-  connections = (_req, server) => ({
-    rows: Array.from({ length: MAX_ROWS }, () =>
-      conn({ unixMs: server === SERVER_1 ? T + 1000 : T }),
-    ),
+  bench.connections = (_req, server) => ({
+    rows: many(MAX_ROWS, server === SERVER_1 ? T - 1000 : T),
   });
-  const res = await search();
+  const res = await search({ windowMinutes: 1 });
   assert.equal(res.truncated, true);
   const rows = res.matches.flatMap((m) => m.rows);
   assert.equal(rows.length, MAX_ROWS);
   assert.ok(rows.every((r) => r.serverName === "srv_2"));
 });
 
+// A server agent's log: a row each `step` ms, read forward in pages like the real one.
+const busyLog =
+  (step: number, page = 500) =>
+  (req: { cursor: string; sinceUnixMs: number; untilUnixMs: number }) => {
+    const start = req.cursor ? Number(req.cursor) : req.sinceUnixMs;
+    const rows: ConnectionRow[] = [];
+    let at = Math.ceil(start / step) * step;
+    for (; at <= req.untilUnixMs && rows.length < page; at += step)
+      rows.push(conn({ unixMs: at }));
+    return { rows, nextCursor: String(at), windowEnd: at > req.untilUnixMs };
+  };
+
+test("a cut search keeps the rows around the time asked, on both sides", async () => {
+  await pooled();
+  bench.connections = busyLog(100);
+  const res = await search({ windowMinutes: 5 });
+  assert.equal(res.truncated, true);
+  const times = res.matches[0]!.rows.map((r) => Date.parse(r.at));
+  assert.equal(times.length, MAX_ROWS);
+  assert.ok(times.includes(T));
+  assert.ok(times[0]! < T && times[0]! >= T - MINUTE);
+  assert.ok(times.at(-1)! > T && times.at(-1)! <= T + MINUTE);
+  assert.deepEqual(
+    times,
+    times.toSorted((a, b) => a - b),
+  );
+  // It stops once nothing nearer can come, instead of reading the whole window.
+  assert.ok(bench.asked.length <= 4, String(bench.asked.length));
+});
+
+test("a sparse log is read on both sides of the time, whole", async () => {
+  await pooled();
+  bench.connections = busyLog(MINUTE);
+  const res = await search({ windowMinutes: 60 });
+  assert.equal(res.truncated, false);
+  assert.equal(res.matches[0]!.rows.length, 121);
+});
+
+test("a destination is picked while reading, before the cap", async () => {
+  await pooled();
+  bench.connections = () => ({
+    rows: [
+      ...many(MAX_ROWS + 1),
+      conn({ destinationIp: "2001:db8::9", unixMs: T + 1000 }),
+    ],
+  });
+  const res = await search({
+    destination: "2001:DB8:0::9",
+    windowMinutes: 1,
+  });
+  assert.equal(res.truncated, false);
+  assert.deepEqual(
+    res.matches.flatMap((m) => m.rows.map((r) => r.destinationIp)),
+    ["2001:db8::9"],
+  );
+});
+
+test("an IPv4 address written as IPv6 is the same address", async () => {
+  await pooled();
+  await search({
+    ip: `::ffff:${IP}`,
+    visitor: "::ffff:198.51.100.7",
+    port: 25,
+  });
+  assert.deepEqual([...new Set(bench.asked.map((a) => a.req.matchIp))].sort(), [
+    "198.51.100.7",
+    IP,
+  ]);
+});
+
+test("rows a server agent could not keep are said, of either log", async () => {
+  await pooled(SERVER_1);
+  await pooled("srv_2");
+  bench.connections = (_req, server) => ({
+    lost: server === "srv_2" ? 5e6 : 0,
+  });
+  assert.deepEqual((await search()).lost, [
+    { serverId: "srv_2", serverName: "srv_2" },
+  ]);
+  bench.connections = () => ({});
+  bench.access = (_req, server) => ({ lost: server === SERVER_1 ? 1 : 0 });
+  assert.deepEqual((await search({ host: "a.acme.com" })).lost, [
+    { serverId: SERVER_1, serverName: SERVER_1 },
+  ]);
+  // A server agent from before the counter sends none.
+  bench.access = () => ({ lost: undefined });
+  assert.deepEqual((await search({ host: "a.acme.com" })).lost, []);
+});
+
+test("a log that lost days to its ceiling is said", async () => {
+  await pooled(SERVER_1);
+  await pooled("srv_2");
+  bench.connections = (_req, server) => ({ trimmed: server === "srv_2" });
+  assert.deepEqual(
+    (await search()).trimmed.map((s) => s.serverId),
+    ["srv_2"],
+  );
+});
+
+test("a server that does not see the IP on itself is said, when it can tell", async () => {
+  await pooled(SERVER_1);
+  await pooled("srv_2");
+  const caps = [EGRESS_LOG_CAPABILITY, HOST_ADDRESSES_CAPABILITY];
+  bench.caps = { [SERVER_1]: caps, srv_2: caps };
+  bench.addresses = { [SERVER_1]: ["198.51.100.1"], srv_2: [IP] };
+  assert.deepEqual(
+    (await search()).unseen.map((s) => s.serverId),
+    [SERVER_1],
+  );
+  bench.caps = {};
+  assert.deepEqual((await search()).unseen, []);
+});
+
+test("an IP that joined the pool after the time asked is said", async () => {
+  await pooled(SERVER_1, "shared", IP, "2026-12-22T00:00:00.000Z");
+  await pooled("srv_2", "dedicated", IP, "2026-12-22T00:00:00.000Z");
+  await assigned({ serverId: "srv_2" });
+  assert.deepEqual(
+    (await search()).addedLater.map((s) => s.serverId),
+    [SERVER_1],
+  );
+});
+
+test(
+  "a search ends after its time with what it has, even while a server is silent",
+  { timeout: 30_000 },
+  async () => {
+    await pooled(SERVER_1);
+    await pooled("srv_2");
+    let silent = () => {};
+    const asked = new Promise<void>((r) => (silent = r));
+    let answer: (p: Page<ConnectionRow>) => void = () => {};
+    bench.connections = (req, server) => {
+      if (server === "srv_2") return { rows: [conn()] };
+      if (!req.cursor)
+        return { rows: [conn()], nextCursor: "20261220:1", windowEnd: false };
+      silent();
+      return new Promise<Page<ConnectionRow>>((r) => (answer = r));
+    };
+    mock.timers.enable({ apis: ["setTimeout"] });
+    try {
+      const running = search({ windowMinutes: 1 });
+      await asked;
+      // The other server's rows are in by now.
+      for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+      mock.timers.tick(SEARCH_MS);
+      const res = await running;
+      assert.equal(res.truncated, true);
+      assert.equal(res.matches[0]!.rows.length, 2);
+      const before = bench.asked.length;
+      answer({ rows: [conn()], nextCursor: "20261220:2", windowEnd: false });
+      await new Promise((r) => setImmediate(r));
+      assert.equal(bench.asked.length, before);
+      assert.equal(res.matches[0]!.rows.length, 2);
+    } finally {
+      mock.timers.reset();
+    }
+  },
+);
+
+test("one search at a time reads a server", async () => {
+  await pooled();
+  let now = 0;
+  let most = 0;
+  bench.connections = async () => {
+    most = Math.max(most, ++now);
+    await new Promise((r) => setImmediate(r));
+    now--;
+    return {};
+  };
+  await Promise.all([search(), search(), search()]);
+  assert.equal(most, 1);
+});
+
 test("a log that never ends stops at the page cap and says so", async () => {
   await pooled();
-  connections = () => ({ nextCursor: "20261220:1", windowEnd: false });
+  bench.connections = () => ({ nextCursor: "20261220:1", windowEnd: false });
   assert.equal((await search()).truncated, true);
-  assert.equal(asked.length, MAX_PAGES);
+  assert.equal(bench.asked.length, MAX_PAGES);
 });
 
 test("a server answering gap is listed in incomplete", async () => {
   await pooled(SERVER_1);
   await pooled("srv_2");
-  connections = (req, server) =>
+  bench.connections = (req, server) =>
     server === "srv_2"
       ? {}
       : req.cursor
@@ -402,15 +457,16 @@ test("connections get match_ip, access logs get match_host", async () => {
   await pooled();
   const window = {
     cursor: "",
-    sinceUnixMs: T - 15 * 60_000,
-    untilUnixMs: T + 15 * 60_000,
-    limit: MAX_ROWS + 1,
+    sinceUnixMs: T - MINUTE,
+    untilUnixMs: T + MINUTE,
+    limit: 5000,
   };
-  await search({ port: 25, host: "shop.acme.com" });
-  await search({ visitor: "198.51.100.7" });
-  await search();
+  const windowMinutes = 1;
+  await search({ windowMinutes, port: 25, host: "shop.acme.com" });
+  await search({ windowMinutes, visitor: "198.51.100.7" });
+  await search({ windowMinutes });
   assert.deepEqual(
-    asked.map(({ rpc, req }) => ({ rpc, ...req })),
+    bench.asked.map(({ rpc, req }) => ({ rpc, ...req })),
     [
       {
         rpc: "connections",
@@ -444,46 +500,13 @@ test("connections get match_ip, access logs get match_host", async () => {
   );
 });
 
-test("a visit goes to the App its domain and path belong to", async () => {
-  await pooled();
-  await seedApp(db, { id: "prj_api", slug: "api" });
-  const domain = (id: string, appId: string, pathPrefix: string | null) => ({
-    id,
-    appId,
-    name: "shop.acme.com",
-    pathPrefix,
-    status: "valid",
-    isPrimary: true,
-    ssl: true,
-    createdAt: AT,
-  });
-  await db
-    .insert(domains)
-    .values([
-      domain("dom_1", "prj_web", null),
-      domain("dom_2", "prj_api", "/api"),
-    ]);
-  access = () => ({
-    rows: [
-      visit({ path: "/apis" }),
-      visit({ path: "/api/x", host: "SHOP.acme.com" }),
-      visit({ host: "gone.acme.com" }),
-    ],
-  });
-  const { matches } = await search({ host: "shop.acme.com" });
-  assert.deepEqual(
-    Object.fromEntries(matches.map((m) => [m.appId, m.rows[0]!.path])),
-    { prj_web: "/apis", prj_api: "/api/x", null: "/" },
-  );
-});
-
 test("only an instance admin of a hosting Deplo searches", async () => {
   await pooled();
   await assert.rejects(search({}, USER_1), refusal("access.instanceAdminOnly"));
   setProfile("standard");
   await assert.rejects(search(), refusal("servers.networkLogs.hostingOnly"));
-  assert.deepEqual(connected, []);
-  assert.deepEqual(await db.select().from(activities), []);
+  assert.deepEqual(bench.connected, []);
+  assert.deepEqual(await bench.db.select().from(activities), []);
 });
 
 test("a search that makes no sense is refused before any server is asked", async () => {
@@ -491,6 +514,7 @@ test("a search that makes no sense is refused before any server is asked", async
   for (const [over, key] of [
     [{ ip: "acme" }, "servers.ipPool.notAnAddress"],
     [{ visitor: "acme" }, "servers.ipPool.notAnAddress"],
+    [{ destination: "acme" }, "servers.ipPool.notAnAddress"],
     [{ host: "https://acme.com/x" }, "servers.networkLogs.host"],
     [{ at: "yesterday" }, "servers.networkLogs.time"],
     [{ windowMinutes: 0 }, "servers.networkLogs.window"],
@@ -498,5 +522,5 @@ test("a search that makes no sense is refused before any server is asked", async
     [{ port: 70000 }, "servers.networkLogs.port"],
   ] as const)
     await assert.rejects(search(over), refusal(key), JSON.stringify(over));
-  assert.deepEqual(connected, []);
+  assert.deepEqual(bench.connected, []);
 });

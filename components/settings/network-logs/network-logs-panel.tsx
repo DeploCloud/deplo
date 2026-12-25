@@ -27,7 +27,11 @@ import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
 import type { NetworkLogResult } from "@/lib/data/network-logs/search";
 import { gqlAction } from "@/lib/graphql-client";
 import { networkLogsCsv, type LogField } from "./csv";
-import { NetworkLogResults, useResultNotes } from "./network-log-results";
+import {
+  NetworkLogResults,
+  useResultNotes,
+  type Asked,
+} from "./network-log-results";
 
 export type LogKind = "connections" | "visits";
 
@@ -41,6 +45,8 @@ const FIELDS: Record<LogKind, LogField[]> = {
     "egressIp",
     "destinationIp",
     "destinationPort",
+    "container",
+    "network",
   ],
   visits: [
     "at",
@@ -52,15 +58,25 @@ const FIELDS: Record<LogKind, LogField[]> = {
     "status",
     "bytes",
     "durationMs",
+    "router",
   ],
 };
-const WINDOWS = [5, 15, 60, 360, 1440];
+const WINDOWS = [1, 5, 15, 60, 360, 1440];
 
 // datetime-local wants local wall time, without seconds or zone.
 const localInput = (d: Date) =>
   new Date(d.getTime() - d.getTimezoneOffset() * 60_000)
     .toISOString()
     .slice(0, 16);
+
+/** The reader's zone, with its offset at that time: an hour that comes twice in autumn is told apart. */
+function zoneAt(d: Date): string {
+  const format = new Intl.DateTimeFormat("en", { timeZoneName: "shortOffset" });
+  const offset = format
+    .formatToParts(d)
+    .find((p) => p.type === "timeZoneName")?.value;
+  return `${format.resolvedOptions().timeZone} (${offset})`;
+}
 
 export function NetworkLogsPanel({ days }: { days?: NetworkLogDays }) {
   const t = useTranslations("settings.networkLogs");
@@ -69,13 +85,14 @@ export function NetworkLogsPanel({ days }: { days?: NetworkLogDays }) {
   const [kind, setKind] = React.useState<LogKind>("connections");
   const [ip, setIp] = React.useState("");
   const [port, setPort] = React.useState("");
+  const [destination, setDestination] = React.useState("");
   const [host, setHost] = React.useState("");
   const [visitor, setVisitor] = React.useState("");
   const [picked, setPicked] = React.useState<string | null>(null);
   const [minutes, setMinutes] = React.useState("15");
   const [answer, setAnswer] = React.useState<{
     kind: LogKind;
-    ip: string;
+    asked: Asked;
     result: NetworkLogResult;
   } | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -84,11 +101,24 @@ export function NetworkLogsPanel({ days }: { days?: NetworkLogDays }) {
   const visits = kind === "visits";
   const needsMore = visits && !host.trim() && !visitor.trim();
   const shown = answer?.kind === kind ? answer : null;
-  const notes = useResultNotes(shown?.result ?? null);
+  const notes = useResultNotes(shown?.result ?? null, shown?.asked.ip ?? "");
+  const time = at ? new Date(at) : null;
 
   async function search(e: React.FormEvent) {
     e.preventDefault();
     setPending(true);
+    const when = new Date(at);
+    const span = Number(minutes) * 60_000;
+    const extra = visits
+      ? [host.trim(), visitor.trim()]
+      : [destination.trim(), port];
+    const asked: Asked = {
+      ip: ip.trim(),
+      what: [ip.trim(), ...extra].filter(Boolean).join(" · "),
+      from: new Date(when.getTime() - span).toISOString(),
+      to: new Date(when.getTime() + span).toISOString(),
+      zone: zoneAt(when),
+    };
     const res = await gqlAction<{ searchNetworkLogs: NetworkLogResult }>(
       /* GraphQL */ `
         query SearchNetworkLogs(
@@ -96,6 +126,7 @@ export function NetworkLogsPanel({ days }: { days?: NetworkLogDays }) {
           $at: String!
           $windowMinutes: Int!
           $port: Int
+          $destination: String
           $host: String
           $visitor: String
         ) {
@@ -104,48 +135,66 @@ export function NetworkLogsPanel({ days }: { days?: NetworkLogDays }) {
             at: $at
             windowMinutes: $windowMinutes
             port: $port
+            destination: $destination
             host: $host
             visitor: $visitor
           ) {
             searched
             truncated
             incomplete { serverId serverName }
+            lost { serverId serverName }
+            trimmed { serverId serverName }
+            unseen { serverId serverName }
+            addedLater { serverId serverName }
             unreachable { serverId serverName reason }
             matches {
-              teamId teamName appId name since
+              teamId teamName teamSlug nowTeamId nowTeamName appId name
+              ownerToday address since until
               rows { ${FIELDS[kind].join(" ")} }
             }
           }
         }
       `,
       {
-        ip: ip.trim(),
-        at: new Date(at).toISOString(),
+        ip: asked.ip,
+        at: when.toISOString(),
         windowMinutes: Number(minutes),
         ...(visits
           ? { host: host.trim() || null, visitor: visitor.trim() || null }
-          : { port: port ? Number(port) : null }),
+          : {
+              port: port ? Number(port) : null,
+              destination: destination.trim() || null,
+            }),
       },
     );
     setPending(false);
     setError(res.ok ? null : res.error);
     setAnswer(
       res.ok && res.data
-        ? { kind, ip: ip.trim(), result: res.data.searchNetworkLogs }
+        ? { kind, asked, result: res.data.searchNetworkLogs }
         : null,
     );
   }
 
   function download() {
     if (!shown) return;
+    const { what, from, to } = shown.asked;
+    const csv = networkLogsCsv(
+      FIELDS[kind],
+      shown.result.matches,
+      [
+        t("csvSearched", { what, from, to, now: new Date().toISOString() }),
+        ...notes,
+        t(`${kind}Limit`),
+      ],
+      t("csvGuard"),
+    );
     const url = URL.createObjectURL(
-      new Blob([networkLogsCsv(FIELDS[kind], shown.result.matches, notes)], {
-        type: "text/csv",
-      }),
+      new Blob([csv], { type: "text/csv;charset=utf-8" }),
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${kind}-${shown.ip.replaceAll(":", "-")}.csv`;
+    a.download = `${kind}-${shown.asked.ip.replaceAll(":", "-")}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -212,37 +261,50 @@ export function NetworkLogsPanel({ days }: { days?: NetworkLogDays }) {
               </div>
             </>
           ) : (
-            <div className="space-y-2">
-              <FieldLabel htmlFor="nl-port">{t("portLabel")}</FieldLabel>
-              <Input
-                id="nl-port"
-                inputMode="numeric"
-                value={port}
-                onChange={(e) => setPort(e.target.value.replace(/\D/g, ""))}
-                placeholder="25"
-              />
-            </div>
+            <>
+              <div className="space-y-2">
+                <FieldLabel htmlFor="nl-port" info={t("portInfo")}>
+                  {t("portLabel")}
+                </FieldLabel>
+                <Input
+                  id="nl-port"
+                  inputMode="numeric"
+                  value={port}
+                  onChange={(e) => setPort(e.target.value.replace(/\D/g, ""))}
+                  placeholder="25"
+                />
+              </div>
+              <div className="space-y-2">
+                <FieldLabel
+                  htmlFor="nl-destination"
+                  info={t("destinationInfo")}
+                >
+                  {t("destinationLabel")}
+                </FieldLabel>
+                <Input
+                  id="nl-destination"
+                  value={destination}
+                  onChange={(e) => setDestination(e.target.value)}
+                  placeholder="198.51.100.9"
+                />
+              </div>
+            </>
           )}
           <div className="space-y-2">
-            <FieldLabel
-              htmlFor="nl-at"
-              info={
-                hydrated
-                  ? t("zone", {
-                      zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                    })
-                  : undefined
-              }
-            >
-              {t("timeLabel")}
-            </FieldLabel>
+            <FieldLabel htmlFor="nl-at">{t("timeLabel")}</FieldLabel>
             <Input
               id="nl-at"
               type="datetime-local"
               value={at}
               onChange={(e) => setPicked(e.target.value)}
+              aria-describedby="nl-zone"
               required
             />
+            <p id="nl-zone" className="min-h-4 text-xs text-muted-foreground">
+              {hydrated && time && !Number.isNaN(time.getTime())
+                ? t("zone", { zone: zoneAt(time) })
+                : null}
+            </p>
           </div>
           <div className="space-y-2">
             <FieldLabel htmlFor="nl-window">{t("windowLabel")}</FieldLabel>
@@ -297,7 +359,7 @@ export function NetworkLogsPanel({ days }: { days?: NetworkLogDays }) {
       {shown && (
         <NetworkLogResults
           kind={shown.kind}
-          ip={shown.ip}
+          asked={shown.asked}
           result={shown.result}
           notes={notes}
         />

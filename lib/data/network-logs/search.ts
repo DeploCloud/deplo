@@ -9,17 +9,16 @@ import type {
 } from "../../agent/gen/server_logs";
 import { actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
-import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { appPreviews } from "../../db/schema/control-plane/deployments";
-import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import {
   ipAssignments,
   serverIpAddresses,
 } from "../../db/schema/control-plane/network";
-import { environments, projects } from "../../db/schema/control-plane/projects";
-import { parseHostAddress } from "../../host-address";
+import {
+  canonicalHost,
+  clientKeyAddress,
+  parseHostAddress,
+} from "../../host-address";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { readAgent } from "../../infra/agent-client/connect";
@@ -30,17 +29,30 @@ import {
 import {
   ACCESS_LOG_CAPABILITY,
   EGRESS_LOG_CAPABILITY,
+  HOST_ADDRESSES_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
-import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
+import { requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import { isHostingProfile } from "../hosting/profile";
 import { cleanPoolAddress } from "../ip-pool/pool";
+import { withKeyedLock } from "../keyed-mutex";
 import { listAllServers } from "../servers/roster";
+import {
+  holdCovers,
+  tagConnections,
+  tagVisits,
+  type Hold,
+  type Owner,
+} from "./owners";
 
 export const MAX_ROWS = 1000;
-// A page stops after 200,000 rows read, so this covers a log at its 1 GB ceiling.
-export const MAX_PAGES = 50;
+// A page stops after 200,000 rows read: twice a log at its 10 GB ceiling. SEARCH_MS is the limit met first.
+export const MAX_PAGES = 1000;
+export const SEARCH_MS = 60_000;
+const PAGE_ROWS = 5000;
 const MAX_WINDOW_MINUTES = 24 * 60;
+// Read first, so a search that is cut still holds what happened around the time asked.
+const NEAR_MS = 60_000;
 
 export interface NetworkLogSearch {
   /** An address of one of the servers, never a visitor's. */
@@ -50,7 +62,9 @@ export interface NetworkLogSearch {
   windowMinutes: number;
   /** The port connected to. */
   port?: number | null;
-  /** With a host or a visitor the visits are read; connections are read without them, or with a port. */
+  /** The address connected to. */
+  destination?: string | null;
+  /** With a host or a visitor the visits are read; connections are read without them, or with a port or a destination. */
   host?: string | null;
   visitor?: string | null;
 }
@@ -64,6 +78,8 @@ export interface NetworkLogRow {
   egressIp?: string;
   destinationIp?: string;
   destinationPort?: number;
+  container?: string;
+  network?: string;
   visitorIp?: string;
   method?: string;
   host?: string;
@@ -71,20 +87,23 @@ export interface NetworkLogRow {
   status?: number;
   bytes?: number;
   durationMs?: number;
+  router?: string;
 }
 
-export interface NetworkLogMatch {
-  teamId: string | null;
+export interface NetworkLogMatch extends Owner {
+  /** Its name then, for a team deleted since; null when nothing kept it. */
   teamName: string | null;
-  appId: string | null;
-  /** The App's or the database's name. */
-  name: string | null;
-  /** Since when the team held the address; null when it was not the team's own. */
+  /** Null: the team was deleted. */
+  teamSlug: string | null;
+  nowTeamName: string | null;
+  /** From when to when the address was this team's alone; until null: it still is. */
   since: string | null;
+  until: string | null;
   rows: NetworkLogRow[];
 }
 
-export type NotReadReason = "offline" | "outdated" | "removed";
+/** stopped: it answered, then no more, so its rows are only some. */
+export type NotReadReason = "offline" | "stopped" | "outdated" | "removed";
 
 interface NamedServer {
   serverId: string;
@@ -92,32 +111,33 @@ interface NamedServer {
 }
 
 export interface NetworkLogResult {
+  /** Who had the address at the time asked comes first. */
   matches: NetworkLogMatch[];
-  /** How many servers held the address in the window. */
+  /** How many servers had the address in the window, or have it today. */
   searched: number;
   unreachable: (NamedServer & { reason: NotReadReason })[];
-  /** Their logs do not go back to the start of the window. */
+  /** Their logs do not cover the whole window. */
   incomplete: NamedServer[];
-  /** There is more than was read. */
+  /** Their server agent could not keep every row since it started, maybe not in this window. */
+  lost: NamedServer[];
+  /** The log reached its ceiling and dropped days the settings still keep. */
+  trimmed: NamedServer[];
+  /** They do not have the address on themselves, so their log cannot be searched by it. */
+  unseen: NamedServer[];
+  /** The address joined their pool after the window: it may have been elsewhere then. */
+  addedLater: NamedServer[];
+  /** There is more than was read; the rows are the nearest to the time asked. */
   truncated: boolean;
 }
-
-interface Owner {
-  teamId: string | null;
-  appId: string | null;
-  name: string | null;
-}
-type Tagged = { ms: number; owner: Owner; row: NetworkLogRow };
 
 export async function searchNetworkLogs(
   input: NetworkLogSearch,
 ): Promise<NetworkLogResult> {
   await requireInstanceAdmin();
-  const teamId = await requireActiveTeamId();
-  return runNetworkLogSearch(input, { actor: await actorName(), teamId });
+  return runNetworkLogSearch(input, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for the hosting engine too: the caller holds its own gate. `teamId` is not recorded: its members would read it. */
 export async function runNetworkLogSearch(
   input: NetworkLogSearch,
   opts: { actor: string; teamId?: string },
@@ -128,18 +148,21 @@ export async function runNetworkLogSearch(
   await recordActivity(
     "instance",
     activityText("instance.networkLogSearch", {
-      what: [q.ip, q.port, q.host, q.visitor].filter(Boolean).join(" · "),
+      what: [q.ip, q.destination, q.port, q.host].filter(Boolean).join(" · "),
+      // Kept for a year: a visitor's address has no place there.
+      visitor: q.visitor ? "yes" : "no",
       from: minute(q.from),
       to: minute(q.to),
     }),
     opts.actor,
-    null,
-    opts.teamId ?? null,
   );
 
   const [pool, held, servers] = await Promise.all([
     getDb()
-      .select({ serverId: serverIpAddresses.serverId })
+      .select({
+        serverId: serverIpAddresses.serverId,
+        createdAt: serverIpAddresses.createdAt,
+      })
       .from(serverIpAddresses)
       .where(eq(serverIpAddresses.address, q.ip)),
     getDb()
@@ -158,62 +181,77 @@ export async function runNetworkLogSearch(
     listAllServers(),
   ]);
   const ids = [...new Set([...pool, ...held].map((r) => r.serverId))];
-  const read = await Promise.all(
-    ids.map((serverId) => {
-      const server = servers.find((s) => s.id === serverId);
-      return readServer(serverId, server?.name ?? null, q);
-    }),
+  const read = await readServers(
+    ids.map((serverId) => ({
+      serverId,
+      serverName: servers.find((s) => s.id === serverId)?.name ?? null,
+    })),
+    q,
   );
 
-  const [connections, visits] = await Promise.all([
-    tagConnections(read),
-    tagVisits(read),
-  ]);
-  const found = [...connections, ...visits].sort((a, b) => a.ms - b.ms);
-  const matches = new Map<string, NetworkLogMatch>();
-  for (const { owner, row } of found.slice(0, MAX_ROWS)) {
-    const key = JSON.stringify([owner.teamId, owner.appId, owner.name]);
-    let match = matches.get(key);
-    if (!match) {
-      const own = held.find(
-        (h) =>
-          h.teamId === owner.teamId && (!h.appId || h.appId === owner.appId),
-      );
-      match = {
-        ...owner,
-        teamName: null,
-        since: own?.assignedAt ?? null,
-        rows: [],
-      };
-      matches.set(key, match);
-    }
-    match.rows.push(row);
+  const tagged = [
+    ...(await tagConnections(read, held, q.ip)),
+    ...(await tagVisits(read)),
+  ].sort((a, b) => Math.abs(a.ms - q.at) - Math.abs(b.ms - q.at));
+  const groups = new Map<string, { hold: Hold | null; match: Found }>();
+  for (const { owner, hold, row } of tagged
+    .slice(0, MAX_ROWS)
+    .sort((a, b) => a.ms - b.ms)) {
+    const key = JSON.stringify([owner, hold?.id]);
+    let group = groups.get(key);
+    if (!group) groups.set(key, (group = { hold, match: found(owner, hold) }));
+    group.match.rows.push(row);
   }
-  const list = [...matches.values()];
-  for (const h of held)
-    if (!list.some((m) => m.teamId === h.teamId && m.since))
-      list.push({
-        teamId: h.teamId,
-        teamName: h.teamName,
-        appId: h.appId,
-        name: h.appName,
-        since: h.assignedAt,
-        rows: [],
-      });
-  await nameTeams(list);
+  const list = [...groups.values()];
+  if (q.readsConnections)
+    for (const h of held)
+      if (!list.some((g) => g.hold?.id === h.id))
+        list.push({
+          hold: h,
+          match: found(
+            {
+              teamId: h.teamId,
+              nowTeamId: null,
+              appId: h.appId,
+              name: h.appName,
+              ownerToday: false,
+              address: "own",
+            },
+            h,
+          ),
+        });
+  const atTime = (g: { hold: Hold | null }) =>
+    g.hold && holdCovers(g.hold, q.at) ? 1 : 0;
+  list.sort(
+    (a, b) =>
+      atTime(b) - atTime(a) || b.match.rows.length - a.match.rows.length,
+  );
 
-  const named = (r: ServerRead): NamedServer => ({
-    serverId: r.serverId,
-    serverName: r.serverName,
-  });
+  const those = (keep: (r: ServerRead) => boolean): NamedServer[] =>
+    read
+      .filter(keep)
+      .map(({ serverId, serverName }) => ({ serverId, serverName }));
   return {
-    matches: list.sort((a, b) => b.rows.length - a.rows.length),
-    searched: ids.length,
-    unreachable: read.flatMap((r) =>
-      r.reason ? [{ ...named(r), reason: r.reason }] : [],
+    matches: await nameTeams(
+      list.map((g) => g.match),
+      held,
     ),
-    incomplete: read.filter((r) => r.gap).map(named),
-    truncated: found.length > MAX_ROWS || read.some((r) => r.truncated),
+    searched: ids.length,
+    unreachable: read.flatMap(({ serverId, serverName, reason }) =>
+      reason ? [{ serverId, serverName, reason }] : [],
+    ),
+    incomplete: those((r) => r.gap),
+    lost: those((r) => r.lost),
+    trimmed: those((r) => r.trimmed),
+    unseen: those((r) => r.unseen),
+    addedLater: those(
+      ({ serverId }) =>
+        !held.some((h) => h.serverId === serverId) &&
+        pool.some(
+          (p) => p.serverId === serverId && Date.parse(p.createdAt) > q.to,
+        ),
+    ),
+    truncated: tagged.length > MAX_ROWS || read.some((r) => r.truncated),
   };
 }
 
@@ -222,16 +260,30 @@ const minute = (ms: number) =>
 
 interface CleanSearch {
   ip: string;
+  at: number;
   from: number;
   to: number;
   port: number;
+  destination: string;
   host: string;
   visitor: string;
+  readsVisits: boolean;
+  readsConnections: boolean;
+}
+
+/** An address as the logs write it: an IPv4 one inside an IPv6 one is the IPv4 one. */
+function cleanAddress(raw: string | null | undefined): string {
+  if (!raw?.trim()) return "";
+  const address = cleanPoolAddress(raw);
+  return address.startsWith("::ffff:")
+    ? cleanPoolAddress(clientKeyAddress(address))
+    : address;
 }
 
 function clean(input: NetworkLogSearch): CleanSearch {
-  const ip = cleanPoolAddress(input.ip);
-  const visitor = input.visitor?.trim() ? cleanPoolAddress(input.visitor) : "";
+  const ip = cleanAddress(input.ip) || cleanPoolAddress(input.ip);
+  const visitor = cleanAddress(input.visitor);
+  const destination = cleanAddress(input.destination);
   const host = input.host?.trim()
     ? (parseHostAddress(input.host)?.host ?? null)
     : "";
@@ -250,54 +302,120 @@ function clean(input: NetworkLogSearch): CleanSearch {
   if (!Number.isInteger(port) || port < 0 || port > 65535)
     throw userError("servers.networkLogs.port");
   const span = windowMinutes * 60_000;
-  return { ip, visitor, host, port, from: at - span, to: at + span };
+  const readsVisits = Boolean(host || visitor);
+  return {
+    ip,
+    visitor,
+    destination,
+    host,
+    port,
+    at,
+    from: at - span,
+    to: at + span,
+    readsVisits,
+    readsConnections: Boolean(port || destination) || !readsVisits,
+  };
 }
 
 interface ServerRead extends NamedServer {
   connections: ConnectionRow[];
   visits: AccessRow[];
+  pages: number;
   gap: boolean;
+  lost: boolean;
+  trimmed: boolean;
+  unseen: boolean;
   truncated: boolean;
   reason: NotReadReason | null;
 }
+type Clock = { over: boolean };
 
-async function readServer(
-  serverId: string,
-  serverName: string | null,
+/** Every server at once, one search at a time on each, and all of it within SEARCH_MS. */
+async function readServers(
+  servers: { serverId: string; serverName: string | null }[],
   q: CleanSearch,
-): Promise<ServerRead> {
-  const out: ServerRead = {
-    serverId,
-    serverName: serverName ?? serverId,
-    connections: [],
-    visits: [],
-    gap: false,
-    truncated: false,
-    reason: serverName ? null : "removed",
-  };
-  if (!serverName) return out;
-  const readVisits = Boolean(q.host || q.visitor);
-  const window = { sinceUnixMs: q.from, untilUnixMs: q.to };
+): Promise<ServerRead[]> {
+  const clock: Clock = { over: false };
+  let timer: NodeJS.Timeout | undefined;
+  const timeUp = new Promise<void>((resolve) => {
+    timer = setTimeout(() => {
+      clock.over = true;
+      resolve();
+    }, SEARCH_MS);
+  });
   try {
-    const conn = await readAgent(serverId);
+    return await Promise.all(
+      servers.map(async ({ serverId, serverName }) => {
+        const out: ServerRead = {
+          serverId,
+          serverName: serverName ?? serverId,
+          connections: [],
+          visits: [],
+          pages: 0,
+          gap: false,
+          lost: false,
+          trimmed: false,
+          unseen: false,
+          truncated: false,
+          reason: serverName ? null : "removed",
+        };
+        if (!serverName) return out;
+        let done = false;
+        await Promise.race([
+          withKeyedLock(`network-logs:${serverId}`, () =>
+            readServer(out, q, clock),
+          ).then(() => (done = !clock.over)),
+          timeUp,
+        ]);
+        out.truncated ||= !done;
+        return out;
+      }),
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Fills `out`, and leaves it alone once the clock is over: the search has answered with it by then. */
+async function readServer(
+  out: ServerRead,
+  q: CleanSearch,
+  clock: Clock,
+): Promise<void> {
+  if (clock.over) return;
+  try {
+    const conn = await readAgent(out.serverId);
     try {
-      const { capabilities } = await conn.hello();
-      if (q.port || !readVisits) {
-        if (capabilities.includes(EGRESS_LOG_CAPABILITY))
-          await readWindow(
+      const { capabilities, publicAddresses } = await conn.hello();
+      if (clock.over) return;
+      if (q.readsConnections) {
+        if (capabilities.includes(EGRESS_LOG_CAPABILITY)) {
+          await readLog(
             out,
             out.connections,
-            { ...window, matchIp: q.ip, matchHost: "", matchPort: q.port },
+            { matchIp: q.ip, matchHost: "", matchPort: q.port },
+            q,
+            clock,
             (req) => conn.readConnectionLog(req),
+            (r) =>
+              !q.destination ||
+              canonicalHost(r.destinationIp) === q.destination,
           );
-        else out.reason = "outdated";
+          if (clock.over) return;
+          out.unseen =
+            out.connections.length === 0 &&
+            capabilities.includes(HOST_ADDRESSES_CAPABILITY) &&
+            !publicAddresses.some((a) => canonicalHost(a) === q.ip);
+        } else out.reason = "outdated";
       }
-      if (readVisits) {
+      if (q.readsVisits) {
         if (capabilities.includes(ACCESS_LOG_CAPABILITY))
-          await readWindow(
+          await readLog(
             out,
             out.visits,
-            { ...window, matchIp: q.visitor, matchHost: q.host, matchPort: 0 },
+            { matchIp: q.visitor, matchHost: q.host, matchPort: 0 },
+            q,
+            clock,
             (req) => conn.readAccessLog(req),
           );
         else out.reason = "outdated";
@@ -306,183 +424,113 @@ async function readServer(
       conn.close();
     }
   } catch (e) {
-    console.warn(`[deplo] network logs of ${serverId}:`, e);
+    if (clock.over) return;
+    console.warn(`[deplo] network logs of ${out.serverId}:`, e);
     out.reason =
       e instanceof AgentOutdatedError || e instanceof AgentNeedsReinstallError
         ? "outdated"
-        : "offline";
+        : out.pages > 0
+          ? "stopped"
+          : "offline";
   }
-  return out;
 }
 
-async function readWindow<R>(
+/** Keeps the MAX_ROWS rows nearest to the time asked: the minute before it and all after, then the rest before. */
+async function readLog<R extends { unixMs: number }>(
   out: ServerRead,
   rows: R[],
-  filter: Omit<ReadServerLogRequest, "cursor" | "limit">,
+  match: Pick<ReadServerLogRequest, "matchIp" | "matchHost" | "matchPort">,
+  q: CleanSearch,
+  clock: Clock,
   read: (req: ReadServerLogRequest) => Promise<{
     rows: R[];
     nextCursor: string;
     gap: boolean;
+    lost: number;
+    trimmed: boolean;
     windowEnd: boolean;
   }>,
+  keep: (row: R) => boolean = () => true,
 ): Promise<void> {
-  let cursor = "";
-  for (let i = 0; i < MAX_PAGES; i++) {
-    // One more than is kept, to tell a log cut at the cap from one that ends there.
-    const limit = MAX_ROWS + 1 - rows.length;
-    const page = await read({ ...filter, cursor, limit });
-    rows.push(...page.rows);
-    out.gap ||= page.gap;
-    if (rows.length > MAX_ROWS) break;
-    if (page.windowEnd) return;
-    cursor = page.nextCursor;
+  const far = (r: R) => Math.abs(r.unixMs - q.at);
+  // How far the rows kept reach once some were left out: nothing farther can matter.
+  let reach = Infinity;
+  const middle = Math.max(q.from, q.at - NEAR_MS);
+  for (const [sinceUnixMs, untilUnixMs] of [
+    [middle, q.to],
+    [q.from, middle - 1],
+  ] as const) {
+    if (sinceUnixMs > untilUnixMs || q.at - untilUnixMs > reach) continue;
+    let cursor = "";
+    for (;;) {
+      if (out.pages >= MAX_PAGES) {
+        out.truncated = true;
+        return;
+      }
+      const page = await read({
+        ...match,
+        sinceUnixMs,
+        untilUnixMs,
+        cursor,
+        limit: PAGE_ROWS,
+      });
+      if (clock.over) return;
+      out.pages++;
+      out.gap ||= page.gap;
+      out.lost ||= page.lost > 0;
+      out.trimmed ||= Boolean(page.trimmed);
+      for (const r of page.rows) if (keep(r)) rows.push(r);
+      if (rows.length > MAX_ROWS) {
+        rows.sort((a, b) => far(a) - far(b));
+        rows.length = MAX_ROWS;
+        reach = far(rows[MAX_ROWS - 1]!);
+        out.truncated = true;
+      }
+      const last = page.rows.at(-1);
+      if (page.windowEnd || (last && last.unixMs - q.at > reach)) break;
+      cursor = page.nextCursor;
+    }
   }
-  out.truncated = true;
 }
 
-const iso = (ms: number) => new Date(ms).toISOString();
-const NOBODY: Owner = { teamId: null, appId: null, name: null };
+type Found = NetworkLogMatch;
 
-/** By the App, preview or database of its container; one deleted since still has its network's team. */
-async function tagConnections(read: ServerRead[]): Promise<Tagged[]> {
-  const all = read.flatMap((r) => r.connections);
-  if (!all.length) return [];
-  const db = getDb();
-  const ids = [...new Set(all.map((r) => r.appId).filter(Boolean))];
-  const envIds = [...new Set(all.map((r) => after(r.network, "deplo-env-")))];
-  const app = {
-    appId: appsTable.id,
-    teamId: appsTable.teamId,
-    name: appsTable.name,
-  };
-  const [apps, previews, databases, envs] = await Promise.all([
-    db
-      .select({ id: appsTable.id, ...app })
-      .from(appsTable)
-      .where(inArray(appsTable.id, ids)),
-    db
-      .select({ id: appPreviews.id, ...app })
-      .from(appPreviews)
-      .innerJoin(appsTable, eq(appsTable.id, appPreviews.appId))
-      .where(inArray(appPreviews.id, ids)),
-    db
-      .select({
-        id: databasesTable.id,
-        teamId: databasesTable.teamId,
-        name: databasesTable.name,
-      })
-      .from(databasesTable)
-      .where(inArray(databasesTable.id, ids)),
-    db
-      .select({ id: environments.id, teamId: projects.teamId })
-      .from(environments)
-      .innerJoin(projects, eq(projects.id, environments.projectId))
-      .where(inArray(environments.id, envIds)),
-  ]);
-  const owners = new Map<string, Owner>();
-  for (const { id, ...owner } of [
-    ...databases.map((d) => ({ ...d, appId: null })),
-    ...previews,
-    ...apps,
-  ])
-    owners.set(id, owner);
-  const teamOfEnv = new Map(envs.map((e) => [e.id, e.teamId]));
-  return read.flatMap(({ serverName, connections }) =>
-    connections.map((r) => ({
-      ms: r.unixMs,
-      owner: owners.get(r.appId) ?? {
-        teamId:
-          after(r.network, "deplo-team-") ||
-          teamOfEnv.get(after(r.network, "deplo-env-")) ||
-          null,
-        appId: null,
-        name: r.slug || null,
-      },
-      row: {
-        at: iso(r.unixMs),
-        serverName,
-        protocol: r.protocol,
-        sourceIp: r.sourceIp,
-        sourcePort: r.sourcePort,
-        egressIp: r.egressIp,
-        destinationIp: r.destinationIp,
-        destinationPort: r.destinationPort,
-      },
-    })),
-  );
-}
+const found = (owner: Owner, hold: Hold | null): Found => ({
+  ...owner,
+  teamName: hold?.teamName ?? null,
+  teamSlug: null,
+  nowTeamName: null,
+  since: hold?.assignedAt ?? null,
+  until: hold?.releasedAt ?? null,
+  rows: [],
+});
 
-const after = (s: string, prefix: string) =>
-  s.startsWith(prefix) ? s.slice(prefix.length) : "";
-
-/** By the domain that answered: one name can serve several Apps of a team, each on its own path. */
-async function tagVisits(read: ServerRead[]): Promise<Tagged[]> {
-  const all = read.flatMap((r) => r.visits);
-  if (!all.length) return [];
-  const db = getDb();
-  const hosts = [...new Set(all.map((r) => r.host.toLowerCase()))];
-  const app = {
-    appId: appsTable.id,
-    teamId: appsTable.teamId,
-    name: appsTable.name,
-  };
-  const [domains, previews] = await Promise.all([
-    db
-      .select({
-        host: domainsTable.name,
-        prefix: domainsTable.pathPrefix,
-        ...app,
-      })
-      .from(domainsTable)
-      .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
-      .where(inArray(domainsTable.name, hosts)),
-    db
-      .select({ host: appPreviews.host, ...app })
-      .from(appPreviews)
-      .innerJoin(appsTable, eq(appsTable.id, appPreviews.appId))
-      .where(inArray(appPreviews.host, hosts)),
-  ]);
-  const routes = [
-    ...domains.map((d) => ({
-      ...d,
-      prefix: d.prefix?.replace(/\/$/, "") ?? "",
-    })),
-    ...previews.map((p) => ({ ...p, prefix: "" })),
-  ].sort((a, b) => b.prefix.length - a.prefix.length);
-  const ownerOf = (r: AccessRow): Owner => {
-    const host = r.host.toLowerCase();
-    const route = routes.find(
-      (d) => d.host === host && `${r.path}/`.startsWith(`${d.prefix}/`),
-    );
-    if (!route) return NOBODY;
-    const { teamId, appId, name } = route;
-    return { teamId, appId, name };
-  };
-  return read.flatMap(({ serverName, visits }) =>
-    visits.map((r) => ({
-      ms: r.unixMs,
-      owner: ownerOf(r),
-      row: {
-        at: iso(r.unixMs),
-        serverName,
-        visitorIp: r.clientIp,
-        method: r.method,
-        host: r.host,
-        path: r.path,
-        status: r.status,
-        bytes: r.bytes,
-        durationMs: r.durationMs,
-      },
-    })),
-  );
-}
-
-async function nameTeams(matches: NetworkLogMatch[]): Promise<void> {
-  const ids = [...new Set(matches.flatMap((m) => m.teamId ?? []))];
+/** Today's name and slug, else the name kept with the address. */
+async function nameTeams(
+  matches: NetworkLogMatch[],
+  held: Hold[],
+): Promise<NetworkLogMatch[]> {
+  const ids = [
+    ...new Set(
+      matches.flatMap((m) => [m.teamId ?? [], m.nowTeamId ?? []].flat()),
+    ),
+  ];
   const rows = await getDb()
-    .select({ id: teamsTable.id, name: teamsTable.name })
+    .select({ id: teamsTable.id, name: teamsTable.name, slug: teamsTable.slug })
     .from(teamsTable)
     .where(inArray(teamsTable.id, ids));
-  for (const m of matches)
-    m.teamName = rows.find((r) => r.id === m.teamId)?.name ?? m.teamName;
+  const teams = new Map(rows.map((t) => [t.id, t]));
+  return matches.map((m) => {
+    const team = teams.get(m.teamId ?? "");
+    return {
+      ...m,
+      teamName:
+        team?.name ??
+        m.teamName ??
+        held.find((h) => h.teamId === m.teamId)?.teamName ??
+        null,
+      teamSlug: team?.slug ?? null,
+      nowTeamName: teams.get(m.nowTeamId ?? "")?.name ?? null,
+    };
+  });
 }

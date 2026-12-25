@@ -1,0 +1,444 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { eq } from "drizzle-orm";
+
+import { apps } from "../../db/schema/control-plane/apps";
+import { databases } from "../../db/schema/control-plane/databases";
+import { domains } from "../../db/schema/control-plane/domains";
+import { teams } from "../../db/schema/control-plane/identity";
+import { environments, projects } from "../../db/schema/control-plane/projects";
+import { domainRouterKey } from "../../deploy/compose-stack/domain-routers";
+import { seedApp, seedPreview, SERVER_1 } from "../app-graph-test-helpers";
+import { TEAM_A, TEAM_B } from "../identity-test-helpers";
+import {
+  assigned,
+  AT,
+  bench,
+  conn,
+  MINUTE,
+  pooled,
+  search,
+  T,
+  setUpBench,
+  visit,
+} from "./network-logs-test-helpers";
+import type { NetworkLogMatch } from "./search";
+
+setUpBench();
+
+const OLD = "2026-01-01T00:00:00.000Z";
+const A_NET = `deplo-team-${TEAM_A}`;
+
+const seedDb = (teamId = TEAM_A) =>
+  bench.db.insert(databases).values({
+    id: "db_1",
+    teamId,
+    name: "orders",
+    type: "postgres",
+    version: "18",
+    username: "u",
+    dbName: "d",
+    status: "active",
+    serverId: SERVER_1,
+    host: "db-orders",
+    port: 5432,
+    connectionStringEnc: "x",
+    exposedPublicly: false,
+    sizeMb: 0,
+    createdAt: OLD,
+  });
+const domain = (
+  appId: string,
+  over: Partial<typeof domains.$inferInsert> = {},
+) =>
+  bench.db.insert(domains).values({
+    id: `dom_${Math.random()}`,
+    appId,
+    name: "shop.acme.com",
+    status: "valid",
+    isPrimary: false,
+    ssl: true,
+    createdAt: OLD,
+    ...over,
+  });
+const moveApp = (id: string, teamId: string) =>
+  bench.db.update(apps).set({ teamId }).where(eq(apps.id, id));
+const who = (m: NetworkLogMatch | undefined) =>
+  m && {
+    team: m.teamId,
+    now: m.nowTeamId,
+    app: m.appId,
+    name: m.name,
+    today: m.ownerToday,
+    address: m.address,
+    rows: m.rows.length,
+  };
+const connections = async (
+  ...rows: Partial<Parameters<typeof conn>[0] & object>[]
+) => {
+  bench.connections = () => ({ rows: rows.map(conn) });
+  return (await search()).matches;
+};
+const visits = async (...rows: NonNullable<Parameters<typeof visit>[0]>[]) => {
+  bench.access = () => ({ rows: rows.map(visit) });
+  return (await search({ host: "shop.acme.com" })).matches;
+};
+
+test("an App transferred since is still its team's of that time, and says whose it is now", async () => {
+  await pooled();
+  await moveApp("prj_web", TEAM_B);
+  const matches = await connections({ network: A_NET });
+  assert.equal(matches.length, 1);
+  assert.deepEqual(who(matches[0]), {
+    team: TEAM_A,
+    now: TEAM_B,
+    app: "prj_web",
+    name: "prj_web",
+    today: false,
+    address: "shared",
+    rows: 1,
+  });
+  assert.equal(matches[0]!.teamName, "alpha");
+  assert.equal(matches[0]!.nowTeamName, "beta");
+});
+
+test("on its team's own IP a transferred App keeps the period of that team", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned();
+  await moveApp("prj_web", TEAM_B);
+  const matches = await connections({ network: A_NET });
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0]!.teamId, TEAM_A);
+  assert.equal(matches[0]!.address, "own");
+  assert.ok(matches[0]!.since);
+});
+
+test("a database transferred since is still its team's of that time", async () => {
+  await pooled();
+  await seedDb(TEAM_B);
+  const [m] = await connections({
+    appId: "db_1",
+    slug: "db-orders",
+    network: A_NET,
+  });
+  assert.deepEqual(who(m), {
+    team: TEAM_A,
+    now: TEAM_B,
+    app: null,
+    name: "orders",
+    today: false,
+    address: "shared",
+    rows: 1,
+  });
+});
+
+test("an Environment's network names its Project's team", async () => {
+  await pooled();
+  await bench.db.insert(projects).values({
+    id: "prc_1",
+    teamId: TEAM_A,
+    name: "P",
+    slug: "p",
+    createdAt: OLD,
+    updatedAt: OLD,
+  });
+  await bench.db.insert(environments).values({
+    id: "environ_1",
+    projectId: "prc_1",
+    name: "production",
+    slug: "production",
+    kind: "production",
+    position: 0,
+    createdAt: OLD,
+    updatedAt: OLD,
+  });
+  await moveApp("prj_web", TEAM_B);
+  const [m] = await connections({ network: "deplo-env-environ_1" });
+  assert.equal(m!.teamId, TEAM_A);
+  assert.equal(m!.nowTeamId, TEAM_B);
+  assert.equal(m!.ownerToday, false);
+});
+
+test("on a stack's own network the container's team is the proof, else the owner is only today's", async () => {
+  await pooled();
+  await moveApp("prj_web", TEAM_B);
+  const net = "deplo-web_default";
+  const [proven] = await connections({ network: net, teamId: TEAM_A });
+  assert.deepEqual(
+    [proven!.teamId, proven!.nowTeamId, proven!.ownerToday],
+    [TEAM_A, TEAM_B, false],
+  );
+  const [guess] = await connections({ network: net });
+  assert.deepEqual(
+    [guess!.teamId, guess!.nowTeamId, guess!.ownerToday],
+    [TEAM_B, null, true],
+  );
+});
+
+test("a row with nothing but an IP of one team alone goes to who had it then", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned();
+  await moveApp("prj_web", TEAM_B);
+  const [m] = await connections({ network: "deplo-web_default" });
+  assert.deepEqual(
+    [m!.teamId, m!.nowTeamId, m!.ownerToday, m!.address],
+    [TEAM_A, TEAM_B, false, "own"],
+  );
+});
+
+test("a preview's connections go to its App, also once the preview is gone", async () => {
+  await pooled();
+  await seedPreview(bench.db, { id: "pre_1", appId: "prj_web", prNumber: 4 });
+  const net = "deplo-preview-web__pr-4";
+  const matches = await connections(
+    { appId: "pre_1", slug: "web__pr-4", network: net, teamId: TEAM_A },
+    { appId: "pre_gone", slug: "web__pr-5", network: net, teamId: TEAM_A },
+  );
+  for (const m of matches)
+    assert.deepEqual([m.appId, m.teamId], ["prj_web", TEAM_A]);
+});
+
+test("an IP handed over inside the window: each row goes to who had it at its time", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  await assigned({ releasedAt: "2026-12-20T09:55:00Z" });
+  await assigned({
+    teamId: TEAM_B,
+    teamName: "Team B",
+    assignedAt: "2026-12-20T09:58:00Z",
+  });
+  const matches = await connections(
+    { unixMs: T - 7 * MINUTE, network: A_NET },
+    { unixMs: T - 6 * MINUTE, network: A_NET },
+    { unixMs: T, appId: "prj_b", network: `deplo-team-${TEAM_B}` },
+  );
+  assert.deepEqual(
+    matches.map((m) => [
+      m.teamId,
+      m.until && Date.parse(m.until),
+      m.rows.length,
+    ]),
+    [
+      [TEAM_B, null, 1],
+      [TEAM_A, T - 5 * MINUTE, 2],
+    ],
+  );
+});
+
+test("with the server off, who had the IP at that time comes first", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned({ releasedAt: "2026-12-20T09:55:00Z" });
+  await assigned({ teamId: TEAM_B, assignedAt: "2026-12-20T09:58:00Z" });
+  bench.down[SERVER_1] = new Error("offline");
+  const { matches } = await search();
+  assert.deepEqual(
+    matches.map((m) => m.teamId),
+    [TEAM_B, TEAM_A],
+  );
+  assert.equal(Date.parse(matches[1]!.until!), T - 5 * MINUTE);
+});
+
+test("the period is the one of the row's time and server, not another of the same team", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned({ releasedAt: "2026-12-20T09:50:00Z" });
+  await assigned({ assignedAt: "2026-12-20T09:55:00Z" });
+  await assigned({ serverId: "srv_2", assignedAt: "2026-12-20T09:59:00Z" });
+  bench.connections = (_req, server) =>
+    server === SERVER_1 ? { rows: [conn({ network: A_NET })] } : {};
+  const { matches } = await search();
+  const withRows = matches.filter((m) => m.rows.length);
+  assert.equal(withRows.length, 1);
+  assert.equal(Date.parse(withRows[0]!.since!), T - 5 * MINUTE);
+});
+
+test("a deleted App keeps the IP that was its own, and its name", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned({ appId: "prj_x", appName: "Shop" });
+  const matches = await connections({
+    appId: "prj_x",
+    slug: "shop",
+    network: A_NET,
+  });
+  assert.equal(matches.length, 1);
+  assert.deepEqual(who(matches[0]), {
+    team: TEAM_A,
+    now: null,
+    app: "prj_x",
+    name: "Shop",
+    today: false,
+    address: "own",
+    rows: 1,
+  });
+});
+
+test("a deleted team keeps the name it had when the IP was its own", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned({ teamId: "team_gone", teamName: "Gone Srl" });
+  const [m] = await connections({
+    appId: "prj_x",
+    slug: "x",
+    network: "deplo-team-team_gone",
+  });
+  assert.equal(m!.teamName, "Gone Srl");
+  assert.equal(m!.teamSlug, null);
+  assert.equal(m!.address, "own");
+});
+
+test("a row with no App on an IP of one team alone is never called shared", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned();
+  const [m] = await connections({
+    appId: "",
+    slug: "",
+    container: "",
+    network: "deplo-web_default",
+  });
+  assert.deepEqual(who(m), {
+    team: TEAM_A,
+    now: null,
+    app: null,
+    name: null,
+    today: false,
+    address: "own",
+    rows: 1,
+  });
+  assert.equal(m!.rows[0]!.network, "deplo-web_default");
+});
+
+test("an IP that was someone else's at that time says so", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned({ teamId: TEAM_B, teamName: "Team B" });
+  const matches = await connections({ network: A_NET });
+  const a = matches.find((m) => m.teamId === TEAM_A)!;
+  assert.deepEqual([a.address, a.since], ["other", null]);
+  // Who held it is still named, without rows.
+  assert.equal(matches.find((m) => m.teamId === TEAM_B)!.rows.length, 0);
+});
+
+test("a domain that changed hands: the visit is the App's its router names", async () => {
+  await pooled();
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  await domain("prj_b", { createdAt: "2026-12-21T00:00:00Z" });
+  const matches = await visits({ router: "deplo-web@docker" });
+  assert.equal(matches.length, 1);
+  assert.deepEqual(who(matches[0]), {
+    team: TEAM_A,
+    now: null,
+    app: "prj_web",
+    name: "prj_web",
+    today: true,
+    address: null,
+    rows: 1,
+  });
+});
+
+test("the router names the App with a suffix, a preview, and one already deleted", async () => {
+  await pooled();
+  const matches = await visits(
+    { router: "deplo-web__8080-http@docker" },
+    { router: "deplo-web__pr-42@docker" },
+    { router: "deplo-web__pr-42__3000-path--api-abc123@docker" },
+    { router: "deplo-gone@docker" },
+  );
+  assert.deepEqual(
+    matches.map((m) => [m.appId, m.teamId, m.name, m.rows.length]),
+    [
+      ["prj_web", TEAM_A, "prj_web", 3],
+      [null, null, "gone", 1],
+    ],
+  );
+});
+
+test("what was born after the visit is never accused of it", async () => {
+  await pooled();
+  await bench.db
+    .update(apps)
+    .set({ createdAt: "2026-12-21T00:00:00Z" })
+    .where(eq(apps.id, "prj_web"));
+  await domain("prj_web", { createdAt: "2026-12-21T00:00:00Z" });
+  const matches = await visits({}, { router: "by-hand@docker" });
+  for (const m of matches) assert.deepEqual([m.appId, m.teamId], [null, null]);
+});
+
+test("a stack's router names its App only when the service is one of its own", async () => {
+  await pooled();
+  const compose = "services:\n  app:\n    image: x\n  api_v2:\n    image: x\n";
+  await bench.db.update(apps).set({ compose }).where(eq(apps.id, "prj_web"));
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  await domain("prj_b");
+  const router = (slug: string, service: string, path = "") =>
+    `${domainRouterKey(`deplo-${slug}`, service, `shop.acme.com${path}`)}@docker`;
+  const matches = await visits(
+    { router: router("web", "app") },
+    { router: router("web", "api_v2", "/v2"), path: "/v2/x" },
+    { router: router("web__pr-7", "app") },
+    // `web-shop` was deleted: `web` has no service called `shop-app`.
+    { router: router("web-shop", "app") },
+  );
+  assert.deepEqual(
+    matches.map((m) => [m.appId, m.teamId, m.rows.length]),
+    [
+      ["prj_web", TEAM_A, 3],
+      [null, null, 1],
+    ],
+  );
+  assert.match(matches[1]!.rows[0]!.router!, /^deplo-web-shop-app-/);
+});
+
+test("without a router of Deplo's the domain and its path name the App, as a plain prefix", async () => {
+  await pooled();
+  await seedApp(bench.db, { id: "prj_api", slug: "api" });
+  await domain("prj_web");
+  await domain("prj_api", { pathPrefix: "/api" });
+  const router = "deplo-offline@file";
+  const matches = await visits(
+    { router, path: "/apis" },
+    { router, path: "/api/x", host: "SHOP.acme.com" },
+    { router, path: "/" },
+    { router, host: "gone.acme.com" },
+  );
+  assert.deepEqual(
+    Object.fromEntries(matches.map((m) => [m.appId, m.rows.length])),
+    { prj_web: 1, prj_api: 2, null: 1 },
+  );
+});
+
+test("the visits log names no address: no period, and nobody without a visit", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned();
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  const matches = await visits({ router: "deplo-b@docker" });
+  assert.equal(matches.length, 1);
+  assert.deepEqual(
+    [matches[0]!.teamId, matches[0]!.address, matches[0]!.since],
+    [TEAM_B, null, null],
+  );
+});
+
+test("two teams of one name are told apart by their address and id", async () => {
+  await pooled();
+  await bench.db.update(teams).set({ name: "Acme" });
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  const matches = await connections(
+    { network: A_NET },
+    { appId: "prj_b", network: `deplo-team-${TEAM_B}` },
+  );
+  assert.deepEqual(
+    matches.map((m) => [m.teamName, m.teamSlug, m.teamId]).sort(),
+    [
+      ["Acme", "alpha", TEAM_A],
+      ["Acme", "beta", TEAM_B],
+    ],
+  );
+});
+
+test("a visit to the panel never shows a token", async () => {
+  await pooled();
+  const at = { router: "deplo-panel@file", host: "deplo.acme.com" };
+  const [m] = await visits({ ...at, path: "/register/s3cret" });
+  assert.equal(m!.rows[0]!.path, "/register/…");
+  const [app] = await visits({ path: "/register/s3cret" });
+  assert.equal(app!.rows[0]!.path, "/register/s3cret");
+  assert.equal(app!.rows[0]!.at, AT);
+});
