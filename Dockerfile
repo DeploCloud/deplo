@@ -111,7 +111,7 @@ RUN node -e 'require("sharp")'
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/dist/recover.js ./recover.js
-COPY --from=builder /app/dist/extension-host.mjs /app/dist/quickjs.wasm ./
+COPY --from=builder /app/dist/extension-host.mjs /app/dist/quickjs.wasm /app/dist/crypto.so /app/dist/encoding.so ./
 # What `deplo recover` on the host runs, and the name its own usage text prints.
 ENV DEPLO_RECOVER_CMD="deplo recover"
 

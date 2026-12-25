@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { setFlagsFromString } from "node:v8";
 
 import {
   EvalFlags,
@@ -47,12 +48,13 @@ const PRELUDE = `(() => {
 
 const send = (m: FromChild) => process.send!(m);
 
-function wasmPath(): string {
-  // The image ships the bundle with quickjs.wasm beside it; a checkout reads the package's own.
-  const beside = join(import.meta.dirname, "quickjs.wasm");
-  return existsSync(beside)
+function compile(file: string): Promise<WebAssembly.Module> {
+  // The image ships the bundle with these files beside it; a checkout reads the package's own.
+  const beside = join(import.meta.dirname, file);
+  const path = existsSync(beside)
     ? beside
-    : createRequire(import.meta.url).resolve("quickjs-wasi/quickjs.wasm");
+    : createRequire(import.meta.url).resolve(`quickjs-wasi/${file}`);
+  return WebAssembly.compile(readFileSync(path));
 }
 
 type Pending = (reply: CallReply) => void;
@@ -89,15 +91,19 @@ function failed(e: unknown, job: RunMessage, deadline: number): Outcome {
 
 async function execute(
   job: RunMessage,
-  wasm: WebAssembly.Module,
+  engine: Pick<QuickJSOptions, "wasm" | "extensions">,
 ): Promise<Outcome> {
   const deadline = Date.now() + job.timeoutMs;
   const options: QuickJSOptions = {
-    wasm,
+    ...engine,
     memoryLimit: job.memoryLimitMb * 1024 * 1024,
     interruptHandler: () => Date.now() > deadline,
     timezoneOffset: 0,
   };
+  // Keys and cipher state are not in QuickJS's count, so the whole VM gets a ceiling (64 KB pages).
+  setFlagsFromString(
+    `--wasm-max-mem-pages=${(job.memoryLimitMb * 2 + 8) * 16}`,
+  );
   let vm: QuickJS;
   try {
     vm = await QuickJS.create(options);
@@ -265,12 +271,18 @@ async function execute(
 }
 
 async function main() {
-  const wasm = await WebAssembly.compile(readFileSync(wasmPath()));
+  const engine = {
+    wasm: await compile("quickjs.wasm"),
+    extensions: [
+      { name: "crypto", wasm: await compile("crypto.so") },
+      { name: "encoding", wasm: await compile("encoding.so") },
+    ],
+  };
   // One at a time: the panel queues, so a busy worker never eats another's time limit.
   process.on("message", (m: ToChild) => {
     if (m.t === "reply") replies.get(m.exec)?.get(m.callId)?.(m.reply);
     else if (m.t === "run")
-      void execute(m, wasm).then((outcome) =>
+      void execute(m, engine).then((outcome) =>
         send({ t: "done", exec: m.exec, outcome }),
       );
   });

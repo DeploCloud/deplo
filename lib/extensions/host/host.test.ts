@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { and, eq } from "drizzle-orm";
@@ -413,6 +414,91 @@ test("the worker sees only __deplo.call and console", async () => {
       hostCall: "undefined",
     },
   });
+});
+
+test("a worker still has no fetch, process or require", async () => {
+  const o = await fn("names");
+  assert.ok(o.ok, JSON.stringify(o));
+  const language: string[] = runInNewContext(
+    "Object.getOwnPropertyNames(globalThis)",
+  );
+  assert.deepEqual(
+    (o.value as string[]).filter((n) => !language.includes(n)).sort(),
+    [
+      "Crypto",
+      "CryptoKey",
+      "DOMException",
+      "InternalError",
+      "SubtleCrypto",
+      "TextDecoder",
+      "TextEncoder",
+      "__deplo",
+      "atob",
+      "btoa",
+      "crypto",
+      "performance",
+      "queueMicrotask",
+    ],
+  );
+});
+
+test("a worker hashes abc to the known SHA-256", async () => {
+  assert.deepEqual(await fn("sha256", "abc"), {
+    ok: true,
+    value: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  });
+});
+
+test("a worker signs and verifies an HMAC-SHA256", async () => {
+  assert.deepEqual(await fn("hmac", { key: "key", text: "abc" }), {
+    ok: true,
+    value: {
+      signature:
+        "9c196e32dc0175f86f4b1cb89289d6619de6bee699e4c378e68309ed97a1a6ab",
+      valid: true,
+      forged: false,
+    },
+  });
+});
+
+test("getRandomValues differs between two runs", async () => {
+  const runs = [await fn("random"), await fn("random")];
+  // A restarted host starts from other values too.
+  stopHost();
+  runs.push(await fn("random"));
+  const values = runs.map((o) => (o.ok ? o.value : JSON.stringify(o)));
+  for (const v of values) assert.match(String(v), /^[0-9a-f]{64}$/);
+  assert.equal(new Set(values).size, 3);
+});
+
+test("the memory limit still stops a worker", async () => {
+  assert.deepEqual(await fn("hogBytes"), {
+    ok: false,
+    failure: "memory",
+    message: "It went past its 8 MB of memory.",
+  });
+  const keys = await fn("hogKeys");
+  assert.ok(keys.ok, JSON.stringify(keys));
+  const mb = (keys.value as number) / 1024 / 1024;
+  assert.ok(mb > 8 && mb < 24, `it kept ${mb} MB of keys`);
+  assert.equal((await fn("counter")).ok, true);
+});
+
+test("a hash that never ends stops, and the run behind it is not lost", async () => {
+  const slow = await install(
+    probeDepx({ slug: "slow", name: "Slow", worker: probeWorker(600) }),
+  );
+  const started = Date.now();
+  const stuck = fn("slowHash", null, slow);
+  const behind = fn("counter");
+  assert.deepEqual(await stuck, {
+    ok: false,
+    failure: "timeout",
+    message: "It ran past 600 ms.",
+  });
+  const took = Date.now() - started;
+  assert.ok(took < 8_000, `it took ${took} ms`);
+  assert.deepEqual(await behind, { ok: true, value: { runs: 1, leak: 1 } });
 });
 
 test("console lines reach the panel's logs, prefixed with the slug", async () => {
