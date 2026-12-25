@@ -230,7 +230,7 @@ export interface ServiceRow extends Sold {
   app_name: string | null;
   url: string | null;
   pay_url: string | null;
-  /** Which usage warnings were sent. */
+  /** The last month each resource was warned of: `{"disk":"2026-12"}`. */
   warned_json: string;
   error_code: string | null;
   error_message: string | null;

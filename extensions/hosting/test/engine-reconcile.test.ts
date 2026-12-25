@@ -208,6 +208,102 @@ test("twenty a minute, the oldest first, under the calls of a run even when all 
   assert.equal(rows.length, n);
 });
 
+/** So many active services, each alone in its team, with nearly all their disk and backups used. */
+async function full(n: number): Promise<Lab> {
+  const lab = new Lab();
+  const { userId: owner } = lab.deplo.addUser({ email: "m@acme.com" });
+  for (let i = 0; i < n; i++) {
+    const { teamId, appId } = await lab.run(async () => {
+      const { teamId } = await call("teams.provision", {
+        name: `Customer ${i}`,
+        ownerUserId: owner,
+        preset: "one_app",
+        deleteWhenEmpty: true,
+      });
+      const { id: appId } = await call("apps.provision_template", {
+        teamId,
+        templateSlug: "n8n",
+        variantSlug: "small",
+      });
+      return { teamId, appId };
+    });
+    await lab.seed({
+      customers: [
+        aCustomer({ id: `cus_${i}`, billing_id: `${i}`, team_id: teamId }),
+      ],
+      services: [
+        aService({
+          id: `svc_${i}`,
+          order_id: `${i}`,
+          customer_id: `cus_${i}`,
+          team_id: teamId,
+          app_id: appId,
+          disk_gb: 10,
+          backup_gb: 10,
+        }),
+      ],
+    });
+    lab.deplo.appUsage.set(appId, { ...NOTHING, diskBytes: 9 * GB });
+    lab.deplo.backupBytes.set(teamId, 9 * GB);
+  }
+  return lab;
+}
+const GB = 1024 ** 3;
+const NOTHING = {
+  cpuMillis: null,
+  memoryBytes: null,
+  trafficInBytes: 0,
+  trafficOutBytes: 0,
+  sampledAt: null,
+};
+
+test("a full App in a team that is not full is warned once a month, with no event from Deplo", async () => {
+  const lab = await anActive({ disk_gb: 10 }, { disk_gb: 10 });
+  const { app_id } = await lab.service();
+  lab.deplo.appUsage.set(app_id!, { ...NOTHING, diskBytes: 7 * GB });
+  await minute(lab);
+  assert.deepEqual(await lab.told("service.usage_warning"), []);
+  lab.deplo.appUsage.set(app_id!, { ...NOTHING, diskBytes: 9 * GB });
+  await minute(lab, 3);
+  const [told, ...more] = await lab.told("service.usage_warning");
+  assert.equal(more.length, 0);
+  assert.equal(told.service_id, "svc_1");
+  assert.deepEqual(JSON.parse(told.body).warning, {
+    resource: "disk",
+    used_mb: 9216,
+    sold_mb: 10240,
+  });
+  lab.tick(10 * DAY);
+  await minute(lab);
+  assert.equal((await lab.told("service.usage_warning")).length, 2);
+});
+
+test("many services fill up at once: all are warned, under the calls of a run", async () => {
+  const n = 25;
+  const lab = await full(n);
+  let most = 0;
+  for (let i = 0; i < 6; i++) {
+    await minute(lab);
+    most = Math.max(most, lab.host.calls.length);
+  }
+  assert.ok(most < 100, `${most}`);
+  assert.equal((await lab.told("service.usage_warning")).length, 2 * n);
+  await minute(lab);
+  const seen = lab.host.calls.filter((c) => c.action === "usage.read").length;
+  assert.equal(seen, 20, "who was warned costs no more than the others");
+});
+
+test("a usage that cannot be read takes nothing else away", async () => {
+  const lab = await anActive();
+  lab.host.answers["usage.read"] = () => {
+    throw new DeploError("TIMEOUT", "Not now.");
+  };
+  const { app_id } = await lab.service();
+  lab.deplo.apps.get(app_id!)!.name = "shop";
+  await minute(lab);
+  assert.equal((await lab.service()).app_name, "shop");
+});
+
 test("one that cannot be read does not keep the others from their turn", async () => {
   const lab = await anActive({}, MANAGED);
   const bad = (await lab.service()).team_id;

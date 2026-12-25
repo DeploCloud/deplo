@@ -198,7 +198,11 @@ export class Lab {
       for (const r of rows)
         assert.deepEqual(
           problems(
-            r.type === "service.ready" ? "ServiceReadyEvent" : "ServiceEvent",
+            r.type === "service.ready"
+              ? "ServiceReadyEvent"
+              : r.type === "service.usage_warning"
+                ? "UsageWarningEvent"
+                : "ServiceEvent",
             JSON.parse(r.body),
           ),
           [],

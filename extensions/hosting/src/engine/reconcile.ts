@@ -3,6 +3,7 @@ import type { Budget } from "../shared/host";
 import { queueCallback } from "../shared/outbox";
 import { all, one, remove, settings, update } from "../shared/store";
 import type { ServiceRow, State } from "../shared/types";
+import { WARN_CALLS, warnFull } from "../warnings";
 import { finishChange } from "./lifecycle";
 import {
   act,
@@ -19,8 +20,14 @@ import {
 } from "./run";
 
 const EACH_MINUTE = 20;
-/** Of the 20, those that take many calls: the rest waits for the next minute. */
-const HEAVY = 4;
+/** Of the 100 calls of a run, those for the services: the rest is read before them. */
+const CALLS = 90;
+/** Its team, its row and its usage. */
+const LOOK = 3;
+/** One callback. */
+const QUEUE = 3;
+/** The most one takes: a change to end, or a deletion. */
+const HEAVY = 20;
 
 /** What Deplo says of a service; null when its App, or its team, is not there. */
 export function realOf(
@@ -117,26 +124,27 @@ export async function runReconcile(budget: Budget): Promise<void> {
       );
     return teams.get(id)!;
   };
-  let heavy = 0;
+  let left = CALLS;
   for (const s of rows) {
-    if (heavy === HEAVY || !budget.has(2_000)) return;
+    if (left < HEAVY || !budget.has(2_000)) return;
+    left -= LOOK;
     try {
       if (dataOf(s).op) {
         if (!budget.has(6_000)) return;
-        heavy++;
+        left -= HEAVY - LOOK;
         await finishChange(s);
         continue;
       }
       const seen: Partial<ServiceRow> = { checked_at: at() };
       const real = realOf(s, s.team_id ? await look(s.team_id) : null);
       if (!real) {
-        heavy++;
+        left -= HEAVY - LOOK;
         await bury(s);
         continue;
       }
       if (real.state !== s.state) {
         // Not asked from here, or the row would say it: staff did it in Deplo.
-        heavy++;
+        left -= QUEUE;
         await queueCallback(
           { ...s, ...real },
           "service.state_changed",
@@ -169,6 +177,8 @@ export async function runReconcile(budget: Budget): Promise<void> {
           next_run_at: at(),
         });
       await update("services", { ...keyOf(s), state: s.state }, seen);
+      // Deplo says only when a whole team fills up, and to nobody while the extension is paused.
+      if (await warnFull({ ...s, ...seen })) left -= WARN_CALLS;
     } catch (e) {
       logFault("reconcile", e);
       if (!(e instanceof Refused)) throw e;
