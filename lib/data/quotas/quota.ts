@@ -13,6 +13,7 @@ import { recordActivity } from "../activity";
 import { actorName } from "../../auth/current-user";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { checkedPayUrl, teamState } from "../team-lifecycle/suspension";
+import { assertQuotaFits } from "./placement";
 
 export const QUOTA_FIELDS = [
   "cpuMillis",
@@ -106,6 +107,7 @@ export async function setTeamQuota(
   const quota =
     clean && Object.values(clean).some((v) => v !== null) ? clean : null;
   await teamState(teamId);
+  if (quota) await assertQuotaFits(teamId, quota);
   const db = getDb();
   if (quota) {
     const row = { ...quota, updatedAt: nowIso() };

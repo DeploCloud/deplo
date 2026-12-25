@@ -46,6 +46,7 @@ import {
 
 export function CreateDatabase({
   servers,
+  serverChoice = true,
   environments = [],
   canCreate,
   canExposePorts = false,
@@ -58,6 +59,8 @@ export function CreateDatabase({
     name: string;
     isDeploHost: boolean;
   }[];
+  /** False when Deplo picks the server. */
+  serverChoice?: boolean;
   environments?: EnvironmentOption[];
   canCreate: boolean;
   canExposePorts?: boolean;
@@ -107,7 +110,7 @@ export function CreateDatabase({
   function submit() {
     const typed = {
       ...f.values(true),
-      serverId: effectiveServerId || null,
+      serverId: serverChoice ? effectiveServerId || null : null,
       environmentId: environmentId === NO_ENVIRONMENT ? null : environmentId,
     };
     const restore = f.snapshot();
@@ -166,7 +169,7 @@ export function CreateDatabase({
         <form className="grid gap-4" onSubmit={onSubmit}>
           <AnimatedHeight className="space-y-4" scroll={false}>
             <DatabaseNameAndEngine f={f} />
-            {servers.length > 1 && (
+            {serverChoice && servers.length > 1 && (
               <div className="space-y-2">
                 <Label>{tf("server")}</Label>
                 <Select value={effectiveServerId} onValueChange={setServerId}>
@@ -204,7 +207,7 @@ export function CreateDatabase({
             )}
             <DatabaseAdvanced
               f={f}
-              serverId={effectiveServerId}
+              serverId={serverChoice ? effectiveServerId : null}
               canExposePorts={canExposePorts}
             />
           </AnimatedHeight>

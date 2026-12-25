@@ -194,7 +194,8 @@ export function DatabaseAdvanced({
   canExposePorts,
 }: {
   f: DatabaseFields;
-  serverId: string;
+  /** Null when Deplo picks the server, "" when there is none. */
+  serverId: string | null;
   canExposePorts: boolean;
 }) {
   const t = useTranslations("databases.fields");
@@ -295,7 +296,7 @@ function DatabaseExpose({
   canExposePorts,
 }: {
   f: DatabaseFields;
-  serverId: string;
+  serverId: string | null;
   canExposePorts: boolean;
 }) {
   const t = useTranslations("databases.fields");
@@ -305,7 +306,7 @@ function DatabaseExpose({
   const [generating, startGenerating] = React.useTransition();
 
   function generatePort() {
-    if (!serverId) return;
+    if (serverId === "") return;
     startGenerating(async () => {
       const res = await gqlAction<{ generateAvailableDbPort: number }, number>(
         `mutation($serverId: ID) { generateAvailableDbPort(serverId: $serverId) }`,
@@ -361,7 +362,7 @@ function DatabaseExpose({
               type="button"
               variant="outline"
               onClick={generatePort}
-              disabled={generating || !serverId}
+              disabled={generating || serverId === ""}
             >
               {generating ? ta("finding") : ta("generate")}
             </Button>

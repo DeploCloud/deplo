@@ -89,6 +89,8 @@ import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { hasAppCapability } from "../node-access";
 import { summarizeOne, type AppSummary } from "./summary";
 import { resolveNewAppPlacement, resolvePlacement } from "./placement";
+import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import {
   assertComposeSavable,
   assertComposeGiven,
@@ -213,7 +215,8 @@ export async function composeNameClashes(
     canHostWorkloads,
   );
   const server =
-    (input.serverId && deployable.find((s) => s.id === input.serverId)) ||
+    deployable.find((s) => s.id === input.serverId) ??
+    (await placeQuotaWorkload(teamId, deployable)) ??
     deployable[0];
   if (!server) return [];
   const taken = await namesOnNetwork(
@@ -276,17 +279,38 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     ...(input.extraDomains ?? []).map((e) => e.host),
   ].some(isHostnameClaim);
   if (claimsAHostname) await requireCapability("manage_domains");
+  const pickServer = async () => {
+    if (input.serverId || input.buildServerId)
+      await assertServerChoiceAllowed(membership.teamId);
+    const servers = await listServersForTeam(membership.teamId);
+    if (input.serverId && !servers.some((s) => s.id === input.serverId))
+      throw userError("apps.server.notInTeam");
+    const deployable = servers.filter(canHostWorkloads);
+    const picked = deployable.find((s) => s.id === input.serverId);
+    if (input.serverId && !picked) throw userError("apps.server.noApps");
+    if (picked) await assertQuotaServer(membership.teamId, picked);
+    const server =
+      picked ??
+      (await placeQuotaWorkload(membership.teamId, deployable)) ??
+      deployable[0];
+    if (!server) throw userError("apps.server.noneAvailable");
+    return { servers, server };
+  };
+  let chosen: Awaited<ReturnType<typeof pickServer>> | null = null;
   // shortcut: a refusal further down leaves the empty Project behind; clean it up if it shows.
   if (
     !input.folderId &&
     !input.projectId &&
     !input.environmentId &&
     (await needsOwnEnvironment(membership.teamId))
-  )
+  ) {
+    // A placement refusal must come before the Project below is written.
+    chosen = await pickServer();
     input = {
       ...input,
       ...(await ownEnvironmentFor(membership.teamId, input.name, userId)),
     };
+  }
   // create_apps is gated on the DESTINATION: a per-folder grant can hold it where the team role does not.
   const placement = await resolveNewAppPlacement(input, membership.teamId);
   const actor = await actorName();
@@ -312,17 +336,8 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     return s;
   };
 
-  const servers = await listServersForTeam(membership.teamId);
-  if (input.serverId && !servers.some((s) => s.id === input.serverId))
-    throw userError("apps.server.notInTeam");
-  const deployable = servers.filter(canHostWorkloads);
-  if (input.serverId && !deployable.some((s) => s.id === input.serverId))
-    throw userError("apps.server.noApps");
+  const { servers, server } = chosen ?? (await pickServer());
   const appId = newId("prj");
-  const server =
-    (input.serverId && deployable.find((s) => s.id === input.serverId)) ||
-    deployable[0];
-  if (!server) throw userError("apps.server.noneAvailable");
   let buildServerId: string | null = null;
   if (input.buildServerId) {
     const picked = servers.find((b) => b.id === input.buildServerId);

@@ -76,11 +76,10 @@ export async function createDatabaseForApp(input: {
   if (!(await reachesWholeTeam())) throw userError("databases.partOfTeam");
   const app = await appPlacement(appId, await requireActiveTeamId());
   if (!app) throw userError("apps.notFound");
-  const db = await createDatabase({
-    ...fields,
-    serverId: app.serverId,
-    environmentId: app.environmentId,
-  });
+  const db = await createDatabase(
+    { ...fields, serverId: app.serverId, environmentId: app.environmentId },
+    { besideApp: true },
+  );
   try {
     await connectDatabase({ appId, databaseId: db.id, key });
   } catch (e) {

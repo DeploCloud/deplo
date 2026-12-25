@@ -43,6 +43,7 @@ import {
 import { databaseExists, toDTO, type DatabaseDTO } from "./rows";
 import { renderDatabaseStackYaml, rerouteRequest } from "./stack";
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import {
   RETIRED_DATABASE_TYPES,
   type Database,
@@ -65,7 +66,8 @@ export async function createDatabase(
     exposedPort?: number;
     customImage?: string | null;
   },
-  opts: { imported?: boolean } = {},
+  // `besideApp`: the server is its App's, so nobody picked it.
+  opts: { imported?: boolean; besideApp?: boolean } = {},
 ): Promise<DatabaseDTO> {
   const { membership } = await requireCapability("create_databases");
   if (!opts.imported && RETIRED_DATABASE_TYPES.has(input.type))
@@ -90,6 +92,8 @@ export async function createDatabase(
   if (exposed && !(await canExposePorts()))
     throw userError("access.publishPorts");
 
+  if (input.serverId && !opts.besideApp)
+    await assertServerChoiceAllowed(teamId);
   const server = await resolveTeamServer(teamId, input.serverId);
 
   const nameTaken = await getDb()

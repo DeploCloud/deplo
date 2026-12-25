@@ -66,6 +66,13 @@
       "maxApps": "App",
       "maxDatabases": "Database",
       "backupGb": "Spazio backup (GiB)"
+    },
+    "noRoom": "Il piano di questo team non ci sta: {servers}.",
+    "room": {
+      "noSpecs": "{server} non ha ancora comunicato le sue dimensioni",
+      "memory": "{server} non ha abbastanza memoria libera",
+      "disk": "{server} non ha abbastanza spazio su disco",
+      "cpu": "{server} non ha abbastanza CPU libera"
     }
   }
 }

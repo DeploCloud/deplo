@@ -17,11 +17,13 @@ import { isDeploHostServer } from "@/lib/deploy/domains";
 import { listApps } from "@/lib/data/apps/listing";
 import { listAllEnvironmentsForTeam } from "@/lib/data/environments";
 import {
+  requireActiveTeamId,
   canExposePorts,
   hasCapability,
   isInstanceAdmin,
   reachesWholeTeam,
 } from "@/lib/membership";
+import { capsServerChoice } from "@/lib/data/team-lifecycle/ceiling";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
@@ -107,6 +109,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     mayUseCustomPath,
     serverChoices,
     environments,
+    deploPicks,
   ] = await Promise.all([
     listDatabases().then((rows) => withLogoSrc("database", rows)),
     listDestinations(),
@@ -125,6 +128,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     isInstanceAdmin(),
     listServerChoices(),
     listAllEnvironmentsForTeam(),
+    requireActiveTeamId().then(capsServerChoice),
   ]);
 
   const provisioned = new Set(
@@ -237,6 +241,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                   action={
                     canCreateDatabase ? (
                       <CreateDatabase
+                        serverChoice={!deploPicks}
                         servers={dbServers}
                         environments={dbEnvironments}
                         canCreate={canCreateDatabase}
@@ -266,6 +271,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                 canDelete={canDeleteDatabases}
                 createButton={
                   <CreateDatabase
+                    serverChoice={!deploPicks}
                     servers={dbServers}
                     environments={dbEnvironments}
                     canCreate={canCreateDatabase}

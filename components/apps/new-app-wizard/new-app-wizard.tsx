@@ -97,6 +97,7 @@ import { NewAppNoServerArt } from "@/components/art/apps";
 
 export function NewAppWizard({
   servers,
+  serverChoice,
   buildServers,
   sharedVars,
   template,
@@ -117,6 +118,8 @@ export function NewAppWizard({
   backHref,
 }: {
   servers: WizardServer[];
+  /** False when Deplo picks the server: nothing is asked and none is sent. */
+  serverChoice: boolean;
   buildServers: WizardBuildServer[];
   sharedVars: LinkableSharedVar[];
   template?: WizardTemplate;
@@ -223,7 +226,9 @@ export function NewAppWizard({
   const [nameTouched, setNameTouched] = React.useState(
     Boolean(presetName ?? template?.name),
   );
-  const [serverId, setServerId] = React.useState(servers[0]?.id ?? "");
+  const [serverId, setServerId] = React.useState(
+    serverChoice ? (servers[0]?.id ?? "") : "",
+  );
   const [buildServerId, setBuildServerId] = React.useState<string | null>(null);
   const [autoDeploy, setAutoDeploy] = React.useState(true);
   const [gitOptions, setGitOptions] = React.useState<GitDeployOptionsValue>(
@@ -357,6 +362,7 @@ export function NewAppWizard({
     const input = buildCreateAppInput({
       name,
       serverId,
+      serverChoice,
       buildServerId,
       source,
       isTemplate,
@@ -427,6 +433,7 @@ export function NewAppWizard({
       const input = buildCreateAppInput({
         name,
         serverId,
+        serverChoice,
         buildServerId,
         source: isGithub ? "github" : "git",
         isTemplate: false,
@@ -485,6 +492,7 @@ export function NewAppWizard({
   const advanced = (
     <WizardAdvanced
       servers={servers}
+      serverChoice={serverChoice}
       serverId={serverId}
       setServerId={setServerId}
       buildServers={buildServers}

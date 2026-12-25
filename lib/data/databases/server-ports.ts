@@ -11,6 +11,8 @@ import { mapCheckPortUnsupported } from "../../infra/agent-client/errors";
 import { MAX_PORT } from "../../databases/ports";
 import { hostPortClaimed } from "../host-ports";
 import { userError } from "../../i18n/user-error";
+import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
+import { capsServerChoice } from "../team-lifecycle/ceiling";
 
 const EXPOSE_PORT_MIN = 20000;
 const EXPOSE_PORT_MAX = 40000;
@@ -22,10 +24,13 @@ export async function resolveTeamServer(teamId: string, serverId?: string) {
   if (serverId) {
     server = servers.find((s) => s.id === serverId);
     if (!server) throw userError("databases.server.notFound");
-  } else if (servers.length === 1) {
-    server = servers[0];
+    await assertQuotaServer(teamId, server);
   } else {
-    throw userError("databases.server.pick");
+    server = await placeQuotaWorkload(teamId, servers);
+    // A capped member has no picker to answer with.
+    if (!server && (servers.length === 1 || (await capsServerChoice(teamId))))
+      server = servers.find((s) => s.agent?.certFingerprint) ?? servers[0];
+    if (!server) throw userError("databases.server.pick");
   }
   if (!server.agent?.certFingerprint)
     throw userError("databases.server.notProvisioned", { server: server.name });

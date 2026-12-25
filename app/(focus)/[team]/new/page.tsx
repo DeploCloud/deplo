@@ -7,6 +7,7 @@ import {
   isInstanceAdmin,
   requireActiveTeamId,
 } from "@/lib/membership";
+import { capsServerChoice } from "@/lib/data/team-lifecycle/ceiling";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { NewAppWizard } from "@/components/apps/new-app-wizard/new-app-wizard";
@@ -229,6 +230,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     sharedVars,
     instanceAdmin,
     cloneTargets,
+    deploPicks,
   ] = await Promise.all([
     listServerChoices(),
     listBuildServerChoices(),
@@ -242,6 +244,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
           unreachable: [],
         }))
       : null,
+    requireActiveTeamId().then(capsServerChoice),
   ]);
   const adminNames =
     servers.length === 0 && !instanceAdmin ? await instanceAdminNames() : [];
@@ -267,6 +270,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     <FocusFrame exitHref={exitHref} narrow={Boolean(spec || clone)}>
       <NewAppWizard
         servers={servers}
+        serverChoice={!deploPicks}
         buildServers={buildServers}
         sharedVars={sharedVars.map((v) => ({
           id: v.id,

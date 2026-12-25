@@ -39,6 +39,7 @@ const AUTO_BUILD_SERVER = "__auto__";
 
 export function WizardAdvanced({
   servers,
+  serverChoice,
   serverId,
   setServerId,
   buildServers,
@@ -64,6 +65,7 @@ export function WizardAdvanced({
   composeArgsProblem,
 }: {
   servers: WizardServer[];
+  serverChoice: boolean;
   serverId: string;
   setServerId: (value: string) => void;
   buildServers: WizardBuildServer[];
@@ -95,24 +97,26 @@ export function WizardAdvanced({
     <AdvancedSection
       summary={selectedServer ? serverLabel(selectedServer) : undefined}
     >
-      <AdvancedGroup title={t("advanced.deployTo")}>
-        <Select value={serverId} onValueChange={setServerId}>
-          <SelectTrigger>
-            <SelectValue placeholder={t("advanced.selectServer")} />
-          </SelectTrigger>
-          <SelectContent>
-            {servers.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                <span className="flex items-center gap-2">
-                  <ServerIcon className="size-4 text-muted-foreground" />
-                  {serverLabel(s)}
-                  <ServerRoleHint isDeploHost={s.isDeploHost} />
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </AdvancedGroup>
+      {serverChoice && (
+        <AdvancedGroup title={t("advanced.deployTo")}>
+          <Select value={serverId} onValueChange={setServerId}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("advanced.selectServer")} />
+            </SelectTrigger>
+            <SelectContent>
+              {servers.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  <span className="flex items-center gap-2">
+                    <ServerIcon className="size-4 text-muted-foreground" />
+                    {serverLabel(s)}
+                    <ServerRoleHint isDeploHost={s.isDeploHost} />
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </AdvancedGroup>
+      )}
 
       <AdvancedGroup title={t("env.title")}>
         <div className="flex items-center justify-between gap-3">
@@ -158,37 +162,39 @@ export function WizardAdvanced({
           <AdvancedGroup title={t("advanced.buildPath")}>
             <RootDirectoryFields build={build} onBuildChange={onBuildChange} />
           </AdvancedGroup>
-          <AdvancedGroup title={t("advanced.buildOn")}>
-            <Select
-              value={buildServerId ?? AUTO_BUILD_SERVER}
-              onValueChange={(v) =>
-                setBuildServerId(v === AUTO_BUILD_SERVER ? null : v)
-              }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={AUTO_BUILD_SERVER}>
-                  {t("automatic")}
-                </SelectItem>
-                {buildServers.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    <span className="flex items-center gap-2">
-                      <ServerIcon className="size-4 text-muted-foreground" />
-                      {s.name}
-                      <ServerRoleHint isDeploHost={s.isDeploHost} />
-                      {s.buildOnly && (
-                        <Badge variant="outline">
-                          {t("advanced.buildServer")}
-                        </Badge>
-                      )}
-                    </span>
+          {serverChoice && (
+            <AdvancedGroup title={t("advanced.buildOn")}>
+              <Select
+                value={buildServerId ?? AUTO_BUILD_SERVER}
+                onValueChange={(v) =>
+                  setBuildServerId(v === AUTO_BUILD_SERVER ? null : v)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={AUTO_BUILD_SERVER}>
+                    {t("automatic")}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </AdvancedGroup>
+                  {buildServers.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      <span className="flex items-center gap-2">
+                        <ServerIcon className="size-4 text-muted-foreground" />
+                        {s.name}
+                        <ServerRoleHint isDeploHost={s.isDeploHost} />
+                        {s.buildOnly && (
+                          <Badge variant="outline">
+                            {t("advanced.buildServer")}
+                          </Badge>
+                        )}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </AdvancedGroup>
+          )}
         </>
       )}
 

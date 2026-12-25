@@ -39,6 +39,7 @@ type Say = ReturnType<typeof useTranslations<"newApp">>;
 export function buildCreateAppInput({
   name,
   serverId,
+  serverChoice = true,
   buildServerId,
   source,
   isTemplate,
@@ -68,6 +69,7 @@ export function buildCreateAppInput({
 }: {
   name: string;
   serverId: string;
+  serverChoice?: boolean;
   buildServerId: string | null;
   source: DeploySource | null;
   isTemplate: boolean;
@@ -99,7 +101,7 @@ export function buildCreateAppInput({
     toast.error(t("create.enterName"));
     return null;
   }
-  if (!serverId) {
+  if (serverChoice && !serverId) {
     toast.error(t("create.selectServer"));
     return null;
   }
@@ -181,7 +183,7 @@ export function buildCreateAppInput({
   return {
     name: name.trim(),
     source: deploySourceEnumName(useCompose ? "compose" : source!),
-    serverId,
+    serverId: serverId || undefined,
     buildServerId,
     composeUpArgs: useCompose ? composeUpArgs.trim() || null : null,
     dockerImage: image,

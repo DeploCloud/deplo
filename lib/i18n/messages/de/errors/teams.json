@@ -66,6 +66,13 @@
       "maxApps": "Apps",
       "maxDatabases": "Datenbanken",
       "backupGb": "Backup-Speicher (GiB)"
+    },
+    "noRoom": "Der Tarif dieses Teams passt nicht: {servers}.",
+    "room": {
+      "noSpecs": "{server} hat seine Größe noch nicht gemeldet",
+      "memory": "{server} hat nicht genug freien Arbeitsspeicher",
+      "disk": "{server} hat nicht genug freien Speicherplatz",
+      "cpu": "{server} hat nicht genug freie CPU"
     }
   }
 }
