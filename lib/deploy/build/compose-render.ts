@@ -36,6 +36,8 @@ import { serverSupports } from "../../infra/agent-client/preflight";
 import { defaultLogging, renderResourceLimitsYaml } from "../resources";
 import { traefikRouterLabels } from "../routing";
 import { appEnv, type PreviewEnvContext } from "./deploy-env";
+import { appAddresses, portHost } from "../../data/ip-pool/binding";
+import { isHostingProfile } from "../../data/hosting/profile";
 
 export type RenderComposeOptions = Parameters<typeof renderCompose>[0];
 
@@ -226,9 +228,15 @@ networks:
 ${topVolsYaml}`;
 }
 
-export function portMappings(ports: App["ports"]): string[] {
+// DEP-282: on the App's own address when it holds one, as "<ip>:<published>:<target>".
+export function portMappings(
+  ports: App["ports"],
+  address?: string | null,
+): string[] {
+  const on = address ? `${portHost(address)}:` : "";
   return (ports ?? []).map(
-    (p) => `${p.published}:${p.target}${p.protocol === "udp" ? "/udp" : ""}`,
+    (p) =>
+      `${on}${p.published}:${p.target}${p.protocol === "udp" ? "/udp" : ""}`,
   );
 }
 
@@ -260,6 +268,11 @@ export async function renderDeployStack(opts: {
   const basicAuthUsers = await basicAuthUsersValue(project.id);
   const network = deployNetwork(project, preview ? deployKey : null);
   const ports = preview ? [] : (project.ports ?? []);
+  const portAddress = ports.length
+    ? ((await appAddresses(project))[0] ?? null)
+    : null;
+  if (ports.length && !portAddress && (await isHostingProfile()))
+    throw userError("apps.ports.needsDedicatedIp");
   const replicas = preview ? 1 : project.replicas;
   if (replicasRefusal(project, preview ? 1 : project.replicas))
     throw userError("apps.replicas.keepsData");
@@ -278,7 +291,7 @@ export async function renderDeployStack(opts: {
     // A prebuilt image is deployed as-is: injecting PORT would override the address its author baked in.
     injectPort: project.source !== "docker-image",
     volumes: project.volumes ?? [],
-    ports: portMappings(ports),
+    ports: portMappings(ports, portAddress),
     resources: project.resources,
     healthCheck: project.healthCheck,
     agentProbe: await serverSupports(opts.serverId, PROBE_CAPABILITY),

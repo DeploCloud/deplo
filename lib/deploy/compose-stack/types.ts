@@ -2,6 +2,7 @@ import type { TraefikLabel } from "../traefik-overrides";
 import "server-only";
 
 import type { ResourceLimits, VolumeMount } from "../../types/container";
+import type { PortBinding } from "./port-binding";
 
 export interface ComposeDomainRoute {
   name: string;
@@ -42,6 +43,8 @@ export interface ComposeStackInput {
   takenNames?: readonly string[];
   /** The App's switch: a routed service with replicas keeps each visitor on one of them. */
   stickySessions?: boolean;
+  // DEP-282: where its ports are published; absent, they are rendered as written.
+  portBinding?: PortBinding;
 }
 
 export type App = Record<string, unknown>;

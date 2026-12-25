@@ -19,6 +19,9 @@ import { appNetwork, explainNetworkError } from "../../deploy/network";
 import { loadDatabase, mountsFor } from "./rows";
 import type { Database } from "../../types/database";
 import { isPausedForMove } from "../deplo-move/source-guard";
+import { addressesOfApp, heldOn } from "../ip-pool/binding";
+import { isHostingProfile } from "../hosting/profile";
+import { userError } from "../../i18n/user-error";
 
 export function dbVolumeHostName(slug: string): string {
   return `deplo-${slug}_${slug}-data`;
@@ -35,11 +38,26 @@ export function mongoKeyfileFor(databaseId: string): string {
   return deriveKey(`mongo-keyfile:${databaseId}`).toString("base64");
 }
 
+export async function renderDatabaseStack(
+  db: Database,
+  password: string,
+): Promise<string> {
+  const exposed = db.exposedPublicly && db.exposedPort != null;
+  const address = exposed
+    ? (addressesOfApp(await heldOn(db.serverId), db)[0] ?? null)
+    : null;
+  if (exposed && !address && (await isHostingProfile()))
+    throw userError("apps.ports.needsDedicatedIp");
+  return renderDatabaseStackYaml(db, password, address);
+}
+
 export function renderDatabaseStackYaml(
   db: Database,
   password: string,
+  hostAddress?: string | null,
 ): string {
   return generateDatabaseCompose({
+    hostAddress,
     name: db.host,
     databaseId: db.id,
     type: db.type,
@@ -139,7 +157,7 @@ export async function rerouteDatabase(
   const cur = assembleDatabase(row, await mountsFor(row.id));
   if (!cur || cur.status === "provisioning") return "deferred";
   const password = databasePassword(cur);
-  const rendered = renderDatabaseStackYaml(cur, password);
+  const rendered = await renderDatabaseStack(cur, password);
   const conn = await connectAgent(cur.serverId);
   try {
     const current = await conn.readStack(cur.host);
@@ -169,7 +187,7 @@ export async function teardownDatabaseStack(
         password = randomToken(24);
       }
       const healed = await conn.reroute(
-        rerouteRequest(db, renderDatabaseStackYaml(db, password)),
+        rerouteRequest(db, await renderDatabaseStack(db, password)),
       );
       if (healed.ok) res = await conn.destroyStack(db.host, true);
     }

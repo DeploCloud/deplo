@@ -41,7 +41,7 @@ import {
   sanitizeDbIdentifier,
 } from "./validate";
 import { databaseExists, toDTO, type DatabaseDTO } from "./rows";
-import { renderDatabaseStackYaml, rerouteRequest } from "./stack";
+import { renderDatabaseStack, rerouteRequest } from "./stack";
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import {
@@ -246,7 +246,7 @@ async function provisionDatabase(
   db: Database,
   password: string,
 ): Promise<void> {
-  const yaml = renderDatabaseStackYaml(db, password);
+  const yaml = await renderDatabaseStack(db, password);
   await withKeyedLock(db.id, async () => {
     if (!(await databaseExists(db.id))) return;
     const conn = await connectAgent(db.serverId);

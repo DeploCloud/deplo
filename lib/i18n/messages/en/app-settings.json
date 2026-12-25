@@ -214,7 +214,7 @@
     "duplicate": "This app publishes {port} twice.",
     "add": "Add port",
     "title": "Published ports",
-    "info": "A port of the server bound straight to a port of the app. No certificate and no proxy: use a domain whenever the app speaks HTTP.",
+    "info": "A server port bound straight to the app: no certificate, no proxy. Use a domain for HTTP. On an IPv6 address the app must listen on IPv6 too.",
     "description": "Reach this app on a port of the server, for anything that is not a website.",
     "noPermission": "You don't have permission to publish ports",
     "hostPort": "Host port",

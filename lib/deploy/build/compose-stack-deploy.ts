@@ -2,6 +2,7 @@ import { appTraefikOverrides } from "../../data/apps/traefik-labels";
 import "server-only";
 
 import { basicAuthUsersValue } from "../../data/basic-auth";
+import { portBindingFor } from "../../data/ip-pool/binding";
 import type { RoutableDomain } from "../../data/domains/routes";
 import { namesTakenOnNetwork } from "../../data/name-clash";
 import { getServerById } from "../../data/servers/roster";
@@ -147,6 +148,7 @@ async function prepareComposeStack(
     envKeys,
     stickySessions: project.stickySessions,
     resources: project.resources,
+    portBinding: await portBindingFor(project),
     volumes: project.volumes,
     network: deployNetwork(project, opts.preview ? deployKey : null),
     dockerVersion: (await getServerById(opts.serverId))?.dockerVersion,

@@ -64,6 +64,8 @@ import {
   teamBounds,
   withinBounds,
 } from "./data/team-lifecycle/bounds";
+import { isHostingProfile } from "./data/hosting/profile";
+import { teamAddresses } from "./data/ip-pool/binding";
 
 export {
   CAPABILITY_PRESETS,
@@ -751,7 +753,14 @@ async function hasGrant(
 }
 
 export async function canExposePorts(): Promise<boolean> {
+  // DEP-282: in hosting the right to publish is an address the team holds, never a person's flag.
+  if (await isHostingProfile()) return activeTeamHoldsAddress();
   return hasGrant(await getCurrentUser(), "canExposePorts");
+}
+
+async function activeTeamHoldsAddress(): Promise<boolean> {
+  const teamId = await getActiveTeamId();
+  return Boolean(teamId && (await teamAddresses(teamId)).length > 0);
 }
 
 export async function userMayConfigureTraefik(
@@ -789,7 +798,10 @@ export async function requireConfigureTraefik(): Promise<{ userId: string }> {
 
 export async function requireExposePorts(): Promise<{ userId: string }> {
   const user = await assertUser();
-  if (!(await hasGrant(user, "canExposePorts")))
+  if (await isHostingProfile()) {
+    if (!(await activeTeamHoldsAddress()))
+      throw userError("apps.ports.needsDedicatedIp");
+  } else if (!(await hasGrant(user, "canExposePorts")))
     throw userError("access.publishPorts");
   return { userId: user.id };
 }

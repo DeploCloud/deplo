@@ -34,7 +34,7 @@ import { assertNotProvisioning, mountsFor, requireDatabase } from "./rows";
 import {
   databasePassword,
   dbVolumeHostName,
-  renderDatabaseStackYaml,
+  renderDatabaseStack,
   rerouteRequest,
 } from "./stack";
 import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
@@ -152,7 +152,7 @@ async function applyDatabasePlacement(
         dbName: cur.dbName,
       }),
     );
-    const yaml = renderDatabaseStackYaml(
+    const yaml = await renderDatabaseStack(
       {
         ...cur,
         exposedPublicly: exposed,

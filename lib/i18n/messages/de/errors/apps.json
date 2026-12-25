@@ -44,7 +44,8 @@
     "duplicate": "Diese App veröffentlicht {port} zweimal.",
     "tooMany": "Eine App kann höchstens {max} Ports veröffentlichen.",
     "composeOwns": "Ein Compose-Stack veröffentlicht seine Ports in seiner eigenen Compose-Datei.",
-    "taken": "Port {port} ist auf diesem Server bereits veröffentlicht. Wähle einen anderen."
+    "taken": "Port {port} ist auf diesem Server bereits veröffentlicht. Wähle einen anderen.",
+    "needsDedicatedIp": "Ports brauchen eine eigene Adresse. Bitte deinen Anbieter um eine dedizierte IP, dann kann diese App sie dort veröffentlichen."
   },
   "resources": {
     "wholeNumber": "„{label}“ muss eine ganze Zahl sein.",
@@ -90,7 +91,10 @@
     "externalMerge": "`{key}` übernimmt Konfiguration aus einer anderen Datei, die {brand} vor dem Deployment nicht prüfen kann - so könnten Serverzugriff oder der Hostname eines anderen Teams an den Prüfungen vorbeigelangen. Übernimm stattdessen, was du brauchst, direkt in diese Compose-Datei.",
     "reservedName": "`{name}` ist ein Name, auf den {brand}s eigene Infrastruktur antwortet, und der Proxy löst ihn innerhalb deines Netzwerks auf - zwei Dienste mit demselben Namen teilen sich den Datenverkehr. Benenne den Dienst um oder seinen `hostname:`, falls dieser den Namen vergibt.",
     "hostnameFromVariable": "`hostname` des Dienstes `{service}` kommt aus einer Variable, daher kann {brand} nicht erkennen, auf welchen Namen er in seinem Netzwerk antwortet. Schreib den Wert in die Compose-Datei.",
-    "swappableEnvFile": "Der Dienst `{service}` liest seine Env-Datei `{file}` aus `./{folder}`, in das der Dienst `{writer}` schreiben kann. Ein Container könnte die Datei also durch einen Link auf ein Geheimnis des Servers ersetzen. Binde den Ordner schreibgeschützt ein (`:ro`) oder leg die Env-Datei außerhalb ab."
+    "swappableEnvFile": "Der Dienst `{service}` liest seine Env-Datei `{file}` aus `./{folder}`, in das der Dienst `{writer}` schreiben kann. Ein Container könnte die Datei also durch einen Link auf ein Geheimnis des Servers ersetzen. Binde den Ordner schreibgeschützt ein (`:ro`) oder leg die Env-Datei außerhalb ab.",
+    "portNeedsDedicatedIp": "Der Dienst `{service}` veröffentlicht einen Port, und Ports brauchen eine eigene Adresse. Bitte deinen Anbieter um eine dedizierte IP.",
+    "portAddressNotYours": "Der Dienst `{service}` veröffentlicht einen Port auf {address}, und das ist keine Adresse deines Teams. Lass die Adresse weg, dann nimmt {brand} deine.",
+    "portAddressFromVariable": "Der Dienst `{service}` nimmt die Adresse eines Ports aus einer Variable, also kann {brand} nicht prüfen, ob sie dir gehört. Schreib die Adresse aus oder lass sie weg."
   },
   "composeArgs": {
     "tooMany": "Das sind {count} Argumente - {max} ist das Maximum für einen Start.",

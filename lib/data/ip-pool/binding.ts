@@ -12,7 +12,9 @@ import {
 } from "../../db/schema/control-plane/network";
 import { teamServerUsage } from "../../db/schema/control-plane/quotas";
 import { appNetwork, previewNetwork } from "../../deploy/network";
+import type { PortBinding } from "../../deploy/compose-stack/port-binding";
 import { parseHostAddress } from "../../host-address";
+import { isHostingProfile } from "../hosting/profile";
 
 // DEP-282: which addresses an App publishes on and leaves from. Read at every render, never stored per port.
 
@@ -127,6 +129,24 @@ export async function serverHasPool(serverId: string): Promise<boolean> {
     .where(eq(serverIpAddresses.serverId, serverId))
     .limit(1);
   return Boolean(row);
+}
+
+/** An address as a compose short port syntax takes it: IPv6 in brackets. */
+export function portHost(address: string): string {
+  return familyOf(address) === "ipv6" ? `[${address}]` : address;
+}
+
+/** What a compose stack's ports bind to; undefined outside hosting for a team without an address there. */
+export async function portBindingFor(
+  app: BindingApp,
+): Promise<PortBinding | undefined> {
+  const held = await heldOn(app.serverId);
+  const owned = held
+    .filter((h) => h.teamId === app.teamId && (h.appId ?? app.id) === app.id)
+    .map((h) => h.address);
+  const required = await isHostingProfile();
+  if (!required && owned.length === 0) return undefined;
+  return { address: addressesOfApp(held, app)[0] ?? null, owned, required };
 }
 
 type NetworkWorkload = { teamId: string; environmentId: string | null };

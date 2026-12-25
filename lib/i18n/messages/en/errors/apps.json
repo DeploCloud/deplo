@@ -44,7 +44,8 @@
     "duplicate": "This app publishes {port} twice.",
     "tooMany": "An app can publish at most {max} ports.",
     "composeOwns": "A compose stack publishes its ports in its own compose file.",
-    "taken": "Port {port} is already published on this server. Pick a different one."
+    "taken": "Port {port} is already published on this server. Pick a different one.",
+    "needsDedicatedIp": "Ports need an address of your own. Ask your provider for a dedicated IP, then this App can publish them on it."
   },
   "resources": {
     "wholeNumber": "{label} must be a whole number.",
@@ -90,7 +91,10 @@
     "externalMerge": "`{key}` merges configuration from another file, which {brand} can't inspect before it deploys - it could pull in host access or another team's hostname past the checks here. Inline what you need into this compose file instead.",
     "reservedName": "`{name}` is a name {brand}'s own infrastructure answers to, and the proxy resolves it from inside your network - two containers claiming one name split the traffic between them. Rename the service, or its `hostname:` if that is what this names.",
     "hostnameFromVariable": "`hostname` on service `{service}` is filled in from a variable, so {brand} cannot tell which name that container answers to on its network. Write the value in the compose file.",
-    "swappableEnvFile": "Service `{service}` reads its env file `{file}` from `./{folder}`, which service `{writer}` can write to, so a container could swap that file for a link to a secret on the server. Mount that folder read-only (`:ro`), or keep the env file outside it."
+    "swappableEnvFile": "Service `{service}` reads its env file `{file}` from `./{folder}`, which service `{writer}` can write to, so a container could swap that file for a link to a secret on the server. Mount that folder read-only (`:ro`), or keep the env file outside it.",
+    "portNeedsDedicatedIp": "Service `{service}` publishes a port, and ports need an address of your own. Ask your provider for a dedicated IP.",
+    "portAddressNotYours": "Service `{service}` publishes a port on {address}, which is not one of your team's addresses. Leave the address out and {brand} uses yours.",
+    "portAddressFromVariable": "Service `{service}` takes the address of a port from a variable, so {brand} cannot tell whether it is yours. Write the address out, or leave it out."
   },
   "composeArgs": {
     "tooMany": "That is {count} arguments - {max} is the most a bring-up can take.",

@@ -15,6 +15,7 @@ import { nowIso } from "../../ids";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { hostPortClaimed } from "../host-ports";
+import { appAddresses } from "../ip-pool/binding";
 import {
   CLASH_SUBJECT,
   assertNoNameClash,
@@ -132,7 +133,7 @@ async function sourceWriter(
       await assertServerChoiceAllowed(teamId);
   }
   assertImageRef(input.source, input.dockerImage);
-  const editReach = await assertComposeSavable(input.compose);
+  const editReach = await assertComposeSavable(input.compose, teamId);
   const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
   const servers = await listServersForTeam(teamId);
   return {
@@ -182,11 +183,27 @@ async function applyAppSource(
       throw userError("apps.source.moveWhileBusy", { app: current.name });
     if (input.source !== "compose") {
       const claimed = await getDb()
-        .select({ published: appPortsTable.published })
+        .select({
+          published: appPortsTable.published,
+          protocol: appPortsTable.protocol,
+        })
         .from(appPortsTable)
         .where(eq(appPortsTable.appId, id));
-      for (const { published } of claimed)
-        if (await hostPortClaimed(input.serverId!, published, { appId: id }))
+      const [address = null] = await appAddresses({
+        id,
+        teamId: membership.teamId,
+        serverId: input.serverId!,
+      });
+      for (const { published, protocol } of claimed)
+        if (
+          await hostPortClaimed(
+            input.serverId!,
+            published,
+            { appId: id },
+            undefined,
+            { address, protocol: protocol === "udp" ? "udp" : "tcp" },
+          )
+        )
           throw userError("apps.source.portTaken", {
             port: published,
             server:

@@ -20,6 +20,7 @@ import { composeFilesDir, takenNamesForApp } from "./compose-stack-deploy";
 import { appEnvKeys } from "./deploy-env";
 import { anchorSourcePaths, sourceComposeDir } from "./source-compose";
 import { owningServerIdForDeployKey } from "./stack-lifecycle";
+import { portBindingFor } from "../../data/ip-pool/binding";
 
 export async function renderAppStack(appId: string): Promise<string | null> {
   const project = await loadAppGraph(appId);
@@ -62,6 +63,7 @@ export async function renderAppStack(appId: string): Promise<string | null> {
       resources: project.resources,
       volumes: project.volumes,
       stickySessions: project.stickySessions,
+      portBinding: await portBindingFor({ ...project, id: appId }),
     });
   }
 

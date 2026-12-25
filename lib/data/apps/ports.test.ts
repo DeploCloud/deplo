@@ -1,0 +1,121 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { appPorts } from "../../db/schema/control-plane/apps";
+import { runWithIdentity } from "../../auth/request-context";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import {
+  IP_BIND_CAPABILITY,
+  NETWORK_EGRESS_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
+import {
+  seedIdentity,
+  TEAM_A,
+  TEAM_B,
+  TRUNCATE_IDENTITY,
+  USER_1,
+} from "../identity-test-helpers";
+import {
+  seedApp,
+  seedServer,
+  SERVER_1,
+  TRUNCATE_PROJECT_GRAPH,
+} from "../app-graph-test-helpers";
+import { setPoolAddress } from "../ip-pool/pool";
+import { assignAddress } from "../ip-pool/assign";
+import { setAppPorts } from "./ports";
+
+const PROFILE = Symbol.for("deplo.instance-profile");
+const STAFF = "user_staff";
+const DEDICATED = "203.0.113.20";
+const PORT = { id: "prt_1", published: 15432, target: 5432, protocol: "tcp" };
+
+let db: TestDb;
+let pg: PGlite;
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        hello: async () => ({
+          capabilities: [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY],
+        }),
+        bindAddress: async () => ({}),
+        setNetworkEgress: async () => ({}),
+        close() {},
+      }) as unknown as AgentConnection,
+  );
+});
+after(async () => {
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
+  __setAgentConnectorForTest();
+  __resetTestDb();
+  await pg.close();
+});
+beforeEach(async () => {
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
+  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
+    truncate table server_ip_addresses, ip_assignments, activities restart identity cascade;
+    ${TRUNCATE_IDENTITY}`);
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: STAFF, teamId: TEAM_B, role: "member", isInstanceAdmin: true },
+    ],
+  });
+  // A hosting Deplo asks its staff for a second factor.
+  await pg.exec(
+    `update users set two_factor_enabled = true where id = '${STAFF}'`,
+  );
+  await seedServer(db, SERVER_1, { provisioned: true });
+  await seedApp(db, { id: "prj_web", slug: "web", status: "active" });
+});
+
+const hosting = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+};
+const publish = () =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    setAppPorts("prj_web", [PORT]),
+  );
+const published = async () =>
+  (
+    await db
+      .select({ published: appPorts.published })
+      .from(appPorts)
+      .where(eq(appPorts.appId, "prj_web"))
+  ).map((p) => p.published);
+
+test("standard profile: a published port needs no address", async () => {
+  await publish();
+  assert.deepEqual(await published(), [PORT.published]);
+});
+
+test("hosting: a published port on a shared IP is refused with the upgrade reason", async () => {
+  hosting();
+  await assert.rejects(
+    publish(),
+    (e: unknown) =>
+      (e as { key?: string }).key === "apps.ports.needsDedicatedIp",
+  );
+  assert.deepEqual(await published(), []);
+
+  await runWithIdentity({ userId: STAFF, teamId: TEAM_B }, async () => {
+    await setPoolAddress(SERVER_1, DEDICATED, "dedicated");
+    await assignAddress({
+      serverId: SERVER_1,
+      address: DEDICATED,
+      teamId: TEAM_A,
+    });
+  });
+  await publish();
+  assert.deepEqual(await published(), [PORT.published]);
+});

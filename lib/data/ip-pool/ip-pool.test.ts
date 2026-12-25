@@ -6,7 +6,10 @@ import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
-import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import {
+  appPorts,
+  apps as appsTable,
+} from "../../db/schema/control-plane/apps";
 import { activities } from "../../db/schema/control-plane/activity";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { runWithIdentity } from "../../auth/request-context";
@@ -42,6 +45,8 @@ import {
 } from "./pool";
 import { assignAddress, releaseAddress } from "./assign";
 import { prepareDeployNetwork } from "./egress";
+import { portBindingFor } from "./binding";
+import { hostPortClaimed } from "../host-ports";
 
 const STAFF = "user_staff";
 const DEDICATED = "203.0.113.20";
@@ -282,6 +287,48 @@ describe("the IP pool (DEP-282)", () => {
       [SECOND],
       "an address still held is never forgotten",
     );
+  });
+
+  test("ports follow the team's address, and an App's own address wins", async () => {
+    const web = { id: "prj_web", teamId: TEAM_A, serverId: SERVER_1 };
+    assert.equal(await portBindingFor(web), undefined, "no address, no change");
+    await giveTeamA(V6);
+    assert.deepEqual(await portBindingFor(web), {
+      address: V6,
+      owned: [V6],
+      required: false,
+    });
+    await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
+    await staff(() =>
+      assignAddress({
+        serverId: SERVER_1,
+        address: DEDICATED,
+        teamId: TEAM_A,
+        appId: "prj_web",
+      }),
+    );
+    assert.equal((await portBindingFor(web))?.address, DEDICATED);
+  });
+
+  test("a port is claimed per address and protocol", async () => {
+    await giveTeamA();
+    await db.insert(appPorts).values({
+      appId: "prj_web",
+      position: 0,
+      portId: "p1",
+      published: 5432,
+      target: 5432,
+      protocol: "tcp",
+    });
+    const claimed = (address: string, protocol: "tcp" | "udp") =>
+      hostPortClaimed(SERVER_1, 5432, undefined, undefined, {
+        address,
+        protocol,
+      });
+    assert.equal(await claimed(DEDICATED, "tcp"), true);
+    assert.equal(await claimed(DEDICATED, "udp"), false);
+    assert.equal(await claimed("203.0.113.99", "tcp"), false);
+    assert.equal(await hostPortClaimed(SERVER_1, 5432), true);
   });
 
   test("the deploy leaves from the team's address", async () => {

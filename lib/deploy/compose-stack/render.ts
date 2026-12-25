@@ -19,6 +19,7 @@ import {
   serviceDeploImage,
 } from "../deplo-image";
 import { mergeLogLimit, mergeResourceLimits } from "../resources";
+import { bindServicePorts } from "./port-binding";
 import {
   probeEverySecondWhileStarting,
   supportsHealthStartInterval,
@@ -131,6 +132,12 @@ export function buildComposeStack(input: ComposeStackInput): string {
       assertHostnameIsWritten(serviceName, (svc as App).hostname);
       delete (svc as App).container_name;
       if (input.stripPublishedPorts) delete (svc as App).ports;
+      else if (input.portBinding && (svc as App).ports != null)
+        (svc as App).ports = bindServicePorts(
+          serviceName,
+          (svc as App).ports,
+          input.portBinding,
+        );
       keepWinningAccessMode(svc as App);
       if (input.filesDir) rewriteAppVolumes(svc as App, input.filesDir);
       if (input.allowTraefikLabels) {

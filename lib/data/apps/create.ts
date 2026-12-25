@@ -271,7 +271,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   assertComposeGiven(input.source, input.compose);
 
   if (input.sharedVarIds?.length) await requireCapability("manage_env");
-  const reach = await assertComposeSavable(input.compose);
+  const reach = await assertComposeSavable(input.compose, membership.teamId);
   const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
 
   const claimsAHostname = [

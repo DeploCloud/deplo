@@ -17,6 +17,8 @@ import {
 } from "../../databases/ports";
 import { MAX_PUBLISHED_PORTS } from "../../types/container";
 import { hostPortClaimed, lockHostPorts } from "../host-ports";
+import { appAddresses } from "../ip-pool/binding";
+import { isHostingProfile } from "../hosting/profile";
 import { portsToRows } from "../app-graph-rows/app";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
@@ -61,8 +63,6 @@ export async function setAppPorts(
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
 
-  // A published port is reachable past the proxy and every gate it applies, so it takes its own grant.
-  if (ports.length > 0) await requireExposePorts();
   const actor = await actorName();
   const validated = validatePorts(ports);
 
@@ -72,6 +72,20 @@ export async function setAppPorts(
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
   if (!app) throw userError("apps.notFound");
   if (app.source === "compose") throw userError("apps.ports.composeOwns");
+  const address =
+    (
+      await appAddresses({
+        id,
+        teamId: membership.teamId,
+        serverId: app.serverId,
+      })
+    )[0] ?? null;
+  // A published port is reachable past the proxy, so it takes its own grant; in hosting, an address of the team's.
+  if (ports.length > 0) {
+    await requireExposePorts();
+    if (!address && (await isHostingProfile()))
+      throw userError("apps.ports.needsDedicatedIp");
+  }
 
   // ponytail: rows only, no agent probe - a port something OUTSIDE Deplo holds
   // surfaces as docker's own refusal on the deploy, like a compose stack's does.
@@ -79,7 +93,12 @@ export async function setAppPorts(
     await lockHostPorts(tx, app.serverId);
     for (const p of validated)
       // A host port is a singleton on a shared machine: the row that would collide can belong to another team.
-      if (await hostPortClaimed(app.serverId, p.published, { appId: id }, tx))
+      if (
+        await hostPortClaimed(app.serverId, p.published, { appId: id }, tx, {
+          address,
+          protocol: p.protocol,
+        })
+      )
         throw userError("apps.ports.taken", { port: p.published });
     await tx.delete(appPortsTable).where(eq(appPortsTable.appId, id));
     const rows = portsToRows(id, validated);

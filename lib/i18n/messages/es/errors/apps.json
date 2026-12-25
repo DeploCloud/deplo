@@ -44,7 +44,8 @@
     "duplicate": "Esta App publica {port} dos veces.",
     "tooMany": "Una App puede publicar como máximo {max} puertos.",
     "composeOwns": "Un stack compose publica sus puertos en su propio archivo compose.",
-    "taken": "El puerto {port} ya está publicado en este servidor. Elige otro."
+    "taken": "El puerto {port} ya está publicado en este servidor. Elige otro.",
+    "needsDedicatedIp": "Los puertos necesitan una dirección propia. Pide a tu proveedor una IP dedicada y luego esta App podrá publicarlos en ella."
   },
   "resources": {
     "wholeNumber": "“{label}” debe ser un número entero.",
@@ -90,7 +91,10 @@
     "externalMerge": "`{key}` combina la configuración de otro archivo, que {brand} no puede revisar antes del deploy - podría colar acceso al servidor o el nombre de host de otro equipo saltándose estas comprobaciones. Copia lo que necesites en este archivo compose.",
     "reservedName": "`{name}` es un nombre al que responde la propia infraestructura de {brand}, y el proxy lo busca dentro de tu red - dos servicios con el mismo nombre se reparten el tráfico. Cambia el nombre del servicio, o su `hostname:` si es eso lo que lo nombra.",
     "hostnameFromVariable": "`hostname` del servicio `{service}` viene de una variable, así que {brand} no puede saber a qué nombre responde en su red. Escribe el valor en el archivo compose.",
-    "swappableEnvFile": "El servicio `{service}` lee su archivo de variables `{file}` desde `./{folder}`, donde el servicio `{writer}` puede escribir, así que un contenedor podría cambiar ese archivo por un enlace a un secreto del servidor. Monta esa carpeta en solo lectura (`:ro`) o deja el archivo de variables fuera de ella."
+    "swappableEnvFile": "El servicio `{service}` lee su archivo de variables `{file}` desde `./{folder}`, donde el servicio `{writer}` puede escribir, así que un contenedor podría cambiar ese archivo por un enlace a un secreto del servidor. Monta esa carpeta en solo lectura (`:ro`) o deja el archivo de variables fuera de ella.",
+    "portNeedsDedicatedIp": "El servicio `{service}` publica un puerto, y los puertos necesitan una dirección propia. Pide a tu proveedor una IP dedicada.",
+    "portAddressNotYours": "El servicio `{service}` publica un puerto en {address}, que no es una dirección de tu equipo. Quita la dirección y {brand} usará la tuya.",
+    "portAddressFromVariable": "El servicio `{service}` toma la dirección de un puerto de una variable, así que {brand} no puede saber si es tuya. Escribe la dirección o quítala."
   },
   "composeArgs": {
     "tooMany": "Son {count} argumentos - {max} es el máximo que admite un arranque.",

@@ -12,11 +12,7 @@ import { DB_DATA_DIRS } from "../../deploy/database-compose";
 import { withKeyedLock } from "../keyed-mutex";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { requireDatabase } from "./rows";
-import {
-  databasePassword,
-  renderDatabaseStackYaml,
-  rerouteRequest,
-} from "./stack";
+import { databasePassword, renderDatabaseStack, rerouteRequest } from "./stack";
 import type { DatabaseMount, DatabaseType } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { translateError, userError } from "../../i18n/user-error";
@@ -111,7 +107,7 @@ export async function setDatabaseMounts(
     const conn = await connectAgent(cur.serverId);
     try {
       const res = await conn.reroute(
-        rerouteRequest(next, renderDatabaseStackYaml(next, password)),
+        rerouteRequest(next, await renderDatabaseStack(next, password)),
       );
       if (!res.ok)
         throw userError("databases.files.notApplied", {

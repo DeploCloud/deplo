@@ -35,6 +35,7 @@ import {
 import { isPausedForMove } from "../../data/deplo-move/source-guard";
 import { getServerById } from "../../data/servers/roster";
 import { ensureAppCertificates } from "../../data/certificates/sync";
+import { portBindingFor } from "../../data/ip-pool/binding";
 
 const DEFERS_REROUTE = new Set<AppStatus>([
   "idle",
@@ -115,6 +116,7 @@ async function rerouteOn(project: App, serverId: string): Promise<Rerouted> {
         volumes: project.volumes,
         stickySessions: project.stickySessions,
         resources: project.resources,
+        portBinding: await portBindingFor({ ...project, id: appId }),
       });
       mounts = (project.mounts ?? []).map((m) => ({
         path: m.filePath,

@@ -44,7 +44,8 @@
     "duplicate": "Questa App pubblica {port} due volte.",
     "tooMany": "Un'App può pubblicare al massimo {max} porte.",
     "composeOwns": "Uno stack compose pubblica le sue porte nel proprio file compose.",
-    "taken": "La porta {port} è già pubblicata su questo server. Scegline un'altra."
+    "taken": "La porta {port} è già pubblicata su questo server. Scegline un'altra.",
+    "needsDedicatedIp": "Le porte richiedono un indirizzo tutto tuo. Chiedi al tuo provider un IP dedicato, poi questa App potrà pubblicarle lì."
   },
   "resources": {
     "wholeNumber": "“{label}” deve essere un numero intero.",
@@ -90,7 +91,10 @@
     "externalMerge": "`{key}` unisce la configurazione di un altro file, che {brand} non può controllare prima del deploy - potrebbe aggirare i controlli e portare accesso al server o il nome host di un altro team. Copia invece in questo file compose ciò che ti serve.",
     "reservedName": "`{name}` è un nome a cui risponde l'infrastruttura di {brand}, e il proxy lo cerca dentro la tua rete - due servizi con lo stesso nome si dividono il traffico. Rinomina il servizio, o il suo `hostname:` se è quello a usare il nome.",
     "hostnameFromVariable": "`hostname` del servizio `{service}` viene da una variabile, quindi {brand} non può sapere a quale nome risponde sulla sua rete. Scrivi il valore nel file compose.",
-    "swappableEnvFile": "Il servizio `{service}` legge il file di variabili `{file}` da `./{folder}`, in cui il servizio `{writer}` può scrivere: un container potrebbe sostituirlo con un collegamento a un segreto del server. Monta quella cartella in sola lettura (`:ro`), o tieni il file di variabili fuori da lì."
+    "swappableEnvFile": "Il servizio `{service}` legge il file di variabili `{file}` da `./{folder}`, in cui il servizio `{writer}` può scrivere: un container potrebbe sostituirlo con un collegamento a un segreto del server. Monta quella cartella in sola lettura (`:ro`), o tieni il file di variabili fuori da lì.",
+    "portNeedsDedicatedIp": "Il servizio `{service}` pubblica una porta, e le porte richiedono un indirizzo tutto tuo. Chiedi al tuo provider un IP dedicato.",
+    "portAddressNotYours": "Il servizio `{service}` pubblica una porta su {address}, che non è un indirizzo del tuo team. Togli l'indirizzo e {brand} usa il tuo.",
+    "portAddressFromVariable": "Il servizio `{service}` prende l'indirizzo di una porta da una variabile, quindi {brand} non può sapere se è tuo. Scrivi l'indirizzo per esteso, oppure toglilo."
   },
   "composeArgs": {
     "tooMany": "Sono {count} argomenti - {max} è il massimo che un avvio accetta.",

@@ -8,6 +8,9 @@ import { deploImageClaim, serviceDeploImage } from "../../deploy/deplo-image";
 import { swappableEnvFile } from "../../deploy/build/source-compose";
 import { composeReplicasConflicts } from "../../deploy/replicas";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
+import { bindServicePorts } from "../../deploy/compose-stack/port-binding";
+import { isHostingProfile } from "../hosting/profile";
+import { teamAddresses } from "../ip-pool/binding";
 import {
   composeHostReach,
   composeUsesExternalMerge,
@@ -56,12 +59,12 @@ export function assertImageRef(
 
 export async function assertComposeSavable(
   compose: string | null | undefined,
+  teamId?: string,
 ): Promise<string[]> {
   if (compose != null && composeReplicasConflicts(compose).length > 0)
     throw userError("apps.replicas.keepsData");
-  if (compose != null && composePublishesPorts(compose)) {
-    await requireExposePorts();
-  }
+  if (compose != null && composePublishesPorts(compose))
+    await assertComposePortsSavable(compose, teamId);
   const limit = compose != null ? composeLimitIssue(compose) : null;
   if (limit) throw userError(`deploy.compose.${limit}`);
   // composeHostReach is EVERY way out of the container, not only a bind mount, and all of it is one grant.
@@ -88,6 +91,20 @@ export async function assertComposeSavable(
       );
   }
   return reach;
+}
+
+// DEP-282: in hosting the right to publish is an address of the team's, and a `host_ip` names one of them.
+async function assertComposePortsSavable(
+  compose: string,
+  teamId: string | undefined,
+): Promise<void> {
+  await requireExposePorts();
+  const hosting = await isHostingProfile();
+  const owned = teamId ? await teamAddresses(teamId) : [];
+  if (!hosting && owned.length === 0) return;
+  const binding = { address: owned[0] ?? null, owned, required: hosting };
+  for (const [name, svc] of Object.entries(servicesOf(compose) ?? {}))
+    bindServicePorts(name, (svc as { ports?: unknown } | null)?.ports, binding);
 }
 
 // Saved without one, the App only fails at its first deploy.

@@ -214,7 +214,7 @@
     "duplicate": "Esta App publica {port} dos veces.",
     "add": "Añadir puerto",
     "title": "Puertos publicados",
-    "info": "Un puerto del servidor enlazado directamente a un puerto de la App. Sin certificado y sin proxy: usa un dominio siempre que la App hable HTTP.",
+    "info": "Un puerto del servidor enlazado directamente a la App: sin certificado ni proxy. Para HTTP usa un dominio. En una dirección IPv6, la App también debe escuchar en IPv6.",
     "description": "Accede a esta App en un puerto del servidor, para todo lo que no sea un sitio web.",
     "noPermission": "No tienes permiso para publicar puertos",
     "hostPort": "Puerto del servidor",
