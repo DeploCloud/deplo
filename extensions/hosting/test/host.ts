@@ -268,6 +268,7 @@ export const aService = (change: Partial<ServiceRow> = {}): ServiceRow => ({
 
 export const anIp = (change: Partial<ServiceIpRow> = {}): ServiceIpRow => ({
   service_id: "svc_1",
+  customer_id: "cus_1",
   address: "203.0.113.10",
   server_id: "srv_1",
   kind: "shared",

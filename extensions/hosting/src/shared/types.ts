@@ -247,6 +247,7 @@ export interface ServiceRow extends Sold {
 
 export interface ServiceIpRow {
   service_id: string;
+  customer_id: string;
   address: string;
   server_id: string;
   kind: IpKind;

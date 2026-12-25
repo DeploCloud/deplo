@@ -60,6 +60,7 @@ async function keep(
 ): Promise<void> {
   const row = {
     service_id: run.service.id,
+    customer_id: run.service.customer_id,
     address,
     server_id: serverId,
     kind,

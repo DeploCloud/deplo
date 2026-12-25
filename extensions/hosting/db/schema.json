@@ -409,6 +409,9 @@
         "service_id": {
           "type": "text"
         },
+        "customer_id": {
+          "type": "text"
+        },
         "address": {
           "type": "text"
         },
@@ -432,7 +435,7 @@
         }
       },
       "primaryKey": ["service_id", "address"],
-      "indexes": [["address"]]
+      "indexes": [["address"], ["customer_id"]]
     },
     "callbacks": {
       "columns": {

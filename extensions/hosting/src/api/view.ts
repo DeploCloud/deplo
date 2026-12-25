@@ -9,7 +9,6 @@ import {
   ok,
   type Result,
   refuse,
-  type ServiceIpRow,
   type ServiceRow,
 } from "../shared/types";
 import { isBillingId } from "./body";
@@ -78,50 +77,29 @@ export async function viewService(service: ServiceRow): Promise<ApiService> {
   return toApiService(service, customer, ips);
 }
 
-const FEW = 30;
 const ROWS = 1000;
-
-/** The addresses of these services, in few calls even when they are many: a run has 100. */
-async function addressesOf(ids: string[]): Promise<ServiceIpRow[]> {
-  if (ids.length <= FEW)
-    return (
-      await Promise.all(ids.map((id) => all("service_ips", { service_id: id })))
-    ).flat();
-  // The storage has no "in": the rows between the first id and the last, and the others are dropped.
-  const sorted = [...ids].sort();
-  const range = { gte: sorted[0], lte: sorted[sorted.length - 1] };
-  const ours = new Set(ids);
-  const found: ServiceIpRow[] = [];
-  for (let offset = 0; ; offset += ROWS) {
-    const page = await all(
-      "service_ips",
-      { service_id: range },
-      {
-        orderBy: [{ column: "service_id" }, { column: "address" }],
-        limit: ROWS,
-        offset,
-      },
-    );
-    found.push(...page.filter((row) => ours.has(row.service_id)));
-    if (page.length < ROWS) return found;
-  }
-}
 
 /** Newest first, the deleted ones included. */
 export async function servicesOf(customer: CustomerRow): Promise<ApiService[]> {
-  // shortcut: the newest 1000 services of one customer, page the API when somebody has more.
-  const services = await all(
-    "services",
-    { integration_id: customer.integration_id, customer_id: customer.id },
-    {
-      orderBy: [
-        { column: "created_at", direction: "desc" },
-        { column: "id", direction: "desc" },
-      ],
-      limit: ROWS,
-    },
-  );
-  const ips = await addressesOf(services.map((s) => s.id));
+  // shortcut: the newest 1000 services and IPs of one customer, page the API when somebody has more.
+  const [services, ips] = await Promise.all([
+    all(
+      "services",
+      { integration_id: customer.integration_id, customer_id: customer.id },
+      {
+        orderBy: [
+          { column: "created_at", direction: "desc" },
+          { column: "id", direction: "desc" },
+        ],
+        limit: ROWS,
+      },
+    ),
+    all(
+      "service_ips",
+      { customer_id: customer.id },
+      { orderBy: [{ column: "created_at", direction: "desc" }], limit: ROWS },
+    ),
+  ]);
   return services.map((s) =>
     toApiService(
       s,

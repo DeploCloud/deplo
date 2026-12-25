@@ -330,13 +330,21 @@ test("the services of a customer: newest first, deleted ones included, each with
     ips.push(anIp({ service_id: id, address: `10.0.0.${n}` }));
   }
   // Between ours in the storage, and not ours.
-  ips.push(anIp({ service_id: "svc_50x", address: "10.9.9.9" }));
+  ips.push(
+    anIp({ service_id: "svc_50x", customer_id: "cus_9", address: "10.9.9.9" }),
+  );
   for (const from of [0, 60, 120]) {
     await put(host, "services", ...services.slice(from, from + 60));
     await put(host, "service_ips", ...ips.slice(from, from + 60));
   }
   const { json } = await ask(host, "GET", "/services?customer_id=55");
-  assert.ok(host.calls.length <= 100, `${host.calls.length} calls`);
+  assert.equal(
+    host.calls.filter(
+      (c) => (c.input as { table?: string }).table === "service_ips",
+    ).length,
+    1,
+    "however many the services, and whoever has the others",
+  );
   assert.equal(json.services.length, 121);
   assert.equal(json.services[0].order_id, "n120");
   assert.equal(json.services.at(-1).order_id, "1042");

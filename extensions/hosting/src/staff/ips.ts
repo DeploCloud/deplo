@@ -420,6 +420,7 @@ const assign: Fn<
     // Written first: a run that dies leaves a row that the next click completes.
     await insert("service_ips", {
       ...key,
+      customer_id: service.customer_id,
       server_id: serverId,
       kind: "dedicated",
       main,
@@ -518,6 +519,7 @@ const release: Fn<{ serviceId: string; address: string }, null> = async (
     else if (!next && shared)
       await insert("service_ips", {
         service_id: service.id,
+        customer_id: service.customer_id,
         address: shared.address,
         server_id: serverId,
         kind: "shared",
