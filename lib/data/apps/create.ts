@@ -68,6 +68,7 @@ import {
   productionDomain,
   rehostBlueprintHosts,
 } from "../../deploy/domains";
+import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
 import { wildcardIpFor } from "../ip-pool/binding";
 import { isValidLogoValue } from "../../apps/logo-shared";
 import { shrinkLogo } from "../../apps/logo-shrink";
@@ -260,14 +261,6 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   assertComposeGiven(input.source, input.compose);
 
   if (input.sharedVarIds?.length) await requireCapability("manage_env");
-  const reach = await assertComposeSavable(input.compose, membership.teamId);
-  const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
-
-  const claimsAHostname = [
-    input.autoDomain,
-    ...(input.extraDomains ?? []).map((e) => e.host),
-  ].some(isHostnameClaim);
-  if (claimsAHostname) await requireCapability("manage_domains");
   const pickServer = async () => {
     if (input.serverId || input.buildServerId)
       await assertServerChoiceAllowed(membership.teamId);
@@ -285,7 +278,24 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     if (!server) throw userError("apps.server.noneAvailable");
     return { servers, server };
   };
-  let chosen: Awaited<ReturnType<typeof pickServer>> | null = null;
+  // Its ports go on the team's address on that very server, so it is picked before they are read.
+  let chosen =
+    input.compose && composePublishesPorts(input.compose)
+      ? await pickServer()
+      : null;
+  const reach = await assertComposeSavable(
+    input.compose,
+    chosen
+      ? { id: "", teamId: membership.teamId, serverId: chosen.server.id }
+      : undefined,
+  );
+  const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
+
+  const claimsAHostname = [
+    input.autoDomain,
+    ...(input.extraDomains ?? []).map((e) => e.host),
+  ].some(isHostnameClaim);
+  if (claimsAHostname) await requireCapability("manage_domains");
   // shortcut: a refusal further down leaves the empty Project behind; clean it up if it shows.
   if (
     !input.folderId &&
@@ -294,7 +304,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     (await needsOwnEnvironment(membership.teamId))
   ) {
     // A placement refusal must come before the Project below is written.
-    chosen = await pickServer();
+    chosen ??= await pickServer();
     input = {
       ...input,
       ...(await ownEnvironmentFor(membership.teamId, input.name, userId)),

@@ -10,7 +10,12 @@ import { composeReplicasConflicts } from "../../deploy/replicas";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
 import { bindServicePorts } from "../../deploy/compose-stack/port-binding";
 import { isHostingProfile } from "../hosting/profile";
-import { teamAddresses } from "../ip-pool/binding";
+import {
+  addressesOfApp,
+  heldOn,
+  usableBy,
+  type BindingApp,
+} from "../ip-pool/binding";
 import {
   composeHostReach,
   composeUsesExternalMerge,
@@ -59,12 +64,13 @@ export function assertImageRef(
 
 export async function assertComposeSavable(
   compose: string | null | undefined,
-  teamId?: string,
+  /** The App and the server it runs on, or will: whose addresses its ports may name. */
+  on?: BindingApp,
 ): Promise<string[]> {
   if (compose != null && composeReplicasConflicts(compose).length > 0)
     throw userError("apps.replicas.keepsData");
   if (compose != null && composePublishesPorts(compose))
-    await assertComposePortsSavable(compose, teamId);
+    await assertComposePortsSavable(compose, on);
   const limit = compose != null ? composeLimitIssue(compose) : null;
   if (limit) throw userError(`deploy.compose.${limit}`);
   // composeHostReach is EVERY way out of the container, not only a bind mount, and all of it is one grant.
@@ -95,13 +101,15 @@ export async function assertComposeSavable(
 
 async function assertComposePortsSavable(
   compose: string,
-  teamId: string | undefined,
+  on: BindingApp | undefined,
 ): Promise<void> {
-  await requireExposePorts();
+  await requireExposePorts(on);
   const hosting = await isHostingProfile();
-  const owned = teamId ? await teamAddresses(teamId) : [];
+  const held = on ? await heldOn(on.serverId) : [];
+  const owned = on ? usableBy(held, on).map((h) => h.address) : [];
   if (!hosting && owned.length === 0) return;
-  const binding = { address: owned[0] ?? null, owned, required: hosting };
+  const address = (on && addressesOfApp(held, on)[0]) ?? null;
+  const binding = { address, owned, required: hosting };
   for (const [name, svc] of Object.entries(servicesOf(compose) ?? {}))
     bindServicePorts(name, (svc as { ports?: unknown } | null)?.ports, binding);
 }

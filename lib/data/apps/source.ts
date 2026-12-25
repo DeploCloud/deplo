@@ -123,17 +123,19 @@ async function sourceWriter(
 ): Promise<SourceWriter> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   const teamId = membership.teamId;
-  if (input.serverId) {
-    const [row] = await getDb()
-      .select({ serverId: appsTable.serverId })
-      .from(appsTable)
-      .where(eq(appsTable.id, id))
-      .limit(1);
-    if (row && row.serverId !== input.serverId)
-      await assertServerChoiceAllowed(teamId);
-  }
+  const [row] = await getDb()
+    .select({ serverId: appsTable.serverId })
+    .from(appsTable)
+    .where(eq(appsTable.id, id))
+    .limit(1);
+  if (row && input.serverId && row.serverId !== input.serverId)
+    await assertServerChoiceAllowed(teamId);
+  const serverId = input.serverId ?? row?.serverId;
   assertImageRef(input.source, input.dockerImage);
-  const editReach = await assertComposeSavable(input.compose, teamId);
+  const editReach = await assertComposeSavable(
+    input.compose,
+    serverId ? { id, teamId, serverId } : undefined,
+  );
   const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
   const servers = await listServersForTeam(teamId);
   return {

@@ -30,7 +30,9 @@ import {
 } from "../app-graph-test-helpers";
 import { setPoolAddress } from "../ip-pool/pool";
 import { assignAddress } from "../ip-pool/assign";
+import { createApp } from "./create";
 import { setAppPorts } from "./ports";
+import { updateAppSource } from "./source";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { canExposePorts } from "../../membership";
 
@@ -152,4 +154,80 @@ test("hosting: an address on another server does not open the ports form", async
   );
   await db.update(ipAssignments).set({ serverId: SERVER_1 });
   assert.equal(await may(), true);
+});
+
+const COMPOSE = (address = "") =>
+  `services:\n  api:\n    image: nginx\n    ports:\n      - "${address && `${address}:`}8080:80"\n`;
+const needsAddress = (e: unknown) =>
+  (e as { key?: string }).key === "apps.ports.needsDedicatedIp";
+const hold = (serverId: string, address: string, appId?: string) =>
+  db.insert(ipAssignments).values({
+    id: `ipa_${address}`,
+    serverId,
+    address,
+    teamId: TEAM_A,
+    teamName: "Team A",
+    appId,
+    assignedBy: "staff",
+    assignedAt: "2026-12-25T00:00:00.000Z",
+  });
+const asOwner = <T>(fn: () => Promise<T>) =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+const saveCompose = (compose: string) =>
+  asOwner(() =>
+    updateAppSource("prj_web", {
+      source: "compose",
+      repo: null,
+      dockerImage: null,
+      compose,
+    }),
+  );
+
+test("hosting: a compose file's ports need an address on the App's own server", async () => {
+  hosting();
+  await seedServer(db, "srv_2", { provisioned: true });
+  await hold("srv_2", DEDICATED);
+  await assert.rejects(saveCompose(COMPOSE()), needsAddress);
+  await assert.rejects(
+    saveCompose(COMPOSE(DEDICATED)),
+    needsAddress,
+    "nor may it name the one on the other server",
+  );
+  await hold(SERVER_1, "203.0.113.21");
+  await saveCompose(COMPOSE());
+  await assert.rejects(
+    saveCompose(COMPOSE(DEDICATED)),
+    (e: unknown) =>
+      (e as { key?: string }).key === "apps.compose.portAddressNotYours",
+  );
+});
+
+test("a compose file never names the address of another App of the team", async () => {
+  await seedApp(db, { id: "prj_other", slug: "other" });
+  await hold(SERVER_1, DEDICATED, "prj_other");
+  await hold(SERVER_1, "203.0.113.21");
+  await assert.rejects(
+    saveCompose(COMPOSE(DEDICATED)),
+    (e: unknown) =>
+      (e as { key?: string }).key === "apps.compose.portAddressNotYours",
+  );
+});
+
+test("hosting: a new App's compose ports are read on the server it is born on", async () => {
+  hosting();
+  await seedServer(db, "srv_2", { provisioned: true });
+  await hold("srv_2", DEDICATED);
+  const create = (serverId?: string) =>
+    asOwner(() =>
+      createApp({
+        name: "shop",
+        source: "compose",
+        repo: null,
+        compose: COMPOSE(),
+        deploy: false,
+        serverId,
+      }),
+    );
+  await assert.rejects(create(SERVER_1), needsAddress);
+  assert.equal((await create("srv_2")).name, "shop");
 });
