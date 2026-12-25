@@ -630,6 +630,7 @@ test("acceptSharedUserIds lets a refused server in, guarded at once", async () =
   // Its link was refused, so port 25 and the host guard were never set there.
   assert.deepEqual(rpcs(), [
     "applyHostFirewall",
+    "applyTeamSmtp",
     "applyServerLogs",
     "auditHostReach",
   ]);

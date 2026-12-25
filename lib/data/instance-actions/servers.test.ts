@@ -84,7 +84,7 @@ test("servers.capacity says room, separate user ids and who is online, only wher
 
 test("servers.accept lets the refused server take a deploy, and says who did", async () => {
   const deploy = () => assertUsersApart("srv_shared", ["backup"]);
-  await assert.rejects(deploy(), { key: "servers.hosting.sharedUserIds" });
+  await assert.rejects(deploy(), { key: "servers.hosting.unavailable" });
   assert.equal(
     await run(
       "servers.accept",

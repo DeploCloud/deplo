@@ -181,8 +181,6 @@ export async function assignAddressAs(
       opts.actor,
     );
     opts.onSaved?.(id);
-    // Behind the answer: each waits for whatever that database is doing now.
-    if (!input.appId) await rehostPublicDatabases(server.id, input.teamId);
     await rerouteMoved(moved);
     return id;
   });
