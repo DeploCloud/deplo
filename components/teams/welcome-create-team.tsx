@@ -29,6 +29,7 @@ interface ClosingTeam {
   id: string;
   name: string;
   closesAt: string;
+  closureHeld: boolean;
 }
 
 export function WelcomeCreateTeam({
@@ -90,7 +91,9 @@ function KeepTeam({ team }: { team: ClosingTeam }) {
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{team.name}</p>
         <p className="text-xs text-muted-foreground">
-          {t("status.closing", { date: f.date(team.closesAt) })}
+          {team.closureHeld
+            ? `${t("status.held")}. ${t("status.heldTip")}`
+            : t("status.closing", { date: f.date(team.closesAt) })}
         </p>
       </div>
       <ConfirmAction

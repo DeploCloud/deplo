@@ -272,13 +272,26 @@ export function StatusBadge({
 }: {
   state: Pick<
     InstanceTeamDTO,
-    "suspendedAt" | "suspendedReason" | "closesAt" | "pendingStops"
+    | "suspendedAt"
+    | "suspendedReason"
+    | "closesAt"
+    | "closureHeld"
+    | "pendingStops"
   >;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
   const f = useFormats();
   const pending = t("pendingStops", { names: state.pendingStops.join(", ") });
-  const badge = state.closesAt ? (
+  const held = state.closesAt !== null && state.closureHeld;
+  const tip = [
+    held && t("status.heldTip"),
+    state.suspendedReason && t("reasonTip", { reason: state.suspendedReason }),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const badge = held ? (
+    <SuspendedBadge label={t("status.held")} />
+  ) : state.closesAt ? (
     <Badge variant="destructive" className="gap-1">
       <CalendarClock className="size-3" />
       {t("status.closing", { date: f.date(state.closesAt) })}
@@ -290,10 +303,8 @@ export function StatusBadge({
   );
   return (
     <span className="inline-flex items-center gap-1.5">
-      {state.suspendedReason ? (
-        <SimpleTooltip
-          content={t("reasonTip", { reason: state.suspendedReason })}
-        >
+      {tip ? (
+        <SimpleTooltip content={tip}>
           <span className="inline-flex">{badge}</span>
         </SimpleTooltip>
       ) : (

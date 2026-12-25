@@ -13,6 +13,7 @@ import {
 } from "../../db/schema/control-plane/identity";
 import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { requireInstanceAdmin } from "../../membership";
+import { heldByCopy } from "./closure";
 import { stillSuspended } from "./running";
 import { quotaOfRow, type TeamQuota } from "../quotas/quota";
 import { teamAvatarUrl } from "../../avatar";
@@ -30,6 +31,8 @@ export interface InstanceTeamDTO {
   suspendedReason: string | null;
   suspendedPayUrl: string | null;
   closesAt: string | null;
+  /** Decided before this Deplo was copied: it never runs here, so `closesAt` is no real date. */
+  closureHeld: boolean;
   /** Null when the team has no ceiling. */
   ceiling: Capability[] | null;
   /** Null when the team has no plan. */
@@ -51,6 +54,8 @@ export interface InstanceAppDTO {
   suspendedReason: string | null;
   suspendedPayUrl: string | null;
   closesAt: string | null;
+  /** Decided before this Deplo was copied: it never runs here, so `closesAt` is no real date. */
+  closureHeld: boolean;
   pendingStops: string[];
 }
 
@@ -119,6 +124,7 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
       suspendedReason: teamsTable.suspendedReason,
       suspendedPayUrl: teamsTable.suspendedPayUrl,
       closesAt: teamsTable.terminateAfter,
+      closingSince: teamsTable.closingSince,
       deleteWhenEmpty: teamsTable.deleteWhenEmpty,
       smtpOpen: teamsTable.smtpOpen,
       memberCount: sql<number>`(select count(*)::int from memberships m where m.team_id = "teams"."id")`,
@@ -141,8 +147,10 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
   const quotas = new Map(
     (await db.select().from(teamQuotas)).map((q) => [q.teamId, quotaOfRow(q)]),
   );
-  return rows.map(({ image, limited, ...r }) => ({
+  const held = await heldByCopy();
+  return rows.map(({ image, limited, closingSince, ...r }) => ({
     ...r,
+    closureHeld: r.closesAt !== null && held(closingSince),
     avatarUrl: teamAvatarUrl(image),
     quota: quotas.get(r.id) ?? null,
     pendingStops: pending.filter((p) => p.teamId === r.id).map((p) => p.name),
@@ -157,7 +165,7 @@ export async function listInstanceTeamApps(
   teamId: string,
 ): Promise<InstanceAppDTO[]> {
   await requireInstanceAdmin();
-  const [rows, pending] = await Promise.all([
+  const [rows, pending, held] = await Promise.all([
     getDb()
       .select({
         id: appsTable.id,
@@ -168,14 +176,17 @@ export async function listInstanceTeamApps(
         suspendedReason: appsTable.suspendedReason,
         suspendedPayUrl: appsTable.suspendedPayUrl,
         closesAt: appsTable.terminateAfter,
+        closingSince: appsTable.closingSince,
       })
       .from(appsTable)
       .where(eq(appsTable.teamId, teamId))
       .orderBy(asc(appsTable.name)),
     pendingStops(teamId),
+    heldByCopy(),
   ]);
-  return rows.map((a) => ({
+  return rows.map(({ closingSince, ...a }) => ({
     ...a,
+    closureHeld: a.closesAt !== null && held(closingSince),
     pendingStops: pending.filter((p) => p.appId === a.id).map((p) => p.name),
   }));
 }

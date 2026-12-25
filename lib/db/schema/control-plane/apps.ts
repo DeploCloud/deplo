@@ -155,6 +155,8 @@ export const apps = pgTable(
     // Where the App's team goes to pay; given by whoever suspended it.
     suspendedPayUrl: text("suspended_pay_url"),
     terminateAfter: isoTimestamptz("terminate_after"),
+    // When that closure was decided: one from before this Deplo was copied is held (ADR-0035).
+    closingSince: isoTimestamptz("closing_since"),
     pendingChangesAt: isoTimestamptz("pending_changes_at"),
     createdAt: isoTimestamptz("created_at").notNull(),
     updatedAt: isoTimestamptz("updated_at").notNull(),

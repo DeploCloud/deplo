@@ -22,7 +22,7 @@ import { teamBounds } from "./bounds";
 import { lastAppLock } from "./empty-team";
 import {
   cancelScheduledClosure,
-  closuresHeld,
+  closureHeld,
   keepingATeam,
   scheduleTeamClosure,
   teamClosureGraceDays,
@@ -306,7 +306,7 @@ export async function scheduleAppClosure(
     const at = new Date(Date.now() + days * DAY_MS).toISOString();
     await getDb()
       .update(appsTable)
-      .set({ terminateAfter: at })
+      .set({ terminateAfter: at, closingSince: nowIso() })
       .where(eq(appsTable.id, appId));
     await recordActivity(
       "instance",
@@ -373,7 +373,7 @@ export async function cancelScheduledAppClosure(
       if (row.deletingAt) throw userError("apps.beingDeleted");
       await tx
         .update(appsTable)
-        .set({ terminateAfter: null })
+        .set({ terminateAfter: null, closingSince: null })
         .where(eq(appsTable.id, appId));
       return true;
     });
@@ -400,7 +400,7 @@ export async function cancelScheduledAppClosure(
 /** The lifecycle sweep: delete every App whose grace period is over, the way deleteApp does. */
 export async function runDueAppClosures(now = new Date()): Promise<number> {
   const due = await getDb()
-    .select({ id: appsTable.id })
+    .select({ id: appsTable.id, since: appsTable.closingSince })
     .from(appsTable)
     .where(
       and(
@@ -409,8 +409,8 @@ export async function runDueAppClosures(now = new Date()): Promise<number> {
       ),
     );
   let closed = 0;
-  for (const { id } of due) {
-    if (await closuresHeld()) break;
+  for (const { id, since } of due) {
+    if (await closureHeld(since)) continue;
     // The claim re-reads under the row lock: a closure cancelled since the list keeps its App.
     const project = await underAppLock(id, () => beginAppPurge(id, now)).catch(
       (e) => {

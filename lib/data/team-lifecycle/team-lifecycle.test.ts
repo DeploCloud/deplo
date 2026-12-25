@@ -83,7 +83,7 @@ import {
 import {
   cancelTeamClosure,
   closeTeam,
-  closuresHeld,
+  closureHeld,
   myClosingTeams,
   runDueTeamClosures,
   setTeamClosureGraceDays,
@@ -738,34 +738,98 @@ describe("closure (DEP-279)", () => {
     assert.equal((await db.select().from(teamsTable)).length, 2);
   });
 
-  test("an old Deplo that was copied runs no closure, until the copy is cancelled", async () => {
+  const copied = (
+    id: string,
+    state: string,
+    finishedAt: string | null = null,
+  ) => {
+    const now = nowIso();
+    return db
+      .insert(deploMoves)
+      .values({
+        id,
+        side: "source",
+        state,
+        startedBy: "test",
+        finishedAt,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: deploMoves.id,
+        set: { state, finishedAt },
+      });
+  };
+  const hourAgo = () => new Date(Date.now() - 3_600_000).toISOString();
+  const due = () => new Date(Date.now() + 30 * DAY);
+  const held = async () =>
+    (await staff(() => listInstanceTeams())).find((t) => t.id === TEAM_A)
+      ?.closureHeld;
+
+  test("while this Deplo is being copied no closure runs; a code nobody used or a cancelled copy holds none", async () => {
     await staff(() => closeTeam(TEAM_A));
-    const due = new Date(Date.now() + 30 * DAY);
-    const move = (state: string) =>
-      db
-        .insert(deploMoves)
-        .values({
-          id: "dmove_old",
-          side: "source",
-          state,
-          startedBy: "test",
-          createdAt: nowIso(),
-          updatedAt: nowIso(),
-        })
-        .onConflictDoUpdate({ target: deploMoves.id, set: { state } });
-    for (const state of ["copying", "done"]) {
-      await move(state);
-      await runLifecycleSweep(due);
-      assert.equal(await runDueTeamClosures(due), 0, state);
-      assert.equal(await db.$count(teamsTable), 2, state);
+    await copied("dmove_old", "copying");
+    await runLifecycleSweep(due());
+    assert.equal(await runDueTeamClosures(due()), 0);
+    // The date stands: a cancelled copy lets the closure run.
+    assert.equal(await held(), false);
+    for (const state of ["armed", "bound", "cancelled"]) {
+      await copied("dmove_old", state);
+      assert.equal(await closureHeld(null), false, state);
     }
-    // A code nobody used copied nothing.
-    for (const state of ["armed", "bound"]) {
-      await move(state);
-      assert.equal(await closuresHeld(), false, state);
-    }
-    await move("cancelled");
-    assert.equal(await runDueTeamClosures(due), 1);
+    assert.equal(await runDueTeamClosures(due()), 1);
+    await waitForTeardowns();
+  });
+
+  test("a closure decided before the copy ended is held, and runs once cancelled and closed again", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    await copied("dmove_old", "done", nowIso());
+    await runLifecycleSweep(due());
+    assert.equal(await runDueTeamClosures(due()), 0);
+    assert.equal(await held(), true);
+
+    // Closing it again without cancelling keeps the first decision, as it keeps its date.
+    await staff(() => closeTeam(TEAM_A));
+    assert.equal(await held(), true);
+
+    await new Promise((r) => setTimeout(r, 5));
+    await staff(() => cancelTeamClosure(TEAM_A));
+    const [cancelled] = await db
+      .select({ since: teamsTable.closingSince })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, TEAM_A));
+    assert.equal(cancelled!.since, null);
+    assert.equal(await held(), false);
+    await staff(() => closeTeam(TEAM_A));
+    assert.equal(await held(), false);
+    assert.equal(await runDueTeamClosures(due()), 1);
+    await waitForTeardowns();
+  });
+
+  test("a closure decided after one copy is held by the next, and a cancelled copy changes nothing", async () => {
+    await copied("dmove_1", "done", hourAgo());
+    await staff(() => closeTeam(TEAM_A));
+    assert.equal(await held(), false);
+    await copied("dmove_2", "copying");
+    assert.equal(await runDueTeamClosures(due()), 0);
+    await copied("dmove_2", "done", nowIso());
+    assert.equal(await held(), true);
+    assert.equal(await runDueTeamClosures(due()), 0);
+    await copied("dmove_2", "cancelled");
+    assert.equal(await held(), false);
+    assert.equal(await runDueTeamClosures(due()), 1);
+    await waitForTeardowns();
+  });
+
+  test("a closure with no decision date is held only on a copied Deplo", async () => {
+    await staff(() => closeTeam(TEAM_A));
+    await db.update(teamsTable).set({ closingSince: null });
+    await copied("dmove_old", "done", hourAgo());
+    assert.equal(await held(), true);
+    assert.equal(await runDueTeamClosures(due()), 0);
+    await db.delete(deploMoves);
+    assert.equal(await held(), false);
+    assert.equal(await runDueTeamClosures(due()), 1);
     await waitForTeardowns();
   });
 

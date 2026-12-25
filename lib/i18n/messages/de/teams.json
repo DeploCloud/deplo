@@ -36,7 +36,9 @@
       "status": {
         "active": "Aktiv",
         "suspended": "Gesperrt",
-        "closing": "Schließt am {date}"
+        "closing": "Schließt am {date}",
+        "held": "Angehalten: dieses {brand} wurde kopiert",
+        "heldTip": "Diese Schließung wurde vor der Kopie festgelegt und wird hier daher nicht ausgeführt. Um hier zu löschen, brich die Schließung ab und schließe erneut."
       },
       "reasonTip": "Grund: {reason}",
       "plan": {

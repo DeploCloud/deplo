@@ -74,6 +74,8 @@ export const teams = pgTable(
     // Where a suspended team's members go to pay; given by whoever suspended it.
     suspendedPayUrl: text("suspended_pay_url"),
     terminateAfter: isoTimestamptz("terminate_after"),
+    // When that closure was decided: one from before this Deplo was copied is held (ADR-0035).
+    closingSince: isoTimestamptz("closing_since"),
     // Set by whoever provisions the team for its Apps alone: it goes with its last App.
     deleteWhenEmpty: boolean("delete_when_empty").notNull().default(false),
     // Its Apps may send mail on port 25, which a hosting server closes to everyone.

@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { StatusBadge, useLifecycleActions } from "./lifecycle-actions";
 
-const APPS = `query ($id: ID!) { instanceTeamApps(teamId: $id) { id name slug productionUrl suspendedAt suspendedReason suspendedPayUrl closesAt pendingStops } }`;
+const APPS = `query ($id: ID!) { instanceTeamApps(teamId: $id) { id name slug productionUrl suspendedAt suspendedReason suspendedPayUrl closesAt closureHeld pendingStops } }`;
 const SKELETON_APPS = ["acme-web", "acme-api"];
 
 // DEP-279: one App of a team suspended or closed while the rest carries on.

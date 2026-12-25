@@ -52,6 +52,10 @@ const InstanceTeamRef = builder
         description:
           "When the team and everything in it is deleted; null unless it is closing.",
       }),
+      closureHeld: t.exposeBoolean("closureHeld", {
+        description:
+          "The closure was set before this Deplo was copied to another, so it does not run here and closesAt does not apply. Cancel it and close again to run it here.",
+      }),
       ceiling: t.field({
         type: [CapabilityEnum],
         nullable: true,
@@ -99,6 +103,10 @@ const InstanceAppRef = builder
       closesAt: t.exposeString("closesAt", {
         nullable: true,
         description: "When the App is deleted; null unless it is closing.",
+      }),
+      closureHeld: t.exposeBoolean("closureHeld", {
+        description:
+          "The closure was set before this Deplo was copied to another, so it does not run here and closesAt does not apply. Cancel it and close again to run it here.",
       }),
       pendingStops: t.exposeStringList("pendingStops"),
     }),

@@ -36,7 +36,9 @@
       "status": {
         "active": "Attivo",
         "suspended": "Sospeso",
-        "closing": "Chiude il {date}"
+        "closing": "Chiude il {date}",
+        "held": "In attesa: questo {brand} è stato copiato",
+        "heldTip": "Questa chiusura è stata decisa prima della copia, quindi qui non viene eseguita. Per eliminare qui, annulla la chiusura e chiudi di nuovo."
       },
       "reasonTip": "Motivo: {reason}",
       "plan": {

@@ -3684,6 +3684,11 @@ type HostnameCertificate {
 type InstanceApp {
   """When the App is deleted; null unless it is closing."""
   closesAt: String
+
+  """
+  The closure was set before this Deplo was copied to another, so it does not run here and closesAt does not apply. Cancel it and close again to run it here.
+  """
+  closureHeld: Boolean
   id: ID!
   name: String
   pendingStops: [String!]
@@ -3906,6 +3911,11 @@ type InstanceTeam {
   When the team and everything in it is deleted; null unless it is closing.
   """
   closesAt: String
+
+  """
+  The closure was set before this Deplo was copied to another, so it does not run here and closesAt does not apply. Cancel it and close again to run it here.
+  """
+  closureHeld: Boolean
   databaseCount: Int
 
   """

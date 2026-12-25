@@ -2325,6 +2325,13 @@
       "when": 1798240733539,
       "tag": "0342_account_links",
       "breakpoints": true
+    },
+    {
+      "idx": 343,
+      "version": "7",
+      "when": 1798242567465,
+      "tag": "0343_closing_since",
+      "breakpoints": true
     }
   ]
 }

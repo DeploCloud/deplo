@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull, lte } from "drizzle-orm";
+import { and, eq, isNotNull, lte, max } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
@@ -101,7 +101,7 @@ export async function scheduleTeamClosure(
     const at = new Date(Date.now() + days * DAY_MS).toISOString();
     await getDb()
       .update(teamsTable)
-      .set({ terminateAfter: at })
+      .set({ terminateAfter: at, closingSince: nowIso() })
       .where(eq(teamsTable.id, teamId));
     await recordActivity(
       "instance",
@@ -118,6 +118,7 @@ export interface ClosingTeam {
   id: string;
   name: string;
   closesAt: string;
+  closureHeld: boolean;
 }
 
 /** The caller's closing teams: with no other left, members see "No active services" and an instance admin can cancel. */
@@ -129,6 +130,7 @@ export async function myClosingTeams(): Promise<ClosingTeam[]> {
       id: teamsTable.id,
       name: teamsTable.name,
       closesAt: teamsTable.terminateAfter,
+      closingSince: teamsTable.closingSince,
     })
     .from(membershipsTable)
     .innerJoin(teamsTable, eq(teamsTable.id, membershipsTable.teamId))
@@ -139,21 +141,37 @@ export async function myClosingTeams(): Promise<ClosingTeam[]> {
       ),
     )
     .orderBy(teamsTable.terminateAfter);
-  return rows.map((t) => ({ ...t, closesAt: t.closesAt! }));
+  const held = await heldByCopy();
+  return rows.map(({ closingSince, ...t }) => ({
+    ...t,
+    closesAt: t.closesAt!,
+    closureHeld: held(closingSince),
+  }));
 }
 
-/** Whether this Deplo may not land a closure: a copy is landing in it, or it was copied and the new Deplo names these backups (ADR-0035). */
-export async function closuresHeld(): Promise<boolean> {
+/** Tells which closures this Deplo holds for good: those decided before its last copy ended, whose backups the new Deplo names too (ADR-0035). */
+export async function heldByCopy(): Promise<
+  (closingSince: string | null) => boolean
+> {
+  const [copy] = await getDb()
+    .select({ at: max(deploMoves.finishedAt) })
+    .from(deploMoves)
+    .where(and(eq(deploMoves.side, "source"), eq(deploMoves.state, "done")));
+  const at = copy?.at;
+  if (!at) return () => false;
+  return (since) => !since || new Date(since) <= new Date(at);
+}
+
+/** Whether this Deplo may not land a closure now: it is being copied, a copy is landing in it, or the closure is held by a finished one. */
+export async function closureHeld(
+  closingSince: string | null,
+): Promise<boolean> {
   if (await instanceFrozen()) return true;
-  return (
-    (await getDb().$count(
-      deploMoves,
-      and(
-        eq(deploMoves.side, "source"),
-        inArray(deploMoves.state, ["copying", "done"]),
-      ),
-    )) > 0
+  const copying = await getDb().$count(
+    deploMoves,
+    and(eq(deploMoves.side, "source"), eq(deploMoves.state, "copying")),
   );
+  return copying > 0 || (await heldByCopy())(closingSince);
 }
 
 /** Staff: stop a closure inside its grace period. The team stays suspended. */
@@ -171,7 +189,7 @@ export async function cancelScheduledClosure(
     if (!(await teamState(teamId)).terminateAfter) return;
     await getDb()
       .update(teamsTable)
-      .set({ terminateAfter: null })
+      .set({ terminateAfter: null, closingSince: null })
       .where(eq(teamsTable.id, teamId));
     await recordActivity(
       "instance",
@@ -187,7 +205,7 @@ export async function cancelScheduledClosure(
 export async function runDueTeamClosures(now = new Date()): Promise<number> {
   const db = getDb();
   const due = await db
-    .select({ id: teamsTable.id })
+    .select({ id: teamsTable.id, since: teamsTable.closingSince })
     .from(teamsTable)
     .where(
       and(
@@ -196,8 +214,8 @@ export async function runDueTeamClosures(now = new Date()): Promise<number> {
       ),
     );
   let closed = 0;
-  for (const { id } of due) {
-    if (await closuresHeld()) break;
+  for (const { id, since } of due) {
+    if (await closureHeld(since)) continue;
     const members = (
       await db
         .select({ userId: membershipsTable.userId })

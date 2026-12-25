@@ -849,19 +849,59 @@ describe("closing one App (DEP-279)", () => {
     assert.deepEqual(await appIds(), ["prj_other"]);
   });
 
-  test("an old Deplo that was copied closes no App and deletes no backup file", async () => {
+  test("an App closed before this Deplo was copied is held with its backup files; cancelled and closed again, it goes", async () => {
+    const held = async () =>
+      (await staff(() => listInstanceTeamApps(TEAM_A))).map((a) => [
+        a.id,
+        a.closureHeld,
+      ]);
     await staff(() => closeApp("prj_web"));
+    const now = nowIso();
     await db.insert(deploMoves).values({
       id: "dmove_old",
       side: "source",
       state: "done",
       startedBy: "test",
-      createdAt: nowIso(),
-      updatedAt: nowIso(),
+      finishedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await new Promise((r) => setTimeout(r, 5));
+    await staff(() => closeApp("prj_other"));
+    assert.deepEqual((await held()).sort(), [
+      ["prj_other", false],
+      ["prj_web", true],
+    ]);
+    assert.equal(await runDueAppClosures(later(30)), 1);
+    assert.deepEqual(await appIds(), ["prj_web"]);
+    assert.deepEqual(deleted, []);
+
+    await staff(() => cancelAppClosure("prj_web"));
+    const [web] = await db
+      .select({ since: appsTable.closingSince })
+      .from(appsTable);
+    assert.equal(web!.since, null);
+    await staff(() => closeApp("prj_web"));
+    assert.equal(await runDueAppClosures(later(30)), 1);
+    assert.deepEqual(await appIds(), []);
+  });
+
+  test("an App closing with no decision date is held only on a copied Deplo", async () => {
+    await staff(() => closeApp("prj_web"));
+    await db.update(appsTable).set({ closingSince: null });
+    const now = nowIso();
+    await db.insert(deploMoves).values({
+      id: "dmove_old",
+      side: "source",
+      state: "done",
+      startedBy: "test",
+      finishedAt: now,
+      createdAt: now,
+      updatedAt: now,
     });
     assert.equal(await runDueAppClosures(later(30)), 0);
-    assert.ok((await appIds()).includes("prj_web"));
-    assert.deepEqual(deleted, []);
+    await db.delete(deploMoves);
+    assert.equal(await runDueAppClosures(later(30)), 1);
   });
 
   test("staff cannot close the last App of the only team they are in", async () => {

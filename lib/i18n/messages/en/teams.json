@@ -36,7 +36,9 @@
       "status": {
         "active": "Active",
         "suspended": "Suspended",
-        "closing": "Closes {date}"
+        "closing": "Closes {date}",
+        "held": "On hold: this {brand} was copied",
+        "heldTip": "This closure was set before the copy, so it does not run here. To delete it here, cancel the closure and close it again."
       },
       "reasonTip": "Reason: {reason}",
       "plan": {
