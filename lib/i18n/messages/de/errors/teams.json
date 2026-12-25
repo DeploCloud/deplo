@@ -38,6 +38,7 @@
   },
   "scopedToken": "Dieses API-Token ist eingeschränkt und kann daher kein Team erstellen.",
   "fromProvider": "Teams legt hier dein Anbieter an. Frag ihn, wenn du ein weiteres brauchst.",
+  "smtpNotBlocked": "Dieses {brand} blockiert Port 25 nicht, es gibt also nichts zu öffnen oder zu schließen.",
   "notSuspended": "Dieses Team ist nicht gesperrt.",
   "suspended": {
     "readOnly": "Dieses Team ist gesperrt, daher lässt sich darin nichts ändern. Seine Backups kannst du weiterhin herunterladen.",
@@ -73,7 +74,9 @@
       "memory": "{server} hat nicht genug freien Arbeitsspeicher",
       "disk": "{server} hat nicht genug freien Speicherplatz",
       "cpu": "{server} hat nicht genug freie CPU",
-      "sharedUserIds": "{server} kann die Container-Benutzer der Kunden nicht voneinander trennen"
+      "sharedUserIds": "{server} kann die Container-Benutzer der Kunden nicht voneinander trennen",
+      "agentTooOld": "der Server-Agent auf {server} ist zu alt",
+      "unavailable": "{server} kann gerade nicht genutzt werden"
     }
   }
 }

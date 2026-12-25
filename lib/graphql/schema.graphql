@@ -5913,7 +5913,7 @@ type Mutation {
   setTeamQuota(quota: TeamQuotaInput, teamId: ID!): TeamQuota
 
   """
-  Experimental: open or close port 25 (outgoing mail) for a team's Apps on every server it uses.
+  Experimental: open or close port 25 (outgoing mail) for a team's Apps on every server it uses. Refused on a standard Deplo, which does not block it.
   """
   setTeamSmtp(open: Boolean!, teamId: ID!): TeamSmtpChange
 
@@ -9061,7 +9061,7 @@ type TeamRole {
 
 type TeamSmtpChange {
   """
-  Names of the servers that did not take it yet; the team's next deploy there applies it.
+  Names of the servers that did not take it yet; each takes it when it next connects, or at the team's next deploy there.
   """
   notApplied: [String!]
   open: Boolean

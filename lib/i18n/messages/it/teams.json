@@ -161,7 +161,7 @@
         "close": "Chiudi la porta 25",
         "opened": "Le App di {team} possono inviare email sulla porta 25.",
         "closed": "Le App di {team} non possono più inviare email sulla porta 25.",
-        "notApplied": "Non ancora cambiato su {servers}: lo cambia il prossimo deploy lì."
+        "notApplied": "Non ancora cambiato su {servers}: ognuno lo prende al prossimo collegamento, o al prossimo deploy lì."
       }
     }
   },

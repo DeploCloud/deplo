@@ -38,6 +38,7 @@
   },
   "scopedToken": "Ce jeton d'API a une portée limitée, il ne peut donc pas créer d'équipe.",
   "fromProvider": "Ici, les équipes sont créées par votre fournisseur. Demandez-lui si vous en voulez une autre.",
+  "smtpNotBlocked": "Ce {brand} ne bloque pas le port 25, il n'y a donc rien à ouvrir ou à fermer.",
   "notSuspended": "Cette équipe n'est pas suspendue.",
   "suspended": {
     "readOnly": "Cette équipe est suspendue, rien ne peut donc y être modifié. Ses sauvegardes restent téléchargeables.",
@@ -73,7 +74,9 @@
       "memory": "{server} n’a plus assez de mémoire",
       "disk": "{server} n’a plus assez d’espace disque",
       "cpu": "{server} n’a plus assez de CPU",
-      "sharedUserIds": "{server} ne peut pas séparer les utilisateurs des conteneurs des clients"
+      "sharedUserIds": "{server} ne peut pas séparer les utilisateurs des conteneurs des clients",
+      "agentTooOld": "l'agent du serveur {server} est trop ancien",
+      "unavailable": "{server} ne peut pas être utilisé pour le moment"
     }
   }
 }

@@ -161,7 +161,7 @@
         "close": "Fermer le port 25",
         "opened": "Les Apps de {team} peuvent envoyer des e-mails sur le port 25.",
         "closed": "Les Apps de {team} ne peuvent plus envoyer d'e-mails sur le port 25.",
-        "notApplied": "Pas encore changé sur {servers} : le prochain deploy là-bas le change."
+        "notApplied": "Pas encore changé sur {servers} : chacun le prend à sa prochaine connexion, ou au prochain deploy là-bas."
       }
     }
   },

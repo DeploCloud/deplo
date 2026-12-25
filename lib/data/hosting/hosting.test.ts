@@ -75,6 +75,7 @@ let calls: Call[] = [];
 let connects = 0;
 let caps: Record<string, string[]> = {};
 let down = new Set<string>();
+let failsFor = "";
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -93,7 +94,10 @@ before(async () => {
       hello: async () => ({ capabilities: caps[server] ?? ALL }),
       applyHostFirewall: log("applyHostFirewall"),
       applyServerLogs: log("applyServerLogs"),
-      applyTeamSmtp: log("applyTeamSmtp", { missingNetworks: [] }),
+      applyTeamSmtp: async (req: { teamId: string }) => {
+        if (req.teamId === failsFor) throw new Error("nft failed");
+        return log("applyTeamSmtp", { missingNetworks: [] })(req);
+      },
       auditHostReach: log("auditHostReach", {
         findings: 1,
         probes: [
@@ -148,6 +152,7 @@ beforeEach(async () => {
   connects = 0;
   caps = {};
   down = new Set();
+  failsFor = "";
 });
 
 const as = <T>(userId: string, fn: () => Promise<T>, teamId = TEAM_A) =>
@@ -191,11 +196,53 @@ test("hosting: link applies firewall and server logs with 30 and 90 days", async
   await link();
   assert.deepEqual(rpcs(), [
     "applyHostFirewall",
+    "applyTeamSmtp",
     "applyServerLogs",
     "auditHostReach",
   ]);
   assert.deepEqual(calls[0]!.arg, { blockSmtp: true, guardHost: true });
-  assert.deepEqual(calls[1]!.arg, logDays(30, 90));
+  assert.deepEqual(calls[2]!.arg, logDays(30, 90));
+});
+
+test("a port 25 closed while the server was off closes at its next link", async () => {
+  await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  await seedServer(db, "srv_far", { provisioned: true });
+  await staff(() => setTeamSmtp(TEAM_A, true));
+  await staff(() => setTeamSmtp(TEAM_B, true));
+  down.add(SERVER_1);
+  assert.deepEqual(await staff(() => setTeamSmtp(TEAM_A, false)), {
+    open: false,
+    notApplied: [await nameOf(SERVER_1)],
+  });
+  down.clear();
+  calls = [];
+  await link();
+  const smtp = () =>
+    sent()
+      .filter((c) => c.rpc === "applyTeamSmtp")
+      .map((c) => c.arg as { teamId: string; open: boolean })
+      .sort((a, b) => a.teamId.localeCompare(b.teamId));
+  const both = [
+    { teamId: TEAM_A, open: false, networks: [NET_A] },
+    { teamId: TEAM_B, open: true, networks: [`deplo-team-${TEAM_B}`] },
+  ].sort((a, b) => a.teamId.localeCompare(b.teamId));
+  assert.deepEqual(smtp(), both);
+
+  // Nothing of theirs runs there.
+  calls = [];
+  await hostingLinkSetup("srv_far", { capabilities: ALL });
+  assert.deepEqual(smtp(), []);
+
+  // One team that fails holds back neither the others nor the logs.
+  calls = [];
+  failsFor = both[0]!.teamId;
+  await link();
+  assert.deepEqual(smtp(), [both[1]]);
+  assert.ok(rpcs().includes("applyServerLogs"));
+
+  calls = [];
+  await link([HOST_GUARD_CAPABILITY]);
+  assert.deepEqual(rpcs(), ["applyHostFirewall"]);
 });
 
 test("the host check runs once by itself, then only when staff ask", async () => {
@@ -206,7 +253,7 @@ test("the host check runs once by itself, then only when staff ask", async () =>
   assert.ok(first.checkedAt);
   calls = [];
   await link();
-  assert.deepEqual(rpcs(), ["applyHostFirewall", "applyServerLogs"]);
+  assert.ok(!rpcs().includes("auditHostReach"));
 
   calls = [];
   await assert.rejects(as(USER_1, () => auditServerHostReach(SERVER_1)));
@@ -356,22 +403,24 @@ test("a server that missed the change is named, and takes it at the next deploy"
   );
 });
 
-test("standard profile: a deploy touches port 25 only for a team opened on purpose", async () => {
+test("standard profile: port 25 is refused with a reason, and no deploy sends it", async () => {
   setProfile("standard");
-  const deploy = () =>
-    prepareDeployNetwork(ALL, {
-      serverId: SERVER_1,
-      appId: "prj_web",
-      network: NET_A,
-    });
-  await deploy();
+  await assert.rejects(
+    as(USER_1, () => setTeamSmtp(TEAM_A, true)),
+    refusal("access.instanceAdminOnly"),
+  );
+  for (const open of [true, false])
+    await assert.rejects(
+      staff(() => setTeamSmtp(TEAM_A, open)),
+      refusal("teams.smtpNotBlocked"),
+    );
+  assert.deepEqual(await db.select().from(activities), []);
+  await prepareDeployNetwork(ALL, {
+    serverId: SERVER_1,
+    appId: "prj_web",
+    network: NET_A,
+  });
   assert.equal(connects, 0);
-  await db
-    .update(teamsTable)
-    .set({ smtpOpen: true })
-    .where(eq(teamsTable.id, TEAM_A));
-  await deploy();
-  assert.deepEqual(rpcs(), ["applyTeamSmtp"]);
 });
 
 test("setNetworkLogDays re-sends applyServerLogs with the new days", async () => {
@@ -397,7 +446,10 @@ test("setNetworkLogDays re-sends applyServerLogs with the new days", async () =>
   assert.deepEqual(sent()[0]!.arg, logDays(10, 7));
   calls = [];
   await link();
-  assert.deepEqual(sent()[1]!.arg, logDays(10, 7));
+  assert.deepEqual(
+    sent().find((c) => c.rpc === "applyServerLogs")!.arg,
+    logDays(10, 7),
+  );
 });
 
 test("network logs are kept a whole number of days, at least one", async () => {

@@ -118,7 +118,7 @@ const TeamSmtpChangeRef = builder
       open: t.exposeBoolean("open"),
       notApplied: t.exposeStringList("notApplied", {
         description:
-          "Names of the servers that did not take it yet; the team's next deploy there applies it.",
+          "Names of the servers that did not take it yet; each takes it when it next connects, or at the team's next deploy there.",
       }),
     }),
   });
@@ -203,7 +203,7 @@ builder.mutationFields((t) => ({
     type: TeamSmtpChangeRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: open or close port 25 (outgoing mail) for a team's Apps on every server it uses.",
+      "Experimental: open or close port 25 (outgoing mail) for a team's Apps on every server it uses. Refused on a standard Deplo, which does not block it.",
     args: {
       teamId: t.arg.id({ required: true }),
       open: t.arg.boolean({ required: true }),

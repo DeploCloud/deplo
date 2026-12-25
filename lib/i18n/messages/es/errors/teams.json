@@ -38,6 +38,7 @@
   },
   "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo.",
   "fromProvider": "Aquí los equipos los crea tu proveedor. Pídeselo si necesitas otro.",
+  "smtpNotBlocked": "Este {brand} no bloquea el puerto 25, así que no hay nada que abrir o cerrar.",
   "notSuspended": "Este equipo no está suspendido.",
   "suspended": {
     "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus backups aún se pueden descargar.",
@@ -73,7 +74,9 @@
       "memory": "a {server} no le queda suficiente memoria",
       "disk": "a {server} no le queda suficiente espacio en disco",
       "cpu": "a {server} no le queda suficiente CPU",
-      "sharedUserIds": "{server} no puede mantener separados los usuarios de los contenedores de los clientes"
+      "sharedUserIds": "{server} no puede mantener separados los usuarios de los contenedores de los clientes",
+      "agentTooOld": "el agente del servidor {server} es demasiado antiguo",
+      "unavailable": "{server} no se puede usar en este momento"
     }
   }
 }

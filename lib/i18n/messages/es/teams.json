@@ -161,7 +161,7 @@
         "close": "Cerrar el puerto 25",
         "opened": "Las Apps de {team} pueden enviar correo por el puerto 25.",
         "closed": "Las Apps de {team} ya no pueden enviar correo por el puerto 25.",
-        "notApplied": "Aún sin cambiar en {servers}: lo cambia el próximo deploy allí."
+        "notApplied": "Aún sin cambiar en {servers}: cada uno lo toma la próxima vez que se conecte, o en el próximo deploy allí."
       }
     }
   },

@@ -15,6 +15,7 @@ import { recordActivity } from "../activity";
 import { teamNetworksOn, teamServerIds } from "../ip-pool/binding";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
+import { isHostingProfile } from "./profile";
 
 // DEP-284: port 25 out of a hosting server is closed until staff open it for one team.
 export async function teamSmtpOpen(teamId: string): Promise<boolean> {
@@ -27,7 +28,7 @@ export async function teamSmtpOpen(teamId: string): Promise<boolean> {
 
 export interface TeamSmtpChange {
   open: boolean;
-  /** Names of the servers that did not take it now; each takes it at the team's next deploy there. */
+  /** Names of the servers that did not take it now; each takes it at its next link, or the team's next deploy there. */
   notApplied: string[];
 }
 
@@ -45,6 +46,8 @@ export async function applyTeamSmtp(
   open: boolean,
   opts: { actor: string },
 ): Promise<TeamSmtpChange> {
+  // Only a hosting Deplo blocks port 25: elsewhere this would say it did something.
+  if (!(await isHostingProfile())) throw userError("teams.smtpNotBlocked");
   const updated = await getDb()
     .update(teamsTable)
     .set({ smtpOpen: open })

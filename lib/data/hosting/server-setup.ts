@@ -21,15 +21,17 @@ import {
 } from "../../infra/agent-client/hello-capabilities";
 import type { Server } from "../../types/server";
 import { recordActivity } from "../activity";
+import { serverTeamIds } from "../ip-pool/binding";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById, listAllServers } from "../servers/roster";
 import { isHostingProfile } from "./profile";
+import { sendTeamSmtp } from "./smtp";
 import { serversRefusedForSharedUserIds } from "./userns";
 
 const MAX_INT32 = 2 ** 31 - 1;
 
-/** Every time a hosting server links: port 25 closed, the host guarded, the logs on; the host check once. */
+/** Every time a hosting server links: port 25 as staff left it, the host guarded, the logs on; the host check once. */
 export async function hostingLinkSetup(
   serverId: string,
   hello: { capabilities: readonly string[] },
@@ -49,11 +51,23 @@ export async function hostingLinkSetup(
   try {
     if (blockSmtp || guardHost)
       await conn.applyHostFirewall({ blockSmtp, guardHost });
+    if (blockSmtp) await sendSmtpOfTeams(conn, serverId);
     if (logs) await sendServerLogs(conn, serverId, logs);
     if (audit) await runHostAudit(conn, serverId);
   } finally {
     conn.close();
   }
+}
+
+// The server agent keeps the last choice it was sent: one made while it was off arrives here.
+async function sendSmtpOfTeams(
+  conn: AgentConnection,
+  serverId: string,
+): Promise<void> {
+  for (const teamId of await serverTeamIds(serverId))
+    await sendTeamSmtp(conn, teamId, serverId).catch((e) =>
+      console.warn(`[deplo] port 25 for ${teamId} on ${serverId}:`, e),
+    );
 }
 
 interface LogsKept {

@@ -300,3 +300,17 @@ export async function teamServerIds(teamId: string): Promise<string[]> {
   ]);
   return [...new Set([...apps, ...dbs, ...sampled].map((r) => r.id))];
 }
+
+/** The other way round: every team `teamServerIds` answers this server for. */
+export async function serverTeamIds(serverId: string): Promise<string[]> {
+  const db = getDb();
+  const rows = await Promise.all(
+    [appsTable, databasesTable, teamServerUsage].map((t) =>
+      db
+        .selectDistinct({ id: t.teamId })
+        .from(t)
+        .where(eq(t.serverId, serverId)),
+    ),
+  );
+  return [...new Set(rows.flat().map((r) => r.id))];
+}
