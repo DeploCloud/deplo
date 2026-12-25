@@ -7,7 +7,7 @@ import {
   primaryKey,
   index,
   check,
-  jsonb,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 import { isoTimestamptz } from "../columns";
@@ -33,11 +33,6 @@ export const serverIpAddresses = pgTable(
   ],
 );
 
-export interface PortsLeftOn {
-  apps: string[];
-  databases: string[];
-}
-
 // Kept 24 months after release for abuse lookups: no foreign key, so it outlives its team and server.
 export const ipAssignments = pgTable(
   "ip_assignments",
@@ -55,12 +50,32 @@ export const ipAssignments = pgTable(
     assignedAt: isoTimestamptz("assigned_at").notNull(),
     releasedBy: text("released_by"),
     releasedAt: isoTimestamptz("released_at"),
-    // Workloads whose ports a release could not move: the address is given to nobody until they render again (decision 2026-12-25).
-    portsLeftOn: jsonb("ports_left_on").$type<PortsLeftOn>(),
   },
   (t) => [
     index("ip_assignments_server_idx").on(t.serverId, t.address),
     index("ip_assignments_team_idx").on(t.teamId),
+    uniqueIndex("ip_assignments_held_uq")
+      .on(t.serverId, t.address)
+      .where(sql`${t.releasedAt} IS NULL`),
+  ],
+);
+
+export type PortsKind = "app" | "database";
+
+// Workloads whose ports a release could not move: the address is given to nobody until they render again (decision 2026-12-25).
+export const ipPortsLeft = pgTable(
+  "ip_ports_left",
+  {
+    assignmentId: text("assignment_id")
+      .notNull()
+      .references(() => ipAssignments.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<PortsKind>().notNull(),
+    workloadId: text("workload_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.assignmentId, t.kind, t.workloadId] }),
+    index("ip_ports_left_workload_idx").on(t.kind, t.workloadId),
+    check("ip_ports_left_kind_check", sql`${t.kind} IN ('app', 'database')`),
   ],
 );
 

@@ -9,7 +9,7 @@ import {
   appPorts,
   apps as appsTable,
 } from "../../db/schema/control-plane/apps";
-import { ipAssignments } from "../../db/schema/control-plane/network";
+import { ipPortsLeft } from "../../db/schema/control-plane/network";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import {
@@ -43,6 +43,7 @@ import { renderCompose } from "../../deploy/build/compose-render";
 import { __resetCooldowns } from "../../notify/cooldown";
 import { insertDomain } from "../app-graph-load";
 import { uniqueAutoDomainName } from "../domains/hostname-claim";
+import { fakeAddressBook } from "./address-book-test-helpers";
 import { setPoolAddress } from "./pool";
 import { assignAddress, releaseAddress } from "./assign";
 
@@ -67,6 +68,7 @@ export let broughtUp: {
   services?: string[];
   composeUpArgs: string[];
 }[] = [];
+export const addressBook = fakeAddressBook();
 /** What a deploy sends the agent. */
 export let deploys: DeployRequest[] = [];
 /** What a test does while the agent brings a stack up, or gives an address back. */
@@ -94,12 +96,12 @@ export function releaseFixture(): void {
             deploys.push(req);
             yield { seq: 1, result: { ready: true } };
           },
-          bindAddress: async () => ({}),
-          unbindAddress: async () => {
+          bindAddress: addressBook.bindAddress,
+          unbindAddress: async (req: { address: string }) => {
             await during.unbind?.();
-            return {};
+            return addressBook.unbindAddress(req);
           },
-          setNetworkEgress: async () => ({}),
+          setNetworkEgress: addressBook.setNetworkEgress,
           readStack: async (slug: string) => {
             if (unreachable.has(slug)) throw new Error("server unreachable");
             if (neverDeployed.has(slug)) return { exists: false, yaml: "" };
@@ -149,6 +151,7 @@ export function releaseFixture(): void {
   });
   beforeEach(async () => {
     delete (globalThis as Record<symbol, unknown>)[PROFILE];
+    addressBook.reset();
     unreachable = new Set();
     neverDeployed = new Set();
     stopRefused = new Set();
@@ -260,13 +263,36 @@ export const blockedBy = (name: RegExp) => (e: unknown) =>
   (e as { key?: string }).key === "servers.ipPool.portsLeftOn" &&
   name.test(String((e as { params?: { names?: string } }).params?.names));
 
-export const markOf = async (id: string) =>
-  (
-    await db
-      .select({ left: ipAssignments.portsLeftOn })
-      .from(ipAssignments)
-      .where(eq(ipAssignments.id, id))
-  )[0]!.left;
+export async function markOf(id: string) {
+  const left = await db
+    .select()
+    .from(ipPortsLeft)
+    .where(eq(ipPortsLeft.assignmentId, id));
+  const of = (kind: string) =>
+    left
+      .filter((l) => l.kind === kind)
+      .map((l) => l.workloadId)
+      .sort();
+  return left.length ? { apps: of("app"), databases: of("database") } : null;
+}
+
+export async function mark(
+  id: string,
+  left: { apps: string[]; databases: string[] },
+): Promise<void> {
+  await db.insert(ipPortsLeft).values([
+    ...left.apps.map((w) => ({
+      assignmentId: id,
+      kind: "app" as const,
+      workloadId: w,
+    })),
+    ...left.databases.map((w) => ({
+      assignmentId: id,
+      kind: "database" as const,
+      workloadId: w,
+    })),
+  ]);
+}
 
 export const onlyWeb = { apps: ["prj_web"], databases: [] };
 

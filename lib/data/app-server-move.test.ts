@@ -12,7 +12,7 @@ import {
   deployments as deploymentsTable,
   pendingTeardowns,
 } from "../db/schema/control-plane/deployments";
-import { ipAssignments } from "../db/schema/control-plane/network";
+import { ipAssignments, ipPortsLeft } from "../db/schema/control-plane/network";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { activities } from "../db/schema/control-plane/activity";
@@ -400,14 +400,23 @@ async function releasedWithPorts(...servers: string[]): Promise<void> {
       assignedAt: T0,
       assignedBy: "staff",
       releasedAt: T0,
-      portsLeftOn: { apps: [APP], databases: [] },
+    })),
+  );
+  await db.insert(ipPortsLeft).values(
+    servers.map((serverId) => ({
+      assignmentId: `ipa_${serverId}`,
+      kind: "app" as const,
+      workloadId: APP,
     })),
   );
 }
 const stillWaiting = async () =>
-  (await db.select().from(ipAssignments))
-    .filter((r) => r.portsLeftOn)
-    .map((r) => r.serverId);
+  (
+    await db
+      .select({ serverId: ipAssignments.serverId })
+      .from(ipPortsLeft)
+      .innerJoin(ipAssignments, eq(ipAssignments.id, ipPortsLeft.assignmentId))
+  ).map((r) => r.serverId);
 
 test("a move with nothing to copy frees the old server's address, not one released on the new server", async () => {
   await pendingMove();

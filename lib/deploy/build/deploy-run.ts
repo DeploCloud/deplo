@@ -154,7 +154,7 @@ async function runDeployment(depId: string): Promise<void> {
       // They may keep the old container, which still publishes on the address that was given back.
       if (
         dropped.length > 0 &&
-        ((await releasesWaitingOn("apps", project.id)).length > 0 ||
+        ((await releasesWaitingOn("app", project.id)).length > 0 ||
           (await releasedOn({ ...project, serverId: runServerId })).length > 0)
       ) {
         log(

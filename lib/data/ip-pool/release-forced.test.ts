@@ -39,6 +39,7 @@ import {
   giveToB,
   GONE,
   LEFT,
+  mark,
   markOf,
   release,
   releaseFixture,
@@ -84,25 +85,18 @@ for (const fails of [true, false])
 test("a Deplo that stops halfway through a release leaves the address held", async () => {
   const gone = await give(GONE);
   await give(LEFT);
-  const rows = () =>
-    db.select().from(ipAssignments).where(eq(ipAssignments.id, gone));
-  let halfway: Awaited<ReturnType<typeof rows>> = [];
+  let halfway: Awaited<ReturnType<typeof markOf>> = null;
   during.reroute = async () => {
-    if (!halfway.length) halfway = await rows();
+    halfway ??= await markOf(gone);
   };
   await release(gone);
-  assert.ok(halfway[0]!.releasedAt);
-  assert.deepEqual(halfway[0]!.portsLeftOn?.apps.toSorted(), [
-    "prj_stack",
-    "prj_web",
-  ]);
-  assert.deepEqual(halfway[0]!.portsLeftOn?.databases, ["db_main"]);
+  assert.deepEqual(halfway, {
+    apps: ["prj_stack", "prj_web"],
+    databases: ["db_main"],
+  });
   assert.equal(await markOf(gone), null, "all of them moved in the end");
 
-  await db
-    .update(ipAssignments)
-    .set({ portsLeftOn: halfway[0]!.portsLeftOn })
-    .where(eq(ipAssignments.id, gone));
+  await mark(gone, halfway!);
   await assert.rejects(giveToB(), blockedBy(/prj_web/));
 });
 
@@ -117,7 +111,7 @@ test("a release that cannot leave the server marks nothing", async () => {
     .from(ipAssignments)
     .where(eq(ipAssignments.id, gone));
   assert.equal(row!.releasedAt, null);
-  assert.equal(row!.portsLeftOn, null);
+  assert.equal(await markOf(gone), null);
 });
 
 test("an App that never had a port on the address is not applied again, and does not hold it", async () => {

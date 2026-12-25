@@ -308,7 +308,7 @@ export async function commitOutcome(
   if (ok && target.kind !== "preview") {
     await clearPendingChangesCoveredBy(target.appId, depId);
     await portsMovedOff(
-      "apps",
+      "app",
       target.appId,
       lt(ipAssignments.releasedAt, startOf(depId)),
     );

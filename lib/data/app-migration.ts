@@ -165,7 +165,7 @@ async function runMigration(
       ));
     await clearMarker(appId);
     if (gone)
-      await portsMovedOff("apps", appId, eq(ipAssignments.serverId, from));
+      await portsMovedOff("app", appId, eq(ipAssignments.serverId, from));
     emit(
       "info",
       hasStack
@@ -259,7 +259,7 @@ async function runMigration(
 
   await clearMarker(appId);
   if (!teardownNote)
-    await portsMovedOff("apps", appId, eq(ipAssignments.serverId, from));
+    await portsMovedOff("app", appId, eq(ipAssignments.serverId, from));
   await clearDataCopyError({ kind: "app", id: appId });
   emit(
     teardownNote || !newUp ? "warn" : "info",

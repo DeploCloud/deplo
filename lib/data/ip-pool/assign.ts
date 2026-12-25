@@ -15,8 +15,9 @@ import {
 } from "../../db/schema/control-plane/identity";
 import {
   ipAssignments,
+  ipPortsLeft,
   serverIpAddresses,
-  type PortsLeftOn,
+  type PortsKind,
 } from "../../db/schema/control-plane/network";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
@@ -124,18 +125,23 @@ export async function assignAddressAs(
     await bindOn(server.id, server.name, address);
     const id = newId("ipa");
     try {
-      await db.insert(ipAssignments).values({
-        id,
-        serverId: server.id,
-        address,
-        teamId: input.teamId,
-        teamName: team.name,
-        appId: input.appId ?? null,
-        appName,
-        billingClientRef: opts.billingClientRef ?? null,
-        assignedBy: opts.actor,
-        assignedAt: nowIso(),
-      });
+      const given = await db
+        .insert(ipAssignments)
+        .values({
+          id,
+          serverId: server.id,
+          address,
+          teamId: input.teamId,
+          teamName: team.name,
+          appId: input.appId ?? null,
+          appName,
+          billingClientRef: opts.billingClientRef ?? null,
+          assignedBy: opts.actor,
+          assignedAt: nowIso(),
+        })
+        .onConflictDoNothing()
+        .returning({ id: ipAssignments.id });
+      if (!given.length) throw userError("servers.ipPool.taken", { address });
       await moveNetworks(server.id, input.teamId);
       await markPending(server.id, input.teamId, input.appId ?? null);
       if (!input.appId) await rehostPublicDatabases(server.id, input.teamId);
@@ -143,7 +149,11 @@ export async function assignAddressAs(
       // The bind outlives a reboot: without its row nobody would ever release it.
       await db.delete(ipAssignments).where(eq(ipAssignments.id, id));
       await moveNetworks(server.id, input.teamId)
-        .then(() => unbind(server.id, address))
+        .then(async () => {
+          // Another panel process gave it meanwhile: it is that team's now.
+          if (!(await heldOn(server.id)).some((h) => h.address === address))
+            await unbind(server.id, address);
+        })
         .catch((undo) =>
           console.warn(
             `[deplo] undoing the assign of ${address} failed:`,
@@ -191,30 +201,32 @@ export async function releaseAddressAs(
     if (!row) throw userError("servers.ipPool.notAssigned");
     const workloads = await mayHavePorts(row);
     const at = nowIso();
-    await db
-      .update(ipAssignments)
-      // Marked before anything is tried: whatever stops Deplo from here on, the address stays held.
-      .set({
-        releasedAt: at,
-        releasedBy: opts.actor,
-        portsLeftOn:
-          workloads.apps.length + workloads.dbs.length > 0
-            ? {
-                apps: workloads.apps.map((a) => a.id),
-                databases: workloads.dbs.map((d) => d.id),
-              }
-            : null,
-      })
-      .where(eq(ipAssignments.id, row.id));
+    const marks = [
+      ...workloads.apps.map((a) => ({ kind: "app" as const, id: a.id })),
+      ...workloads.dbs.map((d) => ({ kind: "database" as const, id: d.id })),
+    ].map(({ kind, id }) => ({ assignmentId: row.id, kind, workloadId: id }));
+    // Marked before anything is tried: whatever stops Deplo from here on, the address stays held.
+    await db.transaction(async (tx) => {
+      if (marks.length) await tx.insert(ipPortsLeft).values(marks);
+      await tx
+        .update(ipAssignments)
+        .set({ releasedAt: at, releasedBy: opts.actor })
+        .where(eq(ipAssignments.id, row.id));
+    });
     try {
       await moveNetworks(row.serverId, row.teamId);
       await unbind(row.serverId, row.address);
     } catch (e) {
       // Still on the server: the team keeps it until a release goes through.
-      await db
-        .update(ipAssignments)
-        .set({ releasedAt: null, releasedBy: null, portsLeftOn: null })
-        .where(eq(ipAssignments.id, row.id));
+      await db.transaction(async (tx) => {
+        await tx
+          .delete(ipPortsLeft)
+          .where(eq(ipPortsLeft.assignmentId, row.id));
+        await tx
+          .update(ipAssignments)
+          .set({ releasedAt: null, releasedBy: null })
+          .where(eq(ipAssignments.id, row.id));
+      });
       throw e;
     }
     const bounds = await teamBounds(row.teamId);
@@ -378,11 +390,11 @@ export async function freeAfterStop(appId: string): Promise<void> {
       address: ipAssignments.address,
     })
     .from(ipAssignments)
-    .where(waitsOn("apps", appId));
+    .where(waitsOn("app", appId));
   for (const row of rows)
     try {
       if (!(await mayPublishOn(appId, row, false, true)))
-        await stopWaiting("apps", appId, eq(ipAssignments.id, row.id));
+        await stopWaiting("app", appId, eq(ipAssignments.id, row.id));
     } catch (e) {
       console.warn(`[deplo] ${appId} still holds ${row.address}:`, e);
     }
@@ -466,7 +478,7 @@ async function reapplyPorts(
   const stopFailed = new Set(unstopped.map((u) => u.id));
   const names: string[] = [];
   const attempt = async (
-    kind: keyof PortsLeftOn,
+    kind: PortsKind,
     w: { id: string; name: string },
     mayStay: () => Promise<boolean>,
   ) => {
@@ -479,7 +491,7 @@ async function reapplyPorts(
     names.push(w.name);
   };
   for (const app of apps)
-    await attempt("apps", app, async () => {
+    await attempt("app", app, async () => {
       const elsewhere = app.serverId !== row.serverId;
       // A render would start a suspended App, and one moving away renders on its new server.
       if (
@@ -501,7 +513,7 @@ async function reapplyPorts(
       return mayPublishOn(app.id, row, stopFailed.has(app.id));
     });
   for (const d of dbs)
-    await attempt("databases", d, () =>
+    await attempt("database", d, () =>
       withKeyedLock(
         d.id,
         async () => (await rerouteDatabase(d.id)) === "deferred",
@@ -535,17 +547,19 @@ async function portsStillOn(
 ): Promise<string[]> {
   const db = getDb();
   const marks = await db
-    .select({ left: ipAssignments.portsLeftOn })
-    .from(ipAssignments)
+    .select({ kind: ipPortsLeft.kind, id: ipPortsLeft.workloadId })
+    .from(ipPortsLeft)
+    .innerJoin(ipAssignments, eq(ipAssignments.id, ipPortsLeft.assignmentId))
     .where(
       and(
         eq(ipAssignments.serverId, serverId),
         eq(ipAssignments.address, address),
-        isNotNull(ipAssignments.portsLeftOn),
       ),
     );
-  const apps = marks.flatMap((m) => m.left?.apps ?? []);
-  const dbs = marks.flatMap((m) => m.left?.databases ?? []);
+  const of = (kind: PortsKind) =>
+    marks.filter((m) => m.kind === kind).map((m) => m.id);
+  const apps = of("app");
+  const dbs = of("database");
   const [liveApps, liveDbs] = await Promise.all([
     apps.length
       ? db

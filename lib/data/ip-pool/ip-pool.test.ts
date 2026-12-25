@@ -48,6 +48,7 @@ import {
   teamNetwork,
 } from "./pool";
 import { assignAddress, releaseAddress } from "./assign";
+import { fakeAddressBook } from "./address-book-test-helpers";
 import { prepareDeployNetwork } from "./egress";
 import { portBindingFor } from "./binding";
 import { hostPortClaimed } from "../host-ports";
@@ -74,25 +75,32 @@ let pg: PGlite;
 let calls: { rpc: string; arg: unknown }[] = [];
 let caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
 let failing: string | null = null;
+const book = fakeAddressBook();
+let onBind: (() => Promise<void>) | null = null;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
   __setAgentConnectorForTest(async () => {
-    const log = (rpc: string) => async (arg: unknown) => {
-      calls.push({ rpc, arg });
-      if (rpc === failing) {
-        failing = null;
-        throw new Error(`${rpc} failed`);
-      }
-      return {};
-    };
+    const log =
+      <A>(rpc: string, run: (arg: A) => Promise<unknown>) =>
+      async (arg: A) => {
+        calls.push({ rpc, arg });
+        if (rpc === failing) {
+          failing = null;
+          throw new Error(`${rpc} failed`);
+        }
+        return run(arg);
+      };
     return {
       hello: async () => ({ capabilities: caps }),
       readStack: async () => ({ exists: false, yaml: "" }),
-      bindAddress: log("bindAddress"),
-      unbindAddress: log("unbindAddress"),
-      setNetworkEgress: log("setNetworkEgress"),
+      bindAddress: log("bindAddress", async (req: { address: string }) => {
+        await onBind?.();
+        return book.bindAddress(req);
+      }),
+      unbindAddress: log("unbindAddress", book.unbindAddress),
+      setNetworkEgress: log("setNetworkEgress", book.setNetworkEgress),
       close() {},
     } as unknown as AgentConnection;
   });
@@ -106,6 +114,7 @@ after(async () => {
   await pg.close();
 });
 beforeEach(async () => {
+  book.reset();
   calls = [];
   caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
   failing = null;
@@ -288,6 +297,49 @@ describe("the IP pool (DEP-282)", () => {
       1,
       "unbound once",
     );
+  });
+
+  test("an address goes back once the team's Apps are gone, and stays while a container of its network is left", async () => {
+    const id = await giveTeamA();
+    await db.delete(appsTable).where(eq(appsTable.id, "prj_web"));
+    await assert.rejects(
+      staff(() => releaseAddress(id)),
+      /leaves from/,
+    );
+    assert.equal((await db.select().from(ipAssignments))[0]!.releasedAt, null);
+    book.empty.add(TEAM_NET);
+    await staff(() => releaseAddress(id));
+    assert.ok((await db.select().from(ipAssignments))[0]!.releasedAt);
+    assert.equal(book.bound.size, 0);
+  });
+
+  test("two panels giving one address at once: the database lets one through, and it keeps the address", async () => {
+    await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
+    const row = (id: string, releasedAt: string | null = null) => ({
+      id,
+      serverId: SERVER_1,
+      address: DEDICATED,
+      teamId: TEAM_B,
+      teamName: "B",
+      assignedBy: "staff",
+      assignedAt: "2026-12-10T00:00:00.000Z",
+      releasedAt,
+    });
+    onBind = async () => {
+      onBind = null;
+      await db.insert(ipAssignments).values(row("ipa_other_panel"));
+    };
+    calls = [];
+    await assert.rejects(giveTeamA(), refusal("servers.ipPool.taken"));
+    assert.equal(calls.filter((c) => c.rpc === "unbindAddress").length, 0);
+    assert.deepEqual(
+      (await db.select().from(ipAssignments)).map((r) => r.id),
+      ["ipa_other_panel"],
+    );
+    await assert.rejects(db.insert(ipAssignments).values(row("ipa_twice")));
+    await db
+      .insert(ipAssignments)
+      .values(row("ipa_past", "2026-12-11T00:00:00.000Z"));
   });
 
   test("an assign that fails after the bind takes back the egress and the bind", async () => {

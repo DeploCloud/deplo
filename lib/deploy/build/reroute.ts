@@ -83,7 +83,7 @@ async function rerouteAppLocked(
   const serverId = await owningServerIdForDeployKey(project.slug);
   if (!serverId) return "deferred";
   await ensureAppCertificates(appId, [serverId]);
-  const waiting = await releasesWaitingOn("apps", appId);
+  const waiting = await releasesWaitingOn("app", appId);
   const whole =
     waiting.length > 0 ||
     (start &&
@@ -91,7 +91,7 @@ async function rerouteAppLocked(
         .length > 0);
   const done = await rerouteOn(project, serverId, whole);
   if (waiting.length > 0 && done !== "deferred")
-    await portsMovedOff("apps", appId, inArray(ipAssignments.id, waiting));
+    await portsMovedOff("app", appId, inArray(ipAssignments.id, waiting));
   return done;
 }
 

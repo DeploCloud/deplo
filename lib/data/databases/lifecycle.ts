@@ -141,7 +141,7 @@ export async function redeployDatabase(
     await assertNotPausedForMove("database", id);
     // Redis auth rides a --requirepass flag re-applied on every boot, so an empty password disables it.
     const password = databasePassword(cur);
-    const waiting = await releasesWaitingOn("databases", id);
+    const waiting = await releasesWaitingOn("database", id);
     const yaml = await renderDatabaseStack(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {
@@ -160,7 +160,7 @@ export async function redeployDatabase(
       conn.close();
     }
     if (waiting.length > 0)
-      await portsMovedOff("databases", id, inArray(ipAssignments.id, waiting));
+      await portsMovedOff("database", id, inArray(ipAssignments.id, waiting));
     await getDb()
       .update(databasesTable)
       .set({ status: "running" })

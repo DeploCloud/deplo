@@ -227,8 +227,11 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   registration_links: { kind: "copy", rekey: { token_enc: SECRET } },
   registries: { kind: "copy", rekey: { password_enc: SECRET } },
   scheduler_lease: { kind: "skip" },
-  server_ip_addresses: COPY,
+  // The old machines' addresses: this Deplo keeps the pool of its own.
+  server_ip_addresses: { kind: "local" },
+  // Only as history: one still held is copied closed (decision 2026-12-25).
   ip_assignments: COPY,
+  ip_ports_left: { kind: "skip", clear: true },
   // Probed again on the new Deplo's own link.
   server_reach_probes: { kind: "skip", clear: true },
   security_findings: { kind: "skip", clear: true },

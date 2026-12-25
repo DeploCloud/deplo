@@ -167,7 +167,7 @@ test("hosting: a workload that cannot be re-applied does not stop the release; t
     .from(ipAssignments)
     .where(eq(ipAssignments.id, gone));
   assert.ok(row!.releasedAt, "the release went through");
-  assert.deepEqual(row!.portsLeftOn, { apps: ["prj_web"], databases: [] });
+  assert.deepEqual(await markOf(gone), onlyWeb);
   assert.ok(rerouted.stack && rerouted["db-main"], "the others still moved");
   const [said] = await db
     .select()
@@ -207,11 +207,7 @@ test("an App whose re-apply is deferred keeps the address held until it deploys"
     .where(eq(appsTable.id, "prj_web"));
   await release(gone);
   assert.equal(rerouted.web, undefined, "a queued App is not re-applied now");
-  const [row] = await db
-    .select()
-    .from(ipAssignments)
-    .where(eq(ipAssignments.id, gone));
-  assert.deepEqual(row!.portsLeftOn, { apps: ["prj_web"], databases: [] });
+  assert.deepEqual(await markOf(gone), onlyWeb);
   await assert.rejects(giveToB(), blockedBy(/prj_web/));
   await seedDeployment(db, {
     id: "dpl_1",
@@ -420,14 +416,14 @@ test("an App moving to another server holds the address until its old stack is g
   await release(gone);
   assert.deepEqual(await markOf(gone), onlyWeb);
   await assert.rejects(giveToB(), blockedBy(/^prj_web$/));
-  await portsMovedOff("apps", "prj_web");
+  await portsMovedOff("app", "prj_web");
   assert.deepEqual(
     await markOf(gone),
     onlyWeb,
     "a render on the new server says nothing of the old one",
   );
   await setWeb({ migrateFromServerId: null });
-  await portsMovedOff("apps", "prj_web");
+  await portsMovedOff("app", "prj_web");
   assert.equal(await markOf(gone), null);
 });
 

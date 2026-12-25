@@ -223,7 +223,7 @@ export async function rerouteDatabase(
   if (!cur || cur.status === "provisioning") return "deferred";
   if (!opts.start && (await isSuspended(cur.teamId))) return "deferred";
   const password = databasePassword(cur);
-  const waiting = await releasesWaitingOn("databases", id);
+  const waiting = await releasesWaitingOn("database", id);
   const rendered = await renderDatabaseStack(cur, password);
   const whole =
     waiting.length > 0 ||
@@ -247,7 +247,7 @@ export async function rerouteDatabase(
         );
     }
     if (waiting.length > 0)
-      await portsMovedOff("databases", id, inArray(ipAssignments.id, waiting));
+      await portsMovedOff("database", id, inArray(ipAssignments.id, waiting));
     return unchanged ? "unchanged" : "rerouted";
   } finally {
     conn.close();
