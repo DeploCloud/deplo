@@ -242,7 +242,11 @@ test("the container answers 503 with the page, quoted for nginx and compose", ()
   );
   const service = (parse(yaml) as { services: Record<string, Service> })
     .services[SUSPENDED_PAGE_SERVICE];
-  assert.match(service.command!.join(" "), /"\$\$DEPLO_PAGE_CONF"/);
+  assert.deepEqual(service.command, [
+    "sh",
+    "-c",
+    `sed -i 's/^worker_processes .*/worker_processes 1;/' /etc/nginx/nginx.conf && printf '%s' "$$DEPLO_PAGE_CONF" > /etc/nginx/conf.d/default.conf && nginx -t && exec nginx -g 'daemon off;'`,
+  ]);
   assert.ok(service.labels!.includes("traefik.enable=true"));
   assert.ok(
     service.labels!.some((l) => l.endsWith(".rule=Host(`a.example.com`)")),

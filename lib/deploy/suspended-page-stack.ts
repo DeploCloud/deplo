@@ -61,7 +61,8 @@ export function withSuspendedPage(
       command: [
         "sh",
         "-c",
-        `printf '%s' "$$${PAGE_ENV}" > /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'`,
+        // One worker: the image's own nginx.conf sets it, so `-g` cannot.
+        `sed -i 's/^worker_processes .*/worker_processes 1;/' /etc/nginx/nginx.conf && printf '%s' "$$${PAGE_ENV}" > /etc/nginx/conf.d/default.conf && nginx -t && exec nginx -g 'daemon off;'`,
       ],
       environment: [`${PAGE_ENV}=${nginxConf(html)}`],
       labels,
