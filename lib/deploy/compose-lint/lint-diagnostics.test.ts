@@ -1,7 +1,44 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { DEFAULT_BRAND, setCurrentBrand } from "../../branding/current";
 import { lintCompose, needsHostAccess } from "./lint";
+
+test("every message names the brand it is given, and the instance's own on the server", () => {
+  const sources = [
+    "version: '3'",
+    `services:
+  postgres:
+    image: deplo/x:1
+    container_name: x
+    network_mode: bridge
+    networks:
+      default:
+        aliases: [db]
+    volumes: ["$DATA:/a", "./conf:/b", "/srv:/c"]
+  job:
+    image: $IMAGE
+  web:
+    extends:
+      file: other.yml
+      service: web
+`,
+  ];
+  const text = (brand?: string) =>
+    sources
+      .flatMap((s) => lintCompose(s, brand))
+      .map((d) => d.message)
+      .join("\n");
+  assert.equal(text().match(/\bDeplo\b/g)?.length, 13);
+  assert.equal(text("Acme Cloud").match(/Acme Cloud/g)?.length, 13);
+  assert.doesNotMatch(text("Acme Cloud"), /\bDeplo\b/);
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme Cloud" });
+  try {
+    assert.equal(text(), text("Acme Cloud"));
+  } finally {
+    setCurrentBrand(DEFAULT_BRAND);
+  }
+});
 
 test("a reserved service name and a network alias are warned about, not silently handled", () => {
   const diags = lintCompose(

@@ -1,3 +1,5 @@
+import { brandName } from "../branding/current";
+
 export const S3_ARGS_MAX_TOKENS = 8;
 export const S3_ARGS_MAX_TOKEN_LENGTH = 128;
 
@@ -57,7 +59,11 @@ export function s3ArgsIssue(raw: string): S3ArgsIssue | null {
   return null;
 }
 
-export function validateS3Args(raw: string): string | null {
+// `brand` is for the browser: only the server's brandName() knows the instance's name.
+export function validateS3Args(
+  raw: string,
+  brand = brandName(),
+): string | null {
   const p = s3ArgsIssue(raw);
   switch (p?.id) {
     case "tooMany":
@@ -69,7 +75,7 @@ export function validateS3Args(raw: string): string | null {
     case "noValue":
       return `"${p.token}" needs a value, like ${p.token}=true.`;
     case "unknown":
-      return `Deplo doesn't know "${p.name}". The flags it applies are: ${p.allowed}.`;
+      return `${brand} doesn't know "${p.name}". The flags it applies are: ${p.allowed}.`;
     case "notBoolean":
       return `"${p.name}" takes true or false, not "${p.value}".`;
     default:

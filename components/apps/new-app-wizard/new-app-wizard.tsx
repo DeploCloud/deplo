@@ -8,6 +8,7 @@ import { useUrlStep } from "@/lib/wizard-step";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useBrand } from "@/components/brand/brand-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 
 import type { GithubSelection } from "@/components/apps/github-repo-picker";
@@ -144,6 +145,7 @@ export function NewAppWizard({
   const t = useTranslations("newApp");
   const tw = useTranslations("newApp.wizard");
   const format = useFormatter();
+  const brand = useBrand().name;
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const isTemplate = Boolean(template);
@@ -205,7 +207,7 @@ export function NewAppWizard({
   const [uploadFile, setUploadFile] = React.useState<File | null>(dropped);
   const [compose, setCompose] = React.useState(template?.compose ?? "");
   const [composeDiags, setComposeDiags] = React.useState<LintDiagnostic[]>(
-    () => (template?.compose ? lintCompose(template.compose) : []),
+    () => (template?.compose ? lintCompose(template.compose, brand) : []),
   );
   const [extraRouted, setExtraRouted] = React.useState<string[]>([]);
   const [cloneTarget, setCloneTarget] = React.useState<CloneTarget>(() => ({

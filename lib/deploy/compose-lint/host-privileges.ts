@@ -1,3 +1,4 @@
+import { brandName } from "../../branding/current";
 import {
   composeTruthy,
   interpolates,
@@ -312,9 +313,9 @@ export function composeUsesExternalMerge(composeYaml: string): string | null {
   return null;
 }
 
-export function externalMergeMessage(key: string): string {
+export function externalMergeMessage(key: string, brand = brandName()): string {
   return (
-    `\`${key}\` merges configuration from another file, which Deplo can't inspect ` +
+    `\`${key}\` merges configuration from another file, which ${brand} can't inspect ` +
     `before it deploys - it could pull in host access or another team's hostname ` +
     `past the checks here. Inline what you need into this compose file instead.`
   );

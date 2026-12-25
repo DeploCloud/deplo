@@ -1,3 +1,5 @@
+import { brandName } from "../branding/current";
+
 // `deplo/<key>:<deployment>` is where every Deplo build is tagged (deployImageRef); a name a user writes
 // there would run, on a shared server, the image Deplo built for another app.
 const DOCKER_HUB = new Set([
@@ -34,15 +36,16 @@ export function deploImageMessage(
   image: string,
   claim: "deplo" | "unknown",
   who = "This app",
+  brand = brandName(),
 ): string {
   if (claim === "unknown")
     return (
-      `${who} takes its image name from a variable, so Deplo cannot tell whether it is one of the ` +
-      `images Deplo builds for apps (under \`deplo/\`). Write the image name out; a variable in the tag is fine.`
+      `${who} takes its image name from a variable, so ${brand} cannot tell whether it is one of the ` +
+      `images ${brand} builds for apps (under \`deplo/\`). Write the image name out; a variable in the tag is fine.`
     );
   return (
-    `${who} uses \`${image}\`, a name under \`deplo/\`, where Deplo keeps the images it builds for ` +
-    `apps on this server. Use an image from a registry, or let Deplo build this one from its source.`
+    `${who} uses \`${image}\`, a name under \`deplo/\`, where ${brand} keeps the images it builds for ` +
+    `apps on this server. Use an image from a registry, or let ${brand} build this one from its source.`
   );
 }
 

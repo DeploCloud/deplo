@@ -1,4 +1,5 @@
 import yaml from "../../yaml";
+import { brandName } from "../../branding/current";
 
 import {
   REPLICAS_DATA_MESSAGE,
@@ -122,7 +123,11 @@ type ComposeDoc = {
 
 const VALID_RESTART = new Set(["no", "always", "on-failure", "unless-stopped"]);
 
-export function lintCompose(source: string): LintDiagnostic[] {
+// `brand` is for the browser: only the server's brandName() knows the instance's name.
+export function lintCompose(
+  source: string,
+  brand = brandName(),
+): LintDiagnostic[] {
   const diags: LintDiagnostic[] = [];
   const lines = source.split("\n");
 
@@ -186,7 +191,7 @@ export function lintCompose(source: string): LintDiagnostic[] {
     diags.push({
       severity: "error",
       rule: "no-services",
-      message: "No `services:` defined. Deplo has nothing to deploy.",
+      message: `No \`services:\` defined. ${brand} has nothing to deploy.`,
       line: 1,
     });
     return sortDiags(diags);
@@ -235,7 +240,7 @@ export function lintCompose(source: string): LintDiagnostic[] {
       diags.push({
         severity: "warning",
         rule: "reserved-service-name",
-        message: `\`${reservedClaim}\` is a name Deplo's own infrastructure uses. This service cannot be given a domain under it - rename it if it needs one.`,
+        message: `\`${reservedClaim}\` is a name ${brand}'s own infrastructure uses. This service cannot be given a domain under it - rename it if it needs one.`,
         line: svcLine,
       });
     }
@@ -244,7 +249,7 @@ export function lintCompose(source: string): LintDiagnostic[] {
       diags.push({
         severity: "warning",
         rule: "network-aliases-dropped",
-        message: `\`${name}\` sets network aliases. Deplo removes them - other services reach it by its service name.`,
+        message: `\`${name}\` sets network aliases. ${brand} removes them - other services reach it by its service name.`,
         line: lineOfServiceField(lines, svcLine, "networks"),
       });
     }
@@ -271,7 +276,12 @@ export function lintCompose(source: string): LintDiagnostic[] {
         diags.push({
           severity: "error",
           rule: "deplo-image",
-          message: deploImageMessage(image, claim, `Service \`${name}\``),
+          message: deploImageMessage(
+            image,
+            claim,
+            `Service \`${name}\``,
+            brand,
+          ),
           line: lineOfServiceField(lines, svcLine, "image"),
         });
       if (!hasExplicitTagOrDigest(image)) {
@@ -365,14 +375,14 @@ export function lintCompose(source: string): LintDiagnostic[] {
           diags.push({
             severity: "warning",
             rule: "bind-mount-interpolated",
-            message: `\`${name}\` mounts \`${src}\`, whose path is filled in from a variable at \`compose up\`. Deplo can't tell where that points, so it counts as a host bind mount and needs the host-volume permission. Write the path here instead.`,
+            message: `\`${name}\` mounts \`${src}\`, whose path is filled in from a variable at \`compose up\`. ${brand} can't tell where that points, so it counts as a host bind mount and needs the host-volume permission. Write the path here instead.`,
             line: volLine,
           });
         } else if (isFilesConventionSource(src)) {
           diags.push({
             severity: "info",
             rule: "bind-mount-files-note",
-            message: `\`${name}\` mounts \`${src}\` - Deplo rewrites this to your project's isolated files directory at deploy time, and creates it there if it is missing: as a file when the name looks like one (config.yml), else as a folder.`,
+            message: `\`${name}\` mounts \`${src}\` - ${brand} rewrites this to your project's isolated files directory at deploy time, and creates it there if it is missing: as a file when the name looks like one (config.yml), else as a folder.`,
             line: volLine,
           });
         } else if (isEscapingSource(src)) {
@@ -386,7 +396,7 @@ export function lintCompose(source: string): LintDiagnostic[] {
           diags.push({
             severity: "warning",
             rule: "bind-mount-absolute",
-            message: `\`${name}\` bind-mounts host path \`${src}\` - it must exist on the deploy host and isn't isolated per project. Prefer a Volume (storage Deplo creates and keeps).`,
+            message: `\`${name}\` bind-mounts host path \`${src}\` - it must exist on the deploy host and isn't isolated per project. Prefer a Volume (storage ${brand} creates and keeps).`,
             line: volLine,
           });
         }
@@ -413,7 +423,7 @@ export function lintCompose(source: string): LintDiagnostic[] {
       diags.push({
         severity: "info",
         rule: "container-name-stripped",
-        message: `Deplo strips \`container_name\` (it would collide between services); \`${name}\` will use Compose's generated name.`,
+        message: `${brand} strips \`container_name\` (it would collide between services); \`${name}\` will use Compose's generated name.`,
         line: lineOfServiceField(lines, svcLine, "container_name"),
       });
     }
@@ -435,7 +445,7 @@ export function lintCompose(source: string): LintDiagnostic[] {
       diags.push({
         severity: "warning",
         rule: "network-mode-conflict",
-        message: `\`${name}\` sets both \`network_mode\` and \`networks\` - Compose forbids combining them, and Deplo needs \`networks\` to attach the stack's own network.`,
+        message: `\`${name}\` sets both \`network_mode\` and \`networks\` - Compose forbids combining them, and ${brand} needs \`networks\` to attach the stack's own network.`,
         line: lineOfServiceField(lines, svcLine, "network_mode"),
       });
     }
@@ -486,7 +496,7 @@ export function lintCompose(source: string): LintDiagnostic[] {
     diags.push({
       severity: "error",
       rule: "external-merge",
-      message: externalMergeMessage(merge),
+      message: externalMergeMessage(merge, brand),
       line: merge === "include" ? lineOfTopKey(lines, "include") : 1,
     });
   }

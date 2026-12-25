@@ -44,6 +44,7 @@ import { usePendingCreate } from "@/components/shared/pending-create";
 import { gqlAction } from "@/lib/graphql-client";
 import { KindCard } from "@/components/shared/kind-card";
 import { offerRecoveryKey } from "@/components/storage/recovery-key";
+import { useBrand } from "@/components/brand/brand-provider";
 import { S3_ARGS_ALLOWED, validateS3Args } from "@/lib/backups/s3-args";
 import type { DestinationKind, S3Provider } from "@/lib/types/backup";
 
@@ -135,7 +136,8 @@ export function CreateDestination({
   const [s3, setS3] = React.useState(EMPTY_S3);
   const [allowPrivate, setAllowPrivate] = React.useState(false);
   const [s3Args, setS3Args] = React.useState("");
-  const argsError = validateS3Args(s3Args);
+  const brand = useBrand().name;
+  const argsError = validateS3Args(s3Args, brand);
   const advancedSummary =
     kind === "server"
       ? path.trim() || t("summary.managedFolder")

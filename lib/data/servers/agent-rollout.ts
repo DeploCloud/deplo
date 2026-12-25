@@ -343,7 +343,7 @@ export async function attemptAgentUpdate(
     if (await serverBusy(server.id))
       return fail(
         "busy",
-        "A deploy is running on it; Deplo updates it once the deploy ends.",
+        `A deploy is running on it; ${brandName()} updates it once the deploy ends.`,
       );
     let before: string;
     try {
@@ -366,7 +366,7 @@ export async function attemptAgentUpdate(
       if ((e as { code?: unknown } | null)?.code === GrpcStatus.ABORTED)
         return fail(
           "busy",
-          "A backup, a restore or a copy is running on it; Deplo updates it once that ends.",
+          `A backup, a restore or a copy is running on it; ${brandName()} updates it once that ends.`,
         );
       return fail("error", messageOf(e));
     }
@@ -375,8 +375,8 @@ export async function attemptAgentUpdate(
       return fail(
         "no_return",
         back
-          ? `It still ran v${before} ${seconds} after taking v${target}, so the new server agent did not start or went back. Deplo stopped updating the other servers.`
-          : `It took the new server agent but did not answer on it within ${seconds}. Deplo stopped updating the other servers.`,
+          ? `It still ran v${before} ${seconds} after taking v${target}, so the new server agent did not start or went back. ${brandName()} stopped updating the other servers.`
+          : `It took the new server agent but did not answer on it within ${seconds}. ${brandName()} stopped updating the other servers.`,
       );
     if (agentBehind(version, target))
       return fail("error", `It came back on v${version}, not v${target}.`);
@@ -384,7 +384,7 @@ export async function attemptAgentUpdate(
     if (why)
       return fail(
         "no_return",
-        `It came back on v${version}, but ${why} within its first minute. Deplo stopped updating the other servers.`,
+        `It came back on v${version}, but ${why} within its first minute. ${brandName()} stopped updating the other servers.`,
       );
     await clearAgentUpdate(server.id);
     await recordActivity(

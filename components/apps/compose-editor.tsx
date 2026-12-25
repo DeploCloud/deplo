@@ -35,6 +35,7 @@ import {
   EDITOR_MAX_HEIGHT,
   yamlExtensions,
 } from "@/components/apps/editor-theme";
+import { useBrand } from "@/components/brand/brand-provider";
 import { useFormats } from "@/lib/i18n/format";
 
 function toCmDiagnostic(
@@ -56,16 +57,17 @@ function toCmDiagnostic(
   };
 }
 
-const composeLinter = linter(
-  (view) => {
-    const source = view.state.doc.toString();
-    const diags = lintCompose(source);
-    return diags
-      .map((d) => toCmDiagnostic(view, d))
-      .filter((d): d is Diagnostic => d !== null);
-  },
-  { delay: 250 },
-);
+const composeLinter = (brand: string) =>
+  linter(
+    (view) => {
+      const source = view.state.doc.toString();
+      const diags = lintCompose(source, brand);
+      return diags
+        .map((d) => toCmDiagnostic(view, d))
+        .filter((d): d is Diagnostic => d !== null);
+    },
+    { delay: 250 },
+  );
 
 export interface ComposeEditorProps {
   value: string;
@@ -95,6 +97,7 @@ export function ComposeEditor({
 
   const [heightComp] = React.useState(() => new Compartment());
   const f = useFormats();
+  const brand = useBrand().name;
   const official = useTranslations("app.image")("official");
 
   React.useEffect(() => {
@@ -104,7 +107,7 @@ export function ComposeEditor({
       if (update.docChanged) {
         const next = update.state.doc.toString();
         onChangeRef.current(next);
-        onDiagnosticsRef.current?.(lintCompose(next));
+        onDiagnosticsRef.current?.(lintCompose(next, brand));
       }
     });
 
@@ -128,7 +131,7 @@ export function ComposeEditor({
           icons: false,
           activateOnTyping: true,
         }),
-        composeLinter,
+        composeLinter(brand),
         lintGutter(),
         keymap.of([
           ...completionKeymap,
@@ -150,7 +153,7 @@ export function ComposeEditor({
 
     const view = new EditorView({ state, parent: hostRef.current });
     viewRef.current = view;
-    onDiagnosticsRef.current?.(lintCompose(value));
+    onDiagnosticsRef.current?.(lintCompose(value, brand));
 
     return () => {
       view.destroy();

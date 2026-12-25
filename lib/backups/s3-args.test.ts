@@ -34,6 +34,10 @@ test("a flag Deplo cannot apply is refused BY NAME, with the list", () => {
   const msg = validateS3Args("--s3-upload-cutoff=200M");
   assert.match(msg ?? "", /doesn't know "--s3-upload-cutoff"/);
   assert.match(msg ?? "", /--s3-sign-accept-encoding/);
+  assert.match(
+    validateS3Args("--s3-upload-cutoff=200M", "Acme Cloud") ?? "",
+    /^Acme Cloud doesn't know/,
+  );
 });
 
 test("a name every object inherits is no flag Deplo knows", () => {
