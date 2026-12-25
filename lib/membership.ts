@@ -818,13 +818,14 @@ export async function requireConfigureTraefik(): Promise<{ userId: string }> {
 export async function requireExposePorts(
   on?: PortHome,
   needsAddress: ErrorKey = "apps.ports.needsDedicatedIp",
-): Promise<{ userId: string }> {
-  const user = await assertUser();
-  if (await isHostingProfile()) {
+): Promise<void> {
+  const hosting = await isHostingProfile();
+  // On a hosting Deplo the address alone decides, so an extension acting alone passes with it too.
+  const user = hosting && extensionAlone() ? null : await assertUser();
+  if (hosting) {
     if (!(await activeTeamHoldsAddress(on))) throw userError(needsAddress);
   } else if (!(await hasGrant(user, "canExposePorts")))
     throw userError("access.publishPorts");
-  return { userId: user.id };
 }
 
 export async function canMountHostVolumes(): Promise<boolean> {
