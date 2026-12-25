@@ -181,7 +181,7 @@ export async function actorName(): Promise<string> {
   const user = await getCurrentUser();
   if (user) return user.name;
   const extension = currentIdentity()?.extension;
-  if (extension) return extension.slug;
+  if (extension) return extension.clicker?.name ?? extension.slug;
   throw userError("auth.unauthorized");
 }
 

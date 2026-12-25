@@ -341,7 +341,7 @@ function badgeCapabilities(
   badgeTeamId: string,
   teamId: string,
 ): Capability[] {
-  if (badgeTeamId !== teamId) return [];
+  if (badgeTeamId !== teamId || !badge.capability) return [];
   const own = [badge.capability];
   return narrowedScope() ? boundedBy(own, PROJECT_SCOPED_CAPABILITIES) : own;
 }
@@ -375,7 +375,11 @@ export async function aloneHeld(
 
 export const getActiveTeamId = cache(async (): Promise<string | null> => {
   const user = await getCurrentUser();
-  if (!user) return extensionAlone()?.teamId ?? null;
+  if (!user) {
+    const alone = extensionAlone();
+    // A badge with no Capability is in no team: many reads ask only for one.
+    return alone?.badge.capability ? alone.teamId || null : null;
+  }
   const teams = await teamsForUser(user.id);
   if (teams.length === 0) return null;
   const override = currentIdentity();

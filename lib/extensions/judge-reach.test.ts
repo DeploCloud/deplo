@@ -234,6 +234,7 @@ test("a function guarded by view passes every member, a limited role included", 
     extensionPermissions: [],
     wholeTeam: false,
     instanceAdmin: false,
+    needsTwoFactor: false,
   };
   assert.equal(
     functionPermissionProblem({ permission: "view" }, limited, {}),

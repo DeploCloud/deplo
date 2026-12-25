@@ -3,6 +3,7 @@ import "server-only";
 import {
   type HostCall,
   hostInputs,
+  instanceInputs,
   type Manifest,
   type StorageCall,
   storageInputs,
@@ -11,10 +12,12 @@ import {
 } from "@deplocloud/sdk/manifest";
 import { asc } from "drizzle-orm";
 
+import { instanceActor } from "../../auth/request-context";
 import { getDb } from "../../db/client";
 import { teams } from "../../db/schema/control-plane/identity";
 import { UserError } from "../../i18n/user-error";
 import { rateLimit } from "../../security";
+import { isInstanceAction } from "../catalog";
 import {
   ExtensionRefused,
   execute,
@@ -30,6 +33,7 @@ import {
   storageRefusal,
   V1Error,
 } from "./executor";
+import { runInstance } from "./executor-instance";
 import { runOwn, type Toast } from "./executor-own";
 import type { CallReply } from "./protocol";
 import { teamOfResource } from "./resource-team";
@@ -101,6 +105,27 @@ async function teamsFor(
   return all.map((t) => t.id);
 }
 
+// An instance action lands where its input says, never in the team the click came from.
+const instanceTeam = async (
+  action: string,
+  input: unknown,
+): Promise<string | null> =>
+  field(input, "teamId") ??
+  (field(input, "appId") ? await teamOfResource(action, input) : null);
+
+// What the log names, the most telling first; the team has its own column.
+const INSTANCE_TARGETS = [
+  "address",
+  "ip",
+  "userId",
+  "ownerUserId",
+  "appId",
+  "assignmentId",
+  "origin",
+  "templateSlug",
+  "serverId",
+];
+
 const refusal = (
   code: Refusal["code"],
   reason: string,
@@ -156,11 +181,13 @@ export async function hostCall(
     ? (action as WriteAction)
     : null;
   const own = Object.hasOwn(hostInputs, action) ? (action as HostCall) : null;
+  const instance = isInstanceAction(action) ? action : null;
   const schema =
     read?.input ??
     (own && hostInputs[own]) ??
     (storage && storageInputs[storage]) ??
-    (write && writeInputs[write]);
+    (write && writeInputs[write]) ??
+    (instance && instanceInputs[instance]);
   let parsed: Record<string, unknown> = {};
   let checked: Promise<Refusal | null> | null = null;
   // Once per call, however many teams a list reaches.
@@ -245,6 +272,30 @@ export async function hostCall(
             manifest: ctx.manifest,
             privateToo: decision.privateToo,
             toasts: ctx.toasts,
+          }),
+        ),
+      };
+    }
+    if (instance) {
+      const target = INSTANCE_TARGETS.map((key) => field(input, key)).find(
+        Boolean,
+      );
+      const decision = await judge(
+        ctx.run,
+        {
+          action,
+          teamId: await instanceTeam(action, input),
+          target: target ?? undefined,
+        },
+        check,
+      );
+      return {
+        ok: true,
+        value: await execute(decision, () =>
+          runInstance(instance, parsed, {
+            actor: instanceActor(decision),
+            userId: decision.userId,
+            slug: decision.slug,
           }),
         ),
       };

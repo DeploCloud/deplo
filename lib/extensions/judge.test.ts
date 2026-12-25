@@ -471,7 +471,7 @@ test("only a click runs for a person", async () => {
   );
 });
 
-test("an instance action is still refused", async () => {
+test("a standard Deplo refuses an instance action", async () => {
   await db
     .update(extensionInstallations)
     .set({
@@ -491,6 +491,6 @@ test("an instance action is still refused", async () => {
   const [row] = await decisions();
   assert.deepEqual(
     [row.decision, row.reason],
-    ["deny", "not an extension permission"],
+    ["deny", "the extension is not for this Deplo's profile"],
   );
 });

@@ -10,13 +10,19 @@ import {
 } from "@deplocloud/sdk/manifest";
 import { eq } from "drizzle-orm";
 
-import { runWithIdentity, withoutIdentity } from "../auth/request-context";
+import {
+  type Clicker,
+  runWithIdentity,
+  withoutIdentity,
+} from "../auth/request-context";
+import { staffNeedsTwoFactor } from "../auth/staff-two-factor";
 import { getDb } from "../db/client";
 import {
   extensionDecisions,
   extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
+import { users } from "../db/schema/control-plane/identity";
 // eslint-disable-next-line no-restricted-imports -- a read of the stored profile, one of the Judge's locks: nothing acts.
 import { instanceProfile } from "../data/hosting/profile";
 import { newId, nowIso } from "../ids";
@@ -35,7 +41,10 @@ import {
   EXTENSION_ACTIONS,
   EXTENSION_ONLY_PERMISSIONS,
   INSTANCE,
+  INSTANCE_ACTIONS,
+  type InstancePermission,
   isExtensionAction,
+  isInstanceAction,
   PARAMETRIZED_PERMISSIONS,
 } from "./catalog";
 import { isV1Read } from "./host/v1";
@@ -44,10 +53,12 @@ import { trustedSigner } from "./signing-keys";
 
 export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
 
-type ProfileRow = Pick<
+type Installation = Pick<
   typeof extensionInstallations.$inferSelect,
-  "origin" | "signedBy" | "manifest"
+  "slug" | "status" | "origin" | "signedBy" | "manifest"
 >;
+
+type ProfileRow = Pick<Installation, "origin" | "signedBy" | "manifest">;
 
 // Locks 2 and 3 of ADR-0053: from the profile and signed, then of the profile this Deplo has.
 async function profileProblem(row: ProfileRow): Promise<string | null> {
@@ -55,7 +66,7 @@ async function profileProblem(row: ProfileRow): Promise<string | null> {
     return "the installation is not the profile's, signed";
   const profile = await instanceProfile();
   return profile !== "standard" &&
-    (row.manifest as { profile?: string }).profile === profile
+    (row.manifest as Partial<Manifest>).profile === profile
     ? null
     : "the extension is not for this Deplo's profile";
 }
@@ -63,6 +74,21 @@ async function profileProblem(row: ProfileRow): Promise<string | null> {
 /** Whether this is the extension of the instance's own profile, signed by a key Deplo trusts; asked again on every use. */
 export async function profileInstallation(row: ProfileRow): Promise<boolean> {
   return (await profileProblem(row)) === null;
+}
+
+async function installationOf(run: Run): Promise<Installation | undefined> {
+  const [row] = await getDb()
+    .select({
+      slug: extensionInstallations.slug,
+      status: extensionInstallations.status,
+      origin: extensionInstallations.origin,
+      signedBy: extensionInstallations.signedBy,
+      manifest: extensionInstallations.manifest,
+    })
+    .from(extensionInstallations)
+    .where(eq(extensionInstallations.id, run.installationId ?? ""))
+    .limit(1);
+  return row;
 }
 
 /** One trigger: a click runs for its person, anything else runs as the extension alone. */
@@ -120,6 +146,10 @@ export type Decision = Readonly<{
   teamId: string | null;
   userId: string | null;
   capability: Capability | null;
+  // The one permission of an instance action, on its own or beside `capability`.
+  instancePermission: InstancePermission | null;
+  // Set on a staff click: the extension acts alone, and this is who it names (ADR-0053, amendment 3).
+  clicker: Clicker | null;
   // A fetch to the address of a setting an admin allowed to be private.
   privateToo: boolean;
   [issuedByJudge]: true;
@@ -266,14 +296,7 @@ const actionOf = (
 
 /** Judges the click itself, before the worker runs: filter 3 on the function, logged under its name. */
 export async function judgeClick(run: Run, input?: unknown): Promise<void> {
-  const [installation] = await getDb()
-    .select({
-      status: extensionInstallations.status,
-      manifest: extensionInstallations.manifest,
-    })
-    .from(extensionInstallations)
-    .where(eq(extensionInstallations.id, run.installationId ?? ""))
-    .limit(1);
+  const installation = await installationOf(run);
   const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
   const action = actionOf(manifest, run);
   if (action?.resource) {
@@ -291,7 +314,13 @@ export async function judgeClick(run: Run, input?: unknown): Promise<void> {
       ? "only a person clicks a function"
       : installation?.status !== "active"
         ? "the installation is not active"
-        : await personProblem(run, action, run.teamId, manifest);
+        : await clickProblem(
+            run,
+            action,
+            run.teamId,
+            manifest,
+            await staffClick(run, action, installation),
+          );
   await getDb()
     .insert(extensionDecisions)
     .values({
@@ -342,19 +371,14 @@ export async function judge(
   // Runs only once the filters pass, so a forbidden action learns nothing about its input.
   check?: () => Promise<Refusal | null>,
 ): Promise<Decision> {
-  const [installation] = await getDb()
-    .select({
-      slug: extensionInstallations.slug,
-      status: extensionInstallations.status,
-      manifest: extensionInstallations.manifest,
-    })
-    .from(extensionInstallations)
-    .where(eq(extensionInstallations.id, run.installationId ?? ""))
-    .limit(1);
+  const installation = await installationOf(run);
   const manifest = (installation?.manifest ?? {}) as Partial<Manifest>;
+  const instance = isInstanceAction(request.action)
+    ? INSTANCE_ACTIONS[request.action]
+    : null;
   const capability = isExtensionAction(request.action)
     ? EXTENSION_ACTIONS[request.action].capability
-    : null;
+    : (instance?.capability ?? null);
   const action = actionOf(manifest, run);
   const userPermission = action?.permission ?? null;
 
@@ -369,13 +393,17 @@ export async function judge(
     live && request.action === "net.fetch"
       ? await destinationOf(installation.slug, manifest, request.target ?? "")
       : null;
+  const staff = live ? await staffClick(run, action, installation) : null;
   const reason =
     run.installationId === null
       ? await orphanProblem(run, request.action)
       : !live
         ? "the installation is not active"
-        : (actionProblem(run, manifest, request, destination) ??
-          (await personProblem(run, action, request.teamId, manifest)));
+        : ((await actionProblem(run, installation, request, destination)) ??
+          (instance && run.userId !== null && !staff
+            ? "only a function of reach instance runs an instance action"
+            : null) ??
+          (await clickProblem(run, action, request.teamId, manifest, staff)));
   const refused = reason
     ? null
     : ((await check?.()) ??
@@ -388,7 +416,7 @@ export async function judge(
       runId: run.id,
       teamId: request.teamId,
       action: request.action,
-      capability: capability ?? null,
+      capability: instance?.permission ?? capability,
       userPermission,
       superficial: !reason && !refused && isSuperficial(request.action),
       decision: reason || refused ? "deny" : "allow",
@@ -408,6 +436,8 @@ export async function judge(
     teamId: request.teamId,
     userId: run.userId,
     capability: capability === INSTANCE ? null : capability,
+    instancePermission: instance?.permission ?? null,
+    clicker: staff && { id: staff.id, name: staff.name },
     privateToo: destination?.privateToo ?? false,
   });
 }
@@ -448,12 +478,13 @@ async function orphanProblem(run: Run, action: string): Promise<string | null> {
 }
 
 // Filter 1, the extension catalog. Filter 2, enabled teams, passes every team in v1.
-function actionProblem(
+async function actionProblem(
   run: Run,
-  manifest: Partial<Manifest>,
+  installation: Installation,
   { action, target }: { action: string; target?: string },
   destination: { permission: string } | null,
-): string | null {
+): Promise<string | null> {
+  const manifest = installation.manifest as Partial<Manifest>;
   if (DEPLO_OWN.includes(action))
     return deploRuns.get(run) === action
       ? null
@@ -470,6 +501,7 @@ function actionProblem(
     : (destination?.permission ?? action);
   if (!manifest.permissions?.includes(permission))
     return "not declared in the manifest";
+  if (isInstanceAction(action)) return profileProblem(installation);
   if (isExtensionAction(action)) {
     if (EXTENSION_ACTIONS[action].capability === INSTANCE)
       return "instance actions wait for instance permissions";
@@ -489,6 +521,8 @@ export interface FunctionPerson {
   extensionPermissions: readonly string[];
   wholeTeam: boolean;
   instanceAdmin: boolean;
+  // A hosting Deplo's staff with no second factor: no function of reach `instance` is theirs to click.
+  needsTwoFactor: boolean;
   // Whether their reach covers the resource the click names; left out when nothing names one (the sidebar).
   reachesResource?: boolean;
 }
@@ -538,11 +572,13 @@ function extensionPermissionProblem(
   if (resource && declared.reach !== "resource")
     return "only a resource permission names a resource";
   // Given person by person from their account, or held by an instance admin (decisions §4i).
-  if (declared.reach === "instance")
+  if (declared.reach === "instance") {
+    if (person.needsTwoFactor) return "the person has no second factor";
     return person.instanceAdmin ||
       person.extensionPermissions.includes(permission)
       ? null
       : "the person lacks the function's permission";
+  }
   if (!person.extensionPermissions.includes(permission))
     return "the person lacks the function's permission";
   if (declared.reach === "resource" && resource)
@@ -552,6 +588,60 @@ function extensionPermissionProblem(
   if (!person.wholeTeam)
     return "the person's role reaches only part of the team";
   return null;
+}
+
+/** Whoever clicks a function of reach `instance` of the profile's extension: never asked for a team, only named. */
+interface Staff extends Clicker {
+  active: boolean;
+}
+
+async function staffClick(
+  run: Run,
+  action: ActionPermission | null,
+  installation: Installation | undefined,
+): Promise<Staff | null> {
+  if (run.userId === null || !installation) return null;
+  const { user_permissions } = installation.manifest as Partial<Manifest>;
+  const declared = user_permissions?.find((u) => u.name === action?.permission);
+  if (declared?.reach !== "instance") return null;
+  if (!(await profileInstallation(installation))) return null;
+  const [user] = await getDb()
+    .select({
+      name: users.name,
+      suspended: users.suspended,
+      mustChangePassword: users.mustChangePassword,
+    })
+    .from(users)
+    .where(eq(users.id, run.userId))
+    .limit(1);
+  return {
+    id: run.userId,
+    name: user?.name ?? "",
+    active: Boolean(user && !user.suspended && !user.mustChangePassword),
+  };
+}
+
+async function clickProblem(
+  run: Run,
+  action: ActionPermission | null,
+  teamId: string | null,
+  manifest: Partial<Manifest>,
+  staff: Staff | null,
+): Promise<string | null> {
+  if (!staff) return personProblem(run, action, teamId, manifest);
+  // What the member's gates and lib/data ask of a person on the request: nobody is on this one.
+  if (!staff.active) return "the person's account is not active";
+  return functionPermissionProblem(
+    action,
+    {
+      capabilities: [],
+      extensionPermissions: await userInstanceGrants(staff.id),
+      wholeTeam: false,
+      instanceAdmin: await storedInstanceAdmin(staff.id),
+      needsTwoFactor: await staffNeedsTwoFactor(staff.id),
+    },
+    manifest,
+  );
 }
 
 // Filter 3, re-read on every call: a person who loses the function's permission stops the run.
@@ -578,6 +668,7 @@ async function personProblem(
         memberHoldsTeamWide(userId, team, "view"),
       ),
       instanceAdmin: await storedInstanceAdmin(userId),
+      needsTwoFactor: await staffNeedsTwoFactor(userId),
       // A field that is missing or not an id reaches nothing: FORBIDDEN, before any input check (architecture §3).
       reachesResource: action?.resource
         ? Boolean(
@@ -598,19 +689,23 @@ async function personProblem(
 export function execute<T>(decision: Decision, fn: () => T): T {
   if (!issued.delete(decision)) throw new ExtensionForbidden();
   if (
-    decision.capability === null ||
-    decision.teamId === null ||
-    decision.installationId === null
+    decision.installationId === null ||
+    (decision.instancePermission === null &&
+      (decision.capability === null || decision.teamId === null))
   )
     throw new Error("This decision allows no Deplo action.");
   return runWithIdentity(
     {
-      userId: decision.userId ?? undefined,
-      teamId: decision.teamId,
+      userId: decision.clicker ? undefined : (decision.userId ?? undefined),
+      teamId: decision.teamId ?? "",
       extension: {
         slug: decision.slug,
         installationId: decision.installationId,
         capability: decision.capability,
+        ...(decision.instancePermission && {
+          instancePermission: decision.instancePermission,
+        }),
+        ...(decision.clicker && { clicker: decision.clicker }),
         scope: null,
       },
     },
@@ -621,7 +716,7 @@ export function execute<T>(decision: Decision, fn: () => T): T {
 /** Spends a Decision for an extension-only call: no badge, only the slug of the extension it judged. */
 export function executeOwn<T>(decision: Decision, fn: (slug: string) => T): T {
   if (!issued.delete(decision)) throw new ExtensionForbidden();
-  if (decision.capability !== null)
+  if (decision.capability !== null || decision.instancePermission !== null)
     throw new Error("This decision is for a Deplo action.");
   return fn(decision.slug);
 }

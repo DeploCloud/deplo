@@ -1,5 +1,6 @@
 import "server-only";
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -92,6 +93,8 @@ export async function runWorker(
       return skipped("FORBIDDEN", "FORBIDDEN");
     }
     const ctx: CallContext = { run, manifest, calls: 0, toasts };
+    const onCall = (action: string, input: string) =>
+      hostCall(ctx, action, input);
     // checkPackage kept the entry inside worker/ when it installed the package.
     const source = await readFile(
       join(installationDir(installationId), manifest.worker.entry),
@@ -105,7 +108,8 @@ export async function runWorker(
       input: opts.input ?? null,
       timeoutMs: manifest.worker.timeoutMs ?? DEFAULT_TIMEOUT_MS,
       memoryLimitMb: manifest.worker.memoryLimitMb ?? DEFAULT_MEMORY_MB,
-      onCall: (action, input) => hostCall(ctx, action, input),
+      // A call arrives in the context of whoever started the host: a click is judged on its own sign-in.
+      onCall: click ? AsyncLocalStorage.bind(onCall) : onCall,
     });
   } finally {
     await getDb()

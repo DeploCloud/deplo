@@ -8,6 +8,7 @@ import type { ErrorCode } from "@deplocloud/sdk/ui";
 import { and, eq } from "drizzle-orm";
 
 import { currentSessionId, getCurrentUser } from "../auth/current-user";
+import { staffNeedsTwoFactor } from "../auth/staff-two-factor";
 import { getDb } from "../db/client";
 import { memberships } from "../db/schema/control-plane/access-control";
 import { extensionInstallations } from "../db/schema/control-plane/extensions";
@@ -97,6 +98,7 @@ export const extensionViewer = cache(
       ],
       wholeTeam: await memberHoldsTeamWide(user.id, teamId, "view"),
       instanceAdmin: await storedInstanceAdmin(user.id),
+      needsTwoFactor: await staffNeedsTwoFactor(user.id),
     };
     const rows = await getDb()
       .select()

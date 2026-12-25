@@ -44,7 +44,7 @@ import {
   isInstanceAdmin,
   requireActiveTeamId,
 } from "../membership";
-import { currentIdentity } from "../auth/request-context";
+import { instanceActor, currentIdentity } from "../auth/request-context";
 import { dispatchAlert } from "../notify/dispatch";
 import { notifyText } from "../notify/text";
 import type { Activity, ActivityType } from "../types/activity";
@@ -343,9 +343,15 @@ export async function recordActivity(
   opts: { serverChange?: boolean } = {},
 ): Promise<void> {
   const message = typeof text === "string" ? text : text.english;
-  const name = typeof actor === "string" ? actor : actor.name;
+  const badge = currentIdentity()?.extension;
+  const extension = badge?.slug ?? null;
+  const given = typeof actor === "string" ? actor : actor.name;
+  // "Anna via hosting" in one string is two columns here, as on any click.
+  const name =
+    badge?.clicker && given === instanceActor(badge)
+      ? badge.clicker.name
+      : given;
   const provider = typeof actor === "string" ? null : actor.provider;
-  const extension = currentIdentity()?.extension?.slug ?? null;
   let written = false;
   try {
     let resolved = teamId;
@@ -467,5 +473,6 @@ export async function resolveActorUserId(
     const u = await getCurrentUser();
     if (u && (u.name === actor || u.username === actor)) return u.id;
   } catch {}
-  return null;
+  const clicker = currentIdentity()?.extension?.clicker;
+  return clicker?.name === actor ? clicker.id : null;
 }

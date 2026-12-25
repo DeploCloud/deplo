@@ -2,6 +2,7 @@ import "server-only";
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
+import type { InstancePermission } from "../extensions/catalog";
 import type { Capability } from "../types/identity";
 
 export interface RequestIdentity {
@@ -17,9 +18,27 @@ export interface RequestIdentity {
 export interface ExtensionBadge {
   slug: string;
   installationId: string;
-  capability: Capability;
+  // Null when the action is an instance one: its permission alone opens `requireInstanceBadge`, and no team's gate.
+  capability: Capability | null;
+  instancePermission?: InstancePermission;
+  // Staff whose click the extension acts alone for: named in the log, never a right (ADR-0053, amendment 3).
+  clicker?: Clicker;
   scope: TokenScope | null;
 }
+
+export interface Clicker {
+  id: string;
+  name: string;
+}
+
+/** Who a badge says acted: "Anna via hosting" on a staff click, else the extension's slug. */
+export const instanceActor = ({
+  slug,
+  clicker,
+}: {
+  slug: string;
+  clicker?: Clicker | null;
+}): string => (clicker ? `${clicker.name} via ${slug}` : slug);
 
 export interface TokenGrant {
   id: string;
