@@ -38,6 +38,7 @@ import {
 import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
+  serverWildcardIp,
 } from "../servers/addresses";
 import {
   ipAssignmentHistory,
@@ -50,6 +51,7 @@ import { assignAddress, releaseAddress } from "./assign";
 import { prepareDeployNetwork } from "./egress";
 import { portBindingFor } from "./binding";
 import { hostPortClaimed } from "../host-ports";
+import { getServerById, serverIpForApp } from "../servers/roster";
 import {
   __resetDnsResolve4ForTest,
   __setDnsResolve4ForTest,
@@ -450,6 +452,16 @@ describe("the IP pool (DEP-282)", () => {
     await staff(() => setPoolAddress(SERVER_1, SECOND, "shared"));
     assert.deepEqual(calls, [], "putting an address in the pool binds nothing");
   });
+  test("the domain hint and the suggested name use the address the check expects", async () => {
+    const server = await getServerById(SERVER_1);
+    const before = await as(USER_1, () => serverIpForApp("prj_web"));
+    assert.equal(before, await serverWildcardIp(server));
+    await giveTeamA(V6);
+    assert.equal(await as(USER_1, () => serverIpForApp("prj_web")), V6);
+    const { v6 } = await appServerAddresses("prj_web");
+    assert.deepEqual(v6, [V6]);
+  });
+
   test("a customer's domain must point to the App's address", async () => {
     await giveTeamA(V6);
     const { server, ...dns } = await appServerAddresses("prj_web");

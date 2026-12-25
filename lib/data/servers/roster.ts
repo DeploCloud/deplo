@@ -11,6 +11,7 @@ import { assembleServer } from "../infra-rows";
 import { appCapabilities } from "../node-access";
 import { isBuildFallbackServer, isDeploHostServer } from "../../deploy/domains";
 import { serverWildcardIp } from "./addresses";
+import { wildcardIpFor } from "../ip-pool/binding";
 import { getCurrentUser } from "../../auth/current-user";
 import {
   reachesWholeTeam,
@@ -155,17 +156,21 @@ export async function listBuildServerChoices(): Promise<
     }));
 }
 
-// The address this app's generated names embed, or null when its server's is unknown.
+// The address this app's generated names embed and its domains must point to, or null when unknown.
 export async function serverIpForApp(appId: string): Promise<string | null> {
   const reach = await appCapabilities(appId);
   if (reach.length === 0) return serverWildcardIp(null);
   const [row] = await getDb()
-    .select({ server: serversTable })
+    .select({ server: serversTable, teamId: appsTable.teamId })
     .from(appsTable)
     .innerJoin(serversTable, eq(serversTable.id, appsTable.serverId))
     .where(eq(appsTable.id, appId))
     .limit(1);
-  return serverWildcardIp(row ? assembleServer(row.server) : null);
+  if (!row) return serverWildcardIp(null);
+  return wildcardIpFor(assembleServer(row.server), {
+    id: appId,
+    teamId: row.teamId,
+  });
 }
 
 export type ServerRole = "everything" | "build" | "storage" | "import";
