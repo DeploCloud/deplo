@@ -273,7 +273,8 @@
     "overview": "Visão geral",
     "apps": "Apps",
     "settings": "Configurações",
-    "noTeam": "Sem equipe"
+    "noTeam": "Sem equipe",
+    "network": "Rede"
   },
   "actions": {
     "checkReadiness": "Verificar se está pronto",
@@ -438,5 +439,35 @@
       "dockerDataTip": "Onde imagens e volumes ficam guardados. Em um servidor com um disco de dados separado, não é o sistema de arquivos principal.",
       "clock": "Relógio"
     }
+  },
+  "network": {
+    "addressesTitle": "Endereços",
+    "addressesDescription": "Os endereços em que este servidor responde. Dê um dedicado a uma equipe: as Apps dela publicam portas e saem para a internet por ele.",
+    "noAddresses": "Este servidor ainda não informou nenhum endereço.",
+    "heldBy": "Da equipe {team}",
+    "heldByApp": "Da equipe {team}, para {app}",
+    "free": "Livre",
+    "notOnServer": "Ainda não está neste servidor",
+    "kindLabel": "Uso",
+    "kind": {
+      "shared": "Compartilhado",
+      "dedicated": "Dedicado",
+      "egress": "De saída",
+      "none": "Não usado"
+    },
+    "give": "Dar a uma equipe",
+    "giveTitle": "Dar {address} a uma equipe",
+    "giveDescription": "A partir do próximo deploy, as Apps da equipe publicam suas portas nele e saem para a internet por ele.",
+    "teamLabel": "Equipe",
+    "given": "{address} agora pertence à equipe.",
+    "takeBack": "Retomar",
+    "takeBackTitle": "Retomar {address}?",
+    "takeBackDescription": "As Apps de {team} voltam ao endereço compartilhado do servidor. As portas publicadas em {address} param de responder.",
+    "addLabel": "Endereço a adicionar",
+    "add": "Adicionar",
+    "historyTitle": "Quem teve um endereço",
+    "noHistory": "Nenhum endereço foi dado a uma equipe ainda. Este histórico é mantido por 24 meses.",
+    "heldSince": "Desde {from}",
+    "heldFromTo": "De {from} a {to}"
   }
 }

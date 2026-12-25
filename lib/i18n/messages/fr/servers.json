@@ -273,7 +273,8 @@
     "overview": "Vue d'ensemble",
     "apps": "Apps",
     "settings": "Paramètres",
-    "noTeam": "Aucune équipe"
+    "noTeam": "Aucune équipe",
+    "network": "Réseau"
   },
   "actions": {
     "checkReadiness": "Vérifier s'il est prêt",
@@ -438,5 +439,35 @@
       "dockerDataTip": "L'endroit où sont stockés images et volumes. Sur un serveur avec un disque de données séparé, ce n'est pas le système de fichiers principal.",
       "clock": "Horloge"
     }
+  },
+  "network": {
+    "addressesTitle": "Adresses",
+    "addressesDescription": "Les adresses sur lesquelles ce serveur répond. Donnez-en une dédiée à une équipe : ses Apps y publient leurs ports et sortent sur internet par elle.",
+    "noAddresses": "Ce serveur n'a encore signalé aucune adresse.",
+    "heldBy": "À l'équipe {team}",
+    "heldByApp": "À l'équipe {team}, pour {app}",
+    "free": "Libre",
+    "notOnServer": "Pas encore sur ce serveur",
+    "kindLabel": "Usage",
+    "kind": {
+      "shared": "Partagée",
+      "dedicated": "Dédiée",
+      "egress": "Sortante",
+      "none": "Non utilisée"
+    },
+    "give": "Donner à une équipe",
+    "giveTitle": "Donner {address} à une équipe",
+    "giveDescription": "Dès leur prochain deploy, les Apps de l'équipe y publient leurs ports et sortent sur internet par elle.",
+    "teamLabel": "Équipe",
+    "given": "{address} appartient maintenant à l'équipe.",
+    "takeBack": "Reprendre",
+    "takeBackTitle": "Reprendre {address} ?",
+    "takeBackDescription": "Les Apps de {team} reviennent à l'adresse partagée du serveur. Les ports publiés sur {address} ne répondent plus.",
+    "addLabel": "Adresse à ajouter",
+    "add": "Ajouter",
+    "historyTitle": "Qui a eu une adresse",
+    "noHistory": "Aucune adresse n'a encore été donnée à une équipe. Cet historique est conservé 24 mois.",
+    "heldSince": "Depuis le {from}",
+    "heldFromTo": "Du {from} au {to}"
   }
 }

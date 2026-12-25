@@ -27,6 +27,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { TimeAgo } from "@/components/shared/time-ago";
 import { UsageMeter } from "@/components/servers/server-usage";
 import { NoTeamPlanArt } from "@/components/art/team";
+import type { TeamNetworkDTO } from "@/lib/data/ip-pool/pool";
+import { TeamNetworkCard } from "./team-network-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -80,10 +82,12 @@ export function ResourcesPanel({
   resources,
   canApps,
   canDatabases,
+  network = null,
 }: {
   resources: TeamResourcesDTO;
   canApps: boolean;
   canDatabases: boolean;
+  network?: TeamNetworkDTO | null;
 }) {
   const t = useTranslations("teams.resources");
   if (!resources.quota)
@@ -101,6 +105,7 @@ export function ResourcesPanel({
     <div className="space-y-6">
       <ResourcesHeader upgradeUrl={resources.quota.upgradeUrl} />
       <Usage resources={resources} />
+      {network && <TeamNetworkCard network={network} />}
       <Workloads
         workloads={resources.workloads}
         canApps={canApps}

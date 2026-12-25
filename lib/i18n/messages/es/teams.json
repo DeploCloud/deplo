@@ -202,6 +202,14 @@
     "apps": "Apps",
     "databases": "Bases de datos",
     "backups": "Espacio para copias",
-    "upgrade": "Ampliar el plan"
+    "upgrade": "Ampliar el plan",
+    "network": {
+      "title": "Red",
+      "addresses": "Tus direcciones",
+      "addressesHint": "Los puertos que publican tus Apps se abren en estas direcciones, y tus Apps salen a internet desde ellas.",
+      "noAddresses": "Tus Apps usan la dirección compartida del servidor. Para publicar puertos, pide a tu proveedor una dirección propia.",
+      "onServer": "en {server}",
+      "onServerForApp": "en {server}, para {app}"
+    }
   }
 }

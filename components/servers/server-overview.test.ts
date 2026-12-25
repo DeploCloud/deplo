@@ -75,9 +75,10 @@ function render(query = "", over: Partial<ServerSummary> = {}) {
   );
 }
 
-test("three tabs: Overview, Apps with its count, Settings", () => {
+test("four tabs: Overview, Apps with its count, Network, Settings", () => {
   const html = render();
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 3);
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 4);
+  assert.ok(html.includes(">Network<"));
   assert.match(html, /Apps<span[^>]*>1<\/span>/);
   assert.ok(!html.includes(">Maintenance<"));
   assert.ok(!html.includes(">Advanced<"));
@@ -97,6 +98,12 @@ test("Overview shows usage, what runs here and the details, no settings", () => 
   assert.ok(html.includes("Everything"), "the role keeps its one name");
   assert.ok(html.includes("Alpha"), "who can deploy names the one team");
   assert.ok(!html.includes('id="server-name"'));
+});
+
+test("a backups-only server has no Network tab, and its link opens Overview", () => {
+  const html = render("tab=network", { role: "storage" });
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 3);
+  assert.match(html, /data-state="active"[^>]*>[\s\S]*?Overview<\/button>/);
 });
 
 test("an old Access link opens Overview", () => {

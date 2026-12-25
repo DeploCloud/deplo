@@ -273,7 +273,8 @@
     "overview": "Panoramica",
     "apps": "App",
     "settings": "Impostazioni",
-    "noTeam": "Nessun team"
+    "noTeam": "Nessun team",
+    "network": "Rete"
   },
   "actions": {
     "checkReadiness": "Verifica se è pronto",
@@ -438,5 +439,35 @@
       "dockerDataTip": "Dove sono salvati immagini e volumi. Su un server con un disco dati separato non è il filesystem principale.",
       "clock": "Orologio"
     }
+  },
+  "network": {
+    "addressesTitle": "Indirizzi",
+    "addressesDescription": "Gli indirizzi su cui risponde questo server. Dai un indirizzo dedicato a un team: le sue App pubblicano le porte e raggiungono internet da lì.",
+    "noAddresses": "Questo server non ha ancora indicato nessun indirizzo.",
+    "heldBy": "Del team {team}",
+    "heldByApp": "Del team {team}, per {app}",
+    "free": "Libero",
+    "notOnServer": "Non ancora su questo server",
+    "kindLabel": "Uso",
+    "kind": {
+      "shared": "Condiviso",
+      "dedicated": "Dedicato",
+      "egress": "In uscita",
+      "none": "Non usato"
+    },
+    "give": "Dai a un team",
+    "giveTitle": "Dai {address} a un team",
+    "giveDescription": "Dal prossimo deploy le App del team pubblicano le porte su questo indirizzo e raggiungono internet da lì.",
+    "teamLabel": "Team",
+    "given": "{address} ora appartiene al team.",
+    "takeBack": "Riprendi",
+    "takeBackTitle": "Riprendere {address}?",
+    "takeBackDescription": "Le App di {team} tornano all'indirizzo condiviso del server. Le porte pubblicate su {address} smettono di rispondere.",
+    "addLabel": "Indirizzo da aggiungere",
+    "add": "Aggiungi",
+    "historyTitle": "Chi ha avuto un indirizzo",
+    "noHistory": "Nessun indirizzo è stato ancora dato a un team. Questo storico resta per 24 mesi.",
+    "heldSince": "Dal {from}",
+    "heldFromTo": "Dal {from} al {to}"
   }
 }

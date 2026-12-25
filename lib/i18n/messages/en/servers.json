@@ -273,7 +273,8 @@
     "overview": "Overview",
     "apps": "Apps",
     "settings": "Settings",
-    "noTeam": "No team"
+    "noTeam": "No team",
+    "network": "Network"
   },
   "actions": {
     "checkReadiness": "Check readiness",
@@ -438,5 +439,35 @@
       "dockerDataTip": "Where images and volumes are stored. On a server with a separate data disk this is not the main filesystem.",
       "clock": "Clock"
     }
+  },
+  "network": {
+    "addressesTitle": "Addresses",
+    "addressesDescription": "The addresses this server answers on. Give a dedicated one to a team: its Apps publish ports and reach the internet from it.",
+    "noAddresses": "This server has not reported any address yet.",
+    "heldBy": "Held by {team}",
+    "heldByApp": "Held by {team} for {app}",
+    "free": "Free",
+    "notOnServer": "Not on this server yet",
+    "kindLabel": "Use",
+    "kind": {
+      "shared": "Shared",
+      "dedicated": "Dedicated",
+      "egress": "Outgoing",
+      "none": "Not used"
+    },
+    "give": "Give to a team",
+    "giveTitle": "Give {address} to a team",
+    "giveDescription": "From their next deploy, the team's Apps publish their ports on it and reach the internet from it.",
+    "teamLabel": "Team",
+    "given": "{address} now belongs to the team.",
+    "takeBack": "Take back",
+    "takeBackTitle": "Take back {address}?",
+    "takeBackDescription": "The Apps of {team} go back to the server's shared address. Ports published on {address} stop answering.",
+    "addLabel": "Address to add",
+    "add": "Add",
+    "historyTitle": "Who held an address",
+    "noHistory": "No address was given to a team yet. This history is kept for 24 months.",
+    "heldSince": "Since {from}",
+    "heldFromTo": "{from} to {to}"
   }
 }

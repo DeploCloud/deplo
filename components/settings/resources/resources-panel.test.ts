@@ -9,6 +9,7 @@ import { LOCALES, type Locale } from "@/lib/i18n/locales";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 import type { TeamQuota } from "@/lib/data/quotas/quota";
 import type { TeamResourcesDTO } from "@/lib/data/quotas/resources";
+import type { TeamNetworkDTO } from "@/lib/data/ip-pool/pool";
 import { ResourcesPanel } from "./resources-panel";
 
 const MB = 1024 * 1024;
@@ -52,7 +53,11 @@ const r = (over: Partial<TeamResourcesDTO> = {}): TeamResourcesDTO => ({
   ...over,
 });
 
-const html = (resources: TeamResourcesDTO, locale: Locale = "en") =>
+const html = (
+  resources: TeamResourcesDTO,
+  locale: Locale = "en",
+  network: TeamNetworkDTO | null = null,
+) =>
   renderToStaticMarkup(
     withIntl(
       createElement(
@@ -65,6 +70,7 @@ const html = (resources: TeamResourcesDTO, locale: Locale = "en") =>
             resources,
             canApps: true,
             canDatabases: false,
+            network,
           }),
         ),
       ),
@@ -121,4 +127,18 @@ test("a workload with no figure now shows a dash", () => {
 
 test("every language renders the page", () => {
   for (const l of LOCALES) assert.ok(html(r(), l));
+});
+
+test("the team sees its own addresses, or why its Apps share the server's", () => {
+  const held = html(r(), "en", {
+    addresses: [
+      { address: "203.0.113.20", serverName: "eu-1", appName: null },
+      { address: "2001:db8::20", serverName: "eu-1", appName: "shop" },
+    ],
+  });
+  assert.match(held, /Your addresses/);
+  assert.match(held, /203\.0\.113\.20[\s\S]*on eu-1/);
+  assert.match(held, /2001:db8::20[\s\S]*on eu-1, for shop/);
+  assert.match(html(r(), "en", { addresses: [] }), /shared address/);
+  assert.doesNotMatch(html(r()), /Your addresses/);
 });

@@ -202,6 +202,14 @@
     "apps": "Apps",
     "databases": "Datenbanken",
     "backups": "Backup-Speicher",
-    "upgrade": "Plan vergrößern"
+    "upgrade": "Plan vergrößern",
+    "network": {
+      "title": "Netzwerk",
+      "addresses": "Deine Adressen",
+      "addressesHint": "Ports, die deine Apps veröffentlichen, öffnen sich auf diesen Adressen, und deine Apps gehen darüber ins Internet.",
+      "noAddresses": "Deine Apps nutzen die geteilte Adresse des Servers. Um Ports zu veröffentlichen, bitte deinen Anbieter um eine eigene Adresse.",
+      "onServer": "auf {server}",
+      "onServerForApp": "auf {server}, für {app}"
+    }
   }
 }

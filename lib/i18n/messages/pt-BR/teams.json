@@ -202,6 +202,14 @@
     "apps": "Apps",
     "databases": "Bancos de dados",
     "backups": "Espaço de backup",
-    "upgrade": "Aumentar o plano"
+    "upgrade": "Aumentar o plano",
+    "network": {
+      "title": "Rede",
+      "addresses": "Seus endereços",
+      "addressesHint": "As portas que suas Apps publicam abrem nesses endereços, e suas Apps saem para a internet por eles.",
+      "noAddresses": "Suas Apps usam o endereço compartilhado do servidor. Para publicar portas, peça ao seu provedor um endereço só seu.",
+      "onServer": "em {server}",
+      "onServerForApp": "em {server}, para {app}"
+    }
   }
 }

@@ -10,6 +10,8 @@ import { listBuildServerChoices } from "@/lib/data/servers/roster";
 import { RESTART_CAPABILITY } from "@/lib/infra/agent-client/hello-capabilities";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { canExposePorts } from "@/lib/membership";
+import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { readTeamQuota } from "@/lib/data/quotas/quota";
 import { listAppCronJobs } from "@/lib/data/crons/listing";
 import {
   RowsCard,
@@ -66,6 +68,12 @@ export default async function AppAdvancedSettingsPage(
     serverLacks(project.serverId, RESTART_CAPABILITY),
   ]);
   const mayConfigureTraefik = traefikAllowed && canConfigure;
+  const needsDedicatedIp =
+    !mayExposePorts && (await isHostingProfile())
+      ? {
+          upgradeUrl: (await readTeamQuota(project.teamId))?.upgradeUrl ?? null,
+        }
+      : null;
 
   const isComposeStack = usesComposeStack(project);
   const buildsOwnImage = appBuildsItsOwnImage(project);
@@ -180,6 +188,7 @@ export default async function AppAdvancedSettingsPage(
               appId={project.id}
               ports={project.ports ?? []}
               canExposePorts={mayExposePorts}
+              needsDedicatedIp={needsDedicatedIp}
             />
           </CapabilityFieldset>
         )}

@@ -202,6 +202,14 @@
     "apps": "Apps",
     "databases": "Databases",
     "backups": "Backup space",
-    "upgrade": "Upgrade plan"
+    "upgrade": "Upgrade plan",
+    "network": {
+      "title": "Network",
+      "addresses": "Your addresses",
+      "addressesHint": "Ports your Apps publish open on these addresses, and your Apps reach the internet from them.",
+      "noAddresses": "Your Apps use the server's shared address. To publish ports, ask your provider for an address of your own.",
+      "onServer": "on {server}",
+      "onServerForApp": "on {server}, for {app}"
+    }
   }
 }

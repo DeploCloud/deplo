@@ -15,6 +15,7 @@ import type { TeamOption } from "@/components/servers/server-team-access";
 import type { ServerWorkload } from "@/lib/data/servers/workloads";
 import type { ServerUsage } from "@/lib/types/server";
 import { ServerWorkloads } from "@/components/servers/server-workloads";
+import { NetworkTab } from "@/components/servers/network-tab";
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { AGENT_VERSION, type AgentReach } from "@/lib/version";
 import { HOST_INFO_FIELDS, type HostInfo, type Reading } from "./host-info";
@@ -56,7 +57,7 @@ export type HostReading = {
   retry: () => void;
 };
 
-const TABS = ["overview", "apps", "settings"] as const;
+const TABS = ["overview", "apps", "network", "settings"] as const;
 type TabId = (typeof TABS)[number];
 
 export function ServerDetailTabs({
@@ -74,7 +75,9 @@ export function ServerDetailTabs({
 }) {
   const t = useTranslations("servers");
   const params = useSearchParams();
-  const active = tabOf(params.get("tab"));
+  const network = !server.provisioning && server.role !== "storage";
+  const requested = tabOf(params.get("tab"));
+  const active = requested === "network" && !network ? "overview" : requested;
   const [host, setReading] = useHostInfo(server.id);
   // Settings stays mounted once opened, so unsaved changes survive a look at another tab.
   const [settingsOpened, setSettingsOpened] = React.useState(false);
@@ -94,7 +97,7 @@ export function ServerDetailTabs({
 
   return (
     <Tabs value={active} onValueChange={selectTab} className="space-y-3">
-      <TabBar apps={workloads.length} />
+      <TabBar apps={workloads.length} network={network} />
       <TabsContent value="overview">
         <OverviewTab
           server={server}
@@ -108,6 +111,11 @@ export function ServerDetailTabs({
       <TabsContent value="apps">
         <ServerWorkloads serverId={server.id} initial={workloads} />
       </TabsContent>
+      {network && (
+        <TabsContent value="network">
+          <NetworkTab serverId={server.id} teams={teams} />
+        </TabsContent>
+      )}
       {settingsOpened && (
         <TabsContent
           value="settings"
@@ -182,7 +190,7 @@ function useHostInfo(serverId: string): [HostReading, (r: Reading) => void] {
   return [{ reading, error, loading, retry: () => void load() }, setReading];
 }
 
-function TabBar({ apps }: { apps?: number }) {
+function TabBar({ apps, network }: { apps?: number; network: boolean }) {
   const t = useTranslations("servers.tabs");
   return (
     <UnderlineTabsList>
@@ -195,6 +203,11 @@ function TabBar({ apps }: { apps?: number }) {
           <span className="text-muted-foreground tabular-nums">{apps}</span>
         )}
       </UnderlineTabsTrigger>
+      {network && (
+        <UnderlineTabsTrigger value="network">
+          {t("network")}
+        </UnderlineTabsTrigger>
+      )}
       <UnderlineTabsTrigger value="settings">
         {t("settings")}
       </UnderlineTabsTrigger>
@@ -239,7 +252,7 @@ export function ServerDetailTabsSkeleton() {
   const active = tabOf(useSearchParams().get("tab"));
   return (
     <Tabs value={active} className="space-y-3">
-      <TabBar />
+      <TabBar network={active === "network"} />
       <TabsContent value="overview">
         <OverviewTab
           server={PLACEHOLDER}

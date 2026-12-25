@@ -273,7 +273,8 @@
     "overview": "Übersicht",
     "apps": "Apps",
     "settings": "Einstellungen",
-    "noTeam": "Kein Team"
+    "noTeam": "Kein Team",
+    "network": "Netzwerk"
   },
   "actions": {
     "checkReadiness": "Bereitschaft prüfen",
@@ -438,5 +439,35 @@
       "dockerDataTip": "Wo Images und Volumes gespeichert sind. Auf einem Server mit eigener Datenplatte ist das nicht das Haupt-Dateisystem.",
       "clock": "Uhr"
     }
+  },
+  "network": {
+    "addressesTitle": "Adressen",
+    "addressesDescription": "Die Adressen, auf denen dieser Server antwortet. Gib einem Team eine eigene: Seine Apps veröffentlichen darauf Ports und gehen darüber ins Internet.",
+    "noAddresses": "Dieser Server hat noch keine Adresse gemeldet.",
+    "heldBy": "Gehört {team}",
+    "heldByApp": "Gehört {team}, für {app}",
+    "free": "Frei",
+    "notOnServer": "Noch nicht auf diesem Server",
+    "kindLabel": "Verwendung",
+    "kind": {
+      "shared": "Geteilt",
+      "dedicated": "Eigene",
+      "egress": "Ausgehend",
+      "none": "Nicht genutzt"
+    },
+    "give": "Einem Team geben",
+    "giveTitle": "{address} einem Team geben",
+    "giveDescription": "Ab ihrem nächsten Deployment veröffentlichen die Apps des Teams ihre Ports darauf und gehen darüber ins Internet.",
+    "teamLabel": "Team",
+    "given": "{address} gehört jetzt dem Team.",
+    "takeBack": "Zurücknehmen",
+    "takeBackTitle": "{address} zurücknehmen?",
+    "takeBackDescription": "Die Apps von {team} nutzen wieder die geteilte Adresse des Servers. Auf {address} veröffentlichte Ports antworten nicht mehr.",
+    "addLabel": "Hinzuzufügende Adresse",
+    "add": "Hinzufügen",
+    "historyTitle": "Wer eine Adresse hatte",
+    "noHistory": "Noch wurde keinem Team eine Adresse gegeben. Dieser Verlauf bleibt 24 Monate erhalten.",
+    "heldSince": "Seit {from}",
+    "heldFromTo": "{from} bis {to}"
   }
 }

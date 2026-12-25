@@ -273,7 +273,8 @@
     "overview": "Resumen",
     "apps": "Apps",
     "settings": "Configuración",
-    "noTeam": "Sin equipo"
+    "noTeam": "Sin equipo",
+    "network": "Red"
   },
   "actions": {
     "checkReadiness": "Comprobar si está listo",
@@ -438,5 +439,35 @@
       "dockerDataTip": "Dónde se guardan las imágenes y los volúmenes. En un servidor con un disco de datos aparte no es el sistema de archivos principal.",
       "clock": "Reloj"
     }
+  },
+  "network": {
+    "addressesTitle": "Direcciones",
+    "addressesDescription": "Las direcciones en las que responde este servidor. Da una dedicada a un equipo: sus Apps publican puertos y salen a internet desde ella.",
+    "noAddresses": "Este servidor aún no ha indicado ninguna dirección.",
+    "heldBy": "Del equipo {team}",
+    "heldByApp": "Del equipo {team}, para {app}",
+    "free": "Libre",
+    "notOnServer": "Aún no está en este servidor",
+    "kindLabel": "Uso",
+    "kind": {
+      "shared": "Compartida",
+      "dedicated": "Dedicada",
+      "egress": "De salida",
+      "none": "Sin usar"
+    },
+    "give": "Dar a un equipo",
+    "giveTitle": "Dar {address} a un equipo",
+    "giveDescription": "Desde su próximo deploy, las Apps del equipo publican sus puertos en ella y salen a internet desde ella.",
+    "teamLabel": "Equipo",
+    "given": "{address} ahora pertenece al equipo.",
+    "takeBack": "Recuperar",
+    "takeBackTitle": "¿Recuperar {address}?",
+    "takeBackDescription": "Las Apps de {team} vuelven a la dirección compartida del servidor. Los puertos publicados en {address} dejan de responder.",
+    "addLabel": "Dirección que añadir",
+    "add": "Añadir",
+    "historyTitle": "Quién tuvo una dirección",
+    "noHistory": "Aún no se ha dado ninguna dirección a un equipo. Este historial se guarda 24 meses.",
+    "heldSince": "Desde {from}",
+    "heldFromTo": "Del {from} al {to}"
   }
 }

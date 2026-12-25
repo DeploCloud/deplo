@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations, type createTranslator } from "next-intl";
-import { Cable, Trash2 } from "lucide-react";
+import { ArrowUpRight, Cable, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,12 +71,15 @@ export function PublishedPortsForm({
   appId,
   ports,
   canExposePorts,
+  needsDedicatedIp,
 }: {
   appId: string;
   ports: PublishedPort[];
   canExposePorts: boolean;
+  needsDedicatedIp?: { upgradeUrl: string | null } | null;
 }) {
   const t = useTranslations("appSettings.ports");
+  const tr = useTranslations("teams.resources");
   const ta = useTranslations("appSettings");
   const tn = useTranslations("newApp.advanced");
   const tc = useTranslations("common");
@@ -132,16 +135,34 @@ export function PublishedPortsForm({
       control={
         canExposePorts ? (
           addButton
+        ) : needsDedicatedIp?.upgradeUrl ? (
+          <Button asChild variant="outline" size="sm">
+            <a
+              href={needsDedicatedIp.upgradeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ArrowUpRight className="size-4" />
+              {tr("upgrade")}
+            </a>
+          </Button>
         ) : (
           <Tooltip>
             <TooltipTrigger asChild>
               <span tabIndex={0}>{addButton}</span>
             </TooltipTrigger>
-            <TooltipContent>{t("noPermission")}</TooltipContent>
+            <TooltipContent>
+              {needsDedicatedIp ? t("needsDedicatedIp") : t("noPermission")}
+            </TooltipContent>
           </Tooltip>
         )
       }
     >
+      {needsDedicatedIp && !canExposePorts && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t("needsDedicatedIp")}
+        </p>
+      )}
       {rows.length > 0 && (
         <div className="mt-4 grid gap-3">
           {rows.map((row, i) => (

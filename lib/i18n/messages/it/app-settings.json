@@ -217,6 +217,7 @@
     "info": "Una porta del server collegata direttamente all'App: niente certificato né proxy. Per HTTP usa un dominio. Su un indirizzo IPv6 l'App deve ascoltare anche su IPv6.",
     "description": "Raggiungi questa App su una porta del server, per tutto ciò che non è un sito web.",
     "noPermission": "Non hai il permesso di pubblicare porte",
+    "needsDedicatedIp": "Le porte vogliono un indirizzo tutto tuo, e le tue App usano quello condiviso del server.",
     "hostPort": "Porta del server",
     "protocol": "Protocollo"
   },

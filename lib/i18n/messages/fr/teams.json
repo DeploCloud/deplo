@@ -202,6 +202,14 @@
     "apps": "Apps",
     "databases": "Bases de données",
     "backups": "Espace de sauvegarde",
-    "upgrade": "Changer de plan"
+    "upgrade": "Changer de plan",
+    "network": {
+      "title": "Réseau",
+      "addresses": "Vos adresses",
+      "addressesHint": "Les ports que vos Apps publient s'ouvrent sur ces adresses, et vos Apps sortent sur internet par elles.",
+      "noAddresses": "Vos Apps utilisent l'adresse partagée du serveur. Pour publier des ports, demandez une adresse à vous à votre fournisseur.",
+      "onServer": "sur {server}",
+      "onServerForApp": "sur {server}, pour {app}"
+    }
   }
 }

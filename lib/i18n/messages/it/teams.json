@@ -202,6 +202,14 @@
     "apps": "App",
     "databases": "Database",
     "backups": "Spazio backup",
-    "upgrade": "Passa a un piano più grande"
+    "upgrade": "Passa a un piano più grande",
+    "network": {
+      "title": "Rete",
+      "addresses": "I tuoi indirizzi",
+      "addressesHint": "Le porte che le tue App pubblicano si aprono su questi indirizzi, e le tue App raggiungono internet da qui.",
+      "noAddresses": "Le tue App usano l'indirizzo condiviso del server. Per pubblicare porte, chiedi al tuo fornitore un indirizzo tutto tuo.",
+      "onServer": "su {server}",
+      "onServerForApp": "su {server}, per {app}"
+    }
   }
 }
