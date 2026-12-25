@@ -37,6 +37,7 @@ import { getServerById } from "../../data/servers/roster";
 import { ensureAppCertificates } from "../../data/certificates/sync";
 import {
   appAddresses,
+  holdsReleased,
   portBindingFor,
   portsMovedOff,
 } from "../../data/ip-pool/binding";
@@ -68,12 +69,17 @@ async function rerouteAppLocked(appId: string): Promise<Rerouted> {
   const serverId = await owningServerIdForDeployKey(project.slug);
   if (!serverId) return "deferred";
   await ensureAppCertificates(appId, [serverId]);
-  const done = await rerouteOn(project, serverId);
-  if (done !== "deferred") await portsMovedOff("apps", appId);
+  const held = await holdsReleased("apps", appId);
+  const done = await rerouteOn(project, serverId, held);
+  if (held && done !== "deferred") await portsMovedOff("apps", appId);
   return done;
 }
 
-async function rerouteOn(project: App, serverId: string): Promise<Rerouted> {
+async function rerouteOn(
+  project: App,
+  serverId: string,
+  whole: boolean,
+): Promise<Rerouted> {
   const appId = project.id;
   const deployKey = project.slug;
   const name = stackName(deployKey);
@@ -162,7 +168,7 @@ async function rerouteOn(project: App, serverId: string): Promise<Rerouted> {
       });
     }
 
-    if (current.yaml === rendered) return "unchanged";
+    if (!whole && current.yaml === rendered) return "unchanged";
 
     if (DEFERS_REROUTE.has(project.status)) return "deferred";
 
@@ -183,11 +189,11 @@ async function rerouteOn(project: App, serverId: string): Promise<Rerouted> {
       },
     );
     // Only what changed comes up again, without its dependencies: a stopped database stays stopped.
-    const only = (await capabilitiesOf(conn)).includes(
-      REROUTE_SERVICES_CAPABILITY,
-    )
-      ? changedServices(current.yaml, rendered)
-      : null;
+    const only =
+      !whole &&
+      (await capabilitiesOf(conn)).includes(REROUTE_SERVICES_CAPABILITY)
+        ? changedServices(current.yaml, rendered)
+        : null;
     if (only?.length === 0) return "unchanged";
     const r = await conn.reroute({
       slug: deployKey,

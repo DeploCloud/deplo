@@ -25,7 +25,12 @@ import { appNetwork, explainNetworkError } from "../../deploy/network";
 import { loadDatabase, mountsFor } from "./rows";
 import type { Database } from "../../types/database";
 import { isPausedForMove } from "../deplo-move/source-guard";
-import { addressesOfApp, heldOn, portsMovedOff } from "../ip-pool/binding";
+import {
+  addressesOfApp,
+  heldOn,
+  holdsReleased,
+  portsMovedOff,
+} from "../ip-pool/binding";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
 import { isHostingProfile } from "../hosting/profile";
@@ -213,10 +218,11 @@ export async function rerouteDatabase(
   if (!cur || cur.status === "provisioning") return "deferred";
   const password = databasePassword(cur);
   const rendered = await renderDatabaseStack(cur, password);
+  const held = await holdsReleased("databases", id);
   const conn = await connectAgent(cur.serverId);
   try {
     const current = await conn.readStack(cur.host);
-    const unchanged = current.exists && current.yaml === rendered;
+    const unchanged = !held && current.exists && current.yaml === rendered;
     if (!unchanged) {
       const r = await conn.reroute(rerouteRequest(cur, rendered));
       if (!r.ok)
@@ -226,7 +232,7 @@ export async function rerouteDatabase(
           ),
         );
     }
-    await portsMovedOff("databases", id);
+    if (held) await portsMovedOff("databases", id);
     return unchanged ? "unchanged" : "rerouted";
   } finally {
     conn.close();

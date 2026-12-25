@@ -1,6 +1,16 @@
 import "server-only";
 
-import { and, asc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -139,16 +149,18 @@ export async function portBindingFor(
   };
 }
 
-/** A workload just rendered its ports on what its team holds now: no released address waits on it anymore, but on a server it is still leaving. */
-export async function portsMovedOff(
+/** The released addresses that wait on a workload. */
+export const waitsOn = (kind: keyof PortsLeftOn, id: string): SQL =>
+  sql`${ipAssignments.portsLeftOn} -> ${kind}::text @> jsonb_build_array(${id}::text)`;
+
+// A render says nothing of the server an App is still leaving.
+async function freedByRender(
   kind: keyof PortsLeftOn,
   id: string,
-): Promise<void> {
-  const db = getDb();
-  const left = ipAssignments.portsLeftOn;
+): Promise<SQL | undefined> {
   const [app] =
     kind === "apps"
-      ? await db
+      ? await getDb()
           .select({
             on: appsTable.serverId,
             from: appsTable.migrateFromServerId,
@@ -157,17 +169,38 @@ export async function portsMovedOff(
           .where(eq(appsTable.id, id))
       : [];
   const leaving = app && app.from !== app.on ? app.from : null;
-  await db
+  return and(
+    waitsOn(kind, id),
+    leaving ? ne(ipAssignments.serverId, leaving) : undefined,
+  );
+}
+
+/** Whether a released address waits on this workload's next render, which must then re-apply the whole stack: a failed one leaves its file ahead of its containers. */
+export async function holdsReleased(
+  kind: keyof PortsLeftOn,
+  id: string,
+): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: ipAssignments.id })
+    .from(ipAssignments)
+    .where(await freedByRender(kind, id))
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** A workload just rendered its ports on what its team holds now: no released address waits on it anymore, or none of those `which` picks. */
+export async function portsMovedOff(
+  kind: keyof PortsLeftOn,
+  id: string,
+  which?: SQL,
+): Promise<void> {
+  const left = ipAssignments.portsLeftOn;
+  await getDb()
     .update(ipAssignments)
     .set({
       portsLeftOn: sql`nullif(jsonb_set(${left}, ${`{${kind}}`}::text[], (${left} -> ${kind}::text) - ${id}::text), '{"apps": [], "databases": []}'::jsonb)`,
     })
-    .where(
-      and(
-        sql`${left} -> ${kind}::text @> jsonb_build_array(${id}::text)`,
-        leaving ? ne(ipAssignments.serverId, leaving) : undefined,
-      ),
-    );
+    .where(and(await freedByRender(kind, id), which));
 }
 
 async function releasedOn(app: BindingApp): Promise<string[]> {

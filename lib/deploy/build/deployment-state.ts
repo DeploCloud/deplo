@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, lte, ne, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, lte, ne, notInArray, sql } from "drizzle-orm";
 import { completePendingAppMigration } from "../../data/app-migration";
 import { appendLog, finalizeDeploymentLogs } from "../../data/deployment-logs";
 import { sweepSupersededAppImages } from "../../data/docker-cleanup/deploy-sweep";
@@ -10,6 +10,7 @@ import {
   deployments as deploymentsTable,
   appPreviews as appPreviewsTable,
 } from "../../db/schema/control-plane/deployments";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { publishAppChanged, publishTeamChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
 import { dispatchAlert } from "../../notify/dispatch";
@@ -209,6 +210,9 @@ export async function setDeployState(
   return true;
 }
 
+const startOf = (depId: string) =>
+  sql`(select ${deploymentsTable.startedAt} from ${deploymentsTable} where ${deploymentsTable.id} = ${depId})`;
+
 // Only changes made before the build started are in it; one made during the build still needs a deploy.
 export async function clearPendingChangesCoveredBy(
   appId: string,
@@ -220,10 +224,7 @@ export async function clearPendingChangesCoveredBy(
     .where(
       and(
         eq(appsTable.id, appId),
-        lte(
-          appsTable.pendingChangesAt,
-          sql`(select ${deploymentsTable.startedAt} from ${deploymentsTable} where ${deploymentsTable.id} = ${depId})`,
-        ),
+        lte(appsTable.pendingChangesAt, startOf(depId)),
       ),
     );
 }
@@ -303,7 +304,11 @@ export async function commitOutcome(
   );
   if (ok && target.kind !== "preview") {
     await clearPendingChangesCoveredBy(target.appId, depId);
-    await portsMovedOff("apps", target.appId);
+    await portsMovedOff(
+      "apps",
+      target.appId,
+      lt(ipAssignments.releasedAt, startOf(depId)),
+    );
   }
   if (ok)
     void import("../../security-updates/scheduler").then((m) => m.checkSoon());

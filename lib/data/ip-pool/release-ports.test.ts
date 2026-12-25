@@ -5,7 +5,7 @@ import * as yaml from "js-yaml";
 import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
-import { __setTestDb, __resetTestDb } from "../../db/client";
+import { getDb, __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
 import {
   appPorts,
@@ -19,6 +19,7 @@ import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
+  REROUTE_SERVICES_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
 import {
   seedIdentity,
@@ -56,10 +57,14 @@ import {
 import type { AlertKey } from "../../types/notification";
 import { saveNotificationChannel } from "../notifications";
 import { restartDatabase } from "../databases/lifecycle";
+import { insertDomain } from "../app-graph-load";
+import { uniqueAutoDomainName } from "../domains/hostname-claim";
 import { rerouteDatabase } from "../databases/stack";
 import { holdKeyedLock } from "../keyed-mutex";
 import { canExposePorts } from "../../membership";
+import { suspendApp } from "../team-lifecycle/app-suspension";
 import { reactivateTeam, suspendTeam } from "../team-lifecycle/suspension";
+import { retryPendingStops } from "../team-lifecycle/sweep";
 import { dedicatedIpHint } from "../quotas/quota";
 import { setPoolAddress } from "./pool";
 import { assignAddress, releaseAddress } from "./assign";
@@ -79,6 +84,9 @@ let rerouted: Record<string, string> = {};
 let unreachable = new Set<string>();
 let neverDeployed = new Set<string>();
 let stopRefused = new Set<string>();
+let upFails = new Set<string>();
+let agentCapabilities: string[] = [];
+let broughtUp: { slug: string; services?: string[] }[] = [];
 let calls: string[] = [];
 let capture: FetchCapture | null = null;
 
@@ -89,7 +97,7 @@ before(async () => {
     async () =>
       ({
         hello: async () => ({
-          capabilities: [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY],
+          capabilities: agentCapabilities,
         }),
         bindAddress: async () => ({}),
         unbindAddress: async () => ({}),
@@ -109,8 +117,17 @@ before(async () => {
           calls.push(`start ${slug}`);
           return { ok: true, error: "" };
         },
-        reroute: async (req: { slug: string; composeYaml: string }) => {
+        reroute: async (req: {
+          slug: string;
+          composeYaml: string;
+          services?: string[];
+        }) => {
           calls.push(`reroute ${req.slug}`);
+          broughtUp.push({ slug: req.slug, services: req.services });
+          // The agent saves the file first, and keeps it when the stack does not come up.
+          deployed[req.slug] = req.composeYaml;
+          if (upFails.has(req.slug))
+            return { ok: false, error: "no such image" };
           rerouted[req.slug] = req.composeYaml;
           return { ok: true, error: "" };
         },
@@ -130,6 +147,9 @@ beforeEach(async () => {
   unreachable = new Set();
   neverDeployed = new Set();
   stopRefused = new Set();
+  upFails = new Set();
+  agentCapabilities = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+  broughtUp = [];
   calls = [];
   __resetCooldowns();
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
@@ -372,6 +392,7 @@ test("an App whose re-apply is deferred keeps the address held until it deploys"
     id: "dpl_1",
     appId: "prj_web",
     status: "building",
+    startedAt: new Date().toISOString(),
   });
   await commitOutcome(
     "dpl_1",
@@ -421,6 +442,7 @@ test("a successful deploy of that App frees the address too", async () => {
     id: "dpl_1",
     appId: "prj_web",
     status: "building",
+    startedAt: new Date().toISOString(),
   });
   await commitOutcome(
     "dpl_1",
@@ -596,6 +618,174 @@ test("an App moving to another server holds the address until its old stack is g
   await portsMovedOff("apps", "prj_web");
   assert.equal(await markOf(gone), null);
 });
+
+for (const w of [
+  {
+    what: "an App",
+    slug: "web",
+    id: "prj_web",
+    again: () => rerouteApp("prj_web"),
+  },
+  {
+    what: "a database",
+    slug: "db-main",
+    id: "db_main",
+    again: () => rerouteDatabase("db_main"),
+  },
+])
+  test(`${w.what} whose re-apply saved the stack and then failed holds the address until one really succeeds`, async () => {
+    const gone = await give(GONE);
+    await give(LEFT);
+    upFails.add(w.slug);
+    await release(gone);
+    const held = {
+      apps: w.slug === "web" ? [w.id] : [],
+      databases: w.slug === "web" ? [] : [w.id],
+    };
+    assert.ok(!deployed[w.slug]!.includes(GONE), "the file is the new one");
+    assert.deepEqual(await markOf(gone), held);
+
+    calls = [];
+    await assert.rejects(w.again());
+    assert.deepEqual(calls, [`reroute ${w.slug}`]);
+    assert.deepEqual(await markOf(gone), held);
+    await assert.rejects(giveToB(), { key: "servers.ipPool.portsLeftOn" });
+
+    upFails.clear();
+    calls = [];
+    assert.equal(await w.again(), "rerouted");
+    assert.deepEqual(calls, [`reroute ${w.slug}`]);
+    await giveToB();
+    calls = [];
+    assert.equal(await w.again(), "unchanged");
+    assert.deepEqual(calls, [], "with no mark, nothing is brought up");
+  });
+
+const TWO_SERVICES = `services:\n  api:\n    image: nginx\n    ports:\n      - "8080:80"\n  site:\n    image: nginx\n`;
+
+async function autoDomain(appId: string, slug: string, service?: string) {
+  await insertDomain(getDb(), {
+    id: `dom_${slug}`,
+    appId,
+    name: await uniqueAutoDomainName(slug, "10.0.0.1"),
+    status: "valid",
+    primary: true,
+    redirectTo: null,
+    ssl: false,
+    source: "auto",
+    port: 80,
+    service,
+    certProvider: "none",
+    createdAt: "2026-12-10T00:00:00.000Z",
+  });
+}
+
+test("the rename after a failed re-apply brings the whole stack up, not only the service whose name changed", async () => {
+  agentCapabilities.push(REROUTE_SERVICES_CAPABILITY);
+  await db
+    .update(appsTable)
+    .set({ compose: TWO_SERVICES })
+    .where(eq(appsTable.id, "prj_stack"));
+  await autoDomain("prj_stack", "stack", "site");
+  const gone = await give(GONE);
+  assert.deepEqual(portsOf(deployed.stack, "api"), [`${GONE}:8080:80`]);
+  upFails.add("stack");
+  broughtUp = [];
+  await release(gone);
+  assert.deepEqual(
+    broughtUp.filter((b) => b.slug === "stack").map((b) => b.services),
+    [["api"], undefined],
+  );
+  assert.deepEqual(await markOf(gone), { apps: ["prj_stack"], databases: [] });
+});
+
+test("a deploy that started before the release does not free the address", async () => {
+  await seedDeployment(db, {
+    id: "dpl_before",
+    appId: "prj_web",
+    status: "building",
+    startedAt: new Date().toISOString(),
+  });
+  const ready = (id: string) =>
+    commitOutcome(
+      id,
+      {
+        kind: "app",
+        appId: "prj_web",
+        teamId: TEAM_A,
+        name: "web",
+        slug: "web",
+      },
+      { status: "ready" },
+      {},
+    );
+  const gone = await failedRelease("web");
+  await ready("dpl_before");
+  assert.deepEqual(await markOf(gone), onlyWeb);
+  await assert.rejects(giveToB(), blockedBy(/^prj_web$/));
+  await seedDeployment(db, {
+    id: "dpl_after",
+    appId: "prj_web",
+    status: "building",
+    startedAt: new Date().toISOString(),
+  });
+  await ready("dpl_after");
+  await giveToB();
+});
+
+const restarting = (policy: string) =>
+  deployed.web!.replace(/restart: .*/, `restart: ${policy}`);
+
+for (const c of [
+  { when: "can no longer publish", frees: true },
+  { when: "comes back by itself", policy: "always", frees: false },
+  { when: "was re-applied without coming up", upFailed: true, frees: false },
+])
+  test(`a stop that succeeds later ${c.frees ? "frees" : "keeps"} the address of an App that ${c.when}`, async () => {
+    if (c.policy) deployed.web = restarting(c.policy);
+    const gone = await give(GONE);
+    await give(LEFT);
+    if (c.upFailed) {
+      upFails.add("web");
+      await release(gone);
+    }
+    stopRefused.add("web");
+    await staff(() => suspendTeam(TEAM_A));
+    if (!c.upFailed) await release(gone);
+    assert.deepEqual(await markOf(gone), onlyWeb);
+    assert.equal(await retryPendingStops(), 0);
+    assert.deepEqual(await markOf(gone), onlyWeb, "the stop failed again");
+
+    stopRefused.clear();
+    assert.equal(await retryPendingStops(), 1);
+    if (c.frees) {
+      assert.equal(await markOf(gone), null);
+      await giveToB();
+    } else {
+      assert.deepEqual(await markOf(gone), onlyWeb);
+      await assert.rejects(giveToB(), blockedBy(/^prj_web$/));
+    }
+  });
+
+for (const [who, suspend] of [
+  ["its team", () => suspendTeam(TEAM_A)],
+  ["the App", () => suspendApp("prj_web")],
+] as const)
+  test(`with ${who} suspended, an App in error is not brought up by a release and holds the address`, async () => {
+    await setWeb({ status: "error" });
+    await autoDomain("prj_web", "web");
+    const gone = await give(GONE);
+    await give(LEFT);
+    await staff<unknown>(suspend);
+    calls = [];
+    await release(gone);
+    assert.deepEqual(
+      calls.filter((c) => c.endsWith(" web")),
+      [],
+    );
+    assert.deepEqual(await markOf(gone), onlyWeb);
+    await assert.rejects(giveToB(), blockedBy(/^prj_web$/));
+  });
 
 test("restarting a stopped public database renders it first; a running one is stopped and started as it is", async () => {
   await asOwner(() => restartDatabase("db_main"));

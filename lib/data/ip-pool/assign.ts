@@ -46,7 +46,12 @@ import { repointRedirects } from "../domains/www-pairing";
 import { withKeyedLock } from "../keyed-mutex";
 import { serverWildcardIp } from "../servers/addresses";
 import { getServerById } from "../servers/roster";
-import { heldOn, wildcardIpFor } from "./binding";
+import {
+  appReadOnly,
+  teamBounds,
+  type TeamBounds,
+} from "../team-lifecycle/bounds";
+import { heldOn, portsMovedOff, waitsOn, wildcardIpFor } from "./binding";
 import { applyEgressPlan, teamEgressPlan } from "./egress";
 import { bindOn, cleanPoolAddress } from "./pool";
 
@@ -200,7 +205,8 @@ export async function releaseAddressAs(
         .where(eq(ipAssignments.id, row.id));
       throw e;
     }
-    await reapplyPorts(row, opts.actor);
+    const bounds = await teamBounds(row.teamId);
+    await reapplyPorts(row, opts.actor, bounds);
     if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
     await recordActivity(
       "instance",
@@ -209,7 +215,13 @@ export async function releaseAddressAs(
       row.appId,
       row.teamId,
     );
-    await rehostTeamNames(row.serverId, row.teamId, row.address, opts.actor);
+    await rehostTeamNames(
+      row.serverId,
+      row.teamId,
+      row.address,
+      opts.actor,
+      bounds,
+    );
   });
 }
 
@@ -219,6 +231,7 @@ async function rehostTeamNames(
   teamId: string,
   changed: string,
   actor: string,
+  bounds?: TeamBounds,
 ): Promise<void> {
   const server = await getServerById(serverId);
   if (!server) return;
@@ -265,6 +278,8 @@ async function rehostTeamNames(
   }
   for (const appId of moved) {
     await syncProductionUrl(appId);
+    // A release never brings a suspended App up: its next render carries the name.
+    if (bounds && appReadOnly(bounds, appId)) continue;
     // The rename is saved: a reroute that fails here lands with the deploy markPending asked for.
     await rerouteApp(appId).catch((e) =>
       console.warn(`[deplo] reroute after an address change failed:`, e),
@@ -320,19 +335,41 @@ async function mayPublishOn(
   appId: string,
   row: { serverId: string; address: string },
   stopFailed: boolean,
+  marked = false,
 ): Promise<boolean> {
   const app = await loadAppGraph(appId);
   if (!app) return false;
   const moving = app.serverId !== row.serverId;
   if (!moving && MID_CHANGE.has(app.status)) return true;
   const stack = await stackOn(row.serverId, app.slug);
-  if (!stack.exists || !stackPublishesOn(stack.yaml, row.address)) return false;
+  if (!stack.exists) return false;
+  // Once marked, a file without the address is one whose re-apply failed: the old container still has it.
+  if (!stackPublishesOn(stack.yaml, row.address)) return marked;
   if (moving || stopFailed || app.status !== "idle") return true;
   if (await isPausedForMove("app", appId)) return true;
   const renderable =
     (usesComposeStack(app) && Boolean(app.compose?.trim())) ||
     readStackImageFromYaml(stack.yaml, stackName(app.slug)) !== null;
   return !renderable || stackComesBackAlone(stack.yaml);
+}
+
+/** A suspended App its server stopped at last: the addresses it can no longer publish on stop waiting for it. */
+export async function freeAfterStop(appId: string): Promise<void> {
+  const rows = await getDb()
+    .select({
+      id: ipAssignments.id,
+      serverId: ipAssignments.serverId,
+      address: ipAssignments.address,
+    })
+    .from(ipAssignments)
+    .where(waitsOn("apps", appId));
+  for (const row of rows)
+    try {
+      if (!(await mayPublishOn(appId, row, false, true)))
+        await portsMovedOff("apps", appId, eq(ipAssignments.id, row.id));
+    } catch (e) {
+      console.warn(`[deplo] ${appId} still holds ${row.address}:`, e);
+    }
 }
 
 // Running ports would stay on the unbound address: they move now, not at the next deploy (decision 2026-12-25).
@@ -345,6 +382,7 @@ async function reapplyPorts(
     address: string;
   },
   actor: string,
+  bounds: TeamBounds,
 ): Promise<void> {
   const db = getDb();
   const mine = and(
@@ -423,8 +461,12 @@ async function reapplyPorts(
   for (const app of apps)
     await attempt("apps", app, async () => {
       const elsewhere = app.serverId !== row.serverId;
-      // A render would start an App its suspension could not stop, and one moving away renders on its new server.
-      if (!elsewhere && !stopFailed.has(app.id)) {
+      // A render would start a suspended App, and one moving away renders on its new server.
+      if (
+        !elsewhere &&
+        !stopFailed.has(app.id) &&
+        !appReadOnly(bounds, app.id)
+      ) {
         // Ports taken off since its last deploy, or a source changed since, still show in the stack.
         const publishes =
           usesComposeStack({ ...app, repo: null }) ||

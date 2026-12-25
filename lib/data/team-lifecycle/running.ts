@@ -17,6 +17,7 @@ import {
 import { serverErrorText } from "../../infra/server-health";
 import { setAppStatus, startAppStack } from "../apps/lifecycle";
 import { switchDatabaseStack } from "../databases/lifecycle";
+import { freeAfterStop } from "../ip-pool/assign";
 import {
   IN_PROGRESS,
   stopDeploymentRun,
@@ -130,6 +131,14 @@ export async function stopRows(rows: Running[]): Promise<TeamSwitchResult> {
   const failed: TeamSwitchResult["failed"] = [];
   for (const r of byOrder(rows, -1)) {
     const t = await target(r);
+    const mine = and(
+      eq(suspensionRunning.kind, r.kind),
+      eq(suspensionRunning.id, r.id),
+    );
+    const [before] = await getDb()
+      .select({ stopError: suspensionRunning.stopError })
+      .from(suspensionRunning)
+      .where(mine);
     let stopError: string | null = null;
     try {
       await t?.stop();
@@ -137,12 +146,9 @@ export async function stopRows(rows: Running[]): Promise<TeamSwitchResult> {
       stopError = serverErrorText(e);
       failed.push({ kind: r.kind, name: t!.name, error: stopError });
     }
-    await getDb()
-      .update(suspensionRunning)
-      .set({ stopError })
-      .where(
-        and(eq(suspensionRunning.kind, r.kind), eq(suspensionRunning.id, r.id)),
-      );
+    await getDb().update(suspensionRunning).set({ stopError }).where(mine);
+    if (r.kind === "app" && before?.stopError && !stopError)
+      await freeAfterStop(r.id);
   }
   return { failed };
 }
