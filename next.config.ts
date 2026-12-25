@@ -47,7 +47,11 @@ const nextConfig: NextConfig = {
     DEPLO_DEV_BUILD: process.env.DEPLO_DEV_BUILD ?? "",
   },
   // A developer-mode build follows lint alone and has to fit the host's memory.
-  typescript: { ignoreBuildErrors: process.env.DEPLO_DEV_BUILD === "1" },
+  typescript: {
+    ignoreBuildErrors:
+      process.env.DEPLO_DEV_BUILD === "1" ||
+      process.env.DEPLO_TYPES_CHECKED === "1",
+  },
   experimental: {
     // A page seen in the last 2 minutes reopens with no request; every router.refresh() clears it.
     staleTimes: { dynamic: 120 },

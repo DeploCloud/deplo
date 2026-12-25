@@ -47,6 +47,8 @@ ENV DEPLO_SECRET=build-time-placeholder-not-a-real-secret
 ARG DEPLO_COMMIT=""
 # Developer mode builds on the host itself under a 5 GB cap: fewer threads, a smaller heap.
 ARG DEPLO_DEV_BUILD=
+# The release workflow sets it: CI already type-checked the commit it builds.
+ARG DEPLO_TYPES_CHECKED=
 RUN node scripts/third-party-notices.mjs && \
     if [ -n "$DEPLO_DEV_BUILD" ]; then \
       export NODE_OPTIONS=--max-old-space-size=2048 TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2; \

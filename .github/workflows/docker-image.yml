@@ -78,11 +78,11 @@ jobs:
                 elif length > 0 and all(.[]; .status == "completed") then "failed"
                 else "pending" end' || echo pending
           }
-          for _ in $(seq 120); do
+          for _ in $(seq 240); do
             ci=$(state ci.yml); lint=$(state lint.yml)
             [ "$ci" = passed ] && [ "$lint" = passed ] && exit 0
             [ "$ci" = failed ] || [ "$lint" = failed ] && break
-            sleep 30
+            sleep 15
           done
           echo "::error::${GITHUB_SHA} has CI ${ci} and Lint ${lint}: push it to a branch and let both pass, or re-run them"
           exit 1
@@ -90,8 +90,10 @@ jobs:
   # One runner per architecture, not QEMU on one: an emulated `next build` takes
   # the release from 5 minutes to ~40 and crashes on its own schedule. GitHub's
   # arm64 runners are free on a public repository.
+  # It does not wait for `checks`: what it pushes has no tag and no attestation, and
+  # only `merge`, which does wait, gives it either.
   build:
-    needs: [agent-pin, checks]
+    needs: agent-pin
     strategy:
       fail-fast: false
       matrix:
@@ -131,10 +133,11 @@ jobs:
         with:
           context: .
           platforms: ${{ matrix.platform }}
-          build-args: DEPLO_COMMIT=${{ github.sha }}
+          # `checks` holds the release until CI's type check passed on this commit.
+          build-args: |
+            DEPLO_COMMIT=${{ github.sha }}
+            DEPLO_TYPES_CHECKED=1
           outputs: type=image,name=${{ steps.image.outputs.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
 
       - name: Export the digest
         run: |
@@ -151,7 +154,7 @@ jobs:
           retention-days: 1
 
   merge:
-    needs: build
+    needs: [build, checks]
     runs-on: ubuntu-latest
     permissions:
       contents: write
