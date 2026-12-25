@@ -25,7 +25,7 @@ export interface InstanceContext {
   slug: string;
 }
 
-const RUNNERS: Partial<InstanceRunners<InstanceAction>> = {
+const RUNNERS: InstanceRunners<InstanceAction> = {
   ...userActions,
   ...teamActions,
   ...usageActions,
@@ -42,9 +42,7 @@ export async function runInstance(
   input: unknown,
   ctx: InstanceContext,
 ): Promise<unknown> {
-  const run = RUNNERS[action];
-  if (!run) throw new V1Error("UNAVAILABLE", `${action} is not supported yet.`);
-  return run(input as never, ctx);
+  return RUNNERS[action](input as never, ctx);
 }
 
 async function destinations(
