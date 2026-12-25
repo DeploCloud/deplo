@@ -125,7 +125,7 @@ export function isNewAppPath(path: string): boolean {
 }
 
 // Where a login link was going before its person owed a sign-in step: a team, or one of its Apps.
-const LINK_TARGET = /^\/[a-z0-9-]+(?:\/apps\/[a-z0-9-]+)?$/;
+const LINK_TARGET = /^\/[a-z0-9-]+(?:\/apps\/[a-z0-9-]+)?(?:\?link=switched)?$/;
 
 export function safeNext(raw: string | null | undefined): string {
   if (!raw) return "/";

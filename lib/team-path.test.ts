@@ -188,6 +188,8 @@ test("safeNext: sign-in returns only to known same-origin shapes", () => {
     "/oauth/consent?client_id=x",
     "/acme",
     "/acme/apps/new-thing",
+    "/acme?link=switched",
+    "/acme/apps/web?link=switched",
   ])
     assert.equal(safeNext(ok), ok, ok);
   for (const bad of [
@@ -198,6 +200,8 @@ test("safeNext: sign-in returns only to known same-origin shapes", () => {
     "/api/apps/web",
     "/login",
     "/acme/apps/web/logs",
+    "/api?link=switched",
+    "/acme?link=expired",
     "/acme/apps/../../evil",
     "/a/b/new",
     "/new#x",

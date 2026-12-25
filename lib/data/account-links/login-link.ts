@@ -2,7 +2,11 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
-import { actorName, getCurrentUser } from "../../auth/current-user";
+import {
+  actorName,
+  getCurrentUser,
+  signedInUserId,
+} from "../../auth/current-user";
 import { startSessionForUser } from "../../auth/sign-in";
 import { isStaffUser } from "../../auth/staff-two-factor";
 import { getDb } from "../../db/client";
@@ -112,7 +116,11 @@ export async function openLoginLink(rawToken: string): Promise<string> {
         .where(eq(teams.id, link.targetTeamId!))
         .limit(1);
   if (!at) return refusedLink("expired");
-  const page = "app" in at ? `/${at.team}/apps/${at.app}` : `/${at.team}`;
+  const before = await signedInUserId();
+  // Somebody else was in: without a word they could go on in an account that is not theirs.
+  const page =
+    ("app" in at ? `/${at.team}/apps/${at.app}` : `/${at.team}`) +
+    (before && before !== link.userId ? "?link=switched" : "");
   try {
     const owed = await startSessionForUser(link.userId, at.teamId);
     return owed

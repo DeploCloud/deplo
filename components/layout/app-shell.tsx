@@ -69,7 +69,7 @@ export function AppShell({
                       <>
                         <NavigationHistoryTracker />
                         <GitConnectToast />
-                        <LoginLinkToast />
+                        <LoginLinkToast user={user} />
                         <Sidebar
                           capabilities={capabilities}
                           isAdmin={isAdmin}

@@ -804,7 +804,11 @@ test("the same customer already signed in goes straight in: no new session, no c
 
 test("another person signed in is signed out of that browser first", async () => {
   const browser = await signedIn(OTHER);
-  assert.equal((await open(browser, await loginLink())).to, "/alpha");
+  assert.equal(
+    (await open(browser, await loginLink())).to,
+    "/alpha?link=switched",
+    "the page it opens says who is in now",
+  );
   assert.equal(await whoIsIn(browser), CUSTOMER);
   assert.deepEqual(await sessionsOf(OTHER), []);
 });
@@ -842,7 +846,8 @@ test("login link for a user with 2FA opens no session before the code", async ()
 test("with another person signed in, the code is asked of the link's customer", async () => {
   const { totpUri } = await enrol(CUSTOMER);
   const browser = await signedIn(OTHER);
-  await open(browser, await loginLink());
+  const { to } = await open(browser, await loginLink());
+  assert.equal(to, "/login?link=code&next=%2Falpha%3Flink%3Dswitched");
   assert.equal(await whoIsIn(browser), null);
   await sendCode(browser, await codeFor(totpUri));
   assert.equal(await whoIsIn(browser), CUSTOMER);
@@ -882,7 +887,7 @@ test("a customer with only a passkey is sent to use it, and gets no session", as
   const browser = await signedIn(OTHER);
   assert.equal(
     (await open(browser, await loginLink())).to,
-    "/login?link=passkey&next=%2Falpha",
+    "/login?link=passkey&next=%2Falpha%3Flink%3Dswitched",
   );
   assert.equal(await whoIsIn(browser), null);
   assert.deepEqual(await sessionsOf(CUSTOMER), []);

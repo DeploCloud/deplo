@@ -10,6 +10,7 @@ import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 import { takeoverBlocksDashboard } from "@/lib/data/takeover";
 import { userHasPasskey } from "@/lib/passkey-policy";
 import { AppShell } from "@/components/layout/app-shell";
+import { LoginLinkToast } from "@/components/shared/login-link-toast";
 import {
   lockedTeamScreen,
   staffLockScreen,
@@ -72,7 +73,12 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       isHostingProfile(),
     ]);
   } catch (e) {
-    return lockedTeamScreen(e, user, teams);
+    return (
+      <>
+        <LoginLinkToast user={user} />
+        {await lockedTeamScreen(e, user, teams)}
+      </>
+    );
   }
 
   return (
