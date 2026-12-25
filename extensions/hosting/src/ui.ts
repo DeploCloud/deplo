@@ -25,7 +25,7 @@ const pages: Record<string, { render(ctx: Ctx): unknown }> = {
   settings,
 };
 
-function mount(ui: UI) {
+export function mount(ui: UI) {
   const name = location.hash.slice(2);
   const area = Object.hasOwn(pages, name) ? name : "overview";
   const t: Ctx["t"] = (key, vars) =>
@@ -46,10 +46,25 @@ function mount(ui: UI) {
     root,
   );
 
+  /** What a field wants: its page's own words, or the range of a number. */
+  function asks(name: string, box: Element): string | null {
+    const key = `ui.${area}.invalid.${name.split(".")[0]}`;
+    if (t(key) !== key) return t(key);
+    const input = box.querySelector("input");
+    if (!input?.min || !input.max) return null;
+    const [min, max] = [input.min, input.max].map((n) =>
+      Number(n).toLocaleString(ui.lang),
+    );
+    const whole = !input.step || Number.isInteger(Number(input.step));
+    return t(`ui.error.${whole ? "whole" : "range"}`, { min, max });
+  }
+
   /** Under the field it names, else at the top of the page or of the open dialog. */
   function say(code: string, name?: string) {
-    const text = t(`ui.error.${code}`);
     const box = name && document.querySelector(`[data-field="${name}"]`);
+    const text =
+      (box && code === "invalid_value" && asks(name, box)) ||
+      t(`ui.error.${code}`);
     if (box) {
       const id = "field-error";
       box.append(h("p", { id, className: id, role: "alert" }, text));
