@@ -26,6 +26,10 @@ export const extensionInstallations = pgTable(
     manifest: jsonb("manifest").notNull(),
     // Signed by the marketplace; a .depx uploaded by hand is not.
     verified: boolean("verified").notNull().default(false),
+    // `profile`: shipped inside the image for the instance's profile, never uploaded.
+    origin: text("origin").notNull().default("upload"),
+    // The key of Deplo's that signed it; NULL for an upload, whose signature is not read.
+    signedBy: text("signed_by"),
     status: text("status").notNull().default("active"),
     installedBy: text("installed_by").references(() => users.id, {
       onDelete: "set null",
@@ -50,6 +54,18 @@ export const extensionInstallations = pgTable(
     check(
       "extension_installations_removed_check",
       sql`(${t.status} = 'removed') = (${t.removedAt} IS NOT NULL)`,
+    ),
+    check(
+      "extension_installations_origin_check",
+      sql`${t.origin} IN ('upload', 'profile')`,
+    ),
+    check(
+      "extension_installations_signed_by_check",
+      sql`${t.signedBy} IN ('production', 'development')`,
+    ),
+    check(
+      "extension_installations_profile_signed_check",
+      sql`${t.origin} <> 'profile' OR ${t.signedBy} IS NOT NULL`,
     ),
   ],
 );

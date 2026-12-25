@@ -244,6 +244,19 @@ async function judgeDdl(
   }
 }
 
+// Uploads never carry instance actions: neither a package that asks for a profile, signed or not, nor one over the profile's own extension.
+const uploadProblem = (
+  m: Manifest,
+  live: ExtensionInstallation | undefined,
+): UserError | null =>
+  "profile" in m
+    ? userError("instance.extensions.profileOnly", { name: m.name })
+    : live?.origin === "profile"
+      ? userError("instance.extensions.profileOwned", {
+          name: (live.manifest as Manifest).name,
+        })
+      : null;
+
 async function liveWithSlug(slug: string) {
   return (await listInstallations()).find((r) => r.slug === slug);
 }
@@ -274,6 +287,9 @@ export async function stageExtensionPackage(
     return { ok: false, check: checked.check, message: checked.message };
   const m = checked.manifest;
   const live = await liveWithSlug(m.slug);
+  const problem = uploadProblem(m, live);
+  if (problem)
+    return { ok: false, check: "manifest", message: problem.localized };
   // Only a higher version updates: going back is an uninstall, which keeps the data.
   if (live && compareSemver(m.version, live.version) <= 0)
     return {
@@ -402,6 +418,11 @@ export async function installExtension(
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
+  const problem = uploadProblem(
+    checked.manifest,
+    await liveWithSlug(checked.manifest.slug),
+  );
+  if (problem) throw problem;
   const changes = await checkSettingChanges(checked.manifest, settings);
   const row = await registerInstallation({
     manifest: checked.manifest,
@@ -458,6 +479,8 @@ export async function updateExtension(
   if (!checked.ok) throw new Error(checked.message);
   const m = checked.manifest;
   const live = await liveWithSlug(m.slug);
+  const problem = uploadProblem(m, live);
+  if (problem) throw problem;
   if (!live) throw userError("instance.extensions.notFound");
   if (live.version !== fromVersion) throw updatedMeanwhile(m, live.version);
   if (compareSemver(m.version, live.version) <= 0)

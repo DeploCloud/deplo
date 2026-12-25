@@ -1,10 +1,12 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
@@ -12,9 +14,15 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { activities } from "../db/schema/control-plane/activity";
+import { extensionInstallations } from "../db/schema/control-plane/extensions";
 import { UserError } from "../i18n/user-error";
 import { nowIso } from "../ids";
-import { packDepx, UPTIME, zipDepx } from "../extensions/depx-test-helpers";
+import {
+  packDepx,
+  signedDepx,
+  UPTIME,
+  zipDepx,
+} from "../extensions/depx-test-helpers";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { listInstallations } from "./extension-installations";
 import {
@@ -295,5 +303,64 @@ test("a staged id that is not one Deplo wrote is refused", async () => {
   await assert.rejects(
     asAdmin(() => installExtension("../../etc")),
     (e) => e instanceof UserError && e.key === "instance.extensions.notStaged",
+  );
+});
+
+test("an upload with a profile is refused, signed or not", async () => {
+  const { privateKey } = generateKeyPairSync("ed25519");
+  const profile = { slug: "hosting", name: "Hosting", profile: "hosting" };
+  for (const zip of [
+    zipDepx({
+      "manifest.json": JSON.stringify({ ...UPTIME, ...profile }),
+      "worker/index.mjs": "export default {};\n",
+    }),
+    signedDepx(privateKey, profile),
+  ]) {
+    const res = await upload(zip);
+    assert.equal(res.status, 422);
+    assert.equal((await res.json()).check, "manifest");
+  }
+  assert.deepEqual(stagedDirs(), []);
+});
+
+test("an upload is recorded as one, with no signer, even when it is signed", async () => {
+  const { privateKey } = generateKeyPairSync("ed25519");
+  const s = await staged(signedDepx(privateKey));
+  assert.equal(s.verified, false);
+  const installed = await asAdmin(() => installExtension(s.stagedId));
+  assert.equal(installed.verified, false);
+  const [row] = await asAdmin(() => listInstallations());
+  assert.deepEqual([row.origin, row.signedBy], ["upload", null]);
+});
+
+test("an upload cannot install over the profile's extension", async () => {
+  const s = await staged();
+  await db.insert(extensionInstallations).values({
+    id: "ext_profile",
+    slug: "uptime",
+    version: "0.1.0",
+    manifest: { ...UPTIME, name: "Hosting" },
+    origin: "profile",
+    signedBy: "production",
+    installedAt: nowIso(),
+  });
+  await assert.rejects(
+    asAdmin(() => installExtension(s.stagedId)),
+    (e: unknown) =>
+      e instanceof UserError && e.key === "instance.extensions.profileOwned",
+  );
+});
+
+test("a row written before the origin existed reads as an unsigned upload, and a profile's one must be signed", async () => {
+  const at = nowIso();
+  await db.execute(
+    sql`insert into extension_installations (id, slug, version, manifest, installed_at) values ('ext_old', 'old', '1.0.0', '{}', ${at})`,
+  );
+  const [row] = await asAdmin(() => listInstallations());
+  assert.deepEqual([row.origin, row.signedBy], ["upload", null]);
+  await assert.rejects(
+    db.execute(
+      sql`update extension_installations set origin = 'profile' where id = 'ext_old'`,
+    ),
   );
 });

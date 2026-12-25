@@ -430,3 +430,22 @@ test("an update waits for a worker run still going, at most the worker timeout",
   await run("cron", 8_500);
   assert.ok((await timed(next)) >= 1_400, "waited");
 });
+
+test("an upload cannot update the profile's extension", async () => {
+  const before = await installed();
+  const s = await stage(pkg("2.0.0"));
+  await db
+    .update(extensionInstallations)
+    .set({ origin: "profile", signedBy: "production" })
+    .where(eq(extensionInstallations.id, before.id));
+  const refused = await asAdmin(() => stageExtensionPackage(pkg("3.0.0")));
+  assert.ok(!refused.ok);
+  assert.match(refused.message, /^Upd is part of this hosting Deplo/);
+  await assert.rejects(
+    apply(s),
+    (e: unknown) =>
+      e instanceof UserError && e.key === "instance.extensions.profileOwned",
+  );
+  const [row] = await db.select().from(extensionInstallations);
+  assert.deepEqual([row.version, row.origin], ["1.0.0", "profile"]);
+});

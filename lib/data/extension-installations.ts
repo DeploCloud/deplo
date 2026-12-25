@@ -76,7 +76,7 @@ export async function registerInstallation(input: {
 /** Moves a live installation to a new manifest, in the caller's transaction once it checked the instance admin; refused when another update got there first. */
 export async function switchInstallationVersion(
   tx: DbTx,
-  from: Pick<ExtensionInstallation, "id" | "version">,
+  from: Pick<ExtensionInstallation, "id" | "version" | "origin">,
   manifest: unknown,
   verified: boolean,
 ): Promise<void> {
@@ -100,6 +100,7 @@ export async function switchInstallationVersion(
       and(
         eq(extensionInstallations.id, from.id),
         eq(extensionInstallations.version, from.version),
+        eq(extensionInstallations.origin, from.origin),
         ne(extensionInstallations.status, "removed"),
       ),
     )

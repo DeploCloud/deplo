@@ -82,6 +82,8 @@
     "notNewer": "{name} {installed} está instalada y la {version} no es más reciente. Para volver a una versión anterior, desinstálala primero: sus datos se conservan.",
     "updateStorageChanged": "{name} {version} borraría o cambiaría datos que guarda la versión instalada: {changes}. Una actualización solo puede añadir datos.",
     "updatedMeanwhile": "Alguien ya actualizó {name} a la {version}. Recarga la página y vuelve a subir el archivo.",
+    "profileOnly": "{name} está pensada para proveedores de hosting y viene dentro de {brand}: no se puede subir.",
+    "profileOwned": "{name} forma parte de este {brand} de hosting: se actualiza junto con él y no se puede reemplazar ni desinstalar.",
     "settingRequired": "Rellena {label}: la extensión lo necesita.",
     "settingUnknown": "Esta extensión no tiene esa configuración.",
     "settingTooLong": "{label} puede tener como máximo {max} caracteres."

@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { sign, type KeyObject } from "node:crypto";
 import {
   mkdirSync,
   mkdtempSync,
@@ -10,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { crc32 } from "node:zlib";
 
-import { checksumsFile } from "@deplocloud/sdk/package";
+import { checksumsFile, signedPayload } from "@deplocloud/sdk/package";
 
 const CLI = join(import.meta.dirname, "../../node_modules/.bin/deplo-ext");
 
@@ -51,7 +52,7 @@ export function packDepx(
 }
 
 /** A stored zip of `files`, checksummed unless they bring their own: for packages `pack` refuses to build. */
-export function zipDepx(files: Record<string, string>): Buffer {
+export function zipDepx(files: Record<string, string | Uint8Array>): Buffer {
   const all = new Map(
     Object.entries(files).map(([k, v]) => [k, Buffer.from(v)]),
   );
@@ -88,4 +89,23 @@ export function zipDepx(files: Record<string, string>): Buffer {
   end.writeUInt32LE(cd.length, 12);
   end.writeUInt32LE(offset, 16);
   return Buffer.concat([...local, cd, end]);
+}
+
+/** A package signed with `key`, as the image build does. */
+export function signedDepx(
+  key: KeyObject,
+  over: Partial<typeof UPTIME> & Record<string, unknown> = {},
+  worker = "export default {};\n",
+  files: Record<string, string> = {},
+): Buffer {
+  const all = new Map(
+    Object.entries({
+      "manifest.json": JSON.stringify({ ...UPTIME, ...over }),
+      "worker/index.mjs": worker,
+      ...files,
+    }).map(([k, v]) => [k, Buffer.from(v)]),
+  );
+  all.set("checksums.sha256", Buffer.from(checksumsFile(all)));
+  all.set("signature.sig", sign(null, signedPayload(all), key));
+  return zipDepx(Object.fromEntries(all));
 }
