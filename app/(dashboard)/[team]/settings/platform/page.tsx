@@ -37,6 +37,7 @@ import {
   currentTargetMove,
   moveStatus,
 } from "@/lib/data/deplo-move/target-status";
+import { networkLogDays } from "@/lib/data/hosting/server-setup";
 import type { MigrationsTabData } from "@/components/settings/migrations/migrations-tab";
 import {
   getInstanceBranding,
@@ -99,6 +100,8 @@ export default async function DeploSettingsPage() {
     getInstanceEmail(),
   ]);
 
+  const profile = await instanceProfile();
+
   const ownerCandidates = users
     .filter((u) => u.isInstanceAdmin && !u.isInstanceOwner && !u.suspended)
     .map((u) => ({
@@ -144,7 +147,8 @@ export default async function DeploSettingsPage() {
         branding={branding}
         email={email}
         extensionMaxBytes={LIMITS.archive}
-        profile={await instanceProfile()}
+        profile={profile}
+        networkLogDays={profile === "hosting" ? await networkLogDays() : null}
       />
     </div>
   );

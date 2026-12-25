@@ -2,14 +2,17 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import {
   AppWindow,
   Gauge,
+  Mail,
   MoreHorizontal,
   SlidersHorizontal,
 } from "lucide-react";
 import { useRouter } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { gqlAction } from "@/lib/graphql-client";
 import { useFormats } from "@/lib/i18n/format";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
@@ -115,10 +118,31 @@ function TeamRow({
   hosting: boolean;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
+  const f = useFormats();
   const router = useRouter();
   const [dialog, setDialog] = React.useState<
     "ceiling" | "quota" | "apps" | null
   >(null);
+  async function toggleSmtp() {
+    const res = await gqlAction<{
+      setTeamSmtp: { open: boolean; notApplied: string[] };
+    }>(
+      `mutation SetTeamSmtp($teamId: ID!, $open: Boolean!) {
+        setTeamSmtp(teamId: $teamId, open: $open) { open notApplied }
+      }`,
+      { teamId: team.id, open: !team.smtpOpen },
+    );
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    if (!res.data) return;
+    const { open, notApplied } = res.data.setTeamSmtp;
+    toast.success(t(open ? "smtp.opened" : "smtp.closed", { team: team.name }));
+    if (notApplied.length)
+      toast.warning(t("smtp.notApplied", { servers: f.list(notApplied) }));
+    router.refresh();
+  }
   const lifecycle = useLifecycleActions(
     { kind: "team", ...team },
     graceDays,
@@ -174,6 +198,12 @@ function TeamRow({
               <Gauge className="size-4" />
               {t("editQuota")}
             </DropdownMenuItem>
+            {hosting && (
+              <DropdownMenuItem onSelect={() => void toggleSmtp()}>
+                <Mail className="size-4" />
+                {team.smtpOpen ? t("smtp.close") : t("smtp.open")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             {lifecycle.items}
           </DropdownMenuContent>

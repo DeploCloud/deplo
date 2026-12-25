@@ -52,6 +52,8 @@ export type ServerCardData = ServerFilterFields & {
   apps: number;
   /** Its disk is past 90% used: how full, and what takes it; empty otherwise. */
   diskWarning?: string;
+  /** Hosting: Deplo refuses it, since it cannot keep customers' container users apart. */
+  usersWarning?: string;
 };
 
 export function ServerStatus({ server }: { server: ServerCardData }) {
@@ -205,13 +207,16 @@ export function ServerCard({
     <div className="min-w-0 flex-1">
       <span className="flex items-center gap-1.5 font-medium">
         <span className="truncate">{server.name}</span>
-        {server.diskWarning && (
-          <SimpleTooltip content={server.diskWarning}>
-            <TriangleAlert
-              className="pointer-events-auto relative z-10 size-3.5 shrink-0 text-[var(--warning)]"
-              aria-label={server.diskWarning}
-            />
-          </SimpleTooltip>
+        {[server.diskWarning, server.usersWarning].map(
+          (warning) =>
+            warning && (
+              <SimpleTooltip key={warning} content={warning}>
+                <TriangleAlert
+                  className="pointer-events-auto relative z-10 size-3.5 shrink-0 text-[var(--warning)]"
+                  aria-label={warning}
+                />
+              </SimpleTooltip>
+            ),
         )}
       </span>
       <p className="mt-1 truncate text-xs text-muted-foreground">

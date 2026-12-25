@@ -48,6 +48,8 @@ export type ServerSummary = {
   agentUpdate: AgentUpdateDTO | null;
   /** A new install command travels over plain http, so the admin accepts that first. */
   installUnencrypted?: boolean;
+  /** This Deplo hosts customers: the Network tab shows the host check. */
+  hosting?: boolean;
 };
 
 export type HostReading = {
@@ -113,7 +115,11 @@ export function ServerDetailTabs({
       </TabsContent>
       {network && (
         <TabsContent value="network">
-          <NetworkTab serverId={server.id} teams={teams} />
+          <NetworkTab
+            serverId={server.id}
+            teams={teams}
+            hosting={server.hosting}
+          />
         </TabsContent>
       )}
       {settingsOpened && (

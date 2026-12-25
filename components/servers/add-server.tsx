@@ -15,6 +15,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Label } from "@/components/ui/label";
@@ -39,7 +46,10 @@ export function AddServer({
   onOpenChange,
   trigger = true,
   unencrypted = false,
+  hosting = false,
 }: {
+  /** Hosting profile: staff may accept a server that cannot keep container users apart. */
+  hosting?: boolean;
   /** This Deplo is on an http address, so the install travels in clear. */
   unencrypted?: boolean;
   autoOpen?: boolean;
@@ -65,6 +75,7 @@ export function AddServer({
   });
   const [command, setCommand] = React.useState<string | null>(null);
   const [accepted, setAccepted] = React.useState(false);
+  const [sharedIds, setSharedIds] = React.useState(false);
   const [role, setRole] = React.useState<"everything" | "build" | "storage">(
     "everything",
   );
@@ -80,6 +91,7 @@ export function AddServer({
     setRole("everything");
     setCommand(null);
     setAccepted(false);
+    setSharedIds(false);
   }
 
   function onSubmit(e: React.FormEvent) {
@@ -107,6 +119,7 @@ export function AddServer({
             storageOnly: role === "storage",
             buildOnly: role === "build",
             ...(unencrypted ? { acceptUnencrypted: accepted } : {}),
+            ...(hosting && sharedIds ? { acceptSharedUserIds: true } : {}),
           },
         },
       );
@@ -188,6 +201,33 @@ export function AddServer({
                     disabled={() => pending}
                   />
                 </div>
+                {hosting && (
+                  <Accordion type="single" collapsible>
+                    <AccordionItem value="advanced" className="border-none">
+                      <AccordionTrigger className="py-2 text-sm">
+                        {tc("advanced")}
+                      </AccordionTrigger>
+                      <AccordionContent className="pt-2 pb-0">
+                        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-foreground">
+                          <Checkbox
+                            checked={sharedIds}
+                            onCheckedChange={(v) => setSharedIds(v === true)}
+                            disabled={pending}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <span className="block font-medium text-balance">
+                              {t("sharedUserIdsLabel")}
+                            </span>
+                            <span className="mt-1 block text-xs text-balance text-muted-foreground">
+                              {t("sharedUserIdsHint")}
+                            </span>
+                          </span>
+                        </label>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                )}
                 {unencrypted && (
                   <UnencryptedConsent
                     checked={accepted}

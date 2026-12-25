@@ -34,6 +34,8 @@ import { appCounts } from "@/lib/data/servers/workloads";
 import { displayPositions } from "@/lib/data/servers/display-order";
 import { inDisplayOrder } from "@/components/servers/display-order";
 import { NoServersArt } from "@/components/art/team";
+import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
 
 export async function generateMetadata() {
   const t = await getTranslations("servers.list");
@@ -72,12 +74,15 @@ export default async function ServersPage(
     avatarUrl: t.avatarUrl,
   }));
 
-  const [usages, counts, positions, fullDisks] = await Promise.all([
-    serverUsages(serversRaw.map((s) => s.id)),
-    appCounts(),
-    displayPositions(),
-    diskWarnings(serversRaw.map((s) => ({ id: s.id, name: serverLabel(s) }))),
-  ]);
+  const [usages, counts, positions, fullDisks, sharedIds, hosting] =
+    await Promise.all([
+      serverUsages(serversRaw.map((s) => s.id)),
+      appCounts(),
+      displayPositions(),
+      diskWarnings(serversRaw.map((s) => ({ id: s.id, name: serverLabel(s) }))),
+      serversRefusedForSharedUserIds(serversRaw),
+      isHostingProfile(),
+    ]);
   const servers = inDisplayOrder(serversRaw, positions.servers, (s) =>
     isDeploHostServer(s),
   );
@@ -130,6 +135,9 @@ export default async function ServersPage(
       usage: usages.get(server.id) ?? null,
       apps: counts.byServer.get(server.id) ?? 0,
       diskWarning: fullDisks.get(server.id) ?? "",
+      usersWarning: sharedIds.has(server.id)
+        ? t("card.sharedUserIds", { name: serverLabel(server) })
+        : "",
     };
   });
 
@@ -151,6 +159,7 @@ export default async function ServersPage(
                 autoOpen={autoOpenServer}
                 teams={teams}
                 unencrypted={unencrypted}
+                hosting={hosting}
               />
             </>
           }

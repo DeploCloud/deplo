@@ -31,6 +31,8 @@ import { leftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
 import { diskWarnings } from "@/lib/data/servers/disk-full";
 import { serverWildcardIp } from "@/lib/data/servers/addresses";
 import { installTravelsUnencrypted } from "@/lib/data/servers/enrollment";
+import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
 
 export async function generateMetadata(
   props: PageProps<"/[team]/settings/servers/[id]">,
@@ -71,6 +73,8 @@ export default async function ServerDetailPage(
     advice,
     generatedAddress,
     usages,
+    hosting,
+    sharedIds,
   ] = await Promise.all([
     getServerTeamIds(id),
     listAllTeamsForAdmin(),
@@ -79,6 +83,8 @@ export default async function ServerDetailPage(
     offlineAdviceIn(ts, server),
     serverWildcardIp(server).catch(() => null),
     serverUsages([id]),
+    isHostingProfile(),
+    serversRefusedForSharedUserIds([server]),
   ]);
 
   const [hydrated] = await hydrateServerSpecs([server]);
@@ -129,6 +135,7 @@ export default async function ServerDetailPage(
       : "usable",
     agentUpdate,
     installUnencrypted: await installTravelsUnencrypted(hydrated),
+    hosting,
   };
 
   return (
@@ -162,6 +169,19 @@ export default async function ServerDetailPage(
                     >
                       <TriangleAlert className="size-3" />
                       {t("diskAlmostFull")}
+                    </Badge>
+                  </SimpleTooltip>
+                )}
+                {sharedIds.has(id) && (
+                  <SimpleTooltip
+                    content={ts("card.sharedUserIds", { name: summary.name })}
+                  >
+                    <Badge
+                      variant="warning"
+                      className="shrink-0 gap-1 whitespace-nowrap"
+                    >
+                      <TriangleAlert className="size-3" />
+                      {t("sharedUserIds")}
                     </Badge>
                   </SimpleTooltip>
                 )}

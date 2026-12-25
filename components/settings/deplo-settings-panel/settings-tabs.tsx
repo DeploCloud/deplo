@@ -31,6 +31,7 @@ import {
   type DiagnosticHost,
 } from "@/components/settings/instance-facts-card";
 import { LogsRetentionCard } from "@/components/settings/logs-retention-card";
+import { NetworkLogDaysRows } from "@/components/settings/network-log-days-rows";
 import { GeneratedZoneRow } from "@/components/settings/generated-zone-row";
 import {
   InstanceEmailRow,
@@ -48,6 +49,7 @@ import {
   type OwnerCandidate,
 } from "@/components/settings/instance-owner-card";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
+import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
 import { PanelAccessCard, PanelAccessSkeleton } from "./panel-access-card";
 import { SettingCard } from "./setting-item";
 import {
@@ -88,8 +90,11 @@ export function DeploSettingsPanel({
   email,
   extensionMaxBytes,
   profile = "standard",
+  networkLogDays = null,
 }: {
   profile?: "standard" | "hosting";
+  /** Null outside a hosting Deplo, whose servers alone keep these logs. */
+  networkLogDays?: NetworkLogDays | null;
   branding: BrandingDraft | null;
   extensionMaxBytes: number;
   email: InstanceEmailDraft;
@@ -182,6 +187,7 @@ export function DeploSettingsPanel({
             <GeneratedZoneRow zone={settings.generatedDomainZone} />
             <InstanceEmailRow email={email} />
             <LogsRetentionCard logMaxDays={settings.logMaxDays} />
+            {networkLogDays && <NetworkLogDaysRows days={networkLogDays} />}
             <SecurityUpdatesCard status={security} />
             <UsageReportCard
               enabled={settings.usageReportsEnabled}
