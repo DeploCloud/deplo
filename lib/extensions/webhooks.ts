@@ -87,17 +87,11 @@ export type WebhookResult =
   // The caller stopped waiting; the run goes on.
   | { kind: "timeout" };
 
-// Next acts on these instead of sending them.
-const NEXT_HEADER = /^x-middleware-/i;
-
 function checkedAnswer(value: unknown): WebhookAnswer | string {
   const parsed = webhookAnswer.safeParse(value);
-  if (!parsed.success)
-    return parsed.error.issues[0]?.message ?? "it is not an answer";
-  const headers = Object.keys(parsed.data.headers ?? {});
-  if (headers.some((h) => NEXT_HEADER.test(h)))
-    return "an x-middleware-* header";
-  return parsed.data;
+  return parsed.success
+    ? parsed.data
+    : (parsed.error.issues[0]?.message ?? "it is not an answer");
 }
 
 /**

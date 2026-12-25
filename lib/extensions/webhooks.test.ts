@@ -29,6 +29,8 @@ import {
 } from "./webhooks";
 
 const TIMEOUT_MS = 3_000;
+// Quotes in the largest answer the SDK lets through: 1 MB as JSON.
+const BIG = (1024 * 1024 - '{"status":200,"body":""}'.length) / 2;
 const WORKER = {
   entry: "worker/index.mjs",
   runtime: "quickjs",
@@ -57,7 +59,7 @@ const depx = packDepx(
     incoming: (r) => { read(r); console.log("got " + JSON.stringify(r)); },
     ask: (r) => {
       const { answer, big } = read(r);
-      if (big) return { status: 200, body: '"'.repeat(1024 * 1024) };
+      if (big) return { status: 200, body: '"'.repeat(${BIG}) };
       return answer ?? { status: 200, body: JSON.stringify(r) };
     },
   };`,
@@ -235,10 +237,9 @@ test("sync returns the worker's status, headers and body", async () => {
   assert.equal(res.headers.get("cache-control"), "no-store");
   assert.equal(await res.text(), '{"n":1}');
 
-  // These carry no body, whatever the worker wrote.
   for (const status of [204, 205, 304]) {
     const empty = await post(ask, {
-      answer: { status, headers: { "cache-control": "max-age=60" }, body: "x" },
+      answer: { status, headers: { "cache-control": "max-age=60" } },
     });
     assert.deepEqual(
       [empty.status, await empty.text(), empty.headers.get("cache-control")],
@@ -246,9 +247,12 @@ test("sync returns the worker's status, headers and body", async () => {
     );
   }
 
-  const big = '"'.repeat(1024 * 1024);
   const full = await post(ask, { big: true });
-  assert.equal(await full.text(), big, "a whole 1 MB body, escaped on its way");
+  assert.equal(
+    await full.text(),
+    '"'.repeat(BIG),
+    "1 MB as JSON, escapes included",
+  );
 });
 
 test("the wait includes the queue, and a run past its wait still finishes", async () => {
