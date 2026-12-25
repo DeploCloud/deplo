@@ -441,6 +441,11 @@ export async function imageVolumes(
   return Object.keys(config.Volumes ?? {}).filter((p) => p.startsWith("/"));
 }
 
+// A digest never changes what it names. The manifest is still read with the caller's own login each
+// time, so nobody gets here for an image they may not read.
+const CONFIGS_KEPT = 200;
+const configs = new Map<string, NonNullable<ConfigBlob["config"]>>();
+
 async function imageConfig(
   imageRef: string,
   login?: RegistryLogin,
@@ -457,6 +462,7 @@ async function imageConfig(
   const at = (ref: string) =>
     `https://${registryHost}/v2/${repo}/manifests/${encodeURIComponent(ref)}`;
 
+  let platform: string | null = null;
   let doc = (
     await fetchJson<ManifestDoc>(at(parsed.digest ?? parsed.tag), { headers })
   ).body;
@@ -467,16 +473,26 @@ async function imageConfig(
           m.platform?.os === "linux" && m.platform?.architecture === "amd64",
       ) ?? doc.manifests[0];
     if (!pick?.digest) return null;
+    const known = configs.get(`${registryHost}/${repo}@${pick.digest}`);
+    if (known) return known;
     doc = (await fetchJson<ManifestDoc>(at(pick.digest), { headers })).body;
+    platform = pick.digest;
   }
   const configDigest = doc?.config?.digest;
   if (!configDigest) return null;
+  const key = `${registryHost}/${repo}@${platform ?? configDigest}`;
+  const known = configs.get(key);
+  if (known) return known;
 
   const blob = await fetchConfigBlob(
     `https://${registryHost}/v2/${repo}/blobs/${encodeURIComponent(configDigest)}`,
     ociAuthHeaders(token),
   );
-  return blob ? (blob.config ?? {}) : null;
+  if (!blob) return null;
+  if (configs.size >= CONFIGS_KEPT)
+    configs.delete(configs.keys().next().value!);
+  configs.set(key, blob.config ?? {});
+  return blob.config ?? {};
 }
 
 const CONFIG_BLOB_MAX = 256 * 1024;
