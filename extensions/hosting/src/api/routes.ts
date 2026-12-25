@@ -134,11 +134,11 @@ async function newPlan(asked: Asked): Promise<Reply> {
   const body = readPlan(asked.request.body);
   if (!body.ok) return body;
   const { product, addons } = body.value;
-  const sale = product === null ? ok(null) : await onSale(product);
-  if (!sale.ok) return sale;
-  return change(asked, ["active", "suspended"], (s) =>
-    changePlan(s, sale.value, addons, asked.budget),
-  );
+  return change(asked, ["active", "suspended"], async (s) => {
+    const sale =
+      product === null ? ok(null) : await onSale(product, s.product_id);
+    return sale.ok ? changePlan(s, sale.value, addons, asked.budget) : sale;
+  });
 }
 
 async function loginLink(asked: Asked): Promise<Reply> {

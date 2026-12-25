@@ -241,6 +241,38 @@ test("a change of plan needs a product on sale, extras, or both", async () => {
   assert.equal(await change({ addons: {} }), "200");
 });
 
+test("a retired product still sells extras to who has it, and to nobody else", async () => {
+  const { host } = await sold({ product_id: "retired" });
+  await put(
+    host,
+    "products",
+    aProduct({
+      id: "retired",
+      active: false,
+      addons_json: '["memory_mb"]',
+    }),
+  );
+  const change = (product: string) =>
+    ask(host, "POST", "/services/1042/change-plan", {
+      product,
+      addons: { memory_mb: 512 },
+    });
+  const got = await change("retired");
+  assert.equal(got.status, 200, JSON.stringify(got.json));
+  assert.deepEqual(got.json.addons, { memory_mb: 512 });
+  assert.equal(host.deplo.teams.get("team_1")!.quota!.memoryMb, 2560);
+  const { host: other } = await sold();
+  await put(other, "products", aProduct({ id: "retired", active: false }));
+  assert.equal(
+    short(
+      await ask(other, "POST", "/services/1042/change-plan", {
+        product: "retired",
+      }),
+    ),
+    "422 product_not_found",
+  );
+});
+
 test("only active products are on sale, with what they give and no more", async () => {
   const host = await connected();
   await put(

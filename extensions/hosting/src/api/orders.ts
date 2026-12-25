@@ -18,9 +18,13 @@ import { type Asked, type Reply, reply, viewService } from "./view";
 
 const PRODUCT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
-export async function onSale(id: string): Promise<Result<ProductRow>> {
+/** Who has a product keeps it, and its extras, after it is retired. */
+export async function onSale(
+  id: string,
+  has?: string,
+): Promise<Result<ProductRow>> {
   const product = PRODUCT_ID.test(id) ? await one("products", { id }) : null;
-  return product?.active
+  return product && (product.active || id === has)
     ? ok(product)
     : refuse(
         "product_not_found",
