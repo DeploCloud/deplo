@@ -49,6 +49,7 @@ import {
 } from "./agent-update-state";
 import { listAllServers } from "./roster";
 import { instanceFrozen } from "../deplo-move/freeze";
+import { brandName } from "../../branding/current";
 
 const TICK_MS = 60_000;
 const FIRST_RUN_MS = 20_000;
@@ -302,7 +303,7 @@ async function failAttempt(
   if (firstFailure && !stopped) {
     await recordActivity(
       "server",
-      `Could not update the server agent on ${server.name}: ${error} Deplo retries on its own.`,
+      `Could not update the server agent on ${server.name}: ${error} ${brandName()} retries on its own.`,
       actor,
     );
     if (agentReach(server) === "updatable") {

@@ -65,6 +65,7 @@ import {
   userError,
   type ErrorKey,
 } from "../../i18n/user-error";
+import { brandName } from "../../branding/current";
 
 // Read on screen in the reader's language; API tokens and MCP get English.
 export const say = (key: ErrorKey) => translateError(currentLocale(), key);
@@ -137,8 +138,9 @@ export async function setPanelUrl(
   await recordActivity(
     "instance",
     (url
-      ? `Set the Deplo panel address to ${url}`
-      : "Cleared the Deplo panel address") + passkeyLossSuffix(lostPasskeys),
+      ? `Set the ${brandName()} panel address to ${url}`
+      : `Cleared the ${brandName()} panel address`) +
+      passkeyLossSuffix(lostPasskeys),
     actor,
     null,
     teamId,

@@ -48,6 +48,7 @@ import {
 import type { BackupRun, BackupTargetKind } from "../../types/backup";
 import { publishTeamChanged } from "../../graphql/pubsub";
 import { userError } from "../../i18n/user-error";
+import { brandName } from "../../branding/current";
 
 // The agent's errNoVolumeFiles, word for word (deplo-agent internal/server/backup_project.go).
 const AGENT_NO_VOLUME_FILE =
@@ -389,7 +390,7 @@ export async function executeBackup(
         ? `Backup of ${label} failed${opts.secondTry && missedPause(failure) ? " a second time" : ""}: ${failure}`
         : `Backed up ${label} (${formatBytes(finished.sizeBytes)})${
             unchecked
-              ? ". Deplo could not read it back to check it holds files"
+              ? `. ${brandName()} could not read it back to check it holds files`
               : ""
           }${
             result?.heldWhy

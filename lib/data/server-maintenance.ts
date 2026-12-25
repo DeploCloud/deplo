@@ -14,6 +14,7 @@ import { isPausedForMove } from "./deplo-move/source-guard";
 import { assertNotMigrationSource, requireAdminServer } from "./servers/roster";
 import { stopStackOn, startStackOn } from "./volume-migration";
 import { userError } from "../i18n/user-error";
+import { brandName } from "../branding/current";
 import { messageOf } from "../utils";
 
 export type ServerHostInfo = {
@@ -242,7 +243,7 @@ export async function restartDeploPanel(id: string): Promise<void> {
       : userError("servers.panelRestart.failed");
   await recordActivity(
     "server",
-    `Restarted the Deplo panel`,
+    `Restarted the ${brandName()} panel`,
     user.name,
     null,
     teamId,

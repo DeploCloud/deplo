@@ -13,6 +13,7 @@ import { hasCapability } from "@/lib/membership";
 import { DbNavSync } from "@/components/storage/db-nav-store";
 import { DetailFrame } from "@/components/layout/detail-frame";
 import { DatabaseHeader } from "@/components/storage/database-header";
+import { getPublicBrand } from "@/lib/data/branding/store";
 
 const DB_TITLE_MAX = 24;
 
@@ -27,10 +28,11 @@ export async function generateMetadata(
   }
   const tn = await getTranslations("shell.nav.label");
   const name = truncate(db.name, DB_TITLE_MAX);
+  const brand = (await getPublicBrand()).name;
   return {
     title: {
-      template: `${name} - %s - Deplo`,
-      default: `${name} - ${tn("overview")} - Deplo`,
+      template: `${name} - %s - ${brand}`,
+      default: `${name} - ${tn("overview")} - ${brand}`,
     },
   };
 }

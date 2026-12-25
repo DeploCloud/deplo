@@ -14,6 +14,7 @@ import {
 import { recordActivity } from "../activity";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { getServerById } from "./roster";
+import { brandName } from "../../branding/current";
 
 interface Pin {
   running: Map<string, Promise<void>>;
@@ -76,7 +77,7 @@ async function reconcile(serverId: string): Promise<void> {
     pin.reported.add(serverId);
     await recordActivity(
       "server",
-      `Could not update Traefik on ${server.name} to ${version}: ${res.error || "it did not restart"}. Deplo retries when the server reconnects.`,
+      `Could not update Traefik on ${server.name} to ${version}: ${res.error || "it did not restart"}. ${brandName()} retries when the server reconnects.`,
       "Deplo",
     );
   }
@@ -86,7 +87,7 @@ async function reconcile(serverId: string): Promise<void> {
     "server",
     res.ok
       ? `The proxy on ${server.name} now gets its certificates from ${who}`
-      : `Could not point the proxy on ${server.name} at ${who}: ${res.error || "it did not restart"}. Deplo retries when the server reconnects.`,
+      : `Could not point the proxy on ${server.name} at ${who}: ${res.error || "it did not restart"}. ${brandName()} retries when the server reconnects.`,
     "Deplo",
   );
 }

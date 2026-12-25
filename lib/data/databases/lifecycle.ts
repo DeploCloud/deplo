@@ -26,6 +26,7 @@ import {
 } from "./stack";
 import { REROUTE_PULL_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { translateError, userError } from "../../i18n/user-error";
+import { brandName } from "../../branding/current";
 
 export async function setDatabaseRunning(
   id: string,
@@ -290,7 +291,7 @@ export async function deleteDatabase(
     await recordActivity(
       "database",
       failure
-        ? `Deleted database ${db.name} from Deplo, but ${failure.why}. Deplo ` +
+        ? `Deleted database ${db.name} from ${brandName()}, but ${failure.why}. ${brandName()} ` +
             `will retry the teardown of its container and volume on ${where}.`
         : `Deleted database ${db.name}`,
       actor,

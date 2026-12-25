@@ -34,6 +34,7 @@ import {
   suspendedAppPayUrl,
 } from "@/lib/data/team-lifecycle/app-suspension";
 import { AppStateNotice } from "@/components/apps/app-state-notice";
+import { getPublicBrand } from "@/lib/data/branding/store";
 
 const PROJECT_TITLE_MAX = 24;
 
@@ -54,10 +55,11 @@ export async function generateMetadata(
   const project = await getAppBySlug(slug).catch(() => null);
   if (!project) return { title: t("fallbackTitle") };
   const name = truncate(project.name, PROJECT_TITLE_MAX);
+  const brand = (await getPublicBrand()).name;
   return {
     title: {
-      template: `${name} - %s - Deplo`,
-      default: `${name} - ${t("overview")} - Deplo`,
+      template: `${name} - %s - ${brand}`,
+      default: `${name} - ${t("overview")} - ${brand}`,
     },
   };
 }
