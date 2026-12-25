@@ -373,7 +373,10 @@ export async function extensionAsset(
   const type = TYPES[ext];
   if (!type || (path[0] === "static" && !STATIC_TYPES.has(ext))) return null;
   try {
-    return { body: new Uint8Array(await readFile(file)), type };
+    return {
+      body: new Uint8Array(await readFile(/* turbopackIgnore: true */ file)),
+      type,
+    };
   } catch {
     return null;
   }

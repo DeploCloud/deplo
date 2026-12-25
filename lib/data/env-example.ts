@@ -163,13 +163,16 @@ export async function autoReadEnvExampleFromTree(
       failOnMissing: false,
     }).catch(() => root);
     const files: string[] = [];
-    for await (const entry of await opendir(dir))
+    for await (const entry of await opendir(/* turbopackIgnore: true */ dir))
       if (entry.isFile()) files.push(entry.name);
     const name = pickEnvExample(files);
     if (!name) return;
-    const path = join(dir, name);
-    if ((await stat(path)).size > MAX_BYTES) return;
-    await syncEnvExample(appId, await readFile(path, "utf8"));
+    const path = join(/* turbopackIgnore: true */ dir, name);
+    if ((await stat(/* turbopackIgnore: true */ path)).size > MAX_BYTES) return;
+    await syncEnvExample(
+      appId,
+      await readFile(/* turbopackIgnore: true */ path, "utf8"),
+    );
   } catch {}
 }
 

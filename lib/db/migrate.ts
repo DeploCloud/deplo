@@ -99,7 +99,12 @@ export async function runMigrations(): Promise<void> {
         (alsoRun) =>
           applyMigrations(
             getDb(),
-            path.join(process.cwd(), "lib", "db", "migrations"),
+            path.join(
+              /* turbopackIgnore: true */ process.cwd(),
+              "lib",
+              "db",
+              "migrations",
+            ),
             alsoRun,
           ),
       );

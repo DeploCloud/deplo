@@ -281,7 +281,13 @@ export async function resolveUploadMethod(
     compose != null &&
     autoComposeSkip(
       compose,
-      await readFile(join(buildDir, compose), "utf8").catch(() => ""),
+      await readFile(
+        /* turbopackIgnore: true */ join(
+          /* turbopackIgnore: true */ buildDir,
+          compose,
+        ),
+        "utf8",
+      ).catch(() => ""),
     ) == null;
   return {
     ...b,

@@ -36,10 +36,13 @@ export async function unpackInto(
   zip: Uint8Array,
   contents: ReadonlyMap<string, Uint8Array>,
 ): Promise<void> {
-  const tmp = join(dirname(target), `.${newId("tmp")}`);
+  const tmp = join(
+    /* turbopackIgnore: true */ dirname(target),
+    `.${newId("tmp")}`,
+  );
   try {
     for (const [path, bytes] of contents) {
-      const file = join(tmp, path);
+      const file = join(/* turbopackIgnore: true */ tmp, path);
       const rel = relative(tmp, file);
       // checkPackage already refused these; this keeps a write outside `tmp` impossible.
       if (!rel || rel.startsWith("..") || isAbsolute(rel))
