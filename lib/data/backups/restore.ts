@@ -98,14 +98,7 @@ export async function restoreBackup(
   });
 
   if (!failure && run.targetKind === "app" && target.appId) {
-    const { rerouteApp } = await import("../../deploy/build/reroute");
-    await rerouteApp(target.appId).catch((e) => {
-      console.warn(
-        `[deplo] ${target.appId} was restored but could not be put back on its network: ${
-          e instanceof Error ? e.message : String(e)
-        }`,
-      );
-    });
+    await rerouteRestored(target.appId);
   }
 
   await recordActivity(
@@ -137,4 +130,16 @@ export async function restoreBackup(
     appId: target.appId,
   });
   if (failure) throw new Error(failure);
+}
+
+/** The agent brought the backed-up stack up: this puts it on what the App has now. */
+export async function rerouteRestored(appId: string): Promise<void> {
+  const { rerouteApp } = await import("../../deploy/build/reroute");
+  await rerouteApp(appId).catch((e) => {
+    console.warn(
+      `[deplo] ${appId} was restored but could not be put back on its network: ${
+        e instanceof Error ? e.message : String(e)
+      }`,
+    );
+  });
 }

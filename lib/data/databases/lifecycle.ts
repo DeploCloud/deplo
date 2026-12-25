@@ -91,6 +91,8 @@ export async function restartDatabase(id: string): Promise<void> {
     assertNotProvisioning(cur, "restart");
     assertDataCopyIntact(cur.name, cur.dataCopyError);
     await assertNotPausedForMove("database", id);
+    // A stopped one starts as Start does: rendered again, so on the address its team holds now.
+    if (cur.status !== "running") return switchDatabaseStack(cur, true);
     const conn = await connectAgent(cur.serverId);
     try {
       const stop = await conn.stopStack(cur.host);

@@ -15,6 +15,9 @@ import {
   USER_1,
 } from "./identity-test-helpers";
 import { seedApp, seedServer } from "./app-graph-test-helpers";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import type { AgentConnection } from "../infra/agent-client/connection";
+import { apps } from "../db/schema/control-plane/apps";
 import { hasPendingLock, holdKeyedLock } from "./keyed-mutex";
 import { seedDatabase, TRUNCATE_BACKUPS } from "./backup-test-helpers";
 import {
@@ -298,4 +301,53 @@ test("an app with a live stack proceeds, and a database is never in scope", () =
     null,
   );
   assert.equal(uploadRestoreRefusal({ kind: "database" }), null);
+});
+
+test("an App restored from a file is rendered again once the restore is over, as from a backup", async () => {
+  await db.update(apps).set({
+    source: "compose",
+    compose: "services:\n  api:\n    image: nginx\n",
+    repoUrl: null,
+    repoRepo: null,
+  });
+  const calls: string[] = [];
+  let ok = true;
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        hello: async () => ({
+          capabilities: ["backup", "backup-store", "backup-untrusted-config"],
+        }),
+        readStack: async () => ({ exists: true, yaml: "services: {}\n" }),
+        restoreFrom: async function* () {
+          calls.push("restore");
+          yield { result: { ok, error: ok ? "" : "disk full", path: "" } };
+        },
+        reroute: async () => {
+          calls.push("reroute");
+          return { ok: true, error: "" };
+        },
+        close() {},
+      }) as unknown as AgentConnection,
+  );
+  try {
+    for (const expected of [["restore", "reroute"], ["restore"]]) {
+      calls.length = 0;
+      const { events } = await asUser1(() =>
+        prepareUploadRestore({
+          kind: "app",
+          targetId: "prj_1",
+          recoveryKey: "",
+          body: bodyOf(appArtifact()),
+        }),
+      );
+      await asUser1(async () => {
+        for await (const ev of events) void ev;
+      });
+      assert.deepEqual(calls, expected);
+      ok = false;
+    }
+  } finally {
+    __setAgentConnectorForTest();
+  }
 });
