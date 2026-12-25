@@ -419,7 +419,7 @@ async function diskUsed(teamId: string): Promise<number> {
   return Number(row.bytes);
 }
 
-/** Bytes of the backups the team keeps now. */
+/** Bytes of the backups a team keeps now. */
 export async function backupUsed(teamId: string): Promise<number> {
   const [row] = await getDb()
     .select({

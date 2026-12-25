@@ -235,7 +235,10 @@ test("exportUser holds no secret", async () => {
   ]);
   assert.deepEqual(Object.keys(out.activity[0]!).sort(), [
     "actor",
-    "at",
+    "appId",
+    "createdAt",
+    "databaseId",
+    "id",
     "message",
     "teamId",
     "type",

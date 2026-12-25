@@ -17,6 +17,7 @@ import { heldByCopy } from "./closure";
 import { stillSuspended } from "./running";
 import { quotaOfRow, type TeamQuota } from "../quotas/quota";
 import { teamAvatarUrl } from "../../avatar";
+import type { AppStatus } from "../../types/app";
 import { ALL_CAPABILITIES, type Capability } from "../../types/identity";
 
 export interface InstanceTeamDTO {
@@ -24,6 +25,8 @@ export interface InstanceTeamDTO {
   name: string;
   slug: string;
   avatarUrl: string | null;
+  /** Null when the founder's account is gone. */
+  ownerUserId: string | null;
   memberCount: number;
   appCount: number;
   databaseCount: number;
@@ -50,6 +53,8 @@ export interface InstanceAppDTO {
   name: string;
   slug: string;
   productionUrl: string | null;
+  serverId: string;
+  status: AppStatus;
   suspendedAt: string | null;
   suspendedReason: string | null;
   suspendedPayUrl: string | null;
@@ -125,6 +130,7 @@ export async function readInstanceTeams(): Promise<InstanceTeamDTO[]> {
       name: teamsTable.name,
       slug: teamsTable.slug,
       image: teamsTable.image,
+      ownerUserId: teamsTable.founderUserId,
       suspendedAt: teamsTable.suspendedAt,
       suspendedReason: teamsTable.suspendedReason,
       suspendedPayUrl: teamsTable.suspendedPayUrl,
@@ -138,7 +144,7 @@ export async function readInstanceTeams(): Promise<InstanceTeamDTO[]> {
       limited: sql<boolean>`exists (select 1 from team_ceilings c where c.team_id = "teams"."id")`,
     })
     .from(teamsTable)
-    .orderBy(asc(teamsTable.name));
+    .orderBy(asc(teamsTable.name), asc(teamsTable.id));
   const caps = await db
     .select({
       teamId: teamCeilingCapabilities.teamId,
@@ -184,6 +190,8 @@ export async function readInstanceTeamApps(
         name: appsTable.name,
         slug: appsTable.slug,
         productionUrl: appsTable.productionUrl,
+        serverId: appsTable.serverId,
+        status: appsTable.status,
         suspendedAt: appsTable.suspendedAt,
         suspendedReason: appsTable.suspendedReason,
         suspendedPayUrl: appsTable.suspendedPayUrl,
@@ -199,6 +207,7 @@ export async function readInstanceTeamApps(
   return rows.map(({ closingSince, ...a }) => ({
     ...a,
     closureHeld: a.closesAt !== null && held(closingSince),
+    status: a.status as AppStatus,
     pendingStops: pending.filter((p) => p.appId === a.id).map((p) => p.name),
   }));
 }

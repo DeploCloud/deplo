@@ -15,6 +15,7 @@ import { isStaffUser } from "../../auth/staff-two-factor";
 import { activityText } from "../../i18n/activity-text";
 import { asLocale, type Locale } from "../../i18n/locales";
 import { userError } from "../../i18n/user-error";
+import type { Role } from "../../types/identity";
 import { recordActivity } from "../activity";
 
 export interface UserRecord {
@@ -102,23 +103,27 @@ export interface UserExport {
     name: string;
     username: string;
     email: string;
-    locale: string | null;
+    locale: Locale | null;
     createdAt: string;
   };
-  teams: { teamId: string; name: string; role: string }[];
+  teams: { teamId: string; name: string; role: Role }[];
   /** Of the teams they own, newest first. */
   activity: {
-    teamId: string | null;
-    at: string;
+    id: string;
+    teamId: string;
     type: string;
     message: string;
     actor: string;
+    appId: string | null;
+    databaseId: string | null;
+    createdAt: string;
   }[];
   /** Dedicated IPs held now or before by the teams they own. */
   addresses: {
     address: string;
     teamId: string;
     teamName: string;
+    appId: string | null;
     appName: string | null;
     assignedAt: string;
     releasedAt: string | null;
@@ -162,11 +167,14 @@ export async function exportUser(
     db
       .select({
         seq: activitiesTable.seq,
+        id: activitiesTable.id,
         teamId: activitiesTable.teamId,
-        at: activitiesTable.createdAt,
         type: activitiesTable.type,
         message: activitiesTable.message,
         actor: activitiesTable.actor,
+        appId: activitiesTable.appId,
+        databaseId: activitiesTable.databaseId,
+        createdAt: activitiesTable.createdAt,
       })
       .from(activitiesTable)
       .where(
@@ -182,6 +190,7 @@ export async function exportUser(
         address: ipAssignments.address,
         teamId: ipAssignments.teamId,
         teamName: ipAssignments.teamName,
+        appId: ipAssignments.appId,
         appName: ipAssignments.appName,
         assignedAt: ipAssignments.assignedAt,
         releasedAt: ipAssignments.releasedAt,
@@ -192,14 +201,17 @@ export async function exportUser(
   ]);
   const page = log.slice(0, EXPORT_PAGE);
   return {
-    account,
-    teams,
-    activity: page.map(({ teamId, at, type, message, actor }) => ({
-      teamId,
-      at,
-      type,
-      message,
-      actor,
+    account: { ...account, locale: asLocale(account.locale) },
+    teams: teams.map((t) => ({ ...t, role: t.role as Role })),
+    activity: page.map((a) => ({
+      id: a.id,
+      teamId: a.teamId!,
+      type: a.type,
+      message: a.message,
+      actor: a.actor,
+      appId: a.appId,
+      databaseId: a.databaseId,
+      createdAt: a.createdAt,
     })),
     addresses,
     cursor: log.length > EXPORT_PAGE ? String(page.at(-1)!.seq) : null,
