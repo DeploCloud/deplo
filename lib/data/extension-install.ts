@@ -27,6 +27,7 @@ import { activityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
 import {
+  finishInstallation,
   liveInstallation,
   lockInstallation,
   markInstallationRemoved,
@@ -126,19 +127,18 @@ async function judgeDdl(
   }
 }
 
-/** Installs a package that passed its checks; anything that fails takes the installation back out. */
+/** Installs a package that passed its checks, or finishes the install `cutShort` left; anything that fails takes the installation back out. */
 export async function installChecked(
   zip: Uint8Array,
   checked: CheckedPackage,
   settings: readonly CheckedChange[],
   by: InstallSource,
+  cutShort?: ExtensionInstallation,
 ): Promise<ExtensionInstallation> {
   const m = checked.manifest;
-  const row = await registerInstallation({
-    manifest: m,
-    verified: checked.verified,
-    ...by,
-  });
+  const source = { manifest: m, verified: checked.verified, ...by };
+  const row = cutShort ?? (await registerInstallation(source));
+  let finished: ExtensionInstallation | undefined;
   const declared = declaredTables(checked.contents);
   try {
     const schema = storageSchema(m.slug);
@@ -146,7 +146,9 @@ export async function installChecked(
       ? await judgeDdl(row.id, m, schema, declared)
       : null;
     const judged = await judgeSettings(row.id, settings);
-    await getDb().transaction(async (tx) => {
+    finished = await getDb().transaction(async (tx) => {
+      const done = await finishInstallation(tx, row.id, source);
+      if (!done) return undefined;
       const changes = decision
         ? await executeOwn(decision, (slug) =>
             applyStorage(tx, storageSchema(slug), declared),
@@ -155,14 +157,20 @@ export async function installChecked(
       if (changes.length) throw storageRefused(m, changes);
       await grantExtensionDefaults(tx, m);
       await writeSettings(tx, judged);
-      // Last: an install cut short has no files, which is how the next boot knows to finish it.
+      // Last, so a failed write rolls the rest back.
       await mkdir(extensionsDir(), { recursive: true });
       await unpackInto(installationDir(row.id), zip, checked.contents);
+      return done;
     });
   } catch (e) {
     await markInstallationRemoved(row.id).catch(() => {});
     await rm(installationDir(row.id), { recursive: true, force: true });
     throw e;
+  }
+  if (!finished) {
+    const live = await liveInstallation(m.slug);
+    if (!live) throw userError("instance.extensions.notFound");
+    return live;
   }
   await recordActivity(
     "instance",
@@ -172,7 +180,7 @@ export async function installChecked(
     }),
     by.actor,
   );
-  return row;
+  return finished;
 }
 
 // What an update nobody confirmed lets the extension do that it could not before.

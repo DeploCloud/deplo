@@ -40,7 +40,7 @@ export const extensionInstallations = pgTable(
     pausedUntil: isoTimestamptz("paused_until"),
     pauses: integer("pauses").notNull().default(0),
     resumedAt: isoTimestamptz("resumed_at"),
-    // Last switched to a new version: the card shows no run from before it.
+    // When its version finished installing: NULL is an install cut short, and the card shows no run from before it.
     updatedAt: isoTimestamptz("updated_at"),
   },
   (t) => [

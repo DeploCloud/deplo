@@ -5,19 +5,27 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { signPackage } from "@deplocloud/sdk/package";
+import { checkPackage, signPackage } from "@deplocloud/sdk/package";
 import type { PGlite } from "@electric-sql/pglite";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, like, sql } from "drizzle-orm";
 
 import { runWithIdentity } from "../auth/request-context";
 import {
-  extensionSettings,
+  extensionDestinations,
   extensionInstallations,
+  extensionSettings,
+  extensionUserGrants,
 } from "../db/schema/control-plane/extensions";
+import {
+  membershipCapabilities,
+  memberships,
+  teamRoleCapabilities,
+  teamRoles,
+} from "../db/schema/control-plane/access-control";
 import { activities } from "../db/schema/control-plane/activity";
 import { users } from "../db/schema/control-plane/identity";
 import { instanceSettings } from "../db/schema/control-plane/instance";
-import { __resetTestDb, __setTestDb } from "../db/client";
+import { __resetTestDb, __setTestDb, getDb } from "../db/client";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import {
   installExtension,
@@ -27,11 +35,13 @@ import {
   uninstallExtension,
   updateExtension,
 } from "../data/extension-packages";
+import { registerInstallation } from "../data/extension-installations";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
+import { ensureTeamRoles } from "../data/roles/builtin-roles";
 import { UserError } from "../i18n/user-error";
 import { nowIso } from "../ids";
 import { packDepx } from "./depx-test-helpers";
-import { installationDir } from "./files";
+import { installationDir, unpackInto } from "./files";
 import { reconcileProfileExtension } from "./preinstall";
 import { __setSigningForTest } from "./signing-keys";
 
@@ -308,7 +318,7 @@ test("even a database that does not answer never stops the boot", async () => {
   assert.equal(await boot(), "installed", "the next one goes on as usual");
 });
 
-test("missing files on disk are unpacked again, and so is an install cut short", async () => {
+test("missing files on disk are unpacked again", async () => {
   ship(pkg("1.0.0"));
   await boot();
   const [{ id }] = await rows();
@@ -374,3 +384,94 @@ test("an uploaded extension installs, updates and uninstalls as before", async (
     .where(eq(extensionInstallations.slug, "uptime"));
   assert.deepEqual([row.status, row.installedBy], ["removed", USER_1]);
 });
+
+const USE = "ext.hosting.use";
+const STAFF = "ext.hosting.staff";
+const perm = (name: string, member: boolean, reach = "team") => ({
+  name,
+  label: name,
+  reach,
+  defaults: { owner: reach === "team", member, viewer: false },
+});
+const withUse = { user_permissions: [perm(USE, true)], actions: { a: USE } };
+
+/** Owner USER_1 and a member, both holding their built-in role. */
+async function seedTeam() {
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: "user_m", teamId: TEAM_A, role: "member" },
+    ],
+  });
+  await db.update(users).set({ twoFactorEnabled: true });
+  await ensureTeamRoles(getDb(), TEAM_A);
+}
+const roleGrants = async () =>
+  (
+    await db
+      .select({
+        role: teamRoles.builtinKey,
+        name: teamRoleCapabilities.capability,
+      })
+      .from(teamRoleCapabilities)
+      .innerJoin(teamRoles, eq(teamRoles.id, teamRoleCapabilities.roleId))
+      .where(like(teamRoleCapabilities.capability, "ext.%"))
+  )
+    .map((r) => `${r.role} ${r.name}`)
+    .sort();
+const memberGrants = async () =>
+  (
+    await db
+      .select({
+        user: memberships.userId,
+        name: membershipCapabilities.capability,
+      })
+      .from(membershipCapabilities)
+      .innerJoin(
+        memberships,
+        eq(memberships.id, membershipCapabilities.membershipId),
+      )
+      .where(like(membershipCapabilities.capability, "ext.%"))
+  )
+    .map((r) => `${r.user} ${r.name}`)
+    .sort();
+
+for (const [when, version, unpacked] of [
+  ["before its files", "1.0.0", false],
+  ["after its files, before the commit", "1.0.0", true],
+  ["by an image with a higher version", "1.1.0", true],
+] as const)
+  test(`a first install cut short ends as an install: ${when}`, async () => {
+    await seedTeam();
+    // What a process killed there leaves: the row alone, the rest was one transaction.
+    const cut = pkg(version, withUse);
+    const checked = checkPackage(cut, { deploVersion: null });
+    assert.ok(checked.ok);
+    const { id } = await registerInstallation({
+      manifest: checked.manifest,
+      verified: true,
+      origin: "profile",
+      signedBy: "production",
+      userId: null,
+    });
+    if (unpacked) await unpackInto(installationDir(id), cut, checked.contents);
+
+    ship(pkg("1.0.0", withUse));
+    assert.equal(await boot(), "installed");
+    const [row, ...others] = await rows();
+    assert.equal(others.length, 0);
+    assert.deepEqual([row.id, row.version], [id, "1.0.0"]);
+    assert.match(worker(id), /1\.0\.0/);
+    await db.execute(sql`insert into ext_hosting.customers (id) values ('c1')`);
+    assert.deepEqual(await roleGrants(), [`member ${USE}`, `owner ${USE}`]);
+    assert.deepEqual(await memberGrants(), [
+      `${USER_1} ${USE}`,
+      `user_m ${USE}`,
+    ]);
+    assert.equal(await boot(), "current");
+    assert.deepEqual(
+      (await said()).map(([key]) => key),
+      ["instance.extensionInstalled"],
+      "said once",
+    );
+  });

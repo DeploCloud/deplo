@@ -68,8 +68,10 @@ async function reconcile(dir: string): Promise<Outcome> {
   } as const;
   const { slug, version } = checked.manifest;
   const live = await liveInstallation(slug);
-  if (!live) {
-    await installChecked(zip, checked, [], by);
+  const cutShort =
+    live?.origin === "profile" && !live.updatedAt ? live : undefined;
+  if (!live || cutShort) {
+    await installChecked(zip, checked, [], by, cutShort);
     return "installed";
   }
   const newer = compareSemver(version, live.version);

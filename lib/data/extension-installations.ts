@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, ne } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../db/client";
 import {
@@ -79,6 +79,33 @@ export async function registerInstallation(
       .returning();
     return row;
   });
+}
+
+/** Marks a registered installation finished, in the transaction that finishes it; undefined when another start got there first. */
+export async function finishInstallation(
+  tx: DbTx,
+  id: string,
+  { manifest, verified, origin, signedBy }: InstallationVersion,
+): Promise<ExtensionInstallation | undefined> {
+  const [row] = await tx
+    .update(extensionInstallations)
+    .set({
+      version: manifestHead(manifest).version,
+      manifest,
+      verified,
+      origin,
+      signedBy,
+      updatedAt: nowIso(),
+    })
+    .where(
+      and(
+        eq(extensionInstallations.id, id),
+        isNull(extensionInstallations.updatedAt),
+        ne(extensionInstallations.status, "removed"),
+      ),
+    )
+    .returning();
+  return row;
 }
 
 /** Moves a live installation to a new manifest, in the caller's transaction once it checked the instance admin; refused when another update got there first. */
