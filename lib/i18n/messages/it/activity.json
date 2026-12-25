@@ -17,6 +17,11 @@
     "extensionUpdated": "Ha aggiornato l'estensione {name} dalla {from} alla {version}",
     "extensionSettingsChanged": "Modificate le impostazioni dell'estensione {name}",
     "networkLogDays": "Impostati i log di rete: connessioni per {connections, plural, one {# giorno} other {# giorni}} e visite per {access, plural, one {# giorno} other {# giorni}}",
+    "userChanged": "Modificati i dati dell'account di @{user}",
+    "ipPoolSet": "Impostato {address} su {server} come indirizzo {kind, select, shared {condiviso} other {dedicato}}",
+    "ipPoolRemoved": "Impostato {address} su {server} come non usato",
+    "sharedUserIdsAccepted": "Accettato {server} senza utenti dei container separati",
+    "sharedUserIdsRefused": "Non più accettato {server} senza utenti dei container separati",
     "networkLogSearch": "Cercato {what} nei log di rete, dalle {from} alle {to}",
     "userCreated": "Creato un account per {name}",
     "activationLink": "Creato un link di attivazione per {name}",
@@ -241,6 +246,7 @@
     "ipPortsNotMoved": "Le porte di {names} non si sono spostate da {address}: possono rispondere ancora lì fino al prossimo deploy",
     "stoppedOffIp": "{name} non è più in esecuzione: le sue porte erano ancora su {address}, che non è più un suo indirizzo. Rifai il deploy",
     "smtpOpened": "Aperta la porta 25: le App di questo team possono inviare posta",
-    "smtpClosed": "Chiusa la porta 25: le App di questo team non possono inviare posta direttamente"
+    "smtpClosed": "Chiusa la porta 25: le App di questo team non possono inviare posta direttamente",
+    "renamed": "Team rinominato da {from} a {to}"
   }
 }

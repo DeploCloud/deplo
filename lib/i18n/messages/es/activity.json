@@ -17,6 +17,11 @@
     "extensionUpdated": "Actualizó la extensión {name} de la {from} a la {version}",
     "extensionSettingsChanged": "Se cambió la configuración de la extensión {name}",
     "networkLogDays": "Ajustados los logs de red: conexiones durante {connections, plural, one {# día} other {# días}} y visitas durante {access, plural, one {# día} other {# días}}",
+    "userChanged": "Se cambiaron los datos de la cuenta de @{user}",
+    "ipPoolSet": "Definida {address} en {server} como dirección {kind, select, shared {compartida} other {dedicada}}",
+    "ipPoolRemoved": "Definida {address} en {server} como sin usar",
+    "sharedUserIdsAccepted": "Aceptado {server} sin usuarios de contenedores separados",
+    "sharedUserIdsRefused": "Ya no se acepta {server} sin usuarios de contenedores separados",
     "networkLogSearch": "Buscado {what} en los logs de red, de {from} a {to}",
     "userCreated": "Se creó una cuenta para {name}",
     "activationLink": "Se creó un enlace de activación para {name}",
@@ -241,6 +246,7 @@
     "ipPortsNotMoved": "Los puertos de {names} no se movieron de {address}: pueden seguir respondiendo ahí hasta su próximo deploy",
     "stoppedOffIp": "Se detuvo {name}: sus puertos seguían en {address}, que ya no es su dirección. Haz otro deploy",
     "smtpOpened": "Abierto el puerto 25: las Apps de este equipo pueden enviar correo",
-    "smtpClosed": "Cerrado el puerto 25: las Apps de este equipo no pueden enviar correo directamente"
+    "smtpClosed": "Cerrado el puerto 25: las Apps de este equipo no pueden enviar correo directamente",
+    "renamed": "Equipo renombrado de {from} a {to}"
   }
 }

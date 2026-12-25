@@ -52,6 +52,7 @@
     "ownTwoFactor": "Vous ne pouvez pas réinitialiser ici votre propre authentification à deux facteurs. Désactivez-la dans Paramètres → Sécurité, qui demande un code.",
     "noTwoFactor": "Ce compte n'a pas l'authentification à deux facteurs activée",
     "ownPasskeys": "Vous ne pouvez pas supprimer ici vos propres clés d'accès. Faites-le dans Paramètres → Sécurité, qui demande votre mot de passe.",
-    "noPasskeys": "Ce compte n'a aucune clé d'accès"
+    "noPasskeys": "Ce compte n'a aucune clé d'accès",
+    "staff": "C'est un compte du personnel : seule la personne à qui il appartient peut le modifier"
   }
 }

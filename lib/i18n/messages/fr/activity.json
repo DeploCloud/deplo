@@ -17,6 +17,11 @@
     "extensionUpdated": "A mis à jour l'extension {name} de la {from} à la {version}",
     "extensionSettingsChanged": "Paramètres de l'extension {name} modifiés",
     "networkLogDays": "Logs réseau réglés : connexions pendant {connections, plural, one {# jour} other {# jours}} et visites pendant {access, plural, one {# jour} other {# jours}}",
+    "userChanged": "Informations du compte de @{user} modifiées",
+    "ipPoolSet": "{address} sur {server} définie comme adresse {kind, select, shared {partagée} other {dédiée}}",
+    "ipPoolRemoved": "{address} sur {server} définie comme non utilisée",
+    "sharedUserIdsAccepted": "{server} accepté sans utilisateurs de conteneurs séparés",
+    "sharedUserIdsRefused": "{server} n'est plus accepté sans utilisateurs de conteneurs séparés",
     "networkLogSearch": "Recherche de {what} dans les logs réseau, de {from} à {to}",
     "userCreated": "Compte créé pour {name}",
     "activationLink": "Lien d'activation créé pour {name}",
@@ -241,6 +246,7 @@
     "ipPortsNotMoved": "Les ports de {names} n'ont pas quitté {address} : ils peuvent encore y répondre jusqu'à leur prochain deploy",
     "stoppedOffIp": "{name} n'est plus en cours d'exécution : ses ports étaient encore sur {address}, qui n'est plus son adresse. Refaites un deploy",
     "smtpOpened": "Port 25 ouvert : les Apps de cette équipe peuvent envoyer des e-mails",
-    "smtpClosed": "Port 25 fermé : les Apps de cette équipe ne peuvent pas envoyer d'e-mails directement"
+    "smtpClosed": "Port 25 fermé : les Apps de cette équipe ne peuvent pas envoyer d'e-mails directement",
+    "renamed": "Équipe {from} renommée en {to}"
   }
 }

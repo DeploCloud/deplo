@@ -52,6 +52,7 @@
     "ownTwoFactor": "Non puoi reimpostare qui la tua autenticazione a due fattori. Disattivala da Impostazioni → Sicurezza, che ti chiede un codice.",
     "noTwoFactor": "Quell'account non ha l'autenticazione a due fattori attiva",
     "ownPasskeys": "Non puoi rimuovere qui le tue passkey. Fallo da Impostazioni → Sicurezza, che ti chiede la password.",
-    "noPasskeys": "Quell'account non ha passkey"
+    "noPasskeys": "Quell'account non ha passkey",
+    "staff": "Questo è un account dello staff: può modificarlo solo la persona a cui appartiene"
   }
 }

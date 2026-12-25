@@ -52,6 +52,7 @@
     "ownTwoFactor": "Você não pode redefinir aqui a sua própria autenticação de dois fatores. Desative-a em Configurações → Segurança, que pede um código.",
     "noTwoFactor": "Essa conta não tem a autenticação de dois fatores ativada",
     "ownPasskeys": "Você não pode remover aqui as suas próprias chaves de acesso. Faça isso em Configurações → Segurança, que pede a sua senha.",
-    "noPasskeys": "Essa conta não tem chaves de acesso"
+    "noPasskeys": "Essa conta não tem chaves de acesso",
+    "staff": "Esta é uma conta da equipe do provedor: só a pessoa a quem ela pertence pode alterá-la"
   }
 }

@@ -17,6 +17,11 @@
     "extensionUpdated": "Updated the {name} extension from {from} to {version}",
     "extensionSettingsChanged": "Changed the settings of the {name} extension",
     "networkLogDays": "Set network logs to keep connections for {connections, plural, one {# day} other {# days}} and visits for {access, plural, one {# day} other {# days}}",
+    "userChanged": "Changed the account details of @{user}",
+    "ipPoolSet": "Set {address} on {server} as {kind, select, shared {a shared} other {a dedicated}} address",
+    "ipPoolRemoved": "Set {address} on {server} as not used",
+    "sharedUserIdsAccepted": "Accepted {server} without separate container users",
+    "sharedUserIdsRefused": "Stopped accepting {server} without separate container users",
     "networkLogSearch": "Searched the network logs for {what}, from {from} to {to}",
     "userCreated": "Created an account for {name}",
     "activationLink": "Created an activation link for {name}",
@@ -241,6 +246,7 @@
     "ipPortsNotMoved": "Could not move the ports of {names} off {address}: they may still answer there until their next deploy",
     "stoppedOffIp": "Stopped {name}: its ports were still on {address}, which is not its address any more. Deploy it again",
     "smtpOpened": "Opened port 25: this team's Apps can send mail",
-    "smtpClosed": "Closed port 25: this team's Apps cannot send mail directly"
+    "smtpClosed": "Closed port 25: this team's Apps cannot send mail directly",
+    "renamed": "Renamed this team from {from} to {to}"
   }
 }

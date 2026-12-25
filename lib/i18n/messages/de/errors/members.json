@@ -52,6 +52,7 @@
     "ownTwoFactor": "Du kannst deine eigene Zwei-Faktor-Authentifizierung hier nicht zurücksetzen. Schalte sie unter Einstellungen → Sicherheit aus, wo nach einem Code gefragt wird.",
     "noTwoFactor": "Für dieses Konto ist die Zwei-Faktor-Authentifizierung nicht aktiv",
     "ownPasskeys": "Du kannst deine eigenen Passkeys hier nicht entfernen. Mach das unter Einstellungen → Sicherheit, wo nach deinem Passwort gefragt wird.",
-    "noPasskeys": "Dieses Konto hat keine Passkeys"
+    "noPasskeys": "Dieses Konto hat keine Passkeys",
+    "staff": "Das ist ein Mitarbeiterkonto: Nur die Person, der es gehört, kann es ändern"
   }
 }

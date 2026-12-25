@@ -17,6 +17,11 @@
     "extensionUpdated": "Hat die Erweiterung {name} von {from} auf {version} aktualisiert",
     "extensionSettingsChanged": "Einstellungen der Erweiterung {name} geändert",
     "networkLogDays": "Netzwerk-Logs eingestellt: Verbindungen für {connections, plural, one {# Tag} other {# Tage}} und Besuche für {access, plural, one {# Tag} other {# Tage}}",
+    "userChanged": "Kontodaten von @{user} geändert",
+    "ipPoolSet": "{address} auf {server} als {kind, select, shared {geteilte} other {eigene}} Adresse festgelegt",
+    "ipPoolRemoved": "{address} auf {server} als nicht genutzt festgelegt",
+    "sharedUserIdsAccepted": "{server} ohne getrennte Container-Benutzer zugelassen",
+    "sharedUserIdsRefused": "{server} ohne getrennte Container-Benutzer nicht mehr zugelassen",
     "networkLogSearch": "Netzwerk-Logs nach {what} durchsucht, von {from} bis {to}",
     "userCreated": "Konto für {name} erstellt",
     "activationLink": "Aktivierungslink für {name} erstellt",
@@ -241,6 +246,7 @@
     "ipPortsNotMoved": "Die Ports von {names} wurden nicht von {address} verschoben: Sie können dort bis zum nächsten Deployment noch antworten",
     "stoppedOffIp": "{name} wurde gestoppt: Die Ports lagen noch auf {address}, das nicht mehr die eigene Adresse ist. Bitte erneut deployen",
     "smtpOpened": "Port 25 geöffnet: Die Apps dieses Teams können Mails senden",
-    "smtpClosed": "Port 25 geschlossen: Die Apps dieses Teams können keine Mails direkt senden"
+    "smtpClosed": "Port 25 geschlossen: Die Apps dieses Teams können keine Mails direkt senden",
+    "renamed": "Team von {from} in {to} umbenannt"
   }
 }
