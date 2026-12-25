@@ -31,6 +31,7 @@ import {
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { seedDatabase, TRUNCATE_BACKUPS } from "../backup-test-helpers";
 import { createApp } from "../apps/create";
 import { createDatabase } from "../databases/provision";
@@ -83,7 +84,7 @@ beforeEach(async () => {
   delete (globalThis as Record<symbol, unknown>)[PROFILE];
   await pg.exec(`${TRUNCATE_BACKUPS}
     ${TRUNCATE_PROJECT_GRAPH}
-    truncate table team_quotas, team_ceilings, activities restart identity cascade;
+    truncate table team_quotas, team_ceilings, ip_assignments, activities restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
   await seedIdentity(db, {
     users: [
@@ -181,6 +182,49 @@ test("a team stays on the server it already uses", async () => {
   await seedApp(db, { id: "prj_web", serverId: "srv_2" });
   await quota(TEAM_A, { memoryMb: 1024 });
   assert.equal((await placeQuotaWorkload(TEAM_A, TWO))?.id, "srv_2");
+});
+
+const holdIp = (serverId: string, releasedAt: string | null = null) =>
+  db.insert(ipAssignments).values({
+    id: `ipa_${serverId}`,
+    serverId,
+    address: "203.0.113.20",
+    teamId: TEAM_A,
+    teamName: "A",
+    assignedBy: "staff",
+    assignedAt: "2026-12-01T00:00:00.000Z",
+    releasedAt,
+  });
+
+for (const sold of [true, false])
+  test(`a team's first App lands where its dedicated IP is${sold ? "" : ", quota or not"}`, async () => {
+    hosting();
+    if (sold) await quota(TEAM_A, { memoryMb: 1024 });
+    await holdIp("srv_2");
+    assert.equal((await placeQuotaWorkload(TEAM_A, TWO))?.id, "srv_2");
+    await db.update(ipAssignments).set({ releasedAt: "2026-12-02T00:00:00Z" });
+    assert.notEqual((await placeQuotaWorkload(TEAM_A, TWO))?.id, "srv_2");
+  });
+
+test("a team that runs somewhere stays there, on the server of its IP when it runs on two", async () => {
+  hosting();
+  await quota(TEAM_A, { memoryMb: 1024 });
+  await seedApp(db, { id: "prj_1", slug: "one", serverId: "srv_1" });
+  await holdIp("srv_2");
+  assert.equal((await placeQuotaWorkload(TEAM_A, TWO))?.id, "srv_1");
+  await seedApp(db, { id: "prj_2", slug: "two", serverId: "srv_2" });
+  assert.equal((await placeQuotaWorkload(TEAM_A, TWO))?.id, "srv_2");
+});
+
+test("the room a team holds an IP for is not sold to another", async () => {
+  hosting();
+  await quota(TEAM_A, { memoryMb: 6000 });
+  await holdIp("srv_2");
+  await quota(TEAM_B, { memoryMb: 2000 });
+  assert.equal(
+    await placeQuotaWorkload(TEAM_B, [TWO[1]!]).catch(() => null),
+    null,
+  );
 });
 
 test("memory and disk never oversell; cpu oversells by the ratio", async () => {

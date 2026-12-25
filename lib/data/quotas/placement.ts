@@ -1,10 +1,11 @@
 import "server-only";
 
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { translateError, userError } from "../../i18n/user-error";
@@ -43,7 +44,13 @@ function sellable(
   };
 }
 
-/** Where each quota team runs: a team holds its whole quota on every server it uses. */
+// An address given to one App alone places nothing new.
+const heldByTeam = and(
+  isNull(ipAssignments.releasedAt),
+  isNull(ipAssignments.appId),
+);
+
+/** Where each quota team runs, or holds an IP to run on: a team holds its whole quota on every server it uses. */
 async function quotaPlacements(): Promise<
   { serverId: string; quota: typeof teamQuotas.$inferSelect }[]
 > {
@@ -51,7 +58,7 @@ async function quotaPlacements(): Promise<
   const quotas = await db.select().from(teamQuotas);
   if (!quotas.length) return [];
   const ids = quotas.map((q) => q.teamId);
-  const [apps, dbs] = await Promise.all([
+  const [apps, dbs, ips] = await Promise.all([
     db
       .selectDistinct({
         teamId: appsTable.teamId,
@@ -66,10 +73,17 @@ async function quotaPlacements(): Promise<
       })
       .from(databasesTable)
       .where(inArray(databasesTable.teamId, ids)),
+    db
+      .select({
+        teamId: ipAssignments.teamId,
+        serverId: ipAssignments.serverId,
+      })
+      .from(ipAssignments)
+      .where(and(inArray(ipAssignments.teamId, ids), heldByTeam)),
   ]);
   const byTeam = new Map(quotas.map((q) => [q.teamId, q]));
   const seen = new Map(
-    [...apps, ...dbs].map((p) => [`${p.teamId}|${p.serverId}`, p]),
+    [...apps, ...dbs, ...ips].map((p) => [`${p.teamId}|${p.serverId}`, p]),
   );
   return [...seen.values()].map((p) => ({
     serverId: p.serverId,
@@ -142,9 +156,10 @@ function noRoom(
   });
 }
 
-async function serversOfTeam(teamId: string): Promise<string[]> {
+/** Where the team runs, and where it holds a dedicated IP: its ports are published there alone. */
+async function serversOfTeam(teamId: string) {
   const db = getDb();
-  const [apps, dbs] = await Promise.all([
+  const [apps, dbs, ips] = await Promise.all([
     db
       .selectDistinct({ id: appsTable.serverId })
       .from(appsTable)
@@ -153,8 +168,26 @@ async function serversOfTeam(teamId: string): Promise<string[]> {
       .selectDistinct({ id: databasesTable.serverId })
       .from(databasesTable)
       .where(eq(databasesTable.teamId, teamId)),
+    db
+      .selectDistinct({ id: ipAssignments.serverId })
+      .from(ipAssignments)
+      .where(and(eq(ipAssignments.teamId, teamId), heldByTeam)),
   ]);
-  return [...new Set([...apps, ...dbs].map((r) => r.id))];
+  const runs = new Set([...apps, ...dbs].map((r) => r.id));
+  const holds = new Set(ips.map((r) => r.id));
+  return { runs, holds, all: [...new Set([...runs, ...holds])] };
+}
+
+// Where it runs wins, first where it holds an IP too; with nothing running yet, where its IP is.
+function homeOf<S extends { id: string }>(
+  { runs, holds }: Awaited<ReturnType<typeof serversOfTeam>>,
+  servers: S[],
+): S[] {
+  const running = servers.filter((s) => runs.has(s.id));
+  const holding = (list: S[]) => list.filter((s) => holds.has(s.id));
+  return (
+    [holding(running), running, holding(servers)].find((l) => l.length) ?? []
+  );
 }
 
 /** A bigger quota that does not fit a server the team runs on is refused, nothing changed. */
@@ -168,7 +201,7 @@ export async function assertQuotaFits(
     (f) => (quota[f] ?? 0) > (old?.[f] ?? 0),
   );
   if (!grows) return;
-  const ids = await serversOfTeam(teamId);
+  const { all: ids } = await serversOfTeam(teamId);
   if (!ids.length) return;
   const [servers, rooms] = await Promise.all([
     getDb()
@@ -183,20 +216,20 @@ export async function assertQuotaFits(
 
 // shortcut: nothing locks the room between this read and the insert, so two creations at the same
 // instant can both take the last of it; lock per server if that is ever seen.
-/** Hosting's pick: the team's own server, else by quota the roomiest; null leaves the caller's, among those not refused. */
+/** Hosting's pick: the team's own server, or the one of its dedicated IP, else by quota the roomiest; null leaves the caller's, among those not refused. */
 export async function placeQuotaWorkload<
   S extends { id: string; name: string },
 >(teamId: string, candidates: S[]): Promise<S | null> {
   if (!candidates.length || !(await isHostingProfile())) return null;
   const quota = await readTeamQuota(teamId);
-  const mine = new Set(await serversOfTeam(teamId));
+  const mine = await serversOfTeam(teamId);
   const refused = await refusedServerIds(candidates.map((s) => s.id));
   const usable = candidates.filter((s) => !refused.has(s.id));
   if (!quota) {
     const [first] = candidates;
     if (!usable.length)
       throw await refusalError(first!, refused.get(first!.id)!);
-    return usable.find((s) => mine.has(s.id)) ?? null;
+    return homeOf(mine, usable)[0] ?? null;
   }
   const rooms = await serverRooms(
     usable.map((s) => s.id),
@@ -211,7 +244,7 @@ export async function placeQuotaWorkload<
         (rb?.diskGb ?? 0) - (ra?.diskGb ?? 0)
       );
     })[0]!;
-  const home = usable.filter((s) => mine.has(s.id));
+  const home = homeOf(mine, usable);
   if (home.length) return most(home);
   const fit = usable.filter((s) => quotaFits(quota, rooms.get(s.id)));
   if (!fit.length) {
@@ -231,7 +264,7 @@ export async function assertQuotaServer(
   if (!(await isHostingProfile())) return;
   await assertNotRefused(server);
   const quota = await readTeamQuota(teamId);
-  if (!quota || (await serversOfTeam(teamId)).includes(server.id)) return;
+  if (!quota || (await serversOfTeam(teamId)).all.includes(server.id)) return;
   const rooms = await serverRooms([server.id], teamId);
   if (!quotaFits(quota, rooms.get(server.id)))
     throw noRoom(quota, [server], rooms);
