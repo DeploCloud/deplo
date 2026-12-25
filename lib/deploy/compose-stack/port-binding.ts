@@ -8,7 +8,13 @@ export interface PortBinding {
   owned: readonly string[];
   /** The hosting profile: a port needs an address of the team's. */
   required: boolean;
+  /** A render, not a save: a port with no address of the team's to go on is left out. */
+  drop?: boolean;
+  /** Addresses the team gave back there: a port written on one is read as written on none. */
+  released?: readonly string[];
 }
+
+const DROP = Symbol("drop");
 
 const bare = (ip: string) =>
   ip
@@ -28,9 +34,14 @@ function checkOwned(service: string, ip: string, b: PortBinding): void {
 }
 
 // Null leaves the entry as written: outside hosting, an App without an address of its own publishes as before.
-function addressFor(service: string, b: PortBinding): string | null {
-  if (!b.address && b.required)
+function addressFor(
+  service: string,
+  b: PortBinding,
+): string | null | typeof DROP {
+  if (!b.address && b.required) {
+    if (b.drop) return DROP;
     throw userError("apps.compose.portNeedsDedicatedIp", { service });
+  }
   return b.address ? bracket(b.address) : null;
 }
 
@@ -53,6 +64,7 @@ function splitShort(entry: string): { ip: string; rest: string } {
 function bindOne(service: string, entry: unknown, b: PortBinding): unknown {
   if (typeof entry === "number") {
     const address = addressFor(service, b);
+    if (address === DROP) return DROP;
     return address ? `${address}::${entry}` : entry;
   }
   if (typeof entry === "string") {
@@ -62,6 +74,7 @@ function bindOne(service: string, entry: unknown, b: PortBinding): unknown {
       return entry;
     }
     const address = addressFor(service, b);
+    if (address === DROP) return DROP;
     if (!address) return entry;
     // "80" alone publishes a random host port: it still takes the address.
     return rest.split("/")[0].includes(":")
@@ -75,7 +88,22 @@ function bindOne(service: string, entry: unknown, b: PortBinding): unknown {
       return entry;
     }
     const address = addressFor(service, b);
+    if (address === DROP) return DROP;
     return address ? { ...long, host_ip: bare(address) } : entry;
+  }
+  return entry;
+}
+
+function offReleased(entry: unknown, released: readonly string[]): unknown {
+  const gone = (ip: unknown) =>
+    ip != null && released.map(bare).includes(bare(String(ip)));
+  if (typeof entry === "string") {
+    const { ip, rest } = splitShort(entry.trim());
+    return ip && gone(ip) ? rest : entry;
+  }
+  if (entry && typeof entry === "object") {
+    const { host_ip, ...long } = entry as { host_ip?: unknown };
+    return gone(host_ip) ? long : entry;
   }
   return entry;
 }
@@ -87,6 +115,11 @@ export function bindServicePorts(
   b: PortBinding,
 ): unknown {
   if (!Array.isArray(ports)) return ports;
-  if (!b.address && !b.required && b.owned.length === 0) return ports;
-  return ports.map((p) => (p == null || p === "" ? p : bindOne(service, p, b)));
+  const entries = b.released?.length
+    ? ports.map((p) => offReleased(p, b.released!))
+    : ports;
+  if (!b.address && !b.required && b.owned.length === 0) return entries;
+  return entries
+    .map((p) => (p == null || p === "" ? p : bindOne(service, p, b)))
+    .filter((p) => p !== DROP);
 }

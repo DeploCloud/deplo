@@ -230,6 +230,7 @@
     "cpuOvercommitSet": "CPU-Aufteilung auf {ratio}× gesetzt",
     "ipAssigned": "Diesem Team die Adresse {address} gegeben",
     "ipReleased": "Die Adresse {address} zurückgenommen",
-    "ipNamesMoved": "{count, plural, one {# generierte Adresse} other {# generierte Adressen}} auf {address} verschoben"
+    "ipNamesMoved": "{count, plural, one {# generierte Adresse} other {# generierte Adressen}} auf {address} verschoben",
+    "ipPortsNotMoved": "Die Ports von {names} wurden nicht von {address} verschoben: Sie können dort bis zum nächsten Deployment noch antworten"
   }
 }

@@ -230,6 +230,7 @@
     "cpuOvercommitSet": "Set CPU sharing to {ratio}×",
     "ipAssigned": "Gave this team the address {address}",
     "ipReleased": "Took back the address {address}",
-    "ipNamesMoved": "Moved {count, plural, one {# generated address} other {# generated addresses}} to {address}"
+    "ipNamesMoved": "Moved {count, plural, one {# generated address} other {# generated addresses}} to {address}",
+    "ipPortsNotMoved": "Could not move the ports of {names} off {address}: they may still answer there until their next deploy"
   }
 }

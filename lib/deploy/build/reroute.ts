@@ -16,7 +16,7 @@ import { buildComposeStack } from "../compose-stack/render";
 import { stackName } from "../deploy-key";
 import { fileBindsUnderFilesDir } from "../file-binds";
 import { deployNetwork, explainNetworkError } from "../network";
-import { renderCompose } from "./compose-render";
+import { rebindPortMappings, renderCompose } from "./compose-render";
 import { composeFilesDir, takenNamesForApp } from "./compose-stack-deploy";
 import { anchorSourcePaths, sourceComposeDir } from "./source-compose";
 import { appEnv, appEnvKeys } from "./deploy-env";
@@ -35,7 +35,8 @@ import {
 import { isPausedForMove } from "../../data/deplo-move/source-guard";
 import { getServerById } from "../../data/servers/roster";
 import { ensureAppCertificates } from "../../data/certificates/sync";
-import { portBindingFor } from "../../data/ip-pool/binding";
+import { appAddresses, portBindingFor } from "../../data/ip-pool/binding";
+import { isHostingProfile } from "../../data/hosting/profile";
 
 const DEFERS_REROUTE = new Set<AppStatus>([
   "idle",
@@ -142,7 +143,11 @@ async function rerouteOn(project: App, serverId: string): Promise<Rerouted> {
         basicAuthUsers,
         injectPort: project.source !== "docker-image",
         volumes,
-        ports: parseStackPorts(current.yaml, name),
+        ports: rebindPortMappings(
+          parseStackPorts(current.yaml, name),
+          (await appAddresses({ ...project, id: appId }))[0] ?? null,
+          await isHostingProfile(),
+        ),
         healthCheckKeys: parseStackHealthCheck(current.yaml, name),
         resourceKeys: parseStackResources(current.yaml, name),
         replicas: parseStackReplicas(current.yaml, name),

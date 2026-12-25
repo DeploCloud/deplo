@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, or } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -115,7 +115,7 @@ export function portHost(address: string): string {
   return familyOf(address) === "ipv6" ? `[${address}]` : address;
 }
 
-/** What a compose stack's ports bind to; undefined outside hosting for a team without an address there. */
+/** What a compose stack's ports bind to at a render; undefined outside hosting for a team that never held an address there. */
 export async function portBindingFor(
   app: BindingApp,
 ): Promise<PortBinding | undefined> {
@@ -123,9 +123,32 @@ export async function portBindingFor(
   const owned = held
     .filter((h) => h.teamId === app.teamId && (h.appId ?? app.id) === app.id)
     .map((h) => h.address);
+  const released = (await releasedOn(app)).filter((a) => !owned.includes(a));
   const required = await isHostingProfile();
-  if (!required && owned.length === 0) return undefined;
-  return { address: addressesOfApp(held, app)[0] ?? null, owned, required };
+  if (!required && owned.length === 0 && released.length === 0)
+    return undefined;
+  return {
+    address: addressesOfApp(held, app)[0] ?? null,
+    owned,
+    required,
+    drop: true,
+    released,
+  };
+}
+
+async function releasedOn(app: BindingApp): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ address: ipAssignments.address })
+    .from(ipAssignments)
+    .where(
+      and(
+        eq(ipAssignments.serverId, app.serverId),
+        eq(ipAssignments.teamId, app.teamId),
+        or(isNull(ipAssignments.appId), eq(ipAssignments.appId, app.id)),
+        isNotNull(ipAssignments.releasedAt),
+      ),
+    );
+  return rows.map((r) => r.address);
 }
 
 type NetworkWorkload = { teamId: string; environmentId: string | null };

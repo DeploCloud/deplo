@@ -239,6 +239,21 @@ export function portMappings(
   );
 }
 
+/** Ports as rendered, moved onto the App's address now: off every address in hosting when it holds none. */
+export function rebindPortMappings(
+  rendered: string[],
+  address: string | null,
+  hosting: boolean,
+): string[] {
+  if (!address && hosting) return [];
+  const on = address ? `${portHost(address)}:` : "";
+  return rendered.map((p) => {
+    const [, ports] =
+      /^(?:\[[^\]]+\]|[^:[\]]+):(\d+:\d+(?:\/udp)?)$/.exec(p) ?? [];
+    return ports ? `${on}${ports}` : address ? `${on}${p}` : p;
+  });
+}
+
 export async function renderDeployStack(opts: {
   project: App;
   name: string;
@@ -270,8 +285,11 @@ export async function renderDeployStack(opts: {
   const portAddress = ports.length
     ? ((await appAddresses(project))[0] ?? null)
     : null;
-  if (ports.length && !portAddress && (await isHostingProfile()))
-    throw userError("apps.ports.needsDedicatedIp");
+  // Hosting: a port with no address of the team's is not published, and stays saved (decision 2026-12-25).
+  const published =
+    portAddress || ports.length === 0 || !(await isHostingProfile())
+      ? portMappings(ports, portAddress)
+      : [];
   const replicas = preview ? 1 : project.replicas;
   if (replicasRefusal(project, preview ? 1 : project.replicas))
     throw userError("apps.replicas.keepsData");
@@ -290,7 +308,7 @@ export async function renderDeployStack(opts: {
     // A prebuilt image is deployed as-is: injecting PORT would override the address its author baked in.
     injectPort: project.source !== "docker-image",
     volumes: project.volumes ?? [],
-    ports: portMappings(ports, portAddress),
+    ports: published,
     resources: project.resources,
     healthCheck: project.healthCheck,
     agentProbe: await serverSupports(opts.serverId, PROBE_CAPABILITY),

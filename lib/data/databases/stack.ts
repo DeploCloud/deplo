@@ -21,7 +21,6 @@ import type { Database } from "../../types/database";
 import { isPausedForMove } from "../deplo-move/source-guard";
 import { addressesOfApp, heldOn } from "../ip-pool/binding";
 import { isHostingProfile } from "../hosting/profile";
-import { userError } from "../../i18n/user-error";
 
 export function dbVolumeHostName(slug: string): string {
   return `deplo-${slug}_${slug}-data`;
@@ -51,8 +50,9 @@ export async function renderDatabaseStack(
 ): Promise<string> {
   const exposed = db.exposedPublicly && db.exposedPort != null;
   const address = exposed ? await databasePortAddress(db) : null;
+  // Hosting: with no address of the team's the port is not published, and stays saved (decision 2026-12-25).
   if (exposed && !address && (await isHostingProfile()))
-    throw userError("apps.ports.needsDedicatedIp");
+    return renderDatabaseStackYaml({ ...db, exposedPublicly: false }, password);
   return renderDatabaseStackYaml(db, password, address);
 }
 

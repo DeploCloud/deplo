@@ -5,7 +5,10 @@ import {
   bindServicePorts,
   type PortBinding,
 } from "../../deploy/compose-stack/port-binding";
-import { portMappings } from "../../deploy/build/compose-render";
+import {
+  portMappings,
+  rebindPortMappings,
+} from "../../deploy/build/compose-render";
 import { generateDatabaseCompose } from "../../deploy/database-compose";
 
 const V4: PortBinding = {
@@ -95,5 +98,68 @@ describe("ports on a dedicated address (DEP-282)", () => {
       /- "203\.0\.113\.20:15432:5432"/,
     );
     assert.match(generateDatabaseCompose(db), /- "15432:5432"/);
+  });
+});
+
+describe("ports at a render after an address goes back (decision 2026-12-25)", () => {
+  const GONE = "203.0.113.30";
+  const render = (b: Omit<PortBinding, "drop" | "released">): PortBinding => ({
+    ...b,
+    drop: true,
+    released: [GONE],
+  });
+  const written = [
+    `${GONE}:8080:80`,
+    { target: 53, published: 53, host_ip: GONE },
+    "9000:9000",
+  ];
+
+  test("a port on the given-back address moves to the one left", () => {
+    assert.deepEqual(bindServicePorts("web", written, render(V4)), [
+      "203.0.113.20:8080:80",
+      { target: 53, published: 53, host_ip: "203.0.113.20" },
+      "203.0.113.20:9000:9000",
+    ]);
+  });
+
+  test("hosting with no address left: nothing is published, nothing is refused", () => {
+    const none = render({ address: null, owned: [], required: true });
+    assert.deepEqual(bindServicePorts("web", [...written, 7000], none), []);
+  });
+
+  test("standard profile with no address left: back on the server's addresses", () => {
+    const none = render({ address: null, owned: [], required: false });
+    assert.deepEqual(bindServicePorts("web", written, none), [
+      "8080:80",
+      { target: 53, published: 53 },
+      "9000:9000",
+    ]);
+  });
+
+  test("an address the team never held is still refused, never moved", () => {
+    assert.throws(
+      () => bindServicePorts("web", ["127.0.0.1:8080:80"], render(V4)),
+      refusal("apps.compose.portAddressNotYours"),
+    );
+    const none = render({ address: null, owned: [], required: false });
+    assert.deepEqual(bindServicePorts("web", ["127.0.0.1:8080:80"], none), [
+      "127.0.0.1:8080:80",
+    ]);
+  });
+
+  test("a single image's running ports follow the address the same way", () => {
+    const running = [`${GONE}:15432:5432`, `[2001:db8::30]:53:53/udp`];
+    assert.deepEqual(rebindPortMappings(running, "2001:db8::20", true), [
+      "[2001:db8::20]:15432:5432",
+      "[2001:db8::20]:53:53/udp",
+    ]);
+    assert.deepEqual(rebindPortMappings(running, null, true), []);
+    assert.deepEqual(rebindPortMappings(running, null, false), [
+      "15432:5432",
+      "53:53/udp",
+    ]);
+    assert.deepEqual(rebindPortMappings(["8080:80"], "203.0.113.20", true), [
+      "203.0.113.20:8080:80",
+    ]);
   });
 });

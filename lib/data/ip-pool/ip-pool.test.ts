@@ -367,6 +367,8 @@ describe("the IP pool (DEP-282)", () => {
       address: V6,
       owned: [V6],
       required: false,
+      drop: true,
+      released: [],
     });
     await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
     await staff(() =>

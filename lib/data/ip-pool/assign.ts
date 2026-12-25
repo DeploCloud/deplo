@@ -3,7 +3,11 @@ import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import {
+  appPorts as appPortsTable,
+  apps as appsTable,
+} from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import {
@@ -19,6 +23,7 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { NETWORK_EGRESS_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { rehostWildcard, wildcardEmbeddedIp } from "../../deploy/domains";
 import { rerouteApp } from "../../deploy/build/reroute";
+import { rerouteDatabase } from "../databases/stack";
 import { recordActivity } from "../activity";
 import { syncProductionUrl } from "../domains/primary-domain";
 import { repointRedirects } from "../domains/www-pairing";
@@ -172,7 +177,7 @@ export async function releaseAddressAs(
         .where(eq(ipAssignments.id, row.id));
       throw e;
     }
-    await markPending(row.serverId, row.teamId, row.appId);
+    await reapplyPorts(row, opts.actor);
     await recordActivity(
       "instance",
       activityText("teams.ipReleased", { address: row.address }),
@@ -272,6 +277,75 @@ async function unbind(serverId: string, address: string): Promise<void> {
   } finally {
     conn.close();
   }
+}
+
+// Running ports would stay on the unbound address: they move now, not at the next deploy (decision 2026-12-25).
+async function reapplyPorts(
+  row: {
+    serverId: string;
+    teamId: string;
+    appId: string | null;
+    address: string;
+  },
+  actor: string,
+): Promise<void> {
+  const db = getDb();
+  const mine = and(
+    eq(appsTable.serverId, row.serverId),
+    eq(appsTable.teamId, row.teamId),
+    row.appId ? eq(appsTable.id, row.appId) : undefined,
+  );
+  const [apps, withPorts, dbs] = await Promise.all([
+    db
+      .select({
+        id: appsTable.id,
+        name: appsTable.name,
+        source: appsTable.source,
+      })
+      .from(appsTable)
+      .where(mine),
+    db
+      .selectDistinct({ id: appPortsTable.appId })
+      .from(appPortsTable)
+      .innerJoin(appsTable, eq(appsTable.id, appPortsTable.appId))
+      .where(mine),
+    row.appId
+      ? []
+      : db
+          .select({ id: databasesTable.id, name: databasesTable.name })
+          .from(databasesTable)
+          .where(
+            and(
+              eq(databasesTable.serverId, row.serverId),
+              eq(databasesTable.teamId, row.teamId),
+              eq(databasesTable.exposedPublicly, true),
+              // A stopped one publishes nothing, and Start renders it again.
+              eq(databasesTable.status, "running"),
+            ),
+          ),
+  ]);
+  const ported = new Set(withPorts.map((p) => p.id));
+  const failed: string[] = [];
+  const attempt = (name: string, run: () => Promise<unknown>) =>
+    run().catch((e) => {
+      failed.push(name);
+      console.warn(`[deplo] moving ${name}'s ports off ${row.address}:`, e);
+    });
+  for (const app of apps)
+    if (app.source === "compose" || ported.has(app.id))
+      await attempt(app.name, () => rerouteApp(app.id));
+  for (const d of dbs) await attempt(d.name, () => rerouteDatabase(d.id));
+  if (failed.length > 0)
+    await recordActivity(
+      "instance",
+      activityText("teams.ipPortsNotMoved", {
+        address: row.address,
+        names: failed.join(", "),
+      }),
+      actor,
+      row.appId,
+      row.teamId,
+    );
 }
 
 // Published ports move to the new address at the next deploy, as any other change that needs one.

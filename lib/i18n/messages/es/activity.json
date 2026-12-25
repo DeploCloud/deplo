@@ -230,6 +230,7 @@
     "cpuOvercommitSet": "CPU compartida definida en {ratio}×",
     "ipAssigned": "Asignada a este equipo la dirección {address}",
     "ipReleased": "Retirada la dirección {address}",
-    "ipNamesMoved": "{count, plural, one {Movida # dirección generada} other {Movidas # direcciones generadas}} a {address}"
+    "ipNamesMoved": "{count, plural, one {Movida # dirección generada} other {Movidas # direcciones generadas}} a {address}",
+    "ipPortsNotMoved": "Los puertos de {names} no se movieron de {address}: pueden seguir respondiendo ahí hasta su próximo deploy"
   }
 }
