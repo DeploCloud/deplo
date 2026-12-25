@@ -304,8 +304,9 @@ for (const [what, apply] of [
       delete during.reroute;
       await db
         .update(ipAssignments)
-        .set({ releasedAt: new Date().toISOString(), portsLeftOn: onlyMain })
+        .set({ releasedAt: new Date().toISOString() })
         .where(eq(ipAssignments.id, gone));
+      await mark(gone, onlyMain);
     };
     await apply();
     assert.deepEqual(await markOf(gone), onlyMain);
@@ -414,10 +415,7 @@ test("a late stop frees the address of an App that never had ports", async () =>
   await staff(() => suspendTeam(TEAM_A));
   await release(gone);
   // As a release that stopped halfway leaves it.
-  await db
-    .update(ipAssignments)
-    .set({ portsLeftOn: onlyWebMark })
-    .where(eq(ipAssignments.id, gone));
+  await mark(gone, onlyWebMark);
   stopRefused.clear();
   await retryPendingStops();
   assert.equal(await markOf(gone), null);

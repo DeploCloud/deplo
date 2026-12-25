@@ -9,6 +9,7 @@ import {
   isNull,
   ne,
   or,
+  sql,
   type SQL,
 } from "drizzle-orm";
 
@@ -252,7 +253,14 @@ async function workloadsOn(teamId: string, serverId: string) {
       .select(cols(appsTable))
       .from(appsTable)
       .where(
-        and(eq(appsTable.teamId, teamId), eq(appsTable.serverId, serverId)),
+        and(
+          eq(appsTable.teamId, teamId),
+          // One still leaving the server has its old stack there.
+          or(
+            eq(appsTable.serverId, serverId),
+            eq(appsTable.migrateFromServerId, serverId),
+          ),
+        ),
       ),
     db
       .select(cols(databasesTable))
@@ -281,7 +289,7 @@ export async function teamNetworksOn(
     .where(
       and(
         eq(appsTable.teamId, teamId),
-        eq(appsTable.serverId, serverId),
+        sql`coalesce(${appPreviewsTable.serverId}, ${appsTable.previewServerId}, ${appsTable.serverId}) = ${serverId}`,
         isNull(appPreviewsTable.tornDownAt),
       ),
     );
