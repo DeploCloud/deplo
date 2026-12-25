@@ -540,7 +540,10 @@ test("cancelling settles the row even when the agent cannot be reached", async (
     await db.select().from(cronRunsTable).where(eq(cronRunsTable.id, run.id))
   )[0];
   assert.equal(after.status, "failed");
-  assert.match(after.error ?? "", /Stopped by Ada/);
+  assert.match(
+    after.error ?? "",
+    /Stopped by Ada, but its server did not answer/,
+  );
   assert.ok(
     shouldFire("cron_job_failed", "cron:cron_1", "failed"),
     "a stop by hand raises no failure alert, so the next real one still fires",

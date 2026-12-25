@@ -168,6 +168,7 @@ export async function runJobNow(
 }
 
 export async function cancelRun(r: InFlightRun, actor: string): Promise<void> {
+  let stopped = true;
   if (r.run.agentJobId) {
     try {
       const conn = await connectFn(serverOf(r));
@@ -176,7 +177,18 @@ export async function cancelRun(r: InFlightRun, actor: string): Promise<void> {
       } finally {
         conn.close();
       }
-    } catch {}
+    } catch (e) {
+      stopped = false;
+      console.warn(
+        `[deplo] cron run ${r.run.id} could not be stopped on its server:`,
+        e,
+      );
+    }
   }
-  await settle(r, "failed", { error: `Stopped by ${actor}.`, quiet: true });
+  await settle(r, "failed", {
+    error: stopped
+      ? `Stopped by ${actor}.`
+      : `Stopped by ${actor}, but its server did not answer, so the command may still be running.`,
+    quiet: true,
+  });
 }
