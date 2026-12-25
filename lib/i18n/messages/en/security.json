@@ -194,6 +194,7 @@
   "lock": {
     "title": "Two-factor authentication required",
     "description": "{team} requires every member to have a second factor. Add one to continue.",
+    "staffDescription": "This instance hosts customers, so its admins need two-factor authentication. Turn it on to continue.",
     "turnOn": "Turn on two-factor authentication",
     "usePasskey": "Sign out and sign back in with your passkey.",
     "addPasskey": "Or <link>add a passkey</link> - that counts too.",

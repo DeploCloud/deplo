@@ -194,6 +194,7 @@
   "lock": {
     "title": "Authentification à deux facteurs obligatoire",
     "description": "{team} exige que chaque membre ait un second facteur. Ajoutez-en un pour continuer.",
+    "staffDescription": "Cette instance héberge des clients, ses administrateurs doivent donc utiliser l'authentification à deux facteurs. Activez-la pour continuer.",
     "turnOn": "Activer l'authentification à deux facteurs",
     "usePasskey": "Déconnectez-vous et reconnectez-vous avec votre clé d'accès.",
     "addPasskey": "Ou <link>ajoutez une clé d'accès</link> - cela compte aussi.",

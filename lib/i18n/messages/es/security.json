@@ -194,6 +194,7 @@
   "lock": {
     "title": "Verificación en dos pasos obligatoria",
     "description": "{team} exige que cada miembro tenga un segundo factor. Añade uno para continuar.",
+    "staffDescription": "Esta instancia aloja clientes, así que sus administradores necesitan la verificación en dos pasos. Actívala para continuar.",
     "turnOn": "Activar la verificación en dos pasos",
     "usePasskey": "Cierra sesión y vuelve a entrar con tu llave de acceso.",
     "addPasskey": "O <link>añade una llave de acceso</link> - también cuenta.",

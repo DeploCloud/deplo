@@ -19,12 +19,14 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { DocsLink } from "@/components/ui/docs-link";
 
 export function TwoFactorLockScreen({
-  reason,
-  otherTeams,
+  reason = "",
+  otherTeams = [],
   hasPasskey = false,
+  staff = false,
 }: {
-  reason: string;
-  otherTeams: {
+  reason?: string;
+  staff?: boolean;
+  otherTeams?: {
     id: string;
     name: string;
     slug: string;
@@ -44,8 +46,14 @@ export function TwoFactorLockScreen({
           </div>
           <CardTitle>{t("title")}</CardTitle>
           <CardDescription>
-            {t("description", { team: reason })}{" "}
-            <DocsLink topic="team.requireTwoFactor" />
+            {staff ? (
+              t("staffDescription")
+            ) : (
+              <>
+                {t("description", { team: reason })}{" "}
+                <DocsLink topic="team.requireTwoFactor" />
+              </>
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -54,20 +62,22 @@ export function TwoFactorLockScreen({
               {t("turnOn")}
             </Button>
           )}
-          <p className="text-center text-sm text-balance text-muted-foreground">
-            {hasPasskey
-              ? t("usePasskey")
-              : t.rich("addPasskey", {
-                  link: (c) => (
-                    <Link
-                      href="/settings/security"
-                      className="underline underline-offset-4 hover:text-foreground"
-                    >
-                      {c}
-                    </Link>
-                  ),
-                })}
-          </p>
+          {!staff && (
+            <p className="text-center text-sm text-balance text-muted-foreground">
+              {hasPasskey
+                ? t("usePasskey")
+                : t.rich("addPasskey", {
+                    link: (c) => (
+                      <Link
+                        href="/settings/security"
+                        className="underline underline-offset-4 hover:text-foreground"
+                      >
+                        {c}
+                      </Link>
+                    ),
+                  })}
+            </p>
+          )}
 
           {otherTeams.length > 0 && (
             <div className="space-y-2 border-t border-border pt-4">

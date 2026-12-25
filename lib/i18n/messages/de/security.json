@@ -194,6 +194,7 @@
   "lock": {
     "title": "Zwei-Faktor-Authentifizierung erforderlich",
     "description": "{team} verlangt von jedem Mitglied einen zweiten Faktor. Füge einen hinzu, um fortzufahren.",
+    "staffDescription": "Diese Instanz hostet Kunden, daher brauchen ihre Admins die Zwei-Faktor-Authentifizierung. Aktiviere sie, um fortzufahren.",
     "turnOn": "Zwei-Faktor-Authentifizierung aktivieren",
     "usePasskey": "Melde dich ab und mit deinem Passkey wieder an.",
     "addPasskey": "Oder <link>füge einen Passkey hinzu</link> - der zählt auch.",

@@ -3,6 +3,7 @@
   "notMember": "No eres miembro de este equipo",
   "permissionMissing": "No tienes el permiso “{permission}”",
   "instanceAdminOnly": "Solo un administrador de la instancia puede hacerlo",
+  "staffTwoFactor": "Activa la verificación en dos pasos para gestionar la instancia",
   "partOfTeam": "Tu rol solo abarca una parte de este equipo, así que no tienes acceso a: {what}.",
   "configureTraefik": "Necesitas el permiso “Configurar Traefik”. Un administrador de la instancia puede concedértelo en Configuración > Usuarios.",
   "publishPorts": "No tienes permiso para publicar puertos",

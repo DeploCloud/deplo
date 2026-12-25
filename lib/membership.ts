@@ -26,6 +26,7 @@ import {
   projects as projectsTable,
 } from "./db/schema/control-plane/projects";
 import { assertUser, getCurrentUser } from "./auth/current-user";
+import { staffNeedsTwoFactor } from "./auth/staff-two-factor";
 import {
   ALL_CAPABILITIES,
   type Capability,
@@ -503,6 +504,8 @@ export async function requireInstanceAdmin(): Promise<{ userId: string }> {
   const user = await assertUser();
   if (!user.isInstanceAdmin || !tokenHoldsInstanceAdmin())
     throw userError("access.instanceAdminOnly");
+  if (await staffNeedsTwoFactor(user.id))
+    throw userError("access.staffTwoFactor");
   return { userId: user.id };
 }
 

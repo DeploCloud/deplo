@@ -3,6 +3,7 @@
   "notMember": "Vous n'êtes pas membre de cette équipe",
   "permissionMissing": "Vous n'avez pas l'autorisation « {permission} »",
   "instanceAdminOnly": "Seul un administrateur de l'instance peut le faire",
+  "staffTwoFactor": "Activez l'authentification à deux facteurs pour gérer cette instance",
   "partOfTeam": "Votre rôle ne couvre qu'une partie de cette équipe, il ne peut donc pas accéder à : {what}.",
   "configureTraefik": "Il vous faut l'autorisation « Configurer Traefik ». Un administrateur de l'instance peut l'accorder dans Paramètres > Utilisateurs.",
   "publishPorts": "Vous n'avez pas l'autorisation de publier des ports",
