@@ -89,6 +89,7 @@ before(async () => {
     };
     return {
       hello: async () => ({ capabilities: caps }),
+      readStack: async () => ({ exists: false, yaml: "" }),
       bindAddress: log("bindAddress"),
       unbindAddress: log("unbindAddress"),
       setNetworkEgress: log("setNetworkEgress"),

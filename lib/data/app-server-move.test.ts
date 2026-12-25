@@ -12,6 +12,7 @@ import {
   deployments as deploymentsTable,
   pendingTeardowns,
 } from "../db/schema/control-plane/deployments";
+import { ipAssignments } from "../db/schema/control-plane/network";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { activities } from "../db/schema/control-plane/activity";
@@ -389,6 +390,17 @@ async function pendingMove(opts: { from?: string; to?: string } = {}) {
 
 test("the data crosses, the new stack comes back up on it, the old host is torn down", async () => {
   await pendingMove();
+  await db.insert(ipAssignments).values({
+    id: "ipa_1",
+    serverId: SRV_A,
+    address: "203.0.113.40",
+    teamId: TEAM_A,
+    teamName: "A",
+    assignedAt: T0,
+    assignedBy: "staff",
+    releasedAt: T0,
+    portsLeftOn: { apps: [APP], databases: [] },
+  });
   const A = host({
     stackYaml: SINGLE_YAML,
     running: true,
@@ -407,6 +419,8 @@ test("the data crosses, the new stack comes back up on it, the old host is torn 
   assert.equal(B.running, true);
   assert.equal(A.stackYaml, null, "the old stack is gone");
   assert.ok(A.calls.includes(`destroy:${SLUG}:v`), `${A.calls}`);
+  const [left] = await db.select().from(ipAssignments);
+  assert.equal(left!.portsLeftOn, null, "and so are its ports there");
   assert.equal((await row()).migrateFromServerId, null);
   assert.equal(
     B.calls.includes(`importFiles:${SLUG}`),

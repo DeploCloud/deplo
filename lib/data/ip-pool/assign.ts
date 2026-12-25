@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -9,7 +9,10 @@ import {
 } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
-import { teams as teamsTable } from "../../db/schema/control-plane/identity";
+import {
+  suspensionRunning,
+  teams as teamsTable,
+} from "../../db/schema/control-plane/identity";
 import {
   ipAssignments,
   serverIpAddresses,
@@ -24,11 +27,20 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { NETWORK_EGRESS_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { rehostWildcard, wildcardEmbeddedIp } from "../../deploy/domains";
 import { rerouteApp } from "../../deploy/build/reroute";
+import {
+  readStackImageFromYaml,
+  stackComesBackAlone,
+  stackPublishesOn,
+} from "../../deploy/build/stack-yaml";
+import { stackName } from "../../deploy/deploy-key";
 import { rehostPublicDatabases, rerouteDatabase } from "../databases/stack";
 import { dispatchInstanceAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
+import type { AppStatus } from "../../types/app";
 import { usesComposeStack } from "../../utils";
 import { recordActivity } from "../activity";
+import { loadAppGraph } from "../app-graph-load";
+import { isPausedForMove } from "../deplo-move/source-guard";
 import { syncProductionUrl } from "../domains/primary-domain";
 import { repointRedirects } from "../domains/www-pairing";
 import { withKeyedLock } from "../keyed-mutex";
@@ -291,6 +303,38 @@ async function unbind(serverId: string, address: string): Promise<void> {
   }
 }
 
+async function stackOn(serverId: string, slug: string) {
+  const conn = await connectAgent(serverId);
+  try {
+    return await conn.readStack(slug);
+  } finally {
+    conn.close();
+  }
+}
+
+// What they bring up may have been rendered before the release, whatever the stack says now.
+const MID_CHANGE = new Set<AppStatus>(["queued", "building", "restoring"]);
+
+/** Whether an App that was not rendered again may still publish on the address: it runs, or can come back as it was. */
+async function mayPublishOn(
+  appId: string,
+  row: { serverId: string; address: string },
+  stopFailed: boolean,
+): Promise<boolean> {
+  const app = await loadAppGraph(appId);
+  if (!app) return false;
+  const moving = app.serverId !== row.serverId;
+  if (!moving && MID_CHANGE.has(app.status)) return true;
+  const stack = await stackOn(row.serverId, app.slug);
+  if (!stack.exists || !stackPublishesOn(stack.yaml, row.address)) return false;
+  if (moving || stopFailed || app.status !== "idle") return true;
+  if (await isPausedForMove("app", appId)) return true;
+  const renderable =
+    (usesComposeStack(app) && Boolean(app.compose?.trim())) ||
+    readStackImageFromYaml(stack.yaml, stackName(app.slug)) !== null;
+  return !renderable || stackComesBackAlone(stack.yaml);
+}
+
 // Running ports would stay on the unbound address: they move now, not at the next deploy (decision 2026-12-25).
 async function reapplyPorts(
   row: {
@@ -304,15 +348,20 @@ async function reapplyPorts(
 ): Promise<void> {
   const db = getDb();
   const mine = and(
-    eq(appsTable.serverId, row.serverId),
+    or(
+      eq(appsTable.serverId, row.serverId),
+      eq(appsTable.migrateFromServerId, row.serverId),
+    ),
     eq(appsTable.teamId, row.teamId),
     row.appId ? eq(appsTable.id, row.appId) : undefined,
   );
-  const [apps, withPorts, dbs] = await Promise.all([
+  const [apps, withPorts, dbs, unstopped] = await Promise.all([
     db
       .select({
         id: appsTable.id,
         name: appsTable.name,
+        slug: appsTable.slug,
+        serverId: appsTable.serverId,
         source: appsTable.source,
         compose: appsTable.compose,
         dockerImage: appsTable.dockerImage,
@@ -338,23 +387,33 @@ async function reapplyPorts(
               eq(databasesTable.status, "running"),
             ),
           ),
+    db
+      .select({ id: suspensionRunning.id })
+      .from(suspensionRunning)
+      .where(
+        and(
+          eq(suspensionRunning.kind, "app"),
+          eq(suspensionRunning.teamId, row.teamId),
+          isNotNull(suspensionRunning.stopError),
+        ),
+      ),
   ]);
   const ported = new Set(withPorts.map((p) => p.id));
+  const stopFailed = new Set(unstopped.map((u) => u.id));
   const left: PortsLeftOn = { apps: [], databases: [] };
   const names: string[] = [];
   const stay = (kind: keyof PortsLeftOn, w: { id: string; name: string }) => {
     left[kind].push(w.id);
     names.push(w.name);
   };
-  // Deferred is not moved: the running stack keeps its old ports until a render applies (decision 2026-12-25).
   const attempt = (
     kind: keyof PortsLeftOn,
     w: { id: string; name: string },
-    run: () => Promise<"rerouted" | "unchanged" | "deferred">,
+    run: () => Promise<boolean>,
   ) =>
     run().then(
-      (done) => {
-        if (done === "deferred") stay(kind, w);
+      (left) => {
+        if (left) stay(kind, w);
       },
       (e) => {
         stay(kind, w);
@@ -362,11 +421,29 @@ async function reapplyPorts(
       },
     );
   for (const app of apps)
-    if (usesComposeStack({ ...app, repo: null }) || ported.has(app.id))
-      await attempt("apps", app, () => rerouteApp(app.id));
+    await attempt("apps", app, async () => {
+      const elsewhere = app.serverId !== row.serverId;
+      // A render would start an App its suspension could not stop, and one moving away renders on its new server.
+      if (!elsewhere && !stopFailed.has(app.id)) {
+        // Ports taken off since its last deploy, or a source changed since, still show in the stack.
+        const publishes =
+          usesComposeStack({ ...app, repo: null }) ||
+          ported.has(app.id) ||
+          stackPublishesOn(
+            (await stackOn(row.serverId, app.slug)).yaml,
+            row.address,
+          );
+        if (!publishes || (await rerouteApp(app.id)) !== "deferred")
+          return false;
+      }
+      return mayPublishOn(app.id, row, stopFailed.has(app.id));
+    });
   for (const d of dbs)
     await attempt("databases", d, () =>
-      withKeyedLock(d.id, () => rerouteDatabase(d.id)),
+      withKeyedLock(
+        d.id,
+        async () => (await rerouteDatabase(d.id)) === "deferred",
+      ),
     );
   if (names.length === 0) return;
   await db

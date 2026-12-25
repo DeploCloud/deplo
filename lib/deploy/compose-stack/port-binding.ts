@@ -108,6 +108,17 @@ function offReleased(entry: unknown, released: readonly string[]): unknown {
   return entry;
 }
 
+/** Whether a published port sits on that address; one named by a variable may. */
+export function portIsOn(entry: unknown, address: string): boolean {
+  const ip =
+    typeof entry === "string"
+      ? splitShort(entry.trim()).ip
+      : entry && typeof entry === "object"
+        ? String((entry as { host_ip?: unknown }).host_ip ?? "")
+        : "";
+  return interpolates(ip) || bare(ip) === bare(address);
+}
+
 /** Puts every published port of a service on the App's address, refusing one on an address the team does not hold. */
 export function bindServicePorts(
   service: string,

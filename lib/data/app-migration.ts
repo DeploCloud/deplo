@@ -26,6 +26,7 @@ import {
   appOwnVolumeNames,
   assertSafeVolumeNames,
 } from "./project-backup-descriptor";
+import { portsMovedOff } from "./ip-pool/binding";
 import { getServerById } from "./servers/roster";
 import { dropTeardown, teardownOrQueue } from "./teardown-queue";
 import {
@@ -157,8 +158,14 @@ async function runMigration(
     );
 
   if (names.length === 0 && !includeFiles) {
-    if (hasStack) await destroyStackOn(from, slug, false).catch(() => {});
+    const gone =
+      !hasStack ||
+      (await destroyStackOn(from, slug, false).then(
+        () => true,
+        () => false,
+      ));
     await clearMarker(appId);
+    if (gone) await portsMovedOff("apps", appId);
     emit(
       "info",
       hasStack
@@ -251,6 +258,7 @@ async function runMigration(
   }
 
   await clearMarker(appId);
+  if (!teardownNote) await portsMovedOff("apps", appId);
   await clearDataCopyError({ kind: "app", id: appId });
   emit(
     teardownNote || !newUp ? "warn" : "info",

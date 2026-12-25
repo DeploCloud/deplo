@@ -39,6 +39,10 @@ import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
 } from "../servers/addresses";
+import {
+  stackComesBackAlone,
+  stackPublishesOn,
+} from "../../deploy/build/stack-yaml";
 import { renderCompose } from "../../deploy/build/compose-render";
 import { rerouteApp } from "../../deploy/build/reroute";
 import { commitOutcome } from "../../deploy/build/deployment-state";
@@ -51,14 +55,18 @@ import {
 } from "../../notify/fetch-capture-test-helpers";
 import type { AlertKey } from "../../types/notification";
 import { saveNotificationChannel } from "../notifications";
+import { restartDatabase } from "../databases/lifecycle";
 import { rerouteDatabase } from "../databases/stack";
 import { holdKeyedLock } from "../keyed-mutex";
 import { canExposePorts } from "../../membership";
+import { reactivateTeam, suspendTeam } from "../team-lifecycle/suspension";
 import { dedicatedIpHint } from "../quotas/quota";
 import { setPoolAddress } from "./pool";
 import { assignAddress, releaseAddress } from "./assign";
+import { portsMovedOff } from "./binding";
 
 const STAFF = "user_staff";
+const SERVER_2 = "srv_2";
 const GONE = "203.0.113.40";
 const LEFT = "203.0.113.41";
 const PROFILE = Symbol.for("deplo.instance-profile");
@@ -69,6 +77,9 @@ let pg: PGlite;
 let deployed: Record<string, string> = {};
 let rerouted: Record<string, string> = {};
 let unreachable = new Set<string>();
+let neverDeployed = new Set<string>();
+let stopRefused = new Set<string>();
+let calls: string[] = [];
 let capture: FetchCapture | null = null;
 
 before(async () => {
@@ -85,9 +96,21 @@ before(async () => {
         setNetworkEgress: async () => ({}),
         readStack: async (slug: string) => {
           if (unreachable.has(slug)) throw new Error("server unreachable");
+          if (neverDeployed.has(slug)) return { exists: false, yaml: "" };
           return { exists: true, yaml: deployed[slug] ?? "services: {}\n" };
         },
+        stopStack: async (slug: string) => {
+          calls.push(`stop ${slug}`);
+          return stopRefused.has(slug)
+            ? { ok: false, error: "the daemon is busy" }
+            : { ok: true, error: "" };
+        },
+        startStack: async (slug: string) => {
+          calls.push(`start ${slug}`);
+          return { ok: true, error: "" };
+        },
         reroute: async (req: { slug: string; composeYaml: string }) => {
+          calls.push(`reroute ${req.slug}`);
           rerouted[req.slug] = req.composeYaml;
           return { ok: true, error: "" };
         },
@@ -105,6 +128,9 @@ after(async () => {
 beforeEach(async () => {
   delete (globalThis as Record<symbol, unknown>)[PROFILE];
   unreachable = new Set();
+  neverDeployed = new Set();
+  stopRefused = new Set();
+  calls = [];
   __resetCooldowns();
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table databases, server_ip_addresses, ip_assignments, activities restart identity cascade;
@@ -431,4 +457,182 @@ test("a public database's connection string follows the address on assign and re
   assert.deepEqual(await host(), [LEFT, "25432"]);
   await release(left);
   assert.deepEqual(await host(), [server!.host, "25432"]);
+});
+
+const markOf = async (id: string) =>
+  (
+    await db
+      .select({ left: ipAssignments.portsLeftOn })
+      .from(ipAssignments)
+      .where(eq(ipAssignments.id, id))
+  )[0]!.left;
+
+const onlyWeb = { apps: ["prj_web"], databases: [] };
+
+const setWeb = (patch: Partial<typeof appsTable.$inferInsert>) =>
+  db.update(appsTable).set(patch).where(eq(appsTable.id, "prj_web"));
+
+const runningStack = (restart: string) =>
+  [
+    "services:",
+    "  api:",
+    "    image: nginx",
+    `    restart: ${restart}`,
+    "    ports:",
+    `      - "${GONE}:8080:80"`,
+    "  worker:",
+    "    image: nginx",
+    "    restart: unless-stopped",
+    "",
+  ].join("\n");
+
+for (const profile of ["standard", "hosting"])
+  test(`${profile}: a suspended team's stopped Apps do not hold the address, and come back whole without it`, async () => {
+    await channels(["ip_ports_not_moved"]);
+    if (profile === "hosting")
+      (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+    deployed.stack = runningStack("unless-stopped");
+    const gone = await give(GONE);
+    await give(LEFT);
+    assert.deepEqual(await staff(() => suspendTeam(TEAM_A)), { failed: [] });
+    await release(gone);
+    assert.deepEqual(rerouted, {}, "nothing suspended is brought up");
+    assert.equal(await markOf(gone), null);
+    await __settleAlertsForTest();
+    assert.deepEqual(capture!.calls, []);
+    await giveToB();
+
+    calls = [];
+    assert.deepEqual(await staff(() => reactivateTeam(TEAM_A)), { failed: [] });
+    assert.deepEqual(portsOf(rerouted.web, "deplo-web"), [
+      `${LEFT}:15432:5432`,
+    ]);
+    assert.deepEqual(portsOf(rerouted.stack, "api"), [
+      `${LEFT}:8080:80`,
+      `${LEFT}:9000:9000`,
+    ]);
+    assert.ok(!Object.values(rerouted).some((y) => y.includes(GONE)));
+    for (const slug of ["web", "stack"])
+      assert.deepEqual(
+        calls.filter((c) => c.endsWith(` ${slug}`)),
+        [`reroute ${slug}`, `start ${slug}`],
+        "the services the re-render left alone start too",
+      );
+  });
+
+for (const restart of ["always", "unless-stopped"])
+  test(`a stopped App whose stack says restart: ${restart} ${restart === "always" ? "holds" : "frees"} the address`, async () => {
+    deployed.stack = runningStack(restart);
+    await db
+      .update(appsTable)
+      .set({ status: "idle" })
+      .where(eq(appsTable.id, "prj_stack"));
+    const gone = await give(GONE);
+    await release(gone);
+    if (restart === "always") {
+      assert.deepEqual(await markOf(gone), {
+        apps: ["prj_stack"],
+        databases: [],
+      });
+      await assert.rejects(giveToB(), blockedBy(/^prj_stack$/));
+    } else {
+      assert.equal(await markOf(gone), null);
+      await giveToB();
+    }
+  });
+
+test("a never-deployed App with saved ports holds nothing", async () => {
+  neverDeployed.add("web");
+  await setWeb({ status: "idle" });
+  const gone = await give(GONE);
+  await release(gone);
+  assert.equal(await markOf(gone), null);
+  await giveToB();
+});
+
+test("a stopped App whose stack names no image cannot be rendered, so it holds the address", async () => {
+  deployed.web = runningStack("unless-stopped");
+  await db.delete(appPorts);
+  await setWeb({ status: "idle" });
+  const gone = await give(GONE);
+  await release(gone);
+  assert.deepEqual(await markOf(gone), onlyWeb);
+});
+
+test("a stopped App whose server does not answer holds the address", async () => {
+  await setWeb({ status: "idle" });
+  assert.deepEqual(await markOf(await failedRelease("web")), onlyWeb);
+});
+
+test("an App its suspension could not stop holds the address, and the release does not bring it up", async () => {
+  stopRefused.add("web");
+  const gone = await give(GONE);
+  await give(LEFT);
+  const { failed } = await staff(() => suspendTeam(TEAM_A));
+  assert.deepEqual(
+    failed.map((f) => f.name),
+    ["prj_web"],
+  );
+  await release(gone);
+  assert.equal(rerouted.web, undefined);
+  assert.deepEqual(await markOf(gone), onlyWeb);
+  await assert.rejects(giveToB(), blockedBy(/^prj_web$/));
+});
+
+test("an App moving to another server holds the address until its old stack is gone", async () => {
+  await seedServer(db, SERVER_2, { provisioned: true });
+  await setWeb({ serverId: SERVER_2, migrateFromServerId: SERVER_1 });
+  const gone = await give(GONE);
+  await release(gone);
+  assert.deepEqual(await markOf(gone), onlyWeb);
+  await assert.rejects(giveToB(), blockedBy(/^prj_web$/));
+  await portsMovedOff("apps", "prj_web");
+  assert.deepEqual(
+    await markOf(gone),
+    onlyWeb,
+    "a render on the new server says nothing of the old one",
+  );
+  await setWeb({ migrateFromServerId: null });
+  await portsMovedOff("apps", "prj_web");
+  assert.equal(await markOf(gone), null);
+});
+
+test("restarting a stopped public database renders it first; a running one is stopped and started as it is", async () => {
+  await asOwner(() => restartDatabase("db_main"));
+  assert.deepEqual(calls, ["stop db-main", "start db-main"]);
+  calls = [];
+  await db.update(databasesTable).set({ status: "stopped" });
+  await asOwner(() => restartDatabase("db_main"));
+  assert.deepEqual(calls, ["reroute db-main"]);
+  const [main] = await db.select().from(databasesTable);
+  assert.equal(main!.status, "running");
+});
+
+test("what a stack says is read as Docker reads it, and what cannot be read counts", () => {
+  const alone = (lines: string) =>
+    stackComesBackAlone(`services:\n  api:\n    image: nginx\n${lines}`);
+  for (const stays of [
+    "",
+    "    restart: 'no'\n",
+    "    restart: on-failure:3\n",
+    "    restart: always\n    deploy: { restart_policy: { condition: none } }\n",
+  ])
+    assert.equal(alone(stays), false, stays);
+  for (const back of [
+    "    restart: ${POLICY}\n",
+    "    deploy: { restart_policy: { condition: any } }\n",
+    "    deploy: { restart_policy: { delay: 5s } }\n",
+  ])
+    assert.equal(alone(back), true, back);
+  assert.equal(stackComesBackAlone("a: ["), true);
+
+  const on = (port: string, address = GONE) =>
+    stackPublishesOn(`services:\n  api:\n    ports: [${port}]\n`, address);
+  assert.equal(on(`"${GONE}:80:80"`), true);
+  assert.equal(on(`{ target: 80, host_ip: ${GONE} }`), true);
+  assert.equal(on(`"[2001:db8::1]:80:80"`, "2001:db8::1"), true);
+  assert.equal(on('"${IP}:80:80"'), true);
+  for (const other of [`"${LEFT}:80:80"`, '"80:80"', "80"])
+    assert.equal(on(other), false, other);
+  assert.equal(stackPublishesOn("a: [", GONE), true);
 });
