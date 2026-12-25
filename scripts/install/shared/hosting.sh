@@ -103,6 +103,10 @@ apply_hosting_docker() {
     remap=no
     warn "This server cannot keep customers' container users apart ($(userns_ids_available) user ids)."
     note "Deplo refuses it until staff accept that when they add the server."
+  elif [ "$on_small" = warn ] && [ -n "$(docker ps -aq 2>/dev/null)" ]; then
+    # A remap gives Docker a fresh store: these containers and their volumes would vanish from it.
+    remap=no
+    warn "Docker already has containers, so it does not get separate user ids."
   fi
   configure_docker_hosting "$remap" || {
     err "The hosting Docker settings were not applied."

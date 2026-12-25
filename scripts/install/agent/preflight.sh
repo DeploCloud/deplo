@@ -39,6 +39,56 @@ if [ "${DISK_GB:-0}" -ge 30 ]; then ok "Disk: ${DISK_GB} GB free on /"
 elif [ "${DISK_GB:-0}" -ge 5 ]; then pf_warn "${DISK_GB} GB free on /." "Images and build caches grow fast; 30 GB is the recommended minimum."
 else pf_fail "Only ${DISK_GB:-0} GB free on /." "Free some space and re-run."; fi
 
+# An agent here that answers to ANOTHER panel would be taken over by this install, and
+# removed again when the migration finishes. Prints that panel's host, or nothing.
+foreign_agent_panel() {
+  local had="" mine
+  if [ -f "$AGENT_DATA/bootstrap.env" ]; then
+    had="$(sed -n 's/^DEPLO_BOOTSTRAP_URL=//p' "$AGENT_DATA/bootstrap.env" | tail -n1)"
+  fi
+  if [ -z "$had" ]; then
+    [ -e "$AGENT_DATA/ca.crt" ] && printf 'an earlier install'
+    return 0
+  fi
+  # An IPv6 host keeps its brackets: cut at the first colon, every one would start "[2a".
+  had="${had#*://}"; had="${had%%/*}"
+  case "$had" in \[*) had="${had%%]*}]" ;; *) had="${had%%:*}" ;; esac
+  mine="${URL#*://}"; mine="${mine%%/*}"
+  case "$mine" in \[*) mine="${mine%%]*}]" ;; *) mine="${mine%%:*}" ;; esac
+  [ "$had" = "$mine" ] || printf '%s' "$had"
+}
+
+# Hosting only (DEP-287): the hosting settings give Docker a fresh store, so a new server starts without
+# containers. A reinstall, and a re-run for the same Deplo, keep what they have; --force does not skip this.
+refuse_used_docker() {
+  { [ "$HOSTING" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; } || return 0
+  [ "${DEPLO_REINSTALL:-}" != 1 ] || return 0
+  command -v docker >/dev/null 2>&1 || return 0
+  if grep -q '^DEPLO_BOOTSTRAP_URL=' "$AGENT_DATA/bootstrap.env" 2>/dev/null && [ -z "$(foreign_agent_panel)" ]; then
+    return 0
+  fi
+  local all found said
+  if ! all="$(docker ps -a --format '{{.ID}} {{.Label "com.docker.compose.project.working_dir"}}' 2>/dev/null)"; then
+    # The Docker check below reports it.
+    [ "$CHECK_ONLY" != true ] || return 0
+    err "Docker is installed but its daemon is not answering, so its containers cannot be counted."
+    note "Nothing was changed. Start it and re-run: systemctl start docker"
+    exit 1
+  fi
+  # What an interrupted first run left: Deplo's own proxy and DNS cache.
+  found="$(printf '%s\n' "$all" | awk -v a="$AGENT_DATA/traefik" -v b="$AGENT_DATA/dns-cache" 'NF && $2 != a && $2 != b { n++ } END { print n + 0 }')"
+  [ "$found" != 0 ] || return 0
+  said="Docker on this server already has $found container(s): a hosting Deplo needs a clean server."
+  if [ "$CHECK_ONLY" = true ]; then
+    pf_fail "$said" "Add a server without containers."
+    return 0
+  fi
+  err "$said"
+  note "Nothing was changed. Add a server without containers."
+  exit 1
+}
+refuse_used_docker
+
 # Address kind -----------------------------------------------------------------
 # Picks how Docker is set up here, never this server's generated addresses: the
 # dashboard decides those (Settings > Servers > Advanced).
@@ -121,24 +171,6 @@ else
   step "Docker is not installed - the installer will add it"
 fi
 
-# An agent here that answers to ANOTHER panel would be taken over by this install, and
-# removed again when the migration finishes. Prints that panel's host, or nothing.
-foreign_agent_panel() {
-  local had="" mine
-  if [ -f "$AGENT_DATA/bootstrap.env" ]; then
-    had="$(sed -n 's/^DEPLO_BOOTSTRAP_URL=//p' "$AGENT_DATA/bootstrap.env" | tail -n1)"
-  fi
-  if [ -z "$had" ]; then
-    [ -e "$AGENT_DATA/ca.crt" ] && printf 'an earlier install'
-    return 0
-  fi
-  # An IPv6 host keeps its brackets: cut at the first colon, every one would start "[2a".
-  had="${had#*://}"; had="${had%%/*}"
-  case "$had" in \[*) had="${had%%]*}]" ;; *) had="${had%%:*}" ;; esac
-  mine="${URL#*://}"; mine="${mine%%/*}"
-  case "$mine" in \[*) mine="${mine%%]*}]" ;; *) mine="${mine%%:*}" ;; esac
-  [ "$had" = "$mine" ] || printf '%s' "$had"
-}
 if [ "$IMPORT_ONLY" = "1" ]; then
   FOREIGN_PANEL="$(foreign_agent_panel)"
   [ -z "$FOREIGN_PANEL" ] || pf_fail "This machine already runs Deplo's agent for another Deplo ($FOREIGN_PANEL)." "Move it from that Deplo's own address with one of its API tokens instead - nothing needs installing here."

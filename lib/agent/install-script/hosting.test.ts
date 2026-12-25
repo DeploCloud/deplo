@@ -258,3 +258,85 @@ test("the panel host's agent installer is told about --no-userns-remap", async (
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("a hosting server's agent stops on a Docker with containers", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-agent-data-"));
+  try {
+    const fns = [
+      await shellFn("install-agent.sh", "foreign_agent_panel"),
+      await shellFn("install-agent.sh", "refuse_used_docker"),
+    ].join("\n");
+    const run = (containers: string[], env = "", docker = "") =>
+      bash(
+        `set -Eeuo pipefail; ${STUBS} note(){ echo "$*" >&2; }; pf_fail(){ echo "PF_FAIL $*"; }
+         AGENT_DATA=${dir} URL=https://deplo.acme.com HOSTING=1 STORAGE_ONLY=0 IMPORT_ONLY=0 CHECK_ONLY=false FORCE=false; ${env}
+         docker(){ ${docker || `printf '%s' '${containers.map((c) => `${c}\n`).join("")}'`}; }
+         ${fns}
+         refuse_used_docker; echo went-on`,
+      );
+    const used = ["abc123 /srv/shop", "def456 "];
+    await assert.rejects(run(used), /has 2 container\(s\)[^]*clean server/);
+    await assert.rejects(run(used, "FORCE=true"), /clean server/);
+    assert.match(
+      await run(used, "CHECK_ONLY=true"),
+      /^PF_FAIL .*2 container\(s\)[^]*went-on\n$/,
+    );
+    assert.equal(await run([]), "went-on\n");
+    for (const other of [
+      "HOSTING=0",
+      "STORAGE_ONLY=1",
+      "IMPORT_ONLY=1",
+      "DEPLO_REINSTALL=1",
+    ])
+      assert.equal(await run(used, other), "went-on\n", other);
+
+    // What an interrupted first run left behind is Deplo's own.
+    const own = [
+      `a1 ${dir}/traefik`,
+      `b2 ${dir}/traefik`,
+      `c3 ${dir}/dns-cache`,
+    ];
+    assert.equal(await run(own), "went-on\n");
+    await assert.rejects(run([...own, ...used]), /has 2 container\(s\)/);
+
+    await assert.rejects(run([], "", "return 1"), /not answering/);
+    assert.equal(await run([], "CHECK_ONLY=true", "return 1"), "went-on\n");
+
+    const panel = (url: string) =>
+      writeFile(join(dir, "bootstrap.env"), `DEPLO_BOOTSTRAP_URL=${url}\n`);
+    await panel("https://other.acme.com");
+    await assert.rejects(run(used), /clean server/);
+    await panel("https://deplo.acme.com");
+    assert.equal(await run(used), "went-on\n");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("the agent's container check comes before anything changes the server", async () => {
+  const script = await readFile("install-agent.sh", "utf8");
+  const at = script.indexOf("\nrefuse_used_docker\n");
+  assert.ok(at > 0);
+  for (const change of [
+    "\n  ensure_nat64 ||",
+    "\n  ensure_docker\n",
+    "\n  apply_hosting_docker warn\n",
+  ])
+    assert.ok(script.indexOf(change) > at, change);
+});
+
+test("an agent never gives Docker new user ids under containers already there", async () => {
+  const apply = async (mode: string, containers: string, active = false) =>
+    bash(
+      `set -Eeuo pipefail; ${STUBS} warn(){ echo "WARN $*"; }; note(){ echo "NOTE $*"; }
+       docker(){ [ "$1" = ps ] && printf '%s' '${containers}'; return 0; }
+       userns_remap_active(){ ${active}; }; userns_range_too_small(){ false; }
+       configure_docker_hosting(){ echo "remap=$1"; }
+       ${await shellFn("install-agent.sh", "apply_hosting_docker")}
+       apply_hosting_docker ${mode}`,
+    );
+  assert.match(await apply("warn", "abc\n"), /^WARN [^\n]+\nremap=no\n$/);
+  assert.equal(await apply("warn", "abc\n", true), "remap=keep\n");
+  assert.equal(await apply("warn", ""), "remap=yes\n");
+  assert.equal(await apply("stop", "abc\n"), "remap=yes\n");
+});
