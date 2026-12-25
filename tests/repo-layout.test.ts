@@ -70,6 +70,7 @@ test("the root holds only what has to live there", () => {
 // Route groups don't change a URL, so a new section goes into one of them.
 const APP_FLAT = [
   ".well-known",
+  "activate",
   "api",
   "moving",
   "oauth",

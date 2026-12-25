@@ -8,6 +8,7 @@
   "userNotFound": "User not found",
   "currentPasswordWrong": "Current password is incorrect",
   "passwordWrong": "That password is not correct",
+  "passwordMissing": "Choose a password first. Use the activation link you were sent, or ask for a new one.",
   "username": {
     "tooShort": "Username must be at least {min} characters",
     "tooLong": "Username must be at most {max} characters",

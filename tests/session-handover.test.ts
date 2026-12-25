@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const HANDOVERS = [
   "app/(auth)/login/page.tsx",
   "app/register/[token]/register-wizard.tsx",
+  "app/activate/[token]/activate-form.tsx",
   "components/auth/onboarding-wizard.tsx",
   "components/teams/welcome-create-team.tsx",
   "components/layout/user-menu.tsx",

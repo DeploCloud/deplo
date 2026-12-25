@@ -24,6 +24,7 @@ import {
   getRegistrationLinkInfo,
   getRegistrationLinkAssignments,
 } from "@/lib/data/members/registration-redeem";
+import { activate } from "@/lib/data/account-links/activation";
 import { normalizeUsername, USERNAME_MAX, USERNAME_MIN } from "@/lib/username";
 import { assertValidUsername } from "@/lib/auth/credential-rules";
 import {
@@ -405,6 +406,28 @@ builder.mutationFields((t) => ({
         parsed.data.password,
         activeTeamId,
       );
+      return { viewer: await getCurrentUser() };
+    },
+  }),
+  activateAccount: t.field({
+    type: AuthPayloadRef,
+    description:
+      "Choose the first password of an account through its single-use activation link. Signs in.",
+    args: {
+      token: t.arg.string({ required: true }),
+      password: t.arg.string({ required: true }),
+    },
+    resolve: async (_r, { token, password }) => {
+      const limited = await checkLimits([
+        { key: await clientKey("activate:ip"), limit: 10, windowMs: 60_000 },
+        {
+          key: `activate:token:${token.slice(0, 12)}`,
+          limit: 8,
+          windowMs: 60_000,
+        },
+      ]);
+      if (limited) throw userError("auth.tooManyAttempts.shortly");
+      await activate(token, password);
       return { viewer: await getCurrentUser() };
     },
   }),

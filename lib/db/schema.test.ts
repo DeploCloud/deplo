@@ -69,6 +69,7 @@ const CONTROL_PLANE = [
   "team_role_scope_apps",
   "invites",
   "invite_capabilities",
+  "account_links",
   "registration_links",
   "registration_link_teams",
   "registration_link_team_capabilities",

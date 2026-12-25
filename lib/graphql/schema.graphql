@@ -4640,6 +4640,11 @@ type Mutation {
   abandonMigration: Int
 
   """
+  Choose the first password of an account through its single-use activation link. Signs in.
+  """
+  activateAccount(password: String!, token: String!): AuthPayload
+
+  """
   Add a basic-auth user to an app. The login is required on every one of its domains within seconds - the routing is re-applied to the running container, no redeploy needed.
   """
   addBasicAuthUser(appId: ID!, password: String!, username: String!): BasicAuthUser

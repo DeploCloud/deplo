@@ -300,6 +300,7 @@ const PUBLIC_FIELDS = new Set([
   "M.logout",
   "M.completeSetup",
   "M.registerThroughLink",
+  "M.activateAccount",
   "M.verifyTwoFactorLogin",
   "M.passkeyChallenge",
   "M.verifyPasskeyLogin",

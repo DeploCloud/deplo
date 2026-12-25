@@ -34,6 +34,7 @@ test("leaves a path that belongs to no team", () => {
     "/login?next=%2Fapps",
     "/setup",
     "/register/tok_1",
+    "/activate/tok_1",
     "/welcome",
     "/takeover",
     "/moving/dmv_abc",
@@ -185,6 +186,8 @@ test("safeNext: sign-in returns only to known same-origin shapes", () => {
     "/new",
     "/invite/abc_1",
     "/oauth/consent?client_id=x",
+    "/acme",
+    "/acme/apps/new-thing",
   ])
     assert.equal(safeNext(ok), ok, ok);
   for (const bad of [
@@ -192,7 +195,10 @@ test("safeNext: sign-in returns only to known same-origin shapes", () => {
     "//evil.com/new",
     "https://evil.com/new",
     "/\\evil.com/new",
-    "/acme/apps/new-thing",
+    "/api/apps/web",
+    "/login",
+    "/acme/apps/web/logs",
+    "/acme/apps/../../evil",
     "/a/b/new",
     "/new#x",
   ])

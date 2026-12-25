@@ -125,7 +125,8 @@ export async function transferInstanceOwner(input: {
         )
         .limit(1)
     )[0];
-    if (!me?.password || !(await verifyPassword(input.password, me.password)))
+    if (!me?.password) throw userError("account.passwordMissing");
+    if (!(await verifyPassword(input.password, me.password)))
       throw userError("account.passwordWrong");
 
     const target = (

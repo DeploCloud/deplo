@@ -16,7 +16,12 @@
     "extensionDataDeleted": "Os dados da extensão {name} foram excluídos",
     "extensionUpdated": "Atualizou a extensão {name} da {from} para a {version}",
     "extensionSettingsChanged": "As configurações da extensão {name} foram alteradas",
-    "networkLogDays": "Logs de rede ajustados: conexões por {connections, plural, one {# dia} other {# dias}} e visitas por {access, plural, one {# dia} other {# dias}}"
+    "networkLogDays": "Logs de rede ajustados: conexões por {connections, plural, one {# dia} other {# dias}} e visitas por {access, plural, one {# dia} other {# dias}}",
+    "userCreated": "Conta criada para {name}",
+    "activationLink": "Link de ativação criado para {name}",
+    "activationEmail": "Link de ativação enviado por e-mail para {name}",
+    "pendingEmail": "E-mail de {name} alterado antes da ativação",
+    "loginLink": "Link de acesso criado para {name}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domínio movido} other {# domínios movidos}} para a porta {port}",

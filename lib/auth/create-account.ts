@@ -24,18 +24,21 @@ import {
 import { randomBytes } from "node:crypto";
 import { pickTeamSlug } from "../team-path";
 import { assertPasswordNotPwned } from "../pwned-password";
+import type { Locale } from "../i18n/locales";
 import { userError } from "../i18n/user-error";
 import { assertPasswordPolicy, assertValidUsername } from "./credential-rules";
 import { insertCredentialAccount } from "./password-credential";
 
-async function insertUserCore(
+export async function insertUserCore(
   tx: DbTx,
   input: {
     username: string;
     name: string;
     email: string;
-    password: string;
+    // null: no credential until an activation link sets one.
+    password: string | null;
     image?: string | null;
+    locale?: Locale | null;
   },
   opts: {
     isInstanceAdmin?: boolean;
@@ -82,10 +85,12 @@ async function insertUserCore(
     mustChangePassword: opts.mustChangePassword ?? false,
     avatarColor: user.avatarColor,
     image: input.image ?? randomFaceValue(),
+    locale: input.locale ?? null,
     createdAt: user.createdAt,
     updatedAt: now,
   });
-  await insertCredentialAccount(tx, user.id, input.password);
+  if (input.password !== null)
+    await insertCredentialAccount(tx, user.id, input.password);
   return user;
 }
 

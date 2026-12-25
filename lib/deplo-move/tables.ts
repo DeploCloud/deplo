@@ -33,6 +33,8 @@ const BA: MoveKey = "better-auth";
 
 export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   account: COPY,
+  // Hashes only: an activation link mailed before the move still opens on the new Deplo.
+  account_links: COPY,
   activities: COPY,
   activity_params: COPY,
   api_token_apps: COPY,

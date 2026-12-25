@@ -1,0 +1,7 @@
+{
+  "alreadyActive": "Diese Person hat bereits ein Passwort gewählt",
+  "emailLocked": "Die E-Mail-Adresse lässt sich nur ändern, bevor die Person ein Passwort wählt",
+  "linkInvalid": "Dieser Aktivierungslink funktioniert nicht mehr. Bitte um einen neuen.",
+  "notMember": "Diese Person ist kein Mitglied dieses Teams",
+  "staff": "Ein Anmeldelink kann kein Konto aus dem Team der Instanz öffnen"
+}

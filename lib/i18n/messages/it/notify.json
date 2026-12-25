@@ -234,6 +234,10 @@
     "test": {
       "subject": "Email di prova da {brand}",
       "body": "Questa è una prova da {brand}. Se la stai leggendo, le impostazioni email funzionano."
+    },
+    "activation": {
+      "subject": "Scegli la tua password per {brand}",
+      "body": "Ciao {name},\n\nIl tuo account su {brand} è pronto. Apri questo link per scegliere una password e accedere:\n\n{url}\n\nIl link dura 7 giorni e funziona una sola volta. Se smette di funzionare, chiedine uno nuovo."
     }
   },
   "extensions": {

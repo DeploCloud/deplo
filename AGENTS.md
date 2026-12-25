@@ -158,7 +158,8 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   funnel. `app/(auth)/` - login. `app/(legacy)/<section>/[[...rest]]` - one stub per pre-team
   address, redirected into the team that owns the resource (`lib/legacy-redirect.ts`).
   `app/(scripts)/` - the install and uninstall scripts the panel serves. Flat, a fixed list:
-  `api/`, `.well-known/`, `/setup`, `/register/*`, `/oauth/*`, `/welcome`, `/takeover`, `/moving`.
+  `api/`, `.well-known/`, `/setup`, `/register/*`, `/activate/*`, `/oauth/*`, `/welcome`,
+  `/takeover`, `/moving`.
 - `app/api/graphql/route.ts`: the single API endpoint. Other `app/api/*/route.ts` are the REST exceptions (below).
 - **`lib/<domain>/`**: every new module goes in the domain folder it belongs to (or a new one
   named for the domain). The loose `lib/*.ts` files predate the rule and are a ratchet
@@ -295,6 +296,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   - **A signature or a URL token, never a cookie**: `github/webhook` (HMAC over the body),
     `git/webhook/[token]` (the URL token names the provider - sniffing headers would let the
     caller pick the verification rule), `agent/bootstrap` (one-shot enrollment token),
+    `login-link/[token]` (single use, 2 minutes: opens a customer's session, never one of staff),
     `extensions/[id]/hooks/[hook]/[secret]` (an extension's incoming webhook: the address carries
     the secret, derived from `DEPLO_SECRET` in `lib/extensions/webhooks.ts`),
     `takeover` (Bearer `DEPLO_HOST_BOOTSTRAP_TOKEN`, dialed by the host's takeover unit),

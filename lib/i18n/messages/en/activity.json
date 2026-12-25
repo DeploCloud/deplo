@@ -16,7 +16,12 @@
     "extensionDataDeleted": "Deleted the data of the {name} extension",
     "extensionUpdated": "Updated the {name} extension from {from} to {version}",
     "extensionSettingsChanged": "Changed the settings of the {name} extension",
-    "networkLogDays": "Set network logs to keep connections for {connections, plural, one {# day} other {# days}} and visits for {access, plural, one {# day} other {# days}}"
+    "networkLogDays": "Set network logs to keep connections for {connections, plural, one {# day} other {# days}} and visits for {access, plural, one {# day} other {# days}}",
+    "userCreated": "Created an account for {name}",
+    "activationLink": "Created an activation link for {name}",
+    "activationEmail": "Emailed an activation link to {name}",
+    "pendingEmail": "Changed the email of {name} before activation",
+    "loginLink": "Created a sign-in link for {name}"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",

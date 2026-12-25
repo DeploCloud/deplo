@@ -60,14 +60,32 @@ const VERIFY_2FA = /* GraphQL */ `
   }
 `;
 
+// What a login link that did not open a session sends here: a step still owed, or why it was refused.
+const LINK_STEPS = { code: "code", passkey: "passkey" } as const;
+const LINK_ERRORS = {
+  expired: "link.expired",
+  suspended: "link.suspended",
+  busy: "link.busy",
+} as const;
+
+const pick = <T extends object>(map: T, key: string | null) =>
+  key && Object.hasOwn(map, key) ? map[key as keyof T] : null;
+
 export default function LoginPage() {
   const t = useTranslations("auth.login");
   const tc = useTranslations("common");
   const tp = useTranslations("security.passkeyError");
-  const next = useSearchParams().get("next");
-  const [error, setError] = useState<string | null>(null);
+  const params = useSearchParams();
+  const next = params.get("next");
+  const link = params.get("link");
+  const [error, setError] = useState<string | null>(() => {
+    const refused = pick(LINK_ERRORS, link);
+    return refused && t(refused);
+  });
   const [pending, startTransition] = useTransition();
-  const { step, leaving, go } = useStepSwap<"password" | "code">("password");
+  const { step, leaving, go } = useStepSwap<"password" | "code" | "passkey">(
+    pick(LINK_STEPS, link) ?? "password",
+  );
   const [useRecovery, setUseRecovery] = useState(false);
   const [code, setCode] = useState("");
 
@@ -143,6 +161,13 @@ export default function LoginPage() {
 
   function switchCodeKind() {
     setUseRecovery((v) => !v);
+    setCode("");
+    setError(null);
+  }
+
+  function backToPassword() {
+    go("password", "back");
+    setUseRecovery(false);
     setCode("");
     setError(null);
   }
@@ -239,17 +264,38 @@ export default function LoginPage() {
               <button
                 type="button"
                 className="text-muted-foreground hover:text-foreground"
-                onClick={() => {
-                  go("password", "back");
-                  setUseRecovery(false);
-                  setCode("");
-                  setError(null);
-                }}
+                onClick={backToPassword}
               >
                 {tc("back")}
               </button>
             </div>
           </form>
+        </Stagger>
+      ) : step === "passkey" ? (
+        <Stagger>
+          {title(t("passkeyStep.title"), t("passkeyStep.hint"))}
+          {banner}
+          <Button
+            className="w-full"
+            onClick={signInWithPasskey}
+            disabled={pending}
+          >
+            {pending ? (
+              <Spinner className="size-4" />
+            ) : (
+              <Fingerprint className="size-4" />
+            )}
+            {t("passkey")}
+          </Button>
+          <div className="mt-4 flex justify-end text-sm">
+            <button
+              type="button"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={backToPassword}
+            >
+              {tc("back")}
+            </button>
+          </div>
         </Stagger>
       ) : (
         <Stagger>

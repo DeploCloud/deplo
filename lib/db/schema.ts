@@ -14,6 +14,7 @@ export {
 } from "./schema/auth";
 export { schedulerLease } from "./schema/scheduler";
 export * from "./schema/control-plane/access-control";
+export * from "./schema/control-plane/account-links";
 export * from "./schema/control-plane/activity";
 export * from "./schema/control-plane/api-tokens";
 export * from "./schema/control-plane/apps";
@@ -56,6 +57,7 @@ import {
 } from "./schema/auth";
 import { schedulerLease } from "./schema/scheduler";
 import * as cpAccessControl from "./schema/control-plane/access-control";
+import * as cpAccountLinks from "./schema/control-plane/account-links";
 import * as cpActivity from "./schema/control-plane/activity";
 import * as cpApiTokens from "./schema/control-plane/api-tokens";
 import * as cpApps from "./schema/control-plane/apps";
@@ -98,6 +100,7 @@ export const schema = {
   oauthClientAssertion,
   schedulerLease,
   ...cpAccessControl,
+  ...cpAccountLinks,
   ...cpActivity,
   ...cpApiTokens,
   ...cpApps,

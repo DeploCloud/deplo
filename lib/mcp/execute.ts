@@ -75,6 +75,7 @@ const IRREGULAR = [
   "finishDeploMoveWithoutSource",
   "skipDeploMoveWorkload",
   "startPasskeyRegistration",
+  "activateAccount",
   "passkeyChallenge",
   "login",
   "verifyPasskeyLogin",

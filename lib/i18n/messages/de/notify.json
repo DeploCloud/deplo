@@ -234,6 +234,10 @@
     "test": {
       "subject": "Test-E-Mail von {brand}",
       "body": "Das ist ein Test von {brand}. Wenn du ihn liest, funktionieren die E-Mail-Einstellungen."
+    },
+    "activation": {
+      "subject": "Wähle dein Passwort für {brand}",
+      "body": "Hallo {name},\n\ndein Konto bei {brand} ist bereit. Öffne diesen Link, um ein Passwort zu wählen und dich anzumelden:\n\n{url}\n\nDer Link gilt 7 Tage und nur einmal. Wenn er nicht mehr funktioniert, bitte um einen neuen."
     }
   },
   "extensions": {

@@ -12,6 +12,7 @@ export class TeamUnavailableError extends Error {
 }
 
 const FLAT_SEGMENTS = [
+  "activate",
   "api",
   "engines",
   "install",
@@ -123,10 +124,14 @@ export function isNewAppPath(path: string): boolean {
   return NEW_APP_PATH.test(path);
 }
 
+// Where a login link was going before its person owed a sign-in step: a team, or one of its Apps.
+const LINK_TARGET = /^\/[a-z0-9-]+(?:\/apps\/[a-z0-9-]+)?$/;
+
 export function safeNext(raw: string | null | undefined): string {
   if (!raw) return "/";
   if (/^\/invite\/[A-Za-z0-9_-]+$/.test(raw)) return raw;
   if (/^\/oauth\/consent\?/.test(raw)) return raw;
   if (isNewAppPath(raw)) return raw;
+  if (LINK_TARGET.test(raw) && teamSlugFromPath(raw)) return raw;
   return "/";
 }

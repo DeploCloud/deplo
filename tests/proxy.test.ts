@@ -111,6 +111,12 @@ test("a Deplo move's progress page opens without a session", () => {
   assert.equal(res.headers.get("location"), null);
 });
 
+test("an activation link opens without a session", () => {
+  process.env.DEPLO_PUBLIC_URL = PANEL;
+  const res = proxy(new NextRequest(new Request(`${PANEL}/activate/tok_1`)));
+  assert.equal(res.headers.get("location"), null);
+});
+
 test("the installed app's files skip the sign-in redirect, and nothing else does", () => {
   const guarded = new RegExp(`^${config.matcher[0].source}$`);
   for (const file of [

@@ -3,6 +3,7 @@ import client from "./client";
 import clientErrors from "./client-errors.json";
 import errors from "./errors.json";
 import errorsAccess from "./errors/access.json";
+import errorsAccountLinks from "./errors/account-links.json";
 import errorsAccount from "./errors/account.json";
 import errorsApi from "./errors/api.json";
 import errorsApps from "./errors/apps.json";
@@ -38,6 +39,7 @@ const messages = {
     ...errors,
     access: errorsAccess,
     account: errorsAccount,
+    accountLinks: errorsAccountLinks,
     api: errorsApi,
     apps: errorsApps,
     auth: errorsAuth,
