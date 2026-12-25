@@ -105,6 +105,10 @@ jobs:
             platform: linux/arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    # Holds EXTENSION_SIGNING_KEY, for v* tags alone; not a deployment, so none is recorded.
+    environment:
+      name: release
+      deployment: false
     permissions:
       contents: read
       packages: write
@@ -130,6 +134,8 @@ jobs:
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          EXTENSION_SIGNING_KEY: ${{ secrets.EXTENSION_SIGNING_KEY }}
         with:
           context: .
           platforms: ${{ matrix.platform }}
@@ -137,6 +143,8 @@ jobs:
           build-args: |
             DEPLO_COMMIT=${{ github.sha }}
             DEPLO_TYPES_CHECKED=1
+          # From the environment: `secrets` splits a PEM at its line breaks. No key, no hosting extension.
+          secret-envs: extension_signing_key=EXTENSION_SIGNING_KEY
           outputs: type=image,name=${{ steps.image.outputs.IMAGE }},push-by-digest=true,name-canonical=true,push=true
 
       - name: Export the digest

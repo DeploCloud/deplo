@@ -63,6 +63,9 @@ RUN node scripts/third-party-notices.mjs && \
 RUN node scripts/build-recover.mjs
 # The Extension Host's child, forked by the panel: bundled, with its QuickJS beside it.
 RUN node scripts/build-extension-host.mjs
+# The hosting extension, signed with a key only this step can read; without one dist/extensions stays empty.
+ARG REQUIRE_HOSTING_PACKAGE=
+RUN --mount=type=secret,id=extension_signing_key node scripts/build-hosting-package.mjs
 
 # Developer mode builds the server agent of the same branch on the panel's host; a release ships no Go.
 FROM golang:1.27-alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d9679589c7ed4d AS go-dev1
@@ -112,6 +115,7 @@ COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/dist/recover.js ./recover.js
 COPY --from=builder /app/dist/extension-host.mjs /app/dist/quickjs.wasm /app/dist/crypto.so /app/dist/encoding.so ./
+COPY --from=builder /app/dist/extensions ./extensions
 # What `deplo recover` on the host runs, and the name its own usage text prints.
 ENV DEPLO_RECOVER_CMD="deplo recover"
 
