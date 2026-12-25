@@ -504,3 +504,19 @@ test("every merged tool is covered by the coercion table above", () => {
   for (const name of merged)
     assert.ok(names.has(name), `${name} branches but has no coercion case`);
 });
+
+test("a tool that can take a team's last App says the team may go, and carries the go-ahead", () => {
+  for (const name of [
+    "delete_app",
+    "transfer_app",
+    "delete_folder",
+    "delete_project",
+  ]) {
+    const t = MCP_TOOLS.find((x) => x.name === name)!;
+    assert.match(t.description, /last app.*deleteEmptyTeam/i, name);
+    const args = { appId: "a", id: "i", teamId: "t", deleteEmptyTeam: true };
+    const sent = t.variables?.(args as never) ?? args;
+    assert.equal(sent.deleteEmptyTeam, true, name);
+    assert.match(t.query, /deleteEmptyTeam: \$deleteEmptyTeam/, name);
+  }
+});

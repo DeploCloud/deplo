@@ -4907,12 +4907,24 @@ type Mutation {
   """
   Delete the app. Returns as soon as the deletion is RECORDED - from that moment the app is refused by every gate and gone from the product, and the stack teardown finishes on the host behind the response. Its stored backups are deleted first; if one cannot be, nothing is deleted.
   """
-  deleteApp(id: ID!): Boolean
+  deleteApp(
+    """
+    Some teams are deleted with their last App, databases and backups included. Taking that App out is refused, and nothing is touched, unless this is true.
+    """
+    deleteEmptyTeam: Boolean
+    id: ID!
+  ): Boolean
 
   """
   Bulk-delete several apps. Returns how many were recorded as deleted; the bounded-concurrency teardown runs behind the response.
   """
-  deleteApps(ids: [ID!]!): Int
+  deleteApps(
+    """
+    Some teams are deleted with their last App, databases and backups included. Taking that App out is refused, and nothing is touched, unless this is true.
+    """
+    deleteEmptyTeam: Boolean
+    ids: [ID!]!
+  ): Int
 
   """
   Delete ALL of a live target's backup artifacts (across every destination it ran to) plus their run records; needs delete_backups. deleteApp and deleteDatabase already take a target's backups with it. Returns the number removed. Throws if any destination's sweep failed.
@@ -4956,7 +4968,15 @@ type Mutation {
   """
   Delete a folder; its apps fall back to the top level, or are stopped and deleted with it when deleteApps is true (which needs delete_apps on every one of them).
   """
-  deleteFolder(deleteApps: Boolean, id: ID!): Boolean
+  deleteFolder(
+    deleteApps: Boolean
+
+    """
+    Some teams are deleted with their last App, databases and backups included. Taking that App out is refused, and nothing is touched, unless this is true.
+    """
+    deleteEmptyTeam: Boolean
+    id: ID!
+  ): Boolean
 
   """Remove a channel. Its subscribed alerts go with it."""
   deleteNotificationChannel(id: ID!): Boolean
@@ -4972,7 +4992,15 @@ type Mutation {
   """
   Delete a Project container; its folders and apps fall back to the team top level, or every app inside is stopped and deleted with it when deleteApps is true (which needs delete_apps on every one of them).
   """
-  deleteProject(deleteApps: Boolean, id: ID!): Boolean
+  deleteProject(
+    deleteApps: Boolean
+
+    """
+    Some teams are deleted with their last App, databases and backups included. Taking that App out is refused, and nothing is touched, unless this is true.
+    """
+    deleteEmptyTeam: Boolean
+    id: ID!
+  ): Boolean
 
   """Delete a registry credential. Returns true."""
   deleteRegistry(id: ID!): Boolean
@@ -6066,6 +6094,11 @@ type Mutation {
     Databases to hand over with it, from appTransferInfo. Each needs move_databases in both teams; all of it moves, or nothing does.
     """
     databaseIds: [ID!]
+
+    """
+    Some teams are deleted with their last App, databases and backups included. Taking that App out is refused, and nothing is touched, unless this is true.
+    """
+    deleteEmptyTeam: Boolean
     id: ID!
     teamId: ID!
   ): Boolean
@@ -6912,6 +6945,11 @@ type Query {
   What permanently deleting this account would remove. Read-only - nothing is deleted.
   """
   deleteUserImpact(userId: ID!): DeleteUserImpact
+
+  """
+  Whether deleting all of these, with every App inside the folders and projects, takes the active team down with its last App. If so, the delete needs deleteEmptyTeam.
+  """
+  deletingEmptiesTeam(appIds: [ID!], folderIds: [ID!], projectIds: [ID!]): Boolean
 
   """
   Deplo's published releases with their notes, newest first; canaries only while `updateInfo.canary` is on (or the one running). Cached for an hour and refreshed by checkForUpdates.

@@ -2,7 +2,7 @@ import { test, describe, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { graphql } from "graphql";
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
@@ -59,7 +59,7 @@ import { invalidateFrozen } from "../deplo-move/freeze";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import { getAppBySlug, listApps } from "../apps/listing";
 import { createApp } from "../apps/create";
-import { deleteApp } from "../apps/delete";
+import { deleteApp, deleteApps } from "../apps/delete";
 import { startApp } from "../apps/lifecycle";
 import { stopDeploymentRun } from "../deployments/cancel-and-delete";
 import { listDeployments } from "../deployments/deployment-queries";
@@ -96,6 +96,9 @@ import {
 } from "./app-suspension";
 import { appTransferInfo, transferAppToTeam } from "../app-transfer";
 import { deleteTeamIfEmpty, setTeamDeleteWhenEmpty } from "./empty-team";
+import { deletingEmptiesTeam } from "../apps/bulk";
+import { createFolder, deleteFolder } from "../folders";
+import { createProject, deleteProject } from "../projects/lifecycle";
 import { listInstanceTeamApps, listInstanceTeams } from "./list";
 import { __resetSuspendedPageForTest } from "./suspended-page";
 import { retryPendingStops, runLifecycleSweep } from "./sweep";
@@ -880,6 +883,29 @@ describe("closing one App (DEP-279)", () => {
 });
 
 describe("a team made for its Apps alone (DEP-279)", () => {
+  const alsoBOwnsA = async () => {
+    await db
+      .update(memberships)
+      .set({ role: "owner" })
+      .where(eq(memberships.id, "mem_also_b_in_a"));
+    await db.insert(membershipCapabilities).values(
+      capabilitiesForRole("owner").map((capability) => ({
+        membershipId: "mem_also_b_in_a",
+        capability,
+      })),
+    );
+  };
+  const asked = { deleteEmptyTeam: true };
+  const untouched = async () => {
+    assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
+    assert.deepEqual(deleted, [], "no backup went");
+    assert.equal(
+      await db.$count(appsTable, isNotNull(appsTable.deletingAt)),
+      0,
+      "no App is on its way out",
+    );
+  };
+
   const closeBoth = async () => {
     await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
     await staff(() => closeApp("prj_web"));
@@ -1012,16 +1038,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   });
 
   test("goes when its last App is transferred out, like a delete", async () => {
-    await db
-      .update(memberships)
-      .set({ role: "owner" })
-      .where(eq(memberships.id, "mem_also_b_in_a"));
-    await db.insert(membershipCapabilities).values(
-      capabilitiesForRole("owner").map((capability) => ({
-        membershipId: "mem_also_b_in_a",
-        capability,
-      })),
-    );
+    await alsoBOwnsA();
     await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
     asHosting();
     const move = (id: string) =>
@@ -1034,7 +1051,12 @@ describe("a team made for its Apps alone (DEP-279)", () => {
     assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
 
     assert.equal(await deletes("prj_web"), true);
-    await move("prj_web");
+    await assert.rejects(
+      move("prj_web"),
+      refusal("teams.delete.lastAppHosting"),
+    );
+    await untouched();
+    await as(ALSO_B, () => transferAppToTeam("prj_web", TEAM_B, [], asked));
     assert.deepEqual(await teamIds(), [TEAM_B]);
     assert.deepEqual((await appIds()).sort(), ["prj_other", "prj_web"]);
     assert.deepEqual(await people(), [ALSO_B, STAFF].sort());
@@ -1042,28 +1064,91 @@ describe("a team made for its Apps alone (DEP-279)", () => {
 
   test("a team not marked stays when its last App is transferred out", async () => {
     await db.delete(appsTable).where(eq(appsTable.id, "prj_other"));
-    await db
-      .update(memberships)
-      .set({ role: "owner" })
-      .where(eq(memberships.id, "mem_also_b_in_a"));
-    await db.insert(membershipCapabilities).values(
-      capabilitiesForRole("owner").map((capability) => ({
-        membershipId: "mem_also_b_in_a",
-        capability,
-      })),
-    );
+    await alsoBOwnsA();
     await as(ALSO_B, () => transferAppToTeam("prj_web", TEAM_B));
     assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
   });
 
-  test("goes with its last App however it is deleted", async () => {
+  test("two people taking the last two Apps out at once: the second is told, and the team stays", async () => {
+    await alsoBOwnsA();
+    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    const outcomes = await Promise.allSettled([
+      as(ALSO_B, () => transferAppToTeam("prj_other", TEAM_B)),
+      as(USER_1, () => deleteApp("prj_web")),
+    ]);
+    const refused = outcomes.filter((o) => o.status === "rejected");
+    assert.equal(refused.length, 1);
+    assert.equal(refused[0].reason.key, "teams.delete.lastApp");
+    assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
+  });
+
+  test("goes with its last App however it is deleted, once the person said so", async () => {
     await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
     asHosting();
-    await as(USER_1, () => deleteApp("prj_web"));
+    await as(USER_1, () => deleteApp("prj_other", asked));
     assert.equal((await db.select().from(teamsTable)).length, 2);
-    await as(USER_1, () => deleteApp("prj_other"));
+    await assert.rejects(
+      as(USER_1, () => deleteApp("prj_web")),
+      refusal("teams.delete.lastAppHosting"),
+    );
+    await untouched();
+    await as(USER_1, () => deleteApp("prj_web", asked));
     assert.deepEqual(await teamIds(), [TEAM_B]);
     assert.deepEqual(await people(), [ALSO_B, STAFF].sort());
+  });
+
+  test("a bulk, folder or project delete of every App asks the same", async () => {
+    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    const both = ["prj_web", "prj_other"];
+    const goes = (scope: Parameters<typeof deletingEmptiesTeam>[0]) =>
+      as(USER_1, () => deletingEmptiesTeam(scope));
+    assert.equal(await goes({ appIds: ["prj_web"] }), false);
+    assert.equal(await goes({ appIds: both }), true);
+    await assert.rejects(
+      as(USER_1, () => deleteApps(both)),
+      refusal("teams.delete.lastApp"),
+    );
+    await untouched();
+
+    const folder = await as(USER_1, () => createFolder("All"));
+    await db.update(appsTable).set({ folderId: folder.id });
+    assert.equal(await goes({ folderIds: [folder.id] }), true);
+    await assert.rejects(
+      as(USER_1, () => deleteFolder(folder.id, { deleteApps: true })),
+      refusal("teams.delete.lastApp"),
+    );
+    await untouched();
+
+    const project = await as(USER_1, () => createProject("All"));
+    await db
+      .update(appsTable)
+      .set({ folderId: null, projectId: project.id })
+      .where(eq(appsTable.id, "prj_web"));
+    assert.equal(await goes({ projectIds: [project.id] }), false);
+    assert.equal(
+      await goes({ projectIds: [project.id], folderIds: [folder.id] }),
+      true,
+    );
+    await db.update(appsTable).set({ folderId: null, projectId: project.id });
+    await assert.rejects(
+      as(USER_1, () => deleteProject(project.id, { deleteApps: true })),
+      refusal("teams.delete.lastApp"),
+    );
+    await untouched();
+
+    await as(USER_1, () => deleteApps(both, asked));
+    assert.deepEqual(await teamIds(), [TEAM_B]);
+  });
+
+  test("a team not marked is asked nothing", async () => {
+    assert.equal(
+      await as(USER_1, () =>
+        deletingEmptiesTeam({ appIds: ["prj_web", "prj_other"] }),
+      ),
+      false,
+    );
+    await as(USER_1, () => deleteApps(["prj_web", "prj_other"]));
+    assert.deepEqual(await teamIds(), [TEAM_A, TEAM_B].sort());
   });
 });
 

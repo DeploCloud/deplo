@@ -29,7 +29,11 @@ import { errMsg } from "./lifecycle";
 import type { App } from "../../types/app";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
 import { userError } from "../../i18n/user-error";
-import { deleteTeamIfEmpty } from "../team-lifecycle/empty-team";
+import {
+  deleteTeamIfEmpty,
+  takingAppsOut,
+  type LeavingOptions,
+} from "../team-lifecycle/empty-team";
 import { announceLeftoverBackups } from "../team-delete";
 
 // The point of no return: from here every gate refuses the app, and nothing ever clears the stamp.
@@ -44,15 +48,18 @@ async function markAppsDeleting(ids: string[]): Promise<void> {
 
 async function beginAppDelete(
   id: string,
+  opts: LeavingOptions,
 ): Promise<{ project: App; actor: string }> {
   const { membership } = await requireAppCapability(id, "delete_apps");
   const by = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
-  // Before the point of no return: a backup that cannot be deleted keeps the app.
-  await deleteBackupsWithTarget({ kind: "app", targetId: id });
-  await markAppsDeleting([id]);
+  await takingAppsOut(project.teamId, [id], opts, async () => {
+    // Before the point of no return: a backup that cannot be deleted keeps the app.
+    await deleteBackupsWithTarget({ kind: "app", targetId: id });
+    await markAppsDeleting([id]);
+  });
   return { project, actor: by };
 }
 
@@ -194,13 +201,19 @@ export async function destroyApp(project: App, actor: string): Promise<void> {
   await deleteTeamIfEmpty(project.teamId);
 }
 
-export async function deleteApp(id: string): Promise<void> {
-  const { project, actor } = await beginAppDelete(id);
+export async function deleteApp(
+  id: string,
+  opts: LeavingOptions = {},
+): Promise<void> {
+  const { project, actor } = await beginAppDelete(id, opts);
   await destroyApp(project, actor);
 }
 
-export async function startAppDelete(id: string): Promise<void> {
-  const { project, actor } = await beginAppDelete(id);
+export async function startAppDelete(
+  id: string,
+  opts: LeavingOptions = {},
+): Promise<void> {
+  const { project, actor } = await beginAppDelete(id, opts);
   void destroyApp(project, actor).catch((e) =>
     console.error(
       `[deplo] delete of ${project.name} did not finish:`,
@@ -209,15 +222,21 @@ export async function startAppDelete(id: string): Promise<void> {
   );
 }
 
-export async function deleteApps(ids: string[]): Promise<number> {
-  const { apps, actor } = await beginAppsDelete(ids);
+export async function deleteApps(
+  ids: string[],
+  opts: LeavingOptions = {},
+): Promise<number> {
+  const { apps, actor } = await beginAppsDelete(ids, opts);
   if (apps.length === 0) return 0;
   await destroyApps(apps, actor);
   return apps.length;
 }
 
-export async function startAppsDelete(ids: string[]): Promise<number> {
-  const { apps, actor } = await beginAppsDelete(ids);
+export async function startAppsDelete(
+  ids: string[],
+  opts: LeavingOptions = {},
+): Promise<number> {
+  const { apps, actor } = await beginAppsDelete(ids, opts);
   if (apps.length === 0) return 0;
   void destroyApps(apps, actor).catch((e) =>
     console.error("[deplo] bulk delete did not finish:", errMsg(e)),
@@ -227,6 +246,7 @@ export async function startAppsDelete(ids: string[]): Promise<number> {
 
 async function beginAppsDelete(
   ids: string[],
+  opts: LeavingOptions,
 ): Promise<{ apps: App[]; actor: string }> {
   const { membership } = await requireMembership();
   const by = await actorName();
@@ -240,7 +260,10 @@ async function beginAppsDelete(
     // Gate EACH app on its own node (ADR-0016): a bulk delete is not a way around per-folder access.
     await requireAppCapability(p.id, "delete_apps");
   }
-  await markAppsDeleting(apps.map((p) => p.id));
+  const leaving = apps.map((p) => p.id);
+  await takingAppsOut(membership.teamId, leaving, opts, () =>
+    markAppsDeleting(leaving),
+  );
   return { apps, actor: by };
 }
 

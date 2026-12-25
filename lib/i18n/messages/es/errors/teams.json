@@ -29,7 +29,9 @@
     "notActive": "El equipo que quieres eliminar ya no es el equipo activo - recarga e inténtalo de nuevo",
     "forbidden": "No tienes permiso para eliminar este equipo - solo pueden hacerlo su propietario principal, con permiso para eliminar el equipo, o un administrador de la instancia",
     "onlyTeam": "No puedes eliminar tu único equipo - crea otro equipo primero",
-    "onlyTeamHosting": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre."
+    "onlyTeamHosting": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre.",
+    "lastApp": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad. Deja una App en el equipo o confirma que el equipo se puede eliminar.",
+    "lastAppHosting": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo perderían su cuenta. Deja una App en el equipo o confirma que el equipo se puede eliminar."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Esa App ya está en este equipo} other {Esa base de datos ya está en este equipo}}",

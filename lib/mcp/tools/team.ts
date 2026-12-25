@@ -262,7 +262,7 @@ export const TEAM_ADMIN: McpToolDef[] = [
     name: "transfer_app",
     title: "Move an app to another team",
     description:
-      "Transfer an app, with its data, to another team you belong to. Needs move_apps and manage_env here, and move_apps there. A database it uses stays behind unless it is in databaseIds.",
+      "Transfer an app and its data to another team you belong to. Needs move_apps and manage_env here, move_apps there. Its databases stay unless in databaseIds. A team deleted with its last app also needs deleteEmptyTeam.",
     group: "Team",
     requires: "move_apps",
     input: z.object({
@@ -274,13 +274,25 @@ export const TEAM_ADMIN: McpToolDef[] = [
         .describe(
           "Databases to transfer with it. Needs move_databases in both teams.",
         ),
+      deleteEmptyTeam: z
+        .boolean()
+        .optional()
+        .describe(
+          "Also delete the team, databases and backups included, when this takes out its last app. Ask the person first.",
+        ),
     }),
     query: /* GraphQL */ `
-      mutation McpTransferApp($appId: ID!, $teamId: ID!, $databaseIds: [ID!]) {
+      mutation McpTransferApp(
+        $appId: ID!
+        $teamId: ID!
+        $databaseIds: [ID!]
+        $deleteEmptyTeam: Boolean
+      ) {
         transferAppToTeam(
           id: $appId
           teamId: $teamId
           databaseIds: $databaseIds
+          deleteEmptyTeam: $deleteEmptyTeam
         )
       }
     `,

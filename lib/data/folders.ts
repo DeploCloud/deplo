@@ -374,7 +374,7 @@ export async function moveFolder(
 
 export async function deleteFolder(
   id: string,
-  opts: { deleteApps?: boolean } = {},
+  opts: { deleteApps?: boolean; deleteEmptyTeam?: boolean } = {},
 ): Promise<void> {
   const { teamId, userName } = await requireFolderCapability(
     id,
@@ -383,7 +383,7 @@ export async function deleteFolder(
   // Before the folder row goes, while its apps still resolve THROUGH it (ADR-0016).
   if (opts.deleteApps) {
     const { deleteAppsIn } = await import("./apps/bulk");
-    await deleteAppsIn({ folderId: id });
+    await deleteAppsIn({ folderId: id }, opts);
   }
   const name = await getDb().transaction(async (tx) => {
     const rows = await tx

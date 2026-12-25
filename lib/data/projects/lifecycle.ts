@@ -157,7 +157,7 @@ export async function setProjectColor(
 
 export async function deleteProject(
   id: string,
-  opts: { deleteApps?: boolean } = {},
+  opts: { deleteApps?: boolean; deleteEmptyTeam?: boolean } = {},
 ): Promise<void> {
   const { teamId } = await requireCapability("delete_projects");
   await requireReachableProject(id, teamId);
@@ -165,7 +165,7 @@ export async function deleteProject(
   const userName = await actorName();
   if (opts.deleteApps) {
     const { deleteAppsIn } = await import("../apps/bulk");
-    await deleteAppsIn({ projectId: id });
+    await deleteAppsIn({ projectId: id }, opts);
   }
   const moved = await getDb()
     .select({ id: appsTable.id })

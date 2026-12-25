@@ -13,6 +13,7 @@ import {
   composeNameClashes,
   type ComposeNameClash,
 } from "@/lib/data/apps/create";
+import { deletingEmptiesTeam } from "@/lib/data/apps/bulk";
 import { listApps, getAppBySlug } from "@/lib/data/apps/listing";
 import { previewRepoFramework } from "@/lib/data/apps/settings";
 import {
@@ -272,6 +273,25 @@ builder.queryFields((t) => ({
       "the viewer's other teams could take it.",
     args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => appTransferInfo(appId),
+  }),
+  deletingEmptiesTeam: t.field({
+    type: "Boolean",
+    authScopes: { capability: "delete_apps" },
+    description:
+      "Whether deleting all of these, with every App inside the folders and " +
+      "projects, takes the active team down with its last App. If so, the " +
+      "delete needs deleteEmptyTeam.",
+    args: {
+      appIds: t.arg.idList({ required: false }),
+      folderIds: t.arg.idList({ required: false }),
+      projectIds: t.arg.idList({ required: false }),
+    },
+    resolve: (_r, { appIds, folderIds, projectIds }) =>
+      deletingEmptiesTeam({
+        appIds: appIds?.map(String),
+        folderIds: folderIds?.map(String),
+        projectIds: projectIds?.map(String),
+      }),
   }),
   apps: t.field({
     type: [AppRef],

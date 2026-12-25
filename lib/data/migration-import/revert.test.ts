@@ -17,6 +17,8 @@ import { revertMigration, stopMigration } from "./revert";
 import { beginMigration } from "./run-lifecycle";
 import { getMigrationRun } from "./run-queries";
 import { createProject } from "../projects/lifecycle";
+import { markTeamDeleteWhenEmpty } from "../team-lifecycle/empty-team";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { saveSharedVar } from "../shared-vars/authoring";
 import {
   URL_BASE,
@@ -61,6 +63,24 @@ test("a revert removes what the run created", async () => {
 
   const rows = await db.select().from(runsTable).where(eq(runsTable.id, runId));
   assert.equal(rows[0].status, "reverted");
+});
+
+test("a revert that would take the whole team with it touches nothing", async () => {
+  const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(runId, "dok-prj-blink");
+  await settleProvisioning(db);
+  await markTeamDeleteWhenEmpty(TEAM_A, true);
+  const count = async () => [
+    (await db.select().from(appsTable)).length,
+    (await db.select().from(databasesTable)).length,
+    (await db.select().from(projectsTable)).length,
+  ];
+  const before = await count();
+  await assert.rejects(
+    asOwner(() => revertMigration(runId)),
+    (e) => (e as { key?: string }).key === "teams.delete.lastApp",
+  );
+  assert.deepEqual(await count(), before);
 });
 
 test("what a revert could not remove is written into the run's log", async () => {

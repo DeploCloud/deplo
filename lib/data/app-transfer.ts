@@ -63,7 +63,9 @@ import {
 import { withKeyedLocks } from "./keyed-mutex";
 import {
   deleteTeamIfEmpty,
+  takingAppsOut,
   teamGoesWithout,
+  type LeavingOptions,
 } from "./team-lifecycle/empty-team";
 import {
   requireTransferDestination,
@@ -248,7 +250,7 @@ export const appTransferInfo = cache(
       peopleLosingAccess: people.size,
       tokensLosingAccess: Number(tokens[0]?.n ?? 0),
       running: app.status === "active",
-      deletesTeam: await teamGoesWithout(teamId, appId),
+      deletesTeam: await teamGoesWithout(teamId, [appId]),
       targets: candidates.map((c) => ({
         id: c.id,
         name: c.name,
@@ -339,6 +341,20 @@ export async function transferAppToTeam(
   appId: string,
   destTeamId: string,
   databaseIds: string[] = [],
+  opts: LeavingOptions = {},
+): Promise<void> {
+  const { teamId } = await requirePersonMembership();
+  await requireAppCapability(appId, "move_apps");
+  await takingAppsOut(teamId, [appId], opts, () =>
+    moveToTeam(appId, destTeamId, databaseIds),
+  );
+  await deleteTeamIfEmpty(teamId);
+}
+
+async function moveToTeam(
+  appId: string,
+  destTeamId: string,
+  databaseIds: string[],
 ): Promise<void> {
   const { userId, teamId } = await requirePersonMembership();
   await requireAppCapability(appId, "move_apps");
@@ -530,5 +546,4 @@ export async function transferAppToTeam(
     appId,
     destTeamId,
   );
-  await deleteTeamIfEmpty(teamId);
 }

@@ -14,6 +14,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { recordActivity } from "../activity";
 import { runAsMigration } from "../migration-guard";
 import { publishMigrationChanged } from "../../graphql/pubsub";
+import { assertTeamStays } from "../team-lifecycle/empty-team";
 import { assertImportGate } from "./gates";
 import { appendRunItem, refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
@@ -121,6 +122,8 @@ async function runRevertMigration(
   };
 
   const appIds = idsOf("app");
+  // Before anything goes: refused further down, it would leave the Apps without their databases.
+  await assertTeamStays(teamId, appIds);
   if (appIds.length > 0) {
     const { deleteApps } = await import("../apps/delete");
     try {

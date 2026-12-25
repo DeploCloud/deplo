@@ -392,16 +392,24 @@ export const APPS_CONFIG: McpToolDef[] = [
     name: "delete_app",
     title: "Delete an app",
     description:
-      "Permanently delete an app, its containers and its volumes. There is no undo.",
+      "Permanently delete an app, its containers and its volumes. There is no undo. A team deleted with its last app also needs deleteEmptyTeam.",
     group: "Apps",
     requires: "delete_apps",
     destructive: true,
-    input: z.object({ appId }),
+    input: z.object({
+      appId,
+      deleteEmptyTeam: z
+        .boolean()
+        .optional()
+        .describe(
+          "Also delete the team, databases and backups included, when this takes out its last app. Ask the person first.",
+        ),
+    }),
     query: /* GraphQL */ `
-      mutation McpDeleteApp($id: ID!) {
-        deleteApp(id: $id)
+      mutation McpDeleteApp($id: ID!, $deleteEmptyTeam: Boolean) {
+        deleteApp(id: $id, deleteEmptyTeam: $deleteEmptyTeam)
       }
     `,
-    variables: (a) => ({ id: a.appId }),
+    variables: (a) => ({ id: a.appId, deleteEmptyTeam: a.deleteEmptyTeam }),
   }),
 ];

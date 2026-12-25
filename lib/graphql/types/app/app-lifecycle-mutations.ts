@@ -3,6 +3,7 @@ import { AppRef, reloadApp } from "./app-object";
 import { bulkAppAction } from "@/lib/data/apps/bulk";
 import { startAppDelete, startAppsDelete } from "@/lib/data/apps/delete";
 import { stopApp, startApp, rebuildApp } from "@/lib/data/apps/lifecycle";
+import { DELETE_EMPTY_TEAM } from "../delete-empty-team";
 import { transferAppToTeam } from "@/lib/data/app-transfer";
 import { reloadApp as reapplyRouting } from "@/lib/data/deployments/stack-actions";
 
@@ -89,9 +90,18 @@ builder.mutationFields((t) => ({
           "Databases to hand over with it, from appTransferInfo. Each needs " +
           "move_databases in both teams; all of it moves, or nothing does.",
       }),
+      deleteEmptyTeam: t.arg.boolean({
+        required: false,
+        description: DELETE_EMPTY_TEAM,
+      }),
     },
-    resolve: async (_r, { id: appId, teamId, databaseIds }) => {
-      await transferAppToTeam(appId, teamId, databaseIds ?? []);
+    resolve: async (
+      _r,
+      { id: appId, teamId, databaseIds, deleteEmptyTeam },
+    ) => {
+      await transferAppToTeam(appId, teamId, databaseIds ?? [], {
+        deleteEmptyTeam: deleteEmptyTeam ?? false,
+      });
       return true;
     },
   }),
@@ -105,9 +115,15 @@ builder.mutationFields((t) => ({
       "moment the app is refused by every gate and gone from the product, and " +
       "the stack teardown finishes on the host behind the response. Its stored " +
       "backups are deleted first; if one cannot be, nothing is deleted.",
-    args: { id: t.arg.id({ required: true }) },
-    resolve: async (_r, { id }) => {
-      await startAppDelete(id);
+    args: {
+      id: t.arg.id({ required: true }),
+      deleteEmptyTeam: t.arg.boolean({
+        required: false,
+        description: DELETE_EMPTY_TEAM,
+      }),
+    },
+    resolve: async (_r, { id, deleteEmptyTeam }) => {
+      await startAppDelete(id, { deleteEmptyTeam: deleteEmptyTeam ?? false });
       return true;
     },
   }),
@@ -119,8 +135,17 @@ builder.mutationFields((t) => ({
     description:
       "Bulk-delete several apps. Returns how many were recorded as deleted; the " +
       "bounded-concurrency teardown runs behind the response.",
-    args: { ids: t.arg.idList({ required: true }) },
-    resolve: (_r, { ids }) => startAppsDelete(ids.map(String)),
+    args: {
+      ids: t.arg.idList({ required: true }),
+      deleteEmptyTeam: t.arg.boolean({
+        required: false,
+        description: DELETE_EMPTY_TEAM,
+      }),
+    },
+    resolve: (_r, { ids, deleteEmptyTeam }) =>
+      startAppsDelete(ids.map(String), {
+        deleteEmptyTeam: deleteEmptyTeam ?? false,
+      }),
   }),
   bulkAppAction: t.field({
     type: BulkAppActionResultRef,

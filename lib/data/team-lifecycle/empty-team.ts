@@ -1,6 +1,15 @@
 import "server-only";
 
-import { and, eq, inArray, ne, notExists, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNull,
+  notExists,
+  notInArray,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -54,12 +63,63 @@ export async function markTeamDeleteWhenEmpty(
   return on;
 }
 
-/** Whether the team is marked delete-when-empty and `appId` is the only App left in it. */
+/** Whether the team is marked delete-when-empty and has no App left but `appIds` and those already on their way out. */
 export async function teamGoesWithout(
   teamId: string,
-  appId: string,
+  appIds: string[],
 ): Promise<boolean> {
-  return marksEmpty(getDb(), teamId, ne(appsTable.id, appId));
+  if (appIds.length === 0) return false;
+  return marksEmpty(
+    getDb(),
+    teamId,
+    and(notInArray(appsTable.id, appIds), isNull(appsTable.deletingAt)),
+  );
+}
+
+/** One at a time per team: two people taking its last two Apps out would each see the other's. */
+export const lastAppLock = (teamId: string) => `team-last-app:${teamId}`;
+
+export interface LeavingOptions {
+  /** The person knows the team goes with its last App. Without it, taking that App out is refused. */
+  deleteEmptyTeam?: boolean;
+}
+
+/** For what a person deletes or moves out, never a closure: refuses to take a team down unless they said so. */
+export async function takingAppsOut<T>(
+  teamId: string,
+  appIds: string[],
+  opts: LeavingOptions,
+  run: () => Promise<T>,
+): Promise<T> {
+  if (!(await goesWhenEmpty(getDb(), teamId))) return run();
+  return withKeyedLock(lastAppLock(teamId), async () => {
+    if (!opts.deleteEmptyTeam) await assertTeamStays(teamId, appIds);
+    return run();
+  });
+}
+
+export async function assertTeamStays(
+  teamId: string,
+  appIds: string[],
+): Promise<void> {
+  if (!(await teamGoesWithout(teamId, appIds))) return;
+  throw userError(
+    (await isHostingProfile())
+      ? "teams.delete.lastAppHosting"
+      : "teams.delete.lastApp",
+  );
+}
+
+async function goesWhenEmpty(
+  q: ReturnType<typeof getDb> | DbTx,
+  teamId: string,
+): Promise<boolean> {
+  const [team] = await q
+    .select({ on: teamsTable.deleteWhenEmpty })
+    .from(teamsTable)
+    .where(eq(teamsTable.id, teamId))
+    .limit(1);
+  return team?.on === true;
 }
 
 async function marksEmpty(
@@ -67,13 +127,8 @@ async function marksEmpty(
   teamId: string,
   counting?: SQL,
 ): Promise<boolean> {
-  const [team] = await q
-    .select({ on: teamsTable.deleteWhenEmpty })
-    .from(teamsTable)
-    .where(eq(teamsTable.id, teamId))
-    .limit(1);
   return (
-    team?.on === true &&
+    (await goesWhenEmpty(q, teamId)) &&
     (await q.$count(appsTable, and(eq(appsTable.teamId, teamId), counting))) ===
       0
   );

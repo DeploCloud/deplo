@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { DELETE_EMPTY_TEAM } from "./delete-empty-team";
 import {
   createProject,
   renameProject,
@@ -121,9 +122,16 @@ builder.mutationFields((t) => ({
     args: {
       id: t.arg.id({ required: true }),
       deleteApps: t.arg.boolean({ required: false }),
+      deleteEmptyTeam: t.arg.boolean({
+        required: false,
+        description: DELETE_EMPTY_TEAM,
+      }),
     },
-    resolve: async (_r, { id, deleteApps }) => {
-      await deleteProject(String(id), { deleteApps: deleteApps ?? false });
+    resolve: async (_r, { id, deleteApps, deleteEmptyTeam }) => {
+      await deleteProject(String(id), {
+        deleteApps: deleteApps ?? false,
+        deleteEmptyTeam: deleteEmptyTeam ?? false,
+      });
       return true;
     },
   }),

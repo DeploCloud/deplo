@@ -12,6 +12,10 @@ import { descendantFolderIds } from "../folders";
 import { redeploy } from "../deployments/stack-actions";
 import { mapLimit } from "../../utils";
 import { startAppsDelete } from "./delete";
+import {
+  teamGoesWithout,
+  type LeavingOptions,
+} from "../team-lifecycle/empty-team";
 import { errMsg, startApp, stopApp } from "./lifecycle";
 import { userError } from "../../i18n/user-error";
 
@@ -79,11 +83,36 @@ async function appsInScope(
     );
 }
 
-export async function deleteAppsIn(scope: AppScope): Promise<number> {
+/** Whether the active team goes too if all of these are deleted with every App in them. */
+export async function deletingEmptiesTeam(what: {
+  appIds?: string[];
+  folderIds?: string[];
+  projectIds?: string[];
+}): Promise<boolean> {
+  const { teamId } = (await requireMembership()).membership;
+  const scopes: AppScope[] = [
+    ...(what.appIds?.length ? [{ appIds: what.appIds }] : []),
+    ...(what.folderIds ?? []).map((folderId) => ({ folderId })),
+    ...(what.projectIds ?? []).map((projectId) => ({ projectId })),
+  ];
+  const rows = await Promise.all(scopes.map((s) => appsInScope(teamId, s)));
+  return teamGoesWithout(
+    teamId,
+    rows.flat().map((r) => r.id),
+  );
+}
+
+export async function deleteAppsIn(
+  scope: AppScope,
+  opts: LeavingOptions,
+): Promise<number> {
   const { membership } = await requireMembership();
   const rows = await appsInScope(membership.teamId, scope);
   if (rows.length === 0) return 0;
-  return startAppsDelete(rows.map((r) => r.id));
+  return startAppsDelete(
+    rows.map((r) => r.id),
+    opts,
+  );
 }
 
 export type BulkAppAction = "start" | "stop" | "restart" | "redeploy";
