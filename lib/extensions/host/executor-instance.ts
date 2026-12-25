@@ -13,6 +13,7 @@ import { platformActions } from "../../data/instance-actions/platform";
 import type { InstanceRunners } from "../../data/instance-actions/runners";
 import { serverActions } from "../../data/instance-actions/servers";
 import { teamActions } from "../../data/instance-actions/teams";
+import { usageActions } from "../../data/instance-actions/usage";
 import { userActions } from "../../data/instance-actions/users";
 import { V1Error } from "./v1";
 
@@ -27,6 +28,7 @@ export interface InstanceContext {
 const RUNNERS: Partial<InstanceRunners<InstanceAction>> = {
   ...userActions,
   ...teamActions,
+  ...usageActions,
   ...appActions,
   ...networkActions,
   ...serverActions,
