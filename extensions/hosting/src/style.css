@@ -293,6 +293,67 @@ dialog::backdrop {
 /* overview */
 
 /* customers */
+.cs-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+
+.cs-filters > :first-child {
+  flex: 1 1 240px;
+}
+
+.cs-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.cs-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.cs-facts dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.cs-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cs-sub {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* It takes the focus only to be read aloud: nothing there can be pressed. */
+h2[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.cs-actions:empty {
+  display: none;
+}
+
+button.cs-link,
+button.cs-link:hover:enabled {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* services */
 
