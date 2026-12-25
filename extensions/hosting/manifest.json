@@ -60,9 +60,7 @@
     "events.subscribe: deployment.succeeded",
     "events.subscribe: deployment.failed",
     "events.subscribe: database.ready",
-    "events.subscribe: team.usage_high",
-    "events.subscribe: server.offline",
-    "events.subscribe: server.online"
+    "events.subscribe: team.usage_high"
   ],
   "user_permissions": [
     {

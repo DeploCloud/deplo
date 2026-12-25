@@ -323,7 +323,7 @@ test("a handler that throws becomes a value, and the text has no secret", async 
     assert.equal(hook.status, 503);
     assert.deepEqual(problems("Error", hook.json), []);
     await host.schedule("reconcile");
-    await host.event("server.offline", { serverId: "srv_1" });
+    await host.event("deployment.failed", { appId: "app_1" });
     const seen = [JSON.stringify(fn), JSON.stringify(hook), ...lines].join(
       "\n",
     );

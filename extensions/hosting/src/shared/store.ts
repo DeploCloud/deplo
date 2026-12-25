@@ -195,10 +195,6 @@ interface Kv {
   "selling.skipped": string[];
   "email.texts": Partial<EmailTexts>;
   "email.tested_at": string;
-  /** Server ids. */
-  "servers.offline": string[];
-  /** The integration whose billing answered last too slowly. */
-  "callbacks.last_slow": string;
 }
 
 export const readKv = <K extends keyof Kv>(key: K) =>

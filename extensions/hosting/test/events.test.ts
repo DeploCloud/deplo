@@ -3,7 +3,7 @@ import { afterEach, beforeEach, mock, test } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
 import type { AppUsage, TeamUsage } from "@deplocloud/sdk/manifest";
 import { call } from "../src/shared/host";
-import { all, insert, readKv } from "../src/shared/store";
+import { all, insert } from "../src/shared/store";
 import type { CallbackRow, ServiceRow } from "../src/shared/types";
 import { problems } from "./contract";
 import { aCustomer, aService, type HostingHost, hosting } from "./host";
@@ -195,20 +195,6 @@ test("an event of an App that is not ours does nothing", async () => {
   assert.equal(await everything(), before);
 });
 
-test("servers that go off and come back", async () => {
-  const { host } = await world([]);
-  const off = () => host.inside(() => readKv("servers.offline"));
-  await host.event("server.online", { serverId: "srv_1" });
-  await host.event("server.offline", { serverId: "srv_1" });
-  await host.event("server.offline", { serverId: "srv_1" });
-  await host.event("server.offline", { serverId: "srv_2" });
-  assert.deepEqual(await off(), ["srv_1", "srv_2"]);
-  await host.event("server.online", { serverId: "srv_1" });
-  assert.deepEqual(await off(), ["srv_2"]);
-  await host.event("server.offline");
-  assert.deepEqual(await off(), ["srv_2"]);
-});
-
 test("an event never throws, whatever Deplo answers", async () => {
   const log = mock.method(console, "error", () => {});
   const { host, teamId } = await world([{}], {
@@ -219,7 +205,6 @@ test("an event never throws, whatever Deplo answers", async () => {
   await high(host, teamId);
   host.breakStorage("full");
   await high(host, teamId);
-  await host.event("server.offline", { serverId: "srv_1" });
   await host.event("deployment.succeeded", { appId: "app_1", teamId });
   log.mock.restore();
 });
