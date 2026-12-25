@@ -141,7 +141,9 @@
     "unencryptedLabel": "Ho capito che questo server si installa su una connessione non cifrata",
     "unencryptedHint": "Questo {brand} è su un indirizzo http, quindi chiunque stia tra il server e {brand} può sostituire l'installer o rubarne il token. Su una rete non affidabile, dai prima a {brand} un dominio con HTTPS.",
     "submit": "Aggiungi server",
-    "registered": "{name} registrato - esegui il comando di installazione sul server"
+    "registered": "{name} registrato - esegui il comando di installazione sul server",
+    "sharedUserIdsLabel": "Questo server non riesce a tenere separati gli utenti dei container dei clienti",
+    "sharedUserIdsHint": "Solo per un piccolo container o una macchina virtuale che non può dare utenti propri a ogni container. Lì le App dei clienti sono separate in modo meno rigido."
   },
   "readiness": {
     "verdicts": {
@@ -240,7 +242,8 @@
     "manage": "Gestisci {name}",
     "connectedFrom": "Collegato da <mono>{address}</mono>",
     "removing": "{brand} sta rimuovendo il suo agente del server da questa macchina.",
-    "removeFailed": "{brand} non è riuscito a rimuovere il suo agente: {error}"
+    "removeFailed": "{brand} non è riuscito a rimuovere il suo agente: {error}",
+    "sharedUserIds": "{name} non riesce a tenere separati gli utenti dei container dei clienti, quindi {brand} non lo usa. Aggiungilo di nuovo e accettalo in Avanzate, oppure installalo su una macchina virtuale."
   },
   "detail": {
     "pageTitle": "{name} · Server",
@@ -252,7 +255,8 @@
       "volumes": "{count, plural, one {# volume} other {# volumi}}",
       "both": "{containers} e {volumes}",
       "untouched": "{what} delle sue App restano intatti, decidi tu:"
-    }
+    },
+    "sharedUserIds": "Utenti non separati"
   },
   "rename": {
     "done": "Server rinominato",
@@ -467,6 +471,15 @@
     "historyTitle": "Chi ha avuto un indirizzo",
     "noHistory": "Nessun indirizzo è stato ancora dato a un team. Questo storico resta per 24 mesi.",
     "heldSince": "Dal {from}",
-    "heldFromTo": "Dal {from} al {to}"
+    "heldFromTo": "Dal {from} al {to}",
+    "checkTitle": "Cosa raggiungono le App dei clienti",
+    "checkDescription": "Caricamento dell'ultimo controllo.",
+    "notChecked": "Non ancora controllato.",
+    "findings": "Controllato {when}: {count, plural, one {# cosa risponde} other {# cose rispondono}} anche se le App dei clienti non dovrebbero raggiungerle.",
+    "noFindings": "Controllato {when}: le App dei clienti non raggiungono niente che non dovrebbero.",
+    "checkAgain": "Controlla di nuovo",
+    "reachable": "Raggiungibile",
+    "closed": "Chiuso",
+    "passed": "{count, plural, one {# controllo superato} other {# controlli superati}}"
   }
 }

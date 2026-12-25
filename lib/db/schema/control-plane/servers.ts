@@ -65,6 +65,10 @@ export const servers = pgTable(
     // When Deplo first read the certificates already on its proxy into its own list; null = not yet.
     certificatesImportedAt: isoTimestamptz("certificates_imported_at"),
     importOnly: boolean("import_only").notNull().default(false),
+    // Hosting: accepted without userns-remap, so its containers share user ids.
+    acceptSharedUserIds: boolean("accept_shared_user_ids")
+      .notNull()
+      .default(false),
     uninstallNextAt: isoTimestamptz("uninstall_next_at"),
     uninstallAttempts: integer("uninstall_attempts").notNull().default(0),
     uninstallError: text("uninstall_error").notNull().default(""),

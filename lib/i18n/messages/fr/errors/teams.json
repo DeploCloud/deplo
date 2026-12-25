@@ -72,7 +72,8 @@
       "noSpecs": "{server} n’a pas encore communiqué sa taille",
       "memory": "{server} n’a plus assez de mémoire",
       "disk": "{server} n’a plus assez d’espace disque",
-      "cpu": "{server} n’a plus assez de CPU"
+      "cpu": "{server} n’a plus assez de CPU",
+      "sharedUserIds": "{server} ne peut pas séparer les utilisateurs des conteneurs des clients"
     }
   }
 }

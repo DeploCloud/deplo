@@ -155,7 +155,14 @@
         "description": "Per scegliere il server di un piano: quante volte la sua CPU un server può essere promesso. Non ancora usato.",
         "unit": "×"
       },
-      "editQuota": "Imposta risorse"
+      "editQuota": "Imposta risorse",
+      "smtp": {
+        "open": "Apri la porta 25",
+        "close": "Chiudi la porta 25",
+        "opened": "Le App di {team} possono inviare email sulla porta 25.",
+        "closed": "Le App di {team} non possono più inviare email sulla porta 25.",
+        "notApplied": "Non ancora cambiato su {servers}: lo cambia il prossimo deploy lì."
+      }
     }
   },
   "noServices": {
@@ -209,7 +216,12 @@
       "addressesHint": "Le porte che le tue App pubblicano si aprono su questi indirizzi, e le tue App raggiungono internet da qui.",
       "noAddresses": "Le tue App usano l'indirizzo condiviso del server. Per pubblicare porte, chiedi al tuo fornitore un indirizzo tutto tuo.",
       "onServer": "su {server}",
-      "onServerForApp": "su {server}, per {app}"
+      "onServerForApp": "su {server}, per {app}",
+      "smtp": "Invio diretto di email (porta 25)",
+      "smtpOpenHint": "Le tue App possono inviare email direttamente agli altri server di posta.",
+      "smtpClosedHint": "Invia le email tramite un servizio di posta sulla porta 587 o 465. Per inviarle direttamente, chiedi al tuo fornitore di aprire la porta 25.",
+      "open": "Aperta",
+      "closed": "Chiusa"
     }
   }
 }

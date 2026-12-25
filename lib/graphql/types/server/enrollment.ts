@@ -95,6 +95,11 @@ const AddServerInputType = builder.inputType("AddServerInput", {
       description:
         "Required when this Deplo is on an http address: the admin accepts that the install command and its token travel unencrypted.",
     }),
+    acceptSharedUserIds: t.boolean({
+      required: false,
+      description:
+        "Experimental: on a hosting Deplo, staff accept a server that cannot keep its containers' users apart. Refused otherwise.",
+    }),
   }),
 });
 
@@ -113,6 +118,7 @@ builder.mutationFields((t) => ({
         buildOnly: input.buildOnly ?? undefined,
         importOnly: input.importOnly ?? undefined,
         acceptUnencrypted: input.acceptUnencrypted ?? undefined,
+        acceptSharedUserIds: input.acceptSharedUserIds ?? undefined,
       }),
   }),
   uninstallServerAgent: t.field({

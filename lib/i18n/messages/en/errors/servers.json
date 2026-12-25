@@ -94,6 +94,10 @@
     "offline": "This server is offline. Check that the machine is on and connected to the internet."
   },
   "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check.",
+  "hosting": {
+    "sharedUserIds": "{server} cannot keep customers' container users apart, so {brand} does not use it. Add it again and accept that under Advanced, or install it on a virtual machine.",
+    "auditTooOld": "This server agent is too old to check what customers' Apps can reach. Update it first."
+  },
   "ipPool": {
     "agentTooOld": "This server agent is too old for dedicated addresses. Update it first.",
     "dockerTooOld": "Docker on this server is too old to send a team's traffic out from its own address. It needs version 28 or later.",

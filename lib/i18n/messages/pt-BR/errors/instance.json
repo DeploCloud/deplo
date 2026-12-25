@@ -86,5 +86,6 @@
     "settingUnknown": "Esta extensão não tem essa configuração.",
     "settingTooLong": "{label} pode ter no máximo {max} caracteres."
   },
-  "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma."
+  "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma.",
+  "networkLogDays": "Guarde os logs de rede por um número inteiro de dias, no mínimo 1."
 }

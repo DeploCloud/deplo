@@ -15,7 +15,8 @@
     "extensionCompatible": "Started the {name} extension again: {brand} {version} can run it",
     "extensionDataDeleted": "Deleted the data of the {name} extension",
     "extensionUpdated": "Updated the {name} extension from {from} to {version}",
-    "extensionSettingsChanged": "Changed the settings of the {name} extension"
+    "extensionSettingsChanged": "Changed the settings of the {name} extension",
+    "networkLogDays": "Set network logs to keep connections for {connections, plural, one {# day} other {# days}} and visits for {access, plural, one {# day} other {# days}}"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",
@@ -231,6 +232,8 @@
     "ipAssigned": "Gave this team the address {address}",
     "ipReleased": "Took back the address {address}",
     "ipNamesMoved": "Moved {count, plural, one {# generated address} other {# generated addresses}} to {address}",
-    "ipPortsNotMoved": "Could not move the ports of {names} off {address}: they may still answer there until their next deploy"
+    "ipPortsNotMoved": "Could not move the ports of {names} off {address}: they may still answer there until their next deploy",
+    "smtpOpened": "Opened port 25: this team's Apps can send mail",
+    "smtpClosed": "Closed port 25: this team's Apps cannot send mail directly"
   }
 }

@@ -69,6 +69,10 @@ const InstanceTeamRef = builder
         description:
           "The team is deleted with its last App, and so is any member it leaves with no team.",
       }),
+      smtpOpen: t.exposeBoolean("smtpOpen", {
+        description:
+          "Experimental: whether the team's Apps may send mail on port 25.",
+      }),
       pendingStops: t.exposeStringList("pendingStops", {
         description:
           "What a suspension of the team or one of its Apps has not stopped yet; Deplo keeps trying.",

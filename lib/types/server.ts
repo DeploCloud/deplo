@@ -47,6 +47,8 @@ export interface Server {
   /** The address an admin chose for its generated names; null = automatic. */
   preferredAddress: string | null;
   importOnly: boolean;
+  /** Hosting: staff accepted that its containers share user ids. */
+  acceptSharedUserIds?: boolean;
   uninstallPending: boolean;
   uninstallError: string;
   hostArch: string;

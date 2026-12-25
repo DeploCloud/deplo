@@ -94,6 +94,10 @@
     "offline": "Dieser Server ist offline. Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist."
   },
   "readinessMigrationSource": "{server} ist eine Migrationsquelle - dort ist nichts deployt, daher gibt es keine Bereitschaft zu prüfen.",
+  "hosting": {
+    "sharedUserIds": "{server} kann die Benutzer der Container von Kunden nicht voneinander trennen, deshalb nutzt {brand} ihn nicht. Füge ihn erneut hinzu und akzeptiere das unter Erweitert, oder installiere ihn auf einer virtuellen Maschine.",
+    "auditTooOld": "Dieser Server-Agent ist zu alt, um zu prüfen, was die Apps von Kunden erreichen. Aktualisiere ihn zuerst."
+  },
   "ipPool": {
     "agentTooOld": "Dieser Server-Agent ist zu alt für dedizierte Adressen. Aktualisiere ihn zuerst.",
     "dockerTooOld": "Docker auf diesem Server ist zu alt, um den Verkehr eines Teams über seine eigene Adresse hinauszuschicken. Nötig ist Version 28 oder neuer.",

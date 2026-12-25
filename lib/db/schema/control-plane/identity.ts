@@ -76,6 +76,8 @@ export const teams = pgTable(
     terminateAfter: isoTimestamptz("terminate_after"),
     // Set by whoever provisions the team for its Apps alone: it goes with its last App.
     deleteWhenEmpty: boolean("delete_when_empty").notNull().default(false),
+    // Its Apps may send mail on port 25, which a hosting server closes to everyone.
+    smtpOpen: boolean("smtp_open").notNull().default(false),
     createdAt: isoTimestamptz("created_at").notNull(),
   },
   (t) => [uniqueIndex("teams_slug_uq").on(t.slug)],

@@ -9,6 +9,7 @@ import { serverAgentUpdate } from "@/lib/data/servers/agent-maintenance";
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { AGENT_VERSION, agentReach, reportedAgentVersion } from "@/lib/version";
 import type { Server } from "@/lib/types/server";
+import { serverSharesUserIds } from "@/lib/data/hosting/userns";
 
 export const ServerStatusEnum = builder.enumType("ServerStatus", {
   values: ["online", "warning", "error", "offline", "provisioning"] as const,
@@ -167,6 +168,20 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       description:
         "The server agent version this server should be running: the one release of DeploCloud/deplo-agent this Deplo is pinned to. A newer agent is left alone, never downgraded.",
       resolve: () => AGENT_VERSION,
+    }),
+    sharesUserIds: t.boolean({
+      nullable: true,
+      authScopes: { instanceAdmin: true },
+      description:
+        "Experimental: on a hosting Deplo, true when this server's containers cannot keep their users apart (its server agent reports no separate user ids). Null when not hosting or not linked yet. Requires instanceAdmin.",
+      resolve: (s) => serverSharesUserIds(s.id),
+    }),
+    acceptSharedUserIds: t.boolean({
+      nullable: true,
+      authScopes: { instanceAdmin: true },
+      description:
+        "Experimental: staff accepted, when adding it, that this server's containers share user ids. Requires instanceAdmin.",
+      resolve: (s) => s.acceptSharedUserIds ?? false,
     }),
     agentUsable: t.boolean({
       description:

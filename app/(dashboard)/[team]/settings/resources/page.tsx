@@ -39,7 +39,9 @@ export default async function SettingsResourcesPage() {
       resources={resources}
       canApps={canApps}
       canDatabases={canDatabases}
-      network={hosting || network.addresses.length ? network : null}
+      network={
+        hosting || network.addresses.length ? { ...network, hosting } : null
+      }
     />
   );
 }

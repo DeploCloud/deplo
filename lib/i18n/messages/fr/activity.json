@@ -15,7 +15,8 @@
     "extensionCompatible": "Extension {name} relancée : {brand} {version} peut l'exécuter",
     "extensionDataDeleted": "Données de l'extension {name} supprimées",
     "extensionUpdated": "A mis à jour l'extension {name} de la {from} à la {version}",
-    "extensionSettingsChanged": "Paramètres de l'extension {name} modifiés"
+    "extensionSettingsChanged": "Paramètres de l'extension {name} modifiés",
+    "networkLogDays": "Logs réseau réglés : connexions pendant {connections, plural, one {# jour} other {# jours}} et visites pendant {access, plural, one {# jour} other {# jours}}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domaine déplacé} other {# domaines déplacés}} vers le port {port}",
@@ -231,6 +232,8 @@
     "ipAssigned": "Attribué à cette équipe l'adresse {address}",
     "ipReleased": "Repris l'adresse {address}",
     "ipNamesMoved": "{count, plural, one {# adresse générée déplacée} other {# adresses générées déplacées}} vers {address}",
-    "ipPortsNotMoved": "Les ports de {names} n'ont pas quitté {address} : ils peuvent encore y répondre jusqu'à leur prochain deploy"
+    "ipPortsNotMoved": "Les ports de {names} n'ont pas quitté {address} : ils peuvent encore y répondre jusqu'à leur prochain deploy",
+    "smtpOpened": "Port 25 ouvert : les Apps de cette équipe peuvent envoyer des e-mails",
+    "smtpClosed": "Port 25 fermé : les Apps de cette équipe ne peuvent pas envoyer d'e-mails directement"
   }
 }

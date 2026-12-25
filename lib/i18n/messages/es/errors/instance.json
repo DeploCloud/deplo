@@ -86,5 +86,6 @@
     "settingUnknown": "Esta extensión no tiene esa configuración.",
     "settingTooLong": "{label} puede tener como máximo {max} caracteres."
   },
-  "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma."
+  "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma.",
+  "networkLogDays": "Conserva los logs de red un número entero de días, al menos 1."
 }

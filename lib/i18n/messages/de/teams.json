@@ -155,7 +155,14 @@
         "description": "Für die Serverwahl zu einem Plan: wie oft die CPU eines Servers versprochen werden darf. Noch nicht verwendet.",
         "unit": "×"
       },
-      "editQuota": "Ressourcen festlegen"
+      "editQuota": "Ressourcen festlegen",
+      "smtp": {
+        "open": "Port 25 öffnen",
+        "close": "Port 25 schließen",
+        "opened": "Die Apps von {team} können Mails über Port 25 senden.",
+        "closed": "Die Apps von {team} können keine Mails mehr über Port 25 senden.",
+        "notApplied": "Auf {servers} noch nicht geändert: Das nächste Deployment dort ändert es."
+      }
     }
   },
   "noServices": {
@@ -209,7 +216,12 @@
       "addressesHint": "Ports, die deine Apps veröffentlichen, öffnen sich auf diesen Adressen, und deine Apps gehen darüber ins Internet.",
       "noAddresses": "Deine Apps nutzen die geteilte Adresse des Servers. Um Ports zu veröffentlichen, bitte deinen Anbieter um eine eigene Adresse.",
       "onServer": "auf {server}",
-      "onServerForApp": "auf {server}, für {app}"
+      "onServerForApp": "auf {server}, für {app}",
+      "smtp": "Direkter Mailversand (Port 25)",
+      "smtpOpenHint": "Deine Apps können Mails direkt an andere Mailserver senden.",
+      "smtpClosedHint": "Sende Mails über einen Maildienst auf Port 587 oder 465. Um direkt zu senden, bitte deinen Anbieter, Port 25 zu öffnen.",
+      "open": "Offen",
+      "closed": "Geschlossen"
     }
   }
 }

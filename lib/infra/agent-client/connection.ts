@@ -25,6 +25,14 @@ import type {
   UnbindAddressResponse,
   SetNetworkEgressRequest,
   SetNetworkEgressResponse,
+  ApplyHostFirewallRequest,
+  ApplyHostFirewallResponse,
+  ApplyTeamSmtpRequest,
+  ApplyTeamSmtpResponse,
+  AuditHostReachRequest,
+  AuditHostReachResponse,
+  ApplyServerLogsRequest,
+  ApplyServerLogsResponse,
   ClaimServerRequest,
   ClaimServerResponse,
   DockerCleanupRequest,
@@ -143,7 +151,23 @@ export interface FollowLogsOptions {
   timestamps?: boolean;
 }
 
-export interface AgentConnection {
+export interface NetworkRpc {
+  bindAddress(req: BindAddressRequest): Promise<BindAddressResponse>;
+  unbindAddress(req: UnbindAddressRequest): Promise<UnbindAddressResponse>;
+  setNetworkEgress(
+    req: SetNetworkEgressRequest,
+  ): Promise<SetNetworkEgressResponse>;
+  applyHostFirewall(
+    req: ApplyHostFirewallRequest,
+  ): Promise<ApplyHostFirewallResponse>;
+  applyTeamSmtp(req: ApplyTeamSmtpRequest): Promise<ApplyTeamSmtpResponse>;
+  auditHostReach(req: AuditHostReachRequest): Promise<AuditHostReachResponse>;
+  applyServerLogs(
+    req: ApplyServerLogsRequest,
+  ): Promise<ApplyServerLogsResponse>;
+}
+
+export interface AgentConnection extends NetworkRpc {
   hello(timeoutMs?: number): Promise<HelloResponse>;
   metrics(dataDir?: string): Promise<HostMetrics>;
   containerStats(
@@ -196,11 +220,6 @@ export interface AgentConnection {
   applyTeamBandwidth(
     req: ApplyTeamBandwidthRequest,
   ): Promise<ApplyTeamBandwidthResponse>;
-  bindAddress(req: BindAddressRequest): Promise<BindAddressResponse>;
-  unbindAddress(req: UnbindAddressRequest): Promise<UnbindAddressResponse>;
-  setNetworkEgress(
-    req: SetNetworkEgressRequest,
-  ): Promise<SetNetworkEgressResponse>;
   /** What the volumes hold together, and their biggest file: a copy rebuilding it holds it twice meanwhile. */
   volumeSizes(
     volumeNames: string[],

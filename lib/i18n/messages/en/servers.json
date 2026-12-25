@@ -141,7 +141,9 @@
     "unencryptedLabel": "I understand this server installs over an unencrypted connection",
     "unencryptedHint": "This {brand} is on an http address, so anyone between the server and {brand} can swap the installer or take its token. On a network you do not trust, give {brand} a domain with HTTPS first.",
     "submit": "Add server",
-    "registered": "{name} registered - run the install command on it"
+    "registered": "{name} registered - run the install command on it",
+    "sharedUserIdsLabel": "This server cannot keep customers' container users apart",
+    "sharedUserIdsHint": "Only for a small container or virtual machine that cannot give each container users of its own. Customers' Apps there are kept apart less strictly."
   },
   "readiness": {
     "verdicts": {
@@ -240,7 +242,8 @@
     "manage": "Manage {name}",
     "connectedFrom": "Connected from <mono>{address}</mono>",
     "removing": "{brand} is removing its server agent from this machine.",
-    "removeFailed": "{brand} could not remove its agent: {error}"
+    "removeFailed": "{brand} could not remove its agent: {error}",
+    "sharedUserIds": "{name} cannot keep customers' container users apart, so {brand} does not use it. Add it again and accept that under Advanced, or install it on a virtual machine."
   },
   "detail": {
     "pageTitle": "{name} · Servers",
@@ -252,7 +255,8 @@
       "volumes": "{count, plural, one {# volume} other {# volumes}}",
       "both": "{containers} and {volumes}",
       "untouched": "Its Apps' {what} are untouched, for you to decide:"
-    }
+    },
+    "sharedUserIds": "Users not kept apart"
   },
   "rename": {
     "done": "Server renamed",
@@ -467,6 +471,15 @@
     "historyTitle": "Who held an address",
     "noHistory": "No address was given to a team yet. This history is kept for 24 months.",
     "heldSince": "Since {from}",
-    "heldFromTo": "{from} to {to}"
+    "heldFromTo": "{from} to {to}",
+    "checkTitle": "What customers' Apps can reach",
+    "checkDescription": "Loading the last check.",
+    "notChecked": "Not checked yet.",
+    "findings": "Checked {when}: {count, plural, one {# thing answers} other {# things answer}} that customers' Apps should not reach.",
+    "noFindings": "Checked {when}: customers' Apps reach nothing they should not.",
+    "checkAgain": "Check again",
+    "reachable": "Reachable",
+    "closed": "Closed",
+    "passed": "{count, plural, one {# check passed} other {# checks passed}}"
   }
 }

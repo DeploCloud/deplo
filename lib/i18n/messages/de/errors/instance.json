@@ -86,5 +86,6 @@
     "settingUnknown": "Diese Erweiterung hat keine solche Einstellung.",
     "settingTooLong": "{label} darf höchstens {max} Zeichen lang sein."
   },
-  "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein."
+  "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",
+  "networkLogDays": "Behalte Netzwerk-Logs eine ganze Zahl von Tagen, mindestens 1."
 }

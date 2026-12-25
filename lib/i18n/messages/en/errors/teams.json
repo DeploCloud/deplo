@@ -72,7 +72,8 @@
       "noSpecs": "{server} hasn't reported its size yet",
       "memory": "{server} doesn't have enough memory left",
       "disk": "{server} doesn't have enough disk space left",
-      "cpu": "{server} doesn't have enough CPU left"
+      "cpu": "{server} doesn't have enough CPU left",
+      "sharedUserIds": "{server} cannot keep customers' container users apart"
     }
   }
 }

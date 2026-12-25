@@ -100,6 +100,9 @@ export const instanceSettings = pgTable("instance_settings", {
   quotaCpuOvercommit: doublePrecision("quota_cpu_overcommit")
     .notNull()
     .default(4),
+  // Hosting: how long each server keeps its network logs.
+  connectionLogDays: integer("connection_log_days").notNull().default(30),
+  accessLogDays: integer("access_log_days").notNull().default(90),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 

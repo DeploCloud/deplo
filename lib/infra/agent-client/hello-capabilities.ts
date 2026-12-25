@@ -41,6 +41,13 @@ export const QUOTA_BANDWIDTH_CAPABILITY = "quota.bandwidth";
 // SetNetworkEgress needs Docker 28 or later on the server.
 export const IP_BIND_CAPABILITY = "ip.bind";
 export const NETWORK_EGRESS_CAPABILITY = "network.egress-ip";
+export const SMTP_BLOCK_CAPABILITY = "egress.smtp-block";
+export const HOST_GUARD_CAPABILITY = "host.guard";
+export const HOST_AUDIT_CAPABILITY = "host.audit";
+export const EGRESS_LOG_CAPABILITY = "egress.log";
+export const ACCESS_LOG_CAPABILITY = "proxy.access-log";
+// A container's root is another user on the server.
+export const USERNS_REMAP_CAPABILITY = "host.userns-remap";
 
 export const SELF_UPDATE_CAPABILITY = "self-update";
 

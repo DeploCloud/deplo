@@ -367,6 +367,18 @@
     "description": "Hasta dónde puede llegar hacia atrás el rango de tiempo en una página de logs.",
     "unit": "{count, plural, one {día} other {días}}"
   },
+  "networkLogs": {
+    "connections": {
+      "title": "Log de conexiones",
+      "description": "Cuánto tiempo conserva cada servidor las direcciones a las que se conectan las Apps."
+    },
+    "access": {
+      "title": "Log de visitas",
+      "description": "Cuánto tiempo conserva cada servidor quién visitó sus Apps."
+    },
+    "info": "Un servidor conserva como máximo 1 GB de este log. Más allá, los días más antiguos se borran primero.",
+    "notApplied": "Aún sin cambiar en {servers}: cada uno lo toma la próxima vez que se conecte."
+  },
   "history": {
     "summary": "{count, plural, one {# deploy} other {# deploys}} por App · {period} de Actividad",
     "years": "{count, plural, one {# año} other {# años}}",

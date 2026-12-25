@@ -227,6 +227,8 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   scheduler_lease: { kind: "skip" },
   server_ip_addresses: COPY,
   ip_assignments: COPY,
+  // Probed again on the new Deplo's own link.
+  server_reach_probes: { kind: "skip", clear: true },
   security_findings: { kind: "skip", clear: true },
   // A team's decisions, with who made them: they move with the team.
   security_ignores: COPY,

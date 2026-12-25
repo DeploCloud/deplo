@@ -35,6 +35,8 @@ export interface InstanceTeamDTO {
   quota: TeamQuota | null;
   /** Deleted with its last App: a team provisioned for its Apps alone. */
   deleteWhenEmpty: boolean;
+  /** Its Apps may send mail on port 25. */
+  smtpOpen: boolean;
   /** What a suspension could not stop yet, its Apps' included; the lifecycle sweep keeps trying. */
   pendingStops: string[];
 }
@@ -116,6 +118,7 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
       suspendedPayUrl: teamsTable.suspendedPayUrl,
       closesAt: teamsTable.terminateAfter,
       deleteWhenEmpty: teamsTable.deleteWhenEmpty,
+      smtpOpen: teamsTable.smtpOpen,
       memberCount: sql<number>`(select count(*)::int from memberships m where m.team_id = "teams"."id")`,
       appCount: sql<number>`(select count(*)::int from apps a where a.team_id = "teams"."id")`,
       databaseCount: sql<number>`(select count(*)::int from databases d where d.team_id = "teams"."id")`,

@@ -37,6 +37,7 @@ const SERVER_FIELDS = {
   storageOnly: true,
   buildOnly: true,
   importOnly: true,
+  acceptSharedUserIds: true,
   uninstallPending: true,
   uninstallError: true,
   buildFallback: true,
@@ -78,6 +79,7 @@ export function serverToRow(s: Server): ServerInsert {
     generatedAddressFamily: s.generatedAddressFamily,
     preferredAddress: s.preferredAddress,
     importOnly: s.importOnly,
+    acceptSharedUserIds: s.acceptSharedUserIds ?? false,
     uninstallError: s.uninstallError,
     hostArch: s.hostArch,
     deployConcurrency: s.deployConcurrency,
@@ -149,6 +151,7 @@ export function assembleServer(row: ServerRow): Server {
   if (row.statusMessage !== null) server.statusMessage = row.statusMessage;
   if (row.firstLinkedAt !== null) server.firstLinkedAt = row.firstLinkedAt;
   if (row.leftBehindAt !== null) server.leftBehindAt = row.leftBehindAt;
+  if (row.acceptSharedUserIds) server.acceptSharedUserIds = true;
   if (row.deploHost) server.deploHost = true;
   if (row.connectedFrom) server.connectedFrom = row.connectedFrom;
   if (row.behindRouter) server.behindRouter = true;

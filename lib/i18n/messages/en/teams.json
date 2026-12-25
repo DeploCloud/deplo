@@ -155,7 +155,14 @@
         "description": "For choosing a server for a team's plan: how many times its CPU a server may be promised. Not used yet.",
         "unit": "×"
       },
-      "editQuota": "Set resources"
+      "editQuota": "Set resources",
+      "smtp": {
+        "open": "Open port 25",
+        "close": "Close port 25",
+        "opened": "The Apps of {team} can send mail on port 25.",
+        "closed": "The Apps of {team} cannot send mail on port 25 anymore.",
+        "notApplied": "Not changed yet on {servers}: the next deploy there changes it."
+      }
     }
   },
   "noServices": {
@@ -209,7 +216,12 @@
       "addressesHint": "Ports your Apps publish open on these addresses, and your Apps reach the internet from them.",
       "noAddresses": "Your Apps use the server's shared address. To publish ports, ask your provider for an address of your own.",
       "onServer": "on {server}",
-      "onServerForApp": "on {server}, for {app}"
+      "onServerForApp": "on {server}, for {app}",
+      "smtp": "Sending mail directly (port 25)",
+      "smtpOpenHint": "Your Apps can send mail straight to other mail servers.",
+      "smtpClosedHint": "Send mail through a mail service on port 587 or 465. To send directly, ask your provider to open port 25.",
+      "open": "Open",
+      "closed": "Closed"
     }
   }
 }

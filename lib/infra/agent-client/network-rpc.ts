@@ -1,12 +1,10 @@
 import "server-only";
 
-import type { AgentConnection } from "./connection";
+import type { NetworkRpc } from "./connection";
 import { STACK_DEADLINE_MS } from "./deadlines";
 import { unary, type AgentChannel } from "./mtls-channel";
 
-export function networkRpc(
-  channel: AgentChannel,
-): Pick<AgentConnection, "bindAddress" | "unbindAddress" | "setNetworkEgress"> {
+export function networkRpc(channel: AgentChannel): NetworkRpc {
   const { client } = channel;
   return {
     bindAddress(req) {
@@ -21,6 +19,22 @@ export function networkRpc(
         req,
         STACK_DEADLINE_MS,
       );
+    },
+    applyHostFirewall(req) {
+      return unary(
+        client.applyHostFirewall.bind(client),
+        req,
+        STACK_DEADLINE_MS,
+      );
+    },
+    applyTeamSmtp(req) {
+      return unary(client.applyTeamSmtp.bind(client), req, STACK_DEADLINE_MS);
+    },
+    auditHostReach(req) {
+      return unary(client.auditHostReach.bind(client), req, STACK_DEADLINE_MS);
+    },
+    applyServerLogs(req) {
+      return unary(client.applyServerLogs.bind(client), req, STACK_DEADLINE_MS);
     },
   };
 }

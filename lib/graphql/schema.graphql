@@ -156,6 +156,11 @@ Register a remote server. Provisioned by a call-home bootstrap (no SSH-in): you 
 """
 input AddServerInput {
   """
+  Experimental: on a hosting Deplo, staff accept a server that cannot keep its containers' users apart. Refused otherwise.
+  """
+  acceptSharedUserIds: Boolean
+
+  """
   Required when this Deplo is on an http address: the admin accepts that the install command and its token travel unencrypted.
   """
   acceptUnencrypted: Boolean
@@ -3625,6 +3630,17 @@ enum HealthCheckType {
   http
 }
 
+"""
+Experimental: what a customer's container on this server can reach of the server itself.
+"""
+type HostAudit {
+  checkedAt: String
+
+  """Probes that answered and should not have."""
+  findings: Int
+  probes: [HostReachProbe!]
+}
+
 """The answer to 'are these host ports free on that server?'."""
 type HostPortCheck {
   """
@@ -3637,6 +3653,16 @@ type HostPortCheck {
 
   """Why the check could not run. Null when it did."""
   reason: String
+}
+
+type HostReachProbe {
+  address: String
+
+  """Whether a customer's container is meant to reach it."""
+  expected: Boolean
+  port: Int
+  reachable: Boolean
+  target: String
 }
 
 """
@@ -3893,6 +3919,9 @@ type InstanceTeam {
   """What the team was sold; null when it has no plan."""
   quota: TeamQuota
   slug: String
+
+  """Experimental: whether the team's Apps may send mail on port 25."""
+  smtpOpen: Boolean
 
   """When the team was suspended; null while it is active."""
   suspendedAt: String
@@ -4644,6 +4673,11 @@ type Mutation {
   Experimental: give a dedicated address to a team, or to one of its Apps. Its Apps leave from it at once and publish ports on it at their next deploy.
   """
   assignAddress(address: String!, appId: ID, serverId: ID!, teamId: ID!): ID
+
+  """
+  Experimental: check now what a customer's container on this server can reach of the server itself.
+  """
+  auditServerHostReach(serverId: ID!): HostAudit
 
   """
   Approve an AI client: mint a personal API token with the chosen capabilities and scope, and link it to the client. It cannot grant more than the approver holds. The OAuth handshake itself is finished by the browser posting to `/api/auth/oauth2/consent`. `teamIds` names the teams the connection may work in, each gated on `manage_mcp` there; naming nothing means every team the approver may connect agents to, live.
@@ -5758,6 +5792,11 @@ type Mutation {
   setMyLocale(locale: Locale): Boolean
 
   """
+  Experimental: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity.
+  """
+  setNetworkLogDays(access: Int, connections: Int): NetworkLogDaysChange
+
+  """
   Turn the generated `deplo-<hexip>.deplo.site` backup route on or off. Off drops the second router from the panel's own Traefik file and remembers the choice, so moving the address or the scheme afterwards does not put it back - which is the whole reason this is stored rather than read off the host. The panel then answers on its domain and nowhere else: if that domain, its DNS or its certificate breaks, the way back in is `deplo recover panel-address` on the server. Refused while the generated address IS the panel's own address, which would leave no route at all.
   """
   setPanelFallback(enabled: Boolean!): InstanceSettings
@@ -5872,6 +5911,11 @@ type Mutation {
   Experimental: what a team was sold. Null removes it. Values only: nothing is limited.
   """
   setTeamQuota(quota: TeamQuotaInput, teamId: ID!): TeamQuota
+
+  """
+  Experimental: open or close port 25 (outgoing mail) for a team's Apps on every server it uses.
+  """
+  setTeamSmtp(open: Boolean!, teamId: ID!): TeamSmtpChange
 
   """Experimental: change or remove the payment link of a suspended team."""
   setTeamSuspensionPayUrl(teamId: ID!, url: String): Boolean
@@ -6226,6 +6270,16 @@ type Mutation {
 
   """Write the file a File storage entry points at. Answers its path."""
   writeAppFile(content: String!, id: ID!, path: String!): String
+}
+
+type NetworkLogDaysChange {
+  access: Int
+  connections: Int
+
+  """
+  Names of the servers that did not take it yet; each takes it when it next connects.
+  """
+  notApplied: [String!]
 }
 
 enum NotificationAlert {
@@ -7203,6 +7257,7 @@ type Query {
   What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its server agent cannot measure.
   """
   serverDiskUsage(serverId: ID!): ServerDiskUsage
+  serverHostAudit(serverId: ID!): HostAudit
 
   """A fresh live metrics snapshot for one server."""
   serverMetrics(serverId: ID!): ServerMetrics
@@ -8029,6 +8084,11 @@ type SecurityUpdatesStatus {
 """A connected host running deployments (reached via its server agent)."""
 type Server {
   """
+  Experimental: staff accepted, when adding it, that this server's containers share user ids. Requires instanceAdmin.
+  """
+  acceptSharedUserIds: Boolean
+
+  """
   Deplo's update of this server agent, while one is in flight or has failed. Null otherwise. Requires instanceAdmin.
   """
   agentUpdate: ServerAgentUpdate
@@ -8112,6 +8172,11 @@ type Server {
   What this server is for: everything (the default), build (Docker but no proxy; it compiles for other hosts and runs nothing), storage (no Docker; it only holds backups) or import (a MIGRATION SOURCE: another platform's host, registered by the import wizard to read its volumes, out of every deploy and build picker and swept by nothing). Only the build axis is changeable after installation; import is refused by setServerRole in both directions.
   """
   role: ServerRole
+
+  """
+  Experimental: on a hosting Deplo, true when this server's containers cannot keep their users apart (its server agent reports no separate user ids). Null when not hosting or not linked yet. Requires instanceAdmin.
+  """
+  sharesUserIds: Boolean
   status: ServerStatus
 
   """
@@ -8834,9 +8899,12 @@ type TeamMembership {
   slug: String
 }
 
-"""Experimental: the active team's own addresses."""
+"""
+Experimental: the active team's own addresses, and whether its Apps may send mail on port 25.
+"""
 type TeamNetwork {
   addresses: [TeamNetworkAddress!]
+  smtpOpen: Boolean
 }
 
 type TeamNetworkAddress {
@@ -8989,6 +9057,14 @@ type TeamRole {
   Where in the team this role reaches. Null means the whole of it, which is every role until one is limited. A scoped role also loses every capability that only means something team-wide.
   """
   scope: RoleScope
+}
+
+type TeamSmtpChange {
+  """
+  Names of the servers that did not take it yet; the team's next deploy there applies it.
+  """
+  notApplied: [String!]
+  open: Boolean
 }
 
 type TeamSwitchFailure {

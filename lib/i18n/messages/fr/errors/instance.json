@@ -86,5 +86,6 @@
     "settingUnknown": "Cette extension n'a pas ce paramètre.",
     "settingTooLong": "{label} peut contenir au maximum {max} caractères."
   },
-  "experimentalOff": "{label} est une fonctionnalité expérimentale, et les fonctionnalités expérimentales sont désactivées. Un administrateur de l'instance les active dans Paramètres → Plateforme."
+  "experimentalOff": "{label} est une fonctionnalité expérimentale, et les fonctionnalités expérimentales sont désactivées. Un administrateur de l'instance les active dans Paramètres → Plateforme.",
+  "networkLogDays": "Gardez les logs réseau un nombre entier de jours, au moins 1."
 }

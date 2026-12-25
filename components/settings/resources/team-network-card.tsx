@@ -1,16 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Globe } from "lucide-react";
+import { Globe, Mail } from "lucide-react";
 
 import type { TeamNetworkDTO } from "@/lib/data/ip-pool/pool";
+import { Badge } from "@/components/ui/badge";
 import {
   SettingCard,
   SettingItem,
 } from "@/components/settings/deplo-settings-panel/setting-item";
 
-/** The team's own addresses, read-only: staff change them. */
-export function TeamNetworkCard({ network }: { network: TeamNetworkDTO }) {
+export type TeamNetworkView = TeamNetworkDTO & { hosting: boolean };
+
+/** The team's own addresses and port 25, read-only: staff change them. */
+export function TeamNetworkCard({ network }: { network: TeamNetworkView }) {
   const t = useTranslations("teams.resources.network");
   return (
     <SettingCard title={t("title")}>
@@ -39,6 +42,20 @@ export function TeamNetworkCard({ network }: { network: TeamNetworkDTO }) {
           </ul>
         )}
       </SettingItem>
+      {network.hosting && (
+        <SettingItem
+          icon={Mail}
+          title={t("smtp")}
+          description={
+            network.smtpOpen ? t("smtpOpenHint") : t("smtpClosedHint")
+          }
+          control={
+            <Badge variant={network.smtpOpen ? "success" : "muted"}>
+              {network.smtpOpen ? t("open") : t("closed")}
+            </Badge>
+          }
+        />
+      )}
     </SettingCard>
   );
 }

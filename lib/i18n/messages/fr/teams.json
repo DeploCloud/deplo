@@ -155,7 +155,14 @@
         "description": "Pour choisir le serveur d'un plan : combien de fois le CPU d'un serveur peut être promis. Pas encore utilisé.",
         "unit": "×"
       },
-      "editQuota": "Définir les ressources"
+      "editQuota": "Définir les ressources",
+      "smtp": {
+        "open": "Ouvrir le port 25",
+        "close": "Fermer le port 25",
+        "opened": "Les Apps de {team} peuvent envoyer des e-mails sur le port 25.",
+        "closed": "Les Apps de {team} ne peuvent plus envoyer d'e-mails sur le port 25.",
+        "notApplied": "Pas encore changé sur {servers} : le prochain deploy là-bas le change."
+      }
     }
   },
   "noServices": {
@@ -209,7 +216,12 @@
       "addressesHint": "Les ports que vos Apps publient s'ouvrent sur ces adresses, et vos Apps sortent sur internet par elles.",
       "noAddresses": "Vos Apps utilisent l'adresse partagée du serveur. Pour publier des ports, demandez une adresse à vous à votre fournisseur.",
       "onServer": "sur {server}",
-      "onServerForApp": "sur {server}, pour {app}"
+      "onServerForApp": "sur {server}, pour {app}",
+      "smtp": "Envoi direct d'e-mails (port 25)",
+      "smtpOpenHint": "Vos Apps peuvent envoyer des e-mails directement aux autres serveurs de messagerie.",
+      "smtpClosedHint": "Envoyez vos e-mails via un service de messagerie sur le port 587 ou 465. Pour les envoyer directement, demandez à votre fournisseur d'ouvrir le port 25.",
+      "open": "Ouvert",
+      "closed": "Fermé"
     }
   }
 }

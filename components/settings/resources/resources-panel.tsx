@@ -27,8 +27,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { TimeAgo } from "@/components/shared/time-ago";
 import { UsageMeter } from "@/components/servers/server-usage";
 import { NoTeamPlanArt } from "@/components/art/team";
-import type { TeamNetworkDTO } from "@/lib/data/ip-pool/pool";
-import { TeamNetworkCard } from "./team-network-card";
+import { TeamNetworkCard, type TeamNetworkView } from "./team-network-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -87,7 +86,7 @@ export function ResourcesPanel({
   resources: TeamResourcesDTO;
   canApps: boolean;
   canDatabases: boolean;
-  network?: TeamNetworkDTO | null;
+  network?: TeamNetworkView | null;
 }) {
   const t = useTranslations("teams.resources");
   if (!resources.quota)

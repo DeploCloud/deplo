@@ -9,6 +9,7 @@ import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { translateError, userError } from "../../i18n/user-error";
 import { isHostingProfile } from "../hosting/profile";
+import { refusedServerIds } from "../hosting/userns";
 import { quotaCpuOvercommit, readTeamQuota, type TeamQuota } from "./quota";
 
 export interface Room {
@@ -17,7 +18,7 @@ export interface Room {
   diskGb: number;
 }
 
-type Shortfall = "noSpecs" | "memory" | "disk" | "cpu";
+type Shortfall = "noSpecs" | "memory" | "disk" | "cpu" | "sharedUserIds";
 
 // Zeros are a server that never reported: unknown, not empty.
 // shortcut: a flat reserve for the system and Deplo; per-server reserves the day one is asked for.
@@ -119,9 +120,12 @@ function noRoom(
   quota: TeamQuota,
   servers: { id: string; name: string }[],
   rooms: Map<string, Room>,
+  refused?: Set<string>,
 ) {
   const short = servers.flatMap((s) => {
-    const why = shortfall(quota, rooms.get(s.id));
+    const why = refused?.has(s.id)
+      ? "sharedUserIds"
+      : shortfall(quota, rooms.get(s.id));
     return why ? [{ server: s.name, why }] : [];
   });
   return userError("teams.quota.noRoom", {
@@ -182,9 +186,16 @@ export async function placeQuotaWorkload<
   if (!candidates.length || !(await isHostingProfile())) return null;
   const quota = await readTeamQuota(teamId);
   const mine = new Set(await serversOfTeam(teamId));
-  if (!quota) return candidates.find((s) => mine.has(s.id)) ?? null;
+  const refused = await refusedServerIds(candidates.map((s) => s.id));
+  const usable = candidates.filter((s) => !refused.has(s.id));
+  if (!quota) {
+    if (!usable.length) throw sharesUserIds(candidates[0]!);
+    // The caller's own pick is its first server: never a refused one.
+    const first = refused.has(candidates[0]!.id) ? usable[0]! : null;
+    return usable.find((s) => mine.has(s.id)) ?? first;
+  }
   const rooms = await serverRooms(
-    candidates.map((s) => s.id),
+    usable.map((s) => s.id),
     teamId,
   );
   const most = (list: S[]) =>
@@ -196,19 +207,23 @@ export async function placeQuotaWorkload<
         (rb?.diskGb ?? 0) - (ra?.diskGb ?? 0)
       );
     })[0]!;
-  const home = candidates.filter((s) => mine.has(s.id));
+  const home = usable.filter((s) => mine.has(s.id));
   if (home.length) return most(home);
-  const fit = candidates.filter((s) => quotaFits(quota, rooms.get(s.id)));
-  if (!fit.length) throw noRoom(quota, candidates, rooms);
+  const fit = usable.filter((s) => quotaFits(quota, rooms.get(s.id)));
+  if (!fit.length) throw noRoom(quota, candidates, rooms, refused);
   return most(fit);
 }
 
-/** A hand-picked server must have room for the quota, unless the team is already there. */
+const sharesUserIds = (server: { name: string }) =>
+  userError("servers.hosting.sharedUserIds", { server: server.name });
+
+/** A hand-picked server must keep container users apart and have room for the quota, unless the team is already there. */
 export async function assertQuotaServer(
   teamId: string,
   server: { id: string; name: string },
 ): Promise<void> {
   if (!(await isHostingProfile())) return;
+  if ((await refusedServerIds([server.id])).size) throw sharesUserIds(server);
   const quota = await readTeamQuota(teamId);
   if (!quota || (await serversOfTeam(teamId)).includes(server.id)) return;
   const rooms = await serverRooms([server.id], teamId);

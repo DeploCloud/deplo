@@ -86,5 +86,6 @@
     "settingUnknown": "Questa estensione non ha questa impostazione.",
     "settingTooLong": "{label} può avere al massimo {max} caratteri."
   },
-  "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma."
+  "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma.",
+  "networkLogDays": "Conserva i log di rete per un numero intero di giorni, almeno 1."
 }

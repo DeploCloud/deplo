@@ -5,10 +5,15 @@ import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import type { AgentConnection } from "../../infra/agent-client/connection";
-import { NETWORK_EGRESS_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import {
+  NETWORK_EGRESS_CAPABILITY,
+  SMTP_BLOCK_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
 import { appNetwork } from "../../deploy/network";
 import { userError } from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
+import { isHostingProfile } from "../hosting/profile";
+import { sendTeamSmtp, teamSmtpOpen } from "../hosting/smtp";
 import {
   heldOn,
   pickEgress,
@@ -61,7 +66,7 @@ export async function applyEgressPlan(
     await conn.setNetworkEgress({ network, ...egress });
 }
 
-/** Before a deploy: a network with its own address leaves from it; any other is left alone. */
+/** Before a deploy: a network with its own address leaves from it, and the team keeps its port 25. */
 export async function prepareDeployNetwork(
   capabilities: readonly string[],
   opts: { serverId: string; appId: string; network: string },
@@ -71,20 +76,33 @@ export async function prepareDeployNetwork(
     .from(appsTable)
     .where(eq(appsTable.id, opts.appId));
   if (!app) return;
-  const held = (await heldOn(opts.serverId)).filter(
-    (h) => h.teamId === app.teamId,
-  );
-  if (held.length === 0) return;
-  const egress = (await teamEgressPlan(opts.serverId, app.teamId, held)).get(
-    opts.network,
-  );
-  if (!egress?.ipv4 && !egress?.ipv6) return;
-  if (!capabilities.includes(NETWORK_EGRESS_CAPABILITY))
+  const egress = await ownEgress(opts.serverId, app.teamId, opts.network);
+  if (egress && !capabilities.includes(NETWORK_EGRESS_CAPABILITY))
     throw userError("servers.ipPool.dockerTooOld");
+  // Closed is sent too: a server that missed the closing takes it here.
+  const smtp =
+    capabilities.includes(SMTP_BLOCK_CAPABILITY) &&
+    ((await isHostingProfile()) || (await teamSmtpOpen(app.teamId)));
+  if (!egress && !smtp) return;
   const conn = await connectAgent(opts.serverId);
   try {
-    await conn.setNetworkEgress({ network: opts.network, ...egress });
+    if (egress)
+      await conn.setNetworkEgress({ network: opts.network, ...egress });
+    if (smtp)
+      await sendTeamSmtp(conn, app.teamId, opts.serverId, [opts.network]);
   } finally {
     conn.close();
   }
+}
+
+/** The address the network leaves from, null when it leaves from the server's. */
+async function ownEgress(
+  serverId: string,
+  teamId: string,
+  network: string,
+): Promise<Egress | null> {
+  const held = (await heldOn(serverId)).filter((h) => h.teamId === teamId);
+  if (held.length === 0) return null;
+  const egress = (await teamEgressPlan(serverId, teamId, held)).get(network);
+  return egress?.ipv4 || egress?.ipv6 ? egress : null;
 }

@@ -15,7 +15,8 @@
     "extensionCompatible": "Se volvió a iniciar la extensión {name}: {brand} {version} puede ejecutarla",
     "extensionDataDeleted": "Se eliminaron los datos de la extensión {name}",
     "extensionUpdated": "Actualizó la extensión {name} de la {from} a la {version}",
-    "extensionSettingsChanged": "Se cambió la configuración de la extensión {name}"
+    "extensionSettingsChanged": "Se cambió la configuración de la extensión {name}",
+    "networkLogDays": "Ajustados los logs de red: conexiones durante {connections, plural, one {# día} other {# días}} y visitas durante {access, plural, one {# día} other {# días}}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {Movido # dominio} other {Movidos # dominios}} al puerto {port}",
@@ -231,6 +232,8 @@
     "ipAssigned": "Asignada a este equipo la dirección {address}",
     "ipReleased": "Retirada la dirección {address}",
     "ipNamesMoved": "{count, plural, one {Movida # dirección generada} other {Movidas # direcciones generadas}} a {address}",
-    "ipPortsNotMoved": "Los puertos de {names} no se movieron de {address}: pueden seguir respondiendo ahí hasta su próximo deploy"
+    "ipPortsNotMoved": "Los puertos de {names} no se movieron de {address}: pueden seguir respondiendo ahí hasta su próximo deploy",
+    "smtpOpened": "Abierto el puerto 25: las Apps de este equipo pueden enviar correo",
+    "smtpClosed": "Cerrado el puerto 25: las Apps de este equipo no pueden enviar correo directamente"
   }
 }

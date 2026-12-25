@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
+  integer,
+  boolean,
   primaryKey,
   index,
   check,
@@ -60,4 +62,22 @@ export const ipAssignments = pgTable(
     index("ip_assignments_server_idx").on(t.serverId, t.address),
     index("ip_assignments_team_idx").on(t.teamId),
   ],
+);
+
+// The last host check of a server, one row per probe.
+export const serverReachProbes = pgTable(
+  "server_reach_probes",
+  {
+    serverId: text("server_id")
+      .notNull()
+      .references(() => servers.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    target: text("target").notNull(),
+    address: text("address").notNull(),
+    port: integer("port").notNull(),
+    reachable: boolean("reachable").notNull(),
+    expected: boolean("expected").notNull(),
+    checkedAt: isoTimestamptz("checked_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.serverId, t.position] })],
 );

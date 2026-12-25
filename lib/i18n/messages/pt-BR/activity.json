@@ -15,7 +15,8 @@
     "extensionCompatible": "A extensão {name} voltou a funcionar: o {brand} {version} consegue executá-la",
     "extensionDataDeleted": "Os dados da extensão {name} foram excluídos",
     "extensionUpdated": "Atualizou a extensão {name} da {from} para a {version}",
-    "extensionSettingsChanged": "As configurações da extensão {name} foram alteradas"
+    "extensionSettingsChanged": "As configurações da extensão {name} foram alteradas",
+    "networkLogDays": "Logs de rede ajustados: conexões por {connections, plural, one {# dia} other {# dias}} e visitas por {access, plural, one {# dia} other {# dias}}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domínio movido} other {# domínios movidos}} para a porta {port}",
@@ -231,6 +232,8 @@
     "ipAssigned": "Atribuído a este time o endereço {address}",
     "ipReleased": "Retirado o endereço {address}",
     "ipNamesMoved": "{count, plural, one {# endereço gerado movido} other {# endereços gerados movidos}} para {address}",
-    "ipPortsNotMoved": "As portas de {names} não saíram de {address}: elas ainda podem responder ali até o próximo deploy"
+    "ipPortsNotMoved": "As portas de {names} não saíram de {address}: elas ainda podem responder ali até o próximo deploy",
+    "smtpOpened": "Porta 25 aberta: as Apps deste time podem enviar e-mail",
+    "smtpClosed": "Porta 25 fechada: as Apps deste time não podem enviar e-mail diretamente"
   }
 }

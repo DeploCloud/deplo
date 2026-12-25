@@ -141,7 +141,9 @@
     "unencryptedLabel": "Entiendo que este servidor se instala por una conexión sin cifrar",
     "unencryptedHint": "Este {brand} está en una dirección http, así que cualquiera entre el servidor y {brand} puede cambiar el instalador o quedarse con su token. En una red no fiable, dale antes a {brand} un dominio con HTTPS.",
     "submit": "Añadir servidor",
-    "registered": "{name} registrado - ejecuta en él el comando de instalación"
+    "registered": "{name} registrado - ejecuta en él el comando de instalación",
+    "sharedUserIdsLabel": "Este servidor no puede mantener separados los usuarios de los contenedores de los clientes",
+    "sharedUserIdsHint": "Solo para un contenedor pequeño o una máquina virtual que no puede dar usuarios propios a cada contenedor. Allí las Apps de los clientes quedan menos separadas."
   },
   "readiness": {
     "verdicts": {
@@ -240,7 +242,8 @@
     "manage": "Gestionar {name}",
     "connectedFrom": "Conectado desde <mono>{address}</mono>",
     "removing": "{brand} está quitando su agente del servidor de esta máquina.",
-    "removeFailed": "{brand} no pudo quitar su agente: {error}"
+    "removeFailed": "{brand} no pudo quitar su agente: {error}",
+    "sharedUserIds": "{name} no puede mantener separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Añádelo de nuevo y acéptalo en Avanzado, o instálalo en una máquina virtual."
   },
   "detail": {
     "pageTitle": "{name} · Servidores",
@@ -252,7 +255,8 @@
       "volumes": "{count, plural, one {# volumen} other {# volúmenes}}",
       "both": "{containers} y {volumes}",
       "untouched": "Sus Apps conservan {what} sin tocar, para que decidas tú:"
-    }
+    },
+    "sharedUserIds": "Usuarios no separados"
   },
   "rename": {
     "done": "Servidor renombrado",
@@ -467,6 +471,15 @@
     "historyTitle": "Quién tuvo una dirección",
     "noHistory": "Aún no se ha dado ninguna dirección a un equipo. Este historial se guarda 24 meses.",
     "heldSince": "Desde {from}",
-    "heldFromTo": "Del {from} al {to}"
+    "heldFromTo": "Del {from} al {to}",
+    "checkTitle": "Qué alcanzan las Apps de los clientes",
+    "checkDescription": "Cargando la última comprobación.",
+    "notChecked": "Aún sin comprobar.",
+    "findings": "Comprobado {when}: {count, plural, one {# cosa responde} other {# cosas responden}} aunque las Apps de los clientes no deberían alcanzarlas.",
+    "noFindings": "Comprobado {when}: las Apps de los clientes no alcanzan nada que no deban.",
+    "checkAgain": "Comprobar de nuevo",
+    "reachable": "Alcanzable",
+    "closed": "Cerrado",
+    "passed": "{count, plural, one {# comprobación superada} other {# comprobaciones superadas}}"
   }
 }

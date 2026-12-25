@@ -18,6 +18,7 @@ import {
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
+import { teamSmtpOpen } from "../hosting/smtp";
 import { getServerById } from "../servers/roster";
 import { serverAddresses } from "../servers/addresses";
 import { heldOn, POOL_KINDS, type PoolKind } from "./binding";
@@ -221,9 +222,10 @@ export async function sweepIpAssignments(now = new Date()): Promise<number> {
 
 export interface TeamNetworkDTO {
   addresses: { address: string; serverName: string; appName: string | null }[];
+  smtpOpen: boolean;
 }
 
-/** What the active team sees of its network: its dedicated addresses. */
+/** What the active team sees of its network: its dedicated addresses, and whether port 25 is open. */
 export async function teamNetwork(): Promise<TeamNetworkDTO> {
   const teamId = await requireActiveTeamId();
   const addresses = await getDb()
@@ -238,5 +240,5 @@ export async function teamNetwork(): Promise<TeamNetworkDTO> {
       and(eq(ipAssignments.teamId, teamId), isNull(ipAssignments.releasedAt)),
     )
     .orderBy(asc(ipAssignments.assignedAt));
-  return { addresses };
+  return { addresses, smtpOpen: await teamSmtpOpen(teamId) };
 }

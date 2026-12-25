@@ -10,6 +10,14 @@ import {
 } from "@/lib/data/ip-pool/pool";
 import { assignAddress, releaseAddress } from "@/lib/data/ip-pool/assign";
 import type { PoolKind } from "@/lib/data/ip-pool/binding";
+import { setTeamSmtp, type TeamSmtpChange } from "@/lib/data/hosting/smtp";
+import {
+  auditServerHostReach,
+  serverHostAudit,
+  setNetworkLogDays,
+  type HostAuditDTO,
+  type NetworkLogDaysChange,
+} from "@/lib/data/hosting/server-setup";
 
 const PoolKindEnum = builder.enumType("IpPoolKind", {
   description:
@@ -92,11 +100,64 @@ const TeamNetworkAddressRef = builder
 const TeamNetworkRef = builder
   .objectRef<TeamNetworkDTO>("TeamNetwork")
   .implement({
-    description: "Experimental: the active team's own addresses.",
+    description:
+      "Experimental: the active team's own addresses, and whether its Apps may send mail on port 25.",
     fields: (t) => ({
       addresses: t.field({
         type: [TeamNetworkAddressRef],
         resolve: (n) => n.addresses,
+      }),
+      smtpOpen: t.exposeBoolean("smtpOpen"),
+    }),
+  });
+
+const TeamSmtpChangeRef = builder
+  .objectRef<TeamSmtpChange>("TeamSmtpChange")
+  .implement({
+    fields: (t) => ({
+      open: t.exposeBoolean("open"),
+      notApplied: t.exposeStringList("notApplied", {
+        description:
+          "Names of the servers that did not take it yet; the team's next deploy there applies it.",
+      }),
+    }),
+  });
+
+const ReachProbeRef = builder
+  .objectRef<HostAuditDTO["probes"][number]>("HostReachProbe")
+  .implement({
+    fields: (t) => ({
+      target: t.exposeString("target"),
+      address: t.exposeString("address"),
+      port: t.exposeInt("port"),
+      reachable: t.exposeBoolean("reachable"),
+      expected: t.exposeBoolean("expected", {
+        description: "Whether a customer's container is meant to reach it.",
+      }),
+    }),
+  });
+
+const HostAuditRef = builder.objectRef<HostAuditDTO>("HostAudit").implement({
+  description:
+    "Experimental: what a customer's container on this server can reach of the server itself.",
+  fields: (t) => ({
+    checkedAt: t.exposeString("checkedAt", { nullable: true }),
+    findings: t.exposeInt("findings", {
+      description: "Probes that answered and should not have.",
+    }),
+    probes: t.field({ type: [ReachProbeRef], resolve: (a) => a.probes }),
+  }),
+});
+
+const NetworkLogDaysRef = builder
+  .objectRef<NetworkLogDaysChange>("NetworkLogDaysChange")
+  .implement({
+    fields: (t) => ({
+      connections: t.exposeInt("connections"),
+      access: t.exposeInt("access"),
+      notApplied: t.exposeStringList("notApplied", {
+        description:
+          "Names of the servers that did not take it yet; each takes it when it next connects.",
       }),
     }),
   });
@@ -129,9 +190,46 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     resolve: () => teamNetwork(),
   }),
+  serverHostAudit: t.field({
+    type: HostAuditRef,
+    authScopes: { instanceAdmin: true },
+    args: { serverId: t.arg.id({ required: true }) },
+    resolve: (_r, { serverId }) => serverHostAudit(String(serverId)),
+  }),
 }));
 
 builder.mutationFields((t) => ({
+  setTeamSmtp: t.field({
+    type: TeamSmtpChangeRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: open or close port 25 (outgoing mail) for a team's Apps on every server it uses.",
+    args: {
+      teamId: t.arg.id({ required: true }),
+      open: t.arg.boolean({ required: true }),
+    },
+    resolve: (_r, { teamId, open }) => setTeamSmtp(String(teamId), open),
+  }),
+  auditServerHostReach: t.field({
+    type: HostAuditRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: check now what a customer's container on this server can reach of the server itself.",
+    args: { serverId: t.arg.id({ required: true }) },
+    resolve: (_r, { serverId }) => auditServerHostReach(String(serverId)),
+  }),
+  setNetworkLogDays: t.field({
+    type: NetworkLogDaysRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Experimental: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity.",
+    args: { connections: t.arg.int(), access: t.arg.int() },
+    resolve: (_r, { connections, access }) =>
+      setNetworkLogDays({
+        connections: connections ?? undefined,
+        access: access ?? undefined,
+      }),
+  }),
   setPoolAddress: t.boolean({
     authScopes: { instanceAdmin: true },
     description:

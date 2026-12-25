@@ -1,5 +1,6 @@
 import "server-only";
 
+import { assertUsersApart } from "../../data/hosting/userns";
 import { recordAgentHello } from "../../data/servers/agent-capabilities";
 import { markServerSeen } from "../../data/servers/agent-handshake";
 import { getServerById } from "../../data/servers/roster";
@@ -138,6 +139,7 @@ export async function gateConnection(
       await markServerSeen(serverId, hello.agentVersion);
     await recordAgentHello(serverId, hello.agentVersion, hello.capabilities);
     assertAgentUsable(hello.agentVersion);
+    await assertUsersApart(serverId, hello.capabilities ?? []);
     let first: typeof hello | null = hello;
     return {
       ...conn,

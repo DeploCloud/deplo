@@ -86,5 +86,6 @@
     "settingUnknown": "This extension has no such setting.",
     "settingTooLong": "{label} can be at most {max} characters long."
   },
-  "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform."
+  "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform.",
+  "networkLogDays": "Keep network logs for a whole number of days, at least 1."
 }

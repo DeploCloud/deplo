@@ -367,6 +367,18 @@
     "description": "How far back the time range on a log page can reach.",
     "unit": "{count, plural, one {day} other {days}}"
   },
+  "networkLogs": {
+    "connections": {
+      "title": "Connections log",
+      "description": "How long each server keeps the addresses that Apps connect to."
+    },
+    "access": {
+      "title": "Visits log",
+      "description": "How long each server keeps who visited its Apps."
+    },
+    "info": "A server keeps at most 1 GB of this log. Past that, the oldest days go first.",
+    "notApplied": "Not changed yet on {servers}: each one takes it when it next connects."
+  },
   "history": {
     "summary": "{count, plural, one {# deployment} other {# deployments}} per App · {period} of Activity",
     "years": "{count, plural, one {# year} other {# years}}",

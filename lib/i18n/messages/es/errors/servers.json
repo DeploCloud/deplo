@@ -94,6 +94,10 @@
     "offline": "Este servidor está sin conexión. Comprueba que la máquina está encendida y conectada a internet."
   },
   "readinessMigrationSource": "{server} es un origen de migración - ahí no se hace deploy de nada, así que no hay preparación que comprobar.",
+  "hosting": {
+    "sharedUserIds": "{server} no puede mantener separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Añádelo de nuevo y acéptalo en Avanzado, o instálalo en una máquina virtual.",
+    "auditTooOld": "Este agente del servidor es demasiado antiguo para comprobar qué alcanzan las Apps de los clientes. Actualízalo primero."
+  },
   "ipPool": {
     "agentTooOld": "Este agente del servidor es demasiado antiguo para las direcciones dedicadas. Actualízalo primero.",
     "dockerTooOld": "Docker en este servidor es demasiado antiguo para que el tráfico de un equipo salga de su propia dirección. Necesita la versión 28 o posterior.",

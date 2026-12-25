@@ -141,7 +141,9 @@
     "unencryptedLabel": "Entendo que este servidor é instalado por uma conexão sem criptografia",
     "unencryptedHint": "Este {brand} está em um endereço http, então qualquer um entre o servidor e o {brand} pode trocar o instalador ou pegar o token. Em uma rede não confiável, dê antes ao {brand} um domínio com HTTPS.",
     "submit": "Adicionar servidor",
-    "registered": "{name} registrado - rode o comando de instalação nele"
+    "registered": "{name} registrado - rode o comando de instalação nele",
+    "sharedUserIdsLabel": "Este servidor não consegue manter separados os usuários dos contêineres dos clientes",
+    "sharedUserIdsHint": "Só para um contêiner pequeno ou uma máquina virtual que não consegue dar usuários próprios a cada contêiner. Ali as Apps dos clientes ficam menos separadas."
   },
   "readiness": {
     "verdicts": {
@@ -240,7 +242,8 @@
     "manage": "Gerenciar {name}",
     "connectedFrom": "Conectado de <mono>{address}</mono>",
     "removing": "O {brand} está removendo o agente do servidor desta máquina.",
-    "removeFailed": "O {brand} não conseguiu remover o agente: {error}"
+    "removeFailed": "O {brand} não conseguiu remover o agente: {error}",
+    "sharedUserIds": "{name} não consegue manter separados os usuários dos contêineres dos clientes, então {brand} não o usa. Adicione-o de novo e aceite isso em Avançado, ou instale-o em uma máquina virtual."
   },
   "detail": {
     "pageTitle": "{name} · Servidores",
@@ -252,7 +255,8 @@
       "volumes": "{count, plural, one {# volume} other {# volumes}}",
       "both": "{containers} e {volumes}",
       "untouched": "Os {what} das Apps dele continuam intactos, para você decidir:"
-    }
+    },
+    "sharedUserIds": "Usuários não separados"
   },
   "rename": {
     "done": "Servidor renomeado",
@@ -467,6 +471,15 @@
     "historyTitle": "Quem teve um endereço",
     "noHistory": "Nenhum endereço foi dado a uma equipe ainda. Este histórico é mantido por 24 meses.",
     "heldSince": "Desde {from}",
-    "heldFromTo": "De {from} a {to}"
+    "heldFromTo": "De {from} a {to}",
+    "checkTitle": "O que as Apps dos clientes alcançam",
+    "checkDescription": "Carregando a última verificação.",
+    "notChecked": "Ainda não verificado.",
+    "findings": "Verificado {when}: {count, plural, one {# alvo responde} other {# alvos respondem}} que as Apps dos clientes não deveriam alcançar.",
+    "noFindings": "Verificado {when}: as Apps dos clientes não alcançam nada que não deveriam.",
+    "checkAgain": "Verificar de novo",
+    "reachable": "Alcançável",
+    "closed": "Fechado",
+    "passed": "{count, plural, one {# verificação aprovada} other {# verificações aprovadas}}"
   }
 }
