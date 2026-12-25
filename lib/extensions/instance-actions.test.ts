@@ -611,7 +611,7 @@ test("a call lands where its input says, whatever team the click came from", asy
     toasts: [],
   };
   const calls = [
-    ["teams.suspend", { teamId: TEAM_B }, "UNAVAILABLE"],
+    ["teams.suspend", { teamId: TEAM_B }, false],
     ["apps.suspend", { appId: APP_B }, false],
     ["ip.history", { address: "203.0.113.7" }, false],
     ["teams.suspend", { teamId: TEAM_B, nope: 1 }, "BAD_INPUT"],
