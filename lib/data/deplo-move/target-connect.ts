@@ -27,6 +27,7 @@ import {
   isThisMachineAddress,
 } from "../../deploy/domains";
 import { canonicalHost } from "../../host-address";
+import { instanceProfile } from "../hosting/profile";
 import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
 import { instanceFingerprint } from "../../migration/deplo/instance";
@@ -234,6 +235,8 @@ export async function inspect(
       olderSide(hello) === "old" ? "move.oldIsOlder" : "move.thisIsOlder",
       { version: hello.version },
     );
+  if (hello.profile !== (await instanceProfile()))
+    throw userError("move.profileDiffers");
   const self = deploHostSelfAddresses();
   const here = landingServers(hello, await listAllServers());
   const issues: UserError[] = [];

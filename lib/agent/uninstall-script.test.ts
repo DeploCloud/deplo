@@ -189,7 +189,7 @@ test("takes deplo-clat away and puts the DNS resolvers NAT64 replaced back", asy
   assert.match(script, /run mv "\$f\.deplo-bak" "\$f"/);
 });
 
-test("takes the agent's firewall tables and router advert settings with it", async () => {
+test("takes the agent's firewall tables and keeps its router advert settings", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-uninstall-"));
   try {
     await mkdir(join(dir, "bin"));
@@ -210,7 +210,7 @@ echo "nft $*" >> ${dir}/nft.log`,
     const fn = await shellFn("uninstall.sh", "remove_agent_network_rules");
     await bash(
       `set -Eeuo pipefail
-       SYSCTL_DIR=${dir}/sysctl; step(){ :; }; applied(){ :; }; run(){ "$@"; }
+       step(){ :; }; applied(){ :; }; run(){ "$@"; }
        ${fn}
        remove_agent_network_rules`,
       join(dir, "bin"),
@@ -219,7 +219,8 @@ echo "nft $*" >> ${dir}/nft.log`,
     assert.match(log, /nft delete table inet deplo_bw\n/);
     assert.match(log, /nft delete table inet deplo_hostguard\n/);
     assert.doesNotMatch(log, /delete table inet deplo_egress/);
-    assert.deepEqual(await readdir(join(dir, "sysctl")), ["99-other.conf"]);
+    // Docker keeps IPv6 forwarding on, so without these the host loses its RA-learned route.
+    assert.equal((await readdir(join(dir, "sysctl"))).length, 3);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

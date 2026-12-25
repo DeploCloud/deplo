@@ -181,6 +181,15 @@ test("a Deplo with a second account cannot receive a move, but servers of its ow
   assert.match(ready.reason ?? "", /Bring only some teams instead/);
 });
 
+test("a move between two profiles is refused", async () => {
+  old.hello.profile = "hosting";
+  await assert.rejects(
+    () => connect(),
+    /has a different profile from this one/,
+  );
+  assert.deepEqual(stepsCalled(old), ["hello"]);
+});
+
 test("a schema mismatch names the Deplo to update", async () => {
   old.hello.schema = journal.entries[0].tag;
   await assert.rejects(

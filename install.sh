@@ -1941,6 +1941,8 @@ hosting_traefik_blocks() {
 # A re-run of a hosting install is its update, and stays one.
 resolve_hosting() {
   [ -f "$ENV_FILE" ] || return 0
+  # Updates re-run this with no flags, so the choice is read back.
+  if grep -q '^DEPLO_NO_USERNS_REMAP=1$' "$ENV_FILE"; then NO_USERNS_REMAP=1; fi
   if grep -q '^DEPLO_PROFILE=hosting$' "$ENV_FILE"; then DEPLO_HOSTING=1; return 0; fi
   [ "${DEPLO_HOSTING:-0}" = 1 ] || return 0
   err "This server already runs Deplo: --hosting only sets up a new install."
@@ -1950,6 +1952,17 @@ resolve_hosting() {
   exit 1
 }
 resolve_hosting
+
+# A fresh hosting install only: on an update the containers are Deplo's own.
+refuse_used_docker() {
+  { [ "${DEPLO_HOSTING:-0}" = 1 ] && [ ! -f "$ENV_FILE" ]; } || return 0
+  local found
+  found="$(docker ps -aq | wc -l | tr -d ' ')"
+  [ "$found" != 0 ] || return 0
+  err "Docker on this server already has $found container(s): --hosting needs a clean server."
+  note "Docker's settings were not changed. Install the hosting Deplo on a server without containers."
+  exit 1
+}
 
 phase "Docker"
 
@@ -1979,6 +1992,8 @@ if ! docker compose version >/dev/null 2>&1; then
   note "Update Docker (it bundles the compose plugin) and re-run."
   exit 1
 fi
+
+refuse_used_docker
 
 # The agent clones repositories with the HOST's git. Without it every app that
 # deploys from a repo fails with `exec: "git": executable file not found`, and the
@@ -2224,7 +2239,10 @@ env_put() {
 env_put DEPLO_DOMAIN "${DEPLO_DOMAIN:-}"
 env_put ACME_EMAIL "${ACME_EMAIL:-}"
 env_put DEPLO_IP_FAMILY "$IP_FAMILY"
-[ "${DEPLO_HOSTING:-0}" = 1 ] && env_put DEPLO_PROFILE hosting
+if [ "${DEPLO_HOSTING:-0}" = 1 ]; then
+  env_put DEPLO_PROFILE hosting
+  [ "${NO_USERNS_REMAP:-0}" != 1 ] || env_put DEPLO_NO_USERNS_REMAP 1
+fi
 
 # The token that lets THIS machine enroll itself as a server (agent 0). Appended
 # rather than written in the block above so an instance installed before host

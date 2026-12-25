@@ -174,3 +174,65 @@ test("install.sh --hosting stops on a host with Deplo", async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("a re-run without the flag keeps the recorded --no-userns-remap", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-env-"));
+  try {
+    const env = join(dir, ".env");
+    const cfg = join(dir, "daemon.json");
+    await writeFile(env, "DEPLO_PROFILE=hosting\nDEPLO_NO_USERNS_REMAP=1\n");
+    await writeFile(cfg, "{}");
+    await bash(
+      `set -u; ${STUBS} docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
+       ENV_FILE=${env} DEPLO_HOSTING=0 NO_USERNS_REMAP=0
+       userns_ids_available(){ echo 65536; }
+       ${await shellFn("install.sh", "resolve_hosting")}
+       ${await shellFn("install.sh", "userns_range_too_small")}
+       ${await shellFn("install.sh", "userns_remap_active")}
+       ${(await shellFn("install.sh", "configure_docker_hosting"))
+         .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
+         .replaceAll("mkdir -p /etc/docker", ":")}
+       ${await shellFn("install.sh", "apply_hosting_docker")}
+       resolve_hosting; apply_hosting_docker stop`,
+    );
+    assert.deepEqual(JSON.parse(await readFile(cfg, "utf8")), {
+      "no-new-privileges": true,
+    });
+    assert.match(
+      await readFile("install.sh", "utf8"),
+      /env_put DEPLO_NO_USERNS_REMAP 1/,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("a fresh --hosting install stops on a Docker with containers", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-env-"));
+  try {
+    const env = join(dir, ".env");
+    const fn = await shellFn("install.sh", "refuse_used_docker");
+    const run = (containers: string, hosting = 1) =>
+      bash(
+        `set -Eeuo pipefail; ${STUBS} note(){ echo "$*" >&2; }; ENV_FILE=${env} DEPLO_HOSTING=${hosting}
+         docker(){ printf '%s' '${containers}'; }
+         ${fn}
+         refuse_used_docker; echo went-on`,
+      );
+    await assert.rejects(run("abc123\n"), /needs a clean server/);
+    assert.equal((await run("")).trim(), "went-on");
+    assert.equal((await run("abc123\n", 0)).trim(), "went-on");
+    // An update of a hosting install: the containers are Deplo's own.
+    await writeFile(env, "DEPLO_PROFILE=hosting\n");
+    assert.equal((await run("abc123\n")).trim(), "went-on");
+    const script = await readFile("install.sh", "utf8");
+    const at = (line: string) => script.indexOf(`\n${line}\n`);
+    assert.ok(at("refuse_used_docker") > at("ensure_docker"));
+    assert.ok(
+      at("refuse_used_docker") < at("configure_docker_address_pools"),
+      "before anything writes daemon.json",
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

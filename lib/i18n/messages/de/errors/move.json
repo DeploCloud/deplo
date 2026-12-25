@@ -14,6 +14,7 @@
   "isThisDeplo": "Diese Adresse ist dieses {brand}: Gib die Adresse des {brand} ein, von dem du umziehst.",
   "oldIsOlder": "Das alte {brand} läuft mit einer älteren Version ({version}): Aktualisiere es und verbinde dich dann erneut.",
   "thisIsOlder": "Dieses {brand} ist älter als das alte ({version}): Aktualisiere dieses {brand} und verbinde dich dann erneut.",
+  "profileDiffers": "Das alte {brand} hat ein anderes Profil als dieses: Ziehe nur zwischen zwei mit Standard oder zwei mit Hosting um.",
   "notAMoveCode": "Das ist kein Umzugscode: Erstelle einen auf dem alten {brand} unter Einstellungen, Migrationen, Dieses {brand} umziehen.",
   "noPanelAddress": "Dieses {brand} hat noch keine Adresse: Lege sie unter Einstellungen fest, damit das alte {brand} die Leute hierher schicken kann.",
   "notADeplo": "Diese Adresse hat geantwortet, aber nicht als {brand}.",

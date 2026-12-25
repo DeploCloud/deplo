@@ -40,6 +40,7 @@ export function helloOf(over: Partial<MoveHello> = {}): MoveHello {
     protocol: MOVE_PROTOCOL,
     version: "0.5.0",
     schema: schemaTag(),
+    profile: "standard",
     instance: "old-instance-fingerprint",
     panelUrl: OLD,
     state: "bound",

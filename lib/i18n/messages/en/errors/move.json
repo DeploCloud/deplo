@@ -14,6 +14,7 @@
   "isThisDeplo": "That address is this {brand}: enter the address of the {brand} you are moving from.",
   "oldIsOlder": "The old {brand} runs an older version ({version}): update it, then connect again.",
   "thisIsOlder": "This {brand} is older than the old one ({version}): update this {brand}, then connect again.",
+  "profileDiffers": "The old {brand} has a different profile from this one: move between two Standard or two Hosting ones.",
   "notAMoveCode": "That is not a move code: create one on the old {brand} under Settings, Migrations, Move this {brand}.",
   "noPanelAddress": "This {brand} has no address yet: set it under Settings, so the old {brand} can send people here.",
   "notADeplo": "That address answered, but not as a {brand}.",

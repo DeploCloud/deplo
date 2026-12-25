@@ -74,7 +74,10 @@ env_put() {
 env_put DEPLO_DOMAIN "${DEPLO_DOMAIN:-}"
 env_put ACME_EMAIL "${ACME_EMAIL:-}"
 env_put DEPLO_IP_FAMILY "$IP_FAMILY"
-[ "${DEPLO_HOSTING:-0}" = 1 ] && env_put DEPLO_PROFILE hosting
+if [ "${DEPLO_HOSTING:-0}" = 1 ]; then
+  env_put DEPLO_PROFILE hosting
+  [ "${NO_USERNS_REMAP:-0}" != 1 ] || env_put DEPLO_NO_USERNS_REMAP 1
+fi
 
 # The token that lets THIS machine enroll itself as a server (agent 0). Appended
 # rather than written in the block above so an instance installed before host

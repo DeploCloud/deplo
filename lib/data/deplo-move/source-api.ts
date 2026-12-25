@@ -1,5 +1,6 @@
 import "server-only";
 
+import { instanceProfile } from "../hosting/profile";
 import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -68,6 +69,7 @@ export async function moveHello(caller: MoveCaller): Promise<MoveHello> {
     protocol: MOVE_PROTOCOL,
     version: DEPLO_VERSION,
     schema: schemaTag(),
+    profile: await instanceProfile(),
     instance: instanceFingerprint(),
     panelUrl: publicBaseUrl(),
     state: row.state as SourceMoveState,

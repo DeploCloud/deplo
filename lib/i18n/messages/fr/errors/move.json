@@ -14,6 +14,7 @@
   "isThisDeplo": "Cette adresse est ce {brand} : saisissez l'adresse du {brand} que vous quittez.",
   "oldIsOlder": "L'ancien {brand} utilise une version plus ancienne ({version}) : mettez-le à jour, puis reconnectez-vous.",
   "thisIsOlder": "Ce {brand} est sur une version plus ancienne que l'instance source ({version}) : mettez ce {brand} à jour, puis reconnectez-vous.",
+  "profileDiffers": "L'ancien {brand} a un profil différent de celui-ci : le déplacement se fait entre deux Standard ou deux Hébergement.",
   "notAMoveCode": "Ce n'est pas un code de transfert : créez-en un sur l'ancien {brand} dans Paramètres, Migrations, Transférer ce {brand}.",
   "noPanelAddress": "Ce {brand} n'a pas encore d'adresse : définissez-la dans Paramètres, pour que l'ancien {brand} puisse envoyer les gens ici.",
   "notADeplo": "Cette adresse a répondu, mais pas comme un {brand}.",
