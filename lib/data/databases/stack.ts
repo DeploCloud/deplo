@@ -6,11 +6,17 @@ import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { assembleDatabase } from "../backup-rows";
 import { requireActiveTeamId } from "../../membership";
-import { decryptSecretOrThrow, deriveKey, randomToken } from "../../crypto";
+import {
+  decryptSecretOrThrow,
+  deriveKey,
+  encryptSecret,
+  randomToken,
+} from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { VOLUME_USAGE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { serverSupports } from "../../infra/agent-client/preflight";
 import {
+  buildConnectionString,
   generateDatabaseCompose,
   parseConnectionPassword,
 } from "../../deploy/database-compose";
@@ -19,7 +25,9 @@ import { appNetwork, explainNetworkError } from "../../deploy/network";
 import { loadDatabase, mountsFor } from "./rows";
 import type { Database } from "../../types/database";
 import { isPausedForMove } from "../deplo-move/source-guard";
-import { addressesOfApp, heldOn } from "../ip-pool/binding";
+import { addressesOfApp, heldOn, portsMovedOff } from "../ip-pool/binding";
+import { withKeyedLock } from "../keyed-mutex";
+import { getServerById } from "../servers/roster";
 import { isHostingProfile } from "../hosting/profile";
 
 export function dbVolumeHostName(slug: string): string {
@@ -42,6 +50,48 @@ export async function databasePortAddress(
   db: Pick<Database, "id" | "teamId" | "serverId">,
 ): Promise<string | null> {
   return addressesOfApp(await heldOn(db.serverId), db)[0] ?? null;
+}
+
+/** A public database's saved connection string names where its port is published: the team's address there, else the server. */
+export async function rehostPublicDatabases(
+  serverId: string,
+  teamId: string,
+): Promise<void> {
+  const server = await getServerById(serverId);
+  if (!server) return;
+  const rows = await getDb()
+    .select({ id: databasesTable.id })
+    .from(databasesTable)
+    .where(
+      and(
+        eq(databasesTable.serverId, serverId),
+        eq(databasesTable.teamId, teamId),
+        eq(databasesTable.exposedPublicly, true),
+      ),
+    );
+  for (const { id } of rows)
+    await withKeyedLock(id, async () => {
+      const [row] = await getDb()
+        .select()
+        .from(databasesTable)
+        .where(eq(databasesTable.id, id));
+      const cur = row && assembleDatabase(row, await mountsFor(id));
+      if (!cur?.exposedPublicly || cur.exposedPort == null) return;
+      const conn = buildConnectionString({
+        type: cur.type,
+        username: cur.username,
+        password: databasePassword(cur),
+        host: (await databasePortAddress(cur)) ?? server.host,
+        port: cur.exposedPort,
+        dbName: cur.dbName,
+      });
+      await getDb()
+        .update(databasesTable)
+        .set({ connectionStringEnc: encryptSecret(conn) })
+        .where(eq(databasesTable.id, id));
+    }).catch((e) =>
+      console.warn(`[deplo] ${id}: connection string not rehosted:`, e),
+    );
 }
 
 export async function renderDatabaseStack(
@@ -166,13 +216,18 @@ export async function rerouteDatabase(
   const conn = await connectAgent(cur.serverId);
   try {
     const current = await conn.readStack(cur.host);
-    if (current.exists && current.yaml === rendered) return "unchanged";
-    const r = await conn.reroute(rerouteRequest(cur, rendered));
-    if (!r.ok)
-      throw new Error(
-        explainNetworkError(r.error || "agent failed to reroute the database"),
-      );
-    return "rerouted";
+    const unchanged = current.exists && current.yaml === rendered;
+    if (!unchanged) {
+      const r = await conn.reroute(rerouteRequest(cur, rendered));
+      if (!r.ok)
+        throw new Error(
+          explainNetworkError(
+            r.error || "agent failed to reroute the database",
+          ),
+        );
+    }
+    await portsMovedOff("databases", id);
+    return unchanged ? "unchanged" : "rerouted";
   } finally {
     conn.close();
   }

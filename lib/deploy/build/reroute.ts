@@ -35,7 +35,11 @@ import {
 import { isPausedForMove } from "../../data/deplo-move/source-guard";
 import { getServerById } from "../../data/servers/roster";
 import { ensureAppCertificates } from "../../data/certificates/sync";
-import { appAddresses, portBindingFor } from "../../data/ip-pool/binding";
+import {
+  appAddresses,
+  portBindingFor,
+  portsMovedOff,
+} from "../../data/ip-pool/binding";
 import { isHostingProfile } from "../../data/hosting/profile";
 
 const DEFERS_REROUTE = new Set<AppStatus>([
@@ -64,7 +68,9 @@ async function rerouteAppLocked(appId: string): Promise<Rerouted> {
   const serverId = await owningServerIdForDeployKey(project.slug);
   if (!serverId) return "deferred";
   await ensureAppCertificates(appId, [serverId]);
-  return rerouteOn(project, serverId);
+  const done = await rerouteOn(project, serverId);
+  if (done !== "deferred") await portsMovedOff("apps", appId);
+  return done;
 }
 
 async function rerouteOn(project: App, serverId: string): Promise<Rerouted> {

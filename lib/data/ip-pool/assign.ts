@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -13,6 +13,7 @@ import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import {
   ipAssignments,
   serverIpAddresses,
+  type PortsLeftOn,
 } from "../../db/schema/control-plane/network";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
@@ -23,7 +24,10 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { NETWORK_EGRESS_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { rehostWildcard, wildcardEmbeddedIp } from "../../deploy/domains";
 import { rerouteApp } from "../../deploy/build/reroute";
-import { rerouteDatabase } from "../databases/stack";
+import { rehostPublicDatabases, rerouteDatabase } from "../databases/stack";
+import { dispatchInstanceAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
+import { usesComposeStack } from "../../utils";
 import { recordActivity } from "../activity";
 import { syncProductionUrl } from "../domains/primary-domain";
 import { repointRedirects } from "../domains/www-pairing";
@@ -74,6 +78,12 @@ export async function assignAddressAs(
       throw userError("servers.ipPool.notDedicated", { address });
     if ((await heldOn(server.id)).some((h) => h.address === address))
       throw userError("servers.ipPool.taken", { address });
+    const left = await portsStillOn(server.id, address);
+    if (left.length > 0)
+      throw userError("servers.ipPool.portsLeftOn", {
+        address,
+        names: left.join(", "),
+      });
     const [team] = await db
       .select({ name: teamsTable.name })
       .from(teamsTable)
@@ -111,6 +121,7 @@ export async function assignAddressAs(
       });
       await moveNetworks(server.id, input.teamId);
       await markPending(server.id, input.teamId, input.appId ?? null);
+      if (!input.appId) await rehostPublicDatabases(server.id, input.teamId);
     } catch (e) {
       // The bind outlives a reboot: without its row nobody would ever release it.
       await db.delete(ipAssignments).where(eq(ipAssignments.id, id));
@@ -178,6 +189,7 @@ export async function releaseAddressAs(
       throw e;
     }
     await reapplyPorts(row, opts.actor);
+    if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
     await recordActivity(
       "instance",
       activityText("teams.ipReleased", { address: row.address }),
@@ -282,6 +294,7 @@ async function unbind(serverId: string, address: string): Promise<void> {
 // Running ports would stay on the unbound address: they move now, not at the next deploy (decision 2026-12-25).
 async function reapplyPorts(
   row: {
+    id: string;
     serverId: string;
     teamId: string;
     appId: string | null;
@@ -301,6 +314,8 @@ async function reapplyPorts(
         id: appsTable.id,
         name: appsTable.name,
         source: appsTable.source,
+        compose: appsTable.compose,
+        dockerImage: appsTable.dockerImage,
       })
       .from(appsTable)
       .where(mine),
@@ -325,27 +340,82 @@ async function reapplyPorts(
           ),
   ]);
   const ported = new Set(withPorts.map((p) => p.id));
-  const failed: string[] = [];
-  const attempt = (name: string, run: () => Promise<unknown>) =>
+  const left: PortsLeftOn = { apps: [], databases: [] };
+  const names: string[] = [];
+  const attempt = (
+    kind: keyof PortsLeftOn,
+    w: { id: string; name: string },
+    run: () => Promise<unknown>,
+  ) =>
     run().catch((e) => {
-      failed.push(name);
-      console.warn(`[deplo] moving ${name}'s ports off ${row.address}:`, e);
+      left[kind].push(w.id);
+      names.push(w.name);
+      console.warn(`[deplo] moving ${w.name}'s ports off ${row.address}:`, e);
     });
   for (const app of apps)
-    if (app.source === "compose" || ported.has(app.id))
-      await attempt(app.name, () => rerouteApp(app.id));
-  for (const d of dbs) await attempt(d.name, () => rerouteDatabase(d.id));
-  if (failed.length > 0)
-    await recordActivity(
-      "instance",
-      activityText("teams.ipPortsNotMoved", {
+    if (usesComposeStack({ ...app, repo: null }) || ported.has(app.id))
+      await attempt("apps", app, () => rerouteApp(app.id));
+  for (const d of dbs)
+    await attempt("databases", d, () => rerouteDatabase(d.id));
+  if (names.length === 0) return;
+  await db
+    .update(ipAssignments)
+    .set({ portsLeftOn: left })
+    .where(eq(ipAssignments.id, row.id));
+  const text = activityText("teams.ipPortsNotMoved", {
+    address: row.address,
+    names: names.join(", "),
+  });
+  await recordActivity("instance", text, actor, row.appId, row.teamId);
+  const server = await getServerById(row.serverId);
+  dispatchInstanceAlert({
+    key: "ip_ports_not_moved",
+    dedupe: { id: row.id, state: "left" },
+    ...localized((t) => ({
+      title: t("servers.portsNotMoved.title", { address: row.address }),
+      body: t("servers.portsNotMoved.body", {
         address: row.address,
-        names: failed.join(", "),
+        server: server?.name ?? row.serverId,
+        names: names.join(", "),
       }),
-      actor,
-      row.appId,
-      row.teamId,
+    })),
+    path: `/settings/servers/${row.serverId}?tab=network`,
+  });
+}
+
+// A workload deleted since needs nothing more: only the living ones still hold the address up.
+async function portsStillOn(
+  serverId: string,
+  address: string,
+): Promise<string[]> {
+  const db = getDb();
+  const marks = await db
+    .select({ left: ipAssignments.portsLeftOn })
+    .from(ipAssignments)
+    .where(
+      and(
+        eq(ipAssignments.serverId, serverId),
+        eq(ipAssignments.address, address),
+        isNotNull(ipAssignments.portsLeftOn),
+      ),
     );
+  const apps = marks.flatMap((m) => m.left?.apps ?? []);
+  const dbs = marks.flatMap((m) => m.left?.databases ?? []);
+  const [liveApps, liveDbs] = await Promise.all([
+    apps.length
+      ? db
+          .select({ name: appsTable.name })
+          .from(appsTable)
+          .where(inArray(appsTable.id, apps))
+      : [],
+    dbs.length
+      ? db
+          .select({ name: databasesTable.name })
+          .from(databasesTable)
+          .where(inArray(databasesTable.id, dbs))
+      : [],
+  ]);
+  return [...liveApps, ...liveDbs].map((w) => w.name);
 }
 
 // Published ports move to the new address at the next deploy, as any other change that needs one.

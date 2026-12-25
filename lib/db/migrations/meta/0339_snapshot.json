@@ -1,5 +1,5 @@
 {
-  "id": "2ef8378b-b4d0-4935-a030-19eaad35dc13",
+  "id": "c6af12d3-bdb3-47c6-810f-18567e50e2db",
   "prevId": "a0f7ff52-ed49-41ef-82fb-cd694b9c2b77",
   "version": "7",
   "dialect": "postgresql",
@@ -14971,6 +14971,12 @@
         "released_at": {
           "name": "released_at",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ports_left_on": {
+          "name": "ports_left_on",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         }

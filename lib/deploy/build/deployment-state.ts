@@ -20,6 +20,7 @@ import { syncPreviewComment } from "../preview-comment";
 import { captureAfterReady } from "./screenshot";
 import { destroyStack, stopContainer } from "./stack-lifecycle";
 import { appReadOnly, teamBounds } from "../../data/team-lifecycle/bounds";
+import { portsMovedOff } from "../../data/ip-pool/binding";
 
 export function log(
   depId: string,
@@ -300,8 +301,10 @@ export async function commitOutcome(
         }
       : appPatch,
   );
-  if (ok && target.kind !== "preview")
+  if (ok && target.kind !== "preview") {
     await clearPendingChangesCoveredBy(target.appId, depId);
+    await portsMovedOff("apps", target.appId);
+  }
   if (ok)
     void import("../../security-updates/scheduler").then((m) => m.checkSoon());
   const what =

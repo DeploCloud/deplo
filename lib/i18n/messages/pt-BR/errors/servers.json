@@ -103,6 +103,7 @@
     "bindFailed": "{server} não conseguiu assumir {address}. Verifique se o endereço chega até ele.",
     "notDedicated": "{address} não é um endereço dedicado deste servidor. Marque-o primeiro como dedicado.",
     "taken": "{address} já pertence a um time.",
+    "portsLeftOn": "{address} ainda não pode ser atribuído: as portas de {names} ainda estão nele. Ele fica livre quando fizerem um novo deploy, forem iniciados de novo ou excluídos.",
     "appElsewhere": "Essa App não está neste time, ou não está neste servidor.",
     "notAssigned": "Esse endereço não está mais atribuído."
   }

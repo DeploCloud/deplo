@@ -103,6 +103,7 @@
     "bindFailed": "{server} n'a pas pu prendre {address}. Vérifiez que l'adresse est routée vers lui.",
     "notDedicated": "{address} n'est pas une adresse dédiée de ce serveur. Marquez-la d'abord comme dédiée.",
     "taken": "{address} appartient déjà à une équipe.",
+    "portsLeftOn": "{address} ne peut pas encore être attribuée : les ports de {names} y sont encore. Elle se libère quand ils sont de nouveau déployés ou démarrés, ou supprimés.",
     "appElsewhere": "Cette App n'est pas dans cette équipe, ou pas sur ce serveur.",
     "notAssigned": "Cette adresse n'est plus attribuée."
   }

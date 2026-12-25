@@ -11,6 +11,7 @@ import { recordActivity } from "../activity";
 import { deleteBackupsWithTarget } from "../backups/artifact-delete";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { withKeyedLock } from "../keyed-mutex";
+import { portsMovedOff } from "../ip-pool/binding";
 import { enqueueTeardowns } from "../teardown-queue";
 import { assertDataCopyIntact, clearDataCopyError } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
@@ -151,6 +152,7 @@ export async function redeployDatabase(
     } finally {
       conn.close();
     }
+    await portsMovedOff("databases", id);
     await getDb()
       .update(databasesTable)
       .set({ status: "running" })

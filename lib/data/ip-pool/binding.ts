@@ -1,12 +1,15 @@
 import "server-only";
 
-import { and, asc, eq, isNotNull, isNull, or } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
-import { ipAssignments } from "../../db/schema/control-plane/network";
+import {
+  ipAssignments,
+  type PortsLeftOn,
+} from "../../db/schema/control-plane/network";
 import { teamServerUsage } from "../../db/schema/control-plane/quotas";
 import { appNetwork, previewNetwork } from "../../deploy/network";
 import type { PortBinding } from "../../deploy/compose-stack/port-binding";
@@ -134,6 +137,20 @@ export async function portBindingFor(
     drop: true,
     released,
   };
+}
+
+/** A workload just rendered its ports on what its team holds now: no released address waits on it anymore. */
+export async function portsMovedOff(
+  kind: keyof PortsLeftOn,
+  id: string,
+): Promise<void> {
+  const left = ipAssignments.portsLeftOn;
+  await getDb()
+    .update(ipAssignments)
+    .set({
+      portsLeftOn: sql`nullif(jsonb_set(${left}, ${`{${kind}}`}::text[], (${left} -> ${kind}::text) - ${id}::text), '{"apps": [], "databases": []}'::jsonb)`,
+    })
+    .where(sql`${left} -> ${kind}::text @> jsonb_build_array(${id}::text)`);
 }
 
 async function releasedOn(app: BindingApp): Promise<string[]> {

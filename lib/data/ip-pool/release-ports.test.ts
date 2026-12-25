@@ -1,4 +1,4 @@
-import { test, before, after, beforeEach } from "node:test";
+import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 import * as yaml from "js-yaml";
@@ -29,6 +29,7 @@ import {
 } from "../identity-test-helpers";
 import {
   seedApp,
+  seedDeployment,
   seedServer,
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
@@ -39,6 +40,18 @@ import {
   __setAgentAddressesForTest,
 } from "../servers/addresses";
 import { renderCompose } from "../../deploy/build/compose-render";
+import { rerouteApp } from "../../deploy/build/reroute";
+import { commitOutcome } from "../../deploy/build/deployment-state";
+import { decryptSecret } from "../../crypto";
+import { __resetCooldowns } from "../../notify/cooldown";
+import { __settleAlertsForTest } from "../../notify/dispatch";
+import {
+  captureFetch,
+  type FetchCapture,
+} from "../../notify/fetch-capture-test-helpers";
+import type { AlertKey } from "../../types/notification";
+import { saveNotificationChannel } from "../notifications";
+import { rerouteDatabase } from "../databases/stack";
 import { canExposePorts } from "../../membership";
 import { dedicatedIpHint } from "../quotas/quota";
 import { setPoolAddress } from "./pool";
@@ -54,7 +67,8 @@ let db: TestDb;
 let pg: PGlite;
 let deployed: Record<string, string> = {};
 let rerouted: Record<string, string> = {};
-let unreachable: string | null = null;
+let unreachable = new Set<string>();
+let capture: FetchCapture | null = null;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -69,7 +83,7 @@ before(async () => {
         unbindAddress: async () => ({}),
         setNetworkEgress: async () => ({}),
         readStack: async (slug: string) => {
-          if (slug === unreachable) throw new Error("server unreachable");
+          if (unreachable.has(slug)) throw new Error("server unreachable");
           return { exists: true, yaml: deployed[slug] ?? "services: {}\n" };
         },
         reroute: async (req: { slug: string; composeYaml: string }) => {
@@ -89,14 +103,15 @@ after(async () => {
 });
 beforeEach(async () => {
   delete (globalThis as Record<symbol, unknown>)[PROFILE];
-  unreachable = null;
+  unreachable = new Set();
+  __resetCooldowns();
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table databases, server_ip_addresses, ip_assignments, activities restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
   await seedIdentity(db, {
     users: [
-      { id: USER_1, teamId: TEAM_A, role: "owner" },
-      { id: STAFF, teamId: TEAM_B, role: "member", isInstanceAdmin: true },
+      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
+      { id: STAFF, teamId: TEAM_B, role: "owner", isInstanceAdmin: true },
     ],
   });
   await pg.exec(
@@ -146,6 +161,11 @@ beforeEach(async () => {
       ports: [`${GONE}:15432:5432`],
     }),
   };
+});
+
+afterEach(() => {
+  capture?.restore();
+  capture = null;
 });
 
 const staff = <T>(fn: () => Promise<T>) =>
@@ -226,16 +246,56 @@ test("standard profile: releasing the last address puts the ports back on the se
   await storedUnchanged();
 });
 
-test("a workload that cannot be re-applied does not stop the release, and is announced", async () => {
+async function channels(alerts: AlertKey[]): Promise<void> {
+  for (const [userId, teamId, host] of [
+    [USER_1, TEAM_A, "customer"],
+    [STAFF, TEAM_B, "staff"],
+  ])
+    await runWithIdentity({ userId, teamId }, () =>
+      saveNotificationChannel(null, {
+        kind: "webhook",
+        name: "",
+        enabled: true,
+        url: `https://${host}/hook`,
+        target: "",
+        emailFrom: "",
+        emailProvider: "resend",
+        smtpHost: "",
+        smtpPort: 587,
+        smtpUser: "",
+        alerts,
+      }),
+    );
+  capture = captureFetch();
+}
+
+async function failedRelease(...slugs: string[]): Promise<string> {
   const gone = await give(GONE);
   await give(LEFT);
-  unreachable = "web";
+  unreachable = new Set(slugs);
   await release(gone);
+  unreachable = new Set();
+  return gone;
+}
+
+const giveToB = () =>
+  staff(() =>
+    assignAddress({ serverId: SERVER_1, address: GONE, teamId: TEAM_B }),
+  );
+const blockedBy = (name: RegExp) => (e: unknown) =>
+  (e as { key?: string }).key === "servers.ipPool.portsLeftOn" &&
+  name.test(String((e as { params?: { names?: string } }).params?.names));
+
+test("hosting: a workload that cannot be re-applied does not stop the release; the staff hear of it, the team sees it", async () => {
+  await channels(["ip_ports_not_moved"]);
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  const gone = await failedRelease("web");
   const [row] = await db
     .select()
     .from(ipAssignments)
     .where(eq(ipAssignments.id, gone));
   assert.ok(row!.releasedAt, "the release went through");
+  assert.deepEqual(row!.portsLeftOn, { apps: ["prj_web"], databases: [] });
   assert.ok(rerouted.stack && rerouted["db-main"], "the others still moved");
   const [said] = await db
     .select()
@@ -243,4 +303,65 @@ test("a workload that cannot be re-applied does not stop the release, and is ann
     .where(eq(activities.messageKey, "teams.ipPortsNotMoved"));
   assert.equal(said?.teamId, TEAM_A);
   assert.match(said!.message, new RegExp(`prj_web.*${GONE}`));
+  await __settleAlertsForTest();
+  assert.deepEqual(
+    capture!.calls.map((c) => new URL(c.url).hostname),
+    ["staff"],
+    "an instance alert: only the staff's team in hosting",
+  );
+  assert.match(JSON.stringify(capture!.calls[0]!.body), /prj_web/);
+});
+
+test("the address is given to nobody, with the reason, until each workload renders its ports again", async () => {
+  await failedRelease("web", "db-main");
+  await assert.rejects(giveToB(), blockedBy(/prj_web.*main|main.*prj_web/));
+  assert.equal(await rerouteApp("prj_web"), "rerouted");
+  await assert.rejects(giveToB(), blockedBy(/^main$/));
+  assert.equal(await rerouteDatabase("db_main"), "rerouted");
+  await giveToB();
+});
+
+test("a successful deploy of that App frees the address too", async () => {
+  await failedRelease("web");
+  await assert.rejects(giveToB(), blockedBy(/prj_web/));
+  await seedDeployment(db, {
+    id: "dpl_1",
+    appId: "prj_web",
+    status: "building",
+  });
+  await commitOutcome(
+    "dpl_1",
+    { kind: "app", appId: "prj_web", teamId: TEAM_A, name: "web", slug: "web" },
+    { status: "ready" },
+    {},
+  );
+  await giveToB();
+});
+
+test("a deleted workload no longer holds the address", async () => {
+  await failedRelease("web");
+  await assert.rejects(giveToB(), blockedBy(/prj_web/));
+  await db.delete(appsTable).where(eq(appsTable.id, "prj_web"));
+  await giveToB();
+});
+
+test("a public database's connection string follows the address on assign and release", async () => {
+  const host = async () => {
+    const [main] = await db
+      .select({ conn: databasesTable.connectionStringEnc })
+      .from(databasesTable)
+      .where(eq(databasesTable.id, "db_main"));
+    return /@([^:/]+):(\d+)\//.exec(decryptSecret(main!.conn))!.slice(1);
+  };
+  const [server] = (
+    await pg.query(`select host from servers where id = '${SERVER_1}'`)
+  ).rows as { host: string }[];
+  const gone = await give(GONE);
+  assert.deepEqual(await host(), [GONE, "25432"]);
+  const left = await give(LEFT);
+  assert.deepEqual(await host(), [GONE, "25432"], "the first address keeps it");
+  await release(gone);
+  assert.deepEqual(await host(), [LEFT, "25432"]);
+  await release(left);
+  assert.deepEqual(await host(), [server!.host, "25432"]);
 });

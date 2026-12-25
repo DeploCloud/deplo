@@ -103,6 +103,7 @@
     "bindFailed": "{server} konnte {address} nicht übernehmen. Prüfe, ob die Adresse zu ihm geroutet wird.",
     "notDedicated": "{address} ist keine dedizierte Adresse dieses Servers. Markiere sie zuerst als dediziert.",
     "taken": "{address} gehört bereits einem Team.",
+    "portsLeftOn": "{address} kann noch nicht vergeben werden: Die Ports von {names} liegen noch darauf. Sie wird frei, sobald diese ein neues Deployment haben, neu gestartet oder gelöscht werden.",
     "appElsewhere": "Diese App ist nicht in diesem Team oder nicht auf diesem Server.",
     "notAssigned": "Diese Adresse ist nicht mehr zugewiesen."
   }

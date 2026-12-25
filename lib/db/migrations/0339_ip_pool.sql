@@ -10,7 +10,8 @@ CREATE TABLE "ip_assignments" (
 	"assigned_by" text NOT NULL,
 	"assigned_at" timestamp with time zone NOT NULL,
 	"released_by" text,
-	"released_at" timestamp with time zone
+	"released_at" timestamp with time zone,
+	"ports_left_on" jsonb
 );
 --> statement-breakpoint
 CREATE TABLE "server_ip_addresses" (
