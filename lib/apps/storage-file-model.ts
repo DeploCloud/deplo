@@ -1,3 +1,5 @@
+import { clientText } from "../i18n/client-text";
+
 export interface StorageFileDraft {
   path: string;
   status: "loading" | "editable" | "blocked" | "error";
@@ -7,13 +9,11 @@ export interface StorageFileDraft {
   message: string;
 }
 
-const BLOCKED_MESSAGE: Record<"folder" | "binary" | "too-large", string> = {
-  folder: "This path is a folder, not a file. It stays mounted as it is.",
-  binary:
-    "This file isn't text, so it can't be edited here. It stays mounted as it is.",
-  "too-large":
-    "This file is too big to edit here (1 MiB max). It stays mounted as it is.",
-};
+const BLOCKED_KEY = {
+  folder: "fileIsFolder",
+  binary: "fileIsBinary",
+  "too-large": "fileTooLarge",
+} as const;
 
 export function storageFileDraft(
   file: { path: string; state: string; text: string },
@@ -29,16 +29,15 @@ export function storageFileDraft(
       message: "",
     };
   }
-  const known = file.state in BLOCKED_MESSAGE;
   return {
     path: file.path,
     status: "blocked",
     exists: true,
     saved: "",
     draft: "",
-    message: known
-      ? BLOCKED_MESSAGE[file.state as keyof typeof BLOCKED_MESSAGE]
-      : "This path can't be written from here. It stays mounted as it is.",
+    message: clientText(
+      BLOCKED_KEY[file.state as keyof typeof BLOCKED_KEY] ?? "fileUnwritable",
+    ),
   };
 }
 

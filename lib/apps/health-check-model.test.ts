@@ -7,6 +7,7 @@ import {
   healthCheckProblem,
   healthCheckToForm,
 } from "./health-check-model";
+import { storageFileDraft } from "./storage-file-model";
 import type { HealthCheck } from "../types/container";
 
 const SAVED: HealthCheck = {
@@ -113,4 +114,19 @@ test("the timeout has to be shorter than the interval", () => {
 test("no check is never a problem", () => {
   assert.equal(healthCheckProblem(null), null);
   assert.equal(healthCheckProblem(SAVED), null);
+});
+
+test("the hint and a blocked file speak the page's language", (t) => {
+  Object.assign(globalThis, { document: { documentElement: { lang: "it" } } });
+  t.after(() => {
+    delete (globalThis as { document?: unknown }).document;
+  });
+  assert.equal(
+    healthCheckProblem({ ...SAVED, path: "healthz" }),
+    "Il percorso deve iniziare con una barra.",
+  );
+  assert.match(
+    storageFileDraft({ path: "x", state: "folder", text: "" }).message,
+    /è una cartella/,
+  );
 });
