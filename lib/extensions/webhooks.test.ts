@@ -23,6 +23,8 @@ import { stopHost } from "./host/process";
 
 import { POST } from "@/app/api/extensions/[id]/hooks/[hook]/[[...rest]]/route";
 import {
+  PUBLIC_IP_REQUESTS_PER_MINUTE,
+  PUBLIC_IP_WAITING,
   PUBLIC_REFUSALS_PER_MINUTE,
   PUBLIC_REQUESTS_PER_MINUTE,
   REQUESTS_PER_MINUTE,
@@ -160,6 +162,30 @@ async function asProfile(origin: "profile" | "upload" = "profile") {
       ),
     },
   });
+}
+
+async function patchHooks(
+  change: (
+    w: NonNullable<Manifest["webhooks"]>[number],
+  ) => NonNullable<Manifest["webhooks"]>[number],
+) {
+  const [row] = await db.select().from(extensionInstallations);
+  const m = row.manifest as Manifest;
+  await db
+    .update(extensionInstallations)
+    .set({ manifest: { ...m, webhooks: m.webhooks!.map(change) } });
+}
+
+// Waits for that many webhook runs to be over.
+async function ended(count: number) {
+  for (let i = 0; i < 300; i++) {
+    const runs = (await db.select().from(extensionRuns)).filter(
+      (r) => r.trigger === "webhook",
+    );
+    if (runs.length >= count && runs.every((r) => r.finishedAt)) return;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  throw new Error("the webhooks never ended");
 }
 
 const PUBLIC = "/api/extensions/hooked/hooks/ask";
@@ -353,8 +379,10 @@ test("public takes 1200 a minute, the others 120", async () => {
         resetAt: new Date(Date.now() + 40_000).toISOString(),
       })
       .onConflictDoUpdate({ target: rateLimits.key, set: { count } });
+  // The public address and the secret one of the same webhook each have their own count.
   for (const [address, hook, cap] of [
-    [PUBLIC, "ask", PUBLIC_REQUESTS_PER_MINUTE],
+    [PUBLIC, "ask:public", PUBLIC_REQUESTS_PER_MINUTE],
+    [ask, "ask", REQUESTS_PER_MINUTE],
     [url, "incoming", REQUESTS_PER_MINUTE],
   ] as const) {
     await spent(hook, cap - 1);
@@ -384,9 +412,79 @@ test("twenty 401 answers block that IP, not another, and no worker runs for it",
   const [cap] = await db
     .select()
     .from(rateLimits)
-    .where(eq(rateLimits.key, `extension-webhook:${id}:ask`));
+    .where(eq(rateLimits.key, `extension-webhook:${id}:ask:public`));
   assert.equal(cap.count, PUBLIC_REFUSALS_PER_MINUTE, "it spends no request");
   assert.equal((await post(PUBLIC, {}, from("203.0.113.10"))).status, 200);
+});
+
+test("401 answers together stop at twenty too, and a webhook that does not answer counts them", async () => {
+  await asProfile();
+  const no = { answer: { status: 401 } };
+  const seen: number[] = [];
+  for (let round = 0; round < 4; round++)
+    seen.push(
+      ...(await Promise.all(
+        Array.from({ length: PUBLIC_IP_WAITING }, () =>
+          post(PUBLIC, no, from("203.0.113.9")).then((r) => r.status),
+        ),
+      )),
+    );
+  assert.equal(
+    seen.filter((s) => s === 401).length,
+    PUBLIC_REFUSALS_PER_MINUTE,
+  );
+  assert.equal(await webhookRuns(), PUBLIC_REFUSALS_PER_MINUTE);
+
+  await patchHooks((w) => (w.id === "ask" ? { ...w, sync: false } : w));
+  const runs = await webhookRuns();
+  for (let i = 0; i < PUBLIC_REFUSALS_PER_MINUTE; i++) {
+    assert.equal((await post(PUBLIC, no, from("203.0.113.8"))).status, 202);
+    await ended(runs + i + 1);
+  }
+  assert.equal((await post(PUBLIC, no, from("203.0.113.8"))).status, 429);
+});
+
+test("one IP takes 600 a minute whatever the answers, and none of everyone's once over", async () => {
+  await asProfile();
+  const key = `extension-webhook-ip:${id}:ask:203.0.113.9`;
+  await db.insert(rateLimits).values({
+    key,
+    count: PUBLIC_IP_REQUESTS_PER_MINUTE - 1,
+    resetAt: new Date(Date.now() + 40_000).toISOString(),
+  });
+  const missing = { answer: { status: 404 } };
+  const statuses = [];
+  for (let i = 0; i < 4; i++)
+    statuses.push((await post(PUBLIC, missing, from("203.0.113.9"))).status);
+  assert.deepEqual(statuses, [404, 429, 429, 429]);
+  assert.equal((await post(PUBLIC, {}, from("203.0.113.10"))).status, 200);
+  const [cap] = await db
+    .select()
+    .from(rateLimits)
+    .where(eq(rateLimits.key, `extension-webhook:${id}:ask:public`));
+  assert.equal(cap.count, 2);
+  assert.equal(PUBLIC_IP_REQUESTS_PER_MINUTE, 600);
+});
+
+test("one IP has ten waiting at most, so another still gets its answer", async () => {
+  await asProfile();
+  const slow = Array.from({ length: 30 }, () =>
+    post(PUBLIC, { spin: 100 }, from("203.0.113.9")),
+  );
+  const other = await post(PUBLIC, {}, from("203.0.113.10"));
+  assert.equal(other.status, 200);
+  const answers = await Promise.all(slow);
+  const limited = answers.filter((r) => r.status === 429);
+  assert.equal(limited.length, 30 - PUBLIC_IP_WAITING);
+  assert.ok(Number(limited[0].headers.get("retry-after")) > 0);
+  assert.deepEqual((await limited[0].json()).error, {
+    code: "rate_limited",
+    message: "Too many requests",
+    owner: "billing",
+  });
+  assert.equal(PUBLIC_IP_WAITING, 10);
+  // Once they are done, it may ask again.
+  assert.equal((await post(PUBLIC, {}, from("203.0.113.9"))).status, 200);
 });
 
 test("a frozen Deplo answers no webhook, a paused extension says when to retry", async () => {
@@ -456,13 +554,15 @@ test("on a public webhook Deplo's own errors say whose they are, a private one k
     assert.deepEqual(await told(address, { spin: 1_000 }), [504, error]);
   }
 
-  const key = `extension-webhook:${id}:ask`;
   const resetAt = new Date(Date.now() + 40_000).toISOString();
   const count = PUBLIC_REQUESTS_PER_MINUTE;
-  await db
-    .insert(rateLimits)
-    .values({ key, count, resetAt })
-    .onConflictDoUpdate({ target: rateLimits.key, set: { count, resetAt } });
+  for (const address of ["ask", "ask:public"]) {
+    const key = `extension-webhook:${id}:${address}`;
+    await db
+      .insert(rateLimits)
+      .values({ key, count, resetAt })
+      .onConflictDoUpdate({ target: rateLimits.key, set: { count, resetAt } });
+  }
   const limited = await post(PUBLIC);
   assert.ok(Number(limited.headers.get("retry-after")) > 0);
   assert.deepEqual(

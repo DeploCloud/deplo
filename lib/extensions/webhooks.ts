@@ -23,6 +23,10 @@ export const REQUESTS_PER_MINUTE = 120;
 export const PUBLIC_REQUESTS_PER_MINUTE = 1200;
 // `401` answers to one address before it waits out the minute without a worker.
 export const PUBLIC_REFUSALS_PER_MINUTE = 20;
+// One address, whatever the worker answers it.
+export const PUBLIC_IP_REQUESTS_PER_MINUTE = 600;
+// Runs one address may have queued or going at once: a single worker runs at a time, for every extension.
+export const PUBLIC_IP_WAITING = 10;
 
 // Derived, so nothing is stored: a new installation, or another DEPLO_SECRET, is a new address.
 const secretOf = (installationId: string, id: string) =>
@@ -43,6 +47,9 @@ export const isWebhookSecret = (
 /** The address of a public webhook: no secret in it, the extension's worker checks who calls. */
 export const publicWebhookPath = (slug: string, id: string) =>
   `/api/extensions/${slug}/hooks/${id}`;
+
+// Public webhook runs not over yet, by caller: in this process, like the queue they wait in.
+const waiting = new Map<string, number>();
 
 type Installation = typeof extensionInstallations.$inferSelect;
 
@@ -94,6 +101,39 @@ function checkedAnswer(value: unknown): WebhookAnswer | string {
     : (parsed.error.issues[0]?.message ?? "it is not an answer");
 }
 
+const refusalsKey = (caller: string) => `extension-webhook-401:${caller}`;
+
+/** Seconds a request has to wait for, 0 when it may run. One address is judged first, so it never uses up everyone's. */
+async function spent(
+  installationId: string,
+  id: string,
+  isPublic: boolean,
+  { caller, ahead }: { caller: string; ahead: number },
+): Promise<number> {
+  const minute = { windowMs: 60_000 };
+  if (isPublic) {
+    // Whatever is still waiting may be a refusal too.
+    const refused = await rateLimitSpent(
+      refusalsKey(caller),
+      PUBLIC_REFUSALS_PER_MINUTE - ahead,
+    );
+    if (refused) return refused;
+    const own = await rateLimit(`extension-webhook-ip:${caller}`, {
+      limit: PUBLIC_IP_REQUESTS_PER_MINUTE,
+      ...minute,
+    });
+    if (!own.ok) return Math.max(1, own.retryAfterSec);
+  }
+  const all = await rateLimit(
+    `extension-webhook:${installationId}:${id}${isPublic ? ":public" : ""}`,
+    {
+      limit: isPublic ? PUBLIC_REQUESTS_PER_MINUTE : REQUESTS_PER_MINUTE,
+      ...minute,
+    },
+  );
+  return all.ok ? 0 : Math.max(1, all.retryAfterSec);
+}
+
 /**
  * Hands a request to the extension's worker. The caller already checked the secret, or that the webhook is public.
  * Answers at once, unless the webhook is `sync`: then it waits for the worker, its queue included.
@@ -117,21 +157,27 @@ export async function receiveWebhook(
         (Date.parse(row.pausedUntil!) - received) / 1000,
       ),
     };
-  const refusals = `extension-webhook-401:${installationId}:${id}:${clientKeyAddress(opts.ip ?? "unknown")}`;
+  const caller = `${installationId}:${id}:${clientKeyAddress(opts.ip ?? "unknown")}`;
+  const ahead = waiting.get(caller) ?? 0;
   if (opts.public) {
-    // Before the cap, so whoever tries keys cannot use up everyone else's requests.
-    const retryAfterSec = await rateLimitSpent(
-      refusals,
-      PUBLIC_REFUSALS_PER_MINUTE,
-    );
-    if (retryAfterSec) return { kind: "limited", retryAfterSec };
+    if (ahead >= PUBLIC_IP_WAITING)
+      return { kind: "limited", retryAfterSec: 1 };
+    waiting.set(caller, ahead + 1);
   }
-  const minute = await rateLimit(`extension-webhook:${installationId}:${id}`, {
-    limit: opts.public ? PUBLIC_REQUESTS_PER_MINUTE : REQUESTS_PER_MINUTE,
-    windowMs: 60_000,
+  const over = () => {
+    if (!opts.public) return;
+    const left = waiting.get(caller)! - 1;
+    if (left) waiting.set(caller, left);
+    else waiting.delete(caller);
+  };
+  const retryAfterSec = await spent(installationId, id, opts.public, {
+    caller,
+    ahead,
   });
-  if (!minute.ok)
-    return { kind: "limited", retryAfterSec: minute.retryAfterSec };
+  if (retryAfterSec) {
+    over();
+    return { kind: "limited", retryAfterSec };
+  }
   const run = runWorker(
     installationId,
     { group: "webhooks", name: id },
@@ -141,37 +187,38 @@ export async function receiveWebhook(
     },
   )
     .then(async (outcome): Promise<WebhookResult> => {
+      const answer = outcome.ok ? checkedAnswer(outcome.value) : null;
+      // Counted here, so a refusal nobody waited for counts too.
+      if (opts.public && typeof answer === "object" && answer?.status === 401)
+        await rateLimit(refusalsKey(caller), {
+          limit: PUBLIC_REFUSALS_PER_MINUTE,
+          windowMs: 60_000,
+        });
       if (!hook.sync) return { kind: "accepted" };
-      if (!outcome.ok) return { kind: "failed" };
-      const answer = checkedAnswer(outcome.value);
+      if (answer === null) return { kind: "failed" };
       if (typeof answer === "string") {
         console.error(
           `[extension:${row.slug}] webhooks.${id} gave an answer Deplo does not send: ${answer}`,
         );
         return { kind: "failed" };
       }
-      // Counted here, so a refusal nobody waited for counts too.
-      if (opts.public && answer.status === 401)
-        await rateLimit(refusals, {
-          limit: PUBLIC_REFUSALS_PER_MINUTE,
-          windowMs: 60_000,
-        });
       return { kind: "answer", answer };
     })
     .catch((e): WebhookResult => {
       console.error("[extensions] a webhook failed:", e);
       return { kind: "failed" };
-    });
+    })
+    .finally(over);
   // Senders wait a few seconds at most, and the worker may queue: the run's outcome is in its log.
   if (!hook.sync) return { kind: "accepted" };
   const waitMs =
     (row.manifest as Manifest).worker?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   let timer: ReturnType<typeof setTimeout>;
-  const over = new Promise<WebhookResult>((resolve) => {
+  const late = new Promise<WebhookResult>((resolve) => {
     timer = setTimeout(
       () => resolve({ kind: "timeout" }),
       received + waitMs - Date.now(),
     );
   });
-  return Promise.race([run, over]).finally(() => clearTimeout(timer));
+  return Promise.race([run, late]).finally(() => clearTimeout(timer));
 }
