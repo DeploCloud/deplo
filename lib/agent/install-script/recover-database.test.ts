@@ -30,7 +30,7 @@ async function host() {
     `services:\n  postgres:\n    image: postgres:16-alpine\n  deplo:\n    image: ${NEW}\n`,
   );
   await writeFile(join(dir, ".env"), "");
-  await writeFile(join(dir, ".install-state"), `image=${NEW}\n`);
+  await writeFile(join(dir, ".install-state"), `image=${NEW}\nversion=0.9.0\n`);
   const dump = join(dir, "backups", "pre-update-20261201-000000.sql.gz");
   await writeFile(dump, gzipSync("-- the copy before the update\n"));
   await writeFile(dump.replace(/\.sql\.gz$/, ".image"), `${OLD}\n`);
@@ -98,7 +98,8 @@ test("a restore saves the database now, puts back the copy and its version", asy
   const compose = await h.read("docker-compose.yml");
   assert.match(compose, /image: postgres:16-alpine/);
   assert.match(compose, /image: ghcr.io\/deplocloud\/deplo:0\.8\.4/);
-  assert.equal(await h.read(".install-state"), `image=${OLD}\n`);
+  // The next update starts from this version: a stale one sends it past the stops it needs.
+  assert.equal(await h.read(".install-state"), `image=${OLD}\nversion=0.8.4\n`);
   const kept = (await readdir(join(h.dir, "backups"))).filter((f) =>
     /^before-restore-.*\.sql\.gz$/.test(f),
   );

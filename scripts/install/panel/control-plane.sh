@@ -181,7 +181,7 @@ restore_database() {
   fi
   if [ -n "\$image" ]; then
     sed -i "/^    image: postgres:/!s|^    image: .*|    image: \$image|" "$DEPLO_DIR/docker-compose.yml"
-    sed -i "s|^image=.*|image=\$image|" "$STATE_FILE" 2>/dev/null || true
+    sed -i -e "s|^image=.*|image=\$image|" -e "s|^version=.*|version=\${image##*:}|" "$STATE_FILE" 2>/dev/null || true
   fi
   dc up -d deplo
   echo "  Restored. The database as it was is in \$keep."
