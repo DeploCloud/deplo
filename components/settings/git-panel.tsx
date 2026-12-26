@@ -493,7 +493,7 @@ function ConnectionCard({
           </Badge>
           {conn.tokenExpiresAt && (
             <Badge variant="muted">
-              {t("tokenExpires", { date: conn.tokenExpiresAt.slice(0, 10) })}
+              {t("tokenExpires", { date: f.date(conn.tokenExpiresAt) })}
             </Badge>
           )}
           {conn.allowPrivateEndpoint && (
