@@ -7,9 +7,12 @@ import {
   appState,
   applyAppSuspension,
   cancelScheduledAppClosure,
+  closingApp,
   releaseAppSuspension,
   scheduleAppClosure,
 } from "../team-lifecycle/app-suspension";
+import { keepingAdminsATeam } from "../team-lifecycle/closure";
+import { lastAppLock } from "../team-lifecycle/empty-team";
 import { lifecycleLock, teamState } from "../team-lifecycle/suspension";
 import { requireInstanceBadge } from "./gate";
 import { onceSaved, whenFree } from "./on-saved";
@@ -55,14 +58,20 @@ export const appActions: InstanceRunners<
   },
   "apps.close": async ({ appId, reason, graceDays }, { actor }) => {
     requireInstanceBadge("manage_services");
-    await teamFree(appId);
+    const { teamId } = await appState(appId);
+    await whenFree(lastAppLock(teamId), lifecycleLock(teamId));
     return onceSaved(`apps.close of ${appId}`, (saved) =>
-      scheduleAppClosure(appId, {
-        reason,
-        graceDays,
-        actor,
-        onSaved: (closesAt) => saved({ ...ACCEPTED, closesAt }),
-      }),
+      closingApp(
+        appId,
+        () =>
+          scheduleAppClosure(appId, {
+            reason,
+            graceDays,
+            actor,
+            onSaved: (closesAt) => saved({ ...ACCEPTED, closesAt }),
+          }),
+        keepingAdminsATeam,
+      ),
     );
   },
   "apps.cancel_close": async ({ appId }, { actor }) => {

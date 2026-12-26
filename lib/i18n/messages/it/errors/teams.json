@@ -50,7 +50,8 @@
   },
   "closing": {
     "cancelFirst": "Questo team è in chiusura. Annulla la chiusura prima di riattivarlo.",
-    "onlyTeam": "Questa chiusura ti lascerebbe senza un team. Crea prima un altro team, poi riprova."
+    "onlyTeam": "Questa chiusura ti lascerebbe senza un team. Crea prima un altro team, poi riprova.",
+    "adminOnlyTeam": "Questa chiusura lascerebbe un amministratore dell'istanza senza un team. Crea prima un altro team per questa persona, poi riprova."
   },
   "ceiling": {
     "unknown": "“{capability}” non è un permesso",

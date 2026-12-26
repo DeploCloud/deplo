@@ -248,6 +248,32 @@ test("teams.close answers with its date before anything has stopped, and keeps i
   assert.ok(after.suspendedAt, "a cancelled closure stays suspended");
 });
 
+test("teams.close never takes an instance admin's last team, whoever asks", async () => {
+  const close = (teamId: string, clicker?: typeof ANNA) =>
+    run("teams.close", { teamId, graceDays: 0 }, clicker);
+  const other = { id: USER_1, name: "Someone else" };
+  for (const clicker of [undefined, ANNA, other]) {
+    await assert.rejects(
+      close(TEAM_B, clicker),
+      refusal("teams.closing.adminOnlyTeam"),
+    );
+    const state = await teamState(TEAM_B);
+    assert.deepEqual([state.suspendedAt, state.terminateAfter], [null, null]);
+  }
+  const { teamId } = await run("teams.provision", {
+    name: "Bought by staff",
+    ownerUserId: STAFF,
+    preset: "managed",
+    deleteWhenEmpty: false,
+  });
+  assert.ok((await close(teamId)).accepted, "staff may buy and leave too");
+  await assert.rejects(
+    close(TEAM_B),
+    refusal("teams.closing.adminOnlyTeam"),
+    "a team on its way out does not count",
+  );
+});
+
 test("a refusal comes back at once, and nothing has changed", async () => {
   for (const action of [
     "teams.suspend",

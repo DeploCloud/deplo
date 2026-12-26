@@ -314,11 +314,23 @@ export async function closeApp(
 ): Promise<string> {
   const { userId } = await requireInstanceAdmin();
   const actor = await actorName();
-  const close = () => scheduleAppClosure(appId, { reason, actor });
+  return closingApp(
+    appId,
+    () => scheduleAppClosure(appId, { reason, actor }),
+    (teamId, close) => keepingATeam(userId, teamId, close),
+  );
+}
+
+/** Runs an App's closure; one that takes its team along goes through `keeping`, which may refuse. */
+export async function closingApp<T>(
+  appId: string,
+  close: () => Promise<T>,
+  keeping: (teamId: string, close: () => Promise<T>) => Promise<T>,
+): Promise<T> {
   const { teamId } = await appState(appId);
   return withKeyedLock(lastAppLock(teamId), async () => {
     const emptied = await emptiedTeam(appId);
-    return emptied ? keepingATeam(userId, emptied, close) : close();
+    return emptied ? keeping(emptied, close) : close();
   });
 }
 

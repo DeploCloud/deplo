@@ -1,10 +1,13 @@
 import "server-only";
 
-import { and, eq, isNotNull, lte, max } from "drizzle-orm";
+import { and, desc, eq, isNotNull, lte, max } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
-import { teams as teamsTable } from "../../db/schema/control-plane/identity";
+import {
+  teams as teamsTable,
+  users as usersTable,
+} from "../../db/schema/control-plane/identity";
 import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { requireInstanceAdmin, teamsForUser } from "../../membership";
@@ -85,14 +88,40 @@ export async function keepingATeam<T>(
   userId: string,
   teamId: string,
   close: () => Promise<T>,
+  refused: "onlyTeam" | "adminOnlyTeam" = "onlyTeam",
 ): Promise<T> {
   // deleteTeam's lock: a close and a delete at once would each see the other team alive.
   return withKeyedLock(`team-delete:${userId}`, async () => {
     const mine = await withoutRequestCache(() => teamsForUser(userId));
     if (mine.length === 1 && mine[0]!.id === teamId)
-      throw userError("teams.closing.onlyTeam");
+      throw userError(`teams.closing.${refused}`);
     return close();
   });
+}
+
+/** The same rule when nobody may have clicked: no instance admin loses their last team. */
+export async function keepingAdminsATeam<T>(
+  teamId: string,
+  close: () => Promise<T>,
+): Promise<T> {
+  const admins = await getDb()
+    .select({ id: usersTable.id })
+    .from(membershipsTable)
+    .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
+    .where(
+      and(
+        eq(membershipsTable.teamId, teamId),
+        eq(usersTable.isInstanceAdmin, true),
+      ),
+    )
+    // One order for everyone: two closures never wait on each other's locks.
+    .orderBy(desc(usersTable.id));
+  return admins.reduce<() => Promise<T>>(
+    (next, { id }) =>
+      () =>
+        keepingATeam(id, teamId, next, "adminOnlyTeam"),
+    close,
+  )();
 }
 
 /** Ungated, for the hosting engine too. Returns when the team is deleted; a second call keeps that date. */

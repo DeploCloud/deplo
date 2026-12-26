@@ -50,7 +50,8 @@
   },
   "closing": {
     "cancelFirst": "Este equipo se está cerrando. Cancela el cierre antes de reactivarlo.",
-    "onlyTeam": "Este cierre te dejaría sin equipo. Crea primero otro equipo y vuelve a intentarlo."
+    "onlyTeam": "Este cierre te dejaría sin equipo. Crea primero otro equipo y vuelve a intentarlo.",
+    "adminOnlyTeam": "Este cierre dejaría a un administrador de la instancia sin equipo. Crea primero otro equipo para esa persona y vuelve a intentarlo."
   },
   "ceiling": {
     "unknown": "“{capability}” no es un permiso",

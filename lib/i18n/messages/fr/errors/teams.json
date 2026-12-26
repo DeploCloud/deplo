@@ -50,7 +50,8 @@
   },
   "closing": {
     "cancelFirst": "Cette équipe est en cours de fermeture. Annulez la fermeture avant de la réactiver.",
-    "onlyTeam": "Cette fermeture vous laisserait sans équipe. Créez d'abord une autre équipe, puis réessayez."
+    "onlyTeam": "Cette fermeture vous laisserait sans équipe. Créez d'abord une autre équipe, puis réessayez.",
+    "adminOnlyTeam": "Cette fermeture laisserait un administrateur de l'instance sans équipe. Créez d'abord une autre équipe pour cette personne, puis réessayez."
   },
   "ceiling": {
     "unknown": "« {capability} » n'est pas une autorisation",

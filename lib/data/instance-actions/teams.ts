@@ -15,6 +15,7 @@ import { writeTeamQuota } from "../quotas/quota";
 import { insertCeiling, writeTeamCeiling } from "../team-lifecycle/ceiling";
 import {
   cancelScheduledClosure,
+  keepingAdminsATeam,
   scheduleTeamClosure,
 } from "../team-lifecycle/closure";
 import {
@@ -98,12 +99,14 @@ export const teamActions: InstanceRunners<
     requireInstanceBadge("manage_services");
     await whenFree(lifecycleLock(teamId));
     return onceSaved(`teams.close of ${teamId}`, (saved) =>
-      scheduleTeamClosure(teamId, {
-        reason,
-        graceDays,
-        actor,
-        onSaved: (closesAt) => saved({ ...ACCEPTED, closesAt }),
-      }),
+      keepingAdminsATeam(teamId, () =>
+        scheduleTeamClosure(teamId, {
+          reason,
+          graceDays,
+          actor,
+          onSaved: (closesAt) => saved({ ...ACCEPTED, closesAt }),
+        }),
+      ),
     );
   },
   "teams.cancel_close": async ({ teamId }, { actor }) => {

@@ -50,7 +50,8 @@
   },
   "closing": {
     "cancelFirst": "This team is closing. Cancel the closure before reactivating it.",
-    "onlyTeam": "Closing this would leave you without a team. Create another team first, then try again."
+    "onlyTeam": "Closing this would leave you without a team. Create another team first, then try again.",
+    "adminOnlyTeam": "Closing this would leave an instance admin without a team. Create another team for them first, then try again."
   },
   "ceiling": {
     "unknown": "“{capability}” is not a permission",

@@ -50,7 +50,8 @@
   },
   "closing": {
     "cancelFirst": "Dieses Team wird geschlossen. Brich die Schließung ab, bevor du es reaktivierst.",
-    "onlyTeam": "Damit hättest du kein Team mehr. Erstelle zuerst ein anderes Team und versuche es dann erneut."
+    "onlyTeam": "Damit hättest du kein Team mehr. Erstelle zuerst ein anderes Team und versuche es dann erneut.",
+    "adminOnlyTeam": "Damit hätte ein Instanz-Admin kein Team mehr. Erstelle zuerst ein anderes Team für diese Person und versuche es dann erneut."
   },
   "ceiling": {
     "unknown": "„{capability}“ ist keine Berechtigung",

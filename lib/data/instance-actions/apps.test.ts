@@ -18,6 +18,7 @@ import {
   deployments,
 } from "../../db/schema/control-plane/deployments";
 import { domains } from "../../db/schema/control-plane/domains";
+import { teams } from "../../db/schema/control-plane/identity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import {
   ipAssignments,
@@ -41,7 +42,7 @@ import { relocateAppOffServer } from "../apps/source";
 import { withKeyedLock } from "../keyed-mutex";
 import { writeTeamQuota } from "../quotas/quota";
 import { writeTeamCeiling } from "../team-lifecycle/ceiling";
-import { lifecycleLock } from "../team-lifecycle/suspension";
+import { lifecycleLock, teamState } from "../team-lifecycle/suspension";
 import { appActions } from "./apps";
 import { fakeCatalog } from "./catalog-test-helpers";
 import { assertOnlyItsBadge } from "./gate-test-helpers";
@@ -329,6 +330,21 @@ test("apps.close answers its date before anything stops, keeps it, and cancels",
   const after = await row();
   assert.equal(after.terminateAfter, null);
   assert.ok(after.suspendedAt, "a kept App stays suspended");
+});
+
+test("apps.close never takes an instance admin's last team with its last App", async () => {
+  await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  await db
+    .update(teams)
+    .set({ deleteWhenEmpty: true })
+    .where(eq(teams.id, TEAM_B));
+  const close = () => run("apps.close", { appId: "prj_b", graceDays: 0 });
+  await assert.rejects(close(), refusal("teams.closing.adminOnlyTeam"));
+  assert.equal((await row("prj_b")).terminateAfter, null);
+  await seedApp(db, { id: "prj_c", slug: "c", teamId: TEAM_B });
+  assert.ok((await close()).accepted, "the team keeps its other App");
+  await withKeyedLock(lifecycleLock(TEAM_B), async () => {});
+  assert.equal((await teamState(TEAM_B)).terminateAfter, null);
 });
 
 test("a refusal comes back at once", async () => {

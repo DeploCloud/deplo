@@ -50,7 +50,8 @@
   },
   "closing": {
     "cancelFirst": "Esta equipe está sendo encerrada. Cancele o encerramento antes de reativá-la.",
-    "onlyTeam": "Este encerramento deixaria você sem equipe. Crie outra equipe primeiro e tente de novo."
+    "onlyTeam": "Este encerramento deixaria você sem equipe. Crie outra equipe primeiro e tente de novo.",
+    "adminOnlyTeam": "Este encerramento deixaria um administrador da instância sem equipe. Crie outra equipe para essa pessoa primeiro e tente de novo."
   },
   "ceiling": {
     "unknown": "“{capability}” não é uma permissão",
