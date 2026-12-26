@@ -54,6 +54,7 @@ export function Combobox<T>({
   footer?: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
+  const listId = `${React.useId()}-listbox`;
   const [query, setQuery] = React.useState("");
   const [highlight, setHighlight] = React.useState(0);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
@@ -216,7 +217,10 @@ export function Combobox<T>({
           id={id}
           role="combobox"
           aria-expanded={open}
-          aria-controls={id ? `${id}-listbox` : undefined}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={
+            open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
+          }
           aria-autocomplete="list"
           autoComplete="off"
           spellCheck={false}
@@ -260,7 +264,7 @@ export function Combobox<T>({
           createPortal(
             <motion.div
               ref={menuRef}
-              id={id ? `${id}-listbox` : undefined}
+              id={listId}
               role="listbox"
               data-state="open"
               className={cn(
@@ -294,6 +298,7 @@ export function Combobox<T>({
                         <button
                           type="button"
                           role="option"
+                          id={`${listId}-${i}`}
                           ref={i === activeIndex ? activeRef : undefined}
                           aria-selected={getKey(item) === value}
                           onMouseEnter={() => setHighlight(i)}
