@@ -1,3 +1,4 @@
+import { parseEnvFile } from "./env-file";
 import type { ActionResult } from "./result";
 
 export interface BulkEnvItem {
@@ -23,6 +24,15 @@ const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ");
 const commented = (note: string) =>
   note.split(/\r?\n/).map((line) => `# ${line}`);
 
+// Quoted, never escaped: parseEnvFile takes what stands between the quotes as it is.
+function quoted(value: string): string {
+  const forms = [`"${value}"`, `'${value}'`];
+  if (/["\\$]/.test(value)) forms.reverse();
+  return (
+    forms.find((f) => parseEnvFile(`K=${f}`)[0]?.value === value) ?? forms[0]
+  );
+}
+
 // A scope is a heading with a blank line under it, so pasting the copy back reads only notes as notes.
 export function copyEnvItems(items: BulkEnvItem[]): string {
   const out: string[] = [];
@@ -34,7 +44,7 @@ export function copyEnvItems(items: BulkEnvItem[]): string {
     }
     scope = item.scope ?? scope;
     if (item.note) out.push(...commented(item.note));
-    out.push(`${item.key}=${JSON.stringify(item.value)}`);
+    out.push(`${item.key}=${quoted(item.value ?? "")}`);
   }
   return out.join("\n");
 }

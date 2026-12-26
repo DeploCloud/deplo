@@ -26,8 +26,29 @@ test("copy includes only readable Plain values and keeps scopes and special char
   );
   assert.equal(
     copyEnvItems(items),
-    '# --- API ---\n\nPORT="3000"\nEMPTY=""\nTEXT=' +
-      JSON.stringify(items[5].value),
+    `# --- API ---\n\nPORT="3000"\nEMPTY=""\nTEXT='${items[5].value}'`,
+  );
+});
+
+test("a copy pasted back gives the same values, whatever is in them", () => {
+  const values = [
+    '{"a":"b","n":1}',
+    "C:\\new\\table",
+    "-----BEGIN KEY-----\nabc+/=\n-----END KEY-----\n",
+    `it's "both"`,
+    "a # b",
+    "p$ss",
+    " padded ",
+  ];
+  const items = values.map((value, i) => ({
+    id: `${i}`,
+    key: `K${i}`,
+    type: "plain",
+    value,
+  }));
+  assert.deepEqual(
+    parseEnvFile(copyEnvItems(items)).map((e) => e.value),
+    values,
   );
 });
 
