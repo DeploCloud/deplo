@@ -103,6 +103,7 @@
       "body": "{brand} wurde neu gestartet, während sie liefen. Sie sind als fehlgeschlagen markiert."
     },
     "restoreFailed": "Wiederherstellung von {label} fehlgeschlagen",
+    "restoreInterrupted": "Das Panel wurde neu gestartet, bevor die Wiederherstellung fertig war. Starte sie erneut.",
     "restored": {
       "title": "{label} wiederhergestellt",
       "body": "Die Daten wurden wiederhergestellt."

@@ -103,6 +103,7 @@
       "body": "{brand} a redémarré pendant qu'elles tournaient. Elles sont marquées en échec."
     },
     "restoreFailed": "Échec de la restauration de {label}",
+    "restoreInterrupted": "Le panneau a redémarré avant la fin de la restauration. Relancez la restauration.",
     "restored": {
       "title": "Restauration de {label} terminée",
       "body": "Les données sont de nouveau en place."

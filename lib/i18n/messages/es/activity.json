@@ -213,6 +213,7 @@
   "backups": {
     "paused": "Programación de copias {name} pausada",
     "resumed": "Programación de copias {name} reanudada",
+    "restoreInterrupted": "Falló la restauración de {name}: el panel se reinició antes de que terminara",
     "deleted": "Programación de copias {name} eliminada"
   },
   "notifications": {

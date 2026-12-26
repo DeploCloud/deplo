@@ -213,6 +213,7 @@
   "backups": {
     "paused": "Paused backup schedule {name}",
     "resumed": "Resumed backup schedule {name}",
+    "restoreInterrupted": "Restore of {name} failed: the panel restarted before it finished",
     "deleted": "Deleted backup schedule {name}"
   },
   "notifications": {

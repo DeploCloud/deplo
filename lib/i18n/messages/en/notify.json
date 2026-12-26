@@ -103,6 +103,7 @@
       "body": "{brand} restarted while they were running. They are marked failed."
     },
     "restoreFailed": "Restore of {label} failed",
+    "restoreInterrupted": "The panel restarted before the restore finished. Restore it again.",
     "restored": {
       "title": "Restored {label}",
       "body": "The data is back in place."

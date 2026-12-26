@@ -213,6 +213,7 @@
   "backups": {
     "paused": "Planification de sauvegarde {name} mise en pause",
     "resumed": "Planification de sauvegarde {name} reprise",
+    "restoreInterrupted": "Échec de la restauration de {name} : le panneau a redémarré avant la fin",
     "deleted": "Planification de sauvegarde {name} supprimée"
   },
   "notifications": {

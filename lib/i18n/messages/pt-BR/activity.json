@@ -213,6 +213,7 @@
   "backups": {
     "paused": "Agendamento de backup {name} pausado",
     "resumed": "Agendamento de backup {name} retomado",
+    "restoreInterrupted": "A restauração de {name} falhou: o painel reiniciou antes do fim",
     "deleted": "Agendamento de backup {name} excluído"
   },
   "notifications": {

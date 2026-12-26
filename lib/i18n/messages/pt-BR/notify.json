@@ -103,6 +103,7 @@
       "body": "O {brand} reiniciou enquanto eles rodavam. Eles estão marcados como falhos."
     },
     "restoreFailed": "A restauração de {label} falhou",
+    "restoreInterrupted": "O painel reiniciou antes do fim da restauração. Restaure de novo.",
     "restored": {
       "title": "Restauração de {label} concluída",
       "body": "Os dados estão de volta no lugar."

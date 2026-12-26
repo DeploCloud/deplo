@@ -103,6 +103,7 @@
       "body": "{brand} si è riavviato mentre erano in corso. Sono segnati come non riusciti."
     },
     "restoreFailed": "Ripristino di {label} non riuscito",
+    "restoreInterrupted": "Il pannello si è riavviato prima della fine del ripristino. Ripeti il ripristino.",
     "restored": {
       "title": "Ripristino di {label} completato",
       "body": "I dati sono di nuovo al loro posto."

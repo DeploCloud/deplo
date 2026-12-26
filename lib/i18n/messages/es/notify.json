@@ -103,6 +103,7 @@
       "body": "{brand} se reinició mientras se ejecutaban. Están marcadas como fallidas."
     },
     "restoreFailed": "Falló la restauración de {label}",
+    "restoreInterrupted": "El panel se reinició antes de que terminara la restauración. Vuelve a restaurar.",
     "restored": {
       "title": "Restauración de {label} completada",
       "body": "Los datos vuelven a estar en su sitio."
