@@ -39,16 +39,7 @@ import type { TeamIdentity, TeamSummary } from "@/lib/types/team";
 
 const IN_PILL = new Set(MOBILE_TABS.map((t) => t.href));
 
-// Everything the pill has no room for: account, teams, the other sections and settings.
-export function MobileMorePanel({
-  user,
-  team,
-  teams,
-  capabilities,
-  isAdmin,
-  hasSecondFactor,
-  onClose,
-}: {
+interface MorePanelProps {
   user: PublicUser;
   team: TeamIdentity;
   teams: TeamSummary[];
@@ -56,7 +47,25 @@ export function MobileMorePanel({
   isAdmin: boolean;
   hasSecondFactor: boolean;
   onClose: () => void;
-}) {
+}
+
+// Everything the pill has no room for: account, teams, the other sections and settings.
+export function MobileMorePanel({
+  open,
+  ...props
+}: MorePanelProps & { open: boolean }) {
+  return open ? <Panel {...props} /> : null;
+}
+
+function Panel({
+  user,
+  team,
+  teams,
+  capabilities,
+  isAdmin,
+  hasSecondFactor,
+  onClose,
+}: MorePanelProps) {
   const t = useTranslations("shell.more");
   const nav = useTranslations("shell.nav");
   const pathname = useFlatPathname();

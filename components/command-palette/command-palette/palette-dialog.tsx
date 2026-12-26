@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -12,13 +11,7 @@ import {
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
 import type { TeamIdentity } from "@/lib/types/team";
 import { cn } from "@/lib/utils";
-import {
-  closePalette,
-  togglePalette,
-  openPalette,
-  usePaletteGeneration,
-  usePaletteOpen,
-} from "../palette-open";
+import { closePalette, usePaletteGeneration } from "../palette-open";
 import { PaletteBody } from "./palette-body";
 
 export interface CommandPaletteProps {
@@ -35,33 +28,12 @@ export interface CommandPaletteProps {
   isAdmin: boolean;
 }
 
-export function CommandPalette(props: CommandPaletteProps) {
+export function PaletteDialog({
+  open,
+  ...props
+}: CommandPaletteProps & { open: boolean }) {
   const t = useTranslations("shell");
-  const open = usePaletteOpen();
   const generation = usePaletteGeneration();
-
-  React.useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        !e.altKey &&
-        e.key.toLowerCase() === "k"
-      ) {
-        e.preventDefault();
-        togglePalette();
-        return;
-      }
-      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        const target = e.target as HTMLElement | null;
-        if (target?.closest("input, textarea, [contenteditable='true']"))
-          return;
-        e.preventDefault();
-        openPalette();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && closePalette()}>

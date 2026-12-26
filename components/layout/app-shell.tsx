@@ -17,7 +17,7 @@ import { MigrationActivityProvider } from "./migration-activity";
 import { LogsDisplayVars } from "@/components/shared/logs-display";
 import { SaveBarProvider } from "@/components/shared/save-bar/save-bar";
 import { ExtensionPagesProvider } from "./extension-pages";
-import { CommandPalette } from "@/components/command-palette/command-palette/palette-dialog";
+import { CommandPalette } from "@/components/command-palette/command-palette/command-palette";
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
 import type { ExtensionPages } from "@/lib/data/extension-pages";
 import type { PublicUser } from "@/lib/types/identity";

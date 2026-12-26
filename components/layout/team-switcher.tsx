@@ -7,21 +7,6 @@ import { useTranslations } from "next-intl";
 import { animate, useReducedMotionConfig } from "motion/react";
 import { ChevronDown, GripVertical, Plus, Settings } from "lucide-react";
 import {
-  DndContext,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  arrayMove,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -30,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { TeamAvatar } from "@/components/shared/user-avatar";
+import { lazyFile, whenIdle } from "@/components/shared/on-demand";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
 import { useCanCreateTeam } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
@@ -39,6 +25,9 @@ import { EASE_OUT } from "@/components/motion/presets";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/types/identity";
 import type { TeamIdentity, TeamSummary } from "@/lib/types/team";
+import type { DragHandle } from "./team-drag";
+
+const drag = lazyFile(() => import("./team-drag"));
 
 export function TeamSwitcher({
   team,
@@ -62,18 +51,14 @@ export function TeamSwitcher({
     const seen = new Set(picked.map((t) => t.id));
     return [...picked, ...teams.filter((t) => !seen.has(t.id))];
   }, [teams, draggedIds]);
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
   const sortable = order.length > 1;
+  // Read as the menu opens: rows never change under a pointer when the file lands later.
+  const [dragging, setDragging] = React.useState(drag.now);
+  React.useEffect(() => {
+    if (sortable) return whenIdle(() => void drag.load().catch(() => {}));
+  }, [sortable]);
 
-  function handleDragEnd(e: DragEndEvent) {
-    const { active, over } = e;
-    if (!over || active.id === over.id) return;
-    const from = order.findIndex((t) => t.id === active.id);
-    const to = order.findIndex((t) => t.id === over.id);
-    if (from < 0 || to < 0) return;
-    const next = arrayMove(order, from, to).map((t) => t.id);
+  function reorder(next: string[]) {
     const previous = draggedIds;
     setDraggedIds(next);
     startReorder(async () => {
@@ -97,9 +82,29 @@ export function TeamSwitcher({
     router.replace(dest);
   }
 
+  const row = (t: TeamSummary, handle?: DragHandle) => (
+    <TeamRow
+      key={t.id}
+      team={t}
+      active={t.id === team.id}
+      drag={handle}
+      onSelect={() => switchTo(t)}
+      onEdit={() => {
+        setOpen(false);
+        switchTo(t, "/settings");
+      }}
+    />
+  );
+
   return (
     <>
-      <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenu
+        open={open}
+        onOpenChange={(next) => {
+          if (next) setDragging(drag.now);
+          setOpen(next);
+        }}
+      >
         <DropdownMenuTrigger asChild>
           <button
             type="button"
@@ -112,31 +117,20 @@ export function TeamSwitcher({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64">
           <DropdownMenuLabel>{t("title")}</DropdownMenuLabel>
-          <DndContext
-            id="dnd-team-switcher"
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={order.map((t) => t.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              {order.map((t) => (
-                <TeamRow
-                  key={t.id}
-                  team={t}
-                  active={t.id === team.id}
-                  sortable={sortable}
-                  onSelect={() => switchTo(t)}
-                  onEdit={() => {
-                    setOpen(false);
-                    switchTo(t, "/settings");
-                  }}
-                />
-              ))}
-            </SortableContext>
-          </DndContext>
+          {sortable && dragging ? (
+            <dragging.TeamDrag
+              ids={order.map((t) => t.id)}
+              onReorder={reorder}
+              row={(id, handle) =>
+                row(
+                  order.find((t) => t.id === id)!,
+                  handle,
+                )
+              }
+            />
+          ) : (
+            order.map((t) => row(t))
+          )}
           {canCreate && (
             <>
               <DropdownMenuSeparator />
@@ -162,34 +156,25 @@ export function TeamSwitcher({
 function TeamRow({
   team,
   active,
-  sortable,
+  drag,
   onSelect,
   onEdit,
 }: {
   team: TeamSummary;
   active: boolean;
-  sortable: boolean;
+  drag?: DragHandle;
   onSelect: () => void;
   onEdit: () => void;
 }) {
   const t = useTranslations("shell.teams");
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: team.id, disabled: !sortable });
-
   return (
     <DropdownMenuItem
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      ref={drag?.ref}
+      style={drag?.style}
       className={cn(
         "group relative cursor-pointer overflow-hidden",
         active && "bg-secondary",
-        isDragging && "z-10 opacity-80",
+        drag?.dragging && "z-10 opacity-80",
       )}
       onSelect={onSelect}
     >
@@ -207,10 +192,9 @@ function TeamRow({
           </span>
         </span>
         <span className="ml-auto flex items-center gap-1">
-          {sortable && (
+          {drag && (
             <span
-              {...attributes}
-              {...listeners}
+              {...drag.grip}
               onClick={(e) => e.stopPropagation()}
               aria-label={t("reorder", { name: team.name })}
               className="cursor-grab text-muted-foreground opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 active:cursor-grabbing"
