@@ -400,6 +400,7 @@ export async function reconcileInFlightDeployments(): Promise<number> {
     .select({
       id: deploymentsTable.id,
       appId: deploymentsTable.appId,
+      previewId: deploymentsTable.previewId,
       teamId: appsTable.teamId,
       serverId: sql<string>`coalesce(${deploymentsTable.serverId}, ${appsTable.serverId})`,
       buildServerId: deploymentsTable.buildServerId,
@@ -438,6 +439,18 @@ export async function reconcileInFlightDeployments(): Promise<number> {
           eq(appsTable.status, "building"),
         ),
       );
+    const previewIds = orphaned.flatMap((d) => d.previewId ?? []);
+    await db
+      .update(appPreviewsTable)
+      .set({ status: "error", updatedAt: nowIso() })
+      .where(
+        and(
+          inArray(appPreviewsTable.id, previewIds),
+          eq(appPreviewsTable.status, "building"),
+        ),
+      );
+    for (const id of previewIds)
+      void syncPreviewComment(id, { kind: "failed" });
     for (const appId of affectedApps) publishAppChanged(appId);
     const perTeam = new Map<string, number>();
     for (const d of orphaned)

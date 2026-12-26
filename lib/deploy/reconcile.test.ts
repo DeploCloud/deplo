@@ -13,6 +13,7 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import {
+  appPreviews,
   deployments as deploymentsTable,
   deploymentLogs,
 } from "../db/schema/control-plane/deployments";
@@ -21,6 +22,7 @@ import {
   seedServer,
   seedApp,
   seedDeployment,
+  seedPreview,
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
 import { reconcileInFlightDeployments } from "./build/deployment-state";
@@ -133,6 +135,25 @@ test("reconcile errors orphaned building deploys but leaves queued durable", asy
     0,
     "the durable queued deploy is not logged as interrupted",
   );
+});
+
+test("a preview a restart interrupted is settled too", async () => {
+  await seedApp(db, { id: "prj_1", status: "active" });
+  await seedPreview(db, {
+    id: "prv_1",
+    appId: "prj_1",
+    prNumber: 1,
+    status: "building",
+  });
+  await seedDeployment(db, {
+    id: "dpl_p",
+    appId: "prj_1",
+    status: "building",
+    previewId: "prv_1",
+    environment: "preview",
+  });
+  await reconcileInFlightDeployments();
+  assert.equal((await db.select().from(appPreviews))[0]!.status, "error");
 });
 
 test("reconcile is idempotent - a second run finds nothing", async () => {
