@@ -111,7 +111,7 @@ export function RegisterUserWizard({
         activeId &&
         myTeams.some((tm) => tm.id === activeId)
       ) {
-        setChoice("existing_teams");
+        setChoice((picked) => picked ?? "existing_teams");
         setAssign({
           [activeId]: {
             role: "member",
