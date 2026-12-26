@@ -74,7 +74,11 @@ export async function readAddressPool(
       .from(serverIpAddresses)
       .where(eq(serverIpAddresses.serverId, serverId))
       .orderBy(asc(serverIpAddresses.createdAt)),
-    serverAddresses(server).catch(() => ({ v4: [], v6: [], usual: [] })),
+    serverAddresses(server).catch(() => ({
+      v4: [],
+      v6: [],
+      usual: [] as string[],
+    })),
     heldOn(serverId),
     getDb()
       .select({

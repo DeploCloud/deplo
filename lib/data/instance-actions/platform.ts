@@ -137,6 +137,8 @@ function abuseRow(r: NetworkLogRow): AbuseRow {
       destinationIp: r.destinationIp ?? "",
       destinationPort: r.destinationPort ?? 0,
       egressIp: r.egressIp ?? "",
+      container: r.container,
+      network: r.network,
     };
   return {
     kind: "visit",
@@ -147,6 +149,7 @@ function abuseRow(r: NetworkLogRow): AbuseRow {
     path: clip(r.path, 500),
     status: r.status ?? 0,
     clientIp: r.visitorIp ?? "",
+    router: r.router && clip(r.router, 253),
   };
 }
 

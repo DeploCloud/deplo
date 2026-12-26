@@ -376,7 +376,7 @@ test("each workload shows its reading; a private folder's App stays out", async 
 test("writeTeamQuota needs nobody signed in and names who acts", async () => {
   const by = { actor: "Anna via hosting" };
   assert.deepEqual(await writeTeamQuota(TEAM_A, PLAN, by), PLAN);
-  assert.deepEqual(await asStaff(() => getTeamQuota(TEAM_A)), PLAN);
+  assert.deepEqual(await readTeamQuota(TEAM_A), PLAN);
   assert.equal(await writeTeamQuota(TEAM_A, null, by), null);
   assert.deepEqual(
     (await db.select().from(activities)).map((a) => [a.teamId, a.actor]),
