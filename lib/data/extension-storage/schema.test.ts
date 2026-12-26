@@ -130,6 +130,21 @@ test("an install creates ext_<slug> with kv and every declared table, names quot
   );
 });
 
+test("a table may be called constructor", async () => {
+  await pg.exec(
+    `create schema ${SCHEMA}; create table ${SCHEMA}.constructor (id text primary key);`,
+  );
+  assert.deepEqual(
+    Object.entries((await liveDbSchema(getDb(), SCHEMA))!.tables),
+    [
+      [
+        "constructor",
+        { columns: { id: { type: "text" } }, primaryKey: ["id"] },
+      ],
+    ],
+  );
+});
+
 test("the DDL is a decision of the Judge, logged before it runs: no row, no schema", async () => {
   await install(notes(V1));
   const rows = await db.select().from(extensionDecisions);

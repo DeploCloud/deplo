@@ -101,7 +101,9 @@ export async function liveDbSchema(
     if (r.nullable === "YES") col.nullable = true;
     const def = parseDefault(r.def, type);
     if (def !== undefined) col.default = def;
-    (tables[r.t] ??= { columns: {}, primaryKey: [] }).columns[r.c] = col;
+    if (!Object.hasOwn(tables, r.t))
+      tables[r.t] = { columns: {}, primaryKey: [] };
+    tables[r.t].columns[r.c] = col;
   }
   const keys = resultRows<{ t: string; c: string }>(
     await exec.execute(sql`
