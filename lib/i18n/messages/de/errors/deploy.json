@@ -4,7 +4,15 @@
     "tooManyEntries": "Die Compose-Datei erzeugt beim Auflösen zu viele Einträge - schreib die YAML-Anker aus.",
     "invalid": "Ungültige docker-compose-Datei: {error}",
     "noServices": "Die Compose-Datei hat keine Dienste zum Deployen",
-    "cannotJoinProxy": "Der Dienst {service} kann dem Netzwerk des Proxys nicht beitreten"
+    "cannotJoinProxy": "Der Dienst {service} kann dem Netzwerk des Proxys nicht beitreten",
+    "linkTimeout": "{host} hat zu lange nicht geantwortet.",
+    "linkUnreachable": "{brand} konnte {host} nicht erreichen.",
+    "linkStatus": "{host} hat für {file} mit {status} geantwortet.",
+    "linkTooLarge": "{file} ist zu groß (höchstens {max} KiB).",
+    "linkRedirects": "{file} leitet zu oft weiter.",
+    "linkMissing": "{host} hat unter dieser Adresse keine Datei.",
+    "linkNoServices": "Das ist keine Compose-Datei: Sie enthält keine Dienste.",
+    "linkBuilds": "Der Dienst \"{service}\" wird aus dem Quellcode gebaut und braucht das Repository. Deploye stattdessen das Repository aus Git."
   },
   "nameClash": {
     "message": "Auf `{claim}` antwortet in diesem Netzwerk schon {owner}, und die Verbindungen würden zwischen beiden aufgeteilt. Benenne es in {subject} um (den Dienst oder seinen `hostname:`) - `{free}` ist frei - oder wähle ein anderes Environment.",

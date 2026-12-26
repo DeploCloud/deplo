@@ -4,7 +4,15 @@
     "tooManyEntries": "The compose file expands to too many entries - unroll its YAML anchors.",
     "invalid": "Invalid docker-compose file: {error}",
     "noServices": "Compose file has no services to deploy",
-    "cannotJoinProxy": "Service {service} cannot join the proxy network"
+    "cannotJoinProxy": "Service {service} cannot join the proxy network",
+    "linkTimeout": "{host} took too long to answer.",
+    "linkUnreachable": "{brand} couldn't reach {host}.",
+    "linkStatus": "{host} answered {status} for {file}.",
+    "linkTooLarge": "{file} is too large ({max} KiB max).",
+    "linkRedirects": "{file} redirects too many times.",
+    "linkMissing": "{host} has no file at this address.",
+    "linkNoServices": "This file isn't a Compose file: it has no services.",
+    "linkBuilds": "The \"{service}\" service builds from source, which needs the repository. Deploy the repository from Git instead."
   },
   "nameClash": {
     "message": "`{claim}` is already answered by {owner} on that network, and Docker would split the connections between the two. Rename it on {subject} (the service, or its `hostname:`) - `{free}` is free - or pick another environment.",

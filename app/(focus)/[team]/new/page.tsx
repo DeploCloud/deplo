@@ -37,6 +37,7 @@ import {
   templateLogoDataUri,
 } from "@/lib/templates/catalog";
 import { loadComposeFromUrl } from "@/lib/templates/from-url";
+import { runWithLocale } from "@/lib/i18n/request-locale";
 import { composeFacts } from "@/lib/deploy/compose-lint/facts";
 import {
   cloneHostLabel,
@@ -179,7 +180,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
 
   const imported =
     !template && !cloneSource && composeParam
-      ? await loadComposeFromUrl(composeParam)
+      ? await runWithLocale(locale, () => loadComposeFromUrl(composeParam))
       : null;
   if (imported && !imported.ok)
     return (

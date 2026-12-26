@@ -2,13 +2,14 @@ import "server-only";
 
 import { isValidLogoValue, MAX_LOGO_BYTES } from "../apps/logo-shared";
 import {
-  assertComposeWithinLimits,
+  composeLimitIssue,
   loadComposeDoc,
   MAX_COMPOSE_BYTES,
   servicesOf,
 } from "../deploy/compose-lint/document";
 import { GithubLimitedError, githubRequest, RAW } from "../github/limit";
 import { readBytesCapped } from "../http/body-cap";
+import { UserError, userError } from "../i18n/user-error";
 import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
 
 // https://deplo.build/docs/guides/deploy/deploy-button
@@ -55,26 +56,23 @@ export function composeOrigin(input: string): { label: string; name: string } {
   return { label: [host, ...repo].join("/"), name: folder ?? host };
 }
 
-function sentence(what: string): string {
-  return what[0].toUpperCase() + what.slice(1);
-}
-
 // null = nothing at that address (404/410); every other failure throws a readable message.
 async function fetchFile(
   url: string,
   max: number,
-  what: string,
   signal: AbortSignal,
 ): Promise<Buffer | null> {
+  const file = new URL(url).pathname.split("/").at(-1) || url;
   let target = url;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    await assertSafeOutboundUrl(target, "The compose URL");
     const host = new URL(target).host;
+    await assertSafeOutboundUrl(target, host);
     const failed = () =>
-      new Error(
+      userError(
         signal.aborted
-          ? `${host} took too long to answer.`
-          : `Deplo couldn't reach ${host}.`,
+          ? "deploy.compose.linkTimeout"
+          : "deploy.compose.linkUnreachable",
+        { host },
       );
     const init = { signal, cache: "no-store", redirect: "manual" } as const;
     let res: Response;
@@ -95,17 +93,23 @@ async function fetchFile(
       continue;
     }
     if (res.status === 404 || res.status === 410) return null;
-    if (!res.ok) throw new Error(`${host} answered ${res.status} for ${what}.`);
+    if (!res.ok)
+      throw userError("deploy.compose.linkStatus", {
+        host,
+        status: String(res.status),
+        file,
+      });
     const bytes = await readBytesCapped(res, max).catch(() => {
       throw failed();
     });
     if (!bytes)
-      throw new Error(
-        `${sentence(what)} is too large (${Math.round(max / 1024)} KiB max).`,
-      );
+      throw userError("deploy.compose.linkTooLarge", {
+        file,
+        max: Math.round(max / 1024),
+      });
     return bytes;
   }
-  throw new Error(`${sentence(what)} redirects too many times.`);
+  throw userError("deploy.compose.linkRedirects", { file });
 }
 
 async function siblingLogo(
@@ -120,7 +124,6 @@ async function siblingLogo(
     const bytes = await fetchFile(
       new URL(file, base).toString(),
       MAX_LOGO_BYTES,
-      "the logo",
       signal,
     ).catch(() => null);
     if (!bytes?.length || !looksRight(bytes)) continue;
@@ -137,34 +140,37 @@ export async function loadComposeFromUrl(
   try {
     url = rawComposeUrl(input);
   } catch {
-    return { ok: false, error: "The compose URL must be a valid URL." };
+    return {
+      ok: false,
+      error: userError("domains.address.invalidUrl", { label: input })
+        .localized,
+    };
   }
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   try {
     const [composeBytes, configBytes, logo] = await Promise.all([
-      fetchFile(url, MAX_COMPOSE_BYTES, "the compose file", signal),
+      fetchFile(url, MAX_COMPOSE_BYTES, signal),
       fetchFile(
         new URL("template.toml", url).toString(),
         MAX_TOML_BYTES,
-        "template.toml",
         signal,
       ),
       siblingLogo(url, signal),
     ]);
     if (!composeBytes)
-      throw new Error(`${new URL(url).host} has no file at this address.`);
+      throw userError("deploy.compose.linkMissing", {
+        host: new URL(url).host,
+      });
     const compose = composeBytes.toString("utf8");
-    assertComposeWithinLimits(compose);
+    const limit = composeLimitIssue(compose);
+    if (limit) throw userError(`deploy.compose.${limit}`);
     const services = servicesOf(compose);
-    if (!services)
-      throw new Error("This file isn't a Compose file: it has no services.");
+    if (!services) throw userError("deploy.compose.linkNoServices");
     const built = Object.entries(services).find(
       ([, s]) => s && typeof s === "object" && "build" in s && !("image" in s),
     );
     if (built)
-      throw new Error(
-        `The "${built[0]}" service builds from source, which needs the repository. Deploy the repository from Git instead.`,
-      );
+      throw userError("deploy.compose.linkBuilds", { service: built[0] });
     const named = loadComposeDoc<{ name?: unknown }>(compose)?.name;
     const origin = composeOrigin(url);
     return {
@@ -176,6 +182,7 @@ export async function loadComposeFromUrl(
       origin: origin.label,
     };
   } catch (e) {
+    if (e instanceof UserError) return { ok: false, error: e.localized };
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
 }

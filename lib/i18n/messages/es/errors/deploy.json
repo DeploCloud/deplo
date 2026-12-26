@@ -4,7 +4,15 @@
     "tooManyEntries": "El archivo compose se expande en demasiadas entradas - expande directamente sus anclas YAML.",
     "invalid": "Archivo docker-compose no válido: {error}",
     "noServices": "El archivo compose no tiene servicios de los que hacer deploy",
-    "cannotJoinProxy": "El servicio {service} no puede unirse a la red del proxy"
+    "cannotJoinProxy": "El servicio {service} no puede unirse a la red del proxy",
+    "linkTimeout": "{host} tardó demasiado en responder.",
+    "linkUnreachable": "{brand} no pudo conectar con {host}.",
+    "linkStatus": "{host} respondió {status} para {file}.",
+    "linkTooLarge": "{file} es demasiado grande ({max} KiB como máximo).",
+    "linkRedirects": "{file} tiene demasiadas redirecciones.",
+    "linkMissing": "{host} no tiene ningún archivo en esta dirección.",
+    "linkNoServices": "Este archivo no es un archivo Compose: no tiene servicios.",
+    "linkBuilds": "El servicio \"{service}\" se compila desde el código fuente y necesita el repositorio. Haz deploy del repositorio desde Git."
   },
   "nameClash": {
     "message": "A `{claim}` ya responde {owner} en esa red, y las conexiones se repartirían entre los dos. Cámbialo de nombre en {subject} (el servicio, o su `hostname:`) - `{free}` está libre - o elige otro Environment.",

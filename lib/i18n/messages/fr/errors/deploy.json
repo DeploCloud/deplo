@@ -4,7 +4,15 @@
     "tooManyEntries": "Le fichier compose se développe en trop d'entrées - écrivez ses ancres YAML en entier.",
     "invalid": "Fichier docker-compose invalide : {error}",
     "noServices": "Le fichier compose ne contient aucun service pour lequel faire un deploy",
-    "cannotJoinProxy": "Le service {service} ne peut pas rejoindre le réseau du proxy"
+    "cannotJoinProxy": "Le service {service} ne peut pas rejoindre le réseau du proxy",
+    "linkTimeout": "{host} a mis trop de temps à répondre.",
+    "linkUnreachable": "{brand} n'a pas pu joindre {host}.",
+    "linkStatus": "{host} a répondu {status} pour {file}.",
+    "linkTooLarge": "{file} est trop volumineux ({max} Kio maximum).",
+    "linkRedirects": "{file} redirige trop de fois.",
+    "linkMissing": "{host} n'a aucun fichier à cette adresse.",
+    "linkNoServices": "Ce fichier n'est pas un fichier Compose : il ne contient aucun service.",
+    "linkBuilds": "Le service \"{service}\" est compilé depuis les sources et a besoin du dépôt. Faites plutôt le deploy du dépôt depuis Git."
   },
   "nameClash": {
     "message": "{owner} répond déjà à `{claim}` sur ce réseau, et les connexions seraient partagées entre les deux. Renommez-le dans {subject} (le service, ou son `hostname:`) - `{free}` est libre - ou choisissez un autre Environment.",
