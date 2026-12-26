@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { mock, test } from "node:test";
 import { instanceInputs } from "@deplocloud/sdk/manifest";
 import { DeploError } from "@deplocloud/sdk/test";
 import { one } from "../src/shared/store";
 import { LIMIT_NAMES, type ProductRow, type Result } from "../src/shared/types";
-import { LIMIT_RANGES, type ProductInput } from "../src/staff/products";
-import { aProduct, aService, hosting, type HostingHost } from "./host";
+import { type ProductInput, rangeOf } from "../src/staff/products";
+import { anActive } from "./engine-kit";
+import { aProduct, hosting, type HostingHost, ROOT } from "./host";
+import { openPage } from "./page";
 import { refused, seed, staffActions, value } from "./sold";
 
 const { active: _a, created_at: _c, updated_at: _u, ...WHOLE } = aProduct();
@@ -62,7 +66,39 @@ test("a product that does not hold is refused field by field", async () => {
   assert.deepEqual(await staffActions(host), []);
 });
 
-test("the ranges of the limits are the ones Deplo accepts for a team", () => {
+test("a link to upgrade that Deplo would refuse is refused here", async () => {
+  const host = hosting();
+  const deploTakes = (upgradeUrl: string) =>
+    instanceInputs["teams.quota"].safeParse({
+      teamId: "team_1",
+      quota: { upgradeUrl },
+    }).success;
+  for (const url of [
+    "https://example.com:99999",
+    "https://1.2.3.999",
+    "https://256.1.1.1/x",
+    "https://1.2.3",
+    "https://shop.example.123/",
+  ]) {
+    if (url !== "https://1.2.3") assert.ok(!deploTakes(url), url);
+    assert.deepEqual(
+      refused(await save(host, { upgrade_url: url })),
+      ["invalid_value", "upgrade_url"],
+      url,
+    );
+  }
+  for (const url of [
+    "https://example.com:65535/a?b=c#d",
+    "https://1.2.3.4/x",
+    "https://3com.example/upgrade",
+    "https://Billing.example.com",
+  ]) {
+    assert.ok(deploTakes(url), url);
+    value(await save(host, { upgrade_url: url }));
+  }
+});
+
+test("the ranges of the limits are the ones Deplo accepts", () => {
   const field = {
     cpu_millis: "cpuMillis",
     memory_mb: "memoryMb",
@@ -73,17 +109,44 @@ test("the ranges of the limits are the ones Deplo accepts for a team", () => {
     apps: "maxApps",
     databases: "maxDatabases",
   };
-  const takes = (name: keyof typeof field, n: number) =>
+  type Name = keyof typeof field;
+  const team = (name: Name, n: number) =>
     instanceInputs["teams.quota"].safeParse({
       teamId: "team_1",
       quota: { [field[name]]: n },
     }).success;
-  for (const name of LIMIT_NAMES) {
-    const [min, max] = LIMIT_RANGES[name];
-    assert.ok(takes(name, min) && takes(name, max), name);
-    assert.ok(!takes(name, max + 1), `${name} max`);
-    assert.ok(min === 1 || !takes(name, min - 1), `${name} min`);
-  }
+  // What the panel lets one App have.
+  const core = readFileSync(
+    join(ROOT, "../../lib/data/apps/resources.ts"),
+    "utf8",
+  );
+  const most = (name: string) =>
+    Number(
+      new RegExp(`${name} = ([\\d_]+);`).exec(core)![1].replaceAll("_", ""),
+    );
+  const ofApp: Partial<Record<Name, number>> = {
+    cpu_millis: most("CPU_MILLI_MAX"),
+    memory_mb: most("MEM_MB_MAX"),
+  };
+  for (const mode of ["app", "managed"] as const)
+    for (const name of LIMIT_NAMES) {
+      const takes = (n: number) =>
+        team(name, n) && (mode === "managed" || n <= (ofApp[name] ?? Infinity));
+      const [min, max] = rangeOf(mode, name);
+      assert.ok(takes(min) && takes(max), `${mode} ${name}`);
+      assert.ok(!takes(max + 1), `${mode} ${name} max`);
+      assert.ok(min === 1 || !takes(min - 1), `${mode} ${name} min`);
+    }
+});
+
+test("a single App is refused what only a package may have", async () => {
+  const host = hosting();
+  const large = { memory_mb: 2 * 1_048_576 };
+  assert.deepEqual(refused(await save(host, large)), [
+    "invalid_value",
+    "memory_mb",
+  ]);
+  value(await save(host, { ...large, mode: "managed" }));
 });
 
 test("a product is saved whole, off sale, and saving again keeps it on sale", async () => {
@@ -128,12 +191,28 @@ test("a new product never takes the place of one with the same id", async () => 
   ]);
 });
 
-test("changing a product leaves a sold service as it was", async () => {
-  const host = hosting();
-  await seed(host, { products: [aProduct()], services: [aService()] });
-  value(await save(host, { memory_mb: 4096, name: "n8n Large" }));
-  const service = await host.inside(() => one("services", { id: "svc_1" }));
-  assert.deepEqual(service, aService());
+test("changing a product leaves a sold service as it was", async (t) => {
+  t.after(() => mock.timers.reset());
+  const lab = await anActive();
+  await lab.seed({ products: [aProduct()] });
+  const sold = await lab.service();
+  const { teams, apps } = structuredClone({
+    teams: [...lab.deplo.teams.values()],
+    apps: [...lab.deplo.apps.values()],
+  });
+  value(await save(lab.host, { memory_mb: 4096, name: "n8n Large" }));
+  await lab.settle();
+  const { checked_at, next_run_at, ...now } = await lab.service();
+  assert.deepEqual(
+    { ...sold, checked_at, next_run_at },
+    {
+      ...now,
+      checked_at,
+      next_run_at,
+    },
+  );
+  assert.deepEqual([...lab.deplo.teams.values()], teams);
+  assert.deepEqual([...lab.deplo.apps.values()], apps);
 });
 
 test("a variant that asks for a secret cannot be sold", async () => {
@@ -230,4 +309,64 @@ test("products.activate names what is not there, and each write leaves one staff
       ["products.save", "n8n-small", "created", "Test user"],
     ],
   );
+});
+
+test("a catalog that comes back leaves what was written in the form", async (t) => {
+  let down = true;
+  const real = hosting().answers["templates.read"] as (i: object) => unknown;
+  const host = hosting({
+    "templates.read": (input: object) => {
+      if (down) throw new DeploError("UNAVAILABLE", "no catalog");
+      return real(input);
+    },
+  });
+  await seed(host, { products: [aProduct()] });
+  const page = await openPage(t, host, "products");
+  await page.press("Edit");
+  await page.set("name", "n8n Large");
+  await page.set("disk_gb", "50");
+  await page.press("Try again");
+  assert.equal(page.control("disk_gb").value, "50");
+  down = false;
+  await page.press("Try again");
+  assert.equal(page.control("name").value, "n8n Large");
+  assert.equal(page.control("template_slug").value, "n8n");
+  await page.press("Save");
+  const [row] = value(await host.call<Result<ProductRow[]>>("products.list"));
+  assert.deepEqual([row.name, row.disk_gb], ["n8n Large", 50]);
+});
+
+test("the form follows the kind of product, and tells a wrong number its range", async (t) => {
+  const page = await openPage(t, hosting(), "products");
+  await page.press("New product");
+  await page.set("name", "Pack");
+  await page.set("id", "pack");
+  await page.set("memory_mb", "2000");
+  await page.set("mode", "managed");
+  assert.equal(page.control("memory_mb").value, "2000");
+  assert.ok(page.control("apps"));
+  await page.set("cpu_millis", "0");
+  await page.press("Save");
+  assert.equal(page.wrong("cpu_millis"), "Enter a number from 0.01 to 1,024.");
+  await page.set("mode", "app");
+  await page.set("template_slug", "n8n");
+  await page.set("cpu_millis", "1");
+  await page.press("Save");
+  assert.equal(page.wrong("memory_mb"), "Enter a number from 0.063 to 1,024.");
+});
+
+test("a product without any limit goes on sale only after a yes", async (t) => {
+  const host = hosting();
+  const none = Object.fromEntries(LIMIT_NAMES.map((l) => [l, null]));
+  await seed(host, { products: [aProduct({ ...none, active: false })] });
+  const active = async () =>
+    value(await host.call<Result<ProductRow[]>>("products.list"))[0].active;
+  const page = await openPage(t, host, "products");
+  await page.press("Put on sale");
+  assert.equal(await active(), false);
+  await page.press("Cancel");
+  assert.equal(await active(), false);
+  await page.press("Put on sale");
+  await page.press("Put on sale");
+  assert.equal(await active(), true);
 });

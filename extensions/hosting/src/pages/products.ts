@@ -21,7 +21,7 @@ import {
   type Mode,
   type ProductRow,
 } from "../shared/types";
-import { LIMIT_RANGES, MAX_IPS } from "../staff/products";
+import { MAX_IPS, rangeOf } from "../staff/products";
 
 /** What people read for one unit of a limit: 1000 millis are a core, 1024 MB are a GB. */
 const SCALE: Partial<Record<LimitName, number>> = {
@@ -29,7 +29,7 @@ const SCALE: Partial<Record<LimitName, number>> = {
   memory_mb: 1024,
 };
 const UNITS: Partial<Record<LimitName, string>> = {
-  cpu_millis: "ui.products.unit.cores",
+  cpu_millis: "ui.products.unit.cpu",
   memory_mb: "ui.products.unit.gb",
   disk_gb: "ui.products.unit.gb",
   backup_gb: "ui.products.unit.gb",
@@ -44,11 +44,7 @@ export const amount = ({ ui, t }: Ctx, limit: LimitName, n: number) => {
     maximumFractionDigits: 2,
   });
   const unit = UNITS[limit];
-  if (!unit) return number;
-  const one =
-    limit === "cpu_millis" &&
-    new Intl.PluralRules(ui.lang).select(shown(limit, n)) === "one";
-  return `${number} ${t(one ? "ui.products.unit.core" : unit)}`;
+  return unit ? `${number} ${t(unit)}` : number;
 };
 
 /** Many things to pick one from: a box that narrows the list, when it is long. */
@@ -124,6 +120,8 @@ const inMode = (mode: Mode, name: AddonName) =>
 export function render(ctx: Ctx) {
   const { root, t, call } = ctx;
   let templates: InstanceTemplate[] | null = null;
+  const loadTemplates = async () =>
+    (templates ??= (await call("products.templates", {}))?.value ?? null);
 
   async function list(done?: Node): Promise<void> {
     root.replaceChildren(skeleton(ctx));
@@ -184,7 +182,7 @@ export function render(ctx: Ctx) {
           amount(ctx, l, p[l]!),
         ),
       ),
-      LIMIT_NAMES.every((l) => p[l] === null) && t("ui.common.not_sold"),
+      unlimited(p) && t("ui.common.not_sold"),
     ),
     p.ip_kind === "shared"
       ? t("ui.common.ip.shared")
@@ -196,10 +194,21 @@ export function render(ctx: Ctx) {
       button(t("ui.common.edit"), () => edit(p)),
       p.active
         ? button(t("ui.products.stop"), () => stop(p))
-        : button(t("ui.products.start"), () => activate(p, true)),
+        : button(t("ui.products.start"), () => start(p)),
     ),
   ];
 
+  const unlimited = (p: ProductRow) => LIMIT_NAMES.every((l) => p[l] === null);
+  async function start(p: ProductRow) {
+    const sure =
+      !unlimited(p) ||
+      (await confirm(ctx, {
+        title: t("ui.products.start_title", { name: p.name }),
+        text: t("ui.products.start_text"),
+        action: t("ui.products.start"),
+      }));
+    if (sure) await activate(p, true);
+  }
   async function activate(p: ProductRow, active: boolean) {
     if (await call("products.activate", { id: p.id, active })) await list();
   }
@@ -216,9 +225,8 @@ export function render(ctx: Ctx) {
     if (!templates) {
       root.replaceChildren(skeleton(ctx, 6));
       // A package can be written all the same.
-      templates = (await call("products.templates", {}))?.value ?? null;
+      await loadTemplates();
     }
-    const apps = templates;
     const d: Draft = old
       ? {
           ...old,
@@ -244,16 +252,19 @@ export function render(ctx: Ctx) {
       "data-field": "addons_json",
     });
     const variant = () =>
-      apps
+      templates
         ?.find((a) => a.slug === d.template_slug)
         ?.variants.find((v) => v.slug === d.variant_slug);
 
     function drawApp() {
       app.hidden = d.mode !== "app";
+      const apps = templates;
       if (!apps) {
         app.replaceChildren(
           notice(t("ui.products.no_catalog"), "warn"),
-          button(t("ui.common.retry"), () => edit(old)),
+          button(t("ui.common.retry"), async () => {
+            if (await loadTemplates()) drawApp();
+          }),
         );
         return;
       }
@@ -318,7 +329,7 @@ export function render(ctx: Ctx) {
     function drawLimits() {
       limits.replaceChildren(
         ...LIMIT_NAMES.filter((l) => inMode(d.mode, l)).map((l) => {
-          const [min, max] = LIMIT_RANGES[l];
+          const [min, max] = rangeOf(d.mode, l);
           const node = h("input", {
             type: "number",
             step: "any",
@@ -337,17 +348,12 @@ export function render(ctx: Ctx) {
                   ? Math.round(Number(node.value) * scale)
                   : Number(node.value);
           };
-          const unit = UNITS[l];
+          const label = t(`ui.common.limit.${l}`);
+          const unit = UNITS[l] && t(UNITS[l]);
           return field(
-            t(`ui.common.limit.${l}`) + (unit ? ` (${t(unit)})` : ""),
+            unit && unit !== label ? `${label} (${unit})` : label,
             node,
-            {
-              name: l,
-              hint: t("ui.products.range", {
-                min: shown(l, min).toLocaleString(ctx.ui.lang),
-                max: shown(l, max).toLocaleString(ctx.ui.lang),
-              }),
-            },
+            { name: l },
           );
         }),
       );
@@ -381,12 +387,7 @@ export function render(ctx: Ctx) {
           hint: t(ports ? "ui.products.ports" : "ui.products.address_hint"),
         }),
         ...(d.ip_kind === "dedicated"
-          ? [
-              field(t("ui.products.count"), count, {
-                name: "ip_count",
-                hint: t("ui.products.range", { min: 1, max: MAX_IPS }),
-              }),
-            ]
+          ? [field(t("ui.products.count"), count, { name: "ip_count" })]
           : []),
       );
     }

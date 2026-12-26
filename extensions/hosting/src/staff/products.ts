@@ -7,15 +7,17 @@ import {
   type Fn,
   LIMIT_NAMES,
   type LimitName,
+  type Mode,
   ok,
   type ProductRow,
   refuse,
   type Refusal,
   type Result,
 } from "../shared/types";
+import { isLink } from "../shared/url";
 
 /** The smallest and the largest a team can be given: the ranges of `teams.quota`, none below 1. */
-export const LIMIT_RANGES: Record<LimitName, [min: number, max: number]> = {
+const LIMIT_RANGES: Record<LimitName, [min: number, max: number]> = {
   cpu_millis: [10, 1_024_000],
   memory_mb: [64, 16_777_216],
   processes: [16, 4_194_304],
@@ -25,6 +27,15 @@ export const LIMIT_RANGES: Record<LimitName, [min: number, max: number]> = {
   apps: [1, 100_000],
   databases: [1, 100_000],
 };
+/** One App has a lower ceiling than a team: MEM_MB_MAX and CPU_MILLI_MAX of `apps.configure`. */
+const APP_MOST: Partial<Record<LimitName, number>> = {
+  cpu_millis: 512_000,
+  memory_mb: 1_048_576,
+};
+export function rangeOf(mode: Mode, limit: LimitName): [number, number] {
+  const [min, max] = LIMIT_RANGES[limit];
+  return [min, (mode === "app" && APP_MOST[limit]) || max];
+}
 export const MAX_IPS = 100;
 
 export type ProductInput = Omit<
@@ -115,7 +126,7 @@ async function checked(p: ProductInput): Promise<Result<ProductInput>> {
 
   const limits = {} as Record<LimitName, number | null>;
   for (const limit of LIMIT_NAMES) {
-    const [min, max] = LIMIT_RANGES[limit];
+    const [min, max] = rangeOf(p.mode, limit);
     limits[limit] = p[limit] ?? null;
     if (limits[limit] !== null && !isWhole(limits[limit], min, max))
       return invalid(limit, `Give a whole number from ${min} to ${max}.`);
@@ -126,13 +137,7 @@ async function checked(p: ProductInput): Promise<Result<ProductInput>> {
     return invalid("addons_json", "One of the extras does not exist.");
 
   const upgrade_url = p.upgrade_url || null;
-  if (
-    upgrade_url !== null &&
-    (upgrade_url.length > 2048 ||
-      !/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*(:\d{1,5})?([/?#][^\s\\]*)?$/i.test(
-        upgrade_url,
-      ))
-  )
+  if (upgrade_url !== null && !isLink(upgrade_url))
     return invalid("upgrade_url", "The link must start with https://.");
 
   let app = {

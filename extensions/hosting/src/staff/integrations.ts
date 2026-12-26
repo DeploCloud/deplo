@@ -13,6 +13,7 @@ import {
   refuse,
   type Result,
 } from "../shared/types";
+import { V4 } from "../shared/url";
 
 /** Neither the key nor the secret leaves the worker again. */
 export type IntegrationView = Omit<
@@ -83,8 +84,6 @@ function addressOf(text: string): { origin: string; url: string } | null {
 
 const originOf = (url: string | null) => url && addressOf(url)?.origin;
 
-const V4 =
-  /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 /** The address in the one form a request arrives with, or null. */
 function ipOf(text: string): string | null {
   if (V4.test(text)) return text;
