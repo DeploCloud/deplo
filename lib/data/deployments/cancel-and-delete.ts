@@ -21,7 +21,10 @@ import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireCapability, requireMembership } from "../../membership";
 import { publishAppChanged } from "../../graphql/pubsub";
-import { statusAfterStoppedBuild } from "../../deploy/build/deployment-state";
+import {
+  commentStoppedBuilds,
+  statusAfterStoppedBuild,
+} from "../../deploy/build/deployment-state";
 import { cancelAgentDeploys } from "../../deploy/agent-deploy";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
@@ -220,7 +223,7 @@ async function inProgressDeploymentRows(
 }
 
 async function settleAppAfterCancel(appId: string): Promise<void> {
-  await getDb()
+  const previews = await getDb()
     .update(appPreviewsTable)
     .set({
       status: statusAfterStoppedBuild(appPreviewsTable),
@@ -254,7 +257,9 @@ async function settleAppAfterCancel(appId: string): Promise<void> {
             ),
         ),
       ),
-    );
+    )
+    .returning({ id: appPreviewsTable.id, status: appPreviewsTable.status });
+  commentStoppedBuilds(previews);
   const remaining = await getDb()
     .select({ id: deploymentsTable.id })
     .from(deploymentsTable)

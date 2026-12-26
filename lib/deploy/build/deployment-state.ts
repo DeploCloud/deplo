@@ -179,17 +179,38 @@ export async function settlePreviewDeployState(
     )
     .returning({ id: appPreviewsTable.id });
   if (rows.length > 0) return true;
-  if (status === "active" || status === "error") {
-    const gone = await destroyStack(deployKey, { removeVolumes: true })
-      .then(() => true)
-      .catch(() => false);
-    // Not gone is written too: the close that came first saw no stack left, and the reaper has to come back.
-    await getDb()
-      .update(appPreviewsTable)
-      .set({ tornDownAt: gone ? nowIso() : null, updatedAt: nowIso() })
-      .where(eq(appPreviewsTable.id, previewId));
-  }
+  if (status === "active" || status === "error")
+    await removeLatePreview(previewId, deployKey);
   return false;
+}
+
+async function removeLatePreview(
+  previewId: string,
+  deployKey: string,
+): Promise<void> {
+  const gone = await destroyStack(deployKey, { removeVolumes: true })
+    .then(() => true)
+    .catch(() => false);
+  // Not gone is written too: the close that came first saw no stack left, and the reaper has to come back.
+  await getDb()
+    .update(appPreviewsTable)
+    .set({ tornDownAt: gone ? nowIso() : null, updatedAt: nowIso() })
+    .where(eq(appPreviewsTable.id, previewId));
+}
+
+/** The pull request says what a stopped build left behind, instead of "Building" for good. */
+export function commentStoppedBuilds(
+  previews: { id: string; status: string }[],
+): void {
+  for (const p of previews)
+    void syncPreviewComment(p.id, {
+      kind:
+        p.status === "active"
+          ? "ready"
+          : p.status === "error"
+            ? "failed"
+            : "canceled",
+    });
 }
 
 export async function setDeployState(
@@ -271,7 +292,10 @@ async function markStopped(depId: string, target: DeployTarget): Promise<void> {
               inArray(appPreviewsTable.status, ["queued", "building"]),
             ),
           )
-          .returning({ id: appPreviewsTable.id })
+          .returning({
+            id: appPreviewsTable.id,
+            status: appPreviewsTable.status,
+          })
       : await getDb()
           .update(appsTable)
           .set({
@@ -285,8 +309,9 @@ async function markStopped(depId: string, target: DeployTarget): Promise<void> {
               inArray(appsTable.status, ["queued", "building"]),
             ),
           )
-          .returning({ id: appsTable.id });
+          .returning({ id: appsTable.id, status: appsTable.status });
   if (settled.length > 0) publishAppChanged(target.appId);
+  if (target.kind === "preview") commentStoppedBuilds(settled);
 }
 
 export async function commitOutcome(

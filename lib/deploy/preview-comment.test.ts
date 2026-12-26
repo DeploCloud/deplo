@@ -7,7 +7,10 @@ import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __resetTestDb, __setTestDb } from "../db/client";
-import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/deployments";
+import {
+  appPreviews as appPreviewsTable,
+  deployments,
+} from "../db/schema/control-plane/deployments";
 import { encryptSecret } from "../crypto";
 import {
   seedIdentity,
@@ -17,6 +20,7 @@ import {
 } from "../data/identity-test-helpers";
 import {
   seedApp,
+  seedDeployment,
   seedPreview,
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
@@ -25,6 +29,8 @@ import {
   seedGithubApp,
   seedGithubInstallation,
 } from "../data/infra-test-helpers";
+import { stopDeploymentRun } from "../data/deployments/cancel-and-delete";
+import { withKeyedLock } from "../data/keyed-mutex";
 
 import {
   __disablePreviewCommentsForTest,
@@ -48,6 +54,7 @@ test("ready is the only state that links the preview", () => {
   for (const state of [
     { kind: "building" as const },
     { kind: "failed" as const },
+    { kind: "canceled" as const },
     { kind: "destroyed" as const },
     { kind: "awaiting-approval" as const },
     { kind: "evicted" as const, max: 3 },
@@ -242,5 +249,73 @@ describe("a comment GitHub held back", () => {
     assert.equal(posted.length, 1);
     assert.match(posted[0], /\| Ready \|/);
     assert.deepEqual(await pending(), { kind: null, commentId: 77 });
+  });
+
+  test("two builds starting at once share one comment, and a deleted one is replaced once", async () => {
+    await db.update(appPreviewsTable).set({ commentId: null });
+    const calls: string[] = [];
+    let next = 90;
+    let deleted = false;
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      const url = String(input);
+      if (url.endsWith("/access_tokens"))
+        return Response.json({ token: "ghs_c", expires_at: "2999-01-01" });
+      const method = String(init?.method);
+      calls.push(method);
+      if (method === "PATCH")
+        return deleted && url.endsWith("/90")
+          ? new Response("", { status: 404 })
+          : Response.json({});
+      return Response.json({ id: next++ }, { status: 201 });
+    }) as typeof fetch;
+    await Promise.all([
+      syncPreviewComment("pv_c", { kind: "building" }),
+      syncPreviewComment("pv_c", { kind: "building" }),
+    ]);
+    assert.deepEqual(calls.splice(0), ["POST", "PATCH"]);
+    deleted = true;
+    await syncPreviewComment("pv_c", { kind: "ready" });
+    await syncPreviewComment("pv_c", { kind: "ready" });
+    assert.deepEqual(calls, ["PATCH", "POST", "PATCH"]);
+  });
+
+  test("a stopped build does not leave the comment at Building", async () => {
+    const posted: string[] = [];
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      if (String(input).endsWith("/access_tokens"))
+        return Response.json({ token: "ghs_c", expires_at: "2999-01-01" });
+      posted.push(JSON.parse(String(init?.body)).body);
+      return Response.json({ id: 77 }, { status: 201 });
+    }) as typeof fetch;
+    await seedDeployment(db, {
+      id: "dpl_c",
+      appId: "app_c",
+      status: "building",
+      previewId: "pv_c",
+      prNumber: 7,
+      environment: "preview",
+    });
+    for (const [before, says] of [
+      [null, "Stopped"],
+      ["active", "Ready"],
+      ["error", "Failed"],
+    ] as const) {
+      await db.update(deployments).set({ status: "building" });
+      await db.update(appPreviewsTable).set({
+        status: "building",
+        statusBeforeDeploy: before,
+        latestDeploymentId: "dpl_c",
+      });
+      await stopDeploymentRun("dpl_c", "app_c");
+      // Same line as the comment, so this one ends after it.
+      await withKeyedLock("preview-comment:pv_c", async () => {});
+      assert.match(posted.splice(0).join(), new RegExp(`\\| ${says} \\|`));
+    }
   });
 });

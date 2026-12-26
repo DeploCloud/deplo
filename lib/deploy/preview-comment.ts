@@ -1,8 +1,9 @@
 import "server-only";
 
-import { eq, isNotNull, isNull, and } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 
 import { loadAppGraph } from "../data/app-graph-load";
+import { withKeyedLock } from "../data/keyed-mutex";
 import { teamSlugById } from "../data/teams";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -20,6 +21,7 @@ export type PreviewCommentState =
   | { kind: "building" }
   | { kind: "ready" }
   | { kind: "failed" }
+  | { kind: "canceled" }
   | { kind: "destroyed" }
   | { kind: "awaiting-approval" }
   | { kind: "evicted"; max: number }
@@ -51,6 +53,10 @@ export function previewCommentBody(input: {
       break;
     case "failed":
       table = row("Failed", "Not deployed");
+      break;
+    case "canceled":
+      table = row("Stopped", "Not deployed");
+      note = `The build was stopped. Redeploy the preview from ${brandName()} to build it again.`;
       break;
     case "destroyed":
       table = row("Torn down", "Not deployed");
@@ -163,6 +169,16 @@ export async function syncPreviewComment(
   state: PreviewCommentState,
 ): Promise<void> {
   if (disabledForTest) return;
+  // One at a time and in order: two at once would both find no comment, and each post its own.
+  await withKeyedLock(`preview-comment:${previewId}`, () =>
+    postPreviewComment(previewId, state),
+  );
+}
+
+async function postPreviewComment(
+  previewId: string,
+  state: PreviewCommentState,
+): Promise<void> {
   try {
     const rows = await getDb()
       .select()
@@ -218,12 +234,7 @@ export async function syncPreviewComment(
       await getDb()
         .update(appPreviewsTable)
         .set({ commentId })
-        .where(
-          and(
-            eq(appPreviewsTable.id, previewId),
-            isNull(appPreviewsTable.commentId),
-          ),
-        );
+        .where(eq(appPreviewsTable.id, previewId));
     }
   } catch (e) {
     if (e instanceof GithubLimitedError || e instanceof TransientGithubError)
