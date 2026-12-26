@@ -258,6 +258,7 @@ export async function setAppUpload(
     repoProvider: null,
     repoUrl: null,
     repoRepo: null,
+    repoGithubId: null,
     repoBranch: null,
     repoInstallationId: null,
     repoConnectionId: null,

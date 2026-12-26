@@ -1,13 +1,15 @@
-import { test, before, after, beforeEach } from "node:test";
+import { test, before, after, beforeEach, describe } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, generateKeyPairSync } from "node:crypto";
 
 import { NextRequest } from "next/server";
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb, getDb } from "../db/client";
 import { encryptSecret } from "../crypto";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { seedIdentity, TEAM_A, TEAM_B } from "../data/identity-test-helpers";
 import {
@@ -102,13 +104,30 @@ function pushDelivery(
   targetAppId: number,
   delivery?: string,
 ): Request {
-  const body = JSON.stringify({
+  return signed(secret, targetAppId, "push", pushOf(), delivery);
+}
+
+function pushOf(
+  repository: { id?: number; full_name: string } = { full_name: VICTIM_REPO },
+  installation = VICTIM_INSTALL_NUMERIC,
+) {
+  return {
     ref: "refs/heads/main",
-    repository: { full_name: VICTIM_REPO },
-    installation: { id: VICTIM_INSTALL_NUMERIC },
+    repository,
+    installation: { id: installation },
     pusher: { name: "someone" },
     head_commit: { message: "push" },
-  });
+  };
+}
+
+function signed(
+  secret: string,
+  targetAppId: number,
+  event: string,
+  payload: object,
+  delivery?: string,
+): Request {
+  const body = JSON.stringify(payload);
   return new Request("https://deplo.test/api/github/webhook", {
     method: "POST",
     body,
@@ -117,7 +136,7 @@ function pushDelivery(
       "x-github-hook-installation-target-id": String(targetAppId),
       "x-hub-signature-256":
         "sha256=" + createHmac("sha256", secret).update(body).digest("hex"),
-      "x-github-event": "push",
+      "x-github-event": event,
       ...(delivery ? { "x-github-delivery": delivery } : {}),
     },
   });
@@ -138,6 +157,65 @@ test("the App's OWN installation still deploys", async () => {
   const rows = await deployments();
   assert.equal(rows.length, 1);
   assert.equal(rows[0].appId, "prj_victim");
+});
+
+describe("a repository renamed or moved on GitHub", () => {
+  const send = (event: string, payload: object) =>
+    POST(signed(VICTIM_SECRET, VICTIM_APP_NUMERIC, event, payload));
+  const victim = async () => {
+    const rows = await getDb()
+      .select({
+        repo: appsTable.repoRepo,
+        url: appsTable.repoUrl,
+        githubId: appsTable.repoGithubId,
+        install: appsTable.repoInstallationId,
+      })
+      .from(appsTable)
+      .where(eq(appsTable.id, "prj_victim"));
+    return rows[0]!;
+  };
+
+  test("keeps deploying under its new name", async () => {
+    await send("push", pushOf({ id: 9, full_name: VICTIM_REPO }));
+    assert.equal((await victim()).githubId, 9);
+    await send("push", pushOf({ id: 9, full_name: "victimorg/renamed" }));
+    assert.equal((await deployments()).length, 2);
+    assert.deepEqual(await victim(), {
+      repo: "victimorg/renamed",
+      url: "https://github.com/victimorg/renamed",
+      githubId: 9,
+      install: "ghi_victim",
+    });
+    await send("push", pushOf({ id: 10, full_name: "victimorg/renamed" }));
+    assert.equal(
+      (await deployments()).length,
+      2,
+      "another repository that took the name is not this app's",
+    );
+  });
+
+  test("is followed to another account of the team, and never into another team", async () => {
+    await send("installation_repositories", {
+      installation: { id: VICTIM_INSTALL_NUMERIC },
+      repositories_added: [{ id: 9, full_name: VICTIM_REPO }],
+    });
+    assert.equal((await victim()).githubId, 9);
+    await pg.exec(`
+      insert into github_installation (id, app_id, installation_id, account_login, account_type, avatar_url, created_at)
+        values ('ghi_new','gha_victim',5,'neworg','Organization','','${T0}'),
+               ('ghi_attacker','gha_attacker',6,'atk','Organization','','${T0}');`);
+    const moved = { id: 9, full_name: "atk/private-app" };
+    await POST(
+      signed(ATTACKER_SECRET, ATTACKER_APP_NUMERIC, "push", pushOf(moved, 6)),
+    );
+    assert.equal((await victim()).repo, VICTIM_REPO);
+    assert.equal((await deployments()).length, 0);
+
+    await send("push", pushOf({ id: 9, full_name: "neworg/private-app" }, 5));
+    assert.equal((await victim()).repo, "neworg/private-app");
+    assert.equal((await victim()).install, "ghi_new");
+    assert.equal((await deployments()).length, 1);
+  });
 });
 
 // The id travels in a header GitHub does not sign: whoever recorded the delivery can change it.

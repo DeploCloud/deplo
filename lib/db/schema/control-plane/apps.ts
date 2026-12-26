@@ -57,6 +57,8 @@ export const apps = pgTable(
     repoProvider: text("repo_provider"),
     repoUrl: text("repo_url"),
     repoRepo: text("repo_repo"),
+    // GitHub's own number for it, which a rename or a move to another account keeps. Learned from what GitHub sends.
+    repoGithubId: bigint("repo_github_id", { mode: "number" }),
     repoBranch: text("repo_branch"),
     repoInstallationId: text("repo_installation_id"),
     repoConnectionId: text("repo_connection_id"),

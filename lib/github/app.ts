@@ -30,6 +30,7 @@ import {
   type GithubPriority,
 } from "./limit";
 import { UserError, userError } from "../i18n/user-error";
+import { noteGithubRepos } from "./repo-identity";
 
 const API = "https://api.github.com";
 const UA = "Deplo";
@@ -305,6 +306,7 @@ export async function listInstallationRepos(
       });
     const json = (await res.json()) as {
       repositories: {
+        id: number;
         full_name: string;
         name: string;
         private: boolean;
@@ -314,6 +316,7 @@ export async function listInstallationRepos(
         created_at: string;
       }[];
     };
+    await noteGithubRepos(installationId, json.repositories);
     for (const r of json.repositories) {
       out.push({
         fullName: r.full_name,

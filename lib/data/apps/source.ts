@@ -26,6 +26,7 @@ import {
 } from "../name-clash";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { stackName } from "../../deploy/deploy-key";
+import { sameRepoName } from "../../deploy/git-webhook";
 import { wildcardEmbeddedIp, rehostWildcard } from "../../deploy/domains";
 import { serverWildcardIp } from "../servers/addresses";
 import { stopPreviewsForServerChange } from "../../deploy/preview-lifecycle/close";
@@ -348,6 +349,10 @@ async function applyAppSource(
             repoProvider: repo?.provider ?? null,
             repoUrl: repo?.url ?? null,
             repoRepo: repo?.repo ?? null,
+            ...(repo?.provider === "github" &&
+            sameRepoName(p.repo?.repo ?? null, repo.repo)
+              ? {}
+              : { repoGithubId: null }),
             repoBranch: repo?.branch ?? null,
             repoInstallationId: repo?.installationId ?? null,
             repoConnectionId: repo?.connectionId ?? null,

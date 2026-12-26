@@ -11,6 +11,7 @@ import {
   previewIntent,
   type RawPullRequestPayload,
 } from "../deploy/pr-webhook";
+import { noteGithubRepos, ofRepo } from "./repo-identity";
 import { sameRepoName } from "../deploy/git-webhook";
 import { closePreview } from "../deploy/preview-lifecycle/close";
 import { refusalMessage } from "../deploy/preview-lifecycle/fork-guard";
@@ -57,6 +58,7 @@ export async function handlePullRequestDelivery(
     return new Response("ok", { status: 200 });
   }
 
+  await noteGithubRepos(install.id, [payload.repository!]);
   const candidates = (
     await getDb()
       .select()
@@ -65,6 +67,7 @@ export async function handlePullRequestDelivery(
         and(
           eq(appsTable.source, "github"),
           eq(appsTable.repoInstallationId, install.id),
+          ofRepo(payload.repository!.id),
         ),
       )
   ).filter((a) => sameRepoName(a.repoRepo, ev.baseRepo));

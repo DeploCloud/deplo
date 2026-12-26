@@ -8,6 +8,11 @@ import { findAppByAppId } from "@/lib/github/app";
 import { parsePushEvent } from "@/lib/deploy/git-webhook";
 import { dispatchPushEvent } from "@/lib/deploy/git-webhook-dispatch";
 import { handlePullRequestDelivery } from "@/lib/github/webhook-pull-request";
+import {
+  noteGithubRepos,
+  ofRepo,
+  type NamedRepo,
+} from "@/lib/github/repo-identity";
 import { readTextCapped } from "@/lib/http/body-cap";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { clearRateLimits, rateLimit } from "@/lib/security";
@@ -67,6 +72,8 @@ async function handleDelivery(
   app: { id: string; slug: string },
 ): Promise<Response> {
   if (event === "pull_request") return handlePullRequestDelivery(raw, app.id);
+  if (event !== null && REPOSITORY_EVENTS.has(event))
+    return handleRepositoryDelivery(raw, app.id);
   if (event !== "push") return new Response("ok", { status: 200 });
 
   let payload: PushPayload;
@@ -86,18 +93,7 @@ async function handleDelivery(
     return new Response("ok", { status: 200 });
   }
 
-  // The installation MUST belong to the App whose secret verified this signature.
-  const installRows = await getDb()
-    .select()
-    .from(githubInstallationTable)
-    .where(
-      and(
-        eq(githubInstallationTable.installationId, numericInstall),
-        eq(githubInstallationTable.appId, app.id),
-      ),
-    )
-    .limit(1);
-  const install = installRows[0];
+  const install = await installationOf(numericInstall, app.id);
   if (!install) {
     console.warn(
       `[github-webhook] no installation row for numeric id ${numericInstall} on app=${app.slug} (repo=${fullName})`,
@@ -105,10 +101,12 @@ async function handleDelivery(
     return new Response("ok", { status: 200 });
   }
 
+  await noteGithubRepos(install.id, [payload.repository!]);
   await dispatchPushEvent({
     match: and(
       eq(appsTable.source, "github"),
       eq(appsTable.repoInstallationId, install.id),
+      ofRepo(payload.repository!.id),
     )!,
     repoFullName: fullName,
     event: pushEvent,
@@ -120,6 +118,50 @@ async function handleDelivery(
   });
 
   return new Response("ok", { status: 200 });
+}
+
+// Sent to every GitHub App, bar "repository", which only one subscribed to it gets.
+const REPOSITORY_EVENTS = new Set([
+  "installation",
+  "installation_repositories",
+  "repository",
+]);
+
+async function handleRepositoryDelivery(
+  raw: string,
+  appId: string,
+): Promise<Response> {
+  let payload: RepositoryPayload;
+  try {
+    payload = JSON.parse(raw) as RepositoryPayload;
+  } catch {
+    return new Response("bad payload", { status: 400 });
+  }
+  const install = payload.installation?.id
+    ? await installationOf(payload.installation.id, appId)
+    : undefined;
+  if (install)
+    await noteGithubRepos(install.id, [
+      ...(payload.repository ? [payload.repository] : []),
+      ...(payload.repositories ?? []),
+      ...(payload.repositories_added ?? []),
+    ]);
+  return new Response("ok", { status: 200 });
+}
+
+// The installation MUST belong to the App whose secret verified this signature.
+async function installationOf(numericId: number, appId: string) {
+  const rows = await getDb()
+    .select()
+    .from(githubInstallationTable)
+    .where(
+      and(
+        eq(githubInstallationTable.installationId, numericId),
+        eq(githubInstallationTable.appId, appId),
+      ),
+    )
+    .limit(1);
+  return rows[0];
 }
 
 function verifySignature(
@@ -141,10 +183,17 @@ interface PushCommitFiles {
   removed?: string[];
 }
 
+interface RepositoryPayload {
+  installation?: { id?: number };
+  repository?: NamedRepo;
+  repositories?: NamedRepo[];
+  repositories_added?: NamedRepo[];
+}
+
 interface PushPayload {
   ref?: string;
   deleted?: boolean;
-  repository?: { full_name?: string };
+  repository?: NamedRepo;
   installation?: { id?: number };
   pusher?: { name?: string };
   head_commit?: ({ message?: string } & PushCommitFiles) | null;

@@ -1,7 +1,7 @@
 export interface RawPullRequestPayload {
   action?: string;
   number?: number;
-  repository?: { full_name?: string };
+  repository?: { id?: number; full_name?: string };
   installation?: { id?: number };
   pull_request?: {
     number?: number;
