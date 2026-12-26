@@ -201,6 +201,25 @@ test("an order whose creation failed can be closed, and stays closed", async () 
   assert.equal((await rows(host, "services"))[0].state, "deleted");
 });
 
+test("closing an order whose creation failed tells the billing", async () => {
+  const host = await connected(undefined, {
+    callback_url: "https://billing.example.com/deplo",
+  });
+  await put(host, "products", aProduct());
+  await put(host, "customers", aCustomer({ user_id: "usr_1" }));
+  await put(host, "services", aService({ state: "failed" }));
+  for (const time of ["once", "again"])
+    assert.equal(
+      (await ask(host, "POST", "/services/1042/terminate")).json.state,
+      "deleted",
+      time,
+    );
+  assert.deepEqual(
+    (await rows(host, "callbacks")).map(({ type }) => type),
+    ["service.deleted"],
+  );
+});
+
 test("a link to pay that cannot be used is refused, and none, null or empty body is not", async () => {
   const { host } = await sold();
   const pay = async (pay_url: unknown) =>

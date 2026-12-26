@@ -1,6 +1,6 @@
 import { changePlan, lifecycle } from "../engine";
 import { call, codeOf } from "../shared/host";
-import { all, one, update } from "../shared/store";
+import { all, one } from "../shared/store";
 import {
   ok,
   type Refusal,
@@ -104,24 +104,8 @@ const terminate = (asked: Asked) =>
   change(
     asked,
     ["active", "suspended", "closing", "deleted", "failed"],
-    async (s) => {
-      if (s.state === "deleted") return ok(s);
-      if (s.state !== "failed") return lifecycle(s, "close", { by });
-      // The cleanup already took everything away: only the order is left to close.
-      const set = {
-        state: "deleted" as const,
-        deleted_at: new Date().toISOString(),
-      };
-      const { integration_id, order_id } = s;
-      const count = await update(
-        "services",
-        { integration_id, order_id, state: "failed" },
-        set,
-      );
-      return count
-        ? ok({ ...s, ...set })
-        : refusedIn({ ...s, state: "provisioning" });
-    },
+    async (s) =>
+      s.state === "deleted" ? ok(s) : lifecycle(s, "close", { by }),
   );
 
 const cancelTermination = (asked: Asked) =>
