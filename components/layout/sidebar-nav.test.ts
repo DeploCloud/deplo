@@ -16,10 +16,10 @@ test("a sub-menu slides in from the right and going back from the left, in a new
 });
 
 test("in the rail a section title leaves a divider, not a gap", () => {
-  const title = (hidden: boolean, first: boolean) =>
-    renderToStaticMarkup(
-      createElement(SectionTitle, { hidden, first, children: "Build" }),
-    );
+  const title = (hidden: boolean, first: boolean) => {
+    const props = { hidden, first, children: "Build" };
+    return renderToStaticMarkup(createElement(SectionTitle, props));
+  };
   assert.match(title(true, false), /height:17px.*<hr[^>]*opacity:1/);
   assert.match(title(true, true), /height:0/);
   assert.doesNotMatch(title(true, true), /<hr/);
