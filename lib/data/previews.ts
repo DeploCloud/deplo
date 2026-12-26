@@ -397,24 +397,6 @@ export async function writeAppPreviewSettings(
       ? forkPolicyOf(input.forkPolicy)
       : null;
   }
-  if (input.serverId !== undefined) {
-    const wanted = (input.serverId ?? "").trim();
-    if (wanted) {
-      const usable = await listServersForTeam(membership.teamId);
-      const picked = usable.find((s) => s.id === wanted);
-      if (!picked) throw userError("deployments.preview.serverNotInTeam");
-      if (!canHostWorkloads(picked))
-        throw userError("deployments.preview.serverNoApps");
-    }
-    patch.previewServerId = wanted && wanted !== app.serverId ? wanted : null;
-    const own = (await previewSettings(appId))?.serverId ?? null;
-    const current = own ?? app.serverId;
-    const next = patch.previewServerId ?? app.serverId;
-    if (next !== current) {
-      await assertServerChoiceAllowed(membership.teamId);
-      await stopPreviewsForServerChange(appId, next);
-    }
-  }
   if (input.https !== undefined) patch.previewHttps = Boolean(input.https);
   if (input.autoDeploy !== undefined) {
     patch.previewAutoDeploy = Boolean(input.autoDeploy);
@@ -440,6 +422,25 @@ export async function writeAppPreviewSettings(
       throw userError("deployments.preview.labelsTooMany");
     }
     patch.previewRequiredLabels = labels.length ? labels.join("\n") : null;
+  }
+  // Last: it stops the running previews, so nothing after it may refuse the save.
+  if (input.serverId !== undefined) {
+    const wanted = (input.serverId ?? "").trim();
+    if (wanted) {
+      const usable = await listServersForTeam(membership.teamId);
+      const picked = usable.find((s) => s.id === wanted);
+      if (!picked) throw userError("deployments.preview.serverNotInTeam");
+      if (!canHostWorkloads(picked))
+        throw userError("deployments.preview.serverNoApps");
+    }
+    patch.previewServerId = wanted && wanted !== app.serverId ? wanted : null;
+    const own = (await previewSettings(appId))?.serverId ?? null;
+    const current = own ?? app.serverId;
+    const next = patch.previewServerId ?? app.serverId;
+    if (next !== current) {
+      await assertServerChoiceAllowed(membership.teamId);
+      await stopPreviewsForServerChange(appId, next);
+    }
   }
 
   const rows = await getDb().transaction(async (tx) => {
