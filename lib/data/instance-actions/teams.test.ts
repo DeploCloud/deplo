@@ -184,7 +184,9 @@ test("what did not stop after the answer is in pendingStops", async () => {
 
 test("a failure after the answer is logged, never thrown", async (t) => {
   const error = t.mock.method(console, "error", () => {});
-  await pg.exec("alter table suspension_running rename to gone");
+  await pg.exec(
+    "alter table suspension_running rename column stop_error to gone",
+  );
   try {
     await db
       .update(teams)
@@ -196,7 +198,9 @@ test("a failure after the answer is logged, never thrown", async (t) => {
     await settled();
     await new Promise(setImmediate);
   } finally {
-    await pg.exec("alter table gone rename to suspension_running");
+    await pg.exec(
+      "alter table suspension_running rename column gone to stop_error",
+    );
   }
   assert.match(
     String(error.mock.calls[0]?.arguments[0]),
@@ -318,6 +322,22 @@ test("teams.rename, teams.ceiling and teams.smtp write what they were given", as
   assert.equal(await readTeamCeiling(TEAM_A), null);
 });
 
+/** Runs `fn` and counts the rows the database handed back. */
+async function rowsRead<T>(fn: () => Promise<T>) {
+  const query = pg.query;
+  let rows = 0;
+  pg.query = (async (...args: Parameters<typeof query>) => {
+    const answer = await query.apply(pg, args);
+    rows += answer.rows.length;
+    return answer;
+  }) as typeof query;
+  try {
+    return { result: await fn(), rows };
+  } finally {
+    pg.query = query;
+  }
+}
+
 test("instance.teams.read pages and names state, owner, quota and ceiling", async () => {
   await run("teams.quota", { teamId: TEAM_A, quota: { maxApps: 1 } });
   await db.update(teams).set({ name: "Same", founderUserId: null });
@@ -327,7 +347,16 @@ test("instance.teams.read pages and names state, owner, quota and ceiling", asyn
     .where(eq(teams.id, TEAM_A));
   const page = (offset: number) =>
     run("instance.teams.read", { limit: 1, offset });
+  await run("teams.ceiling", { teamId: TEAM_B, preset: "one_app" });
+  const { result, rows } = await rowsRead(() => page(0));
+  assert.equal(result.length, 1);
+  assert.ok(rows < SINGLE_APP_CEILING.length, "not the other team's ceiling");
+  const alone = await rowsRead(() =>
+    run("instance.teams.read", { teamId: TEAM_A }),
+  );
+  assert.ok(alone.rows < SINGLE_APP_CEILING.length, String(alone.rows));
   const [first, second, third] = await Promise.all([page(0), page(1), page(2)]);
+  assert.deepEqual(sorted(second![0]!.ceiling!), sorted(SINGLE_APP_CEILING));
   assert.deepEqual([first![0]!.id, second![0]!.id], [TEAM_A, TEAM_B]);
   assert.deepEqual(third, []);
   assert.deepEqual(Object.keys(first![0]!).sort(), [

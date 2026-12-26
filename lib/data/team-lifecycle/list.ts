@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -122,9 +122,11 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
 }
 
 /** Ungated, for the hosting engine too: the caller holds its own gate. */
-export async function readInstanceTeams(): Promise<InstanceTeamDTO[]> {
+export async function readInstanceTeams(
+  only: { teamId?: string; limit?: number; offset?: number } = {},
+): Promise<InstanceTeamDTO[]> {
   const db = getDb();
-  const rows = await db
+  const query = db
     .select({
       id: teamsTable.id,
       name: teamsTable.name,
@@ -144,19 +146,27 @@ export async function readInstanceTeams(): Promise<InstanceTeamDTO[]> {
       limited: sql<boolean>`exists (select 1 from team_ceilings c where c.team_id = "teams"."id")`,
     })
     .from(teamsTable)
-    .orderBy(asc(teamsTable.name), asc(teamsTable.id));
+    .where(only.teamId ? eq(teamsTable.id, only.teamId) : undefined)
+    .orderBy(asc(teamsTable.name), asc(teamsTable.id))
+    .offset(only.offset ?? 0)
+    .$dynamic();
+  const rows = await (only.limit ? query.limit(only.limit) : query);
+  const ids = rows.map((r) => r.id);
   const caps = await db
     .select({
       teamId: teamCeilingCapabilities.teamId,
       capability: teamCeilingCapabilities.capability,
     })
-    .from(teamCeilingCapabilities);
+    .from(teamCeilingCapabilities)
+    .where(inArray(teamCeilingCapabilities.teamId, ids));
   const byTeam = new Map<string, Set<string>>();
   for (const c of caps)
     byTeam.set(c.teamId, (byTeam.get(c.teamId) ?? new Set()).add(c.capability));
-  const pending = await pendingStops();
+  const pending = await pendingStops(only.teamId);
   const quotas = new Map(
-    (await db.select().from(teamQuotas)).map((q) => [q.teamId, quotaOfRow(q)]),
+    (
+      await db.select().from(teamQuotas).where(inArray(teamQuotas.teamId, ids))
+    ).map((q) => [q.teamId, quotaOfRow(q)]),
   );
   const held = await heldByCopy();
   return rows.map(({ image, limited, closingSince, ...r }) => ({

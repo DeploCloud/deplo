@@ -129,21 +129,25 @@ export const teamActions: InstanceRunners<
   },
   "instance.teams.read": async ({ teamId, limit, offset }) => {
     requireInstanceBadge("view_users");
-    const teams = (await readInstanceTeams()).map(
-      ({ avatarUrl: _avatarUrl, ...team }) => team,
+    const teams = (
+      await readInstanceTeams(teamId ? { teamId } : { limit, offset })
+    ).map(
+      ({ avatarUrl: _avatarUrl, closureHeld: _closureHeld, ...team }) => team,
     );
-    if (!teamId) return teams.slice(offset, offset + limit);
-    const team = teams.find((t) => t.id === teamId);
+    if (!teamId) return teams;
+    const [team] = teams;
     if (!team) throw userError("teams.notFound");
     const apps = await readInstanceTeamApps(teamId);
     return [
       {
         ...team,
-        apps: apps.map(({ productionUrl, status, ...app }) => ({
-          ...app,
-          url: productionUrl,
-          status: v1AppStatus(status),
-        })),
+        apps: apps.map(
+          ({ productionUrl, status, closureHeld: _held, ...app }) => ({
+            ...app,
+            url: productionUrl,
+            status: v1AppStatus(status),
+          }),
+        ),
       },
     ];
   },
