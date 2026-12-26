@@ -150,3 +150,15 @@ test("Coolify's build-step overrides come across", () => {
   assert.equal(a.installCommand, "pnpm i --frozen-lockfile");
   assert.equal(a.buildCommand, "pnpm build:prod");
 });
+
+test("a path the panel strips is stripped here, unless the app turned that off", () => {
+  const strips = (settings?: Record<string, unknown>) =>
+    coolifyApplication({
+      ...APP,
+      fqdn: "https://acme.com/api",
+      settings,
+    }).domains?.map((d) => d.stripPath);
+  assert.deepEqual(strips(), [true]);
+  assert.deepEqual(strips({ is_stripprefix_enabled: true }), [true]);
+  assert.deepEqual(strips({ is_stripprefix_enabled: false }), [false]);
+});

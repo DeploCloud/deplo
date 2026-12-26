@@ -56,6 +56,7 @@ export interface CoolifyApplicationSettings {
   is_force_https_enabled?: boolean | null;
   is_preview_deployments_enabled?: boolean | null;
   is_raw_compose_deployment_enabled?: boolean | null;
+  is_stripprefix_enabled?: boolean | null;
   [key: string]: unknown;
 }
 

@@ -33,6 +33,8 @@ export function parseCoolifyFqdns(
   perService?: string | null,
   extra: { url: string; service: string | null; port?: number | null }[] = [],
   onCompose?: { service: string | null; port: number | null },
+  // Coolify strips a domain's path before the container sees it, unless the app says otherwise.
+  stripPath = true,
 ): { value: SourceDomain[]; notes: string[] } {
   const entries: {
     url: string;
@@ -87,7 +89,7 @@ export function parseCoolifyFqdns(
         https,
         port,
         path,
-        stripPath: false,
+        stripPath,
         internalPath: null,
         serviceName: e.service,
         customEntrypoint: null,

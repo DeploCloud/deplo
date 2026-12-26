@@ -62,7 +62,13 @@ export function coolifyApplication(
     : null;
   const git = coolifyGitUrl(row);
   const sourceType: SourceOrigin = isImage ? "docker" : git.origin;
-  const domains = parseCoolifyFqdns(row.fqdn, row.docker_compose_domains);
+  const domains = parseCoolifyFqdns(
+    row.fqdn,
+    row.docker_compose_domains,
+    [],
+    undefined,
+    row.settings?.is_stripprefix_enabled !== false,
+  );
 
   return {
     applicationId: row.uuid,

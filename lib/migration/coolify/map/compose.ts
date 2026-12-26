@@ -64,6 +64,7 @@ export function coolifyCompose(
     app.docker_compose_domains,
     magic,
     onCompose,
+    app.settings?.is_stripprefix_enabled !== false,
   );
   if (app.fqdn?.trim() && onCompose.service)
     notes.push(
