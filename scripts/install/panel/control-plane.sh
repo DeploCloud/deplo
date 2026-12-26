@@ -173,6 +173,7 @@ restore_database() {
     return 1
   fi
   chmod 600 "\$keep"
+  sed -n "/^    image: postgres:/!s|^    image: ||p" "$DEPLO_DIR/docker-compose.yml" > "\${keep%.sql.gz}.image"
   dc stop deplo
   if ! dc exec -T postgres psql -q -v ON_ERROR_STOP=1 -U deplo -d postgres \\
       -c 'DROP DATABASE deplo WITH (FORCE)' -c 'CREATE DATABASE deplo OWNER deplo' ||

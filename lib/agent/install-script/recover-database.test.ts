@@ -6,6 +6,7 @@ import {
   mkdir,
   readFile,
   readdir,
+  rename,
   writeFile,
   chmod,
 } from "node:fs/promises";
@@ -54,9 +55,9 @@ esac
 STATE_FILE=${dir}/.install-state; INSTALLER_URL=https://deplo.build/install.sh
 ${cli}
 write_deplo_cli`);
-  const run = (answer: string) => {
+  const run = (answer: string, ...copy: string[]) => {
     try {
-      execFileSync(join(dir, "deplo"), ["recover", "database"], {
+      execFileSync(join(dir, "deplo"), ["recover", "database", ...copy], {
         input: `${answer}\n`,
         env: { ...process.env, PATH: `${bin}:/usr/bin:/bin` },
         stdio: ["pipe", "pipe", "pipe"],
@@ -99,7 +100,27 @@ test("a restore saves the database now, puts back the copy and its version", asy
   assert.match(compose, /image: ghcr.io\/deplocloud\/deplo:0\.8\.4/);
   assert.equal(await h.read(".install-state"), `image=${OLD}\n`);
   const kept = (await readdir(join(h.dir, "backups"))).filter((f) =>
-    f.startsWith("before-restore-"),
+    /^before-restore-.*\.sql\.gz$/.test(f),
   );
   assert.equal(kept.length, 1);
+});
+
+test("undoing a restore puts back the version the database had", async () => {
+  const h = await host();
+  assert.equal(h.run("restore"), 0);
+  const backups = join(h.dir, "backups");
+  const kept = (await readdir(backups)).filter((f) =>
+    f.startsWith("before-restore-"),
+  );
+  for (const f of kept)
+    await rename(
+      join(backups, f),
+      join(backups, f.replace(/before-restore-[\d-]+/, "before-restore-1")),
+    );
+  assert.equal(h.run("restore", join(backups, "before-restore-1.sql.gz")), 0);
+  assert.match(
+    await h.read("docker-compose.yml"),
+    /image: ghcr.io\/deplocloud\/deplo:0\.9\.0/,
+    "a newer database under the older version is not the way back",
+  );
 });
