@@ -91,6 +91,7 @@
     "destinationsFull": "Uma extensão pode ter no máximo {max} endereços aprovados. Remova um primeiro.",
     "noPermission": "Você não tem permissão para fazer isso.",
     "paused": "A extensão está pausada após erros repetidos. Tente de novo mais tarde.",
+    "busy": "A extensão tem trabalho demais agora. Tente de novo em instantes.",
     "off": "A extensão está desativada ou não está mais instalada."
   },
   "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma.",

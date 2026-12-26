@@ -26,7 +26,14 @@ import { BACKOFF_MS, isPaused, recordFailure } from "../breaker";
 import { UPTIME, zipDepx } from "../depx-test-helpers";
 import { __forgetLastFire, runExtensionSchedulerTick } from "../schedules";
 import { reconcileHost, runWorker } from "../worker-run";
-import { executeInHost, hostPid, startHost, stopHost } from "./process";
+import {
+  executeInHost,
+  hostPid,
+  isRunning,
+  RUNS_WAITING,
+  startHost,
+  stopHost,
+} from "./process";
 import { asAdmin, install, probeDepx, seedInstance } from "./host-test-helpers";
 
 let db: TestDb;
@@ -135,6 +142,38 @@ test("runs already queued when the pause comes do not start, nor lift it", async
   const runs = await db.select().from(extensionRuns);
   assert.equal(runs.filter((r) => r.failure).length, 5);
   assert.ok(runs.every((r) => r.trigger === "install" || r.finishedAt));
+});
+
+test("extensions take turns: a queue of one does not hold back another", async () => {
+  const other = await install(probeDepx({ slug: "other", name: "Other" }));
+  const order: string[] = [];
+  const run = (id: string, name: string) =>
+    runWorker(
+      id,
+      { group: "functions", name: "counter" },
+      { trigger: "cron" },
+    ).then((o) => order.push(o.ok ? name : JSON.stringify(o)));
+  const mine = Array.from({ length: 6 }, () => run(probe, "probe"));
+  while (!isRunning("probe")) await sleep(1);
+  await Promise.all([...mine, run(other, "other")]);
+  assert.ok(order.indexOf("other") < 4, order.join());
+});
+
+test("one extension has a hundred runs waiting at most, and another none the less", async () => {
+  const restore = quiet();
+  try {
+    const outcomes = await Promise.all(
+      Array.from({ length: RUNS_WAITING + 2 }, () => fn("counter")),
+    );
+    assert.deepEqual(
+      outcomes.map((o) => (o.ok ? "ok" : o.code)),
+      [...Array(RUNS_WAITING).fill("ok"), ...Array(2).fill("RATE_LIMITED")],
+    );
+  } finally {
+    restore();
+  }
+  // Every one that ended made room.
+  assert.equal((await fn("counter")).ok, true);
 });
 
 test("a pause alerts each team's channels once, however many runs fail together", async () => {
@@ -420,7 +459,6 @@ test("a host that dies while a run is asked for its turn does not lose or blame 
   const first = hostPid()!;
   const outcome = await executeInHost({
     slug: "probe",
-    source: "export const functions = { ok: () => 1 };",
     group: "functions",
     name: "ok",
     input: null,
@@ -428,10 +466,11 @@ test("a host that dies while a run is asked for its turn does not lose or blame 
     memoryLimitMb: 8,
     onCall: async () => ({ ok: true, value: null }),
     turn: async () => {
-      if (hostPid() !== first) return null;
+      const source = "export const functions = { ok: () => 1 };";
+      if (hostPid() !== first) return source;
       process.kill(first, "SIGKILL");
       while (hostPid() === first) await sleep(10);
-      return null;
+      return source;
     },
     ended: async () => {},
   });

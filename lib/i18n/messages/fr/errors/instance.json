@@ -91,6 +91,7 @@
     "destinationsFull": "Une extension peut avoir au plus {max} adresses approuvées. Retirez-en une d'abord.",
     "noPermission": "Vous n'avez pas l'autorisation de faire cela.",
     "paused": "L'extension est en pause après des erreurs répétées. Réessayez plus tard.",
+    "busy": "L'extension a trop de travail en ce moment. Réessayez dans un instant.",
     "off": "L'extension est désactivée ou n'est plus installée."
   },
   "experimentalOff": "{label} est une fonctionnalité expérimentale, et les fonctionnalités expérimentales sont désactivées. Un administrateur de l'instance les active dans Paramètres → Plateforme.",

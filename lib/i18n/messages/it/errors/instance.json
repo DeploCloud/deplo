@@ -91,6 +91,7 @@
     "destinationsFull": "Un'estensione può avere al massimo {max} indirizzi approvati. Prima rimuovine uno.",
     "noPermission": "Non hai il permesso di farlo.",
     "paused": "L'estensione è in pausa dopo errori ripetuti. Riprova più tardi.",
+    "busy": "L'estensione ha troppo da fare in questo momento. Riprova tra poco.",
     "off": "L'estensione è spenta o non è più installata."
   },
   "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma.",

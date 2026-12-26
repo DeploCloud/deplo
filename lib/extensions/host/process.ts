@@ -11,7 +11,6 @@ import type { CallReply, FromChild, Group, Outcome, ToChild } from "./protocol";
 
 export interface Execution {
   slug: string;
-  source: string;
   group: Group;
   name: string;
   input: unknown;
@@ -19,8 +18,8 @@ export interface Execution {
   timeoutMs: number;
   memoryLimitMb: number;
   onCall: (action: string, input: string) => Promise<CallReply>;
-  // Asked when its turn in the queue comes: an outcome ends it there, null starts it.
-  turn: () => Promise<Outcome | null>;
+  // Asked when its turn in the queue comes: an outcome ends it there, the worker's source starts it.
+  turn: () => Promise<Outcome | string>;
   // The next turn waits for it, so a failure that pauses the worker is counted by then.
   ended: (o: Outcome) => Promise<unknown>;
 }
@@ -33,6 +32,10 @@ interface Job extends Execution {
 // Past the worker's own limit, the child itself is stuck: it is killed and the run times out.
 const WATCHDOG_GRACE_MS = 5_000;
 const RESTART_MS = 1_000;
+// Runs one extension may have waiting or going for one trigger, so a flood of one never refuses another.
+export const RUNS_WAITING = 100;
+// Nobody asks again for an event, and it holds only a few ids.
+export const EVENTS_WAITING = 1_000;
 
 interface HostState {
   child: ChildProcess | null;
@@ -40,6 +43,11 @@ interface HostState {
   // Whether the panel wants a host: a child that dies is started again only then.
   wanted: boolean;
   queue: Job[];
+  // Runs admitted and not over, by installation and trigger.
+  admitted: Map<string, number>;
+  // Which start was each extension's last, by slug: the one that waited longest is next.
+  turns: Map<string, number>;
+  started: number;
   current: Job | null;
   counted: Promise<unknown>;
   // Set only while the child has the current job.
@@ -54,6 +62,9 @@ const state: HostState = (g[KEY] ??= {
   ready: false,
   wanted: false,
   queue: [],
+  admitted: new Map(),
+  turns: new Map(),
+  started: 0,
   current: null,
   counted: Promise.resolve(),
   watchdog: null,
@@ -175,20 +186,28 @@ function settle(job: Job, outcome: Outcome): void {
 
 function pump(): void {
   if (state.current || !state.ready || !state.child) return;
-  const job = state.queue.shift();
+  const lastTurn = (j: Job) => state.turns.get(j.slug) ?? 0;
+  let job = state.queue[0];
   if (!job) return;
+  for (const j of state.queue) if (lastTurn(j) < lastTurn(job)) job = j;
+  state.queue.splice(state.queue.indexOf(job), 1);
   state.current = job;
   const child = state.child;
   void state.counted
     .then(() => job.turn())
-    .catch((e) => {
+    .catch((e): Outcome => {
       console.error(`[extension:${job.slug}] its turn failed:`, e);
-      return null;
+      return {
+        ok: false,
+        failure: null,
+        message: "Deplo could not start it.",
+        code: "INTERNAL",
+      };
     })
-    .then((outcome) => {
+    .then((next) => {
       if (state.current !== job) return;
-      if (outcome) return settle(job, outcome);
-      if (state.child === child && state.ready) return start(child, job);
+      if (typeof next !== "string") return settle(job, next);
+      if (state.child === child && state.ready) return start(child, job, next);
       // The host died meanwhile: first in line for the next one.
       state.current = null;
       state.queue.unshift(job);
@@ -196,7 +215,8 @@ function pump(): void {
     });
 }
 
-function start(child: ChildProcess, job: Job): void {
+function start(child: ChildProcess, job: Job, source: string): void {
+  state.turns.set(job.slug, ++state.started);
   state.watchdog = setTimeout(() => {
     // Nothing queued may start on a child about to die.
     state.ready = false;
@@ -210,7 +230,7 @@ function start(child: ChildProcess, job: Job): void {
   send({
     t: "run",
     exec: job.exec,
-    source: job.source,
+    source,
     group: job.group,
     name: job.name,
     input: job.input,
@@ -257,7 +277,30 @@ export function hostPid(): number | null {
   return state.child?.pid ?? null;
 }
 
-/** Runs one export of a worker in a fresh VM, queued behind the executions already waiting. */
+const runKey = (installationId: string, trigger: string) =>
+  `${installationId}:${trigger}`;
+
+/** Whether as many runs of this trigger wait as one extension may have. */
+export const isBusy = (installationId: string, trigger: string): boolean =>
+  (state.admitted.get(runKey(installationId, trigger)) ?? 0) >=
+  (trigger === "event" ? EVENTS_WAITING : RUNS_WAITING);
+
+/** Counts a run in and returns what counts it out; null when the extension is busy. */
+export function admit(
+  installationId: string,
+  trigger: string,
+): (() => void) | null {
+  if (isBusy(installationId, trigger)) return null;
+  const key = runKey(installationId, trigger);
+  state.admitted.set(key, (state.admitted.get(key) ?? 0) + 1);
+  return () => {
+    const left = state.admitted.get(key)! - 1;
+    if (left) state.admitted.set(key, left);
+    else state.admitted.delete(key);
+  };
+}
+
+/** Runs one export of a worker in a fresh VM, once its extension's turn comes. */
 export function executeInHost(execution: Execution): Promise<Outcome> {
   startHost();
   return new Promise((done) => {

@@ -91,6 +91,7 @@
     "destinationsFull": "Una extensión puede tener como máximo {max} direcciones aprobadas. Quita una primero.",
     "noPermission": "No tienes permiso para hacer esto.",
     "paused": "La extensión está en pausa tras varios errores. Vuelve a intentarlo más tarde.",
+    "busy": "La extensión tiene demasiado trabajo ahora mismo. Vuelve a intentarlo en un momento.",
     "off": "La extensión está desactivada o ya no está instalada."
   },
   "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma.",

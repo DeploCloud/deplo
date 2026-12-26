@@ -27,9 +27,15 @@ import { localized } from "../notify/text";
 import { rateLimit } from "../security";
 import { isPaused, isPublicRun, recordFailure, recordSuccess } from "./breaker";
 import { installationDir } from "./files";
-import { executeInHost, isRunning, startHost, stopHost } from "./host/process";
+import {
+  admit,
+  executeInHost,
+  isRunning,
+  startHost,
+  stopHost,
+} from "./host/process";
 import type { Toast } from "./host/executor-own";
-import type { Failure, Group, Outcome } from "./host/protocol";
+import type { ErrorCode, Failure, Group, Outcome } from "./host/protocol";
 import { hostCall, type CallContext } from "./host/sdk-host";
 import { judgeClick, judgeTrigger, openRun, type Trigger } from "./judge";
 
@@ -39,7 +45,7 @@ export const DEFAULT_TIMEOUT_MS = 10_000;
 
 const skipped = (
   message: string,
-  code: "UNAVAILABLE" | "NOT_FOUND" | "FORBIDDEN" = "UNAVAILABLE",
+  code: ErrorCode = "UNAVAILABLE",
 ): Outcome => ({ ok: false, failure: null, message, code });
 
 /** What a person reads when their click is refused before it runs; the log keeps which check said no. */
@@ -60,8 +66,7 @@ const paused = (row: { pausedUntil: string | null }) => ({
   pausedUntil: row.pausedUntil!,
 });
 
-/** Runs one export of an installation's worker: one run in the log, a fresh VM, and its outcome on the breaker. */
-export async function runWorker(
+type RunArgs = [
   installationId: string,
   target: { group: Group; name: string },
   opts: {
@@ -70,7 +75,34 @@ export async function runWorker(
     userId?: string;
     input?: unknown;
   },
-): Promise<Outcome & { toasts?: Toast[]; pausedUntil?: string }> {
+];
+type RunOutcome = Outcome & { toasts?: Toast[]; pausedUntil?: string };
+
+/** Runs one export of an installation's worker: one run in the log, a fresh VM, and its outcome on the breaker. */
+export async function runWorker(...args: RunArgs): Promise<RunOutcome> {
+  const [installationId, target, { trigger }] = args;
+  // Before the first await: whoever asked `isBusy` right before is let in.
+  const over = admit(installationId, trigger);
+  if (!over) {
+    if (trigger === "event" || trigger === "cron")
+      console.error(
+        `[extensions] ${installationId} is busy: ${target.group}.${target.name} did not run`,
+      );
+    return skipped(
+      userError("instance.extensions.busy").localized,
+      "RATE_LIMITED",
+    );
+  }
+  try {
+    return await runAdmitted(...args);
+  } finally {
+    over();
+  }
+}
+
+async function runAdmitted(
+  ...[installationId, target, opts]: RunArgs
+): Promise<RunOutcome> {
   const [row] = await getDb()
     .select()
     .from(extensionInstallations)
@@ -120,7 +152,7 @@ export async function runWorker(
       .for("share");
     if (now?.version !== row.version) {
       await getDb().delete(extensionRuns).where(eq(extensionRuns.id, run.id));
-      return runWorker(installationId, target, opts);
+      return runAdmitted(installationId, target, opts);
     }
     let caller: Caller | undefined;
     try {
@@ -136,13 +168,9 @@ export async function runWorker(
     const onCall = (action: string, input: string) =>
       hostCall(ctx, action, input);
     // checkPackage kept the entry inside worker/ when it installed the package.
-    const source = await readFile(
-      join(installationDir(installationId), manifest.worker.entry),
-      "utf8",
-    );
+    const entry = join(installationDir(installationId), manifest.worker.entry);
     outcome = await executeInHost({
       slug: row.slug,
-      source,
       group: target.group,
       name: target.name,
       input: opts.input ?? null,
@@ -166,7 +194,7 @@ export async function runWorker(
         switched = at?.status === "active" && at.version !== row.version;
         if (at?.status !== "active" || switched)
           return skipped(userError("instance.extensions.off").localized);
-        return isPaused(at) ? paused(at) : null;
+        return isPaused(at) ? paused(at) : readFile(entry, "utf8");
       }),
       ended: (o) => {
         if (!o.ok && o.failure) counted = count(o.failure, o.message);
@@ -179,7 +207,7 @@ export async function runWorker(
       .set({ finishedAt: nowIso() })
       .where(eq(extensionRuns.id, run.id));
   }
-  if (switched) return runWorker(installationId, target, opts);
+  if (switched) return runAdmitted(installationId, target, opts);
   const touched = await getDb()
     .selectDistinct({ teamId: extensionDecisions.teamId })
     .from(extensionDecisions)

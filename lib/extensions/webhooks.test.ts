@@ -24,7 +24,7 @@ import { FAILURES_TO_PAUSE, workerHealth } from "./breaker";
 import { packDepx } from "./depx-test-helpers";
 import { asAdmin, install, seedInstance } from "./host/host-test-helpers";
 import { installationDir } from "./files";
-import { stopHost } from "./host/process";
+import { admit, RUNS_WAITING, stopHost } from "./host/process";
 import { runWorker } from "./worker-run";
 
 import { POST } from "@/app/api/extensions/[id]/hooks/[hook]/[[...rest]]/route";
@@ -475,6 +475,22 @@ test("one IP takes 600 a minute whatever the answers, and none of everyone's onc
     .where(eq(rateLimits.key, `extension-webhook:${id}:ask:public`));
   assert.equal(cap.count, 2);
   assert.equal(PUBLIC_IP_REQUESTS_PER_MINUTE, 600);
+});
+
+test("with a hundred webhooks waiting the next is told to come back, and nothing else is refused", async () => {
+  const waiting = Array.from({ length: RUNS_WAITING }, () =>
+    admit(id, "webhook")!,
+  );
+  for (const address of [url, ask]) {
+    const res = await post(address);
+    assert.equal(res.status, 429);
+    assert.equal(res.headers.get("retry-after"), "1");
+  }
+  assert.equal(await webhookRuns(), 0);
+  const tick = { group: "schedules", name: "tick" } as const;
+  assert.equal((await runWorker(id, tick, { trigger: "cron" })).ok, true);
+  waiting.forEach((over) => over());
+  assert.equal((await post(ask)).status, 200);
 });
 
 test("one IP has ten waiting at most, so another still gets its answer", async () => {

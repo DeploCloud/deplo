@@ -91,6 +91,7 @@
     "destinationsFull": "Eine Erweiterung kann höchstens {max} freigegebene Adressen haben. Entferne zuerst eine.",
     "noPermission": "Du hast keine Berechtigung dafür.",
     "paused": "Die Erweiterung ist nach wiederholten Fehlern pausiert. Versuche es später noch einmal.",
+    "busy": "Die Erweiterung hat gerade zu viel zu tun. Versuche es gleich noch einmal.",
     "off": "Die Erweiterung ist ausgeschaltet oder nicht mehr installiert."
   },
   "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",

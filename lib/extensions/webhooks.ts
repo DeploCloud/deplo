@@ -16,6 +16,7 @@ import { extensionInstallations } from "../db/schema/control-plane/extensions";
 import { clientKeyAddress } from "../host-address";
 import { rateLimit, rateLimitSpent } from "../security";
 import { isPaused } from "./breaker";
+import { isBusy } from "./host/process";
 import { profileInstallation } from "./judge";
 import { DEFAULT_TIMEOUT_MS, runWorker } from "./worker-run";
 
@@ -173,9 +174,10 @@ export async function receiveWebhook(
     caller,
     ahead,
   });
-  if (retryAfterSec) {
+  // The queue is asked last, with no wait before the run takes its place.
+  if (retryAfterSec || isBusy(installationId, "webhook")) {
     over();
-    return { kind: "limited", retryAfterSec };
+    return { kind: "limited", retryAfterSec: retryAfterSec || 1 };
   }
   const run = runWorker(
     installationId,

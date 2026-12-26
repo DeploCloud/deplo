@@ -91,6 +91,7 @@
     "destinationsFull": "An extension can have at most {max} approved addresses. Remove one first.",
     "noPermission": "You don't have permission to do this.",
     "paused": "The extension is paused after repeated errors. Try again later.",
+    "busy": "The extension has too much to do right now. Try again in a moment.",
     "off": "The extension is turned off or no longer installed."
   },
   "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform.",
