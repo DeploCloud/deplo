@@ -1,111 +1,49 @@
 import { useTranslations } from "next-intl";
 
 import {
-  Box,
-  Decal,
-  FaceRect,
-  IsoArt,
-  IsoGrid,
-  fit,
-  floor,
-  ghost,
-  tone,
-  wire,
-  type BoxShape,
-} from "@/components/iso/iso";
-import { Iso } from "@/components/iso/iso-motion";
-import { enter } from "@/components/iso/moves";
+  FlatArt,
+  INK,
+  Line,
+  Plate,
+  WARN,
+  Dot,
+  Words,
+} from "@/components/art/flat";
+import { Moving } from "@/components/art/move";
+import { blink } from "@/components/art/moves";
 import { cn } from "@/lib/utils";
 
-const DISK: BoxShape = { at: [0, 0, 0], size: [6, 2, 0.6] };
-const PANEL: BoxShape = { at: [0.4, 0.5, 0.95], size: [1.6, 1, 1.1] };
-const SLOTS = 6;
-const TAKEN = 4;
-// The old platform's share fills bottom slot first, then the stopped platform lands on it.
-const DROP = { y: -40, opacity: 0 };
+const CRATES = [
+  [62, 58],
+  [90, 58],
+  [76, 32],
+];
 
-// Widened to the slot's old proportions, so the wizard keeps its height.
-function wide(view: string, ratio: number) {
-  const [x, y, w, h] = view.split(" ").map(Number);
-  const grow = Math.max(0, h * ratio - w) / 2;
-  return `${x - grow} ${y} ${w + 2 * grow} ${h}`;
-}
-
-export function LeftoverDiskGraphic({
-  grid = false,
-  className,
-}: {
-  grid?: boolean;
-  className?: string;
-}) {
+/** A disk still holding what the old panel left on it. */
+export function LeftoverDiskGraphic({ className }: { className?: string }) {
   const t = useTranslations("takeover");
   return (
-    <IsoArt
+    <FlatArt
       label={t("leftoverDiskArt")}
-      view={wide(fit([{ at: [-0.3, -0.3, 0], size: [6.6, 2.6, 2.05] }]), 1.85)}
+      view="20 24 200 122"
       className={cn("h-auto w-full", className)}
     >
-      {grid ? (
-        // The grid is the floor here: the disk stands on its whole steps.
-        <IsoGrid at={[3, 1, 0]} radius={520} />
-      ) : (
-        <Box at={[-0.3, -0.3, 0]} size={[6.6, 2.6, 0]} tone={floor} />
-      )}
-      <Box {...DISK}>
-        <FaceRect
-          box={DISK}
-          face="left"
-          u={[0.03, 0.06]}
-          v={[0.35, 0.65]}
-          fill="var(--success)"
-        />
-        <FaceRect
-          box={DISK}
-          face="left"
-          u={[0.7, 0.95]}
-          v={[0.42, 0.58]}
-          fill="var(--border)"
-        />
-      </Box>
-
-      {Array.from({ length: SLOTS }, (_, i) => {
-        const slot: BoxShape = {
-          at: [i + 0.1, 0.3, 0.6],
-          size: [0.8, 1.4, 0.35],
-        };
-        return i < TAKEN ? (
-          <Iso key={i} move={enter(DROP, 0.45, 0.15 + i * 0.12)}>
-            <Box {...slot} tone={tone("var(--warning)")} />
-          </Iso>
-        ) : (
-          <Box key={i} {...slot} tone={ghost} className={wire} />
-        );
-      })}
-
-      <Iso move={enter(DROP, 0.5, 0.75)}>
-        <Box {...PANEL}>
-          <Decal face="left" at={[0.965, 1.5, 1.84]}>
-            <g fill="var(--warning)" stroke="none">
-              <rect x="0" y="0" width="9" height="38" rx="2" />
-              <rect x="17" y="0" width="9" height="38" rx="2" />
-            </g>
-          </Decal>
-          <FaceRect
-            box={PANEL}
-            face="left"
-            u={[0.08, 0.92]}
-            v={[0.14, 0.22]}
-            fill="var(--border)"
-          />
-          <FaceRect
-            box={PANEL}
-            face="right"
-            u={[0.2, 0.8]}
-            v={[0.6, 0.68]}
-            fill="var(--border)"
-          />
-        </Box>
-      </Iso>
-    </IsoArt>
+      <Line d="M24 138H216" ink={INK.faint} />
+      <Plate x={44} y={84} w={152} h={54} q={7} />
+      <Words x={56} y={99} w={56} h={2.5} />
+      <Words x={56} y={108} w={36} h={2.5} ink={INK.faint} />
+      <Plate x={54} y={119} w={132} h={9} q={4.5} fill={INK.page} />
+      <rect x={54} y={119} width={86} height={9} rx={4.5} fill={WARN} />
+      <Moving move={blink()}>
+        <Dot x={183} y={98} r={3} ink={WARN} />
+      </Moving>
+      {CRATES.map(([x, y]) => (
+        <g key={x} stroke={INK.line}>
+          <rect x={x} y={y} width={25} height={24} rx={3} fill={INK.fill} />
+          <path d={`M${x + 9} ${y}v8h7v-8`} />
+        </g>
+      ))}
+      <Line d="M150 70h12M150 58h20M150 46h28" ink={INK.faint} />
+    </FlatArt>
   );
 }

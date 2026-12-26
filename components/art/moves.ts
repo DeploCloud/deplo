@@ -2,7 +2,7 @@ import type { Easing, Transition } from "motion/react";
 
 import { EASE_OUT } from "@/components/motion/presets";
 
-/** What an `Iso` plays: its frames and timing, and the frame it rests on when motion is reduced. */
+/** What a `Moving` plays: its frames and timing, and the frame it rests on when motion is reduced. */
 export type Move = {
   name: string;
   initial?: false | Record<string, number>;
@@ -22,13 +22,6 @@ export const loop = (
   animate,
   transition: { repeat: Infinity, ...transition },
   still,
-});
-
-/** One value's own keyframe times inside a `loop`, on the loop's clock. */
-export const track = (times: number[], t?: Transition) => ({
-  ...t,
-  times,
-  inherit: true,
 });
 
 const frac = (n: number) => Math.round((n - Math.floor(n)) * 100) / 100;
@@ -53,20 +46,23 @@ export const blink = (seed?: number) =>
     { opacity: 1 },
   );
 
-/** A dashed line's dashes running along it. */
-export const MARCH = loop(
-  "march",
-  { strokeDashoffset: [0, -16] },
-  { duration: 1.2, ease: "linear" },
-  { strokeDashoffset: 0 },
-);
+/** A dashed line's dashes running along it; `period` is one dash and its gap. */
+export const march = (period: number, duration = 1.2) =>
+  loop(
+    "march",
+    { strokeDashoffset: [0, -period] },
+    { duration, ease: "linear" },
+    { strokeDashoffset: 0 },
+  );
 
-export const BOB = loop(
-  "bob",
-  { y: [0, -8] },
-  { duration: 2, ease: "easeInOut", repeatType: "reverse" },
-  { y: 0 },
-);
+/** Drifting by `x`, `y` and back. */
+export const drift = (x: number, y: number, duration = 2, delay = 0) =>
+  loop(
+    "drift",
+    { x: [0, x], y: [0, y] },
+    { duration, delay, ease: "easeInOut", repeatType: "reverse" },
+    { x: 0, y: 0 },
+  );
 
 /** A ring born full that grows and dies at zero. */
 export const wave = (duration = 2.4) =>
@@ -107,12 +103,4 @@ export const glide = (
   animate: to,
   transition: { duration, ease },
   still: to,
-});
-
-/** Draws a `pathLength={1}` line on, each time `on` turns true. */
-export const draw = (on: boolean): Move => ({
-  name: "draw",
-  animate: on ? { strokeDashoffset: [1, 0] } : {},
-  transition: { duration: 0.9, ease: "easeOut" },
-  still: on ? { strokeDashoffset: 0 } : {},
 });

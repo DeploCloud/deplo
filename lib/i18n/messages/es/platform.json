@@ -130,7 +130,7 @@
     }
   },
   "updates": {
-    "art": "Una línea de tiempo de versiones de {product}, con la que usa esta instancia marcada",
+    "art": "Un globo con servidores alrededor, cada uno recibiendo la actualización de {product}",
     "safeInfo": "{product} guarda primero una copia de su base de datos, mantiene cada ajuste y vuelve a la versión anterior si la nueva falla.",
     "commitTarget": "el commit {sha}",
     "confirmTitle": "¿Actualizar {product} a {target}?",
@@ -433,7 +433,7 @@
     "confirm": "Desactivarlas"
   },
   "teamAgents": {
-    "art": "Varios agentes de IA llegando a {brand} por una sola puerta",
+    "art": "Varios agentes de IA que llegan a {brand} por un solo interruptor",
     "title": "Agentes de IA",
     "info": "Desactivado, ningún miembro puede llegar a este equipo desde un agente, y los agentes ya conectados dejan de funcionar aquí.",
     "allow": "Permitir agentes de IA",

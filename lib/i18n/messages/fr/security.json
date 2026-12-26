@@ -20,22 +20,7 @@
       "passkey": "Mot de passe et une clé d'accès.",
       "weak": "Quiconque le découvre peut se connecter à votre place."
     },
-    "title": "Protection du compte",
-    "info": "Ce que ce compte peut prouver sur vous : un mot de passe que vous connaissez, un code de votre téléphone et une clé d'accès que seul votre appareil peut produire.",
-    "next": {
-      "twoFactor": {
-        "label": "Activer l'authentification à deux facteurs",
-        "hint": "Un code de votre téléphone, en plus de votre mot de passe."
-      },
-      "passkey": {
-        "label": "Ajouter une clé d'accès",
-        "hint": "Connectez-vous avec votre empreinte, votre visage ou le code PIN de l'appareil."
-      },
-      "devices": {
-        "label": "Vérifier vos appareils connectés",
-        "hint": "Déconnectez tout ce que vous ne reconnaissez pas."
-      }
-    }
+    "info": "Ce que ce compte peut prouver sur vous : un mot de passe que vous connaissez, un code de votre téléphone et une clé d'accès que seul votre appareil peut produire."
   },
   "password": {
     "mismatch": "Les nouveaux mots de passe ne correspondent pas",
@@ -49,7 +34,8 @@
     "new": "Nouveau mot de passe",
     "confirm": "Confirmer le nouveau mot de passe",
     "confirmPlaceholder": "Saisissez-le à nouveau",
-    "change": "Modifier le mot de passe"
+    "change": "Modifier le mot de passe",
+    "hint": "Celui avec lequel vous vous connectez."
   },
   "twoFactor": {
     "currentPassword": "Mot de passe actuel",
@@ -57,8 +43,6 @@
     "title": "Authentification à deux facteurs",
     "info": "Un code de votre téléphone, en plus de votre mot de passe. Quelqu'un qui découvre votre mot de passe ne peut toujours pas se connecter.",
     "on": "Activée",
-    "off": "Désactivée",
-    "app": "Application d'authentification",
     "enabledHint": "La connexion demande un code de votre application d'authentification.",
     "passkeyCarrying": "Votre clé d'accès est déjà votre second facteur. Une application d'authentification sert de secours.",
     "passkeyIdle": "Votre clé d'accès compte comme second facteur, mais vous vous êtes connecté à cette session avec votre mot de passe.",
@@ -131,7 +115,6 @@
     "add": "Ajouter une clé d'accès",
     "title": "Clés d'accès",
     "info": "Connectez-vous avec votre empreinte, votre visage ou le code PIN de l'appareil au lieu d'un mot de passe, et cela compte comme second facteur.",
-    "emptyTitle": "Aucune clé d'accès pour l'instant",
     "emptyDescription": "Ajoutez-en une et cet appareil vous connecte sans mot de passe.",
     "elsewhereHint": "Enregistrée pour une autre adresse de ce panneau, ce navigateur ne la proposera donc pas. Retirez-la.",
     "elsewhere": "Inutilisable ici",
@@ -150,7 +133,8 @@
     "renamed": "Clé d'accès renommée",
     "removeTitle": "Retirer la clé d'accès ?",
     "removeDescription": "{name} ne vous connecte plus. La clé d'accès reste sur cet appareil jusqu'à ce que vous l'y supprimiez aussi.",
-    "removed": "Clé d'accès retirée"
+    "removed": "Clé d'accès retirée",
+    "registered": "{count, plural, one {# enregistrée} other {# enregistrées}}"
   },
   "passkeyError": {
     "wrongPlaceUrl": "Les clés d'accès ne fonctionnent que sur {url}. Ouvrez-y le panneau et réessayez.",
@@ -163,7 +147,7 @@
     "failed": "Cela n'a pas fonctionné. Réessayez."
   },
   "art": {
-    "shield": "Un bouclier de trois plaques, dont {count} fermées",
+    "steps": "Mot de passe, téléphone et clé d'accès devant un bouclier, {count} sur trois en place",
     "phone": "Un téléphone affichant un code à six chiffres et son compte à rebours"
   },
   "devices": {

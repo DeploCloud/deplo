@@ -43,7 +43,7 @@
   },
   "art": {
     "badge": "Una credencial cerrada con un candado",
-    "twoFactor": "Un campo de contraseña y una huella, aprobados por un escudo"
+    "twoFactor": "Una contraseña y un código del teléfono que juntos forman un escudo"
   },
   "userEditor": {
     "description": "Cuenta y permisos en toda la instancia.",

@@ -325,7 +325,7 @@ function WizardRun({
           <ConnectGraphic
             state={scene}
             agent={agent}
-            className="h-auto w-64 xl:w-full"
+            className="h-auto w-72 xl:w-full xl:max-w-108"
           />
           {connected && <ConfettiBurst className="top-28" />}
         </>
@@ -441,7 +441,7 @@ function WizardFrame({
 }) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:gap-12">
-      <div className="relative order-first flex justify-center pt-2 xl:sticky xl:top-24 xl:order-last xl:self-start xl:pt-16">
+      <div className="relative order-first flex justify-center pt-2 xl:sticky xl:top-24 xl:order-last xl:self-center">
         {graphic}
       </div>
       <div className="relative z-10 min-w-0">{children}</div>
@@ -457,7 +457,10 @@ export function ConnectWizardSkeleton() {
   return (
     <WizardFrame
       graphic={
-        <ConnectGraphic state="idle" className="h-auto w-64 xl:w-full" />
+        <ConnectGraphic
+          state="idle"
+          className="h-auto w-72 xl:w-full xl:max-w-108"
+        />
       }
     >
       <div inert className="max-w-xl min-w-0 space-y-6">

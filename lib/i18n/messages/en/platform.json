@@ -130,7 +130,7 @@
     }
   },
   "updates": {
-    "art": "A timeline of {product} releases, with the one this instance runs marked",
+    "art": "A globe with servers around it, each one taking the {product} update",
     "safeInfo": "{product} saves a copy of its database first, keeps every setting, and puts the old version back if the new one fails.",
     "commitTarget": "commit {sha}",
     "confirmTitle": "Update {product} to {target}?",
@@ -433,7 +433,7 @@
     "confirm": "Turn them off"
   },
   "teamAgents": {
-    "art": "Several AI agents reaching {brand} through one door",
+    "art": "Several AI agents reaching {brand} through one switch",
     "title": "AI agents",
     "info": "Off, no member can reach this team from an agent, and the agents already connected stop working here.",
     "allow": "Allow AI agents",

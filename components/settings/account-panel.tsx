@@ -313,7 +313,7 @@ function SecurityShortcuts({
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
-        <AccountGraphic className="shrink-0" />
+        <AccountGraphic className="h-auto w-21" />
         <div className="grid w-full flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {shortcuts.map((s) => (
             <Link

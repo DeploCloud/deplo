@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { useTranslations } from "next-intl";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Collapse } from "@/components/shared/collapse";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -13,6 +14,7 @@ import { PasswordField, RevealInput } from "@/components/ui/password-field";
 import { passwordMeetsPolicy } from "@/lib/password-policy";
 import { gqlAction } from "@/lib/graphql-client";
 import { Spinner } from "@/components/ui/spinner";
+import { SecurityRow } from "./security-row";
 
 const CHANGE_PASSWORD = /* GraphQL */ `
   mutation ChangePassword($currentPassword: String!, $newPassword: String!) {
@@ -20,16 +22,25 @@ const CHANGE_PASSWORD = /* GraphQL */ `
   }
 `;
 
-export function PasswordCard({
+export function PasswordRow({
   twoFactorEnabled,
 }: {
   twoFactorEnabled: boolean;
 }) {
   const t = useTranslations("security.password");
+  const tc = useTranslations("common");
+  const [open, setOpen] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
   const [current, setCurrent] = React.useState("");
   const [next, setNext] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
+
+  function toggle(next: boolean) {
+    setOpen(next);
+    setCurrent("");
+    setNext("");
+    setConfirm("");
+  }
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -48,29 +59,36 @@ export function PasswordCard({
         return;
       }
       toast.success(twoFactorEnabled ? t("changedSignIn") : t("changedOthers"));
-      setCurrent("");
-      setNext("");
-      setConfirm("");
+      toggle(false);
     });
   }
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader>
-        <CardTitle className="flex w-fit items-center gap-2 text-base">
-          {t("title")}
-          <InfoTip
-            content={twoFactorEnabled ? t("infoAll") : t("infoOthers")}
-            docs="team.password"
-          />
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col">
-        <form
-          onSubmit={onSubmit}
-          method="post"
-          className="flex flex-1 flex-col gap-4"
+    <SecurityRow
+      icon={KeyRound}
+      title={t("title")}
+      tip={
+        <InfoTip
+          content={twoFactorEnabled ? t("infoAll") : t("infoOthers")}
+          docs="team.password"
+        />
+      }
+      description={t("hint")}
+      actions={
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          aria-expanded={open}
+          onClick={() => toggle(!open)}
         >
+          {open ? tc("cancel") : t("change")}
+        </Button>
+      }
+    >
+      <Collapse open={open} className="pt-5 pb-1 sm:ps-9">
+        <form onSubmit={onSubmit} method="post" className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="acct-current">{t("current")}</Label>
             <RevealInput
@@ -82,7 +100,7 @@ export function PasswordCard({
               onChange={(e) => setCurrent(e.target.value)}
             />
           </div>
-          <div className="grid items-start gap-4 xl:grid-cols-2">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             <PasswordField
               id="acct-new"
               name="newPassword"
@@ -102,7 +120,7 @@ export function PasswordCard({
               />
             </div>
           </div>
-          <div className="mt-auto flex justify-end">
+          <div className="flex justify-end">
             <Button
               type="submit"
               size="sm"
@@ -113,7 +131,7 @@ export function PasswordCard({
             </Button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </Collapse>
+    </SecurityRow>
   );
 }

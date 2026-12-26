@@ -43,7 +43,7 @@
   },
   "art": {
     "badge": "Ein Ausweis, verschlossen mit einem Vorhängeschloss",
-    "twoFactor": "Ein Passwortfeld und ein Fingerabdruck, bestätigt von einem Schild"
+    "twoFactor": "Ein Passwort und ein Code vom Telefon ergeben zusammen einen Schild"
   },
   "userEditor": {
     "description": "Konto und Berechtigungen für die ganze Instanz.",

@@ -43,7 +43,7 @@
   },
   "art": {
     "badge": "Um crachá fechado por um cadeado",
-    "twoFactor": "Um campo de senha e uma impressão digital, aprovados por um escudo"
+    "twoFactor": "Uma senha e um código do celular que juntos formam um escudo"
   },
   "userEditor": {
     "description": "Conta e permissões em toda a instância.",

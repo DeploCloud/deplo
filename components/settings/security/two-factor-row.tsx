@@ -3,18 +3,18 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { ShieldCheck, ShieldOff } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RevealInput } from "@/components/ui/password-field";
 import { InfoTip } from "@/components/ui/info-tip";
 import { DisabledTip } from "@/components/ui/tooltip";
-import { Bone, Skeleton } from "@/components/ui/skeleton";
+import { Bone } from "@/components/ui/skeleton";
+import { Collapse } from "@/components/shared/collapse";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { SecurityRow } from "./security-row";
 import { TwoFactorWizard } from "./two-factor-wizard";
 import { copyText } from "@/lib/clipboard";
 import { gqlAction } from "@/lib/graphql-client";
@@ -31,7 +31,7 @@ const REGENERATE = /* GraphQL */ `
   }
 `;
 
-export function TwoFactorCard({
+export function TwoFactorRow({
   enabled,
   requiredBy,
   passkeyStanding = "none",
@@ -97,62 +97,31 @@ export function TwoFactorCard({
   );
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader>
-        <CardTitle className="flex w-fit items-center gap-2 text-base">
-          {t("title")}
-          <InfoTip content={t("info")} docs="team.twoFactor" />
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            {loading ? (
-              <Skeleton className="size-5" />
-            ) : enabled ? (
-              <ShieldCheck className="size-5 text-[var(--success)]" />
-            ) : (
-              <ShieldOff className="size-5 text-muted-foreground" />
-            )}
-            <div>
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Bone loading={loading}>{enabled ? t("on") : t("off")}</Bone>
-                {enabled && <Badge variant="secondary">{t("app")}</Badge>}
-              </div>
-              <p className="mt-1 text-sm text-balance text-muted-foreground">
-                <Bone loading={loading}>
-                  {enabled
-                    ? t("enabledHint")
-                    : passkeyStanding === "carrying"
-                      ? t("passkeyCarrying")
-                      : passkeyStanding === "idle"
-                        ? t("passkeyIdle")
-                        : t("passwordOnly")}
-                </Bone>
-              </p>
-            </div>
-          </div>
-          {!enabled && (
-            <Bone box loading={loading}>
-              <DisabledTip
-                content={passkeyStanding === "idle" && t("passkeyFirst")}
-              >
-                <Button
-                  disabled={passkeyStanding === "idle"}
-                  onClick={() => onWizardOpenChange(true)}
-                >
-                  {t("turnOn")}
-                </Button>
-              </DisabledTip>
-            </Bone>
-          )}
-        </div>
-
-        {enabled && (
-          <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+    <SecurityRow
+      icon={ShieldCheck}
+      title={t("title")}
+      tip={<InfoTip content={t("info")} docs="team.twoFactor" />}
+      status={loading ? null : enabled ? t("on") : null}
+      loading={loading}
+      description={
+        enabled
+          ? t("enabledHint")
+          : passkeyStanding === "carrying"
+            ? t("passkeyCarrying")
+            : passkeyStanding === "idle"
+              ? t("passkeyIdle")
+              : t("passwordOnly")
+      }
+      actions={
+        enabled ? (
+          <>
             <ConfirmAction
               onOpenChange={clearFields}
-              trigger={<Button variant="outline">{t("newCodes")}</Button>}
+              trigger={
+                <Button variant="outline" size="sm">
+                  {t("newCodes")}
+                </Button>
+              }
               title={t("newCodesTitle")}
               description={t("newCodesBody")}
               confirmLabel={t("generate")}
@@ -163,7 +132,7 @@ export function TwoFactorCard({
             <ConfirmAction
               onOpenChange={clearFields}
               trigger={
-                <Button variant="outline" disabled={!!requiredBy}>
+                <Button variant="outline" size="sm" disabled={!!requiredBy}>
                   {t("turnOff")}
                 </Button>
               }
@@ -179,11 +148,27 @@ export function TwoFactorCard({
               confirmDisabled={!password || !code.trim() || !!requiredBy}
               extra={requiredBy ? undefined : stepUpFields}
             />
-          </div>
-        )}
-
+          </>
+        ) : (
+          <Bone box loading={loading}>
+            <DisabledTip
+              content={passkeyStanding === "idle" && t("passkeyFirst")}
+            >
+              <Button
+                size="sm"
+                disabled={passkeyStanding === "idle"}
+                onClick={() => onWizardOpenChange(true)}
+              >
+                {t("turnOn")}
+              </Button>
+            </DisabledTip>
+          </Bone>
+        )
+      }
+    >
+      <Collapse open={codes !== null} className="pt-5 sm:ps-9">
         {codes && (
-          <div className="space-y-2 rounded-xl border border-border bg-surface p-3">
+          <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
             <p className="text-sm font-medium">{t("codesTitle")}</p>
             <p className="text-sm text-muted-foreground">{t("codesHint")}</p>
             <ul className="grid grid-cols-2 gap-2 pt-1 font-mono text-xs">
@@ -210,9 +195,9 @@ export function TwoFactorCard({
             </div>
           </div>
         )}
-      </CardContent>
+      </Collapse>
 
       <TwoFactorWizard open={wizardOpen} onOpenChange={onWizardOpenChange} />
-    </Card>
+    </SecurityRow>
   );
 }

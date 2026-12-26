@@ -87,7 +87,6 @@
   "noRegistry": "Shelves of image crates with room for one more",
   "pickRole": "A shield beside its list of rights, waiting for a pick",
   "noDevices": "A phone and the outline of another screen",
-  "noPasskeys": "A fingerprint beside an empty key card",
   "noUpdates": "A server with a clock: no update has run",
   "activityNone": "A blank activity feed and the person whose actions will fill it",
   "activityNoMatch": "An activity feed and a search that found nothing in it",

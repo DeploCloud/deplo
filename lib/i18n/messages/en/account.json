@@ -43,7 +43,7 @@
   },
   "art": {
     "badge": "An identity badge closed by a padlock",
-    "twoFactor": "A password field and a fingerprint, approved by a shield"
+    "twoFactor": "A password and a code from a phone, adding up to a shield"
   },
   "userEditor": {
     "description": "Instance-wide account and permissions.",

@@ -402,7 +402,7 @@ export function MigrationWizard({
         <div className="mx-auto flex w-full flex-col items-center gap-8 pt-8">
           {step === "takeover" &&
           (takeover?.state === "pending" || takeover?.state === "failed") ? (
-            <LeftoverDiskGraphic grid className="w-full max-w-xl" />
+            <LeftoverDiskGraphic className="w-full max-w-xl" />
           ) : (
             <MigrationGraphic
               state={pose}
@@ -413,7 +413,6 @@ export function MigrationWizard({
                 kind,
                 resumed: takenOver,
               })}
-              grid
               className={cn(
                 "h-auto w-full",
                 isTakeover ? "max-w-xl" : "max-w-md",
@@ -665,7 +664,6 @@ export function MigrationWizardSkeleton() {
       <MigrationGraphic
         state="connect"
         kind={null}
-        grid
         className="h-auto w-full max-w-md"
       />
       <div inert className="relative z-10 w-full max-w-xl min-w-0">

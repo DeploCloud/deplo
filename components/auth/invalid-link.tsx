@@ -20,7 +20,7 @@ export function InvalidLink({
       <AuthChrome />
       <div className="w-full max-w-sm text-center">
         <Stagger>
-          <InvalidLinkGraphic className="mx-auto mb-4" />
+          <InvalidLinkGraphic className="mx-auto mb-5 h-auto w-44" />
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
             {title}
           </h1>

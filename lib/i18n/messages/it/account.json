@@ -43,7 +43,7 @@
   },
   "art": {
     "badge": "Un badge di riconoscimento chiuso da un lucchetto",
-    "twoFactor": "Un campo password e un'impronta digitale, approvati da uno scudo"
+    "twoFactor": "Una password e un codice dal telefono che insieme fanno uno scudo"
   },
   "userEditor": {
     "description": "Account e permessi a livello di istanza.",

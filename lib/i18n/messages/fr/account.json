@@ -43,7 +43,7 @@
   },
   "art": {
     "badge": "Un badge d'identité fermé par un cadenas",
-    "twoFactor": "Un champ de mot de passe et une empreinte, validés par un bouclier"
+    "twoFactor": "Un mot de passe et un code du téléphone qui forment ensemble un bouclier"
   },
   "userEditor": {
     "description": "Compte et autorisations pour toute l'instance.",

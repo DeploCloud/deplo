@@ -32,7 +32,7 @@
     "line": "L{line}"
   },
   "logs": {
-    "art": "An empty log pane filling with lines of output, one after another",
+    "art": "A log window with one line in red",
     "failure": {
       "unreachable": "This server is offline. Check that the machine is on and connected to the internet.",
       "notFound": "That part of the app no longer exists on its server.",

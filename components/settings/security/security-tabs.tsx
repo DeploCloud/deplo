@@ -2,13 +2,7 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  ChevronRight,
-  Fingerprint,
-  KeyRound,
-  MonitorSmartphone,
-  ShieldCheck,
-} from "lucide-react";
+import { KeyRound, MonitorSmartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -17,15 +11,14 @@ import {
   UnderlineTabsList,
   UnderlineTabsTrigger,
 } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
-import { PasswordCard } from "./password-card";
-import { TwoFactorCard } from "./two-factor-card";
-import { PasskeysCard, passkeyBlockedReason } from "./passkeys-card";
+import { PasswordRow } from "./password-row";
+import { TwoFactorRow } from "./two-factor-row";
+import { PasskeysRow } from "./passkeys-row";
 import { DevicesPanel } from "./devices-panel";
-import { SecurityGraphic, type SecurityLevel } from "./security-graphic";
+import { SecurityGraphic } from "./security-graphic";
 import { cn } from "@/lib/utils";
-import { Bone, Skeleton } from "@/components/ui/skeleton";
+import { Bone } from "@/components/ui/skeleton";
 import type { PasskeyDTO } from "@/lib/data/passkeys";
 import type { UserSessionDTO } from "@/lib/data/sessions";
 
@@ -94,36 +87,33 @@ export function SecurityTabs({
       </div>
 
       <TabsContent value="signin">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <SecurityHero
-            twoFactorEnabled={twoFactorEnabled}
-            passkeys={passkeys.length}
-            passkeysBlocked={passkeyBlockedReason(panelUrl, rpId) !== null}
-            passkeyFirst={passkeyStanding === "idle"}
-            onTurnOnTwoFactor={() => setWizard(true)}
-            onAddPasskey={() => setAddPasskey(true)}
-            onReviewDevices={() => selectTab("devices")}
+        <div className="mx-auto max-w-3xl pt-8 sm:pt-11">
+          <Protection
+            twoFactor={twoFactorEnabled}
+            passkey={passkeys.length > 0}
             loading={loading}
           />
-          <PasswordCard twoFactorEnabled={twoFactorEnabled} />
-          <TwoFactorCard
-            loading={loading}
-            enabled={twoFactorEnabled}
-            requiredBy={requiredBy}
-            passkeyStanding={passkeyStanding}
-            wizardOpen={wizard}
-            onWizardOpenChange={setWizard}
-          />
-          <PasskeysCard
-            loading={loading}
-            passkeys={passkeys}
-            panelUrl={panelUrl}
-            rpId={rpId}
-            twoFactorEnabled={twoFactorEnabled}
-            passkeyStanding={passkeyStanding}
-            addOpen={addPasskey}
-            onAddOpenChange={setAddPasskey}
-          />
+          <div className="mt-7 divide-y divide-border">
+            <PasswordRow twoFactorEnabled={twoFactorEnabled} />
+            <TwoFactorRow
+              loading={loading}
+              enabled={twoFactorEnabled}
+              requiredBy={requiredBy}
+              passkeyStanding={passkeyStanding}
+              wizardOpen={wizard}
+              onWizardOpenChange={setWizard}
+            />
+            <PasskeysRow
+              loading={loading}
+              passkeys={passkeys}
+              panelUrl={panelUrl}
+              rpId={rpId}
+              twoFactorEnabled={twoFactorEnabled}
+              passkeyStanding={passkeyStanding}
+              addOpen={addPasskey}
+              onAddOpenChange={setAddPasskey}
+            />
+          </div>
         </div>
       </TabsContent>
 
@@ -162,111 +152,33 @@ function SignedInCount({
   );
 }
 
-// The key also names the step's copy under security.hero.next.
-function nextStep(args: {
-  twoFactorEnabled: boolean;
-  passkeys: number;
-  passkeysBlocked: boolean;
-  passkeyFirst: boolean;
-}) {
-  if (!args.twoFactorEnabled && !args.passkeyFirst)
-    return { key: "twoFactor" as const, icon: ShieldCheck };
-  if (args.passkeys === 0 && !args.passkeysBlocked)
-    return { key: "passkey" as const, icon: Fingerprint };
-  return { key: "devices" as const, icon: MonitorSmartphone };
-}
-
-function SecurityHero({
-  twoFactorEnabled,
-  passkeys,
-  passkeysBlocked,
-  passkeyFirst,
-  onTurnOnTwoFactor,
-  onAddPasskey,
-  onReviewDevices,
+function Protection({
+  twoFactor,
+  passkey,
   loading,
 }: {
+  twoFactor: boolean;
+  passkey: boolean;
   loading: boolean;
-  twoFactorEnabled: boolean;
-  passkeys: number;
-  passkeysBlocked: boolean;
-  passkeyFirst: boolean;
-  onTurnOnTwoFactor: () => void;
-  onAddPasskey: () => void;
-  onReviewDevices: () => void;
 }) {
   const t = useTranslations("security.hero");
-  const factors = (twoFactorEnabled ? 1 : 0) + (passkeys > 0 ? 1 : 0);
-  const level: SecurityLevel =
-    factors === 2 ? "strong" : factors === 1 ? "good" : "weak";
-  const headline = t(`headline.${level}`);
-  const blurb =
-    level === "strong"
-      ? t("blurb.strong")
-      : twoFactorEnabled
-        ? t("blurb.app")
-        : passkeys > 0
-          ? t("blurb.passkey")
-          : t("blurb.weak");
-
-  const step = nextStep({
-    twoFactorEnabled,
-    passkeys,
-    passkeysBlocked,
-    passkeyFirst,
-  });
-  const act =
-    step.key === "twoFactor"
-      ? onTurnOnTwoFactor
-      : step.key === "passkey"
-        ? onAddPasskey
-        : onReviewDevices;
-
+  const level =
+    twoFactor && passkey ? "strong" : twoFactor || passkey ? "good" : "weak";
+  const blurb = level === "good" ? (twoFactor ? "app" : "passkey") : level;
   return (
-    <Card className="flex flex-col">
-      <CardHeader>
-        <CardTitle className="flex w-fit items-center gap-2 text-base">
-          {t("title")}
-          <InfoTip content={t("info")} docs="team.security" />
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4">
-        <div className="flex min-h-0 flex-1 items-center justify-center py-2">
-          <Bone box loading={loading}>
-            <SecurityGraphic level={level} className="max-h-20" />
-          </Bone>
-        </div>
-        <div>
-          <p className="text-sm font-medium">
-            <Bone loading={loading}>{headline}</Bone>
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            <Bone loading={loading}>{blurb}</Bone>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={act}
-          className="group mt-auto flex w-full cursor-pointer items-center gap-3 rounded-xl border border-border p-3 text-left transition-colors hover:border-foreground/20 hover:bg-accent"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-secondary">
-            {loading ? (
-              <Skeleton className="size-4" />
-            ) : (
-              <step.icon className="size-4 text-muted-foreground" />
-            )}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium">
-              <Bone loading={loading}>{t(`next.${step.key}.label`)}</Bone>
-            </span>
-            <span className="mt-1 block text-xs text-muted-foreground">
-              <Bone loading={loading}>{t(`next.${step.key}.hint`)}</Bone>
-            </span>
-          </span>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-        </button>
-      </CardContent>
-    </Card>
+    <div className="flex flex-col items-center text-center">
+      <SecurityGraphic
+        twoFactor={twoFactor}
+        passkey={passkey}
+        className="h-auto w-full max-w-[600px]"
+      />
+      <h2 className="mt-6 flex items-center gap-2 text-xl font-semibold tracking-tight text-balance sm:text-2xl">
+        <Bone loading={loading}>{t(`headline.${level}`)}</Bone>
+        <InfoTip content={t("info")} docs="team.security" />
+      </h2>
+      <p className="mt-1.5 text-sm text-balance text-muted-foreground">
+        <Bone loading={loading}>{t(`blurb.${blurb}`)}</Bone>
+      </p>
+    </div>
   );
 }

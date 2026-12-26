@@ -32,7 +32,7 @@
     "line": "L{line}"
   },
   "logs": {
-    "art": "Un panneau de logs vide qui se remplit de lignes de sortie, l'une après l'autre",
+    "art": "Une fenêtre de logs avec une ligne en rouge",
     "failure": {
       "unreachable": "Ce serveur est hors ligne. Vérifiez que la machine est allumée et connectée à internet.",
       "notFound": "Cette partie de l'App n'existe plus sur son serveur.",

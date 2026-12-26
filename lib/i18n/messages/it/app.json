@@ -32,7 +32,7 @@
     "line": "R{line}"
   },
   "logs": {
-    "art": "Un pannello dei log vuoto che si riempie di righe di output, una dopo l'altra",
+    "art": "Una finestra di log con una riga in rosso",
     "failure": {
       "unreachable": "Questo server è offline. Controlla che la macchina sia accesa e connessa a internet.",
       "notFound": "Quella parte dell'App non esiste più sul suo server.",

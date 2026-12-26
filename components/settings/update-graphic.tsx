@@ -1,107 +1,70 @@
 import { useTranslations } from "next-intl";
+
 import {
-  Box,
-  Disc,
-  FaceRect,
-  IsoArt,
-  IsoGrid,
-  Legs,
-  Path,
-  fit,
-  floor,
-  tone,
-  type BoxShape,
-} from "@/components/iso/iso";
-import { Iso } from "@/components/iso/iso-motion";
-import { BOB, blink } from "@/components/iso/moves";
-import { DeploCube } from "@/components/iso/parts";
-import { cn } from "@/lib/utils";
+  Badge,
+  DOTTED,
+  Dot,
+  FlatArt,
+  INFO,
+  INK,
+  LIVE,
+  Line,
+} from "@/components/art/flat";
+import { Moving } from "@/components/art/move";
+import { march, wave } from "@/components/art/moves";
+import { MARK_PATH } from "@/components/logo";
+import { GLOBE, GRID, LAND, PINS, ROUTES } from "./update-globe";
+import { ArrowUp } from "lucide-react";
 
-// Whole grid steps, so the backdrop's lines run along every edge; the timeline sits mid-row.
-const SLAB: BoxShape = { at: [0, 0, 0], size: [3, 3, 0] };
-const LINE_Y = 2.5;
-const LATEST = tone("var(--success)");
-const HEIGHTS = [2.2, 1.6, 1];
-
-export function UpdateGraphic({
-  grid = false,
-  className,
-}: {
-  grid?: boolean;
-  className?: string;
-}) {
+/** The world: a release that has landed in places, is landing in one and is on its way to the next. */
+export function UpdateGraphic({ className }: { className?: string }) {
   const t = useTranslations("platform.updates");
+  const { x, y, r } = GLOBE;
+  const [nowX, nowY] = PINS.now;
+  const [nextX, nextY] = PINS.next;
   return (
-    <IsoArt
+    <FlatArt
       label={t("art", { product: "Deplo" })}
-      view={fit(
-        [
-          SLAB,
-          { at: [0, 0, -0.6], size: [3, 3, 2.8] },
-          { at: [2.2, 0.7, 1.25], size: [0.6, 0.6, 0.9] },
-        ],
-        8,
-      )}
-      className={cn("h-auto w-full", className)}
+      view="0 12 432 372"
+      className={className}
     >
-      {grid && <IsoGrid at={[1.5, 1.5, 0]} radius={420} />}
-      <Legs at={SLAB.at} size={SLAB.size} drop={0.6} />
-      <Box {...SLAB} tone={floor} />
-      <Path
-        points={[
-          [0, LINE_Y, 0],
-          [3, LINE_Y, 0],
-        ]}
-        className="stroke-ring"
-        strokeWidth="1.5"
-        strokeDasharray="4 4"
-      />
+      <circle cx={x} cy={y} r={r} fill={INK.page} stroke={INK.line} />
+      <path d={GRID} stroke={INK.faint} strokeWidth={1} />
+      <g data-scale="" stroke={INK.line}>
+        {LAND.map(({ width, d }) => (
+          <path key={width} d={d} strokeWidth={width} />
+        ))}
+      </g>
 
-      {HEIGHTS.map((h, i) => {
-        const box: BoxShape = { at: [i, 0, 0], size: [1, 2, h] };
-        const latest = i === 0;
-        const top = (n: number) => 1 - n / h;
-        const tag = (
-          <FaceRect
-            box={box}
-            face="left"
-            u={[0.15, 0.55]}
-            v={[top(0.42), top(0.26)]}
-            fill={latest ? "var(--success)" : "var(--muted-foreground)"}
-          />
-        );
-        return (
-          <g key={h}>
-            <Disc
-              at={[i + 0.5, LINE_Y, 0]}
-              r={0.1}
-              fill={latest ? "var(--success)" : "var(--ring)"}
-              stroke="none"
-            />
-            <Box {...box} tone={latest ? LATEST : undefined}>
-              {latest ? <Iso move={blink()}>{tag}</Iso> : tag}
-              <FaceRect
-                box={box}
-                face="left"
-                u={[0.15, 0.85]}
-                v={[top(0.6), top(0.54)]}
-                fill={latest ? "var(--success)" : "var(--ring)"}
-              />
-              <FaceRect
-                box={box}
-                face="right"
-                u={[0.12, 0.88]}
-                v={[top(0.42), top(0.36)]}
-                fill={latest ? "var(--success)" : "var(--ring)"}
-              />
-            </Box>
-          </g>
-        );
-      })}
+      {ROUTES.done.map((d) => (
+        <Line key={d} d={d} ink={LIVE} />
+      ))}
+      <Line d={ROUTES.now} ink={INFO} />
+      {ROUTES.next.map((d) => (
+        <Moving key={d} move={march(6.1, 0.8)}>
+          <Line d={d} ink={INK.text} dash={DOTTED} />
+        </Moving>
+      ))}
 
-      <Iso move={BOB}>
-        <DeploCube at={[2.2, 0.7, 1.25]} size={0.6} />
-      </Iso>
-    </IsoArt>
+      {PINS.done.map(([px, py]) => (
+        <Badge key={px} x={px} y={py} r={11} />
+      ))}
+      <circle cx={nextX} cy={nextY} r={9} fill={INK.page} stroke={INK.line} />
+      <Dot x={nextX} y={nextY} r={3} />
+      <Moving move={wave()}>
+        <circle cx={nowX} cy={nowY} r={14} stroke={INFO} />
+      </Moving>
+      <Badge x={nowX} y={nowY} r={14} ink={INFO} icon={ArrowUp} />
+
+      <g transform={`translate(${x - 29} ${y - 30}) scale(2.32)`} data-scale="">
+        <path
+          d={MARK_PATH}
+          fill={INK.page}
+          stroke={INK.page}
+          strokeWidth={14}
+        />
+        <path d={MARK_PATH} fill={INK.strong} opacity={0.38} />
+      </g>
+    </FlatArt>
   );
 }

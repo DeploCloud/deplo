@@ -32,7 +32,7 @@
     "line": "Z{line}"
   },
   "logs": {
-    "art": "Ein leeres Log-Fenster, das sich Zeile für Zeile mit Ausgabe füllt",
+    "art": "Ein Log-Fenster mit einer roten Zeile",
     "failure": {
       "unreachable": "Dieser Server ist offline. Prüfe, ob die Maschine an und mit dem Internet verbunden ist.",
       "notFound": "Dieser Teil der App existiert auf seinem Server nicht mehr.",

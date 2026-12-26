@@ -1,8 +1,6 @@
 import {
-  Fingerprint,
   GitBranch,
   History,
-  Key,
   MousePointerClick,
   Package,
   Puzzle,
@@ -22,7 +20,6 @@ import {
   disc,
   front,
   globe,
-  icon,
   link,
   panel,
   person,
@@ -171,11 +168,6 @@ export const PickRoleArt = art("pickRole", [
 export const NoDevicesArt = art("noDevices", [
   phone(X(0), rows(3)),
   panel(X(1.45), win(rows(2, true)), { ghost: true, w: 1.9, h: 1.3 }),
-]);
-
-export const NoPasskeysArt = art("noPasskeys", [
-  sign(X(0), Fingerprint, { s: 1.35 }),
-  sheet(X(2.6), icon(Key, 0.8), { ghost: true, w: 1.1, h: 1.1 }),
 ]);
 
 export const NoUpdatesArt = art("noUpdates", [

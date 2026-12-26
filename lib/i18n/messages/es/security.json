@@ -20,22 +20,7 @@
       "passkey": "Contraseña y una llave de acceso.",
       "weak": "Cualquiera que la descubra puede iniciar sesión como tú."
     },
-    "title": "Protección de la cuenta",
-    "info": "Lo que esta cuenta puede demostrar sobre ti: una contraseña que conoces, un código de tu teléfono y una llave de acceso que solo tu dispositivo puede generar.",
-    "next": {
-      "twoFactor": {
-        "label": "Activar la verificación en dos pasos",
-        "hint": "Un código de tu teléfono, además de tu contraseña."
-      },
-      "passkey": {
-        "label": "Añadir una llave de acceso",
-        "hint": "Inicia sesión con tu huella, tu cara o el PIN del dispositivo."
-      },
-      "devices": {
-        "label": "Revisar los dispositivos con sesión iniciada",
-        "hint": "Cierra la sesión de todo lo que no reconozcas."
-      }
-    }
+    "info": "Lo que esta cuenta puede demostrar sobre ti: una contraseña que conoces, un código de tu teléfono y una llave de acceso que solo tu dispositivo puede generar."
   },
   "password": {
     "mismatch": "Las contraseñas nuevas no coinciden",
@@ -49,7 +34,8 @@
     "new": "Contraseña nueva",
     "confirm": "Confirma la contraseña nueva",
     "confirmPlaceholder": "Escríbela otra vez",
-    "change": "Cambiar contraseña"
+    "change": "Cambiar contraseña",
+    "hint": "La que usas para iniciar sesión."
   },
   "twoFactor": {
     "currentPassword": "Contraseña actual",
@@ -57,8 +43,6 @@
     "title": "Verificación en dos pasos",
     "info": "Un código de tu teléfono, además de tu contraseña. Quien descubra tu contraseña sigue sin poder iniciar sesión.",
     "on": "Activada",
-    "off": "Desactivada",
-    "app": "App de autenticación",
     "enabledHint": "Al iniciar sesión se pide un código de tu app de autenticación.",
     "passkeyCarrying": "Tu llave de acceso ya es tu segundo factor. Una app de autenticación es un repuesto.",
     "passkeyIdle": "Tu llave de acceso cuenta como segundo factor, pero esta sesión se inició con tu contraseña.",
@@ -131,7 +115,6 @@
     "add": "Añadir llave de acceso",
     "title": "Llaves de acceso",
     "info": "Inicia sesión con tu huella, tu cara o el PIN del dispositivo en lugar de una contraseña, y cuenta como tu segundo factor.",
-    "emptyTitle": "Todavía no hay llaves de acceso",
     "emptyDescription": "Añade una y este dispositivo iniciará tu sesión sin contraseña.",
     "elsewhereHint": "Registrada para otra dirección de este panel, así que este navegador no la ofrecerá. Quítala.",
     "elsewhere": "No se puede usar aquí",
@@ -150,7 +133,8 @@
     "renamed": "Nombre de la llave de acceso cambiado",
     "removeTitle": "¿Quitar la llave de acceso?",
     "removeDescription": "{name} deja de iniciar tu sesión. La llave de acceso sigue en ese dispositivo hasta que también la borres allí.",
-    "removed": "Llave de acceso quitada"
+    "removed": "Llave de acceso quitada",
+    "registered": "{count, plural, one {# registrada} other {# registradas}}"
   },
   "passkeyError": {
     "wrongPlaceUrl": "Las llaves de acceso solo funcionan en {url}. Abre allí el panel y vuelve a intentarlo.",
@@ -163,7 +147,7 @@
     "failed": "No funcionó. Vuelve a intentarlo."
   },
   "art": {
-    "shield": "Un escudo de tres placas, {count} de ellas cerradas",
+    "steps": "Contraseña, teléfono y llave de acceso ante un escudo, {count} de las tres activas",
     "phone": "Un teléfono que muestra un código de seis dígitos y su cuenta atrás"
   },
   "devices": {

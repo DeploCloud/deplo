@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Cloud, Fingerprint, Pencil, Plus, Trash2, Usb } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +14,6 @@ import { InfoTip, FieldLabel } from "@/components/ui/info-tip";
 import { Label } from "@/components/ui/label";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
-import { EmptyState } from "@/components/shared/empty-state";
 import { Bone } from "@/components/ui/skeleton";
 import { RowActions } from "@/components/shared/row-actions";
 import { gqlAction } from "@/lib/graphql-client";
@@ -26,8 +24,8 @@ import {
   passkeysSupported,
 } from "@/lib/passkey-client";
 import type { PasskeyDTO, PasskeyKind } from "@/lib/data/passkeys";
-import { NoPasskeysArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
+import { SecurityRow } from "./security-row";
 
 const START = /* GraphQL */ `
   mutation StartPasskeyRegistration($password: String!, $code: String) {
@@ -54,7 +52,7 @@ const KIND_ICON: Record<
 };
 
 // A key under security.passkeys.blocked, or null when a passkey can be added.
-export function passkeyBlockedReason(
+function passkeyBlockedReason(
   panelUrl: string | null,
   rpId: string | null,
 ): "noAddress" | "noHttps" | null {
@@ -63,7 +61,7 @@ export function passkeyBlockedReason(
   return null;
 }
 
-export function PasskeysCard({
+export function PasskeysRow({
   passkeys,
   panelUrl,
   rpId,
@@ -83,8 +81,9 @@ export function PasskeysCard({
   onAddOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("security.passkeys");
-  const f = useFormats();
   const router = useRouter();
+  const only = passkeys.length === 1 ? passkeys[0] : null;
+  const refresh = () => router.refresh();
   const blockedKey =
     passkeyBlockedReason(panelUrl, rpId) ??
     (!twoFactorEnabled && passkeyStanding === "idle" ? "passkeySession" : null);
@@ -99,78 +98,80 @@ export function PasskeysCard({
   );
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader className="flex-row items-center justify-between gap-4 space-y-0">
-        <CardTitle className="flex w-fit items-center gap-2 text-base">
-          {t("title")}
-          <InfoTip content={t("info")} docs="team.passkeys" />
-        </CardTitle>
-        {loading ? (
-          <Bone box>{addButton}</Bone>
-        ) : blocked ? (
-          <SimpleTooltip content={blocked}>
-            <span>{addButton}</span>
-          </SimpleTooltip>
-        ) : (
-          <AddPasskeyDialog
-            trigger={addButton}
-            panelUrl={panelUrl}
-            rpId={rpId}
-            needsCode={twoFactorEnabled && passkeyStanding !== "carrying"}
-            open={addOpen}
-            onOpenChange={onAddOpenChange}
-          />
-        )}
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col">
-        {passkeys.length === 0 ? (
-          <Bone box loading={loading} className="w-full flex-1 rounded-xl">
-            <EmptyState
-              className={loading ? "w-full flex-1 py-10" : "flex-1 py-10"}
-              graphic={<NoPasskeysArt />}
-              title={t("emptyTitle")}
-              docs="team.passkeys"
-              description={t("emptyDescription")}
+    <SecurityRow
+      icon={Fingerprint}
+      title={t("title")}
+      tip={<InfoTip content={t("info")} docs="team.passkeys" />}
+      loading={loading}
+      status={
+        passkeys.length > 0 ? t("registered", { count: passkeys.length }) : null
+      }
+      description={
+        only ? <PasskeyFacts passkey={only} /> : t("emptyDescription")
+      }
+      actions={
+        <>
+          {only && <PasskeyActions passkey={only} onDone={refresh} />}
+          {loading ? (
+            <Bone box>{addButton}</Bone>
+          ) : blocked ? (
+            <SimpleTooltip content={blocked}>
+              <span>{addButton}</span>
+            </SimpleTooltip>
+          ) : (
+            <AddPasskeyDialog
+              trigger={addButton}
+              panelUrl={panelUrl}
+              rpId={rpId}
+              needsCode={twoFactorEnabled && passkeyStanding !== "carrying"}
+              open={addOpen}
+              onOpenChange={onAddOpenChange}
             />
-          </Bone>
-        ) : (
-          <ul className="space-y-2">
-            {passkeys.map((p) => {
-              const KindIcon = KIND_ICON[p.kind];
-              return (
-                <li
-                  key={p.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border p-3"
-                >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-secondary">
-                    <KindIcon className="size-4 text-muted-foreground" />
-                  </span>
-                  <div className="min-w-0 flex-1 basis-40">
-                    <p className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium">
-                        {p.name}
-                      </span>
-                      {!p.usableHere && (
-                        <SimpleTooltip content={t("elsewhereHint")}>
-                          <Badge variant="secondary">{t("elsewhere")}</Badge>
-                        </SimpleTooltip>
-                      )}
-                    </p>
-                    <p className="mt-1 truncate text-xs text-muted-foreground">
-                      {t(`kind.${p.kind}`)}
-                      {p.createdAt
-                        ? ` · ${t("added", { when: f.timeAgo(p.createdAt) })}`
-                        : ""}
-                    </p>
-                  </div>
-                  <PasskeyActions passkey={p} onDone={() => router.refresh()} />
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+          )}
+        </>
+      }
+    >
+      {passkeys.length > 1 && (
+        <ul className="mt-4 divide-y divide-border border-t border-border sm:ms-9">
+          {passkeys.map((p) => {
+            const KindIcon = KIND_ICON[p.kind];
+            return (
+              <li
+                key={p.id}
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
+              >
+                <KindIcon className="size-4 shrink-0 text-muted-foreground" />
+                <p className="min-w-0 flex-1 basis-40 text-sm">
+                  <PasskeyFacts passkey={p} />
+                </p>
+                <PasskeyActions passkey={p} onDone={refresh} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </SecurityRow>
+  );
+}
+
+function PasskeyFacts({ passkey: p }: { passkey: PasskeyDTO }) {
+  const t = useTranslations("security.passkeys");
+  const f = useFormats();
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span className="truncate text-foreground">{p.name}</span>
+      <span className="text-muted-foreground">
+        {t(`kind.${p.kind}`)}
+        {p.createdAt
+          ? ` · ${t("added", { when: f.timeAgo(p.createdAt) })}`
+          : ""}
+      </span>
+      {!p.usableHere && (
+        <SimpleTooltip content={t("elsewhereHint")}>
+          <Badge variant="secondary">{t("elsewhere")}</Badge>
+        </SimpleTooltip>
+      )}
+    </span>
   );
 }
 
@@ -323,7 +324,7 @@ function PasskeyActions({
         },
       ]}
     >
-      <span className="ml-auto flex shrink-0 gap-1">
+      <span className="flex shrink-0 gap-2">
         <RenamePasskey
           passkey={passkey}
           onDone={onDone}
@@ -364,7 +365,7 @@ function RenamePasskey({
   return (
     <ConfirmAction
       trigger={
-        <Button variant="ghost" size="sm">
+        <Button variant="outline" size="sm">
           {t("rename")}
         </Button>
       }
@@ -417,7 +418,7 @@ function DeletePasskey({
   return (
     <ConfirmAction
       trigger={
-        <Button variant="ghost" size="sm">
+        <Button variant="outline" size="sm">
           {t("remove")}
         </Button>
       }

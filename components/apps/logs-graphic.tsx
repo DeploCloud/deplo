@@ -1,121 +1,79 @@
 import { useTranslations } from "next-intl";
+
 import {
-  Box,
-  Decal,
-  FaceRect,
-  IsoArt,
-  IsoGrid,
-  UNIT,
-  fit,
-  floor,
-  type BoxShape,
-} from "@/components/iso/iso";
-import { Iso, KeepTime } from "@/components/iso/iso-motion";
-import { loop, track } from "@/components/iso/moves";
-import { cn } from "@/lib/utils";
+  BAD,
+  Dot,
+  FlatArt,
+  INK,
+  LIVE,
+  Line,
+  Plate,
+  Words,
+} from "@/components/art/flat";
+import { Moving } from "@/components/art/move";
+import { blink } from "@/components/art/moves";
 
-// The pane's visible base edges sit on whole steps (x = 3, y = 1), so a grid backdrop runs along them.
-const FLOOR: BoxShape = { at: [-0.2, 0.2, 0], size: [3.4, 1.6, 0] };
-const PANE: BoxShape = { at: [0, 0.7, 0], size: [3, 0.3, 2.1] };
-const SCREEN = { u: [0.04, 0.96], v: [0.05, 0.8] } as const;
+const LINES = [176, 220, 128, 204, 96, 168, 60];
+const LEFT = [70, 52, 78, 44, 62];
+const RIGHT = [66, 48, 78, 52, 60];
+const FAILED = 3;
 
-// Rows top to bottom; the caret rests on the fourth, under the written lines.
-const ROWS = [0.66, 0.5, 0.34, 0.18];
-const LENGTHS = [0.5, 0.68, 0.38];
-
-// Three lines land one after another, hold, and clear with the buffer.
-const line = (delay: number) =>
-  loop(
-    "line",
-    { y: [4, 4, 0, 0, 0, 0], opacity: [0, 0, 1, 1, 0, 0] },
-    {
-      duration: 6,
-      times: [0, 0.08, 0.14, 0.72, 0.78, 1],
-      ease: "easeOut",
-      delay,
-    },
-    { y: 0, opacity: 1 },
-  );
-
-// The caret blinks on or off, never a fade, and steps down a row (18.6px) per line that lands.
-const CARET = loop(
-  "caret",
-  {
-    y: [-55.9, -55.9, -37.3, -37.3, -18.6, -18.6, 0, 0, -55.9, -55.9],
-    opacity: [1, 1, 0, 0],
-  },
-  {
-    duration: 6,
-    times: [0, 0.13, 0.14, 0.2, 0.21, 0.27, 0.28, 0.84, 0.85, 1],
-    ease: "linear",
-    opacity: track([0, 0.5, 0.5, 1], { duration: 1.1 }),
-  },
-  { y: 0, opacity: 1 },
-);
-
-export function LogsGraphic({
-  grid = false,
-  className,
-}: {
-  grid?: boolean;
-  className?: string;
-}) {
+/** One log in front of two others: a line that went wrong and a cursor still writing. */
+export function LogsGraphic({ className }: { className?: string }) {
   const t = useTranslations("app.logs");
   return (
-    <KeepTime>
-      <IsoArt
-        label={t("art")}
-        view={fit([FLOOR, PANE])}
-        className={cn("size-32", className)}
-      >
-        {grid ? (
-          <IsoGrid at={[1.5, 1, 0]} radius={380} />
-        ) : (
-          <Box {...FLOOR} tone={floor} />
-        )}
-        <Box {...PANE}>
-          <FaceRect box={PANE} face="left" {...SCREEN} fill="var(--terminal)" />
-          <Decal face="left" at={[0, 1, 2.1]}>
-            {[0.14, 0.24, 0.34].map((x) => (
-              <circle
-                key={x}
-                cx={x * UNIT}
-                cy={0.1 * 2.1 * UNIT}
-                r={0.035 * UNIT}
-                className="fill-ring"
-                stroke="none"
-              />
-            ))}
-          </Decal>
-          {LENGTHS.map((length, i) => (
-            <Iso key={i} move={line(i * 0.4)}>
-              <FaceRect
-                box={PANE}
-                face="left"
-                u={[0.08, 0.11]}
-                v={[ROWS[i] - 0.03, ROWS[i] + 0.03]}
-                fill="var(--success)"
-              />
-              <FaceRect
-                box={PANE}
-                face="left"
-                u={[0.15, 0.15 + length]}
-                v={[ROWS[i] - 0.02, ROWS[i] + 0.02]}
-                fill="var(--muted-foreground)"
-              />
-            </Iso>
-          ))}
-          <Iso move={CARET}>
-            <FaceRect
-              box={PANE}
-              face="left"
-              u={[0.08, 0.11]}
-              v={[ROWS[3] - 0.04, ROWS[3] + 0.04]}
-              fill="var(--success)"
+    <FlatArt label={t("art")} view="0 0 560 250" className={className}>
+      <g opacity={0.5}>
+        {[14, 356].map((x) => (
+          <Plate key={x} x={x} y={52} w={190} h={150} q={14} fill={INK.page} />
+        ))}
+        {LEFT.map((w, i) => (
+          <Words key={i} x={34} y={86.5 + i * 21} w={w} h={5} ink={INK.faint} />
+        ))}
+        {RIGHT.map((w, i) => (
+          <Words
+            key={i}
+            x={518 - w}
+            y={86.5 + i * 21}
+            w={w}
+            h={5}
+            ink={INK.faint}
+          />
+        ))}
+      </g>
+
+      <Plate x={110} y={14} w={340} h={222} q={18} fill={INK.page} />
+      <path
+        d="M110 46V32a18 18 0 0 1 18 -18H432a18 18 0 0 1 18 18V46Z"
+        fill={INK.fill}
+      />
+      <Line d="M110 46V32a18 18 0 0 1 18 -18H432a18 18 0 0 1 18 18V46H110" />
+      {[0, 1, 2].map((i) => (
+        <Dot key={i} x={130 + i * 13} y={30} r={3.4} ink={INK.line} />
+      ))}
+      {LINES.map((w, i) => {
+        const last = i === LINES.length - 1;
+        return (
+          <g key={i}>
+            <Dot
+              x={136}
+              y={70 + i * 23}
+              r={3}
+              ink={i === FAILED ? BAD : last ? LIVE : INK.line}
             />
-          </Iso>
-        </Box>
-      </IsoArt>
-    </KeepTime>
+            <Words
+              x={152}
+              y={70 + i * 23}
+              w={w}
+              h={6}
+              ink={i === FAILED ? BAD : i % 2 ? INK.faint : INK.line}
+            />
+          </g>
+        );
+      })}
+      <Moving move={blink()}>
+        <rect x={218} y={200} width={8} height={16} rx={2} fill={LIVE} />
+      </Moving>
+    </FlatArt>
   );
 }

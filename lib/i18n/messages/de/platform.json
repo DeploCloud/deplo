@@ -130,7 +130,7 @@
     }
   },
   "updates": {
-    "art": "Eine Zeitleiste der {product}-Versionen, wobei die Version dieser Instanz markiert ist",
+    "art": "Ein Globus mit Servern ringsum, die nacheinander das {product}-Update erhalten",
     "safeInfo": "{product} sichert zuerst seine Datenbank, behält jede Einstellung und stellt die alte Version wieder her, wenn die neue scheitert.",
     "commitTarget": "Commit {sha}",
     "confirmTitle": "{product} auf {target} aktualisieren?",
@@ -433,7 +433,7 @@
     "confirm": "Ausschalten"
   },
   "teamAgents": {
-    "art": "Mehrere KI-Agenten erreichen {brand} durch eine Tür",
+    "art": "Mehrere KI-Agenten erreichen {brand} über einen einzigen Schalter",
     "title": "KI-Agenten",
     "info": "Wenn ausgeschaltet, kann kein Mitglied dieses Team über einen Agenten erreichen, und bereits verbundene Agenten funktionieren hier nicht mehr.",
     "allow": "KI-Agenten erlauben",
