@@ -11,6 +11,7 @@ import { insertDomain, loadDomainsForApp } from "../app-graph-load";
 import {
   wwwCounterpart,
   deriveWwwRedirect,
+  hostRow,
   type WwwRedirect,
 } from "../../www-redirect";
 import type { Domain } from "../../types/domain";
@@ -46,7 +47,7 @@ export async function assertWwwRedirect(
       path: domain.pathPrefix ?? "",
     });
   if (mode === "none") return;
-  const other = next.find((d) => d.name === counterpart);
+  const other = hostRow(next, counterpart);
   if (other) {
     if (mode === "toThis" && (other.pathPrefix ?? "").trim())
       throw userError("domains.www.counterpartPath", {
@@ -82,7 +83,7 @@ export async function applyWwwRedirect(
   if (deriveWwwRedirect(self.name, all) === mode) return;
   await assertWwwRedirect(self, mode, teamId);
   const counterpart = wwwCounterpart(self.name)!;
-  const other = all.find((d) => d.name === counterpart);
+  const other = hostRow(all, counterpart);
 
   if (mode === "none") {
     if (self.redirectTo) await writeRedirectTo(self.id, null);
@@ -127,9 +128,9 @@ async function movePrimaryToServingHost(
   redirectingName: string,
 ): Promise<void> {
   const rows = await loadDomainsForApp(appId);
-  const redirecting = rows.find((d) => d.name === redirectingName);
+  const redirecting = hostRow(rows, redirectingName);
   if (!redirecting?.primary) return;
-  const serving = rows.find((d) => d.name === servingName);
+  const serving = hostRow(rows, servingName);
   if (!serving) return;
   await getDb().transaction(async (tx) => {
     await tx

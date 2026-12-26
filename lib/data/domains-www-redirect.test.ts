@@ -367,3 +367,30 @@ test("a pairing that is refused leaves nothing behind", async () => {
     "the old name and its pair stay",
   );
 });
+
+test("a path route on www does not hide the hostname's redirect", async () => {
+  const d = await asUser1(() =>
+    addDomain("prj_1", "example.com", { port: 3000 }),
+  );
+  await asUser1(() =>
+    addDomain("prj_1", "www.example.com", { port: 4000, pathPrefix: "/api" }),
+  );
+  await asUser1(() => addDomain("prj_1", "www.example.com", { port: 3000 }));
+  const targets = async () =>
+    (await asUser1(() => listDomains("prj_1")))
+      .filter((x) => x.name === "www.example.com")
+      .map((x) => [x.pathPrefix ?? "", x.redirectTo])
+      .sort();
+
+  await asUser1(() => updateDomain(d.id, { www: "toThis" }));
+  assert.deepEqual(await targets(), [
+    ["", "example.com"],
+    ["/api", null],
+  ]);
+
+  await asUser1(() => updateDomain(d.id, { www: "none" }));
+  assert.deepEqual(await targets(), [
+    ["", null],
+    ["/api", null],
+  ]);
+});

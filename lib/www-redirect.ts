@@ -89,17 +89,26 @@ export function isWildcardDnsHost(host: string): boolean {
   return WILDCARD_DNS_SUFFIXES.some((s) => host.endsWith(s));
 }
 
+/** The row a www pair is made of: the hostname's own, before any of its path routes. */
+export function hostRow<T extends { name: string; pathPrefix?: string }>(
+  domains: T[],
+  host: string,
+): T | undefined {
+  const rows = domains.filter((d) => clean(d.name) === clean(host));
+  return rows.find((d) => !d.pathPrefix?.trim()) ?? rows[0];
+}
+
 export function deriveWwwRedirect(
   host: string,
-  domains: { name: string; redirectTo?: string | null }[],
+  domains: { name: string; redirectTo?: string | null; pathPrefix?: string }[],
 ): WwwRedirect {
   const h = clean(host);
   const counterpart = wwwCounterpart(h);
   if (!counterpart) return "none";
-  const self = domains.find((d) => clean(d.name) === h);
+  const self = hostRow(domains, h);
   if (self && clean(self.redirectTo ?? "") === counterpart)
     return "toCounterpart";
-  const other = domains.find((d) => clean(d.name) === counterpart);
+  const other = hostRow(domains, counterpart);
   if (other && clean(other.redirectTo ?? "") === h) return "toThis";
   return "none";
 }
