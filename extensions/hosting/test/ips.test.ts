@@ -95,7 +95,7 @@ test("an address given or taken by staff: the billing hears once, with the new o
     [changed, "1042", "https://app_1.new.example.com", [SHARED]],
   ]);
   assert.deepEqual(refused(await assign(host, "svc_2", SHARED)), [
-    "invalid_value",
+    "address_is_usual",
   ]);
   assert.equal((await told()).length, 2, "a refusal changes nothing");
 });
