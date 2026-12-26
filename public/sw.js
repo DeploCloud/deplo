@@ -68,8 +68,11 @@ self.addEventListener("notificationclick", (event) => {
         // Focus the dashboard if it is already open rather than piling up tabs.
         for (const client of clients) {
           if ("focus" in client) {
-            client.navigate(url);
-            return client.focus();
+            // A tab this worker does not control cannot be navigated.
+            return client
+              .focus()
+              .then((c) => c.navigate(url))
+              .catch(() => self.clients.openWindow(url));
           }
         }
         return self.clients.openWindow(url);
