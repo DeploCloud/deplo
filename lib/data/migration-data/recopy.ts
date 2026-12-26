@@ -96,16 +96,21 @@ export async function markRunTargetsUncopied(
     if (r.targetKind !== "app" && r.targetKind !== "database") continue;
     if (!r.targetId || seen.has(r.targetId)) continue;
     seen.add(r.targetId);
-    const { dataAlreadyCopiedInto, markDataCopyFailed } =
+    const { dataAlreadyCopiedInto, isUnfinishedCopy, markDataCopyFailed } =
       await import("../data-copy");
-    if (await dataAlreadyCopiedInto(runId, r.targetId)) continue;
     const table = r.targetKind === "app" ? appsTable : databasesTable;
     const [cur] = await getDb()
       .select({ err: table.dataCopyError })
       .from(table)
       .where(eq(table.id, r.targetId))
       .limit(1);
-    if (!cur || cur.err) continue;
+    if (!cur) continue;
+    // One volume of several may have landed before the copy was cut.
+    if (
+      !isUnfinishedCopy(cur.err) &&
+      (cur.err || (await dataAlreadyCopiedInto(runId, r.targetId)))
+    )
+      continue;
     const reason = `${r.sourceName}'s data was not copied: ${why}`;
     await markDataCopyFailed({ kind: r.targetKind, id: r.targetId }, reason);
     await appendRunItem(runId, "the panel", {

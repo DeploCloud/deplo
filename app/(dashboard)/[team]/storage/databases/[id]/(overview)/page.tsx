@@ -57,7 +57,7 @@ export default async function DatabaseOverviewPage(
         kind="database"
         id={db.id}
         name={db.name}
-        error={db.dataCopyError}
+        error={db.migrationRunId ? "" : db.dataCopyError}
         canAccept={can.has("control_databases")}
       />
       <DatabaseRelabelNotice id={db.id} status={db.status} />

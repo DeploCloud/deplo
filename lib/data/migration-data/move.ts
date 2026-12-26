@@ -35,6 +35,7 @@ import {
   clearDataCopyError,
   dataAlreadyCopiedInto,
   markDataCopyFailed,
+  markDataCopyStarted,
 } from "../data-copy";
 import { runAsMigration } from "../migration-guard";
 import {
@@ -346,6 +347,11 @@ async function runMoveMigrationServiceData(
   }
 
   const live = input.liveCopy === true;
+  const markStarted = () =>
+    markDataCopyStarted(
+      { kind: landed.targetKind, id: landed.targetId },
+      svc.name,
+    );
   if (live && landed.targetKind === "database") {
     const exportDump = sourceClient(c).dataExport?.exportDump;
     if (!exportDump)
@@ -353,6 +359,7 @@ async function runMoveMigrationServiceData(
         message: `Only another Deplo can hand over ${svc.name} without stopping it, so its data was not copied. Run the copy again with the source stopped.`,
         reason: `${svc.name} could not be copied without stopping it on ${panel}`,
       });
+    await markStarted();
     const tally = newCopyTally();
     const aborter = new AbortController();
     inFlightCopies.set(input.runId, aborter);
@@ -447,6 +454,7 @@ async function runMoveMigrationServiceData(
     );
   }
 
+  await markStarted();
   const tally = newCopyTally();
   const { source, dest, close } = connection;
   const aborter = new AbortController();
@@ -548,7 +556,7 @@ async function settle(o: {
   const marker = { kind: landed.targetKind, id: landed.targetId } as const;
   if (tally.lost.length > 0)
     await markDataCopyFailed(marker, tally.lost.join(" | "));
-  else if (tally.failed === 0) await clearDataCopyError(marker);
+  else await clearDataCopyError(marker);
 
   if (tally.moved > 0 && live)
     notes.push(

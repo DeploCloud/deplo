@@ -43,7 +43,7 @@ export default async function AppOverview(
         kind="app"
         id={project.id}
         name={project.name}
-        error={project.dataCopyError}
+        error={project.migrationRunId ? "" : project.dataCopyError}
         canAccept={canDeploy}
         move={Boolean(project.migrateFromServerId)}
       />

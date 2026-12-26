@@ -13,6 +13,7 @@ import { requireCapability } from "../membership";
 import { loadAppGraph } from "./app-graph-load";
 import { requireAppCapability } from "./node-access";
 import { appOwnVolumeNames } from "./project-backup-descriptor";
+import { inMigration } from "./migration-guard";
 import { teardownOrQueue } from "./teardown-queue";
 import { redeploy } from "./deployments/stack-actions";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
@@ -23,9 +24,23 @@ export function assertDataCopyIntact(
   name: string,
   dataCopyError: string,
 ): void {
-  if (!dataCopyError) return;
+  // The copy itself starts and redeploys what it fills.
+  if (!dataCopyError || inMigration()) return;
   throw userError("migrations.dataNotCopied", { name, error: dataCopyError });
 }
+
+const UNFINISHED = "data did not finish copying";
+
+// Set before the first byte, so a copy cut short can never pass for a whole one.
+export async function markDataCopyStarted(
+  target: DataCopyTarget,
+  source: string,
+): Promise<void> {
+  await markDataCopyFailed(target, `${source}'s ${UNFINISHED}`);
+}
+
+export const isUnfinishedCopy = (dataCopyError: string) =>
+  dataCopyError.endsWith(UNFINISHED);
 
 export type DataCopyTarget = { kind: "app" | "database"; id: string };
 
