@@ -320,7 +320,7 @@ export async function assertLiftWithinActor(
   if (beyond.length)
     throw userError("members.roles.beyondYours", {
       subject: "role",
-      permissions: beyond.join(", "),
+      permissions: await extensionPermissionLabels(db, beyond),
     });
 }
 
