@@ -8,6 +8,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { Manifest } from "@deplocloud/sdk/manifest";
 import { and, asc, eq, like } from "drizzle-orm";
 
+import { createAccountWithTeams } from "../../auth/create-account";
 import { runWithIdentity } from "../../auth/request-context";
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
@@ -19,10 +20,12 @@ import { packDepx } from "../../extensions/depx-test-helpers";
 import { install } from "../../extensions/host/host-test-helpers";
 import { UserError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
+import { memberExtensionGrants } from "../../membership";
 import { capabilitiesForRole } from "../../membership-shared";
 import { uninstallExtension } from "../extension-packages";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { updateMember } from "../members/assignment";
+import { setMemberAccess } from "../user-access";
 import { ensureTeamRoles, resetRole } from "./builtin-roles";
 import { updateExtensionGrants } from "./extension-grants";
 import { createRole, updateRole } from "./role-editing";
@@ -232,4 +235,81 @@ test("an uninstall that cannot take the permissions back removes nothing", async
     .where(eq(extensionInstallations.id, installed));
   assert.equal(row.status, "active");
   assert.deepEqual(await held(USER_1), [INSPECT, REPORT, SUMMARY]);
+});
+
+test("a member given another role holds that role's function permissions, never the old one's", async () => {
+  const roles = await ensureTeamRoles(getDb(), TEAM_A);
+  const viewer = roles.get("viewer")!;
+  assert.deepEqual(await held(DEV), [SUMMARY]);
+  // Capabilities by hand on another role, function permissions left out.
+  await as(USER_1, () =>
+    setMemberAccess({
+      userId: DEV,
+      roleId: viewer,
+      granular: false,
+      capabilities: ["view", "deploy_apps"],
+    }),
+  );
+  assert.deepEqual(await held(DEV), []);
+  // The same role again leaves their own set as it is.
+  const save = (extensionPermissions?: string[]) =>
+    as(USER_1, () =>
+      setMemberAccess({
+        userId: DEV,
+        roleId: viewer,
+        granular: false,
+        capabilities: ["view", "deploy_apps"],
+        extensionPermissions,
+      }),
+    );
+  await save([SUMMARY]);
+  await save();
+  assert.deepEqual(await held(DEV), [SUMMARY]);
+});
+
+test("a hand-picked set of another rank takes that rank's function permissions, bounded by the actor", async () => {
+  const set = (rank: "member" | "viewer", by = USER_1) =>
+    as(by, () =>
+      updateMember({
+        userId: DEV,
+        role: rank,
+        capabilities: ["view", "view_logs"],
+      }),
+    );
+  await set("member");
+  assert.deepEqual(await held(DEV), [SUMMARY]);
+  await set("viewer");
+  assert.deepEqual(await held(DEV), []);
+  await set("member");
+  assert.deepEqual(await held(DEV), [SUMMARY]);
+
+  await set("viewer");
+  const lead = await as(USER_1, () =>
+    createRole({
+      name: "Lead",
+      capabilities: ["view", "view_logs", "manage_members"],
+    }),
+  );
+  await as(USER_1, () => updateMember({ userId: LEAD, roleId: lead.id }));
+  await set("member", LEAD);
+  assert.deepEqual(await held(DEV), []);
+});
+
+test("whoever joins by invite holds their role's function permissions at once", async () => {
+  const { user } = await createAccountWithTeams(
+    {
+      username: "newcomer",
+      name: "New",
+      email: "new@example.com",
+      password: "Correct-horse-9-battery",
+    },
+    [
+      {
+        teamId: TEAM_A,
+        role: "member",
+        capabilities: capabilitiesForRole("member"),
+      },
+    ],
+  );
+  assert.deepEqual(await memberExtensionGrants(user.id, TEAM_A), [SUMMARY]);
 });

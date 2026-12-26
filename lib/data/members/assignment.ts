@@ -9,7 +9,10 @@ import {
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { newId, nowIso } from "../../ids";
 import { avatarUrlFor } from "../../avatar";
-import { requirePersonCapability } from "../../membership";
+import {
+  memberExtensionGrants,
+  requirePersonCapability,
+} from "../../membership";
 import {
   NODE_GRANTABLE_CAPABILITIES,
   cleanCapabilities,
@@ -20,7 +23,9 @@ import { CRITICAL_CAPABILITIES } from "../roles/member-capabilities";
 import {
   memberCapabilityRow,
   roleExtensionBeyond,
+  roleExtensionGrants,
   syncExtensionGrants,
+  writeMemberExtensionPermissions,
 } from "../roles/extension-grants";
 import { boundedBy, withView } from "../folder-access";
 import { recordActivity } from "../activity";
@@ -210,7 +215,7 @@ export async function updateMember(input: {
   if (input.userId === actingUserId && !actorIsOwner)
     throw userError("members.changeYourself");
   const db = getDb();
-  await ensureTeamRoles(db, teamId);
+  const builtin = await ensureTeamRoles(db, teamId);
   const assignment = await resolveAssignment(db, teamId, input, membership);
   await db.transaction(async (tx) => {
     const founderId = await teamFounderUserId(tx, teamId);
@@ -264,6 +269,21 @@ export async function updateMember(input: {
     await tx
       .insert(membershipCapabilitiesTable)
       .values(caps.map((c) => ({ membershipId: m.id, capability: c })));
+    // A hand-picked set of another rank: what that rank's role gives, cut to the actor's like its capabilities.
+    if (assignment.roleId === null && m.role !== assignment.rank) {
+      const rank = await roleAssignment(
+        tx,
+        teamId,
+        builtin.get(assignment.rank)!,
+      );
+      const mine = await memberExtensionGrants(actingUserId, teamId, tx);
+      await writeMemberExtensionPermissions(
+        tx,
+        m.id,
+        (await roleExtensionGrants(tx, rank)).filter((n) => mine.includes(n)),
+        null,
+      );
+    }
     await syncExtensionGrants(tx, { membershipIds: [m.id] });
   });
   await recordActivity(

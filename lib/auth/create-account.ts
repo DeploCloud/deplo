@@ -11,6 +11,7 @@ import {
   users as usersTable,
 } from "../db/schema/control-plane/identity";
 import { instanceSettings as instanceSettingsTable } from "../db/schema/control-plane/instance";
+import { ensureTeamRoles } from "../data/roles/builtin-roles";
 import { monogramColor } from "../avatar-colors";
 import type { Capability, Role, User } from "../types/identity";
 import type { Team } from "../types/team";
@@ -322,6 +323,8 @@ export async function createAccountWithTeams(
       await tx
         .insert(membershipCapabilitiesTable)
         .values(caps.map((c) => ({ membershipId, capability: c })));
+      // Gives them the role their set matches, with its extensions' function permissions.
+      await ensureTeamRoles(tx, a.teamId);
     }
     return { user, activeTeamId: resolved[0].teamId };
   });

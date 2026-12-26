@@ -6315,7 +6315,9 @@ type Mutation {
   """
   updateInstanceEmail(input: InstanceEmailInput!): InstanceEmail
 
-  """Change a member's role and/or capabilities."""
+  """
+  Change a member's role and/or capabilities. The installed extensions' function permissions follow the new role, or the new rank's role with a hand-picked set.
+  """
   updateMember(input: UpdateMemberInput!): Member
 
   """
@@ -8879,7 +8881,7 @@ input SetMemberAccessInput {
   capabilities: [Capability!]
 
   """
-  Experimental: the installed extensions' function permissions of their own set. Omit to keep them as they are.
+  Experimental: the installed extensions' function permissions of their own set. Left out, a new role brings its own and the same role leaves them as they are.
   """
   extensionPermissions: [String!]
   granular: Boolean!

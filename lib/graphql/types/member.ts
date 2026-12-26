@@ -487,7 +487,8 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "manage_members" },
     unauthorizedError: () =>
       "You can’t change this team member’s role with your role in this team. Ask a team admin for the Manage members permission.",
-    description: "Change a member's role and/or capabilities.",
+    description:
+      "Change a member's role and/or capabilities. The installed extensions' function permissions follow the new role, or the new rank's role with a hand-picked set.",
     args: { input: t.arg({ type: UpdateMemberInputType, required: true }) },
     resolve: async (_r, { input }) => {
       await updateMember({

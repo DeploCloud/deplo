@@ -281,17 +281,25 @@ export async function roleExtensionPermissions(
   return out;
 }
 
+/** The function permissions a role gives its holders. */
+export async function roleExtensionGrants(
+  db: Db,
+  role: { roleId: string; scoped: boolean },
+): Promise<string[]> {
+  return effectiveExtensionGrantsNow(
+    db,
+    (await roleExtensionPermissions(db, [role.roleId])).get(role.roleId) ?? [],
+    role.scoped,
+  );
+}
+
 /** What a role gives its holders that the actor does not hold: they may not assign it, like a capability. */
 export async function roleExtensionBeyond(
   db: Db,
   role: { roleId: string; scoped: boolean },
   actor: { userId: string; teamId: string },
 ): Promise<string[]> {
-  const gives = await effectiveExtensionGrantsNow(
-    db,
-    (await roleExtensionPermissions(db, [role.roleId])).get(role.roleId) ?? [],
-    role.scoped,
-  );
+  const gives = await roleExtensionGrants(db, role);
   const held = new Set(
     await memberExtensionGrants(actor.userId, actor.teamId, db),
   );

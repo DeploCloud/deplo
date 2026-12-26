@@ -45,7 +45,7 @@ import {
   extensionPermissionLabels,
   memberCapabilityRow,
   roleExtensionBeyond,
-  roleExtensionPermissions,
+  roleExtensionGrants,
   syncExtensionGrants,
   writeMemberExtensionPermissions,
 } from "./roles/extension-grants";
@@ -300,16 +300,13 @@ async function writeAccess(
   await ensureTeamRoles(db, input.teamId);
   const assignment = await roleAssignment(db, input.teamId, input.roleId);
   const effective = memberCapabilities(assignment, input);
-  // Omitted, the member keeps the role's function permissions, or their own set when they hold one.
+  // Omitted, a new role brings its own function permissions, and the same role leaves the member's as they are.
   const ownExtension = input.extensionPermissions;
   const limited = assignment.scoped || input.granular;
-  const roleExtension = await effectiveExtensionGrantsNow(
-    db,
-    (await roleExtensionPermissions(db, [assignment.roleId])).get(
-      assignment.roleId,
-    ) ?? [],
-    limited,
-  );
+  const roleExtension = await roleExtensionGrants(db, {
+    roleId: assignment.roleId,
+    scoped: limited,
+  });
   const customCapabilities =
     !sameCapabilities(effective, assignment.capabilities) ||
     (ownExtension !== undefined &&
@@ -387,11 +384,14 @@ async function writeAccess(
         capability: c,
       })),
     );
-    if (customCapabilities && ownExtension !== undefined)
+    const wanted =
+      ownExtension ??
+      (m.roleId === assignment.roleId ? undefined : roleExtension);
+    if (customCapabilities && wanted !== undefined)
       await writeMemberExtensionPermissions(
         tx,
         m.id,
-        ownExtension,
+        wanted,
         actor && { userId: actor.userId, teamId: input.teamId },
       );
     await syncExtensionGrants(tx, { membershipIds: [m.id] });
@@ -515,13 +515,17 @@ async function requireEditableMembership(
   userId: string,
   teamId: string,
   actingUserId: string,
-): Promise<{ id: string; granular: boolean }> {
+): Promise<{ id: string; roleId: string | null; granular: boolean }> {
   if (userId === actingUserId) throw userError("teams.access.changeYourself");
   if (userId === (await teamFounderUserId(tx, teamId)))
     throw userError("teams.access.primaryOwner");
   await assertNotInstanceOwnerOf(tx, userId, actingUserId);
   const rows = await tx
-    .select({ id: membershipsTable.id, granular: membershipsTable.granular })
+    .select({
+      id: membershipsTable.id,
+      roleId: membershipsTable.roleId,
+      granular: membershipsTable.granular,
+    })
     .from(membershipsTable)
     .where(
       and(

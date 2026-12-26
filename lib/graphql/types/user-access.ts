@@ -96,7 +96,7 @@ const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
     extensionPermissions: t.stringList({
       required: false,
       description:
-        "Experimental: the installed extensions' function permissions of their own set. Omit to keep them as they are.",
+        "Experimental: the installed extensions' function permissions of their own set. Left out, a new role brings its own and the same role leaves them as they are.",
     }),
   }),
 });
