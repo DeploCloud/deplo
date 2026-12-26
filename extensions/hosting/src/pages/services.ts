@@ -181,6 +181,9 @@ export const addressOf = (s: ServiceShown) => (exists(s) ? s.url : null);
 const inProgress = ({ state, job }: ServiceShown) =>
   state === "provisioning" || job !== null;
 
+/** Of a service that is up: nothing goes on until staff do something. */
+const FOR_STAFF = ["app_in_another_team", "address_missing"];
+
 /** What is going on, when the state alone does not say it: a creation, a closure, a failure. */
 export function standing(ctx: Ctx, s: ServiceShown): HTMLElement | null {
   const { t } = ctx;
@@ -205,8 +208,8 @@ export function standing(ctx: Ctx, s: ServiceShown): HTMLElement | null {
           ),
       ),
     );
-  if (exists(s) && s.error_code === "app_in_another_team")
-    return notice(t("ui.error.app_in_another_team"), "bad");
+  if (exists(s) && FOR_STAFF.includes(s.error_code ?? ""))
+    return notice(t(`ui.error.${s.error_code}`), "bad");
   if (s.job === "move") return notice(t("ui.services.moving"));
   if (s.job === "plan") return notice(t("ui.services.changing"));
   if (s.state === "failed") {

@@ -409,6 +409,32 @@
         ["checked_at"]
       ]
     },
+    "ip_releases": {
+      "columns": {
+        "assignment_id": {
+          "type": "text"
+        },
+        "service_id": {
+          "type": "text"
+        },
+        "server_id": {
+          "type": "text"
+        },
+        "address": {
+          "type": "text"
+        },
+        "asked_at": {
+          "type": "timestamptz",
+          "default": "now"
+        },
+        "next_run_at": {
+          "type": "timestamptz",
+          "default": "now"
+        }
+      },
+      "primaryKey": ["assignment_id"],
+      "indexes": [["next_run_at"]]
+    },
     "service_ips": {
       "columns": {
         "service_id": {

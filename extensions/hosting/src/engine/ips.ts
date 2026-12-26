@@ -1,7 +1,16 @@
 import type { PoolAddress } from "@deplocloud/sdk/manifest";
-import { all, insert, remove, update } from "../shared/store";
+import { attempt, type Budget } from "../shared/host";
+import { all, insert, one, remove, update } from "../shared/store";
 import type { IpKind, ServiceIpRow, ServiceRow } from "../shared/types";
-import { act, at, Refused, type Run } from "./run";
+import {
+  act,
+  actOrGone,
+  at,
+  NEXT_MINUTE,
+  Refused,
+  type Run,
+  SLOW,
+} from "./run";
 
 export const isFree = (p: PoolAddress) =>
   p.kind === "dedicated" && !p.usual && p.onServer && !p.holder;
@@ -51,37 +60,62 @@ export async function unclaimed(
     const [now] = (await act("ip.history", { address: p.address })).filter(
       (h) => h.id === p.holder?.assignmentId,
     );
-    if (now?.billingClientRef === run.customer.billing_id) return p;
+    if (
+      now?.billingClientRef === run.customer.billing_id &&
+      !(await one("ip_releases", { assignment_id: now.id }))
+    )
+      return p;
   }
   return null;
 }
 
-async function keep(
-  run: Run,
+/** Gives an address back now, or leaves it to `runReleases`: no service waits for a server that is off. */
+export async function giveBack(
+  service_id: string,
+  { server_id, address }: Pick<ServiceIpRow, "server_id" | "address">,
+  assignment_id: string,
+): Promise<void> {
+  const { code } = await attempt("ip.release", { assignmentId: assignment_id });
+  if (code !== undefined)
+    await insert("ip_releases", {
+      assignment_id,
+      service_id,
+      server_id,
+      address,
+    });
+}
+
+export async function keep(
+  s: Pick<ServiceRow, "id" | "customer_id">,
   serverId: string,
   address: string,
   kind: IpKind,
   assignment_id: string | null,
   main: boolean,
 ): Promise<void> {
+  const key = { service_id: s.id, address };
   const row = {
-    service_id: run.service.id,
-    customer_id: run.service.customer_id,
-    address,
+    ...key,
+    customer_id: s.customer_id,
     server_id: serverId,
     kind,
     main,
     assignment_id,
     created_at: at(),
   };
-  if (!(await insert("service_ips", row)))
-    throw new Error("The address was not written.");
+  if (!(await insert("service_ips", row))) {
+    // Half written, or of another server with the same address.
+    const old = await one("service_ips", key);
+    if (old?.assignment_id && old.assignment_id !== assignment_id)
+      await giveBack(s.id, old, old.assignment_id);
+    await update("service_ips", key, { ...row, given_by: null });
+  }
   // A release by staff that died half way left the row of who had it before.
   if (kind === "dedicated")
     await remove("service_ips", {
       server_id: serverId,
       address,
-      service_id: { ne: run.service.id },
+      service_id: { ne: s.id },
     });
 }
 
@@ -98,16 +132,16 @@ async function isOfRow(
     .length;
 }
 
-/** Gives the address back, if it is still the one of this row. */
+/** Gives the address back, if it is still the one of this row. A server that is gone took it along. */
 export async function letGo(
   s: Pick<ServiceRow, "team_id" | "app_id">,
   row: ServiceIpRow,
 ): Promise<void> {
   if (row.kind === "dedicated") {
-    const pool = await act("ip.pool.read", { serverId: row.server_id });
-    const holder = pool.find((p) => p.address === row.address)?.holder;
+    const pool = await actOrGone("ip.pool.read", { serverId: row.server_id });
+    const holder = pool?.find((p) => p.address === row.address)?.holder;
     if (holder && (await isOfRow(s, row, holder)))
-      await act("ip.release", { assignmentId: holder.assignmentId });
+      await giveBack(row.service_id, row, holder.assignmentId);
   }
   await remove("service_ips", {
     service_id: row.service_id,
@@ -117,13 +151,13 @@ export async function letGo(
 
 /**
  * One change towards the addresses the service was sold, on this server: "more" until there is nothing left to
- * do, "none" when no address is free. `arriving` leaves those of another server alone. What staff gave by hand
+ * do, "none" when no address is free. `arriving` leaves those of another server alone, `short` takes no other. What staff gave by hand
  * on this server was not sold: it is neither counted nor let go.
  */
 export async function settleIps(
   run: Run,
   to: { serverId: string; appId: string | null },
-  arriving = false,
+  { arriving = false, short = false } = {},
 ): Promise<"done" | "more" | "none"> {
   const { service: s, data } = run;
   const { serverId, appId } = to;
@@ -138,15 +172,15 @@ export async function settleIps(
     const pool = await act("ip.pool.read", { serverId });
     const shared = pool.find((p) => p.kind === "shared" && p.onServer);
     // Only to be shown: the App answers there with or without this row.
-    if (shared) await keep(run, serverId, shared.address, "shared", null, true);
+    if (shared) await keep(s, serverId, shared.address, "shared", null, true);
   }
-  if (s.ip_kind === "dedicated" && here.length < s.ip_count) {
+  if (s.ip_kind === "dedicated" && here.length < s.ip_count && !short) {
     const pool = await act("ip.pool.read", { serverId });
     const ours = await unclaimed(run, serverId, appId, pool);
     if (ours) {
       const { address, holder } = ours;
       await keep(
-        run,
+        s,
         serverId,
         address,
         "dedicated",
@@ -167,7 +201,7 @@ export async function settleIps(
         ...(appId ? { appId } : {}),
         billingClientRef: run.customer.billing_id,
       });
-      await keep(run, serverId, free.address, "dedicated", assignmentId, first);
+      await keep(s, serverId, free.address, "dedicated", assignmentId, first);
     } catch (e) {
       if (!(e instanceof Refused) || e.unclear) throw e;
       // Deplo may hold one back for ports that stayed on it: another one will do.
@@ -196,4 +230,37 @@ export async function settleIps(
   }
   await letGo(s, last);
   return "more";
+}
+
+const RELEASES = 5;
+/** What one costs at most. */
+export const CALLS_A_RELEASE = 5;
+
+/** Gives back the addresses that could not be when their service left them. There is no deadline: staff see them. */
+export async function runReleases(budget: Budget, left: number): Promise<void> {
+  const due = await all(
+    "ip_releases",
+    { next_run_at: { lte: at() } },
+    {
+      orderBy: [{ column: "next_run_at" }],
+      limit: Math.min(RELEASES, Math.floor((left - 2) / CALLS_A_RELEASE)),
+    },
+  );
+  if (!due.length) return;
+  const servers = await act("servers.capacity", {});
+  for (const { assignment_id, address } of due) {
+    if (!budget.has(SLOW)) return;
+    const key = { assignment_id };
+    await update("ip_releases", key, { next_run_at: at(5 * NEXT_MINUTE) });
+    // Its server may have another id since a Deplo move.
+    const held = (await act("ip.history", { address })).find(
+      (h) => h.id === assignment_id && !h.releasedAt,
+    );
+    const server = servers.find((s) => s.serverId === held?.serverId);
+    if (server && !(await one("service_ips", key))) {
+      if (!server.online) continue;
+      await act("ip.release", { assignmentId: assignment_id });
+    }
+    await remove("ip_releases", key);
+  }
 }

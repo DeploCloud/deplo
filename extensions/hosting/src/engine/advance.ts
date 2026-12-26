@@ -10,6 +10,7 @@ import {
 } from "../shared/types";
 import { CLEANUP } from "./cleanup";
 import { CREATE } from "./create";
+import { CALLS_A_RELEASE, runReleases } from "./ips";
 import { MOVE } from "./move";
 import { PLAN } from "./plan";
 import { findRoom } from "./room";
@@ -199,6 +200,10 @@ export async function runAdvance(budget: Budget): Promise<void> {
       left -= share;
     }
   }
+  if (left > 2 + CALLS_A_RELEASE)
+    await runReleases(budget, left).catch((e: unknown) =>
+      logFault("releases", e),
+    );
 }
 
 /** Creates a failed service again: staff ask it, and so does a repeated order, which may have `bought` something else. */

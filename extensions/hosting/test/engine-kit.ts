@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { mock } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
 import { budget } from "../src/shared/host";
-import { all, insert, one, remove, type Table } from "../src/shared/store";
+import {
+  all,
+  insert,
+  one,
+  remove,
+  type Rows,
+  type Table,
+} from "../src/shared/store";
 import type {
   CallbackType,
   CustomerRow,
@@ -90,7 +97,7 @@ export class Lab {
     this.seed({ customers: [customer], services: [service] });
 
   rows = <T extends Table>(table: T) =>
-    this.run(async () => all(table)) as Promise<never[]>;
+    this.run(async () => all(table)) as Promise<Rows[T][]>;
   service = (id = "svc_1") =>
     this.run(async () => (await one("services", { id }))!);
   customer = (id = "cus_1") =>
@@ -167,7 +174,8 @@ export class Lab {
         // A lifecycle change half way is no job, but it is there.
         (s) => s.job ?? s.job_json,
       );
-      if (!left.length) return;
+      const owed = await this.rows("ip_releases");
+      if (!left.length && !owed.length) return;
     }
     assert.fail("The job never ends.");
   }

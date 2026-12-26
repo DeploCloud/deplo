@@ -91,6 +91,11 @@ export async function teamNow(
   throw new Refused("UNAVAILABLE", "The app is changing team.");
 }
 
+/** Deplo knows the server and it does not answer. */
+export const isOff = async (serverId: string): Promise<boolean> =>
+  (await act("servers.capacity", {})).find((s) => s.serverId === serverId)
+    ?.online === false;
+
 /** The address of the service, or its IPs, changed: the row learns it, and the billing hears it once for each `cause`. */
 export async function tellAddress(s: ServiceRow, cause: string): Promise<void> {
   if (s.app_id) {
@@ -129,6 +134,8 @@ export interface JobData {
   to?: string;
   /** What a move takes on the new server until the App is there. */
   need?: { cpu: number; memory: number; disk: number };
+  /** No address was free on the new server: staff give one. */
+  short?: boolean;
   /** Why a move goes back. */
   why?: Refusal;
   /** A lifecycle change that is written and not yet done. */
@@ -309,6 +316,11 @@ export async function openTeam(team: InstanceTeam): Promise<boolean> {
   await act("teams.reactivate", { teamId: team.id });
   return true;
 }
+export const ADDRESS_MISSING = problem(
+  "address_missing",
+  "provider",
+  "The service does not have all the dedicated IP addresses it was sold. Assign one in Hosting > IP addresses.",
+);
 export const ELSEWHERE = problem(
   "app_in_another_team",
   "provider",

@@ -27,6 +27,8 @@ export type ProblemKind =
   | "creations_failed"
   | "services_gone"
   | "services_elsewhere"
+  | "addresses_missing"
+  | "addresses_owed"
   | "servers_offline"
   | "servers_full"
   | "callbacks_failed"
@@ -123,6 +125,10 @@ const read: Fn<Record<string, never>, Overview> = async (_, who) => {
     },
     { columns: ["id"], limit: CHUNK },
   );
+  const owed = await all("ip_releases", undefined, {
+    columns: ["assignment_id"],
+    limit: CHUNK,
+  });
   const untold = await all(
     "callbacks",
     { state: "failed", created_at: { gte: weekAgo } },
@@ -162,6 +168,12 @@ const read: Fn<Record<string, never>, Overview> = async (_, who) => {
         .length,
       page: "/services",
     },
+    {
+      kind: "addresses_missing",
+      count: services.filter((s) => s.error_code === "address_missing").length,
+      page: "/ips",
+    },
+    { kind: "addresses_owed", count: owed.length, page: "/ips" },
     { kind: "servers_offline", ...names(offline) },
     { kind: "servers_full", ...names(almostFull) },
     {

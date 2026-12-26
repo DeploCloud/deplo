@@ -41,6 +41,8 @@ const TONES: Record<Problem["kind"], Tone> = {
   creations_failed: "bad",
   services_gone: "bad",
   services_elsewhere: "bad",
+  addresses_missing: "bad",
+  addresses_owed: "warn",
   servers_offline: "bad",
   servers_full: "warn",
   callbacks_failed: "warn",

@@ -58,6 +58,7 @@ export const STAFF_CODES = [
   "address_is_main",
   "address_not_dedicated",
   "address_is_usual",
+  "address_missing",
   "integration_not_found",
   "integration_disabled",
   "callback_missing",
@@ -265,6 +266,16 @@ export interface ServiceIpRow {
   /** Who of the staff gave it by hand: it was not sold, and stays until the service closes. */
   given_by: string | null;
   created_at: string;
+}
+
+/** An address a service left and that Deplo still holds: it is given back when its server answers. */
+export interface IpReleaseRow {
+  assignment_id: string;
+  service_id: string;
+  server_id: string;
+  address: string;
+  asked_at: string;
+  next_run_at: string;
 }
 
 export type CallbackType =

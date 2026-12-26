@@ -1,9 +1,8 @@
 import { queueCallback } from "../shared/outbox";
 import { all } from "../shared/store";
 import { lostApp, lostTeam } from "./create";
-import { letGo, unclaimed } from "./ips";
+import { giveBack, letGo, unclaimed } from "./ips";
 import {
-  act,
   actOrGone,
   errorOf,
   type Next,
@@ -36,10 +35,12 @@ async function ips(run: Run): Promise<Next> {
     return "ips";
   }
   if (s.ip_kind === "dedicated" && s.team_id && s.server_id) {
-    const pool = await act("ip.pool.read", { serverId: s.server_id });
-    const lost = await unclaimed(run, s.server_id, null, pool);
+    const { server_id } = s;
+    const pool = await actOrGone("ip.pool.read", { serverId: server_id });
+    const lost = pool && (await unclaimed(run, server_id, null, pool));
     if (lost) {
-      await act("ip.release", { assignmentId: lost.holder!.assignmentId });
+      const { address, holder } = lost;
+      await giveBack(s.id, { server_id, address }, holder!.assignmentId);
       return "ips";
     }
   }

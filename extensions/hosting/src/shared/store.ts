@@ -7,18 +7,20 @@ import type {
   CustomerRow,
   EmailTexts,
   IntegrationRow,
+  IpReleaseRow,
   ProductRow,
   ServiceIpRow,
   ServiceRow,
   StaffActionRow,
 } from "./types";
 
-interface Rows {
+export interface Rows {
   products: ProductRow;
   integrations: IntegrationRow;
   customers: CustomerRow;
   services: ServiceRow;
   service_ips: ServiceIpRow;
+  ip_releases: IpReleaseRow;
   callbacks: CallbackRow;
   billing_requests: BillingRequestRow;
   staff_actions: StaffActionRow;
@@ -42,6 +44,7 @@ type Nullable<R> = {
 type Defaulted =
   | "created_at"
   | "updated_at"
+  | "asked_at"
   | "at"
   | "active"
   | "activated"

@@ -5,10 +5,12 @@ import { holderOf, settleIps } from "./ips";
 import { addressesOn, fits, inProgress, needOf, noRoom, sellsOn } from "./room";
 import {
   act,
+  ADDRESS_MISSING,
   at,
   elsewhere,
   errorOf,
   explained,
+  isOff,
   type Next,
   NEXT_MINUTE,
   othersIn,
@@ -99,12 +101,24 @@ const goBack = (run: Run, why: Refusal, step: "back" | "undo"): Next => {
   return step;
 };
 
+const isLate = ({ data }: Run) =>
+  Date.now() - Date.parse(data.attempt!) > GIVE_UP_MS;
+
+/** A no ends the move before the App leaves; no answer does it after a while. */
+function giveUp(run: Run, e: unknown): { next: Next } {
+  if (!(e instanceof Refused) || (e.unclear && !isLate(run))) throw e;
+  return { next: goBack(run, explained(e), "undo") };
+}
+
 /** An App that opens ports finds its address already there. */
 async function target(run: Run): Promise<Next> {
   await holderOf(run);
   if (!run.data.ports) return "app";
   const to = { serverId: run.data.to!, appId: null };
-  const now = await settleIps(run, to, true);
+  const now = await settleIps(run, to, { arriving: true }).catch((e) =>
+    giveUp(run, e),
+  );
+  if (typeof now !== "string") return now.next;
   if (now === "none") return goBack(run, NO_ADDRESS, "undo");
   return now === "more" ? "target" : "app";
 }
@@ -117,10 +131,7 @@ async function app(run: Run): Promise<Next> {
   try {
     await act("apps.move_server", { appId: s.app_id!, serverId: data.to! });
   } catch (e) {
-    if (!(e instanceof Refused)) throw e;
-    const late = Date.now() - Date.parse(data.attempt!) > GIVE_UP_MS;
-    if (e.unclear && !late) throw e;
-    return goBack(run, explained(e), "undo");
+    return giveUp(run, e).next;
   }
   return "wait";
 }
@@ -142,18 +153,26 @@ async function wait(run: Run): Promise<Next> {
 }
 
 async function settled(run: Run, serverId: string, step: string) {
-  const { service: s, data } = run;
+  const { data } = run;
   run.set({ server_id: serverId });
-  const now = await settleIps(run, { serverId, appId: await holderOf(run) });
+  const to = { serverId, appId: await holderOf(run) };
+  const now = await settleIps(run, to, { short: data.short });
   if (now === "done") return null;
   if (now === "more") return step;
   delete data.refused;
-  if (s.job === "move") run.set(errorOf(NO_ADDRESS));
-  return NEXT_MINUTE;
+  if (!isLate(run) && (await isOff(serverId))) return NEXT_MINUTE;
+  // The App is there already: what was sold stays on, and staff give the address.
+  data.short = true;
+  return step;
 }
 
-const ips = async (run: Run): Promise<Next> =>
-  (await settled(run, run.data.to!, "ips")) ?? "done";
+async function ips(run: Run): Promise<Next> {
+  const seen = await appOf(run);
+  if (!seen) return run.over();
+  return (await settled(run, seen.serverId, "ips")) ?? "done";
+}
+
+const missing = ({ data }: Run) => (data.short ? ADDRESS_MISSING : null);
 
 async function tell(run: Run): Promise<void> {
   const { service: s, data } = run;
@@ -166,7 +185,7 @@ async function tell(run: Run): Promise<void> {
 
 async function done(run: Run): Promise<Next> {
   await tell(run);
-  return run.over();
+  return run.over(missing(run));
 }
 
 async function back(run: Run): Promise<Next> {
@@ -198,7 +217,7 @@ async function undo(run: Run): Promise<Next> {
   const more = await settled(run, seen.serverId, "undo");
   if (more !== null) return more;
   await tell(run);
-  return run.over(run.data.why);
+  return run.over(run.data.why ?? missing(run));
 }
 
 export const MOVE: Steps = {

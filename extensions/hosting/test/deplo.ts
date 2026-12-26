@@ -277,6 +277,24 @@ export class Deplo {
       this.users.delete(ownerUserId);
   }
 
+  /** Staff take the server off Deplo, and its addresses go with it. */
+  removeServer(serverId: string): void {
+    this.servers = this.servers.filter((s) => s.serverId !== serverId);
+    this.pool = this.pool.filter((p) => p.serverId !== serverId);
+    this.free((a) => a.serverId === serverId);
+  }
+
+  /** After a Deplo move each server has another id, in all that Deplo itself keeps. */
+  renameServer(from: string, to: string): void {
+    for (const row of [
+      ...this.servers,
+      ...this.pool,
+      ...this.assignments,
+      ...this.apps.values(),
+    ])
+      if (row.serverId === from) row.serverId = to;
+  }
+
   appsOf = (teamId: string) =>
     [...this.apps.values()].filter((a) => a.teamId === teamId);
   /** Who holds an address now. */
@@ -567,8 +585,12 @@ export class Deplo {
       Object.assign(app, { serverId, status: "deploying" });
       return ACCEPTED;
     },
-    "ip.pool.read": ({ serverId }) =>
-      this.pool
+    "ip.pool.read": ({ serverId }) => {
+      this.found(
+        this.servers.find((s) => s.serverId === serverId),
+        "server",
+      );
+      return this.pool
         .filter((p) => p.serverId === serverId)
         .map((p) => {
           const held = this.holder(serverId, p.address);
@@ -593,7 +615,8 @@ export class Deplo {
                 }
               : null,
           };
-        }),
+        });
+    },
     "ip.pool.set": ({ serverId, address, kind }) => {
       const row = this.found(
         this.pool.find((p) => p.serverId === serverId && p.address === address),
