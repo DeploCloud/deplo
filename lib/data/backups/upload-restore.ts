@@ -156,8 +156,7 @@ export async function prepareUploadRestore(input: {
       } catch (e) {
         failure = (mapBackupUnsupported(e) as Error).message;
       }
-      if (failure && !settled)
-        yield { result: { ok: false, error: failure, path: "" } };
+      if (failure && !settled) yield { result: { ok: false, error: failure } };
     } finally {
       await finish(failure ?? (settled ? null : INTERRUPTED));
     }

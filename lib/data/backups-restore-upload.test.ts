@@ -321,7 +321,7 @@ test("an App restored from a file is rendered again once the restore is over, as
         readStack: async () => ({ exists: true, yaml: "services: {}\n" }),
         restoreFrom: async function* () {
           calls.push("restore");
-          yield { result: { ok, error: ok ? "" : "disk full", path: "" } };
+          yield { result: { ok, error: ok ? "" : "disk full" } };
         },
         reroute: async () => {
           calls.push("reroute");

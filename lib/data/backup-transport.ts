@@ -85,7 +85,6 @@ export function backupRequestFor(
     ageRecipient: dest.ageRecipient ?? "",
     streamOut: false,
     archive: PostgresArchive.POSTGRES_ARCHIVE_NONE,
-    memberFingerprint: "",
   };
 }
 
@@ -376,8 +375,6 @@ export function restoreRequestFor(
     store: dest.kind === "server" ? storeTargetFor(dest, objectKey) : undefined,
     ageIdentity: creds.ageIdentity,
     expectedSha256,
-    fromReplica: false,
-    memberFingerprint: "",
   };
 }
 

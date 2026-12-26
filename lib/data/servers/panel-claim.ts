@@ -75,7 +75,7 @@ async function reconcile(serverId: string, claim: boolean): Promise<void> {
     const conn = await connectAgent(serverId);
     let r;
     try {
-      r = await conn.claimServer({ clusterIds: [], clusterHost: false });
+      r = await conn.claimServer({});
     } finally {
       conn.close();
     }
