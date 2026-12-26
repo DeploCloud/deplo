@@ -54,6 +54,11 @@
       "createOne": "Create one",
       "privateTitle": "This git server is on my own network",
       "privateHint": "Allows a private address like 10.0.0.5 or a hostname that resolves to one. Off by default so a mistyped address cannot reach inside your network."
+    },
+    "callback": {
+      "connected": "GitHub App connected",
+      "error": "GitHub connection failed. Please try again.",
+      "state_error": "The GitHub connection expired. Try again."
     }
   },
   "registries": {

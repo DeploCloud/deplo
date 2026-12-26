@@ -54,6 +54,11 @@
       "createOne": "Eins erstellen",
       "privateTitle": "Dieser Git-Server ist in meinem eigenen Netz",
       "privateHint": "Erlaubt eine private Adresse wie 10.0.0.5 oder einen Hostnamen, der auf eine zeigt. Standardmäßig aus, damit eine vertippte Adresse nicht in dein Netz gelangt."
+    },
+    "callback": {
+      "connected": "GitHub App verbunden",
+      "error": "Die Verbindung zu GitHub ist fehlgeschlagen. Versuche es erneut.",
+      "state_error": "Die Verbindung zu GitHub ist abgelaufen. Versuche es erneut."
     }
   },
   "registries": {

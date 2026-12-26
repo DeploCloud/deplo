@@ -54,6 +54,11 @@
       "createOne": "Criar um",
       "privateTitle": "Este servidor Git está na minha própria rede",
       "privateHint": "Permite um endereço privado como 10.0.0.5 ou um nome de host que leve a um. Desligado por padrão, para que um endereço digitado errado não alcance sua rede interna."
+    },
+    "callback": {
+      "connected": "GitHub App conectado",
+      "error": "Falha ao conectar com o GitHub. Tente de novo.",
+      "state_error": "A conexão com o GitHub expirou. Tente de novo."
     }
   },
   "registries": {
