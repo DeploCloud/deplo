@@ -4,37 +4,40 @@ import * as React from "react";
 import { Puzzle } from "lucide-react";
 
 import type { ExtensionPages } from "@/lib/data/extension-pages";
-import type { NavItem, NavSection } from "./nav-config/nav-item";
+import {
+  backSection,
+  type NavItem,
+  type NavSection,
+} from "./nav-config/nav-item";
+import { SETTINGS_NAV } from "./nav-config/settings-nav";
 
 const Pages = React.createContext<ExtensionPages[]>([]);
 const InstancePages = React.createContext<ExtensionPages[]>([]);
-const BackHref = React.createContext<string | null>("/");
+const TeamHref = React.createContext<string | null>("");
 
 /** The extension pages this person may open, for the sidebar and the phone menu. */
 export function ExtensionPagesProvider({
-  pages,
+  pages = [],
   instancePages = [],
-  backHref = "/",
+  teamHref = "",
   children,
 }: {
-  // The menu of the extensions: the active team's pages, or the instance area's while in it.
-  pages: ExtensionPages[];
-  // The instance area's, each an entry above the team's own menu.
+  // The active team's.
+  pages?: ExtensionPages[];
+  // Those of the instance area: they live in Settings.
   instancePages?: ExtensionPages[];
-  // Where that menu's way back leads; null for a person in no team.
-  backHref?: string | null;
+  // What goes before a team's own address: nothing inside one, null for a person in no team.
+  teamHref?: string | null;
   children: React.ReactNode;
 }) {
   return (
     <Pages value={pages}>
       <InstancePages value={instancePages}>
-        <BackHref value={backHref}>{children}</BackHref>
+        <TeamHref value={teamHref}>{children}</TeamHref>
       </InstancePages>
     </Pages>
   );
 }
-
-export const useExtensionsBackHref = () => React.useContext(BackHref);
 
 // Drawn in the text colour like every other icon, whatever colour the package's file has.
 export function ExtensionIcon({
@@ -71,41 +74,86 @@ export const EXTENSIONS_ITEM: NavItem = {
   submenu: true,
 };
 
-/** One nav item per extension page, built once per list. */
+const pageItems = (extensions: ExtensionPages[], outsideTeam = false) =>
+  extensions.flatMap((e) =>
+    e.pages.map((p): NavItem => ({
+      label: "extensions",
+      text: p.title,
+      href: p.href,
+      icon: iconFor(p.iconUrl),
+      tooltip: "extensions",
+      exact: true,
+      outsideTeam,
+    })),
+  );
+
+/** One nav item per extension page of the team, built once per list. */
 export function useExtensionNav(): NavItem[] {
   const pages = React.useContext(Pages);
-  return React.useMemo(
-    () =>
-      pages.flatMap((e) =>
-        e.pages.map((p): NavItem => ({
-          label: "extensions",
-          text: p.title,
-          href: p.href,
-          icon: iconFor(p.iconUrl),
-          tooltip: "extensions",
-          exact: true,
-        })),
-      ),
-    [pages],
-  );
+  return React.useMemo(() => pageItems(pages), [pages]);
 }
 
-/** One nav item per extension with pages in the instance area, landing on its first. */
-export function useInstanceNav(): NavItem[] {
+const TEAMS = "/settings/teams";
+
+/**
+ * The instance area: its menu, and the Settings that lead to it. The profile's extension takes the Teams
+ * page of a hosting Deplo in with its own pages: they are the same work.
+ */
+export function useInstanceArea(pathname: string): {
+  open: boolean;
+  menu: NavSection[];
+  settings: NavSection[];
+} {
   const extensions = React.useContext(InstancePages);
-  return React.useMemo(
-    () =>
-      extensions.map((e): NavItem => ({
-        label: "extensions",
-        text: e.name,
-        href: e.pages[0].href,
-        icon: iconFor(e.iconUrl),
-        tooltip: "extensions",
-        submenu: true,
-        outsideTeam: true,
-      })),
-    [extensions],
-  );
+  const teamHref = React.useContext(TeamHref);
+  const takesTeams = extensions.some((e) => e.profile);
+  const built = React.useMemo(() => {
+    // Outside every team an address takes its team here, not from the link.
+    const inTeam = (section: NavSection): NavSection => ({
+      ...section,
+      items: section.items.map((item) =>
+        teamHref
+          ? { ...item, href: teamHref + item.href, outsideTeam: true }
+          : item,
+      ),
+    });
+    const teams = SETTINGS_NAV.flatMap((s) => s.items).filter(
+      (i) => takesTeams && i.href === TEAMS,
+    );
+    const pages = pageItems(extensions, true);
+    return {
+      menu:
+        teamHref === null
+          ? [{ items: pages }]
+          : [
+              inTeam(backSection("backToSettings", "/settings", "toSettings")),
+              { items: [...pages, ...inTeam({ items: teams }).items] },
+            ],
+      settings: SETTINGS_NAV.map((section) =>
+        section.title === "system"
+          ? {
+              ...section,
+              items: [
+                ...extensions.map((e): NavItem => ({
+                  label: "extensions",
+                  text: e.name,
+                  href: e.pages[0].href,
+                  icon: iconFor(e.iconUrl),
+                  tooltip: "extensions",
+                  submenu: true,
+                  outsideTeam: true,
+                })),
+                ...section.items.filter((i) => !teams.includes(i)),
+              ],
+            }
+          : section,
+      ),
+    };
+  }, [extensions, teamHref, takesTeams]);
+  return {
+    ...built,
+    open: teamHref !== "" || (takesTeams && pathname === TEAMS),
+  };
 }
 
 export const extensionSection = (items: NavItem[]): NavSection[] =>

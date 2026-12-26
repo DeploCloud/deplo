@@ -22,9 +22,8 @@ import { withTeam } from "@/lib/team-path";
 import { NAV } from "./nav-config/main-nav";
 import { MOBILE_TABS } from "./nav-config/mobile-tabs";
 import { canSee } from "./nav-config/nav-item";
-import { SETTINGS_NAV } from "./nav-config/settings-nav";
 import { useNavSections } from "./use-nav-sections";
-import { useExtensionNav, useInstanceNav } from "./extension-pages";
+import { useExtensionNav, useInstanceArea } from "./extension-pages";
 import {
   Card,
   Label,
@@ -75,7 +74,7 @@ function Panel({
   const caps = new Set(capabilities);
   const here = useNavSections(capabilities, isAdmin);
   const extensionPages = useExtensionNav();
-  const instancePages = useInstanceNav();
+  const instance = useInstanceArea(pathname);
   const canCreateTeam = useCanCreateTeam();
   const inService = here.menu === "service" || here.menu === "service-settings";
 
@@ -100,9 +99,8 @@ function Panel({
   const workspace = NAV.flatMap((s) => s.items).filter(
     (i) => !IN_PILL.has(i.href) && canSee(i, caps, isAdmin),
   );
-  const settings = SETTINGS_NAV.filter(
-    (s) => !s.backLink && s.title !== "account",
-  )
+  const settings = instance.settings
+    .filter((s) => !s.backLink && s.title !== "account")
     .map((s) => ({
       key: s.title,
       title:
@@ -121,14 +119,6 @@ function Panel({
       <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-tight">
         {nav("label.more")}
       </h1>
-
-      {instancePages.length > 0 && (
-        <Card className="mt-4">
-          {instancePages.map((i) => (
-            <NavRow key={i.href} item={i} onClick={onClose} />
-          ))}
-        </Card>
-      )}
 
       <Card className="mt-4">
         <Row href="/settings/account" onClick={onClose}>

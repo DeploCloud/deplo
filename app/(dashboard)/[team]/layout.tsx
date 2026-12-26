@@ -103,7 +103,10 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
         capabilities={[
           ...capabilities,
           ...(configures ? [EXTENSION_SETTINGS_NAV] : []),
-          ...(hosting ? [HOSTING_NAV] : []),
+          // The profile's extension has a log search of its own.
+          ...(hosting && !instancePages.some((e) => e.profile)
+            ? [HOSTING_NAV]
+            : []),
         ]}
         isAdmin={isAdmin}
         hasPasskey={hasPasskey}

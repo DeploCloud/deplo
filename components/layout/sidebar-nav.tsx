@@ -35,6 +35,7 @@ const DEPTH: Record<Menu, number> = {
   service: 1,
   "service-settings": 2,
   extensions: 1,
+  instance: 2,
 };
 
 // Outside the component: the instance area has a layout of its own, so its sidebar mounts anew.

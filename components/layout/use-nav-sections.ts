@@ -9,12 +9,10 @@ import { appNav, appSettingsNav } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
 import { NAV } from "./nav-config/main-nav";
 import { backSection, canSee, type NavSection } from "./nav-config/nav-item";
-import { SETTINGS_NAV } from "./nav-config/settings-nav";
 import {
   extensionSection,
   useExtensionNav,
-  useExtensionsBackHref,
-  useInstanceNav,
+  useInstanceArea,
 } from "./extension-pages";
 
 // The menu for where you are (main, an App, a database, settings), filtered to what you may open.
@@ -31,11 +29,11 @@ export function useNavSections(
   const dbNav = useDbNav();
   const consoleAcknowledged = useConsoleAck() === true;
   const extensionPages = useExtensionNav();
-  const instancePages = useInstanceNav();
-  const extensionsBack = useExtensionsBackHref();
+  const instance = useInstanceArea(pathname);
 
-  const { appSlug, dbId, inAppSettings, inDbSettings, inSettings, menu } =
+  const { appSlug, dbId, inAppSettings, inDbSettings, inSettings, ...here } =
     sidebarMenuFor(pathname);
+  const menu = instance.open ? ("instance" as const) : here.menu;
 
   const appCaps =
     appSlug && service?.slug === appSlug ? new Set(service.capabilities) : caps;
@@ -70,21 +68,17 @@ export function useNavSections(
       logo: matches ? service!.logo : undefined,
       consoleEnabled: matches ? service!.consoleEnabled : false,
     });
+  } else if (menu === "instance") {
+    sections = instance.menu;
   } else if (inSettings) {
-    sections = SETTINGS_NAV;
+    sections = instance.settings;
   } else if (menu === "extensions") {
     sections = [
-      ...(extensionsBack
-        ? [backSection("backToOverview", extensionsBack, "toOverview", true)]
-        : []),
+      backSection("backToOverview", "/", "toOverview", true),
       { items: extensionPages },
     ];
   } else {
-    sections = [
-      { items: instancePages },
-      ...NAV,
-      ...extensionSection(extensionPages),
-    ];
+    sections = [...NAV, ...extensionSection(extensionPages)];
   }
 
   const rendered = sections

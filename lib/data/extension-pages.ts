@@ -60,6 +60,8 @@ export interface ExtensionPages {
   name: string;
   iconUrl: string | null;
   pages: ExtensionPageLink[];
+  // The extension of the profile this Deplo runs with.
+  profile?: boolean;
 }
 
 export interface ExtensionPageView extends ExtensionPages {
@@ -213,14 +215,15 @@ export async function listExtensionPages(
   );
 }
 
-/** The pages of the instance area this person may open, in `lang`: the entries above the team's own. */
+/** The pages of the instance area this person may open, in `lang`: each an entry of Settings. */
 export async function listInstancePages(
   lang: string,
 ): Promise<ExtensionPages[]> {
   return Promise.all(
-    (await instanceInstallations()).map(async (row) =>
-      pagesOf(row, await extensionMessages(row.id, lang), "instance"),
-    ),
+    (await instanceInstallations()).map(async (row) => ({
+      ...pagesOf(row, await extensionMessages(row.id, lang), "instance"),
+      profile: (await isHostingProfile()) && !!(await profileInstallation(row)),
+    })),
   );
 }
 

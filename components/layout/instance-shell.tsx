@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { BrandMark } from "@/components/brand/brand-logo";
@@ -18,12 +18,19 @@ import Link from "@/components/ui/link";
 import type { ExtensionPages } from "@/lib/data/extension-pages";
 import { usePathname } from "@/lib/nav";
 import type { PublicUser } from "@/lib/types/identity";
-import { ExtensionIcon, ExtensionPagesProvider } from "./extension-pages";
+import {
+  ExtensionIcon,
+  ExtensionPagesProvider,
+  useInstanceArea,
+} from "./extension-pages";
+import { canSee } from "./nav-config/nav-item";
 import { NavProgress } from "./nav-progress";
 import { NavigationHistoryTracker } from "./navigation-history";
 import { Sidebar } from "./sidebar";
 import { SidebarProvider } from "./sidebar-state";
 import { UserMenu } from "./user-menu";
+
+const NO_CAPABILITIES: ReadonlySet<string> = new Set();
 
 /** The frame around the instance area's pages. AppShell needs a team, and the provider's staff may have none. */
 export function InstanceShell({
@@ -31,6 +38,7 @@ export function InstanceShell({
   pages,
   teamHref,
   canCreateTeam,
+  isAdmin,
   banner,
   children,
 }: {
@@ -39,24 +47,26 @@ export function InstanceShell({
   // The last team they were in, or null for a person in none.
   teamHref: string | null;
   canCreateTeam: boolean;
+  isAdmin: boolean;
   banner?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <ExtensionPagesProvider pages={pages} backHref={teamHref}>
+    <ExtensionPagesProvider instancePages={pages} teamHref={teamHref}>
       <SidebarProvider>
         <React.Suspense fallback={null}>
           <NavProgress />
         </React.Suspense>
         <NavigationHistoryTracker />
         <div className="flex h-dvh w-full overflow-hidden">
-          <Sidebar search={false} />
+          <Sidebar search={false} isAdmin={isAdmin} />
           <div className="flex min-w-0 flex-1 flex-col">
             <InstanceTopbar
               user={user}
               pages={pages}
               teamHref={teamHref}
               canCreateTeam={canCreateTeam}
+              isAdmin={isAdmin}
             />
             {banner}
             <main className="flex min-h-0 flex-1 flex-col overflow-hidden max-md:pb-[env(safe-area-inset-bottom)]">
@@ -74,15 +84,18 @@ function InstanceTopbar({
   pages,
   teamHref,
   canCreateTeam,
+  isAdmin,
 }: {
   user: PublicUser;
   pages: ExtensionPages[];
   teamHref: string | null;
   canCreateTeam: boolean;
+  isAdmin: boolean;
 }) {
   const t = useTranslations("shell");
   const pathname = usePathname();
   const [createOpen, setCreateOpen] = React.useState(false);
+  const { menu } = useInstanceArea(pathname);
   const extension =
     pages.find((e) => e.pages.some((p) => p.href === pathname)) ?? pages[0];
   const page = extension.pages.find((p) => p.href === pathname);
@@ -118,42 +131,52 @@ function InstanceTopbar({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64">
-          {pages.map((e, i) => (
-            <React.Fragment key={e.installationId}>
+          {menu.map((section, i) => (
+            <React.Fragment key={i}>
               {i > 0 && <DropdownMenuSeparator />}
-              {e.pages.map((p) => (
-                <DropdownMenuItem
-                  key={p.href}
-                  asChild
-                  className={p === page ? "bg-secondary" : undefined}
-                >
-                  <Link
-                    href={p.href}
-                    aria-current={p === page ? "page" : undefined}
-                    className="cursor-pointer"
+              {section.items
+                .filter((item) => canSee(item, NO_CAPABILITIES, isAdmin))
+                .map((item) => (
+                  <DropdownMenuItem
+                    key={item.href}
+                    asChild
+                    className={
+                      item.href === pathname ? "bg-secondary" : undefined
+                    }
                   >
-                    <ExtensionIcon url={p.iconUrl} className="size-4" />
-                    <span className="truncate">{p.title}</span>
-                  </Link>
-                </DropdownMenuItem>
-              ))}
+                    <Link
+                      href={item.href}
+                      outsideTeam
+                      aria-current={item.href === pathname ? "page" : undefined}
+                      className="cursor-pointer"
+                    >
+                      <item.icon className="size-4" />
+                      <span className="truncate">
+                        {item.text ?? t(`nav.label.${item.label}`)}
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
             </React.Fragment>
           ))}
-          {teamHref && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href={teamHref} className="cursor-pointer">
-                  <ArrowLeft className="size-4" />
-                  {t("nav.label.backToOverview")}
-                </Link>
-              </DropdownMenuItem>
-            </>
-          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
       <span className="hidden min-w-0 items-center gap-2 text-sm font-medium md:flex">
+        {teamHref && (
+          <>
+            <Link
+              href={`${teamHref}/settings`}
+              outsideTeam
+              className="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t("nav.label.settings")}
+            </Link>
+            <span className="text-muted-foreground/40" aria-hidden>
+              /
+            </span>
+          </>
+        )}
         <ExtensionIcon
           url={extension.iconUrl}
           className="size-4 shrink-0 text-muted-foreground"

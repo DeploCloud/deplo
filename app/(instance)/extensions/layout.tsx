@@ -11,7 +11,11 @@ import {
   listInstancePages,
 } from "@/lib/data/extension-pages";
 import { mayCreateTeams } from "@/lib/data/teams";
-import { getActiveTeamId, teamsForUser } from "@/lib/membership";
+import {
+  getActiveTeamId,
+  isInstanceAdmin,
+  teamsForUser,
+} from "@/lib/membership";
 import { userHasPasskey } from "@/lib/passkey-policy";
 
 // Pages of extensions that live in no team: the person here may have none.
@@ -27,10 +31,11 @@ export default async function InstanceLayout(
     );
   const pages = await listInstancePages(await getLocale());
   if (pages.length === 0) notFound();
-  const [teams, active, canCreateTeam] = await Promise.all([
+  const [teams, active, canCreateTeam, isAdmin] = await Promise.all([
     teamsForUser(user.id),
     getActiveTeamId(),
     mayCreateTeams(),
+    isInstanceAdmin(),
   ]);
   const team = teams.find((t) => t.id === active) ?? teams[0];
   return (
@@ -39,6 +44,7 @@ export default async function InstanceLayout(
       pages={pages}
       teamHref={team ? `/${team.slug}` : null}
       canCreateTeam={canCreateTeam}
+      isAdmin={isAdmin}
       banner={<MoveBanner />}
     >
       {props.children}
