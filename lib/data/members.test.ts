@@ -37,6 +37,7 @@ import {
   getRegistrationLinkInfo,
 } from "./members/registration-redeem";
 import { removeMember } from "./members/removal";
+import { createRole, updateRole } from "./roles/role-editing";
 import { listMembers } from "./members/roster";
 import { searchUsers } from "./members/user-search";
 
@@ -768,4 +769,56 @@ test("searchUsers stops at fifty", async () => {
   });
   const found = await asOwner(() => searchUsers("u_"));
   assert.equal(found.length, 50);
+});
+
+test("a suspended person does not count as the team's administrator", async () => {
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner", suspended: true },
+      {
+        id: "user_hr",
+        teamId: TEAM_A,
+        role: "member",
+        capabilities: ["view", "manage_members", "manage_roles"],
+      },
+      {
+        id: "user_lead",
+        teamId: TEAM_A,
+        role: "member",
+        capabilities: ["view", "manage_members", "manage_roles", "manage_team"],
+      },
+      { id: "user_seen", teamId: TEAM_A, role: "viewer" },
+    ],
+  });
+  await asUser("user_hr", async () => {
+    await assert.rejects(() => removeMember("user_lead"), /manage the team/);
+    await removeMember("user_seen");
+  });
+
+  const role = await asUser("user_lead", async () => {
+    const role = await createRole({
+      name: "Leads",
+      capabilities: ["view", "manage_members", "manage_roles", "manage_team"],
+    });
+    await db
+      .update(membershipsTable)
+      .set({ roleId: role.id })
+      .where(eq(membershipsTable.userId, "user_lead"));
+    await assert.rejects(
+      () =>
+        updateRole({
+          id: role.id,
+          name: "Leads",
+          capabilities: ["view", "manage_members", "manage_roles"],
+        }),
+      /manage the team/,
+    );
+    return role;
+  });
+  // Nobody active runs the team any more: the rest of it can still be edited.
+  await db
+    .update(usersTable)
+    .set({ suspended: true })
+    .where(eq(usersTable.id, "user_lead"));
+  await asUser("user_hr", () => updateRole({ id: role.id, name: "Heads" }));
 });

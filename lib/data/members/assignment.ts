@@ -16,7 +16,10 @@ import {
 } from "../../membership-shared";
 import { ensureTeamRoles } from "../roles/builtin-roles";
 import { matchTeamRole, roleAssignment } from "../roles/role-assignment";
-import { CRITICAL_CAPABILITIES } from "../roles/member-capabilities";
+import {
+  CRITICAL_CAPABILITIES,
+  adminHolders,
+} from "../roles/member-capabilities";
 import {
   memberCapabilityRow,
   roleExtensionBeyond,
@@ -182,26 +185,17 @@ export async function assertAdminCoverage(
   targetUserId: string,
   nextCaps: Capability[] | null,
 ): Promise<void> {
+  const all = await adminHolders(tx, teamId);
   for (const cap of CRITICAL_CAPABILITIES) {
-    const holders = await tx
-      .select({ userId: membershipsTable.userId })
-      .from(membershipsTable)
-      .innerJoin(
-        membershipCapabilitiesTable,
-        eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
-      )
-      .where(
-        and(
-          eq(membershipsTable.teamId, teamId),
-          eq(membershipCapabilitiesTable.capability, cap),
-        ),
-      )
-      .for("update");
-    const targetStillHolds = nextCaps !== null && nextCaps.includes(cap);
-    const others = holders.filter((h) => h.userId !== targetUserId);
-    if (others.length === 0 && !targetStillHolds) {
+    if (nextCaps?.includes(cap)) continue;
+    const holders = all.filter((h) => h.capability === cap);
+    const active = holders.filter((h) => !h.suspended);
+    // Someone suspended administers nothing, so the last person who can sign in stays an administrator.
+    const counted = active.some((h) => h.userId === targetUserId)
+      ? active
+      : holders;
+    if (!counted.some((h) => h.userId !== targetUserId))
       throw userError("members.keepAdmin", { cap });
-    }
   }
 }
 

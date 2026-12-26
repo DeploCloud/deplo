@@ -182,7 +182,7 @@ export async function resetRole(id: string): Promise<void> {
     name = defaults.name;
     const capabilities = withinActor(capabilitiesForRole(key), membership);
     await assertNameFree(tx, teamId, defaults.name, role.id);
-    await lockTeamMemberships(tx, teamId);
+    const administered = await lockTeamMemberships(tx, teamId);
     await tx
       .update(teamRolesTable)
       .set({
@@ -209,7 +209,7 @@ export async function resetRole(id: string): Promise<void> {
     );
     if (role.scoped) await assertLiftWithinActor(tx, role.id, membership);
     await syncMembersOfRole(tx, teamId, role.id, capabilities, false);
-    await assertTeamAdminCoverage(tx, teamId);
+    await assertTeamAdminCoverage(tx, teamId, administered);
   });
   await recordActivity(
     "member",

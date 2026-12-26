@@ -7,6 +7,7 @@ import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
 } from "../../db/schema/control-plane/access-control";
+import { users as usersTable } from "../../db/schema/control-plane/identity";
 import {
   PROJECT_SCOPED_CAPABILITIES,
   boundedBy,
@@ -62,40 +63,64 @@ export async function capabilitiesByMembership(
   return byId;
 }
 
+export async function adminHolders(
+  tx: DbTx,
+  teamId: string,
+): Promise<{ userId: string; capability: string; suspended: boolean }[]> {
+  return tx
+    .select({
+      userId: membershipsTable.userId,
+      capability: membershipCapabilitiesTable.capability,
+      suspended: usersTable.suspended,
+    })
+    .from(membershipsTable)
+    .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
+    .innerJoin(
+      membershipCapabilitiesTable,
+      eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
+    )
+    .where(
+      and(
+        eq(membershipsTable.teamId, teamId),
+        inArray(membershipCapabilitiesTable.capability, CRITICAL_CAPABILITIES),
+      ),
+    )
+    .for("update", { of: [membershipsTable, membershipCapabilitiesTable] });
+}
+
 // Two concurrent role edits serialize here instead of both leaving the team with zero admins.
+// Answers the administration someone who can sign in holds now, for assertTeamAdminCoverage.
 export async function lockTeamMemberships(
   tx: DbTx,
   teamId: string,
-): Promise<void> {
+): Promise<Set<string>> {
   await tx
     .select({ id: membershipsTable.id })
     .from(membershipsTable)
     .where(eq(membershipsTable.teamId, teamId))
     .for("update");
+  return new Set(
+    (await adminHolders(tx, teamId))
+      .filter((h) => !h.suspended)
+      .map((h) => h.capability),
+  );
 }
 
 // Runs inside the transaction so it sees the write, and throws to roll it back.
 export async function assertTeamAdminCoverage(
   tx: DbTx,
   teamId: string,
+  // A team whose administration was already only a suspended person's can still be edited.
+  before: ReadonlySet<string>,
 ): Promise<void> {
-  for (const cap of CRITICAL_CAPABILITIES) {
-    const holders = await tx
-      .select({ userId: membershipsTable.userId })
-      .from(membershipsTable)
-      .innerJoin(
-        membershipCapabilitiesTable,
-        eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
+  const holders = await adminHolders(tx, teamId);
+  for (const cap of CRITICAL_CAPABILITIES)
+    if (
+      !holders.some(
+        (h) => h.capability === cap && (!h.suspended || !before.has(cap)),
       )
-      .where(
-        and(
-          eq(membershipsTable.teamId, teamId),
-          eq(membershipCapabilitiesTable.capability, cap),
-        ),
-      )
-      .limit(1);
-    if (holders.length === 0) throw userError("members.keepAdmin", { cap });
-  }
+    )
+      throw userError("members.keepAdmin", { cap });
 }
 
 // A role edit re-writes membership_capabilities in the same transaction, so every check reads effective capabilities, never a role.

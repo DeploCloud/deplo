@@ -142,7 +142,7 @@ export async function updateRole(input: {
     if (role.builtinKey === "owner")
       throw userError("members.roles.ownerLocked");
     await assertNameFree(tx, teamId, name, role.id);
-    await lockTeamMemberships(tx, teamId);
+    const administered = await lockTeamMemberships(tx, teamId);
     const scoped = scope === undefined ? role.scoped : scope !== null;
     await tx
       .update(teamRolesTable)
@@ -185,7 +185,7 @@ export async function updateRole(input: {
       await assertLiftWithinActor(tx, role.id, membership);
     await syncMembersOfRole(tx, teamId, role.id, authored, scoped);
     // After the sync: scoping a role clamps its team-wide capabilities away, so a reach change can lose the last administrator.
-    await assertTeamAdminCoverage(tx, teamId);
+    await assertTeamAdminCoverage(tx, teamId, administered);
   });
   await recordActivity(
     "member",
