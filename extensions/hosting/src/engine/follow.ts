@@ -81,16 +81,16 @@ export async function follow(
   });
 }
 
-const LOST_EACH_MINUTE = 3;
+const LOST_EACH_MINUTE = 2;
 
 /**
  * Staff can take an address away, or give it to somebody else, in Deplo's own pages. One server a minute: its
- * rows against what Deplo says.
+ * rows against what Deplo says. How many it had to look into.
  */
 export async function lookAtAddresses(
   servers: string[],
   budget: Budget,
-): Promise<void> {
+): Promise<number> {
   const minute = Math.floor(Date.now() / 60_000);
   const server_id = servers[minute % servers.length];
   // The rows first: what is given after this is in the pool, and not among them.
@@ -98,7 +98,7 @@ export async function lookAtAddresses(
     server_id,
     assignment_id: { ne: null },
   });
-  if (!rows.length) return;
+  if (!rows.length) return 0;
   const pool = await act("ip.pool.read", { serverId: server_id });
   const holderOf = (r: ServiceIpRow) =>
     pool.find((p) => p.address === r.address)?.holder;
@@ -107,7 +107,7 @@ export async function lookAtAddresses(
   );
   let left = LOST_EACH_MINUTE;
   for (const row of wrong) {
-    if (!left || !budget.has(SLOW)) return;
+    if (!left || !budget.has(SLOW)) break;
     const { address, assignment_id } = row;
     const which = { id: row.service_id };
     const s = await one("services", which);
@@ -147,4 +147,5 @@ export async function lookAtAddresses(
     }
     await release("services", which, token, {});
   }
+  return LOST_EACH_MINUTE - left;
 }

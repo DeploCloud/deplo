@@ -169,11 +169,15 @@ export async function runReconcile(budget: Budget): Promise<void> {
   const { value: servers } = await attempt("servers.capacity", {});
   const ids = servers?.map((x) => x.serverId);
   let left = CALLS - 1 - changes * HEAVY;
-  if (ids?.length)
-    await lookAtAddresses(ids, budget).catch((e: unknown) => {
+  if (ids?.length) {
+    const looked = await lookAtAddresses(ids, budget).catch((e: unknown) => {
       logFault("addresses", e);
       if (!(e instanceof Refused)) throw e;
+      return 1;
     });
+    // Its rows and the server's pool, then what was wrong.
+    left -= 2 + looked * HEAVY;
+  }
   for (const s of rows) {
     if (left < HEAVY || !budget.has(2_000)) return;
     left -= LOOK;
