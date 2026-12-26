@@ -169,7 +169,11 @@ test("a refusal of Deplo ends the creation, and says what Deplo said", async () 
     await gone(lab, action);
     const s = await lab.service();
     assert.equal(s.error_code, code, action);
-    assert.match(s.error_message!, /Deplo's own words\./, action);
+    assert.match(
+      s.error_message!,
+      /^(?!Deplo refused).*Deplo's own words\./,
+      action,
+    );
     assert.equal(
       s.error_owner,
       action === "domains.write" ? "billing" : "provider",

@@ -143,7 +143,7 @@ async function wait(run: Run): Promise<Next> {
   const failed = problem(
     "unavailable",
     "provider",
-    "The app did not start on the new server, so it stays on the old one. Look at its last deployment in Deplo.",
+    "The app did not start on the new server, so it stays on the old one. Look at its last deployment.",
   );
   // Deplo itself put it back.
   if (seen.serverId !== run.data.to) return goBack(run, failed, "undo");

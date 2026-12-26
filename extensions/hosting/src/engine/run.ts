@@ -343,7 +343,7 @@ export async function elsewhere(s: ServiceRow): Promise<Refusal | null> {
 export const TEAM_STOPPED = problem(
   "unavailable",
   "provider",
-  "Deplo has the customer's whole team suspended. Reactivate the team there, then try again.",
+  "Staff have the customer's whole team suspended. Reactivate the team, then try again.",
 );
 
 export const logFault = (where: string, e: unknown) =>

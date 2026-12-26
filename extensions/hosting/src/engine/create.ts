@@ -351,7 +351,7 @@ const NOT_STARTED = (why: string) =>
   problem(
     "unavailable",
     "provider",
-    `The app did not start${why}. Look at its last deployment in Deplo, then try again.`,
+    `The app did not start${why}. Look at its last deployment, then try again.`,
   );
 
 async function wait(run: Run): Promise<Next> {
