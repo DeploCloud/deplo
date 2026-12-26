@@ -170,7 +170,7 @@ function Match({
         ))}
       </div>
       {match.rows.length > 0 ? (
-        <Rows kind={kind} rows={match.rows} unknown={unknown} />
+        <Rows kind={kind} rows={match.rows} />
       ) : (
         readWhole && (
           <p className="text-sm text-muted-foreground">{t("noRows")}</p>
@@ -180,21 +180,10 @@ function Match({
   );
 }
 
-function Rows({
-  kind,
-  rows,
-  unknown,
-}: {
-  kind: LogKind;
-  rows: NetworkLogRow[];
-  /** No App is named for them, so each row shows what the log had instead. */
-  unknown: boolean;
-}) {
+function Rows({ kind, rows }: { kind: LogKind; rows: NetworkLogRow[] }) {
   const t = useTranslations("settings.networkLogs.col");
   const f = useFormats();
-  const details = unknown
-    ? [...DETAILS[kind], UNRECOGNISED[kind]]
-    : DETAILS[kind];
+  const details = DETAILS[kind];
   return (
     <>
       <ul className="divide-y divide-border rounded-xl border border-border sm:hidden">
@@ -267,7 +256,7 @@ type Detail = { head: Head; value: (r: NetworkLogRow) => string };
 
 const join = (ip = "", port = 0) => (port ? formatHostPort(ip, port) : ip);
 
-// One list for the table and the phone cards, so both show the same fields.
+// One list for the table and the phone cards; the last field is what names the App.
 const DETAILS: Record<LogKind, Detail[]> = {
   connections: [
     { head: "from", value: (r) => join(r.sourceIp, r.sourcePort) },
@@ -277,6 +266,10 @@ const DETAILS: Record<LogKind, Detail[]> = {
       value: (r) =>
         `${join(r.destinationIp, r.destinationPort)} ${r.protocol ?? ""}`,
     },
+    {
+      head: "container",
+      value: (r) => [r.container, r.network].filter(Boolean).join(" · "),
+    },
   ],
   visits: [
     { head: "visitor", value: (r) => r.visitorIp ?? "" },
@@ -285,13 +278,6 @@ const DETAILS: Record<LogKind, Detail[]> = {
       value: (r) => `${r.method ?? ""} ${r.host ?? ""}${r.path ?? ""}`,
     },
     { head: "status", value: (r) => String(r.status ?? "") },
+    { head: "route", value: (r) => r.router ?? "" },
   ],
-};
-
-const UNRECOGNISED: Record<LogKind, Detail> = {
-  connections: {
-    head: "container",
-    value: (r) => [r.container, r.network].filter(Boolean).join(" · "),
-  },
-  visits: { head: "route", value: (r) => r.router ?? "" },
 };

@@ -23,6 +23,7 @@ const EMPTY: NetworkLogResult = {
   truncated: false,
 };
 const IP = "203.0.113.7";
+const AT = "2026-12-20T10:00:00.000Z";
 const MATCH: NetworkLogMatch = {
   teamId: "team_1",
   teamName: "Acme",
@@ -37,7 +38,7 @@ const MATCH: NetworkLogMatch = {
   until: null,
   rows: [
     {
-      at: "2026-12-20T10:00:00.000Z",
+      at: AT,
       serverName: "eu-1",
       protocol: "tcp",
       sourceIp: "2001:db8::2",
@@ -163,7 +164,12 @@ test("a match names the team, its own address in Deplo, the App and since when",
     /198\.51\.100\.9:25 tcp/,
   ])
     assert.match(html, said);
-  assert.doesNotMatch(html, /deplo-web_default/);
+  assert.match(html, /web-1 · deplo-web_default/);
+  const visit = { at: AT, serverName: "eu-1", router: "deplo-web@docker" };
+  assert.match(
+    page({ matches: [{ ...MATCH, rows: [visit] }] }, "visits"),
+    /deplo-web@docker/,
+  );
   const until = "2026-12-20T09:55:00.000Z";
   assert.match(
     page({ matches: [{ ...MATCH, until }] }),
