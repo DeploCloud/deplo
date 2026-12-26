@@ -142,3 +142,17 @@ test("the staff log pages from the newest", async () => {
   assert.deepEqual(await page(0), [50, "act_50", true]);
   assert.deepEqual(await page(1), [1, "act_0", false]);
 });
+
+test("bringing a step back leaves what is being written", async (t) => {
+  const host = hosting();
+  for (const step of ["email", "brand"])
+    await host.call("overview.skip", { step, skipped: true });
+  const page = await openPage(t, host, "settings");
+  await page.set("maxWaitMinutes", "20");
+  await page.press("Bring back");
+  assert.equal(page.control("maxWaitMinutes").value, "20");
+  assert.deepEqual((await read(host)).skipped, ["email"]);
+  await page.press("Bring back");
+  assert.equal(page.control("maxWaitMinutes").value, "20");
+  assert.doesNotMatch(page.text(), /Skipped steps of/);
+});

@@ -113,28 +113,29 @@ export async function render(ctx: Ctx) {
     ];
   }
 
-  const skipped = (steps: string[]) =>
-    h(
+  function skipped(steps: string[]) {
+    let left = steps.length;
+    const card = h(
       "section",
       { className: "card" },
       h("h2", null, t("ui.settings.skipped")),
-      ...steps.map((step) =>
-        h(
+      ...steps.map((step) => {
+        const row = h(
           "div",
           { className: "row between" },
           t(`ui.overview.step.${step}.title`),
           button(t("ui.overview.unskip"), async () => {
-            if (
-              await call("overview.skip", {
-                step: step as never,
-                skipped: false,
-              })
-            )
-              await load();
+            const input = { step: step as never, skipped: false };
+            if (!(await call("overview.skip", input))) return;
+            // The numbers above may be half written: only this goes.
+            (--left ? row : card).remove();
           }),
-        ),
-      ),
+        );
+        return row;
+      }),
     );
+    return card;
+  }
 
   const known = (key: string, otherwise: string) => sayOr(t, key, otherwise);
   function said({ action, target, detail }: StaffActionRow) {
