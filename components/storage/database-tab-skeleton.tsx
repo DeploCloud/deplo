@@ -1,7 +1,7 @@
 "use client";
 
 import { useFlatPathname } from "@/lib/nav";
-import OverviewLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/loading";
+import OverviewLoading from "@/app/(dashboard)/[team]/storage/databases/[id]/(overview)/loading";
 import { tabSkeletons } from "@/components/shared/tab-skeletons";
 
 export const databaseTabs = tabSkeletons({
