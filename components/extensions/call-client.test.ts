@@ -88,5 +88,21 @@ test("the function's own error passes as it is", async () => {
 
 test("a token answer cut off on the way is no token", async () => {
   answering(() => new Response('{"token":"ect1'));
-  assert.equal(await fetchToken("ext_1"), null);
+  assert.deepEqual(await fetchToken("ext_1").catch(pageError), {
+    code: "UNAVAILABLE",
+    message: "UNAVAILABLE",
+  });
+});
+
+test("a refused token says why the click did nothing", async () => {
+  answering(() => Response.json({ error: "Team sospeso." }, { status: 403 }));
+  assert.deepEqual(
+    await callFunction(
+      "ext_1",
+      "a.b",
+      {},
+      async () => (await fetchToken("ext_1")).token,
+    ).catch(pageError),
+    { code: "FORBIDDEN", message: "Team sospeso." },
+  );
 });

@@ -42,6 +42,7 @@ import { ensureTeamRoles } from "./roles/builtin-roles";
 import { roleAssignment } from "./roles/role-assignment";
 import {
   effectiveExtensionGrantsNow,
+  extensionPermissionLabels,
   memberCapabilityRow,
   roleExtensionBeyond,
   roleExtensionPermissions,
@@ -330,7 +331,7 @@ async function writeAccess(
     });
     if (extBeyond.length > 0)
       throw userError("teams.access.beyondYours", {
-        permission: extBeyond[0],
+        permission: await extensionPermissionLabels(db, extBeyond),
       });
     if (assignment.rank === "owner" && actor.role !== "owner")
       throw userError("teams.access.ownerMakesOwner");

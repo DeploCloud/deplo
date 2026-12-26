@@ -11,18 +11,20 @@ export interface Token {
   expiresAt: number;
 }
 
-/** A fresh Extension Context Token for the team in the address, or for the instance area when it names none; null when Deplo gives none. */
-export async function fetchToken(
-  installationId: string,
-): Promise<Token | null> {
+/** A fresh Extension Context Token for the team in the address, or for the instance area when it names none; throws `{ code, message }` when Deplo gives none. */
+export async function fetchToken(installationId: string): Promise<Token> {
   const slug = teamSlugFromPath(location.pathname);
   const res = await fetch(
     `/api/extensions/${installationId}/token${slug ? "" : "?area=instance"}`,
     { method: "POST", headers: slug ? { [TEAM_HEADER]: slug } : {} },
   ).catch(() => null);
-  return res?.ok
-    ? ((await res.json().catch(() => null)) as Token | null)
-    : null;
+  const answer = (await res?.json().catch(() => null)) as
+    Token | { error?: string } | null | undefined;
+  if (res?.ok && answer) return answer as Token;
+  throw {
+    code: (res && REFUSED[res.status]) ?? "UNAVAILABLE",
+    message: (answer as { error?: string } | null | undefined)?.error,
+  };
 }
 
 // The route's own refusals, before any function runs: a page only reads the code.

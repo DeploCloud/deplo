@@ -97,7 +97,7 @@ test("5 failures pause the worker; the card says so, and Activity has each one",
   assert.deepEqual(await fn("counter"), {
     ok: false,
     failure: null,
-    message: "The extension is paused.",
+    message: "The extension is paused after repeated errors. Try again later.",
     code: "UNAVAILABLE",
   });
 

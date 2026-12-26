@@ -28,6 +28,7 @@ import { projects } from "../../db/schema/control-plane/projects";
 import { packDepx } from "../../extensions/depx-test-helpers";
 import { install } from "../../extensions/host/host-test-helpers";
 import { judgeClick, openRun } from "../../extensions/judge";
+import { runWithLocale } from "../../i18n/request-locale";
 import { UserError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
 import {
@@ -740,6 +741,74 @@ test("every way a member gets a role writes its function permissions on them", a
     .from(extensionInstallations);
   await asOwner(() => uninstallExtension(row.id));
   for (const u of [USER_1, MEMBER, VIEWER]) assert.deepEqual(await held(u), []);
+});
+
+test("a refused function permission is named by its label, in the reader's language", async () => {
+  const id = await install(
+    packDepx(
+      {
+        slug: "dbg",
+        name: "Dbg",
+        permissions: [],
+        user_permissions: DBG_PERMISSIONS.map((u) => ({ ...u })),
+        actions: { "dbg.inspect": INSPECT },
+      },
+      undefined,
+      {
+        "locales/en.json": "{}",
+        "locales/it.json": JSON.stringify({
+          [`permissions.${INSPECT}`]: "Ispeziona un'app",
+        }),
+      },
+    ),
+  );
+  const [member, viewer] = [
+    await builtinRole("member"),
+    await builtinRole("viewer"),
+  ];
+  await asOwner(() =>
+    updateRole({
+      id: member,
+      name: "Member",
+      capabilities: [
+        ...CAPABILITY_PRESETS.member,
+        "manage_members",
+        "manage_roles",
+      ],
+      extensionPermissions: [],
+    }),
+  );
+  const refusal = (fn: () => Promise<unknown>) =>
+    runWithLocale("it", () =>
+      runWithIdentity({ userId: DEV, teamId: TEAM_A }, fn),
+    ).then(
+      () => assert.fail("it should be refused"),
+      (e: UserError) => e,
+    );
+  const give = (permissions?: string[]) => () =>
+    setMemberAccess({
+      userId: MEMBER,
+      roleId: permissions ? member : viewer,
+      granular: false,
+      extensionPermissions: permissions,
+    });
+  const role = () =>
+    createRole({
+      name: "Ops",
+      capabilities: ["view"],
+      extensionPermissions: [INSPECT],
+    });
+  // The viewer role gives it.
+  for (const fn of [give([INSPECT]), give(), role]) {
+    const e = await refusal(fn);
+    assert.match(e.localized, /Ispeziona un'app/);
+    assert.match(e.message, /Inspect one app/);
+  }
+  // Gone with its files, it keeps the name its manifest gave.
+  await asOwner(() => uninstallExtension(id));
+  const gone = await refusal(role);
+  assert.equal(gone.key, "members.roles.extensionGone");
+  assert.match(gone.localized, /Inspect one app/);
 });
 
 test("a Custom member holds their own function permissions, bounded by the actor and their reach", async () => {

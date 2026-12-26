@@ -10,6 +10,7 @@ import { and, eq, gt, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { PRODUCT } from "../branding/current";
 import { recordActivity } from "../data/activity";
 import { experimentalFeaturesOn } from "../data/experimental-features/settings";
+import { isSuspended } from "../data/team-lifecycle/bounds";
 import { getDb, type DbTx } from "../db/client";
 import {
   extensionDecisions,
@@ -18,7 +19,9 @@ import {
 } from "../db/schema/control-plane/extensions";
 import { publishTeamChanged } from "../graphql/pubsub";
 import { activityText } from "../i18n/activity-text";
+import { userError, type UserError } from "../i18n/user-error";
 import { nowIso } from "../ids";
+import { teamsForUser } from "../membership";
 import { dispatchInstanceAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
 import { rateLimit } from "../security";
@@ -39,6 +42,19 @@ const skipped = (
   code: "UNAVAILABLE" | "NOT_FOUND" | "FORBIDDEN" = "UNAVAILABLE",
 ): Outcome => ({ ok: false, failure: null, message, code });
 
+/** What a person reads when their click is refused before it runs; the log keeps which check said no. */
+export async function clickRefusal(
+  userId: string,
+  teamId: string | null,
+): Promise<UserError> {
+  if (teamId) {
+    if (!(await teamsForUser(userId)).some((t) => t.id === teamId))
+      return userError("access.notMember");
+    if (await isSuspended(teamId)) return userError("teams.suspended.readOnly");
+  }
+  return userError("instance.extensions.noPermission");
+}
+
 /** Runs one export of an installation's worker: one run in the log, a fresh VM, and its outcome on the breaker. */
 export async function runWorker(
   installationId: string,
@@ -56,10 +72,11 @@ export async function runWorker(
     .where(eq(extensionInstallations.id, installationId));
   const manifest = row?.manifest as Manifest | undefined;
   if (!row || row.status !== "active" || !manifest?.worker)
-    return skipped("The extension has no worker to run.");
+    return skipped(userError("instance.extensions.off").localized);
   if (!(await experimentalFeaturesOn()))
-    return skipped("Experimental features are off.");
-  if (isPaused(row)) return skipped("The extension is paused.");
+    return skipped(userError("instance.extensions.off").localized);
+  if (isPaused(row))
+    return skipped(userError("instance.extensions.paused").localized);
   const click = opts.trigger === "ui";
   if (click && !Object.hasOwn(manifest.actions ?? {}, target.name))
     return skipped(
@@ -92,7 +109,10 @@ export async function runWorker(
       if (click) caller = await judgeClick(run, opts.input);
       else await judgeTrigger(run, target);
     } catch {
-      return skipped("FORBIDDEN", "FORBIDDEN");
+      const { localized: message } = run.userId
+        ? await clickRefusal(run.userId, run.teamId)
+        : { localized: "FORBIDDEN" };
+      return skipped(message, "FORBIDDEN");
     }
     const ctx: CallContext = { run, manifest, calls: 0, toasts };
     const onCall = (action: string, input: string) =>

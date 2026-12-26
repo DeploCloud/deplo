@@ -100,36 +100,35 @@ function SlotRow({
   const [running, setRunning] = React.useState<string | null>(null);
   const [confirming, setConfirming] = React.useState<SlotAction | null>(null);
 
+  const reason = (e: unknown) => {
+    const { code, message } = (e ?? {}) as { code?: string; message?: string };
+    return message && message !== code
+      ? message
+      : t("failed", { name: slot.name });
+  };
+
   async function run(fn: string): Promise<ActionResult> {
     try {
       await callFunction(
         slot.installationId,
         fn,
         { appId: app.id },
-        async () => (await fetchToken(slot.installationId))?.token ?? null,
+        async () => (await fetchToken(slot.installationId)).token,
       );
       return { ok: true };
     } catch (e) {
-      const { code, message } = (e ?? {}) as {
-        code?: string;
-        message?: string;
-      };
-      return {
-        ok: false,
-        error:
-          message && message !== code
-            ? message
-            : t("failed", { name: slot.name }),
-      };
+      return { ok: false, error: reason(e) };
     } finally {
       router.refresh();
     }
   }
 
   async function open(page: ExtensionPageLink) {
-    const token = await fetchToken(slot.installationId);
-    if (token) onOpen({ slot, page, token });
-    else toast.error(t("failed", { name: slot.name }));
+    try {
+      onOpen({ slot, page, token: await fetchToken(slot.installationId) });
+    } catch (e) {
+      toast.error(reason(e));
+    }
   }
 
   async function act(a: SlotAction) {

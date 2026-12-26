@@ -88,7 +88,10 @@
     "settingRequired": "Preencha {label}: a extensão precisa disso.",
     "settingUnknown": "Esta extensão não tem essa configuração.",
     "settingTooLong": "{label} pode ter no máximo {max} caracteres.",
-    "destinationsFull": "Uma extensão pode ter no máximo {max} endereços aprovados. Remova um primeiro."
+    "destinationsFull": "Uma extensão pode ter no máximo {max} endereços aprovados. Remova um primeiro.",
+    "noPermission": "Você não tem permissão para fazer isso.",
+    "paused": "A extensão está pausada após erros repetidos. Tente de novo mais tarde.",
+    "off": "A extensão está desativada ou não está mais instalada."
   },
   "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma.",
   "networkLogDays": "Guarde os logs de rede por um número inteiro de dias, no mínimo 1."

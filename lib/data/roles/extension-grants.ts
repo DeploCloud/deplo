@@ -33,7 +33,8 @@ import { assetUrl } from "../../extensions/files";
 import { extensionMessages, localizeManifest } from "../../extensions/locales";
 import { settingsPermission } from "../../extensions/settings-permission";
 import { messagesFor } from "../../i18n/catalog";
-import { asLocale, DEFAULT_LOCALE } from "../../i18n/locales";
+import { asLocale, DEFAULT_LOCALE, type Locale } from "../../i18n/locales";
+import { currentLocale } from "../../i18n/request-locale";
 import { experimentalFeaturesOn } from "../experimental-features/settings";
 import { type Db } from "./role-guards";
 
@@ -197,6 +198,35 @@ export async function instancePermissionGroups(
     .filter((g) => g.permissions.length > 0);
 }
 
+/** What a refusal calls `names`: the labels the editors show, else the name itself. */
+export async function extensionPermissionLabels(
+  db: Db,
+  names: readonly string[],
+): Promise<(locale: Locale) => string> {
+  // Removed ones first: an installed extension's label wins.
+  const rows = await db
+    .select({
+      id: extensionInstallations.id,
+      manifest: extensionInstallations.manifest,
+    })
+    .from(extensionInstallations)
+    .orderBy(sql`${extensionInstallations.status} = 'removed' desc`);
+  const read = async (lang: Locale) => {
+    const labels = new Map<string, string>();
+    for (const { id, manifest } of rows) {
+      const m = localizeManifest(
+        manifest as Partial<Manifest>,
+        await extensionMessages(id, lang),
+      );
+      for (const u of m.user_permissions ?? []) labels.set(u.name, u.label);
+    }
+    return names.map((n) => labels.get(n) ?? n).join(", ");
+  };
+  const lang = currentLocale();
+  const [english, own] = [await read(DEFAULT_LOCALE), await read(lang)];
+  return (locale) => (locale === lang ? own : english);
+}
+
 /** Replaces the instance-reach permissions given to a person; a name no installed extension offers so is refused. */
 export async function setUserInstanceGrants(
   tx: DbTx,
@@ -210,7 +240,7 @@ export async function setUserInstanceGrants(
   const unknown = wanted.filter((n) => !live.has(n));
   if (unknown.length)
     throw userError("members.roles.extensionGone", {
-      permissions: unknown.join(", "),
+      permissions: await extensionPermissionLabels(tx, unknown),
     });
   await tx
     .delete(extensionUserGrants)
@@ -291,20 +321,21 @@ async function assertGrantable(
   names: string[],
   before: readonly string[],
   actor: { userId: string; teamId: string } | null,
-  beyondError: (beyond: string[]) => Error,
+  beyondError: (labels: (locale: Locale) => string) => Error,
 ): Promise<Set<string>> {
   const live = new Set((await assignableReaches(db)).keys());
   const unknown = names.filter((n) => !live.has(n));
   if (unknown.length)
     throw userError("members.roles.extensionGone", {
-      permissions: unknown.join(", "),
+      permissions: await extensionPermissionLabels(db, unknown),
     });
   if (actor) {
     const held = new Set(
       await memberExtensionGrants(actor.userId, actor.teamId, db),
     );
     const beyond = names.filter((n) => !before.includes(n) && !held.has(n));
-    if (beyond.length) throw beyondError(beyond);
+    if (beyond.length)
+      throw beyondError(await extensionPermissionLabels(db, beyond));
   }
   return live;
 }
@@ -323,11 +354,8 @@ export async function writeRoleExtensionPermissions(
     names,
     current.get(roleId) ?? [],
     actor,
-    (beyond) =>
-      userError("members.roles.beyondYours", {
-        subject: "role",
-        permissions: beyond.join(", "),
-      }),
+    (permissions) =>
+      userError("members.roles.beyondYours", { subject: "role", permissions }),
   );
   if (live.size)
     await tx
@@ -366,8 +394,7 @@ export async function writeMemberExtensionPermissions(
     names,
     before.map((r) => r.name),
     actor,
-    (beyond) =>
-      userError("teams.access.beyondYours", { permission: beyond[0] }),
+    (permission) => userError("teams.access.beyondYours", { permission }),
   );
   await replaceMemberGrants(tx, [membershipId], () => names);
 }

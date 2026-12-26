@@ -88,7 +88,10 @@
     "settingRequired": "Remplissez {label} : l'extension en a besoin.",
     "settingUnknown": "Cette extension n'a pas ce paramètre.",
     "settingTooLong": "{label} peut contenir au maximum {max} caractères.",
-    "destinationsFull": "Une extension peut avoir au plus {max} adresses approuvées. Retirez-en une d'abord."
+    "destinationsFull": "Une extension peut avoir au plus {max} adresses approuvées. Retirez-en une d'abord.",
+    "noPermission": "Vous n'avez pas l'autorisation de faire cela.",
+    "paused": "L'extension est en pause après des erreurs répétées. Réessayez plus tard.",
+    "off": "L'extension est désactivée ou n'est plus installée."
   },
   "experimentalOff": "{label} est une fonctionnalité expérimentale, et les fonctionnalités expérimentales sont désactivées. Un administrateur de l'instance les active dans Paramètres → Plateforme.",
   "networkLogDays": "Gardez les logs réseau un nombre entier de jours, au moins 1."

@@ -99,7 +99,7 @@ export function ExtensionShell({
   });
 
   const renew = React.useCallback(async (): Promise<boolean> => {
-    const fresh = await fetchToken(installationId);
+    const fresh = await fetchToken(installationId).catch(() => null);
     if (fresh) token.current = fresh;
     return !!fresh;
   }, [installationId]);

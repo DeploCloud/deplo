@@ -88,7 +88,10 @@
     "settingRequired": "Fülle {label} aus: Die Erweiterung braucht es.",
     "settingUnknown": "Diese Erweiterung hat keine solche Einstellung.",
     "settingTooLong": "{label} darf höchstens {max} Zeichen lang sein.",
-    "destinationsFull": "Eine Erweiterung kann höchstens {max} freigegebene Adressen haben. Entferne zuerst eine."
+    "destinationsFull": "Eine Erweiterung kann höchstens {max} freigegebene Adressen haben. Entferne zuerst eine.",
+    "noPermission": "Du hast keine Berechtigung dafür.",
+    "paused": "Die Erweiterung ist nach wiederholten Fehlern pausiert. Versuche es später noch einmal.",
+    "off": "Die Erweiterung ist ausgeschaltet oder nicht mehr installiert."
   },
   "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",
   "networkLogDays": "Behalte Netzwerk-Logs eine ganze Zahl von Tagen, mindestens 1."

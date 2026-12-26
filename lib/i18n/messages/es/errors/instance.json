@@ -88,7 +88,10 @@
     "settingRequired": "Rellena {label}: la extensión lo necesita.",
     "settingUnknown": "Esta extensión no tiene esa configuración.",
     "settingTooLong": "{label} puede tener como máximo {max} caracteres.",
-    "destinationsFull": "Una extensión puede tener como máximo {max} direcciones aprobadas. Quita una primero."
+    "destinationsFull": "Una extensión puede tener como máximo {max} direcciones aprobadas. Quita una primero.",
+    "noPermission": "No tienes permiso para hacer esto.",
+    "paused": "La extensión está en pausa tras varios errores. Vuelve a intentarlo más tarde.",
+    "off": "La extensión está desactivada o ya no está instalada."
   },
   "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma.",
   "networkLogDays": "Conserva los logs de red un número entero de días, al menos 1."

@@ -26,8 +26,9 @@ import {
   profileInstallation,
 } from "../extensions/judge";
 import type { Toast } from "../extensions/host/executor-own";
-import { runWorker } from "../extensions/worker-run";
+import { clickRefusal, runWorker } from "../extensions/worker-run";
 import { currentLocale } from "../i18n/request-locale";
+import { UserError, userError } from "../i18n/user-error";
 import {
   isInstanceAdmin,
   memberExtensionGrants,
@@ -293,6 +294,27 @@ export async function issueContextToken(
   return { token, expiresAt: claims.expiresAt };
 }
 
+/** Why `issueContextToken` signed none, for who clicked. */
+export async function contextRefusal(
+  installationId: string,
+  area: PageArea,
+): Promise<UserError> {
+  try {
+    if (!(await activeInstallations()).some((r) => r.id === installationId))
+      return userError("instance.extensions.off");
+    const user = await getCurrentUser();
+    return clickRefusal(
+      user!.id,
+      area === "instance" ? null : await requireActiveTeamId(),
+    );
+  } catch (e) {
+    // The team the address names is gone for them, or asks something of them first.
+    return e instanceof UserError && e.key !== "access.noActiveTeam"
+      ? e
+      : userError("access.notMember");
+  }
+}
+
 /** `toasts`: what the worker had to say, in the language of who clicked; Deplo shows them, not the page. */
 export type CallAnswer = (
   | { ok: true; value: unknown }
@@ -323,7 +345,7 @@ export async function callExtensionFunction(
   if (typeof request.fn !== "string" || request.fn.length > 200)
     return fail("BAD_INPUT", "The function name is not valid.");
   if (!(await experimentalFeaturesOn()))
-    return fail("UNAVAILABLE", "Experimental features are off.");
+    return fail("UNAVAILABLE", userError("instance.extensions.off").localized);
   const outcome = await runWorker(
     installationId,
     { group: "functions", name: request.fn },

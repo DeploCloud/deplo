@@ -15,6 +15,7 @@ import {
   extensionDecisions,
   extensionInstallations,
 } from "../db/schema/control-plane/extensions";
+import { teams, users } from "../db/schema/control-plane/identity";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import {
   membershipCapabilities,
@@ -250,6 +251,69 @@ test("a paused worker answers UNAVAILABLE", async () => {
   const r = await run(USER_1, { token: tokenFor(USER_1), fn: "pages.echo" });
   assert.equal(r.status, 503);
   assert.equal(r.body.error.code, "UNAVAILABLE");
+});
+
+test("a refused click says why in the person's language", async () => {
+  await db.update(users).set({ locale: "it" });
+  const said = async (fn: string, userId = USER_1) =>
+    (await run(userId, { token: tokenFor(userId), fn })).body.error;
+  const token = async (userId = USER_1) => {
+    const res = await as(userId, () =>
+      renew(
+        new NextRequest(`https://deplo.test/api/extensions/${pages}/token`, {
+          method: "POST",
+        }),
+        params({ id: pages }),
+      ),
+    );
+    return res.status === 403 ? (await res.json()).error : null;
+  };
+  const change = (set: Partial<typeof extensionInstallations.$inferInsert>) =>
+    db
+      .update(extensionInstallations)
+      .set(set)
+      .where(eq(extensionInstallations.id, pages));
+
+  const denied = "Non hai il permesso di farlo.";
+  assert.deepEqual(await said("pages.env", VIEWER), {
+    code: "FORBIDDEN",
+    message: denied,
+  });
+
+  await change({ pausedUntil: new Date(Date.now() + 60_000).toISOString() });
+  assert.match((await said("pages.echo")).message, /^L'estensione è in pausa/);
+  await change({ pausedUntil: null });
+
+  await db.update(teams).set({ suspendedAt: nowIso() });
+  assert.match((await said("pages.env")).message, /^Questo team è sospeso/);
+  await db.update(teams).set({ terminateAfter: nowIso() });
+  const closed = "Non sei membro di questo team";
+  assert.equal((await said("pages.echo")).message, closed);
+  assert.equal(await token(), closed);
+  await db.update(teams).set({ suspendedAt: null, terminateAfter: null });
+  assert.equal(await token(), null);
+
+  await change({ status: "incompatible" });
+  const off = /^L'estensione è spenta/;
+  assert.match(await token(), off);
+  assert.match((await said("pages.echo")).message, off);
+});
+
+test("nobody is told more than that they lack the permission before a token is signed", async () => {
+  const locked = await install(
+    pagesDepx({ "pages.env": "manage_env" }, "locked"),
+  );
+  const res = await as(VIEWER, () =>
+    renew(
+      new NextRequest(`https://deplo.test/api/extensions/${locked}/token`, {
+        method: "POST",
+      }),
+      params({ id: locked }),
+    ),
+  );
+  assert.deepEqual(await res.json(), {
+    error: "You don't have permission to do this.",
+  });
 });
 
 test("a token of another session, person or installation is refused as expired", async () => {
