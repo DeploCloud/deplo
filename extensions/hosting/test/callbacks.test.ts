@@ -282,10 +282,12 @@ test("a billing that hangs costs 8 seconds, then one fetch each pause, and the o
     id: "int_0",
     callback_url: "https://slow.example.com/callback",
   });
+  let leaving = 5 + 7;
   const { host, sent } = await world([slow, anIntegration()], async (s) => {
     if (!s.url.startsWith("https://slow.")) return answers(200);
-    for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r));
-    // Those sent together end together.
+    // Those sent together end together, once the last has left: signing takes real time.
+    for (let i = 0; i < 10_000 && sent.length < leaving; i++)
+      await new Promise((r) => setImmediate(r));
     mock.timers.tick(Math.max(0, s.at + 8_000 - Date.now()));
     throw new DeploError("TIMEOUT", "No answer in 8 s.");
   });
@@ -306,6 +308,7 @@ test("a billing that hangs costs 8 seconds, then one fetch each pause, and the o
   await run(host);
   assert.equal(to("int_0").length, 5, "it waits its five minutes");
   mock.timers.tick(MINUTE);
+  leaving++;
   await run(host);
   assert.equal(to("int_0").length, 6, "then one more try");
   assert.equal(
