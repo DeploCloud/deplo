@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { isStaffUser } from "../auth/staff-two-factor";
 import { isHostingProfile } from "../data/hosting/profile";
@@ -52,5 +52,5 @@ async function membershipsOf(subject: string) {
     })
     .from(membershipsTable)
     .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
-    .where(eq(usersTable.email, subject.toLowerCase()));
+    .where(eq(sql`lower(${usersTable.email})`, subject.toLowerCase()));
 }

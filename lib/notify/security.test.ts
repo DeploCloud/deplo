@@ -79,6 +79,15 @@ async function burst(subject: string) {
   for (let i = 0; i < 6; i++) await noteFailedLogin(subject);
 }
 
+test("an account whose email was stored with capitals still alerts", async () => {
+  await db
+    .update(users)
+    .set({ email: "Ada@Example.com" })
+    .where(eq(users.id, USER_1));
+  await burst("ada@example.com");
+  assert.equal(capture!.calls.length, 1);
+});
+
 test("an address that matches no account alerts nobody", async () => {
   await burst("nobody@example.com");
   assert.deepEqual(
