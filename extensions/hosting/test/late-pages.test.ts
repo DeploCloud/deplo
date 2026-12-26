@@ -83,10 +83,11 @@ test("integrations: what is being written stays when another one opens late", as
   click(page, "Open");
   const late = await answers.arrived(1);
   click(page, "Connect a billing system");
+  click(page, "Next");
   page.control("name").value = "Shop";
   late();
   await page.settle();
-  assert.equal(title(page), "Connect a billing system");
+  assert.equal(title(page), "Where it is");
   assert.equal(page.control("name").value, "Shop");
 });
 

@@ -1,5 +1,8 @@
 import type { UI } from "@deplocloud/sdk/ui";
 import type { Functions } from "../worker";
+import { type SketchName, sketchOf } from "./art";
+import type { IconName } from "./icons";
+import { icon, s } from "./iso";
 import type { Page } from "./types";
 
 type Value<F> = F extends (...args: never[]) => Promise<infer R>
@@ -13,6 +16,8 @@ export interface Ctx {
   ui: UI;
   /** The page's own box: put everything in it. */
   root: HTMLElement;
+  /** Beside the title of the page: what the page is for. A view of its own empties it. */
+  actions: HTMLElement;
   /** The text of a key, with `{brand}` already known. */
   t(key: string, vars?: Record<string, string | number>): string;
   /** Null when it was refused: the refusal is already on the page. */
@@ -98,13 +103,21 @@ export const table = (
     ),
   );
 
-/** Disabled while `run` works. */
+/** Disabled while `run` works. The arrow of a way on stands after its words. */
 export function button(
   label: string,
   run: () => unknown,
-  look: "" | "primary" | "danger" = "",
+  look: "" | "primary" | "danger" | "ghost" = "",
+  mark?: IconName,
 ): HTMLButtonElement {
-  const node = h("button", { type: "button", className: look }, label);
+  const after = mark === "arrow-right" || mark === "chevron-right";
+  const node = h(
+    "button",
+    { type: "button", className: look },
+    mark && !after && icon(mark),
+    label,
+    after && icon(mark),
+  );
   node.onclick = async () => {
     node.disabled = true;
     try {
@@ -123,13 +136,23 @@ export const pager = (
   go: (page: number) => unknown,
 ): HTMLElement | null => {
   if (!page && !more) return null;
-  const previous = button(t("ui.common.previous"), () => go(page - 1));
-  const next = button(t("ui.common.next"), () => go(page + 1));
+  const previous = button(
+    t("ui.common.previous"),
+    () => go(page - 1),
+    "ghost",
+    "arrow-left",
+  );
+  const next = button(
+    t("ui.common.next"),
+    () => go(page + 1),
+    "ghost",
+    "arrow-right",
+  );
   previous.disabled = page === 0;
   next.disabled = !more;
   return h(
     "nav",
-    { className: "row" },
+    { className: "row pager" },
     previous,
     h("span", { className: "muted" }, t("ui.common.page", { page: page + 1 })),
     next,
@@ -139,6 +162,35 @@ export const pager = (
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 let ids = 0;
 
+/** The words an "i" keeps until somebody asks. They stay in the page, for a screen reader to find. */
+export function tip(id: string, text: Child, label: string): HTMLElement {
+  const bubble = h("span", { id, className: "bubble", role: "tooltip" }, text);
+  const open = h(
+    "button",
+    { type: "button", ariaLabel: label },
+    icon("info", 14),
+  );
+  const node = h("span", { className: "tip" }, open, bubble);
+  // Fixed, and kept inside the frame: a card or a dialog would cut it.
+  const place = () => {
+    const at = open.getBoundingClientRect();
+    const [w, tall] = [bubble.offsetWidth, bubble.offsetHeight];
+    const left = Math.min(
+      Math.max(8, at.left + at.width / 2 - w / 2),
+      innerWidth - w - 8,
+    );
+    const above = at.top - tall - 6;
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${above < 8 ? at.bottom + 6 : above}px`;
+  };
+  node.onpointerenter = place;
+  open.onfocus = place;
+  node.onkeydown = (e) => {
+    if (e.key === "Escape") open.blur();
+  };
+  return node;
+}
+
 /** `name` is the `field` of a refusal: its text shows under this control. */
 export function field(
   label: string,
@@ -147,14 +199,291 @@ export function field(
 ): HTMLElement {
   control.id ||= `f${++ids}`;
   const under = `${control.id}-hint`;
-  control.setAttribute("aria-describedby", under);
+  if (hint) control.setAttribute("aria-describedby", under);
   return h(
     "div",
     { className: "field", ...(name ? { "data-field": name } : {}) },
-    h("label", { htmlFor: control.id }, label),
+    h(
+      "div",
+      { className: "label" },
+      h("label", { htmlFor: control.id }, label),
+      hint && tip(under, hint, label),
+    ),
     control,
-    h("p", { id: under, className: "muted" }, hint),
   );
+}
+
+/** Values side by side to pick one from, each with its own picture. */
+export function choices<V extends string>(
+  label: string,
+  options: readonly {
+    value: V;
+    label: string;
+    text?: string;
+    mark?: Node;
+    disabled?: boolean;
+  }[],
+  value: V | null,
+  onPick: (value: V) => unknown,
+  name: string,
+): HTMLElement {
+  const group = `f${++ids}`;
+  return h(
+    "div",
+    {
+      className: "choices",
+      role: "radiogroup",
+      ariaLabel: label,
+      "data-field": name,
+    },
+    ...options.map((o) => {
+      const input = h("input", {
+        type: "radio",
+        name: group,
+        value: o.value,
+        checked: o.value === value,
+        disabled: !!o.disabled,
+      });
+      input.onchange = () => onPick(input.value as V);
+      return h(
+        "label",
+        { className: "choice" },
+        input,
+        o.mark,
+        h(
+          "span",
+          null,
+          h("strong", null, o.label),
+          o.text && h("span", { className: "muted" }, o.text),
+        ),
+      );
+    }),
+  );
+}
+
+/** Two or three views of the same thing. All are there: what is being written in one stays. */
+export function tabs(
+  items: { label: string; node: HTMLElement }[],
+): HTMLElement {
+  const show = (at: number) =>
+    items.forEach(({ node }, i) => {
+      node.hidden = i !== at;
+      buttons[i].setAttribute("aria-selected", String(i === at));
+    });
+  const buttons = items.map(({ label, node }, i) => {
+    node.role = "tabpanel";
+    node.ariaLabel = label;
+    const open = h("button", { type: "button", role: "tab" }, label);
+    open.onclick = () => show(i);
+    return open;
+  });
+  show(0);
+  return h(
+    "div",
+    { className: "stack wide" },
+    h("div", { className: "tabs", role: "tablist" }, ...buttons),
+    ...items.map((i) => i.node),
+  );
+}
+
+/** Where one is in something done in steps. A step already done can be gone back to. */
+export const stepper = (
+  steps: { label: string; done: boolean }[],
+  at: number,
+  go?: (step: number) => unknown,
+  said = true,
+): HTMLElement =>
+  h(
+    "div",
+    { className: "stepper" },
+    h(
+      "ol",
+      null,
+      ...steps.map((step, i) => {
+        const dot = h(
+          "button",
+          {
+            type: "button",
+            className: `dot${step.done ? " done" : ""}`,
+            ariaLabel: step.label,
+            title: step.label,
+            disabled: !go,
+          },
+          step.done && i !== at && icon("check", 10),
+        );
+        if (i === at) dot.setAttribute("aria-current", "step");
+        dot.onclick = () => go?.(i);
+        return h("li", { className: i <= at ? "past" : "" }, dot);
+      }),
+    ),
+    said && h("span", null, steps[at].label),
+  );
+
+/** One step of something done in steps: a drawing, where one is, and only what this step asks. */
+export const wizard = (w: {
+  art: Node;
+  steps?: { label: string; done: boolean }[];
+  at?: number;
+  go?: (step: number) => unknown;
+  title: string;
+  text?: Child;
+  body?: Child[];
+  /** On the left the way back, on the right the way on. */
+  back?: Child;
+  on: Child[];
+}): HTMLElement =>
+  h(
+    "section",
+    { className: "wizard inside" },
+    w.art,
+    w.steps &&
+      stepper(w.steps, w.at ?? 0, w.go, w.steps[w.at ?? 0].label !== w.title),
+    h(
+      "div",
+      { className: "step" },
+      h(
+        "div",
+        { className: "says" },
+        h("h2", { tabIndex: -1 }, w.title),
+        w.text && h("p", { className: "muted" }, w.text),
+      ),
+      ...(w.body ?? []),
+      h(
+        "div",
+        { className: w.back ? "row between" : "row centre" },
+        w.back,
+        h("div", { className: "row" }, ...w.on),
+      ),
+    ),
+  );
+
+/** The head of a view inside a page: the way back, what it is, and what can be done with it. */
+export const head = (
+  { t }: Ctx,
+  title: string,
+  o: {
+    back?: () => unknown;
+    beside?: Child[];
+    sub?: Child;
+    actions?: Child[];
+  } = {},
+): HTMLElement =>
+  h(
+    "header",
+    { className: "head inside" },
+    o.back && button(t("ui.common.back"), o.back, "ghost", "arrow-left"),
+    h(
+      "div",
+      { className: "row between" },
+      h(
+        "div",
+        null,
+        h(
+          "div",
+          { className: "row" },
+          h("h2", { tabIndex: -1 }, title),
+          ...(o.beside ?? []),
+        ),
+        o.sub && h("p", { className: "muted" }, o.sub),
+      ),
+      !!o.actions?.some(Boolean) &&
+        h("div", { className: "row" }, ...o.actions),
+    ),
+  );
+
+/** How much of `whole` is taken. Its words are beside it. */
+export const meter = (part: number, whole: number, tone: Tone = "") => {
+  const full = whole > 0 ? Math.min(100, (part / whole) * 100) : 0;
+  return s(
+    "svg",
+    { class: `meter ${tone}`, "aria-hidden": "true" },
+    s("rect", { width: "100%", height: "100%" }),
+    s("rect", {
+      class: "part",
+      width: `${part > 0 ? Math.max(full, 1.5) : 0}%`,
+      height: "100%",
+      rx: 3,
+    }),
+  );
+};
+
+/** A quantity: its name, how much, and under them how full it is. */
+export const gauge = (label: string, value: Child, under?: Child) =>
+  h(
+    "div",
+    { className: "gauge" },
+    h("div", { className: "muted" }, label),
+    h("div", null, value),
+    typeof under === "string"
+      ? h("p", { className: "muted small" }, under)
+      : under,
+  );
+
+/** Two letters for who has no picture. */
+export const initials = (name: string) =>
+  h(
+    "span",
+    { className: "initials", "aria-hidden": "true" },
+    name
+      .split(/\s+/)
+      .map((w) => [...w][0] ?? "")
+      .slice(0, 2)
+      .join("")
+      .toUpperCase(),
+  );
+
+/**
+ * The one place a page saves from: it comes when something in `box` changed and goes when it is kept.
+ * `save` says whether it was kept.
+ */
+export function saveBar(
+  { t }: Ctx,
+  box: HTMLElement,
+  save: () => Promise<boolean>,
+  undo: () => unknown,
+  changed: () => boolean = () => true,
+): HTMLElement {
+  const keep = button(
+    t("ui.common.save"),
+    async () => {
+      if (await save()) look();
+    },
+    "primary",
+  );
+  const node = h(
+    "div",
+    { className: "savebar", role: "region", ariaLabel: t("ui.common.unsaved") },
+    h("span", null, t("ui.common.unsaved")),
+    button(
+      t("ui.common.discard"),
+      () => {
+        undo();
+        look();
+      },
+      "ghost",
+    ),
+    keep,
+  );
+  node.hidden = true;
+  const look = () => {
+    node.hidden = !changed();
+  };
+  box.addEventListener("input", look);
+  box.addEventListener("change", look);
+  return node;
+}
+
+/** Said once, and gone by itself. */
+export function toast(text: string) {
+  document.querySelector(".toast")?.remove();
+  const node = h(
+    "div",
+    { className: "toast", role: "status" },
+    icon("check"),
+    text,
+  );
+  document.body.append(node);
+  setTimeout(() => node.remove(), 4_000);
 }
 
 export function select<V extends string>(
@@ -226,11 +555,39 @@ export type Tone = "" | "good" | "warn" | "bad";
 export const badge = (text: string, tone: Tone = "") =>
   h("span", { className: `badge ${tone}` }, text);
 
+const SIGNS: Record<Tone, IconName> = {
+  "": "info",
+  good: "circle-check",
+  warn: "triangle-exclamation-point",
+  bad: "circle-x",
+};
 export const notice = (text: Child, tone: Tone = "") =>
-  h("div", { className: `notice ${tone}` }, text);
+  h(
+    "div",
+    { className: `notice ${tone}` },
+    icon(SIGNS[tone]),
+    h("div", null, text),
+  );
 
-export const empty = (text: string, ...actions: Child[]) =>
-  h("div", { className: "empty" }, h("p", null, text), ...actions);
+/** A place with nothing in it yet, and what will bring something. */
+export const empty = (
+  art: SketchName,
+  title: string,
+  text?: string | null,
+  ...actions: Child[]
+) =>
+  h(
+    "div",
+    { className: "empty" },
+    sketchOf(art),
+    h(
+      "div",
+      null,
+      h("strong", null, title),
+      text && h("p", { className: "muted" }, text),
+    ),
+    ...actions,
+  );
 
 /** The place of what is still loading. */
 export const skeleton = ({ t }: Ctx, rows = 3) =>

@@ -1,16 +1,24 @@
 import type { InstanceTemplate } from "@deplocloud/sdk/manifest";
+import { productArt, type ProductStep } from "../shared/art";
+import type { IconName } from "../shared/icons";
+import { icon } from "../shared/iso";
 import {
   badge,
   button,
+  choices,
   confirm,
   type Ctx,
   empty,
   field,
   h,
+  head,
+  initials,
   notice,
-  select,
+  saveBar,
   skeleton,
-  table,
+  tip,
+  toast,
+  wizard,
 } from "../shared/kit";
 import {
   ADDON_NAMES,
@@ -36,6 +44,26 @@ const UNITS: Partial<Record<LimitName, string>> = {
   backup_gb: "ui.products.unit.gb",
   bandwidth_mbit: "ui.products.unit.mbit",
 };
+/** The limits everybody asks for; the others are a fold away. */
+const MAIN: LimitName[] = ["cpu_millis", "memory_mb", "disk_gb"];
+const MARKS: Partial<Record<LimitName, IconName>> = {
+  cpu_millis: "cpu",
+  memory_mb: "memory-stick",
+  disk_gb: "hard-drive",
+  backup_gb: "archive",
+  bandwidth_mbit: "network",
+  apps: "box",
+  databases: "database",
+};
+/** Sizes to start from: vCPU, memory and disk. The backups get as much as the disk. */
+const SIZES = [
+  [1000, 2048, 10],
+  [2000, 4096, 40],
+  [4000, 8192, 80],
+] as const;
+/** As many Apps as one looks through: past these the search is quicker. */
+const MOST = 60;
+
 const shown = (limit: LimitName, n: number) =>
   Number((n / (SCALE[limit] ?? 1)).toFixed(3));
 
@@ -47,47 +75,6 @@ export const amount = ({ ui, t }: Ctx, limit: LimitName, n: number) => {
   const unit = UNITS[limit];
   return unit ? `${number} ${t(unit)}` : number;
 };
-
-/** Many things to pick one from: a box that narrows the list, when it is long. */
-export function picker<V extends string>(
-  { t }: Ctx,
-  label: string,
-  options: { value: V; label: string; disabled?: boolean }[],
-  value: V | "",
-  onPick: (value: V | "") => unknown,
-  more: { name?: string; hint?: string } = {},
-): HTMLElement {
-  const none = { value: "" as const, label: t("ui.products.pick") };
-  let picked = value;
-  const box = h("div", { className: "ps-picker" });
-  const draw = (words: string) => {
-    const has = words.trim().toLowerCase();
-    const list = options.filter(
-      (o) => o.value === picked || o.label.toLowerCase().includes(has),
-    );
-    const node = select<V | "">([none, ...list], picked, (v) => {
-      picked = v;
-      onPick(v);
-    });
-    node.ariaLabel = label;
-    box.replaceChildren(node);
-  };
-  draw("");
-  const find = h("input", {
-    type: "search",
-    placeholder: t("ui.common.search"),
-    ariaLabel: `${t("ui.common.search")}: ${label}`,
-  });
-  find.oninput = () => draw(find.value);
-  return h(
-    "div",
-    { className: "field", ...(more.name ? { "data-field": more.name } : {}) },
-    h("span", null, label),
-    options.length > 10 && find,
-    box,
-    more.hint && h("p", { className: "muted" }, more.hint),
-  );
-}
 
 type Draft = Omit<
   ProductRow,
@@ -118,91 +105,491 @@ const NEW: Draft = {
 const inMode = (mode: Mode, name: AddonName) =>
   mode === "managed" || (name !== "apps" && name !== "databases");
 
+const idOf = (name: string) =>
+  name
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 64);
+
+type Limited = Pick<ProductRow, "name" | LimitName>;
+const unlimited = (p: Limited) => LIMIT_NAMES.every((l) => p[l] === null);
+
+const inputOf = ({ inputs, addons, ...product }: Draft) => ({
+  ...product,
+  ...(product.mode === "app" ? { apps: null, databases: null } : {}),
+  inputs_json: JSON.stringify(inputs),
+  addons_json: JSON.stringify(addons.filter((a) => inMode(product.mode, a))),
+  upgrade_url: product.upgrade_url?.trim() || null,
+});
+
+/** The fields of a product, a box for each thing one decides. */
+function fieldsOf(
+  ctx: Ctx,
+  d: Draft,
+  o: {
+    old: ProductRow | null;
+    templates: () => InstanceTemplate[] | null;
+    again: () => Promise<unknown>;
+    /** Something was picked: what is drawn around the fields may follow it. */
+    picked: () => unknown;
+  },
+) {
+  const { t } = ctx;
+  const text = (
+    value: string,
+    set: (value: string) => void,
+    props: object = {},
+  ) => {
+    const node = h("input", { value, ...props });
+    node.oninput = () => set(node.value);
+    return node;
+  };
+  const box = () => h("div", { className: "stack wide" });
+  const [sells, app, size, extras, naming] = [
+    box(),
+    box(),
+    box(),
+    box(),
+    box(),
+  ];
+  const template = () => o.templates()?.find((a) => a.slug === d.template_slug);
+  const variant = () =>
+    template()?.variants.find((v) => v.slug === d.variant_slug);
+  const secret = (v: InstanceTemplate["variants"][number]) =>
+    v.inputs.some((i) => i.secret);
+
+  sells.append(
+    choices<Mode>(
+      t("ui.products.mode"),
+      (["app", "managed"] as const).map((value) => ({
+        value,
+        label: t(`ui.common.mode.${value}`),
+        text: t(`ui.products.mode_${value}`),
+        mark: h(
+          "span",
+          { className: "tile" },
+          icon(value === "app" ? "box" : "layers"),
+        ),
+      })),
+      d.mode,
+      (mode) => {
+        d.mode = mode;
+        draw();
+        o.picked();
+      },
+      "mode",
+    ),
+  );
+
+  function drawApp() {
+    const apps = o.templates();
+    if (!apps)
+      return app.replaceChildren(
+        notice(
+          h(
+            "div",
+            { className: "row between" },
+            t("ui.products.no_catalog"),
+            button(t("ui.common.retry"), async () => {
+              await o.again();
+              if (o.templates()) drawApp();
+            }),
+          ),
+          "warn",
+        ),
+      );
+    const list = h("div", { className: "scroll" });
+    const search = h("input", {
+      type: "search",
+      placeholder: t("ui.common.search"),
+      ariaLabel: `${t("ui.common.search")}: ${t("ui.products.app")}`,
+    });
+    const sorted = [...apps].sort(
+      (a, b) => +a.variants.every(secret) - +b.variants.every(secret),
+    );
+    const look = () => {
+      const has = search.value.trim().toLowerCase();
+      const found = sorted.filter(
+        (a) => a.slug === d.template_slug || a.name.toLowerCase().includes(has),
+      );
+      list.replaceChildren(
+        choices(
+          t("ui.products.app"),
+          found.slice(0, MOST).map((a) => {
+            const never = a.variants.every(secret);
+            return {
+              value: a.slug,
+              label: a.name,
+              text: never ? t("ui.products.asks_secret") : "",
+              mark: initials(a.name),
+              disabled: never,
+            };
+          }),
+          d.template_slug,
+          (slug) => {
+            d.template_slug = slug;
+            const sold = template()?.variants.filter((v) => !secret(v));
+            d.variant_slug = sold?.length === 1 ? sold[0].slug : null;
+            drawVariant();
+            drawAddress();
+            o.picked();
+          },
+          "template_slug",
+        ),
+      );
+    };
+    search.oninput = look;
+    look();
+    app.replaceChildren(
+      h(
+        "div",
+        { className: "row nowrap" },
+        search,
+        tip("why-secret", t("ui.products.secret_why"), t("ui.common.info")),
+      ),
+      list,
+      more,
+    );
+    drawVariant();
+  }
+
+  /** What the App of the catalog still asks: which one of it, and the values it needs. */
+  const more = h("div", { className: "stack wide" });
+  function drawVariant() {
+    const chosen = template();
+    const parts: Node[] = [];
+    if (d.template_slug && !chosen)
+      parts.push(
+        notice(t("ui.products.gone", { app: d.template_slug }), "warn"),
+      );
+    if (chosen && (chosen.variants.length > 1 || !variant()))
+      parts.push(
+        h("h3", null, t("ui.products.variant")),
+        choices(
+          t("ui.products.variant"),
+          chosen.variants.map((v) => ({
+            value: v.slug,
+            label: v.name,
+            text: secret(v) ? t("ui.products.asks_secret") : "",
+            disabled: secret(v),
+          })),
+          d.variant_slug,
+          (slug) => {
+            d.variant_slug = slug;
+            drawVariant();
+            drawAddress();
+            o.picked();
+          },
+          "variant_slug",
+        ),
+      );
+    for (const i of variant()?.inputs ?? [])
+      parts.push(
+        field(
+          i.label || i.env,
+          text(d.inputs[i.env] ?? "", (v) => (d.inputs[i.env] = v)),
+          { name: `inputs.${i.env}`, hint: i.help },
+        ),
+      );
+    more.hidden = !parts.length;
+    more.replaceChildren(...parts);
+  }
+
+  function limit(l: LimitName) {
+    const [min, max] = rangeOf(d.mode, l);
+    const node = h("input", {
+      type: "number",
+      step: SCALE[l] ? "any" : "1",
+      min: String(shown(l, min)),
+      max: String(shown(l, max)),
+      value: d[l] === null ? "" : String(shown(l, d[l])),
+      placeholder: "∞",
+    });
+    node.oninput = () => {
+      const scale = SCALE[l];
+      // What is not a number reads as empty, which is "no limit": 0 is refused instead.
+      d[l] = node.validity.badInput
+        ? 0
+        : node.value === ""
+          ? null
+          : scale
+            ? Math.round(Number(node.value) * scale)
+            : Number(node.value);
+      if (MAIN.includes(l)) presets.replaceWith((presets = sizes()));
+    };
+    const label = t(`ui.common.limit.${l}`);
+    const unit = UNITS[l] && t(UNITS[l]);
+    return field(unit && unit !== label ? `${label} (${unit})` : label, node, {
+      name: l,
+    });
+  }
+
+  let presets = sizes();
+  function sizes() {
+    const is = SIZES.findIndex(
+      ([cpu, memory, disk]) =>
+        d.cpu_millis === cpu && d.memory_mb === memory && d.disk_gb === disk,
+    );
+    return h(
+      "div",
+      { className: "three" },
+      choices(
+        t("ui.products.limits"),
+        SIZES.map(([cpu, memory, disk], i) => ({
+          value: String(i),
+          label: amount(ctx, "cpu_millis", cpu),
+          text: `${amount(ctx, "memory_mb", memory)} · ${amount(ctx, "disk_gb", disk)}`,
+        })),
+        is < 0 ? null : String(is),
+        (i) => {
+          const [cpu, memory, disk] = SIZES[Number(i)];
+          d.cpu_millis = cpu;
+          d.memory_mb = memory;
+          d.disk_gb = d.backup_gb = disk;
+          drawSize();
+          o.picked();
+        },
+        "size",
+      ),
+    );
+  }
+
+  function drawSize() {
+    const rest = LIMIT_NAMES.filter(
+      (l) => !MAIN.includes(l) && inMode(d.mode, l),
+    );
+    size.replaceChildren(
+      (presets = sizes()),
+      h("div", { className: "columns three" }, ...MAIN.map(limit)),
+      h(
+        "details",
+        null,
+        h("summary", null, t("ui.products.more_limits")),
+        h("div", { className: "columns" }, ...rest.map(limit)),
+      ),
+      h("p", { className: "muted small" }, t("ui.products.limits_hint")),
+    );
+  }
+
+  const address = h("div", { className: "stack" });
+  function drawAddress() {
+    const ports = d.mode === "app" && !!variant()?.publishesPorts;
+    if (ports) d.ip_kind = "dedicated";
+    const count = h("input", {
+      type: "number",
+      min: "1",
+      max: String(MAX_IPS),
+      value: String(d.ip_count),
+    });
+    count.oninput = () => (d.ip_count = Number(count.value));
+    address.replaceChildren(
+      h("h3", null, t("ui.products.address")),
+      choices<IpKind>(
+        t("ui.products.address"),
+        (["shared", "dedicated"] as const).map((value) => ({
+          value,
+          label: t(`ui.common.ip.${value}`),
+          text: t(`ui.products.address_${value}`),
+          disabled: ports && value === "shared",
+        })),
+        d.ip_kind,
+        (kind) => {
+          d.ip_kind = kind;
+          drawAddress();
+          o.picked();
+        },
+        "ip_kind",
+      ),
+      ...(ports
+        ? [h("p", { className: "muted small" }, t("ui.products.ports"))]
+        : []),
+      ...(d.ip_kind === "dedicated"
+        ? [field(t("ui.products.count"), count, { name: "ip_count" })]
+        : []),
+    );
+  }
+
+  const adds = h("div", { className: "stack", "data-field": "addons_json" });
+  extras.append(address, adds);
+  const drawExtras = () =>
+    adds.replaceChildren(
+      h(
+        "div",
+        { className: "label" },
+        h("h3", null, t("ui.products.extras")),
+        tip("extras-hint", t("ui.products.extras_hint"), t("ui.common.info")),
+      ),
+      h(
+        "div",
+        { className: "chips" },
+        ...ADDON_NAMES.filter((a) => inMode(d.mode, a)).map((a) => {
+          const box = h("input", {
+            type: "checkbox",
+            checked: d.addons.includes(a),
+          });
+          box.onchange = () =>
+            (d.addons = box.checked
+              ? [...d.addons, a]
+              : d.addons.filter((x) => x !== a));
+          return h(
+            "label",
+            { className: "chip" },
+            box,
+            t(`ui.common.limit.${a}`),
+          );
+        }),
+      ),
+    );
+
+  const id = text(d.id, (v) => (d.id = v.trim()), {
+    maxLength: 64,
+    readOnly: !!o.old,
+    className: "mono",
+    spellcheck: false,
+    autocapitalize: "none",
+  });
+  const name = text(
+    d.name,
+    (v) => {
+      // The id follows the name until somebody writes one.
+      if (!o.old && d.id === idOf(d.name)) id.value = d.id = idOf(v);
+      d.name = v;
+    },
+    { maxLength: 100 },
+  );
+  naming.append(
+    h(
+      "div",
+      { className: "columns" },
+      field(t("ui.products.name"), name, { name: "name" }),
+      field(t("ui.products.id"), id, {
+        name: "id",
+        hint: t(o.old ? "ui.products.id_fixed" : "ui.products.id_hint"),
+      }),
+    ),
+    field(
+      t("ui.products.upgrade"),
+      text(d.upgrade_url ?? "", (v) => (d.upgrade_url = v), {
+        type: "url",
+        placeholder: "https://",
+        maxLength: 2048,
+      }),
+      { name: "upgrade_url", hint: t("ui.products.upgrade_hint") },
+    ),
+  );
+
+  function draw() {
+    drawApp();
+    drawSize();
+    drawAddress();
+    drawExtras();
+  }
+  draw();
+  return {
+    sells,
+    app,
+    size,
+    extras,
+    name: naming,
+    /** What the App is called, until somebody names the product. */
+    propose() {
+      const called = template()?.name;
+      if (d.name || d.mode !== "app" || !called) return;
+      name.value = d.name = called;
+      id.value = d.id = idOf(called);
+    },
+  } satisfies Record<ProductStep, HTMLElement> & { propose(): void };
+}
+
 export function render(ctx: Ctx) {
-  const { root, t, call } = ctx;
+  const { root, actions, t, call } = ctx;
   let templates: InstanceTemplate[] | null = null;
   // Counts the forms opened: a list that comes late never takes one off the page.
   let forms = 0;
   const loadTemplates = async () =>
     (templates ??= (await call("products.templates", {}))?.value ?? null);
 
-  async function list(done?: Node): Promise<void> {
+  async function list(): Promise<void> {
+    actions.replaceChildren();
     root.replaceChildren(skeleton(ctx));
     const got = await call("products.list", {});
     if (!got)
-      return root.replaceChildren(
-        button(t("ui.common.retry"), () => list(done)),
+      return root.replaceChildren(button(t("ui.common.retry"), () => list()));
+    const add = button(t("ui.products.new"), create, "primary", "plus");
+    if (got.value.length) {
+      actions.replaceChildren(add);
+      root.replaceChildren(
+        h("div", { className: "tiles" }, ...got.value.map(card)),
       );
-    const add = button(t("ui.products.new"), () => edit(null), "primary");
-    root.replaceChildren(
-      ...(done ? [done] : []),
-      ...(got.value.length
-        ? [
-            h("div", { className: "row" }, add),
-            table(
-              t("ui.products.title"),
-              [
-                t("ui.products.col.product"),
-                t("ui.products.col.sells"),
-                t("ui.products.col.limits"),
-                t("ui.products.col.address"),
-                t("ui.products.col.state"),
-                "",
-              ],
-              got.value.map(row),
-            ),
-          ]
-        : [empty(t("ui.products.empty"), add)]),
-    );
+    } else
+      root.replaceChildren(
+        empty(
+          "products",
+          t("ui.products.empty"),
+          t("ui.products.empty_text"),
+          add,
+        ),
+      );
   }
 
-  const row = (p: ProductRow) => [
+  const card = (p: ProductRow) =>
     h(
-      "div",
-      null,
-      h("div", null, p.name),
-      h("div", { className: "muted mono" }, p.id),
-    ),
-    h(
-      "div",
-      null,
-      h("div", null, t(`ui.common.mode.${p.mode}`)),
-      p.template_slug &&
+      "section",
+      { className: "card product" },
+      h(
+        "div",
+        { className: "who" },
+        p.template_slug
+          ? initials(p.template_slug)
+          : h("span", { className: "initials" }, icon("layers", 14)),
         h(
           "div",
-          { className: "muted" },
-          `${p.template_slug}, ${p.variant_slug}`,
+          { className: "grow" },
+          h("h2", null, p.name),
+          h("p", { className: "muted mono" }, p.id),
         ),
-    ),
-    h(
-      "div",
-      { className: "ps-nowrap" },
-      ...LIMIT_NAMES.filter((l) => p[l] !== null).map((l) =>
-        h(
-          "div",
-          null,
-          h("span", { className: "muted" }, `${t(`ui.common.limit.${l}`)}: `),
-          amount(ctx, l, p[l]!),
-        ),
+        p.active
+          ? badge(t("ui.products.on"), "good")
+          : badge(t("ui.products.off")),
       ),
-      unlimited(p) && t("ui.common.not_sold"),
-    ),
-    p.ip_kind === "shared"
-      ? t("ui.common.ip.shared")
-      : `${t("ui.common.ip.dedicated")}: ${p.ip_count}`,
-    p.active ? badge(t("ui.products.on"), "good") : badge(t("ui.products.off")),
-    h(
-      "div",
-      { className: "row ps-actions" },
-      button(t("ui.common.edit"), () => edit(p)),
-      p.active
-        ? button(t("ui.products.stop"), () => stop(p))
-        : button(t("ui.products.start"), () => start(p)),
-    ),
-  ];
+      h(
+        "ul",
+        { className: "specs" },
+        ...LIMIT_NAMES.filter((l) => p[l] !== null).map((l) =>
+          h(
+            "li",
+            { title: t(`ui.common.limit.${l}`) },
+            icon(MARKS[l] ?? "settings", 14),
+            h(
+              "span",
+              { className: "hidden" },
+              `${t(`ui.common.limit.${l}`)}: `,
+            ),
+            amount(ctx, l, p[l]!),
+          ),
+        ),
+        unlimited(p) && h("li", null, t("ui.common.not_sold")),
+        p.ip_kind === "dedicated" &&
+          h(
+            "li",
+            null,
+            icon("globe", 14),
+            `${t("ui.common.ip.dedicated")}: ${p.ip_count}`,
+          ),
+      ),
+      h(
+        "div",
+        { className: "row between" },
+        p.active
+          ? button(t("ui.products.stop"), () => stop(p), "ghost")
+          : button(t("ui.products.start"), () => start(p)),
+        button(t("ui.common.edit"), () => edit(p), "", "pencil"),
+      ),
+    );
 
-  type Limited = Pick<ProductRow, "name" | (typeof LIMIT_NAMES)[number]>;
-  const unlimited = (p: Limited) => LIMIT_NAMES.every((l) => p[l] === null);
   const sureToSell = (p: Limited) =>
     !unlimited(p) ||
     confirm(ctx, {
@@ -227,312 +614,201 @@ export function render(ctx: Ctx) {
     if (sure) await activate(p, false);
   }
 
-  async function edit(old: ProductRow | null) {
+  /** A form begins: what the page had goes, and the catalog comes. */
+  async function begin() {
     forms++;
-    if (!templates) {
-      root.replaceChildren(skeleton(ctx, 6));
-      // A package can be written all the same.
-      await loadTemplates();
-    }
-    const d: Draft = old
-      ? {
-          ...old,
-          inputs: JSON.parse(old.inputs_json),
-          addons: JSON.parse(old.addons_json),
-        }
-      : { ...NEW, inputs: {}, addons: [] };
-    const text = (
-      value: string,
-      set: (value: string) => void,
-      props: object = {},
-    ) => {
-      const node = h("input", { value, ...props });
-      node.oninput = () => set(node.value);
-      return node;
-    };
+    if (templates) return;
+    actions.replaceChildren();
+    root.replaceChildren(skeleton(ctx, 6));
+    // A package can be written all the same.
+    await loadTemplates();
+  }
 
-    const app = h("div", { className: "ps-stack" });
-    const limits = h("div", { className: "ps-columns" });
-    const address = h("div", { className: "ps-columns" });
-    const extras = h("fieldset", {
-      className: "ps-extras",
-      "data-field": "addons_json",
+  /** What was refused may be folded away. */
+  function unfold() {
+    for (const d of root.querySelectorAll("details"))
+      if (d.querySelector(".field-error")) d.open = true;
+    root.querySelector(".field-error")?.scrollIntoView({ block: "center" });
+  }
+
+  async function create() {
+    await begin();
+    actions.replaceChildren();
+    const d: Draft = { ...NEW, inputs: {}, addons: [] };
+    [d.cpu_millis, d.memory_mb, d.disk_gb] = SIZES[0];
+    d.backup_gb = d.disk_gb;
+    let at: ProductStep = "sells";
+    const parts = fieldsOf(ctx, d, {
+      old: null,
+      templates: () => templates,
+      again: loadTemplates,
+      picked: () => picked(),
     });
-    const variant = () =>
-      templates
-        ?.find((a) => a.slug === d.template_slug)
-        ?.variants.find((v) => v.slug === d.variant_slug);
-
-    function drawApp() {
-      app.hidden = d.mode !== "app";
-      const apps = templates;
-      if (!apps) {
-        app.replaceChildren(
-          notice(t("ui.products.no_catalog"), "warn"),
-          button(t("ui.common.retry"), async () => {
-            if (await loadTemplates()) drawApp();
-          }),
-        );
-        return;
-      }
-      const asks = (v: InstanceTemplate["variants"][number]) =>
-        v.inputs.some((i) => i.secret);
-      const mark = (label: string, secret: boolean) =>
-        secret ? `${label} (${t("ui.products.asks_secret")})` : label;
-      const chosen = apps.find((a) => a.slug === d.template_slug);
-      const one = variant();
-      app.replaceChildren(
-        ...[
-          picker(
-            ctx,
-            t("ui.products.app"),
-            apps.map((a) => ({
-              value: a.slug,
-              label: mark(a.name, a.variants.every(asks)),
-              disabled: a.variants.every(asks),
-            })),
-            chosen ? chosen.slug : "",
-            (slug) => {
-              d.template_slug = slug || null;
-              const sellable = apps
-                .find((a) => a.slug === slug)
-                ?.variants.filter((v) => !asks(v));
-              d.variant_slug = sellable?.length === 1 ? sellable[0].slug : null;
-              drawApp();
-            },
-            { name: "template_slug", hint: t("ui.products.secret_why") },
-          ),
-          d.template_slug &&
-            !chosen &&
-            notice(t("ui.products.gone", { app: d.template_slug }), "warn"),
-          chosen &&
-            picker(
-              ctx,
-              t("ui.products.variant"),
-              chosen.variants.map((v) => ({
-                value: v.slug,
-                label: mark(v.name, asks(v)),
-                disabled: asks(v),
-              })),
-              one ? one.slug : "",
-              (slug) => {
-                d.variant_slug = slug || null;
-                drawApp();
-              },
-              { name: "variant_slug" },
-            ),
-          ...(one?.inputs ?? []).map((i) =>
-            field(
-              i.label || i.env,
-              text(d.inputs[i.env] ?? "", (v) => (d.inputs[i.env] = v)),
-              { name: `inputs.${i.env}`, hint: i.help },
-            ),
-          ),
-        ].filter((n): n is HTMLElement => !!n),
+    const names = () =>
+      (["sells", "app", "size", "extras", "name"] as const).filter(
+        (s) => s !== "app" || d.mode === "app",
       );
-      drawAddress();
-    }
-
-    function drawLimits() {
-      limits.replaceChildren(
-        ...LIMIT_NAMES.filter((l) => inMode(d.mode, l)).map((l) => {
-          const [min, max] = rangeOf(d.mode, l);
-          const node = h("input", {
-            type: "number",
-            step: SCALE[l] ? "any" : "1",
-            min: String(shown(l, min)),
-            max: String(shown(l, max)),
-            value: d[l] === null ? "" : String(shown(l, d[l])),
-          });
-          node.oninput = () => {
-            const scale = SCALE[l];
-            // What is not a number reads as empty, which is "no limit": 0 is refused instead.
-            d[l] = node.validity.badInput
-              ? 0
-              : node.value === ""
-                ? null
-                : scale
-                  ? Math.round(Number(node.value) * scale)
-                  : Number(node.value);
-          };
-          const label = t(`ui.common.limit.${l}`);
-          const unit = UNITS[l] && t(UNITS[l]);
-          return field(
-            unit && unit !== label ? `${label} (${unit})` : label,
-            node,
-            { name: l },
-          );
-        }),
-      );
-    }
-
-    function drawAddress() {
-      const ports = d.mode === "app" && !!variant()?.publishesPorts;
-      if (ports) d.ip_kind = "dedicated";
-      const kind = select<IpKind>(
-        [
-          { value: "shared", label: t("ui.common.ip.shared") },
-          { value: "dedicated", label: t("ui.common.ip.dedicated") },
-        ],
-        d.ip_kind,
-        (v) => {
-          d.ip_kind = v;
-          drawAddress();
-        },
-      );
-      kind.disabled = ports;
-      const count = h("input", {
-        type: "number",
-        min: "1",
-        max: String(MAX_IPS),
-        value: String(d.ip_count),
-      });
-      count.oninput = () => (d.ip_count = Number(count.value));
-      address.replaceChildren(
-        field(t("ui.products.address"), kind, {
-          name: "ip_kind",
-          hint: t(ports ? "ui.products.ports" : "ui.products.address_hint"),
-        }),
-        ...(d.ip_kind === "dedicated"
-          ? [field(t("ui.products.count"), count, { name: "ip_count" })]
-          : []),
-      );
-    }
-
-    function drawExtras() {
-      extras.replaceChildren(
-        h("legend", null, t("ui.products.extras")),
-        h("p", { className: "muted" }, t("ui.products.extras_hint")),
-        h(
-          "div",
-          { className: "ps-checks" },
-          ...ADDON_NAMES.filter((a) => inMode(d.mode, a)).map((a) => {
-            const box = h("input", {
-              type: "checkbox",
-              checked: d.addons.includes(a),
-            });
-            box.onchange = () =>
-              (d.addons = box.checked
-                ? [...d.addons, a]
-                : d.addons.filter((x) => x !== a));
-            return h("label", null, box, t(`ui.common.limit.${a}`));
-          }),
-        ),
-      );
-    }
-
-    const draw = () => {
-      drawApp();
-      drawLimits();
-      drawAddress();
-      drawExtras();
-    };
-    draw();
+    const next = button(
+      t("ui.common.forward"),
+      () => go(names()[names().indexOf(at) + 1]),
+      "primary",
+      "arrow-right",
+    );
 
     async function save() {
-      const { inputs, addons, ...product } = d;
-      const kept = { ...product };
-      if (d.mode === "app") kept.apps = kept.databases = null;
-      if (old?.active && !unlimited(old) && !(await sureToSell(kept))) return;
       const saved = await call("products.save", {
-        product: {
-          ...kept,
-          inputs_json: JSON.stringify(inputs),
-          addons_json: JSON.stringify(addons.filter((a) => inMode(d.mode, a))),
-          upgrade_url: product.upgrade_url?.trim() || null,
-        },
-        create: !old,
+        product: inputOf(d),
+        create: true,
       });
-      if (saved)
-        await list(
-          notice(
-            t(saved.value.active ? "ui.common.saved" : "ui.products.saved_off"),
-            "good",
-          ),
-        );
-      else
-        root.querySelector(".field-error")?.scrollIntoView({ block: "center" });
+      if (saved) {
+        toast(t("ui.products.saved_off"));
+        return list();
+      }
+      const wrong = names().find((s) => parts[s].querySelector(".field-error"));
+      if (wrong) show(wrong);
+      unfold();
     }
 
-    root.replaceChildren(
+    const bodies = Object.entries(parts).flatMap(([name, node]) =>
+      node instanceof HTMLElement ? [{ name, node }] : [],
+    );
+    /** Where one is, and the drawing of what was picked so far. */
+    const around = (steps: ProductStep[], n: number) => ({
+      art: productArt(steps[n], {
+        managed: d.mode === "managed",
+        dedicated: d.ip_kind === "dedicated",
+      }),
+      steps: steps.map((s, i) => ({
+        label: t(`ui.products.step.${s}.title`),
+        done: i < n,
+      })),
+      at: n,
+      go: (i: number) => i < n && go(steps[i]),
+      title: t(`ui.products.step.${steps[n]}.title`),
+    });
+    let view: HTMLElement | null = null;
+    function picked() {
+      const steps = names();
+      next.disabled = at === "app" && !d.variant_slug;
+      const now = wizard({ ...around(steps, steps.indexOf(at)), on: [] });
+      // Only what is around the fields: they stay as somebody is filling them.
+      for (const part of [".art", ".stepper"])
+        view?.querySelector(part)?.replaceWith(now.querySelector(part)!);
+    }
+    function show(step: ProductStep) {
+      at = step;
+      const steps = names();
+      const n = steps.indexOf(step);
+      if (step === "name") parts.propose();
+      next.disabled = step === "app" && !d.variant_slug;
+      for (const b of bodies) b.node.hidden = b.name !== step;
+      view = wizard({
+        ...around(steps, n),
+        text: t(`ui.products.step.${step}.text`),
+        body: bodies.map((b) => b.node),
+        back: button(
+          t(n ? "ui.common.back" : "ui.common.cancel"),
+          () => (n ? go(steps[n - 1]) : list()),
+          "ghost",
+        ),
+        on: [
+          step === "name" ? button(t("ui.common.save"), save, "primary") : next,
+        ],
+      });
+      root.replaceChildren(view);
+    }
+    function go(step: ProductStep) {
+      show(step);
+      root.querySelector("h2")?.focus();
+    }
+    go("sells");
+  }
+
+  async function edit(old: ProductRow) {
+    await begin();
+    actions.replaceChildren();
+    const d: Draft = {
+      ...old,
+      inputs: JSON.parse(old.inputs_json),
+      addons: JSON.parse(old.addons_json),
+    };
+    const appCard = section("app");
+    const parts = fieldsOf(ctx, d, {
+      old,
+      templates: () => templates,
+      again: loadTemplates,
+      picked: () => (appCard.hidden = d.mode !== "app"),
+    });
+    appCard.append(parts.app);
+    appCard.hidden = d.mode !== "app";
+    let kept = JSON.stringify(inputOf(d));
+
+    async function save() {
+      const product = inputOf(d);
+      if (old.active && !unlimited(old) && !(await sureToSell(product)))
+        return false;
+      const mine = forms;
+      const saved = await call("products.save", { product, create: false });
+      if (!saved) {
+        unfold();
+        return false;
+      }
+      toast(
+        t(saved.value.active ? "ui.common.saved" : "ui.products.saved_off"),
+      );
+      if (mine === forms) {
+        old = saved.value;
+        kept = JSON.stringify(product);
+        const title = root.querySelector("h2");
+        if (title) title.textContent = old.name;
+      }
+      return true;
+    }
+    const form = h(
+      "div",
+      { className: "halves" },
       h(
-        "section",
-        { className: "card" },
-        h(
-          "h2",
-          { tabIndex: -1 },
-          old
-            ? t("ui.products.edit_title", { name: old.name })
-            : t("ui.products.new"),
-        ),
-        old && notice(t("ui.products.sold_stay")),
-        h(
-          "div",
-          { className: "ps-columns" },
-          field(
-            t("ui.products.name"),
-            text(d.name, (v) => (d.name = v), { maxLength: 100 }),
-            { name: "name" },
-          ),
-          field(
-            t("ui.products.id"),
-            text(d.id, (v) => (d.id = v.trim()), {
-              maxLength: 64,
-              readOnly: !!old,
-              className: "mono",
-              spellcheck: false,
-              autocapitalize: "none",
-            }),
-            {
-              name: "id",
-              hint: t(old ? "ui.products.id_fixed" : "ui.products.id_hint"),
-            },
-          ),
-          field(
-            t("ui.products.mode"),
-            select<Mode>(
-              [
-                { value: "app", label: t("ui.common.mode.app") },
-                { value: "managed", label: t("ui.common.mode.managed") },
-              ],
-              d.mode,
-              (v) => {
-                d.mode = v;
-                draw();
-              },
-            ),
-            { name: "mode", hint: t("ui.products.mode_hint") },
-          ),
-        ),
-        app,
-        h(
-          "div",
-          null,
-          h("h2", null, t("ui.products.limits")),
-          h("p", { className: "muted" }, t("ui.products.limits_hint")),
-        ),
-        limits,
-        address,
-        extras,
-        field(
-          t("ui.products.upgrade"),
-          text(d.upgrade_url ?? "", (v) => (d.upgrade_url = v), {
-            type: "url",
-            placeholder: "https://",
-            maxLength: 2048,
-          }),
-          { name: "upgrade_url", hint: t("ui.products.upgrade_hint") },
-        ),
-        h(
-          "div",
-          { className: "row end" },
-          button(t("ui.common.cancel"), () => list()),
-          button(t("ui.common.save"), save, "primary"),
-        ),
+        "div",
+        { className: "stack wide" },
+        section("name", parts.name),
+        section("sells", parts.sells),
+        appCard,
+      ),
+      h(
+        "div",
+        { className: "stack wide" },
+        section("size", parts.size),
+        section("extras", parts.extras),
+      ),
+    );
+    root.replaceChildren(
+      head(ctx, old.name, {
+        back: list,
+        beside: [
+          old.active
+            ? badge(t("ui.products.on"), "good")
+            : badge(t("ui.products.off")),
+        ],
+        sub: t("ui.products.sold_stay"),
+      }),
+      form,
+      saveBar(
+        ctx,
+        form,
+        save,
+        () => edit(old),
+        () => JSON.stringify(inputOf(d)) !== kept,
       ),
     );
     root.querySelector("h2")?.focus();
   }
+  const section = (step: ProductStep, ...body: Node[]) =>
+    h(
+      "section",
+      { className: "card" },
+      h("h2", null, t(`ui.products.step.${step}.title`)),
+      ...body,
+    );
 
   return list();
 }

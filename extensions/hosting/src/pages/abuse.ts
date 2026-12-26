@@ -1,16 +1,21 @@
 import type { AbuseRow } from "@deplocloud/sdk/manifest";
+import { icon } from "../shared/iso";
 import {
   badge,
   button,
+  choices,
   type Ctx,
+  empty,
   field,
   h,
+  initials,
   notice,
   select,
   skeleton,
   table,
 } from "../shared/kit";
 import type { AbuseFound, Found } from "../staff/abuse";
+import { facts } from "./services";
 
 /** Lines shown before somebody asks for all of them. */
 const FEW = 20;
@@ -226,7 +231,11 @@ export function render(ctx: Ctx) {
         timeStyle: "medium",
         timeZone: z === "utc" ? "UTC" : undefined,
       });
-  const results = h("div", { className: "ps-stack" });
+  const results = h(
+    "div",
+    { className: "stack wide" },
+    empty("report", t("ui.abuse.before"), t("ui.abuse.recorded")),
+  );
 
   const ip = h("input", {
     className: "mono",
@@ -241,7 +250,7 @@ export function render(ctx: Ctx) {
   });
   const asked = () =>
     at.value && new Date(`${at.value}${zone === "utc" ? "Z" : ""}`);
-  const other = h("p", { className: "muted", role: "status" });
+  const other = h("p", { className: "muted small", role: "status" });
   const tellOther = () => {
     const time = asked();
     other.textContent = time
@@ -291,40 +300,49 @@ export function render(ctx: Ctx) {
     maxLength: 2048,
   });
   const hostField = field(t("ui.abuse.host"), host, { name: "host" });
-  const log = select<"connections" | "visits">(
-    [
-      { value: "connections", label: t("ui.abuse.look_connections") },
-      { value: "visits", label: t("ui.abuse.look_visits") },
-    ],
-    "connections",
+  let log: "connections" | "visits" = "connections";
+  const look = choices(
+    t("ui.abuse.look"),
+    (["connections", "visits"] as const).map((value) => ({
+      value,
+      label: t(`ui.abuse.${value}`),
+      text: t(`ui.abuse.look_${value}`),
+      mark: h(
+        "span",
+        { className: "tile" },
+        icon(value === "visits" ? "globe" : "network"),
+      ),
+    })),
+    log,
     (v) => {
+      log = v;
       portField.hidden = v === "visits";
       hostField.hidden = v === "connections";
     },
+    "look",
   );
   hostField.hidden = true;
 
-  const go = button(t("ui.common.search"), search, "primary");
+  const go = button(t("ui.common.search"), search, "primary", "search");
   const form = h(
     "section",
     { className: "card" },
+    look,
     h(
       "div",
-      { className: "ps-columns" },
-      field(t("ui.abuse.look"), log),
+      { className: "columns" },
       field(t("ui.abuse.ip"), ip, { name: "ip", hint: t("ui.abuse.ip_hint") }),
       hostField,
-      when,
-      field(t("ui.abuse.zone"), clock, { hint: t("ui.abuse.zone_hint") }),
-      field(t("ui.abuse.minutes"), minutes, { name: "windowMinutes" }),
       portField,
     ),
     h(
       "div",
-      { className: "row" },
-      go,
-      h("span", { className: "muted" }, t("ui.abuse.recorded")),
+      { className: "columns" },
+      when,
+      field(t("ui.abuse.zone"), clock, { hint: t("ui.abuse.zone_hint") }),
+      field(t("ui.abuse.minutes"), minutes, { name: "windowMinutes" }),
     ),
+    h("div", { className: "row end" }, go),
   );
   // The sandboxed frame may not submit a form.
   form.onkeydown = (e) => {
@@ -341,7 +359,7 @@ export function render(ctx: Ctx) {
       ip: ip.value,
       at: time ? time.toISOString() : "",
       windowMinutes: Number(minutes.value),
-      ...(log.value === "visits"
+      ...(log === "visits"
         ? { host: ascii(host.value.trim()) }
         : // A number that is no number reads as empty, and would search every port.
           port.value || port.validity.badInput
@@ -361,7 +379,7 @@ export function render(ctx: Ctx) {
     return [
       h(
         "div",
-        { className: "row ps-spread" },
+        { className: "row between" },
         h(
           "div",
           null,
@@ -386,7 +404,7 @@ export function render(ctx: Ctx) {
       notice(
         h(
           "div",
-          { className: "ps-stack ps-tight" },
+          { className: "stack tight" },
           h("strong", null, answerOf(t, f, show)),
           f.found.length > 0 && h("p", null, t("ui.abuse.meaning")),
           visitsOnly(f) &&
@@ -400,7 +418,7 @@ export function render(ctx: Ctx) {
             notice(
               h(
                 "div",
-                { className: "ps-stack ps-tight" },
+                { className: "stack tight" },
                 ...gaps.map((g) => h("p", null, g)),
               ),
               "warn",
@@ -422,46 +440,26 @@ export function render(ctx: Ctx) {
       { className: "card" },
       h(
         "div",
-        { className: "ps-stack ps-tight" },
+        { className: "row between" },
         h(
           "div",
-          { className: "row" },
-          h("strong", null, titleOf(t, x)),
+          { className: "who" },
+          initials(proven(x) ? nameOf(x) : "?"),
+          h(
+            "div",
+            null,
+            h("h3", null, titleOf(t, x)),
+            customer &&
+              h(
+                "p",
+                { className: "muted small" },
+                `${customer.email}, ${t("ui.abuse.number")} ${numberOf(t, customer)}`,
+              ),
+          ),
           x.teamId !== null && !x.sold && badge(t("ui.ips.not_ours")),
-          x.address === "shared" && badge(t("ui.abuse.shared")),
         ),
-        x.then !== null &&
-          h(
-            "div",
-            { className: "row" },
-            badge(
-              t(x.then ? "ui.abuse.then" : "ui.abuse.not_then"),
-              x.then && !x.doubt ? "good" : "",
-            ),
-            h("span", { className: "muted" }, dates),
-          ),
-        x.doubt && h("p", null, whyOf(t, x, f, show)),
-        customer &&
-          h(
-            "div",
-            { className: "muted" },
-            `${customer.email}, ${t("ui.abuse.number")} ${numberOf(t, customer)}`,
-          ),
-        x.service &&
-          h(
-            "div",
-            { className: "row" },
-            orderOf(t, x),
-            badge(t(`ui.common.state.${x.service.state}`)),
-          ),
-        app && h("div", { className: "muted" }, `${t("ui.abuse.app")}: ${app}`),
-        todayOf(t, x) && h("p", null, todayOf(t, x)),
-      ),
-      opens &&
-        h(
-          "div",
-          null,
-          service
+        opens &&
+          (service
             ? button(t("ui.abuse.open_service"), () =>
                 ui.open(
                   `/extensions/hosting/services?service=${encodeURIComponent(service.id)}`,
@@ -471,8 +469,34 @@ export function render(ctx: Ctx) {
                 ui.open(
                   `/extensions/hosting/customers?customer=${encodeURIComponent(customer!.id)}`,
                 ),
-              ),
+              )),
+      ),
+      x.doubt && notice(whyOf(t, x, f, show), "warn"),
+      todayOf(t, x) && h("p", null, todayOf(t, x)),
+      x.then !== null &&
+        h(
+          "div",
+          { className: "row" },
+          badge(
+            t(x.then ? "ui.abuse.then" : "ui.abuse.not_then"),
+            x.then && !x.doubt ? "good" : "",
+          ),
+          h("span", { className: "muted" }, dates),
         ),
+      facts([
+        [
+          t("ui.ips.to"),
+          x.service &&
+            h(
+              "div",
+              { className: "row" },
+              orderOf(t, x),
+              badge(t(`ui.common.state.${x.service.state}`)),
+            ),
+        ],
+        [t("ui.abuse.app"), app],
+        [t("ui.ips.title"), x.address === "shared" && t("ui.abuse.shared")],
+      ]),
       x.rows.length > 0 && lines(x.rows, f.at, show, manyServers),
     );
   }
@@ -490,7 +514,7 @@ export function render(ctx: Ctx) {
     const near = new Set(
       [...all].sort((a, b) => away(a) - away(b)).slice(0, FEW),
     );
-    const list = h("div", { className: "ps-stack" });
+    const list = h("div", { className: "stack" });
     const draw = (some: typeof all) => {
       const of = (
         kind: AbuseRow["kind"],

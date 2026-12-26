@@ -5,10 +5,14 @@ import {
   empty,
   field,
   h,
+  initials,
   notice,
   pager,
+  saveBar,
   skeleton,
   table,
+  tabs,
+  toast,
   when,
 } from "../shared/kit";
 import type { StaffActionRow } from "../shared/types";
@@ -29,11 +33,25 @@ const GROUPS: [string, (keyof Editable)[]][] = [
   ],
 ];
 
+const UNITS: Partial<Record<keyof Editable, string>> = {
+  maxWaitMinutes: "minutes",
+  graceDays: "days",
+  requestLogMonths: "months",
+  staffLogMonths: "months",
+  connectionLogDays: "days",
+  accessLogDays: "days",
+};
+
 export async function render(ctx: Ctx) {
   const { root, t, call } = ctx;
-  const form = h("div", { className: "stack" }, skeleton(ctx, 4));
+  const form = h("div", { className: "stack wide" }, skeleton(ctx, 4));
   const log = h("section", { className: "stack" });
-  root.append(form, log);
+  root.append(
+    tabs([
+      { label: t("ui.settings.general"), node: form },
+      { label: t("ui.settings.log"), node: log },
+    ]),
+  );
 
   async function load() {
     const got = await call("settings.read", {});
@@ -44,72 +62,96 @@ export async function render(ctx: Ctx) {
 
   function drawn(now: AllSettings): Node[] {
     const inputs = {} as Record<keyof Editable, HTMLInputElement>;
+    const setting = (name: keyof Editable) => {
+      const [from, to] = RANGES[name];
+      const input = h("input", {
+        type: "number",
+        className: "short",
+        min: String(from),
+        max: String(to),
+        step: name === "cpuOvercommit" ? "0.1" : "1",
+        value: String(now[name]),
+      });
+      inputs[name] = input;
+      const row = field(t(`ui.settings.field.${name}.label`), input, {
+        name,
+        hint: t(`ui.settings.field.${name}.hint`),
+      });
+      const unit = UNITS[name];
+      const value = h("div", { className: "unit" });
+      input.replaceWith(value);
+      value.append(
+        input,
+        h(
+          "span",
+          { className: "muted" },
+          unit ? t(`ui.settings.unit.${unit}`) : "×",
+        ),
+      );
+      return h("div", { className: "setting" }, row);
+    };
     const groups = GROUPS.map(([group, names]) =>
       h(
         "section",
-        { className: "card" },
+        { className: "stack" },
         h("h2", null, t(`ui.settings.group.${group}`)),
-        ...names.map((name) => {
-          const [from, to] = RANGES[name];
-          inputs[name] = h("input", {
-            type: "number",
-            className: "short",
-            min: String(from),
-            max: String(to),
-            step: name === "cpuOvercommit" ? "0.1" : "1",
-            value: String(now[name]),
-          });
-          return field(t(`ui.settings.field.${name}.label`), inputs[name], {
-            name,
-            hint: t(`ui.settings.field.${name}.hint`),
-          });
-        }),
+        h("div", { className: "card lines" }, ...names.map(setting)),
       ),
     );
-    const said = h("span", { role: "status", className: "muted" });
     const later = h("div", { role: "status" });
-    const save = button(
-      t("ui.common.save"),
-      async () => {
-        said.textContent = "";
-        later.replaceChildren();
-        // Only what changed: somebody else may be changing the rest.
-        const changed = Object.fromEntries(
-          Object.entries(inputs)
-            .filter(([n, i]) => i.value !== String(now[n as keyof Editable]))
-            .map(([n, i]) => [n, i.valueAsNumber]),
+    // Only what changed: somebody else may be changing the rest.
+    const changed = () =>
+      Object.fromEntries(
+        Object.entries(inputs)
+          .filter(([n, i]) => i.value !== String(now[n as keyof Editable]))
+          .map(([n, i]) => [n, i.valueAsNumber]),
+      );
+    async function save() {
+      later.replaceChildren();
+      const mine = changed();
+      if (
+        mine.graceDays === 0 &&
+        !(await confirm(ctx, {
+          title: t("ui.settings.no_grace"),
+          text: t("ui.settings.no_grace_text"),
+          action: t("ui.settings.no_grace_action"),
+          danger: true,
+        }))
+      )
+        return false;
+      const saved = await call("settings.save", mine);
+      if (!saved) return false;
+      Object.assign(now, mine);
+      const { notApplied } = saved.value;
+      if (notApplied.length)
+        later.replaceChildren(
+          notice(
+            t("ui.settings.not_applied", { names: notApplied.join(", ") }),
+            "warn",
+          ),
         );
-        if (
-          changed.graceDays === 0 &&
-          !(await confirm(ctx, {
-            title: t("ui.settings.no_grace"),
-            text: t("ui.settings.no_grace_text"),
-            action: t("ui.settings.no_grace_action"),
-          }))
-        )
-          return;
-        const saved = await call("settings.save", changed);
-        if (!saved) return;
-        Object.assign(now, changed);
-        const { notApplied } = saved.value;
-        if (notApplied.length)
-          later.replaceChildren(
-            notice(
-              t("ui.settings.not_applied", { names: notApplied.join(", ") }),
-              "warn",
-            ),
-          );
-        else said.textContent = t("ui.common.saved");
-        await staff(0);
-      },
-      "primary",
+      else toast(t("ui.common.saved"));
+      await staff(0);
+      return true;
+    }
+    const box = h("div", { className: "stack wide" }, ...groups);
+    const undo = () => {
+      for (const [n, i] of Object.entries(inputs))
+        i.value = String(now[n as keyof Editable]);
+    };
+    const bar = saveBar(
+      ctx,
+      box,
+      save,
+      undo,
+      () => Object.keys(changed()).length > 0,
     );
-    for (const g of groups) onEnter(g, save);
+    onEnter(box, bar.querySelector<HTMLButtonElement>("button.primary")!);
     return [
-      ...groups,
+      box,
       later,
-      h("div", { className: "row end" }, said, save),
       ...(now.skipped.length ? [skipped(now.skipped)] : []),
+      bar,
     ];
   }
 
@@ -117,22 +159,26 @@ export async function render(ctx: Ctx) {
     let left = steps.length;
     const card = h(
       "section",
-      { className: "card" },
+      { className: "stack" },
       h("h2", null, t("ui.settings.skipped")),
-      ...steps.map((step) => {
-        const row = h(
-          "div",
-          { className: "row between" },
-          t(`ui.overview.step.${step}.title`),
-          button(t("ui.overview.unskip"), async () => {
-            const input = { step: step as never, skipped: false };
-            if (!(await call("overview.skip", input))) return;
-            // The numbers above may be half written: only this goes.
-            (--left ? row : card).remove();
-          }),
-        );
-        return row;
-      }),
+      h(
+        "div",
+        { className: "card lines" },
+        ...steps.map((step) => {
+          const row = h(
+            "div",
+            { className: "row between" },
+            t(`ui.overview.step.${step}.title`),
+            button(t("ui.overview.unskip"), async () => {
+              const input = { step: step as never, skipped: false };
+              if (!(await call("overview.skip", input))) return;
+              // The numbers above may be half written: only this goes.
+              (--left ? row : card).remove();
+            }),
+          );
+          return row;
+        }),
+      ),
     );
     return card;
   }
@@ -163,21 +209,31 @@ export async function render(ctx: Ctx) {
     if (!got) return;
     const { rows } = got.value;
     log.replaceChildren(
-      h("h2", null, t("ui.settings.log")),
       rows.length
         ? table(
             t("ui.settings.log"),
-            ["when", "who", "what", "about", "detail"].map((c) =>
-              t(`ui.settings.column.${c}`),
-            ),
+            ["who", "what", "when"].map((c) => t(`ui.settings.column.${c}`)),
             rows.map((r) => [
+              h(
+                "div",
+                { className: "who" },
+                initials(r.user_name ?? "-"),
+                h("span", null, r.user_name ?? "-"),
+              ),
+              h(
+                "div",
+                null,
+                known(`ui.settings.action.${r.action}`, r.action),
+                h(
+                  "div",
+                  { className: "muted small" },
+                  said(r).filter(Boolean).join(" · "),
+                ),
+              ),
               when(ctx, r.at),
-              r.user_name ?? "-",
-              known(`ui.settings.action.${r.action}`, r.action),
-              ...said(r).map((text) => text || "-"),
             ]),
           )
-        : empty(t("ui.settings.log_none")),
+        : empty("log", t("ui.settings.log_none")),
       pager(ctx, got.value, staff) ?? "",
     );
   }

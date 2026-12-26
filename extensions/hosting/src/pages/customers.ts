@@ -5,8 +5,11 @@ import {
   confirm,
   copyField,
   type Ctx,
+  empty,
   field,
   h,
+  head,
+  initials,
   notice,
   skeleton,
   when,
@@ -19,9 +22,11 @@ import {
   listing,
   opener,
   operations,
+  orderOf,
   show,
   standing,
   stateBadge,
+  tileOf,
 } from "./services";
 
 /** The pieces of an export as JSON files, each whole and small enough for a page to hand over. */
@@ -61,21 +66,36 @@ export function render(ctx: Ctx) {
     read: (search, page) => ctx.call("customers.list", { search, page }),
     searchLabel: t("ui.customers.search"),
     caption: t("ui.customers.title"),
-    columns: ["name", "email", "number", "billing", "account", "since"].map(
-      (c) => t(`ui.customers.col.${c}`),
+    columns: ["name", "number", "account", "since"].map((c) =>
+      t(`ui.customers.col.${c}`),
     ),
     row: (c) => [
-      opener(c.name, () => {
-        turn++;
-        return open(c.id);
-      }),
-      c.email,
-      c.billing_id,
-      c.billing,
+      h(
+        "div",
+        { className: "who" },
+        initials(c.name),
+        h(
+          "div",
+          null,
+          opener(c.name, () => {
+            turn++;
+            return open(c.id);
+          }),
+          h("div", { className: "muted small" }, c.email),
+        ),
+      ),
+      h(
+        "div",
+        null,
+        c.billing_id,
+        h("div", { className: "muted small" }, c.billing),
+      ),
       account(ctx, !c.activated, !c.user_id),
       when(ctx, c.created_at),
     ],
+    art: "customers",
     empty: t("ui.customers.empty"),
+    soon: t("ui.customers.soon"),
   });
 
   const back = () => {
@@ -98,59 +118,44 @@ export function render(ctx: Ctx) {
   function draw(card: CustomerCard, said?: Node) {
     const { customer: c, user, may } = card;
     const waiting = !!user && !user.activated;
+    ctx.actions.replaceChildren();
     show(
       root,
-      h("div", { className: "row" }, button(t("ui.common.back"), back)),
+      head(ctx, c.name, {
+        back,
+        beside: [account(ctx, waiting, !user)],
+        sub: c.email,
+      }),
       said ? h("div", { role: "status" }, said) : null,
+      waiting && !said ? invited(card) : null,
+      !user && may.manage ? linkForm(card) : null,
       h(
         "section",
         { className: "card" },
-        h(
-          "div",
-          { className: "row" },
-          h("h2", null, c.name),
-          account(ctx, waiting, !user),
-        ),
-        waiting &&
-          c.activation_expires_at &&
-          linkState(c.activation_expires_at),
         facts([
-          [t("ui.customers.col.email"), c.email],
           [
             t("ui.customers.signs_in"),
             user && user.email.toLowerCase() !== c.email.toLowerCase()
               ? user.email
               : null,
           ],
-          [t("ui.customers.col.billing"), card.billing.name],
           [t("ui.customers.col.number"), c.billing_id],
+          [t("ui.customers.col.billing"), card.billing.name],
           [t("ui.customers.language"), c.locale && language(c.locale)],
           [t("ui.customers.col.since"), when(ctx, c.created_at)],
         ]),
-        may.manage &&
-          waiting &&
-          !user.staff &&
-          h(
-            "div",
-            { className: "row" },
-            button(
-              t(
-                card.billing.sends_link
-                  ? "ui.customers.create_link"
-                  : "ui.customers.send",
-              ),
-              () => send(card),
-            ),
-          ),
       ),
-      !user && may.manage ? linkForm(card) : null,
       h(
         "section",
-        { className: "cs-list" },
-        h("h3", { className: "cs-sub" }, t("ui.services.title")),
-        ...(card.services.length
-          ? card.services.map((s) => serviceCard(card, s))
-          : [h("p", { className: "muted" }, t("ui.customers.no_services"))]),
+        { className: "stack" },
+        h("h3", null, t("ui.services.title")),
+        card.services.length
+          ? h(
+              "div",
+              { className: "card lines" },
+              ...card.services.map((s) => serviceLine(card, s)),
+            )
+          : empty("nobody", t("ui.customers.no_services")),
       ),
       may.manage ? exporter(card) : null,
     );
@@ -159,17 +164,40 @@ export function render(ctx: Ctx) {
   const language = (locale: string) =>
     new Intl.DisplayNames(ui.lang, { type: "language" }).of(locale) ?? locale;
 
-  const linkState = (expires: string) =>
-    h(
-      "p",
-      { className: "muted" },
-      t(
-        Date.parse(expires) > Date.now()
-          ? "ui.customers.link_until"
-          : "ui.customers.link_expired",
-        { date: when(ctx, expires) },
+  /** Who has not chosen a password yet, and the link that lets them. */
+  function invited(card: CustomerCard) {
+    const { customer: c, user, may, billing } = card;
+    const until = c.activation_expires_at;
+    return notice(
+      h(
+        "div",
+        { className: "row between" },
+        h(
+          "p",
+          null,
+          until
+            ? t(
+                Date.parse(until) > Date.now()
+                  ? "ui.customers.link_until"
+                  : "ui.customers.link_expired",
+                { date: when(ctx, until) },
+              )
+            : t("ui.customers.account.waiting"),
+        ),
+        may.manage &&
+          !user!.staff &&
+          button(
+            t(
+              billing.sends_link
+                ? "ui.customers.create_link"
+                : "ui.customers.send",
+            ),
+            () => send(card),
+          ),
       ),
+      "warn",
     );
+  }
 
   async function send({ customer, user }: CustomerCard) {
     const mine = turn;
@@ -185,7 +213,7 @@ export function render(ctx: Ctx) {
         ? notice(
             h(
               "div",
-              { className: "cs-list" },
+              { className: "stack" },
               h("p", null, t("ui.customers.hand_over", { date })),
               copyField(ctx, t("ui.customers.activation_link"), url),
             ),
@@ -240,56 +268,63 @@ export function render(ctx: Ctx) {
     return h(
       "section",
       { className: "card" },
-      h("h3", { className: "cs-sub" }, t("ui.customers.link.title")),
+      h("h3", null, t("ui.customers.link.title")),
       refused
         ? notice(t("ui.customers.link.refused", { email: c.email }), "warn")
         : h("p", { className: "muted" }, t("ui.customers.link.intro")),
-      field(t("ui.customers.link.email"), email, { name: "email" }),
-      h("div", { className: "row" }, link),
+      h(
+        "div",
+        { className: "beside" },
+        field(t("ui.customers.link.email"), email, { name: "email" }),
+        link,
+      ),
     );
   }
 
-  const serviceCard = (card: CustomerCard, s: ServiceShown) =>
+  const serviceLine = (card: CustomerCard, s: ServiceShown) =>
     h(
-      "section",
-      { className: "card" },
+      "div",
+      { className: "line" },
+      tileOf(s),
       h(
         "div",
-        { className: "row" },
-        h("h4", { className: "cs-sub" }, s.product_name),
-        stateBadge(ctx, s),
-      ),
-      standing(ctx, s),
-      facts([
-        [t("ui.services.col.order"), s.order_id],
-        [t("ui.services.address"), addressOf(s)],
-        [t("ui.services.domain"), s.domain],
-      ]),
-      h(
-        "div",
-        { className: "row cs-actions" },
-        card.may.services &&
-          button(t("ui.customers.details"), () =>
-            ui.open(
-              `/extensions/hosting/services?service=${encodeURIComponent(s.id)}`,
-            ),
-          ),
-        ...(card.may.manage
-          ? operations(
-              ctx,
-              s,
-              { customer: card.customer.name, graceDays: card.graceDays },
-              async (op) => {
-                const mine = turn;
-                const done = await ctx.call("customers.lifecycle", {
-                  serviceId: s.id,
-                  op,
-                });
-                if (done && mine === turn) await open(card.customer.id);
-              },
+        { className: "grow stack tight" },
+        card.may.services
+          ? opener(s.product_name, () =>
+              ui.open(
+                `/extensions/hosting/services?service=${encodeURIComponent(s.id)}`,
+              ),
             )
-          : []),
+          : h("strong", null, s.product_name),
+        h(
+          "p",
+          { className: "muted small" },
+          [orderOf(ctx, s), s.domain ?? addressOf(s)]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+        standing(ctx, s),
       ),
+      stateBadge(ctx, s),
+      card.may.manage &&
+        h(
+          "div",
+          { className: "row" },
+          ...operations(
+            ctx,
+            s,
+            { customer: card.customer.name, graceDays: card.graceDays },
+            async (op) => {
+              const mine = turn;
+              const done = await ctx.call("customers.lifecycle", {
+                serviceId: s.id,
+                op,
+              });
+              if (done && mine === turn) await open(card.customer.id);
+            },
+            "ghost",
+          ),
+        ),
     );
 
   function exporter({ customer: c }: CustomerCard) {
@@ -344,14 +379,18 @@ export function render(ctx: Ctx) {
     return h(
       "section",
       { className: "card" },
-      h("h3", { className: "cs-sub" }, t("ui.customers.export.title")),
       h(
         "div",
-        null,
-        h("p", { className: "muted" }, t("ui.customers.export.intro")),
-        said,
+        { className: "row between" },
+        h(
+          "div",
+          null,
+          h("h3", null, t("ui.customers.export.title")),
+          h("p", { className: "muted" }, t("ui.customers.export.intro")),
+          said,
+        ),
+        actions,
       ),
-      actions,
     );
   }
 

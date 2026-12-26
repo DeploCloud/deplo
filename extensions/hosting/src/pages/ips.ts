@@ -1,15 +1,17 @@
 import {
   badge,
   button,
+  choices,
   confirm,
   type Ctx,
   empty,
-  field,
   h,
+  initials,
   notice,
   select,
   skeleton,
   table,
+  tip,
   when,
 } from "../shared/kit";
 import type { IpKind } from "../shared/types";
@@ -42,22 +44,28 @@ function whose(
   team: string | null,
   app: string | null,
 ): HTMLElement {
+  const name = customerOf(owner, team) ?? t("ui.ips.no_name");
   return h(
     "div",
-    { className: "ps-holder" },
-    h("div", null, customerOf(owner, team) ?? t("ui.ips.no_name")),
-    owner?.customer || owner?.service
-      ? h(
-          "div",
-          { className: "muted" },
-          owner.service
-            ? t("ui.ips.service", {
-                product: owner.service.product_name,
-                order: owner.service.order_id,
-              })
-            : app,
-        )
-      : badge(t("ui.ips.not_ours")),
+    { className: "who" },
+    initials(name),
+    h(
+      "div",
+      null,
+      h("div", null, name),
+      owner?.customer || owner?.service
+        ? h(
+            "div",
+            { className: "muted small" },
+            owner.service
+              ? t("ui.ips.service", {
+                  product: owner.service.product_name,
+                  order: owner.service.order_id,
+                })
+              : app,
+          )
+        : badge(t("ui.ips.not_ours")),
+    ),
   );
 }
 
@@ -79,7 +87,7 @@ export function lossOf(
 }
 
 export function render(ctx: Ctx) {
-  const { root, t, ui, call } = ctx;
+  const { root, actions, t, ui, call } = ctx;
   const help = h("div", { role: "status" });
 
   async function list(serverId?: string): Promise<void> {
@@ -92,28 +100,19 @@ export function render(ctx: Ctx) {
       );
     const { value } = got;
     if (value.serverId === null)
-      return root.replaceChildren(empty(t("ui.ips.no_server")));
+      return root.replaceChildren(
+        empty("servers", t("ui.servers.empty"), t("ui.servers.empty_text")),
+      );
     const server = value.servers.find((s) => s.id === value.serverId)!;
+    const pick = select(
+      value.servers.map((s) => ({ value: s.id, label: s.name })),
+      server.id,
+      (id) => list(id),
+    );
+    pick.ariaLabel = t("ui.ips.server");
+    actions.replaceChildren(...(value.servers.length > 1 ? [pick] : []));
     root.replaceChildren(
-      h(
-        "div",
-        { className: "ps-stack" },
-        value.servers.length > 1 &&
-          h(
-            "div",
-            { className: "ps-narrow" },
-            field(
-              t("ui.ips.server"),
-              select(
-                value.servers.map((s) => ({ value: s.id, label: s.name })),
-                server.id,
-                (id) => list(id),
-              ),
-            ),
-          ),
-        h("p", { className: "muted" }, t("ui.ips.help")),
-        !server.online && notice(t("ui.ips.offline"), "warn"),
-      ),
+      ...(server.online ? [] : [notice(t("ui.ips.offline"), "warn")]),
       help,
       value.addresses.length
         ? table(
@@ -126,12 +125,12 @@ export function render(ctx: Ctx) {
             ],
             value.addresses.map((a) => row(a, value.addresses, server)),
           )
-        : empty(t("ui.ips.empty")),
+        : empty("addresses", t("ui.ips.empty"), t("ui.ips.empty_text")),
     );
   }
 
   const row = (a: Address, all: Address[], server: Server) => {
-    const actions = {
+    const runs = {
       finish: () => finish(a, server),
       assign: () => assign(a, server),
       release: () => release(a, all, server),
@@ -140,9 +139,10 @@ export function render(ctx: Ctx) {
     return [
       h(
         "div",
-        null,
-        h("div", { className: "mono ps-nowrap" }, a.address),
-        a.usual && h("div", { className: "muted" }, t("ui.ips.usual")),
+        { className: "row" },
+        h("span", { className: "mono" }, a.address),
+        a.usual &&
+          tip(`usual-${a.address}`, t("ui.ips.usual"), t("ui.common.info")),
         !a.onServer &&
           server.online &&
           badge(t("ui.ips.not_on_server"), "warn"),
@@ -153,13 +153,13 @@ export function render(ctx: Ctx) {
       who(a),
       h(
         "div",
-        { className: "row ps-actions" },
+        { className: "row end" },
         ...offers(a).map((what) => {
-          const node = button(t(`ui.ips.${what}`), actions[what]);
+          const node = button(t(`ui.ips.${what}`), runs[what]);
           node.disabled = !server.online && what !== "open_server";
           return node;
         }),
-        button(t("ui.ips.history"), () => showHistory(a.address)),
+        button(t("ui.ips.history"), () => showHistory(a.address), "ghost"),
       ),
     ];
   };
@@ -168,7 +168,7 @@ export function render(ctx: Ctx) {
     if (a.unfinished)
       return h(
         "div",
-        null,
+        { className: "row" },
         whose(ctx, a.unfinished.owner, a.holder?.teamName ?? null, null),
         badge(t("ui.ips.unfinished"), "warn"),
       );
@@ -227,13 +227,9 @@ export function render(ctx: Ctx) {
       notice(
         h(
           "div",
-          { className: "ps-stack" },
+          { className: "row between" },
           h("p", null, t("ui.ips.assign_help")),
-          h(
-            "div",
-            null,
-            button(t("ui.ips.open_server"), () => openServer(server)),
-          ),
+          button(t("ui.ips.open_server"), () => openServer(server)),
         ),
       ),
     );
@@ -251,12 +247,14 @@ export function render(ctx: Ctx) {
 
   async function assign(a: Address, server: Server) {
     let serviceId = "";
-    const search = h("input", { type: "search", maxLength: 200 });
-    const found = select([], "", (id) => {
-      serviceId = id;
-      go.disabled = !id;
+    const search = h("input", {
+      type: "search",
+      maxLength: 200,
+      placeholder: t("ui.ips.search"),
+      ariaLabel: t("ui.ips.search"),
     });
-    const count = h("p", { className: "muted", role: "status" });
+    const found = h("div", { className: "scroll" });
+    const count = h("p", { className: "muted small", role: "status" });
     let last = 0;
     async function look() {
       const mine = ++last;
@@ -270,19 +268,25 @@ export function render(ctx: Ctx) {
       serviceId = "";
       go.disabled = true;
       found.replaceChildren(
-        h("option", { value: "" }, t("ui.ips.choose")),
-        ...services.map((s) =>
-          h(
-            "option",
-            { value: s.id },
-            `${s.customer}: ${t("ui.ips.service", {
+        choices(
+          t("ui.ips.to"),
+          services.map((s) => ({
+            value: s.id,
+            label: s.customer,
+            text: t("ui.ips.service", {
               product: s.product_name,
               order: s.order_id,
-            })}`,
-          ),
+            }),
+            mark: initials(s.customer),
+          })),
+          null,
+          (id) => {
+            serviceId = id;
+            go.disabled = false;
+          },
+          "serviceId",
         ),
       );
-      found.value = "";
       count.textContent = more
         ? t("ui.ips.more_services")
         : services.length
@@ -302,10 +306,10 @@ export function render(ctx: Ctx) {
       title: t("ui.ips.assign_title", { address: a.address }),
       text: h(
         "div",
-        { className: "ps-stack" },
-        h("p", null, t("ui.ips.assign_text")),
-        field(t("ui.ips.search"), search),
-        field(t("ui.ips.to"), found),
+        { className: "stack" },
+        h("p", { className: "muted" }, t("ui.ips.assign_text")),
+        search,
+        found,
         count,
       ),
       action: t("ui.ips.assign"),
@@ -331,7 +335,7 @@ export function render(ctx: Ctx) {
       title: t("ui.ips.release_title", { address: a.address }),
       text: h(
         "div",
-        { className: "ps-stack" },
+        { className: "stack" },
         ...lossOf(t, a, all).map((s) => h("p", null, s)),
       ),
       action: t("ui.ips.release"),
@@ -346,7 +350,7 @@ export function render(ctx: Ctx) {
   }
 
   async function showHistory(address: string) {
-    const body = h("div", { className: "ps-stack" }, skeleton(ctx));
+    const body = h("div", { className: "stack" }, skeleton(ctx));
     const title = h(
       "h2",
       { id: "ips-history" },
@@ -354,7 +358,7 @@ export function render(ctx: Ctx) {
     );
     const dialog: HTMLDialogElement = h(
       "dialog",
-      { className: "ps-wide", "aria-labelledby": title.id },
+      { className: "large", "aria-labelledby": title.id },
       title,
       body,
       h(
@@ -389,8 +393,8 @@ export function render(ctx: Ctx) {
               r.serverName ?? t("ui.ips.server_gone"),
             ]),
           )
-        : empty(t("ui.ips.history_empty")),
-      h("p", { className: "muted" }, t("ui.ips.history_help")),
+        : empty("history", t("ui.ips.history_empty")),
+      h("p", { className: "muted small" }, t("ui.ips.history_help")),
     );
   }
 

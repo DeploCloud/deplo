@@ -344,21 +344,29 @@ test("a catalog that comes back leaves what was written in the form", async (t) 
   assert.deepEqual([row.name, row.disk_gb], ["n8n Large", 50]);
 });
 
+async function toTheEnd(page: Awaited<ReturnType<typeof openPage>>) {
+  while (page.buttons().includes("Next")) await page.press("Next");
+}
+
 test("the form follows the kind of product, and tells a wrong number its range", async (t) => {
   const page = await openPage(t, hosting(), "products");
   await page.press("New product");
   await page.set("name", "Pack");
-  await page.set("id", "pack");
+  assert.equal(page.control("id").value, "pack");
   await page.set("memory_mb", "2000");
   await page.set("mode", "managed");
   assert.equal(page.control("memory_mb").value, "2000");
   assert.ok(page.control("apps"));
   await page.set("cpu_millis", "0");
+  await toTheEnd(page);
   await page.press("Save");
+  // It goes back by itself to the step that has what is wrong.
+  assert.equal(page.body.all("h2")[0].textContent, "Size");
   assert.equal(page.wrong("cpu_millis"), "Enter a number from 0.01 to 1,024.");
   await page.set("mode", "app");
   await page.set("template_slug", "n8n");
   await page.set("cpu_millis", "1");
+  await toTheEnd(page);
   await page.press("Save");
   assert.equal(page.wrong("memory_mb"), "Enter a number from 0.063 to 1,024.");
 });
@@ -403,9 +411,10 @@ test("a half where only a whole number goes is told so", async (t) => {
   const page = await openPage(t, hosting(), "products");
   await page.press("New product");
   await page.set("name", "Pack");
-  await page.set("id", "pack");
+  assert.equal(page.control("id").value, "pack");
   await page.set("mode", "managed");
   await page.set("disk_gb", "10.5");
+  await toTheEnd(page);
   await page.press("Save");
   assert.equal(
     page.wrong("disk_gb"),
@@ -413,6 +422,7 @@ test("a half where only a whole number goes is told so", async (t) => {
   );
   await page.set("disk_gb", "10");
   await page.set("memory_mb", "1.5");
+  await toTheEnd(page);
   await page.press("Save");
   assert.match(page.text(), /Saved\./);
 });

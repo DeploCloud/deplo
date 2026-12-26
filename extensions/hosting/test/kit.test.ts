@@ -28,7 +28,7 @@ test("on a phone each value of a table keeps its column's name, and a screen rea
 
 test("a column with no name, the one of the buttons, writes no label", async (t) => {
   const { body } = await openPage(t, hosting(), "ips");
-  const buttons = body.all("td").filter((c) => c.all(".ps-actions").length);
+  const buttons = body.all("td").filter((c) => c.all(".end").length);
   assert.ok(buttons.length);
   for (const cell of buttons)
     assert.equal(cell.getAttribute("data-label"), null);

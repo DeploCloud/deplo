@@ -42,6 +42,9 @@ export class El extends FakeNode {
   max = "";
   step = "";
   validity = { badInput: false };
+  style: Record<string, string> = {};
+  offsetWidth = 0;
+  offsetHeight = 0;
   onclick?: () => unknown;
   oninput?: () => unknown;
   onchange?: () => unknown;
@@ -106,6 +109,18 @@ export class El extends FakeNode {
   }
   addEventListener(name: string, run: (e: unknown) => unknown) {
     this.heard.push([name, run]);
+  }
+  /** Heard by the control, then by what is around it. */
+  fire(name: "input" | "change") {
+    void this[`on${name}`]?.();
+    for (const [heard, run] of this.heard) if (heard === name) run({});
+    this.parent?.fire(name);
+  }
+  click() {
+    if (!this.disabled) void this.onclick?.();
+  }
+  getBoundingClientRect() {
+    return { left: 0, top: 0, bottom: 0, width: 0 };
   }
   focus() {}
   select() {}
@@ -195,6 +210,7 @@ export async function openPage(
     hidden: false,
     createElement: (tag: string) =>
       new (tag === "input" ? FakeInput : tag === "img" ? FakeImage : El)(tag),
+    createElementNS: (_: string, tag: string) => new El(tag),
     querySelector: (s: string) => body.querySelector(s),
     querySelectorAll: (s: string) => body.querySelectorAll(s),
     getElementById: (id: string) =>
@@ -209,8 +225,10 @@ export async function openPage(
       timers.push(timer);
       return timer;
     },
+    innerWidth: 1280,
     location: { hash: `#/${area}` },
     Node: FakeNode,
+    HTMLElement: El,
     HTMLInputElement: FakeInput,
     HTMLImageElement: FakeImage,
   };
@@ -286,19 +304,28 @@ export async function openPage(
       await settle();
     },
     /** The control of a field, by the name a refusal gives it. */
-    control: (name: string) =>
-      one(
-        body
-          .all(`[data-field="${name}"]`)
-          .flatMap((f) => f.all("input,select,textarea")),
-        `field "${name}"`,
-      ),
+    control(name: string) {
+      const found = body
+        .all(`[data-field="${name}"]`)
+        .flatMap((f) => f.all("input,select,textarea"));
+      const radios = found.filter((c) => c.type === "radio");
+      return radios.length
+        ? one([radios[0], ...radios.filter((c) => c.checked)], name)
+        : one(found, `field "${name}"`);
+    },
     async set(name: string, value: string | boolean) {
-      const c = this.control(name);
-      if (typeof value === "boolean") c.checked = value;
+      let c = this.control(name);
+      if (c.type === "radio") {
+        const all = body.all(`[data-field="${name}"]`).at(-1)!.all("input");
+        c = one(
+          all.filter((r) => r.value === value && !r.disabled),
+          `choice "${value}" of "${name}"`,
+        );
+        for (const r of all) r.checked = r === c;
+      } else if (typeof value === "boolean") c.checked = value;
       else c.value = value;
-      c.oninput?.();
-      c.onchange?.();
+      c.fire("input");
+      c.fire("change");
       await settle();
     },
     /** What is wrong under a field. */

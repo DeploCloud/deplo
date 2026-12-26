@@ -23,9 +23,7 @@ test("the form asks in words for what is missing, field by field", async (t) => 
 test("visits need a domain, and never read the connections instead", async (t) => {
   const host = hosting();
   const page = await openPage(t, host, "abuse");
-  const look = page.body.all("select")[0];
-  look.value = "visits";
-  look.onchange?.();
+  await page.set("look", "visits");
   page.control("ip").value = "203.0.113.11";
   page.control("at").value = "2026-12-20T10:00:00";
   await page.press("Search");

@@ -37,11 +37,21 @@ export function mount(ui: UI) {
     hidden: true,
   });
   const root = h("main");
+  const actions = h("div", { className: "row" });
   document.documentElement.lang = ui.lang;
   document.title = t(`ui.${area}.title`);
   document.body.append(
-    h("h1", null, t(`ui.${area}.title`)),
-    h("p", { className: "muted" }, t(`ui.${area}.intro`)),
+    h(
+      "header",
+      { className: "title" },
+      h(
+        "div",
+        null,
+        h("h1", null, t(`ui.${area}.title`)),
+        h("p", { className: "muted" }, t(`ui.${area}.intro`)),
+      ),
+      actions,
+    ),
     failed,
     root,
   );
@@ -105,7 +115,13 @@ export function mount(ui: UI) {
     }
     return null;
   };
-  pages[area].render({ ui, root, t, call: call as Ctx["call"] });
+  pages[area].render({
+    ui,
+    root,
+    actions,
+    t,
+    call: call as Ctx["call"],
+  });
 }
 
 // Outside Deplo there are no messages to translate with: the SDK's own reason is all there is.

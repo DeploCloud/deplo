@@ -535,15 +535,43 @@ test("the page turns one on at the address written there", async (t) => {
   assert.match(page.text(), /they are shown only this time/);
 });
 
-test("how to connect is open until the billing calls, and a call is told in words", async (t) => {
+test("connecting goes a step at a time, shows the key once, and sees the first call by itself", async (t) => {
+  const host = hosting();
+  const page = await openPage(t, host, "integrations");
+  await page.press("Connect a billing system");
+  assert.equal(page.control("type").value, "whmcs");
+  await page.press("Next");
+  await page.set("callbackUrl", "billing.example.com");
+  await page.press("Create and show the key");
+  assert.match(page.text(), /Copy the folder/);
+  await page.press("Next");
+  const values = page.body.all(".copy").flatMap((f) => f.all("input"));
+  const [made] = await host.inside(() => all("integrations"));
+  assert.ok(values.some((i) => i.value.startsWith(made.key_prefix)));
+  assert.ok(values.some((i) => i.value === made.callback_secret));
+  await page.press("Next");
+  await page.press("Check for calls");
+  assert.match(page.text(), /has not called with this key yet/);
+  await host.inside(() =>
+    update(
+      "integrations",
+      { id: made.id },
+      { last_seen_at: "2026-12-25T10:00:00.000Z" },
+    ),
+  );
+  await page.press("Check for calls");
+  assert.match(page.text(), /Now create a product in WHMCS/);
+  await page.press("Done");
+  assert.equal(page.body.all(".badge")[0].textContent, "Connected");
+});
+
+test("a page offers to finish connecting until the billing calls, and a call is told in words", async (t) => {
   const host = hosting();
   const { id } = await value(save(host));
   await value(act(host, "new_key", id));
   const page = await openPage(t, host, "integrations");
   await page.press("Open");
-  const steps = () =>
-    page.body.all("details").find((d) => /How to connect/.test(d.textContent));
-  assert.equal(steps()?.open, true);
+  assert.ok(page.buttons().includes("Finish connecting"));
   await host.inside(async () => {
     const at = "2026-12-25T10:00:00.000Z";
     await update("integrations", { id }, { last_seen_at: at });
@@ -559,7 +587,7 @@ test("how to connect is open until the billing calls, and a call is told in word
   });
   await page.press("Back");
   await page.press("Open");
-  assert.equal(steps()?.open, false);
+  assert.ok(!page.buttons().includes("Finish connecting"));
   const cells = page.body.all("td").map((c) => c.textContent);
   assert.match(cells[1], /^Refused/);
 });
@@ -571,6 +599,7 @@ test("red is only for the yes that turns a billing system off", async (t) => {
   const page = await openPage(t, host, "integrations");
   await page.press("Open");
   assert.equal(page.button("Turn off").className, "");
+  await page.press("Connection");
   await page.press("New key");
   assert.equal(page.button("New key").className, "primary");
   await page.press("Cancel");
@@ -713,6 +742,7 @@ test("a new key or secret leaves what is being written in the settings", async (
   await page.press("Open");
   assert.equal(page.body.all(".badge")[0].textContent, "Connected");
   await page.set("perMinute", "300");
+  await page.press("Connection");
   for (const what of ["New secret", "New key"]) {
     await page.press(what);
     await page.press(what);

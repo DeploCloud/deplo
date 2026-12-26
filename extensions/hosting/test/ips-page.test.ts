@@ -61,7 +61,7 @@ test("the usual address says why it cannot be dedicated", async (t) => {
     use.all("option").map((o) => o.disabled),
     [false, false, true],
   );
-  assert.match(page.text(), /goes out to the internet from it/);
+  assert.match(page.text(), /go out to the internet from it/);
 });
 
 test("an address is given to a service found by its customer", async (t) => {
@@ -69,13 +69,15 @@ test("an address is given to a service found by its customer", async (t) => {
   await twoCustomers(host);
   const page = await openPage(t, host, "ips");
   await page.press("Give to a service");
-  const pick = page.body.all("dialog").flatMap((d) => d.all("select"))[0];
   assert.deepEqual(
-    pick.all("option").map((o) => o.value),
-    ["", "svc_2", "svc_1"],
+    page.body
+      .all(".choice")
+      .flatMap((c) => c.all("input"))
+      .map((i) => i.value),
+    ["svc_2", "svc_1"],
   );
-  pick.value = "svc_1";
-  pick.onchange?.();
+  assert.equal(page.button("Give to a service").disabled, true);
+  await page.set("serviceId", "svc_1");
   await page.press("Give to a service");
   // The last button with this name: the other free address.
   assert.deepEqual(holders(host), ["203.0.113.12"]);

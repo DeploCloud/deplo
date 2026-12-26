@@ -1,3 +1,5 @@
+import { landing, type SketchName } from "../shared/art";
+import { icon } from "../shared/iso";
 import {
   badge,
   button,
@@ -5,12 +7,17 @@ import {
   type Ctx,
   empty,
   field,
+  gauge,
   h,
+  head,
+  meter,
   notice,
   pager,
   select,
   skeleton,
+  stepper,
   table,
+  tip,
   type Tone,
   when,
 } from "../shared/kit";
@@ -82,7 +89,10 @@ export interface Listing<R> {
   caption: string;
   columns: string[];
   row(row: R): (Node | string | null)[];
+  art: SketchName;
   empty: string;
+  /** What will bring the first one. */
+  soon: string;
   /** Something other than the search narrows the list. */
   filtered?(): boolean;
 }
@@ -90,8 +100,19 @@ export interface Listing<R> {
 /** A list with its search; the function it gives back shows it again where it was left. */
 export function listing<R>(ctx: Ctx, l: Listing<R>) {
   const { t, root } = ctx;
-  const search = h("input", { type: "search", maxLength: 200 });
-  const box = h("div", { className: "cs-list" });
+  const search = h("input", {
+    type: "search",
+    maxLength: 200,
+    placeholder: l.searchLabel,
+    ariaLabel: l.searchLabel,
+  });
+  const box = h("div", { className: "stack" });
+  const filters = h(
+    "div",
+    { className: "filters" },
+    search,
+    l.filter?.(() => load(0)),
+  );
   let page = 0;
   let turn = 0;
   let typing: ReturnType<typeof setTimeout>;
@@ -109,10 +130,14 @@ export function listing<R>(ctx: Ctx, l: Listing<R>) {
     const { value } = got;
     page = value.page;
     const narrowed = search.value.trim() || l.filtered?.();
+    // There is nothing to look for in a place that never had anything.
+    filters.hidden = !value.rows.length && !narrowed && !page;
     box.replaceChildren(
       value.rows.length
         ? table(l.caption, l.columns, value.rows.map(l.row))
-        : empty(narrowed ? t("ui.common.no_results") : l.empty),
+        : narrowed
+          ? empty("match", t("ui.common.no_results"))
+          : empty(l.art, l.empty, l.soon),
       ...[pager(ctx, value, load)].filter((n) => n !== null),
     );
   };
@@ -122,15 +147,8 @@ export function listing<R>(ctx: Ctx, l: Listing<R>) {
   };
   return () => {
     if (!box.childElementCount) box.append(skeleton(ctx));
-    root.replaceChildren(
-      h(
-        "div",
-        { className: "cs-filters" },
-        field(l.searchLabel, search),
-        l.filter?.(() => load(0)),
-      ),
-      box,
-    );
+    ctx.actions.replaceChildren();
+    root.replaceChildren(filters, box);
     return load(page);
   };
 }
@@ -138,7 +156,7 @@ export function listing<R>(ctx: Ctx, l: Listing<R>) {
 export const facts = (rows: [string, Node | string | null | false][]) =>
   h(
     "dl",
-    { className: "cs-facts" },
+    { className: "facts" },
     ...rows
       .filter(([, value]) => value)
       .map(([name, value]) =>
@@ -172,6 +190,42 @@ const STEP: Record<string, string> = {
   wait: "start",
 };
 
+const ORDER = ["account", "space", "address", "install", "domain", "start"];
+const stepOf = ({ step }: ServiceShown) =>
+  `ui.services.step.${STEP[step ?? ""] ?? (step ? "last" : "waiting")}`;
+
+/** A creation as it goes: it lands on its server, one step after the other. */
+function coming(ctx: Ctx, s: ServiceShown) {
+  const { t } = ctx;
+  const steps = ORDER.filter((step) => step !== "domain" || s.domain);
+  const at = s.step ? steps.indexOf(STEP[s.step] ?? "") : 0;
+  return h(
+    "section",
+    { className: "card coming", role: "status" },
+    landing(),
+    stepper(
+      steps.map((step, i) => ({
+        label: t(`ui.services.step.${step}`),
+        done: at < 0 || i < at,
+      })),
+      at < 0 ? steps.length - 1 : at,
+      undefined,
+      false,
+    ),
+    h(
+      "div",
+      { className: "says" },
+      h("h3", null, t(stepOf(s))),
+      s.deadline_at &&
+        h(
+          "p",
+          { className: "muted" },
+          t("ui.services.deadline", { date: when(ctx, s.deadline_at) }),
+        ),
+    ),
+  );
+}
+
 /** It is there: it has an address, and something to measure. */
 const exists = ({ state }: ServiceShown) =>
   state === "active" || state === "suspended" || state === "closing";
@@ -189,25 +243,7 @@ export function standing(ctx: Ctx, s: ServiceShown): HTMLElement | null {
   const { t } = ctx;
   if (s.job === "cleanup") return notice(t("ui.services.cleanup"), "warn");
   if (s.state === "provisioning")
-    return notice(
-      h(
-        "div",
-        null,
-        h(
-          "p",
-          null,
-          t(
-            `ui.services.step.${STEP[s.step ?? ""] ?? (s.step ? "last" : "waiting")}`,
-          ),
-        ),
-        s.deadline_at &&
-          h(
-            "p",
-            { className: "muted" },
-            t("ui.services.deadline", { date: when(ctx, s.deadline_at) }),
-          ),
-      ),
-    );
+    return h("p", { className: "muted small" }, t(stepOf(s)));
   if (exists(s) && FOR_STAFF.includes(s.error_code ?? ""))
     return notice(t(`ui.error.${s.error_code}`), "bad");
   if (s.job === "move") return notice(t("ui.services.moving"));
@@ -263,6 +299,7 @@ export function operations(
   s: ServiceShown,
   more: { customer: string; graceDays: number },
   run: (op: LifecycleOp) => unknown,
+  look: "" | "ghost" = "",
 ): HTMLButtonElement[] {
   const { t } = ctx;
   const name = {
@@ -270,31 +307,32 @@ export function operations(
     order: s.order_id,
     customer: more.customer,
   };
+  const ask = async (op: LifecycleOp) => {
+    if (op === "suspend" || op === "close") {
+      const date = day(ctx, Date.now() + more.graceDays * DAY_MS);
+      const yes = await confirm(ctx, {
+        title: t(`ui.services.confirm.${op}.title`, name),
+        text: t(
+          s.state === "failed"
+            ? "ui.services.confirm.close.failed"
+            : op === "close" && !more.graceDays
+              ? "ui.services.confirm.close.now"
+              : `ui.services.confirm.${op}.text`,
+          { ...name, date },
+        ),
+        action: t(
+          op === "close"
+            ? "ui.services.confirm.close.action"
+            : "ui.common.op.suspend",
+        ),
+        danger: true,
+      });
+      if (!yes) return;
+    }
+    await run(op);
+  };
   return opsOf(s).map((op) =>
-    button(t(`ui.common.op.${op}`), async () => {
-      if (op === "suspend" || op === "close") {
-        const date = day(ctx, Date.now() + more.graceDays * DAY_MS);
-        const yes = await confirm(ctx, {
-          title: t(`ui.services.confirm.${op}.title`, name),
-          text: t(
-            s.state === "failed"
-              ? "ui.services.confirm.close.failed"
-              : op === "close" && !more.graceDays
-                ? "ui.services.confirm.close.now"
-                : `ui.services.confirm.${op}.text`,
-            { ...name, date },
-          ),
-          action: t(
-            op === "close"
-              ? "ui.services.confirm.close.action"
-              : "ui.common.op.suspend",
-          ),
-          danger: true,
-        });
-        if (!yes) return;
-      }
-      await run(op);
-    }),
+    button(t(`ui.common.op.${op}`), () => ask(op), look),
   );
 }
 
@@ -329,94 +367,92 @@ function resources(ctx: Ctx, { service: s, usage }: ServiceDetail) {
     memory_mb: now?.memory_mb,
     disk_gb: now?.disk_mb,
   };
-  const used = (limit: LimitName) => {
-    if (!(limit in measured)) return "-";
-    const n = measured[limit];
-    if (n === null || n === undefined) return t("ui.common.not_measured");
-    return limit === "disk_gb" ? size(n) : sold(limit, n);
-  };
   const traffic = (mb: number | null | undefined) =>
     mb === null || mb === undefined ? t("ui.common.not_measured") : size(mb);
   const live = exists(s);
-  const columns = ["resource", "sold", ...(live ? ["used"] : [])];
+  const line = (l: LimitName) => {
+    const most = s[l] === null ? t("ui.common.not_sold") : sold(l, s[l]);
+    const n = live ? measured[l] : null;
+    if (!live || !(l in measured))
+      return gauge(t(`ui.common.limit.${l}`), most);
+    if (n === null || n === undefined)
+      return gauge(
+        t(`ui.common.limit.${l}`),
+        most,
+        t("ui.common.not_measured"),
+      );
+    // The disk is sold in GB and measured in MB.
+    const whole = (s[l] ?? 0) * (l === "disk_gb" ? 1024 : 1);
+    return gauge(
+      t(`ui.common.limit.${l}`),
+      t("ui.services.used_of", {
+        used: l === "disk_gb" ? size(n) : sold(l, n),
+        sold: most,
+      }),
+      whole
+        ? meter(n, whole, n >= whole ? "bad" : n >= whole * 0.85 ? "warn" : "")
+        : null,
+    );
+  };
   return h(
     "section",
     { className: "card" },
-    h("h3", { className: "cs-sub" }, t("ui.services.resources")),
-    table(
-      t("ui.services.resources"),
-      columns.map((c) => t(`ui.services.col.${c}`)),
-      LIMIT_NAMES.filter((l) => s[l] !== null || l in measured).map((l) => [
-        t(`ui.common.limit.${l}`),
-        s[l] === null ? t("ui.common.not_sold") : sold(l, s[l]),
-        ...(live ? [used(l)] : []),
-      ]),
-    ),
-    live &&
-      facts([
-        [t("ui.services.traffic"), traffic(now?.traffic_mb)],
-        [
+    h("h3", null, t("ui.services.resources")),
+    h(
+      "div",
+      { className: "gauges" },
+      ...LIMIT_NAMES.filter((l) => s[l] !== null || l in measured).map(line),
+      live && gauge(t("ui.services.traffic"), traffic(now?.traffic_mb)),
+      live &&
+        gauge(
           t("ui.services.traffic_before"),
           traffic(usage?.previous_month.traffic_mb),
-        ],
-      ]),
+        ),
+    ),
   );
 }
 
+/** The button that takes it to another server: the question names where, and what is lost on the way. */
 function mover(ctx: Ctx, d: ServiceDetail, reload: () => unknown) {
   const { t } = ctx;
   const { service: s, rooms } = d;
   const byHand = d.ips.filter((i) => i.given_by).map((i) => i.address);
   if (!d.may.manage || s.mode !== "app" || s.state !== "active" || s.job)
-    return null;
-  const title = h("h3", { className: "cs-sub" }, t("ui.services.move.title"));
-  if (!rooms.length)
-    return h(
-      "section",
-      { className: "card" },
-      title,
-      h("p", { className: "muted" }, t("ui.services.move.none")),
+    return [];
+  const move = button(t("ui.services.move.action"), async () => {
+    const to = select(
+      rooms.map((r) => ({ value: r.id, label: r.name })),
+      rooms[0].id,
     );
-  const to = select(
-    rooms.map((r) => ({ value: r.id, label: r.name })),
-    rooms[0].id,
-  );
-  return h(
-    "section",
-    { className: "card" },
-    title,
-    field(t("ui.services.move.to"), to),
-    h(
-      "div",
-      { className: "row" },
-      button(t("ui.services.move.action"), async () => {
-        const server = rooms.find((r) => r.id === to.value)!;
-        const yes = await confirm(ctx, {
-          title: t("ui.services.move.confirm", {
-            service: s.product_name,
-            server: server.name,
-          }),
-          text: h(
-            "div",
-            null,
-            h("p", null, t("ui.services.move.text")),
-            byHand.length > 0 &&
-              h(
-                "p",
-                null,
-                t("ui.services.move.given", { ips: byHand.join(", ") }),
-              ),
-            s.domain &&
-              h("p", null, t("ui.services.move.domain", { domain: s.domain })),
+    const yes = await confirm(ctx, {
+      title: t("ui.services.move.confirm", { service: s.product_name }),
+      text: h(
+        "div",
+        { className: "stack" },
+        field(t("ui.services.move.to"), to),
+        h("p", null, t("ui.services.move.text")),
+        byHand.length > 0 &&
+          notice(
+            t("ui.services.move.given", { ips: byHand.join(", ") }),
+            "warn",
           ),
-          action: t("ui.services.move.action"),
-        });
-        if (!yes) return;
-        if (await ctx.call("services.move", { id: s.id, serverId: server.id }))
-          await reload();
-      }),
-    ),
-  );
+        s.domain &&
+          notice(t("ui.services.move.domain", { domain: s.domain }), "warn"),
+      ),
+      action: t("ui.services.move.action"),
+    });
+    if (
+      yes &&
+      (await ctx.call("services.move", { id: s.id, serverId: to.value }))
+    )
+      await reload();
+  });
+  move.disabled = !rooms.length;
+  return [
+    !rooms.length &&
+      tip("no-room", t("ui.services.move.none"), t("ui.common.info")),
+    move,
+  ];
 }
 
 export function render(ctx: Ctx) {
@@ -429,40 +465,51 @@ export function render(ctx: Ctx) {
   const list = listing(ctx, {
     read: (search, page) => ctx.call("services.list", { search, state, page }),
     searchLabel: t("ui.services.search"),
-    filter: (reload) =>
-      field(
-        t("ui.services.col.state"),
-        select(
-          [
-            { value: "", label: t("ui.common.all") },
-            ...STATES.map((s) => ({
-              value: s as string,
-              label: t(`ui.common.state.${s}`),
-            })),
-          ],
-          state ?? "",
-          (value) => {
-            state = STATES.find((s) => s === value);
-            reload();
-          },
-        ),
-      ),
+    filter: (reload) => {
+      const node = select(
+        [
+          { value: "", label: t("ui.services.any_state") },
+          ...STATES.map((s) => ({
+            value: s as string,
+            label: t(`ui.common.state.${s}`),
+          })),
+        ],
+        state ?? "",
+        (value) => {
+          state = STATES.find((s) => s === value);
+          reload();
+        },
+      );
+      node.ariaLabel = t("ui.services.col.state");
+      return node;
+    },
     filtered: () => !!state,
     caption: t("ui.services.title"),
-    columns: ["service", "customer", "order", "state", "created"].map((c) =>
+    columns: ["service", "customer", "state", "created"].map((c) =>
       t(`ui.services.col.${c}`),
     ),
     row: (s) => [
-      opener(s.product_name, () => {
-        turn++;
-        return open(s.id);
-      }),
+      h(
+        "div",
+        { className: "who" },
+        tileOf(s),
+        h(
+          "div",
+          null,
+          opener(s.product_name, () => {
+            turn++;
+            return open(s.id);
+          }),
+          h("div", { className: "muted small" }, orderOf(ctx, s)),
+        ),
+      ),
       s.customer_name,
-      s.order_id,
       stateBadge(ctx, s),
       when(ctx, s.created_at),
     ],
+    art: "services",
     empty: t("ui.services.empty"),
+    soon: t("ui.services.soon"),
   });
   const back = () => {
     opened++;
@@ -484,6 +531,7 @@ export function render(ctx: Ctx) {
 
   function draw(d: ServiceDetail, quiet = false) {
     const mine = ++opened;
+    ctx.actions.replaceChildren();
     if (quiet) redraw(root, view(d));
     else show(root, ...view(d));
     if (inProgress(d.service)) setTimeout(() => refresh(d, mine), POLL_MS);
@@ -495,23 +543,48 @@ export function render(ctx: Ctx) {
     const again = async () => {
       if (mine === turn) await open(s.id);
     };
+    const run = async (op: LifecycleOp) => {
+      if (await ctx.call("services.lifecycle", { serviceId: s.id, op }))
+        await again();
+    };
     return [
-      h("div", { className: "row" }, button(t("ui.common.back"), back)),
+      head(ctx, s.product_name, {
+        back,
+        beside: [stateBadge(ctx, s)],
+        sub: orderOf(ctx, s),
+        actions: d.may.manage
+          ? [
+              ...mover(ctx, d, again),
+              ...operations(
+                ctx,
+                s,
+                { customer: customer?.name ?? "", graceDays: d.graceDays },
+                run,
+              ),
+              s.state === "failed" &&
+                button(
+                  t("ui.common.retry"),
+                  async () => {
+                    if (await ctx.call("services.retry", { id: s.id }))
+                      await again();
+                  },
+                  "primary",
+                ),
+            ]
+          : [],
+      }),
+      s.state === "provisioning" && s.job !== "cleanup"
+        ? coming(ctx, s)
+        : standing(ctx, s),
+      d.pending.length
+        ? notice(
+            t("ui.services.pending", { names: d.pending.join(", ") }),
+            "bad",
+          )
+        : null,
       h(
         "section",
         { className: "card" },
-        h(
-          "div",
-          { className: "row" },
-          h("h2", null, s.product_name),
-          stateBadge(ctx, s),
-        ),
-        standing(ctx, s),
-        d.pending.length > 0 &&
-          notice(
-            t("ui.services.pending", { names: d.pending.join(", ") }),
-            "bad",
-          ),
         facts([
           [
             t("ui.services.col.customer"),
@@ -524,7 +597,6 @@ export function render(ctx: Ctx) {
                   )
                 : customer.name),
           ],
-          [t("ui.services.col.order"), s.order_id],
           [t("ui.services.kind"), t(`ui.common.mode.${s.mode}`)],
           [t("ui.services.app"), s.app_name],
           [t("ui.services.address"), addressOf(s)],
@@ -532,53 +604,35 @@ export function render(ctx: Ctx) {
           [t("ui.services.server"), d.server],
           [t("ui.services.col.created"), when(ctx, s.created_at)],
           [t("ui.services.ready"), s.ready_at && when(ctx, s.ready_at)],
+          [t("ui.ips.title"), d.ips.length > 0 && addresses(d)],
         ]),
-        d.may.manage &&
-          h(
-            "div",
-            { className: "row cs-actions" },
-            s.state === "failed" &&
-              button(
-                t("ui.common.retry"),
-                async () => {
-                  if (await ctx.call("services.retry", { id: s.id }))
-                    await again();
-                },
-                "primary",
-              ),
-            ...operations(
-              ctx,
-              s,
-              { customer: customer?.name ?? "", graceDays: d.graceDays },
-              async (op) => {
-                if (
-                  await ctx.call("services.lifecycle", { serviceId: s.id, op })
-                )
-                  await again();
-              },
-            ),
-          ),
       ),
       resources(ctx, d),
-      d.ips.length
-        ? h(
-            "section",
-            { className: "card" },
-            h("h3", { className: "cs-sub" }, t("ui.ips.title")),
-            ...d.ips.map((ip) =>
-              h(
-                "div",
-                { className: "row" },
-                h("span", { className: "mono" }, ip.address),
-                badge(t(`ui.common.ip.${ip.kind}`)),
-                ip.main && d.ips.length > 1 && badge(t("ui.services.ip_main")),
-              ),
-            ),
-          )
-        : null,
-      mover(ctx, d, again),
     ];
   }
+
+  const addresses = ({ ips }: ServiceDetail) =>
+    h(
+      "ul",
+      { className: "specs" },
+      ...ips.map((ip) =>
+        h(
+          "li",
+          null,
+          h("span", { className: "mono" }, ip.address),
+          h(
+            "span",
+            { className: "muted" },
+            [
+              t(`ui.common.ip.${ip.kind}`),
+              ip.main && ips.length > 1 && t("ui.services.ip_main"),
+            ]
+              .filter(Boolean)
+              .join(", "),
+          ),
+        ),
+      ),
+    );
 
   /** Follows a creation or a move on its own; quiet, and never under an open question. */
   async function refresh(d: ServiceDetail, mine: number) {
@@ -604,6 +658,12 @@ export function render(ctx: Ctx) {
 /** A name that opens what it names. */
 export const opener = (name: string, open: () => unknown) => {
   const node = button(name, open);
-  node.classList.add("cs-link");
+  node.className = "link";
   return node;
 };
+
+export const tileOf = ({ mode }: Pick<ServiceShown, "mode">) =>
+  h("span", { className: "tile" }, icon(mode === "managed" ? "layers" : "box"));
+
+export const orderOf = ({ t }: Ctx, { order_id }: ServiceShown) =>
+  `${t("ui.services.col.order")} ${order_id}`;

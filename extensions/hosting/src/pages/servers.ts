@@ -1,13 +1,15 @@
+import { icon } from "../shared/iso";
 import {
   badge,
   button,
   confirm,
   type Ctx,
   empty,
+  gauge,
   h,
+  meter,
   notice,
   skeleton,
-  table,
 } from "../shared/kit";
 import type { LimitName } from "../shared/types";
 import type { ServerRow } from "../staff/servers";
@@ -22,78 +24,82 @@ const RESOURCES: ["cpuMillis" | "memoryMb" | "diskGb", LimitName][] = [
 export function render(ctx: Ctx) {
   const { root, t, call } = ctx;
 
-  async function list() {
+  async function list(): Promise<void> {
     root.replaceChildren(skeleton(ctx));
     const got = await call("servers.list", {});
-    if (!got) return root.replaceChildren(button(t("ui.common.retry"), list));
+    if (!got)
+      return root.replaceChildren(button(t("ui.common.retry"), () => list()));
     root.replaceChildren(
-      ...(got.value.length
-        ? [
-            h("p", { className: "muted" }, t("ui.servers.help")),
-            h("div", { className: "ps-cards" }, ...got.value.map(card)),
-          ]
-        : [empty(t("ui.servers.empty"))]),
+      got.value.length
+        ? h("div", { className: "tiles" }, ...got.value.map(card))
+        : empty("servers", t("ui.servers.empty"), t("ui.servers.empty_text")),
     );
   }
 
-  const free = (s: ServerRow, key: (typeof RESOURCES)[number]) => {
-    if (!s.room) return t("ui.servers.unknown");
-    const n = s.room[key[0]];
-    return n < 0
-      ? badge(t("ui.servers.over", { amount: amount(ctx, key[1], -n) }), "warn")
-      : amount(ctx, key[1], n);
+  const resource = (s: ServerRow, [key, limit]: (typeof RESOURCES)[number]) => {
+    const label = t(`ui.common.limit.${limit}`);
+    if (!s.room) return gauge(label, t("ui.servers.unknown"));
+    const [sold, room] = [s.sold[key], s.room[key]];
+    return gauge(
+      label,
+      room < 0
+        ? badge(
+            t("ui.servers.over", { amount: amount(ctx, limit, -room) }),
+            "warn",
+          )
+        : t("ui.servers.amounts", {
+            free: amount(ctx, limit, room),
+            sold: amount(ctx, limit, sold),
+          }),
+      meter(sold, sold + Math.max(room, 0), room < 0 ? "bad" : ""),
+    );
   };
 
   const card = (s: ServerRow) => {
     // Only a server that shares them needs somebody to accept it.
     const refused = s.sharedUserIds === true && !s.accepted;
+    const why =
+      (refused && t("ui.servers.refused")) ||
+      (!s.room && t("ui.servers.unknown_why")) ||
+      (s.room &&
+        RESOURCES.some(([key]) => s.room![key] < 0) &&
+        t("ui.servers.over_why"));
     return h(
       "section",
       { className: "card" },
       h(
         "div",
-        { className: "row" },
-        h("h2", null, s.name),
+        { className: "who" },
+        h("span", { className: "tile" }, icon("server")),
+        h(
+          "div",
+          { className: "grow" },
+          h("h2", null, s.name),
+          h(
+            "p",
+            { className: "muted small" },
+            t("ui.servers.services", { count: s.services }),
+          ),
+        ),
         !s.online && badge(t("ui.servers.offline"), "bad"),
-        s.sharedUserIds &&
-          s.accepted &&
-          badge(t("ui.servers.accepted"), "warn"),
-        h(
-          "span",
-          { className: "muted" },
-          t("ui.servers.services", { count: s.services }),
-        ),
       ),
-      table(
-        t("ui.servers.table", { server: s.name }),
-        ["", t("ui.servers.sold"), t("ui.servers.free")],
-        RESOURCES.map((key) => [
-          t(`ui.common.limit.${key[1]}`),
-          amount(ctx, key[1], s.sold[key[0]]),
-          free(s, key),
-        ]),
-      ),
-      !s.room && notice(t("ui.servers.unknown_why"), "warn"),
-      s.room &&
-        RESOURCES.some(([key]) => s.room![key] < 0) &&
-        notice(t("ui.servers.over_why"), "warn"),
-      refused && notice(t("ui.servers.refused"), "warn"),
+      ...RESOURCES.map((r) => resource(s, r)),
+      why && notice(why, "warn"),
       s.sharedUserIds === null &&
-        h("p", { className: "muted" }, t("ui.servers.unchecked")),
-      refused &&
-        s.mayAccept &&
-        h(
-          "div",
-          null,
-          button(t("ui.servers.accept"), () => accept(s, true)),
-        ),
+        h("p", { className: "muted small" }, t("ui.servers.unchecked")),
       s.sharedUserIds === true &&
-        s.accepted &&
-        s.mayAccept &&
+        (s.accepted || s.mayAccept) &&
         h(
           "div",
-          null,
-          button(t("ui.servers.unaccept"), () => accept(s, false)),
+          { className: "row between" },
+          s.accepted &&
+            h("span", { className: "muted small" }, t("ui.servers.accepted")),
+          s.mayAccept &&
+            button(
+              t(s.accepted ? "ui.servers.unaccept" : "ui.servers.accept"),
+              () => accept(s, !s.accepted),
+              s.accepted ? "ghost" : "",
+            ),
         ),
     );
   };
@@ -105,7 +111,7 @@ export function render(ctx: Ctx) {
       }),
       text: h(
         "div",
-        { className: "ps-stack" },
+        { className: "stack" },
         ...(accepted
           ? ["ui.servers.accept_what", "ui.servers.accept_risk"]
           : ["ui.servers.stop_what"]

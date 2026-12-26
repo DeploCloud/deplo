@@ -1,11 +1,16 @@
+import { setupArt } from "../shared/art";
+import type { IconName } from "../shared/icons";
+import { icon } from "../shared/iso";
 import {
-  badge,
   button,
   type Ctx,
+  empty,
   h,
-  notice,
   skeleton,
+  stepper,
+  tip,
   type Tone,
+  wizard,
 } from "../shared/kit";
 import type { ProductRow, State } from "../shared/types";
 import type { Overview, Problem, Step, StepName } from "../staff/overview";
@@ -49,6 +54,12 @@ const TONES: Record<Problem["kind"], Tone> = {
   emails_failed: "warn",
 };
 
+const STATS = [
+  ["active", "circle-check"],
+  ["provisioning", "clock"],
+  ["suspended", "pause"],
+] as const satisfies [State, IconName][];
+
 /** A first product to edit: the smallest useful size of an app that asks for nothing. */
 async function prepared({ call }: Ctx): Promise<boolean> {
   // Somebody may have made one since this page was read.
@@ -89,169 +100,232 @@ async function prepared({ call }: Ctx): Promise<boolean> {
   return !!(await call("products.save", { product, create: true }));
 }
 
-export async function render(ctx: Ctx) {
+/** `at` is the step of the setup somebody is on; without one it is the first still to do. */
+export async function render(ctx: Ctx, at?: StepName) {
   const { ui, root, t, call } = ctx;
-  root.replaceChildren(skeleton(ctx, 5));
+  if (!root.childElementCount) root.append(skeleton(ctx, 4));
   const got = await call("overview.read", {});
   if (!got) {
-    root.replaceChildren(button(t("ui.common.retry"), () => render(ctx)));
+    root.replaceChildren(button(t("ui.common.retry"), () => render(ctx, at)));
     return;
   }
-  const { counts, problems, steps, sold, can }: Overview = got.value;
-  const mayOpen = (page: string) => can.includes(NEEDS[page]);
-  const title = (page: string) => t(`ui.${page.slice(1)}.title`);
-  const go = (page: string | null, state?: State) =>
-    page !== null &&
-    mayOpen(page) &&
-    button(t("ui.overview.go", { page: title(page) }), () =>
-      state
-        ? ui.open(`/extensions/hosting${page}?state=${state}`)
-        : ui.navigate(page),
-    );
+  const o: Overview = got.value;
+  if (at || !o.sold) setup(ctx, o, at);
+  else shop(ctx, o);
 
-  const needsYou = h(
-    "section",
-    { className: "stack" },
-    h("h2", null, t("ui.overview.problems")),
-    ...problems.map(({ kind, count, page, names }) =>
-      notice(
-        h(
-          "div",
-          { className: "row between" },
-          h(
-            "p",
-            null,
-            t(`ui.overview.problem.${kind}`, {
-              count,
-              names: names?.join(", ") ?? "",
-            }),
-          ),
-          go(page, STATE_OF[kind]),
-        ),
-        TONES[kind],
-      ),
-    ),
-    !problems.length && h("p", { className: "muted" }, t("ui.overview.fine")),
-  );
-  const numbers = h(
-    "section",
-    { className: "stack" },
-    h("h2", null, t("ui.services.title")),
-    h(
-      "dl",
-      { className: "stats" },
-      ...(["active", "provisioning", "suspended"] as const).map((state) =>
-        h(
-          "div",
-          { className: "card" },
-          h("dt", { className: "muted" }, t(`ui.common.state.${state}`)),
-          h("dd", null, counts[state].toLocaleString(ui.lang)),
-        ),
-      ),
-    ),
-  );
-
-  const open = steps.filter((s) => !s.done && !s.skipped);
-
-  function toDo({ step, missing }: Step, first: boolean): Node[] {
-    const path = missing === "mail" ? MAIL_SETTINGS : WHERE[step];
-    const look = first ? "primary" : "";
-    const ours = Object.hasOwn(NEEDS, path);
-    const may = !ours || mayOpen(path);
-    const act = !ours
-      ? button(t("ui.email.open_settings"), () => ui.open(path), look)
-      : missing === "product"
-        ? button(
-            t("ui.overview.prepare"),
-            async () => {
-              if (await prepared(ctx)) ui.navigate(path);
-            },
-            look,
-          )
-        : button(
-            t("ui.overview.go", { page: title(path) }),
-            () => ui.navigate(path),
-            look,
-          );
-    const only = !ours
-      ? t("ui.overview.only_admin")
-      : !may &&
-        t("ui.overview.only", {
-          permission: t(`permissions.ext.hosting.${NEEDS[path]}`),
-        });
-    return [
-      h("p", null, t(`ui.overview.step.${step}.${missing ?? "why"}`)),
-      ...(only ? [h("p", { className: "muted" }, only)] : []),
-      h(
-        "div",
-        { className: "row" },
-        may && act,
-        can.includes("manage_settings") && later(step, true),
-      ),
-    ];
-  }
-  const later = (step: StepName, skipped: boolean) =>
-    button(t(skipped ? "ui.overview.skip" : "ui.overview.unskip"), async () => {
-      if (await call("overview.skip", { step, skipped })) await render(ctx);
-    });
-
-  const selling = h(
-    "details",
-    { className: "card selling", open: !!open.length || !sold },
-    h(
-      "summary",
-      null,
-      h("h2", null, t("ui.overview.selling")),
-      h(
-        "span",
-        { className: "muted" },
-        t("ui.overview.progress", {
-          done: steps.filter((s) => s.done).length,
-          total: steps.length,
-        }),
-      ),
-    ),
-    h(
-      "div",
-      { className: "stack" },
-      !!open.length &&
-        h("p", { className: "muted" }, t("ui.overview.selling_intro")),
-      !open.length && !sold && notice(t("ui.overview.ready"), "good"),
-      h(
-        "ol",
-        null,
-        ...steps.map((s) => {
-          const state = s.done ? "done" : s.skipped ? "skipped" : "todo";
-          return h(
-            "li",
-            null,
+  function shop(ctx: Ctx, { counts, problems, steps, can }: Overview) {
+    const mayOpen = (page: string) => can.includes(NEEDS[page]);
+    const services = (state: State) =>
+      ui.open(`/extensions/hosting/services?state=${state}`);
+    const left = steps.filter((s) => !s.done && !s.skipped);
+    root.replaceChildren(
+      ...(left.length
+        ? [
             h(
-              "div",
-              { className: "stack" },
+              "section",
+              { className: "card continue" },
+              setupArt(left[0].step),
               h(
                 "div",
-                { className: "row between" },
-                h("strong", null, t(`ui.overview.step.${s.step}.title`)),
-                h(
-                  "span",
-                  { className: "row" },
-                  badge(t(`ui.overview.state.${state}`), s.done ? "good" : ""),
-                  state === "skipped" &&
-                    can.includes("manage_settings") &&
-                    later(s.step, false),
-                ),
+                { className: "stack tight" },
+                h("h2", null, title(left[0].step)),
+                h("p", { className: "muted" }, words(t, left[0])),
               ),
-              ...(state === "todo" ? toDo(s, s === open[0]) : []),
+              stepper(
+                steps.map((s) => ({ label: title(s.step), done: s.done })),
+                steps.indexOf(left[0]),
+                undefined,
+                false,
+              ),
+              button(
+                t("ui.overview.continue"),
+                () => setup(ctx, o, left[0].step),
+                "primary",
+              ),
             ),
+          ]
+        : []),
+      h(
+        "section",
+        { className: "stats" },
+        ...STATS.map(([state, mark]) => {
+          const name = t(`ui.common.state.${state}`);
+          const open = button(name, () => services(state));
+          open.className = "link";
+          open.disabled = !mayOpen("/services");
+          return h(
+            "div",
+            { className: "card stat" },
+            h("div", { className: "row between" }, open, icon(mark)),
+            h("b", null, counts[state].toLocaleString(ui.lang)),
           );
         }),
       ),
-    ),
-  );
+      problems.length
+        ? h(
+            "section",
+            { className: "stack" },
+            h("h2", null, t("ui.overview.problems")),
+            h(
+              "div",
+              { className: "card lines" },
+              ...problems.map((p) => problem(p, mayOpen, services)),
+            ),
+          )
+        : empty("calm", t("ui.overview.fine")),
+    );
+  }
+
+  function problem(
+    { kind, count, page, names }: Problem,
+    mayOpen: (page: string) => boolean,
+    services: (state: State) => void,
+  ) {
+    const state = STATE_OF[kind];
+    const open =
+      page !== null &&
+      mayOpen(page) &&
+      button(
+        t("ui.overview.go", { page: t(`ui.${page.slice(1)}.title`) }),
+        () => (state ? services(state) : ui.navigate(page)),
+      );
+    if (open) open.className = "link muted";
+    return h(
+      "div",
+      { className: `line ${TONES[kind]}` },
+      icon(TONES[kind] === "bad" ? "circle-x" : "triangle-exclamation-point"),
+      h(
+        "p",
+        { className: "grow" },
+        t(`ui.overview.problem.${kind}`, {
+          count,
+          names: names?.join(", ") ?? "",
+        }),
+      ),
+      open,
+    );
+  }
+
+  function title(step: StepName) {
+    return t(`ui.overview.step.${step}.title`);
+  }
+}
+
+const words = (t: Ctx["t"], { step, missing }: Step) =>
+  t(`ui.overview.step.${step}.${missing ?? "why"}`);
+
+/** Getting ready to sell, a step at a time. */
+function setup(ctx: Ctx, o: Overview, at?: StepName) {
+  const { ui, root, t, call } = ctx;
+  const { steps, can, sold } = o;
+  const open = steps.filter((s) => !s.done && !s.skipped);
+  const step = steps.find((s) => s.step === at) ?? open[0];
+  const go = (s?: Step) => {
+    setup(ctx, o, s?.step);
+    root.querySelector("h2")?.focus();
+  };
+  const leave =
+    sold &&
+    button(t("ui.common.back"), () => render(ctx), "ghost", "arrow-left");
+  if (!step) {
+    root.replaceChildren(
+      wizard({
+        art: setupArt("ready"),
+        title: t("ui.overview.ready"),
+        text: t("ui.overview.ready_text"),
+        back: leave,
+        on: [
+          button(
+            t("ui.overview.go", { page: t("ui.integrations.title") }),
+            () => ui.navigate("/integrations"),
+            "primary",
+          ),
+        ],
+      }),
+    );
+    return;
+  }
+
+  const n = steps.indexOf(step);
+  const { missing } = step;
+  const path = missing === "mail" ? MAIL_SETTINGS : WHERE[step.step];
+  // The rest is done in the settings of the panel, which only its administrators open.
+  const ours = Object.hasOwn(NEEDS, path);
+  const may = !ours || can.includes(NEEDS[path]);
+  const act = !ours
+    ? button(
+        t("ui.email.open_settings"),
+        () => ui.open(path),
+        "primary",
+        "external-link",
+      )
+    : missing === "product"
+      ? button(
+          t("ui.overview.prepare"),
+          async () => {
+            if (await prepared(ctx)) ui.navigate(path);
+          },
+          "primary",
+        )
+      : button(
+          t("ui.overview.go", { page: t(`ui.${path.slice(1)}.title`) }),
+          () => ui.navigate(path),
+          "primary",
+        );
+  const later = (skipped: boolean) =>
+    can.includes("manage_settings") &&
+    button(
+      t(skipped ? "ui.overview.skip" : "ui.overview.unskip"),
+      async () => {
+        const { step: name } = step;
+        if (await call("overview.skip", { step: name, skipped }))
+          await render(ctx, skipped ? undefined : name);
+      },
+      "ghost",
+    );
+  const next = steps[n + 1] ?? open[0];
 
   root.replaceChildren(
-    ...(sold
-      ? [needsYou, numbers, selling]
-      : [selling, ...(problems.length ? [needsYou] : [])]),
+    wizard({
+      art: setupArt(step.step),
+      steps: steps.map((s) => ({
+        label: t(`ui.overview.step.${s.step}.title`),
+        done: s.done,
+      })),
+      at: n,
+      go: (i) => go(steps[i]),
+      title: t(`ui.overview.step.${step.step}.title`),
+      text: words(t, step),
+      body: [
+        !may &&
+          h(
+            "p",
+            { className: "muted small centred" },
+            t("ui.overview.only", {
+              permission: t(`permissions.ext.hosting.${NEEDS[path]}`),
+            }),
+          ),
+      ],
+      back: leave,
+      on: step.done
+        ? [
+            button(
+              t("ui.common.forward"),
+              () => go(next),
+              "primary",
+              "arrow-right",
+            ),
+          ]
+        : [
+            later(!step.skipped),
+            may && act,
+            !ours &&
+              tip(
+                "only-admin",
+                t("ui.overview.only_admin"),
+                t("ui.common.info"),
+              ),
+          ],
+    }),
   );
 }

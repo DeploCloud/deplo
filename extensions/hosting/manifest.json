@@ -3,7 +3,7 @@
   "slug": "hosting",
   "name": "Hosting",
   "description": "Sells ready Apps and resource packages to your customers, driven by your billing system.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "DeploCloud",
     "url": "https://deplo.build"
@@ -265,52 +265,62 @@
       {
         "path": "/",
         "title": "Overview",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/overview.svg"
       },
       {
         "path": "/customers",
         "title": "Customers",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/customers.svg"
       },
       {
         "path": "/services",
         "title": "Services",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/services.svg"
       },
       {
         "path": "/products",
         "title": "Products",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/products.svg"
       },
       {
         "path": "/servers",
         "title": "Servers",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/servers.svg"
       },
       {
         "path": "/ips",
         "title": "IP addresses",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/ips.svg"
       },
       {
         "path": "/abuse",
         "title": "Abuse lookup",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/abuse.svg"
       },
       {
         "path": "/integrations",
         "title": "Integrations",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/integrations.svg"
       },
       {
         "path": "/email",
         "title": "Email",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/email.svg"
       },
       {
         "path": "/settings",
         "title": "Settings",
-        "area": "instance"
+        "area": "instance",
+        "icon": "static/settings.svg"
       }
     ]
   },
