@@ -90,7 +90,7 @@
   "ui.error.service_moving": "Der Dienst zieht auf einen anderen Server um. Warte, bis er fertig ist.",
   "ui.error.customer_activated": "Der Kunde hat schon ein Passwort gewählt.",
   "ui.error.customer_no_access": "Der Kunde kann diesen Dienst nicht öffnen: Sein Konto ist gesperrt oder er ist nicht mehr im Team.",
-  "ui.error.customer_shared": "Dieser Kunde ist auch mit einer anderen Abrechnung verknüpft: Seine E-Mail kann sich erst ändern, wenn er das Konto aktiviert hat.",
+  "ui.error.customer_shared": "Dieser Kunde ist auch mit einem anderen Abrechnungssystem verknüpft: Seine E-Mail kann sich erst ändern, wenn er das Konto aktiviert hat.",
   "ui.error.suspended_by_staff": "Das Personal hat diesen Dienst gesperrt: Nur das Personal kann ihn wieder aktivieren.",
   "ui.error.app_in_another_team": "Die App ist jetzt in einem anderen Team. Hol sie in {brand} zurück oder schließe den Dienst: Die App bleibt, wo sie ist.",
   "ui.error.address_missing": "Diesem Dienst fehlt eine eigene IP-Adresse, die er gekauft hat. Weise ihm unter IP-Adressen eine zu.",

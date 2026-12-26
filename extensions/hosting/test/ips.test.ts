@@ -68,6 +68,13 @@ test("the main IP of a service is not released, a free one is assigned once", as
 test("an address given or taken by staff: the billing hears once, with the new ones", async () => {
   const host = hosting();
   await twoCustomers(host);
+  await host.inside(() =>
+    update(
+      "integrations",
+      { id: "int_1" },
+      { callback_url: "https://bill.example.com/cb" },
+    ),
+  );
   const told = () =>
     host.inside(async () =>
       (await all("callbacks", {}, { orderBy: [{ column: "created_at" }] })).map(

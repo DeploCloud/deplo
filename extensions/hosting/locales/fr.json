@@ -90,7 +90,7 @@
   "ui.error.service_moving": "Le service change de serveur. Attendez la fin.",
   "ui.error.customer_activated": "Le client a déjà choisi un mot de passe.",
   "ui.error.customer_no_access": "Le client ne peut pas ouvrir ce service : son compte est suspendu ou il n'est plus dans l'équipe.",
-  "ui.error.customer_shared": "Ce client est aussi lié à une autre facturation : son e-mail ne peut pas changer avant qu'il active son compte.",
+  "ui.error.customer_shared": "Ce client est aussi lié à un autre système de facturation : son e-mail ne peut pas changer avant qu'il active son compte.",
   "ui.error.suspended_by_staff": "Le personnel a suspendu ce service : lui seul peut le réactiver.",
   "ui.error.app_in_another_team": "L'App est maintenant dans une autre équipe. Ramenez-la dans {brand}, ou fermez le service : l'App reste où elle est.",
   "ui.error.address_missing": "Il manque à ce service une adresse IP dédiée qu'il a achetée. Attribuez-en une dans Adresses IP.",
