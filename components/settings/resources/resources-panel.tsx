@@ -333,6 +333,7 @@ function WorkloadRow({
   const t = useTranslations("teams.resources");
   const f = useFormats();
   const [priority, setPriority] = React.useState<Priority>(w.priority);
+  const [saving, setSaving] = React.useState(false);
   const Icon = w.kind === "app" ? AppWindow : Database;
   const settings =
     w.kind === "app"
@@ -342,12 +343,14 @@ function WorkloadRow({
   async function change(next: Priority) {
     const was = priority;
     setPriority(next);
+    setSaving(true);
     const mutation =
       w.kind === "app" ? "setAppPriority" : "setDatabasePriority";
     const res = await gqlAction(
       `mutation ($id: ID!, $p: ResourcePriority!) { ${mutation}(id: $id, priority: $p) }`,
       { id: w.id, p: next },
     );
+    setSaving(false);
     if (res.ok) return void toast.success(t("prioritySaved", { name: w.name }));
     setPriority(was);
     toast.error(res.error);
@@ -384,7 +387,7 @@ function WorkloadRow({
         <Select
           value={priority}
           onValueChange={(v) => change(v as Priority)}
-          disabled={!editable}
+          disabled={!editable || saving}
         >
           <SelectTrigger
             className="w-32"
