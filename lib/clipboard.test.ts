@@ -55,6 +55,7 @@ function fakeDom({ hostile = false } = {}) {
 
   const doc = {
     body,
+    documentElement: { lang: "en" },
     activeElement: button as El,
     createElement: (tag: string) => el(tag),
     execCommand: (cmd: string) => {
