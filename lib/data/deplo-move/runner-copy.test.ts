@@ -33,6 +33,7 @@ import {
   deploMoveServers,
   deploMoveWorkloads,
 } from "../../db/schema/control-plane/deplo-move";
+import { cronJobs, cronRuns } from "../../db/schema/control-plane/crons";
 import { migrationRuns } from "../../db/schema/control-plane/migration";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { instanceFingerprint } from "../../migration/deplo/instance";
@@ -402,6 +403,49 @@ test("a migration the old Deplo was running is stopped in the copy, and nothing 
     ...(await db.select().from(databasesTable)),
   ].filter((r) => r.migrationRunId !== null);
   assert.deepEqual(held, []);
+});
+
+test("a cron run the old Deplo had going is closed in the copy, never tried again here", async () => {
+  setAfterRestore(async () => {
+    await db.insert(cronJobs).values({
+      id: "cron_1",
+      teamId: "team_src1",
+      targetKind: "app",
+      appId: "prj_web",
+      name: "nightly",
+      schedule: "0 3 * * *",
+      command: "./bill",
+      createdAt: T0,
+      updatedAt: T0,
+    });
+    const run = {
+      jobId: "cron_1",
+      teamId: "team_src1",
+      status: "running",
+      scheduledFor: T0,
+      startedAt: T0,
+      command: "./bill",
+      timeoutSeconds: 60,
+      maxAttempts: 3,
+    };
+    await db.insert(cronRuns).values([
+      { ...run, id: "crun_going", dedupeKey: "a", agentJobId: "job_old" },
+      { ...run, id: "crun_retry", dedupeKey: "b", nextAttemptAt: T0 },
+      { ...run, id: "crun_done", dedupeKey: "c", status: "succeeded" },
+    ]);
+  });
+  const id = await startedMove();
+  assert.equal((await moveStatus(id))?.state, "done");
+  const runs = await db.select().from(cronRuns).orderBy(cronRuns.id);
+  assert.deepEqual(
+    runs.map((r) => [r.id, r.status, r.agentJobId, r.nextAttemptAt]),
+    [
+      ["crun_done", "succeeded", null, null],
+      ["crun_going", "lost", null, null],
+      ["crun_retry", "lost", null, null],
+    ],
+  );
+  assert.match(runs[1].error ?? "", /old Deplo/);
 });
 
 test("a published database is reached at its new server's address", async () => {

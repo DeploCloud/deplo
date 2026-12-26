@@ -6,6 +6,7 @@ import { and, asc, desc, eq, gt, inArray, isNotNull, ne } from "drizzle-orm";
 import { decryptSecretOrThrow } from "../../crypto";
 import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { cronRuns } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
 import { extensionInstallations } from "../../db/schema/control-plane/extensions";
@@ -56,6 +57,8 @@ export const SKIPPED_NOTE =
   "Its data never came across: restore it from a backup.";
 export const MIGRATION_STOPPED_NOTE =
   "Stopped by the Deplo move: the old Deplo still runs it.";
+const CRON_RUN_THERE =
+  "The old Deplo had this run going when it was copied: how it ended is there.";
 const STOPPED_HERE = "The move stopped because of an error on this Deplo.";
 const STOPPED = "The move was stopped.";
 
@@ -318,6 +321,17 @@ async function recordCopy(
     .update(deploymentsTable)
     .set({ status: "canceled" })
     .where(inArray(deploymentsTable.status, ["queued", "building"]));
+  // A cron run waiting to be tried again would run its command on both Deplos.
+  await tx
+    .update(cronRuns)
+    .set({
+      status: "lost",
+      error: CRON_RUN_THERE,
+      finishedAt: now,
+      agentJobId: null,
+      nextAttemptAt: null,
+    })
+    .where(eq(cronRuns.status, "running"));
   // Its migrations too: driven from here as well, every import would run twice.
   await tx
     .update(migrationRuns)
