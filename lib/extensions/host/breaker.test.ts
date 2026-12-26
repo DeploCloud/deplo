@@ -318,7 +318,11 @@ test("a failure still being counted when the version changes does not pause the 
   const old = await installation();
   // It has read the row by the time the update commits.
   const counted = recordFailure(probe);
-  await switchInstallationVersion(db as unknown as DbTx, old, old);
+  await switchInstallationVersion(db as unknown as DbTx, old, {
+    ...old,
+    origin: "upload",
+    signedBy: null,
+  });
   assert.equal(await counted, null);
   assert.equal((await installation()).pauses, 0);
 });
