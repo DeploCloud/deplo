@@ -97,7 +97,7 @@ builder.mutationFields((t) => ({
       }),
     },
     resolve: async (_r, { org, returnTo }): Promise<GithubConnectStart> => {
-      const { userId } = await requirePersonCapability("manage_git");
+      const { userId, teamId } = await requirePersonCapability("manage_git");
       const base = resolveManifestBaseUrl();
       if (base === PUBLIC_URL_PLACEHOLDER) {
         throw userError("integrations.github.publicUrlMissing");
@@ -105,7 +105,7 @@ builder.mutationFields((t) => ({
       return {
         actionUrl: manifestCreateUrl(org ?? undefined),
         manifest: JSON.stringify(buildManifest(base)),
-        state: signConnectState(userId, returnTo),
+        state: signConnectState(userId, teamId, returnTo),
       };
     },
   }),

@@ -88,20 +88,21 @@ export async function exchangeManifestCode(
 
 export function signConnectState(
   userId: string,
+  teamId: string,
   returnTo?: string | null,
 ): string {
-  const back = safeReturnPath(returnTo);
-  return signState(back ? `github:${userId}:${back}` : `github:${userId}`);
+  return signState(
+    `github:${userId}:${teamId}:${safeReturnPath(returnTo) ?? ""}`,
+  );
 }
 
 export function readConnectState(
   token: string | null | undefined,
   userId: string,
-): { returnTo: string | null } | null {
+): { teamId: string; returnTo: string | null } | null {
   const data = verifyState(token ?? undefined);
-  if (!data) return null;
-  const prefix = `github:${userId}`;
-  if (data === prefix) return { returnTo: null };
-  if (!data.startsWith(`${prefix}:`)) return null;
-  return { returnTo: safeReturnPath(data.slice(prefix.length + 1)) };
+  const prefix = `github:${userId}:`;
+  if (!data?.startsWith(prefix)) return null;
+  const [teamId, ...back] = data.slice(prefix.length).split(":");
+  return { teamId, returnTo: safeReturnPath(back.join(":")) };
 }

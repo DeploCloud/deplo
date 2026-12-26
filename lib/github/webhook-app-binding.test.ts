@@ -1,7 +1,8 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
+import { createHmac, generateKeyPairSync } from "node:crypto";
 
+import { NextRequest } from "next/server";
 import type { PGlite } from "@electric-sql/pglite";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
@@ -18,7 +19,18 @@ import {
   __resetQueueForTest,
   __setRunnerForTest,
 } from "../deploy/deploy-queue";
+import {
+  githubApps as githubAppsTable,
+  githubInstallation as githubInstallationTable,
+} from "../db/schema/control-plane/integrations";
+import {
+  memberships,
+  membershipCapabilities,
+} from "../db/schema/control-plane/access-control";
+import { GET as connectCallback } from "../../app/api/github/callback/route";
+import { GET as installSetup } from "../../app/api/github/setup/route";
 import { POST } from "../../app/api/github/webhook/route";
+import { signConnectState } from "./manifest";
 import { runWithIdentity } from "../auth/request-context";
 import { listInstallationRepos, listRepoBranches } from "./app";
 import { listGitBranches, listGitRepos } from "../data/git-connections";
@@ -135,6 +147,69 @@ test("a delivery replayed with its signature deploys once, whatever id it claims
     assert.equal(res.status, 200);
   }
   assert.equal((await deployments()).length, 1);
+});
+
+test("GitHub connects to the team it was started in, not the last one visited", async () => {
+  await db.insert(memberships).values({
+    id: "mem_victim_b",
+    userId: "u_victim",
+    teamId: TEAM_B,
+    role: "member",
+    createdAt: T0,
+  });
+  await db
+    .insert(membershipCapabilities)
+    .values({ membershipId: "mem_victim_b", capability: "manage_git" });
+  const pem = generateKeyPairSync("rsa", { modulusLength: 2048 })
+    .privateKey.export({ type: "pkcs1", format: "pem" })
+    .toString();
+  const real = globalThis.fetch;
+  globalThis.fetch = async (input) =>
+    String(input).includes("/conversions")
+      ? Response.json({
+          id: 333,
+          slug: "new-app",
+          name: "New app",
+          client_id: "cid3",
+          client_secret: "cs",
+          webhook_secret: "ws",
+          pem,
+          html_url: "https://github.com/apps/new-app",
+        })
+      : Response.json({
+          id: 444,
+          account: { login: "neworg", type: "Organization", avatar_url: "" },
+        });
+  // Another tab opened team B meanwhile, so B is the one the browser's cookie names.
+  const inB = <T>(fn: () => Promise<T>) =>
+    runWithIdentity(
+      { userId: "u_victim", teamId: TEAM_B, sessionId: "sess_1" },
+      fn,
+    );
+  try {
+    const state = signConnectState("u_victim", TEAM_A, "/alpha/settings/git");
+    await inB(() =>
+      connectCallback(
+        new NextRequest(
+          `https://deplo.test/api/github/callback?code=c&state=${state}`,
+        ),
+      ),
+    );
+    const apps = await getDb().select().from(githubAppsTable);
+    assert.equal(apps.find((a) => a.appId === 333)?.teamId, TEAM_A);
+
+    await inB(() =>
+      installSetup(
+        new NextRequest(
+          "https://deplo.test/api/github/setup?installation_id=444",
+        ),
+      ),
+    );
+    const installs = await getDb().select().from(githubInstallationTable);
+    assert.ok(installs.some((i) => i.installationId === 444));
+  } finally {
+    globalThis.fetch = real;
+  }
 });
 
 // `gitRepos` is loggedIn-only, so the team check has to live in the data layer.

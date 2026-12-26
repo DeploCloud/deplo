@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { currentSessionId, getCurrentUser } from "@/lib/auth/current-user";
+import { runWithIdentity } from "@/lib/auth/request-context";
 import {
   exchangeManifestCode,
   readConnectState,
@@ -24,16 +25,23 @@ export const GET = withRequestLocale(async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
 
+  // The team it was started in, not the last one visited: a second tab may be open on another team.
+  const sessionId = (await currentSessionId()) ?? undefined;
+  const inTeam = <T>(teamId: string, fn: () => Promise<T>) =>
+    runWithIdentity({ userId: user.id, teamId, sessionId }, fn);
+
   // A person signing in to GitHub to create a repository in their own account.
   const signIn = readUserAuthorizeState(state, user.id);
   if (signIn) {
     const back = new URL(signIn.returnTo ?? "/new", origin);
     if (!code) back.searchParams.set("github", "denied");
     else {
-      const ok = await completeGithubUserAuthorize(
-        signIn.appId,
-        code,
-        resolveManifestBaseUrl(),
+      const ok = await inTeam(signIn.teamId, () =>
+        completeGithubUserAuthorize(
+          signIn.appId,
+          code,
+          resolveManifestBaseUrl(),
+        ),
       ).then(
         () => true,
         () => false,
@@ -55,12 +63,12 @@ export const GET = withRequestLocale(async function GET(request: NextRequest) {
 
   try {
     const conversion = await exchangeManifestCode(code);
-    await createGithubApp(conversion);
+    await inTeam(started.teamId, () => createGithubApp(conversion));
     const install = new URL(`${conversion.html_url}/installations/new`);
     if (started.returnTo) {
       install.searchParams.set(
         "state",
-        signConnectState(user.id, started.returnTo),
+        signConnectState(user.id, started.teamId, started.returnTo),
       );
     }
     return NextResponse.redirect(install);
