@@ -209,8 +209,12 @@ export function UserAccountSettings({
           canExposePorts: grants.canExposePorts,
           canMountHostVolumes: grants.canMountHostVolumes,
           canConfigureTraefik: grants.canConfigureTraefik,
-          // Before the detail arrives the grants are unknown: left out, they stay as they are.
-          extensionGrants: detail ? grants.extensionGrants : undefined,
+          // Left out, they stay as they are: unknown before the detail arrives, or of an extension removed since.
+          extensionGrants:
+            detail &&
+            !sameSet(grants.extensionGrants, savedGrants.extensionGrants)
+              ? grants.extensionGrants
+              : undefined,
           suspended: patch.suspended ?? suspended,
           newPassword: patch.newPassword || undefined,
         },
