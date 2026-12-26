@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { Manifest } from "@deplocloud/sdk/manifest";
@@ -78,6 +79,7 @@ test("a language file saved with a byte order mark reads the same once installed
   assert.deepEqual(packageMessages(new Map([["locales/it.json", raw]]), "it"), {
     "ui.hello": "Ciao",
   });
+  process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-locales-"));
   const dir = installationDir("ext_bom");
   try {
     mkdirSync(join(dir, "locales"), { recursive: true });
@@ -86,7 +88,7 @@ test("a language file saved with a byte order mark reads the same once installed
       "ui.hello": "Ciao",
     });
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(process.env.DEPLO_DATA_DIR, { recursive: true, force: true });
   }
 });
 

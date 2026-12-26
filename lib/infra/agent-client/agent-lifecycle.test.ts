@@ -8,6 +8,7 @@ import { selfUpdateServerAgent } from "./agent-lifecycle";
 import { SELF_UPDATE_TIMEOUT_MS } from "./deadlines";
 import {
   __resetReleaseCacheForTests,
+  __resetReleaseCacheForTests,
   resolveAgentRelease,
 } from "../../agent/release";
 import { setStoredPublicBaseUrl } from "../../public-url";
@@ -47,6 +48,7 @@ function oldAgent(seen: string[]): AgentConnection {
 
 // The owner's Deplo on canary.89, 24 Nov 2026: eu-1 and eu-2 on canary.30 failed every update with DEADLINE_EXCEEDED.
 test("an old agent downloads the update from Deplo, with the release's checksum, and updates in time", async () => {
+  __resetReleaseCacheForTests();
   const orig = globalThis.fetch;
   globalThis.fetch = (async () =>
     new Response(

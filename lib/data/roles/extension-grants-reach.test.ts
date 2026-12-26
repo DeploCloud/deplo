@@ -160,7 +160,7 @@ test("lifting a role's limit gives its holders no function permission the actor 
     (e) =>
       e instanceof UserError &&
       e.key === "members.roles.beyondYours" &&
-      e.message.includes(REPORT),
+      e.message.includes("Read the report"),
   );
   assert.deepEqual(await held(DEV), [INSPECT]);
 
