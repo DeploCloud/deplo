@@ -6,7 +6,10 @@ import { RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { XtermView, type XtermApi } from "@/components/apps/xterm-lazy";
 import type { ConsoleControls } from "@/components/console/console-controls";
-import { closeStreamSession } from "@/components/apps/stream-session";
+import {
+  closeStreamSession,
+  orderedInput,
+} from "@/components/apps/stream-session";
 
 export type AttachStatus = "connecting" | "live" | "ended" | "error";
 
@@ -36,12 +39,12 @@ export function ContainerAttach({
   const base = apiBase ?? `/api/apps/${encodeURIComponent(appId)}/attach`;
 
   const post = React.useCallback(
-    (
+    async (
       payload: { data: string } | { resize: { cols: number; rows: number } },
     ) => {
       const id = sessionId.current;
       if (!id) return;
-      void fetch(base, {
+      await fetch(base, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: id, ...payload }),
@@ -104,17 +107,21 @@ export function ContainerAttach({
     });
   }, []);
 
+  const sendInput = React.useRef<((data: string) => void) | null>(null);
+  React.useEffect(() => {
+    sendInput.current = orderedInput((data) => post({ data }));
+  }, [post]);
   const onData = React.useCallback(
     (d: string) => {
-      if (openStdin) post({ data: d });
+      if (openStdin) sendInput.current?.(d);
     },
-    [openStdin, post],
+    [openStdin],
   );
 
   const onResize = React.useCallback(
     (cols: number, rows: number) => {
       size.current = { cols, rows };
-      post({ resize: { cols, rows } });
+      void post({ resize: { cols, rows } });
     },
     [post],
   );

@@ -5,3 +5,24 @@ export function closeStreamSession(base: string, sessionId: string): void {
     keepalive: true,
   }).catch(() => {});
 }
+
+// One request at a time, or two keys typed fast can reach the container swapped.
+export function orderedInput(
+  send: (data: string) => Promise<unknown>,
+): (data: string) => void {
+  let queued = "";
+  let sending = false;
+  const flush = async () => {
+    sending = true;
+    while (queued) {
+      const data = queued;
+      queued = "";
+      await send(data).catch(() => {});
+    }
+    sending = false;
+  };
+  return (data) => {
+    queued += data;
+    if (!sending) void flush();
+  };
+}
