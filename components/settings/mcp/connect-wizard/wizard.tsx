@@ -13,8 +13,6 @@ import type { Capability } from "@/lib/types/identity";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import { AGENTS, useAgentLabel, type AgentId } from "../agents";
 import { ConnectGraphic, type ConnectState } from "../connect-graphic";
-import { cn } from "@/lib/utils";
-import { FillScreen } from "@/components/shared/fill-screen";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { usePoll } from "@/components/shared/use-poll";
@@ -333,7 +331,7 @@ function WizardRun({
         </>
       }
     >
-      <WizardColumn wide={step === "agent"}>
+      <div className="max-w-xl min-w-0 space-y-6">
         <WizardStepper
           steps={steps.map((id) => ({ id, label: t(`steps.${id}`) }))}
           current={step}
@@ -341,7 +339,7 @@ function WizardRun({
           onSelect={setStep}
         />
 
-        <div className="xl:flex xl:flex-1 xl:flex-col">
+        <div>
           {step === "enable" && (
             <EnableStep
               teamName={teamName}
@@ -391,7 +389,7 @@ function WizardRun({
             />
           )}
         </div>
-      </WizardColumn>
+      </div>
 
       <ConfirmAction
         open={discarding}
@@ -442,35 +440,11 @@ function WizardFrame({
   children: React.ReactNode;
 }) {
   return (
-    <FillScreen className="grid content-start gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:content-stretch xl:gap-12">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:gap-12">
       <div className="relative order-first flex justify-center pt-2 xl:sticky xl:top-24 xl:order-last xl:self-center">
         {graphic}
       </div>
-      <div className="relative z-10 min-w-0 xl:flex xl:flex-col">
-        {children}
-      </div>
-    </FillScreen>
-  );
-}
-
-function WizardColumn({
-  wide,
-  inert,
-  children,
-}: {
-  wide: boolean;
-  inert?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      inert={inert}
-      className={cn(
-        "max-w-xl min-w-0 space-y-6 xl:flex xl:w-full xl:flex-1 xl:flex-col",
-        wide && "xl:max-w-2xl",
-      )}
-    >
-      {children}
+      <div className="relative z-10 min-w-0">{children}</div>
     </div>
   );
 }
@@ -489,17 +463,17 @@ export function ConnectWizardSkeleton() {
         />
       }
     >
-      <WizardColumn wide inert>
+      <div inert className="max-w-xl min-w-0 space-y-6">
         <WizardStepper
           steps={SKELETON_STEPS.map((id) => ({ id, label: t(id) }))}
           current="agent"
           reachable={(s) => s === "agent"}
           onSelect={() => {}}
         />
-        <div className="xl:flex xl:flex-1 xl:flex-col">
+        <div>
           <AgentStep agentId={null} canConnect onPick={() => {}} />
         </div>
-      </WizardColumn>
+      </div>
     </WizardFrame>
   );
 }
