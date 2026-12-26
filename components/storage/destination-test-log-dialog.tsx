@@ -99,6 +99,7 @@ export function DestinationTestLogDialog({
     )
       .then((d) => {
         setReport(d.testDestination.report);
+        setLoadError(null);
         onTested?.(d.testDestination.report);
       })
       .catch((e: unknown) =>
@@ -120,6 +121,11 @@ export function DestinationTestLogDialog({
         </DialogHeader>
 
         <div className="max-h-[65vh] space-y-5 overflow-y-auto">
+          {runError && (
+            <p className="rounded-xl border border-destructive/30 bg-destructive-wash p-3 text-xs text-destructive">
+              {runError}
+            </p>
+          )}
           {loadError ? (
             <p className="text-sm text-destructive">{loadError}</p>
           ) : report === null ? (
@@ -129,11 +135,6 @@ export function DestinationTestLogDialog({
             </div>
           ) : (
             <>
-              {runError && (
-                <p className="rounded-xl border border-destructive/30 bg-destructive-wash p-3 text-xs text-destructive">
-                  {runError}
-                </p>
-              )}
               <Verdict report={report} />
               {report.steps.length > 0 && <Steps steps={report.steps} />}
               <Section title={t("testLog.fullOutput")}>
