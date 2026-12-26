@@ -155,7 +155,7 @@ const CANCEL_AGAIN_MS = 1_000;
 
 /** Tells the server agent running any of this deployment's deploys to stop it; an older agent finishes it. */
 export async function cancelAgentDeploys(deploymentId: string): Promise<void> {
-  // A deployment's agent deploys are its id, alone or with a suffix (`-stack`, `-volumes`).
+  // A deployment's agent deploys are its id, alone or with a suffix (`-stack`, `-railpack`, `-volumes`).
   const mine = [...runningDeploys()].filter(
     ([id]) => id === deploymentId || id.startsWith(`${deploymentId}-`),
   );
@@ -215,7 +215,7 @@ export async function cancelInterruptedDeploy(
           try {
             const { capabilities } = await conn.hello();
             if (!capabilities.includes(DEPLOY_CANCEL_CAPABILITY)) return;
-            for (const suffix of ["", "-stack", "-volumes"])
+            for (const suffix of ["", "-stack", "-railpack", "-volumes"])
               await conn.cancelDeploy(`${deploymentId}${suffix}`);
             return;
           } finally {

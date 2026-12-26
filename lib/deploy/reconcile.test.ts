@@ -185,12 +185,14 @@ test("what a restart interrupted is stopped on the servers that still run it, on
   assert.deepEqual(canceled, []);
   await interrupted("hosting");
   delete slot[PROFILE];
-  for (let i = 0; i < 50 && canceled.length < 6; i++)
+  for (let i = 0; i < 50 && canceled.length < 8; i++)
     await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(
     canceled.sort(),
     ["srv_1", "srv_build"].flatMap((s) =>
-      ["dpl_a", "dpl_a-stack", "dpl_a-volumes"].map((id) => `${s} ${id}`),
+      ["dpl_a", "dpl_a-railpack", "dpl_a-stack", "dpl_a-volumes"].map(
+        (id) => `${s} ${id}`,
+      ),
     ),
   );
 });
@@ -198,5 +200,5 @@ test("what a restart interrupted is stopped on the servers that still run it, on
 test("a server that does not answer is asked again until it does", async () => {
   offlineFor = 3;
   await cancelInterruptedDeploy("dpl_a", ["srv_1"], 1);
-  assert.equal(canceled.length, 3);
+  assert.equal(canceled.length, 4);
 });
