@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { parseDbSchema, parseManifest } from "@deplocloud/sdk/manifest";
+import {
+  parseDbSchema,
+  parseManifest,
+  STORAGE_CALLS,
+} from "@deplocloud/sdk/manifest";
 import { ERROR_CODES } from "@deplocloud/sdk/ui";
 import {
   API_CODES,
@@ -70,10 +74,28 @@ test("every function, schedule, event and webhook of the manifest is exported, a
 
 const messages = (lang: string) =>
   json(`locales/${lang}.json`) as Record<string, string>;
-const sources = (dir: string): string[] =>
+const sources = (dir: string, except?: string): string[] =>
   readdirSync(join(ROOT, dir), { recursive: true, encoding: "utf8" })
-    .filter((f) => f.endsWith(".ts"))
+    .filter((f) => f.endsWith(".ts") && !(except && f.startsWith(except)))
     .map((f) => readFileSync(join(ROOT, dir, f), "utf8"));
+
+test("the manifest asks for every action the code calls, and for no other", () => {
+  const needs: Record<string, string> = {
+    ...STORAGE_CALLS,
+    "net.fetch": "net.fetch.approved",
+  };
+  // A page calls the functions of the worker, and two have the name of an action.
+  const called = sources("src", "pages").flatMap((s) =>
+    [...s.matchAll(/\b(?:call|attempt|act|actOrGone)\(\s*"([a-z_.]+)"/g)].map(
+      ([, action]) => needs[action] ?? action,
+    ),
+  );
+  assert.deepEqual(
+    [...new Set([...called, "cron"])].sort(),
+    // Schedules and events have their own test, above.
+    manifest.permissions.filter((p) => !p.startsWith("events.")).sort(),
+  );
+});
 
 test("the six locales have the same keys, and every ui key a page uses exists", () => {
   const en = Object.keys(messages("en"));
