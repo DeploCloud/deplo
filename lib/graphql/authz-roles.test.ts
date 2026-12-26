@@ -222,3 +222,31 @@ test("the Owner role is locked: it cannot be narrowed into a trap", async () => 
     "narrowing Owner would be how a team locks itself out",
   );
 });
+
+test("renaming a role keeps its two-factor rule and its description", async () => {
+  const role = await asOwner(() =>
+    createRole({
+      name: "Billing",
+      description: "Pays the bills",
+      capabilities: ["view"],
+    }),
+  );
+  await db
+    .update(teamRolesTable)
+    .set({ requireTwoFactor: true })
+    .where(eq(teamRolesTable.id, role.id));
+  assert.deepEqual(
+    await callAs(
+      USER_1,
+      `mutation { updateRole(input: { id: "${role.id}", name: "Finance" }) }`,
+    ),
+    [],
+  );
+  const [row] = await db
+    .select()
+    .from(teamRolesTable)
+    .where(eq(teamRolesTable.id, role.id));
+  assert.equal(row!.name, "Finance");
+  assert.equal(row!.requireTwoFactor, true);
+  assert.equal(row!.description, "Pays the bills");
+});

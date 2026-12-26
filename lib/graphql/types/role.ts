@@ -166,10 +166,10 @@ builder.mutationFields((t) => ({
       await updateRole({
         id: input.id,
         name: input.name,
-        description: input.description ?? null,
+        description: input.description,
         capabilities: (input.capabilities ?? undefined) as never,
         extensionPermissions: input.extensionPermissions ?? undefined,
-        requireTwoFactor: input.requireTwoFactor ?? false,
+        requireTwoFactor: input.requireTwoFactor ?? undefined,
         // Absent must never mean "widen", or a client predating this field unlimits a role it renames.
         scope: input.clearScope
           ? null

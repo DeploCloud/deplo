@@ -114,8 +114,11 @@ export async function updateRole(input: {
   const { teamId, userId, membership } =
     await requirePersonCapability("manage_roles");
   const name = cleanRoleName(input.name);
-  const description = cleanDescription(input.description);
   const current = await roleInTeam(getDb(), teamId, input.id);
+  const description =
+    input.description === undefined
+      ? current.description
+      : cleanDescription(input.description);
   const capabilities =
     input.capabilities === undefined
       ? undefined
