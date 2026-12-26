@@ -22,6 +22,7 @@ import {
   withSuspendedPage,
   type SuspendedHost,
 } from "../../deploy/suspended-page-stack";
+import { domainTlsConfig } from "../../deploy/domains";
 import { normalizeRulePath } from "../../deploy/routing";
 import { panelRouteFile } from "../../deploy/traefik-stack";
 import { isServedDomain } from "../../deploy/cloudflare";
@@ -137,9 +138,12 @@ export async function syncSuspendedPage(
     // Empty: Deplo did not install this server's proxy.
     const yaml = (await fetchHostInfo(serverId)).traefikComposeYaml;
     if (!yaml) return "skipped";
-    // The panel's catch-all already answers there, from app/api/offline.
-    const hosts =
-      panelRouteFile(yaml) === null ? await suspendedHosts(serverId) : [];
+    // The panel's catch-all already answers there from app/api/offline, but on HTTPS alone:
+    // a plain HTTP address would be sent to a certificate it does not have.
+    const panelHere = panelRouteFile(yaml) !== null;
+    const hosts = (await suspendedHosts(serverId)).filter(
+      (h) => !panelHere || domainTlsConfig(h).entrypoint === "web",
+    );
     if (hosts.length === 0 && !hasSuspendedPage(yaml)) return "unchanged";
     const next = withSuspendedPage(yaml, hosts, await pageHtml());
     if (isDeepStrictEqual(parse(next), parse(yaml))) return "unchanged";

@@ -193,7 +193,7 @@ test("a suspension routes its domains to the page on each App's own server, and 
     "traefik.http.routers.deplo-suspended-web.rule=Host(`y.example.com`)",
   ]);
   assert.ok(!page("srv_2")!.labels!.some((l) => l.includes("tls")));
-  // The panel's catch-all already answers on its own proxy.
+  // The panel's catch-all already answers for HTTPS on its own proxy.
   assert.equal(page("srv_panel"), undefined);
   assert.equal(hosts.get("srv_panel")!.applied, 0);
 });
@@ -562,7 +562,22 @@ test("on the panel's server a suspended App never takes over an active one's dom
   await appWithDomain("app_root", TEAM_A, "srv_panel", "s.example.com", "none");
   await staff(() => suspendApp("app_root"));
   await syncSuspendedPagesSoon();
-  assert.equal(hosts.get("srv_panel")!.applied, 0);
+  assert.equal(rules("srv_panel").length, 1);
+  assert.match(
+    rules("srv_panel")[0],
+    /=\(Host\(`s\.example\.com`\)\) && !PathPrefix\(`\/api`\)$/,
+  );
+});
+
+test("on the panel's server only a plain HTTP address needs the page: the catch-all answers on HTTPS", async () => {
+  await appWithDomain("app_h", TEAM_A, "srv_panel", "h.example.com", "none");
+  await staff(() => suspendTeam(TEAM_A));
+  await syncSuspendedPagesSoon();
+  assert.deepEqual(rules("srv_panel"), [
+    "traefik.http.routers.deplo-suspended-web.rule=Host(`h.example.com`)",
+  ]);
+  await staff(() => reactivateTeam(TEAM_A));
+  assert.equal(page("srv_panel"), undefined);
 });
 
 test("a suspended App's domains get the page on its server, its team's other Apps keep theirs", async () => {
