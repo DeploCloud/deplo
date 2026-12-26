@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 
+import {
+  linkWaitMs,
+  withLinkWait,
+} from "../../infra/agent-client/channel-pool";
+import { LINK_WAIT_MS } from "../../infra/agent-link/protocol";
 import { holdKeyedLock } from "../keyed-mutex";
 import { onceSaved, whenFree } from "./on-saved";
 
@@ -47,4 +52,20 @@ test("an action waits a moment for a lock, never behind it", async () => {
   });
   assert.ok(performance.now() - started < 3000);
   again();
+});
+
+test("what is left after the answer waits for a server as long as anyone", async () => {
+  const waits: number[] = [];
+  let ended = () => {};
+  const end = new Promise<void>((r) => (ended = r));
+  await withLinkWait(2_000, () =>
+    onceSaved<string>("teams.reactivate", async (saved) => {
+      waits.push(linkWaitMs());
+      await (async () => saved("ok"))();
+      waits.push(linkWaitMs());
+      ended();
+    }),
+  );
+  await end;
+  assert.deepEqual(waits, [2_000, LINK_WAIT_MS]);
 });

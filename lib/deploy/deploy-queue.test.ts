@@ -33,6 +33,8 @@ import {
   __resetQueueForTest,
 } from "./deploy-queue";
 import { startDeployment } from "./build/deploy-start";
+import { LINK_WAIT_MS } from "../infra/agent-link/protocol";
+import { linkWaitMs, withLinkWait } from "../infra/agent-client/channel-pool";
 
 let db: TestDb;
 let pg: PGlite;
@@ -654,4 +656,32 @@ test("a deploy waiting for GitHub is skipped, and starts by itself when the wait
   await waitFor(() => started.length === 1, "started after the wait", 3000);
   await finish("d_w");
   await settle();
+});
+
+test("a deploy waits for its server as long as any other, whoever queued it", async () => {
+  const waits: Record<string, number> = {};
+  const { runner, started, finish } = makeFakeRunner();
+  __setRunnerForTest((depId) => {
+    waits[depId] = linkWaitMs();
+    return runner(depId);
+  });
+  await seedServer(db, SRV_A);
+  for (const n of [1, 2]) {
+    await seedApp(db, { id: `svc_${n}`, serverId: SRV_A, status: "queued" });
+    await seedDeployment(db, {
+      id: `d_${n}`,
+      appId: `svc_${n}`,
+      serverId: SRV_A,
+      status: "queued",
+      createdAt: `2026-01-01T00:00:0${n}.000Z`,
+    });
+  }
+  await withLinkWait(2_000, async () =>
+    enqueueDeployment({ depId: "d_1", serverId: SRV_A, appId: "svc_1" }),
+  );
+  await waitFor(() => started.length === 1, "the first");
+  await finish("d_1");
+  await waitFor(() => started.length === 2, "the second");
+  await finish("d_2");
+  assert.deepEqual(waits, { d_1: LINK_WAIT_MS, d_2: LINK_WAIT_MS });
 });

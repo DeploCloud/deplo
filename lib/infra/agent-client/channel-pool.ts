@@ -57,13 +57,21 @@ export function dropAgentChannel(serverId: string): void {
 // On globalThis like the link registry: whichever bundle asks, the wait it set is read.
 const WAIT_KEY = Symbol.for("deplo.agent-client.link-wait");
 const waits = globalThis as unknown as {
-  [WAIT_KEY]?: AsyncLocalStorage<number>;
+  [WAIT_KEY]?: AsyncLocalStorage<{ ms: number }>;
 };
 const linkWait = (waits[WAIT_KEY] ??= new AsyncLocalStorage());
 
 /** Whatever `fn` asks of a server with no link waits `ms` for it at most. */
 export const withLinkWait = <T>(ms: number, fn: () => Promise<T>) =>
-  linkWait.run(ms, fn);
+  linkWait.run({ ms }, fn);
+
+/** For work that outlives its caller's answer: from here on it waits as long as anyone. */
+export function endLinkWait(): void {
+  const wait = linkWait.getStore();
+  if (wait) wait.ms = LINK_WAIT_MS;
+}
+
+export const linkWaitMs = () => linkWait.getStore()?.ms ?? LINK_WAIT_MS;
 
 async function linkFor(
   serverId: string,
@@ -84,10 +92,7 @@ async function linkFor(
   // Silent for longer than the wait itself, its link is not about to come back: every call waited it out in turn.
   const heard = lastHeardAt(serverId);
   const gone = heard !== null && Date.now() - heard > LINK_WAIT_MS;
-  const wait = Math.min(
-    gone ? GONE_LINK_WAIT_MS : LINK_WAIT_MS,
-    linkWait.getStore() ?? LINK_WAIT_MS,
-  );
+  const wait = Math.min(gone ? GONE_LINK_WAIT_MS : LINK_WAIT_MS, linkWaitMs());
   // A link whose connection broke never recovers: wait for the one that replaces it.
   const next = await waitForLink(serverId, wait, undefined, link?.id);
   if (next && (await trusted(next))) return next;

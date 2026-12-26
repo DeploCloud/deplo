@@ -7,6 +7,8 @@ import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { runDeploymentGuarded } from "./build/deploy-run";
+import { withLinkWait } from "../infra/agent-client/channel-pool";
+import { LINK_WAIT_MS } from "../infra/agent-link/protocol";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { waitOver } from "./github-wait";
 
@@ -160,7 +162,8 @@ export function scheduleServer(serverId: string): void {
   lane.dirty = true;
   if (lane.pumping) return;
   lane.pumping = true;
-  void pump(serverId, lane);
+  // The lane outlives its caller and starts anyone's deploys: an extension's short wait stays out of it.
+  void withLinkWait(LINK_WAIT_MS, () => pump(serverId, lane));
 }
 
 async function pump(serverId: string, lane: ServerLane): Promise<void> {

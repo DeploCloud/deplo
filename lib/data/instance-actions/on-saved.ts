@@ -1,6 +1,7 @@
 import "server-only";
 
 import { V1Error } from "../../extensions/host/v1";
+import { endLinkWait } from "../../infra/agent-client/channel-pool";
 import { hasPendingLock } from "../keyed-mutex";
 
 const LOCK_WAIT_MS = 2_000;
@@ -27,6 +28,7 @@ export function onceSaved<T>(
     let answered = false;
     const saved = (value: T) => {
       answered = true;
+      endLinkWait();
       resolve(value);
     };
     run(saved).then(
