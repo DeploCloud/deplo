@@ -56,6 +56,24 @@ export function show(root: HTMLElement, ...nodes: (Node | null)[]) {
   title.focus();
 }
 
+const named = (n: Element) => n.ariaLabel ?? n.textContent;
+/** The view as it is now, for who is already on it: nothing moves when it says the same, and the focus stays where it was. */
+function redraw(root: HTMLElement, nodes: (Node | null)[]) {
+  const next = h("div", null, ...nodes);
+  if (next.textContent === root.textContent) return;
+  const held = root.contains(document.activeElement)
+    ? document.activeElement
+    : null;
+  root.replaceChildren(...next.childNodes);
+  const title = root.querySelector("h2");
+  if (title) title.tabIndex = -1;
+  if (!held) return;
+  const same = [
+    ...root.querySelectorAll<HTMLElement>("h2,button,select,[tabindex]"),
+  ].find((n) => n.tagName === held.tagName && named(n) === named(held));
+  (same ?? title)?.focus({ preventScroll: true });
+}
+
 export interface Listing<R> {
   read(search: string, page: number): Promise<{ value: Page<R> } | null>;
   searchLabel: string;
@@ -422,12 +440,17 @@ export function render(ctx: Ctx) {
       );
   }
 
-  function draw(d: ServiceDetail) {
-    const { service: s, customer } = d;
+  function draw(d: ServiceDetail, quiet = false) {
     const mine = ++opened;
+    if (quiet) redraw(root, view(d));
+    else show(root, ...view(d));
+    if (inProgress(d.service)) setTimeout(() => refresh(d, mine), POLL_MS);
+  }
+
+  function view(d: ServiceDetail): (Node | null)[] {
+    const { service: s, customer } = d;
     const again = () => open(s.id);
-    show(
-      root,
+    return [
       h("div", { className: "row" }, button(t("ui.common.back"), back)),
       h(
         "section",
@@ -509,8 +532,7 @@ export function render(ctx: Ctx) {
           )
         : null,
       mover(ctx, d, again),
-    );
-    if (inProgress(s)) setTimeout(() => refresh(d, mine), POLL_MS);
+    ];
   }
 
   /** Follows a creation or a move on its own; quiet, and never under an open question. */
@@ -525,8 +547,7 @@ export function render(ctx: Ctx) {
             .catch(() => null);
     if (mine !== opened || document.querySelector("dialog[open]"))
       return void setTimeout(() => refresh(d, mine), POLL_MS);
-    if (got?.ok && JSON.stringify(got.value) !== JSON.stringify(d))
-      return draw(got.value);
+    if (got?.ok) return draw(got.value, true);
     setTimeout(() => refresh(d, mine), POLL_MS);
   }
 
