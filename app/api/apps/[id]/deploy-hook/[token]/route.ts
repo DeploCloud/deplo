@@ -6,9 +6,17 @@ import { runWithIdentity } from "@/lib/auth/request-context";
 import { owningTeamId } from "@/lib/data/deploy-hook";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { TeamUnavailableError } from "@/lib/team-path";
+import { safeMessage, userFacingMessage } from "@/lib/graphql/mask-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+function failed(e: unknown, status: number): Response {
+  return Response.json(
+    { error: safeMessage(e) },
+    { status: userFacingMessage(e) == null ? 500 : status },
+  );
+}
 
 export async function GET() {
   return Response.json(
@@ -35,7 +43,6 @@ export async function POST(
   const raw = /^bearer /i.test(header) ? header.slice(7).trim() : "";
   const { id: hookAppId } = await ctx.params;
   let principal = null;
-  let refusal = "";
   try {
     principal = raw
       ? await authenticateToken(raw, await owningTeamId(hookAppId))
@@ -44,13 +51,12 @@ export async function POST(
     // Another team's App is "not found", exactly as a missing one, so the URL is no existence oracle.
     if (e instanceof TeamUnavailableError)
       return Response.json({ error: "Deploy hook not found" }, { status: 404 });
-    refusal = (e as Error).message;
+    return failed(e, 401);
   }
   if (!principal)
     return Response.json(
       {
         error:
-          refusal ||
           "Missing or invalid API token. Send an `Authorization: Bearer deplo_…` header - create the token in Settings → API tokens.",
       },
       { status: 401 },
@@ -91,6 +97,6 @@ export async function POST(
       url: deployment.url || null,
     });
   } catch (e) {
-    return Response.json({ error: (e as Error).message }, { status: 403 });
+    return failed(e, 403);
   }
 }

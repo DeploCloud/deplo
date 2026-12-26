@@ -342,3 +342,18 @@ test("a hook can't reach into a folder its token's creator can't see", async () 
   );
   assert.equal((await post(APP, token, bearer)).status, 200);
 });
+
+test("a database failure answers 500 and shows no query", async () => {
+  const token = await hookToken();
+  const bearer = await mint(DEPLOYER, TEAM_A, ["view", "deploy_apps"]);
+  for (const table of ["api_tokens", "deployments"]) {
+    await pg.exec(`alter table ${table} rename to ${table}_gone;`);
+    try {
+      const { status, body } = await post(APP, token, bearer);
+      assert.equal(status, 500, table);
+      assert.doesNotMatch(String(body.error), /Failed query|params|select/i);
+    } finally {
+      await pg.exec(`alter table ${table}_gone rename to ${table};`);
+    }
+  }
+});
