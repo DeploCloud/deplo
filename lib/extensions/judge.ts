@@ -703,12 +703,12 @@ async function personOf(
   manifest: Partial<Manifest>,
   staff: Staff | null,
 ): Promise<FunctionPerson | string> {
+  const { id, active } = staff ?? (await accountOf(run.userId!));
+  // The panel asked it once, before the worker ran: storage and a fetch never ask again.
+  if (!active) return "the person's account is not active";
   // Neither the click nor the call names a team: the instance area, where the person stays on the request.
   if (staff || (teamId ?? run.teamId) === null) {
     if (!reachesInstance(manifest, action)) return "the function needs a team";
-    const { id, active } = staff ?? (await accountOf(run.userId!));
-    // What the member's gates and lib/data ask of a person in a team: nobody asked it here.
-    if (!active) return "the person's account is not active";
     return {
       capabilities: [],
       extensionPermissions: await userInstanceGrants(id),
@@ -719,27 +719,26 @@ async function personOf(
   }
   const team = teamId ?? run.teamId!;
   try {
-    const userId = run.userId!;
-    const m = await withoutIdentity(() => membershipFor(userId, team));
+    const m = await withoutIdentity(() => membershipFor(id, team));
     if (!m) return "the person is not a member of the team";
     const named = clickResources.get(run);
     return {
       capabilities: m.capabilities,
       extensionPermissions: [
-        ...(await memberExtensionGrants(userId, team)),
-        ...(await userInstanceGrants(userId)),
+        ...(await memberExtensionGrants(id, team)),
+        ...(await userInstanceGrants(id)),
       ],
       wholeTeam: await withoutIdentity(() =>
-        memberHoldsTeamWide(userId, team, "view"),
+        memberHoldsTeamWide(id, team, "view"),
       ),
-      instanceAdmin: await storedInstanceAdmin(userId),
-      needsTwoFactor: await staffNeedsTwoFactor(userId),
+      instanceAdmin: await storedInstanceAdmin(id),
+      needsTwoFactor: await staffNeedsTwoFactor(id),
       // A field that is missing or not an id reaches nothing: FORBIDDEN, before any input check (architecture §3).
       reachesResource: action?.resource
         ? Boolean(
             named?.id &&
             (await withoutIdentity(() =>
-              memberReachesResource(userId, run.teamId!, named.kind, named.id!),
+              memberReachesResource(id, run.teamId!, named.kind, named.id!),
             )),
           )
         : undefined,

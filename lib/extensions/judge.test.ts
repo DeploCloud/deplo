@@ -13,6 +13,7 @@ import {
   extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
+import { users } from "../db/schema/control-plane/identity";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import {
   ExtensionForbidden,
@@ -274,6 +275,20 @@ test("a click passes only while the person holds the function's permission", asy
       ["deploy_apps", "the person lacks the function's permission"],
       ["deploy_apps", "the person lacks the function's permission"],
     ],
+  );
+});
+
+test("a person suspended while their click runs stops it at the next call", async () => {
+  const run = await click(USER_1, "redeploy");
+  await judge(run, { action: "net.fetch: hooks.slack.com", teamId: TEAM_A });
+  await db.update(users).set({ suspended: true }).where(eq(users.id, USER_1));
+  await assert.rejects(
+    judge(run, { action: "net.fetch: hooks.slack.com", teamId: TEAM_A }),
+    forbidden,
+  );
+  assert.deepEqual(
+    (await decisions()).map((r) => r.reason),
+    [null, "the person's account is not active"],
   );
 });
 
