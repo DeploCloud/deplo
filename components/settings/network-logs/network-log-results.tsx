@@ -129,6 +129,7 @@ function Match({
   const team = match.teamName ?? match.teamId;
   const id = match.teamSlug ?? match.teamId;
   const facts = [
+    match.teamId && !match.ownerToday && match.rows.length > 0 && t("proven"),
     match.address === "own" &&
       match.since &&
       (match.until

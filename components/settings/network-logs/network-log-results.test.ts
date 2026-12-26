@@ -188,6 +188,14 @@ test("an owner that is not proven, or changed since, is never just named", () =>
     said({ ownerToday: true, address: "other" }),
     /this is today&#x27;s owner/,
   );
+  assert.match(said({}), /The log says so/);
+  assert.match(said({ nowTeamId: "team_2" }), /The log says so/);
+  for (const guess of [
+    { ownerToday: true },
+    { teamId: null, teamName: null },
+    { rows: [] },
+  ])
+    assert.doesNotMatch(said(guess), /The log says so/);
   assert.match(
     said({ ownerToday: true, address: "own" }),
     /does not name the owner: this team only had the address then/,

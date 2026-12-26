@@ -52,6 +52,7 @@
     "nobodys": "Für diese Adresse ist damals kein Team eingetragen",
     "nowOf": "Gehört jetzt {team}",
     "domainOf": "Die Domain gehört {team}: Diese Besuche könnten dorthin gehören",
+    "proven": "Das steht im Log",
     "ownerToday": "Das Log nennt den damaligen Besitzer nicht: Das ist der heutige Besitzer",
     "onlyAddress": "Das Log nennt den Besitzer nicht: Dieses Team hatte damals nur die Adresse",
     "notRecognised": "Die App wurde nicht erkannt",
