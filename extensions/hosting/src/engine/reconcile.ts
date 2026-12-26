@@ -10,6 +10,7 @@ import { finishChange } from "./lifecycle";
 import {
   act,
   at,
+  closureStop,
   dataOf,
   ELSEWHERE,
   errorOf,
@@ -231,15 +232,15 @@ export async function runReconcile(budget: Budget): Promise<void> {
       }
       const { server_id, ...rest } = real;
       Object.assign(seen, rest);
-      if (
+      const stop =
         s.mode === "app" &&
         s.state === "closing" &&
         real.state === "suspended" &&
-        team!.suspendedAt
-      )
+        closureStop(team!, s.app_id);
+      if (stop)
         seen.job_json = JSON.stringify({
           ...dataOf(s),
-          teamStop: team!.suspendedAt,
+          teamStop: stop,
         } satisfies JobData);
       // Staff moved the App in Deplo's own pages: its addresses, and the billing, still have to follow.
       if (

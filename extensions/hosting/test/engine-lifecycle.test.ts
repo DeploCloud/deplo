@@ -385,6 +385,32 @@ test("the only App of a customer: the billing does not start again a team staff 
   }
 });
 
+test("a closure cancelled in a team staff stopped whole does not make that stop the billing's", async () => {
+  const lab = await anActive({}, {});
+  const { team_id, app_id } = await lab.service();
+  const stopped = async () => {
+    await done(lab, "close");
+    await change(lab, "suspend", undefined, "svc_2");
+    lab.tick(1000);
+    await lab.run(() => call("teams.suspend", { teamId: team_id! }));
+  };
+  const refused = async () => {
+    const r = await change(lab, "reactivate");
+    assert.equal(!r.ok && r.error.code, "suspended_by_staff");
+    assert.ok(lab.deplo.teams.get(team_id!)!.suspendedAt);
+  };
+  await stopped();
+  await done(lab, "cancel_close");
+  await refused();
+
+  await lab.run(() => call("teams.reactivate", { teamId: team_id! }));
+  await stopped();
+  await lab.run(() => call("apps.cancel_close", { appId: app_id! }));
+  lab.tick();
+  await lab.host.schedule("reconcile");
+  await refused();
+});
+
 test("a team that stopped with its last App starts again for the billing, whoever cancelled the closure", async () => {
   const lab = await anActive({}, {});
   await done(lab, "close");

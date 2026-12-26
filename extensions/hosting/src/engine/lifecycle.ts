@@ -14,6 +14,7 @@ import { bury, realOf } from "./reconcile";
 import {
   act,
   at,
+  closureStop,
   dataOf,
   ELSEWHERE,
   explained,
@@ -24,6 +25,7 @@ import {
   readTeam,
   Refused,
   Run,
+  stoppedByClosure,
   TEAM_STOPPED,
   teamNow,
 } from "./run";
@@ -122,7 +124,7 @@ async function stoppedInDeplo(s: ServiceRow): Promise<boolean> {
     !!team?.suspendedAt &&
     !team.closesAt &&
     !!team.apps?.every((a) => a.suspendedAt) &&
-    team.suspendedAt !== dataOf(s).teamStop
+    !(await stoppedByClosure(team, s))
   );
 }
 
@@ -173,7 +175,8 @@ async function change(
       : act("teams.close", team));
     return { delete_after: closesAt, suspended_at: s.suspended_at ?? at() };
   }
-  if (single && now.suspendedAt) data.teamStop = now.suspendedAt;
+  const stop = single && closureStop(now, s.app_id);
+  if (stop) data.teamStop = stop;
   await (single
     ? act("apps.cancel_close", app)
     : act("teams.cancel_close", team));

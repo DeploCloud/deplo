@@ -353,6 +353,17 @@ export async function openTeam(team: InstanceTeam): Promise<boolean> {
   await act("teams.reactivate", { teamId: team.id });
   return true;
 }
+/** The stop its team got by closing with its last App, seen as this App stops closing; undefined when staff stopped it. */
+export const closureStop = (team: InstanceTeam, appId: string | null) =>
+  (team.closesAt || team.apps?.every((a) => a.id === appId || a.closesAt)) &&
+  team.suspendedAt
+    ? team.suspendedAt
+    : undefined;
+/** Whether a service of the team wrote down that its stop came with a closure. */
+export const stoppedByClosure = async (team: InstanceTeam, s: ServiceRow) =>
+  [s, ...(await all("services", { team_id: team.id }))].some(
+    (r) => dataOf(r).teamStop === team.suspendedAt,
+  );
 export const ADDRESS_MISSING = problem(
   "address_missing",
   "provider",
