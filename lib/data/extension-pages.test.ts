@@ -75,7 +75,7 @@ const pagesDepx = (actions: Record<string, string>, slug = "pages") =>
         icon: "static/icon.svg",
         pages: [
           { path: "/", title: "Pages" },
-          { path: "/more", title: "More", icon: "static/more.svg" },
+          { path: "/more", title: "More" },
         ],
       },
       worker: probeWorker(5_000),
@@ -85,7 +85,6 @@ const pagesDepx = (actions: Record<string, string>, slug = "pages") =>
       "dist/index.mjs": "document.body.textContent = 'hi';\n",
       "dist/style.css": "body { color: red; }\n",
       "static/icon.svg": "<svg xmlns='http://www.w3.org/2000/svg'/>",
-      "static/more.svg": "<svg xmlns='http://www.w3.org/2000/svg'/>",
       "locales/en.json": JSON.stringify({
         "pages./.title": "Pages",
         "pages./more.title": "More",
@@ -400,7 +399,7 @@ test("the sidebar lists a page only to who may click one of its functions", asyn
       path: "/more",
       title: "More",
       href: "/extensions/pages/more",
-      iconUrl: `/api/extensions/${pages}/ui/1.0.0/static/more.svg`,
+      iconUrl: own.iconUrl,
     },
   ]);
 
