@@ -213,15 +213,16 @@ export async function planDatabaseTransfer(
       await assertNameFree();
     },
     write: async (tx) => {
-      await assertServerAccessibleTx(tx, cur.serverId, destTeamId);
       const moved = await tx
         .update(databasesTable)
         .set({ teamId: destTeamId, environmentId: null })
         .where(
           and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)),
         )
-        .returning({ id: databasesTable.id });
-      if (moved.length === 0) throw userError("notFound");
+        .returning({ serverId: databasesTable.serverId });
+      if (!moved[0]) throw userError("notFound");
+      // Not the one it was planned on: a move may have ended while this waited for the lock.
+      await assertServerAccessibleTx(tx, moved[0].serverId, destTeamId);
       await recordWorkloadTransfer(tx, {
         kind: "database",
         workloadId: id,

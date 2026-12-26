@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { setTimeout } from "node:timers/promises";
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
@@ -36,6 +37,7 @@ import {
 import { suspensionRunning } from "../../db/schema/control-plane/identity";
 import { environments as environmentsTable } from "../../db/schema/control-plane/projects";
 import { seedProject } from "../tokens/tokens-test-helpers";
+import { holdKeyedLock } from "../keyed-mutex";
 import { mentionsHost } from "../database-usage";
 import { databaseTransferInfo, transferDatabaseToTeam } from "./team-transfer";
 import type { Capability } from "../../types/identity";
@@ -298,6 +300,25 @@ test("a database of another team is not found", async () => {
     /Not found/,
   );
   assert.equal((await dbRow("db_b")).teamId, TEAM_B);
+});
+
+test("a transfer asked during a move is refused on the server it reached", async () => {
+  await joinTeam(USER_1, TEAM_B, ["view", "move_databases"]);
+  await seedServer(db, "srv_2");
+  await db
+    .update(serversTable)
+    .set({ allTeams: false })
+    .where(eq(serversTable.id, "srv_2"));
+  const release = await holdKeyedLock(DB);
+  const transfer = as(USER_1, () => transferDatabaseToTeam(DB, TEAM_B));
+  await Promise.race([transfer, setTimeout(300)]);
+  await db
+    .update(databasesTable)
+    .set({ serverId: "srv_2" })
+    .where(eq(databasesTable.id, DB));
+  release();
+  await assert.rejects(transfer);
+  assert.equal((await dbRow()).teamId, TEAM_A);
 });
 
 test("refuses when the server is not shared with the destination", async () => {
