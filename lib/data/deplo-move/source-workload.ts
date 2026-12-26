@@ -3,7 +3,7 @@ import "server-only";
 import { stat } from "node:fs/promises";
 import { join, posix, resolve, sep } from "node:path";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
@@ -314,15 +314,39 @@ export async function movePause(
   const row = await auth(caller);
   requireCopying(row);
   const w = await workloadOf(raw);
+  await refuseWhileDeploying(w);
   try {
-    return await pauseWorkload(
+    const paused = await pauseWorkload(
       row.id,
       { ref: w.ref, name: w.name, serverId: w.serverId, stack: w.slug },
       () => onServer(w, (conn) => isRunning(conn, w)),
     );
+    // One queued just before the pause would start the app again under the copy.
+    await refuseWhileDeploying(w).catch(async (e) => {
+      await resumeWorkload(row.id, w.ref);
+      throw e;
+    });
+    return paused;
   } catch (e) {
     throw toRefusal(e, w.name);
   }
+}
+
+async function refuseWhileDeploying(w: Workload): Promise<void> {
+  if (!w.app) return;
+  const running = await getDb().$count(
+    deploymentsTable,
+    and(
+      eq(deploymentsTable.appId, w.ref.id),
+      isNull(deploymentsTable.previewId),
+      inArray(deploymentsTable.status, ["queued", "building"]),
+    ),
+  );
+  if (running > 0)
+    throw new MoveRefusedError(
+      `${w.name} is being deployed on the old Deplo. Try again once that deploy ends.`,
+      409,
+    );
 }
 
 // `resumed: false`: there was no lease to give back - it lapsed, so the workload already started again.

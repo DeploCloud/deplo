@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { eq } from "drizzle-orm";
 import type { PGlite } from "@electric-sql/pglite";
 
 process.env.DEPLO_PUBLIC_URL = "https://old.example";
@@ -31,6 +32,8 @@ import { rerouteDatabase } from "../databases/stack";
 import { rotateDatabasePassword } from "../databases/rotate-password";
 import { setDatabaseMounts } from "../databases/mounts";
 import { cancelMoveCode } from "./source";
+import { deployments } from "../../db/schema/control-plane/deployments";
+import { seedDeployment } from "../app-graph-test-helpers";
 import { __setPauseTimingForTest, resumeLapsedPauses } from "./source-pauses";
 import { moveHello } from "./source-api";
 import { moveVolume } from "./source-streams";
@@ -94,6 +97,34 @@ test("pause stops a running workload under a lease; a second pause only renews i
   assert.deepEqual(await moveResume(caller, WEB), { resumed: true });
   assert.deepEqual(agent.calls, ["stop:web", "start:web"]);
   assert.deepEqual(await moveResume(caller, WEB), { resumed: false });
+  assert.deepEqual(agent.calls, ["stop:web", "start:web"]);
+  assert.equal((await pauses()).length, 0);
+});
+
+test("an app with a deploy under way is not lent: the deploy would start it under the copy", async () => {
+  await seedWeb();
+  const caller = await copying();
+  agent.running.set("web", true);
+  await seedDeployment(db, {
+    id: "dep_now",
+    appId: WEB.id,
+    serverId: SRV,
+    status: "building",
+  });
+  await assert.rejects(movePause(caller, WEB), {
+    status: 409,
+    message: /being deployed/,
+  });
+  assert.deepEqual(agent.calls, [], "it was not even stopped");
+
+  await db.update(deployments).set({ status: "ready" });
+  agent.onStop = async () => {
+    await db
+      .update(deployments)
+      .set({ status: "queued" })
+      .where(eq(deployments.id, "dep_now"));
+  };
+  await assert.rejects(movePause(caller, WEB), /being deployed/);
   assert.deepEqual(agent.calls, ["stop:web", "start:web"]);
   assert.equal((await pauses()).length, 0);
 });
