@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#000000" />
-    <title>Offline - Deplo</title>
+    <title>Offline</title>
     <style>
       html,
       body {
@@ -56,18 +56,68 @@
   </head>
   <body>
     <main>
-      <svg width="40" height="42" viewBox="0 0 25 26" aria-hidden="true">
-        <path
-          fill="#ededed"
-          d="M6.54199 3.43555H13.7432C19.7299 3.43571 24.5828 8.28959 24.583 14.2764C24.5828 20.2632 19.73 25.116 13.7432 25.1162H2.90234V19.2139H13.2354C15.9625 19.2139 18.1737 17.0035 18.1738 14.2764C18.1736 11.5493 15.9625 9.33789 13.2354 9.33789H2.90234V6.54199H0V0H6.54199V3.43555Z"
-        />
+      <svg
+        width="40"
+        height="40"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#ededed"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 20h.01" />
+        <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+        <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+        <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+        <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+        <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+        <path d="m2 2 20 20" />
       </svg>
       <h1>You are offline</h1>
       <p>
-        Deplo shows live status, so it needs a connection. Check your network
-        and try again.
+        This page shows live status, so it needs a connection. Check your
+        network and try again.
       </p>
       <button type="button" onclick="location.reload()">Try again</button>
     </main>
+    <script>
+      // Served from the cache with no server behind it, so it carries its own languages.
+      const TEXT = {
+        it: [
+          "Sei offline",
+          "Questa pagina mostra lo stato in diretta, quindi serve una connessione. Controlla la rete e riprova.",
+          "Riprova",
+        ],
+        es: [
+          "Estás sin conexión",
+          "Esta página muestra el estado en directo, así que necesita conexión. Revisa tu red y vuelve a intentarlo.",
+          "Reintentar",
+        ],
+        de: [
+          "Du bist offline",
+          "Diese Seite zeigt den Live-Status und braucht dafür eine Verbindung. Prüfe dein Netzwerk und versuche es erneut.",
+          "Erneut versuchen",
+        ],
+        fr: [
+          "Vous êtes hors ligne",
+          "Cette page affiche l'état en direct, elle a donc besoin d'une connexion. Vérifiez votre réseau et réessayez.",
+          "Réessayer",
+        ],
+        pt: [
+          "Você está offline",
+          "Esta página mostra o status ao vivo, então precisa de conexão. Verifique sua rede e tente novamente.",
+          "Tentar novamente",
+        ],
+      };
+      const lang = navigator.language.split("-")[0].toLowerCase();
+      if (Object.hasOwn(TEXT, lang)) {
+        document.documentElement.lang = navigator.language;
+        ["h1", "p", "button"].forEach((tag, i) => {
+          document.querySelector(tag).textContent = TEXT[lang][i];
+        });
+      }
+    </script>
   </body>
 </html>

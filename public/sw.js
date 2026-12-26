@@ -5,7 +5,7 @@
  */
 
 // Only the offline page is cached: Deplo shows live status, a stale copy would mislead.
-const OFFLINE_CACHE = "deplo-offline-v1";
+const OFFLINE_CACHE = "deplo-offline-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
