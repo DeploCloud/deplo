@@ -15,6 +15,7 @@ import {
 import { recordActivity } from "./activity";
 import { decryptSecretOrThrow, encryptSecret } from "../crypto";
 import { checkRegistryCredential } from "../registry/client";
+import { registryHost } from "../registry/image-ref";
 import type { RegistryType } from "../types/integration";
 import { userError } from "../i18n/user-error";
 
@@ -42,10 +43,7 @@ const DOCKER_HUB_ALIASES = new Set([
 ]);
 
 export function dockerConfigKey(registryUrl: string): string {
-  const host = registryUrl
-    .trim()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/+$/, "");
+  const host = registryHost(registryUrl);
   return DOCKER_HUB_ALIASES.has(host.toLowerCase())
     ? DOCKER_HUB_AUTH_KEY
     : host;

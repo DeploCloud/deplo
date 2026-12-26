@@ -1,6 +1,6 @@
 import "server-only";
 
-import { parseImageRef, DOCKER_HUB_REGISTRY } from "./image-ref";
+import { parseImageRef, registryHost, DOCKER_HUB_REGISTRY } from "./image-ref";
 import { assertSafeOutboundHost, fetchPublic } from "../outbound-url";
 
 const MANIFEST_ACCEPT = [
@@ -199,10 +199,7 @@ export async function checkRegistryCredential(
   username: string,
   password: string,
 ): Promise<CredentialCheck> {
-  const bare = registry
-    .trim()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/+$/, "");
+  const bare = registryHost(registry);
   const host =
     bare === DOCKER_HUB_REGISTRY || bare === "index.docker.io"
       ? "registry-1.docker.io"
