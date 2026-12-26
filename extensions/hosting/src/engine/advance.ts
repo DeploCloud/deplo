@@ -198,6 +198,11 @@ export async function runAdvance(budget: Budget): Promise<void> {
     } catch (e) {
       logFault("advance", e);
       left -= share;
+      // It failed and did not die: only a death makes it wait longer each time.
+      await update("services", keyOf(s), {
+        dead_runs: 0,
+        next_run_at: at(NEXT_MINUTE),
+      }).catch(() => {});
     }
   }
   if (left > 2 + CALLS_A_RELEASE)

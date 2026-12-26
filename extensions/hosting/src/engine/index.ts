@@ -12,7 +12,7 @@ import { work } from "./advance";
 import { beingWorkedOn, closedTo, noSuchService, notNow } from "./lifecycle";
 import { prepareMove } from "./move";
 import { preparePlan } from "./plan";
-import { keyOf, Run } from "./run";
+import { keyOf, logFault, Run } from "./run";
 
 export { advance, retry, runAdvance, wake } from "./advance";
 export { missingOf } from "./follow";
@@ -44,7 +44,12 @@ async function begin(
   }
   if (error) return { ok: false, error };
   const asked = row.job;
-  const now = (await work(row, budget)).service ?? row;
+  // Written, it is accepted: what goes wrong from here on is the next minute's.
+  const done = await work(row, budget).catch((e: unknown) => {
+    logFault("begin", e);
+    return { service: null };
+  });
+  const now = done.service ?? row;
   // Deplo's own no is already undone: whoever asked hears it now.
   if (asked && !now.job && now.error_code)
     return {

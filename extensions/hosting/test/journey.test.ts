@@ -81,6 +81,7 @@ class Journey {
   private heard = new Set<string>();
   private users = 0;
   private deploys = 0;
+  private stoppedByStaff = false;
 
   constructor(seed: number) {
     this.roll = dice(seed);
@@ -132,7 +133,7 @@ class Journey {
 
   /** Repeats what was not answered, at once or a minute later, as the contract says. */
   private async insist<T>(go: () => Promise<T | null>): Promise<T> {
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 200; i++) {
       const answer = await go();
       if (answer !== null) return answer;
       if (this.roll() < 0.5) mock.timers.tick(5_000);
@@ -142,12 +143,21 @@ class Journey {
   }
 
   /** The billing, which repeats a 503 as it is. */
-  async bill(method: "GET" | "POST", path: string, body?: unknown) {
+  async bill(
+    method: "GET" | "POST",
+    path: string,
+    body?: unknown,
+    refused?: string,
+  ) {
     return this.insist(async () => {
       const got = await this.run(`${method} ${path}`, () =>
         ask(this.host, method, path, body, this.key),
       );
       if (got.status === 503) return null;
+      if (refused) {
+        assert.equal(got.json.error?.code, refused, `${method} ${path}`);
+        return got.json;
+      }
       assert.ok(
         got.status < 300,
         `${method} ${path}: ${got.status} ${JSON.stringify(got.json)}`,
@@ -175,7 +185,10 @@ class Journey {
 
   /** Whoever of the two does it; what staff do, the billing is told. */
   async change(order: string, id: string, op: LifecycleOp, state: State) {
-    if (this.roll() < 0.5) {
+    const billing = this.roll() < 0.5;
+    if (op === "suspend") this.stoppedByStaff = !billing;
+    const no = billing && op === "reactivate" && this.stoppedByStaff;
+    if (billing) {
       const path = {
         suspend: "suspend",
         reactivate: "unsuspend",
@@ -186,8 +199,9 @@ class Journey {
         "POST",
         `/services/${order}/${path}`,
         op === "suspend" ? { pay_url: PAY } : undefined,
+        no ? "suspended_by_staff" : undefined,
       );
-      return this.settle();
+      if (!no) return this.settle();
     }
     await this.click(id, op, state);
     const [told] = await this.settle("service.state_changed");
@@ -362,7 +376,7 @@ class Journey {
   private async nothingLeft(): Promise<void> {
     const { teams, apps, users, assignments } = this.deplo;
     assert.equal(this.users, 1, "one user was ever made");
-    assert.ok(this.deploys <= 2, "once when made, once for its new limits");
+    assert.ok(this.deploys <= 2, "once, and again for the new limits");
     // The account goes with its last team (design §6.2).
     assert.deepEqual([teams.size, apps.size, users.size], [0, 0, 0]);
     assert.ok(assignments.every((a) => a.releasedAt));
