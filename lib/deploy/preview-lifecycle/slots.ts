@@ -14,10 +14,12 @@ export function hasStack(p: {
   status: string;
   tornDownAt: string | null;
   latestDeploymentId: string | null;
+  // Where it was placed for its first deploy: still there once somebody deletes its deployments.
+  serverId: string | null;
 }): boolean {
   return (
     !p.tornDownAt &&
-    Boolean(p.latestDeploymentId) &&
+    Boolean(p.latestDeploymentId || p.serverId) &&
     !(SLOTLESS as readonly string[]).includes(p.status)
   );
 }

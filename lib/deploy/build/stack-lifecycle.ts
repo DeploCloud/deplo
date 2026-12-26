@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { getServerById } from "../../data/servers/roster";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { appPreviews } from "../../db/schema/control-plane/deployments";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { appSlugFromDeployKey, prNumberFromDeployKey } from "../deploy-key";
 import { loadAppGraphBySlug } from "../../data/app-graph-load";
@@ -15,12 +16,17 @@ export async function owningServerIdForDeployKey(
   if (!p) return null;
   let serverId = p.serverId;
   if (prNumberFromDeployKey(deployKey) !== null) {
+    // Its own server first: the app may have moved, and its stack stays where it was built.
     const rows = await getDb()
-      .select({ previewServerId: appsTable.previewServerId })
+      .select({
+        own: appPreviews.serverId,
+        previewServerId: appsTable.previewServerId,
+      })
       .from(appsTable)
+      .leftJoin(appPreviews, eq(appPreviews.deployKey, deployKey))
       .where(eq(appsTable.id, p.id))
       .limit(1);
-    serverId = rows[0]?.previewServerId ?? p.serverId;
+    serverId = rows[0]?.own ?? rows[0]?.previewServerId ?? p.serverId;
   }
   const server = await getServerById(serverId);
   return server ? server.id : null;

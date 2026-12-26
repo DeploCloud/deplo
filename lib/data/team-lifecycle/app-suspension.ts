@@ -141,6 +141,7 @@ async function suspendAppLocked(
         status: appPreviewsTable.status,
         tornDownAt: appPreviewsTable.tornDownAt,
         latestDeploymentId: appPreviewsTable.latestDeploymentId,
+        serverId: appPreviewsTable.serverId,
       })
       .from(appPreviewsTable)
       .where(eq(appPreviewsTable.appId, appId))

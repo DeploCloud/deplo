@@ -1,14 +1,25 @@
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
+import {
+  appPreviews as appPreviewsTable,
+  deployments as deploymentsTable,
+} from "../../db/schema/control-plane/deployments";
 import { closePreview } from "../../deploy/preview-lifecycle/close";
 import { deployPreviewRow } from "../../deploy/preview-lifecycle/deploy";
 import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import { previewsDueForReaping } from "../../deploy/preview-lifecycle/reaper";
 import { settlePreviewDeployState } from "../../deploy/build/deployment-state";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import {
+  seedDeployment,
+  seedPreview,
+  seedServer,
+  SERVER_1,
+} from "../app-graph-test-helpers";
 import {
   PR,
   deploymentsOf,
@@ -18,6 +29,69 @@ import {
 } from "./previews-test-helpers";
 
 const h = setupPreviews();
+
+afterEach(() => __setAgentConnectorForTest());
+
+/** Records which server was told to remove which stack; `ok` is what it answers. */
+function teardownAgent(ok = true) {
+  const removed: string[] = [];
+  __setAgentConnectorForTest(
+    async (serverId) =>
+      ({
+        destroyStack: async (key: string) => {
+          removed.push(`${serverId} ${key}`);
+          return { ok, error: ok ? "" : "busy" };
+        },
+        close() {},
+      }) as unknown as AgentConnection,
+  );
+  return removed;
+}
+
+async function seedBuiltPreview(status: "ready" | "canceled" = "ready") {
+  await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
+  await seedPreview(h.db, { id: "prv_1", appId: "prj_1", prNumber: 1 });
+  await seedDeployment(h.db, {
+    id: "dpl_p",
+    appId: "prj_1",
+    status,
+    startedAt: "2026-01-01T00:00:00.000Z",
+    previewId: "prv_1",
+    prNumber: 1,
+    environment: "preview",
+    deployKey: "blog__pr-1",
+  });
+  await h.db.update(appPreviewsTable).set({
+    serverId: SERVER_1,
+    statusBeforeDeploy: "active",
+    latestDeploymentId: "dpl_p",
+  });
+}
+
+test("closing removes the stack from the server it was built on, not the app's new one", async () => {
+  await seedBuiltPreview();
+  await seedServer(h.db, "srv_new");
+  await h.db.update(appsTable).set({ serverId: "srv_new" });
+  const removed = teardownAgent();
+  await closePreview("prv_1", "closed");
+  assert.deepEqual(removed, [`${SERVER_1} blog__pr-1`]);
+});
+
+test("closing removes the stack of a preview whose deployments were deleted", async () => {
+  await seedBuiltPreview();
+  await h.db.delete(deploymentsTable);
+  const removed = teardownAgent();
+  await closePreview("prv_1", "closed");
+  assert.deepEqual(removed, [`${SERVER_1} blog__pr-1`]);
+});
+
+test("closing removes what a stopped build may have brought up", async () => {
+  await seedBuiltPreview("canceled");
+  await h.db.update(appPreviewsTable).set({ statusBeforeDeploy: null });
+  const removed = teardownAgent();
+  await closePreview("prv_1", "closed");
+  assert.deepEqual(removed, [`${SERVER_1} blog__pr-1`]);
+});
 
 test("previews off means no row and no build", async () => {
   await seedPreviewApp(h.db, "prj_1", { slug: "blog" });

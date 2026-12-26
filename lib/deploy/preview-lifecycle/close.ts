@@ -79,6 +79,7 @@ export async function stopPreviewsForServerChange(
       tornDownAt: appPreviewsTable.tornDownAt,
       status: appPreviewsTable.status,
       latestDeploymentId: appPreviewsTable.latestDeploymentId,
+      serverId: appPreviewsTable.serverId,
       host: appPreviewsTable.host,
       url: appPreviewsTable.url,
     })

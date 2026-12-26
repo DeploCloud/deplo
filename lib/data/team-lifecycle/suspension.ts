@@ -145,6 +145,7 @@ export async function suspendLocked(
         status: appPreviewsTable.status,
         tornDownAt: appPreviewsTable.tornDownAt,
         latestDeploymentId: appPreviewsTable.latestDeploymentId,
+        serverId: appPreviewsTable.serverId,
       })
       .from(appPreviewsTable)
       .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))

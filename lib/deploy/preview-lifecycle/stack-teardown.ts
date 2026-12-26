@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, eq, isNotNull, notInArray, or } from "drizzle-orm";
 
 import { teardownApp } from "../../data/deployments/stack-actions";
 import { getDb } from "../../db/client";
@@ -16,18 +16,8 @@ export async function teardownPreviewStack(p: {
   tornDownAt: string | null;
 }): Promise<boolean> {
   if (p.tornDownAt) return true;
-  const built = await getDb()
-    .select({ id: deploymentsTable.id })
-    .from(deploymentsTable)
-    .where(
-      and(
-        eq(deploymentsTable.previewId, p.id),
-        notInArray(deploymentsTable.status, ["queued", "canceled"]),
-      ),
-    )
-    .limit(1);
   const ok =
-    built.length === 0 ||
+    !(await everBuilt(p.id)) ||
     (await teardownApp(p.deployKey, { removeVolumes: true }));
   if (ok) {
     await getDb()
@@ -36,6 +26,30 @@ export async function teardownPreviewStack(p: {
       .where(eq(appPreviewsTable.id, p.id));
   }
   return ok;
+}
+
+// A stopped build may have come up, and a deleted deployment leaves only the status it ended with.
+async function everBuilt(previewId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ before: appPreviewsTable.statusBeforeDeploy })
+    .from(appPreviewsTable)
+    .where(eq(appPreviewsTable.id, previewId))
+    .limit(1);
+  if (row?.before === "active" || row?.before === "error") return true;
+  const started = await getDb()
+    .select({ id: deploymentsTable.id })
+    .from(deploymentsTable)
+    .where(
+      and(
+        eq(deploymentsTable.previewId, previewId),
+        or(
+          notInArray(deploymentsTable.status, ["queued", "canceled"]),
+          isNotNull(deploymentsTable.startedAt),
+        ),
+      ),
+    )
+    .limit(1);
+  return started.length > 0;
 }
 
 export async function cancelQueuedPreviewDeploys(

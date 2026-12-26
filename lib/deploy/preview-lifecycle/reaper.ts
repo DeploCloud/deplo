@@ -30,7 +30,10 @@ export async function previewsDueForReaping(
           eq(appPreviewsTable.state, "closed"),
           and(
             inArray(appPreviewsTable.status, [...SLOTLESS]),
-            isNotNull(appPreviewsTable.latestDeploymentId),
+            or(
+              isNotNull(appPreviewsTable.latestDeploymentId),
+              isNotNull(appPreviewsTable.serverId),
+            ),
           ),
         ),
       ),
