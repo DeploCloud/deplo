@@ -12,7 +12,6 @@ import {
 } from "../scheduler/lease";
 import { getDb } from "../db/client";
 import { backupRuns } from "../db/schema/control-plane/backups";
-import { databases } from "../db/schema/control-plane/databases";
 import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { deployments } from "../db/schema/control-plane/deployments";
 import { dockerCleanupRuns } from "../db/schema/control-plane/docker-cleanup";
@@ -20,6 +19,7 @@ import { migrationRuns } from "../db/schema/control-plane/migration";
 import { autoUpdatePlan } from "../data/auto-updates";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
+import { hasPendingLockLike } from "../data/keyed-mutex";
 import {
   logUpdateEvent,
   markAnnounced,
@@ -57,6 +57,9 @@ const state: SchedulerState = (g[STATE_KEY] ??= {
 
 /** Work a restart of Deplo would break, named for the log. Queued deploys survive a restart. */
 export async function workInProgress(): Promise<string | null> {
+  // Neither has a row that says so: cut short, both leave the data wiped or stopped halfway.
+  if (hasPendingLockLike(/^restore:/)) return "A restore was running";
+  if (hasPendingLockLike(/^db_/)) return "A database was being changed";
   const db = getDb();
   const probes: [string, () => Promise<unknown[]>][] = [
     [
@@ -75,15 +78,6 @@ export async function workInProgress(): Promise<string | null> {
           .select({ id: backupRuns.id })
           .from(backupRuns)
           .where(eq(backupRuns.status, "running"))
-          .limit(1),
-    ],
-    [
-      "A database was being restored",
-      () =>
-        db
-          .select({ id: databases.id })
-          .from(databases)
-          .where(eq(databases.status, "restoring"))
           .limit(1),
     ],
     [

@@ -49,3 +49,7 @@ export function holdKeyedLock(key: string): Promise<() => void> {
 export function hasPendingLock(key: string): boolean {
   return chains.has(key);
 }
+
+export function hasPendingLockLike(pattern: RegExp): boolean {
+  return [...chains.keys()].some((key) => pattern.test(key));
+}

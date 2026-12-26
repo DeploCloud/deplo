@@ -29,6 +29,7 @@ import {
   __setThisReleaseForTest,
 } from "../data/update-stops/decision";
 import { __resetHostTimezoneForTest } from "../data/auto-updates";
+import { holdKeyedLock } from "../data/keyed-mutex";
 import { SETTINGS_ID } from "../data/instance-settings/settings-store";
 import { runAutoUpdateTick, workInProgress } from "./scheduler";
 
@@ -229,4 +230,17 @@ test("the update that came back is announced once, after the restart", async () 
   await runAutoUpdateTick(new Date("2026-11-05T12:00:00Z"));
   const [row] = (await log()).filter((r) => r.id === "dupd_done");
   assert.ok(row.notifiedAt);
+});
+
+test("a restore and a database being moved or changed count as work in progress", async () => {
+  for (const [key, reason] of [
+    ["restore:prj_web", "A restore was running"],
+    ["db_main", "A database was being changed"],
+  ] as const) {
+    const release = await holdKeyedLock(key);
+    assert.equal(await workInProgress(), reason);
+    release();
+    await new Promise((r) => setImmediate(r));
+    assert.equal(await workInProgress(), null);
+  }
 });
