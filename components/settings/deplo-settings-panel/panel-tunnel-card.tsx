@@ -241,6 +241,7 @@ function TunnelStatus({
 }) {
   const t = useTranslations("platform.tunnel");
   if (loading) return " ";
+  if (!tunnel && failed) return failed;
   if (!tunnel?.enabled) {
     if (tunnel?.unavailable) return tunnel.unavailable;
     return t("idle");
