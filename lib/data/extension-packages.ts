@@ -79,6 +79,7 @@ import {
   type ExtensionSetting,
   type SettingChange,
 } from "./extension-settings";
+import { isHostingProfile } from "./hosting/profile";
 import { instancePublicBaseUrl } from "./instance-settings/settings-store";
 import { dropExtensionPermissions } from "./roles/extension-grants";
 import { deleteKeptData, keptData } from "./extension-storage/removed";
@@ -178,18 +179,24 @@ const notNewer = (m: Manifest, installed: string): UserError =>
     installed,
   });
 
+// Its data, settings and permissions are kept by slug, so on a hosting Deplo this one is never an upload's.
+const HOSTING_SLUG = "hosting";
+
 // Uploads never carry instance actions: neither a package that asks for a profile, signed or not, nor one over the profile's own extension.
-const uploadProblem = (
+async function uploadProblem(
   m: Manifest,
   live: ExtensionInstallation | undefined,
-): UserError | null =>
-  "profile" in m
-    ? userError("instance.extensions.profileOnly", { name: m.name })
-    : live?.origin === "profile"
-      ? userError("instance.extensions.profileOwned", {
-          name: (live.manifest as Manifest).name,
-        })
-      : null;
+): Promise<UserError | null> {
+  if ("profile" in m)
+    return userError("instance.extensions.profileOnly", { name: m.name });
+  if (live?.origin === "profile")
+    return userError("instance.extensions.profileOwned", {
+      name: (live.manifest as Manifest).name,
+    });
+  if (m.slug === HOSTING_SLUG && (await isHostingProfile()))
+    return userError("instance.extensions.slugReserved", { slug: m.slug });
+  return null;
+}
 
 const expired = (mtimeMs: number) => Date.now() - mtimeMs > STAGED_TTL_MS;
 
@@ -217,7 +224,7 @@ export async function stageExtensionPackage(
     return { ok: false, check: checked.check, message: checked.message };
   const m = checked.manifest;
   const live = await liveInstallation(m.slug);
-  const problem = uploadProblem(m, live);
+  const problem = await uploadProblem(m, live);
   if (problem)
     return { ok: false, check: "manifest", message: problem.localized };
   // Only a higher version updates: going back is an uninstall, which keeps the data.
@@ -368,7 +375,7 @@ export async function installExtension(
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
-  const problem = uploadProblem(
+  const problem = await uploadProblem(
     checked.manifest,
     await liveInstallation(checked.manifest.slug),
   );
@@ -394,7 +401,7 @@ export async function updateExtension(
   if (!checked.ok) throw new Error(checked.message);
   const m = checked.manifest;
   const live = await liveInstallation(m.slug);
-  const problem = uploadProblem(m, live);
+  const problem = await uploadProblem(m, live);
   if (problem) throw problem;
   if (!live) throw userError("instance.extensions.notFound");
   if (

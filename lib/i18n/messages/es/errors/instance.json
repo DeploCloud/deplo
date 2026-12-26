@@ -84,6 +84,7 @@
     "updatedMeanwhile": "Alguien ya actualizó {name} a la {version}. Recarga la página y vuelve a subir el archivo.",
     "profileOnly": "{name} está pensada para proveedores de hosting y viene dentro de {brand}: no se puede subir.",
     "profileOwned": "{name} forma parte de este {brand} de hosting: se actualiza junto con él y no se puede reemplazar ni desinstalar.",
+    "slugReserved": "El slug {slug} es de la extensión que viene con este {brand} de hosting. Pon otro slug a la tuya en su manifiesto.",
     "settingRequired": "Rellena {label}: la extensión lo necesita.",
     "settingUnknown": "Esta extensión no tiene esa configuración.",
     "settingTooLong": "{label} puede tener como máximo {max} caracteres.",

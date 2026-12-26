@@ -84,6 +84,7 @@
     "updatedMeanwhile": "Someone already updated {name} to {version}. Reload the page, then upload the file again.",
     "profileOnly": "{name} is made for hosting providers and comes inside {brand}: it can't be uploaded.",
     "profileOwned": "{name} is part of this hosting {brand}: it updates together with it, and can't be replaced or uninstalled.",
+    "slugReserved": "The slug {slug} belongs to the extension that comes with this hosting {brand}. Give yours another slug in its manifest.",
     "settingRequired": "Fill in {label}: the extension needs it.",
     "settingUnknown": "This extension has no such setting.",
     "settingTooLong": "{label} can be at most {max} characters long.",

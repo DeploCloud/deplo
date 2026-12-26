@@ -84,6 +84,7 @@
     "updatedMeanwhile": "Qualcuno ha già aggiornato {name} alla {version}. Ricarica la pagina, poi carica di nuovo il file.",
     "profileOnly": "{name} è pensata per i provider di hosting ed è già dentro {brand}: non si può caricare.",
     "profileOwned": "{name} fa parte di questo {brand} per hosting: si aggiorna insieme a lui e non si può sostituire né disinstallare.",
+    "slugReserved": "Lo slug {slug} è dell'estensione inclusa in questo {brand} per hosting. Dai alla tua un altro slug nel suo manifest.",
     "settingRequired": "Compila {label}: l'estensione ne ha bisogno.",
     "settingUnknown": "Questa estensione non ha questa impostazione.",
     "settingTooLong": "{label} può avere al massimo {max} caratteri.",

@@ -84,6 +84,7 @@
     "updatedMeanwhile": "Alguém já atualizou {name} para a {version}. Recarregue a página e envie o arquivo de novo.",
     "profileOnly": "{name} é feita para provedores de hospedagem e já vem com o {brand}: não pode ser enviada.",
     "profileOwned": "{name} faz parte deste {brand} de hospedagem: ela se atualiza junto com ele e não pode ser substituída nem desinstalada.",
+    "slugReserved": "O slug {slug} é da extensão que vem com este {brand} de hospedagem. Dê outro slug à sua no manifesto dela.",
     "settingRequired": "Preencha {label}: a extensão precisa disso.",
     "settingUnknown": "Esta extensão não tem essa configuração.",
     "settingTooLong": "{label} pode ter no máximo {max} caracteres.",

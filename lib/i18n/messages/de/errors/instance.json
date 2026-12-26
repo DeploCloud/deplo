@@ -84,6 +84,7 @@
     "updatedMeanwhile": "Jemand hat {name} bereits auf {version} aktualisiert. Lade die Seite neu und lade die Datei dann erneut hoch.",
     "profileOnly": "{name} ist für Hosting-Anbieter gemacht und in {brand} enthalten: Sie kann nicht hochgeladen werden.",
     "profileOwned": "{name} gehört zu diesem {brand} für Hosting: Sie wird zusammen damit aktualisiert und kann nicht ersetzt oder deinstalliert werden.",
+    "slugReserved": "Der Slug {slug} gehört zu der Erweiterung, die in diesem {brand} für Hosting enthalten ist. Gib deiner im Manifest einen anderen Slug.",
     "settingRequired": "Fülle {label} aus: Die Erweiterung braucht es.",
     "settingUnknown": "Diese Erweiterung hat keine solche Einstellung.",
     "settingTooLong": "{label} darf höchstens {max} Zeichen lang sein.",

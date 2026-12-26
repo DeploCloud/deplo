@@ -84,6 +84,7 @@
     "updatedMeanwhile": "Quelqu'un a déjà mis à jour {name} vers la {version}. Rechargez la page, puis téléversez de nouveau le fichier.",
     "profileOnly": "{name} est conçue pour les hébergeurs et fournie avec {brand} : elle ne peut pas être téléversée.",
     "profileOwned": "{name} fait partie de ce {brand} d'hébergement : elle se met à jour avec lui et ne peut être ni remplacée ni désinstallée.",
+    "slugReserved": "Le slug {slug} est celui de l'extension fournie avec ce {brand} d'hébergement. Donnez un autre slug à la vôtre dans son manifeste.",
     "settingRequired": "Remplissez {label} : l'extension en a besoin.",
     "settingUnknown": "Cette extension n'a pas ce paramètre.",
     "settingTooLong": "{label} peut contenir au maximum {max} caractères.",

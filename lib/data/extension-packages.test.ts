@@ -18,6 +18,7 @@ import { NextRequest } from "next/server";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
+import { users } from "../db/schema/control-plane/identity";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { activities } from "../db/schema/control-plane/activity";
 import { extensionInstallations } from "../db/schema/control-plane/extensions";
@@ -35,6 +36,7 @@ import {
   STAGED_TTL_MS,
   installExtension,
   listExtensions,
+  stageExtensionPackage,
   uninstallExtension,
   type StagedPackage,
 } from "./extension-packages";
@@ -385,4 +387,36 @@ test("a row written before the origin existed reads as an unsigned upload, and a
       sql`update extension_installations set origin = 'profile' where id = 'ext_old'`,
     ),
   );
+});
+
+test("a hosting Deplo takes no upload under its own extension's slug; a standard one does", async () => {
+  const PROFILE = Symbol.for("deplo.instance-profile");
+  const slot = globalThis as Record<symbol, unknown>;
+  const mine = packDepx({ slug: "hosting", name: "Mine", version: "99.0.0" });
+  const reserved = (e: unknown) =>
+    e instanceof UserError && e.key === "instance.extensions.slugReserved";
+  try {
+    slot[PROFILE] = "standard";
+    const { stagedId } = await staged(mine);
+    slot[PROFILE] = "hosting";
+    // A hosting Deplo's staff need a second factor.
+    await db.update(users).set({ twoFactorEnabled: true });
+    const refused = await asAdmin(() => stageExtensionPackage(mine));
+    assert.ok(!refused.ok);
+    assert.equal(
+      refused.message,
+      "The slug hosting belongs to the extension that comes with this hosting Deplo. Give yours another slug in its manifest.",
+    );
+    // Staged before, refused all the same.
+    await assert.rejects(
+      asAdmin(() => installExtension(stagedId)),
+      reserved,
+    );
+    assert.ok((await asAdmin(() => stageExtensionPackage(good))).ok);
+    assert.deepEqual(await asAdmin(() => listInstallations()), []);
+    slot[PROFILE] = "standard";
+    await asAdmin(() => installExtension(stagedId));
+  } finally {
+    delete slot[PROFILE];
+  }
 });
