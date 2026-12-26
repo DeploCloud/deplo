@@ -169,6 +169,7 @@ export async function runNetworkLogSearch(
     getDb()
       .select({
         serverId: serverIpAddresses.serverId,
+        kind: serverIpAddresses.kind,
         createdAt: serverIpAddresses.createdAt,
       })
       .from(serverIpAddresses)
@@ -199,8 +200,11 @@ export async function runNetworkLogSearch(
     opts.ms ?? SEARCH_MS,
   );
 
+  const sharedOn = new Set(
+    pool.filter((p) => p.kind === "shared").map((p) => p.serverId),
+  );
   const tagged = [
-    ...(await tagConnections(read, held, q.ip)),
+    ...(await tagConnections(read, held, q.ip, sharedOn)),
     ...(await tagVisits(read)),
   ].sort((a, b) => Math.abs(a.ms - q.at) - Math.abs(b.ms - q.at));
   const groups = new Map<string, { hold: Hold | null; match: Found }>();

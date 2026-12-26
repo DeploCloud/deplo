@@ -48,6 +48,7 @@
     "visitsLimit": "The visits log does not say which of the server's addresses a visit reached.",
     "sinceUntil": "Had this address from {since} to {until}",
     "notTheirs": "This address was given to another team or App at that time",
+    "nobodys": "No team is on record as having this address then",
     "nowOf": "Now it belongs to {team}",
     "domainOf": "The domain belongs to {team}: these visits may be theirs",
     "ownerToday": "The log does not name the owner at that time: this is today's owner",

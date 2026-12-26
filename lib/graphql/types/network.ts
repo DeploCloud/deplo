@@ -214,8 +214,8 @@ const NetworkLogRowRef = builder
 
 const NetworkLogAddressEnum = builder.enumType("NetworkLogAddress", {
   description:
-    "own: it was this team's alone. shared: nobody's alone. other: it was given to another team or App.",
-  values: ["own", "shared", "other"] as const,
+    "own: it was this team's alone. shared: nobody's alone. other: it was given to another team or App. none: no team is on record as having it.",
+  values: ["own", "shared", "other", "none"] as const,
 });
 
 const NetworkLogMatchRef = builder

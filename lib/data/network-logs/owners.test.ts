@@ -415,6 +415,16 @@ test("a row with no App on an IP of one team alone is never called shared", asyn
   assert.equal(m!.rows[0]!.network, "deplo-web_default");
 });
 
+test("an address of nobody's at that time is called shared only when the pool says so", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned({ releasedAt: "2026-12-20T09:55:00.000Z" });
+  const matches = await connections({ network: A_NET });
+  assert.deepEqual(matches.map((m) => [m.address, m.rows.length]).sort(), [
+    ["none", 1],
+    ["own", 0],
+  ]);
+});
+
 test("an IP that was someone else's at that time says so", async () => {
   await pooled(SERVER_1, "dedicated");
   await assigned({ teamId: TEAM_B, teamName: "Team B" });

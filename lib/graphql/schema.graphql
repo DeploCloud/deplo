@@ -6380,9 +6380,10 @@ type Mutation {
 }
 
 """
-own: it was this team's alone. shared: nobody's alone. other: it was given to another team or App.
+own: it was this team's alone. shared: nobody's alone. other: it was given to another team or App. none: no team is on record as having it.
 """
 enum NetworkLogAddress {
+  none
   other
   own
   shared

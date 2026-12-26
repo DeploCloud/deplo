@@ -137,6 +137,7 @@ function Match({
         : t("since", { date: f.full(match.since) })),
     match.address === "shared" && t("notOwn"),
     match.address === "other" && t("notTheirs"),
+    match.address === "none" && t("nobodys"),
     match.nowTeamId &&
       t(match.ownerToday ? "domainOf" : "nowOf", {
         team: match.nowTeamName ?? match.nowTeamId,

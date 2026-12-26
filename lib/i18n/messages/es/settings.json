@@ -48,6 +48,7 @@
     "visitsLimit": "El log de visitas no dice a qué dirección del servidor llegó una visita.",
     "sinceUntil": "Tenía esta dirección del {since} al {until}",
     "notTheirs": "En ese momento esta dirección estaba asignada a otro equipo o a otra App",
+    "nobodys": "No consta que ningún equipo tuviera esta dirección en ese momento",
     "nowOf": "Ahora es de {team}",
     "domainOf": "El dominio es de {team}: estas visitas podrían ser suyas",
     "ownerToday": "El log no dice de quién era en ese momento: este es el propietario de hoy",

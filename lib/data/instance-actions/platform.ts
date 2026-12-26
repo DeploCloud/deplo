@@ -120,8 +120,18 @@ async function hostingSettings(): Promise<HostingSettings> {
   };
 }
 
-function abuseMatch({ teamSlug: _, rows, ...m }: NetworkLogMatch): AbuseMatch {
-  return { ...m, rows: rows.map(abuseRow) };
+function abuseMatch({
+  teamSlug: _,
+  address,
+  rows,
+  ...m
+}: NetworkLogMatch): AbuseMatch {
+  return {
+    ...m,
+    // The SDK has no "none" yet, and null would make a proven team a doubtful one.
+    address: address === "none" ? "shared" : address,
+    rows: rows.map(abuseRow),
+  };
 }
 
 function abuseRow(r: NetworkLogRow): AbuseRow {

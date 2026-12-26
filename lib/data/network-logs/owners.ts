@@ -33,8 +33,8 @@ export interface Owner {
   name: string | null;
   /** Nothing proves the team: it is only who owns the App or the database today, or who had the address then ("own"). */
   ownerToday: boolean;
-  /** Whose the address was at the row's time; null when the log does not say which address it was. */
-  address: "own" | "shared" | "other" | null;
+  /** Whose the address was at the row's time: "none" when no team is on record, null when the log does not say which address it was. */
+  address: "own" | "shared" | "other" | "none" | null;
 }
 
 export interface Tagged {
@@ -89,6 +89,8 @@ export async function tagConnections(
   }[],
   held: Hold[],
   ip: string,
+  /** The servers whose pool has the address as shared. */
+  sharedOn: Set<string>,
 ): Promise<Tagged[]> {
   const all = read.flatMap((r) => r.connections);
   if (!all.length) return [];
@@ -199,7 +201,15 @@ export async function tagConnections(
             (own && r.appId && hold?.appId === r.appId ? hold.appName : null) ??
             (r.slug || null),
           ownerToday: !then && teamId !== null,
-          address: !known ? null : !hold ? "shared" : own ? "own" : "other",
+          address: !known
+            ? null
+            : hold
+              ? own
+                ? "own"
+                : "other"
+              : sharedOn.has(serverId)
+                ? "shared"
+                : "none",
         },
         row: {
           at: iso(r.unixMs),
