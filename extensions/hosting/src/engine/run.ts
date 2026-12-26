@@ -143,6 +143,8 @@ export interface JobData {
   apps?: string[];
   domain?: "asked" | "added";
   deployment?: string;
+  /** When the customer's link ended before this creation sends one: another date is a link that left. */
+  link?: string | null;
   /** A plan changed the processor or the memory of the App. */
   restart?: boolean;
   /** Addresses Deplo refused to give. */

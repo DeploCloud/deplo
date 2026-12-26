@@ -387,16 +387,24 @@ async function done(run: Run): Promise<Next> {
   const ready = { state: "active", ready_at: at() } as const;
   // Told already, its link is the last one sent: another would break it.
   if (!told) {
+    const { link } = data;
+    if (link === undefined) data.link = customer.activation_expires_at;
     // From here it is a service, even if this run dies and its App then breaks.
     await run.save();
     let activation_url: string | null = null;
     run.user ??= await act("users.read", { userId: customer.user_id! });
     if (run.user && !run.user.activated && !run.user.staff) {
       const integration = await one("integrations", { id: s.integration_id });
+      // A dead run sent it already. The billing's own link was in the notice that did not leave.
+      const left =
+        link !== undefined &&
+        link !== customer.activation_expires_at &&
+        integration?.activation_by !== "billing";
       // A link that is not sent does not stop the service: staff send it again.
       const sent =
-        integration &&
-        (await sendActivation(customer, integration).catch(() => null));
+        integration && !left
+          ? await sendActivation(customer, integration).catch(() => null)
+          : null;
       if (sent?.ok) activation_url = sent.value.url;
     }
     await queueCallback({ ...s, ...ready }, "service.ready", cause, {

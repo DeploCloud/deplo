@@ -681,6 +681,37 @@ test("a new order reopens a team that is closing with its last App; not one staf
   assert.ok(team.suspendedAt);
 });
 
+test("a run that dies at the end does not send the activation email again, which would break the first link", async () => {
+  for (const callback_url of [null, "https://billing.example.com/cb"])
+    await everyDeath(
+      async () => {
+        const lab = await ordered({ ...MANAGED, ip_kind: "shared" })();
+        await lab.seed({
+          integrations: [
+            {
+              id: "int_1",
+              name: "WHMCS",
+              type: "whmcs",
+              key_prefix: "dhk_1",
+              key_hash: "hash",
+              callback_secret: "secret",
+              callback_url,
+            },
+          ],
+        });
+        return lab;
+      },
+      go,
+      async (lab, where) => {
+        assert.equal((await lab.service()).state, "active", where);
+        // Dead before the row says it left, nobody knows: a second one is better than none.
+        const most = lab.died === "users.activation_link" ? 2 : 1;
+        const sent = lab.deplo.activationEmails.length;
+        assert.ok(sent >= 1 && sent <= most, `${sent} emails, ${where}`);
+      },
+    );
+});
+
 test("a new order leaves stopped a team staff stopped, though its Apps were stopped already", async () => {
   const lab = await ordered({})();
   await lab.settle();
