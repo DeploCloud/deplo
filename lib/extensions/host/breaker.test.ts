@@ -321,6 +321,26 @@ test("the host runs only with experimental features on and a worker installed", 
   assert.equal(hostPid(), null);
 });
 
+test("a host the system cannot start is tried again, and the run waiting for it runs", async () => {
+  const node = process.execPath;
+  const restore = quiet();
+  let run;
+  try {
+    process.execPath = "/nonexistent/node";
+    startHost();
+    run = fn("counter");
+    await sleep(200);
+    process.execPath = node;
+    assert.deepEqual(await Promise.race([run, sleep(8_000, "still waiting")]), {
+      ok: true,
+      value: { runs: 1, leak: 1 },
+    });
+  } finally {
+    process.execPath = node;
+    restore();
+  }
+});
+
 test("a host that dies is started again, and the run it held fails as a crash", async () => {
   startHost();
   const first = hostPid()!;

@@ -82,9 +82,11 @@ function spawnChild(): void {
   state.ready = false;
   child.on("message", (m: FromChild) => onMessage(child, m));
   child.on("exit", () => onExit(child));
-  child.on("error", (e) =>
-    console.error("[extensions] the extension host failed:", e),
-  );
+  child.on("error", (e) => {
+    console.error("[extensions] the extension host failed:", e);
+    // One that never started has no exit to come.
+    if (child.pid === undefined) onExit(child);
+  });
 }
 
 function onMessage(child: ChildProcess, m: FromChild): void {
