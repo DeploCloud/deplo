@@ -205,6 +205,12 @@ export async function settleIps(
       (p) => isFree(p) && !data.refused?.includes(p.address),
     );
     if (!free) {
+      // The agent names the one it goes out from: with none, it did not answer in time.
+      if (!pool.some((p) => p.usual))
+        throw new Refused(
+          "UNAVAILABLE",
+          "The server does not say which addresses it has.",
+        );
       await mustAnswer(serverId);
       return "none";
     }

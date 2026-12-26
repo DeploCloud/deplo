@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, mock, test } from "node:test";
+import type { PoolAddress } from "@deplocloud/sdk/manifest";
 import { DeploError } from "@deplocloud/sdk/test";
 import { changePlan } from "../src/engine";
 import { one } from "../src/shared/store";
@@ -131,6 +132,29 @@ for (const [name, sold, step] of [
       (await lab.told()).map((t) => t.type),
       ["service.ready"],
     );
+  });
+
+for (const [name, sold] of [
+  ["a single app", { ip_kind: "dedicated" }],
+  ["a Managed", MANAGED],
+] as const)
+  test(`a server on whose agent is late with its addresses does not lose a good order: ${name}`, async () => {
+    const lab = new Lab();
+    await lab.order(anOrder({ ...sold, step: null }));
+    const pool = lab.host.answers["ip.pool.read"] as (
+      i: unknown,
+    ) => PoolAddress[];
+    lab.host.answers["ip.pool.read"] = (i: never) => {
+      lab.host.answers["ip.pool.read"] = pool;
+      // Deplo knows then only the address the server was added at.
+      return pool(i).map((p) => ({ ...p, onServer: p.usual, usual: false }));
+    };
+    await minute(lab);
+    assert.equal((await lab.service()).error_code, "server_unreachable");
+    await lab.settle();
+    const s = await lab.service();
+    assert.deepEqual([s.state, s.error_code], ["active", null]);
+    assert.equal((await lab.ips()).length, 1);
   });
 
 test("the link drops while an address, or a domain, is given: the order goes on", async () => {
