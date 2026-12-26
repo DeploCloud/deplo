@@ -51,7 +51,7 @@ export function useGridArrangement({
   );
 
   const sig = [
-    ...services.map((p) => `${p.id}:${p.folderId ?? ""}`),
+    ...services.map((p) => `${p.id}:${p.folderId ?? ""}:${p.projectId ?? ""}`),
     ...folders.map((f) => `${f.id}:${f.parentId ?? ""}`),
   ].join(",");
   const [prevSig, setPrevSig] = React.useState(sig);
