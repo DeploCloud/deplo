@@ -78,7 +78,7 @@ export async function sendToChannel(
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: channel.chatId,
-            text: `${msg.title}\n${msg.body}${linkLine(msg)}`,
+            text: `${cut(`${msg.title}\n${msg.body}`, TELEGRAM_MAX - linkLine(msg).length)}${linkLine(msg)}`,
             disable_web_page_preview: true,
           }),
           redirect: "manual",
@@ -132,6 +132,20 @@ export async function sendToChannel(
   }
 }
 
+// Longer than this and the service refuses the whole message.
+const TELEGRAM_MAX = 4096;
+const DISCORD_TITLE_MAX = 256;
+const DISCORD_DESCRIPTION_MAX = 4096;
+
+function cut(text: string, max: number): string {
+  if (text.length <= max) return text;
+  // toWellFormed: the cut can fall inside an emoji.
+  return `${text
+    .slice(0, max - 1)
+    .toWellFormed()
+    .replace(/\uFFFD$/, "")}…`;
+}
+
 function linkLine(msg: AlertMessage): string {
   return msg.url ? `\n${msg.url}` : "";
 }
@@ -150,9 +164,9 @@ function discordPayload(msg: AlertMessage, locale: Locale) {
               : notifyText(locale, "channel.alerts"),
           }),
         },
-        title: msg.title,
+        title: cut(msg.title, DISCORD_TITLE_MAX),
         ...(msg.url ? { url: msg.url } : {}),
-        description: msg.body,
+        description: cut(msg.body, DISCORD_DESCRIPTION_MAX),
         color: embedColor(msg.key),
         fields: [
           {
