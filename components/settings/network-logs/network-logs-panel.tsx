@@ -146,6 +146,7 @@ export function NetworkLogsPanel({ days }: { days?: NetworkLogDays }) {
             trimmed { serverId serverName }
             unseen { serverId serverName }
             addedLater { serverId serverName }
+            unread { serverId serverName }
             unreachable { serverId serverName reason }
             matches {
               teamId teamName teamSlug nowTeamId nowTeamName appId name

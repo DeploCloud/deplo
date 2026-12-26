@@ -34,6 +34,7 @@
     "noRows": "Nothing in the log for this search.",
     "unknownTeam": "Unknown team",
     "capped": "Not everything is here: there was more than one search can read, so these are the rows nearest to the time you chose. Shorten the time to see the rest.",
+    "unread": "Time ran out before {servers} could be read. Search again in a moment.",
     "offline": "Did not answer: {servers}. Their logs are not in these results.",
     "outdated": "No log to read on {servers}: the server agent is too old, or the server cannot keep this log.",
     "removed": "Not in {brand} anymore: {servers}. Their logs cannot be read.",

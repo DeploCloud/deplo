@@ -131,6 +131,8 @@ export interface NetworkLogResult {
   unseen: NamedServer[];
   /** The address joined their pool after the window: it may have been elsewhere then. */
   addedLater: NamedServer[];
+  /** The search's time ended before any of their log was read. */
+  unread: NamedServer[];
   /** There is more than was read; the rows are the nearest to the time asked. */
   truncated: boolean;
 }
@@ -267,6 +269,7 @@ export async function runNetworkLogSearch(
           (p) => p.serverId === serverId && Date.parse(p.createdAt) > q.to,
         ),
     ),
+    unread: those((r) => r.unread),
     truncated: tagged.length > MAX_ROWS || read.some((r) => r.truncated),
   };
 }
@@ -341,6 +344,7 @@ interface ServerRead extends NamedServer {
   lost: boolean;
   trimmed: boolean;
   unseen: boolean;
+  unread: boolean;
   truncated: boolean;
   reason: NotReadReason | null;
 }
@@ -392,6 +396,7 @@ async function readServers(
       lost: false,
       trimmed: false,
       unseen: false,
+      unread: false,
       truncated: false,
       reason: serverName ? null : "removed",
     };
@@ -403,7 +408,7 @@ async function readServers(
       ).then(() => (done = !clock.over)),
       timeUp,
     ]);
-    out.truncated ||= !done;
+    if (!done) out[out.pages || out.reason ? "truncated" : "unread"] = true;
     return out;
   }
 

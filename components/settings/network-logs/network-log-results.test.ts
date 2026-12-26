@@ -19,6 +19,7 @@ const EMPTY: NetworkLogResult = {
   trimmed: [],
   unseen: [],
   addedLater: [],
+  unread: [],
   truncated: false,
 };
 const IP = "203.0.113.7";
@@ -135,6 +136,9 @@ test("nothing is said to be empty when no log was read whole", () => {
   };
   assert.doesNotMatch(page(off), /Nothing found/);
   assert.doesNotMatch(page({ truncated: true }), /Nothing found/);
+  const unread = page({ unread: [{ serverId: "a", serverName: "eu-1" }] });
+  assert.match(unread, /Time ran out before eu-1 could be read/);
+  assert.doesNotMatch(unread, /Nothing found|Not everything is here/);
   const matches = [{ ...MATCH, rows: [] }];
   assert.match(page({ matches }), /Nothing in the log/);
   assert.doesNotMatch(page({ ...off, matches }), /Nothing in the log/);

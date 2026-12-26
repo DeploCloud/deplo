@@ -560,6 +560,40 @@ test(
   },
 );
 
+test(
+  "a server the time ran out on before any page is named, not called cut",
+  { timeout: 30_000 },
+  async () => {
+    await pooled(SERVER_1);
+    await pooled("srv_2");
+    let silent = () => {};
+    const asked = new Promise<void>((r) => (silent = r));
+    let answer: (p: Page<ConnectionRow>) => void = () => {};
+    bench.connections = (_req, server) => {
+      if (server === "srv_2") return { rows: [conn()] };
+      silent();
+      return new Promise<Page<ConnectionRow>>((r) => (answer = r));
+    };
+    mock.timers.enable({ apis: ["setTimeout"] });
+    try {
+      const running = search({ windowMinutes: 1 });
+      await asked;
+      for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+      mock.timers.tick(SEARCH_MS);
+      const res = await running;
+      assert.deepEqual(
+        res.unread.map((s) => s.serverId),
+        [SERVER_1],
+      );
+      assert.equal(res.truncated, false);
+      assert.equal(res.matches[0]!.rows.length, 1);
+    } finally {
+      answer({});
+      mock.timers.reset();
+    }
+  },
+);
+
 test("one search at a time reads a server", async () => {
   await pooled();
   let now = 0;

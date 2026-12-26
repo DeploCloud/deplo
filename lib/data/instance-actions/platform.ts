@@ -58,8 +58,16 @@ export const platformActions: InstanceRunners<
   },
   "abuse.search": async (query, { actor }) => {
     requireInstanceBadge("view_abuse_logs");
-    const found = await runNetworkLogSearch(query, { actor, ms: ABUSE_MS });
-    return { ...found, matches: found.matches.map(abuseMatch) };
+    const { unread, ...found } = await runNetworkLogSearch(query, {
+      actor,
+      ms: ABUSE_MS,
+    });
+    return {
+      ...found,
+      // The SDK has no word for a server never read: to it the search was cut.
+      truncated: found.truncated || unread.length > 0,
+      matches: found.matches.map(abuseMatch),
+    };
   },
   "email.send": async (message) => {
     requireInstanceBadge("send_email");

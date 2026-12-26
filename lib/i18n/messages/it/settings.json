@@ -34,6 +34,7 @@
     "noRows": "Niente nel log per questa ricerca.",
     "unknownTeam": "Team sconosciuto",
     "capped": "Non c'è tutto: c'era più di quanto una ricerca può leggere, quindi queste sono le righe più vicine all'ora scelta. Accorcia l'intervallo per vedere il resto.",
+    "unread": "Il tempo è finito prima di leggere {servers}. Riprova tra poco.",
     "offline": "Non hanno risposto: {servers}. I loro log non sono in questi risultati.",
     "outdated": "Nessun log da leggere su {servers}: l'agent del server è troppo vecchio, o il server non può tenere questo log.",
     "removed": "Non più in {brand}: {servers}. I loro log non si possono leggere.",

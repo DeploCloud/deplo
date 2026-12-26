@@ -344,6 +344,12 @@ const NetworkLogResultRef = builder
           "The address joined their pool after the window: it may have been elsewhere then.",
         resolve: (r) => r.addedLater,
       }),
+      unread: t.field({
+        type: [NetworkLogServerRef],
+        description:
+          "The search's time ended before any of their log was read.",
+        resolve: (r) => r.unread,
+      }),
       truncated: t.exposeBoolean("truncated", {
         description:
           "There is more than the 1000 rows nearest to the time asked, or than one search reads in a minute.",

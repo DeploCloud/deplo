@@ -41,13 +41,14 @@ export function useResultNotes(
   const f = useFormats();
   if (!result) return [];
   const about = (
-    key: "incomplete" | "lost" | "trimmed" | "unseen" | "addedLater",
+    key: "incomplete" | "lost" | "trimmed" | "unseen" | "addedLater" | "unread",
   ) =>
     result[key].length
       ? [t(key, { ip, servers: f.list(result[key].map((s) => s.serverName)) })]
       : [];
   return [
     ...(result.truncated ? [t("capped")] : []),
+    ...about("unread"),
     ...(["offline", "stopped", "outdated", "removed"] as const).flatMap(
       (reason) => {
         const servers = result.unreachable.filter((s) => s.reason === reason);
@@ -79,7 +80,8 @@ export function NetworkLogResults({
   const f = useFormats();
   // Only a log read whole can say that nothing is there.
   const readWhole =
-    result.searched > result.unreachable.length && !result.truncated;
+    result.searched > result.unreachable.length + result.unread.length &&
+    !result.truncated;
   return (
     <div className="space-y-6">
       <div className="space-y-1 text-sm text-balance text-muted-foreground">
