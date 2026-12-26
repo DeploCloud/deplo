@@ -199,6 +199,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
         "422": { $ref: "#/components/responses/Unprocessable" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "502": { $ref: "#/components/responses/Unavailable" }
@@ -268,6 +269,7 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
         "422": { $ref: "#/components/responses/Unprocessable" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "502": { $ref: "#/components/responses/Unavailable" }
@@ -357,6 +359,7 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
         "422": { $ref: "#/components/responses/Unprocessable" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "502": { $ref: "#/components/responses/Unavailable" }
@@ -476,6 +479,7 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
         "422": { $ref: "#/components/responses/Unprocessable" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "502": { $ref: "#/components/responses/Unavailable" }
@@ -743,13 +747,25 @@ components:
                 message: Order 1042 already exists with another product.,
                 owner: billing,
               }
+    TooLarge:
+      description: "`invalid_request`: the body is over 256 KiB."
+      content:
+        application/json:
+          schema: { $ref: "schemas.yaml#/Error" }
+          example:
+            error:
+              {
+                code: invalid_request,
+                message: Request body too large (256 KiB max),
+                owner: billing,
+              }
     Unprocessable:
       description: |
         | Code | Owner | When |
         | --- | --- | --- |
         | `product_not_found` | provider | No active product with this id, and it is not the one the service has |
         | `addon_not_available` | provider | The product does not sell this extra |
-        | `invalid_value` | billing | An email, domain or link that cannot be used, or a domain on a Managed product |
+        | `invalid_value` | billing | A name, email, domain or link that cannot be used, or a domain on a Managed product |
       content:
         application/json:
           schema: { $ref: "schemas.yaml#/Error" }

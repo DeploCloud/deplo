@@ -139,6 +139,7 @@ const CODES: Record<number, string[]> = {
     "suspended_by_staff",
     "app_in_another_team",
   ],
+  413: ["invalid_request"],
   422: ["product_not_found", "addon_not_available", "invalid_value"],
   429: ["rate_limited"],
   503: ["no_capacity", "server_unreachable", "unavailable"],
