@@ -227,7 +227,7 @@
       "subnetUseMany": "{held} in uso, su {server}",
       "useAddress": "Usa un indirizzo",
       "useTitle": "Usa un indirizzo di {cidr}",
-      "useDescription": "Le sue porte si aprono su questo indirizzo e da qui esce su internet.",
+      "useDescription": "Le sue porte si aprono su questo indirizzo. Le App di uno stesso ambiente escono su internet dal primo indirizzo dato a loro.",
       "address": "Indirizzo",
       "forWhom": "Chi lo riceve",
       "wholeTeam": "Tutto il team",

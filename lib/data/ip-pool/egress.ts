@@ -27,7 +27,7 @@ import {
   type HeldAddress,
 } from "./binding";
 
-/** Every network of the team leaves from the team's first address; an App's own address wins on its network. */
+/** Every network of the team leaves from the team's first address; an App's own address wins on its network, the first given of several. */
 export async function teamEgressPlan(
   serverId: string,
   teamId: string,
@@ -55,12 +55,19 @@ export async function teamEgressPlan(
         ),
       ),
     );
-  for (const app of rows) {
-    const addresses = own
-      .filter((h) => h.appId === app.id)
-      .map((h) => h.address);
-    plan.set(appNetwork({ ...app, teamId }), pickEgress(addresses));
-  }
+  const networks = new Map(
+    rows.map((app) => [app.id, appNetwork({ ...app, teamId })]),
+  );
+  // Apps on one network share its way out: the first address given stays it.
+  for (const network of new Set(networks.values()))
+    plan.set(
+      network,
+      pickEgress(
+        own
+          .filter((h) => networks.get(h.appId!) === network)
+          .map((h) => h.address),
+      ),
+    );
   return plan;
 }
 

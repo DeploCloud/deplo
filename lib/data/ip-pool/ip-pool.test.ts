@@ -597,6 +597,32 @@ describe("the IP pool (DEP-282)", () => {
     ]);
   });
 
+  test("Apps of one network leave from the first address given to one of them", async () => {
+    await seedApp(db, { id: "prj_api", slug: "api", status: "active" });
+    // Given in this order, whatever order the Apps are read in.
+    for (const [address, appId] of [
+      [SECOND, "prj_web"],
+      [DEDICATED, "prj_api"],
+    ] as const) {
+      await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
+      await staff(() =>
+        assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A, appId }),
+      );
+    }
+    calls = [];
+    await prepareDeployNetwork(caps, {
+      serverId: SERVER_1,
+      appId: "prj_api",
+      network: TEAM_NET,
+    });
+    assert.deepEqual(calls, [
+      {
+        rpc: "setNetworkEgress",
+        arg: { network: TEAM_NET, ipv4: SECOND, ipv6: "" },
+      },
+    ]);
+  });
+
   test("a network without its own address deploys as before, from the server's address", async () => {
     await staff(() => setPoolAddress(SERVER_1, SECOND, "shared"));
     await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));

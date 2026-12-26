@@ -98,6 +98,7 @@ export function ResourcesPanel({
           title={t("empty.title")}
           description={t("empty.description")}
         />
+        {network && <TeamNetworkCard network={network} canApps={canApps} />}
       </div>
     );
   return (
