@@ -219,6 +219,8 @@ export function MigrationWizard({
     startChain,
     stopRun,
     closeReport,
+    bringMoreTeams,
+    leaveReport,
     resetToStart,
     forgetQueue,
   } = run;
@@ -375,7 +377,7 @@ export function MigrationWizard({
           report={isTakeover ? null : teamReports.length > 0 ? totals : report}
           teams={teamReports.length > 1 ? teamReports : null}
           uncovered={uncovered}
-          onAddTeam={() => setStep("connect")}
+          onAddTeam={bringMoreTeams}
           isInstanceAdmin={isInstanceAdmin}
           sourcesTeamId={lastSourcesTeam}
           onShowLog={consoleRuns.length > 0 ? () => setLogOpen(true) : null}
@@ -523,7 +525,10 @@ export function MigrationWizard({
                     onRetarget={(i, target) => retargetAt(i, target)}
                     onSetImage={(i, image) => setTeamImage(i, image)}
                     onRemove={removeTeam}
-                    onSubmit={submitConnect}
+                    onSubmit={(e) => {
+                      leaveReport();
+                      void submitConnect(e);
+                    }}
                     onBack={
                       reach("choose")
                         ? () => setStep("choose")
@@ -558,7 +563,7 @@ export function MigrationWizard({
                       report={teamReports.length > 0 ? totals : report}
                       teams={teamReports.length > 1 ? teamReports : null}
                       uncovered={uncovered}
-                      onAddTeam={() => setStep("connect")}
+                      onAddTeam={bringMoreTeams}
                       onShowLog={() => setLogOpen(true)}
                       onContinue={acknowledgeReport}
                       isInstanceAdmin={isInstanceAdmin}

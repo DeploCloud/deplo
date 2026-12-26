@@ -5,6 +5,7 @@ import { createTranslator } from "next-intl";
 import { messagesFor } from "@/lib/i18n/catalog";
 import {
   addTeam,
+  afterSession,
   defaultTarget,
   retarget,
   teamsAfter,
@@ -130,4 +131,24 @@ test("a team taken off the list takes its own plan with it, not a neighbour's", 
   const plans = { 0: "acme", 1: "beta", 2: "gamma" };
   assert.deepEqual(withoutTeam(plans, 0), { 0: "beta", 1: "gamma" });
   assert.deepEqual(withoutTeam(plans, 2), { 0: "acme", 1: "beta" });
+});
+
+test("a finished session's teams are not read again with the next one", () => {
+  const team = (name: string, status: QueuedTeam["status"]): QueuedTeam => ({
+    apiKey: "",
+    sourceTeamId: name,
+    name,
+    image: null,
+    target: { kind: "new" },
+    status,
+  });
+  const queue = [
+    team("empty", "skipped"),
+    team("acme", "waiting"),
+    team("beta", "waiting"),
+  ];
+  assert.deepEqual(
+    afterSession(queue, ["done", "failed"]).map((q) => q.status),
+    ["skipped", "done", "failed"],
+  );
 });

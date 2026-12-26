@@ -76,6 +76,22 @@ export function retarget(
   return queue.map((q, j) => (j === i ? { ...q, target } : q));
 }
 
+// The teams a session walked, in its order: over with, whatever came of them, so only new ones are read next.
+export function afterSession(
+  queue: QueuedTeam[],
+  statuses: string[],
+): QueuedTeam[] {
+  let at = 0;
+  return queue.map((q) => {
+    if (q.status !== "waiting") return q;
+    const was = statuses[at++];
+    return {
+      ...q,
+      status: was === "failed" || was === "stopped" ? was : "done",
+    };
+  });
+}
+
 // What was read for each team is kept by its place in the queue.
 export function withoutTeam<T>(
   byTeam: Record<number, T>,

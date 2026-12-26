@@ -14,6 +14,7 @@ import {
 import { type ConsoleRun } from "../migration-console";
 import { type PeopleGroup } from "../people-step";
 import { hasMigrationPeople } from "../people";
+import { afterSession } from "../queue";
 import { type StepId } from "../steps";
 import { type ImportRun, type Plan, type SessionRun } from "../types";
 import {
@@ -305,6 +306,25 @@ export function useMigrationRun({
         teamId: r.teamId,
       });
   }
+  function bringMoreTeams() {
+    updateQueue(
+      afterSession(
+        queueRef.current,
+        sessionRuns.map((r) => r.status),
+      ),
+    );
+    resetPlan();
+    setStep("connect");
+  }
+  // The report stays reachable until the next team is given.
+  function leaveReport() {
+    if (!report) return;
+    void closeReport();
+    setSessionRuns([]);
+    setReport(null);
+    setRunId(null);
+    setAdoptedId(null);
+  }
   async function mintLinkFor(run: SessionRun) {
     setMintingFor(run.id);
     const res = await gqlAction<{ mintRegistrationLink: string }, string>(
@@ -431,6 +451,8 @@ export function useMigrationRun({
     startChain,
     stopRun,
     closeReport,
+    bringMoreTeams,
+    leaveReport,
     resetToStart,
     forgetQueue,
   };

@@ -115,13 +115,14 @@ export function ConnectStep({
   const [scanHeadline, ...scanLines] = (scanError ?? "").split("\n");
   const scanLog = scanLines.join("\n\n");
   const busy = scanning || adding;
+  const waiting = queue.filter((q) => q.status === "waiting").length;
   const label = scanning
     ? copy.scanBusy
-    : queue.length === 0
+    : waiting === 0
       ? copy.scanIdle
       : apiKey.trim()
         ? t("addThis", { unit })
-        : t("continueWith", { unit, count: queue.length });
+        : t("continueWith", { unit, count: waiting });
   return (
     <StepShell
       hero
@@ -342,7 +343,7 @@ export function ConnectStep({
             <Button
               type="submit"
               disabled={
-                busy || !url.trim() || (queue.length === 0 && !apiKey.trim())
+                busy || !url.trim() || (waiting === 0 && !apiKey.trim())
               }
             >
               {busy && <Spinner className="size-4" />}
