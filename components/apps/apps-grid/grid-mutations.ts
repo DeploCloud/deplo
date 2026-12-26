@@ -71,16 +71,21 @@ export function useGridMutations({
 
   async function moveSelectionInto(folderId: string) {
     const ids = selectedAppIds;
-    if (ids.length) await gqlAction(BULK_MOVE, { ids, folderId });
+    if (ids.length) {
+      const res = await gqlAction(BULK_MOVE, { ids, folderId });
+      if (!res.ok) toast.error(res.error);
+    }
     clearSelection();
   }
 
   async function moveSelectionIntoProject(projectId: string) {
-    await Promise.all(
+    const results = await Promise.all(
       selectedAppIds.map((appId) =>
         gqlAction(MOVE_SERVICE_TO_PROJECT, { appId, projectId }),
       ),
     );
+    const failed = results.find((r) => !r.ok);
+    if (failed) toast.error(failed.error);
     clearSelection();
   }
 
