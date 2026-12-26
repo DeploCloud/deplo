@@ -18,6 +18,7 @@ export function AppSearch({
   initialProject = "",
   initialEnv = "",
   initialNeeds = "",
+  loading = false,
   environmentSwitcher,
 }: {
   initialQuery: string;
@@ -27,6 +28,8 @@ export function AppSearch({
   initialEnv?: string;
   // An Overview filter that rides along with the search ("security").
   initialNeeds?: string;
+  // In a skeleton: it must not rewrite the address the page is still opening.
+  loading?: boolean;
   environmentSwitcher?: React.ReactNode;
 }) {
   const t = useTranslations("overview.search");
@@ -61,6 +64,7 @@ export function AppSearch({
   }, [view]);
   const openedRef = React.useRef(false);
   React.useEffect(() => {
+    if (loading) return;
     const opening = !openedRef.current;
     openedRef.current = true;
     if (opening && buildHref(q, viewRef.current) === `/${location.search}`)
