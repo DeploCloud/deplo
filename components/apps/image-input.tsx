@@ -225,7 +225,15 @@ export function ImageInput({
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div
+      ref={containerRef}
+      className="relative"
+      onBlur={(e) => {
+        // Tab to the next field; a click has its own listener, and dragging the list's scrollbar must not close it.
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          setOpen(false);
+      }}
+    >
       <Container className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         id={id}
