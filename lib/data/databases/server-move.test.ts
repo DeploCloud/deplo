@@ -7,6 +7,10 @@ import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { runWithIdentity } from "../../auth/request-context";
 import { pendingTeardowns } from "../../db/schema/control-plane/deployments";
+import {
+  deploMovePauses,
+  deploMoves,
+} from "../../db/schema/control-plane/deplo-move";
 import { applyTeamSuspension } from "../team-lifecycle/suspension";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -208,4 +212,34 @@ test("a move or an edit asked while the database moves leaves the moved copy alo
     await pg.query(`select server_id from databases where id = 'db_main'`)
   ).rows as { server_id: string }[];
   assert.equal(row!.server_id, SERVER_2);
+});
+
+test("a database lent to a copy of this Deplo is not started by an edit", async () => {
+  await db.insert(deploMoves).values({
+    id: "mv_1",
+    side: "source",
+    state: "copying",
+    startedBy: "u",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+  await db.insert(deploMovePauses).values({
+    moveId: "mv_1",
+    kind: "database",
+    workloadId: "db_main",
+    serverId: SERVER_1,
+    stack: "db-main",
+    wasRunning: true,
+    leaseUntil: new Date(Date.now() + 3_600_000).toISOString(),
+  });
+  let rerouted = false;
+  midMove = async () => (rerouted = true);
+  await assert.rejects(
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      updateDatabase("db_main", { exposedPublicly: true, exposedPort: 25432 }),
+    ),
+    /main/,
+  );
+  await pg.exec(`truncate table deplo_moves cascade`);
+  assert.equal(rerouted, false);
 });

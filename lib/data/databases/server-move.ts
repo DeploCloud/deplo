@@ -28,6 +28,7 @@ import {
 } from "../../databases/ports";
 import { assembleDatabase } from "../backup-rows";
 import { assertNotMigrating } from "../migration-guard";
+import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import type { Database } from "../../types/database";
 import type { Server } from "../../types/server";
 import { assertNotProvisioning, mountsFor, requireDatabase } from "./rows";
@@ -151,6 +152,7 @@ async function applyDatabasePlacement(
     if (cur.serverId !== db.serverId)
       throw userError("databases.move.justMoved", { db: cur.name });
     assertNotProvisioning(cur, "edit");
+    await assertNotPausedForMove("database", id);
     const password = databasePassword(cur);
     const connEnc = encryptSecret(
       buildConnectionString({
