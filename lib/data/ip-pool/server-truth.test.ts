@@ -11,8 +11,9 @@ import { users } from "../../db/schema/control-plane/identity";
 import { ALL_CAPABILITIES } from "../../types/identity";
 import { rerouteApp } from "../../deploy/build/reroute";
 import { seedServer, SERVER_1 } from "../app-graph-test-helpers";
-import { setDatabaseRunning } from "../databases/lifecycle";
+import { redeployDatabase, setDatabaseRunning } from "../databases/lifecycle";
 import { setDatabaseMounts } from "../databases/mounts";
+import { reconcileInterruptedDatabases } from "../databases/provision";
 import { updateDatabase } from "../databases/server-move";
 import { rerouteDatabase } from "../databases/stack";
 import { transferDatabaseToTeam } from "../databases/team-transfer";
@@ -258,4 +259,21 @@ test("files changed on a stopped database reach the server at Start, though its 
   calls.length = 0;
   await asOwner(() => setDatabaseRunning("db_main", true));
   assert.deepEqual(calls, ["reroute db-main"]);
+});
+
+test("a database a restart cut short can be redeployed, keeps its data and lets the address go", async () => {
+  const gone = await give(GONE);
+  await rerouteDatabase("db_main");
+  await setMain({ status: "provisioning" });
+  await release(gone);
+  await assert.rejects(giveToB(), blockedBy(/^main$/));
+  await assert.rejects(asOwner(() => redeployDatabase("db_main")));
+
+  calls.length = 0;
+  assert.equal(await reconcileInterruptedDatabases(), 1);
+  assert.equal(await reconcileInterruptedDatabases(), 0);
+  await assert.rejects(giveToB(), blockedBy(/^main$/), "it is up on it still");
+  await asOwner(() => redeployDatabase("db_main"));
+  assert.deepEqual(calls, ["reroute db-main"], "nothing is removed");
+  await giveToB();
 });

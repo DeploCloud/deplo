@@ -262,6 +262,21 @@ export async function createDatabase(
   return toDTO(db);
 }
 
+/** At startup: a database whose creation a restart cut short could be neither started nor redeployed. In error it can, with whatever data it has. */
+export async function reconcileInterruptedDatabases(): Promise<number> {
+  const cut = await getDb()
+    .update(databasesTable)
+    .set({ status: "error" })
+    .where(eq(databasesTable.status, "provisioning"))
+    .returning({ id: databasesTable.id });
+  for (const { id } of cut) publishDatabaseChanged(id);
+  if (cut.length > 0)
+    console.warn(
+      `[deplo] ${cut.length} database(s) were being created when Deplo stopped: redeploy them`,
+    );
+  return cut.length;
+}
+
 async function provisionDatabase(
   db: Database,
   password: string,

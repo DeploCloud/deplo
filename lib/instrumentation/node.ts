@@ -149,6 +149,13 @@ export async function register(): Promise<void> {
     console.error("[deplo] deployment reconcile/redrain failed to start:", e);
   }
   try {
+    const { reconcileInterruptedDatabases } =
+      await import("@/lib/data/databases/provision");
+    if (!frozenAtBoot) await reconcileInterruptedDatabases();
+  } catch (e) {
+    console.error("[deplo] interrupted databases could not be settled:", e);
+  }
+  try {
     const { reconcileInFlightBackupRuns } =
       await import("@/lib/data/backups/orphan-sweep");
     if (!frozenAtBoot) await reconcileInFlightBackupRuns();
