@@ -13,7 +13,12 @@ import { requireBackupCapability } from "./target-access";
 import { executeBackup, PauseMissedError } from "./execute-backup";
 import { MAX_RUNS_PER_TARGET } from "./retention";
 import type { Backup, BackupRun, BackupTargetKind } from "../../types/backup";
-import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
+import { UserError, userError } from "../../i18n/user-error";
+import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
+import { saySkippedOnce } from "./live-copy";
+import { targetLabel } from "./target-descriptor";
 
 type OnStarted = (runId: string) => void;
 
@@ -55,9 +60,48 @@ export async function runScheduledBackup(
       secondTry: opts.secondTry,
     });
   } catch (e) {
+    if (
+      e instanceof UserError &&
+      (e.key === "backups.alreadyRunning" ||
+        e.key === "backups.restore.running")
+    )
+      await alertMissed(
+        backup,
+        e.key === "backups.restore.running" ? "restore" : "backup",
+      );
     return e instanceof PauseMissedError;
   }
   return false;
+}
+
+/** Its minute came while something else held the target: nothing was kept and no run says so. */
+async function alertMissed(
+  b: Backup,
+  why: "restore" | "backup",
+): Promise<void> {
+  const label = await targetLabel(
+    b.teamId,
+    b.targetKind,
+    b.databaseId,
+    b.appId,
+  );
+  const saidNow = await saySkippedOnce(
+    b.teamId,
+    b,
+    "Scheduler",
+    activityText("backups.missed", { target: label, why }),
+  );
+  if (!saidNow) return;
+  dispatchAlert({
+    teamId: b.teamId,
+    key: "backup_failed",
+    ...localized((t) => ({
+      title: t("backups.missed.title", { label }),
+      body: t("backups.missed.body", { why }),
+    })),
+    path: "/storage",
+    appId: b.appId,
+  });
 }
 
 async function runAdHocBackup(

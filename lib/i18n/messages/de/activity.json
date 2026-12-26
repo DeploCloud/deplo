@@ -214,7 +214,8 @@
     "paused": "Backup-Zeitplan {name} pausiert",
     "resumed": "Backup-Zeitplan {name} fortgesetzt",
     "restoreInterrupted": "Wiederherstellung von {name} fehlgeschlagen: Das Panel wurde vorher neu gestartet",
-    "deleted": "Backup-Zeitplan {name} gelöscht"
+    "deleted": "Backup-Zeitplan {name} gelöscht",
+    "missed": "Geplantes Backup von {target} verpasst: {why, select, restore {eine Wiederherstellung davon lief} other {ein anderes Backup davon lief noch}}"
   },
   "notifications": {
     "created": "Benachrichtigungskanal {name} hinzugefügt",

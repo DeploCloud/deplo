@@ -214,7 +214,8 @@
     "paused": "Programación de copias {name} pausada",
     "resumed": "Programación de copias {name} reanudada",
     "restoreInterrupted": "Falló la restauración de {name}: el panel se reinició antes de que terminara",
-    "deleted": "Programación de copias {name} eliminada"
+    "deleted": "Programación de copias {name} eliminada",
+    "missed": "Copia de seguridad programada de {target} omitida: {why, select, restore {había una restauración en curso} other {había otra copia de seguridad en curso}}"
   },
   "notifications": {
     "created": "Canal de notificación {name} añadido",

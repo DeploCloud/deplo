@@ -94,6 +94,10 @@
   },
   "backups": {
     "failed": "Échec de la sauvegarde de {label}",
+    "missed": {
+      "title": "Sauvegarde planifiée de {label} manquée",
+      "body": "À l'heure prévue, {why, select, restore {une restauration était en cours} other {une autre sauvegarde était encore en cours}}. La prochaine aura lieu comme prévu."
+    },
     "done": {
       "title": "Sauvegarde de {label} terminée",
       "body": "{size} envoyés."

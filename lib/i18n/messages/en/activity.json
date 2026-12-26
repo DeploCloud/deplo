@@ -214,7 +214,8 @@
     "paused": "Paused backup schedule {name}",
     "resumed": "Resumed backup schedule {name}",
     "restoreInterrupted": "Restore of {name} failed: the panel restarted before it finished",
-    "deleted": "Deleted backup schedule {name}"
+    "deleted": "Deleted backup schedule {name}",
+    "missed": "Missed the scheduled backup of {target}: {why, select, restore {a restore of it was running} other {another backup of it was still running}}"
   },
   "notifications": {
     "created": "Added notification channel {name}",

@@ -94,6 +94,10 @@
   },
   "backups": {
     "failed": "Backup di {label} non riuscito",
+    "missed": {
+      "title": "Backup pianificato di {label} saltato",
+      "body": "Al suo orario {why, select, restore {era in corso un ripristino} other {era ancora in corso un altro backup}}. Il prossimo parte come previsto."
+    },
     "done": {
       "title": "Backup di {label} completato",
       "body": "{size} caricati."

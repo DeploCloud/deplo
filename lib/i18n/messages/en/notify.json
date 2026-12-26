@@ -94,6 +94,10 @@
   },
   "backups": {
     "failed": "Backup of {label} failed",
+    "missed": {
+      "title": "Scheduled backup of {label} missed",
+      "body": "{why, select, restore {A restore of it was running} other {Another backup of it was still running}} at its time. The next one runs as planned."
+    },
     "done": {
       "title": "Backed up {label}",
       "body": "{size} uploaded."

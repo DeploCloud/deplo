@@ -15,7 +15,17 @@ import { appVolumes } from "../../db/schema/control-plane/apps";
 import { activities } from "../../db/schema/control-plane/activity";
 import { seedBackup, seedRun } from "../backup-test-helpers";
 import { asUser1, seedBase } from "./backups-test-helpers";
-import { runAppBackup, runBackup, runDatabaseBackup } from "./run-now";
+import {
+  runAppBackup,
+  runBackup,
+  runDatabaseBackup,
+  runScheduledBackup,
+} from "./run-now";
+import { assembleBackup } from "../backup-rows";
+import { withKeyedLock } from "../keyed-mutex";
+import { saveNotificationChannel } from "../notifications";
+import { captureFetch } from "../../notify/fetch-capture-test-helpers";
+import { __settleAlertsForTest } from "../../notify/dispatch";
 import { buildTar } from "../../infra/tar-test-helpers";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -232,4 +242,66 @@ test("a database that does not run on its server is skipped, said once, and leav
     .select({ databaseId: activities.databaseId })
     .from(activities);
   assert.deepEqual(rows, [{ databaseId: "db_1" }]);
+});
+
+// Hourly over a backup that takes hours: one alert, not one an hour. A stopped App stays a silent skip.
+test("a scheduled backup missed while another one or a restore runs alerts once", async () => {
+  agent({ running: true, archive: FULL });
+  await asUser1(() =>
+    saveNotificationChannel(null, {
+      kind: "webhook",
+      name: "",
+      enabled: true,
+      url: "https://team/hook",
+      target: "",
+      emailFrom: "",
+      emailProvider: "resend",
+      smtpHost: "",
+      smtpPort: 587,
+      smtpUser: "",
+      alerts: ["backup_failed"],
+    }),
+  );
+  await seedBackup(db, {
+    id: "bkp_h",
+    targetKind: "app",
+    appId: "prj_1",
+    destinationId: "s3_1",
+  });
+  await seedRun(db, {
+    id: "run_long",
+    targetKind: "app",
+    appId: "prj_1",
+    destinationId: "s3_1",
+    status: "running",
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+  });
+  const schedule = assembleBackup(
+    (
+      await db.select().from(backupsTable).where(eq(backupsTable.id, "bkp_h"))
+    )[0]!,
+  );
+  const capture = captureFetch();
+  const bodies = () => capture.calls.map((c) => JSON.stringify(c));
+  try {
+    await runScheduledBackup(schedule);
+    await runScheduledBackup(schedule);
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 1, bodies().join("\n"));
+    assert.match(bodies()[0]!, /Another backup of it was still running/);
+
+    await db.delete(backupRuns);
+    await withKeyedLock("restore:prj_1", () => runScheduledBackup(schedule));
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 2);
+    assert.match(bodies()[1]!, /A restore of it was running/);
+
+    agent({ running: false, archive: FULL });
+    await runScheduledBackup(schedule);
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 2, "a stopped App is a deliberate skip");
+  } finally {
+    capture.restore();
+  }
 });

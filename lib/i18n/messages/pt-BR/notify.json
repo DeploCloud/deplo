@@ -94,6 +94,10 @@
   },
   "backups": {
     "failed": "O backup de {label} falhou",
+    "missed": {
+      "title": "Backup agendado de {label} perdido",
+      "body": "No horário dele, {why, select, restore {havia uma restauração em andamento} other {outro backup ainda estava em andamento}}. O próximo roda como planejado."
+    },
     "done": {
       "title": "Backup de {label} concluído",
       "body": "{size} enviados."

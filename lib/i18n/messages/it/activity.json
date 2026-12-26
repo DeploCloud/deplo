@@ -214,7 +214,8 @@
     "paused": "Pianificazione di backup {name} sospesa",
     "resumed": "Pianificazione di backup {name} riattivata",
     "restoreInterrupted": "Ripristino di {name} non riuscito: il pannello si è riavviato prima della fine",
-    "deleted": "Pianificazione di backup {name} eliminata"
+    "deleted": "Pianificazione di backup {name} eliminata",
+    "missed": "Backup pianificato di {target} saltato: {why, select, restore {era in corso un ripristino} other {era ancora in corso un altro backup}}"
   },
   "notifications": {
     "created": "Canale di notifica {name} aggiunto",

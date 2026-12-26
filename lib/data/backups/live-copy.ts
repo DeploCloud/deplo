@@ -9,6 +9,7 @@ import { readAgent } from "../../infra/agent-client/connect";
 import { loadTeamApp } from "../app-graph-load";
 import { recordActivity } from "../activity";
 import { getServerById } from "../servers/roster";
+import type { ActivityText } from "../../i18n/activity-text";
 import type { BackupTargetKind } from "../../types/backup";
 
 /** What its server said: `runs` only when it answered that the target runs there; `skip` says why there is no live copy. */
@@ -67,13 +68,13 @@ async function dbTarget(teamId: string, id: string) {
 export const nothingYetMessage = async (label: string, serverId: string) =>
   `Nothing to back up yet for ${label}: its data on ${await serverName(serverId)} holds no file so far, so no backup was kept.`;
 
-/** The same skip is said once, not at every scheduled run. */
+/** The same skip is said once, not at every scheduled run. Answers whether it was said now. */
 export async function saySkippedOnce(
   teamId: string,
   target: { appId: string | null; databaseId: string | null },
   actor: string,
-  message: string,
-): Promise<void> {
+  message: string | ActivityText,
+): Promise<boolean> {
   const [last] = await getDb()
     .select({ message: activities.message })
     .from(activities)
@@ -88,7 +89,10 @@ export async function saySkippedOnce(
     )
     .orderBy(desc(activities.seq))
     .limit(1);
-  if (last?.message === message) return;
+  if (
+    last?.message === (typeof message === "string" ? message : message.english)
+  )
+    return false;
   await recordActivity(
     "backup",
     message,
@@ -98,4 +102,5 @@ export async function saySkippedOnce(
     null,
     target.databaseId,
   );
+  return true;
 }

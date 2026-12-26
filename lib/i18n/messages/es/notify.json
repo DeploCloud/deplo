@@ -94,6 +94,10 @@
   },
   "backups": {
     "failed": "Falló la copia de seguridad de {label}",
+    "missed": {
+      "title": "Copia de seguridad programada de {label} omitida",
+      "body": "A su hora {why, select, restore {había una restauración en curso} other {había otra copia de seguridad en curso}}. La siguiente se hará según lo previsto."
+    },
     "done": {
       "title": "Copia de seguridad de {label} completada",
       "body": "{size} subidos."

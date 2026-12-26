@@ -214,7 +214,8 @@
     "paused": "Agendamento de backup {name} pausado",
     "resumed": "Agendamento de backup {name} retomado",
     "restoreInterrupted": "A restauração de {name} falhou: o painel reiniciou antes do fim",
-    "deleted": "Agendamento de backup {name} excluído"
+    "deleted": "Agendamento de backup {name} excluído",
+    "missed": "Backup agendado de {target} perdido: {why, select, restore {havia uma restauração em andamento} other {outro backup ainda estava em andamento}}"
   },
   "notifications": {
     "created": "Canal de notificação {name} adicionado",

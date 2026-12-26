@@ -214,7 +214,8 @@
     "paused": "Planification de sauvegarde {name} mise en pause",
     "resumed": "Planification de sauvegarde {name} reprise",
     "restoreInterrupted": "Échec de la restauration de {name} : le panneau a redémarré avant la fin",
-    "deleted": "Planification de sauvegarde {name} supprimée"
+    "deleted": "Planification de sauvegarde {name} supprimée",
+    "missed": "Sauvegarde planifiée de {target} manquée : {why, select, restore {une restauration était en cours} other {une autre sauvegarde était encore en cours}}"
   },
   "notifications": {
     "created": "Canal de notification {name} ajouté",
