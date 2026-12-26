@@ -8,7 +8,7 @@ import {
   serverIpSubnets,
   type SubnetUse,
 } from "../../db/schema/control-plane/network";
-import { isInside, parseSubnet, type Subnet } from "../../ip-subnet";
+import { isInside, parseSubnet, type Subnet } from "../../infra/ip-subnet";
 
 export interface PlacedSubnet extends Subnet {
   serverId: string;

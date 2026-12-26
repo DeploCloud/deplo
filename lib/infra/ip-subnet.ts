@@ -1,4 +1,4 @@
-import { parseHostAddress } from "./host-address";
+import { parseHostAddress } from "../host-address";
 
 export interface Subnet {
   /** Without host bits: `203.0.113.0/29`. */

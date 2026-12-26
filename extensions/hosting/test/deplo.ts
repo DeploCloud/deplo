@@ -13,7 +13,7 @@ import {
   isInside,
   overlap,
   parseSubnet,
-} from "../../../lib/ip-subnet";
+} from "../../../lib/infra/ip-subnet";
 import type { Input } from "../src/shared/host";
 import type { Locale } from "../src/shared/types";
 

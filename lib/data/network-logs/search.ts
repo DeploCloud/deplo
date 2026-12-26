@@ -19,7 +19,7 @@ import {
   clientKeyAddress,
   parseHostAddress,
 } from "../../host-address";
-import { isInside } from "../../ip-subnet";
+import { isInside } from "../../infra/ip-subnet";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { readAgent } from "../../infra/agent-client/connect";

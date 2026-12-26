@@ -74,7 +74,7 @@ export function UseAddressDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="ml-auto">
+        <Button variant="outline" size="sm" className="ms-auto">
           {t("useAddress")}
         </Button>
       </DialogTrigger>

@@ -61,7 +61,7 @@ export function TeamNetworkCard({
                 {a.assignmentId && canApps && (
                   <ConfirmAction
                     trigger={
-                      <Button variant="ghost" size="sm" className="ml-auto">
+                      <Button variant="ghost" size="sm" className="ms-auto">
                         {t("leave")}
                       </Button>
                     }

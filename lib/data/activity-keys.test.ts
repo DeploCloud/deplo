@@ -62,6 +62,8 @@ test("a keyed entry keeps English as written and reads in the reader's language"
 test("entries lost while the database was away are counted once", async (t) => {
   t.mock.method(console, "error", () => {});
   t.mock.method(console, "warn", () => {});
+  // Of the whole process: a test file run before this one may have lost some.
+  Object.assign(globalThis, { [Symbol.for("deplo.activity.dropped")]: 0 });
   const record = (text: string) =>
     recordActivity("app", text, "Ada", null, TEAM_A);
   await pg.exec("alter table activities rename to activities_away");

@@ -35,7 +35,7 @@ import { recordActivity } from "../activity";
 import { teamSmtpOpen } from "../hosting/smtp";
 import { getServerById } from "../servers/roster";
 import { serverAddresses, usualAddresses } from "../servers/addresses";
-import { freeIn, isInside } from "../../ip-subnet";
+import { freeIn, isInside } from "../../infra/ip-subnet";
 import { heldOn, POOL_KINDS, type PoolKind } from "./binding";
 import { subnetsOn } from "./subnet-rules";
 

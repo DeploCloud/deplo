@@ -22,7 +22,7 @@ import {
   overlap,
   parseSubnet,
   type Subnet,
-} from "../../ip-subnet";
+} from "../../infra/ip-subnet";
 import {
   reachesWholeTeam,
   requireActiveTeamId,
