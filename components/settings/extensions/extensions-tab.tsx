@@ -16,6 +16,7 @@ import {
   uploadExtensionPackage,
 } from "@/lib/extensions/upload-client";
 import { useFormats } from "@/lib/i18n/format";
+import { useRouter } from "@/lib/nav";
 import {
   ExtensionsView,
   type ListState,
@@ -57,6 +58,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
   const tr = useTranslations("platform.extensions.removedData");
   const tu = useTranslations("platform.extensions.update");
   const f = useFormats();
+  const router = useRouter();
   const [list, setList] = React.useState<ListState>({ kind: "loading" });
   const [upload, setUpload] = React.useState<UploadState>({ kind: "idle" });
   const [staged, setStaged] = React.useState<StagedPackage | null>(null);
@@ -86,6 +88,11 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
   React.useEffect(() => {
     void fetchList().then(apply);
   }, []);
+  // The sidebar lists the extensions' pages.
+  const reload = () => {
+    router.refresh();
+    return load();
+  };
 
   function send(file: File) {
     if (upload.kind === "uploading") return;
@@ -190,7 +197,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
             `mutation InstallExtension($stagedId: String!, $settings: [ExtensionSettingInput!]) { installExtension(stagedId: $stagedId, settings: $settings) { id } }`,
             { stagedId: p.stagedId, settings },
           );
-          if (res.ok) await load();
+          if (res.ok) await reload();
           return res;
         }}
       />
@@ -213,6 +220,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
             `mutation UpdateExtension($stagedId: String!, $fromVersion: String!) { updateExtension(stagedId: $stagedId, fromVersion: $fromVersion) { id } }`,
             { stagedId: p.stagedId, fromVersion: p.update!.fromVersion },
           );
+          if (res.ok) router.refresh();
           const now = await fetchList();
           apply(now);
           const live =
@@ -277,7 +285,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
             `mutation UninstallExtension($id: ID!, $deleteData: Boolean) { uninstallExtension(id: $id, deleteData: $deleteData) }`,
             { id: gone.id, deleteData },
           );
-          await load();
+          await reload();
           return res;
         }}
       />
