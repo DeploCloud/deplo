@@ -7,7 +7,9 @@
     "unknown": "Unknown server role \"{role}\". Pick \"everything\", \"build\" or \"storage\".",
     "importOnly": "{server} was installed only to import from another platform. Re-run the install command on the host to use it as a normal server.",
     "importByWizard": "A migration source is created by the import wizard, which installs the agent on the other platform's host for you.",
-    "storageOnly": "This server was installed to hold backups only and has no Docker on it. Re-run the install command on the host to change that."
+    "storageOnly": "This server was installed to hold backups only and has no Docker on it. Re-run the install command on the host to change that.",
+    "previews": "These apps run their previews on this server: {names}{more, plural, =0 {} other { …and # more}}. Give them another preview server first.",
+    "builds": "These apps build on this server: {names}{more, plural, =0 {} other { …and # more}}. Give them another build server first."
   },
   "backupsOnlyBuild": "{server} holds backups only - it has no Docker to build with.",
   "migrationSource": "{server} is a migration source - {brand} only reads from it, it does not run it.",

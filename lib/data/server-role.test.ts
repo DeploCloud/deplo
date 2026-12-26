@@ -6,6 +6,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
@@ -96,6 +97,29 @@ test("a host that still runs something cannot be retired into either role", asyn
       );
     }
     assert.equal(serverRole((await getServerById(SERVER_1))!), "everything");
+  });
+});
+
+test("a server Apps build or preview on keeps what they need of it", async () => {
+  await seedServer(db, "srv_2");
+  await seedApp(db, { id: "prj_far", serverId: "srv_2" });
+  const use = (set: {
+    previewServerId?: string | null;
+    buildServerId?: string;
+  }) => db.update(appsTable).set(set).where(eq(appsTable.id, "prj_far"));
+  await asOwner(async () => {
+    await use({ previewServerId: SERVER_1 });
+    for (const role of ["build", "storage"] as const)
+      await assert.rejects(
+        () => setServerRole(SERVER_1, role),
+        /run their previews on this server: prj_far/,
+      );
+    await use({ previewServerId: null, buildServerId: SERVER_1 });
+    await assert.rejects(
+      () => setServerRole(SERVER_1, "storage"),
+      /build on this server: prj_far/,
+    );
+    assert.equal(serverRole(await setServerRole(SERVER_1, "build")), "build");
   });
 });
 

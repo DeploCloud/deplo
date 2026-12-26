@@ -7,7 +7,9 @@
     "unknown": "Rôle de serveur « {role} » inconnu. Choisissez « everything », « build » ou « storage ».",
     "importOnly": "{server} a été installé uniquement pour importer depuis une autre plateforme. Relancez la commande d'installation sur l'hôte pour l'utiliser comme un serveur normal.",
     "importByWizard": "Une source de migration est créée par l'assistant d'importation, qui installe l'agent sur l'hôte de l'autre plateforme pour vous.",
-    "storageOnly": "Ce serveur a été installé uniquement pour garder des sauvegardes et ne peut pas exécuter d'Apps. Relancez la commande d'installation sur l'hôte pour changer cela."
+    "storageOnly": "Ce serveur a été installé uniquement pour garder des sauvegardes et ne peut pas exécuter d'Apps. Relancez la commande d'installation sur l'hôte pour changer cela.",
+    "previews": "Ces Apps exécutent leurs aperçus sur ce serveur : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Donnez-leur d'abord un autre serveur pour les aperçus.",
+    "builds": "Ces Apps compilent sur ce serveur : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Donnez-leur d'abord un autre serveur de build."
   },
   "backupsOnlyBuild": "{server} ne garde que des sauvegardes - il ne peut pas compiler.",
   "migrationSource": "{server} est une source de migration - {brand} ne fait que lire depuis ce serveur, il ne le gère pas.",

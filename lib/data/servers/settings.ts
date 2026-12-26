@@ -12,7 +12,7 @@ import {
   SERVER_ROLES,
   type ServerRole,
 } from "./roster";
-import { assertNoWorkloads } from "./removal";
+import { assertNoWorkloads, assertRoleSuitsUsers } from "./removal";
 import type { Server } from "../../types/server";
 import { userError } from "../../i18n/user-error";
 
@@ -63,6 +63,7 @@ export async function setServerRole(
   if (current === "storage" && !server.dockerVersion)
     throw userError("servers.role.storageOnly");
   if (current === "everything") await assertNoWorkloads(id);
+  await assertRoleSuitsUsers(id, role);
 
   await getDb()
     .update(serversTable)

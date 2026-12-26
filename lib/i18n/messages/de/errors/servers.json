@@ -7,7 +7,9 @@
     "unknown": "Unbekannte Serverrolle \"{role}\". Wähle \"everything\", \"build\" oder \"storage\".",
     "importOnly": "{server} wurde nur für den Import von einer anderen Plattform installiert. Führe den Installationsbefehl auf dem Host erneut aus, um ihn als normalen Server zu nutzen.",
     "importByWizard": "Eine Migrationsquelle legt der Import-Assistent an, der den Agent für dich auf dem Host der anderen Plattform installiert.",
-    "storageOnly": "Dieser Server wurde nur zum Speichern von Backups installiert und kann keine Apps ausführen. Führe den Installationsbefehl auf dem Host erneut aus, um das zu ändern."
+    "storageOnly": "Dieser Server wurde nur zum Speichern von Backups installiert und kann keine Apps ausführen. Führe den Installationsbefehl auf dem Host erneut aus, um das zu ändern.",
+    "previews": "Diese Apps führen ihre Vorschauen auf diesem Server aus: {names}{more, plural, =0 {} one { und eine weitere} other { und # weitere}}. Gib ihnen zuerst einen anderen Server für Vorschauen.",
+    "builds": "Diese Apps bauen auf diesem Server: {names}{more, plural, =0 {} one { und eine weitere} other { und # weitere}}. Gib ihnen zuerst einen anderen Build-Server."
   },
   "backupsOnlyBuild": "{server} speichert nur Backups - er kann nichts bauen.",
   "migrationSource": "{server} ist eine Migrationsquelle - {brand} liest nur davon und betreibt ihn nicht.",

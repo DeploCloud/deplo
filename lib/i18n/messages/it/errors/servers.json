@@ -7,7 +7,9 @@
     "unknown": "Ruolo del server \"{role}\" sconosciuto. Scegli \"everything\", \"build\" o \"storage\".",
     "importOnly": "{server} è stato installato solo per importare da un'altra piattaforma. Esegui di nuovo il comando di installazione sull'host per usarlo come un server normale.",
     "importByWizard": "Un'origine della migrazione la crea la procedura di importazione, che installa l'agente sull'host dell'altra piattaforma al posto tuo.",
-    "storageOnly": "Questo server è stato installato solo per conservare backup e non può eseguire App. Esegui di nuovo il comando di installazione sull'host per cambiarlo."
+    "storageOnly": "Questo server è stato installato solo per conservare backup e non può eseguire App. Esegui di nuovo il comando di installazione sull'host per cambiarlo.",
+    "previews": "Queste App eseguono le anteprime su questo server: {names}{more, plural, =0 {} one { e un'altra} other { e altre #}}. Prima assegna loro un altro server per le anteprime.",
+    "builds": "Queste App fanno le build su questo server: {names}{more, plural, =0 {} one { e un'altra} other { e altre #}}. Prima assegna loro un altro server di build."
   },
   "backupsOnlyBuild": "{server} conserva solo backup - non può fare build.",
   "migrationSource": "{server} è un'origine della migrazione - {brand} legge soltanto da lì, non lo gestisce.",

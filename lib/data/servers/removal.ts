@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
@@ -13,7 +13,7 @@ import { closeAssignmentsOn } from "../ip-pool/pool";
 import { pendingTeardownsForServer } from "../teardown-queue";
 import { controlPlaneCert, uninstallCommand } from "../../agent/bootstrap";
 import { dropAgentChannel } from "../../infra/agent-client/channel-pool";
-import { getServerById, serverRole } from "./roster";
+import { getServerById, serverRole, type ServerRole } from "./roster";
 import { blockingRows } from "./removal-blockers";
 import { dropDestination, removalImpactIn } from "../destinations/removal";
 import { currentLocale } from "../../i18n/request-locale";
@@ -77,6 +77,32 @@ function refusal(
 export async function assertNoWorkloads(id: string): Promise<void> {
   const why = refusal(await blockingRows(id), true);
   if (why) throw why;
+}
+
+/** Refuses a role that would take a server from under the Apps that build or preview there. */
+export async function assertRoleSuitsUsers(
+  id: string,
+  role: ServerRole,
+): Promise<void> {
+  const users = await getDb()
+    .select({
+      slug: appsTable.slug,
+      previews: eq(appsTable.previewServerId, id).mapWith(Boolean),
+      builds: eq(appsTable.buildServerId, id).mapWith(Boolean),
+    })
+    .from(appsTable)
+    .where(
+      or(eq(appsTable.previewServerId, id), eq(appsTable.buildServerId, id)),
+    )
+    .orderBy(appsTable.slug);
+  const slugs = (use: "previews" | "builds") =>
+    users.filter((a) => a[use]).map((a) => a.slug);
+  const previews = role === "everything" ? [] : slugs("previews");
+  if (previews.length > 0)
+    throw userError("servers.role.previews", nameList(previews));
+  const builds = role === "storage" ? slugs("builds") : [];
+  if (builds.length > 0)
+    throw userError("servers.role.builds", nameList(builds));
 }
 
 /** Refuses while something still holds the server; a backup destination left empty is removed with it. */
