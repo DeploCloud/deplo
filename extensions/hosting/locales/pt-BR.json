@@ -550,7 +550,7 @@
   "ui.settings.field.requestLogMonths.label": "Requisições do sistema de faturamento (meses)",
   "ui.settings.field.requestLogMonths.hint": "Você as encontra em Integrações.",
   "ui.settings.field.staffLogMonths.label": "Log da equipe (meses)",
-  "ui.settings.field.staffLogMonths.hint": "Você as encontra no fim desta página.",
+  "ui.settings.field.staffLogMonths.hint": "Você o encontra no fim desta página.",
   "ui.settings.field.connectionLogDays.label": "Log de conexões (dias)",
   "ui.settings.field.connectionLogDays.hint": "O mesmo valor de Configurações > Plataforma do painel; a busca de abusos chega até aqui.",
   "ui.settings.field.accessLogDays.label": "Log de visitas (dias)",

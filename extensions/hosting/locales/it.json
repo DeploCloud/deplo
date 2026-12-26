@@ -550,7 +550,7 @@
   "ui.settings.field.requestLogMonths.label": "Richieste del sistema di billing (mesi)",
   "ui.settings.field.requestLogMonths.hint": "Le trovi in Integrazioni.",
   "ui.settings.field.staffLogMonths.label": "Log dello staff (mesi)",
-  "ui.settings.field.staffLogMonths.hint": "Le trovi in fondo a questa pagina.",
+  "ui.settings.field.staffLogMonths.hint": "Lo trovi in fondo a questa pagina.",
   "ui.settings.field.connectionLogDays.label": "Log delle connessioni (giorni)",
   "ui.settings.field.connectionLogDays.hint": "Lo stesso valore di Impostazioni > Piattaforma del pannello; la ricerca abusi arriva fin qui.",
   "ui.settings.field.accessLogDays.label": "Log delle visite (giorni)",

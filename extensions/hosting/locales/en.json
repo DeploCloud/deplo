@@ -89,7 +89,7 @@
   "ui.error.service_not_closing": "The service is not closing.",
   "ui.error.service_moving": "The service is moving to another server. Wait until it ends.",
   "ui.error.customer_activated": "The customer already chose a password.",
-  "ui.error.product_not_found": "This product does not exist or is not for sale.",
+  "ui.error.product_not_found": "This product does not exist or is not on sale.",
   "ui.error.addon_not_available": "The product does not sell this extra.",
   "ui.error.invalid_value": "One of the values is not accepted.",
   "ui.error.rate_limited": "Too many requests. Wait a minute.",

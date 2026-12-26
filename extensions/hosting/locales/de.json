@@ -550,7 +550,7 @@
   "ui.settings.field.requestLogMonths.label": "Anfragen des Abrechnungssystems (Monate)",
   "ui.settings.field.requestLogMonths.hint": "Du findest sie unter Integrationen.",
   "ui.settings.field.staffLogMonths.label": "Team-Log (Monate)",
-  "ui.settings.field.staffLogMonths.hint": "Du findest sie am Ende dieser Seite.",
+  "ui.settings.field.staffLogMonths.hint": "Du findest es am Ende dieser Seite.",
   "ui.settings.field.connectionLogDays.label": "Verbindungs-Log (Tage)",
   "ui.settings.field.connectionLogDays.hint": "Derselbe Wert wie unter Einstellungen > Plattform im Panel; so weit reicht die Missbrauchssuche zurück.",
   "ui.settings.field.accessLogDays.label": "Besuchs-Log (Tage)",

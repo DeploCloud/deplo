@@ -327,7 +327,7 @@ summary {
   cursor: pointer;
 }
 
-details > summary + .stack {
+details > summary + * {
   margin-top: 16px;
 }
 

@@ -550,7 +550,7 @@
   "ui.settings.field.requestLogMonths.label": "Requêtes du système de facturation (mois)",
   "ui.settings.field.requestLogMonths.hint": "Vous les trouvez dans Intégrations.",
   "ui.settings.field.staffLogMonths.label": "Log de l'équipe (mois)",
-  "ui.settings.field.staffLogMonths.hint": "Vous les trouvez en bas de cette page.",
+  "ui.settings.field.staffLogMonths.hint": "Vous le trouvez en bas de cette page.",
   "ui.settings.field.connectionLogDays.label": "Log des connexions (jours)",
   "ui.settings.field.connectionLogDays.hint": "La même valeur que dans Paramètres > Plateforme du panneau ; la recherche d'abus remonte jusque-là.",
   "ui.settings.field.accessLogDays.label": "Log des visites (jours)",
