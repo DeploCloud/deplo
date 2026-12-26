@@ -607,11 +607,16 @@ function tokenHoldsInstanceAdmin(): boolean {
   return !id?.token || id.token.instanceAdmin;
 }
 
-export async function requireTeamWide(what: string): Promise<void> {
+/** Turns away only a token narrowed to part of the team, never a member who is. */
+export function refuseNarrowedToken(what: string): void {
   if (narrowedScope())
     throw new Error(
       `This API token is limited to specific projects and can't access ${what}.`,
     );
+}
+
+export async function requireTeamWide(what: string): Promise<void> {
+  refuseNarrowedToken(what);
   if (!(await reachesWholeTeam()))
     throw userError("access.partOfTeam", { what });
 }

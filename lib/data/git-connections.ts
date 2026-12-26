@@ -16,6 +16,7 @@ import {
   requireActiveTeamId,
   requireCapability,
   requireInstanceAdmin,
+  refuseNarrowedToken,
   requireTeamWide,
 } from "../membership";
 import { assertSafeOutboundUrl } from "../outbound-url";
@@ -74,6 +75,7 @@ function toDTO(
 }
 
 export async function listGitConnections(): Promise<GitConnectionDTO[]> {
+  refuseNarrowedToken("Git connections");
   const teamId = await requireActiveTeamId();
   const db = getDb();
   const rows = await db

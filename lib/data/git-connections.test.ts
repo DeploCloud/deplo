@@ -80,6 +80,33 @@ const connect = (label = "Acme git") =>
     token: "s3cret-token",
   });
 
+test("a token narrowed to one App can't list the team's git connections", async () => {
+  await asTeamA(() => connect());
+  const asToken = (wholeTeamIds: string[]) =>
+    runWithIdentity(
+      {
+        userId: USER_1,
+        teamId: TEAM_A,
+        token: {
+          id: "tok_1",
+          capabilities: ["view"],
+          instanceAdmin: false,
+          scope: {
+            teamIds: [TEAM_A],
+            wholeTeamIds,
+            projectIds: [],
+            folderIds: [],
+            appIds: ["prj_1"],
+            appProjectIds: [],
+          },
+        },
+      },
+      listGitConnections,
+    );
+  await assert.rejects(() => asToken([]), /limited to specific projects/);
+  assert.equal((await asToken([TEAM_A])).length, 1);
+});
+
 test("a connection round-trips with no token in the DTO", async () => {
   const created = await asTeamA(() => connect());
   assert.equal(created.provider, "git");
