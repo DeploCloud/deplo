@@ -155,7 +155,11 @@ export async function setAppReplicas(
   if (replicasRefusal(app, n)) throw userError("apps.replicas.keepsData");
   await getDb()
     .update(appsTable)
-    .set({ replicas: n, updatedAt: nowIso() })
+    .set({
+      replicas: n,
+      pendingChangesAt: nowIso(),
+      updatedAt: nowIso(),
+    })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
   await recordActivity(
     "app",
@@ -182,7 +186,11 @@ export async function setAppStickySessions(
   if (enabled && replicas < 2) throw userError("apps.replicas.stickyNeedsMore");
   await getDb()
     .update(appsTable)
-    .set({ stickySessions: enabled, updatedAt: nowIso() })
+    .set({
+      stickySessions: enabled,
+      pendingChangesAt: nowIso(),
+      updatedAt: nowIso(),
+    })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
   await recordActivity(
     "app",
@@ -385,6 +393,7 @@ export async function setAppComposeUpArgs(
     .update(appsTable)
     .set({
       composeUpArgs: raw ? parseComposeUpArgs(raw).join(" ") : null,
+      pendingChangesAt: nowIso(),
       updatedAt: nowIso(),
     })
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))

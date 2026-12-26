@@ -24,6 +24,11 @@ import { envVars as envVarsTable } from "../db/schema/control-plane/env-vars";
 import { eq } from "drizzle-orm";
 import { upsertEnv, deleteEnv } from "./env";
 import { updateAppResources } from "./apps/resources";
+import {
+  setAppComposeUpArgs,
+  setAppReplicas,
+  setAppStickySessions,
+} from "./apps/settings";
 import { updateAppSource } from "./apps/source";
 import { setAppVolumes } from "./apps/volumes";
 import {
@@ -98,6 +103,24 @@ test("a setting that only a deploy applies stamps the app", async () => {
   await seedApp(db, { id: "prj_1", teamId: TEAM_A });
   await asUser1(() => updateAppResources("prj_1", { memoryMb: 512 }));
   assert.notEqual(await pendingAt("prj_1"), null);
+});
+
+test("storage, replicas and compose flags stamp the app", async () => {
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A });
+  for (const save of [
+    () => setAppReplicas("prj_1", 2),
+    () => setAppStickySessions("prj_1", true),
+    () => setAppReplicas("prj_1", 1),
+    () =>
+      setAppVolumes("prj_1", [
+        { id: "", name: "", mountPath: "/data", readOnly: false },
+      ]),
+    () => setAppComposeUpArgs("prj_1", "--no-deps"),
+  ]) {
+    await clearPending("prj_1");
+    await asUser1(save);
+    assert.notEqual(await pendingAt("prj_1"), null, String(save));
+  }
 });
 
 test("editing the compose stamps the app", async () => {
