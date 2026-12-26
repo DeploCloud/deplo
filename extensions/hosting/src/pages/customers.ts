@@ -111,12 +111,14 @@ export function render(ctx: Ctx) {
     const mine = turn;
     const got = await ctx.call("customers.read", { id });
     if (mine !== turn) return;
-    if (got) draw(got.value, said);
+    if (got) return draw(got.value, said);
     // Reading the list at once would take the reason off the page.
-    else if (root.querySelector(".skeleton"))
+    if (root.querySelector(".skeleton"))
       root.replaceChildren(
         h("div", { className: "row" }, button(t("ui.common.back"), back)),
       );
+    // A link is said once: it stays even when the card cannot be read.
+    if (said) root.prepend(h("div", { role: "status" }, said));
   }
 
   function draw(card: CustomerCard, said?: Node) {

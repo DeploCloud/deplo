@@ -208,3 +208,25 @@ test("the page says the address the link went to, not the one the order had", as
   await page.press("Send the activation link again");
   assert.match(page.text(), /link sent to anna@example\.com/);
 });
+
+test("the activation link stays on the page when the card cannot be read again", async (t) => {
+  const host = hosting();
+  const { userId } = host.deplo.addUser({ email: "mario@example.com" });
+  await seed(host, { customers: [{ user_id: userId }] });
+  await host.inside(() =>
+    update("integrations", { id: "int_1" }, { activation_by: "billing" }),
+  );
+  const page = await openPage(t, host, "customers", {
+    query: { customer: "cus_1" },
+  });
+  const real = host.call.bind(host);
+  host.call = (async (name: string, ...rest: [unknown]) => {
+    if (name === "customers.read") throw new Error("The network is down.");
+    return real(name, ...rest);
+  }) as typeof host.call;
+  await page.press("Create a new activation link");
+  const link = page.body
+    .all("input")
+    .find((i) => /^https?:/.test(i.value))?.value;
+  assert.ok(link, page.text());
+});
