@@ -12,6 +12,7 @@ import {
 } from "../infra/agent-client/errors";
 import { TwoFactorRequiredError } from "../membership";
 import { runWithLocale } from "../i18n/request-locale";
+import { userError } from "../i18n/user-error";
 import { ERROR_CODES, maskError, type ErrorCode } from "./mask-error";
 
 test("GitHub's limit reaches the client with when to try again", () => {
@@ -28,6 +29,16 @@ test("GitHub's limit reaches the client with when to try again", () => {
     code: "GITHUB_LIMITED",
     retryAt: until,
   });
+});
+
+test("a write whose routing alone failed says it is saved", () => {
+  const params = { error: "server unreachable" };
+  for (const error of [
+    userError("api.routing.domainNotApplied", { done: "saved", ...params }),
+    userError("api.routing.notApplied", params),
+  ])
+    assert.equal(maskError(error).extensions.saved, true);
+  assert.ok(!("saved" in maskError(userError("notFound")).extensions));
 });
 
 test("every error carries a code from the closed set (API-10)", () => {

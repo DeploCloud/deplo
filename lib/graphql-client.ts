@@ -70,6 +70,10 @@ export function retryAtOf(e: unknown): string | undefined {
   return typeof at === "string" ? at : undefined;
 }
 
+/** The write went in and only what follows it failed: the form must not come back to add it again. */
+const savedAnyway = (e: unknown): boolean =>
+  e instanceof GraphQLRequestError && e.errors[0]?.extensions?.saved === true;
+
 export async function gqlAction<TData = unknown, TPick = TData>(
   query: string,
   variables?: Record<string, unknown>,
@@ -86,7 +90,12 @@ export async function gqlAction<TData = unknown, TPick = TData>(
         : e instanceof Error
           ? e.message
           : clientText("somethingWrong");
-    return { ok: false, error, retryAt: retryAtOf(e) };
+    return {
+      ok: false,
+      error,
+      retryAt: retryAtOf(e),
+      ...(savedAnyway(e) && { saved: true }),
+    };
   }
 }
 

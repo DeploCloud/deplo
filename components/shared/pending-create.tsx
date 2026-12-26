@@ -21,6 +21,7 @@ const ARRIVAL_TIMEOUT_MS = 15_000;
 type CreateOptions<T> = {
   success?: string;
   onSuccess?: (data: T | undefined) => void;
+  /** Not called when the create went in and only a later step failed. */
   onError?: (error: string) => void;
 };
 
@@ -71,7 +72,7 @@ export function PendingCreateProvider({
           setPending((p) => p.filter((x) => x.id !== id));
           toast.error(res.error);
           router.refresh();
-          opts?.onError?.(res.error);
+          if (!res.saved) opts?.onError?.(res.error);
           return;
         }
         if (opts?.success) toast.success(opts.success);
