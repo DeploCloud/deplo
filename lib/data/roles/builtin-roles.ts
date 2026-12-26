@@ -173,6 +173,8 @@ export async function resetRole(id: string): Promise<void> {
     await requirePersonCapability("manage_roles");
   if (await memberScopeFor(userId, teamId))
     throw userError("members.roles.scopeReset");
+  // The Owner role is locked, so what a manifest keeps from owners nobody above the role could ever give back.
+  const actor = membership.role === "owner" ? null : { userId, teamId };
   let name = "";
   await getDb().transaction(async (tx) => {
     const role = await roleInTeam(tx, teamId, id);
@@ -205,10 +207,9 @@ export async function resetRole(id: string): Promise<void> {
       tx,
       role.id,
       await builtinExtensionDefaults(tx, key),
-      { userId, teamId },
+      actor,
     );
-    if (role.scoped)
-      await assertLiftWithinActor(tx, role.id, { userId, teamId });
+    if (role.scoped && actor) await assertLiftWithinActor(tx, role.id, actor);
     await syncMembersOfRole(tx, teamId, role.id, capabilities, false);
     await assertTeamAdminCoverage(tx, teamId);
   });

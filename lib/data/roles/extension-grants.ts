@@ -348,12 +348,12 @@ async function assertGrantable(
   return live;
 }
 
-/** Replaces a role's function permissions; an actor gives only what they hold, like a capability. */
+/** Replaces a role's function permissions; an actor (null for the manifest's own defaults) gives only what they hold, like a capability. */
 export async function writeRoleExtensionPermissions(
   tx: DbTx,
   roleId: string,
   wanted: string[],
-  actor: { userId: string; teamId: string },
+  actor: { userId: string; teamId: string } | null,
 ): Promise<void> {
   const names = [...new Set(wanted)];
   const current = await roleExtensionPermissions(tx, [roleId]);

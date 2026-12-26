@@ -313,3 +313,47 @@ test("whoever joins by invite holds their role's function permissions at once", 
   );
   assert.deepEqual(await memberExtensionGrants(user.id, TEAM_A), [SUMMARY]);
 });
+
+test("the Owner restores and unlimits a role holding what the manifest keeps from owners", async () => {
+  const MEMBERS = "ext.tips.read_tips";
+  await install(
+    packDepx({
+      slug: "tips",
+      name: "Tips",
+      permissions: [],
+      user_permissions: [
+        {
+          name: MEMBERS,
+          label: "Read the tips",
+          reach: "team",
+          defaults: { owner: false, member: true, viewer: false },
+        },
+      ],
+      actions: { "tips.read": MEMBERS },
+    }),
+  );
+  const member = (await ensureTeamRoles(getDb(), TEAM_A)).get("member")!;
+  const edit = (over: Partial<Parameters<typeof updateRole>[0]>) =>
+    as(USER_1, () => updateRole({ id: member, name: "Member", ...over }));
+  const both = [SUMMARY, MEMBERS];
+
+  await edit({ extensionPermissions: [] });
+  assert.deepEqual(await held(DEV), []);
+  await as(USER_1, () => resetRole(member));
+  assert.deepEqual(await held(DEV), both);
+
+  await edit({ scope: ONE_PROJECT });
+  assert.deepEqual(await held(DEV), []);
+  await edit({ scope: null });
+  assert.deepEqual(await held(DEV), both);
+  await edit({ scope: ONE_PROJECT });
+  await as(USER_1, () => resetRole(member));
+  assert.deepEqual(await held(DEV), both);
+
+  // Only what the role has or the manifest gives it: the Owner still adds nothing they lack.
+  await edit({ extensionPermissions: [] });
+  await assert.rejects(
+    edit({ extensionPermissions: [MEMBERS] }),
+    (e) => e instanceof UserError && e.key === "members.roles.beyondYours",
+  );
+});
