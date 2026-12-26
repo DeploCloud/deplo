@@ -207,7 +207,6 @@ export async function render(ctx: Ctx) {
       h(
         "div",
         { className: "stack" },
-        inside.node,
         field(t("ui.integrations.sender"), sender, {
           name: "activationBy",
           hint: t("ui.integrations.sender_hint"),
@@ -226,9 +225,10 @@ export async function render(ctx: Ctx) {
       nodes: [
         field(t("ui.integrations.type"), kind, { name: "type" }),
         field(t("ui.integrations.name"), name, { name: "name" }),
-        address,
+        h("div", { className: "stack" }, address, inside.node),
         more,
       ],
+      allowPrivate: () => inside.input.checked,
       async save(): Promise<IntegrationView | null> {
         const input: SaveIntegration = {
           ...(i ? { id: i.id } : {}),
@@ -268,10 +268,15 @@ export async function render(ctx: Ctx) {
       { className: "card" },
       title,
       ...form.nodes,
-      h("div", { className: "row" }, save),
+      h(
+        "div",
+        { className: "row end" },
+        button(t("ui.common.cancel"), () => list()),
+        save,
+      ),
     );
     onEnter(card, save);
-    show(title, back(), card);
+    show(title, card);
   }
 
   async function detail(id: string, fresh: Fresh = {}): Promise<void> {
@@ -317,58 +322,44 @@ export async function render(ctx: Ctx) {
       h(
         "div",
         { className: "row" },
-        button(
-          t("ui.integrations.off"),
-          async () => {
-            const yes = await confirm(ctx, {
-              title: t("ui.integrations.off_ask", { name: i.name }),
-              text: t("ui.integrations.off_text"),
-              action: t("ui.integrations.off"),
-              danger: true,
-            });
-            if (yes && (await call("integrations.disable", { id })))
-              await detail(id);
-          },
-          "danger",
-        ),
+        button(t("ui.integrations.off"), async () => {
+          const yes = await confirm(ctx, {
+            title: t("ui.integrations.off_ask", { name: i.name }),
+            text: t("ui.integrations.off_text"),
+            action: t("ui.integrations.off"),
+            danger: true,
+          });
+          if (yes && (await call("integrations.disable", { id })))
+            await detail(id);
+        }),
       ),
     );
   }
 
+  /** Its address may have changed since: it is written here, before it comes back. */
   function turnOn(i: IntegrationView) {
-    const inside = privateBox(i.private);
-    const label = i.type === "whmcs" ? "site" : "callback";
-    return h(
+    const form = fields(i);
+    const on = button(
+      t("ui.integrations.on"),
+      async () => {
+        if (!(await form.save())) return;
+        const made = await call("integrations.new_key", {
+          id: i.id,
+          allowPrivate: form.allowPrivate(),
+        });
+        if (made) await detail(i.id, made.value);
+      },
+      "primary",
+    );
+    const card = h(
       "section",
       { className: "card" },
       h("p", null, t("ui.integrations.on_text")),
-      !!i.callback_url &&
-        h(
-          "div",
-          { className: "stack" },
-          h(
-            "p",
-            null,
-            `${t(`ui.integrations.${label}`)}: ${siteOf(i.type, i.callback_url)}`,
-          ),
-          inside.node,
-        ),
-      h(
-        "div",
-        { className: "row" },
-        button(
-          t("ui.integrations.on"),
-          async () => {
-            const made = await call("integrations.new_key", {
-              id: i.id,
-              allowPrivate: inside.input.checked,
-            });
-            if (made) await detail(i.id, made.value);
-          },
-          "primary",
-        ),
-      ),
+      ...form.nodes,
+      h("div", { className: "row end" }, on),
     );
+    onEnter(card, on);
+    return card;
   }
 
   /** What to put in the billing, step by step. */
@@ -391,7 +382,6 @@ export async function render(ctx: Ctx) {
             title: t(`ui.integrations.new_${what}_ask`),
             text: t(`ui.integrations.new_${what}_text`),
             action: t(`ui.integrations.new_${what}`),
-            danger: true,
           }));
         if (!yes) return;
         const made = await call(`integrations.new_${what}`, { id: i.id });
@@ -416,6 +406,11 @@ export async function render(ctx: Ctx) {
         : t("ui.integrations.key_none"),
     );
     const secret = once("secret", t("ui.integrations.secret_kept"));
+    const born = !!(fresh.key || fresh.secret);
+    const copyNow = born
+      ? [notice(h("p", { role: "status" }, t("ui.integrations.once")), "warn")]
+      : [];
+    const look = t("ui.integrations.check");
     const steps =
       i.type === "whmcs"
         ? [
@@ -423,10 +418,16 @@ export async function render(ctx: Ctx) {
             [
               t("ui.integrations.whmcs.server", WHMCS),
               copyField(ctx, "Hostname", panelUrl.replace(/^https?:\/\//, "")),
+              ...copyNow,
               key,
               secret,
             ],
-            [t("ui.integrations.whmcs.test", { button: "Test Connection" })],
+            [
+              t("ui.integrations.whmcs.test", {
+                button: "Test Connection",
+                look,
+              }),
+            ],
             [t("ui.integrations.whmcs.product", WHMCS)],
           ]
         : [
@@ -442,9 +443,10 @@ export async function render(ctx: Ctx) {
               t("ui.integrations.api.key", {
                 header: "Authorization: Bearer",
               }),
+              ...copyNow,
               key,
             ],
-            [t("ui.integrations.api.test", { path: "GET /ping" })],
+            [t("ui.integrations.api.test", { path: "GET /ping", look })],
             [
               t("ui.integrations.api.notices", {
                 header: "X-Deplo-Signature",
@@ -453,17 +455,13 @@ export async function render(ctx: Ctx) {
             ],
           ];
     return h(
-      "section",
-      { className: "card" },
+      "details",
+      { className: "card", open: born || !i.last_seen_at },
       h(
-        "h2",
+        "summary",
         null,
-        t("ui.integrations.connect", {
-          name: t(`ui.integrations.type.${i.type}`),
-        }),
+        h("h2", null, t("ui.integrations.connect", { name: i.name })),
       ),
-      (fresh.key || fresh.secret) &&
-        notice(h("p", { role: "status" }, t("ui.integrations.once")), "warn"),
       h(
         "ol",
         null,
@@ -546,7 +544,7 @@ export async function render(ctx: Ctx) {
       { className: "card" },
       h("h2", null, t("ui.settings.title")),
       ...form.nodes,
-      h("div", { className: "row" }, save, said),
+      h("div", { className: "row end" }, said, save),
     );
     onEnter(card, save);
     return card;
@@ -556,10 +554,12 @@ export async function render(ctx: Ctx) {
     const box = h("section", { className: "stack" });
     const result = (r: BillingRequestRow) =>
       h(
-        "span",
-        { className: "row" },
-        badge(String(r.status), r.status < 400 ? "good" : "bad"),
-        !!r.code && sayOr(t, `ui.error.${r.code}`, r.code),
+        "div",
+        null,
+        r.status < 400
+          ? badge(t("ui.integrations.accepted"), "good")
+          : badge(t("ui.integrations.refused"), "bad"),
+        !!r.code && h("p", null, sayOr(t, `ui.error.${r.code}`, r.code)),
       );
     async function load(page: number) {
       const got = await call("integrations.requests", { id: i.id, page });
@@ -570,14 +570,18 @@ export async function render(ctx: Ctx) {
         rows.length
           ? table(
               t("ui.integrations.requests"),
-              ["when", "request", "result", "order", "from", "times"].map((c) =>
+              ["when", "result", "order", "request", "from", "times"].map((c) =>
                 t(`ui.integrations.column.${c}`),
               ),
               rows.map((r) => [
                 when(ctx, r.at),
-                h("span", { className: "mono" }, `${r.method} ${r.path}`),
                 result(r),
                 r.order_id ?? "-",
+                h(
+                  "span",
+                  { className: "mono" },
+                  `${r.method} ${r.path}: ${r.status}`,
+                ),
                 r.ip ?? "-",
                 r.count.toLocaleString(ui.lang),
               ]),

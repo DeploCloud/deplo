@@ -18,6 +18,7 @@ import type {
 } from "../src/staff/integrations";
 import { callbackOf, siteOf } from "../src/pages/integrations";
 import { type HostingHost, hosting, ROOT } from "./host";
+import { openPage } from "./page";
 
 const WHMCS = "https://billing.example.com/modules/servers/deplo/callback.php";
 const form = (change: Partial<SaveIntegration> = {}): SaveIntegration => ({
@@ -410,7 +411,6 @@ test("a disabled integration keeps its data and refuses the rest", async () => {
       (await refused(act(host, name, id)))[0],
       "integration_disabled",
     );
-  assert.equal((await refused(save(host, { id })))[0], "integration_disabled");
   assert.deepEqual(await row(host, id), off);
   await value(save(host));
 });
@@ -499,6 +499,83 @@ test("an address that cannot be approved keeps an integration off", async () => 
   await value(turnOn(host, id, true));
   assert.deepEqual(approved(host), [[BILLING, true]]);
   assert.equal((await listed(host))[0].private, true);
+});
+
+test("one that is off takes a new address without coming back on", async () => {
+  const host = hosting();
+  const { id } = await value(save(host));
+  await value(act(host, "disable", id));
+  const off = await row(host, id);
+  const moved = "https://new.example.com/modules/servers/deplo/callback.php";
+  await value(save(host, { id, callbackUrl: moved, allowPrivate: true }));
+  const now = await row(host, id);
+  assert.equal(now.callback_url, moved);
+  assert.equal(now.disabled_at, off.disabled_at);
+  assert.equal(now.key_hash, off.key_hash);
+  assert.deepEqual(origins(host), []);
+  assert.equal((await listed(host))[0].private, false);
+  await value(turnOn(host, id));
+  assert.deepEqual(origins(host), ["https://new.example.com"]);
+});
+
+test("the page turns one on at the address written there", async (t) => {
+  const host = hosting();
+  const { id } = await value(save(host));
+  await value(act(host, "disable", id));
+  host.deplo.privateOrigins.add(BILLING);
+  const page = await openPage(t, host, "integrations");
+  await page.press("Open");
+  await page.press("Turn on with a new key");
+  assert.match(page.wrong("allowPrivate"), /^Notices cannot reach/);
+  await page.set("callbackUrl", "https://shop.example.com");
+  await page.press("Turn on with a new key");
+  const on = await row(host, id);
+  assert.equal(on.disabled_at, null);
+  assert.match(on.callback_url!, /^https:\/\/shop\.example\.com\//);
+  assert.match(page.text(), /they are shown only this time/);
+});
+
+test("how to connect is open until the billing calls, and a call is told in words", async (t) => {
+  const host = hosting();
+  const { id } = await value(save(host));
+  await value(act(host, "new_key", id));
+  const page = await openPage(t, host, "integrations");
+  await page.press("Open");
+  const steps = () =>
+    page.body.all("details").find((d) => /How to connect/.test(d.textContent));
+  assert.equal(steps()?.open, true);
+  await host.inside(async () => {
+    const at = "2026-12-25T10:00:00.000Z";
+    await update("integrations", { id }, { last_seen_at: at });
+    await insert("billing_requests", {
+      id: "req_1",
+      at,
+      integration_id: id,
+      method: "POST",
+      path: "/services",
+      status: 422,
+      code: "product_not_found",
+    });
+  });
+  await page.press("Back");
+  await page.press("Open");
+  assert.equal(steps()?.open, false);
+  const cells = page.body.all("td").map((c) => c.textContent);
+  assert.match(cells[1], /^Refused/);
+});
+
+test("red is only for the yes that turns a billing system off", async (t) => {
+  const host = hosting();
+  const { id } = await value(save(host));
+  await value(act(host, "new_key", id));
+  const page = await openPage(t, host, "integrations");
+  await page.press("Open");
+  assert.equal(page.button("Turn off").className, "");
+  await page.press("New key");
+  assert.equal(page.button("New key").className, "primary");
+  await page.press("Cancel");
+  await page.press("Turn off");
+  assert.equal(page.button("Turn off").className, "danger");
 });
 
 test("a new key of an integration that is on asks nothing of its address", async () => {

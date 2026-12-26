@@ -202,10 +202,8 @@ const list: Fn<Record<string, never>, IntegrationList> = async () => {
 
 const save: Fn<SaveIntegration, IntegrationView> = async (input, who) => {
   const { id, type, perMinute, activationBy } = input;
-  if (id !== undefined) {
-    const known = await working(id);
-    if (!known.ok) return known;
-  }
+  const old = id === undefined ? null : await find(id);
+  if (id !== undefined && !old) return notFound();
   const name = String(input.name ?? "").trim();
   if (!name || name.length > 100)
     return wrong("name", "The name needs 1 to 100 characters.");
@@ -249,7 +247,9 @@ const save: Fn<SaveIntegration, IntegrationView> = async (input, who) => {
     );
 
   const allowPrivate = input.allowPrivate === true;
-  if (address) {
+  // One that is off gets nothing: its address is approved when it comes back.
+  const off = !!old?.disabled_at;
+  if (address && !off) {
     const approved = await approve(address.origin, allowPrivate);
     if (!approved.ok) return approved;
   }
@@ -275,7 +275,7 @@ const save: Fn<SaveIntegration, IntegrationView> = async (input, who) => {
   await dropUnusedOrigins();
   await logStaff(who, "integrations.save", name);
   const saved = (await one("integrations", { id: key }))!;
-  return ok(view(saved, !!address && allowPrivate));
+  return ok(view(saved, !!address && !off && allowPrivate));
 };
 
 /** Whether one that is off can come back: turning it off gave up its name and its address. */
@@ -287,7 +287,7 @@ async function mayReturn(
     return refuse(
       "name_taken",
       "provider",
-      `Another integration is called "${name}" now. Rename that one first.`,
+      `Another integration is called "${name}" now. Change the name of this one.`,
     );
   const origin = originOf(callback_url);
   if (!origin) return ok(null);
