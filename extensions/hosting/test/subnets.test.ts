@@ -35,6 +35,11 @@ test("a subnet is added once, and one that overlaps is refused under its field",
     use: "shared",
   });
   assert.deepEqual(refused(again), ["subnet_refused", "cidr"]);
+  for (const cidr of ["198.51.100.300/29", "nonsense", "10.0.0.0/33"])
+    assert.deepEqual(
+      refused(await run(host, "ips.set_subnet", { cidr, use: "shared" })),
+      ["subnet_invalid", "cidr"],
+    );
   // Its free addresses are said by the subnet, not one by one.
   assert.ok(
     (await list(host)).addresses.every((a) => a.kind === null || !a.subnet),
@@ -119,7 +124,7 @@ test("a subnet is added from the page, and an address of it is given", async (t)
   cidr().value = "nonsense";
   // The last button with this name: the dialog's.
   await page.press("Add subnet");
-  assert.match(page.text(), /cannot overlap another subnet/);
+  assert.match(page.text(), /Write it like 203\.0\.113\.0\/29/);
   cidr().value = CIDR;
   await page.press("Add subnet");
   assert.equal(page.body.all("dialog").length, 0);

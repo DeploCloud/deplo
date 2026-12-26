@@ -61,6 +61,7 @@ export const STAFF_CODES = [
   "address_missing",
   "subnet_not_found",
   "subnet_in_use",
+  "subnet_invalid",
   "subnet_refused",
   "integration_not_found",
   "integration_disabled",

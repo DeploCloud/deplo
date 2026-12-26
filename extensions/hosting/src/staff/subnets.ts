@@ -2,7 +2,7 @@ import type { IpSubnet, PoolAddress } from "@deplocloud/sdk/manifest";
 import { attempt, budget } from "../shared/host";
 import { logStaff } from "../shared/log";
 import { one } from "../shared/store";
-import { addressesOf, canon } from "../shared/subnet";
+import { addressesOf, canon, looksRight } from "../shared/subnet";
 import { type Fn, ok, refuse } from "../shared/types";
 import { addressesOn, holds, scan, unread } from "./ips";
 
@@ -21,12 +21,16 @@ const taken = () =>
     "provider",
     "Somebody still uses an address of this subnet.",
   );
+const invalid = () =>
+  refuse("subnet_invalid", "provider", "It is not written like a subnet.", {
+    field: "cidr",
+  });
 /** Deplo says one BAD_INPUT for all of it. */
 const refused = () =>
   refuse(
     "subnet_refused",
     "provider",
-    "It is not a subnet, or it overlaps another one.",
+    "It overlaps another subnet, or Deplo cannot give out its addresses.",
     { field: "cidr" },
   );
 
@@ -62,6 +66,7 @@ const set: Fn<
   if (!USES.includes(use))
     return refuse("invalid_value", "provider", "There is no such use.");
   const cidr = canon(String(raw ?? ""));
+  if (!looksRight(cidr)) return invalid();
   const subnets = await attempt("ip.subnets.read", { serverId });
   if (subnets.code) return unread(subnets.code);
   const now = subnets.value.find((s) => s.cidr === cidr);

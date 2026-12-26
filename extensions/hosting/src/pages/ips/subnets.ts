@@ -196,6 +196,7 @@ function picture(
       [
         ["used", held],
         ["free", s.size === null ? null : s.size - held],
+        ["main", inside.filter((a) => a.usual).length || null],
         ["out", s.leftOut.length || null],
       ] as const
     ).map(

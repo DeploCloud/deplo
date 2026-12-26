@@ -10,7 +10,8 @@ const text = (n: number) =>
 
 function v4(cidr: string): { first: number; size: number } | null {
   const m = /^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/.exec(cidr.trim());
-  if (!m || Number(m[2]) > 32) return null;
+  if (!m || Number(m[2]) > 32 || m[1].split(".").some((n) => Number(n) > 255))
+    return null;
   const size = 2 ** (32 - Number(m[2]));
   return { first: Math.floor(number(m[1]) / size) * size, size };
 }
@@ -22,6 +23,10 @@ export const canon = (cidr: string) => {
     ? `${text(s.first)}/${32 - Math.log2(s.size)}`
     : cidr.trim().toLowerCase();
 };
+
+/** Whether it is written like a subnet; Deplo then says if it can be one. */
+export const looksRight = (cidr: string) =>
+  v4(cidr) !== null || /^[\da-f:]*:[\da-f:.]*\/\d{1,3}$/i.test(cidr.trim());
 
 /** Every address of a small IPv4 subnet, in order; null of any other. */
 export function addressesOf(cidr: string): string[] | null {
