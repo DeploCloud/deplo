@@ -117,21 +117,52 @@ export function flatPath(pathname: string): string {
   return pathname.slice(slug.length + 1) || "/";
 }
 
-// A deploy button lands a signed-out visitor on /new, and signing in has to bring them back.
-const NEW_APP_PATH = /^\/(?:[a-z0-9-]+\/)?new(?:\?[^#\\]*)?$/;
+/** The path and query being opened, set by the proxy: a layout can't read them itself. */
+export const PATH_HEADER = "x-deplo-path";
 
-export function isNewAppPath(path: string): boolean {
-  return NEW_APP_PATH.test(path);
-}
+const PANEL = "http://panel";
 
-// Where a login link was going before its person owed a sign-in step: a team, or one of its Apps.
-const LINK_TARGET = /^\/[a-z0-9-]+(?:\/apps\/[a-z0-9-]+)?(?:\?link=switched)?$/;
-
+/** Where sign-in may send a browser: a page of the panel on this address, else the home. */
 export function safeNext(raw: string | null | undefined): string {
   if (!raw) return "/";
-  if (/^\/invite\/[A-Za-z0-9_-]+$/.test(raw)) return raw;
-  if (/^\/oauth\/consent\?/.test(raw)) return raw;
-  if (isNewAppPath(raw)) return raw;
-  if (LINK_TARGET.test(raw) && teamSlugFromPath(raw)) return raw;
-  return "/";
+  // Read as the browser will read it, so "/\\host", "/.//host" and ".." are judged as what they become.
+  const at = URL.canParse(raw, PANEL) ? new URL(raw, PANEL) : null;
+  if (!at || at.origin !== PANEL || !raw.startsWith("/")) return "/";
+  const { pathname } = at;
+  const known =
+    pathname === "/" ||
+    pathname === "/oauth/consent" ||
+    SECTIONS.has(firstSegment(pathname)) ||
+    teamSlugFromPath(pathname);
+  return known ? pathname + at.search + at.hash : "/";
+}
+
+/** The sign-in page, keeping the page to come back to. */
+export function loginPath(here: string | null | undefined): string {
+  const next = safeNext(here);
+  return next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`;
+}
+
+function oauthRequest(params: URLSearchParams): boolean {
+  return params.has("client_id") && params.has("sig");
+}
+
+/** Where the browser goes once signed in on `/login?search`. */
+export function afterSignIn(search: string): string {
+  const params = new URLSearchParams(search);
+  if (!oauthRequest(params)) return safeNext(params.get("next"));
+  // Just signed in: asking again would never end.
+  const prompt = (params.get("prompt") ?? "")
+    .split(" ")
+    .filter((p) => p && p !== "login" && p !== "create")
+    .join(" ");
+  if (prompt) params.set("prompt", prompt);
+  else params.delete("prompt");
+  return `/api/auth/oauth2/authorize?${params}`;
+}
+
+/** Where `/login` sends someone already signed in; null to stay, for an app that asks them to sign in again. */
+export function signedInLanding(here: string | null): string | null {
+  const params = new URLSearchParams(here?.split("?").slice(1).join("?"));
+  return oauthRequest(params) ? null : safeNext(params.get("next"));
 }

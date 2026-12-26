@@ -11,7 +11,10 @@ import {
   TeamUnavailableError,
   teamSlugFromPath,
   withTeam,
+  afterSignIn,
+  loginPath,
   safeNext,
+  signedInLanding,
 } from "./team-path";
 
 test("prefixes a dashboard path, query and hash included", () => {
@@ -179,32 +182,68 @@ test("the root keeps its query where it belongs", () => {
   assert.equal(withTeam("/#tail", "acme"), "/acme#tail");
 });
 
-test("safeNext: sign-in returns only to known same-origin shapes", () => {
+test("safeNext: sign-in returns to any page of the panel, and nowhere else", () => {
   for (const ok of [
     "/new?compose=https%3A%2F%2Fgithub.com%2Facme%2Fapp",
     "/acme/new?compose=x",
-    "/new",
-    "/invite/abc_1",
     "/oauth/consent?client_id=x",
     "/acme",
-    "/acme/apps/new-thing",
-    "/acme?link=switched",
+    "/acme/apps/web/logs?tab=build&q=a%26b#line-3",
+    "/acme/settings/members/usr_1",
+    "/apps/web",
+    "/extensions/hosting/customers",
     "/acme/apps/web?link=switched",
+    "/?link=expired",
   ])
     assert.equal(safeNext(ok), ok, ok);
   for (const bad of [
     null,
     "//evil.com/new",
+    "///evil.com",
     "https://evil.com/new",
+    "http://panel/acme",
+    "javascript:alert(1)",
     "/\\evil.com/new",
+    "/\t/evil.com",
+    "/.//evil.com",
+    "/acme/..//evil.com",
+    "/acme/%2e%2e//evil.com",
+    "acme/apps",
     "/api/apps/web",
-    "/login",
-    "/acme/apps/web/logs",
+    "/acme/../api/auth/sign-out",
     "/api?link=switched",
-    "/acme?link=expired",
-    "/acme/apps/../../evil",
-    "/a/b/new",
-    "/new#x",
+    "/login",
+    "/login?next=/login",
+    "/acme/../login",
+    "/setup",
+    "/register/tok",
+    "/_next/x",
   ])
     assert.equal(safeNext(bad), "/", String(bad));
+});
+
+test("sign-in keeps the page, and an app's request keeps its flow", () => {
+  assert.equal(loginPath("/"), "/login");
+  assert.equal(loginPath("/login?next=%2Facme"), "/login");
+  const kept = loginPath("/acme/apps/web?tab=a&b=c");
+  assert.equal(
+    afterSignIn(kept.slice("/login".length)),
+    "/acme/apps/web?tab=a&b=c",
+  );
+  assert.equal(signedInLanding(kept), "/acme/apps/web?tab=a&b=c");
+  assert.equal(signedInLanding("/login"), "/");
+  assert.equal(signedInLanding(null), "/");
+
+  const asked = (prompt: string) =>
+    `?client_id=c&prompt=${prompt}&ba_param=a&ba_param=b&sig=s`;
+  assert.equal(signedInLanding(`/login${asked("login")}`), null);
+  const authorize = "/api/auth/oauth2/authorize?client_id=c";
+  assert.equal(
+    afterSignIn(asked("login")),
+    `${authorize}&ba_param=a&ba_param=b&sig=s`,
+  );
+  assert.equal(
+    afterSignIn(asked("login+consent")),
+    `${authorize}&prompt=consent&ba_param=a&ba_param=b&sig=s`,
+  );
 });

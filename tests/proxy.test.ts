@@ -2,6 +2,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 
+import { PATH_HEADER } from "@/lib/team-path";
 import { config, proxy } from "../proxy";
 
 const PANEL = "https://deplo.example.com";
@@ -93,16 +94,37 @@ test("HSTS is remembered for months, so it never carries preload or subdomains",
   assert.doesNotMatch(hsts ?? "", /includeSubDomains/);
 });
 
-test("a signed-out visit to /new keeps where it was going, other pages do not", () => {
+test("a signed-out visit keeps the page it was going to", () => {
   process.env.DEPLO_PUBLIC_URL = PANEL;
   const loginFor = (url: string) =>
-    proxy(new NextRequest(new Request(url))).headers.get("location") ?? "";
-  const target = "/new?compose=https%3A%2F%2Fgithub.com%2Facme%2Fapp";
-  assert.equal(
-    new URL(loginFor(`${PANEL}${target}`)).searchParams.get("next"),
-    target,
+    new URL(
+      proxy(new NextRequest(new Request(`${PANEL}${url}`))).headers.get(
+        "location",
+      ) ?? "",
+    );
+  for (const page of [
+    "/new?compose=https%3A%2F%2Fgithub.com%2Facme%2Fapp",
+    "/acme/apps/web?tab=logs&q=a%26b",
+    "/apps/web",
+  ])
+    assert.equal(loginFor(page).searchParams.get("next"), page);
+  assert.equal(loginFor("/").search, "");
+  assert.equal(loginFor("/welcome").search, "");
+});
+
+test("a page learns its own path from the proxy, never from the browser", () => {
+  process.env.DEPLO_PUBLIC_URL = PANEL;
+  const res = proxy(
+    new NextRequest(
+      new Request(`${PANEL}/acme/apps?tab=a`, {
+        headers: { cookie: "deplo.session_token=x", [PATH_HEADER]: "/forged" },
+      }),
+    ),
   );
-  assert.equal(new URL(loginFor(`${PANEL}/apps/web`)).search, "");
+  assert.equal(
+    res.headers.get(`x-middleware-request-${PATH_HEADER}`),
+    "/acme/apps?tab=a",
+  );
 });
 
 test("a Deplo move's progress page opens without a session", () => {

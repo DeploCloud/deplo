@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "@/lib/request-cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb } from "../db/client";
@@ -15,6 +16,7 @@ import { currentIdentity } from "./request-context";
 import { staffNeedsTwoFactor } from "./staff-two-factor";
 import { authHeaders } from "./session-cookies";
 import { SESSION_MAX_AGE_MS } from "./session-constants";
+import { PATH_HEADER, loginPath } from "../team-path";
 
 const PUBLIC_USER_COLS = {
   id: usersTable.id,
@@ -171,7 +173,11 @@ export async function requireUser(): Promise<PublicUser> {
   const user = await getCurrentUser();
   if (!user) {
     const { isSetupNeeded } = await import("./setup");
-    redirect((await isSetupNeeded()) ? "/setup" : "/login");
+    redirect(
+      (await isSetupNeeded())
+        ? "/setup"
+        : loginPath((await headers()).get(PATH_HEADER)),
+    );
   }
   return user;
 }

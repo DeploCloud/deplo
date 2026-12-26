@@ -4,8 +4,9 @@ import { isWildcardDnsHost } from "@/lib/www-redirect";
 import {
   ACTIVE_TEAM_COOKIE,
   ACTIVE_TEAM_TTL_SECONDS,
+  PATH_HEADER,
   TEAM_HEADER,
-  isNewAppPath,
+  loginPath,
   teamSlugFromPath,
 } from "@/lib/team-path";
 
@@ -43,6 +44,7 @@ function generateNonce(): string {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const here = pathname + request.nextUrl.search;
   const isDev = process.env.NODE_ENV === "development";
   const isHttps = requestIsHttps(request);
   let templatesOrigin = "";
@@ -88,11 +90,8 @@ export function proxy(request: NextRequest) {
 
   if (!hasSession && !isPublic) {
     const url = request.nextUrl.clone();
-    const here = pathname + request.nextUrl.search;
-    const back =
-      pathname.startsWith("/oauth/") || isNewAppPath(here) ? here : null;
     url.pathname = "/login";
-    url.search = back ? `?next=${encodeURIComponent(back)}` : "";
+    url.search = loginPath(here).slice("/login".length);
     return NextResponse.redirect(url);
   }
 
@@ -101,6 +100,7 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
   const teamSlug = teamSlugFromPath(pathname);
   requestHeaders.set(TEAM_HEADER, teamSlug ?? "");
+  requestHeaders.set(PATH_HEADER, here);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   if (teamSlug && request.cookies.get(ACTIVE_TEAM_COOKIE)?.value !== teamSlug) {

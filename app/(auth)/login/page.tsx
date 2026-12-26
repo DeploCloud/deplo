@@ -21,7 +21,7 @@ import {
   passkeysSupported,
 } from "@/lib/passkey-client";
 import { DocsLink } from "@/components/ui/docs-link";
-import { safeNext } from "@/lib/team-path";
+import { afterSignIn } from "@/lib/team-path";
 import { Spinner } from "@/components/ui/spinner";
 
 const LOGIN = /* GraphQL */ `
@@ -66,7 +66,6 @@ export default function LoginPage() {
   const tc = useTranslations("common");
   const tp = useTranslations("security.passkeyError");
   const params = useSearchParams();
-  const next = params.get("next");
   // From a login link that opened no session: the step still owed, or why it was refused.
   const link = params.get("link");
   const [error, setError] = useState<string | null>(() => {
@@ -81,14 +80,7 @@ export default function LoginPage() {
   const [code, setCode] = useState("");
 
   function done() {
-    const sp = new URLSearchParams(window.location.search);
-    if (sp.has("client_id") && sp.has("sig")) {
-      if (sp.get("prompt") === "login") sp.delete("prompt");
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- an API route, not a page
-      window.location.assign(`/api/auth/oauth2/authorize?${sp}`);
-      return;
-    }
-    window.location.assign(safeNext(next));
+    window.location.assign(afterSignIn(window.location.search));
   }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
