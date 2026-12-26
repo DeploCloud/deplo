@@ -90,7 +90,14 @@ export async function setAppPorts(
 
   // ponytail: rows only, no agent probe - a port something OUTSIDE Deplo holds
   // surfaces as docker's own refusal on the deploy, like a compose stack's does.
-  await getDb().transaction(async (tx) => {
+  const saved = await getDb().transaction(async (tx) => {
+    const [now] = await tx
+      .select({ source: appsTable.source, serverId: appsTable.serverId })
+      .from(appsTable)
+      .where(eq(appsTable.id, id))
+      .for("update");
+    if (now?.serverId !== app.serverId || now.source !== app.source)
+      return false;
     await lockHostPorts(tx, app.serverId);
     for (const p of validated)
       // A host port is a singleton on a shared machine: the row that would collide can belong to another team.
@@ -108,6 +115,9 @@ export async function setAppPorts(
       .update(appsTable)
       .set({ pendingChangesAt: nowIso(), updatedAt: nowIso() })
       .where(eq(appsTable.id, id));
+    return true;
   });
+  // Moved or changed source since it was read: every check above was about somewhere else.
+  if (!saved) return setAppPorts(id, ports);
   await recordActivity("app", activityText("apps.ports"), actor, id);
 }

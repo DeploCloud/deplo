@@ -5,12 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 
 process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import {
@@ -189,4 +191,33 @@ test("two teams saving the same port at once: one gets it, the other is refused"
     "fulfilled",
     "rejected",
   ]);
+});
+
+test("an App moved while its ports are saved is checked on the server it is on", async () => {
+  await seedServer(db, "srv_2");
+  await seedApp(db, { id: "prj_1" });
+  await seedApp(db, { id: "prj_2", slug: "two", serverId: "srv_2" });
+  await asOwner(() => setAppPorts("prj_2", [port(16379, 6379)]));
+  const moving = new Proxy(db, {
+    get(target, key) {
+      if (key !== "transaction") return Reflect.get(target, key);
+      return async (run: Parameters<TestDb["transaction"]>[0]) => {
+        await db
+          .update(appsTable)
+          .set({ serverId: "srv_2" })
+          .where(eq(appsTable.id, "prj_1"));
+        return db.transaction(run);
+      };
+    },
+  });
+  __setTestDb(moving);
+  try {
+    await assert.rejects(
+      asOwner(() => setAppPorts("prj_1", [port(16379, 6379)])),
+      /16379/,
+    );
+  } finally {
+    __setTestDb(db);
+  }
+  assert.deepEqual((await loadAppGraph("prj_1"))!.ports ?? [], []);
 });
