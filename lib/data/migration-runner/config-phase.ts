@@ -1,10 +1,10 @@
 import "server-only";
 
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
-  migrationRuns as runsTable,
+  migrationRunItems as itemsTable,
   migrationRunServers as runServersTable,
   migrationRunTargets as targetsTable,
 } from "../../db/schema/control-plane/migration";
@@ -112,7 +112,8 @@ export async function runConfigPhase(
   ).map((r) => ({ from: r.fromId, to: r.toId }));
 
   let inARow = 0;
-  let done = row.doneSteps;
+  const pending = await pendingGroups(row.id);
+  let done = row.totalSteps - pending.reduce((n, g) => n + g.rowIds.length, 0);
 
   await appendRunItem(row.id, panelNameFor(row), {
     path: "{panel}",
@@ -123,7 +124,7 @@ export async function runConfigPhase(
       "An API key belongs to one organization, so this import covers that one only. Anything under another organization on {panel} needs a second import with a key from it.",
   });
 
-  for (const g of await pendingGroups(row.id)) {
+  for (const g of pending) {
     if (await stopped(row.id)) return;
     await beat(row.id);
     await setProgress(row.id, { stepLabel: g.projectName });
@@ -161,12 +162,19 @@ export async function runConfigPhase(
 
   if (await stopped(row.id)) return;
 
-  const [after] = await getDb()
-    .select({ created: runsTable.created, skipped: runsTable.skipped })
-    .from(runsTable)
-    .where(eq(runsTable.id, row.id))
+  // Read off the items: a pass cut after its last service left the run's own counts unwritten.
+  const [landed] = await getDb()
+    .select({ id: itemsTable.id })
+    .from(itemsTable)
+    .where(
+      and(
+        eq(itemsTable.runId, row.id),
+        inArray(itemsTable.outcome, ["created", "skipped"]),
+        isNotNull(itemsTable.targetId),
+      ),
+    )
     .limit(1);
-  if ((after?.created ?? 0) === 0 && (after?.skipped ?? 0) === 0)
+  if (!landed)
     throw new Error(
       "Nothing came across, so Deplo stopped before touching any data. The report says what refused.",
     );

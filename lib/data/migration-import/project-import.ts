@@ -2,10 +2,14 @@ import "server-only";
 
 import { blocker, type Note } from "../../migration/note";
 import { errorMessage } from "../../utils";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import { migrationRunDbHosts as dbHostsTable } from "../../db/schema/control-plane/migration";
+import {
+  migrationRunDbHosts as dbHostsTable,
+  migrationRunItems as itemsTable,
+  migrationRunTargets as targetsTable,
+} from "../../db/schema/control-plane/migration";
 import { getCurrentUser } from "../../auth/current-user";
 import { canExposePorts } from "../../membership";
 import { sourceClient } from "../../migration/source";
@@ -33,6 +37,7 @@ import type { Environment } from "../../types/team";
 import { listProjects } from "../projects/read";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { recordActivity } from "../activity";
+import { markDataCopyFailed } from "../data-copy";
 import { runAsMigration } from "../migration-guard";
 import { assertImportGate, credentialFor, type ConnectInput } from "./gates";
 import {
@@ -349,6 +354,7 @@ async function runImportMigrationProject(
           message: `Its name is longer than Deplo allows, so it came across as "${name}". Rename it under Settings.`,
         });
 
+      const half = await halfLanded(input.runId, svc.id);
       try {
         if (isApp) {
           const appId = await importAppService(
@@ -411,6 +417,33 @@ async function runImportMigrationProject(
           message: e instanceof Error ? e.message : "Import failed.",
         });
       }
+      if (half) {
+        await svcReport.notes(
+          svc.kind,
+          name,
+          [
+            blocker(
+              `Deplo restarted while it was bringing ${name} over, so some of its settings may be missing: storage, domains, cron jobs. Delete it and import it again, or check each of them before deploying.`,
+            ),
+          ],
+          half,
+          svc.id,
+        );
+        if (half.kind === "app")
+          await markDataCopyFailed(
+            half,
+            `Deplo restarted while it was bringing ${name} over, so its storage may be missing`,
+          );
+      }
+      await getDb()
+        .update(targetsTable)
+        .set({ state: "done" })
+        .where(
+          and(
+            eq(targetsTable.runId, input.runId),
+            eq(targetsTable.serviceId, svc.id),
+          ),
+        );
     }
   }
 
@@ -429,6 +462,34 @@ async function runImportMigrationProject(
     ...countOutcomes(report.items),
     items: report.items,
   };
+}
+
+// What an earlier pass of this run made of the service without reaching its end.
+async function halfLanded(
+  runId: string,
+  serviceId: string,
+): Promise<{ kind: "app" | "database"; id: string } | null> {
+  const [row] = await getDb()
+    .select({ kind: itemsTable.targetKind, id: itemsTable.targetId })
+    .from(itemsTable)
+    .innerJoin(
+      targetsTable,
+      and(
+        eq(targetsTable.runId, itemsTable.runId),
+        eq(targetsTable.serviceId, itemsTable.sourceId),
+      ),
+    )
+    .where(
+      and(
+        eq(itemsTable.runId, runId),
+        eq(itemsTable.sourceId, serviceId),
+        eq(itemsTable.outcome, "created"),
+        inArray(itemsTable.targetKind, ["app", "database"]),
+        eq(targetsTable.state, "pending"),
+      ),
+    )
+    .limit(1);
+  return row?.id ? { kind: row.kind as "app" | "database", id: row.id } : null;
 }
 
 // A project this run created is shaped like the source's; one already here is left as it is.

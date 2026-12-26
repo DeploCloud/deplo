@@ -237,6 +237,37 @@ export async function importDatabaseService(
     return;
   }
 
+  // Before its settings: a restart in between must still find it, and undo it.
+  await report.add({
+    sourceKind: svc.kind,
+    sourceId: svc.id,
+    sourceName: name,
+    outcome: "created",
+    targetKind: "database",
+    targetId: created.id,
+  });
+
+  for (const from of [row.appName, svc.id])
+    if (from?.trim()) {
+      opts.dbHosts.set(from.trim(), created.host);
+      if (report.id)
+        await getDb()
+          .insert(dbHostsTable)
+          .values({
+            runId: report.id,
+            sourceHost: from.trim(),
+            targetHost: created.host,
+            environmentId: opts.environmentId,
+          })
+          .onConflictDoUpdate({
+            target: [dbHostsTable.runId, dbHostsTable.sourceHost],
+            set: {
+              targetHost: created.host,
+              environmentId: opts.environmentId,
+            },
+          });
+    }
+
   if (spec.command) {
     try {
       const { updateDatabaseImage } = await import("../databases/settings");
@@ -301,38 +332,9 @@ export async function importDatabaseService(
       `Published on ${publishPort} instead of ${sourcePort} - update the connection strings that name the old port.`,
     );
 
-  await report.add({
-    sourceKind: svc.kind,
-    sourceId: svc.id,
-    sourceName: name,
-    outcome: "created",
-    targetKind: "database",
-    targetId: created.id,
-  });
-
   notes.push(
     `Empty until the data copy runs, a moment from now in this same import. It answers as "${created.host}", not "${row.appName}", so update the connection strings.`,
   );
-  for (const from of [row.appName, svc.id])
-    if (from?.trim()) {
-      opts.dbHosts.set(from.trim(), created.host);
-      if (report.id)
-        await getDb()
-          .insert(dbHostsTable)
-          .values({
-            runId: report.id,
-            sourceHost: from.trim(),
-            targetHost: created.host,
-            environmentId: opts.environmentId,
-          })
-          .onConflictDoUpdate({
-            target: [dbHostsTable.runId, dbHostsTable.sourceHost],
-            set: {
-              targetHost: created.host,
-              environmentId: opts.environmentId,
-            },
-          });
-    }
   await report.notes(
     svc.kind,
     name,
