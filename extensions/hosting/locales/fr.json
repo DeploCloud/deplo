@@ -394,7 +394,7 @@
   "ui.ips.assign_help": "Le serveur a peut-être besoin d'une mise à jour, ou les ports du dernier client sont encore sur cette adresse. La page Réseau du serveur le montre.",
   "ui.ips.release_title": "Reprendre {address} ?",
   "ui.ips.release_text": "{customer} perd {address}. Les domaines qui pointent vers elle ne fonctionnent plus, et les ports ouverts sur elle se ferment ou passent à une autre adresse du service.",
-  "ui.ips.release_sold": "Le service a été vendu avec {sold} adresses à lui et en aura {left}.",
+  "ui.ips.release_sold": "Adresses propres vendues avec le service : {sold}. Ensuite il en restera : {left}.",
   "ui.ips.release_none": "Il n'y a pas d'adresse partagée sur ce serveur : le client et le système de facturation n'en verront aucune.",
   "ui.ips.history_title": "Qui a eu {address}",
   "ui.ips.history_cut": "Seuls les 200 derniers sont affichés. Il peut y en avoir de plus anciens.",

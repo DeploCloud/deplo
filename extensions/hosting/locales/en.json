@@ -394,7 +394,7 @@
   "ui.ips.assign_help": "The server may need an update, or the last customer's ports may still be on this address. The Network page of the server shows it.",
   "ui.ips.release_title": "Take back {address}?",
   "ui.ips.release_text": "{customer} loses {address}. Domains that point to it stop working, and ports open on it close or move to another address of the service.",
-  "ui.ips.release_sold": "The service was sold with {sold} addresses of its own and will have {left}.",
+  "ui.ips.release_sold": "Addresses of its own sold with the service: {sold}. Left after this: {left}.",
   "ui.ips.release_none": "No shared address is left on this server, so the customer and the billing system will see none.",
   "ui.ips.history_title": "Who had {address}",
   "ui.ips.history_cut": "Only the last 200 are shown. There may be older ones.",
