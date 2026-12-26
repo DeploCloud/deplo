@@ -72,6 +72,8 @@ export interface FakeApp extends Suspendable {
   templateSlug: string;
   inputs: Record<string, string>;
   resources: { cpuMilli?: number; memoryMb?: number };
+  /** Those its containers run with: a new limit waits for a deploy. */
+  live?: FakeApp["resources"];
   domains: string[];
   deployment: {
     id: string;
@@ -787,6 +789,7 @@ export class Deplo {
       this.reach(app.serverId);
       const id = this.id("dep");
       app.status = "deploying";
+      app.live = { ...app.resources };
       app.deployment = {
         id,
         status: "queued",

@@ -98,10 +98,7 @@ test("a larger plan: quota, limits of the App and what the service was sold", as
     ],
     ["active", null, "n8n-large", "n8n Large", 4096, 20, LARGE.upgrade_url],
   );
-  assert.deepEqual((await app(lab)).resources, {
-    cpuMilli: 2000,
-    memoryMb: 4096,
-  });
+  assert.deepEqual((await app(lab)).live, { cpuMilli: 2000, memoryMb: 4096 });
   const q = await quota(lab);
   assert.deepEqual(
     [q.memoryMb, q.diskGb, q.upgradeUrl],
@@ -298,7 +295,7 @@ for (const [name, sold, product, addons] of CASES)
       assert.equal((await quota(lab)).memoryMb, product.memory_mb, where);
       if (s.mode === "app")
         assert.deepEqual(
-          (await app(lab)).resources,
+          (await app(lab)).live,
           { cpuMilli: product.cpu_millis, memoryMb: product.memory_mb },
           where,
         );
@@ -332,6 +329,24 @@ for (const [name, sold, product, addons] of CASES)
     });
     assert.ok(seen.includes("teams.quota"));
   });
+
+test("the App stops only for a new processor or memory, and once", async () => {
+  const lab = await anActive();
+  await done(lab, SMALL, { disk_gb: 5 });
+  await done(lab, SMALL, { disk_gb: 5, dedicated_ips: 1 });
+  assert.equal(lab.did.get("apps.deploy"), undefined);
+  const s = await done(lab, SMALL, { memory_mb: 512 });
+  assert.equal(s.state, "active");
+  assert.equal(lab.did.get("apps.deploy"), 1);
+  assert.deepEqual(await lab.told("service.state_changed"), []);
+
+  lab.did.clear();
+  lab.host.loseAnswer("apps.deploy");
+  await done(lab, LARGE, {});
+  await lab.settle();
+  assert.equal(lab.did.get("apps.deploy"), 1, "a lost answer is looked for");
+  assert.equal((await app(lab)).live?.memoryMb, 4096);
+});
 
 test("a quota Deplo refuses: the plan goes back, and whoever asked hears why", async () => {
   const lab = await anActive();
@@ -375,6 +390,7 @@ test("a plan changed while suspended: the App takes its limits when it starts ag
     await lab.host.schedule("advance");
   }
   assert.equal((await app(lab)).resources.memoryMb, 2048);
+  assert.equal(lab.did.get("apps.deploy"), undefined);
   assert.equal(
     (await lab.service()).error_code,
     null,
@@ -384,7 +400,8 @@ test("a plan changed while suspended: the App takes its limits when it starts ag
   await done(lab, aProduct({ id: "mid", memory_mb: 3000 }));
   await life("reactivate");
   await lab.settle(2);
-  assert.equal((await app(lab)).resources.memoryMb, 3000);
+  assert.equal((await app(lab)).live?.memoryMb, 3000);
+  assert.equal(lab.did.get("apps.deploy"), 1);
   assert.equal((await lab.service()).state, "active");
 });
 

@@ -89,6 +89,8 @@ export interface JobData {
   apps?: string[];
   domain?: "asked" | "added";
   deployment?: string;
+  /** A plan changed the processor or the memory of the App. */
+  restart?: boolean;
   /** Addresses Deplo refused to give. */
   refused?: string[];
   /** The plan to go back to. */

@@ -172,6 +172,12 @@ export async function preparePlan(
     data.before = planOf(s);
   delete data.ports;
   delete data.refused;
+  // Stays set when another plan follows before the App took this one.
+  if (
+    plan.value.cpu_millis !== s.cpu_millis ||
+    plan.value.memory_mb !== s.memory_mb
+  )
+    data.restart = true;
   run.set({
     ...plan.value,
     job: "plan",
@@ -221,15 +227,31 @@ async function ips(run: Run): Promise<Next> {
 }
 
 async function limits(run: Run): Promise<Next> {
-  const { service: s } = run;
+  const { service: s, data } = run;
   if (s.mode === "managed") return run.over();
   // Deplo takes no change on an App that is stopped: the reactivation calls this again.
   if (s.state !== "active") return HOUR;
   await act("apps.configure", { appId: s.app_id!, resources: resourcesOf(s) });
   // The generated address of an App follows its IP.
-  const { url, name } = await act("apps.read", { appId: s.app_id! });
+  const { url, name, latestDeployment } = await act("apps.read", {
+    appId: s.app_id!,
+  });
   run.set({ url, app_name: name });
+  if (!data.restart) return run.over();
+  data.deployment = latestDeployment?.id ?? "none";
+  return "restart";
+}
+
+/** The containers take a new processor or memory limit only when they are made again. */
+async function restart(run: Run): Promise<Next> {
+  const { service: s, data } = run;
+  if (s.state !== "active") return HOUR;
+  await run.save();
+  const { latestDeployment } = await act("apps.read", { appId: s.app_id! });
+  // Another one since the limits were written, ours or not, has them.
+  if ((latestDeployment?.id ?? "none") === data.deployment)
+    await act("apps.deploy", { appId: s.app_id! });
   return run.over();
 }
 
-export const PLAN: Steps = { quota, ips, limits };
+export const PLAN: Steps = { quota, ips, limits, restart };

@@ -337,6 +337,8 @@ paths:
         variant, otherwise `409` `different_service_type`. A smaller plan that does not hold the disk
         already used is refused with `409` `plan_too_small`, one its server has no room or IP for with
         `503` `no_capacity`. `addons` replaces the whole set of extras; a field left out does not change.
+        New processor and memory count at once: a single app stops for a few seconds and stays `active`,
+        and a suspended one takes them when it starts again.
         A service keeps the product it has, and its extras can change, also after the product is retired.
       requestBody:
         required: true
