@@ -1,3 +1,5 @@
+import { shownFolder } from "./overview-links";
+
 export interface BreadcrumbFolder {
   id: string;
   name: string;
@@ -226,9 +228,10 @@ export function buildBreadcrumb(
   const rootAppId =
     chain.length === 0 && !project && service ? service.id : null;
 
+  const shown = shownFolder(folders);
   const rootItems: DropItem[] = [
     ...folders
-      .filter((f) => (f.parentId ?? null) === null)
+      .filter((f) => shown(f.parentId) === null)
       .map((f) => ({
         id: f.id,
         label: f.name,
@@ -249,7 +252,7 @@ export function buildBreadcrumb(
       }))
       .sort(byNameThenId),
     ...apps
-      .filter((s) => !s.folderId && !s.projectId)
+      .filter((s) => shown(s.folderId) === null && !s.projectId)
       .map((s) => ({
         id: s.id,
         label: s.name,
