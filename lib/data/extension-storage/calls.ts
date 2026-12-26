@@ -21,6 +21,8 @@ import { ident, storageSchema, tableRef } from "./schema";
 
 // shortcut: a manifest with no `storage` block gets the design's 25 MB; revisit with real usage.
 export const DEFAULT_QUOTA_MB = 25;
+// The SDK's own cap for a package with no profile; past it only the profile's extension goes.
+const COMMON_QUOTA_MB = 100;
 const MB = 1024 * 1024;
 
 type Scalar = string | number | boolean | null;
@@ -87,11 +89,12 @@ export async function storageBytes(schema: string): Promise<number> {
   return Number(row?.bytes ?? 0);
 }
 
-/** What the Judge checks on a storage call once its permission passed. */
+/** What the Judge checks on a storage call once its permission passed; `profile` once profileInstallation confirmed it. */
 export async function storageRefusal(
   installationId: string,
   call: StorageCall,
   input: Record<string, unknown>,
+  profile: boolean,
 ): Promise<StorageRefusal | null> {
   const [row] = await getDb()
     .select({
@@ -135,8 +138,10 @@ export async function storageRefusal(
       };
   }
   if (STORAGE_CALLS[call] === "storage.write" && call !== "storage.delete") {
-    const quotaMb =
-      (row.manifest as Partial<Manifest>).storage?.quotaMb ?? DEFAULT_QUOTA_MB;
+    const quotaMb = Math.min(
+      (row.manifest as Partial<Manifest>).storage?.quotaMb ?? DEFAULT_QUOTA_MB,
+      profile ? Infinity : COMMON_QUOTA_MB,
+    );
     if ((await storageBytes(schema)) > quotaMb * MB)
       return {
         code: "CONFLICT",

@@ -231,10 +231,9 @@ async function answer(
           "RATE_LIMITED",
           `over ${CALLS_PER_RUN} calls in one run`,
         );
-      const perMinute =
-        installation && (await profileInstallation(installation))
-          ? PROFILE_CALLS_PER_MINUTE
-          : CALLS_PER_MINUTE;
+      const profile =
+        installation !== undefined && (await profileInstallation(installation));
+      const perMinute = profile ? PROFILE_CALLS_PER_MINUTE : CALLS_PER_MINUTE;
       const minute = await rateLimit(`extension:${ctx.run.installationId}`, {
         limit: perMinute,
         windowMs: 60_000,
@@ -267,7 +266,7 @@ async function answer(
         );
       // A worker's run always has its installation: only Deplo's own drop runs without one.
       return storage
-        ? storageRefusal(ctx.run.installationId!, storage, parsed)
+        ? storageRefusal(ctx.run.installationId!, storage, parsed, profile)
         : null;
     })());
 

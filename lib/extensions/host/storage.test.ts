@@ -2,11 +2,14 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { asc, ne } from "drizzle-orm";
+import { asc, eq, ne } from "drizzle-orm";
 
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
-import { extensionDecisions } from "../../db/schema/control-plane/extensions";
+import {
+  extensionDecisions,
+  extensionInstallations,
+} from "../../db/schema/control-plane/extensions";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
 import { packDepx } from "../depx-test-helpers";
 import { STORAGE_SCHEMA, openRun, type Run } from "../judge";
@@ -407,4 +410,49 @@ test("like on a column that is not text is refused, whatever the call", async ()
   }
   // Compared as anything else, a number column still answers.
   assert.deepEqual(await ids(run, { n: 1 }), []);
+});
+
+test("a quota over the common 100 MB counts only for the profile's extension, signed", async () => {
+  const slot = globalThis as Record<symbol, unknown>;
+  const PROFILE = Symbol.for("deplo.instance-profile");
+  const mine = eq(extensionInstallations.id, store);
+  const [{ manifest }] = await db
+    .select()
+    .from(extensionInstallations)
+    .where(mine);
+  await db
+    .update(extensionInstallations)
+    .set({
+      manifest: {
+        ...(manifest as object),
+        profile: "hosting",
+        storage: { quotaMb: 1024 },
+      },
+      origin: "profile",
+      signedBy: "production",
+    })
+    .where(mine);
+  const write = async () =>
+    call(await cron(), "storage.write", { key: "k", value: 1 });
+  // Every table reads as 200 MB, without writing them.
+  await pg.exec(`create function public.pg_total_relation_size(oid) returns bigint
+    language sql as 'select 209715200::bigint';
+    set search_path = public, pg_catalog`);
+  slot[PROFILE] = "hosting";
+  try {
+    assert.ok((await write()).ok, "the profile's keeps its 1024 MB");
+    // The key it was signed with is no longer accepted.
+    await db
+      .update(extensionInstallations)
+      .set({ signedBy: "development" })
+      .where(mine);
+    const r = await write();
+    assert.ok(!r.ok);
+    assert.equal(r.code, "CONFLICT");
+    assert.match(r.message, /this extension may keep 100 MB/);
+  } finally {
+    delete slot[PROFILE];
+    await pg.exec(`reset search_path;
+      drop function public.pg_total_relation_size(oid)`);
+  }
 });
