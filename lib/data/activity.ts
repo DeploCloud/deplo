@@ -390,7 +390,7 @@ export async function recordActivity(
         path: "/activity",
       });
   } catch (e) {
-    if (!written) droppedEntries += 1;
+    if (!written) dropped[DROPPED] = (dropped[DROPPED] ?? 0) + 1;
     console.error("[deplo] recordActivity failed:", e);
   }
 }
@@ -412,7 +412,8 @@ function alertCopy(
   return { ...copy(DEFAULT_LOCALE), text: copy };
 }
 
-let droppedEntries = 0;
+const DROPPED = Symbol.for("deplo.activity.dropped");
+const dropped = globalThis as unknown as { [DROPPED]?: number };
 
 async function insertActivityRow(
   activity: Omit<Activity, "seq">,
@@ -439,8 +440,10 @@ async function insertActivityRow(
 }
 
 async function flushDroppedMarker(teamId: string | null): Promise<void> {
-  if (droppedEntries === 0) return;
-  const n = droppedEntries;
+  const n = dropped[DROPPED];
+  if (!n) return;
+  // Taken before the write, so an entry recorded meanwhile does not count them again.
+  dropped[DROPPED] = 0;
   try {
     const text = activityText("instance.dropped", { count: n });
     await insertActivityRow({
@@ -460,8 +463,8 @@ async function flushDroppedMarker(teamId: string | null): Promise<void> {
       databaseId: null,
       createdAt: nowIso(),
     });
-    droppedEntries -= n;
   } catch (e) {
+    dropped[DROPPED] = (dropped[DROPPED] ?? 0) + n;
     console.error("[deplo] could not record the dropped-activity marker:", e);
   }
 }
