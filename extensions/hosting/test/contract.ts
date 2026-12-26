@@ -57,7 +57,7 @@ const FORMATS: Record<string, (v: string) => boolean> = {
   uri: URL.canParse,
   email: (v) => /^[^\s@]+@[^\s@]+$/.test(v),
   "date-time": (v) =>
-    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(v) &&
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|\+00:00)$/.test(v) &&
     !Number.isNaN(Date.parse(v)),
 };
 

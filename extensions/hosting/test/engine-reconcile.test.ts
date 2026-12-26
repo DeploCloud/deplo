@@ -5,7 +5,7 @@ import { call } from "../src/shared/host";
 import { all, insert, one, update, writeKv } from "../src/shared/store";
 import { lifecycle } from "../src/engine";
 import { anActive, everyDeath, Lab, MANAGED, PORTS } from "./engine-kit";
-import { aCustomer, aService, anIp } from "./host";
+import { aCustomer, aService, anIp, utc } from "./host";
 
 after(() => mock.timers.reset());
 
@@ -24,7 +24,7 @@ test("reconcile: a service closed by staff, one deleted, one server that does no
   await minute(lab, 3);
   let s = await lab.service();
   assert.equal(s.state, "closing");
-  assert.equal(s.delete_after, lab.deplo.apps.get(app_id!)!.closesAt);
+  assert.equal(utc(s.delete_after), lab.deplo.apps.get(app_id!)!.closesAt);
   let told = await lab.told();
   assert.deepEqual(
     told.map((t) => t.type),
@@ -79,7 +79,7 @@ test("a Managed: suspended by staff with a link, reactivated, then gone without 
     [s.state, s.pay_url],
     ["suspended", "https://billing.example.com/1"],
   );
-  assert.equal(s.suspended_at, lab.deplo.teams.get(teamId)!.suspendedAt);
+  assert.equal(utc(s.suspended_at), lab.deplo.teams.get(teamId)!.suspendedAt);
   await lab.run(() => call("teams.reactivate", { teamId }));
   await minute(lab);
   s = await lab.service();

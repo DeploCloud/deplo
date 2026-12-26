@@ -14,7 +14,7 @@ import type { Overview } from "../src/staff/overview";
 import type { ServiceDetail, ServiceShown } from "../src/staff/services";
 import { ask } from "./api-helpers";
 import { problems } from "./contract";
-import { aProduct, hosting } from "./host";
+import { aProduct, hosting, utc } from "./host";
 import { value } from "./sold";
 
 const START = Date.parse("2026-12-25T12:00:00.000Z");
@@ -314,7 +314,7 @@ class Journey {
     assert.equal(!!app, sold.mode === "app");
     const thing = app ?? team;
     assert.equal(thing.suspendedAt === null, state === "active");
-    assert.equal(thing.closesAt, said.delete_after);
+    assert.equal(thing.closesAt, utc(said.delete_after));
     assert.deepEqual(
       [team.quota?.cpuMillis, team.quota?.memoryMb, team.quota?.diskGb],
       [sold.cpu_millis, sold.memory_mb, sold.disk_gb],

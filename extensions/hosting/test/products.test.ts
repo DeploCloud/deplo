@@ -8,7 +8,7 @@ import { one } from "../src/shared/store";
 import { LIMIT_NAMES, type ProductRow, type Result } from "../src/shared/types";
 import { type ProductInput, rangeOf } from "../src/staff/products";
 import { anActive } from "./engine-kit";
-import { aProduct, hosting, type HostingHost, ROOT } from "./host";
+import { aProduct, hosting, type HostingHost, ROOT, utc } from "./host";
 import { openPage } from "./page";
 import { refused, seed, staffActions, value } from "./sold";
 
@@ -161,16 +161,19 @@ test("a product is saved whole, off sale, and saving again keeps it on sale", as
   assert.equal(saved.active, false);
   assert.equal(saved.name, "n8n Small");
   assert.deepEqual(JSON.parse(saved.addons_json), ["memory_mb", "disk_gb"]);
-  assert.deepEqual(
-    value(await host.call<Result<ProductRow[]>>("products.list")),
-    [saved],
-  );
+  const list = value(await host.call<Result<ProductRow[]>>("products.list"));
+  const timed = (p: ProductRow) => ({
+    ...p,
+    created_at: utc(p.created_at),
+    updated_at: utc(p.updated_at),
+  });
+  assert.deepEqual(list.map(timed), [timed(saved)]);
 
   value(await host.call("products.activate", { id: saved.id, active: true }));
   const again = value(await save(host, { disk_gb: 20 }));
   assert.equal(again.active, true);
   assert.equal(again.disk_gb, 20);
-  assert.equal(again.created_at, saved.created_at);
+  assert.equal(utc(again.created_at), utc(saved.created_at));
   assert.equal(
     value(await host.call<Result<ProductRow[]>>("products.list")).length,
     1,

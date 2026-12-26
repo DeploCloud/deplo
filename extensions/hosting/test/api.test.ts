@@ -16,7 +16,14 @@ import {
   rows,
   short,
 } from "./api-helpers";
-import { aCustomer, anIp, aProduct, aService, type HostingHost } from "./host";
+import {
+  aCustomer,
+  anIp,
+  aProduct,
+  aService,
+  type HostingHost,
+  utc,
+} from "./host";
 import { aTeam, inDeplo } from "./sold";
 
 const STATES: State[] = [
@@ -193,8 +200,8 @@ test("an order whose creation failed can be closed, and stays closed", async () 
   assert.equal((await rows(host, "services"))[0].state, "deleted");
   const again = await ask(host, "POST", "/services/1042/terminate");
   assert.equal(
-    again.json.deleted_at,
-    closed.json.deleted_at,
+    utc(again.json.deleted_at),
+    utc(closed.json.deleted_at),
     "the date does not move",
   );
   await host.schedule("reconcile");

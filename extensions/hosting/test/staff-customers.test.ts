@@ -8,7 +8,7 @@ import type {
   CustomerListed,
   ExportPart,
 } from "../src/staff/customers";
-import { type HostingHost, hosting } from "./host";
+import { type HostingHost, hosting, utc } from "./host";
 import { actions, codeOf, good, seed } from "./staff-fixtures";
 
 const customer = (host: HostingHost, id = "cus_1") =>
@@ -210,7 +210,7 @@ test("the link goes to who has not activated yet, and never to nobody", async ()
     }),
   );
   assert.equal(
-    (await customer(host))?.activation_expires_at,
+    utc((await customer(host))?.activation_expires_at),
     sent.expires_at,
     "the card can say until when it works",
   );

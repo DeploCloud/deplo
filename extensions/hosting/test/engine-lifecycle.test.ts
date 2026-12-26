@@ -14,7 +14,7 @@ import {
   MANAGED,
   time,
 } from "./engine-kit";
-import { aProduct } from "./host";
+import { aProduct, utc } from "./host";
 
 after(() => mock.timers.reset());
 
@@ -41,6 +41,15 @@ const thing = async (lab: Lab) => {
     ? lab.deplo.apps.get(s.app_id!)!
     : lab.deplo.teams.get(s.team_id!)!;
 };
+/** A service without the times of its next look. */
+const settled = (s: ServiceRow) => ({
+  ...s,
+  suspended_at: utc(s.suspended_at),
+  delete_after: utc(s.delete_after),
+  deleted_at: utc(s.deleted_at),
+  checked_at: 0,
+  next_run_at: 0,
+});
 const PAY = "https://billing.example.com/invoices/1";
 
 for (const [mode, sold] of [
@@ -53,11 +62,7 @@ for (const [mode, sold] of [
       const first = await done(lab, op, opts);
       lab.tick(1000);
       const second = await done(lab, op);
-      assert.deepEqual(
-        { ...second, checked_at: 0, next_run_at: 0 },
-        { ...first, checked_at: 0, next_run_at: 0 },
-        op,
-      );
+      assert.deepEqual(settled(second), settled(first), op);
       const { state } = await lab.service();
       assert.equal(state, first.state);
       return first;
@@ -136,7 +141,7 @@ for (const [mode, sold] of [
           state === "active",
           `${op}, ${where}`,
         );
-        assert.equal(s.delete_after, real.closesAt, `${op}, ${where}`);
+        assert.equal(utc(s.delete_after), real.closesAt, `${op}, ${where}`);
         assert.equal(s.pay_url, real.suspendedPayUrl, `${op}, ${where}`);
         const told = await lab.told();
         assert.deepEqual(
@@ -640,7 +645,7 @@ test("closing a failed order leaves alone what another order of the customer is 
     ),
   );
   await clicks(lab);
-  assert.equal((await lab.customer()).team_intent_at, intent);
+  assert.equal(utc((await lab.customer()).team_intent_at), intent);
 });
 
 test("what staff do is logged once, with who did it, whatever happens to the run", async () => {

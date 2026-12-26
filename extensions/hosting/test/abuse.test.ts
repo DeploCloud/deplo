@@ -9,7 +9,14 @@ import { DeploError } from "@deplocloud/sdk/test";
 import type { Result } from "../src/shared/types";
 import { alike, answerOf, proofOf } from "../src/pages/abuse";
 import type { AbuseFound } from "../src/staff/abuse";
-import { aCustomer, aService, hosting, type HostingHost, json } from "./host";
+import {
+  aCustomer,
+  aService,
+  hosting,
+  type HostingHost,
+  json,
+  utc,
+} from "./host";
 import { refused, seed, staffActions, twoCustomers, value } from "./sold";
 
 const IP = "203.0.113.11";
@@ -141,7 +148,7 @@ test("a line older than the service, or than the customer, names nobody", async 
     ["Mario Rossi", null, 1],
     [null, "before", 1],
   ]);
-  assert.equal(f.found[0].began, "2026-12-25T10:00:00.000Z");
+  assert.equal(utc(f.found[0].began), "2026-12-25T10:00:00.000Z");
   assert.equal(f.found[0].service?.order_id, "1042", "what to check");
   answer(host, { matches: [match("team_1", "app_1", [old])] });
   const only = said(value(await search(host, { at: BEFORE })));

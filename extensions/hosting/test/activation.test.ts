@@ -10,7 +10,7 @@ import {
   type ServiceRow,
 } from "../src/shared/types";
 import { problems } from "./contract";
-import { aCustomer, aService, type HostingHost, hosting } from "./host";
+import { aCustomer, aService, type HostingHost, hosting, utc } from "./host";
 
 const DAY_MS = 24 * 3600_000;
 const billingSends = { activation_by: "billing" } as IntegrationRow;
@@ -49,7 +49,7 @@ test("activation by Deplo with Deplo's text", async () => {
   assert.deepEqual([r.value.sent_by, r.value.url], ["deplo", null]);
   assert.deepEqual(host.deplo.activationEmails, ["mario@example.com"]);
   assert.equal(host.deplo.emails.length, 0);
-  assert.equal((await row()).activation_expires_at, r.value.expires_at);
+  assert.equal(utc((await row()).activation_expires_at), r.value.expires_at);
   assert.ok(Date.parse(r.value.expires_at) > Date.now() + 6.9 * DAY_MS);
 });
 

@@ -141,6 +141,10 @@ export class HostingHost extends FakeHost {
 }
 
 /** A host with the whole worker over a small Deplo; `answers` replace the Deplo's own. */
+/** One instant however it is written: Deplo's tables say +00:00, an action's answer Z. */
+export const utc = (at: string | null | undefined) =>
+  at ? new Date(at).toISOString() : at;
+
 export const hosting = (answers?: Answers) => new HostingHost(answers);
 
 /** One request of a billing. `path` is what follows /v1, query included. */

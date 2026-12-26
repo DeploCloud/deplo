@@ -12,7 +12,14 @@ import type {
   ServiceRow,
 } from "../src/shared/types";
 import { openapi, problems } from "./contract";
-import { aCustomer, anIp, aService, type HostingHost, hosting } from "./host";
+import {
+  aCustomer,
+  anIp,
+  aService,
+  type HostingHost,
+  hosting,
+  utc,
+} from "./host";
 
 const START = Date.parse("2026-12-26T10:00:00.000Z");
 const MINUTE = 60_000;
@@ -173,7 +180,7 @@ test("a delivered callback is not sent again, and its link is gone", async () =>
   assert.equal(row.body, "");
   assert.equal(row.attempts, 1);
   assert.equal(row.last_error, null);
-  assert.equal(row.delivered_at, new Date(START).toISOString());
+  assert.equal(utc(row.delivered_at), new Date(START).toISOString());
 });
 
 test("each attempt has a new signature, the same id and the same body", async () => {
