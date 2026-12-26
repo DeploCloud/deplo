@@ -214,9 +214,9 @@ export function ContainerLogs({
   initialContainer?: string;
 }) {
   const t = useTranslations("app.logs");
-  const [active, setActive] = React.useState<ConsoleInstance>(
-    () => instances.find((i) => i.name === initialContainer) ?? instances[0],
-  );
+  const [picked, setPicked] = React.useState(initialContainer);
+  // A deploy can rename or drop the container that was on screen.
+  const active = instances.find((i) => i.name === picked) ?? instances[0];
   const [status, setStatus] = React.useState<Status>("connecting");
   const statusRef = React.useRef(status);
   React.useEffect(() => {
@@ -286,7 +286,7 @@ export function ContainerLogs({
   }, [timeline.timestamps, timeline.format]);
 
   React.useEffect(() => {
-    const windowKey = `${supportsTimeline}:${timeline.sinceMinutes}:${timeline.timestamps}`;
+    const windowKey = `${active.name}:${supportsTimeline}:${timeline.sinceMinutes}:${timeline.timestamps}`;
 
     const previous = windowKeyRef.current;
     windowKeyRef.current = windowKey;
@@ -447,10 +447,9 @@ export function ContainerLogs({
   }
 
   function switchInstance(name: string) {
-    const next = instances.find((i) => i.name === name);
-    if (!next || next.name === active.name) return;
+    if (name === active.name) return;
     resetStream();
-    setActive(next);
+    setPicked(name);
     setAttempt((n) => n + 1);
   }
 
