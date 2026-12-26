@@ -3,7 +3,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { hostname } from "node:os";
 
-import { and, eq, inArray, ne, notExists, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, notExists, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -401,10 +401,17 @@ async function recordWorkloads(
       sampledAt: now.toISOString(),
     };
   });
+  // The team it was given by may still have its row.
+  const ids = rows.map((r) => r.workloadId);
   await getDb().transaction(async (tx) => {
     await tx
       .delete(teamWorkloadUsage)
-      .where(eq(teamWorkloadUsage.teamId, teamId));
+      .where(
+        or(
+          eq(teamWorkloadUsage.teamId, teamId),
+          inArray(teamWorkloadUsage.workloadId, ids),
+        ),
+      );
     if (rows.length) await tx.insert(teamWorkloadUsage).values(rows);
   });
 }

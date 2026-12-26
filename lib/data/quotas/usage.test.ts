@@ -613,3 +613,36 @@ test("readTeamUsage says what the kept backups weigh", async () => {
   assert.equal((await readTeamUsage(TEAM_A, "current", T0)).backupBytes, 5);
   assert.equal((await readTeamUsage(TEAM_A, "previous", T0)).backupBytes, null);
 });
+
+test("an App given to another team is read there, whatever its old team left", async () => {
+  await quota({ diskGb: 10 });
+  await db.insert(teamWorkloadUsage).values({
+    workloadId: "prj_web",
+    teamId: TEAM_A,
+    serverId: "srv_1",
+    cpuMillis: 1,
+    memoryBytes: 1,
+    sampledAt: T0.toISOString(),
+  });
+  await db.delete(teamQuotas);
+  await db
+    .insert(teamQuotas)
+    .values({ teamId: TEAM_B, updatedAt: T0.toISOString(), diskGb: 10 });
+  await db
+    .update(appsTable)
+    .set({ teamId: TEAM_B })
+    .where(eq(appsTable.id, "prj_web"));
+  recordContainerSample({
+    id: "prj_web",
+    online: true,
+    ts: later(5).getTime(),
+    cpu: 150,
+    memUsed: 1234,
+    running: 1,
+  } as Parameters<typeof recordContainerSample>[0]);
+  await sampleTeamUsage(later(5));
+  assert.deepEqual(
+    (await db.select().from(teamWorkloadUsage)).map((r) => r.teamId),
+    [TEAM_B],
+  );
+});
