@@ -62,7 +62,7 @@ test("a command check keeps its variables for the shell in the container", () =>
     ...HTTP,
     type: "command",
     path: null,
-    command: 'curl -f "localhost:$PORT" && test $(date +%s) -gt 0',
+    command: 'curl -f "localhost:$PORT" && test $$(date +%s) -gt 0',
   }) as { healthcheck: { test: string[] } };
   assert.equal(
     keys.healthcheck.test[1],
