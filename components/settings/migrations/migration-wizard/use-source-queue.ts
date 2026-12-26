@@ -27,6 +27,7 @@ import {
   type ServerChoice,
   type TargetTeam,
 } from "../types";
+import { everyMachine } from "../machines";
 import { FLEET, HAND_OVER_SOURCES, IDENTIFY, SCAN } from "./operations";
 import {
   defaultChoice,
@@ -210,7 +211,7 @@ export function useSourceQueue({
     if (indexes.length === 0) return;
     const first = plans[indexes[0]];
     setTeamPlans(plans);
-    setPlan(first);
+    setPlan({ ...first, servers: everyMachine(Object.values(plans)) });
     latestPlan.current = first;
     if (first.otherTeams) setPanelTeams(first.otherTeams);
     setChosen(
