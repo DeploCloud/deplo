@@ -70,7 +70,8 @@
     "clash": "{db} cannot move to {server}: {clash}.",
     "nothingToMove": "{volumes} is not on that server, so there was nothing to move",
     "copyFailed": "Failed to copy {db}'s data to {server}: {error}. The move was rolled back - the database is still on its original server.",
-    "copyFailedStopped": "Failed to copy {db}'s data to {server}: {error}. The move was rolled back - the database is still on its original server, but it did not start there: press Start."
+    "copyFailedStopped": "Failed to copy {db}'s data to {server}: {error}. The move was rolled back - the database is still on its original server, but it did not start there: press Start.",
+    "justMoved": "{db} was just moved to another server. Reload the page, then try again."
   },
   "transfer": {
     "provisioning": "{db} is still being created - try again shortly.",

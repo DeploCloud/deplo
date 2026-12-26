@@ -147,6 +147,9 @@ async function applyDatabasePlacement(
   let moveWarning: string | null = null;
   await withKeyedLock(id, async () => {
     const cur = await load();
+    // Everything above was decided on the server it was on: acting on that now would overwrite the moved copy.
+    if (cur.serverId !== db.serverId)
+      throw userError("databases.move.justMoved", { db: cur.name });
     assertNotProvisioning(cur, "edit");
     const password = databasePassword(cur);
     const connEnc = encryptSecret(

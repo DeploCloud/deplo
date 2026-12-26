@@ -64,7 +64,7 @@ function fakeAgent(id: string): AgentConnection {
         };
       if (m === "listInstances")
         return async () => (isOld ? [{ name: "db-main" }] : []);
-      return async () => ({ ok: true, error: "" });
+      return async () => ({ ok: true, error: "", available: true });
     },
   });
 }
@@ -189,4 +189,23 @@ test("a stopped database moves without being turned on", async () => {
   old.copyFails = true;
   await assert.rejects(move(), /rolled back/);
   assert.deepEqual(started, [], "when the copy fails too");
+});
+
+// The second one used to copy from the old server again, over the data that had just arrived.
+test("a move or an edit asked while the database moves leaves the moved copy alone", async () => {
+  const [first, again, edit] = await Promise.allSettled([
+    move(),
+    move(),
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      updateDatabase("db_main", { exposedPublicly: true, exposedPort: 25432 }),
+    ),
+  ]);
+  assert.equal(first.status, "fulfilled");
+  assert.match(String((again as PromiseRejectedResult).reason), /just moved/);
+  assert.match(String((edit as PromiseRejectedResult).reason), /just moved/);
+  assert.equal(stopped.filter((s) => s === SERVER_2).length, 1);
+  const [row] = (
+    await pg.query(`select server_id from databases where id = 'db_main'`)
+  ).rows as { server_id: string }[];
+  assert.equal(row!.server_id, SERVER_2);
 });

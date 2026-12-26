@@ -70,7 +70,8 @@
     "clash": "{db} kann nicht auf {server} umziehen: {clash}.",
     "nothingToMove": "{volumes} ist nicht auf diesem Server, es gab also nichts zu verschieben",
     "copyFailed": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiter auf ihrem ursprünglichen Server.",
-    "copyFailedStopped": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiter auf ihrem ursprünglichen Server, ist dort aber nicht gestartet: klick auf Starten."
+    "copyFailedStopped": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiter auf ihrem ursprünglichen Server, ist dort aber nicht gestartet: klick auf Starten.",
+    "justMoved": "{db} wurde gerade auf einen anderen Server verschoben. Lade die Seite neu und versuche es dann erneut."
   },
   "transfer": {
     "provisioning": "{db} wird noch erstellt - versuch es gleich noch einmal.",

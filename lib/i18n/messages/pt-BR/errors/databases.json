@@ -70,7 +70,8 @@
     "clash": "{db} não pode ser movido para {server}: {clash}.",
     "nothingToMove": "{volumes} não está nesse servidor, então não havia nada para mover",
     "copyFailed": "Falha ao copiar os dados de {db} para {server}: {error}. A mudança foi desfeita - o banco de dados continua no servidor original.",
-    "copyFailedStopped": "Falha ao copiar os dados de {db} para {server}: {error}. A mudança foi desfeita - o banco de dados continua no servidor original, mas não iniciou lá: clique em Iniciar."
+    "copyFailedStopped": "Falha ao copiar os dados de {db} para {server}: {error}. A mudança foi desfeita - o banco de dados continua no servidor original, mas não iniciou lá: clique em Iniciar.",
+    "justMoved": "{db} acabou de ser movido para outro servidor. Recarregue a página e tente novamente."
   },
   "transfer": {
     "provisioning": "{db} ainda está sendo criado - tente de novo daqui a pouco.",

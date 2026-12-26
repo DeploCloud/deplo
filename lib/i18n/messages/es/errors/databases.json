@@ -70,7 +70,8 @@
     "clash": "{db} no se puede mover a {server}: {clash}.",
     "nothingToMove": "{volumes} no está en ese servidor, así que no había nada que mover",
     "copyFailed": "No se pudieron copiar los datos de {db} a {server}: {error}. El traslado se revirtió - la base de datos sigue en su servidor original.",
-    "copyFailedStopped": "No se pudieron copiar los datos de {db} a {server}: {error}. El traslado se revirtió - la base de datos sigue en su servidor original, pero no se inició allí: pulsa Iniciar."
+    "copyFailedStopped": "No se pudieron copiar los datos de {db} a {server}: {error}. El traslado se revirtió - la base de datos sigue en su servidor original, pero no se inició allí: pulsa Iniciar.",
+    "justMoved": "{db} se acaba de trasladar a otro servidor. Recarga la página y vuelve a intentarlo."
   },
   "transfer": {
     "provisioning": "{db} todavía se está creando - vuelve a intentarlo en un momento.",

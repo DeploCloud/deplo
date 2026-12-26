@@ -70,7 +70,8 @@
     "clash": "{db} non può essere spostato su {server}: {clash}.",
     "nothingToMove": "{volumes} non è su quel server, quindi non c'era niente da spostare",
     "copyFailed": "Copia dei dati di {db} su {server} non riuscita: {error}. Lo spostamento è stato annullato - il database è ancora sul suo server originale.",
-    "copyFailedStopped": "Copia dei dati di {db} su {server} non riuscita: {error}. Lo spostamento è stato annullato - il database è ancora sul suo server originale, ma lì non si è avviato: premi Avvia."
+    "copyFailedStopped": "Copia dei dati di {db} su {server} non riuscita: {error}. Lo spostamento è stato annullato - il database è ancora sul suo server originale, ma lì non si è avviato: premi Avvia.",
+    "justMoved": "{db} è stato appena spostato su un altro server. Ricarica la pagina, poi riprova."
   },
   "transfer": {
     "provisioning": "{db} è ancora in fase di creazione - riprova tra poco.",
