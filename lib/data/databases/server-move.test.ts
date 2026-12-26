@@ -24,7 +24,11 @@ import { seedDatabase } from "../backup-test-helpers";
 import { dbVolumeHostName } from "./stack";
 import { deleteDatabase, setDatabaseRunning } from "./lifecycle";
 import { moveDatabaseToEnvironment } from "./environment-move";
-import { relocateDatabaseOffServer, updateDatabase } from "./server-move";
+import {
+  relocateDatabaseOffServer,
+  startAfterCutMoves,
+  updateDatabase,
+} from "./server-move";
 
 let db: TestDb;
 let pg: PGlite;
@@ -309,4 +313,32 @@ test("a database lent to a copy of this Deplo is not started by an edit", async 
   );
   await pg.exec(`truncate table deplo_moves cascade`);
   assert.equal(rerouted, false);
+});
+
+test("a database whose move a restart cut runs again on its server, one stopped by hand does not", async () => {
+  await seedDatabase(db, { id: "db_hand", name: "hand", serverId: SERVER_1 });
+  await seedDatabase(db, { id: "db_up", name: "up", serverId: SERVER_1 });
+  const stacks: Record<string, string[]> = {
+    [SERVER_1]: ["db_main", "db_hand", "db_up"],
+    [SERVER_2]: ["db_main"],
+  };
+  const startedKeys: string[] = [];
+  __setAgentConnectorForTest(
+    async (server) =>
+      ({
+        listInstances: async (id: string) =>
+          stacks[server]!.includes(id)
+            ? [{ name: id, running: id === "db_up", state: "exited" }]
+            : [],
+        startStack: async (key: string) => {
+          startedKeys.push(`${server} ${key}`);
+          return { ok: true, error: "" };
+        },
+        close() {},
+      }) as unknown as AgentConnection,
+  );
+  assert.deepEqual(await startAfterCutMoves(), ["db_main"]);
+  assert.deepEqual(startedKeys, [`${SERVER_1} db-main`]);
+  await pg.exec(`update teams set suspended_at = now()`);
+  assert.deepEqual(await startAfterCutMoves(), []);
 });

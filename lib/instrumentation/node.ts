@@ -152,6 +152,13 @@ export async function register(): Promise<void> {
     const { reconcileInterruptedDatabases } =
       await import("@/lib/data/databases/provision");
     if (!frozenAtBoot) await reconcileInterruptedDatabases();
+    const { startAfterCutMoves } =
+      await import("@/lib/data/databases/server-move");
+    // Asks the servers, so the boot does not wait for it.
+    if (!frozenAtBoot)
+      void startAfterCutMoves().catch((e) =>
+        console.error("[deplo] cut database moves could not be undone:", e),
+      );
   } catch (e) {
     console.error("[deplo] interrupted databases could not be settled:", e);
   }

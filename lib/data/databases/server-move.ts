@@ -44,7 +44,9 @@ import {
   assertMayPublishDatabase,
   resolveTeamServer,
 } from "./server-ports";
+import { listAllServers } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
+import { mapLimit } from "../../utils";
 import { errorParam, translateError, userError } from "../../i18n/user-error";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import { isSuspended } from "../team-lifecycle/bounds";
@@ -336,4 +338,73 @@ async function loadForDeplo(id: string): Promise<Database> {
   if (!row) throw userError("notFound");
   assertNotMigrating("database", row.name, row.migrationRunId);
   return assembleDatabase(row, await mountsFor(row.id));
+}
+
+/**
+ * At startup: a move a restart cut short left its database stopped on both servers, still said to be running. It starts
+ * again on the server its row names. A stopped one with no second stack is somebody's own doing, and stays as it is.
+ */
+export async function startAfterCutMoves(): Promise<string[]> {
+  const rows = await getDb()
+    .select({
+      id: databasesTable.id,
+      name: databasesTable.name,
+      host: databasesTable.host,
+      teamId: databasesTable.teamId,
+      serverId: databasesTable.serverId,
+    })
+    .from(databasesTable)
+    .where(eq(databasesTable.status, "running"));
+  const reachable = (await listAllServers())
+    .filter((s) => s.agent?.certFingerprint)
+    .map((s) => s.id);
+  const started: string[] = [];
+  await mapLimit(rows, 4, async (db) => {
+    try {
+      if ((await stackStateOn(db.serverId, db)) !== "stopped") return;
+      const elsewhere = await Promise.all(
+        reachable
+          .filter((id) => id !== db.serverId)
+          .map((id) => stackStateOn(id, db).catch(() => "none" as const)),
+      );
+      if (!elsewhere.includes("stopped")) return;
+      await withKeyedLock(db.id, async () => {
+        const now = await loadForDeplo(db.id);
+        if (now.status !== "running" || now.serverId !== db.serverId) return;
+        await assertNotPausedForMove("database", db.id);
+        if (await isSuspended(db.teamId)) return;
+        await startStackOn(db.serverId, db.host);
+        started.push(db.id);
+      });
+      if (started.includes(db.id))
+        await recordActivity(
+          "database",
+          `A restart interrupted moving database ${db.name}: it stays on its server and runs there again`,
+          "system",
+          null,
+          db.teamId,
+          null,
+          db.id,
+        );
+    } catch (e) {
+      console.warn(`[deplo] ${db.name}, after a move cut short:`, e);
+    }
+  });
+  return started;
+}
+
+async function stackStateOn(
+  serverId: string,
+  db: { id: string; host: string },
+): Promise<"none" | "stopped" | "up"> {
+  const agent = await connectAgent(serverId);
+  try {
+    const found = await agent.listInstances(db.id, db.host, "");
+    if (found.length === 0) return "none";
+    return found.some((c) => c.running || c.state === "restarting")
+      ? "up"
+      : "stopped";
+  } finally {
+    agent.close();
+  }
 }
