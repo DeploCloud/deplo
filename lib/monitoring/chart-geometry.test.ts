@@ -1,13 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  arcPath,
-  areaPath,
-  downsample,
-  gaugeFraction,
-  linePath,
-} from "./chart-geometry";
+import { areaPath, downsample, linePath } from "./chart-geometry";
 
 test("downsample thins to the asked length and keeps the newest sample", () => {
   const pts = Array.from({ length: 900 }, (_, i) => i);
@@ -21,20 +15,6 @@ test("downsample leaves a series shorter than the target alone", () => {
   assert.deepEqual(downsample([1, 2, 3], 30), [1, 2, 3]);
   assert.deepEqual(downsample([], 30), []);
   assert.deepEqual(downsample([1, 2, 3], 0), []);
-});
-
-test("gaugeFraction refuses to invent a reading without a ceiling", () => {
-  assert.equal(gaugeFraction(50, 100), 0.5);
-  assert.equal(gaugeFraction(299, 100), 1);
-  assert.equal(gaugeFraction(50, 0), 0);
-  assert.equal(gaugeFraction(Number.NaN, 100), 0);
-  assert.equal(gaugeFraction(-5, 100), 0);
-});
-
-test("arcPath flips the large-arc flag past a half turn", () => {
-  assert.match(arcPath(50, 50, 40, -120, 120), /A40,40 0 1 1/);
-  assert.match(arcPath(50, 50, 40, -120, 0), /A40,40 0 0 1/);
-  assert.equal(arcPath(50, 50, 40, 0, 0), "");
 });
 
 test("areaPath closes the run down to the baseline", () => {

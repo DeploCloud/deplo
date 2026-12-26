@@ -28,7 +28,7 @@ import { listDomains } from "./domains/crud";
 import { listEnv, listAllAppEnv } from "./env";
 import { listActivity, recordActivity } from "./activity";
 import { listFolders } from "./folders";
-import { listProjects, projectContents } from "./projects/read";
+import { listProjects } from "./projects/read";
 import { listEnvironmentsForProject } from "./environments";
 import { getBreadcrumbGraph } from "./breadcrumb";
 import { membershipFor, requireInstanceAdmin } from "../membership";
@@ -197,11 +197,6 @@ test("projects, environments and folders follow the same scope", async () => {
     assert.deepEqual(
       (await listProjects()).map((p) => p.id),
       [PRC_IN],
-    );
-    assert.deepEqual(await projectContents(PRC_OUT), { folders: [], apps: [] });
-    assert.deepEqual(
-      (await projectContents(PRC_IN)).apps.map((a) => a.id),
-      ["prj_in"],
     );
     assert.deepEqual(await listEnvironmentsForProject(PRC_OUT), []);
     assert.deepEqual(await listFolders(), []);

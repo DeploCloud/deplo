@@ -4,18 +4,13 @@ import { cache } from "@/lib/request-cache";
 import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { teamProjectOrder } from "../../db/schema/control-plane/display-order";
-import {
-  projects as projectsTable,
-  folders as foldersTable,
-} from "../../db/schema/control-plane/projects";
+import { projects as projectsTable } from "../../db/schema/control-plane/projects";
 import { currentMemberScope, requireActiveTeamId } from "../../membership";
 import { inProjectScope } from "../../auth/request-context";
-import { appInScope, folderInScope, projectInScope } from "../node-scope";
+import { projectInScope } from "../node-scope";
 import { assembleProject, counts, summarize } from "./rows";
 import type { ProjectSummary } from "./rows";
-import type { AppStatus } from "../../types/app";
 import type { Project } from "../../types/team";
 
 async function projectOrderRank(teamId: string): Promise<Map<string, number>> {
@@ -52,64 +47,6 @@ export const listProjects = cache(async function listProjects(): Promise<
       return a.createdAt < b.createdAt ? 1 : -1;
     });
 });
-
-export async function projectContents(projectId: string): Promise<{
-  folders: { id: string; name: string; color: string | null }[];
-  apps: { id: string; name: string; slug: string; status: AppStatus }[];
-}> {
-  const teamId = await requireActiveTeamId();
-  const scope = await currentMemberScope();
-  if (!inProjectScope(projectId)) return { folders: [], apps: [] };
-  if (!projectInScope(scope, projectId)) return { folders: [], apps: [] };
-  const folders = (
-    await getDb()
-      .select({
-        id: foldersTable.id,
-        name: foldersTable.name,
-        color: foldersTable.color,
-      })
-      .from(foldersTable)
-      .where(
-        and(
-          eq(foldersTable.teamId, teamId),
-          eq(foldersTable.projectId, projectId),
-        ),
-      )
-  )
-    .filter((f) => folderInScope(scope, f.id))
-    .map((f) => ({ id: f.id, name: f.name, color: f.color ?? null }));
-  const apps = (
-    await getDb()
-      .select({
-        id: appsTable.id,
-        name: appsTable.name,
-        slug: appsTable.slug,
-        status: appsTable.status,
-        folderId: appsTable.folderId,
-        projectId: appsTable.projectId,
-        environmentId: appsTable.environmentId,
-      })
-      .from(appsTable)
-      .where(
-        and(eq(appsTable.teamId, teamId), eq(appsTable.projectId, projectId)),
-      )
-  )
-    .filter((s) =>
-      appInScope(scope, {
-        id: s.id,
-        folderId: s.folderId,
-        projectId: s.projectId,
-        environmentId: s.environmentId,
-      }),
-    )
-    .map((s) => ({
-      id: s.id,
-      name: s.name,
-      slug: s.slug,
-      status: s.status as AppStatus,
-    }));
-  return { folders, apps };
-}
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
   const teamId = await requireActiveTeamId();

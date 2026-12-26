@@ -45,7 +45,7 @@ import { createApp } from "../apps/create";
 import { runDeploymentGuarded } from "../../deploy/build/deploy-run";
 import {
   cleanTeamQuota,
-  getTeamQuota,
+  readTeamQuota,
   quotaCpuOvercommit,
   setQuotaCpuOvercommit,
   setTeamQuota,
@@ -144,18 +144,17 @@ const teamActivity = async () =>
 
 test("a quota is stored and read back with the three new fields and upgradeUrl", async () => {
   assert.deepEqual(await asStaff(() => setTeamQuota(TEAM_A, PLAN)), PLAN);
-  assert.deepEqual(await asStaff(() => getTeamQuota(TEAM_A)), PLAN);
+  assert.deepEqual(await readTeamQuota(TEAM_A), PLAN);
   assert.equal(await asStaff(() => setTeamQuota(TEAM_A, null)), null);
-  assert.equal(await asStaff(() => getTeamQuota(TEAM_A)), null);
+  assert.equal(await readTeamQuota(TEAM_A), null);
   assert.deepEqual((await teamActivity()).sort(), [
     "Removed this team's resource plan",
     "Set this team's resources",
   ]);
 });
 
-test("only an instance admin sets or reads a team's quota", async () => {
+test("only an instance admin sets a team's quota", async () => {
   await assert.rejects(asUser(() => setTeamQuota(TEAM_A, PLAN)));
-  await assert.rejects(asUser(() => getTeamQuota(TEAM_A)));
   await assert.rejects(asUser(() => setQuotaCpuOvercommit(2)));
 });
 
@@ -184,7 +183,7 @@ test("cleaning keeps an unset field unsold, and refuses what is out of range", (
 test("saving every field blank removes the plan", async () => {
   await asStaff(() => setTeamQuota(TEAM_A, PLAN));
   assert.equal(await asStaff(() => setTeamQuota(TEAM_A, {})), null);
-  assert.equal(await asStaff(() => getTeamQuota(TEAM_A)), null);
+  assert.equal(await readTeamQuota(TEAM_A), null);
 });
 
 test("a range error speaks the dialog's units", () => {

@@ -167,33 +167,22 @@ export function instanceAddresses(): { v4: string | null; v6: string | null } {
   };
 }
 
-export function deploHostSelfAddresses(): Set<string> {
-  return cachedSelf(true);
-}
-
-/** Only what the Deplo host's machine is, never a name the panel answers on: a domain can move away. */
-export function deploHostMachineAddresses(): Set<string> {
-  return cachedSelf(false);
-}
-
 const SELF_ADDRESSES_TTL_MS = 30_000;
-const selfAddresses = new Map<
-  boolean,
-  { at: number; key: string; value: Set<string> }
->();
+let selfAddresses: { at: number; key: string; value: Set<string> } | null =
+  null;
 
-function cachedSelf(withNames: boolean): Set<string> {
+export function deploHostSelfAddresses(): Set<string> {
   const now = Date.now();
   const key = `${process.env.DEPLO_SERVER_IP}|${process.env.DEPLO_SERVER_IPV4}|${process.env.DEPLO_SERVER_IPV6}|${process.env.DEPLO_PUBLIC_URL}|${publicBaseUrl()}`;
-  const hit = selfAddresses.get(withNames);
-  if (hit && hit.key === key && now - hit.at <= SELF_ADDRESSES_TTL_MS)
-    return hit.value;
-  const value = computeSelfAddresses(withNames);
-  selfAddresses.set(withNames, { at: now, key, value });
-  return value;
+  if (
+    selfAddresses?.key !== key ||
+    now - selfAddresses.at > SELF_ADDRESSES_TTL_MS
+  )
+    selfAddresses = { at: now, key, value: computeSelfAddresses() };
+  return selfAddresses.value;
 }
 
-function computeSelfAddresses(withNames: boolean): Set<string> {
+function computeSelfAddresses(): Set<string> {
   const addrs = new Set<string>();
   const add = (v?: string | null) => {
     const s = canonicalHost(v);
@@ -202,10 +191,7 @@ function computeSelfAddresses(withNames: boolean): Set<string> {
   add(process.env.DEPLO_SERVER_IP);
   add(process.env.DEPLO_SERVER_IPV4);
   add(process.env.DEPLO_SERVER_IPV6);
-  const names = withNames
-    ? [process.env.DEPLO_PUBLIC_URL?.trim(), publicBaseUrl()]
-    : [];
-  for (const pub of names) {
+  for (const pub of [process.env.DEPLO_PUBLIC_URL?.trim(), publicBaseUrl()]) {
     if (!pub) continue;
     try {
       add(new URL(pub).hostname);

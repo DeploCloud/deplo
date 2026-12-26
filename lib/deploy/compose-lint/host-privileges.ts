@@ -187,10 +187,6 @@ export function hostPrivilegeKeys(svc: Record<string, unknown>): string[] {
   return out;
 }
 
-export function composeNeedsHostPrivileges(composeYaml: string): boolean {
-  return composeHostPrivilegeKeys(composeYaml).length > 0;
-}
-
 export function composeHostPrivilegeKeys(composeYaml: string): string[] {
   const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(
     composeYaml,

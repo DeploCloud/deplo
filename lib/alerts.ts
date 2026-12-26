@@ -479,12 +479,3 @@ export function alertSearchText(alert: AlertKey): string {
     .toLowerCase()
     .replace(/_/g, " ");
 }
-
-export function searchAlerts(query: string): AlertKey[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return [...ALL_ALERTS];
-  return ALL_ALERTS.filter((a) => {
-    const text = alertSearchText(a);
-    return terms.every((t) => text.includes(t));
-  });
-}

@@ -82,10 +82,6 @@ test("no list read hands a scoped member anything outside their scope", async ()
       "listDomains",
       async () => (await import("../domains/crud")).listDomains(),
     ],
-    [
-      "projectContents",
-      async () => (await import("../projects/read")).projectContents(PRC_OUT),
-    ],
   ];
 
   await scopeTo(h, { projects: [PRC_IN] });

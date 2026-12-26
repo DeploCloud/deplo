@@ -101,11 +101,6 @@ export async function dedicatedIpHint(
   return { upgradeUrl: (await readTeamQuota(teamId))?.upgradeUrl ?? null };
 }
 
-export async function getTeamQuota(teamId: string): Promise<TeamQuota | null> {
-  await requireInstanceAdmin();
-  return readTeamQuota(teamId);
-}
-
 /** Staff: set what a team was sold; null removes it. */
 export async function setTeamQuota(
   teamId: string,

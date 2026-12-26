@@ -19,7 +19,6 @@ import { seedServer } from "../app-graph-test-helpers";
 import { seedDatabase, seedRun, seedS3 } from "../backup-test-helpers";
 import { asUser1, seedBase, USER_SCHEDULER } from "./backups-test-helpers";
 import {
-  backupDestinationsForTarget,
   countBackupArtifacts,
   deleteAllBackupArtifacts,
   deleteBackupRun,
@@ -40,20 +39,6 @@ after(async () => {
 });
 
 beforeEach(() => seedBase(db, pg));
-
-test("backupDestinationsForTarget returns the distinct buckets a target ran to", async () => {
-  await seedS3(db, { id: "s3_2", name: "second" });
-  await seedRun(db, { id: "r1", destinationId: "s3_1", databaseId: "db_1" });
-  await seedRun(db, { id: "r2", destinationId: "s3_1", databaseId: "db_1" });
-  await seedRun(db, { id: "r3", destinationId: "s3_2", databaseId: "db_1" });
-  await asUser1(async () => {
-    const dests = await backupDestinationsForTarget({
-      kind: "database",
-      targetId: "db_1",
-    });
-    assert.deepEqual([...dests].sort(), ["s3_1", "s3_2"]);
-  });
-});
 
 test("countBackupArtifacts counts only SUCCESSFUL runs of the given target", async () => {
   await seedRun(db, {

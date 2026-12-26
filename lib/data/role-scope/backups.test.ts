@@ -57,8 +57,7 @@ test("a backup RUN history is reachable only through the app it belongs to", asy
   const { seedBackup, seedRun, seedS3 } =
     await import("../backup-test-helpers");
   const { listBackupRuns } = await import("../backups/run-listing");
-  const { countBackupArtifacts, backupDestinationsForTarget } =
-    await import("../backups/artifact-delete");
+  const { countBackupArtifacts } = await import("../backups/artifact-delete");
   await seedS3(h.db, { id: "s3_main" });
   await seedBackup(h.db, {
     id: "bk_out",
@@ -112,11 +111,5 @@ test("a backup RUN history is reachable only through the app it belongs to", asy
       countBackupArtifacts({ kind: "app", targetId: APP_OUT_PRC }),
     ),
     0,
-  );
-  assert.deepEqual(
-    await as(DEV, () =>
-      backupDestinationsForTarget({ kind: "app", targetId: APP_OUT_PRC }),
-    ),
-    [],
   );
 });

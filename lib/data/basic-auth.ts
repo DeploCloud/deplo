@@ -278,12 +278,3 @@ export async function basicAuthCredentialForCapture(
     ? { username: row.username, password: password.value }
     : null;
 }
-
-export async function appHasBasicAuth(appId: string): Promise<boolean> {
-  const hit = await getDb()
-    .select({ id: basicAuthTable.id })
-    .from(basicAuthTable)
-    .where(eq(basicAuthTable.appId, appId))
-    .limit(1);
-  return hit.length > 0;
-}

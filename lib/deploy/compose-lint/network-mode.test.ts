@@ -1,17 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { composeNeedsHostPrivileges } from "./host-privileges";
+import { composeHostPrivilegeKeys } from "./host-privileges";
 import { lintCompose } from "./lint";
 
-test("composeNeedsHostPrivileges: network_mode host IS a privilege (H-3)", () => {
+const needsHostPrivileges = (yaml: string) =>
+  composeHostPrivilegeKeys(yaml).length > 0;
+
+test("composeHostPrivilegeKeys: network_mode host IS a privilege (H-3)", () => {
   const yaml = `services:\n  app:\n    image: nginx\n    network_mode: host`;
-  assert.equal(composeNeedsHostPrivileges(yaml), true);
+  assert.equal(needsHostPrivileges(yaml), true);
 });
 
 test("network_mode names a NETWORK unless it is a keyword, so it is allowlisted", () => {
   const mode = (v: string) =>
-    composeNeedsHostPrivileges(
+    needsHostPrivileges(
       `services:\n  a:\n    image: x\n    network_mode: ${v}`,
     );
   assert.equal(mode("none"), false);

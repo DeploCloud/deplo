@@ -57,12 +57,6 @@ export type AgentBuildPlan =
       composeFile: string;
     };
 
-export function agentCanHandle(build: BuildConfig | null): boolean {
-  if (!build) return true;
-  void normalizeBuildConfig(build).buildMethod;
-  return true;
-}
-
 // Detect automatically falls back to Railpack, so an agent without auto detection still builds it.
 export function agentCapabilityForMethod(
   build: BuildConfig | null,

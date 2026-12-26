@@ -23,10 +23,7 @@ import {
   seedDeployment,
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
-import {
-  isInFlightStatus,
-  reconcileInFlightDeployments,
-} from "./build/deployment-state";
+import { reconcileInFlightDeployments } from "./build/deployment-state";
 import { __resetDeploymentLogBuffers } from "../data/deployment-logs";
 
 let db: TestDb;
@@ -50,14 +47,6 @@ beforeEach(async () => {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
   });
   await seedServer(db);
-});
-
-test("isInFlightStatus identifies non-terminal deploy states", () => {
-  assert.equal(isInFlightStatus("queued"), true);
-  assert.equal(isInFlightStatus("building"), true);
-  assert.equal(isInFlightStatus("ready"), false);
-  assert.equal(isInFlightStatus("error"), false);
-  assert.equal(isInFlightStatus("canceled"), false);
 });
 
 test("reconcile errors orphaned building deploys but leaves queued durable", async () => {

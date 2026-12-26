@@ -65,20 +65,6 @@ export function inheritExtendedHostnames(
   }
 }
 
-export function composeClaimedNames(composeYaml: string): string[] {
-  const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(
-    composeYaml,
-  );
-  const services = doc?.services;
-  if (!services || typeof services !== "object" || Array.isArray(services))
-    return [];
-  const out = new Set<string>();
-  for (const [name, svc] of Object.entries(services))
-    for (const claimed of serviceClaimedNames(name, svc))
-      out.add(claimed.toLowerCase());
-  return [...out];
-}
-
 export function composeServiceReservedClaim(
   composeYaml: string | null | undefined,
   service: string,

@@ -378,10 +378,6 @@ export async function settleIfCanceled(
   return true;
 }
 
-export function isInFlightStatus(s: Deployment["status"]): boolean {
-  return s === "queued" || s === "building";
-}
-
 // Queued deploys are DURABLE across a restart: no build ever started, so only `building` is orphaned.
 export async function reconcileInFlightDeployments(): Promise<number> {
   const db = getDb();

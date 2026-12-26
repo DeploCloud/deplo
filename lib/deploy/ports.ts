@@ -5,10 +5,3 @@ export interface PortBearingApp {
 export function portFor(project: PortBearingApp): number {
   return project.build.port;
 }
-
-export function effectivePortFor(
-  project: PortBearingApp,
-  override: number | null | undefined,
-): number {
-  return override ?? portFor(project);
-}

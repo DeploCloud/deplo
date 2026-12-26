@@ -167,15 +167,6 @@ export async function countBackupArtifacts(input: {
   return Number(row?.n ?? 0);
 }
 
-export async function backupDestinationsForTarget(input: {
-  kind: BackupTargetKind;
-  targetId: string;
-}): Promise<string[]> {
-  const teamId = await requireActiveTeamId();
-  if (!(await backupTargetInScope(input.kind, input.targetId))) return [];
-  return destinationsOf(teamId, input);
-}
-
 async function destinationsOf(
   teamId: string,
   input: { kind: BackupTargetKind; targetId: string },

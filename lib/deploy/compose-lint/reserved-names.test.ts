@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  composeClaimedNames,
   composeClaimsReservedName,
   inheritExtendedHostnames,
 } from "./networks";
@@ -58,15 +57,6 @@ networks:
     composeClaimsReservedName("services:\n  Postgres:\n    image: alpine\n"),
     null,
     "not on the shared network",
-  );
-});
-
-test("composeClaimedNames lists service names AND hostnames, lowercased", () => {
-  assert.deepEqual(
-    composeClaimedNames(
-      "services:\n  Api:\n    image: alpine\n    hostname: DB-Main\n  worker:\n    image: alpine\n",
-    ).sort(),
-    ["api", "db-main", "worker"],
   );
 });
 

@@ -375,7 +375,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   stack is user-written YAML shipped to the agent almost verbatim, so `privileged`, `cap_add`,
   `devices`, `pid|ipc|uts: host`, `userns_mode`, an unconfining `security_opt`, `cgroup_parent`
   and `device_cgroup_rules` reach the host exactly like a bind mount of `/` does.
-  `composeNeedsHostPrivileges` (lib/deploy/compose-lint/host-privileges.ts) is the detector, and both
+  `composeHostPrivilegeKeys` (lib/deploy/compose-lint/host-privileges.ts) is the detector, and both
   compose write paths (`createApp`, `updateAppSource`) put it behind the same grant as
   `composeHasHostBindMount`. Adding a compose key that escapes the sandbox means adding it to
   that list, and HARDENING is never gated (`no-new-privileges`, `cap_drop`, `read_only`), because
@@ -411,8 +411,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   holding a RESERVED name - left off rather than refusing a render, since `postgres` is an
   ordinary name for a stack's own database, and the stack then keeps a private `default`
   so it is not split in two. A ROUTED service is wired regardless, or its domain answers
-  nothing. **`composeNamesOnNetwork` is what a clash guard must ask** - not
-  `composeClaimedNames`, which counts services the renderer never puts on the network and
+  nothing. **`composeNamesOnNetwork` is what a clash guard must ask** - never
+  every name the YAML claims, which counts services the renderer never puts on the network and
   refused moves naming a container that is not there.
   **The reserved-name list is what Traefik still resolves by DNS.** It sits on every tenant
   network and dials `tcp://docker-socket-proxy:2375` and `http://deplo:3000`, so those names

@@ -46,14 +46,6 @@ export interface MigrationInvite {
   avatarUrl?: string | null;
 }
 
-export async function listMigrationRunMembers(
-  runId: string,
-): Promise<MigrationInvite[]> {
-  const { teamId } = await assertImportGate();
-  if (!(await ownRun(runId, teamId))) return [];
-  return runMembersOf(runId);
-}
-
 export async function runMembersOf(runId: string): Promise<MigrationInvite[]> {
   const rows = await getDb()
     .select()
