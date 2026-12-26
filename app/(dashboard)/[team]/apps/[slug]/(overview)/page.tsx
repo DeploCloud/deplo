@@ -91,6 +91,6 @@ export default async function AppOverview(
 
 async function ExtensionSlots({ app }: { app: { id: string; name: string } }) {
   const slots = await listAppSlots(app.id, await getLocale());
-  if (slots.length === 0) return null;
+  // Drawn even with none: a page open in a dialog outlives the row it came from.
   return <AppSlots app={{ id: app.id, name: app.name }} slots={slots} />;
 }

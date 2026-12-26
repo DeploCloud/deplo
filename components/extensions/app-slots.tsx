@@ -24,6 +24,7 @@ import { useRouter } from "@/lib/nav";
 import type { ActionResult } from "@/lib/result";
 import { callFunction, fetchToken, type Token } from "./call-client";
 import { onDemand } from "@/components/shared/on-demand";
+import { useLastShown } from "@/components/shared/use-last-shown";
 import { pageHref } from "./page-href";
 
 const SlotDialog = onDemand(() =>
@@ -37,6 +38,8 @@ const TONES: Record<BadgeTone, BadgeProps["variant"]> = {
   error: "destructive",
 };
 
+type Opened = { slot: AppSlot; page: ExtensionPageLink; token: Token };
+
 /** What the installed extensions draw on an app's page: Deplo draws it, from the manifest and the worker's last badge. */
 export function AppSlots({
   app,
@@ -45,31 +48,57 @@ export function AppSlots({
   app: { id: string; name: string };
   slots: AppSlot[];
 }) {
+  const router = useRouter();
+  // Kept here, not in its row: a failure in the open page takes the row away, never what was typed.
+  const [opened, setOpened] = React.useState<Opened | null>(null);
+  const last = useLastShown(opened?.slot ?? null);
+  const slot = last ?? slots.find((s) => s.frame);
   return (
-    <Card className="divide-y divide-border">
-      <LivePulse kind="extension" />
-      {slots.map((s) => (
-        <SlotRow key={s.installationId} app={app} slot={s} />
-      ))}
-    </Card>
+    <>
+      {slots.length > 0 && (
+        <Card className="divide-y divide-border">
+          <LivePulse kind="extension" />
+          {slots.map((s) => (
+            <SlotRow
+              key={s.installationId}
+              app={app}
+              slot={s}
+              onOpen={setOpened}
+            />
+          ))}
+        </Card>
+      )}
+      {slot?.frame && (
+        <SlotDialog
+          slot={slot}
+          frame={slot.frame}
+          appId={app.id}
+          open={opened !== null}
+          opened={opened}
+          onOpen={(page) => setOpened((o) => o && { ...o, page })}
+          onClose={() => {
+            setOpened(null);
+            router.refresh();
+          }}
+        />
+      )}
+    </>
   );
 }
 
 function SlotRow({
   app,
   slot,
+  onOpen,
 }: {
   app: { id: string; name: string };
   slot: AppSlot;
+  onOpen: (opened: Opened) => void;
 }) {
   const t = useTranslations("app.extensions");
   const router = useRouter();
   const [running, setRunning] = React.useState<string | null>(null);
   const [confirming, setConfirming] = React.useState<SlotAction | null>(null);
-  const [opened, setOpened] = React.useState<{
-    page: ExtensionPageLink;
-    token: Token;
-  } | null>(null);
 
   async function run(fn: string): Promise<ActionResult> {
     try {
@@ -99,7 +128,7 @@ function SlotRow({
 
   async function open(page: ExtensionPageLink) {
     const token = await fetchToken(slot.installationId);
-    if (token) setOpened({ page, token });
+    if (token) onOpen({ slot, page, token });
     else toast.error(t("failed", { name: slot.name }));
   }
 
@@ -179,20 +208,6 @@ function SlotRow({
           })}
           confirmLabel={confirming.label}
           onConfirm={() => run(confirming.fn)}
-        />
-      )}
-      {slot.frame && (
-        <SlotDialog
-          slot={slot}
-          frame={slot.frame}
-          appId={app.id}
-          open={opened !== null}
-          opened={opened}
-          onOpen={(page) => setOpened((o) => o && { ...o, page })}
-          onClose={() => {
-            setOpened(null);
-            router.refresh();
-          }}
         />
       )}
     </div>
