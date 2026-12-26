@@ -15,10 +15,12 @@ import {
   resumeServerConnection,
   subscribeServerConnection,
 } from "@/lib/server-connection";
+import { checkSignedIn } from "@/lib/auth/signed-out";
 import { Spinner } from "@/components/ui/spinner";
 import { FloatingPill } from "@/components/shared/floating-bar";
 
 const HEARTBEAT_INTERVAL_MS = 10_000;
+const SIGNED_IN_INTERVAL_MS = 30_000;
 
 export function ServerConnectionGuard() {
   const state = React.useSyncExternalStore(
@@ -32,6 +34,11 @@ export function ServerConnectionGuard() {
   usePoll(() => checkServerConnection(), HEARTBEAT_INTERVAL_MS, {
     enabled: !disconnected,
     immediate: false,
+  });
+  usePoll(() => checkSignedIn(), SIGNED_IN_INTERVAL_MS, {
+    enabled: !disconnected,
+    immediate: false,
+    focus: true,
   });
   React.useEffect(() => {
     if (disconnected) return;

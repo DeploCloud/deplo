@@ -137,6 +137,15 @@ export function safeNext(raw: string | null | undefined): string {
   return known ? pathname + at.search + at.hash : "/";
 }
 
+const PUBLIC_PATHS = ["/login", "/setup", "/register", "/activate", "/moving"];
+
+/** A page that opens with no sign-in. */
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some(
+    (p) => pathname === p || pathname.startsWith(p + "/"),
+  );
+}
+
 /** The sign-in page, keeping the page to come back to. */
 export function loginPath(here: string | null | undefined): string {
   const next = safeNext(here);

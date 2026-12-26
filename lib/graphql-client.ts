@@ -21,7 +21,8 @@ import {
   ServerUnreachableError,
 } from "./server-connection";
 import { noteServerTime } from "./http/server-clock";
-import { TEAM_HEADER, teamSlugFromPath } from "./team-path";
+import { checkSignedIn } from "./auth/signed-out";
+import { TEAM_HEADER, isPublicPath, teamSlugFromPath } from "./team-path";
 import { assertVariablesDeclared } from "./graphql-vars";
 
 function teamHeader(teamId?: string): Record<string, string> {
@@ -60,6 +61,18 @@ async function readJsonBody<T>(res: Response): Promise<T> {
   } catch {
     throw unreachable();
   }
+}
+
+function refusal(errors: GraphQLRequestError["errors"]): GraphQLRequestError {
+  const [{ message, extensions }] = errors;
+  if (
+    extensions?.code !== "UNAUTHENTICATED" ||
+    typeof location === "undefined" ||
+    isPublicPath(location.pathname)
+  )
+    return new GraphQLRequestError(message, errors);
+  void checkSignedIn();
+  return new GraphQLRequestError(clientText("signedOut"), errors);
 }
 
 /** When GitHub lets this through again, if its limit is why the request failed. */
@@ -134,11 +147,11 @@ export async function gql<TData = unknown>(
   noteServerTime(res);
   const json = await readJsonBody<{
     data?: TData;
-    errors?: { message: string }[];
+    errors?: GraphQLRequestError["errors"];
   }>(res);
 
   if (json.errors?.length) {
-    throw new GraphQLRequestError(json.errors[0].message, json.errors);
+    throw refusal(json.errors);
   }
   if (!res.ok) {
     throw new GraphQLRequestError(
@@ -216,14 +229,14 @@ export function gqlSubscribe<TData = unknown>(
         if (event === "complete") return;
         if (event !== "next" || dataLines.length === 0) continue;
 
-        let json: { data?: TData; errors?: { message: string }[] };
+        let json: { data?: TData; errors?: GraphQLRequestError["errors"] };
         try {
           json = JSON.parse(dataLines.join("\n")) as typeof json;
         } catch {
           continue;
         }
         if (json.errors?.length) {
-          throw new GraphQLRequestError(json.errors[0].message, json.errors);
+          throw refusal(json.errors);
         }
         if (json.data !== undefined) onData(json.data as TData);
       }

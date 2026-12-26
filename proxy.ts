@@ -6,12 +6,12 @@ import {
   ACTIVE_TEAM_TTL_SECONDS,
   PATH_HEADER,
   TEAM_HEADER,
+  isPublicPath,
   loginPath,
   teamSlugFromPath,
 } from "@/lib/team-path";
 
 const SESSION_COOKIES = ["deplo.session_token", "__Secure-deplo.session_token"];
-const PUBLIC_PATHS = ["/login", "/setup", "/register", "/activate", "/moving"];
 
 function requestIsHttps(request: NextRequest): boolean {
   const forwarded = request.headers
@@ -84,11 +84,8 @@ export function proxy(request: NextRequest) {
   const hasSession = SESSION_COOKIES.some(
     (name) => !!request.cookies.get(name)?.value,
   );
-  const isPublic = PUBLIC_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(p + "/"),
-  );
 
-  if (!hasSession && !isPublic) {
+  if (!hasSession && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = loginPath(here).slice("/login".length);

@@ -15,6 +15,7 @@
   "restoreDropped": "La connessione si è interrotta prima dell'esito del ripristino. Controlla lo stato dell'App prima di riprovare.",
   "restoreFailed": "Ripristino non riuscito",
   "serverUnreachable": "Il server non è raggiungibile - navigazione e azioni sono in pausa finché la connessione non torna.",
+  "signedOut": "La sessione è terminata. Accedi di nuovo.",
   "somethingWrong": "Qualcosa è andato storto",
   "subscriptionFailed": "Aggiornamenti in tempo reale non riusciti ({status})",
   "uploadFailed": "Caricamento non riuscito"

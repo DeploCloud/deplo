@@ -15,6 +15,7 @@
   "restoreDropped": "Die Verbindung brach ab, bevor die Wiederherstellung ihr Ergebnis gemeldet hat. Prüfe den Status der App, bevor du es erneut versuchst.",
   "restoreFailed": "Wiederherstellung fehlgeschlagen",
   "serverUnreachable": "Der Server ist nicht erreichbar - Navigation und Aktionen pausieren, bis die Verbindung zurück ist.",
+  "signedOut": "Du bist abgemeldet. Melde dich erneut an.",
   "somethingWrong": "Etwas ist schiefgelaufen",
   "subscriptionFailed": "Live-Updates fehlgeschlagen ({status})",
   "uploadFailed": "Upload fehlgeschlagen"

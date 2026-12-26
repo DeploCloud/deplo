@@ -2,6 +2,7 @@ import type { ErrorCode } from "@deplocloud/sdk/ui";
 import { toast } from "sonner";
 
 import type { CallAnswer } from "@/lib/data/extension-pages";
+import { checkSignedIn } from "@/lib/auth/signed-out";
 import { clientText } from "@/lib/i18n/client-text";
 import { reportServerUnreachable } from "@/lib/server-connection";
 import { TEAM_HEADER, teamSlugFromPath } from "@/lib/team-path";
@@ -21,6 +22,10 @@ export async function fetchToken(installationId: string): Promise<Token> {
   const answer = (await res?.json().catch(() => null)) as
     Token | { error?: string } | null | undefined;
   if (res?.ok && answer) return answer as Token;
+  if (res?.status === 401) {
+    void checkSignedIn();
+    throw { code: "FORBIDDEN", message: clientText("signedOut") };
+  }
   throw {
     code: (res && REFUSED[res.status]) ?? "UNAVAILABLE",
     message: (answer as { error?: string } | null | undefined)?.error,

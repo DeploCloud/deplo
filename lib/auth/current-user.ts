@@ -114,6 +114,16 @@ export async function whileSignedIn(
     (await signInIsLive(userId, sessionId, tokenId)) && (await check());
 }
 
+/** Whether this browser's sign-in still stands: throws when that cannot be read, and never prolongs it. */
+export async function sessionStands(): Promise<boolean> {
+  const { requireAuth } = await import("./better-auth");
+  const s = await requireAuth().api.getSession({
+    headers: await authHeaders(),
+    query: { disableRefresh: true },
+  });
+  return !!s && signInIsLive(s.user.id, s.session.id, null);
+}
+
 async function signInIsLive(
   userId: string,
   sessionId: string | null,
