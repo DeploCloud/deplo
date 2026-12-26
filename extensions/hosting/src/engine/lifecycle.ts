@@ -105,12 +105,10 @@ export const beingWorkedOn = () =>
     { retryAfter: 30 },
   );
 
+const staffStopped = (order_id: string) =>
+  `Staff suspended order ${order_id} in Deplo. Only staff can reactivate it, in Hosting > Services.`;
 const suspendedByStaff = (order_id: string) =>
-  refuse(
-    "suspended_by_staff",
-    "provider",
-    `Staff suspended order ${order_id} in Deplo. Only staff can reactivate it, in Hosting > Services.`,
-  );
+  refuse("suspended_by_staff", "provider", staffStopped(order_id));
 
 /** Whether staff stopped it in Deplo's own pages, and no row says it yet. */
 async function stoppedInDeplo(s: ServiceRow): Promise<boolean> {
@@ -141,7 +139,7 @@ const stoppedBy = (s: ServiceRow, { op, by }: Change) =>
 /** The action itself, which Deplo lets repeat, and what the row learns from it. */
 async function change(
   { service: s, data }: Run,
-  { op, payUrl }: Change,
+  { op, payUrl, at: asked }: Change,
 ): Promise<Partial<ServiceRow>> {
   const single = s.mode === "app";
   const now = await teamNow(s);
@@ -161,8 +159,16 @@ async function change(
     };
   }
   if (op === "reactivate") {
+    // Finished later than it was asked: a stop that came in between is not its to undo.
+    const since = (stop?: string | null) =>
+      !!stop && Date.parse(stop) > Date.parse(asked);
+    const own = single ? now.apps?.find((a) => a.id === s.app_id) : now;
+    if (since(own?.suspendedAt)) {
+      s.suspended_by = "staff";
+      throw new Refused("suspended_by_staff", staffStopped(s.order_id));
+    }
     if (single) {
-      if (!(await openTeam(now)))
+      if (since(now.suspendedAt) || !(await openTeam(now)))
         throw new Refused("suspended_by_staff", TEAM_STOPPED.message);
       await act("apps.reactivate", app);
       delete data.teamStop;

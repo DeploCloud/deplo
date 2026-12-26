@@ -351,6 +351,49 @@ test("a reactivation does not undo a team staff stopped whole", async () => {
   );
 });
 
+test("a reactivation finished a minute later does not undo what staff stopped in between", async () => {
+  const cases = [
+    [{}, "apps.reactivate", "apps.suspend"],
+    [{}, "apps.reactivate", "teams.suspend"],
+    [MANAGED, "teams.reactivate", "teams.suspend"],
+  ] as const;
+  for (const reached of [true, false])
+    for (const [sold, action, stop] of cases) {
+      const where = `${action}, ${stop}, ${reached}`;
+      const lab = await anActive(sold);
+      const s = await lab.service();
+      await done(lab, "suspend");
+      const answer = lab.host.answers[action] as (i: unknown) => unknown;
+      lab.host.answers[action] = (i: unknown) => {
+        if (reached) answer(i);
+        throw new DeploError("UNAVAILABLE", "The answer was lost.");
+      };
+      const r = await change(lab, "reactivate");
+      assert.equal(!r.ok && r.error.code, "server_unreachable", where);
+      lab.host.answers[action] = answer;
+      lab.tick(1000);
+      const team = lab.deplo.teams.get(s.team_id!)!;
+      const stopped = () =>
+        stop === "teams.suspend" ? team : lab.deplo.apps.get(s.app_id!)!;
+      if (stop === "apps.suspend" && !reached)
+        await lab.run(() => call("apps.reactivate", { appId: s.app_id! }));
+      if (stopped().suspendedAt)
+        await lab.run(() => call("teams.reactivate", { teamId: s.team_id! }));
+      await lab.run(() =>
+        stop === "teams.suspend"
+          ? call(stop, { teamId: s.team_id! })
+          : call(stop, { appId: s.app_id! }),
+      );
+      lab.tick();
+      await lab.host.schedule("reconcile");
+      assert.ok(stopped().suspendedAt, where);
+      const { state, job_json } = await lab.service();
+      assert.deepEqual([state, job_json], ["suspended", null], where);
+      const again = await change(lab, "reactivate");
+      assert.equal(!again.ok && again.error.code, "suspended_by_staff", where);
+    }
+});
+
 test("the only App of a customer: the billing does not start again a team staff stopped whole", async () => {
   const ways: Record<string, (lab: Lab, teamId: string) => Promise<unknown>> = {
     "after the billing's own stop": async (lab, teamId) => {
