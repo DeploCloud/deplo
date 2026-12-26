@@ -26,7 +26,7 @@ export const MOBILE_TABS: MobileTab[] = [
 ];
 
 const MORE_SECTIONS =
-  /^\/(logs|variables|templates|activity|monitoring|settings)(\/|$)/;
+  /^\/(logs|variables|app-store|extensions|activity|monitoring|settings)(\/|$)/;
 
 // An App or a Project drill-in lives under Overview; the sections only More opens light More.
 export function activeMobileTab(pathname: string): MobileTabId {
