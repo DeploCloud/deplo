@@ -53,11 +53,15 @@ export function TwoFactorCard({
   const [code, setCode] = React.useState("");
   const [codes, setCodes] = React.useState<string[] | null>(null);
 
+  function clearFields() {
+    setPassword("");
+    setCode("");
+  }
+
   async function disable() {
     const res = await gqlAction(DISABLE, { password, code });
     if (!res.ok) return res;
-    setPassword("");
-    setCode("");
+    clearFields();
     router.refresh();
     return res;
   }
@@ -68,8 +72,7 @@ export function TwoFactorCard({
       string[]
     >(REGENERATE, { password, code }, (d) => d.regenerateRecoveryCodes);
     if (!res.ok) return res;
-    setPassword("");
-    setCode("");
+    clearFields();
     setCodes(res.data ?? []);
     return res;
   }
@@ -148,6 +151,7 @@ export function TwoFactorCard({
         {enabled && (
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">
             <ConfirmAction
+              onOpenChange={clearFields}
               trigger={<Button variant="outline">{t("newCodes")}</Button>}
               title={t("newCodesTitle")}
               description={t("newCodesBody")}
@@ -157,6 +161,7 @@ export function TwoFactorCard({
               extra={stepUpFields}
             />
             <ConfirmAction
+              onOpenChange={clearFields}
               trigger={
                 <Button variant="outline" disabled={!!requiredBy}>
                   {t("turnOff")}

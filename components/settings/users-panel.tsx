@@ -97,7 +97,9 @@ export function UsersPanel({
     restore,
   } = useOptimisticRemove(links, (l) => l.id);
   const pendingLinks = liveLinks.filter((l) => l.status === "pending");
-  const focusUserId = useSearchParams().get("user");
+  const linkedUserId = useSearchParams().get("user");
+  const [linkSeen, setLinkSeen] = React.useState(false);
+  const focusUserId = linkSeen ? null : linkedUserId;
 
   const shown = filterUsers(users, {
     query,
@@ -147,6 +149,7 @@ export function UsersPanel({
               user={u}
               isSelf={u.userId === currentUserId}
               defaultOpen={u.userId === focusUserId}
+              onClosed={() => setLinkSeen(true)}
             />
           ))}
         </div>
@@ -202,6 +205,7 @@ export function UsersPanel({
                   user={u}
                   isSelf={u.userId === currentUserId}
                   defaultOpen={u.userId === focusUserId}
+                  onClosed={() => setLinkSeen(true)}
                   view="list"
                 />
               ))}
@@ -436,11 +440,13 @@ function UserRow({
   user,
   isSelf,
   defaultOpen = false,
+  onClosed,
   view = "grid",
 }: {
   user: GlobalUserDTO;
   isSelf: boolean;
   defaultOpen?: boolean;
+  onClosed: () => void;
   view?: ListView;
 }) {
   const t = useTranslations("members");
@@ -713,7 +719,10 @@ function UserRow({
           }}
           isSelf={isSelf}
           open={open}
-          onOpenChange={setOpen}
+          onOpenChange={(o) => {
+            setOpen(o);
+            if (!o) onClosed();
+          }}
         />
       )}
       {confirmSuspend && (
