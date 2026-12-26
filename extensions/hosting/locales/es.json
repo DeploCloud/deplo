@@ -101,7 +101,7 @@
   "ui.error.subnet_not_found": "Este servidor ya no tiene esa subred.",
   "ui.error.subnet_in_use": "Alguien usa todavía una dirección de esta subred. Recupérala primero.",
   "ui.error.subnet_invalid": "Escríbela como 203.0.113.0/29.",
-  "ui.error.subnet_refused": "Se solapa con otra subred, en este servidor o en otro, o es demasiado grande.",
+  "ui.error.subnet_refused": "Se solapa con otra subred, en este servidor o en otro, o sus direcciones no se pueden dar a los clientes.",
   "ui.error.product_not_found": "Este producto no existe o no está en venta.",
   "ui.error.addon_not_available": "El producto no vende este extra.",
   "ui.error.invalid_value": "Falta un valor o es incorrecto. Revísalo.",

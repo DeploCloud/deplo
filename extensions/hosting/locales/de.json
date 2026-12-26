@@ -101,7 +101,7 @@
   "ui.error.subnet_not_found": "Dieser Server hat das Subnetz nicht mehr.",
   "ui.error.subnet_in_use": "Jemand nutzt noch eine Adresse dieses Subnetzes. Nimm sie zuerst zurück.",
   "ui.error.subnet_invalid": "Schreibe es wie 203.0.113.0/29.",
-  "ui.error.subnet_refused": "Es überschneidet sich mit einem anderen Subnetz, auf diesem oder einem anderen Server, oder es ist zu groß.",
+  "ui.error.subnet_refused": "Es überschneidet sich mit einem anderen Subnetz, auf diesem oder einem anderen Server, oder seine Adressen können nicht an Kunden vergeben werden.",
   "ui.error.product_not_found": "Dieses Produkt gibt es nicht oder es ist nicht im Verkauf.",
   "ui.error.addon_not_available": "Das Produkt verkauft dieses Extra nicht.",
   "ui.error.invalid_value": "Ein Wert fehlt oder ist falsch. Prüfe ihn.",
