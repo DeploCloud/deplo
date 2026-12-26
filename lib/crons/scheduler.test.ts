@@ -596,3 +596,22 @@ test("a command that prints NUL bytes still settles", async () => {
   assert.equal(run.status, "succeeded");
   assert.equal(run.stdout, "ab");
 });
+
+test("a run stopped while its command was being launched does not leave it running", async () => {
+  const { cancelRun } = await import("./runner/fire");
+  const { loadInFlightRun } = await import("./runner/targets");
+  await seedCronJob(db, { id: "cron_1" });
+  const plain = agent.connection();
+  __setCronConnector(async () => {
+    const conn = Object.create(plain) as typeof plain;
+    conn.startJob = async (req) => {
+      const run = await oneRun("cron_1");
+      await cancelRun((await loadInFlightRun(run.id))!, "Ada");
+      return plain.startJob(req);
+    };
+    return conn;
+  });
+  await fireDueJobs([MINUTE]);
+  assert.equal((await oneRun("cron_1")).status, "failed");
+  assert.deepEqual(agent.killed, ["agentjob_1"]);
+});

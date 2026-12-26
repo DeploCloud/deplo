@@ -91,7 +91,7 @@ export async function startAttempt(
       user: r.job.user ?? "",
       env,
     });
-    await getDb()
+    const linked = await getDb()
       .update(cronRunsTable)
       .set({
         agentJobId,
@@ -104,7 +104,13 @@ export async function startAttempt(
           eq(cronRunsTable.id, r.run.id),
           eq(cronRunsTable.status, "running"),
         ),
-      );
+      )
+      .returning({ id: cronRunsTable.id });
+    // Stopped or deleted during the launch, when it had no job to kill yet.
+    if (linked.length === 0) {
+      await conn.killJob(agentJobId).catch(() => {});
+      return;
+    }
 
     const started: InFlightRun = {
       ...r,
