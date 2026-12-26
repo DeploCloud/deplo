@@ -17,6 +17,7 @@ import {
   DeleteRunDialog,
   RestoreRunDialog,
 } from "./run-dialogs";
+import { ReaderTime } from "@/components/shared/reader-time";
 import { useFormats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
 import { Pulse } from "@/components/motion/pulse";
@@ -132,11 +133,9 @@ export function RunRow({
             />
           )}
         </div>
-        <p
-          className="mt-1 text-xs text-muted-foreground"
-          suppressHydrationWarning
-        >
-          {f.dateTime(run.startedAt)} · {destinationName}
+        <p className="mt-1 text-xs text-muted-foreground">
+          <ReaderTime>{f.dateTime(run.startedAt)}</ReaderTime> ·{" "}
+          {destinationName}
           {ok && held && <span> · {t("run.held", held)}</span>}
           {ok && !run.sha256 && (
             <SimpleTooltip content={t("run.notChecksummedTip")}>

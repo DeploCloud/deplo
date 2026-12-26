@@ -17,6 +17,7 @@ import { ScrollFade } from "@/components/ui/scroll-fade";
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { Bone } from "@/components/ui/skeleton";
 import type { ServerMetrics } from "@/lib/data/monitoring";
+import { ReaderTime } from "@/components/shared/reader-time";
 import { cn } from "@/lib/utils";
 import type { ReadingWords } from "./container-readings";
 import { fmtClock } from "./dashboard-parts";
@@ -376,7 +377,7 @@ export function MetricDetail({
                 </dd>
                 {s.sub && (
                   <dd className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                    {s.sub}
+                    <ReaderTime>{s.sub}</ReaderTime>
                   </dd>
                 )}
               </div>

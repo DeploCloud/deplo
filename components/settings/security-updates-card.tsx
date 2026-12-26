@@ -3,6 +3,7 @@
 import { ShieldAlert } from "lucide-react";
 import { useTranslations, type createTranslator } from "next-intl";
 
+import { ReaderTime } from "@/components/shared/reader-time";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import type { Messages } from "@/lib/i18n/catalog";
@@ -36,7 +37,7 @@ export function SecurityUpdatesCard({
       title={t("title")}
       info={t("info")}
       docs="security.updatesPrivacy"
-      description={statusLine(t, status, f)}
+      description={<ReaderTime>{statusLine(t, status, f)}</ReaderTime>}
     />
   );
 }
