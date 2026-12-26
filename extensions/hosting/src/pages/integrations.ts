@@ -355,7 +355,12 @@ export async function render(ctx: Ctx) {
   /** The first half: which billing it is, and where. */
   function create() {
     turn++;
-    const form = fields(null, () => step("type"));
+    const form = fields(null, () => {
+      // Who picks with the arrows stays on the choices.
+      const held = document.activeElement as HTMLElement | null;
+      step("type");
+      held?.focus();
+    });
     const make = button(
       t("ui.integrations.create"),
       async () => {
@@ -413,6 +418,7 @@ export async function render(ctx: Ctx) {
       "ghost",
     );
     const values = connection(i, fresh);
+    let watching = false;
     function step(at: StepName) {
       const n = steps.indexOf(at);
       show(
@@ -442,7 +448,9 @@ export async function render(ctx: Ctx) {
           ],
         }),
       );
-      if (at === "try") setTimeout(watch, POLL_MS);
+      if (at !== "try" || watching) return;
+      watching = true;
+      setTimeout(watch, POLL_MS);
     }
     const seen = (now?: IntegrationView) => {
       if (mine !== turn || !now?.last_seen_at) return false;
@@ -763,39 +771,37 @@ export async function render(ctx: Ctx) {
     fresh: Fresh,
     after: (saved: IntegrationView) => unknown,
   ) {
-    const form = fields(i);
-    let kept = JSON.stringify(form.input());
-    const card = h(
-      "section",
-      { className: "stack wide narrow" },
-      form.kind,
-      form.where,
-    );
-    async function save() {
-      const mine = turn;
-      const saved = await form.save();
-      if (!saved || mine !== turn) return false;
-      toast(t("ui.common.saved"));
-      // What it is called on its own pages changes with the kind of billing.
-      if (saved.type !== i.type) {
-        await detail(i.id, fresh);
+    const pane = h("div", { className: "stack wide" });
+    function draw() {
+      const form = fields(i);
+      let kept = JSON.stringify(form.input());
+      const card = h(
+        "section",
+        { className: "stack wide narrow" },
+        form.kind,
+        form.where,
+      );
+      async function save() {
+        const mine = turn;
+        const saved = await form.save();
+        if (!saved || mine !== turn) return false;
+        toast(t("ui.common.saved"));
+        // What it is called on its own pages changes with the kind of billing.
+        if (saved.type !== i.type) {
+          await detail(i.id, fresh);
+          return true;
+        }
+        kept = JSON.stringify(form.input());
+        const title = root.querySelector("h2");
+        if (title) title.textContent = saved.name;
+        after(saved);
         return true;
       }
-      kept = JSON.stringify(form.input());
-      const title = root.querySelector("h2");
-      if (title) title.textContent = saved.name;
-      after(saved);
-      return true;
+      const isChanged = () => JSON.stringify(form.input()) !== kept;
+      // The pane stays the same one: it is what its tab shows and hides.
+      pane.replaceChildren(card, saveBar(ctx, card, save, draw, isChanged));
     }
-    const pane = h("div", { className: "stack wide" }, card);
-    const bar = saveBar(
-      ctx,
-      card,
-      save,
-      () => pane.replaceWith(edit(i, fresh, after)),
-      () => JSON.stringify(form.input()) !== kept,
-    );
-    pane.append(bar);
+    draw();
     return pane;
   }
 

@@ -607,6 +607,28 @@ test("red is only for the yes that turns a billing system off", async (t) => {
   assert.equal(page.button("Turn off").className, "danger");
 });
 
+test("the settings thrown away stay in their own tab", async (t) => {
+  const host = hosting();
+  const { id } = await value(save(host));
+  await value(act(host, "new_key", id));
+  const page = await openPage(t, host, "integrations");
+  await page.press("Open");
+  await page.press("Settings");
+  const name = page.control("name").value;
+  for (const written of ["Another", "One more"]) {
+    await page.set("name", written);
+    await page.press("Discard");
+    assert.equal(page.control("name").value, name);
+  }
+  await page.press("Requests");
+  const seen = (e: (typeof page.body)["children"][number] | null): boolean =>
+    !e || (!e.hidden && seen(e.parent));
+  assert.equal(
+    page.body.all('[data-field="name"]').some((f) => seen(f)),
+    false,
+  );
+});
+
 test("a new key of an integration that is on asks nothing of its address", async () => {
   const host = hosting();
   await value(save(host));
