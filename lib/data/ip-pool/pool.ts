@@ -27,13 +27,14 @@ import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
 import {
+  HOST_ADDRESSES_CAPABILITY,
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
 import { recordActivity } from "../activity";
 import { teamSmtpOpen } from "../hosting/smtp";
 import { getServerById } from "../servers/roster";
-import { serverAddresses } from "../servers/addresses";
+import { serverAddresses, usualAddresses } from "../servers/addresses";
 import { heldOn, POOL_KINDS, type PoolKind } from "./binding";
 
 export interface PoolAddressDTO {
@@ -218,7 +219,13 @@ export async function bindOn(
 ): Promise<void> {
   const conn = await connectAgent(serverId);
   try {
-    const { capabilities } = await conn.hello();
+    const { capabilities, publicAddresses } = await conn.hello();
+    // Asked again: with the server off, the pool took any address as dedicated.
+    if (
+      capabilities.includes(HOST_ADDRESSES_CAPABILITY) &&
+      usualAddresses(publicAddresses ?? []).includes(address)
+    )
+      throw userError("servers.ipPool.usual", { address, server: serverName });
     if (!capabilities.includes(IP_BIND_CAPABILITY))
       throw userError("servers.ipPool.agentTooOld");
     if (!capabilities.includes(NETWORK_EGRESS_CAPABILITY))

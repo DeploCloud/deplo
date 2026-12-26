@@ -20,6 +20,7 @@ import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
+  HOST_ADDRESSES_CAPABILITY,
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
@@ -74,6 +75,8 @@ const V6 = "2001:db8::20";
 const TEAM_NET = `deplo-team-${TEAM_A}`;
 const PROFILE = Symbol.for("deplo.instance-profile");
 
+const ADDRESSES = async () => ["203.0.113.10", "2001:db8::10"];
+
 let db: TestDb;
 let pg: PGlite;
 let calls: { rpc: string; arg: unknown }[] = [];
@@ -97,7 +100,10 @@ before(async () => {
         return run(arg);
       };
     return {
-      hello: async () => ({ capabilities: caps }),
+      hello: async () => ({
+        capabilities: caps,
+        publicAddresses: await ADDRESSES(),
+      }),
       readStack: async () => ({ exists: false, yaml: "" }),
       bindAddress: log("bindAddress", async (req: { address: string }) => {
         await onBind?.();
@@ -108,7 +114,7 @@ before(async () => {
       close() {},
     } as unknown as AgentConnection;
   });
-  __setAgentAddressesForTest(async () => ["203.0.113.10", "2001:db8::10"]);
+  __setAgentAddressesForTest(ADDRESSES);
 });
 after(async () => {
   __resetDnsResolve4ForTest();
@@ -256,6 +262,25 @@ describe("the IP pool (DEP-282)", () => {
       ),
       refusal("servers.ipPool.notDedicated"),
     );
+  });
+
+  test("an address marked dedicated while its server was off is still nobody's own once it answers", async () => {
+    const usual = "203.0.113.10";
+    __setAgentAddressesForTest(async () => null);
+    try {
+      await staff(() => setPoolAddress(SERVER_1, usual, "dedicated"));
+    } finally {
+      __setAgentAddressesForTest(ADDRESSES);
+    }
+    caps = [...caps, HOST_ADDRESSES_CAPABILITY];
+    await assert.rejects(
+      staff(() =>
+        assignAddress({ serverId: SERVER_1, address: usual, teamId: TEAM_A }),
+      ),
+      refusal("servers.ipPool.usual"),
+    );
+    assert.deepEqual(calls, [], "nothing was bound");
+    assert.equal(await db.$count(ipAssignments), 0);
   });
 
   test("assign refuses a server without ip.bind", async () => {

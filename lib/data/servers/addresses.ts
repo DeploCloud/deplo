@@ -134,6 +134,14 @@ export async function serverAddressChoices(server: AddressedServer): Promise<{
   };
 }
 
+/** The addresses a server goes out from: the first of each kind its agent reports. */
+export const usualAddresses = (reported: string[]): string[] =>
+  (["ipv4", "ipv6"] as const).flatMap(
+    (kind) =>
+      reported.map((a) => parseHostAddress(a)).find((p) => p?.kind === kind)
+        ?.host ?? [],
+  );
+
 // Read live, never stored: the address it was added at, its name's A/AAAA records, and its agent's own list.
 export async function serverAddresses(
   server: AddressedServer | null | undefined,
@@ -188,11 +196,10 @@ export async function serverAddresses(
   }
   // A loopback address can only mean the machine Deplo itself runs on.
   if (loopback || isDeploHostServer(server)) addInstance();
-  const usual = (["ipv4", "ipv6"] as const).flatMap(
-    (kind) =>
-      (reported ?? [])
-        .map((a) => parseHostAddress(a))
-        .find((p) => p?.kind === kind)?.host ?? [],
-  );
-  return { v4: [...v4], v6: [...v6], v6Known, usual };
+  return {
+    v4: [...v4],
+    v6: [...v6],
+    v6Known,
+    usual: usualAddresses(reported ?? []),
+  };
 }
