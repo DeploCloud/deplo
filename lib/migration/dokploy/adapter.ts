@@ -96,13 +96,17 @@ async function serviceRuntime(
     svc.kind === "compose" ? ["standalone", "swarm"] : ["swarm", "standalone"];
 
   let containers: { containerId: string }[] = [];
+  let runningUnknown = false;
   for (const type of order) {
     containers = await listAppContainers(
       c,
       svc.appName,
       type,
       svc.serverId,
-    ).catch(() => []);
+    ).catch(() => {
+      runningUnknown = true;
+      return [];
+    });
     if (containers.length > 0) break;
   }
   if (containers.length === 0)
@@ -110,6 +114,7 @@ async function serviceRuntime(
       volumes: svc.declaredVolumes,
       hostMounts: svc.declaredBindMounts,
       running: false,
+      runningUnknown,
       undetermined:
         svc.declaredVolumes.length + svc.declaredBindMounts.length === 0,
       notes:
@@ -133,6 +138,7 @@ async function serviceRuntime(
       () => null,
     );
     if (!info) {
+      runningUnknown = true;
       notes.push(`Dokploy would not inspect container ${ct.containerId}.`);
       return;
     }
@@ -148,7 +154,7 @@ async function serviceRuntime(
         hostMounts.push(m);
       }
   });
-  return { volumes, hostMounts, running, notes };
+  return { volumes, hostMounts, running, runningUnknown, notes };
 }
 
 async function volumeBackupsOf(

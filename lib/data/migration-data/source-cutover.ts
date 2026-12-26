@@ -67,6 +67,36 @@ export async function recordSourceStopped(
     );
 }
 
+export async function forgetSourceStopped(
+  runId: string,
+  serviceId: string,
+): Promise<void> {
+  await getDb()
+    .update(targetsTable)
+    .set({ stoppedAt: null, stoppedKind: null })
+    .where(
+      and(eq(targetsTable.runId, runId), eq(targetsTable.serviceId, serviceId)),
+    );
+}
+
+export async function sourceStoppedByRun(
+  runId: string,
+  serviceId: string,
+): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: targetsTable.id })
+    .from(targetsTable)
+    .where(
+      and(
+        eq(targetsTable.runId, runId),
+        eq(targetsTable.serviceId, serviceId),
+        isNotNull(targetsTable.stoppedAt),
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
 export async function assertMigrationMachinesReady(
   c: SourceCredential,
   serviceIds: Iterable<string>,
@@ -140,15 +170,7 @@ export async function restartSourcesStoppedByRun(
   for (const t of stopped) {
     try {
       await sourceClient(c).startService(t.kind ?? "application", t.serviceId);
-      await getDb()
-        .update(targetsTable)
-        .set({ stoppedAt: null, stoppedKind: null })
-        .where(
-          and(
-            eq(targetsTable.runId, runId),
-            eq(targetsTable.serviceId, t.serviceId),
-          ),
-        );
+      await forgetSourceStopped(runId, t.serviceId);
       restarted++;
     } catch (e) {
       left.push(

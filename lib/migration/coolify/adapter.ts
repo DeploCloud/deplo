@@ -479,7 +479,13 @@ async function serviceRuntime(
       `${svc.appName} is already stopped on {panel}, which is exactly the state its data has to be read in.`,
     );
 
-  return { volumes, hostMounts, running, notes };
+  return {
+    volumes,
+    hostMounts,
+    running,
+    runningUnknown: !running && !status.startsWith("exited"),
+    notes,
+  };
 }
 
 async function stopService(

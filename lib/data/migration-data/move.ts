@@ -7,7 +7,6 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { migrationRunTargets as targetsTable } from "../../db/schema/control-plane/migration";
 import { nowIso } from "../../ids";
 import { getCurrentUser } from "../../auth/current-user";
 import {
@@ -32,7 +31,11 @@ import {
 import { requireAppCapability } from "../node-access";
 import { isCopyAborted, stopStackOn, type OnBytes } from "../volume-migration";
 import { recordActivity } from "../activity";
-import { clearDataCopyError, markDataCopyFailed } from "../data-copy";
+import {
+  clearDataCopyError,
+  dataAlreadyCopiedInto,
+  markDataCopyFailed,
+} from "../data-copy";
 import { runAsMigration } from "../migration-guard";
 import {
   assertImportGate,
@@ -58,7 +61,11 @@ import { startAndVerifyDatabase, waitForProvision } from "./database-verify";
 import { hostPathOwners } from "./host-path-clashes";
 import { landedFor, runTargets, type Landed } from "./landed-targets";
 import { restoreDumpInto } from "./live-copy";
-import { recordSourceStopped } from "./source-cutover";
+import {
+  forgetSourceStopped,
+  recordSourceStopped,
+  sourceStoppedByRun,
+} from "./source-cutover";
 import { sourceDataHost } from "./source-data-host";
 import { sourceServices, type SourceService } from "./source-services";
 import { userError } from "../../i18n/user-error";
@@ -244,6 +251,27 @@ async function runMoveMigrationServiceData(
     saidHere,
   });
 
+  // A pass cut short left it stopped: it reads as stopped now, and is still owed a start if nothing comes across.
+  const stoppedBefore = await sourceStoppedByRun(input.runId, input.sourceId);
+  let stoppedThere =
+    stoppedBefore &&
+    !(await dataAlreadyCopiedInto(input.runId, landed.targetId));
+  const owedStart = state.running || stoppedThere;
+  const ranBefore = state.running || stoppedBefore;
+  const startAgainThere = async (): Promise<string> => {
+    try {
+      await sourceClient(c).startService(input.sourceKind, input.sourceId);
+      await forgetSourceStopped(input.runId, input.sourceId);
+      stoppedThere = false;
+      return `${svc.name} was started again on {panel}, since none of its data came across.`;
+    } catch (e) {
+      return `${svc.name} is still stopped on {panel} (${e instanceof Error ? e.message : "it would not start"}). Start it there yourself until the copy succeeds.`;
+    }
+  };
+  // Past a stop the source is down: every way out has to start it again.
+  const startIfStopped = async () =>
+    stoppedThere && owedStart ? ` ${await startAgainThere()}` : "";
+
   const binds = pairHostMounts(state.hostMounts, landed.hostMounts);
   const bindOwners = binds.length
     ? await hostPathOwners(landed.targetServerId, landed.targetId, teamId)
@@ -287,7 +315,7 @@ async function runMoveMigrationServiceData(
   // Asked BEFORE the stopService below, which cannot be taken back.
   if (!(await host.reachable())) {
     return refuse({
-      message: host.unreachable,
+      message: `${host.unreachable}${await startIfStopped()}`,
       reason: `Deplo could not reach the machine ${svc.name}'s data is on, so it was never copied`,
       note: host.unreachable,
       sourceGone: true,
@@ -312,7 +340,7 @@ async function runMoveMigrationServiceData(
     const settled = await waitForProvision(landed.targetId, teamId);
     if (!settled)
       return refuse({
-        message: `${landed.targetName} is still being created, so its data was not copied. Run the copy again once it is up.`,
+        message: `${landed.targetName} is still being created, so its data was not copied.${await startIfStopped()} Run the copy again once it is up.`,
         reason: `${landed.targetName} was still being created when the migration reached it, so its data was never copied`,
       });
   }
@@ -355,33 +383,22 @@ async function runMoveMigrationServiceData(
       path,
       svc,
       landed,
-      state,
+      ranBefore,
       notes,
       tally,
       live,
     });
   }
 
-  let stoppedThere = false;
-  const startAgainThere = async (): Promise<string> => {
-    try {
-      await sourceClient(c).startService(input.sourceKind, input.sourceId);
-      await getDb()
-        .update(targetsTable)
-        .set({ stoppedAt: null, stoppedKind: null })
-        .where(
-          and(
-            eq(targetsTable.runId, input.runId),
-            eq(targetsTable.serviceId, input.sourceId),
-          ),
-        );
-      return `${svc.name} was started again on {panel}, since none of its data came across.`;
-    } catch (e) {
-      return `${svc.name} is still stopped on {panel} (${e instanceof Error ? e.message : "it would not start"}). Start it there yourself until the copy succeeds.`;
-    }
-  };
   try {
     if (!live) {
+      // Recorded first: a stop can take minutes, and a Deplo that dies in it has to know what it owes.
+      if (state.running || state.runningUnknown)
+        await recordSourceStopped(
+          input.runId,
+          input.sourceId,
+          input.sourceKind,
+        );
       await sourceClient(c).stopService(input.sourceKind, input.sourceId);
       stoppedThere = true;
     }
@@ -389,14 +406,9 @@ async function runMoveMigrationServiceData(
     const why = e instanceof Error ? e.message : `${panel} refused`;
     if (state.running) {
       let undone = "";
-      if (e instanceof StopAcceptedError) {
-        await recordSourceStopped(
-          input.runId,
-          input.sourceId,
-          input.sourceKind,
-        );
+      if (e instanceof StopAcceptedError)
         undone = ` ${await startAgainThere()}`;
-      }
+      else await forgetSourceStopped(input.runId, input.sourceId);
       return refuse({
         message: `${svc.name} is still running on {panel} and would not stop (${why}), so its data was not copied - copying a volume being written to would arrive corrupted.${undone} Run the copy again.`,
         reason: `${svc.name} would not stop on ${panel}, so its data was never copied`,
@@ -406,21 +418,16 @@ async function runMoveMigrationServiceData(
       `{panel} would not stop ${svc.name} (${why}), but nothing of it is running there, so its data was read as it is.`,
     );
   }
-  // Past this point the source is down: every way out has to start it again.
   const giveUp = async (what: string, e: unknown): Promise<DataMoveResult> => {
     const why = errorMessage(e, "it failed");
-    const undone =
-      stoppedThere && state.running ? ` ${await startAgainThere()}` : "";
     return refuse({
-      message: `${what} (${why}), so ${svc.name}'s data was not copied.${undone} Run the copy again.`,
+      message: `${what} (${why}), so ${svc.name}'s data was not copied.${await startIfStopped()} Run the copy again.`,
       reason: `${what}, so ${svc.name}'s data was never copied`,
     });
   };
 
   let connection: Awaited<ReturnType<typeof host.connect>>;
   try {
-    if (stoppedThere)
-      await recordSourceStopped(input.runId, input.sourceId, input.sourceKind);
     // Untarring into a volume a container is still writing to is the same mistake in the other direction.
     if (!(await neverDeployedHere(landed, teamId))) {
       try {
@@ -451,7 +458,7 @@ async function runMoveMigrationServiceData(
     path,
     svc,
     landed,
-    running: state.running,
+    running: ranBefore,
     live,
     sourceServerId: host.serverId ?? "",
     source,
@@ -478,7 +485,7 @@ async function runMoveMigrationServiceData(
 
   if (
     stoppedThere &&
-    state.running &&
+    owedStart &&
     tally.moved === 0 &&
     tally.failed + tally.notCopied > 0
   )
@@ -491,7 +498,7 @@ async function runMoveMigrationServiceData(
     path,
     svc,
     landed,
-    state,
+    ranBefore,
     notes,
     tally,
     live,
@@ -505,13 +512,12 @@ async function settle(o: {
   path: string;
   svc: SourceService;
   landed: Landed;
-  state: { running: boolean };
+  ranBefore: boolean;
   notes: Note[];
   tally: CopyTally;
   live: boolean;
 }): Promise<DataMoveResult> {
-  const { input, teamId, panel, path, svc, landed, state, notes, tally, live } =
-    o;
+  const { input, teamId, panel, path, svc, landed, notes, tally, live } = o;
   const saidHere = (text: string) => withPanel(text, panel);
   if (
     landed.targetKind === "database" &&
@@ -556,7 +562,7 @@ async function settle(o: {
     );
   if (tally.empty > 0 && tally.moved === 0)
     notes.push(
-      tally.missing === tally.empty && !state.running
+      tally.missing === tally.empty && !o.ranBefore
         ? `Nothing was copied for ${landed.targetName}: it was never started on {panel}, so it has no data there yet. Press Deploy and it starts fresh.`
         : tally.missing === tally.empty
           ? `Nothing was copied for ${landed.targetName}: none of the volumes {panel} names are on the machine it says ${svc.name} runs on.`
