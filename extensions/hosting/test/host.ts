@@ -49,6 +49,9 @@ export class HostingHost extends FakeHost {
     this.lost.push(action);
   }
 
+  /** Asked at every call: true loses its answer, with the work done. */
+  loses: (action: string) => boolean = () => false;
+
   /** The next run ends at its nth call: that call does its work, and nothing after it happens. */
   dieAfter(n: number): void {
     this.stopAfter = n;
@@ -121,8 +124,8 @@ export class HostingHost extends FakeHost {
           }
           if (over) return never();
           const lost = this.lost.indexOf(action);
-          if (lost < 0) return settled();
-          this.lost.splice(lost, 1);
+          if (lost >= 0) this.lost.splice(lost, 1);
+          else if (!this.loses(action)) return settled();
           throw new DeploError(
             "UNAVAILABLE",
             `The answer of ${action} was lost.`,
