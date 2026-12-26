@@ -221,10 +221,29 @@ function foreignNetworkKeys(networks: Record<string, unknown>): string[] {
         typeof n.driver_opts === "object" &&
         Object.keys(n.driver_opts as object).length > 0) ||
       (typeof n.driver === "string" &&
-        /^(macvlan|ipvlan|host)$/i.test(n.driver.trim()));
+        (/^(macvlan|ipvlan|host)$/i.test(n.driver.trim()) ||
+          interpolates(n.driver))) ||
+      takesPublicRange(n.ipam);
     if (pinned) out.push(key);
   }
   return out;
+}
+
+// The server routes a network's subnet to its bridge, so a public range takes that traffic from everyone on it.
+function takesPublicRange(ipam: unknown): boolean {
+  const config = rec(ipam)?.config;
+  return (Array.isArray(config) ? config : []).some((c) => {
+    const subnet = rec(c)?.subnet;
+    if (subnet == null) return false;
+    const [address, prefix] = String(subnet).trim().split("/");
+    const bits = Number(prefix);
+    return !(
+      (/^10\./.test(address) && bits >= 8) ||
+      (/^172\.(1[6-9]|2\d|3[01])\./.test(address) && bits >= 12) ||
+      (/^192\.168\./.test(address) && bits >= 16) ||
+      (/^f[cd][0-9a-f]{2}:/i.test(address) && bits >= 8)
+    );
+  });
 }
 
 export function composeJoinsForeignNetwork(composeYaml: string): boolean {
@@ -240,6 +259,8 @@ export function composeJoinsForeignNetwork(composeYaml: string): boolean {
       : {};
   const foreign = new Set(foreignNetworkKeys(declared));
   if (foreign.size === 0) return false;
+  // The render joins every service to `default` once one is kept off the Environment's network.
+  if (foreign.has("default")) return true;
   const services = doc?.services;
   if (!services || typeof services !== "object") return false;
   for (const raw of Object.values(services)) {

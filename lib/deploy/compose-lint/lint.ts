@@ -494,7 +494,7 @@ export function lintCompose(
       severity: "warning",
       rule: "foreign-network",
       message:
-        "A service here joins a network this app doesn't own (an existing network by name, or one bridged onto the server). That reaches other stacks' private services. This needs the host-volume permission.",
+        "A service here joins a network this app doesn't own (an existing network by name, one bridged onto the server, or one on public addresses). That reaches other stacks' private services. This needs the host-volume permission.",
       line: lineOfTopKey(lines, "networks"),
     });
   }
