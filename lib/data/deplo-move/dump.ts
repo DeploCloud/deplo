@@ -58,18 +58,31 @@ async function writeDump(
   for (const schema of await storageSchemas(tx)) {
     const live = (await liveDbSchema(tx, schema))!;
     await frame({ kind: "storage", schema, tables: live });
-    for (const table of ["kv", ...Object.keys(live.tables)])
-      await eachBatch(
+    const send = (table: string, columns: string) =>
+      eachBatch(
         tx,
-        `${quoteIdent(schema)}.${quoteIdent(table)}`,
+        `(select ${columns} from ${quoteIdent(schema)}.${quoteIdent(table)})`,
         async (batch) => {
           rows += batch.length;
           await frame({ kind: "storageRows", schema, table, rows: batch });
         },
       );
+    await send("kv", "*");
+    for (const [table, { columns }] of Object.entries(live.tables))
+      await send(table, columnList(columns));
   }
   await frame({ kind: "end", rows, unreadable });
 }
+
+// A bigint as text: a JSON number would round it.
+const columnList = (columns: Record<string, { type: string }>) =>
+  Object.entries(columns)
+    .map(([name, { type }]) =>
+      type === "bigint"
+        ? `${quoteIdent(name)}::text as ${quoteIdent(name)}`
+        : quoteIdent(name),
+    )
+    .join(", ");
 
 async function eachBatch(
   tx: DbTx,

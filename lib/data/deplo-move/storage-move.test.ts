@@ -113,6 +113,21 @@ test("a move carries every ext_* schema, its tables and its rows, and drops the 
   ]);
 });
 
+test("a move carries a bigint past what a JSON number holds", async () => {
+  await seedStorage("notes-app", "ext_notes_app");
+  await runStorageCall("notes-app", "storage.insert", {
+    table: "order",
+    rows: [{ id: "c", big: "9007199254740993" }],
+  });
+  const lines = await collect(dumpInstance());
+  await truncateAll(pg);
+  await restoreInstance(replay(lines), OPTS);
+  const { rows } = await pg.query<{ big: string }>(
+    `select big::text as big from ext_notes_app."order" where id = 'c'`,
+  );
+  assert.deepEqual(rows, [{ big: "9007199254740993" }]);
+});
+
 test("a copy cut short or carrying a bad schema leaves the new Deplo's data as it was", async () => {
   await seedStorage("notes-app", "ext_notes_app");
   const lines = await collect(dumpInstance());
