@@ -289,6 +289,13 @@ export async function releaseAddressAs(
           .set({ releasedAt: null, releasedBy: null, releaseOpen: false })
           .where(eq(ipAssignments.id, row.id));
       });
+      // Its networks may already leave from the server's address.
+      await moveNetworks(row.serverId, row.teamId, row.address).catch((undo) =>
+        console.warn(
+          `[deplo] undoing the release of ${row.address} failed:`,
+          undo,
+        ),
+      );
       throw e;
     }
     for (const { id } of busy) void reapplyWhenFree(id);

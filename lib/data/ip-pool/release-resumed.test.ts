@@ -102,3 +102,14 @@ test("a release that goes through, or is undone, leaves nothing to finish", asyn
   await release(gone);
   assert.equal((await rowOf(gone)).releaseOpen, false);
 });
+
+test("a team that keeps the address after a failed release keeps leaving from it", async () => {
+  const gone = await give(GONE);
+  assert.deepEqual(await leaving(), [NETWORK_A]);
+  during.unbind = async () => {
+    throw new Error("still in use");
+  };
+  await assert.rejects(release(gone), /still in use/);
+  assert.equal((await rowOf(gone)).releasedAt, null);
+  assert.deepEqual(await leaving(), [NETWORK_A]);
+});
