@@ -167,6 +167,7 @@ test("toggleBackup / updateBackup / deleteBackup", async () => {
       name: "renamed",
       destinationId: "s3_2",
       schedule: "0 5 * * *",
+      timezone: "Europe/Rome",
       retentionCount: 30,
     });
     assert.equal(updated.name, "renamed");
@@ -178,6 +179,7 @@ test("toggleBackup / updateBackup / deleteBackup", async () => {
       schedule: "0 5 * * *",
     });
     assert.equal(kept.retentionCount, 30, "left out, it stays");
+    assert.equal(kept.timezone, "Europe/Rome", "left out, it stays");
   });
   const row = (
     await db.select().from(backupsTable).where(eq(backupsTable.id, "bkp_1"))

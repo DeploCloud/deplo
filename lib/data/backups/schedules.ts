@@ -240,8 +240,8 @@ export async function updateBackup(
     name: string;
     destinationId: string;
     schedule: string;
+    /** Left out, the schedule keeps the ones it has. */
     timezone?: string | null;
-    /** Left out, the schedule keeps the one it has. */
     retentionCount?: number;
   },
 ): Promise<BackupDTO> {
@@ -251,7 +251,6 @@ export async function updateBackup(
   if (!input.name.trim()) throw userError("backups.nameRequired");
   if (!input.destinationId) throw userError("backups.destinationRequired");
   const schedule = normalizeSchedule(input.schedule, id);
-  const timezone = normalizeTimezone(input.timezone);
 
   if (!(await destinationExists(input.destinationId, teamId)))
     throw userError("backups.destinationRequired");
@@ -266,7 +265,7 @@ export async function updateBackup(
       name: input.name.trim(),
       destinationId: input.destinationId,
       schedule,
-      timezone,
+      timezone: normalizeTimezone(input.timezone ?? cur.timezone),
       retentionCount:
         input.retentionCount === undefined
           ? cur.retentionCount
