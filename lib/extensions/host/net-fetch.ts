@@ -55,7 +55,10 @@ export async function netFetch(
     );
     return {
       status: res.status,
-      headers: Object.fromEntries(res.headers),
+      // Iterating yields each set-cookie apart: only get() joins them.
+      headers: Object.fromEntries(
+        [...res.headers.keys()].map((n) => [n, res.headers.get(n)!]),
+      ),
       ...(await readCapped(res)),
     };
   } catch (e) {

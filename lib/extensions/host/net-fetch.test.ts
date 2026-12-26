@@ -42,6 +42,23 @@ test("an answer comes back as text, a redirect as it is", async () => {
   assert.deepEqual(sent[0].opts, { privateToo: true });
 });
 
+test("a header the server repeats comes back joined, cookies included", async () => {
+  const { send } = answering(
+    () =>
+      new Response("", {
+        headers: [
+          ["set-cookie", "a=1"],
+          ["set-cookie", "b=2"],
+          ["x-a", "1"],
+          ["x-a", "2"],
+        ],
+      }),
+  );
+  const { headers } = await netFetch({ url }, { privateToo: false }, send);
+  assert.equal(headers["set-cookie"], "a=1, b=2");
+  assert.equal(headers["x-a"], "1, 2");
+});
+
 test("a body past 1 MB is cut, whatever the server goes on sending", async () => {
   let cancelled = false;
   const { send } = answering(
