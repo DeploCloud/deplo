@@ -99,7 +99,12 @@ export function Breadcrumbs({
     graph,
     caps,
     {
-      running: service?.running ?? false,
+      // The page itself is a 404 to someone who may not open it.
+      running: Boolean(
+        service?.running &&
+        service.consoleEnabled &&
+        service.capabilities.includes("open_app_console"),
+      ),
       slugMatches: service?.slug === slug,
     },
   );
