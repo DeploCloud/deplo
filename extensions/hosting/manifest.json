@@ -155,7 +155,7 @@
     },
     {
       "name": "ext.hosting.search_abuse",
-      "label": "Look up abuse reports",
+      "label": "Search the logs",
       "reach": "instance",
       "defaults": {
         "owner": false,
@@ -300,7 +300,7 @@
       },
       {
         "path": "/abuse",
-        "title": "Abuse lookup",
+        "title": "Log search",
         "area": "instance",
         "icon": "static/abuse.svg"
       },

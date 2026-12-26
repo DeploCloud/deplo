@@ -155,9 +155,9 @@
       },
       "cpuShare": {
         "card": "Ressources des équipes",
-        "title": "Partage du CPU",
-        "description": "Pour choisir le serveur d'un plan : combien de fois le CPU d'un serveur peut être promis. Pas encore utilisé.",
-        "unit": "×"
+        "title": "vCPU par cœur",
+        "description": "Combien de vCPU un serveur peut promettre aux équipes pour chaque cœur réel : avec 4, un serveur de 16 cœurs en a 64 à donner.",
+        "unit": "vCPU"
       },
       "editQuota": "Définir les ressources",
       "smtp": {

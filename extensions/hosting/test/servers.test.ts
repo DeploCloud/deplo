@@ -53,6 +53,7 @@ test("room below zero and a size nobody knows are passed on as they are", async 
   host.deplo.servers[1].size = null;
   const rows = value(await host.call<Result<ServerRow[]>>("servers.list"));
   assert.equal(rows[0].room?.memoryMb, -1024);
+  assert.equal(rows[0].vcpusPerCore, 1);
   assert.equal(rows[1].room, null);
 });
 

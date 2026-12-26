@@ -253,7 +253,7 @@
     "quotaSet": "Risorse del team impostate",
     "quotaLifted": "Piano di risorse del team rimosso",
     "priority": "Priorità impostata su {priority, select, low {Bassa} high {Alta} other {Normale}}",
-    "cpuOvercommitSet": "Condivisione della CPU impostata a {ratio}×",
+    "cpuOvercommitSet": "Impostati {ratio} vCPU per ogni core",
     "ipAssigned": "Assegnato a questo team l'indirizzo {address}",
     "ipReleased": "Ripreso l'indirizzo {address}",
     "ipNamesMoved": "{count, plural, one {Spostato # indirizzo generato} other {Spostati # indirizzi generati}} su {address}",

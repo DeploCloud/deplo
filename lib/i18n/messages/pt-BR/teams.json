@@ -155,9 +155,9 @@
       },
       "cpuShare": {
         "card": "Recursos das equipes",
-        "title": "Divisão da CPU",
-        "description": "Para escolher o servidor de um plano: quantas vezes a CPU de um servidor pode ser prometida. Ainda não é usado.",
-        "unit": "×"
+        "title": "vCPUs por núcleo",
+        "description": "Quantas vCPUs um servidor pode prometer às equipes para cada núcleo real: com 4, um servidor de 16 núcleos tem 64 para dar.",
+        "unit": "vCPU"
       },
       "editQuota": "Definir recursos",
       "smtp": {

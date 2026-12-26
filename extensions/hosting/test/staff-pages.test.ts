@@ -127,7 +127,9 @@ test("our pages name the billing system, the activation link and the App one way
     )
       continue;
     assert.ok(!/billing(?! system)|integration/i.test(text), `${key}: ${text}`);
-    assert.ok(!/\b(apps?|applications?|cores?|processor)\b/.test(text), key);
+    // vCPUs per core is the one place where the real cores count.
+    if (key !== "ui.servers.per_core")
+      assert.ok(!/\b(apps?|applications?|cores?|processor)\b/.test(text), key);
     assert.ok(!/\b(first|their|this|the) link\b/i.test(text), key);
   }
 });

@@ -526,7 +526,7 @@ test("in the file each fact has its own line and its label, and nobody can forge
   );
   const lines = text.split("\n").map((l) => l.trim());
   for (const line of [
-    `Address in the report: ${IP}`,
+    `IP address: ${IP}`,
     "Name: Mario Rossi",
     "Email: mario@example.com",
     "Customer number: 55 (WHMCS)",

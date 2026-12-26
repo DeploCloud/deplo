@@ -253,7 +253,7 @@
     "quotaSet": "Ressourcen des Teams festgelegt",
     "quotaLifted": "Ressourcenplan des Teams entfernt",
     "priority": "Priorität auf {priority, select, low {Niedrig} high {Hoch} other {Normal}} gesetzt",
-    "cpuOvercommitSet": "CPU-Aufteilung auf {ratio}× gesetzt",
+    "cpuOvercommitSet": "{ratio} vCPUs pro Kern gesetzt",
     "ipAssigned": "Diesem Team die Adresse {address} gegeben",
     "ipReleased": "Die Adresse {address} zurückgenommen",
     "ipNamesMoved": "{count, plural, one {# generierte Adresse} other {# generierte Adressen}} auf {address} verschoben",

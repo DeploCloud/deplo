@@ -155,9 +155,9 @@
       },
       "cpuShare": {
         "card": "Team resources",
-        "title": "CPU sharing",
-        "description": "For choosing a server for a team's plan: how many times its CPU a server may be promised. Not used yet.",
-        "unit": "×"
+        "title": "vCPUs per core",
+        "description": "How many vCPUs a server can promise to teams for each real core: with 4, a server with 16 cores has 64 to give.",
+        "unit": "vCPU"
       },
       "editQuota": "Set resources",
       "smtp": {

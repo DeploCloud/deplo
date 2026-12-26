@@ -253,7 +253,7 @@
     "quotaSet": "Ressources de l'équipe définies",
     "quotaLifted": "Plan de ressources de l'équipe supprimé",
     "priority": "Priorité réglée sur {priority, select, low {Basse} high {Haute} other {Normale}}",
-    "cpuOvercommitSet": "Partage du CPU réglé sur {ratio}×",
+    "cpuOvercommitSet": "{ratio} vCPU par cœur définis",
     "ipAssigned": "Attribué à cette équipe l'adresse {address}",
     "ipReleased": "Repris l'adresse {address}",
     "ipNamesMoved": "{count, plural, one {# adresse générée déplacée} other {# adresses générées déplacées}} vers {address}",

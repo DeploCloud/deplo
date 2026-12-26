@@ -22,7 +22,7 @@ const RESOURCES: ["cpuMillis" | "memoryMb" | "diskGb", LimitName][] = [
 ];
 
 export function render(ctx: Ctx) {
-  const { root, t, call } = ctx;
+  const { root, t, call, ui } = ctx;
 
   async function list(): Promise<void> {
     root.replaceChildren(serverBones(ctx));
@@ -42,7 +42,7 @@ export function render(ctx: Ctx) {
     [key, limit]: (typeof RESOURCES)[number],
   ) => {
     const [sold, room] = [s.sold[key], left[key]];
-    return gauge(
+    const node = gauge(
       t(`ui.common.limit.${limit}`),
       room < 0
         ? badge(
@@ -55,6 +55,19 @@ export function render(ctx: Ctx) {
           }),
       meter(sold, sold + Math.max(room, 0), room < 0 ? "bad" : ""),
     );
+    if (key === "cpuMillis" && s.vcpusPerCore !== null)
+      node.append(
+        h(
+          "button",
+          {
+            type: "button",
+            className: "link more small",
+            onclick: () => ui.navigate("/settings"),
+          },
+          t("ui.servers.per_core", { count: s.vcpusPerCore }),
+        ),
+      );
+    return node;
   };
 
   const line = (s: ServerRow) => {

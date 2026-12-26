@@ -155,9 +155,9 @@
       },
       "cpuShare": {
         "card": "Risorse dei team",
-        "title": "Condivisione della CPU",
-        "description": "Per scegliere il server di un piano: quante volte la sua CPU un server può essere promesso. Non ancora usato.",
-        "unit": "×"
+        "title": "vCPU per ogni core",
+        "description": "Quanti vCPU un server può promettere ai team per ogni core vero: con 4, un server da 16 core ne ha 64 da dare.",
+        "unit": "vCPU"
       },
       "editQuota": "Imposta risorse",
       "smtp": {

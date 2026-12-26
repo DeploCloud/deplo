@@ -155,9 +155,9 @@
       },
       "cpuShare": {
         "card": "Team-Ressourcen",
-        "title": "CPU-Aufteilung",
-        "description": "Für die Serverwahl zu einem Plan: wie oft die CPU eines Servers versprochen werden darf. Noch nicht verwendet.",
-        "unit": "×"
+        "title": "vCPUs pro Kern",
+        "description": "Wie viele vCPUs ein Server Teams pro echtem Kern versprechen darf: Bei 4 hat ein Server mit 16 Kernen 64 zu vergeben.",
+        "unit": "vCPU"
       },
       "editQuota": "Ressourcen festlegen",
       "smtp": {

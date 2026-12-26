@@ -78,7 +78,7 @@ button.link:hover:enabled {
   content: "";
 }
 
-dd button.link {
+:is(dd, .gauge) button.link {
   text-decoration: underline;
   text-decoration-color: var(--ring);
   text-underline-offset: 3px;
