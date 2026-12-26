@@ -13,7 +13,10 @@ import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
 import { apps } from "../../db/schema/control-plane/apps";
-import { deployments } from "../../db/schema/control-plane/deployments";
+import {
+  appPreviews,
+  deployments,
+} from "../../db/schema/control-plane/deployments";
 import { domains } from "../../db/schema/control-plane/domains";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import {
@@ -28,13 +31,15 @@ import {
 import { V1Error } from "../../extensions/host/v1";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
-import { seedApp, seedServer } from "../app-graph-test-helpers";
+import { seedApp, seedPreview, seedServer } from "../app-graph-test-helpers";
 import {
   __resetDnsResolve4ForTest,
   __setDnsResolve4ForTest,
 } from "../domains/dns-check";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { relocateAppOffServer } from "../apps/source";
 import { withKeyedLock } from "../keyed-mutex";
+import { writeTeamQuota } from "../quotas/quota";
 import { writeTeamCeiling } from "../team-lifecycle/ceiling";
 import { lifecycleLock } from "../team-lifecycle/suspension";
 import { appActions } from "./apps";
@@ -245,6 +250,36 @@ test("apps.move_server moves the App of a ceilinged team", async () => {
   assert.equal((await row()).serverId, "srv_2");
   const [queued] = await db.select().from(deployments);
   assert.equal(queued?.appId, "prj_web", "the move is that deploy");
+});
+
+test("hosting: a server with no room for the team's plan takes no moved App, and nothing has changed", async () => {
+  await live();
+  await seedApp(db, {
+    id: "prj_other",
+    slug: "other",
+    teamId: TEAM_B,
+    serverId: "srv_2",
+  });
+  await writeTeamQuota(TEAM_B, { memoryMb: 6000 }, { actor: "x" });
+  await writeTeamQuota(TEAM_A, { memoryMb: 6000 }, { actor: "x" });
+  await seedPreview(db, {
+    id: "prv_1",
+    appId: "prj_web",
+    prNumber: 1,
+    status: "active",
+  });
+  const preview = () => db.select().from(appPreviews);
+  const before = await preview();
+  await assert.rejects(
+    run("apps.move_server", { appId: "prj_web", serverId: "srv_2" }),
+    refusal("teams.quota.noRoom"),
+  );
+  assert.equal((await row()).serverId, "srv_1");
+  assert.equal(await db.$count(deployments), 0);
+  assert.deepEqual(await preview(), before, "its preview still runs");
+  // The staff take a server away: its Apps leave it, room or not.
+  await relocateAppOffServer("prj_web", "srv_2", ANNA, "server removed");
+  assert.equal((await row()).serverId, "srv_2");
 });
 
 test("suspend and reactivate answer before the server has done anything", async () => {

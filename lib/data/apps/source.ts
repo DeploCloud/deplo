@@ -33,6 +33,7 @@ import { dropAppWebhook, syncAppWebhook } from "../git-connections";
 import { loadAppGraph, loadDomainsForApp } from "../app-graph-load";
 import { assertNotMigrating } from "../migration-guard";
 import { hasPendingLock } from "../keyed-mutex";
+import { assertQuotaServer } from "../quotas/placement";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
@@ -184,6 +185,10 @@ async function applyAppSource(
     // A build, a copy or a restore holds it: moving now would tear down what that work still reads.
     if (hasPendingLock(`app-lifecycle:${id}`))
       throw userError("apps.source.moveWhileBusy", { app: current.name });
+    const target = serversById.get(input.serverId!);
+    // A server being removed must let its Apps go, room or not.
+    if (target && !move?.pastSuspension)
+      await assertQuotaServer(membership.teamId, target);
     if (input.source !== "compose") {
       const claimed = await getDb()
         .select({
