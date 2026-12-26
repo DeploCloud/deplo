@@ -95,11 +95,15 @@ export function EnvironmentSwitcher({
     add();
   }
 
+  function closeAdd() {
+    setAddOpen(false);
+    setAddName("");
+  }
+
   function add() {
     const typed = addName.trim();
     if (!typed) return;
-    setAddOpen(false);
-    setAddName("");
+    closeAdd();
     void (async () => {
       const res = await gqlAction(
         `mutation($projectId: ID!, $name: String!) { createEnvironment(projectId: $projectId, name: $name) { id } }`,
@@ -270,10 +274,7 @@ export function EnvironmentSwitcher({
 
       <Dialog
         open={addOpen}
-        onOpenChange={(o) => {
-          setAddOpen(o);
-          if (!o) setAddName("");
-        }}
+        onOpenChange={(o) => (o ? setAddOpen(true) : closeAdd())}
       >
         <DialogContent>
           <DialogHeader>
@@ -291,11 +292,7 @@ export function EnvironmentSwitcher({
               />
             </div>
             <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setAddOpen(false)}
-                disabled={pending}
-              >
+              <Button variant="outline" onClick={closeAdd} disabled={pending}>
                 {tc("cancel")}
               </Button>
               <Button type="submit" disabled={pending || !addName.trim()}>

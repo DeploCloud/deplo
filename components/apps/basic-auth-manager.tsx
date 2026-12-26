@@ -367,6 +367,13 @@ function BasicAuthDialog({
   const { create } = usePendingCreate();
   const router = useRouter();
 
+  function close() {
+    onOpenChange(false);
+    setUsername(editing?.username ?? "");
+    setPassword("");
+    setVisible(false);
+  }
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     submit();
@@ -385,7 +392,7 @@ function BasicAuthDialog({
         );
         if (res.ok) {
           toast.success(t("dialog.updated"));
-          onOpenChange(false);
+          close();
         } else {
           toast.error(res.error);
         }
@@ -395,10 +402,7 @@ function BasicAuthDialog({
     }
 
     const typed = { username: username.trim(), password };
-    onOpenChange(false);
-    setUsername("");
-    setPassword("");
-    setVisible(false);
+    close();
     create(
       { label: typed.username, note: t("dialog.adding") },
       () =>
@@ -420,7 +424,10 @@ function BasicAuthDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => (o ? onOpenChange(true) : close())}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
@@ -497,11 +504,7 @@ function BasicAuthDialog({
             </div>
           </div>
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={pending}
-            >
+            <Button variant="outline" onClick={close} disabled={pending}>
               {tc("cancel")}
             </Button>
             <Button
