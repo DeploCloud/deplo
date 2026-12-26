@@ -6,6 +6,7 @@ import {
   act,
   actOrGone,
   at,
+  mustAnswer,
   NEXT_MINUTE,
   Refused,
   type Run,
@@ -173,6 +174,7 @@ export async function settleIps(
     const shared = pool.find((p) => p.kind === "shared" && p.onServer);
     // Only to be shown: the App answers there with or without this row.
     if (shared) await keep(s, serverId, shared.address, "shared", null, true);
+    else if (!short) await mustAnswer(serverId);
   }
   if (s.ip_kind === "dedicated" && here.length < s.ip_count && !short) {
     const pool = await act("ip.pool.read", { serverId });
@@ -192,7 +194,10 @@ export async function settleIps(
     const free = pool.find(
       (p) => isFree(p) && !data.refused?.includes(p.address),
     );
-    if (!free) return "none";
+    if (!free) {
+      await mustAnswer(serverId);
+      return "none";
+    }
     try {
       const { assignmentId } = await act("ip.assign", {
         serverId,

@@ -10,9 +10,7 @@ import {
   elsewhere,
   errorOf,
   explained,
-  isOff,
   type Next,
-  NEXT_MINUTE,
   othersIn,
   problem,
   readTeam,
@@ -156,11 +154,13 @@ async function settled(run: Run, serverId: string, step: string) {
   const { data } = run;
   run.set({ server_id: serverId });
   const to = { serverId, appId: await holderOf(run) };
-  const now = await settleIps(run, to, { short: data.short });
+  const now = await settleIps(run, to, { short: data.short }).catch((e) => {
+    if (e instanceof Refused && e.unclear && isLate(run)) return "none";
+    throw e;
+  });
   if (now === "done") return null;
   if (now === "more") return step;
   delete data.refused;
-  if (!isLate(run) && (await isOff(serverId))) return NEXT_MINUTE;
   // The App is there already: what was sold stays on, and staff give the address.
   data.short = true;
   return step;
@@ -172,7 +172,8 @@ async function ips(run: Run): Promise<Next> {
   return (await settled(run, seen.serverId, "ips")) ?? "done";
 }
 
-const missing = ({ data }: Run) => (data.short ? ADDRESS_MISSING : null);
+const missing = ({ service: s, data }: Run) =>
+  data.short && s.ip_kind === "dedicated" ? ADDRESS_MISSING : null;
 
 async function tell(run: Run): Promise<void> {
   const { service: s, data } = run;

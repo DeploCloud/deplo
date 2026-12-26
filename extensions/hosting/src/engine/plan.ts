@@ -19,6 +19,8 @@ import {
   at,
   elsewhere,
   errorOf,
+  explained,
+  mustAnswer,
   type Next,
   NEXT_MINUTE,
   othersIn,
@@ -149,10 +151,18 @@ async function objection(s: ServiceRow, plan: Plan) {
   if (
     plan.ip_count > kept &&
     !(await addressesOn(s.server_id!, plan.ip_kind, plan.ip_count - kept, busy))
-  )
+  ) {
+    try {
+      await mustAnswer(s.server_id!);
+    } catch (e) {
+      if (!(e instanceof Refused)) throw e;
+      const { code, owner, message } = explained(e);
+      return refuse(code, owner, message, { retryAfter: 60 });
+    }
     return noRoom(
       "The service's server has no IP address for the new plan. Add one in IP addresses.",
     );
+  }
   return null;
 }
 

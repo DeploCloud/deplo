@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { after, mock, test } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
-import { aNewCustomer, anOrder, Lab } from "./engine-kit";
+import { changePlan } from "../src/engine";
+import { one } from "../src/shared/store";
+import {
+  aNewCustomer,
+  anActive,
+  anOrder,
+  Lab,
+  MANAGED,
+  time,
+} from "./engine-kit";
+import { aProduct } from "./host";
 
 after(() => mock.timers.reset());
 
@@ -89,4 +99,59 @@ test("a service whose run always dies waits longer each time, and the others go 
   for (let i = 0; i < 35; i++) await minute(lab);
   const s = await lab.service("svc_1");
   assert.deepEqual([s.state, s.dead_runs], ["active", 0]);
+});
+
+for (const [name, sold, step] of [
+  ["a single app", { ip_kind: "dedicated" }, "app_ip"],
+  ["a Managed", MANAGED, "team_ips"],
+  ["a shared address", {}, "app_ip"],
+] as const)
+  test(`a server away for a moment does not lose a good order: ${name}`, async () => {
+    const lab = new Lab();
+    await lab.order(anOrder({ ...sold, step: null }));
+    const pool = lab.host.answers["ip.pool.read"] as (i: unknown) => unknown;
+    lab.host.answers["ip.pool.read"] = (i: never) => {
+      lab.deplo.servers[0].online = false;
+      lab.host.answers["ip.pool.read"] = pool;
+      return pool(i);
+    };
+    await minute(lab);
+    let s = await lab.service();
+    assert.deepEqual(
+      [s.state, s.job, s.step, s.error_code],
+      ["provisioning", "create", step, "server_unreachable"],
+    );
+    await minute(lab);
+    lab.deplo.servers[0].online = true;
+    await lab.settle();
+    s = await lab.service();
+    assert.deepEqual([s.state, s.error_code], ["active", null]);
+    assert.equal((await lab.ips()).length, 1);
+    assert.deepEqual(
+      (await lab.told()).map((t) => t.type),
+      ["service.ready"],
+    );
+  });
+
+test("the link drops while an address, or a domain, is given: the order goes on", async () => {
+  for (const action of ["ip.assign", "domains.write"]) {
+    const lab = new Lab();
+    await lab.order(
+      anOrder({ ip_kind: "dedicated", domain: "shop.example.com" }),
+    );
+    lab.host.loseAnswer(action);
+    await lab.settle();
+    assert.equal((await lab.service()).state, "active", action);
+    assert.equal(lab.held().length, 1, action);
+  }
+});
+
+test("a plan with more addresses on a server that is off: it says so", async () => {
+  const lab = await anActive();
+  lab.deplo.servers[0].online = false;
+  const own = aProduct({ id: "own", ip_kind: "dedicated" });
+  const r = await lab.run(async () =>
+    changePlan((await one("services", { id: "svc_1" }))!, own, null, time()),
+  );
+  assert.equal(!r.ok && r.error.code, "server_unreachable");
 });

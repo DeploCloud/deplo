@@ -91,10 +91,14 @@ export async function teamNow(
   throw new Refused("UNAVAILABLE", "The app is changing team.");
 }
 
-/** Deplo knows the server and it does not answer. */
-export const isOff = async (serverId: string): Promise<boolean> =>
-  (await act("servers.capacity", {})).find((s) => s.serverId === serverId)
-    ?.online === false;
+/** What a server that is off does not say is not a no: this throws, for the job to try again. */
+export async function mustAnswer(serverId: string): Promise<void> {
+  const server = (await act("servers.capacity", {})).find(
+    (s) => s.serverId === serverId,
+  );
+  if (server?.online === false)
+    throw new Refused("UNAVAILABLE", `${server.name} does not answer.`);
+}
 
 /** The address of the service, or its IPs, changed: the row learns it, and the billing hears it once for each `cause`. */
 export async function tellAddress(s: ServiceRow, cause: string): Promise<void> {

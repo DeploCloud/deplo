@@ -585,8 +585,9 @@ export class Deplo {
       Object.assign(app, { serverId, status: "deploying" });
       return ACCEPTED;
     },
+    // What was added stays known while the server is off; what it has now does not.
     "ip.pool.read": ({ serverId }) => {
-      this.found(
+      const { online } = this.found(
         this.servers.find((s) => s.serverId === serverId),
         "server",
       );
@@ -600,8 +601,8 @@ export class Deplo {
               ? ("ipv6" as const)
               : ("ipv4" as const),
             kind: p.kind,
-            onServer: p.onServer ?? true,
-            usual: p.usual ?? false,
+            onServer: online && (p.onServer ?? true),
+            usual: online && (p.usual ?? false),
             holder: held
               ? {
                   assignmentId: held.id,
