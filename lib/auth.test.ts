@@ -30,7 +30,11 @@ import {
   setupKey,
 } from "./auth/setup";
 import { emailForIdentifier, login } from "./auth/sign-in";
-import { consumeRegistrationLink } from "./data/members/registration-redeem";
+import { mintRegistrationLink } from "./data/members/registration-links";
+import {
+  consumeRegistrationLink,
+  getRegistrationLinkInfo,
+} from "./data/members/registration-redeem";
 import { changePassword } from "./data/account";
 import {
   seedIdentity,
@@ -264,6 +268,38 @@ test("createAccountWithTeams skips teams deleted before use, and fails if none r
     .from(usersTable)
     .where(eq(usersTable.username, "ghost"));
   assert.equal(ghost.length, 0);
+});
+
+test("a registration link opens no account in a team being closed", async () => {
+  await seedIdentity(db);
+  const { link } = await runWithIdentity(
+    { userId: USER_1, teamId: TEAM_A },
+    () =>
+      mintRegistrationLink({
+        mode: "existing_teams",
+        teamAssignments: [{ teamId: TEAM_A, role: "member" }],
+      }),
+  );
+  const token = link.split("/register/")[1]!;
+  assert.equal((await getRegistrationLinkInfo(token)).valid, true);
+  await db
+    .update(teamsTable)
+    .set({ terminateAfter: "2099-01-01T00:00:00.000Z" })
+    .where(eq(teamsTable.id, TEAM_A));
+  assert.equal((await getRegistrationLinkInfo(token)).valid, false);
+  await assert.rejects(
+    () =>
+      createAccountWithTeams(
+        {
+          username: "late",
+          name: "Late",
+          email: "l@x.io",
+          password: "Passw0rd!1",
+        },
+        [{ teamId: TEAM_A, role: "member", capabilities: [] }],
+      ),
+    /no longer exist/,
+  );
 });
 
 test("createAccountWithTeams consumes the registration link (single-use); a spent link rolls back", async () => {

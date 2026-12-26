@@ -1,6 +1,6 @@
 import "server-only";
 
-import { count, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb, type DbTx } from "../db/client";
 import {
   memberships as membershipsTable,
@@ -294,9 +294,13 @@ export async function createAccountWithTeams(
       .select({ id: teamsTable.id })
       .from(teamsTable)
       .where(
-        inArray(
-          teamsTable.id,
-          assignments.map((a) => a.teamId),
+        and(
+          inArray(
+            teamsTable.id,
+            assignments.map((a) => a.teamId),
+          ),
+          // A team in closure is gone for its members.
+          isNull(teamsTable.terminateAfter),
         ),
       );
     const liveIds = new Set(live.map((r) => r.id));
