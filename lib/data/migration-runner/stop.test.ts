@@ -196,3 +196,42 @@ test("a run that fails while importing starts what it stopped again", async () =
   assert.notEqual(after.status, "running");
   assert.ok(source.calls.includes("postgres.start"), source.calls.join(" "));
 });
+
+test("a run that died in the data step is settled by the next one", async () => {
+  const runId = await seedRunWithOneProject();
+  await importProject(runId, "dok-prj-blink");
+  await settleProvisioning(db);
+  source.fixtures["application.start"] = { ok: true };
+  await db
+    .update(targetsTable)
+    .set({ stoppedAt: new Date().toISOString(), stoppedKind: "application" })
+    .where(eq(targetsTable.runId, runId));
+  await db
+    .update(runsTable)
+    .set({ phase: "data", heartbeatAt: "2026-01-01T00:00:00.000Z" })
+    .where(eq(runsTable.id, runId));
+
+  await asOwner(() => beginMigration({ url: URL_BASE }));
+
+  const apps = await db.select().from(appsTable);
+  assert.ok(apps.length > 0);
+  for (const a of apps) {
+    assert.equal(a.migrationRunId, null);
+    assert.match(
+      a.dataCopyError,
+      /was not copied/,
+      `${a.name} may not start empty`,
+    );
+  }
+  const [target] = await db
+    .select()
+    .from(targetsTable)
+    .where(eq(targetsTable.runId, runId));
+  assert.equal(target.stoppedAt, null, "its source was started again");
+  const [run] = await db
+    .select()
+    .from(runsTable)
+    .where(eq(runsTable.id, runId));
+  assert.equal(run.status, "failed");
+  assert.equal(run.apiKeyEnc, null);
+});

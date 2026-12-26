@@ -234,27 +234,7 @@ async function failRun(row: RunRow, why: string): Promise<void> {
 
   await releaseMigrating(row.id);
 
-  if (reached === "data") {
-    const held = await markRunTargetsUncopied(row.id, why).then(
-      () => true,
-      (e) => {
-        console.error("[migration] could not hold the uncopied targets:", e);
-        return false;
-      },
-    );
-    const copied = await servicesCopiedInRun(row.id);
-    const back = await sourcesBackAsActor(row, (id) => copied.has(id));
-    await appendRunItem(row.id, panelNameFor(row), {
-      path: "Migration",
-      sourceKind: "run",
-      sourceName: "Migration",
-      outcome: "manual",
-      message: held
-        ? `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. The lines above name every service whose data did not come across; each one refuses to deploy until you bring its data over yourself or choose "Deploy anyway" on its page.${back}`
-        : `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. Deplo could not hold back the services whose data did not come across, so they can deploy on empty storage: bring their data over before anyone deploys them.${back}`,
-    });
-    return;
-  }
+  if (reached === "data") return settleCutDataPhase(row, why);
 
   if (!row.actorUserId) return;
   try {
@@ -282,6 +262,31 @@ async function failRun(row: RunRow, why: string): Promise<void> {
       outcome: "manual",
       message: back.trim(),
     });
+}
+
+/** The copy ended early: what has no data refuses to deploy, and its source runs again. */
+export async function settleCutDataPhase(
+  row: RunRow,
+  why: string,
+): Promise<void> {
+  const held = await markRunTargetsUncopied(row.id, why).then(
+    () => true,
+    (e) => {
+      console.error("[migration] could not hold the uncopied targets:", e);
+      return false;
+    },
+  );
+  const copied = await servicesCopiedInRun(row.id);
+  const back = await sourcesBackAsActor(row, (id) => copied.has(id));
+  await appendRunItem(row.id, panelNameFor(row), {
+    path: "Migration",
+    sourceKind: "run",
+    sourceName: "Migration",
+    outcome: "manual",
+    message: held
+      ? `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. The lines above name every service whose data did not come across; each one refuses to deploy until you bring its data over yourself or choose "Deploy anyway" on its page.${back}`
+      : `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. Deplo could not hold back the services whose data did not come across, so they can deploy on empty storage: bring their data over before anyone deploys them.${back}`,
+  });
 }
 
 async function sourcesBackAsActor(
