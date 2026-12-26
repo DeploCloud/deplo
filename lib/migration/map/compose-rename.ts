@@ -121,6 +121,29 @@ export function renameClashingServices(
         if (to) item.value = alias ? `${to}:${alias}` : to;
       }
 
+    const renamed = (name: string) => renames.get(name.trim().toLowerCase());
+    for (const key of ["network_mode", "ipc", "pid"]) {
+      const node = stringScalar(holder, key);
+      const to =
+        node && renamed(/^service:(.+)$/.exec(node.value as string)?.[1] ?? "");
+      if (to) node.value = `service:${to}`;
+    }
+    const from = holder.get("volumes_from", true);
+    if (isSeq(from))
+      for (const item of from.items) {
+        if (!isScalar(item) || typeof item.value !== "string") continue;
+        const [named, ...mode] = item.value.split(":");
+        const to = renamed(named);
+        if (to) item.value = [to, ...mode].join(":");
+      }
+    const ext = holder.get("extends", true);
+    const base =
+      isMap(ext) && !ext.has("file")
+        ? stringScalar(ext, "service")
+        : stringScalar(holder, "extends");
+    const to = base && renamed(base.value as string);
+    if (to) base.value = to;
+
     rewriteEnvNode(holder.get("environment", true), renames);
   }
 
