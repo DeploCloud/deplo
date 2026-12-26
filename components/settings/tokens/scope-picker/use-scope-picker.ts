@@ -119,7 +119,9 @@ export function useScopePicker({
     onChange({
       teamIds: [...next.teams],
       projectIds: [...next.projects],
-      environmentIds: [...(next.environments ?? environments)],
+      environmentIds: selection.environmentIds && [
+        ...(next.environments ?? environments),
+      ],
       folderIds: [...next.folders],
       appIds: [...next.apps],
     });
