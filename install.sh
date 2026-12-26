@@ -380,6 +380,10 @@ NO_USERNS_REMAP="${DEPLO_NO_USERNS_REMAP:-0}"
 ORIG_ARGS=("$@")
 while [ $# -gt 0 ]; do
   case "$1" in
+    --owner-email | --owner-password | --domain | --email | --version | --log-file)
+      [ $# -ge 2 ] || { ui_init; err "$1 needs a value."; exit 1; } ;;
+  esac
+  case "$1" in
     --check)     CHECK_ONLY=true ;;
     --yes|-y)    ASSUME_YES=true ;;
     --force)     FORCE=true ;;
