@@ -1,8 +1,18 @@
 import type { InstanceTeam } from "@deplocloud/sdk/manifest";
+import type { Budget } from "../shared/host";
 import { all, claim, one, release, remove, update } from "../shared/store";
 import type { ServiceIpRow, ServiceRow } from "../shared/types";
-import { keep } from "./ips";
-import { act, ADDRESS_MISSING, at, errorOf, keyOf, tellAddress } from "./run";
+import { isOfRow, keep, showShared } from "./ips";
+import {
+  act,
+  ADDRESS_MISSING,
+  at,
+  errorOf,
+  keyOf,
+  SLOW,
+  teamNow,
+  tellAddress,
+} from "./run";
 
 /** Of the dedicated addresses it was sold, how many it does not have. */
 export const missingOf = (s: ServiceRow, rows: ServiceIpRow[]): number =>
@@ -58,6 +68,8 @@ export async function follow(
       }
     }
   }
+  if (home && !rows.length && s.ip_kind === "dedicated")
+    await showShared(s, home, await act("ip.pool.read", { serverId: home }));
   const missing = missingOf(s, rows) > 0;
   s.server_id = home ?? null;
   if (lost || missing || (app && app.url !== s.url))
@@ -67,4 +79,72 @@ export async function follow(
     checked_at: at(),
     ...(missing && !s.job ? errorOf(ADDRESS_MISSING) : {}),
   });
+}
+
+const LOST_EACH_MINUTE = 3;
+
+/**
+ * Staff can take an address away, or give it to somebody else, in Deplo's own pages. One server a minute: its
+ * rows against what Deplo says.
+ */
+export async function lookAtAddresses(
+  servers: string[],
+  budget: Budget,
+): Promise<void> {
+  const minute = Math.floor(Date.now() / 60_000);
+  const server_id = servers[minute % servers.length];
+  // The rows first: what is given after this is in the pool, and not among them.
+  const rows = await all("service_ips", {
+    server_id,
+    assignment_id: { ne: null },
+  });
+  if (!rows.length) return;
+  const pool = await act("ip.pool.read", { serverId: server_id });
+  const holderOf = (r: ServiceIpRow) =>
+    pool.find((p) => p.address === r.address)?.holder;
+  const wrong = rows.filter(
+    (r) => holderOf(r)?.assignmentId !== r.assignment_id,
+  );
+  let left = LOST_EACH_MINUTE;
+  for (const row of wrong) {
+    if (!left || !budget.has(SLOW)) return;
+    const { address, assignment_id } = row;
+    const which = { id: row.service_id };
+    const s = await one("services", which);
+    // Its own job looks after it, or changes it right now.
+    if (!s || s.job || !s.ready_at || s.deleted_at) continue;
+    left--;
+    // Gone, or another customer's: its addresses went with it.
+    if ((await teamNow(s))?.id !== s.team_id) continue;
+    const token = await claim("services", which);
+    if (!token) continue;
+    const key = { service_id: s.id, address };
+    const now = await all("service_ips", { service_id: s.id });
+    const still = now.some(
+      (r) => r.address === address && r.assignment_id === assignment_id,
+    );
+    const holder = holderOf(row);
+    const again =
+      still &&
+      holder &&
+      (await isOfRow(s, { ...row, assignment_id: null }, holder));
+    if (again)
+      await update("service_ips", key, { assignment_id: holder.assignmentId });
+    else if (still) {
+      const others = now.filter((r) => r.address !== address);
+      const missing = missingOf(s, others) > 0;
+      if (missing) await update("services", which, errorOf(ADDRESS_MISSING));
+      await remove("service_ips", key);
+      const next = others.find((r) => r.kind === "dedicated");
+      if (!next) await showShared(s, server_id, pool);
+      else if (row.main)
+        await update(
+          "service_ips",
+          { service_id: s.id, address: next.address },
+          { main: true },
+        );
+      await tellAddress(s, `lost ${assignment_id}`);
+    }
+    await release("services", which, token, {});
+  }
 }

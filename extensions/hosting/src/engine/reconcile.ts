@@ -4,7 +4,7 @@ import { queueCallback } from "../shared/outbox";
 import { all, one, remove, settings, update } from "../shared/store";
 import type { ServiceRow, State } from "../shared/types";
 import { WARN_CALLS, warnFull } from "../warnings";
-import { follow } from "./follow";
+import { follow, lookAtAddresses } from "./follow";
 import { letGo } from "./ips";
 import { finishChange } from "./lifecycle";
 import {
@@ -169,6 +169,11 @@ export async function runReconcile(budget: Budget): Promise<void> {
   const { value: servers } = await attempt("servers.capacity", {});
   const ids = servers?.map((x) => x.serverId);
   let left = CALLS - 1 - changes * HEAVY;
+  if (ids?.length)
+    await lookAtAddresses(ids, budget).catch((e: unknown) => {
+      logFault("addresses", e);
+      if (!(e instanceof Refused)) throw e;
+    });
   for (const s of rows) {
     if (left < HEAVY || !budget.has(2_000)) return;
     left -= LOOK;

@@ -120,8 +120,18 @@ export async function keep(
     });
 }
 
+/** The shared address its Apps answer on, for a service with none of its own. */
+export async function showShared(
+  s: Pick<ServiceRow, "id" | "customer_id">,
+  serverId: string,
+  pool: PoolAddress[],
+): Promise<void> {
+  const shared = pool.find((p) => p.kind === "shared" && p.onServer);
+  if (shared) await keep(s, serverId, shared.address, "shared", null, true);
+}
+
 /** Staff write the row first: a run that died after that left no assignment on it. */
-async function isOfRow(
+export async function isOfRow(
   s: Pick<ServiceRow, "team_id" | "app_id">,
   row: ServiceIpRow,
   holder: NonNullable<PoolAddress["holder"]>,

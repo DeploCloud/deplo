@@ -613,8 +613,8 @@ webhooks:
       operationId: onServiceAddressChanged
       summary: The service has a new address or new IPs; `service` has them
       description: |
-        Staff moved it to another server, or gave it or took from it an IP. When the main IP or `url`
-        changed, a DNS record of the customer must follow.
+        Staff moved it to another server, or gave it or took from it an IP; or `change-plan` changed its
+        IPs. When the main IP or `url` changed, a DNS record of the customer must follow.
       parameters: [{ $ref: "#/components/parameters/Signature" }]
       requestBody:
         {

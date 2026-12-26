@@ -160,9 +160,19 @@ for (const [name, sold] of [
         ["active", null, home, "address_missing", "provider"],
         where,
       );
-      assert.deepEqual([await lab.ips(), lab.held()], [[], []], where);
+      const shown = home ? ["203.0.113.10"] : [];
+      assert.deepEqual(
+        (await lab.ips()).map((i) => i.address),
+        shown,
+        where,
+      );
+      assert.deepEqual(lab.held(), [], where);
       assert.deepEqual(await told(lab), ["service.address_changed"], where);
-      assert.deepEqual((await bodies(lab))[0].ips, [], where);
+      assert.deepEqual(
+        (await bodies(lab))[0].ips.map((i: { address: string }) => i.address),
+        shown,
+        where,
+      );
     };
     const lab = await lost();
     await minutes(lab, 2);

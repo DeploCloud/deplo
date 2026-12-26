@@ -407,7 +407,66 @@ test("changes that Deplo cannot end do not stop the look at the others, and each
   }
 });
 
+/** Staff take the address away in Deplo's own pages. */
+const release = (lab: Lab, address: string) =>
+  lab.run(() =>
+    call("ip.release", {
+      assignmentId: lab.held().find((h) => h.address === address)!.id,
+    }),
+  );
 const own = { ip_kind: "dedicated" } as const;
+const ipsTold = async (lab: Lab) =>
+  (await lab.told("service.address_changed")).map((t) =>
+    JSON.parse(t.body).service.ips.map((i: { address: string }) => i.address),
+  );
+
+test("an address released in Deplo's pages is no longer the customer's", async () => {
+  const lab = await anActive(own);
+  await release(lab, "203.0.113.11");
+  // Each server has its minute.
+  await minute(lab, 2);
+  const s = await lab.service();
+  assert.deepEqual(
+    [s.state, s.error_code, s.error_owner],
+    ["active", "address_missing", "provider"],
+  );
+  assert.deepEqual(
+    (await lab.ips()).map((i) => [i.address, i.kind, i.main]),
+    [["203.0.113.10", "shared", true]],
+    "the App answers on the shared one",
+  );
+  assert.deepEqual(await ipsTold(lab), [["203.0.113.10"]]);
+  await minute(lab, 5);
+  assert.equal((await lab.told()).length, 1);
+});
+
+test("of the two addresses of a Managed the main goes: the other takes its place", async () => {
+  const lab = await anActive({ ...MANAGED, ip_count: 2 });
+  await release(lab, (await lab.ips())[0].address);
+  await minute(lab, 2);
+  const [left, ...more] = await lab.ips();
+  assert.deepEqual([left.address, left.main, more], ["203.0.113.12", true, []]);
+  assert.equal((await lab.service()).error_code, "address_missing");
+  assert.deepEqual(await ipsTold(lab), [["203.0.113.12"]]);
+});
+
+test("released and given back to the same App: the row follows, and nobody hears", async () => {
+  const lab = await anActive(own);
+  const s = await lab.service();
+  await release(lab, "203.0.113.11");
+  await lab.run(() =>
+    call("ip.assign", {
+      serverId: "srv_1",
+      address: "203.0.113.11",
+      teamId: s.team_id!,
+      appId: s.app_id!,
+    }),
+  );
+  await minute(lab, 2);
+  assert.equal((await lab.ips())[0].assignment_id, lab.held()[0].id);
+  assert.equal((await lab.service()).error_code, null);
+  assert.deepEqual(await lab.told(), []);
+});
 
 test("the address the team held for a deleted App is free again", async () => {
   const lab = await anActive({ ...PORTS, ...own }, {});
