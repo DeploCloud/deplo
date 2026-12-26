@@ -33,6 +33,7 @@ import { ScopePicker } from "@/components/settings/tokens/scope-picker/picker";
 import { type ScopeSelection } from "@/components/settings/tokens/scope-picker/selection";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
+import { rebaseFields } from "@/components/shared/save-bar/draft-model";
 import {
   NODE_GRANTABLE_CAPABILITIES,
   accessDelta,
@@ -137,10 +138,6 @@ export function MemberDetailTabs({
   // What was last saved: the props once a refresh lands, our own edit right after Save.
   const [baseline, setBaseline] = React.useState(initial);
   const [seenInitial, setSeenInitial] = React.useState(initial);
-  if (seenInitial !== initial) {
-    setSeenInitial(initial);
-    setBaseline(initial);
-  }
   const [roleId, setRoleId] = React.useState<string | null>(initial.roleId);
   const [selection, setSelection] = React.useState<ScopeSelection>(
     initial.selection,
@@ -149,6 +146,25 @@ export function MemberDetailTabs({
   const [extPerms, setExtPerms] = React.useState<string[]>(
     initial.extensionPermissions,
   );
+  if (seenInitial !== initial) {
+    const next = rebaseFields(
+      {
+        ...baseline,
+        roleId,
+        selection,
+        capabilities: caps,
+        extensionPermissions: extPerms,
+      },
+      baseline,
+      initial,
+    );
+    setSeenInitial(initial);
+    setBaseline(initial);
+    setRoleId(next.roleId);
+    setSelection(next.selection);
+    setCaps(next.capabilities);
+    setExtPerms(next.extensionPermissions);
+  }
   const teamReach = React.useMemo(
     () =>
       extensions.flatMap((g) =>

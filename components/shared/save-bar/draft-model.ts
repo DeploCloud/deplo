@@ -16,6 +16,32 @@ export function rebaseDraft<T>(state: DraftState<T>, server: T): DraftState<T> {
   return { server, saved: server, value: untouched ? server : state.value };
 }
 
+// Lists of ids and names have no order, and a missing one is an empty one.
+const plain = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? [...v].sort()
+    : v && typeof v === "object"
+      ? Object.entries(v)
+          .filter(([, x]) => !(Array.isArray(x) && x.length === 0) && x != null)
+          .map(([k, x]) => [k, plain(x)])
+          .sort()
+      : v;
+
+const sameSaved = (a: unknown, b: unknown) =>
+  JSON.stringify(plain(a)) === JSON.stringify(plain(b));
+
+// The same for a form of several fields: what the user edited stays, the rest follows.
+export function rebaseFields<T extends object>(
+  current: T,
+  before: T,
+  after: T,
+): T {
+  const next = { ...current };
+  for (const key of Object.keys(current) as (keyof T)[])
+    if (sameSaved(current[key], before[key])) next[key] = after[key];
+  return next;
+}
+
 // A list is one problem per field, so the bar counts fields rather than sections.
 export type SectionFlags = {
   dirty: boolean;

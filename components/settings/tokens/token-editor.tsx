@@ -43,6 +43,7 @@ import {
 } from "@/components/settings/tokens/scope-label";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
+import { rebaseFields } from "@/components/shared/save-bar/draft-model";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
 import { CAPABILITY_CATEGORIES, CAPABILITY_META } from "@/lib/capabilities";
 import { sameCapabilities } from "@/lib/membership-shared";
@@ -116,10 +117,6 @@ export function TokenEditor({
 
   const [baseline, setBaseline] = React.useState(initial);
   const [seenInitial, setSeenInitial] = React.useState(initial);
-  if (seenInitial !== initial) {
-    setSeenInitial(initial);
-    setBaseline(initial);
-  }
   const [name, setName] = React.useState(initial.name);
   const [caps, setCaps] = React.useState<Capability[]>(initial.capabilities);
   const [scope, setScope] = React.useState<ScopeSelection>(initial.scope);
@@ -127,6 +124,20 @@ export function TokenEditor({
     initial.instanceAdmin,
   );
   const [expiry, setExpiry] = React.useState<string>(initial.expiry);
+  if (seenInitial !== initial) {
+    const next = rebaseFields(
+      { name, capabilities: caps, scope, instanceAdmin, expiry },
+      baseline,
+      initial,
+    );
+    setSeenInitial(initial);
+    setBaseline(initial);
+    setName(next.name);
+    setCaps(next.capabilities);
+    setScope(next.scope);
+    setInstanceAdmin(next.instanceAdmin);
+    setExpiry(next.expiry);
+  }
 
   const revokeCopy = {
     teams: token?.teamsReached ?? [],

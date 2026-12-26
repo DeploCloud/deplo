@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   freshDraft,
   rebaseDraft,
+  rebaseFields,
   saveSections,
   summarize,
 } from "./draft-model";
@@ -65,4 +66,46 @@ describe("save bar draft model", () => {
     assert.deepEqual(res, { saved: 2, failed: 2 });
     assert.equal(errors.length, 1);
   });
+});
+
+const saved = {
+  name: "Developer",
+  capabilities: ["view", "deploy_apps"],
+  scope: { projectIds: ["prc_1"], appIds: ["prj_1"] } as {
+    projectIds: string[];
+    environmentIds?: string[];
+    appIds: string[];
+  },
+};
+
+test("an untouched form follows what was saved elsewhere", () => {
+  const after = {
+    name: "Developer",
+    capabilities: ["view"],
+    scope: { projectIds: ["prc_1"], appIds: ["prj_1", "prj_2"] },
+  };
+  assert.deepEqual(rebaseFields(saved, saved, after), after);
+});
+
+test("an edit in progress stays, and only that", () => {
+  const current = { ...saved, name: "Deployer" };
+  const after = { ...saved, capabilities: ["view"] };
+  assert.deepEqual(rebaseFields(current, saved, after), {
+    ...after,
+    name: "Deployer",
+  });
+});
+
+test("order and an empty list are not an edit", () => {
+  const current = {
+    ...saved,
+    capabilities: ["deploy_apps", "view"],
+    scope: { ...saved.scope, environmentIds: [] },
+  };
+  const after = {
+    ...saved,
+    capabilities: ["view"],
+    scope: { projectIds: [], appIds: [] },
+  };
+  assert.deepEqual(rebaseFields(current, saved, after), after);
 });

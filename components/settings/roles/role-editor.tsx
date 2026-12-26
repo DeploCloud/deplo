@@ -27,6 +27,7 @@ import {
 } from "@/components/settings/permission-picker";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
+import { rebaseFields } from "@/components/shared/save-bar/draft-model";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
 import { CAPABILITY_CATEGORIES, CAPABILITY_META } from "@/lib/capabilities";
 import { PROJECT_SCOPED_CAPABILITIES } from "@/lib/membership-shared";
@@ -96,10 +97,6 @@ export function RoleEditor({
 
   const [baseline, setBaseline] = React.useState(initial);
   const [seenInitial, setSeenInitial] = React.useState(initial);
-  if (seenInitial !== initial) {
-    setSeenInitial(initial);
-    setBaseline(initial);
-  }
   const [name, setName] = React.useState(initial.name);
   const [description, setDescription] = React.useState(initial.description);
   const [caps, setCaps] = React.useState<Capability[]>(initial.capabilities);
@@ -108,6 +105,28 @@ export function RoleEditor({
   );
   const [twoFactor, setTwoFactor] = React.useState(initial.requireTwoFactor);
   const [scope, setScope] = React.useState<ScopeSelection>(initial.scope);
+  if (seenInitial !== initial) {
+    const next = rebaseFields(
+      {
+        name,
+        description,
+        capabilities: caps,
+        extensionPermissions: extPerms,
+        requireTwoFactor: twoFactor,
+        scope,
+      },
+      baseline,
+      initial,
+    );
+    setSeenInitial(initial);
+    setBaseline(initial);
+    setName(next.name);
+    setDescription(next.description);
+    setCaps(next.capabilities);
+    setExtPerms(next.extensionPermissions);
+    setTwoFactor(next.requireTwoFactor);
+    setScope(next.scope);
+  }
 
   const locked = role?.locked ?? false;
   const readOnly = locked || !canManage;
