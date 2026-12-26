@@ -109,6 +109,7 @@ export function DeploySourceCard({
         <AnimatedHeight className="space-y-4" scroll={false}>
           {usesGithubApp && (
             <GithubRepoPicker
+              key={settings.pickerKey}
               installations={installations}
               manageHref="/settings/git"
               onUsePublicUrl={() => setSource("git")}
@@ -127,6 +128,7 @@ export function DeploySourceCard({
 
           {usesGitUrl && (
             <GitSourcePicker
+              key={settings.pickerKey}
               connections={connections}
               providers={providers}
               isInstanceAdmin={isInstanceAdmin}

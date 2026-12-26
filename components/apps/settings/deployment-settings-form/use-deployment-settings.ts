@@ -33,7 +33,21 @@ import {
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
+import { same } from "@/components/shared/save-bar/draft-model";
+import { rebaseForm, serverForm } from "./server-form";
 import { computeSourceKey, normalizedGitOptions } from "./source-key";
+
+const buildKey = (build: BuildConfig) =>
+  JSON.stringify({
+    method: methodChoice(build),
+    methodSettings: build.methodSettings,
+    installCommand: build.installCommand,
+    buildCommand: build.buildCommand,
+    outputDirectory: build.outputDirectory,
+    startCommand: build.startCommand,
+    runtimeVersion: build.runtimeVersion,
+    port: build.port,
+  });
 
 export type DeploymentSettingsProps = {
   appId: string;
@@ -86,9 +100,19 @@ export function useDeploymentSettings(
   const tc = useTranslations("newApp.create");
   const tr = useTranslations("app.redeploy");
   const router = useRouter();
-  const [build, setBuild] = React.useState<BuildConfig>(initialBuild);
+  const server = serverForm({
+    build: initialBuild,
+    frameworkOverride: initialFrameworkOverride,
+    source: initialSource,
+    repo: initialRepo,
+    dockerImage: initialDockerImage,
+    compose: initialCompose,
+  });
+  const [seen, setSeen] = React.useState(server);
+  const [build, setBuild] = React.useState<BuildConfig>(server.build);
+  const [savedBuild, setSavedBuild] = React.useState(server.build);
   const [frameworkOverride, setFrameworkOverride] = React.useState(
-    initialFrameworkOverride,
+    server.frameworkOverride,
   );
   const autoDeployDraft = useSavedDraft(initialAutoDeploy, {
     anchor: "deploy-on-push",
@@ -100,45 +124,22 @@ export function useDeploymentSettings(
   });
   const [pending, startTransition] = React.useTransition();
 
-  const [compose, setCompose] = React.useState(initialCompose ?? "");
+  const [compose, setCompose] = React.useState(server.compose);
   const [composeDiags, setComposeDiags] = React.useState<LintDiagnostic[]>([]);
 
-  const [source, setSource] = React.useState<DeploySource>(
-    usesPastedCompose({
-      source: initialSource,
-      compose: initialCompose,
-      repo: initialRepo,
-      dockerImage: initialDockerImage,
-    })
-      ? "compose"
-      : initialSource,
+  const [source, setSource] = React.useState<DeploySource>(server.source);
+  const [gitValue, setGitValue] = React.useState<GitSourceValue>(
+    server.gitValue,
   );
-  const [gitValue, setGitValue] = React.useState<GitSourceValue>({
-    provider: initialRepo?.provider ?? "git",
-    url: initialRepo?.url ?? "",
-    repo: initialRepo?.repo ?? "",
-    branch: initialRepo?.branch ?? "main",
-    connectionId: initialRepo?.connectionId ?? null,
-  });
-  const [dockerImage, setDockerImage] = React.useState(
-    initialDockerImage ?? "",
+  const [dockerImage, setDockerImage] = React.useState(server.dockerImage);
+  const [gitOptions, setGitOptions] = React.useState<GitDeployOptionsValue>(
+    server.gitOptions,
   );
-
-  const [gitOptions, setGitOptions] = React.useState<GitDeployOptionsValue>({
-    triggerType: initialRepo?.triggerType ?? "push",
-    watchPaths: (initialRepo?.watchPaths ?? []).join("\n"),
-    submodules: initialRepo?.submodules ?? false,
-  });
-
   const [ghSelection, setGhSelection] = React.useState<GithubSelection | null>(
-    initialSource === "github" && initialRepo
-      ? {
-          installationId: initialRepo.installationId ?? "",
-          fullName: initialRepo.repo,
-          branch: initialRepo.branch,
-        }
-      : null,
+    server.ghSelection,
   );
+  // The repository pickers keep their own state: a new key starts them again from the server's.
+  const [pickerKey, setPickerKey] = React.useState(0);
 
   const usesGithubApp = source === "github";
   const usesGitUrl = source === "git";
@@ -206,32 +207,52 @@ export function useDeploymentSettings(
   const triggerDirty =
     repoConfigVisible && currentTriggerKey !== savedTriggerKey;
 
-  const currentBuildKey = React.useMemo(
-    () =>
-      JSON.stringify({
-        method: methodChoice(build),
-        methodSettings: build.methodSettings,
-        installCommand: build.installCommand,
-        buildCommand: build.buildCommand,
-        outputDirectory: build.outputDirectory,
-        startCommand: build.startCommand,
-        runtimeVersion: build.runtimeVersion,
-        port: build.port,
-        frameworkOverride,
-      }),
-    [build, frameworkOverride],
-  );
-  const currentRootKey = React.useMemo(
-    () => JSON.stringify({ rootDirectory: build.rootDirectory }),
-    [build.rootDirectory],
-  );
-  const [savedBuildKey, setSavedBuildKey] = React.useState(currentBuildKey);
   const [savedFrameworkOverride, setSavedFrameworkOverride] = React.useState(
-    initialFrameworkOverride,
+    server.frameworkOverride,
   );
-  const [savedRootKey, setSavedRootKey] = React.useState(currentRootKey);
-  const buildDirty = currentBuildKey !== savedBuildKey;
-  const rootDirty = currentRootKey !== savedRootKey;
+  const buildDirty =
+    buildKey(build) !== buildKey(savedBuild) ||
+    frameworkOverride !== savedFrameworkOverride;
+  const rootDirty = build.rootDirectory !== savedBuild.rootDirectory;
+
+  if (!same(seen, server)) {
+    const current = {
+      build,
+      frameworkOverride,
+      source,
+      gitValue,
+      dockerImage,
+      ghSelection,
+      compose,
+      gitOptions,
+    };
+    const next = rebaseForm(
+      current,
+      {
+        build: savedBuild,
+        frameworkOverride: savedFrameworkOverride,
+        gitOptions: seen.gitOptions,
+      },
+      server,
+      sourceDirty,
+    );
+    setSeen(server);
+    setBuild(next.build);
+    setSavedBuild(server.build);
+    setFrameworkOverride(next.frameworkOverride);
+    setSavedFrameworkOverride(server.frameworkOverride);
+    setGitOptions(next.gitOptions);
+    setSavedTriggerKey(JSON.stringify(normalizedGitOptions(server.gitOptions)));
+    setSavedSourceKey(computeSourceKey(server));
+    if (computeSourceKey(next) !== currentSourceKey) {
+      setSource(next.source);
+      setGitValue(next.gitValue);
+      setDockerImage(next.dockerImage);
+      setGhSelection(next.ghSelection);
+      setCompose(next.compose);
+      setPickerKey((k) => k + 1);
+    }
+  }
 
   const deploySourceCardDirty = sourceDirty || (rootCardVisible && rootDirty);
 
@@ -257,7 +278,6 @@ export function useDeploymentSettings(
   async function writeSource(): Promise<boolean> {
     const committedSourceKey = currentSourceKey;
     const committedTriggerKey = currentTriggerKey;
-    const committedRootKey = currentRootKey;
     if (source === "upload") {
       // The archive saved itself when it was uploaded.
       setSavedSourceKey(committedSourceKey);
@@ -308,24 +328,20 @@ export function useDeploymentSettings(
     }
     setSavedSourceKey(committedSourceKey);
     setSavedTriggerKey(committedTriggerKey);
-    if (rootCardVisible && rootDirty) {
-      if (!(await writeRootDir())) return false;
-      setSavedRootKey(committedRootKey);
-    }
-    return true;
+    return rootCardVisible && rootDirty ? writeRootDir() : true;
   }
 
   async function writeRootDir(): Promise<boolean> {
-    const committed = currentRootKey;
+    const { rootDirectory } = build;
     const res = await gqlAction(
       `mutation($id: ID!, $build: BuildConfigInput!) { updateAppBuild(id: $id, build: $build) { id } }`,
-      { id: appId, build: { rootDir: build.rootDirectory } },
+      { id: appId, build: { rootDir: rootDirectory } },
     );
     if (!res.ok) {
       toast.error(res.error);
       return false;
     }
-    setSavedRootKey(committed);
+    setSavedBuild((saved) => ({ ...saved, rootDirectory }));
     return true;
   }
 
@@ -373,7 +389,7 @@ export function useDeploymentSettings(
   }
 
   async function writeBuild(): Promise<boolean> {
-    const committed = currentBuildKey;
+    const committed = build;
     if (frameworkOverride !== savedFrameworkOverride) {
       const res = await gqlAction(
         `mutation($id: ID!, $framework: String) { updateAppSettings(id: $id, input: { framework: $framework }) { id } }`,
@@ -405,7 +421,10 @@ export function useDeploymentSettings(
       toast.error(res.error);
       return false;
     }
-    setSavedBuildKey(committed);
+    setSavedBuild((saved) => ({
+      ...committed,
+      rootDirectory: saved.rootDirectory,
+    }));
     return true;
   }
 
@@ -424,6 +443,7 @@ export function useDeploymentSettings(
     setComposeDiags,
     source,
     setSource,
+    pickerKey,
     gitValue,
     setGitValue,
     dockerImage,
