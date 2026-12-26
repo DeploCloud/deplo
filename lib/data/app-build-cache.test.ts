@@ -167,3 +167,14 @@ test("a build spends the one-shot, so the next deploy caches again", async () =>
     false,
   );
 });
+
+test("a container port that no container can listen on is refused", async () => {
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A });
+  const before = (await loadAppGraph("prj_1"))?.build.port;
+  for (const port of [0, 70000])
+    await assert.rejects(
+      asUser1(() => updateAppBuild("prj_1", { port })),
+      /not a port inside the container/,
+    );
+  assert.equal((await loadAppGraph("prj_1"))?.build.port, before);
+});

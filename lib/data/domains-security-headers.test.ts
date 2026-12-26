@@ -131,3 +131,19 @@ test("the www host that takes over serving keeps the same headers and origins", 
   assert.equal(www.securityHeaders, false);
   assert.deepEqual(www.corsOrigins, ["https://app.acme.com"]);
 });
+
+test("a domain on a port no container can listen on is refused", async () => {
+  const refused = /not a port inside the container/;
+  await assert.rejects(
+    asUser1(() => addDomain("prj_1", "example.com", { port: 70000 })),
+    refused,
+  );
+  const { id } = await asUser1(() =>
+    addDomain("prj_1", "example.com", { port: 3000 }),
+  );
+  await assert.rejects(
+    asUser1(() => updateDomain(id, { port: 70000 })),
+    refused,
+  );
+  assert.equal((await byName("example.com"))!.port, 3000);
+});

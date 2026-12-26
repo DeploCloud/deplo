@@ -95,6 +95,7 @@ import {
 import { syncAppWebhook } from "../git-connections";
 import { insertEnvVars, loadAppGraph } from "../app-graph-load";
 import { appToRow, mountsToRows } from "../app-graph-rows/app";
+import { assertContainerPort } from "./ports";
 import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { hasAppCapability } from "../node-access";
 import { summarizeOne, type AppSummary } from "./summary";
@@ -267,6 +268,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   assertImageRef(input.source, input.dockerImage);
   assertGitRepo(input.source, input.repo);
   assertComposeGiven(input.source, input.compose);
+  assertContainerPort(input.build?.port);
 
   if (input.sharedVarIds?.length) await requireCapability("manage_env");
   const pickServer = async () => {

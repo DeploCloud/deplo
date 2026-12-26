@@ -40,6 +40,7 @@ import type {
   Domain,
   DomainEntrypoint,
 } from "../../types/domain";
+import { assertContainerPort } from "../apps/ports";
 import { DOMAIN_RE, assertHostnameClaimable } from "./hostname-claim";
 import { appServerAddresses, checkDomainDns } from "./dns-check";
 import {
@@ -167,6 +168,7 @@ async function addDomainUnlocked(
     .replace(/^https?:\/\//, "")
     .replace(/\/$/, "");
   if (!DOMAIN_RE.test(clean)) throw userError("domains.nameInvalid");
+  assertContainerPort(config.port);
   const project = await loadAppGraph(appId);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
@@ -326,6 +328,7 @@ async function updateDomainUnlocked(
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
 
+  assertContainerPort(patch.port);
   const isCompose = usesComposeStack(project);
 
   let nextName = current.name;

@@ -25,6 +25,12 @@ import { activityText } from "../../i18n/activity-text";
 import type { PublishedPort } from "../../types/container";
 import { userError } from "../../i18n/user-error";
 
+export function assertContainerPort(port: number | null | undefined): void {
+  if (port == null) return;
+  if (!Number.isInteger(port) || port < 1 || port > MAX_PORT)
+    throw userError("apps.ports.targetInvalid", { port: String(port) });
+}
+
 export function validatePorts(raw: PublishedPort[]): PublishedPort[] {
   const seen = new Set<string>();
   const out: PublishedPort[] = [];
@@ -37,8 +43,7 @@ export function validatePorts(raw: PublishedPort[]): PublishedPort[] {
         max: MAX_PORT,
         port: String(p.published),
       });
-    if (!Number.isInteger(target) || target < 1 || target > MAX_PORT)
-      throw userError("apps.ports.targetInvalid", { port: String(p.target) });
+    assertContainerPort(target);
     const protocol = p.protocol === "udp" ? "udp" : "tcp";
     const key = `${published}/${protocol}`;
     if (seen.has(key))
