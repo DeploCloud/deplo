@@ -11,6 +11,7 @@ import {
   MAX_UPLOAD_BYTES,
   ARCHIVE_TOO_LARGE,
 } from "@/lib/deploy/upload";
+import { uploadNameFromHeader } from "@/lib/deploy/upload-shared";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { userFacingMessage } from "@/lib/graphql/mask-error";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
@@ -57,8 +58,9 @@ export const POST = withRequestLocale(async function POST(
   }
   uploadsInFlight.add(appId);
   try {
-    const filename =
-      request.headers.get("x-upload-filename")?.trim() || "archive.tar.gz";
+    const filename = uploadNameFromHeader(
+      request.headers.get("x-upload-filename"),
+    );
     const ext = archiveExt(filename);
     if (!ext) {
       return errorResponse("routes.unsupportedArchive", 415);

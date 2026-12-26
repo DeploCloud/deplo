@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 
 import { __setExtractLimitsForTest, extractArchive } from "./upload";
+import { uploadNameFromHeader, uploadNameHeader } from "./upload-shared";
 
 // One deflated entry per file; `declared` lies about the inflated size like a crafted upload can.
 function makeZip(files: { name: string; data: Buffer; declared?: number }[]) {
@@ -163,4 +164,12 @@ describe("extractArchive", () => {
       __setExtractLimitsForTest(prev);
     }
   });
+});
+
+test("an archive's name reaches the server whatever letters it holds", () => {
+  for (const name of ["app.zip", "caffe\u0300.zip", "项目 100%.tar.gz"]) {
+    const h = new Headers({ "X-Upload-Filename": uploadNameHeader(name) });
+    assert.equal(uploadNameFromHeader(h.get("x-upload-filename")), name);
+  }
+  assert.equal(uploadNameFromHeader("50%.zip"), "50%.zip", "sent as it is");
 });
