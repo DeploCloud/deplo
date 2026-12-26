@@ -21,7 +21,7 @@ export function AgentStep({
       <div
         role="radiogroup"
         aria-label={t("steps.agent")}
-        className="grid w-full gap-2 sm:grid-cols-2 xl:flex-1 xl:auto-rows-fr"
+        className="grid w-full gap-2 sm:grid-cols-2 xl:flex-1"
       >
         {AGENTS.map((a) => (
           <AgentCard
@@ -95,7 +95,7 @@ export function AgentCard({
       onClick={onSelect}
       style={veil.style}
       className={cn(
-        "flex w-full items-start gap-3 rounded-xl border p-3 text-left backdrop-blur-lg transition-colors xl:items-center xl:px-4",
+        "flex w-full items-start gap-3 rounded-xl border p-3 text-left backdrop-blur-lg transition-colors min-[1400px]:px-4 xl:items-center",
         manual && "border-dashed",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:outline-none",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -105,7 +105,10 @@ export function AgentCard({
         veil.className,
       )}
     >
-      <AgentMark agent={agent} className="xl:size-10 xl:[&>svg]:size-5" />
+      <AgentMark
+        agent={agent}
+        className="min-[1400px]:size-10 min-[1400px]:[&>svg]:size-5"
+      />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{label(agent)}</span>
         <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">
