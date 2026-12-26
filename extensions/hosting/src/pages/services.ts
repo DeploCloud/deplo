@@ -148,11 +148,15 @@ export const facts = (rows: [string, Node | string | null | false][]) =>
 
 export const stateBadge = (
   { t }: Ctx,
-  { state }: Pick<ServiceShown, "state">,
-) => badge(t(`ui.common.state.${state}`), TONE[state]);
+  { state, job }: Pick<ServiceShown, "state" | "job">,
+) =>
+  // It is stopped while it moves: "Active" would say the opposite.
+  job === "move"
+    ? badge(t("ui.services.state.moving"), "warn")
+    : badge(t(`ui.common.state.${state}`), TONE[state]);
 
 const day = ({ ui }: Ctx, at: number) =>
-  new Date(at).toLocaleDateString(ui.lang, { dateStyle: "long" });
+  new Date(at).toLocaleDateString(ui.lang, { dateStyle: "medium" });
 
 // What each step of a creation is, in words; a step with no words of its own is "almost ready".
 const STEP: Record<string, string> = {
@@ -206,13 +210,20 @@ export function standing(ctx: Ctx, s: ServiceShown): HTMLElement | null {
   if (s.state === "failed") {
     const key = `ui.error.${s.error_code}`;
     const known = t(key);
+    // These say nothing of the reason, which is only in the words of the refusal.
+    const vague =
+      known === key ||
+      ["invalid_request", "invalid_value", "unavailable"].includes(
+        s.error_code ?? "",
+      );
     return notice(
       h(
         "div",
         null,
         h("p", null, known === key ? t("ui.services.failed.unknown") : known),
         h("p", null, t(`ui.services.failed.${s.error_owner ?? "deplo"}`)),
-        s.error_message &&
+        vague &&
+          s.error_message &&
           h(
             "p",
             { className: "muted" },
@@ -292,7 +303,7 @@ function amounts(lang: string) {
         : limit === "disk_gb" || limit === "backup_gb"
           ? number(n, "gigabyte")
           : limit === "bandwidth_mbit"
-            ? number(n, "megabit-per-second")
+            ? `${number(n)} Mbit/s`
             : number(n);
   return { size, sold };
 }

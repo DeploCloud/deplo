@@ -84,3 +84,38 @@ test("our pages name the billing system, the activation link and the App one way
     assert.ok(!/\b(first|their|this|the) link\b/i.test(text), key);
   }
 });
+
+test("a service that moves is not said to be active, and dates have one style", async (t) => {
+  const host = hosting();
+  await seed(host, {
+    services: [
+      { job: "move" },
+      { state: "closing", delete_after: "2027-01-01T10:00:00.000Z" },
+    ],
+  });
+  const open = (service: string) =>
+    openPage(t, host, "services", { query: { service } });
+  const moving = (await open("svc_1")).body.all(".badge");
+  assert.equal(moving[0].textContent, "Moving");
+  assert.match((await open("svc_2")).text(), /for good on Jan 1, 2027\./);
+});
+
+test("the reason of a failure is told once, and in detail only when it is vague", async (t) => {
+  const host = hosting();
+  const failed = (error_code: string, error_message: string) => ({
+    state: "failed" as const,
+    error_code,
+    error_message,
+    error_owner: "provider" as const,
+  });
+  await seed(host, {
+    services: [
+      failed("email_in_use", "A user with this email exists."),
+      failed("unavailable", "The App did not start in time."),
+    ],
+  });
+  const open = async (service: string) =>
+    (await openPage(t, host, "services", { query: { service } })).text();
+  assert.doesNotMatch(await open("svc_1"), /A user with this email exists/);
+  assert.match(await open("svc_2"), /The App did not start in time/);
+});
