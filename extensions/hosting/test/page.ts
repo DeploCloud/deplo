@@ -187,6 +187,9 @@ export function held(host: HostingHost, fn: string) {
   };
 }
 
+// What the first page of a test covered: a second one must not take the first's stand-ins for the real thing.
+let real: (readonly [string, PropertyDescriptor | undefined])[] | undefined;
+
 /** A page of ours open over `host`, as the person sees it. Undone after the test. */
 export async function openPage(
   after: { after(undo: () => void): void },
@@ -232,7 +235,7 @@ export async function openPage(
     HTMLInputElement: FakeInput,
     HTMLImageElement: FakeImage,
   };
-  const before = Object.keys(globals).map(
+  real ??= Object.keys(globals).map(
     (k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)] as const,
   );
   for (const [name, value] of Object.entries(globals))
@@ -240,9 +243,10 @@ export async function openPage(
   after.after(() => {
     // A page left open keeps asking: here it would draw on a document that is gone.
     timers.forEach(clearTimeout);
-    for (const [name, was] of before)
+    for (const [name, was] of real ?? [])
       if (was) Object.defineProperty(globalThis, name, was);
       else delete (globalThis as Record<string, unknown>)[name];
+    real = undefined;
   });
 
   let running = 0;
