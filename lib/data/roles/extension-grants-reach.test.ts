@@ -1,0 +1,159 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { and, asc, eq, like } from "drizzle-orm";
+
+import { runWithIdentity } from "../../auth/request-context";
+import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
+import { membershipCapabilities } from "../../db/schema/control-plane/access-control";
+import { instanceSettings } from "../../db/schema/control-plane/instance";
+import { projects } from "../../db/schema/control-plane/projects";
+import { packDepx } from "../../extensions/depx-test-helpers";
+import { install } from "../../extensions/host/host-test-helpers";
+import { UserError } from "../../i18n/user-error";
+import { nowIso } from "../../ids";
+import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
+import { updateMember } from "../members/assignment";
+import { ensureTeamRoles } from "./builtin-roles";
+import { updateExtensionGrants } from "./extension-grants";
+import { createRole, updateRole } from "./role-editing";
+
+const DEV = "user_dev";
+const LEAD = "user_lead";
+const INSPECT = "ext.dbg.inspect_app";
+const REPORT = "ext.dbg.read_report";
+
+const permissions = (reportReach: "team" | "resource") => [
+  {
+    name: INSPECT,
+    label: "Inspect one app",
+    reach: "resource",
+    defaults: { owner: true, member: false, viewer: false },
+  },
+  {
+    name: REPORT,
+    label: "Read the report",
+    reach: reportReach,
+    defaults: { owner: true, member: false, viewer: false },
+  },
+];
+
+let db: TestDb;
+let pg: PGlite;
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-reach-"));
+  await truncateAll(pg);
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: DEV, teamId: TEAM_A, role: "member", isInstanceAdmin: false },
+      { id: LEAD, teamId: TEAM_A, role: "member", isInstanceAdmin: false },
+    ],
+  });
+  await db.insert(instanceSettings).values({
+    id: "default",
+    experimentalFeaturesEnabled: true,
+    updatedAt: nowIso(),
+  });
+  await db.insert(projects).values({
+    id: "prc_site",
+    teamId: TEAM_A,
+    name: "Site",
+    slug: "site",
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+  await ensureTeamRoles(getDb(), TEAM_A);
+  await install(
+    packDepx({
+      slug: "dbg",
+      name: "Dbg",
+      permissions: [],
+      user_permissions: permissions("team"),
+      actions: { "dbg.inspect": INSPECT, "dbg.report": REPORT },
+    }),
+  );
+});
+
+const as = <T>(userId: string, fn: () => Promise<T>) =>
+  runWithIdentity({ userId, teamId: TEAM_A }, fn);
+
+const held = async (userId: string) =>
+  (
+    await db
+      .select({ name: membershipCapabilities.capability })
+      .from(membershipCapabilities)
+      .where(
+        and(
+          eq(membershipCapabilities.membershipId, `mem_${userId}`),
+          like(membershipCapabilities.capability, "ext.%"),
+        ),
+      )
+      .orderBy(asc(membershipCapabilities.capability))
+  ).map((r) => r.name);
+
+/** DEV holds a role limited to one project, with `ticked`. */
+async function limitedRole(ticked: string[]): Promise<string> {
+  const { id } = await as(USER_1, () =>
+    createRole({
+      name: "Dev",
+      capabilities: ["view"],
+      extensionPermissions: ticked,
+      scope: {
+        projectIds: ["prc_site"],
+        environmentIds: [],
+        folderIds: [],
+        appIds: [],
+      },
+    }),
+  );
+  await as(USER_1, () => updateMember({ userId: DEV, roleId: id }));
+  return id;
+}
+
+test("lifting a role's limit gives its holders no function permission the actor lacks", async () => {
+  const id = await limitedRole([INSPECT, REPORT]);
+  const lead = await as(USER_1, () =>
+    createRole({
+      name: "Lead",
+      capabilities: ["view", "manage_roles"],
+      extensionPermissions: [INSPECT],
+    }),
+  );
+  await as(USER_1, () => updateMember({ userId: LEAD, roleId: lead.id }));
+  await assert.rejects(
+    as(LEAD, () => updateRole({ id, name: "Dev", scope: null })),
+    (e) =>
+      e instanceof UserError &&
+      e.key === "members.roles.beyondYours" &&
+      e.message.includes(REPORT),
+  );
+  assert.deepEqual(await held(DEV), [INSPECT]);
+
+  // Unticked in the same save, nothing of it is handed out; whoever holds it lifts the limit as it is.
+  await as(LEAD, () =>
+    updateRole({
+      id,
+      name: "Dev",
+      scope: null,
+      extensionPermissions: [INSPECT],
+    }),
+  );
+  assert.deepEqual(await held(DEV), [INSPECT]);
+});
