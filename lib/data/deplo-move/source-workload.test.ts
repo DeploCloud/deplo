@@ -239,3 +239,42 @@ test("a server's own paths and read-only binds are never copied, and the step re
     ["hostpath:/srv/media:false"],
   );
 });
+
+test("a folder named by a variable, by ~ or by .. is listed as not copied", async () => {
+  await seedApp(db, {
+    id: "prj_env",
+    slug: "env",
+    serverId: SRV,
+    source: "compose",
+    repo: null,
+    compose: `services:
+  api:
+    image: api
+    volumes:
+      - \${DATA_DIR}/x:/config
+      - \${MEDIA:-/srv/media}/tv:/tv:ro
+      - /srv/$NAME/y:/y
+      - ~/home:/home
+      - ../shared:/shared
+      - ./conf:/etc/conf
+      - named:/named
+      - /srv/plain:/plain
+      - type: bind
+        source: \${LONG}
+        target: /long
+volumes:
+  named: {}
+`,
+  });
+  const caller = await copying();
+  const info = await moveWorkload(caller, { kind: "app", id: "prj_env" });
+  assert.deepEqual(info.hostPaths, [{ path: "/srv/plain", allowFile: true }]);
+  assert.deepEqual(info.skippedHostPaths?.sort(), [
+    "${DATA_DIR}/x",
+    "${LONG}",
+    "${MEDIA:-/srv/media}/tv",
+    "../shared",
+    "/srv/$NAME/y",
+    "~/home",
+  ]);
+});

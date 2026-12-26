@@ -8,7 +8,16 @@ import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
-import { composeTruthy } from "../../deploy/compose-lint/document";
+import {
+  composeTruthy,
+  interpolates,
+  loadComposeDoc,
+  type ComposeDocShape,
+} from "../../deploy/compose-lint/document";
+import {
+  isHostBindSource,
+  volumeSource,
+} from "../../deploy/compose-lint/volumes";
 import { stackFilesDir } from "../../deploy/deploy-key";
 import type {
   MovePauseResponse,
@@ -210,6 +219,24 @@ function composeBindModes(compose: string): Map<string, boolean> {
   return out;
 }
 
+// Folders only the server that runs the stack can place: a variable, `~` or `..` in the path.
+function unplacedBinds(compose: string): string[] {
+  const services = loadComposeDoc<ComposeDocShape>(compose)?.services;
+  const out = new Set<string>();
+  for (const svc of Object.values(services ?? {})) {
+    if (!Array.isArray(svc?.volumes)) continue;
+    for (const raw of svc.volumes) {
+      const src =
+        typeof raw === "string"
+          ? raw.match(/^(?:\$\{[^}]*\}|[^:])+/)?.[0]
+          : volumeSource(raw);
+      if (!src || !isHostBindSource(src)) continue;
+      if (!src.startsWith("/") || interpolates(src)) out.add(src.trim());
+    }
+  }
+  return [...out];
+}
+
 export function hostPathsOf(app: App): {
   copied: { path: string; allowFile: boolean }[];
   skipped: string[];
@@ -222,12 +249,12 @@ export function hostPathsOf(app: App): {
       add(canonicalPath(v.hostPath), !v.readOnly);
   const modes = composeBindModes(app.compose ?? "");
   for (const m of composeHostMounts(app.compose ?? "", stackFilesDir(app.slug)))
-    if (!m.stackRelative) {
+    if (!m.stackRelative && !interpolates(m.hostPath)) {
       const path = canonicalPath(m.hostPath);
       add(path, modes.get(path) ?? true);
     }
   const copied: { path: string; allowFile: boolean }[] = [];
-  const skipped: string[] = [];
+  const skipped = unplacedBinds(app.compose ?? "");
   for (const [path, w] of writable)
     if (w && !isServerOwned(path)) copied.push({ path, allowFile: true });
     else skipped.push(path);
