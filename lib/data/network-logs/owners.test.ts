@@ -610,6 +610,24 @@ test("two teams of one name are told apart by their address and id", async () =>
   );
 });
 
+test("a router of the platform's own names no App: the domain does", async () => {
+  await pooled();
+  await domain("prj_web");
+  await seedApp(bench.db, { id: "prj_link", slug: "link", teamId: TEAM_B });
+  const matches = await visits(
+    { router: "deplo-suspended-websecure-letsencrypt@docker" },
+    { router: "deplo-suspended-web-path-0a1b2c@docker" },
+    { router: "deplo-link@docker", host: "deplo.acme.com" },
+  );
+  assert.deepEqual(
+    matches.map((m) => [m.appId, m.teamId, m.name, m.rows.length]).sort(),
+    [
+      [null, null, null, 1],
+      ["prj_web", TEAM_A, "prj_web", 2],
+    ],
+  );
+});
+
 test("a visit to the panel never shows a token", async () => {
   await pooled();
   const at = { router: "deplo-panel@file", host: "deplo.acme.com" };

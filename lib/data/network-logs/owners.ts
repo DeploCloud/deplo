@@ -220,6 +220,8 @@ export async function tagConnections(
 
 const routerBody = (r: AccessRow) =>
   /^deplo-(.+)@docker$/.exec(r.router)?.[1] ?? null;
+// The page of a suspended App and the server agents' link to the panel.
+const PLATFORM_ROUTER = /^(?:suspended-web(?:secure)?(?:-.*)?|link)$/;
 // One image: the slug, then maybe a preview, then maybe a suffix that opens with the port.
 const ONE_IMAGE = /^([a-z0-9-]+)(?:__pr-\d+)?(?:__\d+(?:-.*)?)?$/;
 
@@ -363,7 +365,8 @@ export async function tagVisits(
 
   return read.flatMap(({ serverName, visits }) =>
     visits.map((r) => {
-      const body = routerBody(r);
+      const named = routerBody(r);
+      const body = named && !PLATFORM_ROUTER.test(named) ? named : null;
       const domainOf = byDomain(r);
       let owner = body ? byRouter(body, r) : domainOf;
       // A hand-written router can carry another App's name: the two teams are both said, neither as proven.
