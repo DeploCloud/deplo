@@ -67,6 +67,8 @@ export async function runCronSchedulerTick(
   if (state.ticking) return;
   state.ticking = true;
   const fire = shouldFire(now, state.lastFireAt);
+  // A tick that failed or held no lease leaves its minute for the next one: the dedupe key keeps it to one run.
+  let answered = false;
   try {
     if (!(await acquireLease(CRON_SCHEDULER_LEASE, state.owner, now))) return;
     const heartbeat = () => acquireLease(CRON_SCHEDULER_LEASE, state.owner);
@@ -74,12 +76,13 @@ export async function runCronSchedulerTick(
     // Paused after a Deplo move: the minutes pass unfired, so turning it on never replays them.
     if (fire && !(await schedulesPaused()))
       await fireDueJobs(replayWindow(now), heartbeat);
+    answered = true;
   } catch (e) {
     console.error(
       `[crons] scheduler tick failed: ${e instanceof Error ? e.message : String(e)}`,
     );
   } finally {
-    if (fire) state.lastFireAt = now;
+    if (fire && answered) state.lastFireAt = now;
     state.ticking = false;
   }
 }
