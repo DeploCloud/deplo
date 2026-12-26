@@ -51,7 +51,11 @@ export async function waitForGithub(
   const bucket = e instanceof GithubLimitedError ? e.bucket : RAW;
   const db = getDb();
   const [row] = await db
-    .select({ waits: deploymentsTable.waitCount })
+    .select({
+      waits: deploymentsTable.waitCount,
+      deployKey: deploymentsTable.deployKey,
+      seq: deploymentsTable.seq,
+    })
     .from(deploymentsTable)
     .where(eq(deploymentsTable.id, depId))
     .limit(1);
@@ -83,10 +87,23 @@ export async function waitForGithub(
     e instanceof GithubLimitedError
       ? e.until
       : new Date(Date.now() + BACKOFF_MIN[waits]! * 60_000).toISOString();
+  // A newer deploy of the same app is next: run after it, this one would put the older version back.
+  const [newer] = await db
+    .select({ id: deploymentsTable.id })
+    .from(deploymentsTable)
+    .where(
+      and(
+        eq(deploymentsTable.appId, target.appId),
+        eq(deploymentsTable.status, "queued"),
+        eq(deploymentsTable.deployKey, row?.deployKey ?? ""),
+        gt(deploymentsTable.seq, row?.seq ?? 0),
+      ),
+    )
+    .limit(1);
   const requeued = await db
     .update(deploymentsTable)
     .set({
-      status: "queued",
+      status: newer ? "canceled" : "queued",
       startedAt: null,
       waitUntil: until,
       waitReason:
@@ -104,6 +121,14 @@ export async function waitForGithub(
   // Stopped meanwhile: the cancel already settled it, and the wait went with the row.
   if (requeued.length === 0) return true;
   await setDeployState(target, { status: "queued" });
+  if (newer) {
+    log(
+      depId,
+      "warn",
+      `${e.message} A newer deploy is already queued, so this one was canceled.`,
+    );
+    return true;
+  }
   const next =
     e instanceof GithubLimitedError
       ? "starts by itself when it resets"
