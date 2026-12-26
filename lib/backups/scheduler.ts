@@ -21,7 +21,10 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { assembleBackup } from "../data/backup-rows";
 import type { Backup } from "../types/backup";
-import { sweepOrphanedBackupArtifacts } from "../data/backups/orphan-sweep";
+import {
+  reconcileInFlightBackupRuns,
+  sweepOrphanedBackupArtifacts,
+} from "../data/backups/orphan-sweep";
 import { runScheduledBackup } from "../data/backups/run-now";
 import {
   cronMatchesInZone,
@@ -83,6 +86,8 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
     if (await schedulesPaused()) return;
     const held = await acquireLease(BACKUP_SCHEDULER_LEASE, state.owner, now);
     if (!held) return;
+    // At startup a run cut by the restart is still too young to tell from a live one.
+    await reconcileInFlightBackupRuns();
 
     const minutes: Date[] = [];
     if (state.lastTickAt) {

@@ -198,7 +198,7 @@ export async function reconcileInFlightBackupRuns(): Promise<number> {
         path: "/storage",
       });
     console.warn(
-      `[deplo] reconciled ${reconciled.length} interrupted backup run(s) to failed on startup`,
+      `[deplo] reconciled ${reconciled.length} interrupted backup run(s) to failed`,
     );
   }
   return reconciled.length;

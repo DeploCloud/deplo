@@ -17,6 +17,7 @@ import { seedApp, seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import {
   seedBackup,
   seedDatabase,
+  seedRun,
   seedS3,
   TRUNCATE_BACKUPS,
 } from "../data/backup-test-helpers";
@@ -386,4 +387,22 @@ test("a due backup still waiting when Deplo restarts runs after it", async () =>
     .from(backupsTable)
     .where(eq(backupsTable.id, "bkp_1"));
   assert.equal(row!.queuedAt, null);
+});
+
+// Read only at startup, a run cut there was too young to settle: it stayed "running" until the next restart.
+test("a backup cut by a restart is settled by a later tick, not only at startup", async () => {
+  await seedRun(db, {
+    id: "r_cut",
+    destinationId: "s3_1",
+    databaseId: "db_x",
+    status: "running",
+    startedAt: new Date(Date.now() - 100 * 60_000).toISOString(),
+    finishedAt: null,
+  });
+  await tick(new Date());
+  const [run] = await db
+    .select()
+    .from(backupRunsTable)
+    .where(eq(backupRunsTable.id, "r_cut"));
+  assert.equal(run!.status, "failed");
 });
