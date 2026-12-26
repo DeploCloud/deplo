@@ -366,3 +366,47 @@ test("an entry names who acted: the person, the extension alone, or Deplo", asyn
     );
   });
 });
+
+test("an App in a folder nobody shared stays out of a teammate's Activity", async () => {
+  await pg.exec(`
+    delete from membership_capabilities where capability = 'manage_team'
+      and membership_id in (select id from memberships where user_id = '${PLAIN}');
+    insert into folders (id, team_id, name, owner_user_id, created_at, updated_at)
+      values ('fld_private', '${TEAM_A}', 'Private', '${USER_1}', now(), now());
+    update apps set folder_id = 'fld_private' where id = '${APP_2}';`);
+  for (const [id, appId] of [
+    ["act_open", APP_1],
+    ["act_hidden", APP_2],
+    ["act_team", null],
+  ] as const)
+    await seedActivity(db, { id, teamId: TEAM_A, appId });
+  await seedRun("run_hidden", 1, [{ teamId: TEAM_A, target: APP_2 }]);
+  await seedRun("run_both", 2, [
+    { teamId: TEAM_A, target: APP_1 },
+    { teamId: TEAM_A, target: APP_2 },
+    { teamId: TEAM_A },
+  ]);
+  const seenBy = (userId: string) =>
+    runWithIdentity({ userId, teamId: TEAM_A }, async () => ({
+      ids: (await listActivity(50, { runs: true })).map((a) => a.id).sort(),
+      counted: (await activityCountsByType({ runs: true })).reduce(
+        (n, r) => n + r.count,
+        0,
+      ),
+      steps: (await listRunSteps("run_both")).map((x) => x.target),
+    }));
+  assert.deepEqual(await seenBy(PLAIN), {
+    ids: ["act_open", "act_team", "run_both"],
+    counted: 3,
+    steps: [APP_1, null],
+  });
+  assert.deepEqual(await seenBy(USER_1), {
+    ids: ["act_hidden", "act_open", "act_team", "run_both", "run_hidden"],
+    counted: 5,
+    steps: [APP_1, APP_2, null],
+  });
+  await pg.exec(
+    `insert into folder_grants (folder_id, user_id, capability) values ('fld_private', '${PLAIN}', 'view_logs')`,
+  );
+  assert.equal((await seenBy(PLAIN)).counted, 5);
+});

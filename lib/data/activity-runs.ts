@@ -35,7 +35,11 @@ import {
 } from "../membership";
 import type { Activity, ActivityRunStep } from "../types/activity";
 import { ACTOR_SYSTEM, type ActivityFilter } from "./activity";
-import { pickedResources, inScopedApps } from "./activity-scope";
+import {
+  pickedResources,
+  inScopedApps,
+  outsideHiddenFolders,
+} from "./activity-scope";
 import { authorOf, loadUserIdentities } from "./user-identity";
 
 // The steps this reader sees: their team's, on what their role reaches; or, for an instance admin, those with no team.
@@ -48,6 +52,7 @@ async function visibleSteps(
     where: and(
       instance ? isNull(steps.teamId) : eq(steps.teamId, teamId),
       apps?.(steps.target),
+      (await outsideHiddenFolders(teamId))?.(steps.target),
     )!,
     scoped: apps !== undefined,
   };

@@ -1,6 +1,16 @@
 import "server-only";
 
-import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
 import { getDb } from "../db/client";
@@ -9,6 +19,7 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import { currentMemberScope } from "../membership";
 import { narrowedScope } from "../auth/request-context";
 import { appScopeWhere } from "./app-graph-load";
+import { visibleFolderIds } from "./folder-access";
 
 /** Whether a column names an app a limited role or a narrowed token reaches; undefined when it reads the whole team. */
 export async function inScopedApps(): Promise<
@@ -39,6 +50,25 @@ export async function inScopedApps(): Promise<
         .from(appsTable)
         .where(clauses.length === 1 ? clauses[0] : and(...clauses)),
     );
+}
+
+/** Leaves out what names an App in a folder not shared with the reader; undefined when every folder is open to them. */
+export async function outsideHiddenFolders(
+  teamId: string,
+): Promise<((column: PgColumn) => SQL) | undefined> {
+  const folders = await visibleFolderIds(teamId);
+  if (folders === "all") return undefined;
+  const hidden = getDb()
+    .select({ id: appsTable.id })
+    .from(appsTable)
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        isNotNull(appsTable.folderId),
+        folders.size ? notInArray(appsTable.folderId, [...folders]) : undefined,
+      ),
+    );
+  return (column) => or(isNull(column), notInArray(column, hidden))!;
 }
 
 /** The team's apps and databases a resource filter picks: by id, or an app by its folder or project. */

@@ -21,7 +21,11 @@ import {
   activityParams as activityParamsTable,
 } from "../db/schema/control-plane/activity";
 import { countRuns, listRunEntries } from "./activity-runs";
-import { pickedResources, inScopedApps } from "./activity-scope";
+import {
+  pickedResources,
+  inScopedApps,
+  outsideHiddenFolders,
+} from "./activity-scope";
 import { assembleActivity, activityToRow } from "./infra-rows";
 import { authorOf, loadUserIdentities } from "./user-identity";
 import { getCurrentUser } from "../auth/current-user";
@@ -145,7 +149,7 @@ async function queryActivity(
       and(
         await teamActivityWhere(teamId, filter.instance),
         ...activityFilterWhere(teamId, filter),
-        await scopedActivityWhere(),
+        await scopedActivityWhere(teamId),
       ),
     )
     .orderBy(desc(activitiesTable.createdAt), desc(activitiesTable.seq))
@@ -216,8 +220,11 @@ async function teamActivityWhere(
     : own;
 }
 
-async function scopedActivityWhere(): Promise<SQL | undefined> {
-  return (await inScopedApps())?.(activitiesTable.appId);
+async function scopedActivityWhere(teamId: string): Promise<SQL | undefined> {
+  return and(
+    (await inScopedApps())?.(activitiesTable.appId),
+    (await outsideHiddenFolders(teamId))?.(activitiesTable.appId),
+  );
 }
 
 const withRuns = (f: ActivityFilter): boolean =>
@@ -238,7 +245,7 @@ export async function activityCountsByType(
       and(
         await teamActivityWhere(teamId, filter.instance),
         ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
-        await scopedActivityWhere(),
+        await scopedActivityWhere(teamId),
       ),
     )
     .groupBy(sql`1`)
@@ -273,7 +280,7 @@ export async function activityCountsByActor(
       and(
         await teamActivityWhere(teamId, filter.instance),
         ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
-        await scopedActivityWhere(),
+        await scopedActivityWhere(teamId),
       ),
     )
     .groupBy(sql`1`)
@@ -300,7 +307,9 @@ export async function listActivityActors(): Promise<
       actor: activitiesTable.actor,
     })
     .from(activitiesTable)
-    .where(and(await teamActivityWhere(teamId), await scopedActivityWhere()));
+    .where(
+      and(await teamActivityWhere(teamId), await scopedActivityWhere(teamId)),
+    );
   for (const { actorUserId } of await countRuns(teamId, {}))
     rows.push({
       actorUserId: actorUserId === ACTOR_SYSTEM ? null : actorUserId,
