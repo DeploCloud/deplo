@@ -75,3 +75,12 @@ test("inheritExtendedHostnames follows a same-file extends chain and stops on a 
   assert.equal(services.d.hostname, undefined);
   assert.equal(services.e.hostname, undefined);
 });
+
+test("composeClaimsReservedName: a network inherited through a same-file extends is a join", () => {
+  assert.equal(
+    composeClaimsReservedName(
+      `services:\n  base:\n    image: x\n    networks: [deplo]\n  traefik:\n    extends: {service: base}\n    networks: [own]\nnetworks:\n  own: {}`,
+    ),
+    "traefik",
+  );
+});

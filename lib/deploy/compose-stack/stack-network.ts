@@ -8,6 +8,7 @@ import {
   isInterpolated,
 } from "../compose-lint/document";
 import {
+  extendedServices,
   isDeploNetwork,
   serviceClaimedNames,
   serviceReservedClaim,
@@ -152,6 +153,12 @@ export function joinEveryService(opts: {
       : "";
   };
   const reserved = Object.keys(services).filter((name) => keepOff(name) !== "");
+  // compose merges a base's networks into what extends it, so the base stays off with it.
+  const heirOf = new Map(
+    reserved.flatMap((heir) =>
+      extendedServices(services, heir).map((base) => [base, heir] as const),
+    ),
+  );
   // Only `internal: true` is isolation - frontend/backend is organisation, not a request to be sealed.
   const internalNetworks = internalNetworkKeys(doc);
   const onlyInternal = (name: string): boolean => {
@@ -180,7 +187,9 @@ export function joinEveryService(opts: {
       else if (typeof nets === "object" && !("default" in nets))
         (nets as Record<string, unknown>).default = null;
     }
-    const why = keepOff(name);
+    const heir = heirOf.get(name);
+    const why =
+      keepOff(name) || (heir && `\`${heir}\` extends it, and ${keepOff(heir)}`);
     if (why) {
       input.onWarn?.(
         `Service \`${name}\` is kept off this environment's network because ${why}. ` +
@@ -212,9 +221,19 @@ export function collapseOntoStackNetwork(
     const joined = (declared ?? (defaultIsShared ? ["default"] : [])).filter(
       (k) => sharedKeys.has(k),
     );
-    if (joined.length === 0) continue;
     const claim = serviceReservedClaim(name, svc);
-    if (claim) throw userError("apps.compose.reservedName", { name: claim });
+    // Through a service it extends, or a key a variable fills in, it is on the network all the same.
+    const reaches = (keys: string[] | null) =>
+      (keys ?? []).some((k) => sharedKeys.has(k) || interpolates(k));
+    if (
+      claim &&
+      (joined.length > 0 ||
+        [name, ...extendedServices(services, name)].some((n) =>
+          reaches(declaredNetworkKeys(services[n])),
+        ))
+    )
+      throw userError("apps.compose.reservedName", { name: claim });
+    if (joined.length === 0) continue;
     if (declared === null) {
       svc.networks = [INFRA_NETWORK];
     } else if (Array.isArray(nets)) {
