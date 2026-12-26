@@ -170,3 +170,19 @@ test("the instance's own zone names an App without an address, and a preview ask
   assert.match(preview.host, /^web-pr-7-[0-9a-z]{6}\.apps\.acme\.com$/);
   assert.equal(preview.certProvider, "letsencrypt");
 });
+
+test("a long app name still gives each preview a label DNS accepts", () => {
+  const host = (appId: string, prNumber: number) =>
+    previewHost({
+      appId,
+      slug: "a".repeat(60),
+      prNumber,
+      baseDomain: "pr.acme.com",
+    }).host;
+  const hosts = [host("prj_1", 12), host("prj_1", 13), host("prj_2", 12)];
+  for (const h of hosts) {
+    assert.ok(h.split(".")[0]!.length <= 63, h);
+    assert.match(h, /-pr-1[23]\.pr\.acme\.com$/);
+  }
+  assert.equal(new Set(hosts).size, 3);
+});

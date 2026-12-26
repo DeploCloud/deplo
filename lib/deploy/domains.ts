@@ -509,8 +509,14 @@ export function previewHost(opts: {
   const label = `${opts.slug}-pr-${opts.prNumber}`;
   const base = (opts.baseDomain ?? "").trim().replace(/^\.+|\.+$/g, "");
   if (base) {
+    // DNS takes 63 characters a label; a cut one names its App by hash, as two may start alike.
+    const tail = `-${hash6(opts.appId)}-pr-${opts.prNumber}`;
+    const fits =
+      label.length <= 63
+        ? label
+        : `${opts.slug.slice(0, 63 - tail.length)}${tail}`;
     return {
-      host: `${label}.${base}`.toLowerCase(),
+      host: `${fits}.${base}`.toLowerCase(),
       certProvider: opts.https === false ? "none" : "letsencrypt",
     };
   }
