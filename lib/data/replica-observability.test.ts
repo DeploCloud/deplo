@@ -50,6 +50,7 @@ const instance = (n: number) => ({
 function fakeAgent(copies: number) {
   const opened: { container: string; timestamps?: boolean }[] = [];
   const pushers = new Map<string, (chunk: Buffer) => void>();
+  const enders = new Map<string, (error?: string) => void>();
   __setAgentConnectorForTest(
     async () =>
       ({
@@ -67,7 +68,7 @@ function fakeAgent(copies: number) {
               pushers.set(container, cb);
               return () => {};
             },
-            onExit: () => {},
+            onExit: (cb) => void enders.set(container, cb),
             write: () => {},
             close: () => {},
           };
@@ -81,6 +82,8 @@ function fakeAgent(copies: number) {
     opened,
     say: (n: number, text: string) =>
       pushers.get(`deplo-web-deplo-web-${n}`)!(Buffer.from(text)),
+    end: (n: number, error?: string) =>
+      enders.get(`deplo-web-deplo-web-${n}`)!(error),
   };
 }
 
@@ -187,6 +190,22 @@ test("the log snapshot of replicas is merged and tagged too", async () => {
   agent.say(2, "2026-11-10T10:00:02.000000000Z b\n");
   const snap = await pending;
   assert.equal(snap.text, "web-1 | a\nweb-2 | b\n");
+});
+
+test("a server that takes a second to answer still gives its logs", async () => {
+  const agent = fakeAgent(1);
+  const pending = runWithIdentity(asOwner, () => appLogsSnapshot(APP));
+  await new Promise((r) => setTimeout(r, 1_000));
+  agent.say(1, "late\n");
+  assert.equal((await pending).text, "late\n");
+});
+
+test("logs the server could not read are an error, not an empty log", async () => {
+  const agent = fakeAgent(1);
+  const pending = runWithIdentity(asOwner, () => appLogsSnapshot(APP));
+  await new Promise((r) => setTimeout(r, 50));
+  agent.end(1, "unreachable");
+  await assert.rejects(pending, /offline/);
 });
 
 test("the logs viewer offers all replicas first, then each copy", async () => {

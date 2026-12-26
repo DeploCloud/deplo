@@ -10,6 +10,8 @@ import { resolveDatabaseLogsTarget } from "./database-console";
 const MAX_LINES = 500;
 const MAX_BYTES = 64 * 1024;
 const QUIET_MS = 400;
+// A far server needs a few round trips before its first line.
+const FIRST_LINE_MS = 3_000;
 const HARD_MS = 5_000;
 
 export interface LogsSnapshot {
@@ -26,14 +28,14 @@ function drain(
   },
   cleanup: () => void,
 ): Promise<{ text: string; truncated: boolean }> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const decoder = new StringDecoder("utf8");
     let out = "";
     let truncated = false;
     let done = false;
     let quiet: NodeJS.Timeout | undefined;
 
-    const finish = () => {
+    const finish = (error?: string) => {
       if (done) return;
       done = true;
       clearTimeout(quiet);
@@ -42,13 +44,14 @@ function drain(
         handle.close();
       } catch {}
       cleanup();
-      resolve({ text: out, truncated });
+      if (error && !out) reject(new Error(streamFailure(error)));
+      else resolve({ text: out, truncated });
     };
 
     const hard = setTimeout(finish, HARD_MS);
-    const bump = () => {
+    const wait = (ms: number) => {
       clearTimeout(quiet);
-      quiet = setTimeout(finish, QUIET_MS);
+      quiet = setTimeout(finish, ms);
     };
 
     handle.onData((chunk) => {
@@ -58,9 +61,9 @@ function drain(
         out = out.slice(-MAX_BYTES);
         truncated = true;
       }
-      bump();
+      wait(QUIET_MS);
     });
-    bump();
+    wait(FIRST_LINE_MS);
     handle.onExit(finish);
   });
 }
@@ -102,6 +105,13 @@ export async function databaseLogsSnapshot(
 function clampLines(lines: number | undefined): number {
   if (!Number.isFinite(lines)) return 200;
   return Math.min(Math.max(Math.trunc(lines as number), 1), MAX_LINES);
+}
+
+function streamFailure(reason: string): string {
+  if (reason === "unreachable") return logsFailure(reason);
+  return reason === "not-found"
+    ? "The container is gone, so its logs can't be read."
+    : `The server could not read the logs (${reason}).`;
 }
 
 function logsFailure(reason: string): string {
