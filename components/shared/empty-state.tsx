@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { FillScreen } from "@/components/shared/fill-screen";
 import { DocsLink } from "@/components/ui/docs-link";
 import type { DocsTopic } from "@/lib/docs";
 
@@ -21,7 +20,7 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <FillScreen
+    <div
       className={cn(
         "flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-20 text-center",
         className,
@@ -44,6 +43,6 @@ export function EmptyState({
         </p>
       )}
       {action && <div className="mt-5">{action}</div>}
-    </FillScreen>
+    </div>
   );
 }
