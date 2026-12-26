@@ -15,10 +15,12 @@ dialog.large {
 }
 
 dialog[open] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
   animation: come 0.2s var(--ease);
+}
+
+/* Not a grid: up to 26.0, Safari stretches one to its max-height. */
+dialog > * + * {
+  margin-block-start: 16px;
 }
 
 dialog h2 {
