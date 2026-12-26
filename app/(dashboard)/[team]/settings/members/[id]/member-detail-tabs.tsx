@@ -207,7 +207,8 @@ export function MemberDetailTabs({
   const reachLimited = granular || role?.scope != null;
   const nothingTicked = ticked.length === 0 && hasPickableNodes(tree);
   const nothingAllowed =
-    (reachLimited ? onNodes : caps).filter((c) => c !== "view").length === 0;
+    (reachLimited ? onNodes : caps).filter((c) => c !== "view").length === 0 &&
+    (reachLimited || extPerms.length === 0);
   const blocked = readOnly || !roleId || nothingTicked || nothingAllowed;
   const blockedReason = readOnly
     ? null
