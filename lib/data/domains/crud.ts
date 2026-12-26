@@ -381,7 +381,11 @@ async function updateDomainUnlocked(
     next.stripPrefix = strip ? true : undefined;
   }
   if (patch.service !== undefined) next.service = nextApp ?? undefined;
-  if (patch.proxied !== undefined) {
+  // The form sends the switch on every save: only a flip may decide the route again.
+  if (
+    patch.proxied !== undefined &&
+    patch.proxied !== (current.proxied === true)
+  ) {
     next.proxied = patch.proxied || undefined;
     next.ssl = isRoutableDomain(next);
   }

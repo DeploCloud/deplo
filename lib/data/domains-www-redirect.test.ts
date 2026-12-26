@@ -11,6 +11,7 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { eq } from "drizzle-orm";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
@@ -299,4 +300,25 @@ test("renaming the canonical host carries the pair with it", async () => {
     "the generated companion follows the hostname it exists for",
   );
   assert.equal(www!.redirectTo, "example.org");
+});
+
+test("a save that leaves the Cloudflare switch alone keeps a drifted domain routed", async () => {
+  const d = await asUser1(() =>
+    addDomain("prj_1", "example.com", {
+      port: 3000,
+      certProvider: "letsencrypt",
+    }),
+  );
+  await db
+    .update(domainsTable)
+    .set({ status: "misconfigured" })
+    .where(eq(domainsTable.id, d.id));
+
+  await asUser1(() => updateDomain(d.id, { port: 8080, proxied: false }));
+
+  const routes = await routableRoutes("prj_1");
+  assert.deepEqual(
+    routes.map((r) => [r.name, r.port]),
+    [["example.com", 8080]],
+  );
 });
