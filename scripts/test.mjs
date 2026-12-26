@@ -16,10 +16,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SUITE = [
-  "lib/**/*.test.ts",
-  "components/**/*.test.ts",
-  "tests/**/*.test.ts",
-  "extensions/**/*.test.ts",
+  "lib/**/*.test.{ts,tsx}",
+  "components/**/*.test.{ts,tsx}",
+  "tests/**/*.test.{ts,tsx}",
+  "extensions/**/*.test.{ts,tsx}",
 ];
 
 const args = process.argv.slice(2);
@@ -30,7 +30,9 @@ const targets = args.filter((a) => !a.startsWith("-"));
 const patterns = targets.length
   ? targets.map((t) => {
       const s = statSync(path.resolve(root, t), { throwIfNoEntry: false });
-      return s?.isDirectory() ? `${t.replace(/\/$/, "")}/**/*.test.ts` : t;
+      return s?.isDirectory()
+        ? `${t.replace(/\/$/, "")}/**/*.test.{ts,tsx}`
+        : t;
     })
   : SUITE;
 const all = [
