@@ -10,7 +10,8 @@ import { dataAlreadyCopiedInto, markDataCopyFailed } from "../data-copy";
 import { moveMigrationServiceData } from "../migration-data/move";
 import {
   planMigrationDataMove,
-  type DataMoveService,
+  servicesLeftOut,
+  type UncopiedService,
 } from "../migration-data/plan";
 import { credentialFor as connectCredential } from "../migration-import/gates";
 import { importRunMembers } from "../migration-import/member-invites";
@@ -29,7 +30,7 @@ import { stopped } from "./stop";
 
 async function markUncopied(
   row: RunRow,
-  services: DataMoveService[],
+  services: UncopiedService[],
   why: string,
 ): Promise<void> {
   for (const d of services) {
@@ -100,6 +101,13 @@ export async function runDataPhase(
         message: note,
       });
 
+  const leftOut = await servicesLeftOut(row.id, row.teamId, planned);
+  await markUncopied(
+    row,
+    leftOut,
+    `${panelNameFor(row)} would not say what it mounts`,
+  );
+
   const planning = planned.filter((d) => d.volumes.length > 0);
   await noteTightDisks(
     row,
@@ -124,7 +132,7 @@ export async function runDataPhase(
     .set({ totalSteps: movable.length, doneSteps: 0 })
     .where(eq(runsTable.id, row.id));
 
-  let failedHere = unreachable.length;
+  let failedHere = unreachable.length + leftOut.length;
   const deadMachines = new Set<string>();
   for (const [i, d] of movable.entries()) {
     if (deadMachines.has(d.sourceServerId)) {

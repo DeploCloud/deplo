@@ -184,6 +184,7 @@ export const state = {
   targetStopRefusal: "",
   refuseConnect: new Set<string>(),
   goneAfterStop: false,
+  silentServices: new Set<string>(),
   extraWebMounts: [] as unknown[],
   webMounts: null as unknown[] | null,
   restored: [] as { serverId: string; header: unknown; bytes: Buffer }[],
@@ -209,6 +210,8 @@ function fakeSource() {
     if (procedure === "project.all") return json(PROJECT_TREE);
     if (procedure.endsWith(".one")) {
       const id = [...url.searchParams.values()][0] ?? "";
+      if (state.silentServices.has(id))
+        return new Response("busy", { status: 500 });
       const row = DETAILS[id];
       return row ? json(row) : new Response("not found", { status: 404 });
     }
@@ -495,6 +498,7 @@ export async function resetHarness(): Promise<void> {
     srv_migration_host: { "/etc/dokploy/x": CONFIG_DIR },
   };
   state.hostFiles = {};
+  state.silentServices.clear();
   state.extraWebMounts = [];
   state.webMounts = null;
   state.restored = [];

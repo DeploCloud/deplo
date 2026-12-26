@@ -1,5 +1,9 @@
 import "server-only";
 
+import { eq } from "drizzle-orm";
+
+import { getDb } from "../../db/client";
+import { migrationRunItems as itemsTable } from "../../db/schema/control-plane/migration";
 import { sourceClient } from "../../migration/source";
 import { withPanel } from "../../migration/map/source-platform";
 import {
@@ -55,6 +59,56 @@ export interface DataMoveService {
   sourceReachable: boolean;
   volumes: DataMoveVolume[];
   notes: string[];
+}
+
+export type UncopiedService = Pick<
+  DataMoveService,
+  | "path"
+  | "sourceKind"
+  | "sourceId"
+  | "sourceName"
+  | "targetKind"
+  | "targetId"
+  | "targetName"
+>;
+
+// What the run made that mounts storage but the plan does not name: the panel would not describe its source.
+export async function servicesLeftOut(
+  runId: string,
+  teamId: string,
+  planned: DataMoveService[],
+): Promise<UncopiedService[]> {
+  const seen = new Set(planned.map((d) => d.sourceId));
+  const items = await getDb()
+    .select({
+      path: itemsTable.path,
+      sourceKind: itemsTable.sourceKind,
+      sourceId: itemsTable.sourceId,
+      sourceName: itemsTable.sourceName,
+      targetId: itemsTable.targetId,
+    })
+    .from(itemsTable)
+    .where(eq(itemsTable.runId, runId));
+  const out: UncopiedService[] = [];
+  for (const [sourceId, target] of await runTargets(runId)) {
+    if (seen.has(sourceId)) continue;
+    const landed = await landedFor(teamId, target);
+    if (!landed || landed.volumes.length + landed.hostMounts.length === 0)
+      continue;
+    const item = items.find(
+      (i) => i.sourceId === sourceId && i.targetId === target.targetId,
+    );
+    if (item)
+      out.push({
+        ...target,
+        path: item.path,
+        sourceKind: item.sourceKind,
+        sourceId,
+        sourceName: item.sourceName,
+        targetName: landed.targetName,
+      });
+  }
+  return out;
 }
 
 /**
