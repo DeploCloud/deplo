@@ -631,9 +631,9 @@ describe("Deplo move: dump and restore", () => {
       [IP, T0],
     );
     await q(
-      `insert into ip_assignments (id, server_id, address, team_id, team_name, assigned_by, assigned_at, released_by, released_at)
-       values ('ipa_held', 'srv_worker', $1, 'team_a', 'A', 'staff', $2, null, null),
-         ('ipa_past', 'srv_worker', $1, 'team_b', 'B', 'staff', $2, 'staff', $2)`,
+      `insert into ip_assignments (id, server_id, address, team_id, team_name, assigned_by, assigned_at, released_by, released_at, release_open)
+       values ('ipa_held', 'srv_worker', $1, 'team_a', 'A', 'staff', $2, null, null, false),
+         ('ipa_past', 'srv_worker', $1, 'team_b', 'B', 'staff', $2, 'staff', $2, true)`,
       [IP, T0],
     );
     await q(
@@ -658,7 +658,7 @@ describe("Deplo move: dump and restore", () => {
     const pool = await q(`select server_id, address from server_ip_addresses`);
     assert.deepEqual(pool.rows, [{ server_id: "srv_new_host", address: HERE }]);
     const had = await q(
-      `select id, server_id, released_by, released_at is null as held from ip_assignments order by id`,
+      `select id, server_id, released_by, released_at is null as held, release_open from ip_assignments order by id`,
     );
     assert.deepEqual(had.rows, [
       {
@@ -666,12 +666,14 @@ describe("Deplo move: dump and restore", () => {
         server_id: "srv_new_host",
         released_by: "Deplo",
         held: false,
+        release_open: false,
       },
       {
         id: "ipa_past",
         server_id: "srv_new_host",
         released_by: "staff",
         held: false,
+        release_open: false,
       },
     ]);
     assert.deepEqual((await q(`select * from ip_ports_left`)).rows, []);

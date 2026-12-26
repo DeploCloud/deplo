@@ -40,7 +40,10 @@ import {
 } from "../data/updates";
 import { sweepUpdateLog } from "../data/update-log";
 import { sweepOldHistory } from "../data/history-retention";
-import { releaseOrphanAddresses } from "../data/ip-pool/orphans";
+import {
+  finishOpenReleases,
+  releaseOrphanAddresses,
+} from "../data/ip-pool/orphans";
 import { sweepIpAssignments } from "../data/ip-pool/pool";
 import { sweepWorkloadTransfers } from "../data/workload-transfers";
 import { sweepExtensionLog } from "../extensions/log-retention";
@@ -100,6 +103,7 @@ async function sweepAll(): Promise<void> {
   await settle("update log", () => sweepUpdateLog());
   await settle("old history", () => sweepOldHistory());
   await settle("freed addresses", releaseOrphanAddresses);
+  await settle("releases cut short", finishOpenReleases);
   await settle("ip assignments", async () => void (await sweepIpAssignments()));
   await settle("team transfers", () => sweepWorkloadTransfers());
   await settle("extension log", () => sweepExtensionLog());

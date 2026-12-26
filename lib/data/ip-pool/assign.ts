@@ -258,15 +258,14 @@ export async function releaseAddressAs(
           .returning({ kind: ipPortsLeft.kind, id: ipPortsLeft.workloadId });
       await tx
         .update(ipAssignments)
-        .set({ releasedAt: at, releasedBy: opts.actor })
+        .set({ releasedAt: at, releasedBy: opts.actor, releaseOpen: true })
         .where(eq(ipAssignments.id, row.id));
     });
     // Only now: whatever renders from here on no longer sees the address.
     const busy = row.appId ? [] : await busyDatabases(row, workloads.dbs);
     added.push(...busy);
     try {
-      await moveNetworks(row.serverId, row.teamId, row.address);
-      await unbind(row.serverId, row.address);
+      await takeOff(row);
     } catch (e) {
       // Still on the server: the team keeps it until a release goes through.
       await db.transaction(async (tx) => {
@@ -282,29 +281,76 @@ export async function releaseAddressAs(
             );
         await tx
           .update(ipAssignments)
-          .set({ releasedAt: null, releasedBy: null })
+          .set({ releasedAt: null, releasedBy: null, releaseOpen: false })
           .where(eq(ipAssignments.id, row.id));
       });
       throw e;
     }
-    const bounds = await teamBounds(row.teamId);
-    await recordRelease(
-      row,
-      activityText("teams.ipReleased", { address: row.address }),
-      opts.actor,
-    );
-    const moved = await moveTeamNames(
-      row.serverId,
-      row.teamId,
-      row.address,
-      opts.actor,
-    );
-    opts.onSaved?.();
     for (const { id } of busy) void reapplyWhenFree(id);
-    await reapplyPorts(row, workloads, opts.actor, bounds);
-    if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
-    await rerouteMoved(moved, bounds);
+    await settleRelease(row, workloads, opts);
   });
+}
+
+/** Goes on with a release a restart cut short, from wherever it stopped: every step can run again. */
+export async function finishRelease(assignmentId: string): Promise<void> {
+  const db = getDb();
+  const open = () =>
+    db
+      .select()
+      .from(ipAssignments)
+      .where(
+        and(
+          eq(ipAssignments.id, assignmentId),
+          eq(ipAssignments.releaseOpen, true),
+        ),
+      );
+  const [found] = await open();
+  if (!found) return;
+  await withKeyedLock(poolLock(found.serverId), async () => {
+    const [row] = await open();
+    if (!row) return;
+    const freed = await takeOff(row);
+    // Given again since: nobody else was on it then, and its ports are its new holder's.
+    const workloads = freed ? await mayHavePorts(row) : { apps: [], dbs: [] };
+    await settleRelease(row, workloads, { actor: row.releasedBy ?? "Deplo" });
+  });
+}
+
+/** Off the server, unless somebody was given it since: then only the networks are put right. */
+async function takeOff(row: Released): Promise<boolean> {
+  await moveNetworks(row.serverId, row.teamId, row.address);
+  if ((await heldOn(row.serverId)).some((h) => h.address === row.address))
+    return false;
+  await unbind(row.serverId, row.address);
+  return true;
+}
+
+/** The address is off the server: the names and the ports of what used it follow. */
+async function settleRelease(
+  row: Released,
+  workloads: Awaited<ReturnType<typeof mayHavePorts>>,
+  opts: { actor: string; onSaved?: () => void },
+): Promise<void> {
+  const bounds = await teamBounds(row.teamId);
+  await recordRelease(
+    row,
+    activityText("teams.ipReleased", { address: row.address }),
+    opts.actor,
+  );
+  const moved = await moveTeamNames(
+    row.serverId,
+    row.teamId,
+    row.address,
+    opts.actor,
+  );
+  opts.onSaved?.();
+  await reapplyPorts(row, workloads, opts.actor, bounds);
+  if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
+  await rerouteMoved(moved, bounds);
+  await getDb()
+    .update(ipAssignments)
+    .set({ releaseOpen: false })
+    .where(eq(ipAssignments.id, row.id));
 }
 
 /** After an App changed hands with an address: its names follow, and what runs is put on them. */

@@ -6,7 +6,8 @@ import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { ipAssignments } from "../../db/schema/control-plane/network";
-import { releaseAddressAs } from "./assign";
+import { servers as serversTable } from "../../db/schema/control-plane/servers";
+import { finishRelease, releaseAddressAs } from "./assign";
 
 /** Frees the addresses whose team is gone, or whose App is gone or in another team. One that cannot go yet is tried again by the maintenance sweep. */
 export async function releaseOrphanAddresses(): Promise<void> {
@@ -33,5 +34,18 @@ export async function releaseOrphanAddresses(): Promise<void> {
   for (const { id, address } of rows)
     await releaseAddressAs(id, { actor: "Deplo" }).catch((e) =>
       console.warn(`[deplo] ${address} is not freed yet:`, e),
+    );
+}
+
+/** The maintenance sweep: goes on with the releases a restart cut short, on the servers Deplo still has. */
+export async function finishOpenReleases(): Promise<void> {
+  const rows = await getDb()
+    .select({ id: ipAssignments.id, address: ipAssignments.address })
+    .from(ipAssignments)
+    .innerJoin(serversTable, eq(serversTable.id, ipAssignments.serverId))
+    .where(eq(ipAssignments.releaseOpen, true));
+  for (const { id, address } of rows)
+    await finishRelease(id).catch((e) =>
+      console.warn(`[deplo] the release of ${address} is not over yet:`, e),
     );
 }

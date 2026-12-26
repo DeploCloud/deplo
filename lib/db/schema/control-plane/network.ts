@@ -50,6 +50,8 @@ export const ipAssignments = pgTable(
     assignedAt: isoTimestamptz("assigned_at").notNull(),
     releasedBy: text("released_by"),
     releasedAt: isoTimestamptz("released_at"),
+    // Released, and still being taken off the server: the maintenance sweep goes on with one a restart cut short.
+    releaseOpen: boolean("release_open").notNull().default(false),
   },
   (t) => [
     index("ip_assignments_server_idx").on(t.serverId, t.address),

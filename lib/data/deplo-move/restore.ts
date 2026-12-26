@@ -345,6 +345,7 @@ function closeAssignments(rows: Row[], copy: Copy): void {
     const from = String(row.server_id);
     if (!copy.given.has(from)) copy.given.set(from, new Set());
     copy.given.get(from)!.add(String(row.address));
+    row.release_open = false;
     if (row.released_at != null) continue;
     row.released_at = copy.now;
     row.released_by = "Deplo";
