@@ -261,7 +261,11 @@ export function operations(
         const yes = await confirm(ctx, {
           title: t(`ui.services.confirm.${op}.title`, name),
           text: t(`ui.services.confirm.${op}.text`, { ...name, date }),
-          action: t(`ui.common.op.${op}`),
+          action: t(
+            op === "close"
+              ? "ui.services.confirm.close.action"
+              : "ui.common.op.suspend",
+          ),
           danger: true,
         });
         if (!yes) return;

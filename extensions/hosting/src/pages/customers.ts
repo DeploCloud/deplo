@@ -121,7 +121,14 @@ export function render(ctx: Ctx) {
           h(
             "div",
             { className: "row" },
-            button(t("ui.customers.send"), () => send(card)),
+            button(
+              t(
+                card.billing.sends_link
+                  ? "ui.customers.create_link"
+                  : "ui.customers.send",
+              ),
+              () => send(card),
+            ),
           ),
       ),
       !user && may.manage ? linkForm(card) : null,

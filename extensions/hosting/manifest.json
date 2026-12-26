@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "slug": "hosting",
   "name": "Hosting",
-  "description": "Sells ready Apps and resource packages to your customers, driven by your billing.",
+  "description": "Sells ready Apps and resource packages to your customers, driven by your billing system.",
   "version": "0.1.0",
   "author": {
     "name": "DeploCloud",
@@ -135,7 +135,7 @@
     },
     {
       "name": "ext.hosting.manage_servers",
-      "label": "Accept servers",
+      "label": "Accept servers for customers",
       "reach": "instance",
       "defaults": {
         "owner": false,
@@ -155,7 +155,7 @@
     },
     {
       "name": "ext.hosting.search_abuse",
-      "label": "Find who used an IP address",
+      "label": "Look up abuse reports",
       "reach": "instance",
       "defaults": {
         "owner": false,
@@ -175,7 +175,7 @@
     },
     {
       "name": "ext.hosting.manage_email",
-      "label": "Edit the activation email",
+      "label": "Manage emails",
       "reach": "instance",
       "defaults": {
         "owner": false,
@@ -185,7 +185,7 @@
     },
     {
       "name": "ext.hosting.manage_settings",
-      "label": "Change hosting settings",
+      "label": "Manage settings",
       "reach": "instance",
       "defaults": {
         "owner": false,

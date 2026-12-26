@@ -37,6 +37,11 @@ test("the manifest validates and every permission of a function is declared", ()
   assert.ok(db.ok, db.ok ? "" : db.errors.join("\n"));
 });
 
+test("a permission has one name, in the manifest and in English", () => {
+  for (const p of manifest.user_permissions!)
+    assert.equal(p.label, messages("en")[`permissions.${p.name}`]);
+});
+
 test("every function, schedule, event and webhook of the manifest is exported, and nothing else", () => {
   const names = (o: object) => Object.keys(o).sort();
   assert.deepEqual(names(worker), [
