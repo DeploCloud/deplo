@@ -182,6 +182,22 @@ test("only who may accept a server sees the button, and it is not red", async (t
   assert.ok(good(rows).every((r) => !r.mayAccept));
 });
 
+test("with no grace period, closing says that nothing brings it back", async (t) => {
+  const host = hosting();
+  host.deplo.settings.graceDays = 0;
+  await seed(host, { services: [{}] });
+  for (const [area, query] of [
+    ["services", { service: "svc_1" }],
+    ["customers", { customer: "cus_1" }],
+  ] as const) {
+    const page = await openPage(t, host, area, { query });
+    await page.press("Close");
+    const asks = dialog(page.body).textContent;
+    assert.match(asks, /cannot be cancelled/);
+    assert.doesNotMatch(asks, /you can cancel/);
+  }
+});
+
 test("the page says the address the link went to, not the one the order had", async (t) => {
   const host = hosting();
   const { userId } = host.deplo.addUser({ email: "anna@example.com" });

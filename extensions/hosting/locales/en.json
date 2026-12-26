@@ -267,6 +267,7 @@
   "ui.services.confirm.suspend.text": "The service of order {order} stops now. Its visitors read \"This service is temporarily unavailable.\" The data is kept, and you can reactivate it at any time.",
   "ui.services.confirm.close.title": "Close {service} of {customer}?",
   "ui.services.confirm.close.text": "The service of order {order} stops now. On {date} it is deleted for good, with its data and its backups. Until that day you can cancel the closure.",
+  "ui.services.confirm.close.now": "The service of order {order} stops now and is deleted for good, with its data and its backups. This closure cannot be cancelled.",
   "ui.services.confirm.close.failed": "The creation of order {order} did not work, and nothing of it is left. Once closed it cannot be tried again, and your billing system is told. To sell it again, place a new order.",
   "ui.services.confirm.close.action": "Close service",
   "ui.services.move.title": "Move to another server",

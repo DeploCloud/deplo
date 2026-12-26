@@ -279,7 +279,9 @@ export function operations(
           text: t(
             s.state === "failed"
               ? "ui.services.confirm.close.failed"
-              : `ui.services.confirm.${op}.text`,
+              : op === "close" && !more.graceDays
+                ? "ui.services.confirm.close.now"
+                : `ui.services.confirm.${op}.text`,
             { ...name, date },
           ),
           action: t(

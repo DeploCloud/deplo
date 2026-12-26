@@ -267,6 +267,7 @@
   "ui.services.confirm.suspend.text": "O serviço do pedido {order} para agora. Quem o visita lê \"Este serviço está temporariamente indisponível.\" Os dados são mantidos e você pode reativá-lo quando quiser.",
   "ui.services.confirm.close.title": "Encerrar {service} de {customer}?",
   "ui.services.confirm.close.text": "O serviço do pedido {order} para agora. Em {date} ele é excluído para sempre, com os dados e os backups. Até esse dia você pode cancelar o encerramento.",
+  "ui.services.confirm.close.now": "O serviço do pedido {order} para agora e é excluído para sempre, com os dados e os backups. Este encerramento não pode ser cancelado.",
   "ui.services.confirm.close.failed": "A criação do pedido {order} não funcionou e nada dele ficou. Depois de encerrado, não dá para tentar de novo, e o seu sistema de faturamento é avisado. Para vendê-lo de novo é preciso um novo pedido.",
   "ui.services.confirm.close.action": "Encerrar o serviço",
   "ui.services.move.title": "Mover para outro servidor",

@@ -267,6 +267,7 @@
   "ui.services.confirm.suspend.text": "Le service de la commande {order} s'arrête maintenant. Ses visiteurs lisent \"Ce service est temporairement indisponible.\" Les données sont conservées et vous pouvez le réactiver à tout moment.",
   "ui.services.confirm.close.title": "Fermer {service} de {customer} ?",
   "ui.services.confirm.close.text": "Le service de la commande {order} s'arrête maintenant. Le {date}, il est supprimé définitivement, avec ses données et ses sauvegardes. Jusque-là, vous pouvez annuler la fermeture.",
+  "ui.services.confirm.close.now": "Le service de la commande {order} s'arrête maintenant et est supprimé définitivement, avec ses données et ses sauvegardes. Cette fermeture ne peut pas être annulée.",
   "ui.services.confirm.close.failed": "La création de la commande {order} a échoué et il n'en reste rien. Une fois fermée, elle ne peut plus être réessayée, et votre système de facturation est prévenu. Pour la vendre à nouveau, il faut une nouvelle commande.",
   "ui.services.confirm.close.action": "Fermer le service",
   "ui.services.move.title": "Déplacer vers un autre serveur",
