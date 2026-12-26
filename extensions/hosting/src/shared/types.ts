@@ -57,6 +57,7 @@ export const STAFF_CODES = [
   "address_in_use",
   "address_is_main",
   "address_not_dedicated",
+  "address_is_usual",
   "integration_not_found",
   "integration_disabled",
   "callback_missing",

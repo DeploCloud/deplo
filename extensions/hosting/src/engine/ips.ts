@@ -4,7 +4,7 @@ import type { IpKind, ServiceIpRow, ServiceRow } from "../shared/types";
 import { act, at, Refused, type Run } from "./run";
 
 export const isFree = (p: PoolAddress) =>
-  p.kind === "dedicated" && p.onServer && !p.holder;
+  p.kind === "dedicated" && !p.usual && p.onServer && !p.holder;
 
 /** An App that opens ports needs the address on its team before it exists. */
 export async function opensPorts(

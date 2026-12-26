@@ -168,6 +168,13 @@ const noAddress = () =>
   );
 const inUse = () =>
   refuse("address_in_use", "provider", "Somebody already uses this address.");
+/** Everybody on a shared address goes out from it: whoever had it would answer for all of them. */
+const isUsual = () =>
+  refuse(
+    "address_is_usual",
+    "provider",
+    "Everybody without an address of their own goes out from this one.",
+  );
 const again = (message = "The change did not end. Try again in a minute.") =>
   refuse("unavailable", "deplo", message, { retryAfter: 60 });
 const unread = (code: ErrorCode) =>
@@ -405,6 +412,7 @@ const setKind: Fn<
   const now = pool.value.find((a) => a.address === address);
   if (!now) return noAddress();
   if (now.kind === kind) return ok(null);
+  if (kind === "dedicated" && now.usual) return isUsual();
   if (now.holder) return inUse();
   const users = new Set(
     (await addressesOn(serverId, address)).map((r) => r.service_id),
@@ -524,6 +532,7 @@ const assign: Fn<
     })) as ServiceIpRow[];
     const others = await addressesOn(serverId, address);
     if (at.holder && !isOurs(service, at.holder, others)) return inUse();
+    if (!at.holder && at.usual) return isUsual();
     if (!at.holder && at.kind !== "dedicated")
       return refuse(
         "address_not_dedicated",

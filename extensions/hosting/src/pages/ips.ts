@@ -26,7 +26,7 @@ export const offers = (
     ? ["finish"]
     : a.holder
       ? [a.owner?.service ? "release" : "open_server"]
-      : a.kind === "dedicated" && a.onServer
+      : a.kind === "dedicated" && a.onServer && !a.usual
         ? ["assign"]
         : [];
 export const canChangeUse = (a: Address) =>
@@ -142,6 +142,7 @@ export function render(ctx: Ctx) {
         "div",
         null,
         h("div", { className: "mono ps-nowrap" }, a.address),
+        a.usual && h("div", { className: "muted" }, t("ui.ips.usual")),
         !a.onServer &&
           server.online &&
           badge(t("ui.ips.not_on_server"), "warn"),
@@ -188,7 +189,11 @@ export function render(ctx: Ctx) {
       [
         { value: "none", label: t("ui.ips.unused") },
         { value: "shared", label: t("ui.common.ip.shared") },
-        { value: "dedicated", label: t("ui.common.ip.dedicated") },
+        {
+          value: "dedicated",
+          label: t("ui.common.ip.dedicated"),
+          disabled: a.usual,
+        },
       ],
       a.kind ?? "none",
       async (v) => {

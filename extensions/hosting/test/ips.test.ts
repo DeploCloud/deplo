@@ -334,7 +334,8 @@ test("an address goes only to a service that runs on its server", async () => {
   assert.deepEqual(refused(await assign(host, "svc_1", "192.0.2.1")), [
     "address_not_found",
   ]);
-  assert.deepEqual(refused(await assign(host, "svc_1", SHARED)), [
+  host.deplo.pool[2].kind = null;
+  assert.deepEqual(refused(await assign(host, "svc_1", FREE_2)), [
     "address_not_dedicated",
   ]);
   assert.deepEqual(
@@ -370,7 +371,7 @@ test("an address in use does not leave the pool, and a free one does", async () 
   const host = hosting();
   await twoCustomers(host);
   await seed(host, { service_ips: [anIp()] });
-  assert.deepEqual(refused(await setKind(host, SHARED, "dedicated")), [
+  assert.deepEqual(refused(await setKind(host, SHARED, null)), [
     "address_in_use",
   ]);
   value(await assign(host, "svc_2"));
@@ -382,6 +383,34 @@ test("an address in use does not leave the pool, and a free one does", async () 
   ]);
   value(await setKind(host, FREE_2, null));
   assert.equal(host.deplo.pool.find((p) => p.address === FREE_2)?.kind, null);
+});
+
+test("the server's usual address is never one customer's own", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  assert.deepEqual(refused(await setKind(host, SHARED, "dedicated")), [
+    "address_is_usual",
+  ]);
+  assert.equal(host.deplo.pool[0].kind, "shared");
+  // Marked before this rule, or in Deplo itself.
+  host.deplo.pool[0].kind = "dedicated";
+  assert.deepEqual(offers((await list(host)).addresses[0]), []);
+  assert.deepEqual(refused(await assign(host, "svc_1", SHARED)), [
+    "address_is_usual",
+  ]);
+  value(await setKind(host, SHARED, "shared"));
+
+  const lab = await anActive();
+  lab.deplo.pool[0].kind = "dedicated";
+  await lab.seed({
+    services: [anOrder({ id: "svc_2", order_id: "2", ip_kind: "dedicated" })],
+  });
+  await lab.settle();
+  assert.deepEqual(
+    lab.held().map((a) => a.address),
+    [FREE],
+    "an order skips it",
+  );
 });
 
 test("the list names the customer who has each address, and nothing more of theirs", async () => {

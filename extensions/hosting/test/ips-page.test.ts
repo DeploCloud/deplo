@@ -52,6 +52,18 @@ test("a new use is asked before it is set, and Cancel leaves it as it was", asyn
   assert.equal(kind(), null);
 });
 
+test("the usual address says why it cannot be dedicated", async (t) => {
+  const page = await openPage(t, hosting(), "ips");
+  const [use] = page.body
+    .all("select")
+    .filter((s) => s.all("option").length === 3);
+  assert.deepEqual(
+    use.all("option").map((o) => o.disabled),
+    [false, false, true],
+  );
+  assert.match(page.text(), /goes out to the internet from it/);
+});
+
 test("an address is given to a service found by its customer", async (t) => {
   const host = hosting();
   await twoCustomers(host);
