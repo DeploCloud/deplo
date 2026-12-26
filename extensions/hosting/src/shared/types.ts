@@ -262,6 +262,8 @@ export interface ServiceIpRow {
   kind: IpKind;
   main: boolean;
   assignment_id: string | null;
+  /** Who of the staff gave it by hand: it was not sold, and stays until the service closes. */
+  given_by: string | null;
   created_at: string;
 }
 

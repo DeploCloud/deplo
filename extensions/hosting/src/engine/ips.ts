@@ -1,5 +1,5 @@
 import type { PoolAddress } from "@deplocloud/sdk/manifest";
-import { all, insert, remove } from "../shared/store";
+import { all, insert, remove, update } from "../shared/store";
 import type { IpKind, ServiceIpRow, ServiceRow } from "../shared/types";
 import { act, at, Refused, type Run } from "./run";
 
@@ -117,7 +117,8 @@ export async function letGo(
 
 /**
  * One change towards the addresses the service was sold, on this server: "more" until there is nothing left to
- * do, "none" when no address is free. `arriving` leaves those of another server alone.
+ * do, "none" when no address is free. `arriving` leaves those of another server alone. What staff gave by hand
+ * on this server was not sold: it is neither counted nor let go.
  */
 export async function settleIps(
   run: Run,
@@ -127,12 +128,13 @@ export async function settleIps(
   const { service: s, data } = run;
   const { serverId, appId } = to;
   const rows = await all("service_ips", { service_id: s.id });
+  const given = rows.filter((r) => r.server_id === serverId && r.given_by);
   const here = rows.filter(
-    (r) => r.server_id === serverId && r.kind === s.ip_kind,
+    (r) => r.server_id === serverId && r.kind === s.ip_kind && !r.given_by,
   );
-  const first = !here.some((r) => r.main);
+  const first = ![...here, ...given].some((r) => r.main);
 
-  if (s.ip_kind === "shared" && !here.length) {
+  if (s.ip_kind === "shared" && !here.length && !given.length) {
     const pool = await act("ip.pool.read", { serverId });
     const shared = pool.find((p) => p.kind === "shared" && p.onServer);
     // Only to be shown: the App answers there with or without this row.
@@ -181,8 +183,17 @@ export async function settleIps(
           .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
           .pop()
       : undefined;
-  const last = extra ?? rows.find((r) => !here.includes(r));
-  if (!last) return "done";
+  const last =
+    extra ?? rows.find((r) => !here.includes(r) && !given.includes(r));
+  if (!last) {
+    if (first && given.length)
+      await update(
+        "service_ips",
+        { service_id: s.id, address: given[0].address },
+        { main: true },
+      );
+    return "done";
+  }
   await letGo(s, last);
   return "more";
 }

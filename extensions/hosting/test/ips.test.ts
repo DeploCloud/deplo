@@ -3,11 +3,18 @@ import { test } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
 import { all, claim, one, update } from "../src/shared/store";
 import type { Result, ServiceIpRow } from "../src/shared/types";
-import { move } from "../src/engine";
+import { changePlan, lifecycle, move } from "../src/engine";
 import { lossOf, offers } from "../src/pages/ips";
 import type { HistoryRow, IpList, Takers } from "../src/staff/ips";
 import { anActive, anOrder, type Lab, time } from "./engine-kit";
-import { aCustomer, aService, anIp, hosting, type HostingHost } from "./host";
+import {
+  aCustomer,
+  aProduct,
+  aService,
+  anIp,
+  hosting,
+  type HostingHost,
+} from "./host";
 import { refused, seed, staffActions, twoCustomers, value } from "./sold";
 
 const FREE = "203.0.113.11";
@@ -235,6 +242,67 @@ test("an address left half way is given back when its service moves away", async
   );
   await settled(lab, "svc_1");
   assert.deepEqual(lab.held(), []);
+});
+
+test("an address staff gave stays through every change of plan, until the service closes", async () => {
+  const lab = await anActive();
+  value(await assign(lab.host, "svc_1"));
+  const ips = async () =>
+    (await lab.ips()).map((i) => [i.address, i.main, i.given_by !== null]);
+  const plan = async (id: string, change: object) => {
+    const product = aProduct({ id, ...change });
+    const r = await lab.run(async () =>
+      changePlan(
+        (await one("services", { id: "svc_1" }))!,
+        product,
+        null,
+        time(),
+      ),
+    );
+    assert.ok(r.ok, JSON.stringify(r));
+    await lab.settle();
+  };
+  await plan("bigger", { memory_mb: 4096 });
+  assert.deepEqual(await ips(), [[FREE, true, true]]);
+  // One sold beside it is one more, and the main stays where the domains point.
+  await plan("with-ip", { ip_kind: "dedicated" });
+  assert.deepEqual(await ips(), [
+    [FREE, true, true],
+    [FREE_2, false, false],
+  ]);
+  await plan("plain", {});
+  assert.deepEqual(await ips(), [[FREE, true, true]]);
+  assert.deepEqual(
+    lab.held().map((a) => a.address),
+    [FREE],
+  );
+  await lab.run(async () =>
+    lifecycle((await one("services", { id: "svc_1" }))!, "close", {
+      by: "billing",
+    }),
+  );
+  lab.tick(8 * 24 * 3600_000);
+  await lab.settle();
+  assert.deepEqual(lab.held(), []);
+  assert.deepEqual(await ips(), []);
+});
+
+test("the one staff gave becomes the main when the one that was sold goes", async () => {
+  const lab = await anActive({ ip_kind: "dedicated" });
+  value(await assign(lab.host, "svc_1", FREE_2));
+  await lab.run(async () =>
+    changePlan(
+      (await one("services", { id: "svc_1" }))!,
+      aProduct({ id: "other" }),
+      null,
+      time(),
+    ),
+  );
+  await lab.settle();
+  assert.deepEqual(
+    (await lab.ips()).map((i) => [i.address, i.main]),
+    [[FREE_2, true]],
+  );
 });
 
 test("a new order that gets an address takes it off whoever was left with its row", async () => {

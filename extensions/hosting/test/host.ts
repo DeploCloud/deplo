@@ -282,6 +282,7 @@ export const anIp = (change: Partial<ServiceIpRow> = {}): ServiceIpRow => ({
   kind: "shared",
   main: true,
   assignment_id: null,
+  given_by: null,
   created_at: AT,
   ...change,
 });

@@ -109,8 +109,10 @@ export async function addressesOn(
       promised += Math.max(
         0,
         s.ip_count -
-          given.filter((g) => g.service_id === s.id && g.kind === "dedicated")
-            .length,
+          given.filter(
+            (g) =>
+              g.service_id === s.id && g.kind === "dedicated" && !g.given_by,
+          ).length,
       );
   }
   const free = pool.filter(isFree).slice(promised, promised + count);

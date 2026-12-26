@@ -552,6 +552,7 @@ const assign: Fn<
       server_id: serverId,
       kind: "dedicated",
       main,
+      given_by: who?.userId ?? "staff",
     });
     if (!assignmentId) {
       if (!time.has(6_000)) {

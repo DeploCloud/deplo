@@ -434,6 +434,10 @@
           "type": "text",
           "nullable": true
         },
+        "given_by": {
+          "type": "text",
+          "nullable": true
+        },
         "created_at": {
           "type": "timestamptz",
           "default": "now"
