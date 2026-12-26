@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "@/lib/request-cache";
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -534,11 +534,17 @@ export async function reorderFolders(orderedIds: string[]): Promise<void> {
   if (!(await isInstanceAdmin()) && !(await hasCapability("manage_team")))
     throw userError("folders.reorderDenied");
   await getDb().transaction(async (tx) => {
+    // The Overview sends one level: every other folder keeps the order it has.
     const teamFolderIds = (
       await tx
         .select({ id: foldersTable.id })
         .from(foldersTable)
+        .leftJoin(
+          teamFolderOrder,
+          eq(teamFolderOrder.folderId, foldersTable.id),
+        )
         .where(eq(foldersTable.teamId, teamId))
+        .orderBy(asc(teamFolderOrder.position), desc(foldersTable.createdAt))
     ).map((r) => r.id);
     const next = mergeOrder(orderedIds, teamFolderIds);
     await tx.delete(teamFolderOrder).where(eq(teamFolderOrder.teamId, teamId));

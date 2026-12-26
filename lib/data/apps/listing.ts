@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "@/lib/request-cache";
-import { eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -92,7 +92,9 @@ export async function reorderApps(orderedIds: string[]): Promise<void> {
       await tx
         .select({ id: appsTable.id })
         .from(appsTable)
+        .leftJoin(teamAppOrder, eq(teamAppOrder.appId, appsTable.id))
         .where(eq(appsTable.teamId, teamId))
+        .orderBy(asc(teamAppOrder.position), desc(appsTable.updatedAt))
     ).map((r) => r.id);
     const valid = new Set(teamAppIds);
     const seen = new Set<string>();

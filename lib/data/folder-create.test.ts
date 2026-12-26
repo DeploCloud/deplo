@@ -7,7 +7,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { folders as foldersTable } from "../db/schema/control-plane/projects";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, TEAM_B } from "./identity-test-helpers";
-import { createFolder } from "./folders";
+import { createFolder, listFolders, reorderFolders } from "./folders";
 
 let db: TestDb;
 let pg: PGlite;
@@ -88,4 +88,24 @@ test("a folder can't nest under another team's folder", async () => {
       "a parent from another team is not visible and must be rejected",
     );
   });
+});
+
+test("reordering one level leaves the order of the others alone", async () => {
+  const names = () =>
+    as(OWNER_A, TEAM_A, async () => (await listFolders()).map((f) => f.name));
+  const { a, b, c, x, y } = await as(OWNER_A, TEAM_A, async () => {
+    const [a, b, c] = [
+      await createFolder("A"),
+      await createFolder("B"),
+      await createFolder("C"),
+    ];
+    const x = await createFolder("X", null, a.id);
+    const y = await createFolder("Y", null, a.id);
+    return { a, b, c, x, y };
+  });
+  await as(OWNER_A, TEAM_A, () => reorderFolders([c.id, a.id, b.id]));
+  assert.deepEqual(await names(), ["C", "A", "B", "X", "Y"]);
+
+  await as(OWNER_A, TEAM_A, () => reorderFolders([y.id, x.id]));
+  assert.deepEqual(await names(), ["Y", "X", "C", "A", "B"]);
 });

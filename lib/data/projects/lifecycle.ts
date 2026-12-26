@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, ne } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -231,7 +231,12 @@ export async function reorderProjects(orderedIds: string[]): Promise<void> {
       await tx
         .select({ id: projectsTable.id })
         .from(projectsTable)
+        .leftJoin(
+          teamProjectOrder,
+          eq(teamProjectOrder.projectId, projectsTable.id),
+        )
         .where(eq(projectsTable.teamId, teamId))
+        .orderBy(asc(teamProjectOrder.position), desc(projectsTable.createdAt))
     ).map((r) => r.id);
     const next = mergeOrder(orderedIds, teamProjectIds);
     await tx
