@@ -537,6 +537,7 @@ describe("the IP pool (DEP-282)", () => {
       address: V6,
       owned: [V6],
       required: false,
+      keepLoopback: true,
       drop: true,
       released: [],
     });

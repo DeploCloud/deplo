@@ -9,7 +9,7 @@ export interface PortBinding {
   owned: readonly string[];
   /** A port needs an address of the team's (`portsNeedAddress`). */
   required: boolean;
-  /** Outside hosting: with no address left, a port written on the server itself stays, on any other it closes. */
+  /** Outside hosting: a port written on the server itself stays, whatever address the team holds or gave back. */
   keepLoopback?: boolean;
   /** A render, not a save: a port with no address of the team's to go on is left out. */
   drop?: boolean;
@@ -29,6 +29,7 @@ const bracket = (ip: string) => (ip.includes(":") ? `[${ip}]` : ip);
 function checkOwned(service: string, ip: string, b: PortBinding): void {
   if (interpolates(ip))
     throw userError("apps.compose.portAddressFromVariable", { service });
+  if (b.keepLoopback && isLoopbackIp(bare(ip))) return;
   if (!b.owned.map(bare).includes(bare(ip)))
     throw userError("apps.compose.portAddressNotYours", {
       service,

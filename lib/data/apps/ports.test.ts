@@ -31,6 +31,8 @@ import {
 } from "../app-graph-test-helpers";
 import { setPoolAddress } from "../ip-pool/pool";
 import { assignAddress } from "../ip-pool/assign";
+import { portBindingFor } from "../ip-pool/binding";
+import { bindServicePorts } from "../../deploy/compose-stack/port-binding";
 import { createApp } from "./create";
 import { setAppPorts } from "./ports";
 import { updateAppSource } from "./source";
@@ -210,6 +212,32 @@ test("hosting: a compose file's ports need an address on the App's own server", 
     (e: unknown) =>
       (e as { key?: string }).key === "apps.compose.portAddressNotYours",
   );
+});
+
+test("a port written on 127.0.0.1 stays for a team with an address, but not in hosting", async () => {
+  await hold(SERVER_1, DEDICATED);
+  const local = COMPOSE("127.0.0.1");
+  await saveCompose(local);
+  const ports = async () =>
+    bindServicePorts(
+      "api",
+      ["127.0.0.1:8080:80", "8081:81"],
+      (await portBindingFor({
+        id: "prj_web",
+        teamId: TEAM_A,
+        serverId: SERVER_1,
+      }))!,
+    );
+  assert.deepEqual(await ports(), [
+    "127.0.0.1:8080:80",
+    `${DEDICATED}:8081:81`,
+  ]);
+  const refused = (e: unknown) =>
+    (e as { key?: string }).key === "apps.compose.portAddressNotYours";
+  await assert.rejects(saveCompose(COMPOSE("0.0.0.0")), refused);
+  hosting();
+  await assert.rejects(saveCompose(local), refused);
+  await assert.rejects(ports(), refused);
 });
 
 test("a compose file never names the address of another App of the team", async () => {

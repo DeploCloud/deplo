@@ -182,7 +182,7 @@ export async function portBindingFor(
     address: addressesOfApp(held, app)[0] ?? null,
     owned,
     required,
-    ...(required && !(await isHostingProfile()) && { keepLoopback: true }),
+    keepLoopback: !(await isHostingProfile()),
     drop: true,
     released,
   };
