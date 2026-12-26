@@ -533,8 +533,39 @@ test("a suspension left half way outlives the plan that ends before it", async (
   await lab.settle();
   assert.equal((await lab.service()).state, "suspended");
   assert.ok(lab.deplo.teams.get(s.team_id!)!.suspendedAt);
+  assert.deepEqual((await lab.told()).map((t) => t.type).sort(), [
+    "service.address_changed",
+    "service.state_changed",
+  ]);
+});
+
+test("a plan that changes the addresses tells the billing once, however its runs end", async () => {
+  const own = aProduct({ id: "own", ip_kind: "dedicated" });
+  const lab = await anActive();
+  await done(lab, own);
+  await lab.settle();
+  const told = await lab.told();
   assert.deepEqual(
-    (await lab.told()).map((t) => t.type),
-    ["service.state_changed"],
+    told.map((t) => t.type),
+    ["service.address_changed"],
   );
+  assert.deepEqual(
+    JSON.parse(told[0].body).service.ips.map(
+      (i: { address: string }) => i.address,
+    ),
+    ["203.0.113.11"],
+  );
+  await done(lab, SMALL);
+  await lab.settle();
+  assert.equal((await lab.told()).length, 2, "and back");
+  await done(lab, LARGE);
+  await lab.settle();
+  assert.equal((await lab.told()).length, 2, "the same addresses are no news");
+
+  const check = async (l: Lab, where: string) => {
+    const changed = (await l.service()).product_id === "own";
+    assert.equal((await l.told()).length, changed ? 1 : 0, where);
+  };
+  await everyDeath(anActive, (l) => ask(l, own), check);
+  await everyFault(anActive, (l) => ask(l, own), check);
 });

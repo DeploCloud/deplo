@@ -116,7 +116,7 @@ export async function tellAddress(s: ServiceRow, cause: string): Promise<void> {
 
 /** What `job_json` holds: what a dead run must leave to the next one. */
 export interface JobData {
-  /** When this creation, or move, began: the cause of its callbacks. */
+  /** When this creation, move or plan began: the cause of its callbacks. */
   attempt?: string;
   /** Its team already holds room on the server for other Apps. */
   counted?: boolean;
@@ -132,6 +132,8 @@ export interface JobData {
   restart?: boolean;
   /** Addresses Deplo refused to give. */
   refused?: string[];
+  /** The addresses before a plan that changes them. */
+  ips?: string;
   /** The plan to go back to. */
   before?: Partial<ServiceRow>;
   from?: string;

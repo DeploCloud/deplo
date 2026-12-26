@@ -1,6 +1,6 @@
 import { soldBy } from "../shared/service";
 import { call } from "../shared/host";
-import { one } from "../shared/store";
+import { all, one } from "../shared/store";
 import {
   type Addons,
   LIMIT_NAMES,
@@ -29,6 +29,7 @@ import {
   resourcesOf,
   type Run,
   type Steps,
+  tellAddress,
   writeQuota,
 } from "./run";
 
@@ -166,6 +167,12 @@ async function objection(s: ServiceRow, plan: Plan) {
   return null;
 }
 
+const addressesOf = async ({ id }: ServiceRow) =>
+  (await all("service_ips", { service_id: id }))
+    .map((r) => r.address)
+    .sort()
+    .join();
+
 /** Writes the new plan on the service for the job to carry out, or says why not. */
 export async function preparePlan(
   run: Run,
@@ -182,6 +189,9 @@ export async function preparePlan(
   // A change whose quota Deplo has not taken yet goes back to the plan before both.
   if (s.job !== "plan" || (s.step && s.step !== "quota") || !data.before)
     data.before = planOf(s);
+  data.attempt = at();
+  if (plan.value.ip_kind !== s.ip_kind || plan.value.ip_count !== s.ip_count)
+    data.ips ??= await addressesOf(s);
   delete data.ports;
   delete data.refused;
   // Stays set when another plan follows before the App took this one.
@@ -224,7 +234,12 @@ async function ips(run: Run): Promise<Next> {
   const appId = await holderOf(run);
   const now = await settleIps(run, { serverId: s.server_id!, appId });
   if (now === "more") return "ips";
-  if (now === "done") return "limits";
+  if (now === "done") {
+    if (data.ips !== undefined && data.ips !== (await addressesOf(s)))
+      await tellAddress(s, data.attempt!);
+    delete data.ips;
+    return "limits";
+  }
   delete data.refused;
   run.set(
     errorOf(
