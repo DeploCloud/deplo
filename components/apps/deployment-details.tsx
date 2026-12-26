@@ -109,12 +109,14 @@ export function DeploymentDetailsCard({
               can={canRollbackApps}
             />
           )}
-          <Button variant="outline" size="sm" asChild>
-            <a href={d.url} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="size-4" />
-              <CompactLabel>{t("visit")}</CompactLabel>
-            </a>
-          </Button>
+          {d.url && (
+            <Button variant="outline" size="sm" asChild>
+              <a href={d.url} target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="size-4" />
+                <CompactLabel>{t("visit")}</CompactLabel>
+              </a>
+            </Button>
+          )}
         </>
       }
     >
