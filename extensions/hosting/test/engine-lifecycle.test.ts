@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, mock, test } from "node:test";
 import { changePlan, lifecycle, move } from "../src/engine";
+import { dataOf } from "../src/engine/run";
 import { call } from "../src/shared/host";
 import { one, update } from "../src/shared/store";
 import type { LifecycleOp, ServiceRow, State } from "../src/shared/types";
@@ -129,7 +130,7 @@ for (const [mode, sold] of [
           return;
         }
         assert.equal(s.state, state, `${op}, ${where}`);
-        assert.equal(s.job_json, null, `${op}, ${where}`);
+        assert.equal(dataOf(s).op, undefined, `${op}, ${where}`);
         assert.equal(
           real.suspendedAt === null,
           state === "active",
@@ -343,6 +344,58 @@ test("a reactivation does not undo a team staff stopped whole", async () => {
     null,
     "it is not tried again behind their back",
   );
+});
+
+test("the only App of a customer: the billing does not start again a team staff stopped whole", async () => {
+  const ways: Record<string, (lab: Lab, teamId: string) => Promise<unknown>> = {
+    "after the billing's own stop": async (lab, teamId) => {
+      await done(lab, "suspend");
+      await lab.run(() => call("teams.suspend", { teamId }));
+    },
+    "and the billing closed and thought again": async (lab, teamId) => {
+      await done(lab, "suspend");
+      await lab.run(() => call("teams.suspend", { teamId }));
+      await done(lab, "close");
+      await done(lab, "cancel_close");
+    },
+    "after a closure that ended well": async (lab, teamId) => {
+      await done(lab, "close");
+      await done(lab, "cancel_close");
+      await done(lab, "reactivate");
+      await done(lab, "suspend");
+      lab.tick(1000);
+      await lab.run(() => call("teams.suspend", { teamId }));
+    },
+  };
+  for (const [where, stop] of Object.entries(ways)) {
+    const lab = await anActive();
+    const { team_id } = await lab.service();
+    await stop(lab, team_id!);
+    const r = await change(lab, "reactivate");
+    assert.equal(!r.ok && r.error.code, "suspended_by_staff", where);
+    assert.ok(lab.deplo.teams.get(team_id!)!.suspendedAt, where);
+    const back = await done(lab, "reactivate", { by: "staff" });
+    assert.equal(back.state, "active", where);
+    assert.equal(lab.deplo.teams.get(team_id!)!.suspendedAt, null, where);
+  }
+});
+
+test("a team that stopped with its last App starts again for the billing, whoever cancelled the closure", async () => {
+  const lab = await anActive({}, {});
+  await done(lab, "close");
+  await change(lab, "close", undefined, "svc_2");
+  const { team_id, app_id } = await lab.service();
+  const team = lab.deplo.teams.get(team_id!)!;
+  assert.ok(team.closesAt);
+  await lab.run(() => call("apps.cancel_close", { appId: app_id! }));
+  lab.tick();
+  await lab.host.schedule("reconcile");
+  await change(lab, "cancel_close", undefined, "svc_2");
+  assert.ok(team.suspendedAt);
+  assert.equal((await done(lab, "reactivate")).state, "active");
+  assert.equal(team.suspendedAt, null);
+  assert.ok((await change(lab, "reactivate", undefined, "svc_2")).ok);
+  assert.equal((await lab.service("svc_2")).job_json, null);
 });
 
 test("a service gone from Deplo: a close is done, another change says it is closed", async () => {

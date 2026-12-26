@@ -636,6 +636,46 @@ test("a new order reopens a team that is closing with its last App; not one staf
   assert.ok(team.suspendedAt);
 });
 
+test("a new order leaves stopped a team staff stopped, though its Apps were stopped already", async () => {
+  const lab = await ordered({})();
+  await lab.settle();
+  const { app_id, team_id } = await lab.service();
+  await lab.run(async () => {
+    await call("apps.suspend", { appId: app_id! });
+    await call("teams.suspend", { teamId: team_id! });
+  });
+  await lab.seed({ services: [anOrder({ id: "svc_2", order_id: "1043" })] });
+  await go(lab, "svc_2");
+  await lab.settle(3);
+  const second = await lab.service("svc_2");
+  assert.equal(second.state, "failed");
+  assert.match(second.error_message!, /Reactivate the team/);
+  assert.ok(lab.deplo.teams.get(team_id!)!.suspendedAt);
+});
+
+test("a new order reopens a team that is closing, whatever happens to the run", async () => {
+  await everyDeath(
+    async () => {
+      const lab = await ordered({})();
+      await lab.settle();
+      const { app_id } = await lab.service();
+      await lab.run(() => call("apps.close", { appId: app_id! }));
+      await lab.seed({
+        services: [anOrder({ id: "svc_2", order_id: "1043" })],
+      });
+      return lab;
+    },
+    (lab) => go(lab, "svc_2"),
+    async (lab, where) => {
+      const s = await lab.service("svc_2");
+      assert.equal(s.state, "active", where);
+      assert.equal(s.job_json, null, where);
+      const team = lab.deplo.teams.get(s.team_id!)!;
+      assert.deepEqual([team.closesAt, team.suspendedAt], [null, null], where);
+    },
+  );
+});
+
 test("a customer whose team and account went with the last App starts again", async () => {
   const lab = await ordered({})();
   await lab.settle();

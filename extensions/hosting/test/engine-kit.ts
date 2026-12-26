@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mock } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
+import { dataOf } from "../src/engine/run";
 import { budget } from "../src/shared/host";
 import {
   all,
@@ -176,7 +177,7 @@ export class Lab {
       }
       const left = (await this.run(() => all("services"))).filter(
         // A lifecycle change half way is no job, but it is there.
-        (s) => s.job ?? s.job_json,
+        (s) => s.job ?? dataOf(s).op,
       );
       const owed = await this.rows("ip_releases");
       if (!left.length && !owed.length) return;

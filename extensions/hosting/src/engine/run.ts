@@ -144,6 +144,8 @@ export interface JobData {
   short?: boolean;
   /** Why a move goes back. */
   why?: Refusal;
+  /** When its team stopped with its last App: that stop is not staff's. */
+  teamStop?: string;
   /** A lifecycle change that is written and not yet done. */
   op?: {
     op: LifecycleOp;
@@ -217,10 +219,11 @@ export class Run {
 
   /** The job is over; with an error, it did not end as asked. */
   over(error: Refusal | null = null): null {
-    const { op } = this.data;
+    const { op, teamStop } = this.data;
     for (const k of Object.keys(this.data))
       delete this.data[k as keyof JobData];
     if (op) this.data.op = op;
+    if (teamStop) this.data.teamStop = teamStop;
     this.set({ job: null, step: null, deadline_at: null, ...errorOf(error) });
     return null;
   }

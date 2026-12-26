@@ -231,6 +231,16 @@ export async function runReconcile(budget: Budget): Promise<void> {
       }
       const { server_id, ...rest } = real;
       Object.assign(seen, rest);
+      if (
+        s.mode === "app" &&
+        s.state === "closing" &&
+        real.state === "suspended" &&
+        team!.suspendedAt
+      )
+        seen.job_json = JSON.stringify({
+          ...dataOf(s),
+          teamStop: team!.suspendedAt,
+        } satisfies JobData);
       // Staff moved the App in Deplo's own pages: its addresses, and the billing, still have to follow.
       if (
         server_id &&

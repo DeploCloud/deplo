@@ -151,6 +151,8 @@ export async function lostTeam(run: Run): Promise<InstanceTeam | null> {
   return null;
 }
 
+const stopOf = (s: ServiceRow) => dataOf(s).teamStop;
+
 async function team(run: Run): Promise<Next> {
   const { service: s, customer: c, data } = run;
   const single = s.mode === "app";
@@ -166,7 +168,16 @@ async function team(run: Run): Promise<Next> {
     const t = await readTeam(known);
     if (t) {
       try {
+        if (t.suspendedAt && t.closesAt) {
+          data.teamStop = t.suspendedAt;
+          await run.save();
+        } else if (t.suspendedAt) {
+          const rows = await all("services", { team_id: t.id });
+          if (![s, ...rows].some((r) => stopOf(r) === t.suspendedAt))
+            return fail(run, TEAM_STOPPED);
+        }
         if (!(await openTeam(t))) return fail(run, TEAM_STOPPED);
+        delete data.teamStop;
       } catch (e) {
         // It may be on its way out with its last App: then the next look finds no team.
         if (e instanceof Refused) return SOON;

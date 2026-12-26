@@ -112,8 +112,18 @@ const suspendedByStaff = (order_id: string) =>
 
 /** Whether staff stopped it in Deplo's own pages, and no row says it yet. */
 async function stoppedInDeplo(s: ServiceRow): Promise<boolean> {
-  if (s.state !== "active" || !s.team_id) return false;
-  return realOf(s, await readTeam(s.team_id))?.suspended_by === "staff";
+  if (!s.team_id) return false;
+  if (s.state === "active")
+    return realOf(s, await readTeam(s.team_id))?.suspended_by === "staff";
+  if (s.state !== "suspended" || s.mode !== "app") return false;
+  // The Apps were stopped one by one: whoever stopped the whole team too is staff.
+  const team = await readTeam(s.team_id);
+  return (
+    !!team?.suspendedAt &&
+    !team.closesAt &&
+    !!team.apps?.every((a) => a.suspendedAt) &&
+    team.suspendedAt !== dataOf(s).teamStop
+  );
 }
 
 /** Who stopped the service, once this change is done. */
@@ -128,7 +138,7 @@ const stoppedBy = (s: ServiceRow, { op, by }: Change) =>
 
 /** The action itself, which Deplo lets repeat, and what the row learns from it. */
 async function change(
-  s: ServiceRow,
+  { service: s, data }: Run,
   { op, payUrl }: Change,
 ): Promise<Partial<ServiceRow>> {
   const single = s.mode === "app";
@@ -153,6 +163,7 @@ async function change(
       if (!(await openTeam(now)))
         throw new Refused("suspended_by_staff", TEAM_STOPPED.message);
       await act("apps.reactivate", app);
+      delete data.teamStop;
     } else await act("teams.reactivate", team);
     return { suspended_at: null, pay_url: null };
   }
@@ -162,6 +173,7 @@ async function change(
       : act("teams.close", team));
     return { delete_after: closesAt, suspended_at: s.suspended_at ?? at() };
   }
+  if (single && now.suspendedAt) data.teamStop = now.suspendedAt;
   await (single
     ? act("apps.cancel_close", app)
     : act("teams.cancel_close", team));
@@ -198,7 +210,7 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
   let learnt: Partial<ServiceRow>;
   try {
     learnt = {
-      ...(await change(s, asked)),
+      ...(await change(run, asked)),
       suspended_by: stoppedBy(s, asked),
     };
   } catch (e) {

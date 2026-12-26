@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, mock, test } from "node:test";
+import { dataOf } from "../src/engine/run";
 import { all } from "../src/shared/store";
 import type {
   CallbackType,
@@ -221,7 +222,7 @@ class Journey {
       news().filter((n) => n.type !== "service.address_changed");
     for (let i = 0; ; i++) {
       const left = await this.host.inside(async () => [
-        ...(await all("services")).filter((s) => s.job ?? s.job_json),
+        ...(await all("services")).filter((s) => s.job ?? dataOf(s).op),
         ...(await all("callbacks", { state: "queued" })),
       ]);
       if (!left.length && i && told().length >= types.length) break;
