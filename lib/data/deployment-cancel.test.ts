@@ -6,7 +6,10 @@ import { eq } from "drizzle-orm";
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
+import {
+  appPreviews as appPreviewsTable,
+  deployments as deploymentsTable,
+} from "../db/schema/control-plane/deployments";
 import { runWithIdentity } from "../auth/request-context";
 import {
   seedIdentity,
@@ -18,6 +21,7 @@ import {
   seedServer,
   seedApp,
   seedDeployment,
+  seedPreview,
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
@@ -29,6 +33,7 @@ import { listDeployments } from "./deployments/deployment-queries";
 import { deleteApp } from "./apps/delete";
 import { withKeyedLock } from "./keyed-mutex";
 import {
+  commitOutcome,
   settleIfCanceled,
   statusBeforeDeploy,
 } from "../deploy/build/deployment-state";
@@ -274,6 +279,69 @@ test("canceling one queued build leaves the service building while another is in
     "building",
     "dep_building is still in progress, so the service stays building",
   );
+});
+
+test("stopping an app's queued deploy settles it while one of its previews builds", async () => {
+  await db.delete(deploymentsTable);
+  await seedPreview(db, { id: "prv_1", appId: SVC, prNumber: 1 });
+  await seedDeployment(db, {
+    id: "dep_preview",
+    appId: SVC,
+    status: "building",
+    previewId: "prv_1",
+    environment: "preview",
+  });
+  await seedDeployment(db, { id: "dep_prod", appId: SVC, status: "queued" });
+  await queueDeploy(SVC);
+  await as(OWNER, TEAM_A, () => cancelDeployment("dep_prod"));
+  assert.equal(await appStatusOf(SVC), "active");
+});
+
+test("stopping a preview's queued deploy puts the preview back", async () => {
+  const previewStatus = async () =>
+    (await db.select().from(appPreviewsTable))[0]!.status;
+  await seedPreview(db, {
+    id: "prv_1",
+    appId: SVC,
+    prNumber: 1,
+    status: "queued",
+  });
+  for (const id of ["dep_p1", "dep_p2"])
+    await seedDeployment(db, {
+      id,
+      appId: SVC,
+      status: "queued",
+      previewId: "prv_1",
+      environment: "preview",
+    });
+  await db
+    .update(appPreviewsTable)
+    .set({ statusBeforeDeploy: "active", latestDeploymentId: "dep_p2" });
+  await as(OWNER, TEAM_A, () => cancelDeployment("dep_p2"));
+  assert.equal(await previewStatus(), "queued", "its other deploy still runs");
+  await as(OWNER, TEAM_A, () => cancelDeployment("dep_p1"));
+  assert.equal(await previewStatus(), "active");
+});
+
+test("stopping a deploy queued behind a first one keeps the app running", async () => {
+  await db
+    .update(appsTable)
+    .set({ status: "idle" })
+    .where(eq(appsTable.id, SVC));
+  await queueDeploy(SVC);
+  await queueDeploy(SVC);
+  await commitOutcome(
+    "dep_building",
+    { appId: SVC, teamId: TEAM_A, name: "svc", slug: "svc", kind: "app" },
+    { status: "ready" },
+    { status: "active" },
+  );
+  await db
+    .update(appsTable)
+    .set({ status: "building" })
+    .where(eq(appsTable.id, SVC));
+  await as(OWNER, TEAM_A, () => cancelDeployment("dep_queued"));
+  assert.equal(await appStatusOf(SVC), "active");
 });
 
 test("canceling does not clobber a service that isn't building/queued", async () => {

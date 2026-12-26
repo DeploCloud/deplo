@@ -149,6 +149,12 @@ export function targetFor(
     : { ...common, kind: "app" };
 }
 
+// Another deploy may be queued already: stopping that one goes back to how this one ended.
+const settledAs = (status: string) =>
+  status === "queued" || status === "building"
+    ? {}
+    : { statusBeforeDeploy: status };
+
 export async function settlePreviewDeployState(
   previewId: string,
   deployKey: string,
@@ -157,7 +163,7 @@ export async function settlePreviewDeployState(
   const rows = await getDb()
     .update(appPreviewsTable)
     .set({
-      ...(status === undefined ? {} : { status }),
+      ...(status === undefined ? {} : { status, ...settledAs(status) }),
       // The stack is about to exist again: from here on a teardown is owed.
       ...(status === "building" ? { tornDownAt: null } : {}),
       lastActivityAt: nowIso(),
@@ -202,7 +208,11 @@ export async function setDeployState(
   } else {
     await getDb()
       .update(appsTable)
-      .set({ ...patch, updatedAt: nowIso() })
+      .set({
+        ...patch,
+        ...(patch.status ? settledAs(patch.status) : {}),
+        updatedAt: nowIso(),
+      })
       .where(eq(appsTable.id, target.appId));
   }
   publishAppChanged(target.appId);

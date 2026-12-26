@@ -1,10 +1,22 @@
 import "server-only";
 
-import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  exists,
+  inArray,
+  isNull,
+  notExists,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
+import {
+  appPreviews as appPreviewsTable,
+  deployments as deploymentsTable,
+} from "../../db/schema/control-plane/deployments";
 import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireCapability, requireMembership } from "../../membership";
@@ -208,12 +220,48 @@ async function inProgressDeploymentRows(
 }
 
 async function settleAppAfterCancel(appId: string): Promise<void> {
+  await getDb()
+    .update(appPreviewsTable)
+    .set({
+      status: statusAfterStoppedBuild(appPreviewsTable),
+      updatedAt: nowIso(),
+    })
+    .where(
+      and(
+        eq(appPreviewsTable.appId, appId),
+        inArray(appPreviewsTable.status, IN_PROGRESS),
+        // The deploy it names is over: a preview being opened is queued before its deploy exists.
+        exists(
+          getDb()
+            .select({ id: deploymentsTable.id })
+            .from(deploymentsTable)
+            .where(
+              and(
+                eq(deploymentsTable.id, appPreviewsTable.latestDeploymentId),
+                eq(deploymentsTable.status, "canceled"),
+              ),
+            ),
+        ),
+        notExists(
+          getDb()
+            .select({ id: deploymentsTable.id })
+            .from(deploymentsTable)
+            .where(
+              and(
+                eq(deploymentsTable.previewId, appPreviewsTable.id),
+                inArray(deploymentsTable.status, IN_PROGRESS),
+              ),
+            ),
+        ),
+      ),
+    );
   const remaining = await getDb()
     .select({ id: deploymentsTable.id })
     .from(deploymentsTable)
     .where(
       and(
         eq(deploymentsTable.appId, appId),
+        isNull(deploymentsTable.previewId),
         inArray(deploymentsTable.status, IN_PROGRESS),
       ),
     )
