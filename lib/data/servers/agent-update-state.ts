@@ -4,6 +4,7 @@ import { and, eq, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { serverAgentUpdates } from "../../db/schema/control-plane/servers";
+import { SELF_UPDATE_TIMEOUT_MS } from "../../infra/agent-client/deadlines";
 import { AGENT_VERSION } from "../../version";
 
 export type AgentUpdateRow = typeof serverAgentUpdates.$inferSelect;
@@ -11,8 +12,8 @@ export type AgentUpdateFailure = "busy" | "unreachable" | "error" | "no_return";
 
 export const GIVE_UP_MS = 24 * 60 * 60_000;
 const MAX_BACKOFF_MIN = 60;
-// ponytail: a fixed bound on a claim whose process died; longer than any SelfUpdate plus its confirm loop.
-export const STALE_RUNNING_MS = 10 * 60_000;
+// shortcut: a fixed bound on a claim whose process died; it must outlast a SelfUpdate, its confirm loop and its held minute.
+export const STALE_RUNNING_MS = SELF_UPDATE_TIMEOUT_MS + 10 * 60_000;
 
 /** The view the dashboard reads: a server with no row is idle. */
 export interface AgentUpdateDTO {

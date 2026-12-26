@@ -7,7 +7,12 @@ import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { serverAgentUpdates } from "../../db/schema/control-plane/servers";
 import { AGENT_VERSION } from "../../version";
+import {
+  HELLO_TIMEOUT_MS,
+  SELF_UPDATE_TIMEOUT_MS,
+} from "../../infra/agent-client/deadlines";
 import { seedServerRow } from "../infra-test-helpers";
+import { rolloutTiming } from "./agent-rollout";
 import { markServerSeen } from "./agent-handshake";
 import {
   GIVE_UP_MS,
@@ -84,6 +89,15 @@ test("a running claim is taken back only once it is stale", async () => {
     null,
   );
   assert.ok(await claimAgentUpdate(ID, false, at(STALE_RUNNING_MS + 1)));
+});
+
+test("a claim outlives the slowest attempt: the download, the confirm loop and the minute it is held", () => {
+  const confirm =
+    rolloutTiming.confirmTries *
+    (rolloutTiming.confirmDelayMs + HELLO_TIMEOUT_MS);
+  assert.ok(
+    STALE_RUNNING_MS > SELF_UPDATE_TIMEOUT_MS + confirm + rolloutTiming.holdMs,
+  );
 });
 
 test("automatic waits for its retry time, manual does not", async () => {
