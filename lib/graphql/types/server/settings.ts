@@ -52,7 +52,7 @@ builder.mutationFields((t) => ({
     type: ServerRef,
     authScopes: { instanceAdmin: true },
     description:
-      'Change what a server is for: "everything", "build" or "storage". Leaving "everything" is refused while the host still has apps or databases on it. A server INSTALLED as backups-only has no Docker and stays pinned to "storage" until its install command is re-run on the host. "import" is not settable and a migration source is not convertible: the install command is the way in and the way out.',
+      'Change what a server is for: "everything", "build" or "storage". Leaving "everything" is refused while the host still has apps, databases or previews on it, and "storage" while an app is set to build there. A server INSTALLED as backups-only has no Docker and stays pinned to "storage" until its install command is re-run on the host. "import" is not settable and a migration source is not convertible: the install command is the way in and the way out.',
     args: {
       id: t.arg.id({ required: true }),
       role: t.arg({ type: ServerRoleEnum, required: true }),
