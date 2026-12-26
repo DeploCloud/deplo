@@ -485,7 +485,8 @@ function storageFailure(e: unknown): unknown {
       "CONFLICT",
       "A row with that primary key already exists.",
     );
-  if (pg.code?.startsWith("22") || pg.code === "23502")
+  // 54: a value past what a row or an index can hold.
+  if (/^(22|54)/.test(pg.code ?? "") || pg.code === "23502")
     return new V1Error(
       "BAD_INPUT",
       pg.message ?? "A value does not fit its column.",

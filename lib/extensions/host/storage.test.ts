@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { asc, eq, ne } from "drizzle-orm";
@@ -375,6 +376,17 @@ test("over its quota, every write answers CONFLICT while reads and deletes still
   assert.deepEqual(
     reasons.slice(0, 3),
     Array(3).fill("over the storage quota"),
+  );
+});
+
+test("a key too long for its index is BAD_INPUT, not Deplo's own fault", async () => {
+  const id = randomBytes(9000).toString("hex");
+  assert.equal(
+    await code(await cron(), "storage.insert", {
+      table: "item",
+      rows: [{ id }],
+    }),
+    "BAD_INPUT",
   );
 });
 
