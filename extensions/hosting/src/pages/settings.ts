@@ -1,9 +1,11 @@
 import {
   button,
+  confirm,
   type Ctx,
   empty,
   field,
   h,
+  notice,
   pager,
   skeleton,
   table,
@@ -59,25 +61,45 @@ export async function render(ctx: Ctx) {
           });
           return field(t(`ui.settings.field.${name}.label`), inputs[name], {
             name,
-            hint: `${t(`ui.settings.field.${name}.hint`)} ${t("ui.settings.range", { from, to })}`,
+            hint: t(`ui.settings.field.${name}.hint`),
           });
         }),
       ),
     );
     const said = h("span", { role: "status", className: "muted" });
+    const later = h("div", { role: "status" });
     const save = button(
       t("ui.common.save"),
       async () => {
         said.textContent = "";
+        later.replaceChildren();
         // Only what changed: somebody else may be changing the rest.
         const changed = Object.fromEntries(
           Object.entries(inputs)
             .filter(([n, i]) => i.value !== String(now[n as keyof Editable]))
             .map(([n, i]) => [n, i.valueAsNumber]),
         );
-        if (!(await call("settings.save", changed))) return;
+        if (
+          changed.graceDays === 0 &&
+          !(await confirm(ctx, {
+            title: t("ui.settings.no_grace"),
+            text: t("ui.settings.no_grace_text"),
+            action: t("ui.settings.no_grace_action"),
+          }))
+        )
+          return;
+        const saved = await call("settings.save", changed);
+        if (!saved) return;
         Object.assign(now, changed);
-        said.textContent = t("ui.common.saved");
+        const { notApplied } = saved.value;
+        if (notApplied.length)
+          later.replaceChildren(
+            notice(
+              t("ui.settings.not_applied", { names: notApplied.join(", ") }),
+              "warn",
+            ),
+          );
+        else said.textContent = t("ui.common.saved");
         await staff(0);
       },
       "primary",
@@ -85,7 +107,8 @@ export async function render(ctx: Ctx) {
     for (const g of groups) onEnter(g, save);
     return [
       ...groups,
-      h("div", { className: "row" }, save, said),
+      later,
+      h("div", { className: "row end" }, said, save),
       ...(now.skipped.length ? [skipped(now.skipped)] : []),
     ];
   }

@@ -48,7 +48,11 @@ const read: Fn<Record<string, never>, AllSettings> = async () =>
     skipped: (await readKv("selling.skipped")) ?? [],
   });
 
-const save: Fn<Partial<Editable>, null> = async (input, who) => {
+/** `notApplied`: the servers that take the new log days only at their next link. */
+const save: Fn<Partial<Editable>, { notApplied: string[] }> = async (
+  input,
+  who,
+) => {
   const given = [...OURS, ...DEPLOS].filter((n) => input[n] !== undefined);
   for (const name of given) {
     const value = input[name];
@@ -72,8 +76,9 @@ const save: Fn<Partial<Editable>, null> = async (input, who) => {
     );
   const [ours, deplos] = [pick(OURS), pick(DEPLOS)];
   // Deplo's first: it is the one that can refuse.
-  if (Object.keys(deplos).length)
-    await call("hosting.settings.write", { op: "write", ...deplos });
+  const { notApplied } = Object.keys(deplos).length
+    ? await call("hosting.settings.write", { op: "write", ...deplos })
+    : { notApplied: [] };
   if (Object.keys(ours).length)
     await writeKv("settings", { ...(await settings()), ...ours });
   if (given.length)
@@ -83,7 +88,7 @@ const save: Fn<Partial<Editable>, null> = async (input, who) => {
       null,
       given.map((n) => `${n}: ${input[n]}`).join(", "),
     );
-  return ok(null);
+  return ok({ notApplied });
 };
 
 const staffActions: Fn<{ page: number }, Page<StaffActionRow>> = async ({

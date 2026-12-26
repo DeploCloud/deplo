@@ -4,6 +4,7 @@ import { insert, writeKv } from "../src/shared/store";
 import type { Page, Result, StaffActionRow } from "../src/shared/types";
 import type { AllSettings } from "../src/staff/settings";
 import { type HostingHost, hosting } from "./host";
+import { openPage } from "./page";
 
 const save = (host: HostingHost, input: object) =>
   host.call<Result<null>>("settings.save", input);
@@ -74,6 +75,44 @@ test("the settings Deplo does not take leave ours as they were", async () => {
   const r = await save(host, { maxWaitMinutes: 30, graceDays: 3 });
   assert.ok(!r.ok);
   assert.equal((await read(host)).maxWaitMinutes, 15);
+});
+
+test("the servers that did not take the new days are named after the save", async (t) => {
+  const host = hosting();
+  host.deplo.notApplied = ["eu-2", "eu-3"];
+  assert.deepEqual(await save(host, { connectionLogDays: 30 }), {
+    ok: true,
+    value: { notApplied: ["eu-2", "eu-3"] },
+  });
+  assert.deepEqual(await save(host, { maxWaitMinutes: 20 }), {
+    ok: true,
+    value: { notApplied: [] },
+  });
+  const page = await openPage(t, host, "settings");
+  await page.set("accessLogDays", "31");
+  await page.press("Save");
+  assert.match(page.text(), /Saved\. .*eu-2, eu-3/);
+  host.deplo.notApplied = [];
+  await page.set("accessLogDays", "32");
+  await page.press("Save");
+  assert.doesNotMatch(page.text(), /eu-2/);
+});
+
+test("deleting closed services at once is asked first", async (t) => {
+  const host = hosting();
+  const { graceDays } = await read(host);
+  const page = await openPage(t, host, "settings");
+  await page.set("graceDays", "0");
+  await page.press("Save");
+  assert.equal((await read(host)).graceDays, graceDays);
+  await page.press("Cancel");
+  await page.press("Save");
+  await page.press("Delete at once");
+  assert.equal((await read(host)).graceDays, 0);
+  // It is 0 already: nothing to ask.
+  await page.set("maxWaitMinutes", "20");
+  await page.press("Save");
+  assert.equal((await read(host)).maxWaitMinutes, 20);
 });
 
 test("a skipped step can be brought back from here", async () => {

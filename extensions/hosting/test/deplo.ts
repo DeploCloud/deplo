@@ -182,6 +182,8 @@ export class Deplo {
       ],
     },
   ];
+  /** The servers a change of the log days does not reach at once. */
+  notApplied: string[] = [];
   settings = {
     graceDays: 7,
     connectionLogDays: 30,
@@ -673,8 +675,11 @@ export class Deplo {
     },
     "hosting.settings.write": ({ op, ...set }) =>
       op === "read"
-        ? this.settings
-        : (this.settings = { ...this.settings, ...set }),
+        ? { ...this.settings, notApplied: [] }
+        : {
+            ...(this.settings = { ...this.settings, ...set }),
+            notApplied: this.notApplied,
+          },
     "servers.accept": ({ serverId, accepted }) => {
       this.reach(serverId).accepted = accepted;
       return null;
