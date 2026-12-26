@@ -1,0 +1,348 @@
+/* controls */
+button,
+input:not([type="checkbox"], [type="radio"]),
+textarea {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+}
+
+/* As Deplo draws a field, so it matches the select beside it. */
+input:not([type="checkbox"], [type="radio"]),
+textarea {
+  width: 100%;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--input) 50%, var(--background));
+  transition: border-color 0.15s;
+}
+
+:is(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+
+input[readonly] {
+  color: var(--muted-foreground);
+}
+
+input[type="checkbox"] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--ring);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--input) 50%, var(--background));
+  appearance: none;
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+input[type="checkbox"]:checked::after {
+  width: 8px;
+  height: 4px;
+  margin-top: -3px;
+  border: solid var(--primary-foreground);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+  content: "";
+}
+
+button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+button:hover:enabled {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+button.primary,
+button.primary:hover:enabled {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+button.primary:hover:enabled {
+  background: color-mix(in srgb, var(--primary) 90%, var(--background));
+}
+
+button.danger,
+button.danger:hover:enabled {
+  border-color: var(--destructive);
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
+button.ghost {
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+button.ghost:hover:enabled {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 21px;
+}
+
+.label label {
+  font-weight: 500;
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.field-error {
+  color: var(--destructive);
+  font-size: 13px;
+}
+
+.field.copy {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.field.copy > :is(.label, p) {
+  grid-column: 1 / -1;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(var(--least, 200px), 100%), 1fr)
+  );
+  align-items: start;
+  gap: 16px;
+}
+
+.three {
+  --least: 140px;
+}
+
+/* A setting on one line: what it is, and its value at the end. */
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.setting > .field {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.setting > .field > .field-error {
+  grid-column: 1 / -1;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unit > span {
+  min-width: 60px;
+}
+
+input.short:not([type="checkbox"], [type="radio"]) {
+  width: 104px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.tip {
+  display: inline-flex;
+}
+
+.tip > button,
+.tip > button:hover:enabled {
+  min-height: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted-foreground);
+}
+
+.tip > button:hover:enabled {
+  color: var(--foreground);
+}
+
+.bubble {
+  position: fixed;
+  z-index: 10;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.tip:is(:hover, :focus-within) > .bubble {
+  opacity: 1;
+  visibility: visible;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(var(--least, 200px), 100%), 1fr)
+  );
+  gap: 12px;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--round);
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.choice > input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choice > span:last-child {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.choice .muted {
+  font-size: 13px;
+}
+
+.choice:hover {
+  border-color: var(--ring);
+}
+
+.choice:has(:checked) {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--background));
+}
+
+.choice:has(:checked) .tile {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.choice:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.choice:has(:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tab {
+  min-height: 32px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.tab:hover:enabled {
+  background: transparent;
+  color: var(--foreground);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+}

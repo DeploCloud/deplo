@@ -1,0 +1,82 @@
+/* over the page */
+dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--round);
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+
+dialog.large {
+  width: min(760px, calc(100vw - 32px));
+}
+
+dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  animation: come 0.2s var(--ease);
+}
+
+dialog h2 {
+  font-size: 16px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.savebar {
+  position: sticky;
+  z-index: 5;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--popover);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
+  animation: come 0.25s var(--ease);
+}
+
+.savebar > span {
+  padding-inline: 10px 16px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 6;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--round);
+  background: var(--popover);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
+  animation: come 0.25s var(--ease);
+}
+
+.toast > .icon {
+  color: var(--success);
+}
+
+.skeleton {
+  display: grid;
+  gap: 12px;
+}
+
+.skeleton > div {
+  height: 48px;
+  border-radius: var(--round);
+  background: var(--muted);
+  animation: pulse 2s ease-in-out infinite;
+}

@@ -1,0 +1,144 @@
+/* a step at a time */
+.wizard {
+  padding-block: clamp(0px, 4vh, 48px) 24px;
+}
+
+.wizard:not(.split) {
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+  text-align: center;
+}
+
+.wizard:not(.split) > .view {
+  position: static;
+  order: -1;
+  width: min(420px, 100%);
+}
+
+.wizard:not(.split) .acts {
+  justify-content: center;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  animation: come 0.35s var(--ease);
+}
+
+.says {
+  display: grid;
+  gap: 4px;
+}
+
+.says h2,
+.route h3 {
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+}
+
+.route {
+  display: grid;
+  max-width: 660px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.route > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 18px;
+}
+
+.route > li.now {
+  padding-bottom: 32px;
+}
+
+/* The way from a step to the next: walked, or still to walk. */
+.route > li:not(:last-child)::before {
+  position: absolute;
+  top: 30px;
+  bottom: 4px;
+  left: 12.5px;
+  width: 1px;
+  background: var(--border);
+  content: "";
+}
+
+.route > li.done::before {
+  background: color-mix(in srgb, var(--primary) 45%, var(--background));
+}
+
+.route > li > .row {
+  min-height: 26px;
+  color: var(--muted-foreground);
+}
+
+.route .said {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--border);
+}
+
+.route .link {
+  font-weight: 500;
+}
+
+.route .link:hover {
+  color: var(--foreground);
+}
+
+.route > li.done > .row > :first-child {
+  color: var(--foreground);
+}
+
+.dot {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.done > .dot {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--background));
+  color: var(--primary);
+}
+
+.now > .dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.ticks {
+  display: flex;
+  gap: 4px;
+}
+
+.ticks > i {
+  width: 18px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.ticks > i.done {
+  background: var(--primary);
+}

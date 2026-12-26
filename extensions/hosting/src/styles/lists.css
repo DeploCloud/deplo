@@ -1,0 +1,276 @@
+/* tables */
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px 24px 12px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+th {
+  padding-block: 0 9px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+tbody tr {
+  position: relative;
+  transition: background-color 0.15s;
+}
+
+tbody tr:has(.link):hover .link,
+.line:has(.link):hover .link:not(.more) {
+  text-decoration: underline;
+  text-decoration-color: var(--ring);
+  text-underline-offset: 3px;
+}
+
+th:last-child,
+td:last-child {
+  padding-inline-end: 0;
+}
+
+td .row {
+  flex-wrap: nowrap;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.who > div,
+.who > span:last-child {
+  min-width: 0;
+}
+
+/* A name that opens the whole line it is on. */
+button.link,
+button.link:hover:enabled {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  white-space: normal;
+}
+
+.stack > button.link {
+  justify-self: start;
+}
+
+:is(tr, .line) button.link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+dd button.link {
+  text-decoration: underline;
+  text-decoration-color: var(--ring);
+  text-underline-offset: 3px;
+}
+
+button.link.more {
+  color: var(--muted-foreground);
+}
+
+.line:hover > .more {
+  color: var(--foreground);
+}
+
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background-color 0.15s;
+}
+
+.line > .grow {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+/* Above the name that opens the whole line. */
+.line > .row {
+  position: relative;
+}
+
+.line > .icon {
+  color: var(--tone, var(--muted-foreground));
+}
+
+.pager {
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .table:not(.plain) {
+    overflow: visible;
+    border: 0;
+  }
+
+  .table:not(.plain) :is(table, td:not([data-label])) {
+    display: block;
+  }
+
+  .table:not(.plain) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table:not(.plain) tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .table:not(.plain) tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table:not(.plain) td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The empty text after the slash is what a screen reader gets: it reads the header already. */
+  .table:not(.plain) td::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    color: var(--muted-foreground);
+  }
+
+  .table:not(.plain) td:not([data-label])::before {
+    content: none;
+  }
+
+  .table:not(.plain) td:empty {
+    display: none;
+  }
+
+  .table:not(.plain) td :not(button, option) {
+    white-space: normal;
+  }
+
+  .table:not(.plain) td > :is(.badge, button) {
+    justify-self: start;
+  }
+
+  .table:not(.plain) td .row {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px 16px;
+  padding-block: 9px;
+  border-top: 1px solid var(--border);
+}
+
+.facts dt {
+  color: var(--muted-foreground);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gauges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 20px 32px;
+}
+
+.gauge {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.gauge > :is(.meter, p) {
+  flex-basis: 100%;
+}
+
+/* A field, and the button that uses it. */
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.beside:has(.field-error) {
+  align-items: center;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filters > input {
+  flex: 1;
+  width: auto;
+  min-width: min(220px, 100%);
+  max-width: 420px;
+}
+
+.meter {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.meter rect {
+  fill: var(--muted);
+}
+
+.meter .part {
+  fill: var(--tone, var(--primary));
+}

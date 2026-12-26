@@ -1,0 +1,23 @@
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 16px;
+  }
+
+  button:not(.dot, .link, .tip > button),
+  input:not([type="checkbox"], [type="radio"]) {
+    min-height: 44px;
+  }
+
+  .step .acts > button.primary {
+    flex: 1;
+  }
+}

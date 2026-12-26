@@ -1,0 +1,346 @@
+/* Every color and the radius come from the theme the Shell sends, so dark mode follows it.
+   These are the panel's own tones it does not send: the solids of its drawings, and its washes. */
+:root {
+  --iso-top: #fafafa;
+  --iso-left: #e4e4e7;
+  --iso-right: #f0f0f1;
+  --iso-floor: #f4f4f5;
+  --iso-base: #fff;
+  --iso-shade-left: 45%;
+  --iso-shade-right: 25%;
+  --round: calc(var(--radius) * 1.2);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.dark {
+  --iso-top: #2b2b2b;
+  --iso-left: #000;
+  --iso-right: #141414;
+  --iso-floor: #161616;
+  --iso-base: #000;
+  --iso-shade-left: 30%;
+  --iso-shade-right: 17%;
+}
+
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 1380px);
+  align-content: start;
+  justify-content: center;
+  gap: 20px;
+  margin: 0;
+  padding: 24px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+.head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+}
+
+h2,
+h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+
+strong {
+  font-weight: 500;
+}
+
+main,
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.stack {
+  gap: 12px;
+}
+
+.stack.wide {
+  gap: 20px;
+}
+
+.stack.tight {
+  gap: 2px;
+}
+
+.muted {
+  color: var(--muted-foreground);
+}
+
+.small {
+  font-size: 13px;
+}
+
+.mono {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+}
+
+/* Read aloud, not drawn. */
+.hidden,
+body:has(.inside) > .title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.row.end {
+  justify-content: flex-end;
+}
+
+.row.between {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.head {
+  display: grid;
+  gap: 12px;
+}
+
+.head > button {
+  justify-self: start;
+  margin-inline-start: -12px;
+}
+
+.head > .row {
+  min-height: 36px;
+}
+
+/* It takes the focus only to be read aloud: nothing there can be pressed. */
+h2[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* What a page is about, and beside it what goes with it. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 34%, 460px);
+  align-items: start;
+  gap: 24px 64px;
+}
+
+.view {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.view > .scene {
+  width: 100%;
+}
+
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.stack.wide > .part + .part,
+.stack.wide > .lines + .part {
+  margin-top: 16px;
+}
+
+.narrow {
+  max-width: 640px;
+}
+
+.lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lines > * {
+  padding-block: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.lines > :last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.lines.wide > * {
+  padding-block: 24px;
+}
+
+.lines.wide > :first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.lines.wide > :last-child {
+  border-bottom: 0;
+}
+
+.notice {
+  --tone: var(--muted-foreground);
+  --wash: var(--card);
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+
+.notice:is(.good, .warn, .bad) {
+  --wash: color-mix(in srgb, var(--tone) 8%, var(--background));
+  border-color: color-mix(in srgb, var(--tone) 30%, var(--background));
+}
+
+.notice > .icon {
+  margin-top: 2.5px;
+  color: var(--tone);
+}
+
+.notice > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.good {
+  --tone: var(--success);
+}
+
+.warn {
+  --tone: var(--warning);
+}
+
+.bad {
+  --tone: var(--destructive);
+}
+
+p.notice {
+  max-width: none;
+}
+
+.badge {
+  --tone: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--muted);
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.badge:is(.good, .warn, .bad) {
+  background: color-mix(in srgb, var(--tone) 15%, var(--card));
+}
+
+.badge.good {
+  --tone: var(--success);
+}
+
+.badge.warn {
+  --tone: var(--warning);
+}
+
+.badge.bad {
+  --tone: var(--destructive);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 56px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--round);
+  text-align: center;
+}
+
+.empty strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.empty p {
+  max-width: 46ch;
+  margin-top: 4px;
+}
+
+.initials {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tile {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}

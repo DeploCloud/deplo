@@ -1,0 +1,199 @@
+/* drawings */
+.art {
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art * {
+  vector-effect: non-scaling-stroke;
+}
+
+.sketch {
+  color: var(--muted-foreground);
+  opacity: 0.6;
+  stroke: currentColor;
+}
+
+.scene {
+  animation: come 0.35s var(--ease);
+}
+
+.scene > * {
+  transform-box: fill-box;
+}
+
+.scan {
+  animation: scan 5s var(--ease) infinite alternate;
+}
+
+.bob {
+  animation: bob 2s ease-in-out infinite alternate;
+}
+
+.blink {
+  animation: blink 1s ease-in-out infinite alternate;
+}
+
+.b1 {
+  animation-duration: 1.4s;
+  animation-delay: 0.5s;
+}
+
+.b2 {
+  animation-duration: 1.2s;
+  animation-delay: 0.9s;
+}
+
+.march polyline {
+  animation: march 1.2s linear infinite;
+}
+
+.drop {
+  animation: drop 2.6s var(--ease) infinite;
+}
+
+.wave {
+  transform-origin: center;
+  animation: wave 2.4s ease-out infinite;
+}
+
+.rise {
+  transform-origin: bottom;
+  animation: rise 0.6s var(--ease) backwards;
+}
+
+/* Along the cable: out of the billing system, round the corner, into the server. */
+.packet {
+  animation: packet 1.8s linear infinite backwards;
+}
+
+.packet.p1 {
+  animation-delay: 0.6s;
+}
+
+.packet.p2 {
+  animation-delay: 1.2s;
+}
+
+.drawn {
+  stroke-dasharray: 1;
+  vector-effect: none;
+  animation: drawn 0.9s ease-out;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes scan {
+  0%,
+  20% {
+    transform: translate(-26px, -34px);
+  }
+
+  80%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes blink {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+
+  35%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes wave {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes packet {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  54% {
+    transform: translate(67.2px, 38.8px);
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(124.8px, 5.5px);
+  }
+}
+
+@keyframes drawn {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
