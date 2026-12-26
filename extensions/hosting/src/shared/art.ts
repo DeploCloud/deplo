@@ -19,9 +19,11 @@ import {
   person,
   PLAIN,
   poly,
+  round,
   s,
   server,
   type Shape,
+  text,
   tint,
   type Tone,
   tube,
@@ -32,6 +34,9 @@ import {
 const STAGE: Shape = { at: [0, 0, 0], size: [3.6, 3.6, 1.9] };
 const scene = (...children: Node[]) =>
   draw("scene", [STAGE], 0.92, grid([1.8, 1.8, 0]), ...children);
+/** A small drawing for the line of a list: no floor, and it stands still. */
+const still = (shape: Shape, scale: number, ...children: Node[]) =>
+  draw("still", [shape], scale, ...children);
 const pad = (at: P, w: number, d: number) => box(at, [w, d, 0.12], FLOOR);
 const bar = (w: number, h: number, fill: string, x = 0, y = 0) =>
   s("rect", { x, y, width: w, height: h, rx: 2, fill, stroke: "none" });
@@ -356,7 +361,12 @@ export type ProductStep = "sells" | "app" | "size" | "extras" | "name";
 /** A product being put together: each step adds its piece. */
 export function productArt(
   step: ProductStep,
-  what: { managed: boolean; dedicated: boolean },
+  what: {
+    managed: boolean;
+    dedicated: boolean;
+    /** vCPU, memory and disk, each from 0 to 1. */
+    sizes: number[];
+  },
 ) {
   const at = ["sells", "app", "size", "extras", "name"].indexOf(step);
   const goods = what.managed
@@ -405,13 +415,13 @@ export function productArt(
     pad([0.4, 0.4, 0], 2.8, 2.8),
     goods,
     ...(at >= 2
-      ? [0.9, 0.55, 1.2].map((h, i) =>
+      ? what.sizes.map((size, i) =>
           s(
             "g",
             { class: at === 2 ? `rise b${i}` : "" },
             box(
               [0.7 + i * 0.42, 2.65, 0.12],
-              [0.28, 0.28, h],
+              [0.28, 0.28, round(0.2 + size * 1.1)],
               tint(`var(--chart-${[1, 3, 4][i]})`),
             ),
           ),
@@ -448,6 +458,255 @@ export const landing = () =>
     pad([0.7, 0.7, 0], 2.2, 2),
     server([1, 1.05, 0.12], 2, ["var(--success)", "var(--info)"]),
     moving("drop", cube([1.42, 1.32, 1.1], 0.66, INFO)),
+  );
+
+/* Drawings of what there is: each piece stands for something of the person's own. */
+const AMBER = tint("var(--warning)");
+const RED = tint("var(--destructive)");
+export type Look = "active" | "coming" | "stopped" | "failed";
+const LOOKS: Record<Look, Tone> = {
+  active: INFO,
+  coming: { ...GHOST, stroke: "var(--info)" },
+  stopped: AMBER,
+  failed: { ...GHOST, stroke: "var(--destructive)" },
+};
+/** The colour a number of the drawing beside it stands for. */
+export const swatch = (look: Look) =>
+  still(
+    { at: [0, 0, 0], size: [1, 1, 1] },
+    0.22,
+    cube([0, 0, 0], 1, LOOKS[look]),
+  );
+
+/** As many cubes as one looks at: past these each stands for more than one. */
+const SEEN = 25;
+/** Every service on the machine it runs on, a cube each. */
+export function fleet(counts: [Look, number][]) {
+  const total = counts.reduce((sum, [, n]) => sum + n, 0);
+  const share = Math.max(1, total / SEEN);
+  // Whatever there is of a kind is seen, however few they are.
+  const cubes = counts
+    .flatMap(([look, n]) =>
+      Array.from(
+        { length: n && Math.max(1, Math.floor(n / share)) },
+        () => look,
+      ),
+    )
+    .slice(0, SEEN);
+  const side = Math.max(3, Math.ceil(Math.sqrt(cubes.length)));
+  const [step, size] = [3 / side, 2.1 / side];
+  const places = Array.from({ length: side * side }, (_, i) => ({
+    look: cubes[i],
+    x: 0.3 + (i % side) * step + (step - size) / 2,
+    y: 0.3 + Math.floor(i / side) * step + (step - size) / 2,
+  }));
+  const H = 0.55;
+  return scene(
+    box(
+      [0, 0, 0],
+      [3.6, 3.6, H],
+      PLAIN,
+      ...[0, 1].map((n) =>
+        text(
+          "left",
+          [0.3, 3.6, 0.36 - n * 0.16],
+          [1.1 - n * 0.3],
+          "var(--ring)",
+        ),
+      ),
+      on(
+        "left",
+        [2.75, 3.6, H / 2],
+        ...["var(--success)", "var(--success)", "var(--ring)"].map((fill, i) =>
+          moving(
+            i ? "" : "blink",
+            s("circle", { cx: i * 13, r: 3, fill, stroke: "none" }),
+          ),
+        ),
+      ),
+    ),
+    ...places.map(({ look, x, y }) =>
+      look
+        ? look === "coming"
+          ? moving("drop", cube([x, y, H], size, LOOKS.coming))
+          : cube([x, y, H], size, LOOKS[look])
+        : box([x, y, H], [size, size, 0], {
+            ...GHOST,
+            stroke: "var(--border)",
+          }),
+    ),
+  );
+}
+
+/** A server, and how much of it is sold: its units fill from below. */
+export function rack(sold: number | null, look: "on" | "off" | "refused") {
+  const units = 5;
+  const full = sold === null ? 0 : Math.ceil(Math.min(1, sold) * units);
+  const light = {
+    on: "var(--success)",
+    off: "var(--destructive)",
+    refused: "var(--warning)",
+  }[look];
+  const tone = sold !== null && sold > 1 ? RED : INFO;
+  return still(
+    { at: [0, 0, 0], size: [1.9, 1.6, units * 0.46 + 0.1] },
+    0.62,
+    pad([0, 0, 0], 1.9, 1.6),
+    ...Array.from({ length: units }, (_, i) =>
+      server(
+        [0.2, 0.2, 0.12 + i * 0.46],
+        1,
+        [i === units - 1 || (look === "on" && i < full) ? light : null],
+        i < full ? tone : look === "off" ? { ...PLAIN, dash: "4 4" } : PLAIN,
+      ),
+    ),
+  );
+}
+
+/** What a product gives, at its size beside the biggest one: vCPU, memory and disk. */
+export function goods(managed: boolean, sizes: number[], onSale: boolean) {
+  const tone = onSale ? INFO : { ...GHOST, stroke: "var(--ring)" };
+  return still(
+    { at: [0, 0, 0], size: [2, 2.3, 1.1] },
+    0.5,
+    pad([0, 0, 0], 2, 2.3),
+    ...(managed
+      ? [
+          [0.25, 0.2],
+          [0.8, 0.2],
+          [0.25, 0.75],
+          [0.8, 0.75],
+        ].map(([x, y]) => cube([x, y, 0.12], 0.44, tone))
+      : [cube([0.3, 0.25, 0.12], 0.9, tone)]),
+    ...sizes.map((size, i) =>
+      box(
+        [0.3 + i * 0.52, 1.8, 0.12],
+        [0.28, 0.28, round(0.12 + size * 0.75)],
+        onSale ? tint(`var(--chart-${[1, 3, 4][i]})`) : PLAIN,
+      ),
+    ),
+  );
+}
+
+/** One service on its server, in the state it is in. */
+export function standingArt(look: Look, managed: boolean) {
+  const tone = LOOKS[look];
+  const light = {
+    active: "var(--success)",
+    coming: "var(--info)",
+    stopped: "var(--warning)",
+    failed: "var(--destructive)",
+  }[look];
+  return scene(
+    pad([0.4, 0.4, 0], 2.8, 2.6),
+    s(
+      "g",
+      {},
+      box([0.8, 0.8, 0.12], [2, 1.8, 0.5], PLAIN),
+      text("left", [1, 2.6, 0.38], [0.8]),
+      on(
+        "left",
+        [2.5, 2.6, 0.38],
+        moving("blink", s("circle", { r: 3.2, fill: light, stroke: "none" })),
+      ),
+    ),
+    ...(managed
+      ? [
+          [1.05, 0.95],
+          [1.85, 0.95],
+          [1.05, 1.75],
+          [1.85, 1.75],
+        ].map(([x, y]) => cube([x, y, 0.62], 0.6, tone))
+      : [
+          cube(
+            [1.3, 1.2, 0.62],
+            1,
+            tone,
+            iconOn(
+              "left",
+              [1.55, 2.2, 1.4],
+              look === "stopped"
+                ? "pause"
+                : look === "failed"
+                  ? "circle-x"
+                  : "box",
+              0.5,
+              tone.stroke,
+            ),
+          ),
+        ]),
+  );
+}
+
+/** Somebody, and a cube for each thing they have. */
+export function owner(looks: Look[]) {
+  const places = [
+    [0.55, 2.35],
+    [1.45, 2.35],
+    [2.35, 2.35],
+    [2.35, 1.45],
+    [2.35, 0.55],
+  ];
+  return scene(
+    pad([0.3, 0.3, 0], 3, 3),
+    tube([1.35, 1.35, 0.12], 0.62, 0.1, PLAIN),
+    person([1.35, 1.35, 0.22], INFO),
+    ...places.map(([x, y], i) =>
+      looks[i]
+        ? cube([x, y, 0.12], 0.6, LOOKS[looks[i]])
+        : box([x, y, 0.12], [0.6, 0.6, 0], {
+            ...GHOST,
+            stroke: "var(--border)",
+          }),
+    ),
+  );
+}
+
+/** The logs, and the line one is after. */
+export const searching = () =>
+  scene(
+    pad([0.4, 0.3, 0], 2.8, 2.9),
+    ...[0, 1, 2].map((i) =>
+      panel(
+        [0.75 + i * 0.3, 0.7 + i * 0.75, 0.12],
+        1.7,
+        1.6,
+        PLAIN,
+        ...(i === 2
+          ? [0, 1, 2, 3, 4, 5].map((n) =>
+              s("line", {
+                x1: 12,
+                x2: 44 + ((n * 23) % 36),
+                y1: 15 + n * 12,
+                y2: 15 + n * 12,
+                stroke: n === 3 ? "var(--info)" : "var(--ring)",
+                "stroke-width": n === 3 ? 4 : 1.5,
+              }),
+            )
+          : []),
+      ),
+    ),
+    moving(
+      "scan",
+      on(
+        "left",
+        [2.35, 2.75, 0.95],
+        s("line", {
+          x1: 17,
+          y1: 17,
+          x2: 38,
+          y2: 38,
+          stroke: "var(--info)",
+          "stroke-width": 5,
+        }),
+        s("circle", {
+          r: 24,
+          fill: "color-mix(in srgb, var(--info) 14%, transparent)",
+          stroke: "var(--info)",
+          "stroke-width": 2.5,
+        }),
+      ),
+    ),
   );
 
 /* Outline drawings: what an empty place is waiting for. No two alike. */
@@ -584,29 +843,6 @@ const SKETCHES = {
       slab([0, 0, 0], 2.6, 1.6),
       sign([0.35, 0.6, 0.1], "clock", 1),
       panel([1.6, 0.8, 0.1], 0.8, 0.46, GHOST),
-    ),
-  report: () =>
-    sketch(
-      area(3, 2.2, 1.7),
-      ...[0, 1, 2].map((i) =>
-        panel(
-          [0.35 + i * 0.35, 0.3 + i * 0.5, 0],
-          1.3,
-          1.5,
-          LINE,
-          ...(i === 2
-            ? [0, 1, 2, 3, 4].map((n) =>
-                s("line", {
-                  x1: 10,
-                  x2: 34 + ((n * 17) % 28),
-                  y1: 16 + n * 13,
-                  y2: 16 + n * 13,
-                }),
-              )
-            : []),
-        ),
-      ),
-      lens([2, 1.6, 0.85], 0.5),
     ),
   nobody: () =>
     sketch(

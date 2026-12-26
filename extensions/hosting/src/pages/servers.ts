@@ -1,3 +1,4 @@
+import { rack } from "../shared/art";
 import { icon } from "../shared/iso";
 import {
   badge,
@@ -8,7 +9,6 @@ import {
   gauge,
   h,
   meter,
-  notice,
   skeleton,
 } from "../shared/kit";
 import type { LimitName } from "../shared/types";
@@ -31,17 +31,19 @@ export function render(ctx: Ctx) {
       return root.replaceChildren(button(t("ui.common.retry"), () => list()));
     root.replaceChildren(
       got.value.length
-        ? h("div", { className: "tiles" }, ...got.value.map(card))
+        ? h("div", { className: "lines wide" }, ...got.value.map(line))
         : empty("servers", t("ui.servers.empty"), t("ui.servers.empty_text")),
     );
   }
 
-  const resource = (s: ServerRow, [key, limit]: (typeof RESOURCES)[number]) => {
-    const label = t(`ui.common.limit.${limit}`);
-    if (!s.room) return gauge(label, t("ui.servers.unknown"));
-    const [sold, room] = [s.sold[key], s.room[key]];
+  const resource = (
+    s: ServerRow,
+    left: NonNullable<ServerRow["room"]>,
+    [key, limit]: (typeof RESOURCES)[number],
+  ) => {
+    const [sold, room] = [s.sold[key], left[key]];
     return gauge(
-      label,
+      t(`ui.common.limit.${limit}`),
       room < 0
         ? badge(
             t("ui.servers.over", { amount: amount(ctx, limit, -room) }),
@@ -55,7 +57,7 @@ export function render(ctx: Ctx) {
     );
   };
 
-  const card = (s: ServerRow) => {
+  const line = (s: ServerRow) => {
     // Only a server that shares them needs somebody to accept it.
     const refused = s.sharedUserIds === true && !s.accepted;
     const why =
@@ -64,43 +66,68 @@ export function render(ctx: Ctx) {
       (s.room &&
         RESOURCES.some(([key]) => s.room![key] < 0) &&
         t("ui.servers.over_why"));
+    // As sold as what is most sold of it.
+    const sold =
+      s.room &&
+      Math.max(
+        ...RESOURCES.map(([key]) =>
+          s.sold[key]
+            ? s.sold[key] / Math.max(s.sold[key] + s.room![key], 1)
+            : 0,
+        ),
+      );
     return h(
       "section",
-      { className: "card" },
+      { className: "server" },
+      rack(sold, !s.online ? "off" : refused ? "refused" : "on"),
       h(
         "div",
-        { className: "who" },
-        h("span", { className: "tile" }, icon("server")),
-        h(
-          "div",
-          { className: "grow" },
-          h("h2", null, s.name),
-          h(
-            "p",
-            { className: "muted small" },
-            t("ui.servers.services", { count: s.services }),
-          ),
-        ),
-        !s.online && badge(t("ui.servers.offline"), "bad"),
-      ),
-      ...RESOURCES.map((r) => resource(s, r)),
-      why && notice(why, "warn"),
-      s.sharedUserIds === null &&
-        h("p", { className: "muted small" }, t("ui.servers.unchecked")),
-      s.sharedUserIds === true &&
-        (s.accepted || s.mayAccept) &&
+        { className: "stack wide" },
         h(
           "div",
           { className: "row between" },
-          s.accepted &&
-            h("span", { className: "muted small" }, t("ui.servers.accepted")),
-          s.mayAccept &&
+          h(
+            "div",
+            null,
+            h(
+              "div",
+              { className: "row" },
+              h("h2", null, s.name),
+              !s.online && badge(t("ui.servers.offline"), "bad"),
+            ),
+            h(
+              "p",
+              { className: "muted" },
+              t("ui.servers.services", { count: s.services }),
+            ),
+          ),
+          s.sharedUserIds === true &&
+            s.mayAccept &&
             button(
               t(s.accepted ? "ui.servers.unaccept" : "ui.servers.accept"),
               () => accept(s, !s.accepted),
               s.accepted ? "ghost" : "",
             ),
         ),
+        s.room &&
+          h(
+            "div",
+            { className: "gauges" },
+            ...RESOURCES.map((r) => resource(s, s.room!, r)),
+          ),
+        why &&
+          h(
+            "p",
+            { className: "row nowrap warn" },
+            icon("triangle-exclamation-point"),
+            why,
+          ),
+        s.sharedUserIds === null &&
+          h("p", { className: "muted small" }, t("ui.servers.unchecked")),
+        s.accepted &&
+          s.sharedUserIds === true &&
+          h("p", { className: "muted small" }, t("ui.servers.accepted")),
+      ),
     );
   };
 

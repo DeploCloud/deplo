@@ -8,6 +8,7 @@ import {
   initials,
   notice,
   pager,
+  part,
   saveBar,
   skeleton,
   table,
@@ -44,7 +45,7 @@ const UNITS: Partial<Record<keyof Editable, string>> = {
 
 export async function render(ctx: Ctx) {
   const { root, t, call } = ctx;
-  const form = h("div", { className: "stack wide" }, skeleton(ctx, 4));
+  const form = h("div", { className: "stack wide aligned" }, skeleton(ctx, 4));
   const log = h("section", { className: "stack" });
   root.append(
     tabs([
@@ -91,11 +92,9 @@ export async function render(ctx: Ctx) {
       return h("div", { className: "setting" }, row);
     };
     const groups = GROUPS.map(([group, names]) =>
-      h(
-        "section",
-        { className: "stack" },
-        h("h2", null, t(`ui.settings.group.${group}`)),
-        h("div", { className: "card lines" }, ...names.map(setting)),
+      part(
+        t(`ui.settings.group.${group}`),
+        h("div", { className: "lines" }, ...names.map(setting)),
       ),
     );
     const later = h("div", { role: "status" });
@@ -134,7 +133,7 @@ export async function render(ctx: Ctx) {
       await staff(0);
       return true;
     }
-    const box = h("div", { className: "stack wide" }, ...groups);
+    const box = h("div", { className: "stack wide aligned" }, ...groups);
     const undo = () => {
       for (const [n, i] of Object.entries(inputs))
         i.value = String(now[n as keyof Editable]);
@@ -157,13 +156,11 @@ export async function render(ctx: Ctx) {
 
   function skipped(steps: string[]) {
     let left = steps.length;
-    const card = h(
-      "section",
-      { className: "stack" },
-      h("h2", null, t("ui.settings.skipped")),
+    const card = part(
+      t("ui.settings.skipped"),
       h(
         "div",
-        { className: "card lines" },
+        { className: "lines" },
         ...steps.map((step) => {
           const row = h(
             "div",

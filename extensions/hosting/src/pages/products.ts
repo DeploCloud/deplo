@@ -1,5 +1,5 @@
 import type { InstanceTemplate } from "@deplocloud/sdk/manifest";
-import { productArt, type ProductStep } from "../shared/art";
+import { goods, productArt, type ProductStep } from "../shared/art";
 import type { IconName } from "../shared/icons";
 import { icon } from "../shared/iso";
 import {
@@ -14,8 +14,11 @@ import {
   head,
   initials,
   notice,
+  part,
   saveBar,
   skeleton,
+  split,
+  tabs,
   tip,
   toast,
   wizard,
@@ -124,6 +127,35 @@ const inputOf = ({ inputs, addons, ...product }: Draft) => ({
   addons_json: JSON.stringify(addons.filter((a) => inMode(product.mode, a))),
   upgrade_url: product.upgrade_url?.trim() || null,
 });
+
+/** How a product is drawn: its three main sizes beside the biggest one to start from. */
+const drawn = (d: Draft) => ({
+  managed: d.mode === "managed",
+  dedicated: d.ip_kind === "dedicated",
+  sizes: MAIN.map((l, i) =>
+    d[l] === null ? 1 : Math.min(1, d[l] / SIZES[SIZES.length - 1][i]),
+  ),
+});
+
+/** What was decided at a step, for the line it leaves behind. */
+function saidOf(
+  ctx: Ctx,
+  d: Draft,
+  step: ProductStep,
+  app: string | undefined,
+): string | null {
+  const { t } = ctx;
+  if (step === "sells") return t(`ui.common.mode.${d.mode}`);
+  if (step === "app") return app ?? null;
+  if (step === "size")
+    return (
+      MAIN.filter((l) => d[l] !== null)
+        .map((l) => amount(ctx, l, d[l]!))
+        .join(", ") || t("ui.common.not_sold")
+    );
+  if (step === "extras") return t(`ui.common.ip.${d.ip_kind}`);
+  return null;
+}
 
 /** The fields of a product, a box for each thing one decides. */
 function fieldsOf(
@@ -320,6 +352,7 @@ function fieldsOf(
             : Number(node.value);
       if (MAIN.includes(l)) presets.replaceWith((presets = sizes()));
     };
+    if (MAIN.includes(l)) node.onchange = () => o.picked();
     const label = t(`ui.common.limit.${l}`);
     const unit = UNITS[l] && t(UNITS[l]);
     return field(unit && unit !== label ? `${label} (${unit})` : label, node, {
@@ -494,6 +527,8 @@ function fieldsOf(
     size,
     extras,
     name: naming,
+    /** Of the catalog. */
+    called: () => template()?.name,
     /** What the App is called, until somebody names the product. */
     propose() {
       const called = template()?.name;
@@ -501,7 +536,7 @@ function fieldsOf(
       name.value = d.name = called;
       id.value = d.id = idOf(called);
     },
-  } satisfies Record<ProductStep, HTMLElement> & { propose(): void };
+  } satisfies Record<ProductStep, HTMLElement> & Record<string, unknown>;
 }
 
 export function render(ctx: Ctx) {
@@ -522,7 +557,11 @@ export function render(ctx: Ctx) {
     if (got.value.length) {
       actions.replaceChildren(add);
       root.replaceChildren(
-        h("div", { className: "tiles" }, ...got.value.map(card)),
+        h(
+          "div",
+          { className: "lines wide" },
+          ...got.value.map((p) => line(p, got.value)),
+        ),
       );
     } else
       root.replaceChildren(
@@ -535,60 +574,67 @@ export function render(ctx: Ctx) {
       );
   }
 
-  const card = (p: ProductRow) =>
-    h(
+  const line = (p: ProductRow, all: ProductRow[]) => {
+    // Each beside the biggest of them; what has no limit is as big as that.
+    const sizes = MAIN.map((l) =>
+      p[l] === null ? 1 : p[l] / Math.max(...all.map((x) => x[l] ?? 0)),
+    );
+    return h(
       "section",
-      { className: "card product" },
+      { className: "product" },
+      goods(p.mode === "managed", sizes, !!p.active),
       h(
         "div",
-        { className: "who" },
-        p.template_slug
-          ? initials(p.template_slug)
-          : h("span", { className: "initials" }, icon("layers", 14)),
+        { className: "stack" },
         h(
           "div",
-          { className: "grow" },
-          h("h2", null, p.name),
+          null,
+          h(
+            "div",
+            { className: "row" },
+            h("h2", null, p.name),
+            p.active
+              ? badge(t("ui.products.on"), "good")
+              : badge(t("ui.products.off")),
+          ),
           h("p", { className: "muted mono" }, p.id),
         ),
-        p.active
-          ? badge(t("ui.products.on"), "good")
-          : badge(t("ui.products.off")),
-      ),
-      h(
-        "ul",
-        { className: "specs" },
-        ...LIMIT_NAMES.filter((l) => p[l] !== null).map((l) =>
-          h(
-            "li",
-            { title: t(`ui.common.limit.${l}`) },
-            icon(MARKS[l] ?? "settings", 14),
+        h(
+          "ul",
+          { className: "specs" },
+          ...LIMIT_NAMES.filter((l) => p[l] !== null).map((l) =>
             h(
-              "span",
-              { className: "hidden" },
-              `${t(`ui.common.limit.${l}`)}: `,
+              "li",
+              { title: t(`ui.common.limit.${l}`) },
+              icon(MARKS[l] ?? "settings", 14),
+              h(
+                "span",
+                { className: "hidden" },
+                `${t(`ui.common.limit.${l}`)}: `,
+              ),
+              amount(ctx, l, p[l]!),
             ),
-            amount(ctx, l, p[l]!),
           ),
+          unlimited(p) && h("li", null, t("ui.common.not_sold")),
+          p.ip_kind === "dedicated" &&
+            h(
+              "li",
+              null,
+              icon("globe", 14),
+              `${t("ui.common.ip.dedicated")}: ${p.ip_count}`,
+            ),
         ),
-        unlimited(p) && h("li", null, t("ui.common.not_sold")),
-        p.ip_kind === "dedicated" &&
-          h(
-            "li",
-            null,
-            icon("globe", 14),
-            `${t("ui.common.ip.dedicated")}: ${p.ip_count}`,
-          ),
       ),
       h(
         "div",
-        { className: "row between" },
+        { className: "row" },
         p.active
           ? button(t("ui.products.stop"), () => stop(p), "ghost")
           : button(t("ui.products.start"), () => start(p)),
         button(t("ui.common.edit"), () => edit(p), "", "pencil"),
       ),
     );
+  };
 
   const sureToSell = (p: Limited) =>
     !unlimited(p) ||
@@ -624,8 +670,12 @@ export function render(ctx: Ctx) {
     await loadTemplates();
   }
 
-  /** What was refused may be folded away. */
+  /** What was refused may be folded away, or on another tab. */
   function unfold() {
+    const tab = root.querySelectorAll<HTMLElement>(".tab");
+    [...root.querySelectorAll(".pane")].forEach((pane, i) => {
+      if (pane.querySelector(".field-error")) tab[i].click();
+    });
     for (const d of root.querySelectorAll("details"))
       if (d.querySelector(".field-error")) d.open = true;
     root.querySelector(".field-error")?.scrollIntoView({ block: "center" });
@@ -674,31 +724,38 @@ export function render(ctx: Ctx) {
     );
     /** Where one is, and the drawing of what was picked so far. */
     const around = (steps: ProductStep[], n: number) => ({
-      art: productArt(steps[n], {
-        managed: d.mode === "managed",
-        dedicated: d.ip_kind === "dedicated",
-      }),
+      art: productArt(steps[n], drawn(d)),
+      name: t("ui.products.new"),
       steps: steps.map((s, i) => ({
         label: t(`ui.products.step.${s}.title`),
         done: i < n,
+        open: i < n,
+        said: i < n ? saidOf(ctx, d, s, parts.called()) : null,
       })),
       at: n,
       go: (i: number) => i < n && go(steps[i]),
       title: t(`ui.products.step.${steps[n]}.title`),
     });
     let view: HTMLElement | null = null;
+    let shown = 0;
     function picked() {
       const steps = names();
       next.disabled = at === "app" && !d.variant_slug;
       const now = wizard({ ...around(steps, steps.indexOf(at)), on: [] });
       // Only what is around the fields: they stay as somebody is filling them.
-      for (const part of [".art", ".stepper"])
-        view?.querySelector(part)?.replaceWith(now.querySelector(part)!);
+      view?.querySelector(".art")?.replaceWith(now.querySelector(".art")!);
+      // An App or a package: the ways on are not the same.
+      if (!view || names().length === shown) return;
+      show(at);
+      parts.sells
+        .querySelector<HTMLElement>(`[value="${d.mode}"]`)
+        ?.focus({ preventScroll: true });
     }
     function show(step: ProductStep) {
       at = step;
       const steps = names();
       const n = steps.indexOf(step);
+      shown = steps.length;
       if (step === "name") parts.propose();
       next.disabled = step === "app" && !d.variant_slug;
       for (const b of bodies) b.node.hidden = b.name !== step;
@@ -732,15 +789,20 @@ export function render(ctx: Ctx) {
       inputs: JSON.parse(old.inputs_json),
       addons: JSON.parse(old.addons_json),
     };
-    const appCard = section("app");
+    let art = productArt("extras", drawn(d));
     const parts = fieldsOf(ctx, d, {
       old,
       templates: () => templates,
       again: loadTemplates,
-      picked: () => (appCard.hidden = d.mode !== "app"),
+      picked: () => {
+        appPart.hidden = d.mode !== "app";
+        const now = productArt("extras", drawn(d));
+        art.replaceWith(now);
+        art = now;
+      },
     });
-    appCard.append(parts.app);
-    appCard.hidden = d.mode !== "app";
+    const appPart = part(t("ui.products.step.app.title"), parts.app);
+    appPart.hidden = d.mode !== "app";
     let kept = JSON.stringify(inputOf(d));
 
     async function save() {
@@ -764,23 +826,16 @@ export function render(ctx: Ctx) {
       }
       return true;
     }
-    const form = h(
-      "div",
-      { className: "halves" },
-      h(
-        "div",
-        { className: "stack wide" },
-        section("name", parts.name),
-        section("sells", parts.sells),
-        appCard,
-      ),
-      h(
-        "div",
-        { className: "stack wide" },
-        section("size", parts.size),
-        section("extras", parts.extras),
-      ),
+    const views = tabs(
+      (["sells", "size", "extras", "name"] as const).map((step) => ({
+        label: t(`ui.products.step.${step}.title`),
+        node:
+          step === "sells"
+            ? h("div", { className: "stack wide" }, parts.sells, appPart)
+            : parts[step],
+      })),
     );
+    const form = split([views], [art]);
     root.replaceChildren(
       head(ctx, old.name, {
         back: list,
@@ -802,13 +857,5 @@ export function render(ctx: Ctx) {
     );
     root.querySelector("h2")?.focus();
   }
-  const section = (step: ProductStep, ...body: Node[]) =>
-    h(
-      "section",
-      { className: "card" },
-      h("h2", null, t(`ui.products.step.${step}.title`)),
-      ...body,
-    );
-
   return list();
 }

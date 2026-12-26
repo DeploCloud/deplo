@@ -272,8 +272,13 @@ export function tabs(
     });
   const buttons = items.map(({ label, node }, i) => {
     node.role = "tabpanel";
+    node.classList.add("pane");
     node.ariaLabel = label;
-    const open = h("button", { type: "button", role: "tab" }, label);
+    const open = h(
+      "button",
+      { type: "button", role: "tab", className: "tab" },
+      label,
+    );
     open.onclick = () => show(i);
     return open;
   });
@@ -286,43 +291,67 @@ export function tabs(
   );
 }
 
-/** Where one is in something done in steps. A step already done can be gone back to. */
-export const stepper = (
-  steps: { label: string; done: boolean }[],
+export interface Stage {
+  label: string;
+  done: boolean;
+  /** What was decided there, in a word or two: it stands beside the name. */
+  said?: string | null;
+  /** It can be opened from here. */
+  open?: boolean;
+}
+
+/** Something done in steps, from above to below: what is done says what was decided, and only the one at hand is open. */
+export const route = (
+  steps: Stage[],
   at: number,
+  here: Child[],
   go?: (step: number) => unknown,
-  said = true,
 ): HTMLElement =>
   h(
-    "div",
-    { className: "stepper" },
-    h(
-      "ol",
-      null,
-      ...steps.map((step, i) => {
-        const dot = h(
-          "button",
-          {
-            type: "button",
-            className: `dot${step.done ? " done" : ""}`,
-            ariaLabel: step.label,
-            title: step.label,
-            disabled: !go,
-          },
-          step.done && i !== at && icon("check", 10),
-        );
-        if (i === at) dot.setAttribute("aria-current", "step");
-        dot.onclick = () => go?.(i);
-        return h("li", { className: i <= at ? "past" : "" }, dot);
-      }),
-    ),
-    said && h("span", null, steps[at].label),
+    "ol",
+    { className: "route" },
+    ...steps.map((step, i) => {
+      const now = i === at;
+      const dot = h(
+        "span",
+        { className: "dot", "aria-hidden": "true" },
+        step.done && !now ? icon("check", 12) : String(i + 1),
+      );
+      const name = h(
+        go && step.open ? "button" : "span",
+        go && step.open
+          ? { type: "button", className: "link", onclick: () => go(i) }
+          : null,
+        step.label,
+      );
+      const item = h(
+        "li",
+        {
+          className: [step.done && "done", now && "now"]
+            .filter(Boolean)
+            .join(" "),
+        },
+        dot,
+        now
+          ? h("div", { className: "step" }, ...here)
+          : h(
+              "div",
+              { className: "row" },
+              name,
+              step.said && h("span", { className: "muted said" }, step.said),
+            ),
+      );
+      if (now) item.setAttribute("aria-current", "step");
+      return item;
+    }),
   );
 
-/** One step of something done in steps: a drawing, where one is, and only what this step asks. */
+/** One step of something done in steps: the way on one side, and beside it what comes out of it, drawn. */
 export const wizard = (w: {
   art: Node;
-  steps?: { label: string; done: boolean }[];
+  /** What is being done, all the steps together. */
+  name?: string;
+  steps?: Stage[];
   at?: number;
   go?: (step: number) => unknown;
   title: string;
@@ -331,30 +360,48 @@ export const wizard = (w: {
   /** On the left the way back, on the right the way on. */
   back?: Child;
   on: Child[];
-}): HTMLElement =>
-  h(
-    "section",
-    { className: "wizard inside" },
-    w.art,
-    w.steps &&
-      stepper(w.steps, w.at ?? 0, w.go, w.steps[w.at ?? 0].label !== w.title),
+}): HTMLElement => {
+  const step = [
     h(
       "div",
-      { className: "step" },
-      h(
-        "div",
-        { className: "says" },
-        h("h2", { tabIndex: -1 }, w.title),
-        w.text && h("p", { className: "muted" }, w.text),
-      ),
-      ...(w.body ?? []),
-      h(
-        "div",
-        { className: w.back ? "row between" : "row centre" },
-        w.back,
-        h("div", { className: "row" }, ...w.on),
-      ),
+      { className: "says" },
+      h("h2", { tabIndex: -1 }, w.title),
+      w.text && h("p", { className: "muted" }, w.text),
     ),
+    ...(w.body ?? []),
+    h("div", { className: "row acts" }, ...w.on, w.back),
+  ];
+  return h(
+    "section",
+    { className: `wizard inside${w.steps ? " split" : ""}` },
+    w.steps
+      ? h(
+          "div",
+          { className: "stack wide" },
+          w.name && h("p", { className: "name" }, w.name),
+          route(w.steps, w.at ?? 0, step, w.go),
+        )
+      : h("div", { className: "step" }, ...step),
+    h("div", { className: "view" }, w.art),
+  );
+};
+
+/** What a page is about on one side, and beside it what goes with it: a drawing, a few facts. */
+export const split = (main: Child[], side: Child[]) =>
+  h(
+    "div",
+    { className: "split" },
+    h("div", { className: "stack wide" }, ...main),
+    h("aside", { className: "view" }, ...side),
+  );
+
+/** A part of a page: a title, and under it what it is about. No box around it. */
+export const part = (title: Child, ...children: Child[]) =>
+  h(
+    "section",
+    { className: "part" },
+    typeof title === "string" ? h("h3", null, title) : title,
+    ...children,
   );
 
 /** The head of a view inside a page: the way back, what it is, and what can be done with it. */

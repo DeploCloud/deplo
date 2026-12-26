@@ -354,11 +354,7 @@ test("preparing the first product never writes over one a colleague made meanwhi
   await host.inside(() =>
     insert("products", aProduct({ name: "Ours", disk_gb: 80 })),
   );
-  const dot = page.body
-    .all(".dot")
-    .find((d) => (d as { ariaLabel?: string }).ariaLabel === "First product");
-  dot!.click();
-  await page.settle();
+  await page.press("First product");
   await page.press("Prepare a product");
   const [row] = await host.inside(() => all("products"));
   assert.deepEqual([row.name, row.disk_gb], ["Ours", 80]);

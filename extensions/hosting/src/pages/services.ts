@@ -1,4 +1,9 @@
-import { landing, type SketchName } from "../shared/art";
+import {
+  landing,
+  type Look,
+  type SketchName,
+  standingArt,
+} from "../shared/art";
 import { icon } from "../shared/iso";
 import {
   badge,
@@ -13,9 +18,11 @@ import {
   meter,
   notice,
   pager,
+  part,
+  route,
   select,
   skeleton,
-  stepper,
+  split,
   table,
   tip,
   type Tone,
@@ -194,37 +201,42 @@ const ORDER = ["account", "space", "address", "install", "domain", "start"];
 const stepOf = ({ step }: ServiceShown) =>
   `ui.services.step.${STEP[step ?? ""] ?? (step ? "last" : "waiting")}`;
 
-/** A creation as it goes: it lands on its server, one step after the other. */
+/** A creation as it goes, one step after the other. */
 function coming(ctx: Ctx, s: ServiceShown) {
   const { t } = ctx;
   const steps = ORDER.filter((step) => step !== "domain" || s.domain);
   const at = s.step ? steps.indexOf(STEP[s.step] ?? "") : 0;
   return h(
     "section",
-    { className: "card coming", role: "status" },
-    landing(),
-    stepper(
+    { role: "status" },
+    route(
       steps.map((step, i) => ({
         label: t(`ui.services.step.${step}`),
         done: at < 0 || i < at,
       })),
       at < 0 ? steps.length - 1 : at,
-      undefined,
-      false,
-    ),
-    h(
-      "div",
-      { className: "says" },
-      h("h3", null, t(stepOf(s))),
-      s.deadline_at &&
-        h(
-          "p",
-          { className: "muted" },
-          t("ui.services.deadline", { date: when(ctx, s.deadline_at) }),
-        ),
+      [
+        h("h3", null, t(stepOf(s))),
+        s.deadline_at &&
+          h(
+            "p",
+            { className: "muted" },
+            t("ui.services.deadline", { date: when(ctx, s.deadline_at) }),
+          ),
+      ],
     ),
   );
 }
+
+/** How a service looks in a drawing. */
+export const lookOf = ({ state }: Pick<ServiceShown, "state">): Look =>
+  state === "active"
+    ? "active"
+    : state === "provisioning"
+      ? "coming"
+      : state === "suspended" || state === "closing"
+        ? "stopped"
+        : "failed";
 
 /** It is there: it has an address, and something to measure. */
 const exists = ({ state }: ServiceShown) =>
@@ -394,10 +406,8 @@ function resources(ctx: Ctx, { service: s, usage }: ServiceDetail) {
         : null,
     );
   };
-  return h(
-    "section",
-    { className: "card" },
-    h("h3", null, t("ui.services.resources")),
+  return part(
+    t("ui.services.resources"),
     h(
       "div",
       { className: "gauges" },
@@ -573,53 +583,58 @@ export function render(ctx: Ctx) {
             ]
           : [],
       }),
-      s.state === "provisioning" && s.job !== "cleanup"
-        ? coming(ctx, s)
-        : standing(ctx, s),
-      d.pending.length
-        ? notice(
-            t("ui.services.pending", { names: d.pending.join(", ") }),
-            "bad",
-          )
-        : null,
-      h(
-        "section",
-        { className: "card" },
-        facts([
-          [
-            t("ui.services.col.customer"),
-            customer &&
-              (d.may.customers
-                ? opener(customer.name, () =>
-                    ui.open(
-                      `/extensions/hosting/customers?customer=${encodeURIComponent(customer.id)}`,
-                    ),
-                  )
-                : customer.name),
-          ],
-          [t("ui.services.kind"), t(`ui.common.mode.${s.mode}`)],
-          [t("ui.services.app"), s.app_name],
-          [t("ui.services.address"), addressOf(s)],
-          [t("ui.services.domain"), s.domain],
-          [t("ui.services.server"), d.server],
-          [t("ui.services.col.created"), when(ctx, s.created_at)],
-          [t("ui.services.ready"), s.ready_at && when(ctx, s.ready_at)],
-          [t("ui.ips.title"), d.ips.length > 0 && addresses(d)],
-        ]),
+      split(
+        [
+          s.state === "provisioning" && s.job !== "cleanup"
+            ? coming(ctx, s)
+            : standing(ctx, s),
+          d.pending.length > 0 &&
+            notice(
+              t("ui.services.pending", { names: d.pending.join(", ") }),
+              "bad",
+            ),
+          resources(ctx, d),
+        ],
+        [
+          s.state === "provisioning"
+            ? landing()
+            : standingArt(lookOf(s), s.mode === "managed"),
+          facts([
+            [
+              t("ui.services.col.customer"),
+              customer &&
+                (d.may.customers
+                  ? opener(customer.name, () =>
+                      ui.open(
+                        `/extensions/hosting/customers?customer=${encodeURIComponent(customer.id)}`,
+                      ),
+                    )
+                  : customer.name),
+            ],
+            [t("ui.services.kind"), t(`ui.common.mode.${s.mode}`)],
+            [t("ui.services.app"), s.app_name],
+            [t("ui.services.address"), addressOf(s)],
+            [t("ui.services.domain"), s.domain],
+            [t("ui.services.server"), d.server],
+            [t("ui.services.col.created"), when(ctx, s.created_at)],
+            [t("ui.services.ready"), s.ready_at && when(ctx, s.ready_at)],
+            [t("ui.ips.title"), d.ips.length > 0 && addresses(d)],
+          ]),
+        ],
       ),
-      resources(ctx, d),
     ];
   }
 
   const addresses = ({ ips }: ServiceDetail) =>
     h(
       "ul",
-      { className: "specs" },
+      { className: "stack tight plain" },
       ...ips.map((ip) =>
         h(
           "li",
           null,
           h("span", { className: "mono" }, ip.address),
+          " ",
           h(
             "span",
             { className: "muted" },

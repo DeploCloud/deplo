@@ -371,6 +371,27 @@ test("the form follows the kind of product, and tells a wrong number its range",
   assert.equal(page.wrong("memory_mb"), "Enter a number from 0.063 to 1,024.");
 });
 
+test("a step done says what was chosen in it", async (t) => {
+  const page = await openPage(t, hosting(), "products");
+  await page.press("New product");
+  await page.set("mode", "app");
+  await page.press("Next");
+  assert.match(page.body.all(".route")[0].textContent, /Single App/);
+});
+
+test("a limit refused while editing opens the tab it is in", async (t) => {
+  const host = hosting();
+  await seed(host, { products: [aProduct({})] });
+  const page = await openPage(t, host, "products");
+  await page.press("Edit");
+  const open = () => page.body.all(".pane").findIndex((pane) => !pane.hidden);
+  assert.equal(open(), 0);
+  await page.set("cpu_millis", "0");
+  await page.press("Save");
+  assert.equal(open(), 1);
+  assert.equal(page.wrong("cpu_millis"), "Enter a number from 0.01 to 512.");
+});
+
 test("a product without any limit goes on sale only after a yes", async (t) => {
   const host = hosting();
   const none = Object.fromEntries(LIMIT_NAMES.map((l) => [l, null]));

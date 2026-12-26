@@ -1,17 +1,19 @@
 import type { AbuseRow } from "@deplocloud/sdk/manifest";
+import { searching } from "../shared/art";
 import { icon } from "../shared/iso";
 import {
   badge,
   button,
   choices,
   type Ctx,
-  empty,
   field,
   h,
   initials,
   notice,
+  part,
   select,
   skeleton,
+  split,
   table,
 } from "../shared/kit";
 import type { AbuseFound, Found } from "../staff/abuse";
@@ -231,11 +233,7 @@ export function render(ctx: Ctx) {
         timeStyle: "medium",
         timeZone: z === "utc" ? "UTC" : undefined,
       });
-  const results = h(
-    "div",
-    { className: "stack wide" },
-    empty("report", t("ui.abuse.before"), t("ui.abuse.recorded")),
-  );
+  const results = h("div", { className: "stack wide" });
 
   const ip = h("input", {
     className: "mono",
@@ -326,8 +324,8 @@ export function render(ctx: Ctx) {
   const go = button(t("ui.common.search"), search, "primary", "search");
   const form = h(
     "section",
-    { className: "card" },
-    look,
+    { className: "stack wide" },
+    part(t("ui.abuse.look"), look),
     h(
       "div",
       { className: "columns" },
@@ -342,7 +340,12 @@ export function render(ctx: Ctx) {
       field(t("ui.abuse.zone"), clock, { hint: t("ui.abuse.zone_hint") }),
       field(t("ui.abuse.minutes"), minutes, { name: "windowMinutes" }),
     ),
-    h("div", { className: "row end" }, go),
+    h(
+      "div",
+      { className: "row" },
+      go,
+      h("span", { className: "muted small" }, t("ui.abuse.recorded")),
+    ),
   );
   // The sandboxed frame may not submit a form.
   form.onkeydown = (e) => {
@@ -437,7 +440,7 @@ export function render(ctx: Ctx) {
     const app = x.appName ?? x.appId;
     return h(
       "section",
-      { className: "card" },
+      { className: "found" },
       h(
         "div",
         { className: "row between" },
@@ -587,7 +590,7 @@ export function render(ctx: Ctx) {
     return list;
   }
 
-  root.append(form, results);
+  root.append(split([form], [searching()]), results);
 }
 
 const mono = (text: string) => h("span", { className: "mono" }, text);

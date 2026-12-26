@@ -138,7 +138,7 @@ export async function render(ctx: Ctx) {
     root.replaceChildren(
       h(
         "div",
-        { className: "card lines" },
+        { className: "lines" },
         ...[...on, ...integrations.filter((i) => i.disabled_at)].map((i) => {
           const open = button(t("ui.integrations.open"), () => detail(i.id));
           open.className = "link more";
@@ -326,13 +326,25 @@ export async function render(ctx: Ctx) {
         path: "GET /ping",
       }),
     })[step];
-  const around = (type: Kind, step: StepName) => {
+  const around = (
+    type: Kind,
+    step: StepName,
+    site: string | null,
+    open: (n: number) => boolean,
+  ) => {
     const steps = stepsOf(type);
     const at = steps.indexOf(step);
+    const said: Partial<Record<StepName, string | null>> = {
+      type: t(`ui.integrations.type.${type}`),
+      address: site,
+    };
     return {
+      name: t("ui.integrations.add"),
       steps: steps.map((s, n) => ({
         label: t(`ui.integrations.step.${s}`),
         done: n < at,
+        open: n < at && open(n),
+        said: n < at ? said[s] : null,
       })),
       at,
       title: t(`ui.integrations.step.${step}`),
@@ -367,9 +379,9 @@ export async function render(ctx: Ctx) {
     function step(at: "type" | "address") {
       show(
         wizard({
-          ...around(form.type(), at),
+          ...around(form.type(), at, null, () => true),
           art: cable("apart"),
-          go: (n) => !n && step("type"),
+          go: () => step("type"),
           body: [at === "type" ? form.kind : form.where],
           back:
             at === "type"
@@ -405,17 +417,18 @@ export async function render(ctx: Ctx) {
       const n = steps.indexOf(at);
       show(
         wizard({
-          ...around(i.type, at),
-          art: cable(at === "module" ? "apart" : "joined"),
           // What is before them is kept already: it changes in the settings.
-          go: (to) => to > 1 && to < n && step(steps[to]),
+          ...around(
+            i.type,
+            at,
+            siteOf(i.type, i.callback_url) || null,
+            (to) => to > 1,
+          ),
+          art: cable(at === "module" ? "apart" : "joined"),
+          go: (to) => step(steps[to]),
           body: [at === "values" && values],
-          back:
-            n > 2
-              ? button(t("ui.common.back"), () => step(steps[n - 1]), "ghost")
-              : later,
+          back: later,
           on: [
-            n > 2 && later,
             at === "try"
               ? button(t("ui.integrations.check"), look, "primary")
               : button(
@@ -424,6 +437,8 @@ export async function render(ctx: Ctx) {
                   "primary",
                   "arrow-right",
                 ),
+            n > 2 &&
+              button(t("ui.common.back"), () => step(steps[n - 1]), "ghost"),
           ],
         }),
       );
@@ -606,7 +621,7 @@ export async function render(ctx: Ctx) {
       state = now;
       root.querySelector(".badge")?.replaceWith(status(i));
     };
-    const keys = h("section", { className: "card" });
+    const keys = h("section", { className: "stack wide narrow" });
     const drawKeys = () =>
       keys.replaceChildren(
         connection(i, fresh, (made) => {
@@ -618,7 +633,7 @@ export async function render(ctx: Ctx) {
         }),
         h(
           "div",
-          { className: "row end" },
+          { className: "row" },
           button(t("ui.integrations.connect"), () =>
             connect(i, fresh, stepsOf(i.type)[2]),
           ),
@@ -684,10 +699,10 @@ export async function render(ctx: Ctx) {
     );
     const card = h(
       "section",
-      { className: "card" },
+      { className: "stack wide narrow" },
       h("p", { className: "muted" }, t("ui.integrations.on_text")),
       form.where,
-      h("div", { className: "row end" }, on),
+      h("div", { className: "row" }, on),
     );
     onEnter(card, on);
     return card;
@@ -720,22 +735,26 @@ export async function render(ctx: Ctx) {
       { className: "stack" },
       h(
         "div",
-        { className: "card continue" },
-        cable(i.last_seen_at ? "live" : "joined"),
-        h("p", { className: "muted" }, called(i)),
+        { className: "banner" },
         h(
           "div",
-          { className: "row" },
-          !!i.callback_url && test,
-          !i.last_seen_at &&
-            button(
-              t("ui.integrations.continue"),
-              () => connect(i, fresh),
-              "primary",
-            ),
+          { className: "stack" },
+          h("h3", null, called(i)),
+          h(
+            "div",
+            { className: "row" },
+            !i.last_seen_at &&
+              button(
+                t("ui.integrations.continue"),
+                () => connect(i, fresh),
+                "primary",
+              ),
+            !!i.callback_url && test,
+          ),
+          answer,
         ),
+        cable(i.last_seen_at ? "live" : "joined"),
       ),
-      answer,
     );
   }
 
@@ -746,7 +765,12 @@ export async function render(ctx: Ctx) {
   ) {
     const form = fields(i);
     let kept = JSON.stringify(form.input());
-    const card = h("section", { className: "card" }, form.kind, form.where);
+    const card = h(
+      "section",
+      { className: "stack wide narrow" },
+      form.kind,
+      form.where,
+    );
     async function save() {
       const mine = turn;
       const saved = await form.save();

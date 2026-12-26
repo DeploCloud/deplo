@@ -11,15 +11,19 @@ import {
   head,
   initials,
   notice,
+  part,
   skeleton,
+  split,
   when,
 } from "../shared/kit";
+import { owner } from "../shared/art";
 import type { CustomerCard, ExportPart } from "../staff/customers";
 import type { ServiceShown } from "../staff/services";
 import {
   addressOf,
   facts,
   listing,
+  lookOf,
   opener,
   operations,
   orderOf,
@@ -126,38 +130,39 @@ export function render(ctx: Ctx) {
         beside: [account(ctx, waiting, !user)],
         sub: c.email,
       }),
-      said ? h("div", { role: "status" }, said) : null,
-      waiting && !said ? invited(card) : null,
-      !user && may.manage ? linkForm(card) : null,
-      h(
-        "section",
-        { className: "card" },
-        facts([
-          [
-            t("ui.customers.signs_in"),
-            user && user.email.toLowerCase() !== c.email.toLowerCase()
-              ? user.email
-              : null,
-          ],
-          [t("ui.customers.col.number"), c.billing_id],
-          [t("ui.customers.col.billing"), card.billing.name],
-          [t("ui.customers.language"), c.locale && language(c.locale)],
-          [t("ui.customers.col.since"), when(ctx, c.created_at)],
-        ]),
+      split(
+        [
+          said && h("div", { role: "status" }, said),
+          waiting && !said && invited(card),
+          !user && may.manage && linkForm(card),
+          card.services.length
+            ? part(
+                t("ui.services.title"),
+                h(
+                  "div",
+                  { className: "lines" },
+                  ...card.services.map((s) => serviceLine(card, s)),
+                ),
+              )
+            : empty("nobody", t("ui.customers.no_services")),
+        ],
+        [
+          owner(card.services.map(lookOf)),
+          facts([
+            [
+              t("ui.customers.signs_in"),
+              user && user.email.toLowerCase() !== c.email.toLowerCase()
+                ? user.email
+                : null,
+            ],
+            [t("ui.customers.col.number"), c.billing_id],
+            [t("ui.customers.col.billing"), card.billing.name],
+            [t("ui.customers.language"), c.locale && language(c.locale)],
+            [t("ui.customers.col.since"), when(ctx, c.created_at)],
+          ]),
+          may.manage && exporter(card),
+        ],
       ),
-      h(
-        "section",
-        { className: "stack" },
-        h("h3", null, t("ui.services.title")),
-        card.services.length
-          ? h(
-              "div",
-              { className: "card lines" },
-              ...card.services.map((s) => serviceLine(card, s)),
-            )
-          : empty("nobody", t("ui.customers.no_services")),
-      ),
-      may.manage ? exporter(card) : null,
     );
   }
 
@@ -265,10 +270,8 @@ export function render(ctx: Ctx) {
       e.preventDefault();
       link.click();
     };
-    return h(
-      "section",
-      { className: "card" },
-      h("h3", null, t("ui.customers.link.title")),
+    return part(
+      t("ui.customers.link.title"),
       refused
         ? notice(t("ui.customers.link.refused", { email: c.email }), "warn")
         : h("p", { className: "muted" }, t("ui.customers.link.intro")),
@@ -376,21 +379,11 @@ export function render(ctx: Ctx) {
       );
     });
     actions.append(start);
-    return h(
-      "section",
-      { className: "card" },
-      h(
-        "div",
-        { className: "row between" },
-        h(
-          "div",
-          null,
-          h("h3", null, t("ui.customers.export.title")),
-          h("p", { className: "muted" }, t("ui.customers.export.intro")),
-          said,
-        ),
-        actions,
-      ),
+    return part(
+      t("ui.customers.export.title"),
+      h("p", { className: "muted" }, t("ui.customers.export.intro")),
+      said,
+      actions,
     );
   }
 

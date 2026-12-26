@@ -6,9 +6,11 @@ import {
   field,
   h,
   notice,
+  part,
   saveBar,
   select,
   skeleton,
+  split,
   toast,
   when,
 } from "../shared/kit";
@@ -56,7 +58,7 @@ export async function render(ctx: Ctx) {
   const names = new Intl.DisplayNames(ui.lang, { type: "language" });
   let locale: Locale = LOCALES.find((l) => l === ui.lang) ?? "en";
 
-  const text = h("section", { className: "card" });
+  const text = h("section", { className: "stack wide" });
   const preview = h("div");
   const show = () =>
     preview.replaceChildren(letter(locale, written() ?? now.defaults[locale]));
@@ -187,10 +189,8 @@ export async function render(ctx: Ctx) {
     last.textContent = t("ui.email.sent");
   });
   to.disabled = send.disabled = !now.emailSet;
-  const trial = h(
-    "section",
-    { className: "card" },
-    h("h2", null, t("ui.email.test")),
+  const trial = part(
+    t("ui.email.test"),
     h(
       "div",
       { className: "beside" },
@@ -217,12 +217,7 @@ export async function render(ctx: Ctx) {
             "warn",
           ),
         ]),
-    h(
-      "div",
-      { className: "halves" },
-      h("div", { className: "stack wide" }, text, trial),
-      preview,
-    ),
+    split([text, trial], [preview]),
     bar,
   );
 }
