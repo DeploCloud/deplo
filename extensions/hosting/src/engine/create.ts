@@ -381,6 +381,8 @@ async function done(run: Run): Promise<Next> {
   const ready = { state: "active", ready_at: at() } as const;
   // Told already, its link is the last one sent: another would break it.
   if (!told) {
+    // From here it is a service, even if this run dies and its App then breaks.
+    await run.save();
     let activation_url: string | null = null;
     run.user ??= await act("users.read", { userId: customer.user_id! });
     if (run.user && !run.user.activated && !run.user.staff) {

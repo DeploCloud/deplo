@@ -268,6 +268,28 @@ test("a link that was sent is not made again: the second would break the first",
   );
 });
 
+test("a service said to be ready is not taken away when its App breaks right after", async () => {
+  const lab = await ordered({})();
+  await go(lab);
+  lab.tick();
+  for (let n = 1; !(await lab.told()).length; n++) {
+    assert.ok(n < 40);
+    lab.host.dieAfter(n);
+    await lab.host.schedule("advance").catch(() => {});
+    if (!(await lab.told()).length) lab.tick(31 * 60_000);
+  }
+  const s = await lab.service();
+  assert.equal(s.state, "provisioning");
+  lab.deplo.apps.get(s.app_id!)!.status = "error";
+  lab.tick(31 * 60_000);
+  await lab.settle();
+  assert.equal((await lab.service()).state, "active");
+  assert.deepEqual(
+    (await lab.told()).map((t) => t.type),
+    ["service.ready"],
+  );
+});
+
 test("a step does not start without time left", async () => {
   const lab = await ordered({})();
   const short = { left: () => 5_999, has: (ms: number) => 5_999 >= ms };
