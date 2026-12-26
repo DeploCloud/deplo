@@ -91,7 +91,10 @@ export function SecurityUpdatesDialog({
       { appId: appId ?? null, databaseId: databaseId ?? null },
       ctrl.signal,
     )
-      .then((d) => setAnswer(d.securityUpdates))
+      .then((d) => {
+        setError(null);
+        setAnswer(d.securityUpdates);
+      })
       .catch((e) => {
         if (!ctrl.signal.aborted)
           setError(e instanceof Error ? e.message : String(e));
