@@ -345,17 +345,22 @@ test("the host runs only with experimental features on and a worker installed", 
 test("a host the system cannot start is tried again, and the run waiting for it runs", async () => {
   const node = process.execPath;
   const restore = quiet();
-  let run;
   try {
-    process.execPath = "/nonexistent/node";
-    startHost();
-    run = fn("counter");
-    await sleep(200);
-    process.execPath = node;
-    assert.deepEqual(await Promise.race([run, sleep(8_000, "still waiting")]), {
-      ok: true,
-      value: { runs: 1, leak: 1 },
-    });
+    // Node tells ENOENT with an event and throws ENOTDIR, as it does ENOMEM.
+    for (const missing of ["/nonexistent/node", "/dev/null/node"]) {
+      stopHost();
+      process.execPath = missing;
+      startHost();
+      const run = fn("counter");
+      // Past a retry that fails too.
+      await sleep(1_200);
+      process.execPath = node;
+      assert.deepEqual(
+        await Promise.race([run, sleep(8_000, "still waiting")]),
+        { ok: true, value: { runs: 1, leak: 1 } },
+        missing,
+      );
+    }
   } finally {
     process.execPath = node;
     restore();

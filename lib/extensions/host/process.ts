@@ -72,12 +72,20 @@ function entry(): { file: string; execArgv: string[] } {
 
 function spawnChild(): void {
   const { file, execArgv } = entry();
-  // Its own file, not bundled; no inherited environment, so no DEPLO_SECRET or database address.
-  const child = fork(/* turbopackIgnore: true */ file, [], {
-    execArgv,
-    env: { NODE_ENV: process.env.NODE_ENV ?? "production" },
-    stdio: ["ignore", "inherit", "inherit", "ipc"],
-  });
+  let child: ChildProcess;
+  try {
+    // Its own file, not bundled; no inherited environment, so no DEPLO_SECRET or database address.
+    child = fork(/* turbopackIgnore: true */ file, [], {
+      execArgv,
+      env: { NODE_ENV: process.env.NODE_ENV ?? "production" },
+      stdio: ["ignore", "inherit", "inherit", "ipc"],
+    });
+  } catch (e) {
+    // Out of memory throws here: from the restart's timer it would take the panel down.
+    console.error("[extensions] the extension host failed:", e);
+    restartLater();
+    return;
+  }
   state.child = child;
   state.ready = false;
   child.on("message", (m: FromChild) => onMessage(child, m));
@@ -132,13 +140,16 @@ function onExit(child: ChildProcess): void {
       failure: "crash",
       message: "The extension host stopped while it ran.",
     });
-  if (state.wanted && !state.restart) {
-    state.restart = setTimeout(() => {
-      state.restart = null;
-      if (state.wanted && !state.child) spawnChild();
-    }, RESTART_MS);
-    state.restart.unref?.();
-  }
+  restartLater();
+}
+
+function restartLater(): void {
+  if (!state.wanted || state.restart) return;
+  state.restart = setTimeout(() => {
+    state.restart = null;
+    if (state.wanted && !state.child) spawnChild();
+  }, RESTART_MS);
+  state.restart.unref?.();
 }
 
 function send(m: ToChild): void {
