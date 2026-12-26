@@ -138,6 +138,8 @@ interface ClosureOptions {
   reason?: string | null;
   actor: string;
   graceDays?: number;
+  /** What the team still holds was promised until then. */
+  notBefore?: string | null;
   /** Called with the date once it is in the database, before anything is stopped. */
   onSaved?: (closesAt: string) => void;
 }
@@ -153,7 +155,9 @@ export async function closeTeamLocked(
     return state.terminateAfter;
   }
   const days = opts.graceDays ?? (await teamClosureGraceDays());
-  const at = new Date(Date.now() + days * DAY_MS).toISOString();
+  const soonest = new Date(Date.now() + days * DAY_MS).toISOString();
+  const at =
+    opts.notBefore && opts.notBefore > soonest ? opts.notBefore : soonest;
   if (state.suspendedAt) {
     await getDb()
       .update(teamsTable)

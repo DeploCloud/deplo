@@ -949,6 +949,19 @@ test("an App born while its team was about to close keeps the team", async () =>
   assert.equal(team.at, null);
 });
 
+test("the last live App closed at once leaves the closing ones their days", async () => {
+  await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+  const kept = await scheduleAppClosure("prj_web", { actor: "x" });
+  await scheduleAppClosure("prj_other", { actor: "x", graceDays: 0 });
+  await runLifecycleSweep(later(1));
+  assert.deepEqual(await appIds(), ["prj_web"]);
+  const [team] = await db
+    .select({ at: teamsTable.terminateAfter })
+    .from(teamsTable)
+    .where(eq(teamsTable.id, TEAM_A));
+  assert.equal(team.at, kept);
+});
+
 describe("a team made for its Apps alone (DEP-279)", () => {
   const alsoBOwnsA = async () => {
     await db

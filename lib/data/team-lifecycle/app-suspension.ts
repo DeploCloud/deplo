@@ -1,6 +1,16 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull, isNull, lte, ne, or } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  max,
+  ne,
+  or,
+} from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -379,7 +389,11 @@ export async function scheduleAppClosure(
   if (teamId) {
     await withKeyedLock(lifecycleLock(teamId), async () => {
       // Asked again: an App born while this waited keeps its team.
-      if (await emptiedTeam(appId)) await closeTeamLocked(teamId, rest);
+      if (await emptiedTeam(appId))
+        await closeTeamLocked(teamId, {
+          ...rest,
+          notBefore: await lastAppClosure(teamId),
+        });
     });
     // Cancelled while its team was closing: that cancel looked at the team too early to keep it.
     if (!(await appState(appId)).terminateAfter)
@@ -409,6 +423,14 @@ async function emptiedTeam(appId: string): Promise<string | null> {
     )
     .limit(1);
   return live ? null : teamId;
+}
+
+async function lastAppClosure(teamId: string): Promise<string | null> {
+  const [last] = await getDb()
+    .select({ at: max(appsTable.terminateAfter) })
+    .from(appsTable)
+    .where(eq(appsTable.teamId, teamId));
+  return last?.at ?? null;
 }
 
 /** Staff: stop an App's closure inside its grace period. The App stays suspended. */
