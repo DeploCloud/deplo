@@ -94,6 +94,9 @@ export function NotificationsPanel({
     c.id in pendingEnabled ? { ...c, enabled: pendingEnabled[c.id] } : c,
   );
 
+  const unused = ALL_CHANNELS.filter(
+    (kind) => !channels.some((c) => c.kind === kind),
+  );
   const onCount = channels.filter((c) => c.enabled).length;
   const dirty = JSON.stringify({ draft, secrets }) !== snapshot;
 
@@ -106,9 +109,10 @@ export function NotificationsPanel({
     setOpen(true);
   }
 
-  function openAdd() {
+  function openAdd(kind?: NotificationChannel) {
     setEditingId(null);
     setDraft(null);
+    if (kind) pickKind(kind);
     setSecrets({});
     setSnapshot(JSON.stringify({ draft: null, secrets: {} }));
     setOpen(true);
@@ -211,7 +215,7 @@ export function NotificationsPanel({
         description={t("description")}
         actions={
           canManage && (
-            <Button size="sm" onClick={openAdd}>
+            <Button size="sm" onClick={() => openAdd()}>
               <Plus className="size-4" />
               {t("addChannel")}
             </Button>
@@ -222,7 +226,7 @@ export function NotificationsPanel({
       <div
         className={cn(
           "grid items-start gap-6",
-          channels.length > 0 && "xl:grid-cols-[minmax(0,1fr)_260px]",
+          channels.length > 0 && "xl:grid-cols-[minmax(0,1fr)_27rem] xl:gap-12",
         )}
       >
         <div className="min-w-0 space-y-4">
@@ -264,13 +268,25 @@ export function NotificationsPanel({
                   />
                 ))}
               </div>
+              {canManage && unused.length > 0 && (
+                <div className="space-y-3 pt-4">
+                  <h2 className="px-1 text-sm font-medium">
+                    {t("moreChannels")}
+                  </h2>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {unused.map((kind) => (
+                      <KindTile key={kind} kind={kind} onPick={openAdd} />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
 
         {channels.length > 0 && (
           <aside className="hidden xl:sticky xl:top-20 xl:block">
-            <NotificationIllustration />
+            <NotificationIllustration className="h-auto w-full" />
           </aside>
         )}
       </div>

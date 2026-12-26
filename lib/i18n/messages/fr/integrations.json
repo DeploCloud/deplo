@@ -172,14 +172,7 @@
       "chatId": "ID de la discussion"
     },
     "illustration": {
-      "art": "Des alertes de trois canaux qui arrivent sur un téléphone",
-      "caption": "{brand} vous dit ce qui s'est passé, sur les canaux que vous choisissez, où que vous soyez.",
-      "deployFailed": "api : échec du deploy",
-      "deployFailedBody": "L'erreur est dans le log.",
-      "diskFull": "eu-main-1 plein à 92 %",
-      "diskFullBody": "Plein, les deploys échouent.",
-      "backedUp": "quotedb sauvegardée",
-      "backedUpBody": "412 MB envoyés."
+      "art": "Des alertes de trois canaux qui arrivent sur un téléphone"
     }
   },
   "alerts": {

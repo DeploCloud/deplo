@@ -172,14 +172,7 @@
       "chatId": "Chat-ID"
     },
     "illustration": {
-      "art": "Warnungen aus drei Kanälen, die auf einem Telefon ankommen",
-      "caption": "{brand} sagt dir, was passiert ist, auf den Kanälen deiner Wahl, wo du auch bist.",
-      "deployFailed": "api nicht deployt",
-      "deployFailedBody": "Fehler steht im Build-Log.",
-      "diskFull": "eu-main-1 zu 92% voll",
-      "diskFullBody": "Voll blockiert Deployments.",
-      "backedUp": "quotedb gesichert",
-      "backedUpBody": "412 MB hochgeladen."
+      "art": "Warnungen aus drei Kanälen, die auf einem Telefon ankommen"
     }
   },
   "alerts": {

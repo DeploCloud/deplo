@@ -1,158 +1,99 @@
+import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { FlatArt, Glyph, INK, Plate, Words } from "@/components/art/flat";
+import { Moving } from "@/components/art/move";
+import { loop } from "@/components/art/moves";
 import { CHANNEL_BRAND } from "@/components/settings/channel-brand";
-import {
-  Box,
-  Decal,
-  FaceRect,
-  IsoArt,
-  UNIT,
-  fit,
-  floor,
-  type BoxShape,
-} from "@/components/iso/iso";
-import { Iso } from "@/components/iso/iso-motion";
-import { blink, loop } from "@/components/iso/moves";
 import type { NotificationChannel } from "@/lib/types/notification";
 
-const INBOX: {
-  channel: NotificationChannel;
-  title: "deployFailed" | "diskFull" | "backedUp";
-  delay: number;
-}[] = [
-  { channel: "discord", title: "deployFailed", delay: 0 },
-  { channel: "telegram", title: "diskFull", delay: -5.2 },
-  { channel: "slack", title: "backedUp", delay: -2.6 },
+const ALERTS: { channel: NotificationChannel; w: number; opacity: number }[] = [
+  { channel: "discord", w: 344, opacity: 1 },
+  { channel: "telegram", w: 312, opacity: 0.72 },
+  { channel: "email", w: 280, opacity: 0.45 },
 ];
 
-// The alerts drop onto the screen on one shared loop, a third of it apart, so the stream never stops.
-const card = (delay: number) =>
-  loop(
-    "card",
-    { y: [-27.7, 0, 0, 13.85, 13.85], opacity: [0, 1, 1, 0, 0] },
-    {
-      duration: 7.8,
-      times: [0, 0.06, 0.88, 0.96, 1],
-      ease: "easeInOut",
-      delay,
-    },
-    { y: 0, opacity: 1 },
-  );
+// Two quick swings, then a long rest.
+const RING = loop(
+  "ring",
+  { rotate: [0, 12, -10, 7, -4, 0, 0] },
+  {
+    duration: 5,
+    times: [0, 0.03, 0.07, 0.11, 0.15, 0.19, 1],
+    ease: "easeInOut",
+  },
+  { rotate: 0 },
+);
 
-// A phone standing on its end, screen forward; each alert is a card floating on it.
-const PHONE: BoxShape = { at: [0, 0, 0], size: [3, 0.3, 3.6] };
-const PAD: BoxShape = { at: [-0.4, -0.4, 0], size: [3.8, 1.5, 0] };
-const CARD = { x: -0.1, y: 0.42, w: 3.2, d: 0.1, h: 0.85 };
-const cardZ = (i: number) => 2.45 - i * 1.02;
-
+/** A phone ringing, three alerts stacked on it, the newest first. */
 export function NotificationIllustration({
-  caption = true,
+  className,
 }: {
-  caption?: boolean;
-} = {}) {
+  className?: string;
+}) {
   const t = useTranslations("integrations.notifications.illustration");
-  const W = CARD.w * UNIT;
-  const H = CARD.h * UNIT;
   return (
-    <div aria-hidden className="pointer-events-none select-none">
-      <IsoArt
-        label={t("art")}
-        view={fit([PAD, PHONE, { at: [-0.1, 0, 0], size: [3.2, 0.6, 3.6] }], 8)}
-        className="mx-auto h-auto w-full max-w-[240px]"
-      >
-        <Box {...PAD} tone={floor} />
-        <Box {...PHONE}>
-          <FaceRect
-            box={PHONE}
-            face="left"
-            u={[0.05, 0.95]}
-            v={[0.03, 0.97]}
-            fill="var(--iso-floor)"
-          />
-          <FaceRect
-            box={PHONE}
-            face="right"
-            u={[0.3, 0.7]}
-            v={[0.6, 0.66]}
-            fill="var(--ring)"
-          />
-        </Box>
-
-        {INBOX.map((n, i) => {
-          const z = cardZ(i);
-          const brand = CHANNEL_BRAND[n.channel];
-          const Icon = brand.icon;
-          return (
-            <Iso key={n.channel} move={card(n.delay)}>
-              <Box at={[CARD.x, CARD.y, z]} size={[CARD.w, CARD.d, CARD.h]}>
-                <Decal face="left" at={[CARD.x, CARD.y + CARD.d, z + CARD.h]}>
-                  <rect
-                    x={8}
-                    y={H / 2 - 14}
-                    width={28}
-                    height={28}
-                    rx={6}
-                    fill={brand.bg}
-                    stroke="none"
-                  />
-                  <g color={brand.fg} stroke="none">
-                    {Icon ? (
-                      <svg x={15} y={H / 2 - 7} width={14} height={14}>
-                        <Icon />
-                      </svg>
-                    ) : (
-                      <text
-                        x={22}
-                        y={H / 2 + 4.5}
-                        textAnchor="middle"
-                        fontSize={13}
-                        fontWeight={600}
-                        fill={brand.fg}
-                      >
-                        {brand.initial}
-                      </text>
-                    )}
-                  </g>
-                  <text
-                    x={44}
-                    y={H / 2 - 3}
-                    fontSize={10.5}
-                    fontWeight={600}
-                    fill="var(--foreground)"
-                    stroke="none"
-                  >
-                    {t(n.title)}
-                  </text>
-                  <text
-                    x={44}
-                    y={H / 2 + 11}
-                    fontSize={9}
-                    fill="var(--muted-foreground)"
-                    stroke="none"
-                  >
-                    {t(`${n.title}Body`)}
-                  </text>
-                  <Iso move={blink(i)}>
-                    <circle
-                      cx={W - 9}
-                      cy={H / 2 - 7}
-                      r={3}
-                      fill={brand.bg}
-                      stroke="none"
-                    />
-                  </Iso>
-                </Decal>
-              </Box>
-            </Iso>
-          );
-        })}
-      </IsoArt>
-
-      {caption && (
-        <p className="mt-4 text-center text-xs leading-snug text-muted-foreground">
-          {t("caption")}
-        </p>
-      )}
-    </div>
+    <FlatArt label={t("art")} view="0 0 432 440" className={className}>
+      <Plate x={108} y={6} w={216} h={428} q={36} />
+      <Plate
+        x={116}
+        y={14}
+        w={200}
+        h={412}
+        q={29}
+        ink={INK.faint}
+        fill={INK.page}
+      />
+      <Words x={193} y={30.5} w={46} h={11} ink={INK.fill} />
+      <Words x={189} y={412.75} w={54} h={3.5} ink={INK.faint} />
+      <Moving move={RING}>
+        <Glyph icon={Bell} x={216} y={102} size={56} />
+      </Moving>
+      <circle
+        data-scale=""
+        cx={233}
+        cy={83}
+        r={6.5}
+        fill={INK.strong}
+        stroke={INK.page}
+        strokeWidth={4}
+        paintOrder="stroke"
+      />
+      {ALERTS.map(({ channel, w, opacity }, i) => {
+        const Icon = CHANNEL_BRAND[channel].icon;
+        const x = 216 - w / 2;
+        const y = 176 + i * 78;
+        return (
+          <g key={channel}>
+            <rect x={x} y={y} width={w} height={64} rx={18} fill={INK.page} />
+            <g opacity={opacity}>
+              <Plate x={x} y={y} w={w} h={64} q={18} />
+              <rect
+                x={x + 13}
+                y={y + 12}
+                width={40}
+                height={40}
+                rx={10}
+                fill={INK.faint}
+              />
+              {Icon && (
+                <svg
+                  x={x + 22.5}
+                  y={y + 21.5}
+                  width={21}
+                  height={21}
+                  viewBox="0 0 24 24"
+                  style={{ color: INK.strong }}
+                >
+                  <Icon />
+                </svg>
+              )}
+              <Words x={x + 68} y={y + 23} w={w * 0.44} h={6} ink={INK.text} />
+              <Words x={x + 68} y={y + 40} w={w * 0.3} h={6} />
+            </g>
+          </g>
+        );
+      })}
+    </FlatArt>
   );
 }

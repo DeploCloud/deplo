@@ -172,14 +172,7 @@
       "chatId": "Chat id"
     },
     "illustration": {
-      "art": "Alerts from three channels landing on a phone",
-      "caption": "{brand} tells you what happened, on the channels you pick, wherever you are.",
-      "deployFailed": "api failed to deploy",
-      "deployFailedBody": "The build log has the error.",
-      "diskFull": "eu-main-1 disk at 92%",
-      "diskFullBody": "Deploys fail when it fills.",
-      "backedUp": "Backed up quotedb",
-      "backedUpBody": "412 MB uploaded."
+      "art": "Alerts from three channels landing on a phone"
     }
   },
   "alerts": {

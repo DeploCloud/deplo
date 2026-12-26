@@ -172,14 +172,7 @@
       "chatId": "ID della chat"
     },
     "illustration": {
-      "art": "Avvisi da tre canali che arrivano su un telefono",
-      "caption": "{brand} ti dice cosa è successo, sui canali che scegli, ovunque tu sia.",
-      "deployFailed": "api: deploy fallito",
-      "deployFailedBody": "L'errore è nel log.",
-      "diskFull": "eu-main-1 disco al 92%",
-      "diskFullBody": "Se si riempie, i deploy falliscono.",
-      "backedUp": "Backup quotedb fatto",
-      "backedUpBody": "412 MB caricati."
+      "art": "Avvisi da tre canali che arrivano su un telefono"
     }
   },
   "alerts": {
