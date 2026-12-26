@@ -160,7 +160,8 @@ paths:
         read the service or wait for `service.ready` or `service.failed`. A Managed service is ready at
         once: `200` with `active`.
 
-        If there is no room, nothing is created: `503` `no_capacity`.
+        If there is no room, nothing is created: `503` `no_capacity`. A customer whose account belongs to
+        the provider's staff gets no new service: `403` `staff_account`.
       requestBody:
         required: true
         content:

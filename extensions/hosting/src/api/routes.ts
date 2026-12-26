@@ -15,10 +15,9 @@ import {
   accountOf,
   activationLink,
   readCustomer,
-  staffAccount,
   updateCustomer,
 } from "./customers";
-import { createService, onSale, productView } from "./orders";
+import { createService, onSale, productView, staffAccount } from "./orders";
 import {
   type Asked,
   customerOf,

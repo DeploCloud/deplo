@@ -11,7 +11,7 @@ import {
   type ServiceRow,
 } from "../shared/types";
 import { readCustomerUpdate } from "./body";
-import { emailInUse } from "./orders";
+import { emailInUse, staffAccount } from "./orders";
 import {
   type Asked,
   findCustomer,
@@ -23,12 +23,6 @@ import {
 type User = NonNullable<InstanceOutputs["users.read"]>;
 type Refused = { ok: false; error: Refusal };
 
-export const staffAccount = () =>
-  refuse(
-    "staff_account",
-    "provider",
-    "The account belongs to the provider's staff, so the billing cannot use it.",
-  );
 const activated = () =>
   refuse(
     "customer_activated",

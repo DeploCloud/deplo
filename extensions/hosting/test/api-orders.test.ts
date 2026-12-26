@@ -383,6 +383,35 @@ test("an email of an existing user, staff or not, is the same 409: the customer 
   for (const a of answers) assert.deepEqual(a, answers[0]);
 });
 
+test("a customer who is staff now buys nothing new; what they have stays as it is", async () => {
+  const host = await failed();
+  const user = host.deplo.addUser({ email: ORDER.customer.email });
+  user.staff = true;
+  await host.inside(() =>
+    update("customers", { billing_id: "55" }, { user_id: user.userId }),
+  );
+  const before = await rows(host, "services");
+  for (const change of [
+    { order_id: "1043" },
+    { domain: "wrong.example.com" },
+    { domain: "right.example.com" },
+  ]) {
+    const got = await order(host, change);
+    assert.equal(short(got), "403 staff_account", JSON.stringify(change));
+    assert.equal(got.json.error.owner, "provider");
+  }
+  assert.deepEqual(await rows(host, "services"), before);
+  assert.equal(host.deplo.apps.size, 0);
+  await host.inside(() =>
+    update("services", { order_id: "1042" }, { state: "active" }),
+  );
+  assert.equal(
+    (await order(host, { domain: "wrong.example.com" })).status,
+    200,
+    "an order that is there is answered as it is",
+  );
+});
+
 test("after email_in_use the order goes on once staff link the user, the user is gone or the billing has another email", async () => {
   const ways: Record<string, (host: HostingHost, userId: string) => unknown> = {
     linked: (host, user_id) =>

@@ -90,6 +90,13 @@ async function place(
     const known = await one("services", key);
     const same = known?.request_hash === request_hash;
     if (known && known.state !== "failed") return same ? ok(known) : conflict();
+    const { id: billing_id, name, email, locale } = order.customer;
+    const customer = await one("customers", { integration_id, billing_id });
+    if (known && known.customer_id !== customer?.id) return conflict();
+    if (customer?.user_id) {
+      const user = await call("users.read", { userId: customer.user_id });
+      if (user?.staff) return staffAccount();
+    }
     if (known && same) {
       const done = await startAgain(known, { request_hash }, budget);
       if (done) return done;
@@ -102,9 +109,6 @@ async function place(
     const sold = soldBy(recipe, order.addons);
     if (!sold.ok) return sold;
 
-    const { id: billing_id, name, email, locale } = order.customer;
-    const customer = await one("customers", { integration_id, billing_id });
-    if (known && known.customer_id !== customer?.id) return conflict();
     const addCustomer = (id: string) =>
       insert("customers", {
         integration_id,
@@ -185,6 +189,13 @@ export const emailInUse = () =>
     "email_in_use",
     "provider",
     "The email belongs to a Deplo user who is not linked to this customer. Link them from the customer's page in Hosting > Customers.",
+  );
+
+export const staffAccount = () =>
+  refuse(
+    "staff_account",
+    "provider",
+    "The account belongs to the provider's staff, so the billing cannot use it.",
   );
 
 export const productView = (p: ProductRow) => ({
