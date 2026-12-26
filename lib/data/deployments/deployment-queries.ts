@@ -113,6 +113,8 @@ export async function listDeployments(filter?: {
 
   // Pages run over the newest 1000, so the rollback marks still see the live build.
   const offset = Math.max(filter?.offset ?? 0, 0);
+  const limit = Math.max(filter?.limit ?? 200, 1);
+  const filtered = Boolean(filter?.environment || filter?.status);
   const rows = filter?.perApp
     ? await newestPerApp(appIds, filter.perApp)
     : await getDb()
@@ -120,7 +122,7 @@ export async function listDeployments(filter?: {
         .from(deploymentsTable)
         .where(inArray(deploymentsTable.appId, appIds))
         .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq))
-        .limit(Math.min(offset + Math.max(filter?.limit ?? 200, 1), 1000));
+        .limit(filtered ? 1000 : Math.min(offset + limit, 1000));
 
   const serverIds = [
     ...new Set(
@@ -168,7 +170,7 @@ export async function listDeployments(filter?: {
         !filter?.environment || dep.environment === filter.environment,
     )
     .filter(({ dep }) => !filter?.status || dep.status === filter.status)
-    .slice(offset)
+    .slice(offset, filter?.perApp ? undefined : offset + limit)
     .map(({ dep, rowServerId }) => {
       const p = byId.get(dep.appId);
       const serverId = rowServerId ?? p?.serverId ?? null;

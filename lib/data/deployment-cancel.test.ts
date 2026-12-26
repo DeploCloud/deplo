@@ -430,6 +430,23 @@ test("listDeployments decorates each row with its owning server", async () => {
   );
 });
 
+test("listDeployments finds a status behind newer deployments of another", async () => {
+  await db.delete(deploymentsTable).where(eq(deploymentsTable.id, "dep_error"));
+  await seedDeployment(db, {
+    id: "dep_old_error",
+    appId: SVC,
+    status: "error",
+    createdAt: "2020-01-01T00:00:00.000Z",
+  });
+  const list = await as(OWNER, TEAM_A, () =>
+    listDeployments({ status: "error", limit: 1 }),
+  );
+  assert.deepEqual(
+    list.map((d) => d.id),
+    ["dep_old_error"],
+  );
+});
+
 test("stopping a build tells the server agent running it to stop too", async (t) => {
   const agent = holdingAgent();
   t.after(() => __setAgentConnectorForTest());
