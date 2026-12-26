@@ -39,11 +39,10 @@ export async function render(ctx: Ctx) {
     null;
   const written = () =>
     draft && { subject: draft.subject.value, text: draft.text.value };
-  const changed = () => {
+  const changed = (from = now.texts[locale]) => {
     const mine = written();
-    const saved = now.texts[locale];
     return (
-      !!mine && (mine.subject !== saved?.subject || mine.text !== saved.text)
+      !!mine && (mine.subject !== from?.subject || mine.text !== from.text)
     );
   };
 
@@ -81,13 +80,20 @@ export async function render(ctx: Ctx) {
     languages.id = "language";
     const language = field(t("ui.email.language"), languages);
     if (!from) {
+      const standard = now.defaults[locale];
       text.replaceChildren(
         language,
         h("p", { className: "muted" }, t("ui.email.default")),
         h(
+          "blockquote",
+          { lang: locale },
+          h("strong", null, standard.subject),
+          h("p", null, standard.text),
+        ),
+        h(
           "div",
-          { className: "row" },
-          button(t("ui.email.own"), () => write(now.defaults[locale])),
+          { className: "row end" },
+          button(t("ui.email.own"), () => write(standard)),
         ),
       );
       return;
@@ -106,7 +112,25 @@ export async function render(ctx: Ctx) {
       }),
       h(
         "div",
-        { className: "row" },
+        { className: "row end" },
+        said,
+        button(t("ui.email.reset"), async () => {
+          const lost = changed(now.defaults[locale]) || !!now.texts[locale];
+          const sure =
+            !lost ||
+            (await confirm(ctx, {
+              title: t("ui.email.reset_title"),
+              text: t("ui.email.reset_text"),
+              action: t("ui.email.reset"),
+            }));
+          if (!sure) return;
+          if (now.texts[locale]) {
+            const none = { [locale]: { subject: "", text: "" } };
+            if (!(await call("email.save", { texts: none }))) return;
+            delete now.texts[locale];
+          }
+          write();
+        }),
         button(
           t("ui.common.save"),
           async () => {
@@ -115,15 +139,6 @@ export async function render(ctx: Ctx) {
           },
           "primary",
         ),
-        button(t("ui.email.reset"), async () => {
-          if (now.texts[locale]) {
-            const none = { [locale]: { subject: "", text: "" } };
-            if (!(await call("email.save", { texts: none }))) return;
-            delete now.texts[locale];
-          }
-          write();
-        }),
-        said,
       ),
     );
   }
@@ -136,18 +151,18 @@ export async function render(ctx: Ctx) {
   const to = h("input", { type: "email", autocomplete: "email" });
   const send = button(t("ui.email.send"), async () => {
     tested();
-    if (changed() && !(await save())) return;
-    if (!(await call("email.test", { to: to.value, locale }))) return;
+    const mail = written() ?? now.defaults[locale];
+    if (!(await call("email.test", { to: to.value, locale, mail }))) return;
     now.testedAt = new Date().toISOString();
     last.textContent = t("ui.email.sent");
   });
+  to.disabled = send.disabled = !now.emailSet;
   const trial = h(
     "section",
     { className: "card" },
     h("h2", null, t("ui.email.test")),
     field(t("ui.email.to"), to, { name: "to", hint: t("ui.email.to_hint") }),
-    h("div", { className: "row" }, send),
-    last,
+    h("div", { className: "row end" }, last, send),
   );
   onEnter(trial, send);
 

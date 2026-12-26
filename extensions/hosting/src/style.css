@@ -523,5 +523,15 @@ textarea {
 }
 
 /* email */
+blockquote {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--muted);
+  border-radius: var(--radius);
+}
 
 /* settings */

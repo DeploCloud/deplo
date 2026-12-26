@@ -4,6 +4,7 @@ import { all, readKv } from "../src/shared/store";
 import type { EmailTexts, Result } from "../src/shared/types";
 import type { EmailSettings } from "../src/staff/email";
 import { type HostingHost, hosting } from "./host";
+import { openPage } from "./page";
 
 const IT = {
   subject: "Benvenuto {name}",
@@ -65,11 +66,10 @@ test("half a text, a subject of two lines and an unknown language are refused", 
 test("a test that leaves is remembered; one that does not is not", async () => {
   const host = hosting();
   host.deplo.addUser({ email: "staff@example.com", staff: true });
-  await save(host, { it: IT });
   const send = (to: string) =>
     host.call<Result<null>>(
       "email.test",
-      { to, locale: "it" },
+      { to, locale: "it", mail: IT },
       { name: "Anna" },
     );
   assert.deepEqual(await refused(send("nobody@example.com")), [
@@ -95,13 +95,9 @@ test("a mail server that is off is said, and nothing is remembered", async () =>
   const host = hosting();
   host.loseAnswer("email.send");
   host.deplo.addUser({ email: "staff@example.com" });
-  await save(host, { en: IT });
+  const mail = { to: "staff@example.com", locale: "en", mail: IT };
   assert.equal(
-    (
-      await refused(
-        host.call("email.test", { to: "staff@example.com", locale: "en" }),
-      )
-    )[0],
+    (await refused(host.call("email.test", mail)))[0],
     "email_not_sent",
   );
   assert.equal(await host.inside(() => readKv("email.tested_at")), null);
@@ -110,13 +106,82 @@ test("a mail server that is off is said, and nothing is remembered", async () =>
 test("a name with a dollar sign arrives as it is", async () => {
   const host = hosting();
   host.deplo.addUser({ email: "a@example.com" });
-  await save(host, { en: { subject: "{name}", text: "{link}" } });
   await host.call(
     "email.test",
-    { to: "a@example.com", locale: "en" },
+    {
+      to: "a@example.com",
+      locale: "en",
+      mail: { subject: "{name}", text: "{link}" },
+    },
     { name: "A$&B" },
   );
   assert.equal(host.deplo.emails[0].subject, "A$&B");
+});
+
+test("a test sends the text it is given and saves nothing, and a wrong text does not leave", async () => {
+  const host = hosting();
+  host.deplo.addUser({ email: "a@example.com" });
+  await save(host, { en: IT });
+  const send = (mail: object) =>
+    host.call<Result<null>>("email.test", {
+      to: "a@example.com",
+      locale: "en",
+      mail,
+    });
+  assert.deepEqual(await refused(send({ subject: "New", text: "Come in" })), [
+    "link_missing",
+    "text",
+  ]);
+  assert.deepEqual(await refused(send({ subject: "", text: "" })), [
+    "invalid_value",
+    "subject",
+  ]);
+  assert.equal(host.deplo.emails.length, 0);
+  assert.ok((await send({ subject: "New", text: "Come in: {link}" })).ok);
+  assert.equal(host.deplo.emails[0].subject, "New");
+  assert.deepEqual((await read(host)).texts, { en: IT });
+});
+
+test("the page tests what is written there, and leaves the customers' text alone", async (t) => {
+  const host = hosting();
+  host.deplo.addUser({ email: "a@example.com" });
+  await save(host, { en: IT });
+  const page = await openPage(t, host, "email");
+  await page.set("subject", "Half a");
+  await page.set("to", "a@example.com");
+  await page.press("Send the test");
+  assert.equal(host.deplo.emails[0].subject, "Half a");
+  assert.deepEqual((await read(host)).texts, { en: IT });
+  assert.equal(page.control("subject").value, "Half a");
+  await page.press("Save");
+  assert.equal((await read(host)).texts.en?.subject, "Half a");
+});
+
+test("going back to the standard text asks first, and shows it", async (t) => {
+  const host = hosting();
+  await save(host, { en: IT });
+  const { defaults } = await read(host);
+  const page = await openPage(t, host, "email");
+  await page.press("Use the standard text");
+  assert.deepEqual((await read(host)).texts, { en: IT });
+  await page.press("Cancel");
+  assert.equal(page.control("subject").value, IT.subject);
+  await page.press("Use the standard text");
+  await page.press("Use the standard text");
+  assert.deepEqual((await read(host)).texts, {});
+  assert.ok(page.text().includes(defaults.en.subject));
+  // Nothing of theirs is lost: no question.
+  await page.press("Write your own");
+  await page.press("Use the standard text");
+  assert.ok(page.button("Write your own"));
+});
+
+test("without an email service nothing can be tested", async (t) => {
+  const host = hosting();
+  host.deplo.settings.emailSet = false;
+  const page = await openPage(t, host, "email");
+  assert.equal(page.button("Send the test").disabled, true);
+  assert.equal(page.control("to").disabled, true);
 });
 
 test("the staff log says which languages changed, never the words", async () => {

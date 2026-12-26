@@ -9,8 +9,10 @@ import {
   LOCALES,
   ok,
   refuse,
+  type Result,
 } from "../shared/types";
 
+type Mail = EmailTexts[Locale];
 export interface EmailSettings {
   /** The provider's own; a language without one uses the default. */
   texts: Partial<EmailTexts>;
@@ -34,6 +36,28 @@ const read: Fn<Record<string, never>, EmailSettings> = async () => {
   });
 };
 
+/** A text customers can get, or what is wrong with it. */
+function checked(mail: Partial<Mail> | undefined): Result<Mail> {
+  if (typeof mail?.subject !== "string")
+    return wrong("subject", "The subject is not text.");
+  if (typeof mail.text !== "string")
+    return wrong("text", "The text is not text.");
+  const subject = mail.subject.trim();
+  const text = mail.text.trim();
+  if (!subject || subject.length > 200 || /[\r\n]|\{link\}/.test(subject))
+    return wrong(
+      "subject",
+      "The subject is one line of at most 200 characters, without the link.",
+    );
+  if (!text || text.length > 10_000)
+    return wrong("text", "The text needs 1 to 10000 characters.");
+  if (!text.includes("{link}"))
+    return refuse("link_missing", "provider", "The text must hold {link}.", {
+      field: "text",
+    });
+  return ok({ subject, text });
+}
+
 /** A language given with both fields empty goes back to the default; one not given stays as it is. */
 const save: Fn<{ texts: Partial<EmailTexts> }, null> = async (
   { texts },
@@ -48,28 +72,13 @@ const save: Fn<{ texts: Partial<EmailTexts> }, null> = async (
         "provider",
         `There is no language "${locale}".`,
       );
-    if (typeof mail?.subject !== "string")
-      return wrong("subject", "The subject is not text.");
-    if (typeof mail.text !== "string")
-      return wrong("text", "The text is not text.");
-    const subject = mail.subject.trim();
-    const text = mail.text.trim();
-    if (!subject && !text) {
+    if (mail?.subject?.trim?.() === "" && mail.text?.trim?.() === "") {
       delete kept[locale];
       continue;
     }
-    if (!subject || subject.length > 200 || /[\r\n]|\{link\}/.test(subject))
-      return wrong(
-        "subject",
-        "The subject is one line of at most 200 characters, without the link.",
-      );
-    if (!text || text.length > 10_000)
-      return wrong("text", "The text needs 1 to 10000 characters.");
-    if (!text.includes("{link}"))
-      return refuse("link_missing", "provider", "The text must hold {link}.", {
-        field: "text",
-      });
-    kept[locale] = { subject, text };
+    const good = checked(mail);
+    if (!good.ok) return good;
+    kept[locale] = good.value;
   }
   if (!given.length) return ok(null);
   await writeKv("email.texts", kept);
@@ -77,17 +86,17 @@ const save: Fn<{ texts: Partial<EmailTexts> }, null> = async (
   return ok(null);
 };
 
-/** Sends the saved text of one language, with sample values in the place of a customer's. */
-const test: Fn<{ to: string; locale: Locale }, null> = async (
-  { to, locale },
+/** Sends the text it is given and saves nothing, with sample values in the place of a customer's. */
+const test: Fn<{ to: string; locale: Locale; mail: Mail }, null> = async (
+  { to, locale, mail },
   who,
 ) => {
   const address = String(to ?? "").trim();
   if (address.length > 320 || !/^[^\s@]+@[^\s@]+$/.test(address))
     return wrong("to", "This is not an email address.");
   if (!isLocale(locale)) return wrong("locale", "There is no such language.");
-  const mail =
-    (await readKv("email.texts"))?.[locale] ?? defaultTexts()[locale];
+  const good = checked(mail);
+  if (!good.ok) return good;
   const { panelUrl } = await call("hosting.settings.write", { op: "read" });
   const sample: Record<string, string> = {
     name: who?.name ?? "",
@@ -98,8 +107,8 @@ const test: Fn<{ to: string; locale: Locale }, null> = async (
     text.replace(/\{(name|service|link)\}/g, (_, name: string) => sample[name]);
   const { code } = await attempt("email.send", {
     to: address,
-    subject: fill(mail.subject).slice(0, 200),
-    text: fill(mail.text),
+    subject: fill(good.value.subject).slice(0, 200),
+    text: fill(good.value.text),
   });
   if (code === "BAD_INPUT")
     return refuse(
