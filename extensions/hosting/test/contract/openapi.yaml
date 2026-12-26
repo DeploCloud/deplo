@@ -63,6 +63,9 @@ info:
     `order_conflict`. The comparison is with the request that created the service, also after a change
     of plan. The customer's name, email and language are not compared.
 
+    An order whose creation failed can also be sent again with another `product`, `addons` or `domain`:
+    it starts again with the new ones. Only another `customer.id` is still a `409`.
+
     ## Growing without breaking
 
     New fields, error codes, extras and callback events can appear at any time: ignore what you do not

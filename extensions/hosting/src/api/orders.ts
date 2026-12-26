@@ -57,6 +57,20 @@ export async function createService(asked: Asked): Promise<Reply> {
   );
 }
 
+/** Null when another request started it first: the next look says with which data. */
+async function startAgain(
+  failed: ServiceRow,
+  bought: Partial<ServiceRow> & { request_hash: string },
+  budget: Budget,
+): Promise<Result<ServiceRow> | null> {
+  const started = await retry(failed, bought);
+  if (!started.ok)
+    return started.error.code === "not_in_this_state" ? null : started;
+  return started.value.request_hash === bought.request_hash
+    ? ok(await advance(started.value, budget))
+    : null;
+}
+
 async function place(
   { id: integration_id }: IntegrationRow,
   order: Order,
@@ -64,19 +78,22 @@ async function place(
 ): Promise<Result<ServiceRow>> {
   const { order_id } = order;
   const request_hash = await hashOf(order);
+  const conflict = () =>
+    refuse(
+      "order_conflict",
+      "billing",
+      `Order ${order_id} already exists with other data: another product, customer, extras or domain.`,
+    );
   // Again only when another run wrote the same customer or order between a reading and a writing.
   for (let attempt = 0; attempt < 3; attempt++) {
-    const known = await one("services", { integration_id, order_id });
-    if (known) {
-      if (known.request_hash !== request_hash)
-        return refuse(
-          "order_conflict",
-          "billing",
-          `Order ${order_id} already exists with other data: another product, customer, extras or domain.`,
-        );
-      if (known.state !== "failed") return ok(known);
-      const again = await retry(known);
-      return again.ok ? ok(await advance(again.value, budget)) : again;
+    const key = { integration_id, order_id };
+    const known = await one("services", key);
+    const same = known?.request_hash === request_hash;
+    if (known && known.state !== "failed") return same ? ok(known) : conflict();
+    if (known && same) {
+      const done = await startAgain(known, { request_hash }, budget);
+      if (done) return done;
+      continue;
     }
 
     const product = await onSale(order.product);
@@ -87,6 +104,7 @@ async function place(
 
     const { id: billing_id, name, email, locale } = order.customer;
     const customer = await one("customers", { integration_id, billing_id });
+    if (known && known.customer_id !== customer?.id) return conflict();
     const addCustomer = (id: string) =>
       insert("customers", {
         integration_id,
@@ -106,6 +124,25 @@ async function place(
       return emailInUse();
     }
 
+    const bought = {
+      request_hash,
+      mode: recipe.mode,
+      product_id: recipe.id,
+      product_name: recipe.name,
+      template_slug: recipe.template_slug,
+      variant_slug: recipe.variant_slug,
+      inputs_json: recipe.inputs_json,
+      ...sold.value,
+      addons_json: JSON.stringify(order.addons),
+      domain: order.domain,
+      upgrade_url: recipe.upgrade_url,
+    };
+    if (known) {
+      const done = await startAgain(known, bought, budget);
+      if (done) return done;
+      continue;
+    }
+
     const room = await findRoom(
       integration_id,
       customer,
@@ -120,23 +157,12 @@ async function place(
     if (!customer && !(await addCustomer(customer_id))) continue;
     const { maxWaitMinutes } = await settings();
     const now = Date.now();
-    const key = { integration_id, order_id };
     const placed = await insert("services", {
       ...key,
       id: randomId("svc"),
       customer_id,
-      request_hash,
       state: "provisioning",
-      mode: recipe.mode,
-      product_id: recipe.id,
-      product_name: recipe.name,
-      template_slug: recipe.template_slug,
-      variant_slug: recipe.variant_slug,
-      inputs_json: recipe.inputs_json,
-      ...sold.value,
-      addons_json: JSON.stringify(order.addons),
-      domain: order.domain,
-      upgrade_url: recipe.upgrade_url,
+      ...bought,
       job: "create",
       deadline_at: new Date(now + maxWaitMinutes * 60_000).toISOString(),
       server_id: room.value.serverId,

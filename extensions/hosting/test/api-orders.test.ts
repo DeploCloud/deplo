@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { DeploError } from "@deplocloud/sdk/test";
 import { insert, update, writeKv } from "../src/shared/store";
 import { ask, connected, ORDER, put, rows, short } from "./api-helpers";
 import { aCustomer, aProduct, aService, type HostingHost } from "./host";
@@ -104,20 +105,101 @@ test("a repeated order answers as it is in every state, also with its product of
   }
 });
 
-test("a failed order sent again starts again, and with other data it does not", async () => {
-  const host = await selling();
-  await order(host);
-  await host.inside(() =>
-    update("services", { order_id: "1042" }, { state: "failed", job: null }),
-  );
-  assert.equal(
-    short(await order(host, { domain: "a.example.com" })),
-    "409 order_conflict",
-  );
+/** An order whose creation Deplo refused, and cleaned up. */
+const failed = async () => {
+  const host = await selling({}, { addons_json: '["memory_mb"]' });
+  const { "apps.provision_template": make } = host.answers;
+  host.answers["apps.provision_template"] = () => {
+    throw new DeploError("BAD_INPUT", "no");
+  };
+  await order(host, { domain: "wrong.example.com" });
+  host.answers["apps.provision_template"] = make;
   assert.equal((await rows(host, "services"))[0].state, "failed");
-  const again = await order(host);
+  return host;
+};
+
+test("a failed order sent again starts again as it was", async () => {
+  const host = await failed();
+  const again = await order(host, { domain: "wrong.example.com" });
   assert.equal(`${again.status} ${again.json.state}`, "202 provisioning");
   assert.equal(again.json.error, null);
+});
+
+test("a failed order sent with other data starts again with those, and only those", async () => {
+  const host = await failed();
+  await put(
+    host,
+    "products",
+    aProduct({
+      id: "queue",
+      name: "Queue",
+      variant_slug: "queue",
+      memory_mb: 4096,
+      inputs_json: '{"QUEUE_NAME":"jobs"}',
+      addons_json: '["disk_gb"]',
+    }),
+  );
+  const [was] = await rows(host, "services");
+  const right = {
+    product: "queue",
+    addons: { disk_gb: 5 },
+    domain: "right.example.com",
+  };
+  assert.equal(
+    short(await order(host, { ...right, product: "gone" })),
+    "422 product_not_found",
+  );
+  assert.equal(
+    short(
+      await order(host, {
+        ...right,
+        customer: { ...ORDER.customer, id: "56", email: "b@example.com" },
+      }),
+    ),
+    "409 order_conflict",
+    "an order never changes hands",
+  );
+  assert.deepEqual((await rows(host, "services"))[0], was);
+  const got = await order(host, right);
+  assert.equal(`${got.status} ${got.json.state}`, "202 provisioning");
+  assert.equal(got.json.error, null);
+  assert.deepEqual(
+    [got.json.product, got.json.addons, got.json.domain],
+    [{ id: "queue", name: "Queue" }, { disk_gb: 5 }, "right.example.com"],
+  );
+  const [now] = await rows(host, "services");
+  assert.deepEqual(
+    [now.id, now.created_at, now.memory_mb, now.disk_gb, now.variant_slug],
+    [was.id, was.created_at, 4096, 15, "queue"],
+  );
+  const [app] = [...host.deplo.apps.values()];
+  assert.equal(host.deplo.apps.size, 1);
+  assert.deepEqual(app.inputs, { QUEUE_NAME: "jobs" });
+  assert.deepEqual(app.domains, ["right.example.com"]);
+  // From here it is an order like the others.
+  assert.equal((await order(host, right)).status, 202);
+  assert.equal(
+    short(await order(host, { domain: "wrong.example.com" })),
+    "409 order_conflict",
+  );
+});
+
+test("two requests start a failed order again with different data: one wins, the other is a conflict", async () => {
+  const host = await failed();
+  const capacity = host.answers["servers.capacity"] as (i: object) => unknown;
+  host.answers["servers.capacity"] = async (input: object) => {
+    host.answers["servers.capacity"] = capacity;
+    await update(
+      "services",
+      { order_id: "1042" },
+      { state: "provisioning", job: "create", request_hash: "the other" },
+    );
+    return capacity(input);
+  };
+  assert.equal(
+    short(await order(host, { domain: "right.example.com" })),
+    "409 order_conflict",
+  );
 });
 
 test("another product, customer, addon or domain on the same order is a 409; another email is not", async () => {

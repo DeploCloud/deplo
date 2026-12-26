@@ -159,9 +159,13 @@ export async function runAdvance(budget: Budget): Promise<void> {
   }
 }
 
-/** Creates a failed service again: staff ask it, and so does a repeated order. */
-export async function retry(service: ServiceRow): Promise<Result<ServiceRow>> {
-  const row = await one("services", keyOf(service));
+/** Creates a failed service again: staff ask it, and so does a repeated order, which may have `bought` something else. */
+export async function retry(
+  service: ServiceRow,
+  bought: Partial<ServiceRow> = {},
+): Promise<Result<ServiceRow>> {
+  const found = await one("services", keyOf(service));
+  const row = found && { ...found, ...bought };
   if (row?.state !== "failed")
     return refuse(
       "not_in_this_state",
@@ -179,6 +183,7 @@ export async function retry(service: ServiceRow): Promise<Result<ServiceRow>> {
   );
   if (!room.ok) return room;
   const again: Partial<ServiceRow> = {
+    ...bought,
     state: "provisioning",
     job: "create",
     step: null,
