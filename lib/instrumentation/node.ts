@@ -224,16 +224,6 @@ export async function register(): Promise<void> {
     console.error("[deplo] logo shrink sweep failed to start:", e);
   }
   try {
-    const { runNetworkIsolationSweep } =
-      await import("@/lib/deploy/network-migration");
-    if (!frozenAtBoot)
-      void runNetworkIsolationSweep().catch((e) =>
-        console.error("[deplo] network isolation sweep failed:", e),
-      );
-  } catch (e) {
-    console.error("[deplo] network isolation sweep failed to start:", e);
-  }
-  try {
     const { startAgentRollout } =
       await import("@/lib/data/servers/agent-rollout");
     await startAgentRollout();

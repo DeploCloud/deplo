@@ -15,7 +15,7 @@ import { usesAsHost } from "./cross-network";
 import { rerouteApp } from "./build/reroute";
 import { messageOf } from "../utils";
 
-export async function runNetworkIsolationSweep(): Promise<void> {
+async function runNetworkIsolationSweep(): Promise<void> {
   const db = getDb();
   const claimed = await db
     .update(instanceSettings)
