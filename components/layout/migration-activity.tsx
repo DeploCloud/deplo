@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import Link from "@/components/ui/link";
 import { gqlSubscribe } from "@/lib/graphql-client";
+import { serverNow } from "@/lib/http/server-clock";
 import { MIGRATION_HEARTBEAT_STALE_MS } from "@/lib/types/migration";
 import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/shared/status-badge";
@@ -37,7 +38,7 @@ export type ActiveMigration = {
 
 export function isDriven(
   run: { heartbeatAt: string | null },
-  now: number = Date.now(),
+  now: number = serverNow(),
 ): boolean {
   if (!run.heartbeatAt) return false;
   const at = Date.parse(run.heartbeatAt);

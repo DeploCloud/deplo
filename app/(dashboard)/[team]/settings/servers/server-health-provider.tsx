@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
 import { gqlAction } from "@/lib/graphql-client";
+import { serverNow } from "@/lib/http/server-clock";
 import { poll } from "@/components/shared/use-poll";
 import type { ServerStatus } from "@/lib/types/server";
 
@@ -98,8 +99,8 @@ export function ServerHealthProvider({
   const [sweeping, setSweeping] = React.useState(true);
   const [now, setNow] = React.useState<number | null>(null);
   React.useEffect(() => {
-    const raf = requestAnimationFrame(() => setNow(Date.now()));
-    const t = setInterval(() => setNow(Date.now()), 20_000);
+    const raf = requestAnimationFrame(() => setNow(serverNow()));
+    const t = setInterval(() => setNow(serverNow()), 20_000);
     return () => {
       cancelAnimationFrame(raf);
       clearInterval(t);

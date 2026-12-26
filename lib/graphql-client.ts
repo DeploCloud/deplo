@@ -20,6 +20,7 @@ import {
   reportServerUnreachable,
   ServerUnreachableError,
 } from "./server-connection";
+import { noteServerTime } from "./http/server-clock";
 import { TEAM_HEADER, teamSlugFromPath } from "./team-path";
 import { assertVariablesDeclared } from "./graphql-vars";
 
@@ -125,6 +126,7 @@ export async function gql<TData = unknown>(
     throw unreachable();
   }
 
+  noteServerTime(res);
   const json = await readJsonBody<{
     data?: TData;
     errors?: { message: string }[];
@@ -171,6 +173,7 @@ export function gqlSubscribe<TData = unknown>(
       throw unreachable();
     }
 
+    noteServerTime(res);
     if (!res.ok || !res.body) {
       const html = (res.headers.get("content-type") ?? "").includes(
         "text/html",

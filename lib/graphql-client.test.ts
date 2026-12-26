@@ -7,6 +7,7 @@ import {
   gqlSubscribe,
   GraphQLRequestError,
 } from "./graphql-client";
+import { serverNow } from "./http/server-clock";
 import { clientText } from "./i18n/client-text";
 import {
   ServerUnreachableError,
@@ -48,6 +49,21 @@ beforeEach(async () => {
 afterEach(async () => {
   await __resetServerConnectionForTests();
   globalThis.fetch = realFetch;
+});
+
+test("an answer teaches the browser the panel's clock", async () => {
+  const at = Date.now() - 5 * 60_000;
+  stubFetch(
+    () =>
+      new Response('{"data":{}}', {
+        headers: {
+          "content-type": "application/json",
+          date: new Date(at).toUTCString(),
+        },
+      }),
+  );
+  await gql("{ ok }");
+  assert.ok(Math.abs(serverNow() - at) < 2_000);
 });
 
 test("a proxy's HTML error page never surfaces as a JSON parse error", async () => {
