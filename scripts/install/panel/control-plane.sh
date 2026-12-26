@@ -16,7 +16,10 @@ if [ "$MODE" = update ]; then
     mkdir -p "$BACKUP_DIR"; chmod 700 "$BACKUP_DIR"
     DUMP_PATH="$BACKUP_DIR/pre-update-$(date -u '+%Y%m%d-%H%M%S').sql.gz"
     spin_start "Dumping the panel's database before updating"
-    if docker exec deplo-postgres-1 pg_dump -U deplo -d deplo 2>&9 | gzip > "$DUMP_PATH"; then
+    # Under its own name once whole: `deplo recover database` takes the newest one.
+    rm -f "$BACKUP_DIR"/pre-update-*.part
+    if docker exec deplo-postgres-1 pg_dump -U deplo -d deplo 2>&9 | gzip > "$DUMP_PATH.part" &&
+      mv "$DUMP_PATH.part" "$DUMP_PATH"; then
       chmod 600 "$DUMP_PATH"
       # The version the copy belongs to: `deplo recover database` puts both back.
       [ -z "$PREV_IMAGE" ] || printf '%s\n' "$PREV_IMAGE" > "${DUMP_PATH%.sql.gz}.image"
@@ -26,7 +29,7 @@ if [ "$MODE" = update ]; then
       ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
         while IFS= read -r old; do rm -f "$old" "${old%.sql.gz}.image"; done || true
     else
-      rm -f "$DUMP_PATH"; DUMP_PATH=""
+      rm -f "$DUMP_PATH.part"; DUMP_PATH=""
       spin_warn "Could not dump the database - continuing without a pre-update copy"
     fi
   fi

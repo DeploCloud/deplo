@@ -125,3 +125,34 @@ test("undoing a restore puts back the version the database had", async () => {
     "a newer database under the older version is not the way back",
   );
 });
+
+test("an update cut while it copies the database leaves the last whole copy the newest", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-dump-"));
+  const backups = join(dir, "backups");
+  await mkdir(backups);
+  await writeFile(join(backups, "pre-update-20261201-000000.sql.gz"), "whole");
+  const script = await readFile(join(process.cwd(), "install.sh"), "utf8");
+  const part = script.slice(
+    script.indexOf('PREV_IMAGE=""\nDUMP_PATH=""\n'),
+    script.indexOf("# Compose-substituted vars are escaped"),
+  );
+  await bash(`( set -Eeuo pipefail
+exec 9>/dev/null
+MODE=update; DEPLO_DIR=${dir}; BACKUP_DIR=${backups}
+state_get() { echo ${OLD}; }; spin_start() { :; }; spin_ok() { :; }; spin_warn() { :; }
+docker() {
+  case "$1" in
+    ps) echo deplo-postgres-1 ;;
+    exec) echo "-- half a copy"; sleep 0.2; kill -9 $BASHPID ;;
+  esac
+}
+gzip() { cat; kill -9 "$SELF"; }
+SELF=$BASHPID
+${part}
+) 2>/dev/null || true
+`);
+  assert.deepEqual(
+    (await readdir(backups)).filter((f) => f.endsWith(".sql.gz")),
+    ["pre-update-20261201-000000.sql.gz"],
+  );
+});
