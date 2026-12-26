@@ -1,9 +1,10 @@
 import type { InstanceTeam } from "@deplocloud/sdk/manifest";
-import type { Budget } from "../shared/host";
+import { attempt, type Budget } from "../shared/host";
 import { queueCallback } from "../shared/outbox";
 import { all, one, remove, settings, update } from "../shared/store";
 import type { ServiceRow, State } from "../shared/types";
 import { WARN_CALLS, warnFull } from "../warnings";
+import { follow } from "./follow";
 import { finishChange } from "./lifecycle";
 import {
   act,
@@ -127,7 +128,9 @@ export async function runReconcile(budget: Budget): Promise<void> {
     if (!teams.has(id)) teams.set(id, await readTeam(id));
     return teams.get(id)!;
   };
-  let left = CALLS;
+  const { value: servers } = await attempt("servers.capacity", {});
+  const ids = servers?.map((x) => x.serverId);
+  let left = CALLS - 1;
   for (const s of rows) {
     if (left < HEAVY || !budget.has(2_000)) return;
     left -= LOOK;
@@ -152,6 +155,16 @@ export async function runReconcile(budget: Budget): Promise<void> {
         continue;
       }
       if (s.error_code === ELSEWHERE.code) Object.assign(seen, errorOf(null));
+      if (
+        ids?.length &&
+        s.server_id &&
+        !ids.includes(s.server_id) &&
+        (!s.job || s.job === "plan")
+      ) {
+        left -= HEAVY - LOOK;
+        await follow(s, team!, ids);
+        continue;
+      }
       if (real.state !== s.state) {
         // Not asked from here, or the row would say it: staff did it in Deplo.
         left -= QUEUE;

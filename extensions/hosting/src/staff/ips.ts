@@ -1,6 +1,6 @@
 import type { IpAssignment, PoolAddress } from "@deplocloud/sdk/manifest";
 import type { ErrorCode } from "@deplocloud/sdk/ui";
-import { tellAddress } from "../engine";
+import { ADDRESS_MISSING, missingOf, tellAddress } from "../engine";
 import { attempt, budget, call } from "../shared/host";
 import { logStaff } from "../shared/log";
 import {
@@ -341,7 +341,8 @@ const services: Fn<{ serverId: string; search: string }, Takers> = async ({
       "server_id",
       "customer_id",
     ],
-    (s) => s.server_id === serverId && canTake(s),
+    // An empty Managed that a Deplo move left with no server goes where its address is.
+    (s) => (s.server_id === serverId || !s.server_id) && canTake(s),
   );
   const buyers = new Set(here.map((s) => s.customer_id));
   const names = new Map(
@@ -517,7 +518,7 @@ const assign: Fn<
   return alone(serviceId, async (service) => {
     const code = unready(service, false);
     if (code) return refuse(code, "provider", "The service cannot change now.");
-    if (service.server_id !== serverId)
+    if (service.server_id && service.server_id !== serverId)
       return refuse(
         "not_in_this_state",
         "provider",
@@ -545,6 +546,11 @@ const assign: Fn<
     const main = !rows.some(
       (r) => r.address !== address && !isShared(r) && r.main,
     );
+    // It takes the place of one that was sold and that the service lost.
+    const missing = missingOf(
+      service,
+      rows.filter((r) => r.address !== address),
+    );
     // Written first: a run that dies leaves a row that the next click completes.
     await insert("service_ips", {
       ...key,
@@ -552,7 +558,7 @@ const assign: Fn<
       server_id: serverId,
       kind: "dedicated",
       main,
-      given_by: who?.userId ?? "staff",
+      given_by: missing > 0 ? null : (who?.userId ?? "staff"),
     });
     if (!assignmentId) {
       if (!time.has(6_000)) {
@@ -592,6 +598,14 @@ const assign: Fn<
       address,
       service_id: { ne: service.id },
     });
+    if (!service.server_id)
+      await update("services", { id: service.id }, { server_id: serverId });
+    if (missing === 1)
+      await update(
+        "services",
+        { id: service.id, error_code: ADDRESS_MISSING.code },
+        { error_code: null, error_message: null, error_owner: null },
+      );
     await tellAddress(service, `given ${assignmentId}`);
     await logStaff(who, "ips.assign", address, `order ${service.order_id}`);
     return ok(null);

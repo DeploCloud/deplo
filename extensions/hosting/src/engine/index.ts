@@ -15,10 +15,11 @@ import { preparePlan } from "./plan";
 import { keyOf, Run } from "./run";
 
 export { advance, retry, runAdvance, wake } from "./advance";
+export { missingOf } from "./follow";
 export { lifecycle } from "./lifecycle";
 export { runReconcile } from "./reconcile";
 export { findRoom, type Room, type TemplateRef } from "./room";
-export { readTeam, teamName, tellAddress } from "./run";
+export { ADDRESS_MISSING, readTeam, teamName, tellAddress } from "./run";
 
 /** Writes a job on a service that is free, starts it, and says how it stands when the time ends. */
 async function begin(

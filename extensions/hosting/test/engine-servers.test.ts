@@ -2,8 +2,15 @@ import assert from "node:assert/strict";
 import { after, mock, test } from "node:test";
 import { lifecycle, move } from "../src/engine";
 import { one } from "../src/shared/store";
-import type { ServiceRow } from "../src/shared/types";
-import { anActive, anOrder, Lab, time } from "./engine-kit";
+import type { Result, ServiceRow } from "../src/shared/types";
+import {
+  anActive,
+  anOrder,
+  everyDeath,
+  Lab,
+  MANAGED,
+  time,
+} from "./engine-kit";
 
 after(() => mock.timers.reset());
 
@@ -31,6 +38,8 @@ const suspend = async (lab: Lab) => {
   assert.ok(r.ok, !r.ok ? r.error.code : "");
 };
 const told = async (lab: Lab) => (await lab.told()).map((t) => t.type);
+const bodies = async (lab: Lab) =>
+  (await lab.told()).map((t) => JSON.parse(t.body).service);
 
 for (const gone of [true, false])
   test(`the old server is ${gone ? "taken away" : "off"} while an App leaves it: the service goes on`, async () => {
@@ -112,6 +121,84 @@ test("an address owed by one order is not the next one's", async () => {
     lab.held().map((h) => h.address),
     ["198.51.100.11", "203.0.113.12"],
   );
+});
+
+for (const [name, sold] of [
+  ["a single app", OWN],
+  ["a Managed", MANAGED],
+] as const) {
+  test(`after a Deplo move the rows follow the servers' new ids: ${name}`, async () => {
+    const lab = await anActive(sold);
+    const before = await lab.ips();
+    lab.deplo.renameServer("srv_1", "srv_9");
+    await minutes(lab, 2);
+    const s = await lab.service();
+    assert.deepEqual(
+      [s.state, s.job, s.server_id, s.error_code],
+      ["active", null, "srv_9", null],
+    );
+    assert.deepEqual(
+      await lab.ips(),
+      before.map((i) => ({ ...i, server_id: "srv_9" })),
+    );
+    assert.deepEqual(await told(lab), [], "nothing changed for the customer");
+  });
+
+  test(`an address that did not follow is staff's to give again: ${name}`, async () => {
+    const lost = async () => {
+      const lab = await anActive(sold);
+      lab.deplo.renameServer("srv_1", "srv_9");
+      lab.deplo.assignments.splice(0);
+      return lab;
+    };
+    // Nothing says where an empty Managed is: it goes where staff give it an address.
+    const home = sold === OWN ? "srv_9" : null;
+    const check = async (lab: Lab, where: string) => {
+      const s = await lab.service();
+      assert.deepEqual(
+        [s.state, s.job, s.server_id, s.error_code, s.error_owner],
+        ["active", null, home, "address_missing", "provider"],
+        where,
+      );
+      assert.deepEqual([await lab.ips(), lab.held()], [[], []], where);
+      assert.deepEqual(await told(lab), ["service.address_changed"], where);
+      assert.deepEqual((await bodies(lab))[0].ips, [], where);
+    };
+    const lab = await lost();
+    await minutes(lab, 2);
+    await check(lab, name);
+    if (sold === OWN) {
+      const seen = await everyDeath(
+        lost,
+        (l) => l.host.schedule("reconcile"),
+        check,
+      );
+      assert.ok(seen.includes("ip.history"));
+    }
+    const given = await lab.host.call<Result<null>>("ips.assign", {
+      serverId: "srv_9",
+      address: "203.0.113.12",
+      serviceId: "svc_1",
+    });
+    assert.ok(given.ok);
+    const s = await lab.service();
+    assert.deepEqual([s.error_code, s.server_id], [null, "srv_9"]);
+    assert.equal((await lab.ips())[0].given_by, null, "it is the one sold");
+    await suspend(lab);
+  });
+}
+
+test("a server linked again with the same shared address", async () => {
+  const lab = await anActive();
+  lab.deplo.renameServer("srv_1", "srv_9");
+  await minutes(lab, 2);
+  const s = await lab.service();
+  assert.deepEqual([s.job, s.server_id, s.error_code], [null, "srv_9", null]);
+  assert.deepEqual(
+    (await lab.ips()).map((i) => [i.address, i.server_id]),
+    [["203.0.113.10", "srv_9"]],
+  );
+  assert.deepEqual(await told(lab), []);
 });
 
 test("the last address goes while an App is on its way: staff give one, and nothing stays blocked", async () => {
