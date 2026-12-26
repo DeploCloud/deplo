@@ -1,6 +1,6 @@
 import "server-only";
 
-import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, isAbsolute } from "node:path";
 
 import { checkPackage } from "@deplocloud/sdk/package";
@@ -98,3 +98,10 @@ export async function installationFilesPresent(id: string): Promise<boolean> {
     () => false,
   );
 }
+
+/** Whether the installation's files came from exactly this package. */
+export const installedFrom = (id: string, zip: Uint8Array): Promise<boolean> =>
+  readFile(join(installationDir(id), PACKAGE_FILE)).then(
+    (kept) => kept.equals(zip),
+    () => false,
+  );

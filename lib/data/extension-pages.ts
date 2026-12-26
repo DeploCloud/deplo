@@ -414,10 +414,14 @@ const BASE_STYLE =
   '<link rel="preload" href="/extension-ui/geist-latin.woff2" as="font" type="font/woff2" crossorigin>' +
   '<link rel="stylesheet" href="/extension-ui/base.css">';
 
-function wrapper(installationId: string, m: Manifest) {
+function wrapper(
+  row: Pick<typeof extensionInstallations.$inferSelect, "id" | "updatedAt">,
+  m: Manifest,
+) {
   const ui = m.ui as NonNullable<Manifest["ui"]>;
-  const url = (path: string) =>
-    escapeAttr(assetUrl(installationId, m.version, path));
+  // One version can be set up again with other files: the time keeps a browser from reusing the old ones.
+  const version = `${m.version}~${Date.parse(row.updatedAt ?? "") || 0}`;
+  const url = (path: string) => escapeAttr(assetUrl(row.id, version, path));
   const style = ui.styles
     ? `<link rel="stylesheet" href="${url(ui.styles)}">`
     : "";
@@ -450,11 +454,12 @@ export async function extensionAsset(
   if (!m?.ui) return null;
   if (segments.length === 0)
     return {
-      body: wrapper(installationId, m),
+      body: wrapper(row, m),
       type: "text/html; charset=utf-8",
     };
   // Cached for good, so only the version asked for; an update swaps the files just before its row commits.
-  const [version, ...path] = segments;
+  const [named, ...path] = segments;
+  const [version] = named.split("~");
   const dir = installationDir(installationId);
   if (version !== m.version || version !== (await versionOnDisk(dir)))
     return null;

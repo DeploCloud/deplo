@@ -347,12 +347,18 @@ test("every page asset answers under the sandbox CSP", async () => {
   assert.equal(html.status, 200);
   assert.match(html.headers.get("content-type")!, /^text\/html/);
   const body = await html.text();
-  assert.ok(
-    body.includes(`src="/api/extensions/${pages}/ui/1.0.0/dist/index.mjs"`),
+  const named = [...body.matchAll(/"\/api\/extensions\/[^"]+"/g)].map(([url]) =>
+    url.slice(1, -1).split("/"),
   );
-  assert.ok(
-    body.includes(`href="/api/extensions/${pages}/ui/1.0.0/dist/style.css"`),
+  assert.deepEqual(
+    named.map((s) => [s[3], ...s.slice(6)]),
+    [
+      [pages, "dist", "style.css"],
+      [pages, "dist", "index.mjs"],
+    ],
   );
+  for (const [, , , , , version, ...path] of named)
+    assert.equal((await get(path, pages, version)).status, 200, version);
   // The panel's defaults come first, so the extension's own styles win.
   assert.ok(
     body.indexOf('href="/extension-ui/base.css"') <
@@ -373,6 +379,12 @@ test("every page asset answers under the sandbox CSP", async () => {
       "public, max-age=31536000, immutable",
     );
   }
+  // The same version set up again: browsers must not keep the files they cached for good.
+  await db
+    .update(extensionInstallations)
+    .set({ updatedAt: "2030-01-01T00:00:00.000Z" })
+    .where(eq(extensionInstallations.id, pages));
+  assert.notEqual(await (await get([])).text(), body);
   // The wrapper names the current version's files, so it is never kept.
   assert.equal(html.headers.get("cache-control"), "no-cache");
   // Another version's URL is never answered with these files.

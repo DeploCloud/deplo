@@ -13,7 +13,7 @@ import { liveInstallation } from "../data/extension-installations";
 import { isHostingProfile } from "../data/hosting/profile";
 import { activityText } from "../i18n/activity-text";
 import { UserError } from "../i18n/user-error";
-import { installationFilesPresent } from "./files";
+import { installedFrom } from "./files";
 import { checkProfilePackage, trustedSigner } from "./signing-keys";
 
 const PROFILE_SLUG = "hosting";
@@ -96,7 +96,7 @@ async function reconcile(dir: string): Promise<Outcome> {
   const trusted = live.origin === "profile" && trustedSigner(live.signedBy);
   if (
     trusted &&
-    (newer < 0 || (newer === 0 && (await installationFilesPresent(live.id))))
+    (newer < 0 || (newer === 0 && (await installedFrom(live.id, zip))))
   )
     return "current";
   await updateChecked(zip, checked, live.version, by);

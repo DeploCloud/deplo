@@ -268,6 +268,30 @@ test("an image without a package says when the installed one is no longer truste
   assert.match(message!, /this version of Deplo does not trust/);
 });
 
+test("the same version with other code is replaced, once and without news", async () => {
+  const other = () =>
+    packDepx(
+      {
+        slug: "hosting",
+        name: "Hosting",
+        version: "1.0.0",
+        profile: "hosting",
+      },
+      'export const functions = { version: () => "rebuilt" };\n',
+    );
+  ship(packDepx({ slug: "hosting", version: "1.0.0", profile: "hosting" }));
+  assert.equal(await boot(), "installed");
+  const [{ id }] = await rows();
+  ship(other());
+  assert.equal(await boot(), "updated");
+  assert.match(worker(id), /rebuilt/);
+  assert.equal(await boot(), "current");
+  assert.deepEqual(
+    (await said()).map(([key]) => key),
+    ["instance.extensionInstalled"],
+  );
+});
+
 for (const [why, broken] of [
   ["a signature by another key", () => ship(pkg("2.0.0"), pair().privateKey)],
   [
