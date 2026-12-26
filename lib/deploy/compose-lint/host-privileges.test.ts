@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import yaml from "../../yaml";
 import {
   composeBuildReachesHost,
   composeHostReach,
@@ -299,4 +300,25 @@ test("composeBuildReachesHost: build entitlements and host networking need the g
       `should not flag: ${b}`,
     );
   }
+});
+
+test("a tagged value is read as the text the server would decode, never as bytes no gate can see", () => {
+  const b64 = (s: string) => Buffer.from(s).toString("base64");
+  // compose decodes `!!binary` to a string, so each of these reached the server with no grant asked.
+  for (const body of [
+    `    privileged: !!binary ${b64("true")}`,
+    `    volumes: [!!binary ${b64("/:/host")}]`,
+    `    volumes: [{type: bind, source: !!binary ${b64("/")}, target: /host}]`,
+    `    network_mode: !!binary ${b64("host")}`,
+  ]) {
+    const compose = `services:\n  a:\n    image: x\n${body}\n`;
+    const shipped = yaml.dump(yaml.load(compose));
+    assert.doesNotMatch(shipped, /!!/, body);
+  }
+  assert.deepEqual(
+    composeHostReach(
+      "services:\n  a:\n    image: x\n    cap_add: !!set {ALL}\n",
+    ),
+    ["`cap_add`"],
+  );
 });
