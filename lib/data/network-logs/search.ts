@@ -137,10 +137,13 @@ export async function searchNetworkLogs(
   return runNetworkLogSearch(input, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. `teamId` is not recorded: its members would read it. */
+/**
+ * Ungated, for the hosting engine too: the caller holds its own gate. `teamId` is not recorded: its members would read it.
+ * `ms` is for a caller with less time than SEARCH_MS: it gets what was read by then.
+ */
 export async function runNetworkLogSearch(
   input: NetworkLogSearch,
-  opts: { actor: string; teamId?: string },
+  opts: { actor: string; teamId?: string; ms?: number },
 ): Promise<NetworkLogResult> {
   if (!(await isHostingProfile()))
     throw userError("servers.networkLogs.hostingOnly");
@@ -187,6 +190,7 @@ export async function runNetworkLogSearch(
       serverName: servers.find((s) => s.id === serverId)?.name ?? null,
     })),
     q,
+    opts.ms ?? SEARCH_MS,
   );
 
   const tagged = [
@@ -330,10 +334,11 @@ interface ServerRead extends NamedServer {
 }
 type Clock = { over: boolean };
 
-/** Every server at once, one search at a time on each, and all of it within SEARCH_MS. */
+/** Every server at once, one search at a time on each, and all of it within `ms`. */
 async function readServers(
   servers: { serverId: string; serverName: string | null }[],
   q: CleanSearch,
+  ms: number,
 ): Promise<ServerRead[]> {
   const clock: Clock = { over: false };
   let timer: NodeJS.Timeout | undefined;
@@ -341,7 +346,7 @@ async function readServers(
     timer = setTimeout(() => {
       clock.over = true;
       resolve();
-    }, SEARCH_MS);
+    }, ms);
   });
   try {
     return await Promise.all(

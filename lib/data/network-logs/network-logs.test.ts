@@ -31,7 +31,13 @@ import {
   setUpBench,
   type Page,
 } from "./network-logs-test-helpers";
-import { MAX_PAGES, MAX_ROWS, runNetworkLogSearch, SEARCH_MS } from "./search";
+import {
+  MAX_PAGES,
+  MAX_ROWS,
+  runNetworkLogSearch,
+  SEARCH_MS,
+  type NetworkLogResult,
+} from "./search";
 import type { ConnectionRow } from "../../agent/gen/server_logs";
 
 setUpBench();
@@ -378,6 +384,49 @@ test("an IP that joined the pool after the time asked is said", async () => {
     [SERVER_1],
   );
 });
+
+test(
+  "a caller with less time gets what was read by then, truncated",
+  { timeout: 30_000 },
+  async () => {
+    await pooled();
+    let silent = () => {};
+    let answer: (p: Page<ConnectionRow>) => void = () => {};
+    const asked = new Promise<void>((r) => (silent = r));
+    bench.connections = (req) => {
+      if (!req.cursor)
+        return { rows: [conn()], nextCursor: "20261220:1", windowEnd: false };
+      silent();
+      return new Promise<Page<ConnectionRow>>((r) => (answer = r));
+    };
+    mock.timers.enable({ apis: ["setTimeout"] });
+    try {
+      let res: NetworkLogResult | null = null;
+      const running = runNetworkLogSearch(
+        { ip: IP, at: AT, windowMinutes: 1 },
+        { actor: "Hosting", ms: 7000 },
+      ).then((r) => (res = r));
+      await asked;
+      mock.timers.tick(6999);
+      await new Promise((r) => setImmediate(r));
+      assert.equal(res, null);
+      mock.timers.tick(1);
+      await Promise.race([
+        running,
+        (async () => {
+          for (let i = 0; i < 500; i++)
+            await new Promise((r) => setImmediate(r));
+        })(),
+      ]);
+      assert.equal(res!.truncated, true);
+      assert.equal(res!.matches[0]!.rows.length, 1);
+      assert.deepEqual(res!.unreachable, []);
+    } finally {
+      answer({});
+      mock.timers.reset();
+    }
+  },
+);
 
 test(
   "a search ends after its time with what it has, even while a server is silent",
