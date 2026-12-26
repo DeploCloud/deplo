@@ -130,10 +130,7 @@ export async function ensureFileBinds(
 
 // The agent deploys running from this process, by the id the agent knows each by, with the server it runs on.
 const RUNNING_KEY = Symbol.for("deplo.agent-deploy.running");
-interface RunningDeploy {
-  serverId: string;
-  canceled: boolean;
-}
+type RunningDeploy = { serverId: string; canceled: boolean };
 function runningDeploys(): Map<string, RunningDeploy> {
   const g = globalThis as { [RUNNING_KEY]?: Map<string, RunningDeploy> };
   return (g[RUNNING_KEY] ??= new Map());
@@ -154,6 +151,8 @@ export async function runAgentDeploy(
   }
 }
 
+const CANCEL_AGAIN_MS = 1_000;
+
 /** Tells the server agent running any of this deployment's deploys to stop it; an older agent finishes it. */
 export async function cancelAgentDeploys(deploymentId: string): Promise<void> {
   // A deployment's agent deploys are its id, alone or with a suffix (`-stack`, `-volumes`).
@@ -162,21 +161,42 @@ export async function cancelAgentDeploys(deploymentId: string): Promise<void> {
   );
   for (const [, run] of mine) run.canceled = true;
   await Promise.all(
-    mine.map(async ([deployId, { serverId }]) => {
-      try {
-        const conn = await connectAgent(serverId);
-        try {
-          const { capabilities } = await conn.hello();
-          if (capabilities.includes(DEPLOY_CANCEL_CAPABILITY))
-            await conn.cancelDeploy(deployId);
-        } finally {
-          conn.close();
-        }
-      } catch (e) {
-        console.error(`[deplo] could not stop deploy ${deployId}:`, e);
+    mine.map(async ([deployId, run]) => {
+      // An agent still taking the upload has no such deploy yet, so it is told again until it does.
+      for (
+        let first = true;
+        first || runningDeploys().get(deployId) === run;
+        first = false
+      ) {
+        if (await stopOnAgent(deployId, run.serverId, first)) return;
+        await new Promise<void>((r) => setTimeout(r, CANCEL_AGAIN_MS).unref());
       }
     }),
   );
+}
+
+/** False while the agent did not answer, or does not run that deploy. */
+async function stopOnAgent(
+  deployId: string,
+  serverId: string,
+  logFailure = true,
+): Promise<boolean> {
+  try {
+    const conn = await connectAgent(serverId);
+    try {
+      const { capabilities } = await conn.hello();
+      return (
+        !capabilities.includes(DEPLOY_CANCEL_CAPABILITY) ||
+        (await conn.cancelDeploy(deployId))
+      );
+    } finally {
+      conn.close();
+    }
+  } catch (e) {
+    if (logFailure)
+      console.error(`[deplo] could not stop deploy ${deployId}:`, e);
+    return false;
+  }
 }
 
 const CANCEL_TRIES = 60;
@@ -395,7 +415,6 @@ async function deployOnAgent(opts: {
       throw e;
     }
   }
-  // Stopped before the agent heard of it: a CancelDeploy finds nothing there to stop.
   if (runningDeploys().get(opts.deployId)?.canceled) {
     first.close();
     return { ready: false, commitSha: "" };
@@ -467,7 +486,7 @@ async function deployOnAgent(opts: {
     "Could not reconnect to the agent to follow the deploy.",
   );
   // The slot frees on return: an agent still deploying would overlap the next one.
-  await cancelAgentDeploys(opts.deployId);
+  await stopOnAgent(opts.deployId, opts.serverId);
   return { ready: false, commitSha: "" };
 }
 

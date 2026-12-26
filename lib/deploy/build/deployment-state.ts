@@ -375,16 +375,20 @@ export function afterDeployReady(depId: string, serverId: string): void {
   });
 }
 
-export async function settleIfCanceled(
-  depId: string,
-  target: DeployTarget,
-): Promise<boolean> {
+export async function isCanceled(depId: string): Promise<boolean> {
   const rows = await getDb()
     .select({ status: deploymentsTable.status })
     .from(deploymentsTable)
     .where(eq(deploymentsTable.id, depId))
     .limit(1);
-  if (rows[0]?.status !== "canceled") return false;
+  return rows[0]?.status === "canceled";
+}
+
+export async function settleIfCanceled(
+  depId: string,
+  target: DeployTarget,
+): Promise<boolean> {
+  if (!(await isCanceled(depId))) return false;
   await markStopped(depId, target);
   return true;
 }

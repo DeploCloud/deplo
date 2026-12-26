@@ -36,6 +36,7 @@ import { cloneWasLimited } from "../github-wait";
 import { warnCrossNetwork } from "./cross-network-warning";
 import {
   commitOutcome,
+  isCanceled,
   log,
   setDep,
   type DeployTarget,
@@ -313,6 +314,8 @@ export async function tryAgent(opts: {
       );
       return { outcome: "failed", commitSha: "" };
     }
+    if (await isCanceled(opts.depId))
+      return { outcome: "failed", commitSha: "" };
     await dropTeardown(opts.serverId, opts.project.deployKey);
     await warnCrossNetwork(
       opts.depId,
@@ -366,6 +369,8 @@ export async function tryAgent(opts: {
             await setDep(opts.depId, { buildServerId: leg.builtOn });
           plan = { kind: "image", image: opts.imageRef, pull: false };
         }
+        if (await isCanceled(opts.depId))
+          return { outcome: "failed", commitSha: leg.commitSha };
       }
 
       const result = await runAgentDeploy({

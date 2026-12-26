@@ -23,6 +23,9 @@ import {
   ContractVersion,
   type DeployRequest,
 } from "../../agent/gen/index.deplo.agent.v1";
+import { withKeyedLock } from "../../data/keyed-mutex";
+import { stopDeploymentRun } from "../../data/deployments/cancel-and-delete";
+import { until } from "../agent-deploy-test-helpers";
 import { runDeploymentGuarded } from "./deploy-run";
 
 const APPROVED = "a".repeat(40);
@@ -161,4 +164,23 @@ test("a fork whose branch already moved past the approved commit never reaches t
   await runDeploymentGuarded("dpl_1");
   assert.equal(sent.length, 0);
   assert.equal(await status(), "error");
+});
+
+test("a build stopped while it waits for its app's turn never reaches the agent", async () => {
+  await seedDeployment(db, { id: "dpl_3", appId: "prj_1", status: "queued" });
+  let release = () => {};
+  const held = withKeyedLock(
+    "app-lifecycle:prj_1",
+    () => new Promise<void>((r) => (release = r)),
+  );
+  let now = "queued";
+  const run = runDeploymentGuarded("dpl_3");
+  const poll = setInterval(async () => (now = await status("dpl_3")), 5);
+  await until(() => now === "building");
+  clearInterval(poll);
+  assert.equal(await stopDeploymentRun("dpl_3", "prj_1"), true);
+  release();
+  await Promise.all([held, run]);
+  assert.deepEqual(sent, []);
+  assert.equal(await status("dpl_3"), "canceled");
 });
