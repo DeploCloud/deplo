@@ -315,6 +315,7 @@ export async function submitCreatedApp(
   );
   if (!res.ok) {
     toast.error(res.error);
+    if (res.appSlug) router.push(`/apps/${res.appSlug}`);
     return;
   }
   const app = res.data;

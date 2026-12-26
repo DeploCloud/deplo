@@ -2,7 +2,7 @@ import { authorizeComposeTraefik } from "./traefik-labels";
 import { currentExtension } from "../../auth/request-context";
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { isUniqueViolation } from "../../db/unique-violation";
@@ -96,6 +96,8 @@ import { syncAppWebhook } from "../git-connections";
 import { insertEnvVars, loadAppGraph } from "../app-graph-load";
 import { appToRow, mountsToRows } from "../app-graph-rows/app";
 import { assertContainerPort } from "./ports";
+import { AppCreatedError } from "./created-error";
+import { userFacingMessage } from "../../graphql/mask-error";
 import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { hasAppCapability } from "../node-access";
 import { summarizeOne, type AppSummary } from "./summary";
@@ -263,6 +265,34 @@ function newAppBuild(
 }
 
 export async function createApp(input: CreateAppInput): Promise<AppSummary> {
+  const saved: { app?: App } = {};
+  try {
+    return await saveAndStartApp(input, saved);
+  } catch (e) {
+    if (!saved.app) throw e;
+    // No deploy is on its way: a queued App would wait for one for good.
+    await getDb()
+      .update(appsTable)
+      .set({ status: "idle", updatedAt: nowIso() })
+      .where(
+        and(
+          eq(appsTable.id, saved.app.id),
+          eq(appsTable.status, "queued"),
+          isNull(appsTable.latestDeploymentId),
+        ),
+      );
+    // An error from inside says nothing a person can use, and may carry what it was called with.
+    const said =
+      userFacingMessage(e) === null ? userError("generic") : (e as Error);
+    if (said !== e) console.error(`[deplo] ${saved.app.id}, once created:`, e);
+    throw new AppCreatedError(saved.app, said);
+  }
+}
+
+async function saveAndStartApp(
+  input: CreateAppInput,
+  saved: { app?: App },
+): Promise<AppSummary> {
   const { membership, userId } = await requireMembership();
   input = { ...input, name: cleanAppName(input.name) };
   assertImageRef(input.source, input.dockerImage);
@@ -577,6 +607,7 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
       }
     },
   );
+  saved.app = project;
   await recordActivity(
     "app",
     activityText("apps.created", { app: project.name }),

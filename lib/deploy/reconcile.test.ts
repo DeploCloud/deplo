@@ -156,6 +156,18 @@ test("a preview a restart interrupted is settled too", async () => {
   assert.equal((await db.select().from(appPreviews))[0]!.status, "error");
 });
 
+test("an app that waits for a deploy nobody asked for is let go", async () => {
+  await seedApp(db, { id: "prj_half", status: "queued" });
+  await seedApp(db, { id: "prj_1", status: "queued" });
+  await seedDeployment(db, { id: "dpl_q", appId: "prj_1", status: "queued" });
+  await reconcileInFlightDeployments();
+  const rows = await db.select().from(appsTable);
+  assert.deepEqual(Object.fromEntries(rows.map((a) => [a.id, a.status])), {
+    prj_half: "idle",
+    prj_1: "queued",
+  });
+});
+
 test("reconcile is idempotent - a second run finds nothing", async () => {
   await seedApp(db, { id: "prj_1", status: "active" });
   await seedDeployment(db, { id: "dpl_x", appId: "prj_1", status: "ready" });

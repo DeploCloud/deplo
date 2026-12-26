@@ -1,6 +1,17 @@
 import "server-only";
 
-import { and, eq, inArray, lt, lte, ne, notInArray, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  ne,
+  notExists,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 import { completePendingAppMigration } from "../../data/app-migration";
 import { appendLog, finalizeDeploymentLogs } from "../../data/deployment-logs";
 import { sweepSupersededAppImages } from "../../data/docker-cleanup/deploy-sweep";
@@ -451,6 +462,27 @@ export async function settleIfCanceled(
 // Queued deploys are DURABLE across a restart: no build ever started, so only `building` is orphaned.
 export async function reconcileInFlightDeployments(): Promise<number> {
   const db = getDb();
+  // Stopped between saving the app and asking for its deploy: nothing is on its way to end the wait.
+  await db
+    .update(appsTable)
+    .set({ status: statusAfterStoppedBuild(appsTable), updatedAt: nowIso() })
+    .where(
+      and(
+        eq(appsTable.status, "queued"),
+        notExists(
+          db
+            .select({ id: deploymentsTable.id })
+            .from(deploymentsTable)
+            .where(
+              and(
+                eq(deploymentsTable.appId, appsTable.id),
+                isNull(deploymentsTable.previewId),
+                inArray(deploymentsTable.status, ["queued", "building"]),
+              ),
+            ),
+        ),
+      ),
+    );
   const orphaned = await db
     .select({
       id: deploymentsTable.id,

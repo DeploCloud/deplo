@@ -33,6 +33,7 @@ import {
 } from "./app-graph-test-helpers";
 import { __resetDeploymentLogBuffers } from "./deployment-logs";
 import { createApp } from "./apps/create";
+import { maskError } from "../graphql/mask-error";
 import { deleteApp, deleteApps, resumeAppDeletes } from "./apps/delete";
 import { listApps, reorderApps, summarizeForTeam } from "./apps/listing";
 import { renameApp } from "./apps/settings";
@@ -404,6 +405,24 @@ test("two concurrent same-name createApp calls both succeed with distinct slugs"
     2,
     "two unique slugs persisted",
   );
+});
+
+test("an app whose first deploy does not start can be deployed again, and the answer names it", async () => {
+  let made: unknown;
+  await asUser1(() =>
+    createApp({
+      name: "Half",
+      source: "docker-image",
+      repo: null,
+      dockerImage: "nginx:1",
+      sharedVarIds: ["sv_missing"],
+    }),
+  ).catch((e: unknown) => (made = e));
+  assert.match(String(made), /Half was created, but not everything was set up/);
+  assert.equal(maskError(made).extensions.appSlug, "half");
+  const rows = await db.select().from(appsTable);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]!.status, "idle");
 });
 
 const IP = "1.2.3.4";

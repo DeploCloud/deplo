@@ -1,6 +1,7 @@
 {
   "notFound": "App não encontrada",
   "beingDeleted": "Esta App está sendo excluída",
+  "createdUnfinished": "{app} foi criada, mas nem tudo foi configurado: {error}",
   "notSuspended": "Este App não está suspenso.",
   "name": {
     "required": "O nome da App é obrigatório.",

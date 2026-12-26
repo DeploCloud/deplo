@@ -3,6 +3,7 @@ import "server-only";
 import { GraphQLError } from "graphql";
 
 import { InstanceFrozenError } from "../data/deplo-move/freeze";
+import { AppCreatedError } from "../data/apps/created-error";
 import { GithubLimitedError } from "../github/limit";
 import {
   AgentOutdatedError,
@@ -145,6 +146,8 @@ export function maskError(error: unknown): GraphQLError {
       ...(cause instanceof UserError && NOT_APPLIED.has(cause.key)
         ? { saved: true }
         : {}),
+      // The page opens the App that was made, instead of leaving a form that would make another.
+      ...(cause instanceof AppCreatedError ? { appSlug: cause.app.slug } : {}),
     },
   });
 }

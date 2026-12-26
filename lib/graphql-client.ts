@@ -64,11 +64,15 @@ async function readJsonBody<T>(res: Response): Promise<T> {
 
 /** When GitHub lets this through again, if its limit is why the request failed. */
 export function retryAtOf(e: unknown): string | undefined {
-  const at =
+  return extensionOf(e, "retryAt");
+}
+
+function extensionOf(e: unknown, name: string): string | undefined {
+  const value =
     e instanceof GraphQLRequestError
-      ? e.errors[0]?.extensions?.retryAt
+      ? e.errors[0]?.extensions?.[name]
       : undefined;
-  return typeof at === "string" ? at : undefined;
+  return typeof value === "string" ? value : undefined;
 }
 
 /** The write went in and only what follows it failed: the form must not come back to add it again. */
@@ -96,6 +100,7 @@ export async function gqlAction<TData = unknown, TPick = TData>(
       error,
       retryAt: retryAtOf(e),
       ...(savedAnyway(e) && { saved: true }),
+      appSlug: extensionOf(e, "appSlug"),
     };
   }
 }
