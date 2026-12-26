@@ -13,7 +13,7 @@ import { agentMessage, connectFn } from "./agent";
 import { deadlineOf, STALE_CLAIM_MS } from "./deadlines";
 import { settle, settleOrRetry } from "./outcome";
 import type { CronTarget, InFlightRun, JobRow } from "./targets";
-import { listInFlightRuns, serverOf } from "./targets";
+import { listInFlightRuns, retryStopped, serverOf } from "./targets";
 
 // ponytail: serial in the fire phase - a job still going when the ladder runs out
 // pushes the next launch back by this much. Launch them concurrently if an
@@ -197,6 +197,17 @@ async function reapOne(
   if (!r.run.agentJobId) {
     if (r.run.nextAttemptAt) {
       if (now < new Date(r.run.nextAttemptAt)) return true;
+      const why = await retryStopped(r);
+      if (why) {
+        const said = r.run.error ? `${r.run.error} ` : "";
+        await settle(
+          r,
+          "failed",
+          { error: `${said}It was not tried again: ${why}.`, quiet: true },
+          now,
+        );
+        return false;
+      }
     } else {
       // A fresh claim is its launcher's to start; launching it here too would run it twice.
       if (now.getTime() - Date.parse(r.run.startedAt) <= STALE_CLAIM_MS)

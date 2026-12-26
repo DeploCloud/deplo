@@ -10,6 +10,8 @@ import {
   cronJobs as cronJobsTable,
   cronRuns as cronRunsTable,
 } from "../db/schema/control-plane/crons";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { seedApp, seedServer } from "../data/app-graph-test-helpers";
 import {
@@ -322,6 +324,35 @@ test("a retry stays in the SAME row and relaunches after the backoff", async () 
   );
   assert.equal(run.stderr, "second", "the stored output is the LAST attempt's");
 });
+
+for (const [what, stop] of [
+  [
+    "its job is turned off",
+    () => db.update(cronJobsTable).set({ enabled: false }),
+  ],
+  [
+    "the App's cron jobs are switched off",
+    () => db.update(appsTable).set({ cronEnabled: false }),
+  ],
+  [
+    "its team is suspended",
+    () => db.update(teamsTable).set({ suspendedAt: MINUTE.toISOString() }),
+  ],
+] as const)
+  test(`a retry still waiting when ${what} never launches`, async () => {
+    await seedCronJob(db, { id: "cron_1", maxAttempts: 2 });
+    await fireDueJobs([MINUTE]);
+    agent.settleAll({ exitCode: 1, stderr: "first" });
+    const t1 = new Date(MINUTE.getTime() + 60_000);
+    await reapInFlightRuns(t1);
+    await stop();
+    await reapInFlightRuns(new Date(t1.getTime() + RETRY_BACKOFF_MS + 1_000));
+    assert.equal(agent.started.length, 1);
+    const run = await oneRun("cron_1");
+    assert.equal(run.status, "failed");
+    assert.match(run.error ?? "", /not tried again/);
+    assert.equal(run.stderr, "first");
+  });
 
 test("an agent that lost the job records `lost`, never `failed`", async () => {
   await seedCronJob(db, { id: "cron_1", maxAttempts: 3 });
