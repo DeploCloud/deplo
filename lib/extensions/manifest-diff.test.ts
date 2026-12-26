@@ -94,6 +94,27 @@ test("the diff lists what an update adds and removes, a changed schedule on both
   assert.deepEqual(d.removed.db, []);
 });
 
+test("the diff shows a function that checks another resource, and another quota", () => {
+  const next = {
+    ...base,
+    version: "1.1.0",
+    actions: {
+      "uptime.add": {
+        permission: "ext.uptime.add_check",
+        resource: { app: "appId" },
+      },
+      "uptime.ping": "view",
+    },
+    storage: { quotaMb: 100 },
+  } as Manifest;
+  const d = diffManifests(base, next, null);
+  const add = { name: "uptime.add", permission: "ext.uptime.add_check" };
+  assert.deepEqual(d.added.functions, [{ ...add, resource: "app: appId" }]);
+  assert.deepEqual(d.removed.functions, [add]);
+  assert.deepEqual(d.quotaMb, { before: 25, after: 100 }, "25 when unsaid");
+  assert.equal(diffManifests(next, next, null).quotaMb, null);
+});
+
 test("an update that only drops something asks for nothing more", () => {
   const next = {
     ...base,

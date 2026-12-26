@@ -23,7 +23,8 @@ export interface ManifestChanges {
   // Extension catalog names, outgoing destinations (`net.fetch*`) among them.
   permissions: string[];
   userPermissions: StagedUserPermission[];
-  functions: { name: string; permission: string }[];
+  // `resource`: what the permission is checked on and the input field that names it, "app: appId".
+  functions: { name: string; permission: string; resource?: string }[];
   schedules: { id: string; cron: string }[];
   pages: { path: string; title: string }[];
   webhooks: { id: string; label: string }[];
@@ -40,6 +41,8 @@ export interface ManifestDiff {
   removed: ManifestChanges;
   // Same name, another label, reach or default roles.
   changed: UserPermissionChange[];
+  // Null when it stays the same.
+  quotaMb: { before: number; after: number } | null;
   // More permissions, destinations, addresses open to the outside, default grants or a wider reach than the installed version (architecture §9).
   asksMore: boolean;
   // The function permissions behind `asksMore`, by name; every added catalog permission is behind it too.
@@ -103,10 +106,19 @@ function sides<T>(
 }
 
 const functionsOf = (m: Manifest) =>
-  Object.entries(m.actions ?? {}).map(([name, entry]) => ({
-    name,
-    permission: readAction(entry).permission,
-  }));
+  Object.entries(m.actions ?? {}).map(([name, entry]) => {
+    const { permission, resource } = readAction(entry);
+    return {
+      name,
+      permission,
+      ...(resource && { resource: `${resource.kind}: ${resource.field}` }),
+    };
+  });
+
+// shortcut: a manifest with no `storage` block gets the design's 25 MB; revisit with real usage.
+export const DEFAULT_QUOTA_MB = 25;
+
+const quotaOf = (m: Manifest) => m.storage?.quotaMb ?? DEFAULT_QUOTA_MB;
 
 function dbChanges(d: DbSchemaDiff | null): DbChange[] {
   if (!d) return [];
@@ -137,7 +149,7 @@ export function diffManifests(
   const [addedFns, removedFns] = sides(
     functionsOf(installed),
     functionsOf(next),
-    (f) => `${f.name} ${f.permission}`,
+    (f) => `${f.name} ${f.permission} ${f.resource}`,
   );
   const [addedSchedules, removedSchedules] = sides(
     installed.schedules ?? [],
@@ -180,6 +192,10 @@ export function diffManifests(
       db: [],
     },
     changed,
+    quotaMb:
+      quotaOf(installed) === quotaOf(next)
+        ? null
+        : { before: quotaOf(installed), after: quotaOf(next) },
     asksMore:
       addedPerms.length > 0 || addedHooks.length > 0 || asksMoreFor.length > 0,
     asksMoreFor,

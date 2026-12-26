@@ -304,7 +304,13 @@ test("the update confirm shows both versions, what it adds and removes, and stop
           ? {
               ...empty,
               permissions: ["net.fetch.configurable: target"],
-              functions: [{ name: "uptime.mute", permission: "view" }],
+              functions: [
+                {
+                  name: "uptime.mute",
+                  permission: "view",
+                  resource: "app: appId",
+                },
+              ],
               db: [{ kind: "column", table: "probes", column: "note" }],
             }
           : empty,
@@ -327,6 +333,7 @@ test("the update confirm shows both versions, what it adds and removes, and stop
               },
             ]
           : [],
+        quotaMb: asksMore ? { before: 25, after: 100 } : null,
       },
     },
   });
@@ -342,11 +349,11 @@ test("the update confirm shows both versions, what it adds and removes, and stop
   );
   assert.match(
     more,
-    /What it adds Show details Calls the address set in “Report target” .* Function “uptime\.mute” view New field “note” in “probes”/,
+    /What it adds Show details Calls the address set in “Report target” .* Function “uptime\.mute” view · app: appId New field “note” in “probes”/,
   );
   assert.match(
     more,
-    /What it changes Mute alerts Was “Mute” Before: One app, database or project · Given to Owner Now: Whole team · Given to Owner ext\.uptime\.mute What it removes Deletes apps/,
+    /What it changes Mute alerts Was “Mute” Before: One app, database or project · Given to Owner Now: Whole team · Given to Owner ext\.uptime\.mute May keep up to 100 MB of data, was 25 MB storage\.quotaMb What it removes Deletes apps/,
   );
   const same = flat(
     renderToStaticMarkup(
@@ -359,6 +366,38 @@ test("the update confirm shows both versions, what it adds and removes, and stop
     /only its code changes\. Until you update, 1\.0\.0 stays installed/,
   );
   assert.doesNotMatch(same, /What it adds|What it changes|What it removes/);
+  assert.doesNotMatch(same, /needs its settings/);
+  const setting = (label: string, required: boolean, set: boolean) => ({
+    name: label,
+    type: "secret" as const,
+    label,
+    required,
+    destination: false,
+    set,
+    value: null,
+    allowPrivate: false,
+  });
+  const asking = flat(
+    renderToStaticMarkup(
+      withIntl(
+        createElement(UpdateDetails, {
+          staged: {
+            ...staged(false),
+            settings: [
+              setting("Slack webhook", true, false),
+              setting("API key", true, true),
+              setting("Note", false, false),
+            ],
+          },
+        }),
+      ),
+    ),
+  );
+  assert.match(
+    asking,
+    /It needs its settings After the update, fill in Slack webhook in its settings\. Until then it may not work\./,
+  );
+  assert.doesNotMatch(asking, /It asks for nothing new/);
 });
 
 test("the install confirm shows each function permission with its reach and role defaults", () => {

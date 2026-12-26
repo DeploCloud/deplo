@@ -16,11 +16,10 @@ import { eq, sql, type SQL } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { extensionInstallations } from "../../db/schema/control-plane/extensions";
+import { DEFAULT_QUOTA_MB } from "../../extensions/manifest-diff";
 import { resultRows } from "../deplo-move/rekey";
 import { ident, storageSchema, tableRef } from "./schema";
 
-// shortcut: a manifest with no `storage` block gets the design's 25 MB; revisit with real usage.
-export const DEFAULT_QUOTA_MB = 25;
 // The SDK's own cap for a package with no profile; past it only the profile's extension goes.
 const COMMON_QUOTA_MB = 100;
 const MB = 1024 * 1024;
