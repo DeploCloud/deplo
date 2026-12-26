@@ -128,11 +128,10 @@ test("the App's OWN installation still deploys", async () => {
   assert.equal(rows[0].appId, "prj_victim");
 });
 
-test("a delivery replayed with its signature deploys once", async () => {
-  for (let i = 0; i < 2; i++) {
-    const res = await POST(
-      pushDelivery(VICTIM_SECRET, VICTIM_APP_NUMERIC, "d-1"),
-    );
+// The id travels in a header GitHub does not sign: whoever recorded the delivery can change it.
+test("a delivery replayed with its signature deploys once, whatever id it claims", async () => {
+  for (const id of ["d-1", "d-1", "d-2", undefined]) {
+    const res = await POST(pushDelivery(VICTIM_SECRET, VICTIM_APP_NUMERIC, id));
     assert.equal(res.status, 200);
   }
   assert.equal((await deployments()).length, 1);

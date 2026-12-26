@@ -43,12 +43,10 @@ export async function POST(request: Request) {
     return new Response("invalid signature", { status: 401 });
   }
 
-  // GitHub signs the body, not when it was sent: a recorded delivery would replay until its id is remembered.
-  const delivery = request.headers.get("x-github-delivery");
+  // GitHub signs the body, not when it was sent nor the delivery id: the signature is what a replay cannot change.
   if (
-    delivery &&
     !(
-      await rateLimit(`github-delivery:${delivery}`, {
+      await rateLimit(`github-delivery:${signature}`, {
         limit: 1,
         windowMs: REPLAY_WINDOW_MS,
       })
