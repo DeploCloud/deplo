@@ -63,6 +63,8 @@ export const siteOf = (type: Kind, callback: string | null) =>
 
 export async function render(ctx: Ctx) {
   const { ui, root, t, call } = ctx;
+  // Counts the views asked for: one that comes late never covers the next.
+  let turn = 0;
   const heading = (text: string) => h("h2", { tabIndex: -1 }, text);
   const show = (title: HTMLElement | null, ...parts: (Node | string)[]) => {
     root.replaceChildren(...parts);
@@ -82,8 +84,10 @@ export async function render(ctx: Ctx) {
         : badge(t("ui.integrations.status.waiting"), "warn");
 
   async function list() {
+    const mine = ++turn;
     show(null, skeleton(ctx));
     const got = await call("integrations.list", {});
+    if (mine !== turn) return;
     if (!got) return show(null, button(t("ui.common.retry"), list));
     const { integrations } = got.value;
     const add = () =>
@@ -249,6 +253,7 @@ export async function render(ctx: Ctx) {
   }
 
   function create() {
+    turn++;
     const form = fields(null);
     const title = heading(t("ui.integrations.add"));
     const save = button(
@@ -280,9 +285,13 @@ export async function render(ctx: Ctx) {
   }
 
   async function detail(id: string, fresh: Fresh = {}): Promise<void> {
+    const mine = ++turn;
     const got = await call("integrations.list", {});
     const i = got?.value.integrations.find((x) => x.id === id);
-    if (!got || !i) {
+    const log = i && (await requests(i));
+    // A key is said once: it is shown even to who went elsewhere.
+    if (mine !== turn && !fresh.key && !fresh.secret) return;
+    if (!got || !i || !log) {
       // The key is said once: it stays on the page even when the rest cannot be read.
       const parts = Object.entries(fresh).map(([name, value]) =>
         copyField(ctx, t(`ui.integrations.${name}`), value),
@@ -303,7 +312,7 @@ export async function render(ctx: Ctx) {
         head,
         notice(t("ui.integrations.is_off", { when: when(ctx, i.disabled_at) })),
         turnOn(i),
-        await requests(i),
+        log,
       );
     let works = check(i);
     show(
@@ -318,7 +327,7 @@ export async function render(ctx: Ctx) {
         works.replaceWith(now);
         works = now;
       }),
-      await requests(i),
+      log,
       h(
         "div",
         { className: "row" },
@@ -329,8 +338,9 @@ export async function render(ctx: Ctx) {
             action: t("ui.integrations.off"),
             danger: true,
           });
-          if (yes && (await call("integrations.disable", { id })))
-            await detail(id);
+          const now = turn;
+          const done = yes && (await call("integrations.disable", { id }));
+          if (done && now === turn) await detail(id);
         }),
       ),
     );
@@ -528,8 +538,9 @@ export async function render(ctx: Ctx) {
       t("ui.common.save"),
       async () => {
         said.textContent = "";
+        const mine = turn;
         const saved = await form.save();
-        if (!saved) return;
+        if (!saved || mine !== turn) return;
         // The steps change with the kind of billing.
         if (saved.type !== i.type) return void (await detail(i.id, fresh));
         const title = root.querySelector("h2");

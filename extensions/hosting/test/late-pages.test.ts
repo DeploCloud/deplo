@@ -74,3 +74,18 @@ test("products: what is being written stays when another one goes on sale", asyn
   await page.settle();
   assert.equal(page.control("name").value, "Pack");
 });
+
+test("integrations: what is being written stays when another one opens late", async (t) => {
+  const host = hosting();
+  await seed(host, {});
+  const page = await openPage(t, host, "integrations");
+  const answers = held(host, "integrations.list");
+  click(page, "Open");
+  const late = await answers.arrived(1);
+  click(page, "Connect a billing system");
+  page.control("name").value = "Shop";
+  late();
+  await page.settle();
+  assert.equal(title(page), "Connect a billing system");
+  assert.equal(page.control("name").value, "Shop");
+});
