@@ -698,12 +698,15 @@ export function render(ctx: Ctx) {
       (["sells", "app", "size", "extras", "name"] as const).filter(
         (s) => s !== "app" || d.mode === "app",
       );
-    const next = button(
-      t("ui.common.forward"),
-      () => go(names()[names().indexOf(at) + 1]),
-      "primary",
-      "arrow-right",
-    );
+    // Drawn anew at each step: a button is enabled again when its own press ends.
+    const forward = () =>
+      button(
+        t("ui.common.forward"),
+        () => go(names()[names().indexOf(at) + 1]),
+        "primary",
+        "arrow-right",
+      );
+    let next = forward();
 
     async function save() {
       const saved = await call("products.save", {
@@ -757,6 +760,7 @@ export function render(ctx: Ctx) {
       const n = steps.indexOf(step);
       shown = steps.length;
       if (step === "name") parts.propose();
+      next = forward();
       next.disabled = step === "app" && !d.variant_slug;
       for (const b of bodies) b.node.hidden = b.name !== step;
       view = wizard({

@@ -447,3 +447,14 @@ test("a half where only a whole number goes is told so", async (t) => {
   await page.press("Save");
   assert.match(page.text(), /Saved\./);
 });
+
+test("the wizard goes on from the App only once one is picked", async (t) => {
+  const page = await openPage(t, hosting(), "products");
+  await page.press("New product");
+  await page.press("Next");
+  assert.equal(page.button("Next").disabled, true);
+  await page.set("template_slug", "n8n");
+  assert.equal(page.button("Next").disabled, true);
+  await page.set("variant_slug", "small");
+  assert.equal(page.button("Next").disabled, false);
+});
