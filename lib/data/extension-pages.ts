@@ -444,6 +444,7 @@ const BASE_STYLE =
 function wrapper(
   row: Pick<typeof extensionInstallations.$inferSelect, "id" | "updatedAt">,
   m: Manifest,
+  dark: boolean,
 ) {
   const ui = m.ui as NonNullable<Manifest["ui"]>;
   // One version can be set up again with other files: the time keeps a browser from reusing the old ones.
@@ -452,7 +453,7 @@ function wrapper(
   const style = ui.styles
     ? `<link rel="stylesheet" href="${url(ui.styles)}">`
     : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${BASE_STYLE}${style}</head><body><script type="module" src="${url(ui.entry)}"></script></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="${dark ? "dark" : "light"}">${BASE_STYLE}${style}</head><body><script type="module" src="${url(ui.entry)}"></script></body></html>`;
 }
 
 const versionOnDisk = (dir: string) =>
@@ -465,6 +466,7 @@ const versionOnDisk = (dir: string) =>
 export async function extensionAsset(
   installationId: string,
   segments: string[],
+  dark = false,
 ): Promise<{ body: Uint8Array<ArrayBuffer> | string; type: string } | null> {
   if (!/^[A-Za-z0-9_-]+$/.test(installationId)) return null;
   if (!(await experimentalFeaturesOn())) return null;
@@ -481,7 +483,7 @@ export async function extensionAsset(
   if (!m?.ui) return null;
   if (segments.length === 0)
     return {
-      body: wrapper(row, m),
+      body: wrapper(row, m, dark),
       type: "text/html; charset=utf-8",
     };
   // Cached for good, so only the version asked for; an update swaps the files just before its row commits.

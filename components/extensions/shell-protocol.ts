@@ -117,6 +117,10 @@ export function oncePerGesture(now: () => number = Date.now) {
   };
 }
 
+/** The frame's address with the theme it opens in: the page starts dark before any script of its own. */
+export const frameSrc = (url: string, mode: Theme["mode"]) =>
+  url.replace(/(?=#)|$/, `?mode=${mode}`);
+
 /** The panel's theme as the page gets it: the 28 variables, read off the document. */
 export function readTheme(root: Element, mode: Theme["mode"]): Theme {
   const style = getComputedStyle(root);

@@ -10,6 +10,7 @@ import {
   asNavigate,
   asOpen,
   connectPort,
+  frameSrc,
   oncePerGesture,
   pageError,
   pageQuery,
@@ -228,4 +229,9 @@ test("one gesture on the page lets one request through, and none lets none", () 
   clock += 1;
   assert.equal(pass(false), false);
   assert.equal(pass(true), true);
+});
+
+test("a page is asked for in the panel's light or dark, before its own route", () => {
+  assert.equal(frameSrc("/ui/1.0.0", "dark"), "/ui/1.0.0?mode=dark");
+  assert.equal(frameSrc("/ui/1.0.0#/a", "light"), "/ui/1.0.0?mode=light#/a");
 });

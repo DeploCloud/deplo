@@ -12,8 +12,10 @@ import { PROTOCOL_VERSION } from "@deplocloud/sdk/ui";
 
 import { useBrand } from "@/components/brand/brand-provider";
 import { useTheme } from "@/components/theme-provider";
+import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "@/lib/nav";
 import type { ExtensionPageLink } from "@/lib/data/extension-pages";
+import { cn } from "@/lib/utils";
 import { callFunction, fetchToken, type Token } from "./call-client";
 import { ExtensionDropdown } from "./extension-dropdown";
 import { pageHref } from "./page-href";
@@ -24,6 +26,7 @@ import {
   asNavigate,
   asOpen,
   connectPort,
+  frameSrc,
   oncePerGesture,
   pageError,
   readTheme,
@@ -84,6 +87,8 @@ export function ExtensionShell({
     message: DropdownMessage;
     from: MessagePort;
   } | null>(null);
+  // A browser paints a frame white until its page says it is dark too, so it stays unseen until then.
+  const [shown, setShown] = React.useState(false);
   const brand = useBrand();
   const { resolvedTheme } = useTheme();
   const mode = React.useRef(resolvedTheme);
@@ -177,11 +182,12 @@ export function ExtensionShell({
         query: query ?? {},
         dropdowns: true,
       } satisfies InitMessage);
+      setShown(true);
     };
     window.addEventListener("message", onMessage);
     // Loaded only once someone listens: a page that connects before hydration would wait in vain.
     if (frame.current && !frame.current.getAttribute("src"))
-      frame.current.src = frameUrl;
+      frame.current.src = frameSrc(frameUrl, mode.current);
     return () => window.removeEventListener("message", onMessage);
   }, [appId, brand, call, frameUrl, lang, messages, pages, query]);
 
@@ -201,8 +207,18 @@ export function ExtensionShell({
         ref={frame}
         title={title}
         sandbox="allow-scripts"
-        className="min-h-0 w-full flex-1 border-0 bg-transparent"
+        // Loaded is enough, so a page that never connects is still seen.
+        onLoad={(e) => e.currentTarget.getAttribute("src") && setShown(true)}
+        className={cn(
+          "min-h-0 w-full flex-1 border-0 bg-transparent",
+          !shown && "opacity-0",
+        )}
       />
+      {!shown && (
+        <div aria-busy className="absolute inset-0 grid place-items-center">
+          <Spinner className="size-5 text-muted-foreground" />
+        </div>
+      )}
       {dropdown && (
         <ExtensionDropdown
           key={dropdown.message.id}

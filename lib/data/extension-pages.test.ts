@@ -411,11 +411,21 @@ test("the sidebar lists a page only to who may click one of its functions", asyn
   assert.deepEqual(await slugs(USER_1), []);
 });
 
-const get = (path: string[], id = pages, version = "1.0.0") =>
+const get = (path: string[], id = pages, version = "1.0.0", query = "") =>
   asset(
-    new Request(`https://deplo.test/x`),
+    new Request(`https://deplo.test/x${query}`),
     params({ id, path: path.length ? [version, ...path] : [] }),
   );
+
+test("a page is painted in the panel's light or dark from its first frame", async () => {
+  const of = async (query: string) =>
+    /name="color-scheme" content="(\w+)"/.exec(
+      await (await get([], pages, "1.0.0", query)).text(),
+    )?.[1];
+  assert.equal(await of("?mode=dark"), "dark");
+  assert.equal(await of("?mode=light"), "light");
+  assert.equal(await of(""), "light");
+});
 
 test("every page asset answers under the sandbox CSP", async () => {
   const html = await get([]);
