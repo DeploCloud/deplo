@@ -12,7 +12,7 @@ export async function whenFree(...locks: string[]): Promise<void> {
   while (locks.some(hasPendingLock)) {
     if (Date.now() >= until)
       throw new V1Error(
-        "UNAVAILABLE",
+        "TIMEOUT",
         "Deplo is still working on this. Try again in a minute.",
       );
     await new Promise((r) => setTimeout(r, 50));

@@ -103,7 +103,7 @@ export async function teamNow(
   if (!app) return null;
   const now = await readTeam(app.teamId);
   if (now?.apps?.some((a) => a.id === app.id)) return now;
-  throw new Refused("UNAVAILABLE", "The app is changing team.");
+  throw new Refused("TIMEOUT", "The app is changing team.");
 }
 
 /** What a server that is off does not say is not a no: this throws, for the job to try again. */

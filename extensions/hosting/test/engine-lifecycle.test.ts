@@ -446,23 +446,32 @@ test("a service gone from Deplo: a close is done, another change says it is clos
   }
 });
 
-test("a server that does not answer: the change is refused for now, and still ends", async () => {
-  const lab = await anActive();
-  const suspend = lab.host.answers["apps.suspend"] as (i: unknown) => unknown;
-  lab.host.answers["apps.suspend"] = () => {
-    throw new DeploError("UNAVAILABLE", "server-1 does not answer.");
-  };
-  const r = await change(lab, "suspend", { by: "billing", payUrl: PAY });
-  assert.ok(!r.ok);
-  assert.deepEqual(
-    [r.error.code, r.error.owner, r.error.retryAfter],
-    ["server_unreachable", "provider", 30],
-  );
-  lab.host.answers["apps.suspend"] = suspend;
-  await lab.settle(1);
-  assert.equal((await thing(lab)).suspendedPayUrl, PAY);
-  assert.deepEqual(await lab.told(), [], "asked by the billing");
-});
+for (const [code, message, ...told] of [
+  [
+    "UNAVAILABLE",
+    "server-1 does not answer.",
+    "server_unreachable",
+    "provider",
+  ],
+  ["TIMEOUT", "Deplo is still working on this.", "unavailable", "deplo"],
+] as const)
+  test(`${message} The change is refused for now, and still ends`, async () => {
+    const lab = await anActive();
+    const suspend = lab.host.answers["apps.suspend"] as (i: unknown) => unknown;
+    lab.host.answers["apps.suspend"] = () => {
+      throw new DeploError(code, message);
+    };
+    const r = await change(lab, "suspend", { by: "billing", payUrl: PAY });
+    assert.ok(!r.ok);
+    assert.deepEqual(
+      [r.error.code, r.error.owner, r.error.retryAfter],
+      [...told, 30],
+    );
+    lab.host.answers["apps.suspend"] = suspend;
+    await lab.settle(1);
+    assert.equal((await thing(lab)).suspendedPayUrl, PAY);
+    assert.deepEqual(await lab.told(), [], "asked by the billing");
+  });
 
 test("a change waits for a run that is working on the service", async () => {
   const lab = await anActive();

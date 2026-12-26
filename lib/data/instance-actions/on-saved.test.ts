@@ -48,7 +48,7 @@ test("an action waits a moment for a lock, never behind it", async () => {
   const again = await holdKeyedLock("team-lifecycle:busy");
   const started = performance.now();
   await assert.rejects(whenFree("team-lifecycle:busy"), {
-    code: "UNAVAILABLE",
+    code: "TIMEOUT",
   });
   assert.ok(performance.now() - started < 3000);
   again();
