@@ -15,6 +15,7 @@ import {
   AgentTooOldError,
   AgentUnreachableError,
 } from "../infra/agent-client/errors";
+import { HEALTH_HELLO_TIMEOUT_MS } from "../infra/agent-client/deadlines";
 import { connectMetricsStreamAgent } from "../infra/agent-client/preflight";
 import { linkMayCome, onAgentLink } from "../infra/agent-link/registry";
 import { isMetricsSavingEnabled } from "../data/monitoring-settings";
@@ -61,6 +62,9 @@ const MIN_STREAM_MS = STREAM_INTERVAL_MS;
 export const HEALTH_WRITE_MS = 8_000;
 
 export const APP_STATUS_RECONCILE_MS = 30_000;
+
+// How often an open stream asks the agent again what only its Hello says, such as whether Docker runs.
+const HELLO_REFRESH_MS = 30_000;
 
 const RECONCILE_MS = 30_000;
 
@@ -246,7 +250,7 @@ async function runStreamLoop(
 
       // The probe's verdict, so a storage-only server's missing Docker reads the same everywhere.
       const server = await getServerById(serverId).catch(() => null);
-      const connHealth = server && healthFromHello(server, hello);
+      let connHealth = server && healthFromHello(server, hello);
 
       await markServerSeen(
         serverId,
@@ -257,6 +261,7 @@ async function runStreamLoop(
         hello.hostArch,
       );
       let lastHealthWriteAt = Date.now();
+      let lastHelloAt = lastHealthWriteAt;
       let lastStatusReconcileAt = 0;
       let capacityWritten = false;
       if (connHealth)
@@ -285,6 +290,25 @@ async function runStreamLoop(
         const healthDue = now - lastHealthWriteAt >= HEALTH_WRITE_MS;
         if (healthDue) {
           lastHealthWriteAt = now;
+          if (now - lastHelloAt >= HELLO_REFRESH_MS) {
+            lastHelloAt = now;
+            const [again, row] = await Promise.all([
+              conn.hello(HEALTH_HELLO_TIMEOUT_MS).catch(() => null),
+              getServerById(serverId).catch(() => null),
+            ]);
+            if (again && row) {
+              connHealth = healthFromHello(row, again);
+              facts.serverName = row.name;
+              facts.traefik = observedTraefik(again) ?? facts.traefik;
+              await markServerSeen(
+                serverId,
+                again.agentVersion,
+                observedTraefik(again),
+                undefined,
+                again.dockerVersion,
+              );
+            }
+          }
           if (connHealth)
             await recordServerHealth(
               serverId,

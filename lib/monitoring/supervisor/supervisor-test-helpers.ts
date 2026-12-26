@@ -203,6 +203,8 @@ export class Feed {
   private consumed: (() => void) | null = null;
   private ended = false;
   closed = false;
+  /** What the agent's Hello says while the stream is open. */
+  hello = hello();
 
   constructor() {
     liveFeeds.push(this);
@@ -244,6 +246,7 @@ export class Feed {
   connection(): AgentConnection {
     return {
       streamMetrics: () => this.stream(),
+      hello: async () => this.hello,
       close: () => {
         this.closed = true;
         this.end();
