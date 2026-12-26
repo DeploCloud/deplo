@@ -252,7 +252,7 @@ else
   spin_start "Checking outbound connectivity"
   NET_BAD=""
   [ "$NAT64_PENDING" = true ] || can_reach "https://ghcr.io/v2/" || NET_BAD="$NET_BAD ghcr.io"
-  command -v docker >/dev/null 2>&1 || can_reach "https://get.docker.com" || NET_BAD="$NET_BAD get.docker.com"
+  command -v docker >/dev/null 2>&1 || can_reach "https://download.docker.com" || NET_BAD="$NET_BAD download.docker.com"
   spin_kill
   if [ -n "$NET_BAD" ]; then
     pf_fail "Cannot reach:$NET_BAD." "Deplo pulls its image from ghcr.io. Check egress, a proxy, or a firewall."
