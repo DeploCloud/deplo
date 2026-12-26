@@ -36,7 +36,7 @@ export function isLoopbackIp(ip: string): boolean {
   return ip.startsWith("127.") || canonicalHost(ip) === "::1";
 }
 
-function isPrivateIpv4(ip: string): boolean {
+export function isPrivateIpv4(ip: string): boolean {
   if (ip.startsWith("10.") || ip.startsWith("192.168.")) return true;
   if (ip.startsWith("169.254.")) return true;
   const m = /^(100|172)\.(\d{1,3})\./.exec(ip);

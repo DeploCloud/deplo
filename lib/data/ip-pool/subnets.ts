@@ -12,6 +12,7 @@ import {
   type SubnetUse,
 } from "../../db/schema/control-plane/network";
 import { actorName } from "../../auth/current-user";
+import { isPrivateIpv4, isWildcardIp } from "../../deploy/domains";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
@@ -240,7 +241,9 @@ async function edges(
   const { usual } = await serverAddresses(server).catch(() => ({
     usual: [] as string[],
   }));
-  if (usual.length && !usual.some((a) => isInside(s, a))) return [];
+  // A private one says nothing of the public subnets: behind NAT they may be the server's own too.
+  const told = usual.some((a) => isWildcardIp(a) && !isPrivateIpv4(a));
+  if (told && !usual.some((a) => isInside(s, a))) return [];
   return (
     s.family === "ipv4"
       ? [BigInt(0), BigInt(1), s.size - BigInt(1)]

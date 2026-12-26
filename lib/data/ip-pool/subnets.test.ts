@@ -40,9 +40,13 @@ const customer = <T>(fn: () => Promise<T>) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 const only = async () => (await readSubnets(SERVER_1))[0]!;
 
-function onServer(addresses: string[], run: () => Promise<void>) {
+function onServer(
+  addresses: string[],
+  run: () => Promise<void>,
+  outgoing?: string[],
+) {
   return async () => {
-    __setAgentAddressesForTest(async () => addresses);
+    __setAgentAddressesForTest(async () => addresses, outgoing);
     try {
       await run();
     } finally {
@@ -98,6 +102,31 @@ test(
       (await readAddressPool(SERVER_1)).every((a) => !a.kind && !a.subnet),
     );
   }),
+);
+
+test(
+  "behind NAT the server's own address is the private one it leaves from, never a customer's",
+  onServer(
+    [at(2)],
+    async () => {
+      await set("dedicated");
+      const own = await only();
+      assert.deepEqual(own.leftOut.sort(), [at(0), at(1), at(7)]);
+      assert.deepEqual([own.size, own.nextFree], [5, at(2)]);
+      const pool = await readAddressPool(SERVER_1);
+      assert.deepEqual(
+        pool.filter((a) => a.usual).map((a) => [a.address, a.onServer]),
+        [["10.77.0.10", true]],
+      );
+      await writeSubnet(
+        { serverId: SERVER_1, cidr: "10.77.0.8/29", use: "dedicated" },
+        BY,
+      );
+      const local = (await readSubnets(SERVER_1))[1]!;
+      assert.deepEqual([local.size, local.nextFree], [4, "10.77.0.11"]);
+    },
+    ["10.77.0.10"],
+  ),
 );
 
 test(

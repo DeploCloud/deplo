@@ -104,6 +104,7 @@ function hello(
     traefikRunning: true,
     hostArch: "amd64",
     publicAddresses: [],
+    outgoingAddresses: [],
     linkAddresses,
     // Still on its own port, as every agent that moved from before the link is.
     listening: true,

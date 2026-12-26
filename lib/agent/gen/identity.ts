@@ -105,6 +105,11 @@ export interface HelloResponse {
   diskQuota: string;
   /** Why this server has no disk per team, e.g. "docker" (one data-root for every team). */
   diskQuotaReason: string;
+  /**
+   * The address this host leaves from towards the internet, one per family, private ones included: behind NAT it is
+   * in no other field. Empty from an agent older than this field, or with no way out.
+   */
+  outgoingAddresses: string[];
 }
 
 /** The panel addresses an agent links to: a primary and, while the panel keeps one, its fallback. */
@@ -291,6 +296,7 @@ function createBaseHelloResponse(): HelloResponse {
     listening: false,
     diskQuota: "",
     diskQuotaReason: "",
+    outgoingAddresses: [],
   };
 }
 
@@ -331,6 +337,9 @@ export const HelloResponse: MessageFns<HelloResponse> = {
     }
     if (message.diskQuotaReason !== "") {
       writer.uint32(98).string(message.diskQuotaReason);
+    }
+    for (const v of message.outgoingAddresses) {
+      writer.uint32(106).string(v!);
     }
     return writer;
   },
@@ -444,6 +453,14 @@ export const HelloResponse: MessageFns<HelloResponse> = {
             message.diskQuotaReason = reader.string();
             continue;
           }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.outgoingAddresses.push(reader.string());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -512,6 +529,11 @@ export const HelloResponse: MessageFns<HelloResponse> = {
         : isSet(object.disk_quota_reason)
         ? globalThis.String(object.disk_quota_reason)
         : "",
+      outgoingAddresses: globalThis.Array.isArray(object?.outgoingAddresses)
+        ? object.outgoingAddresses.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.outgoing_addresses)
+        ? object.outgoing_addresses.map((e: any) => globalThis.String(e))
+        : [],
     };
   },
 
@@ -553,6 +575,9 @@ export const HelloResponse: MessageFns<HelloResponse> = {
     if (message.diskQuotaReason !== "") {
       obj.diskQuotaReason = message.diskQuotaReason;
     }
+    if (message.outgoingAddresses?.length) {
+      obj.outgoingAddresses = message.outgoingAddresses;
+    }
     return obj;
   },
 
@@ -575,6 +600,7 @@ export const HelloResponse: MessageFns<HelloResponse> = {
     message.listening = object.listening ?? false;
     message.diskQuota = object.diskQuota ?? "";
     message.diskQuotaReason = object.diskQuotaReason ?? "";
+    message.outgoingAddresses = object.outgoingAddresses?.map((e) => e) || [];
     return message;
   },
 };

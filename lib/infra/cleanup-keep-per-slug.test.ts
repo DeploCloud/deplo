@@ -24,6 +24,7 @@ const hello = (caps: string[]): HelloResponse => ({
   traefikRunning: true,
   hostArch: "amd64",
   publicAddresses: [],
+  outgoingAddresses: [],
   listening: false,
   diskQuota: "",
   diskQuotaReason: "",

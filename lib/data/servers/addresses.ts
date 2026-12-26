@@ -16,7 +16,7 @@ export interface ServerAddresses {
   v4: string[];
   v6: string[];
   v6Known: boolean;
-  /** What it goes out from, one per kind: its agent lists that one first. */
+  /** What it goes out from, one per kind: private when it is behind NAT. */
   usual: string[];
 }
 
@@ -25,8 +25,13 @@ export type AddressedServer = Pick<Server, "id" | "ip" | "host" | "agent"> &
     Pick<Server, "generatedAddressFamily" | "preferredAddress" | "deploHost">
   >;
 
+interface AgentAddresses {
+  all: string[];
+  usual: string[];
+}
+
 // null when the agent cannot say: unreachable, or too old to report its addresses.
-async function askAgent(serverId: string): Promise<string[] | null> {
+async function askAgent(serverId: string): Promise<AgentAddresses | null> {
   const [{ connectAgent }, { HEALTH_HELLO_TIMEOUT_MS }, caps] =
     await Promise.all([
       import("../../infra/agent-client/connect"),
@@ -38,7 +43,7 @@ async function askAgent(serverId: string): Promise<string[] | null> {
     try {
       const hello = await conn.hello(HEALTH_HELLO_TIMEOUT_MS);
       return hello.capabilities?.includes(caps.HOST_ADDRESSES_CAPABILITY)
-        ? (hello.publicAddresses ?? [])
+        ? { all: hello.publicAddresses ?? [], usual: usualAddresses(hello) }
         : null;
     } finally {
       conn.close();
@@ -52,8 +57,17 @@ let agentAddresses = askAgent;
 
 export function __setAgentAddressesForTest(
   fn: (serverId: string) => Promise<string[] | null>,
+  outgoingAddresses?: string[],
 ): void {
-  agentAddresses = fn;
+  agentAddresses = async (serverId) => {
+    const all = await fn(serverId);
+    return (
+      all && {
+        all,
+        usual: usualAddresses({ publicAddresses: all, outgoingAddresses }),
+      }
+    );
+  };
 }
 
 export function __resetAgentAddressesForTest(): void {
@@ -134,13 +148,20 @@ export async function serverAddressChoices(server: AddressedServer): Promise<{
   };
 }
 
-/** The addresses a server goes out from: the first of each kind its agent reports. */
-export const usualAddresses = (reported: string[]): string[] =>
-  (["ipv4", "ipv6"] as const).flatMap(
+/** The addresses a server goes out from; an agent before 1.0.0-rc.3 only lists them first, and none behind NAT. */
+export function usualAddresses(hello: {
+  publicAddresses?: string[];
+  outgoingAddresses?: string[];
+}): string[] {
+  const from = hello.outgoingAddresses?.length
+    ? hello.outgoingAddresses
+    : (hello.publicAddresses ?? []);
+  return (["ipv4", "ipv6"] as const).flatMap(
     (kind) =>
-      reported.map((a) => parseHostAddress(a)).find((p) => p?.kind === kind)
+      from.map((a) => parseHostAddress(a)).find((p) => p?.kind === kind)
         ?.host ?? [],
   );
+}
 
 // Read live, never stored: the address it was added at, its name's A/AAAA records, and its agent's own list.
 export async function serverAddresses(
@@ -192,7 +213,7 @@ export async function serverAddresses(
   answers.flat().forEach(add);
   if (reported) {
     v6Known = true;
-    reported.forEach(add);
+    reported.all.forEach(add);
   }
   // A loopback address can only mean the machine Deplo itself runs on.
   if (loopback || isDeploHostServer(server)) addInstance();
@@ -200,6 +221,6 @@ export async function serverAddresses(
     v4: [...v4],
     v6: [...v6],
     v6Known,
-    usual: usualAddresses(reported ?? []),
+    usual: reported?.usual ?? [],
   };
 }

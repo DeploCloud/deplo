@@ -99,7 +99,7 @@ export async function readAddressPool(
       .where(eq(ipAssignments.serverId, serverId)),
     subnetsOn(serverId),
   ]);
-  const onServer = new Set([...live.v4, ...live.v6]);
+  const onServer = new Set([...live.v4, ...live.v6, ...live.usual]);
   const known = new Set([
     ...rows.map((r) => r.address),
     ...onServer,
@@ -254,11 +254,12 @@ export async function bindOn(
 ): Promise<void> {
   const conn = await connectAgent(serverId);
   try {
-    const { capabilities, publicAddresses } = await conn.hello();
+    const hello = await conn.hello();
+    const { capabilities } = hello;
     // Asked again: with the server off, the pool took any address as dedicated.
     if (
       capabilities.includes(HOST_ADDRESSES_CAPABILITY) &&
-      usualAddresses(publicAddresses ?? []).includes(address)
+      usualAddresses(hello).includes(address)
     )
       throw userError("servers.ipPool.usual", { address, server: serverName });
     if (!capabilities.includes(IP_BIND_CAPABILITY))
