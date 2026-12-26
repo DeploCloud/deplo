@@ -118,7 +118,13 @@ export function PermissionPicker({
     }
     extensions.onChange([...next]);
   }
-  const grantedCount = capabilities.filter((c) => c !== "view").length;
+  // Instance reach is shown but given to nobody: only an instance admin uses it.
+  const givableNames = (extensions?.groups ?? []).flatMap((g) =>
+    g.permissions.filter((p) => p.reach !== "instance").map((p) => p.name),
+  );
+  const grantedCount =
+    capabilities.filter((c) => c !== "view").length +
+    givableNames.filter((n) => extensionGranted.has(n)).length;
 
   function write(next: Set<Capability>) {
     next.add("view");
@@ -159,7 +165,7 @@ export function PermissionPicker({
             <Bone loading={loading}>
               {t("picker.granted", {
                 granted: grantedCount,
-                total: OPTIONAL.length,
+                total: OPTIONAL.length + givableNames.length,
               })}
             </Bone>
           </span>
@@ -167,7 +173,10 @@ export function PermissionPicker({
             <Bone box loading={loading}>
               <button
                 type="button"
-                onClick={() => setMany(OPTIONAL, false)}
+                onClick={() => {
+                  setMany(OPTIONAL, false);
+                  setExtensions(givableNames, false);
+                }}
                 className="rounded font-medium transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {t("picker.clearAll")}
@@ -363,7 +372,6 @@ export function PermissionPicker({
             </div>
           )}
           {extensionSections.map((g) => {
-            // Instance reach is shown but given to nobody: only an instance admin uses it.
             const givable = g.permissions.filter((p) => p.reach !== "instance");
             const shownGivable = g.shown.filter((p) => p.reach !== "instance");
             const granted = givable.filter((p) =>
