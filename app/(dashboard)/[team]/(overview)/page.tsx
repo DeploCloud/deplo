@@ -39,6 +39,7 @@ import { EnvironmentSwitcher } from "@/components/apps/environment-switcher";
 import {
   projectHref,
   newAppHref,
+  shownFolder,
   type OverviewPlacement,
 } from "@/lib/overview-links";
 import { AddNewMenu } from "@/components/shared/add-new-menu";
@@ -78,8 +79,8 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
   const envId = (Array.isArray(envParam) ? envParam[0] : envParam) ?? "";
 
   const [
-    services,
-    folders,
+    listedApps,
+    listedFolders,
     projects,
     activity,
     isAdmin,
@@ -116,6 +117,15 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     ),
     networkSweepFailures(),
   ]);
+  const inFolder = shownFolder(listedFolders);
+  const services = listedApps.map((a) => ({
+    ...a,
+    folderId: inFolder(a.folderId),
+  }));
+  const folders = listedFolders.map((f) => ({
+    ...f,
+    parentId: inFolder(f.parentId),
+  }));
   const canManageOrder = isAdmin || canManageTeam;
   const locale = await getLocale();
   const t = await getTranslations("overview.page");

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { newAppHref } from "./overview-links";
+import { newAppHref, shownFolder } from "./overview-links";
 
 test("a suggested repository opens the wizard with its integration, and only what is set", () => {
   assert.equal(
@@ -17,4 +17,11 @@ test("a suggested repository opens the wizard with its integration, and only wha
     newAppHref({ folderId: "fld_1" }, { source: "upload" }),
     "/new?folder=fld_1&source=upload",
   );
+});
+
+test("what is shared without its folder shows at the top", () => {
+  const inFolder = shownFolder([{ id: "fld_seen" }]);
+  assert.equal(inFolder("fld_seen"), "fld_seen");
+  assert.equal(inFolder("fld_private"), null);
+  assert.equal(inFolder(undefined), null);
 });

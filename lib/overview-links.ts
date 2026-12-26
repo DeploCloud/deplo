@@ -4,6 +4,14 @@ export interface OverviewPlacement {
   environmentId?: string | null;
 }
 
+/** The folder something shows in, or null for the top: one shared alone has a folder its viewer cannot open. */
+export function shownFolder(
+  folders: readonly { id: string }[],
+): (folderId: string | null | undefined) => string | null {
+  const ids = new Set(folders.map((f) => f.id));
+  return (id) => (id && ids.has(id) ? id : null);
+}
+
 export function folderHref(id: string, view: "grid" | "list" = "grid"): string {
   const params = new URLSearchParams();
   params.set("folder", id);
