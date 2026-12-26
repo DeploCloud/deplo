@@ -794,7 +794,7 @@ components:
     Unavailable:
       description: |
         `no_capacity` (provider): no server or IP has room, nothing was created. `server_unreachable`
-        (provider): the server of the service does not answer. `unavailable` (deplo): Deplo could not
+        (provider): the server does not answer, repeat as it is. `unavailable` (deplo): Deplo could not
         answer, the only code of `502` and `504`. Repeat the last two as they are. `unavailable` with
         `provider`: staff have something to do first, and `message` says what.
       headers:
