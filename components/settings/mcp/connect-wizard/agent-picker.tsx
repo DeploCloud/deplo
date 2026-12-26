@@ -17,11 +17,11 @@ export function AgentStep({
 }) {
   const t = useTranslations("mcp");
   return (
-    <StepShell title={t("picker.title")} lead={t("picker.lead")}>
+    <StepShell title={t("picker.title")} lead={t("picker.lead")} fill>
       <div
         role="radiogroup"
         aria-label={t("steps.agent")}
-        className="grid w-full gap-2 sm:grid-cols-2"
+        className="grid w-full gap-2 sm:grid-cols-2 xl:flex-1 xl:auto-rows-fr"
       >
         {AGENTS.map((a) => (
           <AgentCard
@@ -41,9 +41,11 @@ export function AgentStep({
 export function AgentMark({
   agent,
   size = "sm",
+  className,
 }: {
   agent: AgentDef;
   size?: "sm" | "lg";
+  className?: string;
 }) {
   const Icon = agent.icon;
   return (
@@ -52,6 +54,7 @@ export function AgentMark({
         "flex shrink-0 items-center justify-center rounded-md ring-1 ring-border",
         size === "lg" ? "size-10" : "size-8",
         !agent.brand && "bg-surface-strong text-muted-foreground",
+        className,
       )}
       style={
         agent.brand
@@ -92,7 +95,7 @@ export function AgentCard({
       onClick={onSelect}
       style={veil.style}
       className={cn(
-        "flex w-full items-start gap-3 rounded-xl border p-3 text-left backdrop-blur-lg transition-colors",
+        "flex w-full items-start gap-3 rounded-xl border p-3 text-left backdrop-blur-lg transition-colors xl:items-center xl:px-4",
         manual && "border-dashed",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:outline-none",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -102,7 +105,7 @@ export function AgentCard({
         veil.className,
       )}
     >
-      <AgentMark agent={agent} />
+      <AgentMark agent={agent} className="xl:size-10 xl:[&>svg]:size-5" />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{label(agent)}</span>
         <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">
