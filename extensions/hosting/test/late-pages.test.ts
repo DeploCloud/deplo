@@ -89,3 +89,31 @@ test("integrations: what is being written stays when another one opens late", as
   assert.equal(title(page), "Connect a billing system");
   assert.equal(page.control("name").value, "Shop");
 });
+
+test("email: a save that ends after a change of language is kept for its own", async (t) => {
+  const host = hosting();
+  const page = await openPage(t, host, "email");
+  await page.press("Write your own");
+  await page.set("subject", "Hello");
+  const answers = held(host, "email.save");
+  click(page, "Save");
+  const done = await answers.arrived(1);
+  const languages = page.body.all("select")[0];
+  languages.value = "it";
+  void languages.onchange!();
+  click(page, "Change language");
+  await new Promise((d) => setImmediate(d));
+  done();
+  await page.settle();
+  // Italian has no text of its own: leaving and coming back must not show the English one.
+  languages.value = "de";
+  const now = page.body.all("select")[0];
+  now.value = "de";
+  void now.onchange!();
+  await page.settle();
+  const back = page.body.all("select")[0];
+  back.value = "it";
+  void back.onchange!();
+  await page.settle();
+  assert.match(page.text(), /customers get the standard text/);
+});

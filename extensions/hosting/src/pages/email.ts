@@ -49,9 +49,10 @@ export async function render(ctx: Ctx) {
   async function save(): Promise<boolean> {
     const mine = written();
     if (!mine) return true;
-    if (!(await call("email.save", { texts: { [locale]: mine } })))
-      return false;
-    now.texts[locale] = {
+    // Another language may be on the page when the answer comes.
+    const saved = locale;
+    if (!(await call("email.save", { texts: { [saved]: mine } }))) return false;
+    now.texts[saved] = {
       subject: mine.subject.trim(),
       text: mine.text.trim(),
     };
@@ -124,11 +125,13 @@ export async function render(ctx: Ctx) {
               action: t("ui.email.reset"),
             }));
           if (!sure) return;
-          if (now.texts[locale]) {
-            const none = { [locale]: { subject: "", text: "" } };
+          const saved = locale;
+          if (now.texts[saved]) {
+            const none = { [saved]: { subject: "", text: "" } };
             if (!(await call("email.save", { texts: none }))) return;
-            delete now.texts[locale];
+            delete now.texts[saved];
           }
+          if (saved !== locale) return;
           write();
         }),
         button(
