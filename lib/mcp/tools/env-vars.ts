@@ -175,6 +175,37 @@ export const SHARED_ENV: McpToolDef[] = [
   }),
 ];
 
+const SAVE_SHARED_VAR = /* GraphQL */ `
+  mutation McpSaveSharedVar($input: SaveSharedVarInput!) {
+    saveSharedVar(input: $input) {
+      id
+      key
+      type
+      teamWide
+      appIds
+    }
+  }
+`;
+
+interface SharedVarReach {
+  id: string;
+  teamWide: boolean;
+  projectIds: string[];
+  environmentIds: string[];
+}
+
+// An edit that says nothing of where the variable applies keeps it there.
+const SHARED_VAR_REACH = /* GraphQL */ `
+  query McpSharedVarReach {
+    sharedVars {
+      id
+      teamWide
+      projectIds
+      environmentIds
+    }
+  }
+`;
+
 export const APP_SHARED_ENV: McpToolDef[] = [
   tool({
     name: "list_app_shared_vars",
@@ -233,31 +264,41 @@ export const APP_SHARED_ENV: McpToolDef[] = [
         .optional()
         .describe("Where it is injected. Default both."),
     }),
-    variables: (a) => ({
-      input: {
-        id: a.id,
-        key: a.key,
-        value: a.value,
-        type: a.secret ? "secret" : "plain",
-        teamWide: a.teamWide ?? false,
-        projectIds: a.projectIds ?? [],
-        environmentIds: a.environmentIds ?? [],
-        appIds: a.appIds,
-        targets: a.targets,
-        note: a.note,
-      },
-    }),
-    query: /* GraphQL */ `
-      mutation McpSaveSharedVar($input: SaveSharedVarInput!) {
-        saveSharedVar(input: $input) {
-          id
-          key
-          type
-          teamWide
-          appIds
-        }
-      }
-    `,
+    query: "",
+    documents: [SHARED_VAR_REACH, SAVE_SHARED_VAR],
+    run: async (a, ctx) => {
+      const { runGraphql } = await import("../execute");
+      const answer = async (doc: string, vars: Record<string, unknown>) => {
+        const { data, error } = await runGraphql(doc, vars, ctx);
+        if (error) throw new Error(error);
+        return data;
+      };
+      const reachGiven = [a.teamWide, a.projectIds, a.environmentIds].some(
+        (v) => v !== undefined,
+      );
+      const now =
+        a.id && !reachGiven
+          ? (
+              (await answer(SHARED_VAR_REACH, {})) as {
+                sharedVars: SharedVarReach[];
+              }
+            ).sharedVars.find((v) => v.id === a.id)
+          : undefined;
+      return answer(SAVE_SHARED_VAR, {
+        input: {
+          id: a.id,
+          key: a.key,
+          value: a.value,
+          type: a.secret ? "secret" : "plain",
+          teamWide: a.teamWide ?? now?.teamWide ?? false,
+          projectIds: a.projectIds ?? now?.projectIds ?? [],
+          environmentIds: a.environmentIds ?? now?.environmentIds ?? [],
+          appIds: a.appIds,
+          targets: a.targets,
+          note: a.note,
+        },
+      });
+    },
   }),
   tool({
     name: "set_shared_var_note",

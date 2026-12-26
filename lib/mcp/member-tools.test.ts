@@ -20,6 +20,7 @@ import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { getActiveTeamId, reachableCapabilities } from "../membership";
 import { ALL_CAPABILITIES } from "../types/identity";
 import { runGraphql } from "./execute";
+import { runTool } from "./run-tool-test-helpers";
 import { MCP_TOOLS } from "./tools/catalog";
 
 const VIEWER = "user_viewer";
@@ -47,6 +48,24 @@ beforeEach(async () => {
       { id: OUTSIDER, teamId: TEAM_B, role: "owner", isInstanceAdmin: false },
     ],
   });
+});
+
+test("save_shared_var changes a value without changing where it applies", async () => {
+  const { raw } = await runWithIdentity(
+    { userId: USER_1, teamId: TEAM_A },
+    () => createToken({ name: "mcp", capabilities: ALL_CAPABILITIES }),
+  );
+  const identity = (await authenticateToken(raw, null))!;
+  const save = async (input: Record<string, unknown>) => {
+    const { data, error } = await runTool(identity, "save_shared_var", input);
+    assert.equal(error, undefined);
+    return (data as { saveSharedVar: { id: string; teamWide: boolean } })
+      .saveSharedVar;
+  };
+  const made = await save({ key: "REGION", value: "eu", teamWide: true });
+  assert.equal(made.teamWide, true);
+  const edited = await save({ id: made.id, key: "REGION", value: "us" });
+  assert.equal(edited.teamWide, true);
 });
 
 /** Runs one MCP tool as the Owner's token: its own input schema, variables and document. */
