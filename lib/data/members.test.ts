@@ -682,6 +682,14 @@ test("searchUsers offers colleagues, and a stranger only by exact username", asy
     ["u_stranger"],
     "naming an account exactly is still how you add somebody you know of",
   );
+  const [stranger] = await asOwner(() => searchUsers("u_stranger"));
+  assert.equal(
+    stranger!.teamName,
+    null,
+    "their team is not the actor's to see",
+  );
+  const [colleague] = await asOwner(() => searchUsers("u_colleague"));
+  assert.ok(colleague!.teamName, "a team they share still shows");
 });
 
 test("only the instance owner changes or removes the instance owner in a team", async () => {
