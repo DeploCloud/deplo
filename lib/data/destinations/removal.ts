@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -111,7 +111,10 @@ export async function dropDestination(
 
   if (opts.deleteArtifacts) {
     const runs = await getDb()
-      .select({ objectKey: backupRunsTable.objectKey })
+      .select({
+        id: backupRunsTable.id,
+        objectKey: backupRunsTable.objectKey,
+      })
       .from(backupRunsTable)
       .where(
         and(
@@ -121,24 +124,33 @@ export async function dropDestination(
           notCopied,
         ),
       );
-    const keys = runs
-      .filter((r) => r.objectKey)
-      .map((r) => ({ key: r.objectKey }));
-    if (keys.length > 0) {
+    const stored = runs.filter((r) => r.objectKey);
+    if (stored.length > 0) {
       const { deleteManyFromDestination } = await import("../backup-transport");
       const creds = await getDestinationWithSecretsForTeam(teamId, id);
       const via =
         destinationServerId(creds.destination, "") ||
         (await anyBackupCapableServer(teamId));
       if (!via) throw userError("backups.destination.noServerReaches");
-      const results = await deleteManyFromDestination(creds, via, keys);
+      const results = await deleteManyFromDestination(
+        creds,
+        via,
+        stored.map((r) => ({ key: r.objectKey })),
+      );
       const failed = results.filter((r) => !r.ok);
-      if (failed.length > 0)
+      if (failed.length > 0) {
+        // It stays, so a backup whose file is gone must not stay with it as a restore point.
+        const gone = stored.filter((_, i) => results[i]?.ok).map((r) => r.id);
+        if (gone.length > 0)
+          await getDb()
+            .delete(backupRunsTable)
+            .where(inArray(backupRunsTable.id, gone));
         throw failed[0]!.error
           ? new Error(failed[0]!.error)
           : userError("backups.destination.filesNotDeleted", {
               count: failed.length,
             });
+      }
     }
   }
   await getDb().transaction(async (tx) => {

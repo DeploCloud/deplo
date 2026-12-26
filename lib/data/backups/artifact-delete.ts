@@ -133,18 +133,23 @@ async function deleteDestinationArtifacts(
     withArtifacts.map((r) => ({ key: r.objectKey })),
   );
   const failed = results.filter((r) => !r.ok);
-  if (failed.length > 0)
-    throw failed[0]!.error
-      ? new Error(failed[0]!.error)
-      : userError("backups.artifactsNotDeleted", { count: failed.length });
+  const kept = new Set(
+    withArtifacts.filter((_, i) => !results[i]?.ok).map((r) => r.id),
+  );
   const deleted = results.reduce((n, r) => n + r.deleted, 0);
 
   // A running run owns no artifact yet, so dropping its row would orphan the dump it is about to land.
-  const removable = runs.filter((r) => r.status !== "running").map((r) => r.id);
+  const removable = runs
+    .filter((r) => r.status !== "running" && !kept.has(r.id))
+    .map((r) => r.id);
   if (removable.length > 0)
     await getDb()
       .delete(backupRunsTable)
       .where(inArray(backupRunsTable.id, removable));
+  if (failed.length > 0)
+    throw failed[0]!.error
+      ? new Error(failed[0]!.error)
+      : userError("backups.artifactsNotDeleted", { count: failed.length });
   return deleted;
 }
 

@@ -24,6 +24,12 @@ import {
   deleteBackupRun,
 } from "./artifact-delete";
 import { listBackupRuns } from "./run-listing";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import {
+  BACKUP_CAPABILITY,
+  BACKUP_ENCRYPT_S3_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
 
 let db: TestDb;
 let pg: PGlite;
@@ -230,5 +236,41 @@ test("the Activity line about a deleted backup reads as a sentence", async () =>
   assert.ok(
     lines.some((m) => /^Deleted a 2\.0 GB backup of /.test(m)),
     lines.join("\n"),
+  );
+});
+
+test("a backup whose file went is dropped even when another file could not be deleted", async (t) => {
+  for (const id of ["r_gone", "r_kept"])
+    await seedRun(db, {
+      id,
+      destinationId: "s3_1",
+      databaseId: "db_1",
+      objectKey: `${id}.dump`,
+    });
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        hello: async () => ({
+          capabilities: [BACKUP_CAPABILITY, BACKUP_ENCRYPT_S3_CAPABILITY],
+        }),
+        s3Delete: async ({ objectKey }: { objectKey: string }) =>
+          objectKey === "r_gone.dump"
+            ? { ok: true, error: "", deleted: 1 }
+            : { ok: false, error: "denied", deleted: 0 },
+        close: () => {},
+      }) as unknown as AgentConnection,
+  );
+  t.after(() => __setAgentConnectorForTest());
+  await asUser1(async () => {
+    const res = await deleteAllBackupArtifacts({
+      kind: "database",
+      targetId: "db_1",
+    });
+    assert.equal(res.failedDestinations[0]?.error, "denied");
+  });
+  const left = await db.select().from(backupRunsTable);
+  assert.deepEqual(
+    left.map((r) => r.id),
+    ["r_kept"],
   );
 });
