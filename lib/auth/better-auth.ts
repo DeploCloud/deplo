@@ -172,6 +172,12 @@ const authorizeGates = createAuthMiddleware(async (ctx) => {
   await deadApprovalGate(ctx);
 });
 
+// A read sent just before the session was swapped lands after it: clearing the cookie would drop the new one.
+const readsKeepCookies = createAuthMiddleware(async (ctx) => {
+  if (ctx.path === "/get-session" && !ctx.context.returned)
+    ctx.context.responseHeaders?.delete("set-cookie");
+});
+
 function oauthProviderOptions() {
   const base = publicBaseUrl() ?? "";
   return {
@@ -265,7 +271,7 @@ function createAuth(db: DrizzleClient) {
         ipAddressHeaders: ["x-real-ip"],
       },
     },
-    hooks: { before: authorizeGates },
+    hooks: { before: authorizeGates, after: readsKeepCookies },
     plugins: [
       // No issuer of its own: the authenticator app names the entry after appName, the brand.
       twoFactor(),

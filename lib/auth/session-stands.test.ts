@@ -10,6 +10,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { session as sessionTable } from "../db/schema/auth";
 import { users } from "../db/schema/control-plane/identity";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
+import { getCurrentUser } from "./current-user";
 import { login } from "./sign-in";
 import { GET } from "@/app/api/session/route";
 
@@ -48,6 +49,16 @@ test("an open page learns its session was ended elsewhere", async () => {
   assert.equal(await signedIn(browser), true);
   await db.delete(sessionTable).where(eq(sessionTable.userId, USER_1));
   assert.equal(await signedIn(browser), false);
+});
+
+test("an answer about an ended session never touches the cookie", async () => {
+  const browser = await open();
+  const cookies = new Map(browser.jar);
+  await db.delete(sessionTable).where(eq(sessionTable.userId, USER_1));
+  // It may land after the browser was given a new session, and would sign that one out.
+  assert.equal(await signedIn(browser), false);
+  assert.equal(await browser.visit(() => getCurrentUser()), null);
+  assert.deepEqual(browser.jar, cookies);
 });
 
 test("a suspended person is signed out, and a browser with no cookie too", async () => {
