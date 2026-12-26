@@ -1,8 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import {
+  bash,
+  shellFn,
+} from "./agent/install-script/install-script-test-helpers";
 import { installOneLiner, INSTALL_URL } from "./install-script";
 
 test("the update one-liner runs the installer, no flags", () => {
@@ -20,6 +25,41 @@ test("install.sh updates in place when Deplo is already there", async () => {
   );
   assert.match(script, /\[ -f "\$ENV_FILE" \] && MODE="update"/);
   assert.match(script, /DEPLO_VERSION="\$\{DEPLO_VERSION:-latest\}"/);
+});
+
+test("a run that finishes an interrupted install does not call itself an update", async () => {
+  const script = await readFile(join(process.cwd(), "install.sh"), "utf8");
+  const from = script.indexOf('\nMODE="install"\n');
+  const mode = script.slice(from, script.indexOf("\n\n", from));
+  const titles = script.slice(
+    script.indexOf('if [ "$CHECK_ONLY" = true ]; then\n  ui_title'),
+  );
+  const title = titles.slice(0, titles.indexOf("\nfi\n") + 3);
+  const card = script.slice(script.indexOf("TOTAL=$(( SECONDS - UI_T0 ))"));
+  const dir = await mkdtemp(join(tmpdir(), "deplo-mode-"));
+  const run = async () =>
+    bash(`set -euo pipefail
+ENV_FILE=${dir}/.env; STATE_FILE=${dir}/state; CHECK_ONLY=false; VERSION_LABEL=v1; UI_T0=0
+ui_title(){ echo "$*"; }; card_open(){ echo "$*"; }
+${await shellFn("install.sh", "state_get")}
+${mode}
+${title}
+echo installed_at=now > "$STATE_FILE"
+${card.slice(0, card.indexOf("\nfi\n") + 3)}
+`);
+  try {
+    assert.match(await run(), /^Deplo Installer[^]*Deplo installed in/);
+    assert.match(await run(), /^Deplo Installer[^]*Deplo installed in/);
+    await rm(join(dir, "state"));
+    await writeFile(join(dir, ".env"), "DEPLO_SECRET=x\n");
+    assert.match(
+      await run(),
+      /^Deplo Installer - v1 Finishes[^]*Deplo installed in/,
+    );
+    assert.match(await run(), /^Deplo Updater[^]*Deplo updated in/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("the installer's only question is the takeover", async () => {

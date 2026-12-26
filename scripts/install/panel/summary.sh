@@ -2,7 +2,7 @@
 # 6. Summary
 # ==============================================================================
 TOTAL=$(( SECONDS - UI_T0 ))
-if [ "$MODE" = update ]; then
+if [ "$FIRST_INSTALL" != true ]; then
   card_open "Deplo updated in ${TOTAL}s"
 else
   card_open "Deplo installed in ${TOTAL}s"
@@ -87,7 +87,7 @@ if [ -n "$TAKEOVER" ]; then
 fi
 
 printf ' %bNext%b\n' "$C_B" "$C_OFF"
-if [ "$MODE" != update ]; then
+if [ "$FIRST_INSTALL" = true ]; then
   printf '   1  Open %b%s%b and %s.\n' "$C_ACC" "$(first_url)" "$C_OFF" "$(first_action)"
   printf '   2  Connect a repository from Settings > Git.\n'
   printf '   3  Deploy your first app.\n\n'

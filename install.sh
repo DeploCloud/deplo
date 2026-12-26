@@ -1325,6 +1325,10 @@ fi
 
 MODE="install"
 [ -f "$ENV_FILE" ] && MODE="update"
+# The secrets are written long before the panel first answers: a run after an interrupted
+# install reuses them like an update, but there is no Deplo to update yet.
+FIRST_INSTALL=false
+{ [ "$MODE" = update ] && [ -n "$(state_get installed_at)" ]; } || FIRST_INSTALL=true
 
 # The worker keeps the image the install chose: a re-run is an update, and an
 # update in the middle of a takeover is not what anyone asked for.
@@ -1348,6 +1352,9 @@ fi
 if [ "$CHECK_ONLY" = true ]; then
   ui_title "Deplo Preflight - $VERSION_LABEL" \
     "Checks whether this machine can run Deplo. Nothing here is changed."
+elif [ "$FIRST_INSTALL" = true ] && [ "$MODE" = update ]; then
+  ui_title "Deplo Installer - $VERSION_LABEL" \
+    "Finishes the install that was interrupted. Nothing to configure."
 elif [ "$MODE" = update ]; then
   ui_title "Deplo Updater - $VERSION_LABEL" \
     "Updates Deplo in place, in about a minute. Your apps keep running."
@@ -3880,7 +3887,7 @@ takeover_next() {
 # 6. Summary
 # ==============================================================================
 TOTAL=$(( SECONDS - UI_T0 ))
-if [ "$MODE" = update ]; then
+if [ "$FIRST_INSTALL" != true ]; then
   card_open "Deplo updated in ${TOTAL}s"
 else
   card_open "Deplo installed in ${TOTAL}s"
@@ -3965,7 +3972,7 @@ if [ -n "$TAKEOVER" ]; then
 fi
 
 printf ' %bNext%b\n' "$C_B" "$C_OFF"
-if [ "$MODE" != update ]; then
+if [ "$FIRST_INSTALL" = true ]; then
   printf '   1  Open %b%s%b and %s.\n' "$C_ACC" "$(first_url)" "$C_OFF" "$(first_action)"
   printf '   2  Connect a repository from Settings > Git.\n'
   printf '   3  Deploy your first app.\n\n'
