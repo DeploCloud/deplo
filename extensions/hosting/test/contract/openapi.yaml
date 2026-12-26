@@ -733,7 +733,7 @@ components:
         | --- | --- | --- |
         | `product_not_found` | provider | No active product with this id, and it is not the one the service has |
         | `addon_not_available` | provider | The product does not sell this extra |
-        | `invalid_value` | billing | An email, domain or link that cannot be used |
+        | `invalid_value` | billing | An email, domain or link that cannot be used, or a domain on a Managed product |
       content:
         application/json:
           schema: { $ref: "schemas.yaml#/Error" }

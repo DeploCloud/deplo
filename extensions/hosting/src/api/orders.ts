@@ -106,6 +106,13 @@ async function place(
     const product = await onSale(order.product);
     if (!product.ok) return product;
     const recipe = product.value;
+    if (order.domain && recipe.mode === "managed")
+      return refuse(
+        "invalid_value",
+        "billing",
+        `The product ${recipe.id} has no app to put a domain on. Send the order without the domain: the customer adds domains in Deplo.`,
+        { field: "domain" },
+      );
     const sold = soldBy(recipe, order.addons);
     if (!sold.ok) return sold;
 

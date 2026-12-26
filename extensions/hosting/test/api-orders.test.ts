@@ -527,6 +527,19 @@ test("an order takes 38 calls, and one more for each server that has no address"
   assert.equal(host.calls.length, 38 + 9);
 });
 
+test("a domain on a Managed is refused, and nothing is written", async () => {
+  const host = await selling(
+    {},
+    { mode: "managed", template_slug: null, variant_slug: null },
+  );
+  const got = await order(host, { domain: "flows.example.com" });
+  assert.equal(short(got), "422 invalid_value");
+  assert.equal(got.json.error.owner, "billing");
+  assert.match(got.json.error.message, /domain/);
+  assert.deepEqual(await rows(host, "customers"), []);
+  assert.equal((await order(host)).status, 200);
+});
+
 test("a Managed that is ready at once answers 200", async () => {
   const host = await selling(
     {},

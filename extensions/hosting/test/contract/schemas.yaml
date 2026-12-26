@@ -131,7 +131,7 @@ ServiceCreate:
     domain:
       {
         type: string,
-        description: "A domain of the customer, for a single app",
+        description: "A domain of the customer, only for a single app",
       }
 CustomerInput:
   type: object
