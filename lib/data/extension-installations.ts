@@ -12,6 +12,8 @@ import { newId, nowIso } from "../ids";
 import { userError } from "../i18n/user-error";
 import { requireInstanceAdmin } from "../membership";
 import { settingsEditor } from "./extension-settings";
+import { dropExtensionPermissions } from "./roles/extension-grants";
+import { type Db } from "./roles/role-guards";
 
 export type ExtensionInstallation = typeof extensionInstallations.$inferSelect;
 
@@ -209,18 +211,24 @@ export async function listConfigurableInstallations(): Promise<
   return rows.filter((r) => may(r.slug));
 }
 
-/** Marks an installation removed; the row stays for the decision log. */
+/** Marks an installation removed and takes its permissions back from everyone; the row stays for the decision log. */
 export async function removeInstallation(id: string): Promise<void> {
   await requireInstanceAdmin();
-  await markInstallationRemoved(id);
+  await getDb().transaction(async (tx) => {
+    await dropExtensionPermissions(
+      tx,
+      await markInstallationRemoved(id, {}, tx),
+    );
+  });
 }
 
-/** The same with nobody asking: an install that failed takes its own row back out. */
+/** The mark alone, with nobody asking: an install that failed takes its own row back out. Returns its slug. */
 export async function markInstallationRemoved(
   id: string,
   only: { unfinished?: boolean } = {},
-): Promise<void> {
-  const done = await getDb()
+  db: Db = getDb(),
+): Promise<string> {
+  const [done] = await db
     .update(extensionInstallations)
     .set({ status: "removed", removedAt: nowIso() })
     .where(
@@ -230,9 +238,10 @@ export async function markInstallationRemoved(
         only.unfinished ? isNull(extensionInstallations.updatedAt) : undefined,
       ),
     )
-    .returning({ id: extensionInstallations.id });
-  if (done.length === 0) throw userError("instance.extensions.notFound");
-  await getDb()
+    .returning({ slug: extensionInstallations.slug });
+  if (!done) throw userError("instance.extensions.notFound");
+  await db
     .delete(extensionBadges)
     .where(eq(extensionBadges.installationId, id));
+  return done.slug;
 }

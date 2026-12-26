@@ -19,6 +19,7 @@ import { packDepx } from "../../extensions/depx-test-helpers";
 import { install } from "../../extensions/host/host-test-helpers";
 import { UserError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
+import { uninstallExtension } from "../extension-packages";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { updateMember } from "../members/assignment";
 import { ensureTeamRoles } from "./builtin-roles";
@@ -177,4 +178,27 @@ test("an update that turns a team permission into a resource one reaches the lim
     await updateExtensionGrants(tx, manifest("team"), manifest("resource"));
   });
   assert.deepEqual(await held(DEV), [REPORT]);
+});
+
+test("an uninstall that cannot take the permissions back removes nothing", async () => {
+  await pg.exec(`
+    create function test_refuse() returns trigger language plpgsql as
+      $$ begin raise exception 'refused by the test'; end $$;
+    create trigger test_refuse before delete on team_role_capabilities
+      for each row when (old.capability like 'ext.%') execute function test_refuse();
+  `);
+  try {
+    await assert.rejects(as(USER_1, () => uninstallExtension(installed)));
+  } finally {
+    await pg.exec(`
+      drop trigger test_refuse on team_role_capabilities;
+      drop function test_refuse();
+    `);
+  }
+  const [row] = await db
+    .select({ status: extensionInstallations.status })
+    .from(extensionInstallations)
+    .where(eq(extensionInstallations.id, installed));
+  assert.equal(row.status, "active");
+  assert.deepEqual(await held(USER_1), [INSPECT, REPORT]);
 });
