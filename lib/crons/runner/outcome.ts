@@ -19,7 +19,11 @@ export const CRON_OUTPUT_TAIL_BYTES = 16 * 1024;
 
 const TRIMMED = "[deplo] earlier output trimmed";
 
-export function tailOutput(s: string): string {
+// PostgreSQL text holds no NUL, and a refused write leaves the run "running" for good.
+const storable = (s: string): string => s.replaceAll("\0", "");
+
+export function tailOutput(raw: string): string {
+  const s = storable(raw);
   // The agent trims first and says so: its marker line is outside the budget.
   const body = s.startsWith(TRIMMED) ? s.slice(s.indexOf("\n") + 1) : s;
   if (body.length <= CRON_OUTPUT_TAIL_BYTES) return s;
@@ -56,7 +60,9 @@ export async function settle(
       ...(fields.stderr !== undefined
         ? { stderr: tailOutput(fields.stderr) }
         : {}),
-      ...(fields.error !== undefined ? { error: fields.error } : {}),
+      ...(fields.error !== undefined
+        ? { error: fields.error && storable(fields.error) }
+        : {}),
     })
     .where(
       and(eq(cronRunsTable.id, r.run.id), eq(cronRunsTable.status, "running")),
@@ -172,7 +178,7 @@ export async function settleOrRetry(
         exitCode: fields.exitCode ?? null,
         stdout: tailOutput(fields.stdout ?? ""),
         stderr: tailOutput(fields.stderr ?? ""),
-        error: fields.error ?? null,
+        error: fields.error ? storable(fields.error) : null,
       })
       .where(
         and(

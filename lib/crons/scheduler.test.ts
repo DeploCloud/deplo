@@ -585,3 +585,14 @@ test("a retry gets the job's whole timeout, not what the first attempt left", as
   assert.equal(run.status, "timedout");
   assert.equal(agent.killed.length, 1);
 });
+
+// PostgreSQL text cannot hold a NUL: `find -print0` left its run "running" until the agent forgot it.
+test("a command that prints NUL bytes still settles", async () => {
+  await seedCronJob(db, { id: "cron_1" });
+  await fireDueJobs([MINUTE]);
+  agent.settleAll({ exitCode: 0, stdout: "a\0b\0", stderr: "\0" });
+  await reapInFlightRuns(new Date(MINUTE.getTime() + 5_000));
+  const run = await oneRun("cron_1");
+  assert.equal(run.status, "succeeded");
+  assert.equal(run.stdout, "ab");
+});
