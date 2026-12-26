@@ -70,7 +70,8 @@ export function useMigrationRun({
   const [sessionRuns, setSessionRuns] = React.useState<SessionRun[]>([]);
   const [teamLinks, setTeamLinks] = React.useState<Record<string, string>>({});
   const [mintingFor, setMintingFor] = React.useState<string | null>(null);
-  const madeTeams = React.useRef<Record<number, string>>({});
+  // By source key: a team made for a start that then failed is used by its retry, never by another team.
+  const madeTeams = React.useRef<Record<string, string>>({});
   const [snapshot, setSnapshot] = React.useState<ActiveMigration | null>(() =>
     resumable && resumable.status === "running" ? asActive(resumable) : null,
   );
@@ -124,6 +125,7 @@ export function useMigrationRun({
       setFailure(t("startFailed"));
       return;
     }
+    madeTeams.current = {};
     setRunId(res.data);
     setAdoptedId(res.data);
     setApiKey("");
@@ -161,7 +163,8 @@ export function useMigrationRun({
     const team = queueRef.current[i]!;
     let home: string;
     if (team.target.kind === "existing") home = team.target.teamId;
-    else if (madeTeams.current[i]) home = madeTeams.current[i]!;
+    else if (madeTeams.current[team.apiKey])
+      home = madeTeams.current[team.apiKey]!;
     else {
       const made = await gqlAction<{ createTeam: { id: string } }, string>(
         CREATE_TEAM,
@@ -174,7 +177,7 @@ export function useMigrationRun({
       if (!made.ok || !made.data)
         return toast.error(made.ok ? t("teamFailed") : made.error);
       home = made.data;
-      madeTeams.current[i] = home;
+      madeTeams.current[team.apiKey] = home;
       router.refresh();
     }
     const failed = await landIn(i, home, team.apiKey);
