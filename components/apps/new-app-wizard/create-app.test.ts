@@ -95,3 +95,15 @@ test("an image or a compose stack still sends what it did before", () => {
   });
   assert.equal(methodSent(stack), "dockerfile");
 });
+
+test("an image is created with the port the wizard shows", () => {
+  const args = repoApp({
+    source: "docker-image",
+    dockerImage: "nginx:1.27",
+    buildsImage: false,
+    usesGit: false,
+    build: buildConfigFor({ methodAuto: true, port: 80 }),
+  });
+  const sent = buildCreateAppInput(args)?.build as { port: number };
+  assert.equal(sent.port, 80);
+});

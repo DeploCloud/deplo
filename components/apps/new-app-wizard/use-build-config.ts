@@ -70,7 +70,12 @@ export function useBuildConfig({
     if (framework && !portTouched && next.port !== framework.defaultPort) {
       next = { ...next, port: framework.defaultPort };
     }
-    if (imagePort && !portTouched && next.port !== imagePort) {
+    if (
+      source === "docker-image" &&
+      imagePort &&
+      !portTouched &&
+      next.port !== imagePort
+    ) {
       next = { ...next, port: imagePort };
     }
     if (framework?.staticOutput && !outputTouched && !next.outputDirectory) {
@@ -85,6 +90,7 @@ export function useBuildConfig({
     }
     return next;
   }, [
+    source,
     draftBuild,
     framework,
     imagePort,

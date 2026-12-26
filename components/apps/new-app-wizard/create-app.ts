@@ -175,7 +175,10 @@ export function buildCreateAppInput({
 
   const payloadBuild = buildsImage
     ? build
-    : buildConfigFor({ buildMethod: "dockerfile" });
+    : buildConfigFor({
+        buildMethod: "dockerfile",
+        ...(image && { port: build.port }),
+      });
   const filledEnv = envRows.filter((e) => e.key.trim());
 
   return {
