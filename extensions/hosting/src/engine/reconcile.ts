@@ -19,7 +19,6 @@ import {
   logFault,
   othersIn,
   readTeam,
-  Refused,
   teamNow,
   writeQuota,
 } from "./run";
@@ -153,7 +152,6 @@ async function finishChanges(budget: Budget): Promise<number> {
       await finishChange(s);
     } catch (e) {
       logFault("reconcile", e);
-      if (!(e instanceof Refused)) throw e;
     }
   }
   return half.length;
@@ -197,7 +195,6 @@ export async function runReconcile(budget: Budget): Promise<void> {
   if (ids?.length) {
     const looked = await lookAtAddresses(ids, budget).catch((e: unknown) => {
       logFault("addresses", e);
-      if (!(e instanceof Refused)) throw e;
       return 1;
     });
     // Its rows and the server's pool, then what was wrong.
@@ -293,9 +290,8 @@ export async function runReconcile(budget: Budget): Promise<void> {
       if (await warnFull({ ...s, ...seen })) left -= WARN_CALLS;
     } catch (e) {
       logFault("reconcile", e);
-      if (!(e instanceof Refused)) throw e;
-      // A server or a panel that does not answer says nothing about the service.
-      await update("services", keyOf(s), { checked_at: at() });
+      // No answer says nothing about the service, and a row that breaks must not keep the others from their turn.
+      await update("services", keyOf(s), { checked_at: at() }).catch(() => {});
     }
   }
 }

@@ -353,6 +353,17 @@ test("one that cannot be read does not keep the others from their turn", async (
   assert.equal((await lab.service()).state, "active");
 });
 
+test("a row that breaks the look does not keep the others from their turn", async () => {
+  for (const job_json of ["{", '{"op":{']) {
+    const lab = await anActive({}, MANAGED);
+    await lab.run(() => update("services", { id: "svc_1" }, { job_json }));
+    const { team_id } = await lab.service("svc_2");
+    await lab.run(() => call("teams.suspend", { teamId: team_id! }));
+    await minute(lab);
+    assert.equal((await lab.service("svc_2")).state, "suspended", job_json);
+  }
+});
+
 test("a service somebody is working on is left to them", async () => {
   const lab = await anActive();
   lab.deplo.deleteApp((await lab.service()).app_id!);
