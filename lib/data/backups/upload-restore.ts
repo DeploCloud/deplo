@@ -56,12 +56,12 @@ export async function prepareUploadRestore(input: {
     throw userError("backups.restore.busy", { kind: input.kind });
   await assertNotAlreadyBackingUp(teamId, input.targetId);
   uploadRestoresInFlight.add(lockKey);
-  const releaseLifecycle = await holdKeyedLock(lifecycleKey);
-  // Held so a backup of the same target refuses to start until it is done.
+  // Held so a backup of the same target refuses to start until it is done. Before the other, as in restoreBackup.
   const releaseRestore = await holdKeyedLock(`restore:${input.targetId}`);
+  const releaseLifecycle = await holdKeyedLock(lifecycleKey);
   const release = () => {
-    releaseRestore();
     releaseLifecycle();
+    releaseRestore();
   };
 
   let opened: Awaited<ReturnType<typeof openUploadRestore>> | null = null;

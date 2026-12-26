@@ -282,6 +282,24 @@ test("an upload restore is refused while the app is busy, and frees the app when
   assert.equal(hasPendingLock("app-lifecycle:prj_1"), false);
 });
 
+// Each taking the lock the other waits for would leave the App locked until Deplo restarts.
+test("an upload restore takes its locks in the order a restore from a backup does", async () => {
+  const release = await holdKeyedLock("restore:prj_1");
+  const upload = asUser1(() =>
+    prepareUploadRestore({
+      kind: "app",
+      targetId: "prj_1",
+      recoveryKey: "",
+      body: bodyOf(databaseArtifact()),
+    }),
+  );
+  void upload.catch(() => {});
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(hasPendingLock("app-lifecycle:prj_1"), false);
+  release();
+  await assert.rejects(upload, /not an app backup/);
+});
+
 test("an app with no stack on its host refuses an uploaded archive", () => {
   assert.match(
     uploadRestoreRefusal({ kind: "app", project: { composeYaml: "" } })
