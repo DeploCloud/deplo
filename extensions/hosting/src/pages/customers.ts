@@ -54,6 +54,8 @@ const account = ({ t }: Ctx, waiting: boolean, none: boolean) =>
 
 export function render(ctx: Ctx) {
   const { ui, root, t } = ctx;
+  // Counts the times the person went to another view: an answer asked from one before draws nothing.
+  let turn = 0;
 
   const list = listing(ctx, {
     read: (search, page) => ctx.call("customers.list", { search, page }),
@@ -63,7 +65,10 @@ export function render(ctx: Ctx) {
       (c) => t(`ui.customers.col.${c}`),
     ),
     row: (c) => [
-      opener(c.name, () => open(c.id)),
+      opener(c.name, () => {
+        turn++;
+        return open(c.id);
+      }),
       c.email,
       c.billing_id,
       c.billing,
@@ -73,13 +78,20 @@ export function render(ctx: Ctx) {
     empty: t("ui.customers.empty"),
   });
 
+  const back = () => {
+    turn++;
+    return list();
+  };
+
   async function open(id: string, said?: Node): Promise<void> {
+    const mine = turn;
     const got = await ctx.call("customers.read", { id });
+    if (mine !== turn) return;
     if (got) draw(got.value, said);
     // Reading the list at once would take the reason off the page.
     else if (root.querySelector(".skeleton"))
       root.replaceChildren(
-        h("div", { className: "row" }, button(t("ui.common.back"), list)),
+        h("div", { className: "row" }, button(t("ui.common.back"), back)),
       );
   }
 
@@ -88,7 +100,7 @@ export function render(ctx: Ctx) {
     const waiting = !!user && !user.activated;
     show(
       root,
-      h("div", { className: "row" }, button(t("ui.common.back"), list)),
+      h("div", { className: "row" }, button(t("ui.common.back"), back)),
       said ? h("div", { role: "status" }, said) : null,
       h(
         "section",
@@ -160,11 +172,13 @@ export function render(ctx: Ctx) {
     );
 
   async function send({ customer }: CustomerCard) {
+    const mine = turn;
     const sent = await ctx.call("customers.send_link", { id: customer.id });
     if (!sent) return;
     const { url, expires_at } = sent.value;
     const date = when(ctx, expires_at);
-    // Shown once: the link is nowhere else, not even in the log.
+    // Shown once, even to who went back: the link is nowhere else, not even in the log.
+    if (mine !== turn && !url) return;
     await open(
       customer.id,
       url
@@ -206,7 +220,12 @@ export function render(ctx: Ctx) {
           action: t("ui.customers.link.action"),
         }));
       if (!yes) return;
-      if (await ctx.call("customers.link_user", { id: c.id, email: address }))
+      const mine = turn;
+      const done = await ctx.call("customers.link_user", {
+        id: c.id,
+        email: address,
+      });
+      if (done && mine === turn)
         await open(c.id, notice(t("ui.customers.link.done"), "good"));
     });
     email.onkeydown = (e) => {
@@ -258,10 +277,12 @@ export function render(ctx: Ctx) {
               s,
               { customer: card.customer.name, graceDays: card.graceDays },
               async (op) => {
-                if (
-                  await ctx.call("customers.lifecycle", { serviceId: s.id, op })
-                )
-                  await open(card.customer.id);
+                const mine = turn;
+                const done = await ctx.call("customers.lifecycle", {
+                  serviceId: s.id,
+                  op,
+                });
+                if (done && mine === turn) await open(card.customer.id);
               },
             )
           : []),

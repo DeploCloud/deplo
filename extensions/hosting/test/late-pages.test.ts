@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { hosting } from "./host";
+import { held, openPage } from "./page";
+import { seed } from "./staff-fixtures";
+
+type Page = Awaited<ReturnType<typeof openPage>>;
+const click = (page: Page, label: string) => void page.button(label).onclick!();
+const title = ({ body }: Page) => body.all("h2")[0]?.textContent;
+
+for (const { area, read, first, second } of [
+  {
+    area: "customers",
+    read: "customers.read",
+    first: "Anna Verdi",
+    second: "Mario Rossi",
+  },
+  {
+    area: "services",
+    read: "services.read",
+    first: "Pack",
+    second: "n8n Small",
+  },
+])
+  test(`${area}: of two opened in a row the last one stays, whatever answers last`, async (t) => {
+    const host = hosting();
+    await seed(host, {
+      customers: [{}, { name: "Anna Verdi" }],
+      services: [{}, { product_name: "Pack" }],
+    });
+    const page = await openPage(t, host, area);
+    const answers = held(host, read);
+    click(page, first);
+    const late = await answers.arrived(1);
+    click(page, second);
+    (await answers.arrived(2))();
+    while (!title(page)) await new Promise((done) => setImmediate(done));
+    late();
+    await page.settle();
+    assert.equal(title(page), second);
+  });
+
+for (const [area, query] of [
+  ["customers", { customer: "cus_1" }],
+  ["services", { service: "svc_1" }],
+] as const)
+  test(`${area}: who went back to the list stays there when the change is done`, async (t) => {
+    const host = hosting();
+    await seed(host, { services: [{ state: "suspended" }] });
+    const page = await openPage(t, host, area, { query });
+    const answers = held(host, `${area}.lifecycle`);
+    click(page, "Reactivate");
+    const done = await answers.arrived(1);
+    click(page, "Back");
+    done();
+    await page.settle();
+    assert.equal(title(page), undefined);
+    assert.ok(page.body.all("table").length);
+  });

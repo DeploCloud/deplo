@@ -421,6 +421,8 @@ export function render(ctx: Ctx) {
   const { ui, root, t } = ctx;
   let state = STATES.find((s) => s === ui.query.state);
   let opened = 0;
+  // Counts the times the person went to another view: an answer asked from one before draws nothing.
+  let turn = 0;
 
   const list = listing(ctx, {
     read: (search, page) => ctx.call("services.list", { search, state, page }),
@@ -449,7 +451,10 @@ export function render(ctx: Ctx) {
       t(`ui.services.col.${c}`),
     ),
     row: (s) => [
-      opener(s.product_name, () => open(s.id)),
+      opener(s.product_name, () => {
+        turn++;
+        return open(s.id);
+      }),
       s.customer_name,
       s.order_id,
       stateBadge(ctx, s),
@@ -459,11 +464,14 @@ export function render(ctx: Ctx) {
   });
   const back = () => {
     opened++;
+    turn++;
     return list();
   };
 
   async function open(id: string): Promise<void> {
+    const mine = turn;
     const got = await ctx.call("services.read", { id });
+    if (mine !== turn) return;
     if (got) draw(got.value);
     // Reading the list at once would take the reason off the page.
     else if (root.querySelector(".skeleton"))
@@ -481,7 +489,10 @@ export function render(ctx: Ctx) {
 
   function view(d: ServiceDetail): (Node | null)[] {
     const { service: s, customer } = d;
-    const again = () => open(s.id);
+    const mine = turn;
+    const again = async () => {
+      if (mine === turn) await open(s.id);
+    };
     return [
       h("div", { className: "row" }, button(t("ui.common.back"), back)),
       h(

@@ -155,6 +155,23 @@ class FakeImage extends El {}
 
 const turn = () => new Promise((done) => setImmediate(done));
 
+/** From now on each answer of `fn` waits until it is let go: the nth function lets the nth go. */
+export function held(host: HostingHost, fn: string) {
+  const go: (() => void)[] = [];
+  const real = host.call.bind(host);
+  host.call = (async (name: string, ...rest: [unknown]) => {
+    const got = await real(name, ...rest);
+    if (name === fn) await new Promise<void>((done) => go.push(done));
+    return got;
+  }) as typeof host.call;
+  return {
+    async arrived(n: number) {
+      while (go.length < n) await turn();
+      return go[n - 1];
+    },
+  };
+}
+
 /** A page of ours open over `host`, as the person sees it. Undone after the test. */
 export async function openPage(
   after: { after(undo: () => void): void },
