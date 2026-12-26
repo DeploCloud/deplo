@@ -218,6 +218,10 @@ export function composeHostReach(composeYaml: string): string[] {
   return out;
 }
 
+// `oci-layout://` is an image folder on the server's disk, whatever its scheme suggests.
+const isHostContext = (src: string) =>
+  isHostBindSource(src) || /^oci-layout:/i.test(src.trim());
+
 export function composeBuildReachesHost(composeYaml: string): boolean {
   const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(
     composeYaml,
@@ -229,12 +233,12 @@ export function composeBuildReachesHost(composeYaml: string): boolean {
     const b = (raw as Record<string, unknown>).build;
     if (b == null) continue;
     if (typeof b === "string") {
-      if (isHostBindSource(b)) return true;
+      if (isHostContext(b)) return true;
       continue;
     }
     if (typeof b !== "object" || Array.isArray(b)) continue;
     const rec = b as Record<string, unknown>;
-    if (typeof rec.context === "string" && isHostBindSource(rec.context))
+    if (typeof rec.context === "string" && isHostContext(rec.context))
       return true;
     if (typeof rec.dockerfile === "string" && isHostBindSource(rec.dockerfile))
       return true;
@@ -246,7 +250,7 @@ export function composeBuildReachesHost(composeYaml: string): boolean {
       : ac && typeof ac === "object"
         ? Object.values(ac as Record<string, unknown>).map((v) => String(v))
         : [];
-    if (acSources.some((s) => isHostBindSource(s))) return true;
+    if (acSources.some(isHostContext)) return true;
     if (rec.ssh != null && (Array.isArray(rec.ssh) ? rec.ssh.length > 0 : true))
       return true;
     if (composeTruthy(rec.privileged) || isInterpolated(rec.privileged))

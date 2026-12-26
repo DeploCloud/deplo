@@ -31,9 +31,7 @@ const isRec = (v: unknown): v is Rec =>
 
 // A remote context is fetched by BuildKit itself, so it names no path on the server.
 const isRemoteRef = (v: string) =>
-  /^(https?:\/\/|git@|ssh:\/\/|docker-image:\/\/|service:|oci-layout:\/\/)/i.test(
-    v.trim(),
-  );
+  /^(https?:\/\/|git@|ssh:\/\/|docker-image:\/\/|service:)/i.test(v.trim());
 
 function insideCheckout(path: string): boolean {
   const p = path.trim();

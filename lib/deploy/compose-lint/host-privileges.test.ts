@@ -163,6 +163,8 @@ test("composeBuildReachesHost: absolute/ssh/privileged build reaches the host; a
     `build:\n      context: /etc`,
     `build: /etc`,
     `build:\n      context: ./app\n      additional_contexts:\n        - h=/root`,
+    `build:\n      context: ./app\n      additional_contexts:\n        h: oci-layout:///srv/other`,
+    `build:\n      context: oci-layout:///srv/other`,
     `build:\n      context: ./app\n      ssh:\n        - default`,
     `build:\n      context: ./app\n      privileged: true`,
     `build:\n      context: ./app\n      cache_from:\n        - type=local,src=/var/lib/docker`,

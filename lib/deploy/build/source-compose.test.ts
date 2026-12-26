@@ -108,6 +108,7 @@ test("a build may not read or reach outside the repository", () => {
     `services:\n  a:\n    build: { context: ., ssh: [default] }\n`,
     `services:\n  a:\n    build: { context: ., network: host }\n`,
     `services:\n  a:\n    build: { context: ., additional_contexts: ["x=../../"] }\n`,
+    `services:\n  a:\n    build: { context: ., additional_contexts: ["x=oci-layout:///srv/other"] }\n`,
     `services:\n  a:\n    image: x\n    env_file: ../.env\n`,
     `secrets:\n  k:\n    file: /root/.ssh/id_rsa\nservices:\n  a:\n    image: x\n`,
   ])
