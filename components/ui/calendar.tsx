@@ -3,9 +3,18 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DayPicker, type DayPickerProps } from "react-day-picker";
+import { de } from "react-day-picker/locale/de";
+import { enUS } from "react-day-picker/locale/en-US";
+import { es } from "react-day-picker/locale/es";
+import { fr } from "react-day-picker/locale/fr";
+import { it } from "react-day-picker/locale/it";
+import { ptBR } from "react-day-picker/locale/pt-BR";
+import { useLocale } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { arrowButtonClass } from "@/components/ui/arrow-button";
+
+const LOCALES = { en: enUS, it, es, de, fr, "pt-BR": ptBR };
 
 export function Calendar({
   className,
@@ -13,8 +22,10 @@ export function Calendar({
   showOutsideDays = true,
   ...props
 }: DayPickerProps) {
+  const locale = useLocale();
   return (
     <DayPicker
+      locale={LOCALES[locale]}
       showOutsideDays={showOutsideDays}
       className={cn("relative p-3", className)}
       classNames={{
