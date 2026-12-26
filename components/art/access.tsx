@@ -20,7 +20,6 @@ import {
   crate,
   db,
   disc,
-  front,
   icon,
   padlock,
   pairs,
@@ -36,139 +35,136 @@ import {
   X,
 } from "./kit";
 
-const lock = (s: number, f: number, size = 0.8) =>
-  front(padlock(X(s, 0, f), size));
-
 export const AppBackupsLockedArt = art("appBackupsLocked", [
   app(X(0)),
-  crate(X(2.4), { icon: Archive }),
-  lock(1.5, 1),
+  crate(X(2.3), { icon: Archive }),
+  padlock(X(1.25, -0.2)),
 ]);
 
 export const AppPreviewsLockedArt = art("appPreviewsLocked", [
   app(X(0)),
-  app(X(2.4), { ghost: true, body: rows(2, true) }),
-  lock(1.5, 1),
+  app(X(2.5), { ghost: true, body: rows(2, true) }),
+  padlock(X(1.25, -0.2)),
 ]);
 
 export const AppCronLockedArt = art("appCronLocked", [
   app(X(0)),
-  disc(X(2.5), 0.5, Clock),
-  lock(1.6, 1),
+  disc(X(2.2), 34, Clock),
+  padlock(X(1.2, -0.2)),
 ]);
 
 export const DeploymentLogsLockedArt = art("deploymentLogsLocked", [
   sign(X(0), Rocket),
-  panel(X(1.3), win(rows(3)), { w: 1.5, h: 1.1 }),
-  lock(2.4, 0.7),
+  panel(X(1.55), win(rows(3)), { w: 1.8, h: 1.35 }),
+  padlock(X(4, -0.2)),
 ]);
 
 export const ResourcesLockedArt = art("resourcesLocked", [
-  panel(X(0), bare(bars([0.4, 0.7, 0.5])), { w: 1.4, h: 1 }),
-  lock(1.2, 0.7),
+  panel(X(0), bare(bars([0.4, 0.8, 0.55, 0.7])), { w: 1.9, h: 1.3 }),
+  padlock(X(2.5, -0.2)),
 ]);
 
 export const AppEnvLockedArt = art("appEnvLocked", [
-  panel(X(0), bare(pairs(3, true)), { w: 1.5, h: 1.1 }),
-  lock(1.1, 0.75),
+  panel(X(0), bare(pairs(3, true)), { w: 2, h: 1.3 }),
+  padlock(X(2.6, -0.2)),
 ]);
 
 export const AppLogsLockedArt = art("appLogsLocked", [
-  panel(X(0), win(term(2)), { w: 1.6, h: 1.15 }),
-  lock(1.3, 0.8),
+  panel(X(0), win(term(2)), { w: 2.1, h: 1.4 }),
+  padlock(X(2.7, -0.2)),
 ]);
 
 export const AppMonitoringLockedArt = art("appMonitoringLocked", [
-  panel(X(0), win(chart([0.2, 0.6, 0.35, 0.8, 0.5])), { w: 1.7, h: 1.15 }),
-  lock(1.4, 0.8),
+  panel(X(0), win(chart([0.2, 0.6, 0.35, 0.8, 0.5])), { w: 2.1, h: 1.4 }),
+  padlock(X(2.7, -0.2)),
 ]);
 
 export const TeamMonitoringLockedArt = art("teamMonitoringLocked", [
   server(X(0)),
-  panel(X(1.6), bare(chart([0.3, 0.7, 0.4, 0.9])), { w: 1.2, h: 0.9 }),
-  lock(1.2, 1),
+  panel(X(1.25), bare(chart([0.3, 0.7, 0.4, 0.9])), { w: 1.6, h: 1.1 }),
+  padlock(X(1.05, -0.2)),
 ]);
 
 export const GeneralSettingsLockedArt = art("generalSettingsLocked", [
-  sign(X(0), Settings, { s: 1.1 }),
-  lock(0.8, 0.7),
+  sign(X(0), Settings, { s: 1.4 }),
+  padlock(X(1.75, -0.2)),
 ]);
 
 export const MemberNothingToDoArt = art("memberNothingToDo", [
   person(X(0)),
-  sheet(X(0.9), rows(2, true), { ghost: true, w: 1, d: 0.7 }),
-  lock(0.5, 0.6, 0.6),
+  sheet(X(1.7), rows(3, true), { ghost: true }),
+  padlock(X(0.75, -0.2), 0.8),
 ]);
 
 export const DbBackupsLockedArt = art("dbBackupsLocked", [
   db(X(0)),
-  crate(X(1.8)),
-  lock(1, 0.8),
+  crate(X(2)),
+  padlock(X(0.95, -0.2)),
 ]);
 
 export const DbConsoleLockedArt = art("dbConsoleLocked", [
   db(X(0)),
-  panel(X(1.2), bare(term(1)), { w: 1.3, h: 0.95 }),
-  lock(0.8, 0.9),
+  panel(X(1.05), bare(term(1)), { w: 1.6, h: 1.1 }),
+  padlock(X(0.88, -0.2)),
 ]);
 
 export const DbLogsLockedArt = art("dbLogsLocked", [
   db(X(0)),
-  panel(X(1.2), win(term(2)), { w: 1.3, h: 0.95 }),
-  lock(0.8, 0.9),
+  panel(X(1.05), win(rows(3)), { w: 1.7, h: 1.3 }),
+  padlock(X(0.88, -0.2)),
 ]);
 
 export const DbCronLockedArt = art("dbCronLocked", [
   db(X(0)),
-  disc(X(2), 0.45, Clock),
-  lock(1, 0.8),
+  disc(X(1.85), 34, Clock),
+  padlock(X(0.92, -0.2)),
 ]);
 
 export const StorageLockedArt = art("storageLocked", [
   db(X(0)),
-  db(X(1.7), { h: 0.8, bands: 1 }),
-  lock(0.9, 0.8),
+  db(X(1.75), { h: 62, bands: 1 }),
+  padlock(X(0.88, -0.2)),
 ]);
 
 export const VariablesLockedArt = art("variablesLocked", [
-  panel(X(0), bare(code(2)), { w: 1.4, h: 1.05 }),
-  lock(1, 0.75),
+  panel(X(0), bare(code(3)), { w: 1.8, h: 1.35 }),
+  padlock(X(2.3, -0.2)),
 ]);
 
 export const TokensLockedArt = art("tokensLocked", [
-  sheet(X(0), icon(Key, 0.8), { w: 1.2, d: 0.9 }),
-  lock(0.9, 0.7),
+  sheet(X(0), icon(Key, 0.8), { w: 1.3, h: 1.3 }),
+  padlock(X(0.85, -0.2)),
 ]);
 
 export const NotificationsLockedArt = art("notificationsLocked", [
-  phone(X(0), icon(Bell)),
-  lock(0.6, 0.6),
+  phone(X(0), icon(Bell, 0.8)),
+  padlock(X(1.2, -0.2)),
 ]);
 
 export const AgentsLockedArt = art("agentsLocked", [
   sign(X(0), Bot),
-  server(X(2), { units: 2 }),
-  lock(1.7, 0.9),
+  server(X(2.5), { units: 2 }),
+  padlock(X(1.5, -0.2)),
 ]);
 
 export const GitLockedArt = art("gitLocked", [
   crate(X(0), { icon: GitBranch }),
-  lock(0.8, 0.8),
+  padlock(X(0.85, -0.2)),
 ]);
 
 export const MembersLockedArt = art("membersLocked", [
   person(X(0)),
-  person(X(1)),
-  lock(1.2, 0.6),
+  person(X(1.45)),
+  padlock(X(2.15, -0.2), 0.9),
 ]);
 
 export const RolesLockedArt = art("rolesLocked", [
   sign(X(0), ShieldCheck),
-  sheet(X(1.3), rows(3), { w: 1.1, d: 0.8 }),
-  lock(1.2, 0.8),
+  sheet(X(2.25), rows(3)),
+  padlock(X(1.45, -0.2)),
 ]);
 
 export const CantCreateAppsArt = art("cantCreateApps", [
   app(X(0), { ghost: true }),
-  lock(0.9, 1),
+  padlock(X(1.05, -0.2)),
 ]);
