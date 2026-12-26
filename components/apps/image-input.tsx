@@ -117,12 +117,20 @@ export function ImageInput({
           );
           const json = await res.json();
           const tags: TagSuggestion[] = json.tags ?? [];
+          const shown = tags.slice(0, 50);
           setSuggestions(
-            tags.slice(0, 50).map((t) => ({
+            shown.map((t) => ({
               kind: "tag",
               value: `${namePart}:${t.name}`,
               data: t,
             })),
+          );
+          // The tag as typed, when it exists: Enter must not swap it for its neighbour.
+          setHighlight(
+            Math.max(
+              0,
+              shown.findIndex((t) => t.name === tagPart),
+            ),
           );
         } else {
           const res = await fetch(
@@ -134,8 +142,8 @@ export function ImageInput({
           setSuggestions(
             names.map((n) => ({ kind: "name", value: n.name, data: n })),
           );
+          setHighlight(0);
         }
-        setHighlight(0);
       } catch {
       } finally {
         // An aborted search leaves the spinner to the one that replaced it.
@@ -207,6 +215,8 @@ export function ImageInput({
       e.preventDefault();
       setHighlight((h) => (h - 1 + suggestions.length) % suggestions.length);
     } else if (e.key === "Enter") {
+      // The list still answers an older text.
+      if (loading || value !== debouncedValue) return;
       e.preventDefault();
       choose(suggestions[highlight]);
     } else if (e.key === "Escape") {
