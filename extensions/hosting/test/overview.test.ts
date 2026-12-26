@@ -10,6 +10,7 @@ import {
   type HostingHost,
   hosting,
 } from "./host";
+import { openPage } from "./page";
 
 const read = async (host: HostingHost) => {
   const r = await host.call<Result<Overview>>("overview.read");
@@ -323,4 +324,16 @@ test("a full storage is said, and the overview still opens", async () => {
     (await host.inside(() => one("services", { id: "svc_1" })))!.state,
     "active",
   );
+});
+
+test("a problem opens the services it counts, not all of them", async (t) => {
+  const host = hosting();
+  await host.inside(() => service(1, "failed"));
+  const page = await openPage(t, host, "overview", {
+    who: {
+      permissions: ["ext.hosting.view_overview", "ext.hosting.view_services"],
+    },
+  });
+  await page.press("Open Services");
+  assert.deepEqual(page.went, ["/extensions/hosting/services?state=failed"]);
 });

@@ -335,12 +335,46 @@ details.card {
   display: block;
 }
 
-.selling > summary {
+details.card > summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  list-style: none;
+}
+
+details.card > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.card > summary::before {
+  width: 6px;
+  height: 6px;
+  margin-inline: 2px 6px;
+  content: "";
+  border: solid var(--muted-foreground);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+
+details.card[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.selling > summary > .muted {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 640px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats > .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
 ol {

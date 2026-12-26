@@ -7,7 +7,7 @@ import {
   skeleton,
   type Tone,
 } from "../shared/kit";
-import type { ProductRow } from "../shared/types";
+import type { ProductRow, State } from "../shared/types";
 import type { Overview, Problem, Step, StepName } from "../staff/overview";
 import { MAIL_SETTINGS } from "./email";
 
@@ -30,6 +30,11 @@ const WHERE: Record<StepName, string> = {
   backup: "/settings/servers",
   product: "/products",
   billing: "/integrations",
+};
+/** The services a problem counts. */
+const STATE_OF: Partial<Record<Problem["kind"], State>> = {
+  creations_failed: "failed",
+  services_gone: "deleted",
 };
 const TONES: Record<Problem["kind"], Tone> = {
   storage_full: "bad",
@@ -88,10 +93,14 @@ export async function render(ctx: Ctx) {
   const { counts, problems, steps, sold, can }: Overview = got.value;
   const mayOpen = (page: string) => can.includes(NEEDS[page]);
   const title = (page: string) => t(`ui.${page.slice(1)}.title`);
-  const go = (page: string | null) =>
+  const go = (page: string | null, state?: State) =>
     page !== null &&
     mayOpen(page) &&
-    button(t("ui.overview.go", { page: title(page) }), () => ui.navigate(page));
+    button(t("ui.overview.go", { page: title(page) }), () =>
+      state
+        ? ui.open(`/extensions/hosting${page}?state=${state}`)
+        : ui.navigate(page),
+    );
 
   const needsYou = h(
     "section",
@@ -110,7 +119,7 @@ export async function render(ctx: Ctx) {
               names: names?.join(", ") ?? "",
             }),
           ),
-          go(page),
+          go(page, STATE_OF[kind]),
         ),
         TONES[kind],
       ),
@@ -118,14 +127,19 @@ export async function render(ctx: Ctx) {
     !problems.length && h("p", { className: "muted" }, t("ui.overview.fine")),
   );
   const numbers = h(
-    "dl",
-    { className: "stats" },
-    ...(["active", "provisioning", "suspended"] as const).map((state) =>
-      h(
-        "div",
-        { className: "card" },
-        h("dt", { className: "muted" }, t(`ui.common.state.${state}`)),
-        h("dd", null, counts[state].toLocaleString(ui.lang)),
+    "section",
+    { className: "stack" },
+    h("h2", null, t("ui.services.title")),
+    h(
+      "dl",
+      { className: "stats" },
+      ...(["active", "provisioning", "suspended"] as const).map((state) =>
+        h(
+          "div",
+          { className: "card" },
+          h("dt", { className: "muted" }, t(`ui.common.state.${state}`)),
+          h("dd", null, counts[state].toLocaleString(ui.lang)),
+        ),
       ),
     ),
   );

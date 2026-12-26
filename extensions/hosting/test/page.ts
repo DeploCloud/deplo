@@ -163,7 +163,12 @@ export async function openPage(
   {
     query = {},
     lang = "en",
-  }: { query?: Record<string, string>; lang?: string } = {},
+    who,
+  }: {
+    query?: Record<string, string>;
+    lang?: string;
+    who?: { permissions?: string[] };
+  } = {},
 ) {
   const body = new El("body");
   const document = {
@@ -210,7 +215,7 @@ export async function openPage(
     call: async (fn: string, input: unknown) => {
       running++;
       try {
-        return await host.call(fn, input);
+        return await host.call(fn, input, who);
       } finally {
         running--;
       }
