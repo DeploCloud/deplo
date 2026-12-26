@@ -76,6 +76,19 @@ export function retarget(
   return queue.map((q, j) => (j === i ? { ...q, target } : q));
 }
 
+// What was read for each team is kept by its place in the queue.
+export function withoutTeam<T>(
+  byTeam: Record<number, T>,
+  i: number,
+): Record<number, T> {
+  return Object.fromEntries(
+    Object.entries(byTeam)
+      .map(([j, v]) => [Number(j), v] as const)
+      .filter(([j]) => j !== i)
+      .map(([j, v]) => [j > i ? j - 1 : j, v]),
+  );
+}
+
 export function uncoveredTeams(
   all: string[] | null,
   queue: QueuedTeam[],

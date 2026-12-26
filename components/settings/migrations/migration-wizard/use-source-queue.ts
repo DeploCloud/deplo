@@ -14,6 +14,7 @@ import {
   retarget,
   teamLabel,
   uncoveredTeams,
+  withoutTeam,
   type QueuedTeam,
   type SourceTeam,
   type TeamTarget,
@@ -322,6 +323,11 @@ export function useSourceQueue({
     );
   }
 
+  function removeTeam(i: number) {
+    updateQueue(queueRef.current.filter((_, j) => j !== i));
+    setTeamPlans((prev) => withoutTeam(prev, i));
+  }
+
   function updateQueue(next: QueuedTeam[]) {
     queueRef.current = next;
     setQueue(next);
@@ -484,6 +490,7 @@ export function useSourceQueue({
     queue,
     queueRef,
     updateQueue,
+    removeTeam,
     at,
     atRef,
     setAt,

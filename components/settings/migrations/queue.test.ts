@@ -9,6 +9,7 @@ import {
   retarget,
   teamsAfter,
   uncoveredTeams,
+  withoutTeam,
   type QueuedTeam,
   type SourceTeam,
 } from "./queue";
@@ -123,4 +124,10 @@ test("the teams still behind this one are counted", () => {
   assert.equal(teamsAfter(q, 2), 0);
   assert.equal(teamsAfter(q, 9), 0);
   assert.equal(teamsAfter([], 0), 0);
+});
+
+test("a team taken off the list takes its own plan with it, not a neighbour's", () => {
+  const plans = { 0: "acme", 1: "beta", 2: "gamma" };
+  assert.deepEqual(withoutTeam(plans, 0), { 0: "beta", 1: "gamma" });
+  assert.deepEqual(withoutTeam(plans, 2), { 0: "acme", 1: "beta" });
 });

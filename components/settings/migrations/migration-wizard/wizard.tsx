@@ -153,8 +153,7 @@ export function MigrationWizard({
     setApiKey,
     scanning,
     queue,
-    queueRef,
-    updateQueue,
+    removeTeam,
     at,
     adding,
     plan,
@@ -523,9 +522,7 @@ export function MigrationWizard({
                     onAdd={() => void identifyAndAdd()}
                     onRetarget={(i, target) => retargetAt(i, target)}
                     onSetImage={(i, image) => setTeamImage(i, image)}
-                    onRemove={(i) =>
-                      updateQueue(queueRef.current.filter((_, j) => j !== i))
-                    }
+                    onRemove={removeTeam}
                     onSubmit={submitConnect}
                     onBack={
                       reach("choose")
