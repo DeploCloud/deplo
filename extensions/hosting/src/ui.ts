@@ -51,10 +51,12 @@ function mount(ui: UI) {
     const text = t(`ui.error.${code}`);
     const box = name && document.querySelector(`[data-field="${name}"]`);
     if (box) {
-      box.append(h("p", { className: "field-error", role: "alert" }, text));
-      box
-        .querySelector("input,select,textarea")
-        ?.setAttribute("aria-invalid", "true");
+      const id = "field-error";
+      box.append(h("p", { id, className: id, role: "alert" }, text));
+      const control = box.querySelector("input,select,textarea");
+      control?.setAttribute("aria-invalid", "true");
+      const hint = control?.getAttribute("aria-describedby");
+      control?.setAttribute("aria-describedby", hint ? `${id} ${hint}` : id);
       return;
     }
     failed.textContent = text;
@@ -67,8 +69,12 @@ function mount(ui: UI) {
   function hush() {
     failed.hidden = true;
     for (const e of document.querySelectorAll(".field-error")) e.remove();
-    for (const e of document.querySelectorAll("[aria-invalid]"))
+    for (const e of document.querySelectorAll("[aria-invalid]")) {
       e.removeAttribute("aria-invalid");
+      const hint = e.getAttribute("aria-describedby")?.split(" ")[1];
+      if (hint) e.setAttribute("aria-describedby", hint);
+      else e.removeAttribute("aria-describedby");
+    }
   }
 
   const call = async (fn: string, input: unknown) => {
