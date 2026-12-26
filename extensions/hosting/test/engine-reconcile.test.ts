@@ -101,6 +101,37 @@ test("a Managed: suspended by staff with a link, reactivated, then gone without 
   );
 });
 
+test("a Managed whose first App Deplo put on another server is shown there", async () => {
+  const lab = await anActive({ ...MANAGED, ip_kind: "shared" });
+  const { team_id, server_id } = await lab.service();
+  assert.equal(server_id, "srv_1");
+  assert.deepEqual(
+    (await lab.ips()).map((i) => i.address),
+    ["203.0.113.10"],
+  );
+  await lab.run(() =>
+    call("apps.provision_template", {
+      teamId: team_id!,
+      templateSlug: "n8n",
+      serverId: "srv_2",
+    }),
+  );
+  await minute(lab, 3);
+  const s = await lab.service();
+  assert.deepEqual([s.server_id, s.state], ["srv_2", "active"]);
+  assert.deepEqual(
+    (await lab.ips()).map((i) => [i.address, i.server_id, i.main]),
+    [["198.51.100.10", "srv_2", true]],
+  );
+  assert.deepEqual(
+    (await lab.told()).map((c) => [
+      c.type,
+      JSON.parse(c.body).service.ips.map((i: { address: string }) => i.address),
+    ]),
+    [["service.address_changed", ["198.51.100.10"]]],
+  );
+});
+
 test("one App of two deleted: the other keeps team, account and its own part of the quota", async () => {
   const lab = await anActive({}, { memory_mb: 1024 });
   const { app_id, team_id } = await lab.service();

@@ -155,6 +155,23 @@ async function finishChanges(budget: Budget): Promise<number> {
   return half.length;
 }
 
+/** Deplo itself picks the server of a Managed's first App; with an address of its own, that is where it goes. */
+async function wentElsewhere(
+  s: ServiceRow,
+  { apps = [] }: InstanceTeam,
+  servers: string[],
+): Promise<boolean> {
+  return (
+    s.mode === "managed" &&
+    s.ip_kind === "shared" &&
+    !s.job &&
+    apps.length > 0 &&
+    servers.includes(apps[0].serverId) &&
+    !apps.some((a) => a.serverId === s.server_id) &&
+    !(await one("service_ips", { service_id: s.id, kind: "dedicated" }))
+  );
+}
+
 /** Staff may act in Deplo's own pages, and Deplo tells nobody of a deletion: the rows learn it here. */
 export async function runReconcile(budget: Budget): Promise<void> {
   await dropOldLogs();
@@ -212,6 +229,15 @@ export async function runReconcile(budget: Budget): Promise<void> {
       ) {
         left -= HEAVY - LOOK;
         await follow(s, team!, ids);
+        continue;
+      }
+      if (ids && (await wentElsewhere(s, team!, ids))) {
+        left -= HEAVY - LOOK;
+        await follow(
+          s,
+          team!,
+          ids.filter((id) => id !== s.server_id),
+        );
         continue;
       }
       if (real.state !== s.state) {
