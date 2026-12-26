@@ -13,7 +13,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Bone } from "@/components/ui/skeleton";
-import { CloudflareIcon } from "@/components/shared/brand-icons";
+import { CloudflareIcon } from "@/components/shared/service-icons";
 import { Collapse } from "@/components/shared/collapse";
 import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";

@@ -8,7 +8,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { countBy } from "@/components/shared/facet-filtering";
 import { useUrlFacets } from "@/components/shared/filter-facet";
 import { ListToolbar } from "@/components/shared/list-toolbar";
-import { GitHubIcon, NpmIcon } from "@/components/shared/brand-icons";
+import { GitHubIcon } from "@/components/shared/brand-icons";
+import { NpmIcon } from "@/components/shared/service-icons";
 import { Badge } from "@/components/ui/badge";
 import { Bone } from "@/components/ui/skeleton";
 import {

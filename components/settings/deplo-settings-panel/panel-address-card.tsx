@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { CopyButton } from "@/components/shared/copy-button";
 import { CloudflareNote } from "@/components/domains/cloudflare-note";
-import { CloudflareIcon } from "@/components/shared/brand-icons";
+import { CloudflareIcon } from "@/components/shared/service-icons";
 import { PanelAddressDialog } from "@/components/settings/panel-address-dialog";
 import {
   useConfirmGate,

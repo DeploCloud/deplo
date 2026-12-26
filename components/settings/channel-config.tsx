@@ -5,7 +5,7 @@ import { Bell, Server } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { CHANNEL_BRAND } from "@/components/settings/channel-brand";
-import { ResendIcon } from "@/components/shared/brand-icons";
+import { ResendIcon } from "@/components/shared/service-icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {

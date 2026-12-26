@@ -1,12 +1,12 @@
 import * as React from "react";
 import { Bell, Mail, Webhook } from "lucide-react";
 
+import { DiscordIcon } from "@/components/shared/brand-icons";
 import {
-  DiscordIcon,
   MicrosoftTeamsIcon,
   SlackIcon,
   TelegramIcon,
-} from "@/components/shared/brand-icons";
+} from "@/components/shared/service-icons";
 import { cn } from "@/lib/utils";
 import type { NotificationChannel } from "@/lib/types/notification";
 
