@@ -41,6 +41,11 @@ export function FolderColorPicker({
   const colourName = (name: string) =>
     t(`colours.${name.toLowerCase() as ColourKey}`);
   const invalid = hex.trim() !== "" && !isHexColor(hex);
+  const hexInput = React.useRef<HTMLInputElement>(null);
+  // The form would save the last valid colour, not the one typed.
+  React.useEffect(() => {
+    hexInput.current?.setCustomValidity(invalid ? t("invalid") : "");
+  }, [invalid, t]);
 
   function pick(next: string | null) {
     setHex(next ?? "");
@@ -116,6 +121,7 @@ export function FolderColorPicker({
             className="size-9 shrink-0 cursor-pointer rounded-md border border-border bg-transparent p-0.5"
           />
           <Input
+            ref={hexInput}
             id={`${idPrefix}-hex`}
             value={hex}
             onChange={(e) => commitHex(e.target.value)}
