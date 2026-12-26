@@ -15,6 +15,7 @@ import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.share
 
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 import type { StagedPackage } from "@/lib/data/extension-packages";
+import { __resetServerConnectionForTests } from "@/lib/server-connection";
 import { ExtensionsTab } from "./extensions-tab";
 
 const realFetch = globalThis.fetch;
@@ -22,7 +23,8 @@ const sent: string[] = [];
 let refreshes = 0;
 let refuse = false;
 
-beforeEach(() => {
+beforeEach(async () => {
+  await __resetServerConnectionForTests();
   sent.length = 0;
   refreshes = 0;
   refuse = false;
