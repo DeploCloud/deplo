@@ -86,6 +86,12 @@ export async function fleetAgentRelease(): Promise<AgentRelease | null> {
   return state.built.release ?? resolveAgentRelease();
 }
 
+/** The version every server should end on; null while a build of developer mode does not know it yet. */
+export function fleetAgentTarget(): string | null {
+  if (!state.devBuild) return AGENT_VERSION;
+  return state.built && (state.built.release?.version ?? AGENT_VERSION);
+}
+
 /** The version the fleet should run, as `fleetAgentRelease` decides it; the pin until a build is ready. */
 export async function fleetAgentVersion(): Promise<string> {
   return (await fleetAgentRelease())?.version ?? AGENT_VERSION;

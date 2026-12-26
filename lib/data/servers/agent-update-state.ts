@@ -5,7 +5,6 @@ import { and, eq, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { serverAgentUpdates } from "../../db/schema/control-plane/servers";
 import { SELF_UPDATE_TIMEOUT_MS } from "../../infra/agent-client/deadlines";
-import { AGENT_VERSION } from "../../version";
 
 export type AgentUpdateRow = typeof serverAgentUpdates.$inferSelect;
 export type AgentUpdateFailure = "busy" | "unreachable" | "error" | "no_return";
@@ -53,6 +52,7 @@ export function toAgentUpdateDTO(row: AgentUpdateRow): AgentUpdateDTO {
 export async function claimAgentUpdate(
   serverId: string,
   manual: boolean,
+  target: string,
   now: Date = new Date(),
 ): Promise<AgentUpdateRow | null> {
   const at = now.toISOString();
@@ -68,12 +68,12 @@ export async function claimAgentUpdate(
     .values({
       serverId,
       status: "running",
-      targetVersion: AGENT_VERSION,
+      targetVersion: target,
       updatedAt: at,
     })
     .onConflictDoUpdate({
       target: t.serverId,
-      set: { status: "running", updatedAt: at },
+      set: { status: "running", targetVersion: target, updatedAt: at },
       setWhere: manual ? free : due,
     })
     .returning();
@@ -130,11 +130,11 @@ export async function getAgentUpdate(
   return rows[0] ?? null;
 }
 
-/** A new pin opens a fresh window for every server. */
-export async function dropStaleAgentUpdates(): Promise<void> {
+/** A new version to install opens a fresh window for every server. */
+export async function dropStaleAgentUpdates(target: string): Promise<void> {
   await getDb()
     .delete(serverAgentUpdates)
-    .where(ne(serverAgentUpdates.targetVersion, AGENT_VERSION));
+    .where(ne(serverAgentUpdates.targetVersion, target));
 }
 
 /**

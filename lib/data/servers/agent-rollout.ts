@@ -18,6 +18,7 @@ import { localized } from "../../notify/text";
 import {
   AGENT_MIN_VERSION,
   AGENT_VERSION,
+  DEPLO_DEV_BUILD,
   DEPLO_VERSION,
   agentBehind,
   agentReach,
@@ -412,6 +413,7 @@ async function rolloutPass(): Promise<void> {
   // GitHub down, or the agent still building: nothing is claimed, so no server's 24 hours run on it.
   const release = await fleetAgentRelease();
   if (!release) return;
+  await dropStaleAgentUpdates(release.version);
   const behind = behindServers(await listAllServers(), release.version).filter(
     updatable,
   );
@@ -432,13 +434,13 @@ async function rolloutPass(): Promise<void> {
     return;
   const suspect = pausedBy(behind, updates);
   if (suspect) {
-    const row = await claimAgentUpdate(suspect.id, false);
+    const row = await claimAgentUpdate(suspect.id, false, release.version);
     if (!row) return;
     await attemptAgentUpdate(suspect, row, actor ?? "Deplo");
     if (await getAgentUpdate(suspect.id)) return;
   }
   for (const server of rolloutOrder(behind, await appsPerServer())) {
-    const row = await claimAgentUpdate(server.id, false);
+    const row = await claimAgentUpdate(server.id, false, release.version);
     if (!row) continue;
     await attemptAgentUpdate(server, row, actor ?? "Deplo");
     // A release that breaks one agent must not break four.
@@ -449,7 +451,8 @@ async function rolloutPass(): Promise<void> {
 
 /** At boot: a new pin opens a fresh window, and a version that moved signs the rollout. */
 export async function claimBootRollout(): Promise<void> {
-  await dropStaleAgentUpdates();
+  // A build of developer mode has no version to compare until its server agent is built.
+  if (!DEPLO_DEV_BUILD) await dropStaleAgentUpdates(AGENT_VERSION);
   const rows = await getDb()
     .select({
       bootedVersion: instanceSettings.bootedVersion,

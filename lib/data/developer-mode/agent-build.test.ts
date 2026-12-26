@@ -18,7 +18,15 @@ import {
   TRUNCATE_IDENTITY,
   TEAM_A,
 } from "../identity-test-helpers";
+import { seedServerRow } from "../infra-test-helpers";
 import { setCanaryReleases } from "../release-channel";
+import { markServerSeen } from "../servers/agent-handshake";
+import {
+  claimAgentUpdate,
+  dropStaleAgentUpdates,
+  getAgentUpdate,
+  recordAgentUpdateFailure,
+} from "../servers/agent-update-state";
 import {
   __resetDevAgentForTest,
   devAgentFile,
@@ -143,6 +151,37 @@ describe("developer mode builds the server agent", () => {
         path.join(out, "deplo-agent-linux-arm64"),
       );
       assert.equal(devAgentFile("../../etc/passwd"), null);
+    } finally {
+      capture.restore();
+    }
+  });
+
+  test("an agent that went back from a broken build keeps the others waiting, until a newer build", async () => {
+    const out = path.join(
+      process.env.DEPLO_DATA_DIR!,
+      "agent-dev",
+      devAgentVersion(A),
+    );
+    await mkdir(out, { recursive: true });
+    await writeFile(
+      path.join(out, "checksums.json"),
+      JSON.stringify({ amd64: SUM, arm64: SUM }),
+    );
+    await seedServerRow(db, {
+      id: "srv_dev",
+      agent: { certFingerprint: "fp", certPem: "pem", version: AGENT_VERSION },
+    });
+    const capture = captureFetch(github("main"));
+    try {
+      const { version } = await settled();
+      const row = (await claimAgentUpdate("srv_dev", false, version))!;
+      await recordAgentUpdateFailure(row, "no_return", "it went back");
+      await markServerSeen("srv_dev", AGENT_VERSION);
+      assert.equal((await getAgentUpdate("srv_dev"))?.failure, "no_return");
+      await dropStaleAgentUpdates(version);
+      assert.ok(await getAgentUpdate("srv_dev"));
+      await dropStaleAgentUpdates(devAgentVersion("b".repeat(40)));
+      assert.equal(await getAgentUpdate("srv_dev"), null);
     } finally {
       capture.restore();
     }

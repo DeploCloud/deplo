@@ -91,7 +91,7 @@ export async function retryServerAgentUpdate(
     });
   const existing = await getAgentUpdate(id);
   if (!existing?.attempts) throw userError("servers.agent.updatingOnItsOwn");
-  const row = await claimAgentUpdate(id, true);
+  const row = await claimAgentUpdate(id, true, release.version);
   if (!row) throw userError("servers.agent.updateRunning");
   void attemptAgentUpdate(server, row, user.name);
   return toAgentUpdateDTO(row);
