@@ -2,12 +2,14 @@ import "server-only";
 
 import { blocker, type Note } from "../../migration/note";
 import { errorMessage } from "../../utils";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import {
   migrationRunDbHosts as dbHostsTable,
   migrationRunItems as itemsTable,
+  migrationRuns as runsTable,
   migrationRunTargets as targetsTable,
 } from "../../db/schema/control-plane/migration";
 import { getCurrentUser } from "../../auth/current-user";
@@ -150,13 +152,26 @@ async function runImportMigrationProject(
     return soleServer ?? undefined;
   };
 
-  const dbHosts = new Map<string, string>();
-  if (report.id)
-    for (const h of await getDb()
-      .select({ from: dbHostsTable.sourceHost, to: dbHostsTable.targetHost })
-      .from(dbHostsTable)
-      .where(eq(dbHostsTable.runId, report.id)))
-      dbHosts.set(h.from, h.to);
+  // Every run from this panel counts: an app brought over later still names a database an earlier one moved.
+  const dbHosts = new Map(
+    (
+      await getDb()
+        .select({ from: dbHostsTable.sourceHost, to: dbHostsTable.targetHost })
+        .from(dbHostsTable)
+        .innerJoin(runsTable, eq(runsTable.id, dbHostsTable.runId))
+        .innerJoin(
+          databasesTable,
+          and(
+            eq(databasesTable.host, dbHostsTable.targetHost),
+            eq(databasesTable.teamId, runsTable.teamId),
+          ),
+        )
+        .where(
+          and(eq(runsTable.teamId, teamId), eq(runsTable.sourceUrl, c.baseUrl)),
+        )
+        .orderBy(asc(runsTable.seq))
+    ).map((h) => [h.from, h.to]),
+  );
 
   const place = source.landing
     ? await landOutsideProjects(source.landing, report)

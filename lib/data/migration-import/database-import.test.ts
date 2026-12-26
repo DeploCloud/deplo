@@ -299,3 +299,31 @@ test("a source stopped for its port starts again when the database cannot be mad
   assert.ok(source.calls.includes("postgres.stop"));
   assert.ok(source.calls.includes("postgres.start"), source.calls.join(" "));
 });
+
+test("an app brought over in a later run names the database an earlier one moved", async () => {
+  await provisionServer1(db);
+  const importOnly = async (serviceId: string) => {
+    const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+    await asOwner(() =>
+      importMigrationProject({
+        ...CONNECT,
+        runId,
+        projectId: "dok-prj-blink",
+        serviceIds: [serviceId],
+      }),
+    );
+    await settleProvisioning(db);
+  };
+  await importOnly("dok-pg-1");
+  await importOnly("dok-app-web");
+
+  const host = (await dbRowOf(db, "blink-db"))!.host;
+  const [url] = await db
+    .select()
+    .from(envVarsTable)
+    .where(eq(envVarsTable.key, "DATABASE_URL"));
+  assert.equal(
+    decryptSecret(url.valueEnc),
+    `postgres://blink:pw@${host}:5432/blink`,
+  );
+});
