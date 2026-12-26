@@ -19,9 +19,26 @@ export function liveStream<T>(
     await Promise.all(open.map((s) => s.return?.()));
   };
   const track: Track = (source) => {
-    if (closed) void source.return?.();
-    else sources.add(source);
-    return source;
+    if (closed) {
+      void source.return?.();
+      return source;
+    }
+    sources.add(source);
+    // A pubsub source listens from its first pull: pulled now, it keeps what is published while the body reads.
+    let first: ReturnType<typeof source.next> | null = source.next();
+    first.catch(() => {});
+    return {
+      next: () => {
+        const head = first ?? source.next();
+        first = null;
+        return head;
+      },
+      return: (value) =>
+        source.return?.(value) ?? Promise.resolve({ done: true, value }),
+      [Symbol.asyncIterator]() {
+        return this;
+      },
+    };
   };
   const inner = body(track);
   const self = {

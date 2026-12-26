@@ -503,3 +503,37 @@ test("shellPulse carries the deploy count and only the active team's changes", a
   assert.equal((await acted).value.changedBy, USER_1);
   await gen.return(undefined as never);
 });
+
+test("a change between a stream's first answer and its next pull is not lost", async () => {
+  for (const [id, slug] of [
+    ["prj_1", "alpha"],
+    ["prj_2", "beta"],
+  ])
+    await seedApp(db, { id, slug, teamId: TEAM_A, status: "building" });
+  const settle = async (id: string) => {
+    await db
+      .update(appsTable)
+      .set({ status: "active" })
+      .where(eq(appsTable.id, id));
+    publishAppChanged(id);
+  };
+  const within = (p: Promise<IteratorResult<{ status: string }>>) =>
+    Promise.race([
+      p.then((r) => r.value.status),
+      new Promise((r) => setTimeout(() => r("nothing"), 1000)),
+    ]);
+
+  const one = appStatusStream("alpha", TEAM_A, USER_1);
+  assert.equal((await one.next()).value.status, "building");
+  await settle("prj_1");
+  assert.equal(await within(one.next()), "active");
+  await one.return();
+
+  // The list reads its Apps one by one: the first may finish while the last is read.
+  const list = appsStatusStream(["beta", "alpha"], TEAM_A, USER_1);
+  assert.equal((await list.next()).value.status, "building");
+  await settle("prj_2");
+  assert.equal((await list.next()).value.slug, "alpha");
+  assert.equal(await within(list.next()), "active");
+  await list.return();
+});

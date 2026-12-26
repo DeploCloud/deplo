@@ -31,11 +31,12 @@ export function activeMigrationStream(
       if (!teamId || !userId) throw userError("api.notSignedIn");
       const isMember = async () =>
         Boolean(await membershipFor(userId, teamId).catch(() => null));
+      const pings = track(
+        pubSub.subscribe("migrationActivity", MIGRATION_ACTIVITY_TOPIC),
+      );
       let last = await headerMigrationForTeam(teamId);
       yield last;
-      for await (const ping of track(
-        pubSub.subscribe("migrationActivity", MIGRATION_ACTIVITY_TOPIC),
-      )) {
+      for await (const ping of pings) {
         void ping;
         if (!(await isMember())) return;
         const next = await headerMigrationForTeam(teamId);
