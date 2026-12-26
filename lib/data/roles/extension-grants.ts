@@ -268,6 +268,24 @@ export async function roleExtensionBeyond(
   return gives.filter((n) => !held.has(n));
 }
 
+/** Lifting a role's limit hands its holders the whole set, so it is bounded like every other widening. */
+export async function assertLiftWithinActor(
+  db: Db,
+  roleId: string,
+  actor: { userId: string; teamId: string },
+): Promise<void> {
+  const beyond = await roleExtensionBeyond(
+    db,
+    { roleId, scoped: false },
+    actor,
+  );
+  if (beyond.length)
+    throw userError("members.roles.beyondYours", {
+      subject: "role",
+      permissions: beyond.join(", "),
+    });
+}
+
 async function assertGrantable(
   db: Db,
   names: string[],

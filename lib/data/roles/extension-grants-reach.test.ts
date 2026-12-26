@@ -19,15 +19,17 @@ import { packDepx } from "../../extensions/depx-test-helpers";
 import { install } from "../../extensions/host/host-test-helpers";
 import { UserError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
+import { capabilitiesForRole } from "../../membership-shared";
 import { uninstallExtension } from "../extension-packages";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { updateMember } from "../members/assignment";
-import { ensureTeamRoles } from "./builtin-roles";
+import { ensureTeamRoles, resetRole } from "./builtin-roles";
 import { updateExtensionGrants } from "./extension-grants";
 import { createRole, updateRole } from "./role-editing";
 
 const DEV = "user_dev";
 const LEAD = "user_lead";
+const SUMMARY = "ext.dbg.read_summary";
 const INSPECT = "ext.dbg.inspect_app";
 const REPORT = "ext.dbg.read_report";
 
@@ -44,7 +46,20 @@ const permissions = (reportReach: "team" | "resource") => [
     reach: reportReach,
     defaults: { owner: true, member: false, viewer: false },
   },
+  {
+    name: SUMMARY,
+    label: "Read the summary",
+    reach: "team",
+    defaults: { owner: true, member: true, viewer: false },
+  },
 ];
+
+const ONE_PROJECT = {
+  projectIds: ["prc_site"],
+  environmentIds: [],
+  folderIds: [],
+  appIds: [],
+};
 
 let db: TestDb;
 let pg: PGlite;
@@ -119,12 +134,7 @@ async function limitedRole(ticked: string[]): Promise<string> {
       name: "Dev",
       capabilities: ["view"],
       extensionPermissions: ticked,
-      scope: {
-        projectIds: ["prc_site"],
-        environmentIds: [],
-        folderIds: [],
-        appIds: [],
-      },
+      scope: ONE_PROJECT,
     }),
   );
   await as(USER_1, () => updateMember({ userId: DEV, roleId: id }));
@@ -160,6 +170,27 @@ test("lifting a role's limit gives its holders no function permission the actor 
     }),
   );
   assert.deepEqual(await held(DEV), [INSPECT]);
+});
+
+test("resetting a limited role gives its holders no function permission the actor lacks", async () => {
+  const roles = await ensureTeamRoles(getDb(), TEAM_A);
+  const member = roles.get("member")!;
+  const all = capabilitiesForRole("member");
+  const lead = await as(USER_1, () =>
+    createRole({ name: "Lead", capabilities: [...all, "manage_roles"] }),
+  );
+  await as(USER_1, () => updateMember({ userId: LEAD, roleId: lead.id }));
+  await as(USER_1, () =>
+    updateRole({ id: member, name: "Member", scope: ONE_PROJECT }),
+  );
+  assert.deepEqual(await held(DEV), []);
+  await assert.rejects(
+    as(LEAD, () => resetRole(member)),
+    (e) => e instanceof UserError && e.key === "members.roles.beyondYours",
+  );
+  assert.deepEqual(await held(DEV), []);
+  await as(USER_1, () => resetRole(member));
+  assert.deepEqual(await held(DEV), [SUMMARY]);
 });
 
 test("an update that turns a team permission into a resource one reaches the limited roles holding it", async () => {
@@ -200,5 +231,5 @@ test("an uninstall that cannot take the permissions back removes nothing", async
     .from(extensionInstallations)
     .where(eq(extensionInstallations.id, installed));
   assert.equal(row.status, "active");
-  assert.deepEqual(await held(USER_1), [INSPECT, REPORT]);
+  assert.deepEqual(await held(USER_1), [INSPECT, REPORT, SUMMARY]);
 });

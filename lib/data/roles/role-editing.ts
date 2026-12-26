@@ -28,8 +28,8 @@ import {
 } from "./member-capabilities";
 import { ensureTeamRoles } from "./builtin-roles";
 import {
+  assertLiftWithinActor,
   capabilityRow,
-  roleExtensionBeyond,
   writeRoleExtensionPermissions,
 } from "./extension-grants";
 import { type TeamRoleDTO } from "./role-list";
@@ -168,18 +168,8 @@ export async function updateRole(input: {
         input.extensionPermissions,
         { userId, teamId },
       );
-    if (role.scoped && !scoped) {
-      const beyond = await roleExtensionBeyond(
-        tx,
-        { roleId: role.id, scoped },
-        { userId, teamId },
-      );
-      if (beyond.length)
-        throw userError("members.roles.beyondYours", {
-          subject: "role",
-          permissions: beyond.join(", "),
-        });
-    }
+    if (role.scoped && !scoped)
+      await assertLiftWithinActor(tx, role.id, { userId, teamId });
     await syncMembersOfRole(tx, teamId, role.id, authored, scoped);
     // After the sync: scoping a role clamps its team-wide capabilities away, so a reach change can lose the last administrator.
     await assertTeamAdminCoverage(tx, teamId);

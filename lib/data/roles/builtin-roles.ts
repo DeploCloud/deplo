@@ -31,6 +31,7 @@ import {
 } from "./member-capabilities";
 import { writeRoleScope } from "./scope";
 import {
+  assertLiftWithinActor,
   builtinExtensionDefaults,
   capabilityRow,
   syncExtensionGrants,
@@ -206,6 +207,8 @@ export async function resetRole(id: string): Promise<void> {
       await builtinExtensionDefaults(tx, key),
       { userId, teamId },
     );
+    if (role.scoped)
+      await assertLiftWithinActor(tx, role.id, { userId, teamId });
     await syncMembersOfRole(tx, teamId, role.id, capabilities, false);
     await assertTeamAdminCoverage(tx, teamId);
   });
