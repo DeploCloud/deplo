@@ -71,8 +71,8 @@ test("accepting a server is written with who did it, and a refusal says why", as
       .map((r) => [r.action, r.target, r.detail, r.user_id])
       .sort(),
     [
-      ["servers.accept", "srv_1", "accepted", "user_1"],
-      ["servers.accept", "srv_1", "no longer accepted", "user_1"],
+      ["servers.accept", "server-1", "accepted", "user_1"],
+      ["servers.accept", "server-1", "no longer accepted", "user_1"],
     ],
   );
 });

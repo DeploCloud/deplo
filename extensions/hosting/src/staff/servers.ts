@@ -53,10 +53,11 @@ const accept: Fn<{ serverId: string; accepted: boolean }, null> = async (
     );
   if (done.code)
     return refuse("unavailable", "deplo", "It was not saved. Try again.");
+  const { value: servers } = await attempt("servers.capacity", {});
   await logStaff(
     who,
     "servers.accept",
-    serverId,
+    servers?.find((s) => s.serverId === serverId)?.name ?? serverId,
     accepted ? "accepted" : "no longer accepted",
   );
   return ok(null);
