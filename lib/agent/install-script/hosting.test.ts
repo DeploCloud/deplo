@@ -83,6 +83,49 @@ test("hosting merges daemon.json and keeps what the operator set", async () => {
   }
 });
 
+test("hosting gives containers other resolvers when the host is its own", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-daemon-"));
+  try {
+    const cfg = join(dir, "daemon.json");
+    const conf = join(dir, "resolv.conf");
+    const fns = (
+      (await shellFn("install.sh", "resolvers_only_on_host")) +
+      "\n" +
+      (await shellFn("install.sh", "configure_docker_hosting"))
+    )
+      .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
+      .replaceAll("/etc/resolv.conf", conf)
+      .replaceAll("mkdir -p /etc/docker", ":");
+    const dns = async (resolvers: string[], daemon = {}) => {
+      await writeFile(conf, resolvers.map((r) => `nameserver ${r}\n`).join(""));
+      await writeFile(cfg, JSON.stringify(daemon));
+      await bash(
+        `set -euo pipefail
+         ${STUBS} docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
+         ip(){ printf '%s\\n' '1: lo    inet 127.0.0.1/8 scope host lo' '1: lo    inet 10.255.255.254/32 brd 10.255.255.254 scope global lo' '2: eth0    inet6 2a01:4f8::1/64 scope global'; }
+         ${fns}
+         configure_docker_hosting yes`,
+      );
+      return JSON.parse(await readFile(cfg, "utf8")).dns;
+    };
+    const PUBLIC = ["1.1.1.1", "8.8.8.8"];
+    assert.deepEqual(await dns(["10.255.255.254"]), PUBLIC, "WSL");
+    assert.deepEqual(await dns(["2a01:4f8::1"]), PUBLIC, "its own IPv6");
+    assert.deepEqual(
+      await dns(["10.255.255.254"], { dns: ["10.0.0.53"] }),
+      ["10.0.0.53"],
+      "the operator's own stay",
+    );
+    assert.equal(await dns(["10.255.255.254", "9.9.9.9"]), undefined);
+    assert.equal(await dns(["10.255.255.25"]), undefined, "not a prefix");
+    // Docker already swaps loopback resolvers for public ones.
+    assert.equal(await dns(["127.0.0.53"]), undefined);
+    assert.equal(await dns([]), undefined);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("without a remap the installer claims only what it set", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-daemon-"));
   try {

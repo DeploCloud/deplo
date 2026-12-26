@@ -1275,12 +1275,25 @@ userns_remap_active() {
   docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q 'name=userns'
 }
 
+# Whether every resolver a container would be handed is this machine itself (WSL, a local dnsmasq):
+# the host guard refuses containers there, so a build would find no DNS. Docker drops loopback ones itself.
+resolvers_only_on_host() {
+  local own ns found=1
+  own=" $(ip -o addr show 2>/dev/null | awk '{ sub(/\/.*/, "", $4); printf "%s ", $4 }' || true)"
+  for ns in $(awk '/^nameserver/ { print $2 }' /etc/resolv.conf 2>/dev/null || true); do
+    case "$ns" in 127.* | ::1) continue ;; esac
+    case "$own" in *" $ns "*) found=0 ;; *) return 1 ;; esac
+  done
+  return "$found"
+}
+
 # Writes no-new-privileges into daemon.json, keeping the rest, and userns-remap when $1 = yes
-# ($1 = keep: a remap already runs; no: none).
+# ($1 = keep: a remap already runs; no: none). Public resolvers too, when the only ones are the host's.
 configure_docker_hosting() {
-  local remap="$1" CFG=/etc/docker/daemon.json TMP RUNNING
+  local remap="$1" CFG=/etc/docker/daemon.json TMP RUNNING dns=no
   local said="Docker keeps customers' containers apart" how="own user ids, no new privileges"
   [ "$remap" != no ] || { said="No process in a container gains privileges"; how=""; }
+  ! resolvers_only_on_host || dns=yes
   TMP="$(mktemp)"
   if [ ! -f "$CFG" ]; then
     echo '{}' > "$TMP.in"
@@ -1293,11 +1306,13 @@ src, remap = sys.argv[1], sys.argv[2] == "yes"
 with open(src) as f: d = json.load(f)
 d["no-new-privileges"] = True
 if remap: d["userns-remap"] = d.get("userns-remap") or "default"
-sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" > "$TMP" 2>/dev/null || {
+if sys.argv[3] == "yes": d["dns"] = d.get("dns") or ["1.1.1.1", "8.8.8.8"]
+sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$TMP" 2>/dev/null || {
       err "Could not parse $CFG as JSON, leaving it untouched."; rm -f "$TMP" "$TMP.in"; return 1; }
   elif command -v jq >/dev/null 2>&1; then
-    jq --arg r "$remap" '.["no-new-privileges"] = true
-      | if $r == "yes" then .["userns-remap"] = (.["userns-remap"] // "default") else . end' \
+    jq --arg r "$remap" --arg n "$dns" '.["no-new-privileges"] = true
+      | if $r == "yes" then .["userns-remap"] = (.["userns-remap"] // "default") else . end
+      | if $n == "yes" then .dns = (.dns // ["1.1.1.1", "8.8.8.8"]) else . end' \
       "$TMP.in" > "$TMP" 2>/dev/null || {
       err "Could not parse $CFG as JSON, leaving it untouched."; rm -f "$TMP" "$TMP.in"; return 1; }
   else
@@ -1317,6 +1332,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" > "$TMP" 2>
   mkdir -p /etc/docker
   install -m 0644 "$TMP" "$CFG"
   rm -f "$TMP"
+  [ "$dns" = no ] || note "This server is its own DNS resolver, so containers use public ones: \"dns\" in $CFG changes them."
   # A remap gives Docker a fresh store: what runs now would vanish from view, so never under a workload.
   if [ "${RUNNING:-0}" -gt 0 ]; then
     err "Docker is running $RUNNING container(s), so it was NOT restarted."
