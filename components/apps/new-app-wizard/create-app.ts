@@ -151,9 +151,7 @@ export function buildCreateAppInput({
     }
     repo = {
       provider: gitValue.connectionId ? gitValue.provider : parsed.provider,
-      url: gitValue.url.startsWith("http")
-        ? gitValue.url
-        : `https://github.com/${parsed.repo}`,
+      url: parsed.url,
       repo: gitValue.connectionId ? gitValue.repo : parsed.repo,
       branch: gitValue.branch || "main",
       connectionId: gitValue.connectionId,
