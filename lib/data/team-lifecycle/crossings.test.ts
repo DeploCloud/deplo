@@ -16,6 +16,7 @@ import { holdKeyedLock } from "../keyed-mutex";
 import {
   lifecycleLock,
   reactivateTeam,
+  releaseTeamSuspension,
   stopIfSuspended,
   suspendTeam,
 } from "./suspension";
@@ -204,7 +205,9 @@ test("a reactivation waits for one workload of the sweep, not for all of them", 
   await suspend();
   server.offline = false;
   let paid: Promise<unknown> | undefined;
-  server.during["stop web"] = async () => void (paid = reactivate());
+  // Ungated: it queues at once, however slow the machine.
+  server.during["stop web"] = async () =>
+    void (paid = releaseTeamSuspension(TEAM_A, { actor: "Staff" }));
   await runLifecycleSweep();
   await paid;
   assert.ok(!calls.includes("stop db-one"), calls.join());
