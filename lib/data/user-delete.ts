@@ -1,10 +1,21 @@
 import "server-only";
 
-import { and, count, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { getDb, type DbTx } from "../db/client";
 import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
+  teamRoles as teamRolesTable,
 } from "../db/schema/control-plane/access-control";
 import { apiTokens as apiTokensTable } from "../db/schema/control-plane/api-tokens";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -34,6 +45,7 @@ import { leftStacksOf } from "./apps/left-stacks";
 import { handOverFolders } from "./node-grants";
 import type { Capability } from "../types/identity";
 import { teamFounderUserId } from "./members/roster";
+import { crownMember } from "./team-ownership";
 
 export interface DeleteUserTeamImpact {
   teamId: string;
@@ -354,6 +366,7 @@ async function capabilityHolders(
   const rows = await db
     .select({ userId: membershipsTable.userId })
     .from(membershipsTable)
+    .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
     .innerJoin(
       membershipCapabilitiesTable,
       eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
@@ -361,10 +374,44 @@ async function capabilityHolders(
     .where(
       and(
         eq(membershipsTable.teamId, teamId),
+        eq(usersTable.suspended, false),
         eq(membershipCapabilitiesTable.capability, cap),
       ),
     );
   return rows.map((r) => r.userId);
+}
+
+// Who the team passes to: the longest-standing owner, else member, never someone suspended or limited to a part of it.
+async function mostSeniorMember(
+  tx: DbTx,
+  teamId: string,
+  leavingUserId: string,
+): Promise<{ membershipId: string; userId: string; username: string } | null> {
+  const rows = await tx
+    .select({
+      membershipId: membershipsTable.id,
+      userId: usersTable.id,
+      username: usersTable.username,
+    })
+    .from(membershipsTable)
+    .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
+    .leftJoin(teamRolesTable, eq(teamRolesTable.id, membershipsTable.roleId))
+    .where(
+      and(
+        eq(membershipsTable.teamId, teamId),
+        ne(membershipsTable.userId, leavingUserId),
+        eq(usersTable.suspended, false),
+        eq(membershipsTable.granular, false),
+        or(isNull(teamRolesTable.id), eq(teamRolesTable.scoped, false)),
+      ),
+    )
+    .orderBy(
+      desc(eq(membershipsTable.role, "owner")),
+      membershipsTable.createdAt,
+      membershipsTable.id,
+    )
+    .limit(1);
+  return rows[0] ?? null;
 }
 
 export async function deleteUser(
@@ -386,8 +433,8 @@ export async function deleteUser(
     ),
   );
 
-  const { result, plan, healed, handed, kept } = await getDb().transaction(
-    async (tx) => {
+  const { result, plan, healed, handed, crowned, kept } =
+    await getDb().transaction(async (tx) => {
       const target = (
         await tx
           .select({ id: usersTable.id, username: usersTable.username })
@@ -503,11 +550,18 @@ export async function deleteUser(
           .delete(projectsTable)
           .where(inArray(projectsTable.id, ownedProjects));
       const handed = new Map<string, number>();
+      const crowned = new Map<string, string>();
       for (const t of teams) {
         if (deletedTeamIds.includes(t.teamId)) continue;
-        const heir = t.isFounder
-          ? actingUserId
-          : ((await teamFounderUserId(tx, t.teamId)) ?? actingUserId);
+        if (t.isFounder) {
+          const next = await mostSeniorMember(tx, t.teamId, userId);
+          if (next) {
+            await crownMember(tx, t.teamId, next);
+            crowned.set(t.teamId, next.username);
+          }
+        }
+        const founder = await teamFounderUserId(tx, t.teamId);
+        const heir = founder && founder !== userId ? founder : actingUserId;
         const n = await handOverFolders(tx, userId, t.teamId, heir);
         if (n > 0) handed.set(t.teamId, n);
       }
@@ -517,10 +571,15 @@ export async function deleteUser(
           .where(inArray(teamsTable.id, deletedTeamIds));
       await tx.delete(usersTable).where(eq(usersTable.id, userId));
 
-      const healed = await healCriticalCapabilities(tx, survivingTeamIds);
+      const healed = await healCriticalCapabilities(
+        tx,
+        survivingTeamIds,
+        userId,
+      );
 
       return {
         handed,
+        crowned,
         healed,
         kept: survivingTeamIds,
         result: {
@@ -531,8 +590,7 @@ export async function deleteUser(
         },
         plan,
       };
-    },
-  );
+    });
 
   teardownTeamResources(plan, "user-delete");
 
@@ -542,6 +600,16 @@ export async function deleteUser(
     const note = (message: string) =>
       recordActivity("member", message, actor.username, null, teamId);
     await note(`Deleted the account ${who}`);
+    const next = crowned.get(teamId);
+    if (next)
+      await recordActivity(
+        "member",
+        `Transferred ownership of this team to @${next}`,
+        actor.username,
+        null,
+        teamId,
+        "team_ownership_changed",
+      );
     const n = handed.get(teamId);
     if (n)
       await note(
@@ -558,6 +626,7 @@ export async function deleteUser(
 async function healCriticalCapabilities(
   tx: DbTx,
   teamIds: string[],
+  leavingUserId: string,
 ): Promise<string[]> {
   const healed: string[] = [];
   for (const teamId of teamIds) {
@@ -567,23 +636,21 @@ async function healCriticalCapabilities(
       if (holders.length === 0) missing.push(cap);
     }
     if (missing.length === 0) continue;
-    const heir = (
-      await tx
-        .select({ id: membershipsTable.id })
-        .from(membershipsTable)
-        .where(eq(membershipsTable.teamId, teamId))
-        .orderBy(membershipsTable.createdAt)
-        .limit(1)
-    )[0];
+    const heir = await mostSeniorMember(tx, teamId, leavingUserId);
     if (!heir) continue;
     await tx
       .insert(membershipCapabilitiesTable)
-      .values(missing.map((c) => ({ membershipId: heir.id, capability: c })))
+      .values(
+        missing.map((c) => ({
+          membershipId: heir.membershipId,
+          capability: c,
+        })),
+      )
       .onConflictDoNothing();
     await tx
       .update(membershipsTable)
       .set({ roleId: null })
-      .where(eq(membershipsTable.id, heir.id));
+      .where(eq(membershipsTable.id, heir.membershipId));
     healed.push(teamId);
   }
   return healed;

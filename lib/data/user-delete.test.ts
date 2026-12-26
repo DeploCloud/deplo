@@ -229,7 +229,65 @@ test("a shared team survives; the account just loses its membership", async () =
       .from(teamsTable)
       .where(eq(teamsTable.id, TEAM_B))
   )[0]!;
-  assert.equal(team.founderUserId, null);
+  assert.equal(team.founderUserId, USER_1, "the team passes to who is left");
+});
+
+test("a team they founded passes to the longest-standing owner who can run it", async () => {
+  await seedIdentity(db, {
+    teams: [
+      { id: TEAM_A, slug: "alpha" },
+      { id: TEAM_B, slug: "beta", founderUserId: USER_2 },
+    ],
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: USER_2, teamId: TEAM_B, role: "owner", isInstanceAdmin: false },
+      { id: "u_off", teamId: TEAM_B, role: "owner", suspended: true },
+      { id: "u_part", teamId: TEAM_B, role: "member" },
+      { id: "u_old", teamId: TEAM_B, role: "member" },
+      { id: "u_heir", teamId: TEAM_B, role: "owner", isInstanceAdmin: false },
+    ],
+  });
+  await pg.exec(`
+    update memberships set granular = true where user_id = 'u_part';
+    update memberships set created_at = '2026-03-01' where user_id = 'u_heir';`);
+  await seedFolder("fld_founded", TEAM_B, USER_2);
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    deleteUser(USER_2, ALL_OFF),
+  );
+  const founder = async () =>
+    (
+      await db
+        .select({ id: teamsTable.founderUserId })
+        .from(teamsTable)
+        .where(eq(teamsTable.id, TEAM_B))
+    )[0]!.id;
+  assert.equal(await founder(), "u_heir");
+  const [folder] = await db
+    .select({ ownerUserId: foldersTable.ownerUserId })
+    .from(foldersTable);
+  assert.equal(folder!.ownerUserId, "u_heir");
+
+  // No other active owner: the longest-standing member who reaches the whole team.
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    deleteUser("u_heir", ALL_OFF),
+  );
+  assert.equal(await founder(), "u_old");
+  const caps = await db
+    .select({ c: membershipCapabilitiesTable.capability })
+    .from(membershipCapabilitiesTable)
+    .where(eq(membershipCapabilitiesTable.membershipId, "mem_u_old"));
+  assert.equal(caps.length, capabilitiesForRole("owner").length);
+
+  // Only a suspended and a limited person left: nobody is raised.
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    deleteUser("u_old", ALL_OFF),
+  );
+  assert.equal(await founder(), null);
+  const raised = await db
+    .select({ c: membershipCapabilitiesTable.capability })
+    .from(membershipCapabilitiesTable)
+    .where(eq(membershipCapabilitiesTable.membershipId, "mem_u_part"));
+  assert.ok(!raised.some((r) => r.c === "manage_team"));
 });
 
 test("deleteFoundedTeams takes the shared team too", async () => {
@@ -351,7 +409,7 @@ test("an unclaimed folder is kept, and passes to the team's primary owner", asyn
   assert.equal(folder.ownerUserId, USER_1, "TEAM_A's founder takes it");
 });
 
-test("a folder in a team they founded and leave behind goes to the deleting admin", async () => {
+test("a folder in a team they founded goes to who takes the team", async () => {
   await seedAdminAndTarget();
   await addMembership(USER_1, TEAM_B, "member");
   await seedFolder("fld_founded", TEAM_B, USER_2);
@@ -367,11 +425,7 @@ test("a folder in a team they founded and leave behind goes to the deleting admi
       .from(foldersTable)
       .where(eq(foldersTable.id, "fld_founded"))
   )[0]!;
-  assert.equal(
-    folder.ownerUserId,
-    USER_1,
-    "the crown left with the account, so the admin who deleted it holds the folder",
-  );
+  assert.equal(folder.ownerUserId, USER_1, "the only member left");
 });
 
 test("an admin can't delete their own account", async () => {
@@ -540,7 +594,7 @@ test("the Activity it leaves lands only in the teams it concerns, naming no othe
   assert.deepEqual(rows.map((r) => r.message).sort(), [
     "1 folder @user_2 owned now belongs to the primary owner",
     "Deleted the account @user_2",
-    "Passed member/team management to the longest-standing member - @user_2 was the last one who could",
+    "Transferred ownership of this team to @user_3",
   ]);
   assert.ok(rows.every((r) => r.teamId === TEAM_B));
 });

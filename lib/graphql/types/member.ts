@@ -285,7 +285,7 @@ export const DeleteUserImpactRef = builder
       vacatedTeams: t.field({
         type: ["String"],
         description:
-          "Surviving teams whose last member/team manager this account is. The delete hands that capability to their longest-standing remaining member.",
+          "Surviving teams whose last member/team manager this account is. The delete hands that capability to their longest-standing active member with the whole team in reach.",
         resolve: (i) => i.vacatedTeams,
       }),
     }),

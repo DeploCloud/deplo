@@ -1,7 +1,7 @@
 import "server-only";
 
 import { and, eq } from "drizzle-orm";
-import { getDb } from "../db/client";
+import { getDb, type DbTx } from "../db/client";
 import {
   membershipCapabilities as membershipCapabilitiesTable,
   memberships as membershipsTable,
@@ -39,11 +39,7 @@ export async function transferTeamOwnership(input: {
   await stepUpPassword(input.password);
   if (actor.twoFactorEnabled) await stepUpCode(input.code ?? "");
 
-  const db = getDb();
-  const ownerRoleId = (await ensureTeamRoles(db, teamId)).get("owner") ?? null;
-  const ownerCapabilities = capabilitiesForRole("owner");
-
-  const targetUsername = await db.transaction(async (tx) => {
+  const targetUsername = await getDb().transaction(async (tx) => {
     const team = (
       await tx
         .select({ founderUserId: teamsTable.founderUserId })
@@ -77,41 +73,10 @@ export async function transferTeamOwnership(input: {
     if (!target) throw userError("teams.ownership.notMember");
     if (target.suspended) throw userError("teams.ownership.suspended");
 
-    await tx
-      .update(membershipsTable)
-      .set({
-        role: "owner",
-        roleId: ownerRoleId,
-        granular: false,
-        customCapabilities: false,
-      })
-      .where(
-        and(
-          eq(membershipsTable.userId, input.userId),
-          eq(membershipsTable.teamId, teamId),
-        ),
-      );
-    await tx
-      .delete(membershipCapabilitiesTable)
-      .where(
-        and(
-          eq(membershipCapabilitiesTable.membershipId, target.membershipId),
-          memberCapabilityRow,
-        ),
-      );
-    await tx.insert(membershipCapabilitiesTable).values(
-      ownerCapabilities.map((c) => ({
-        membershipId: target.membershipId,
-        capability: c,
-      })),
-    );
-    await syncExtensionGrants(tx, { membershipIds: [target.membershipId] });
-    await clearNodeGrants(tx, input.userId, teamId);
-
-    await tx
-      .update(teamsTable)
-      .set({ founderUserId: input.userId })
-      .where(eq(teamsTable.id, teamId));
+    await crownMember(tx, teamId, {
+      userId: input.userId,
+      membershipId: target.membershipId,
+    });
     return target.username;
   });
 
@@ -123,4 +88,41 @@ export async function transferTeamOwnership(input: {
     teamId,
     "team_ownership_changed",
   );
+}
+
+/** Makes a member the primary owner: the Owner role, with the whole team in reach. */
+export async function crownMember(
+  tx: DbTx,
+  teamId: string,
+  { userId, membershipId }: { userId: string; membershipId: string },
+): Promise<void> {
+  await tx
+    .update(membershipsTable)
+    .set({
+      role: "owner",
+      roleId: (await ensureTeamRoles(tx, teamId)).get("owner") ?? null,
+      granular: false,
+      customCapabilities: false,
+    })
+    .where(eq(membershipsTable.id, membershipId));
+  await tx
+    .delete(membershipCapabilitiesTable)
+    .where(
+      and(
+        eq(membershipCapabilitiesTable.membershipId, membershipId),
+        memberCapabilityRow,
+      ),
+    );
+  await tx.insert(membershipCapabilitiesTable).values(
+    capabilitiesForRole("owner").map((c) => ({
+      membershipId,
+      capability: c,
+    })),
+  );
+  await syncExtensionGrants(tx, { membershipIds: [membershipId] });
+  await clearNodeGrants(tx, userId, teamId);
+  await tx
+    .update(teamsTable)
+    .set({ founderUserId: userId })
+    .where(eq(teamsTable.id, teamId));
 }
