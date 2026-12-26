@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { slideInto } from "./sidebar-nav";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+import { SectionTitle, slideInto } from "./sidebar-nav";
 
 test("a sub-menu slides in from the right and going back from the left, in a new layout too", () => {
   assert.equal(slideInto("main"), 0);
@@ -10,4 +13,15 @@ test("a sub-menu slides in from the right and going back from the left, in a new
   assert.equal(slideInto("extensions"), 0);
   assert.equal(slideInto("main"), -20);
   assert.equal(slideInto("settings"), 20);
+});
+
+test("in the rail a section title leaves a divider, not a gap", () => {
+  const title = (hidden: boolean, first: boolean) =>
+    renderToStaticMarkup(
+      createElement(SectionTitle, { hidden, first, children: "Build" }),
+    );
+  assert.match(title(true, false), /height:17px.*<hr[^>]*opacity:1/);
+  assert.match(title(true, true), /height:0/);
+  assert.doesNotMatch(title(true, true), /<hr/);
+  assert.match(title(false, false), /height:auto.*<hr[^>]*opacity:0/);
 });

@@ -141,16 +141,12 @@ export function SidebarNav({
             <hr className="my-2 border-t border-sidebar-border" />
           )}
           {section.title && (
-            <p
-              className={cn(
-                "px-3 pb-1 text-xs whitespace-nowrap text-muted-foreground",
-                i > 0 && !rendered[i - 1]?.backLink ? "pt-5" : "pt-1",
-              )}
+            <SectionTitle
+              hidden={collapsed}
+              first={i === 0 || !!rendered[i - 1]?.backLink}
             >
-              <NavLabel hidden={collapsed}>
-                {t(`section.${section.title}`)}
-              </NavLabel>
-            </p>
+              {t(`section.${section.title}`)}
+            </SectionTitle>
           )}
           {section.items.map((item) => {
             const active = isActive(item.href, item.exact);
@@ -250,6 +246,41 @@ export function SidebarNav({
         </div>
       ))}
     </nav>
+  );
+}
+
+/** In the rail a title is only blank space, so it folds into the divider untitled sections use. */
+export function SectionTitle({
+  hidden,
+  first,
+  children,
+}: {
+  hidden: boolean;
+  first: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <motion.div
+      className="relative overflow-hidden"
+      initial={false}
+      animate={{ height: !hidden ? "auto" : first ? 0 : 17 }}
+      transition={EXPAND}
+    >
+      {!first && (
+        <motion.hr
+          className="absolute inset-x-0 top-2 border-t border-sidebar-border"
+          {...railFade(!hidden)}
+        />
+      )}
+      <p
+        className={cn(
+          "px-3 pb-1 text-xs whitespace-nowrap text-muted-foreground",
+          first ? "pt-1" : "pt-5",
+        )}
+      >
+        <NavLabel hidden={hidden}>{children}</NavLabel>
+      </p>
+    </motion.div>
   );
 }
 
