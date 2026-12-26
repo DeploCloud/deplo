@@ -136,6 +136,9 @@ const NO_TEAM: Refusal = {
     "Deplo found no team for this call: name an existing resource, or give a teamId.",
 };
 
+export const isNoTeam = (e: unknown) =>
+  e instanceof ExtensionRefused && e.message === NO_TEAM.message;
+
 // Only `judge` issues one, and the Executor spends each one once (ADR-0053).
 const issued = new WeakSet<Decision>();
 

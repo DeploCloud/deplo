@@ -204,16 +204,16 @@ test("a page saves only a text file of the three types, under the cap", () => {
   assert.equal(asDownload(null), null);
 });
 
-test("a saved file's name ends as its type does, whatever the page calls it", () => {
+test("a file whose name does not end as its type does is not saved", () => {
   const name = (n: string, type: string) =>
     asDownload({ type: "download", file: { name: n, type, text: "" } })?.name;
   assert.equal(name("proof.txt", "text/plain"), "proof.txt");
   assert.equal(name("Proof.TXT", "text/plain"), "Proof.TXT");
   assert.equal(name("usage.csv", "text/csv"), "usage.csv");
-  assert.equal(name("page.html", "text/plain"), "page.html.txt");
-  assert.equal(name("run.bat", "text/csv"), "run.bat.csv");
+  assert.equal(name("page.html", "text/plain"), undefined);
+  assert.equal(name("run.bat", "text/csv"), undefined);
   // A right-to-left mark would show another ending than the real one.
-  assert.equal(name("a\u202etxt.json", "application/json"), "atxt.json");
+  assert.equal(name("a\u202etxt.json", "application/json"), undefined);
 });
 
 test("one gesture on the page lets one request through, and none lets none", () => {

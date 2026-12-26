@@ -29,6 +29,7 @@ import {
   execute,
   executeOwn,
   type Installation,
+  isNoTeam,
   judge,
   profileInstallation,
   type Refusal,
@@ -104,11 +105,8 @@ async function teamsFor(
   fanOut: boolean,
 ): Promise<(string | null)[]> {
   const named = field(input, "teamId") ?? run.teamId;
-  if (field(input, "appId") || field(input, "databaseId")) {
-    const teamId = (await teamOfResource(action, input)) ?? named;
-    if (!teamId) throw notFound(field(input, "appId") ? "App" : "database");
-    return [teamId];
-  }
+  if (field(input, "appId") || field(input, "databaseId"))
+    return [(await teamOfResource(action, input)) ?? named];
   if (named) return [named];
   if (!fanOut) return [await teamOfResource(action, input)];
   const all = await getDb()
@@ -380,6 +378,10 @@ async function answer(
     }
     return { ok: true, value: rows };
   } catch (e) {
-    return reply(e);
+    // Judged and logged as any call with no team: only the answer says what is missing.
+    const gone = field(input, "appId")
+      ? "App"
+      : field(input, "databaseId") && "database";
+    return reply(gone && isNoTeam(e) ? notFound(gone) : e);
   }
 }

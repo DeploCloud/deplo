@@ -95,25 +95,13 @@ export function asOpen(data: unknown, origin: string): string | null {
   return url.pathname + url.search + url.hash;
 }
 
-const EXTENSION: Record<DownloadFile["type"], string> = {
-  "text/plain": ".txt",
-  "application/json": ".json",
-  "text/csv": ".csv",
-};
-
-/** The text file a frame asks to save. Its name always ends as its type does, so it is never opened as a page or a program. */
+/** The text file a frame asks to save: the SDK's check ties its name to its type, so it is never opened as a page or a program. */
 export function asDownload(data: unknown): DownloadFile | null {
   const d = data as { type?: unknown; file?: unknown } | null;
   if (typeof d !== "object" || d === null || d.type !== "download") return null;
   if (!isDownload(d.file)) return null;
-  const { type, text } = d.file;
-  const name = d.file.name.replace(/\p{Cf}/gu, "");
-  const end = EXTENSION[type];
-  return {
-    name: name.toLowerCase().endsWith(end) ? name : name + end,
-    type,
-    text,
-  };
+  const { name, type, text } = d.file;
+  return { name, type, text };
 }
 
 // Browsers call a click "active" for at most five seconds, and nothing tells one from the next.

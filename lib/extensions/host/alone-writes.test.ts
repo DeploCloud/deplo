@@ -368,16 +368,17 @@ test("a cron reads and flips the metrics switch", async () => {
   assert.deepEqual(await run({ op: "read" }), { saveMetrics: false });
 });
 
-test("without a team the call is BAD_INPUT, and another team's resource NOT_FOUND", async () => {
+test("without a team the call is BAD_INPUT, and a resource gone or of another team NOT_FOUND", async () => {
   for (const [action, input] of [
     ["folders.create", { name: "Nowhere" }],
     ["folders.delete", { id: "fld_none" }],
-    ["apps.deploy", { appId: "prj_none" }],
   ] as const) {
     const r = await cron(action, input);
     assert.deepEqual([r.ok, r.code], [false, "BAD_INPUT"], action);
     assert.match(r.message!, /teamId/);
   }
+  const gone = await cron("apps.deploy", { appId: "prj_none" });
+  assert.deepEqual([gone.ok, gone.code], [false, "NOT_FOUND"]);
   const denied = await db
     .select({ reason: extensionDecisions.reason })
     .from(extensionDecisions)

@@ -1,5 +1,8 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import type { Manifest } from "@deplocloud/sdk/manifest";
 import type { PGlite } from "@electric-sql/pglite";
@@ -105,6 +108,7 @@ let pg: PGlite;
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
+  process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-instance-"));
   setStoredPublicBaseUrl("https://deplo.example.com");
 });
 
