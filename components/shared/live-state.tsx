@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { Progress } from "@/components/ui/progress";
+import { clientText } from "@/lib/i18n/client-text";
 
 // What a screen shows while something takes time: its steps with the current one marked, and a countdown
 // where the wait has a known length. Both update by themselves.
@@ -45,10 +46,8 @@ export function useRetryAt(): [
   return [left, note];
 }
 
-export const tryAgainIn = (left: string) => `Try again in ${left}`;
-
 export const githubWaitLine = (left: string) =>
-  `GitHub's hourly limit is used up. ${tryAgainIn(left)}.`;
+  clientText("githubHourlyLimit", { time: left });
 
 /** A wait of known length: a bar that fills, and the time left as m:ss. */
 export function Countdown({
