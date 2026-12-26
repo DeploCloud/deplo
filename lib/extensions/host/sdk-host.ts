@@ -16,6 +16,12 @@ import { instanceActor } from "../../auth/request-context";
 import { getDb } from "../../db/client";
 import { teams } from "../../db/schema/control-plane/identity";
 import { UserError } from "../../i18n/user-error";
+import { withLinkWait } from "../../infra/agent-client/channel-pool";
+import {
+  AgentOutdatedError,
+  AgentUnreachableError,
+  toAgentError,
+} from "../../infra/agent-client/errors";
 import { rateLimit } from "../../security";
 import { isInstanceAction } from "../catalog";
 import {
@@ -39,7 +45,7 @@ import { runInstance } from "./executor-instance";
 import { runOwn, type Toast } from "./executor-own";
 import type { CallReply } from "./protocol";
 import { teamOfResource } from "./resource-team";
-import { isV1Read, V1_READS } from "./v1";
+import { isV1Read, notFound, V1_READS } from "./v1";
 
 export const CALLS_PER_RUN = 100;
 export const CALLS_PER_MINUTE = 600;
@@ -98,8 +104,11 @@ async function teamsFor(
   fanOut: boolean,
 ): Promise<(string | null)[]> {
   const named = field(input, "teamId") ?? run.teamId;
-  if (field(input, "appId") || field(input, "databaseId"))
-    return [(await teamOfResource(action, input)) ?? named];
+  if (field(input, "appId") || field(input, "databaseId")) {
+    const teamId = (await teamOfResource(action, input)) ?? named;
+    if (!teamId) throw notFound(field(input, "appId") ? "App" : "database");
+    return [teamId];
+  }
   if (named) return [named];
   if (!fanOut) return [await teamOfResource(action, input)];
   const all = await getDb()
@@ -141,6 +150,20 @@ function reply(e: unknown): CallReply {
     return { ok: false, code: e.code, message: e.message, refusal: true };
   if (e instanceof V1Error)
     return { ok: false, code: e.code, message: e.message, refusal: false };
+  // The server is off, updating, or could not do it now: the same call is right later.
+  if (
+    toAgentError(e) instanceof AgentUnreachableError ||
+    e instanceof AgentOutdatedError ||
+    (e instanceof UserError &&
+      /(^|\.)(bindFailed|domainNotApplied|notApplied)$/.test(e.key))
+  )
+    return {
+      ok: false,
+      code: "UNAVAILABLE",
+      message:
+        e instanceof UserError ? e.message : "The server did not answer.",
+      refusal: false,
+    };
   // Deplo's own check said no under the badge: the second lock (ADR-0053 §6).
   if (
     e instanceof UserError &&
@@ -168,8 +191,14 @@ function reply(e: unknown): CallReply {
   };
 }
 
+// A run is 10 seconds: one server off the network must not take them all.
+const LINK_WAIT_MS = 2_000;
+
 /** One `__deplo.call`: Resolver, Judge, rate, input, Executor, then the v1 answer. */
-export async function hostCall(
+export const hostCall = (...args: Parameters<typeof answer>) =>
+  withLinkWait(LINK_WAIT_MS, () => answer(...args));
+
+async function answer(
   ctx: CallContext,
   action: string,
   rawInput: string,

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 
-import { onceSaved } from "./on-saved";
+import { holdKeyedLock } from "../keyed-mutex";
+import { onceSaved, whenFree } from "./on-saved";
 
 test("answers before the work ends, and logs what fails after", async () => {
   let fail!: (e: Error) => void;
@@ -33,4 +34,17 @@ test("a refusal comes back at once, and so does work that saved nothing", async 
     onceSaved("apps.suspend", async () => {}),
     /without saving/,
   );
+});
+
+test("an action waits a moment for a lock, never behind it", async () => {
+  const release = await holdKeyedLock("team-lifecycle:busy");
+  setTimeout(release, 200);
+  await whenFree("team-lifecycle:busy");
+  const again = await holdKeyedLock("team-lifecycle:busy");
+  const started = performance.now();
+  await assert.rejects(whenFree("team-lifecycle:busy"), {
+    code: "UNAVAILABLE",
+  });
+  assert.ok(performance.now() - started < 3000);
+  again();
 });

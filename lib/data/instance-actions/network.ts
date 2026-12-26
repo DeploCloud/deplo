@@ -1,7 +1,11 @@
 import "server-only";
 
+import { eq } from "drizzle-orm";
+
+import { getDb } from "../../db/client";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { notFound } from "../../extensions/host/v1";
-import { assignAddressAs, releaseAddressAs } from "../ip-pool/assign";
+import { assignAddressAs, poolLock, releaseAddressAs } from "../ip-pool/assign";
 import {
   readAddressPool,
   readIpHistory,
@@ -9,7 +13,7 @@ import {
 } from "../ip-pool/pool";
 import { appState } from "../team-lifecycle/app-suspension";
 import { requireInstanceBadge } from "./gate";
-import { onceSaved } from "./on-saved";
+import { onceSaved, whenFree } from "./on-saved";
 import type { InstanceRunners } from "./runners";
 
 const ACCEPTED = { accepted: true as const };
@@ -30,6 +34,7 @@ export const networkActions: InstanceRunners<
     requireInstanceBadge("manage_ip_pool");
     if (input.appId && (await appState(input.appId)).teamId !== input.teamId)
       throw notFound("App");
+    await whenFree(poolLock(input.serverId));
     return onceSaved(`ip.assign of ${input.address}`, (saved) =>
       assignAddressAs(input, {
         actor,
@@ -40,6 +45,11 @@ export const networkActions: InstanceRunners<
   },
   "ip.release": async ({ assignmentId }, { actor }) => {
     requireInstanceBadge("manage_ip_pool");
+    const [held] = await getDb()
+      .select({ serverId: ipAssignments.serverId })
+      .from(ipAssignments)
+      .where(eq(ipAssignments.id, assignmentId));
+    if (held) await whenFree(poolLock(held.serverId));
     return onceSaved(`ip.release of ${assignmentId}`, (saved) =>
       releaseAddressAs(assignmentId, {
         actor,

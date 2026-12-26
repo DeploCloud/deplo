@@ -10,12 +10,15 @@ import {
   releaseAppSuspension,
   scheduleAppClosure,
 } from "../team-lifecycle/app-suspension";
-import { teamState } from "../team-lifecycle/suspension";
+import { lifecycleLock, teamState } from "../team-lifecycle/suspension";
 import { requireInstanceBadge } from "./gate";
-import { onceSaved } from "./on-saved";
+import { onceSaved, whenFree } from "./on-saved";
 import type { InstanceRunners } from "./runners";
 
 const ACCEPTED = { accepted: true as const };
+// Every lifecycle change of a team's Apps queues on that team's lock.
+const teamFree = async (appId: string) =>
+  whenFree(lifecycleLock((await appState(appId)).teamId));
 
 export const appActions: InstanceRunners<
   | "apps.provision_template"
@@ -33,6 +36,7 @@ export const appActions: InstanceRunners<
   },
   "apps.suspend": async ({ appId, reason, payUrl }, { actor }) => {
     requireInstanceBadge("manage_services");
+    await teamFree(appId);
     return onceSaved(`apps.suspend of ${appId}`, (saved) =>
       applyAppSuspension(appId, {
         reason,
@@ -44,12 +48,14 @@ export const appActions: InstanceRunners<
   },
   "apps.reactivate": async ({ appId }, { actor }) => {
     requireInstanceBadge("manage_services");
+    await teamFree(appId);
     return onceSaved(`apps.reactivate of ${appId}`, (saved) =>
       releaseAppSuspension(appId, { actor, onSaved: () => saved(ACCEPTED) }),
     );
   },
   "apps.close": async ({ appId, reason, graceDays }, { actor }) => {
     requireInstanceBadge("manage_services");
+    await teamFree(appId);
     return onceSaved(`apps.close of ${appId}`, (saved) =>
       scheduleAppClosure(appId, {
         reason,
@@ -61,6 +67,7 @@ export const appActions: InstanceRunners<
   },
   "apps.cancel_close": async ({ appId }, { actor }) => {
     requireInstanceBadge("manage_services");
+    await teamFree(appId);
     await cancelScheduledAppClosure(appId, { actor });
     return ACCEPTED;
   },

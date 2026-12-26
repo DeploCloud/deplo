@@ -13,7 +13,7 @@ import {
 import { actorName } from "../auth/current-user";
 import { recordActivity } from "../data/activity";
 import { extensionViewer, mayClickSome } from "../data/extension-pages";
-import { seedApp, seedServer } from "../data/app-graph-test-helpers";
+import { seedApp, seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import { listApps } from "../data/apps/listing";
 import {
   seedIdentity,
@@ -41,9 +41,12 @@ import {
   extensionUserGrants,
 } from "../db/schema/control-plane/extensions";
 import { users } from "../db/schema/control-plane/identity";
+import { serverIpAddresses } from "../db/schema/control-plane/network";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { UserError } from "../i18n/user-error";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import { AgentOfflineError } from "../infra/agent-client/errors";
 import {
   aloneHeld,
   getActiveTeamId,
@@ -91,6 +94,8 @@ const PERMISSIONS = [
   "apps.provision_template",
   "apps.suspend",
   "apps.deploy",
+  "apps.read",
+  "ip.assign",
   "servers.manage",
 ];
 
@@ -716,6 +721,38 @@ test("a call lands where its input says, whatever team the click came from", asy
       [TEAM_B, null, "deny"],
     ],
   );
+});
+
+test("a server that is off is tried again later, and what is gone is not found", async () => {
+  await seedServer(db);
+  await db.insert(serverIpAddresses).values({
+    serverId: SERVER_1,
+    address: "203.0.113.7",
+    kind: "dedicated",
+    createdAt: new Date().toISOString(),
+  });
+  __setAgentConnectorForTest(async () => {
+    throw new AgentOfflineError(SERVER_1);
+  });
+  const ctx: CallContext = {
+    run: await alone(),
+    manifest: (await hosting()).manifest as Manifest,
+    calls: 0,
+    toasts: [],
+  };
+  try {
+    const give = { serverId: SERVER_1, address: "203.0.113.7", teamId: TEAM_B };
+    for (const [action, input, code] of [
+      ["ip.assign", give, "UNAVAILABLE"],
+      ["apps.read", { appId: "prj_gone" }, "NOT_FOUND"],
+      ["apps.suspend", { appId: "prj_gone" }, "NOT_FOUND"],
+    ] as const) {
+      const r = await hostCall(ctx, action, JSON.stringify(input));
+      assert.equal(!r.ok && r.code, code, action);
+    }
+  } finally {
+    __setAgentConnectorForTest();
+  }
 });
 
 test("the profile's extension has 6000 calls a minute, any other 600 whatever its manifest says", async () => {

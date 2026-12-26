@@ -23,11 +23,12 @@ import {
 } from "../team-lifecycle/list";
 import {
   applyTeamSuspension,
+  lifecycleLock,
   releaseTeamSuspension,
 } from "../team-lifecycle/suspension";
 import { insertTeam, renameTeam } from "../teams";
 import { requireInstanceBadge } from "./gate";
-import { onceSaved } from "./on-saved";
+import { onceSaved, whenFree } from "./on-saved";
 import type { InstanceRunners } from "./runners";
 
 const PRESET = { one_app: SINGLE_APP_CEILING, managed: MANAGED_CEILING };
@@ -76,6 +77,7 @@ export const teamActions: InstanceRunners<
   },
   "teams.suspend": async ({ teamId, reason, payUrl }, { actor }) => {
     requireInstanceBadge("manage_services");
+    await whenFree(lifecycleLock(teamId));
     return onceSaved(`teams.suspend of ${teamId}`, (saved) =>
       applyTeamSuspension(teamId, {
         reason,
@@ -87,12 +89,14 @@ export const teamActions: InstanceRunners<
   },
   "teams.reactivate": async ({ teamId }, { actor }) => {
     requireInstanceBadge("manage_services");
+    await whenFree(lifecycleLock(teamId));
     return onceSaved(`teams.reactivate of ${teamId}`, (saved) =>
       releaseTeamSuspension(teamId, { actor, onSaved: () => saved(ACCEPTED) }),
     );
   },
   "teams.close": async ({ teamId, reason, graceDays }, { actor }) => {
     requireInstanceBadge("manage_services");
+    await whenFree(lifecycleLock(teamId));
     return onceSaved(`teams.close of ${teamId}`, (saved) =>
       scheduleTeamClosure(teamId, {
         reason,
@@ -104,11 +108,13 @@ export const teamActions: InstanceRunners<
   },
   "teams.cancel_close": async ({ teamId }, { actor }) => {
     requireInstanceBadge("manage_services");
+    await whenFree(lifecycleLock(teamId));
     await cancelScheduledClosure(teamId, { actor });
     return ACCEPTED;
   },
   "teams.ceiling": async ({ teamId, preset }, { actor }) => {
     requireInstanceBadge("manage_team_limits");
+    await whenFree(lifecycleLock(teamId));
     await writeTeamCeiling(teamId, preset && PRESET[preset], { actor });
     return null;
   },

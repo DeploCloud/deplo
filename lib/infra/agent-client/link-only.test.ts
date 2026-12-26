@@ -16,7 +16,7 @@ import {
 import { getServerById } from "../../data/servers/roster";
 import { LINK_CLOSE } from "../agent-link/protocol";
 import { doorClosed, doorOpened, onAgentLink } from "../agent-link/registry";
-import { dropAgentChannel } from "./channel-pool";
+import { dropAgentChannel, withLinkWait } from "./channel-pool";
 import { __setAgentConnectorForTest, connectAgent, openAgent } from "./connect";
 import type { AgentConnection } from "./connection";
 import {
@@ -123,6 +123,16 @@ test("a server whose link never comes is offline after the wait, and still never
   const waited = performance.now() - started;
   assert.ok(waited > 9_500 && waited < 12_000, `waited ${waited} ms`);
   assert.equal(agent.connections().opened, 0, "nothing dialed it");
+});
+
+test("a caller with less time stops waiting sooner", async () => {
+  await seed();
+  const started = performance.now();
+  await assert.rejects(
+    withLinkWait(300, () => connectAgent(SERVER)),
+    AgentOfflineError,
+  );
+  assert.ok(performance.now() - started < 2_000);
 });
 
 test("over its link, a server takes every call, not only the ones that bring it over", async () => {

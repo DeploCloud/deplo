@@ -66,7 +66,7 @@ export interface AssignAddressInput {
   appId?: string | null;
 }
 
-const poolLock = (serverId: string) => `ip-pool:${serverId}`;
+export const poolLock = (serverId: string) => `ip-pool:${serverId}`;
 
 export async function assignAddress(
   input: AssignAddressInput,
