@@ -1,6 +1,7 @@
 import { isDatastoreImage } from "../../databases/images";
 import { loadComposeDoc, servicesOf } from "./document";
-import { isReservedSharedName, serviceReservedClaim } from "./networks";
+import { serviceReservedClaim } from "./networks";
+import { isReservedSharedName } from "./reserved-names";
 
 export function composeServiceNames(composeYaml: string): string[] {
   const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(

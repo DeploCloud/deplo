@@ -18,7 +18,7 @@ import { needsOwnEnvironment, ownEnvironmentFor } from "./own-environment";
 import { requireCapability, requireMembership } from "../../membership";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
-import { isReservedSharedName } from "../../deploy/compose-lint/networks";
+import { isReservedSharedName } from "../../deploy/compose-lint/reserved-names";
 import {
   CLASH_SUBJECT,
   assertNoNameClash,

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { servicesOf } from "@/lib/deploy/compose-lint/document";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
@@ -33,7 +32,8 @@ import { DocsLink } from "@/components/ui/docs-link";
 export interface AddDomainApp {
   id: string;
   name: string;
-  compose?: string | null;
+  /** The compose file's services, empty for any other App. */
+  services: string[];
   defaultPort?: number;
 }
 
@@ -65,10 +65,7 @@ export function AddDomain({
   const autoDns = zone !== null;
   const tunnel = autoDns && wantsTunnel;
 
-  const services = React.useMemo(
-    () => Object.keys(servicesOf(project.compose ?? null) ?? {}),
-    [project.compose],
-  );
+  const { services } = project;
 
   function reset() {
     setName("");

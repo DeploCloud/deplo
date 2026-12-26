@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
-import { servicesOf } from "@/lib/deploy/compose-lint/document";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
@@ -92,7 +91,7 @@ export function DomainRows({
 
 export function DomainRow({
   domain,
-  compose,
+  services,
   isCompose,
   showContainer,
   serverIp,
@@ -105,7 +104,8 @@ export function DomainRow({
   /** Domains connected for automatic DNS that the viewer may use in this team. */
   autoDnsZones?: string[];
   siblings?: { name: string; redirectTo?: string | null }[];
-  compose?: string | null;
+  /** The compose file's services, empty for any other App. */
+  services: string[];
   isCompose: boolean;
   showContainer: boolean;
   serverIp?: string | null;
@@ -126,10 +126,6 @@ export function DomainRow({
   const { hide, restore } = useOptimisticRow(domain.id);
   const [editOpen, setEditOpen] = React.useState(false);
   const [verifying, setVerifying] = React.useState(false);
-  const services = React.useMemo(
-    () => Object.keys(servicesOf(compose ?? null) ?? {}),
-    [compose],
-  );
 
   const service = (domain.service ?? "").trim();
   const container = service || `deplo-${domain.appSlug}`;

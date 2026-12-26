@@ -57,6 +57,7 @@ test("the domains render before their DNS was read, and the wrong record streams
                 domains: [domain],
                 isCompose: false,
                 showContainer: false,
+                services: [],
                 ...shared,
               }),
             ),

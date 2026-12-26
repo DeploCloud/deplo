@@ -8,7 +8,6 @@ import { autoDnsZones } from "@/lib/data/dns-providers/provision";
 import { productionDomain } from "@/lib/deploy/domains";
 import { generatedDomainZone } from "@/lib/data/instance-settings/generated-zone";
 import { composeServiceNames } from "@/lib/deploy/compose-stack/compose-read";
-import { redactComposeForDisplay } from "@/lib/deploy/compose-redact";
 import { usesComposeStack } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -47,15 +46,12 @@ export default async function AppDomainsPage(
     ? productionDomain(project.slug, serverIp, zone)
     : undefined;
   const isComposeStack = usesComposeStack(project);
-  const containerCount = isComposeStack
-    ? composeServiceNames(project.compose).length
-    : 1;
+  const services = composeServiceNames(project.compose);
+  const containerCount = isComposeStack ? services.length : 1;
   const showContainer =
     containerCount > 1 ||
     (isComposeStack && domains.some((d) => !(d.service ?? "").trim()));
 
-  const composeForBrowser =
-    project.compose == null ? null : redactComposeForDisplay(project.compose);
   return (
     <PendingCreateProvider count={domains.length}>
       <div className="space-y-4">
@@ -72,7 +68,7 @@ export default async function AppDomainsPage(
               project={{
                 id: project.id,
                 name: project.name,
-                compose: composeForBrowser,
+                services,
                 defaultPort: project.build.port,
               }}
               suggestedDomain={suggestedDomain}
@@ -102,7 +98,7 @@ export default async function AppDomainsPage(
           <DomainTable
             domains={domains}
             autoDnsZones={autoDns}
-            compose={composeForBrowser}
+            services={services}
             isCompose={isComposeStack}
             showContainer={showContainer}
             suggestedDomain={suggestedDomain}

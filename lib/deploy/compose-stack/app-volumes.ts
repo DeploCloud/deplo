@@ -4,7 +4,7 @@ import type { MountPropagation } from "../../types/container";
 import { isUnnamedEntry } from "../../apps/unnamed-volumes";
 import { mountOptions } from "../../apps/volume-model";
 import { hostVolumeName } from "../../utils";
-import { isReservedSharedName } from "../compose-lint/networks";
+import { isReservedSharedName } from "../compose-lint/reserved-names";
 import { composeServiceReplicas } from "../replicas";
 import { userError } from "../../i18n/user-error";
 import type { App, ComposeDoc, ComposeStackInput } from "./types";
