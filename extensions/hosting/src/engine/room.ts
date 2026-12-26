@@ -9,8 +9,8 @@ import {
   type ServiceRow,
   type Sold,
 } from "../shared/types";
-import { isFree } from "./ips";
-import { allTeams, dataOf } from "./run";
+import { isFree, mustList } from "./ips";
+import { allTeams, askAgain, dataOf } from "./run";
 
 export interface Room {
   serverId: string;
@@ -128,7 +128,10 @@ export function fits(
 export const sellsOn = (s: ServerCapacity) =>
   s.online && (s.sharedUserIds !== true || s.accepted);
 
-/** The free addresses for `count` more, or null when they are not enough. A shared kind needs a shared one. */
+/**
+ * The free addresses for `count` more, or null when they are not enough. A shared kind needs a shared one.
+ * It throws when the pool has enough and the server did not say which of them it has.
+ */
 export async function addressesOn(
   serverId: string,
   kind: Sold["ip_kind"],
@@ -136,8 +139,12 @@ export async function addressesOn(
   busy: ServiceRow[],
 ): Promise<string[] | null> {
   const pool = await call("ip.pool.read", { serverId });
-  if (kind === "shared")
-    return pool.some((p) => p.kind === "shared" && p.onServer) ? [] : null;
+  if (kind === "shared") {
+    const shared = pool.filter((p) => p.kind === "shared");
+    if (shared.some((p) => p.onServer)) return [];
+    if (shared.length) mustList(pool);
+    return null;
+  }
   const waiting = busy.filter(
     (s) =>
       s.ip_kind === "dedicated" &&
@@ -158,7 +165,10 @@ export async function addressesOn(
       );
   }
   const free = pool.filter(isFree).slice(promised, promised + count);
-  return free.length === count ? free.map((p) => p.address) : null;
+  if (free.length === count) return free.map((p) => p.address);
+  const unheld = pool.filter((p) => p.kind === "dedicated" && !p.holder);
+  if (unheld.length >= promised + count) mustList(pool);
+  return null;
 }
 
 const roomiest = (a: ServerCapacity, b: ServerCapacity) =>
@@ -214,15 +224,16 @@ export async function findRoom(
     )
     .sort(roomiest)
     .slice(0, SERVERS_TRIED);
-  for (const { serverId } of candidates) {
-    const addresses = await addressesOn(
-      serverId,
-      sold.ip_kind,
-      sold.ip_count,
-      busy,
-    );
-    if (addresses) return ok({ serverId, addresses });
-  }
+  let silent: ReturnType<typeof askAgain> | undefined;
+  for (const { serverId } of candidates)
+    try {
+      const { ip_kind, ip_count } = sold;
+      const addresses = await addressesOn(serverId, ip_kind, ip_count, busy);
+      if (addresses) return ok({ serverId, addresses });
+    } catch (e) {
+      silent = askAgain(e);
+    }
+  if (silent) return silent;
   return noRoom(
     candidates.length
       ? "No server with room for this product has an IP address for it. Add one in IP addresses."

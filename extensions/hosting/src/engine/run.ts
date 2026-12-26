@@ -8,14 +8,15 @@ import {
 } from "../shared/host";
 import { queueCallback } from "../shared/outbox";
 import { all, release, update } from "../shared/store";
-import type {
-  CustomerRow,
-  Job,
-  LifecycleOp,
-  Mode,
-  Owner,
-  Refusal,
-  ServiceRow,
+import {
+  type CustomerRow,
+  type Job,
+  type LifecycleOp,
+  type Mode,
+  type Owner,
+  type Refusal,
+  refuse,
+  type ServiceRow,
 } from "../shared/types";
 
 export const EPOCH = "1970-01-01T00:00:00.000Z";
@@ -259,6 +260,13 @@ export const explained = (e: Refused): Refusal =>
   e.code === "UNAVAILABLE"
     ? problem("server_unreachable", "provider", e.message)
     : problem("unavailable", e.unclear ? "deplo" : "provider", e.message);
+
+/** What whoever asks hears when a server does not answer: the same request may do later. */
+export function askAgain(e: unknown) {
+  if (!(e instanceof Refused)) throw e;
+  const { code, owner, message } = explained(e);
+  return refuse(code, owner, message, { retryAfter: 60 });
+}
 
 /** The next step, how long to wait before this one runs again, or null when the job is over. */
 export type Next = string | number | null;

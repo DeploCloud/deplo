@@ -23,10 +23,10 @@ import {
 } from "./room";
 import {
   act,
+  askAgain,
   at,
   elsewhere,
   errorOf,
-  explained,
   mustAnswer,
   type Next,
   NEXT_MINUTE,
@@ -156,22 +156,17 @@ async function objection(s: ServiceRow, plan: Plan) {
         "The service's server has no room for the new plan. Free some space there, or move the service to another server.",
       );
   }
-  if (
-    plan.ip_count > kept &&
-    !(await addressesOn(s.server_id!, plan.ip_kind, plan.ip_count - kept, busy))
-  ) {
-    try {
-      await mustAnswer(s.server_id!);
-    } catch (e) {
-      if (!(e instanceof Refused)) throw e;
-      const { code, owner, message } = explained(e);
-      return refuse(code, owner, message, { retryAfter: 60 });
-    }
-    return noRoom(
-      "The service's server has no IP address for the new plan. Add one in IP addresses.",
-    );
+  if (plan.ip_count <= kept) return null;
+  const [id, missing] = [s.server_id!, plan.ip_count - kept];
+  try {
+    if (await addressesOn(id, plan.ip_kind, missing, busy)) return null;
+    await mustAnswer(id);
+  } catch (e) {
+    return askAgain(e);
   }
-  return null;
+  return noRoom(
+    "The service's server has no IP address for the new plan. Add one in IP addresses.",
+  );
 }
 
 const addressesOf = async ({ id }: ServiceRow) =>

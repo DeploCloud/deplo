@@ -16,6 +16,15 @@ import {
 export const isFree = (p: PoolAddress) =>
   p.kind === "dedicated" && !p.usual && p.onServer && !p.holder;
 
+/** The agent names the address it goes out from: with none, it did not answer in time and none looks free. */
+export function mustList(pool: PoolAddress[]): void {
+  if (!pool.some((p) => p.usual))
+    throw new Refused(
+      "UNAVAILABLE",
+      "The server does not say which addresses it has.",
+    );
+}
+
 /** An App that opens ports needs the address on its team before it exists. */
 export async function opensPorts(
   s: Pick<ServiceRow, "template_slug" | "variant_slug">,
@@ -205,12 +214,7 @@ export async function settleIps(
       (p) => isFree(p) && !data.refused?.includes(p.address),
     );
     if (!free) {
-      // The agent names the one it goes out from: with none, it did not answer in time.
-      if (!pool.some((p) => p.usual))
-        throw new Refused(
-          "UNAVAILABLE",
-          "The server does not say which addresses it has.",
-        );
+      mustList(pool);
       await mustAnswer(serverId);
       return "none";
     }

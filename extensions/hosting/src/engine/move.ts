@@ -14,6 +14,7 @@ import {
 import {
   act,
   ADDRESS_MISSING,
+  askAgain,
   at,
   elsewhere,
   errorOf,
@@ -80,10 +81,14 @@ export async function prepareMove(
     }
   if (!sellsOn(server) || !fits(server, need, busy, empty))
     return noRoom("The new server has no room for the service.").error;
-  if (!(await addressesOn(serverId, s.ip_kind, s.ip_count, busy)))
-    return noRoom(
-      "The new server has no IP address for the service. Add one in IP addresses.",
-    ).error;
+  try {
+    if (!(await addressesOn(serverId, s.ip_kind, s.ip_count, busy)))
+      return noRoom(
+        "The new server has no IP address for the service. Add one in IP addresses.",
+      ).error;
+  } catch (e) {
+    return askAgain(e).error;
+  }
   Object.assign(data, {
     attempt: at(),
     from: s.server_id!,

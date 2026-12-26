@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, mock, test } from "node:test";
 import type { PoolAddress } from "@deplocloud/sdk/manifest";
 import { DeploError } from "@deplocloud/sdk/test";
-import { changePlan } from "../src/engine";
+import { changePlan, findRoom, move } from "../src/engine";
 import { one } from "../src/shared/store";
 import {
   aNewCustomer,
@@ -168,6 +168,45 @@ test("the link drops while an address, or a domain, is given: the order goes on"
     assert.equal((await lab.service()).state, "active", action);
     assert.equal(lab.held().length, 1, action);
   }
+});
+
+test("a server whose agent is late with its addresses: whoever asks is told to try again, not that none is free", async () => {
+  const lab = await anActive();
+  const pool = lab.host.answers["ip.pool.read"] as (
+    i: unknown,
+  ) => PoolAddress[];
+  const late = () => {
+    lab.host.answers["ip.pool.read"] = (i: never) =>
+      pool(i).map((p) => ({ ...p, onServer: p.usual, usual: false }));
+  };
+  const own = aProduct({ id: "own", ip_kind: "dedicated" });
+  const room = (product = own) =>
+    lab.run(() => findRoom("int_1", null, product, null));
+  const wants = async (n: number) => {
+    const s = await lab.service();
+    return [
+      await room({ ...own, ip_count: n }),
+      await lab.run(() => changePlan(s, { ...own, ip_count: n }, null, time())),
+    ].map((r) => !r.ok && [r.error.code, r.error.retryAfter]);
+  };
+  late();
+  const again = ["server_unreachable", 60];
+  assert.deepEqual(await wants(1), [again, again]);
+  const none = ["no_capacity", undefined];
+  assert.deepEqual(await wants(50), [none, none], "the pool has not so many");
+
+  lab.host.answers["ip.pool.read"] = pool;
+  assert.ok((await room()).ok);
+  let s = await lab.service();
+  assert.ok((await lab.run(() => changePlan(s, own, null, time()))).ok);
+  await lab.settle();
+  late();
+  s = await lab.service();
+  const moved = await lab.run(() => move(s, "srv_2", time()));
+  assert.deepEqual(
+    !moved.ok && [moved.error.code, moved.error.retryAfter],
+    again,
+  );
 });
 
 test("a plan with more addresses on a server that is off: it says so", async () => {
