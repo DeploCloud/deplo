@@ -53,6 +53,13 @@ function markDisconnected(): void {
   for (const listener of listeners) listener();
 }
 
+/** The panel is back and this tab was not reloaded (unsaved changes kept it open): let it work again. */
+export function resumeServerConnection(): void {
+  if (state === "connected") return;
+  state = "connected";
+  for (const listener of listeners) listener();
+}
+
 export function checkServerConnection(): Promise<void> {
   if (state === "disconnected") return Promise.resolve();
   inFlightCheck ??= (async () => {

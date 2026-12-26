@@ -1,13 +1,19 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 
-import { gql, gqlAction, GraphQLRequestError } from "./graphql-client";
+import {
+  gql,
+  gqlAction,
+  gqlSubscribe,
+  GraphQLRequestError,
+} from "./graphql-client";
 import { clientText } from "./i18n/client-text";
 import {
   ServerUnreachableError,
   __resetServerConnectionForTests,
   checkServerConnection,
   getServerConnectionSnapshot,
+  resumeServerConnection,
 } from "./server-connection";
 
 const HTML_ERROR_PAGE =
@@ -157,4 +163,36 @@ test("a successful query is untouched", async () => {
   stubFetch(() => jsonResponse({ data: { me: { id: "usr_1" } } }));
   const data = await gql<{ me: { id: string } }>("{ me { id } }");
   assert.deepEqual(data, { me: { id: "usr_1" } });
+});
+
+const next = (n: number) =>
+  `event: next\ndata: ${JSON.stringify({ data: { n } })}\n\n`;
+
+/** Reads a subscription until it has had `count` values, or 3 s pass. */
+async function readLive(count: number): Promise<number[]> {
+  const seen: number[] = [];
+  const stop = gqlSubscribe<{ n: number }>(
+    "subscription { n }",
+    undefined,
+    (data) => seen.push(data.n),
+  );
+  const until = Date.now() + 3_000;
+  while (seen.length < count && Date.now() < until)
+    await new Promise((r) => setTimeout(r, 20));
+  stop();
+  return seen;
+}
+
+test("a tab that stays open after an outage works again", async () => {
+  stubFetch(() => jsonResponse({ data: { ok: true } }));
+  await checkServerConnection();
+  await assert.rejects(() => gql("{ ok }"), ServerUnreachableError);
+
+  stubFetch(() => new Response(next(1)));
+  const live = readLive(1);
+  resumeServerConnection();
+  assert.deepEqual(await live, [1], "live data comes back too");
+
+  stubFetch(() => jsonResponse({ data: { ok: true } }));
+  assert.deepEqual(await gql("{ ok }"), { ok: true });
 });

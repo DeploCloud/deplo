@@ -12,6 +12,7 @@ import {
   checkServerConnection,
   getServerConnectionSnapshot,
   probeServerReachable,
+  resumeServerConnection,
   subscribeServerConnection,
 } from "@/lib/server-connection";
 import { Spinner } from "@/components/ui/spinner";
@@ -50,6 +51,12 @@ const RECONNECT_BASE_DELAY_MS = 2_000;
 const RECONNECT_MAX_DELAY_MS = 30_000;
 const RECONNECT_BACKOFF = 1.7;
 const RESTORED_RELOAD_DELAY_MS = 900;
+
+// The browser asks before dropping unsaved changes, and "Stay" cancels the reload.
+function reloadPage(): void {
+  window.location.reload();
+  window.setTimeout(resumeServerConnection, 2_000);
+}
 
 type ReconnectPhase = "reconnecting" | "restored";
 
@@ -97,10 +104,7 @@ function useAutoReconnect(): {
       if (reachable) {
         stopped = true;
         setPhase("restored");
-        reloadTimer = window.setTimeout(
-          () => window.location.reload(),
-          RESTORED_RELOAD_DELAY_MS,
-        );
+        reloadTimer = window.setTimeout(reloadPage, RESTORED_RELOAD_DELAY_MS);
         return;
       }
       delay = Math.min(
@@ -237,7 +241,7 @@ function DisconnectedNotification() {
           size="sm"
           variant="secondary"
           className="relative overflow-hidden rounded-full"
-          onClick={() => (restored ? window.location.reload() : retryNow())}
+          onClick={() => (restored ? reloadPage() : retryNow())}
         >
           {!restored && !checking && (
             <motion.span
