@@ -55,6 +55,7 @@ type Defaulted =
   | "window_start"
   | "window_count"
   | "lease_until"
+  | "dead_runs"
   | "next_run_at"
   | "checked_at"
   | "next_at"
@@ -157,6 +158,7 @@ export async function claim<T extends Leased>(
   table: T,
   key: Where<T>,
   forMs = 60_000,
+  set: Partial<Rows[T]> = {},
 ): Promise<string | null> {
   const token = randomId("lease");
   const now = Date.now();
@@ -164,6 +166,7 @@ export async function claim<T extends Leased>(
     table,
     { ...key, lease_until: { lt: new Date(now).toISOString() } },
     {
+      ...(set as object),
       lease_token: token,
       lease_until: new Date(now + forMs).toISOString(),
     },

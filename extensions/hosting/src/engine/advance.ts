@@ -1,4 +1,4 @@
-import type { Budget } from "../shared/host";
+import { attempt, type Budget } from "../shared/host";
 import { all, claim, one, settings, update } from "../shared/store";
 import {
   type Job,
@@ -15,6 +15,7 @@ import { PLAN } from "./plan";
 import { findRoom } from "./room";
 import {
   at,
+  errorOf,
   explained,
   fail,
   keyOf,
@@ -82,15 +83,24 @@ async function step(run: Run): Promise<Next> {
 /** What a step costs at most, give or take: a run has 100 calls, and whoever starts it needs some. */
 const CALLS_EACH = 6;
 
+/** A service whose run dies comes back later each time, so that it never takes the turn of the others. */
+const afterDeath = (dead: number) =>
+  Math.min(NEXT_MINUTE * 2 ** dead, 30 * NEXT_MINUTE);
+
 /** Works on one service while there is time, and calls; null when it did not even read it. */
 export async function work(
-  service: Pick<ServiceRow, "integration_id" | "order_id" | "job">,
+  service: Pick<ServiceRow, "integration_id" | "order_id" | "job"> &
+    Partial<Pick<ServiceRow, "dead_runs">>,
   budget: Budget,
   calls = 72,
 ): Promise<{ service: ServiceRow | null; spent: number }> {
   if (!service.job || !budget.has(SLOW)) return { service: null, spent: 0 };
   const key = keyOf(service);
-  const token = await claim("services", key);
+  const dead = service.dead_runs ?? 0;
+  const token = await claim("services", key, undefined, {
+    dead_runs: dead + 1,
+    next_run_at: at(afterDeath(dead)),
+  });
   const row = await one("services", key);
   if (!token || !row) return { service: row, spent: 2 };
   const customer = await one("customers", { id: row.customer_id });
@@ -115,7 +125,7 @@ export async function work(
     // Once it takes things away, a run that dies must not leave a creation that goes on.
     if (row.job && row.job !== job) await run.save();
   }
-  await run.end({ next_run_at: at(wait) });
+  await run.end({ next_run_at: at(wait), dead_runs: 0 });
   return { service: row, spent };
 }
 
@@ -138,15 +148,47 @@ export async function wake(appId: string): Promise<void> {
 
 /** A long job leaves some of the run to the others. */
 const SHARE = 40;
+/** Two calls each. */
+const OFF_EACH_MINUTE = 10;
+
+/** What waits for a server that is off gives up its turn at once; how many calls it took to say so. */
+async function setAside(now: string): Promise<number> {
+  const { value } = await attempt("servers.capacity", {});
+  const off = (value ?? []).filter((s) => !s.online).slice(0, OFF_EACH_MINUTE);
+  for (const { serverId, name } of off) {
+    const where = {
+      server_id: serverId,
+      next_run_at: { lte: now },
+      lease_until: { lt: now },
+    };
+    const wait = {
+      next_run_at: at(NEXT_MINUTE),
+      ...errorOf(
+        problem("server_unreachable", "provider", `${name} does not answer.`),
+      ),
+    };
+    // Past its deadline a creation has to end.
+    await update(
+      "services",
+      { ...where, job: "create", deadline_at: { gt: now } },
+      wait,
+    );
+    await update("services", { ...where, job: "plan" }, wait);
+  }
+  return 1 + 2 * off.length;
+}
 
 export async function runAdvance(budget: Budget): Promise<void> {
   const now = at();
+  let left = 80 - (await setAside(now));
   const due = await all(
     "services",
     { job: { ne: null }, next_run_at: { lte: now }, lease_until: { lt: now } },
-    { orderBy: [{ column: "next_run_at" }], limit: 20 },
+    {
+      orderBy: [{ column: "dead_runs" }, { column: "next_run_at" }],
+      limit: 20,
+    },
   );
-  let left = 80;
   for (const s of due) {
     if (left < 10 || !budget.has(SLOW)) return;
     const share = due.length > 1 ? Math.min(left, SHARE) : left;

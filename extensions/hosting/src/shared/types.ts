@@ -226,6 +226,8 @@ export interface ServiceRow extends Sold {
   deadline_at: string | null;
   lease_token: string | null;
   lease_until: string;
+  /** Runs in a row that died while working on it. */
+  dead_runs: number;
   next_run_at: string;
   checked_at: string;
   server_id: string | null;

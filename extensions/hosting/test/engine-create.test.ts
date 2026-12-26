@@ -226,15 +226,17 @@ test("a link that was sent is not made again: the second would break the first",
   const lab = await ordered({})();
   await go(lab);
   lab.tick();
+  /** The longest wait after a run that died. */
+  const later = 31 * 60_000;
   // The run dies with the callback written and the service not yet active.
   for (let n = 1; !(await lab.told()).length; n++) {
     assert.ok(n < 40);
     lab.host.dieAfter(n);
     await lab.host.schedule("advance").catch(() => {});
-    if (!(await lab.told()).length) lab.tick();
+    if (!(await lab.told()).length) lab.tick(later);
   }
   assert.equal((await lab.service()).state, "provisioning");
-  lab.tick();
+  lab.tick(later);
   await lab.host.schedule("advance");
   const calls = lab.host.calls.map((c) => c.action);
   assert.equal((await lab.service()).state, "active");

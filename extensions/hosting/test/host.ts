@@ -23,6 +23,8 @@ export class HostingHost extends FakeHost {
   private lost: string[] = [];
   private stopAfter: number | null = null;
   private broken: DeploError | null = null;
+  /** Ends the run that is going on, as its time would: for an answer that hangs. */
+  die: () => void = () => {};
 
   constructor(answers: Answers = {}) {
     const deplo = new Deplo();
@@ -102,6 +104,10 @@ export class HostingHost extends FakeHost {
         end = reject;
       });
       died.catch(() => {});
+      this.die = () => {
+        over = true;
+        end(new DeploError("TIMEOUT", "The run died."));
+      };
       globalThis.__deplo = {
         call: async (action, input) => {
           if (over) return never();
@@ -118,10 +124,7 @@ export class HostingHost extends FakeHost {
               throw e;
             },
           );
-          if (last) {
-            over = true;
-            end(new DeploError("TIMEOUT", "The run died."));
-          }
+          if (last) this.die();
           if (over) return never();
           const lost = this.lost.indexOf(action);
           if (lost >= 0) this.lost.splice(lost, 1);
@@ -248,6 +251,7 @@ export const aService = (change: Partial<ServiceRow> = {}): ServiceRow => ({
   deadline_at: null,
   lease_token: null,
   lease_until: "1970-01-01T00:00:00.000Z",
+  dead_runs: 0,
   next_run_at: AT,
   checked_at: AT,
   server_id: "srv_1",

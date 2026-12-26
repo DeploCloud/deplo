@@ -320,6 +320,7 @@
           "type": "timestamptz",
           "default": "1970-01-01T00:00:00Z"
         },
+        "dead_runs": { "type": "integer", "default": 0 },
         "next_run_at": {
           "type": "timestamptz",
           "default": "now"
