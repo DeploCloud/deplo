@@ -55,7 +55,12 @@ export function AppSearch({
   React.useEffect(() => {
     viewRef.current = view;
   }, [view]);
+  const openedRef = React.useRef(false);
   React.useEffect(() => {
+    const opening = !openedRef.current;
+    openedRef.current = true;
+    if (opening && buildHref(q, viewRef.current) === `/${location.search}`)
+      return;
     const id = setTimeout(() => {
       router.replace(buildHref(q, viewRef.current));
     }, 250);
