@@ -9,6 +9,9 @@ import type { AlertKey } from "../types/notification";
 interface Seen {
   state: string;
   at: number;
+  // When this stretch of tries began: `at` moves on each new try of an alert that reached nobody.
+  since: number;
+  lost?: boolean;
 }
 
 const KEY = Symbol.for("deplo.notify.cooldown");
@@ -39,6 +42,8 @@ const COOLDOWN_MS: Partial<Record<AlertKey, number>> = {
 };
 
 const DEFAULT_COOLDOWN_MS = 30 * 60_000;
+// A dead channel is not dialed on every tick of whoever keeps reporting.
+const LOST_COOLDOWN_MS = 5 * 60_000;
 
 export function shouldFire(
   key: AlertKey,
@@ -48,11 +53,26 @@ export function shouldFire(
 ): boolean {
   const slot = `${key}:${id}`;
   const seen = store.get(slot);
+  const cooldown = COOLDOWN_MS[key] ?? DEFAULT_COOLDOWN_MS;
+  let since = now;
   if (seen && seen.state === state) {
-    if (now - seen.at < (COOLDOWN_MS[key] ?? DEFAULT_COOLDOWN_MS)) return false;
+    if (now - seen.at < (seen.lost ? LOST_COOLDOWN_MS : cooldown)) return false;
+    if (seen.lost && now - seen.since < cooldown) since = seen.since;
   }
-  store.set(slot, { state, at: now });
+  store.set(slot, { state, at: now, since });
   return true;
+}
+
+/** Nobody got the alert: the next report of the same state may send it again. */
+export function markLost(key: AlertKey, id: string, state: string): void {
+  const seen = store.get(`${key}:${id}`);
+  if (seen?.state === state) seen.lost = true;
+}
+
+/** Whether the alert that just fired is a new try of one that reached nobody. */
+export function isSecondTry(key: AlertKey, id: string): boolean {
+  const seen = store.get(`${key}:${id}`);
+  return !!seen && seen.since < seen.at;
 }
 
 const MAX_COOLDOWN_MS = Math.max(

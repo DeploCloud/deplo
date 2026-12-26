@@ -221,7 +221,10 @@ export async function sendWebPushTo(
       );
 
   const firstError = results.find((r) => r.status === "rejected");
-  if (subs.length === 1 && firstError && firstError.status === "rejected") {
+  if (
+    firstError?.status === "rejected" &&
+    results.every((r) => r.status === "rejected")
+  ) {
     console.error("[deplo] web push failed:", firstError.reason);
     const status = (firstError.reason as { statusCode?: number } | undefined)
       ?.statusCode;

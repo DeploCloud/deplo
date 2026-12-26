@@ -27,6 +27,7 @@ import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
 } from "../data/servers/addresses";
+import { __setRetryDelaysForTest } from "./dispatch";
 import type { NotificationChannelInput } from "../types/notification";
 import { savePushSubscription, sendWebPushTo } from "./web-push";
 
@@ -125,12 +126,14 @@ test("a DNS alert about an app a scoped member reaches is pushed to them", async
     errors.mock.calls.some((c) =>
       String(c.arguments[1]).includes("not set up"),
     );
+  __setRetryDelaysForTest([]);
   try {
     await sweepDomainDns();
     for (let i = 0; i < 100 && !pushed(); i++)
       await new Promise((r) => setTimeout(r, 20));
     assert.ok(pushed(), "the drift alert never reached the member's browser");
   } finally {
+    __setRetryDelaysForTest([1_000, 5_000]);
     __resetDnsResolve4ForTest();
     __resetAgentAddressesForTest();
   }

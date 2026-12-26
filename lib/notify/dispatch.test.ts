@@ -23,7 +23,11 @@ import {
 } from "../db/schema/control-plane/access-control";
 import { captureFetch, type FetchCapture } from "./fetch-capture-test-helpers";
 import { __resetCooldowns } from "./cooldown";
-import { dispatchAlertNow, dispatchServerAlertNow } from "./dispatch";
+import {
+  __setRetryDelaysForTest,
+  dispatchAlertNow,
+  dispatchServerAlertNow,
+} from "./dispatch";
 import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { serverTeams } from "../db/schema/control-plane/servers";
 import { seedServerRow } from "../data/infra-test-helpers";
@@ -44,12 +48,14 @@ let capture: FetchCapture | null = null;
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
+  __setRetryDelaysForTest([0, 0]);
 });
 
 after(async () => {
   __resetTestDb();
   await pg.close();
   setStoredPublicBaseUrl(null);
+  __setRetryDelaysForTest([1_000, 5_000]);
 });
 
 beforeEach(async () => {
@@ -240,7 +246,59 @@ test("one dead channel does not silence the others, and nothing throws", async (
     title: "x",
     body: "y",
   });
-  assert.equal(capture.calls.length, 4);
+  assert.equal(capture.calls.length, 6, "the dead one is tried three times");
+});
+
+test("a send that fails once is tried again, and reaches the channel once", async () => {
+  await seedChannels(["deployment_failed"]);
+  let down = true;
+  capture = captureFetch((url) => {
+    if (!url.includes("discord") || !down)
+      return new Response("{}", { status: 200 });
+    down = false;
+    return new Response("busy", { status: 503 });
+  });
+  await dispatchAlertNow({
+    teamId: TEAM_A,
+    key: "deployment_failed",
+    title: "x",
+    body: "y",
+  });
+  assert.equal(
+    capture.calls.filter((c) => c.url.includes("discord")).length,
+    2,
+  );
+  assert.equal(capture.calls.length, 5);
+});
+
+test("an alert that reached nobody is sent at a later report, one that reached somebody is not", async (t) => {
+  await seedChannels(["server_offline"]);
+  const offline = {
+    teamId: TEAM_A,
+    key: "server_offline" as const,
+    title: "eu-main-1 is offline",
+    body: "It stopped answering.",
+    dedupe: { id: "server:srv_1", state: "offline" },
+  };
+  let up: (url: string) => boolean = () => false;
+  capture = captureFetch(
+    (url) => new Response("{}", { status: up(url) ? 200 : 503 }),
+  );
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+
+  await dispatchAlertNow(offline);
+  assert.equal(capture.calls.length, 12);
+  await dispatchAlertNow(offline);
+  assert.equal(capture.calls.length, 12, "not on every tick");
+
+  now += 5 * 60_000;
+  up = (url) => url.includes("slack");
+  await dispatchAlertNow(offline);
+  assert.equal(capture.calls.length, 22);
+  now += 5 * 60_000;
+  await dispatchAlertNow(offline);
+  assert.equal(capture.calls.length, 22, "Slack has it already");
 });
 
 test("with no panel address, a path never leaks as a bare string", async () => {

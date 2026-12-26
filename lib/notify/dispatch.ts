@@ -5,8 +5,14 @@ import { instanceFrozen } from "../data/deplo-move/freeze";
 import { teamSlugById } from "../data/teams";
 import { withTeam } from "../team-path";
 import { publicBaseUrl } from "../public-url";
-import { CHANNEL_TIMEOUT_MS, sendToChannel } from "./channels";
-import { shouldFire } from "./cooldown";
+import { mapLimit } from "../utils";
+import {
+  CHANNEL_TIMEOUT_MS,
+  sendToChannel,
+  type AlertChannel,
+  type AlertMessage,
+} from "./channels";
+import { isSecondTry, markLost, shouldFire } from "./cooldown";
 import {
   instanceAdminTeamIds,
   teamsForInstanceAlerts,
@@ -26,6 +32,12 @@ export interface Alert extends Localized {
 }
 
 export { CHANNEL_TIMEOUT_MS };
+
+let retryDelaysMs = [1_000, 5_000];
+export function __setRetryDelaysForTest(ms: number[]): void {
+  retryDelaysMs = ms;
+}
+const TEAMS_AT_ONCE = 8;
 
 // Fire-and-forget sends, so a test can wait for them instead of for a clock.
 const inFlight = new Set<Promise<void>>();
@@ -48,9 +60,10 @@ export function dispatchAlert(alert: Alert): void {
 
 // The extensions that subscribe hear of it once, whatever the channels: loaded late, as a worker reaches all of lib/data.
 function tellExtensions(
-  key: AlertKey,
+  { key, dedupe }: Pick<Alert, "key" | "dedupe">,
   ids: { teamId?: string; appId?: string | null; serverId?: string },
 ): void {
+  if (dedupe && isSecondTry(key, dedupe.id)) return;
   track(
     import("../extensions/deliver-event")
       .then(({ deliverEvent }) =>
@@ -69,14 +82,47 @@ const repeated = ({ key, dedupe }: Pick<Alert, "key" | "dedupe">) =>
 
 export async function dispatchAlertNow(alert: Alert): Promise<void> {
   if (repeated(alert)) return;
-  tellExtensions(alert.key, alert);
-  await sendToTeam(alert);
+  tellExtensions(alert, alert);
+  await sendToTeams([alert.teamId], alert);
 }
 
-async function sendToTeam(alert: Omit<Alert, "dedupe">): Promise<void> {
+async function sendToTeams(
+  teamIds: string[],
+  alert: Omit<Alert, "teamId">,
+): Promise<void> {
+  const sent: (boolean | null)[] = [];
+  await mapLimit(teamIds, TEAMS_AT_ONCE, async (teamId) => {
+    sent.push(await sendToTeam({ ...alert, teamId }));
+  });
+  if (alert.dedupe && sent.includes(false) && !sent.includes(true))
+    markLost(alert.key, alert.dedupe.id, alert.dedupe.state);
+}
+
+async function sendWithRetries(
+  channel: AlertChannel,
+  msg: AlertMessage,
+): Promise<void> {
+  for (let tried = 0; ; tried++) {
+    try {
+      return await sendToChannel(
+        channel,
+        msg,
+        AbortSignal.timeout(CHANNEL_TIMEOUT_MS),
+      );
+    } catch (e) {
+      if (tried >= retryDelaysMs.length) throw e;
+      await new Promise((r) => setTimeout(r, retryDelaysMs[tried]));
+    }
+  }
+}
+
+/** Whether anyone got it; null when the team has no channel for it. */
+async function sendToTeam(
+  alert: Omit<Alert, "dedupe">,
+): Promise<boolean | null> {
   try {
     const channels = await channelsForAlert(alert.teamId, alert.key);
-    if (channels.length === 0) return;
+    if (channels.length === 0) return null;
 
     const base = publicBaseUrl();
     const slug = alert.path && base ? await teamSlugById(alert.teamId) : null;
@@ -90,15 +136,15 @@ async function sendToTeam(alert: Omit<Alert, "dedupe">): Promise<void> {
       appId: alert.appId,
     };
     const results = await Promise.allSettled(
-      channels.map((c) =>
-        sendToChannel(c, msg, AbortSignal.timeout(CHANNEL_TIMEOUT_MS)),
-      ),
+      channels.map((c) => sendWithRetries(c, msg)),
     );
     for (const r of results)
       if (r.status === "rejected")
         console.error("[deplo] alert channel failed:", r.reason);
+    return results.some((r) => r.status === "fulfilled");
   } catch (e) {
     console.error("[deplo] alert dispatch failed:", e);
+    return false;
   }
 }
 
@@ -120,9 +166,8 @@ export async function dispatchServerAlertNow(
   // Mid-move a server stops answering this Deplo by design (ADR-0035); before the dedupe, so a resume still alerts.
   if (await instanceFrozen()) return;
   if (repeated(alert)) return;
-  tellExtensions(alert.key, { serverId });
-  for (const teamId of await teamsForServerAlerts(serverId))
-    await sendToTeam({ ...alert, teamId });
+  tellExtensions(alert, { serverId });
+  await sendToTeams(await teamsForServerAlerts(serverId), alert);
 }
 
 type InstanceAlert = Omit<Alert, "teamId"> & {
@@ -135,12 +180,8 @@ export async function dispatchToTeams(
   { serverId, ...alert }: InstanceAlert,
 ): Promise<void> {
   if (repeated(alert)) return;
-  tellExtensions(alert.key, { serverId });
-  try {
-    for (const teamId of teamIds) await sendToTeam({ ...alert, teamId });
-  } catch (e) {
-    console.error("[deplo] alert fan-out failed:", e);
-  }
+  tellExtensions(alert, { serverId });
+  await sendToTeams(teamIds, alert);
 }
 
 /** An alert for the instance admins only, on any Deplo: it may name another team and what it runs. */
