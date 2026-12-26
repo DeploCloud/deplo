@@ -106,6 +106,43 @@ test("a hand-picked capability set is NOT adopted - it stays Custom", async () =
   assert.deepEqual(odd.capabilities.slice().sort(), ["manage_backups", "view"]);
 });
 
+test("a hand-picked set equal to a limited role's keeps the whole team", async () => {
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: "odd", teamId: TEAM_A, role: "viewer" },
+    ],
+  });
+  await db.insert(projectsTable).values({
+    id: "proj_1",
+    teamId: TEAM_A,
+    name: "One",
+    slug: "one",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const member = byName(await asOwner(() => listRoles()), "Member");
+  await asOwner(() =>
+    updateRole({
+      id: member.id,
+      name: member.name,
+      capabilities: ["view", "deploy_apps"],
+      scope: { projectIds: ["proj_1"] },
+    }),
+  );
+  await asOwner(() =>
+    updateMember({
+      userId: "odd",
+      role: "member",
+      capabilities: ["view", "deploy_apps"],
+    }),
+  );
+  const odd = (await asOwner(() => listMembers())).find(
+    (m) => m.userId === "odd",
+  )!;
+  assert.equal(odd.roleId, null);
+});
+
 test("createRole: named, view is implied, duplicate names refused", async () => {
   await seedIdentity(db);
   const role = await asOwner(() =>

@@ -124,7 +124,7 @@ async function adoptMatchingMemberships(
     list.push(r.capability as Capability);
     capsByRole.set(r.roleId, list);
   }
-  // Adoption compares effective sets, so a hand-picked superset must never be adopted into a scoped role.
+  // A scoped role would narrow the member to its scope, however equal the sets.
   const scopedRoles = new Set(
     roleIds.length
       ? (
@@ -144,12 +144,10 @@ async function adoptMatchingMemberships(
   const adoptions = rows.flatMap((m) => {
     const targetId = byKey.get(m.role as Role);
     return targetId &&
+      !scopedRoles.has(targetId) &&
       sameCapabilities(
         caps.get(m.id) ?? [],
-        effectiveRoleCapabilities(
-          capsByRole.get(targetId) ?? [],
-          scopedRoles.has(targetId),
-        ),
+        effectiveRoleCapabilities(capsByRole.get(targetId) ?? [], false),
       )
       ? [{ id: m.id, roleId: targetId }]
       : [];
