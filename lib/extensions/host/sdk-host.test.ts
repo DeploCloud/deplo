@@ -1,0 +1,86 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+
+import { seedApp, seedServer } from "../../data/app-graph-test-helpers";
+import {
+  seedIdentity,
+  TEAM_A,
+  TEAM_B,
+  USER_1,
+} from "../../data/identity-test-helpers";
+import {
+  grantInstance,
+  HOSTING_EXT,
+  seedHostingExtension,
+  seedProfile,
+} from "../../data/instance-actions/instance-test-helpers";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import { extensionBadges } from "../../db/schema/control-plane/extensions";
+import { users } from "../../db/schema/control-plane/identity";
+import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
+import { openRun } from "../judge";
+import { type CallContext, hostCall } from "./sdk-host";
+
+const STAFF = "user_staff";
+const APP = "prj_customer";
+
+let db: TestDb;
+let pg: PGlite;
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await truncateAll(pg);
+  await seedProfile("hosting");
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner" },
+      { id: STAFF, teamId: TEAM_B, role: "owner", isInstanceAdmin: false },
+    ],
+  });
+  await db.update(users).set({ twoFactorEnabled: true });
+  await grantInstance(db, STAFF);
+  await seedServer(db);
+  await seedApp(db, { id: APP, teamId: TEAM_A });
+  await seedHostingExtension(db, ["ui.slot: app.sidebar"]);
+});
+
+const click = async (fn: "staff" | "member"): Promise<CallContext> => ({
+  run: await openRun({
+    installationId: HOSTING_EXT,
+    trigger: "ui",
+    teamId: TEAM_B,
+    mainAction: fn,
+    userId: STAFF,
+  }),
+  manifest: {} as never,
+  calls: 0,
+  toasts: [],
+});
+
+test("a staff click sets a badge on a customer's app; a member's click only where they are", async () => {
+  const badge = JSON.stringify({
+    slot: "app.sidebar",
+    appId: APP,
+    badge: { label: "Overdue", tone: "warning" },
+  });
+  const member = await hostCall(await click("member"), "ui.slot", badge);
+  assert.equal(member.ok, false);
+  const staff = await hostCall(await click("staff"), "ui.slot", badge);
+  assert.deepEqual(staff, { ok: true, value: null });
+  const rows = await db.select().from(extensionBadges);
+  assert.deepEqual(
+    rows.map((r) => [r.appId, r.label]),
+    [[APP, "Overdue"]],
+  );
+});

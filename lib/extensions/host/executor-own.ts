@@ -22,7 +22,7 @@ export type Toast = Required<HostCallInput<"ui.toast">>;
 
 interface OwnContext {
   installationId: string;
-  // Null on a run with no person.
+  // Null when the extension acts alone, on a staff click too.
   userId: string | null;
   slug: string;
   manifest: Manifest;

@@ -308,7 +308,7 @@ async function answer(
           runOwn(own, parsed, {
             slug,
             installationId: ctx.run.installationId!,
-            userId: ctx.run.userId,
+            userId: decision.clicker ? null : decision.userId,
             manifest: ctx.manifest,
             privateToo: decision.privateToo,
             toasts: ctx.toasts,
