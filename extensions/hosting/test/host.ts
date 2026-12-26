@@ -264,6 +264,7 @@ export const aService = (change: Partial<ServiceRow> = {}): ServiceRow => ({
   created_at: AT,
   ready_at: AT,
   suspended_at: null,
+  suspended_by: null,
   delete_after: null,
   deleted_at: null,
   ...change,

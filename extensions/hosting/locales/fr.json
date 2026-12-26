@@ -91,6 +91,7 @@
   "ui.error.customer_activated": "Le client a déjà choisi un mot de passe.",
   "ui.error.customer_no_access": "Le client ne peut pas ouvrir ce service : son compte est suspendu ou il n'est plus dans l'équipe.",
   "ui.error.customer_shared": "Ce client est aussi lié à une autre facturation : son e-mail ne peut pas changer avant qu'il active son compte.",
+  "ui.error.suspended_by_staff": "Le personnel a suspendu ce service : lui seul peut le réactiver.",
   "ui.error.product_not_found": "Ce produit n'existe pas ou n'est pas en vente.",
   "ui.error.addon_not_available": "Le produit ne vend pas cette option.",
   "ui.error.invalid_value": "Une valeur manque ou est incorrecte. Vérifiez-la.",

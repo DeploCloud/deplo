@@ -384,6 +384,10 @@
           "type": "timestamptz",
           "nullable": true
         },
+        "suspended_by": {
+          "type": "text",
+          "nullable": true
+        },
         "delete_after": {
           "type": "timestamptz",
           "nullable": true

@@ -235,15 +235,78 @@ test("only staff's own changes are told, once each", async () => {
   const lab = await anActive();
   await done(lab, "suspend", { by: "staff" });
   await done(lab, "suspend", { by: "staff" });
-  await done(lab, "reactivate", { by: "billing" });
+  await done(lab, "reactivate", { by: "staff" });
+  await done(lab, "suspend");
+  await done(lab, "reactivate");
   lab.tick(1000);
   await done(lab, "suspend", { by: "staff" });
   const told = await lab.told();
   assert.deepEqual(
     told.map((t) => t.type),
-    ["service.state_changed", "service.state_changed"],
+    Array(3).fill("service.state_changed"),
   );
 });
+
+for (const [mode, sold] of [
+  ["a single app", {}],
+  ["a Managed", MANAGED],
+] as const) {
+  /** What staff do in Deplo's own pages, that nobody tells us. */
+  const inDeplo = async (lab: Lab) => {
+    (await thing(lab)).suspendedAt = new Date().toISOString();
+  };
+  const no = async (lab: Lab, where: string) => {
+    const r = await change(lab, "reactivate");
+    assert.deepEqual(
+      !r.ok && [r.error.code, r.error.owner],
+      ["suspended_by_staff", "provider"],
+      where,
+    );
+    assert.ok((await thing(lab)).suspendedAt, `${where}: it stays stopped`);
+  };
+  const ways: Record<string, (lab: Lab) => Promise<unknown>> = {
+    "from our pages": (lab) => done(lab, "suspend", { by: "staff" }),
+    "from Deplo's, and seen": async (lab) => {
+      await inDeplo(lab);
+      lab.tick();
+      await lab.host.schedule("reconcile");
+      assert.equal((await lab.service()).state, "suspended");
+    },
+    "from Deplo's, and not seen yet": inDeplo,
+    "after the billing": async (lab) => {
+      await done(lab, "suspend");
+      await done(lab, "suspend", { by: "staff" });
+    },
+    "before the billing": async (lab) => {
+      await done(lab, "suspend", { by: "staff" });
+      await done(lab, "suspend", { by: "billing", payUrl: PAY });
+    },
+    "in Deplo, just before the billing": async (lab) => {
+      await inDeplo(lab);
+      await done(lab, "suspend");
+    },
+    "and the billing closed and thought again": async (lab) => {
+      await done(lab, "suspend", { by: "staff" });
+      await done(lab, "close");
+      await done(lab, "cancel_close");
+    },
+  };
+  test(`what staff suspended only staff start again: ${mode}`, async () => {
+    for (const [where, suspend] of Object.entries(ways)) {
+      const lab = await anActive(sold);
+      await suspend(lab);
+      await no(lab, where);
+      lab.tick();
+      await lab.host.schedule("reconcile");
+      await no(lab, `${where}, a minute later`);
+      const back = await done(lab, "reactivate", { by: "staff" });
+      assert.deepEqual([back.state, back.suspended_by], ["active", null]);
+      await done(lab, "suspend");
+      assert.equal((await done(lab, "reactivate")).state, "active", where);
+      assert.equal((await thing(lab)).suspendedAt, null, where);
+    }
+  });
+}
 
 test("the App of a customer with two stops alone", async () => {
   const lab = await anActive({}, {});
@@ -263,7 +326,7 @@ test("a reactivation does not undo a team staff stopped whole", async () => {
   const s = await lab.service();
   await lab.run(() => call("teams.suspend", { teamId: s.team_id! }));
   const r = await change(lab, "reactivate");
-  assert.equal(!r.ok && r.error.code, "unavailable");
+  assert.equal(!r.ok && r.error.code, "suspended_by_staff");
   assert.match(!r.ok ? r.error.message : "", /whole team suspended/);
   assert.ok(lab.deplo.teams.get(s.team_id!)!.suspendedAt);
   assert.equal((await lab.service()).state, "suspended");

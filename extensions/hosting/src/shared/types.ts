@@ -32,6 +32,7 @@ export const API_CODES = [
   "customer_activated",
   "customer_no_access",
   "customer_shared",
+  "suspended_by_staff",
   "product_not_found",
   "addon_not_available",
   "invalid_value",
@@ -243,6 +244,8 @@ export interface ServiceRow extends Sold {
   created_at: string;
   ready_at: string | null;
   suspended_at: string | null;
+  /** Who stopped it, while it is suspended or closing. When both did, staff. */
+  suspended_by: "billing" | "staff" | null;
   delete_after: string | null;
   deleted_at: string | null;
 }

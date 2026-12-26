@@ -47,6 +47,11 @@ export function realOf(
   return {
     state,
     suspended_at: own.suspendedAt,
+    // Not asked from here, or the row would say who: staff did it in Deplo.
+    suspended_by:
+      state === "active"
+        ? null
+        : (s.suspended_by ?? (state === s.state ? null : "staff")),
     pay_url: own.suspendedPayUrl,
     delete_after: closes[0] ?? null,
     ...(app

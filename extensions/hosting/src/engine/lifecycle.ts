@@ -12,6 +12,7 @@ import { bury, realOf } from "./reconcile";
 import {
   act,
   at,
+  dataOf,
   EPOCH,
   explained,
   type JobData,
@@ -24,6 +25,7 @@ import {
 } from "./run";
 
 type Change = NonNullable<JobData["op"]>;
+const TEAM_STOPPED_CODE = "suspended_by_staff";
 
 const AFTER: Record<LifecycleOp, State> = {
   suspend: "suspended",
@@ -95,6 +97,29 @@ export const beingWorkedOn = () =>
     { retryAfter: 30 },
   );
 
+const suspendedByStaff = (order_id: string) =>
+  refuse(
+    "suspended_by_staff",
+    "provider",
+    `Staff suspended order ${order_id} in Deplo. Only staff can reactivate it, in Hosting > Services.`,
+  );
+
+/** Whether staff stopped it in Deplo's own pages, and no row says it yet. */
+async function stoppedInDeplo(s: ServiceRow): Promise<boolean> {
+  if (s.state !== "active" || !s.team_id) return false;
+  return realOf(s, await readTeam(s.team_id))?.suspended_by === "staff";
+}
+
+/** Who stopped the service, once this change is done. */
+const stoppedBy = (s: ServiceRow, { op, by }: Change) =>
+  op === "suspend" || op === "close"
+    ? by === "staff"
+      ? by
+      : (s.suspended_by ?? by)
+    : op === "reactivate"
+      ? null
+      : s.suspended_by;
+
 /** The action itself, which Deplo lets repeat, and what the row learns from it. */
 async function change(
   s: ServiceRow,
@@ -118,7 +143,7 @@ async function change(
       const t = await readTeam(s.team_id!);
       if (!t) throw new Refused("NOT_FOUND", "The team is gone.");
       if (!(await openTeam(t)))
-        throw new Refused("CONFLICT", TEAM_STOPPED.message);
+        throw new Refused(TEAM_STOPPED_CODE, TEAM_STOPPED.message);
       await act("apps.reactivate", app);
     } else await act("teams.reactivate", team);
     return { suspended_at: null, pay_url: null };
@@ -145,7 +170,10 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
   };
   let learnt: Partial<ServiceRow>;
   try {
-    learnt = await change(s, asked);
+    learnt = {
+      ...(await change(s, asked)),
+      suspended_by: stoppedBy(s, asked),
+    };
   } catch (e) {
     if (!(e instanceof Refused)) throw e;
     if (e.unclear) return unanswered(e);
@@ -161,7 +189,9 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
     if (real) {
       await run.end(real);
       const { code, owner, message } = explained(e);
-      return refuse(code, owner, message);
+      return e.code === TEAM_STOPPED_CODE
+        ? refuse(TEAM_STOPPED_CODE, "provider", message)
+        : refuse(code, owner, message);
     }
     await run.end();
     const gone = await bury(s);
@@ -200,6 +230,16 @@ export async function lifecycle(
   const starts = FROM[op].includes(row.state);
   if (!starts && !ALREADY[op].includes(row.state)) return closedTo(row);
   if (row.state === "deleted") return ok(row);
+  const left = dataOf(row).op;
+  if (by === "billing" && !left && (await stoppedInDeplo(row)))
+    row.suspended_by = "staff";
+  if (
+    by === "billing" &&
+    op === "reactivate" &&
+    left?.op !== "reactivate" &&
+    row.suspended_by === "staff"
+  )
+    return suspendedByStaff(row.order_id);
   const token = await claim("services", keyOf(row));
   if (!token) return beingWorkedOn();
   const run = new Run(
@@ -226,7 +266,12 @@ export async function lifecycle(
   if (starts || half) {
     // Written before it is done: a run that dies here is finished by the next minute.
     run.data.op = asked;
-    await run.save({ state: AFTER[op], checked_at: EPOCH });
+    await run.save({
+      state: AFTER[op],
+      checked_at: EPOCH,
+      // Kept until it runs again: a refusal leaves it as it was.
+      ...(op === "reactivate" ? {} : { suspended_by: stoppedBy(row, asked) }),
+    });
   }
   return finish(run, asked);
 }

@@ -133,6 +133,22 @@ test("the state table of openapi.yaml, every cell", async () => {
     }
 });
 
+test("a service staff suspended: 409 with the reason, and only for unsuspend", async () => {
+  const { host } = await sold({ state: "suspended", suspended_by: "staff" });
+  const post = (action: string) =>
+    ask(host, "POST", `/services/1042/${action}`);
+  const got = await post("unsuspend");
+  assert.equal(short(got), "409 suspended_by_staff");
+  assert.deepEqual(got.json.error, {
+    code: "suspended_by_staff",
+    owner: "provider",
+    message:
+      "Staff suspended order 1042 in Deplo. Only staff can reactivate it, in Hosting > Services.",
+  });
+  assert.equal((await post("suspend")).json.state, "suspended");
+  assert.equal((await post("terminate")).json.state, "closing");
+});
+
 test("while staff move a service, what changes it is refused and the rest works", async () => {
   const { host } = await sold({ job: "move" });
   for (const action of [

@@ -50,6 +50,9 @@ info:
     | change-plan | 409 | changes | changes | 409 | 409 | 409 |
     | login-link | 409 | link | link | 409 | 409 | 409 |
 
+    A service staff suspended is started again only by staff: `unsuspend` answers `409`
+    `suspended_by_staff`, also when the billing had suspended it too.
+
     "No change" is a `200` with the service as it is, so every request can be repeated safely. While
     staff move a service to another server, every request that changes it answers `409`
     `service_moving`.
@@ -272,7 +275,9 @@ paths:
       tags: [Services]
       operationId: unsuspendService
       summary: Start again what was running before the suspension
-      description: Can be repeated.
+      description: |
+        Can be repeated. Refused with `409` `suspended_by_staff` when staff suspended the service, too or
+        alone: tell your staff, and wait for `service.state_changed`.
       responses:
         "200": { $ref: "#/components/responses/Service" }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -713,6 +718,7 @@ components:
         | `service_failed` | provider | Its creation failed |
         | `service_closed` | billing | It is closing or deleted, or its app is no longer in Deplo |
         | `service_not_closing` | billing | There is no closure to cancel: it is active |
+        | `suspended_by_staff` | provider | Staff suspended it, so only staff can reactivate it |
         | `service_moving` | provider | Staff are moving it to another server; try again later |
         | `customer_activated` | billing | The customer already activated the account |
         | `customer_shared` | provider | The customer is linked to another billing too, and did not activate the account yet |

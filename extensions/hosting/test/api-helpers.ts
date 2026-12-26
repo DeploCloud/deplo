@@ -136,6 +136,7 @@ const CODES: Record<number, string[]> = {
     "customer_activated",
     "customer_no_access",
     "customer_shared",
+    "suspended_by_staff",
   ],
   422: ["product_not_found", "addon_not_available", "invalid_value"],
   429: ["rate_limited"],
