@@ -9,6 +9,10 @@
   "provisioning": "Database is still provisioning - wait for it to finish before {action, select, start {starting or stopping it} restart {restarting it} redeploy {redeploying it} rebuild {rebuilding it} other {editing it}}.",
   "clickhouseTemplate": "New ClickHouse databases come from the ClickHouse app in the App Store.",
   "versionInvalid": "Version must be a valid image tag.",
+  "version": {
+    "unreadable": "This database's data was written by version {from}, and version {to} cannot open it. Create a new database on version {to}, then put a backup of this one in it with Restore from file on its Backups tab.",
+    "step": "This database's data was written by version {from}, and version {to} cannot upgrade it in one step. Change it to version {via} and redeploy it first."
+  },
   "customCommandMultiline": "Custom command must be a single line.",
   "customImageInvalid": "Custom image must be a plain image reference (repo[:tag] or repo@digest) with no spaces or quotes.",
   "nameTaken": "A database named \"{name}\" already exists in this team.",

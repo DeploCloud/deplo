@@ -21,6 +21,14 @@ import {
   assertCustomImage,
 } from "./validate";
 import { loadDatabase, requireDatabase } from "./rows";
+import { effectiveDatabaseImage } from "../../deploy/database-compose";
+import {
+  engineVersionOf,
+  versionBlocked,
+  versionLabel,
+} from "../../databases/version-change";
+import { readAgent } from "../../infra/agent-client/connect";
+import type { Database } from "../../types/database";
 import { userError } from "../../i18n/user-error";
 
 export async function renameDatabase(id: string, name: string): Promise<void> {
@@ -167,6 +175,41 @@ export async function setDatabaseRestartLoopGuard(
   );
 }
 
+/** The saved image starts on the files the last one left: one that cannot open them only shows at the redeploy. */
+async function assertVersionOpensData(
+  cur: Database,
+  patch: { version?: string; customImage?: string | null },
+): Promise<void> {
+  const saved = effectiveDatabaseImage(cur);
+  const next = effectiveDatabaseImage({ ...cur, ...patch });
+  // One that did not start has to be able to go back, and one never created has no files.
+  if (next === saved || cur.status === "error") return;
+  const to = engineVersionOf(cur.type, next);
+  const from = engineVersionOf(cur.type, (await deployedImage(cur)) ?? saved);
+  if (!to || !from) return;
+  const blocked = versionBlocked(cur.type, from, to);
+  if (!blocked) return;
+  const params = { from: versionLabel(from), to: versionLabel(to) };
+  throw blocked === "never"
+    ? userError("databases.version.unreadable", params)
+    : userError("databases.version.step", { ...params, via: blocked.via });
+}
+
+/** What it runs now: a version saved since and not redeployed has touched no file. */
+async function deployedImage(db: Database): Promise<string | null> {
+  try {
+    const conn = await readAgent(db.serverId);
+    try {
+      const { yaml } = await conn.readStack(db.host);
+      return /^\s+image:\s*(\S+)/m.exec(yaml)?.[1] ?? null;
+    } finally {
+      conn.close();
+    }
+  } catch {
+    return null;
+  }
+}
+
 export async function updateDatabaseImage(
   id: string,
   input: {
@@ -197,6 +240,10 @@ export async function updateDatabaseImage(
     patch.version = v;
   }
   if (Object.keys(patch).length === 0) return;
+  await assertVersionOpensData(
+    await requireDatabase(id, membership.teamId),
+    patch,
+  );
 
   const updated = await getDb()
     .update(databasesTable)

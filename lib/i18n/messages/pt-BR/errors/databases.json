@@ -9,6 +9,10 @@
   "provisioning": "O banco de dados ainda está sendo criado - espere terminar antes de {action, select, start {iniciá-lo ou pará-lo} restart {reiniciá-lo} redeploy {fazer deploy de novo} rebuild {reconstruí-lo} other {editá-lo}}.",
   "clickhouseTemplate": "Novos bancos de dados ClickHouse vêm da App ClickHouse na App Store.",
   "versionInvalid": "A versão precisa ser uma tag de imagem válida.",
+  "version": {
+    "unreadable": "Os dados deste banco são da versão {from}, e a versão {to} não consegue abri-los. Crie um novo banco de dados na versão {to} e coloque nele um backup deste com Restaurar de arquivo, na aba Backups dele.",
+    "step": "Os dados deste banco são da versão {from}, e a versão {to} não consegue atualizá-los em uma só etapa. Mude primeiro para a versão {via} e faça o deploy de novo."
+  },
   "customCommandMultiline": "O comando personalizado precisa ficar em uma única linha.",
   "customImageInvalid": "A imagem personalizada precisa ser uma referência de imagem simples (repo[:tag] ou repo@digest), sem espaços nem aspas.",
   "nameTaken": "Já existe um banco de dados chamado \"{name}\" nesta equipe.",

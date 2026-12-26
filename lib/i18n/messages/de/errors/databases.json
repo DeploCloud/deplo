@@ -9,6 +9,10 @@
   "provisioning": "Die Datenbank wird noch eingerichtet - warte, bis sie fertig ist, bevor du sie {action, select, start {startest oder stoppst} restart {neu startest} redeploy {erneut deployst} rebuild {neu aufbaust} other {bearbeitest}}.",
   "clickhouseTemplate": "Neue ClickHouse-Datenbanken entstehen aus der ClickHouse-App im App Store.",
   "versionInvalid": "Die Version muss ein gültiger Image-Tag sein.",
+  "version": {
+    "unreadable": "Die Daten dieser Datenbank stammen von Version {from}, und Version {to} kann sie nicht öffnen. Erstelle eine neue Datenbank mit Version {to} und spiele dort im Tab Backups mit Aus Datei wiederherstellen ein Backup dieser Datenbank ein.",
+    "step": "Die Daten dieser Datenbank stammen von Version {from}, und Version {to} kann sie nicht in einem Schritt aktualisieren. Wechsle zuerst zu Version {via} und deploye sie erneut."
+  },
   "customCommandMultiline": "Der eigene Befehl muss in eine Zeile passen.",
   "customImageInvalid": "Das eigene Image muss ein einfacher Image-Verweis sein (repo[:tag] oder repo@digest), ohne Leerzeichen und Anführungszeichen.",
   "nameTaken": "In diesem Team gibt es bereits eine Datenbank namens \"{name}\".",

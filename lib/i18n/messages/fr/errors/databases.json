@@ -9,6 +9,10 @@
   "provisioning": "La base de données est encore en cours de création - attendez qu'elle soit prête avant de {action, select, start {la démarrer ou l'arrêter} restart {la redémarrer} redeploy {refaire son deploy} rebuild {la reconstruire} other {la modifier}}.",
   "clickhouseTemplate": "Les nouvelles bases de données ClickHouse se créent depuis l'App ClickHouse de l'App Store.",
   "versionInvalid": "La version doit être un tag d'image valide.",
+  "version": {
+    "unreadable": "Les données de cette base viennent de la version {from}, et la version {to} ne peut pas les ouvrir. Créez une nouvelle base de données en version {to}, puis chargez-y une sauvegarde de celle-ci avec Restaurer depuis un fichier, dans son onglet Sauvegardes.",
+    "step": "Les données de cette base viennent de la version {from}, et la version {to} ne peut pas les mettre à niveau en une seule étape. Passez d'abord à la version {via} et refaites le deploy."
+  },
   "customCommandMultiline": "La commande personnalisée doit tenir sur une seule ligne.",
   "customImageInvalid": "L'image personnalisée doit être une simple référence d'image (repo[:tag] ou repo@digest), sans espaces ni guillemets.",
   "nameTaken": "Une base de données nommée « {name} » existe déjà dans cette équipe.",
