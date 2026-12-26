@@ -20,6 +20,7 @@ import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
+  ADDRESS_USERS_CAPABILITY,
   HOST_ADDRESSES_CAPABILITY,
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
@@ -80,7 +81,11 @@ const ADDRESSES = async () => ["203.0.113.10", "2001:db8::10"];
 let db: TestDb;
 let pg: PGlite;
 let calls: { rpc: string; arg: unknown }[] = [];
-let caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+let caps = [
+  IP_BIND_CAPABILITY,
+  NETWORK_EGRESS_CAPABILITY,
+  ADDRESS_USERS_CAPABILITY,
+];
 let failing: string | null = null;
 const book = fakeAddressBook();
 let onBind: (() => Promise<void>) | null = null;
@@ -109,6 +114,7 @@ before(async () => {
         await onBind?.();
         return book.bindAddress(req);
       }),
+      addressUsers: book.addressUsers,
       unbindAddress: log("unbindAddress", book.unbindAddress),
       setNetworkEgress: log("setNetworkEgress", book.setNetworkEgress),
       close() {},
@@ -126,7 +132,11 @@ after(async () => {
 beforeEach(async () => {
   book.reset();
   calls = [];
-  caps = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+  caps = [
+    IP_BIND_CAPABILITY,
+    NETWORK_EGRESS_CAPABILITY,
+    ADDRESS_USERS_CAPABILITY,
+  ];
   failing = null;
   delete (globalThis as Record<symbol, unknown>)[PROFILE];
   __setDnsResolve4ForTest(async () => []);
@@ -284,7 +294,7 @@ describe("the IP pool (DEP-282)", () => {
   });
 
   test("assign refuses a server without ip.bind", async () => {
-    caps = [NETWORK_EGRESS_CAPABILITY];
+    caps = [NETWORK_EGRESS_CAPABILITY, ADDRESS_USERS_CAPABILITY];
     await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
     await assert.rejects(
       staff(() =>
@@ -301,7 +311,7 @@ describe("the IP pool (DEP-282)", () => {
   });
 
   test("a server agent without egress support leaves the address unassigned and unbound", async () => {
-    caps = [IP_BIND_CAPABILITY];
+    caps = [IP_BIND_CAPABILITY, ADDRESS_USERS_CAPABILITY];
     await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
     for (const teamId of [TEAM_A, TEAM_B])
       await assert.rejects(
@@ -334,15 +344,9 @@ describe("the IP pool (DEP-282)", () => {
     );
   });
 
-  test("an address goes back once the team's Apps are gone, and stays while a container of its network is left", async () => {
+  test("an address goes back once the team's Apps are gone, even with a container of its network left", async () => {
     const id = await giveTeamA();
     await db.delete(appsTable).where(eq(appsTable.id, "prj_web"));
-    await assert.rejects(
-      staff(() => releaseAddress(id)),
-      /leaves from/,
-    );
-    assert.equal((await db.select().from(ipAssignments))[0]!.releasedAt, null);
-    book.empty.add(TEAM_NET);
     await staff(() => releaseAddress(id));
     assert.ok((await db.select().from(ipAssignments))[0]!.releasedAt);
     assert.equal(book.bound.size, 0);

@@ -36,7 +36,7 @@ import {
   releasesWaitingOn,
   stopWaiting,
 } from "../ip-pool/binding";
-import { withKeyedLock } from "../keyed-mutex";
+import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
 import { isHostingProfile } from "../hosting/profile";
 import { isSuspended } from "../team-lifecycle/bounds";
@@ -163,7 +163,12 @@ export async function rehostPublicDatabases(
         ne(databasesTable.status, "provisioning"),
       ),
     );
-  for (const { id } of rows) await rehostPublicDatabase(id);
+  for (const { id } of rows) {
+    // One held by a move is not waited for: a copy can take hours.
+    const busy = hasPendingLock(id);
+    const saved = rehostPublicDatabase(id);
+    if (!busy) await saved;
+  }
 }
 
 /** What a render that just went through leaves true: no release waits on the database, and its connection string says where it answers. */

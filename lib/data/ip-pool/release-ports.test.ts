@@ -60,6 +60,7 @@ import {
   giveToB,
   markOf,
   neverDeployed,
+  offEveryAddress,
   onlyWeb,
   pg,
   portsOf,
@@ -68,6 +69,7 @@ import {
   setWeb,
   staff,
   stopRefused,
+  unreachable,
   upFails,
   releaseFixture,
 } from "./release-ports-test-helpers";
@@ -215,6 +217,7 @@ test("an App whose re-apply is deferred keeps the address held until it deploys"
     status: "building",
     startedAt: new Date().toISOString(),
   });
+  offEveryAddress("web");
   await commitOutcome(
     "dpl_1",
     { kind: "app", appId: "prj_web", teamId: TEAM_A, name: "web", slug: "web" },
@@ -248,7 +251,12 @@ test("a database is re-applied under its own lock, as Start and Redeploy are", a
 });
 
 test("the address is given to nobody, with the reason, until each workload renders its ports again", async () => {
-  await failedRelease("web", "db-main");
+  const gone = await give(GONE);
+  await rerouteDatabase("db_main");
+  await give(LEFT);
+  unreachable.add("web").add("db-main");
+  await release(gone);
+  unreachable.clear();
   await assert.rejects(giveToB(), blockedBy(/prj_web.*main|main.*prj_web/));
   assert.equal(await rerouteApp("prj_web"), "rerouted");
   await assert.rejects(giveToB(), blockedBy(/^main$/));
@@ -265,6 +273,7 @@ test("a successful deploy of that App frees the address too", async () => {
     status: "building",
     startedAt: new Date().toISOString(),
   });
+  offEveryAddress("web");
   await commitOutcome(
     "dpl_1",
     { kind: "app", appId: "prj_web", teamId: TEAM_A, name: "web", slug: "web" },
@@ -278,6 +287,8 @@ test("a deleted workload no longer holds the address", async () => {
   await failedRelease("web");
   await assert.rejects(giveToB(), blockedBy(/prj_web/));
   await db.delete(appsTable).where(eq(appsTable.id, "prj_web"));
+  await assert.rejects(giveToB(), blockedBy(/^deplo-web$/), "its server says");
+  delete deployed.web;
   await giveToB();
 });
 
@@ -445,6 +456,7 @@ for (const w of [
 ])
   test(`${w.what} whose re-apply saved the stack and then failed holds the address until one really succeeds`, async () => {
     const gone = await give(GONE);
+    await w.again();
     await give(LEFT);
     upFails.add(w.slug);
     await release(gone);
@@ -522,6 +534,7 @@ test("a deploy that started before the release does not free the address", async
     status: "building",
     startedAt: new Date().toISOString(),
   });
+  offEveryAddress("web");
   await ready("dpl_after");
   await giveToB();
 });

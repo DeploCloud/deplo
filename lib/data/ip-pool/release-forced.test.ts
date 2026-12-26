@@ -38,6 +38,7 @@ import {
   give,
   giveToB,
   GONE,
+  halted,
   LEFT,
   mark,
   markOf,
@@ -135,7 +136,10 @@ for (const w of [
   {
     what: "a database",
     slug: "db-main",
-    stop: () => db.update(databasesTable).set({ status: "stopped" }),
+    stop: async () => {
+      halted.set("db-main", true);
+      await db.update(databasesTable).set({ status: "stopped" });
+    },
     start: () => setDatabaseRunning("db_main", true),
     reroute: () => rerouteDatabase("db_main"),
   },

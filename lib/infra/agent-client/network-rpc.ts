@@ -13,6 +13,9 @@ export function networkRpc(channel: AgentChannel): NetworkRpc {
     unbindAddress(req) {
       return unary(client.unbindAddress.bind(client), req, STACK_DEADLINE_MS);
     },
+    addressUsers(req) {
+      return unary(client.addressUsers.bind(client), req, STACK_DEADLINE_MS);
+    },
     setNetworkEgress(req) {
       return unary(
         client.setNetworkEgress.bind(client),

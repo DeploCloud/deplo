@@ -24,6 +24,8 @@ import {
   type UntypedServiceImplementation,
 } from "@grpc/grpc-js";
 import {
+  AddressUsersRequest,
+  AddressUsersResponse,
   BindAddressRequest,
   BindAddressResponse,
   SetNetworkEgressRequest,
@@ -1244,6 +1246,17 @@ export const AgentService = {
       Buffer.from(UnbindAddressResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): UnbindAddressResponse => UnbindAddressResponse.decode(value),
   },
+  /** Who is on one of this server's addresses now. Advertised as `address.users`. */
+  addressUsers: {
+    path: "/deplo.agent.v1.Agent/AddressUsers" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: AddressUsersRequest): Buffer => Buffer.from(AddressUsersRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): AddressUsersRequest => AddressUsersRequest.decode(value),
+    responseSerialize: (value: AddressUsersResponse): Buffer =>
+      Buffer.from(AddressUsersResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): AddressUsersResponse => AddressUsersResponse.decode(value),
+  },
   /**
    * The address a tenant network's traffic leaves from; a change makes the network again. Advertised as
    * `network.egress-ip`.
@@ -1678,6 +1691,8 @@ export interface AgentServer extends UntypedServiceImplementation {
   /** Puts an address on the host's interface, kept across a reboot. Advertised as `ip.bind`. */
   bindAddress: handleUnaryCall<BindAddressRequest, BindAddressResponse>;
   unbindAddress: handleUnaryCall<UnbindAddressRequest, UnbindAddressResponse>;
+  /** Who is on one of this server's addresses now. Advertised as `address.users`. */
+  addressUsers: handleUnaryCall<AddressUsersRequest, AddressUsersResponse>;
   /**
    * The address a tenant network's traffic leaves from; a change makes the network again. Advertised as
    * `network.egress-ip`.
@@ -3045,6 +3060,22 @@ export interface AgentClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: UnbindAddressResponse) => void,
+  ): ClientUnaryCall;
+  /** Who is on one of this server's addresses now. Advertised as `address.users`. */
+  addressUsers(
+    request: AddressUsersRequest,
+    callback: (error: ServiceError | null, response: AddressUsersResponse) => void,
+  ): ClientUnaryCall;
+  addressUsers(
+    request: AddressUsersRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: AddressUsersResponse) => void,
+  ): ClientUnaryCall;
+  addressUsers(
+    request: AddressUsersRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: AddressUsersResponse) => void,
   ): ClientUnaryCall;
   /**
    * The address a tenant network's traffic leaves from; a change makes the network again. Advertised as

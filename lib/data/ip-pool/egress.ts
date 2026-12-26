@@ -4,6 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/deployments";
 import {
   environments as environmentsTable,
   projects as projectsTable,
@@ -73,6 +74,44 @@ export async function homeNetworks(teamId: string): Promise<string[]> {
   return [null, ...rows.map((r) => r.id)].map((environmentId) =>
     appNetwork({ teamId, environmentId }),
   );
+}
+
+async function teamOfNetwork(network: string): Promise<string | null> {
+  const db = getDb();
+  const [, kind, id] = /^deplo-(team|env|preview)-(.+)$/.exec(network) ?? [];
+  if (!id) return null;
+  if (kind === "team") return id;
+  const [row] =
+    kind === "env"
+      ? await db
+          .select({ teamId: projectsTable.teamId })
+          .from(environmentsTable)
+          .innerJoin(
+            projectsTable,
+            eq(projectsTable.id, environmentsTable.projectId),
+          )
+          .where(eq(environmentsTable.id, id))
+      : await db
+          .select({ teamId: appsTable.teamId })
+          .from(appPreviewsTable)
+          .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
+          .where(eq(appPreviewsTable.deployKey, id));
+  return row?.teamId ?? null;
+}
+
+/** Where each of these networks leaves from now, whoever it belongs to; one of a deleted Environment leaves from the server's own address. */
+export async function egressOfNetworks(
+  serverId: string,
+  networks: string[],
+  held: HeldAddress[],
+): Promise<Map<string, Egress>> {
+  const plan = new Map<string, Egress>();
+  for (const n of networks) {
+    const teamId = await teamOfNetwork(n);
+    const own = teamId && (await teamEgressPlan(serverId, teamId, held, [n]));
+    plan.set(n, (own && own.get(n)) || { ipv4: "", ipv6: "" });
+  }
+  return plan;
 }
 
 /** Applies the plan on the server; a network that is not there yet takes it at its next deploy. */

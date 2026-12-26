@@ -42,6 +42,8 @@ export const QUOTA_BANDWIDTH_CAPABILITY = "quota.bandwidth";
 export const QUOTA_BANDWIDTH_WORKLOADS_CAPABILITY = "quota.bandwidth.workloads";
 // SetNetworkEgress needs Docker 28 or later on the server.
 export const IP_BIND_CAPABILITY = "ip.bind";
+// AddressUsers: who is on an address, read from Docker.
+export const ADDRESS_USERS_CAPABILITY = "address.users";
 export const NETWORK_EGRESS_CAPABILITY = "network.egress-ip";
 export const SMTP_BLOCK_CAPABILITY = "egress.smtp-block";
 export const HOST_GUARD_CAPABILITY = "host.guard";

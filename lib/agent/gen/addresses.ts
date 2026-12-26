@@ -51,6 +51,27 @@ export interface SetNetworkEgressResponse {
   failed: string[];
 }
 
+export interface AddressUsersRequest {
+  address: string;
+}
+
+/** What is on the address now, from Docker and from the deploys in progress, never from the stack files. */
+export interface AddressUsersResponse {
+  /** Containers publishing a port on it that run, or that Docker starts again by itself. */
+  containers: AddressUser[];
+  /** Deploys not finished yet whose stack names it. */
+  deploys: AddressUser[];
+  /** Networks whose traffic leaves from it, or would once they are made again. */
+  networks: string[];
+}
+
+export interface AddressUser {
+  /** The container's name, or the stack's for a deploy. */
+  name: string;
+  /** Its deplo.project label: the App or the database. Empty for a container Deplo did not make. */
+  owner: string;
+}
+
 function createBaseBindAddressRequest(): BindAddressRequest {
   return { address: "", interface: "" };
 }
@@ -555,6 +576,261 @@ export const SetNetworkEgressResponse: MessageFns<SetNetworkEgressResponse> = {
     message.recreated = object.recreated ?? false;
     message.reconnected = object.reconnected?.map((e) => e) || [];
     message.failed = object.failed?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseAddressUsersRequest(): AddressUsersRequest {
+  return { address: "" };
+}
+
+export const AddressUsersRequest: MessageFns<AddressUsersRequest> = {
+  encode(message: AddressUsersRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.address !== "") {
+      writer.uint32(10).string(message.address);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AddressUsersRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseAddressUsersRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.address = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): AddressUsersRequest {
+    return { address: isSet(object.address) ? globalThis.String(object.address) : "" };
+  },
+
+  toJSON(message: AddressUsersRequest): unknown {
+    const obj: any = {};
+    if (message.address !== "") {
+      obj.address = message.address;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<AddressUsersRequest>, I>>(base?: I): AddressUsersRequest {
+    return AddressUsersRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AddressUsersRequest>, I>>(object: I): AddressUsersRequest {
+    const message = createBaseAddressUsersRequest();
+    message.address = object.address ?? "";
+    return message;
+  },
+};
+
+function createBaseAddressUsersResponse(): AddressUsersResponse {
+  return { containers: [], deploys: [], networks: [] };
+}
+
+export const AddressUsersResponse: MessageFns<AddressUsersResponse> = {
+  encode(message: AddressUsersResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.containers) {
+      AddressUser.encode(v!, writer.uint32(10).fork()).join();
+    }
+    for (const v of message.deploys) {
+      AddressUser.encode(v!, writer.uint32(18).fork()).join();
+    }
+    for (const v of message.networks) {
+      writer.uint32(26).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AddressUsersResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseAddressUsersResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.containers.push(AddressUser.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.deploys.push(AddressUser.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.networks.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): AddressUsersResponse {
+    return {
+      containers: globalThis.Array.isArray(object?.containers)
+        ? object.containers.map((e: any) => AddressUser.fromJSON(e))
+        : [],
+      deploys: globalThis.Array.isArray(object?.deploys) ? object.deploys.map((e: any) => AddressUser.fromJSON(e)) : [],
+      networks: globalThis.Array.isArray(object?.networks) ? object.networks.map((e: any) => globalThis.String(e)) : [],
+    };
+  },
+
+  toJSON(message: AddressUsersResponse): unknown {
+    const obj: any = {};
+    if (message.containers?.length) {
+      obj.containers = message.containers.map((e) => AddressUser.toJSON(e));
+    }
+    if (message.deploys?.length) {
+      obj.deploys = message.deploys.map((e) => AddressUser.toJSON(e));
+    }
+    if (message.networks?.length) {
+      obj.networks = message.networks;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<AddressUsersResponse>, I>>(base?: I): AddressUsersResponse {
+    return AddressUsersResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AddressUsersResponse>, I>>(object: I): AddressUsersResponse {
+    const message = createBaseAddressUsersResponse();
+    message.containers = object.containers?.map((e) => AddressUser.fromPartial(e)) || [];
+    message.deploys = object.deploys?.map((e) => AddressUser.fromPartial(e)) || [];
+    message.networks = object.networks?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseAddressUser(): AddressUser {
+  return { name: "", owner: "" };
+}
+
+export const AddressUser: MessageFns<AddressUser> = {
+  encode(message: AddressUser, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.name !== "") {
+      writer.uint32(10).string(message.name);
+    }
+    if (message.owner !== "") {
+      writer.uint32(18).string(message.owner);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AddressUser {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseAddressUser();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.owner = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): AddressUser {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      owner: isSet(object.owner) ? globalThis.String(object.owner) : "",
+    };
+  },
+
+  toJSON(message: AddressUser): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.owner !== "") {
+      obj.owner = message.owner;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<AddressUser>, I>>(base?: I): AddressUser {
+    return AddressUser.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AddressUser>, I>>(object: I): AddressUser {
+    const message = createBaseAddressUser();
+    message.name = object.name ?? "";
+    message.owner = object.owner ?? "";
     return message;
   },
 };

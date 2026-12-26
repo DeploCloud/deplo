@@ -30,6 +30,13 @@ export function fakeAddressBook() {
       for (const e of on) leaves.delete(e.network);
       return { removed: bound.delete(address) };
     },
+    addressUsers: async ({ address }: { address: string }) => ({
+      containers: [] as { name: string; owner: string }[],
+      deploys: [] as { name: string; owner: string }[],
+      networks: [...leaves.values()]
+        .filter((e) => e.ipv4 === address || e.ipv6 === address)
+        .map((e) => e.network),
+    }),
     setNetworkEgress: async (e: Egress) => {
       for (const a of [e.ipv4, e.ipv6])
         if (a && !bound.has(a))

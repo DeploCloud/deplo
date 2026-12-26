@@ -9,6 +9,7 @@ import {
   appPorts,
   apps as appsTable,
 } from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { ipPortsLeft } from "../../db/schema/control-plane/network";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
@@ -18,6 +19,7 @@ import {
 } from "../../agent/gen/index.deplo.agent.v1";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
+  ADDRESS_USERS_CAPABILITY,
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
@@ -40,6 +42,10 @@ import {
   __setAgentAddressesForTest,
 } from "../servers/addresses";
 import { renderCompose } from "../../deploy/build/compose-render";
+import {
+  stackComesBackAlone,
+  stackPublishesOn,
+} from "../../deploy/build/stack-yaml";
 import { __resetCooldowns } from "../../notify/cooldown";
 import { insertDomain } from "../app-graph-load";
 import { uniqueAutoDomainName } from "../domains/hostname-claim";
@@ -66,6 +72,12 @@ export let upFails = new Set<string>();
 export let survives = new Set<string>();
 /** What a restore brings back up, by slug. */
 export let archived: Record<string, string> = {};
+/** The file the containers of a stack were made from, when it is not the one on the server's disk. */
+export let madeFrom: Record<string, string> = {};
+/** Stacks whose containers were stopped, or are up, whatever Deplo's database says. */
+export let halted = new Map<string, boolean>();
+/** Deploys the server agent still runs, by stack. */
+export let deploying = new Set<string>();
 export let agentCapabilities: string[] = [];
 export let broughtUp: {
   slug: string;
@@ -101,6 +113,11 @@ export function releaseFixture(): void {
             yield { seq: 1, result: { ready: true } };
           },
           bindAddress: addressBook.bindAddress,
+          addressUsers: async (req: { address: string }) => ({
+            ...(await addressBook.addressUsers(req)),
+            containers: await publishers(req.address),
+            deploys: await Promise.all([...deploying].map(asUser)),
+          }),
           unbindAddress: async (req: { address: string }) => {
             await during.unbind?.();
             return addressBook.unbindAddress(req);
@@ -115,7 +132,7 @@ export function releaseFixture(): void {
             calls.push(`stop ${slug}`);
             return stopRefused.has(slug)
               ? { ok: false, error: "the daemon is busy" }
-              : { ok: true, error: "" };
+              : (halted.set(slug, true), { ok: true, error: "" });
           },
           listInstances: async (_id: string, slug: string) =>
             survives.has(slug) ? [{ name: `deplo-${slug}` }] : [],
@@ -124,17 +141,20 @@ export function releaseFixture(): void {
             if (survives.has(slug)) return { ok: false, error: "disk busy" };
             neverDeployed.add(slug);
             delete deployed[slug];
+            delete madeFrom[slug];
             return { ok: true, error: "" };
           },
           removeImage: async () => ({ ok: true, error: "" }),
           restore: async function* (req: { project?: { slug: string } }) {
             const slug = req.project!.slug;
             deployed[slug] = archived[slug]!;
+            delete madeFrom[slug];
             yield { result: { ok: true, error: "" } };
           },
           checkPort: async () => ({ available: true, reason: "" }),
           startStack: async (slug: string) => {
             calls.push(`start ${slug}`);
+            halted.set(slug, false);
             return { ok: true, error: "" };
           },
           reroute: async (req: {
@@ -151,9 +171,13 @@ export function releaseFixture(): void {
             });
             await during.reroute?.(req.slug);
             // The agent saves the file first, and keeps it when the stack does not come up.
+            madeFrom[req.slug] ??= deployed[req.slug] ?? "";
             deployed[req.slug] = req.composeYaml;
             if (upFails.has(req.slug))
               return { ok: false, error: "no such image" };
+            delete madeFrom[req.slug];
+            halted.set(req.slug, false);
+            neverDeployed.delete(req.slug);
             rerouted[req.slug] = req.composeYaml;
             return { ok: true, error: "" };
           },
@@ -177,7 +201,14 @@ export function releaseFixture(): void {
     upFails = new Set();
     survives = new Set();
     archived = {};
-    agentCapabilities = [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY];
+    madeFrom = {};
+    halted = new Map();
+    deploying = new Set();
+    agentCapabilities = [
+      IP_BIND_CAPABILITY,
+      NETWORK_EGRESS_CAPABILITY,
+      ADDRESS_USERS_CAPABILITY,
+    ];
     broughtUp = [];
     deploys = [];
     delete during.reroute;
@@ -241,6 +272,37 @@ export function releaseFixture(): void {
       }),
     };
   });
+}
+
+/** A deploy put new containers in place, with no port on any address. */
+export function offEveryAddress(slug: string): void {
+  deployed[slug] = "services: {}\n";
+  delete madeFrom[slug];
+}
+
+const appOf = async (slug: string) =>
+  (await db.select().from(appsTable).where(eq(appsTable.slug, slug)))[0];
+
+async function asUser(slug: string) {
+  const [dbRow] = await db
+    .select()
+    .from(databasesTable)
+    .where(eq(databasesTable.host, slug));
+  const owner = (await appOf(slug))?.id ?? dbRow?.id ?? "";
+  return { name: `deplo-${slug}`, owner };
+}
+
+/** What the server agent reads from Docker: the containers up on the address, whatever the files say. */
+async function publishers(address: string) {
+  const on: string[] = [];
+  for (const slug of Object.keys(deployed)) {
+    if (neverDeployed.has(slug) && !survives.has(slug)) continue;
+    const yamlText = madeFrom[slug] ?? deployed[slug]!;
+    if (!yamlText || !stackPublishesOn(yamlText, address)) continue;
+    const stopped = halted.get(slug) ?? (await appOf(slug))?.status === "idle";
+    if (!stopped || stackComesBackAlone(yamlText)) on.push(slug);
+  }
+  return Promise.all(on.map(asUser));
 }
 
 export const staff = <T>(fn: () => Promise<T>) =>

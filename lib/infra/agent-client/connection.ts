@@ -19,6 +19,8 @@ import type {
   ApplyTeamBandwidthRequest,
   ApplyTeamBandwidthResponse,
   TeamUsage,
+  AddressUsersRequest,
+  AddressUsersResponse,
   BindAddressRequest,
   BindAddressResponse,
   UnbindAddressRequest,
@@ -157,6 +159,7 @@ export interface FollowLogsOptions {
 export interface NetworkRpc {
   bindAddress(req: BindAddressRequest): Promise<BindAddressResponse>;
   unbindAddress(req: UnbindAddressRequest): Promise<UnbindAddressResponse>;
+  addressUsers(req: AddressUsersRequest): Promise<AddressUsersResponse>;
   setNetworkEgress(
     req: SetNetworkEgressRequest,
   ): Promise<SetNetworkEgressResponse>;

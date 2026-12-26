@@ -26,7 +26,10 @@ import { requireInstanceAdmin } from "../../membership";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
-import { NETWORK_EGRESS_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
+import {
+  ADDRESS_USERS_CAPABILITY,
+  NETWORK_EGRESS_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
 import { rehostWildcard, wildcardEmbeddedIp } from "../../deploy/domains";
 import { rerouteApp } from "../../deploy/build/reroute";
 import {
@@ -45,7 +48,7 @@ import { loadAppGraph } from "../app-graph-load";
 import { isPausedForMove } from "../deplo-move/source-guard";
 import { syncProductionUrl } from "../domains/primary-domain";
 import { repointRedirects } from "../domains/www-pairing";
-import { withKeyedLock } from "../keyed-mutex";
+import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
 import { serverWildcardIp } from "../servers/addresses";
 import { getServerById } from "../servers/roster";
 import { destroyStackOn } from "../volume-migration";
@@ -54,9 +57,21 @@ import {
   teamBounds,
   type TeamBounds,
 } from "../team-lifecycle/bounds";
-import { heldOn, stopWaiting, waitsOn, wildcardIpFor } from "./binding";
-import { applyEgressPlan, homeNetworks, teamEgressPlan } from "./egress";
+import {
+  heldOn,
+  releasesWaitingOn,
+  stopWaiting,
+  waitsOn,
+  wildcardIpFor,
+} from "./binding";
+import {
+  applyEgressPlan,
+  egressOfNetworks,
+  homeNetworks,
+  teamEgressPlan,
+} from "./egress";
 import { bindOn, cleanPoolAddress } from "./pool";
+import { othersOn } from "./users";
 
 export interface AssignAddressInput {
   serverId: string;
@@ -103,11 +118,18 @@ export async function assignAddressAs(
       throw userError("servers.ipPool.notDedicated", { address });
     if ((await heldOn(server.id)).some((h) => h.address === address))
       throw userError("servers.ipPool.taken", { address });
+    // The server last: what is still coming up is held by the first check, and is up by the second.
     const left = await portsStillOn(server.id, address);
+    left.push(
+      ...(await othersOn(server.id, address, {
+        teamId: input.teamId,
+        appId: input.appId ?? null,
+      })),
+    );
     if (left.length > 0)
       throw userError("servers.ipPool.portsLeftOn", {
         address,
-        names: left.join(", "),
+        names: [...new Set(left)].join(", "),
       });
     const [team] = await db
       .select({ name: teamsTable.name })
@@ -149,12 +171,12 @@ export async function assignAddressAs(
         .onConflictDoNothing()
         .returning({ id: ipAssignments.id });
       if (!given.length) throw userError("servers.ipPool.taken", { address });
-      await moveNetworks(server.id, input.teamId);
+      await moveNetworks(server.id, input.teamId, address);
       await markPending(server.id, input.teamId, input.appId ?? null);
     } catch (e) {
       // The bind outlives a reboot: without its row nobody would ever release it.
       await db.delete(ipAssignments).where(eq(ipAssignments.id, id));
-      await moveNetworks(server.id, input.teamId)
+      await moveNetworks(server.id, input.teamId, address)
         .then(async () => {
           // Another panel process gave it meanwhile: it is that team's now.
           if (!(await heldOn(server.id)).some((h) => h.address === address))
@@ -216,8 +238,9 @@ export async function releaseAddressAs(
   await withKeyedLock(poolLock(found.serverId), async () => {
     const [row] = await current();
     if (!row) throw userError("servers.ipPool.notAssigned");
-    const workloads = await mayHavePorts(row);
+    // Asks the server for each removal, so it goes first: the list below is read right before the marks.
     const deleted = await deletedStillOn(row);
+    const workloads = await mayHavePorts(row);
     const at = nowIso();
     const marks = [
       ...workloads.apps.map((a) => ({ kind: "app" as const, id: a.id })),
@@ -238,13 +261,11 @@ export async function releaseAddressAs(
         .set({ releasedAt: at, releasedBy: opts.actor })
         .where(eq(ipAssignments.id, row.id));
     });
+    // Only now: whatever renders from here on no longer sees the address.
+    const busy = row.appId ? [] : await busyDatabases(row, workloads.dbs);
+    added.push(...busy);
     try {
-      // One that left the team, or was deleted, may still be on a network no App of the team is on any more.
-      const alsoOn =
-        deleted.length > 0 || workloads.apps.some((a) => a.marked)
-          ? await homeNetworks(row.teamId)
-          : [];
-      await moveNetworks(row.serverId, row.teamId, alsoOn);
+      await moveNetworks(row.serverId, row.teamId, row.address);
       await unbind(row.serverId, row.address);
     } catch (e) {
       // Still on the server: the team keeps it until a release goes through.
@@ -279,6 +300,7 @@ export async function releaseAddressAs(
       opts.actor,
     );
     opts.onSaved?.();
+    for (const { id } of busy) void reapplyWhenFree(id);
     await reapplyPorts(row, workloads, opts.actor, bounds);
     if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
     await rerouteMoved(moved, bounds);
@@ -394,21 +416,30 @@ async function recordRelease(
   );
 }
 
+/** The team's networks, and any other the server still sends out from the address: a stopped App stays on the network it left. */
 async function moveNetworks(
   serverId: string,
   teamId: string,
-  alsoOn: string[] = [],
+  address: string,
 ): Promise<void> {
-  const plan = await teamEgressPlan(
-    serverId,
-    teamId,
-    await heldOn(serverId),
-    alsoOn,
-  );
-  if (plan.size === 0) return;
+  const held = await heldOn(serverId);
   const conn = await connectAgent(serverId);
   try {
     const { capabilities } = await conn.hello();
+    const tells = capabilities.includes(ADDRESS_USERS_CAPABILITY);
+    const { networks } = tells
+      ? await conn.addressUsers({ address })
+      : { networks: [] };
+    const plan = new Map([
+      ...(await egressOfNetworks(serverId, networks, held)),
+      ...(await teamEgressPlan(
+        serverId,
+        teamId,
+        held,
+        tells ? [] : await homeNetworks(teamId),
+      )),
+    ]);
+    if (plan.size === 0) return;
     if (!capabilities.includes(NETWORK_EGRESS_CAPABILITY))
       throw userError("servers.ipPool.dockerTooOld");
     await applyEgressPlan(conn, plan);
@@ -571,6 +602,53 @@ async function mayHavePorts(row: Released) {
     apps: apps.map((a) => ({ ...a, marked: of("app").includes(a.id) })),
     dbs: dbs.map((d) => ({ ...d, marked: of("database").includes(d.id) })),
   };
+}
+
+/** The team's other databases something is changing right now, on any server: it may bring them up with a file rendered before the release. */
+async function busyDatabases(
+  row: Released,
+  known: { id: string }[],
+): Promise<{ kind: "database"; id: string }[]> {
+  const db = getDb();
+  const all = await db
+    .select({ id: databasesTable.id })
+    .from(databasesTable)
+    .where(eq(databasesTable.teamId, row.teamId));
+  const busy = all.filter(
+    ({ id }) => hasPendingLock(id) && !known.some((k) => k.id === id),
+  );
+  if (busy.length > 0)
+    await db
+      .insert(ipPortsLeft)
+      .values(
+        busy.map(({ id }) => ({
+          assignmentId: row.id,
+          kind: "database" as const,
+          workloadId: id,
+        })),
+      )
+      .onConflictDoNothing();
+  return busy.map(({ id }) => ({ kind: "database", id }));
+}
+
+async function reapplyWhenFree(id: string): Promise<void> {
+  await withKeyedLock(id, async () => {
+    const [now] = await getDb()
+      .select({
+        status: databasesTable.status,
+        serverId: databasesTable.serverId,
+      })
+      .from(databasesTable)
+      .where(eq(databasesTable.id, id));
+    // A stopped one is rendered at its Start.
+    if (
+      now?.status === "running" &&
+      (await releasesWaitingOn("database", id, now.serverId)).length > 0
+    )
+      await rerouteDatabase(id);
+  }).catch((e) =>
+    console.warn(`[deplo] moving ${id} off a released address:`, e),
+  );
 }
 
 // Running ports would stay on the unbound address: they move now, not at the next deploy (decision 2026-12-25).
@@ -740,14 +818,13 @@ async function portsStillOn(
       .from(appsTable)
       .where(inArray(appsTable.id, of("app"))),
     db
-      .select({ name: databasesTable.name })
+      .select({
+        id: databasesTable.id,
+        name: databasesTable.name,
+        status: databasesTable.status,
+      })
       .from(databasesTable)
-      .where(
-        and(
-          inArray(databasesTable.id, of("database")),
-          eq(databasesTable.serverId, serverId),
-        ),
-      ),
+      .where(inArray(databasesTable.id, of("database"))),
     db
       .select({
         id: pendingTeardowns.projectLabel,
@@ -773,7 +850,15 @@ async function portsStillOn(
         ),
       ),
   ]);
-  const names = [...dbs, ...removals].map((w) => w.name);
+  const names = removals.map((w) => w.name);
+  // Every Start renders a database again, so past a change in progress only its containers hold the address, and the server names those.
+  for (const d of dbs)
+    if (
+      d.status === "provisioning" ||
+      hasPendingLock(d.id) ||
+      (await isPausedForMove("database", d.id))
+    )
+      names.push(d.name);
   for (const app of apps) {
     if (removals.some((r) => r.id === app.id)) continue;
     if (

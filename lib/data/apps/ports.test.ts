@@ -12,6 +12,7 @@ import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import type { PublishedPort } from "../../types/container";
 import {
+  ADDRESS_USERS_CAPABILITY,
   IP_BIND_CAPABILITY,
   NETWORK_EGRESS_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
@@ -56,9 +57,18 @@ before(async () => {
     async () =>
       ({
         hello: async () => ({
-          capabilities: [IP_BIND_CAPABILITY, NETWORK_EGRESS_CAPABILITY],
+          capabilities: [
+            IP_BIND_CAPABILITY,
+            NETWORK_EGRESS_CAPABILITY,
+            ADDRESS_USERS_CAPABILITY,
+          ],
         }),
         bindAddress: async () => ({}),
+        addressUsers: async () => ({
+          containers: [],
+          deploys: [],
+          networks: [],
+        }),
         setNetworkEgress: async () => ({}),
         close() {},
       }) as unknown as AgentConnection,
