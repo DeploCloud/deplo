@@ -77,6 +77,8 @@ export function CreateDatabaseForApp({
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // The dialog sits inside the connect form: its submit would connect the picked database too.
+    e.stopPropagation();
     startTransition(async () => {
       const input = f.values(true);
       const res = await gqlAction(
