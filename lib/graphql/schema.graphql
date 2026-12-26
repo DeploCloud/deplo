@@ -7768,6 +7768,9 @@ enum RegistrationMode {
 }
 
 input RegistrationTeamAssignmentInput {
+  """
+  Left out, the person takes that role as the team has it when they register.
+  """
   capabilities: [Capability!]
   rank: MemberRank!
   teamId: ID!

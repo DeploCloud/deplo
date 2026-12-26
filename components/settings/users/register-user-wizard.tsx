@@ -33,13 +33,11 @@ import { WizardStepper } from "@/components/shared/wizard-stepper";
 import { atClock } from "@/components/settings/registration-link-row";
 import { copyText } from "@/lib/clipboard";
 import { gqlAction } from "@/lib/graphql-client";
-import { capabilitiesForRole } from "@/lib/membership-shared";
 import { cn } from "@/lib/utils";
-import type { Capability, Role } from "@/lib/types/identity";
+import type { Role } from "@/lib/types/identity";
 import { Spinner } from "@/components/ui/spinner";
 
 type TeamOption = { id: string; name: string; avatarUrl: string | null };
-type Assignment = { role: Role; capabilities: Capability[] };
 type Choice = "own_team" | "existing_teams";
 type StepId = "access" | "teams" | "link";
 
@@ -66,7 +64,7 @@ export function RegisterUserWizard({
   const [teamsLoaded, setTeamsLoaded] = React.useState(false);
   const [teamsError, setTeamsError] = React.useState<string | null>(null);
   const [loadingTeams, setLoadingTeams] = React.useState(false);
-  const [assign, setAssign] = React.useState<Record<string, Assignment>>({});
+  const [assign, setAssign] = React.useState<Record<string, Role>>({});
   const [teamQuery, setTeamQuery] = React.useState("");
 
   function reset() {
@@ -112,12 +110,7 @@ export function RegisterUserWizard({
         myTeams.some((tm) => tm.id === activeId)
       ) {
         setChoice((picked) => picked ?? "existing_teams");
-        setAssign({
-          [activeId]: {
-            role: "member",
-            capabilities: capabilitiesForRole("member"),
-          },
-        });
+        setAssign({ [activeId]: "member" });
       }
       setTeamsError(res.ok ? null : res.error);
       setTeamsLoaded(true);
@@ -132,11 +125,7 @@ export function RegisterUserWizard({
   function toggleTeam(id: string, on: boolean) {
     setAssign((prev) => {
       const next = { ...prev };
-      if (on)
-        next[id] = {
-          role: "member",
-          capabilities: capabilitiesForRole("member"),
-        };
+      if (on) next[id] = "member";
       else delete next[id];
       return next;
     });
@@ -176,10 +165,9 @@ export function RegisterUserWizard({
         choice === "existing_teams"
           ? {
               mode: "existing_teams" as const,
-              teamAssignments: Object.entries(assign).map(([teamId, a]) => ({
+              teamAssignments: Object.entries(assign).map(([teamId, rank]) => ({
                 teamId,
-                rank: a.role,
-                capabilities: a.capabilities,
+                rank,
               })),
             }
           : { mode: "own_team" as const };
@@ -329,7 +317,7 @@ export function RegisterUserWizard({
 
                   {!loadingTeams &&
                     shownTeams.map((tm) => {
-                      const a = assign[tm.id];
+                      const role = assign[tm.id];
                       return (
                         <div
                           key={tm.id}
@@ -341,7 +329,7 @@ export function RegisterUserWizard({
                           >
                             <Checkbox
                               id={`regteam-${tm.id}`}
-                              checked={!!a}
+                              checked={!!role}
                               onCheckedChange={(v) =>
                                 toggleTeam(tm.id, v === true)
                               }
@@ -355,25 +343,22 @@ export function RegisterUserWizard({
                               {tm.name}
                             </span>
                           </label>
-                          {a && (
+                          {role && (
                             <div className="mt-3 flex flex-wrap gap-2">
                               {(["member", "viewer"] as Role[]).map((r) => (
                                 <button
                                   key={r}
                                   type="button"
-                                  aria-pressed={a.role === r}
+                                  aria-pressed={role === r}
                                   onClick={() =>
                                     setAssign((p) => ({
                                       ...p,
-                                      [tm.id]: {
-                                        role: r,
-                                        capabilities: capabilitiesForRole(r),
-                                      },
+                                      [tm.id]: r,
                                     }))
                                   }
                                   className={cn(
                                     "rounded-md border px-2.5 py-1 text-xs font-medium capitalize transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                                    a.role === r
+                                    role === r
                                       ? "border-primary bg-primary-wash text-foreground"
                                       : "border-border text-muted-foreground hover:bg-accent",
                                   )}

@@ -395,7 +395,12 @@ const RegistrationTeamAssignmentInput = builder.inputType(
     fields: (t) => ({
       teamId: t.id({ required: true }),
       rank: t.field({ type: MemberRankEnum, required: true }),
-      capabilities: t.field({ type: [CapabilityEnum], required: false }),
+      capabilities: t.field({
+        type: [CapabilityEnum],
+        required: false,
+        description:
+          "Left out, the person takes that role as the team has it when they register.",
+      }),
     }),
   },
 );

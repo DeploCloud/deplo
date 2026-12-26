@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 
 import { makeTestDb, type TestDb } from "./db/test-harness";
-import { __setTestDb, __resetTestDb } from "./db/client";
+import { __setTestDb, __resetTestDb, getDb } from "./db/client";
 import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
@@ -33,8 +33,11 @@ import { emailForIdentifier, login } from "./auth/sign-in";
 import { mintRegistrationLink } from "./data/members/registration-links";
 import {
   consumeRegistrationLink,
+  getRegistrationLinkAssignments,
   getRegistrationLinkInfo,
 } from "./data/members/registration-redeem";
+import { ensureTeamRoles } from "./data/roles/builtin-roles";
+import { updateRole } from "./data/roles/role-editing";
 import { changePassword } from "./data/account";
 import {
   seedIdentity,
@@ -300,6 +303,71 @@ test("a registration link opens no account in a team being closed", async () => 
       ),
     /no longer exist/,
   );
+});
+
+const joinThrough = async (link: string, username: string) => {
+  const token = link.split("/register/")[1]!;
+  const { user } = await createAccountWithTeams(
+    {
+      username,
+      name: username,
+      email: `${username}@x.io`,
+      password: "Passw0rd!1",
+    },
+    await getRegistrationLinkAssignments(token),
+    { guard: (tx) => consumeRegistrationLink(tx, token, username) },
+  );
+  const [m] = await db
+    .select()
+    .from(membershipsTable)
+    .where(eq(membershipsTable.userId, user.id));
+  const caps = await db
+    .select({ c: membershipCapabilitiesTable.capability })
+    .from(membershipCapabilitiesTable)
+    .where(eq(membershipCapabilitiesTable.membershipId, m!.id));
+  return { roleId: m!.roleId, caps: caps.map((r) => r.c).sort() };
+};
+
+test("a registration link gives the role as the team has it when they register", async () => {
+  await seedIdentity(db);
+  const { link, roleId } = await runWithIdentity(
+    { userId: USER_1, teamId: TEAM_A },
+    async () => {
+      const { link } = await mintRegistrationLink({
+        mode: "existing_teams",
+        teamAssignments: [{ teamId: TEAM_A, role: "member" }],
+      });
+      const roleId = (await ensureTeamRoles(getDb(), TEAM_A)).get("member")!;
+      await updateRole({
+        id: roleId,
+        name: "Member",
+        capabilities: ["view", "view_logs"],
+      });
+      return { link, roleId };
+    },
+  );
+  assert.deepEqual(await joinThrough(link, "newcomer"), {
+    roleId,
+    caps: ["view", "view_logs"],
+  });
+});
+
+test("a registration link with hand-picked permissions keeps them", async () => {
+  await seedIdentity(db);
+  const { link } = await runWithIdentity(
+    { userId: USER_1, teamId: TEAM_A },
+    () =>
+      mintRegistrationLink({
+        mode: "existing_teams",
+        teamAssignments: [
+          { teamId: TEAM_A, role: "member", capabilities: ["view_logs"] },
+        ],
+      }),
+  );
+  assert.deepEqual(await joinThrough(link, "picked"), {
+    roleId: null,
+    caps: ["view", "view_logs"],
+  });
 });
 
 test("createAccountWithTeams consumes the registration link (single-use); a spent link rolls back", async () => {

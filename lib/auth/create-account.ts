@@ -12,6 +12,8 @@ import {
 } from "../db/schema/control-plane/identity";
 import { instanceSettings as instanceSettingsTable } from "../db/schema/control-plane/instance";
 import { ensureTeamRoles } from "../data/roles/builtin-roles";
+import { syncExtensionGrants } from "../data/roles/extension-grants";
+import { roleAssignment } from "../data/roles/role-assignment";
 import { monogramColor } from "../avatar-colors";
 import type { Capability, Role, User } from "../types/identity";
 import type { Team } from "../types/team";
@@ -316,17 +318,30 @@ export async function createAccountWithTeams(
     const now = new Date().toISOString();
     for (const a of resolved) {
       const membershipId = `mbr_${randomBytes(8).toString("hex")}`;
-      const caps = cleanCapabilities(a.capabilities, a.role);
+      const role = a.capabilities.length
+        ? null
+        : await roleAssignment(
+            tx,
+            a.teamId,
+            (await ensureTeamRoles(tx, a.teamId)).get(a.role)!,
+          );
+      const caps =
+        role?.capabilities ?? cleanCapabilities(a.capabilities, a.role);
       await tx.insert(membershipsTable).values({
         id: membershipId,
         userId: user.id,
         teamId: a.teamId,
         role: a.role,
+        roleId: role?.roleId ?? null,
         createdAt: now,
       });
       await tx
         .insert(membershipCapabilitiesTable)
         .values(caps.map((c) => ({ membershipId, capability: c })));
+      if (role) {
+        await syncExtensionGrants(tx, { membershipIds: [membershipId] });
+        continue;
+      }
       // Gives them the role their set matches, with its extensions' function permissions.
       await ensureTeamRoles(tx, a.teamId);
     }

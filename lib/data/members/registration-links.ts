@@ -123,6 +123,8 @@ export async function mintRegistrationLink(input: {
           teamId: a.teamId,
           role: a.role,
         });
+        // No row of its own: the person takes the role as the team has it when they register.
+        if (!a.capabilities?.length) continue;
         const caps = cleanCapabilities(a.capabilities, a.role);
         await tx
           .insert(registrationLinkTeamCapabilitiesTable)
@@ -172,18 +174,10 @@ export async function addTeamToRegistrationLink(
     )
     .limit(1);
   if (!link) return false;
-  const linkTeamId = newId("rlt");
-  const added = await getDb()
+  await getDb()
     .insert(registrationLinkTeamsTable)
-    .values({ id: linkTeamId, linkId, teamId, role })
-    .onConflictDoNothing()
-    .returning({ id: registrationLinkTeamsTable.id });
-  if (added.length === 0) return true;
-  const caps = cleanCapabilities(undefined, role);
-  if (caps.length > 0)
-    await getDb()
-      .insert(registrationLinkTeamCapabilitiesTable)
-      .values(caps.map((c) => ({ linkTeamId, capability: c })));
+    .values({ id: newId("rlt"), linkId, teamId, role })
+    .onConflictDoNothing();
   return true;
 }
 
