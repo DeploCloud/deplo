@@ -262,7 +262,7 @@ export function operations(
           title: t(`ui.services.confirm.${op}.title`, name),
           text: t(`ui.services.confirm.${op}.text`, { ...name, date }),
           action: t(`ui.common.op.${op}`),
-          danger: op === "close",
+          danger: true,
         });
         if (!yes) return;
       }
