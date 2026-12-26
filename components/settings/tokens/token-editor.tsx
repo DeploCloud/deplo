@@ -39,6 +39,7 @@ import {
 } from "@/components/settings/tokens/token-expiry";
 import {
   scopeCounts,
+  scopeLabel,
   type ScopeWords,
 } from "@/components/settings/tokens/scope-label";
 import { gqlAction } from "@/lib/graphql-client";
@@ -83,6 +84,7 @@ export function TokenEditor({
 }) {
   const t = useTranslations("tokens.editor");
   const ts = useTranslations("tokens.scope");
+  const tl = useTranslations("tokens.list");
   const tp = useTranslations("tokens.presets");
   const tr = useTranslations("tokens.revoke");
   const tcat = useTranslations("permissions.categories");
@@ -150,6 +152,8 @@ export function TokenEditor({
     scope.folderIds.length +
     scope.appIds.length;
   const scoped = picked > 0;
+  // Everything it was limited to is gone: saved with no pick it would reach everything instead.
+  const emptied = !!token && !scoped && scopeLabel(ts, token).empty;
   const presetName = (c: Capability[]) => {
     const id = presetIdFor(c);
     return id ? tp(`${id}.name`) : null;
@@ -175,7 +179,9 @@ export function TokenEditor({
     setScope(next);
   }
 
-  const scopeLabel = describeScope(ts, scope, tree);
+  const scopeText = emptied
+    ? ts("nothingLeft")
+    : describeScope(ts, scope, tree);
 
   const input = {
     name,
@@ -190,8 +196,12 @@ export function TokenEditor({
 
   useSaveBarSection({
     dirty: mode === "edit" && dirty,
-    problem: name.trim() ? null : t("nameRequired"),
-    anchor: "token-name",
+    problem: !name.trim()
+      ? t("nameRequired")
+      : emptied
+        ? tl("emptyScopeHint")
+        : null,
+    anchor: name.trim() ? "token-access" : "token-name",
     discard: () => {
       setName(baseline.name);
       setCaps(baseline.capabilities);
@@ -248,7 +258,7 @@ export function TokenEditor({
         raw={created}
         name={name.trim()}
         granted={granted}
-        scope={scopeLabel}
+        scope={scopeText}
         publicUrl={publicUrl}
       />
     );
@@ -348,12 +358,13 @@ export function TokenEditor({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card id="token-access">
           <CardContent className="pt-6">
             <ScopePicker
               tree={tree}
               selection={scope}
               onChange={changeScope}
+              notice={emptied && tl("emptyScopeHint")}
               loading={loading}
             />
           </CardContent>
@@ -462,7 +473,7 @@ export function TokenEditor({
                   {t("access")}
                 </dt>
                 <dd className="min-w-0 flex-1 truncate text-right font-medium">
-                  <Bone loading={loading}>{scopeLabel}</Bone>
+                  <Bone loading={loading}>{scopeText}</Bone>
                 </dd>
               </div>
             </dl>
