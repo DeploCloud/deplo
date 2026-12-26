@@ -70,6 +70,27 @@ test("a move says which address is lost, when staff gave it by hand", async (t) 
   );
 });
 
+test("staff close an order that failed: it asks first, and says what happens", async (t) => {
+  const host = hosting();
+  await seed(host, {
+    services: [{ state: "failed", team_id: null, app_id: null }],
+  });
+  const page = await openPage(t, host, "services", {
+    query: { service: "svc_1" },
+  });
+  await page.press("Close");
+  const asks = dialog(page.body);
+  assert.match(
+    asks.textContent,
+    /order 1042 did not work.*billing system is told/,
+  );
+  assert.doesNotMatch(asks.textContent, /cancel the closure|backups/);
+  await page.press("Close service");
+  assert.equal(page.body.all(".badge")[0].textContent, "Deleted");
+  assert.ok(!page.buttons().includes("Close"));
+  assert.ok(!page.buttons().includes("Try again"));
+});
+
 test("linking with no email says what the field wants", async (t) => {
   const host = hosting();
   await seed(host, { customers: [{}] });

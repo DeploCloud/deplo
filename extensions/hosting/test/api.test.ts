@@ -197,6 +197,8 @@ test("an order whose creation failed can be closed, and stays closed", async () 
     closed.json.deleted_at,
     "the date does not move",
   );
+  await host.schedule("reconcile");
+  assert.equal((await rows(host, "services"))[0].state, "deleted");
 });
 
 test("a link to pay that cannot be used is refused, and none, null or empty body is not", async () => {

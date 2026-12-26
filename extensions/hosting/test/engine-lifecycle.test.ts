@@ -505,6 +505,91 @@ test("an App of another customer is not touched, before the reconcile sees it an
   }
 });
 
+/** A creation that failed, as the cleanup leaves it, with Anna's click on Close. */
+const failedOrder = async () => {
+  const lab = new Lab();
+  lab.ends = () => "error";
+  await lab.order();
+  await lab.settle();
+  assert.equal((await lab.service()).state, "failed");
+  lab.did.clear();
+  return lab;
+};
+const clicks = (lab: Lab) =>
+  lab.host.call<{ ok: boolean; error?: { code: string } }>(
+    "services.lifecycle",
+    { serviceId: "svc_1", op: "close" },
+    { userId: "usr_anna", name: "Anna" },
+  );
+
+test("staff close a creation that failed: told and logged once, whatever happens to the run", async () => {
+  const closed = async (lab: Lab, where: string) => {
+    if ((await lab.service()).state === "failed") await clicks(lab);
+    await lab.settle();
+    const s = await lab.service();
+    assert.deepEqual([s.state, s.job_json], ["deleted", null], where);
+    assert.ok(s.deleted_at, where);
+    assert.deepEqual(
+      (await lab.told()).map((t) => t.type).sort(),
+      ["service.deleted", "service.failed"],
+      where,
+    );
+    assert.deepEqual(
+      (await lab.rows("staff_actions")).map((a) => [
+        a.user_name,
+        a.target,
+        a.detail,
+      ]),
+      [["Anna", "n8n Small (1042)", "close"]],
+      where,
+    );
+    assert.deepEqual(
+      [lab.deplo.apps.size, lab.deplo.teams.size, lab.held(), await lab.ips()],
+      [0, 0, [], []],
+      where,
+    );
+  };
+  const seen = await everyDeath(failedOrder, clicks, closed);
+  assert.ok(seen.includes("storage.insert"));
+  await everyFault(failedOrder, clicks, closed);
+
+  const lab = await failedOrder();
+  await Promise.all([clicks(lab), clicks(lab)]);
+  await closed(lab, "two clicks at once");
+});
+
+test("of a close and a new attempt at once, one is done and the other does not undo it", async () => {
+  for (let n = 1; n < 12; n++) {
+    const lab = await failedOrder();
+    lab.ends = () => "running";
+    const again = () => lab.host.call("services.retry", { id: "svc_1" });
+    await Promise.all(n % 2 ? [clicks(lab), again()] : [again(), clicks(lab)]);
+    await lab.settle();
+    const s = await lab.service();
+    const types = (await lab.told()).map((t) => t.type).slice(1);
+    assert.deepEqual(
+      types,
+      [s.state === "active" ? "service.ready" : "service.deleted"],
+      s.state,
+    );
+    assert.equal(lab.deplo.apps.size, s.state === "active" ? 1 : 0);
+  }
+});
+
+test("closing a failed order leaves alone what another order of the customer is making", async () => {
+  const lab = await failedOrder();
+  const intent = new Date().toISOString();
+  await lab.run(() =>
+    update(
+      "customers",
+      { id: "cus_1" },
+      { team_id: null, team_intent_at: intent },
+    ),
+  );
+  await clicks(lab);
+  assert.equal((await lab.customer()).team_intent_at, intent);
+});
+
 test("what staff do is logged once, with who did it, whatever happens to the run", async () => {
   const anna = {
     userId: "usr_anna",

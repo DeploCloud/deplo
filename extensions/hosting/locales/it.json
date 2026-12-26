@@ -267,6 +267,7 @@
   "ui.services.confirm.suspend.text": "Il servizio dell'ordine {order} si ferma ora. Chi lo visita legge \"Questo servizio è temporaneamente non disponibile.\" I dati restano e puoi riattivarlo quando vuoi.",
   "ui.services.confirm.close.title": "Chiudere {service} di {customer}?",
   "ui.services.confirm.close.text": "Il servizio dell'ordine {order} si ferma ora. Il {date} viene eliminato per sempre, con i suoi dati e i suoi backup. Fino a quel giorno puoi annullare la chiusura.",
+  "ui.services.confirm.close.failed": "La creazione dell'ordine {order} non è riuscita e non ne è rimasto nulla. Una volta chiuso non si può più riprovare, e il tuo sistema di billing viene avvisato. Per venderlo di nuovo serve un nuovo ordine.",
   "ui.services.confirm.close.action": "Chiudi il servizio",
   "ui.services.move.title": "Sposta su un altro server",
   "ui.services.move.none": "Nessun altro server ha posto per questo cliente ora.",

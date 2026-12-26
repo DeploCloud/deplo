@@ -152,7 +152,7 @@ export const byId = async <T extends "customers" | "services">(
 const ALLOWED: Record<LifecycleOp, State[]> = {
   suspend: ["active"],
   reactivate: ["suspended"],
-  close: ["active", "suspended"],
+  close: ["active", "suspended", "failed"],
   cancel_close: ["closing"],
 };
 

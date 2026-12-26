@@ -234,7 +234,7 @@ const TABLE = {
     "service_not_ready ok not_in_this_state service_closed service_closed service_failed",
   reactivate:
     "service_not_ready not_in_this_state ok service_closed service_closed service_failed",
-  close: "service_not_ready ok ok service_closed service_closed service_failed",
+  close: "service_not_ready ok ok service_closed service_closed ok",
   cancel_close:
     "service_not_ready service_not_closing service_not_closing ok service_closed service_failed",
 };

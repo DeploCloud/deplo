@@ -82,6 +82,7 @@ class Journey {
   private users = 0;
   private deploys = 0;
   private stoppedByStaff = false;
+  private ends: "running" | "error" = "running";
 
   constructor(seed: number) {
     this.roll = dice(seed);
@@ -124,7 +125,7 @@ class Journey {
   private async minute(): Promise<void> {
     mock.timers.tick(MINUTE);
     for (const a of this.deplo.apps.values())
-      if (a.status === "deploying") this.deplo.finish(a.id);
+      if (a.status === "deploying") this.deplo.finish(a.id, this.ends);
     this.deplo.sweep();
     for (const s of ["advance", "callbacks", "reconcile"] as const)
       await this.run(s, () => this.host.schedule(s));
@@ -252,6 +253,30 @@ class Journey {
     assert.equal(again, unanswered.length, "a notice that was heard goes once");
   }
 
+  /** An order whose App never starts, which staff close: nothing is left, and sent again it stays closed. */
+  async givenUp(order: string): Promise<void> {
+    this.users = this.deploys = 0;
+    this.ends = "error";
+    const request = {
+      order_id: order,
+      product: APP.id,
+      customer: { id: "55", name: "Mario Rossi", email: "mario@example.com" },
+    };
+    await this.bill("POST", "/services", request);
+    await this.settle("service.failed");
+    this.ends = "running";
+    const { id } = await this.host.inside(
+      async () => (await all("services", { order_id: order }))[0],
+    );
+    await this.click(id, "close", "deleted");
+    await this.settle("service.deleted");
+    const again = await this.bill("POST", "/services", request);
+    assert.equal(again.state, "deleted");
+    await this.settle();
+    // The next order looks at the account and the team the customer had, and finds them gone.
+    await this.nothingLeft();
+  }
+
   /** The provider, before the first order: nothing is lost here. */
   async open(): Promise<void> {
     const staff = async <T>(fn: string, input: object) =>
@@ -371,6 +396,8 @@ class Journey {
     await this.settle();
 
     await this.nothingLeft();
+    const [customer] = await this.host.inside(() => all("customers"));
+    assert.deepEqual([customer.user_id, customer.team_id], [null, null]);
   }
 
   private async nothingLeft(): Promise<void> {
@@ -386,9 +413,7 @@ class Journey {
       assert.deepEqual(await all("service_ips"), []);
       for (const c of await all("callbacks"))
         assert.deepEqual([c.state, c.body], ["delivered", ""]);
-      const [customer, ...others] = await all("customers");
-      assert.deepEqual(others, []);
-      assert.deepEqual([customer.user_id, customer.team_id], [null, null]);
+      assert.equal((await all("customers")).length, 1);
     });
     const page = value(await this.host.call<Result<Overview>>("overview.read"));
     assert.deepEqual(page.problems, []);
@@ -406,6 +431,8 @@ test("a customer from the order to the deletion, a single app and then a Managed
       await journey.open();
       await journey.buy("app", "1042");
       await journey.buy("managed", "1043");
+      await journey.givenUp("1044");
+      await journey.buy("app", "1045");
     } catch (e) {
       const last = journey.lost.slice(-12).join("\n  ");
       throw new Error(

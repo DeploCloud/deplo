@@ -1,7 +1,7 @@
 import { sha256 } from "../shared/crypto";
 import { logStaff, serviceNamed } from "../shared/log";
 import { queueCallback } from "../shared/outbox";
-import { claim, one } from "../shared/store";
+import { claim, one, release, update } from "../shared/store";
 import {
   type LifecycleOp,
   ok,
@@ -187,6 +187,14 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
     const { code, owner, message } = explained(e);
     return refuse(code, owner, message, { retryAfter: 30 });
   };
+  if (s.state === "deleted") {
+    // A creation that failed left nothing in Deplo: only what is told is still to do.
+    await log();
+    const gone = await bury(s);
+    delete data.op;
+    await run.end();
+    return ok(gone);
+  }
   let learnt: Partial<ServiceRow>;
   try {
     learnt = {
@@ -288,10 +296,6 @@ export async function lifecycle(
     (await one("customers", { id: row.customer_id }))!,
     token,
   );
-  if (row.state === "failed") {
-    await run.end({ state: "deleted", deleted_at: at() });
-    return ok(row);
-  }
   const half = run.data.op?.op === op ? run.data.op : undefined;
   const asked: Change = {
     op,
@@ -305,7 +309,25 @@ export async function lifecycle(
         : {}),
   };
   delete run.data.op;
-  if (starts || half) {
+  if (row.state === "failed") {
+    const closed = { state: "deleted", deleted_at: at() } as const;
+    const count = await update(
+      "services",
+      { ...keyOf(row), lease_token: token, state: "failed" },
+      {
+        ...closed,
+        job_json: JSON.stringify({ op: asked } satisfies JobData),
+        next_run_at: at(),
+      },
+    );
+    if (!count) {
+      // Somebody tried it again first.
+      await release("services", keyOf(row), token, {});
+      return beingWorkedOn();
+    }
+    Object.assign(row, closed);
+    run.data.op = asked;
+  } else if (starts || half) {
     // Written before it is done: a run that dies here is finished by the next minute.
     run.data.op = asked;
     await run.save({

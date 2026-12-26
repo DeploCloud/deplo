@@ -73,7 +73,10 @@ export async function bury(
   s: ServiceRow,
   { appStays = false } = {},
 ): Promise<ServiceRow> {
-  const gone = { state: "deleted", deleted_at: at() } as const;
+  const gone = {
+    state: "deleted",
+    deleted_at: s.deleted_at ?? at(),
+  } as const;
   await queueCallback({ ...s, ...gone }, "service.deleted", "deleted");
   const team = s.team_id ? await readTeam(s.team_id) : null;
   if (team && s.mode === "app") {
@@ -87,7 +90,7 @@ export async function bury(
   await remove("service_ips", { service_id: s.id });
   const customer = await one("customers", { id: s.customer_id });
   if (customer && !team) {
-    if (customer.team_id === s.team_id)
+    if (s.team_id && customer.team_id === s.team_id)
       await update(
         "customers",
         { id: customer.id },

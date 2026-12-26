@@ -276,7 +276,12 @@ export function operations(
         const date = day(ctx, Date.now() + more.graceDays * DAY_MS);
         const yes = await confirm(ctx, {
           title: t(`ui.services.confirm.${op}.title`, name),
-          text: t(`ui.services.confirm.${op}.text`, { ...name, date }),
+          text: t(
+            s.state === "failed"
+              ? "ui.services.confirm.close.failed"
+              : `ui.services.confirm.${op}.text`,
+            { ...name, date },
+          ),
           action: t(
             op === "close"
               ? "ui.services.confirm.close.action"

@@ -267,6 +267,7 @@
   "ui.services.confirm.suspend.text": "Der Dienst der Bestellung {order} stoppt jetzt. Besucher lesen \"Dieser Dienst ist vorübergehend nicht verfügbar.\" Die Daten bleiben, und du kannst ihn jederzeit reaktivieren.",
   "ui.services.confirm.close.title": "{service} von {customer} schließen?",
   "ui.services.confirm.close.text": "Der Dienst der Bestellung {order} stoppt jetzt. Am {date} wird er endgültig gelöscht, mit seinen Daten und Backups. Bis dahin kannst du die Schließung abbrechen.",
+  "ui.services.confirm.close.failed": "Das Erstellen der Bestellung {order} ist fehlgeschlagen, und es ist nichts davon übrig. Nach dem Schließen ist kein neuer Versuch möglich, und dein Abrechnungssystem wird benachrichtigt. Um sie wieder zu verkaufen, ist eine neue Bestellung nötig.",
   "ui.services.confirm.close.action": "Dienst schließen",
   "ui.services.move.title": "Auf einen anderen Server verschieben",
   "ui.services.move.none": "Kein anderer Server hat gerade Platz für diesen Kunden.",

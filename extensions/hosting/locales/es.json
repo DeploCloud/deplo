@@ -267,6 +267,7 @@
   "ui.services.confirm.suspend.text": "El servicio del pedido {order} se detiene ahora. Quien lo visite lee \"Este servicio no está disponible temporalmente.\" Los datos se conservan y puedes reactivarlo cuando quieras.",
   "ui.services.confirm.close.title": "¿Cerrar {service} de {customer}?",
   "ui.services.confirm.close.text": "El servicio del pedido {order} se detiene ahora. El {date} se elimina para siempre, con sus datos y sus copias de seguridad. Hasta ese día puedes cancelar el cierre.",
+  "ui.services.confirm.close.failed": "La creación del pedido {order} no funcionó y no quedó nada de él. Una vez cerrado no se puede volver a intentar, y se avisa a tu sistema de facturación. Para venderlo de nuevo hace falta un pedido nuevo.",
   "ui.services.confirm.close.action": "Cerrar el servicio",
   "ui.services.move.title": "Mover a otro servidor",
   "ui.services.move.none": "Ningún otro servidor tiene sitio para este cliente ahora.",
