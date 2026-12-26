@@ -752,6 +752,23 @@ test("a new order reopens a team that is closing, whatever happens to the run", 
   );
 });
 
+test("a team that closes while an order waits for its server opens again", async () => {
+  const lab = await ordered({})();
+  await lab.settle();
+  const { app_id, team_id } = await lab.service();
+  await lab.seed({ services: [anOrder({ id: "svc_2", order_id: "1043" })] });
+  lab.deplo.servers[0].online = false;
+  await go(lab, "svc_2");
+  assert.equal((await lab.service("svc_2")).step, "app");
+  await lab.run(() => call("apps.close", { appId: app_id! }));
+  lab.deplo.servers[0].online = true;
+  await lab.settle();
+  const second = await lab.service("svc_2");
+  assert.equal(second.state, "active", second.error_message!);
+  assert.equal(second.team_id, team_id);
+  assert.equal(lab.deplo.teams.get(team_id!)!.suspendedAt, null);
+});
+
 test("a customer whose team and account went with the last App starts again", async () => {
   const lab = await ordered({})();
   await lab.settle();

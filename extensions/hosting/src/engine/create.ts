@@ -255,7 +255,7 @@ export async function lostApp(run: Run) {
   const mine = data.apps
     ? unnamed.find((a) => !a.closesAt && !data.apps!.includes(a.id))
     : undefined;
-  return { rows, unnamed, mine };
+  return { rows, unnamed, mine, stopped: t.suspendedAt !== null };
 }
 
 async function app(run: Run): Promise<Next> {
@@ -263,7 +263,7 @@ async function app(run: Run): Promise<Next> {
   if (s.app_id) return "limits";
   const seen = await lostApp(run);
   if (!seen) return "user";
-  const { rows, unnamed, mine } = seen;
+  const { rows, unnamed, mine, stopped } = seen;
   if (mine) {
     await run.save({
       app_id: mine.id,
@@ -273,6 +273,8 @@ async function app(run: Run): Promise<Next> {
     });
     return "limits";
   }
+  // Its last App may have closed while this one waited.
+  if (stopped) return "team";
   // Two lost Apps of one team could not be told apart: one at a time.
   const asking = (r: ServiceRow) =>
     r.id !== s.id && !r.app_id && dataOf(r).apps !== undefined;

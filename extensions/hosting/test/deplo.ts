@@ -562,12 +562,10 @@ export class Deplo {
       app.status = "stopped";
       const done = this.close(app, i);
       const team = this.team(app.teamId);
-      if (
-        team.deleteWhenEmpty &&
-        this.appsOf(team.id).every((a) => a.closesAt)
-      ) {
+      const dates = this.appsOf(team.id).map((a) => a.closesAt);
+      if (team.deleteWhenEmpty && dates.every((d) => d)) {
         this.suspend(team, i);
-        team.closesAt ??= app.closesAt;
+        team.closesAt ??= dates.sort().at(-1)!;
       }
       return done;
     },
