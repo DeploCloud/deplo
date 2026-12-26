@@ -251,7 +251,7 @@ export async function lostApp(run: Run) {
     (a) => !rows.some((r) => r.app_id === a.id),
   );
   const mine = data.apps
-    ? unnamed.find((a) => !data.apps!.includes(a.id))
+    ? unnamed.find((a) => !a.closesAt && !data.apps!.includes(a.id))
     : undefined;
   return { rows, unnamed, mine };
 }

@@ -290,6 +290,24 @@ test("a service said to be ready is not taken away when its App breaks right aft
   );
 });
 
+test("an order whose answer was lost does not take another order's App that is closing", async () => {
+  const lab = await ordered({})();
+  const { answers } = lab.host;
+  const make = answers["apps.provision_template"] as (i: unknown) => {
+    id: string;
+  };
+  answers["apps.provision_template"] = (i: unknown) => {
+    // The other order's App failed and is on its way out; this one's is never made.
+    lab.deplo.apps.get(make(i).id)!.closesAt = "2099-01-01T00:00:00.000Z";
+    answers["apps.provision_template"] = make;
+    throw new DeploError("UNAVAILABLE", "Lost.");
+  };
+  await lab.settle();
+  const s = await lab.service();
+  assert.equal(s.state, "active", s.error_message ?? "");
+  assert.equal(lab.deplo.apps.get(s.app_id!)!.closesAt, null);
+});
+
 test("a step does not start without time left", async () => {
   const lab = await ordered({})();
   const short = { left: () => 5_999, has: (ms: number) => 5_999 >= ms };
