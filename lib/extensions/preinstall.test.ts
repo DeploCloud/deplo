@@ -253,6 +253,21 @@ test("the same version signed for development is replaced by a release", async (
   assert.deepEqual([row.version, row.signedBy], ["1.0.0", "production"]);
 });
 
+test("an image without a package says when the installed one is no longer trusted", async () => {
+  __setSigningForTest({ productionKey: production.pem, devBuild: true });
+  ship(pkg("1.0.0"), development.privateKey);
+  writeFileSync(join(image, "hosting.dev.pem"), development.pem);
+  assert.equal(await boot(), "installed");
+  rmSync(join(image, "hosting.depx"));
+  rmSync(join(image, "hosting.dev.pem"));
+  assert.equal(await boot(), "skipped", "still trusted: nothing to say");
+  __setSigningForTest({ productionKey: production.pem, devBuild: false });
+  assert.equal(await boot(), "failed");
+  const [key, message] = (await said()).at(-1)!;
+  assert.equal(key, "instance.extensionNotSetUp");
+  assert.match(message!, /this version of Deplo does not trust/);
+});
+
 for (const [why, broken] of [
   ["a signature by another key", () => ship(pkg("2.0.0"), pair().privateKey)],
   [

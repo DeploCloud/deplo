@@ -16,6 +16,8 @@ import { UserError } from "../i18n/user-error";
 import { installationFilesPresent } from "./files";
 import { checkProfilePackage, trustedSigner } from "./signing-keys";
 
+const PROFILE_SLUG = "hosting";
+
 type Outcome = "skipped" | "current" | "installed" | "updated" | "failed";
 
 const readIfThere = (path: string): Promise<Buffer | null> =>
@@ -60,6 +62,12 @@ async function reconcile(dir: string): Promise<Outcome> {
     join(/* turbopackIgnore: true */ dir, "hosting.depx"),
   );
   if (!zip) {
+    // Every instance action is refused to it: someone must hear why it stopped.
+    const left = await liveInstallation(PROFILE_SLUG);
+    if (left?.origin === "profile" && !trustedSigner(left.signedBy))
+      throw new Error(
+        `this version of Deplo does not trust the installed ${left.version}, and brings no other`,
+      );
     console.warn("[deplo] this build carries no hosting extension");
     return "skipped";
   }
