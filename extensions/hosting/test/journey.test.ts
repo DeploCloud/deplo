@@ -362,7 +362,7 @@ class Journey {
   private async nothingLeft(): Promise<void> {
     const { teams, apps, users, assignments } = this.deplo;
     assert.equal(this.users, 1, "one user was ever made");
-    assert.ok(this.deploys <= 1, "an App is deployed once");
+    assert.ok(this.deploys <= 2, "once when made, once for its new limits");
     // The account goes with its last team (design §6.2).
     assert.deepEqual([teams.size, apps.size, users.size], [0, 0, 0]);
     assert.ok(assignments.every((a) => a.releasedAt));
