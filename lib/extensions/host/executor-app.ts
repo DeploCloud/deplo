@@ -26,6 +26,7 @@ import {
 } from "../../data/crons/job-crud";
 import { CONSOLE_OFF_MESSAGE, execInContainer } from "../../data/console";
 import { cancelCronRun, runCronJobNow } from "../../data/crons/runs";
+import { loadDomainsForApp } from "../../data/app-graph-load";
 import { addDomain, removeDomain, updateDomain } from "../../data/domains/crud";
 import { verifyDomain } from "../../data/domains/dns-check";
 import { setPrimaryDomain } from "../../data/domains/primary-domain";
@@ -70,6 +71,16 @@ async function reroute(
   } catch (e) {
     throw userError(key, { done, error: errorParam(e) });
   }
+}
+
+// A template's App: whoever adds a domain by its name alone means where the primary one goes.
+async function primaryTarget(
+  appId: string,
+): Promise<{ service?: string; port?: number }> {
+  const primary = (await loadDomainsForApp(appId)).find((d) => d.primary);
+  return primary?.service
+    ? { service: primary.service, port: primary.port }
+    : {};
 }
 
 const login = (u: BasicAuthUserDTO): BasicAuthUser => ({
@@ -147,7 +158,12 @@ export const APP_FEATURE_WRITES: WriteRunners<
   "domains.write": async (i) => {
     if (i.op === "add") {
       const config = without(i, "op", "appId", "name");
-      const d = await addDomain(i.appId, i.name, config);
+      const d = await addDomain(i.appId, i.name, {
+        ...(i.service === undefined &&
+          i.port === undefined &&
+          (await primaryTarget(i.appId))),
+        ...config,
+      });
       await reroute(i.appId, "api.routing.domainNotApplied");
       return v1Domain(d, await requireActiveTeamId());
     }

@@ -110,6 +110,40 @@ const call = async (
 const done = { ok: true, value: null };
 const keys = (v: unknown) => Object.keys(v as object).sort();
 
+test("domains: an add to a compose App with no service or port goes where its primary domain does", async () => {
+  await db
+    .update(apps)
+    .set({
+      source: "compose",
+      compose:
+        "services:\n  web:\n    image: nginx\n  api:\n    image: nginx\n",
+    })
+    .where(eq(apps.id, APP_A));
+  const add = async (name: string, more = {}) => {
+    const r = await call("domains.write", {
+      op: "add",
+      appId: APP_A,
+      name,
+      ...more,
+    });
+    if (!r.ok) return r.code;
+    const [row] = await db.select().from(domains).where(eq(domains.name, name));
+    return [row.service, row.port, row.isPrimary];
+  };
+  await db.update(domains).set({ service: "web", port: 8080 });
+  assert.deepEqual(await add("b.example.com"), ["web", 8080, false]);
+  // What the caller says is never mixed with the primary's.
+  assert.deepEqual(await add("c.example.com", { service: "api", port: 81 }), [
+    "api",
+    81,
+    false,
+  ]);
+  assert.equal(await add("d.example.com", { service: "api" }), "BAD_INPUT");
+  assert.equal(await add("d.example.com", { port: 81 }), "BAD_INPUT");
+  await db.delete(domains);
+  assert.equal(await add("d.example.com"), "BAD_INPUT");
+});
+
 test("domains: an add returns the v1 Domain; update, verify, primary and delete return null", async () => {
   const add = await call("domains.write", {
     op: "add",
