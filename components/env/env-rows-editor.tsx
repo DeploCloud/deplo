@@ -51,7 +51,7 @@ export function EnvRowsEditor({
   keyDisabled?: boolean;
   valueReadOnly?: boolean;
   notes?: boolean;
-  /** Write-only values: typed as passwords. */
+  /** Write-only values: drawn as dots, line breaks kept. */
   masked?: boolean;
   valuePlaceholder?: (row: EnvRow) => string;
   autoFocus?: boolean;
@@ -131,30 +131,22 @@ export function EnvRowsEditor({
                   bad && "text-destructive focus-visible:ring-destructive",
                 )}
               />
-              {masked ? (
-                <Input
-                  value={r.value}
-                  onChange={(e) => setRow(i, { value: e.target.value })}
-                  placeholder={valueHint(r)}
-                  type="password"
-                  className="h-8 border-0 bg-transparent px-1.5 font-mono text-xs shadow-none focus-visible:ring-1 focus-visible:ring-offset-0"
-                />
-              ) : (
-                <EnvValueInput
-                  value={r.value}
-                  onChange={(e) => setRow(i, { value: e.target.value })}
-                  placeholder={valueHint(r)}
-                  aria-label={t("fields.value")}
-                  readOnly={valueReadOnly}
-                  autoFocus={
-                    autoFocus && i === 0 && keyDisabled && !valueReadOnly
-                  }
-                  className={cn(
-                    "border-0 bg-transparent px-1.5 text-xs shadow-none focus-visible:ring-1 focus-visible:ring-offset-0",
-                    valueReadOnly && "text-muted-foreground",
-                  )}
-                />
-              )}
+              <EnvValueInput
+                value={r.value}
+                onChange={(e) => setRow(i, { value: e.target.value })}
+                placeholder={valueHint(r)}
+                aria-label={t("fields.value")}
+                readOnly={valueReadOnly}
+                autoFocus={
+                  autoFocus && i === 0 && keyDisabled && !valueReadOnly
+                }
+                autoComplete={masked ? "off" : undefined}
+                className={cn(
+                  "border-0 bg-transparent px-1.5 text-xs shadow-none focus-visible:ring-1 focus-visible:ring-offset-0",
+                  valueReadOnly && "text-muted-foreground",
+                  masked && "[-webkit-text-security:disc]",
+                )}
+              />
               {!singleRow && (
                 <Button
                   variant="ghost"
