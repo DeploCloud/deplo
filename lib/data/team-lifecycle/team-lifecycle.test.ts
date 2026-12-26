@@ -101,6 +101,7 @@ import {
 } from "./list";
 import { listRoles } from "../roles/role-list";
 import { resetRole } from "../roles/builtin-roles";
+import { updateMember } from "../members/assignment";
 
 const STAFF = "user_staff";
 const MEMBER = "user_member";
@@ -301,6 +302,17 @@ describe("the ceiling (DEP-278)", () => {
       )!;
       await resetRole(member.id);
     });
+  });
+
+  test("an owner under it still gives a member a default role that lists more", async () => {
+    await writeTeamCeiling(TEAM_A, SINGLE_APP_CEILING, { actor: "test" });
+    await as(USER_1, async () => {
+      const owner = (await listRoles()).find((r) => r.builtinKey === "owner")!;
+      await updateMember({ userId: MEMBER, roleId: owner.id });
+    });
+    await writeTeamCeiling(TEAM_A, null, { actor: "test" });
+    const m = await as(MEMBER, () => membershipFor(MEMBER, TEAM_A));
+    assert.deepEqual(m!.capabilities, capabilitiesForRole("owner"));
   });
 
   test("an API token cannot go past it either", async () => {

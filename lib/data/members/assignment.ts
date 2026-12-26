@@ -47,11 +47,10 @@ async function resolveAssignment(
   // The rank of a hand-picked set that names none.
   unnamedRank: Role,
 ): Promise<ResolvedAssignment> {
+  const givable = [...actor.capabilities, ...(actor.outsidePlan ?? [])];
   if (input.roleId) {
     const a = await roleAssignment(db, teamId, input.roleId);
-    const beyond = a.capabilities.filter(
-      (c) => !actor.capabilities.includes(c),
-    );
+    const beyond = a.capabilities.filter((c) => !givable.includes(c));
     if (
       beyond.length > 0 ||
       (await roleExtensionBeyond(db, a, actor)).length > 0
@@ -68,7 +67,7 @@ async function resolveAssignment(
     input.role ?? (input.capabilities?.length ? unnamedRank : undefined);
   if (!rank) throw userError("members.roleRequired");
   const raw = cleanCapabilities(input.capabilities, rank);
-  const caps = withView(boundedBy(raw, actor.capabilities));
+  const caps = withView(boundedBy(raw, givable));
   const matched = await matchTeamRole(db, teamId, rank, caps);
   // The member takes the matched role's function permissions too: bounded like an assigned role.
   if (
