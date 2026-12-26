@@ -57,7 +57,7 @@
     "onlyAddress": "Le log ne dit pas à qui c'est : cette équipe avait seulement l'adresse à ce moment-là",
     "notRecognised": "L'App n'a pas été reconnue",
     "stopped": "Plus de réponse en cours de route : {servers}. Seule une partie de leurs lignes est ici.",
-    "lost": "Sur {servers}, des lignes n'ont pas pu être gardées depuis le démarrage de l'agent du serveur. Il peut manquer quelque chose ici.",
+    "lost": "Sur {servers}, des lignes des jours recherchés n'ont pas pu être gardées. Il peut manquer quelque chose ici.",
     "trimmed": "Sur {servers}, le log a atteint 10 Go, ses jours les plus anciens ont donc été supprimés plus tôt que choisi.",
     "unseen": "Cette adresse n'est pas sur {servers}, souvent parce que le fournisseur la traduit en une autre. Ce log ne peut pas être cherché avec elle.",
     "addedLater": "{ip} a été marquée sur {servers} après ce moment-là. Elle pouvait être ailleurs alors.",

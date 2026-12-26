@@ -103,7 +103,7 @@ test("the page says what the results leave out", () => {
     "anymore: srv_c",
     "Stopped answering midway: eu-5. Only some of their rows are here",
     "On eu-4, this log does not cover all of that time",
-    "On eu-6, some rows could not be kept",
+    "On eu-6, some rows of the days searched could not be kept",
     "On eu-7, the log reached 10 GB",
     "This address is not on eu-8 itself",
     "203.0.113.7 was marked on eu-9 after that time",

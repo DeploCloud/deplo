@@ -57,7 +57,7 @@
     "onlyAddress": "O log não diz de quem é: esta equipe só tinha o endereço naquele momento",
     "notRecognised": "A App não foi reconhecida",
     "stopped": "Pararam de responder no meio: {servers}. Só algumas das linhas deles estão aqui.",
-    "lost": "Em {servers}, algumas linhas não puderam ser guardadas desde que o agente do servidor iniciou. Pode faltar algo aqui.",
+    "lost": "Em {servers}, algumas linhas dos dias buscados não puderam ser guardadas. Pode faltar algo aqui.",
     "trimmed": "Em {servers}, o log chegou a 10 GB, então os dias mais antigos foram removidos antes do que você escolheu.",
     "unseen": "Este endereço não está em {servers}, muitas vezes porque o provedor o traduz para outro. Não dá para buscar por ele no log de lá.",
     "addedLater": "{ip} foi marcado em {servers} depois daquele momento. Na época podia estar em outro lugar.",

@@ -6457,7 +6457,7 @@ type NetworkLogResult {
   incomplete: [NetworkLogServer!]
 
   """
-  Their server agent could not keep every row since it started, maybe not in this window.
+  Their server agent could not keep every row of the days searched, maybe not in this window.
   """
   lost: [NetworkLogServer!]
 

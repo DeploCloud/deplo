@@ -123,7 +123,7 @@ export interface NetworkLogResult {
   unreachable: (NamedServer & { reason: NotReadReason })[];
   /** Their logs do not cover the whole window. */
   incomplete: NamedServer[];
-  /** Their server agent could not keep every row since it started, maybe not in this window. */
+  /** Their server agent could not keep every row of the days searched, maybe not in this window. */
   lost: NamedServer[];
   /** The log reached its ceiling and dropped days the settings still keep. */
   trimmed: NamedServer[];

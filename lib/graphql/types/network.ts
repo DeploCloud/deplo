@@ -323,7 +323,7 @@ const NetworkLogResultRef = builder
       lost: t.field({
         type: [NetworkLogServerRef],
         description:
-          "Their server agent could not keep every row since it started, maybe not in this window.",
+          "Their server agent could not keep every row of the days searched, maybe not in this window.",
         resolve: (r) => r.lost,
       }),
       trimmed: t.field({

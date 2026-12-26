@@ -57,7 +57,7 @@
     "onlyAddress": "The log does not name the owner: this team only had the address then",
     "notRecognised": "The App was not recognised",
     "stopped": "Stopped answering midway: {servers}. Only some of their rows are here.",
-    "lost": "On {servers}, some rows could not be kept since the server agent started. Something may be missing here.",
+    "lost": "On {servers}, some rows of the days searched could not be kept. Something may be missing here.",
     "trimmed": "On {servers}, the log reached 10 GB, so its oldest days were removed sooner than you chose.",
     "unseen": "This address is not on {servers} itself, often because the provider translates it to another one. The log there cannot be searched by it.",
     "addedLater": "{ip} was marked on {servers} after that time. It may have been elsewhere then.",

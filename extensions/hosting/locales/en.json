@@ -447,7 +447,7 @@
   "ui.abuse.gap.outdated": "No log to read on {servers}: the server agent is too old, or the server cannot keep this log.",
   "ui.abuse.gap.removed": "Not in {brand} anymore: {servers}. Their logs cannot be read.",
   "ui.abuse.gap.incomplete": "On {servers}, this log does not cover all of that time.",
-  "ui.abuse.gap.lost": "On {servers}, some lines could not be kept since the server agent started. Something may be missing here.",
+  "ui.abuse.gap.lost": "On {servers}, some rows of the days searched could not be kept. Something may be missing here.",
   "ui.abuse.gap.trimmed": "On {servers}, the log reached 10 GB, so its oldest days were removed sooner than you chose.",
   "ui.abuse.gap.unseen": "This address is not on {servers} itself, often because the provider translates it to another one. The log there cannot be searched by it.",
   "ui.abuse.gap.addedLater": "{ip} was marked on {servers} after that time. It may have been elsewhere then.",

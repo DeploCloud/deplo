@@ -57,7 +57,7 @@
     "onlyAddress": "Das Log nennt den Besitzer nicht: Dieses Team hatte damals nur die Adresse",
     "notRecognised": "Die App wurde nicht erkannt",
     "stopped": "Mittendrin keine Antwort mehr von: {servers}. Hier steht nur ein Teil ihrer Zeilen.",
-    "lost": "Auf {servers} konnten seit dem Start des Server-Agents einige Zeilen nicht behalten werden. Hier kann etwas fehlen.",
+    "lost": "Auf {servers} konnten einige Zeilen der durchsuchten Tage nicht behalten werden. Hier kann etwas fehlen.",
     "trimmed": "Auf {servers} hat das Log 10 GB erreicht, daher wurden die ältesten Tage früher entfernt als gewählt.",
     "unseen": "Diese Adresse liegt nicht auf {servers} selbst, oft weil der Anbieter sie in eine andere übersetzt. Das Log dort lässt sich nicht nach ihr durchsuchen.",
     "addedLater": "{ip} wurde auf {servers} erst nach dieser Zeit markiert. Damals kann sie woanders gewesen sein.",

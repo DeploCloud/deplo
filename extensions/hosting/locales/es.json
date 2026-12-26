@@ -447,7 +447,7 @@
   "ui.abuse.gap.outdated": "Ningún log que leer en {servers}: el agente del servidor es demasiado antiguo, o el servidor no puede guardar este log.",
   "ui.abuse.gap.removed": "Ya no están en {brand}: {servers}. Sus logs no se pueden leer.",
   "ui.abuse.gap.incomplete": "En {servers}, este log no cubre todo ese intervalo.",
-  "ui.abuse.gap.lost": "En {servers}, algunas filas no se pudieron guardar desde que arrancó el agente del servidor. Puede faltar algo aquí.",
+  "ui.abuse.gap.lost": "En {servers}, algunas filas de los días buscados no se pudieron guardar. Puede faltar algo aquí.",
   "ui.abuse.gap.trimmed": "En {servers}, el log llegó a 10 GB, así que los días más antiguos se quitaron antes de lo que elegiste.",
   "ui.abuse.gap.unseen": "Esta dirección no está en {servers}, a menudo porque el proveedor la traduce a otra. Ese log no se puede buscar por ella.",
   "ui.abuse.gap.addedLater": "{ip} se marcó en {servers} después de ese momento. Entonces podía estar en otro sitio.",
