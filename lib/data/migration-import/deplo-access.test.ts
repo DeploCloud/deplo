@@ -18,6 +18,7 @@ import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapsTable,
 } from "../../db/schema/control-plane/access-control";
+import { migrationRunMembers as runMembersTable } from "../../db/schema/control-plane/migration";
 import { TEAM_A } from "../identity-test-helpers";
 import { capabilitiesForRole } from "../../membership-shared";
 import { listFolders } from "../folders";
@@ -300,6 +301,14 @@ test("a role scoped to a folder reaches the imported folder, and nothing that di
     folderIds: [big.id],
     appIds: [],
   });
+  // Cut before its people were written down, the run goes over them again.
+  await db.delete(runMembersTable);
+  await bringMembers(runId);
+  assert.equal(
+    (await asOwner(() => listRoles())).filter((r) => r.name.startsWith("Ops"))
+      .length,
+    1,
+  );
   const lines = (await reportLines(runId)).join("\n");
   assert.match(lines, /reaches only what did/);
   assert.match(lines, /Dana[^\n]*did not come across/);

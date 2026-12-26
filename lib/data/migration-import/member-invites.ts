@@ -98,14 +98,21 @@ async function bringOverRunMembers(
   await requireInstanceAdmin();
   if (!(await ownRun(runId, teamId)))
     throw userError("migrations.runNotInTeam");
-  const already = await runMembersOf(runId);
-  if (already.length > 0) return already;
+  // A restart can cut this half way: whoever has a row is done.
+  const done = new Set(
+    (
+      await getDb()
+        .select({ email: runMembersTable.email })
+        .from(runMembersTable)
+        .where(eq(runMembersTable.runId, runId))
+    ).map((m) => m.email),
+  );
 
   const client = sourceClient(c);
   const panel = client.displayName;
   const report = new Report(runId, panel).at("Members");
-  const people = await planMembers(c, teamId);
-  const out: MigrationInvite[] = [];
+  const everyone = await planMembers(c, teamId);
+  const people = everyone.filter((p) => !done.has(p.email));
   const plan = await accessPlanFor(runId, client, people.length > 0, report);
 
   const accounts = new Map<string, string>();
@@ -132,9 +139,7 @@ async function bringOverRunMembers(
       outcome: string,
       message: string,
       linkId: string | null,
-      link: string | null,
     ) => {
-      out.push({ ...p, link, outcome, message });
       await getDb()
         .insert(runMembersTable)
         .values({
@@ -153,7 +158,7 @@ async function bringOverRunMembers(
 
     if (p.inTeam) {
       const message = "Already a member of this team.";
-      await record("skipped", message, null, null);
+      await record("skipped", message, null);
       await report.add({
         sourceKind: "member",
         sourceName: p.email,
@@ -168,7 +173,7 @@ async function bringOverRunMembers(
       if (userId && plan) {
         const landed = await landMemberAccess(plan, p, userId);
         const outcome = landed.restored ? "created" : "manual";
-        await record(outcome, withPanel(landed.message, panel), null, null);
+        await record(outcome, withPanel(landed.message, panel), null);
         await report.add({
           sourceKind: "member",
           sourceName: p.email,
@@ -180,7 +185,7 @@ async function bringOverRunMembers(
       } else if (userId) {
         await addExistingMember({ userId, role: "member" });
         const message = `Added to the team as a member.${roleNote}`;
-        await record("created", message, null, null);
+        await record("created", message, null);
         await report.add({
           sourceKind: "member",
           sourceName: p.email,
@@ -205,13 +210,12 @@ async function bringOverRunMembers(
               })
             ).id;
         sessionLinks.set(p.email, linkId);
-        const link = await revealRegistrationLink(linkId).catch(() => null);
         const message =
           (reused
             ? `They were on more than one team here, so this is the same link - it joins them to all of them.${roleNote}`
             : `Send them this link to create their account.${roleNote}`) +
           (plan ? ` ${withPanel(inviteNote(plan, p), panel)}` : "");
-        await record("manual", message, linkId, link);
+        await record("manual", message, linkId);
         await report.add({
           sourceKind: "member",
           sourceName: p.email,
@@ -224,7 +228,7 @@ async function bringOverRunMembers(
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : "Could not be invited.";
-      await record("failed", message, null, null);
+      await record("failed", message, null);
       await report.add({
         sourceKind: "member",
         sourceName: p.email,
@@ -237,7 +241,7 @@ async function bringOverRunMembers(
   if (plan)
     for (const message of await folderOwnerNotes(
       plan,
-      new Map(people.map((p) => [p.email, p.name])),
+      new Map(everyone.map((p) => [p.email, p.name])),
     ))
       await report.add({
         sourceKind: "folder",
@@ -248,7 +252,7 @@ async function bringOverRunMembers(
       });
 
   await refreshCounts(runId, teamId);
-  return out.length > 0 ? runMembersOf(runId) : out;
+  return runMembersOf(runId);
 }
 
 // Only a source that knows roles sends them; one that cannot is said so once, and everyone joins as before.
@@ -302,8 +306,6 @@ export async function importMigrationMembers(
   await requireInstanceAdmin();
   if (!(await ownRun(input.runId, teamId)))
     throw userError("migrations.runNotInTeam");
-  const already = await runMembersOf(input.runId);
-  if (already.length > 0) return already;
   return bringOverRunMembers(input.runId, await credentialFor(input));
 }
 

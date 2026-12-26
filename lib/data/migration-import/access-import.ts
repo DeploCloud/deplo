@@ -1,7 +1,7 @@
 import "server-only";
 
 import { errorMessage, plural } from "../../utils";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -72,6 +72,25 @@ async function landedNodes(runId: string): Promise<Map<string, LandedNode>> {
   return out;
 }
 
+// A run cut after making its roles makes them once.
+async function rolesMade(runId: string): Promise<Map<string, string>> {
+  const rows = await getDb()
+    .select({ sourceId: itemsTable.sourceId, targetId: itemsTable.targetId })
+    .from(itemsTable)
+    .where(
+      and(
+        eq(itemsTable.runId, runId),
+        eq(itemsTable.targetKind, "role"),
+        eq(itemsTable.outcome, "created"),
+      ),
+    );
+  return new Map(
+    rows.flatMap((r) =>
+      r.sourceId && r.targetId ? [[r.sourceId, r.targetId] as const] : [],
+    ),
+  );
+}
+
 // Names this Deplo does not know are dropped, never expanded, so this only ever narrows.
 function known(caps: string[]): { caps: Capability[]; dropped: boolean } {
   const all: string[] = ALL_CAPABILITIES;
@@ -119,6 +138,7 @@ export async function planAccess(
   const nodes = await landedNodes(runId);
   const roles = new Map<string, LandedRole | null>();
   const here = await rolesHere(teamId);
+  const madeBefore = await rolesMade(runId);
   const taken = new Set(here.map((h) => h.name.toLowerCase()));
 
   for (const r of access.roles) {
@@ -159,6 +179,15 @@ export async function planAccess(
           r.scope.environmentIds.length +
           r.scope.folderIds.length +
           r.scope.appIds.length;
+    const mine = here.find((h) => h.id === madeBefore.get(r.id));
+    if (mine) {
+      roles.set(r.id, {
+        id: mine.id,
+        name: mine.name,
+        narrowed: dropped || lost,
+      });
+      continue;
+    }
     const name = taken.has(r.name.toLowerCase())
       ? `${r.name} (migrated)`
       : r.name;

@@ -99,6 +99,26 @@ test("the run records its people, and asking twice mints nothing new", async () 
   assert.ok(recorded.every((m) => m.link));
 });
 
+test("a restart half way through the people goes on with the rest", async () => {
+  const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await asOwner(() => importMigrationMembers({ ...CONNECT, runId }));
+  await db.execute(
+    "delete from migration_run_members where email = 'owner@acme.test'",
+  );
+
+  const people = await asOwner(() =>
+    importMigrationMembers({ ...CONNECT, runId }),
+  );
+  assert.deepEqual(
+    people.map((m) => m.email),
+    ["dev@acme.test", "owner@acme.test"],
+  );
+  const links = await db.execute(
+    "select count(*)::int as n from registration_links",
+  );
+  assert.equal(links.rows[0].n, 3, "nobody already done gets another link");
+});
+
 test("the session lists every team of one walk, with its people", async () => {
   await inBothTeams(db, "mem_1_b", USER_1, ["view", "create_projects"]);
   const first = await asOwner(() => beginMigration({ url: URL_BASE }));
