@@ -31,7 +31,8 @@
   },
   "lifecycle": {
     "notStopped": "El stack en el servidor de {app} no se detuvo: {error}",
-    "notStarted": "El stack en el servidor de {app} no se inició: {error}"
+    "notStarted": "El stack en el servidor de {app} no se inició: {error}",
+    "moving": "{app} se está moviendo a otro servidor y se inicia allí cuando sus datos estén copiados. Detenla después."
   },
   "logo": {
     "unsupported": "Imagen de logo no admitida",

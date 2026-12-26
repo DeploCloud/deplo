@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -13,6 +13,7 @@ import {
   stopContainer,
 } from "../../deploy/build/stack-lifecycle";
 import { appSourceInTeam, loadAppGraph } from "../app-graph-load";
+import { hasPendingLock } from "../keyed-mutex";
 import { requireAppCapability } from "../node-access";
 import { assertDataCopyIntact } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
@@ -38,6 +39,26 @@ export async function setAppStatus(
   publishAppChanged(id);
 }
 
+/** A refused Stop or Start changed nothing: the App says again what it said, unless something else wrote since. */
+async function putStatusBack(
+  id: string,
+  during: "stopping" | "starting",
+  before: AppStatus,
+): Promise<void> {
+  // Two clicks at once, or a panel that stopped halfway, leave no steady state to go back to.
+  const status =
+    before === "stopping" || before === "starting"
+      ? during === "stopping"
+        ? "active"
+        : "idle"
+      : before;
+  await getDb()
+    .update(appsTable)
+    .set({ status, updatedAt: nowIso() })
+    .where(and(eq(appsTable.id, id), eq(appsTable.status, during)));
+  publishAppChanged(id);
+}
+
 export async function stopApp(id: string): Promise<void> {
   const { membership } = await requireAppCapability(id, "control_apps");
   const actor = await actorName();
@@ -45,6 +66,9 @@ export async function stopApp(id: string): Promise<void> {
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
   await assertNotPausedForMove("app", id);
+  // The copy starts it again when it ends, so the stop would be undone without a word.
+  if (project.migrateFromServerId && hasPendingLock(`app-lifecycle:${id}`))
+    throw userError("apps.lifecycle.moving", { app: project.name });
 
   await forgetRow({ kind: "app", id });
   await setAppStatus(id, "stopping");
@@ -57,7 +81,7 @@ export async function stopApp(id: string): Promise<void> {
   try {
     await stopContainer(project.slug);
   } catch (e) {
-    await setAppStatus(id, "active");
+    await putStatusBack(id, "stopping", project.status);
     throw userError("apps.lifecycle.notStopped", {
       app: project.name,
       error: errMsg(e),
@@ -89,7 +113,7 @@ export async function startApp(id: string): Promise<void> {
   try {
     await startAppStack(id, project.slug);
   } catch (e) {
-    await setAppStatus(id, "idle");
+    await putStatusBack(id, "starting", project.status);
     throw userError("apps.lifecycle.notStarted", {
       app: project.name,
       error: errMsg(e),
