@@ -158,6 +158,50 @@ test("rotating the token replaces it and keeps the rest", async () => {
   assert.equal((await readGitCredential(created.id))?.token, "new-token");
 });
 
+test("a new name does not turn a failing connection healthy", async () => {
+  const created = await asTeamA(() => connect());
+  await db
+    .update(gitConnectionsTable)
+    .set({ health: "failing", healthError: "token refused" });
+  const renamed = await asTeamA(() =>
+    updateGitConnection(created.id, { label: "Renamed" }),
+  );
+  assert.equal(renamed.health, "failing");
+  assert.equal(renamed.healthError, "token refused");
+  const rotated = await asTeamA(() =>
+    updateGitConnection(created.id, { token: "new-token" }),
+  );
+  assert.equal(rotated.health, "ok");
+});
+
+test("a new token brings its own account and expiry", async (t) => {
+  const real = globalThis.fetch;
+  t.after(() => (globalThis.fetch = real));
+  globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
+    const next = JSON.stringify(init?.headers ?? {}).includes("new-token");
+    return Response.json(
+      String(input).includes("personal_access_tokens")
+        ? { expires_at: next ? "2030-01-01" : "2026-01-01", scopes: ["api"] }
+        : { username: next ? "bot" : "ada", avatar_url: "" },
+    );
+  }) as typeof fetch;
+  const created = await asTeamA(() =>
+    connectGitProvider({
+      provider: "gitlab",
+      label: "Lab",
+      baseUrl: "https://git.internal.example.com",
+      username: "",
+      token: "s3cret-token",
+      allowPrivateEndpoint: true,
+    }),
+  );
+  assert.equal(created.accountLogin, "ada");
+  await asTeamA(() => updateGitConnection(created.id, { token: "new-token" }));
+  const [row] = await db.select().from(gitConnectionsTable);
+  assert.equal(row.accountLogin, "bot");
+  assert.match(row.tokenExpiresAt ?? "", /^2030-01-01/);
+});
+
 test("an address with credentials in it is refused", async () => {
   await assert.rejects(
     () =>

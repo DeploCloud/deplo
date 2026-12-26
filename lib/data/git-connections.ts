@@ -288,10 +288,18 @@ export async function updateGitConnection(
       : null;
   const patch: Partial<typeof gitConnectionsTable.$inferInsert> = {
     username,
-    health: "ok",
-    healthError: "",
-    lastCheckedAt: nowIso(),
-    ...(account ? { tokenScopes: (account.scopes ?? []).join(" ") } : {}),
+    // A new name alone says nothing about the token: a failing one stays failing.
+    ...(token !== current.token || account
+      ? { health: "ok", healthError: "", lastCheckedAt: nowIso() }
+      : {}),
+    ...(account
+      ? {
+          accountLogin: account.login,
+          avatarUrl: account.avatarUrl,
+          tokenExpiresAt: account.expiresAt,
+          tokenScopes: (account.scopes ?? []).join(" "),
+        }
+      : {}),
     ...(input.label?.trim() ? { label: input.label.trim() } : {}),
     ...(token !== current.token ? { tokenEnc: encryptSecret(token) } : {}),
   };
