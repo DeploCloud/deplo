@@ -475,7 +475,9 @@ export async function moveAppsToFolder(
   appIds: string[],
   folderId: string | null,
 ): Promise<number> {
-  const { teamId } = await requireCapability("move_apps");
+  const { teamId } = folderId
+    ? await requireFolderCapability(folderId, "move_apps")
+    : await requireCapability("move_apps");
   const userName = await actorName();
   let folderName = "";
   if (folderId) {
@@ -485,7 +487,6 @@ export async function moveAppsToFolder(
       .where(eq(foldersTable.id, folderId))
       .limit(1);
     if (!f[0] || f[0].teamId !== teamId) throw userError("folders.notFound");
-    await requireFolderCapability(folderId, "move_apps");
     folderName = f[0].name;
   }
   const owned = await getDb()

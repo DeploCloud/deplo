@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
+import { folderGrants } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import {
@@ -205,6 +206,31 @@ test("move_apps alone moves a whole selection at once", async () => {
   await asMover(() => moveAppsToFolder([APP, APP_2], MY_FOLDER));
   assert.equal((await placementOf(APP)).folderId, MY_FOLDER);
   assert.equal((await placementOf(APP_2)).folderId, MY_FOLDER);
+});
+
+test("a selection moves between folders someone may move Apps in, without the team permission", async () => {
+  await asOwner(() => moveAppsToFolder([APP, APP_2], THEIR_FOLDER));
+  await setCaps([]);
+  await db
+    .update(foldersTable)
+    .set({ ownerUserId: USER_1 })
+    .where(eq(foldersTable.id, MY_FOLDER));
+  await db.insert(folderGrants).values(
+    [MY_FOLDER, THEIR_FOLDER].flatMap((folderId) =>
+      (["view", "move_apps"] as const).map((capability) => ({
+        folderId,
+        userId: MOVER,
+        capability,
+      })),
+    ),
+  );
+  await asMover(() => moveAppsToFolder([APP, APP_2], MY_FOLDER));
+  assert.equal((await placementOf(APP_2)).folderId, MY_FOLDER);
+  await assert.rejects(
+    () => asMover(() => moveAppsToFolder([APP, APP_2], null)),
+    /permission/i,
+    "the top level is the team's",
+  );
 });
 
 test("filing an app into a folder takes it out of its project, and vice versa", async () => {

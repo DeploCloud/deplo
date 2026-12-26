@@ -187,6 +187,10 @@ export function SortableGrid({
       byId.get(id)?.capabilities?.includes("delete_apps"),
     );
 
+  const mayMove = (ids: string[]) =>
+    canMoveApps &&
+    ids.every((id) => byId.get(id)?.capabilities?.includes("move_apps"));
+
   const selectionCan = (cap: "control_apps" | "deploy_apps") =>
     selectedAppIds.some((id) => byId.get(id)?.capabilities?.includes(cap));
   const appActions = useBulkAppActions({
@@ -319,12 +323,12 @@ export function SortableGrid({
     const groupDrag = group.length >= 2;
 
     if (o === UNGROUP_DROP_ID) {
-      if (!canMoveApps) return;
       if (aIsProject) return;
       if (aIsFolder) {
-        if (openFolder) moveFoldersOut(group);
+        if (openFolder && canMoveApps) moveFoldersOut(group);
         return;
       }
+      if (!mayMove(group)) return;
       if (openFolder) {
         const dest = openFolder.parentId ?? null;
         if (groupDrag) bulkMoveTo(dest);
@@ -344,11 +348,11 @@ export function SortableGrid({
     } else if (aIsFolder) {
       if (oIsFolder && canReorder) reorderFolderList(a, o, group);
     } else if (oIsProject) {
-      if (!canMoveApps) return;
+      if (!mayMove(group)) return;
       if (groupDrag) moveAppsToProject(group, o);
       else moveAppToProject(a, o);
     } else if (oIsFolder) {
-      if (!canMoveApps) return;
+      if (!mayMove(group)) return;
       if (groupDrag) bulkMoveTo(o);
       else moveApp(a, o);
     } else {
@@ -513,7 +517,7 @@ export function SortableGrid({
           selection={bulkSelection}
           canCreateFolder={canCreateFolder}
           canCreateProject={canCreateProject}
-          canMoveApps={canMoveApps}
+          canMoveApps={mayMove(selectedAppIds)}
         />
       </>
 
