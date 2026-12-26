@@ -214,6 +214,7 @@ export function normalizeSourceBaseUrl(raw: string): string {
   const withScheme = /^https?:\/\//i.test(trimmed)
     ? trimmed
     : `https://${trimmed}`;
+  if (!URL.canParse(withScheme)) throw userError("move.address.invalid");
   const u = new URL(withScheme);
   if (u.username || u.password)
     throw userError("migrations.source.keyInAddress");
