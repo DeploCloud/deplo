@@ -105,50 +105,55 @@ export async function startMigrationRun(input: StartRunInput): Promise<string> {
   const tokenId = currentIdentity()?.token?.id ?? null;
   const actorName = me?.name ?? "someone";
 
-  await getDb().transaction(async (tx) => {
-    await tx
-      .update(runsTable)
-      .set({
-        apiKeyEnc: encryptSecret(input.apiKey),
-        actorUserId: userId,
-        actorTokenId: tokenId,
-        totalSteps: input.targets.length,
-        doneSteps: 0,
-        phase: "config",
-        stopRequested: false,
-        stepLabel: input.targets[0]?.projectName ?? null,
-      })
-      .where(and(eq(runsTable.id, runId), eq(runsTable.teamId, teamId)));
-    for (const t of input.targets)
-      await tx.insert(targetsTable).values({
-        id: newId("dtgt"),
-        runId,
-        projectId: t.projectId,
-        projectName: t.projectName,
-        serviceId: t.serviceId,
-        serverId: t.serverId ?? null,
-        buildServerId: t.buildServerId ?? null,
-        exposedPort: t.exposedPort ?? null,
-        exposedPortSet: t.exposedPortSet ?? false,
+  try {
+    // The key goes in last: it is what lets the runner pick the first run up.
+    for (const [i, q] of queued.entries())
+      await enqueueTeam({
+        sessionId: runId,
+        url: input.url,
+        credential: queuedCreds[i],
+        team: q,
+        actor: { name: actorName, userId, tokenId },
+        keepSources: i < queued.length - 1,
+        liveCopy: input.liveCopy ?? false,
       });
-    for (const s of input.servers)
-      if (s.to)
-        await tx
-          .insert(runServersTable)
-          .values({ runId, fromId: s.from, toId: s.to })
-          .onConflictDoNothing();
-  });
-
-  for (const [i, q] of queued.entries())
-    await enqueueTeam({
-      sessionId: runId,
-      url: input.url,
-      credential: queuedCreds[i],
-      team: q,
-      actor: { name: actorName, userId, tokenId },
-      keepSources: i < queued.length - 1,
-      liveCopy: input.liveCopy ?? false,
+    await getDb().transaction(async (tx) => {
+      await tx
+        .update(runsTable)
+        .set({
+          apiKeyEnc: encryptSecret(input.apiKey),
+          actorUserId: userId,
+          actorTokenId: tokenId,
+          totalSteps: input.targets.length,
+          doneSteps: 0,
+          phase: "config",
+          stopRequested: false,
+          stepLabel: input.targets[0]?.projectName ?? null,
+        })
+        .where(and(eq(runsTable.id, runId), eq(runsTable.teamId, teamId)));
+      for (const t of input.targets)
+        await tx.insert(targetsTable).values({
+          id: newId("dtgt"),
+          runId,
+          projectId: t.projectId,
+          projectName: t.projectName,
+          serviceId: t.serviceId,
+          serverId: t.serverId ?? null,
+          buildServerId: t.buildServerId ?? null,
+          exposedPort: t.exposedPort ?? null,
+          exposedPortSet: t.exposedPortSet ?? false,
+        });
+      for (const s of input.servers)
+        if (s.to)
+          await tx
+            .insert(runServersTable)
+            .values({ runId, fromId: s.from, toId: s.to })
+            .onConflictDoNothing();
     });
+  } catch (e) {
+    await getDb().delete(runsTable).where(eq(runsTable.sessionId, runId));
+    throw e;
+  }
 
   publishMigrationChanged();
   void runMigrationTick().catch((e) =>
