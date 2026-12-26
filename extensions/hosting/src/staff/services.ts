@@ -1,6 +1,6 @@
 import { lifecycle, move, readTeam, retry } from "../engine";
 import { budget, call } from "../shared/host";
-import { logStaff } from "../shared/log";
+import { logStaff, serviceNamed } from "../shared/log";
 import { all, one, type Where } from "../shared/store";
 import {
   type ApiUsage,
@@ -45,8 +45,6 @@ const SHOWN = [
 export type ServiceShown = Pick<ServiceRow, (typeof SHOWN)[number]>;
 export const shown = (s: ServiceRow) =>
   Object.fromEntries(SHOWN.map((c) => [c, s[c]])) as unknown as ServiceShown;
-/** As the staff log names it: an id says nothing to who reads. */
-const nameOf = (s: ServiceRow) => `${s.product_name} (${s.order_id})`;
 const answered = (r: Result<ServiceRow>): Result<ServiceShown> =>
   r.ok ? ok(shown(r.value)) : r;
 
@@ -217,8 +215,10 @@ export const lifecycleAs =
     if (!service) return notFound();
     const refusal = refusalOf(service, op);
     if (refusal) return refusal;
-    const done = await lifecycle(service, op, { by: "staff" });
-    if (done.ok) await logStaff(who, action, nameOf(service), op);
+    const done = await lifecycle(service, op, {
+      by: "staff",
+      ...(who && { staff: { userId: who.userId, name: who.name, action } }),
+    });
     return answered(done);
   };
 
@@ -303,7 +303,7 @@ const again: Fn<{ id: string }, ServiceShown> = async ({ id }, who) => {
   if (!service) return notFound();
   if (service.state !== "failed") return wrongState();
   const done = await retry(service);
-  if (done.ok) await logStaff(who, "services.retry", nameOf(service));
+  if (done.ok) await logStaff(who, "services.retry", serviceNamed(service));
   return answered(done);
 };
 
@@ -340,7 +340,7 @@ const toServer: Fn<{ id: string; serverId: string }, ServiceShown> = async (
     );
   const done = await move(service, serverId, time);
   if (done.ok)
-    await logStaff(who, "services.move", nameOf(service), target.name);
+    await logStaff(who, "services.move", serviceNamed(service), target.name);
   return answered(done);
 };
 

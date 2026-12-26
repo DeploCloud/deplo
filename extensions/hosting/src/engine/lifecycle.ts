@@ -1,3 +1,5 @@
+import { sha256 } from "../shared/crypto";
+import { logStaff, serviceNamed } from "../shared/log";
 import { queueCallback } from "../shared/outbox";
 import { claim, one } from "../shared/store";
 import {
@@ -168,6 +170,17 @@ async function change(
 
 async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
   const { service: s, data } = run;
+  const log = async () => {
+    const { staff, op, at: when } = asked;
+    if (staff)
+      await logStaff(
+        { ...staff, permissions: [] },
+        staff.action,
+        serviceNamed(s),
+        op,
+        `act_${await sha256([s.id, op, when].join())}`,
+      );
+  };
   const unanswered = async (e: Refused) => {
     // What is written stays, and the next minute finishes it.
     await run.end();
@@ -189,6 +202,7 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
       asked.by === "staff"
     ) {
       // The service ends and the App stays: a closing date says that nobody lost it.
+      await log();
       delete data.op;
       await run.end({ delete_after: at() });
       return ok(await bury(s, { appStays: true }));
@@ -210,6 +224,7 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
         ? refuse(ours, "provider", message)
         : refuse(code, owner, message);
     }
+    if (asked.op === "close") await log();
     await run.end();
     const gone = await bury(s);
     return asked.op === "close" ? ok(gone) : closedTo(gone);
@@ -221,6 +236,7 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
       "service.state_changed",
       `${op.op} ${op.at}`,
     );
+  await log();
   delete data.op;
   await run.end({
     ...learnt,
@@ -238,7 +254,15 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
 export async function lifecycle(
   service: ServiceRow,
   op: LifecycleOp,
-  { by, payUrl }: { by: "billing" | "staff"; payUrl?: string | null },
+  {
+    by,
+    payUrl,
+    staff,
+  }: {
+    by: "billing" | "staff";
+    payUrl?: string | null;
+    staff?: Change["staff"];
+  },
 ): Promise<Result<ServiceRow>> {
   const row = await one("services", keyOf(service));
   if (!row) return noSuchService();
@@ -273,6 +297,7 @@ export async function lifecycle(
     op,
     by: half?.by ?? by,
     at: half?.at ?? at(),
+    staff: half?.staff ?? staff,
     ...(payUrl !== undefined
       ? { payUrl }
       : half?.payUrl !== undefined

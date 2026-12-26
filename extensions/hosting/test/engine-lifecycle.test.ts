@@ -504,3 +504,50 @@ test("an App of another customer is not touched, before the reconcile sees it an
     );
   }
 });
+
+test("what staff do is logged once, with who did it, whatever happens to the run", async () => {
+  const anna = {
+    userId: "usr_anna",
+    name: "Anna",
+    permissions: ["ext.hosting.manage_services"],
+  };
+  const ask = (lab: Lab, op: LifecycleOp = "suspend") =>
+    lab.host.call(
+      "services.lifecycle",
+      { serviceId: "svc_1", op },
+      anna as never,
+    );
+  const log = async (lab: Lab) =>
+    (await lab.rows("staff_actions")).map((a) => [
+      a.user_id,
+      a.user_name,
+      a.action,
+      a.target,
+      a.detail,
+    ]);
+  const line = ["usr_anna", "Anna", "services.lifecycle", "n8n Small (1042)"];
+
+  for (const action of ["apps.suspend", "apps.close"]) {
+    const op = action === "apps.close" ? "close" : "suspend";
+    const lab = await anActive();
+    lab.host.loseAnswer(action);
+    await ask(lab, op);
+    assert.deepEqual(await log(lab), [], "it is not known yet");
+    await lab.settle();
+    assert.deepEqual(await log(lab), [[...line, op]]);
+    await minutes(lab);
+    assert.equal((await log(lab)).length, 1);
+  }
+
+  await everyDeath(anActive, ask, async (lab, where) => {
+    const { state } = await lab.service();
+    const wanted = state === "suspended" ? [[...line, "suspend"]] : [];
+    assert.deepEqual(await log(lab), wanted, where);
+  });
+
+  // The App is another customer's: the service ends without a change in Deplo.
+  const lab = await anActive();
+  await handOver(lab);
+  await ask(lab, "close");
+  assert.deepEqual(await log(lab), [[...line, "close"]]);
+});

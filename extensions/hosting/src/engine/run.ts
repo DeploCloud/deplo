@@ -150,6 +150,8 @@ export interface JobData {
     by: "billing" | "staff";
     at: string;
     payUrl?: string | null;
+    /** The staff member who clicked, and on what: the log hears it when it is done. */
+    staff?: { userId: string; name: string; action: string };
   };
 }
 export const dataOf = (s: Pick<ServiceRow, "job_json">): JobData =>
