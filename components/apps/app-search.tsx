@@ -31,6 +31,13 @@ export function AppSearch({
   const t = useTranslations("overview.search");
   const router = useRouter();
   const [q, setQ] = React.useState(initialQuery);
+  // A query this box did not send came with a link (Overview, Back): the box follows it.
+  const [sent, setSent] = React.useState(initialQuery);
+  const [shown, setShown] = React.useState(initialQuery);
+  if (initialQuery !== shown) {
+    setShown(initialQuery);
+    if (initialQuery !== sent.trim().toLowerCase()) setQ(initialQuery);
+  }
   const { view, setView } = useOverviewView(initialView);
 
   const buildHref = React.useCallback(
@@ -62,6 +69,7 @@ export function AppSearch({
     if (opening && buildHref(q, viewRef.current) === `/${location.search}`)
       return;
     const id = setTimeout(() => {
+      setSent(q);
       router.replace(buildHref(q, viewRef.current));
     }, 250);
     return () => clearTimeout(id);
@@ -70,6 +78,7 @@ export function AppSearch({
 
   function selectView(next: AppView) {
     setView(next);
+    setSent(q);
     router.replace(buildHref(q, next));
   }
 
