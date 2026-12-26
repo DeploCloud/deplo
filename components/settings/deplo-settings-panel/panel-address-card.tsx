@@ -70,7 +70,12 @@ export function PanelAddressItem({
       undefined,
       (d) => d.panelDns,
     );
-    if (!res.ok || !res.data) return;
+    // Unanswered is unknown, not still checking: it would spin for good.
+    if (!res.ok || !res.data)
+      return setDns(
+        (last) =>
+          last ?? { status: "unknown", host: "", resolved: [], ipv6: null },
+      );
     setDns(res.data);
     onDns(res.data);
   }, [onDns]);
