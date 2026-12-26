@@ -15,7 +15,7 @@ import { deployPreviewRow } from "../../deploy/preview-lifecycle/deploy";
 import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import { previewsDueForReaping } from "../../deploy/preview-lifecycle/reaper";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
-import { redeployPreview } from "../previews";
+import { approvePreview, redeployPreview } from "../previews";
 import {
   PR,
   deploymentsOf,
@@ -274,4 +274,29 @@ test("an unreviewed commit takes the fork's running stack down", async () => {
     due.retry.some((r) => r.id === approved.previewId),
     "a stack left behind by a withdrawn approval is retried",
   );
+});
+
+test("approving names the commit that was looked at, not the newest one", async () => {
+  await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
+  const fork = { ...PR, isFork: true, headRepo: "mallory/blog" };
+  const { previewId } = await openOrSyncPreview("prj_1", fork, {
+    actor: "mallory",
+  });
+  const newer = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef";
+  await openOrSyncPreview(
+    "prj_1",
+    { ...fork, headSha: newer },
+    { actor: "mallory" },
+  );
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, async () => {
+    await assert.rejects(
+      () => approvePreview(previewId!, PR.headSha),
+      /New commits arrived/,
+    );
+    const row = await rowOf(h.db, previewId!);
+    assert.equal(row.approvedSha, null);
+    assert.equal(row.status, "blocked");
+    await approvePreview(previewId!, newer);
+  });
+  assert.equal((await rowOf(h.db, previewId!)).approvedSha, newer);
 });

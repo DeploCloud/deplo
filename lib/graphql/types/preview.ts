@@ -17,6 +17,9 @@ import {
 import type { GithubPullRequestSummary } from "@/lib/github/app";
 import { EnvVarTypeEnum } from "./env";
 
+const SEEN_SHA =
+  "The commit that was looked at. When a fork's pull request has moved past it, nothing is approved.";
+
 const AppPreviewStatusEnum = builder.enumType("AppPreviewStatus", {
   values: [
     "blocked",
@@ -53,6 +56,9 @@ export const AppPreviewRef = builder
       headBranch: t.exposeString("headBranch"),
       baseBranch: t.exposeString("baseBranch"),
       headRepo: t.exposeString("headRepo"),
+      headSha: t.exposeString("headSha", {
+        description: "The newest commit Deplo knows of on the pull request.",
+      }),
       isFork: t.exposeBoolean("isFork", {
         description:
           "The head lives in a repository the operator does not control, so its " +
@@ -129,6 +135,7 @@ export const GithubPullRequestRef = builder
       number: t.exposeInt("number"),
       title: t.exposeString("title"),
       headRef: t.exposeString("headRef"),
+      headSha: t.exposeString("headSha"),
       baseRef: t.exposeString("baseRef"),
       fromFork: t.exposeBoolean("fromFork"),
       draft: t.exposeBoolean("draft"),
@@ -261,9 +268,10 @@ builder.mutationFields((t) => ({
     args: {
       appId: t.arg.id({ required: true }),
       prNumber: t.arg.int({ required: true }),
+      headSha: t.arg.string({ description: SEEN_SHA }),
     },
-    resolve: (_r, { appId, prNumber }) =>
-      deployPullRequest(String(appId), prNumber),
+    resolve: (_r, { appId, prNumber, headSha }) =>
+      deployPullRequest(String(appId), prNumber, headSha),
   }),
   redeployPreview: t.field({
     type: AppPreviewRef,
@@ -276,10 +284,13 @@ builder.mutationFields((t) => ({
     type: AppPreviewRef,
     authScopes: deployScope,
     description:
-      "Unblock a fork's pull request and build it. Approval is per pull request, " +
-      "so later commits on it build automatically.",
-    args: { id: t.arg.id({ required: true }) },
-    resolve: (_r, { id }) => approvePreview(String(id)),
+      "Unblock a fork's pull request and build it. Approval is per commit: the " +
+      "next push waits for a new one.",
+    args: {
+      id: t.arg.id({ required: true }),
+      headSha: t.arg.string({ description: SEEN_SHA }),
+    },
+    resolve: (_r, { id, headSha }) => approvePreview(String(id), headSha),
   }),
   destroyPreview: t.field({
     type: "Boolean",

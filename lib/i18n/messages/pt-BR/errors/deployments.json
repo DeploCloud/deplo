@@ -31,6 +31,7 @@
     "prNotOpen": "A pull request #{number} não está aberta em {repo}",
     "closed": "Esta pull request está fechada, então a prévia dela não é refeita",
     "approveFork": "Aprove esta pull request de um fork antes de fazer o build",
+    "moved": "Chegaram novos commits nesta pull request desde que você a abriu. Veja-os e aprove-a de novo.",
     "baseDomainInvalid": "\"{domain}\" não é um nome de host. Use algo como preview.example.com, e aponte um registro DNS curinga para este servidor.",
     "limitRange": "Mantenha o limite de prévias entre 1 e 50",
     "idleRange": "Mantenha o limite de inatividade entre 1 e 365 dias",

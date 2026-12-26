@@ -31,6 +31,7 @@
     "prNotOpen": "La pull request #{number} n'est pas ouverte sur {repo}",
     "closed": "Cette pull request est fermée, son aperçu n'est donc pas recompilé",
     "approveFork": "Approuvez cette pull request venant d'un fork avant de la compiler",
+    "moved": "De nouveaux commits sont arrivés sur cette pull request depuis que vous l'avez ouverte. Regardez-les, puis approuvez-la de nouveau.",
     "baseDomainInvalid": "« {domain} » n'est pas un nom d'hôte. Utilisez par exemple preview.example.com, et pointez un enregistrement DNS générique vers ce serveur.",
     "limitRange": "Gardez la limite d'aperçus entre 1 et 50",
     "idleRange": "Gardez la limite d'inactivité entre 1 et 365 jours",

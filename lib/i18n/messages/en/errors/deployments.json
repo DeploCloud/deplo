@@ -31,6 +31,7 @@
     "prNotOpen": "Pull request #{number} is not open on {repo}",
     "closed": "This pull request is closed, so its preview is not rebuilt",
     "approveFork": "Approve this fork pull request before building it",
+    "moved": "New commits arrived on this pull request since you opened it. Look at them, then approve it again.",
     "baseDomainInvalid": "\"{domain}\" is not a hostname. Use something like preview.example.com, and point a wildcard DNS record at this server.",
     "limitRange": "Keep the preview limit between 1 and 50",
     "idleRange": "Keep the idle limit between 1 and 365 days",

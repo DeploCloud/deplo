@@ -67,6 +67,7 @@ export interface AppPreviewDTO {
   headBranch: string;
   baseBranch: string;
   headRepo: string;
+  headSha: string;
   isFork: boolean;
   approved: boolean;
   approvedSha: string | null;
@@ -114,6 +115,7 @@ function toDTO(r: typeof appPreviewsTable.$inferSelect): AppPreviewDTO {
     headBranch: r.headBranch,
     baseBranch: r.baseBranch,
     headRepo: r.headRepo,
+    headSha: r.headSha,
     isFork: r.isFork,
     approved: r.isFork
       ? Boolean(r.approvedSha) && r.approvedSha === r.headSha
@@ -227,6 +229,7 @@ export async function listOpenPullRequestsForApp(
 export async function deployPullRequest(
   appId: string,
   prNumber: number,
+  seenSha?: string | null,
 ): Promise<AppPreviewDTO> {
   await requireAppCapability(appId, "manage_previews");
   const app = await ownedApp(appId);
@@ -242,6 +245,8 @@ export async function deployPullRequest(
       number: prNumber,
       repo: full,
     });
+  if (pr.fromFork && seenSha && seenSha !== pr.headSha)
+    throw userError("deployments.preview.moved");
 
   const res = await openOrSyncPreview(
     appId,
@@ -288,11 +293,15 @@ export async function redeployPreview(
   return previewById(previewId);
 }
 
+/** `seenSha` is the commit the person looked at: a newer one was never read, so it is not approved. */
 export async function approvePreview(
   previewId: string,
+  seenSha?: string | null,
 ): Promise<AppPreviewDTO> {
   const p = await ownedPreview(previewId);
   const { userId } = await requireAppCapability(p.appId, "manage_previews");
+  if (seenSha && seenSha !== p.headSha)
+    throw userError("deployments.preview.moved");
   const actor = await actorName();
   const now = nowIso();
   const updated = await getDb()
@@ -308,10 +317,11 @@ export async function approvePreview(
       and(
         eq(appPreviewsTable.id, previewId),
         eq(appPreviewsTable.appId, p.appId),
+        eq(appPreviewsTable.headSha, p.headSha),
       ),
     )
     .returning({ id: appPreviewsTable.id });
-  if (updated.length === 0) throw userError("deployments.preview.notFound");
+  if (updated.length === 0) throw userError("deployments.preview.moved");
   await recordActivity(
     "deployment",
     activityText("previews.approved", {

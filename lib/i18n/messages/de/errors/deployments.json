@@ -31,6 +31,7 @@
     "prNotOpen": "Pull-Request #{number} ist auf {repo} nicht offen",
     "closed": "Dieser Pull-Request ist geschlossen, daher wird seine Vorschau nicht neu gebaut",
     "approveFork": "Gib diesen Pull-Request aus einem Fork frei, bevor er gebaut wird",
+    "moved": "Seit du diesen Pull Request geöffnet hast, sind neue Commits dazugekommen. Sieh sie dir an und gib ihn dann erneut frei.",
     "baseDomainInvalid": "\"{domain}\" ist kein Hostname. Verwende etwas wie preview.example.com und richte einen Wildcard-DNS-Eintrag auf diesen Server.",
     "limitRange": "Halte das Vorschaulimit zwischen 1 und 50",
     "idleRange": "Halte das Inaktivitätslimit zwischen 1 und 365 Tagen",

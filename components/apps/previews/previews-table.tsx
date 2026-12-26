@@ -123,7 +123,11 @@ export function PreviewsTable({
   const f = useFormats();
   const router = useRouter();
   const [, startTransition] = React.useTransition();
-  const [reviewing, setReviewing] = React.useState<string | null>(null);
+  // With the commit it opened on: the row behind it moves on with a push.
+  const [reviewing, setReviewing] = React.useState<{
+    id: string;
+    sha: string;
+  } | null>(null);
   const live = useLiveApp();
   const {
     visible: rows,
@@ -174,6 +178,7 @@ export function PreviewsTable({
         {sorted.rows.map((p) => {
           const blocked = p.isFork && !p.approved;
           const review = blocked && canDeploy;
+          const seenSha = reviewing?.id === p.id ? reviewing.sha : p.headSha;
           const openUrl =
             !review && !p.closed && p.status !== "offline" ? p.url : null;
           const logsHref = p.latestDeploymentId
@@ -185,7 +190,7 @@ export function PreviewsTable({
             folded.push({
               label: t("review"),
               icon: ShieldCheck,
-              onSelect: () => setReviewing(p.id),
+              onSelect: () => setReviewing({ id: p.id, sha: p.headSha }),
             });
           if (openUrl)
             folded.push({
@@ -290,8 +295,10 @@ export function PreviewsTable({
                   {review ? (
                     <ConfirmAction
                       variant="default"
-                      open={reviewing === p.id}
-                      onOpenChange={(v) => setReviewing(v ? p.id : null)}
+                      open={reviewing?.id === p.id}
+                      onOpenChange={(v) =>
+                        setReviewing(v ? { id: p.id, sha: p.headSha } : null)
+                      }
                       trigger={
                         <Button
                           size="sm"
@@ -307,7 +314,9 @@ export function PreviewsTable({
                           {t.rich("approve.description", {
                             number: p.prNumber,
                             repo: p.headRepo || t("approve.aFork"),
+                            sha: seenSha.slice(0, 7),
                             strong: (c) => <strong>{c}</strong>,
+                            code: (c) => <code className="font-mono">{c}</code>,
                           })}{" "}
                           <DocsLink topic="previews.forksAndSecrets" />
                         </>
@@ -318,10 +327,10 @@ export function PreviewsTable({
                       optimistic
                       onConfirm={async () => {
                         const res = await gqlAction(
-                          `mutation ($id: ID!) { approvePreview(id: $id) { id } }`,
-                          { id: p.id },
+                          `mutation ($id: ID!, $headSha: String) { approvePreview(id: $id, headSha: $headSha) { id } }`,
+                          { id: p.id, headSha: seenSha },
                         );
-                        if (res.ok) router.refresh();
+                        router.refresh();
                         return res;
                       }}
                     />

@@ -31,6 +31,7 @@
     "prNotOpen": "La pull request #{number} non è aperta su {repo}",
     "closed": "Questa pull request è chiusa, quindi la sua anteprima non viene ricostruita",
     "approveFork": "Approva questa pull request da un fork prima di farne la build",
+    "moved": "Sono arrivati nuovi commit su questa pull request da quando l'hai aperta. Guardali, poi approvala di nuovo.",
     "baseDomainInvalid": "\"{domain}\" non è un nome host. Usa qualcosa come preview.example.com, e punta un record DNS wildcard a questo server.",
     "limitRange": "Tieni il limite di anteprime tra 1 e 50",
     "idleRange": "Tieni il limite di inattività tra 1 e 365 giorni",

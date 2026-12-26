@@ -48,9 +48,9 @@
     "notDeployed": "Nicht deployt",
     "approve": {
       "title": "Den Code dieses Forks deployen?",
-      "description": "Pull Request #{number} kommt aus <strong>{repo}</strong>, einem Repository, das du nicht kontrollierst.",
+      "description": "Pull Request #{number} kommt aus <strong>{repo}</strong>, einem Repository, das du nicht kontrollierst. Du gibst den Commit <code>{sha}</code> frei.",
       "aFork": "einem Fork",
-      "consequence": "Mit der Freigabe läuft dieser Code auf deinem Server, und neue Commits werden automatisch deployt. Secret-Variablen bekommt eine Fork-Vorschau nie.",
+      "consequence": "Mit der Freigabe läuft dieser Code auf deinem Server. Ein neuer Commit wartet wieder auf deine Freigabe. Secret-Variablen bekommt eine Fork-Vorschau nie.",
       "confirm": "Freigeben und deployen"
     },
     "openTip": "Diese Vorschau in einem neuen Tab öffnen",

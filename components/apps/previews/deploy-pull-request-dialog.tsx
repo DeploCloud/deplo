@@ -28,6 +28,7 @@ interface OpenPullRequest {
   number: number;
   title: string;
   headRef: string;
+  headSha: string;
   baseRef: string;
   fromFork: boolean;
   draft: boolean;
@@ -59,7 +60,7 @@ export function DeployPullRequestDialog({
     void gql<{ openPullRequests: OpenPullRequest[] }>(
       `query ($appId: ID!) {
         openPullRequests(appId: $appId) {
-          number title headRef baseRef fromFork draft authorLogin
+          number title headRef headSha baseRef fromFork draft authorLogin
         }
       }`,
       { appId },
@@ -87,13 +88,13 @@ export function DeployPullRequestDialog({
     );
   });
 
-  async function deploy(prNumber: number) {
+  async function deploy({ number: prNumber, headSha }: OpenPullRequest) {
     setBusy(prNumber);
     const res = await gqlAction(
-      `mutation ($appId: ID!, $prNumber: Int!) {
-        deployPullRequest(appId: $appId, prNumber: $prNumber) { id }
+      `mutation ($appId: ID!, $prNumber: Int!, $headSha: String) {
+        deployPullRequest(appId: $appId, prNumber: $prNumber, headSha: $headSha) { id }
       }`,
-      { appId, prNumber },
+      { appId, prNumber, headSha },
     );
     setBusy(null);
     if (res.ok) {
@@ -117,7 +118,7 @@ export function DeployPullRequestDialog({
           onSubmit={(e) => {
             e.preventDefault();
             const first = filtered[0];
-            if (first && !loading && busy === null) void deploy(first.number);
+            if (first && !loading && busy === null) void deploy(first);
           }}
         >
           <DialogHeader>
@@ -193,7 +194,7 @@ export function DeployPullRequestDialog({
                       size="sm"
                       variant="outline"
                       disabled={busy !== null}
-                      onClick={() => void deploy(p.number)}
+                      onClick={() => void deploy(p)}
                     >
                       {busy === p.number ? (
                         <Spinner className="size-3.5" />

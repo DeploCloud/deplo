@@ -48,9 +48,9 @@
     "notDeployed": "Sin deploy",
     "approve": {
       "title": "¿Hacer deploy del código de este fork?",
-      "description": "La pull request #{number} viene de <strong>{repo}</strong>, un repositorio que no controlas.",
+      "description": "La pull request #{number} viene de <strong>{repo}</strong>, un repositorio que no controlas. Estás aprobando el commit <code>{sha}</code>.",
       "aFork": "un fork",
-      "consequence": "Al aprobar, ese código se ejecuta en tu servidor y los nuevos commits hacen deploy solos. Las variables secretas nunca se dan a la vista previa de un fork.",
+      "consequence": "Al aprobar, ese código se ejecuta en tu servidor. Un commit nuevo vuelve a esperar tu aprobación. Las variables secretas nunca se dan a la vista previa de un fork.",
       "confirm": "Aprobar y hacer deploy"
     },
     "openTip": "Abre esta vista previa en una pestaña nueva",

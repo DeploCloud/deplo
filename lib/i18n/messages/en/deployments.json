@@ -48,9 +48,9 @@
     "notDeployed": "Not deployed",
     "approve": {
       "title": "Deploy this fork's code?",
-      "description": "Pull request #{number} comes from <strong>{repo}</strong>, a repository you don't control.",
+      "description": "Pull request #{number} comes from <strong>{repo}</strong>, a repository you don't control. You are approving commit <code>{sha}</code>.",
       "aFork": "a fork",
-      "consequence": "Approving runs that code on your server, and new commits deploy automatically. Secret variables are never given to a fork preview.",
+      "consequence": "Approving runs that code on your server. A new commit waits for your approval again. Secret variables are never given to a fork preview.",
       "confirm": "Approve and deploy"
     },
     "openTip": "Open this preview in a new tab",

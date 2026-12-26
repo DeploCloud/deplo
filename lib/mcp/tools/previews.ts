@@ -30,6 +30,8 @@ export const PREVIEWS: McpToolDef[] = [
             url
             closed
             approved
+            isFork
+            headSha
           }
         }
       }
@@ -41,10 +43,23 @@ export const PREVIEWS: McpToolDef[] = [
     description: "Build a preview stack for one open pull request.",
     group: "Previews",
     requires: "manage_previews",
-    input: z.object({ appId, prNumber: z.number().int() }),
+    input: z.object({
+      appId,
+      prNumber: z.number().int(),
+      headSha: z
+        .string()
+        .optional()
+        .describe(
+          "For a fork: the commit that was looked at, from list_open_pull_requests.",
+        ),
+    }),
     query: /* GraphQL */ `
-      mutation McpDeployPr($appId: ID!, $prNumber: Int!) {
-        deployPullRequest(appId: $appId, prNumber: $prNumber) {
+      mutation McpDeployPr($appId: ID!, $prNumber: Int!, $headSha: String) {
+        deployPullRequest(
+          appId: $appId
+          prNumber: $prNumber
+          headSha: $headSha
+        ) {
           id
           prNumber
           status
@@ -86,6 +101,7 @@ export const PREVIEWS_ADMIN: McpToolDef[] = [
           number
           title
           headRef
+          headSha
           baseRef
           authorLogin
           draft
@@ -133,13 +149,21 @@ export const PREVIEWS_ADMIN: McpToolDef[] = [
     name: "approve_preview",
     title: "Approve a preview from a fork",
     description:
-      "Let a pull request from a fork be deployed as a preview, once its code has been looked at.",
+      "Let a pull request from a fork be deployed as a preview, once its code has been looked at. Refused when the pull request has moved past that commit.",
     group: "Previews",
     requires: "manage_previews",
-    input: z.object({ id: z.string().describe("From list_previews.") }),
+    input: z.object({
+      id: z.string().describe("From list_previews."),
+      headSha: z
+        .string()
+        .optional()
+        .describe(
+          "The commit that was looked at, from list_previews. Always pass it: without one the newest commit is approved.",
+        ),
+    }),
     query: /* GraphQL */ `
-      mutation McpApprovePreview($id: ID!) {
-        approvePreview(id: $id) {
+      mutation McpApprovePreview($id: ID!, $headSha: String) {
+        approvePreview(id: $id, headSha: $headSha) {
           id
           prNumber
           approved
