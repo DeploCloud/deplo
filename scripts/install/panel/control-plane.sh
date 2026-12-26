@@ -264,8 +264,9 @@ elif ! spin_run "Pulling $DEPLO_IMAGE" docker pull "$DEPLO_IMAGE"; then
   exit 1
 fi
 
+STACK_UP=true
 spin_run "Starting Postgres and the Deplo control plane" \
-  docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d
+  docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d || STACK_UP=false
 
 # Over loopback, never the domain: DNS may not point here yet and the certificate
 # may not have issued, while 127.0.0.1 answers from the moment the panel is up.
@@ -310,12 +311,12 @@ roll_back_update() {
   [ -z "$DUMP_PATH" ] || note "Pre-update database dump: $DUMP_PATH - put it back with: deplo recover database"
 }
 
-spin_start "Waiting for the control plane to answer"
-if wait_for_panel 60; then
+[ "$STACK_UP" = false ] || spin_start "Waiting for the control plane to answer"
+if [ "$STACK_UP" = true ] && wait_for_panel 60; then
   spin_ok "Control plane running" "$DEPLO_IMAGE"
   panel_started
 else
-  spin_err "The control plane did not answer on $AGENT_BOOTSTRAP_URL after 2 minutes"
+  [ "$STACK_UP" = false ] || spin_err "The control plane did not answer on $AGENT_BOOTSTRAP_URL after 2 minutes"
   # An UPDATE has somewhere to go back to. A first install does not, and pretending
   # otherwise would just hide the logs the operator needs.
   if [ "$MODE" = update ] && [ -n "$PREV_IMAGE" ] && [ "$PREV_IMAGE" != "$DEPLO_IMAGE" ]; then
