@@ -15,7 +15,8 @@
     "containerMode": "`network_mode: {value}` beim Dienst `{service}` teilt das Netzwerk eines anderen Dienstes und erreicht so jedes Netzwerk, in dem dieser ist. Nutze stattdessen das Netzwerk deines eigenen Environments.",
     "modeFromVariable": "`network_mode` beim Dienst `{service}` kommt aus einer Variable. {brand} kann nicht erkennen, welches Netzwerk das meint, daher wird es abgelehnt - schreib den Wert in die Compose-Datei.",
     "deploManaged": "`network_mode: {value}` beim Dienst `{service}` nennt ein Netzwerk, das {brand} verwaltet. Tritt stattdessen dem Netzwerk deines eigenen Environments bei - entferne `network_mode`, dann ist der Dienst schon darin.",
-    "nameFromVariable": "Das Netzwerk `{key}` bekommt seinen Namen aus einer Variable, daher kann {brand} nicht erkennen, welches Netzwerk es ist, bevor es läuft. Schreib den Namen in die Compose-Datei oder entferne `name:` und lass {brand} den Stack platzieren."
+    "nameFromVariable": "Das Netzwerk `{key}` bekommt seinen Namen aus einer Variable, daher kann {brand} nicht erkennen, welches Netzwerk es ist, bevor es läuft. Schreib den Namen in die Compose-Datei oder entferne `name:` und lass {brand} den Stack platzieren.",
+    "tenantName": "Das Netzwerk `{key}` bekäme einen Namen, der einem anderen Team oder einer anderen App gehört. Benenne es in der Compose-Datei um."
   },
   "panel": {
     "domainMissing": "Zum Veröffentlichen des {brand}-Panels ist eine Domain nötig",

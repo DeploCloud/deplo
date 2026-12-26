@@ -15,7 +15,8 @@
     "containerMode": "`network_mode: {value}` no serviço `{service}` compartilha a rede de outro serviço, e assim alcança todas as redes em que esse serviço está. Use a rede do seu próprio Environment.",
     "modeFromVariable": "`network_mode` no serviço `{service}` vem de uma variável. {brand} não consegue saber qual rede isso indica, então é recusado - escreva o valor no arquivo compose.",
     "deploManaged": "`network_mode: {value}` no serviço `{service}` indica uma rede que {brand} gerencia. Entre na rede do seu próprio Environment - remova `network_mode` e o serviço já está nela.",
-    "nameFromVariable": "A rede `{key}` obtém o nome de uma variável, então {brand} não consegue saber qual rede é antes da execução. Escreva o nome no arquivo compose, ou remova `name:` e deixe {brand} posicionar o stack."
+    "nameFromVariable": "A rede `{key}` obtém o nome de uma variável, então {brand} não consegue saber qual rede é antes da execução. Escreva o nome no arquivo compose, ou remova `name:` e deixe {brand} posicionar o stack.",
+    "tenantName": "A rede `{key}` receberia um nome que pertence a outra equipe ou a outra App. Renomeie-a no arquivo compose."
   },
   "panel": {
     "domainMissing": "É preciso um domínio para publicar o painel do {brand}",

@@ -6,7 +6,10 @@ import {
   type TraefikLabel,
 } from "../traefik-overrides";
 import { labelEntries } from "../compose-lint/traefik-labels";
-import { inheritExtendedHostnames } from "../compose-lint/networks";
+import {
+  composeTakesTenantNetwork,
+  inheritExtendedHostnames,
+} from "../compose-lint/networks";
 import "server-only";
 
 import yaml from "../../yaml";
@@ -203,6 +206,8 @@ export function buildComposeStack(input: ComposeStackInput): string {
     const own = customLabelPort(labels);
     if (own !== null) routedPorts.set(service, own);
   }
+  const taken = composeTakesTenantNetwork(doc, name);
+  if (taken) throw userError("deploy.network.tenantName", { key: taken });
   joinEveryService({ doc, services, input, wireApp });
   collapseOntoStackNetwork(doc, services, input.network);
 

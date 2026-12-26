@@ -1,7 +1,12 @@
 import yaml from "../../yaml";
 
 import { brandName } from "../../branding/current";
-import { INFRA_NETWORK, PLATFORM_NETWORKS, isTenantNetwork } from "../network";
+import {
+  INFRA_NETWORK,
+  PLATFORM_NETWORKS,
+  isTenantNetwork,
+  isTenantNetworkName,
+} from "../network";
 import {
   composeTruthy,
   interpolates,
@@ -112,6 +117,24 @@ export function sharedNetworkKeys(doc: { networks?: unknown }): Set<string> {
     if (target && isDeploNetwork(target)) keys.add(key);
   }
   return keys;
+}
+
+/** The first network of a stack that Docker would name like another tenant's, or null. */
+export function composeTakesTenantNetwork(
+  doc: { networks?: unknown } | null,
+  stack: string,
+): string | null {
+  const declared = doc?.networks;
+  if (!declared || typeof declared !== "object" || Array.isArray(declared))
+    return null;
+  return (
+    Object.entries(declared as Record<string, unknown>).find(
+      ([key, raw]) =>
+        key !== INFRA_NETWORK &&
+        resolvedNetworkName(key, raw) === null &&
+        isTenantNetworkName(`${stack}_${key}`),
+    )?.[0] ?? null
+  );
 }
 
 function joinsSharedNetwork(

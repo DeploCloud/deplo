@@ -23,6 +23,7 @@ import {
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { isReservedSharedName } from "../../deploy/compose-lint/reserved-names";
+import { NETWORK_SLUG } from "../../deploy/network";
 import {
   CLASH_SUBJECT,
   assertNoNameClash,
@@ -332,7 +333,8 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+|-+$/g, "")
+    .replace(NETWORK_SLUG, "app-$&");
 
   // A pending teardown, a database's stack or another app's volume under the slug keeps it taken,
   // or the new app adopts their data on the host.

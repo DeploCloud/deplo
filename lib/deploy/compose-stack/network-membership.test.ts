@@ -300,3 +300,24 @@ test("a network name filled in from a variable is refused", () => {
     ),
   );
 });
+
+test("a stack's own network is never named like another tenant's", () => {
+  const stack = (key: string, deployKey: string, body = "{}") =>
+    buildDoc(
+      `services:\n  web:\n    image: n\n    networks: ["${key}"]\nnetworks:\n  "${key}": ${body}\n`,
+      { name: `deplo-${deployKey}`, deployKey },
+    );
+  for (const [key, slug] of [
+    ["0a1b2c3d4e5f6071", "team-team"],
+    ["0a1b2c3d4e5f6071", "env-environ"],
+    ["_pr-3", "preview-web"],
+  ])
+    assert.throws(
+      () => stack(key!, slug!),
+      /belongs to another team or App/,
+      slug,
+    );
+  assert.doesNotThrow(() => stack("backend", "team-site"));
+  assert.doesNotThrow(() => stack("backend", "team-team", "{name: my-net}"));
+  assert.doesNotThrow(() => stack("backend", "web__pr-3"));
+});

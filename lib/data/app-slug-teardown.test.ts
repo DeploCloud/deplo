@@ -16,11 +16,13 @@ import { appMounts as appMountsTable } from "../db/schema/control-plane/apps";
 import { pendingTeardowns as pendingTeardownsTable } from "../db/schema/control-plane/deployments";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import {
+  seedApp,
   seedServer,
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import { createApp } from "./apps/create";
+import { updateAppSource } from "./apps/source";
 import { dropTeardown } from "./teardown-queue";
 
 let db: TestDb;
@@ -150,4 +152,44 @@ test("a queued teardown of a key is dropped when that stack lands on the host ag
   });
   await dropTeardown(SERVER_1, "shop");
   assert.equal((await db.select().from(pendingTeardownsTable)).length, 0);
+});
+
+test("no App gets a slug whose networks would read as a team's, an Environment's or a preview's", async () => {
+  for (const [name, slug] of [
+    ["Team Site", "app-team-site"],
+    ["env", "app-env"],
+    ["Preview web", "app-preview-web"],
+    ["Teamwork", "teamwork"],
+  ]) {
+    const app = await asOtherTeam(() =>
+      createApp({
+        name: name!,
+        source: "compose",
+        repo: null,
+        compose: COMPOSE.replace("web", `${slug}-web`),
+        deploy: false,
+      }),
+    );
+    assert.equal(app.slug, slug);
+  }
+});
+
+test("an App that already has such a slug cannot save a network named like another team's", async () => {
+  await seedApp(db, {
+    id: "prj_team",
+    slug: "team-team",
+    teamId: TEAM_B,
+    source: "compose",
+    compose: COMPOSE,
+  });
+  await assert.rejects(
+    asOtherTeam(() =>
+      updateAppSource("prj_team", {
+        source: "compose",
+        repo: null,
+        compose: `${COMPOSE}    networks: [0a1b2c3d4e5f6071]\nnetworks:\n  0a1b2c3d4e5f6071: {}\n`,
+      } as Parameters<typeof updateAppSource>[1]),
+    ),
+    /belongs to another team or App/,
+  );
 });

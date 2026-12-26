@@ -15,7 +15,8 @@
     "containerMode": "`network_mode: {value}` en el servicio `{service}` comparte la red de otro servicio, y así llega a todas las redes en las que está ese servicio. Usa en su lugar la red de tu propio Environment.",
     "modeFromVariable": "`network_mode` en el servicio `{service}` viene de una variable. {brand} no puede saber qué red indica, así que se rechaza - escribe el valor en el archivo compose.",
     "deploManaged": "`network_mode: {value}` en el servicio `{service}` indica una red que gestiona {brand}. Únete en su lugar a la red de tu propio Environment - quita `network_mode` y el servicio ya está en ella.",
-    "nameFromVariable": "La red `{key}` toma su nombre de una variable, así que {brand} no puede saber qué red es antes de que arranque. Escribe el nombre en el archivo compose, o quita `name:` y deja que {brand} coloque el stack."
+    "nameFromVariable": "La red `{key}` toma su nombre de una variable, así que {brand} no puede saber qué red es antes de que arranque. Escribe el nombre en el archivo compose, o quita `name:` y deja que {brand} coloque el stack.",
+    "tenantName": "La red `{key}` recibiría un nombre que pertenece a otro equipo o a otra App. Cámbiale el nombre en el archivo compose."
   },
   "panel": {
     "domainMissing": "Se necesita un dominio para publicar el panel de {brand}",
