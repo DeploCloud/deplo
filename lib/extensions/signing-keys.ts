@@ -23,10 +23,11 @@ export function __setSigningForTest(
 export const trustedSigner = (s: string | null): s is Signer =>
   s === "production" || (s === "development" && devBuild);
 
-/** The install checks on the package the image carries, which must be signed by a key this build trusts. */
+/** The install checks on the profile's package, which must be signed by a key this build trusts. */
 export function checkProfilePackage(
   zip: Uint8Array,
   devKey: string | null,
+  deploVersion: string | null = DEPLO_VERSION,
 ):
   | { checked: CheckResult & { ok: true }; signedBy: Signer }
   | { error: string } {
@@ -37,10 +38,7 @@ export function checkProfilePackage(
   ];
   for (const [signedBy, publicKey] of keys) {
     if (!publicKey || !trustedSigner(signedBy)) continue;
-    const checked = checkPackage(zip, {
-      deploVersion: DEPLO_VERSION,
-      publicKey,
-    });
+    const checked = checkPackage(zip, { deploVersion, publicKey });
     if (checked.ok && checked.verified) return { checked, signedBy };
     error = checked.ok ? "it is not signed" : checked.message;
   }

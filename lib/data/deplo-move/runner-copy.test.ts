@@ -1,6 +1,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { generateKeyPairSync, type KeyObject } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -55,7 +56,12 @@ import {
   undoRunnerFixture,
 } from "./runner-test-helpers";
 import { schedulesPaused } from "./schedules";
-import { packDepx } from "../../extensions/depx-test-helpers";
+import {
+  UPTIME,
+  packDepx,
+  signedDepx,
+} from "../../extensions/depx-test-helpers";
+import { __setSigningForTest } from "../../extensions/signing-keys";
 import { moveBanner, moveStatus } from "./target-status";
 import {
   MOVE_CODE,
@@ -463,3 +469,74 @@ test("an installed extension's files come across with its row", async () => {
     "a removed extension is not asked for",
   );
 });
+
+const HOSTING = { slug: "hosting", name: "Hosting", profile: "hosting" };
+const hostingFiles = () =>
+  join(process.env.DEPLO_DATA_DIR!, "extensions", "ext_host");
+
+/** Two hosting Deplos: the old one's signed extension lands here as a row, with no files yet. */
+async function hostingMove<T>(fn: (key: KeyObject) => Promise<T>): Promise<T> {
+  const PROFILE = Symbol.for("deplo.instance-profile");
+  const slot = globalThis as Record<symbol, unknown>;
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  __setSigningForTest({
+    productionKey: publicKey.export({ type: "spki", format: "pem" }) as string,
+    devBuild: false,
+  });
+  slot[PROFILE] = "hosting";
+  old.hello.profile = "hosting";
+  // A hosting Deplo's staff need a second factor.
+  await pg.exec("update users set two_factor_enabled = true");
+  setAfterRestore(async () => {
+    await pg.query(
+      `insert into extension_installations
+        (id, slug, version, manifest, verified, origin, signed_by, installed_at, updated_at)
+        values ('ext_host', 'hosting', '1.0.0', $1, true, 'profile', 'production', now(), now())`,
+      [JSON.stringify({ ...UPTIME, ...HOSTING })],
+    );
+    await pg.exec(`insert into instance_settings
+      (id, experimental_features_enabled, profile, updated_at)
+      values ('default', true, 'hosting', now())
+      on conflict (id) do update set experimental_features_enabled = true, profile = 'hosting'`);
+  });
+  try {
+    return await fn(privateKey);
+  } finally {
+    __setSigningForTest();
+    delete slot[PROFILE];
+    rmSync(hostingFiles(), { recursive: true, force: true });
+  }
+}
+
+test("the profile's extension crosses a move only with its signature", async () => {
+  await hostingMove(async (key) => {
+    old.data["extension:ext_host"] = Buffer.from(signedDepx(key, HOSTING));
+    const id = await startedMove();
+    assert.equal((await moveStatus(id))?.state, "done");
+    assert.ok(existsSync(join(hostingFiles(), "package.depx")));
+  });
+});
+
+for (const [why, zip] of [
+  ["no signature", () => packDepx(HOSTING)],
+  [
+    "another key's signature",
+    () =>
+      Buffer.from(
+        signedDepx(generateKeyPairSync("ed25519").privateKey, HOSTING),
+      ),
+  ],
+] as const)
+  test(`the profile's extension does not cross a move with ${why}`, async () => {
+    await hostingMove(async () => {
+      old.data["extension:ext_host"] = zip();
+      const id = await startedMove();
+      const status = await moveStatus(id);
+      assert.equal(status?.state, "failed");
+      assert.match(
+        status?.error ?? "",
+        /extension package did not come across/,
+      );
+      assert.ok(!existsSync(hostingFiles()));
+    });
+  });

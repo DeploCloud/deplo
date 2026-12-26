@@ -85,3 +85,14 @@ async function reconcile(dir: string): Promise<Outcome> {
   await updateChecked(zip, checked, live.version, by);
   return "updated";
 }
+
+/** The key a development build's image brings, to check its own package with; null in a release. */
+export async function imageDevKey(): Promise<string | null> {
+  const key = await readIfThere(
+    join(
+      /* turbopackIgnore: true */ process.cwd(),
+      "extensions/hosting.dev.pem",
+    ),
+  );
+  return key?.toString() ?? null;
+}

@@ -7,6 +7,7 @@ import { checkPackage } from "@deplocloud/sdk/package";
 
 import { dataDir } from "../data-dir";
 import { newId } from "../ids";
+import { checkProfilePackage } from "./signing-keys";
 
 // The package as uploaded, kept beside its unpacked files: a Deplo move carries this one file.
 export const PACKAGE_FILE = "package.depx";
@@ -71,18 +72,22 @@ export async function unpackInto(
   if (had) await rm(old, { recursive: true, force: true }).catch(() => {});
 }
 
-/** A Deplo move puts an installation's files back from its package; one already whole is left alone. */
+/** A Deplo move puts an installation's files back from its package; the `profile`'s one only with a signature this build trusts. */
 export async function restoreInstallationFiles(
   id: string,
   zip: Uint8Array,
+  profile?: { devKey: string | null },
 ): Promise<void> {
   const dir = installationDir(id);
+  const broken = (why: string) =>
+    new Error(`The extension package did not come across whole: ${why}`);
   // Compat was checked where it was installed: it is the same release on both sides of a move.
   const checked = checkPackage(zip, { deploVersion: null });
-  if (!checked.ok)
-    throw new Error(
-      `The extension package did not come across whole: ${checked.message}`,
-    );
+  if (!checked.ok) throw broken(checked.message);
+  if (profile) {
+    const signed = checkProfilePackage(zip, profile.devKey, null);
+    if ("error" in signed) throw broken(signed.error);
+  }
   await mkdir(extensionsDir(), { recursive: true });
   await unpackInto(dir, zip, checked.contents);
 }

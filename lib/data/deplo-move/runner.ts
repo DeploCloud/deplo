@@ -24,6 +24,7 @@ import {
   installationFilesPresent,
   restoreInstallationFiles,
 } from "../../extensions/files";
+import { imageDevKey } from "../../extensions/preinstall";
 import type {
   MoveWorkloadState,
   TargetMoveState,
@@ -418,10 +419,13 @@ async function copyExtensionFiles(
   signal: AbortSignal,
 ): Promise<void> {
   const installed = await getDb()
-    .select({ id: extensionInstallations.id })
+    .select({
+      id: extensionInstallations.id,
+      origin: extensionInstallations.origin,
+    })
     .from(extensionInstallations)
     .where(ne(extensionInstallations.status, "removed"));
-  for (const { id } of installed) {
+  for (const { id, origin } of installed) {
     signal.throwIfAborted();
     if (await installationFilesPresent(id)) continue;
     const chunks: Buffer[] = [];
@@ -434,7 +438,11 @@ async function copyExtensionFiles(
         );
       chunks.push(chunk);
     }
-    await restoreInstallationFiles(id, Buffer.concat(chunks));
+    await restoreInstallationFiles(
+      id,
+      Buffer.concat(chunks),
+      origin === "profile" ? { devKey: await imageDevKey() } : undefined,
+    );
   }
 }
 
