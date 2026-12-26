@@ -18,8 +18,7 @@
     "noAppsHint": "Importez un dépôt Git ou choisissez-en une dans l'App Store pour faire le deploy de votre première App.",
     "newApp": "Nouvelle App",
     "backToOverview": "Retour à la vue d'ensemble",
-    "browseTemplates": "Parcourir l'App Store",
-    "migrate": "Vous venez d'une autre plateforme ? Amenez vos Apps ici"
+    "browseTemplates": "Parcourir l'App Store"
   },
   "appCard": {
     "renamed": "App renommée",

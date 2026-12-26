@@ -18,8 +18,7 @@
     "noAppsHint": "Importiere ein Git-Repository oder wähle eine aus dem App Store, um deine erste App zu deployen.",
     "newApp": "Neue App",
     "backToOverview": "Zurück zur Übersicht",
-    "browseTemplates": "App Store durchsuchen",
-    "migrate": "Du kommst von einer anderen Plattform? Bring deine Apps hierher"
+    "browseTemplates": "App Store durchsuchen"
   },
   "appCard": {
     "renamed": "App umbenannt",

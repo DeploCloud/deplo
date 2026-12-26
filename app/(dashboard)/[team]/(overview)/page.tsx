@@ -406,7 +406,6 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
               view={view}
               placement={placement}
               canDeploy={canDeploy}
-              isAdmin={isAdmin}
               newRepos={newRepos(cn(gridClass(view), "empty:hidden"))}
             />
           ) : (
