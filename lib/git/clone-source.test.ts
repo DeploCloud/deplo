@@ -96,6 +96,15 @@ describe("clone-source", () => {
     );
   });
 
+  test("a link with a broken % is no repository, not a crash", () => {
+    for (const repo of [
+      "https://github.com/acme/app%",
+      "https://github.com/acme/app/tree/%zz",
+      "https://gitlab.com/acme/app%E0%A4",
+    ])
+      assert.equal(parseCloneSource({ repo }), null);
+  });
+
   test("repository names", () => {
     assert.equal(suggestedRepoName({ fullName: "acme/My App!" }), "My-App");
     assert.equal(cleanRepoName("..dots.."), "dots");

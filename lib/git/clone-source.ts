@@ -24,7 +24,13 @@ export function cloneHostLabel(host: CloneHost): string {
 }
 
 function cleanSegments(parts: string[]): string[] | null {
-  const out = parts.map((p) => decodeURIComponent(p));
+  let out: string[];
+  try {
+    out = parts.map((p) => decodeURIComponent(p));
+  } catch {
+    // A "%" that encodes nothing.
+    return null;
+  }
   return out.every((p) => SEGMENT.test(p) && p !== "." && p !== "..")
     ? out
     : null;
