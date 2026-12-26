@@ -3,21 +3,28 @@ import "server-only";
 import { V1Error } from "../../extensions/host/v1";
 import { UserError, userError } from "../../i18n/user-error";
 import {
+  cleanName,
   insertPendingUser,
   mailActivationLink,
   makeActivationLink,
   writePendingEmail,
 } from "../account-links/activation";
 import { makeLoginLink } from "../account-links/login-link";
-import { exportUser, readUser, setUserIdentity } from "../members/user-account";
+import {
+  exportUser,
+  readUser,
+  setUserIdentity,
+  type UserRecord,
+} from "../members/user-account";
 import { requireInstanceBadge } from "./gate";
 import type { InstanceRunners } from "./runners";
 
 // No key of a billing system changes or opens a staff account (design §6.9).
-async function requireCustomer(userId: string): Promise<void> {
+async function requireCustomer(userId: string): Promise<UserRecord> {
   const user = await readUser({ userId });
   if (!user) throw userError("account.userNotFound");
   if (user.staff) throw userError("members.users.staff");
+  return user;
 }
 
 const taken = (e: unknown): never => {
@@ -45,8 +52,9 @@ export const userActions: InstanceRunners<
   },
   "users.update": async ({ userId, email, ...identity }, { actor }) => {
     requireInstanceBadge("manage_users");
-    await requireCustomer(userId);
-    // The email first: it is the part that can be refused, and then nothing has changed.
+    const { activated } = await requireCustomer(userId);
+    // What can be refused comes first, and then nothing has changed.
+    if (identity.name !== undefined && !activated) cleanName(identity.name);
     if (email !== undefined)
       await writePendingEmail(userId, email).catch(taken);
     await setUserIdentity(userId, identity, { actor });

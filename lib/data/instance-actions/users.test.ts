@@ -133,6 +133,19 @@ test("users.update changes a pending email, and name and language always", async
   assert.equal((await run("users.read", { userId: CUSTOMER }))!.name, "Bob");
 });
 
+test("users.update takes no web address in the name of who gets the activation email", async () => {
+  const { userId } = await provision();
+  const before = await run("users.read", { userId });
+  const name = "You won, claim at https://evil.example";
+  await assert.rejects(
+    run("users.update", { userId, name, email: "ada@new.com" }),
+    refusal("accountLinks.nameInvalid"),
+  );
+  assert.deepEqual(await run("users.read", { userId }), before);
+  await run("users.update", { userId: CUSTOMER, name });
+  assert.equal((await run("users.read", { userId: CUSTOMER }))!.name, name);
+});
+
 test("users.update refuses an activated customer's email, and then changes nothing", async () => {
   const before = await run("users.read", { userId: CUSTOMER });
   await assert.rejects(

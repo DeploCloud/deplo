@@ -381,6 +381,8 @@ export class Deplo {
       (userId ? this.users.get(userId) : this.byEmail(email ?? "")) ?? null,
     "users.update": ({ userId, ...set }) => {
       const user = this.customer(userId);
+      if (set.name?.includes("://") && !user.activated)
+        throw no("The name has a web address.");
       if (set.email && user.activated) throw no("The user is activated.");
       const owner = set.email && this.byEmail(set.email);
       if (owner && owner !== user)

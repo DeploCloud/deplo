@@ -686,6 +686,20 @@ test("a name of 200 characters is kept whole, and Deplo gets the first 100", asy
     );
 });
 
+test("a name Deplo does not take is the billing's to fix, and nothing changes", async () => {
+  const { host } = await sold();
+  const got = await ask(host, "PATCH", "/customers/55", {
+    name: "Win at https://evil.example",
+    email: "new@example.com",
+  });
+  assert.equal(short(got), "422 invalid_value");
+  const now = await ask(host, "GET", "/customers/55");
+  assert.deepEqual(
+    [now.json.name, now.json.email],
+    ["Mario Rossi", ORDER.customer.email],
+  );
+});
+
 test("the email changes only before the activation, and then nothing else does", async () => {
   const { host, user } = await sold();
   const patch = async (body: unknown) =>

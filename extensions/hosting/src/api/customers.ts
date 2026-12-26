@@ -175,6 +175,12 @@ async function changeAccount(
     if (now.staff) return staffAccount();
     if (set.email && now.activated) return activated();
     if (codeOf(e) === "CONFLICT") return emailInUse();
+    if (codeOf(e) === "BAD_INPUT" && set.name)
+      return refuse(
+        "invalid_value",
+        "billing",
+        "The customer's name cannot be used. Send one line with no web address.",
+      );
     throw e;
   }
 }

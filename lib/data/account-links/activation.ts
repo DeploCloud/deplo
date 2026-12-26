@@ -45,7 +45,7 @@ function cleanEmail(raw: string): string {
 const NAME_MAX = 100;
 
 // It goes into an email of the instance's, and a stranger may have typed it.
-function cleanName(raw: string): string {
+export function cleanName(raw: string): string {
   const name = raw.trim();
   if (!name) throw userError("account.nameRequired");
   if (name.length > NAME_MAX || /[\r\n]|:\/\//.test(name))
