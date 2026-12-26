@@ -59,6 +59,25 @@ test("a keyed entry keeps English as written and reads in the reader's language"
   assert.equal(localizeActivity(row, "en").message, row.message);
 });
 
+test("entries lost while the database was away are counted once", async (t) => {
+  t.mock.method(console, "error", () => {});
+  t.mock.method(console, "warn", () => {});
+  const record = (text: string) =>
+    recordActivity("app", text, "Ada", null, TEAM_A);
+  await pg.exec("alter table activities rename to activities_away");
+  await Promise.all([record("lost"), record("lost too")]);
+  await pg.exec("alter table activities_away rename to activities");
+  await Promise.all([record("a"), record("b"), record("c")]);
+  await record("d");
+  const rows = await asUser1(() => listActivity(20));
+  assert.deepEqual(
+    rows
+      .filter((r) => r.messageKey === "instance.dropped")
+      .map((r) => r.params),
+    [{ count: 2 }],
+  );
+});
+
 test("a sentence with no key, or a key this release dropped, stays as written", async () => {
   await recordActivity("app", "Updated published ports", "Ada", null, TEAM_A);
   const [row] = await asUser1(() => listActivity(5));
