@@ -390,3 +390,21 @@ test("a product on sale loses its last limit only after a yes", async (t) => {
   await page.press("Put on sale");
   assert.equal(await memory(), null);
 });
+
+test("a half where only a whole number goes is told so", async (t) => {
+  const page = await openPage(t, hosting(), "products");
+  await page.press("New product");
+  await page.set("name", "Pack");
+  await page.set("id", "pack");
+  await page.set("mode", "managed");
+  await page.set("disk_gb", "10.5");
+  await page.press("Save");
+  assert.equal(
+    page.wrong("disk_gb"),
+    "Enter a whole number from 1 to 1,048,576.",
+  );
+  await page.set("disk_gb", "10");
+  await page.set("memory_mb", "1.5");
+  await page.press("Save");
+  assert.match(page.text(), /Saved\./);
+});

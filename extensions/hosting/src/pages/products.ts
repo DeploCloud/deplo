@@ -338,7 +338,7 @@ export function render(ctx: Ctx) {
           const [min, max] = rangeOf(d.mode, l);
           const node = h("input", {
             type: "number",
-            step: "any",
+            step: SCALE[l] ? "any" : "1",
             min: String(shown(l, min)),
             max: String(shown(l, max)),
             value: d[l] === null ? "" : String(shown(l, d[l])),
