@@ -142,7 +142,6 @@ export function SortableGrid({
   const [createProjectOpen, setCreateProjectOpen] = React.useState(false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
   const [bulkDeleteApps, setBulkDeleteApps] = React.useState(false);
-  const [folderTakesSelection, setFolderTakesSelection] = React.useState(false);
 
   const selectedProjectIds = React.useMemo(
     () => effectiveSelected.filter((id) => projectIdSet.has(id)),
@@ -236,11 +235,6 @@ export function SortableGrid({
       projectIds: selectedProjectIds,
     }),
   });
-
-  function openNewFolder(withSelection: boolean) {
-    setFolderTakesSelection(withSelection);
-    setCreateFolderOpen(true);
-  }
 
   React.useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -372,7 +366,7 @@ export function SortableGrid({
     canDelete: canDeleteSelection,
     onClear: clearSelection,
     onDelete: () => setBulkDeleteOpen(true),
-    onNewFolderWithSelection: () => openNewFolder(true),
+    onNewFolderWithSelection: () => setCreateFolderOpen(true),
     onNewProjectWithSelection: () => setCreateProjectOpen(true),
     moveTargets: allFolders,
     onMoveTo: bulkMoveTo,
@@ -565,17 +559,10 @@ export function SortableGrid({
 
       <CreateFolderDialog
         open={createFolderOpen}
-        onOpenChange={(o) => {
-          setCreateFolderOpen(o);
-          if (!o) setFolderTakesSelection(false);
-        }}
+        onOpenChange={setCreateFolderOpen}
         parentId={openFolder?.id ?? null}
-        onCreated={folderTakesSelection ? moveSelectionInto : undefined}
-        description={
-          folderTakesSelection
-            ? t("withSelection", { count: selectedAppIds.length })
-            : undefined
-        }
+        onCreated={moveSelectionInto}
+        description={t("withSelection", { count: selectedAppIds.length })}
       />
       <CreateProjectDialog
         open={createProjectOpen}

@@ -73,7 +73,7 @@ export function useGridMutations({
     const ids = selectedAppIds;
     if (ids.length) {
       const res = await gqlAction(BULK_MOVE, { ids, folderId });
-      if (!res.ok) toast.error(res.error);
+      if (!res.ok) return void toast.error(res.error);
     }
     clearSelection();
   }
