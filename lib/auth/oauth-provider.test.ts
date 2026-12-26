@@ -305,6 +305,42 @@ test("an app that asks to sign in again gets the form, then goes on to consent",
   );
 });
 
+test("an approved app asks again once its connection is gone or expired", async () => {
+  const clientId = String((await registerClient()).body.client_id);
+  const cookie = await signIn(EMAIL, PASSWORD);
+  const params = {
+    client_id: clientId,
+    redirect_uri: REDIRECT,
+    response_type: "code",
+    scope: "openid",
+    state: "st",
+    code_challenge: pkcePair().challenge,
+    code_challenge_method: "S256",
+  };
+  const asks = async () =>
+    !(await authorize(cookie, params)).location?.startsWith(REDIRECT);
+  const approve = async () => {
+    await consent(cookie, {
+      accept: true,
+      oauth_query: (await authorize(cookie, params)).oauthQuery ?? "",
+    });
+    await pg.query(
+      `insert into api_tokens (id, user_id, name, token_hash, prefix, oauth_client_id, created_at)
+       values ('tok_1', $1, 'Claude', 'h', 'p', $2, now())`,
+      [USER_1, clientId],
+    );
+  };
+
+  await approve();
+  assert.equal(await asks(), false, "a live connection needs no new approval");
+  await pg.query(`update api_tokens set expires_at = now() - interval '1 day'`);
+  assert.equal(await asks(), true, "expired");
+  await pg.query(`delete from api_tokens`);
+  await approve();
+  await pg.query(`delete from api_tokens`);
+  assert.equal(await asks(), true, "never made, or gone");
+});
+
 test("no issued credential is readable from the database", async () => {
   const flow = await fullFlow({ email: EMAIL, password: PASSWORD });
   const dump = JSON.stringify([

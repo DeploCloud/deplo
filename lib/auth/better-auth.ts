@@ -8,9 +8,12 @@ import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { passkey } from "@better-auth/passkey";
+import { and, eq, gt, isNull, notExists, or, sql } from "drizzle-orm";
 import { getDb, hasTestDb, type DrizzleClient } from "@/lib/db/client";
 import { isPostgresEnabled } from "@/lib/db/pg";
 import { schema } from "@/lib/db/schema";
+import { oauthConsent } from "@/lib/db/schema/auth";
+import { apiTokens } from "@/lib/db/schema/control-plane/api-tokens";
 import {
   deriveKey,
   hashPassword,
@@ -20,7 +23,7 @@ import {
 import { PWNED_PASSWORD_MESSAGE } from "@/lib/pwned-password";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { translateError } from "@/lib/i18n/user-error";
-import { newId } from "@/lib/ids";
+import { newId, nowIso } from "@/lib/ids";
 import { brandName } from "@/lib/branding/current";
 import {
   cookiesAreSecure,
@@ -133,11 +136,40 @@ const silentAuthorizeGate = createAuthMiddleware(async (ctx) => {
   });
 });
 
+// An approval lasts as long as the connection it made: without one, the app would get a code no connection backs and never the approval page.
+const deadApprovalGate = createAuthMiddleware(async (ctx) => {
+  if (!ctx.path.startsWith("/oauth2/authorize") || !ctx.request) return;
+  const clientId = new URL(ctx.request.url).searchParams.get("client_id");
+  if (!clientId) return;
+  const db = getDb();
+  await db.delete(oauthConsent).where(
+    and(
+      eq(oauthConsent.clientId, clientId),
+      notExists(
+        db
+          .select({ one: sql`1` })
+          .from(apiTokens)
+          .where(
+            and(
+              eq(apiTokens.oauthClientId, oauthConsent.clientId),
+              eq(apiTokens.userId, oauthConsent.userId),
+              or(
+                isNull(apiTokens.expiresAt),
+                gt(apiTokens.expiresAt, nowIso()),
+              ),
+            ),
+          ),
+      ),
+    ),
+  );
+});
+
 const authorizeGates = createAuthMiddleware(async (ctx) => {
   await twoFactorGate(ctx);
   await passkeyGate(ctx);
   await deploOwnedGate(ctx);
   await silentAuthorizeGate(ctx);
+  await deadApprovalGate(ctx);
 });
 
 function oauthProviderOptions() {
