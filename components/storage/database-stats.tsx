@@ -96,7 +96,9 @@ export function BackupsStat({
   const t = useTranslations("databases.stats");
   const tn = useTranslations("shell.nav.label");
   const f = useFormats();
-  const { schedules, lastRunAt, lastStatus } = summary;
+  const { lastRunAt, lastStatus } = summary;
+  // One that is off backs nothing up: showing its hour would say the opposite.
+  const schedules = summary.schedules.filter((s) => s.enabled);
   const one = schedules.length === 1 ? schedules[0] : null;
 
   return (
