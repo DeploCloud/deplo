@@ -50,6 +50,7 @@
     "notTheirs": "In quel momento questo indirizzo era assegnato a un altro team o a un'altra App",
     "nowOf": "Ora è di {team}",
     "ownerToday": "Il log non dice di chi era in quel momento: questo è il proprietario di oggi",
+    "onlyAddress": "Il log non dice di chi è: questo team aveva solo l'indirizzo in quel momento",
     "notRecognised": "L'App non è stata riconosciuta",
     "stopped": "Hanno smesso di rispondere a metà: {servers}. Qui ci sono solo alcune delle loro righe.",
     "lost": "Su {servers} alcune righe non sono state conservate da quando l'agent del server è partito. Qui può mancare qualcosa.",

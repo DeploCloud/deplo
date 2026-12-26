@@ -30,7 +30,7 @@ export interface Owner {
   nowTeamId: string | null;
   appId: string | null;
   name: string | null;
-  /** Nothing in the row proves the team: it is only who owns the App or the database today. */
+  /** Nothing proves the team: it is only who owns the App or the database today, or who had the address then ("own"). */
   ownerToday: boolean;
   /** Whose the address was at the row's time; null when the log does not say which address it was. */
   address: "own" | "shared" | "other" | null;
@@ -171,8 +171,14 @@ export async function tagConnections(
           hold.appId === r.appId ||
           hold.appId === today?.appId);
       const then =
-        teamOfNetwork(r) || r.teamId || (holdFits ? hold.teamId : null);
-      const teamId = then || today?.teamId || null;
+        teamOfNetwork(r) ||
+        r.teamId ||
+        // A stack's own network leaves from the server's usual address, whoever has it: alone it proves nothing.
+        (holdFits && (hold.appId || hold.teamId === today?.teamId)
+          ? hold.teamId
+          : null);
+      const teamId =
+        then || today?.teamId || (holdFits ? hold.teamId : null) || null;
       const own = Boolean(holdFits && hold.teamId === teamId);
       return {
         ms: r.unixMs,
@@ -185,7 +191,7 @@ export async function tagConnections(
             today?.name ??
             (own && r.appId && hold?.appId === r.appId ? hold.appName : null) ??
             (r.slug || null),
-          ownerToday: !then && Boolean(today),
+          ownerToday: !then && teamId !== null,
           address: !known ? null : !hold ? "shared" : own ? "own" : "other",
         },
         row: {

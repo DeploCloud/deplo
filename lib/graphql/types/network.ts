@@ -249,7 +249,7 @@ const NetworkLogMatchRef = builder
       }),
       ownerToday: t.exposeBoolean("ownerToday", {
         description:
-          "The log does not prove the team: it is only the owner today.",
+          "Nothing proves the team: it is only the owner today, or who had the address then when `address` is `own`.",
       }),
       address: t.field({
         type: NetworkLogAddressEnum,

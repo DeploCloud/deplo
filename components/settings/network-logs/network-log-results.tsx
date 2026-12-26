@@ -139,7 +139,8 @@ function Match({
     match.address === "other" && t("notTheirs"),
     match.nowTeamId &&
       t("nowOf", { team: match.nowTeamName ?? match.nowTeamId }),
-    match.ownerToday && t("ownerToday"),
+    match.ownerToday &&
+      t(match.address === "own" ? "onlyAddress" : "ownerToday"),
     unknown && t("notRecognised"),
   ].filter((fact) => typeof fact === "string");
   return (

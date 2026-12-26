@@ -208,13 +208,41 @@ test("on a stack's own network the container's team is the proof, else the owner
   );
 });
 
-test("a row with nothing but an IP of one team alone goes to who had it then", async () => {
+test("an IP of one team alone never accuses it of another team's App", async () => {
   await pooled(SERVER_1, "dedicated");
   await assigned();
-  await moveApp("prj_web", TEAM_B);
-  const [m] = await connections({ network: "deplo-web_default" });
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  const [alpha, m] = await connections({
+    appId: "prj_b",
+    slug: "b",
+    network: "deplo-b_backend",
+  });
+  assert.deepEqual([alpha!.teamId, alpha!.rows.length], [TEAM_A, 0]);
+  assert.deepEqual(who(m), {
+    team: TEAM_B,
+    now: null,
+    app: "prj_b",
+    name: "prj_b",
+    today: true,
+    address: "other",
+    rows: 1,
+  });
+});
+
+test("an IP proves the team of its own App, and of the App it was given for", async () => {
+  await pooled(SERVER_1, "dedicated");
+  await assigned({ appId: "prj_web", appName: "Web" });
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  const net = { network: "deplo-web_default" };
+  const [own] = await connections(net);
   assert.deepEqual(
-    [m!.teamId, m!.nowTeamId, m!.ownerToday, m!.address],
+    [own!.teamId, own!.ownerToday, own!.address],
+    [TEAM_A, false, "own"],
+  );
+  await moveApp("prj_web", TEAM_B);
+  const [moved] = await connections(net);
+  assert.deepEqual(
+    [moved!.teamId, moved!.nowTeamId, moved!.ownerToday, moved!.address],
     [TEAM_A, TEAM_B, false, "own"],
   );
 });
@@ -331,7 +359,7 @@ test("a row with no App on an IP of one team alone is never called shared", asyn
     now: null,
     app: null,
     name: null,
-    today: false,
+    today: true,
     address: "own",
     rows: 1,
   });
