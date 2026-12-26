@@ -25,6 +25,7 @@ import { eq } from "drizzle-orm";
 import { upsertEnv, deleteEnv } from "./env";
 import { updateAppResources } from "./apps/resources";
 import { updateAppSource } from "./apps/source";
+import { setAppVolumes } from "./apps/volumes";
 import {
   dismissPendingChanges,
   markPendingChangesForSharedVar,
@@ -199,4 +200,14 @@ test("a change made during the build survives the deploy", async () => {
   });
   await clearPendingChangesCoveredBy("prj_1", "dpl_1");
   assert.equal(await stampOf("prj_1"), "2026-10-02T10:05:00.000Z");
+});
+
+test("saving Volumes marks the app: a running container has the old ones", async () => {
+  await seedApp(db, { id: "prj_1", serverId: "srv_1" });
+  await asUser1(() =>
+    setAppVolumes("prj_1", [
+      { id: "", name: "data", mountPath: "/data", readOnly: false },
+    ]),
+  );
+  assert.ok(await pendingAt("prj_1"));
 });

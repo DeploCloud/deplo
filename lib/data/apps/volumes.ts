@@ -244,7 +244,7 @@ export async function setAppVolumes(
     if (rows.length > 0) await tx.insert(appVolumesTable).values(rows);
     await tx
       .update(appsTable)
-      .set({ updatedAt: nowIso() })
+      .set({ pendingChangesAt: nowIso(), updatedAt: nowIso() })
       .where(eq(appsTable.id, id));
   });
   await recordActivity("app", activityText("apps.volumes"), actor, id);
