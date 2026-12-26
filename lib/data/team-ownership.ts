@@ -15,6 +15,7 @@ import { requirePersonalSession } from "../auth/request-context";
 import { requireCapability } from "../membership";
 import { capabilitiesForRole } from "../membership-shared";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { userError } from "../i18n/user-error";
 import { ensureTeamRoles } from "./roles/builtin-roles";
 import {
@@ -82,7 +83,9 @@ export async function transferTeamOwnership(input: {
 
   await recordActivity(
     "member",
-    `Transferred ownership of this team to @${targetUsername}`,
+    activityText("teams.ownershipTransferred", {
+      username: targetUsername,
+    }),
     actor.username,
     null,
     teamId,

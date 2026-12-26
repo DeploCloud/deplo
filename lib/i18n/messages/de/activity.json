@@ -233,6 +233,7 @@
   },
   "teams": {
     "created": "Team erstellt",
+    "ownershipTransferred": "Eigentum des Teams an @{username} übertragen",
     "suspended": "{failed, plural, =0 {Team gesperrt, Apps und Datenbanken gestoppt} one {Team gesperrt; # App oder Datenbank wurde nicht gestoppt} other {Team gesperrt; # Apps oder Datenbanken wurden nicht gestoppt}}",
     "reactivated": "{failed, plural, =0 {Team reaktiviert, Laufendes wieder gestartet} one {Team reaktiviert; # App oder Datenbank wurde nicht gestartet} other {Team reaktiviert; # Apps oder Datenbanken wurden nicht gestartet}}",
     "closing": "Team geschlossen; es wird am {date} gelöscht",

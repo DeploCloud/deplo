@@ -233,6 +233,7 @@
   },
   "teams": {
     "created": "Equipo creado",
+    "ownershipTransferred": "Propiedad del equipo transferida a @{username}",
     "suspended": "{failed, plural, =0 {Equipo suspendido, Apps y bases de datos detenidas} one {Equipo suspendido; # App o base de datos no se detuvo} other {Equipo suspendido; # Apps o bases de datos no se detuvieron}}",
     "reactivated": "{failed, plural, =0 {Equipo reactivado, se inició lo que estaba en marcha} one {Equipo reactivado; # App o base de datos no se inició} other {Equipo reactivado; # Apps o bases de datos no se iniciaron}}",
     "closing": "Equipo cerrado; se eliminará el {date}",

@@ -32,6 +32,7 @@ import {
 import { getCurrentUser } from "../auth/current-user";
 import { requireInstanceAdmin } from "../membership";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
 import { instanceOwnerUserId } from "./instance-owner";
 import {
@@ -604,7 +605,9 @@ export async function deleteUser(
     if (next)
       await recordActivity(
         "member",
-        `Transferred ownership of this team to @${next}`,
+        activityText("teams.ownershipTransferred", {
+          username: next,
+        }),
         actor.username,
         null,
         teamId,
