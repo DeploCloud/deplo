@@ -12,7 +12,7 @@ const OWN_HEIGHT: Record<string, string> = {
   "components/command-palette/command-palette/palette-dialog.tsx":
     "its list animates its own height",
   "components/env/shared-var-wizard/dialog.tsx": "the wizard body animates",
-  "components/extensions/app-slots.tsx": "fixed height",
+  "components/extensions/slot-dialog.tsx": "fixed height",
 };
 
 function walk(dir: string, out: string[] = []) {

@@ -43,7 +43,7 @@ import {
 } from "@/lib/overview-links";
 import { AddNewMenu } from "@/components/shared/add-new-menu";
 import { PageHeader } from "@/components/shared/page-header";
-import { WelcomeCelebration } from "@/components/shared/welcome-celebration";
+import { WelcomeGate } from "@/components/shared/welcome-gate";
 import { NetworkSweepNotice } from "@/components/shared/network-sweep-notice";
 import { networkSweepFailures } from "@/lib/deploy/network-migration";
 import { welcomePending } from "@/lib/data/instance-owner";
@@ -275,7 +275,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
             recent: activity.length,
           }}
         />
-        <WelcomeCelebration
+        <WelcomeGate
           show={welcome === "1" || firstRun}
           takeoverOf={takenOverFrom?.slice(0, 40) || null}
         />

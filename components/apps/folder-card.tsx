@@ -29,7 +29,7 @@ import { DROPDOWN_KIT, type MenuKit } from "@/components/apps/menu-kit";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip, MenuSubTooltip } from "@/components/ui/tooltip";
 import { ColorPickerDialog } from "@/components/apps/folder-color-picker";
-import { ShareFolderDialog } from "@/components/apps/share-folder-dialog";
+import { onDemand } from "@/components/shared/on-demand";
 import { useBulkAppActions } from "@/components/apps/bulk-app-actions";
 import { DeleteGroupDialog } from "@/components/apps/delete-group-dialog";
 import { cn, readableTextColor, tintedCardStyle } from "@/lib/utils";
@@ -55,6 +55,12 @@ export interface FolderCardData {
 }
 
 export { folderHref };
+
+const ShareFolderDialog = onDemand(() =>
+  import("@/components/apps/share-folder-dialog").then(
+    (m) => m.ShareFolderDialog,
+  ),
+);
 
 export function FolderCard({
   folder,

@@ -15,6 +15,7 @@ import { useRouter } from "@/lib/nav";
 import type { ExtensionPageLink } from "@/lib/data/extension-pages";
 import { callFunction, fetchToken, type Token } from "./call-client";
 import { ExtensionDropdown } from "./extension-dropdown";
+import { pageHref } from "./page-href";
 import {
   asCall,
   asDropdown,
@@ -23,10 +24,6 @@ import {
   pageError,
   readTheme,
 } from "./shell-protocol";
-
-/** A page's address in the panel, with the app a slot opened it for. */
-export const pageHref = (page: ExtensionPageLink, appId?: string) =>
-  appId ? `${page.href}?app=${encodeURIComponent(appId)}` : page.href;
 
 // Renewed two minutes before its ten run out, so a call never leaves with a stale one.
 const RENEW_BEFORE_MS = 2 * 60_000;

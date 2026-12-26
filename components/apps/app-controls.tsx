@@ -27,8 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { DeleteAppDialog } from "@/components/apps/delete-app-dialog";
-import { TransferTeamDialog } from "@/components/apps/settings/transfer-team-dialog";
-import { SecurityUpdatesDialog } from "@/components/security-updates/security-updates-dialog";
+import { onDemand } from "@/components/shared/on-demand";
 import { useAppLifecycle } from "@/components/apps/app-lifecycle";
 import {
   AppRollbackMenuItem,
@@ -44,6 +43,17 @@ import {
 import type { AppStatus } from "@/lib/types/app";
 import type { Capability } from "@/lib/types/identity";
 import { Spinner } from "@/components/ui/spinner";
+
+const TransferTeamDialog = onDemand(() =>
+  import("@/components/apps/settings/transfer-team-dialog").then(
+    (m) => m.TransferTeamDialog,
+  ),
+);
+const SecurityUpdatesDialog = onDemand(() =>
+  import("@/components/security-updates/security-updates-dialog").then(
+    (m) => m.SecurityUpdatesDialog,
+  ),
+);
 
 export function AppControls({
   appId,

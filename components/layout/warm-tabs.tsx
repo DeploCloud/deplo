@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { whenIdle } from "@/components/shared/on-demand";
+
 /** Loads the tabs' skeletons once the page is idle, so a tab opened from outside its App draws one at once. */
 export function WarmTabs() {
   React.useEffect(() => {
@@ -13,13 +15,7 @@ export function WarmTabs() {
       await apps.appTabs.loadAll();
       await databases.databaseTabs.loadAll();
     };
-    // Safari has no requestIdleCallback.
-    const timer = setTimeout(() => {
-      const run = () => void warm().catch(() => {});
-      if ("requestIdleCallback" in window) requestIdleCallback(run);
-      else run();
-    }, 2000);
-    return () => clearTimeout(timer);
+    return whenIdle(() => void warm().catch(() => {}), 2000);
   }, []);
   return null;
 }

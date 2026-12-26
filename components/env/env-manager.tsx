@@ -28,7 +28,7 @@ import {
   rowKey,
   type EnvRow,
 } from "@/components/env/env-manager-rows";
-import { EnvVarDialog } from "@/components/env/env-var-dialog";
+import { onDemand } from "@/components/shared/on-demand";
 import { EnvAddButton, type AddKind } from "@/components/env/env-add-button";
 import { EnvDraftRows } from "@/components/env/env-drafts";
 import {
@@ -60,6 +60,10 @@ import type {
   ProjectRef,
 } from "@/components/env/shared-var-wizard/types";
 import { NoEnvVarsArt, NoMatchingEnvVarsArt } from "@/components/art/data";
+
+const EnvVarDialog = onDemand(() =>
+  import("@/components/env/env-var-dialog").then((m) => m.EnvVarDialog),
+);
 
 export function EnvManager({
   appId,

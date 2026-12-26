@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AppWindow, ArrowUpRight, Play } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { ExtensionIcon } from "@/components/layout/extension-pages";
@@ -12,12 +12,6 @@ import { RowActions } from "@/components/shared/row-actions";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import Link from "@/components/ui/link";
 import { Spinner } from "@/components/ui/spinner";
 import type { ExtensionPageLink } from "@/lib/data/extension-pages";
@@ -29,7 +23,12 @@ import type {
 import { useRouter } from "@/lib/nav";
 import type { ActionResult } from "@/lib/result";
 import { callFunction, fetchToken, type Token } from "./call-client";
-import { ExtensionShell, pageHref } from "./extension-shell";
+import { onDemand } from "@/components/shared/on-demand";
+import { pageHref } from "./page-href";
+
+const SlotDialog = onDemand(() =>
+  import("./slot-dialog").then((m) => m.SlotDialog),
+);
 
 const TONES: Record<BadgeTone, BadgeProps["variant"]> = {
   neutral: "muted",
@@ -187,6 +186,7 @@ function SlotRow({
           slot={slot}
           frame={slot.frame}
           appId={app.id}
+          open={opened !== null}
           opened={opened}
           onOpen={(page) => setOpened((o) => o && { ...o, page })}
           onClose={() => {
@@ -201,50 +201,3 @@ function SlotRow({
 
 const iconOf = (a: SlotAction) =>
   "fn" in a ? Play : a.modal ? AppWindow : ArrowUpRight;
-
-function SlotDialog({
-  slot,
-  frame,
-  appId,
-  opened,
-  onOpen,
-  onClose,
-}: {
-  slot: AppSlot;
-  frame: NonNullable<AppSlot["frame"]>;
-  appId: string;
-  opened: { page: ExtensionPageLink; token: Token } | null;
-  onOpen: (page: ExtensionPageLink) => void;
-  onClose: () => void;
-}) {
-  const lang = useLocale();
-  return (
-    <Dialog open={opened !== null} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent
-        selfManaged
-        aria-describedby={undefined}
-        className="h-[80dvh] max-w-3xl grid-rows-[auto_minmax(0,1fr)]"
-      >
-        <DialogHeader>
-          <DialogTitle>{opened?.page.title}</DialogTitle>
-        </DialogHeader>
-        {opened && (
-          <div className="flex min-h-0 flex-col">
-            <ExtensionShell
-              key={opened.page.path}
-              installationId={slot.installationId}
-              frameUrl={`${frame.base}#${opened.page.path}`}
-              title={opened.page.title}
-              lang={lang}
-              messages={frame.messages}
-              initialToken={opened.token}
-              pages={frame.pages}
-              appId={appId}
-              onNavigate={onOpen}
-            />
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
