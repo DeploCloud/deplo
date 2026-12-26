@@ -50,12 +50,14 @@ ARG DEPLO_COMMIT=""
 ARG DEPLO_DEV_BUILD=
 # The release workflow sets it: CI already type-checked the commit it builds.
 ARG DEPLO_TYPES_CHECKED=
+# Next traces every folder named `extensions` into the standalone server: none of that source runs there.
 RUN node scripts/third-party-notices.mjs && \
     if [ -n "$DEPLO_DEV_BUILD" ]; then \
       export NODE_OPTIONS=--max-old-space-size=2048 TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2; \
     fi && \
     node node_modules/next/dist/bin/next build && \
-    find .next/standalone/.next -name '*.nft.json' -delete
+    find .next/standalone/.next -name '*.nft.json' -delete && \
+    cd .next/standalone && rm -rf app components extensions lib/extensions
 
 # The break-glass CLI as one bundled file. The runtime image below has no source
 # tree, no bun and no tsx, so `bun run recover` cannot exist there - which left
