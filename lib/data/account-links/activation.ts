@@ -42,7 +42,7 @@ function cleanEmail(raw: string): string {
   return email;
 }
 
-const NAME_MAX = 80;
+const NAME_MAX = 100;
 
 // It goes into an email of the instance's, and a stranger may have typed it.
 function cleanName(raw: string): string {

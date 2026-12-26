@@ -472,7 +472,7 @@ test("activating signs whoever else is in out of that browser", async () => {
 
 test("a pending person's name is short, on one line and carries no web address", async () => {
   for (const name of [
-    "a".repeat(81),
+    "a".repeat(101),
     "Ada\nYou won",
     "you won, claim at https://evil.example",
   ])
@@ -481,7 +481,7 @@ test("a pending person's name is short, on one line and carries no web address",
       says("accountLinks.nameInvalid"),
     );
   await staff(() =>
-    createPendingUser({ email: "x@x.io", name: "a".repeat(80), locale: null }),
+    createPendingUser({ email: "x@x.io", name: "a".repeat(100), locale: null }),
   );
 });
 
