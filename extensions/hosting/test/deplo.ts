@@ -776,8 +776,15 @@ export class Deplo {
     if (!size) return null;
     const room = { ...size };
     for (const t of this.teams.values()) {
-      if (t.id === exceptTeamId || !this.serversOf(t.id).includes(serverId))
-        continue;
+      const holds = this.assignments.some(
+        (a) =>
+          a.teamId === t.id &&
+          a.serverId === serverId &&
+          !a.appId &&
+          !a.releasedAt,
+      );
+      const runs = this.serversOf(t.id).includes(serverId);
+      if (t.id === exceptTeamId || !(runs || holds)) continue;
       room.cpuMillis -= t.quota?.cpuMillis ?? 0;
       room.memoryMb -= t.quota?.memoryMb ?? 0;
       room.diskGb -= t.quota?.diskGb ?? 0;

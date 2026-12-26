@@ -2,7 +2,15 @@ import { call } from "../shared/host";
 import { queueCallback } from "../shared/outbox";
 import { type Refusal, refuse } from "../shared/types";
 import { holderOf, settleIps } from "./ips";
-import { addressesOn, fits, inProgress, needOf, noRoom, sellsOn } from "./room";
+import {
+  addressesOn,
+  emptyManaged,
+  fits,
+  inProgress,
+  needOf,
+  noRoom,
+  sellsOn,
+} from "./room";
 import {
   act,
   ADDRESS_MISSING,
@@ -56,8 +64,9 @@ export async function prepareMove(
   if (!server)
     return refuse("server_not_found", "provider", "There is no such server.")
       .error;
-  const [busy, others] = await Promise.all([
+  const [busy, empty, others] = await Promise.all([
     inProgress(),
+    emptyManaged(),
     othersIn(s.team_id!, s),
   ]);
   // The team's whole plan counts on every server it is on.
@@ -69,7 +78,7 @@ export async function prepareMove(
       need.memory += memory;
       need.disk += disk;
     }
-  if (!sellsOn(server) || !fits(server, need, busy))
+  if (!sellsOn(server) || !fits(server, need, busy, empty))
     return noRoom("The new server has no room for the service.").error;
   if (!(await addressesOn(serverId, s.ip_kind, s.ip_count, busy)))
     return noRoom(

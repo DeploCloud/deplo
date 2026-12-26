@@ -76,6 +76,20 @@ export const actOrGone = <A extends Action>(
 export const readTeam = async (teamId: string): Promise<InstanceTeam | null> =>
   (await actOrGone("instance.teams.read", { teamId }))?.[0] ?? null;
 
+const PAGE = 200;
+/** What Deplo lets a list skip. */
+const LAST_PAGE = 10_000;
+
+export async function allTeams(): Promise<InstanceTeam[]> {
+  const teams: InstanceTeam[] = [];
+  for (let offset = 0; offset <= LAST_PAGE; offset += PAGE) {
+    const page = await act("instance.teams.read", { limit: PAGE, offset });
+    teams.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return teams;
+}
+
 /** The team the service is in now: staff can hand an App over to another one. Null when it is gone. */
 export async function teamNow(
   s: ServiceRow,

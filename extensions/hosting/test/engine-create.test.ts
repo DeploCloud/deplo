@@ -3,6 +3,7 @@ import { after, mock, test } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
 import {
   advance,
+  changePlan,
   findRoom,
   retry,
   runAdvance,
@@ -14,6 +15,7 @@ import { one, update } from "../src/shared/store";
 import type { ServiceRow } from "../src/shared/types";
 import {
   aNewCustomer,
+  anActive,
   anOrder,
   everyDeath,
   everyFault,
@@ -521,6 +523,49 @@ test("two orders for the last room: one is refused", async () => {
     await lab.settle();
     for (let n = 1; n <= last; n++)
       assert.equal((await lab.service(`svc_${n}`)).state, "active", what);
+  }
+});
+
+test("a Managed takes its room before its customer makes the first App, and once after", async () => {
+  for (const [what, sold] of [
+    ["shared", { ip_kind: "shared" }],
+    ["dedicated", {}],
+  ] as const) {
+    const lab = await anActive({ ...MANAGED, ...sold, memory_mb: 10_000 });
+    const { team_id, server_id } = await lab.service();
+    lab.deplo.servers = lab.deplo.servers.filter(
+      (s) => s.serverId === server_id,
+    );
+    const room = async (memory_mb: number) => {
+      const r = await lab.run(() =>
+        findRoom("int_1", null, aProduct({ memory_mb }), N8N),
+      );
+      return r.ok;
+    };
+    const plan = async (memory_mb: number) => {
+      const s = await lab.service();
+      const other = { ...MANAGED, ...sold, id: `p${memory_mb}`, memory_mb };
+      const r = await lab.run(() =>
+        changePlan(s, aProduct(other), null, time()),
+      );
+      return r.ok;
+    };
+    assert.deepEqual([await room(7_000), await room(6_000)], [false, true]);
+    assert.deepEqual([await plan(17_000), await plan(16_000)], [false, true]);
+    assert.ok(await plan(10_000));
+    await lab.run(() =>
+      call("apps.provision_template", {
+        teamId: team_id!,
+        templateSlug: "n8n",
+        serverId: server_id!,
+        inputs: {},
+      }),
+    );
+    assert.deepEqual(
+      [await room(7_000), await room(6_000)],
+      [false, true],
+      what,
+    );
   }
 });
 

@@ -7,6 +7,7 @@ import type { ServiceRow } from "../shared/types";
 import { holderOf, settleIps } from "./ips";
 import {
   act,
+  allTeams,
   at,
   dataOf,
   fail,
@@ -27,10 +28,6 @@ import {
   teamName,
   writeQuota,
 } from "./run";
-
-const PAGE = 200;
-/** What Deplo lets a list skip. */
-const LAST_PAGE = 10_000;
 
 const EMAIL_IN_USE = problem(
   "email_in_use",
@@ -133,21 +130,17 @@ export async function lostTeam(run: Run): Promise<InstanceTeam | null> {
   const { service: s, customer: c } = run;
   const single = s.mode === "app";
   const name = (single && c.team_name) || teamName(c.name, s.mode);
-  for (let offset = 0; offset <= LAST_PAGE; offset += PAGE) {
-    const page = await act("instance.teams.read", { limit: PAGE, offset });
-    for (const t of page)
-      if (
-        t.ownerUserId === c.user_id &&
-        t.name === name &&
-        t.deleteWhenEmpty === single &&
-        !t.appCount &&
-        !t.databaseCount &&
-        !(await one("services", { team_id: t.id })) &&
-        !(await one("customers", { team_id: t.id }))
-      )
-        return t;
-    if (page.length < PAGE) break;
-  }
+  for (const t of await allTeams())
+    if (
+      t.ownerUserId === c.user_id &&
+      t.name === name &&
+      t.deleteWhenEmpty === single &&
+      !t.appCount &&
+      !t.databaseCount &&
+      !(await one("services", { team_id: t.id })) &&
+      !(await one("customers", { team_id: t.id }))
+    )
+      return t;
   return null;
 }
 

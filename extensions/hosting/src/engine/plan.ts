@@ -13,7 +13,14 @@ import {
 } from "../shared/types";
 import { diskUsedMb } from "../usage";
 import { holderOf, settleIps } from "./ips";
-import { addressesOn, fits, inProgress, needOf, noRoom } from "./room";
+import {
+  addressesOn,
+  emptyManaged,
+  fits,
+  inProgress,
+  needOf,
+  noRoom,
+} from "./room";
 import {
   act,
   at,
@@ -144,7 +151,7 @@ async function objection(s: ServiceRow, plan: Plan) {
     const server = (await call("servers.capacity", {})).find(
       (c) => c.serverId === s.server_id,
     );
-    if (!server || !fits(server, more, busy))
+    if (!server || !fits(server, more, busy, await emptyManaged()))
       return noRoom(
         "The service's server has no room for the new plan. Free some space there, or move the service to another server.",
       );

@@ -10,7 +10,7 @@ import {
   type Sold,
 } from "../shared/types";
 import { isFree } from "./ips";
-import { dataOf } from "./run";
+import { allTeams, dataOf } from "./run";
 
 export interface Room {
   serverId: string;
@@ -44,7 +44,41 @@ export const noRoom = (message: string) =>
 export const inProgress = (): Promise<ServiceRow[]> =>
   all("services", { job: { ne: null } });
 
-function reserved(serverId: string, busy: ServiceRow[]): Need {
+/** The Managed services with nothing in their team: Deplo counts a plan only where an App, a database or an IP is. */
+export async function emptyManaged(): Promise<ServiceRow[]> {
+  // shortcut: the first 1000, as every list here; read by pages the day a provider has more.
+  const managed = (
+    await all("services", {
+      mode: "managed",
+      ip_kind: "shared",
+      ready_at: { ne: null },
+      deleted_at: null,
+    })
+  ).filter((s) => s.job !== "create" && s.job !== "cleanup");
+  if (!managed.length) return [];
+  const empty = new Set(
+    (await allTeams())
+      .filter((t) => !t.appCount && !t.databaseCount)
+      .map((t) => t.id),
+  );
+  // An IP staff gave by hand counts for Deplo as well.
+  const given = await all("service_ips", {
+    kind: "dedicated",
+    given_by: { ne: null },
+  });
+  return managed.filter(
+    (s) =>
+      s.team_id &&
+      empty.has(s.team_id) &&
+      !given.some((g) => g.service_id === s.id),
+  );
+}
+
+function reserved(
+  serverId: string,
+  busy: ServiceRow[],
+  empty: ServiceRow[],
+): Need {
   const sum = { cpu: 0, memory: 0, disk: 0 };
   for (const s of busy) {
     const data = dataOf(s);
@@ -61,6 +95,13 @@ function reserved(serverId: string, busy: ServiceRow[]): Need {
     sum.memory += need?.memory ?? 0;
     sum.disk += need?.disk ?? 0;
   }
+  for (const s of empty)
+    if (s.server_id === serverId) {
+      const need = needOf(s);
+      sum.cpu += need.cpu;
+      sum.memory += need.memory;
+      sum.disk += need.disk;
+    }
   return sum;
 }
 
@@ -69,10 +110,11 @@ export function fits(
   { serverId, room }: ServerCapacity,
   need: Need,
   busy: ServiceRow[],
+  empty: ServiceRow[],
 ): boolean {
   if (need.cpu <= 0 && need.memory <= 0 && need.disk <= 0) return true;
   if (!room) return false;
-  const gone = reserved(serverId, busy);
+  const gone = reserved(serverId, busy, empty);
   const has = (left: number, taken: number, more: number) =>
     more <= 0 || left - taken >= more;
   return (
@@ -130,9 +172,10 @@ export async function findRoom(
   sold: Sold,
   template: TemplateRef | null,
 ): Promise<Result<Room>> {
-  const [servers, busy] = await Promise.all([
+  const [servers, busy, empty] = await Promise.all([
     call("servers.capacity", {}),
     inProgress(),
+    emptyManaged(),
   ]);
   const need = needOf(sold);
   const home = new Set<string>();
@@ -156,7 +199,8 @@ export async function findRoom(
   // The team's plan grows on every server it is on.
   if (
     [...home].some(
-      (id) => !servers.some((s) => s.serverId === id && fits(s, need, busy)),
+      (id) =>
+        !servers.some((s) => s.serverId === id && fits(s, need, busy, empty)),
     )
   )
     return noRoom(
@@ -165,7 +209,8 @@ export async function findRoom(
   const candidates = servers
     .filter(
       (s) =>
-        sellsOn(s) && (home.size ? home.has(s.serverId) : fits(s, need, busy)),
+        sellsOn(s) &&
+        (home.size ? home.has(s.serverId) : fits(s, need, busy, empty)),
     )
     .sort(roomiest)
     .slice(0, SERVERS_TRIED);
