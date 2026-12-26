@@ -133,6 +133,8 @@ enum ActivityType {
 
 input AddMemberInput {
   capabilities: [Capability!]
+
+  """With hand-picked capabilities. Left out, `member`."""
   rank: MemberRank
   roleId: ID
 
@@ -9525,6 +9527,8 @@ type UpdateInfo {
 
 input UpdateMemberInput {
   capabilities: [Capability!]
+
+  """With hand-picked capabilities. Left out, it stays as it is."""
   rank: MemberRank
   roleId: ID
   userId: ID!

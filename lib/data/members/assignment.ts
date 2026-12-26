@@ -44,6 +44,8 @@ async function resolveAssignment(
   teamId: string,
   input: { roleId?: string; role?: Role; capabilities?: Capability[] },
   actor: Membership,
+  // The rank of a hand-picked set that names none.
+  unnamedRank: Role,
 ): Promise<ResolvedAssignment> {
   if (input.roleId) {
     const a = await roleAssignment(db, teamId, input.roleId);
@@ -62,10 +64,12 @@ async function resolveAssignment(
       capabilities: a.capabilities,
     };
   }
-  if (!input.role) throw userError("members.roleRequired");
-  const raw = cleanCapabilities(input.capabilities, input.role);
+  const rank =
+    input.role ?? (input.capabilities?.length ? unnamedRank : undefined);
+  if (!rank) throw userError("members.roleRequired");
+  const raw = cleanCapabilities(input.capabilities, rank);
   const caps = withView(boundedBy(raw, actor.capabilities));
-  const matched = await matchTeamRole(db, teamId, input.role, caps);
+  const matched = await matchTeamRole(db, teamId, rank, caps);
   // The member takes the matched role's function permissions too: bounded like an assigned role.
   if (
     matched &&
@@ -79,7 +83,7 @@ async function resolveAssignment(
   )
     throw userError("members.roleBeyondYours", { role: matched.name });
   return {
-    rank: input.role,
+    rank,
     roleId: matched?.id ?? null,
     roleName: matched?.name ?? null,
     capabilities: caps,
@@ -96,7 +100,13 @@ export async function addExistingMember(input: {
   const teamId = membership.teamId;
   const db = getDb();
   await ensureTeamRoles(db, teamId);
-  const assignment = await resolveAssignment(db, teamId, input, membership);
+  const assignment = await resolveAssignment(
+    db,
+    teamId,
+    input,
+    membership,
+    "member",
+  );
   if (assignment.rank === "owner" && membership.role !== "owner")
     throw userError("members.ownerAddsOwner");
   const caps = assignment.capabilities;
@@ -212,7 +222,24 @@ export async function updateMember(input: {
     throw userError("members.changeYourself");
   const db = getDb();
   const builtin = await ensureTeamRoles(db, teamId);
-  const assignment = await resolveAssignment(db, teamId, input, membership);
+  const [target] = await db
+    .select({ role: membershipsTable.role })
+    .from(membershipsTable)
+    .where(
+      and(
+        eq(membershipsTable.userId, input.userId),
+        eq(membershipsTable.teamId, teamId),
+      ),
+    )
+    .limit(1);
+  if (!target) throw userError("members.notFound");
+  const assignment = await resolveAssignment(
+    db,
+    teamId,
+    input,
+    membership,
+    target.role as Role,
+  );
   await db.transaction(async (tx) => {
     const founderId = await teamFounderUserId(tx, teamId);
     const rows = await tx

@@ -339,7 +339,11 @@ const AddMemberInputType = builder.inputType("AddMemberInput", {
         "Another team than the active one. Only an instance admin may name one, with a roleId.",
     }),
     roleId: t.id({ required: false }),
-    rank: t.field({ type: MemberRankEnum, required: false }),
+    rank: t.field({
+      type: MemberRankEnum,
+      required: false,
+      description: "With hand-picked capabilities. Left out, `member`.",
+    }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
   }),
 });
@@ -348,7 +352,12 @@ const UpdateMemberInputType = builder.inputType("UpdateMemberInput", {
   fields: (t) => ({
     userId: t.id({ required: true }),
     roleId: t.id({ required: false }),
-    rank: t.field({ type: MemberRankEnum, required: false }),
+    rank: t.field({
+      type: MemberRankEnum,
+      required: false,
+      description:
+        "With hand-picked capabilities. Left out, it stays as it is.",
+    }),
     capabilities: t.field({ type: [CapabilityEnum], required: false }),
   }),
 });
