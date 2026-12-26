@@ -5,9 +5,12 @@ import {
   type ComposeDocShape,
 } from "./document";
 
+// compose reads `c:../../etc:/x` as a Windows path and joins it to the stack's folder: `/etc` on the server.
+const WINDOWS_SOURCE = /^(?:\p{L}:|\\\\)/u;
+
 export function volumeSource(v: unknown): string | null {
   if (typeof v === "string") {
-    const idx = v.indexOf(":");
+    const idx = v.indexOf(":", /^\p{L}:/u.test(v) ? 2 : 0);
     if (idx > 0) return v.slice(0, idx);
     // No ":" is a named volume unless compose fills the entry in: `- ${MOUNT}` is `/:/host` at run time.
     return interpolates(v) ? v : null;
@@ -46,7 +49,7 @@ export function isEscapingSource(src: string | null | undefined): boolean {
 
 export function isHostBindSource(src: string | null | undefined): boolean {
   if (!src) return false;
-  if (interpolates(src)) return true;
+  if (interpolates(src) || WINDOWS_SOURCE.test(src)) return true;
   // Compose expands a leading `~` to the home folder of whoever runs it on the server.
   return (
     (src.startsWith("/") || src.startsWith("~") || isEscapingSource(src)) &&

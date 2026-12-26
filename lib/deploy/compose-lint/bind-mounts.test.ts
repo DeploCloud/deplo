@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { needsHostAccess } from "./diagnostics";
+import { lintCompose } from "./lint";
 import {
   composeHasHostBindMount,
   isEscapingSource,
@@ -139,4 +141,22 @@ test("composeHasHostBindMount: detects a bind in any of several services", () =>
     volumes:
       - /var/lib/host-pg:/var/lib/postgresql/data`;
   assert.equal(composeHasHostBindMount(yaml), true);
+});
+
+test("composeHasHostBindMount: a one-letter source is a Windows path to compose, so a way out", () => {
+  for (const vol of [
+    "c:../../../../../etc:/host",
+    "é:../../../../../etc:/host",
+    "c:evil:/host",
+    "\\\\evil:/host",
+  ]) {
+    const compose = `services:\n  app:\n    image: nginx\n    volumes:\n      - '${vol}'`;
+    assert.equal(composeHasHostBindMount(compose), true, vol);
+    assert.ok(
+      needsHostAccess(lintCompose(compose)),
+      `the lint is silent: ${vol}`,
+    );
+  }
+  const home = `services:\n  app:\n    image: nginx\n    volumes:\n      - ~/x:/x`;
+  assert.ok(needsHostAccess(lintCompose(home)));
 });

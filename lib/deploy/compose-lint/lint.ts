@@ -32,6 +32,7 @@ import {
   foreignVolumeKeys,
   isEscapingSource,
   isFilesConventionSource,
+  isHostBindSource,
   volumeSource,
 } from "./volumes";
 
@@ -380,7 +381,7 @@ export function lintCompose(
             message: `\`${name}\` mounts \`${src}\`, which uses \`..\` to climb out of your project's files directory. This is treated as a host bind mount and needs the host-volume permission. Use a \`./\`-relative path to stay inside the project.`,
             line: volLine,
           });
-        } else if (src.startsWith("/")) {
+        } else if (isHostBindSource(src)) {
           diags.push({
             severity: "warning",
             rule: "bind-mount-absolute",
