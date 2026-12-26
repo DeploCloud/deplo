@@ -180,3 +180,13 @@ test("a suspension that arrives while a failed move starts the old copy again le
   await assert.rejects(move(), /rolled back/);
   assert.equal(log.at(-1), `stopped ${SERVER_1}`, log.join());
 });
+
+test("a stopped database moves without being turned on", async () => {
+  await pg.exec(`update databases set status = 'stopped'`);
+  await move();
+  assert.deepEqual(started, []);
+  await pg.exec(`update databases set server_id = '${SERVER_1}'`);
+  old.copyFails = true;
+  await assert.rejects(move(), /rolled back/);
+  assert.deepEqual(started, [], "when the copy fails too");
+});

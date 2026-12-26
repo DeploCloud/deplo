@@ -306,7 +306,9 @@ export async function rerouteDatabase(
   const rendered = await renderDatabaseStack(cur, password);
   const whole =
     waiting.length > 0 ||
-    (opts.start === true && (await releasedOn(cur)).length > 0);
+    (opts.start === true &&
+      // Files saved while it was stopped are on no server yet, and the stack file does not show it.
+      (cur.mounts.length > 0 || (await releasedOn(cur)).length > 0));
   const conn = await connectAgent(cur.serverId);
   try {
     const current = await conn.readStack(cur.host);

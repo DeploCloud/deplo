@@ -107,7 +107,8 @@ export async function setDatabaseMounts(
     });
     publishDatabaseChanged(id);
 
-    if (cur.status === "provisioning") return;
+    // Start writes them: applying now would turn a stopped database on.
+    if (cur.status === "provisioning" || cur.status === "stopped") return;
     const password = databasePassword(cur);
     const next = { ...cur, mounts: validated };
     const waiting = await releasesWaitingOn("database", id, next.serverId);

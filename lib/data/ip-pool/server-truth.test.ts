@@ -12,6 +12,7 @@ import { ALL_CAPABILITIES } from "../../types/identity";
 import { rerouteApp } from "../../deploy/build/reroute";
 import { seedServer, SERVER_1 } from "../app-graph-test-helpers";
 import { setDatabaseRunning } from "../databases/lifecycle";
+import { setDatabaseMounts } from "../databases/mounts";
 import { updateDatabase } from "../databases/server-move";
 import { rerouteDatabase } from "../databases/stack";
 import { transferDatabaseToTeam } from "../databases/team-transfer";
@@ -23,6 +24,7 @@ import {
   agentCapabilities,
   asOwner,
   blockedBy,
+  calls,
   db,
   deployed,
   deploying,
@@ -213,4 +215,47 @@ test("an App still up on an address given back is the only thing that holds it",
   await release(gone);
   assert.equal(await markOf(gone), null);
   await giveToB();
+});
+
+const FILE = {
+  filePath: "pg.conf",
+  content: "shared_buffers = 1GB",
+  mountPath: "/etc/pg.conf",
+};
+
+for (const save of [
+  {
+    what: "files",
+    run: () => setDatabaseMounts("db_main", [FILE]),
+  },
+  {
+    what: "port",
+    run: () =>
+      updateDatabase("db_main", { exposedPublicly: true, exposedPort: 25499 }),
+  },
+])
+  test(`saving a stopped database's ${save.what} leaves it stopped, and Start applies them`, async () => {
+    await mayExpose();
+    await rerouteDatabase("db_main");
+    await setMain({ status: "stopped" });
+    halted.set("db-main", true);
+    calls.length = 0;
+    await asOwner(save.run);
+    assert.deepEqual(calls, []);
+    await asOwner(() => setDatabaseRunning("db_main", true));
+    assert.deepEqual(calls, ["reroute db-main"]);
+    assert.match(deployed["db-main"]!, /pg\.conf|25499/);
+  });
+
+test("files changed on a stopped database reach the server at Start, though its stack is the same", async () => {
+  await asOwner(() => setDatabaseMounts("db_main", [FILE]));
+  await setMain({ status: "stopped" });
+  await asOwner(() =>
+    setDatabaseMounts("db_main", [
+      { ...FILE, content: "shared_buffers = 2GB" },
+    ]),
+  );
+  calls.length = 0;
+  await asOwner(() => setDatabaseRunning("db_main", true));
+  assert.deepEqual(calls, ["reroute db-main"]);
 });

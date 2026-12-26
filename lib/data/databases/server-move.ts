@@ -192,14 +192,19 @@ async function applyDatabasePlacement(
             and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)),
           );
       });
-    const agent = await connectAgent(targetServer.id);
-    try {
-      const res = await agent.reroute(rerouteRequest(cur, yaml));
-      if (!res.ok)
-        throw new Error(res.error || "agent failed to update the database");
-    } finally {
-      agent.close();
+    const stopped = cur.status === "stopped";
+    // Start renders a stopped one again; only a move needs its stack there now.
+    if (movingFrom || !stopped) {
+      const agent = await connectAgent(targetServer.id);
+      try {
+        const res = await agent.reroute(rerouteRequest(cur, yaml));
+        if (!res.ok)
+          throw new Error(res.error || "agent failed to update the database");
+      } finally {
+        agent.close();
+      }
     }
+    const staysDown = async () => stopped || (await isSuspended(teamId));
 
     if (movingFrom) {
       await stopStackOn(targetServer.id, cur.host);
@@ -216,7 +221,7 @@ async function applyDatabasePlacement(
       } catch (copyErr) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
         const restored =
-          (await isSuspended(teamId)) ||
+          (await staysDown()) ||
           (await startStackOn(movingFrom, cur.host).then(
             () => true,
             () => false,
@@ -236,14 +241,13 @@ async function applyDatabasePlacement(
         await writeRow();
       } catch (e) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
-        if (!(await isSuspended(teamId)))
+        if (!(await staysDown()))
           await startStackOn(movingFrom, cur.host).catch(() => {});
         throw e;
       }
       try {
-        // A suspended team's database moves stopped and stays stopped, like its Apps.
-        if (!(await isSuspended(teamId)))
-          await startStackOn(targetServer.id, cur.host);
+        // A stopped database, or a suspended team's, moves stopped and stays stopped, like an App.
+        if (!(await staysDown())) await startStackOn(targetServer.id, cur.host);
       } catch (e) {
         moveWarning =
           `Moved ${cur.name}'s data to ${targetServer.name}, but its stack did not ` +
