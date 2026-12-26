@@ -1,5 +1,6 @@
 import { cable } from "../shared/art";
-import { icon } from "../shared/iso";
+import { integrationBones } from "../shared/bones";
+import { icon } from "../shared/flat";
 import {
   badge,
   button,
@@ -15,7 +16,6 @@ import {
   pager,
   saveBar,
   select,
-  skeleton,
   table,
   tabs,
   tip,
@@ -116,7 +116,7 @@ export async function render(ctx: Ctx) {
   async function list(): Promise<void> {
     const mine = ++turn;
     actions.replaceChildren();
-    root.replaceChildren(skeleton(ctx));
+    root.replaceChildren(integrationBones(ctx));
     const got = await call("integrations.list", {});
     if (mine !== turn) return;
     if (!got)

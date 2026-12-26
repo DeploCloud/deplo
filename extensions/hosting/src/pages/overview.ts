@@ -1,18 +1,9 @@
-import { fleet, type Look, setupArt, swatch } from "../shared/art";
-import { icon } from "../shared/iso";
-import {
-  button,
-  type Ctx,
-  empty,
-  h,
-  part,
-  skeleton,
-  split,
-  tip,
-  type Tone,
-  wizard,
-} from "../shared/kit";
+import { type Look, swatch } from "../shared/art";
+import { overviewBones } from "../shared/bones";
+import { icon } from "../shared/flat";
+import { button, type Ctx, h, head, part, tip, type Tone } from "../shared/kit";
 import type { ProductRow, State } from "../shared/types";
+import { type Standing, world } from "../shared/world";
 import type { Overview, Problem, Step, StepName } from "../staff/overview";
 import { MAIL_SETTINGS } from "./email";
 
@@ -103,7 +94,7 @@ async function prepared({ call }: Ctx): Promise<boolean> {
 /** `at` is the step of the setup somebody is on; without one it is the first still to do. */
 export async function render(ctx: Ctx, at?: StepName) {
   const { ui, root, t, call } = ctx;
-  if (!root.childElementCount) root.append(skeleton(ctx, 4));
+  if (!root.childElementCount) root.append(overviewBones(ctx));
   const got = await call("overview.read", {});
   if (!got) {
     root.replaceChildren(button(t("ui.common.retry"), () => render(ctx, at)));
@@ -119,54 +110,50 @@ export async function render(ctx: Ctx, at?: StepName) {
       ui.open(`/extensions/hosting/services?state=${state}`);
     const left = steps.filter((s) => !s.done && !s.skipped);
     root.replaceChildren(
-      split(
-        [
-          h(
-            "section",
-            { className: "counts" },
-            ...STATS.map(([state, look]) => {
-              const open = button(t(`ui.common.state.${state}`), () =>
-                services(state),
-              );
-              open.className = "link";
-              open.disabled = !mayOpen("/services");
-              return h(
-                "div",
-                null,
-                h("b", null, counts[state].toLocaleString(ui.lang)),
-                h("div", { className: "row" }, swatch(look), open),
-              );
-            }),
+      h(
+        "section",
+        { className: "stage" },
+        world(standings(steps), {
+          go: (step) => setup(ctx, o, step),
+          counts: STATS.map(([state, look]) => [look, counts[state]]),
+        }),
+        h(
+          "div",
+          { className: "strip counts" },
+          ...STATS.map(([state, look]) => {
+            const open = button(t(`ui.common.state.${state}`), () =>
+              services(state),
+            );
+            open.className = "link";
+            open.disabled = !mayOpen("/services");
+            return h(
+              "div",
+              null,
+              h("b", null, counts[state].toLocaleString(ui.lang)),
+              h("div", { className: "row" }, swatch(look), open),
+            );
+          }),
+        ),
+      ),
+      problems.length
+        ? part(
+            t("ui.overview.problems"),
+            h(
+              "div",
+              { className: "lines" },
+              ...problems.map((p) => problem(p, mayOpen, services)),
+            ),
+          )
+        : h(
+            "p",
+            { className: "row good calm" },
+            icon("circle-check"),
+            t("ui.overview.fine"),
           ),
-          problems.length
-            ? part(
-                t("ui.overview.problems"),
-                h(
-                  "div",
-                  { className: "lines" },
-                  ...problems.map((p) => problem(p, mayOpen, services)),
-                ),
-              )
-            : h(
-                "p",
-                { className: "row good calm" },
-                icon("circle-check"),
-                t("ui.overview.fine"),
-              ),
-          left.length > 0 &&
+      ...(left.length
+        ? [
             part(
-              h(
-                "div",
-                { className: "row between" },
-                h("h3", null, t("ui.overview.selling")),
-                h(
-                  "span",
-                  { className: "ticks", "aria-hidden": "true" },
-                  ...steps.map((s) =>
-                    h("i", { className: s.done || s.skipped ? "done" : "" }),
-                  ),
-                ),
-              ),
+              t("ui.overview.selling"),
               h(
                 "div",
                 { className: "row between" },
@@ -183,9 +170,8 @@ export async function render(ctx: Ctx, at?: StepName) {
                 ),
               ),
             ),
-        ],
-        [fleet(STATS.map(([state, look]) => [look, counts[state]]))],
-      ),
+          ]
+        : []),
     );
   }
 
@@ -227,39 +213,116 @@ export async function render(ctx: Ctx, at?: StepName) {
 const words = (t: Ctx["t"], { step, missing }: Step) =>
   t(`ui.overview.step.${step}.${missing ?? "why"}`);
 
-/** Getting ready to sell, a step at a time. */
+const standings = (steps: Step[], at?: StepName) =>
+  Object.fromEntries(
+    steps.map((s) => [
+      s.step,
+      s.done ? "done" : s.step === at ? "now" : "todo",
+    ]),
+  ) as Record<StepName, Standing>;
+
+/** Getting ready to sell: the business in one picture, a piece a step. */
 function setup(ctx: Ctx, o: Overview, at?: StepName) {
   const { ui, root, t, call } = ctx;
   const { steps, can, sold } = o;
   const open = steps.filter((s) => !s.done && !s.skipped);
   const step = steps.find((s) => s.step === at) ?? open[0];
-  const go = (s?: Step) => {
-    setup(ctx, o, s?.step);
+  const go = (name?: StepName) => {
+    setup(ctx, o, name);
     root.querySelector("h2")?.focus();
   };
-  const leave =
-    sold &&
-    button(t("ui.common.back"), () => render(ctx), "ghost", "arrow-left");
-  if (!step) {
+
+  const draw = (title: string, text: string, ...on: (Node | false)[]) =>
     root.replaceChildren(
-      wizard({
-        art: setupArt("ready"),
-        title: t("ui.overview.ready"),
-        text: t("ui.overview.ready_text"),
-        back: leave,
-        on: [
-          button(
-            t("ui.overview.go", { page: t("ui.integrations.title") }),
-            () => ui.navigate("/integrations"),
-            "primary",
-          ),
-        ],
+      head(ctx, t("ui.overview.selling"), {
+        back: sold ? () => render(ctx) : undefined,
+        sub: t("ui.overview.progress", {
+          done: steps.filter((s) => s.done).length,
+          total: steps.length,
+        }),
       }),
+      h(
+        "section",
+        { className: "stage tall" },
+        world(standings(steps, step?.step), { at: step?.step ?? "brand", go }),
+        h(
+          "ol",
+          { className: "strip" },
+          ...steps.map((s, i) => {
+            const now = s === step;
+            const name = button(t(`ui.overview.step.${s.step}.title`), () =>
+              go(s.step),
+            );
+            name.className = "link";
+            const item = h(
+              "li",
+              {
+                className: [s.done && "done", now && "now"]
+                  .filter(Boolean)
+                  .join(" "),
+              },
+              h(
+                "span",
+                { className: "dot", "aria-hidden": "true" },
+                s.done ? icon("check", 12) : String(i + 1),
+              ),
+              h(
+                "div",
+                null,
+                name,
+                s.skipped &&
+                  !s.done &&
+                  h(
+                    "span",
+                    { className: "muted small" },
+                    t("ui.overview.state.skipped"),
+                  ),
+              ),
+            );
+            if (now) item.setAttribute("aria-current", "step");
+            return item;
+          }),
+        ),
+      ),
+      h(
+        "section",
+        { className: "todo" },
+        h(
+          "div",
+          { className: "says" },
+          h("h2", { tabIndex: -1 }, title),
+          h("p", { className: "muted" }, text),
+        ),
+        h("div", { className: "row acts" }, ...on),
+      ),
     );
-    return;
+
+  if (!step)
+    return draw(
+      t("ui.overview.ready"),
+      t("ui.overview.ready_text"),
+      button(
+        t("ui.overview.go", { page: t("ui.integrations.title") }),
+        () => ui.navigate("/integrations"),
+        "primary",
+      ),
+    );
+
+  const title = t(`ui.overview.step.${step.step}.title`);
+  if (step.done) {
+    const next = steps[steps.indexOf(step) + 1] ?? open[0];
+    return draw(
+      title,
+      words(t, step),
+      button(
+        t("ui.common.forward"),
+        () => go(next?.step),
+        "primary",
+        "arrow-right",
+      ),
+    );
   }
 
-  const n = steps.indexOf(step);
   const { missing } = step;
   const path = missing === "mail" ? MAIL_SETTINGS : WHERE[step.step];
   // The rest is done in the settings of the panel, which only its administrators open.
@@ -285,65 +348,25 @@ function setup(ctx: Ctx, o: Overview, at?: StepName) {
           () => ui.navigate(path),
           "primary",
         );
-  const later = (skipped: boolean) =>
+  draw(
+    title,
+    may
+      ? words(t, step)
+      : `${words(t, step)} ${t("ui.overview.only", {
+          permission: t(`permissions.ext.hosting.${NEEDS[path]}`),
+        })}`,
     can.includes("manage_settings") &&
-    button(
-      t(skipped ? "ui.overview.skip" : "ui.overview.unskip"),
-      async () => {
-        const { step: name } = step;
-        if (await call("overview.skip", { step: name, skipped }))
-          await render(ctx, skipped ? undefined : name);
-      },
-      "ghost",
-    );
-  const next = steps[n + 1] ?? open[0];
-  const state = (s: Step) =>
-    s.done ? "" : s.skipped ? t("ui.overview.state.skipped") : "";
-
-  root.replaceChildren(
-    wizard({
-      art: setupArt(step.step),
-      name: t("ui.overview.selling"),
-      steps: steps.map((s) => ({
-        label: t(`ui.overview.step.${s.step}.title`),
-        done: s.done,
-        said: state(s),
-        open: true,
-      })),
-      at: n,
-      go: (i) => go(steps[i]),
-      title: t(`ui.overview.step.${step.step}.title`),
-      text: words(t, step),
-      body: [
-        !may &&
-          h(
-            "p",
-            { className: "muted small" },
-            t("ui.overview.only", {
-              permission: t(`permissions.ext.hosting.${NEEDS[path]}`),
-            }),
-          ),
-      ],
-      back: leave,
-      on: step.done
-        ? [
-            button(
-              t("ui.common.forward"),
-              () => go(next),
-              "primary",
-              "arrow-right",
-            ),
-          ]
-        : [
-            may && act,
-            !ours &&
-              tip(
-                "only-admin",
-                t("ui.overview.only_admin"),
-                t("ui.common.info"),
-              ),
-            later(!step.skipped),
-          ],
-    }),
+      button(
+        t(step.skipped ? "ui.overview.unskip" : "ui.overview.skip"),
+        async () => {
+          const input = { step: step.step, skipped: !step.skipped };
+          if (await call("overview.skip", input))
+            await render(ctx, step.skipped ? step.step : undefined);
+        },
+        "ghost",
+      ),
+    !ours &&
+      tip("only-admin", t("ui.overview.only_admin"), t("ui.common.info")),
+    may && act,
   );
 }

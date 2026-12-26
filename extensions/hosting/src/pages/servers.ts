@@ -1,5 +1,6 @@
 import { rack } from "../shared/art";
-import { icon } from "../shared/iso";
+import { serverBones } from "../shared/bones";
+import { icon } from "../shared/flat";
 import {
   badge,
   button,
@@ -9,7 +10,6 @@ import {
   gauge,
   h,
   meter,
-  skeleton,
 } from "../shared/kit";
 import type { LimitName } from "../shared/types";
 import type { ServerRow } from "../staff/servers";
@@ -25,7 +25,7 @@ export function render(ctx: Ctx) {
   const { root, t, call } = ctx;
 
   async function list(): Promise<void> {
-    root.replaceChildren(skeleton(ctx));
+    root.replaceChildren(serverBones(ctx));
     const got = await call("servers.list", {});
     if (!got)
       return root.replaceChildren(button(t("ui.common.retry"), () => list()));

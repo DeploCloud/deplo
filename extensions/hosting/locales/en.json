@@ -144,6 +144,7 @@
   "ui.overview.intro": "How your services are doing, and what needs attention.",
   "ui.overview.go": "Open {page}",
   "ui.overview.selling": "Start selling",
+  "ui.overview.progress": "{done} of {total} ready",
   "ui.overview.ready": "Ready to sell",
   "ui.overview.ready_text": "Place a test order in the billing system: it shows up here.",
   "ui.overview.continue": "Continue the setup",

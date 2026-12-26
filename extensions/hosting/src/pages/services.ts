@@ -1,10 +1,6 @@
-import {
-  landing,
-  type Look,
-  type SketchName,
-  standingArt,
-} from "../shared/art";
-import { icon } from "../shared/iso";
+import { landing, type Look, standingArt } from "../shared/art";
+import { cardBones, tableBones } from "../shared/bones";
+import { icon } from "../shared/flat";
 import {
   badge,
   button,
@@ -21,13 +17,13 @@ import {
   part,
   route,
   select,
-  skeleton,
   split,
   table,
   tip,
   type Tone,
   when,
 } from "../shared/kit";
+import type { SketchName } from "../shared/sketches";
 import {
   LIMIT_NAMES,
   type LifecycleOp,
@@ -153,7 +149,7 @@ export function listing<R>(ctx: Ctx, l: Listing<R>) {
     typing = setTimeout(() => load(0), TYPING_MS);
   };
   return () => {
-    if (!box.childElementCount) box.append(skeleton(ctx));
+    if (!box.childElementCount) box.append(tableBones(ctx, l.columns));
     ctx.actions.replaceChildren();
     root.replaceChildren(filters, box);
     return load(page);
@@ -666,7 +662,7 @@ export function render(ctx: Ctx) {
   }
 
   if (!ui.query.service) return list();
-  root.append(skeleton(ctx));
+  root.append(cardBones(ctx));
   return open(ui.query.service);
 }
 

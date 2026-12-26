@@ -1,3 +1,4 @@
+import { settingBones, tableBones } from "../shared/bones";
 import {
   button,
   confirm,
@@ -10,7 +11,6 @@ import {
   pager,
   part,
   saveBar,
-  skeleton,
   table,
   tabs,
   toast,
@@ -45,7 +45,17 @@ const UNITS: Partial<Record<keyof Editable, string>> = {
 
 export async function render(ctx: Ctx) {
   const { root, t, call } = ctx;
-  const form = h("div", { className: "stack wide aligned" }, skeleton(ctx, 4));
+  const form = h(
+    "div",
+    { className: "stack wide aligned" },
+    settingBones(
+      ctx,
+      GROUPS.map(([group, names]) => [
+        t(`ui.settings.group.${group}`),
+        names.length,
+      ]),
+    ),
+  );
   const log = h("section", { className: "stack" });
   root.append(
     tabs([
@@ -201,15 +211,24 @@ export async function render(ctx: Ctx) {
     return [target, detail];
   }
 
+  const columns = ["who", "what", "when"].map((c) =>
+    t(`ui.settings.column.${c}`),
+  );
+  log.replaceChildren(tableBones(ctx, columns));
+
   async function staff(page: number) {
     const got = await call("settings.staff_actions", { page });
-    if (!got) return;
+    if (!got) {
+      if (log.querySelector(".skeleton"))
+        log.replaceChildren(button(t("ui.common.retry"), () => staff(page)));
+      return;
+    }
     const { rows } = got.value;
     log.replaceChildren(
       rows.length
         ? table(
             t("ui.settings.log"),
-            ["who", "what", "when"].map((c) => t(`ui.settings.column.${c}`)),
+            columns,
             rows.map((r) => [
               h(
                 "div",

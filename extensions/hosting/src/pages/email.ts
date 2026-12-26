@@ -1,4 +1,5 @@
-import { icon } from "../shared/iso";
+import { emailBones } from "../shared/bones";
+import { icon } from "../shared/flat";
 import {
   button,
   confirm,
@@ -9,7 +10,6 @@ import {
   part,
   saveBar,
   select,
-  skeleton,
   split,
   toast,
   when,
@@ -43,7 +43,7 @@ export const MAIL_SETTINGS =
 
 export async function render(ctx: Ctx) {
   const { ui, root, t, call } = ctx;
-  root.append(skeleton(ctx, 4));
+  root.append(emailBones(ctx));
   const got = await call("email.read", {});
   if (!got) {
     root.replaceChildren(

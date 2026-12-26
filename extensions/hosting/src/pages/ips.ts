@@ -9,11 +9,11 @@ import {
   initials,
   notice,
   select,
-  skeleton,
   table,
   tip,
   when,
 } from "../shared/kit";
+import { tableBones } from "../shared/bones";
 import type { IpKind } from "../shared/types";
 import type { Held, IpList } from "../staff/ips";
 
@@ -89,10 +89,15 @@ export function lossOf(
 export function render(ctx: Ctx) {
   const { root, actions, t, ui, call } = ctx;
   const help = h("div", { role: "status" });
+  const columns = [
+    ...["address", "use", "holder"].map((c) => t(`ui.ips.col.${c}`)),
+    "",
+  ];
+  const past = ["had", "from", "to", "server"].map((c) => t(`ui.ips.col.${c}`));
 
   async function list(serverId?: string): Promise<void> {
     help.replaceChildren();
-    root.replaceChildren(skeleton(ctx));
+    root.replaceChildren(tableBones(ctx, columns, false));
     const got = await call("ips.list", serverId ? { serverId } : {});
     if (!got)
       return root.replaceChildren(
@@ -117,12 +122,7 @@ export function render(ctx: Ctx) {
       value.addresses.length
         ? table(
             t("ui.ips.table", { server: server.name }),
-            [
-              t("ui.ips.col.address"),
-              t("ui.ips.col.use"),
-              t("ui.ips.col.holder"),
-              "",
-            ],
+            columns,
             value.addresses.map((a) => row(a, value.addresses, server)),
           )
         : empty("addresses", t("ui.ips.empty"), t("ui.ips.empty_text")),
@@ -350,7 +350,7 @@ export function render(ctx: Ctx) {
   }
 
   async function showHistory(address: string) {
-    const body = h("div", { className: "stack" }, skeleton(ctx));
+    const body = h("div", { className: "stack" }, tableBones(ctx, past, false));
     const title = h(
       "h2",
       { id: "ips-history" },
@@ -378,12 +378,7 @@ export function render(ctx: Ctx) {
       rows.length
         ? table(
             t("ui.ips.history_title", { address }),
-            [
-              t("ui.ips.col.had"),
-              t("ui.ips.col.from"),
-              t("ui.ips.col.to"),
-              t("ui.ips.col.server"),
-            ],
+            past,
             rows.map((r) => [
               whose(ctx, r.owner, r.teamName, r.appName),
               when(ctx, r.assignedAt),

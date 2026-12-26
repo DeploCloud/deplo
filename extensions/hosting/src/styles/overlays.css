@@ -69,14 +69,111 @@ dialog::backdrop {
   color: var(--success);
 }
 
-.skeleton {
-  display: grid;
-  gap: 12px;
-}
-
-.skeleton > div {
-  height: 48px;
-  border-radius: var(--round);
+/* what is still loading */
+.bone {
+  --wide: 100%;
+  --tall: 11px;
+  display: block;
+  width: var(--wide);
+  max-width: 100%;
+  height: var(--tall);
+  margin-block: 5px;
+  border-radius: 6px;
   background: var(--muted);
   animation: pulse 2s ease-in-out infinite;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+td > .bone.button {
+  margin-inline-start: auto;
+}
+
+.bone.title {
+  --tall: 16px;
+  margin-block: 6px;
+}
+
+.bone.w1 {
+  --wide: 64px;
+}
+
+.bone.w2 {
+  --wide: 120px;
+}
+
+.bone.w3 {
+  --wide: 190px;
+}
+
+.bone.w4 {
+  --wide: 320px;
+}
+
+.bone.badge {
+  --wide: 72px;
+  --tall: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+.bone:is(.button, .field, .round, .square) {
+  --tall: 36px;
+  flex: none;
+  margin: 0;
+  border-radius: var(--radius);
+}
+
+.bone.slab {
+  --tall: 74px;
+  margin: 0;
+  border-radius: var(--round);
+}
+
+.bone.button {
+  --wide: 104px;
+}
+
+.setting .bone.field {
+  --wide: 86px;
+  margin-inline-end: 57px;
+}
+
+.setting > .row {
+  flex: 1;
+}
+
+.bone.square {
+  --wide: 36px;
+}
+
+.bone.round {
+  --wide: 32px;
+  --tall: 32px;
+  border-radius: 999px;
+}
+
+.route .bone.round,
+.wizard .bone.round {
+  --wide: 26px;
+  --tall: 26px;
+}
+
+.bone.bar {
+  --tall: 6px;
+  margin: 0;
+}
+
+.bone.art {
+  height: auto;
+  margin: 0;
+  border-radius: var(--round);
+  aspect-ratio: 36 / 25;
+}
+
+:is(.product, .server) > .bone.art {
+  aspect-ratio: 1.3;
 }

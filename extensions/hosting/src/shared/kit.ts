@@ -1,8 +1,8 @@
 import type { UI } from "@deplocloud/sdk/ui";
 import type { Functions } from "../worker";
-import { type SketchName, sketchOf } from "./art";
+import { type SketchName, sketchOf } from "./sketches";
 import type { IconName } from "./icons";
-import { icon, s } from "./iso";
+import { icon, s } from "./flat";
 import type { Page } from "./types";
 
 type Value<F> = F extends (...args: never[]) => Promise<infer R>
@@ -634,18 +634,6 @@ export const empty = (
       text && h("p", { className: "muted" }, text),
     ),
     ...actions,
-  );
-
-/** The place of what is still loading. */
-export const skeleton = ({ t }: Ctx, rows = 3) =>
-  h(
-    "div",
-    {
-      className: "skeleton",
-      role: "status",
-      ariaLabel: t("ui.common.loading"),
-    },
-    ...Array.from({ length: rows }, () => h("div")),
   );
 
 /** Text to take away. The frame has no clipboard API, only the copy of what is selected. */

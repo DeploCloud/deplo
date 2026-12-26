@@ -12,10 +12,10 @@ import {
   initials,
   notice,
   part,
-  skeleton,
   split,
   when,
 } from "../shared/kit";
+import { cardBones } from "../shared/bones";
 import { owner } from "../shared/art";
 import type { CustomerCard, ExportPart } from "../staff/customers";
 import type { ServiceShown } from "../staff/services";
@@ -390,6 +390,6 @@ export function render(ctx: Ctx) {
   }
 
   if (!ui.query.customer) return list();
-  root.append(skeleton(ctx));
+  root.append(cardBones(ctx));
   return open(ui.query.customer);
 }

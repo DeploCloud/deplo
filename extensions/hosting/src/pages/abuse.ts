@@ -1,6 +1,7 @@
 import type { AbuseRow } from "@deplocloud/sdk/manifest";
 import { searching } from "../shared/art";
-import { icon } from "../shared/iso";
+import { answerBones } from "../shared/bones";
+import { icon } from "../shared/flat";
 import {
   badge,
   button,
@@ -12,7 +13,6 @@ import {
   notice,
   part,
   select,
-  skeleton,
   split,
   table,
 } from "../shared/kit";
@@ -355,7 +355,7 @@ export function render(ctx: Ctx) {
   };
 
   async function search() {
-    results.replaceChildren(skeleton(ctx));
+    results.replaceChildren(answerBones(ctx));
     const time = asked();
     const [show, where] = [inZone(zone), zone === "utc" ? "UTC" : here];
     const got = await call("abuse.search", {

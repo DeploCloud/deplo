@@ -1,7 +1,8 @@
 import type { InstanceTemplate } from "@deplocloud/sdk/manifest";
 import { goods, productArt, type ProductStep } from "../shared/art";
 import type { IconName } from "../shared/icons";
-import { icon } from "../shared/iso";
+import { productBones, stepBones } from "../shared/bones";
+import { icon } from "../shared/flat";
 import {
   badge,
   button,
@@ -16,7 +17,6 @@ import {
   notice,
   part,
   saveBar,
-  skeleton,
   split,
   tabs,
   tip,
@@ -549,7 +549,7 @@ export function render(ctx: Ctx) {
 
   async function list(): Promise<void> {
     actions.replaceChildren();
-    root.replaceChildren(skeleton(ctx));
+    root.replaceChildren(productBones(ctx));
     const got = await call("products.list", {});
     if (!got)
       return root.replaceChildren(button(t("ui.common.retry"), () => list()));
@@ -665,7 +665,7 @@ export function render(ctx: Ctx) {
     forms++;
     if (templates) return;
     actions.replaceChildren();
-    root.replaceChildren(skeleton(ctx, 6));
+    root.replaceChildren(stepBones(ctx));
     // A package can be written all the same.
     await loadTemplates();
   }
@@ -746,7 +746,7 @@ export function render(ctx: Ctx) {
       next.disabled = at === "app" && !d.variant_slug;
       const now = wizard({ ...around(steps, steps.indexOf(at)), on: [] });
       // Only what is around the fields: they stay as somebody is filling them.
-      view?.querySelector(".art")?.replaceWith(now.querySelector(".art")!);
+      view?.querySelector(".scene")?.replaceWith(now.querySelector(".scene")!);
       // An App or a package: the ways on are not the same.
       if (!view || names().length === shown) return;
       show(at);

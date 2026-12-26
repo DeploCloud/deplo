@@ -144,6 +144,7 @@
   "ui.overview.intro": "Wie es deinen Diensten geht und was Aufmerksamkeit braucht.",
   "ui.overview.go": "{page} öffnen",
   "ui.overview.selling": "Mit dem Verkauf beginnen",
+  "ui.overview.progress": "{done} von {total} fertig",
   "ui.overview.ready": "Bereit zum Verkauf",
   "ui.overview.ready_text": "Gib im Abrechnungssystem eine Testbestellung auf: Sie erscheint hier.",
   "ui.overview.continue": "Einrichtung fortsetzen",

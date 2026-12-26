@@ -126,19 +126,3 @@
   background: var(--primary);
   color: var(--primary-foreground);
 }
-
-.ticks {
-  display: flex;
-  gap: 4px;
-}
-
-.ticks > i {
-  width: 18px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--muted);
-}
-
-.ticks > i.done {
-  background: var(--primary);
-}
