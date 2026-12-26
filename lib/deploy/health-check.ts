@@ -17,7 +17,8 @@ export function healthCheckToComposeKeys(
   if (!test) return {};
   return {
     healthcheck: {
-      test: ["CMD-SHELL", test],
+      // `docker compose` fills in `$VAR` itself: doubled, it reaches the shell in the container.
+      test: ["CMD-SHELL", test.replace(/\$/g, "$$$$")],
       interval: `${h.intervalS}s`,
       timeout: `${h.timeoutS}s`,
       retries: h.retries,

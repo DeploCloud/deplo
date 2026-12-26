@@ -57,6 +57,19 @@ test("a command check runs through a shell, verbatim", () => {
   ]);
 });
 
+test("a command check keeps its variables for the shell in the container", () => {
+  const keys = healthCheckToComposeKeys({
+    ...HTTP,
+    type: "command",
+    path: null,
+    command: 'curl -f "localhost:$PORT" && test $(date +%s) -gt 0',
+  }) as { healthcheck: { test: string[] } };
+  assert.equal(
+    keys.healthcheck.test[1],
+    'curl -f "localhost:$$PORT" && test $$(date +%s) -gt 0',
+  );
+});
+
 test("a command check with no command renders nothing", () => {
   assert.deepEqual(
     healthCheckToComposeKeys({ ...HTTP, type: "command", command: "  " }),
