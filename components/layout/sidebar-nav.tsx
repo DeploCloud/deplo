@@ -37,6 +37,17 @@ const DEPTH: Record<Menu, number> = {
   extensions: 1,
 };
 
+// Outside the component: the instance area has a layout of its own, so its sidebar mounts anew.
+let shownMenu: Menu | null = null;
+
+/** How far to the side `menu` comes in from, after the one shown before; 0 when it was there already. */
+export function slideInto(menu: Menu): number {
+  const from = shownMenu;
+  shownMenu = menu;
+  if (!from || from === menu) return 0;
+  return DEPTH[menu] >= DEPTH[from] ? 20 : -20;
+}
+
 export function SidebarNav({
   onNavigate,
   collapsed = false,
@@ -87,14 +98,11 @@ export function SidebarNav({
   }
 
   const navRef = React.useRef<HTMLElement | null>(null);
-  const shownMenu = React.useRef(menu);
   const still = useReducedMotionConfig();
   // A sub-menu slides in from the right, going back slides in from the left.
   React.useLayoutEffect(() => {
-    const from = shownMenu.current;
-    shownMenu.current = menu;
-    if (from === menu || still || !navRef.current) return;
-    const dx = DEPTH[menu] >= DEPTH[from] ? 20 : -20;
+    const dx = slideInto(menu);
+    if (!dx || still || !navRef.current) return;
     void animate(
       navRef.current,
       { opacity: [0, 1], x: [dx, 0] },
