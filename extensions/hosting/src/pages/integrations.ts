@@ -315,17 +315,35 @@ export async function render(ctx: Ctx) {
         log,
       );
     let works = check(i);
+    const checked = (now: HTMLElement) => {
+      works.replaceWith(now);
+      works = now;
+    };
+    const { panelUrl } = got.value;
+    const renewed = (made: Fresh) => {
+      Object.assign(fresh, made);
+      if (mine !== turn) return detail(id, fresh);
+      if (made.key) {
+        i.last_seen_at = null;
+        head.replaceChildren(title, status(i));
+        checked(check(i));
+      }
+      // Only the steps: the settings below may be half written.
+      const old = steps;
+      steps = connect(i, panelUrl, fresh, renewed);
+      old.replaceWith(steps);
+    };
+    let steps = connect(i, panelUrl, fresh, renewed);
     show(
       title,
       back(),
       head,
-      connect(i, got.value.panelUrl, fresh),
+      steps,
       works,
       edit(i, fresh, (saved) => {
         // The test is only there with an address, and what it said was of the one before.
-        const now = check(saved);
-        works.replaceWith(now);
-        works = now;
+        Object.assign(i, saved);
+        checked(check(i));
       }),
       log,
       h(
@@ -373,7 +391,12 @@ export async function render(ctx: Ctx) {
   }
 
   /** What to put in the billing, step by step. */
-  function connect(i: IntegrationView, panelUrl: string, fresh: Fresh) {
+  function connect(
+    i: IntegrationView,
+    panelUrl: string,
+    fresh: Fresh,
+    renewed: (made: Fresh) => unknown,
+  ) {
     const names: Record<"key" | "secret", string> =
       i.type === "whmcs"
         ? { key: "Password", secret: "Access Hash" }
@@ -395,7 +418,7 @@ export async function render(ctx: Ctx) {
           }));
         if (!yes) return;
         const made = await call(`integrations.new_${what}`, { id: i.id });
-        if (made) await detail(i.id, { ...fresh, ...made.value });
+        if (made) await renewed(made.value);
       });
       return h(
         "div",

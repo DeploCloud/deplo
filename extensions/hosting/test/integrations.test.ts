@@ -697,3 +697,34 @@ test("each write leaves a staff action with who did it, and never a key", async 
   const { key } = JSON.parse(said[0]);
   assert.ok(!JSON.stringify(log).includes(key.slice(13)));
 });
+
+test("a new key or secret leaves what is being written in the settings", async (t) => {
+  const host = hosting();
+  const saved = await value(save(host));
+  await act(host, "new_key", saved.id);
+  await host.inside(() =>
+    update(
+      "integrations",
+      { id: saved.id },
+      { last_seen_at: "2026-12-25T10:00:00.000Z" },
+    ),
+  );
+  const page = await openPage(t, host, "integrations");
+  await page.press("Open");
+  assert.equal(page.body.all(".badge")[0].textContent, "Connected");
+  await page.set("perMinute", "300");
+  for (const what of ["New secret", "New key"]) {
+    await page.press(what);
+    await page.press(what);
+    assert.equal(page.control("perMinute").value, "300", what);
+  }
+  const { callback_secret, key_prefix } = await row(host, saved.id);
+  const shown = page.body.all(".copy").flatMap((f) => f.all("input"));
+  assert.ok(shown.some((i) => i.value === callback_secret));
+  assert.ok(shown.some((i) => i.value.startsWith(key_prefix)));
+  assert.equal(
+    page.body.all(".badge")[0].textContent,
+    "Waiting for its first call",
+  );
+  assert.match(page.text(), /has not called with this key yet/);
+});
