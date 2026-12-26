@@ -151,6 +151,7 @@ export const gitlab: GitProviderApi = {
         modified?: string[];
         removed?: string[];
       }[];
+      total_commits_count?: number;
       project?: { path_with_namespace?: string };
       user_username?: string;
       user_name?: string;
@@ -161,7 +162,12 @@ export const gitlab: GitProviderApi = {
     const deleted = /^0+$/.test(p.after ?? "");
     return [
       {
-        event: parsePushEvent({ ref: p.ref, deleted, commits: p.commits }),
+        event: parsePushEvent({
+          ref: p.ref,
+          deleted,
+          commits: p.commits,
+          total_commits: p.total_commits_count,
+        }),
         repoFullName,
         commitMessage: lastCommitMessage(p.commits) || (deleted ? "" : "Push"),
         author: p.user_username || p.user_name || "gitlab",

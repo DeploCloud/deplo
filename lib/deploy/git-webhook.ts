@@ -19,6 +19,9 @@ export interface RepoTriggerConfig {
 export interface RawPushPayload {
   ref?: string;
   deleted?: boolean;
+  forced?: boolean;
+  // How many the push holds, when the host lists only some of them.
+  total_commits?: number;
   head_commit?: {
     message?: string;
     added?: string[];
@@ -48,13 +51,19 @@ export function parsePushEvent(payload: RawPushPayload): GitPushEvent {
     for (const f of c?.modified ?? []) files.add(f);
     for (const f of c?.removed ?? []) files.add(f);
   };
-  for (const c of payload.commits ?? []) collect(c);
+  const commits = payload.commits;
+  for (const c of commits ?? []) collect(c);
   collect(payload.head_commit);
+  // A tag, a new branch or a force push does not say what changed: no list, so the watch paths let it through.
+  const partial =
+    payload.forced === true ||
+    commits?.length === 0 ||
+    (payload.total_commits ?? 0) > (commits?.length ?? 0);
   return {
     isTag,
     refName,
     deleted: payload.deleted === true,
-    changedPaths: [...files],
+    changedPaths: partial ? [] : [...files],
   };
 }
 

@@ -130,6 +130,31 @@ test("watch paths fail open when the delivery carries no file list", () => {
   );
 });
 
+test("a push whose files are not all listed is never skipped", () => {
+  const cfg: RepoTriggerConfig = {
+    branch: "main",
+    triggerType: "push",
+    watchPaths: ["apps/web/**"],
+  };
+  const docs = { modified: ["docs/readme.md"] };
+  const main = { ref: "refs/heads/main", commits: [docs], head_commit: docs };
+  assert.equal(shouldAutoDeploy(cfg, parsePushEvent(main)), false);
+  for (const [what, push] of Object.entries({
+    "a force push": { ...main, forced: true },
+    "a push of more commits than it lists": { ...main, total_commits: 40 },
+    "a new branch, or one moved back": { ...main, commits: [] },
+  }))
+    assert.equal(shouldAutoDeploy(cfg, parsePushEvent(push)), true, what);
+  assert.equal(
+    shouldAutoDeploy(
+      { ...cfg, triggerType: "tag" },
+      parsePushEvent({ ref: "refs/tags/v1", commits: [], head_commit: docs }),
+    ),
+    true,
+    "a tag",
+  );
+});
+
 test("skipUnchanged: a push that touches the root directory deploys", () => {
   const cfg: RepoTriggerConfig = {
     branch: "main",

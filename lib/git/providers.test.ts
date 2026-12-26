@@ -112,6 +112,20 @@ test("gitlab: an all-zero after sha is a branch deletion", () => {
   );
 });
 
+test("gitlab: a push of more commits than it lists names no files", () => {
+  const [p] = api("gitlab").parsePush(
+    headers({ "x-gitlab-event": "Push Hook" }),
+    {
+      ref: "refs/heads/main",
+      after: "abc",
+      project: { path_with_namespace: "acme/site" },
+      commits: [{ message: "x", modified: ["docs/readme.md"] }],
+      total_commits_count: 21,
+    },
+  );
+  assert.deepEqual(p.event.changedPaths, []);
+});
+
 test("gitlab: a tag push is flagged as a tag", () => {
   const [p] = api("gitlab").parsePush(
     headers({ "x-gitlab-event": "Tag Push Hook" }),
