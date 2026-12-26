@@ -227,7 +227,7 @@
       "subnetUseMany": "{held} en uso, en {server}",
       "useAddress": "Usar una dirección",
       "useTitle": "Usar una dirección de {cidr}",
-      "useDescription": "Sus puertos se abren en esta dirección. Las Apps de un mismo entorno salen a internet desde la primera dirección que se les dio. Un puerto que estaba cerrado se abre en el próximo despliegue de la App.",
+      "useDescription": "Sus puertos se abren aquí, a más tardar en el próximo despliegue. Las Apps de un mismo entorno salen desde su primera dirección.",
       "address": "Dirección",
       "forWhom": "Quién la recibe",
       "wholeTeam": "Todo el equipo",
