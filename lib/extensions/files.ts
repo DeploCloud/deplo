@@ -1,6 +1,6 @@
 import "server-only";
 
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, isAbsolute } from "node:path";
 
 import { checkPackage } from "@deplocloud/sdk/package";
@@ -92,9 +92,13 @@ export async function restoreInstallationFiles(
   await unpackInto(dir, zip, checked.contents);
 }
 
-export async function installationFilesPresent(id: string): Promise<boolean> {
-  return stat(join(installationDir(id), PACKAGE_FILE)).then(
-    () => true,
+/** Whether the installation's files are there, and of this version: a move given up may have left older ones. */
+export async function installationFilesPresent(
+  id: string,
+  version: string,
+): Promise<boolean> {
+  return readFile(join(installationDir(id), "manifest.json")).then(
+    (raw) => JSON.parse(new TextDecoder().decode(raw)).version === version,
     () => false,
   );
 }

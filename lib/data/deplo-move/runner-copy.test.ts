@@ -64,6 +64,7 @@ import {
   undoRunnerFixture,
 } from "./runner-test-helpers";
 import { schedulesPaused } from "./schedules";
+import { restoreInstallationFiles } from "../../extensions/files";
 import {
   UPTIME,
   packDepx,
@@ -475,6 +476,24 @@ test("an installed extension's files come across with its row", async () => {
     stepsCalled(old).filter((s) => s.startsWith("extension")),
     ["extension:ext_up"],
     "a removed extension is not asked for",
+  );
+});
+
+test("files an earlier move left of another version are copied again", async () => {
+  setAfterRestore(async () => {
+    await pg.exec(`insert into extension_installations
+      (id, slug, version, manifest, installed_at)
+      values ('ext_again', 'uptime', '1.0.0', '{}', now());`);
+  });
+  await restoreInstallationFiles("ext_again", packDepx({ version: "0.9.0" }));
+  old.data["extension:ext_again"] = packDepx();
+  const id = await startedMove();
+
+  assert.equal((await moveStatus(id))?.state, "done");
+  const dir = join(process.env.DEPLO_DATA_DIR!, "extensions", "ext_again");
+  assert.equal(
+    JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")).version,
+    "1.0.0",
   );
 });
 

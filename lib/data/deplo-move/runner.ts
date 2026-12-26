@@ -424,13 +424,14 @@ async function copyExtensionFiles(
   const installed = await getDb()
     .select({
       id: extensionInstallations.id,
+      version: extensionInstallations.version,
       origin: extensionInstallations.origin,
     })
     .from(extensionInstallations)
     .where(ne(extensionInstallations.status, "removed"));
-  for (const { id, origin } of installed) {
+  for (const { id, version, origin } of installed) {
     signal.throwIfAborted();
-    if (await installationFilesPresent(id)) continue;
+    if (await installationFilesPresent(id, version)) continue;
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of moveClient.extension(c, id, signal)) {
