@@ -176,18 +176,35 @@ const unread = (code: ErrorCode) =>
       ? refuse("rate_limited", "deplo", "Too many requests. Wait a minute.")
       : again();
 
+/** Who has an address, for who handles only the addresses: a name, never an email or a number. */
+export interface Held {
+  customer: { name: string } | null;
+  service: SoldService | null;
+}
+const heldBy = ({ customer, service }: Owner): Held => ({
+  customer: customer && { name: customer.name },
+  service,
+});
+
 export interface IpList {
   servers: { id: string; name: string; online: boolean }[];
   /** Null when there is no server. */
   serverId: string | null;
   addresses: (PoolAddress & {
     /** Null when nobody holds it as its own. */
-    owner: Owner | null;
+    owner: Held | null;
     /** How many services answer on it, when it is shared. */
     users: number;
+    /** A change that stopped half way: done again, it ends. */
+    unfinished: {
+      action: "assign" | "release";
+      serviceId: string;
+      owner: Held;
+    } | null;
+    /** What its service keeps without it, and how many of its own it was sold. */
+    left: number;
+    sold: number;
   })[];
-  /** The services of this server that can get an address. */
-  services: (SoldService & { customer: string })[];
 }
 
 /** Without a server, the first one. */
@@ -199,12 +216,111 @@ const list: Fn<{ serverId?: string }, IpList> = async ({ serverId }) => {
   }));
   const server = serverId ?? servers[0]?.id;
   if (server === undefined)
-    return ok({ servers, serverId: null, addresses: [], services: [] });
+    return ok({ servers, serverId: null, addresses: [] });
   if (!servers.some((s) => s.id === server)) return noServer();
   const pool = await attempt("ip.pool.read", { serverId: server });
   if (pool.code) return unread(pool.code);
 
   const rows = await addressesOn(server);
+  const here = await scan(
+    "services",
+    [
+      "id",
+      "state",
+      "mode",
+      "job",
+      "server_id",
+      "team_id",
+      "app_id",
+      "ip_kind",
+      "ip_count",
+    ],
+    (s) => s.server_id === server && holds(s),
+  );
+  const live = new Set(here.map((s) => s.id));
+  const own = (a: PoolAddress) =>
+    rows.filter((r) => r.address === a.address && !isShared(r));
+
+  const halfDone = (a: PoolAddress) => {
+    for (const r of own(a)) {
+      const s = here.find((x) => x.id === r.service_id);
+      if (!s || !canTake(s)) continue;
+      const ours = isOurs(s, a.holder, own(a));
+      if (
+        ours &&
+        r.assignment_id === a.holder!.assignmentId &&
+        !rows.some((x) => x.service_id === s.id && isShared(x))
+      )
+        continue;
+      return {
+        action:
+          ours || (!a.holder && !r.assignment_id)
+            ? ("assign" as const)
+            : ("release" as const),
+        serviceId: s.id,
+        team: { teamId: s.team_id, appId: s.app_id, serviceId: s.id },
+      };
+    }
+    return null;
+  };
+  const half = pool.value.map(halfDone);
+  const owners = (
+    await ownersOf([
+      ...pool.value.map((a) => ({
+        teamId: a.holder?.teamId ?? null,
+        appId: a.holder?.appId ?? null,
+        serviceId: (
+          own(a).find((r) => r.assignment_id === a.holder?.assignmentId) ??
+          own(a)[0]
+        )?.service_id,
+      })),
+      ...half.map((u) => u?.team ?? { teamId: null, appId: null }),
+    ])
+  ).map(heldBy);
+  return ok({
+    servers,
+    serverId: server,
+    addresses: pool.value.map((a, i) => {
+      const u = half[i];
+      const service = here.find((s) => s.id === owners[i].service?.id);
+      return {
+        ...a,
+        owner: a.holder ? owners[i] : null,
+        users: rows.filter(
+          (r) =>
+            r.address === a.address && isShared(r) && live.has(r.service_id),
+        ).length,
+        unfinished: u && {
+          action: u.action,
+          serviceId: u.serviceId,
+          owner: owners[pool.value.length + i],
+        },
+        left: rows.filter(
+          (r) =>
+            r.service_id === service?.id &&
+            r.address !== a.address &&
+            !isShared(r),
+        ).length,
+        sold: service?.ip_kind === "dedicated" ? service.ip_count : 0,
+      };
+    }),
+  });
+};
+
+const canTake = (s: Pick<ServiceRow, "state" | "job">) =>
+  (s.state === "active" || s.state === "suspended") && !s.job;
+
+const FOUND = 50;
+export interface Takers {
+  services: (SoldService & { customer: string })[];
+  more: boolean;
+}
+
+/** The services of a server that can get an address, by customer, order or product. */
+const services: Fn<{ serverId: string; search: string }, Takers> = async ({
+  serverId,
+  search,
+}) => {
   const here = await scan(
     "services",
     [
@@ -217,44 +333,41 @@ const list: Fn<{ serverId?: string }, IpList> = async ({ serverId }) => {
       "server_id",
       "customer_id",
     ],
-    (s) => s.server_id === server && holds(s),
+    (s) => s.server_id === serverId && canTake(s),
   );
   const buyers = new Set(here.map((s) => s.customer_id));
-  const names = await scan("customers", ["id", "name"], (c) =>
-    buyers.has(c.id),
+  const names = new Map(
+    (await scan("customers", ["id", "name"], (c) => buyers.has(c.id))).map(
+      (c) => [c.id, c.name],
+    ),
   );
-  const live = new Set(here.map((s) => s.id));
-  const held = pool.value.filter((a) => a.holder);
-  const owners = await ownersOf(
-    held.map((a) => ({
-      ...a.holder!,
-      serviceId: rows.find((r) => r.address === a.address && !isShared(r))
-        ?.service_id,
-    })),
-  );
-  return ok({
-    servers,
-    serverId: server,
-    addresses: pool.value.map((a) => ({
-      ...a,
-      owner: a.holder ? owners[held.indexOf(a)] : null,
-      users: rows.filter(
-        (r) => r.address === a.address && isShared(r) && live.has(r.service_id),
-      ).length,
-    })),
-    services: here
-      .filter(
-        (s) => (s.state === "active" || s.state === "suspended") && !s.job,
-      )
-      .map(({ id, order_id, product_name, app_name, state, customer_id }) => ({
-        id,
-        order_id,
-        product_name,
-        app_name,
-        state,
-        customer: names.find((c) => c.id === customer_id)?.name ?? "",
-      })),
-  });
+  const text = String(search ?? "")
+    .trim()
+    .toLowerCase();
+  const found = here
+    .map(({ id, order_id, product_name, app_name, state, customer_id }) => ({
+      id,
+      order_id,
+      product_name,
+      app_name,
+      state,
+      customer: names.get(customer_id) ?? "",
+    }))
+    .filter((s) =>
+      [s.customer, s.order_id, s.product_name].some((x) =>
+        x.toLowerCase().includes(text),
+      ),
+    )
+    .sort((a, b) =>
+      a.customer === b.customer
+        ? a.order_id > b.order_id
+          ? 1
+          : -1
+        : a.customer.toLowerCase() < b.customer.toLowerCase()
+          ? -1
+          : 1,
+    );
+  return ok({ services: found.slice(0, FOUND), more: found.length > FOUND });
 };
 
 const isShared = (r: ServiceIpRow) => r.kind === "shared";
@@ -293,9 +406,7 @@ const setKind: Fn<
   if (now.kind === kind) return ok(null);
   if (now.holder) return inUse();
   const users = new Set(
-    (await addressesOn(serverId, address))
-      .filter(isShared)
-      .map((r) => r.service_id),
+    (await addressesOn(serverId, address)).map((r) => r.service_id),
   );
   if (
     users.size &&
@@ -352,16 +463,23 @@ function unready(
   return null;
 }
 
-// The single apps of a customer share one team: what the team holds is of the one `service_ips` names.
-const isOurs = (
-  service: ServiceRow,
+/**
+ * `rows` are those of the address. The single Apps of a customer share one team: what the team holds is of
+ * the service whose row has that very assignment, or of the one left half way.
+ */
+function isOurs(
+  service: Pick<ServiceRow, "id" | "mode" | "team_id" | "app_id">,
   holder: PoolAddress["holder"],
-  named: boolean,
-) =>
-  !!holder &&
-  holder.teamId === service.team_id &&
-  (service.mode === "managed" ||
-    (holder.appId === null ? named : holder.appId === service.app_id));
+  rows: ServiceIpRow[],
+): boolean {
+  if (!holder || holder.teamId !== service.team_id) return false;
+  if (service.mode === "managed") return true;
+  if (holder.appId !== null) return holder.appId === service.app_id;
+  const named = rows.find((r) => r.assignment_id === holder.assignmentId);
+  return named
+    ? named.service_id === service.id
+    : rows.some((r) => r.service_id === service.id && !isShared(r));
+}
 
 const holderOf = async (serverId: string, address: string) => {
   const pool = await attempt("ip.pool.read", { serverId });
@@ -392,7 +510,7 @@ const assign: Fn<
     if (code) return refuse(code, "provider", "The service cannot change now.");
     if (service.server_id !== serverId)
       return refuse(
-        "invalid_value",
+        "not_in_this_state",
         "provider",
         "The service runs on another server.",
       );
@@ -403,11 +521,11 @@ const assign: Fn<
     const rows = (await all("service_ips", {
       service_id: service.id,
     })) as ServiceIpRow[];
-    const named = rows.some((r) => r.address === address);
-    if (at.holder && !isOurs(service, at.holder, named)) return inUse();
+    const others = await addressesOn(serverId, address);
+    if (at.holder && !isOurs(service, at.holder, others)) return inUse();
     if (!at.holder && at.kind !== "dedicated")
       return refuse(
-        "invalid_value",
+        "address_not_dedicated",
         "provider",
         "The address is not dedicated.",
       );
@@ -444,7 +562,7 @@ const assign: Fn<
         const after = await holderOf(serverId, address);
         if (after.failed) return after.failed;
         const holder = after.found?.holder ?? null;
-        if (!isOurs(service, holder, false)) {
+        if (!isOurs(service, holder, [])) {
           await remove("service_ips", key);
           return holder ? inUse() : whyNot(serverId);
         }
@@ -492,7 +610,8 @@ const release: Fn<{ serviceId: string; address: string }, null> = async (
     const before = await holderOf(serverId, address);
     if (before.failed) return before.failed;
     const holder = before.found?.holder ?? null;
-    const held = isOurs(service, holder, !!row);
+    const theirs = await addressesOn(serverId, address);
+    const held = isOurs(service, holder, theirs);
     if (!held && !row) return noAddress();
     const next = rows.find((r) => r.address !== address && !isShared(r));
     if (held && !next && service.ip_kind === "dedicated") return needed();
@@ -504,12 +623,12 @@ const release: Fn<{ serviceId: string; address: string }, null> = async (
       if (done.code) {
         const after = await holderOf(serverId, address);
         if (after.failed) return after.failed;
-        if (isOurs(service, after.found?.holder ?? null, !!row))
+        if (isOurs(service, after.found?.holder ?? null, theirs))
           return whyNot(serverId);
       }
     }
     // The new main first: at every step the service has an address to show.
-    const shared = before.all?.find((a) => a.kind === "shared");
+    const shared = before.all?.find((a) => a.kind === "shared" && a.onServer);
     if (next && (!row || row.main))
       await update(
         "service_ips",
@@ -537,7 +656,7 @@ export const HISTORY_ROWS = 200;
 export interface HistoryRow extends IpAssignment {
   /** Null when the server is gone. */
   serverName: string | null;
-  owner: Owner;
+  owner: Held;
 }
 
 const history: Fn<
@@ -547,8 +666,7 @@ const history: Fn<
   // Before the read, so one that dies half way is written too.
   await logStaff(who, "ips.history", address);
   const read = await attempt("ip.history", { address });
-  if (read.code === "BAD_INPUT")
-    return refuse("invalid_value", "provider", "This is not an IP address.");
+  if (read.code === "BAD_INPUT") return noAddress();
   if (read.code) return unread(read.code);
   const links = (await all("service_ips", { address })) as ServiceIpRow[];
   const owners = await ownersOf(
@@ -563,7 +681,7 @@ const history: Fn<
       ...a,
       serverName:
         servers.value?.find((s) => s.serverId === a.serverId)?.name ?? null,
-      owner: owners[i],
+      owner: heldBy(owners[i]),
     })),
     cut: read.value.length >= HISTORY_ROWS,
   });
@@ -571,6 +689,7 @@ const history: Fn<
 
 export const functions = {
   "ips.list": list,
+  "ips.services": services,
   "ips.set_kind": setKind,
   "ips.assign": assign,
   "ips.release": release,

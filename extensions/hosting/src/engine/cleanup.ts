@@ -32,7 +32,7 @@ async function ips(run: Run): Promise<Next> {
   const { service: s } = run;
   const [row] = await all("service_ips", { service_id: s.id }, { limit: 1 });
   if (row) {
-    await letGo(row);
+    await letGo(s, row);
     return "ips";
   }
   if (s.ip_kind === "dedicated" && s.team_id && s.server_id) {

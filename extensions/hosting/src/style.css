@@ -533,6 +533,10 @@ button.cs-link:hover:enabled {
   min-width: 160px;
 }
 
+dialog.ps-wide {
+  width: min(760px, calc(100vw - 32px));
+}
+
 /* abuse */
 .row.ps-spread {
   justify-content: space-between;

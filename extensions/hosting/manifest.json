@@ -215,6 +215,7 @@
     "servers.list": "ext.hosting.view_servers",
     "servers.accept": "ext.hosting.manage_servers",
     "ips.list": "ext.hosting.manage_ip_pool",
+    "ips.services": "ext.hosting.manage_ip_pool",
     "ips.set_kind": "ext.hosting.manage_ip_pool",
     "ips.assign": "ext.hosting.manage_ip_pool",
     "ips.release": "ext.hosting.manage_ip_pool",

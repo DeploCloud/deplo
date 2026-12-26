@@ -39,7 +39,13 @@ export async function unclaimed(
   for (const p of pool) {
     if (p.holder?.teamId !== run.service.team_id || p.holder.appId !== appId)
       continue;
-    if (claimed.some((c) => c.address === p.address && c.assignment_id))
+    if (
+      claimed.some(
+        (c) =>
+          c.address === p.address &&
+          (c.assignment_id || c.service_id === run.service.id),
+      )
+    )
       continue;
     // Staff may have given the team one by hand: that carries no number of the billing.
     const [now] = (await act("ip.history", { address: p.address })).filter(
@@ -70,15 +76,38 @@ async function keep(
   };
   if (!(await insert("service_ips", row)))
     throw new Error("The address was not written.");
+  // A release by staff that died half way left the row of who had it before.
+  if (kind === "dedicated")
+    await remove("service_ips", {
+      server_id: serverId,
+      address,
+      service_id: { ne: run.service.id },
+    });
+}
+
+/** Staff write the row first: a run that died after that left no assignment on it. */
+async function isOfRow(
+  s: Pick<ServiceRow, "team_id" | "app_id">,
+  row: ServiceIpRow,
+  holder: NonNullable<PoolAddress["holder"]>,
+): Promise<boolean> {
+  if (row.assignment_id) return holder.assignmentId === row.assignment_id;
+  if (holder.teamId !== s.team_id) return false;
+  if (holder.appId !== null) return holder.appId === s.app_id;
+  return !(await all("service_ips", { assignment_id: holder.assignmentId }))
+    .length;
 }
 
 /** Gives the address back, if it is still the one of this row. */
-export async function letGo(row: ServiceIpRow): Promise<void> {
-  if (row.assignment_id) {
+export async function letGo(
+  s: Pick<ServiceRow, "team_id" | "app_id">,
+  row: ServiceIpRow,
+): Promise<void> {
+  if (row.kind === "dedicated") {
     const pool = await act("ip.pool.read", { serverId: row.server_id });
     const holder = pool.find((p) => p.address === row.address)?.holder;
-    if (holder?.assignmentId === row.assignment_id)
-      await act("ip.release", { assignmentId: row.assignment_id });
+    if (holder && (await isOfRow(s, row, holder)))
+      await act("ip.release", { assignmentId: holder.assignmentId });
   }
   await remove("service_ips", {
     service_id: row.service_id,
@@ -154,6 +183,6 @@ export async function settleIps(
       : undefined;
   const last = extra ?? rows.find((r) => !here.includes(r));
   if (!last) return "done";
-  await letGo(last);
+  await letGo(s, last);
   return "more";
 }

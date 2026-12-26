@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
-import { all, claim } from "../src/shared/store";
+import { all, claim, one, update } from "../src/shared/store";
 import type { Result, ServiceIpRow } from "../src/shared/types";
-import type { HistoryRow, IpList } from "../src/staff/ips";
-import { aService, anIp, hosting, type HostingHost } from "./host";
+import { move } from "../src/engine";
+import { lossOf, offers } from "../src/pages/ips";
+import type { HistoryRow, IpList, Takers } from "../src/staff/ips";
+import { anActive, anOrder, type Lab, time } from "./engine-kit";
+import { aCustomer, aService, anIp, hosting, type HostingHost } from "./host";
 import { refused, seed, staffActions, twoCustomers, value } from "./sold";
 
 const FREE = "203.0.113.11";
@@ -104,29 +107,170 @@ test("a lost answer is read back: the address is assigned, and released, once", 
   assert.deepEqual(held(host), []);
 });
 
-test("a run that dies at any call is put right by the same click a minute later", async () => {
-  for (let n = 1; n <= 14; n++) {
+/** The minute that the lease of a dead run lasts. */
+const aMinuteLater = (host: HostingHost, id = "svc_1") =>
+  host.inside(() =>
+    update("services", { id }, { lease_until: "1970-01-01T00:00:00.000Z" }),
+  );
+/** The only change of an address the page offers after a reload, done. */
+async function pressed(host: HostingHost, address: string, want: string) {
+  const a = (await list(host)).addresses.find((x) => x.address === address)!;
+  const [offer] = offers(a);
+  if (offer === "finish")
+    value(
+      a.unfinished!.action === "assign"
+        ? await assign(host, a.unfinished!.serviceId, address)
+        : await release(host, a.unfinished!.serviceId, address),
+    );
+  else if (offer === want && want === "assign")
+    value(await assign(host, "svc_1", address));
+  else if (offer === want)
+    value(await release(host, a.owner!.service!.id, address));
+  return offer;
+}
+
+test("a gift that dies at any call is ended by what the page offers", async () => {
+  const seen = new Set<string | undefined>();
+  for (let n = 1; n <= 20; n++) {
     const host = hosting();
     await twoCustomers(host);
+    await seed(host, { service_ips: [anIp()] });
     host.dieAfter(n);
     await assign(host, "svc_1").catch(() => null);
-    // The minute that the lease lasts.
-    await host.inside(async () => {
-      const { update } = await import("../src/shared/store");
-      await update(
-        "services",
-        { id: "svc_1" },
-        { lease_until: "1970-01-01T00:00:00.000Z" },
-      );
-    });
-    value(await assign(host, "svc_1"));
+    await aMinuteLater(host);
+    seen.add(await pressed(host, FREE, "assign"));
     assert.deepEqual(held(host), [[FREE, "team_1", "app_1"]], `call ${n}`);
     assert.deepEqual(
       await ipsOf(host, "svc_1"),
       [[FREE, "dedicated", true]],
       `call ${n}`,
     );
+    assert.deepEqual(
+      offers((await list(host)).addresses[1]),
+      ["release"],
+      `call ${n}`,
+    );
   }
+  assert.ok(seen.has("finish"));
+});
+
+test("a taking back that dies at any call is ended by what the page offers", async () => {
+  const seen = new Set<string | undefined>();
+  for (let n = 1; n <= 20; n++) {
+    const host = hosting();
+    await twoCustomers(host);
+    value(await assign(host, "svc_1"));
+    host.dieAfter(n);
+    await release(host, "svc_1").catch(() => null);
+    await aMinuteLater(host);
+    const offer = await pressed(host, FREE, "release");
+    seen.add(offer);
+    assert.deepEqual(held(host), [], `call ${n}, ${offer}`);
+    assert.deepEqual(
+      await ipsOf(host, "svc_1"),
+      [[SHARED, "shared", true]],
+      `call ${n}`,
+    );
+  }
+  assert.ok(seen.has("finish"));
+});
+
+const settled = async (lab: Lab, id: string) => {
+  await aMinuteLater(lab.host, id);
+  await lab.settle();
+};
+
+test("an address left half way is given back when its service moves away", async () => {
+  const lab = await anActive();
+  lab.host.loseAnswer("ip.assign");
+  // The row, the answer that is lost, and the run ends before it reads the pool again.
+  for (let n = 1; ; n++) {
+    lab.host.dieAfter(n);
+    await assign(lab.host, "svc_1").catch(() => null);
+    if (lab.held().length) break;
+    await aMinuteLater(lab.host);
+  }
+  await aMinuteLater(lab.host);
+  assert.equal(
+    (await lab.ips()).find((i) => i.address === FREE)?.assignment_id,
+    null,
+  );
+  await lab.run(async () =>
+    move((await one("services", { id: "svc_1" }))!, "srv_2", time()),
+  );
+  await settled(lab, "svc_1");
+  assert.deepEqual(lab.held(), []);
+});
+
+test("a new order that gets an address takes it off whoever was left with its row", async () => {
+  const lab = await anActive();
+  value(await assign(lab.host, "svc_1"));
+  // The address is free in Deplo, and the row of the first customer stays.
+  for (let n = 1; lab.held().length; n++) {
+    await aMinuteLater(lab.host);
+    lab.host.dieAfter(n);
+    await release(lab.host, "svc_1").catch(() => null);
+  }
+  await aMinuteLater(lab.host);
+  await lab.seed({
+    customers: [
+      aCustomer({
+        id: "cus_2",
+        billing_id: "56",
+        email: "anna@example.com",
+        team_id: null,
+        team_name: null,
+      }),
+    ],
+    services: [
+      anOrder({
+        id: "svc_2",
+        order_id: "1043",
+        customer_id: "cus_2",
+        ip_kind: "dedicated",
+      }),
+    ],
+  });
+  await lab.settle();
+  assert.deepEqual(
+    (await lab.ips("svc_2")).map((i) => i.address),
+    [FREE],
+  );
+  assert.ok(!(await lab.ips("svc_1")).some((i) => i.address === FREE));
+});
+
+test("the team's address stays with the App it was sold to, whatever row was left", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  await seed(host, {
+    services: [aService({ id: "svc_9", order_id: "9", app_id: "app_9" })],
+  });
+  host.deplo.assignments.push({
+    id: "ipa_team",
+    serverId: "srv_1",
+    address: FREE,
+    teamId: "team_1",
+    appId: null,
+    billingClientRef: "55",
+    assignedAt: "2026-12-25T10:00:00.000Z",
+    releasedAt: null,
+  });
+  await seed(host, {
+    service_ips: [
+      anIp({ address: FREE, kind: "dedicated", assignment_id: "ipa_team" }),
+      anIp({ service_id: "svc_9", address: FREE, kind: "dedicated" }),
+    ],
+  });
+  assert.deepEqual(refused(await assign(host, "svc_9")), ["address_in_use"]);
+  const [, a] = (await list(host)).addresses;
+  assert.equal(a.owner?.service?.id, "svc_1");
+  assert.deepEqual(
+    [a.unfinished?.action, a.unfinished?.serviceId],
+    ["release", "svc_9"],
+  );
+  value(await release(host, "svc_9"));
+  assert.equal(held(host).length, 1, "only the row that was left goes");
+  assert.deepEqual(await ipsOf(host, "svc_1"), [[FREE, "dedicated", true]]);
 });
 
 test("a server that does not answer leaves nothing written", async () => {
@@ -156,11 +300,11 @@ test("an address goes only to a service that runs on its server", async () => {
     "address_not_found",
   ]);
   assert.deepEqual(refused(await assign(host, "svc_1", SHARED)), [
-    "invalid_value",
+    "address_not_dedicated",
   ]);
   assert.deepEqual(
     refused(await assign(host, "svc_1", "198.51.100.11", "srv_2")),
-    ["invalid_value"],
+    ["not_in_this_state"],
   );
   for (const [id, change, code] of [
     ["a", { state: "closing" }, "not_in_this_state"],
@@ -205,18 +349,16 @@ test("an address in use does not leave the pool, and a free one does", async () 
   assert.equal(host.deplo.pool.find((p) => p.address === FREE_2)?.kind, null);
 });
 
-test("the list names the customer who has each address, and who could get one", async () => {
+test("the list names the customer who has each address, and nothing more of theirs", async () => {
   const host = hosting();
   await twoCustomers(host);
   await seed(host, {
     service_ips: [anIp()],
-    services: [
-      aService({ id: "svc_3", order_id: "3", server_id: "srv_2" }),
-      aService({ id: "svc_4", order_id: "4", state: "closing" }),
-    ],
+    services: [aService({ id: "svc_3", order_id: "3", server_id: "srv_2" })],
   });
   value(await assign(host, "svc_2"));
-  const { servers, serverId, addresses, services } = await list(host);
+  const all = await list(host);
+  const { servers, serverId, addresses } = all;
   assert.equal(serverId, "srv_1");
   assert.deepEqual(servers, [
     { id: "srv_1", name: "server-1", online: true },
@@ -225,16 +367,10 @@ test("the list names the customer who has each address, and who could get one", 
   const [shared, dedicated, free] = addresses;
   assert.equal(shared.users, 1);
   assert.equal(shared.owner, null);
-  assert.equal(dedicated.owner?.customer?.name, "Anna Verdi");
-  assert.equal(dedicated.owner?.customer?.billing_id, "56");
-  assert.equal(dedicated.owner?.customer?.billing, "WHMCS");
+  assert.deepEqual(dedicated.owner?.customer, { name: "Anna Verdi" });
+  assert.doesNotMatch(JSON.stringify(all), /@example\.com|WHMCS|"56"/);
   assert.equal(dedicated.owner?.service?.order_id, "1043");
   assert.equal(free.owner, null);
-  assert.deepEqual(services.map((s) => s.id).sort(), ["svc_1", "svc_2"]);
-  assert.deepEqual(
-    (await list(host, "srv_2")).services.map((s) => s.id),
-    ["svc_3"],
-  );
   assert.deepEqual(refused(await host.call("ips.list", { serverId: "gone" })), [
     "server_not_found",
   ]);
@@ -247,8 +383,79 @@ test("the list of a Deplo with no server is empty", async () => {
     servers: [],
     serverId: null,
     addresses: [],
-    services: [],
   });
+});
+
+test("who can get an address is searched, 50 at a time", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  await seed(host, {
+    services: [
+      aService({ id: "elsewhere", order_id: "a", server_id: "srv_2" }),
+      aService({ id: "closing", order_id: "b", state: "closing" }),
+      aService({ id: "busy", order_id: "c", job: "plan" }),
+      ...Array.from({ length: 60 }, (_, i) =>
+        aService({ id: `many_${i}`, order_id: `9${100 + i}` }),
+      ),
+    ],
+  });
+  const find = async (search: string) =>
+    value(
+      await host.call<Result<Takers>>("ips.services", {
+        serverId: "srv_1",
+        search,
+      }),
+    );
+  const every = await find("");
+  assert.deepEqual([every.services.length, every.more], [50, true]);
+  const anna = await find(" anna ");
+  assert.deepEqual(
+    [anna.services.map((s) => [s.id, s.customer]), anna.more],
+    [[["svc_2", "Anna Verdi"]], false],
+  );
+  assert.deepEqual(
+    (await find("9159")).services.map((s) => s.id),
+    ["many_59"],
+  );
+  assert.deepEqual((await find("elsewhere")).services, []);
+});
+
+test("an address that is not on the server is not offered", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  host.deplo.pool[1].onServer = false;
+  const [, gone, free] = (await list(host)).addresses;
+  assert.deepEqual([offers(gone), offers(free)], [[], ["assign"]]);
+});
+
+test("before an address is taken back, the page says all that goes with it", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  const loss = async (address: string) => {
+    const { addresses } = await list(host);
+    return lossOf(
+      (key, vars) => [key, vars?.sold, vars?.left].filter(Boolean).join(" "),
+      addresses.find((a) => a.address === address)!,
+      addresses,
+    );
+  };
+  value(await assign(host, "svc_1"));
+  assert.deepEqual(await loss(FREE), ["ui.ips.release_text"]);
+  host.deplo.pool[0].kind = null;
+  assert.deepEqual(await loss(FREE), [
+    "ui.ips.release_text",
+    "ui.ips.release_none",
+  ]);
+  value(await release(host, "svc_1"));
+  host.deplo.pool[0].kind = "shared";
+  value(await assign(host, "svc_2"));
+  value(await assign(host, "svc_2", FREE_2));
+  assert.deepEqual(await loss(FREE), ["ui.ips.release_text"], "sold with one");
+  await host.inside(() => update("services", { id: "svc_2" }, { ip_count: 2 }));
+  assert.deepEqual(await loss(FREE), [
+    "ui.ips.release_text",
+    "ui.ips.release_sold 2 1",
+  ]);
 });
 
 test("a history names each holder with its dates, and says when it was cut", async () => {
@@ -274,6 +481,7 @@ test("a history names each holder with its dates, and says when it was cut", asy
     history.rows.map((r) => r.owner?.customer?.name ?? null),
     [null, "Anna Verdi", "Mario Rossi"],
   );
+  assert.deepEqual(history.rows[1].owner.customer, { name: "Anna Verdi" });
   assert.equal(history.rows[1].releasedAt, null);
   assert.ok(history.rows[2].releasedAt);
 
@@ -291,7 +499,7 @@ test("a history names each holder with its dates, and says when it was cut", asy
     throw new DeploError("BAD_INPUT", "not an address");
   };
   assert.deepEqual(refused(await host.call("ips.history", { address: "x" })), [
-    "invalid_value",
+    "address_not_found",
   ]);
 });
 
