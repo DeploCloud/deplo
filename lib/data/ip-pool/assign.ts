@@ -105,17 +105,20 @@ export async function assignAddressAs(
   if (!server) throw userError("apps.server.notFound");
   return withKeyedLock(poolLock(server.id), async () => {
     const db = getDb();
-    const [pool] = await db
-      .select({ kind: serverIpAddresses.kind })
-      .from(serverIpAddresses)
-      .where(
-        and(
-          eq(serverIpAddresses.serverId, server.id),
-          eq(serverIpAddresses.address, address),
-        ),
-      );
-    if (pool?.kind !== "dedicated")
-      throw userError("servers.ipPool.notDedicated", { address });
+    const assertDedicated = async () => {
+      const [pool] = await db
+        .select({ kind: serverIpAddresses.kind })
+        .from(serverIpAddresses)
+        .where(
+          and(
+            eq(serverIpAddresses.serverId, server.id),
+            eq(serverIpAddresses.address, address),
+          ),
+        );
+      if (pool?.kind !== "dedicated")
+        throw userError("servers.ipPool.notDedicated", { address });
+    };
+    await assertDedicated();
     if ((await heldOn(server.id)).some((h) => h.address === address))
       throw userError("servers.ipPool.taken", { address });
     // The server last: what is still coming up is held by the first check, and is up by the second.
@@ -171,6 +174,8 @@ export async function assignAddressAs(
         .onConflictDoNothing()
         .returning({ id: ipAssignments.id });
       if (!given.length) throw userError("servers.ipPool.taken", { address });
+      // The pool may change while the server answers; a held address no longer can.
+      await assertDedicated();
       await moveNetworks(server.id, input.teamId, address);
       await markPending(server.id, input.teamId, input.appId ?? null);
     } catch (e) {

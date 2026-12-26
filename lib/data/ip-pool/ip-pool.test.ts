@@ -381,6 +381,16 @@ describe("the IP pool (DEP-282)", () => {
       .values(row("ipa_past", "2026-12-11T00:00:00.000Z"));
   });
 
+  test("an address shared while it is being given stays off the team", async () => {
+    onBind = async () => {
+      onBind = null;
+      await staff(() => setPoolAddress(SERVER_1, DEDICATED, "shared"));
+    };
+    await assert.rejects(giveTeamA(), refusal("servers.ipPool.notDedicated"));
+    assert.equal((await db.select().from(ipAssignments)).length, 0);
+    assert.equal(calls.at(-1)?.rpc, "unbindAddress");
+  });
+
   test("an assign that fails after the bind takes back the egress and the bind", async () => {
     failing = "setNetworkEgress";
     await assert.rejects(giveTeamA());
