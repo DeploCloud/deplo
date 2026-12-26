@@ -41,7 +41,8 @@
     "duplicate": "Label Traefik en double : {key}",
     "tooLarge": "Les labels Traefik doivent tenir dans 64 Kio et ne contenir ni saut de ligne ni octet nul",
     "interpolated": "Écrivez directement les valeurs des labels Traefik ; utilisez $$ pour un signe dollar littéral. Les variables d'environnement ne peuvent pas changer les autorisations du proxy.",
-    "valueMissing": "Écrivez une valeur pour le label Traefik {key}"
+    "valueMissing": "Écrivez une valeur pour le label Traefik {key}",
+    "anotherApps": "Le nom Traefik `{name}` appartient à une autre App ou à un domaine que celle-ci n'a plus. Utilisez un nom qui ne commence pas par `deplo-`."
   },
   "volumes": {
     "serviceMissing": "Le volume « {volume} » doit être monté dans le service compose « {service} », que ce fichier compose ne définit pas. Choisissez un service existant dans Paramètres → Stockage."

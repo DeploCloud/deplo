@@ -41,7 +41,8 @@
     "duplicate": "Duplicate Traefik label: {key}",
     "tooLarge": "Traefik labels must fit in 64 KiB and contain no line breaks or null bytes",
     "interpolated": "Write Traefik label values directly; use $$ for a literal dollar sign. Environment variables cannot change proxy permissions.",
-    "valueMissing": "Write a value for Traefik label {key}"
+    "valueMissing": "Write a value for Traefik label {key}",
+    "anotherApps": "The Traefik name `{name}` belongs to another App or to a domain this one no longer has. Use a name that does not start with `deplo-`."
   },
   "volumes": {
     "serviceMissing": "Volume \"{volume}\" is set to mount into compose service \"{service}\", which this compose file does not define. Pick an existing service in Settings → Storage."

@@ -215,3 +215,41 @@ test("clearing an unused Compose field preserves editor authorization", async ()
     traefikLabels: [label],
   });
 });
+
+test("a label naming another App's router is refused at save", async () => {
+  await db
+    .update(users)
+    .set({ canConfigureTraefik: true })
+    .where(eq(users.id, USER_1));
+  const [{ slug }] = await db
+    .select({ slug: apps.slug })
+    .from(apps)
+    .where(eq(apps.id, "app1"));
+  const rule = (name: string) => ({
+    key: `traefik.http.routers.${name}.rule`,
+    value: "Host(`shop.acme.com`)",
+  });
+  const compose = (name: string) =>
+    `services:\n  web:\n    image: nginx\n    labels:\n      ${rule(name).key}: x\n`;
+  await asUser(async () => {
+    await assert.rejects(
+      setAppTraefikLabels("app1", [rule("deplo-victim__1")]),
+      /belongs to another App/,
+    );
+    await setAppTraefikLabels("app1", [rule(`deplo-${slug}`)]);
+    await assert.rejects(
+      authorizeComposeTraefik(compose("deplo-victim")),
+      /belongs to another App/,
+    );
+    await assert.rejects(
+      updateAppSource("app1", {
+        source: "compose",
+        repo: null,
+        dockerImage: null,
+        compose: compose("deplo-victim"),
+      }),
+      /belongs to another App/,
+    );
+    await authorizeComposeTraefik(compose(`deplo-${slug}-web-x`), slug);
+  });
+});

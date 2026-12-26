@@ -280,3 +280,60 @@ test("the port hand-written labels route on is read from the labels as written",
   );
   assert.equal(customLabelPort([]), null);
 });
+
+const router = (name: string, kind = "http.routers", option = "rule") => ({
+  key: `traefik.${kind}.${name}.${option}`,
+  value: "x",
+});
+
+test("a label never names another App's router or service", () => {
+  const render = (labels: { key: string; value: string }[]) =>
+    renderCompose({
+      name: "deplo-shop",
+      image: "nginx",
+      port: 80,
+      appId: "p1",
+      network: "deplo-team-team_a",
+      deployKey: "shop",
+      routes: [],
+      env: {},
+      traefikLabels: labels,
+    });
+  for (const other of [
+    router("deplo-web"),
+    router("Deplo-web__1"),
+    router("deplo-shop-web"),
+    router("deplo-shop2"),
+    router("deplo-web", "tcp.routers"),
+    router("deplo-web", "http.services", "loadbalancer.server.port"),
+  ])
+    assert.throws(() => render([other]), /belongs to another App/, other.key);
+  for (const own of [
+    router("deplo-shop"),
+    router("deplo-shop__8080-http"),
+    router("shop-by-hand"),
+    router("deplo-sec", "http.middlewares", "headers.stsSeconds"),
+  ])
+    assert.doesNotThrow(() => render([own]), own.key);
+});
+
+test("a stack's label names only a router Deplo wrote for that stack", () => {
+  const compose = (name: string) =>
+    `services:\n  web:\n    image: n\n    labels:\n      - "traefik.http.routers.${name}.priority=5"\n`;
+  const own = labelsOf(
+    buildDoc(compose("by-hand"), { allowTraefikLabels: true }).services.web!,
+  )
+    .map(
+      (l) => /^traefik\.http\.routers\.(deplo-demo-[^.]+)\.rule=/.exec(l)?.[1],
+    )
+    .find(Boolean)!;
+  assert.doesNotThrow(() =>
+    buildDoc(compose(own), { allowTraefikLabels: true }),
+  );
+  for (const name of ["deplo-demo-shop", "deplo-web"])
+    assert.throws(
+      () => buildDoc(compose(name), { allowTraefikLabels: true }),
+      /belongs to another App/,
+      name,
+    );
+});

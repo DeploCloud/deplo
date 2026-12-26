@@ -41,7 +41,8 @@
     "duplicate": "Etiqueta de Traefik duplicada: {key}",
     "tooLarge": "Las etiquetas de Traefik deben caber en 64 KiB y no contener saltos de línea ni bytes nulos",
     "interpolated": "Escribe directamente los valores de las etiquetas de Traefik; usa $$ para un signo de dólar literal. Las variables de entorno no pueden cambiar los permisos del proxy.",
-    "valueMissing": "Escribe un valor para la etiqueta de Traefik {key}"
+    "valueMissing": "Escribe un valor para la etiqueta de Traefik {key}",
+    "anotherApps": "El nombre de Traefik `{name}` es de otra App o de un dominio que esta ya no tiene. Usa un nombre que no empiece por `deplo-`."
   },
   "volumes": {
     "serviceMissing": "El volumen \"{volume}\" está configurado para montarse en el servicio compose \"{service}\", que este archivo compose no define. Elige un servicio existente en Configuración → Almacenamiento."

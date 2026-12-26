@@ -41,7 +41,8 @@
     "duplicate": "Label do Traefik duplicada: {key}",
     "tooLarge": "As labels do Traefik precisam caber em 64 KiB e não ter quebras de linha nem bytes nulos",
     "interpolated": "Escreva os valores das labels do Traefik diretamente; use $$ para um cifrão literal. Variáveis de ambiente não podem mudar as permissões do proxy.",
-    "valueMissing": "Escreva um valor para a label do Traefik {key}"
+    "valueMissing": "Escreva um valor para a label do Traefik {key}",
+    "anotherApps": "O nome do Traefik `{name}` é de outra App ou de um domínio que esta não tem mais. Use um nome que não comece com `deplo-`."
   },
   "volumes": {
     "serviceMissing": "O volume \"{volume}\" está configurado para ser montado no serviço compose \"{service}\", que este arquivo compose não define. Escolha um serviço existente em Configurações → Armazenamento."

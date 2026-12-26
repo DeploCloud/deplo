@@ -127,7 +127,7 @@ async function sourceWriter(
   const { membership } = await requireAppCapability(id, "configure_apps");
   const teamId = membership.teamId;
   const [row] = await getDb()
-    .select({ serverId: appsTable.serverId })
+    .select({ serverId: appsTable.serverId, slug: appsTable.slug })
     .from(appsTable)
     .where(eq(appsTable.id, id))
     .limit(1);
@@ -139,7 +139,10 @@ async function sourceWriter(
     input.compose,
     serverId ? { id, teamId, serverId } : undefined,
   );
-  const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
+  const traefikLabelsBy = await authorizeComposeTraefik(
+    input.compose,
+    row?.slug,
+  );
   const servers = await listServersForTeam(teamId);
   return {
     teamId,

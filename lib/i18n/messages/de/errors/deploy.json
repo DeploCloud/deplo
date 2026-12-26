@@ -41,7 +41,8 @@
     "duplicate": "Doppeltes Traefik-Label: {key}",
     "tooLarge": "Traefik-Labels müssen in 64 KiB passen und dürfen keine Zeilenumbrüche oder Nullbytes enthalten",
     "interpolated": "Schreib die Werte von Traefik-Labels direkt; nutze $$ für ein wörtliches Dollarzeichen. Umgebungsvariablen können die Berechtigungen des Proxys nicht ändern.",
-    "valueMissing": "Schreib einen Wert für das Traefik-Label {key}"
+    "valueMissing": "Schreib einen Wert für das Traefik-Label {key}",
+    "anotherApps": "Der Traefik-Name `{name}` gehört einer anderen App oder einer Domain, die diese nicht mehr hat. Nimm einen Namen, der nicht mit `deplo-` beginnt."
   },
   "volumes": {
     "serviceMissing": "Das Volume \"{volume}\" soll in den Compose-Dienst \"{service}\" eingebunden werden, den diese Compose-Datei nicht definiert. Wähle unter Einstellungen → Speicher einen vorhandenen Dienst."

@@ -1,6 +1,7 @@
 import { interpolates, servicesOf } from "./compose-lint/document";
 import { labelEntries } from "./compose-lint/traefik-labels";
 import { userError } from "../i18n/user-error";
+import { stackName } from "./deploy-key";
 
 export type TraefikLabel = { key: string; value: string };
 
@@ -26,6 +27,30 @@ export function validateTraefikLabels(labels: TraefikLabel[]): TraefikLabel[] {
       throw userError("deploy.traefikLabels.interpolated");
     return { key, value };
   });
+}
+
+const DEPLO_PIECE =
+  /^traefik\.(?:http|tcp|udp)\.(?:routers|services)\.(deplo-[^.]*)/i;
+
+/**
+ * Deplo's own routers and services are named after an App, and the visits log reads whose a visit is from that name:
+ * a label names only its own App's. `generated` are the labels Deplo wrote; without them (a save) a stack's are let by.
+ */
+export function assertOwnRouters(
+  labels: TraefikLabel[],
+  slug: string | null,
+  generated?: string[],
+): void {
+  const written = generated?.map((l) => DEPLO_PIECE.exec(l)?.[1].toLowerCase());
+  const own = slug && stackName(slug);
+  for (const { key } of labels) {
+    const name = DEPLO_PIECE.exec(key.trim())?.[1].toLowerCase();
+    if (!name) continue;
+    if (own && (name === own || name.startsWith(`${own}__`))) continue;
+    if (written ? written.includes(name) : own && name.startsWith(`${own}-`))
+      continue;
+    throw userError("deploy.traefikLabels.anotherApps", { name });
+  }
 }
 
 export function traefikLabelsFrom(labels: unknown): TraefikLabel[] {
@@ -103,6 +128,8 @@ export function overlayTraefikLabels(
 ): string[] {
   if (!labels.length) return generated;
   const overrides = validateTraefikLabels(labels);
+  const slug = generated.find((l) => l.startsWith("deplo.slug="))?.slice(11);
+  assertOwnRouters(overrides, slug ?? null, generated);
   const generatedKeys = new Set(
     generated.map((entry) => entry.slice(0, entry.indexOf("=")).toLowerCase()),
   );

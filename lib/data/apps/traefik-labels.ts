@@ -8,6 +8,7 @@ import {
   userMayConfigureTraefik,
 } from "../../membership";
 import {
+  assertOwnRouters,
   composeTraefikLabels,
   validateTraefikLabels,
   type TraefikLabel,
@@ -22,11 +23,16 @@ import { userError } from "../../i18n/user-error";
 
 export async function authorizeComposeTraefik(
   compose: string | null | undefined,
+  /** The App's, once it has one. */
+  slug: string | null = null,
 ): Promise<string | null> {
   const services = composeTraefikLabels(compose);
   if (!services.size) return null;
   const { userId } = await requireConfigureTraefik();
-  for (const labels of services.values()) validateTraefikLabels(labels);
+  for (const labels of services.values()) {
+    validateTraefikLabels(labels);
+    assertOwnRouters(labels, slug);
+  }
   return userId;
 }
 
@@ -79,13 +85,14 @@ export async function setAppTraefikLabels(
   const validated = validateTraefikLabels(labels);
   await getDb().transaction(async (tx) => {
     const [app] = await tx
-      .select({ source: apps.source, compose: apps.compose })
+      .select({ source: apps.source, compose: apps.compose, slug: apps.slug })
       .from(apps)
       .where(and(eq(apps.id, appId), eq(apps.teamId, membership.teamId)))
       .for("update");
     if (!app) throw userError("apps.notFound");
     if (app.source === "compose")
       throw userError("apps.traefikLabels.composeOwns");
+    assertOwnRouters(validated, app.slug);
     await tx.delete(appTraefikLabels).where(eq(appTraefikLabels.appId, appId));
     if (validated.length)
       await tx
