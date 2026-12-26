@@ -1,9 +1,11 @@
-import Link from "@/components/ui/link";
-import { ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Card } from "@/components/ui/card";
+
+import { UnpluggedGraphic } from "@/components/art/scenes";
+import { AuthChrome } from "@/components/auth/auth-chrome";
+import { AuthFrame } from "@/components/auth/auth-frame";
+import { ScreenMessage } from "@/components/shared/screen-message";
 import { Button } from "@/components/ui/button";
-import { ConsentShell } from "@/components/oauth/consent-shell";
+import Link from "@/components/ui/link";
 
 export function ConsentRefusal({
   clientName,
@@ -16,27 +18,26 @@ export function ConsentRefusal({
 }) {
   const t = useTranslations("oauth.refusal");
   return (
-    <ConsentShell>
-      <Card>
-        <div className="grid justify-items-center gap-4 p-6 text-center">
-          <span className="flex size-14 items-center justify-center rounded-full bg-muted">
-            <ShieldAlert className="size-6 text-muted-foreground" />
-          </span>
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
-          </div>
-          <Button asChild variant="outline" className="w-full">
+    <AuthFrame>
+      <AuthChrome />
+      <div className="relative z-10 w-full">
+        <ScreenMessage
+          graphic={<UnpluggedGraphic className="h-auto w-100 max-w-full" />}
+          title={title}
+          description={
+            <>
+              {clientName
+                ? t("noAccess", { name: clientName })
+                : t("nothingConnected")}{" "}
+              {detail}
+            </>
+          }
+        >
+          <Button asChild variant="outline">
             <Link href="/">{t("back")}</Link>
           </Button>
-        </div>
-      </Card>
-
-      <p className="mt-4 text-center text-xs text-muted-foreground">
-        {clientName
-          ? t("noAccess", { name: clientName })
-          : t("nothingConnected")}
-      </p>
-    </ConsentShell>
+        </ScreenMessage>
+      </div>
+    </AuthFrame>
   );
 }

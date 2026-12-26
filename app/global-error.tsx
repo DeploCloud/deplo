@@ -1,6 +1,8 @@
 "use client";
 
+import type * as React from "react";
 import { useEffect, useSyncExternalStore } from "react";
+import { PageUpdatingGraphic, PanelDownGraphic } from "@/components/art/scenes";
 import { recoverableError, reloadWhenBack } from "@/lib/stale-build";
 import { lastBrandName } from "@/components/brand/brand-provider";
 import {
@@ -21,6 +23,17 @@ const pageLocale = () =>
   negotiateLocale(document.documentElement.lang) ??
   negotiateLocale(navigator.language) ??
   DEFAULT_LOCALE;
+// No stylesheet either, so the drawing gets its colours here.
+const INKS = {
+  "--background": "#000",
+  "--foreground": "#ededed",
+  "--secondary": "#0d0d0d",
+  "--border": "#1c1c1c",
+  "--ring": "#323232",
+  "--muted-foreground": "#686868",
+  "--success": "#50e3c2",
+  "--destructive": "#ff4444",
+} as React.CSSProperties;
 const noChange = () => () => {};
 
 export default function GlobalError({
@@ -62,16 +75,9 @@ export default function GlobalError({
         }}
       >
         <div style={{ textAlign: "center", padding: "2rem" }}>
-          <div
-            style={{
-              width: 0,
-              height: 0,
-              margin: "0 auto 1.5rem",
-              borderLeft: "12px solid transparent",
-              borderRight: "12px solid transparent",
-              borderTop: "20px solid #ededed",
-            }}
-          />
+          <div style={{ ...INKS, width: "15rem", margin: "0 auto 1.5rem" }}>
+            {recoverable ? <PageUpdatingGraphic /> : <PanelDownGraphic />}
+          </div>
           <h1 style={{ fontSize: "1.25rem", fontWeight: 600, margin: 0 }}>
             {text.title.replace("{brand}", lastBrandName())}
           </h1>

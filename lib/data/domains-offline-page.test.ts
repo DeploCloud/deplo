@@ -83,7 +83,11 @@ test("a preview address is served here too, though no domain row holds it", asyn
 test("an address nothing here claims still answers 404, and says so", async () => {
   const res = await answer("stranger.example.com");
   assert.equal(res.status, 404);
-  assert.match(await res.text(), /Nothing is served here/i);
+  const html = await res.text();
+  assert.match(html, /Nothing is served here/i);
+  // Drawn in the page itself: nothing else is served on this address.
+  assert.match(html, /<main><svg /);
+  assert.doesNotMatch(html, /<img|href=|url\(/);
 });
 
 test("a visitor reads the page in their browser's language, English when it is not offered", async () => {

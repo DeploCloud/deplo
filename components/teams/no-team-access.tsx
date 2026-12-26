@@ -1,46 +1,24 @@
-import Link from "@/components/ui/link";
-import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
-import { TeamAvatar } from "@/components/shared/user-avatar";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { LockedDoorGraphic } from "@/components/art/scenes";
+import { TeamLinks, type TeamLink } from "@/components/teams/team-links";
 
-export function NoTeamAccessScreen({
-  teams,
-}: {
-  teams: { id: string; name: string; slug: string; avatarUrl: string | null }[];
-}) {
+export function NoTeamAccessScreen({ teams }: { teams: TeamLink[] }) {
   const t = useTranslations("teams.noAccess");
   return (
-    <div className="flex min-h-svh items-center justify-center p-6">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-muted">
-            <Lock className="size-5 text-muted-foreground" />
+    <div className="mx-auto grid min-h-svh max-w-5xl content-center items-center gap-12 p-6 lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:gap-24">
+      <div className="min-w-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-md">
+        <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="mt-3 text-sm leading-6 text-balance text-muted-foreground">
+          {t("description")}
+        </p>
+        {teams.length > 0 && (
+          <div className="mt-7">
+            <TeamLinks teams={teams} />
           </div>
-          <CardTitle>{t("title")}</CardTitle>
-          <CardDescription className="mt-1">{t("description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {teams.map((t) => (
-              <Button key={t.id} asChild variant="outline" size="sm">
-                <Link href={`/${t.slug}`}>
-                  <TeamAvatar name={t.name} avatarUrl={t.avatarUrl} size="sm" />
-                  {t.name}
-                </Link>
-              </Button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+        )}
+      </div>
+      <LockedDoorGraphic className="h-auto w-full max-lg:order-first max-lg:mx-auto max-lg:max-w-md" />
     </div>
   );
 }
