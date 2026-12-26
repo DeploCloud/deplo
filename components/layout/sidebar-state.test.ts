@@ -5,6 +5,7 @@ import {
   parseMode,
   resizeStep,
   scrollFadeMask,
+  togglesSidebar,
 } from "./sidebar-state";
 
 test("past the floor the sidebar resizes", () => {
@@ -49,4 +50,25 @@ test("only an edge with more menu behind it fades", () => {
     scrollFadeMask(50, 300, 400)!,
     /#000 1.5rem, #000 calc\(100% - 1.5rem\)/,
   );
+});
+
+test('"[" typed in a code editor stays a character, and Cmd+[ stays Back', () => {
+  const inside = (hit: boolean) =>
+    ({
+      closest: (selector: string) =>
+        hit && selector.includes("contenteditable") ? {} : null,
+    }) as unknown as EventTarget;
+  const press = {
+    key: "[",
+    metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    target: inside(false),
+  };
+  assert.equal(togglesSidebar(press), true);
+  assert.equal(togglesSidebar({ ...press, target: inside(true) }), false);
+  assert.equal(togglesSidebar({ ...press, metaKey: true }), false);
+  assert.equal(togglesSidebar({ ...press, ctrlKey: true }), false);
+  const altGr = { ...press, ctrlKey: true, altKey: true };
+  assert.equal(togglesSidebar(altGr), true, "AltGr types it on many layouts");
 });

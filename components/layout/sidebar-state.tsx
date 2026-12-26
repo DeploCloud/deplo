@@ -36,6 +36,20 @@ export function scrollFadeMask(
   return `linear-gradient(transparent, #000 ${from}, #000 calc(100% - ${to}), transparent)`;
 }
 
+/** A bare "[" outside anything typed in: Cmd+[ is the browser's Back, and the code editors are contenteditable. */
+export function togglesSidebar(e: {
+  key: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+  target: EventTarget | null;
+}): boolean {
+  // AltGr, which many keyboards need for "[", reports as Ctrl+Alt.
+  if (e.key !== "[" || e.metaKey || (e.ctrlKey && !e.altKey)) return false;
+  const el = e.target as Element | null;
+  return !el?.closest?.("input, textarea, [contenteditable='true']");
+}
+
 export const nextMode = (mode: SidebarMode): SidebarMode =>
   mode === "expanded" ? "rail" : "expanded";
 
@@ -174,9 +188,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.key !== "[") return;
+      if (!togglesSidebar(e)) return;
       e.preventDefault();
       toggle();
     }
