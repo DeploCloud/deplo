@@ -35,15 +35,12 @@ export async function setDatabaseRunning(
   running: boolean,
 ): Promise<void> {
   const teamId = (await requireCapability("control_databases")).teamId;
-  const db = await requireDatabase(id, teamId);
-  const host = db.host;
-  const serverId = db.serverId;
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
     assertNotProvisioning(cur, "start");
     await assertNotPausedForMove("database", id);
     if (!running) await forgetRow({ kind: "database", id });
-    await switchDatabaseStack({ id, host, serverId }, running);
+    await switchDatabaseStack(cur, running);
   });
 }
 
@@ -237,11 +234,12 @@ export async function deleteDatabase(
 ): Promise<void> {
   const { membership } = await requireCapability("delete_databases");
   const actor = await actorName();
-  const db = await requireDatabase(id, membership.teamId);
-  const server = await getServerById(db.serverId);
-  const where = server ? server.name : "its server";
+  await requireDatabase(id, membership.teamId);
   await withKeyedLock(id, async () => {
     if (!(await databaseExists(id))) return;
+    const db = await requireDatabase(id, membership.teamId);
+    const server = await getServerById(db.serverId);
+    const where = server ? server.name : "its server";
     let failure: {
       key: "notRemoved" | "unreachable";
       error: string;

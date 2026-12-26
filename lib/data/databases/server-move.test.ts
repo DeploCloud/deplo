@@ -22,6 +22,7 @@ import { seedProject } from "../tokens/tokens-test-helpers";
 import { seedServer, SERVER_1 } from "../app-graph-test-helpers";
 import { seedDatabase } from "../backup-test-helpers";
 import { dbVolumeHostName } from "./stack";
+import { deleteDatabase, setDatabaseRunning } from "./lifecycle";
 import { moveDatabaseToEnvironment } from "./environment-move";
 import { relocateDatabaseOffServer, updateDatabase } from "./server-move";
 
@@ -253,6 +254,31 @@ test("a change of environment waits for the move", async () => {
     [`rerouted ${SERVER_2}`, `rerouted ${SERVER_2}`],
     log.join(),
   );
+});
+
+// They used to reach the server it had left: a delete reported done kept the data on the new one.
+test("a stop or a delete asked while the database moves follows it", async () => {
+  const as = <T>(fn: () => Promise<T>) =>
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+  let asked: Promise<void> | undefined;
+  midCopy = async () => {
+    asked = as(() => setDatabaseRunning("db_main", false));
+  };
+  await move();
+  await asked;
+  assert.equal(stopped.at(-1), SERVER_2);
+
+  await pg.exec(
+    `update databases set server_id = '${SERVER_1}', status = 'running'`,
+  );
+  log = [];
+  midCopy = async () => {
+    asked = as(() => deleteDatabase("db_main"));
+  };
+  await move();
+  await asked;
+  assert.equal(log.at(-1), `destroyed ${SERVER_2}`, log.join());
+  assert.equal((await db.select().from(databases)).length, 0);
 });
 
 test("a database lent to a copy of this Deplo is not started by an edit", async () => {
