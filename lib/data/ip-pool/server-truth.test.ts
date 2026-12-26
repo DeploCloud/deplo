@@ -37,6 +37,7 @@ import {
   LEFT,
   markOf,
   pg,
+  PROFILE,
   release,
   releaseFixture,
   SERVER_2,
@@ -261,7 +262,7 @@ test("files changed on a stopped database reach the server at Start, though its 
   assert.deepEqual(calls, ["reroute db-main"]);
 });
 
-test("a database a restart cut short can be redeployed, keeps its data and lets the address go", async () => {
+test("a database a restart cut short can be redeployed with its data and lets the address go, on hosting alone", async () => {
   const gone = await give(GONE);
   await rerouteDatabase("db_main");
   await setMain({ status: "provisioning" });
@@ -270,6 +271,10 @@ test("a database a restart cut short can be redeployed, keeps its data and lets 
   await assert.rejects(asOwner(() => redeployDatabase("db_main")));
 
   calls.length = 0;
+  const slot = globalThis as Record<symbol, unknown>;
+  slot[PROFILE] = "standard";
+  assert.equal(await reconcileInterruptedDatabases(), 0);
+  slot[PROFILE] = "hosting";
   assert.equal(await reconcileInterruptedDatabases(), 1);
   assert.equal(await reconcileInterruptedDatabases(), 0);
   await assert.rejects(giveToB(), blockedBy(/^main$/), "it is up on it still");

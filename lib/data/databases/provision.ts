@@ -47,6 +47,7 @@ import {
   rerouteDatabase,
   rerouteRequest,
 } from "./stack";
+import { isHostingProfile } from "../hosting/profile";
 import { releasesWaitingOn } from "../ip-pool/binding";
 import {
   assertHostPortAvailable,
@@ -264,6 +265,8 @@ export async function createDatabase(
 
 /** At startup: a database whose creation a restart cut short could be neither started nor redeployed. In error it can, with whatever data it has. */
 export async function reconcileInterruptedDatabases(): Promise<number> {
+  // On hosting it holds a customer's address for good; a standard Deplo keeps what it shows today.
+  if (!(await isHostingProfile())) return 0;
   const cut = await getDb()
     .update(databasesTable)
     .set({ status: "error" })
