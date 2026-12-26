@@ -556,12 +556,18 @@ export async function updateExtensionGrants(
           : undefined,
       ),
     );
-  // Every holder is read again against the new manifest: removed names and a narrower reach drop out.
+  // Read again against the new manifest: by row for what drops out, by role for a limited one whose holders have none yet.
+  const mine = `ext.${next.slug}.%`;
   const holders = await tx
     .selectDistinct({ id: membershipCapabilitiesTable.membershipId })
     .from(membershipCapabilitiesTable)
-    .where(like(membershipCapabilitiesTable.capability, `ext.${next.slug}.%`));
+    .where(like(membershipCapabilitiesTable.capability, mine));
+  const roles = await tx
+    .selectDistinct({ id: teamRoleCapabilitiesTable.roleId })
+    .from(teamRoleCapabilitiesTable)
+    .where(like(teamRoleCapabilitiesTable.capability, mine));
   await syncExtensionGrants(tx, { membershipIds: holders.map((h) => h.id) });
+  await syncExtensionGrants(tx, { roleIds: roles.map((r) => r.id) });
 }
 
 /** Takes the extension's function permissions out of every role and member; what installs next starts from its defaults. */

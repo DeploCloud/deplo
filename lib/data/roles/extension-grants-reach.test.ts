@@ -5,12 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
+import type { Manifest } from "@deplocloud/sdk/manifest";
 import { and, asc, eq, like } from "drizzle-orm";
 
 import { runWithIdentity } from "../../auth/request-context";
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
 import { membershipCapabilities } from "../../db/schema/control-plane/access-control";
+import { extensionInstallations } from "../../db/schema/control-plane/extensions";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { projects } from "../../db/schema/control-plane/projects";
 import { packDepx } from "../../extensions/depx-test-helpers";
@@ -45,6 +47,7 @@ const permissions = (reportReach: "team" | "resource") => [
 
 let db: TestDb;
 let pg: PGlite;
+let installed: string;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -80,7 +83,7 @@ beforeEach(async () => {
     updatedAt: nowIso(),
   });
   await ensureTeamRoles(getDb(), TEAM_A);
-  await install(
+  installed = await install(
     packDepx({
       slug: "dbg",
       name: "Dbg",
@@ -156,4 +159,22 @@ test("lifting a role's limit gives its holders no function permission the actor 
     }),
   );
   assert.deepEqual(await held(DEV), [INSPECT]);
+});
+
+test("an update that turns a team permission into a resource one reaches the limited roles holding it", async () => {
+  await limitedRole([REPORT]);
+  assert.deepEqual(await held(DEV), []);
+  const manifest = (reach: "team" | "resource") =>
+    ({
+      slug: "dbg",
+      user_permissions: permissions(reach),
+    }) as unknown as Manifest;
+  await getDb().transaction(async (tx) => {
+    await tx
+      .update(extensionInstallations)
+      .set({ manifest: manifest("resource") })
+      .where(eq(extensionInstallations.id, installed));
+    await updateExtensionGrants(tx, manifest("team"), manifest("resource"));
+  });
+  assert.deepEqual(await held(DEV), [REPORT]);
 });
