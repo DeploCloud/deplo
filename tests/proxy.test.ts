@@ -137,3 +137,20 @@ test("the installed app's files skip the sign-in redirect, and nothing else does
   ])
     assert.ok(guarded.test(page), `${page} must still pass through the proxy`);
 });
+
+test("a team whose name starts like a flat route is still a team page", () => {
+  const guarded = new RegExp(`^${config.matcher[0].source}$`);
+  for (const page of ["/apicella", "/api-team/apps/web", "/installers/logs"])
+    assert.ok(guarded.test(page), `${page} must reach the proxy`);
+  for (const flat of [
+    "/api/graphql",
+    "/install",
+    "/install.sh",
+    "/install-agent",
+    "/install-agent.sh",
+    "/install-agent/deplo-agent",
+    "/uninstall.sh",
+    "/uninstall-agent.sh",
+  ])
+    assert.ok(!guarded.test(flat), `${flat} answers without a session`);
+});

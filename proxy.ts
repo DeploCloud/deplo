@@ -132,7 +132,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!api|\\.well-known|_next/static|_next/image|favicon.ico|robots.txt|install|uninstall|manifest\\.webmanifest$|sw\\.js$|offline\\.html$|icon-(?:192|512)\\.png$|apple-icon\\.png$|logomark\\.svg$|extension-ui/[a-z0-9-]+\\.(?:css|woff2)$).*)",
+        "/((?!api(?:/|$)|\\.well-known|_next/static|_next/image|favicon.ico|robots.txt|(?:un)?install(?:-agent)?(?:\\.sh)?(?:/|$)|manifest\\.webmanifest$|sw\\.js$|offline\\.html$|icon-(?:192|512)\\.png$|apple-icon\\.png$|logomark\\.svg$|extension-ui/[a-z0-9-]+\\.(?:css|woff2)$).*)",
     },
   ],
 };
