@@ -3,6 +3,7 @@ import { after, mock, test } from "node:test";
 import { DeploError } from "@deplocloud/sdk/test";
 import { call } from "../src/shared/host";
 import { all, insert, one, update, writeKv } from "../src/shared/store";
+import { lifecycle } from "../src/engine";
 import { anActive, everyDeath, Lab, MANAGED } from "./engine-kit";
 import { aCustomer, aService, anIp } from "./host";
 
@@ -375,4 +376,33 @@ test("the logs go after the months of the settings", async () => {
     ]);
     assert.equal(await one("services", { id: "x" }), null);
   });
+});
+
+test("changes that Deplo cannot end do not stop the look at the others, and each gets its turn", async () => {
+  const lab = await anActive({}, ...Array(6).fill({ memory_mb: 512 }));
+  const suspend = lab.host.answers["apps.suspend"] as (i: unknown) => unknown;
+  const asked = new Set<string>();
+  lab.host.answers["apps.suspend"] = (i: { appId: string }) => {
+    asked.add(i.appId);
+    throw new DeploError("UNAVAILABLE", "Not now.");
+  };
+  for (let n = 1; n <= 6; n++)
+    await lab.run(async () => {
+      const s = (await one("services", { id: `svc_${n}` }))!;
+      const r = await lifecycle(s, "suspend", { by: "billing" });
+      assert.equal(!r.ok && r.error.code, "server_unreachable");
+    });
+  asked.clear();
+  lab.deplo.deleteApp((await lab.service("svc_7")).app_id!);
+  await minute(lab, 2);
+  assert.equal((await lab.service("svc_7")).state, "deleted");
+  await minute(lab, 2);
+  assert.equal(asked.size, 6, "each one was tried again");
+  lab.host.answers["apps.suspend"] = suspend;
+  await minute(lab, 3);
+  for (let n = 1; n <= 6; n++) {
+    const s = await lab.service(`svc_${n}`);
+    assert.deepEqual([s.state, s.job_json], ["suspended", null]);
+    assert.ok(lab.deplo.apps.get(s.app_id!)!.suspendedAt);
+  }
 });

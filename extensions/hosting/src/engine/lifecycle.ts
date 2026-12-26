@@ -14,10 +14,10 @@ import {
   at,
   dataOf,
   ELSEWHERE,
-  EPOCH,
   explained,
   type JobData,
   keyOf,
+  NEXT_MINUTE,
   openTeam,
   readTeam,
   Refused,
@@ -285,7 +285,7 @@ export async function lifecycle(
     run.data.op = asked;
     await run.save({
       state: AFTER[op],
-      checked_at: EPOCH,
+      next_run_at: at(),
       // Kept until it runs again: a refusal leaves it as it was.
       ...(op === "reactivate" ? {} : { suspended_by: stoppedBy(row, asked) }),
     });
@@ -295,7 +295,10 @@ export async function lifecycle(
 
 /** Ends a change that a dead run, or a server that did not answer, left half way. */
 export async function finishChange(service: ServiceRow): Promise<void> {
-  const token = await claim("services", keyOf(service));
+  // The others half way have their turn before this one comes back.
+  const token = await claim("services", keyOf(service), undefined, {
+    next_run_at: at(NEXT_MINUTE),
+  });
   const row = token && (await one("services", keyOf(service)));
   if (!row) return;
   const customer = await one("customers", { id: row.customer_id });

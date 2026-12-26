@@ -114,9 +114,36 @@ async function dropOldLogs(): Promise<void> {
   await remove("staff_actions", { at: { lt: months(staffLogMonths) } });
 }
 
+const CHANGES = 2;
+
+/** What a dead run, or no answer, left half way: a few each minute, and never all the time or the calls of the run. */
+async function finishChanges(budget: Budget): Promise<number> {
+  const now = at();
+  const half = await all(
+    "services",
+    {
+      job_json: { like: '%"op":{%' },
+      next_run_at: { lte: now },
+      lease_until: { lt: now },
+    },
+    { orderBy: [{ column: "next_run_at" }], limit: CHANGES },
+  );
+  for (const s of half) {
+    if (!budget.has(5_000)) break;
+    try {
+      await finishChange(s);
+    } catch (e) {
+      logFault("reconcile", e);
+      if (!(e instanceof Refused)) throw e;
+    }
+  }
+  return half.length;
+}
+
 /** Staff may act in Deplo's own pages, and Deplo tells nobody of a deletion: the rows learn it here. */
 export async function runReconcile(budget: Budget): Promise<void> {
   await dropOldLogs();
+  const changes = await finishChanges(budget);
   // Created and not deleted: a service that failed was never ready.
   const rows = await all(
     "services",
@@ -130,15 +157,13 @@ export async function runReconcile(budget: Budget): Promise<void> {
   };
   const { value: servers } = await attempt("servers.capacity", {});
   const ids = servers?.map((x) => x.serverId);
-  let left = CALLS - 1;
+  let left = CALLS - 1 - changes * HEAVY;
   for (const s of rows) {
     if (left < HEAVY || !budget.has(2_000)) return;
     left -= LOOK;
     try {
       if (dataOf(s).op) {
-        if (!budget.has(6_000)) return;
-        left -= HEAVY - LOOK;
-        await finishChange(s);
+        await update("services", keyOf(s), { checked_at: at() });
         continue;
       }
       const seen: Partial<ServiceRow> = { checked_at: at() };
