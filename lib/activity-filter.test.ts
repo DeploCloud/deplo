@@ -7,6 +7,7 @@ import {
   activityCountWindow,
   activityCountWindowLabel,
   activityHref,
+  parseActivityParams,
   scopedActivityFilter,
   type ActivityParams,
 } from "./activity-filter";
@@ -109,4 +110,12 @@ test("a base that is a tab keeps its query", () => {
     activityHref(EMPTY_ACTIVITY_PARAMS, "/settings/members/u1?tab=activity"),
     "/settings/members/u1?tab=activity",
   );
+});
+
+test("a day that does not exist is no filter", () => {
+  for (const day of ["2026-99-99", "2026-02-31", "0000-01-01", "9999-12-31"]) {
+    const p = parseActivityParams({ from: day, to: day });
+    assert.deepEqual([p.from, p.to], ["", ""], day);
+  }
+  assert.equal(parseActivityParams({ to: "2028-02-29" }).to, "2028-02-29");
 });

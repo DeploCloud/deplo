@@ -54,7 +54,12 @@ export function hasActivityFilters(p: ActivityParams): boolean {
   );
 }
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+// The shape alone lets 2026-02-31 through, which the database then refuses.
+function realDay(v: string): string {
+  if (!/^[12]\d{3}-\d{2}-\d{2}$/.test(v)) return "";
+  const at = new Date(`${v}T00:00:00.000Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().startsWith(v) ? v : "";
+}
 
 function one(v: string | string[] | undefined): string {
   return (Array.isArray(v) ? v[0] : v) ?? "";
@@ -71,8 +76,6 @@ export function parseActivityParams(
   sp: Record<string, string | string[] | undefined>,
 ): ActivityParams {
   const range = one(sp.range);
-  const from = one(sp.from);
-  const to = one(sp.to);
   return {
     actorUserIds: list(sp.actor),
     types: list(sp.event) as ActivityType[],
@@ -80,8 +83,8 @@ export function parseActivityParams(
     extensions: list(sp.extension),
     instance: one(sp.instance) === "1",
     range: ACTIVITY_RANGES.some((r) => r.value === range) ? range : "",
-    from: ISO_DAY.test(from) ? from : "",
-    to: ISO_DAY.test(to) ? to : "",
+    from: realDay(one(sp.from)),
+    to: realDay(one(sp.to)),
   };
 }
 
