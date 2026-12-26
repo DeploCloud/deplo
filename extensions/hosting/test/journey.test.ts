@@ -82,7 +82,7 @@ class Journey {
   private users = 0;
   private deploys = 0;
   private stoppedByStaff = false;
-  private ends: "running" | "error" = "running";
+  private ends: "running" | "error" | null = "running";
 
   constructor(seed: number) {
     this.roll = dice(seed);
@@ -125,7 +125,8 @@ class Journey {
   private async minute(): Promise<void> {
     mock.timers.tick(MINUTE);
     for (const a of this.deplo.apps.values())
-      if (a.status === "deploying") this.deplo.finish(a.id, this.ends);
+      if (a.status === "deploying" && this.ends)
+        this.deplo.finish(a.id, this.ends);
     this.deplo.sweep();
     for (const s of ["advance", "callbacks", "reconcile"] as const)
       await this.run(s, () => this.host.schedule(s));
@@ -256,13 +257,15 @@ class Journey {
   /** An order whose App never starts, which staff close: nothing is left, and sent again it stays closed. */
   async givenUp(order: string): Promise<void> {
     this.users = this.deploys = 0;
-    this.ends = "error";
+    // Not before the billing has its answer: a request repeated after the failure is a new attempt.
+    this.ends = null;
     const request = {
       order_id: order,
       product: APP.id,
       customer: { id: "55", name: "Mario Rossi", email: "mario@example.com" },
     };
     await this.bill("POST", "/services", request);
+    this.ends = "error";
     await this.settle("service.failed");
     this.ends = "running";
     const { id } = await this.host.inside(
