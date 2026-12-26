@@ -171,7 +171,7 @@ export function render(ctx: Ctx) {
       ),
     );
 
-  async function send({ customer }: CustomerCard) {
+  async function send({ customer, user }: CustomerCard) {
     const mine = turn;
     const sent = await ctx.call("customers.send_link", { id: customer.id });
     if (!sent) return;
@@ -192,7 +192,10 @@ export function render(ctx: Ctx) {
             "warn",
           )
         : notice(
-            t("ui.customers.sent", { email: customer.email, date }),
+            t("ui.customers.sent", {
+              email: user?.email ?? customer.email,
+              date,
+            }),
             "good",
           ),
     );

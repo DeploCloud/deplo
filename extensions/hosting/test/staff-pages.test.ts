@@ -181,3 +181,14 @@ test("only who may accept a server sees the button, and it is not red", async (t
   );
   assert.ok(good(rows).every((r) => !r.mayAccept));
 });
+
+test("the page says the address the link went to, not the one the order had", async (t) => {
+  const host = hosting();
+  const { userId } = host.deplo.addUser({ email: "anna@example.com" });
+  await seed(host, { customers: [{ user_id: userId }] });
+  const page = await openPage(t, host, "customers", {
+    query: { customer: "cus_1" },
+  });
+  await page.press("Send the activation link again");
+  assert.match(page.text(), /link sent to anna@example\.com/);
+});
