@@ -79,7 +79,7 @@ async function primaryTarget(
 ): Promise<{ service?: string; port?: number }> {
   const primary = (await loadDomainsForApp(appId)).find((d) => d.primary);
   return primary?.service
-    ? { service: primary.service, port: primary.port }
+    ? { service: primary.service, port: primary.port ?? undefined }
     : {};
 }
 
