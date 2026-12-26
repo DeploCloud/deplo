@@ -32,6 +32,8 @@ interface SchedulerState {
   owner: string;
   ticking: boolean;
   lastFireAt: Date | null;
+  // The schedules whose run still waits or runs: a slow queue must not grow by one more of each every minute.
+  going: Set<string>;
 }
 
 const KEY = Symbol.for("deplo.extensions.scheduler");
@@ -42,6 +44,7 @@ const state: SchedulerState = (g[KEY] ??= {
   owner: `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`,
   ticking: false,
   lastFireAt: null,
+  going: new Set(),
 });
 
 // What a panel before this one already fired in this minute.
@@ -89,14 +92,16 @@ export async function runExtensionSchedulerTick(
       if (!m.worker || isPaused(row, now)) return [];
       return (m.schedules ?? [])
         .filter((s) => cronMatches(s.cron, now))
-        .filter((s) => !fired?.has(`${row.id}:${s.id}`))
-        .map((s) =>
-          runWorker(
+        .map((s) => ({ s, key: `${row.id}:${s.id}` }))
+        .filter(({ key }) => !fired?.has(key) && !state.going.has(key))
+        .map(({ s, key }) => {
+          state.going.add(key);
+          return runWorker(
             row.id,
             { group: "schedules", name: s.id },
             { trigger: "cron" },
-          ),
-        );
+          ).finally(() => state.going.delete(key));
+        });
     });
     // The timer never awaits them: the host queues them, and the next tick must not wait.
     for (const run of due)

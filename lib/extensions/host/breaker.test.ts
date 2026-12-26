@@ -314,6 +314,28 @@ test("a cron schedule fires once a minute across panels, through the lease", asy
   );
 });
 
+test("a schedule whose last run has not ended is not queued again", async () => {
+  // Ahead of it in the shared queue, and stuck until its time is up.
+  const stuck = fn("loop");
+  const at = (minute: number) =>
+    runExtensionSchedulerTick(
+      new Date(Date.UTC(2026, 11, 19, 12, minute)),
+      "panel-a",
+    );
+  const quietly = quiet();
+  try {
+    const first = await at(0);
+    assert.equal(first.length, 1);
+    assert.deepEqual(await at(1), []);
+    await Promise.all([stuck, ...first]);
+  } finally {
+    quietly();
+  }
+  const next = await at(2);
+  assert.equal(next.length, 1);
+  await Promise.all(next);
+});
+
 test("a panel that restarts inside the minute does not fire its schedules again", async () => {
   const now = new Date();
   const fired = await runExtensionSchedulerTick(now, "panel-a");
