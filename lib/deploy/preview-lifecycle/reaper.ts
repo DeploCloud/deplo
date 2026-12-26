@@ -9,9 +9,16 @@ import { PREVIEW_TTL_DAYS_DEFAULT } from "./settings";
 import { SLOTLESS } from "./slots";
 import { teardownPreviewStack } from "./stack-teardown";
 
+// Rows that keep failing would hold the first places of every batch: each one starts after the last row of the one before.
+const startingAfter = (id: string) => [
+  sql`${appPreviewsTable.id} <= ${id}`,
+  appPreviewsTable.id,
+];
+
 export async function previewsDueForReaping(
   now: Date,
   limit: number,
+  retryAfter = "",
 ): Promise<{
   retry: { id: string; deployKey: string; tornDownAt: string | null }[];
   expired: { id: string; prNumber: number }[];
@@ -38,6 +45,7 @@ export async function previewsDueForReaping(
         ),
       ),
     )
+    .orderBy(...startingAfter(retryAfter))
     .limit(limit);
 
   const expired = await getDb()
@@ -110,7 +118,10 @@ export async function pruneClosedPreviews(
   return stale.length;
 }
 
-export async function openPreviewsForStateCheck(limit: number): Promise<
+export async function openPreviewsForStateCheck(
+  limit: number,
+  after = "",
+): Promise<
   {
     id: string;
     appId: string;
@@ -136,6 +147,6 @@ export async function openPreviewsForStateCheck(limit: number): Promise<
         ne(appsTable.repoRepo, ""),
       ),
     )
-    .orderBy(appPreviewsTable.updatedAt)
+    .orderBy(...startingAfter(after))
     .limit(limit);
 }

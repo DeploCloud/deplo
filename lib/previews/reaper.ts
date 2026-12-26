@@ -39,6 +39,9 @@ interface ReaperState {
   owner: string;
   lastSweepAt: number;
   ticking: boolean;
+  /** The last preview of each batch: the next sweep starts after it. */
+  lastRetried: string;
+  lastChecked: string;
 }
 
 const STATE_KEY = Symbol.for("deplo.preview.reaper");
@@ -49,6 +52,8 @@ const state: ReaperState = (g[STATE_KEY] ??= {
   owner: makeOwner(),
   lastSweepAt: 0,
   ticking: false,
+  lastRetried: "",
+  lastChecked: "",
 });
 
 export async function runPreviewReaperTick(
@@ -67,9 +72,14 @@ export async function runPreviewReaperTick(
     if (now.getTime() - state.lastSweepAt < SWEEP_INTERVAL_MS) return;
     state.lastSweepAt = now.getTime();
 
-    const { retry, expired } = await previewsDueForReaping(now, REAP_BATCH);
+    const { retry, expired } = await previewsDueForReaping(
+      now,
+      REAP_BATCH,
+      state.lastRetried,
+    );
 
     for (const p of retry) {
+      state.lastRetried = p.id;
       if (!(await acquireLease(PREVIEW_REAPER_LEASE, state.owner, new Date())))
         return;
       await retryPreviewTeardown(p.id).catch(() => false);
@@ -83,8 +93,12 @@ export async function runPreviewReaperTick(
 
     await pruneClosedPreviews(now, REAP_BATCH).catch(() => 0);
 
-    const open = await openPreviewsForStateCheck(STATE_CHECK_BATCH);
+    const open = await openPreviewsForStateCheck(
+      STATE_CHECK_BATCH,
+      state.lastChecked,
+    );
     for (const p of open) {
+      state.lastChecked = p.id;
       if (!p.installationId || !p.repo) continue;
       if (!(await acquireLease(PREVIEW_REAPER_LEASE, state.owner, new Date())))
         return;
