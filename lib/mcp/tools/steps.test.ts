@@ -163,13 +163,13 @@ test("update_database renames and pins a version in one call", async () => {
   const { data, error } = await runTool(ME, "update_database", {
     databaseId: "db_main",
     name: "primary",
-    version: "17",
+    version: "16.4",
   });
   assert.equal(error, undefined, error ?? "");
   assert.deepEqual((data as { changed: string[] }).changed, ["name", "image"]);
   const row = await databaseRow("db_main");
   assert.equal(row.name, "primary");
-  assert.equal(row.version, "17");
+  assert.equal(row.version, "16.4");
 });
 
 test("a port alone on a private database is refused, not silently dropped", async () => {
