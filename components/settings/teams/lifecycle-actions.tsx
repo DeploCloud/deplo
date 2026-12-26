@@ -244,7 +244,11 @@ export function useLifecycleActions(
         open={dialog === "close"}
         onOpenChange={opener("close")}
         title={tk("closeTitle", names)}
-        description={tk("closeDescription", { date: closesOn })}
+        description={
+          graceDays
+            ? tk("closeDescription", { date: closesOn })
+            : tk("closeNowDescription")
+        }
         confirmLabel={tk("close")}
         confirmText={target.slug}
         consequence={closeConsequence}
