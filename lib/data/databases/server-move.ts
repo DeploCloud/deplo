@@ -7,6 +7,7 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { getCurrentUser } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 import { markLinkedAppsPending } from "../database-links";
 import { encryptSecret } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
@@ -379,7 +380,7 @@ export async function startAfterCutMoves(): Promise<string[]> {
       if (started.includes(db.id))
         await recordActivity(
           "database",
-          `A restart interrupted moving database ${db.name}: it stays on its server and runs there again`,
+          activityText("databases.moveCut", { database: db.name }),
           "system",
           null,
           db.teamId,

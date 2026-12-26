@@ -85,6 +85,9 @@
     "payUrlChanged": "Ha cambiato il link per pagare di {app}",
     "payUrlRemoved": "Ha tolto il link per pagare di {app}"
   },
+  "databases": {
+    "moveCut": "Un riavvio ha interrotto lo spostamento di {database}: resta sul suo server e lì è di nuovo in esecuzione"
+  },
   "env": {
     "updated": "Variabile d'ambiente {key} aggiornata",
     "renamed": "Variabile d'ambiente {from} rinominata in {to}",
