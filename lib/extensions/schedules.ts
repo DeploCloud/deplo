@@ -4,13 +4,16 @@ import { randomBytes } from "node:crypto";
 import { hostname } from "node:os";
 
 import type { Manifest } from "@deplocloud/sdk/manifest";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, lt } from "drizzle-orm";
 
 import { cronMatches } from "../backups/cron";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
 import { getDb } from "../db/client";
-import { extensionInstallations } from "../db/schema/control-plane/extensions";
+import {
+  extensionInstallations,
+  extensionRuns,
+} from "../db/schema/control-plane/extensions";
 import {
   acquireLease,
   EXTENSION_SCHEDULER_LEASE,
@@ -41,6 +44,25 @@ const state: SchedulerState = (g[KEY] ??= {
   lastFireAt: null,
 });
 
+// What a panel before this one already fired in this minute.
+async function firedIn(now: Date): Promise<Set<string>> {
+  const start = minuteOf(now) * 60_000;
+  const rows = await getDb()
+    .select({
+      id: extensionRuns.installationId,
+      name: extensionRuns.mainAction,
+    })
+    .from(extensionRuns)
+    .where(
+      and(
+        eq(extensionRuns.trigger, "cron"),
+        gte(extensionRuns.startedAt, new Date(start).toISOString()),
+        lt(extensionRuns.startedAt, new Date(start + 60_000).toISOString()),
+      ),
+    );
+  return new Set(rows.map((r) => `${r.id}:${r.name}`));
+}
+
 /** Keeps this panel's host in step, then fires the due schedules once across every panel (the lease). */
 export async function runExtensionSchedulerTick(
   now: Date = new Date(),
@@ -56,16 +78,18 @@ export async function runExtensionSchedulerTick(
       return [];
     if (await schedulesPaused()) return [];
     if (!(await acquireLease(EXTENSION_SCHEDULER_LEASE, owner, now))) return [];
-    state.lastFireAt = now;
     const rows = await getDb()
       .select()
       .from(extensionInstallations)
       .where(eq(extensionInstallations.status, "active"));
+    const fired = state.lastFireAt ? null : await firedIn(now);
+    state.lastFireAt = now;
     const due = rows.flatMap((row) => {
       const m = row.manifest as Manifest;
       if (!m.worker || isPaused(row, now)) return [];
       return (m.schedules ?? [])
         .filter((s) => cronMatches(s.cron, now))
+        .filter((s) => !fired?.has(`${row.id}:${s.id}`))
         .map((s) =>
           runWorker(
             row.id,

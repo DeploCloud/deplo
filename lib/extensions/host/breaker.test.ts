@@ -280,6 +280,19 @@ test("a cron schedule fires once a minute across panels, through the lease", asy
   );
 });
 
+test("a panel that restarts inside the minute does not fire its schedules again", async () => {
+  const now = new Date();
+  const fired = await runExtensionSchedulerTick(now, "panel-a");
+  assert.equal(fired.length, 1);
+  await Promise.all(fired);
+  await db.update(extensionRuns).set({ startedAt: now.toISOString() });
+  // As stopExtensionScheduler leaves it, then a new process.
+  await releaseLease(EXTENSION_SCHEDULER_LEASE, "panel-a");
+  __forgetLastFire();
+  assert.equal((await runExtensionSchedulerTick(now, "panel-b")).length, 0);
+  await releaseLease(EXTENSION_SCHEDULER_LEASE, "panel-b");
+});
+
 test("the host runs only with experimental features on and a worker installed", async () => {
   assert.equal(await reconcileHost(), true);
   assert.ok(hostPid());
