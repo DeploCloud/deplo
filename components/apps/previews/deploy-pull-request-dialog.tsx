@@ -117,7 +117,7 @@ export function DeployPullRequestDialog({
           onSubmit={(e) => {
             e.preventDefault();
             const first = filtered[0];
-            if (first) void deploy(first.number);
+            if (first && !loading && busy === null) void deploy(first.number);
           }}
         >
           <DialogHeader>
