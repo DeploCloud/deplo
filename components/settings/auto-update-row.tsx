@@ -274,38 +274,8 @@ function ScheduleDialog({
   onSaved: () => Promise<void> | void;
 }) {
   const t = useTranslations("platform.autoUpdate.schedule");
-  const tc = useTranslations("common");
-  const [hour, setHour] = React.useState(status.hour);
-  const [timezone, setTimezone] = React.useState(status.timezone);
-  const [now, setNow] = React.useState(0);
-  const [saving, startSaving] = React.useTransition();
-
-  function reset(o: boolean) {
-    if (o) {
-      setHour(status.hour);
-      setTimezone(status.timezone);
-      setNow(Date.now());
-    }
-    onOpenChange(o);
-  }
-
-  function save(e: React.FormEvent) {
-    e.preventDefault();
-    startSaving(async () => {
-      const res = await gqlAction(SET, {
-        hour,
-        ...(timezone !== status.timezone ? { timezone } : {}),
-      });
-      if (!res.ok) return void toast.error(res.error);
-      toast.success(t("moved"));
-      onOpenChange(false);
-      await onSaved();
-    });
-  }
-
-  const [first, , last] = slotHours(hour);
   return (
-    <Dialog open={open} onOpenChange={reset}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("title", { product: "Deplo" })}</DialogTitle>
@@ -316,60 +286,101 @@ function ScheduleDialog({
             })}
           </DialogDescription>
         </DialogHeader>
-        <form className="grid gap-4" onSubmit={save}>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <FieldLabel
-                htmlFor="auto-update-hour"
-                info={t("hourInfo", {
-                  first: pad(first),
-                  second: pad((first + 1) % 24),
-                  last: pad(last),
-                })}
-              >
-                {t("hour")}
-              </FieldLabel>
-              <Select
-                value={String(hour)}
-                onValueChange={(v) => setHour(Number(v))}
-              >
-                <SelectTrigger id="auto-update-hour">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Array.from({ length: 24 }, (_, h) => (
-                    <SelectItem key={h} value={String(h)}>
-                      {pad(h)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <FieldLabel
-                htmlFor="auto-update-timezone"
-                info={t("timezoneInfo", { product: "Deplo" })}
-              >
-                {t("timezone")}
-              </FieldLabel>
-              <TimezonePicker
-                id="auto-update-timezone"
-                value={timezone}
-                onChange={setTimezone}
-                now={now}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              {tc("cancel")}
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {tc("save")}
-            </Button>
-          </DialogFooter>
-        </form>
+        <ScheduleForm
+          status={status}
+          onClose={() => onOpenChange(false)}
+          onSaved={onSaved}
+        />
       </DialogContent>
     </Dialog>
+  );
+}
+
+// Mounted with each opening, so it starts from the schedule in force and today's clock.
+function ScheduleForm({
+  status,
+  onClose,
+  onSaved,
+}: {
+  status: AutoUpdateStatus;
+  onClose: () => void;
+  onSaved: () => Promise<void> | void;
+}) {
+  const t = useTranslations("platform.autoUpdate.schedule");
+  const tc = useTranslations("common");
+  const [hour, setHour] = React.useState(status.hour);
+  const [timezone, setTimezone] = React.useState(status.timezone);
+  const [now] = React.useState(() => Date.now());
+  const [saving, startSaving] = React.useTransition();
+
+  function save(e: React.FormEvent) {
+    e.preventDefault();
+    startSaving(async () => {
+      const res = await gqlAction(SET, {
+        hour,
+        ...(timezone !== status.timezone ? { timezone } : {}),
+      });
+      if (!res.ok) return void toast.error(res.error);
+      toast.success(t("moved"));
+      onClose();
+      await onSaved();
+    });
+  }
+
+  const [first, , last] = slotHours(hour);
+  return (
+    <form className="grid gap-4" onSubmit={save}>
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <FieldLabel
+            htmlFor="auto-update-hour"
+            info={t("hourInfo", {
+              first: pad(first),
+              second: pad((first + 1) % 24),
+              last: pad(last),
+            })}
+          >
+            {t("hour")}
+          </FieldLabel>
+          <Select
+            value={String(hour)}
+            onValueChange={(v) => setHour(Number(v))}
+          >
+            <SelectTrigger id="auto-update-hour">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Array.from({ length: 24 }, (_, h) => (
+                <SelectItem key={h} value={String(h)}>
+                  {pad(h)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <FieldLabel
+            htmlFor="auto-update-timezone"
+            info={t("timezoneInfo", { product: "Deplo" })}
+          >
+            {t("timezone")}
+          </FieldLabel>
+          <TimezonePicker
+            id="auto-update-timezone"
+            value={timezone}
+            onChange={setTimezone}
+            now={now}
+          />
+        </div>
+      </div>
+      <DialogFooter>
+        <Button variant="outline" onClick={onClose}>
+          {tc("cancel")}
+        </Button>
+        <Button type="submit" disabled={saving}>
+          {tc("save")}
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }
