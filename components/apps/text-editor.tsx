@@ -91,7 +91,8 @@ export function TextEditor({
     const view = viewRef.current;
     if (!view) return;
     const current = view.state.doc.toString();
-    if (current !== value) {
+    // The editor holds LF only: a CRLF file would read as edited on open.
+    if (current !== value.replace(/\r\n?/g, "\n")) {
       view.dispatch({
         changes: { from: 0, to: current.length, insert: value },
       });
