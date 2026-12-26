@@ -14,7 +14,7 @@ import type { NameClash } from "@/components/apps/wizard/name-clash-dialog";
 import {
   hasBlockingErrors,
   type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
+} from "@/lib/deploy/compose-lint/diagnostics";
 import type { ComposeRouteCandidate } from "@/lib/deploy/compose-lint/routing";
 import { methodChoice } from "@/lib/apps/build-method";
 import { uploadArchive } from "@/lib/deploy/upload-client";

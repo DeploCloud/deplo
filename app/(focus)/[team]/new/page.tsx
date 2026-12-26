@@ -37,6 +37,7 @@ import {
   templateLogoDataUri,
 } from "@/lib/templates/catalog";
 import { loadComposeFromUrl } from "@/lib/templates/from-url";
+import { composeFacts } from "@/lib/deploy/compose-lint/facts";
 import {
   cloneHostLabel,
   parseCloneSource,
@@ -297,6 +298,9 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                 logo,
                 veil,
                 compose: blueprint?.compose ?? "",
+                facts: blueprint?.compose
+                  ? composeFacts(blueprint.compose)
+                  : undefined,
                 env: blueprint?.env ?? [],
                 expose: blueprint?.expose ?? null,
                 exposes: blueprint?.exposes ?? [],
@@ -322,6 +326,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                   ],
                   logo,
                   compose: blueprint.compose,
+                  facts: composeFacts(blueprint.compose),
                   env: blueprint.env,
                   expose: blueprint.expose,
                   exposes: blueprint.exposes,

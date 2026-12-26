@@ -17,7 +17,7 @@ import { Bone, Skeleton } from "@/components/ui/skeleton";
 import {
   needsHostAccess,
   type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
+} from "@/lib/deploy/compose-lint/diagnostics";
 import type { ComposeRouteCandidate } from "@/lib/deploy/compose-lint/routing";
 import type { DeploySource } from "@/lib/types/app";
 

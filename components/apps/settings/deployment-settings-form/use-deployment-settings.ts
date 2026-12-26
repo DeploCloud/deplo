@@ -15,7 +15,7 @@ import type { NeedsDedicatedIp } from "@/components/storage/database-exposure";
 import {
   hasBlockingErrors,
   type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
+} from "@/lib/deploy/compose-lint/diagnostics";
 import type { GithubInstallationDTO } from "@/lib/data/github";
 import type { AccessRequirement } from "@/lib/git/provider-access";
 import type {

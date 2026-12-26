@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { LintDiagnostic } from "@/lib/deploy/compose-lint/lint";
+import type { LintDiagnostic } from "@/lib/deploy/compose-lint/diagnostics";
 import type { DeploySource } from "@/lib/types/app";
 import type { BuildConfig } from "@/lib/types/build";
 import { serverLabel } from "@/lib/utils";

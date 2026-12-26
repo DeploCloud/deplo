@@ -24,10 +24,8 @@ import {
   completionKeymap,
   type CompletionSource,
 } from "@codemirror/autocomplete";
-import {
-  lintCompose,
-  type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
+import type { LintDiagnostic } from "@/lib/deploy/compose-lint/diagnostics";
+import { lintCompose } from "@/lib/deploy/compose-lint/lint";
 import { imageCompletionSource } from "@/components/apps/compose-image-complete";
 import {
   deploSyntaxHighlighting,

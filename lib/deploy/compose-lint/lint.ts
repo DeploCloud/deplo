@@ -12,6 +12,7 @@ import {
   deploImageMessage,
   stackBuilds,
 } from "../deplo-image";
+import type { LintDiagnostic, LintSeverity } from "./diagnostics";
 import { interpolates } from "./document";
 import { isValidPortMapping, unboundDnsPort } from "./host-ports";
 import {
@@ -29,30 +30,6 @@ import {
   isFilesConventionSource,
   volumeSource,
 } from "./volumes";
-
-export type LintSeverity = "error" | "warning" | "info";
-
-export const HOST_ACCESS_RULES: readonly string[] = [
-  "host-privileges",
-  "foreign-volume",
-  "bind-mount-absolute",
-  "bind-mount-escapes-sandbox",
-  "bind-mount-interpolated",
-];
-
-export function needsHostAccess(
-  diagnostics: readonly { rule: string }[],
-): boolean {
-  return diagnostics.some((d) => HOST_ACCESS_RULES.includes(d.rule));
-}
-
-export interface LintDiagnostic {
-  severity: LintSeverity;
-  message: string;
-  rule: string;
-  line: number;
-  column?: number;
-}
 
 interface YamlMark {
   line: number;
@@ -539,10 +516,6 @@ export function lintCompose(
     });
 
   return sortDiags(diags);
-}
-
-export function hasBlockingErrors(diags: LintDiagnostic[]): boolean {
-  return diags.some((d) => d.severity === "error");
 }
 
 function checkList(

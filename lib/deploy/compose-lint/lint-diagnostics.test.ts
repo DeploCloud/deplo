@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { DEFAULT_BRAND, setCurrentBrand } from "../../branding/current";
-import { lintCompose, needsHostAccess } from "./lint";
+import { needsHostAccess } from "./diagnostics";
+import { lintCompose } from "./lint";
 
 test("every message names the brand it is given, and the instance's own on the server", () => {
   const sources = [

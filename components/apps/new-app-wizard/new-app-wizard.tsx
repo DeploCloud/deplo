@@ -8,7 +8,6 @@ import { useUrlStep } from "@/lib/wizard-step";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { useBrand } from "@/components/brand/brand-provider";
 import { EmptyState } from "@/components/shared/empty-state";
 
 import type { GithubSelection } from "@/components/apps/github-repo-picker";
@@ -18,32 +17,19 @@ import {
   type GitDeployOptionsValue,
 } from "@/components/apps/git-deploy-options";
 import { ArchiveDropZone } from "@/components/apps/archive-drop-zone";
-import {
-  WizardCard,
-  WizardStage,
-  useStepSwap,
-} from "@/components/apps/wizard/wizard-card";
-import { SourceTiles } from "@/components/apps/wizard/source-tiles";
+import { WizardStage, useStepSwap } from "@/components/apps/wizard/wizard-card";
 import { templatesHref } from "@/lib/overview-links";
-import { ComposeDialog } from "@/components/apps/wizard/compose-dialog";
-import {
-  EnvDraftDialog,
-  type DraftEnvRow,
-  type LinkableSharedVar,
+import type {
+  DraftEnvRow,
+  LinkableSharedVar,
 } from "@/components/apps/wizard/env-draft-dialog";
+import { onDemand } from "@/components/shared/on-demand";
 import {
   NameClashDialog,
   type NameClash,
 } from "@/components/apps/wizard/name-clash-dialog";
 
-import {
-  lintCompose,
-  type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
-import {
-  composeServiceNames,
-  composeRouteCandidates,
-} from "@/lib/deploy/compose-lint/routing";
+import type { ComposeFacts } from "@/lib/deploy/compose-lint/facts";
 import { validateComposeUpArgs } from "@/lib/deploy/compose-args";
 import {
   clearPendingArchive,
@@ -77,6 +63,7 @@ import {
 } from "./create-app";
 import { AppNameField, DetailsStep } from "./details-step";
 import { SourceFields } from "./source-fields";
+import { PlacementMeta, SourceStep } from "./source-step";
 import { TemplateInputs } from "./template-inputs";
 import {
   nameFromArchive,
@@ -95,6 +82,19 @@ import type {
   WizardTemplate,
 } from "./types";
 import { NewAppNoServerArt } from "@/components/art/apps";
+
+const ComposeDialog = onDemand(() =>
+  import("@/components/apps/wizard/compose-dialog").then(
+    (m) => m.ComposeDialog,
+  ),
+);
+const EnvDraftDialog = onDemand(() =>
+  import("@/components/apps/wizard/env-draft-dialog").then(
+    (m) => m.EnvDraftDialog,
+  ),
+);
+
+const NO_COMPOSE: ComposeFacts = { services: [], routes: [], diagnostics: [] };
 
 export function NewAppWizard({
   servers,
@@ -145,7 +145,6 @@ export function NewAppWizard({
   const t = useTranslations("newApp");
   const tw = useTranslations("newApp.wizard");
   const format = useFormatter();
-  const brand = useBrand().name;
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const isTemplate = Boolean(template);
@@ -206,9 +205,8 @@ export function NewAppWizard({
   const [dockerImage, setDockerImage] = React.useState("");
   const [uploadFile, setUploadFile] = React.useState<File | null>(dropped);
   const [compose, setCompose] = React.useState(template?.compose ?? "");
-  const [composeDiags, setComposeDiags] = React.useState<LintDiagnostic[]>(
-    () => (template?.compose ? lintCompose(template.compose, brand) : []),
-  );
+  const [facts, setFacts] = React.useState(template?.facts ?? NO_COMPOSE);
+  const { services: composeServices, diagnostics: composeDiags } = facts;
   const [extraRouted, setExtraRouted] = React.useState<string[]>([]);
   const [cloneTarget, setCloneTarget] = React.useState<CloneTarget>(() => ({
     destinationKey:
@@ -291,22 +289,14 @@ export function NewAppWizard({
     if (value.repo) suggestName(nameFromRepo(value.repo));
   }
 
-  function onComposeSaved(next: string, diagnostics: LintDiagnostic[]) {
+  function onComposeSaved(next: string, saved: ComposeFacts) {
     setCompose(next);
-    setComposeDiags(diagnostics);
+    setFacts(saved);
     setExtraRouted([]);
-    suggestName(composeServiceNames(next)[0] ?? "");
+    suggestName(saved.services[0] ?? "");
   }
 
-  const composeServices = React.useMemo(
-    () => (compose.trim() ? composeServiceNames(compose) : []),
-    [compose],
-  );
-  const routeCandidates = React.useMemo(
-    () =>
-      compose.trim() && !isTemplate ? composeRouteCandidates(compose) : [],
-    [compose, isTemplate],
-  );
+  const routeCandidates = isTemplate ? NO_COMPOSE.routes : facts.routes;
   const primaryService = routeCandidates.find((c) => c.isPrimary) ?? null;
   const composeArgsProblem = composeUpArgs.trim()
     ? validateComposeUpArgs(composeUpArgs.trim())
@@ -677,13 +667,15 @@ export function NewAppWizard({
         )}
       </WizardStage>
 
-      <ComposeDialog
-        open={composeOpen}
-        onOpenChange={setComposeOpen}
-        value={compose}
-        onSave={onComposeSaved}
-        title={isTemplate ? templateTitle(template!) : "Docker Compose"}
-      />
+      {useCompose && (
+        <ComposeDialog
+          open={composeOpen}
+          onOpenChange={setComposeOpen}
+          value={compose}
+          onSave={onComposeSaved}
+          title={isTemplate ? templateTitle(template!) : "Docker Compose"}
+        />
+      )}
       <NameClashDialog
         clashes={clash?.clashes ?? []}
         open={clash !== null}
@@ -713,43 +705,5 @@ export function NewAppWizard({
         }}
       />
     </>
-  );
-}
-
-export function SourceStep({
-  meta,
-  value,
-  onSelect,
-  templatesHref,
-}: {
-  meta: React.ReactNode;
-  value: DeploySource | null;
-  onSelect: (source: DeploySource) => void;
-  templatesHref: string;
-}) {
-  const t = useTranslations("newApp");
-  return (
-    <WizardCard
-      title={t("title")}
-      description={t("wizard.sourceDescription")}
-      meta={meta}
-    >
-      <SourceTiles
-        value={value}
-        onSelect={onSelect}
-        templatesHref={templatesHref}
-      />
-    </WizardCard>
-  );
-}
-
-export function PlacementMeta({ label }: { label: React.ReactNode }) {
-  const t = useTranslations("newApp.wizard");
-  return (
-    <p className="text-xs text-muted-foreground">
-      {t.rich("creatingIn", {
-        place: () => <span className="text-foreground">{label}</span>,
-      })}
-    </p>
   );
 }
