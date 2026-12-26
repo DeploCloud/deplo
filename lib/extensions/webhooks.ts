@@ -94,6 +94,11 @@ export type WebhookResult =
   // The caller stopped waiting; the run goes on.
   | { kind: "timeout" };
 
+const pausedUntil = (at: string): WebhookResult => ({
+  kind: "paused",
+  retryAfterSec: Math.max(1, Math.ceil((Date.parse(at) - Date.now()) / 1000)),
+});
+
 function checkedAnswer(value: unknown): WebhookAnswer | string {
   const parsed = webhookAnswer.safeParse(value);
   return parsed.success
@@ -150,13 +155,7 @@ export async function receiveWebhook(
   );
   const hook = await declaredWebhook(row, id, opts.public);
   if (!row || !hook) return { kind: "unknown" };
-  if (isPaused(row))
-    return {
-      kind: "paused",
-      retryAfterSec: Math.ceil(
-        (Date.parse(row.pausedUntil!) - received) / 1000,
-      ),
-    };
+  if (isPaused(row)) return pausedUntil(row.pausedUntil!);
   const caller = `${installationId}:${id}:${clientKeyAddress(opts.ip ?? "unknown")}`;
   const ahead = waiting.get(caller) ?? 0;
   if (opts.public) {
@@ -195,6 +194,7 @@ export async function receiveWebhook(
           windowMs: 60_000,
         });
       if (!hook.sync) return { kind: "accepted" };
+      if (outcome.pausedUntil) return pausedUntil(outcome.pausedUntil);
       if (answer === null) return { kind: "failed" };
       if (typeof answer === "string") {
         console.error(

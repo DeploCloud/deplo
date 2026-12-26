@@ -26,7 +26,7 @@ import { BACKOFF_MS, isPaused, recordFailure } from "../breaker";
 import { UPTIME, zipDepx } from "../depx-test-helpers";
 import { __forgetLastFire, runExtensionSchedulerTick } from "../schedules";
 import { reconcileHost, runWorker } from "../worker-run";
-import { hostPid, startHost, stopHost } from "./process";
+import { executeInHost, hostPid, startHost, stopHost } from "./process";
 import { asAdmin, install, probeDepx, seedInstance } from "./host-test-helpers";
 
 let db: TestDb;
@@ -99,6 +99,7 @@ test("5 failures pause the worker; the card says so, and Activity has each one",
     failure: null,
     message: "The extension is paused after repeated errors. Try again later.",
     code: "UNAVAILABLE",
+    pausedUntil: row.pausedUntil,
   });
 
   const events = await db
@@ -109,6 +110,31 @@ test("5 failures pause the worker; the card says so, and Activity has each one",
   assert.equal(keys.filter((k) => k === "instance.extensionFailed").length, 5);
   assert.equal(keys.filter((k) => k === "instance.extensionPaused").length, 1);
   assert.ok(events.every((e) => e.teamId === null));
+});
+
+test("runs already queued when the pause comes do not start, nor lift it", async () => {
+  const restore = quiet();
+  let outcomes;
+  try {
+    for (let i = 0; i < 4; i++) await fn("boom");
+    outcomes = await Promise.all([fn("boom"), fn("counter"), fn("boom")]);
+  } finally {
+    restore();
+  }
+  const row = await installation();
+  assert.equal(isPaused(row), true);
+  assert.equal(row.pauses, 1);
+  const paused = {
+    ok: false,
+    failure: null,
+    message: "The extension is paused after repeated errors. Try again later.",
+    code: "UNAVAILABLE",
+    pausedUntil: row.pausedUntil,
+  };
+  assert.deepEqual(outcomes.slice(1), [paused, paused]);
+  const runs = await db.select().from(extensionRuns);
+  assert.equal(runs.filter((r) => r.failure).length, 5);
+  assert.ok(runs.every((r) => r.trigger === "install" || r.finishedAt));
 });
 
 test("a pause alerts each team's channels once, however many runs fail together", async () => {
@@ -365,6 +391,29 @@ test("a host the system cannot start is tried again, and the run waiting for it 
     process.execPath = node;
     restore();
   }
+});
+
+test("a host that dies while a run is asked for its turn does not lose or blame it", async () => {
+  startHost();
+  const first = hostPid()!;
+  const outcome = await executeInHost({
+    slug: "probe",
+    source: "export const functions = { ok: () => 1 };",
+    group: "functions",
+    name: "ok",
+    input: null,
+    timeoutMs: 5_000,
+    memoryLimitMb: 8,
+    onCall: async () => ({ ok: true, value: null }),
+    turn: async () => {
+      if (hostPid() !== first) return null;
+      process.kill(first, "SIGKILL");
+      while (hostPid() === first) await sleep(10);
+      return null;
+    },
+    ended: async () => {},
+  });
+  assert.deepEqual(outcome, { ok: true, value: 1 });
 });
 
 test("a host that dies is started again, and the run it held fails as a crash", async () => {

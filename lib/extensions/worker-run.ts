@@ -29,7 +29,7 @@ import { isPaused, isPublicRun, recordFailure, recordSuccess } from "./breaker";
 import { installationDir } from "./files";
 import { executeInHost, startHost, stopHost } from "./host/process";
 import type { Toast } from "./host/executor-own";
-import type { Group, Outcome } from "./host/protocol";
+import type { Failure, Group, Outcome } from "./host/protocol";
 import { hostCall, type CallContext } from "./host/sdk-host";
 import { judgeClick, judgeTrigger, openRun, type Trigger } from "./judge";
 
@@ -55,6 +55,11 @@ export async function clickRefusal(
   return userError("instance.extensions.noPermission");
 }
 
+const paused = (row: { pausedUntil: string | null }) => ({
+  ...skipped(userError("instance.extensions.paused").localized),
+  pausedUntil: row.pausedUntil!,
+});
+
 /** Runs one export of an installation's worker: one run in the log, a fresh VM, and its outcome on the breaker. */
 export async function runWorker(
   installationId: string,
@@ -65,7 +70,7 @@ export async function runWorker(
     userId?: string;
     input?: unknown;
   },
-): Promise<Outcome & { toasts?: Toast[] }> {
+): Promise<Outcome & { toasts?: Toast[]; pausedUntil?: string }> {
   const [row] = await getDb()
     .select()
     .from(extensionInstallations)
@@ -75,8 +80,7 @@ export async function runWorker(
     return skipped(userError("instance.extensions.off").localized);
   if (!(await experimentalFeaturesOn()))
     return skipped(userError("instance.extensions.off").localized);
-  if (isPaused(row))
-    return skipped(userError("instance.extensions.paused").localized);
+  if (isPaused(row)) return paused(row);
   const click = opts.trigger === "ui";
   if (click && !Object.hasOwn(manifest.actions ?? {}, target.name))
     return skipped(
@@ -92,6 +96,19 @@ export async function runWorker(
     userId: opts.userId,
   });
   const toasts: Toast[] = [];
+  const stranger = isPublicRun(manifest, {
+    trigger: opts.trigger,
+    name: target.name,
+  });
+  // When this run's failure is on the breaker: the pause it brought, or null.
+  let counted: Promise<string | null> = Promise.resolve(null);
+  const count = async (failure: Failure, message: string) => {
+    await getDb()
+      .update(extensionRuns)
+      .set({ failure, error: message.slice(0, 1_000) })
+      .where(eq(extensionRuns.id, run.id));
+    return stranger ? null : recordFailure(installationId);
+  };
   let outcome: Outcome;
   try {
     // Waits out an update switching version; one that switched meanwhile runs again on the new version.
@@ -133,6 +150,18 @@ export async function runWorker(
       memoryLimitMb: manifest.worker.memoryLimitMb ?? DEFAULT_MEMORY_MB,
       // A call arrives in the context of whoever started the host: a click is judged on its own sign-in.
       onCall: click ? AsyncLocalStorage.bind(onCall) : onCall,
+      // Bound for the language of who clicked.
+      turn: AsyncLocalStorage.bind(async () => {
+        const [at] = await getDb()
+          .select({ pausedUntil: extensionInstallations.pausedUntil })
+          .from(extensionInstallations)
+          .where(eq(extensionInstallations.id, installationId));
+        return at && isPaused(at) ? paused(at) : null;
+      }),
+      ended: (o) => {
+        if (!o.ok && o.failure) counted = count(o.failure, o.message);
+        return counted;
+      },
     });
   } finally {
     await getDb()
@@ -146,18 +175,10 @@ export async function runWorker(
     .where(eq(extensionDecisions.runId, run.id));
   for (const { teamId } of touched)
     if (teamId) publishTeamChanged(teamId, "extension", run.userId);
-  const stranger = isPublicRun(manifest, {
-    trigger: opts.trigger,
-    name: target.name,
-  });
   if (outcome.ok) {
     if (!stranger) await recordSuccess(installationId);
   } else if (outcome.failure) {
-    await getDb()
-      .update(extensionRuns)
-      .set({ failure: outcome.failure, error: outcome.message.slice(0, 1_000) })
-      .where(eq(extensionRuns.id, run.id));
-    const until = stranger ? null : await recordFailure(installationId);
+    const until = await counted;
     console.error(
       `[extension:${row.slug}] ${target.group}.${target.name} failed (${outcome.failure}): ${outcome.message}`,
     );

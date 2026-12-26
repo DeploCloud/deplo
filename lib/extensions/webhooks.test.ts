@@ -548,6 +548,25 @@ test("a stranger's failure leaves the card and the slots alone, one of its own d
   assert.match((await card()).lastError!, /boom/);
 });
 
+test("a request queued when the pause comes is told when to come back", async () => {
+  const fails = (spin = 0) =>
+    runWorker(
+      id,
+      { group: "webhooks", name: "incoming" },
+      {
+        trigger: "webhook",
+        input: { body: JSON.stringify({ fail: true, spin }) },
+      },
+    );
+  for (let i = 1; i < FAILURES_TO_PAUSE; i++) await fails();
+  const last = fails(600);
+  await new Promise((r) => setTimeout(r, 200));
+  const res = await post(ask);
+  await last;
+  assert.equal(res.status, 503);
+  assert.ok(Number(res.headers.get("retry-after")) > 0);
+});
+
 test("a worker that cannot start is still paused by its own runs", async () => {
   await asProfile();
   writeFileSync(

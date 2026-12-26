@@ -19,6 +19,10 @@ export interface Execution {
   timeoutMs: number;
   memoryLimitMb: number;
   onCall: (action: string, input: string) => Promise<CallReply>;
+  // Asked when its turn in the queue comes: an outcome ends it there, null starts it.
+  turn: () => Promise<Outcome | null>;
+  // The next turn waits for it, so a failure that pauses the worker is counted by then.
+  ended: (o: Outcome) => Promise<unknown>;
 }
 
 interface Job extends Execution {
@@ -37,6 +41,8 @@ interface HostState {
   wanted: boolean;
   queue: Job[];
   current: Job | null;
+  counted: Promise<unknown>;
+  // Set only while the child has the current job.
   watchdog: ReturnType<typeof setTimeout> | null;
   restart: ReturnType<typeof setTimeout> | null;
 }
@@ -49,6 +55,7 @@ const state: HostState = (g[KEY] ??= {
   wanted: false,
   queue: [],
   current: null,
+  counted: Promise.resolve(),
   watchdog: null,
   restart: null,
 });
@@ -134,7 +141,7 @@ function onExit(child: ChildProcess): void {
   state.child = null;
   state.ready = false;
   const job = state.current;
-  if (job)
+  if (job && state.watchdog)
     settle(job, {
       ok: false,
       failure: "crash",
@@ -161,6 +168,7 @@ function settle(job: Job, outcome: Outcome): void {
   if (state.watchdog) clearTimeout(state.watchdog);
   state.watchdog = null;
   state.current = null;
+  state.counted = job.ended(outcome).catch(() => {});
   job.done(outcome);
   pump();
 }
@@ -171,6 +179,24 @@ function pump(): void {
   if (!job) return;
   state.current = job;
   const child = state.child;
+  void state.counted
+    .then(() => job.turn())
+    .catch((e) => {
+      console.error(`[extension:${job.slug}] its turn failed:`, e);
+      return null;
+    })
+    .then((outcome) => {
+      if (state.current !== job) return;
+      if (outcome) return settle(job, outcome);
+      if (state.child === child && state.ready) return start(child, job);
+      // The host died meanwhile: first in line for the next one.
+      state.current = null;
+      state.queue.unshift(job);
+      pump();
+    });
+}
+
+function start(child: ChildProcess, job: Job): void {
   state.watchdog = setTimeout(() => {
     // Nothing queued may start on a child about to die.
     state.ready = false;
