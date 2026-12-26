@@ -322,3 +322,20 @@ test("a save that leaves the Cloudflare switch alone keeps a drifted domain rout
     [["example.com", 8080]],
   );
 });
+
+test("a path route that goes leaves its hostname's www redirect in place", async () => {
+  await asUser1(() =>
+    addDomain("prj_1", "example.com", { port: 3000, www: "toThis" }),
+  );
+  const api = await asUser1(() =>
+    addDomain("prj_1", "example.com", { port: 4000, pathPrefix: "/api" }),
+  );
+  const target = async () => (await byName("www.example.com"))?.redirectTo;
+
+  await asUser1(() => updateDomain(api.id, { name: "api.example.com" }));
+  assert.equal(await target(), "example.com", "the path moved to another host");
+
+  await asUser1(() => updateDomain(api.id, { name: "example.com" }));
+  await asUser1(() => removeDomain(api.id));
+  assert.equal(await target(), "example.com", "the path was removed");
+});

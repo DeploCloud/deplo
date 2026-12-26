@@ -116,9 +116,9 @@ export async function repointRedirects(
   newName: string,
   teamId: string,
 ): Promise<void> {
-  const dependents = (await loadDomainsForApp(appId)).filter(
-    (d) => d.redirectTo === oldName,
-  );
+  const all = await loadDomainsForApp(appId);
+  if (all.some((d) => d.name === oldName)) return;
+  const dependents = all.filter((d) => d.redirectTo === oldName);
   if (dependents.length === 0) return;
   const nextCounterpart = wwwCounterpart(newName);
   for (const dep of dependents) {

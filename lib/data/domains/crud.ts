@@ -505,18 +505,17 @@ export async function removeDomain(id: string): Promise<string> {
   if (!dom) throw userError("notFound");
   await requireAppCapability(dom.appId, "manage_domains");
   const rest = (await loadDomainsForApp(dom.appId)).filter((d) => d.id !== id);
-  const dependents = rest.filter((d) => d.redirectTo === dom.name);
+  // Another path of this hostname still answers: what redirects to it stays.
+  const hostStays = rest.some((d) => d.name === dom.name);
+  const dependents = hostStays
+    ? []
+    : rest.filter((d) => d.redirectTo === dom.name);
   const orphaned = dependents.filter((d) => d.source === "redirect");
   const freed = dependents.filter((d) => d.source !== "redirect");
-  const orphanedIds = new Set(orphaned.map((d) => d.id));
   const heldDns = await takeDomainDns([dom, ...orphaned].map((d) => d.id));
   const heir = dom.primary
     ? successorPrimary(
-        rest.filter(
-          (d) =>
-            !orphanedIds.has(d.id) &&
-            (!d.redirectTo || d.redirectTo === dom.name),
-        ),
+        rest.filter((d) => !d.redirectTo || freed.includes(d)),
         dom,
       )
     : null;
