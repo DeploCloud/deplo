@@ -225,7 +225,7 @@ export function DeploySourceCard({
 
           {source === "compose" && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <FieldLabel
                   className="flex items-center gap-1.5"
                   info={t("composeInfo")}
