@@ -8,7 +8,6 @@ import { selfUpdateServerAgent } from "./agent-lifecycle";
 import { SELF_UPDATE_TIMEOUT_MS } from "./deadlines";
 import {
   __resetReleaseCacheForTests,
-  __resetReleaseCacheForTests,
   resolveAgentRelease,
 } from "../../agent/release";
 import { setStoredPublicBaseUrl } from "../../public-url";
