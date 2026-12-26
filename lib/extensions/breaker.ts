@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Manifest } from "@deplocloud/sdk/manifest";
 import {
   and,
   count,
@@ -38,6 +39,14 @@ export const isPaused = (
   now: Date = new Date(),
 ): boolean => !!row.pausedUntil && new Date(row.pausedUntil) > now;
 
+/** Whether a run is a stranger's: anyone can call a public webhook, so it says nothing to the breaker. */
+export const isPublicRun = (
+  m: Partial<Manifest>,
+  run: { trigger: string; name: string },
+): boolean =>
+  run.trigger === "webhook" &&
+  (m.webhooks ?? []).some((w) => w.id === run.name && w.public);
+
 /** Counts a failure already written on its run; returns the time it is paused until, or null. */
 export async function recordFailure(
   installationId: string,
@@ -47,6 +56,7 @@ export async function recordFailure(
     .select({
       pauses: extensionInstallations.pauses,
       resumedAt: extensionInstallations.resumedAt,
+      manifest: extensionInstallations.manifest,
     })
     .from(extensionInstallations)
     .where(eq(extensionInstallations.id, installationId));
@@ -58,8 +68,12 @@ export async function recordFailure(
       new Date(now.getTime() - FAILURE_WINDOW_MS).toISOString(),
       row.resumedAt,
     );
-    const [{ n }] = await getDb()
-      .select({ n: count() })
+    const failed = await getDb()
+      .select({
+        trigger: extensionRuns.trigger,
+        name: extensionRuns.mainAction,
+        n: count(),
+      })
       .from(extensionRuns)
       .where(
         and(
@@ -67,8 +81,12 @@ export async function recordFailure(
           isNotNull(extensionRuns.failure),
           gt(extensionRuns.startedAt, since),
         ),
-      );
-    trip = n >= FAILURES_TO_PAUSE;
+      )
+      .groupBy(extensionRuns.trigger, extensionRuns.mainAction);
+    const own = failed.filter(
+      (f) => !isPublicRun(row.manifest as Partial<Manifest>, f),
+    );
+    trip = own.reduce((sum, f) => sum + f.n, 0) >= FAILURES_TO_PAUSE;
   }
   if (!trip) return null;
   const wait = BACKOFF_MS[Math.min(row.pauses, BACKOFF_MS.length - 1)];

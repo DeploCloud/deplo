@@ -21,7 +21,8 @@ import { activityText } from "../i18n/activity-text";
 import { nowIso } from "../ids";
 import { dispatchInstanceAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
-import { isPaused, recordFailure, recordSuccess } from "./breaker";
+import { rateLimit } from "../security";
+import { isPaused, isPublicRun, recordFailure, recordSuccess } from "./breaker";
 import { installationDir } from "./files";
 import { executeInHost, startHost, stopHost } from "./host/process";
 import type { Toast } from "./host/executor-own";
@@ -125,24 +126,39 @@ export async function runWorker(
     .where(eq(extensionDecisions.runId, run.id));
   for (const { teamId } of touched)
     if (teamId) publishTeamChanged(teamId, "extension", run.userId);
-  if (outcome.ok) await recordSuccess(installationId);
-  else if (outcome.failure) {
+  const stranger = isPublicRun(manifest, {
+    trigger: opts.trigger,
+    name: target.name,
+  });
+  if (outcome.ok) {
+    if (!stranger) await recordSuccess(installationId);
+  } else if (outcome.failure) {
     await getDb()
       .update(extensionRuns)
       .set({ failure: outcome.failure, error: outcome.message.slice(0, 1_000) })
       .where(eq(extensionRuns.id, run.id));
-    const until = await recordFailure(installationId);
+    const until = stranger ? null : await recordFailure(installationId);
     console.error(
       `[extension:${row.slug}] ${target.group}.${target.name} failed (${outcome.failure}): ${outcome.message}`,
     );
-    await recordActivity(
-      "instance",
-      activityText("instance.extensionFailed", {
-        name: manifest.name,
-        error: outcome.message,
-      }),
-      PRODUCT,
-    );
+    // No pause stops a stranger's failures, so they get one row an hour.
+    const told =
+      !stranger ||
+      (
+        await rateLimit(`extension-failed:${installationId}`, {
+          limit: 1,
+          windowMs: 3_600_000,
+        })
+      ).ok;
+    if (told)
+      await recordActivity(
+        "instance",
+        activityText("instance.extensionFailed", {
+          name: manifest.name,
+          error: outcome.message,
+        }),
+        PRODUCT,
+      );
     if (until) {
       await recordActivity(
         "instance",

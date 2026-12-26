@@ -1,5 +1,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
 import type { Manifest } from "@deplocloud/sdk/manifest";
@@ -16,10 +18,14 @@ import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { rateLimits } from "../db/schema/control-plane/instance";
 import { invalidateFrozen } from "../data/deplo-move/freeze";
 import { listExtensions } from "../data/extension-packages";
+import { activities } from "../db/schema/control-plane/activity";
 import { nowIso } from "../ids";
+import { FAILURES_TO_PAUSE } from "./breaker";
 import { packDepx } from "./depx-test-helpers";
 import { asAdmin, install, seedInstance } from "./host/host-test-helpers";
+import { installationDir } from "./files";
 import { stopHost } from "./host/process";
+import { runWorker } from "./worker-run";
 
 import { POST } from "@/app/api/extensions/[id]/hooks/[hook]/[[...rest]]/route";
 import {
@@ -43,7 +49,8 @@ const WORKER = {
 const depx = packDepx(
   {
     slug: "hooked",
-    permissions: [],
+    permissions: ["cron"],
+    schedules: [{ id: "tick", cron: "* * * * *" }],
     webhooks: [
       { id: "incoming", label: "Tells the report" },
       { id: "ask", label: "Answers", sync: true },
@@ -57,6 +64,7 @@ const depx = packDepx(
     if (b.fail) throw new Error("boom");
     return b;
   };
+  export const schedules = { tick: () => null };
   export const webhooks = {
     incoming: (r) => { read(r); console.log("got " + JSON.stringify(r)); },
     ask: (r) => {
@@ -485,6 +493,51 @@ test("one IP has ten waiting at most, so another still gets its answer", async (
   assert.equal(PUBLIC_IP_WAITING, 10);
   // Once they are done, it may ask again.
   assert.equal((await post(PUBLIC, {}, from("203.0.113.9"))).status, 200);
+});
+
+test("a stranger's requests never pause the extension, its own runs still do", async () => {
+  await asProfile();
+  const paused = async () =>
+    (await db.select().from(extensionInstallations))[0].pausedUntil !== null;
+  for (let i = 0; i < FAILURES_TO_PAUSE + 2; i++)
+    assert.equal((await post(PUBLIC, { fail: true })).status, 502);
+  assert.equal(await paused(), false);
+  const shown = (await db.select().from(activities)).filter(
+    (a) => a.messageKey === "instance.extensionFailed",
+  );
+  assert.equal(shown.length, 1, "nor fill the Activity");
+  for (let i = 0; i < FAILURES_TO_PAUSE; i++) {
+    assert.equal(await paused(), false, `after ${i} of its own`);
+    await runWorker(
+      id,
+      { group: "webhooks", name: "incoming" },
+      { trigger: "webhook", input: { body: '{"fail":true}' } },
+    );
+  }
+  assert.equal(await paused(), true);
+  // Back from the pause, one more of a stranger's is still not one of its own.
+  await db
+    .update(extensionInstallations)
+    .set({ pausedUntil: new Date(Date.now() - 1_000).toISOString() });
+  assert.equal((await post(PUBLIC, { fail: true })).status, 502);
+  assert.equal((await post(PUBLIC)).status, 200);
+});
+
+test("a worker that cannot start is still paused by its own runs", async () => {
+  await asProfile();
+  writeFileSync(
+    join(installationDir(id), "worker/index.mjs"),
+    "throw new Error('broken');",
+  );
+  for (let i = 0; i < FAILURES_TO_PAUSE; i++) {
+    assert.equal((await post(PUBLIC)).status, 502);
+    await runWorker(
+      id,
+      { group: "schedules", name: "tick" },
+      { trigger: "cron" },
+    );
+  }
+  assert.equal((await post(PUBLIC)).status, 503);
 });
 
 test("a frozen Deplo answers no webhook, a paused extension says when to retry", async () => {
