@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hosting } from "./host";
+import { insert } from "../src/shared/store";
+import { aProduct, hosting } from "./host";
 import { held, openPage } from "./page";
 import { seed } from "./staff-fixtures";
 
@@ -57,3 +58,19 @@ for (const [area, query] of [
     assert.equal(title(page), undefined);
     assert.ok(page.body.all("table").length);
   });
+
+test("products: what is being written stays when another one goes on sale", async (t) => {
+  const host = hosting();
+  await host.inside(() => insert("products", aProduct({ active: false })));
+  const page = await openPage(t, host, "products");
+  const answers = held(host, "products.activate");
+  click(page, "Put on sale");
+  const done = await answers.arrived(1);
+  click(page, "New product");
+  while (!page.body.all('[data-field="name"]').length)
+    await new Promise((d) => setImmediate(d));
+  page.control("name").value = "Pack";
+  done();
+  await page.settle();
+  assert.equal(page.control("name").value, "Pack");
+});

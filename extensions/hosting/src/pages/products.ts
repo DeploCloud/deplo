@@ -120,6 +120,8 @@ const inMode = (mode: Mode, name: AddonName) =>
 export function render(ctx: Ctx) {
   const { root, t, call } = ctx;
   let templates: InstanceTemplate[] | null = null;
+  // Counts the forms opened: a list that comes late never takes one off the page.
+  let forms = 0;
   const loadTemplates = async () =>
     (templates ??= (await call("products.templates", {}))?.value ?? null);
 
@@ -211,7 +213,9 @@ export function render(ctx: Ctx) {
     if (await sureToSell(p)) await activate(p, true);
   }
   async function activate(p: ProductRow, active: boolean) {
-    if (await call("products.activate", { id: p.id, active })) await list();
+    const mine = forms;
+    const done = await call("products.activate", { id: p.id, active });
+    if (done && mine === forms) await list();
   }
   async function stop(p: ProductRow) {
     const sure = await confirm(ctx, {
@@ -223,6 +227,7 @@ export function render(ctx: Ctx) {
   }
 
   async function edit(old: ProductRow | null) {
+    forms++;
     if (!templates) {
       root.replaceChildren(skeleton(ctx, 6));
       // A package can be written all the same.
