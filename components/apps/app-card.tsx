@@ -50,13 +50,7 @@ function LiveCardStatusDot({
   const { status, neverDeployed } = cardStatus(project, liveState);
   // DEP-279: a grey dot reads as "stopped"; a suspended App says why.
   if (project.readOnly) return <SuspendedBadge label={t("suspended")} />;
-  const statusLabel = neverDeployed
-    ? t("notDeployed")
-    : status === "idle"
-      ? t("idle")
-      : status === "active"
-        ? t("active")
-        : status.charAt(0).toUpperCase() + status.slice(1);
+  const statusLabel = t(neverDeployed ? "notDeployed" : status);
   return (
     <span title={statusLabel} className="inline-flex items-center">
       <AppStatusIndicator
