@@ -47,7 +47,8 @@ export interface ProjectCardData {
 export function ProjectContainerCard({
   project,
   view = "grid",
-  canManage = true,
+  canOrganize,
+  canDelete,
   dragHandle,
   dragActive = false,
   dropActive = false,
@@ -56,7 +57,8 @@ export function ProjectContainerCard({
 }: {
   project: ProjectCardData;
   view?: "grid" | "list";
-  canManage?: boolean;
+  canOrganize: boolean;
+  canDelete: boolean;
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
   dropActive?: boolean;
@@ -118,7 +120,7 @@ export function ProjectContainerCard({
         </Link>
       </K.Item>
       {bulk.items(K)}
-      {canManage && (
+      {canOrganize && (
         <>
           <K.Item onSelect={rename.start}>
             <Pencil className="size-4" />
@@ -128,6 +130,10 @@ export function ProjectContainerCard({
             <Palette className="size-4" />
             {tk("changeColour")}
           </K.Item>
+        </>
+      )}
+      {canDelete && (
+        <>
           <K.Separator />
           <K.Item variant="destructive" onSelect={() => setDeleteOpen(true)}>
             <Trash2 className="size-4" />
@@ -192,7 +198,7 @@ export function ProjectContainerCard({
     <span className="block truncate font-medium">{rename.name}</span>
   );
 
-  const dialogs = canManage ? (
+  const dialogs = (
     <>
       <ColorPickerDialog
         open={colorOpen}
@@ -215,7 +221,7 @@ export function ProjectContainerCard({
         onRestored={onRestored}
       />
     </>
-  ) : null;
+  );
 
   const card =
     view === "list" ? (

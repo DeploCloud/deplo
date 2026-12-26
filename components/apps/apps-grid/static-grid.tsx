@@ -18,7 +18,8 @@ export function StaticGrid({
   view,
   canMoveApps,
   canManageAllFolders,
-  canManageProjects,
+  canOrganizeProjects,
+  canDeleteProjects,
   environments,
   liveStates,
   onDeleted,
@@ -39,7 +40,8 @@ export function StaticGrid({
               key={p.id}
               project={p}
               view={view}
-              canManage={canManageProjects}
+              canOrganize={canOrganizeProjects}
+              canDelete={canDeleteProjects}
               onDeleted={() => onDeleted([p.id])}
               onRestored={() => onRestored([p.id])}
             />

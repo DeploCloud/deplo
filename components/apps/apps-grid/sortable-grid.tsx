@@ -62,7 +62,8 @@ export function SortableGrid({
   canCreateFolder,
   canCreateProject,
   canManageAllFolders,
-  canManageProjects,
+  canOrganizeProjects,
+  canDeleteProjects,
   environments,
   liveStates,
   onDeleted,
@@ -180,7 +181,7 @@ export function SortableGrid({
 
   const canDeleteSelection =
     selectionCount > 0 &&
-    (selectedProjectIds.length === 0 || canManageProjects) &&
+    (selectedProjectIds.length === 0 || canDeleteProjects) &&
     (selectedAppIds.length + selectedFolderIds.length === 0 ||
       canManageAllFolders);
 
@@ -427,7 +428,8 @@ export function SortableGrid({
                         <ProjectContainerCard
                           project={p}
                           view={view}
-                          canManage={canManageProjects}
+                          canOrganize={canOrganizeProjects}
+                          canDelete={canDeleteProjects}
                           dragHandle={handle}
                           dragActive={dragActive}
                           dropActive={isOver && activeIsApp}
@@ -525,7 +527,8 @@ export function SortableGrid({
             <ProjectContainerCard
               project={activeProject}
               view={view}
-              canManage={canManageProjects}
+              canOrganize={canOrganizeProjects}
+              canDelete={canDeleteProjects}
             />
           </DragStack>
         ) : activeFolder ? (

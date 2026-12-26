@@ -88,6 +88,9 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     canCreateDatabase,
     canCreateFolder,
     canCreateProject,
+    canOrganizeProjects,
+    canDeleteProjects,
+    canManageEnvironments,
     canMoveApps,
     firstRun,
     activityDatabases,
@@ -103,6 +106,9 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     hasCapability("create_databases"),
     hasCapability("create_folders"),
     hasCapability("create_projects"),
+    hasCapability("organize_projects"),
+    hasCapability("delete_projects"),
+    hasCapability("manage_environments"),
     hasCapabilityAnywhere("move_apps"),
     welcomePending(),
     reachesWholeTeam().then(async (wide) =>
@@ -367,7 +373,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
                   }))}
                   selectedId={selectedEnv.id}
                   canManage={
-                    (canDeploy || isAdmin) && !openProject.migrationRunId
+                    canManageEnvironments && !openProject.migrationRunId
                   }
                 />
               ) : undefined
@@ -425,7 +431,8 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
               canCreateFolder={canCreateFolder}
               canCreateProject={canCreateProject}
               canManageAllFolders={canManageAllFolders}
-              canManageProjects={isAdmin || canDeploy}
+              canOrganizeProjects={canOrganizeProjects}
+              canDeleteProjects={canDeleteProjects}
               environments={
                 openProject
                   ? environments.map((e) => ({ id: e.id, name: e.name }))

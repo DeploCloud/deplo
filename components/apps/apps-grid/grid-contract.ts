@@ -25,7 +25,8 @@ export interface AppsGridProps {
   canCreateFolder: boolean;
   canCreateProject: boolean;
   canManageAllFolders: boolean;
-  canManageProjects: boolean;
+  canOrganizeProjects: boolean;
+  canDeleteProjects: boolean;
   environments?: { id: string; name: string }[];
   leading?: ReactNode;
   /** What the server found when it rendered the page, so no App shows its stored status as live. */
