@@ -159,6 +159,23 @@ test("an instance past a stop it never passed is told why nothing is offered", (
   });
 });
 
+test("a developer build with the mode off is told how to get newer commits", () => {
+  const stopped = {
+    ...base,
+    devBuild: true,
+    fleet: fleet(),
+    info: info({
+      latest: "v0.9.2",
+      stop: { version: "v0.9.2", reason: "older database", waiting: false },
+    }),
+  };
+  const hero = heroState(stopped);
+  assert.equal(hero.title, "Turn on developer mode to get new commits");
+  assert.match(hero.line, /About Deplo ten times/);
+  const on = { ...stopped, info: { ...stopped.info, devBranch: "canary" } };
+  assert.equal(heroState(on).line, "older database");
+});
+
 test("a server behind is progress; a failed one needs attention", () => {
   const rolling = heroState({
     ...base,

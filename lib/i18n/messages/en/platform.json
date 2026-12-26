@@ -178,6 +178,8 @@
       "commitBlocked": "Commit {sha} can't be installed yet",
       "gettingReady": "Getting ready for the next update",
       "cantInstall": "{product} {version} can't be installed yet",
+      "devOff": "Turn on developer mode to get new commits",
+      "devOffLine": "Set the channel to Canary in General, then click the version in About {product} ten times. Or wait for the next release.",
       "needsAttention": "A server needs attention",
       "updatingServers": "Updating your servers",
       "serversOn": "{done} of {total, plural, one {# server is} other {# servers are}} on the latest version.",

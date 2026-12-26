@@ -4,7 +4,7 @@ import type { AutoUpdateStatus } from "@/components/settings/auto-update-row";
 import type { StrandedExtension } from "@/lib/extensions/compat";
 import type { DocsTopic } from "@/lib/docs";
 import type { Messages } from "@/lib/i18n/catalog";
-import { DEPLO_COMMIT } from "@/lib/version";
+import { DEPLO_COMMIT, DEPLO_DEV_BUILD } from "@/lib/version";
 import type { RunningUpdate } from "@/components/layout/update-state";
 import { shownVersion } from "./deplo-about-dialog";
 import type { FleetSummary } from "./fleet-agents";
@@ -76,10 +76,12 @@ export function heroState(
     fleet,
     error,
     commit = DEPLO_COMMIT,
+    devBuild = DEPLO_DEV_BUILD,
   }: {
     info: UpdateInfo | null;
     version: string;
     commit?: string;
+    devBuild?: boolean;
     updating: RunningUpdate | null;
     stalled: boolean;
     manual: string | null;
@@ -144,6 +146,12 @@ export function heroState(
       tone: "warn",
       title: t("commitBlocked", { sha: info.dev.sha.slice(0, 7) }),
       line: info.dev.blocked,
+    };
+  if (info.stop && !info.stop.waiting && devBuild && !info.devBranch)
+    return {
+      tone: "warn",
+      title: t("devOff"),
+      line: t("devOffLine", { product }),
     };
   if (info.stop)
     return info.stop.waiting

@@ -178,6 +178,8 @@
       "commitBlocked": "Le commit {sha} ne peut pas encore être installé",
       "gettingReady": "Préparation de la prochaine mise à jour",
       "cantInstall": "{product} {version} ne peut pas encore être installé",
+      "devOff": "Activez le mode développeur pour recevoir les nouveaux commits",
+      "devOffLine": "Mettez le canal sur Canary dans Général, puis cliquez dix fois sur la version dans À propos de {product}. Ou attendez la prochaine version.",
       "needsAttention": "Un serveur demande votre attention",
       "updatingServers": "Mise à jour de vos serveurs",
       "serversOn": "Serveurs à la dernière version : {done} sur {total, plural, other {#}}.",
