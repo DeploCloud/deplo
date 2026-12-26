@@ -2,7 +2,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 
 import { __resetServerConnectionForTests } from "@/lib/server-connection";
-import { callFunction } from "./call-client";
+import { callFunction, fetchToken } from "./call-client";
 import { pageError } from "./shell-protocol";
 
 const realFetch = globalThis.fetch;
@@ -84,4 +84,9 @@ test("the function's own error passes as it is", async () => {
     ),
   );
   assert.deepEqual(await failure(), { code: "CONFLICT", message: "taken" });
+});
+
+test("a token answer cut off on the way is no token", async () => {
+  answering(() => new Response('{"token":"ect1'));
+  assert.equal(await fetchToken("ext_1"), null);
 });

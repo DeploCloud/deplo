@@ -20,7 +20,9 @@ export async function fetchToken(
     `/api/extensions/${installationId}/token${slug ? "" : "?area=instance"}`,
     { method: "POST", headers: slug ? { [TEAM_HEADER]: slug } : {} },
   ).catch(() => null);
-  return res?.ok ? ((await res.json()) as Token) : null;
+  return res?.ok
+    ? ((await res.json().catch(() => null)) as Token | null)
+    : null;
 }
 
 // The route's own refusals, before any function runs: a page only reads the code.
