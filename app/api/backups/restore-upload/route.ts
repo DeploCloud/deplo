@@ -81,8 +81,6 @@ export const POST = withRequestLocale(async function POST(
       }
     },
     cancel() {
-      void events.return(undefined);
-      // A generator abandoned before its first next() runs no finally, so cleanup needs this too.
       void restore.abandon();
     },
   });

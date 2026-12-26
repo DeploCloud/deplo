@@ -66,6 +66,7 @@ export async function prepareUploadRestore(input: {
 
   let opened: Awaited<ReturnType<typeof openUploadRestore>> | null = null;
   let target: ResolvedTarget;
+  let received = false;
   try {
     await assertNoBackupStarting(teamId, input.targetId);
     const reader = input.body.getReader();
@@ -80,7 +81,7 @@ export async function prepareUploadRestore(input: {
     const blocked = uploadRestoreRefusal(target);
     if (blocked) throw blocked;
 
-    const uploaded = uploadChunks(head, reader);
+    const uploaded = uploadChunks(head, reader, () => (received = true));
     const wrapped = encrypted
       ? { ageIdentity: input.recoveryKey.trim(), chunks: uploaded }
       : await wrapPlaintextUpload(uploaded);
@@ -167,7 +168,20 @@ export async function prepareUploadRestore(input: {
     }
   }
 
-  return { events: relay(), abandon: () => finish(INTERRUPTED) };
+  const events = relay();
+  return {
+    events,
+    /** Nobody reads the events any more: a restore that has the whole file goes on, as cutting it leaves half the data. */
+    abandon: async () => {
+      if (received) {
+        while (!(await events.next()).done);
+        return;
+      }
+      void events.return(undefined);
+      // A generator abandoned before its first next() runs no finally, so cleanup needs this too.
+      await finish(INTERRUPTED);
+    },
+  };
 }
 
 export function uploadRestoreRefusal(target: {
@@ -196,12 +210,13 @@ async function readUploadHead(
 async function* uploadChunks(
   head: Buffer,
   reader: ReadableStreamDefaultReader<Uint8Array>,
+  onReceived: () => void,
 ): AsyncGenerator<Buffer, void, unknown> {
   try {
     if (head.length > 0) yield head;
     for (;;) {
       const { done, value } = await reader.read();
-      if (done) return;
+      if (done) return onReceived();
       yield Buffer.from(value);
     }
   } finally {

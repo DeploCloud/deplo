@@ -400,3 +400,66 @@ test("an upload restore running when the suspension arrives does not bring the A
     __setAgentConnectorForTest();
   }
 });
+
+// Closing the tab used to cut the restore halfway, with the live data already wiped.
+test("leaving the page cancels an upload, never a restore that has the whole file", async () => {
+  let resume = () => {};
+  let closed = 0;
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        hello: async () => ({
+          capabilities: ["backup", "backup-store", "backup-untrusted-config"],
+        }),
+        readStack: async () => ({ exists: true, yaml: "services: {}\n" }),
+        restoreFrom: async function* (
+          _header: unknown,
+          chunks: AsyncIterable<Buffer>,
+        ) {
+          yield { log: { level: "info", text: "receiving" } };
+          for await (const c of chunks) void c;
+          yield { log: { level: "info", text: "restoring" } };
+          await new Promise<void>((r) => (resume = r));
+          if (closed) throw new Error("canceled");
+          yield { result: { ok: true, error: "" } };
+        },
+        reroute: async () => ({ ok: true, error: "" }),
+        close: () => closed++,
+      }) as unknown as AgentConnection,
+  );
+  const status = async () =>
+    (await db.select().from(apps).where(eq(apps.id, "prj_1")))[0]!.status;
+  const start = (body: ReadableStream<Uint8Array>) =>
+    asUser1(() =>
+      prepareUploadRestore({
+        kind: "app",
+        targetId: "prj_1",
+        recoveryKey: "",
+        body,
+      }),
+    );
+  const stillSending = new ReadableStream<Uint8Array>({
+    start: (c) => c.enqueue(Buffer.concat([appArtifact(), Buffer.alloc(2e5)])),
+  });
+  try {
+    const half = await start(stillSending);
+    await half.events.next();
+    closed = 0;
+    await asUser1(half.abandon);
+    assert.equal(await status(), "error");
+    assert.ok(closed > 0, "the agent never gets the rest");
+
+    const whole = await start(bodyOf(appArtifact()));
+    await whole.events.next();
+    await whole.events.next();
+    closed = 0;
+    const left = asUser1(whole.abandon);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(closed, 0, "the restore goes on");
+    resume();
+    await left;
+    assert.equal(await status(), "active");
+  } finally {
+    __setAgentConnectorForTest();
+  }
+});
