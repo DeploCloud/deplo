@@ -22,6 +22,7 @@ import {
   markPendingChanges,
   markPendingChangesForSharedVar,
 } from "../pending-changes";
+import { withKeyedLock } from "../keyed-mutex";
 import { requireAppCapability } from "../node-access";
 import { encryptSecret } from "../../crypto";
 import { KEY_RE, noteInput } from "../../env-file";
@@ -41,7 +42,7 @@ import { userError } from "../../i18n/user-error";
 
 const ownedBy = (teamId: string) => eq(varsTable.teamId, teamId);
 
-export async function saveSharedVar(input: {
+interface SharedVarInput {
   id?: string;
   key: string;
   value: string;
@@ -53,9 +54,22 @@ export async function saveSharedVar(input: {
   appIds?: string[];
   // Left out keeps the stored note; null clears it.
   note?: string | null;
-}): Promise<string> {
+}
+
+export async function saveSharedVar(input: SharedVarInput): Promise<string> {
   await requireTeamWide("shared variables");
   const { teamId, userId } = await requireCapability("manage_env");
+  // One save at a time per team: a twin is looked for, then the row is written.
+  return withKeyedLock(`shared-vars:${teamId}`, () =>
+    saveUnlocked(input, teamId, userId),
+  );
+}
+
+async function saveUnlocked(
+  input: SharedVarInput,
+  teamId: string,
+  userId: string | null,
+): Promise<string> {
   const actor = await actorName();
   const teamIds = input.teamWide ? [teamId] : [];
   const reach = await currentReach(input.id);

@@ -22,6 +22,7 @@ import {
   visibleFolderIds,
 } from "./folder-access";
 import { appCapabilitiesForTeam, requireAppCapability } from "./node-access";
+import { withKeyedLock } from "./keyed-mutex";
 import { assertNotMigrating } from "./migration-guard";
 import { recordActivity } from "./activity";
 import { activityText, type ActivityText } from "../i18n/activity-text";
@@ -347,29 +348,41 @@ export async function moveFolder(
   );
   if (parentId && !(await canSeeFolder(parentId)))
     throw userError("folders.notFound");
+  // One move at a time per team: two that are fine alone can close a circle together.
+  const msg = await withKeyedLock(`folder-moves:${teamId}`, () =>
+    reparent(teamId, id, parentId),
+  );
+  if (msg) await recordActivity("app", msg, userName, null, teamId);
+}
+
+async function reparent(
+  teamId: string,
+  id: string,
+  parentId: string | null,
+): Promise<ActivityText | null> {
   const { folders } = await teamFoldersWithCounts(teamId);
   const f = folders.find((x) => x.id === id);
   if (!f) throw userError("folders.notFound");
-  let msg: ActivityText | null = null;
+  let msg: ActivityText;
   if (parentId) {
     const parent = folders.find((x) => x.id === parentId);
     if (!parent) throw userError("folders.notFound");
     const blocked = descendantFolderIds(id, folders);
     if (blocked.has(parentId)) throw userError("folders.intoItself");
-    if ((f.parentId ?? null) === parentId) return;
+    if ((f.parentId ?? null) === parentId) return null;
     msg = activityText("folders.movedInto", {
       name: f.name,
       parent: parent.name,
     });
   } else {
-    if ((f.parentId ?? null) == null) return;
+    if ((f.parentId ?? null) == null) return null;
     msg = activityText("folders.movedTop", { name: f.name });
   }
   await getDb()
     .update(foldersTable)
     .set({ parentId: parentId ?? null, updatedAt: nowIso() })
     .where(eq(foldersTable.id, id));
-  if (msg) await recordActivity("app", msg, userName, null, teamId);
+  return msg;
 }
 
 export async function deleteFolder(

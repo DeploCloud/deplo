@@ -147,7 +147,7 @@ export async function addDomain(
   config: DomainConfig = {},
 ): Promise<Domain> {
   // Check-then-write: one hostname at a time is what closes the race between two teams adding the same name.
-  return withKeyedLock(`domain:${name.trim().toLowerCase()}`, () =>
+  return withKeyedLock(`domain:${cleanHost(name)}`, () =>
     addDomainUnlocked(appId, name, config),
   );
 }
@@ -162,11 +162,7 @@ async function addDomainUnlocked(
     "manage_domains",
   );
   const actor = await actorName();
-  const clean = name
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/$/, "");
+  const clean = cleanHost(name);
   if (!DOMAIN_RE.test(clean)) throw userError("domains.nameInvalid");
   assertContainerPort(config.port);
   const project = await loadAppGraph(appId);
@@ -282,6 +278,14 @@ async function addDomainUnlocked(
   return domain;
 }
 
+function cleanHost(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/$/, "");
+}
+
 function dnsKind(dns: ProvisionedDns | null, tunnel: boolean): string {
   if (tunnel) return "tunnel";
   return dns?.created ? "created" : "none";
@@ -307,9 +311,8 @@ export async function updateDomain(
   id: string,
   patch: DomainPatch,
 ): Promise<string> {
-  return withKeyedLock(
-    `domain:${(patch.name ?? "").trim().toLowerCase() || id}`,
-    () => updateDomainUnlocked(id, patch),
+  return withKeyedLock(`domain:${cleanHost(patch.name ?? "") || id}`, () =>
+    updateDomainUnlocked(id, patch),
   );
 }
 
@@ -333,11 +336,7 @@ async function updateDomainUnlocked(
 
   let nextName = current.name;
   if (patch.name !== undefined) {
-    nextName = patch.name
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, "")
-      .replace(/\/$/, "");
+    nextName = cleanHost(patch.name);
     if (!DOMAIN_RE.test(nextName)) throw userError("domains.nameInvalid");
   }
   const renamed = nextName !== current.name;

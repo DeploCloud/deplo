@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { isUniqueViolation } from "../db/unique-violation";
 import { appBasicAuthUsers as basicAuthTable } from "../db/schema/control-plane/domains";
 import { actorName } from "../auth/current-user";
 import { currentExtension } from "../auth/request-context";
@@ -163,7 +164,13 @@ export async function addBasicAuthUser(
     createdAt: now,
     updatedAt: now,
   };
-  await getDb().insert(basicAuthTable).values(row);
+  try {
+    await getDb().insert(basicAuthTable).values(row);
+  } catch (e) {
+    if (isUniqueViolation(e, "app_basic_auth_users_app_username_uq"))
+      throw userError("apps.basicAuth.userExists");
+    throw e;
+  }
   await recordActivity(
     "domain",
     activityText("domains.basicAuthAdded", { name }),

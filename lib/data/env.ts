@@ -15,6 +15,7 @@ import { newId, nowIso } from "../ids";
 import { requireMembership } from "../membership";
 import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
+import { withKeyedLock } from "./keyed-mutex";
 import { markPendingChanges } from "./pending-changes";
 import {
   appCapabilitiesForTeam,
@@ -168,6 +169,14 @@ export async function listAllAppEnv(): Promise<AppEnvGroup[]> {
   }));
 }
 
+// One writer at a time per App: a name is looked up, then written.
+function envTransaction<T>(
+  appId: string,
+  run: (tx: DbTx) => Promise<T>,
+): Promise<T> {
+  return withKeyedLock(`env:${appId}`, () => getDb().transaction(run));
+}
+
 async function writeEnvVar(
   tx: DbTx,
   userId: string | null,
@@ -249,7 +258,7 @@ export async function upsertEnv(input: {
   const note = input.note === undefined ? undefined : noteInput(input.note);
   const targets = input.targets?.length ? sanitizeTargets(input.targets) : null;
 
-  await getDb().transaction((tx) =>
+  await envTransaction(input.appId, (tx) =>
     writeEnvVar(tx, userId, { ...input, key, note, targets }),
   );
   await markPendingChanges([input.appId]);
@@ -276,25 +285,30 @@ export async function renameEnv(
   if (existing.type === "secret" && !existing.databaseId)
     throw userError("env.secretImmutable", { key: existing.key });
   if (existing.key === newKey) return existing.appId;
-  const clash = await getDb()
-    .select({ id: envVarsTable.id })
-    .from(envVarsTable)
-    .where(
-      and(eq(envVarsTable.appId, existing.appId), eq(envVarsTable.key, newKey)),
-    )
-    .limit(1);
-  if (clash.length > 0) throw userError("env.keyTaken", { key: newKey });
-  await getDb()
-    .update(envVarsTable)
-    .set({
-      key: newKey,
-      updatedByUserId: userId,
-      updatedByExtension: currentExtension(),
-      updatedAt: nowIso(),
-    })
-    .where(
-      and(eq(envVarsTable.id, id), eq(envVarsTable.appId, existing.appId)),
-    );
+  await envTransaction(existing.appId, async (tx) => {
+    const clash = await tx
+      .select({ id: envVarsTable.id })
+      .from(envVarsTable)
+      .where(
+        and(
+          eq(envVarsTable.appId, existing.appId),
+          eq(envVarsTable.key, newKey),
+        ),
+      )
+      .limit(1);
+    if (clash.length > 0) throw userError("env.keyTaken", { key: newKey });
+    await tx
+      .update(envVarsTable)
+      .set({
+        key: newKey,
+        updatedByUserId: userId,
+        updatedByExtension: currentExtension(),
+        updatedAt: nowIso(),
+      })
+      .where(
+        and(eq(envVarsTable.id, id), eq(envVarsTable.appId, existing.appId)),
+      );
+  });
   await markPendingChanges([existing.appId]);
   await recordActivity(
     "env",
@@ -330,7 +344,7 @@ export async function addEnv(
   const sanitized = targets?.length ? sanitizeTargets(targets) : null;
   const written: string[] = [];
   let skippedSecrets = 0;
-  await getDb().transaction(async (tx) => {
+  await envTransaction(appId, async (tx) => {
     const secretKeys = new Set(
       (
         await tx
@@ -400,7 +414,7 @@ export async function setAppEnv(
     });
   }
 
-  const count = await getDb().transaction(async (tx) => {
+  const count = await envTransaction(appId, async (tx) => {
     const existing = await loadEnvVarsForApp(appId, tx);
     const byKey = new Map(existing.map((e) => [e.key, e] as const));
     const created: EnvVar[] = [];

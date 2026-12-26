@@ -12,6 +12,7 @@ import {
 import { PREVIEW_SUFFIX_RE } from "../deploy/deploy-key";
 import { newId, nowIso } from "../ids";
 import { reapplyNetworkAfterMove } from "../deploy/build/reroute";
+import { withKeyedLock } from "./keyed-mutex";
 import { nameClashesOnMove } from "./name-clash";
 import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
@@ -222,6 +223,16 @@ export async function createEnvironment(
   await requireOwnedProject(projectId);
   await assertContainerNotMigrating("project", projectId);
   const clean = cleanName(name);
+  return withKeyedLock(`environments:${projectId}`, () =>
+    insertEnvironment(projectId, clean, opts),
+  );
+}
+
+async function insertEnvironment(
+  projectId: string,
+  clean: string,
+  opts: { kind?: EnvironmentKind; gitBranch?: string },
+): Promise<Environment> {
   await assertEnvironmentNameFree(projectId, clean);
   const slug = await uniqueEnvSlug(projectId, clean);
   const existing = await getDb()
@@ -285,11 +296,13 @@ export async function renameEnvironment(
   )[0];
   if (!env) throw userError("projects.environment.notFound");
   await requireOwnedProject(env.projectId, env.id);
-  await assertEnvironmentNameFree(env.projectId, clean, env.id);
-  await getDb()
-    .update(environmentsTable)
-    .set({ name: clean, updatedAt: nowIso() })
-    .where(eq(environmentsTable.id, id));
+  await withKeyedLock(`environments:${env.projectId}`, async () => {
+    await assertEnvironmentNameFree(env.projectId, clean, env.id);
+    await getDb()
+      .update(environmentsTable)
+      .set({ name: clean, updatedAt: nowIso() })
+      .where(eq(environmentsTable.id, id));
+  });
 }
 
 export async function setEnvironmentBranch(
