@@ -160,23 +160,20 @@ export async function deleteUsersLeftWithoutTeam(
   if (!userIds.length || !(await isHostingProfile())) return;
   const db = getDb();
   const owner = await instanceOwnerUserId();
+  const inNoTeam = notExists(
+    db
+      .select({ one: sql`1` })
+      .from(membershipsTable)
+      .where(eq(membershipsTable.userId, usersTable.id)),
+  );
   const alone = await db
     .select({ id: usersTable.id })
     .from(usersTable)
-    .where(
-      and(
-        inArray(usersTable.id, userIds),
-        notExists(
-          db
-            .select({ one: sql`1` })
-            .from(membershipsTable)
-            .where(eq(membershipsTable.userId, usersTable.id)),
-        ),
-      ),
-    );
+    .where(and(inArray(usersTable.id, userIds), inNoTeam));
   for (const u of alone) {
     // Staff keep their account: it is how they reach the instance, not the team.
     if (u.id === owner || (await isStaffUser(u.id))) continue;
-    await db.delete(usersTable).where(eq(usersTable.id, u.id));
+    // Asked again: a team given since the list keeps its person.
+    await db.delete(usersTable).where(and(eq(usersTable.id, u.id), inNoTeam));
   }
 }
