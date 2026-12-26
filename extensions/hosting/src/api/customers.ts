@@ -11,7 +11,7 @@ import {
   type ServiceRow,
 } from "../shared/types";
 import { readCustomerUpdate } from "./body";
-import { emailInUse, staffAccount } from "./orders";
+import { emailInUse, nameUnusable, staffAccount } from "./orders";
 import {
   type Asked,
   findCustomer,
@@ -175,12 +175,7 @@ async function changeAccount(
     if (now.staff) return staffAccount();
     if (set.email && now.activated) return activated();
     if (codeOf(e) === "CONFLICT") return emailInUse();
-    if (codeOf(e) === "BAD_INPUT" && set.name)
-      return refuse(
-        "invalid_value",
-        "billing",
-        "The customer's name cannot be used. Send one line with no web address.",
-      );
+    if (codeOf(e) === "BAD_INPUT" && set.name) return nameUnusable();
     throw e;
   }
 }

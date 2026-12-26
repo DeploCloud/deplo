@@ -499,6 +499,11 @@ test("a body that does not hold says which field", async () => {
     [{ customer: "55" }, "400 invalid_request", /customer/],
     [customer({ id: "" }), "400 invalid_request", /number/],
     [customer({ name: undefined }), "400 invalid_request", /name/],
+    [
+      customer({ name: "Acme https://acme.example" }),
+      "422 invalid_value",
+      /name/,
+    ],
     [customer({ email: "" }), "400 invalid_request", /email/],
     [customer({ email: "mario" }), "422 invalid_value", /email/],
     [

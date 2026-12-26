@@ -373,6 +373,7 @@ export class Deplo {
 
   private readonly instance: Handlers = {
     "users.provision": ({ email, name, locale }) => {
+      if (name.includes("://")) throw no("The name has a web address.");
       if (this.byEmail(email))
         throw new DeploError("CONFLICT", "The email is taken.");
       return { userId: this.addUser({ email, name, locale }).userId };

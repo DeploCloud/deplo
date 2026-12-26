@@ -1,4 +1,4 @@
-import { advance, findRoom, retry } from "../engine";
+import { advance, findRoom, retry, shortName } from "../engine";
 import { randomId, sha256 } from "../shared/crypto";
 import { type Budget, call } from "../shared/host";
 import { soldBy } from "../shared/service";
@@ -125,6 +125,8 @@ async function place(
         email,
         locale: locale ?? null,
       });
+    if (!customer?.user_id && shortName(customer?.name ?? name).includes("://"))
+      return nameUnusable();
     // With an intent on the row, the user may be the one our first order is making.
     if (
       !customer?.user_id &&
@@ -189,6 +191,13 @@ async function place(
     { retryAfter: 5 },
   );
 }
+
+export const nameUnusable = () =>
+  refuse(
+    "invalid_value",
+    "billing",
+    "The customer's name cannot be used. Send one line with no web address.",
+  );
 
 /** The same words whoever has the email: a customer, another billing's or staff. */
 export const emailInUse = () =>

@@ -19,7 +19,13 @@ export { missingOf } from "./follow";
 export { lifecycle } from "./lifecycle";
 export { runReconcile } from "./reconcile";
 export { findRoom, type Room, type TemplateRef } from "./room";
-export { ADDRESS_MISSING, readTeam, teamName, tellAddress } from "./run";
+export {
+  ADDRESS_MISSING,
+  readTeam,
+  shortName,
+  teamName,
+  tellAddress,
+} from "./run";
 
 /** Writes a job on a service that is free, starts it, and says how it stands when the time ends. */
 async function begin(
