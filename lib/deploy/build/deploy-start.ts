@@ -2,7 +2,7 @@ import "server-only";
 import { appTraefikOverrides } from "../../data/apps/traefik-labels";
 import { currentExtension } from "../../auth/request-context";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, gt, lt, notExists } from "drizzle-orm";
 import { recordActivity, resolveActorUserId } from "../../data/activity";
 import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../../data/app-graph-load";
@@ -150,13 +150,27 @@ export async function startDeployment(
     buildServerId: null,
   };
 
-  await getDb()
+  const [inserted] = await getDb()
     .insert(deploymentsTable)
     .values({
       ...deploymentToRow(dep),
       serverId: deployServerId,
       buildServerId,
-    });
+    })
+    .returning({ seq: deploymentsTable.seq });
+  // Two started at once: the newest one stays, whichever of them gets here first.
+  const isNewest = notExists(
+    getDb()
+      .select({ id: deploymentsTable.id })
+      .from(deploymentsTable)
+      .where(
+        and(
+          eq(deploymentsTable.appId, appId),
+          eq(deploymentsTable.deployKey, deployKey),
+          gt(deploymentsTable.seq, inserted!.seq),
+        ),
+      ),
+  );
   await clearDeploymentLogs(depId);
   if (preview) {
     await getDb()
@@ -170,7 +184,7 @@ export async function startDeployment(
         lastActivityAt: nowIso(),
         updatedAt: nowIso(),
       })
-      .where(eq(appPreviewsTable.id, preview.id));
+      .where(and(eq(appPreviewsTable.id, preview.id), isNewest));
   } else {
     await getDb()
       .update(appsTable)
@@ -181,7 +195,7 @@ export async function startDeployment(
         updatedAt: nowIso(),
         productionUrl: domain ? url : null,
       })
-      .where(eq(appsTable.id, appId));
+      .where(and(eq(appsTable.id, appId), isNewest));
   }
   await recordActivity(
     "deployment",
@@ -215,7 +229,7 @@ export async function startDeployment(
         eq(deploymentsTable.appId, appId),
         eq(deploymentsTable.deployKey, deployKey),
         eq(deploymentsTable.status, "queued"),
-        ne(deploymentsTable.id, depId),
+        lt(deploymentsTable.seq, inserted!.seq),
       ),
     );
 

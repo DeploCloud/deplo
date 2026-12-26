@@ -477,6 +477,45 @@ test("startDeployment supersedes an older still-queued deploy of the same servic
   await finish(fresh);
 });
 
+test("two deploys started at once leave the newest one to run", async () => {
+  const { runner, started, finish } = makeFakeRunner();
+  await seedServer(db, SRV_A);
+  await setConcurrency(SRV_A, 1);
+  await seedApp(db, { id: "svc_y", serverId: SRV_A, status: "building" });
+  await seedApp(db, { id: "svc_x", serverId: SRV_A, status: "active" });
+  await seedDeployment(db, {
+    id: "busy",
+    appId: "svc_y",
+    serverId: SRV_A,
+    status: "queued",
+    createdAt: "2026-01-01T00:00:01.000Z",
+  });
+  __setRunnerForTest(runner);
+  enqueueDeployment({ depId: "busy", serverId: SRV_A, appId: "svc_y" });
+  await waitFor(() => started.length === 1, "the lane is taken");
+
+  await Promise.all(
+    [1, 2, 3].map(() => startDeployment("svc_x", { creator: "Owner" })),
+  );
+  const rows = await db
+    .select()
+    .from(deploymentsTable)
+    .where(eq(deploymentsTable.appId, "svc_x"))
+    .orderBy(deploymentsTable.seq);
+  assert.deepEqual(
+    rows.map((r) => r.status),
+    ["canceled", "canceled", "queued"],
+  );
+  const [app] = await db
+    .select()
+    .from(appsTable)
+    .where(eq(appsTable.id, "svc_x"));
+  assert.equal(app.latestDeploymentId, rows[2]!.id);
+  await finish("busy");
+  await waitFor(() => started.length === 2, "the newest one runs");
+  await finish(rows[2]!.id);
+});
+
 test("deploy_concurrency is clamped to at least 1", async () => {
   const { runner, started, finish } = makeFakeRunner();
   __setRunnerForTest(runner);
