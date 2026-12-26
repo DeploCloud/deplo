@@ -184,7 +184,8 @@ export async function tagConnections(
         r.teamId ||
         (r.appId && hold?.appId === r.appId ? hold.teamId : null);
       // A stack's own network leaves from the server's usual address, whoever has it: alone it proves nothing.
-      const teamId = then || (holdFits ? hold.teamId : null) || null;
+      const teamId =
+        then || today?.teamId || (holdFits ? hold.teamId : null) || null;
       const own = Boolean(holdFits && hold.teamId === teamId);
       return {
         ms: r.unixMs,
@@ -303,13 +304,14 @@ export async function tagVisits(
     ...new Set([...apps, ...routes].map((a) => a.id)),
   ]);
   const ofThen = (a: Workload, r: AccessRow): Owner => {
-    const teamId = teamAt(a.id, r.unixMs, a.teamId);
+    const then = teamAt(a.id, r.unixMs, a.teamId);
     return {
       ...NOBODY,
       appId: a.appId,
       name: a.name,
-      teamId,
-      nowTeamId: a.teamId === teamId ? null : a.teamId,
+      teamId: then ?? a.teamId,
+      nowTeamId: then && then !== a.teamId ? a.teamId : null,
+      ownerToday: !then,
     };
   };
 

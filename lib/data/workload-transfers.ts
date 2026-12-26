@@ -26,7 +26,10 @@ export async function recordWorkloadTransfer(
     .values({ id: newId("wtr"), ...move, at: nowIso() });
 }
 
-/** The team an App or a database had at a time; `today` is its team now, null for one deleted since. */
+/**
+ * The team an App or a database had at a time, null when nothing says; `today` is its team now, null for one deleted
+ * since. A row from a team to itself is where the history of what already existed starts (migration 0349).
+ */
 export type TeamAt = (
   workloadId: string,
   ms: number,
@@ -43,12 +46,9 @@ export async function loadTeamAt(workloadIds: string[]): Promise<TeamAt> {
     : [];
   return (workloadId, ms, today) => {
     const mine = moves.filter((m) => m.workloadId === workloadId);
-    return (
-      mine.find((m) => Date.parse(m.at) > ms)?.fromTeamId ??
-      today ??
-      mine.at(-1)?.toTeamId ??
-      null
-    );
+    const next = mine.find((m) => Date.parse(m.at) > ms);
+    if (next) return next.fromTeamId === next.toTeamId ? null : next.fromTeamId;
+    return today ?? mine.at(-1)?.toTeamId ?? null;
   };
 }
 

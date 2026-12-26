@@ -461,6 +461,37 @@ test("a router and a domain of two teams name both, and prove neither", async ()
   );
 });
 
+test("before the transfers were kept, a team is only today's guess", async () => {
+  await pooled();
+  await domain("prj_web");
+  const since = "2026-12-20T09:55:00.000Z";
+  await moved("prj_web", TEAM_A, since);
+  const before = { unixMs: T - 6 * MINUTE };
+  const visited = await visits({}, before);
+  assert.deepEqual(
+    visited.map((m) => [m.teamId, m.ownerToday, m.rows.length]).sort(),
+    [
+      [TEAM_A, false, 1],
+      [TEAM_A, true, 1],
+    ],
+  );
+  const net = "deplo-web_default";
+  const [guess] = await connections({ ...before, network: net });
+  assert.equal(guess!.ownerToday, true);
+  const [proven] = await connections({ ...before, network: A_NET });
+  assert.equal(proven!.ownerToday, false);
+  // Moved after that: the first move says whose it was only since the start.
+  await moveApp("prj_web", TEAM_B);
+  const later = await visits({}, before);
+  assert.deepEqual(
+    later.map((m) => [m.teamId, m.nowTeamId, m.ownerToday]).sort(),
+    [
+      [TEAM_A, TEAM_B, false],
+      [TEAM_B, null, true],
+    ],
+  );
+});
+
 test("a visit goes to the team that had the App at its time", async () => {
   await pooled();
   await domain("prj_web");
