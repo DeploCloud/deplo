@@ -11,6 +11,7 @@ import { nowIso } from "../../ids";
 import { isNewer } from "../../version";
 import { recordActivity } from "../activity";
 import { instanceFrozen } from "../deplo-move/freeze";
+import { withKeyedLock } from "../keyed-mutex";
 
 // What a server's agent last said over Hello, so a render reads it instead of dialing (deplo#239's follow-up).
 // A server that never reported lacks every capability; one that cannot answer keeps what it last said.
@@ -35,51 +36,57 @@ export async function recordAgentHello(
   if (!agentVersion) return;
   const caps = [...new Set(capabilities ?? [])].sort();
   const sig = signature(agentVersion, caps);
-  const last = seen.get(serverId);
-  if (last?.sig === sig && Date.now() - last.at < SEEN_FOR_MS) return;
-  try {
-    if (await instanceFrozen()) return;
-    const db = getDb();
-    const before = await db
-      .select({
-        capability: serverAgentCapabilities.capability,
-        version: serverAgentCapabilities.agentVersion,
-      })
-      .from(serverAgentCapabilities)
-      .where(eq(serverAgentCapabilities.serverId, serverId));
-    const oldVersion = before[0]?.version;
-    const dropped = before
-      .map((r) => r.capability)
-      .filter((c) => !caps.includes(c))
-      .sort();
-    if (
-      before.length !== caps.length ||
-      dropped.length > 0 ||
-      oldVersion !== agentVersion
-    ) {
-      const at = nowIso();
-      await db.transaction(async (tx) => {
-        await tx
-          .delete(serverAgentCapabilities)
-          .where(eq(serverAgentCapabilities.serverId, serverId));
-        if (caps.length > 0)
-          await tx.insert(serverAgentCapabilities).values(
-            caps.map((capability) => ({
-              serverId,
-              capability,
-              agentVersion,
-              reportedAt: at,
-            })),
-          );
-      });
+  // A server that just connected is greeted by several callers at once.
+  await withKeyedLock(`agent-hello:${serverId}`, async () => {
+    const last = seen.get(serverId);
+    if (last?.sig === sig && Date.now() - last.at < SEEN_FOR_MS) return;
+    try {
+      if (await instanceFrozen()) return;
+      const db = getDb();
+      const before = await db
+        .select({
+          capability: serverAgentCapabilities.capability,
+          version: serverAgentCapabilities.agentVersion,
+        })
+        .from(serverAgentCapabilities)
+        .where(eq(serverAgentCapabilities.serverId, serverId));
+      const oldVersion = before[0]?.version;
+      const dropped = before
+        .map((r) => r.capability)
+        .filter((c) => !caps.includes(c))
+        .sort();
+      if (
+        before.length !== caps.length ||
+        dropped.length > 0 ||
+        oldVersion !== agentVersion
+      ) {
+        const at = nowIso();
+        await db.transaction(async (tx) => {
+          await tx
+            .delete(serverAgentCapabilities)
+            .where(eq(serverAgentCapabilities.serverId, serverId));
+          if (caps.length > 0)
+            await tx.insert(serverAgentCapabilities).values(
+              caps.map((capability) => ({
+                serverId,
+                capability,
+                agentVersion,
+                reportedAt: at,
+              })),
+            );
+        });
+      }
+      seen.set(serverId, { sig, at: Date.now() });
+      if (
+        oldVersion &&
+        (dropped.length > 0 || isNewer(oldVersion, agentVersion))
+      )
+        await recordDowngrade(serverId, oldVersion, agentVersion, dropped);
+    } catch (e) {
+      seen.delete(serverId);
+      console.error("[deplo] recording an agent's capabilities failed:", e);
     }
-    seen.set(serverId, { sig, at: Date.now() });
-    if (oldVersion && (dropped.length > 0 || isNewer(oldVersion, agentVersion)))
-      await recordDowngrade(serverId, oldVersion, agentVersion, dropped);
-  } catch (e) {
-    seen.delete(serverId);
-    console.error("[deplo] recording an agent's capabilities failed:", e);
-  }
+  });
 }
 
 async function recordDowngrade(
