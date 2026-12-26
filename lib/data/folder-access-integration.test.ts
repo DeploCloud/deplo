@@ -7,6 +7,7 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { folderGrants as folderGrantsTable } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { users as usersTable } from "../db/schema/control-plane/identity";
 import { folders as foldersTable } from "../db/schema/control-plane/projects";
 import { runWithIdentity } from "../auth/request-context";
 import { currentCapabilities } from "../membership";
@@ -468,4 +469,19 @@ test("an owner's token shares only inside its scope, and only with organize_fold
     .from(folderGrantsTable)
     .where(eq(folderGrantsTable.userId, GRANTEE));
   assert.deepEqual(left.map((r) => r.folderId).sort(), [FLD, FLD_OUT].sort());
+});
+
+test("a folder is shared with, and lists, people who still owe their own sign-in steps", async () => {
+  await db
+    .update(usersTable)
+    .set({ mustChangePassword: true })
+    .where(eq(usersTable.id, GRANTEE));
+  await as(OWNER, () => setFolderGrant(FLD, GRANTEE, ["deploy_apps"]));
+
+  await db
+    .update(foldersTable)
+    .set({ ownerUserId: GRANTEE })
+    .where(eq(foldersTable.id, FLD));
+  const rows = await as(OWNER, () => listFolderGrants(FLD));
+  assert.ok(rows.find((r) => r.isOwner)!.capabilities.includes("create_apps"));
 });

@@ -16,6 +16,7 @@ import {
   getActiveTeamId,
   isInstanceAdmin,
   membershipFor,
+  ungatedMembership,
   permissionName,
 } from "../membership";
 import { NODE_GRANTABLE_CAPABILITIES, boundedBy } from "../membership-shared";
@@ -276,7 +277,9 @@ export async function listFolderGrants(
         name: id.name,
         avatarColor: id.avatarColor,
         avatarUrl: id.avatarUrl,
-        capabilities: withView(await teamCapsFor(ownerUserId, teamId)),
+        capabilities: withView(
+          (await ungatedMembership(ownerUserId, teamId))?.capabilities ?? [],
+        ),
         isOwner: true,
       });
     }
@@ -331,8 +334,8 @@ export async function setFolderGrant(
   );
   if (userId === ownerUserId) throw userError("folders.access.ownerHasAll");
 
-  const targetTeamCaps = await teamCapsFor(userId, teamId);
-  if (targetTeamCaps.length === 0) throw userError("folders.access.notMember");
+  if (!(await ungatedMembership(userId, teamId))?.capabilities.length)
+    throw userError("folders.access.notMember");
 
   const granterCaps = await folderCapabilities(folderId);
   const bounded = withView(

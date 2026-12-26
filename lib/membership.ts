@@ -274,6 +274,14 @@ export const membershipFor = cache(async function membershipFor(
   teamId: string,
 ): Promise<Membership | null> {
   await assertMemberGates(userId, teamId);
+  return ungatedMembership(userId, teamId);
+});
+
+/** Only to read someone else's access: their own sign-in gates are not the viewer's. */
+export const ungatedMembership = cache(async function ungatedMembership(
+  userId: string,
+  teamId: string,
+): Promise<Membership | null> {
   const rows = await prepared("membership-row", (db) =>
     db
       .select({
