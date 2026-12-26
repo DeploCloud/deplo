@@ -1,10 +1,11 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
+import { createPublicKey, generateKeyPairSync } from "node:crypto";
 
 import { checkPackage } from "@deplocloud/sdk/package";
 
 import { packDepx, signedDepx, zipDepx, UPTIME } from "./depx-test-helpers";
+import { PRODUCTION_KEY } from "./production-key";
 import {
   __setSigningForTest,
   checkProfilePackage,
@@ -27,6 +28,11 @@ const signer = (zip: Uint8Array, devKey: string | null = development.pem) => {
   const r = checkProfilePackage(zip, devKey);
   return "error" in r ? `error: ${r.error}` : r.signedBy;
 };
+
+test("the key Deplo ships is a public Ed25519 key", () => {
+  assert.match(PRODUCTION_KEY!, /^-----BEGIN PUBLIC KEY-----/);
+  assert.equal(createPublicKey(PRODUCTION_KEY!).asymmetricKeyType, "ed25519");
+});
 
 test("each key names its signer", () => {
   __setSigningForTest({ productionKey: production.pem, devBuild: true });
