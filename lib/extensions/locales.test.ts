@@ -1,9 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import type { Manifest } from "@deplocloud/sdk/manifest";
 
-import { localizeDiff, localizeManifest, packageMessages } from "./locales";
+import { installationDir } from "./files";
+import {
+  extensionMessages,
+  localizeDiff,
+  localizeManifest,
+  packageMessages,
+} from "./locales";
 import { diffManifests } from "./manifest-diff";
 
 const manifest = {
@@ -63,6 +71,23 @@ test("the texts people read follow their language, then English, then the manife
     localizeManifest(manifest, packageMessages(new Map(), "it")).name,
     "Said",
   );
+});
+
+test("a language file saved with a byte order mark reads the same once installed", async () => {
+  const raw = Buffer.from(`\uFEFF${JSON.stringify({ "ui.hello": "Ciao" })}`);
+  assert.deepEqual(packageMessages(new Map([["locales/it.json", raw]]), "it"), {
+    "ui.hello": "Ciao",
+  });
+  const dir = installationDir("ext_bom");
+  try {
+    mkdirSync(join(dir, "locales"), { recursive: true });
+    writeFileSync(join(dir, "locales/it.json"), raw);
+    assert.deepEqual(await extensionMessages("ext_bom", "it"), {
+      "ui.hello": "Ciao",
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("a translation a version adds is not a change", () => {

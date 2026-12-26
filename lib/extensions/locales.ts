@@ -10,9 +10,10 @@ import type { ManifestChanges, ManifestDiff } from "./manifest-diff";
 
 export type Messages = Record<string, string>;
 
-function parse(raw: string): Messages {
+// Decoded as checkPackage does, which takes a byte order mark.
+function parse(raw: Uint8Array | undefined): Messages {
   try {
-    const json = JSON.parse(raw) as unknown;
+    const json = JSON.parse(new TextDecoder().decode(raw)) as unknown;
     if (!json || typeof json !== "object" || Array.isArray(json)) return {};
     return Object.fromEntries(
       Object.entries(json).filter(([, v]) => typeof v === "string"),
@@ -30,7 +31,7 @@ export async function extensionMessages(
   lang: string,
 ): Promise<Messages> {
   const read = (l: string) =>
-    readFile(join(installationDir(installationId), fileOf(l)), "utf8").then(
+    readFile(join(installationDir(installationId), fileOf(l))).then(
       parse,
       () => ({}),
     );
@@ -46,8 +47,7 @@ export function packageMessages(
   contents: ReadonlyMap<string, Uint8Array>,
   lang: string,
 ): Messages {
-  const read = (l: string) =>
-    parse(new TextDecoder().decode(contents.get(fileOf(l))));
+  const read = (l: string) => parse(contents.get(fileOf(l)));
   return { ...read("en"), ...read(lang) };
 }
 
