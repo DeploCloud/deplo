@@ -23,6 +23,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { requirePersonCapability } from "../../membership";
 import { recordActivity } from "../activity";
+import { relinkBackupRuns } from "../backups/target-lookup";
 import { databaseUsesInTeam } from "../database-usage";
 import { withKeyedLock } from "../keyed-mutex";
 import {
@@ -264,6 +265,7 @@ export async function planDatabaseTransfer(
             eq(backupRunsTable.teamId, teamId),
           ),
         );
+      await relinkBackupRuns(tx, "database", id, destTeamId);
       await tx
         .update(activitiesTable)
         .set({ databaseId: null })

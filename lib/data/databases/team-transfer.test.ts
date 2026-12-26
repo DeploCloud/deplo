@@ -10,6 +10,7 @@ import { runWithIdentity } from "../../auth/request-context";
 import { encryptSecret } from "../../crypto";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { seedApp, seedServer, SERVER_1 } from "../app-graph-test-helpers";
+import { sweepOrphanedBackupArtifacts } from "../backups/orphan-sweep";
 import { seedBackup, seedDatabase, seedS3 } from "../backup-test-helpers";
 import { seedBase, USER_MEMBER } from "./databases-test-helpers";
 import {
@@ -179,6 +180,14 @@ test("transfers the database and severs every tie to the team it came from", asy
   assert.equal(run.databaseId, null);
   const acts = await db.select().from(activitiesTable);
   assert.equal(acts.find((a) => a.id === "act_1")?.databaseId, null);
+
+  await sweepOrphanedBackupArtifacts();
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_B }, () =>
+    transferDatabaseToTeam(DB, TEAM_A),
+  );
+  const [back] = await db.select().from(backupRunsTable);
+  assert.equal(back.databaseId, DB, "back in its team, its backups are too");
+  assert.equal(back.orphanedAt, null, "and are not deleted after 30 days");
   assert.ok(
     acts.some(
       (a) => a.teamId === TEAM_A && a.message.startsWith("Transferred"),

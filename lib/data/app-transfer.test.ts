@@ -14,14 +14,22 @@ import {
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
-import { seedS3, seedBackup, seedDatabase } from "./backup-test-helpers";
+import {
+  seedS3,
+  seedBackup,
+  seedDatabase,
+  seedRun,
+} from "./backup-test-helpers";
 import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
 } from "../db/schema/control-plane/access-control";
 import { activities as activitiesTable } from "../db/schema/control-plane/activity";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { backups as backupsTable } from "../db/schema/control-plane/backups";
+import {
+  backups as backupsTable,
+  backupRuns as backupRunsTable,
+} from "../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { teamAppOrder } from "../db/schema/control-plane/display-order";
 import {
@@ -629,6 +637,37 @@ test("a scoped API token can't move an app into a team outside its scope", async
     TEAM_B,
     "an in-scope token still moves an app",
   );
+});
+
+test("an App back in the team it left has its old backups again, and only that team's", async () => {
+  await joinTeam(USER_1, TEAM_B, [
+    "view",
+    "move_apps",
+    "create_apps",
+    "manage_env",
+  ]);
+  await seedS3(db, { id: "s3_a", teamId: TEAM_A });
+  await seedS3(db, { id: "s3_b", teamId: TEAM_B });
+  await seedRun(db, {
+    id: "run_a",
+    targetKind: "app",
+    appId: APP,
+    destinationId: "s3_a",
+  });
+  await asOwner(() => transferAppToTeam(APP, TEAM_B));
+  await seedRun(db, {
+    id: "run_b",
+    teamId: TEAM_B,
+    targetKind: "app",
+    appId: APP,
+    destinationId: "s3_b",
+  });
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_B }, () =>
+    transferAppToTeam(APP, TEAM_A),
+  );
+  const runs = await db.select().from(backupRunsTable);
+  assert.equal(runs.find((r) => r.id === "run_a")?.appId, APP);
+  assert.equal(runs.find((r) => r.id === "run_b")?.appId, null);
 });
 
 test("the destination has to be reached WHOLLY - not through one project, not as a limited member", async () => {

@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
@@ -117,6 +117,24 @@ export function runTargetWhere(kind: BackupTargetKind, targetId: string) {
     eq(backupRunsTable.targetKind, kind),
     eq(backupRunsTable.targetId, targetId),
   )!;
+}
+
+/** Ungated: written in the transaction that hands an App or a database to `teamId`, which may have had it before. */
+export async function relinkBackupRuns(
+  tx: DbTx,
+  kind: BackupTargetKind,
+  targetId: string,
+  teamId: string,
+): Promise<void> {
+  await tx
+    .update(backupRunsTable)
+    .set({
+      ...(kind === "app" ? { appId: targetId } : { databaseId: targetId }),
+      orphanedAt: null,
+    })
+    .where(
+      and(eq(backupRunsTable.teamId, teamId), runTargetWhere(kind, targetId)),
+    );
 }
 
 // Destination credentials go to this server, so it must be one the team may use, and one that answers.

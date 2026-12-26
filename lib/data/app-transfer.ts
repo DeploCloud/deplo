@@ -44,6 +44,7 @@ import {
 import { getCurrentUser } from "../auth/current-user";
 import { nowIso } from "../ids";
 import { recordActivity } from "./activity";
+import { relinkBackupRuns } from "./backups/target-lookup";
 import { databaseUsesInTeam } from "./database-usage";
 import {
   databaseTransferInfo,
@@ -571,6 +572,7 @@ async function moveToTeam(
                 eq(backupRunsTable.teamId, teamId),
               ),
             );
+          await relinkBackupRuns(tx, "app", appId, destTeamId);
           await tx
             .update(activitiesTable)
             .set({ appId: null })
