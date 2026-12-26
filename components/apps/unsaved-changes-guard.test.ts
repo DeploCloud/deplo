@@ -6,12 +6,12 @@ import { holdLeaving, leavePage } from "./unsaved-changes-guard";
 
 test("a way out that is not a link waits for the unsaved changes' answer", () => {
   const went: string[] = [];
-  let asked: (() => void) | null = null;
+  const asked: (() => void)[] = [];
 
-  const release = holdLeaving((leave) => (asked = leave));
+  const release = holdLeaving((leave) => asked.push(leave));
   leavePage(() => went.push("idra"));
-  assert.deepEqual(went, [], "the edit is still on screen");
-  asked!();
+  assert.equal(went.length, 0, "the edit is still on screen");
+  asked[0]();
   assert.deepEqual(went, ["idra"], "Leave goes where they were going");
 
   release();
