@@ -90,6 +90,7 @@
   "ui.error.service_moving": "The service is moving to another server. Wait until it ends.",
   "ui.error.customer_activated": "The customer already chose a password.",
   "ui.error.customer_no_access": "The customer cannot open this service: their account is suspended, or they left the team.",
+  "ui.error.customer_shared": "This customer is also linked to another billing, so their email cannot change before they activate the account.",
   "ui.error.product_not_found": "This product does not exist or is not on sale.",
   "ui.error.addon_not_available": "The product does not sell this extra.",
   "ui.error.invalid_value": "A value is missing or wrong. Check it.",

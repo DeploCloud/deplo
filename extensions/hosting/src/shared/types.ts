@@ -31,6 +31,7 @@ export const API_CODES = [
   "service_moving",
   "customer_activated",
   "customer_no_access",
+  "customer_shared",
   "product_not_found",
   "addon_not_available",
   "invalid_value",

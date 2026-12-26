@@ -127,6 +127,19 @@ export async function updateCustomer(asked: Asked): Promise<Reply> {
     // The engine finds an account it may have just made by this email.
     if (!user && customer.user_intent_at && (await isPreparing(customer)))
       return notReady();
+    // Whoever changes it gets the next activation link, and with it what the other billing sold.
+    if (
+      user &&
+      (await one("customers", {
+        user_id: user.userId,
+        integration_id: { ne: customer.integration_id },
+      }))
+    )
+      return refuse(
+        "customer_shared",
+        "provider",
+        "The customer is also of another billing and has not activated the account yet, so no billing can change the email.",
+      );
     const owner = await call("users.read", { email });
     if (owner && owner.userId !== user?.userId) return emailInUse();
   }

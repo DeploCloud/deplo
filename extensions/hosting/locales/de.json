@@ -90,6 +90,7 @@
   "ui.error.service_moving": "Der Dienst zieht auf einen anderen Server um. Warte, bis er fertig ist.",
   "ui.error.customer_activated": "Der Kunde hat schon ein Passwort gewählt.",
   "ui.error.customer_no_access": "Der Kunde kann diesen Dienst nicht öffnen: Sein Konto ist gesperrt oder er ist nicht mehr im Team.",
+  "ui.error.customer_shared": "Dieser Kunde ist auch mit einer anderen Abrechnung verknüpft: Seine E-Mail kann sich erst ändern, wenn er das Konto aktiviert hat.",
   "ui.error.product_not_found": "Dieses Produkt gibt es nicht oder es ist nicht im Verkauf.",
   "ui.error.addon_not_available": "Das Produkt verkauft dieses Extra nicht.",
   "ui.error.invalid_value": "Ein Wert fehlt oder ist falsch. Prüfe ihn.",

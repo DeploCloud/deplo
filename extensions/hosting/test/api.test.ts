@@ -702,6 +702,42 @@ test("an account activated, or an email taken, while the change is on its way", 
   }
 });
 
+test("two billings share a customer who is not in yet: neither changes the email", async () => {
+  const { host, user } = await sold();
+  const other = aCustomer({
+    integration_id: "int_2",
+    id: "cus_other",
+    billing_id: "9",
+    user_id: user.userId,
+    email: "mario@example.com",
+    team_id: null,
+    team_name: null,
+  });
+  await put(host, "customers", other);
+  const patch = (body: unknown, path = "/customers/55", key = KEY_A) =>
+    ask(host, "PATCH", path, body, key);
+  const email = "new@example.com";
+  const no = await patch({ email, name: "Other" });
+  assert.equal(short(no), "409 customer_shared");
+  assert.equal(no.json.error.owner, "provider");
+  assert.equal(
+    short(await patch({ email }, "/customers/9", KEY_B)),
+    "409 customer_shared",
+  );
+  assert.deepEqual(
+    [user.email, user.name],
+    ["mario@example.com", "Mario Rossi"],
+  );
+  assert.equal(short(await patch({ name: "Mario Bianchi" })), "200");
+  assert.equal(
+    short(await patch({ email: "Mario@Example.com" })),
+    "200",
+    "the same email is no change",
+  );
+  user.activated = true;
+  assert.equal(short(await patch({ email })), "409 customer_activated");
+});
+
 test("an email changes also before the account is made, but not while it is being made", async () => {
   const host = await connected();
   await put(

@@ -448,6 +448,7 @@ paths:
       description: |
         Name and language can always change. The email only before the customer activates the account:
         after that the answer is `409` `customer_activated`, and nothing else in the request is applied.
+        Before it, a customer two billings share answers `409` `customer_shared` to a new email.
         A new name also renames the customer's teams, except those the customer renamed. Refused with
         `403` `staff_account` when the account belongs to the provider's staff.
       requestBody:
@@ -713,6 +714,7 @@ components:
         | `service_not_closing` | billing | There is no closure to cancel: it is active |
         | `service_moving` | provider | Staff are moving it to another server; try again later |
         | `customer_activated` | billing | The customer already activated the account |
+        | `customer_shared` | provider | The customer is linked to another billing too, and did not activate the account yet |
         | `customer_no_access` | provider | The customer's account is suspended, or no longer in the service's team |
       content:
         application/json:

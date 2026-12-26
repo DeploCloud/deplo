@@ -90,6 +90,7 @@
   "ui.error.service_moving": "Il servizio si sta spostando su un altro server. Aspetta che finisca.",
   "ui.error.customer_activated": "Il cliente ha già scelto una password.",
   "ui.error.customer_no_access": "Il cliente non può aprire questo servizio: il suo account è sospeso, o non è più nel team.",
+  "ui.error.customer_shared": "Questo cliente è collegato anche a un altro billing: la sua email non può cambiare prima che attivi l'account.",
   "ui.error.product_not_found": "Questo prodotto non esiste o non è in vendita.",
   "ui.error.addon_not_available": "Il prodotto non vende questo extra.",
   "ui.error.invalid_value": "Un valore manca o è sbagliato. Controllalo.",
