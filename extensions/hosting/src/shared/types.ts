@@ -119,6 +119,27 @@ export const LIMIT_NAMES = [
   "databases",
 ] as const;
 export type LimitName = (typeof LIMIT_NAMES)[number];
+
+/** The smallest and the largest a team can be given: the ranges of `teams.quota`, none below 1. */
+const LIMIT_RANGES: Record<LimitName, [min: number, max: number]> = {
+  cpu_millis: [10, 1_024_000],
+  memory_mb: [64, 16_777_216],
+  processes: [16, 4_194_304],
+  disk_gb: [1, 1_048_576],
+  backup_gb: [1, 1_048_576],
+  bandwidth_mbit: [1, 1_000_000],
+  apps: [1, 100_000],
+  databases: [1, 100_000],
+};
+/** One App has a lower ceiling than a team: MEM_MB_MAX and CPU_MILLI_MAX of `apps.configure`. */
+const APP_MOST: Partial<Record<LimitName, number>> = {
+  cpu_millis: 512_000,
+  memory_mb: 1_048_576,
+};
+export function rangeOf(mode: Mode, limit: LimitName): [number, number] {
+  const [min, max] = LIMIT_RANGES[limit];
+  return [min, (mode === "app" && APP_MOST[limit]) || max];
+}
 /** null is not sold. */
 export type Limits = Record<LimitName, number | null>;
 

@@ -7,6 +7,7 @@ import {
   LIMIT_NAMES,
   ok,
   type ProductRow,
+  rangeOf,
   type Result,
   refuse,
   type ServiceIpRow,
@@ -42,11 +43,12 @@ export function soldBy(product: ProductRow, addons: Addons): Result<Sold> {
   for (const name of LIMIT_NAMES) {
     const extra = addons[name];
     sold[name] = extra ? (product[name] ?? 0) + extra : product[name];
-    if (sold[name] !== null && sold[name] > MAX_INTEGER)
+    const [min, max] = rangeOf(product.mode, name);
+    if (extra && (sold[name]! < min || sold[name]! > max))
       return refuse(
         "invalid_value",
         "billing",
-        `The extra "${name}" is too large.`,
+        `With the extra "${name}" the service would have ${sold[name]}, and Deplo takes from ${min} to ${max}.`,
       );
   }
   const ips = addons.dedicated_ips;

@@ -20,8 +20,9 @@ import {
   type LimitName,
   type Mode,
   type ProductRow,
+  rangeOf,
 } from "../shared/types";
-import { MAX_IPS, rangeOf } from "../staff/products";
+import { MAX_IPS } from "../staff/products";
 
 /** What people read for one unit of a limit: 1000 millis are a core, 1024 MB are a GB. */
 const SCALE: Partial<Record<LimitName, number>> = {

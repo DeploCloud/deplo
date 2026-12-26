@@ -7,35 +7,15 @@ import {
   type Fn,
   LIMIT_NAMES,
   type LimitName,
-  type Mode,
   ok,
   type ProductRow,
+  rangeOf,
   refuse,
   type Refusal,
   type Result,
 } from "../shared/types";
 import { isLink } from "../shared/url";
 
-/** The smallest and the largest a team can be given: the ranges of `teams.quota`, none below 1. */
-const LIMIT_RANGES: Record<LimitName, [min: number, max: number]> = {
-  cpu_millis: [10, 1_024_000],
-  memory_mb: [64, 16_777_216],
-  processes: [16, 4_194_304],
-  disk_gb: [1, 1_048_576],
-  backup_gb: [1, 1_048_576],
-  bandwidth_mbit: [1, 1_000_000],
-  apps: [1, 100_000],
-  databases: [1, 100_000],
-};
-/** One App has a lower ceiling than a team: MEM_MB_MAX and CPU_MILLI_MAX of `apps.configure`. */
-const APP_MOST: Partial<Record<LimitName, number>> = {
-  cpu_millis: 512_000,
-  memory_mb: 1_048_576,
-};
-export function rangeOf(mode: Mode, limit: LimitName): [number, number] {
-  const [min, max] = LIMIT_RANGES[limit];
-  return [min, (mode === "app" && APP_MOST[limit]) || max];
-}
 export const MAX_IPS = 100;
 
 export type ProductInput = Omit<

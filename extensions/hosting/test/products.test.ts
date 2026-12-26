@@ -5,8 +5,13 @@ import { mock, test } from "node:test";
 import { instanceInputs } from "@deplocloud/sdk/manifest";
 import { DeploError } from "@deplocloud/sdk/test";
 import { one } from "../src/shared/store";
-import { LIMIT_NAMES, type ProductRow, type Result } from "../src/shared/types";
-import { type ProductInput, rangeOf } from "../src/staff/products";
+import {
+  LIMIT_NAMES,
+  type ProductRow,
+  rangeOf,
+  type Result,
+} from "../src/shared/types";
+import type { ProductInput } from "../src/staff/products";
 import { anActive } from "./engine-kit";
 import { aProduct, hosting, type HostingHost, ROOT, utc } from "./host";
 import { openPage } from "./page";

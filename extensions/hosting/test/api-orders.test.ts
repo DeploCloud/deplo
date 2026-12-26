@@ -462,6 +462,26 @@ test("a product off sale and an extra it does not sell are the provider's to fix
   assert.deepEqual(await rows(host, "services"), []);
 });
 
+test("an extra that leaves a limit Deplo does not take is refused before anything is made", async () => {
+  const host = await selling();
+  const addons_json = '["processes","memory_mb"]';
+  await put(host, "products", aProduct({ id: "bare", addons_json }));
+  for (const [addons, words] of [
+    [{ processes: 15 }, /processes.* 15, .* from 16 to 4194304/],
+    [{ memory_mb: 1_048_576 }, /memory_mb.* from 64 to 1048576/],
+  ] as const) {
+    const got = await order(host, { product: "bare", addons });
+    assert.equal(short(got), "422 invalid_value");
+    assert.match(got.json.error.message, words);
+  }
+  assert.deepEqual(await rows(host, "services"), []);
+  const good = await order(host, {
+    product: "bare",
+    addons: { processes: 16 },
+  });
+  assert.equal(good.status, 202);
+});
+
 test("a body that does not hold says which field", async () => {
   const host = await selling();
   const customer = (change: object) => ({
