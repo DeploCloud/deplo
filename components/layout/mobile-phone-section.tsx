@@ -79,6 +79,7 @@ function PushRow({
   const registerPush = useRegisterPush();
   const storeKey = `deplo.push.${team.id}`;
   const [info, setInfo] = React.useState<{ channel: Channel; key: string }>();
+  const [failed, setFailed] = React.useState<string | null>(null);
   const [on, setOn] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const supported = typeof window !== "undefined" && pushSupported();
@@ -88,7 +89,9 @@ function PushRow({
     void gqlAction<{ teamPushChannel: Channel; webPushPublicKey: string }>(
       `{ teamPushChannel webPushPublicKey }`,
     ).then((res) => {
-      if (alive && res.ok && res.data)
+      if (!alive) return;
+      if (!res.ok) setFailed(res.error);
+      else if (res.data)
         setInfo({
           channel: res.data.teamPushChannel,
           key: res.data.webPushPublicKey,
@@ -160,6 +163,8 @@ function PushRow({
       typeof window !== "undefined" && isIos() && !isInstalled()
         ? t("installFirst")
         : t("unsupported");
+  } else if (failed) {
+    sub = failed;
   } else if (info && info.channel !== "ON" && !on) {
     if (!canManageAlerts) {
       sub = t("askAdmin");
