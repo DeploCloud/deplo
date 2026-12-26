@@ -91,15 +91,23 @@ async function reconcile(dir: string): Promise<Outcome> {
     await installChecked(zip, checked, [], by, cutShort);
     return "installed";
   }
-  const newer = compareSemver(version, live.version);
   // Any other row gives way, whatever its version: every instance action is refused to it.
-  const trusted = live.origin === "profile" && trustedSigner(live.signedBy);
-  if (
-    trusted &&
-    (newer < 0 || (newer === 0 && (await installedFrom(live.id, zip))))
-  )
-    return "current";
-  await updateChecked(zip, checked, live.version, by);
+  const current = async (row = live) => {
+    const newer = compareSemver(version, row.version);
+    return (
+      row.origin === "profile" &&
+      trustedSigner(row.signedBy) &&
+      (newer < 0 || (newer === 0 && (await installedFrom(row.id, zip))))
+    );
+  };
+  if (await current()) return "current";
+  try {
+    await updateChecked(zip, checked, live.version, by);
+  } catch (e) {
+    // Another panel process starting now may have done it first.
+    if (await current(await liveInstallation(slug))) return "current";
+    throw e;
+  }
   return "updated";
 }
 

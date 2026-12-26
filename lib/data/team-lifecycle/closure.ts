@@ -127,48 +127,58 @@ export async function keepingAdminsATeam<T>(
 /** Ungated, for the hosting engine too. Returns when the team is deleted; a second call keeps that date. */
 export async function scheduleTeamClosure(
   teamId: string,
-  opts: {
-    reason?: string | null;
-    actor: string;
-    graceDays?: number;
-    /** Called with the date once it is in the database, before anything is stopped. */
-    onSaved?: (closesAt: string) => void;
-  },
+  opts: ClosureOptions,
 ): Promise<string> {
-  return withKeyedLock(lifecycleLock(teamId), async () => {
-    const state = await teamState(teamId);
-    if (state.terminateAfter) {
-      opts.onSaved?.(state.terminateAfter);
-      return state.terminateAfter;
-    }
-    const days = opts.graceDays ?? (await teamClosureGraceDays());
-    const at = new Date(Date.now() + days * DAY_MS).toISOString();
-    if (state.suspendedAt) {
-      await getDb()
-        .update(teamsTable)
-        .set({ terminateAfter: at, closingSince: nowIso() })
-        .where(eq(teamsTable.id, teamId));
-      opts.onSaved?.(at);
-    } else
-      // In one write: a panel that restarts while stopping has not lost the date it promised.
-      await suspendLocked(
-        teamId,
-        {
-          reason: opts.reason,
-          actor: opts.actor,
-          onSaved: () => opts.onSaved?.(at),
-        },
-        at,
-      );
-    await recordActivity(
-      "instance",
-      activityText("teams.closing", { date: at.slice(0, 10) }),
-      opts.actor,
-      null,
+  return withKeyedLock(lifecycleLock(teamId), () =>
+    closeTeamLocked(teamId, opts),
+  );
+}
+
+interface ClosureOptions {
+  reason?: string | null;
+  actor: string;
+  graceDays?: number;
+  /** Called with the date once it is in the database, before anything is stopped. */
+  onSaved?: (closesAt: string) => void;
+}
+
+/** The closure itself, for a caller already holding the team's lifecycle lock. */
+export async function closeTeamLocked(
+  teamId: string,
+  opts: ClosureOptions,
+): Promise<string> {
+  const state = await teamState(teamId);
+  if (state.terminateAfter) {
+    opts.onSaved?.(state.terminateAfter);
+    return state.terminateAfter;
+  }
+  const days = opts.graceDays ?? (await teamClosureGraceDays());
+  const at = new Date(Date.now() + days * DAY_MS).toISOString();
+  if (state.suspendedAt) {
+    await getDb()
+      .update(teamsTable)
+      .set({ terminateAfter: at, closingSince: nowIso() })
+      .where(eq(teamsTable.id, teamId));
+    opts.onSaved?.(at);
+  } else
+    // In one write: a panel that restarts while stopping has not lost the date it promised.
+    await suspendLocked(
       teamId,
+      {
+        reason: opts.reason,
+        actor: opts.actor,
+        onSaved: () => opts.onSaved?.(at),
+      },
+      at,
     );
-    return at;
-  });
+  await recordActivity(
+    "instance",
+    activityText("teams.closing", { date: at.slice(0, 10) }),
+    opts.actor,
+    null,
+    teamId,
+  );
+  return at;
 }
 
 export interface ClosingTeam {

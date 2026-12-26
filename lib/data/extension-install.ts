@@ -174,8 +174,11 @@ export async function installChecked(
       return done;
     });
   } catch (e) {
-    await markInstallationRemoved(row.id).catch(() => {});
-    await rm(installationDir(row.id), { recursive: true, force: true });
+    await markInstallationRemoved(row.id, { unfinished: true }).catch(() => {});
+    // Another panel process may have finished this very install meanwhile.
+    const live = await liveInstallation(m.slug).catch(() => null);
+    if (live?.id !== row.id)
+      await rm(installationDir(row.id), { recursive: true, force: true });
     throw e;
   }
   if (!finished) {

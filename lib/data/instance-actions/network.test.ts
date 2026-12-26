@@ -122,6 +122,22 @@ test("ip.release answers once the address is off the server, and holds it until 
   assert.ok((await other()).accepted, "free once every port moved");
 });
 
+test("ip.assign and ip.release said again answer as the first time", async () => {
+  await pooled();
+  const first = await assign();
+  await settled();
+  assert.deepEqual(await assign(), first);
+  assert.equal(await db.$count(ipAssignments), 1);
+  for (const other of [{ teamId: TEAM_B }, { appId: "prj_web" }])
+    await assert.rejects(assign(other), refusal("servers.ipPool.taken"));
+  const release = () => run("ip.release", { assignmentId: first.assignmentId });
+  assert.deepEqual(await release(), { accepted: true });
+  await settled();
+  const [released] = await db.select().from(ipAssignments);
+  assert.deepEqual(await release(), { accepted: true });
+  assert.deepEqual(await db.select().from(ipAssignments), [released]);
+});
+
 test("a release the panel did not finish keeps the address from everyone else", async () => {
   await pooled();
   const { assignmentId } = await assign();

@@ -8,6 +8,8 @@ import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 
+import RootPage from "@/app/page";
+
 import { runWithIdentity } from "../auth/request-context";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
@@ -316,6 +318,22 @@ test("hosting: a grant holder lands on the area, a customer on their team", asyn
   assert.equal(await as(STAFF, instanceHome), "/extensions/desk");
   assert.equal(await as(USER_1, instanceHome), "/extensions/desk");
   assert.equal(await as(CUSTOMER, instanceHome), null);
+  const open = (query: Record<string, string>) =>
+    as(USER_1, () =>
+      RootPage({
+        params: Promise.resolve({}),
+        searchParams: Promise.resolve(query),
+      }).then(
+        () => "",
+        (e: { digest?: string }) => e.digest!.split(";")[2],
+      ),
+    );
+  assert.equal(await open({}), "/extensions/desk");
+  assert.match(
+    (await open({ project: "prc_1" }))!,
+    /\?project=prc_1$/,
+    "an old link still opens what it names",
+  );
 });
 
 test("hosting: a grant holder without 2FA gets the lock, not the page", async () => {

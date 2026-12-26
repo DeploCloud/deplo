@@ -216,7 +216,10 @@ export async function removeInstallation(id: string): Promise<void> {
 }
 
 /** The same with nobody asking: an install that failed takes its own row back out. */
-export async function markInstallationRemoved(id: string): Promise<void> {
+export async function markInstallationRemoved(
+  id: string,
+  only: { unfinished?: boolean } = {},
+): Promise<void> {
   const done = await getDb()
     .update(extensionInstallations)
     .set({ status: "removed", removedAt: nowIso() })
@@ -224,6 +227,7 @@ export async function markInstallationRemoved(id: string): Promise<void> {
       and(
         eq(extensionInstallations.id, id),
         ne(extensionInstallations.status, "removed"),
+        only.unfinished ? isNull(extensionInstallations.updatedAt) : undefined,
       ),
     )
     .returning({ id: extensionInstallations.id });

@@ -1,12 +1,14 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { notFound } from "../../extensions/host/v1";
 import { assignAddressAs, poolLock, releaseAddressAs } from "../ip-pool/assign";
+import { heldOn } from "../ip-pool/binding";
 import {
+  cleanPoolAddress,
   readAddressPool,
   readIpHistory,
   writePoolAddress,
@@ -17,6 +19,15 @@ import { onceSaved, whenFree } from "./on-saved";
 import type { InstanceRunners } from "./runners";
 
 const ACCEPTED = { accepted: true as const };
+
+const released = (assignmentId: string) =>
+  getDb().$count(
+    ipAssignments,
+    and(
+      eq(ipAssignments.id, assignmentId),
+      isNotNull(ipAssignments.releasedAt),
+    ),
+  );
 
 export const networkActions: InstanceRunners<
   "ip.pool.read" | "ip.pool.set" | "ip.assign" | "ip.release" | "ip.history"
@@ -35,6 +46,14 @@ export const networkActions: InstanceRunners<
     if (input.appId && (await appState(input.appId)).teamId !== input.teamId)
       throw notFound("App");
     await whenFree(poolLock(input.serverId));
+    const address = cleanPoolAddress(input.address);
+    const again = (await heldOn(input.serverId)).find(
+      (h) =>
+        h.address === address &&
+        h.teamId === input.teamId &&
+        h.appId === (input.appId ?? null),
+    );
+    if (again) return { ...ACCEPTED, assignmentId: again.id };
     return onceSaved(`ip.assign of ${input.address}`, (saved) =>
       assignAddressAs(input, {
         actor,
@@ -50,6 +69,7 @@ export const networkActions: InstanceRunners<
       .from(ipAssignments)
       .where(eq(ipAssignments.id, assignmentId));
     if (held) await whenFree(poolLock(held.serverId));
+    if (held && (await released(assignmentId))) return ACCEPTED;
     return onceSaved(`ip.release of ${assignmentId}`, (saved) =>
       releaseAddressAs(assignmentId, {
         actor,

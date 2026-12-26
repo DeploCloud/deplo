@@ -9,7 +9,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { signPackage } from "@deplocloud/sdk/package";
+import { checkPackage, signPackage } from "@deplocloud/sdk/package";
+import { PRODUCTION_KEY } from "../lib/extensions/production-key.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const source = path.join(root, "extensions/hosting");
@@ -31,6 +32,7 @@ export function buildHostingPackage({
   keyFile,
   devBuild = false,
   required = false,
+  productionKey = PRODUCTION_KEY,
 }) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -55,6 +57,15 @@ export function buildHostingPackage({
   const zip = readFileSync(packed);
   rmSync(packed);
   const signed = signPackage(zip, given || developmentKey(out));
+  if (given) {
+    const checked =
+      productionKey &&
+      checkPackage(signed, { deploVersion: null, publicKey: productionKey });
+    if (!checked || !checked.ok || !checked.verified)
+      throw new Error(
+        "the signing key is not the pair of PRODUCTION_KEY: no Deplo would accept this package",
+      );
+  }
   writeFileSync(path.join(out, "hosting.depx"), signed);
   console.log(
     `hosting ${version}: ${signed.length} bytes, signed with the ${given ? "production" : "development"} key`,

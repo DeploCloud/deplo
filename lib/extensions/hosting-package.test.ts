@@ -43,10 +43,11 @@ const read = (name: string) => readFileSync(join(out, name));
 
 test("the build script signs with the key it is given, in a development build too", () => {
   writeFileSync(keyFile, production);
-  buildHostingPackage({ out, keyFile, devBuild: true });
+  const productionKey = publicKey.export(pem) as string;
+  buildHostingPackage({ out, keyFile, devBuild: true, productionKey });
   assert.deepEqual(readdirSync(out), ["hosting.depx"]);
 
-  __setSigningForTest({ productionKey: publicKey.export(pem) as string });
+  __setSigningForTest({ productionKey });
   const checked = checkProfilePackage(read("hosting.depx"), null);
   assert.ok("checked" in checked, "error" in checked ? checked.error : "");
   assert.equal(checked.signedBy, "production");
@@ -88,6 +89,18 @@ test("without a key it writes no package and warns, and fails when one is requir
     () => buildHostingPackage({ out, keyFile, required: true }),
     /REQUIRE_HOSTING_PACKAGE/,
   );
+});
+
+test("a key that is not the one Deplo trusts stops the build", () => {
+  writeFileSync(keyFile, production);
+  const other = generateKeyPairSync("ed25519").publicKey.export(pem) as string;
+  for (const productionKey of [other, null])
+    assert.throws(
+      () =>
+        buildHostingPackage({ out, keyFile, required: true, productionKey }),
+      /PRODUCTION_KEY/,
+    );
+  assert.deepEqual(readdirSync(out), []);
 });
 
 test("a key it cannot use stops the build and is not repeated", () => {

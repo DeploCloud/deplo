@@ -22,9 +22,9 @@ import { teamBounds } from "./bounds";
 import { lastAppLock } from "./empty-team";
 import {
   cancelScheduledClosure,
+  closeTeamLocked,
   closureHeld,
   keepingATeam,
-  scheduleTeamClosure,
   teamClosureGraceDays,
 } from "./closure";
 import {
@@ -376,7 +376,10 @@ export async function scheduleAppClosure(
   });
   const teamId = await emptiedTeam(appId);
   if (teamId) {
-    await scheduleTeamClosure(teamId, rest);
+    await withKeyedLock(lifecycleLock(teamId), async () => {
+      // Asked again: an App born while this waited keeps its team.
+      if (await emptiedTeam(appId)) await closeTeamLocked(teamId, rest);
+    });
     // Cancelled while its team was closing: that cancel looked at the team too early to keep it.
     if (!(await appState(appId)).terminateAfter)
       await cancelScheduledClosure(teamId, { actor: opts.actor });

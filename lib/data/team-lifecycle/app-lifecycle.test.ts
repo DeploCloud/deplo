@@ -80,9 +80,10 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
 import { seedRun, seedS3, TRUNCATE_BACKUPS } from "../backup-test-helpers";
+import { withKeyedLock } from "../keyed-mutex";
 import { assertTeamWritable } from "./bounds";
 import { writeTeamCeiling } from "./ceiling";
-import { reactivateTeam, suspendTeam } from "./suspension";
+import { lifecycleLock, reactivateTeam, suspendTeam } from "./suspension";
 import { setTeamClosureGraceDays } from "./closure";
 import {
   appSuspension,
@@ -90,6 +91,7 @@ import {
   closeApp,
   reactivateApp,
   runDueAppClosures,
+  scheduleAppClosure,
   setAppSuspensionPayUrl,
   suspendApp,
   suspendedAppPayUrl,
@@ -922,6 +924,29 @@ describe("closing one App (DEP-279)", () => {
     await seedApp(db, { id: "prj_b2", slug: "b2", teamId: TEAM_B });
     await staff(() => closeApp("prj_b"));
   });
+});
+
+test("an App born while its team was about to close keeps the team", async () => {
+  await staff(() => setTeamDeleteWhenEmpty(TEAM_B, true));
+  await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  let born: Promise<void> | undefined;
+  await scheduleAppClosure("prj_b", {
+    actor: "x",
+    graceDays: 0,
+    // Queued while the App's closure holds the team's lock, so ahead of the team's own.
+    onSaved: () => {
+      born = withKeyedLock(lifecycleLock(TEAM_B), async () => {
+        await new Promise((r) => setTimeout(r, 150));
+        await seedApp(db, { id: "prj_new", slug: "new", teamId: TEAM_B });
+      });
+    },
+  });
+  await born;
+  const [team] = await db
+    .select({ at: teamsTable.terminateAfter })
+    .from(teamsTable)
+    .where(eq(teamsTable.id, TEAM_B));
+  assert.equal(team.at, null);
 });
 
 describe("a team made for its Apps alone (DEP-279)", () => {

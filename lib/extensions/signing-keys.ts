@@ -2,12 +2,10 @@ import "server-only";
 
 import { checkPackage, type CheckResult } from "@deplocloud/sdk/package";
 
+import { PRODUCTION_KEY } from "./production-key";
 import { DEPLO_DEV_BUILD, DEPLO_VERSION } from "../version";
 
 export type Signer = "production" | "development";
-
-/** DeploCloud's public key, PEM: null until the operator makes the pair. */
-export const PRODUCTION_KEY: string | null = null;
 
 let productionKey: string | null = PRODUCTION_KEY;
 let devBuild = DEPLO_DEV_BUILD;

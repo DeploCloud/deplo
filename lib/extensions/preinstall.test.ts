@@ -35,6 +35,7 @@ import {
   uninstallExtension,
   updateExtension,
 } from "../data/extension-packages";
+import { installChecked } from "../data/extension-install";
 import { registerInstallation } from "../data/extension-installations";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { ensureTeamRoles } from "../data/roles/builtin-roles";
@@ -355,6 +356,64 @@ test("even a database that does not answer never stops the boot", async () => {
   profileIs("hosting");
   ship(pkg("1.0.0"));
   assert.equal(await boot(), "installed", "the next one goes on as usual");
+});
+
+test("two boots finishing one install: the one that fails leaves the other's in place", async () => {
+  const zip = signPackage(pkg("1.0.0"), production.privateKey);
+  const checked = checkPackage(zip, {
+    deploVersion: null,
+    publicKey: production.pem,
+  });
+  assert.ok(checked.ok);
+  const by = {
+    origin: "profile",
+    signedBy: "production",
+    userId: null,
+    actor: "Deplo",
+  } as const;
+  const row = await registerInstallation({
+    manifest: checked.manifest,
+    verified: true,
+    ...by,
+  });
+  const unwritable = new Map([
+    ...checked.contents,
+    ["../out", new Uint8Array()] as const,
+  ]);
+  const [failed, done] = await Promise.allSettled([
+    installChecked(zip, { ...checked, contents: unwritable }, [], by, row),
+    installChecked(zip, checked, [], by, row),
+  ]);
+  assert.deepEqual([failed.status, done.status], ["rejected", "fulfilled"]);
+  assert.equal((await rows())[0].status, "active");
+  assert.match(worker(row.id), /1\.0\.0/);
+});
+
+test("two boots on one update: the second finds it done", async () => {
+  ship(pkg("1.0.0"));
+  await boot();
+  ship(pkg("1.1.0"));
+  // The other boot updates it right after this one read the old version.
+  const query = pg.query;
+  let other: string | undefined;
+  pg.query = (async (...args: Parameters<typeof query>) => {
+    const answer = await query.apply(pg, args);
+    if (args[0].includes('from "extension_installations"')) {
+      pg.query = query;
+      other = await boot();
+    }
+    return answer;
+  }) as typeof query;
+  try {
+    assert.equal(await boot(), "current");
+  } finally {
+    pg.query = query;
+  }
+  assert.equal(other, "updated");
+  assert.deepEqual(
+    (await said()).map(([key]) => key),
+    ["instance.extensionInstalled", "instance.extensionUpdated"],
+  );
 });
 
 test("missing files on disk are unpacked again", async () => {

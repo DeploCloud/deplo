@@ -66,6 +66,7 @@ export const userActions: InstanceRunners<
   },
   "users.export": async ({ userId, cursor }) => {
     requireInstanceBadge("manage_users");
+    await requireCustomer(userId);
     return exportUser(userId, cursor);
   },
 };

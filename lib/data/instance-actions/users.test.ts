@@ -213,6 +213,12 @@ test("users.login_link opens the customer's own team or App, never another's", a
     );
 });
 
+test("users.export refuses a staff account", () =>
+  assert.rejects(
+    run("users.export", { userId: STAFF }),
+    (e: { key?: string }) => e.key === "members.users.staff",
+  ));
+
 test("users.export holds no secret, nor the log of a team they are only a member of", async () => {
   await db.insert(memberships).values({
     id: "mem_b",
