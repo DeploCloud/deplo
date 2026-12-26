@@ -63,7 +63,7 @@ export function TeamDangerZone({
         <div className="flex flex-col justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-medium">{t("deleteTitle")}</p>
-            <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
+            <p className="mt-1 min-h-[2lh] max-w-md text-xs text-balance text-muted-foreground">
               {!onlyTeam
                 ? t("deleteHint")
                 : canCreateTeam
@@ -149,7 +149,7 @@ function SectionSkeleton({
       <div className="min-w-0">
         <p className="text-sm font-medium">{title}</p>
         {/* Two lines either way: a team of one reads the short text, a shared one the long. */}
-        <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
+        <p className="mt-1 min-h-[2lh] max-w-md text-xs text-balance text-muted-foreground">
           <Bone>{description}</Bone>
         </p>
       </div>
@@ -202,7 +202,7 @@ function TransferOwnership({
     <div className="flex flex-col justify-between gap-3">
       <div className="min-w-0">
         <p className="text-sm font-medium">{t("team.transferTitle")}</p>
-        <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
+        <p className="mt-1 min-h-[2lh] max-w-md text-xs text-balance text-muted-foreground">
           {alone ? t("team.alone") : t("team.transferHint")}
         </p>
       </div>

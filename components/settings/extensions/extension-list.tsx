@@ -273,7 +273,7 @@ export function ExtensionRow({
               </Badge>
             )}
           </div>
-          <p className="text-sm text-balance text-muted-foreground">
+          <p className="max-w-md text-sm text-balance text-muted-foreground">
             <Bone loading={loading}>{e.description}</Bone>
           </p>
           <p className="text-xs text-muted-foreground">

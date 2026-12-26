@@ -35,7 +35,7 @@ export function SecurityRow({
               <span className="text-xs font-medium text-success">{status}</span>
             )}
           </h3>
-          <p className="mt-1 text-sm text-pretty text-muted-foreground">
+          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
             <Bone loading={loading}>{description}</Bone>
           </p>
         </div>

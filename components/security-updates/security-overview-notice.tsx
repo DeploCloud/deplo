@@ -64,7 +64,7 @@ export function SecurityOverviewNotice({
           <h2 className="text-base font-semibold">
             {subjectsTitle(ts, subjects)}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
             {exploitedLine(ts, subjects) ?? t("applyFixes")}{" "}
             <DocsLink topic="security.updates" />
           </p>

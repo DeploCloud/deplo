@@ -137,7 +137,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                 {t("deployPullRequests")}
                 <ChangedDot show={enabledDraft.dirty} />
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
                 {t.rich("intro", {
                   branch: () => (
                     <span className="font-mono">

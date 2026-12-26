@@ -199,7 +199,7 @@ function PanelDnsBlock({
         {off ? t("resolvesElsewhere") : t("notResolving")}
       </p>
       {off && dns.resolved.length > 0 && (
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
           {t.rich("answersWith", {
             ips: dns.resolved.join(", "),
             mono: (c) => <span className="font-mono">{c}</span>,

@@ -94,7 +94,9 @@ export function DomainsIntro({
     <div className="flex items-center justify-between">
       <div>
         <h3 className="text-sm font-medium">{t("title")}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
+        <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+          {t("description")}
+        </p>
         {note}
       </div>
       {action}

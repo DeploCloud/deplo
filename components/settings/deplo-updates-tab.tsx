@@ -271,7 +271,7 @@ export function DeploUpdatesTab({
                 )}
               </span>
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
               {hero.line}
               {hero.docs && (
                 <>
@@ -472,7 +472,7 @@ export function UpdatesSkeleton() {
                 <Bone>{th("upToDate", { product: PRODUCT })}</Bone>
               </span>
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
               <Bone>{th("youreOn", { version: "v0.0.0" })}</Bone>
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">

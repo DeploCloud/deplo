@@ -44,7 +44,7 @@ export function PageHeader({
           {title}
         </Heading>
         {(description || docs) && (
-          <p className="text-sm text-muted-foreground max-sm:col-span-2 max-sm:row-start-2">
+          <p className="max-w-md text-sm text-balance text-muted-foreground max-sm:col-span-2 max-sm:row-start-2">
             {description}
             {docs && (
               <DocsLink

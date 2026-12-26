@@ -125,7 +125,7 @@ export function BasicAuthManager({
             {t("title")}
             <InfoTip content={t("titleTip")} />
           </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
             {t("description")}
           </p>
         </div>

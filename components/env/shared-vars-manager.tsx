@@ -218,7 +218,7 @@ export function SharedVarsManager({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-medium">{t("sharedManager.title")}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
             {t("sharedManager.description")}
           </p>
         </div>

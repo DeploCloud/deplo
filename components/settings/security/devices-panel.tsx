@@ -236,7 +236,7 @@ function ThisDevice({ session }: { session: UserSessionDTO }) {
           <span className="truncate text-sm font-medium">{session.label}</span>
           <Badge variant="secondary">{t("thisDevice")}</Badge>
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
           {session.ipAddress ? `${session.ipAddress} · ` : ""}
           {t("signedInAgo", { when: f.timeAgo(session.createdAt) })}
         </p>

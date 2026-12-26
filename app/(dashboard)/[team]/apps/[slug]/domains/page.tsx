@@ -58,7 +58,7 @@ export default async function AppDomainsPage(
         <DomainsIntro
           note={
             !serverIp && (
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
                 {t("noGeneratedAddress")}
               </p>
             )
