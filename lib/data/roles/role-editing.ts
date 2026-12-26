@@ -22,6 +22,7 @@ import {
 } from "./role-guards";
 import {
   assertTeamAdminCoverage,
+  effectiveRoleCapabilities,
   lockTeamMemberships,
   syncMembersOfRole,
   withinActor,
@@ -33,7 +34,13 @@ import {
   writeRoleExtensionPermissions,
 } from "./extension-grants";
 import { type TeamRoleDTO } from "./role-list";
-import { resolveRoleScope, writeRoleScope, type RoleScopeInput } from "./scope";
+import {
+  loadRoleScopes,
+  reachesFurther,
+  resolveRoleScope,
+  writeRoleScope,
+  type RoleScopeInput,
+} from "./scope";
 import { userError } from "../../i18n/user-error";
 
 export async function createRole(input: {
@@ -143,6 +150,7 @@ export async function updateRole(input: {
       .where(
         and(eq(teamRolesTable.id, role.id), eq(teamRolesTable.teamId, teamId)),
       );
+    const reachBefore = (await loadRoleScopes(tx, [role.id])).get(role.id);
     if (scope !== undefined) await writeRoleScope(tx, role.id, scope);
     const authored =
       capabilities ??
@@ -154,6 +162,8 @@ export async function updateRole(input: {
       ).map((r) => r.capability as Capability);
     // Un-scoping hands holders the whole authored set, so it is bounded like every other widening.
     if (role.scoped && !scoped) withinActor(authored, membership);
+    if (role.scoped && scope && reachesFurther(scope, reachBefore))
+      withinActor(effectiveRoleCapabilities(authored, true), membership);
     if (capabilities !== undefined) {
       await tx
         .delete(teamRoleCapabilitiesTable)

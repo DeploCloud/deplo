@@ -90,6 +90,15 @@ export async function loadRoleScopes(
   return out;
 }
 
+/** Whether `next` names anything `before` did not. */
+export const reachesFurther = (
+  next: ResolvedScope,
+  before: ResolvedScope = EMPTY_SCOPE,
+): boolean =>
+  (Object.keys(EMPTY_SCOPE) as (keyof ResolvedScope)[]).some((k) =>
+    next[k].some((id) => !before[k].includes(id)),
+  );
+
 // A node the actor cannot reach answers as one not in the team: a refusal must never confirm which private folders exist.
 export async function resolveRoleScope(
   teamId: string,
