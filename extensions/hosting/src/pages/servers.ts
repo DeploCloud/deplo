@@ -81,6 +81,7 @@ export function render(ctx: Ctx) {
       s.sharedUserIds === null &&
         h("p", { className: "muted" }, t("ui.servers.unchecked")),
       refused &&
+        s.mayAccept &&
         h(
           "div",
           null,
@@ -88,6 +89,7 @@ export function render(ctx: Ctx) {
         ),
       s.sharedUserIds === true &&
         s.accepted &&
+        s.mayAccept &&
         h(
           "div",
           null,
@@ -110,7 +112,6 @@ export function render(ctx: Ctx) {
         ).map((key) => h("p", null, t(key))),
       ),
       action: t(accepted ? "ui.servers.accept" : "ui.servers.unaccept"),
-      danger: true,
     });
     if (
       sure &&

@@ -8,13 +8,17 @@ export interface ServerRow extends ServerCapacity {
   /** What our services on it were sold: `room` also counts what others hold. */
   sold: { cpuMillis: number; memoryMb: number; diskGb: number };
   services: number;
+  /** The person who asks may accept it, or stop. */
+  mayAccept: boolean;
 }
 
-const list: Fn<Record<string, never>, ServerRow[]> = async () => {
+const list: Fn<Record<string, never>, ServerRow[]> = async (_, who) => {
+  const mayAccept = !!who?.permissions.includes("ext.hosting.manage_servers");
   const rows = (await call("servers.capacity", {})).map((s) => ({
     ...s,
     sold: { cpuMillis: 0, memoryMb: 0, diskGb: 0 },
     services: 0,
+    mayAccept,
   }));
   // The whole table: every service kept here would be thousands of rows for three sums.
   await scan(

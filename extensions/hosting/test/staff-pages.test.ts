@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { update } from "../src/shared/store";
-import { LOCALES } from "../src/shared/types";
+import { LOCALES, type Result } from "../src/shared/types";
+import type { ServerRow } from "../src/staff/servers";
 import { hosting, json, ROOT } from "./host";
 import { openPage } from "./page";
-import { seed } from "./staff-fixtures";
+import { good, seed } from "./staff-fixtures";
 
 const dialog = (body: Awaited<ReturnType<typeof openPage>>["body"]) =>
   body.all("dialog")[0];
@@ -118,4 +119,19 @@ test("the reason of a failure is told once, and in detail only when it is vague"
     (await openPage(t, host, "services", { query: { service } })).text();
   assert.doesNotMatch(await open("svc_1"), /A user with this email exists/);
   assert.match(await open("svc_2"), /The App did not start in time/);
+});
+
+test("only who may accept a server sees the button, and it is not red", async (t) => {
+  const host = hosting();
+  host.deplo.servers[0].sharedUserIds = true;
+  const page = await openPage(t, host, "servers");
+  await page.press("Accept this server");
+  assert.match(page.text(), /Accept [^?]+ for customers\?/);
+  assert.equal(dialog(page.body).all("button.danger").length, 0);
+  const rows = await host.call<Result<ServerRow[]>>(
+    "servers.list",
+    {},
+    { permissions: ["ext.hosting.view_servers"] },
+  );
+  assert.ok(good(rows).every((r) => !r.mayAccept));
 });
