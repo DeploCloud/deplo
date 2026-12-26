@@ -10,27 +10,29 @@ import { DetailFrame } from "./detail-frame";
 const ROOT = "/storage/databases/db_1";
 
 /** The sections a phone lists under a database's overview. */
-const phoneSections = (capabilities: string[]) =>
-  [
+const phoneSections = (capabilities: string[]) => {
+  const props = {
+    header: null,
+    mobile: {
+      root: ROOT,
+      name: "Main",
+      parent: { href: "/storage", label: "Storage" },
+      capabilities,
+    },
+    children: null,
+  };
+  return [
     ...renderToStaticMarkup(
       withIntl(
         createElement(
           PathnameContext,
           { value: `/acme${ROOT}` },
-          createElement(DetailFrame, {
-            header: null,
-            mobile: {
-              root: ROOT,
-              name: "Main",
-              parent: { href: "/storage", label: "Storage" },
-              capabilities,
-            },
-            children: null,
-          }),
+          createElement(DetailFrame, props),
         ),
       ),
     ).matchAll(new RegExp(`href="/acme${ROOT}/([a-z-]+)"`, "g")),
   ].map((m) => m[1]);
+};
 
 test("on a phone a database lists every section its member may open", () => {
   assert.deepEqual(
