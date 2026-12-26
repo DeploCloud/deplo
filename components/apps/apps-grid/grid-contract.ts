@@ -24,7 +24,6 @@ export interface AppsGridProps {
   canMoveApps: boolean;
   canCreateFolder: boolean;
   canCreateProject: boolean;
-  canManageAllFolders: boolean;
   canOrganizeProjects: boolean;
   canDeleteProjects: boolean;
   environments?: { id: string; name: string }[];

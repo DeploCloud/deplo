@@ -61,7 +61,6 @@ export function SortableGrid({
   canMoveApps,
   canCreateFolder,
   canCreateProject,
-  canManageAllFolders,
   canOrganizeProjects,
   canDeleteProjects,
   environments,
@@ -182,8 +181,12 @@ export function SortableGrid({
   const canDeleteSelection =
     selectionCount > 0 &&
     (selectedProjectIds.length === 0 || canDeleteProjects) &&
-    (selectedAppIds.length + selectedFolderIds.length === 0 ||
-      canManageAllFolders);
+    selectedFolderIds.every((id) =>
+      folderById.get(id)?.capabilities?.includes("delete_folders"),
+    ) &&
+    selectedAppIds.every((id) =>
+      byId.get(id)?.capabilities?.includes("delete_apps"),
+    );
 
   const selectionCan = (cap: "control_apps" | "deploy_apps") =>
     selectedAppIds.some((id) => byId.get(id)?.capabilities?.includes(cap));
@@ -460,7 +463,6 @@ export function SortableGrid({
                         <FolderCard
                           folder={f}
                           view={view}
-                          isAdminOverride={canManageAllFolders}
                           folders={allFolders}
                           dragHandle={handle}
                           dragActive={dragActive}
@@ -536,7 +538,6 @@ export function SortableGrid({
             <FolderCard
               folder={activeFolder}
               view={view}
-              isAdminOverride={canManageAllFolders}
               folders={allFolders}
             />
           </DragStack>

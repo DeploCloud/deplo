@@ -119,7 +119,6 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
   const canManageOrder = isAdmin || canManageTeam;
   const locale = await getLocale();
   const t = await getTranslations("overview.page");
-  const canManageAllFolders = canManageOrder;
 
   // Like a search, the security filter flattens the grid to the apps it names.
   const flat = Boolean(query) || needsSecurity;
@@ -430,7 +429,6 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
               canMoveApps={canMoveApps}
               canCreateFolder={canCreateFolder}
               canCreateProject={canCreateProject}
-              canManageAllFolders={canManageAllFolders}
               canOrganizeProjects={canOrganizeProjects}
               canDeleteProjects={canDeleteProjects}
               environments={

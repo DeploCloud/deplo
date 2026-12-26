@@ -17,7 +17,6 @@ export function StaticGrid({
   folderPath,
   view,
   canMoveApps,
-  canManageAllFolders,
   canOrganizeProjects,
   canDeleteProjects,
   environments,
@@ -51,7 +50,6 @@ export function StaticGrid({
               key={f.id}
               folder={f}
               view={view}
-              isAdminOverride={canManageAllFolders}
               folders={allFolders}
               onDeleted={() => onDeleted([f.id])}
               onRestored={() => onRestored([f.id])}

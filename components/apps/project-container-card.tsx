@@ -134,7 +134,7 @@ export function ProjectContainerCard({
       )}
       {canDelete && (
         <>
-          <K.Separator />
+          {canOrganize && <K.Separator />}
           <K.Item variant="destructive" onSelect={() => setDeleteOpen(true)}>
             <Trash2 className="size-4" />
             {tk("delete")}
@@ -200,26 +200,29 @@ export function ProjectContainerCard({
 
   const dialogs = (
     <>
-      <ColorPickerDialog
-        open={colorOpen}
-        onOpenChange={setColorOpen}
-        title={t("colourTitle")}
-        value={project.color ?? null}
-        idPrefix={`project-${project.id}`}
-        onSave={changeColor}
-      />
-
-      <DeleteGroupDialog
-        kind="project"
-        id={project.id}
-        name={project.name}
-        appCount={s}
-        canDeleteApps={canDeleteApps}
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        onDeleted={onDeleted}
-        onRestored={onRestored}
-      />
+      {canOrganize && (
+        <ColorPickerDialog
+          open={colorOpen}
+          onOpenChange={setColorOpen}
+          title={t("colourTitle")}
+          value={project.color ?? null}
+          idPrefix={`project-${project.id}`}
+          onSave={changeColor}
+        />
+      )}
+      {canDelete && (
+        <DeleteGroupDialog
+          kind="project"
+          id={project.id}
+          name={project.name}
+          appCount={s}
+          canDeleteApps={canDeleteApps}
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          onDeleted={onDeleted}
+          onRestored={onRestored}
+        />
+      )}
     </>
   );
 
