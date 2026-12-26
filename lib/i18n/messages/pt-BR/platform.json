@@ -745,7 +745,8 @@
       "webhookShow": "Mostrar o endereço",
       "webhookHide": "Ocultar o endereço",
       "webhookPublic": "Qualquer pessoa pode chamá-lo: a extensão verifica a chave.",
-      "approved": "Endereços aprovados",
+      "approved": "Endereços que {name} pode contatar",
+      "approvedNone": "Nenhum por enquanto. Eles são adicionados nas páginas de {name}.",
       "approvedInfo": "O {brand} deixa a extensão enviar requisições a estes também. Eles são aprovados nas páginas dela.",
       "approvedPrivate": "Endereço privado"
     },

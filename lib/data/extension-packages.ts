@@ -135,8 +135,8 @@ export interface InstalledExtension extends ExtensionSummary {
   settings: ExtensionSetting[];
   // Whoever has the address can call it: only an instance admin reads it.
   webhooks: ExtensionWebhook[];
-  // Where staff let it send requests, besides its manifest's hosts and settings.
-  approvedDestinations: { origin: string; private: boolean }[];
+  // Where staff let it send requests, besides its manifest's hosts and settings; null when its manifest asks for none.
+  approvedDestinations: { origin: string; private: boolean }[] | null;
 }
 
 export interface ExtensionWebhook {
@@ -296,7 +296,7 @@ function installedOf(
   m: Manifest,
   baseUrl: string,
   settings: ExtensionSetting[],
-  approved: InstalledExtension["approvedDestinations"],
+  approved: NonNullable<InstalledExtension["approvedDestinations"]>,
   health?: WorkerHealth,
   dataBytes: number | null = null,
 ): InstalledExtension {
@@ -318,7 +318,9 @@ function installedOf(
       sync: w.sync ?? false,
       public: w.public ?? false,
     })),
-    approvedDestinations: approved,
+    approvedDestinations: m.permissions.includes("net.fetch.approved")
+      ? approved
+      : null,
   };
 }
 
@@ -438,7 +440,7 @@ async function forSettingsOnly(
     worker: null,
     dataBytes: null,
     webhooks: [],
-    approvedDestinations: [],
+    approvedDestinations: null,
   }));
 }
 

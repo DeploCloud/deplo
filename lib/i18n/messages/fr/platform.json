@@ -745,7 +745,8 @@
       "webhookShow": "Afficher l'adresse",
       "webhookHide": "Masquer l'adresse",
       "webhookPublic": "Tout le monde peut l'appeler : l'extension vérifie la clé.",
-      "approved": "Adresses approuvées",
+      "approved": "Adresses que {name} peut contacter",
+      "approvedNone": "Aucune pour l'instant. On les ajoute depuis les pages de {name}.",
       "approvedInfo": "{brand} laisse l'extension envoyer des requêtes à celles-ci aussi. On les approuve depuis ses pages.",
       "approvedPrivate": "Adresse privée"
     },

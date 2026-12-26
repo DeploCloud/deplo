@@ -745,7 +745,8 @@
       "webhookShow": "Adresse anzeigen",
       "webhookHide": "Adresse verbergen",
       "webhookPublic": "Jeder kann sie aufrufen: Die Erweiterung prüft den Schlüssel.",
-      "approved": "Freigegebene Adressen",
+      "approved": "Adressen, die {name} kontaktieren kann",
+      "approvedNone": "Noch keine. Sie werden auf den Seiten von {name} hinzugefügt.",
       "approvedInfo": "{brand} lässt die Erweiterung auch an diese Anfragen senden. Freigegeben werden sie auf ihren eigenen Seiten.",
       "approvedPrivate": "Private Adresse"
     },

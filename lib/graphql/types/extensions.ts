@@ -146,7 +146,7 @@ const ExtensionWebhookRef = builder
   });
 
 const ExtensionDestinationRef = builder
-  .objectRef<InstalledExtension["approvedDestinations"][number]>(
+  .objectRef<NonNullable<InstalledExtension["approvedDestinations"]>[number]>(
     "ExtensionDestination",
   )
   .implement({
@@ -224,6 +224,9 @@ const ExtensionRef = builder
       }),
       approvedDestinations: t.field({
         type: [ExtensionDestinationRef],
+        nullable: true,
+        description:
+          "Null when its manifest does not ask to send requests to approved addresses.",
         resolve: (e) => e.approvedDestinations,
       }),
     }),

@@ -3154,6 +3154,9 @@ type ExperimentalFeatures {
 
 """An extension installed on this instance."""
 type Extension {
+  """
+  Null when its manifest does not ask to send requests to approved addresses.
+  """
   approvedDestinations: [ExtensionDestination!]
   author: ExtensionAuthor
 

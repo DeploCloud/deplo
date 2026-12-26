@@ -13,6 +13,7 @@ import {
 } from "../db/schema/control-plane/extensions";
 import { activities } from "../db/schema/control-plane/activity";
 import { users } from "../db/schema/control-plane/identity";
+import { runWithIdentity } from "../auth/request-context";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { UserError } from "../i18n/user-error";
 import { nowIso } from "../ids";
@@ -35,6 +36,7 @@ import {
   MAX_APPROVED_DESTINATIONS,
   removeDestination,
 } from "./extension-destinations";
+import { listExtensions } from "./extension-packages";
 import { deleteKeptData, keptData } from "./extension-storage/removed";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import {
@@ -382,4 +384,21 @@ test("the approved addresses go with the extension's data", async () => {
   await deleteKeptData(SLUG, "Hosting");
   assert.deepEqual(await db.select().from(extensionDestinations), []);
   assert.ok(!(await keptData()).has(SLUG));
+});
+
+test("the list shows approved addresses, none yet, or null when the manifest asks for none", async () => {
+  const listed = () =>
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A }, async () =>
+      (await listExtensions())[0].approvedDestinations?.map((d) => d.origin),
+    );
+  const manifest = {
+    ...((await manifestOf()) as object),
+    author: { name: "Acme Labs" },
+  };
+  await patch({ manifest });
+  assert.deepEqual(await listed(), []);
+  await approve(BILLING);
+  assert.deepEqual(await listed(), [BILLING]);
+  await patch({ manifest: { ...manifest, permissions: [] } });
+  assert.equal(await listed(), undefined);
 });

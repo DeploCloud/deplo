@@ -19,6 +19,7 @@ import {
 import { InstallDetails } from "./install-dialog";
 import { UpdateDetails } from "./update-dialog";
 import { missingSettings, settingChanges } from "./settings-fields";
+import { ApprovedAddresses } from "./settings-dialog";
 import { UninstallDataChoice } from "./uninstall-choice";
 
 const noop = () => {};
@@ -39,7 +40,7 @@ const uptime: InstalledExtension = {
   dataBytes: null,
   settings: [],
   webhooks: [],
-  approvedDestinations: [],
+  approvedDestinations: null,
 };
 
 const text = (list: ListState, upload: UploadState = { kind: "idle" }) =>
@@ -527,4 +528,24 @@ test("a person who may only change the settings gets that button and no menu", (
     row({ onSettings: noop, onUninstall: noop }),
     /aria-label="Uptime settings"/,
   );
+});
+
+test("an extension that contacts approved addresses lists them, and says where they are added while it has none", () => {
+  const show = (addresses: { origin: string; private: boolean }[]) =>
+    renderToStaticMarkup(
+      withIntl(
+        createElement(
+          TooltipProvider,
+          null,
+          createElement(ApprovedAddresses, { name: "Hosting", addresses }),
+        ),
+      ),
+    );
+  const none = show([]);
+  assert.match(none, /Addresses Hosting can contact/);
+  assert.match(none, /None yet\. You add them on the pages of Hosting\./);
+  const some = show([{ origin: "https://billing.example.com", private: true }]);
+  assert.match(some, /https:\/\/billing\.example\.com/);
+  assert.match(some, /Private address/);
+  assert.doesNotMatch(some, /None yet/);
 });
