@@ -28,7 +28,10 @@ const readIfThere = (path: string): Promise<Buffer | null> =>
 
 /** At every start of a hosting Deplo: installs the extension its image carries, or brings it up to that version. Never throws. */
 export async function reconcileProfileExtension(
-  dir = join(/* turbopackIgnore: true */ process.cwd(), "extensions"),
+  dir = /* turbopackIgnore: true */ join(
+    /* turbopackIgnore: true */ process.cwd(),
+    "extensions",
+  ),
 ): Promise<Outcome> {
   try {
     return await reconcile(dir);
@@ -95,7 +98,7 @@ async function reconcile(dir: string): Promise<Outcome> {
 /** The key a development build's image brings, to check its own package with; null in a release. */
 export async function imageDevKey(): Promise<string | null> {
   const key = await readIfThere(
-    join(
+    /* turbopackIgnore: true */ join(
       /* turbopackIgnore: true */ process.cwd(),
       "extensions/hosting.dev.pem",
     ),

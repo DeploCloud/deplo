@@ -71,6 +71,8 @@ const nextConfig: NextConfig = {
     "@grpc/grpc-js",
     "undici",
   ],
+  // The hosting extension enters the image as its signed package alone, never as source.
+  outputFileTracingExcludes: { "/*": ["./extensions/**/*"] },
   outputFileTracingIncludes: {
     // What the panel reads from its own folder at run time.
     "/*": [
