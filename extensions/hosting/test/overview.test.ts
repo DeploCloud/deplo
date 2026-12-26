@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { insert, one, update, writeKv } from "../src/shared/store";
+import { all, insert, one, update, writeKv } from "../src/shared/store";
 import type { IntegrationRow, Result, State } from "../src/shared/types";
 import type { Overview } from "../src/staff/overview";
 import {
@@ -346,4 +346,16 @@ test("a problem opens the services it counts, not all of them", async (t) => {
   });
   await page.press("Open Services");
   assert.deepEqual(page.went, ["/extensions/hosting/services?state=failed"]);
+});
+
+test("preparing the first product never writes over one a colleague made meanwhile", async (t) => {
+  const host = hosting();
+  const page = await openPage(t, host, "overview");
+  await host.inside(() =>
+    insert("products", aProduct({ name: "Ours", disk_gb: 80 })),
+  );
+  await page.press("Prepare a product");
+  const [row] = await host.inside(() => all("products"));
+  assert.deepEqual([row.name, row.disk_gb], ["Ours", 80]);
+  assert.deepEqual(page.went, ["/products"]);
 });

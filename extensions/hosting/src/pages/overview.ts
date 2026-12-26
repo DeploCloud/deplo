@@ -51,6 +51,10 @@ const TONES: Record<Problem["kind"], Tone> = {
 
 /** A first product to edit: the smallest useful size of an app that asks for nothing. */
 async function prepared({ call }: Ctx): Promise<boolean> {
+  // Somebody may have made one since this page was read.
+  const have = await call("products.list", {});
+  if (!have) return false;
+  if (have.value.length) return true;
   const got = await call("products.templates", {});
   if (!got) return false;
   const sellable = got.value.flatMap((app) =>
@@ -82,7 +86,7 @@ async function prepared({ call }: Ctx): Promise<boolean> {
     addons_json: "[]",
     upgrade_url: null,
   };
-  return !!(await call("products.save", { product }));
+  return !!(await call("products.save", { product, create: true }));
 }
 
 export async function render(ctx: Ctx) {
