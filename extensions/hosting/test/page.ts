@@ -183,8 +183,15 @@ export async function openPage(
     getElementById: (id: string) =>
       body.querySelectorAll("").find((e) => e.id === id) ?? null,
   };
+  const timers: NodeJS.Timeout[] = [];
+  const later = globalThis.setTimeout;
   const globals: Record<string, unknown> = {
     document,
+    setTimeout: (...args: Parameters<typeof setTimeout>) => {
+      const timer = later(...args);
+      timers.push(timer);
+      return timer;
+    },
     location: { hash: `#/${area}` },
     Node: FakeNode,
     HTMLInputElement: FakeInput,
@@ -196,6 +203,8 @@ export async function openPage(
   for (const [name, value] of Object.entries(globals))
     Object.defineProperty(globalThis, name, { value, configurable: true });
   after.after(() => {
+    // A page left open keeps asking: here it would draw on a document that is gone.
+    timers.forEach(clearTimeout);
     for (const [name, was] of before)
       if (was) Object.defineProperty(globalThis, name, was);
       else delete (globalThis as Record<string, unknown>)[name];
