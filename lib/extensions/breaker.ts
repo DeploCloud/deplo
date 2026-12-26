@@ -99,7 +99,7 @@ export async function recordFailure(
   if (!trip) return null;
   const wait = BACKOFF_MS[Math.min(row.pauses, BACKOFF_MS.length - 1)];
   const until = new Date(now.getTime() + wait).toISOString();
-  // Two runs failing together are one pause.
+  // Two runs failing together are one pause, and one that waited out an update or a resume is forgiven.
   const paused = await getDb()
     .update(extensionInstallations)
     .set({
@@ -109,6 +109,7 @@ export async function recordFailure(
     .where(
       and(
         eq(extensionInstallations.id, installationId),
+        sql`${extensionInstallations.resumedAt} is not distinct from ${row.resumedAt}`,
         or(
           isNull(extensionInstallations.pausedUntil),
           lte(extensionInstallations.pausedUntil, now.toISOString()),

@@ -6,7 +6,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { and, eq, like, ne } from "drizzle-orm";
 
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
-import { __setTestDb, __resetTestDb } from "../../db/client";
+import { __setTestDb, __resetTestDb, type DbTx } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import {
@@ -14,6 +14,7 @@ import {
   extensionInstallations,
   extensionRuns,
 } from "../../db/schema/control-plane/extensions";
+import { switchInstallationVersion } from "../../data/extension-installations";
 import { listExtensions, resumeExtension } from "../../data/extension-packages";
 import { EXTENSION_SCHEDULER_LEASE, releaseLease } from "../../scheduler/lease";
 import { runWithIdentity } from "../../auth/request-context";
@@ -296,6 +297,30 @@ test("an admin turns it back on at once, and the old failures stop counting", as
     .from(activities)
     .where(eq(activities.messageKey, "instance.extensionResumed"));
   assert.equal(resumed.teamId, null);
+});
+
+test("a failure still being counted when the version changes does not pause the new one", async () => {
+  const restore = quiet();
+  try {
+    for (let i = 0; i < 4; i++) await fn("boom");
+  } finally {
+    restore();
+  }
+  await db.insert(extensionRuns).values({
+    id: "run_old",
+    installationId: probe,
+    trigger: "cron",
+    mainAction: "boom",
+    startedAt: new Date().toISOString(),
+    finishedAt: new Date().toISOString(),
+    failure: "exception",
+  });
+  const old = await installation();
+  // It has read the row by the time the update commits.
+  const counted = recordFailure(probe);
+  await switchInstallationVersion(db as unknown as DbTx, old, old);
+  assert.equal(await counted, null);
+  assert.equal((await installation()).pauses, 0);
 });
 
 test("a success after a pause closes the breaker for good", async () => {
