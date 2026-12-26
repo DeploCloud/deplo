@@ -21,7 +21,11 @@ import {
   externalMergeMessage,
   hostPrivilegeKeys,
 } from "./host-privileges";
-import { composeJoinsForeignNetwork, serviceReservedClaim } from "./networks";
+import {
+  composeJoinsForeignNetwork,
+  serviceReservedClaim,
+  sharedNetworkKeys,
+} from "./networks";
 import { ignoredTraefikKeys, ignoredTraefikMessage } from "./traefik-labels";
 import {
   fileSourcedKeys,
@@ -53,11 +57,16 @@ function lineOfAppKey(lines: string[], service: string): number {
   return 1;
 }
 
-function svcNetworkAliases(svc: Record<string, unknown>): string[] {
+// Only on the networks Deplo owns: a stack's own keep theirs.
+function droppedAliases(
+  svc: Record<string, unknown>,
+  shared: Set<string>,
+): string[] {
   const nets = svc.networks;
   if (!nets || typeof nets !== "object" || Array.isArray(nets)) return [];
   const out: string[] = [];
-  for (const entry of Object.values(nets as Record<string, unknown>)) {
+  for (const [key, entry] of Object.entries(nets as Record<string, unknown>)) {
+    if (!shared.has(key)) continue;
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
     const aliases = (entry as { aliases?: unknown }).aliases;
     if (Array.isArray(aliases)) out.push(...aliases.map(String));
@@ -94,6 +103,7 @@ function escapeRe(s: string): string {
 
 type ComposeDoc = {
   services?: unknown;
+  networks?: unknown;
   version?: unknown;
   [k: string]: unknown;
 };
@@ -197,6 +207,7 @@ export function lintCompose(
     return sortDiags(diags);
   }
 
+  const shared = sharedNetworkKeys(doc);
   const builds = stackBuilds(services as Record<string, unknown>);
   for (const [name, raw] of appEntries) {
     const svcLine = lineOfAppKey(lines, name);
@@ -222,7 +233,7 @@ export function lintCompose(
       });
     }
 
-    if (svcNetworkAliases(svc).length > 0) {
+    if (droppedAliases(svc, shared).length > 0) {
       diags.push({
         severity: "warning",
         rule: "network-aliases-dropped",

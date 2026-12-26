@@ -14,7 +14,7 @@ test("every message names the brand it is given, and the instance's own on the s
     container_name: x
     network_mode: bridge
     networks:
-      default:
+      deplo:
         aliases: [db]
     volumes: ["$DATA:/a", "./conf:/b", "/srv:/c"]
   job:
@@ -50,7 +50,7 @@ test("a reserved service name and a network alias are warned about, not silently
       "  api:",
       "    image: nginx:1.27",
       "    networks:",
-      "      default:",
+      "      deplo:",
       "        aliases:",
       "          - postgres",
     ].join("\n"),
@@ -81,6 +81,13 @@ test("an ordinary stack collects neither warning", () => {
     "services:\n  web:\n    image: nginx:1.27\n    networks:\n      - default\n",
   ).map((d) => d.rule);
   assert.equal(rules.includes("reserved-service-name"), false);
+  assert.equal(rules.includes("network-aliases-dropped"), false);
+});
+
+test("an alias on a network of the stack's own stays, so nothing is said", () => {
+  const rules = lintCompose(
+    "services:\n  web:\n    image: nginx:1.27\n    networks:\n      backend:\n        aliases: [cache]\nnetworks:\n  backend: {}\n",
+  ).map((d) => d.rule);
   assert.equal(rules.includes("network-aliases-dropped"), false);
 });
 
