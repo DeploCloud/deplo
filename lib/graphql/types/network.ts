@@ -235,7 +235,7 @@ const NetworkLogMatchRef = builder
       nowTeamId: t.exposeID("nowTeamId", {
         nullable: true,
         description:
-          "The team the App or the database belongs to today, when it is another one.",
+          "The team the App or the database belongs to today, when it is another one. With `ownerToday`, the team of the domain visited, which may be the right one.",
       }),
       nowTeamName: t.exposeString("nowTeamName", { nullable: true }),
       appId: t.exposeID("appId", {

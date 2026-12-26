@@ -49,6 +49,7 @@
     "sinceUntil": "Tenía esta dirección del {since} al {until}",
     "notTheirs": "En ese momento esta dirección estaba asignada a otro equipo o a otra App",
     "nowOf": "Ahora es de {team}",
+    "domainOf": "El dominio es de {team}: estas visitas podrían ser suyas",
     "ownerToday": "El log no dice de quién era en ese momento: este es el propietario de hoy",
     "onlyAddress": "El log no dice de quién es: este equipo solo tenía la dirección en ese momento",
     "notRecognised": "No se reconoció la App",

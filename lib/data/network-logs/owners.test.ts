@@ -442,6 +442,25 @@ test("a domain that changed hands: the visit is the App's its router names", asy
   });
 });
 
+test("a router and a domain of two teams name both, and prove neither", async () => {
+  await pooled();
+  await seedApp(bench.db, { id: "prj_b", slug: "b", teamId: TEAM_B });
+  await seedApp(bench.db, { id: "prj_a2", slug: "a2" });
+  await domain("prj_b");
+  await domain("prj_a2", { name: "api.acme.com" });
+  const matches = await visits(
+    { router: "deplo-web__1@docker" },
+    { router: "deplo-web__1@docker", host: "api.acme.com" },
+  );
+  assert.deepEqual(
+    matches.map((m) => [m.appId, m.teamId, m.nowTeamId, m.ownerToday]).sort(),
+    [
+      ["prj_web", TEAM_A, null, false],
+      ["prj_web", TEAM_A, TEAM_B, true],
+    ],
+  );
+});
+
 test("a visit goes to the team that had the App at its time", async () => {
   await pooled();
   await domain("prj_web");

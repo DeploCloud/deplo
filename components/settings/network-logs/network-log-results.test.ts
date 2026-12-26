@@ -182,6 +182,14 @@ test("an owner that is not proven, or changed since, is never just named", () =>
     said({ ownerToday: true, address: "own" }),
     /does not name the owner: this team only had the address then/,
   );
+  const both = said({
+    ownerToday: true,
+    address: null,
+    nowTeamId: "team_2",
+    nowTeamName: "Beta",
+  });
+  assert.match(both, /The domain belongs to Beta: these visits may be theirs/);
+  assert.doesNotMatch(both, /Now it belongs|today&#x27;s owner/);
   assert.match(said({ address: "shared", since: null }), /shared address/);
   assert.match(said({ address: "other", since: null }), /given to another/);
   assert.doesNotMatch(said({ address: null, since: null }), /shared address/);

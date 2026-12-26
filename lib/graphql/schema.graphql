@@ -6411,7 +6411,7 @@ type NetworkLogMatch {
   name: String
 
   """
-  The team the App or the database belongs to today, when it is another one.
+  The team the App or the database belongs to today, when it is another one. With `ownerToday`, the team of the domain visited, which may be the right one.
   """
   nowTeamId: ID
   nowTeamName: String

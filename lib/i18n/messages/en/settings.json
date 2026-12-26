@@ -49,6 +49,7 @@
     "sinceUntil": "Had this address from {since} to {until}",
     "notTheirs": "This address was given to another team or App at that time",
     "nowOf": "Now it belongs to {team}",
+    "domainOf": "The domain belongs to {team}: these visits may be theirs",
     "ownerToday": "The log does not name the owner at that time: this is today's owner",
     "onlyAddress": "The log does not name the owner: this team only had the address then",
     "notRecognised": "The App was not recognised",

@@ -138,8 +138,11 @@ function Match({
     match.address === "shared" && t("notOwn"),
     match.address === "other" && t("notTheirs"),
     match.nowTeamId &&
-      t("nowOf", { team: match.nowTeamName ?? match.nowTeamId }),
+      t(match.ownerToday ? "domainOf" : "nowOf", {
+        team: match.nowTeamName ?? match.nowTeamId,
+      }),
     match.ownerToday &&
+      !match.nowTeamId &&
       t(match.address === "own" ? "onlyAddress" : "ownerToday"),
     unknown && t("notRecognised"),
   ].filter((fact) => typeof fact === "string");

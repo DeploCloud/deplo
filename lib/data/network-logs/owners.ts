@@ -27,7 +27,7 @@ export type Hold = typeof ipAssignments.$inferSelect;
 
 export interface Owner {
   teamId: string | null;
-  /** The team it belongs to today, when that is another one. */
+  /** The team it belongs to today, when that is another one; with `ownerToday`, the team of the domain visited. */
   nowTeamId: string | null;
   appId: string | null;
   name: string | null;
@@ -362,7 +362,15 @@ export async function tagVisits(
   return read.flatMap(({ serverName, visits }) =>
     visits.map((r) => {
       const body = routerBody(r);
-      const owner = body ? byRouter(body, r) : byDomain(r);
+      const domainOf = byDomain(r);
+      let owner = body ? byRouter(body, r) : domainOf;
+      // A hand-written router can carry another App's name: the two teams are both said, neither as proven.
+      if (owner?.teamId && domainOf && domainOf.teamId !== owner.teamId)
+        owner = {
+          ...owner,
+          nowTeamId: domainOf.teamId,
+          ownerToday: true,
+        };
       return {
         ms: r.unixMs,
         hold: null,
