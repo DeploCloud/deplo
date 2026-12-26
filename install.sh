@@ -3250,22 +3250,29 @@ foreign_ids() {
 # the ports Deplo's proxy is about to take, and two copies of one app would run.
 foreign_stop() {
   local ids svc n c pol saved=""
+  ids="$(foreign_ids)"
+  # A cutover cut off by a reboot runs again from the top: what it already stopped
+  # keeps the record of how it was, or a rollback would leave it down.
+  if [ "$(state_get foreign_stopped || true)" != 1 ]; then
+    for svc in $(foreign_services); do
+      n="$(docker service inspect "$svc" --format '{{.Spec.Mode.Replicated.Replicas}}' 2>/dev/null || true)"
+      state_set "foreign_replicas_$svc" "${n:-1}"
+    done
+    # The policy of EVERYTHING this touches, plus whether it was running: `--restart=no`
+    # below hits the ones already down too, and an unrecorded one never gets it back.
+    for c in $ids; do
+      pol="$(docker inspect "$c" --format '{{or .HostConfig.RestartPolicy.Name "no"}}:{{if .State.Running}}1{{else}}0{{end}}' 2>/dev/null || true)"
+      [ -n "$pol" ] && saved="$saved $c:$pol"
+    done
+    state_set foreign_restart "${saved# }"
+    state_set foreign_stopped 1
+  fi
   for svc in $(foreign_services); do
-    n="$(docker service inspect "$svc" --format '{{.Spec.Mode.Replicated.Replicas}}' 2>/dev/null || true)"
-    state_set "foreign_replicas_$svc" "${n:-1}"
     # --detach, or this blocks until the service converges - and a panel whose
     # database is already at zero never will.
     docker service update --detach --replicas 0 "$svc" >&9 2>&9 || true
   done
-  ids="$(foreign_ids)"
   [ -n "$ids" ] || return 0
-  # The policy of EVERYTHING this touches, plus whether it was running: `--restart=no`
-  # below hits the ones already down too, and an unrecorded one never gets it back.
-  for c in $ids; do
-    pol="$(docker inspect "$c" --format '{{or .HostConfig.RestartPolicy.Name "no"}}:{{if .State.Running}}1{{else}}0{{end}}' 2>/dev/null || true)"
-    [ -n "$pol" ] && saved="$saved $c:$pol"
-  done
-  state_set foreign_restart "${saved# }"
   # shellcheck disable=SC2086
   docker update --restart=no $ids >&9 2>&9 || true
   # shellcheck disable=SC2086
@@ -3286,6 +3293,7 @@ foreign_start() {
     docker update --restart="${pol:-no}" "$c" >&9 2>&9 || true
     [ "$run" = 0 ] || docker start "$c" >&9 2>&9 || true
   done
+  state_set foreign_stopped 0
 }
 
 # The certificates the domains pointing here already have. Best effort by design:

@@ -76,6 +76,8 @@ ${fns}
 echo "ids=$(foreign_ids | wc -l)"
 foreign_stop
 echo "recorded=$(state_get foreign_restart | wc -w)"
+# The machine rebooted before the ports moved: the worker takes over from the top.
+foreign_stop
 foreign_start
 for n in ${BEFORE.map(([n]) => n).join(" ")}; do
   printf '%s:%s:%s\\n' "$n" "$(cat ${state}/$n.pol)" "$(cat ${state}/$n.run)"
