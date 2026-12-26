@@ -108,7 +108,7 @@ function InstanceTopbar({
             className="flex h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[15px] hover:bg-accent md:hidden"
           >
             <ExtensionIcon
-              url={extension.iconUrl}
+              url={(page ?? extension).iconUrl}
               className="size-4 shrink-0 text-muted-foreground"
             />
             <span className="truncate font-medium">
@@ -132,7 +132,7 @@ function InstanceTopbar({
                     aria-current={p === page ? "page" : undefined}
                     className="cursor-pointer"
                   >
-                    <ExtensionIcon url={e.iconUrl} className="size-4" />
+                    <ExtensionIcon url={p.iconUrl} className="size-4" />
                     <span className="truncate">{p.title}</span>
                   </Link>
                 </DropdownMenuItem>

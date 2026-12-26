@@ -11,7 +11,12 @@ import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.share
 import type { AppSlot } from "@/lib/data/extension-slots";
 import { AppSlots } from "./app-slots";
 
-const page = { path: "/more", title: "More", href: "/extensions/up/more" };
+const page = {
+  path: "/more",
+  title: "More",
+  href: "/extensions/up/more",
+  iconUrl: null,
+};
 const slot: AppSlot = {
   installationId: "ext_1",
   name: "Uptime",

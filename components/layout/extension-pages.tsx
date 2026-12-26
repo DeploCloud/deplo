@@ -76,17 +76,16 @@ export function useExtensionNav(): NavItem[] {
   const pages = React.useContext(Pages);
   return React.useMemo(
     () =>
-      pages.flatMap((e) => {
-        const icon = iconFor(e.iconUrl);
-        return e.pages.map((p): NavItem => ({
+      pages.flatMap((e) =>
+        e.pages.map((p): NavItem => ({
           label: "extensions",
           text: p.title,
           href: p.href,
-          icon,
+          icon: iconFor(p.iconUrl),
           tooltip: "extensions",
           exact: true,
-        }));
-      }),
+        })),
+      ),
     [pages],
   );
 }

@@ -50,6 +50,8 @@ export interface ExtensionPageLink {
   title: string;
   // Flat, /extensions/<slug> for the page at "/": under the team, or as it is in the instance area.
   href: string;
+  // Its own, else the extension's.
+  iconUrl: string | null;
 }
 
 export interface ExtensionPages {
@@ -184,15 +186,18 @@ export function pagesOf(
   area: PageArea = "team",
 ): ExtensionPages {
   const m = manifestOf(row);
+  const icon = (path = m.ui?.icon) =>
+    path ? assetUrl(row.id, m.version, path) : null;
   return {
     installationId: row.id,
     slug: row.slug,
     name: messages.name ?? m.name,
-    iconUrl: m.ui?.icon ? assetUrl(row.id, m.version, m.ui.icon) : null,
+    iconUrl: icon(),
     pages: pagesIn(row, area).map((p) => ({
       path: p.path,
       title: pageText(messages, p),
       href: pageHref(row.slug, p.path),
+      iconUrl: icon(p.icon),
     })),
   };
 }
