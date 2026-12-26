@@ -420,6 +420,7 @@ test("a host that dies is started again, and the run it held fails as a crash", 
   startHost();
   const first = hostPid()!;
   const restore = quiet();
+  const log = mock.method(console, "log", () => {});
   let outcome;
   try {
     const hung = runWorker(
@@ -427,10 +428,12 @@ test("a host that dies is started again, and the run it held fails as a crash", 
       { group: "functions", name: "hang" },
       { trigger: "cron" },
     );
-    await sleep(300);
+    while (!log.mock.calls.some((c) => /hanging/.test(String(c.arguments[0]))))
+      await sleep(10);
     process.kill(first, "SIGKILL");
     outcome = await hung;
   } finally {
+    log.mock.restore();
     restore();
   }
   assert.deepEqual(
