@@ -14,13 +14,15 @@ export interface CoolifyEnvRead {
   secretKeys: string[];
 }
 
-// A space before `#` starts a comment in a .env, so such a value travels quoted too.
+const readsAs = (text: string, value: string) =>
+  parseEnvBlob(`K=${text}`)[0]?.value === value;
+
+// Quoted whenever the .env reader would take it for something else; a value the panel quoted itself stays as it is.
 function serializeValue(value: string): string {
-  if (!value.includes("\n") && !/\s#/.test(value)) return value;
+  const quoted = /^(["'])[^]*\1$/.test(value);
+  if (quoted || (!/^["']/.test(value) && readsAs(value, value))) return value;
   for (const q of ["'", '"'])
-    if (value.startsWith(q) && value.endsWith(q)) return value;
-  if (!value.includes("'")) return `'${value}'`;
-  if (!value.includes('"')) return `"${value}"`;
+    if (readsAs(`${q}${value}${q}`, value)) return `${q}${value}${q}`;
   return value;
 }
 

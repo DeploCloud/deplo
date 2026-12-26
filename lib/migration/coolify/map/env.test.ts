@@ -133,3 +133,18 @@ test("Coolify's own bookkeeping never becomes a shared variable", () => {
   assert.equal(withoutPanelInternals(blob), "SMTP_HOST=mail.acme.test");
   assert.equal(withoutPanelInternals("A=1\nB=2"), "A=1\nB=2");
 });
+
+test("a value that holds quotes of both kinds, or starts with one, arrives whole", () => {
+  const rows = [
+    { key: "MAIL_FROM", value: '"Acme" <no-reply@acme.com>' },
+    { key: "TEMPLATE", value: '<p class="a">\nit\'s=here\n</p>' },
+    { key: "LAST", value: "'q'" },
+    { key: "PORT", value: "3000" },
+  ];
+  assert.deepEqual(parseEnvBlob(coolifyEnvBlob(rows).blob), [
+    rows[0],
+    rows[1],
+    { key: "LAST", value: "q" },
+    rows[3],
+  ]);
+});

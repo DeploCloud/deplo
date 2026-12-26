@@ -153,3 +153,16 @@ test("a section title cuts a loose comment off from the next key", () => {
     [{ key: "AUTH_URL", value: "x" }],
   );
 });
+
+test("a quoted name before more text stays on its own line", () => {
+  assert.deepEqual(
+    parseEnvFile(
+      'MAIL_FROM="Acme" <no-reply@acme.com>\nPORT=3000\nNAME="shop"',
+    ),
+    [
+      { key: "MAIL_FROM", value: '"Acme" <no-reply@acme.com>' },
+      { key: "PORT", value: "3000" },
+      { key: "NAME", value: "shop" },
+    ],
+  );
+});
