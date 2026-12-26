@@ -69,16 +69,17 @@ export async function keepUnnamedVolumes(
       `Could not read ${unread.join(", ")} from ${unread.length === 1 ? "its registry" : "their registries"}, so a folder ${unread.length === 1 ? "it keeps" : "they keep"} data in may not be kept as a Volume yet. The next deploy tries again.`,
       "warn",
     );
-  const places = unnamedPlaces(
-    { compose: app.compose, composeStack, volumes: app.volumes },
-    declared,
-  );
-  if (places.length === 0) return [];
-
   const added: VolumeMount[] = [];
   await getDb().transaction(async (tx) => {
+    // Read again: the registry took seconds, and a Volume saved meanwhile stays.
+    const volumes = (await loadAppGraph(appId, tx))?.volumes ?? [];
+    const places = unnamedPlaces(
+      { compose: app.compose, composeStack, volumes },
+      declared,
+    );
+    if (places.length === 0) return;
     const claims = await hostNameClaims(tx);
-    const taken = new Set((app.volumes ?? []).map((v) => v.name));
+    const taken = new Set(volumes.map((v) => v.name));
     for (const place of places) {
       let name = unnamedVolumeName(place, taken);
       while (volumeNameClash(app, name, claims))
@@ -95,8 +96,9 @@ export async function keepUnnamedVolumes(
     await tx.delete(appVolumesTable).where(eq(appVolumesTable.appId, appId));
     await tx
       .insert(appVolumesTable)
-      .values(volumesToRows(appId, [...(app.volumes ?? []), ...added]));
+      .values(volumesToRows(appId, [...volumes, ...added]));
   });
+  if (added.length === 0) return [];
   const what = added.map(placeOf).join(", ");
   log(
     `Kept ${what} as ${added.length === 1 ? "a Volume" : "Volumes"}: the ${added.some((v) => v.origin === "image") ? "image declares" : "compose file names"} no name for ${added.length === 1 ? "it" : "them"}, so the data would not have survived a new container.`,
