@@ -387,8 +387,9 @@ async function movePanelRoute(url: string): Promise<void> {
     let currentYaml: string;
     try {
       currentYaml = (await fetchHostInfo(host.id)).traefikComposeYaml;
-    } catch {
-      return;
+    } catch (e) {
+      if (!host.agent?.certFingerprint) return;
+      throw e;
     }
     const current = currentYaml ? panelRoute(currentYaml) : null;
     if (!current || (current.domain === domain && current.https === https))

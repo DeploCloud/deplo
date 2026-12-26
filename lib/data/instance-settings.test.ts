@@ -2,10 +2,12 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { instanceSettings } from "../db/schema/control-plane/instance";
+import { servers } from "../db/schema/control-plane/servers";
 import { passkey, session } from "../db/schema/auth";
 import { runWithIdentity } from "../auth/request-context";
 import {
@@ -51,6 +53,7 @@ import { activities } from "../db/schema/control-plane/activity";
 import { panelRoute, withPanelRoute } from "../deploy/traefik-stack";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
+import { AgentUnreachableError } from "../infra/agent-client/errors";
 
 let db: TestDb;
 let pg: PGlite;
@@ -664,6 +667,24 @@ test("a new address keeps the scheme the proxy serves, whatever it was typed wit
       await withRoutedScheme("https://moved.example.com"),
       "http://moved.example.com",
     );
+  });
+});
+
+test("an address is not kept while the panel's own server cannot route it", async (t) => {
+  await withSelfServer(t, async () => {
+    await db
+      .update(servers)
+      .set({ agentCertFingerprint: "fp", agentCertPem: "pem" })
+      .where(eq(servers.id, "srv_panel"));
+    __setAgentConnectorForTest(async () => {
+      throw new AgentUnreachableError("restarting");
+    });
+    await assert.rejects(
+      asUser(ADMIN, () => setPanelUrl("moved.example.com")),
+      /restarting/,
+    );
+    const { storedPanelUrl } = await asUser(ADMIN, () => getInstanceSettings());
+    assert.equal(storedPanelUrl, null);
   });
 });
 
