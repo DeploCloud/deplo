@@ -287,8 +287,12 @@ const router = (name: string, kind = "http.routers", option = "rule") => ({
 });
 
 test("a label never names another App's router or service", () => {
-  const render = (labels: { key: string; value: string }[]) =>
+  const render = (
+    labels: { key: string; value: string }[],
+    ownNamesOnly = true,
+  ) =>
     renderCompose({
+      ownNamesOnly,
       name: "deplo-shop",
       image: "nginx",
       port: 80,
@@ -306,8 +310,10 @@ test("a label never names another App's router or service", () => {
     router("deplo-shop2"),
     router("deplo-web", "tcp.routers"),
     router("deplo-web", "http.services", "loadbalancer.server.port"),
-  ])
+  ]) {
     assert.throws(() => render([other]), /belongs to another App/, other.key);
+    assert.doesNotThrow(() => render([other], false), other.key);
+  }
   for (const own of [
     router("deplo-shop"),
     router("deplo-shop__8080-http"),
@@ -320,20 +326,22 @@ test("a label never names another App's router or service", () => {
 test("a stack's label names only a router Deplo wrote for that stack", () => {
   const compose = (name: string) =>
     `services:\n  web:\n    image: n\n    labels:\n      - "traefik.http.routers.${name}.priority=5"\n`;
-  const own = labelsOf(
-    buildDoc(compose("by-hand"), { allowTraefikLabels: true }).services.web!,
-  )
+  const hosting = { allowTraefikLabels: true, ownNamesOnly: true };
+  const own = labelsOf(buildDoc(compose("by-hand"), hosting).services.web!)
     .map(
       (l) => /^traefik\.http\.routers\.(deplo-demo-[^.]+)\.rule=/.exec(l)?.[1],
     )
     .find(Boolean)!;
-  assert.doesNotThrow(() =>
-    buildDoc(compose(own), { allowTraefikLabels: true }),
-  );
-  for (const name of ["deplo-demo-shop", "deplo-web"])
+  assert.doesNotThrow(() => buildDoc(compose(own), hosting));
+  for (const name of ["deplo-demo-shop", "deplo-web"]) {
     assert.throws(
-      () => buildDoc(compose(name), { allowTraefikLabels: true }),
+      () => buildDoc(compose(name), hosting),
       /belongs to another App/,
       name,
     );
+    assert.doesNotThrow(
+      () => buildDoc(compose(name), { allowTraefikLabels: true }),
+      name,
+    );
+  }
 });

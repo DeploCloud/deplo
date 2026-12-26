@@ -21,6 +21,11 @@ import { updateUserAdmin } from "../members/instance-users";
 
 let db: TestDb;
 let pg: PGlite;
+const setProfile = (profile: "hosting" | "standard" | undefined) => {
+  (globalThis as Record<symbol, unknown>)[
+    Symbol.for("deplo.instance-profile")
+  ] = profile;
+};
 const label = { key: "traefik.enable", value: "false" };
 const asUser = <T>(fn: () => T) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
@@ -34,6 +39,7 @@ after(async () => {
   await pg.close();
 });
 beforeEach(async () => {
+  setProfile(undefined);
   await pg.exec(
     "TRUNCATE apps, servers, users, teams RESTART IDENTITY CASCADE",
   );
@@ -92,6 +98,7 @@ test("instance admins can delegate; delegated users remain limited to their apps
   assert.deepEqual(await appTraefikOverrides("app1"), {
     allowTraefikLabels: true,
     traefikLabels: [label],
+    ownNamesOnly: false,
   });
 });
 
@@ -148,6 +155,7 @@ test("previews never inherit custom routing", async () => {
   assert.deepEqual(await appTraefikOverrides("app1", true), {
     allowTraefikLabels: false,
     traefikLabels: [],
+    ownNamesOnly: false,
   });
 });
 
@@ -168,6 +176,7 @@ test("repeated saves replace labels, validation is atomic, empty restores defaul
   assert.deepEqual(await appTraefikOverrides("app1"), {
     allowTraefikLabels: false,
     traefikLabels: [],
+    ownNamesOnly: false,
   });
 });
 
@@ -213,10 +222,12 @@ test("clearing an unused Compose field preserves editor authorization", async ()
   assert.deepEqual(await appTraefikOverrides("app1"), {
     allowTraefikLabels: true,
     traefikLabels: [label],
+    ownNamesOnly: false,
   });
 });
 
-test("a label naming another App's router is refused at save", async () => {
+test("a label naming another App's router is refused at save with the hosting profile", async () => {
+  setProfile("hosting");
   await db
     .update(users)
     .set({ canConfigureTraefik: true })
@@ -252,4 +263,23 @@ test("a label naming another App's router is refused at save", async () => {
     );
     await authorizeComposeTraefik(compose(`deplo-${slug}-web-x`), slug);
   });
+});
+
+test("a standard Deplo keeps saving and rendering a label on another App's router", async () => {
+  setProfile("standard");
+  await db
+    .update(users)
+    .set({ canConfigureTraefik: true })
+    .where(eq(users.id, USER_1));
+  const other = { key: "traefik.http.routers.deplo-web.priority", value: "5" };
+  const compose = `services:\n  web:\n    image: nginx\n    labels:\n      ${other.key}: "5"\n`;
+  await asUser(async () => {
+    await setAppTraefikLabels("app1", [other]);
+    assert.equal(await authorizeComposeTraefik(compose, "shop"), USER_1);
+  });
+  assert.equal((await appTraefikOverrides("app1")).ownNamesOnly, false);
+  setProfile("hosting");
+  assert.equal((await appTraefikOverrides("app1")).ownNamesOnly, true);
+  assert.equal((await appTraefikOverrides("app1", true)).ownNamesOnly, true);
+  assert.equal((await appTraefikOverrides("app2")).ownNamesOnly, true);
 });

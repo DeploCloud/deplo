@@ -1,4 +1,5 @@
 import { authorizeComposeTraefik } from "./traefik-labels";
+import { isHostingProfile } from "../hosting/profile";
 import { loadComposeDoc } from "../../deploy/compose-lint/document";
 import { composeTakesTenantNetwork } from "../../deploy/compose-lint/networks";
 import "server-only";
@@ -251,10 +252,13 @@ async function applyAppSource(
     async () => {
       if (current && (input.compose != null || input.serverId != null)) {
         const compose = input.compose ?? current.compose ?? "";
-        const taken = composeTakesTenantNetwork(
-          loadComposeDoc(compose),
-          stackName(current.slug),
-        );
+        // A standard Deplo refuses the name only as it is written: an App that has it already can still move.
+        const taken =
+          (compose !== current.compose || (await isHostingProfile())) &&
+          composeTakesTenantNetwork(
+            loadComposeDoc(compose),
+            stackName(current.slug),
+          );
         if (taken) throw userError("deploy.network.tenantName", { key: taken });
         await assertNoNameClash({
           to: {

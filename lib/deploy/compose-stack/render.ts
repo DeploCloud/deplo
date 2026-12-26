@@ -193,6 +193,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
     svc.labels = overlayTraefikLabels(
       [...(svc.labels as string[]), `traefik.docker.network=${input.network}`],
       labels,
+      input.ownNamesOnly,
     );
     if (
       !(svc.labels as string[]).some((label) =>
@@ -206,7 +207,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
     const own = customLabelPort(labels);
     if (own !== null) routedPorts.set(service, own);
   }
-  const taken = composeTakesTenantNetwork(doc, name);
+  const taken = input.ownNamesOnly && composeTakesTenantNetwork(doc, name);
   if (taken) throw userError("deploy.network.tenantName", { key: taken });
   joinEveryService({ doc, services, input, wireApp });
   collapseOntoStackNetwork(doc, services, input.network);

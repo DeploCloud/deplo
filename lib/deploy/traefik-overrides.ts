@@ -125,11 +125,14 @@ export function customLabelPort(labels: TraefikLabel[]): number | null {
 export function overlayTraefikLabels(
   generated: string[],
   labels: TraefikLabel[],
+  ownNamesOnly = false,
 ): string[] {
   if (!labels.length) return generated;
   const overrides = validateTraefikLabels(labels);
-  const slug = generated.find((l) => l.startsWith("deplo.slug="))?.slice(11);
-  assertOwnRouters(overrides, slug ?? null, generated);
+  if (ownNamesOnly) {
+    const slug = generated.find((l) => l.startsWith("deplo.slug="))?.slice(11);
+    assertOwnRouters(overrides, slug ?? null, generated);
+  }
   const generatedKeys = new Set(
     generated.map((entry) => entry.slice(0, entry.indexOf("=")).toLowerCase()),
   );

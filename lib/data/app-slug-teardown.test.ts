@@ -193,3 +193,33 @@ test("an App that already has such a slug cannot save a network named like anoth
     /belongs to another team or App/,
   );
 });
+
+test("an App that already has such a network still moves on a standard Deplo, not with the hosting profile", async () => {
+  const slot = globalThis as Record<symbol, unknown>;
+  const PROFILE = Symbol.for("deplo.instance-profile");
+  const compose = `${COMPOSE}    networks: [0a1b2c3d4e5f6071]\nnetworks:\n  0a1b2c3d4e5f6071: {}\n`;
+  await seedApp(db, {
+    id: "prj_team",
+    slug: "team-team",
+    teamId: TEAM_B,
+    source: "compose",
+    compose,
+  });
+  const save = () =>
+    asOtherTeam(() =>
+      updateAppSource("prj_team", {
+        source: "compose",
+        repo: null,
+        dockerImage: null,
+        compose,
+      }),
+    );
+  try {
+    slot[PROFILE] = "hosting";
+    await assert.rejects(save(), /belongs to another team or App/);
+    slot[PROFILE] = "standard";
+    await save();
+  } finally {
+    slot[PROFILE] = undefined;
+  }
+});

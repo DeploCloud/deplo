@@ -78,6 +78,8 @@ function overlapHealthCheck(
 
 export function renderCompose(opts: {
   traefikLabels?: TraefikLabel[];
+  /** Hosting: a name that belongs to another App or team stops the render. */
+  ownNamesOnly?: boolean;
   // The compose service and container, when it is not `name` (the stand-in of an overlap deploy).
   serviceName?: string;
   aliases?: string[];
@@ -151,7 +153,11 @@ export function renderCompose(opts: {
     !labels.some((label) => label.startsWith("traefik.docker.network="))
   )
     labels.push(`traefik.docker.network=${opts.network}`);
-  const labelsYaml = overlayTraefikLabels(labels, opts.traefikLabels ?? [])
+  const labelsYaml = overlayTraefikLabels(
+    labels,
+    opts.traefikLabels ?? [],
+    opts.ownNamesOnly,
+  )
     .map((l) => `      - ${JSON.stringify(l)}`)
     .join("\n");
   const envYaml = Object.keys(env).length
