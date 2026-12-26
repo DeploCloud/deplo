@@ -61,9 +61,10 @@ type Pending = (reply: CallReply) => void;
 const replies = new Map<string, Map<number, Pending>>();
 
 function classify(e: unknown, deadline: number): Failure {
-  const message = e instanceof Error ? e.message : String(e);
-  if (/out of memory/i.test(message)) return "memory";
-  if (Date.now() >= deadline || /interrupted/i.test(message)) return "timeout";
+  // QuickJS's own errors only: a worker's may use the same words.
+  const own = e instanceof Error && e.name === "InternalError" ? e.message : "";
+  if (own === "out of memory") return "memory";
+  if (Date.now() >= deadline || own === "interrupted") return "timeout";
   return "exception";
 }
 

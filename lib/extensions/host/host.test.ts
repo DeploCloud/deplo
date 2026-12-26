@@ -393,6 +393,15 @@ test("past memoryLimitMb a run fails cleanly, and the next one is fine", async (
   assert.deepEqual(next, { ok: true, value: { runs: 1, leak: 1 } });
 });
 
+test("a worker's own error keeps its words, whatever they are", async () => {
+  for (const message of ["the backup was interrupted", "app out of memory"])
+    assert.deepEqual(await fn("says", message), {
+      ok: false,
+      failure: "exception",
+      message: `Error: ${message}`,
+    });
+});
+
 test("every run gets a fresh VM: nothing leaks from one to the next", async () => {
   for (let i = 0; i < 3; i++)
     assert.deepEqual(await fn("counter"), {
