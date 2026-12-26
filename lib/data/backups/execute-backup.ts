@@ -94,6 +94,25 @@ export async function assertNotAlreadyBackingUp(
   if (busy) throw userError("backups.alreadyRunning");
 }
 
+/** Again once a restore holds its lock: a backup that starts now sees the lock, one that started first shows its row. */
+export async function assertNoBackupStarting(
+  teamId: string,
+  targetId: string,
+): Promise<void> {
+  await getDb().transaction((tx) => claimTarget(tx, teamId, targetId));
+}
+
+async function claimTarget(
+  tx: DbTx,
+  teamId: string,
+  targetId: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${`backup:${targetId}`}))`,
+  );
+  await assertNotAlreadyBackingUp(teamId, targetId, tx);
+}
+
 export async function executeBackup(
   teamId: string,
   actor: string,
@@ -118,8 +137,11 @@ export async function executeBackup(
     (opts.kind === "database" ? opts.databaseId : opts.appId) ?? "";
   if (targetKey) await assertNotAlreadyBackingUp(teamId, targetKey);
   // A backup taken mid-restore would keep half of each.
-  if (targetKey && hasPendingLock(`restore:${targetKey}`))
-    throw userError("backups.restore.running", { kind: opts.kind });
+  const assertNotRestoring = () => {
+    if (targetKey && hasPendingLock(`restore:${targetKey}`))
+      throw userError("backups.restore.running", { kind: opts.kind });
+  };
+  assertNotRestoring();
   // Only the copy that runs is backed up: a stopped or stale one is skipped, never kept (c43: 398 B of memos).
   const said = {
     appId: opts.kind === "app" ? opts.appId : null,
@@ -153,11 +175,9 @@ export async function executeBackup(
   };
   const before = await getDb().transaction(async (tx) => {
     if (targetKey) {
-      // Two runs that both passed the check above meet here, and the second finds the first's row.
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext(${`backup:${targetKey}`}))`,
-      );
-      await assertNotAlreadyBackingUp(teamId, targetKey, tx);
+      // Two runs that both passed the checks above meet here, and the second finds the first's row.
+      await claimTarget(tx, teamId, targetKey);
+      assertNotRestoring();
     }
     await tx.insert(backupRunsTable).values(backupRunToRow(run));
     if (opts.backupId) {

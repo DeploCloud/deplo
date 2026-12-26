@@ -33,6 +33,7 @@ let db: TestDb;
 let pg: PGlite;
 let calls: { m: string; args: unknown[] }[] = [];
 let midRestore: (() => Promise<unknown>) | null = null;
+let midLiveCheck: (() => Promise<unknown>) | null = null;
 
 const T0 = "2026-01-01T00:00:00.000Z";
 
@@ -57,6 +58,7 @@ before(async () => {
               };
             return async (...args: unknown[]) => {
               calls.push({ m: prop, args });
+              if (prop === "listInstances") await midLiveCheck?.();
               if (prop === "hello")
                 return {
                   ok: true,
@@ -121,6 +123,7 @@ beforeEach(async () => {
   } as never);
   calls = [];
   midRestore = null;
+  midLiveCheck = null;
 });
 
 test("a restored app is put back on the network it lives on TODAY", async () => {
@@ -227,6 +230,61 @@ test("a restore and a backup of the same app never run at once", async () => {
   } finally {
     release();
   }
+});
+
+test("a restore and a backup that start together never both run", async () => {
+  await seedApp(db, { id: "prj_a", slug: "a" });
+  const dest = await seedS3(db, { id: "dst_1" });
+  await seedRun(db, {
+    id: "run_1",
+    destinationId: dest,
+    targetKind: "app",
+    appId: "prj_a",
+    status: "success",
+  });
+  let release = () => {};
+  // The restore begins while the backup asks the server whether the App runs.
+  midLiveCheck = async () => {
+    release = await holdKeyedLock("restore:prj_a");
+  };
+  try {
+    await assert.rejects(
+      executeBackup(TEAM_A, "Ada", {
+        backupId: null,
+        kind: "app",
+        databaseId: null,
+        appId: "prj_a",
+        destinationId: dest,
+        retentionCount: 7,
+      }),
+      /A restore is already running/,
+    );
+  } finally {
+    release();
+  }
+  assert.equal(
+    (await pg.query(`select 1 from backup_runs where status <> 'success'`)).rows
+      .length,
+    0,
+  );
+
+  // The backup's row lands between the restore's check and its lock.
+  const busy = await holdKeyedLock("app-lifecycle:prj_a");
+  calls = [];
+  const restore = runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    restoreBackup("run_1", () => {
+      void seedRun(db, {
+        id: "run_live",
+        destinationId: dest,
+        targetKind: "app",
+        appId: "prj_a",
+        status: "running",
+        startedAt: new Date().toISOString(),
+      }).then(busy);
+    }),
+  );
+  await assert.rejects(restore, /A backup of this one is already running/);
+  assert.equal(calls.length, 0, "the restore never reached the server");
 });
 
 for (const kind of ["app", "database"] as const)

@@ -16,7 +16,10 @@ import {
   waitFor,
 } from "../ip-pool/foreign";
 import { withKeyedLock } from "../keyed-mutex";
-import { assertNotAlreadyBackingUp } from "./execute-backup";
+import {
+  assertNoBackupStarting,
+  assertNotAlreadyBackingUp,
+} from "./execute-backup";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
@@ -75,6 +78,7 @@ export async function restoreBackup(
   onStarted?.();
   let target!: Awaited<ReturnType<typeof resolveTarget>>;
   await withLifecycleLock(async () => {
+    if (run.targetId) await assertNoBackupStarting(teamId, run.targetId);
     target = await resolveTarget(
       teamId,
       run.targetKind,

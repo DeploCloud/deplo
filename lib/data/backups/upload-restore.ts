@@ -11,7 +11,10 @@ import { openUploadRestore } from "../backup-transport";
 import { SNIFF_HEAD_BYTES, sniffArtifact } from "../../backups/artifact-sniff";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { hasPendingLock, holdKeyedLock } from "../keyed-mutex";
-import { assertNotAlreadyBackingUp } from "./execute-backup";
+import {
+  assertNoBackupStarting,
+  assertNotAlreadyBackingUp,
+} from "./execute-backup";
 import { requireBackupCapability } from "./target-access";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { settleRestored, stopRestored } from "./restore";
@@ -64,6 +67,7 @@ export async function prepareUploadRestore(input: {
   let opened: Awaited<ReturnType<typeof openUploadRestore>> | null = null;
   let target: ResolvedTarget;
   try {
+    await assertNoBackupStarting(teamId, input.targetId);
     const reader = input.body.getReader();
     const head = await readUploadHead(reader);
     const { encrypted } = await sniffArtifact(head, {
