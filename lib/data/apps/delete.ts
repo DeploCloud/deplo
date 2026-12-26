@@ -26,6 +26,7 @@ import {
 } from "../backups/artifact-delete";
 import { cancelBackupsOfDeleted } from "../backups/execute-backup";
 import { mapLimit } from "../../utils";
+import { leftStacksOf } from "./left-stacks";
 import { errMsg } from "./lifecycle";
 import type { App } from "../../types/app";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
@@ -105,7 +106,7 @@ export async function beginAppPurge(
 }
 
 /**
- * Every server that may hold any of it: where it runs, and where it moved from. A server that does not answer has
+ * Every server that may hold any of it: where it runs, and where a move left it. A server that does not answer has
  * it queued, and done once it answers.
  */
 async function tearDownEverywhere(project: App): Promise<boolean> {
@@ -119,12 +120,10 @@ async function tearDownEverywhere(project: App): Promise<boolean> {
       teamId: project.teamId,
       reclaimVolumes,
     });
+  const others = await leftStacksOf([project]);
   const ok = await on(project.serverId);
-  const others = new Set<string>(
-    project.migrateFromServerId ? [project.migrateFromServerId] : [],
-  );
-  others.delete(project.serverId);
-  for (const serverId of others) await on(serverId).catch(() => {});
+  // On the queue whatever its server answers: past the App's row nothing else names that stack.
+  for (const { serverId } of others) await on(serverId);
   return ok;
 }
 

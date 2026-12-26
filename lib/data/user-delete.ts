@@ -30,6 +30,7 @@ import {
   type TeardownPlan,
 } from "./team-delete";
 import { enqueueTeardowns } from "./teardown-queue";
+import { leftStacksOf } from "./apps/left-stacks";
 import { handOverFolders } from "./node-grants";
 import type { Capability } from "../types/identity";
 import { teamFounderUserId } from "./members/roster";
@@ -473,8 +474,9 @@ export async function deleteUser(
           }))
         : [];
 
+      const doomedApps = [...teamApps, ...looseApps.values()];
       const plan: TeardownPlan = {
-        services: [...teamApps, ...looseApps.values()],
+        services: [...doomedApps, ...(await leftStacksOf(doomedApps, tx))],
         previewStacks,
         databases: teamDatabases,
         backupSweeps: deletedTeamIds.flatMap(

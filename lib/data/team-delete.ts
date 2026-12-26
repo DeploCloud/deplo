@@ -23,6 +23,7 @@ import {
 } from "../membership";
 import { mapLimit } from "../utils";
 import { userError } from "../i18n/user-error";
+import { leftStacksOf } from "./apps/left-stacks";
 import { releaseOrphanAddresses } from "./ip-pool/orphans";
 import { withKeyedLock } from "./keyed-mutex";
 import { loadAppsByTeam } from "./app-graph-load";
@@ -401,7 +402,7 @@ export async function purgeTeam(
       const { sweeps: backupSweeps, leftovers: backupLeftovers } =
         await backupSweepsForTeam(teamId);
       const plan: TeardownPlan = {
-        services,
+        services: [...services, ...(await leftStacksOf(services))],
         previewStacks,
         databases,
         backupSweeps,

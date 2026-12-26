@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { pendingTeardowns } from "../../db/schema/control-plane/deployments";
 import { users } from "../../db/schema/control-plane/identity";
 import { commitOutcome } from "../../deploy/build/deployment-state";
 import { rerouteApp } from "../../deploy/build/reroute";
@@ -12,9 +13,11 @@ import {
   SERVER_1,
 } from "../app-graph-test-helpers";
 import { completePendingAppMigration } from "../app-migration";
+import { deleteApp } from "../apps/delete";
 import { createDatabase } from "../databases/provision";
 import { rerouteDatabase } from "../databases/stack";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { purgeTeam } from "../team-delete";
 import { drainTeardowns, enqueueTeardowns } from "../teardown-queue";
 import {
   asOwner,
@@ -185,3 +188,41 @@ test("a public database being created when its address goes ends up off it", asy
   assert.match(deployed["db-fresh"]!, new RegExp(`"${LEFT}:25433:5432"`));
   await giveToB();
 });
+
+async function leftOnTheFirstServer(): Promise<string> {
+  await seedServer(db, SERVER_2, { provisioned: true });
+  await setWeb({ serverId: SERVER_2, migrateFromServerId: SERVER_1 });
+  const gone = await give(GONE);
+  survives.add("web");
+  await completePendingAppMigration("prj_web", SERVER_2, () => {});
+  await release(gone);
+  assert.deepEqual(await markOf(gone), onlyWeb);
+  return gone;
+}
+
+const queuedOn = async () =>
+  (await db.select().from(pendingTeardowns))
+    .filter((t) => t.projectLabel === "prj_web")
+    .map((t) => t.serverId);
+
+test("deleting an App a move left behind removes its old stack too, and the address waits for it", async () => {
+  await leftOnTheFirstServer();
+  await asOwner(() => deleteApp("prj_web"));
+  assert.ok((await queuedOn()).includes(SERVER_1));
+  await assert.rejects(giveToB(), blockedBy(/web/));
+  survives.delete("web");
+  await drainTeardowns(tomorrow());
+  await giveToB();
+});
+
+for (const half of ["left behind by", "in the middle of"])
+  test(`deleting a team queues the old stack of an App ${half} a move`, async () => {
+    if (half === "left behind by") await leftOnTheFirstServer();
+    else {
+      await seedServer(db, SERVER_2, { provisioned: true });
+      await setWeb({ serverId: SERVER_2, migrateFromServerId: SERVER_1 });
+      survives.add("web");
+    }
+    assert.equal(await purgeTeam(TEAM_A), true);
+    assert.deepEqual((await queuedOn()).sort(), [SERVER_1, SERVER_2]);
+  });
