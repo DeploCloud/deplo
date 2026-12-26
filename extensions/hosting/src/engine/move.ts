@@ -6,6 +6,7 @@ import { addressesOn, fits, inProgress, needOf, noRoom, sellsOn } from "./room";
 import {
   act,
   at,
+  elsewhere,
   errorOf,
   explained,
   type Next,
@@ -46,6 +47,8 @@ export async function prepareMove(
       "provider",
       "Only an active service can move to another server.",
     ).error;
+  const gone = await elsewhere(s);
+  if (gone) return gone;
   if (s.server_id === serverId) return null;
   const server = (await call("servers.capacity", {})).find(
     (c) => c.serverId === serverId,

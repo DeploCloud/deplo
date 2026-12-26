@@ -33,6 +33,7 @@ export const API_CODES = [
   "customer_no_access",
   "customer_shared",
   "suspended_by_staff",
+  "app_in_another_team",
   "product_not_found",
   "addon_not_available",
   "invalid_value",

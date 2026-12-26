@@ -724,6 +724,7 @@ components:
         | `service_closed` | billing | It is closing or deleted, or its app is no longer in Deplo |
         | `service_not_closing` | billing | There is no closure to cancel: it is active |
         | `suspended_by_staff` | provider | Staff suspended it, so only staff can reactivate it |
+        | `app_in_another_team` | provider | Staff moved its app to another customer's team; only staff can decide what becomes of the service |
         | `service_moving` | provider | Staff are moving it to another server; try again later |
         | `customer_activated` | billing | The customer already activated the account |
         | `customer_shared` | provider | The customer is linked to another billing too, and did not activate the account yet |

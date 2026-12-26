@@ -26,6 +26,7 @@ export type ProblemKind =
   | "storage_full"
   | "creations_failed"
   | "services_gone"
+  | "services_elsewhere"
   | "servers_offline"
   | "servers_full"
   | "callbacks_failed"
@@ -59,7 +60,13 @@ const POOLS = 20;
 
 type Counted = Pick<
   ServiceRow,
-  "id" | "state" | "customer_id" | "server_id" | "memory_mb" | "disk_gb"
+  | "id"
+  | "state"
+  | "customer_id"
+  | "server_id"
+  | "memory_mb"
+  | "disk_gb"
+  | "error_code"
 >;
 
 /** Every service that still exists, with only what the counts need. */
@@ -77,6 +84,7 @@ async function livingServices(): Promise<Counted[]> {
           "server_id",
           "memory_mb",
           "disk_gb",
+          "error_code",
         ],
         orderBy: [{ column: "id" }],
         limit: CHUNK,
@@ -148,6 +156,12 @@ const read: Fn<Record<string, never>, Overview> = async (_, who) => {
     { kind: "storage_full", count: Number(await storageFull()), page: null },
     { kind: "creations_failed", count: count("failed"), page: "/services" },
     { kind: "services_gone", count: gone.length, page: "/services" },
+    {
+      kind: "services_elsewhere",
+      count: services.filter((s) => s.error_code === "app_in_another_team")
+        .length,
+      page: "/services",
+    },
     { kind: "servers_offline", ...names(offline) },
     { kind: "servers_full", ...names(almostFull) },
     {

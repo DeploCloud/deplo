@@ -276,6 +276,16 @@ test("a service that went away without a closing date is said for a week", async
   assert.equal((await problems(host)).services_gone.count, 1);
 });
 
+test("the Apps that left the customer's team are counted", async () => {
+  const host = hosting();
+  await host.inside(async () => {
+    await service(1, "active", { error_code: "app_in_another_team" });
+    await service(2, "deleted", { error_code: "app_in_another_team" });
+    await service(3, "active");
+  });
+  assert.equal((await problems(host)).services_elsewhere.count, 1);
+});
+
 test("servers that do not answer leave the rest of the page standing", async () => {
   const host = hosting({
     "servers.capacity": () => {

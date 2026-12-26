@@ -17,6 +17,7 @@ import { addressesOn, fits, inProgress, needOf, noRoom } from "./room";
 import {
   act,
   at,
+  elsewhere,
   errorOf,
   type Next,
   NEXT_MINUTE,
@@ -165,8 +166,9 @@ export async function preparePlan(
   const plan = await newPlan(s, product, addons);
   if (!plan.ok) return plan.error;
   if (same(planOf(s), plan.value)) return null;
-  const no = await objection(s, plan.value);
-  if (no) return no.error;
+  const no =
+    (await elsewhere(s)) ?? (await objection(s, plan.value))?.error ?? null;
+  if (no) return no;
   // A change whose quota Deplo has not taken yet goes back to the plan before both.
   if (s.job !== "plan" || (s.step && s.step !== "quota") || !data.before)
     data.before = planOf(s);

@@ -76,6 +76,21 @@ export const actOrGone = <A extends Action>(
 export const readTeam = async (teamId: string): Promise<InstanceTeam | null> =>
   (await actOrGone("instance.teams.read", { teamId }))?.[0] ?? null;
 
+/** The team the service is in now: staff can hand an App over to another one. Null when it is gone. */
+export async function teamNow(
+  s: ServiceRow,
+  read = readTeam,
+): Promise<InstanceTeam | null> {
+  const team = s.team_id ? await read(s.team_id) : null;
+  if (s.mode !== "app" || !s.app_id) return team;
+  if (team?.apps?.some((a) => a.id === s.app_id)) return team;
+  const app = await actOrGone("apps.read", { appId: s.app_id });
+  if (!app) return null;
+  const now = await readTeam(app.teamId);
+  if (now?.apps?.some((a) => a.id === app.id)) return now;
+  throw new Refused("UNAVAILABLE", "The app is changing team.");
+}
+
 /** The address of the service, or its IPs, changed: the row learns it, and the billing hears it once for each `cause`. */
 export async function tellAddress(s: ServiceRow, cause: string): Promise<void> {
   if (s.app_id) {
@@ -293,6 +308,17 @@ export async function openTeam(team: InstanceTeam): Promise<boolean> {
   if (team.closesAt) await act("teams.cancel_close", { teamId: team.id });
   await act("teams.reactivate", { teamId: team.id });
   return true;
+}
+export const ELSEWHERE = problem(
+  "app_in_another_team",
+  "provider",
+  "The app is in another team now. Move it back in Deplo, or close the service in Hosting > Services: the app stays where it is.",
+);
+/** Why nothing of a single App may change here, when it is another customer's now. */
+export async function elsewhere(s: ServiceRow): Promise<Refusal | null> {
+  if (s.mode !== "app") return null;
+  const now = await teamNow(s);
+  return now && now.id !== s.team_id ? ELSEWHERE : null;
 }
 export const TEAM_STOPPED = problem(
   "unavailable",

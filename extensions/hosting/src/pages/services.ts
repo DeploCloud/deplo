@@ -205,6 +205,8 @@ export function standing(ctx: Ctx, s: ServiceShown): HTMLElement | null {
           ),
       ),
     );
+  if (exists(s) && s.error_code === "app_in_another_team")
+    return notice(t("ui.error.app_in_another_team"), "bad");
   if (s.job === "move") return notice(t("ui.services.moving"));
   if (s.job === "plan") return notice(t("ui.services.changing"));
   if (s.state === "failed") {

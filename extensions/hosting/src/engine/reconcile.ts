@@ -9,12 +9,15 @@ import {
   act,
   at,
   dataOf,
+  ELSEWHERE,
+  errorOf,
   type JobData,
   keyOf,
   logFault,
   othersIn,
   readTeam,
   Refused,
+  teamNow,
   writeQuota,
 } from "./run";
 
@@ -136,12 +139,19 @@ export async function runReconcile(budget: Budget): Promise<void> {
         continue;
       }
       const seen: Partial<ServiceRow> = { checked_at: at() };
-      const real = realOf(s, s.team_id ? await look(s.team_id) : null);
+      const team = await teamNow(s, look);
+      const real = realOf(s, team);
       if (!real) {
         left -= HEAVY - LOOK;
         await bury(s);
         continue;
       }
+      if (team!.id !== s.team_id) {
+        // Staff decide what becomes of it: until then the row stays as it was sold.
+        await update("services", keyOf(s), { ...seen, ...errorOf(ELSEWHERE) });
+        continue;
+      }
+      if (s.error_code === ELSEWHERE.code) Object.assign(seen, errorOf(null));
       if (real.state !== s.state) {
         // Not asked from here, or the row would say it: staff did it in Deplo.
         left -= QUEUE;

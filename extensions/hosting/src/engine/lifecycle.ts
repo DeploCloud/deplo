@@ -13,6 +13,7 @@ import {
   act,
   at,
   dataOf,
+  ELSEWHERE,
   EPOCH,
   explained,
   type JobData,
@@ -22,10 +23,13 @@ import {
   Refused,
   Run,
   TEAM_STOPPED,
+  teamNow,
 } from "./run";
 
 type Change = NonNullable<JobData["op"]>;
-const TEAM_STOPPED_CODE = "suspended_by_staff";
+/** Our own reasons, which Deplo did not give. */
+const OURS = ["suspended_by_staff", ELSEWHERE.code] as const;
+const oursIn = (e: Refused) => OURS.find((code) => code === e.code);
 
 const AFTER: Record<LifecycleOp, State> = {
   suspend: "suspended",
@@ -126,6 +130,10 @@ async function change(
   { op, payUrl }: Change,
 ): Promise<Partial<ServiceRow>> {
   const single = s.mode === "app";
+  const now = await teamNow(s);
+  if (!now) throw new Refused("NOT_FOUND", "It is gone.");
+  if (now.id !== s.team_id)
+    throw new Refused(ELSEWHERE.code, ELSEWHERE.message);
   const app = { appId: s.app_id! };
   const team = { teamId: s.team_id! };
   const link = payUrl === undefined ? {} : { payUrl };
@@ -140,10 +148,8 @@ async function change(
   }
   if (op === "reactivate") {
     if (single) {
-      const t = await readTeam(s.team_id!);
-      if (!t) throw new Refused("NOT_FOUND", "The team is gone.");
-      if (!(await openTeam(t)))
-        throw new Refused(TEAM_STOPPED_CODE, TEAM_STOPPED.message);
+      if (!(await openTeam(now)))
+        throw new Refused("suspended_by_staff", TEAM_STOPPED.message);
       await act("apps.reactivate", app);
     } else await act("teams.reactivate", team);
     return { suspended_at: null, pay_url: null };
@@ -177,10 +183,20 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
   } catch (e) {
     if (!(e instanceof Refused)) throw e;
     if (e.unclear) return unanswered(e);
+    if (
+      e.code === ELSEWHERE.code &&
+      asked.op === "close" &&
+      asked.by === "staff"
+    ) {
+      // The service ends and the App stays: a closing date says that nobody lost it.
+      delete data.op;
+      await run.end({ delete_after: at() });
+      return ok(await bury(s));
+    }
     // Deplo's own no: the row goes back to what is there.
     let real: Partial<ServiceRow> | null;
     try {
-      real = realOf(s, s.team_id ? await readTeam(s.team_id) : null);
+      real = realOf(s, await teamNow(s));
     } catch (again) {
       if (again instanceof Refused) return unanswered(again);
       throw again;
@@ -189,8 +205,9 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
     if (real) {
       await run.end(real);
       const { code, owner, message } = explained(e);
-      return e.code === TEAM_STOPPED_CODE
-        ? refuse(TEAM_STOPPED_CODE, "provider", message)
+      const ours = oursIn(e);
+      return ours
+        ? refuse(ours, "provider", message)
         : refuse(code, owner, message);
     }
     await run.end();

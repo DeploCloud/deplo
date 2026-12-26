@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import { after, mock, test } from "node:test";
-import { lifecycle } from "../src/engine";
+import { changePlan, lifecycle, move } from "../src/engine";
 import { call } from "../src/shared/host";
 import { one, update } from "../src/shared/store";
 import type { LifecycleOp, ServiceRow, State } from "../src/shared/types";
 import { DeploError } from "@deplocloud/sdk/test";
-import { anActive, everyDeath, everyFault, Lab, MANAGED } from "./engine-kit";
+import {
+  anActive,
+  everyDeath,
+  everyFault,
+  Lab,
+  MANAGED,
+  time,
+} from "./engine-kit";
+import { aProduct } from "./host";
 
 after(() => mock.timers.reset());
 
@@ -404,4 +412,95 @@ test("a change asked again after a lost answer is the same change: told once, an
     (await lab.told()).map((t) => t.type),
     ["service.state_changed"],
   );
+});
+
+const LARGE = aProduct({ id: "n8n-large", memory_mb: 4096 });
+
+/** Staff handed the App over to another company, in Deplo's own pages. */
+const handOver = async (lab: Lab) => {
+  const { deplo } = lab;
+  const { app_id } = await lab.service();
+  const { userId } = deplo.addUser({ email: "anna@example.com" });
+  const { teamId } = await lab.run(() =>
+    call("teams.provision", {
+      name: "Anna",
+      ownerUserId: userId,
+      preset: "one_app",
+      deleteWhenEmpty: true,
+    }),
+  );
+  const app = deplo.apps.get(app_id!)!;
+  const from = app.teamId;
+  app.teamId = teamId;
+  return { app, from };
+};
+const minutes = async (lab: Lab, n = 2) => {
+  for (let i = 0; i < n; i++) {
+    lab.tick();
+    await lab.host.schedule("reconcile");
+  }
+};
+
+test("an App handed over to another team: the service lives, the billing hears nothing, staff see it", async () => {
+  const lab = await anActive();
+  const { app, from } = await handOver(lab);
+  await minutes(lab);
+  let s = await lab.service();
+  assert.deepEqual(
+    [s.state, s.error_code, s.error_owner],
+    ["active", "app_in_another_team", "provider"],
+  );
+  assert.deepEqual(await lab.told(), []);
+
+  app.teamId = from;
+  await minutes(lab);
+  s = await lab.service();
+  assert.deepEqual([s.state, s.error_code], ["active", null]);
+
+  // Its old team went with it.
+  await handOver(lab);
+  lab.deplo.deleteTeam(from);
+  await minutes(lab);
+  assert.equal((await lab.service()).state, "active");
+  assert.deepEqual(await lab.told(), []);
+
+  lab.deplo.deleteApp(app.id);
+  await minutes(lab);
+  assert.equal((await lab.service()).state, "deleted");
+});
+
+test("an App of another customer is not touched, before the reconcile sees it and after", async () => {
+  for (const seen of [false, true]) {
+    const lab = await anActive();
+    const { app } = await handOver(lab);
+    if (seen) await minutes(lab);
+    const s = await lab.service();
+    const asked = [
+      () => lifecycle(s, "suspend", { by: "billing" }),
+      () => lifecycle(s, "close", { by: "billing" }),
+      () => lifecycle(s, "suspend", { by: "staff" }),
+      () => changePlan(s, LARGE, null, time()),
+      () => move(s, "srv_2", time()),
+    ];
+    for (const ask of asked) {
+      const r = await lab.run<{ ok: boolean; error?: { code: string } }>(ask);
+      assert.equal(r.error?.code, "app_in_another_team", String(ask));
+      assert.equal((await lab.service()).state, "active");
+    }
+    assert.deepEqual([app.suspendedAt, app.closesAt], [null, null]);
+    assert.deepEqual(await lab.told(), []);
+    assert.deepEqual(app.resources, { cpuMilli: 1000, memoryMb: 2048 });
+
+    // Staff decide: the service ends, and the App stays where it is.
+    const closed = await done(lab, "close", { by: "staff" });
+    assert.equal(closed.state, "deleted");
+    assert.ok(closed.delete_after, "it is not one that vanished");
+    assert.ok(lab.deplo.apps.has(app.id));
+    assert.equal(app.suspendedAt, null);
+    const told = await lab.told();
+    assert.deepEqual(
+      told.map((t) => t.type),
+      ["service.deleted"],
+    );
+  }
 });

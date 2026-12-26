@@ -44,6 +44,7 @@ const STATUS: Record<ApiCode, number> = {
   customer_no_access: 409,
   customer_shared: 409,
   suspended_by_staff: 409,
+  app_in_another_team: 409,
   product_not_found: 422,
   addon_not_available: 422,
   invalid_value: 422,
