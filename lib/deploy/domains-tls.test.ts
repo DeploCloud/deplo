@@ -113,3 +113,25 @@ test("domainTlsConfig: a temporary address on `custom` still gets a real certifi
     "a real hostname may carry a certificate the operator installed",
   );
 });
+
+test("a temporary address on a private IP never asks for a certificate nobody can validate", () => {
+  for (const name of [
+    "web-keen-puma-0a4d000a.deplo.site", // 10.77.0.10
+    "web-keen-puma-c0a80105.nip.io", // 192.168.1.5
+    "web-keen-puma-64400001.deplo.site", // 100.64.0.1
+    "web-keen-puma-7f000001.deplo.site", // 127.0.0.1
+  ])
+    for (const certProvider of ["letsencrypt", "cloudflare", "custom"] as const)
+      assert.deepEqual(
+        domainTlsConfig({ name, certProvider }),
+        { entrypoint: "websecure", tls: true, certResolver: "" },
+        `${name} on ${certProvider}`,
+      );
+  assert.equal(
+    domainTlsConfig({
+      name: "web-keen-puma-cb007107.deplo.site",
+      certProvider: "letsencrypt",
+    }).certResolver,
+    certResolver(),
+  );
+});

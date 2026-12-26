@@ -224,6 +224,7 @@ offline_router() {
 panel_router() { # $1 router name, $2 host
   local tls='            tls:\n              certResolver: letsencrypt\n' entry=websecure
   [ "$HTTPS_PORT" = 443 ] || tls='            tls: {}\n'
+  ! private_generated_host "$2" || tls='            tls: {}\n'
   # Only Cloudflare reaches a tunnel's name, and it serves the certificate itself.
   [ -z "${TRAEFIK_TUNNEL_SERVICE:-}" ] || [ "$1" != deplo-panel ] || tls='            tls: {}\n'
   # No `tls` key at all is what makes a route plain http - the opt-out the panel

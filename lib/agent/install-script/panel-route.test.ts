@@ -9,6 +9,7 @@ import {
   LIVE_STACK,
   adopt,
   bash,
+  panelRouterFns,
   shellFn,
   updatedHost,
 } from "./install-script-test-helpers";
@@ -29,7 +30,7 @@ HTTPS_PORT=443; panel_url; echo
 
 test("the panel's router orders no certificate while the proxy waits on an interim port", async () => {
   const out = await bash(`set -euo pipefail
-${await shellFn("install.sh", "panel_router")}
+${await panelRouterFns()}
 HTTPS_PORT=8443; panel_router deplo-panel deplo-cb00710b.deplo.site
 HTTPS_PORT=443; panel_router deplo-panel deplo-cb00710b.deplo.site
 `);
@@ -39,12 +40,37 @@ HTTPS_PORT=443; panel_router deplo-panel deplo-cb00710b.deplo.site
   assert.match(live, /certResolver: letsencrypt/);
 });
 
+test("a generated host on a private address orders no certificate", async () => {
+  const orders = async (host: string) =>
+    /certResolver/.test(
+      await bash(`set -euo pipefail
+HTTPS_PORT=443
+${await panelRouterFns()}
+panel_router deplo-panel ${host}
+`),
+    );
+  for (const host of [
+    "deplo-0a4d000a.deplo.site",
+    "deplo-c0a80105.nip.io",
+    "deplo-64400001.deplo.site",
+    "deplo-7f000001.deplo.site",
+  ])
+    assert.equal(await orders(host), false, host);
+  for (const host of [
+    "deplo-cb00710b.deplo.site",
+    "deplo-v6-2a01-4f8--1.deplo.site",
+    "panel.acme.com",
+    "deplo-0a4d000a.acme.com",
+  ])
+    assert.equal(await orders(host), true, host);
+});
+
 async function installedPanelConfig(vars: string): Promise<string> {
   const rendered = await bash(`set -euo pipefail
 PANEL_HOST=deplo.example.com; FALLBACK_HOST=deplo-cb007109.deplo.site
 HTTPS_PORT=443; PANEL_HTTPS=true; TRAEFIK_CUSTOM_CERTS=""; TRAEFIK_DEFAULT_CERT_CONFIG=""
 ${vars}
-${await shellFn("install.sh", "panel_router")}
+${await panelRouterFns()}
 ${await shellFn("install.sh", "offline_router")}
 ${await shellFn("install.sh", "render_traefik_panel_config")}
 render_traefik_panel_config
@@ -86,6 +112,8 @@ test("install.sh routes the agent link on both panel names, exactly as the panel
     "PANEL_HTTPS=false",
     "PANEL_HOST=deplo-cb007109.deplo.site",
     "FALLBACK_OFF=true",
+    "FALLBACK_HOST=deplo-0a4d000a.deplo.site",
+    "PANEL_HOST=deplo-0a4d000a.deplo.site; FALLBACK_HOST=$PANEL_HOST",
   ]) {
     const stack = await installedPanelConfig(vars);
     const file = yaml.load(panelContent(stack)) as PanelFile;
@@ -132,7 +160,7 @@ test("an update leaves a panel on plain http on plain http", async () => {
 
   const rendered = await bash(`set -euo pipefail
 HTTPS_PORT=443; PANEL_HTTPS=false
-${await shellFn("install.sh", "panel_router")}
+${await panelRouterFns()}
 panel_router deplo-panel panel.acme.com
 `);
   assert.match(rendered, /- web\n/);

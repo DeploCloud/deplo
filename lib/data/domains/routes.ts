@@ -33,7 +33,7 @@ export function defaultRoute(
   return {
     name,
     port,
-    ...domainTlsConfig(tls),
+    ...domainTlsConfig({ ...tls, name }),
     middlewares: [],
     securityHeaders: false,
     corsOrigins: [],

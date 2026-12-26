@@ -13,6 +13,7 @@ import { panelRoute, withPanelRoute } from "../../deploy/traefik-stack";
 import {
   LIVE_STACK,
   bash,
+  panelRouterFns,
   shellFn,
   updatedHost,
 } from "./install-script-test-helpers";
@@ -108,7 +109,7 @@ test("a stack with no tunnel carries nothing", async () => {
 test("the tunnel's name orders no certificate, and the backup address still does", async () => {
   const out = await bash(`set -euo pipefail
 HTTPS_PORT=443; PANEL_HTTPS=true; TRAEFIK_TUNNEL_SERVICE="  deplo-tunnel:"
-${await shellFn("install.sh", "panel_router")}
+${await panelRouterFns()}
 panel_router deplo-panel panel.acme.com
 panel_router deplo-panel-fallback deplo-cb00710b.deplo.site
 `);
@@ -121,7 +122,7 @@ panel_router deplo-panel-fallback deplo-cb00710b.deplo.site
 test("without a tunnel the panel's name still orders its certificate", async () => {
   const out = await bash(`set -euo pipefail
 HTTPS_PORT=443; PANEL_HTTPS=true; TRAEFIK_TUNNEL_SERVICE=""
-${await shellFn("install.sh", "panel_router")}
+${await panelRouterFns()}
 panel_router deplo-panel panel.acme.com
 `);
   assert.match(out, /certResolver: letsencrypt/);

@@ -39,8 +39,12 @@ export function isLoopbackIp(ip: string): boolean {
 function isPrivateIpv4(ip: string): boolean {
   if (ip.startsWith("10.") || ip.startsWith("192.168.")) return true;
   if (ip.startsWith("169.254.")) return true;
-  const m = /^172\.(\d{1,3})\./.exec(ip);
-  return !!m && Number(m[1]) >= 16 && Number(m[1]) <= 31;
+  const m = /^(100|172)\.(\d{1,3})\./.exec(ip);
+  if (!m) return false;
+  const second = Number(m[2]);
+  return m[1] === "100"
+    ? second >= 64 && second <= 127
+    : second >= 16 && second <= 31;
 }
 
 function allNicIpv4(): string[] {
@@ -249,15 +253,22 @@ export function cloudflareCertResolver(): string {
   return process.env.DEPLO_CLOUDFLARE_CERT_RESOLVER?.trim() || "cloudflare";
 }
 
+// A temporary address nothing outside reaches. No authority can validate it, and every failed try counts
+// against Let's Encrypt's limits, so its router keeps HTTPS on the proxy's own certificate.
+// KEEP IN SYNC with private_generated_host in scripts/install/panel/host-helpers.sh.
+export function isPrivateTemporaryAddress(name: string): boolean {
+  const ip = wildcardEmbeddedIp(name);
+  return ip != null && (isPrivateIpv4(ip) || isLoopbackIp(ip));
+}
+
 // Nobody can install a certificate for a temporary address, so one on a public machine always asks for a real one.
 // A private machine's stays as asked: nothing outside can validate it, so "custom" falls back to plain HTTP.
 export function temporaryAddressTls(
   name: string,
   tls: { certProvider: CertProvider; entrypoint: DomainEntrypoint },
 ): { certProvider: CertProvider; entrypoint: DomainEntrypoint } {
-  const ip = wildcardEmbeddedIp(name);
-  if (ip == null) return tls;
-  if (!isPrivateIpv4(ip) && !isLoopbackIp(ip))
+  if (wildcardEmbeddedIp(name) == null) return tls;
+  if (!isPrivateTemporaryAddress(name))
     return { certProvider: "letsencrypt", entrypoint: "websecure" };
   return tls.certProvider === "custom" || tls.certProvider === "cloudflare"
     ? { certProvider: "none", entrypoint: "web" }
@@ -278,12 +289,21 @@ export function domainTlsConfig(domain: {
     domain.name &&
     wildcardEmbeddedIp(domain.name) != null
   )
-    return { entrypoint: "websecure", tls: true, certResolver: certResolver() };
+    return {
+      entrypoint: "websecure",
+      tls: true,
+      certResolver: isPrivateTemporaryAddress(domain.name)
+        ? ""
+        : certResolver(),
+    };
   const provider = domain.certProvider ?? "letsencrypt";
   if (provider === "none") {
     return { entrypoint: "web", tls: false, certResolver: "" };
   }
-  if (provider === "custom") {
+  if (
+    provider === "custom" ||
+    (domain.name && isPrivateTemporaryAddress(domain.name))
+  ) {
     return {
       entrypoint: domain.entrypoint ?? "websecure",
       tls: true,

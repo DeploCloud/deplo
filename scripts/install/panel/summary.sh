@@ -43,9 +43,11 @@ closing_notes() {
     [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, so the panel stays reachable while its DNS moves."
   else
     note "$FALLBACK_HOST already resolves to this server, so there is no DNS to set up."
+    if private_generated_host "$FALLBACK_HOST"; then
+      note "The browser warns about the certificate: none can issue for a private address."
     # Only true while the panel is still on its interim ports: the challenge needs
     # 80, so nothing can issue until the cutover moves them.
-    if [ "$HTTP_PORT" = 80 ]; then
+    elif [ "$HTTP_PORT" = 80 ]; then
       note "Its certificate issues on the first request."
     else
       note "The browser warns about the certificate: none can issue while Deplo waits"

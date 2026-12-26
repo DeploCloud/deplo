@@ -9,6 +9,7 @@ import {
 } from "yaml";
 
 import { LINK_PATH, LINK_PORT } from "../infra/agent-link/protocol";
+import { isPrivateTemporaryAddress } from "./domains";
 import { HOST_GATEWAY_ENTRY, throughHostGateway } from "./host-gateway";
 import {
   CERT_CONFIG,
@@ -346,7 +347,12 @@ function panelFile(
     service: PANEL_ROUTER,
     priority: PANEL_PRIORITY,
     ...(route.https
-      ? { tls: route.certResolver ? { certResolver: route.certResolver } : {} }
+      ? {
+          tls:
+            route.certResolver && !isPrivateTemporaryAddress(host)
+              ? { certResolver: route.certResolver }
+              : {},
+        }
       : {}),
   });
   const linkRouter = (host: string) => ({

@@ -71,6 +71,14 @@ export async function shellFn(file: string, name: string): Promise<string> {
     : head.slice(0, head.indexOf("\n}\n") + 2);
 }
 
+/** panel_router and what it calls. */
+export async function panelRouterFns(): Promise<string> {
+  const names = ["is_private_ip", "private_generated_host", "panel_router"];
+  return (await Promise.all(names.map((n) => shellFn("install.sh", n)))).join(
+    "\n",
+  );
+}
+
 export async function bash(body: string, extraPath?: string) {
   const { stdout } = await promisify(execFile)("/bin/bash", ["-c", body], {
     env: {

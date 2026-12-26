@@ -63,6 +63,7 @@ takeover_repick_ports
 TRAEFIK_CONFIGS="$(traefik_configs)"
 write_traefik_compose
 TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, Let's Encrypt for $PANEL_HOST"
+! private_generated_host "$PANEL_HOST" || TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, its own certificate for $PANEL_HOST"
 spin_start "Starting Traefik and its socket proxy"
 traefik_up "$TRAEFIK_CONFIGS"
 spin_ok "Traefik running" "$TRAEFIK_NOTE"

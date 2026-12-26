@@ -548,6 +548,17 @@ is_private_ip() {
   esac
 }
 
+# A generated host built on a private address: no authority can validate it, and every
+# failed try counts against Let's Encrypt's limits.
+# KEEP IN SYNC with isPrivateTemporaryAddress in lib/deploy/domains.ts.
+private_generated_host() {
+  local hex="${1%%.*}"
+  case "$1" in *-*.deplo.site | *-*.nip.io | *-*.sslip.io) ;; *) return 1 ;; esac
+  hex="${hex##*-}"
+  case "$hex" in *[!0-9a-fA-F]*) return 1 ;; ????????) ;; *) return 1 ;; esac
+  is_private_ip "$((16#${hex:0:2})).$((16#${hex:2:2})).$((16#${hex:4:2})).$((16#${hex:6:2}))"
+}
+
 detect_ip() {
   local ip=""
   ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -n1 || true)"
@@ -2411,6 +2422,7 @@ offline_router() {
 panel_router() { # $1 router name, $2 host
   local tls='            tls:\n              certResolver: letsencrypt\n' entry=websecure
   [ "$HTTPS_PORT" = 443 ] || tls='            tls: {}\n'
+  ! private_generated_host "$2" || tls='            tls: {}\n'
   # Only Cloudflare reaches a tunnel's name, and it serves the certificate itself.
   [ -z "${TRAEFIK_TUNNEL_SERVICE:-}" ] || [ "$1" != deplo-panel ] || tls='            tls: {}\n'
   # No `tls` key at all is what makes a route plain http - the opt-out the panel
@@ -2627,6 +2639,7 @@ takeover_repick_ports
 TRAEFIK_CONFIGS="$(traefik_configs)"
 write_traefik_compose
 TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, Let's Encrypt for $PANEL_HOST"
+! private_generated_host "$PANEL_HOST" || TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, its own certificate for $PANEL_HOST"
 spin_start "Starting Traefik and its socket proxy"
 traefik_up "$TRAEFIK_CONFIGS"
 spin_ok "Traefik running" "$TRAEFIK_NOTE"
@@ -3908,9 +3921,11 @@ closing_notes() {
     [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, so the panel stays reachable while its DNS moves."
   else
     note "$FALLBACK_HOST already resolves to this server, so there is no DNS to set up."
+    if private_generated_host "$FALLBACK_HOST"; then
+      note "The browser warns about the certificate: none can issue for a private address."
     # Only true while the panel is still on its interim ports: the challenge needs
     # 80, so nothing can issue until the cutover moves them.
-    if [ "$HTTP_PORT" = 80 ]; then
+    elif [ "$HTTP_PORT" = 80 ]; then
       note "Its certificate issues on the first request."
     else
       note "The browser warns about the certificate: none can issue while Deplo waits"

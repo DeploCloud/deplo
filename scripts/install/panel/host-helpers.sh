@@ -96,6 +96,17 @@ is_private_ip() {
   esac
 }
 
+# A generated host built on a private address: no authority can validate it, and every
+# failed try counts against Let's Encrypt's limits.
+# KEEP IN SYNC with isPrivateTemporaryAddress in lib/deploy/domains.ts.
+private_generated_host() {
+  local hex="${1%%.*}"
+  case "$1" in *-*.deplo.site | *-*.nip.io | *-*.sslip.io) ;; *) return 1 ;; esac
+  hex="${hex##*-}"
+  case "$hex" in *[!0-9a-fA-F]*) return 1 ;; ????????) ;; *) return 1 ;; esac
+  is_private_ip "$((16#${hex:0:2})).$((16#${hex:2:2})).$((16#${hex:4:2})).$((16#${hex:6:2}))"
+}
+
 detect_ip() {
   local ip=""
   ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}' | head -n1 || true)"
