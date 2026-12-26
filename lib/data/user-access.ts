@@ -322,10 +322,7 @@ async function writeAccess(
       throw userError("teams.access.beyondYours", {
         permission: permissionName(beyond[0]),
       });
-    const extBeyond = await roleExtensionBeyond(db, assignment, {
-      userId: actor.userId,
-      teamId: input.teamId,
-    });
+    const extBeyond = await roleExtensionBeyond(db, assignment, actor);
     if (extBeyond.length > 0)
       throw userError("teams.access.beyondYours", {
         permission: await extensionPermissionLabels(db, extBeyond),
@@ -392,7 +389,8 @@ async function writeAccess(
         tx,
         m.id,
         wanted,
-        actor && { userId: actor.userId, teamId: input.teamId },
+        actor,
+        roleExtension,
       );
     await syncExtensionGrants(tx, { membershipIds: [m.id] });
     if (input.granular || input.grants !== undefined || m.granular) {

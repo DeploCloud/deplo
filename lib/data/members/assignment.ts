@@ -9,10 +9,7 @@ import {
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { newId, nowIso } from "../../ids";
 import { avatarUrlFor } from "../../avatar";
-import {
-  memberExtensionGrants,
-  requirePersonCapability,
-} from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import {
   NODE_GRANTABLE_CAPABILITIES,
   cleanCapabilities,
@@ -32,7 +29,7 @@ import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
 import { teamFounderUserId, type MemberDTO } from "./roster";
 import { assertNotInstanceOwnerOf } from "../instance-owner";
-import type { Capability, Role } from "../../types/identity";
+import type { Capability, Membership, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
 
 interface ResolvedAssignment {
@@ -46,7 +43,7 @@ async function resolveAssignment(
   db: ReturnType<typeof getDb> | DbTx,
   teamId: string,
   input: { roleId?: string; role?: Role; capabilities?: Capability[] },
-  actor: { userId: string; role: Role; capabilities: Capability[] },
+  actor: Membership,
 ): Promise<ResolvedAssignment> {
   if (input.roleId) {
     const a = await roleAssignment(db, teamId, input.roleId);
@@ -55,8 +52,7 @@ async function resolveAssignment(
     );
     if (
       beyond.length > 0 ||
-      (await roleExtensionBeyond(db, a, { userId: actor.userId, teamId }))
-        .length > 0
+      (await roleExtensionBeyond(db, a, actor)).length > 0
     )
       throw userError("members.roleBeyondYours", { role: a.name });
     return {
@@ -77,7 +73,7 @@ async function resolveAssignment(
       await roleExtensionBeyond(
         db,
         { roleId: matched.id, scoped: false },
-        { userId: actor.userId, teamId },
+        actor,
       )
     ).length > 0
   )
@@ -276,11 +272,13 @@ export async function updateMember(input: {
         teamId,
         builtin.get(assignment.rank)!,
       );
-      const mine = await memberExtensionGrants(actingUserId, teamId, tx);
+      const beyond = await roleExtensionBeyond(tx, rank, membership);
       await writeMemberExtensionPermissions(
         tx,
         m.id,
-        (await roleExtensionGrants(tx, rank)).filter((n) => mine.includes(n)),
+        (await roleExtensionGrants(tx, rank)).filter(
+          (n) => !beyond.includes(n),
+        ),
         null,
       );
     }

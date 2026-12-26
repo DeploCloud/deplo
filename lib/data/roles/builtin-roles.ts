@@ -209,7 +209,7 @@ export async function resetRole(id: string): Promise<void> {
       await builtinExtensionDefaults(tx, key),
       actor,
     );
-    if (role.scoped && actor) await assertLiftWithinActor(tx, role.id, actor);
+    if (role.scoped) await assertLiftWithinActor(tx, role.id, membership);
     await syncMembersOfRole(tx, teamId, role.id, capabilities, false);
     await assertTeamAdminCoverage(tx, teamId);
   });

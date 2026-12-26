@@ -168,9 +168,8 @@ export async function updateRole(input: {
         input.extensionPermissions,
         { userId, teamId },
       );
-    // Not the Owner: a permission the manifest keeps from owners would leave the limit with nobody to lift it.
-    if (role.scoped && !scoped && membership.role !== "owner")
-      await assertLiftWithinActor(tx, role.id, { userId, teamId });
+    if (role.scoped && !scoped)
+      await assertLiftWithinActor(tx, role.id, membership);
     await syncMembersOfRole(tx, teamId, role.id, authored, scoped);
     // After the sync: scoping a role clamps its team-wide capabilities away, so a reach change can lose the last administrator.
     await assertTeamAdminCoverage(tx, teamId);

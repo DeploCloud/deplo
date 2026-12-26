@@ -293,12 +293,13 @@ export async function roleExtensionGrants(
   );
 }
 
-/** What a role gives its holders that the actor does not hold: they may not assign it, like a capability. */
+/** What a role gives its holders that the actor does not hold: they may not assign it, like a capability. Nothing for the Owner, who may give any role as it stands: a manifest can keep a permission from owners. */
 export async function roleExtensionBeyond(
   db: Db,
   role: { roleId: string; scoped: boolean },
-  actor: { userId: string; teamId: string },
+  actor: { userId: string; teamId: string; role: Role },
 ): Promise<string[]> {
+  if (actor.role === "owner") return [];
   const gives = await roleExtensionGrants(db, role);
   const held = new Set(
     await memberExtensionGrants(actor.userId, actor.teamId, db),
@@ -310,7 +311,7 @@ export async function roleExtensionBeyond(
 export async function assertLiftWithinActor(
   db: Db,
   roleId: string,
-  actor: { userId: string; teamId: string },
+  actor: { userId: string; teamId: string; role: Role },
 ): Promise<void> {
   const beyond = await roleExtensionBeyond(
     db,
@@ -380,12 +381,13 @@ export async function writeRoleExtensionPermissions(
       .values(names.map((capability) => ({ roleId, capability })));
 }
 
-/** A hand-picked "Custom" set's function permissions; an actor (null for an instance admin) gives only what they hold. */
+/** A hand-picked "Custom" set's function permissions; an actor (null for an instance admin) gives only what they hold, or what the member's role gives. */
 export async function writeMemberExtensionPermissions(
   tx: DbTx,
   membershipId: string,
   wanted: string[],
   actor: { userId: string; teamId: string } | null,
+  fromRole: readonly string[] = [],
 ): Promise<void> {
   const names = [...new Set(wanted)];
   const before = await tx
@@ -400,7 +402,7 @@ export async function writeMemberExtensionPermissions(
   await assertGrantable(
     tx,
     names,
-    before.map((r) => r.name),
+    [...before.map((r) => r.name), ...fromRole],
     actor,
     (permission) => userError("teams.access.beyondYours", { permission }),
   );

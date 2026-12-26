@@ -20,6 +20,7 @@ import { packDepx } from "../../extensions/depx-test-helpers";
 import { install } from "../../extensions/host/host-test-helpers";
 import { UserError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
+import type { Capability } from "../../types/identity";
 import { memberExtensionGrants } from "../../membership";
 import { capabilitiesForRole } from "../../membership-shared";
 import { uninstallExtension } from "../extension-packages";
@@ -314,9 +315,9 @@ test("whoever joins by invite holds their role's function permissions at once", 
   assert.deepEqual(await memberExtensionGrants(user.id, TEAM_A), [SUMMARY]);
 });
 
-test("the Owner restores and unlimits a role holding what the manifest keeps from owners", async () => {
-  const MEMBERS = "ext.tips.read_tips";
-  await install(
+const MEMBERS = "ext.tips.read_tips";
+const installTips = () =>
+  install(
     packDepx({
       slug: "tips",
       name: "Tips",
@@ -332,6 +333,9 @@ test("the Owner restores and unlimits a role holding what the manifest keeps fro
       actions: { "tips.read": MEMBERS },
     }),
   );
+
+test("the Owner restores and unlimits a role holding what the manifest keeps from owners", async () => {
+  await installTips();
   const member = (await ensureTeamRoles(getDb(), TEAM_A)).get("member")!;
   const edit = (over: Partial<Parameters<typeof updateRole>[0]>) =>
     as(USER_1, () => updateRole({ id: member, name: "Member", ...over }));
@@ -355,5 +359,53 @@ test("the Owner restores and unlimits a role holding what the manifest keeps fro
   await assert.rejects(
     edit({ extensionPermissions: [MEMBERS] }),
     (e) => e instanceof UserError && e.key === "members.roles.beyondYours",
+  );
+});
+
+test("the Owner gives a role holding what the manifest keeps from owners, as it stands", async () => {
+  await installTips();
+  const roles = await ensureTeamRoles(getDb(), TEAM_A);
+  const [member, viewer] = [roles.get("member")!, roles.get("viewer")!];
+  const both = [SUMMARY, MEMBERS];
+  const back = async (give: () => Promise<unknown>) => {
+    await as(USER_1, () => updateMember({ userId: DEV, roleId: viewer }));
+    assert.deepEqual(await held(DEV), []);
+    await as(USER_1, give);
+    assert.deepEqual(await held(DEV), both);
+  };
+  const access = { userId: DEV, roleId: member, granular: false };
+  const capabilities: Capability[] = ["view", "view_logs"];
+  await back(() => updateMember({ userId: DEV, roleId: member }));
+  await back(() => updateMember({ userId: DEV, role: "member" }));
+  await back(() => updateMember({ userId: DEV, role: "member", capabilities }));
+  await back(() => setMemberAccess(access));
+  await back(() => setMemberAccess({ ...access, capabilities }));
+  await back(() =>
+    setMemberAccess({ ...access, capabilities, extensionPermissions: both }),
+  );
+
+  // Nobody else, and nothing the role does not give.
+  const lead = await as(USER_1, () =>
+    createRole({
+      name: "Lead",
+      capabilities: [...capabilitiesForRole("member"), "manage_members"],
+      extensionPermissions: [SUMMARY],
+    }),
+  );
+  await as(USER_1, () => updateMember({ userId: LEAD, roleId: lead.id }));
+  await assert.rejects(
+    as(LEAD, () => updateMember({ userId: DEV, roleId: member })),
+    (e) => e instanceof UserError && e.key === "members.roleBeyondYours",
+  );
+  await assert.rejects(
+    as(USER_1, () =>
+      setMemberAccess({
+        userId: LEAD,
+        roleId: viewer,
+        granular: false,
+        extensionPermissions: [MEMBERS],
+      }),
+    ),
+    (e) => e instanceof UserError && e.key === "teams.access.beyondYours",
   );
 });
