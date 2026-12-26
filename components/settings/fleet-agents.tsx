@@ -95,7 +95,11 @@ export function useFleetAgents(seed: FleetSummary): {
     { enabled: fleet.updating && tries < POLL_TRIES, immediate: false },
   );
 
-  const refresh = React.useCallback(() => void read(), [read]);
+  // Asked for after a retry: watching starts over, even once the tries ran out.
+  const refresh = React.useCallback(() => {
+    setTries(0);
+    void read();
+  }, [read]);
   return { fleet, refresh };
 }
 
