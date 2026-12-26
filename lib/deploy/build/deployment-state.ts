@@ -198,6 +198,21 @@ async function removeLatePreview(
     .where(eq(appPreviewsTable.id, previewId));
 }
 
+/** A stopped build may still have come up on its server, after its preview was closed and removed. */
+async function removeIfClosed(
+  previewId: string,
+  deployKey: string,
+): Promise<void> {
+  const [p] = await getDb()
+    .select({ state: appPreviewsTable.state, status: appPreviewsTable.status })
+    .from(appPreviewsTable)
+    .where(eq(appPreviewsTable.id, previewId))
+    .limit(1);
+  if (!p) return;
+  if (p.state !== "open" || p.status === "evicted" || p.status === "blocked")
+    await removeLatePreview(previewId, deployKey);
+}
+
 /** The pull request says what a stopped build left behind, instead of "Building" for good. */
 export function commentStoppedBuilds(
   previews: { id: string; status: string }[],
@@ -329,6 +344,7 @@ export async function commitOutcome(
       await holdIfSuspended(depId, target.appId).catch((e) =>
         console.warn(`[deplo] ${target.appId} is suspended but may run:`, e),
       );
+    else await removeIfClosed(target.previewId, target.deployKey);
     return false;
   }
   const ok = depPatch.status === "ready";

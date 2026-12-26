@@ -126,6 +126,34 @@ test("a build that ends after its preview closed is no success, and its stack is
   assert.equal((await rowOf(h.db, "prv_1")).tornDownAt, null);
 });
 
+test("closing stops the running build, and removes what it brings up anyway", async () => {
+  await seedBuiltPreview();
+  await h.db.update(deploymentsTable).set({ status: "building" });
+  await h.db.update(appPreviewsTable).set({ status: "building" });
+  const removed = teardownAgent();
+  await closePreview("prv_1", "closed");
+  assert.equal((await deploymentsOf(h.db, "prv_1"))[0]!.status, "canceled");
+  assert.equal((await rowOf(h.db, "prv_1")).status, "idle");
+  assert.equal(removed.length, 1);
+
+  await commitOutcome(
+    "dpl_p",
+    {
+      kind: "preview",
+      appId: "prj_1",
+      teamId: TEAM_A,
+      name: "blog",
+      slug: "blog",
+      previewId: "prv_1",
+      prNumber: 1,
+      deployKey: "blog__pr-1",
+    },
+    { status: "ready" },
+    { status: "active" },
+  );
+  assert.equal(removed.length, 2, "it came up after the close");
+});
+
 test("previews off means no row and no build", async () => {
   await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
   await h.db

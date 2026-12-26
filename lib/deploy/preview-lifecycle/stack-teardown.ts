@@ -1,7 +1,11 @@
 import "server-only";
 
-import { and, eq, isNotNull, notInArray, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, notInArray, or } from "drizzle-orm";
 
+import {
+  IN_PROGRESS,
+  stopDeploymentRun,
+} from "../../data/deployments/cancel-and-delete";
 import { teardownApp } from "../../data/deployments/stack-actions";
 import { getDb } from "../../db/client";
 import {
@@ -52,18 +56,17 @@ async function everBuilt(previewId: string): Promise<boolean> {
   return started.length > 0;
 }
 
-export async function cancelQueuedPreviewDeploys(
-  previewId: string,
-): Promise<void> {
-  await getDb()
-    .update(deploymentsTable)
-    .set({ status: "canceled" })
+export async function cancelPreviewDeploys(previewId: string): Promise<void> {
+  const running = await getDb()
+    .select({ id: deploymentsTable.id, appId: deploymentsTable.appId })
+    .from(deploymentsTable)
     .where(
       and(
         eq(deploymentsTable.previewId, previewId),
-        eq(deploymentsTable.status, "queued"),
+        inArray(deploymentsTable.status, IN_PROGRESS),
       ),
     );
+  for (const d of running) await stopDeploymentRun(d.id, d.appId);
 }
 
 export async function stopPreview(
@@ -74,6 +77,6 @@ export async function stopPreview(
     .update(appPreviewsTable)
     .set({ status, updatedAt: nowIso() })
     .where(eq(appPreviewsTable.id, p.id));
-  await cancelQueuedPreviewDeploys(p.id);
+  await cancelPreviewDeploys(p.id);
   return teardownPreviewStack(p);
 }

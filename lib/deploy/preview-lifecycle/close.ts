@@ -18,7 +18,7 @@ import { serverWildcardIp } from "../../data/servers/addresses";
 import { mapLimit } from "../../utils";
 import { hasStack } from "./slots";
 import {
-  cancelQueuedPreviewDeploys,
+  cancelPreviewDeploys,
   stopPreview,
   teardownPreviewStack,
 } from "./stack-teardown";
@@ -47,7 +47,7 @@ export async function closePreview(
       updatedAt: now,
     })
     .where(eq(appPreviewsTable.id, previewId));
-  await cancelQueuedPreviewDeploys(previewId);
+  await cancelPreviewDeploys(previewId);
   const gone = await teardownPreviewStack(p);
   publishAppChanged(p.appId);
   void syncPreviewComment(previewId, { kind: "destroyed" });
@@ -149,7 +149,7 @@ export async function destroyPreviewsForApp(appId: string): Promise<void> {
       ),
     );
   await mapLimit(rows, 4, async (r) => {
-    await cancelQueuedPreviewDeploys(r.id);
+    await cancelPreviewDeploys(r.id);
     await syncPreviewComment(r.id, { kind: "destroyed" });
     const gone = await teardownOrQueue({
       serverId: r.serverId,
