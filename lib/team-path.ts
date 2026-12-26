@@ -151,13 +151,11 @@ function oauthRequest(params: URLSearchParams): boolean {
 export function afterSignIn(search: string): string {
   const params = new URLSearchParams(search);
   if (!oauthRequest(params)) return safeNext(params.get("next"));
-  // Just signed in: asking again would never end.
-  const prompt = (params.get("prompt") ?? "")
-    .split(" ")
-    .filter((p) => p && p !== "login" && p !== "create")
-    .join(" ");
-  if (prompt) params.set("prompt", prompt);
+  // Just signed in: whatever asks for this page again would never end.
+  if (params.get("prompt")?.split(" ").includes("consent"))
+    params.set("prompt", "consent");
   else params.delete("prompt");
+  params.delete("max_age");
   return `/api/auth/oauth2/authorize?${params}`;
 }
 

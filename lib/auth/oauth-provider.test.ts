@@ -272,38 +272,43 @@ test("prompt=none is refused instead of silently re-issuing a code", async () =>
   );
 });
 
-test("an app that asks to sign in again gets the form, then goes on to consent", async () => {
-  const reg = await registerClient();
-  const cookie = await signIn(EMAIL, PASSWORD);
-  const { challenge } = pkcePair();
-  const asked = await authorize(cookie, {
-    client_id: String(reg.body.client_id),
-    redirect_uri: REDIRECT,
-    response_type: "code",
-    scope: "openid",
-    state: "st",
-    code_challenge: challenge,
-    code_challenge_method: "S256",
-    prompt: "login",
-  });
-  const login = new URL(asked.location!, BASE);
-  assert.equal(login.pathname, "/login");
-  assert.equal(
-    signedInLanding(login.pathname + login.search),
-    null,
-    "a person already signed in stays on the form",
-  );
+for (const [how, ask] of [
+  ["prompt=login", { prompt: "login" }],
+  ["max_age=0", { max_age: "0" }],
+] as const)
+  test(`an app that asks to sign in again (${how}) gets the form, then goes on to consent`, async () => {
+    const reg = await registerClient();
+    const cookie = await signIn(EMAIL, PASSWORD);
+    const asked = await authorize(cookie, {
+      client_id: String(reg.body.client_id),
+      redirect_uri: REDIRECT,
+      response_type: "code",
+      scope: "openid",
+      state: "st",
+      code_challenge: pkcePair().challenge,
+      code_challenge_method: "S256",
+      ...ask,
+    });
+    const login = new URL(asked.location!, BASE);
+    assert.equal(login.pathname, "/login");
+    assert.equal(
+      signedInLanding(login.pathname + login.search),
+      null,
+      "a person already signed in stays on the form",
+    );
 
-  const again = new URL(afterSignIn(login.search), BASE);
-  assert.equal(again.pathname, "/api/auth/oauth2/authorize");
-  const res = await requireAuth().handler(
-    new Request(again, { headers: { cookie: await signIn(EMAIL, PASSWORD) } }),
-  );
-  assert.equal(
-    new URL(res.headers.get("location")!, BASE).pathname,
-    "/oauth/consent",
-  );
-});
+    const again = new URL(afterSignIn(login.search), BASE);
+    assert.equal(again.pathname, "/api/auth/oauth2/authorize");
+    const res = await requireAuth().handler(
+      new Request(again, {
+        headers: { cookie: await signIn(EMAIL, PASSWORD) },
+      }),
+    );
+    assert.equal(
+      new URL(res.headers.get("location")!, BASE).pathname,
+      "/oauth/consent",
+    );
+  });
 
 test("an approved app asks again once its connection is gone or expired", async () => {
   const clientId = String((await registerClient()).body.client_id);
