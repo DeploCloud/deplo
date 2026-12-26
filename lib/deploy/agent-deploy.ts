@@ -171,6 +171,41 @@ export async function cancelAgentDeploys(deploymentId: string): Promise<void> {
   );
 }
 
+const CANCEL_TRIES = 60;
+
+/** Stops what the server agents still run of a deployment this process never started, trying until each server answers. An address it would publish on is held by the server's own answer meanwhile. */
+export async function cancelInterruptedDeploy(
+  deploymentId: string,
+  serverIds: string[],
+  retryMs = 30_000,
+): Promise<void> {
+  await Promise.all(
+    serverIds.map(async (serverId) => {
+      for (let i = 1; i <= CANCEL_TRIES; i++) {
+        try {
+          const conn = await connectAgent(serverId);
+          try {
+            const { capabilities } = await conn.hello();
+            if (!capabilities.includes(DEPLOY_CANCEL_CAPABILITY)) return;
+            for (const suffix of ["", "-stack", "-volumes"])
+              await conn.cancelDeploy(`${deploymentId}${suffix}`);
+            return;
+          } finally {
+            conn.close();
+          }
+        } catch (e) {
+          if (i === 1 || i === CANCEL_TRIES)
+            console.warn(
+              `[deplo] deploy ${deploymentId} may still run on ${serverId}:`,
+              e,
+            );
+          await new Promise<void>((r) => setTimeout(r, retryMs).unref());
+        }
+      }
+    }),
+  );
+}
+
 async function deployOnAgent(opts: {
   serverId: string;
   deployId: string;

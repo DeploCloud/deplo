@@ -396,6 +396,8 @@ export async function reconcileInFlightDeployments(): Promise<number> {
       id: deploymentsTable.id,
       appId: deploymentsTable.appId,
       teamId: appsTable.teamId,
+      serverId: sql<string>`coalesce(${deploymentsTable.serverId}, ${appsTable.serverId})`,
+      buildServerId: deploymentsTable.buildServerId,
     })
     .from(deploymentsTable)
     .innerJoin(appsTable, eq(appsTable.id, deploymentsTable.appId))
@@ -414,6 +416,12 @@ export async function reconcileInFlightDeployments(): Promise<number> {
       );
     }
     await Promise.all(orphaned.map((d) => finalizeDeploymentLogs(d.id)));
+    // A server agent goes on alone, and would put live what is called failed here.
+    const { cancelInterruptedDeploy } = await import("../agent-deploy");
+    for (const d of orphaned)
+      void cancelInterruptedDeploy(d.id, [
+        ...new Set([d.serverId, d.buildServerId].filter((s) => s !== null)),
+      ]);
     await db
       .update(appsTable)
       .set({ status: "error", updatedAt: nowIso() })

@@ -24,6 +24,10 @@ import {
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
 import { reconcileInFlightDeployments } from "./build/deployment-state";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import type { AgentConnection } from "../infra/agent-client/connection";
+import { DEPLOY_CANCEL_CAPABILITY } from "../infra/agent-client/hello-capabilities";
+import { cancelInterruptedDeploy } from "./agent-deploy";
 import { __resetDeploymentLogBuffers } from "../data/deployment-logs";
 
 let db: TestDb;
@@ -35,11 +39,28 @@ before(async () => {
 });
 
 after(async () => {
+  __setAgentConnectorForTest();
   __resetTestDb();
   await pg.close();
 });
 
+let canceled: string[] = [];
+let offlineFor = 0;
+
 beforeEach(async () => {
+  canceled = [];
+  offlineFor = 0;
+  __setAgentConnectorForTest(async (serverId) => {
+    if (offlineFor-- > 0) throw new Error("server unreachable");
+    return {
+      hello: async () => ({ capabilities: [DEPLOY_CANCEL_CAPABILITY] }),
+      cancelDeploy: async (id: string) => {
+        canceled.push(`${serverId} ${id}`);
+        return true;
+      },
+      close() {},
+    } as unknown as AgentConnection;
+  });
   __resetDeploymentLogBuffers();
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table users, teams restart identity cascade;`);
@@ -116,4 +137,34 @@ test("reconcile is idempotent - a second run finds nothing", async () => {
   await seedApp(db, { id: "prj_1", status: "active" });
   await seedDeployment(db, { id: "dpl_x", appId: "prj_1", status: "ready" });
   assert.equal(await reconcileInFlightDeployments(), 0);
+});
+
+test("what a restart interrupted is stopped on the servers that still run it", async () => {
+  await seedServer(db, "srv_build", { provisioned: true });
+  await seedApp(db, { id: "prj_1", status: "building" });
+  await seedDeployment(db, {
+    id: "dpl_a",
+    appId: "prj_1",
+    status: "building",
+    serverId: "srv_1",
+  });
+  await db
+    .update(deploymentsTable)
+    .set({ buildServerId: "srv_build" })
+    .where(eq(deploymentsTable.id, "dpl_a"));
+  await reconcileInFlightDeployments();
+  for (let i = 0; i < 50 && canceled.length < 6; i++)
+    await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(
+    canceled.sort(),
+    ["srv_1", "srv_build"].flatMap((s) =>
+      ["dpl_a", "dpl_a-stack", "dpl_a-volumes"].map((id) => `${s} ${id}`),
+    ),
+  );
+});
+
+test("a server that does not answer is asked again until it does", async () => {
+  offlineFor = 3;
+  await cancelInterruptedDeploy("dpl_a", ["srv_1"], 1);
+  assert.equal(canceled.length, 3);
 });
