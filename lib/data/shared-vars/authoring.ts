@@ -18,7 +18,10 @@ import { newId, nowIso } from "../../ids";
 import { requireCapability, requireTeamWide } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
-import { markPendingChangesForSharedVar } from "../pending-changes";
+import {
+  markPendingChanges,
+  markPendingChangesForSharedVar,
+} from "../pending-changes";
 import { requireAppCapability } from "../node-access";
 import { encryptSecret } from "../../crypto";
 import { KEY_RE, noteInput } from "../../env-file";
@@ -179,6 +182,9 @@ export async function saveSharedVar(input: {
     teamId,
   );
   await markPendingChangesForSharedVar(savedId);
+  // An App unlinked here still runs with it until its next deploy.
+  if (appIds)
+    await markPendingChanges(storedLinks.filter((id) => !appIds.includes(id)));
   return savedId;
 }
 

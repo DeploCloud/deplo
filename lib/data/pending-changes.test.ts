@@ -138,6 +138,22 @@ test("a shared var stamps the apps it is linked to, and no others", async () => 
   await clearPending("prj_1");
   await asUser1(() => setSharedVarAppLink(varId, "prj_2", true));
   assert.notEqual(await pendingAt("prj_2"), null);
+
+  await clearPending("prj_1");
+  await clearPending("prj_2");
+  await asUser1(() =>
+    saveSharedVar({
+      id: varId,
+      key: "SHARED",
+      value: "v1",
+      type: "plain",
+      teamWide: true,
+      environmentIds: [],
+      projectIds: [],
+      appIds: ["prj_1"],
+    }),
+  );
+  assert.notEqual(await pendingAt("prj_2"), null, "it still runs with it");
 });
 
 test("dismissing clears the stamp, and the next change brings it back", async () => {
