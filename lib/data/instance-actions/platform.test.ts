@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
+import type { ReadServerLogRequest } from "../../agent/gen/server_logs";
 import { encryptSecret } from "../../crypto";
 import { activities } from "../../db/schema/control-plane/activity";
 import { users } from "../../db/schema/control-plane/identity";
@@ -34,6 +35,11 @@ const KEY = "re_never_answered";
 const IP = "203.0.113.20";
 const AT = "2026-12-20T10:00:00.000Z";
 const run = runner(platformActions);
+/** A log is read in two windows: the row is in one of them. */
+const within = <T>(q: ReadServerLogRequest, row: T): T[] =>
+  q.sinceUnixMs <= Date.parse(AT) && Date.parse(AT) <= q.untilUnixMs
+    ? [row]
+    : [];
 const code = (c: string) => (e: unknown) => (e as { code?: string }).code === c;
 
 let db: TestDb;
@@ -71,36 +77,34 @@ before(async () => {
       hello: async () => ({
         capabilities: [EGRESS_LOG_CAPABILITY, ACCESS_LOG_CAPABILITY],
       }),
-      readConnectionLog: async () => ({
-        rows: [
-          {
-            unixMs: Date.parse(AT),
-            appId: "prj_web",
-            slug: "web",
-            network: `deplo-team-${TEAM_A}`,
-            protocol: "tcp",
-            sourceIp: "172.20.0.4",
-            sourcePort: 40000,
-            egressIp: IP,
-            destinationIp: "198.51.100.7",
-            destinationPort: 22,
-          },
-        ],
+      readConnectionLog: async (q: ReadServerLogRequest) => ({
+        rows: within(q, {
+          unixMs: Date.parse(AT),
+          appId: "prj_web",
+          slug: "web",
+          network: `deplo-team-${TEAM_A}`,
+          protocol: "tcp",
+          sourceIp: "172.20.0.4",
+          sourcePort: 40000,
+          egressIp: IP,
+          destinationIp: "198.51.100.7",
+          destinationPort: 22,
+          container: "web-1",
+        }),
         nextCursor: "",
         gap: serverId === "srv_1",
         windowEnd: true,
       }),
-      readAccessLog: async () => ({
-        rows: [
-          {
-            unixMs: Date.parse(AT),
-            host: "shop.acme.com",
-            method: "GET",
-            path,
-            status: 200,
-            clientIp: "198.51.100.8",
-          },
-        ],
+      readAccessLog: async (q: ReadServerLogRequest) => ({
+        rows: within(q, {
+          unixMs: Date.parse(AT),
+          host: "shop.acme.com",
+          method: "GET",
+          path,
+          status: 200,
+          clientIp: "198.51.100.8",
+          router: "",
+        }),
         nextCursor: "",
         gap: false,
         windowEnd: true,
@@ -200,11 +204,11 @@ test("abuse.search answers whose it was, who did not answer, and writes who sear
     matches: [
       {
         teamId: TEAM_A,
-        teamName: "Team A",
+        teamName: "alpha",
         nowTeamId: null,
         nowTeamName: null,
         appId: "prj_web",
-        name: "web",
+        name: "prj_web",
         ownerToday: false,
         address: "shared",
         since: null,
@@ -220,6 +224,8 @@ test("abuse.search answers whose it was, who did not answer, and writes who sear
             destinationIp: "198.51.100.7",
             destinationPort: 22,
             egressIp: IP,
+            container: "web-1",
+            network: `deplo-team-${TEAM_A}`,
           },
         ],
       },
@@ -246,6 +252,7 @@ test("abuse.search answers whose it was, who did not answer, and writes who sear
       path: "/login",
       status: 200,
       clientIp: "198.51.100.8",
+      router: "",
     },
   ]);
   path = `/\n${"a".repeat(5000)}`;
