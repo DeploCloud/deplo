@@ -553,6 +553,13 @@ async function runSkippedBootJobs(): Promise<void> {
         (await import("../backups/orphan-sweep")).reconcileInFlightBackupRuns(),
     ],
     [
+      "restore reconcile",
+      async () =>
+        (
+          await import("../backups/orphan-sweep")
+        ).reconcileInterruptedRestores(),
+    ],
+    [
       "cleanup reconcile",
       async () =>
         (

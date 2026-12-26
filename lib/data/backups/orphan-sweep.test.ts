@@ -12,12 +12,14 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { seedBackup, seedRun } from "../backup-test-helpers";
 import { seedBase } from "./backups-test-helpers";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { activities } from "../../db/schema/control-plane/activity";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { BACKUP_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import {
   reconcileInFlightBackupRuns,
+  reconcileInterruptedRestores,
   sweepOrphanedBackupArtifacts,
 } from "./orphan-sweep";
 
@@ -235,4 +237,26 @@ test("the sweep never touches a LIVE target, however old its runs", async () => 
     null,
     "a live app's artifacts are not the sweep's business",
   );
+});
+
+test("a restore the panel's restart cut stops saying it is restoring", async () => {
+  const status = async () =>
+    (
+      await db
+        .select({ status: appsTable.status })
+        .from(appsTable)
+        .where(eq(appsTable.id, "prj_1"))
+    )[0]!.status;
+  await db
+    .update(appsTable)
+    .set({ status: "restoring" })
+    .where(eq(appsTable.id, "prj_1"));
+  assert.equal(await reconcileInterruptedRestores(), 1);
+  assert.equal(await status(), "error");
+  const said = await db.select().from(activities);
+  assert.match(
+    said.at(-1)!.message,
+    /^Restore of .* failed: the panel restarted/,
+  );
+  assert.equal(await reconcileInterruptedRestores(), 0);
 });

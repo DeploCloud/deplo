@@ -156,9 +156,12 @@ export async function register(): Promise<void> {
     console.error("[deplo] interrupted databases could not be settled:", e);
   }
   try {
-    const { reconcileInFlightBackupRuns } =
+    const { reconcileInFlightBackupRuns, reconcileInterruptedRestores } =
       await import("@/lib/data/backups/orphan-sweep");
-    if (!frozenAtBoot) await reconcileInFlightBackupRuns();
+    if (!frozenAtBoot) {
+      await reconcileInFlightBackupRuns();
+      await reconcileInterruptedRestores();
+    }
     const { startBackupScheduler } = await import("@/lib/backups/scheduler");
     startBackupScheduler();
   } catch (e) {

@@ -9,6 +9,7 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { publishAppChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
@@ -202,4 +203,41 @@ export async function reconcileInFlightBackupRuns(): Promise<number> {
     );
   }
   return reconciled.length;
+}
+
+const RESTORE_INTERRUPTED =
+  "the panel restarted before the restore finished. Restore it again.";
+
+/** At boot: a restore lives in the panel's own process, so one still marked running has nobody behind it. */
+export async function reconcileInterruptedRestores(): Promise<number> {
+  const cut = await getDb()
+    .update(appsTable)
+    .set({ status: "error", updatedAt: nowIso() })
+    .where(eq(appsTable.status, "restoring"))
+    .returning({
+      id: appsTable.id,
+      name: appsTable.name,
+      teamId: appsTable.teamId,
+    });
+  for (const app of cut) {
+    publishAppChanged(app.id);
+    await recordActivity(
+      "backup",
+      `Restore of ${app.name} failed: ${RESTORE_INTERRUPTED}`,
+      "Deplo",
+      app.id,
+      app.teamId,
+    );
+    dispatchAlert({
+      teamId: app.teamId,
+      key: "restore_failed",
+      ...localized((t) => ({
+        title: t("backups.restoreFailed", { label: app.name }),
+        body: RESTORE_INTERRUPTED,
+      })),
+      path: "/storage",
+      appId: app.id,
+    });
+  }
+  return cut.length;
 }
