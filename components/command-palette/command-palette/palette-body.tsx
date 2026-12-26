@@ -13,6 +13,7 @@ import {
   CommandList,
   CommandPrimitive,
 } from "@/components/ui/command";
+import { leavePage } from "@/components/apps/unsaved-changes-guard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EXPAND } from "@/components/motion/presets";
 import type { Entry } from "@/lib/command-palette/entries";
@@ -96,8 +97,10 @@ export function PaletteBody({
   // Every href already names its team, so going there is all a switch needs.
   function go(id: string, label: string, href: string) {
     closePalette();
-    remember({ id, label, href });
-    router.push(href);
+    leavePage(() => {
+      remember({ id, label, href });
+      router.push(href);
+    });
   }
 
   function runEntry(entry: Entry) {

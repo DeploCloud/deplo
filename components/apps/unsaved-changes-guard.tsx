@@ -13,6 +13,24 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
+type Leave = () => void;
+
+let holder: ((leave: Leave) => void) | null = null;
+
+/** Holds every `leavePage` until the page's own guard has asked; the returned function lets go. */
+export function holdLeaving(ask: (leave: Leave) => void): () => void {
+  holder = ask;
+  return () => {
+    if (holder === ask) holder = null;
+  };
+}
+
+/** A way out of the page that is not a link (the command palette, a team switch) asks about unsaved changes first. */
+export function leavePage(leave: Leave): void {
+  if (holder) holder(leave);
+  else leave();
+}
+
 export function UnsavedChangesGuard({
   when,
   title,
@@ -31,15 +49,19 @@ export function UnsavedChangesGuard({
   const t = useTranslations("shared.unsavedGuard");
   const tp = useTranslations("common.discardPrompt");
   const router = useRouter();
-  const [pendingHref, setHref] = React.useState<string | null>(null);
+  const [pending, setLeave] = React.useState<{ leave: Leave } | null>(null);
   const blockedRef = React.useRef(onBlocked);
   React.useLayoutEffect(() => {
     blockedRef.current = onBlocked;
   });
-  const setPendingHref = React.useCallback((href: string | null) => {
-    setHref(href);
-    blockedRef.current?.(href !== null);
+  const setPending = React.useCallback((leave: Leave | null) => {
+    setLeave(leave && { leave });
+    blockedRef.current?.(leave !== null);
   }, []);
+
+  React.useEffect(() => {
+    if (when) return holdLeaving(setPending);
+  }, [when, setPending]);
 
   React.useEffect(() => {
     if (!when) return;
@@ -80,16 +102,16 @@ export function UnsavedChangesGuard({
       // Capture phase + stopPropagation runs before Next's delegated Link handler.
       e.preventDefault();
       e.stopPropagation();
-      setPendingHref(href);
+      setPending(() => router.push(href));
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [when, setPendingHref]);
+  }, [when, setPending, router]);
 
   return (
     <Dialog
-      open={pendingHref !== null}
-      onOpenChange={(o) => !o && setPendingHref(null)}
+      open={pending !== null}
+      onOpenChange={(o) => !o && setPending(null)}
     >
       <DialogContent>
         <DialogHeader>
@@ -99,15 +121,14 @@ export function UnsavedChangesGuard({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setPendingHref(null)}>
+          <Button variant="outline" onClick={() => setPending(null)}>
             {cancelLabel ?? tp("keepEditing")}
           </Button>
           <Button
             variant="destructive"
             onClick={() => {
-              const href = pendingHref;
-              setPendingHref(null);
-              if (href) router.push(href);
+              setPending(null);
+              pending?.leave();
             }}
           >
             {confirmLabel ?? t("confirm")}

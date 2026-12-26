@@ -12,6 +12,7 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
+import { leavePage } from "@/components/apps/unsaved-changes-guard";
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
 import { useCanCreateTeam } from "@/components/teams/team-plan";
@@ -92,7 +93,8 @@ function Panel({
 
   function switchTo(target: TeamSummary) {
     if (target.id === team.id) return onClose();
-    router.replace(withTeam(teamSwitchDestination(pathname), target.slug));
+    const dest = withTeam(teamSwitchDestination(pathname), target.slug);
+    leavePage(() => router.replace(dest));
   }
 
   const workspace = NAV.flatMap((s) => s.items).filter(

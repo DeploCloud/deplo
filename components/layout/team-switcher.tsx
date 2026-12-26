@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { leavePage } from "@/components/apps/unsaved-changes-guard";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { lazyFile, whenIdle } from "@/components/shared/on-demand";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
@@ -79,7 +80,7 @@ export function TeamSwitcher({
   function switchTo(target: TeamSummary, to?: string) {
     const dest = withTeam(to ?? teamSwitchDestination(pathname), target.slug);
     if (dest === window.location.pathname + window.location.search) return;
-    router.replace(dest);
+    leavePage(() => router.replace(dest));
   }
 
   const row = (t: TeamSummary, handle?: DragHandle) => (
