@@ -366,3 +366,28 @@ test("an env file inside a folder the stack can write is refused at render", () 
     /could swap that file for a link/,
   );
 });
+
+test("a path without `./` is anchored too, so the server agent checks it for planted links", () => {
+  const doc = buildDoc(
+    `
+services:
+  web:
+    image: nginx
+    volumes:
+      - {type: bind, source: evil, target: /host}
+      - ..evil:/up
+      - .env:/app/.env
+      - {type: volume, source: data, target: /data}
+volumes:
+  data: {}
+`,
+    { filesDir: "/srv/stacks/files/demo" },
+  );
+  const vols = volsOf(doc.services.web as Svc & { volumes?: unknown });
+  assert.deepEqual(vols, [
+    { type: "bind", source: "/srv/stacks/files/demo/evil", target: "/host" },
+    "/srv/stacks/files/demo/..evil:/up",
+    "/srv/stacks/files/demo/.env:/app/.env",
+    { type: "volume", source: "data", target: "/data" },
+  ]);
+});
