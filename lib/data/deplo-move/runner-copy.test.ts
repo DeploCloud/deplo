@@ -1,7 +1,14 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, type KeyObject } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -36,6 +43,7 @@ import { dumpInstance } from "./dump";
 import { instanceFrozen, invalidateFrozen } from "./freeze";
 import {
   MIGRATION_STOPPED_NOTE,
+  __setAfterMoveForTest,
   __setRestorerForTest,
   __waitForMoveForTest,
   resumeDeploMoves,
@@ -507,6 +515,32 @@ async function hostingMove<T>(fn: (key: KeyObject) => Promise<T>): Promise<T> {
     rmSync(hostingFiles(), { recursive: true, force: true });
   }
 }
+
+test("a Deplo that started paused sets up its hosting extension once the copy lands", async () => {
+  const cwd = process.cwd();
+  const image = mkdtempSync(join(tmpdir(), "deplo-image-"));
+  mkdirSync(join(image, "extensions"));
+  try {
+    await hostingMove(async (key) => {
+      writeFileSync(
+        join(image, "extensions/hosting.depx"),
+        signedDepx(key, { ...HOSTING, version: "1.1.0" }),
+      );
+      process.chdir(image);
+      __setAfterMoveForTest();
+      const id = await startedMove();
+      assert.equal((await moveStatus(id))?.state, "done");
+      const { rows } = await pg.query<{ version: string }>(
+        "select version from extension_installations where id = 'ext_host'",
+      );
+      assert.equal(rows[0].version, "1.1.0");
+      assert.ok(existsSync(join(hostingFiles(), "package.depx")));
+    });
+  } finally {
+    process.chdir(cwd);
+    rmSync(image, { recursive: true, force: true });
+  }
+});
 
 test("the profile's extension crosses a move only with its signature", async () => {
   await hostingMove(async (key) => {

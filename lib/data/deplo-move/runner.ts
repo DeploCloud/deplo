@@ -24,7 +24,10 @@ import {
   installationFilesPresent,
   restoreInstallationFiles,
 } from "../../extensions/files";
-import { imageDevKey } from "../../extensions/preinstall";
+import {
+  imageDevKey,
+  reconcileProfileExtension,
+} from "../../extensions/preinstall";
 import type {
   MoveWorkloadState,
   TargetMoveState,
@@ -509,7 +512,7 @@ export async function finishWithoutOldDeplo(
   return true;
 }
 
-// The boot one-shots a frozen Deplo skipped: they find the copied backups, cleanups and deletes in flight.
+// The boot one-shots a frozen Deplo skipped and the copy needs now: the rest wait for the next start.
 async function runSkippedBootJobs(): Promise<void> {
   const jobs: [string, () => Promise<unknown>][] = [
     [
@@ -543,6 +546,7 @@ async function runSkippedBootJobs(): Promise<void> {
       async () =>
         (await import("../../auth/oauth-resources")).reconcileOAuthResources(),
     ],
+    ["hosting extension", () => reconcileProfileExtension()],
   ];
   for (const [name, job] of jobs)
     await job().catch((e) =>

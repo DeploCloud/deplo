@@ -130,7 +130,8 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] could not read the takeover this install is:", e);
   }
-  // Skipped while a move has this Deplo paused; the move picks them up when it ends (ADR-0035).
+  // Skipped while a move has this Deplo paused (ADR-0035): once its copy lands the move runs
+  // the ones in its `runSkippedBootJobs`, and the rest wait for the next start.
   const frozenAtBoot = await import("@/lib/data/deplo-move/freeze")
     .then((m) => m.instanceFrozen())
     .catch(() => null);
