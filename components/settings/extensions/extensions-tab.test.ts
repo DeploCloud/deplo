@@ -14,10 +14,7 @@ import {
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
 import { withIntl } from "@/lib/i18n/render-test-helpers";
-import type {
-  InstalledExtension,
-  StagedPackage,
-} from "@/lib/data/extension-packages";
+import type { StagedPackage } from "@/lib/data/extension-packages";
 import { ExtensionsTab } from "./extensions-tab";
 
 const realFetch = globalThis.fetch;
