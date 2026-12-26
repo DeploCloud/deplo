@@ -65,7 +65,7 @@ export function rangesFor(maxDays: number): { minutes: number }[] {
 export function formatLogClock(
   iso: string,
   format: LogTimeline["format"],
-  nowMs: number,
+  timeAgo: (at: number) => string,
 ): string {
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return "";
@@ -74,11 +74,7 @@ export function formatLogClock(
     const pad = (n: number) => String(n).padStart(2, "0");
     return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   }
-  const secs = Math.max(0, Math.round((nowMs - t) / 1000));
-  if (secs < 60) return `${secs}s ago`;
-  if (secs < 3600) return `${Math.round(secs / 60)}m ago`;
-  if (secs < 86_400) return `${Math.round(secs / 3600)}h ago`;
-  return `${Math.round(secs / 86_400)}d ago`;
+  return timeAgo(Math.min(t, Date.now()));
 }
 
 export function TimelineMenu({

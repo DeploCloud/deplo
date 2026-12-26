@@ -38,6 +38,7 @@
       "notFound": "Cette partie de l'App n'existe plus sur son serveur.",
       "denied": "Ce log n'appartient pas à cette App.",
       "forbidden": "Vous n'avez plus accès à ces logs.",
+      "replaced": "Trop de logs en direct sont ouverts, un plus récent a donc pris la place de celui-ci. Fermez-en un autre, puis reconnectez-vous.",
       "failed": "Le flux de logs a échoué."
     },
     "stream": {

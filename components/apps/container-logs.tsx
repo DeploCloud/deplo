@@ -48,6 +48,7 @@ import type { ConsoleInstance } from "@/lib/data/console";
 
 import { stripAnsi } from "@/lib/ansi";
 import { mergeLogBurst } from "@/lib/logs/merge";
+import { nextReattach } from "@/lib/logs/reattach";
 import { splitTimestamp } from "@/lib/logs/window";
 import {
   advanceParse,
@@ -55,6 +56,7 @@ import {
   emptyParse,
   type ParseState,
 } from "@/lib/logs/incremental-parse";
+import { useFormats } from "@/lib/i18n/format";
 import { detectLogLevel, isLogContinuation } from "@/lib/log-level-detect";
 import { DEFAULT_LOG_RANGE_DAYS, type LogLevel } from "@/lib/types/deployment";
 import { cn } from "@/lib/utils";
@@ -68,12 +70,11 @@ const FAILURE_KEY = {
   "not-found": "notFound",
   denied: "denied",
   forbidden: "forbidden",
+  replaced: "replaced",
   failed: "failed",
 } as const;
 type FailureKey = (typeof FAILURE_KEY)[keyof typeof FAILURE_KEY];
 
-const REATTACH_MS = [1_000, 2_000, 4_000, 8_000, 10_000];
-const MAX_REATTACHES = 60;
 const REPLAY_WINDOW_MS = 3_000;
 const MAX_BUFFER_CHARS = 512_000;
 const MAX_RENDER_LINES = 5_000;
@@ -261,6 +262,7 @@ export function ContainerLogs({
     setLines(partial ? [...acc, classifyLine(partial, tailLevel)] : [...acc]);
   }, []);
   const reattachCount = React.useRef(0);
+  const liveSince = React.useRef(0);
 
   const liveState = runtime?.containers.find((c) => c.name === active.name);
   const comingBack =
@@ -278,10 +280,11 @@ export function ContainerLogs({
 
   const windowKeyRef = React.useRef<string | null>(null);
 
-  const [nowMs, setNowMs] = React.useState(() => Date.now());
+  const f = useFormats();
+  const [, tick] = React.useReducer((n: number) => n + 1, 0);
   React.useEffect(() => {
     if (!timeline.timestamps || timeline.format !== "relative") return;
-    const t = setInterval(() => setNowMs(Date.now()), 10_000);
+    const t = setInterval(tick, 10_000);
     return () => clearInterval(t);
   }, [timeline.timestamps, timeline.format]);
 
@@ -339,6 +342,7 @@ export function ContainerLogs({
 
     es.addEventListener("session", (e) => {
       sessionId.current = JSON.parse((e as MessageEvent).data);
+      liveSince.current = Date.now();
       setStatus("live");
       setFailure(null);
     });
@@ -355,33 +359,28 @@ export function ContainerLogs({
       es.close();
     });
 
+    const detached = (minWaitMs = 0) => {
+      const next = comingBackRef.current
+        ? nextReattach(reattachCount.current, Date.now() - liveSince.current)
+        : null;
+      if (!next) return setStatus("ended");
+      reattachCount.current = next.tries;
+      setStatus("reattaching");
+      reattachTimer = setTimeout(
+        () => setAttempt((n) => n + 1),
+        Math.max(next.waitMs, minWaitMs),
+      );
+    };
+
     es.addEventListener("exit", () => {
       es.close();
-      if (comingBackRef.current && reattachCount.current < MAX_REATTACHES) {
-        const wait =
-          REATTACH_MS[Math.min(reattachCount.current, REATTACH_MS.length - 1)];
-        reattachCount.current += 1;
-        setStatus("reattaching");
-        reattachTimer = setTimeout(() => setAttempt((n) => n + 1), wait);
-        return;
-      }
-      setStatus("ended");
+      detached();
     });
 
     es.onerror = () => {
       es.close();
-      if (statusRef.current !== "live") {
-        setStatus("error");
-      } else if (
-        comingBackRef.current &&
-        reattachCount.current < MAX_REATTACHES
-      ) {
-        reattachCount.current += 1;
-        reattachTimer = setTimeout(() => setAttempt((n) => n + 1), 2_000);
-        setStatus("reattaching");
-      } else {
-        setStatus("ended");
-      }
+      if (statusRef.current !== "live") setStatus("error");
+      else detached(2_000);
     };
 
     return () => {
@@ -606,7 +605,7 @@ export function ContainerLogs({
             text={l.text}
             time={
               l.ts && timeline.timestamps
-                ? formatLogClock(l.ts, timeline.format, nowMs)
+                ? formatLogClock(l.ts, timeline.format, f.timeAgoShort)
                 : undefined
             }
             tintMessage={false}

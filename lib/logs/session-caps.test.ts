@@ -99,6 +99,15 @@ test("one person holds at most 16 live sessions, whatever the apps", () => {
   assert.ok(ids.includes(seventeenth.id));
 });
 
+test("the ninth log of one App tells the one it replaces", () => {
+  const first = open("app_0", "user_a", handle(), undefined, "team_a");
+  const exits: (string | undefined)[] = [];
+  first.onExit = (error) => exits.push(error);
+  for (let i = 0; i < 8; i++)
+    open("app_0", "user_a", handle(), undefined, "team_a");
+  assert.deepEqual(exits, ["replaced"]);
+});
+
 test("a refused session closes the stream and the connection it was handed", () => {
   fill("user_a", "team_a", 16);
   fill("user_b", "team_a", 16);

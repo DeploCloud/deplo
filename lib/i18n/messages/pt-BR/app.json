@@ -38,6 +38,7 @@
       "notFound": "Essa parte da App não existe mais no servidor dela.",
       "denied": "Esse log não pertence a esta App.",
       "forbidden": "Você não tem mais acesso a esses logs.",
+      "replaced": "Há logs ao vivo demais abertos, então um mais novo tomou o lugar deste. Feche outro e reconecte.",
       "failed": "O stream de logs falhou."
     },
     "stream": {
