@@ -35,6 +35,7 @@ import {
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { settleUpdateLogAtBoot } from "../update-log";
 import { markServerSeen } from "./agent-handshake";
+import { agentDownloadBase } from "./panel-address";
 import {
   type AgentUpdateDTO,
   type AgentUpdateFailure,
@@ -361,7 +362,11 @@ export async function attemptAgentUpdate(
       return clearAgentUpdate(server.id);
     }
     try {
-      await selfUpdateServerAgent(server.id, release);
+      await selfUpdateServerAgent(
+        server.id,
+        release,
+        agentDownloadBase(server),
+      );
     } catch (e) {
       // The server agent answers ABORTED while a backup, a restore or a copy runs on it.
       if ((e as { code?: unknown } | null)?.code === GrpcStatus.ABORTED)

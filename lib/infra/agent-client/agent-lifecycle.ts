@@ -17,13 +17,14 @@ import { userError } from "../../i18n/user-error";
 export async function selfUpdateServerAgent(
   serverId: string,
   release: AgentRelease,
+  downloadBase?: string | null,
 ): Promise<{ version: string; restarting: boolean }> {
   const { servedByDeplo } = await import("../../agent/release");
   const fromGitHub: Record<string, { url: string; sha256: string }> = {};
   for (const [arch, bin] of Object.entries(release.binaries)) {
     if (bin) fromGitHub[arch] = { url: bin.url, sha256: bin.sha256 };
   }
-  const binaries = servedByDeplo(fromGitHub, "deplo-agent");
+  const binaries = servedByDeplo(fromGitHub, "deplo-agent", downloadBase);
 
   const conn = await openAgent(serverId);
   try {

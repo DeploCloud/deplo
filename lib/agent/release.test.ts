@@ -112,6 +112,10 @@ test("a pinned release is served from Deplo's https address with the release's c
     servedByDeplo(gh, "deplo-agent", "http://10.0.0.5:3000"),
     gh,
   );
+  assert.equal(
+    servedByDeplo(gh, "deplo-agent", "http://127.0.0.1:3001").amd64.url,
+    "http://127.0.0.1:3001/api/agent/release/deplo-agent-linux-amd64",
+  );
   assert.deepEqual(servedByDeplo(gh, "deplo-agent", null), gh);
 });
 

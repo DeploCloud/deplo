@@ -100,14 +100,15 @@ export async function pinnedBinaryUpstream(
 /**
  * The URLs a server downloads a pinned release from: Deplo's own address, which its link already reaches, so a server
  * that reaches GitHub slowly still updates in time (an agent answers SelfUpdate only once the binary is staged).
- * GitHub's when Deplo has no https address; the checksums are the release's either way.
+ * GitHub's when Deplo has no address an agent downloads from (https, or its own machine's loopback); the checksums are
+ * the release's either way.
  */
 export function servedByDeplo(
   binaries: Record<string, { url: string; sha256: string }>,
   binary: "deplo-agent",
   base: string | null = publicBaseUrl(),
 ): Record<string, { url: string; sha256: string }> {
-  if (!base?.startsWith("https://")) return binaries;
+  if (!base || !/^(https:|http:\/\/127\.0\.0\.1:)/.test(base)) return binaries;
   return Object.fromEntries(
     Object.entries(binaries).map(([arch, bin]) => [
       arch,
