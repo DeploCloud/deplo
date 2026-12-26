@@ -20,7 +20,7 @@ import { invalidateFrozen } from "../data/deplo-move/freeze";
 import { listExtensions } from "../data/extension-packages";
 import { activities } from "../db/schema/control-plane/activity";
 import { nowIso } from "../ids";
-import { FAILURES_TO_PAUSE } from "./breaker";
+import { FAILURES_TO_PAUSE, workerHealth } from "./breaker";
 import { packDepx } from "./depx-test-helpers";
 import { asAdmin, install, seedInstance } from "./host/host-test-helpers";
 import { installationDir } from "./files";
@@ -524,6 +524,28 @@ test("a stranger's requests never pause the extension, its own runs still do", a
     .set({ pausedUntil: new Date(Date.now() - 1_000).toISOString() });
   assert.equal((await post(PUBLIC, { fail: true })).status, 502);
   assert.equal((await post(PUBLIC)).status, 200);
+});
+
+test("a stranger's failure leaves the card and the slots alone, one of its own does not", async () => {
+  await asProfile();
+  const card = async () =>
+    (await workerHealth(await db.select().from(extensionInstallations))).get(
+      id,
+    )!;
+  assert.equal((await post(PUBLIC, { fail: true })).status, 502);
+  assert.deepEqual(
+    [(await card()).state, (await card()).lastError],
+    ["running", null],
+  );
+  await runWorker(
+    id,
+    { group: "webhooks", name: "incoming" },
+    { trigger: "webhook", input: { body: '{"fail":true}' } },
+  );
+  // Nor does a stranger's success hide it.
+  assert.equal((await post(PUBLIC)).status, 200);
+  assert.equal((await card()).state, "error");
+  assert.match((await card()).lastError!, /boom/);
 });
 
 test("a worker that cannot start is still paused by its own runs", async () => {

@@ -11,6 +11,7 @@ import {
   isNotNull,
   isNull,
   lte,
+  not,
   or,
   sql,
 } from "drizzle-orm";
@@ -47,6 +48,12 @@ export const isPublicRun = (
 ): boolean =>
   run.trigger === "webhook" &&
   (m.webhooks ?? []).some((w) => w.id === run.name && w.public);
+
+// The same in SQL, beside the installation's row.
+const publicRun = and(
+  eq(extensionRuns.trigger, "webhook"),
+  sql`coalesce(${extensionInstallations.manifest} -> 'webhooks', '[]') @> jsonb_build_array(jsonb_build_object('id', ${extensionRuns.mainAction}, 'public', true))`,
+)!;
 
 /** Counts a failure already written on its run; returns the time it is paused until, or null. */
 export async function recordFailure(
@@ -145,7 +152,7 @@ export interface WorkerHealth {
   pausedUntil: string | null;
 }
 
-/** What the card shows for each worker: its state, from the breaker and its last run, and its last failure. */
+/** What the card shows for each worker: its state, from the breaker and its last run that is not a stranger's, and its last failure. */
 export async function workerHealth(
   rows: { id: string; pausedUntil: string | null; updatedAt?: string | null }[],
   now: Date = new Date(),
@@ -165,6 +172,7 @@ export async function workerHealth(
         and(
           eq(extensionRuns.installationId, extensionInstallations.id),
           failedOnly ? isNotNull(extensionRuns.failure) : undefined,
+          not(publicRun),
         ),
       )
       .orderBy(desc(extensionRuns.startedAt), desc(extensionRuns.id))
