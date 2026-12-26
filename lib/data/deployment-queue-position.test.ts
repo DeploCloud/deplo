@@ -1,9 +1,11 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
+import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { runWithIdentity } from "../auth/request-context";
 import {
   seedIdentity,
@@ -209,6 +211,28 @@ test("falls back to the app's server when the row's server_id is null", async ()
     await as(OWNER, TEAM_A, () => getQueuePosition("legacy_target")),
     2,
   );
+});
+
+test("a build on a build server waits in that server's line", async () => {
+  await seedDeployment(db, {
+    id: "ahead",
+    appId: SVC2,
+    status: "queued",
+    serverId: SERVER_2,
+    createdAt: at(1),
+  });
+  await seedDeployment(db, {
+    id: "target",
+    appId: SVC,
+    status: "queued",
+    serverId: SERVER_1,
+    createdAt: at(2),
+  });
+  await db
+    .update(deploymentsTable)
+    .set({ buildServerId: SERVER_2 })
+    .where(eq(deploymentsTable.id, "target"));
+  assert.equal(await as(OWNER, TEAM_A, () => getQueuePosition("target")), 2);
 });
 
 test("a caller can't read another team's queue position (isolation)", async () => {

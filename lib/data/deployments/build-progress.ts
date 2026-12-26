@@ -24,6 +24,9 @@ export async function getLogs(
   return loadDeploymentLogs(deploymentId, after);
 }
 
+// The server whose queue it waits in: the one that builds it, as the deploy queue has it.
+const lane = sql`coalesce(${deploymentsTable.buildServerId}, ${deploymentsTable.serverId}, ${appsTable.serverId})`;
+
 export async function getQueuePosition(
   deploymentId: string,
 ): Promise<number | null> {
@@ -32,9 +35,7 @@ export async function getQueuePosition(
     .select({
       appId: deploymentsTable.appId,
       status: deploymentsTable.status,
-      serverId: sql<
-        string | null
-      >`coalesce(${deploymentsTable.serverId}, ${appsTable.serverId})`,
+      serverId: sql<string | null>`${lane}`,
     })
     .from(deploymentsTable)
     .innerJoin(appsTable, eq(deploymentsTable.appId, appsTable.id))
@@ -53,7 +54,7 @@ export async function getQueuePosition(
       and(
         eq(deploymentsTable.status, "queued"),
         waitOver,
-        sql`coalesce(${deploymentsTable.serverId}, ${appsTable.serverId}) = ${target.serverId}`,
+        sql`${lane} = ${target.serverId}`,
       ),
     )
     .orderBy(asc(deploymentsTable.createdAt), asc(deploymentsTable.seq));
