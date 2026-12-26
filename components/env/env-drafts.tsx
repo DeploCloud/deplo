@@ -11,6 +11,7 @@ import {
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EnvValueInput } from "@/components/env/env-value-input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -172,12 +173,12 @@ function DraftRow({
             bad && "text-destructive focus-visible:ring-destructive",
           )}
         />
-        <Input
+        <EnvValueInput
           value={d.value}
           onChange={(e) => onSet({ value: e.target.value })}
           placeholder={t("rowsEditor.valuePlaceholder")}
           aria-label={t("fields.value")}
-          className="h-8 min-w-0 basis-full font-mono text-xs md:basis-auto"
+          className="min-w-0 basis-full text-xs md:basis-auto"
         />
         <div className="flex min-w-0 flex-1 items-center gap-3 md:col-span-2">
           <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground">
