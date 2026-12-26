@@ -44,6 +44,8 @@ after(async () => {
   await pg.close();
 });
 
+const PROFILE = Symbol.for("deplo.instance-profile");
+const slot = globalThis as Record<symbol, unknown>;
 let canceled: string[] = [];
 let offlineFor = 0;
 
@@ -139,7 +141,7 @@ test("reconcile is idempotent - a second run finds nothing", async () => {
   assert.equal(await reconcileInFlightDeployments(), 0);
 });
 
-test("what a restart interrupted is stopped on the servers that still run it", async () => {
+test("what a restart interrupted is stopped on the servers that still run it, on a hosting Deplo alone", async () => {
   await seedServer(db, "srv_build", { provisioned: true });
   await seedApp(db, { id: "prj_1", status: "building" });
   await seedDeployment(db, {
@@ -152,7 +154,16 @@ test("what a restart interrupted is stopped on the servers that still run it", a
     .update(deploymentsTable)
     .set({ buildServerId: "srv_build" })
     .where(eq(deploymentsTable.id, "dpl_a"));
-  await reconcileInFlightDeployments();
+  const interrupted = async (profile: "standard" | "hosting") => {
+    slot[PROFILE] = profile;
+    await db.update(deploymentsTable).set({ status: "building" });
+    await reconcileInFlightDeployments();
+    await new Promise((r) => setTimeout(r, 20));
+  };
+  await interrupted("standard");
+  assert.deepEqual(canceled, []);
+  await interrupted("hosting");
+  delete slot[PROFILE];
   for (let i = 0; i < 50 && canceled.length < 6; i++)
     await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(

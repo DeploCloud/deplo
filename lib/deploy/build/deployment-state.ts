@@ -21,6 +21,7 @@ import { formatBytes } from "../../utils";
 import { syncPreviewComment } from "../preview-comment";
 import { captureAfterReady } from "./screenshot";
 import { destroyStack } from "./stack-lifecycle";
+import { isHostingProfile } from "../../data/hosting/profile";
 import { teamBounds } from "../../data/team-lifecycle/bounds";
 import { stopWaiting } from "../../data/ip-pool/binding";
 
@@ -416,12 +417,14 @@ export async function reconcileInFlightDeployments(): Promise<number> {
       );
     }
     await Promise.all(orphaned.map((d) => finalizeDeploymentLogs(d.id)));
-    // A server agent goes on alone, and would put live what is called failed here.
-    const { cancelInterruptedDeploy } = await import("../agent-deploy");
-    for (const d of orphaned)
-      void cancelInterruptedDeploy(d.id, [
-        ...new Set([d.serverId, d.buildServerId].filter((s) => s !== null)),
-      ]);
+    // A server agent goes on alone, and would publish on an address another customer may have by now.
+    if (await isHostingProfile()) {
+      const { cancelInterruptedDeploy } = await import("../agent-deploy");
+      for (const d of orphaned)
+        void cancelInterruptedDeploy(d.id, [
+          ...new Set([d.serverId, d.buildServerId].filter((s) => s !== null)),
+        ]);
+    }
     await db
       .update(appsTable)
       .set({ status: "error", updatedAt: nowIso() })
