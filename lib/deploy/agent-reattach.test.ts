@@ -11,7 +11,7 @@ import { runAgentDeploy } from "./agent-deploy";
 
 let db: TestDb;
 let pg: PGlite;
-let dials = 0;
+let agent: "up" | "dark" | "back" = "up";
 let reattaches = 0;
 const cancels: string[] = [];
 
@@ -22,21 +22,19 @@ const helloOk = async () => ({
   capabilities: ["deploy.build-only"],
 });
 
-// The preflight and the first stream reach the agent; then it goes dark until the reattaches are spent.
+// Follows the deploy, never a count of dials: another file's leftover job may dial too.
 const fakeAgent = () => {
-  dials++;
-  const back = dials > 7;
-  const alive = dials <= 2 || back;
   return {
-    hello: back
-      ? async () => ({ ...(await helloOk()), capabilities: ["deploy.cancel"] })
-      : alive
-        ? helloOk
-        : async () => {
-            throw new Error("4 DEADLINE_EXCEEDED: Waiting for LB pick");
-          },
+    hello: async () => {
+      if (agent === "dark")
+        throw new Error("4 DEADLINE_EXCEEDED: Waiting for LB pick");
+      return agent === "back"
+        ? { ...(await helloOk()), capabilities: ["deploy.cancel"] }
+        : helloOk();
+    },
     deploy: async function* () {
       yield { log: { level: "info", text: "building" }, seq: 1 };
+      agent = "dark";
       throw new Error("14 UNAVAILABLE: Connection dropped");
     },
     reattach: async function* () {
@@ -77,7 +75,11 @@ describe("reattaching to a deploy whose agent went dark", () => {
       env: {},
       plan: { kind: "image", image: "nginx", pull: true },
       buildOnly: true,
-      sink: { log: () => {} },
+      sink: {
+        log: (_level, text) => {
+          if (text.startsWith("Could not reconnect")) agent = "back";
+        },
+      },
     }).finally(() => (done = true));
     while (!done) {
       await new Promise((r) => setImmediate(r));
