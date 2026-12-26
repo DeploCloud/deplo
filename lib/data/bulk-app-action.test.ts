@@ -48,13 +48,21 @@ beforeEach(async () => {
   await seedServer(db);
 });
 
+// A refused stop leaves the status as it was: the write it made is what shows the App was reached.
+const SEEDED_AT = "2026-01-01T00:00:00.000Z";
+
+async function stop(target: Parameters<typeof bulkAppAction>[1]) {
+  await db.update(appsTable).set({ updatedAt: SEEDED_AT });
+  return bulkAppAction("stop", target);
+}
+
 async function touched(ids: string[]): Promise<string[]> {
   const rows = await db
-    .select({ id: appsTable.id, status: appsTable.status })
+    .select({ id: appsTable.id, updatedAt: appsTable.updatedAt })
     .from(appsTable)
     .where(inArray(appsTable.id, ids));
   return rows
-    .filter((r) => r.status === "active")
+    .filter((r) => r.updatedAt !== SEEDED_AT)
     .map((r) => r.id)
     .sort();
 }
@@ -71,7 +79,7 @@ test("a folder acts on its whole subtree, and on nothing outside it", async () =
     await moveAppToFolder("svc_nested", nested.id);
     await moveAppToFolder("svc_other", other.id);
 
-    const res = await bulkAppAction("stop", { folderId: top.id });
+    const res = await stop({ folderId: top.id });
     assert.equal(res.ok, 0);
     assert.equal(res.failed, 2, "the nested app is part of the folder");
     assert.match(String(res.error), /not provisioned|unreachable/i);
@@ -105,7 +113,7 @@ test("a project acts on every environment, and on nothing outside it", async () 
       .set({ projectId: project.id })
       .where(eq(foldersTable.id, legacy.id));
 
-    const res = await bulkAppAction("stop", { projectId: project.id });
+    const res = await stop({ projectId: project.id });
     assert.equal(res.failed, 3);
     assert.deepEqual(
       await touched(["svc_prod", "svc_staging", "svc_legacy", "svc_blog"]),
@@ -122,7 +130,7 @@ test("a selection acts on exactly those apps, never on another team's", async ()
   await seedApp(db, { id: "svc_beta", teamId: TEAM_B, status: "idle" });
 
   await asOwner(async () => {
-    const res = await bulkAppAction("stop", {
+    const res = await stop({
       appIds: ["svc_a", "svc_c", "svc_beta"],
     });
     assert.equal(res.failed, 2, "the other team's app is not counted");
@@ -149,7 +157,7 @@ test("another team's folder is empty, not an error", async () => {
     .where(eq(appsTable.id, "svc_beta"));
 
   await asOwner(async () => {
-    const res = await bulkAppAction("stop", { folderId: foreign });
+    const res = await stop({ folderId: foreign });
     assert.deepEqual(res, { ok: 0, failed: 0, error: null });
   });
   assert.deepEqual(await touched(["svc_beta"]), []);
