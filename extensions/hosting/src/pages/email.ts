@@ -69,8 +69,11 @@ export async function render(ctx: Ctx) {
     draft && { subject: draft.subject.value, text: draft.text.value };
   const changed = (from = now.texts[locale]) => {
     const mine = written();
+    // Kept without the spaces around it.
     return (
-      !!mine && (mine.subject !== from?.subject || mine.text !== from.text)
+      !!mine &&
+      (mine.subject.trim() !== from?.subject.trim() ||
+        mine.text.trim() !== from.text.trim())
     );
   };
 

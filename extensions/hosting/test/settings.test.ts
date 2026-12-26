@@ -156,3 +156,10 @@ test("bringing a step back leaves what is being written", async (t) => {
   assert.equal(page.control("maxWaitMinutes").value, "20");
   assert.doesNotMatch(page.text(), /Skipped steps of/);
 });
+
+test("the same number written another way is nothing to save", async (t) => {
+  const page = await openPage(t, hosting(), "settings");
+  await page.set("cpuOvercommit", "2.50");
+  await page.press("Save");
+  assert.ok(!page.buttons().includes("Save"));
+});

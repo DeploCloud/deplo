@@ -102,7 +102,7 @@ export async function render(ctx: Ctx) {
     const changed = () =>
       Object.fromEntries(
         Object.entries(inputs)
-          .filter(([n, i]) => i.value !== String(now[n as keyof Editable]))
+          .filter(([n, i]) => i.valueAsNumber !== now[n as keyof Editable])
           .map(([n, i]) => [n, i.valueAsNumber]),
       );
     async function save() {

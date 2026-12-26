@@ -176,6 +176,16 @@ test("going back to the standard text asks first, and shows it", async (t) => {
   assert.ok(page.button("Write your own"));
 });
 
+test("a text that ends with an empty line has nothing left to save once saved", async (t) => {
+  const host = hosting();
+  await save(host, { en: IT });
+  const page = await openPage(t, host, "email");
+  await page.set("text", `${IT.text}\nBye\n`);
+  assert.ok(page.buttons().includes("Save"));
+  await page.press("Save");
+  assert.ok(!page.buttons().includes("Save"));
+});
+
 test("without an email service nothing can be tested", async (t) => {
   const host = hosting();
   host.deplo.settings.emailSet = false;
