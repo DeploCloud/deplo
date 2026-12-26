@@ -292,6 +292,11 @@ async function runMoveMigrationServiceData(
     ((await isInstanceAdmin()) && (await canMountHostVolumes()));
 
   if (paired.value.length === 0 && binds.length === 0) {
+    if (paired.unclear.length > 0)
+      return refuse({
+        message: `${paired.unclear.join(" ")}${await startIfStopped()}`,
+        reason: withPanel(paired.unclear.join(" "), panel),
+      });
     await appendRunItem(input.runId, panel, {
       path,
       sourceKind: input.sourceKind,
@@ -456,6 +461,11 @@ async function runMoveMigrationServiceData(
 
   await markStarted();
   const tally = newCopyTally();
+  for (const why of paired.unclear) {
+    tally.notCopied++;
+    tally.lost.push(saidHere(why));
+    notes.push(blocker(why));
+  }
   const { source, dest, close } = connection;
   const aborter = new AbortController();
   inFlightCopies.set(input.runId, aborter);

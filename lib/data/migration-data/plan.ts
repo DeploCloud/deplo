@@ -231,6 +231,7 @@ export async function planMigrationDataMove(
       notes: [
         ...state.notes,
         ...paired.notes,
+        ...paired.unclear,
         ...unfilledStackBinds(landed, binds),
         ...shared,
         ...(reachable

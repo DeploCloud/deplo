@@ -220,3 +220,65 @@ test("pairHostMounts carries the stack-relative flag off the target", () => {
     },
   ]);
 });
+
+test("two services mounting their own directory at one path keep them apart", () => {
+  const paired = pairHostMounts(
+    [
+      {
+        hostPath: "/etc/dokploy/compose/arr/code/radarr",
+        mountPath: "/config",
+      },
+      {
+        hostPath: "/etc/dokploy/compose/arr/code/sonarr",
+        mountPath: "/config",
+      },
+    ],
+    [
+      {
+        hostPath: "/data/stacks/files/arr/sonarr",
+        mountPath: "/config",
+        stackRelative: true,
+      },
+      {
+        hostPath: "/data/stacks/files/arr/radarr",
+        mountPath: "/config",
+        stackRelative: true,
+      },
+    ],
+  );
+  assert.deepEqual(
+    paired.map((p) => [p.sourcePath, p.targetPath]),
+    [
+      ["/etc/dokploy/compose/arr/code/radarr", "/data/stacks/files/arr/radarr"],
+      ["/etc/dokploy/compose/arr/code/sonarr", "/data/stacks/files/arr/sonarr"],
+    ],
+  );
+});
+
+test("volumes at one path that nothing tells apart are named, never guessed", () => {
+  const { value, unclear } = pairVolumes(
+    [
+      { name: "prod-a", mountPath: "/data" },
+      { name: "prod-b", mountPath: "/data" },
+    ],
+    [
+      { name: "deplo-x_queue", mountPath: "/data", alias: "queue" },
+      { name: "deplo-x_cache", mountPath: "/data", alias: "cache" },
+    ],
+  );
+  assert.deepEqual(value, []);
+  assert.equal(unclear.length, 2);
+  assert.equal(
+    pairVolumes(
+      [
+        { name: "prod-a", mountPath: "/data", alias: "cache" },
+        { name: "prod-b", mountPath: "/data", alias: "queue" },
+      ],
+      [
+        { name: "deplo-x_queue", mountPath: "/data", alias: "queue" },
+        { name: "deplo-x_cache", mountPath: "/data", alias: "cache" },
+      ],
+    ).value.find((p) => p.sourceVolume === "prod-a")?.targetVolume,
+    "deplo-x_cache",
+  );
+});

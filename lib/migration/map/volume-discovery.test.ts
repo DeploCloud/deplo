@@ -238,3 +238,19 @@ test("composeHostMounts resolves a `./x` bind against the stack's directory", ()
     { hostPath: "/etc/app", mountPath: "/cfg" },
   ]);
 });
+
+test("composeHostMounts names every service's own directory at a shared path", () => {
+  const source = [
+    "services:",
+    "  sonarr:",
+    "    volumes:",
+    "      - /opt/sonarr:/config",
+    "  radarr:",
+    "    volumes:",
+    "      - /opt/radarr:/config",
+  ].join("\n");
+  assert.deepEqual(
+    composeHostMounts(source).map((m) => m.hostPath),
+    ["/opt/sonarr", "/opt/radarr"],
+  );
+});

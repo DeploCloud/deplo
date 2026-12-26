@@ -36,6 +36,10 @@ export function sourceVolumesFrom(inspect: {
   );
 }
 
+export function isAnonymousVolume(name: string): boolean {
+  return /^[0-9a-f]{64}$/.test(name);
+}
+
 export function sourceBindMountsFrom(inspect: {
   Mounts?: { Type?: string; Source?: string; Destination?: string }[];
 }): HostMount[] {
@@ -130,12 +134,15 @@ export function composeHostMounts(
       const relative = baseDir ? stackRelativePath(src, baseDir) : null;
       if (!relative && !src.startsWith("/")) continue;
       const mountPath = normalizePath(dest);
-      if (seen.has(mountPath)) continue;
-      seen.add(mountPath);
+      const hostPath = relative ?? normalizePath(src);
+      // Two services of a stack may each mount their own directory at one path.
+      const key = `${hostPath}\n${mountPath}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       out.push(
         relative
-          ? { hostPath: relative, mountPath, stackRelative: true }
-          : { hostPath: normalizePath(src), mountPath },
+          ? { hostPath, mountPath, stackRelative: true }
+          : { hostPath, mountPath },
       );
     }
   }

@@ -1,3 +1,5 @@
+import { posix } from "node:path";
+
 import { mapLimit } from "../../utils";
 import { blocker, type Note } from "../note";
 import { composeServices } from "../map/compose-read";
@@ -450,7 +452,14 @@ async function serviceRuntime(
     )
     .map((m) => ({ hostPath: m.hostPath!, mountPath: m.mountPath }));
   for (const m of svc.declaredBindMounts)
-    if (m.stackRelative && !hostMounts.some((h) => h.mountPath === m.mountPath))
+    if (
+      m.stackRelative &&
+      !hostMounts.some(
+        (h) =>
+          h.mountPath === m.mountPath &&
+          posix.basename(h.hostPath) === posix.basename(m.hostPath),
+      )
+    )
       hostMounts.push(m);
 
   const status = await resourceStatus(c, group, svc.id);

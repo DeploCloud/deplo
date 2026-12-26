@@ -30,6 +30,7 @@ import { parseEnvBlob, sharedRefsIn } from "../map/env";
 import { DOKPLOY_PLATFORM } from "../map/source-platform";
 import {
   sourceBindMountsFrom,
+  composeVolumeHostNames,
   sourceVolumesFrom,
 } from "../map/volume-discovery";
 import type { HostMount, NamedVolume, SourceBackupSchedule } from "../model";
@@ -92,6 +93,18 @@ async function serviceRuntime(
   c: SourceCredential,
   svc: RuntimeQuery,
 ): Promise<ServiceRuntime> {
+  // A pinned `name:` says nothing about which volume of the stack it is, so the key goes with it.
+  const keyOf = new Map(
+    [...composeVolumeHostNames(svc.composeFile ?? "")].map(([key, name]) => [
+      name,
+      key,
+    ]),
+  );
+  const keyed = (v: NamedVolume): NamedVolume => {
+    const alias = keyOf.get(v.name);
+    return alias ? { ...v, alias } : v;
+  };
+
   const order: DokployRuntime[] =
     svc.kind === "compose" ? ["standalone", "swarm"] : ["swarm", "standalone"];
 
@@ -111,7 +124,7 @@ async function serviceRuntime(
   }
   if (containers.length === 0)
     return {
-      volumes: svc.declaredVolumes,
+      volumes: svc.declaredVolumes.map(keyed),
       hostMounts: svc.declaredBindMounts,
       running: false,
       runningUnknown,
@@ -146,11 +159,11 @@ async function serviceRuntime(
     for (const v of sourceVolumesFrom(info))
       if (!seen.has(v.name)) {
         seen.add(v.name);
-        volumes.push(v);
+        volumes.push(keyed(v));
       }
     for (const m of sourceBindMountsFrom(info))
-      if (!seenBind.has(m.mountPath)) {
-        seenBind.add(m.mountPath);
+      if (!seenBind.has(`${m.hostPath}\n${m.mountPath}`)) {
+        seenBind.add(`${m.hostPath}\n${m.mountPath}`);
         hostMounts.push(m);
       }
   });
