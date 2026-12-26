@@ -29,7 +29,15 @@ const ANSWERS = {
 const owned = (status: number, message: string) =>
   status === 429
     ? { code: "rate_limited", message, owner: "billing" }
-    : { code: "unavailable", message, owner: "deplo" };
+    : status === 413
+      ? { code: "invalid_request", message, owner: "billing" }
+      : { code: "unavailable", message, owner: "deplo" };
+
+const reowned = async (res: Response, headers?: HeadersInit) =>
+  Response.json(
+    { error: owned(res.status, (await res.json()).error) },
+    { status: res.status, headers },
+  );
 
 function answer(
   result: Exclude<WebhookResult, { kind: "answer" }>["kind"],
@@ -84,19 +92,16 @@ async function handle(
   const isPublic = !id.startsWith("ext_");
   if (!isPublic && !(rest.length === 1 && isWebhookSecret(id, hook, rest[0])))
     return answer("unknown");
+  // Each part comes decoded: joined, a `%2F` would read as one more part.
+  if (rest.some((part) => part.includes("/"))) return answer("unknown");
   if (!(await experimentalFeaturesOn())) return answer("unknown");
   const installationId = isPublic ? await publicWebhook(id, hook) : id;
   if (!installationId) return answer("unknown");
   const paused = await refuseWhileFrozen();
   if (paused)
-    return isPublic
-      ? Response.json(
-          { error: owned(503, (await paused.json()).error) },
-          { status: 503 },
-        )
-      : paused;
+    return isPublic ? reowned(paused, { "Retry-After": "60" }) : paused;
   const body = await readTextCapped(request, MAX_BODY);
-  if (body instanceof Response) return body;
+  if (body instanceof Response) return isPublic ? reowned(body) : body;
   const result = await receiveWebhook(
     installationId,
     hook,

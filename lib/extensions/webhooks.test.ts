@@ -121,7 +121,10 @@ function post(
   headers: Record<string, string> = {},
 ) {
   const full = new URL(address, "https://deplo.test");
-  const [, , , inst, , hook, ...rest] = full.pathname.split("/");
+  // As Next hands them over: split first, each part decoded.
+  const [, , , inst, , hook, ...rest] = full.pathname
+    .split("/")
+    .map(decodeURIComponent);
   return POST(
     new NextRequest(full, {
       method: "POST",
@@ -540,6 +543,24 @@ test("a worker that cannot start is still paused by its own runs", async () => {
   assert.equal((await post(PUBLIC)).status, 503);
 });
 
+test("on a public webhook a body over the cap is the caller's, and a slash inside a part is no path", async () => {
+  await asProfile();
+  const big = "x".repeat(256 * 1024 + 1);
+  const res = await post(PUBLIC, big);
+  const { error } = await res.json();
+  assert.equal(res.status, 413);
+  assert.deepEqual([error.code, error.owner], ["invalid_request", "billing"]);
+  assert.match(error.message, /too large/);
+  assert.equal(typeof (await (await post(ask, big)).json()).error, "string");
+
+  assert.equal((await post(`${PUBLIC}/v1/a%2Fb`)).status, 404);
+  assert.equal(await webhookRuns(), 0);
+  assert.equal(
+    (await (await post(`${PUBLIC}/v1/a%20b`)).json()).path,
+    "v1/a b",
+  );
+});
+
 test("a frozen Deplo answers no webhook, a paused extension says when to retry", async () => {
   await asProfile();
   await db.insert(deploMoves).values({
@@ -643,7 +664,12 @@ test("on a public webhook Deplo's own errors say whose they are, a private one k
     const [status, words] = await told(ask);
     assert.equal(status, 503);
     assert.equal(typeof words, "string");
-    assert.deepEqual(await told(PUBLIC), [503, down(words)]);
+    const frozen = await post(PUBLIC);
+    assert.equal(frozen.headers.get("retry-after"), "60");
+    assert.deepEqual(
+      [frozen.status, (await frozen.json()).error],
+      [503, down(words)],
+    );
   } finally {
     await db.delete(deploMoves);
     invalidateFrozen();
