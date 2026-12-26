@@ -130,8 +130,12 @@ export async function ensureFileBinds(
 
 // The agent deploys running from this process, by the id the agent knows each by, with the server it runs on.
 const RUNNING_KEY = Symbol.for("deplo.agent-deploy.running");
-function runningDeploys(): Map<string, string> {
-  const g = globalThis as { [RUNNING_KEY]?: Map<string, string> };
+interface RunningDeploy {
+  serverId: string;
+  canceled: boolean;
+}
+function runningDeploys(): Map<string, RunningDeploy> {
+  const g = globalThis as { [RUNNING_KEY]?: Map<string, RunningDeploy> };
   return (g[RUNNING_KEY] ??= new Map());
 }
 
@@ -139,7 +143,10 @@ function runningDeploys(): Map<string, string> {
 export async function runAgentDeploy(
   opts: Parameters<typeof deployOnAgent>[0],
 ): Promise<AgentDeployResult> {
-  runningDeploys().set(opts.deployId, opts.serverId);
+  runningDeploys().set(opts.deployId, {
+    serverId: opts.serverId,
+    canceled: false,
+  });
   try {
     return await deployOnAgent(opts);
   } finally {
@@ -153,8 +160,9 @@ export async function cancelAgentDeploys(deploymentId: string): Promise<void> {
   const mine = [...runningDeploys()].filter(
     ([id]) => id === deploymentId || id.startsWith(`${deploymentId}-`),
   );
+  for (const [, run] of mine) run.canceled = true;
   await Promise.all(
-    mine.map(async ([deployId, serverId]) => {
+    mine.map(async ([deployId, { serverId }]) => {
       try {
         const conn = await connectAgent(serverId);
         try {
@@ -386,6 +394,11 @@ async function deployOnAgent(opts: {
       first.close();
       throw e;
     }
+  }
+  // Stopped before the agent heard of it: a CancelDeploy finds nothing there to stop.
+  if (runningDeploys().get(opts.deployId)?.canceled) {
+    first.close();
+    return { ready: false, commitSha: "" };
   }
   try {
     const outcome = await consumeStream(

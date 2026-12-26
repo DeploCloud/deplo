@@ -60,4 +60,12 @@ describe("stopping a deployment on its server agent", () => {
     agent.finish("dpl_old");
     assert.equal((await run.result).ready, true);
   });
+
+  test("a deploy stopped before its server agent heard of it never starts there", async () => {
+    const agent = holdingAgent();
+    const result = agent.run("dpl_early");
+    await cancelAgentDeploys("dpl_early");
+    assert.equal((await result).ready, false);
+    assert.equal(agent.isRunning("dpl_early"), false);
+  });
 });

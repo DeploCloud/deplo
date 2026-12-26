@@ -26,6 +26,8 @@ import {
   cancelDeployment,
 } from "./deployments/cancel-and-delete";
 import { listDeployments } from "./deployments/deployment-queries";
+import { deleteApp } from "./apps/delete";
+import { withKeyedLock } from "./keyed-mutex";
 import {
   settleIfCanceled,
   statusBeforeDeploy,
@@ -371,4 +373,21 @@ test("stopping a build tells the server agent running it to stop too", async (t)
   );
   await until(() => agent.canceled.includes("dep_building"));
   assert.equal((await run.result).ready, false);
+});
+
+test("deleting an app stops its running and queued builds instead of waiting for them", async (t) => {
+  const agent = holdingAgent();
+  t.after(() => __setAgentConnectorForTest());
+  const run = await agent.start("dep_building");
+  // As tryAgent does: the build holds the app's lifecycle lock until it ends.
+  const build = withKeyedLock(`app-lifecycle:${SVC}`, () => run.result);
+
+  await as(OWNER, TEAM_A, () => deleteApp(SVC));
+  assert.deepEqual(agent.canceled, ["dep_building"]);
+  assert.equal((await build).ready, false);
+  const left = await db
+    .select({ id: appsTable.id })
+    .from(appsTable)
+    .where(eq(appsTable.id, SVC));
+  assert.equal(left.length, 0);
 });

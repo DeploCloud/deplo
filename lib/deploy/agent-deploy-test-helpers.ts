@@ -41,23 +41,29 @@ export function holdingAgent(
     close: () => {},
   } as unknown as AgentConnection;
   __setAgentConnectorForTest(async () => conn);
+  const run = (deployId: string) =>
+    runAgentDeploy({
+      serverId: SERVER_1,
+      deployId,
+      slug: "web",
+      appId: "prj_1",
+      imageRef: `deplo/web:${deployId}`,
+      composeYaml: "services:\n  web:\n    image: deplo/web:x\n",
+      network: "deplo-team-team_a",
+      env: {},
+      plan: { kind: "image", image: "nginx", pull: true },
+      buildOnly: true,
+      sink: { log: () => {} },
+    });
   return {
     canceled,
+    /** Whether the agent was ever handed this deploy and still runs it. */
+    isRunning: (deployId: string) => running.has(deployId),
+    /** Asks for a deploy on SERVER_1 without waiting for the agent to have it. */
+    run,
     /** Starts a deploy on SERVER_1; `result` settles once the agent ends it. */
     async start(deployId: string) {
-      const result = runAgentDeploy({
-        serverId: SERVER_1,
-        deployId,
-        slug: "web",
-        appId: "prj_1",
-        imageRef: `deplo/web:${deployId}`,
-        composeYaml: "services:\n  web:\n    image: deplo/web:x\n",
-        network: "deplo-team-team_a",
-        env: {},
-        plan: { kind: "image", image: "nginx", pull: true },
-        buildOnly: true,
-        sink: { log: () => {} },
-      });
+      const result = run(deployId);
       await until(() => running.has(deployId));
       return { result };
     },

@@ -28,6 +28,7 @@ import { cancelBackupsOfDeleted } from "../backups/execute-backup";
 import { mapLimit } from "../../utils";
 import { leftStacksOf } from "./left-stacks";
 import { errMsg } from "./lifecycle";
+import { stopInFlight } from "../team-lifecycle/running";
 import type { App } from "../../types/app";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
 import { userError } from "../../i18n/user-error";
@@ -46,6 +47,8 @@ async function markAppsDeleting(ids: string[]): Promise<void> {
     .set({ deletingAt: nowIso() })
     .where(inArray(appsTable.id, ids));
   for (const id of ids) await cancelBackupsOfDeleted(id);
+  // A running deploy holds the app's lifecycle lock, so the teardown would wait for its build to end.
+  await stopInFlight(ids);
 }
 
 async function beginAppDelete(
