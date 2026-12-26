@@ -60,6 +60,21 @@ test("leaves a Project stub for the Overview", () => {
   assert.equal(teamSwitchDestination("/projects/my-project"), "/");
 });
 
+test("leaves one member or one role for its list", () => {
+  assert.equal(
+    teamSwitchDestination("/settings/members/usr_1"),
+    "/settings/members",
+  );
+  assert.equal(
+    teamSwitchDestination("/settings/roles/role_1"),
+    "/settings/roles",
+  );
+  assert.equal(
+    teamSwitchDestination("/settings/roles/new"),
+    "/settings/roles/new",
+  );
+});
+
 test("normalizes odd paths", () => {
   assert.equal(teamSwitchDestination("/variables/"), "/variables");
   assert.equal(teamSwitchDestination("/apps/"), "/");
