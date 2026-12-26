@@ -52,6 +52,7 @@ import {
 } from "@/components/env/env-filters/facets";
 import type { EnvFacet } from "@/components/env/env-filters/types";
 import { useEnvFilters } from "@/components/env/env-filters/use-env-filters";
+import { useDialogTarget } from "@/components/shared/use-dialog-target";
 import { SharedVarDialog } from "@/components/env/shared-var-wizard/dialog";
 import type {
   AppRef,
@@ -109,9 +110,7 @@ export function SharedVarsManager({
   const [wizard, setWizard] = React.useState<{
     editing: SharedVarDTO | null;
   } | null>(null);
-  const [editing, setEditing] = React.useState<SharedVarDTO | null>(
-    () => vars.find((v) => v.id === openEditId) ?? null,
-  );
+  const edit = useDialogTarget(vars.find((v) => v.id === openEditId) ?? null);
   const [deleteId, setDeleteId] = React.useState<string | null>(null);
   const router = useRouter();
 
@@ -346,7 +345,7 @@ export function SharedVarsManager({
                                 ? t("fields.editNote")
                                 : t("sharedManager.editValue"),
                             icon: Pencil,
-                            onSelect: () => setEditing(v),
+                            onSelect: () => edit.show(v),
                           },
                           {
                             label: t("fields.changeSharing"),
@@ -366,7 +365,7 @@ export function SharedVarsManager({
                             secret={v.type === "secret"}
                             label={t("sharedManager.editValue")}
                             tooltip={t("sharedManager.editValue")}
-                            onClick={() => setEditing(v)}
+                            onClick={() => edit.show(v)}
                           />
                           <SimpleTooltip content={t("fields.changeSharing")}>
                             <Button
@@ -398,15 +397,15 @@ export function SharedVarsManager({
         )}
       </EnvBulkSelection>
 
-      {editing && (
+      {edit.target && (
         <SharedVarEditDialog
-          key={editing.id}
-          open
-          onOpenChange={(v) => !v && setEditing(null)}
-          editing={editing}
+          key={`edit:${edit.key}`}
+          open={edit.open}
+          onOpenChange={edit.onOpenChange}
+          editing={edit.target}
           onChangeSharing={() => {
-            setWizard({ editing });
-            setEditing(null);
+            setWizard({ editing: edit.target });
+            edit.onOpenChange(false);
           }}
         />
       )}

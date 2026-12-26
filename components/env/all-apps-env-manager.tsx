@@ -27,6 +27,7 @@ import {
   sharedBulkItem,
   unlinkBulkItem,
 } from "@/components/env/env-bulk-items";
+import { useDialogTarget } from "@/components/shared/use-dialog-target";
 import { EnvVarDialog } from "@/components/env/env-var-dialog";
 import { SharedVarEditDialog } from "@/components/env/shared-var-edit-dialog";
 import { EnvFilters } from "@/components/env/env-filters/env-filters-toolbar";
@@ -123,13 +124,11 @@ export function AllAppsEnvManager({
   loading?: boolean;
 }) {
   const t = useTranslations("env");
-  const [dialog, setDialog] = React.useState<{
+  const dialog = useDialogTarget<{
     appId: string;
     editing: EnvVarDTO | null;
-  } | null>(null);
-  const [sharedEditing, setSharedEditing] = React.useState<SharedVarDTO | null>(
-    null,
-  );
+  }>();
+  const sharedEdit = useDialogTarget<SharedVarDTO>();
   const [sharedScoping, setSharedScoping] = React.useState<SharedVarDTO | null>(
     null,
   );
@@ -395,15 +394,15 @@ export function AllAppsEnvManager({
                       onToggle={() => appCollapse.toggle(card.app.id)}
                       environmentName={environmentName}
                       onAdd={() =>
-                        setDialog({ appId: card.app.id, editing: null })
+                        dialog.show({ appId: card.app.id, editing: null })
                       }
                       onEdit={(row) =>
-                        setDialog({ appId: card.app.id, editing: row })
+                        dialog.show({ appId: card.app.id, editing: row })
                       }
                       onDelete={setDeleteId}
                       onEditShared={(id) => {
                         const full = sharedById.get(id);
-                        if (full) setSharedEditing(full);
+                        if (full) sharedEdit.show(full);
                       }}
                       loading={loading}
                     />
@@ -415,15 +414,15 @@ export function AllAppsEnvManager({
         })}
       </EnvBulkSelection>
 
-      {dialog && (
+      {dialog.target && (
         <EnvVarDialog
-          key={`${dialog.appId}:${dialog.editing?.id ?? "new"}`}
-          open
-          onOpenChange={(v) => !v && setDialog(null)}
-          appId={dialog.appId}
-          editing={dialog.editing}
+          key={`env:${dialog.key}`}
+          open={dialog.open}
+          onOpenChange={dialog.onOpenChange}
+          appId={dialog.target.appId}
+          editing={dialog.target.editing}
           existingKeys={(
-            groups.find((g) => g.app.id === dialog.appId)?.vars ?? []
+            groups.find((g) => g.app.id === dialog.target?.appId)?.vars ?? []
           )
             .filter((v) => v.type === "plain")
             .map((v) => v.key)}
@@ -433,15 +432,15 @@ export function AllAppsEnvManager({
           environments={environments}
         />
       )}
-      {sharedEditing && (
+      {sharedEdit.target && (
         <SharedVarEditDialog
-          key={sharedEditing.id}
-          open
-          onOpenChange={(v) => !v && setSharedEditing(null)}
-          editing={sharedEditing}
+          key={`shared:${sharedEdit.key}`}
+          open={sharedEdit.open}
+          onOpenChange={sharedEdit.onOpenChange}
+          editing={sharedEdit.target}
           onChangeSharing={() => {
-            setSharedScoping(sharedEditing);
-            setSharedEditing(null);
+            setSharedScoping(sharedEdit.target);
+            sharedEdit.onOpenChange(false);
           }}
         />
       )}

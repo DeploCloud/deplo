@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Spinner } from "@/components/ui/spinner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
@@ -279,6 +280,7 @@ function StandaloneTab({
   const [rows, setRows] = React.useState<EnvRow[]>([{ key: "", value: "" }]);
   const [clashes, setClashes] = React.useState<string[]>([]);
   const [secret, setSecret] = React.useState(false);
+  const [pending, startTransition] = React.useTransition();
   const router = useRouter();
 
   const filled = filledRows(rows);
@@ -290,6 +292,7 @@ function StandaloneTab({
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending) return;
     const found = clashingKeys(
       filled.map((r) => r.key),
       existingKeys,
@@ -299,8 +302,7 @@ function StandaloneTab({
   }
 
   function save() {
-    onDone();
-    void (async () => {
+    startTransition(async () => {
       if (filled.length === 1) {
         const res = await gqlAction<{ upsertEnv: SavedVar }>(
           `mutation($input: UpsertEnvInput!) {
@@ -316,9 +318,10 @@ function StandaloneTab({
             },
           },
         );
-        if (res.ok)
+        if (res.ok) {
+          onDone();
           savedToast(t("fields.variableAdded"), linkedOf(res.data?.upsertEnv));
-        else toast.error(res.error);
+        } else toast.error(res.error);
         router.refresh();
         return;
       }
@@ -344,6 +347,7 @@ function StandaloneTab({
         (d) => d.addEnv,
       );
       if (res.ok && res.data != null) {
+        onDone();
         const { added, skippedSecrets, autoLinked } = res.data;
         savedToast(
           skippedSecrets > 0
@@ -355,7 +359,7 @@ function StandaloneTab({
         toast.error(res.error);
       }
       router.refresh();
-    })();
+    });
   }
 
   return (
@@ -395,8 +399,9 @@ function StandaloneTab({
             </Button>
             <Button
               type="submit"
-              disabled={filled.length === 0 || invalid.length > 0}
+              disabled={pending || filled.length === 0 || invalid.length > 0}
             >
+              {pending && <Spinner className="size-4" />}
               {t("dialog.addCount", { count: filled.length })}
             </Button>
           </div>
