@@ -332,11 +332,7 @@ export async function stopRows(
       if (r.kind === "app") await freeAfterStop(r.id);
       // Docker leaves a stopped database off, and Start renders it again.
       if (r.kind === "database" && ran && t)
-        await stopWaiting(
-          "database",
-          r.id,
-          eq(ipAssignments.serverId, t.home),
-        );
+        await stopWaiting("database", r.id, eq(ipAssignments.serverId, t.home));
     });
   }
   return { failed };
