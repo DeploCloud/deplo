@@ -50,6 +50,7 @@ import {
 } from "@/components/settings/instance-owner-card";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
+import { leavePage } from "@/components/apps/unsaved-changes-guard";
 import { PanelAccessCard, PanelAccessSkeleton } from "./panel-access-card";
 import { SettingCard } from "./setting-item";
 import {
@@ -138,7 +139,12 @@ export function DeploSettingsPanel({
   }
 
   return (
-    <Tabs value={active} onValueChange={selectTab} className="space-y-3">
+    // The tab left behind unmounts, and its unsaved changes with it.
+    <Tabs
+      value={active}
+      onValueChange={(tab) => leavePage(() => selectTab(tab))}
+      className="space-y-3"
+    >
       <TabBar branding={branding != null} extensions={extensions} />
 
       <TabsContent
