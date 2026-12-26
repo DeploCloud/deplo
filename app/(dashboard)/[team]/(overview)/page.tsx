@@ -366,9 +366,9 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
           <AppSearch
             initialQuery={query}
             initialView={view}
-            initialFolder={openFolder?.id ?? ""}
-            initialProject={openProject?.id ?? ""}
-            initialEnv={openProject && selectedEnv ? selectedEnv.id : ""}
+            initialFolder={flat ? folderId : openFolder?.id}
+            initialProject={flat ? projectId : openProject?.id}
+            initialEnv={flat ? envId : openProject ? selectedEnv?.id : ""}
             initialNeeds={needsSecurity ? "security" : ""}
             environmentSwitcher={
               openProject && selectedEnv ? (

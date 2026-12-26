@@ -6,6 +6,7 @@ import { useRouter } from "@/lib/nav";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ViewToggle, type ListView } from "@/components/shared/view-toggle";
+import { overviewSearchHref } from "@/lib/overview-links";
 import { useOverviewView } from "./overview-view";
 
 export type AppView = ListView;
@@ -41,19 +42,15 @@ export function AppSearch({
   const { view, setView } = useOverviewView(initialView);
 
   const buildHref = React.useCallback(
-    (nextQ: string, nextView: AppView) => {
-      const params = new URLSearchParams();
-      if (nextQ.trim()) params.set("q", nextQ.trim());
-      else if (initialFolder) params.set("folder", initialFolder);
-      else if (initialProject) {
-        params.set("project", initialProject);
-        if (initialEnv) params.set("env", initialEnv);
-      }
-      if (initialNeeds) params.set("needs", initialNeeds);
-      if (nextView === "list") params.set("view", "list");
-      const qs = params.toString();
-      return qs ? `/?${qs}` : "/";
-    },
+    (query: string, view: AppView) =>
+      overviewSearchHref(
+        {
+          folderId: initialFolder,
+          projectId: initialProject,
+          environmentId: initialEnv,
+        },
+        { query, needs: initialNeeds, view },
+      ),
     [initialFolder, initialProject, initialEnv, initialNeeds],
   );
 

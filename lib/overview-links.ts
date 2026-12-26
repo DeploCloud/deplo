@@ -56,6 +56,19 @@ function placementParams(
   return params;
 }
 
+/** The place rides along with a search, so clearing it goes back there. */
+export function overviewSearchHref(
+  place: OverviewPlacement,
+  filter: { query: string; needs?: string; view: "grid" | "list" },
+): string {
+  const params = placementParams(place);
+  if (filter.query.trim()) params.set("q", filter.query.trim());
+  if (filter.needs) params.set("needs", filter.needs);
+  if (filter.view === "list") params.set("view", "list");
+  const qs = params.toString();
+  return qs ? `/?${qs}` : "/";
+}
+
 export function newAppHref(
   p?: OverviewPlacement | null,
   opts?: {
