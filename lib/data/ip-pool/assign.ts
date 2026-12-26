@@ -812,8 +812,6 @@ async function portsStillOn(
         id: appsTable.id,
         name: appsTable.name,
         slug: appsTable.slug,
-        on: appsTable.serverId,
-        from: appsTable.migrateFromServerId,
       })
       .from(appsTable)
       .where(inArray(appsTable.id, of("app"))),
@@ -861,12 +859,7 @@ async function portsStillOn(
       names.push(d.name);
   for (const app of apps) {
     if (removals.some((r) => r.id === app.id)) continue;
-    if (
-      app.on === serverId ||
-      app.from === serverId ||
-      !(await removeLeftStack(serverId, app))
-    )
-      names.push(app.name);
+    if (!(await removeLeftStack(serverId, app))) names.push(app.name);
   }
   return [...new Set(names)];
 }
@@ -876,14 +869,28 @@ async function removeLeftStack(
   serverId: string,
   app: { id: string; slug: string },
 ): Promise<boolean> {
-  try {
-    await destroyStackOn(serverId, app.slug, false);
-  } catch (e) {
-    console.warn(`[deplo] ${app.slug} is still on ${serverId}:`, e);
-    return false;
-  }
-  await stopWaiting("app", app.id, eq(ipAssignments.serverId, serverId));
-  return true;
+  const key = `app-lifecycle:${app.id}`;
+  // A deploy, a move or a restore has it: the next try finds out where it ended up.
+  if (hasPendingLock(key)) return false;
+  return withKeyedLock(key, async () => {
+    const [now] = await getDb()
+      .select({
+        on: appsTable.serverId,
+        from: appsTable.migrateFromServerId,
+      })
+      .from(appsTable)
+      .where(eq(appsTable.id, app.id));
+    // Read again under the lock: one that came back meanwhile lives there.
+    if (!now || now.on === serverId || now.from === serverId) return false;
+    try {
+      await destroyStackOn(serverId, app.slug, false);
+    } catch (e) {
+      console.warn(`[deplo] ${app.slug} is still on ${serverId}:`, e);
+      return false;
+    }
+    await stopWaiting("app", app.id, eq(ipAssignments.serverId, serverId));
+    return true;
+  });
 }
 
 // Published ports move to the new address at the next deploy, as any other change that needs one.

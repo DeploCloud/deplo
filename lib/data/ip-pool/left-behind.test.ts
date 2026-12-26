@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { pendingTeardowns } from "../../db/schema/control-plane/deployments";
 import { users } from "../../db/schema/control-plane/identity";
@@ -18,6 +19,7 @@ import { createDatabase } from "../databases/provision";
 import { rerouteDatabase } from "../databases/stack";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { purgeTeam } from "../team-delete";
+import { holdKeyedLock } from "../keyed-mutex";
 import { drainTeardowns, enqueueTeardowns } from "../teardown-queue";
 import {
   asOwner,
@@ -30,6 +32,7 @@ import {
   giveToB,
   GONE,
   LEFT,
+  mark,
   markOf,
   onlyWeb,
   release,
@@ -226,3 +229,34 @@ for (const half of ["left behind by", "in the middle of"])
     assert.equal(await purgeTeam(TEAM_A), true);
     assert.deepEqual((await queuedOn()).sort(), [SERVER_1, SERVER_2]);
   });
+
+test("an App back on the server while another's old stack goes keeps its stack", async () => {
+  await seedServer(db, SERVER_2, { provisioned: true });
+  const gone = await give(GONE);
+  await release(gone);
+  await db.update(appsTable).set({ serverId: SERVER_2 });
+  await mark(gone, { apps: ["prj_stack", "prj_web"], databases: [] });
+  const removed: string[] = [];
+  during.destroy = async (slug, removeVolumes) => {
+    assert.equal(removeVolumes, false, "its volumes stay");
+    removed.push(slug);
+    await db.update(appsTable).set({ serverId: SERVER_1 });
+  };
+  await assert.rejects(giveToB(), blockedBy(/^prj_(web|stack)$/));
+  assert.equal(removed.length, 1);
+});
+
+test("an App something is changing keeps its old stack until that ends", async () => {
+  await seedServer(db, SERVER_2, { provisioned: true });
+  const gone = await give(GONE);
+  await release(gone);
+  await setWeb({ serverId: SERVER_2 });
+  await mark(gone, onlyWeb);
+  const done = await holdKeyedLock("app-lifecycle:prj_web");
+  await assert.rejects(giveToB(), blockedBy(/^prj_web$/));
+  assert.ok(!calls.includes("destroy web"));
+  done();
+  await new Promise((r) => setTimeout(r, 5));
+  await giveToB();
+  assert.ok(calls.includes("destroy web"));
+});

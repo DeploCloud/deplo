@@ -91,6 +91,7 @@ export let deploys: DeployRequest[] = [];
 export const during: {
   reroute?: (slug: string) => Promise<void>;
   unbind?: () => Promise<void>;
+  destroy?: (slug: string, removeVolumes: boolean) => Promise<void>;
 } = {};
 export let calls: string[] = [];
 
@@ -136,8 +137,9 @@ export function releaseFixture(): void {
           },
           listInstances: async (_id: string, slug: string) =>
             survives.has(slug) ? [{ name: `deplo-${slug}` }] : [],
-          destroyStack: async (slug: string) => {
+          destroyStack: async (slug: string, removeVolumes: boolean) => {
             calls.push(`destroy ${slug}`);
+            await during.destroy?.(slug, removeVolumes);
             if (survives.has(slug)) return { ok: false, error: "disk busy" };
             neverDeployed.add(slug);
             delete deployed[slug];
@@ -213,6 +215,7 @@ export function releaseFixture(): void {
     deploys = [];
     delete during.reroute;
     delete during.unbind;
+    delete during.destroy;
     calls = [];
     __resetCooldowns();
     await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
