@@ -7,6 +7,7 @@ import { costLimitPlugin } from "@escape.tech/graphql-armor-cost-limit";
 import { schema } from "./schema";
 import { buildContext, type GraphQLContext } from "./context";
 import { maskError } from "./mask-error";
+import { whileTokenLives } from "./token-streams";
 import { getOperationAST } from "graphql";
 import { runWithIdentity } from "@/lib/auth/request-context";
 import { withoutRequestCache } from "@/lib/request-cache";
@@ -23,13 +24,12 @@ const identityPlugin: Plugin<GraphQLContext> = {
   onSubscribe({ args, setSubscribeFn, subscribeFn }) {
     const identity = (args.contextValue as GraphQLContext).identity;
     if (!identity) return;
+    const wrap = <R>(fn: () => R) => runWithIdentity(identity, fn);
     setSubscribeFn(async (subArgs) => {
-      const result = await runWithIdentity(identity, () =>
-        subscribeFn(subArgs),
-      );
-      return isAsyncIterable(result)
-        ? perTick(result, (fn) => runWithIdentity(identity, fn))
-        : result;
+      const result = await wrap(() => subscribeFn(subArgs));
+      if (!isAsyncIterable(result)) return result;
+      const live = await wrap(() => whileTokenLives(identity.userId!, result));
+      return perTick(live, wrap);
     });
   },
 };

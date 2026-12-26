@@ -56,7 +56,7 @@ export function makeRoom<S extends Held>(
 }
 
 // Re-checks every session's access every RECHECK_MS and hands the ones that lost it to `lost`.
-export function accessSweep<S extends Held>(
+export function accessSweep<S extends Pick<Held, "id" | "authorize">>(
   sessions: Map<string, S>,
   lost: (s: S) => void,
 ): () => Promise<void> {
