@@ -48,7 +48,7 @@ after(() => {
 function drawn(): ReactElement<Record<string, unknown>>[] {
   let tree: ReactNode;
   function Probe() {
-    tree = ExtensionsTab({ maxBytes: 1 });
+    tree = ExtensionsTab({ maxBytes: 1_000 });
     return null;
   }
   const router = { refresh: () => refreshes++ } as unknown as AppRouterInstance;
@@ -99,4 +99,33 @@ test("a refused install leaves the menu alone", async () => {
   refuse = true;
   assert.equal((await handler<Act>("onInstall")(staged, [])).ok, false);
   assert.equal(refreshes, 0);
+});
+
+test("a file dropped on an open dialog does not take its package's place", () => {
+  let uploads = 0;
+  class FakeXhr {
+    upload = {};
+    open() {}
+    send() {
+      uploads++;
+    }
+  }
+  const had = globalThis.XMLHttpRequest;
+  globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
+  // A dialog is a portal: what happens in it reaches the page's handlers, from outside its element.
+  const drop = (inside: boolean) =>
+    handler<(e: unknown) => void>("onDrop")({
+      preventDefault() {},
+      currentTarget: { contains: () => inside },
+      target: {},
+      dataTransfer: { types: ["Files"], files: [new File(["x"], "a.depx")] },
+    });
+  try {
+    drop(true);
+    assert.equal(uploads, 1);
+    drop(false);
+    assert.equal(uploads, 1);
+  } finally {
+    globalThis.XMLHttpRequest = had;
+  }
 });

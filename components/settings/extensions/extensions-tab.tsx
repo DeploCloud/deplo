@@ -132,13 +132,16 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
   // Only a dragged file lights the page up, never dragged text.
   const carriesFiles = (e: React.DragEvent) =>
     e.dataTransfer.types.includes("Files");
+  // An open dialog is a portal: its events come here too, and a drop there would swap the package it asks about.
+  const onPage = (e: React.DragEvent) =>
+    e.currentTarget.contains(e.target as Node);
 
   return (
     <div
       onDragOver={(e) => {
         if (!carriesFiles(e)) return;
         e.preventDefault();
-        setDragging(true);
+        setDragging(onPage(e));
       }}
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null))
@@ -148,6 +151,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
         if (!carriesFiles(e)) return;
         e.preventDefault();
         setDragging(false);
+        if (!onPage(e)) return;
         const file = e.dataTransfer.files[0];
         if (file) send(file);
       }}
