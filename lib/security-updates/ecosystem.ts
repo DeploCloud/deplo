@@ -41,6 +41,15 @@ const KERNEL_SOURCES = new Set([
 ]);
 
 export function parsePurl(purl: string): Purl | null {
+  try {
+    return readPurl(purl);
+  } catch (e) {
+    if (e instanceof URIError) return null;
+    throw e;
+  }
+}
+
+function readPurl(purl: string): Purl | null {
   if (!purl.startsWith("pkg:")) return null;
   let rest = purl.slice(4).split("#")[0];
   const qualifiers: Record<string, string> = {};
