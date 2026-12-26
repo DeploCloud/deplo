@@ -1,11 +1,14 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { setTimeout } from "node:timers/promises";
 import { gzipSync } from "node:zlib";
 import type { PGlite } from "@electric-sql/pglite";
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { runWithIdentity } from "../../auth/request-context";
+import { databases } from "../../db/schema/control-plane/databases";
+import { environments } from "../../db/schema/control-plane/projects";
 import { pendingTeardowns } from "../../db/schema/control-plane/deployments";
 import {
   deploMovePauses,
@@ -15,9 +18,11 @@ import { applyTeamSuspension } from "../team-lifecycle/suspension";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
+import { seedProject } from "../tokens/tokens-test-helpers";
 import { seedServer, SERVER_1 } from "../app-graph-test-helpers";
 import { seedDatabase } from "../backup-test-helpers";
 import { dbVolumeHostName } from "./stack";
+import { moveDatabaseToEnvironment } from "./environment-move";
 import { relocateDatabaseOffServer, updateDatabase } from "./server-move";
 
 let db: TestDb;
@@ -60,9 +65,13 @@ function fakeAgent(id: string): AgentConnection {
           return { ok: true, error: "" };
         };
       if (m === "destroyStack")
-        return async () => ({ ok: !isOld, error: "disk busy" });
+        return async () => {
+          log.push(`destroyed ${id}`);
+          return { ok: !isOld, error: "disk busy" };
+        };
       if (m === "reroute")
         return async () => {
+          log.push(`rerouted ${id}`);
           await midMove?.();
           return { ok: true, error: "" };
         };
@@ -86,7 +95,7 @@ after(async () => {
 
 beforeEach(async () => {
   await pg.exec(
-    `truncate table databases, suspension_running, activities, pending_teardowns, servers, users, teams restart identity cascade;`,
+    `truncate table databases, projects, suspension_running, activities, pending_teardowns, servers, users, teams restart identity cascade;`,
   );
   await seedIdentity(db, {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
@@ -212,6 +221,38 @@ test("a move or an edit asked while the database moves leaves the moved copy alo
     await pg.query(`select server_id from databases where id = 'db_main'`)
   ).rows as { server_id: string }[];
   assert.equal(row!.server_id, SERVER_2);
+});
+
+// Applied at once, it used to start the old copy while its files were being read.
+test("a change of environment waits for the move", async () => {
+  await seedProject(db, "prc_1", TEAM_A, "Shop");
+  await db.insert(environments).values({
+    id: "environ_1",
+    projectId: "prc_1",
+    name: "production",
+    slug: "production",
+    kind: "production",
+    position: 0,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+  let toEnvironment: Promise<void> | undefined;
+  midCopy = async () => {
+    toEnvironment = runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      moveDatabaseToEnvironment("db_main", "environ_1"),
+    );
+    await Promise.race([toEnvironment, setTimeout(100)]);
+  };
+  await move();
+  await toEnvironment;
+  const [row] = await db.select().from(databases);
+  assert.equal(row!.serverId, SERVER_2);
+  assert.equal(row!.environmentId, "environ_1");
+  assert.deepEqual(
+    log.filter((l) => l.startsWith("rerouted")),
+    [`rerouted ${SERVER_2}`, `rerouted ${SERVER_2}`],
+    log.join(),
+  );
 });
 
 test("a database lent to a copy of this Deplo is not started by an edit", async () => {
