@@ -487,7 +487,9 @@ export async function createApp(input: CreateAppInput): Promise<AppSummary> {
   };
 
   const now = nowIso();
-  const appEnvVars: EnvVar[] = (input.env ?? [])
+  // A name given twice keeps its last value, as a pasted .env does.
+  const givenEnv = new Map((input.env ?? []).map((e) => [e.key.trim(), e]));
+  const appEnvVars: EnvVar[] = [...givenEnv.values()]
     .filter((e) => e.key.trim())
     .map((e) => {
       const key = e.key.trim();

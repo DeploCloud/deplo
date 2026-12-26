@@ -23,6 +23,7 @@ import { seedServer, TRUNCATE_PROJECT_GRAPH } from "./app-graph-test-helpers";
 import { seedDatabase } from "./backup-test-helpers";
 import { seedGithubApp, seedGithubInstallation } from "./infra-test-helpers";
 import { createApp } from "./apps/create";
+import { listEnv } from "./env";
 import { saveSharedVar } from "./shared-vars/authoring";
 import { loadAppGraph } from "./app-graph-load";
 
@@ -575,4 +576,21 @@ test("a database image gets no address, a web image does", async () => {
       .where(eq(domainsTable.appId, id));
   assert.equal((await rowsFor(cache.id)).length, 0);
   assert.equal((await rowsFor(site.id)).length, 1);
+});
+
+test("a variable given twice keeps its last value", async () => {
+  const app = await asUser1(() =>
+    newApp({
+      env: [
+        { key: "MODE", value: "first" },
+        { key: "PORT", value: "80" },
+        { key: "MODE ", value: "last" },
+      ],
+    }),
+  );
+  const rows = await asUser1(() => listEnv(app.id));
+  assert.deepEqual(rows.map((r) => [r.key, r.value]).sort(), [
+    ["MODE", "last"],
+    ["PORT", "80"],
+  ]);
 });
