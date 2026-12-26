@@ -20,6 +20,7 @@ import {
   extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
+import { nowIso } from "../ids";
 
 // extension-decisions.md §4e: 5 failures in 10 minutes, then waits of 1 m, 5 m, 30 m, 2 h and 6 h.
 export const FAILURES_TO_PAUSE = 5;
@@ -111,11 +112,11 @@ export async function recordFailure(
   return paused.length > 0 ? until : null;
 }
 
-/** A run that worked closes the breaker for good. */
+/** A run that worked closes the breaker for good: the failures that opened it no longer count. */
 export async function recordSuccess(installationId: string): Promise<void> {
   await getDb()
     .update(extensionInstallations)
-    .set({ pausedUntil: null, pauses: 0 })
+    .set({ pausedUntil: null, pauses: 0, resumedAt: nowIso() })
     .where(
       and(
         eq(extensionInstallations.id, installationId),

@@ -246,6 +246,14 @@ test("a success after a pause closes the breaker for good", async () => {
     .where(eq(extensionInstallations.id, probe));
   assert.equal((await fn("counter")).ok, true);
   assert.equal((await installation()).pauses, 0);
+  // The five that paused it are paid for: one more is not a sixth.
+  const again = quiet();
+  try {
+    await fn("boom");
+  } finally {
+    again();
+  }
+  assert.equal(isPaused(await installation()), false);
 });
 
 test("a cron schedule fires once a minute across panels, through the lease", async () => {
