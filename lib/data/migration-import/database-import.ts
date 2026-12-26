@@ -5,11 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import {
-  migrationRunDbHosts as dbHostsTable,
-  migrationRunTargets as targetsTable,
-} from "../../db/schema/control-plane/migration";
-import { nowIso } from "../../ids";
+import { migrationRunDbHosts as dbHostsTable } from "../../db/schema/control-plane/migration";
 import { requireActiveTeamId } from "../../membership";
 import { sourceClient } from "../../migration/source";
 import type { SourceCredential } from "../../migration/source";
@@ -20,6 +16,10 @@ import { mapDatabase } from "../../migration/map/databases";
 import { setDatabaseMounts } from "../databases/mounts";
 import { createDatabase } from "../databases/provision";
 import { generateAvailableDbPort } from "../databases/server-ports";
+import {
+  forgetSourceStopped,
+  recordSourceStopped,
+} from "../migration-data/source-cutover";
 import { importCrons } from "./cron-import";
 import type { Report } from "./run-report";
 import type { SourceService } from "./source-tree";
@@ -187,24 +187,17 @@ export async function importDatabaseService(
     }
   }
 
+  let stoppedThere = false;
   if (
     !created &&
     publishPort != null &&
     opts.sourceIsTargetHost &&
     !opts.liveCopy
   ) {
+    stoppedThere = true;
     try {
+      if (report.id) await recordSourceStopped(report.id, svc.id, svc.kind);
       await sourceClient(c).stopService(svc.kind, svc.id);
-      if (report.id)
-        await getDb()
-          .update(targetsTable)
-          .set({ stoppedKind: svc.kind, stoppedAt: nowIso() })
-          .where(
-            and(
-              eq(targetsTable.runId, report.id),
-              eq(targetsTable.serviceId, svc.id),
-            ),
-          );
       created = await attempt({ ...withPassword, ...withPort });
     } catch {}
   }
@@ -225,13 +218,21 @@ export async function importDatabaseService(
     }
   }
   if (!created) {
+    let message = firstError || "Could not create the database.";
+    if (stoppedThere)
+      try {
+        await sourceClient(c).startService(svc.kind, svc.id);
+        if (report.id) await forgetSourceStopped(report.id, svc.id);
+      } catch {
+        message += ` ${name} is still stopped on {panel}: start it there.`;
+      }
     await report.add({
       sourceKind: svc.kind,
       sourceId: svc.id,
       sourceName: name,
       outcome: "failed",
       targetKind: "database",
-      message: firstError || "Could not create the database.",
+      message,
     });
     return;
   }

@@ -10,7 +10,10 @@ import { publishMigrationChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
 import { identityForTokenId } from "../tokens/authenticate";
 import { abortRunCopy } from "../migration-data/move";
-import { markRunTargetsUncopied } from "../migration-data/recopy";
+import {
+  markRunTargetsUncopied,
+  servicesCopiedInRun,
+} from "../migration-data/recopy";
 import { undoMigration } from "../migration-import/revert";
 import { cancelQueuedRuns } from "../migration-import/run-queries";
 import {
@@ -36,7 +39,7 @@ import {
   owner,
   panelNameFor,
 } from "./runner-state";
-import { stopWanted, stopped } from "./stop";
+import { putSourcesBack, stopWanted, stopped } from "./stop";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { UserError } from "../../i18n/user-error";
 import { errorMessage } from "../../utils";
@@ -239,14 +242,16 @@ async function failRun(row: RunRow, why: string): Promise<void> {
         return false;
       },
     );
+    const copied = await servicesCopiedInRun(row.id);
+    const back = await sourcesBackAsActor(row, (id) => copied.has(id));
     await appendRunItem(row.id, panelNameFor(row), {
       path: "Migration",
       sourceKind: "run",
       sourceName: "Migration",
       outcome: "manual",
       message: held
-        ? `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. The lines above name every service whose data did not come across; each one refuses to deploy until you bring its data over yourself or choose "Deploy anyway" on its page.`
-        : `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. Deplo could not hold back the services whose data did not come across, so they can deploy on empty storage: bring their data over before anyone deploys them.`,
+        ? `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. The lines above name every service whose data did not come across; each one refuses to deploy until you bring its data over yourself or choose "Deploy anyway" on its page.${back}`
+        : `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. Deplo could not hold back the services whose data did not come across, so they can deploy on empty storage: bring their data over before anyone deploys them.${back}`,
     });
     return;
   }
@@ -268,6 +273,26 @@ async function failRun(row: RunRow, why: string): Promise<void> {
       });
     else console.error("[migration] undo after failure", row.id, "failed:", e);
   }
+  const back = await sourcesBackAsActor(row);
+  if (back)
+    await appendRunItem(row.id, panelNameFor(row), {
+      path: "Migration",
+      sourceKind: "run",
+      sourceName: "Migration",
+      outcome: "manual",
+      message: back.trim(),
+    });
+}
+
+async function sourcesBackAsActor(
+  row: RunRow,
+  keep?: (serviceId: string) => boolean,
+): Promise<string> {
+  // The key is the panel's own, so a token revoked here does not leave the old side down.
+  const back = await asActor(row, () => putSourcesBack(row, keep)).catch(() =>
+    putSourcesBack(row, keep),
+  );
+  return back && ` ${back}`;
 }
 
 async function advance(row: RunRow): Promise<void> {

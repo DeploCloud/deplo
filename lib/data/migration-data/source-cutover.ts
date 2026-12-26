@@ -151,9 +151,11 @@ async function assertPanelServesData(
     });
 }
 
+// `keep`: a service whose data did come across stays stopped there.
 export async function restartSourcesStoppedByRun(
   runId: string,
   c: SourceCredential,
+  keep: (serviceId: string) => boolean = () => false,
 ): Promise<{ restarted: number; left: string[] }> {
   const stopped = await getDb()
     .select({
@@ -168,6 +170,7 @@ export async function restartSourcesStoppedByRun(
   let restarted = 0;
   const left: string[] = [];
   for (const t of stopped) {
+    if (keep(t.serviceId)) continue;
     try {
       await sourceClient(c).startService(t.kind ?? "application", t.serviceId);
       await forgetSourceStopped(runId, t.serviceId);

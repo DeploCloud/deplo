@@ -17,6 +17,7 @@ import {
 
 import { requireAppCapability } from "../node-access";
 import { appendRunItem } from "../migration-import/run-report";
+import { runTargets } from "./landed-targets";
 import { userError } from "../../i18n/user-error";
 
 export interface RecopySource {
@@ -120,4 +121,19 @@ export async function markRunTargetsUncopied(
     marked++;
   }
   return marked;
+}
+
+// The source ids whose workload here has all of its data: nothing says otherwise on it.
+export async function servicesCopiedInRun(runId: string): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const [sourceId, t] of await runTargets(runId)) {
+    const table = t.targetKind === "app" ? appsTable : databasesTable;
+    const [cur] = await getDb()
+      .select({ err: table.dataCopyError })
+      .from(table)
+      .where(eq(table.id, t.targetId))
+      .limit(1);
+    if (cur && !cur.err) out.add(sourceId);
+  }
+  return out;
 }

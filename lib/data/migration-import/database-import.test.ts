@@ -8,6 +8,7 @@ import { decryptSecret } from "../../crypto";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { envVars as envVarsTable } from "../../db/schema/control-plane/env-vars";
 import { users as usersTable } from "../../db/schema/control-plane/identity";
+import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { ALL_CAPABILITIES } from "../../types/identity";
 import { getMigrationRun } from "./run-queries";
 import { writeTeamCeiling } from "../team-lifecycle/ceiling";
@@ -276,4 +277,25 @@ test("an imported database lands in the Environment its apps did", async () => {
   );
   assert.ok(app?.environmentId);
   assert.equal(row?.environmentId, app!.environmentId);
+});
+
+test("a source stopped for its port starts again when the database cannot be made", async () => {
+  await db
+    .update(serversTable)
+    .set({ ip: "dokploy.acme.test", host: "dokploy.acme.test" })
+    .where(eq(serversTable.id, SERVER_1));
+  await provisionServer1(db, [5432]);
+  await grantExposePorts(db);
+  source.fixtures["postgres.start"] = { ok: true };
+  await db.execute(
+    "alter table databases add constraint test_no_databases check (false) not valid",
+  );
+  try {
+    const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+    await importProject(runId, "dok-prj-blink");
+  } finally {
+    await db.execute("alter table databases drop constraint test_no_databases");
+  }
+  assert.ok(source.calls.includes("postgres.stop"));
+  assert.ok(source.calls.includes("postgres.start"), source.calls.join(" "));
 });
