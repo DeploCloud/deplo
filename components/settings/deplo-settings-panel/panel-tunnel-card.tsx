@@ -52,6 +52,7 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
   const router = useRouter();
   const [tunnel, setTunnel] = React.useState<PanelTunnel | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [failed, setFailed] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
   const [pending, setPending] = React.useState<Pending | null>(null);
@@ -67,6 +68,7 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
       );
       setLoading(false);
       if (res.ok) setTunnel(res.data?.panelTunnel ?? null);
+      else setFailed(res.error);
     })();
   }, []);
 
@@ -121,6 +123,7 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
       docs="panel.tunnel"
       badge={
         !loading &&
+        !(on && !tunnel) &&
         (!on ? (
           <Badge variant="muted">{tc("off")}</Badge>
         ) : connected ? (
@@ -130,7 +133,12 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
         ))
       }
       description={
-        <TunnelStatus tunnel={tunnel} loading={loading} hostname={hostname} />
+        <TunnelStatus
+          tunnel={tunnel}
+          loading={loading}
+          hostname={hostname}
+          failed={failed}
+        />
       }
       control={
         <Switch
@@ -224,10 +232,12 @@ function TunnelStatus({
   tunnel,
   loading,
   hostname,
+  failed,
 }: {
   tunnel: PanelTunnel | null;
   loading: boolean;
   hostname: string | null;
+  failed: string | null;
 }) {
   const t = useTranslations("platform.tunnel");
   if (loading) return " ";
