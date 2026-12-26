@@ -19,6 +19,8 @@ export interface MobileDetail {
   name: string;
   parent: { href: string; label: string };
   nav?: AppNavState;
+  // What a database's sections are filtered by; an App carries its own in `nav`.
+  capabilities?: string[];
 }
 
 export function DetailFrame({
@@ -79,9 +81,7 @@ export function DetailFrame({
       >
         <div className={cn(!atRoot && "max-md:hidden")}>{header}</div>
         {children}
-        {atRoot && (
-          <MobileSections root={mobile.root} nav={mobile.nav} busy={busy} />
-        )}
+        {atRoot && <MobileSections mobile={mobile} busy={busy} />}
       </div>
     </div>
   );
@@ -110,16 +110,18 @@ function MobileBack({
 }
 
 function MobileSections({
-  root,
-  nav,
+  mobile: { root, nav, capabilities = [] },
   busy,
 }: {
-  root: string;
-  nav?: AppNavState;
+  mobile: MobileDetail;
   busy: boolean;
 }) {
   // Still loading, nothing names the member's Capabilities yet: draw the full menu.
-  const { sections } = useNavSections(busy ? ALL_CAPABILITIES : [], false, nav);
+  const { sections } = useNavSections(
+    busy ? ALL_CAPABILITIES : capabilities,
+    false,
+    nav,
+  );
   const items = sections
     .filter((s) => !s.backLink)
     .flatMap((s) => s.items)

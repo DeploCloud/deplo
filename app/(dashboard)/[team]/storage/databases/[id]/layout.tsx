@@ -9,7 +9,7 @@ import {
   type LiveDatabase,
 } from "@/components/storage/database-live-status";
 import { DatabaseRuntimeShare } from "@/components/storage/use-database-runtime";
-import { hasCapability } from "@/lib/membership";
+import { hasCapability, reachableCapabilities } from "@/lib/membership";
 import { DbNavSync } from "@/components/storage/db-nav-store";
 import { DetailFrame } from "@/components/layout/detail-frame";
 import { DatabaseHeader } from "@/components/storage/database-header";
@@ -41,10 +41,11 @@ export default async function DatabaseLayout(
   props: LayoutProps<"/[team]/storage/databases/[id]">,
 ) {
   const { id } = await props.params;
-  const [db, canConfigure, canDelete] = await Promise.all([
+  const [db, canConfigure, canDelete, capabilities] = await Promise.all([
     getDatabase(id),
     hasCapability("configure_databases"),
     hasCapability("delete_databases"),
+    reachableCapabilities(),
   ]);
   if (!db) notFound();
   const logo = logoSrc("database", db.id, db.logo);
@@ -72,6 +73,7 @@ export default async function DatabaseLayout(
             root: `/storage/databases/${db.id}`,
             name: db.name,
             parent: { href: "/storage", label: tn("storage") },
+            capabilities,
           }}
           header={
             <DatabaseHeader
