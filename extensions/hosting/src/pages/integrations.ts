@@ -300,13 +300,19 @@ export async function render(ctx: Ctx) {
         turnOn(i),
         await requests(i),
       );
+    let works = check(i);
     show(
       title,
       back(),
       head,
       connect(i, got.value.panelUrl, fresh),
-      check(i),
-      edit(i, fresh),
+      works,
+      edit(i, fresh, (saved) => {
+        // The test is only there with an address, and what it said was of the one before.
+        const now = check(saved);
+        works.replaceWith(now);
+        works = now;
+      }),
       await requests(i),
       h(
         "div",
@@ -513,7 +519,11 @@ export async function render(ctx: Ctx) {
     );
   }
 
-  function edit(i: IntegrationView, fresh: Fresh) {
+  function edit(
+    i: IntegrationView,
+    fresh: Fresh,
+    after: (saved: IntegrationView) => unknown,
+  ) {
     const form = fields(i);
     const said = h("span", { role: "status", className: "muted" });
     const save = button(
@@ -526,6 +536,7 @@ export async function render(ctx: Ctx) {
         if (saved.type !== i.type) return void (await detail(i.id, fresh));
         const title = root.querySelector("h2");
         if (title) title.textContent = saved.name;
+        after(saved);
         said.textContent = t("ui.common.saved");
       },
       "primary",
