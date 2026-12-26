@@ -39,3 +39,14 @@ test("what stops a service asks first, in red, and names the order", async (t) =
     await page.press("Cancel");
   }
 });
+
+test("linking with no email says what the field wants", async (t) => {
+  const host = hosting();
+  await seed(host, { customers: [{}] });
+  const page = await openPage(t, host, "customers", {
+    query: { customer: "cus_1" },
+  });
+  await page.set("email", "");
+  await page.press("Link");
+  assert.equal(page.wrong("email"), "Enter an email, like name@example.com.");
+});
