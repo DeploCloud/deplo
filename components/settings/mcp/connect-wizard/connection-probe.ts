@@ -9,7 +9,7 @@ export const POLL_LIMIT = 150;
 export async function probe(
   kind: AgentDef["kind"],
   tokenId: string | null,
-  baseline: number,
+  known: string[],
   signal?: AbortSignal,
 ): Promise<boolean> {
   if (kind === "token") {
@@ -26,15 +26,24 @@ export async function probe(
     );
     return res.ok && res.data === true;
   }
-  const res = await gqlAction<{ mcpAgentCount: number }, number>(
+  // By id, not by count: approving a client again replaces its connection.
+  type Token = { id: string; mcp: boolean; expired: boolean };
+  const res = await gqlAction<{ apiTokens: Token[] }, Token[]>(
     /* GraphQL */ `
-      query McpAgentCount {
-        mcpAgentCount
+      query McpConnections {
+        apiTokens {
+          id
+          mcp
+          expired
+        }
       }
     `,
     {},
-    (d) => d.mcpAgentCount,
+    (d) => d.apiTokens,
     { signal },
   );
-  return res.ok && typeof res.data === "number" && res.data > baseline;
+  return (
+    res.ok &&
+    !!res.data?.some((t) => t.mcp && !t.expired && !known.includes(t.id))
+  );
 }

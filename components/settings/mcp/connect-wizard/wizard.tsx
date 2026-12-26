@@ -36,7 +36,7 @@ export function ConnectWizard({
   teamName,
   publicUrl,
   tree,
-  connectionCount,
+  connectedIds,
 }: {
   mcpEnabled: boolean;
   canConnect: boolean;
@@ -44,7 +44,7 @@ export function ConnectWizard({
   teamName: string;
   publicUrl: string;
   tree: ScopeTreeTeam[];
-  connectionCount: number;
+  connectedIds: string[];
 }) {
   const router = useRouter();
   const host = publicUrl.replace(/\/+$/, "") || "https://your-deplo-host";
@@ -62,7 +62,7 @@ export function ConnectWizard({
       url={url}
       https={https}
       tree={tree}
-      connectionCount={connectionCount}
+      connectedIds={connectedIds}
       onRestart={() => {
         setSearchParam("step", null);
         setSearchParam("agent", null);
@@ -82,7 +82,7 @@ function WizardRun({
   url,
   https,
   tree,
-  connectionCount,
+  connectedIds,
   onRestart,
   onRefresh,
 }: {
@@ -93,7 +93,7 @@ function WizardRun({
   url: string;
   https: boolean;
   tree: ScopeTreeTeam[];
-  connectionCount: number;
+  connectedIds: string[];
   onRestart: () => void;
   onRefresh: () => void;
 }) {
@@ -138,7 +138,7 @@ function WizardRun({
   const [connected, setConnected] = React.useState(false);
   const [attempt, setAttempt] = React.useState(0);
   const [round, setRound] = React.useState(0);
-  const [baseline] = React.useState(connectionCount);
+  const [known] = React.useState(connectedIds);
 
   const agent = agentId ? AGENTS.find((a) => a.id === agentId)! : null;
   const web = agent?.kind === "web";
@@ -147,7 +147,7 @@ function WizardRun({
   usePoll(
     async (signal) => {
       if (!agent) return false;
-      const hit = await probe(agent.kind, tokenId, baseline, signal);
+      const hit = await probe(agent.kind, tokenId, known, signal);
       if (signal.aborted) return;
       if (!hit) {
         setAttempt((n) => n + 1);
@@ -166,7 +166,7 @@ function WizardRun({
         attempt < POLL_LIMIT &&
         (step === "connect" || step === "done"),
       immediate: false,
-      key: `${agent?.id}:${tokenId}:${baseline}:${round}`,
+      key: `${agent?.id}:${tokenId}:${round}`,
     },
   );
 

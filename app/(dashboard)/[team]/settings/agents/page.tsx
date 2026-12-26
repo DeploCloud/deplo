@@ -55,7 +55,7 @@ export default async function AiAgentsPage() {
         teamName={team.name}
         publicUrl={publicUrl}
         tree={tree}
-        connectionCount={agents.length}
+        connectedIds={agents.map((a) => a.id)}
       />
     </div>
   );
