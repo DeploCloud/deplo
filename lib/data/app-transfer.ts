@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recordWorkloadTransfer } from "./workload-transfers";
 import { cache } from "@/lib/request-cache";
 import { and, count, eq, inArray, or, sql } from "drizzle-orm";
 
@@ -491,6 +492,12 @@ async function moveToTeam(
           await waitFor("app", appId, left, tx);
           for (const d of databases) await d.write(tx);
           await assertServerAccessibleTx(tx, app.serverId, destTeamId);
+          await recordWorkloadTransfer(tx, {
+            kind: "app",
+            workloadId: appId,
+            fromTeamId: teamId,
+            toTeamId: destTeamId,
+          });
           if (app.previewServerId)
             await assertServerAccessibleTx(tx, app.previewServerId, destTeamId);
           await tx

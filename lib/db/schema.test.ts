@@ -50,6 +50,7 @@ const CONTROL_PLANE = [
   "server_ip_addresses",
   "ip_assignments",
   "ip_ports_left",
+  "workload_transfers",
   "server_reach_probes",
   "team_ceiling_capabilities",
   "suspension_running",

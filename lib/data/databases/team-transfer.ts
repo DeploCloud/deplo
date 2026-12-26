@@ -4,6 +4,7 @@ import { cache } from "@/lib/request-cache";
 import { and, count, eq } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
+import { recordWorkloadTransfer } from "../workload-transfers";
 import { teamAvatarUrl } from "../../avatar";
 import { activities as activitiesTable } from "../../db/schema/control-plane/activity";
 import {
@@ -221,6 +222,12 @@ export async function planDatabaseTransfer(
         )
         .returning({ id: databasesTable.id });
       if (moved.length === 0) throw userError("notFound");
+      await recordWorkloadTransfer(tx, {
+        kind: "database",
+        workloadId: id,
+        fromTeamId: teamId,
+        toTeamId: destTeamId,
+      });
       await waitFor("database", id, left, tx);
       await tx
         .update(suspensionRunning)

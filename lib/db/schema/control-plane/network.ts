@@ -79,6 +79,26 @@ export const ipPortsLeft = pgTable(
   ],
 );
 
+/** When an App or a database went to another team, so a log row goes to the team of its time. No foreign key: it outlives both. */
+export const workloadTransfers = pgTable(
+  "workload_transfers",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind").$type<PortsKind>().notNull(),
+    workloadId: text("workload_id").notNull(),
+    fromTeamId: text("from_team_id").notNull(),
+    toTeamId: text("to_team_id").notNull(),
+    at: isoTimestamptz("at").notNull(),
+  },
+  (t) => [
+    index("workload_transfers_workload_idx").on(t.workloadId, t.at),
+    check(
+      "workload_transfers_kind_check",
+      sql`${t.kind} IN ('app', 'database')`,
+    ),
+  ],
+);
+
 // The last host check of a server, one row per probe.
 export const serverReachProbes = pgTable(
   "server_reach_probes",

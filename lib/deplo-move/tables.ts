@@ -233,6 +233,8 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   // Only as history: one still held is copied closed (decision 2026-12-25).
   ip_assignments: COPY,
   ip_ports_left: { kind: "skip", clear: true },
+  // Whose an App or a database was, for the logs of that time.
+  workload_transfers: COPY,
   // Probed again on the new Deplo's own link.
   server_reach_probes: { kind: "skip", clear: true },
   security_findings: { kind: "skip", clear: true },

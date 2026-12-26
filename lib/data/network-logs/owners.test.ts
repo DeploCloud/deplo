@@ -7,6 +7,7 @@ import { apps } from "../../db/schema/control-plane/apps";
 import { databases } from "../../db/schema/control-plane/databases";
 import { domains } from "../../db/schema/control-plane/domains";
 import { teams } from "../../db/schema/control-plane/identity";
+import { workloadTransfers } from "../../db/schema/control-plane/network";
 import { environments, projects } from "../../db/schema/control-plane/projects";
 import { domainRouterKey } from "../../deploy/compose-stack/domain-routers";
 import { seedApp, seedPreview, SERVER_1 } from "../app-graph-test-helpers";
@@ -23,6 +24,7 @@ import {
   setUpBench,
   visit,
 } from "./network-logs-test-helpers";
+import { sweepWorkloadTransfers } from "../workload-transfers";
 import type { NetworkLogMatch } from "./search";
 
 setUpBench();
@@ -62,8 +64,25 @@ const domain = (
     createdAt: OLD,
     ...over,
   });
-const moveApp = (id: string, teamId: string) =>
-  bench.db.update(apps).set({ teamId }).where(eq(apps.id, id));
+/** Moves to another team, a day after the time asked unless told. */
+const moved = (
+  workloadId: string,
+  toTeamId: string,
+  at = "2026-12-21T10:00:00.000Z",
+  fromTeamId = TEAM_A,
+) =>
+  bench.db.insert(workloadTransfers).values({
+    id: `wtr_${Math.random()}`,
+    kind: workloadId.startsWith("db_") ? "database" : "app",
+    workloadId,
+    fromTeamId,
+    toTeamId,
+    at,
+  });
+const moveApp = async (id: string, teamId: string, at?: string) => {
+  await bench.db.update(apps).set({ teamId }).where(eq(apps.id, id));
+  await moved(id, teamId, at);
+};
 const who = (m: NetworkLogMatch | undefined) =>
   m && {
     team: m.teamId,
@@ -117,6 +136,7 @@ test("on its team's own IP a transferred App keeps the period of that team", asy
 test("a database transferred since is still its team's of that time", async () => {
   await pooled();
   await seedDb(TEAM_B);
+  await moved("db_1", TEAM_B);
   const [m] = await connections({
     appId: "db_1",
     slug: "db-orders",
@@ -185,26 +205,55 @@ test("a stack's own network named like a team's proves nothing", async () => {
   assert.deepEqual(
     matches.map((m) => [m.teamId, m.nowTeamId, m.ownerToday]),
     [
-      [TEAM_B, null, true],
-      [TEAM_B, null, true],
+      [TEAM_B, null, false],
+      [TEAM_B, null, false],
       [null, null, false],
     ],
   );
 });
 
-test("on a stack's own network the container's team is the proof, else the owner is only today's", async () => {
+test("an App's rows go to the team that had it at their time, whatever the network says", async () => {
   await pooled();
-  await moveApp("prj_web", TEAM_B);
-  const net = "deplo-web_default";
-  const [proven] = await connections({ network: net, teamId: TEAM_A });
-  assert.deepEqual(
-    [proven!.teamId, proven!.nowTeamId, proven!.ownerToday],
-    [TEAM_A, TEAM_B, false],
+  await moveApp("prj_web", TEAM_B, "2026-12-20T09:55:00Z");
+  // Its server was off when it moved: the container is still on alpha's network.
+  const matches = await connections(
+    { network: A_NET, teamId: TEAM_A },
+    { network: A_NET, teamId: TEAM_A, unixMs: T - 6 * MINUTE },
+    { network: "deplo-web_default", unixMs: T - 7 * MINUTE },
   );
-  const [guess] = await connections({ network: net });
   assert.deepEqual(
-    [guess!.teamId, guess!.nowTeamId, guess!.ownerToday],
-    [TEAM_B, null, true],
+    matches
+      .map((m) => [m.teamId, m.nowTeamId, m.ownerToday, m.rows.length])
+      .sort(),
+    [
+      [TEAM_A, TEAM_B, false, 2],
+      [TEAM_B, null, false, 1],
+    ],
+  );
+});
+
+test("an App that went away and came back, and one deleted since, keep their team of that time", async () => {
+  await pooled();
+  await moved("prj_web", TEAM_B, "2026-12-20T09:50:00Z");
+  await moved("prj_web", TEAM_A, "2026-12-20T09:58:00Z", TEAM_B);
+  await moved("prj_x", TEAM_B, "2026-12-20T09:58:00Z");
+  const net = { network: "deplo-x_default" };
+  const gone = { ...net, appId: "prj_x", slug: "x" };
+  const matches = await connections(
+    { ...net, unixMs: T - 12 * MINUTE },
+    { ...net, unixMs: T - 5 * MINUTE },
+    net,
+    { ...gone, unixMs: T - 5 * MINUTE },
+    gone,
+  );
+  assert.deepEqual(
+    matches.map((m) => [m.name, m.teamId, m.ownerToday, m.rows.length]).sort(),
+    [
+      ["prj_web", TEAM_A, false, 2],
+      ["prj_web", TEAM_B, false, 1],
+      ["x", TEAM_A, false, 1],
+      ["x", TEAM_B, false, 1],
+    ],
   );
 });
 
@@ -223,7 +272,7 @@ test("an IP of one team alone never accuses it of another team's App", async () 
     now: null,
     app: "prj_b",
     name: "prj_b",
-    today: true,
+    today: false,
     address: "other",
     rows: 1,
   });
@@ -387,10 +436,28 @@ test("a domain that changed hands: the visit is the App's its router names", asy
     now: null,
     app: "prj_web",
     name: "prj_web",
-    today: true,
+    today: false,
     address: null,
     rows: 1,
   });
+});
+
+test("a visit goes to the team that had the App at its time", async () => {
+  await pooled();
+  await domain("prj_web");
+  await moveApp("prj_web", TEAM_B, "2026-12-20T09:55:00Z");
+  for (const router of ["deplo-web@docker", "deplo-offline@file"]) {
+    const matches = await visits(
+      { router },
+      { router, unixMs: T - 6 * MINUTE },
+    );
+    const by = Object.fromEntries(matches.map((m) => [m.teamId, m]));
+    assert.equal(by[TEAM_A]!.nowTeamId, TEAM_B);
+    assert.equal(by[TEAM_A]!.ownerToday, false);
+    assert.equal(by[TEAM_B]!.nowTeamId, null);
+    // Only the router proves the App; a domain is its App's today.
+    assert.equal(by[TEAM_B]!.ownerToday, router === "deplo-offline@file");
+  }
 });
 
 test("the router names the App with a suffix, a preview, and one already deleted", async () => {
@@ -501,4 +568,13 @@ test("a visit to the panel never shows a token", async () => {
   const [app] = await visits({ path: "/register/s3cret" });
   assert.equal(app!.rows[0]!.path, "/register/s3cret");
   assert.equal(app!.rows[0]!.at, AT);
+});
+
+test("a transfer is forgotten after 24 months", async () => {
+  await moved("prj_web", TEAM_B);
+  const day = 86_400_000;
+  await sweepWorkloadTransfers(new Date(T + 700 * day));
+  assert.equal((await bench.db.select().from(workloadTransfers)).length, 1);
+  await sweepWorkloadTransfers(new Date(T + 740 * day));
+  assert.equal((await bench.db.select().from(workloadTransfers)).length, 0);
 });

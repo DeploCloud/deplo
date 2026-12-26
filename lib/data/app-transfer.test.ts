@@ -29,6 +29,7 @@ import {
   sharedEnvVarApps as sharedEnvVarAppsTable,
   sharedEnvVars as sharedEnvVarsTable,
 } from "../db/schema/control-plane/env-vars";
+import { workloadTransfers } from "../db/schema/control-plane/network";
 import {
   suspensionRunning,
   teams as teamsTable,
@@ -129,7 +130,7 @@ const appRow = async () =>
 
 beforeEach(async () => {
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table activities, backup_runs, backups, backup_destination restart identity cascade;
+    truncate table workload_transfers, activities, backup_runs, backups, backup_destination restart identity cascade;
     truncate table github_installation, github_apps restart identity cascade;
     truncate table registration_links, membership_capabilities, memberships, users, teams restart identity cascade;`);
   await seedIdentity(db, {
@@ -323,6 +324,18 @@ test("transfers the app, and severs every tie to the team it came from", async (
     received.some((a) => /^Received /.test(a.message)),
     "the destination team is told it received the app",
   );
+});
+
+test("a transfer keeps when the app changed team", async () => {
+  await joinTeam(USER_1, TEAM_B, ["create_apps", "move_apps", "manage_env"]);
+  const before = Date.now();
+  await asOwner(() => transferAppToTeam(APP, TEAM_B));
+  const [row] = await db.select().from(workloadTransfers);
+  assert.deepEqual(
+    [row!.kind, row!.workloadId, row!.fromTeamId, row!.toTeamId],
+    ["app", APP, TEAM_A, TEAM_B],
+  );
+  assert.ok(Date.parse(row!.at) >= before - 1000);
 });
 
 test("a start a reactivation still owes goes with the app and its previews", async () => {

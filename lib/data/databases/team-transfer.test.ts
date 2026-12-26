@@ -22,6 +22,7 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { cronJobs as cronJobsTable } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { workloadTransfers } from "../../db/schema/control-plane/network";
 import { teamDatabaseOrder } from "../../db/schema/control-plane/display-order";
 import {
   envVars as envVarsTable,
@@ -97,7 +98,7 @@ async function setEnv(appId: string, key: string, value: string) {
 
 beforeEach(async () => {
   await pg.exec(
-    "truncate table activities, cron_jobs, env_vars, shared_env_vars, apps restart identity cascade;",
+    "truncate table workload_transfers, activities, cron_jobs, env_vars, shared_env_vars, apps restart identity cascade;",
   );
   await seedBase(db, pg);
   await seedDatabase(db, { id: DB, name: "shop" });
@@ -188,6 +189,18 @@ test("transfers the database and severs every tie to the team it came from", asy
         a.message.startsWith("Received") &&
         a.databaseId === DB,
     ),
+  );
+});
+
+test("a transfer keeps when the database changed team", async () => {
+  await joinTeam(USER_1, TEAM_B, ["view", "move_databases"]);
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    transferDatabaseToTeam(DB, TEAM_B),
+  );
+  const rows = await db.select().from(workloadTransfers);
+  assert.deepEqual(
+    rows.map((r) => [r.kind, r.workloadId, r.fromTeamId, r.toTeamId]),
+    [["database", DB, TEAM_A, TEAM_B]],
   );
 });
 

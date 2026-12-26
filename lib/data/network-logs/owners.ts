@@ -19,6 +19,7 @@ import {
   stackName,
 } from "../../deploy/deploy-key";
 import { canonicalHost } from "../../host-address";
+import { loadTeamAt } from "../workload-transfers";
 import { hidePanelToken } from "./panel-path";
 import type { NetworkLogRow } from "./search";
 
@@ -44,6 +45,8 @@ export interface Tagged {
 }
 
 interface Workload {
+  /** The App's, or the database's: what a transfer is recorded under. */
+  id: string;
   appId: string | null;
   teamId: string;
   name: string;
@@ -71,12 +74,13 @@ export const holdCovers = (h: Hold, ms: number) =>
   (!h.releasedAt || ms < Date.parse(h.releasedAt));
 
 const app = {
+  id: appsTable.id,
   appId: appsTable.id,
   teamId: appsTable.teamId,
   name: appsTable.name,
 };
 
-/** The team is the one its network, its container or the address's own history names, today's only when none does. */
+/** The team that had the App at that time; without one, what the network, the container or the address's history says. */
 export async function tagConnections(
   read: {
     serverId: string;
@@ -101,11 +105,11 @@ export async function tagConnections(
   ];
   const [apps, previews, bySlug, databases, envs] = await Promise.all([
     db
-      .select({ id: appsTable.id, ...app })
+      .select({ key: appsTable.id, ...app })
       .from(appsTable)
       .where(inArray(appsTable.id, ids)),
     db
-      .select({ id: appPreviews.id, ...app })
+      .select({ key: appPreviews.id, ...app })
       .from(appPreviews)
       .innerJoin(appsTable, eq(appsTable.id, appPreviews.appId))
       .where(inArray(appPreviews.id, ids)),
@@ -128,12 +132,15 @@ export async function tagConnections(
       .where(inArray(environments.id, envIds)),
   ]);
   const byId = new Map<string, Workload>();
-  for (const { id, ...w } of [
-    ...databases.map((d) => ({ ...d, appId: null })),
+  for (const { key, ...w } of [
+    ...databases.map((d) => ({ ...d, key: d.id, appId: null })),
     ...previews,
     ...apps,
   ])
-    byId.set(id, w);
+    byId.set(key, w);
+  const teamAt = await loadTeamAt([
+    ...new Set([...byId.values(), ...bySlug].map((w) => w.id).concat(ids)),
+  ]);
   const teamOfEnv = new Map(envs.map((e) => [e.id, e.teamId]));
   const workloadOf = (r: ConnectionRow): Workload | undefined =>
     byId.get(r.appId) ??
@@ -157,6 +164,7 @@ export async function tagConnections(
   return read.flatMap(({ serverId, serverName, connections }) =>
     connections.map((r) => {
       const today = workloadOf(r);
+      const had = teamAt(today?.id ?? r.appId, r.unixMs, today?.teamId ?? null);
       const known = !r.egressIp || canonicalHost(r.egressIp) === ip;
       const hold =
         (known &&
@@ -171,14 +179,12 @@ export async function tagConnections(
           hold.appId === r.appId ||
           hold.appId === today?.appId);
       const then =
+        had ||
         teamOfNetwork(r) ||
         r.teamId ||
-        // A stack's own network leaves from the server's usual address, whoever has it: alone it proves nothing.
-        (holdFits && (hold.appId || hold.teamId === today?.teamId)
-          ? hold.teamId
-          : null);
-      const teamId =
-        then || today?.teamId || (holdFits ? hold.teamId : null) || null;
+        (r.appId && hold?.appId === r.appId ? hold.teamId : null);
+      // A stack's own network leaves from the server's usual address, whoever has it: alone it proves nothing.
+      const teamId = then || (holdFits ? hold.teamId : null) || null;
       const own = Boolean(holdFits && hold.teamId === teamId);
       return {
         ms: r.unixMs,
@@ -293,6 +299,20 @@ export async function tagVisits(
     ...previews.map((p) => ({ ...p, prefix: "" })),
   ].sort((a, b) => b.prefix.length - a.prefix.length);
 
+  const teamAt = await loadTeamAt([
+    ...new Set([...apps, ...routes].map((a) => a.id)),
+  ]);
+  const ofThen = (a: Workload, r: AccessRow): Owner => {
+    const teamId = teamAt(a.id, r.unixMs, a.teamId);
+    return {
+      ...NOBODY,
+      appId: a.appId,
+      name: a.name,
+      teamId,
+      nowTeamId: a.teamId === teamId ? null : a.teamId,
+    };
+  };
+
   const bornBefore = (a: { createdAt: string }, r: AccessRow) =>
     Date.parse(a.createdAt) <= r.unixMs;
   /** Whether this App's stack writes exactly this router: a service of its own, on this host and path. */
@@ -316,11 +336,11 @@ export async function tagVisits(
     const slug = ONE_IMAGE.exec(body)?.[1];
     const alive = apps.filter((a) => bornBefore(a, r));
     const exact = alive.find((a) => a.slug === slug);
-    if (exact) return ofToday(exact);
+    if (exact) return ofThen(exact, r);
     const stacks = alive.filter(
       (a) => body.startsWith(a.slug) && writes(a, body, r),
     );
-    if (stacks.length === 1) return ofToday(stacks[0]!);
+    if (stacks.length === 1) return ofThen(stacks[0]!, r);
     const ofStack = body.includes(
       `-${r.host.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}-`,
     );
@@ -334,7 +354,9 @@ export async function tagVisits(
         r.path.startsWith(d.prefix) &&
         bornBefore(d, r),
     );
-    return route ? ofToday(route) : null;
+    if (!route) return null;
+    const owner = ofThen(route, r);
+    return { ...owner, ownerToday: !owner.nowTeamId };
   };
 
   return read.flatMap(({ serverName, visits }) =>
@@ -361,8 +383,4 @@ export async function tagVisits(
       };
     }),
   );
-}
-
-function ofToday({ appId, teamId, name }: Workload): Owner {
-  return { ...NOBODY, appId, teamId, name, ownerToday: true };
 }

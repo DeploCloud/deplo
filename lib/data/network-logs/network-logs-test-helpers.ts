@@ -124,7 +124,7 @@ export function setUpBench(): void {
   });
   beforeEach(async () => {
     await bench.pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-      truncate table server_ip_addresses, ip_assignments, domains, databases,
+      truncate table workload_transfers, server_ip_addresses, ip_assignments, domains, databases,
         environments, projects, instance_settings, activities
         restart identity cascade;
       ${TRUNCATE_IDENTITY}`);
