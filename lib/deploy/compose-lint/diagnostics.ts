@@ -7,6 +7,9 @@ export const HOST_ACCESS_RULES: readonly string[] = [
   "bind-mount-absolute",
   "bind-mount-escapes-sandbox",
   "bind-mount-interpolated",
+  "host-file-source",
+  "foreign-network",
+  "build-host-context",
 ];
 
 export function needsHostAccess(

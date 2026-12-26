@@ -18,6 +18,20 @@ test("a stack that reaches the host says so, and broken YAML blocks", () => {
     'services:\n  web:\n    image: nginx\n    volumes: ["/:/host"]\n',
   );
   assert.equal(needsHostAccess(host.diagnostics), true);
+  // Everything the save asks the grant for is announced, not only mounts.
+  for (const extra of [
+    "secrets: {s: {file: /etc/shadow}}",
+    "networks: {default: {external: true, name: other}}",
+    "  api: {build: {context: /srv/x}}",
+  ])
+    assert.equal(
+      needsHostAccess(
+        composeFacts(`services:\n  web: {image: nginx}\n${extra}\n`)
+          .diagnostics,
+      ),
+      true,
+      extra,
+    );
   const broken = composeFacts("services:\n  web: [\n");
   assert.deepEqual(broken.services, []);
   assert.equal(hasBlockingErrors(broken.diagnostics), true);
