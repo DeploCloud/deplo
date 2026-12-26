@@ -274,6 +274,7 @@
   "ui.services.move.action": "Déplacer",
   "ui.services.move.confirm": "Déplacer {service} vers {server} ?",
   "ui.services.move.text": "Le service est hors ligne pendant la copie de ses données. Son adresse IP change et votre système de facturation reçoit la nouvelle.",
+  "ui.services.move.given": "Attribuée à la main, donc perdue avec le déplacement : {ips}. Si le service en a encore besoin, attribuez-en une du nouveau serveur.",
   "ui.services.move.domain": "Le client doit faire pointer {domain} vers la nouvelle adresse IP, sinon il cesse de fonctionner.",
   "ui.services.intro": "Chaque service vendu et son état.",
   "ui.products.title": "Produits",

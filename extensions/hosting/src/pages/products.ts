@@ -198,16 +198,17 @@ export function render(ctx: Ctx) {
     ),
   ];
 
-  const unlimited = (p: ProductRow) => LIMIT_NAMES.every((l) => p[l] === null);
+  type Limited = Pick<ProductRow, "name" | (typeof LIMIT_NAMES)[number]>;
+  const unlimited = (p: Limited) => LIMIT_NAMES.every((l) => p[l] === null);
+  const sureToSell = (p: Limited) =>
+    !unlimited(p) ||
+    confirm(ctx, {
+      title: t("ui.products.start_title", { name: p.name }),
+      text: t("ui.products.start_text"),
+      action: t("ui.products.start"),
+    });
   async function start(p: ProductRow) {
-    const sure =
-      !unlimited(p) ||
-      (await confirm(ctx, {
-        title: t("ui.products.start_title", { name: p.name }),
-        text: t("ui.products.start_text"),
-        action: t("ui.products.start"),
-      }));
-    if (sure) await activate(p, true);
+    if (await sureToSell(p)) await activate(p, true);
   }
   async function activate(p: ProductRow, active: boolean) {
     if (await call("products.activate", { id: p.id, active })) await list();
@@ -426,6 +427,7 @@ export function render(ctx: Ctx) {
       const { inputs, addons, ...product } = d;
       const kept = { ...product };
       if (d.mode === "app") kept.apps = kept.databases = null;
+      if (old?.active && !unlimited(old) && !(await sureToSell(kept))) return;
       const saved = await call("products.save", {
         product: {
           ...kept,

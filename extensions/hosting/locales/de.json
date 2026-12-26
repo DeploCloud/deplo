@@ -274,6 +274,7 @@
   "ui.services.move.action": "Verschieben",
   "ui.services.move.confirm": "{service} auf {server} verschieben?",
   "ui.services.move.text": "Der Dienst ist offline, während seine Daten kopiert werden. Seine IP-Adresse ändert sich, und dein Abrechnungssystem erhält die neue.",
+  "ui.services.move.given": "Von Hand vergeben und geht deshalb beim Verschieben verloren: {ips}. Wenn der Dienst noch eine braucht, vergib eine auf dem neuen Server.",
   "ui.services.move.domain": "Der Kunde muss {domain} auf die neue IP-Adresse richten, sonst funktioniert die Domain nicht mehr.",
   "ui.services.intro": "Jeder verkaufte Dienst und sein Zustand.",
   "ui.products.title": "Produkte",

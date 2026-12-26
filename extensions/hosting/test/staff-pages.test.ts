@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { update } from "../src/shared/store";
+import { insert, update } from "../src/shared/store";
 import { LOCALES, type Result } from "../src/shared/types";
 import type { ServerRow } from "../src/staff/servers";
-import { hosting, json, ROOT } from "./host";
+import { anIp, hosting, json, ROOT } from "./host";
 import { openPage } from "./page";
 import { good, seed } from "./staff-fixtures";
 
@@ -43,6 +43,31 @@ test("what stops a service asks first, in red, and names the order", async (t) =
     );
     await page.press("Cancel");
   }
+});
+
+test("a move says which address is lost, when staff gave it by hand", async (t) => {
+  const host = hosting();
+  await seed(host, { services: [{}] });
+  await host.inside(async () => {
+    await insert("service_ips", anIp());
+    await insert(
+      "service_ips",
+      anIp({
+        address: "203.0.113.11",
+        kind: "dedicated",
+        main: false,
+        given_by: "Anna",
+      }),
+    );
+  });
+  const page = await openPage(t, host, "services", {
+    query: { service: "svc_1" },
+  });
+  await page.press("Move");
+  assert.match(
+    dialog(page.body).textContent,
+    /lost with the move: 203.0.113.11\./,
+  );
 });
 
 test("linking with no email says what the field wants", async (t) => {

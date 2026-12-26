@@ -370,3 +370,23 @@ test("a product without any limit goes on sale only after a yes", async (t) => {
   await page.press("Put on sale");
   assert.equal(await active(), true);
 });
+
+test("a product on sale loses its last limit only after a yes", async (t) => {
+  const host = hosting();
+  const none = Object.fromEntries(LIMIT_NAMES.map((l) => [l, null]));
+  await seed(host, {
+    products: [aProduct({ ...none, memory_mb: 1024, active: true })],
+  });
+  const memory = async () =>
+    value(await host.call<Result<ProductRow[]>>("products.list"))[0].memory_mb;
+  const page = await openPage(t, host, "products");
+  await page.press("Edit");
+  await page.set("memory_mb", "");
+  await page.press("Save");
+  assert.match(page.text(), /on sale without limits\?/);
+  await page.press("Cancel");
+  assert.equal(await memory(), 1024);
+  await page.press("Save");
+  await page.press("Put on sale");
+  assert.equal(await memory(), null);
+});

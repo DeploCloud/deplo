@@ -274,6 +274,7 @@
   "ui.services.move.action": "Move",
   "ui.services.move.confirm": "Move {service} to {server}?",
   "ui.services.move.text": "The service is offline while its data is copied. Its IP address changes, and your billing system is told the new one.",
+  "ui.services.move.given": "Given by hand, so lost with the move: {ips}. Give one on the new server if the service still needs it.",
   "ui.services.move.domain": "The customer must point {domain} to the new IP address, or it stops working.",
   "ui.services.intro": "Every service you sold, and its state.",
   "ui.products.title": "Products",

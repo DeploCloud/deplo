@@ -359,6 +359,7 @@ function resources(ctx: Ctx, { service: s, usage }: ServiceDetail) {
 function mover(ctx: Ctx, d: ServiceDetail, reload: () => unknown) {
   const { t } = ctx;
   const { service: s, rooms } = d;
+  const byHand = d.ips.filter((i) => i.given_by).map((i) => i.address);
   if (!d.may.manage || s.mode !== "app" || s.state !== "active" || s.job)
     return null;
   const title = h("h3", { className: "cs-sub" }, t("ui.services.move.title"));
@@ -392,6 +393,12 @@ function mover(ctx: Ctx, d: ServiceDetail, reload: () => unknown) {
             "div",
             null,
             h("p", null, t("ui.services.move.text")),
+            byHand.length > 0 &&
+              h(
+                "p",
+                null,
+                t("ui.services.move.given", { ips: byHand.join(", ") }),
+              ),
             s.domain &&
               h("p", null, t("ui.services.move.domain", { domain: s.domain })),
           ),
