@@ -11,6 +11,7 @@ import {
   extensionInstallations,
   extensionSettings,
 } from "../db/schema/control-plane/extensions";
+import { activities } from "../db/schema/control-plane/activity";
 import { users } from "../db/schema/control-plane/identity";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import { UserError } from "../i18n/user-error";
@@ -270,6 +271,42 @@ test("at the cap, an approved origin still changes", async () => {
     "ok",
   );
   assert.equal(await fetching("https://b3.example.com"), "private too");
+});
+
+test("the Activity names who approved or removed an address, and says when private ones are let in", async () => {
+  await db.update(users).set({ name: "Anna" }).where(eq(users.id, USER_1));
+  await approve(BILLING, {}, USER_1);
+  await approve(BILLING, {}, USER_1);
+  await approve(BILLING, { allowPrivate: true }, USER_1);
+  await approve(LAN);
+  const remove = async (run: Run, origin: string) =>
+    call(run, { op: "remove", origin });
+  await remove(await click(USER_1), BILLING);
+  await remove(await alone(), BILLING);
+  const rows = await db.select().from(activities).orderBy(activities.seq);
+  assert.deepEqual(
+    rows.map((a) => [
+      a.messageKey,
+      a.message,
+      a.actor,
+      a.actorExtension,
+      a.teamId,
+    ]),
+    [
+      [
+        "instance.extensionDestinationApproved",
+        `Let the hosting extension send requests to ${BILLING}`,
+      ],
+      [
+        "instance.extensionDestinationApprovedPrivate",
+        `Let the hosting extension send requests to ${BILLING}, private addresses included`,
+      ],
+      [
+        "instance.extensionDestinationRemoved",
+        `Stopped the hosting extension from sending requests to ${BILLING}`,
+      ],
+    ].map((r) => [...r, "Anna", SLUG, null]),
+  );
 });
 
 test("an uploaded extension never fetches through an approved origin, whatever its row says", async () => {

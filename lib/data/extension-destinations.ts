@@ -4,13 +4,19 @@ import "server-only";
 import type { ApprovedDestination } from "@deplocloud/sdk/manifest";
 import { and, eq, sql } from "drizzle-orm";
 
+import { actorName } from "../auth/current-user";
 import { getDb } from "../db/client";
-import { extensionDestinations } from "../db/schema/control-plane/extensions";
+import {
+  extensionDestinations,
+  extensionInstallations,
+} from "../db/schema/control-plane/extensions";
 import { approvedDestinations } from "../extensions/settings";
+import { type ActivityKey, activityText } from "../i18n/activity-text";
 import { userError } from "../i18n/user-error";
 import { nowIso } from "../ids";
 import { storedInstanceAdmin } from "../membership";
 import { assertSafeOutboundUrl } from "../outbound-url";
+import { recordActivity } from "./activity";
 import { requireInstanceBadge } from "./instance-actions/gate";
 
 export const MAX_APPROVED_DESTINATIONS = 20;
@@ -18,6 +24,28 @@ export const MAX_APPROVED_DESTINATIONS = 20;
 function requireOwnBadge(slug: string): void {
   if (requireInstanceBadge("manage_integrations").slug !== slug)
     throw userError("access.instanceAdminOnly");
+}
+
+async function recordChange(
+  key: Extract<ActivityKey, `instance.extensionDestination${string}`>,
+  slug: string,
+  origin: string,
+): Promise<void> {
+  const [row] = await getDb()
+    .select({ manifest: extensionInstallations.manifest })
+    .from(extensionInstallations)
+    .where(
+      and(
+        eq(extensionInstallations.slug, slug),
+        eq(extensionInstallations.status, "active"),
+      ),
+    );
+  const name = (row?.manifest as { name?: string } | undefined)?.name ?? slug;
+  await recordActivity(
+    "instance",
+    activityText(key, { name, origin }),
+    await actorName(),
+  );
 }
 
 export async function listDestinations(
@@ -73,6 +101,13 @@ export async function approveDestination(
       });
     await tx.insert(extensionDestinations).values({ slug, origin, ...saved });
   });
+  await recordChange(
+    allowPrivate
+      ? "instance.extensionDestinationApprovedPrivate"
+      : "instance.extensionDestinationApproved",
+    slug,
+    origin,
+  );
   return approvedDestinations(slug);
 }
 
@@ -81,13 +116,16 @@ export async function removeDestination(
   origin: string,
 ): Promise<ApprovedDestination[]> {
   requireOwnBadge(slug);
-  await getDb()
+  const removed = await getDb()
     .delete(extensionDestinations)
     .where(
       and(
         eq(extensionDestinations.slug, slug),
         eq(extensionDestinations.origin, origin),
       ),
-    );
+    )
+    .returning({ origin: extensionDestinations.origin });
+  if (removed.length)
+    await recordChange("instance.extensionDestinationRemoved", slug, origin);
   return approvedDestinations(slug);
 }
