@@ -22,6 +22,7 @@ import {
   AgentUnreachableError,
   toAgentError,
 } from "../../infra/agent-client/errors";
+import { membershipFor, teamsForUser } from "../../membership";
 import { rateLimit } from "../../security";
 import { isInstanceAction } from "../catalog";
 import {
@@ -29,6 +30,7 @@ import {
   execute,
   executeOwn,
   type Installation,
+  installationOf,
   isNoTeam,
   judge,
   profileInstallation,
@@ -96,8 +98,23 @@ const field = (input: unknown, key: string): string | null => {
   return typeof v === "string" ? v : null;
 };
 
-// The team a call lands in: its app's or database's, the one it names, the click's, its other resource's, or every
-// team for a list alone. Null when nothing says one: the Judge refuses it.
+const isProfileRun = async (run: Run): Promise<boolean> => {
+  const installation = await installationOf(run);
+  return installation !== undefined && profileInstallation(installation);
+};
+
+// The teams the person can act in: one that asks a second factor they lack is left out, not a no to the whole list.
+async function ownTeams(userId: string): Promise<string[]> {
+  const mine = await Promise.all(
+    (await teamsForUser(userId)).map(async ({ id }) =>
+      (await membershipFor(userId, id).catch(() => null)) ? [id] : [],
+    ),
+  );
+  return mine.flat();
+}
+
+// The team a call lands in: its app's or database's, the one it names, the click's, its other resource's, or, for a
+// list, the person's own on a click and every one alone or for staff. Null when nothing says one: the Judge refuses it.
 async function teamsFor(
   run: Run,
   action: string,
@@ -109,6 +126,8 @@ async function teamsFor(
     return [(await teamOfResource(action, input)) ?? named];
   if (named) return [named];
   if (!fanOut) return [await teamOfResource(action, input)];
+  if (run.userId !== null && !(await isProfileRun(run)))
+    return ownTeams(run.userId);
   const all = await getDb()
     .select({ id: teams.id })
     .from(teams)

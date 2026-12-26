@@ -77,7 +77,9 @@ export async function profileInstallation(row: ProfileRow): Promise<boolean> {
   return (await profileProblem(row)) === null;
 }
 
-async function installationOf(run: Run): Promise<Installation | undefined> {
+export async function installationOf(
+  run: Run,
+): Promise<Installation | undefined> {
   const [row] = await getDb()
     .select({
       slug: extensionInstallations.slug,
