@@ -146,6 +146,28 @@ for (const [name, change] of Object.entries(ORDERS)) {
     for (const a of ["users.provision", "teams.provision", "teams.quota"])
       assert.ok(seen.includes(a), a);
   });
+  test(`whichever action Deplo refuses, the order is whole or leaves nothing: ${name}`, async () => {
+    const seen = await everyFault(
+      ordered(change),
+      go,
+      async (lab, where) => {
+        lab.deplo.sweep();
+        const s = await lab.service();
+        if (s.state === "active") return whole(lab, where);
+        assert.deepEqual([s.state, s.job], ["failed", null], where);
+        assert.ok(s.error_message, where);
+        assert.equal(lab.deplo.apps.size + lab.deplo.teams.size, 0, where);
+        assert.deepEqual([lab.held(), await lab.ips()], [[], []], where);
+        assert.deepEqual(
+          (await lab.told()).map((t) => t.type),
+          ["service.failed"],
+          where,
+        );
+      },
+      true,
+    );
+    assert.ok(seen.includes("teams.provision"));
+  });
 }
 
 test("for every step: two advances at once do the action once", async () => {

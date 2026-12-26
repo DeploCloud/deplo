@@ -48,6 +48,9 @@ export const anOrder = (change: Partial<ServiceRow> = {}): ServiceRow =>
 export const aNewCustomer = (change: Partial<CustomerRow> = {}) =>
   aCustomer({ team_id: null, team_name: null, ...change });
 
+/** What Deplo answers when nobody knows whether the work was done; or its own no, with nothing done. */
+type Fault = "UNAVAILABLE" | "INTERNAL" | "BAD_INPUT";
+
 /** A host with a clock of its own, over a Deplo that says no as the real one does. */
 export class Lab {
   readonly host: HostingHost = hosting();
@@ -57,7 +60,7 @@ export class Lab {
   /** How a deploy, or a move, ends. */
   ends: (appId: string) => "running" | "error" | null = () => "running";
   private asked = 0;
-  private fault: { nth: number; done: boolean } | null = null;
+  private fault: { nth: number; done: boolean; code: Fault } | null = null;
   /** The action the fault fell on. */
   hit: string | null = null;
 
@@ -69,7 +72,8 @@ export class Lab {
       this.host.answers[action] = (input: never) => {
         if (action === "hosting.settings.write") return answer(input);
         const hit = ++this.asked === this.fault?.nth;
-        const no = () => new DeploError("UNAVAILABLE", `${action} was lost.`);
+        const no = () =>
+          new DeploError(this.fault!.code, `${action} was lost.`);
         if (hit) this.hit = action;
         if (hit && !this.fault!.done) throw no();
         const value = answer(input);
@@ -81,9 +85,9 @@ export class Lab {
   }
 
   /** The nth action asked to Deplo from now on fails: with its work done, or not. */
-  failNth(nth: number, done: boolean): void {
+  failNth(nth: number, done: boolean, code: Fault = "UNAVAILABLE"): void {
     this.asked = 0;
-    this.fault = { nth, done };
+    this.fault = { nth, done, code };
   }
 
   run = <T>(fn: () => Promise<T>): Promise<T> => this.host.inside(fn);
@@ -201,23 +205,33 @@ export async function everyDeath(
   }
 }
 
-/** The same, with each action asked to Deplo failing once: its work done, then its work not done. */
+/** The same, with each action asked to Deplo failing once: its work done, then its work not done. `refused` is a no. */
 export async function everyFault(
   setup: () => Promise<Lab>,
   start: (lab: Lab) => Promise<unknown>,
   check: (lab: Lab, where: string) => Promise<void>,
+  refused = false,
 ): Promise<string[]> {
   const seen: string[] = [];
-  for (const done of [true, false])
+  const faults: [Fault, boolean][] = refused
+    ? [["BAD_INPUT", false]]
+    : [
+        ["UNAVAILABLE", true],
+        ["UNAVAILABLE", false],
+        ["INTERNAL", true],
+        ["INTERNAL", false],
+      ];
+  for (const [code, done] of faults)
     for (let n = 1; ; n++) {
       const lab = await setup();
-      lab.failNth(n, done);
+      lab.failNth(n, done, code);
       // Asked before anything is written, it throws: the worker answers 503.
       await start(lab).catch((e: DeploError) => {
-        if (e.code !== "UNAVAILABLE") throw e;
+        if (e.code !== code) throw e;
       });
       await lab.settle();
-      await check(lab, `${lab.hit} ${done ? "lost" : "failed"} at ${n}`);
+      const how = done ? "lost" : "failed";
+      await check(lab, `${lab.hit} ${how} at ${n}, ${code}`);
       if (!lab.hit) break;
       seen.push(lab.hit);
     }
