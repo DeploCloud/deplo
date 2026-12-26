@@ -209,11 +209,6 @@
       "description": "Ein Code von deinem Handy zusätzlich zum Passwort, damit ein gestohlenes nicht reicht.",
       "cta": "Einrichten"
     },
-    "automaticUpdates": {
-      "title": "{product} aktualisiert sich jetzt selbst",
-      "description": "Neue stabile Versionen werden nachts installiert, wenn nichts läuft. Du wählst, wann, oder schaltest es aus.",
-      "cta": "Zeitpunkt ansehen"
-    },
     "securityFix": {
       "title": "Sicherheitsupdate für {product}",
       "description": "{product} {version} behebt eine Sicherheitslücke. Du hast v{current}.",

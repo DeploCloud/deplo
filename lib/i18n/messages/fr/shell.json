@@ -209,11 +209,6 @@
       "description": "Un code de votre téléphone en plus de votre mot de passe : un mot de passe volé ne suffit plus.",
       "cta": "Configurer"
     },
-    "automaticUpdates": {
-      "title": "{product} se met désormais à jour tout seul",
-      "description": "Les nouvelles versions stables s'installent la nuit, quand rien ne tourne. Vous choisissez quand, ou vous le désactivez.",
-      "cta": "Voir quand"
-    },
     "securityFix": {
       "title": "Correctif de sécurité de {product}",
       "description": "{product} {version} corrige une faille de sécurité. Vous êtes en v{current}.",

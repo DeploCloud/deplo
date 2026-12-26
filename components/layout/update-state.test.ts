@@ -9,7 +9,6 @@ const info = (over = {}) => ({
   current: "0.9.0",
   securityFix: null,
   dev: null,
-  automatic: null,
   ...over,
 });
 

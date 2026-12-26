@@ -209,11 +209,6 @@
       "description": "Un codice dal tuo telefono oltre alla password, così rubarla non basta.",
       "cta": "Configurala"
     },
-    "automaticUpdates": {
-      "title": "{product} ora si aggiorna da solo",
-      "description": "Le nuove versioni stabili si installano di notte, quando non c'è niente in corso. Scegli tu quando, o disattivalo.",
-      "cta": "Vedi quando"
-    },
     "securityFix": {
       "title": "Correzione di sicurezza di {product}",
       "description": "{product} {version} corregge una falla di sicurezza. Hai la v{current}.",

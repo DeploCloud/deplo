@@ -209,11 +209,6 @@
       "description": "Un código de tu teléfono además de tu contraseña, para que robarla no baste.",
       "cta": "Configurarla"
     },
-    "automaticUpdates": {
-      "title": "{product} ahora se actualiza solo",
-      "description": "Las nuevas versiones estables se instalan de noche, cuando no hay nada en marcha. Tú eliges cuándo, o lo desactivas.",
-      "cta": "Ver cuándo"
-    },
     "securityFix": {
       "title": "Corrección de seguridad de {product}",
       "description": "{product} {version} corrige un fallo de seguridad. Tienes la v{current}.",

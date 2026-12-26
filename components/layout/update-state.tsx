@@ -28,7 +28,6 @@ type Running = {
 };
 
 const UpdateContext = React.createContext<UpstreamUpdate | null>(null);
-const AutoUpdatesContext = React.createContext(false);
 const RunningContext = React.createContext<Running>({
   running: null,
   refresh: async () => {},
@@ -70,10 +69,6 @@ const UPDATE_QUERY = /* GraphQL */ `
         sha
         blocked
       }
-      automatic {
-        enabled
-        blockedBy
-      }
     }
   }
 `;
@@ -84,7 +79,6 @@ type Info = {
   current: string;
   securityFix: string | null;
   dev: { sha: string; blocked: string | null } | null;
-  automatic: { enabled: boolean; blockedBy: string | null } | null;
 };
 
 // Developer mode's commit wins: the server offers it only when it is newer than `next`.
@@ -107,7 +101,6 @@ export function UpdateProvider({
   children: React.ReactNode;
 }) {
   const [update, setUpdate] = React.useState<UpstreamUpdate | null>(null);
-  const [autoUpdates, setAutoUpdates] = React.useState(false);
   const [running, setRunning] = React.useState<RunningUpdate | null>(null);
 
   const keep = (r: RunningUpdate | null | undefined) => {
@@ -146,11 +139,7 @@ export function UpdateProvider({
       (d) => d.updateInfo,
     ).then((res) => {
       if (!active || !res.ok || !res.data) return;
-      const d = res.data;
-      setAutoUpdates(
-        Boolean(d.automatic?.enabled && d.automatic.blockedBy === null),
-      );
-      setUpdate(upstreamUpdate(d));
+      setUpdate(upstreamUpdate(res.data));
     });
     return () => {
       active = false;
@@ -159,11 +148,9 @@ export function UpdateProvider({
 
   return (
     <UpdateContext.Provider value={update}>
-      <AutoUpdatesContext.Provider value={autoUpdates}>
-        <RunningContext.Provider value={runningValue}>
-          {children}
-        </RunningContext.Provider>
-      </AutoUpdatesContext.Provider>
+      <RunningContext.Provider value={runningValue}>
+        {children}
+      </RunningContext.Provider>
     </UpdateContext.Provider>
   );
 }
@@ -174,9 +161,4 @@ export function useUpstreamUpdate(): UpstreamUpdate | null {
 
 export function useRunningUpdate(): Running {
   return React.useContext(RunningContext);
-}
-
-/** Deplo installs new versions by itself here: on, and nothing pausing it. */
-export function useAutoUpdatesActive(): boolean {
-  return React.useContext(AutoUpdatesContext);
 }

@@ -209,11 +209,6 @@
       "description": "Um código do seu celular além da senha, para que uma senha roubada não baste.",
       "cta": "Configurar"
     },
-    "automaticUpdates": {
-      "title": "O {product} agora se atualiza sozinho",
-      "description": "Novas versões estáveis são instaladas à noite, quando nada está rodando. Você escolhe quando, ou desativa.",
-      "cta": "Ver quando"
-    },
     "securityFix": {
       "title": "Correção de segurança do {product}",
       "description": "{product} {version} corrige uma falha de segurança. Você está na v{current}.",

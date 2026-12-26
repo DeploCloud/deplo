@@ -209,11 +209,6 @@
       "description": "A code from your phone on top of your password, so a stolen one is not enough.",
       "cta": "Set it up"
     },
-    "automaticUpdates": {
-      "title": "{product} updates itself now",
-      "description": "New stable versions install at night, when nothing is running. You pick when, or turn it off.",
-      "cta": "See when"
-    },
     "securityFix": {
       "title": "{product} security fix",
       "description": "{product} {version} fixes a security flaw. You are on v{current}.",
