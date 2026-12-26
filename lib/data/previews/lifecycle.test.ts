@@ -11,7 +11,10 @@ import { closePreview } from "../../deploy/preview-lifecycle/close";
 import { deployPreviewRow } from "../../deploy/preview-lifecycle/deploy";
 import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import { previewsDueForReaping } from "../../deploy/preview-lifecycle/reaper";
-import { settlePreviewDeployState } from "../../deploy/build/deployment-state";
+import {
+  commitOutcome,
+  settlePreviewDeployState,
+} from "../../deploy/build/deployment-state";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
@@ -20,6 +23,7 @@ import {
   seedServer,
   SERVER_1,
 } from "../app-graph-test-helpers";
+import { TEAM_A } from "../identity-test-helpers";
 import {
   PR,
   deploymentsOf,
@@ -91,6 +95,35 @@ test("closing removes what a stopped build may have brought up", async () => {
   const removed = teardownAgent();
   await closePreview("prv_1", "closed");
   assert.deepEqual(removed, [`${SERVER_1} blog__pr-1`]);
+});
+
+test("a build that ends after its preview closed is no success, and its stack is still owed", async () => {
+  await seedBuiltPreview();
+  await h.db.update(deploymentsTable).set({ status: "building" });
+  await h.db.update(appPreviewsTable).set({
+    state: "closed",
+    status: "idle",
+    tornDownAt: "2026-01-01T00:00:00.000Z",
+  });
+  teardownAgent(false);
+  const applied = await commitOutcome(
+    "dpl_p",
+    {
+      kind: "preview",
+      appId: "prj_1",
+      teamId: TEAM_A,
+      name: "blog",
+      slug: "blog",
+      previewId: "prv_1",
+      prNumber: 1,
+      deployKey: "blog__pr-1",
+    },
+    { status: "ready" },
+    { status: "active" },
+  );
+  assert.equal(applied, false);
+  assert.equal((await deploymentsOf(h.db, "prv_1"))[0]!.status, "canceled");
+  assert.equal((await rowOf(h.db, "prv_1")).tornDownAt, null);
 });
 
 test("previews off means no row and no build", async () => {

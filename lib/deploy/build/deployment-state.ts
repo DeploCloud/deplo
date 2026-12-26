@@ -183,12 +183,11 @@ export async function settlePreviewDeployState(
     const gone = await destroyStack(deployKey, { removeVolumes: true })
       .then(() => true)
       .catch(() => false);
-    if (gone) {
-      await getDb()
-        .update(appPreviewsTable)
-        .set({ tornDownAt: nowIso(), updatedAt: nowIso() })
-        .where(eq(appPreviewsTable.id, previewId));
-    }
+    // Not gone is written too: the close that came first saw no stack left, and the reaper has to come back.
+    await getDb()
+      .update(appPreviewsTable)
+      .set({ tornDownAt: gone ? nowIso() : null, updatedAt: nowIso() })
+      .where(eq(appPreviewsTable.id, previewId));
   }
   return false;
 }
@@ -308,7 +307,7 @@ export async function commitOutcome(
     return false;
   }
   const ok = depPatch.status === "ready";
-  await setDeployState(
+  const kept = await setDeployState(
     target,
     ok && target.kind !== "preview"
       ? {
@@ -319,6 +318,11 @@ export async function commitOutcome(
         }
       : appPatch,
   );
+  if (!kept) {
+    log(depId, "warn", "This preview was stopped while it was being built.");
+    await setDep(depId, { status: "canceled" });
+    return false;
+  }
   if (ok && target.kind !== "preview") {
     await clearPendingChangesCoveredBy(target.appId, depId);
     // Only on the server it ran on: a stack the App left on another one may still be up.
