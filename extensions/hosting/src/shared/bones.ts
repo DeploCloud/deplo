@@ -78,21 +78,14 @@ export const productBones = (ctx: Ctx) =>
 export const serverBones = (ctx: Ctx) =>
   skeleton(
     ctx,
-    box(
-      "lines wide",
-      ...times(2, () =>
+    ...times(2, () =>
+      box(
+        "panel",
+        box("who", bone("square"), twoLines("w2", "w1")),
         box(
-          "server",
-          bone("art"),
-          box(
-            "stack wide",
-            twoLines("w2", "w1"),
-            box(
-              "gauges",
-              ...times(3, () =>
-                box("gauge", bone("w1"), bone("w2"), bone("bar")),
-              ),
-            ),
+          "resources",
+          ...times(3, () =>
+            box("resource", bone("w1"), bone("title w2"), bone("bar")),
           ),
         ),
       ),

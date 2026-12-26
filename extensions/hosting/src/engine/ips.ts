@@ -13,8 +13,12 @@ import {
   SLOW,
 } from "./run";
 
+/** One of a subnet comes to the server only when somebody gets it. */
 export const isFree = (p: PoolAddress) =>
-  p.kind === "dedicated" && !p.usual && p.onServer && !p.holder;
+  p.kind === "dedicated" &&
+  !p.usual &&
+  (p.onServer || p.subnet !== null) &&
+  !p.holder;
 
 /** The agent names the address it goes out from: with none, it did not answer in time and none looks free. */
 export function mustList(pool: PoolAddress[]): void {

@@ -7,6 +7,13 @@ import type {
   TeamUsage,
 } from "@deplocloud/sdk/manifest";
 import { type Answers, DeploError } from "@deplocloud/sdk/test";
+import {
+  addressAt,
+  freeIn,
+  isInside,
+  overlap,
+  parseSubnet,
+} from "../../../lib/ip-subnet";
 import type { Input } from "../src/shared/host";
 import type { Locale } from "../src/shared/types";
 
@@ -99,6 +106,13 @@ export interface FakeAddress {
   usual?: boolean;
   onServer?: boolean;
 }
+export interface FakeSubnet {
+  serverId: string;
+  cidr: string;
+  use: "shared" | "dedicated" | "team";
+  teamId: string | null;
+  leftOut: string[];
+}
 interface Assignment {
   id: string;
   serverId: string;
@@ -161,6 +175,7 @@ export class Deplo {
     { serverId: "srv_2", address: "198.51.100.11", kind: "dedicated" },
     { serverId: "srv_2", address: "198.51.100.12", kind: null },
   ];
+  subnets: FakeSubnet[] = [];
   templates: InstanceTemplate[] = [
     {
       slug: "n8n",
@@ -302,6 +317,44 @@ export class Deplo {
     this.assignments.find(
       (a) => a.serverId === serverId && a.address === address && !a.releasedAt,
     );
+
+  private subnetOf = (serverId: string, address: string) =>
+    this.subnets.find(
+      (s) => s.serverId === serverId && isInside(parseSubnet(s.cidr)!, address),
+    );
+  private heldIn = (serverId: string, cidr: string) =>
+    this.assignments.some(
+      (a) =>
+        a.serverId === serverId &&
+        !a.releasedAt &&
+        isInside(parseSubnet(cidr)!, a.address),
+    );
+
+  /** What is known of a server one by one, then the free ones of its dedicated subnets. */
+  private addresses(serverId: string): FakeAddress[] {
+    const known: FakeAddress[] = this.pool
+      .filter((p) => p.serverId === serverId)
+      .map((p) => {
+        const subnet = this.subnetOf(serverId, p.address);
+        if (!subnet || p.kind) return p;
+        const out = subnet.leftOut.includes(p.address) || p.usual;
+        const kind = subnet.use === "team" || out ? null : subnet.use;
+        return { ...p, kind: subnet.use === "shared" ? "shared" : kind };
+      });
+    const add = (address: string, more: Partial<FakeAddress>) =>
+      known.some((k) => k.address === address) ||
+      known.push({ serverId, address, kind: null, onServer: false, ...more });
+    for (const a of this.assignments)
+      if (a.serverId === serverId && !a.releasedAt) add(a.address, {});
+    for (const s of this.subnets.filter((s) => s.serverId === serverId)) {
+      for (const address of s.leftOut) add(address, {});
+      if (s.use !== "dedicated") continue;
+      const taken = new Set(known.map((k) => k.address));
+      for (const address of freeIn(parseSubnet(s.cidr)!, taken, 256))
+        add(address, { kind: "dedicated" });
+    }
+    return known;
+  }
 
   private free(whose: (a: Assignment) => boolean) {
     for (const a of this.assignments)
@@ -592,50 +645,127 @@ export class Deplo {
         this.servers.find((s) => s.serverId === serverId),
         "server",
       );
-      return this.pool
-        .filter((p) => p.serverId === serverId)
-        .map((p) => {
-          const held = this.holder(serverId, p.address);
-          return {
-            address: p.address,
-            family: p.address.includes(":")
-              ? ("ipv6" as const)
-              : ("ipv4" as const),
-            kind: p.kind,
-            onServer: online && (p.onServer ?? true),
-            usual: online && (p.usual ?? false),
-            holder: held
-              ? {
-                  assignmentId: held.id,
-                  teamId: held.teamId,
-                  teamName: this.teams.get(held.teamId)?.name ?? "",
-                  appId: held.appId,
-                  appName: held.appId
-                    ? (this.apps.get(held.appId)?.name ?? null)
-                    : null,
-                  assignedAt: held.assignedAt,
-                }
-              : null,
-          };
-        });
+      return this.addresses(serverId).map((p) => {
+        const held = this.holder(serverId, p.address);
+        return {
+          address: p.address,
+          family: p.address.includes(":")
+            ? ("ipv6" as const)
+            : ("ipv4" as const),
+          kind: held ? ("dedicated" as const) : p.kind,
+          onServer: online && (!!held || (p.onServer ?? true)),
+          usual: online && (p.usual ?? false),
+          subnet: this.subnetOf(serverId, p.address)?.cidr ?? null,
+          holder: held
+            ? {
+                assignmentId: held.id,
+                teamId: held.teamId,
+                teamName: this.teams.get(held.teamId)?.name ?? "",
+                appId: held.appId,
+                appName: held.appId
+                  ? (this.apps.get(held.appId)?.name ?? null)
+                  : null,
+                assignedAt: held.assignedAt,
+              }
+            : null,
+        };
+      });
     },
     "ip.pool.set": ({ serverId, address, kind }) => {
-      const row = this.found(
-        this.pool.find((p) => p.serverId === serverId && p.address === address),
-        "address",
-      );
       if (this.holder(serverId, address))
         throw no("Somebody holds the address.");
-      row.kind = kind;
+      const subnet = this.subnetOf(serverId, address);
+      const row = this.pool.find(
+        (p) => p.serverId === serverId && p.address === address,
+      );
+      if (subnet) {
+        subnet.leftOut = subnet.leftOut.filter((a) => a !== address);
+        if (kind === null) subnet.leftOut.push(address);
+      } else this.found(row, "address");
+      if (row) row.kind = kind;
+      return null;
+    },
+    "ip.subnets.read": ({ serverId }) =>
+      this.subnets
+        .filter((s) => s.serverId === serverId)
+        .map((s) => {
+          const block = parseSubnet(s.cidr)!;
+          const held = this.assignments.filter(
+            (a) =>
+              a.serverId === serverId &&
+              !a.releasedAt &&
+              isInside(block, a.address),
+          );
+          const usual = this.pool
+            .filter((p) => p.usual && isInside(block, p.address))
+            .map((p) => p.address);
+          const never = [...s.leftOut, ...usual];
+          return {
+            cidr: s.cidr,
+            family: block.family,
+            use: s.use,
+            team: s.teamId
+              ? { id: s.teamId, name: this.teams.get(s.teamId)?.name ?? "" }
+              : null,
+            leftOut: s.leftOut,
+            size:
+              block.size > BigInt(2 ** 32)
+                ? null
+                : Number(block.size) - never.length,
+            held: held.length,
+            nextFree:
+              s.use === "shared"
+                ? null
+                : (freeIn(
+                    block,
+                    new Set([...never, ...held.map((h) => h.address)]),
+                    1,
+                  )[0] ?? null),
+          };
+        }),
+    "ip.subnets.set": ({ serverId, cidr, use, teamId = null }) => {
+      this.found(
+        this.servers.find((s) => s.serverId === serverId),
+        "server",
+      );
+      const block = parseSubnet(cidr);
+      if (!block) throw no("Not a subnet.");
+      const now = this.subnets.find(
+        (s) => s.serverId === serverId && s.cidr === block.cidr,
+      );
+      if (
+        this.subnets.some(
+          (s) => s !== now && overlap(parseSubnet(s.cidr)!, block),
+        )
+      )
+        throw no("It overlaps another one.");
+      if (now) {
+        if (this.heldIn(serverId, block.cidr))
+          throw no("Somebody holds an address of it.");
+        Object.assign(now, { use, teamId });
+      } else
+        this.subnets.push({
+          serverId,
+          cidr: block.cidr,
+          use,
+          teamId,
+          leftOut: Number(block.size) > 2 ? [addressAt(block, BigInt(0))] : [],
+        });
+      return null;
+    },
+    "ip.subnets.remove": ({ serverId, cidr }) => {
+      if (this.heldIn(serverId, cidr))
+        throw no("Somebody holds an address of it.");
+      this.subnets = this.subnets.filter(
+        (s) => s.serverId !== serverId || s.cidr !== cidr,
+      );
       return null;
     },
     "ip.assign": (i) => {
       this.reach(i.serverId);
       const team = this.team(i.teamId);
       const row = this.found(
-        this.pool.find(
-          (p) => p.serverId === i.serverId && p.address === i.address,
-        ),
+        this.addresses(i.serverId).find((p) => p.address === i.address),
         "address",
       );
       if (row.kind !== "dedicated" || this.holder(i.serverId, i.address))

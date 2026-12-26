@@ -148,7 +148,7 @@ p.warn > .icon {
   color: var(--tone);
 }
 
-/* products, servers */
+/* products */
 .product {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr) auto;
@@ -156,14 +156,7 @@ p.warn > .icon {
   gap: 16px 32px;
 }
 
-.server {
-  display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
-  align-items: center;
-  gap: 16px 40px;
-}
-
-:is(.product, .server) > .still {
+.product > .still {
   justify-self: center;
 }
 
@@ -455,17 +448,6 @@ mark {
 
   .product > .row {
     grid-column: 1 / -1;
-  }
-
-  .server {
-    grid-template-columns: 72px minmax(0, 1fr);
-    align-items: start;
-    gap: 16px;
-  }
-
-  .server > .still {
-    width: 100%;
-    height: auto;
   }
 
   .beside {

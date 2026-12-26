@@ -102,7 +102,8 @@ async function livingServices(): Promise<Counted[]> {
 async function hasAddress(serverIds: string[]): Promise<boolean> {
   for (const serverId of serverIds.slice(0, POOLS)) {
     const { value } = await attempt("ip.pool.read", { serverId });
-    if (value?.some((a) => a.kind !== null && a.onServer)) return true;
+    if (value?.some((a) => a.kind !== null && (a.onServer || a.subnet)))
+      return true;
   }
   return false;
 }

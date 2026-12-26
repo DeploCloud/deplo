@@ -522,6 +522,7 @@ test("the list of a Deplo with no server is empty", async () => {
     servers: [],
     serverId: null,
     addresses: [],
+    subnets: [],
   });
 });
 

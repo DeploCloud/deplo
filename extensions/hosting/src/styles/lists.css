@@ -78,7 +78,7 @@ button.link:hover:enabled {
   content: "";
 }
 
-:is(dd, .gauge) button.link {
+:is(dd, .gauge, .resource) button.link {
   text-decoration: underline;
   text-decoration-color: var(--ring);
   text-underline-offset: 3px;
@@ -273,4 +273,199 @@ button.link.more {
 
 .meter .part {
   fill: var(--tone, var(--primary));
+}
+
+/* One thing with its own numbers under it. */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--round);
+}
+
+.panel h2.mono {
+  font-size: 15px;
+}
+
+.panel tbody tr:last-child td {
+  padding-bottom: 0;
+  border: 0;
+}
+
+/* A lamp on its corner: on, off, or waiting for somebody. */
+.tile.light {
+  position: relative;
+  color: var(--foreground);
+}
+
+.tile.light::after {
+  --lamp: var(--success);
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -4px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--lamp);
+  content: "";
+}
+
+.tile.light.off::after {
+  --lamp: var(--destructive);
+}
+
+.tile.light.refused::after {
+  --lamp: var(--warning);
+}
+
+.uses .choices {
+  --least: 100%;
+
+  gap: 8px;
+}
+
+.tile.unset {
+  border: 1px dashed var(--warning);
+  color: var(--warning);
+}
+
+.resources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 24px 40px;
+}
+
+.resource {
+  display: grid;
+  gap: 10px;
+}
+
+.figure {
+  color: var(--muted-foreground);
+}
+
+.figure strong {
+  color: var(--foreground);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+}
+
+.figure.over strong {
+  color: var(--destructive);
+}
+
+.parts {
+  display: flex;
+  gap: 3px;
+}
+
+.parts > i {
+  flex: 1;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--muted);
+}
+
+.parts > .full {
+  background: var(--chart-1);
+}
+
+.parts.over > .full {
+  background: var(--destructive);
+}
+
+/* Each address of a subnet, a square. */
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(32, 14px);
+  gap: 4px;
+}
+
+.cells.told {
+  grid-template-columns: repeat(auto-fill, 52px);
+}
+
+.cell {
+  --cell: var(--border);
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--cell);
+  border-radius: 4px;
+}
+
+.told .cell {
+  width: 52px;
+  height: 34px;
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+}
+
+.cell.used {
+  --cell: var(--chart-1);
+  background: color-mix(in srgb, var(--chart-1) 28%, var(--background));
+}
+
+.told .cell.used {
+  color: var(--foreground);
+}
+
+.cell.main {
+  --cell: var(--success);
+  background: color-mix(in srgb, var(--success) 28%, var(--background));
+}
+
+.cell.out {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.cell.unset {
+  --cell: var(--warning);
+  border-style: dashed;
+}
+
+.cell.open {
+  cursor: pointer;
+}
+
+.cell.open:hover {
+  --cell: var(--ring);
+  background: var(--accent);
+}
+
+.legend {
+  gap: 6px 20px;
+  color: var(--muted-foreground);
+}
+
+select.unset {
+  border-color: var(--warning);
+  border-style: dashed;
+}
+
+@media (max-width: 768px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .panel .table:not(.plain) tbody tr:last-child {
+    padding-bottom: 0;
+    border: 0;
+  }
+
+  .cells:not(.told) {
+    grid-template-columns: repeat(16, 14px);
+  }
 }

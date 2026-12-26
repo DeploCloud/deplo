@@ -114,7 +114,13 @@
     "portsLeftOn": "{address} non si può ancora dare: ci sono ancora le porte di {names}. Si libera quando fanno di nuovo un deploy o un avvio, o vengono tolti da questo server.",
     "appElsewhere": "Quell'App non è in questo team, o non è su questo server.",
     "notAssigned": "Quell'indirizzo non è più assegnato.",
-    "usual": "{address} non può essere di un solo team: {server} esce da lì, e così tutti i team senza un indirizzo loro."
+    "usual": "{address} non può essere di un solo team: {server} esce da lì, e così tutti i team senza un indirizzo loro.",
+    "notASubnet": "{cidr} non è una subnet. Scrivila come 203.0.113.0/29, da /16 a /32, o come 2001:db8::/64, da /32 a /128.",
+    "subnetOverlaps": "{cidr} si sovrappone a {other}, che è su {server}.",
+    "subnetInUse": "{count, plural, one {# indirizzo} other {# indirizzi}} di {cidr} in uso. Riprendili prima.",
+    "subnetFull": "Questo team usa già {max} indirizzi su questo server, il massimo possibile.",
+    "notYours": "{address} non è in una subnet di questo team, o ne è lasciato fuori.",
+    "wholeTeamOnly": "Solo chi vede tutto il team può dargli un indirizzo. Scegli un'App."
   },
   "networkLogs": {
     "hostingOnly": "Solo un {brand} per hosting tiene i log di rete.",

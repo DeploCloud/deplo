@@ -48,6 +48,7 @@ const CONTROL_PLANE = [
   "workload_server_usage",
   "workload_traffic",
   "server_ip_addresses",
+  "server_ip_subnets",
   "ip_assignments",
   "ip_ports_left",
   "workload_transfers",

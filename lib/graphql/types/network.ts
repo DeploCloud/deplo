@@ -9,6 +9,12 @@ import {
   type TeamNetworkDTO,
 } from "@/lib/data/ip-pool/pool";
 import { assignAddress, releaseAddress } from "@/lib/data/ip-pool/assign";
+import {
+  leaveAddress,
+  takeAddress,
+  teamSubnets,
+  type TeamSubnetDTO,
+} from "@/lib/data/ip-pool/subnets";
 import type { PoolKind } from "@/lib/data/ip-pool/binding";
 import { setTeamSmtp, type TeamSmtpChange } from "@/lib/data/hosting/smtp";
 import {
@@ -65,6 +71,11 @@ const PoolAddressRef = builder
         description:
           "The server goes out from it, and so does every team with no address of its own there.",
       }),
+      subnet: t.exposeString("subnet", {
+        nullable: true,
+        description:
+          "The subnet it is in. A dedicated subnet also lists its first free addresses.",
+      }),
       holder: t.field({
         type: PoolHolderRef,
         nullable: true,
@@ -104,8 +115,43 @@ const TeamNetworkAddressRef = builder
         nullable: true,
         description: "Set when the address is one App's alone.",
       }),
+      assignmentId: t.exposeID("assignmentId", {
+        nullable: true,
+        description:
+          "What `leaveAddress` takes: set when it is of a subnet of the team's own.",
+      }),
     }),
   });
+
+const TeamSubnetAppRef = builder
+  .objectRef<TeamSubnetDTO["apps"][number]>("TeamSubnetApp")
+  .implement({
+    fields: (t) => ({
+      id: t.exposeID("id", { nullable: false }),
+      name: t.exposeString("name"),
+    }),
+  });
+
+const TeamSubnetRef = builder.objectRef<TeamSubnetDTO>("TeamSubnet").implement({
+  description:
+    "Experimental: a subnet that is the active team's own. It chooses which App gets which address.",
+  fields: (t) => ({
+    cidr: t.exposeString("cidr"),
+    serverId: t.exposeID("serverId", { nullable: false }),
+    serverName: t.exposeString("serverName"),
+    size: t.exposeInt("size", {
+      nullable: true,
+      description: "Addresses it can use; null when there are too many to say.",
+    }),
+    held: t.exposeInt("held", { description: "Addresses in use." }),
+    nextFree: t.exposeString("nextFree", { nullable: true }),
+    apps: t.field({
+      type: [TeamSubnetAppRef],
+      description: "The team's Apps on that server.",
+      resolve: (s) => s.apps,
+    }),
+  }),
+});
 
 const TeamNetworkRef = builder
   .objectRef<TeamNetworkDTO>("TeamNetwork")
@@ -407,6 +453,11 @@ builder.queryFields((t) => ({
     authScopes: { loggedIn: true },
     resolve: () => teamNetwork(),
   }),
+  teamSubnets: t.field({
+    type: [TeamSubnetRef],
+    authScopes: { loggedIn: true },
+    resolve: () => teamSubnets(),
+  }),
   serverHostAudit: t.field({
     type: HostAuditRef,
     authScopes: { instanceAdmin: true },
@@ -482,6 +533,32 @@ builder.mutationFields((t) => ({
         teamId: String(a.teamId),
         appId: a.appId ? String(a.appId) : null,
       }),
+  }),
+  takeAddress: t.id({
+    authScopes: { loggedIn: true },
+    description:
+      "Experimental: use an address of a subnet that is the active team's own, for one App or for the whole team (no appId).",
+    args: {
+      serverId: t.arg.id({ required: true }),
+      address: t.arg.string({ required: true }),
+      appId: t.arg.id({ required: false }),
+    },
+    resolve: (_r, a) =>
+      takeAddress({
+        serverId: String(a.serverId),
+        address: a.address,
+        appId: a.appId ? String(a.appId) : null,
+      }),
+  }),
+  leaveAddress: t.boolean({
+    authScopes: { loggedIn: true },
+    description:
+      "Experimental: stop using an address of a subnet that is the active team's own. Ports on it close, or move to another address of the App.",
+    args: { assignmentId: t.arg.id({ required: true }) },
+    resolve: async (_r, { assignmentId }) => {
+      await leaveAddress(String(assignmentId));
+      return true;
+    },
   }),
   releaseAddress: t.boolean({
     authScopes: { instanceAdmin: true },

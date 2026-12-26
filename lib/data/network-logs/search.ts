@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte, ne, or } from "drizzle-orm";
 
 import type {
   AccessRow,
@@ -19,6 +19,7 @@ import {
   clientKeyAddress,
   parseHostAddress,
 } from "../../host-address";
+import { isInside } from "../../ip-subnet";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { readAgent } from "../../infra/agent-client/connect";
@@ -38,6 +39,7 @@ import type { Server } from "../../types/server";
 import { recordActivity } from "../activity";
 import { isHostingProfile } from "../hosting/profile";
 import { cleanPoolAddress } from "../ip-pool/pool";
+import { subnetsOn } from "../ip-pool/subnet-rules";
 import { withKeyedLock } from "../keyed-mutex";
 import { serverAddresses, type ServerAddresses } from "../servers/addresses";
 import { listAllServers } from "../servers/roster";
@@ -167,7 +169,7 @@ export async function runNetworkLogSearch(
     opts.actor,
   );
 
-  const [pool, held, servers] = await Promise.all([
+  const [rows, held, servers, subnets] = await Promise.all([
     getDb()
       .select({
         serverId: serverIpAddresses.serverId,
@@ -175,7 +177,12 @@ export async function runNetworkLogSearch(
         createdAt: serverIpAddresses.createdAt,
       })
       .from(serverIpAddresses)
-      .where(eq(serverIpAddresses.address, q.ip)),
+      .where(
+        and(
+          eq(serverIpAddresses.address, q.ip),
+          ne(serverIpAddresses.kind, "left_out"),
+        ),
+      ),
     getDb()
       .select()
       .from(ipAssignments)
@@ -190,7 +197,18 @@ export async function runNetworkLogSearch(
         ),
       ),
     listAllServers(),
+    subnetsOn(),
   ]);
+  const pool = [
+    ...rows,
+    ...subnets
+      .filter((s) => isInside(s, q.ip))
+      .map(({ serverId, use, createdAt }) => ({
+        serverId,
+        kind: use === "shared" ? "shared" : "dedicated",
+        createdAt,
+      })),
+  ];
   const ids = [...new Set([...pool, ...held].map((r) => r.serverId))];
   const { read, unsure } = await readServers(
     ids.map((serverId) => ({

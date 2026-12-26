@@ -11,9 +11,13 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { isoTimestamptz } from "../columns";
+import { teams } from "./identity";
 import { servers } from "./servers";
 
-// No row: the address is out of the pool.
+/** dedicated: given one address at a time. team: the whole of it is one team's. */
+export type SubnetUse = "shared" | "dedicated" | "team";
+
+// No row: the address follows its subnet, or is out of the pool. left_out: its subnet never gives it.
 export const serverIpAddresses = pgTable(
   "server_ip_addresses",
   {
@@ -28,7 +32,32 @@ export const serverIpAddresses = pgTable(
     primaryKey({ columns: [t.serverId, t.address] }),
     check(
       "server_ip_addresses_kind_check",
-      sql`${t.kind} IN ('shared', 'dedicated')`,
+      sql`${t.kind} IN ('shared', 'dedicated', 'left_out')`,
+    ),
+  ],
+);
+
+// A server's addresses taken by the block. Two never overlap, on any server.
+export const serverIpSubnets = pgTable(
+  "server_ip_subnets",
+  {
+    serverId: text("server_id")
+      .notNull()
+      .references(() => servers.id, { onDelete: "cascade" }),
+    cidr: text("cidr").notNull(),
+    use: text("use").$type<SubnetUse>().notNull(),
+    // Whose it is with the use `team`; null while it waits for one, as after its team is deleted.
+    teamId: text("team_id").references(() => teams.id, {
+      onDelete: "set null",
+    }),
+    createdAt: isoTimestamptz("created_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.serverId, t.cidr] }),
+    index("server_ip_subnets_team_idx").on(t.teamId),
+    check(
+      "server_ip_subnets_use_check",
+      sql`${t.use} IN ('shared', 'dedicated', 'team')`,
     ),
   ],
 );

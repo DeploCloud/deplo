@@ -165,27 +165,6 @@ export const swatch = (look: Look) =>
     plate(2, 2, 12, 12, { ...LOOKS[look], q: 3.5 }),
   );
 
-/** A server, and how much of it is sold: its bays fill from below. */
-export function rack(sold: number | null, look: "on" | "off" | "refused") {
-  const units = 5;
-  const taken = sold === null ? 0 : Math.ceil(Math.min(1, sold) * units);
-  const ink = { on: LIVE, off: BAD, refused: WARN }[look];
-  return draw(
-    "still",
-    [0, 0, 104, 100],
-    1,
-    server(4, 97, 96, units, {
-      ink: look === "on" ? INK.text : INK.line,
-      dash: look === "off" ? DASH : undefined,
-      lights: range(units).map((i) =>
-        !i || (look === "on" && i >= units - taken) ? ink : null,
-      ),
-      taken,
-      accent: sold !== null && sold > 1 ? BAD : INFO,
-    }),
-  );
-}
-
 /** What a product gives, at its size beside the biggest one: vCPU, memory and disk. */
 export function goods(managed: boolean, sizes: number[], onSale: boolean) {
   const pen = onSale ? LOOKS.active : EMPTY;

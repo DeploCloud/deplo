@@ -6,6 +6,7 @@ import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { ResourcesPanel } from "@/components/settings/resources/resources-panel";
 import { ResourcesLockedArt } from "@/components/art/access";
 import { teamNetwork } from "@/lib/data/ip-pool/pool";
+import { teamSubnets } from "@/lib/data/ip-pool/subnets";
 import { isHostingProfile } from "@/lib/data/hosting/profile";
 
 export async function generateMetadata() {
@@ -26,12 +27,13 @@ export default async function SettingsResourcesPage() {
         what={t("outsideWhat")}
       />
     );
-  const [resources, canApps, canDatabases, network, hosting] =
+  const [resources, canApps, canDatabases, network, subnets, hosting] =
     await Promise.all([
       teamResources(),
       hasCapability("configure_apps"),
       hasCapability("configure_databases"),
       teamNetwork(),
+      teamSubnets(),
       isHostingProfile(),
     ]);
   return (
@@ -40,7 +42,9 @@ export default async function SettingsResourcesPage() {
       canApps={canApps}
       canDatabases={canDatabases}
       network={
-        hosting || network.addresses.length ? { ...network, hosting } : null
+        hosting || network.addresses.length
+          ? { ...network, subnets, hosting }
+          : null
       }
     />
   );

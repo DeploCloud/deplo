@@ -176,6 +176,6 @@ td > .bone.button {
   aspect-ratio: 36 / 25;
 }
 
-:is(.product, .server) > .bone.art {
+.product > .bone.art {
   aspect-ratio: 1.3;
 }

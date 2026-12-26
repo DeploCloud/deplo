@@ -4037,6 +4037,11 @@ type IpPoolAddress {
   onServer: Boolean
 
   """
+  The subnet it is in. A dedicated subnet also lists its first free addresses.
+  """
+  subnet: String
+
+  """
   The server goes out from it, and so does every team with no address of its own there.
   """
   usual: Boolean
@@ -5285,6 +5290,11 @@ type Mutation {
     stagedId: String!
   ): Extension
 
+  """
+  Experimental: stop using an address of a subnet that is the active team's own. Ports on it close, or move to another address of the App.
+  """
+  leaveAddress(assignmentId: ID!): Boolean
+
   """Sign in with email + password. Sets the session cookie."""
   login(email: String!, password: String!): AuthPayload
 
@@ -6156,6 +6166,11 @@ type Mutation {
 
   """Switch the active team (sets a cookie server-side). Returns true."""
   switchTeam(teamId: ID!): Boolean
+
+  """
+  Experimental: use an address of a subnet that is the active team's own, for one App or for the whole team (no appId).
+  """
+  takeAddress(address: String!, appId: ID, serverId: ID!): ID
 
   """
   Probe the destination through its server agent - for a bucket, head/write/remove; for a server, resolve the folder, check it is writable and report its free space, and return BOTH the repainted destination and the verdict. A failed probe resolves normally with `report.ok = false`: check it rather than assuming success, and show `report.error` verbatim.
@@ -7658,6 +7673,7 @@ type Query {
 
   """Every role of the active team - defaults first, then the team's own."""
   teamRoles: [TeamRole!]
+  teamSubnets: [TeamSubnet!]
 
   """List the deployable variants of the apps in the App Store."""
   templateVariants(
@@ -9228,6 +9244,11 @@ type TeamNetworkAddress {
 
   """Set when the address is one App's alone."""
   appName: String
+
+  """
+  What `leaveAddress` takes: set when it is of a subnet of the team's own.
+  """
+  assignmentId: ID
   serverName: String
 }
 
@@ -9381,6 +9402,29 @@ type TeamSmtpChange {
   """
   notApplied: [String!]
   open: Boolean
+}
+
+"""
+Experimental: a subnet that is the active team's own. It chooses which App gets which address.
+"""
+type TeamSubnet {
+  """The team's Apps on that server."""
+  apps: [TeamSubnetApp!]
+  cidr: String
+
+  """Addresses in use."""
+  held: Int
+  nextFree: String
+  serverId: ID!
+  serverName: String
+
+  """Addresses it can use; null when there are too many to say."""
+  size: Int
+}
+
+type TeamSubnetApp {
+  id: ID!
+  name: String
 }
 
 type TeamSwitchFailure {

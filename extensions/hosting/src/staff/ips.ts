@@ -1,4 +1,8 @@
-import type { IpAssignment, PoolAddress } from "@deplocloud/sdk/manifest";
+import type {
+  IpAssignment,
+  IpSubnet,
+  PoolAddress,
+} from "@deplocloud/sdk/manifest";
 import type { ErrorCode } from "@deplocloud/sdk/ui";
 import { ADDRESS_MISSING, missingOf, tellAddress } from "../engine";
 import { attempt, budget, call } from "../shared/host";
@@ -155,7 +159,7 @@ export async function ownersOf(
   });
 }
 
-const holds = (s: { state: string }) =>
+export const holds = (s: { state: string }) =>
   s.state !== "deleted" && s.state !== "failed";
 
 const noServer = () =>
@@ -177,7 +181,7 @@ const isUsual = () =>
   );
 const again = (message = "The change did not end. Try again in a minute.") =>
   refuse("unavailable", "deplo", message, { retryAfter: 60 });
-const unread = (code: ErrorCode) =>
+export const unread = (code: ErrorCode) =>
   code === "NOT_FOUND"
     ? noServer()
     : code === "RATE_LIMITED"
@@ -213,6 +217,10 @@ export interface IpList {
     left: number;
     sold: number;
   })[];
+  subnets: (IpSubnet & {
+    /** Whose it is, when it is all of one customer. */
+    owner: Held | null;
+  })[];
 }
 
 /** Without a server, the first one. */
@@ -224,10 +232,14 @@ const list: Fn<{ serverId?: string }, IpList> = async ({ serverId }) => {
   }));
   const server = serverId ?? servers[0]?.id;
   if (server === undefined)
-    return ok({ servers, serverId: null, addresses: [] });
+    return ok({ servers, serverId: null, addresses: [], subnets: [] });
   if (!servers.some((s) => s.id === server)) return noServer();
-  const pool = await attempt("ip.pool.read", { serverId: server });
-  if (pool.code) return unread(pool.code);
+  const [read, subnets] = await Promise.all([
+    attempt("ip.pool.read", { serverId: server }),
+    attempt("ip.subnets.read", { serverId: server }),
+  ]);
+  if (read.code) return unread(read.code);
+  if (subnets.code) return unread(subnets.code);
 
   const rows = await addressesOn(server);
   const here = await scan(
@@ -271,10 +283,19 @@ const list: Fn<{ serverId?: string }, IpList> = async ({ serverId }) => {
     }
     return null;
   };
-  const half = pool.value.map(halfDone);
+  // The free ones of a subnet are said once, by the subnet.
+  const pool = read.value.filter(
+    (a) =>
+      a.onServer ||
+      a.holder ||
+      a.kind === null ||
+      own(a).length ||
+      subnets.value.find((s) => s.cidr === a.subnet)?.use !== a.kind,
+  );
+  const half = pool.map(halfDone);
   const owners = (
     await ownersOf([
-      ...pool.value.map((a) => ({
+      ...pool.map((a) => ({
         teamId: a.holder?.teamId ?? null,
         appId: a.holder?.appId ?? null,
         serviceId: (
@@ -283,12 +304,16 @@ const list: Fn<{ serverId?: string }, IpList> = async ({ serverId }) => {
         )?.service_id,
       })),
       ...half.map((u) => u?.team ?? { teamId: null, appId: null }),
+      ...subnets.value.map((s) => ({
+        teamId: s.team?.id ?? null,
+        appId: null,
+      })),
     ])
   ).map(heldBy);
   return ok({
     servers,
     serverId: server,
-    addresses: pool.value.map((a, i) => {
+    addresses: pool.map((a, i) => {
       const u = half[i];
       const service = here.find((s) => s.id === owners[i].service?.id);
       return {
@@ -301,7 +326,7 @@ const list: Fn<{ serverId?: string }, IpList> = async ({ serverId }) => {
         unfinished: u && {
           action: u.action,
           serviceId: u.serviceId,
-          owner: owners[pool.value.length + i],
+          owner: owners[pool.length + i],
         },
         left: rows.filter(
           (r) =>
@@ -312,6 +337,10 @@ const list: Fn<{ serverId?: string }, IpList> = async ({ serverId }) => {
         sold: service?.ip_kind === "dedicated" ? service.ip_count : 0,
       };
     }),
+    subnets: subnets.value.map((s, i) => ({
+      ...s,
+      owner: s.team && owners[2 * pool.length + i],
+    })),
   });
 };
 
@@ -381,7 +410,7 @@ const services: Fn<{ serverId: string; search: string }, Takers> = async ({
 
 const isShared = (r: ServiceIpRow) => r.kind === "shared";
 
-async function addressesOn(
+export async function addressesOn(
   server_id: string,
   address?: string,
 ): Promise<ServiceIpRow[]> {

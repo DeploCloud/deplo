@@ -104,7 +104,7 @@ export function ResourcesPanel({
     <div className="space-y-6">
       <ResourcesHeader upgradeUrl={resources.quota.upgradeUrl} />
       <Usage resources={resources} />
-      {network && <TeamNetworkCard network={network} />}
+      {network && <TeamNetworkCard network={network} canApps={canApps} />}
       <Workloads
         workloads={resources.workloads}
         canApps={canApps}

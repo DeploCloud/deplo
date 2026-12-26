@@ -1,25 +1,29 @@
-import { rack } from "../shared/art";
 import { serverBones } from "../shared/bones";
-import { icon } from "../shared/flat";
-import {
-  badge,
-  button,
-  confirm,
-  type Ctx,
-  empty,
-  gauge,
-  h,
-  meter,
-} from "../shared/kit";
+import { icon, range } from "../shared/flat";
+import type { IconName } from "../shared/icons";
+import { badge, button, confirm, type Ctx, empty, h } from "../shared/kit";
 import type { LimitName } from "../shared/types";
 import type { ServerRow } from "../staff/servers";
 import { amount } from "./products";
 
-const RESOURCES: ["cpuMillis" | "memoryMb" | "diskGb", LimitName][] = [
-  ["cpuMillis", "cpu_millis"],
-  ["memoryMb", "memory_mb"],
-  ["diskGb", "disk_gb"],
-];
+const RESOURCES: ["cpuMillis" | "memoryMb" | "diskGb", LimitName, IconName][] =
+  [
+    ["cpuMillis", "cpu_millis", "cpu"],
+    ["memoryMb", "memory_mb", "memory-stick"],
+    ["diskGb", "disk_gb", "hard-drive"],
+  ];
+const PARTS = 24;
+
+/** How much is sold, in parts of a whole: what is sold at all fills one. */
+const parts = (sold: number, whole: number, over: boolean) => {
+  const full =
+    sold > 0 ? Math.max(1, Math.round((sold / Math.max(whole, 1)) * PARTS)) : 0;
+  return h(
+    "div",
+    { className: `parts ${over ? "over" : ""}`, "aria-hidden": "true" },
+    ...range(PARTS).map((i) => h("i", { className: i < full ? "full" : "" })),
+  );
+};
 
 export function render(ctx: Ctx) {
   const { root, t, call, ui } = ctx;
@@ -31,7 +35,7 @@ export function render(ctx: Ctx) {
       return root.replaceChildren(button(t("ui.common.retry"), () => list()));
     root.replaceChildren(
       got.value.length
-        ? h("div", { className: "lines wide" }, ...got.value.map(line))
+        ? h("div", { className: "stack wide" }, ...got.value.map(server))
         : empty("servers", t("ui.servers.empty"), t("ui.servers.empty_text")),
     );
   }
@@ -39,82 +43,85 @@ export function render(ctx: Ctx) {
   const resource = (
     s: ServerRow,
     left: NonNullable<ServerRow["room"]>,
-    [key, limit]: (typeof RESOURCES)[number],
+    [key, limit, sign]: (typeof RESOURCES)[number],
   ) => {
     const [sold, room] = [s.sold[key], left[key]];
-    const node = gauge(
-      t(`ui.common.limit.${limit}`),
-      room < 0
-        ? badge(
-            t("ui.servers.over", { amount: amount(ctx, limit, -room) }),
-            "warn",
-          )
-        : t("ui.servers.amounts", {
-            free: amount(ctx, limit, room),
-            sold: amount(ctx, limit, sold),
-          }),
-      meter(sold, sold + Math.max(room, 0), room < 0 ? "bad" : ""),
-    );
-    if (key === "cpuMillis" && s.vcpusPerCore !== null)
-      node.append(
-        h(
-          "button",
-          {
-            type: "button",
-            className: "link more small",
-            onclick: () => ui.navigate("/settings"),
-          },
-          t("ui.servers.per_core", { count: s.vcpusPerCore }),
-        ),
-      );
-    return node;
-  };
-
-  const line = (s: ServerRow) => {
-    // Only a server that shares them needs somebody to accept it.
-    const refused = s.sharedUserIds === true && !s.accepted;
-    const why =
-      (refused && t("ui.servers.refused")) ||
-      (!s.room && t("ui.servers.unknown_why")) ||
-      (s.room &&
-        RESOURCES.some(([key]) => s.room![key] < 0) &&
-        t("ui.servers.over_why"));
-    // As sold as what is most sold of it.
-    const sold =
-      s.room &&
-      Math.max(
-        ...RESOURCES.map(([key]) =>
-          s.sold[key]
-            ? s.sold[key] / Math.max(s.sold[key] + s.room![key], 1)
-            : 0,
-        ),
-      );
+    const over = room < 0;
     return h(
-      "section",
-      { className: "server" },
-      rack(sold, !s.online ? "off" : refused ? "refused" : "on"),
+      "div",
+      { className: "resource" },
       h(
         "div",
-        { className: "stack wide" },
+        { className: "row muted" },
+        icon(sign),
+        t(`ui.common.limit.${limit}`),
+      ),
+      h(
+        "p",
+        { className: over ? "figure over" : "figure" },
+        h("strong", null, amount(ctx, limit, Math.abs(room))),
+        " ",
+        t(over ? "ui.servers.over" : "ui.servers.to_sell"),
+      ),
+      parts(sold, sold + Math.max(room, 0), over),
+      h(
+        "div",
+        { className: "row between muted small" },
+        t("ui.servers.sold", { sold: amount(ctx, limit, sold) }),
+        key === "cpuMillis" &&
+          s.vcpusPerCore !== null &&
+          h(
+            "button",
+            {
+              type: "button",
+              className: "link more small",
+              onclick: () => ui.navigate("/settings"),
+            },
+            t("ui.servers.per_core", { count: s.vcpusPerCore }),
+          ),
+      ),
+    );
+  };
+
+  const server = (s: ServerRow) => {
+    // Only a server that shares them needs somebody to accept it.
+    const shares = s.sharedUserIds === true;
+    const refused = shares && !s.accepted;
+    const over = !!s.room && RESOURCES.some(([key]) => s.room![key] < 0);
+    const said: [string, "warn" | ""][] = [
+      ...(refused ? [["refused", "warn"] as const] : []),
+      ...(s.room ? [] : [["unknown_why", "warn"] as const]),
+      ...(over ? [["over_why", "warn"] as const] : []),
+      ...(s.sharedUserIds === null ? [["unchecked", ""] as const] : []),
+      ...(shares && s.accepted ? [["accepted", ""] as const] : []),
+    ].map(([key, tone]) => [t(`ui.servers.${key}`), tone]);
+    const look = !s.online ? "off" : refused || over ? "refused" : "on";
+    return h(
+      "section",
+      { className: "panel" },
+      h(
+        "div",
+        { className: "row between" },
         h(
           "div",
-          { className: "row between" },
+          { className: "who" },
+          h("span", { className: `tile light ${look}` }, icon("server")),
           h(
             "div",
             null,
-            h(
-              "div",
-              { className: "row" },
-              h("h2", null, s.name),
-              !s.online && badge(t("ui.servers.offline"), "bad"),
-            ),
+            h("h2", null, s.name),
             h(
               "p",
-              { className: "muted" },
+              { className: "muted small" },
               t("ui.servers.services", { count: s.services }),
             ),
           ),
-          s.sharedUserIds === true &&
+        ),
+        h(
+          "div",
+          { className: "row" },
+          !s.online && badge(t("ui.servers.offline"), "bad"),
+          shares &&
             s.mayAccept &&
             button(
               t(s.accepted ? "ui.servers.unaccept" : "ui.servers.accept"),
@@ -122,24 +129,20 @@ export function render(ctx: Ctx) {
               s.accepted ? "ghost" : "",
             ),
         ),
-        s.room &&
-          h(
-            "div",
-            { className: "gauges" },
-            ...RESOURCES.map((r) => resource(s, s.room!, r)),
-          ),
-        why &&
-          h(
-            "p",
-            { className: "row nowrap warn" },
-            icon("triangle-exclamation-point"),
-            why,
-          ),
-        s.sharedUserIds === null &&
-          h("p", { className: "muted small" }, t("ui.servers.unchecked")),
-        s.accepted &&
-          s.sharedUserIds === true &&
-          h("p", { className: "muted small" }, t("ui.servers.accepted")),
+      ),
+      s.room &&
+        h(
+          "div",
+          { className: "resources" },
+          ...RESOURCES.map((r) => resource(s, s.room!, r)),
+        ),
+      ...said.map(([text, tone]) =>
+        h(
+          "p",
+          { className: `row nowrap ${tone || "muted"}` },
+          icon(tone ? "triangle-exclamation-point" : "info"),
+          text,
+        ),
       ),
     );
   };

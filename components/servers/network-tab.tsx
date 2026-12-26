@@ -41,6 +41,7 @@ type PoolAddress = {
   kind: Kind | null;
   onServer: boolean;
   usual: boolean;
+  subnet: string | null;
   holder: {
     assignmentId: string;
     teamName: string | null;
@@ -85,7 +86,7 @@ export function NetworkTab({
     }>(
       `query AddressPool($id: ID!) {
         serverAddressPool(serverId: $id) {
-          address kind onServer usual
+          address kind onServer usual subnet
           holder { assignmentId teamName appName }
         }
         ipAssignmentHistory(serverId: $id) {
@@ -99,7 +100,10 @@ export function NetworkTab({
     return {
       ok: true,
       data: {
-        addresses: res.data.serverAddressPool,
+        // What a subnet could still give is not a list to read.
+        addresses: res.data.serverAddressPool.filter(
+          (a) => !a.subnet || a.onServer || a.holder,
+        ),
         history: res.data.ipAssignmentHistory,
       },
     };

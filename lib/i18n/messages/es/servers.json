@@ -457,7 +457,7 @@
     "kind": {
       "shared": "Compartida",
       "dedicated": "Dedicada",
-      "none": "Sin usar"
+      "none": "Sin configurar"
     },
     "give": "Dar a un equipo",
     "giveTitle": "Dar {address} a un equipo",

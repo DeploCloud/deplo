@@ -17,7 +17,6 @@ import {
 import {
   ipAssignments,
   ipPortsLeft,
-  serverIpAddresses,
   type PortsKind,
 } from "../../db/schema/control-plane/network";
 import { actorName } from "../../auth/current-user";
@@ -59,6 +58,7 @@ import {
 } from "../team-lifecycle/bounds";
 import {
   heldOn,
+  poolLock,
   releasesWaitingOn,
   stopWaiting,
   waitsOn,
@@ -71,6 +71,7 @@ import {
   teamEgressPlan,
 } from "./egress";
 import { bindOn, cleanPoolAddress } from "./pool";
+import { mayGive } from "./subnet-rules";
 import { othersOn } from "./users";
 
 export interface AssignAddressInput {
@@ -80,8 +81,6 @@ export interface AssignAddressInput {
   /** Only this App publishes on it and leaves from it. */
   appId?: string | null;
 }
-
-export const poolLock = (serverId: string) => `ip-pool:${serverId}`;
 
 export async function assignAddress(
   input: AssignAddressInput,
@@ -106,16 +105,7 @@ export async function assignAddressAs(
   return withKeyedLock(poolLock(server.id), async () => {
     const db = getDb();
     const assertDedicated = async () => {
-      const [pool] = await db
-        .select({ kind: serverIpAddresses.kind })
-        .from(serverIpAddresses)
-        .where(
-          and(
-            eq(serverIpAddresses.serverId, server.id),
-            eq(serverIpAddresses.address, address),
-          ),
-        );
-      if (pool?.kind !== "dedicated")
+      if (!(await mayGive(server.id, address, input.teamId)))
         throw userError("servers.ipPool.notDedicated", { address });
     };
     await assertDedicated();

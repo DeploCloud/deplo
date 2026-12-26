@@ -230,6 +230,7 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   scheduler_lease: { kind: "skip" },
   // The old machines' addresses: this Deplo keeps the pool of its own.
   server_ip_addresses: { kind: "local" },
+  server_ip_subnets: { kind: "local" },
   // Only as history: one still held is copied closed (decision 2026-12-25).
   ip_assignments: COPY,
   ip_ports_left: { kind: "skip", clear: true },

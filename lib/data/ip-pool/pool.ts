@@ -35,7 +35,12 @@ import { recordActivity } from "../activity";
 import { teamSmtpOpen } from "../hosting/smtp";
 import { getServerById } from "../servers/roster";
 import { serverAddresses, usualAddresses } from "../servers/addresses";
+import { freeIn, isInside } from "../../ip-subnet";
 import { heldOn, POOL_KINDS, type PoolKind } from "./binding";
+import { subnetsOn } from "./subnet-rules";
+
+// More than one order asks for, of a subnet that may hold 2^64.
+const FREE_LISTED = 256;
 
 export interface PoolAddressDTO {
   address: string;
@@ -46,6 +51,8 @@ export interface PoolAddressDTO {
   onServer: boolean;
   /** The server goes out from it, and so does every team with no address of its own there. */
   usual: boolean;
+  /** The subnet it is in. A dedicated one also lists its first free addresses, on the server only once given. */
+  subnet: string | null;
   holder: {
     assignmentId: string;
     teamId: string;
@@ -69,7 +76,7 @@ export async function readAddressPool(
 ): Promise<PoolAddressDTO[]> {
   const server = await getServerById(serverId);
   if (!server) throw userError("apps.server.notFound");
-  const [rows, live, held, names] = await Promise.all([
+  const [rows, live, held, names, subnets] = await Promise.all([
     getDb()
       .select()
       .from(serverIpAddresses)
@@ -90,22 +97,43 @@ export async function readAddressPool(
       })
       .from(ipAssignments)
       .where(eq(ipAssignments.serverId, serverId)),
+    subnetsOn(serverId),
   ]);
   const onServer = new Set([...live.v4, ...live.v6]);
-  const all = [...new Set([...rows.map((r) => r.address), ...onServer])];
+  const known = new Set([
+    ...rows.map((r) => r.address),
+    ...onServer,
+    ...held.map((h) => h.address),
+  ]);
+  const all = [
+    ...known,
+    ...subnets
+      .filter((s) => s.use === "dedicated")
+      .flatMap((s) => freeIn(s, known, FREE_LISTED)),
+  ];
   return all.flatMap((address) => {
     const family = parseHostAddress(address)?.kind;
     if (family !== "ipv4" && family !== "ipv6") return [];
     const h = held.find((x) => x.address === address);
     const named = h && names.find((n) => n.id === h.id);
+    const said = rows.find((r) => r.address === address)?.kind;
+    const usual = live.usual.includes(address);
+    const subnet = subnets.find((s) => isInside(s, address));
+    const followed = h
+      ? "dedicated"
+      : subnet?.use === "shared" || (subnet?.use === "dedicated" && !usual)
+        ? subnet.use
+        : null;
     return [
       {
         address,
         family,
-        kind: (rows.find((r) => r.address === address)?.kind ??
-          null) as PoolKind | null,
+        kind: (said === "left_out"
+          ? null
+          : (said ?? followed)) as PoolKind | null,
         onServer: onServer.has(address),
-        usual: live.usual.includes(address),
+        usual,
+        subnet: subnet?.cidr ?? null,
         holder:
           h && named
             ? {
@@ -187,7 +215,10 @@ async function storePoolAddress(
     throw userError("servers.ipPool.usual", { address, server: server.name });
   const db = getDb();
   const change = { address, server: server.name };
-  if (!kind) {
+  const subnet = (await subnetsOn(serverId)).find((s) => isInside(s, address));
+  if (subnet && !kind) return put("left_out");
+  // What its subnet says already needs no row.
+  if (!kind || (subnet && (subnet.use === "shared") === (kind === "shared"))) {
     const gone = await db
       .delete(serverIpAddresses)
       .where(
@@ -199,16 +230,20 @@ async function storePoolAddress(
       .returning({ address: serverIpAddresses.address });
     return gone.length ? change : null;
   }
-  const set = await db
-    .insert(serverIpAddresses)
-    .values({ serverId, address, kind, createdAt: nowIso() })
-    .onConflictDoUpdate({
-      target: [serverIpAddresses.serverId, serverIpAddresses.address],
-      set: { kind },
-      setWhere: ne(serverIpAddresses.kind, kind),
-    })
-    .returning({ address: serverIpAddresses.address });
-  return set.length ? change : null;
+  return put(kind);
+
+  async function put(kind: PoolKind | "left_out") {
+    const set = await db
+      .insert(serverIpAddresses)
+      .values({ serverId, address, kind, createdAt: nowIso() })
+      .onConflictDoUpdate({
+        target: [serverIpAddresses.serverId, serverIpAddresses.address],
+        set: { kind },
+        setWhere: ne(serverIpAddresses.kind, kind),
+      })
+      .returning({ address: serverIpAddresses.address });
+    return set.length ? change : null;
+  }
 }
 
 /** Binds only on a server that can also send the team's traffic out from it, at assign and at every deploy. */
@@ -329,15 +364,23 @@ export async function sweepIpAssignments(now = new Date()): Promise<number> {
 }
 
 export interface TeamNetworkDTO {
-  addresses: { address: string; serverName: string; appName: string | null }[];
+  addresses: {
+    address: string;
+    serverName: string;
+    appName: string | null;
+    /** What to leave it by, when it is of a subnet of the team's. */
+    assignmentId: string | null;
+  }[];
   smtpOpen: boolean;
 }
 
 /** What the active team sees of its network: its dedicated addresses, and whether port 25 is open. */
 export async function teamNetwork(): Promise<TeamNetworkDTO> {
   const teamId = await requireActiveTeamId();
-  const addresses = await getDb()
+  const rows = await getDb()
     .select({
+      id: ipAssignments.id,
+      serverId: ipAssignments.serverId,
       address: ipAssignments.address,
       serverName: serversTable.name,
       appName: ipAssignments.appName,
@@ -348,5 +391,16 @@ export async function teamNetwork(): Promise<TeamNetworkDTO> {
       and(eq(ipAssignments.teamId, teamId), isNull(ipAssignments.releasedAt)),
     )
     .orderBy(asc(ipAssignments.assignedAt));
+  const own = rows.length
+    ? (await subnetsOn()).filter((s) => s.teamId === teamId)
+    : [];
+  const addresses = rows.map(({ id, serverId, ...a }) => ({
+    ...a,
+    assignmentId: own.some(
+      (s) => s.serverId === serverId && isInside(s, a.address),
+    )
+      ? id
+      : null,
+  }));
   return { addresses, smtpOpen: await teamSmtpOpen(teamId) };
 }

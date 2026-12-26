@@ -20,6 +20,7 @@ import { functions as products } from "./staff/products";
 import { functions as servers } from "./staff/servers";
 import { functions as services } from "./staff/services";
 import { functions as settings } from "./staff/settings";
+import { functions as subnets } from "./staff/subnets";
 
 const staff = {
   ...overview,
@@ -28,6 +29,7 @@ const staff = {
   ...products,
   ...servers,
   ...ips,
+  ...subnets,
   ...abuse,
   ...integrations,
   ...email,

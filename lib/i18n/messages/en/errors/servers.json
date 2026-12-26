@@ -114,7 +114,13 @@
     "portsLeftOn": "{address} cannot be given yet: the ports of {names} are still on it. It frees up once they are deployed or started again, or removed from this server.",
     "appElsewhere": "That App is not in this team, or not on this server.",
     "notAssigned": "That address is not assigned anymore.",
-    "usual": "{address} cannot belong to one team: {server} goes out from it, and so do all teams with no address of their own."
+    "usual": "{address} cannot belong to one team: {server} goes out from it, and so do all teams with no address of their own.",
+    "notASubnet": "{cidr} is not a subnet. Write it like 203.0.113.0/29, from /16 to /32, or like 2001:db8::/64, from /32 to /128.",
+    "subnetOverlaps": "{cidr} overlaps {other}, which is on {server}.",
+    "subnetInUse": "{count, plural, one {# address} other {# addresses}} of {cidr} are in use. Take them back first.",
+    "subnetFull": "This team already uses {max} addresses on this server, the most it can.",
+    "notYours": "{address} is not in a subnet of this team, or it is left out of it.",
+    "wholeTeamOnly": "Only someone who sees the whole team can give it an address. Choose one App."
   },
   "networkLogs": {
     "hostingOnly": "Only a hosting {brand} keeps network logs.",

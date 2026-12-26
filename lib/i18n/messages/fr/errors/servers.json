@@ -114,7 +114,13 @@
     "portsLeftOn": "{address} ne peut pas encore être attribuée : les ports de {names} y sont encore. Elle se libère quand ils sont de nouveau déployés ou démarrés, ou retirés de ce serveur.",
     "appElsewhere": "Cette App n'est pas dans cette équipe, ou pas sur ce serveur.",
     "notAssigned": "Cette adresse n'est plus attribuée.",
-    "usual": "{address} ne peut pas appartenir à une seule équipe : {server} sort par elle, comme toutes les équipes sans adresse à elles."
+    "usual": "{address} ne peut pas appartenir à une seule équipe : {server} sort par elle, comme toutes les équipes sans adresse à elles.",
+    "notASubnet": "{cidr} n'est pas un sous-réseau. Écrivez-le comme 203.0.113.0/29, de /16 à /32, ou comme 2001:db8::/64, de /32 à /128.",
+    "subnetOverlaps": "{cidr} chevauche {other}, qui est sur {server}.",
+    "subnetInUse": "{count, plural, one {# adresse} other {# adresses}} de {cidr} en cours d'utilisation. Reprenez-les d'abord.",
+    "subnetFull": "Cette équipe utilise déjà {max} adresses sur ce serveur, le maximum possible.",
+    "notYours": "{address} n'est pas dans un sous-réseau de cette équipe, ou en est exclue.",
+    "wholeTeamOnly": "Seule une personne qui voit toute l'équipe peut lui donner une adresse. Choisissez une App."
   },
   "networkLogs": {
     "hostingOnly": "Seul un {brand} d'hébergement tient des logs réseau.",

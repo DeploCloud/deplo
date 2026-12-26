@@ -94,6 +94,8 @@
         "family": "ipv4",
         "kind": "shared",
         "onServer": true,
+        "usual": false,
+        "subnet": null,
         "holder": null
       },
       {
@@ -101,6 +103,8 @@
         "family": "ipv4",
         "kind": "dedicated",
         "onServer": true,
+        "usual": false,
+        "subnet": null,
         "holder": {
           "assignmentId": "ipa_1",
           "teamId": "team_1",
@@ -115,10 +119,26 @@
         "family": "ipv4",
         "kind": null,
         "onServer": true,
+        "usual": false,
+        "subnet": null,
         "holder": null
       }
     ],
     "ip.pool.set": null,
+    "ip.subnets.read": [
+      {
+        "cidr": "203.0.113.16/29",
+        "family": "ipv4",
+        "use": "dedicated",
+        "team": null,
+        "leftOut": ["203.0.113.16"],
+        "size": 7,
+        "held": 0,
+        "nextFree": "203.0.113.17"
+      }
+    ],
+    "ip.subnets.set": null,
+    "ip.subnets.remove": null,
     "ip.assign": {
       "accepted": true,
       "assignmentId": "ipa_2"

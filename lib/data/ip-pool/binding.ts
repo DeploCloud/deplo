@@ -33,6 +33,8 @@ import { serverWildcardIp, type AddressedServer } from "../servers/addresses";
 export type PoolKind = "shared" | "dedicated";
 export const POOL_KINDS: readonly PoolKind[] = ["shared", "dedicated"];
 
+export const poolLock = (serverId: string) => `ip-pool:${serverId}`;
+
 export interface HeldAddress {
   id: string;
   address: string;

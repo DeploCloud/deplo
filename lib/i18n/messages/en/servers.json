@@ -457,7 +457,7 @@
     "kind": {
       "shared": "Shared",
       "dedicated": "Dedicated",
-      "none": "Not used"
+      "none": "Not configured"
     },
     "give": "Give to a team",
     "giveTitle": "Give {address} to a team",

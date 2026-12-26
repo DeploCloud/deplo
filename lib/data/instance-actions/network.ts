@@ -5,14 +5,15 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { notFound } from "../../extensions/host/v1";
-import { assignAddressAs, poolLock, releaseAddressAs } from "../ip-pool/assign";
-import { heldOn } from "../ip-pool/binding";
+import { assignAddressAs, releaseAddressAs } from "../ip-pool/assign";
+import { heldOn, poolLock } from "../ip-pool/binding";
 import {
   cleanPoolAddress,
   readAddressPool,
   readIpHistory,
   writePoolAddress,
 } from "../ip-pool/pool";
+import { readSubnets, removeSubnet, writeSubnet } from "../ip-pool/subnets";
 import { appState } from "../team-lifecycle/app-suspension";
 import { requireInstanceBadge } from "./gate";
 import { onceSaved, whenFree } from "./on-saved";
@@ -30,7 +31,14 @@ const released = (assignmentId: string) =>
   );
 
 export const networkActions: InstanceRunners<
-  "ip.pool.read" | "ip.pool.set" | "ip.assign" | "ip.release" | "ip.history"
+  | "ip.pool.read"
+  | "ip.pool.set"
+  | "ip.subnets.read"
+  | "ip.subnets.set"
+  | "ip.subnets.remove"
+  | "ip.assign"
+  | "ip.release"
+  | "ip.history"
 > = {
   "ip.pool.read": async ({ serverId }) => {
     requireInstanceBadge("manage_ip_pool");
@@ -39,6 +47,22 @@ export const networkActions: InstanceRunners<
   "ip.pool.set": async ({ serverId, address, kind }, { actor }) => {
     requireInstanceBadge("manage_ip_pool");
     await writePoolAddress(serverId, address, kind, { actor });
+    return null;
+  },
+  "ip.subnets.read": async ({ serverId }) => {
+    requireInstanceBadge("manage_ip_pool");
+    return readSubnets(serverId);
+  },
+  "ip.subnets.set": async (input, { actor }) => {
+    requireInstanceBadge("manage_ip_pool");
+    await whenFree(poolLock(input.serverId));
+    await writeSubnet(input, { actor });
+    return null;
+  },
+  "ip.subnets.remove": async ({ serverId, cidr }, { actor }) => {
+    requireInstanceBadge("manage_ip_pool");
+    await whenFree(poolLock(serverId));
+    await removeSubnet(serverId, cidr, { actor });
     return null;
   },
   "ip.assign": async ({ billingClientRef, ...input }, { actor }) => {

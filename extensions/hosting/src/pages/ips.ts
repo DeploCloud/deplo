@@ -1,7 +1,6 @@
 import {
   badge,
   button,
-  choices,
   confirm,
   type Ctx,
   empty,
@@ -16,6 +15,7 @@ import {
 import { tableBones } from "../shared/bones";
 import type { IpKind } from "../shared/types";
 import type { Held, IpList } from "../staff/ips";
+import { addSubnet, pickService, subnetPart } from "./ips/subnets";
 
 type Address = IpList["addresses"][number];
 type Server = IpList["servers"][number];
@@ -33,6 +33,14 @@ export const offers = (
         : [];
 export const canChangeUse = (a: Address) =>
   !a.holder && !a.users && !a.unfinished;
+
+/** What a subnet lists one by one: the rest is in its picture. */
+const inSubnet = (a: Address) =>
+  !!a.holder ||
+  !!a.unfinished ||
+  a.usual ||
+  a.users > 0 ||
+  (a.kind === "shared" && a.onServer);
 
 const customerOf = (owner: Held | null, team: string | null) =>
   owner?.customer?.name ?? team;
@@ -115,17 +123,63 @@ export function render(ctx: Ctx) {
       (id) => list(id),
     );
     pick.ariaLabel = t("ui.ips.server");
-    actions.replaceChildren(...(value.servers.length > 1 ? [pick] : []));
+    const again = () => list(server.id);
+    actions.replaceChildren(
+      ...(value.servers.length > 1 ? [pick] : []),
+      button(
+        t("ui.ips.add_subnet"),
+        () => addSubnet(ctx, server, again),
+        "primary",
+        "plus",
+      ),
+    );
+    const loose = value.addresses.filter((a) => a.subnet === null);
+    const unset = loose.filter((a) => !a.kind && canChangeUse(a)).length;
+    const narrow = columns.filter((c) => c !== t("ui.ips.col.use"));
     root.replaceChildren(
       ...(server.online ? [] : [notice(t("ui.ips.offline"), "warn")]),
       help,
-      value.addresses.length
-        ? table(
-            t("ui.ips.table", { server: server.name }),
-            columns,
-            value.addresses.map((a) => row(a, value.addresses, server)),
-          )
-        : empty("addresses", t("ui.ips.empty"), t("ui.ips.empty_text")),
+      ...value.subnets.map((s) => {
+        const inside = value.addresses.filter((a) => a.subnet === s.cidr);
+        const shown = inside.filter(inSubnet);
+        return subnetPart(ctx, server, s, inside, {
+          owner: s.owner && whose(ctx, s.owner, s.team!.name, null),
+          again,
+          give: (address, serviceId) => give(address, serviceId, server),
+          table:
+            shown.length > 0 &&
+            table(
+              t("ui.ips.table", { server: s.cidr }),
+              narrow,
+              shown.map((a) =>
+                row(a, value.addresses, server).filter((_, i) => i !== 1),
+              ),
+            ),
+        });
+      }),
+      ...(loose.length
+        ? [
+            h(
+              "section",
+              { className: "stack" },
+              value.subnets.length > 0 && h("h2", null, t("ui.ips.others")),
+              unset > 0 &&
+                h(
+                  "p",
+                  { className: "row nowrap" },
+                  h("i", { className: "cell unset" }),
+                  t("ui.ips.unset_count", { count: unset }),
+                ),
+              table(
+                t("ui.ips.table", { server: server.name }),
+                columns,
+                loose.map((a) => row(a, value.addresses, server)),
+              ),
+            ),
+          ]
+        : value.subnets.length
+          ? []
+          : [empty("addresses", t("ui.ips.empty"), t("ui.ips.empty_text"))]),
     );
   }
 
@@ -213,6 +267,7 @@ export function render(ctx: Ctx) {
         else node.value = a.kind ?? "none";
       },
     );
+    if (!a.kind) node.className = "unset";
     node.ariaLabel = t("ui.ips.use_of", { address: a.address });
     node.disabled = !server.online;
     return node;
@@ -245,89 +300,23 @@ export function render(ctx: Ctx) {
     if (action === "assign") showHelp(server);
   }
 
-  async function assign(a: Address, server: Server) {
-    let serviceId = "";
-    const search = h("input", {
-      type: "search",
-      maxLength: 200,
-      placeholder: t("ui.ips.search"),
-      ariaLabel: t("ui.ips.search"),
-    });
-    const found = h("div", { className: "scroll" });
-    const count = h("p", { className: "muted small", role: "status" });
-    let last = 0;
-    async function look() {
-      const mine = ++last;
-      const got = await call("ips.services", {
-        serverId: server.id,
-        search: search.value,
-      });
-      // An older answer never covers a newer one.
-      if (!got || mine !== last) return;
-      const { services, more } = got.value;
-      serviceId = "";
-      go.disabled = true;
-      found.replaceChildren(
-        choices(
-          t("ui.ips.to"),
-          services.map((s) => ({
-            value: s.id,
-            label: s.customer,
-            text: t("ui.ips.service", {
-              product: s.product_name,
-              order: s.order_id,
-            }),
-            mark: initials(s.customer),
-          })),
-          null,
-          (id) => {
-            serviceId = id;
-            go.disabled = false;
-          },
-          "serviceId",
-        ),
-      );
-      count.textContent = more
-        ? t("ui.ips.more_services")
-        : services.length
-          ? ""
-          : t(
-              search.value.trim()
-                ? "ui.common.no_results"
-                : "ui.ips.no_service",
-            );
-    }
-    let wait: ReturnType<typeof setTimeout>;
-    search.oninput = () => {
-      clearTimeout(wait);
-      wait = setTimeout(look, 300);
-    };
-    const asked = confirm(ctx, {
+  const assign = (a: Address, server: Server) =>
+    pickService(ctx, server.id, {
       title: t("ui.ips.assign_title", { address: a.address }),
-      text: h(
-        "div",
-        { className: "stack" },
-        h("p", { className: "muted" }, t("ui.ips.assign_text")),
-        search,
-        found,
-        count,
-      ),
+      text: t("ui.ips.assign_text"),
       action: t("ui.ips.assign"),
+      run: (serviceId) => give(a.address, serviceId, server),
     });
-    // The dialog is open already: nothing to press until a service is picked.
-    const go = document
-      .querySelector("dialog[open]")!
-      .querySelector<HTMLButtonElement>("button.primary")!;
-    go.disabled = true;
-    await look();
-    if (!(await asked)) return;
+
+  async function give(address: string, serviceId: string, server: Server) {
     const done = await call("ips.assign", {
       serverId: server.id,
-      address: a.address,
+      address,
       serviceId,
     });
-    if (done) return list(server.id);
-    showHelp(server);
+    if (done) void list(server.id);
+    else showHelp(server);
+    return !!done;
   }
 
   async function release(a: Address, all: Address[], server: Server) {

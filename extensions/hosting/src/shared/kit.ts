@@ -27,7 +27,7 @@ export interface Ctx {
   ): Promise<{ value: Value<Functions[F]> } | null>;
 }
 
-type Child = Node | string | number | null | undefined | false;
+export type Child = Node | string | number | null | undefined | false;
 type Props<E> = {
   [
     K in keyof E as K extends "innerHTML" | "outerHTML" | "style" ? never : K
@@ -565,6 +565,8 @@ export const confirm = (
     text: Child;
     action: string;
     danger?: boolean;
+    /** What pressing it does: the dialog stays open, with what went wrong, when it says no. */
+    run?: () => Promise<boolean>;
   },
 ): Promise<boolean> =>
   new Promise((resolve) => {
@@ -581,7 +583,8 @@ export const confirm = (
         button(t("ui.common.cancel"), () => dialog.close()),
         button(
           ask.action,
-          () => {
+          async () => {
+            if (ask.run && !(await ask.run())) return;
             yes = true;
             dialog.close();
           },
