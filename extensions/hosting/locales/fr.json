@@ -112,6 +112,8 @@
   "ui.error.callback_not_approved": "L'adresse des notifications n'est pas approuvée. Enregistrez à nouveau l'intégration.",
   "ui.error.callback_failed": "La facturation n'a pas accepté la notification.",
   "ui.error.callback_refused": "Les notifications ne peuvent pas atteindre cette adresse. Si elle est sur un réseau privé, cochez la case.",
+  "ui.error.callback_unresolved": "Le nom de cette adresse est introuvable. Vérifiez son écriture ou réessayez dans une minute.",
+  "ui.error.destinations_full": "Les avis vont déjà au nombre maximal d'adresses. Désactivez une intégration que vous n'utilisez plus, puis réessayez.",
   "ui.error.admin_only": "Seul un administrateur de {brand} peut confirmer une adresse privée. Demandez à un administrateur de le faire.",
   "ui.error.name_taken": "Une autre facturation porte maintenant ce nom. Renommez-la, puis réessayez.",
   "ui.error.link_missing": "Le texte doit contenir {link}.",

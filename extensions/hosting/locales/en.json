@@ -112,6 +112,8 @@
   "ui.error.callback_not_approved": "The address for notices is not approved. Save the integration again.",
   "ui.error.callback_failed": "The billing did not accept the notice.",
   "ui.error.callback_refused": "Notices cannot reach this address. If it is on a private network, tick the box.",
+  "ui.error.callback_unresolved": "The name of this address was not found. Check how it is written, or try again in a minute.",
+  "ui.error.destinations_full": "Notices already go to as many addresses as possible. Turn off an integration you no longer use, then try again.",
   "ui.error.admin_only": "Only an administrator of {brand} can confirm a private address. Ask one to do this.",
   "ui.error.name_taken": "Another billing system has this name now. Rename that one, then try again.",
   "ui.error.link_missing": "The text must contain {link}.",

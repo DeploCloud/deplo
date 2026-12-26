@@ -132,17 +132,21 @@ async function nameTaken(name: string, id?: string): Promise<boolean> {
   );
 }
 
+/** How many addresses Deplo approves for one extension. */
+const MAX_ORIGINS = 20;
+
 /** Lets notices go to `origin`, as a public address or as a private one. */
 async function approve(
   origin: string,
   allowPrivate: boolean,
 ): Promise<Result<null>> {
-  const { code } = await attempt("destinations.approve", {
+  const done = await attempt("destinations.approve", {
     op: "approve",
     origin,
     allowPrivate,
   });
-  if (!code) return ok(null);
+  if (done.code === undefined) return ok(null);
+  const { code, message } = done;
   if (code === "FORBIDDEN" && allowPrivate)
     return refuse(
       "admin_only",
@@ -150,6 +154,26 @@ async function approve(
       "Only an instance admin may confirm a private address.",
       { field: "allowPrivate" },
     );
+  if (code === "BAD_INPUT") {
+    // One code for every reason: only Deplo's words tell a name that is not found.
+    if (/could not be looked up/.test(message))
+      return refuse(
+        "callback_unresolved",
+        "provider",
+        `The name in ${origin} was not found.`,
+        { field: "callbackUrl" },
+      );
+    const { value: now } = await attempt("destinations.approve", {
+      op: "list",
+    });
+    if (now && now.length >= MAX_ORIGINS)
+      return refuse(
+        "destinations_full",
+        "provider",
+        `Notices already go to ${MAX_ORIGINS} addresses. Turn off an integration you no longer use.`,
+        { field: "callbackUrl" },
+      );
+  }
   if (code === "BAD_INPUT" || code === "FORBIDDEN")
     return wrong(
       "callbackUrl",

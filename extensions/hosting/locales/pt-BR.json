@@ -112,6 +112,8 @@
   "ui.error.callback_not_approved": "O endereço dos avisos não está aprovado. Salve a integração de novo.",
   "ui.error.callback_failed": "O faturamento não aceitou o aviso.",
   "ui.error.callback_refused": "Os avisos não conseguem chegar a este endereço. Se ele está em uma rede privada, marque a caixa.",
+  "ui.error.callback_unresolved": "O nome deste endereço não foi encontrado. Confira como está escrito ou tente de novo em um minuto.",
+  "ui.error.destinations_full": "Os avisos já vão para o número máximo de endereços. Desative uma integração que você não usa mais e tente de novo.",
   "ui.error.admin_only": "Só um administrador do {brand} pode confirmar um endereço privado. Peça a um administrador para fazer isso.",
   "ui.error.name_taken": "Outro faturamento tem este nome agora. Mude o nome dele e tente de novo.",
   "ui.error.link_missing": "O texto deve conter {link}.",

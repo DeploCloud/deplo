@@ -112,6 +112,8 @@
   "ui.error.callback_not_approved": "Die Adresse für Benachrichtigungen ist nicht freigegeben. Speichere die Integration erneut.",
   "ui.error.callback_failed": "Die Abrechnung hat die Benachrichtigung nicht angenommen.",
   "ui.error.callback_refused": "Benachrichtigungen können diese Adresse nicht erreichen. Liegt sie in einem privaten Netz, setze das Häkchen.",
+  "ui.error.callback_unresolved": "Der Name dieser Adresse wurde nicht gefunden. Prüfe die Schreibweise oder versuche es in einer Minute erneut.",
+  "ui.error.destinations_full": "Benachrichtigungen gehen schon an so viele Adressen wie möglich. Deaktiviere eine Integration, die du nicht mehr brauchst, und versuche es erneut.",
   "ui.error.admin_only": "Nur ein Administrator von {brand} kann eine private Adresse bestätigen. Bitte einen Administrator darum.",
   "ui.error.name_taken": "Eine andere Abrechnung hat jetzt diesen Namen. Benenne sie um und versuch es noch einmal.",
   "ui.error.link_missing": "Der Text muss {link} enthalten.",

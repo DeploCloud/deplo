@@ -112,6 +112,8 @@
   "ui.error.callback_not_approved": "La dirección para los avisos no está aprobada. Guarda de nuevo la integración.",
   "ui.error.callback_failed": "La facturación no aceptó el aviso.",
   "ui.error.callback_refused": "Los avisos no pueden llegar a esta dirección. Si está en una red privada, marca la casilla.",
+  "ui.error.callback_unresolved": "No se encontró el nombre de esta dirección. Revisa cómo está escrito o reintenta en un minuto.",
+  "ui.error.destinations_full": "Los avisos ya van al máximo de direcciones posible. Desactiva una integración que ya no uses y reintenta.",
   "ui.error.admin_only": "Solo un administrador de {brand} puede confirmar una dirección privada. Pide a un administrador que lo haga.",
   "ui.error.name_taken": "Ahora otra facturación tiene este nombre. Cambia el nombre de esa y vuelve a intentarlo.",
   "ui.error.link_missing": "El texto debe contener {link}.",

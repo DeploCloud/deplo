@@ -112,6 +112,8 @@
   "ui.error.callback_not_approved": "L'indirizzo per gli avvisi non è approvato. Salva di nuovo l'integrazione.",
   "ui.error.callback_failed": "Il billing non ha accettato l'avviso.",
   "ui.error.callback_refused": "Gli avvisi non possono arrivare a questo indirizzo. Se è in una rete privata, spunta la casella.",
+  "ui.error.callback_unresolved": "Il nome di questo indirizzo non è stato trovato. Controlla come è scritto, o riprova tra un minuto.",
+  "ui.error.destinations_full": "Gli avvisi vanno già al numero massimo di indirizzi. Disattiva un'integrazione che non usi più, poi riprova.",
   "ui.error.admin_only": "Solo un amministratore di {brand} può confermare un indirizzo privato. Chiedi a un amministratore di farlo.",
   "ui.error.name_taken": "Ora un altro billing ha questo nome. Rinomina quello, poi riprova.",
   "ui.error.link_missing": "Il testo deve contenere {link}.",
