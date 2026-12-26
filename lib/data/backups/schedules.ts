@@ -219,7 +219,7 @@ export async function toggleBackup(
   await requireBackupCapability(b, "manage_backups");
   await getDb()
     .update(backupsTable)
-    .set({ enabled })
+    .set({ enabled, ...(enabled ? {} : { queuedAt: null, secondTry: false }) })
     .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)));
   await recordActivity(
     "backup",

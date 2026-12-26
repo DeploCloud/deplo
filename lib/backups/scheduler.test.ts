@@ -350,6 +350,7 @@ test("after a Deplo move, no backup schedule fires until an admin turns them on"
 // c49: lab-kit-c's backup missed its 1 s pause on a busy one-core member and simply failed.
 test("a scheduled backup that missed its pause is tried once more later in the hour; only a second miss fails", async (t) => {
   let missed = 0;
+  let during = async (): Promise<unknown> => undefined;
   __setAgentConnectorForTest(async () => {
     const conn = {
       hello: async () => ({
@@ -357,6 +358,7 @@ test("a scheduled backup that missed its pause is tried once more later in the h
       }),
       async *backup() {
         missed++;
+        await during();
         yield {
           result: {
             ok: false,
@@ -392,6 +394,12 @@ test("a scheduled backup that missed its pause is tried once more later in the h
   assert.match((await said()).at(-1)!, /^Backup of .* failed a second time: /);
   await tick(at(30));
   assert.equal(missed, 2, "no third try");
+
+  during = () => db.update(backupsTable).set({ enabled: false });
+  await tick(at(60));
+  assert.equal(missed, 3);
+  const [off] = await db.select().from(backupsTable);
+  assert.equal(off!.queuedAt, null, "turned off meanwhile, nothing waits");
 });
 
 test("backups run side by side across servers, one at a time on each", async (t) => {

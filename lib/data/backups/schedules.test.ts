@@ -199,6 +199,28 @@ test("toggleBackup / updateBackup / deleteBackup", async () => {
   );
 });
 
+test("a run queued when its schedule is turned off does not start when it is turned on again", async () => {
+  await seedBackup(db, {
+    id: "bkp_q",
+    destinationId: "s3_1",
+    databaseId: "db_1",
+  });
+  await db
+    .update(backupsTable)
+    .set({ queuedAt: "2026-01-01T03:00:00.000Z", secondTry: true })
+    .where(eq(backupsTable.id, "bkp_q"));
+  await asUser1(async () => {
+    await toggleBackup("bkp_q", false);
+    await toggleBackup("bkp_q", true);
+  });
+  const [row] = await db
+    .select()
+    .from(backupsTable)
+    .where(eq(backupsTable.id, "bkp_q"));
+  assert.equal(row!.queuedAt, null);
+  assert.equal(row!.secondTry, false);
+});
+
 test("a backup schedule fires at most every 15 minutes", async () => {
   await asUser1(async () => {
     for (const schedule of ["* * * * *", "*/5 * * * *", "0-30 * * * *"])

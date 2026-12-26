@@ -257,7 +257,8 @@ async function runLane(
         secondTry: retry !== undefined,
         ...(retry ? { queuedAt: new Date(retry).toISOString() } : {}),
       })
-      .where(eq(backupsTable.id, b.id));
+      // Turned off while it ran: nothing is left waiting for the day it is turned on again.
+      .where(and(eq(backupsTable.id, b.id), eq(backupsTable.enabled, true)));
   } catch (e) {
     console.warn(
       `[backups] scheduled backup ${b.id} errored: ${e instanceof Error ? e.message : String(e)}`,
