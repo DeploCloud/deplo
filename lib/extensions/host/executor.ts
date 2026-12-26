@@ -31,6 +31,7 @@ import { getDatabase, listDatabases } from "../../data/databases/rows";
 import {
   runStorageCall,
   storageRefusal,
+  type StorageRead,
 } from "../../data/extension-storage/calls";
 import {
   cancelAllDeployments,
@@ -472,7 +473,7 @@ export function runWrite(
   return (WRITES[action] as (i: unknown) => Promise<unknown>)(input);
 }
 
-export { storageRefusal, V1Error };
+export { storageRefusal, type StorageRead, V1Error };
 
 // Postgres said no to a value: a key taken is CONFLICT, a value off its column's type is BAD_INPUT.
 function storageFailure(e: unknown): unknown {
@@ -499,9 +500,10 @@ export async function runStorage(
   call: StorageCall,
   input: Record<string, unknown>,
   slug: string,
+  read: StorageRead,
 ): Promise<unknown> {
   try {
-    return await runStorageCall(slug, call, input);
+    return await runStorageCall(slug, call, input, read);
   } catch (e) {
     throw storageFailure(e);
   }

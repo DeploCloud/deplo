@@ -403,6 +403,53 @@ test("a key too long for its index is BAD_INPUT, not Deplo's own fault", async (
   );
 });
 
+const fill = (rows: number, mb: number) =>
+  pg.query(
+    `insert into ext_store.item (id, n, note) select 'big' || g, g, repeat('é', ${(mb * 1024 * 1024) / 2}) from generate_series(1, ${rows}) g`,
+  );
+
+test("an answer past 8 MB is refused with its limit, and a smaller one passes", async () => {
+  await fill(9, 1);
+  const run = await cron();
+  const r = await call(run, "storage.select", { table: "item" });
+  assert.deepEqual(r, {
+    ok: false,
+    code: "BAD_INPUT",
+    message: "One answer may hold 8 MB: ask for fewer rows or columns.",
+    refusal: false,
+  });
+  assert.deepEqual(
+    (
+      (await value(run, "storage.select", {
+        table: "item",
+        orderBy: [{ column: "n", direction: "desc" }],
+        limit: 7,
+      })) as { n: number }[]
+    ).map((row) => row.n),
+    [9, 8, 7, 6, 5, 4, 3],
+  );
+  assert.equal((await ids(run, {})).length, 9);
+});
+
+test("the answers of one run hold 64 MB in all, asked together or not", async () => {
+  await fill(7, 1);
+  const ctx = {
+    run: await cron(),
+    manifest: {} as never,
+    calls: 0,
+    toasts: [],
+  };
+  const all = () =>
+    hostCall(ctx, "storage.select", JSON.stringify({ table: "item" }));
+  const answers = await Promise.all(Array.from({ length: 10 }, all));
+  assert.equal(answers.filter((a) => a.ok).length, 9);
+  const refused = await all();
+  assert.equal(
+    !refused.ok && refused.message,
+    "One run may read 64 MB of storage.",
+  );
+});
+
 const ids = async (run: Run, where: unknown) =>
   (
     (await value(run, "storage.select", {

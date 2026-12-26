@@ -42,6 +42,7 @@ import {
   runStorage,
   runWrite,
   storageRefusal,
+  type StorageRead,
   V1Error,
 } from "./executor";
 import { runInstance } from "./executor-instance";
@@ -61,6 +62,8 @@ export interface CallContext {
   calls: number;
   // What the worker said to the person whose click this is, in order.
   toasts: Toast[];
+  // What its storage calls read, against the limit of a run.
+  read?: StorageRead;
 }
 
 export const TOASTS_PER_RUN = 5;
@@ -301,7 +304,7 @@ async function answer(
       return {
         ok: true,
         value: await executeOwn(decision, (slug) =>
-          runStorage(storage, parsed, slug),
+          runStorage(storage, parsed, slug, (ctx.read ??= { bytes: 0 })),
         ),
       };
     }
