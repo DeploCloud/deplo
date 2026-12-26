@@ -1,4 +1,5 @@
 import {
+  allPages,
   assertFullName,
   call,
   fetchRaw,
@@ -72,12 +73,15 @@ export const bitbucket: GitProviderApi = {
   },
 
   async listBranches(c, fullName) {
-    const res = await json<{ values?: { name: string }[] }>(
-      c,
-      `${bbRepo(fullName)}/refs/branches?pagelen=100`,
-      { auth: bbAuth(c) },
-    );
-    return (res.values ?? []).map((b) => b.name);
+    const rows = await allPages(PER_PAGE, async (page) => {
+      const res = await json<{ values?: { name: string }[] }>(
+        c,
+        `${bbRepo(fullName)}/refs/branches?pagelen=${PER_PAGE}&page=${page}`,
+        { auth: bbAuth(c) },
+      );
+      return res.values ?? [];
+    });
+    return rows.map((b) => b.name);
   },
 
   async listWebhooks(c, fullName) {

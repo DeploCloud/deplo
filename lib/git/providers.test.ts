@@ -126,6 +126,46 @@ test("gitlab: a push of more commits than it lists names no files", () => {
   assert.deepEqual(p.event.changedPaths, []);
 });
 
+test("every page of a long list is read, at the size each host hands out", async (t) => {
+  const real = globalThis.fetch;
+  t.after(() => (globalThis.fetch = real));
+  const names = Array.from({ length: 130 }, (_, i) => `b${i}`);
+  globalThis.fetch = (async (input: string | URL) => {
+    const q = new URL(String(input)).searchParams;
+    const asked = Number(
+      q.get("limit") ?? q.get("per_page") ?? q.get("pagelen"),
+    );
+    const size = Math.min(asked, q.has("limit") ? 50 : 100);
+    const from = (Number(q.get("page") ?? 1) - 1) * size;
+    const rows = names.slice(from, from + size).map((name) => ({
+      name,
+      path: name,
+      type: "blob",
+      full_name: `acme/${name}`,
+      updated_at: "",
+    }));
+    return Response.json(q.has("pagelen") ? { values: rows } : rows);
+  }) as typeof fetch;
+  const cred = (provider: "gitlab" | "bitbucket" | "gitea") => ({
+    provider,
+    baseUrl: "https://git.acme.com",
+    username: "u",
+    token: "t",
+    allowPrivate: true,
+  });
+  for (const id of ["gitlab", "bitbucket", "gitea"] as const)
+    assert.equal(
+      (await api(id).listBranches(cred(id), "acme/site")).length,
+      130,
+      `${id} branches`,
+    );
+  assert.equal((await api("gitea").listRepos(cred("gitea"))).length, 130);
+  assert.equal(
+    (await api("gitlab").listTree(cred("gitlab"), "acme/site", "main")).length,
+    130,
+  );
+});
+
 test("gitlab: a tag push is flagged as a tag", () => {
   const [p] = api("gitlab").parsePush(
     headers({ "x-gitlab-event": "Tag Push Hook" }),

@@ -151,12 +151,10 @@ export function RepoBrowser({
       const call = latest(branchesCall);
       const names = await fetchBranches(id, repo.fullName, call.signal);
       if (call.signal.aborted || !names.length) return;
-      setBranches(names);
-      const want = preferred && names.includes(preferred) ? preferred : null;
-      setBranch(
-        want ??
-          (names.includes(repo.defaultBranch) ? repo.defaultBranch : names[0]),
-      );
+      // A long list is cut short, so a branch missing from it is still the one to keep.
+      const want = preferred || repo.defaultBranch;
+      setBranches(names.includes(want) ? names : [want, ...names]);
+      setBranch(want);
     },
     [fetchBranches],
   );

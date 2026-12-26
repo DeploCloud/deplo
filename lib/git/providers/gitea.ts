@@ -1,15 +1,11 @@
 import { parsePushEvent } from "../../deploy/git-webhook";
 
-import {
-  assertFullName,
-  call,
-  fetchRaw,
-  json,
-  PER_PAGE,
-  REPO_PAGES,
-} from "./api-client";
+import { allPages, assertFullName, call, fetchRaw, json } from "./api-client";
 import { hmacHex, sameSecret } from "./signature";
 import type { GitCredential, GitProviderApi, RepoSummary } from "./types";
+
+// Gitea hands out 50 at most unless its owner raised it: asking for more would read a full page as the last.
+const PER_PAGE = 50;
 
 export const giAuth = (c: GitCredential) => ({
   Authorization: `token ${c.token}`,
@@ -33,9 +29,8 @@ export const gitea: GitProviderApi = {
   },
 
   async listRepos(c) {
-    const out: RepoSummary[] = [];
-    for (let page = 1; page <= REPO_PAGES; page++) {
-      const rows = await json<
+    const rows = await allPages(PER_PAGE, (page) =>
+      json<
         {
           full_name: string;
           name: string;
@@ -47,28 +42,27 @@ export const gitea: GitProviderApi = {
         }[]
       >(c, `/api/v1/user/repos?limit=${PER_PAGE}&page=${page}`, {
         auth: giAuth(c),
-      });
-      for (const r of rows) {
-        out.push({
-          fullName: r.full_name,
-          name: r.name,
-          private: r.private,
-          defaultBranch: r.default_branch || "main",
-          url: r.html_url,
-          updatedAt: r.updated_at,
-          createdAt: r.created_at,
-        });
-      }
-      if (rows.length < PER_PAGE) break;
-    }
+      }),
+    );
+    const out: RepoSummary[] = rows.map((r) => ({
+      fullName: r.full_name,
+      name: r.name,
+      private: r.private,
+      defaultBranch: r.default_branch || "main",
+      url: r.html_url,
+      updatedAt: r.updated_at,
+      createdAt: r.created_at,
+    }));
     return out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   },
 
   async listBranches(c, fullName) {
-    const rows = await json<{ name: string }[]>(
-      c,
-      `${giRepo(fullName)}/branches?limit=100`,
-      { auth: giAuth(c) },
+    const rows = await allPages(PER_PAGE, (page) =>
+      json<{ name: string }[]>(
+        c,
+        `${giRepo(fullName)}/branches?limit=${PER_PAGE}&page=${page}`,
+        { auth: giAuth(c) },
+      ),
     );
     return rows.map((b) => b.name);
   },

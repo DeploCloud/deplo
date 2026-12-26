@@ -245,3 +245,29 @@ test("a body signed with the wrong secret is still a 401", async () => {
   assert.equal(res.status, 401);
   assert.deepEqual(await deployments(), []);
 });
+
+test("a repository's branches are listed past the first hundred", async (t) => {
+  const real = globalThis.fetch;
+  t.after(() => (globalThis.fetch = real));
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  await db.update(githubAppsTable).set({
+    privateKeyEnc: encryptSecret(
+      privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+    ),
+  });
+  const names = Array.from({ length: 130 }, (_, i) => `b${i}`);
+  globalThis.fetch = (async (input: string | URL) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/access_tokens"))
+      return Response.json({ token: "ghs_x", expires_at: "2999-01-01" });
+    const from = (Number(url.searchParams.get("page") ?? 1) - 1) * 100;
+    return Response.json(
+      names.slice(from, from + 100).map((name) => ({ name })),
+    );
+  }) as typeof fetch;
+  const branches = await runWithIdentity(
+    { userId: "u_victim", teamId: TEAM_A },
+    () => listRepoBranches("ghi_victim", "victimorg/private-app"),
+  );
+  assert.equal(branches.length, 130);
+});

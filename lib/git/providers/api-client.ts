@@ -95,6 +95,22 @@ export async function json<T>(
   return (await call(c, path, init)).json() as Promise<T>;
 }
 
+const LIST_PAGES = 10;
+
+/** A list the host hands out in pages, up to ten of them. */
+export async function allPages<T>(
+  perPage: number,
+  read: (page: number) => Promise<T[]>,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let page = 1; page <= LIST_PAGES; page++) {
+    const rows = await read(page);
+    out.push(...rows);
+    if (rows.length < perPage) break;
+  }
+  return out;
+}
+
 async function readCapped(res: Response): Promise<Buffer | null> {
   if (!res.ok) return null;
   const len = Number(res.headers.get("content-length") ?? "0");

@@ -19,6 +19,7 @@ import {
   type AccessRequirement,
 } from "../git/provider-access";
 import { requireActiveTeamId, requireTeamWide } from "../membership";
+import { allPages } from "../git/providers/api-client";
 import type { GithubApp, GithubInstallation } from "../types/git";
 import {
   ANON,
@@ -340,17 +341,18 @@ export async function listRepoBranches(
     throw userError("integrations.git.repoInvalid");
   await assertInstallationInActiveTeam(installationId);
   const token = await getInstallationToken(installationId);
-  const res = await githubFetch(`/repos/${fullName}/branches?per_page=100`, {
-    token,
-    installationId,
-    githubPriority: priority,
+  const rows = await allPages(100, async (page) => {
+    const res = await githubFetch(
+      `/repos/${fullName}/branches?per_page=100&page=${page}`,
+      { token, installationId, githubPriority: priority },
+    );
+    if (!res.ok)
+      throw userError("integrations.github.branchListFailed", {
+        status: String(res.status),
+      });
+    return (await res.json()) as { name: string }[];
   });
-  if (!res.ok)
-    throw userError("integrations.github.branchListFailed", {
-      status: String(res.status),
-    });
-  const json = (await res.json()) as { name: string }[];
-  return json.map((b) => b.name);
+  return rows.map((b) => b.name);
 }
 
 /** A read as the installation when there is one, otherwise from this instance's own address. */
