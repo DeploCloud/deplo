@@ -38,6 +38,7 @@ export function consoleRpc(
     let pending: Buffer[] | null = [];
     let exitCb: ((error?: string) => void) | null = null;
     let closed = false;
+    let ended = false;
     const fanout = (buf: Buffer) => {
       if (subs.size === 0 && pending) {
         pending.push(buf);
@@ -47,7 +48,8 @@ export function consoleRpc(
     };
     stream.on("data", (c: LogChunk) => fanout(Buffer.from(c.data)));
     const end = (error?: string) => {
-      if (closed) return;
+      if (closed || ended) return;
+      ended = true;
       exitCb?.(error);
     };
     stream.on("end", () => end());
