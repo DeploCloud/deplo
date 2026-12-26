@@ -48,7 +48,10 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-/** On a narrow screen it scrolls inside its own box, never the page. */
+/**
+ * On a phone each row is a card, and each value has its column's name beside it.
+ * The roles are written out because a table drawn as cards loses its own.
+ */
 export const table = (
   caption: string,
   columns: string[],
@@ -59,17 +62,38 @@ export const table = (
     { className: "table", role: "region", ariaLabel: caption, tabIndex: 0 },
     h(
       "table",
-      null,
+      { role: "table" },
       h("caption", { className: "hidden" }, caption),
       h(
         "thead",
-        null,
-        h("tr", null, ...columns.map((c) => h("th", { scope: "col" }, c))),
+        { role: "rowgroup" },
+        h(
+          "tr",
+          { role: "row" },
+          ...columns.map((c) =>
+            h("th", { scope: "col", role: "columnheader" }, c),
+          ),
+        ),
       ),
       h(
         "tbody",
-        null,
-        ...rows.map((r) => h("tr", null, ...r.map((c) => h("td", null, c)))),
+        { role: "rowgroup" },
+        ...rows.map((r) =>
+          h(
+            "tr",
+            { role: "row" },
+            ...r.map((c, i) =>
+              h(
+                "td",
+                {
+                  role: "cell",
+                  ...(columns[i] ? { "data-label": columns[i] } : {}),
+                },
+                c,
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );

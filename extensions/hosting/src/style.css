@@ -238,6 +238,78 @@ tbody tr:last-child td {
   border-bottom: 0;
 }
 
+@media (max-width: 768px) {
+  .table {
+    overflow: visible;
+    border: 0;
+  }
+
+  .table table,
+  .table td:not([data-label]) {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The empty text after the slash is what a screen reader gets: it reads the header already. */
+  .table td::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    color: var(--muted-foreground);
+  }
+
+  .table td:not([data-label])::before {
+    content: none;
+  }
+
+  .table td:empty {
+    display: none;
+  }
+
+  .table td :not(button, option) {
+    white-space: normal;
+  }
+
+  .table td > :is(.badge, button) {
+    justify-self: start;
+  }
+
+  .table td .row {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
 dialog {
   box-sizing: border-box;
   width: min(480px, calc(100vw - 32px));
