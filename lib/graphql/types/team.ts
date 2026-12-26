@@ -141,7 +141,7 @@ builder.mutationFields((t) => ({
     type: TeamRef,
     authScopes: { loggedIn: true },
     description:
-      "Create a new team; the viewer becomes its owner and it is made active.",
+      "Create a new team; the viewer becomes its owner and it is made active. An API token needs `manage_team` and no scope.",
     args: {
       name: t.arg.string({ required: true }),
       image: t.arg.string(),

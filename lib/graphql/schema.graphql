@@ -4957,7 +4957,9 @@ type Mutation {
   """Create a custom role for the active team."""
   createRole(input: CreateRoleInput!): TeamRole
 
-  """Create a new team; the viewer becomes its owner and it is made active."""
+  """
+  Create a new team; the viewer becomes its owner and it is made active. An API token needs `manage_team` and no scope.
+  """
   createTeam(image: String, name: String!): Team
 
   """

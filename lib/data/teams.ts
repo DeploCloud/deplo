@@ -29,6 +29,7 @@ import {
   capabilitiesForRole,
   requireTeamWide,
   teamsWhereUserHolds,
+  permissionName,
 } from "../membership";
 import { recordActivity } from "./activity";
 import { holdsAPasskey, meetsTwoFactorMandate } from "../passkey-policy";
@@ -394,8 +395,14 @@ export async function createTeam(input: {
   image?: string | null;
 }): Promise<Team> {
   const user = await assertUser();
-  if (currentIdentity()?.extension) throw userError("auth.unauthorized");
-  if (currentIdentity()?.token?.scope) throw userError("teams.scopedToken");
+  const { extension, token } = currentIdentity() ?? {};
+  if (extension) throw userError("auth.unauthorized");
+  if (token?.scope) throw userError("teams.scopedToken");
+  // A person may always start a team; a token only does what it was given.
+  if (token && !token.capabilities.includes("manage_team"))
+    throw userError("access.permissionMissing", {
+      permission: permissionName("manage_team"),
+    });
   if (!(await mayCreateTeams())) throw userError("teams.fromProvider");
   const team = await getDb().transaction((tx) =>
     insertTeam(tx, { ...input, ownerUserId: user.id }),
