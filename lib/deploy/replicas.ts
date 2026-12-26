@@ -51,9 +51,14 @@ export function composeReplicasConflicts(composeYaml: string): string[] {
   return out;
 }
 
+// compose still takes the service's own `scale:`, and refuses it beside another `deploy.replicas`.
+const replicasOf = (svc: unknown): unknown => {
+  const s = svc as { deploy?: { replicas?: unknown }; scale?: unknown } | null;
+  return s?.deploy?.replicas ?? s?.scale;
+};
+
 function replicasAreInterpolated(svc: unknown): boolean {
-  const n = (svc as { deploy?: { replicas?: unknown } } | null)?.deploy
-    ?.replicas;
+  const n = replicasOf(svc);
   return typeof n === "string" && n.includes("$");
 }
 
@@ -117,9 +122,7 @@ export function serviceKeepsOneCopy(raw: unknown): boolean {
 }
 
 export function composeServiceReplicas(svc: unknown): number {
-  const n = Number(
-    (svc as { deploy?: { replicas?: unknown } } | null)?.deploy?.replicas,
-  );
+  const n = Number(replicasOf(svc));
   return Number.isInteger(n) && n > 0 ? n : 1;
 }
 

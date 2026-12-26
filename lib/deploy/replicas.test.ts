@@ -95,6 +95,14 @@ describe("compose stacks", () => {
     assert.deepEqual(composeReplicasConflicts(filled("")), []);
   });
 
+  test("`scale:` is `deploy.replicas` by its older name", () => {
+    const scaled = (n: string) =>
+      `services:\n  web:\n    image: x\n    scale: ${n}\n    volumes:\n      - data:/data\n`;
+    assert.deepEqual(composeReplicasConflicts(scaled("3")), ["web"]);
+    assert.deepEqual(composeReplicasConflicts(scaled('"${N}"')), ["web"]);
+    assert.deepEqual(composeReplicasConflicts(scaled("1")), []);
+  });
+
   test("--scale is the same rule by another door", () => {
     const one =
       "services:\n  web:\n    image: x\n    volumes:\n      - data:/data\n  worker:\n    image: y\n";
