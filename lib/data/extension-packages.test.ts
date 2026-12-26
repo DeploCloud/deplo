@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdtempSync,
   readdirSync,
+  rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -271,6 +272,31 @@ test("a second upload of an installed slug in the same version is refused by nam
     message:
       "Uptime 1.0.0 is installed, and 1.0.0 is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
   });
+});
+
+test("an install a crash cut short is finished by uploading the package again", async () => {
+  const cut = await asAdmin(async () =>
+    installExtension((await staged()).stagedId),
+  );
+  await db.update(extensionInstallations).set({
+    updatedAt: null,
+    // Its cron failed every minute with no files to run.
+    pausedUntil: new Date(Date.now() + 3600_000).toISOString(),
+    pauses: 3,
+  });
+  assert.equal((await upload(good)).status, 409, "whole: its files are there");
+  rmSync(join(dataDir, "extensions", cut.id), { recursive: true });
+
+  const again = await staged();
+  assert.equal(again.update, null, "asked as an install");
+  const done = await asAdmin(() => installExtension(again.stagedId));
+  assert.equal(done.id, cut.id);
+  assert.ok(existsSync(join(dataDir, "extensions", cut.id, "manifest.json")));
+  const [row, ...others] = await db.select().from(extensionInstallations);
+  assert.deepEqual(others, []);
+  assert.ok(row.updatedAt);
+  assert.deepEqual([row.pausedUntil, row.pauses], [null, 0]);
+  assert.equal((await upload(good)).status, 409);
 });
 
 test("while one is installed, experimental features stay on", async () => {

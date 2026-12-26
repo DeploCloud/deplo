@@ -89,15 +89,20 @@ export async function finishInstallation(
   id: string,
   { manifest, verified, origin, signedBy }: InstallationVersion,
 ): Promise<ExtensionInstallation | undefined> {
+  const now = nowIso();
   const [row] = await tx
     .update(extensionInstallations)
+    // What it failed at while cut short, with no files to run, no longer counts.
     .set({
       version: manifestHead(manifest).version,
       manifest,
       verified,
       origin,
       signedBy,
-      updatedAt: nowIso(),
+      pausedUntil: null,
+      pauses: 0,
+      resumedAt: now,
+      updatedAt: now,
     })
     .where(
       and(

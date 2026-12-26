@@ -27,6 +27,7 @@ import { compatProblem, type CompatProblem } from "../extensions/compat";
 import {
   PACKAGE_FILE,
   installationDir,
+  installationFilesPresent,
   stagedDir,
   stagedRoot,
 } from "../extensions/files";
@@ -197,6 +198,10 @@ async function uploadProblem(
   return null;
 }
 
+// Left by a crash, and finished by the next upload. No `updatedAt` is not enough: rows older than that column have none.
+const isCutShort = async (live: ExtensionInstallation): Promise<boolean> =>
+  !live.updatedAt && !(await installationFilesPresent(live.id, live.version));
+
 const expired = (mtimeMs: number) => Date.now() - mtimeMs > STAGED_TTL_MS;
 
 // Lazy: every upload clears what was staged more than an hour ago and never installed.
@@ -222,10 +227,11 @@ export async function stageExtensionPackage(
   if (!checked.ok)
     return { ok: false, check: checked.check, message: checked.message };
   const m = checked.manifest;
-  const live = await liveInstallation(m.slug);
-  const problem = await uploadProblem(m, live);
+  const row = await liveInstallation(m.slug);
+  const problem = await uploadProblem(m, row);
   if (problem)
     return { ok: false, check: "manifest", message: problem.localized };
+  const live = row && (await isCutShort(row)) ? undefined : row;
   // Only a higher version updates: going back is an uninstall, which keeps the data.
   if (live && compareSemver(m.version, live.version) <= 0)
     return {
@@ -374,17 +380,17 @@ export async function installExtension(
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
-  const problem = await uploadProblem(
-    checked.manifest,
-    await liveInstallation(checked.manifest.slug),
-  );
+  const live = await liveInstallation(checked.manifest.slug);
+  const problem = await uploadProblem(checked.manifest, live);
   if (problem) throw problem;
   const changes = await checkSettingChanges(checked.manifest, settings);
-  const row = await installChecked(zip, checked, changes, {
-    ...UPLOAD,
-    userId,
-    actor: await personName(),
-  });
+  const row = await installChecked(
+    zip,
+    checked,
+    changes,
+    { ...UPLOAD, userId, actor: await personName() },
+    live && (await isCutShort(live)) ? live : undefined,
+  );
   await dropStaged(stagedId);
   return (await withHealth([row]))[0];
 }
