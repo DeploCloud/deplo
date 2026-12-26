@@ -40,6 +40,7 @@ let db: TestDb;
 let pg: PGlite;
 let mails: Record<string, unknown>[] = [];
 let down = false;
+let path = "/login";
 const compose = (extra: string) =>
   `services:\n  web:\n    image: acme/web:1\n${extra}`;
 const catalog = fakeCatalog({
@@ -95,7 +96,7 @@ before(async () => {
             unixMs: Date.parse(AT),
             host: "shop.acme.com",
             method: "GET",
-            path: "/login",
+            path,
             status: 200,
             clientIp: "198.51.100.8",
           },
@@ -118,6 +119,7 @@ after(async () => {
 beforeEach(async () => {
   mails = [];
   down = false;
+  path = "/login";
   await truncateAll(pg);
   await seedProfile("hosting");
   await seedIdentity(db);
@@ -198,12 +200,20 @@ test("abuse.search answers whose it was, who did not answer, and writes who sear
     matches: [
       {
         teamId: TEAM_A,
+        teamName: "Team A",
+        nowTeamId: null,
+        nowTeamName: null,
         appId: "prj_web",
+        name: "web",
+        ownerToday: false,
+        address: "shared",
         since: null,
+        until: null,
         rows: [
           {
             kind: "connection",
             at: AT,
+            serverName: "srv_1",
             protocol: "tcp",
             sourceIp: "172.20.0.4",
             sourcePort: 40000,
@@ -214,14 +224,23 @@ test("abuse.search answers whose it was, who did not answer, and writes who sear
         ],
       },
     ],
-    unreachable: ["srv_2"],
-    incomplete: ["srv_1"],
+    searched: 2,
+    unreachable: [
+      { serverId: "srv_2", serverName: "srv_2", reason: "offline" },
+    ],
+    incomplete: [{ serverId: "srv_1", serverName: "srv_1" }],
+    lost: [],
+    trimmed: [],
+    unseen: [],
+    addedLater: [],
+    truncated: false,
   });
   const visits = await run("abuse.search", { ...query, host: "shop.acme.com" });
   assert.deepEqual(visits.matches[0]!.rows, [
     {
       kind: "visit",
       at: AT,
+      serverName: "srv_1",
       host: "shop.acme.com",
       method: "GET",
       path: "/login",
@@ -229,9 +248,15 @@ test("abuse.search answers whose it was, who did not answer, and writes who sear
       clientIp: "198.51.100.8",
     },
   ]);
+  path = `/\n${"a".repeat(5000)}`;
+  const long = await run("abuse.search", { ...query, host: "shop.acme.com" });
+  const [row] = long.matches[0]!.rows;
+  assert.ok(row!.kind === "visit" && /^\/\?a{498}$/.test(row.path));
   const said = await db.select().from(activities);
   assert.deepEqual(
-    said.map((a) => [a.messageKey, a.actor, a.actorUserId, a.actorExtension]),
+    said
+      .slice(0, 2)
+      .map((a) => [a.messageKey, a.actor, a.actorUserId, a.actorExtension]),
     [
       ["instance.networkLogSearch", "Anna", USER_1, "hosting"],
       ["instance.networkLogSearch", "hosting", null, "hosting"],
@@ -262,6 +287,7 @@ test("hosting.settings.write changes only the fields given, and answers what is 
     connectionLogDays: first.connectionLogDays,
     accessLogDays: first.accessLogDays,
     cpuOvercommit: 4,
+    notApplied: [],
     panelUrl: "https://panel.acme.com",
     brandSet: false,
     appsZoneSet: false,

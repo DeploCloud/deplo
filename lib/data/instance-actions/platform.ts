@@ -1,6 +1,10 @@
 import "server-only";
 
-import type { AbuseRow, HostingSettings } from "@deplocloud/sdk/manifest";
+import type {
+  AbuseMatch,
+  AbuseRow,
+  HostingSettings,
+} from "@deplocloud/sdk/manifest";
 
 import { PRODUCT } from "../../branding/current";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
@@ -23,6 +27,7 @@ import {
 } from "../instance-settings/instance-email";
 import { readUser } from "../members/user-account";
 import {
+  type NetworkLogMatch,
   type NetworkLogRow,
   runNetworkLogSearch,
 } from "../network-logs/search";
@@ -34,6 +39,11 @@ import {
 import { requireInstanceBadge } from "./gate";
 import type { InstanceRunners } from "./runners";
 
+// A click ends at 10 seconds, whatever was found by then.
+const ABUSE_MS = 7000;
+// A visitor writes these: a thousand rows of the longest still fit in one answer.
+const clip = (s: string | undefined, max: number) =>
+  (s ?? "").slice(0, max).replace(/\p{Cc}/gu, "?");
 const EMAIL_OFF = ["instance.email.off", "instance.email.senderMissing"];
 
 export const platformActions: InstanceRunners<
@@ -48,17 +58,8 @@ export const platformActions: InstanceRunners<
   },
   "abuse.search": async (query, { actor }) => {
     requireInstanceBadge("view_abuse_logs");
-    const found = await runNetworkLogSearch(query, { actor });
-    return {
-      matches: found.matches.map(({ teamId, appId, since, rows }) => ({
-        teamId,
-        appId,
-        since,
-        rows: rows.map(abuseRow),
-      })),
-      unreachable: found.unreachable.map((s) => s.serverId),
-      incomplete: found.incomplete.map((s) => s.serverId),
-    };
+    const found = await runNetworkLogSearch(query, { actor, ms: ABUSE_MS });
+    return { ...found, matches: found.matches.map(abuseMatch) };
   },
   "email.send": async (message) => {
     requireInstanceBadge("send_email");
@@ -79,6 +80,7 @@ export const platformActions: InstanceRunners<
   },
   "hosting.settings.write": async (input, { actor }) => {
     requireInstanceBadge("manage_instance_settings");
+    let notApplied: string[] = [];
     if (input.op === "write") {
       const { graceDays, connectionLogDays, accessLogDays, cpuOvercommit } =
         input;
@@ -87,12 +89,12 @@ export const platformActions: InstanceRunners<
       if (cpuOvercommit !== undefined)
         await writeQuotaCpuOvercommit(cpuOvercommit, { actor });
       if (connectionLogDays !== undefined || accessLogDays !== undefined)
-        await writeNetworkLogDays(
+        ({ notApplied } = await writeNetworkLogDays(
           { connections: connectionLogDays, access: accessLogDays },
           { actor },
-        );
+        ));
     }
-    return hostingSettings();
+    return { ...(await hostingSettings()), notApplied };
   },
 };
 
@@ -118,11 +120,17 @@ async function hostingSettings(): Promise<HostingSettings> {
   };
 }
 
+function abuseMatch({ teamSlug: _, rows, ...m }: NetworkLogMatch): AbuseMatch {
+  return { ...m, rows: rows.map(abuseRow) };
+}
+
 function abuseRow(r: NetworkLogRow): AbuseRow {
+  const { at, serverName } = r;
   if (r.protocol !== undefined)
     return {
       kind: "connection",
-      at: r.at,
+      at,
+      serverName,
       protocol: r.protocol,
       sourceIp: r.sourceIp ?? "",
       sourcePort: r.sourcePort ?? 0,
@@ -132,10 +140,11 @@ function abuseRow(r: NetworkLogRow): AbuseRow {
     };
   return {
     kind: "visit",
-    at: r.at,
-    host: r.host ?? "",
-    method: r.method ?? "",
-    path: r.path ?? "",
+    at,
+    serverName,
+    host: clip(r.host, 253),
+    method: clip(r.method, 32),
+    path: clip(r.path, 500),
     status: r.status ?? 0,
     clientIp: r.visitorIp ?? "",
   };
