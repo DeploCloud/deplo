@@ -136,6 +136,21 @@ test("editing the compose stamps the app", async () => {
   assert.notEqual(await pendingAt("prj_1"), null);
 });
 
+test("an app does not become a Compose app with no compose file", async () => {
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A });
+  await assert.rejects(
+    asUser1(() =>
+      updateAppSource("prj_1", {
+        source: "compose",
+        repo: null,
+        dockerImage: null,
+      }),
+    ),
+    /Paste the compose file/,
+  );
+  assert.equal(await pendingAt("prj_1"), null);
+});
+
 test("a shared var stamps the apps it is linked to, and no others", async () => {
   await seedApp(db, { id: "prj_1", teamId: TEAM_A });
   await seedApp(db, { id: "prj_2", teamId: TEAM_A, slug: "prj-2" });

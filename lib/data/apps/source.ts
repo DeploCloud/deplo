@@ -41,6 +41,7 @@ import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import {
+  assertComposeGiven,
   assertComposeSavable,
   assertGitRepo,
   assertImageRef,
@@ -277,6 +278,7 @@ async function applyAppSource(
         const p = await loadAppGraph(id, tx);
         if (!p || p.teamId !== membership.teamId)
           throw userError("apps.notFound");
+        if (!move) assertComposeGiven(input.source, input.compose ?? p.compose);
         before.repo = p.repo;
         const oldIp = ipOf.get(p.serverId) ?? null;
         const oldServerId = p.serverId;
