@@ -27,7 +27,7 @@ import { localized } from "../notify/text";
 import { rateLimit } from "../security";
 import { isPaused, isPublicRun, recordFailure, recordSuccess } from "./breaker";
 import { installationDir } from "./files";
-import { executeInHost, startHost, stopHost } from "./host/process";
+import { executeInHost, isRunning, startHost, stopHost } from "./host/process";
 import type { Toast } from "./host/executor-own";
 import type { Failure, Group, Outcome } from "./host/protocol";
 import { hostCall, type CallContext } from "./host/sdk-host";
@@ -110,6 +110,7 @@ export async function runWorker(
     return stranger ? null : recordFailure(installationId);
   };
   let outcome: Outcome;
+  let switched = false;
   try {
     // Waits out an update switching version; one that switched meanwhile runs again on the new version.
     const [now] = await getDb()
@@ -153,10 +154,19 @@ export async function runWorker(
       // Bound for the language of who clicked.
       turn: AsyncLocalStorage.bind(async () => {
         const [at] = await getDb()
-          .select({ pausedUntil: extensionInstallations.pausedUntil })
+          .select({
+            pausedUntil: extensionInstallations.pausedUntil,
+            status: extensionInstallations.status,
+            version: extensionInstallations.version,
+          })
           .from(extensionInstallations)
-          .where(eq(extensionInstallations.id, installationId));
-        return at && isPaused(at) ? paused(at) : null;
+          .where(eq(extensionInstallations.id, installationId))
+          .for("share");
+        // An update or an uninstall may have passed while it waited behind the others.
+        switched = at?.status === "active" && at.version !== row.version;
+        if (at?.status !== "active" || switched)
+          return skipped(userError("instance.extensions.off").localized);
+        return isPaused(at) ? paused(at) : null;
       }),
       ended: (o) => {
         if (!o.ok && o.failure) counted = count(o.failure, o.message);
@@ -169,6 +179,7 @@ export async function runWorker(
       .set({ finishedAt: nowIso() })
       .where(eq(extensionRuns.id, run.id));
   }
+  if (switched) return runWorker(installationId, target, opts);
   const touched = await getDb()
     .selectDistinct({ teamId: extensionDecisions.teamId })
     .from(extensionDecisions)
@@ -243,7 +254,7 @@ export async function reconcileHost(): Promise<boolean> {
   return needed;
 }
 
-/** Waits for the installation's worker runs still going, at most its worker timeout: a run older than that is over. */
+/** Waits for the installation's worker runs still going, at most its worker timeout: a run older than that is over, or still queued. */
 export async function waitForRuns(
   tx: DbTx,
   installationId: string,
@@ -267,7 +278,8 @@ export async function waitForRuns(
         ),
       )
       .limit(1);
-    if (!going || Date.now() >= deadline) return;
+    if (!going && !isRunning(manifest.slug)) return;
+    if (Date.now() >= deadline) return;
     await new Promise((r) => setTimeout(r, pollMs));
   }
 }

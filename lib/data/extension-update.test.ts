@@ -2,6 +2,7 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { and, asc, eq, like, sql } from "drizzle-orm";
@@ -22,7 +23,7 @@ import {
 } from "../db/schema/control-plane/extensions";
 import { packDepx } from "../extensions/depx-test-helpers";
 import { asAdmin, seedInstance } from "../extensions/host/host-test-helpers";
-import { stopHost } from "../extensions/host/process";
+import { isRunning, stopHost } from "../extensions/host/process";
 import { runWorker } from "../extensions/worker-run";
 import { UserError } from "../i18n/user-error";
 import { dataDir } from "../data-dir";
@@ -31,6 +32,7 @@ import {
   installExtension,
   listExtensions,
   stageExtensionPackage,
+  uninstallExtension,
   updateExtension,
   type StagedPackage,
 } from "./extension-packages";
@@ -457,4 +459,53 @@ test("an upload cannot update the profile's extension", async () => {
   );
   const [row] = await db.select().from(extensionInstallations);
   assert.deepEqual([row.version, row.origin], ["1.0.0", "profile"]);
+});
+
+// A run of this worker takes the whole second it may, so the next one waits its turn.
+const SLOW = { entry: "worker/index.mjs", runtime: "quickjs", timeoutMs: 1000 };
+const slowPkg = (version: string) =>
+  packDepx(
+    {
+      slug: "upd",
+      name: "Upd",
+      version,
+      permissions: ["cron"],
+      worker: SLOW,
+    },
+    `export const functions = {
+      slow: () => new Promise(() => {}),
+      version: () => ${JSON.stringify(version)},
+    };\n`,
+  );
+
+// A run in the VM and one behind it that has waited longer than a run may last.
+async function oneRunningOneQueued(id: string) {
+  const run = (name: string) =>
+    runWorker(id, { group: "functions", name }, { trigger: "cron" });
+  const running = run("slow");
+  const queued = run("version");
+  while (!isRunning("upd")) await sleep(10);
+  await db
+    .update(extensionRuns)
+    .set({ startedAt: new Date(Date.now() - 60_000).toISOString() })
+    .where(eq(extensionRuns.trigger, "cron"));
+  return { running, queued };
+}
+
+test("a run that waited in the queue across an update runs the new version's code", async () => {
+  const ext = await installed(slowPkg("1.0.0"));
+  const next = await stage(slowPkg("1.1.0"));
+  const { running, queued } = await oneRunningOneQueued(ext.id);
+  await apply(next);
+  await running;
+  const o = await queued;
+  assert.deepEqual(o.ok && o.value, "1.1.0");
+});
+
+test("a run that waited in the queue across an uninstall does not start", async () => {
+  const ext = await installed(slowPkg("1.0.0"));
+  const { running, queued } = await oneRunningOneQueued(ext.id);
+  await asAdmin(() => uninstallExtension(ext.id));
+  await running;
+  assert.equal((await queued).ok, false);
 });

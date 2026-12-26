@@ -249,6 +249,10 @@ export function stopHost(): void {
   child?.kill("SIGKILL");
 }
 
+/** Whether the child has a run of this extension right now, however long it queued before. */
+export const isRunning = (slug: string): boolean =>
+  !!state.watchdog && state.current?.slug === slug;
+
 export function hostPid(): number | null {
   return state.child?.pid ?? null;
 }
