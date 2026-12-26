@@ -13,6 +13,8 @@ import {
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
+import { updateAppBuild } from "../data/apps/build-settings";
+import { upsertEnv } from "../data/env";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
@@ -213,4 +215,34 @@ test("a domain change keeps the sticky cookie of an App with replicas", async ()
   assert.equal(await reroute("app_1"), "rerouted");
   assert.match(sent ?? "", /web\.example\.com/);
   assert.match(sent ?? "", /loadbalancer\.sticky\.cookie=true/);
+});
+
+test("a port saved since the deploy waits for the next one: the live route stays where the App listens", async () => {
+  await seedApp(db, { id: "app_1", slug: "web" });
+  await db.insert(domainsTable).values({
+    id: "dom_1",
+    appId: "app_1",
+    name: "web.example.com",
+    status: "valid",
+    isPrimary: true,
+    ssl: false,
+    port: 3000,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  deployed = single(null);
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    updateAppBuild("app_1", { port: 8080 }),
+  );
+
+  assert.equal(await reroute("app_1"), "rerouted");
+  assert.match(sent!, /PORT: "3000"/);
+  assert.match(sent!, /loadbalancer\.server\.port=3000/);
+  assert.doesNotMatch(sent!, /8080/);
+
+  // A PORT of the App's own says nothing about the port Deplo routes to.
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    upsertEnv({ appId: "app_1", key: "PORT", value: "9000", type: "plain" }),
+  );
+  await reroute("app_1");
+  assert.match(sent!, /loadbalancer\.server\.port=8080/);
 });

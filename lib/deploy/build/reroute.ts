@@ -158,22 +158,27 @@ async function rerouteOn(
     } else {
       const image = readStackImageFromYaml(current.yaml, name);
       if (!image) return "deferred";
-      const env =
-        readStackEnvFromYaml(current.yaml, name) ?? (await appEnv(appId));
+      const saved = await appEnv(appId);
+      const env = readStackEnvFromYaml(current.yaml, name) ?? saved;
+      const injectPort = project.source !== "docker-image";
+      const wanted = project.build.port;
+      // The container listens on the PORT it was started with: one saved since then waits for the next deploy.
+      const port =
+        injectPort && !("PORT" in saved) ? Number(env.PORT) || wanted : wanted;
       const volumes = readStackVolumesFromYaml(current.yaml, name);
       const basicAuthUsers = await basicAuthUsersValue(appId);
       rendered = renderCompose({
         ...(await appTraefikOverrides(appId)),
         name,
         image,
-        port: project.build.port,
+        port,
         appId,
         deployKey,
         network: deployNetwork(project),
-        routes,
+        routes: routes.map((r) => (r.port === wanted ? { ...r, port } : r)),
         env,
         basicAuthUsers,
-        injectPort: project.source !== "docker-image",
+        injectPort,
         volumes,
         ports: rebindPortMappings(
           parseStackPorts(current.yaml, name),
