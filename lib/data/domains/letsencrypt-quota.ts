@@ -14,6 +14,7 @@ import type { CertProvider, DomainStatus } from "../../types/domain";
 export async function assertTeamLetsencryptQuota(
   teamId: string,
   provider: CertProvider,
+  adding = 1,
 ): Promise<void> {
   if (provider !== "letsencrypt") return;
   const [domains, previews] = await Promise.all([
@@ -40,7 +41,7 @@ export async function assertTeamLetsencryptQuota(
       ),
   ]);
   assertLetsencryptQuota(
-    (domains[0]?.n ?? 0) + (previews[0]?.n ?? 0),
+    (domains[0]?.n ?? 0) + (previews[0]?.n ?? 0) + adding - 1,
     provider,
   );
 }

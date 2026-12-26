@@ -25,6 +25,53 @@ import {
   certProviderForDnsWithinQuota,
 } from "./letsencrypt-quota";
 
+/** Every refusal of `applyWwwRedirect`, for before the domain it pairs is saved. `was` is its name until now. */
+export async function assertWwwRedirect(
+  domain: Pick<Domain, "appId" | "name" | "pathPrefix" | "certProvider"> & {
+    id?: string;
+  },
+  mode: WwwRedirect,
+  teamId: string,
+  was: string = domain.name,
+): Promise<void> {
+  const all = await loadDomainsForApp(domain.appId);
+  const next = all.map((d) => (d.id === domain.id ? { ...d, ...domain } : d));
+  if (deriveWwwRedirect(domain.name, next) === mode) return;
+  const counterpart = wwwCounterpart(domain.name);
+  if (!counterpart)
+    throw userError("domains.www.noVariant", { name: domain.name });
+  if ((domain.pathPrefix ?? "").trim() && deriveWwwRedirect(was, all) !== mode)
+    throw userError("domains.www.pathRoute", {
+      name: domain.name,
+      path: domain.pathPrefix ?? "",
+    });
+  if (mode === "none") return;
+  const other = next.find((d) => d.name === counterpart);
+  if (other) {
+    if (mode === "toThis" && (other.pathPrefix ?? "").trim())
+      throw userError("domains.www.counterpartPath", {
+        name: counterpart,
+        path: other.pathPrefix ?? "",
+      });
+    return;
+  }
+  await assertPairable(counterpart, teamId);
+  const counted = all.some(
+    (d) => d.id === domain.id && d.certProvider === "letsencrypt",
+  );
+  await assertTeamLetsencryptQuota(
+    teamId,
+    domain.certProvider ?? "none",
+    counted ? 1 : 2,
+  );
+}
+
+async function assertPairable(name: string, teamId: string): Promise<void> {
+  if (await domainNameExists(name))
+    throw userError("domains.claim.otherApp", { name });
+  await assertHostnameClaimable(name, teamId);
+}
+
 export async function applyWwwRedirect(
   domain: Domain,
   mode: WwwRedirect,
@@ -33,15 +80,8 @@ export async function applyWwwRedirect(
   const all = await loadDomainsForApp(domain.appId);
   const self = all.find((d) => d.id === domain.id) ?? domain;
   if (deriveWwwRedirect(self.name, all) === mode) return;
-
-  const counterpart = wwwCounterpart(self.name);
-  if (!counterpart)
-    throw userError("domains.www.noVariant", { name: self.name });
-  if ((self.pathPrefix ?? "").trim())
-    throw userError("domains.www.pathRoute", {
-      name: self.name,
-      path: self.pathPrefix ?? "",
-    });
+  await assertWwwRedirect(self, mode, teamId);
+  const counterpart = wwwCounterpart(self.name)!;
   const other = all.find((d) => d.name === counterpart);
 
   if (mode === "none") {
@@ -62,11 +102,6 @@ export async function applyWwwRedirect(
         teamId,
       });
     } else {
-      if ((other.pathPrefix ?? "").trim())
-        throw userError("domains.www.counterpartPath", {
-          name: counterpart,
-          path: other.pathPrefix ?? "",
-        });
       await writeRedirectTo(other.id, self.name);
     }
     await movePrimaryToServingHost(domain.appId, self.name, counterpart);
@@ -174,9 +209,7 @@ async function insertPairedDomain(
     teamId: string;
   },
 ): Promise<void> {
-  if (await domainNameExists(name))
-    throw userError("domains.claim.otherApp", { name });
-  await assertHostnameClaimable(name, opts.teamId);
+  await assertPairable(name, opts.teamId);
   const status = await checkDomainDns(
     name,
     await appServerAddresses(from.appId),

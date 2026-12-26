@@ -53,7 +53,11 @@ import {
   resolveApp,
 } from "./route-config";
 import { syncProductionUrl, successorPrimary } from "./primary-domain";
-import { applyWwwRedirect, repointRedirects } from "./www-pairing";
+import {
+  applyWwwRedirect,
+  assertWwwRedirect,
+  repointRedirects,
+} from "./www-pairing";
 import {
   managedDnsDomainIds,
   provisionDomainDns,
@@ -200,6 +204,13 @@ async function addDomainUnlocked(
     membership.teamId,
     tunnel ? "cloudflare" : (config.certProvider ?? "none"),
   );
+
+  if (config.www && config.www !== "none" && !tunnel)
+    await assertWwwRedirect(
+      { appId, name: clean, pathPrefix, certProvider: config.certProvider },
+      config.www,
+      membership.teamId,
+    );
 
   const stripPrefix = Boolean(pathPrefix && config.stripPrefix);
   const existing = await loadDomainsForApp(appId);
@@ -410,6 +421,8 @@ async function updateDomainUnlocked(
     (current.certProvider ?? "letsencrypt") !== "letsencrypt"
   )
     await assertTeamLetsencryptQuota(membership.teamId, "letsencrypt");
+  if (patch.www !== undefined)
+    await assertWwwRedirect(next, patch.www, membership.teamId, current.name);
   const dns = renamed
     ? await provisionDomainDns({
         appId: current.appId,

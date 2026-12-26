@@ -339,3 +339,31 @@ test("a path route that goes leaves its hostname's www redirect in place", async
   await asUser1(() => removeDomain(api.id));
   assert.equal(await target(), "example.com", "the path was removed");
 });
+
+test("a pairing that is refused leaves nothing behind", async () => {
+  await seedApp(db, { id: "prj_2", slug: "other", status: "active" });
+  await asUser1(() => addDomain("prj_2", "www.example.com", { port: 3000 }));
+
+  await assert.rejects(
+    () =>
+      asUser1(() =>
+        addDomain("prj_1", "example.com", { port: 3000, www: "toThis" }),
+      ),
+    /already routed by another app/,
+  );
+  assert.equal(await byName("example.com"), undefined, "nothing was added");
+
+  const d = await asUser1(() =>
+    addDomain("prj_1", "old.com", { port: 3000, www: "toThis" }),
+  );
+  await assert.rejects(
+    () =>
+      asUser1(() => updateDomain(d.id, { name: "example.com", www: "toThis" })),
+    /already routed by another app/,
+  );
+  assert.equal(
+    (await byName("www.old.com"))?.redirectTo,
+    "old.com",
+    "the old name and its pair stay",
+  );
+});
