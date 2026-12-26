@@ -78,7 +78,7 @@ async function eachBatch(
 ): Promise<void> {
   await tx.execute(
     sql.raw(
-      `declare ${CURSOR} no scroll cursor for select row_to_json(t)::text as j from ${from} t`,
+      `declare ${CURSOR} no scroll cursor for select row_to_json(t.*)::text as j from ${from} t`,
     ),
   );
   for (;;) {

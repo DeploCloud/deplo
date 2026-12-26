@@ -40,6 +40,7 @@ const TABLES = {
         id: { type: "text" },
         at: { type: "timestamptz", default: "now" },
         big: { type: "bigint", nullable: true },
+        t: { type: "text", nullable: true },
       },
       primaryKey: ["id"],
       indexes: [["at"]],

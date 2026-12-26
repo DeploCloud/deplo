@@ -33,6 +33,15 @@ const SCHEMA = {
       },
       primaryKey: ["id"],
     },
+    // The names Deplo's own SQL gives its rows.
+    r: {
+      columns: {
+        r: { type: "text" },
+        t: { type: "text" },
+        w: { type: "text" },
+      },
+      primaryKey: ["r"],
+    },
   },
 };
 const withTables = { "db/schema.json": JSON.stringify(SCHEMA) };
@@ -193,6 +202,16 @@ test("every table call works on declared names, and values never become SQL", as
       orderBy: [{ column: "id" }],
     }),
     [{ id: "a" }, { id: "c" }],
+  );
+});
+
+test("a column may have the name Deplo's SQL gives a row", async () => {
+  const run = await cron();
+  const row = { r: "1", t: "2", w: "3" };
+  await value(run, "storage.insert", { table: "r", rows: [row] });
+  assert.deepEqual(
+    await value(run, "storage.select", { table: "r", where: { r: "1" } }),
+    [row],
   );
 });
 

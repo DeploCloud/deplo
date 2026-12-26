@@ -191,7 +191,9 @@ const count = async (q: SQL) =>
 // JSON from Postgres itself, so a bigint or a timestamp reads the same on every driver.
 const select = async (q: SQL) =>
   resultRows<{ j: string }>(
-    await getDb().execute(sql`select row_to_json(r)::text as j from (${q}) r`),
+    await getDb().execute(
+      sql`select row_to_json(r.*)::text as j from (${q}) r`,
+    ),
   ).map((r) => JSON.parse(r.j) as Record<string, unknown>);
 
 /** Runs one storage call in the extension's own schema; names were checked by the Judge, values travel as parameters. */
