@@ -8,7 +8,10 @@ import {
   volumeAdoptions,
 } from "../../apps/unnamed-volumes";
 import { getDb } from "../../db/client";
-import { appVolumes as appVolumesTable } from "../../db/schema/control-plane/apps";
+import {
+  apps as appsTable,
+  appVolumes as appVolumesTable,
+} from "../../db/schema/control-plane/apps";
 import { servicesOf } from "../../deploy/compose-lint/document";
 import { serverSupports } from "../../infra/agent-client/preflight";
 import { newId } from "../../ids";
@@ -69,18 +72,28 @@ export async function keepUnnamedVolumes(
       `Could not read ${unread.join(", ")} from ${unread.length === 1 ? "its registry" : "their registries"}, so a folder ${unread.length === 1 ? "it keeps" : "they keep"} data in may not be kept as a Volume yet. The next deploy tries again.`,
       "warn",
     );
+  const places = unnamedPlaces(
+    { compose: app.compose, composeStack, volumes: app.volumes },
+    declared,
+  );
+  if (places.length === 0) return [];
+
   const added: VolumeMount[] = [];
   await getDb().transaction(async (tx) => {
-    // Read again: the registry took seconds, and a Volume saved meanwhile stays.
-    const volumes = (await loadAppGraph(appId, tx))?.volumes ?? [];
-    const places = unnamedPlaces(
-      { compose: app.compose, composeStack, volumes },
-      declared,
-    );
-    if (places.length === 0) return;
+    // The registries took seconds to answer: a Storage save may have landed meanwhile.
+    await tx
+      .select({ id: appsTable.id })
+      .from(appsTable)
+      .where(eq(appsTable.id, appId))
+      .for("update");
+    const now = await loadAppGraph(appId, tx);
+    if (!now) return;
     const claims = await hostNameClaims(tx);
-    const taken = new Set(volumes.map((v) => v.name));
-    for (const place of places) {
+    const taken = new Set((now.volumes ?? []).map((v) => v.name));
+    for (const place of unnamedPlaces(
+      { compose: app.compose, composeStack, volumes: now.volumes },
+      declared,
+    )) {
       let name = unnamedVolumeName(place, taken);
       while (volumeNameClash(app, name, claims))
         name = unnamedVolumeName(place, taken);
@@ -93,10 +106,11 @@ export async function keepUnnamedVolumes(
         origin: place.origin,
       });
     }
+    if (added.length === 0) return;
     await tx.delete(appVolumesTable).where(eq(appVolumesTable.appId, appId));
     await tx
       .insert(appVolumesTable)
-      .values(volumesToRows(appId, [...volumes, ...added]));
+      .values(volumesToRows(appId, [...(now.volumes ?? []), ...added]));
   });
   if (added.length === 0) return [];
   const what = added.map(placeOf).join(", ");

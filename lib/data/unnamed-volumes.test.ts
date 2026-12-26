@@ -3,13 +3,12 @@ import assert from "node:assert/strict";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
-import { appVolumes as appVolumesTable } from "../db/schema/control-plane/apps";
+import { appVolumes } from "../db/schema/control-plane/apps";
 import { seedIdentity } from "./identity-test-helpers";
 import { seedApp, seedServer, SERVER_1 } from "./app-graph-test-helpers";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import { loadAppGraph } from "./app-graph-load";
-import { volumesToRows } from "./app-graph-rows/app";
 import { adoptionsFor, keepUnnamedVolumes } from "./apps/unnamed-volumes";
 import { keepOrigins } from "./apps/volumes";
 
@@ -96,31 +95,31 @@ describe("an App's unnamed volumes become Volumes", () => {
     );
   });
 
-  test("a Volume saved while the registry is read stays", async () => {
+  test("a Volume saved while the registries answer is not undone", async () => {
     await keepUnnamedVolumes(
       id,
       SERVER_1,
       () => {},
       async (image) => {
-        if (image === "postgres:17")
-          await db.insert(appVolumesTable).values(
-            volumesToRows(id, [
-              {
-                id: "vol_mine",
-                name: "uploads",
-                service: "web",
-                mountPath: "/uploads",
-                readOnly: false,
-              },
-            ]),
-          );
+        await db.insert(appVolumes).values({
+          volumeId: `vol_${image}`,
+          appId: id,
+          name: image === "postgres:17" ? "uploads" : "cache",
+          service: "web",
+          mountPath: image === "postgres:17" ? "/uploads" : "/cache",
+          readOnly: false,
+          type: "named",
+          position: image === "postgres:17" ? 0 : 1,
+        });
         return lookup(image);
       },
     );
-    assert.deepEqual(
-      (await loadAppGraph(id))?.volumes?.map((v) => v.name),
-      ["uploads", "fise-db-data"],
-    );
+    const app = await loadAppGraph(id);
+    assert.deepEqual(app?.volumes?.map((v) => v.name).sort(), [
+      "cache",
+      "fise-db-data",
+      "uploads",
+    ]);
   });
 
   test("an agent that cannot carry the data over gets nothing named", async () => {
