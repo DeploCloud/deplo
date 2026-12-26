@@ -603,7 +603,7 @@ export function NewAppWizard({
                   isTemplate={isTemplate}
                   installations={installations}
                   setSource={setSource}
-                  ghPreset={ghPreset}
+                  ghSelection={ghSelection}
                   setGhSelection={setGhSelection}
                   suggestName={suggestName}
                   connections={connections}

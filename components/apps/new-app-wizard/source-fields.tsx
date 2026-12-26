@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -25,7 +26,7 @@ export function SourceFields({
   isTemplate,
   installations,
   setSource,
-  ghPreset,
+  ghSelection,
   setGhSelection,
   suggestName,
   connections,
@@ -43,7 +44,7 @@ export function SourceFields({
   isTemplate: boolean;
   installations: GithubInstallationDTO[];
   setSource: (next: DeploySource) => void;
-  ghPreset: GithubSelection | null;
+  ghSelection: GithubSelection | null;
   setGhSelection: (sel: GithubSelection | null) => void;
   suggestName: (suggested: string) => void;
   connections: GitConnectionDTO[];
@@ -58,12 +59,14 @@ export function SourceFields({
   setUploadFile: (file: File | null) => void;
 }) {
   const t = useTranslations("newApp.sourceFields");
+  // The picker answers "none" until its list loads, so what was picked before Back is read once.
+  const [picked] = React.useState(ghSelection);
   return (
     <>
       {source === "github" && (
         <GithubRepoPicker
           installations={installations}
-          initial={ghPreset ?? undefined}
+          initial={picked ?? undefined}
           onUsePublicUrl={() => setSource("git")}
           onChange={(sel) => {
             setGhSelection(sel);
