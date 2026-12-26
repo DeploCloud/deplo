@@ -127,6 +127,10 @@ async function dropOldLogs(): Promise<void> {
   const { requestLogMonths, staffLogMonths } = await settings();
   await remove("billing_requests", { at: { lt: months(requestLogMonths) } });
   await remove("staff_actions", { at: { lt: months(staffLogMonths) } });
+  await remove("callbacks", {
+    state: { ne: "queued" },
+    created_at: { lt: months(requestLogMonths) },
+  });
 }
 
 const CHANGES = 2;

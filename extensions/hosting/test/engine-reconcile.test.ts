@@ -394,6 +394,21 @@ test("the logs go after the months of the settings", async () => {
       path: "/",
       status: 200,
     });
+    for (const [state, days] of [
+      ["delivered", 20],
+      ["delivered", 400],
+      ["failed", 400],
+      ["queued", 400],
+    ] as const)
+      await insert("callbacks", {
+        id: `${state} ${days}`,
+        integration_id: "int_1",
+        type: "service.ready",
+        body: "",
+        state,
+        created_at: back(days),
+        expires_at: back(days - 1),
+      });
   });
   await minute(lab);
   await lab.run(async () => {
@@ -404,6 +419,10 @@ test("the logs go after the months of the settings", async () => {
     assert.deepEqual((await all("billing_requests")).map((r) => r.id).sort(), [
       "new",
       "old",
+    ]);
+    assert.deepEqual((await all("callbacks")).map((r) => r.id).sort(), [
+      "delivered 20",
+      "queued 400",
     ]);
     assert.equal(await one("services", { id: "x" }), null);
   });
