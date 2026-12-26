@@ -160,6 +160,38 @@ test("an Environment's network names its Project's team", async () => {
   assert.equal(m!.ownerToday, false);
 });
 
+test("a stack's own network named like a team's proves nothing", async () => {
+  await pooled();
+  await seedApp(bench.db, {
+    id: "prj_site",
+    slug: "team-site",
+    teamId: TEAM_B,
+  });
+  await seedApp(bench.db, {
+    id: "prj_team",
+    slug: "team-team",
+    teamId: TEAM_B,
+  });
+  const matches = await connections(
+    {
+      appId: "prj_site",
+      slug: "team-site",
+      network: "deplo-team-site_backend",
+    },
+    // A network called `a` in this stack: Docker names it like alpha's.
+    { appId: "prj_team", slug: "team-team", network: A_NET },
+    { appId: "", slug: "", container: "", network: A_NET },
+  );
+  assert.deepEqual(
+    matches.map((m) => [m.teamId, m.nowTeamId, m.ownerToday]),
+    [
+      [TEAM_B, null, true],
+      [TEAM_B, null, true],
+      [null, null, false],
+    ],
+  );
+});
+
 test("on a stack's own network the container's team is the proof, else the owner is only today's", async () => {
   await pooled();
   await moveApp("prj_web", TEAM_B);

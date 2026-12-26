@@ -62,6 +62,10 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const after = (s: string, prefix: string) =>
   s.startsWith(prefix) ? s.slice(prefix.length) : "";
 
+const TEAM_NETWORK = /^deplo-team-(team_[a-z0-9]+)$/;
+/** The slug of the stack that could own a network, which Docker names `deplo-<slug>_<network>`. */
+const stackOf = (network: string) => /^deplo-([^_]+)_/.exec(network)?.[1] ?? "";
+
 export const holdCovers = (h: Hold, ms: number) =>
   Date.parse(h.assignedAt) <= ms &&
   (!h.releasedAt || ms < Date.parse(h.releasedAt));
@@ -87,14 +91,15 @@ export async function tagConnections(
   const db = getDb();
   const ids = [...new Set(all.map((r) => r.appId).filter(Boolean))];
   const envIds = [...new Set(all.map((r) => after(r.network, "deplo-env-")))];
-  const previewSlugs = [
+  const slugs = [
     ...new Set(
-      all
-        .filter((r) => isSuffixedDeployKey(r.slug))
-        .map((r) => appSlugFromDeployKey(r.slug)),
+      all.flatMap((r) => [
+        stackOf(r.network),
+        ...(isSuffixedDeployKey(r.slug) ? [appSlugFromDeployKey(r.slug)] : []),
+      ]),
     ),
   ];
-  const [apps, previews, previewed, databases, envs] = await Promise.all([
+  const [apps, previews, bySlug, databases, envs] = await Promise.all([
     db
       .select({ id: appsTable.id, ...app })
       .from(appsTable)
@@ -107,7 +112,7 @@ export async function tagConnections(
     db
       .select({ slug: appsTable.slug, createdAt: appsTable.createdAt, ...app })
       .from(appsTable)
-      .where(inArray(appsTable.slug, previewSlugs)),
+      .where(inArray(appsTable.slug, slugs)),
     db
       .select({
         id: databasesTable.id,
@@ -133,12 +138,21 @@ export async function tagConnections(
   const workloadOf = (r: ConnectionRow): Workload | undefined =>
     byId.get(r.appId) ??
     (isSuffixedDeployKey(r.slug)
-      ? previewed.find(
+      ? bySlug.find(
           (a) =>
             a.slug === appSlugFromDeployKey(r.slug) &&
             Date.parse(a.createdAt) <= r.unixMs,
         )
       : undefined);
+
+  /** The team of a team's or an Environment's network; none of a stack's own, whose name its App's owner chooses. */
+  const teamOfNetwork = ({ network, slug }: ConnectionRow): string | null =>
+    (slug && network.startsWith(`${stackName(slug)}_`)) ||
+    bySlug.some((a) => a.slug === stackOf(network))
+      ? null
+      : (TEAM_NETWORK.exec(network)?.[1] ??
+        teamOfEnv.get(after(network, "deplo-env-")) ??
+        null);
 
   return read.flatMap(({ serverId, serverName, connections }) =>
     connections.map((r) => {
@@ -157,10 +171,7 @@ export async function tagConnections(
           hold.appId === r.appId ||
           hold.appId === today?.appId);
       const then =
-        after(r.network, "deplo-team-") ||
-        teamOfEnv.get(after(r.network, "deplo-env-")) ||
-        r.teamId ||
-        (holdFits ? hold.teamId : null);
+        teamOfNetwork(r) || r.teamId || (holdFits ? hold.teamId : null);
       const teamId = then || today?.teamId || null;
       const own = Boolean(holdFits && hold.teamId === teamId);
       return {
