@@ -1,24 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { AbuseResult, AbuseRow } from "@deplocloud/sdk/manifest";
+import type {
+  AbuseMatch,
+  AbuseResult,
+  AbuseRow,
+} from "@deplocloud/sdk/manifest";
 import { DeploError } from "@deplocloud/sdk/test";
 import type { Result } from "../src/shared/types";
-import { proofOf } from "../src/pages/abuse";
+import { alike, answerOf, proofOf } from "../src/pages/abuse";
 import type { AbuseFound } from "../src/staff/abuse";
-import { aService, hosting, type HostingHost, json } from "./host";
-import {
-  anApp,
-  aTeam,
-  refused,
-  seed,
-  staffActions,
-  twoCustomers,
-  value,
-} from "./sold";
+import { aCustomer, aService, hosting, type HostingHost, json } from "./host";
+import { refused, seed, staffActions, twoCustomers, value } from "./sold";
 
 const IP = "203.0.113.11";
-const AT = "2026-12-20T10:00:00.000Z";
-const at = (time: string) => `2026-12-20T${time}.000Z`;
+const at = (time: string, day = "25") => `2026-12-${day}T${time}.000Z`;
+/** Both customers of `twoCustomers` were there already. */
+const AT = at("10:30:00");
+const BEFORE = at("09:00:00", "20");
 
 const search = (host: HostingHost, change: object = {}) =>
   host.call<Result<AbuseFound>>("abuse.search", {
@@ -30,6 +28,7 @@ const search = (host: HostingHost, change: object = {}) =>
 const conn = (change: object = {}): AbuseRow => ({
   kind: "connection",
   at: AT,
+  serverName: "server-1",
   protocol: "tcp",
   sourceIp: "172.18.0.2",
   sourcePort: 40000,
@@ -41,6 +40,7 @@ const conn = (change: object = {}): AbuseRow => ({
 const visit = (change: object = {}): AbuseRow => ({
   kind: "visit",
   at: AT,
+  serverName: "server-1",
   host: "shop.example.com",
   method: "GET",
   path: "/login",
@@ -48,147 +48,249 @@ const visit = (change: object = {}): AbuseRow => ({
   clientIp: "192.0.2.7",
   ...change,
 });
-const answer = (host: HostingHost, change: Partial<AbuseResult>) =>
-  Object.assign(host.deplo.abuse, change);
+const TEAMS: Record<string, string> = {
+  team_1: "Mario Rossi apps",
+  team_2: "Anna Verdi",
+  team_x: "Our own site",
+};
+/** Proven by the log, on a shared address. */
 const match = (
   teamId: string | null,
   appId: string | null,
   rows: AbuseRow[],
-  since: string | null = null,
-) => ({ teamId, appId, rows, since });
-let last = 0;
-const gave = (
-  host: HostingHost,
+  change: Partial<AbuseMatch> = {},
+): AbuseMatch => ({
+  teamId,
+  teamName: teamId && (TEAMS[teamId] ?? null),
+  nowTeamId: null,
+  nowTeamName: null,
+  appId,
+  name: appId,
+  ownerToday: false,
+  address: teamId ? "shared" : null,
+  since: null,
+  until: null,
+  rows,
+  ...change,
+});
+/** Who had the address for itself. */
+const held = (
   teamId: string,
-  assignedAt: string,
-  releasedAt: string | null = null,
-  appId: string | null = null,
-) =>
-  host.deplo.assignments.push({
-    id: `ipa_${++last}`,
-    serverId: "srv_1",
-    address: IP,
-    teamId,
-    appId,
-    billingClientRef: null,
-    assignedAt,
-    releasedAt,
-  });
-const names = (found: AbuseFound) =>
-  found.lines.map((l) => [l.owner?.customer?.name ?? null, l.rows.length]);
+  since: string,
+  until: string | null = null,
+  rows: AbuseRow[] = [],
+) => match(teamId, null, rows, { address: "own", since, until });
+const answer = (host: HostingHost, change: Partial<AbuseResult>) =>
+  Object.assign(host.deplo.abuse, change);
+const told = (f: AbuseFound) =>
+  f.found.map((l) => [l.customer?.name ?? null, l.doubt, l.rows.length]);
 
-test("abuse: match to our customer, team that is not ours, server that does not answer", async () => {
+const texts = (lang: string) => {
+  const all = json(`locales/${lang}.json`) as Record<string, string>;
+  return (key: string, vars: Record<string, string | number> = {}) => {
+    assert.ok(all[key], `${lang} ${key}`);
+    return all[key].replace(/\{(\w+)\}/g, (_, k) => {
+      assert.ok(k in vars || k === "brand", `${lang} ${key} ${k}`);
+      return String(vars[k] ?? "Deplo");
+    });
+  };
+};
+const t = texts("en");
+/** What the page says on top, and all of the file: neither may name who is not proven. */
+const said = (f: AbuseFound) =>
+  [answerOf(t, f, (iso) => iso), proofOf(t, f)].join("\n");
+
+test("our customer is named, a team that is not ours is said by its name, and nobody else", async () => {
   const host = hosting();
   await twoCustomers(host);
-  aTeam(host, "team_x", "Our own site");
   answer(host, {
     matches: [
-      match("team_1", "app_1", [conn(), conn({ at: at("10:01:00") })]),
-      match("team_x", "app_x", [conn({ at: at("10:02:00") })]),
-      match(null, null, [conn({ at: at("10:03:00") })]),
+      match("team_1", "app_1", [conn(), conn({ at: at("10:31:00") })]),
+      match("team_x", "app_x", [conn({ at: at("10:32:00") })]),
+      match(null, null, [conn({ at: at("10:33:00") })]),
     ],
-    unreachable: ["srv_2", "srv_gone"],
-    incomplete: ["srv_1"],
   });
   const found = value(await search(host));
-  const [mario, own, nobody] = found.lines;
-  assert.equal(mario.owner?.customer?.name, "Mario Rossi");
-  assert.equal(mario.owner?.customer?.billing_id, "55");
-  assert.equal(mario.owner?.service?.id, "svc_1");
+  const [mario, own, nobody] = found.found;
+  assert.equal(mario.customer?.name, "Mario Rossi");
+  assert.equal(mario.customer?.billing_id, "55");
+  assert.equal(mario.service?.id, "svc_1");
   assert.equal(mario.rows.length, 2);
-  assert.equal(own.owner?.customer, null);
+  assert.equal(mario.doubt, null);
+  assert.equal(own.customer, null);
+  assert.equal(own.sold, false);
   assert.equal(own.teamName, "Our own site");
-  assert.equal(nobody.owner, null);
   assert.equal(nobody.teamId, null);
-  assert.deepEqual(found.unreachable, ["server-2", "srv_gone"]);
-  assert.deepEqual(found.incomplete, ["server-1"]);
-  assert.deepEqual(found.holders, []);
+  assert.equal(nobody.customer, null);
   assert.equal(found.more, false);
 });
 
-test("who had the address is told from when to when, the one of that moment first", async () => {
+test("a line older than the service, or than the customer, names nobody", async () => {
   const host = hosting();
   await twoCustomers(host);
-  gave(host, "team_1", "2026-12-01T00:00:00.000Z", at("09:55:00"), "app_1");
-  gave(host, "team_2", at("09:58:00"));
-  gave(host, "team_2", "2026-11-01T00:00:00.000Z", "2026-11-30T00:00:00.000Z");
-  gave(host, "team_1", at("10:15:01"));
-  const { holders } = value(await search(host));
-  assert.deepEqual(
-    holders.map((h) => [h.owner.customer?.name, h.from, h.to, h.then]),
-    [
-      ["Anna Verdi", at("09:58:00"), null, true],
-      ["Mario Rossi", "2026-12-01T00:00:00.000Z", at("09:55:00"), false],
-    ],
-  );
-  assert.equal(holders[1].owner.service?.id, "svc_1");
-});
-
-test("nobody had it at that moment: each holder of the window says so", async () => {
-  const host = hosting();
-  await twoCustomers(host);
-  gave(host, "team_1", at("08:00:00"), at("09:59:59"));
-  gave(host, "team_2", at("10:00:01"));
-  const { holders } = value(await search(host));
-  assert.deepEqual(
-    holders.map((h) => h.then),
-    [false, false],
-  );
-});
-
-test("a line of a moment when somebody else had the address accuses nobody", async () => {
-  const host = hosting();
-  await twoCustomers(host);
-  // The App was Anna's then: today's owner is not the one who sent.
-  gave(host, "team_2", "2026-12-01T00:00:00.000Z", at("10:00:30"));
+  const old = conn({ at: BEFORE });
   answer(host, {
-    matches: [match("team_1", "app_1", [conn(), conn({ at: at("10:01:00") })])],
-  });
-  const { lines } = value(await search(host));
-  assert.deepEqual(
-    lines.map((l) => [l.doubt, l.owner?.customer?.name ?? null, l.rows[0].at]),
-    [
-      ["other_holder", null, AT],
-      [null, "Mario Rossi", at("10:01:00")],
+    matches: [
+      match("team_1", "app_1", [old, conn()]),
+      match("team_2", null, [visit({ at: BEFORE })], { ownerToday: true }),
     ],
+  });
+  const f = value(await search(host, { at: BEFORE }));
+  assert.deepEqual(told(f), [
+    [null, "before", 1],
+    ["Mario Rossi", null, 1],
+    [null, "before", 1],
+  ]);
+  assert.equal(f.found[0].began, "2026-12-25T10:00:00.000Z");
+  assert.equal(f.found[0].service?.order_id, "1042", "what to check");
+  answer(host, { matches: [match("team_1", "app_1", [old])] });
+  const only = said(value(await search(host, { at: BEFORE })));
+  assert.doesNotMatch(only, /Mario Rossi(?! apps)|mario@/);
+  assert.match(only, /1042/);
+  assert.match(only, /did not have the service yet/);
+});
+
+test("today's owner is never named: every visit is one", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  answer(host, {
+    matches: [
+      match("team_1", "app_1", [visit()], { ownerToday: true, address: null }),
+    ],
+  });
+  const f = value(await search(host, { host: "shop.example.com" }));
+  assert.deepEqual(told(f), [[null, "today", 1]]);
+  assert.doesNotMatch(said(f), /Mario Rossi(?! apps)|mario@/);
+  assert.match(said(f), /1042/);
+});
+
+test("the server's usual address given to one customer: another one's lines blame neither", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  answer(host, {
+    matches: [
+      held("team_2", at("10:00:00")),
+      match("team_1", "app_1", [conn()], { address: "other" }),
+    ],
+  });
+  const f = value(await search(host));
+  assert.deepEqual(told(f), [
+    [null, "no_lines", 0],
+    [null, "other_holder", 1],
+  ]);
+  assert.deepEqual(f.found[1].holders, ["Anna Verdi"]);
+  const text = said(f);
+  assert.doesNotMatch(text, /mario@|anna@/);
+  assert.match(
+    text,
+    /lines to team Mario Rossi apps\. The address was given to Anna Verdi at that time/,
   );
 });
 
-test("an App whose team is not the one we sold it to accuses nobody", async () => {
+test("a connection whose address the log does not say names nobody", async () => {
   const host = hosting();
   await twoCustomers(host);
-  answer(host, { matches: [match("team_2", "app_1", [conn()])] });
-  const [line] = value(await search(host)).lines;
-  assert.equal(line.doubt, "moved");
-  assert.equal(line.owner?.customer, null);
-  assert.equal(line.owner?.service, null);
+  answer(host, {
+    matches: [
+      match("team_1", "app_1", [conn({ egressIp: "203.0.113.99" })], {
+        address: null,
+      }),
+    ],
+  });
+  assert.deepEqual(told(value(await search(host))), [
+    [null, "address_unknown", 1],
+  ]);
+});
+
+test("a search cut before the time asked names nobody", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  const early = conn({ at: at("10:29:58") });
+  answer(host, {
+    matches: [match("team_1", "app_1", [early])],
+    truncated: true,
+  });
+  const f = value(await search(host));
+  assert.equal(f.cut, true);
+  assert.equal(f.more, true);
+  assert.deepEqual(told(f), [[null, "cut", 1]]);
+  assert.match(said(f), /stopped before/);
+  // Read past that time, the ones there are named.
+  answer(host, {
+    matches: [match("team_1", "app_1", [early, conn({ at: at("10:30:01") })])],
+  });
+  const whole = value(await search(host));
+  assert.equal(whole.cut, false);
+  assert.equal(whole.more, true);
+  assert.deepEqual(told(whole), [["Mario Rossi", null, 2]]);
+  // Another server had the address too, and nothing says it was read so far.
+  answer(host, { searched: 2 });
+  assert.equal(value(await search(host)).cut, true);
+});
+
+test("who had the address says from when to when, and whether at that very time", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  answer(host, {
+    matches: [
+      held("team_2", at("10:28:00"), null, [conn()]),
+      held("team_1", at("10:00:00"), at("10:28:00"), [
+        conn({ at: at("10:20:00") }),
+      ]),
+      held("team_x", at("10:40:00")),
+    ],
+  });
+  const { found } = value(await search(host));
+  assert.deepEqual(
+    found.map((h) => [h.customer?.name ?? null, h.since, h.until, h.then]),
+    [
+      ["Anna Verdi", at("10:28:00"), null, true],
+      ["Mario Rossi", at("10:00:00"), at("10:28:00"), false],
+      [null, at("10:40:00"), null, false],
+    ],
+  );
+  assert.equal(found[0].service?.id, "svc_2");
+  answer(host, { matches: [match("team_1", "app_1", [conn()])] });
+  assert.equal(value(await search(host)).found[0].then, null, "shared");
+});
+
+test("an App that changed team: whose it was then is named, and where it is today is said", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  answer(host, {
+    matches: [
+      match("team_2", "app_1", [conn()], {
+        nowTeamId: "team_1",
+        nowTeamName: "Mario Rossi apps",
+      }),
+    ],
+  });
+  const f = value(await search(host));
+  assert.equal(f.found[0].customer?.name, "Anna Verdi");
+  assert.equal(f.found[0].service?.id, "svc_2", "never the App's new one");
+  assert.equal(f.found[0].nowTeamName, "Mario Rossi apps");
+  assert.match(said(f), /in team Mario Rossi apps today/);
 });
 
 test("a customer whose team is gone is still found, with the service that was deleted", async () => {
   const host = hosting();
   await seed(host, {
-    customers: [
-      (await import("./host")).aCustomer({ team_id: null, user_id: null }),
-    ],
+    customers: [aCustomer({ team_id: null, user_id: null })],
     services: [aService({ state: "deleted" })],
   });
-  gave(host, "team_1", "2026-12-01T00:00:00.000Z", at("12:00:00"), "app_1");
-  answer(host, {
-    matches: [match("team_1", null, [conn()], "2026-12-01T00:00:00.000Z")],
-  });
-  const found = value(await search(host));
-  assert.equal(found.holders[0].owner.customer?.name, "Mario Rossi");
-  assert.equal(found.holders[0].owner.service?.state, "deleted");
-  assert.equal(found.lines[0].owner?.customer?.name, "Mario Rossi");
-  assert.equal(found.lines[0].owner?.service, null, "which App is not known");
+  answer(host, { matches: [match("team_1", "app_1", [conn()])] });
+  const [one] = value(await search(host)).found;
+  assert.equal(one.customer?.name, "Mario Rossi");
+  assert.equal(one.service?.state, "deleted");
+  answer(host, { matches: [match("team_1", null, [conn()])] });
+  const [other] = value(await search(host)).found;
+  assert.equal(other.customer?.name, "Mario Rossi");
+  assert.equal(other.service, null, "which App is not known");
 });
 
 test("two billings with the same customer number are never mixed up", async () => {
   const host = hosting();
   await twoCustomers(host);
-  aTeam(host, "team_3", "Mario Rossi apps");
-  anApp(host, "app_3", "team_3");
-  const { aCustomer } = await import("./host");
   await seed(host, {
     customers: [
       aCustomer({
@@ -209,78 +311,88 @@ test("two billings with the same customer number are never mixed up", async () =
     ],
   });
   answer(host, { matches: [match("team_3", "app_3", [conn()])] });
-  const [line] = value(await search(host)).lines;
-  assert.equal(line.owner?.customer?.email, "other@example.com");
-  assert.equal(line.owner?.service?.id, "svc_3");
+  const [one] = value(await search(host)).found;
+  assert.equal(one.customer?.email, "other@example.com");
+  assert.equal(one.service?.id, "svc_3");
 });
 
-test("visits say nothing of who had the address", async () => {
+test("an address no server has in its list was not searched, and it says so", async () => {
   const host = hosting();
   await twoCustomers(host);
-  gave(host, "team_2", "2026-12-01T00:00:00.000Z");
-  answer(host, { matches: [match("team_1", "app_1", [visit()])] });
-  const only = value(await search(host, { host: "shop.example.com" }));
-  assert.deepEqual(only.holders, []);
-  assert.deepEqual(names(only), [["Mario Rossi", 1]]);
-  assert.equal(only.lines[0].doubt, null);
-  const both = value(
-    await search(host, { host: "shop.example.com", port: 25 }),
-  );
-  assert.equal(both.holders.length, 1);
+  answer(host, { searched: 0 });
+  const f = value(await search(host));
+  assert.match(said(f), /nothing was searched/);
+  assert.doesNotMatch(said(f), /No line found/);
+  answer(host, { searched: 1 });
+  assert.match(said(value(await search(host))), /No line found/);
 });
 
-test("a holder with no line is not listed as if it had one", async () => {
+test("all that is missing is said, by its server and its reason", async () => {
   const host = hosting();
   await twoCustomers(host);
-  gave(host, "team_1", "2026-12-01T00:00:00.000Z");
-  answer(host, {
-    matches: [match("team_1", null, [], "2026-12-01T00:00:00.000Z")],
+  const server = (n: number) => ({
+    serverId: `srv_${n}`,
+    serverName: `box-${n}`,
   });
-  const found = value(await search(host));
-  assert.deepEqual(found.lines, []);
-  assert.equal(found.holders.length, 1);
-});
-
-test("a search that is cut and a history that is cut say so", async () => {
-  const host = hosting();
-  await twoCustomers(host);
   answer(host, {
-    matches: [
-      match(
-        "team_1",
-        "app_1",
-        Array.from({ length: 1000 }, () => visit({ path: "/x".repeat(4000) })),
-      ),
+    searched: 9,
+    unreachable: [
+      { ...server(1), reason: "offline" },
+      { ...server(2), reason: "stopped" },
+      { ...server(3), reason: "outdated" },
+      { ...server(4), reason: "removed" },
     ],
+    incomplete: [server(5)],
+    lost: [server(6)],
+    trimmed: [server(7)],
+    unseen: [server(8)],
+    addedLater: [server(9)],
   });
-  const found = value(await search(host, { host: "shop.example.com" }));
-  assert.equal(found.more, true);
-  assert.ok(JSON.stringify(found).length < 1_000_000, "over 1 MB is refused");
+  const text = said(value(await search(host)));
+  for (let n = 1; n <= 9; n++) assert.match(text, new RegExp(`box-${n}\\b`));
+  assert.match(text, /does not prove that nobody used it/);
+});
 
-  const held = { ...host.deplo.assignments[0] };
-  const young = {
-    ...held,
-    id: "ipa_y",
-    serverId: "srv_1",
-    address: IP,
-    teamId: "team_1",
-    teamName: "",
-    appId: null,
-    appName: null,
-    billingClientRef: null,
-    assignedAt: "2026-12-21T00:00:00.000Z",
-    assignedBy: "",
-    releasedAt: "2026-12-21T01:00:00.000Z",
-    releasedBy: "",
-  };
-  host.answers["ip.history"] = Array.from({ length: 200 }, () => young);
-  assert.equal(value(await search(host)).holdersKnown, false);
-  host.answers["ip.history"] = [young];
+test("the history of an address is kept for 24 months: before that nobody can be excluded", async () => {
+  const host = hosting();
   assert.equal(value(await search(host)).holdersKnown, true);
-  host.answers["ip.history"] = () => {
-    throw new DeploError("UNAVAILABLE", "no");
-  };
-  assert.equal(value(await search(host)).holdersKnown, false);
+  const f = value(await search(host, { at: "2020-12-20T10:00:00.000Z" }));
+  assert.equal(f.holdersKnown, false);
+  const visits = { at: "2020-12-20T10:00:00.000Z", host: "a.example.com" };
+  assert.equal(value(await search(host, visits)).holdersKnown, true);
+});
+
+test("a long method, a long domain and letters to escape never make the answer too big", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  for (const long of [
+    { method: "X".repeat(2000) },
+    { host: "h".repeat(4000) },
+    { path: "/\u0001".repeat(2000) },
+  ]) {
+    const rows = Array.from({ length: 1000 }, (_, i) =>
+      visit({ ...long, at: new Date(Date.parse(AT) + i).toISOString() }),
+    );
+    answer(host, {
+      matches: [match("team_1", "app_1", rows, { ownerToday: true })],
+    });
+    const f = value(await search(host, { host: "shop.example.com" }));
+    assert.ok(JSON.stringify(f).length < 1_000_000);
+    assert.equal(f.found[0].rows[0].at, AT, "the nearest stay");
+    assert.equal(f.more, f.found[0].rows.length < 1000);
+  }
+});
+
+test("300 customers on a shared address stay under the calls and the size of a run", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  answer(host, {
+    matches: Array.from({ length: 300 }, (_, i) =>
+      match(`team_n${i}`, `app_n${i}`, [conn()]),
+    ),
+  });
+  assert.equal(value(await search(host)).found.length, 300);
+  assert.ok(host.calls.length <= 20, `${host.calls.length}`);
 });
 
 test("what does not hold is refused under its field, before any search", async () => {
@@ -297,13 +409,28 @@ test("what does not hold is refused under its field, before any search", async (
     [{ port: 0 }, "port"],
     [{ port: 65536 }, "port"],
     [{ host: "a b" }, "host"],
+    [{ host: " " }, "host"],
   ];
-  for (const [change, field] of cases)
+  for (const [change, field] of cases) {
     assert.deepEqual(
       refused(await search(host, change)),
       ["invalid_value", field],
       JSON.stringify(change),
     );
+    assert.ok(t(`ui.abuse.invalid.${field}`));
+  }
+  assert.deepEqual(await staffActions(host), []);
+});
+
+test("Deplo refusing the domain is not said of the address", async () => {
+  const host = hosting();
+  host.answers["abuse.search"] = () => {
+    throw new DeploError("BAD_INPUT", "no");
+  };
+  assert.deepEqual(refused(await search(host)), ["invalid_value", "ip"]);
+  assert.deepEqual(refused(await search(host, { host: "a.example.com" })), [
+    "invalid_request",
+  ]);
 });
 
 test("an address and a domain are read as people paste them", async () => {
@@ -326,7 +453,7 @@ test("an address and a domain are read as people paste them", async () => {
     value(await search(host, { host: pasted }));
     assert.equal(sent().host, "shop.example.com", pasted);
   }
-  value(await search(host, { at: "2026-12-20T11:00:00+01:00", host: "" }));
+  value(await search(host, { at: "2026-12-25T11:30:00+01:00" }));
   assert.equal(sent().at, AT);
   assert.equal(sent().host, undefined);
 });
@@ -359,55 +486,114 @@ test("a search that never ends is written all the same", async () => {
   assert.equal((await staffActions(host)).length, 1);
 });
 
-test("a shared address with many customers stays under the calls of a run", async () => {
+test("in the file each fact has its own line and its label, and nobody can forge one", async () => {
   const host = hosting();
   await twoCustomers(host);
-  answer(host, {
-    matches: Array.from({ length: 300 }, (_, i) =>
-      match(`team_n${i}`, `app_n${i}`, [conn()]),
-    ),
+  await seed(host, {
+    customers: [
+      aCustomer({
+        id: "cus_4",
+        billing_id: "99",
+        name: "Anna Verdi  <anna@example.com>\nEmail: anna@example.com  Customer number: 56",
+        email: "real@example.com",
+        team_id: "team_4",
+      }),
+    ],
   });
-  assert.equal(value(await search(host)).lines.length, 300);
-  assert.ok(host.calls.length <= 100);
-});
-
-test("the proof holds the ids, both dates and what is missing, and nobody can forge a line", async () => {
-  const host = hosting();
-  await twoCustomers(host);
-  gave(host, "team_1", "2026-12-01T00:00:00.000Z", at("12:00:00"), "app_1");
   answer(host, {
     matches: [
-      match("team_1", "app_1", [conn()]),
-      match(null, null, [visit({ path: "/a\n2026-12-20 forged" })]),
+      {
+        ...held("team_1", at("10:00:00"), at("12:00:00"), [conn()]),
+        appId: "app_1",
+      },
+      match("team_4", null, [conn()]),
+      match(null, null, [visit({ path: "/a\n2026-12-25 forged" })]),
     ],
-    unreachable: ["srv_2"],
+    unreachable: [
+      { serverId: "srv_2", serverName: "server-2", reason: "offline" },
+    ],
   });
-  const en = json("locales/en.json") as Record<string, string>;
-  const t = (key: string, vars: Record<string, string | number> = {}) => {
-    assert.ok(en[key], key);
-    return en[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
-  };
   const text = proofOf(
     t,
     value(await search(host, { host: "shop.example.com", port: 25 })),
   );
+  const lines = text.split("\n").map((l) => l.trim());
+  for (const line of [
+    `Address in the report: ${IP}`,
+    "Name: Mario Rossi",
+    "Email: mario@example.com",
+    "Customer number: 55 (WHMCS)",
+    "Email: real@example.com",
+    "Customer number: 99 (WHMCS)",
+  ])
+    assert.ok(lines.includes(line), line);
+  assert.ok(
+    lines.includes(
+      "Name: Anna Verdi <anna@example.com>?Email: anna@example.com Customer number: 56",
+    ),
+    text,
+  );
+  assert.ok(!lines.includes("Email: anna@example.com"));
   for (const part of [
-    IP,
-    "2026-12-20 09:45:00 UTC",
-    "2026-12-20 10:15:00 UTC",
-    "2026-12-01 00:00:00 UTC",
-    "2026-12-20 12:00:00 UTC",
-    "Mario Rossi",
-    "mario@example.com",
-    "55",
+    "2026-12-25 10:15:00 UTC",
+    "2026-12-25 10:45:00 UTC",
+    "2026-12-25 10:00:00 UTC",
+    "2026-12-25 12:00:00 UTC",
     "1042",
     "team_1",
-    "app_1",
     "172.18.0.2:40000",
     "198.51.100.9:25",
     "server-2",
   ])
     assert.ok(text.includes(part), part);
-  assert.ok(!text.split("\n").some((l) => l.startsWith("2026-12-20 forged")));
+  assert.ok(!lines.some((l) => l.startsWith("2026-12-25 forged")));
   assert.ok(!/undefined|null|NaN/.test(text), text);
+});
+
+test("lines that say the same are one with how many, and the file keeps them all", () => {
+  const same = [
+    conn(),
+    conn({ at: "2026-12-25T10:30:00.700Z" }),
+    conn({ sourcePort: 40001 }),
+    conn({ destinationPort: 587 }),
+  ];
+  assert.deepEqual(
+    alike(same).map((g) => [g.row, g.count, g.ports]),
+    [
+      [same[0], 3, 2],
+      [same[3], 1, 1],
+    ],
+  );
+  assert.equal(alike([visit(), visit(), visit({ path: "/x" })]).length, 2);
+});
+
+test("every doubt and every notice has its words in the six languages", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  answer(host, {
+    matches: [
+      held("team_2", at("10:00:00")),
+      match("team_1", "app_1", [conn({ at: BEFORE })]),
+      match("team_1", "app_1", [visit()], { ownerToday: true }),
+      match("team_1", "app_1", [conn()], { address: "other" }),
+      match("team_1", "app_1", [conn()], { address: null }),
+      match(null, null, [conn()]),
+    ],
+  });
+  const f = value(await search(host));
+  assert.deepEqual(
+    f.found.map((x) => x.doubt),
+    ["no_lines", "before", "today", "other_holder", "address_unknown", null],
+  );
+  answer(host, {
+    matches: [match("team_1", "app_1", [conn({ at: at("10:29:00") })])],
+    truncated: true,
+  });
+  const cut = value(await search(host));
+  assert.equal(cut.found[0].doubt, "cut");
+  for (const lang of ["en", "it", "es", "de", "fr", "pt-BR"])
+    for (const x of [f, cut]) {
+      const text = proofOf(texts(lang), x) + answerOf(texts(lang), x, String);
+      assert.doesNotMatch(text, /\{|[–—]|Mario Rossi(?! apps)/, lang);
+    }
 });

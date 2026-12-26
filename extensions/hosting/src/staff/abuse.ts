@@ -1,35 +1,50 @@
-import type { AbuseRow, IpAssignment } from "@deplocloud/sdk/manifest";
+import type {
+  AbuseMatch,
+  AbuseResult,
+  AbuseRow,
+} from "@deplocloud/sdk/manifest";
 import { attempt } from "../shared/host";
 import { logStaff } from "../shared/log";
 import { type Fn, ok, refuse } from "../shared/types";
-import { HISTORY_ROWS, type Owner, ownersOf } from "./ips";
+import { type Owner, ownersOf } from "./ips";
 
-/** Whose it was, with the names Deplo kept: null is what nobody knows. */
-interface Who {
-  teamId: string | null;
-  teamName: string | null;
-  appId: string | null;
+/** Why nobody is named: neither the log nor the dates prove who it was. */
+export type Doubt =
+  /** The service, or the customer, came later. */
+  | "before"
+  /** The log names only the App or the domain: this is who has it today. */
+  | "today"
+  /** Somebody else had the address then. */
+  | "other_holder"
+  /** They left from an address the log does not tell. */
+  | "address_unknown"
+  /** The search stopped before the time asked: who did it may not have been read. */
+  | "cut"
+  /** It had the address, and no line is of its own. */
+  | "no_lines";
+
+/** Whose some lines are, or who had the address with no line at all. */
+export interface Found extends Omit<
+  AbuseMatch,
+  "nowTeamId" | "ownerToday" | "name"
+> {
+  /** The App's name, or the database's. */
   appName: string | null;
+  /** Null for a shared address, else whether it was theirs at the very time asked. */
+  then: boolean | null;
+  doubt: Doubt | null;
+  /** Null when there is a doubt too: `service` then says only what to check. */
+  customer: Owner["customer"];
+  service: Owner["service"];
+  /** We sold something to this team. */
+  sold: boolean;
+  /** When the service began, or the customer. */
+  began: string | null;
+  /** Who had the address when somebody else's lines were written. */
+  holders: string[];
 }
-export interface Holder extends Who {
-  owner: Owner;
-  from: string;
-  /** Null: it has the address still. */
-  to: string | null;
-  /** It had the address at the very time that was asked. */
-  then: boolean;
-}
-export interface Lines extends Who {
-  /** Null when the log does not say whose they are. */
-  owner: Owner | null;
-  /**
-   * Why these lines accuse nobody: the App is not in the team it was sold to, or at the time of the
-   * line another team held the address.
-   */
-  doubt: "moved" | "other_holder" | null;
-  rows: AbuseRow[];
-}
-export interface AbuseFound {
+type Servers = "incomplete" | "lost" | "trimmed" | "unseen" | "addedLater";
+export interface AbuseFound extends Record<Servers, string[]> {
   ip: string;
   at: string;
   from: string;
@@ -37,25 +52,27 @@ export interface AbuseFound {
   port: number | null;
   host: string | null;
   searchedAt: string;
-  /** Who had the address as its own in that time; the one that had it at `at` first. */
-  holders: Holder[];
-  /** False when the history could not be read as far as that time. */
+  /** Who had the address at that time first. */
+  found: Found[];
+  /** How many servers have the address, or had it. */
+  searched: number;
+  unreachable: Pick<
+    AbuseResult["unreachable"][number],
+    "serverName" | "reason"
+  >[];
+  /** False when Deplo does not remember who had the address so long ago. */
   holdersKnown: boolean;
-  /** The nearest to `at` first; the rows of each by time. */
-  lines: Lines[];
-  /** There are more lines than one search reads. */
+  /** There are more lines than these, which are the nearest. */
   more: boolean;
-  /** Names of servers. */
-  unreachable: string[];
-  incomplete: string[];
+  /** It stopped before the time asked. */
+  cut: boolean;
 }
 
-// What Deplo reads in one search. The SDK does not say when it stopped there.
-const MOST_ROWS = 1000;
-// Longer ones, a thousand times, do not fit in the 1 MB of an answer.
-const MOST_PATH = 500;
-// Of the 100 calls of a run.
-const MOST_NAMES = 40;
+// A visitor writes these, as long as it likes.
+const LONGEST = { path: 500, host: 253, method: 32 };
+// An answer over 1 MB is refused, and whoever asked would see nothing.
+const MOST_LETTERS = 900_000;
+const MONTHS_KEPT = 24;
 
 const V4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 const cleanIp = (raw: unknown): string | null => {
@@ -109,7 +126,8 @@ const search: Fn<
     !(Number.isInteger(port) && port >= 1 && port <= 65_535)
   )
     return invalid("port", "Give a port from 1 to 65535.");
-  const host = input.host?.trim() ? cleanHost(input.host) : undefined;
+  const host =
+    input.host === undefined ? undefined : cleanHost(String(input.host));
   if (host === null) return invalid("host", "This is not a domain.");
 
   const at = new Date(time).toISOString();
@@ -124,72 +142,33 @@ const search: Fn<
       .filter(Boolean)
       .join(", "),
   );
-  const [found, history] = await Promise.all([
-    attempt("abuse.search", { ip, at, windowMinutes, port, host }),
-    attempt("ip.history", { address: ip }),
-  ]);
-  if (found.code === "BAD_INPUT")
-    return invalid("ip", "This is not an address of a server.");
-  if (found.code)
-    return found.code === "RATE_LIMITED"
+  const got = await attempt("abuse.search", {
+    ip,
+    at,
+    windowMinutes,
+    port,
+    host,
+  });
+  if (got.code === "BAD_INPUT")
+    return host
+      ? refuse("invalid_request", "provider", got.message)
+      : invalid("ip", "This is not an address of a server.");
+  if (got.code)
+    return got.code === "RATE_LIMITED"
       ? refuse("rate_limited", "deplo", "Too many searches. Wait a minute.")
       : refuse("unavailable", "deplo", "The search did not end. Try again.");
 
-  const given = history.value ?? [];
-  const oldest = given[given.length - 1];
-  const during = given
-    .filter(
-      (a) => a.assignedAt <= to && (!a.releasedAt || a.releasedAt >= from),
-    )
-    .map((a) => ({ ...a, then: hadIt(a, at) }))
-    .sort(
-      (a, b) =>
-        Number(b.then) - Number(a.then) ||
-        (a.assignedAt < b.assignedAt ? -1 : 1),
-    );
-  const lines = found.value.matches
-    .flatMap(({ teamId, appId, rows }) => {
-      const own: AbuseRow[] = [];
-      const others: AbuseRow[] = [];
-      for (const row of rows) {
-        // A visit does not say which address it came to.
-        const holders =
-          row.kind === "connection"
-            ? during.filter((a) => hadIt(a, row.at))
-            : [];
-        const elsewhere =
-          teamId !== null &&
-          holders.length > 0 &&
-          holders.every((h) => h.teamId !== teamId);
-        (elsewhere ? others : own).push(
-          row.kind === "visit" && row.path.length > MOST_PATH
-            ? { ...row, path: `${row.path.slice(0, MOST_PATH)}…` }
-            : row,
-        );
-      }
-      return [
-        { teamId, appId, doubt: null, rows: own },
-        { teamId, appId, doubt: "other_holder" as const, rows: others },
-      ];
-    })
-    .filter((l) => l.rows.length)
-    .map((l) => ({
-      ...l,
-      rows: l.rows.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)),
-      away: Math.min(...l.rows.map((r) => Math.abs(Date.parse(r.at) - time))),
-    }))
-    .sort((a, b) => a.away - b.away);
-
-  // A search on visits alone finds nothing about who had the address.
-  const holders = host && !port ? [] : during;
-  const owners = await ownersOf([...holders, ...lines]);
-  const names = await namesOf(given, lines);
-  const servers =
-    found.value.unreachable.length || found.value.incomplete.length
-      ? ((await attempt("servers.capacity", {})).value ?? [])
-      : [];
-  const named = (id: string) =>
-    servers.find((s) => s.serverId === id)?.name ?? id;
+  const { matches, searched, truncated, unreachable, ...rest } = got.value;
+  const cut = truncated && !reached(matches, searched, time);
+  const owners = await ownersOf(matches);
+  const found = matches.flatMap((m, i) =>
+    parted(m, owners[i], matches, time, cut),
+  );
+  const { kept, less } = nearest(found, time);
+  const names = (servers: { serverName: string }[]) =>
+    servers.map((s) => s.serverName);
+  const oldest = new Date();
+  oldest.setUTCMonth(oldest.getUTCMonth() - MONTHS_KEPT);
   return ok({
     ip,
     at,
@@ -198,68 +177,143 @@ const search: Fn<
     port: port ?? null,
     host: host ?? null,
     searchedAt: new Date().toISOString(),
-    holders: holders.map((h, i) => ({
-      teamId: h.teamId,
-      teamName: h.teamName || null,
-      appId: h.appId,
-      appName: h.appName,
-      owner: owners[i],
-      from: h.assignedAt,
-      to: h.releasedAt,
-      then: h.then,
+    found: kept,
+    searched,
+    unreachable: unreachable.map(({ serverName, reason }) => ({
+      serverName,
+      reason,
     })),
-    // Older ones than the last 200 ended before the oldest of them began.
-    holdersKnown:
-      !history.code &&
-      (given.length < HISTORY_ROWS || oldest.assignedAt <= from),
-    lines: lines.map(({ teamId, appId, doubt, rows }, i) => {
-      const owner = owners[holders.length + i];
-      const nobody = teamId === null || doubt !== null;
-      return {
-        teamId,
-        appId,
-        ...names(teamId, appId, nobody ? null : owner),
-        // The name of a team is often its customer's.
-        ...(doubt || owner.moved ? { teamName: null } : {}),
-        owner: nobody ? null : owner,
-        doubt: owner.moved ? "moved" : doubt,
-        rows,
-      };
-    }),
-    more:
-      found.value.matches.reduce((n, m) => n + m.rows.length, 0) >= MOST_ROWS,
-    unreachable: found.value.unreachable.map(named),
-    incomplete: found.value.incomplete.map(named),
+    incomplete: names(rest.incomplete),
+    lost: names(rest.lost),
+    trimmed: names(rest.trimmed),
+    unseen: names(rest.unseen),
+    addedLater: names(rest.addedLater),
+    // Visits say nothing of who had the address.
+    holdersKnown: Boolean(host && !port) || Date.parse(from) >= +oldest,
+    more: truncated || less,
+    cut,
   });
 };
 
-const hadIt = (a: IpAssignment, at: string) =>
-  a.assignedAt <= at && (!a.releasedAt || a.releasedAt > at);
-
-/** The names of a team and of its App: a deleted one keeps the name its assignment had. */
-async function namesOf(
-  given: IpAssignment[],
-  lines: { teamId: string | null }[],
-) {
-  const ids = [...new Set(lines.flatMap((l) => l.teamId ?? []))];
-  const teams = await Promise.all(
-    ids
-      .slice(0, MOST_NAMES)
-      .map(async (teamId) => attempt("instance.teams.read", { teamId })),
+/** Whether a search that was cut read past the time asked on each server: Deplo reads from just before it on. */
+function reached(matches: AbuseMatch[], searched: number, time: number) {
+  const last = new Map<string, number>();
+  for (const r of matches.flatMap((m) => m.rows))
+    last.set(
+      r.serverName,
+      Math.max(last.get(r.serverName) ?? 0, Date.parse(r.at)),
+    );
+  return (
+    last.size >= searched &&
+    [...last.values()].every((latest) => latest >= time + 1000)
   );
-  const alive = teams.flatMap((t) => t.value ?? []);
-  return (teamId: string | null, appId: string | null, owner: Owner | null) => {
-    const team = alive.find((t) => t.id === teamId);
-    const kept = given.find((a) => a.teamId === teamId);
-    return {
-      teamName: team?.name || kept?.teamName || null,
-      appName: appId
-        ? (team?.apps?.find((a) => a.id === appId)?.name ??
-          given.find((a) => a.appId === appId)?.appName ??
-          owner?.service?.app_name ??
-          null)
-        : null,
-    };
+}
+
+const covers = (m: AbuseMatch, time: number) =>
+  m.since !== null &&
+  Date.parse(m.since) <= time &&
+  (m.until === null || Date.parse(m.until) > time);
+
+/** One match in as many parts as there are reasons to doubt it. */
+function parted(
+  m: AbuseMatch,
+  { customer, service }: Owner,
+  all: AbuseMatch[],
+  time: number,
+  cut: boolean,
+): Found[] {
+  const own = m.address === "own";
+  const then = own ? covers(m, time) : null;
+  const began = service?.created_at ?? customer?.created_at ?? null;
+  const doubtOf = (at: number, visit: boolean): Doubt | null => {
+    if (m.teamId === null) return null;
+    if (began !== null && at < Date.parse(began)) return "before";
+    if (m.ownerToday || visit) return "today";
+    if (m.address === "other") return "other_holder";
+    if (m.address === null) return "address_unknown";
+    if (cut) return "cut";
+    return m.rows.length ? null : "no_lines";
+  };
+  const parts = new Map<Doubt | null, AbuseRow[]>();
+  for (const row of m.rows) {
+    const doubt = doubtOf(Date.parse(row.at), row.kind === "visit");
+    parts.set(doubt, [...(parts.get(doubt) ?? []), row]);
+  }
+  if (!m.rows.length) {
+    // The moment it had the address that is nearest to the time asked.
+    const ended = m.until !== null && Date.parse(m.until) <= time;
+    parts.set(
+      doubtOf(
+        then ? time : Date.parse((ended ? m.until : m.since) ?? ""),
+        false,
+      ),
+      [],
+    );
+  }
+  return [...parts].map(([doubt, rows]) => ({
+    teamId: m.teamId,
+    teamName: m.teamName,
+    nowTeamName: m.nowTeamName,
+    appId: m.appId,
+    appName: m.name,
+    address: m.address,
+    since: m.since,
+    until: m.until,
+    then,
+    doubt,
+    customer: doubt ? null : customer,
+    service,
+    sold: customer !== null,
+    began: doubt === "before" ? began : null,
+    holders:
+      doubt === "other_holder"
+        ? all
+            .filter(
+              (h) =>
+                h.address === "own" &&
+                rows.some((r) => covers(h, Date.parse(r.at))),
+            )
+            .map((h) =>
+              [h.teamName ?? h.teamId, h.name && `(${h.name})`]
+                .filter(Boolean)
+                .join(" "),
+            )
+        : [],
+    rows,
+  }));
+}
+
+/** The rows nearest to the time, as many as fit in an answer. */
+function nearest(found: Found[], time: number) {
+  let left =
+    MOST_LETTERS -
+    JSON.stringify(found.map((f) => ({ ...f, rows: [] }))).length;
+  const keep = new Set<AbuseRow>();
+  const away = (r: AbuseRow) => Math.abs(Date.parse(r.at) - time);
+  const rows = found.flatMap((f) => (f.rows = f.rows.map(shorter)));
+  for (const r of [...rows].sort((a, b) => away(a) - away(b))) {
+    left -= JSON.stringify(r).length + 1;
+    if (left < 0) break;
+    keep.add(r);
+  }
+  return {
+    less: keep.size < rows.length,
+    kept: found.flatMap((f) => {
+      const near = f.rows.filter((r) => keep.has(r));
+      return near.length || !f.rows.length ? [{ ...f, rows: near }] : [];
+    }),
+  };
+}
+
+function shorter(r: AbuseRow): AbuseRow {
+  if (r.kind === "connection") return r;
+  const cutTo = (text: string, most: number) =>
+    text.length > most ? `${text.slice(0, most)}...` : text;
+  return {
+    ...r,
+    path: cutTo(r.path, LONGEST.path),
+    host: cutTo(r.host, LONGEST.host),
+    method: cutTo(r.method, LONGEST.method),
   };
 }
 

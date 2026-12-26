@@ -91,6 +91,9 @@ export interface FakeAddress {
   serverId: string;
   address: string;
   kind: "shared" | "dedicated" | null;
+  /** What everybody without an address of their own goes out from. */
+  usual?: boolean;
+  onServer?: boolean;
 }
 interface Assignment {
   id: string;
@@ -137,10 +140,20 @@ export class Deplo {
     accepted: false,
   }));
   pool: FakeAddress[] = [
-    { serverId: "srv_1", address: "203.0.113.10", kind: "shared" },
+    {
+      serverId: "srv_1",
+      address: "203.0.113.10",
+      kind: "shared",
+      usual: true,
+    },
     { serverId: "srv_1", address: "203.0.113.11", kind: "dedicated" },
     { serverId: "srv_1", address: "203.0.113.12", kind: "dedicated" },
-    { serverId: "srv_2", address: "198.51.100.10", kind: "shared" },
+    {
+      serverId: "srv_2",
+      address: "198.51.100.10",
+      kind: "shared",
+      usual: true,
+    },
     { serverId: "srv_2", address: "198.51.100.11", kind: "dedicated" },
     { serverId: "srv_2", address: "198.51.100.12", kind: null },
   ];
@@ -194,7 +207,17 @@ export class Deplo {
     appsZoneSet: true,
     emailSet: true,
   };
-  abuse: AbuseResult = { matches: [], unreachable: [], incomplete: [] };
+  abuse: AbuseResult = {
+    matches: [],
+    searched: 1,
+    unreachable: [],
+    incomplete: [],
+    lost: [],
+    trimmed: [],
+    unseen: [],
+    addedLater: [],
+    truncated: false,
+  };
   private last = 0;
   private id = (prefix: string) => `${prefix}_${++this.last}`;
 
@@ -521,7 +544,8 @@ export class Deplo {
               ? ("ipv6" as const)
               : ("ipv4" as const),
             kind: p.kind,
-            onServer: true,
+            onServer: p.onServer ?? true,
+            usual: p.usual ?? false,
             holder: held
               ? {
                   assignmentId: held.id,

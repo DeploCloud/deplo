@@ -51,23 +51,24 @@ export async function scan<
   }
 }
 
-type SoldService = Pick<
+export type SoldService = Pick<
   ServiceRow,
   "id" | "order_id" | "product_name" | "app_name" | "state"
 >;
 export interface Owner {
   customer:
-    | (Pick<CustomerRow, "id" | "name" | "email" | "billing_id"> & {
+    | (Pick<
+        CustomerRow,
+        "id" | "name" | "email" | "billing_id" | "created_at"
+      > & {
         /** The integration's name: two billings may use the same number. */
         billing: string | null;
       })
     | null;
-  service: SoldService | null;
-  /** We sold the App to another team than the one asked about: it names nobody. */
-  moved: boolean;
+  service: (SoldService & Pick<ServiceRow, "created_at">) | null;
 }
 
-/** Who we sold each team or App to; an answer for each one asked, in the same order. */
+/** Who we sold each team to, and the App only when it is of that team: an answer for each, in order. */
 export async function ownersOf(
   asked: {
     teamId: string | null;
@@ -78,9 +79,7 @@ export async function ownersOf(
 ): Promise<Owner[]> {
   if (!asked.length) return [];
   const teams = new Set(asked.map((a) => a.teamId));
-  const apps = new Set(asked.map((a) => a.appId));
   teams.delete(null);
-  apps.delete(null);
   const services = await scan(
     "services",
     [
@@ -89,17 +88,26 @@ export async function ownersOf(
       "product_name",
       "app_name",
       "state",
+      "created_at",
       "mode",
       "team_id",
       "app_id",
       "customer_id",
     ],
-    (s) => teams.has(s.team_id) || apps.has(s.app_id),
+    (s) => teams.has(s.team_id),
   );
   const buyers = new Set(services.map((s) => s.customer_id));
   const customers = await scan(
     "customers",
-    ["id", "name", "email", "billing_id", "integration_id", "team_id"],
+    [
+      "id",
+      "name",
+      "email",
+      "billing_id",
+      "created_at",
+      "integration_id",
+      "team_id",
+    ],
     (c) => teams.has(c.team_id) || buyers.has(c.id),
   );
   const billings = await all("integrations", undefined, {
@@ -107,12 +115,10 @@ export async function ownersOf(
     limit: AT_ONCE,
   });
   return asked.map(({ teamId, appId, serviceId }) => {
-    const byApp = appId && services.find((s) => s.app_id === appId);
-    if (!teamId || (byApp && byApp.team_id !== teamId))
-      return { customer: null, service: null, moved: !!byApp };
+    if (!teamId) return { customer: null, service: null };
     const ofTeam = services.filter((s) => s.team_id === teamId);
     const service =
-      byApp ||
+      (appId && ofTeam.find((s) => s.app_id === appId)) ||
       ofTeam.find((s) => s.id === serviceId) ||
       ofTeam.find((s) => s.mode === "managed");
     // The customer forgets a team that was deleted, its services do not.
@@ -128,6 +134,7 @@ export async function ownersOf(
             name: customer.name,
             email: customer.email,
             billing_id: customer.billing_id,
+            created_at: customer.created_at,
             billing:
               billings.find((b) => b.id === customer.integration_id)?.name ??
               null,
@@ -140,9 +147,9 @@ export async function ownersOf(
             product_name: service.product_name,
             app_name: service.app_name,
             state: service.state,
+            created_at: service.created_at,
           }
         : null,
-      moved: false,
     };
   });
 }

@@ -99,7 +99,9 @@ export function mount(ui: UI) {
       if (r.ok) return { value: r.value };
       say(r.error.code, r.error.field);
     } catch (e) {
-      say(e instanceof DeploError ? e.code : "INTERNAL");
+      const code = e instanceof DeploError ? e.code : "INTERNAL";
+      // A search leaves nothing to see after a reload.
+      say(code === "TIMEOUT" && fn === "abuse.search" ? "search_long" : code);
     }
     return null;
   };
