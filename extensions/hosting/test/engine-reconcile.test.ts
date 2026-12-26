@@ -4,7 +4,7 @@ import { DeploError } from "@deplocloud/sdk/test";
 import { call } from "../src/shared/host";
 import { all, insert, one, update, writeKv } from "../src/shared/store";
 import { lifecycle } from "../src/engine";
-import { anActive, everyDeath, Lab, MANAGED } from "./engine-kit";
+import { anActive, everyDeath, Lab, MANAGED, PORTS } from "./engine-kit";
 import { aCustomer, aService, anIp } from "./host";
 
 after(() => mock.timers.reset());
@@ -405,4 +405,16 @@ test("changes that Deplo cannot end do not stop the look at the others, and each
     assert.deepEqual([s.state, s.job_json], ["suspended", null]);
     assert.ok(lab.deplo.apps.get(s.app_id!)!.suspendedAt);
   }
+});
+
+const own = { ip_kind: "dedicated" } as const;
+
+test("the address the team held for a deleted App is free again", async () => {
+  const lab = await anActive({ ...PORTS, ...own }, {});
+  assert.equal(lab.held()[0].appId, null, "it is the team's");
+  lab.deplo.deleteApp((await lab.service()).app_id!);
+  await minute(lab);
+  assert.equal((await lab.service()).state, "deleted");
+  assert.equal((await lab.service("svc_2")).state, "active");
+  assert.deepEqual(lab.held(), []);
 });

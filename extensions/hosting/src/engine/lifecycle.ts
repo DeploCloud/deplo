@@ -191,7 +191,7 @@ async function finish(run: Run, asked: Change): Promise<Result<ServiceRow>> {
       // The service ends and the App stays: a closing date says that nobody lost it.
       delete data.op;
       await run.end({ delete_after: at() });
-      return ok(await bury(s));
+      return ok(await bury(s, { appStays: true }));
     }
     // Deplo's own no: the row goes back to what is there.
     let real: Partial<ServiceRow> | null;

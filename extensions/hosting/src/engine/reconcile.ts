@@ -5,6 +5,7 @@ import { all, one, remove, settings, update } from "../shared/store";
 import type { ServiceRow, State } from "../shared/types";
 import { WARN_CALLS, warnFull } from "../warnings";
 import { follow } from "./follow";
+import { letGo } from "./ips";
 import { finishChange } from "./lifecycle";
 import {
   act,
@@ -64,8 +65,14 @@ export function realOf(
   };
 }
 
-/** The service is gone from Deplo: told once, and what it held is let go. Each part can be done again. */
-export async function bury(s: ServiceRow): Promise<ServiceRow> {
+/**
+ * The service is gone from Deplo: told once, and what it held is let go. Each part can be done again.
+ * With `appStays` its App is another customer's now, addresses included.
+ */
+export async function bury(
+  s: ServiceRow,
+  { appStays = false } = {},
+): Promise<ServiceRow> {
   const gone = { state: "deleted", deleted_at: at() } as const;
   await queueCallback({ ...s, ...gone }, "service.deleted", "deleted");
   const team = s.team_id ? await readTeam(s.team_id) : null;
@@ -73,6 +80,10 @@ export async function bury(s: ServiceRow): Promise<ServiceRow> {
     const others = await othersIn(team.id, s);
     if (others.length) await writeQuota(team.id, others);
   }
+  // Of a team that is still there Deplo frees nothing by itself.
+  if (team && !appStays)
+    for (const row of await all("service_ips", { service_id: s.id }))
+      await letGo(s, row);
   await remove("service_ips", { service_id: s.id });
   const customer = await one("customers", { id: s.customer_id });
   if (customer && !team) {
