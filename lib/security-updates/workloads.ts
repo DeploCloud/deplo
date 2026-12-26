@@ -255,6 +255,21 @@ async function storeInventory(
   marks: DepMarks,
 ): Promise<void> {
   const status = STATUS_TEXT[resp.status] ?? "failed";
+  const error = resp.error.slice(0, 500);
+  if (status !== "ok") {
+    // An image id is its content, so a list read before is still right.
+    const kept = await getDb()
+      .update(imageInventories)
+      .set({ error: error || status, scannedAt: now })
+      .where(
+        and(
+          eq(imageInventories.imageId, imageId),
+          eq(imageInventories.status, "ok"),
+        ),
+      )
+      .returning({ imageId: imageInventories.imageId });
+    if (kept.length > 0) return;
+  }
   const pkgs = new Map<string, typeof imageInventoryPackages.$inferInsert>();
   for (const p of status === "ok" ? resp.packages : []) {
     pkgs.set(`${p.purl}\0${p.location}`, {
@@ -276,7 +291,7 @@ async function storeInventory(
     await tx.insert(imageInventories).values({
       imageId,
       status,
-      error: resp.error.slice(0, 500),
+      error,
       distroId: resp.distroId,
       distroVersion: resp.distroVersion,
       workingDir: resp.workingDir,

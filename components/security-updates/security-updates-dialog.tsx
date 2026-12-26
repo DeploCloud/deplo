@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { usePoll } from "@/components/shared/use-poll";
 import { DocsLink } from "@/components/ui/docs-link";
 import { useRouter } from "@/lib/nav";
 import { gql } from "@/lib/graphql-client";
@@ -57,6 +58,8 @@ const QUERY = /* GraphQL */ `
   }
 `;
 
+const CHECKING_POLL_MS = 10_000;
+
 export function SecurityUpdatesDialog({
   open,
   onOpenChange,
@@ -80,30 +83,27 @@ export function SecurityUpdatesDialog({
   const [answer, setAnswer] = React.useState<Answer | null | undefined>(
     undefined,
   );
-  const [error, setError] = React.useState<string | null>(null);
-  const [version, setVersion] = React.useState(0);
-
-  React.useEffect(() => {
-    if (!open) return;
-    const ctrl = new AbortController();
-    gql<{ securityUpdates: Answer | null }>(
-      QUERY,
-      { appId: appId ?? null, databaseId: databaseId ?? null },
-      ctrl.signal,
-    )
-      .then((d) => {
-        setError(null);
-        setAnswer(d.securityUpdates);
-      })
-      .catch((e) => {
-        if (!ctrl.signal.aborted)
-          setError(e instanceof Error ? e.message : String(e));
-      });
-    return () => ctrl.abort();
-  }, [open, appId, databaseId, version]);
+  const { error: failed, refresh } = usePoll(
+    async (signal) => {
+      const d = await gql<{ securityUpdates: Answer | null }>(
+        QUERY,
+        { appId: appId ?? null, databaseId: databaseId ?? null },
+        signal,
+      );
+      setAnswer(d.securityUpdates);
+      return d.securityUpdates?.checking ?? false;
+    },
+    CHECKING_POLL_MS,
+    { enabled: open, key: appId ?? databaseId },
+  );
+  const error = failed
+    ? failed instanceof Error
+      ? failed.message
+      : String(failed)
+    : null;
 
   const changed = () => {
-    setVersion((v) => v + 1);
+    refresh();
     router.refresh();
   };
   const groups = groupUpdates(answer?.updates ?? []);

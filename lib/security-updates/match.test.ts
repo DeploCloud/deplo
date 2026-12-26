@@ -74,6 +74,7 @@ let capabilities: string[] = [];
 let candidateRefs: string[] = [];
 let candidatePurls: string[] = [];
 let osvDown = false;
+let readStatus = InventoryStatus.INVENTORY_STATUS_OK;
 
 const wl = (o: Partial<WorkloadImage>): WorkloadImage => ({
   projectId: "",
@@ -90,7 +91,7 @@ const fakeAgent = {
   hello: async () => ({ capabilities }),
   listWorkloadImages: async () => ({ images: workloads }),
   inventoryImage: async (imageId: string) => ({
-    status: InventoryStatus.INVENTORY_STATUS_OK,
+    status: readStatus,
     error: "",
     distroId: "debian",
     distroVersion: "12.13",
@@ -710,12 +711,24 @@ test("an agent that marks direct packages says which are the app's own; an older
   assert.deepEqual(await direct(), { minimist: null, axios: null });
 
   capabilities.push("image-inventory.direct");
-  await refreshServer(SERVER_1, new Date("2026-10-25T10:10:00Z"));
+  readStatus = InventoryStatus.INVENTORY_STATUS_SKIPPED_LOW_MEMORY;
+  try {
+    await refreshServer(SERVER_1, new Date("2026-10-25T10:10:00Z"));
+    await matchWorkloads("full", new Date("2026-10-25T10:12:00Z"));
+    assert.deepEqual(
+      await direct(),
+      { minimist: null, axios: null },
+      "a failed second reading leaves the list it had",
+    );
+  } finally {
+    readStatus = InventoryStatus.INVENTORY_STATUS_OK;
+  }
+  await refreshServer(SERVER_1, new Date(Date.now() + 25 * 60 * 60_000));
   const [inv] = await db
     .select()
     .from(imageInventories)
     .where(eq(imageInventories.imageId, WEB_IMAGE));
   assert.equal(inv.directRead, true, "read once more by the newer agent");
-  await matchWorkloads("light", new Date("2026-10-25T10:15:00Z"));
+  await matchWorkloads("full", new Date("2026-10-25T10:15:00Z"));
   assert.deepEqual(await direct(), { minimist: false, axios: true });
 });
