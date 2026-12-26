@@ -1,5 +1,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
@@ -28,6 +30,7 @@ import {
 } from "./instance-settings/panel-address";
 import { getPanelAddressImpact } from "./instance-settings/panel-address-impact";
 import { forgetRoutedFallback } from "./instance-settings/panel-fallback";
+import { probePanel } from "./instance-settings/panel-probe";
 import { runWithLocale } from "../i18n/request-locale";
 import {
   dismissNetworkIsolationNotice,
@@ -353,6 +356,21 @@ test("an address that does not answer puts the panel back where it was", async (
     /did not answer[\s\S]*still on old\.example\.com/i,
   );
   assert.deepEqual(applied, ["new.example.com", "old.example.com"]);
+});
+
+test("an answer cut halfway is a failed probe, not one that waits for ever", async (t) => {
+  const server = createServer((_req, res) => {
+    res.writeHead(200, { "content-length": "100" });
+    res.write("{", () => res.destroy());
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  t.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  const reached = await Promise.race([
+    asUser(ADMIN, () => probePanel(`http://127.0.0.1:${port}`)),
+    new Promise<null>((r) => setTimeout(() => r(null), 3_000).unref()),
+  ]);
+  assert.equal(reached?.ok, false);
 });
 
 test("an address that answers is kept, and nothing is put back", async () => {
