@@ -217,3 +217,38 @@ echo "nft $*" >> ${dir}/nft.log`,
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("the uninstaller gives back the dedicated addresses the agent put on the server", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-addresses-"));
+  try {
+    const unit = join(dir, "deplo-addresses.service");
+    await writeFile(
+      unit,
+      [
+        "ExecStart=-/bin/sh -c 'echo 1 > /proc/sys/net/ipv4/ip_nonlocal_bind'",
+        "ExecStart=-/usr/sbin/ip -4 addr replace 203.0.113.20/32 dev eth0",
+        "ExecStart=-/usr/sbin/ip -6 addr replace 2001:db8::20/128 dev eth0 nodad preferred_lft 0",
+        "",
+      ].join("\n"),
+    );
+    const fn = await shellFn("uninstall.sh", "remove_bound_addresses");
+    const out = await bash(
+      `set -Eeuo pipefail
+       step(){ :; }; applied(){ :; }; run(){ echo "$@"; }
+       ADDRESS_UNIT=${unit}
+       ${fn}
+       remove_bound_addresses
+       ADDRESS_UNIT=${unit}.none
+       remove_bound_addresses`,
+    );
+    assert.deepEqual(out.trim().split("\n"), [
+      "ip addr del 203.0.113.20/32 dev eth0",
+      "ip addr del 2001:db8::20/128 dev eth0",
+      "systemctl disable --now deplo-addresses",
+      `rm -f ${unit}`,
+      "systemctl daemon-reload",
+    ]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

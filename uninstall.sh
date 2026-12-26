@@ -584,6 +584,22 @@ remove_agent_network_rules() {
 }
 remove_agent_network_rules
 
+# A dedicated address comes back at every boot, also once another server has it.
+ADDRESS_UNIT=/etc/systemd/system/deplo-addresses.service
+remove_bound_addresses() {
+  local addr dev
+  [ -f "$ADDRESS_UNIT" ] || return 0
+  step "Giving back the dedicated addresses"
+  while read -r addr dev; do
+    run ip addr del "$addr" dev "$dev"
+  done < <(sed -n 's/^ExecStart=.* addr replace \([^ ]*\) dev \([^ ]*\).*/\1 \2/p' "$ADDRESS_UNIT")
+  run systemctl disable --now deplo-addresses
+  run rm -f "$ADDRESS_UNIT"
+  run systemctl daemon-reload
+  applied "Dedicated addresses removed"
+}
+remove_bound_addresses
+
 # Only an IPv6-only server has these: its IPv4 through NAT64, and the DNS64 resolvers.
 if [ -f /etc/systemd/system/deplo-clat.service ]; then
   step "Removing deplo-clat (IPv4 through NAT64)"
