@@ -13,7 +13,7 @@ export async function renderInstallScript(): Promise<string | null> {
   const arm64 = release.binaries.arm64;
 
   const template = await readFile(
-    join(process.cwd(), "install-agent.sh"),
+    join(/* turbopackIgnore: true */ process.cwd(), "install-agent.sh"),
     "utf8",
   );
   return template

@@ -55,10 +55,17 @@ const state: HostState = (g[KEY] ??= {
 
 // The image ships the child bundled beside server.js; a checkout runs its source through tsx.
 function entry(): { file: string; execArgv: string[] } {
-  const bundled = join(process.cwd(), "extension-host.mjs");
-  if (existsSync(bundled)) return { file: bundled, execArgv: [] };
+  const bundled = join(
+    /* turbopackIgnore: true */ process.cwd(),
+    "extension-host.mjs",
+  );
+  if (existsSync(/* turbopackIgnore: true */ bundled))
+    return { file: bundled, execArgv: [] };
   return {
-    file: join(process.cwd(), "lib/extensions/host/vm-process.ts"),
+    file: join(
+      /* turbopackIgnore: true */ process.cwd(),
+      "lib/extensions/host/vm-process.ts",
+    ),
     execArgv: ["--import", "tsx"],
   };
 }
