@@ -167,7 +167,7 @@
     "canceled": "Backup fermato",
     "cancelDescription": "Il dump si ferma sul server e non resta nulla: il file scritto a metà viene rimosso, quindi non rimane alcun backup.",
     "restoreTitle": "Ripristinare questo backup?",
-    "restoreStarted": "Ripristino avviato",
+    "restoreDone": "Ripristino completato",
     "restoreDescription": "Sovrascrive direttamente <strong>{name}</strong> con il backup di {when}.",
     "restoreConsequence": "{kind, select, app {L'App viene fermata} other {Il database viene fermato}} e i suoi dati attuali vengono cancellati. Lo stato attuale non si può recuperare.",
     "offlineConsequence": "{kind, select, app {L'App va offline} other {Il database va offline}} durante il ripristino, e il suo stato attuale non si può recuperare.",

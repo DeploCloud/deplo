@@ -167,7 +167,7 @@
     "canceled": "Backup gestoppt",
     "cancelDescription": "Der Dump stoppt auf dem Server und nichts bleibt: Die halb geschriebene Datei wird entfernt, es bleibt also kein Backup zurück.",
     "restoreTitle": "Dieses Backup wiederherstellen?",
-    "restoreStarted": "Wiederherstellung gestartet",
+    "restoreDone": "Wiederherstellung abgeschlossen",
     "restoreDescription": "Überschreibt <strong>{name}</strong> an Ort und Stelle mit dem Backup von {when}.",
     "restoreConsequence": "{kind, select, app {Die App wird gestoppt} other {Die Datenbank wird gestoppt}} und ihre aktuellen Daten werden gelöscht. Der aktuelle Stand lässt sich nicht zurückholen.",
     "offlineConsequence": "{kind, select, app {Die App ist offline} other {Die Datenbank ist offline}}, solange sie wiederhergestellt wird, und ihr aktueller Stand lässt sich nicht zurückholen.",

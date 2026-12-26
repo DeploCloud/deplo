@@ -167,7 +167,7 @@
     "canceled": "Sauvegarde arrêtée",
     "cancelDescription": "Le dump s'arrête sur le serveur et rien n'est gardé : le fichier à moitié écrit est supprimé, il ne reste donc aucune sauvegarde.",
     "restoreTitle": "Restaurer cette sauvegarde ?",
-    "restoreStarted": "Restauration lancée",
+    "restoreDone": "Restauration terminée",
     "restoreDescription": "Écrase directement <strong>{name}</strong> avec la sauvegarde de {when}.",
     "restoreConsequence": "{kind, select, app {L'App est arrêtée} other {La base de données est arrêtée}} et ses données actuelles sont effacées. L'état actuel n'est pas récupérable.",
     "offlineConsequence": "{kind, select, app {L'App est hors ligne} other {La base de données est hors ligne}} pendant la restauration, et son état actuel n'est pas récupérable.",

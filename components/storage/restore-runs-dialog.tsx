@@ -221,7 +221,7 @@ function RestoreRunRow({
           onOpenChange={setConfirmOpen}
           title={t("run.restoreTitle")}
           confirmLabel={t("actions.restore")}
-          successMessage={t("run.restoreStarted")}
+          successMessage={t("run.restoreDone")}
           confirmText={targetName}
           description={t.rich("run.restoreDescription", {
             name: targetName,

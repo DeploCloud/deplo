@@ -167,7 +167,7 @@
     "canceled": "Backup stopped",
     "cancelDescription": "The dump stops on the server and nothing is kept: the half-written file is removed, so this leaves no backup behind.",
     "restoreTitle": "Restore this backup?",
-    "restoreStarted": "Restore started",
+    "restoreDone": "Restore finished",
     "restoreDescription": "This overwrites <strong>{name}</strong> in place with the backup from {when}.",
     "restoreConsequence": "The {kind, select, app {app} other {database}} is stopped and its current data is wiped. The current state is not recoverable.",
     "offlineConsequence": "The {kind, select, app {app} other {database}} is taken offline while it restores, and its current state is not recoverable.",

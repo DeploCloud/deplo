@@ -167,7 +167,7 @@
     "canceled": "Copia detenida",
     "cancelDescription": "El volcado se detiene en el servidor y no se guarda nada: el archivo a medio escribir se elimina, así que no queda ninguna copia.",
     "restoreTitle": "¿Restaurar esta copia?",
-    "restoreStarted": "Restauración iniciada",
+    "restoreDone": "Restauración completada",
     "restoreDescription": "Sobrescribe <strong>{name}</strong> directamente con la copia de {when}.",
     "restoreConsequence": "{kind, select, app {La App se detiene} other {La base de datos se detiene}} y sus datos actuales se borran. El estado actual no se puede recuperar.",
     "offlineConsequence": "{kind, select, app {La App queda sin conexión} other {La base de datos queda sin conexión}} mientras se restaura, y su estado actual no se puede recuperar.",

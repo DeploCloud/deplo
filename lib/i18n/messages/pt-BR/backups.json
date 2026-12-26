@@ -167,7 +167,7 @@
     "canceled": "Backup parado",
     "cancelDescription": "O dump para no servidor e nada é guardado: o arquivo gravado pela metade é removido, então não sobra nenhum backup.",
     "restoreTitle": "Restaurar este backup?",
-    "restoreStarted": "Restauração iniciada",
+    "restoreDone": "Restauração concluída",
     "restoreDescription": "Sobrescreve diretamente <strong>{name}</strong> com o backup de {when}.",
     "restoreConsequence": "{kind, select, app {A App é parada} other {O banco de dados é parado}} e seus dados atuais são apagados. O estado atual não pode ser recuperado.",
     "offlineConsequence": "{kind, select, app {A App fica offline} other {O banco de dados fica offline}} durante a restauração, e seu estado atual não pode ser recuperado.",
