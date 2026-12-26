@@ -68,6 +68,7 @@ export function EnvDraftRows({
   const savable = savableDrafts(drafts);
   const invalid = drafts.some(invalidDraft);
   const blocked = invalid || savable.length === 0;
+  const saving = React.useRef(false);
   useSaveBarSection({
     dirty: drafts.some(hasContent),
     problem: invalid ? t("badName") : savable.length === 0 ? t("noName") : null,
@@ -86,7 +87,9 @@ export function EnvDraftRows({
       className="divide-y divide-border"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!blocked) void onSave(savable);
+        if (blocked || saving.current) return;
+        saving.current = true;
+        void onSave(savable).finally(() => (saving.current = false));
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && single) onChange([]);

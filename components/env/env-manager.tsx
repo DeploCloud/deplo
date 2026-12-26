@@ -34,6 +34,7 @@ import { EnvDraftRows } from "@/components/env/env-drafts";
 import {
   hasContent,
   newDraft,
+  unsavedDrafts,
   type Draft,
   type KnownVar,
 } from "@/components/env/env-drafts-model";
@@ -170,7 +171,8 @@ export function EnvManager({
       if (!res.ok) toast.error(res.error);
       return false;
     }
-    setDrafts([]);
+    // What was typed while it saved, or has no name yet, is not saved: it stays.
+    setDrafts((prev) => unsavedDrafts(prev, list));
     const { added, skippedSecrets, autoLinked } = res.data;
     // The bar says Saved; a toast only for what it can't say.
     if (skippedSecrets > 0 || autoLinked.length > 0)
