@@ -475,17 +475,16 @@ export async function runDueAppClosures(now = new Date()): Promise<number> {
     );
   let closed = 0;
   for (const { id, since } of due) {
-    if (await closureHeld(since)) continue;
-    // The claim re-reads under the row lock: a closure cancelled since the list keeps its App.
-    const project = await underAppLock(id, () => beginAppPurge(id, now)).catch(
-      (e) => {
-        console.warn(`[deplo] closing App ${id} did not start:`, e);
-        return null;
-      },
-    );
-    if (!project) continue;
-    await destroyApp(project, "Deplo");
-    closed++;
+    try {
+      if (await closureHeld(since)) continue;
+      // The claim re-reads under the row lock: a closure cancelled since the list keeps its App.
+      const project = await underAppLock(id, () => beginAppPurge(id, now));
+      if (!project) continue;
+      await destroyApp(project, "Deplo");
+      closed++;
+    } catch (e) {
+      console.warn(`[deplo] closing App ${id} did not finish:`, e);
+    }
   }
   if (closed) void syncSuspendedPagesSoon();
   return closed;

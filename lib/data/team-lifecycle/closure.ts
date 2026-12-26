@@ -282,21 +282,25 @@ export async function runDueTeamClosures(now = new Date()): Promise<number> {
     );
   let closed = 0;
   for (const { id, since } of due) {
-    if (await closureHeld(since)) continue;
-    const members = (
-      await db
-        .select({ userId: membershipsTable.userId })
-        .from(membershipsTable)
-        .where(eq(membershipsTable.teamId, id))
-    ).map((m) => m.userId);
-    // Re-read under the lock: a closure cancelled since the list keeps its team.
-    const purged = await withKeyedLock(lifecycleLock(id), async () => {
-      const at = (await teamState(id).catch(() => null))?.terminateAfter;
-      return !!at && new Date(at) <= now && (await purgeTeam(id, now));
-    });
-    if (!purged) continue;
-    closed++;
-    await deleteUsersLeftWithoutTeam(members);
+    try {
+      if (await closureHeld(since)) continue;
+      const members = (
+        await db
+          .select({ userId: membershipsTable.userId })
+          .from(membershipsTable)
+          .where(eq(membershipsTable.teamId, id))
+      ).map((m) => m.userId);
+      // Re-read under the lock: a closure cancelled since the list keeps its team.
+      const purged = await withKeyedLock(lifecycleLock(id), async () => {
+        const at = (await teamState(id).catch(() => null))?.terminateAfter;
+        return !!at && new Date(at) <= now && (await purgeTeam(id, now));
+      });
+      if (!purged) continue;
+      closed++;
+      await deleteUsersLeftWithoutTeam(members);
+    } catch (e) {
+      console.warn(`[deplo] closing team ${id} did not finish:`, e);
+    }
   }
   return closed;
 }
