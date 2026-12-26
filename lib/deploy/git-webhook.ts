@@ -67,6 +67,11 @@ export function parsePushEvent(payload: RawPushPayload): GitPushEvent {
   };
 }
 
+/** Git hosts take a repository's name in any case, and report it in the one it was created with. */
+export function sameRepoName(a: string | null, b: string): boolean {
+  return a?.toLowerCase() === b.toLowerCase();
+}
+
 export function shouldAutoDeploy(
   cfg: RepoTriggerConfig,
   ev: GitPushEvent,

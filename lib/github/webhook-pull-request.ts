@@ -11,6 +11,7 @@ import {
   previewIntent,
   type RawPullRequestPayload,
 } from "../deploy/pr-webhook";
+import { sameRepoName } from "../deploy/git-webhook";
 import { closePreview } from "../deploy/preview-lifecycle/close";
 import { refusalMessage } from "../deploy/preview-lifecycle/fork-guard";
 import { openOrSyncPreview } from "../deploy/preview-lifecycle/open-sync";
@@ -66,7 +67,7 @@ export async function handlePullRequestDelivery(
           eq(appsTable.repoInstallationId, install.id),
         ),
       )
-  ).filter((a) => a.repoRepo === ev.baseRepo);
+  ).filter((a) => sameRepoName(a.repoRepo, ev.baseRepo));
 
   if (candidates.length === 0) {
     console.warn(

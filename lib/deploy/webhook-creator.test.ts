@@ -98,6 +98,19 @@ test("a push credits the pushing account on its host, never a user here", async 
   assert.equal(credit.userId, null);
 });
 
+test("a push deploys an app that spells the repository's name in another case", async () => {
+  const started = await dispatchPushEvent({
+    match: eq(appsTable.id, APP),
+    repoFullName: "O/R",
+    event: { isTag: false, refName: "main", deleted: false, changedPaths: [] },
+    creator: "ada",
+    provider: "github",
+    commitMessage: "fix",
+    logTag: "test",
+  });
+  assert.equal(started, 1);
+});
+
 test("a non-GitHub push carries ITS host, not a hardcoded one", async () => {
   await dispatchPushEvent({
     match: eq(appsTable.id, APP),

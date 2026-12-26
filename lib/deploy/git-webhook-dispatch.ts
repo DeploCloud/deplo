@@ -9,7 +9,11 @@ import {
 } from "../db/schema/control-plane/apps";
 import { parseWatchPaths } from "../data/app-graph-rows/app";
 import { startDeployment } from "./build/deploy-start";
-import { shouldAutoDeploy, type GitPushEvent } from "./git-webhook";
+import {
+  sameRepoName,
+  shouldAutoDeploy,
+  type GitPushEvent,
+} from "./git-webhook";
 
 export async function dispatchPushEvent(opts: {
   match: SQL;
@@ -26,7 +30,7 @@ export async function dispatchPushEvent(opts: {
   const db = getDb();
   const wired = await db.select().from(appsTable).where(match);
   const candidates = wired.filter(
-    (p) => p.autoDeploy && p.repoRepo === repoFullName,
+    (p) => p.autoDeploy && sameRepoName(p.repoRepo, repoFullName),
   );
   const buildRows = candidates.length
     ? await db

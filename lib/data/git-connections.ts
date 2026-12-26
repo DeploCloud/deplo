@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -550,7 +550,7 @@ export async function dropAppWebhook(repo: GitRepo | null): Promise<void> {
     .where(
       and(
         eq(appsTable.repoConnectionId, repo.connectionId),
-        eq(appsTable.repoRepo, repo.repo),
+        eq(sql`lower(${appsTable.repoRepo})`, repo.repo.toLowerCase()),
       ),
     );
   if (Number(still?.n ?? 0) > 0) return;
