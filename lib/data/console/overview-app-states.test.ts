@@ -114,3 +114,16 @@ test("a sample from before the App last changed does not stand for it", async ()
   recordContainerSample(sample(started + 500, 2));
   assert.equal((await read())[0].runtime?.running, 2);
 });
+
+test("a page of more than 1000 Apps still gets its states", async () => {
+  await seedApp(db, { id: "prj_ovl_many", slug: "ovl-many", teamId: TEAM_A });
+  await seedApp(db, { id: "prj_ovl_left", slug: "ovl-left", teamId: TEAM_A });
+  const ids = Array.from({ length: 1_200 }, (_, i) => `prj_gone_${i}`);
+  const states = await runWithIdentity({ userId: "u_a", teamId: TEAM_A }, () =>
+    loadOverviewAppStates([...ids, "prj_ovl_many"], async () => RUNTIME),
+  );
+  assert.deepEqual(
+    states.map((s) => s.appId),
+    ["prj_ovl_many"],
+  );
+});

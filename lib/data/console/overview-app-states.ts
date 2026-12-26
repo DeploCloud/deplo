@@ -72,6 +72,7 @@ const fallback: FallbackState = (globalFallback[FALLBACK_KEY] ??= {
 });
 
 const PROBE_CONCURRENCY = 4;
+const MAX_ID_PARAMS = 1_000;
 
 /** The latest sample, unless it is older than `since`: a sample from before a start says the App is down. */
 export function fromTelemetry(
@@ -249,8 +250,6 @@ export async function loadOverviewAppStates(
   probe: RuntimeProbe,
 ): Promise<OverviewAppState[]> {
   const ids = [...new Set(requestedIds.map(String))];
-  if (ids.length > 1_000)
-    throw new Error("Overview supports at most 1000 distinct apps");
   if (ids.length === 0) return [];
 
   const teamId = await requireActiveTeamId();
@@ -274,11 +273,13 @@ export async function loadOverviewAppStates(
     .where(
       and(
         eq(appsTable.teamId, teamId),
-        inArray(appsTable.id, ids),
+        // A longer list reads the whole team: a statement takes only so many parameters.
+        ids.length <= MAX_ID_PARAMS ? inArray(appsTable.id, ids) : undefined,
         isNull(appsTable.deletingAt),
       ),
     );
-  const scoped = rows.filter(inAppScope);
+  const asked = new Set(ids);
+  const scoped = rows.filter((row) => asked.has(row.id) && inAppScope(row));
   const capabilities = await appCapabilitiesForTeam(teamId, scoped);
   const visible = scoped.filter(
     (row) => (capabilities.get(row.id)?.length ?? 0) > 0,
