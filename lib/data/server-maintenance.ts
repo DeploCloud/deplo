@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, type SQL } from "drizzle-orm";
 
 import type { AppStatus } from "../types/app";
 
@@ -12,6 +12,7 @@ import { isDeploHostServer } from "../deploy/domains";
 import { ownContainerHint } from "../infra/own-container";
 import { recordActivity } from "./activity";
 import { isPausedForMove } from "./deplo-move/source-guard";
+import { hasPendingLock, withKeyedLock } from "./keyed-mutex";
 import { assertNotMigrationSource, requireAdminServer } from "./servers/roster";
 import { stopStackOn, startStackOn } from "./volume-migration";
 import { userError } from "../i18n/user-error";
@@ -106,53 +107,9 @@ export async function restartServerWorkloads(
   const { teamId, user, server } = await requireAdminServer(id);
   assertNotMigrationSource(server);
 
-  const db = getDb();
-  const [appRows, dbRows] = await Promise.all([
-    db
-      .select({
-        id: appsTable.id,
-        slug: appsTable.slug,
-        name: appsTable.name,
-        status: appsTable.status,
-        suspended: sql<boolean>`${appsTable.suspendedAt} is not null or ${teamsTable.suspendedAt} is not null`,
-      })
-      .from(appsTable)
-      .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
-      .where(eq(appsTable.serverId, id)),
-    db
-      .select({
-        id: databasesTable.id,
-        host: databasesTable.host,
-        name: databasesTable.name,
-        status: databasesTable.status,
-        suspended: sql<boolean>`${teamsTable.suspendedAt} is not null`,
-      })
-      .from(databasesTable)
-      .innerJoin(teamsTable, eq(teamsTable.id, databasesTable.teamId))
-      .where(eq(databasesTable.serverId, id)),
-  ]);
-
-  const targets: Array<{
-    kind: "app" | "database";
-    id: string;
-    slug: string;
-    name: string;
-    restart: boolean;
-  }> = [
-    ...appRows.map((a) => ({
-      kind: "app" as const,
-      id: a.id,
-      slug: a.slug,
-      name: a.name,
-      restart: !a.suspended && !LEAVE_ALONE_APP_STATUSES.has(a.status),
-    })),
-    ...dbRows.map((d) => ({
-      kind: "database" as const,
-      id: d.id,
-      slug: d.host,
-      name: d.name,
-      restart: !d.suspended && !LEAVE_ALONE_DB_STATUSES.has(d.status),
-    })),
+  const targets = [
+    ...(await appTargets(eq(appsTable.serverId, id))),
+    ...(await databaseTargets(eq(databasesTable.serverId, id))),
   ];
 
   const { AgentUnreachableError } =
@@ -160,11 +117,20 @@ export async function restartServerWorkloads(
   const failures: RestartedWorkload[] = [];
   let restarted = 0;
   let skipped = 0;
-  for (const target of targets) {
+  const restartOne = async (listed: RestartTarget): Promise<void> => {
+    // Read again: the others took minutes, and it may have been stopped, moved or deleted since.
+    const [target] =
+      listed.kind === "app"
+        ? await appTargets(eq(appsTable.id, listed.id))
+        : await databaseTargets(eq(databasesTable.id, listed.id));
     // One lent to a copy of this Deplo starts again when the copy gives it back.
-    if (!target.restart || (await isPausedForMove(target.kind, target.id))) {
+    if (
+      target?.serverId !== id ||
+      !target.restart ||
+      (await isPausedForMove(target.kind, target.id))
+    ) {
       skipped++;
-      continue;
+      return;
     }
     try {
       await stopStackOn(id, target.slug);
@@ -176,7 +142,7 @@ export async function restartServerWorkloads(
         name: target.name,
         error: messageOf(e),
       });
-      continue;
+      return;
     }
     try {
       await startStackOn(id, target.slug);
@@ -188,6 +154,13 @@ export async function restartServerWorkloads(
         error: `stopped, but did not start again: ${messageOf(e)}`,
       });
     }
+  };
+  for (const target of targets) {
+    const lock =
+      target.kind === "app" ? `app-lifecycle:${target.id}` : target.id;
+    // A deploy, a restore or a move holds it, and brings it up itself.
+    if (hasPendingLock(lock)) skipped++;
+    else await withKeyedLock(lock, () => restartOne(target));
   }
 
   await recordActivity(
@@ -200,12 +173,62 @@ export async function restartServerWorkloads(
   return { restarted, skipped, failures };
 }
 
+interface RestartTarget {
+  kind: "app" | "database";
+  id: string;
+  serverId: string;
+  slug: string;
+  name: string;
+  restart: boolean;
+}
+
+async function appTargets(where: SQL): Promise<RestartTarget[]> {
+  const rows = await getDb()
+    .select({
+      id: appsTable.id,
+      serverId: appsTable.serverId,
+      slug: appsTable.slug,
+      name: appsTable.name,
+      status: appsTable.status,
+      suspended: sql<boolean>`${appsTable.suspendedAt} is not null or ${teamsTable.suspendedAt} is not null`,
+    })
+    .from(appsTable)
+    .innerJoin(teamsTable, eq(teamsTable.id, appsTable.teamId))
+    .where(where);
+  return rows.map(({ status, suspended, ...a }) => ({
+    ...a,
+    kind: "app",
+    restart: !suspended && !LEAVE_ALONE_APP_STATUSES.has(status),
+  }));
+}
+
+async function databaseTargets(where: SQL): Promise<RestartTarget[]> {
+  const rows = await getDb()
+    .select({
+      id: databasesTable.id,
+      serverId: databasesTable.serverId,
+      slug: databasesTable.host,
+      name: databasesTable.name,
+      status: databasesTable.status,
+      suspended: sql<boolean>`${teamsTable.suspendedAt} is not null`,
+    })
+    .from(databasesTable)
+    .innerJoin(teamsTable, eq(teamsTable.id, databasesTable.teamId))
+    .where(where);
+  return rows.map(({ status, suspended, ...d }) => ({
+    ...d,
+    kind: "database",
+    restart: !suspended && !LEAVE_ALONE_DB_STATUSES.has(status),
+  }));
+}
+
 const LEAVE_ALONE_APP_STATUSES: ReadonlySet<string> = new Set<AppStatus>([
   "idle",
   "starting",
   "stopping",
   "building",
   "queued",
+  "restoring",
 ]);
 
 const LEAVE_ALONE_DB_STATUSES: ReadonlySet<string> = new Set([

@@ -2,16 +2,20 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { TRUNCATE_PROJECT_GRAPH, seedApp } from "./app-graph-test-helpers";
 import { seedDatabase } from "./backup-test-helpers";
 import { seedServerRow } from "./infra-test-helpers";
+import { holdKeyedLock } from "./keyed-mutex";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import type { AgentConnection } from "../infra/agent-client/connection";
 import {
   canonicalTimezone,
   serverHostInfo,
@@ -274,6 +278,75 @@ test("a failed deploy is restarted; a deploy in flight is left to finish", async
     ["pg-err", "prj_err"],
     "the two red workloads are attempted, not written off as stopped",
   );
+});
+
+function recordStacks(
+  onStop: (slug: string) => Promise<void> = async () => {},
+) {
+  const calls: string[] = [];
+  const agent = {
+    stopStack: async (slug: string) => {
+      calls.push(`stop:${slug}`);
+      await onStop(slug);
+      return { ok: true, error: "" };
+    },
+    startStack: async (slug: string) => {
+      calls.push(`start:${slug}`);
+      return { ok: true, error: "" };
+    },
+    close: () => {},
+  };
+  __setAgentConnectorForTest(async () => agent as unknown as AgentConnection);
+  return calls;
+}
+
+test("an App being restored, and a database something is working on, are left alone", async () => {
+  await seedApp(db, {
+    id: "prj_restoring",
+    slug: "restoring",
+    serverId: REMOTE,
+    status: "restoring",
+  });
+  await seedDatabase(db, {
+    id: "db_moving",
+    name: "pg",
+    serverId: REMOTE,
+    status: "running",
+  });
+  const calls = recordStacks();
+  const release = await holdKeyedLock("db_moving");
+  try {
+    const report = await asAdmin(() => restartServerWorkloads(REMOTE));
+    assert.deepEqual(report, { restarted: 0, skipped: 2, failures: [] });
+    assert.deepEqual(calls, []);
+  } finally {
+    release();
+    __setAgentConnectorForTest();
+  }
+});
+
+test("an App stopped while the restart was working through the others stays stopped", async () => {
+  for (const slug of ["one", "two"])
+    await seedApp(db, {
+      id: `prj_${slug}`,
+      slug,
+      serverId: REMOTE,
+      status: "active",
+    });
+  const calls = recordStacks(async (slug) => {
+    await db
+      .update(appsTable)
+      .set({ status: "idle" })
+      .where(ne(appsTable.slug, slug));
+  });
+  try {
+    const report = await asAdmin(() => restartServerWorkloads(REMOTE));
+    assert.equal(report.restarted, 1);
+    assert.equal(report.skipped, 1);
+    assert.equal(calls.length, 2);
+  } finally {
+    __setAgentConnectorForTest();
+  }
 });
 
 test("host details obey the team's two-factor policy, like every action here", async () => {
