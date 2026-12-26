@@ -654,6 +654,15 @@ test("a suspended account's token authenticates as nobody", async () => {
   assert.deepEqual(ctx.capabilities, [], "and to no capabilities");
 });
 
+test("a mangled language cookie leaves the API working", async () => {
+  const ctx = await buildContext(
+    new Request("http://localhost/api/graphql", {
+      headers: { cookie: "deplo_locale=100%", "accept-language": "it" },
+    }),
+  );
+  assert.equal(ctx.locale, "it");
+});
+
 test("a team the token cannot act in is a 403 that names it, never another team", async (t) => {
   await reset(ALL_CAPABILITIES);
   await pg.exec(
