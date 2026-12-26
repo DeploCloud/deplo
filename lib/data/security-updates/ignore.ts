@@ -148,6 +148,7 @@ export async function ignoreSecurityUpdate(
         securityIgnores.vulnId,
       ],
       set: {
+        teamId: target.teamId,
         reason,
         expiresAt,
         createdBy: actor,
@@ -179,8 +180,8 @@ export async function unignoreSecurityUpdate(t: IgnoreTarget): Promise<void> {
   const removed = await getDb()
     .delete(securityIgnores)
     .where(
+      // By app or database alone: resolveTarget checked the team, and a moved one keeps its old team's rows.
       and(
-        eq(securityIgnores.teamId, target.teamId),
         subjectOf(target.appId, target.databaseId),
         inArray(securityIgnores.vulnId, target.vulnIds),
       ),

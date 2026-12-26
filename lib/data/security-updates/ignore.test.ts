@@ -160,6 +160,17 @@ test("stop ignoring brings it back and is recorded", async () => {
   );
 });
 
+test("the team an app moved to can stop ignoring what the team before ignored", async () => {
+  const target = { appId: "prj_web", vulnIds: VULNS };
+  await as(OWNER, TEAM_A, () => ignoreSecurityUpdate(target));
+  await db
+    .update(appsTable)
+    .set({ teamId: TEAM_B })
+    .where(eq(appsTable.id, "prj_web"));
+  await as(STRANGER, TEAM_B, () => unignoreSecurityUpdate(target));
+  assert.equal((await db.select().from(securityIgnores)).length, 0);
+});
+
 test("a member without the Capability and another team are refused", async () => {
   await assert.rejects(
     as(MEMBER, TEAM_A, () =>
