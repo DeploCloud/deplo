@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -166,9 +166,21 @@ export async function verifyDomain(
   const updated = await getDb()
     .update(domainsTable)
     .set({ status, ssl, ...(providerChanged ? { certProvider } : {}) })
-    .where(eq(domainsTable.id, id))
+    .where(
+      and(
+        eq(domainsTable.id, id),
+        eq(domainsTable.name, dom.name),
+        sql`${domainsTable.proxied} is not distinct from ${dom.proxied ?? null}`,
+        sql`${domainsTable.certProvider} is not distinct from ${dom.certProvider ?? null}`,
+      ),
+    )
     .returning();
-  if (updated.length === 0) throw userError("notFound");
+  if (updated.length === 0) {
+    // Edited while the DNS answered: this verdict is about the domain as it was.
+    const current = await loadDomain(id);
+    if (!current) throw userError("notFound");
+    return { ...current, statusChanged: false };
+  }
   if (providerChanged) await syncProductionUrl(dom.appId);
   if (probed && providerChanged)
     await recordCertificateSwitch(
@@ -210,10 +222,18 @@ export async function sweepDomainDns(): Promise<void> {
       if (!seen || seen.status === "valid") continue;
       const { status, stray } = seen;
       // The warning only: a domain that served keeps its route (ADR-0049, "a verdict never removes a route").
-      await db
+      const flipped = await db
         .update(domainsTable)
         .set({ status })
-        .where(eq(domainsTable.id, row.id));
+        .where(
+          and(
+            eq(domainsTable.id, row.id),
+            eq(domainsTable.name, row.name),
+            sql`${domainsTable.proxied} is not true`,
+          ),
+        )
+        .returning({ id: domainsTable.id });
+      if (flipped.length === 0) continue;
       dispatchAlert({
         teamId: row.teamId,
         key: "domain_dns_drift",

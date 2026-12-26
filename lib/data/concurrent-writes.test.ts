@@ -1,6 +1,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
@@ -8,6 +9,7 @@ import {
   folders as foldersTable,
   projects as projectsTable,
 } from "../db/schema/control-plane/projects";
+import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { envVars as envVarsTable } from "../db/schema/control-plane/env-vars";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
@@ -21,6 +23,8 @@ import { addDomain } from "./domains/crud";
 import {
   __resetDnsResolve4ForTest,
   __setDnsResolve4ForTest,
+  sweepDomainDns,
+  verifyDomain,
 } from "./domains/dns-check";
 import { renameEnv, upsertEnv } from "./env";
 import { createEnvironment } from "./environments";
@@ -137,4 +141,42 @@ test("two folders moved into each other never form a cycle", async () => {
   );
   const rows = await db.select().from(foldersTable);
   assert.equal(rows.filter((r) => r.parentId).length, 1);
+});
+
+const insertDomain = (status: "pending" | "valid") =>
+  db.insert(domainsTable).values({
+    id: "dom_1",
+    appId: APP,
+    name: "old.example.io",
+    status,
+    isPrimary: false,
+    ssl: status === "valid",
+    createdAt: T0,
+  });
+
+const renameWhileAsked = (answer: string[]) =>
+  __setDnsResolve4ForTest(async () => {
+    await db
+      .update(domainsTable)
+      .set({ name: "new.example.io" })
+      .where(eq(domainsTable.id, "dom_1"));
+    return answer;
+  });
+
+test("a check answered after a rename says nothing about the new name", async () => {
+  await insertDomain("pending");
+  renameWhileAsked([SERVER_IP]);
+  const seen = await asUser(() => verifyDomain("dom_1"));
+  assert.equal(seen.name, "new.example.io");
+  assert.equal(seen.statusChanged, false);
+  const [row] = await db.select().from(domainsTable);
+  assert.deepEqual([row!.status, row!.ssl], ["pending", false]);
+});
+
+test("the sweep leaves a domain renamed under it alone", async () => {
+  await insertDomain("valid");
+  renameWhileAsked(["203.0.113.9"]);
+  await sweepDomainDns();
+  const [row] = await db.select().from(domainsTable);
+  assert.equal(row!.status, "valid");
 });
