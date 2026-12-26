@@ -182,6 +182,8 @@ async function team(run: Run): Promise<Next> {
         team_intent_at: null,
       });
     else run.set({ team_id: null, team_name: null });
+    // The account may have gone with it.
+    return "user";
   }
   const asked = single ? c.team_intent_at : data.teamAt;
   if (asked) {
@@ -213,7 +215,7 @@ async function quota(run: Run): Promise<Next> {
     await writeQuota(s.team_id!, [...others, s]);
   } catch (e) {
     if (!(e instanceof Refused) || e.unclear) throw e;
-    if (e.code === "NOT_FOUND") return "team";
+    if (e.code === "NOT_FOUND") return "user";
     return fail(
       run,
       problem(
@@ -260,7 +262,7 @@ async function app(run: Run): Promise<Next> {
   const { service: s, data } = run;
   if (s.app_id) return "limits";
   const seen = await lostApp(run);
-  if (!seen) return "team";
+  if (!seen) return "user";
   const { rows, unnamed, mine } = seen;
   if (mine) {
     await run.save({

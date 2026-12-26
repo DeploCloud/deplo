@@ -308,6 +308,22 @@ test("an order whose answer was lost does not take another order's App that is c
   assert.equal(lab.deplo.apps.get(s.app_id!)!.closesAt, null);
 });
 
+test("the team, and the account with it, that go under a new order are made again", async () => {
+  for (const before of ["teams.quota", "apps.provision_template"] as const) {
+    const lab = await ordered({})();
+    const real = lab.host.answers[before];
+    lab.host.answers[before] = () => {
+      lab.host.answers[before] = real;
+      lab.deplo.teams.clear();
+      lab.deplo.users.clear();
+      const code = before === "teams.quota" ? "NOT_FOUND" : "UNAVAILABLE";
+      throw new DeploError(code, "It went.");
+    };
+    await lab.settle();
+    await whole(lab, before);
+  }
+});
+
 test("a step does not start without time left", async () => {
   const lab = await ordered({})();
   const short = { left: () => 5_999, has: (ms: number) => 5_999 >= ms };
