@@ -134,6 +134,8 @@ export function buildComposeStack(input: ComposeStackInput): string {
       assertNetworkModeIsNotANetwork(serviceName, (svc as App).network_mode);
       assertHostnameIsWritten(serviceName, (svc as App).hostname);
       delete (svc as App).container_name;
+      // `up --watch` would copy the folders it names off the server, wherever they are.
+      delete (svc as App).develop;
       if (input.stripPublishedPorts) delete (svc as App).ports;
       else if (input.portBinding && (svc as App).ports != null)
         (svc as App).ports = bindServicePorts(
