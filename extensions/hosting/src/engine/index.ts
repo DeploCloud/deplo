@@ -12,7 +12,7 @@ import { work } from "./advance";
 import { beingWorkedOn, closedTo, noSuchService, notNow } from "./lifecycle";
 import { prepareMove } from "./move";
 import { preparePlan } from "./plan";
-import { keyOf, logFault, Run } from "./run";
+import { dataOf, keyOf, logFault, Run } from "./run";
 
 export { advance, retry, runAdvance, wake } from "./advance";
 export { missingOf } from "./follow";
@@ -50,6 +50,8 @@ async function begin(
     return { service: null };
   });
   const now = done.service ?? row;
+  const { why } = dataOf(now);
+  if (asked === "plan" && why) return { ok: false, error: why };
   // Deplo's own no is already undone: whoever asked hears it now.
   if (asked && !now.job && now.error_code)
     return {

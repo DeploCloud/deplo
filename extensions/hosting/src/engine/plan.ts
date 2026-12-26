@@ -182,13 +182,16 @@ export async function preparePlan(
   const { service: s, data } = run;
   const plan = await newPlan(s, product, addons);
   if (!plan.ok) return plan.error;
+  delete data.why;
   if (same(planOf(s), plan.value)) return null;
   const no =
     (await elsewhere(s)) ?? (await objection(s, plan.value))?.error ?? null;
   if (no) return no;
   // A change whose quota Deplo has not taken yet goes back to the plan before both.
-  if (s.job !== "plan" || (s.step && s.step !== "quota") || !data.before)
+  if (s.job !== "plan" || (s.step && s.step !== "quota") || !data.before) {
     data.before = planOf(s);
+    data.unfinished = s.job === "plan";
+  }
   data.attempt = at();
   if (plan.value.ip_kind !== s.ip_kind || plan.value.ip_count !== s.ip_count)
     data.ips ??= await addressesOf(s);
@@ -218,13 +221,14 @@ async function quota(run: Run): Promise<Next> {
   } catch (e) {
     if (!(e instanceof Refused) || e.unclear || e.code === "NOT_FOUND") throw e;
     run.set(data.before!);
-    return run.over(
-      problem(
-        "no_capacity",
-        "provider",
-        `Deplo does not give the team this plan: ${e.message}`,
-      ),
+    const no = problem(
+      "no_capacity",
+      "provider",
+      `Deplo does not give the team this plan: ${e.message}`,
     );
+    if (!data.unfinished) return run.over(no);
+    data.why = no;
+    delete data.ports;
   }
   return "ips";
 }

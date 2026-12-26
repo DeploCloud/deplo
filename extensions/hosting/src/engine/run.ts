@@ -142,7 +142,9 @@ export interface JobData {
   need?: { cpu: number; memory: number; disk: number };
   /** No address was free on the new server: staff give one. */
   short?: boolean;
-  /** Why a move goes back. */
+  /** The plan to go back to was still being carried out. */
+  unfinished?: boolean;
+  /** Why a move, or a plan, goes back. */
   why?: Refusal;
   /** When its team stopped with its last App: that stop is not staff's. */
   teamStop?: string;

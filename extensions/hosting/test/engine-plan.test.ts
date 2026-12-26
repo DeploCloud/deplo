@@ -405,6 +405,32 @@ test("a plan changed while suspended: the App takes its limits when it starts ag
   assert.equal((await lab.service()).state, "active");
 });
 
+test("a second plan Deplo refuses: whoever asked hears why, and the App still takes the first", async () => {
+  const lab = await anActive();
+  const life = async (op: "suspend" | "reactivate") =>
+    lab.run(async () =>
+      lifecycle((await one("services", { id: "svc_1" }))!, op, {
+        by: "billing",
+      }),
+    );
+  await life("suspend");
+  await done(lab, LARGE);
+  const real = lab.host.answers["teams.quota"];
+  lab.host.answers["teams.quota"] = () => {
+    throw new DeploError("BAD_INPUT", "Too much for server-1.");
+  };
+  const r = await ask(lab, aProduct({ id: "huge", memory_mb: 8192 }));
+  assert.equal(!r.ok && r.error.code, "no_capacity");
+  lab.host.answers["teams.quota"] = real;
+  assert.equal((await done(lab, LARGE)).memory_mb, 4096);
+  assert.ok((await life("reactivate")).ok);
+  await lab.settle(2);
+  assert.equal((await app(lab)).live?.memoryMb, 4096);
+  const s = await lab.service();
+  assert.deepEqual([s.job, s.job_json, s.error_code], [null, null, null]);
+  assert.ok((await done(lab, SMALL)).memory_mb);
+});
+
 test("an address somebody took meanwhile: the plan waits, says so, and ends when there is one", async () => {
   const lab = await anActive();
   await lab.run(async () => {
