@@ -25,11 +25,14 @@ export function UploadInput({
   current,
   onSelect,
   file,
+  disabled = false,
 }: {
   appId?: string;
   current?: CurrentUpload | null;
   onSelect?: (file: File | null) => void;
   file?: File | null;
+  /** A surrounding fieldset does not reach a drop zone. */
+  disabled?: boolean;
 }) {
   const t = useTranslations("newApp.upload");
   const f = useFormats();
@@ -42,9 +45,10 @@ export function UploadInput({
   const selected = file !== undefined ? file : picked;
 
   const uploading = progress !== null;
+  const closed = uploading || disabled;
 
   function pick() {
-    if (!uploading) inputRef.current?.click();
+    if (!closed) inputRef.current?.click();
   }
 
   function handle(chosen: File) {
@@ -76,7 +80,7 @@ export function UploadInput({
   function onDrop(e: React.DragEvent) {
     e.preventDefault();
     setDragging(false);
-    if (uploading) return;
+    if (closed) return;
     const file = e.dataTransfer.files?.[0];
     if (file) handle(file);
   }
@@ -111,7 +115,8 @@ export function UploadInput({
 
       <div
         role="button"
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
         onClick={pick}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -121,7 +126,7 @@ export function UploadInput({
         }}
         onDragOver={(e) => {
           e.preventDefault();
-          if (!uploading) setDragging(true);
+          if (!closed) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
@@ -130,6 +135,7 @@ export function UploadInput({
           "group flex min-h-72 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border p-8 text-center transition-colors",
           dragging && "border-primary bg-primary-wash",
           uploading && "cursor-default opacity-80",
+          disabled && "cursor-not-allowed opacity-50",
         )}
       >
         {uploading ? (

@@ -16,6 +16,7 @@ import {
   UnderlineTabsList,
   UnderlineTabsTrigger,
 } from "@/components/ui/tabs";
+import { useAppCan } from "@/components/apps/app-capabilities";
 import { ComposeEditor } from "@/components/apps/compose-editor";
 import { ComposeLintSummary } from "@/components/apps/compose-lint-summary";
 import { FullComposeDialog } from "@/components/apps/full-compose-dialog";
@@ -75,6 +76,7 @@ export function DeploySourceCard({
     pending,
     saveAndDeploy,
   } = settings;
+  const canEdit = useAppCan("configure_apps");
 
   return (
     <Card id="deploy-source">
@@ -212,7 +214,11 @@ export function DeploySourceCard({
           )}
 
           {source === "upload" && (
-            <UploadInput appId={appId} current={initialUpload} />
+            <UploadInput
+              appId={appId}
+              current={initialUpload}
+              disabled={!canEdit}
+            />
           )}
 
           {source === "compose" && (
@@ -232,6 +238,7 @@ export function DeploySourceCard({
                 value={compose}
                 onChange={setCompose}
                 onDiagnostics={setComposeDiags}
+                readOnly={!canEdit}
                 minHeight={340}
               />
               <ComposeLintSummary diagnostics={composeDiags} />

@@ -71,6 +71,7 @@ export interface ComposeEditorProps {
   value: string;
   onChange: (value: string) => void;
   onDiagnostics?: (diagnostics: LintDiagnostic[]) => void;
+  readOnly?: boolean;
   placeholder?: string;
   minHeight?: number;
   maxHeight?: string;
@@ -80,6 +81,7 @@ export function ComposeEditor({
   value,
   onChange,
   onDiagnostics,
+  readOnly = false,
   placeholder = 'services:\n  app:\n    image: nginx:1.27\n    ports:\n      - "8080:80"',
   minHeight = 360,
   maxHeight = EDITOR_MAX_HEIGHT,
@@ -145,6 +147,8 @@ export function ComposeEditor({
         ),
         deploTheme,
         EditorView.lineWrapping,
+        EditorState.readOnly.of(readOnly),
+        EditorView.editable.of(!readOnly),
         updateListener,
       ],
     });
@@ -158,7 +162,7 @@ export function ComposeEditor({
       viewRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [readOnly]);
 
   React.useEffect(() => {
     const view = viewRef.current;
