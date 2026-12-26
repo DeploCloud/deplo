@@ -7,6 +7,7 @@ import { AppSlots } from "@/components/extensions/app-slots";
 import { listAppSlots } from "@/lib/data/extension-slots";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
+import { hasCapability } from "@/lib/membership";
 import { DataCopyNotice } from "@/components/shared/data-copy-notice";
 import { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import { getAppCoverScreenshot } from "@/lib/data/deployments/screenshot";
@@ -24,13 +25,17 @@ export default async function AppOverview(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
 
-  const [deployments, canDeploy, shot, canConfigure, suspension] =
+  const [deployments, canDeploy, shot, canConfigure, suspension, canRecopy] =
     await Promise.all([
       listDeployments({ appId: project.id }),
       hasAppCapability(project.id, "deploy_apps"),
       project.latestDeployment ? getAppCoverScreenshot(project.id) : null,
       hasAppCapability(project.id, "configure_apps"),
       appSuspension(project.id),
+      Promise.all([
+        hasCapability("create_projects"),
+        hasAppCapability(project.id, "restore_backups"),
+      ]).then((held) => held.every(Boolean)),
     ]);
   const prod =
     withRedeployMessages(deployments).find(
@@ -45,6 +50,7 @@ export default async function AppOverview(
         name={project.name}
         error={project.migrationRunId ? "" : project.dataCopyError}
         canAccept={canDeploy}
+        canRecopy={canRecopy}
         move={Boolean(project.migrateFromServerId)}
       />
 
