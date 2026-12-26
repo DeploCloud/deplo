@@ -2779,8 +2779,6 @@ networks:
 EOF
 }
 
-write_panel_compose
-
 # The host CLI. Deplo's break-glass tool lives INSIDE the panel image (there is
 # no source tree on the host to `bun run`), and nobody should have to know the
 # container's name to reach it.
@@ -2908,6 +2906,9 @@ elif ! spin_run "Pulling $DEPLO_IMAGE" docker pull "$DEPLO_IMAGE"; then
   note "Transcript: $UI_LOG"
   exit 1
 fi
+
+# Only now: a version that cannot be pulled must not be the one the host CLI runs, nor the installed one.
+write_panel_compose
 
 STACK_UP=true
 spin_run "Starting Postgres and the Deplo control plane" \

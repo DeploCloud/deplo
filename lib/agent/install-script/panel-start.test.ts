@@ -48,7 +48,13 @@ test("an update whose containers cannot be started goes back to the version befo
   assert.doesNotMatch(out, /^started$/m);
 });
 
-test("a version that starts is started and remembered", async () => {
+test("a version that cannot be pulled is never written into the compose file", async () => {
+  const out = await start(`docker() { [ "$1" != pull ]; }`);
+  assert.match(out, /^err Could not pull deplo:2\.$/m);
+  assert.doesNotMatch(out, /compose names/);
+});
+
+test("a version that starts is written, started and remembered", async () => {
   const out = await start("");
-  assert.equal(out, "Control plane running\nstarted\n");
+  assert.equal(out, "compose names deplo:2\nControl plane running\nstarted\n");
 });
