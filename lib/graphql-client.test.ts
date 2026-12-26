@@ -183,6 +183,18 @@ async function readLive(count: number): Promise<number[]> {
   return seen;
 }
 
+test("a stream the server cut short is opened again", async () => {
+  let opened = 0;
+  stubFetch(() => new Response(next(++opened)));
+  assert.deepEqual(await readLive(2), [1, 2]);
+});
+
+test("a stream the server completed stays closed", async () => {
+  let opened = 0;
+  stubFetch(() => new Response(`${next(++opened)}event: complete\n\n`));
+  assert.deepEqual(await readLive(2), [1]);
+});
+
 test("a tab that stays open after an outage works again", async () => {
   stubFetch(() => jsonResponse({ data: { ok: true } }));
   await checkServerConnection();

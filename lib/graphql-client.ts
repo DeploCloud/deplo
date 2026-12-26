@@ -179,7 +179,8 @@ export function gqlSubscribe<TData = unknown>(
 
     while (!closed) {
       const { value, done } = await reader.read();
-      if (done) break;
+      // Only a "complete" event ends a stream; anything else is a cut.
+      if (done) throw unreachable();
       buffer += decoder.decode(value, { stream: true });
 
       let sep: number;
