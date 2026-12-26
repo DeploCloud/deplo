@@ -2,6 +2,9 @@
 import type { Caller } from "@deplocloud/sdk/manifest";
 import type { ErrorCode } from "@deplocloud/sdk/ui";
 
+export const CALLS_PER_RUN = 100;
+export const OVER_CALLS = `over ${CALLS_PER_RUN} calls in one run`;
+
 export type Group = "functions" | "schedules" | "events" | "webhooks";
 
 // A crash is the child dying; the child itself reports the other three.

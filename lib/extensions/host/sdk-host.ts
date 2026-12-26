@@ -46,11 +46,10 @@ import {
 } from "./executor";
 import { runInstance } from "./executor-instance";
 import { runOwn, type Toast } from "./executor-own";
-import type { CallReply } from "./protocol";
+import { CALLS_PER_RUN, type CallReply, OVER_CALLS } from "./protocol";
 import { teamOfResource } from "./resource-team";
 import { isV1Read, notFound, V1_READS } from "./v1";
 
-export const CALLS_PER_RUN = 100;
 export const CALLS_PER_MINUTE = 600;
 // The profile's own extension answers every customer of the instance (decision 2026-12-25).
 export const PROFILE_CALLS_PER_MINUTE = 6000;
@@ -220,7 +219,15 @@ async function answer(
   action: string,
   rawInput: string,
 ): Promise<CallReply> {
+  // The first refusal past the limit is judged and logged; a loop's next ones are not.
   const nth = ++ctx.calls;
+  if (nth > CALLS_PER_RUN + 1)
+    return {
+      ok: false,
+      code: "RATE_LIMITED",
+      message: OVER_CALLS,
+      refusal: true,
+    };
   const input = parse(rawInput);
   // The Resolver, by name only: v1 names its reads and writes as the catalog does; anything else is judged as it is.
   const read = isV1Read(action) ? V1_READS[action] : null;
@@ -243,11 +250,7 @@ async function answer(
   // Once per call, however many teams a list reaches.
   const check = (installation?: Installation) =>
     (checked ??= (async () => {
-      if (nth > CALLS_PER_RUN)
-        return refusal(
-          "RATE_LIMITED",
-          `over ${CALLS_PER_RUN} calls in one run`,
-        );
+      if (nth > CALLS_PER_RUN) return refusal("RATE_LIMITED", OVER_CALLS);
       const profile =
         installation !== undefined && (await profileInstallation(installation));
       const perMinute = profile ? PROFILE_CALLS_PER_MINUTE : CALLS_PER_MINUTE;

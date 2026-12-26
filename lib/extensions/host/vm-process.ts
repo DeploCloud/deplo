@@ -12,14 +12,16 @@ import {
   type QuickJSOptions,
 } from "quickjs-wasi";
 
-import type {
-  CallReply,
-  ErrorCode,
-  Failure,
-  FromChild,
-  Outcome,
-  RunMessage,
-  ToChild,
+import {
+  CALLS_PER_RUN,
+  type CallReply,
+  type ErrorCode,
+  type Failure,
+  type FromChild,
+  type Outcome,
+  OVER_CALLS,
+  type RunMessage,
+  type ToChild,
 } from "./protocol";
 
 const MAX_LOG_LINES = 200;
@@ -149,26 +151,42 @@ async function execute(
       const mkError = vm.evalCode(
         `(code, message) => { const e = new Error(message); e.name = "DeploError"; e.code = code; return e; }`,
       );
+      const newError = (code: ErrorCode, message: string) =>
+        vm.callFunction(
+          mkError,
+          vm.undefined,
+          vm.newString(code),
+          vm.newString(message),
+        );
+      const refusalError = (code: ErrorCode, message: string) => {
+        const err = newError(code, message);
+        refusals.set(err.identity, err.dup());
+        refusalCodes.set(err.identity, code);
+        return err;
+      };
+      // One promise for every call past the limit, so an endless loop sends and keeps nothing.
+      let overCalls: JSValueHandle | null = null;
+      const refuseOver = () => {
+        const deferred = vm.newPromise();
+        deferred.reject(refusalError("RATE_LIMITED", OVER_CALLS));
+        return deferred.handle;
+      };
       const hostCall = vm.newFunction("__host_call", (action, input) => {
+        // The panel judges the first one past it, for the log.
+        if (nextCall > CALLS_PER_RUN) return (overCalls ??= refuseOver());
         const id = nextCall++;
         const deferred = vm.newPromise();
         pending.set(id, (reply) =>
           guard(() => {
             pending.delete(id);
             if (reply.ok) deferred.resolve(vm.hostToHandle(reply.value));
-            else {
-              const err = vm.callFunction(
-                mkError,
-                vm.undefined,
-                vm.newString(reply.code),
-                vm.newString(reply.message),
+            else
+              deferred.reject(
+                (reply.refusal ? refusalError : newError)(
+                  reply.code,
+                  reply.message,
+                ),
               );
-              if (reply.refusal) {
-                refusals.set(err.identity, err.dup());
-                refusalCodes.set(err.identity, reply.code);
-              }
-              deferred.reject(err);
-            }
             vm.executePendingJobs();
           }),
         );

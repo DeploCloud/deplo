@@ -7,11 +7,16 @@ import { and, eq } from "drizzle-orm";
 
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
-import { extensionDecisions } from "../../db/schema/control-plane/extensions";
+import {
+  extensionDecisions,
+  extensionRuns,
+} from "../../db/schema/control-plane/extensions";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { TEAM_A, TEAM_B, USER_1 } from "../../data/identity-test-helpers";
+import { openRun } from "../judge";
 import { runWorker } from "../worker-run";
 import { stopHost } from "./process";
+import { hostCall } from "./sdk-host";
 import {
   APP_A,
   APP_B,
@@ -353,6 +358,79 @@ test("the 101st call of a run is RATE_LIMITED", async () => {
   assert.equal(codes[100], "RATE_LIMITED");
   // A new run starts a new count.
   assert.equal((await call("team.read")).ok, true);
+});
+
+test("calls past the limit leave one row, even from a loop that never ends", async () => {
+  const refused = async (id: string) =>
+    (
+      await db
+        .select({ reason: extensionDecisions.reason })
+        .from(extensionDecisions)
+        .innerJoin(
+          extensionRuns,
+          eq(extensionRuns.id, extensionDecisions.runId),
+        )
+        .where(
+          and(
+            eq(extensionRuns.installationId, id),
+            eq(extensionDecisions.decision, "deny"),
+          ),
+        )
+    ).map((r) => r.reason);
+  const o = await fn("many", { n: 150, action: "team.read" });
+  assert.ok(o.ok, JSON.stringify(o));
+  assert.deepEqual(
+    (o.value as string[]).slice(100),
+    Array(50).fill("RATE_LIMITED"),
+  );
+  assert.deepEqual(await refused(probe), ["over 100 calls in one run"]);
+
+  // Sent together, the first hundred still pass.
+  const together = await fn("together", 120);
+  assert.ok(together.ok, JSON.stringify(together));
+  assert.deepEqual(together.value, [
+    ...Array(100).fill("ok"),
+    ...Array(20).fill("RATE_LIMITED"),
+  ]);
+
+  // Uncaught, it is still a refusal and not the worker's failure.
+  const out = await fn("overAndOut");
+  assert.deepEqual(
+    [out.ok, !out.ok && out.failure, !out.ok && out.code],
+    [false, null, "RATE_LIMITED"],
+  );
+
+  const flood = await install(
+    probeDepx({ slug: "flood", name: "Flood", worker: probeWorker(600) }),
+  );
+  assert.deepEqual(await fn("flood", null, flood), {
+    ok: false,
+    failure: "timeout",
+    message: "It ran past 600 ms.",
+  });
+  assert.ok((await refused(flood)).length <= 1);
+});
+
+test("the panel itself judges nothing past the first refusal", async () => {
+  const run = await openRun({
+    installationId: probe,
+    trigger: "cron",
+    teamId: null,
+    mainAction: "tick",
+  });
+  const ctx = { run, manifest: {} as never, calls: 100, toasts: [] };
+  for (let i = 0; i < 3; i++)
+    assert.deepEqual(await hostCall(ctx, "team.read", "{}"), {
+      ok: false,
+      code: "RATE_LIMITED",
+      message: "over 100 calls in one run",
+      refusal: true,
+    });
+  const rows = await db
+    .select()
+    .from(extensionDecisions)
+    .where(eq(extensionDecisions.runId, run.id));
+  assert.equal(rows.length, 1);
 });
 
 test("past 600 calls a minute, an installation is RATE_LIMITED", async () => {
