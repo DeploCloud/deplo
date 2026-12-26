@@ -568,6 +568,7 @@ async function settle(o: {
     await markDataCopyFailed(marker, tally.lost.join(" | "));
   else await clearDataCopyError(marker);
 
+  const stoppedOnBothSides = `${landed.targetName} is stopped on both sides. Press Deploy when the traffic should follow the data.`;
   if (tally.moved > 0 && live)
     notes.push(
       landed.targetKind === "app"
@@ -575,9 +576,7 @@ async function settle(o: {
         : `${svc.name} still serves on {panel}. Point your apps at ${landed.targetName} when you switch over.`,
     );
   else if (tally.moved > 0 && landed.targetKind === "app")
-    notes.push(
-      `${landed.targetName} is stopped on both sides. Press Deploy when the traffic should follow the data.`,
-    );
+    notes.push(stoppedOnBothSides);
   if (tally.empty > 0 && tally.moved === 0)
     notes.push(
       tally.missing === tally.empty && !o.ranBefore
@@ -585,6 +584,16 @@ async function settle(o: {
         : tally.missing === tally.empty
           ? `Nothing was copied for ${landed.targetName}: none of the volumes {panel} names are on the machine it says ${svc.name} runs on.`
           : `Nothing was copied for ${landed.targetName}: every volume it has on {panel} is empty.`,
+    );
+  if (
+    o.ranBefore &&
+    tally.empty > 0 &&
+    tally.moved + tally.failed + tally.notCopied === 0
+  )
+    notes.push(
+      landed.targetKind === "app"
+        ? stoppedOnBothSides
+        : `${svc.name} is stopped on {panel}.`,
     );
 
   await new Report(input.runId, panel, [path]).notes(

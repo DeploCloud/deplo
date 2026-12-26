@@ -14,6 +14,7 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { TestDb } from "../../db/test-harness";
+import { EMPTY_TAR_GZ } from "../../test/tar-fixture";
 import { SERVER_1 } from "../app-graph-test-helpers";
 import { moveMigrationServiceData } from "./move";
 import { planMigrationDataMove } from "./plan";
@@ -176,4 +177,33 @@ test("a volume that did not come across is counted failed, not skipped", async (
     `select failed from migration_runs where id = '${runId}'`,
   );
   assert.equal(Number(run.rows[0].failed), 1, "and the summary says so");
+});
+
+test("an app whose volumes are all empty says it was stopped on the old panel", async () => {
+  await seedMigrationHostServer();
+  state.volumes.srv_migration_host["blink-web-abc_uploads"] = EMPTY_TAR_GZ;
+  state.webMounts = [
+    {
+      Type: "volume",
+      Name: "blink-web-abc_uploads",
+      Destination: "/app/uploads",
+    },
+  ];
+  const runId = await openRun();
+  const move = () =>
+    asOwner(() =>
+      moveMigrationServiceData({
+        ...CONNECT,
+        runId,
+        sourceKind: "application",
+        sourceId: "dok-app-web",
+      }),
+    );
+  const res = await move();
+  assert.equal(res.moved, 0);
+  assert.equal(res.failed, 0);
+  assert.ok(state.calls.includes("application.stop"));
+  assert.ok(!state.calls.includes("application.start"));
+  assert.match(res.notes.join(" "), /every volume it has on \S+ is empty/);
+  assert.match(res.notes.join(" "), /stopped on both sides/);
 });
