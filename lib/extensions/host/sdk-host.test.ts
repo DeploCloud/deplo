@@ -21,7 +21,7 @@ import { extensionBadges } from "../../db/schema/control-plane/extensions";
 import { users } from "../../db/schema/control-plane/identity";
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { openRun } from "../judge";
-import { type CallContext, hostCall } from "./sdk-host";
+import { CALLS_PER_RUN, type CallContext, hostCall } from "./sdk-host";
 
 const STAFF = "user_staff";
 const APP = "prj_customer";
@@ -83,4 +83,19 @@ test("a staff click sets a badge on a customer's app; a member's click only wher
     rows.map((r) => [r.appId, r.label]),
     [[APP, "Overdue"]],
   );
+});
+
+test("calls sent together past the limit lose only the ones over it", async () => {
+  const ctx = await click("staff");
+  const gone = JSON.stringify({ slot: "app.sidebar", appId: "prj_gone" });
+  const replies = await Promise.all(
+    Array.from({ length: CALLS_PER_RUN + 5 }, () =>
+      hostCall(ctx, "ui.slot", gone),
+    ),
+  );
+  const limited = replies.map((r) => !r.ok && r.code === "RATE_LIMITED");
+  assert.deepEqual(limited, [
+    ...Array(CALLS_PER_RUN).fill(false),
+    ...Array(5).fill(true),
+  ]);
 });

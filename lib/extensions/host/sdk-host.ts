@@ -201,7 +201,7 @@ async function answer(
   action: string,
   rawInput: string,
 ): Promise<CallReply> {
-  ctx.calls++;
+  const nth = ++ctx.calls;
   const input = parse(rawInput);
   // The Resolver, by name only: v1 names its reads and writes as the catalog does; anything else is judged as it is.
   const read = isV1Read(action) ? V1_READS[action] : null;
@@ -224,7 +224,7 @@ async function answer(
   // Once per call, however many teams a list reaches.
   const check = (installation?: Installation) =>
     (checked ??= (async () => {
-      if (ctx.calls > CALLS_PER_RUN)
+      if (nth > CALLS_PER_RUN)
         return refusal(
           "RATE_LIMITED",
           `over ${CALLS_PER_RUN} calls in one run`,
