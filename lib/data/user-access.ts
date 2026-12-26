@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, like } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import {
@@ -301,7 +301,9 @@ async function writeAccess(
   const assignment = await roleAssignment(db, input.teamId, input.roleId);
   const effective = memberCapabilities(assignment, input);
   // Omitted, a new role brings its own function permissions, and the same role leaves the member's as they are.
-  const ownExtension = input.extensionPermissions;
+  const ownExtension =
+    input.extensionPermissions ??
+    (await ownExtensionPermissions(db, input, assignment.roleId));
   const limited = assignment.scoped || input.granular;
   const roleExtension = await roleExtensionGrants(db, {
     roleId: assignment.roleId,
@@ -408,6 +410,37 @@ async function writeAccess(
         ? `their own set of permissions, with the ${assignment.name} role as their base`
         : `the ${assignment.name} role`,
   );
+}
+
+// What a member with a set of their own holds beside `roleId`; undefined when they hold what the role gives.
+async function ownExtensionPermissions(
+  db: ReturnType<typeof getDb>,
+  of: { userId: string; teamId: string },
+  roleId: string,
+): Promise<string[] | undefined> {
+  const [m] = await db
+    .select({ id: membershipsTable.id })
+    .from(membershipsTable)
+    .where(
+      and(
+        eq(membershipsTable.userId, of.userId),
+        eq(membershipsTable.teamId, of.teamId),
+        eq(membershipsTable.roleId, roleId),
+        eq(membershipsTable.customCapabilities, true),
+      ),
+    )
+    .limit(1);
+  if (!m) return undefined;
+  const rows = await db
+    .select({ name: membershipCapabilitiesTable.capability })
+    .from(membershipCapabilitiesTable)
+    .where(
+      and(
+        eq(membershipCapabilitiesTable.membershipId, m.id),
+        like(membershipCapabilitiesTable.capability, "ext.%"),
+      ),
+    );
+  return rows.map((r) => r.name);
 }
 
 const sameNames = (a: string[], b: string[]) =>

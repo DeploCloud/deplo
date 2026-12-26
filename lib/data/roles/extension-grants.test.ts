@@ -889,6 +889,27 @@ test("a Custom member holds their own function permissions, bounded by the actor
   assert.deepEqual(await held(VIEWER), [INSPECT]);
 });
 
+test("saving the same role with no function permissions named leaves a member's own as they are", async () => {
+  await install(dbg());
+  const viewer = await builtinRole("viewer");
+  const save = (extensionPermissions?: string[]) =>
+    asOwner(() =>
+      setMemberAccess({
+        userId: MEMBER,
+        roleId: viewer,
+        granular: false,
+        extensionPermissions,
+      }),
+    );
+  // The role gives INSPECT: taken from this member alone, it must not come back on its own.
+  await save([]);
+  await save();
+  assert.deepEqual(await held(MEMBER), []);
+  await save([INSPECT, REPORT]);
+  await save();
+  assert.deepEqual(await held(MEMBER), [INSPECT, REPORT]);
+});
+
 test("assigning a role is bounded like a capability: none that gives function permissions the actor lacks", async () => {
   await install(dbg());
   const viewer = await builtinRole("viewer");
