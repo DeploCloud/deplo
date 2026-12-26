@@ -1,4 +1,5 @@
 {
+  "accessExpired": "Votre accès a expiré. Rechargez la page.",
   "archiveTooLarge": "Archive trop volumineuse (max. {max})",
   "archiveUnsupported": "Archive non prise en charge - utilisez .tar.gz, .tgz, .tar ou .zip",
   "requestFailed": "La requête a échoué ({status})",

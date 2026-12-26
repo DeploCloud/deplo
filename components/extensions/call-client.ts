@@ -1,6 +1,9 @@
+import type { ErrorCode } from "@deplocloud/sdk/ui";
 import { toast } from "sonner";
 
 import type { CallAnswer } from "@/lib/data/extension-pages";
+import { clientText } from "@/lib/i18n/client-text";
+import { reportServerUnreachable } from "@/lib/server-connection";
 import { TEAM_HEADER, teamSlugFromPath } from "@/lib/team-path";
 
 export interface Token {
@@ -20,6 +23,18 @@ export async function fetchToken(
   return res?.ok ? ((await res.json()) as Token) : null;
 }
 
+// The route's own refusals, before any function runs: a page only reads the code.
+const REFUSED: Record<number, ErrorCode> = {
+  403: "FORBIDDEN",
+  413: "BAD_INPUT",
+  503: "UNAVAILABLE",
+};
+
+function unreachable() {
+  reportServerUnreachable();
+  return { code: "UNAVAILABLE", message: clientText("serverUnreachable") };
+}
+
 /** Runs one function as who clicks and shows its toasts; throws `{ code, message }`. */
 export async function callFunction(
   installationId: string,
@@ -36,16 +51,21 @@ export async function callFunction(
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ token: t, fn, input }),
         }).catch(() => null)
-      : null;
+      : undefined;
   };
   let res = await send(false);
   // An expired token is renewed once; the page never hears of it.
   if (res?.status === 401) res = (await send(true)) ?? res;
-  if (!res) throw { code: "UNAVAILABLE", message: "Deplo did not answer." };
-  const answer = (await res.json().catch(() => null)) as CallAnswer | null;
+  if (res === undefined) throw { code: "UNAVAILABLE" };
+  if (!res) throw unreachable();
+  const answer = (await res.json().catch(() => null)) as
+    CallAnswer | { ok?: never; toasts?: never; error: string } | null;
   for (const t of answer?.toasts ?? []) toast[t.kind](t.message);
   if (answer?.ok) return answer.value;
-  throw res.status === 401
-    ? { code: "FORBIDDEN", message: "The page's access expired." }
+  if (res.status === 401)
+    throw { code: "FORBIDDEN", message: clientText("accessExpired") };
+  if (!answer && res.status >= 500) throw unreachable();
+  throw typeof answer?.error === "string"
+    ? { code: REFUSED[res.status], message: answer.error }
     : answer?.error;
 }

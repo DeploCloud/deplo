@@ -1,4 +1,5 @@
 {
+  "accessExpired": "Il tuo accesso è scaduto. Ricarica la pagina.",
   "archiveTooLarge": "Archivio troppo grande (max {max})",
   "archiveUnsupported": "Archivio non supportato - usa .tar.gz, .tgz, .tar o .zip",
   "requestFailed": "Richiesta non riuscita ({status})",
