@@ -135,8 +135,9 @@ const byNameThenId = (
   return a.id < b.id ? -1 : 1;
 };
 
-function capitalize(s: string): string {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+// A section off these lists still has a shell.nav key: "cron-jobs" is cronJobs.
+function navKey(seg: string): string {
+  return seg.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 }
 
 function overviewUrl(view: "grid" | "list"): string {
@@ -376,8 +377,7 @@ export function buildBreadcrumb(
       }),
     );
     const mainLabel =
-      MAIN_SECTIONS.find((s) => s.seg === mainSeg)?.label ??
-      capitalize(mainSeg);
+      MAIN_SECTIONS.find((s) => s.seg === mainSeg)?.label ?? navKey(mainSeg);
     segments.push({
       key: "section-main",
       name: mainLabel,
@@ -399,7 +399,7 @@ export function buildBreadcrumb(
         current: s.seg === sub,
       }));
       const subLabel =
-        SETTINGS_SUBS.find((s) => s.seg === sub)?.label ?? capitalize(sub);
+        SETTINGS_SUBS.find((s) => s.seg === sub)?.label ?? navKey(sub);
       segments.push({
         key: "section-sub",
         name: subLabel,
@@ -462,7 +462,7 @@ function buildDatabaseTrail(
       key: "database-section",
       name:
         DATABASE_SECTIONS.find((sec) => sec.seg === mainSeg)?.label ??
-        capitalize(mainSeg),
+        navKey(mainSeg),
       href: `${base(db.id)}/${mainSeg}`,
       kind: "section",
       items: DATABASE_SECTIONS.map((sec) => ({

@@ -537,3 +537,17 @@ test("plain /storage is still not an apps-tree location", () => {
     null,
   );
 });
+
+test("every section is named by its nav key, so it reads in the viewer's language", () => {
+  const name = (path: string) => last(svc(path)!).name;
+  assert.equal(name("/apps/web/monitoring"), "monitoring");
+  assert.equal(name("/apps/web/cron-jobs"), "cronJobs");
+  assert.equal(name("/apps/web/pull-requests"), "pullRequests");
+  const db = buildBreadcrumb(
+    dbAt("/storage/databases/db_1/cron-jobs"),
+    graph(),
+    ALL_CAPS,
+    NO_FLAGS,
+  )!;
+  assert.equal(last(db).name, "cronJobs");
+});
