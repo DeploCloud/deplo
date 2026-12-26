@@ -412,7 +412,9 @@ export function render(ctx: Ctx) {
   }
 
   function box(x: Found, f: AbuseFound, show: Show, manyServers: boolean) {
-    const { customer, service } = x;
+    const { customer } = x;
+    const service = f.may.services && x.service;
+    const opens = service || (f.may.customers && customer);
     const dates = datesOf(t, x, show);
     const app = x.appName ?? x.appId;
     return h(
@@ -445,17 +447,17 @@ export function render(ctx: Ctx) {
             { className: "muted" },
             `${customer.email}, ${t("ui.abuse.number")} ${numberOf(t, customer)}`,
           ),
-        service &&
+        x.service &&
           h(
             "div",
             { className: "row" },
             orderOf(t, x),
-            badge(t(`ui.common.state.${service.state}`)),
+            badge(t(`ui.common.state.${x.service.state}`)),
           ),
         app && h("div", { className: "muted" }, `${t("ui.abuse.app")}: ${app}`),
         todayOf(t, x) && h("p", null, todayOf(t, x)),
       ),
-      (service || customer) &&
+      opens &&
         h(
           "div",
           null,

@@ -66,6 +66,8 @@ export interface AbuseFound extends Record<Servers, string[]> {
   more: boolean;
   /** It stopped before the time asked. */
   cut: boolean;
+  /** What the person who asks may open. */
+  may: { services: boolean; customers: boolean };
 }
 
 // A visitor writes these, as long as it likes.
@@ -165,6 +167,8 @@ const search: Fn<
     parted(m, owners[i], matches, time, cut),
   );
   const { kept, less } = nearest(found, time);
+  const may = (name: string) =>
+    !!who?.permissions.includes(`ext.hosting.${name}`);
   const names = (servers: { serverName: string }[]) =>
     servers.map((s) => s.serverName);
   const oldest = new Date();
@@ -192,6 +196,7 @@ const search: Fn<
     holdersKnown: Boolean(host && !port) || Date.parse(from) >= +oldest,
     more: truncated || less,
     cut,
+    may: { services: may("view_services"), customers: may("view_customers") },
   });
 };
 
