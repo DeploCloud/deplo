@@ -39,6 +39,9 @@ import {
   type NetworkLogResult,
 } from "./search";
 import type { ConnectionRow } from "../../agent/gen/server_logs";
+import { HEALTH_HELLO_TIMEOUT_MS } from "../../infra/agent-client/deadlines";
+import { LINK_SETTLE_MS } from "../../infra/agent-link/protocol";
+import { doorClosed, doorOpened } from "../../infra/agent-link/registry";
 
 setUpBench();
 
@@ -64,6 +67,98 @@ test("a search no server can answer says it asked none", async () => {
   assert.equal((await search()).searched, 0);
   assert.deepEqual(bench.connected, []);
 });
+
+test("an address not in the pool is searched on the servers that have it now", async () => {
+  bench.has = (id) => (id === "srv_2" ? [IP] : ["198.51.100.1"]);
+  bench.connections = () => ({ rows: [conn()] });
+  const res = await search();
+  assert.deepEqual(bench.connected, ["srv_2"]);
+  assert.equal(res.searched, 1);
+  assert.equal(res.matches[0]!.teamId, TEAM_A);
+  assert.equal(res.matches[0]!.rows.length, 1);
+  assert.deepEqual(res.unreachable, []);
+});
+
+test("an address held on one server then and on another now is read on both", async () => {
+  await assigned({ releasedAt: "2026-12-20T10:05:00Z" });
+  bench.has = (id) => (id === "srv_2" ? [IP] : []);
+  assert.equal((await search()).searched, 2);
+  assert.deepEqual(bench.connected.sort(), [SERVER_1, "srv_2"]);
+});
+
+test("a server known by its own address is searched though its agent is not asked", async () => {
+  bench.has = () => {
+    throw new Error("asked");
+  };
+  const res = await search({ ip: "10.0.0.1" });
+  assert.equal(res.searched, 2);
+});
+
+test("with no server found, those that could not say are named", async () => {
+  bench.has = (id) => (id === "srv_2" ? null : []);
+  const res = await search();
+  assert.equal(res.searched, 0);
+  assert.deepEqual(res.unreachable, [
+    { serverId: "srv_2", serverName: "srv_2", reason: "offline" },
+  ]);
+  // Once a server is known to have it, the others' silence says nothing.
+  await pooled(SERVER_1);
+  assert.deepEqual((await search()).unreachable, []);
+});
+
+test("a server with no agent yet has no log to miss", async () => {
+  await seedServer(bench.db, "srv_new");
+  bench.has = (id) => (id === "srv_new" ? null : []);
+  assert.deepEqual((await search()).unreachable, []);
+});
+
+test("a server that is off is not even asked what it has", async () => {
+  const asked: string[] = [];
+  bench.has = (id) => {
+    asked.push(id);
+    return [];
+  };
+  doorOpened(Date.now() - LINK_SETTLE_MS);
+  try {
+    const res = await search();
+    assert.deepEqual(asked, []);
+    assert.equal(res.searched, 0);
+    assert.equal(res.unreachable.length, 2);
+  } finally {
+    doorClosed();
+  }
+});
+
+test(
+  "a server slow to say what it has holds the search 3 seconds at most",
+  { timeout: 30_000 },
+  async () => {
+    await pooled(SERVER_1);
+    bench.connections = () => ({ rows: [conn()] });
+    let silent = () => {};
+    const asked = new Promise<void>((r) => (silent = r));
+    bench.has = () => {
+      silent();
+      return new Promise(() => {});
+    };
+    mock.timers.enable({ apis: ["setTimeout"] });
+    try {
+      const running = search();
+      await Promise.race([
+        asked,
+        running.then(() => assert.fail("nobody was asked")),
+      ]);
+      for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+      mock.timers.tick(HEALTH_HELLO_TIMEOUT_MS);
+      const res = await running;
+      assert.equal(res.searched, 1);
+      assert.equal(res.truncated, false);
+      assert.equal(res.matches[0]!.rows.length, 1);
+    } finally {
+      mock.timers.reset();
+    }
+  },
+);
 
 test("a server offline is listed in unreachable, not an error", async () => {
   await pooled(SERVER_1);

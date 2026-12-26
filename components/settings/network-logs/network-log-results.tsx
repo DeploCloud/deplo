@@ -99,7 +99,9 @@ export function NetworkLogResults({
       {result.matches.length === 0 && (result.searched === 0 || readWhole) && (
         <p className="text-sm text-muted-foreground">
           {result.searched === 0
-            ? t("noServer", { ip: asked.ip })
+            ? t(result.unreachable.length ? "noneAnswering" : "noServer", {
+                ip: asked.ip,
+              })
             : t("nothing")}
         </p>
       )}

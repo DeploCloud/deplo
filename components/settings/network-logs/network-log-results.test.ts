@@ -111,7 +111,20 @@ test("the page says what the results leave out", () => {
 
 test("no server asked is not the same as nothing found", () => {
   assert.match(page({}), /Nothing found/);
-  assert.match(page({ searched: 0 }), /203\.0\.113\.7 is not known on any/);
+  assert.match(
+    page({ searched: 0 }),
+    /None of your servers has 203\.0\.113\.7, so nothing was searched/,
+  );
+  const unsure = page({
+    searched: 0,
+    unreachable: [{ serverId: "a", serverName: "eu-1", reason: "offline" }],
+  });
+  assert.match(
+    unsure,
+    /None of the servers that answered has 203\.0\.113\.7, so nothing was searched/,
+  );
+  assert.match(unsure, /Did not answer: eu-1/);
+  assert.doesNotMatch(unsure, /Nothing found/);
 });
 
 test("nothing is said to be empty when no log was read whole", () => {

@@ -22,6 +22,7 @@ import {
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { readAgent } from "../../infra/agent-client/connect";
+import { HEALTH_HELLO_TIMEOUT_MS } from "../../infra/agent-client/deadlines";
 import {
   AgentNeedsReinstallError,
   AgentOutdatedError,
@@ -31,11 +32,14 @@ import {
   EGRESS_LOG_CAPABILITY,
   HOST_ADDRESSES_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
+import { serverAnswers } from "../../infra/agent-link/registry";
 import { requireInstanceAdmin } from "../../membership";
+import type { Server } from "../../types/server";
 import { recordActivity } from "../activity";
 import { isHostingProfile } from "../hosting/profile";
 import { cleanPoolAddress } from "../ip-pool/pool";
 import { withKeyedLock } from "../keyed-mutex";
+import { serverAddresses, type ServerAddresses } from "../servers/addresses";
 import { listAllServers } from "../servers/roster";
 import {
   holdCovers,
@@ -115,6 +119,7 @@ export interface NetworkLogResult {
   matches: NetworkLogMatch[];
   /** How many servers had the address in the window, or have it today. */
   searched: number;
+  /** With none searched: those that could not say whether they have the address. */
   unreachable: (NamedServer & { reason: NotReadReason })[];
   /** Their logs do not cover the whole window. */
   incomplete: NamedServer[];
@@ -184,11 +189,12 @@ export async function runNetworkLogSearch(
     listAllServers(),
   ]);
   const ids = [...new Set([...pool, ...held].map((r) => r.serverId))];
-  const read = await readServers(
+  const { read, unsure } = await readServers(
     ids.map((serverId) => ({
       serverId,
       serverName: servers.find((s) => s.id === serverId)?.name ?? null,
     })),
+    servers.filter((s) => s.agent?.certFingerprint && !ids.includes(s.id)),
     q,
     opts.ms ?? SEARCH_MS,
   );
@@ -240,10 +246,12 @@ export async function runNetworkLogSearch(
       list.map((g) => g.match),
       held,
     ),
-    searched: ids.length,
-    unreachable: read.flatMap(({ serverId, serverName, reason }) =>
-      reason ? [{ serverId, serverName, reason }] : [],
-    ),
+    searched: read.length,
+    unreachable: read.length
+      ? read.flatMap(({ serverId, serverName, reason }) =>
+          reason ? [{ serverId, serverName, reason }] : [],
+        )
+      : unsure,
     incomplete: those((r) => r.gap),
     lost: those((r) => r.lost),
     trimmed: those((r) => r.trimmed),
@@ -334,50 +342,88 @@ interface ServerRead extends NamedServer {
 }
 type Clock = { over: boolean };
 
-/** Every server at once, one search at a time on each, and all of it within `ms`. */
+/** Whether a server outside the pool has the address on it now; null when it cannot say. */
+async function hasAddress(server: Server, ip: string): Promise<boolean | null> {
+  const among = ({ v4, v6 }: ServerAddresses) =>
+    [...v4, ...v6].some((a) => canonicalHost(a) === ip);
+  if (among(await serverAddresses(server, { askAgent: false }))) return true;
+  if (serverAnswers(server.id) === false) return null;
+  const live = await serverAddresses(server);
+  return among(live) || (live.v6Known ? false : null);
+}
+
+/**
+ * Every server at once, one search at a time on each, and all of it within `ms`. The `others` are read
+ * only if they have the address now, and one slow to say it is not waited for.
+ */
 async function readServers(
   servers: { serverId: string; serverName: string | null }[],
+  others: Server[],
   q: CleanSearch,
   ms: number,
-): Promise<ServerRead[]> {
+): Promise<{ read: ServerRead[]; unsure: NetworkLogResult["unreachable"] }> {
   const clock: Clock = { over: false };
-  let timer: NodeJS.Timeout | undefined;
-  const timeUp = new Promise<void>((resolve) => {
-    timer = setTimeout(() => {
-      clock.over = true;
-      resolve();
-    }, ms);
+  const timers: NodeJS.Timeout[] = [];
+  const after = (wait: number) =>
+    new Promise<void>((resolve) => timers.push(setTimeout(resolve, wait)));
+  const timeUp = after(ms).then(() => {
+    clock.over = true;
   });
+  const lookedUp = after(Math.min(ms, HEALTH_HELLO_TIMEOUT_MS)).then(
+    () => null,
+  );
+  const unsure: NetworkLogResult["unreachable"] = [];
+
+  async function readOne(
+    serverId: string,
+    serverName: string | null,
+  ): Promise<ServerRead> {
+    const out: ServerRead = {
+      serverId,
+      serverName: serverName ?? serverId,
+      connections: [],
+      visits: [],
+      pages: 0,
+      gap: false,
+      lost: false,
+      trimmed: false,
+      unseen: false,
+      truncated: false,
+      reason: serverName ? null : "removed",
+    };
+    if (!serverName) return out;
+    let done = false;
+    await Promise.race([
+      withKeyedLock(`network-logs:${serverId}`, () =>
+        readServer(out, q, clock),
+      ).then(() => (done = !clock.over)),
+      timeUp,
+    ]);
+    out.truncated ||= !done;
+    return out;
+  }
+
   try {
-    return await Promise.all(
-      servers.map(async ({ serverId, serverName }) => {
-        const out: ServerRead = {
-          serverId,
-          serverName: serverName ?? serverId,
-          connections: [],
-          visits: [],
-          pages: 0,
-          gap: false,
-          lost: false,
-          trimmed: false,
-          unseen: false,
-          truncated: false,
-          reason: serverName ? null : "removed",
-        };
-        if (!serverName) return out;
-        let done = false;
-        await Promise.race([
-          withKeyedLock(`network-logs:${serverId}`, () =>
-            readServer(out, q, clock),
-          ).then(() => (done = !clock.over)),
-          timeUp,
+    const read = await Promise.all([
+      ...servers.map((s) => readOne(s.serverId, s.serverName)),
+      ...others.map(async (s) => {
+        const has = await Promise.race([
+          hasAddress(s, q.ip).catch(() => null),
+          lookedUp,
         ]);
-        out.truncated ||= !done;
-        return out;
+        if (has) return readOne(s.id, s.name);
+        if (has === null)
+          unsure.push({
+            serverId: s.id,
+            serverName: s.name,
+            reason: "offline",
+          });
+        return null;
       }),
-    );
+    ]);
+    return { read: read.filter((r) => r !== null), unsure };
   } finally {
-    clearTimeout(timer);
+    timers.forEach(clearTimeout);
   }
 }
 

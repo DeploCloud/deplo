@@ -311,6 +311,8 @@ const NetworkLogResultRef = builder
       }),
       unreachable: t.field({
         type: [NetworkLogUnreachableRef],
+        description:
+          "Servers whose logs could not be read. With none searched: those that could not say whether they have the address.",
         resolve: (r) => r.unreachable,
       }),
       incomplete: t.field({

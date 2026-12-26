@@ -33,6 +33,10 @@ import {
   TRUNCATE_IDENTITY,
   USER_1,
 } from "../identity-test-helpers";
+import {
+  __resetAgentAddressesForTest,
+  __setAgentAddressesForTest,
+} from "../servers/addresses";
 import { searchNetworkLogs, type NetworkLogSearch } from "./search";
 
 export const STAFF = "user_staff";
@@ -65,6 +69,8 @@ export const bench = {} as {
   connected: string[];
   caps: Record<string, string[]>;
   addresses: Record<string, string[]>;
+  /** What each server agent says it has on it now; null when it does not say. */
+  has: (server: string) => string[] | null | Promise<string[] | null>;
   down: Record<string, Error>;
   connections: Read<ConnectionRow>;
   access: Read<AccessRow>;
@@ -78,6 +84,7 @@ export function setUpBench(): void {
   before(async () => {
     Object.assign(bench, await makeTestDb());
     __setTestDb(bench.db);
+    __setAgentAddressesForTest(async (server) => bench.has(server));
     __setAgentConnectorForTest(async (server) => {
       bench.connected.push(server);
       if (bench.down[server]) throw bench.down[server];
@@ -111,6 +118,7 @@ export function setUpBench(): void {
   });
   after(async () => {
     __setAgentConnectorForTest();
+    __resetAgentAddressesForTest();
     __resetTestDb();
     await bench.pg.close();
   });
@@ -139,6 +147,7 @@ export function setUpBench(): void {
       connected: [],
       caps: {},
       addresses: {},
+      has: () => [],
       down: {},
       connections: () => ({}),
       access: () => ({}),

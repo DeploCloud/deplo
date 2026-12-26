@@ -6473,6 +6473,10 @@ type NetworkLogResult {
   There is more than the 1000 rows nearest to the time asked, or than one search reads in a minute.
   """
   truncated: Boolean
+
+  """
+  Servers whose logs could not be read. With none searched: those that could not say whether they have the address.
+  """
   unreachable: [NetworkLogUnreachable!]
 
   """
