@@ -340,6 +340,20 @@ describe("database auto-link", () => {
     ]);
   });
 
+  test("a whole environment sent back as it was read stays connected", async () => {
+    await asOwner(() => setAppEnv("prj_hub", [{ key: "DB", value: HUB }]));
+    await stored("db_hub", HUB.replace(/:[^:@]+@/, ":n3w@"));
+    // Without reveal_secrets the list shows the stored string, not the database's current one.
+    await runWithIdentity({ userId: "user_env", teamId: TEAM_A }, async () => {
+      const read = await listEnv("prj_hub");
+      await setAppEnv(
+        "prj_hub",
+        read.map((v) => ({ key: v.key, value: v.value ?? "" })),
+      );
+    });
+    assert.equal((await row("prj_hub", "DB")).databaseId, "db_hub");
+  });
+
   test("the whole-environment editor connects too", async () => {
     await asOwner(() =>
       setAppEnv("prj_hub", [

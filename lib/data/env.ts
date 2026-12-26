@@ -408,12 +408,14 @@ export async function setAppEnv(
       const e = byKey.get(key);
       if (e) {
         if (e.type === "secret" && !opts?.overwriteSecrets) continue;
+        // Sent back as it was read: it stays connected to its database.
+        const same = decryptSecret(e.valueEnc) === value;
+        if (same && (note === undefined || note === e.note)) continue;
         await tx
           .update(envVarsTable)
           .set({
-            valueEnc: encryptSecret(value),
+            ...(!same && { valueEnc: encryptSecret(value), databaseId: null }),
             ...(note !== undefined && { note }),
-            databaseId: null,
             updatedByUserId: userId,
             updatedByExtension: currentExtension(),
             updatedAt: nowIso(),
