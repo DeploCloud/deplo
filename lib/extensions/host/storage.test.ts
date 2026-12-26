@@ -379,6 +379,19 @@ test("over its quota, every write answers CONFLICT while reads and deletes still
   );
 });
 
+test("an extension over its quota that deletes its rows writes again", async () => {
+  await pg.query(
+    `insert into ext_store.item (id, note) select g::text, (select string_agg(md5(random()::text), '') from generate_series(1, 40)) from generate_series(1, 1000) g`,
+  );
+  const run = await cron();
+  await value(run, "storage.delete", {
+    table: "item",
+    where: { id: { gt: "1" } },
+  });
+  await value(run, "storage.insert", { table: "item", rows: [{ id: "new" }] });
+  assert.deepEqual(await ids(run, {}), ["1", "new"]);
+});
+
 test("a key too long for its index is BAD_INPUT, not Deplo's own fault", async () => {
   const id = randomBytes(9000).toString("hex");
   assert.equal(

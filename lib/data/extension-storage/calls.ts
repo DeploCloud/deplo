@@ -17,12 +17,14 @@ import { eq, sql, type SQL } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { extensionInstallations } from "../../db/schema/control-plane/extensions";
 import { DEFAULT_QUOTA_MB } from "../../extensions/manifest-diff";
+import { rateLimit } from "../../security";
 import { resultRows } from "../deplo-move/rekey";
 import { ident, storageSchema, tableRef } from "./schema";
 
 // The SDK's own cap for a package with no profile; past it only the profile's extension goes.
 const COMMON_QUOTA_MB = 100;
 const MB = 1024 * 1024;
+const RECLAIM_EVERY_MS = 10 * 60_000;
 
 type Scalar = string | number | boolean | null;
 type Where = NonNullable<StorageSelectInput["where"]>;
@@ -88,6 +90,26 @@ export async function storageBytes(schema: string): Promise<number> {
   return Number(row?.bytes ?? 0);
 }
 
+// Postgres keeps the space of deleted rows: without this, an extension that prunes its data stays over quota.
+async function reclaim(schema: string): Promise<boolean> {
+  const { ok } = await rateLimit(`extension-reclaim:${schema}`, {
+    limit: 1,
+    windowMs: RECLAIM_EVERY_MS,
+  });
+  if (!ok) return false;
+  const tables = resultRows<{ name: string }>(
+    await getDb().execute(sql`
+      select tablename::text as name from pg_tables where schemaname = ${schema}`),
+  );
+  try {
+    for (const { name } of tables)
+      await getDb().execute(sql`vacuum full ${tableRef(schema, name)}`);
+  } catch (e) {
+    console.error(`[extensions] reclaiming space in ${schema} failed:`, e);
+  }
+  return true;
+}
+
 /** What the Judge checks on a storage call once its permission passed; `profile` once profileInstallation confirmed it. */
 export async function storageRefusal(
   installationId: string,
@@ -141,7 +163,8 @@ export async function storageRefusal(
       (row.manifest as Partial<Manifest>).storage?.quotaMb ?? DEFAULT_QUOTA_MB,
       profile ? Infinity : COMMON_QUOTA_MB,
     );
-    if ((await storageBytes(schema)) > quotaMb * MB)
+    const over = async () => (await storageBytes(schema)) > quotaMb * MB;
+    if ((await over()) && (!(await reclaim(schema)) || (await over())))
       return {
         code: "CONFLICT",
         reason: "over the storage quota",
