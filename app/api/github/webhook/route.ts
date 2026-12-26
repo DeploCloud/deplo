@@ -10,7 +10,7 @@ import { dispatchPushEvent } from "@/lib/deploy/git-webhook-dispatch";
 import { handlePullRequestDelivery } from "@/lib/github/webhook-pull-request";
 import { readTextCapped } from "@/lib/http/body-cap";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
-import { rateLimit } from "@/lib/security";
+import { clearRateLimits, rateLimit } from "@/lib/security";
 
 const REPLAY_WINDOW_MS = 7 * 24 * 60 * 60_000;
 
@@ -44,17 +44,28 @@ export async function POST(request: Request) {
   }
 
   // GitHub signs the body, not when it was sent nor the delivery id: the signature is what a replay cannot change.
-  if (
-    !(
-      await rateLimit(`github-delivery:${signature}`, {
-        limit: 1,
-        windowMs: REPLAY_WINDOW_MS,
-      })
-    ).ok
-  )
+  const delivery = `github-delivery:${signature}`;
+  if (!(await rateLimit(delivery, { limit: 1, windowMs: REPLAY_WINDOW_MS })).ok)
     return new Response("duplicate", { status: 200 });
 
-  const event = request.headers.get("x-github-event");
+  try {
+    return await handleDelivery(
+      raw,
+      request.headers.get("x-github-event"),
+      app,
+    );
+  } catch (e) {
+    // GitHub's "Redeliver" sends the same body: what failed must be let in again.
+    await clearRateLimits([delivery]);
+    throw e;
+  }
+}
+
+async function handleDelivery(
+  raw: string,
+  event: string | null,
+  app: { id: string; slug: string },
+): Promise<Response> {
   if (event === "pull_request") return handlePullRequestDelivery(raw, app.id);
   if (event !== "push") return new Response("ok", { status: 200 });
 

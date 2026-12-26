@@ -149,6 +149,15 @@ test("a delivery replayed with its signature deploys once, whatever id it claims
   assert.equal((await deployments()).length, 1);
 });
 
+test("a delivery that failed is taken in when GitHub sends it again", async () => {
+  const push = () => pushDelivery(VICTIM_SECRET, VICTIM_APP_NUMERIC);
+  await pg.exec("alter table app_build rename to app_build_away");
+  await assert.rejects(POST(push()));
+  await pg.exec("alter table app_build_away rename to app_build");
+  assert.equal(await (await POST(push())).text(), "ok");
+  assert.equal((await deployments()).length, 1);
+});
+
 test("GitHub connects to the team it was started in, not the last one visited", async () => {
   await db.insert(memberships).values({
     id: "mem_victim_b",

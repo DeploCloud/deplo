@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, gt, gte, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, sql } from "drizzle-orm";
 
 import { getDb } from "./db/client";
 import { rateLimits } from "./db/schema/control-plane/instance";
@@ -107,14 +107,14 @@ export const loginAccountLimits = (email: string) => [
 
 /** A successful sign-in clears the account's buckets, so the owner is never held back by a guesser's count. */
 export async function clearLoginLimits(email: string): Promise<void> {
-  const keys = loginAccountLimits(email).map((l) => storedKey(l.key));
+  await clearRateLimits(loginAccountLimits(email).map((l) => l.key));
+}
+
+export async function clearRateLimits(rawKeys: string[]): Promise<void> {
   try {
-    await getDb().execute(
-      sql`delete from rate_limits where "key" in (${sql.join(
-        keys.map((k) => sql`${k}`),
-        sql`, `,
-      )})`,
-    );
+    await getDb()
+      .delete(rateLimits)
+      .where(inArray(rateLimits.key, rawKeys.map(storedKey)));
   } catch {}
 }
 
