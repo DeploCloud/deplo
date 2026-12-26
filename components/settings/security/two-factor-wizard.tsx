@@ -195,7 +195,11 @@ export function TwoFactorWizard({
   return (
     <Dialog
       open={open}
-      onOpenChange={(o) => (o ? onOpenChange(true) : close())}
+      onOpenChange={(o) => {
+        if (o) onOpenChange(true);
+        // The answer being waited for turns two-factor on, and only this dialog shows the recovery codes.
+        else if (!pending) close();
+      }}
     >
       <DialogContent
         selfManaged
@@ -387,7 +391,12 @@ export function TwoFactorWizard({
             </Button>
             <div className="flex gap-2">
               {step !== "codes" && (
-                <Button type="button" variant="outline" onClick={close}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={close}
+                  disabled={pending}
+                >
                   {tc("cancel")}
                 </Button>
               )}
