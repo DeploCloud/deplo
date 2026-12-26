@@ -6,6 +6,7 @@ import {
   type Input,
   type Output,
 } from "../shared/host";
+import { queueCallback } from "../shared/outbox";
 import { all, release, update } from "../shared/store";
 import type {
   CustomerRow,
@@ -74,6 +75,20 @@ export const actOrGone = <A extends Action>(
 /** Null only when Deplo answered that there is no such team. */
 export const readTeam = async (teamId: string): Promise<InstanceTeam | null> =>
   (await actOrGone("instance.teams.read", { teamId }))?.[0] ?? null;
+
+/** The address of the service, or its IPs, changed: the row learns it, and the billing hears it once for each `cause`. */
+export async function tellAddress(s: ServiceRow, cause: string): Promise<void> {
+  if (s.app_id) {
+    // The generated address of an App follows its server and its IP.
+    const { value: app } = await attempt("apps.read", { appId: s.app_id });
+    if (app) {
+      const seen = { url: app.url, app_name: app.name };
+      await update("services", keyOf(s), seen);
+      Object.assign(s, seen);
+    }
+  }
+  await queueCallback(s, "service.address_changed", cause);
+}
 
 /** What `job_json` holds: what a dead run must leave to the next one. */
 export interface JobData {

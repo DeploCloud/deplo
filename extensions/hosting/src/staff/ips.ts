@@ -1,5 +1,6 @@
 import type { IpAssignment, PoolAddress } from "@deplocloud/sdk/manifest";
 import type { ErrorCode } from "@deplocloud/sdk/ui";
+import { tellAddress } from "../engine";
 import { attempt, budget, call } from "../shared/host";
 import { logStaff } from "../shared/log";
 import {
@@ -581,6 +582,7 @@ const assign: Fn<
       address,
       service_id: { ne: service.id },
     });
+    await tellAddress(service, `given ${assignmentId}`);
     await logStaff(who, "ips.assign", address, `order ${service.order_id}`);
     return ok(null);
   });
@@ -645,6 +647,10 @@ const release: Fn<{ serviceId: string; address: string }, null> = async (
         main: true,
       });
     await remove("service_ips", { service_id: service.id, address });
+    await tellAddress(
+      service,
+      `taken ${row?.assignment_id ?? holder?.assignmentId}`,
+    );
     await logStaff(who, "ips.release", address, `order ${service.order_id}`);
     return ok(null);
   });

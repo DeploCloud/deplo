@@ -58,6 +58,41 @@ test("the main IP of a service is not released, a free one is assigned once", as
   assert.equal(held(host).length, 1);
 });
 
+test("an address given or taken by staff: the billing hears once, with the new ones", async () => {
+  const host = hosting();
+  await twoCustomers(host);
+  const told = () =>
+    host.inside(async () =>
+      (await all("callbacks", {}, { orderBy: [{ column: "created_at" }] })).map(
+        (c) => {
+          const { service } = JSON.parse(c.body);
+          return [
+            c.type,
+            service.order_id,
+            service.url,
+            service.ips.map((i: { address: string }) => i.address),
+          ];
+        },
+      ),
+    );
+  value(await assign(host, "svc_1"));
+  host.deplo.apps.get("app_1")!.url = "https://app_1.new.example.com";
+  value(await assign(host, "svc_1"));
+  const changed = "service.address_changed";
+  assert.deepEqual(await told(), [
+    [changed, "1042", "https://app_1.apps.example.com", [FREE]],
+  ]);
+  await new Promise((r) => setTimeout(r, 2));
+  value(await release(host, "svc_1"));
+  assert.deepEqual((await told()).slice(1), [
+    [changed, "1042", "https://app_1.new.example.com", [SHARED]],
+  ]);
+  assert.deepEqual(refused(await assign(host, "svc_2", SHARED)), [
+    "invalid_value",
+  ]);
+  assert.equal((await told()).length, 2, "a refusal changes nothing");
+});
+
 test("two clicks at once on the last free address: one gets it", async () => {
   const host = hosting();
   await twoCustomers(host);
