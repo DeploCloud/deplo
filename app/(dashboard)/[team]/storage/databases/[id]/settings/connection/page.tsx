@@ -39,7 +39,10 @@ export default async function DatabaseConnectionSettingsPage(
       <DatabaseConnectionSettings
         db={db}
         canExposePorts={mayExposePorts}
-        needsDedicatedIp={await dedicatedIpHint(db.teamId, mayExposePorts)}
+        needsDedicatedIp={await dedicatedIpHint(db.teamId, mayExposePorts, {
+          serverId: db.serverId,
+          id: db.id,
+        })}
         canConfigure={canConfigure}
       />
     </section>

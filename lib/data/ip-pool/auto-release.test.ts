@@ -227,7 +227,7 @@ test("the generated name of a transferred App leaves the old team's address", as
   assert.equal(await address(), LEFT);
 });
 
-test("standard profile: the dialog says the address goes, not that ports close", async () => {
+test("standard profile: the dialog says the address goes and the ports close", async () => {
   await joinB();
   assert.deepEqual(
     (await asOwner(() => appTransferInfo("prj_web"))).dedicatedIps,
@@ -236,7 +236,7 @@ test("standard profile: the dialog says the address goes, not that ports close",
   await giveApp("prj_web");
   const info = await asOwner(() => appTransferInfo("prj_web"));
   assert.deepEqual(info.dedicatedIps, [GONE]);
-  assert.equal(info.portsClose, false);
+  assert.equal(info.portsClose, true);
 });
 
 test("a compose file naming the old team's address moves off it at the transfer", async () => {

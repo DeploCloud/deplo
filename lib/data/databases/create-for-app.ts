@@ -56,7 +56,10 @@ export async function appNewDatabase(
     place: place ?? "its server",
     environment: app.place,
     canExposePorts: mayExpose,
-    needsDedicatedIp: await dedicatedIpHint(teamId, mayExpose),
+    needsDedicatedIp: await dedicatedIpHint(teamId, mayExpose, {
+      serverId: app.serverId,
+      id: "",
+    }),
   };
 }
 

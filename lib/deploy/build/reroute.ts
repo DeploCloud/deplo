@@ -41,11 +41,11 @@ import { ensureAppCertificates } from "../../data/certificates/sync";
 import {
   appAddresses,
   portBindingFor,
+  portsNeedAddress,
   releasedOn,
   releasesWaitingOn,
   stopWaiting,
 } from "../../data/ip-pool/binding";
-import { isHostingProfile } from "../../data/hosting/profile";
 import { isSuspended } from "../../data/team-lifecycle/bounds";
 
 const DEFERS_REROUTE = new Set<AppStatus>([
@@ -178,7 +178,7 @@ async function rerouteOn(
         ports: rebindPortMappings(
           parseStackPorts(current.yaml, name),
           (await appAddresses({ ...project, id: appId }))[0] ?? null,
-          await isHostingProfile(),
+          await portsNeedAddress({ ...project, id: appId }),
         ),
         healthCheckKeys: parseStackHealthCheck(current.yaml, name),
         resourceKeys: parseStackResources(current.yaml, name),

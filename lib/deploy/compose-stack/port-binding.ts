@@ -1,4 +1,5 @@
 import { interpolates } from "../compose-lint/document";
+import { isLoopbackIp } from "../domains";
 import { userError } from "../../i18n/user-error";
 
 export interface PortBinding {
@@ -6,8 +7,10 @@ export interface PortBinding {
   address: string | null;
   /** Every address the team holds on the server: the only ones a `host_ip` may name. */
   owned: readonly string[];
-  /** The hosting profile: a port needs an address of the team's. */
+  /** A port needs an address of the team's (`portsNeedAddress`). */
   required: boolean;
+  /** Outside hosting: with no address left, a port written on the server itself stays, on any other it closes. */
+  keepLoopback?: boolean;
   /** A render, not a save: a port with no address of the team's to go on is left out. */
   drop?: boolean;
   /** Addresses there that are not this App's, or not any more: a port written on one is read as written on none. */
@@ -108,14 +111,16 @@ function offReleased(entry: unknown, released: readonly string[]): unknown {
   return entry;
 }
 
+function writtenIp(entry: unknown): string {
+  if (typeof entry === "string") return splitShort(entry.trim()).ip;
+  return entry && typeof entry === "object"
+    ? String((entry as { host_ip?: unknown }).host_ip ?? "")
+    : "";
+}
+
 /** Whether a published port sits on that address; one named by a variable may. */
 export function portIsOn(entry: unknown, address: string): boolean {
-  const ip =
-    typeof entry === "string"
-      ? splitShort(entry.trim()).ip
-      : entry && typeof entry === "object"
-        ? String((entry as { host_ip?: unknown }).host_ip ?? "")
-        : "";
+  const ip = writtenIp(entry);
   return interpolates(ip) || bare(ip) === bare(address);
 }
 
@@ -130,6 +135,12 @@ export function bindServicePorts(
     ? ports.map((p) => offReleased(p, b.released!))
     : ports;
   if (!b.address && !b.required && b.owned.length === 0) return entries;
+  if (b.required && b.keepLoopback) {
+    const kept = entries.filter((p) => isLoopbackIp(bare(writtenIp(p))));
+    if (!b.drop && kept.length < entries.length)
+      throw userError("apps.compose.portNeedsDedicatedIp", { service });
+    return kept;
+  }
   return entries
     .map((p) => (p == null || p === "" ? p : bindOne(service, p, b)))
     .filter((p) => p !== DROP);

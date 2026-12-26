@@ -76,7 +76,10 @@ export default async function DatabaseOverviewPage(
         canReveal={can.has("reveal_secrets")}
         canConfigure={can.has("configure_databases")}
         canExposePorts={mayExposePorts}
-        needsDedicatedIp={await dedicatedIpHint(db.teamId, mayExposePorts)}
+        needsDedicatedIp={await dedicatedIpHint(db.teamId, mayExposePorts, {
+          serverId: db.serverId,
+          id: db.id,
+        })}
         canViewBackups={can.has("manage_backups")}
         backups={backups}
         appLinks={appLinks}

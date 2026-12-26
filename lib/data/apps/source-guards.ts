@@ -13,6 +13,7 @@ import { isHostingProfile } from "../hosting/profile";
 import {
   addressesOfApp,
   heldOn,
+  portsNeedAddress,
   usableBy,
   type BindingApp,
 } from "../ip-pool/binding";
@@ -103,13 +104,15 @@ async function assertComposePortsSavable(
   compose: string,
   on: BindingApp | undefined,
 ): Promise<void> {
-  await requireExposePorts(on);
   const hosting = await isHostingProfile();
+  // Elsewhere the ports are read below: one on the server itself needs no address.
+  await requireExposePorts(hosting ? on : undefined);
   const held = on ? await heldOn(on.serverId) : [];
   const owned = on ? usableBy(held, on).map((h) => h.address) : [];
-  if (!hosting && owned.length === 0) return;
+  const required = on ? await portsNeedAddress(on) : hosting;
+  if (!required && owned.length === 0) return;
   const address = (on && addressesOfApp(held, on)[0]) ?? null;
-  const binding = { address, owned, required: hosting };
+  const binding = { address, owned, required, keepLoopback: !hosting };
   for (const [name, svc] of Object.entries(servicesOf(compose) ?? {}))
     bindServicePorts(name, (svc as { ports?: unknown } | null)?.ports, binding);
 }

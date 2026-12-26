@@ -136,6 +136,22 @@ describe("ports at a render after an address goes back (decision 2026-12-25)", (
     ]);
   });
 
+  test("standard profile, address taken back: only a port on the server itself stays", () => {
+    const closed = {
+      ...render({ address: null, owned: [], required: true }),
+      keepLoopback: true,
+    };
+    const own = ["127.0.0.1:7000:80", { target: 80, host_ip: "::1" }];
+    const open = [...written, 7000, "0.0.0.0:81:81", "${IP}:82:82"];
+    assert.deepEqual(bindServicePorts("web", [...open, ...own], closed), own);
+    const save = { ...closed, drop: false };
+    assert.deepEqual(bindServicePorts("web", own, save), own);
+    assert.throws(
+      () => bindServicePorts("web", ["8080:80"], save),
+      refusal("apps.compose.portNeedsDedicatedIp"),
+    );
+  });
+
   test("an address the team never held is still refused, never moved", () => {
     assert.throws(
       () => bindServicePorts("web", ["127.0.0.1:8080:80"], render(V4)),

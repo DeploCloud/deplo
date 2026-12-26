@@ -68,6 +68,7 @@ export default async function AppDeploymentSettingsPage(
       ? await dedicatedIpHint(
           project.teamId,
           await canExposePorts({ serverId: project.serverId, id: project.id }),
+          { serverId: project.serverId, id: project.id },
         )
       : null;
 

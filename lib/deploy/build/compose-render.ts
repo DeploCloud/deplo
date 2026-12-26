@@ -36,8 +36,11 @@ import { serverSupports } from "../../infra/agent-client/preflight";
 import { defaultLogging, renderResourceLimitsYaml } from "../resources";
 import { traefikRouterLabels } from "../routing";
 import { appEnv, type PreviewEnvContext } from "./deploy-env";
-import { appAddresses, portHost } from "../../data/ip-pool/binding";
-import { isHostingProfile } from "../../data/hosting/profile";
+import {
+  appAddresses,
+  portHost,
+  portsNeedAddress,
+} from "../../data/ip-pool/binding";
 
 export type RenderComposeOptions = Parameters<typeof renderCompose>[0];
 
@@ -245,13 +248,13 @@ export function portMappings(
   );
 }
 
-/** Ports as rendered, moved onto the App's address now: off every address in hosting when it holds none. */
+/** Ports as rendered, moved onto the App's address now: off every address when it holds none and needs one. */
 export function rebindPortMappings(
   rendered: string[],
   address: string | null,
-  hosting: boolean,
+  needsAddress: boolean,
 ): string[] {
-  if (!address && hosting) return [];
+  if (!address && needsAddress) return [];
   const on = address ? `${portHost(address)}:` : "";
   return rendered.map((p) => {
     const [, ports] =
@@ -291,9 +294,9 @@ export async function renderDeployStack(opts: {
   const portAddress = ports.length
     ? ((await appAddresses(project))[0] ?? null)
     : null;
-  // Hosting: a port with no address of the team's is not published, and stays saved (decision 2026-12-25).
+  // A port with no address of the team's may be closed, and stays saved (decision 2026-12-26).
   const published =
-    portAddress || ports.length === 0 || !(await isHostingProfile())
+    portAddress || ports.length === 0 || !(await portsNeedAddress(project))
       ? portMappings(ports, portAddress)
       : [];
   const replicas = preview ? 1 : project.replicas;

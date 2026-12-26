@@ -8,7 +8,11 @@ import {
   apps as appsTable,
 } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { ipAssignments } from "../../db/schema/control-plane/network";
+import {
+  ipAssignments,
+  serverIpAddresses,
+} from "../../db/schema/control-plane/network";
+import { users } from "../../db/schema/control-plane/identity";
 import { runWithIdentity } from "../../auth/request-context";
 import { REROUTE_SERVICES_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
@@ -33,9 +37,14 @@ import {
 import type { AlertKey } from "../../types/notification";
 import { saveNotificationChannel } from "../notifications";
 import { restartDatabase } from "../databases/lifecycle";
-import { rerouteDatabase } from "../databases/stack";
+import { databasePublicHost, rerouteDatabase } from "../databases/stack";
+import { assembleDatabase } from "../backup-rows";
+import { seedDatabase } from "../backup-test-helpers";
+import { mountsFor } from "../databases/rows";
+import { portsNeedAddress } from "./binding";
+import { setPoolAddress } from "./pool";
 import { holdKeyedLock } from "../keyed-mutex";
-import { canExposePorts } from "../../membership";
+import { canExposePorts, requireExposePorts } from "../../membership";
 import { suspendApp } from "../team-lifecycle/app-suspension";
 import { reactivateTeam, suspendTeam } from "../team-lifecycle/suspension";
 import { retryPendingStops } from "../team-lifecycle/sweep";
@@ -83,6 +92,21 @@ afterEach(() => {
   capture = null;
 });
 
+const mayPublish = <T>(fn: () => Promise<T>) =>
+  db
+    .update(users)
+    .set({ canExposePorts: true })
+    .where(eq(users.id, USER_1))
+    .then(() => asOwner(fn));
+
+async function mainDatabase() {
+  const [row] = await db
+    .select()
+    .from(databasesTable)
+    .where(eq(databasesTable.id, "db_main"));
+  return assembleDatabase(row!, await mountsFor("db_main"))!;
+}
+
 async function storedUnchanged(): Promise<void> {
   assert.equal((await db.select().from(appPorts)).length, 1);
   const [stack] = await db
@@ -128,8 +152,47 @@ test("hosting: releasing the last address stops publishing the ports, keeps them
   assert.deepEqual(await dedicatedIpHint(TEAM_A, false), { upgradeUrl: null });
 });
 
-test("standard profile: releasing the last address puts the ports back on the server's addresses", async () => {
+test("standard profile: with dedicated IPs on the server, releasing the last address closes the ports and says why", async () => {
+  await seedDatabase(db, { id: "db_b", name: "other", teamId: TEAM_B });
   await release(await give(GONE));
+  assert.deepEqual(portsOf(rerouted.web, "deplo-web"), []);
+  assert.deepEqual(portsOf(rerouted.stack, "api"), []);
+  assert.ok(rerouted["db-main"], "the database was re-applied");
+  assert.ok(!rerouted["db-main"]!.includes("25432"));
+  await storedUnchanged();
+  for (const id of ["prj_web", "db_main"]) {
+    const on = { serverId: SERVER_1, id };
+    assert.equal(await mayPublish(() => canExposePorts(on)), false);
+    assert.deepEqual(await dedicatedIpHint(TEAM_A, false, on), {
+      upgradeUrl: null,
+    });
+    await assert.rejects(
+      mayPublish(() => requireExposePorts(on)),
+      (e: unknown) =>
+        (e as { key?: string }).key === "apps.ports.needsDedicatedIp",
+    );
+  }
+  const main = await mainDatabase();
+  assert.equal(await databasePublicHost(main, "10.0.0.1"), "");
+  assert.equal(
+    await portsNeedAddress({ id: "db_b", teamId: TEAM_B, serverId: SERVER_1 }),
+    false,
+    "a team that never had an address publishes as before",
+  );
+
+  await staff(() => setPoolAddress(SERVER_1, GONE, null));
+  assert.equal(await databasePublicHost(main, "10.0.0.1"), "");
+  await rerouteApp("prj_stack");
+  await rerouteDatabase("db_main");
+  assert.deepEqual(portsOf(rerouted.stack, "api"), ["8080:80", "9000:9000"]);
+  assert.match(rerouted["db-main"]!, /"25432:5432"/);
+  assert.equal(await databasePublicHost(main, "10.0.0.1"), "10.0.0.1");
+});
+
+test("standard profile: with no dedicated IP left on the server, the ports go back on its addresses", async () => {
+  const gone = await give(GONE);
+  await db.delete(serverIpAddresses);
+  await release(gone);
   assert.deepEqual(portsOf(rerouted.web, "deplo-web"), ["15432:5432"]);
   assert.deepEqual(portsOf(rerouted.stack, "api"), ["8080:80", "9000:9000"]);
   assert.match(rerouted["db-main"] ?? "", /"25432:5432"/);
@@ -313,6 +376,9 @@ test("a public database's connection string follows where its port is published"
   await release(gone);
   assert.deepEqual(await host(), [LEFT, "25432"]);
   await release(left);
+  assert.deepEqual(await host(), ["db-main", "5432"], "its port is closed");
+  await db.delete(serverIpAddresses);
+  await rerouteDatabase("db_main");
   assert.deepEqual(await host(), [server!.host, "25432"]);
 });
 

@@ -32,6 +32,7 @@ import {
   addressesOfApp,
   everGivenOn,
   heldOn,
+  portsNeedAddress,
   releasedOn,
   releasesWaitingOn,
   stopWaiting,
@@ -74,14 +75,14 @@ type Reached = Pick<
   | "exposedPort"
 >;
 
-/** Where a database answers: its published port, else its name on its own network. Hosting publishes nothing without an address of the team's. */
+/** Where a database answers: its published port, else its name on its own network. It publishes nothing while it needs an address of the team's. */
 export async function databaseEndpoint(
   db: Reached,
   server: { host: string },
 ): Promise<{ host: string; port: number }> {
   if (db.exposedPublicly && db.exposedPort != null) {
     const address = await databasePortAddress(db);
-    if (address || !(await isHostingProfile()))
+    if (address || !(await portsNeedAddress(db)))
       return { host: address ?? server.host, port: db.exposedPort };
   }
   return { host: db.host, port: db.port };
@@ -94,7 +95,8 @@ export async function databasePublicHost(
 ): Promise<string> {
   const { host } = await databaseEndpoint(db, { host: serverHost });
   if (host === db.host) return "";
-  if (!(await databasePortAddress(db))) return host;
+  if (!(await databasePortAddress(db)) && !(await releasedOn(db)).length)
+    return host;
   const [row] = await getDb()
     .select({ conn: databasesTable.connectionStringEnc })
     .from(databasesTable)
@@ -187,8 +189,8 @@ export async function renderDatabaseStack(
 ): Promise<string> {
   const exposed = db.exposedPublicly && db.exposedPort != null;
   const address = exposed ? await databasePortAddress(db) : null;
-  // Hosting: with no address of the team's the port is not published, and stays saved (decision 2026-12-25).
-  if (exposed && !address && (await isHostingProfile()))
+  // With no address of the team's the port may be closed, and stays saved (decision 2026-12-26).
+  if (exposed && !address && (await portsNeedAddress(db)))
     return renderDatabaseStackYaml({ ...db, exposedPublicly: false }, password);
   return renderDatabaseStackYaml(db, password, address);
 }

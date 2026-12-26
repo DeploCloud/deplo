@@ -70,6 +70,7 @@ export default async function AppAdvancedSettingsPage(
   const needsDedicatedIp = await dedicatedIpHint(
     project.teamId,
     mayExposePorts,
+    { serverId: project.serverId, id: project.id },
   );
 
   const isComposeStack = usesComposeStack(project);

@@ -19,6 +19,7 @@ import { appPreviews as appPreviewsTable } from "../../db/schema/control-plane/d
 import {
   ipAssignments,
   ipPortsLeft,
+  serverIpAddresses,
   type PortsKind,
 } from "../../db/schema/control-plane/network";
 import { teamServerUsage } from "../../db/schema/control-plane/quotas";
@@ -137,6 +138,34 @@ export function portHost(address: string): string {
   return familyOf(address) === "ipv6" ? `[${address}]` : address;
 }
 
+/** The one rule for a port with no address to go on: closed in hosting, and elsewhere once its address was taken back, while the server still has dedicated ones. */
+export async function portsNeedAddress(on: BindingApp): Promise<boolean> {
+  if (await isHostingProfile()) return true;
+  const [takenBack] = await getDb()
+    .select({ id: ipAssignments.id })
+    .from(ipAssignments)
+    .innerJoin(
+      serverIpAddresses,
+      and(
+        eq(serverIpAddresses.serverId, ipAssignments.serverId),
+        eq(serverIpAddresses.kind, "dedicated"),
+      ),
+    )
+    .where(
+      and(
+        eq(ipAssignments.serverId, on.serverId),
+        isNotNull(ipAssignments.releasedAt),
+        or(
+          and(eq(ipAssignments.teamId, on.teamId), isNull(ipAssignments.appId)),
+          // Its own is taken back when it changes team, too.
+          eq(ipAssignments.appId, on.id),
+        ),
+      ),
+    )
+    .limit(1);
+  return Boolean(takenBack) && (await appAddresses(on)).length === 0;
+}
+
 /** What a compose stack's ports bind to at a render; undefined outside hosting on a server that never gave an address out. */
 export async function portBindingFor(
   app: BindingApp,
@@ -146,13 +175,14 @@ export async function portBindingFor(
   const released = (await everGivenOn(app.serverId)).filter(
     (a) => !owned.includes(a),
   );
-  const required = await isHostingProfile();
+  const required = await portsNeedAddress(app);
   if (!required && owned.length === 0 && released.length === 0)
     return undefined;
   return {
     address: addressesOfApp(held, app)[0] ?? null,
     owned,
     required,
+    ...(required && !(await isHostingProfile()) && { keepLoopback: true }),
     drop: true,
     released,
   };

@@ -70,7 +70,12 @@ import {
   withinBounds,
 } from "./data/team-lifecycle/bounds";
 import { isHostingProfile } from "./data/hosting/profile";
-import { addressesOfApp, heldOn, teamAddresses } from "./data/ip-pool/binding";
+import {
+  addressesOfApp,
+  heldOn,
+  portsNeedAddress,
+  teamAddresses,
+} from "./data/ip-pool/binding";
 
 export {
   CAPABILITY_PRESETS,
@@ -770,7 +775,15 @@ export type PortHome = { serverId: string; id: string };
 export async function canExposePorts(on?: PortHome): Promise<boolean> {
   // Hosting: the team's dedicated IP replaces the person's grant (decision 2026-12-25).
   if (await isHostingProfile()) return activeTeamHoldsAddress(on);
-  return hasGrant(await getCurrentUser(), "canExposePorts");
+  return (
+    (await hasGrant(await getCurrentUser(), "canExposePorts")) &&
+    !(await closedToActiveTeam(on))
+  );
+}
+
+async function closedToActiveTeam(on?: PortHome): Promise<boolean> {
+  const teamId = on && (await getActiveTeamId());
+  return Boolean(teamId) && portsNeedAddress({ ...on!, teamId: teamId! });
 }
 
 async function activeTeamHoldsAddress(on?: PortHome): Promise<boolean> {
@@ -826,6 +839,7 @@ export async function requireExposePorts(
     if (!(await activeTeamHoldsAddress(on))) throw userError(needsAddress);
   } else if (!(await hasGrant(user, "canExposePorts")))
     throw userError("access.publishPorts");
+  else if (await closedToActiveTeam(on)) throw userError(needsAddress);
 }
 
 export async function canMountHostVolumes(): Promise<boolean> {

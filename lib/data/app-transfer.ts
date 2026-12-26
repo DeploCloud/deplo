@@ -65,7 +65,6 @@ import {
   assertHostnameNotAnotherTeams,
   assertPreviewBaseNotAnotherTeams,
 } from "./domains/hostname-claim";
-import { isHostingProfile } from "./hosting/profile";
 import { rehostTeamNames } from "./ip-pool/assign";
 import { heldOn } from "./ip-pool/binding";
 import {
@@ -269,7 +268,7 @@ export const appTransferInfo = cache(
         uses.map((u) => u.databaseId),
       ),
       dedicatedIps,
-      portsClose: dedicatedIps.length > 0 && (await isHostingProfile()),
+      portsClose: dedicatedIps.length > 0,
       peopleLosingAccess: people.size,
       tokensLosingAccess: Number(tokens[0]?.n ?? 0),
       running: app.status === "active",
