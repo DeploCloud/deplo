@@ -10,6 +10,17 @@ export interface DestinationProbe {
   totalBytes: number | null;
 }
 
+// The page's own row wins once it holds a later test than the probe's.
+export function withProbe<T extends { lastTestAt: string | null }>(
+  dest: T,
+  probe: Omit<DestinationProbe, "id"> | undefined,
+): T {
+  const at = (iso: string | null) => (iso ? Date.parse(iso) : 0);
+  return probe && at(probe.lastTestAt) >= at(dest.lastTestAt)
+    ? { ...dest, ...probe }
+    : dest;
+}
+
 const PROBE_MIN_INTERVAL_MS = 30_000;
 
 let lastProbeAt = 0;

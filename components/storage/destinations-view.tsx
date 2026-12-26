@@ -25,7 +25,7 @@ import {
 import { DestinationCard } from "@/components/storage/destination-card";
 import { DestinationsTable } from "@/components/storage/destinations-table";
 import type { DestinationCardView } from "@/components/storage/destination-actions";
-import { probeDestinations } from "@/lib/destination-probe";
+import { probeDestinations, withProbe } from "@/lib/destination-probe";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DestinationStatus } from "@/lib/types/backup";
 import { NoMatchingDestinationsArt } from "@/components/art/data";
@@ -82,7 +82,7 @@ export function DestinationsView({
     };
   }, [canManage]);
 
-  const fresh = destinations.map((d) => ({ ...d, ...live[d.id] }));
+  const fresh = destinations.map((d) => withProbe(d, live[d.id]));
   const q = query.trim().toLowerCase();
   const filtered = fresh.filter((d) => {
     if (!inAny(kinds, [d.kind])) return false;
