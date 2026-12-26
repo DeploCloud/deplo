@@ -80,24 +80,26 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
   if (await instanceFrozen()) return;
   if (state.ticking) return;
   state.ticking = true;
-  let failed = false;
+  let answered = true;
   try {
     // Paused after a Deplo move: the tick still moves lastTickAt on, so turning it on replays nothing.
     if (await schedulesPaused()) return;
     const held = await acquireLease(BACKUP_SCHEDULER_LEASE, state.owner, now);
-    if (!held) return;
+    if (!held) {
+      answered = false;
+      return;
+    }
     // At startup a run cut by the restart is still too young to tell from a live one.
     await reconcileInFlightBackupRuns();
 
     const minutes: Date[] = [];
-    if (state.lastTickAt) {
-      const floor = Math.max(
-        state.lastTickAt.getTime() + TICK_MS,
-        now.getTime() - LEASE_STALE_MS,
-      );
-      for (let t = floor; t < now.getTime(); t += TICK_MS) {
-        minutes.push(new Date(t));
-      }
+    // No last tick is a restart: a nightly backup whose minute fell in it still runs.
+    const floor = Math.max(
+      (state.lastTickAt?.getTime() ?? 0) + TICK_MS,
+      now.getTime() - LEASE_STALE_MS,
+    );
+    for (let t = floor; t < now.getTime(); t += TICK_MS) {
+      minutes.push(new Date(t));
     }
     minutes.push(now);
     const enabledRows = await getDb()
@@ -148,6 +150,13 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
         continue;
       }
       if (!fireAt) continue;
+      // A minute already past: it ran before the restart, or on the instance that held the lease.
+      if (
+        fireAt !== now &&
+        Date.parse(b.lastRunAt ?? b.createdAt) >=
+          Math.floor(fireAt.getTime() / TICK_MS) * TICK_MS
+      )
+        continue;
       const firedFor = dedupeKeyFor(b.schedule, fireAt, b.timezone || "UTC");
       if (state.lastFired.get(b.id)?.key === firedFor) continue;
       due.push({ backup: b, firedFor });
@@ -185,11 +194,11 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
       }
     }
   } catch (e) {
-    failed = true;
+    answered = false;
     throw e;
   } finally {
-    // A failed tick leaves its minutes for the next one, or a blip at 03:00 skips the nightly backup.
-    if (!failed) state.lastTickAt = now;
+    // A tick that failed or held no lease leaves its minutes for the next one, or a blip at 03:00 skips the nightly backup.
+    if (answered) state.lastTickAt = now;
     state.ticking = false;
   }
 }

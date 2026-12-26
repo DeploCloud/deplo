@@ -147,6 +147,47 @@ test("a tick that fails is caught up by the next one, so a nightly backup is not
   assert.equal((await runsFor("bkp_nightly")).length, 1);
 });
 
+test("a nightly backup whose minute fell in a restart runs once Deplo is back, and only once", async () => {
+  await seedDue("bkp_nightly", { schedule: "0 3 * * *" });
+  await tick(new Date("2026-06-23T02:59:00Z"));
+  await scheduler.__stopBackupScheduler();
+  await tick(new Date("2026-06-23T03:02:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 1);
+
+  await db
+    .update(backupsTable)
+    .set({ lastRunAt: "2026-06-23T03:02:00.000Z" })
+    .where(eq(backupsTable.id, "bkp_nightly"));
+  await scheduler.__stopBackupScheduler();
+  await tick(new Date("2026-06-23T03:10:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 1);
+});
+
+test("a schedule made after its minute does not run at the next restart", async () => {
+  await seedDue("bkp_new", {
+    schedule: "0 3 * * *",
+    createdAt: "2026-06-23T03:05:00.000Z",
+  });
+  await tick(new Date("2026-06-23T03:10:00Z"));
+  assert.equal((await runsFor("bkp_new")).length, 0);
+});
+
+test("a minute whose lease could not be read is caught up", async () => {
+  await seedDue("bkp_nightly", { schedule: "0 3 * * *" });
+  await tick(new Date("2026-06-23T02:59:00Z"));
+  lease.__resetLocalLeases();
+  await lease.acquireLease(
+    lease.BACKUP_SCHEDULER_LEASE,
+    "other",
+    new Date("2026-06-23T03:00:00Z"),
+  );
+  await tick(new Date("2026-06-23T03:00:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 0);
+  lease.__resetLocalLeases();
+  await tick(new Date("2026-06-23T03:01:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 1);
+});
+
 test("a disabled schedule and a non-due schedule do not fire", async () => {
   await seedDue("disabled", { enabled: false });
   await seedDue("notDue", { schedule: "0 3 * * *" });
@@ -236,7 +277,11 @@ test("a malformed cron in a schedule never fires and never throws", async () => 
 });
 
 test("a schedule fires on its own timezone's clock", async () => {
-  await seedDue("rome", { schedule: "0 3 * * *", timezone: "Europe/Rome" });
+  await seedDue("rome", {
+    schedule: "0 3 * * *",
+    timezone: "Europe/Rome",
+    createdAt: "2026-06-23T02:00:00.000Z",
+  });
 
   await tick(new Date("2026-06-23T03:00:00Z"));
   assert.equal(

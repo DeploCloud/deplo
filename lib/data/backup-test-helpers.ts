@@ -195,6 +195,7 @@ export interface SeedBackupOpts {
   schedule?: string;
   timezone?: string;
   enabled?: boolean;
+  createdAt?: string;
   retentionCount?: number;
 }
 
@@ -217,7 +218,7 @@ export async function seedBackup(
     lastRunAt: null,
     lastStatus: "never",
     enabled: opts.enabled ?? true,
-    createdAt: T0,
+    createdAt: opts.createdAt ?? T0,
   };
   await db.insert(backupsTable).values(backupToRow(row));
   return row.id;
