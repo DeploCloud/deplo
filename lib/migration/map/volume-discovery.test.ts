@@ -239,6 +239,19 @@ test("composeHostMounts resolves a `./x` bind against the stack's directory", ()
   ]);
 });
 
+test("sourceVolumesFrom keeps a named volume that has others mounted inside it", () => {
+  const out = sourceVolumesFrom({
+    Mounts: [
+      { Type: "volume", Name: "cloud_html", Destination: "/var/www/html" },
+      { Type: "volume", Name: "cloud_data", Destination: "/var/www/html/data" },
+    ],
+  });
+  assert.deepEqual(
+    out.map((v) => v.name),
+    ["cloud_html", "cloud_data"],
+  );
+});
+
 test("composeHostMounts names every service's own directory at a shared path", () => {
   const source = [
     "services:",

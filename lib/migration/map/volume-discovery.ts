@@ -31,8 +31,11 @@ export function sourceVolumesFrom(inspect: {
     seen.add(name);
     out.push({ name, mountPath: normalizePath(dest) });
   }
+  // Only the image's own unnamed parent goes: a named one (Nextcloud's /var/www/html) holds data beside its children.
   return out.filter(
-    (v) => !out.some((o) => o !== v && isUnderPath(o.mountPath, v.mountPath)),
+    (v) =>
+      !isAnonymousVolume(v.name) ||
+      !out.some((o) => o !== v && isUnderPath(o.mountPath, v.mountPath)),
   );
 }
 
