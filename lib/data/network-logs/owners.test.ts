@@ -415,6 +415,28 @@ test("a row with no App on an IP of one team alone is never called shared", asyn
   assert.equal(m!.rows[0]!.network, "deplo-web_default");
 });
 
+test("a row the server agent is not sure of proves no team and names no App", async () => {
+  // Its address changed hands around then: App, container and team are empty, the network not always.
+  const unsure = { appId: "", slug: "", container: "", teamId: "" };
+  const all = (matches: NetworkLogMatch[]) =>
+    matches.map((m) => [m.teamId, m.name, m.appId, m.ownerToday, m.address]);
+  await pooled();
+  await domain("prj_web");
+  for (const network of ["", "deplo-web_default"])
+    assert.deepEqual(all(await connections({ ...unsure, network })), [
+      [null, null, null, false, "shared"],
+    ]);
+  // Only that team's containers are ever on its network: the team is proven, the App is not.
+  assert.deepEqual(all(await connections({ ...unsure, network: A_NET })), [
+    [TEAM_A, null, null, false, "shared"],
+  ]);
+  // On the address given to an App: who had it is said as a guess, and the App is not named.
+  await assigned({ appId: "prj_web", appName: "web" });
+  assert.deepEqual(all(await connections({ ...unsure, network: "" })), [
+    [TEAM_A, null, null, true, "own"],
+  ]);
+});
+
 test("an address of nobody's at that time is called shared only when the pool says so", async () => {
   await pooled(SERVER_1, "dedicated");
   await assigned({ releasedAt: "2026-12-20T09:55:00.000Z" });
