@@ -248,7 +248,10 @@ export function Combobox<T>({
             if (!open) openMenu();
           }}
           onKeyDown={onKeyDown}
-          className={cn("pr-9", selected && renderLeading && "pl-9")}
+          className={cn(
+            "pr-9 text-ellipsis",
+            selected && renderLeading && "pl-9",
+          )}
         />
         <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground">
           {busy ? (
