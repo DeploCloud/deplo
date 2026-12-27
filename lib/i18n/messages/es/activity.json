@@ -407,6 +407,7 @@
     "diskFull": "El disco de {server} está al {pct}%.{biggest, select, none {} other { Lo más grande: {biggest}.}} Libera espacio, o las Apps de allí no podrán escribir.",
     "traefikUpdated": "Traefik en {server} actualizado a la {version}",
     "traefikKeys": "Traefik en {server} ahora pide certificados ECDSA, que le cuestan mucho menos al servidor por cada conexión nueva",
+    "traefikRedirect": "Traefik en {server} ahora redirige a HTTPS de forma temporal, así el navegador no lo recuerda para una App servida por HTTP",
     "traefikFailed": "No se pudo actualizar Traefik en {server} a la {version}: {error, select, none {no se reinició} other {{error}}}. {brand} lo reintenta cuando el servidor se reconecta.",
     "proxyAuthority": "El proxy en {server} ahora obtiene sus certificados de {authority}",
     "proxyAuthorityFailed": "No se pudo hacer que el proxy en {server} use {authority}: {error, select, none {no se reinició} other {{error}}}. {brand} lo reintenta cuando el servidor se reconecta.",

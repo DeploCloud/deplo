@@ -4,6 +4,7 @@ import { acmeAuthority, withAcmeAuthority } from "../../deploy/acme-authority";
 import {
   TRAEFIK_IMAGE,
   withEcdsaKeys,
+  withTemporaryRedirect,
   withTraefikImage,
 } from "../../deploy/traefik-stack";
 import {
@@ -28,7 +29,7 @@ const pin: Pin = (g[KEY] ??= {
   reported: new Set(),
 });
 
-/** Moves a server's Traefik to TRAEFIK_IMAGE, ECDSA keys and this Deplo's authority, in one restart. Run on every link. */
+/** Moves a server's Traefik to TRAEFIK_IMAGE, ECDSA keys, a temporary redirect and this Deplo's authority, in one restart. Run on every link. */
 export function bringTraefikToPin(serverId: string): Promise<void> {
   const running = pin.running.get(serverId);
   if (running) return running;
@@ -48,21 +49,29 @@ async function reconcile(serverId: string): Promise<void> {
 
   const authority = acmeAuthority();
   let imaged = false;
-  let pinned = false;
+  let keyed = false;
+  let redirected = false;
   let pointed = false;
   const res = await withTraefikStackLock(serverId, async () => {
     // Empty: Deplo did not install this server's Traefik, so it is not Deplo's to change.
     const yaml = (await fetchHostInfo(serverId)).traefikComposeYaml;
     if (!yaml) return null;
-    const image = withTraefikImage(yaml);
-    const keyed = withEcdsaKeys(image ?? yaml) ?? image;
-    const next = withAcmeAuthority(keyed ?? yaml, authority) ?? keyed;
-    imaged = image !== null;
-    pinned = keyed !== null;
-    pointed = next !== keyed;
-    return next ? applyTraefikConfig(serverId, { composeYaml: next }) : null;
+    let next = yaml;
+    const step = (change: string | null) => {
+      if (change === null) return false;
+      next = change;
+      return true;
+    };
+    imaged = step(withTraefikImage(next));
+    keyed = step(withEcdsaKeys(next));
+    redirected = step(withTemporaryRedirect(next));
+    pointed = step(withAcmeAuthority(next, authority));
+    return imaged || keyed || redirected || pointed
+      ? applyTraefikConfig(serverId, { composeYaml: next })
+      : null;
   });
   if (!res) return;
+  const pinned = imaged || keyed || redirected;
   const version = TRAEFIK_IMAGE.slice(TRAEFIK_IMAGE.indexOf(":") + 1);
   if (pinned && res.ok)
     await recordActivity(
@@ -72,7 +81,9 @@ async function reconcile(serverId: string): Promise<void> {
             server: server.name,
             version,
           })
-        : activityText("servers.traefikKeys", { server: server.name }),
+        : keyed
+          ? activityText("servers.traefikKeys", { server: server.name })
+          : activityText("servers.traefikRedirect", { server: server.name }),
       "Deplo",
     );
   // Once per process: it is retried on every link, and the trail needs it once.

@@ -2570,6 +2570,9 @@ ${TRAEFIK_ACCESS_LOG:-}
       - --entrypoints.web.address=:80
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      # Temporary: a browser remembers a 301, and one it met while an app served
+      # over plain HTTP was down would keep it on an https nothing answers.
+      - --entrypoints.web.http.redirections.entrypoint.permanent=false
       # Pinned BELOW the routes on :80. A Traefik entrypoint redirection is a
       # router of its own at a priority nothing can outrank (measured: a route at
       # MaxInt32 still gets the 301), so without this every plain-HTTP route on

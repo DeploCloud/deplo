@@ -8,6 +8,7 @@ import {
   withPanelRoute,
   traefikCertificates,
   withEcdsaKeys,
+  withTemporaryRedirect,
   withTraefikCertificates,
 } from "./traefik-stack";
 import {
@@ -740,4 +741,25 @@ test("every resolver orders ECDSA keys, once, and a key type someone set stays",
     "      - --certificatesresolvers.letsencrypt.acme.storage=/acme/acme.json\n      - --certificatesresolvers.letsencrypt.acme.keytype=RSA2048\n",
   );
   assert.equal(withEcdsaKeys(rsa), null, "someone chose RSA2048");
+});
+
+test("the redirect to https becomes temporary, once, unless someone chose", () => {
+  const FLAG = "--entrypoints.web.http.redirections.entrypoint.permanent=";
+  const next = withTemporaryRedirect(INSTALLED)!;
+  const command = (parse(next) as Doc).services.traefik.command as string[];
+  assert.deepEqual(
+    command.filter((c) => c.startsWith(FLAG)),
+    [`${FLAG}false`],
+  );
+  assert.equal(withTemporaryRedirect(next), null, "already temporary");
+  const chosen = INSTALLED.replace(
+    "      - --entrypoints.web.http.redirections.entrypoint.scheme=https\n",
+    `      - --entrypoints.web.http.redirections.entrypoint.scheme=https\n      - ${FLAG}true\n`,
+  );
+  assert.equal(withTemporaryRedirect(chosen), null, "someone chose permanent");
+  assert.equal(
+    withTemporaryRedirect(INSTALLED.replace(/^.*redirections.*\n/gm, "")),
+    null,
+    "no redirect to change",
+  );
 });

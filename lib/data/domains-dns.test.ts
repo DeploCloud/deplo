@@ -200,7 +200,7 @@ test("verifyDomain: a working provider behind Cloudflare is left alone", async (
 test("verifyDomain: Flexible mode moves a proxied domain off its certificate", async () => {
   __setDnsResolve4ForTest(async () => [CLOUDFLARE_IP]);
   const d = await asUser1(() => addDomain("prj_1", "flex.example.io", {}));
-  answerProbe(301, { location: "https://flex.example.io/" });
+  answerProbe(302, { location: "https://flex.example.io/" });
   const checked = await asUser1(() => verifyDomain(d.id));
   assert.equal(checked.certProvider, "none");
   assert.equal(checked.statusChanged, true, "the route has to be re-applied");

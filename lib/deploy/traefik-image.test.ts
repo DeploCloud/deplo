@@ -44,3 +44,12 @@ test("both install scripts write the pinned image", () => {
     assert.deepEqual(images, [TRAEFIK_IMAGE], script);
   }
 });
+
+test("both install scripts write a redirect to https that no browser remembers", () => {
+  for (const script of ["install.sh", "install-agent.sh"])
+    assert.match(
+      readFileSync(join(process.cwd(), script), "utf8"),
+      /^\s+- --entrypoints\.web\.http\.redirections\.entrypoint\.permanent=false$/m,
+      script,
+    );
+});

@@ -407,6 +407,7 @@
     "diskFull": "Die Festplatte von {server} ist zu {pct}% voll.{biggest, select, none {} other { Am größten: {biggest}.}} Gib Speicherplatz frei, sonst können Apps dort nicht schreiben.",
     "traefikUpdated": "Traefik auf {server} auf {version} aktualisiert",
     "traefikKeys": "Traefik auf {server} fordert jetzt ECDSA-Zertifikate an, die den Server pro neuer Verbindung deutlich weniger kosten",
+    "traefikRedirect": "Traefik auf {server} leitet jetzt nur noch vorübergehend auf HTTPS um, damit der Browser sich das für eine über HTTP erreichbare App nicht merkt",
     "traefikFailed": "Traefik auf {server} konnte nicht auf {version} aktualisiert werden: {error, select, none {er wurde nicht neu gestartet} other {{error}}}. {brand} versucht es erneut, sobald der Server sich wieder verbindet.",
     "proxyAuthority": "Der Proxy auf {server} bezieht seine Zertifikate jetzt von {authority}",
     "proxyAuthorityFailed": "Der Proxy auf {server} konnte nicht auf {authority} umgestellt werden: {error, select, none {er wurde nicht neu gestartet} other {{error}}}. {brand} versucht es erneut, sobald der Server sich wieder verbindet.",

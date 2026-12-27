@@ -39,6 +39,8 @@ export async function probeCloudflareMode(
       status: res.status,
       location: res.headers.get("location"),
       offlinePage: res.headers.has(OFFLINE_PAGE_HEADER),
+      // Cloudflare's own cookies (__cf_bm, _cfuvid) say nothing about the app.
+      setsCookie: res.headers.getSetCookie().some((c) => !/^_{1,2}cf/i.test(c)),
     });
   } catch {
     return null;

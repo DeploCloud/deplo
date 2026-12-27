@@ -79,6 +79,19 @@ export function withEcdsaKeys(currentYaml: string): string | null {
   return dump(doc);
 }
 
+// A 301 is remembered by the browser: one seen while an app served over plain HTTP was down kept it on https for good.
+/** The stack whose redirect to https is temporary, or null when it has none or already says which it is. */
+export function withTemporaryRedirect(currentYaml: string): string | null {
+  const doc = parseCompose(currentYaml);
+  const service = traefikService(doc);
+  const command = listOf(service.get("command", true));
+  const prefix = redirectionPrefix(command);
+  if (!prefix || command.some((c) => c.startsWith(`${prefix}.permanent=`)))
+    return null;
+  setList(doc, service, "command", [...command, `${prefix}.permanent=false`]);
+  return dump(doc);
+}
+
 export function stackCertResolver(currentYaml: string): string | null {
   let command: string[];
   try {
@@ -483,13 +496,17 @@ export function linkTarget(panelTarget: string): string {
   }
 }
 
-function withRedirectFallback(doc: Stack, service: YAMLMap): void {
-  const command = listOf(service.get("command", true));
+function redirectionPrefix(command: string[]): string | null {
   const redirection = command.find((c) =>
     /^--entrypoints\.[^.]+\.http\.redirections\.entrypoint\.to=/.test(c),
   );
-  if (!redirection) return;
-  const prefix = redirection.slice(0, redirection.indexOf(".to="));
+  return redirection ? redirection.slice(0, redirection.indexOf(".to=")) : null;
+}
+
+function withRedirectFallback(doc: Stack, service: YAMLMap): void {
+  const command = listOf(service.get("command", true));
+  const prefix = redirectionPrefix(command);
+  if (!prefix) return;
   const priorityFlag = `${prefix}.priority=`;
   if (command.some((c) => c.startsWith(priorityFlag))) return;
   setList(doc, service, "command", [
