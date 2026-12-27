@@ -1,8 +1,9 @@
-import { test, before, after, beforeEach } from "node:test";
+import { test, before, after, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 
-import type { PGlite } from "@electric-sql/pglite";
+import type { PGlite, QueryOptions } from "@electric-sql/pglite";
 import { asc, eq, ne } from "drizzle-orm";
 
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
@@ -12,10 +13,12 @@ import {
   extensionInstallations,
 } from "../../db/schema/control-plane/extensions";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
+import { holdKeyedLock } from "../../data/keyed-mutex";
 import { packDepx } from "../depx-test-helpers";
 import { STORAGE_SCHEMA, openRun, type Run } from "../judge";
+import { STORAGE_AT_ONCE } from "./executor";
 import { install, seedInstance } from "./host-test-helpers";
-import { hostCall } from "./sdk-host";
+import { type CallContext, hostCall, RUN_INPUT_MB } from "./sdk-host";
 
 let db: TestDb;
 let pg: PGlite;
@@ -448,6 +451,109 @@ test("the answers of one run hold 64 MB in all, asked together or not", async ()
     !refused.ok && refused.message,
     "One run may read 64 MB of storage.",
   );
+});
+
+test("the input of one run holds 64 MB in all, and the call past it is logged", async () => {
+  const ctx: CallContext = {
+    run: await cron(),
+    manifest: {} as never,
+    calls: 0,
+    toasts: [],
+    sent: RUN_INPUT_MB * 1024 * 1024 - 100,
+  };
+  const write = (v: string) =>
+    hostCall(ctx, "storage.write", JSON.stringify({ key: "k", value: v }));
+  assert.ok((await write("fits")).ok);
+  const message = `over ${RUN_INPUT_MB} MB sent in one run`;
+  assert.deepEqual(await write("é".repeat(50)), {
+    ok: false,
+    code: "BAD_INPUT",
+    message,
+    refusal: true,
+  });
+  assert.equal(await value(await cron(), "storage.read", { key: "k" }), "fits");
+  assert.deepEqual(
+    (await decisions()).map((d) => d.reason),
+    [null, message, null],
+  );
+});
+
+test("the storage calls of one extension run three at a time, whatever run made them", async () => {
+  const query = pg.query.bind(pg);
+  let now = 0;
+  let most = 0;
+  const spy = mock.method(
+    pg,
+    "query",
+    async (text: string, params?: unknown[], options?: QueryOptions) => {
+      if (!text.includes("information_schema.columns"))
+        return query(text, params, options);
+      most = Math.max(most, ++now);
+      await sleep(20);
+      return query(text, params, options).finally(() => now--);
+    },
+  );
+  try {
+    const runs: CallContext[] = [await cron(), await cron()].map((run) => ({
+      run,
+      manifest: {} as never,
+      calls: 0,
+      toasts: [],
+    }));
+    const replies = await Promise.all(
+      runs.flatMap((ctx) =>
+        Array.from({ length: 10 }, () =>
+          hostCall(ctx, "storage.select", JSON.stringify({ table: "item" })),
+        ),
+      ),
+    );
+    assert.ok(replies.every((r) => r.ok));
+  } finally {
+    spy.mock.restore();
+  }
+  assert.ok(most > 1 && most <= STORAGE_AT_ONCE, `${most} at once`);
+});
+
+test("a storage call that waited longer than a run may last does nothing", async () => {
+  const run = await cron();
+  // The first call of a run is on this one.
+  const release = await holdKeyedLock(`extension-storage:${store}:1`);
+  mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  try {
+    const late = code(run, "storage.write", { key: "late", value: 1 });
+    mock.timers.tick(10_001);
+    release();
+    assert.equal(await late, "UNAVAILABLE");
+  } finally {
+    release();
+    mock.timers.reset();
+  }
+  assert.equal(await value(run, "storage.read", { key: "late" }), null);
+});
+
+test("a storage query stops at 10 seconds, and the panel's own keep no limit", async () => {
+  // Says the limit it ran under; "slow" is Postgres cancelling it there.
+  await pg.exec(`
+    create function ext_store.limits() returns trigger language plpgsql as $$
+    begin
+      if new.id = 'slow' then
+        raise exception 'canceling statement due to statement timeout' using errcode = 'query_canceled';
+      end if;
+      new.note := current_setting('statement_timeout');
+      return new;
+    end $$;
+    create trigger limits before insert on ext_store.item
+      for each row execute function ext_store.limits();`);
+  const run = await cron();
+  const add = (id: string) => ({ table: "item", rows: [{ id }] });
+  await value(run, "storage.insert", add("a"));
+  assert.deepEqual(
+    await value(run, "storage.select", { table: "item", columns: ["note"] }),
+    [{ note: "10s" }],
+  );
+  assert.equal(await code(run, "storage.insert", add("slow")), "TIMEOUT");
+  const { rows } = await pg.query("show statement_timeout");
+  assert.deepEqual(rows, [{ statement_timeout: "0" }]);
 });
 
 const ids = async (run: Run, where: unknown) =>

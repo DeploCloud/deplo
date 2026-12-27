@@ -212,9 +212,16 @@ function whereSql(where: Where | undefined): SQL {
   return parts.length ? sql` where ${sql.join(parts, sql` and `)}` : sql``;
 }
 
+// No run lasts longer, so nobody waits for a query past it.
+const timed = (q: SQL) =>
+  getDb().transaction(async (tx) => {
+    await tx.execute(sql`set local statement_timeout = '10s'`);
+    return tx.execute(q);
+  });
+
 const changed = async (q: SQL) =>
   resultRows<{ n: number }>(
-    await getDb().execute(
+    await timed(
       sql`with w as (${q} returning 1) select count(*)::int as n from w`,
     ),
   )[0].n;
@@ -234,7 +241,7 @@ function overAnswer(read: StorageRead): V1Error {
 async function select(q: SQL, read: StorageRead) {
   const max = Math.min(ANSWER_MB * MB, RUN_ANSWERS_MB * MB - read.bytes);
   const rows = resultRows<{ j: string | null }>(
-    await getDb().execute(sql`
+    await timed(sql`
       select case when sum(octet_length(j)) over (rows unbounded preceding) <= ${max}::bigint then j end as j
       from (select row_to_json(r.*)::text as j from (${q}) r offset 0) t`),
   ).map(({ j }) => {
@@ -265,9 +272,7 @@ export async function runStorageCall(
     case "storage.read": {
       const { key } = input as StorageReadInput;
       const [row] = resultRows<{ value: string }>(
-        await getDb().execute(
-          sql`select "value" from ${kv} where "key" = ${key}`,
-        ),
+        await timed(sql`select "value" from ${kv} where "key" = ${key}`),
       );
       if (!row) return null;
       take([row.value], read);
@@ -275,7 +280,7 @@ export async function runStorageCall(
     }
     case "storage.write": {
       const { key, value } = input as StorageWriteInput;
-      await getDb().execute(sql`
+      await timed(sql`
         insert into ${kv} ("key", "value", "updated_at") values (${key}, ${JSON.stringify(value)}, now())
         on conflict ("key") do update set "value" = excluded."value", "updated_at" = now()`);
       return null;

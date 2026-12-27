@@ -42,6 +42,7 @@ import {
   runStorage,
   runWrite,
   storageRefusal,
+  storageTurn,
   type StorageRead,
   V1Error,
 } from "./executor";
@@ -64,9 +65,12 @@ export interface CallContext {
   toasts: Toast[];
   // What its storage calls read, against the limit of a run.
   read?: StorageRead;
+  // The bytes of input its calls sent, against the limit of a run.
+  sent?: number;
 }
 
 export const TOASTS_PER_RUN = 5;
+export const RUN_INPUT_MB = 64;
 
 // What a call on no Deplo resource is refused for besides its schema.
 function ownRefusal(
@@ -231,7 +235,9 @@ async function answer(
       message: OVER_CALLS,
       refusal: true,
     };
-  const input = parse(rawInput);
+  ctx.sent = (ctx.sent ?? 0) + Buffer.byteLength(rawInput);
+  const tooMuch = ctx.sent > RUN_INPUT_MB * 1024 * 1024;
+  const input = tooMuch ? undefined : parse(rawInput);
   // The Resolver, by name only: v1 names its reads and writes as the catalog does; anything else is judged as it is.
   const read = isV1Read(action) ? V1_READS[action] : null;
   const storage = Object.hasOwn(storageInputs, action)
@@ -263,6 +269,8 @@ async function answer(
       });
       if (!minute.ok)
         return refusal("RATE_LIMITED", `over ${perMinute} calls a minute`);
+      if (tooMuch)
+        return refusal("BAD_INPUT", `over ${RUN_INPUT_MB} MB sent in one run`);
       if (!schema)
         return refusal(
           "UNAVAILABLE",
@@ -295,19 +303,24 @@ async function answer(
 
   try {
     // One storage per installation: a cron and a click reach the same data, with or without a team.
-    if (storage) {
-      const decision = await judge(
-        ctx.run,
-        { action, teamId: ctx.run.teamId },
-        check,
+    if (storage)
+      return await storageTurn<CallReply>(
+        ctx.run.installationId,
+        nth,
+        async () => {
+          const decision = await judge(
+            ctx.run,
+            { action, teamId: ctx.run.teamId },
+            check,
+          );
+          return {
+            ok: true,
+            value: await executeOwn(decision, (slug) =>
+              runStorage(storage, parsed, slug, (ctx.read ??= { bytes: 0 })),
+            ),
+          };
+        },
       );
-      return {
-        ok: true,
-        value: await executeOwn(decision, (slug) =>
-          runStorage(storage, parsed, slug, (ctx.read ??= { bytes: 0 })),
-        ),
-      };
-    }
     if (own) {
       const decision = await judge(
         ctx.run,

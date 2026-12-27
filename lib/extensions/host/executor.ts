@@ -68,6 +68,7 @@ import {
   renameProject,
   setProjectColor,
 } from "../../data/projects/lifecycle";
+import { withKeyedLock } from "../../data/keyed-mutex";
 import { appLogsSnapshot } from "../../data/logs-snapshot";
 import { listMembers } from "../../data/members/roster";
 import { getServer, listServers } from "../../data/servers/roster";
@@ -492,7 +493,32 @@ function storageFailure(e: unknown): unknown {
       "BAD_INPUT",
       pg.message ?? "A value does not fit its column.",
     );
+  // query_canceled: the time limit of a storage query.
+  if (pg.code === "57014")
+    return new V1Error("TIMEOUT", "The storage took more than 10 seconds.");
   return e;
+}
+
+// An extension's storage calls at once, whatever run made them: the other connections are the panel's.
+export const STORAGE_AT_ONCE = 3;
+// No run lasts longer, so nobody waits for a call past it.
+const LONGEST_RUN_MS = 10_000;
+
+/** Runs a storage call, its judgement included, once one of its extension's turns is free. */
+export function storageTurn<T>(
+  installationId: string | null,
+  nth: number,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const asked = Date.now();
+  return withKeyedLock(
+    `extension-storage:${installationId}:${nth % STORAGE_AT_ONCE}`,
+    async () => {
+      if (Date.now() - asked > LONGEST_RUN_MS)
+        throw new V1Error("UNAVAILABLE", "The storage is busy: try again.");
+      return fn();
+    },
+  );
 }
 
 /** Runs one storage call in the extension's own schema, under a spent Decision that named the slug. */
