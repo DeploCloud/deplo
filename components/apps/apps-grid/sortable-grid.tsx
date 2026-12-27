@@ -501,6 +501,7 @@ export function SortableGrid({
                       dragHandle={handle}
                       dragActive={dragActive}
                       folders={allFolders}
+                      projects={allProjects}
                       canMoveApps={canMoveApps}
                       environments={canMoveApps ? environments : undefined}
                       onDeleted={() => onDeleted([p.id])}
@@ -554,6 +555,7 @@ export function SortableGrid({
                 liveState={liveStates.get(activeApp.id)}
                 view={view}
                 folders={allFolders}
+                projects={allProjects}
                 canMoveApps={canMoveApps}
               />
             </DragStack>

@@ -36,7 +36,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useAction } from "@/lib/use-graphql";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import { GroupIcon } from "./group-icon";
-import type { FolderRef } from "./apps-grid/grid-contract";
+import type { FolderRef, ProjectRef } from "./apps-grid/grid-contract";
 import type { AppStatus } from "@/lib/types/app";
 import type { Capability } from "@/lib/types/identity";
 
@@ -45,7 +45,8 @@ export function AppCardMenu({
   project,
   status,
   neverDeployed,
-  folders,
+  folders = [],
+  projects = [],
   canMoveApps,
   environments,
   onRename,
@@ -57,6 +58,7 @@ export function AppCardMenu({
   status: AppStatus;
   neverDeployed: boolean;
   folders?: FolderRef[];
+  projects?: ProjectRef[];
   canMoveApps: boolean;
   environments?: { id: string; name: string }[];
   onRename: () => void;
@@ -65,6 +67,7 @@ export function AppCardMenu({
   onMoveFailed?: () => void;
 }) {
   const t = useTranslations("overview.appCard");
+  const tm = useTranslations("overview.moves");
   const router = useRouter();
   const [pending, startAction] = useAction();
   const caps = project.capabilities;
@@ -168,6 +171,22 @@ export function AppCardMenu({
           environmentId ? t("movedToEnvironment") : t("movedOutOfProject"),
         );
       } else {
+        onMoveFailed?.();
+        toast.error(res.error);
+      }
+      router.refresh();
+    });
+  }
+
+  function moveToProject(projectId: string) {
+    onMoved?.();
+    startAction(async () => {
+      const res = await gqlAction(
+        `mutation($appId: ID!, $projectId: ID) { moveAppToProject(id: $appId, projectId: $projectId) }`,
+        { appId: project.id, projectId },
+      );
+      if (res.ok) toast.success(tm("intoProject"));
+      else {
         onMoveFailed?.();
         toast.error(res.error);
       }
@@ -287,7 +306,7 @@ export function AppCardMenu({
             </Link>
           </DropdownMenuItem>
         </SimpleTooltip>
-        {canMoveApps && !readOnly && folders && folders.length > 0 && (
+        {canMoveApps && !readOnly && folders.length + projects.length > 0 && (
           <MenuSubTooltip
             Sub={DropdownMenuSub}
             SubTrigger={DropdownMenuSubTrigger}
@@ -315,6 +334,21 @@ export function AppCardMenu({
                 <DropdownMenuSeparator />
               </>
             )}
+            {projects.map((p) => (
+              <SimpleTooltip
+                key={p.id}
+                content={t("moveInto", { name: p.name })}
+                side="left"
+              >
+                <DropdownMenuItem
+                  onSelect={() => moveToProject(p.id)}
+                  disabled={!can("move_apps") || p.id === project.projectId}
+                >
+                  <GroupIcon color={p.color} />
+                  {p.name}
+                </DropdownMenuItem>
+              </SimpleTooltip>
+            ))}
             {folders.map((f) => (
               <SimpleTooltip
                 key={f.id}

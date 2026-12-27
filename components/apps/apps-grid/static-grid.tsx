@@ -12,6 +12,7 @@ export function StaticGrid({
   folders,
   projects,
   allFolders,
+  allProjects,
   openFolder,
   openProject,
   folderPath,
@@ -67,6 +68,7 @@ export function StaticGrid({
               liveState={liveStates.get(p.id)}
               view={view}
               folders={allFolders}
+              projects={allProjects}
               canMoveApps={canMoveApps}
               environments={canMoveApps ? environments : undefined}
               onDeleted={() => onDeleted([p.id])}

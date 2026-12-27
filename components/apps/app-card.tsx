@@ -28,7 +28,7 @@ import { SecurityShield } from "@/components/security-updates/security-shield";
 import { useFormats } from "@/lib/i18n/format";
 import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
 import { Pulse } from "@/components/motion/pulse";
-import type { FolderRef } from "./apps-grid/grid-contract";
+import type { FolderRef, ProjectRef } from "./apps-grid/grid-contract";
 
 function cardStatus(project: AppSummary, liveState?: OverviewAppStateView) {
   return {
@@ -72,6 +72,7 @@ export function AppCard({
   dragHandle,
   dragActive = false,
   folders,
+  projects,
   canMoveApps = false,
   environments,
   onDeleted,
@@ -84,6 +85,7 @@ export function AppCard({
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
   folders?: FolderRef[];
+  projects?: ProjectRef[];
   canMoveApps?: boolean;
   environments?: { id: string; name: string }[];
   onDeleted?: () => void;
@@ -127,6 +129,7 @@ export function AppCard({
           status={status}
           neverDeployed={neverDeployed}
           folders={folders}
+          projects={projects}
           canMoveApps={canMoveApps}
           environments={environments}
           onRename={rename.start}
