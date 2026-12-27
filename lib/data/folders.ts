@@ -355,12 +355,24 @@ export async function moveFolder(
   if (msg) await recordActivity("app", msg, userName, null, teamId);
 }
 
+/** Its Apps go where a folder goes, so carrying them takes what moving each one does. */
+async function requireMoveOfItsApps(
+  id: string,
+  landing: string | null,
+  appCounts: Map<string, number>,
+): Promise<void> {
+  if (!appCounts.get(id)) return;
+  await requireFolderCapability(id, "move_apps");
+  if (landing) await requireFolderCapability(landing, "move_apps");
+  else await requireCapability("move_apps");
+}
+
 async function reparent(
   teamId: string,
   id: string,
   parentId: string | null,
 ): Promise<ActivityText | null> {
-  const { folders } = await teamFoldersWithCounts(teamId);
+  const { folders, appCounts } = await teamFoldersWithCounts(teamId);
   const f = folders.find((x) => x.id === id);
   if (!f) throw userError("folders.notFound");
   let msg: ActivityText;
@@ -378,6 +390,7 @@ async function reparent(
     if ((f.parentId ?? null) == null) return null;
     msg = activityText("folders.movedTop", { name: f.name });
   }
+  await requireMoveOfItsApps(id, parentId, appCounts);
   await getDb()
     .update(foldersTable)
     .set({ parentId: parentId ?? null, updatedAt: nowIso() })
@@ -398,6 +411,12 @@ export async function deleteFolder(
     const { deleteAppsIn } = await import("./apps/bulk");
     await deleteAppsIn({ folderId: id }, opts);
   }
+  const { folders, appCounts } = await teamFoldersWithCounts(teamId);
+  await requireMoveOfItsApps(
+    id,
+    folders.find((f) => f.id === id)?.parentId ?? null,
+    appCounts,
+  );
   const name = await getDb().transaction(async (tx) => {
     const rows = await tx
       .select()

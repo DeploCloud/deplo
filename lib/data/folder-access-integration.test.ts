@@ -28,7 +28,7 @@ import {
   listFolderGrants,
 } from "./folder-access";
 import type { Capability } from "../types/identity";
-import { listFolders } from "./folders";
+import { deleteFolder, listFolders, moveFolder } from "./folders";
 import { getBreadcrumbGraph } from "./breadcrumb";
 
 let db: TestDb;
@@ -239,6 +239,44 @@ test("a grant EXCEEDS the grantee's team caps and holds (ADR-0016)", async () =>
     !teamCaps.includes("manage_backups"),
     "the grant must not leak into the team-wide set",
   );
+});
+
+test("a folder's Apps are carried only by someone who may move them", async () => {
+  await db.insert(foldersTable).values({
+    id: "fld_other",
+    teamId: TEAM_A,
+    name: "Other",
+    parentId: null,
+    color: null,
+    ownerUserId: OWNER,
+    createdAt: T0,
+    updatedAt: T0,
+  });
+  const parentOf = async (id: string) =>
+    (await db.select().from(foldersTable).where(eq(foldersTable.id, id)))[0]
+      ?.parentId;
+  const denied = /not found|permission|allowed|access/i;
+  const grant = (folder: string, caps: Capability[]) =>
+    as(OWNER, () => setFolderGrant(folder, GRANTEE, caps));
+
+  await grant(FLD, ["organize_folders", "delete_folders"]);
+  await grant("fld_other", ["organize_folders"]);
+  await as(GRANTEE, async () => {
+    await assert.rejects(() => moveFolder(FLD, "fld_other"), denied);
+    await assert.rejects(() => deleteFolder(FLD), denied);
+    // Empty, it carries nobody's App.
+    await moveFolder("fld_other", FLD);
+  });
+  await as(OWNER, () => moveFolder("fld_other", null));
+  assert.equal(await parentOf(FLD), null);
+
+  await grant(FLD, ["organize_folders", "move_apps"]);
+  await as(GRANTEE, () =>
+    assert.rejects(() => moveFolder(FLD, "fld_other"), denied),
+  );
+  await grant("fld_other", ["move_apps"]);
+  await as(GRANTEE, () => moveFolder(FLD, "fld_other"));
+  assert.equal(await parentOf(FLD), "fld_other");
 });
 
 test("a grant can't exceed the GRANTER, and can't name a team-wide capability", async () => {
