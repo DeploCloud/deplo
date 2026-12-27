@@ -167,7 +167,10 @@ function fakeCoolify() {
     if (/\/storages$/.test(path))
       return json(STORAGES[path.split("/")[1]] ?? {});
     if (/\/envs$/.test(path)) return json([]);
-    if (/\/stop$/.test(path)) return json({ message: "queued" });
+    if (/\/stop$/.test(path)) {
+      if (path.startsWith("services/")) running = false;
+      return json({ message: "queued" });
+    }
     return new Response("not found", { status: 404 });
   };
 }
