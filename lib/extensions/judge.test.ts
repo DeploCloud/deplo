@@ -139,6 +139,14 @@ test("superficial: what changes nothing in Deplo and sends nothing out", () => {
     "cron",
     "webhook",
     "events.subscribe: deployment.failed",
+    "users.read",
+    "ip.pool.read",
+    "ip.subnets.read",
+    "ip.history",
+    "instance.teams.read",
+    "servers.capacity",
+    "usage.read",
+    "templates.read",
   ])
     assert.equal(isSuperficial(a), true, a);
   for (const a of [
@@ -149,8 +157,18 @@ test("superficial: what changes nothing in Deplo and sends nothing out", () => {
     "storage.schema",
     "storage.drop",
     "settings.write",
+    "teams.suspend",
+    "abuse.search",
+    "users.export",
+    "hosting.settings.write",
   ])
     assert.equal(isSuperficial(a), false, a);
+  assert.equal(isSuperficial("hosting.settings.write", "read"), true);
+  assert.equal(isSuperficial("hosting.settings.write", "write"), false);
+  assert.equal(isSuperficial("destinations.approve", "list"), true);
+  assert.equal(isSuperficial("destinations.approve", "approve"), false);
+  // Only an instance action says what it does in `op`.
+  assert.equal(isSuperficial("net.fetch", "read"), false);
 });
 
 test("a decision is spent once", async () => {

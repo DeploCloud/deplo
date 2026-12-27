@@ -539,6 +539,32 @@ test("the log keeps action, permission, person and target", async () => {
   assert.equal(r.triggeredByUser, STAFF);
 });
 
+test("reading the settings is superficial in the log, writing them is not", async () => {
+  await remanifest({ permissions: [...PERMISSIONS, "hosting.settings.write"] });
+  const ctx: CallContext = {
+    run: await alone(),
+    manifest: (await hosting()).manifest as Manifest,
+    calls: 0,
+    toasts: [],
+  };
+  for (const input of [{ op: "read" }, { op: "write", graceDays: 14 }]) {
+    const r = await hostCall(
+      ctx,
+      "hosting.settings.write",
+      JSON.stringify(input),
+    );
+    assert.ok(r.ok, JSON.stringify(r));
+  }
+  const rows = await db
+    .select({ superficial: extensionDecisions.superficial })
+    .from(extensionDecisions)
+    .orderBy(extensionDecisions.seq);
+  assert.deepEqual(
+    rows.map((r) => r.superficial),
+    [true, false],
+  );
+});
+
 test("a staff click's Activity names the person and the extension, an extension alone only itself", async () => {
   const record = async (clicked: boolean, action: string) => {
     const run = clicked ? await click() : await alone();

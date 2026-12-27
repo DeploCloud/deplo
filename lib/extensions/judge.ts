@@ -399,9 +399,23 @@ export async function judgeTrigger(
   if (action) await judge(run, { action, teamId: run.teamId, target: name });
 }
 
+// `abuse.search` and `users.export` stay: who read a customer's data matters afterwards.
+const INSTANCE_READS: readonly string[] = [
+  "users.read",
+  "ip.pool.read",
+  "ip.subnets.read",
+  "ip.history",
+  "instance.teams.read",
+  "servers.capacity",
+  "usage.read",
+  "templates.read",
+];
+
 /** Swept after 14 days: an allowed step that changes nothing in Deplo and sends nothing out (architecture §8). */
-export const isSuperficial = (action: string): boolean =>
+export const isSuperficial = (action: string, op?: string): boolean =>
   isV1Read(action) ||
+  INSTANCE_READS.includes(action) ||
+  (isInstanceAction(action) && (op === "read" || op === "list")) ||
   Object.hasOwn(STORAGE_CALLS, action) ||
   action === "ui.toast" ||
   action.startsWith("ui.slot: ") ||
@@ -412,7 +426,13 @@ export const isSuperficial = (action: string): boolean =>
 /** Answers one action of a run: logs the answer first, then returns a Decision or throws. */
 export async function judge(
   run: Run,
-  request: { action: string; teamId: string | null; target?: string },
+  request: {
+    action: string;
+    teamId: string | null;
+    target?: string;
+    // What an action that both reads and writes was asked.
+    op?: string;
+  },
   // Runs only once the filters pass, so a forbidden action learns nothing about its input.
   check?: (installation?: Installation) => Promise<Refusal | null>,
 ): Promise<Decision> {
@@ -463,7 +483,8 @@ export async function judge(
       action: request.action,
       capability: instance?.permission ?? capability,
       userPermission,
-      superficial: !reason && !refused && isSuperficial(request.action),
+      superficial:
+        !reason && !refused && isSuperficial(request.action, request.op),
       decision: reason || refused ? "deny" : "allow",
       reason: reason ?? refused?.reason ?? null,
       // A webhook's address is its secret: the log keeps where a fetch went, not the path.

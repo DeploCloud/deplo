@@ -364,6 +364,7 @@ async function answer(
           action,
           teamId: await instanceTeam(action, input),
           target: target ?? undefined,
+          op: field(input, "op") ?? undefined,
         },
         check,
       );
