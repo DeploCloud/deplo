@@ -64,6 +64,7 @@
   },
   "password": {
     "unsafe": "Le mot de passe ne peut contenir ni $ ni espaces",
+    "mysqlUnsafe": "Une nouvelle base de données MySQL n'accepte ni apostrophe ni barre oblique inverse dans son mot de passe. Choisissez-en un sans ces caractères.",
     "notRunning": "Démarrez la base de données avant de changer son mot de passe.",
     "runFailed": "Impossible de changer le mot de passe dans la base de données : {error}",
     "rejected": "Le moteur a refusé le changement de mot de passe : {error}",

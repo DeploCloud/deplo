@@ -64,6 +64,7 @@
   },
   "password": {
     "unsafe": "A senha não pode conter $ nem espaços",
+    "mysqlUnsafe": "Um banco de dados MySQL novo não aceita aspas simples nem barra invertida na senha. Escolha uma sem elas.",
     "notRunning": "Inicie o banco de dados antes de trocar a senha dele.",
     "runFailed": "Não foi possível trocar a senha dentro do banco de dados: {error}",
     "rejected": "O motor recusou a troca de senha: {error}",

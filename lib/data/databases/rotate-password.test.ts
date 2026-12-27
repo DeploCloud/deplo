@@ -107,6 +107,24 @@ test("rotationExecCommand: mariadb is driven by the mariadb client, mysql by mys
   }
 });
 
+test("rotationExecCommand: a backslash reaches MySQL and MariaDB as itself, and PostgreSQL untouched", () => {
+  const command = (type: string) =>
+    rotationExecCommand(
+      { type, username: "app", dbName: "db_x" } as unknown as Parameters<
+        typeof rotationExecCommand
+      >[0],
+      "old",
+      "a\\nb",
+    )!;
+  for (const type of ["mysql", "mariadb"])
+    assert.equal(
+      command(type).split("IDENTIFIED BY '\\''a\\\\nb'\\'';").length,
+      4,
+      command(type),
+    );
+  assert.ok(command("postgres").includes("'\\''a\\nb'\\''"));
+});
+
 test("rotateDatabasePassword: a stored password that will not open is refused, not rotated from blank", async () => {
   await seedDatabase(db, { id: "db_junk", name: "junk", status: "running" });
   await pg.exec(

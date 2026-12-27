@@ -66,6 +66,26 @@ test("createDatabase: the password policy is for a chosen password, not an impor
   });
 });
 
+test("createDatabase: a password MySQL's image would store changed is refused", async () => {
+  const create = (type: "mysql" | "mariadb", password: string) =>
+    asUser1(() =>
+      createDatabase({
+        name: "shop",
+        type,
+        version: "8",
+        password,
+        passwordIsGenerated: true,
+      }),
+    );
+  for (const password of ["Back\\slash1!", "With'Quote1!"]) {
+    await assert.rejects(create("mysql", password), /single quote/);
+    await assert.rejects(
+      create("mariadb", password),
+      (e: Error) => !/single quote/.test(e.message),
+    );
+  }
+});
+
 test("createDatabase: a custom image in deplo/ is another app's build, refused", async () => {
   await asUser1(async () => {
     await assert.rejects(

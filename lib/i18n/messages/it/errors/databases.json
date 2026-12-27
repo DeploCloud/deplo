@@ -64,6 +64,7 @@
   },
   "password": {
     "unsafe": "La password non può contenere $ o spazi",
+    "mysqlUnsafe": "Un nuovo database MySQL non accetta apici o barre rovesciate nella password. Scegline una senza.",
     "notRunning": "Avvia il database prima di cambiarne la password.",
     "runFailed": "Non è stato possibile cambiare la password nel database: {error}",
     "rejected": "Il motore ha rifiutato il cambio di password: {error}",

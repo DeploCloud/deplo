@@ -64,6 +64,7 @@
   },
   "password": {
     "unsafe": "La contraseña no puede contener $ ni espacios",
+    "mysqlUnsafe": "Una base de datos MySQL nueva no acepta comillas simples ni barras invertidas en la contraseña. Elige una sin ellas.",
     "notRunning": "Inicia la base de datos antes de cambiar su contraseña.",
     "runFailed": "No se pudo cambiar la contraseña dentro de la base de datos: {error}",
     "rejected": "El motor rechazó el cambio de contraseña: {error}",

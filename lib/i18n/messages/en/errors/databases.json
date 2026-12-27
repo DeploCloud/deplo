@@ -64,6 +64,7 @@
   },
   "password": {
     "unsafe": "Password may not contain $ or whitespace",
+    "mysqlUnsafe": "A new MySQL database cannot take a single quote or a backslash in its password. Choose one without them.",
     "notRunning": "Start the database before rotating its password.",
     "runFailed": "Could not change the password inside the database: {error}",
     "rejected": "The engine rejected the password change: {error}",

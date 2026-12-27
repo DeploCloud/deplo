@@ -44,11 +44,11 @@ export function rotationExecCommand(
     case "mysql":
     case "mariadb": {
       const stmts = [
-        `ALTER USER IF EXISTS 'root'@'%' IDENTIFIED BY ${sqlQuote(newPassword)};`,
-        `ALTER USER IF EXISTS 'root'@'localhost' IDENTIFIED BY ${sqlQuote(newPassword)};`,
+        `ALTER USER IF EXISTS 'root'@'%' IDENTIFIED BY ${mysqlQuote(newPassword)};`,
+        `ALTER USER IF EXISTS 'root'@'localhost' IDENTIFIED BY ${mysqlQuote(newPassword)};`,
         ...(db.username !== "root"
           ? [
-              `ALTER USER IF EXISTS '${db.username}'@'%' IDENTIFIED BY ${sqlQuote(newPassword)};`,
+              `ALTER USER IF EXISTS '${db.username}'@'%' IDENTIFIED BY ${mysqlQuote(newPassword)};`,
             ]
           : []),
         "FLUSH PRIVILEGES;",
@@ -76,6 +76,11 @@ function shellQuote(value: string): string {
 
 function sqlQuote(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
+}
+
+// MySQL and MariaDB read a backslash in a string as an escape; PostgreSQL does not.
+function mysqlQuote(value: string): string {
+  return sqlQuote(value.replace(/\\/g, "\\\\"));
 }
 
 function jsQuote(value: string): string {

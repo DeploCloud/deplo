@@ -64,6 +64,7 @@
   },
   "password": {
     "unsafe": "Das Passwort darf kein $ und keine Leerzeichen enthalten",
+    "mysqlUnsafe": "Eine neue MySQL-Datenbank erlaubt im Passwort weder Hochkomma noch Backslash. Wähle eines ohne diese Zeichen.",
     "notRunning": "Starte die Datenbank, bevor du ihr Passwort änderst.",
     "runFailed": "Das Passwort konnte in der Datenbank nicht geändert werden: {error}",
     "rejected": "Die Engine hat die Passwortänderung abgelehnt: {error}",

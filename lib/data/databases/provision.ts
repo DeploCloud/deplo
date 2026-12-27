@@ -93,6 +93,13 @@ export async function createDatabase(
   if (customImage) assertCustomImage(customImage);
   if (input.password) {
     assertPasswordSafe(input.password);
+    // MySQL's image puts its first password in SQL unescaped; an imported one comes with its data.
+    if (
+      input.type === "mysql" &&
+      !opts.imported &&
+      /['\\]/.test(input.password)
+    )
+      throw userError("databases.password.mysqlUnsafe");
     if (!input.passwordIsGenerated) {
       assertPasswordPolicy(input.password);
       await assertPasswordNotPwned(input.password);
