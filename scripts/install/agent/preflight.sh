@@ -75,7 +75,7 @@ refuse_used_docker() {
     note "Nothing was changed. Start it and re-run: systemctl start docker"
     exit 1
   fi
-  # What an interrupted first run left: Deplo's own proxy and DNS cache.
+  # What an interrupted first run left: Deplo's own proxy, and the DNS cache older installs had.
   found="$(printf '%s\n' "$all" | awk -v a="$AGENT_DATA/traefik" -v b="$AGENT_DATA/dns-cache" 'NF && $2 != a && $2 != b { n++ } END { print n + 0 }')"
   [ "$found" != 0 ] || return 0
   said="Docker on this server already has $found container(s): a hosting Deplo needs a clean server."

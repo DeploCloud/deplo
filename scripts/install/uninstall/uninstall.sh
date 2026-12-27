@@ -344,7 +344,7 @@ if [ -f /etc/systemd/system/deplo-clat.service ]; then
   run systemctl daemon-reload
   applied "deplo-clat removed"
 fi
-# The local DNS cache: its container, the address interface + unit, the forward dir.
+# The local DNS cache installs before 1.0.0 had: its container, the address interface + unit, the forward dir.
 # resolv.conf is put back by the .deplo-bak restore just below.
 if [ -f /etc/systemd/system/deplo-dns-iface.service ] \
   || docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx deplo-dns-cache; then
