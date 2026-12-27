@@ -179,7 +179,9 @@ export function DatabaseConnectionCard({
               label={environmentLabel ?? te("none")}
             />
           </Field>
-          <Field label={t("created")}>{f.timeAgoShort(db.createdAt)}</Field>
+          <Field label={t("created")}>
+            <span suppressHydrationWarning>{f.timeAgoShort(db.createdAt)}</span>
+          </Field>
         </dl>
       </CardContent>
     </Card>

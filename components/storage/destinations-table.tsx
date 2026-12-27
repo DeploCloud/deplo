@@ -181,7 +181,10 @@ function DestinationRow({
       <TableCell className="text-xs">
         <DestinationSpaceCell dest={dest} />
       </TableCell>
-      <TableCell className="text-xs text-muted-foreground">
+      <TableCell
+        className="text-xs text-muted-foreground"
+        suppressHydrationWarning
+      >
         {dest.lastTestAt ? f.timeAgo(dest.lastTestAt) : t("destination.never")}
       </TableCell>
       <TableCell className="text-right">

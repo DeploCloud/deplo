@@ -215,7 +215,10 @@ export function TokensList({
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell
+                  className="text-muted-foreground"
+                  suppressHydrationWarning
+                >
                   <Bone loading={loading}>
                     {t.lastUsedAt ? f.timeAgo(t.lastUsedAt) : tl("neverUsed")}
                   </Bone>

@@ -226,7 +226,7 @@ export function ProductionDeploymentCard({
               <StatusBadge status={prod.status} />
             </Field>
             <Field label={t("created")}>
-              <p className={row}>
+              <p className={row} suppressHydrationWarning>
                 {t("createdBy", { time: f.timeAgoShort(prod.createdAt) })}
                 <DeploymentCreator
                   creator={prod.creator}

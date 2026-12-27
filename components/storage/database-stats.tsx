@@ -107,7 +107,7 @@ export function BackupsStat({
       label={tn("backups")}
       value={
         lastRunAt ? (
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5" suppressHydrationWarning>
             {lastStatus && <StatusDot status={lastStatus} />}
             {f.timeAgoShort(lastRunAt)}
           </span>

@@ -344,7 +344,10 @@ function MetaRow({
       </span>
       <EnvAuthorCell author={author} />
       <SimpleTooltip content={f.full(at)}>
-        <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+        <span
+          className="ml-auto shrink-0 text-xs text-muted-foreground"
+          suppressHydrationWarning
+        >
           {f.timeAgo(at)}
         </span>
       </SimpleTooltip>

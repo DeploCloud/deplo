@@ -131,7 +131,10 @@ export function DeploymentDetailsCard({
                 creatorUrl={creatorUrl}
                 className="font-medium"
               />
-              <span className="shrink-0 text-muted-foreground">
+              <span
+                className="shrink-0 text-muted-foreground"
+                suppressHydrationWarning
+              >
                 {f.timeAgoShort(d.createdAt)}
               </span>
             </span>

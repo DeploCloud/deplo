@@ -93,7 +93,7 @@ export function BackupCard({
             ) : (
               <p className="flex items-center gap-1.5">
                 <StatusDot status={backup.lastStatus} />
-                <span>
+                <span suppressHydrationWarning>
                   {t(`lastStatus.${backup.lastStatus}`)}
                   {backup.lastRunAt ? ` ${f.timeAgo(backup.lastRunAt)}` : ""}
                 </span>

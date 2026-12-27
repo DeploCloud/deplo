@@ -193,10 +193,16 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                     <TableCell className="font-mono text-xs text-muted-foreground">
                       {s.ipAddress ?? t("unknown")}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell
+                      className="text-muted-foreground"
+                      suppressHydrationWarning
+                    >
                       {f.timeAgo(s.lastSeenAt)}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell
+                      className="text-muted-foreground"
+                      suppressHydrationWarning
+                    >
                       {f.timeAgo(s.createdAt)}
                     </TableCell>
                     <TableCell className="text-right">

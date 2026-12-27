@@ -117,7 +117,7 @@ export function RunRow({
           ) : (
             <StatusDot status={run.status} />
           )}
-          <span className="text-sm font-medium">
+          <span className="text-sm font-medium" suppressHydrationWarning>
             {running ? t("lastStatus.running") : f.timeAgo(run.startedAt)}
           </span>
           {!running && !ok && (

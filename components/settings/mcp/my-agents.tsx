@@ -143,7 +143,10 @@ function AgentRow({
       <AgentMark agent={def} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{agent.name}</p>
-        <p className="mt-1 truncate text-xs text-muted-foreground">
+        <p
+          className="mt-1 truncate text-xs text-muted-foreground"
+          suppressHydrationWarning
+        >
           {agent.lastUsedAt
             ? t("lastUsed", { when: f.timeAgo(agent.lastUsedAt) })
             : t("notUsed")}

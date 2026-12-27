@@ -145,7 +145,10 @@ export function ScheduleRow({
             {t("lastStatus.never")}
           </span>
         ) : (
-          <span className="flex items-center gap-1.5 text-xs">
+          <span
+            className="flex items-center gap-1.5 text-xs"
+            suppressHydrationWarning
+          >
             <StatusDot status={schedule.lastStatus} />
             {schedule.lastRunAt ? f.timeAgo(schedule.lastRunAt) : ""}
           </span>

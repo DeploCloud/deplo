@@ -670,7 +670,7 @@ function UserRow({
             {user.name && user.name !== user.username ? user.name : "-"}
           </TableCell>
           <TableCell className="tabular-nums">{user.teamCount}</TableCell>
-          <TableCell className="text-muted-foreground">
+          <TableCell className="text-muted-foreground" suppressHydrationWarning>
             {f.timeAgo(user.createdAt)}
           </TableCell>
           <TableCell>

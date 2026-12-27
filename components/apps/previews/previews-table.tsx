@@ -286,7 +286,10 @@ export function PreviewsTable({
                 )}
               </TableCell>
 
-              <TableCell className="text-xs text-muted-foreground">
+              <TableCell
+                className="text-xs text-muted-foreground"
+                suppressHydrationWarning
+              >
                 {f.timeAgo(p.updatedAt)}
               </TableCell>
 

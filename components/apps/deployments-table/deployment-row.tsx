@@ -235,7 +235,10 @@ export function DeploymentTableRow({
       </TableCell>
 
       <TableCell className="max-md:order-4 max-md:text-sm max-md:text-muted-foreground">
-        <p className="whitespace-nowrap text-foreground max-md:text-muted-foreground">
+        <p
+          className="whitespace-nowrap text-foreground max-md:text-muted-foreground"
+          suppressHydrationWarning
+        >
           <Bone loading={loading}>{f.timeAgo(d.createdAt)}</Bone>
         </p>
         <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground max-md:hidden">

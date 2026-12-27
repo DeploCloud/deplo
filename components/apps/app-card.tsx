@@ -221,7 +221,7 @@ export function AppCard({
 
           {dep ? (
             <div className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
-              <span className="whitespace-nowrap">
+              <span className="whitespace-nowrap" suppressHydrationWarning>
                 {f.timeAgoShort(dep.createdAt)}
               </span>
               {project.repo && (
@@ -278,7 +278,7 @@ export function AppCard({
                 </span>
               </div>
               <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="shrink-0">
+                <span className="shrink-0" suppressHydrationWarning>
                   {f.timeAgoShort(dep.createdAt)}
                 </span>
                 {project.repo ? (
