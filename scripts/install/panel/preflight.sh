@@ -52,10 +52,14 @@ if [ "${CPU_CORES:-0}" -ge 2 ]; then ok "CPU: ${CPU_CORES} cores"
 elif [ "${CPU_CORES:-0}" -ge 1 ]; then pf_warn "Only ${CPU_CORES} CPU $(plural "$CPU_CORES" core)." "A build takes the whole machine. 2 cores is the minimum, 4 the recommendation."
 else skip "CPU: cannot tell how many cores this host has"; fi
 
+# An update only adds the new version's image, and a takeover's worker already has it.
+DISK_NEED=8
+[ "$FIRST_INSTALL" = true ] || DISK_NEED=4
+[ "$TAKEOVER_WORKER" != true ] || DISK_NEED=0
 DISK_GB="$(df -PBG / 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}' || true)"
 if [ "${DISK_GB:-0}" -ge 30 ]; then ok "Disk: ${DISK_GB} GB free on /"
-elif [ "${DISK_GB:-0}" -ge 8 ]; then pf_warn "${DISK_GB} GB free on /." "Images and build caches grow fast; 30 GB is the recommended minimum."
-else pf_fail "Only ${DISK_GB:-0} GB free on /." "Docker images alone need more than this. Free some space and re-run."; fi
+elif [ "${DISK_GB:-0}" -ge "$DISK_NEED" ]; then pf_warn "${DISK_GB} GB free on /." "Images and build caches grow fast; 30 GB is the recommended minimum."
+else pf_fail "Only ${DISK_GB:-0} GB free on /." "Deplo's own images need $DISK_NEED GB. Free some space and re-run."; fi
 
 # Docker -----------------------------------------------------------------------
 if command -v docker >/dev/null 2>&1; then
@@ -233,7 +237,7 @@ NAT64_PENDING=false
 if [ "$IPV6_ONLY" = true ] && [ "${DEPLO_SKIP_NET_CHECKS:-0}" != 1 ]; then
   if [ "$CHECK_ONLY" != true ]; then
     ensure_nat64 || PF_FAIL=$((PF_FAIL + 1))
-    if [ "$IMAGE_PINNED" = false ] && [ "$DEPLO_VERSION" = latest ]; then
+    if [ "$IMAGE_PINNED" = false ] && { [ "$DEPLO_VERSION" = latest ] || [ "${VERSION_UNKNOWN:-false}" = true ]; }; then
       resolve_version
       route_through_stops
       DEPLO_IMAGE="ghcr.io/deplocloud/deplo:${DEPLO_VERSION}"
@@ -254,11 +258,17 @@ else
   [ "$NAT64_PENDING" = true ] || can_reach "https://ghcr.io/v2/" || NET_BAD="$NET_BAD ghcr.io"
   command -v docker >/dev/null 2>&1 || can_reach "https://download.docker.com" || NET_BAD="$NET_BAD download.docker.com"
   spin_kill
-  if [ -n "$NET_BAD" ]; then
+  if [ -n "$NET_BAD" ] && [ "$TAKEOVER_WORKER" = true ]; then
+    pf_warn "Cannot reach:$NET_BAD." "The takeover goes on: Deplo's image is already on this machine."
+  elif [ -n "$NET_BAD" ]; then
     pf_fail "Cannot reach:$NET_BAD." "Deplo pulls its image from ghcr.io. Check egress, a proxy, or a firewall."
   elif [ "$NAT64_PENDING" != true ]; then
     ok "Outbound HTTPS reaches ghcr.io"
   fi
+fi
+# Going on would put the installed version back and call it an update.
+if [ "${VERSION_UNKNOWN:-false}" = true ] && [ "$FIRST_INSTALL" = false ] && [ "$NAT64_PENDING" = false ]; then
+  pf_fail "GitHub did not say which version of Deplo is the newest." "Try again in a few minutes, or name one with --version <version>."
 fi
 
 # The IPv4 is asked of the internet too: behind NAT the host's own is private.

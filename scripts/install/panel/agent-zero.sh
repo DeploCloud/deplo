@@ -45,7 +45,8 @@ enroll_this_host() {
     # Only an UPDATE keeps an agent that is here: a fresh install minted a new
     # secret, so a new CA, and an agent enrolled with the previous one answers
     # nothing - it read as "already installed" and every deploy then failed.
-    if [ "$MODE" = update ] && agent_is_ours; then
+    # Its certificate says it enrolled: without one, a re-run is the way to finish.
+    if [ "$MODE" = update ] && [ -s /var/lib/deplo-agent/agent.crt ] && agent_is_ours; then
       ok "Server agent already installed on this host"
       return 0
     fi

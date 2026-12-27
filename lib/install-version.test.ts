@@ -47,7 +47,7 @@ test("deplo update follows the canary switch and never moves backwards", () => {
   assert.match(script, /semver_lt "\$DEPLO_VERSION" "\$current"/);
 });
 
-function resolve(canary: boolean, current: string): string {
+function resolve(canary: boolean, current: string, offline = false): string {
   const stubs = `
 exec 9>/dev/null
 MODE=update
@@ -56,6 +56,7 @@ DEPLO_DIR=/nonexistent
 state_get() { [ "$1" = version ] && echo ${current}; }
 docker() { echo ${canary ? "t" : "f"}; }
 curl() {
+  ${offline ? "return 22" : ""}
   case "$*" in
     *releases/latest*) echo '{"tag_name": "v0.4.0"}' ;;
     *) printf '%s\\n' '{' '"tag_name": "v0.5.0-canary.30",' '"tag_name": "v0.4.0",' '}' ;;
@@ -63,12 +64,17 @@ curl() {
 }
 `;
   return bash(
-    `${stubs}\n${fn("canary_channel")}${fn("installed_version")}${fn("resolve_version")}\nresolve_version; echo "$DEPLO_VERSION"`,
+    `${stubs}\n${fn("canary_channel")}${fn("installed_version")}${fn("resolve_version")}\nresolve_version; echo "$DEPLO_VERSION $VERSION_UNKNOWN"`,
   );
 }
 
 test("canary on takes the newest pre-release; off never drops a canary to stable", () => {
-  assert.equal(resolve(true, "0.5.0-canary.23"), "0.5.0-canary.30");
-  assert.equal(resolve(false, "0.5.0-canary.23"), "0.5.0-canary.23");
-  assert.equal(resolve(false, "0.3.0"), "0.4.0");
+  assert.equal(resolve(true, "0.5.0-canary.23"), "0.5.0-canary.30 false");
+  assert.equal(resolve(false, "0.5.0-canary.23"), "0.5.0-canary.23 false");
+  assert.equal(resolve(false, "0.3.0"), "0.4.0 false");
+});
+
+test("a GitHub that does not answer is no news, not the installed version again", () => {
+  assert.equal(resolve(false, "0.3.0", true), "0.3.0 true");
+  assert.equal(resolve(true, "0.3.0", true), "0.3.0 true");
 });
