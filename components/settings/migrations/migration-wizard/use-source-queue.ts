@@ -298,6 +298,11 @@ export function useSourceQueue({
       return;
     }
     const fresh = res.data;
+    const seen = new Set(
+      (teamPlansRef.current[i]?.projects ?? [])
+        .flatMap(importableOf)
+        .map((s) => s.sourceId),
+    );
     setTeamPlans((prev) => ({ ...prev, [i]: fresh }));
     const mine = new Set([
       ...fresh.projects.flatMap(importableOf).map((s) => s.sourceId),
@@ -305,7 +310,9 @@ export function useSourceQueue({
     ]);
     setChosen((prev) => {
       const next = new Set([...prev].filter((id) => !mine.has(id)));
-      for (const id of defaultChoice(fresh)) next.add(id);
+      // What was unticked stays out, wherever the team lands.
+      for (const id of defaultChoice(fresh))
+        if (!seen.has(id) || prev.has(id)) next.add(id);
       return next;
     });
     const fleet = into ? (fleetsRef.current[into] ?? ownFleet) : ownFleet;

@@ -247,6 +247,7 @@ export function ConnectStep({
                         <Button
                           variant="ghost"
                           size="icon"
+                          disabled={busy}
                           aria-label={
                             q.name
                               ? t("remove", { name: q.name })
