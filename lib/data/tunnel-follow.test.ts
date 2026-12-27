@@ -9,6 +9,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
 import { activities } from "../db/schema/control-plane/activity";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { servers as serversTable } from "../db/schema/control-plane/servers";
 import {
   dnsProviderTunnels,
   domainDnsRecords,
@@ -54,6 +55,7 @@ import {
   reconcileTunnelDomains,
 } from "./dns-providers/follow";
 import { invalidateFrozen } from "./deplo-move/freeze";
+import { resumeCutMoves } from "../deploy/build/deployment-state";
 
 let db: TestDb;
 let pg: PGlite;
@@ -357,6 +359,112 @@ test("an address record Deplo made follows its App to another server, once", asy
     calls,
     "a deploy that did not move asks nothing",
   );
+});
+
+test("a move finished after a restart points the record at the new server", async () => {
+  await connect();
+  await as(() => addDomain("prj_web", HOST));
+  await seedDeployment(db, {
+    id: "dpl_1",
+    appId: "prj_web",
+    status: "ready",
+    serverId: "srv_2",
+  });
+  await db
+    .update(appsTable)
+    .set({
+      serverId: "srv_2",
+      migrateFromServerId: SERVER_1,
+      latestDeploymentId: "dpl_1",
+    })
+    .where(eq(appsTable.id, "prj_web"));
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        hello: async () => ({ capabilities: [] }),
+        readStack: async () => ({ exists: false, yaml: "" }),
+        close: () => {},
+      }) as unknown as AgentConnection,
+  );
+
+  assert.deepEqual(await resumeCutMoves(), ["prj_web"]);
+  assert.deepEqual(records(), [{ type: "A", content: "10.0.0.2" }]);
+});
+
+const heldAddress = async () =>
+  (await db.select().from(domainDnsRecords))[0]?.address;
+const serverAt = (ip: string, host = ip) =>
+  db
+    .update(serversTable)
+    .set({ ip, host })
+    .where(eq(serversTable.id, SERVER_1));
+
+test("an address record follows a server that changed address, and a try that failed is made again", async () => {
+  await connect();
+  await as(() => addDomain("prj_web", HOST));
+  assert.equal(await heldAddress(), "10.0.0.1");
+  await serverAt("10.0.0.7");
+
+  cf.failNext = { match: /^POST .*dns_records/, status: 500, message: "down" };
+  const failed = await followAppAddress("prj_web");
+  assert.deepEqual(failed.moved, []);
+  assert.equal(failed.problems.length, 1);
+  assert.deepEqual(records(), [{ type: "A", content: "10.0.0.1" }]);
+
+  assert.deepEqual(await followAppAddress("prj_web"), {
+    moved: [HOST],
+    problems: [],
+  });
+  assert.deepEqual(records(), [{ type: "A", content: "10.0.0.7" }]);
+  assert.equal(await heldAddress(), "10.0.0.7");
+});
+
+test("a record on another address the server still has stays there, and nothing is asked", async () => {
+  await connect();
+  await as(() => addDomain("prj_web", HOST));
+  await serverAt("10.0.0.9", "10.0.0.1");
+  const calls = cf.calls.length;
+  assert.deepEqual(await followAppAddress("prj_web"), {
+    moved: [],
+    problems: [],
+  });
+  assert.equal(cf.calls.length, calls);
+});
+
+test("a record from before Deplo kept its address is read once, and one changed by hand is left alone", async () => {
+  await connect();
+  await as(() => addDomain("prj_web", HOST));
+  await db.update(domainDnsRecords).set({ address: null });
+  const calls = cf.calls.length;
+  await followAppAddress("prj_web");
+  await followAppAddress("prj_web");
+  assert.deepEqual(
+    cf.calls.slice(calls).map((c) => c.split(" ")[0]),
+    ["GET"],
+  );
+  assert.equal(await heldAddress(), "10.0.0.1");
+
+  await db.update(domainDnsRecords).set({ address: null });
+  await serverAt("10.0.0.7");
+  assert.deepEqual((await followAppAddress("prj_web", "10.0.0.1")).moved, [
+    HOST,
+  ]);
+  assert.deepEqual(records(), [{ type: "A", content: "10.0.0.7" }]);
+
+  await db.update(domainDnsRecords).set({ address: null });
+  const [id, record] = [...cf.records.entries()][0]!;
+  cf.records.set(id, { ...record, content: "198.51.100.77" });
+  await followAppAddress("prj_web");
+  assert.deepEqual(records(), [{ type: "A", content: "198.51.100.77" }]);
+});
+
+test("a tunnel domain whose tunnel went with its server is never turned into an address", async () => {
+  await connect();
+  await as(() => addDomain("prj_web", HOST, { tunnel: true }));
+  await db.delete(dnsProviderTunnels);
+  const before = records();
+  await followAppAddress("prj_web");
+  assert.deepEqual(records(), before);
 });
 
 test("a second path of the same App on a tunnel hostname goes through the tunnel too", async () => {

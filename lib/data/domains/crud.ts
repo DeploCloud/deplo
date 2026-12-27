@@ -263,7 +263,7 @@ async function addDomainUnlocked(
     if (dns.tunnelRowId) await resyncServerTunnel(dns.tunnelRowId);
   }
   if (config.www && config.www !== "none" && !tunnel)
-    await applyWwwRedirect(domain, config.www, membership.teamId);
+    await applyWwwRedirect(domain, config.www, membership.teamId, userId);
   await syncProductionUrl(appId);
   await followSuspendedHosts([clean]);
   await recordActivity(
@@ -498,19 +498,23 @@ async function updateDomainUnlocked(
     throw e;
   }
   const dom = next;
-  const dnsWarning = renamed
-    ? await swapDomainDns(id, current.name, dns)
-    : null;
+  const warnings: (string | null)[] = [];
+  if (renamed) warnings.push(await swapDomainDns(id, current.name, dns));
   if (switched) await settleRecordSwitch(switched);
   if (renamed)
-    await repointRedirects(
-      dom.appId,
-      current.name,
-      dom.name,
-      membership.teamId,
+    warnings.push(
+      await repointRedirects(
+        dom.appId,
+        current.name,
+        dom.name,
+        membership.teamId,
+        userId,
+      ),
     );
   if (patch.www !== undefined)
-    await applyWwwRedirect(dom, patch.www, membership.teamId);
+    warnings.push(
+      await applyWwwRedirect(dom, patch.www, membership.teamId, userId),
+    );
   await syncProductionUrl(dom.appId);
   await followSuspendedHosts([current.name, dom.name]);
   await recordActivity(
@@ -519,7 +523,7 @@ async function updateDomainUnlocked(
       from: current.name,
       domain: dom.name,
       switch: recordSwitchKind(switched),
-      warning: dnsWarning || "none",
+      warning: warnings.filter(Boolean).join("; ") || "none",
     }),
     actor,
     dom.appId,

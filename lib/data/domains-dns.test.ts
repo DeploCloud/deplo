@@ -11,14 +11,16 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
+import { servers as serversTable } from "../db/schema/control-plane/servers";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import {
   seedServer,
   seedApp,
+  SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
-import { ensureAutoDomain } from "./domains/auto-domains";
+import { ensureAutoDomain, ensureExtraDomain } from "./domains/auto-domains";
 import { loadDomain, loadDomainsForApp } from "./app-graph-load";
 import { regenerateAutoDomain } from "../auto-domain-suggestion";
 import { addDomain, removeDomain, updateDomain } from "./domains/crud";
@@ -583,4 +585,66 @@ test("Cloudflare's proxy switched on is noted, and never reported as a domain th
   __setDnsResolve4ForTest(async () => [CLOUDFLARE_IP]);
   await sweepDomainDns();
   assert.equal((await loadDomain(d.id))!.status, "cloudflare");
+});
+
+// Rows an older Deplo or an import wrote: routed by their status alone, with `ssl` off.
+test("a domain served with ssl off keeps its route through a wrong DNS answer too", async () => {
+  const served = {
+    appId: "prj_1",
+    status: "valid",
+    isPrimary: false,
+    ssl: false,
+    source: "custom",
+    port: 3000,
+    certProvider: "none",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+  await db.insert(domainsTable).values([
+    { ...served, id: "dom_checked", name: "checked.example.io" },
+    { ...served, id: "dom_swept", name: "swept.example.io" },
+  ]);
+  __setDnsResolve4ForTest(async () => [ELSEWHERE_IP]);
+  await asUser1(() => verifyDomain("dom_checked"));
+  await sweepDomainDns();
+  assert.equal((await loadDomain("dom_checked"))!.status, "misconfigured");
+  assert.equal((await loadDomain("dom_swept"))!.status, "misconfigured");
+  assert.deepEqual((await routableRoutes("prj_1")).map((r) => r.name).sort(), [
+    "checked.example.io",
+    "swept.example.io",
+  ]);
+});
+
+test("an extra domain's DNS is checked like any other's, never assumed right", async () => {
+  __setDnsResolve4ForTest(async () => [ELSEWHERE_IP]);
+  await asUser1(() =>
+    ensureExtraDomain("prj_1", "extra.example.io", {
+      port: 3000,
+      slug: "prj-1",
+      ip: SERVER_IP,
+      certProvider: "letsencrypt",
+    }),
+  );
+  const [dom] = await loadDomainsForApp("prj_1");
+  assert.equal(dom.name, "extra.example.io");
+  assert.equal(dom.status, "misconfigured");
+  assert.equal(dom.ssl, false, "no certificate is ordered for it yet");
+});
+
+test("the router's address, and one an admin typed, are right answers for a server's domains", async () => {
+  await db
+    .update(serversTable)
+    .set({ connectedFrom: ELSEWHERE_IP, behindRouter: true })
+    .where(eq(serversTable.id, SERVER_1));
+  __setDnsResolve4ForTest(async () => [ELSEWHERE_IP]);
+  const home = await asUser1(() => addDomain("prj_1", "home.example.io", {}));
+  assert.equal(home.status, "valid");
+
+  const TYPED = "198.51.100.30";
+  await db
+    .update(serversTable)
+    .set({ preferredAddress: TYPED })
+    .where(eq(serversTable.id, SERVER_1));
+  __setDnsResolve4ForTest(async () => [TYPED]);
+  const typed = await asUser1(() => addDomain("prj_1", "typed.example.io", {}));
+  assert.equal(typed.status, "valid");
 });

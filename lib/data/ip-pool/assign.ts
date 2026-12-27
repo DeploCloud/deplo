@@ -45,6 +45,7 @@ import { usesComposeStack } from "../../utils";
 import { recordActivity } from "../activity";
 import { loadAppGraph } from "../app-graph-load";
 import { isPausedForMove } from "../deplo-move/source-guard";
+import { followServerRecords } from "../dns-providers/follow";
 import { syncProductionUrl } from "../domains/primary-domain";
 import { repointRedirects } from "../domains/www-pairing";
 import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
@@ -200,6 +201,7 @@ export async function assignAddressAs(
     );
     opts.onSaved?.(id);
     await rerouteMoved(moved);
+    await followServerRecords(server.id, { teamId: input.teamId });
     return id;
   });
 }
@@ -349,13 +351,14 @@ async function settleRelease(
   await reapplyPorts(row, workloads, opts.actor, bounds);
   if (!row.appId) await rehostPublicDatabases(row.serverId, row.teamId);
   await rerouteMoved(moved, bounds);
+  await followServerRecords(row.serverId, { teamId: row.teamId });
   await getDb()
     .update(ipAssignments)
     .set({ releaseOpen: false })
     .where(eq(ipAssignments.id, row.id));
 }
 
-/** After an App changed hands with an address: its names follow, and what runs is put on them. */
+/** After an App changed hands with an address: its names and their DNS follow, and what runs is put on them. */
 export async function rehostTeamNames(
   serverId: string,
   teamId: string,
@@ -363,6 +366,7 @@ export async function rehostTeamNames(
   actor: string,
 ): Promise<void> {
   await rerouteMoved(await moveTeamNames(serverId, teamId, changed, actor));
+  await followServerRecords(serverId, { teamId });
 }
 
 // A generated name carries the address the App answers on, so it follows the assign or release like a rename.

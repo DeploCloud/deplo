@@ -123,6 +123,8 @@ export interface ProvisionedDns {
   zoneId: string;
   recordId: string | null;
   tunnelRowId: string | null;
+  // What the record points at; null for a tunnel, or when Deplo wrote none.
+  address: string | null;
   // Deplo made the record and may delete it; a record that already pointed here is left alone.
   created: boolean;
 }
@@ -149,6 +151,7 @@ export async function provisionDomainDns(input: {
       zoneId: shared.zoneId,
       recordId: shared.recordId,
       tunnelRowId: shared.tunnelId,
+      address: shared.address,
       created: false,
     };
   const match = await providerForHostname(
@@ -166,11 +169,12 @@ export async function provisionDomainDns(input: {
 
   if (!input.tunnel) {
     const targets = await appServerAddresses(input.appId);
+    const to = { v4: targets.v4[0] ?? null, v6: targets.v6[0] ?? null };
     const pointed = await cloudflare.pointAtAddress(
       provider.token,
       provider.zoneId,
       input.hostname,
-      { v4: targets.v4[0] ?? null, v6: targets.v6[0] ?? null },
+      to,
       RECORD_COMMENT,
       { proxied: input.proxied },
     );
@@ -179,6 +183,7 @@ export async function provisionDomainDns(input: {
       zoneId: provider.zoneId,
       recordId: pointed?.id ?? null,
       tunnelRowId: null,
+      address: pointed ? (to.v4 ?? to.v6) : null,
       created: pointed?.created ?? false,
     };
   }
@@ -209,6 +214,7 @@ export async function pointAtServerTunnel(
       zoneId: provider.zoneId,
       recordId: pointed.id,
       tunnelRowId: tunnel.id,
+      address: null,
       created: pointed.created,
     };
   } catch (e) {
@@ -230,6 +236,7 @@ export async function rememberDomainDns(
       zoneId: dns.zoneId,
       recordId: dns.recordId,
       tunnelId: dns.tunnelRowId,
+      address: dns.address,
       created: dns.created,
       createdAt: nowIso(),
     })
@@ -253,6 +260,7 @@ type HeldRecord = {
   zoneId: string;
   recordId: string;
   tunnelId: string | null;
+  address: string | null;
   created: boolean;
   name: string;
 };
@@ -274,6 +282,7 @@ export async function takeDomainDns(
       zoneId: domainDnsRecords.zoneId,
       recordId: domainDnsRecords.recordId,
       tunnelId: domainDnsRecords.tunnelId,
+      address: domainDnsRecords.address,
       created: domainDnsRecords.created,
       name: domains.name,
     })
@@ -349,6 +358,7 @@ export async function deleteReleasedDns(
             set: {
               created: true,
               recordId: r.recordId,
+              address: r.address,
             },
           });
         continue;

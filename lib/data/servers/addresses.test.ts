@@ -5,6 +5,7 @@ import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
   serverAddresses,
+  serverDnsAddresses,
   serverWildcardIp,
 } from "./addresses";
 import {
@@ -192,4 +193,49 @@ test("an IPv6-only server's deplo-clat IPv4 never names it", async () => {
   __setAgentAddressesForTest(async () => ["192.0.0.1", "2001:db8::9"]);
   assert.deepEqual((await serverAddresses(at("2001:db8::9", true))).v4, []);
   assert.equal(await serverWildcardIp(at("2001:db8::9", true)), "2001:db8::9");
+});
+
+const routed = (ip: string, connectedFrom: string, withAgent = false) => ({
+  ...at(ip, withAgent),
+  connectedFrom,
+  behindRouter: true,
+});
+
+test("behind a router, DNS and generated names use its address when the server has no public one", async () => {
+  assert.deepEqual(
+    (await serverDnsAddresses(routed("10.0.0.5", "198.51.100.20"))).v4,
+    ["198.51.100.20", "10.0.0.5"],
+  );
+  assert.equal(
+    await serverWildcardIp(routed("", "198.51.100.20")),
+    "198.51.100.20",
+  );
+  assert.deepEqual(
+    (await serverAddresses(routed("10.0.0.5", "198.51.100.20"))).v4,
+    ["10.0.0.5"],
+    "it is not one of the server's own",
+  );
+
+  __setAgentAddressesForTest(async () => ["203.0.113.7"]);
+  assert.deepEqual(
+    (await serverDnsAddresses(routed("10.0.0.5", "198.51.100.20", true))).v4,
+    ["203.0.113.7", "10.0.0.5"],
+    "a public address of its own wins",
+  );
+});
+
+test("a private or carrier-grade address it connects from is never a DNS target", async () => {
+  for (const from of ["10.9.9.9", "192.168.1.1", "100.64.0.9", "192.0.0.1"]) {
+    assert.deepEqual((await serverDnsAddresses(routed("", from))).v4, []);
+    assert.equal(await serverWildcardIp(routed("", from)), null);
+  }
+  assert.deepEqual((await serverDnsAddresses(routed("", "fd00::9"))).v6, []);
+});
+
+test("the address an admin typed is the first DNS target, the server's own stay right", async () => {
+  const typed = { ...at("203.0.113.5"), preferredAddress: "198.51.100.30" };
+  assert.deepEqual((await serverDnsAddresses(typed)).v4, [
+    "198.51.100.30",
+    "203.0.113.5",
+  ]);
 });

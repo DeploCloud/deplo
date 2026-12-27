@@ -19,7 +19,7 @@ import { loadDomain, loadAppGraph } from "../app-graph-load";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import { serverAnswers } from "../../infra/agent-link/registry";
 import { getServerById } from "../servers/roster";
-import { serverAddresses } from "../servers/addresses";
+import { serverDnsAddresses } from "../servers/addresses";
 import { appAddresses } from "../ip-pool/binding";
 import { parseHostAddress } from "../../host-address";
 import type { Domain } from "../../types/domain";
@@ -57,9 +57,9 @@ export async function appServerAddresses(
       v4: own.filter((a) => parseHostAddress(a)?.kind === "ipv4"),
       v6: own.filter((a) => parseHostAddress(a)?.kind === "ipv6"),
       v6Known: true,
-      server: await serverAddresses(server),
+      server: await serverDnsAddresses(server),
     };
-  return serverAddresses(server);
+  return serverDnsAddresses(server);
 }
 
 // The zone's wildcard record is the provider's, aimed at the server: the customer cannot point it at their address.
@@ -145,8 +145,11 @@ export async function verifyDomain(
     dom.name,
     await appServerAddresses(dom.appId),
   );
-  // A check only ever adds a route: a domain served already keeps it, whatever the DNS says now.
-  const ssl = dom.ssl || isRoutableDomain({ status, proxied: dom.proxied });
+  // A check only ever adds a route: a domain served until now keeps it, whatever the DNS says.
+  const ssl =
+    dom.ssl ||
+    isRoutableDomain(dom) ||
+    isRoutableDomain({ status, proxied: dom.proxied });
   // Already routed behind Cloudflare: what it does to the live route decides, not the DNS alone.
   const probed =
     dom.status === "cloudflare" && status === "cloudflare" && !dom.tunnel
@@ -223,10 +226,10 @@ export async function sweepDomainDns(): Promise<void> {
       );
       if (!seen || seen.status === "valid") continue;
       const { status, stray } = seen;
-      // The warning only: a domain that served keeps its route (ADR-0049, "a verdict never removes a route").
+      // The warning only: `ssl` keeps the route of a domain that served (ADR-0049).
       const flipped = await db
         .update(domainsTable)
-        .set({ status })
+        .set({ status, ssl: true })
         .where(
           and(
             eq(domainsTable.id, row.id),

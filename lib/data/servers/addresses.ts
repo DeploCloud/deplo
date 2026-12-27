@@ -5,9 +5,10 @@ import {
   instanceHost,
   isDeploHostServer,
   isLoopbackIp,
+  isPrivateIpv4,
   isWildcardIp,
 } from "../../deploy/domains";
-import { parseHostAddress } from "../../host-address";
+import { parseHostAddress, type HostKind } from "../../host-address";
 import { resolveHostIpv4, resolveHostIpv6 } from "../domains/dns-resolve";
 import type { AddressFamily, Server } from "../../types/server";
 
@@ -22,7 +23,14 @@ export interface ServerAddresses {
 
 export type AddressedServer = Pick<Server, "id" | "ip" | "host" | "agent"> &
   Partial<
-    Pick<Server, "generatedAddressFamily" | "preferredAddress" | "deploHost">
+    Pick<
+      Server,
+      | "generatedAddressFamily"
+      | "preferredAddress"
+      | "deploHost"
+      | "connectedFrom"
+      | "behindRouter"
+    >
   >;
 
 interface AgentAddresses {
@@ -131,7 +139,7 @@ export async function serverWildcardIp(
   const named = await serverAddresses(server!, { askAgent: false });
   const quick = ofFamily(named, family ?? "ipv4")[0];
   if (quick) return quick;
-  return pickAddress(await serverAddresses(server!), family);
+  return pickAddress(await serverDnsAddresses(server!), family);
 }
 
 // What the server could be reached at for each kind, and the one its generated names use today.
@@ -223,4 +231,47 @@ export async function serverAddresses(
     v6Known,
     usual: reported?.usual ?? [],
   };
+}
+
+const isPublicAddress = (host: string) =>
+  isWildcardIp(host) &&
+  !isPrivateIpv4(host) &&
+  !isLoopbackIp(host) &&
+  !host.startsWith("192.0.0.");
+
+/** What replaces a stored public address the agent no longer has; null while it stands, as a name or a private one does. */
+export function replacementFor(
+  stored: string,
+  reported: readonly string[],
+): string | null {
+  const was = parseHostAddress(stored);
+  if (!was || !isPublicAddress(was.host)) return null;
+  const same = reported.filter(
+    (a) => isPublicAddress(a) && parseHostAddress(a)?.kind === was.kind,
+  );
+  return same.includes(was.host) ? null : (same[0] ?? null);
+}
+
+/** Where DNS for its Apps may point: the address an admin typed, then the public ones, else its router's; the rest last. */
+export async function serverDnsAddresses(
+  server: AddressedServer | null | undefined,
+): Promise<ServerAddresses> {
+  const own = await serverAddresses(server);
+  const all = [server?.preferredAddress, ...own.v4, ...own.v6].flatMap(
+    (a) => parseHostAddress(a) ?? [],
+  );
+  const open = all.filter((p) => isPublicAddress(p.host));
+  if (open.length === 0 && server?.behindRouter) {
+    const router = parseHostAddress(server.connectedFrom);
+    if (router && isPublicAddress(router.host)) open.push(router);
+  }
+  const typed = server?.preferredAddress ? all.slice(0, 1) : [];
+  const of = (kind: HostKind) => [
+    ...new Set(
+      [...typed, ...open, ...all]
+        .filter((p) => p.kind === kind)
+        .map((p) => p.host),
+    ),
+  ];
+  return { ...own, v4: of("ipv4"), v6: of("ipv6") };
 }

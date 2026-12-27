@@ -65,7 +65,7 @@ export interface Server {
   leftBehindAt?: string;
   /** The server the installer enrolled for the machine Deplo runs on (ADR-0050). */
   deploHost?: boolean;
-  /** Where its agent link last came from; information only, never an identity. */
+  /** Where its agent link last came from: never an identity, a DNS target only when no other address is public. */
   connectedFrom?: string;
   /** That address was none of its own: it sits behind a router. */
   behindRouter?: boolean;

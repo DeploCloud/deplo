@@ -25,6 +25,7 @@ import { seedIdentity, TEAM_A, TEAM_B } from "./identity-test-helpers";
 import {
   seedApp,
   seedServer,
+  SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import { TRUNCATE_IDENTITY } from "./identity-test-helpers";
@@ -56,6 +57,7 @@ import {
   restoreTunnelConnectors,
 } from "./dns-providers/tunnels";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { removeServer } from "./servers/removal";
 
 let db: TestDb;
 let pg: PGlite;
@@ -598,4 +600,89 @@ test("a record Deplo did not make is never moved to a tunnel", async () => {
     /does not manage the DNS record/,
   );
   assert.equal(cf.records.get("pre")?.content, "10.0.0.1");
+});
+
+const rowOf = async (name: string) =>
+  (await db.select().from(domainsTable).where(eq(domainsTable.name, name)))[0];
+
+test("the www half of a domain gets its own record, moved by a rename and deleted with the pairing", async () => {
+  await connect();
+  cf.zones.push({ id: "zone2", name: "example.org", accountId: "acct1" });
+  const dom = await as(OWNER, () =>
+    addDomain("prj_1", "example.com", { proxied: true, www: "toThis" }),
+  );
+  assert.equal(recordOf("www.example.com").content, "10.0.0.1");
+  assert.equal(recordOf("www.example.com").proxied, true);
+
+  await as(OWNER, () => updateDomain(dom.id, { www: "none" }));
+  assert.equal(await rowOf("www.example.com"), undefined);
+  assert.deepEqual(
+    [...cf.records.values()].map((r) => r.name),
+    ["example.com"],
+  );
+
+  await as(OWNER, () => updateDomain(dom.id, { www: "toThis" }));
+  await as(OWNER, () =>
+    saveDnsProvider({
+      provider: "cloudflare",
+      zone: "example.org",
+      apiToken: TOKEN,
+      teamIds: [TEAM_A],
+      shared: false,
+    }),
+  );
+  await as(OWNER, () => updateDomain(dom.id, { name: "example.org" }));
+  assert.deepEqual([...cf.records.values()].map((r) => r.name).sort(), [
+    "example.org",
+    "www.example.org",
+  ]);
+  assert.equal((await rowOf("www.example.org"))?.redirectTo, "example.org");
+});
+
+test("a www name already in use in Cloudflare is paired without a record, and not called proxied", async () => {
+  await connect();
+  cf.records.set("theirs", {
+    id: "theirs",
+    zoneId: "zone1",
+    type: "CNAME",
+    name: "www.example.com",
+    content: "shop.example.net",
+  });
+  await as(OWNER, () =>
+    addDomain("prj_1", "example.com", { proxied: true, www: "toThis" }),
+  );
+  assert.equal(recordOf("www.example.com").content, "shop.example.net");
+  const www = await rowOf("www.example.com");
+  assert.equal(www?.redirectTo, "example.com");
+  assert.equal(www?.proxied, null, "its own DNS status is what the row shows");
+});
+
+test("Cloudflare's proxy switched on for a hostname covers every path on it", async () => {
+  await connect();
+  await seedApp(db, { id: "prj_2" });
+  const root = await as(OWNER, () => addDomain("prj_1", "app.example.com", {}));
+  const api = await as(OWNER, () =>
+    addDomain("prj_2", "app.example.com", { pathPrefix: "/api" }),
+  );
+  const proxied = async () =>
+    (await db.select().from(domainsTable).where(eq(domainsTable.id, api.id)))[0]
+      ?.proxied;
+  await as(OWNER, () => updateDomain(root.id, { proxied: true }));
+  assert.equal(await proxied(), true);
+  await as(OWNER, () => updateDomain(root.id, { proxied: false }));
+  assert.ok(!(await proxied()));
+});
+
+test("removing a server deletes its tunnel in Cloudflare", async () => {
+  process.env.DEPLO_PUBLIC_URL = "http://deplo.test";
+  await connect();
+  const dom = await as(OWNER, () =>
+    addDomain("prj_1", "app.example.com", { tunnel: true }),
+  );
+  await as(OWNER, () => removeDomain(dom.id));
+  await db.delete(appsTable).where(eq(appsTable.id, "prj_1"));
+  assert.equal(cf.tunnels.size, 1);
+
+  await as(OWNER, () => removeServer(SERVER_1));
+  assert.equal(cf.tunnels.size, 0);
 });

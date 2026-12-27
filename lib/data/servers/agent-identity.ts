@@ -11,7 +11,7 @@ import { parseHostAddress } from "../../host-address";
 import { nowIso } from "../../ids";
 import { isLoopbackIp } from "../../deploy/domains";
 import { dispatchServerAlert } from "../../notify/dispatch";
-import { serverAddresses } from "./addresses";
+import { replacementFor, serverAddresses } from "./addresses";
 import { getServerById } from "./roster";
 import { brandName } from "../../branding/current";
 
@@ -232,6 +232,16 @@ export async function recordLinkOrigin(
           : {}),
       })
       .where(eq(serversTable.id, serverId));
+    // Not awaited: its Apps are reached over the very link this is admitting.
+    if ([server.ip, server.host].some((a) => replacementFor(a, own)))
+      void import("./address-family")
+        .then((m) => m.followServerAddress(serverId, own))
+        .catch((e) =>
+          console.error(
+            `[deplo] could not move ${serverId} to its new address:`,
+            e,
+          ),
+        );
   } catch (e) {
     console.error(
       `[deplo] could not record where ${serverId} connects from:`,

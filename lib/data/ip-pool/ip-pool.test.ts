@@ -66,6 +66,9 @@ import {
   checkDomainDns,
 } from "../domains/dns-check";
 import { insertDomain } from "../app-graph-load";
+import { fakeCloudflare } from "../../cloudflare/cloudflare-test-helpers";
+import { saveDnsProvider } from "../dns-providers/store";
+import { addDomain } from "../domains/crud";
 import { createApp } from "../apps/create";
 import { uniqueAutoDomainName } from "../domains/hostname-claim";
 
@@ -757,4 +760,28 @@ describe("the IP pool (DEP-282)", () => {
       );
     });
   });
+});
+
+test("the DNS records Deplo made follow an address given to the team, and back", async () => {
+  const { cf, restore } = fakeCloudflare();
+  const pointed = () => [...cf.records.values()].map((r) => r.content);
+  try {
+    await as(USER_1, () =>
+      saveDnsProvider({
+        provider: "cloudflare",
+        zone: "example.com",
+        apiToken: "cf-token-0123456789",
+        teamIds: [TEAM_A],
+        shared: false,
+      }),
+    );
+    await as(USER_1, () => addDomain("prj_web", "app.example.com", {}));
+    assert.deepEqual(pointed(), ["203.0.113.10"]);
+    const id = await giveTeamA();
+    assert.deepEqual(pointed(), [DEDICATED]);
+    await staff(() => releaseAddress(id));
+    assert.deepEqual(pointed(), ["203.0.113.10"]);
+  } finally {
+    restore();
+  }
 });
