@@ -65,6 +65,12 @@ test("a redeploy of the app follows the app's branch", async () => {
   assert.equal((await as(() => redeploy("prj_web"))).branch, "main");
 });
 
+test("an app with no repository deploys no branch", async () => {
+  const img = { id: "prj_img", source: "docker-image" as const, repo: null };
+  await seedApp(db, img);
+  assert.equal((await as(() => redeploy("prj_img"))).branch, "");
+});
+
 test("a preview deployment is never redeployed to production", async () => {
   await seedDeployment(db, {
     id: "dpl_pr",

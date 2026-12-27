@@ -92,7 +92,7 @@ export async function startDeployment(
   if (rollback && preview) {
     throw new Error("A pull request preview cannot be rolled back");
   }
-  const branch = opts.branch ?? project.repo?.branch ?? "main";
+  const branch = opts.branch ?? project.repo?.branch ?? "";
   // Known up front, so a building deploy already shows its commit; the build re-stamps the SHA it cloned.
   const fullName = githubFullName(project.repo);
   const depId = newId("dpl");

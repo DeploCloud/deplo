@@ -159,7 +159,7 @@ test("a preview's image never adds a Volume to the app nor moves its port", asyn
 test("an app that runs an image takes the port the image listens on", async () => {
   await db
     .update(apps)
-    .set({ source: "docker", dockerImage: "nginx:alpine" })
+    .set({ source: "docker-image", dockerImage: "nginx:alpine" })
     .where(eq(apps.id, "prj_1"));
   await seedDeployment(db, {
     id: "dpl_2",

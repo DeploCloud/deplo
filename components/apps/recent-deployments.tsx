@@ -99,8 +99,12 @@ export function RecentDeployments({
                       signature={d.commitSignature}
                       className="font-mono"
                     />
-                    <GitBranch className="size-3" />
-                    {d.branch}
+                    {d.branch && (
+                      <>
+                        <GitBranch className="size-3" />
+                        {d.branch}
+                      </>
+                    )}
                     <DeploymentTags
                       prNumber={d.prNumber}
                       rollbackOf={d.rollbackOf}

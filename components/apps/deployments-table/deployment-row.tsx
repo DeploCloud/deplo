@@ -226,12 +226,14 @@ export function DeploymentTableRow({
       </TableCell>
 
       <TableCell className="max-md:hidden">
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <GitBranch className="size-3.5 shrink-0" />
-          <span className="truncate font-mono text-xs">
-            <Bone loading={loading}>{d.branch}</Bone>
+        {d.branch && (
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <GitBranch className="size-3.5 shrink-0" />
+            <span className="truncate font-mono text-xs">
+              <Bone loading={loading}>{d.branch}</Bone>
+            </span>
           </span>
-        </span>
+        )}
       </TableCell>
 
       <TableCell className="max-md:order-4 max-md:text-sm max-md:text-muted-foreground">
