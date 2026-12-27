@@ -268,15 +268,6 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     openFolder?.id ?? "",
     openProject?.id ?? "",
     selectedEnv?.id ?? "",
-    [...allAppIds].sort().join(","),
-    folders
-      .map((f) => f.id)
-      .sort()
-      .join(","),
-    projects
-      .map((p) => p.id)
-      .sort()
-      .join(","),
   ].join("|");
 
   return (

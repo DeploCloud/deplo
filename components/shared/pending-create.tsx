@@ -121,11 +121,14 @@ export function PendingList({
   children: React.ReactNode;
 }) {
   const { pending } = usePendingCreate();
-  if (empty && pending.length === 0) return <>{emptyState}</>;
+  const showEmpty = empty && pending.length === 0;
+  // One place in the tree either way: moved, the dialog inside it would lose what was typed.
   return (
     <>
-      {children}
-      {empty && <div className="hidden">{emptyState}</div>}
+      {!showEmpty && children}
+      {empty && (
+        <div className={showEmpty ? "contents" : "hidden"}>{emptyState}</div>
+      )}
     </>
   );
 }

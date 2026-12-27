@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useServerOrder } from "@/components/shared/use-server-order";
 import type { FolderCardData } from "../folder-card";
 import type { ProjectCardData } from "../project-container-card";
 import type { AppSummary } from "@/lib/data/apps/summary";
@@ -16,11 +17,11 @@ export function useGridArrangement({
   folders: FolderCardData[];
   projects: ProjectCardData[];
 }) {
-  const [order, setOrder] = React.useState<string[]>(() => allAppIds);
-  const [folderOrder, setFolderOrder] = React.useState<string[]>(() =>
+  const [order, setOrder] = useServerOrder(allAppIds);
+  const [folderOrder, setFolderOrder] = useServerOrder(
     folders.map((f) => f.id),
   );
-  const [projectOrder, setProjectOrder] = React.useState<string[]>(() =>
+  const [projectOrder, setProjectOrder] = useServerOrder(
     projects.map((p) => p.id),
   );
   const [movedIds, setMovedIds] = React.useState<Set<string>>(() => new Set());

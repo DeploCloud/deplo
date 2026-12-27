@@ -57,6 +57,7 @@ import { DatabaseListLiveStatusProvider } from "@/components/storage/database-li
 import { DB_TYPES } from "@/components/storage/db-engines";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { gqlAction } from "@/lib/graphql-client";
+import { useServerOrder } from "@/components/shared/use-server-order";
 import { reorderBlock } from "@/lib/reorder-block";
 import { cn } from "@/lib/utils";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
@@ -104,9 +105,7 @@ export function DatabasesGrid({
   const [statuses, setStatuses] = React.useState<string[]>([]);
   const [view, setView] = React.useState<View>("grid");
 
-  const [order, setOrder] = React.useState<string[]>(() =>
-    databases.map((d) => d.id),
-  );
+  const [order, setOrder] = useServerOrder(databases.map((d) => d.id));
 
   const byId = React.useMemo(
     () => new Map(databases.map((d) => [d.id, d] as const)),

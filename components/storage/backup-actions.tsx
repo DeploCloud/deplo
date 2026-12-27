@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useDialogTarget } from "@/components/shared/use-dialog-target";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { RestoreRunsDialog } from "@/components/storage/restore-runs-dialog";
 import { DestinationCombobox } from "@/components/storage/destination-combobox";
@@ -63,7 +64,7 @@ export function useBackupActions({
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const { hide, restore } = useOptimisticRow(backup.id);
   const [restoreOpen, setRestoreOpen] = React.useState(false);
-  const [editOpen, setEditOpen] = React.useState(false);
+  const edit = useDialogTarget<true>();
 
   const isApp = backup.targetKind === "app";
   const targetName = isApp ? backup.serviceName : backup.databaseName;
@@ -129,7 +130,7 @@ export function useBackupActions({
         >
           <DropdownMenuItem
             disabled={!canManage}
-            onSelect={() => setEditOpen(true)}
+            onSelect={() => edit.show(true)}
           >
             <Pencil className="size-4" />
             {t("actions.edit")}
@@ -200,12 +201,12 @@ export function useBackupActions({
         />
       )}
       <EditBackupDialog
-        key={editOpen ? "edit-open" : "edit-closed"}
+        key={edit.key}
         backup={backup}
         destinations={destinations}
         canTestDestinations={canTestDestinations}
-        open={editOpen}
-        onOpenChange={setEditOpen}
+        open={edit.open}
+        onOpenChange={edit.onOpenChange}
       />
     </>
   );

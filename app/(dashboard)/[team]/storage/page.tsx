@@ -262,7 +262,6 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
               }
             >
               <DatabasesGrid
-                key={[...databases.map((d) => d.id)].sort().join(",")}
                 databases={databases.map((d) => ({
                   ...d,
                   securityUpdates: dbSecurity.get(d.id),
