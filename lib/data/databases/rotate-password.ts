@@ -27,6 +27,7 @@ import { resolveTeamServer } from "./server-ports";
 import type { Database } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { translateError, userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 // postgres/mysql/mariadb/mongodb keep users INSIDE the data volume; redis/clickhouse rotate on re-render.
 export function rotationExecCommand(
@@ -177,7 +178,7 @@ export async function rotateDatabasePassword(
   });
   await recordActivity(
     "database",
-    `Rotated the password of ${name}`,
+    activityText("databases.passwordRotated", { database: name }),
     actor,
     null,
     teamId,

@@ -13,6 +13,7 @@ import { databaseReach, reachable } from "../databases/link";
 import { exactConnectionStrings, inSchemeOf } from "../deploy/database-compose";
 import { recordActivity } from "./activity";
 import type { DatabaseType } from "../types/database";
+import { activityText } from "../i18n/activity-text";
 
 export interface AutoLink {
   key: string;
@@ -93,7 +94,10 @@ async function linkExact(
     linked.push({ key: row.key, database: hit.db.name });
     await recordActivity(
       "env",
-      `${row.key} now follows ${hit.db.name}`,
+      activityText("databases.follows", {
+        key: row.key,
+        database: hit.db.name,
+      }),
       actor,
       row.appId,
       row.teamId,

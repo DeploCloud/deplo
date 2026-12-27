@@ -16,7 +16,7 @@ import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
-import { heldLabel } from "../../backup-hold";
+import { heldLabel, heldParts } from "../../backup-hold";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
@@ -35,7 +35,12 @@ import {
 import { artifactExt, buildObjectKey } from "../backup-objectkey";
 import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
-import { resolveTarget, targetLabel } from "./target-descriptor";
+import {
+  resolveTarget,
+  targetLabel,
+  labeledTarget,
+  namedTarget,
+} from "./target-descriptor";
 import { MAX_RUNS_PER_TARGET, pruneRetention } from "./retention";
 import { formatBytes } from "./format-bytes";
 import { roomForBackup } from "./room";
@@ -48,7 +53,7 @@ import {
 import type { BackupRun, BackupTargetKind } from "../../types/backup";
 import { publishTeamChanged } from "../../graphql/pubsub";
 import { userError } from "../../i18n/user-error";
-import { brandName } from "../../branding/current";
+import { activityText } from "../../i18n/activity-text";
 
 // The agent's errNoVolumeFiles, word for word (deplo-agent internal/server/backup_project.go).
 const AGENT_NO_VOLUME_FILE =
@@ -58,6 +63,12 @@ const AGENT_NO_VOLUME_FILE =
 // 2026: a canceled scheduled backup went on copying, the cancel never reached it).
 /** A scheduled backup that missed its 1 s pause: the scheduler tries it again once, later in the hour (c49). */
 export class PauseMissedError extends Error {}
+// "under" and "briefly" are branches of the message; a time reads the same in every language.
+const heldText = (heldMs: number | null | undefined): string => {
+  if (heldParts(heldMs)?.unit === "under") return "under";
+  return heldLabel(heldMs)?.replace(/^App paused /, "") ?? "briefly";
+};
+
 const missedPause = (failure: string | null) =>
   !!failure?.includes("of pausing it");
 
@@ -150,7 +161,7 @@ export async function executeBackup(
   const live = targetKey ? await liveCopy(teamId, opts.kind, targetKey) : null;
   if (live?.skip) {
     await saySkippedOnce(teamId, said, actor, live.skip);
-    throw new Error(live.skip);
+    throw new Error(live.skip.english);
   }
   const run: BackupRun = {
     id: runId,
@@ -316,7 +327,10 @@ export async function executeBackup(
       (await cutByMove(activityAppId, targetServerId, label)) ?? failure;
 
   if (nothingYet && live) {
-    const message = await nothingYetMessage(label, live.server);
+    const message = await nothingYetMessage(
+      labeledTarget(opts.kind, label),
+      live.server,
+    );
     const dropped = await getDb()
       .delete(backupRunsTable)
       .where(
@@ -333,7 +347,7 @@ export async function executeBackup(
         .set(before)
         .where(eq(backupsTable.id, opts.backupId));
     await saySkippedOnce(teamId, said, actor, message);
-    throw new Error(message);
+    throw new Error(message.english);
   }
 
   const finishedAt = nowIso();
@@ -402,21 +416,24 @@ export async function executeBackup(
   if (gone) throw userError("backups.targetDeleted", { label });
 
   const retry = !!opts.retryMissedPause && missedPause(failure);
+  const what = labeledTarget(opts.kind, label);
   await recordActivity(
     "backup",
     retry
-      ? `Backup of ${label} will be tried again later this hour, when it is quieter: ${failure}`
+      ? activityText("backups.retried", { ...what, error: failure! })
       : failure
-        ? `Backup of ${label} failed${opts.secondTry && missedPause(failure) ? " a second time" : ""}: ${failure}`
-        : `Backed up ${label} (${formatBytes(finished.sizeBytes)})${
-            unchecked
-              ? `. ${brandName()} could not read it back to check it holds files`
-              : ""
-          }${
-            result?.heldWhy
-              ? `. It was paused for the whole copy (${heldLabel(result.heldMs)?.replace(/^App paused /, "") ?? "briefly"}): ${result.heldWhy}`
-              : ""
-          }`,
+        ? activityText("backups.failed", {
+            ...what,
+            again: opts.secondTry && missedPause(failure) ? "yes" : "no",
+            error: failure,
+          })
+        : activityText("backups.done", {
+            ...what,
+            size: formatBytes(finished.sizeBytes),
+            unchecked: unchecked ? "yes" : "no",
+            held: heldText(result?.heldMs),
+            why: result?.heldWhy || "none",
+          }),
     actor,
     activityAppId,
     teamId,
@@ -568,7 +585,9 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
   const target = await downloadTargetFor(run, teamId);
   await recordActivity(
     "backup",
-    `Canceled a running backup of ${target.label}`,
+    activityText("backups.canceled", {
+      ...namedTarget(run.targetKind, target.label),
+    }),
     actor,
     run.appId,
     teamId,

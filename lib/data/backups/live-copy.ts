@@ -9,11 +9,20 @@ import { readAgent } from "../../infra/agent-client/connect";
 import { loadTeamApp } from "../app-graph-load";
 import { recordActivity } from "../activity";
 import { getServerById } from "../servers/roster";
-import type { ActivityText } from "../../i18n/activity-text";
+import {
+  activityText,
+  type ActivityParams,
+  type ActivityText,
+} from "../../i18n/activity-text";
+import { labeledTarget } from "./target-descriptor";
 import type { BackupTargetKind } from "../../types/backup";
 
 /** What its server said: `runs` only when it answered that the target runs there; `skip` says why there is no live copy. */
-export type LiveCopy = { runs: boolean; skip: string | null; server: string };
+export type LiveCopy = {
+  runs: boolean;
+  skip: ActivityText | null;
+  server: string;
+};
 
 const serverName = async (id: string) =>
   (await getServerById(id))?.name ?? "its server";
@@ -41,7 +50,10 @@ export async function liveCopy(
   const server = await serverName(target.serverId);
   return {
     runs: false,
-    skip: `Skipped a backup of ${target.label}: it is not running on ${server} right now, and a backup is only taken where it runs.`,
+    skip: activityText("backups.skipped", {
+      ...labeledTarget(kind, target.label),
+      server,
+    }),
     server: target.serverId,
   };
 }
@@ -65,15 +77,21 @@ async function dbTarget(teamId: string, id: string) {
   return d && { ...d, label: `database ${d.name}` };
 }
 
-export const nothingYetMessage = async (label: string, serverId: string) =>
-  `Nothing to back up yet for ${label}: its data on ${await serverName(serverId)} holds no file so far, so no backup was kept.`;
+export const nothingYetMessage = async (
+  target: ActivityParams,
+  serverId: string,
+) =>
+  activityText("backups.nothingYet", {
+    ...target,
+    server: await serverName(serverId),
+  });
 
 /** The same skip is said once, not at every scheduled run. Answers whether it was said now. */
 export async function saySkippedOnce(
   teamId: string,
   target: { appId: string | null; databaseId: string | null },
   actor: string,
-  message: string | ActivityText,
+  text: ActivityText,
 ): Promise<boolean> {
   const [last] = await getDb()
     .select({ message: activities.message })
@@ -89,13 +107,10 @@ export async function saySkippedOnce(
     )
     .orderBy(desc(activities.seq))
     .limit(1);
-  if (
-    last?.message === (typeof message === "string" ? message : message.english)
-  )
-    return false;
+  if (last?.message === text.english) return false;
   await recordActivity(
     "backup",
-    message,
+    text,
     actor,
     target.appId,
     teamId,

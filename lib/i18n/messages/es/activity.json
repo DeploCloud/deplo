@@ -86,10 +86,44 @@
     "closing": "App {app} cerrada; se eliminará el {date}",
     "closingCancelled": "Cierre de la App {app} cancelado; sigue suspendida",
     "payUrlChanged": "Cambió el enlace de pago de {app}",
-    "payUrlRemoved": "Quitó el enlace de pago de {app}"
+    "payUrlRemoved": "Quitó el enlace de pago de {app}",
+    "dataLossAccepted": "Aceptado el inicio de {app} {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}}",
+    "dataLossDeployFailed": "No se pudo hacer deploy de {app} {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}}: {error}",
+    "dataLossDeployed": "Deploy de {app} completado {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}}",
+    "dataLossDeployEnded": "El deploy de {app} {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}} {status, select, error {falló: su log dice por qué} other {se canceló}}"
   },
   "databases": {
-    "moveCut": "Un reinicio interrumpió el traslado de {database}: se queda en su servidor y vuelve a funcionar allí"
+    "moveCut": "Un reinicio interrumpió el traslado de {database}: se queda en su servidor y vuelve a funcionar allí",
+    "created": "Base de datos {database} creada ({type})",
+    "connected": "{database} conectada a {app} como {key}",
+    "follows": "{key} ahora sigue a {database}",
+    "unfollowed": "{keys} ya no {count, plural, one {sigue} other {siguen}} a {database}",
+    "environmentMoved": "{database} movida a otro Environment",
+    "environmentLeft": "{database} sacada de su Environment",
+    "restarted": "Base de datos {database} reiniciada",
+    "imageUpdated": "Base de datos {database} actualizada al último build de su imagen",
+    "redeployed": "Nuevo deploy de la base de datos {database}",
+    "rebuilt": "Base de datos {database} recreada desde cero (volumen de datos borrado)",
+    "deleted": "Base de datos {database} eliminada",
+    "deletedNotRemoved": "Base de datos {database} eliminada de {brand}, pero {server, select, none {su servidor} other {{server}}} no pudo quitarla: {error}. {brand} reintentará quitar la base de datos y sus datos del servidor.",
+    "deletedUnreachable": "Base de datos {database} eliminada de {brand}, pero {server, select, none {su servidor} other {{server}}} no respondió ({error}). {brand} reintentará quitar la base de datos y sus datos del servidor.",
+    "configFiles": "Archivos de configuración de {database} actualizados",
+    "passwordRotated": "Contraseña de {database} renovada",
+    "moved": "Base de datos {database} movida a {server}{why, select, none {} other {: {why}}}",
+    "movedNotStarted": "Base de datos {database} movida a {server} (aviso: sus datos están en {server}, pero la base de datos no se inició allí ({error}). Vuelve a hacer deploy de la base de datos para iniciarla.)",
+    "movedOldKept": "Base de datos {database} movida a {server} (aviso: su servidor anterior aún no ha quitado la copia antigua; {brand} lo sigue intentando.)",
+    "exposed": "Base de datos {database} expuesta en el puerto {port}",
+    "unexposed": "La base de datos {database} ya no está expuesta",
+    "renamed": "Base de datos {from} renombrada a {database}",
+    "logo": "Logo de {database} actualizado",
+    "logoRemoved": "Logo de {database} quitado",
+    "resources": "Límites de recursos de {database} actualizados",
+    "restartLoopOn": "Protección contra reinicios en bucle activada para {database}",
+    "restartLoopOff": "Protección contra reinicios en bucle desactivada para {database}",
+    "imageSettings": "Configuración de la imagen de {database} actualizada",
+    "transferred": "Base de datos {database} transferida a {team}",
+    "received": "Base de datos {database} recibida de {team}",
+    "dataLossAccepted": "Aceptado el inicio de {database} sin los datos que una migración no pudo copiar"
   },
   "env": {
     "updated": "Variable de entorno {key} actualizada",
@@ -221,7 +255,22 @@
     "resumed": "Programación de copias {name} reanudada",
     "restoreInterrupted": "Falló la restauración de {name}: el panel se reinició antes de que terminara",
     "deleted": "Programación de copias {name} eliminada",
-    "missed": "Copia de seguridad programada de {target} omitida: {why, select, restore {había una restauración en curso} other {había otra copia de seguridad en curso}}"
+    "missed": "Copia de seguridad programada de {target} omitida: {why, select, restore {había una restauración en curso} other {había otra copia de seguridad en curso}}",
+    "scheduleCreated": "Programación de copias {name} creada",
+    "scheduleUpdated": "Programación de copias {name} actualizada",
+    "runDeleted": "Copia de seguridad de {kind, select, database {{database}} other {{app}}} eliminada{size, select, none {} other { ({size})}}",
+    "downloaded": "Descarga de una copia de seguridad de {kind, select, database {{database}} other {{app}}} iniciada",
+    "canceled": "Copia de seguridad en curso de {kind, select, database {{database}} other {{app}}} cancelada",
+    "retried": "La copia de seguridad {kind, select, database {de la base de datos {database}} other {de {app}}} se reintentará más tarde en esta hora, cuando haya menos actividad: {error}",
+    "failed": "Falló{again, select, yes { por segunda vez} other {}} la copia de seguridad {kind, select, database {de la base de datos {database}} other {de {app}}}: {error}",
+    "done": "Copia de seguridad {kind, select, database {de la base de datos {database}} other {de {app}}} completada ({size}){unchecked, select, yes {. {brand} no pudo releerla para comprobar que contiene archivos} other {}}{why, select, none {} other {. Estuvo en pausa durante toda la copia ({held, select, briefly {brevemente} under {menos de 1 s} other {{held}}}): {why}}}",
+    "skipped": "Copia de seguridad {kind, select, database {de la base de datos {database}} other {de {app}}} omitida: ahora no está en ejecución en {server}, y la copia solo se hace donde se ejecuta.",
+    "nothingYet": "Aún no hay nada que guardar en la copia {kind, select, database {de la base de datos {database}} other {de {app}}}: sus datos en {server} todavía no tienen archivos, así que no se guardó ninguna copia.",
+    "orphansDeleted": "{count, plural, one {Eliminada una copia de seguridad} other {Eliminadas # copias de seguridad}} ({size}) de una App o base de datos que ya no está en este equipo",
+    "restored": "Restauración {kind, select, database {de la base de datos {database}} other {de {app}}} desde una copia de seguridad completada",
+    "restoreFailed": "Falló la restauración {kind, select, database {de la base de datos {database}} other {de {app}}}: {error}",
+    "uploadRestored": "Restauración {kind, select, database {de la base de datos {database}} other {de {app}}} desde un archivo subido completada",
+    "uploadRestoreFailed": "Falló la restauración {kind, select, database {de la base de datos {database}} other {de {app}}} desde un archivo subido: {error}"
   },
   "notifications": {
     "created": "Canal de notificación {name} añadido",
@@ -265,5 +314,11 @@
     "smtpOpened": "Abierto el puerto 25: las Apps de este equipo pueden enviar correo",
     "smtpClosed": "Cerrado el puerto 25: las Apps de este equipo no pueden enviar correo directamente",
     "renamed": "Equipo renombrado de {from} a {to}"
+  },
+  "destinations": {
+    "added": "Destino de las copias {name} añadido",
+    "recoveryKey": "Clave de recuperación del destino de las copias {name} descargada",
+    "removed": "Destino de las copias {name} quitado",
+    "removedWithBackups": "Destino de las copias {name} quitado con las copias que guardaba"
   }
 }

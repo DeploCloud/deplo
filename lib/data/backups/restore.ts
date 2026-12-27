@@ -27,11 +27,12 @@ import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
 import { restoreFromDestination } from "../backup-transport";
 import { requireBackupCapability } from "./target-access";
-import { resolveTarget } from "./target-descriptor";
+import { resolveTarget, labeledTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { stopIfSuspended } from "../team-lifecycle/suspension";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function restoreBackup(
   runId: string,
@@ -113,11 +114,12 @@ export async function restoreBackup(
     await settleRestored(target.appId, failure === null);
   await stopRestored(teamId, target);
 
+  const what = labeledTarget(run.targetKind, target.label);
   await recordActivity(
     "backup",
     failure
-      ? `Restore of ${target.label} failed: ${failure}`
-      : `Restored ${target.label} from a backup`,
+      ? activityText("backups.restoreFailed", { ...what, error: failure })
+      : activityText("backups.restored", what),
     actor,
     target.appId,
     teamId,

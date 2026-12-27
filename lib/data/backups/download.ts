@@ -17,6 +17,8 @@ import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
 import type { BackupRun } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
+import { namedTarget } from "./target-descriptor";
 
 // The caller MUST call close() when the response ends - the agent connection stays open behind it.
 export async function downloadBackupArtifact(runId: string): Promise<{
@@ -65,7 +67,9 @@ export async function downloadBackupArtifact(runId: string): Promise<{
 
   await recordActivity(
     "backup",
-    `Started downloading a backup of ${label}`,
+    activityText("backups.downloaded", {
+      ...namedTarget(run.targetKind, label),
+    }),
     actor,
     run.appId,
     teamId,

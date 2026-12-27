@@ -22,6 +22,7 @@ import type {
 import type { BackupTargetKind } from "../../types/backup";
 import type { Database, DatabaseType } from "../../types/database";
 import { userError } from "../../i18n/user-error";
+import type { ActivityParams } from "../../i18n/activity-text";
 
 export function dumpUserFor(db: Database): string {
   switch (db.type) {
@@ -76,6 +77,23 @@ export interface ResolvedTarget {
   project?: ProjectDescriptor;
   label: string;
 }
+
+/** The App or database an Activity entry is about, by its plain name. */
+export const namedTarget = (
+  kind: BackupTargetKind,
+  name: string,
+): ActivityParams =>
+  kind === "database" ? { kind, database: name } : { kind, app: name };
+
+/** The same from a label, where a database reads "database web-db". */
+export const labeledTarget = (
+  kind: BackupTargetKind,
+  label: string,
+): ActivityParams =>
+  namedTarget(
+    kind,
+    kind === "database" ? label.replace(/^database /, "") : label,
+  );
 
 /** What a run's Activity calls its target, read before anything can fail on the way to its server. */
 export async function targetLabel(

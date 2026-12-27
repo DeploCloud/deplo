@@ -86,10 +86,44 @@
     "closing": "App {app} geschlossen; sie wird am {date} gelöscht",
     "closingCancelled": "Schließung der App {app} abgebrochen; sie bleibt gesperrt",
     "payUrlChanged": "Hat den Zahlungslink von {app} geändert",
-    "payUrlRemoved": "Hat den Zahlungslink von {app} entfernt"
+    "payUrlRemoved": "Hat den Zahlungslink von {app} entfernt",
+    "dataLossAccepted": "Start von {app} akzeptiert, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}",
+    "dataLossDeployFailed": "{app} konnte nicht deployt werden, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}: {error}",
+    "dataLossDeployed": "{app} deployt, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}",
+    "dataLossDeployEnded": "Das Deployment von {app}, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}, {status, select, error {ist fehlgeschlagen: Der Grund steht im Log} other {wurde abgebrochen}}"
   },
   "databases": {
-    "moveCut": "Der Umzug von {database} wurde durch einen Neustart unterbrochen: Sie bleibt auf ihrem Server und läuft dort wieder"
+    "moveCut": "Der Umzug von {database} wurde durch einen Neustart unterbrochen: Sie bleibt auf ihrem Server und läuft dort wieder",
+    "created": "Datenbank {database} erstellt ({type})",
+    "connected": "{database} mit {app} als {key} verbunden",
+    "follows": "{key} folgt jetzt {database}",
+    "unfollowed": "{keys} {count, plural, one {folgt} other {folgen}} {database} nicht mehr",
+    "environmentMoved": "{database} in ein anderes Environment verschoben",
+    "environmentLeft": "{database} aus ihrem Environment genommen",
+    "restarted": "Datenbank {database} neu gestartet",
+    "imageUpdated": "Datenbank {database} auf den neuesten Build ihres Images aktualisiert",
+    "redeployed": "Datenbank {database} erneut deployt",
+    "rebuilt": "Datenbank {database} von Grund auf neu erstellt (Daten-Volume gelöscht)",
+    "deleted": "Datenbank {database} gelöscht",
+    "deletedNotRemoved": "Datenbank {database} aus {brand} gelöscht, aber {server, select, none {ihr Server} other {{server}}} konnte sie nicht entfernen: {error}. {brand} versucht erneut, die Datenbank und ihre Daten vom Server zu entfernen.",
+    "deletedUnreachable": "Datenbank {database} aus {brand} gelöscht, aber {server, select, none {ihr Server} other {{server}}} war nicht erreichbar ({error}). {brand} versucht erneut, die Datenbank und ihre Daten vom Server zu entfernen.",
+    "configFiles": "Konfigurationsdateien von {database} aktualisiert",
+    "passwordRotated": "Passwort von {database} erneuert",
+    "moved": "Datenbank {database} auf {server} verschoben{why, select, none {} other {: {why}}}",
+    "movedNotStarted": "Datenbank {database} auf {server} verschoben (Warnung: Die Daten liegen auf {server}, aber die Datenbank ist dort nicht gestartet ({error}). Deploye sie erneut, um sie zu starten.)",
+    "movedOldKept": "Datenbank {database} auf {server} verschoben (Warnung: Der alte Server hat die alte Kopie noch nicht entfernt; {brand} versucht es weiter.)",
+    "exposed": "Datenbank {database} auf Port {port} freigegeben",
+    "unexposed": "Datenbank {database} nicht mehr freigegeben",
+    "renamed": "Datenbank {from} in {database} umbenannt",
+    "logo": "Logo von {database} aktualisiert",
+    "logoRemoved": "Logo von {database} entfernt",
+    "resources": "Ressourcenlimits von {database} aktualisiert",
+    "restartLoopOn": "Schutz vor Neustartschleifen für {database} eingeschaltet",
+    "restartLoopOff": "Schutz vor Neustartschleifen für {database} ausgeschaltet",
+    "imageSettings": "Image-Einstellungen von {database} aktualisiert",
+    "transferred": "Datenbank {database} an {team} übertragen",
+    "received": "Datenbank {database} von {team} erhalten",
+    "dataLossAccepted": "Start von {database} akzeptiert, ohne die Daten, die eine Migration nicht kopieren konnte"
   },
   "env": {
     "updated": "Umgebungsvariable {key} aktualisiert",
@@ -221,7 +255,22 @@
     "resumed": "Backup-Zeitplan {name} fortgesetzt",
     "restoreInterrupted": "Wiederherstellung von {name} fehlgeschlagen: Das Panel wurde vorher neu gestartet",
     "deleted": "Backup-Zeitplan {name} gelöscht",
-    "missed": "Geplantes Backup von {target} verpasst: {why, select, restore {eine Wiederherstellung davon lief} other {ein anderes Backup davon lief noch}}"
+    "missed": "Geplantes Backup von {target} verpasst: {why, select, restore {eine Wiederherstellung davon lief} other {ein anderes Backup davon lief noch}}",
+    "scheduleCreated": "Backup-Zeitplan {name} erstellt",
+    "scheduleUpdated": "Backup-Zeitplan {name} aktualisiert",
+    "runDeleted": "Backup von {kind, select, database {{database}} other {{app}}} gelöscht{size, select, none {} other { ({size})}}",
+    "downloaded": "Download eines Backups von {kind, select, database {{database}} other {{app}}} gestartet",
+    "canceled": "Laufendes Backup von {kind, select, database {{database}} other {{app}}} abgebrochen",
+    "retried": "Das Backup {kind, select, database {der Datenbank {database}} other {von {app}}} wird später in dieser Stunde erneut versucht, wenn weniger los ist: {error}",
+    "failed": "Backup {kind, select, database {der Datenbank {database}} other {von {app}}} {again, select, yes {zum zweiten Mal } other {}}fehlgeschlagen: {error}",
+    "done": "Backup {kind, select, database {der Datenbank {database}} other {von {app}}} abgeschlossen ({size}){unchecked, select, yes {. {brand} konnte es nicht zurücklesen, um zu prüfen, ob es Dateien enthält} other {}}{why, select, none {} other {. Während der gesamten Kopie pausiert ({held, select, briefly {kurz} under {unter 1 s} other {{held}}}): {why}}}",
+    "skipped": "Backup {kind, select, database {der Datenbank {database}} other {von {app}}} übersprungen: Läuft gerade nicht auf {server}, und ein Backup wird nur dort gemacht, wo etwas läuft.",
+    "nothingYet": "Noch nichts zu sichern für das Backup {kind, select, database {der Datenbank {database}} other {von {app}}}: Die Daten auf {server} enthalten bisher keine Datei, daher wurde kein Backup behalten.",
+    "orphansDeleted": "{count, plural, one {Ein Backup} other {# Backups}} ({size}) einer App oder Datenbank gelöscht, die nicht mehr in diesem Team ist",
+    "restored": "Wiederherstellung {kind, select, database {der Datenbank {database}} other {von {app}}} aus einem Backup abgeschlossen",
+    "restoreFailed": "Wiederherstellung {kind, select, database {der Datenbank {database}} other {von {app}}} fehlgeschlagen: {error}",
+    "uploadRestored": "Wiederherstellung {kind, select, database {der Datenbank {database}} other {von {app}}} aus einer hochgeladenen Datei abgeschlossen",
+    "uploadRestoreFailed": "Wiederherstellung {kind, select, database {der Datenbank {database}} other {von {app}}} aus einer hochgeladenen Datei fehlgeschlagen: {error}"
   },
   "notifications": {
     "created": "Benachrichtigungskanal {name} hinzugefügt",
@@ -265,5 +314,11 @@
     "smtpOpened": "Port 25 geöffnet: Die Apps dieses Teams können Mails senden",
     "smtpClosed": "Port 25 geschlossen: Die Apps dieses Teams können keine Mails direkt senden",
     "renamed": "Team von {from} in {to} umbenannt"
+  },
+  "destinations": {
+    "added": "Backup-Ziel {name} hinzugefügt",
+    "recoveryKey": "Wiederherstellungsschlüssel für das Backup-Ziel {name} heruntergeladen",
+    "removed": "Backup-Ziel {name} entfernt",
+    "removedWithBackups": "Backup-Ziel {name} mit den dort gespeicherten Backups entfernt"
   }
 }

@@ -60,6 +60,7 @@ import {
   type DatabaseType,
 } from "../../types/database";
 import { translateError, userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function createDatabase(
   input: {
@@ -230,7 +231,7 @@ export async function createDatabase(
   });
   await recordActivity(
     "database",
-    `Created database ${name} (${input.type})`,
+    activityText("databases.created", { database: name, type: input.type }),
     actor,
     null,
     teamId,

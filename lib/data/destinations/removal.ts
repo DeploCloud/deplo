@@ -23,6 +23,7 @@ import {
 } from "./credentials";
 import { loadDestination } from "./listing";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface DestinationRemovalImpact {
   schedules: number;
@@ -176,9 +177,12 @@ export async function dropDestination(
   });
   await recordActivity(
     "s3",
-    opts.deleteArtifacts
-      ? `Removed backup destination ${d.name} and the backups kept there`
-      : `Removed backup destination ${d.name}`,
+    activityText(
+      opts.deleteArtifacts
+        ? "destinations.removedWithBackups"
+        : "destinations.removed",
+      { name: d.name },
+    ),
     actorName,
     null,
     teamId,

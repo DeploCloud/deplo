@@ -28,7 +28,7 @@ import {
 } from "./stack";
 import { REROUTE_PULL_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { translateError, userError } from "../../i18n/user-error";
-import { brandName } from "../../branding/current";
+import { activityText } from "../../i18n/activity-text";
 
 export async function setDatabaseRunning(
   id: string,
@@ -113,7 +113,7 @@ export async function restartDatabase(id: string): Promise<void> {
   });
   await recordActivity(
     "database",
-    `Restarted database ${name}`,
+    activityText("databases.restarted", { database: name }),
     actor,
     null,
     teamId,
@@ -168,8 +168,8 @@ export async function redeployDatabase(
   await recordActivity(
     "database",
     opts.pull
-      ? `Updated database ${name} to the latest build of its image`
-      : `Redeployed database ${name}`,
+      ? activityText("databases.imageUpdated", { database: name })
+      : activityText("databases.redeployed", { database: name }),
     actor,
     null,
     teamId,
@@ -219,7 +219,7 @@ export async function wipeDatabase(id: string): Promise<void> {
   });
   await recordActivity(
     "database",
-    `Rebuilt database ${name} from scratch (data volume wiped)`,
+    activityText("databases.rebuilt", { database: name }),
     actor,
     null,
     teamId,
@@ -295,9 +295,17 @@ export async function deleteDatabase(
     await recordActivity(
       "database",
       failure
-        ? `Deleted database ${db.name} from ${brandName()}, but ${failure.why}. ${brandName()} ` +
-            `will retry the teardown of its container and volume on ${where}.`
-        : `Deleted database ${db.name}`,
+        ? activityText(
+            failure.key === "notRemoved"
+              ? "databases.deletedNotRemoved"
+              : "databases.deletedUnreachable",
+            {
+              database: db.name,
+              server: server?.name ?? "none",
+              error: failure.error,
+            },
+          )
+        : activityText("databases.deleted", { database: db.name }),
       actor,
       null,
       db.teamId,

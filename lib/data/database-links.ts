@@ -60,6 +60,7 @@ import type { DatabaseType } from "../types/database";
 import type { EnvDatabaseRef, EnvTarget, EnvVar } from "../types/env";
 import { translateError, userError } from "../i18n/user-error";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
+import { activityText } from "../i18n/activity-text";
 
 const KEY_RE = /^[A-Z_][A-Z0-9_]*$/i;
 // A preview runs on its own network and may be a stranger's code: a connection is production-only.
@@ -424,7 +425,11 @@ export async function connectDatabase(input: {
   const actor = await actorName();
   await recordActivity(
     "env",
-    `Connected ${db.name} to ${app.name} as ${key}`,
+    activityText("databases.connected", {
+      database: db.name,
+      app: app.name,
+      key,
+    }),
     actor,
     input.appId,
     teamId,
@@ -480,7 +485,11 @@ async function unlinkVars(appId: string, vars: EnvVar[]): Promise<void> {
   const actor = await actorName();
   await recordActivity(
     "env",
-    `${vars.map((v) => v.key).join(", ")} no longer ${vars.length === 1 ? "follows" : "follow"} ${db?.name ?? "its database"}`,
+    activityText("databases.unfollowed", {
+      keys: vars.map((v) => v.key).join(", "),
+      count: vars.length,
+      database: db?.name ?? "its database",
+    }),
     actor,
     appId,
     teamId,

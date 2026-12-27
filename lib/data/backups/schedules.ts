@@ -199,7 +199,7 @@ export async function createBackup(input: {
   await getDb().insert(backupsTable).values(backupToRow(b));
   await recordActivity(
     "backup",
-    `Created backup schedule ${b.name}`,
+    activityText("backups.scheduleCreated", { name: b.name }),
     actor,
     b.appId,
     teamId,
@@ -277,7 +277,7 @@ export async function updateBackup(
   const b = assembleBackup(updated[0]!);
   await recordActivity(
     "backup",
-    `Updated backup schedule ${b.name}`,
+    activityText("backups.scheduleUpdated", { name: b.name }),
     actor,
     b.appId,
     teamId,

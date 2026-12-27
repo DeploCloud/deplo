@@ -30,6 +30,7 @@ import {
 import { readAgent } from "../../infra/agent-client/connect";
 import type { Database } from "../../types/database";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function renameDatabase(id: string, name: string): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
@@ -61,7 +62,7 @@ export async function renameDatabase(id: string, name: string): Promise<void> {
   publishDatabaseChanged(id);
   await recordActivity(
     "database",
-    `Renamed database ${cur.name} to ${clean}`,
+    activityText("databases.renamed", { from: cur.name, database: clean }),
     actor,
     null,
     teamId,
@@ -103,8 +104,8 @@ export async function updateDatabaseLogo(
   await recordActivity(
     "database",
     next
-      ? `Updated the logo of ${updated[0].name}`
-      : `Removed the logo of ${updated[0].name}`,
+      ? activityText("databases.logo", { database: updated[0].name })
+      : activityText("databases.logoRemoved", { database: updated[0].name }),
     actor,
     null,
     membership.teamId,
@@ -137,7 +138,7 @@ export async function updateDatabaseResources(
   publishDatabaseChanged(id);
   await recordActivity(
     "database",
-    `Updated the resource limits of ${updated[0].name}`,
+    activityText("databases.resources", { database: updated[0].name }),
     actor,
     null,
     membership.teamId,
@@ -166,7 +167,10 @@ export async function setDatabaseRestartLoopGuard(
   publishDatabaseChanged(id);
   await recordActivity(
     "database",
-    `${enabled ? "Turned on" : "Turned off"} restart loop protection for ${updated[0].name}`,
+    activityText(
+      enabled ? "databases.restartLoopOn" : "databases.restartLoopOff",
+      { database: updated[0].name },
+    ),
     actor,
     null,
     membership.teamId,
@@ -259,7 +263,7 @@ export async function updateDatabaseImage(
   publishDatabaseChanged(id);
   await recordActivity(
     "database",
-    `Updated the image settings of ${updated[0].name}`,
+    activityText("databases.imageSettings", { database: updated[0].name }),
     actor,
     null,
     membership.teamId,

@@ -22,6 +22,7 @@ import {
 import type { DatabaseMount, DatabaseType } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { translateError, userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 const MAX_MOUNT_BYTES = 1024 * 1024;
 
@@ -131,7 +132,7 @@ export async function setDatabaseMounts(
   });
   await recordActivity(
     "database",
-    `Updated the config files of ${name}`,
+    activityText("databases.configFiles", { database: name }),
     actor,
     null,
     teamId,

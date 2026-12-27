@@ -197,7 +197,12 @@ test("toggleBackup / updateBackup / deleteBackup", async () => {
         `select message_key from activities where message_key like 'backups.%' order by seq`,
       )
     ).rows.map((r) => r.message_key),
-    ["backups.paused", "backups.deleted"],
+    [
+      "backups.paused",
+      "backups.scheduleUpdated",
+      "backups.scheduleUpdated",
+      "backups.deleted",
+    ],
   );
 });
 

@@ -42,6 +42,7 @@ import { reapplyDatabaseNetwork } from "./environment-move";
 import { requireDatabase } from "./rows";
 import { databasePortAddress, rehostPublicDatabase } from "./stack";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface DatabaseTransferTarget {
   id: string;
@@ -278,14 +279,20 @@ export async function planDatabaseTransfer(
       publishDatabaseChanged(id);
       await recordActivity(
         "database",
-        `Transferred database ${cur.name} to ${destTeam.name}`,
+        activityText("databases.transferred", {
+          database: cur.name,
+          team: destTeam.name,
+        }),
         userName,
         null,
         teamId,
       );
       await recordActivity(
         "database",
-        `Received database ${cur.name} from ${sourceTeam?.name ?? "another team"}`,
+        activityText("databases.received", {
+          database: cur.name,
+          team: sourceTeam?.name ?? "another team",
+        }),
         userName,
         null,
         destTeamId,

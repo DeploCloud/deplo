@@ -39,6 +39,8 @@ import { formatBytes } from "./format-bytes";
 import { cancelBackupsOfDeleted } from "./execute-backup";
 import type { BackupTargetKind } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
+import { namedTarget } from "./target-descriptor";
 
 export async function deleteBackupRun(runId: string): Promise<void> {
   const { membership } = await requireMembership();
@@ -84,9 +86,10 @@ export async function deleteBackupRun(runId: string): Promise<void> {
 
   await recordActivity(
     "backup",
-    run.sizeBytes
-      ? `Deleted a ${formatBytes(run.sizeBytes)} backup of ${target.label}`
-      : `Deleted a backup of ${target.label}`,
+    activityText("backups.runDeleted", {
+      ...namedTarget(run.targetKind, target.label),
+      size: run.sizeBytes ? formatBytes(run.sizeBytes) : "none",
+    }),
     actor,
     run.appId,
     teamId,

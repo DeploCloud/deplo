@@ -18,6 +18,7 @@ import { withKeyedLock } from "../keyed-mutex";
 import { requireDatabase } from "./rows";
 import { rerouteDatabase } from "./stack";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function moveDatabaseToEnvironment(
   id: string,
@@ -60,8 +61,8 @@ export async function moveDatabaseToEnvironment(
   await recordActivity(
     "database",
     env
-      ? `Moved ${cur.name} to another environment`
-      : `Moved ${cur.name} out of its environment`,
+      ? activityText("databases.environmentMoved", { database: cur.name })
+      : activityText("databases.environmentLeft", { database: cur.name }),
     actor,
     null,
     teamId,

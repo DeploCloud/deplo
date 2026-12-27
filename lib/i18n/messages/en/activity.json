@@ -86,10 +86,44 @@
     "closing": "Closed {app}; it will be deleted on {date}",
     "closingCancelled": "Cancelled the closure of {app}; it stays suspended",
     "payUrlChanged": "Changed the payment link of {app}",
-    "payUrlRemoved": "Removed the payment link of {app}"
+    "payUrlRemoved": "Removed the payment link of {app}",
+    "dataLossAccepted": "Accepted that {app} starts {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}}",
+    "dataLossDeployFailed": "Could not deploy {app} {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}}: {error}",
+    "dataLossDeployed": "Deployed {app} {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}}",
+    "dataLossDeployEnded": "The deploy of {app} {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}} {status, select, error {failed: its log says why} other {was canceled}}"
   },
   "databases": {
-    "moveCut": "Moving {database} was interrupted by a restart: it stays on its server and runs there again"
+    "moveCut": "Moving {database} was interrupted by a restart: it stays on its server and runs there again",
+    "created": "Created database {database} ({type})",
+    "connected": "Connected {database} to {app} as {key}",
+    "follows": "{key} now follows {database}",
+    "unfollowed": "{keys} no longer {count, plural, one {follows} other {follow}} {database}",
+    "environmentMoved": "Moved {database} to another environment",
+    "environmentLeft": "Moved {database} out of its environment",
+    "restarted": "Restarted database {database}",
+    "imageUpdated": "Updated database {database} to the latest build of its image",
+    "redeployed": "Redeployed database {database}",
+    "rebuilt": "Rebuilt database {database} from scratch (data volume wiped)",
+    "deleted": "Deleted database {database}",
+    "deletedNotRemoved": "Deleted database {database} from {brand}, but {server, select, none {its server} other {{server}}} could not remove it: {error}. {brand} will retry the teardown of its container and volume on {server, select, none {its server} other {{server}}}.",
+    "deletedUnreachable": "Deleted database {database} from {brand}, but {server, select, none {its server} other {{server}}} could not be reached ({error}). {brand} will retry the teardown of its container and volume on {server, select, none {its server} other {{server}}}.",
+    "configFiles": "Updated the config files of {database}",
+    "passwordRotated": "Rotated the password of {database}",
+    "moved": "Moved database {database} to {server}{why, select, none {} other {: {why}}}",
+    "movedNotStarted": "Moved database {database} to {server} (warning: Moved {database}'s data to {server}, but its stack did not start there ({error}). Redeploy the database to bring it up.)",
+    "movedOldKept": "Moved database {database} to {server} (warning: Moved {database} to {server}, but its old server did not remove the old copy yet; {brand} keeps retrying there.)",
+    "exposed": "Exposed database {database} on port {port}",
+    "unexposed": "Unexposed database {database}",
+    "renamed": "Renamed database {from} to {database}",
+    "logo": "Updated the logo of {database}",
+    "logoRemoved": "Removed the logo of {database}",
+    "resources": "Updated the resource limits of {database}",
+    "restartLoopOn": "Turned on restart loop protection for {database}",
+    "restartLoopOff": "Turned off restart loop protection for {database}",
+    "imageSettings": "Updated the image settings of {database}",
+    "transferred": "Transferred database {database} to {team}",
+    "received": "Received database {database} from {team}",
+    "dataLossAccepted": "Accepted that {database} starts without the data a migration could not copy"
   },
   "env": {
     "updated": "Updated env var {key}",
@@ -221,7 +255,22 @@
     "resumed": "Resumed backup schedule {name}",
     "restoreInterrupted": "Restore of {name} failed: the panel restarted before it finished",
     "deleted": "Deleted backup schedule {name}",
-    "missed": "Missed the scheduled backup of {target}: {why, select, restore {a restore of it was running} other {another backup of it was still running}}"
+    "missed": "Missed the scheduled backup of {target}: {why, select, restore {a restore of it was running} other {another backup of it was still running}}",
+    "scheduleCreated": "Created backup schedule {name}",
+    "scheduleUpdated": "Updated backup schedule {name}",
+    "runDeleted": "Deleted a {size, select, none {} other {{size} }}backup of {kind, select, database {{database}} other {{app}}}",
+    "downloaded": "Started downloading a backup of {kind, select, database {{database}} other {{app}}}",
+    "canceled": "Canceled a running backup of {kind, select, database {{database}} other {{app}}}",
+    "retried": "Backup of {kind, select, database {database {database}} other {{app}}} will be tried again later this hour, when it is quieter: {error}",
+    "failed": "Backup of {kind, select, database {database {database}} other {{app}}} failed{again, select, yes { a second time} other {}}: {error}",
+    "done": "Backed up {kind, select, database {database {database}} other {{app}}} ({size}){unchecked, select, yes {. {brand} could not read it back to check it holds files} other {}}{why, select, none {} other {. It was paused for the whole copy ({held, select, briefly {briefly} under {under 1 s} other {{held}}}): {why}}}",
+    "skipped": "Skipped a backup of {kind, select, database {database {database}} other {{app}}}: it is not running on {server} right now, and a backup is only taken where it runs.",
+    "nothingYet": "Nothing to back up yet for {kind, select, database {database {database}} other {{app}}}: its data on {server} holds no file so far, so no backup was kept.",
+    "orphansDeleted": "Deleted {count, plural, one {a backup} other {# backups}} ({size}) of an App or database no longer in this team",
+    "restored": "Restored {kind, select, database {database {database}} other {{app}}} from a backup",
+    "restoreFailed": "Restore of {kind, select, database {database {database}} other {{app}}} failed: {error}",
+    "uploadRestored": "Restored {kind, select, database {database {database}} other {{app}}} from an uploaded file",
+    "uploadRestoreFailed": "Restore of {kind, select, database {database {database}} other {{app}}} from an uploaded file failed: {error}"
   },
   "notifications": {
     "created": "Added notification channel {name}",
@@ -265,5 +314,11 @@
     "smtpOpened": "Opened port 25: this team's Apps can send mail",
     "smtpClosed": "Closed port 25: this team's Apps cannot send mail directly",
     "renamed": "Renamed this team from {from} to {to}"
+  },
+  "destinations": {
+    "added": "Added backup destination {name}",
+    "recoveryKey": "Downloaded the recovery key for backup destination {name}",
+    "removed": "Removed backup destination {name}",
+    "removedWithBackups": "Removed backup destination {name} and the backups kept there"
   }
 }

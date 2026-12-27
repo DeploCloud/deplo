@@ -35,6 +35,7 @@ export {
 } from "../../outbound-url";
 import { userError } from "../../i18n/user-error";
 import { capsServerChoice } from "../team-lifecycle/ceiling";
+import { activityText } from "../../i18n/activity-text";
 
 export interface CreateDestinationInput {
   name: string;
@@ -86,7 +87,7 @@ export async function createDestination(
   await getDb().insert(destTable).values(destinationToRow(d));
   await recordActivity(
     "s3",
-    `Added backup destination ${d.name}`,
+    activityText("destinations.added", { name: d.name }),
     actor,
     null,
     d.teamId,

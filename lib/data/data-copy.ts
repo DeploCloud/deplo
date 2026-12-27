@@ -18,7 +18,8 @@ import { teardownOrQueue } from "./teardown-queue";
 import { redeploy } from "./deployments/stack-actions";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { messageOf } from "../utils";
-import { userError } from "../i18n/user-error";
+import { UserError, userError } from "../i18n/user-error";
+import { activityText } from "../i18n/activity-text";
 
 export function assertDataCopyIntact(
   name: string,
@@ -143,24 +144,24 @@ export async function acceptDataCopyLoss(
         teamId: app.teamId,
         reclaimVolumes: appOwnVolumeNames(app),
       }).catch(() => {});
-    const without = heldMove
-      ? "without the data its previous server still holds"
-      : "without the data a migration could not copy";
+    const data = heldMove ? "server" : "migration";
     await recordActivity(
       "app",
-      `Accepted that ${row.name} starts ${without}`,
+      activityText("apps.dataLossAccepted", { app: row.name, data }),
       actor,
       target.id,
     );
     // The same click deploys it; Activity says "Deployed" only once that deploy is done.
     void deployAnyway(target.id)
-      .then((depId) =>
-        sayWhenDeployed(depId, row.name, without, actor, target.id),
-      )
+      .then((depId) => sayWhenDeployed(depId, row.name, data, actor, target.id))
       .catch((e) =>
         recordActivity(
           "app",
-          `Could not deploy ${row.name} ${without}: ${messageOf(e)}`,
+          activityText("apps.dataLossDeployFailed", {
+            app: row.name,
+            data,
+            error: e instanceof UserError ? e : messageOf(e),
+          }),
           actor,
           target.id,
         ),
@@ -179,7 +180,7 @@ export async function acceptDataCopyLoss(
   if (!row) throw userError("databases.notFound");
   await recordActivity(
     "database",
-    `Accepted that ${row.name} starts without the data a migration could not copy`,
+    activityText("databases.dataLossAccepted", { database: row.name }),
     actor,
     null,
     teamId,
@@ -196,7 +197,7 @@ const DEPLOYED_WAIT_MS = 35 * 60_000;
 export async function sayWhenDeployed(
   depId: string,
   name: string,
-  without: string,
+  data: "server" | "migration",
   actor: string,
   appId: string,
 ): Promise<void> {
@@ -208,11 +209,20 @@ export async function sayWhenDeployed(
       .limit(1);
     if (!d) return;
     if (d.status === "ready")
-      return recordActivity("app", `Deployed ${name} ${without}`, actor, appId);
+      return recordActivity(
+        "app",
+        activityText("apps.dataLossDeployed", { app: name, data }),
+        actor,
+        appId,
+      );
     if (d.status === "error" || d.status === "canceled")
       return recordActivity(
         "app",
-        `The deploy of ${name} ${without} ${d.status === "error" ? "failed: its log says why" : "was canceled"}`,
+        activityText("apps.dataLossDeployEnded", {
+          app: name,
+          data,
+          status: d.status,
+        }),
         actor,
         appId,
       );

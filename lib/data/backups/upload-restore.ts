@@ -18,10 +18,15 @@ import {
 import { requireBackupCapability } from "./target-access";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { settleRestored, stopRestored } from "./restore";
-import { resolveTarget, type ResolvedTarget } from "./target-descriptor";
+import {
+  resolveTarget,
+  type ResolvedTarget,
+  labeledTarget,
+} from "./target-descriptor";
 import type { RestoreEvent } from "../../agent/gen/index.deplo.agent.v1";
 import type { BackupTargetKind } from "../../types/backup";
 import { userError, type UserError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 const uploadRestoresInFlight = new Set<string>();
 
@@ -110,11 +115,15 @@ export async function prepareUploadRestore(input: {
     try {
       if (resolved.appId)
         await setAppStatus(resolved.appId, problem ? "error" : "active");
+      const what = labeledTarget(input.kind, resolved.label);
       await recordActivity(
         "backup",
         problem
-          ? `Restore of ${resolved.label} from an uploaded file failed: ${problem}`
-          : `Restored ${resolved.label} from an uploaded file`,
+          ? activityText("backups.uploadRestoreFailed", {
+              ...what,
+              error: problem,
+            })
+          : activityText("backups.uploadRestored", what),
         actor,
         resolved.appId,
         teamId,

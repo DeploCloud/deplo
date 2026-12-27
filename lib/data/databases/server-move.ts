@@ -7,7 +7,7 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { getCurrentUser } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { activityText } from "../../i18n/activity-text";
+import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { markLinkedAppsPending } from "../database-links";
 import { encryptSecret } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
@@ -47,8 +47,13 @@ import {
 } from "./server-ports";
 import { listAllServers } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
-import { mapLimit } from "../../utils";
-import { errorParam, translateError, userError } from "../../i18n/user-error";
+import { mapLimit, messageOf } from "../../utils";
+import {
+  UserError,
+  errorParam,
+  translateError,
+  userError,
+} from "../../i18n/user-error";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import { isSuspended } from "../team-lifecycle/bounds";
 import { stopIfSuspended } from "../team-lifecycle/suspension";
@@ -148,7 +153,7 @@ async function applyDatabasePlacement(
   )
     return;
 
-  let moveWarning: string | null = null;
+  let moveWarning = null as ActivityText | null;
   await withKeyedLock(id, async () => {
     const cur = await load();
     // Everything above was decided on the server it was on: acting on that now would overwrite the moved copy.
@@ -257,10 +262,11 @@ async function applyDatabasePlacement(
         // A stopped database, or a suspended team's, moves stopped and stays stopped, like an App.
         if (!(await staysDown())) await startStackOn(targetServer.id, cur.host);
       } catch (e) {
-        moveWarning =
-          `Moved ${cur.name}'s data to ${targetServer.name}, but its stack did not ` +
-          `start there (${e instanceof Error ? e.message : String(e)}). ` +
-          `Redeploy the database to bring it up.`;
+        moveWarning = activityText("databases.movedNotStarted", {
+          database: cur.name,
+          server: targetServer.name,
+          error: e instanceof UserError ? e : messageOf(e),
+        });
       }
 
       // Only reached once the copy landed: this removes the OLD data volume too, now or once it answers.
@@ -273,26 +279,32 @@ async function applyDatabasePlacement(
         reclaimVolumes: [dbVolumeHostName(cur.host)],
       }).catch(() => false);
       if (!gone && !moveWarning)
-        moveWarning =
-          `Moved ${cur.name} to ${targetServer.name}, but its old server did not ` +
-          `remove the old copy yet; Deplo keeps retrying there.`;
+        moveWarning = activityText("databases.movedOldKept", {
+          database: cur.name,
+          server: targetServer.name,
+        });
     } else {
       await writeRow();
     }
     publishDatabaseChanged(id);
     // A move that failed may just have started the old copy again.
   }).finally(() => stopIfSuspended(teamId, { kind: "database", id }));
-  if (moveWarning) console.warn(`[databases] ${moveWarning}`);
+  if (moveWarning) console.warn(`[databases] ${moveWarning.english}`);
   await recordActivity(
     "database",
     movingFrom
-      ? moveWarning
-        ? `Moved database ${db.name} to ${targetServer.name} (warning: ${moveWarning})`
-        : `Moved database ${db.name} to ${targetServer.name}` +
-          (who.why ? `: ${who.why}` : "")
+      ? (moveWarning ??
+          activityText("databases.moved", {
+            database: db.name,
+            server: targetServer.name,
+            why: who.why || "none",
+          }))
       : exposed
-        ? `Exposed database ${db.name} on port ${newExposedPort}`
-        : `Unexposed database ${db.name}`,
+        ? activityText("databases.exposed", {
+            database: db.name,
+            port: String(newExposedPort),
+          })
+        : activityText("databases.unexposed", { database: db.name }),
     actor,
     null,
     teamId,

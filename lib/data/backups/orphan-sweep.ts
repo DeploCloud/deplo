@@ -129,7 +129,10 @@ export async function sweepOrphanedBackupArtifacts(): Promise<number> {
     const bytes = gone.reduce((n, r) => n + r.sizeBytes, 0);
     await recordActivity(
       "backup",
-      `Deleted ${gone.length === 1 ? "a backup" : `${gone.length} backups`} (${formatBytes(bytes)}) of an App or database no longer in this team`,
+      activityText("backups.orphansDeleted", {
+        count: gone.length,
+        size: formatBytes(bytes),
+      }),
       "Deplo",
       null,
       teamId,
