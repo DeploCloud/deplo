@@ -5,6 +5,7 @@
 # a host that cannot finish says so in ten seconds instead of after installing
 # Docker. Failures stop the run (--force overrides); warnings never do.
 phase "Preflight"
+update_step check
 
 PF_FAIL=0
 PF_WARN=0

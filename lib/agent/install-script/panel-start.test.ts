@@ -28,6 +28,7 @@ spin_err() { echo "err $1"; }
 spin_run() { shift; "$@"; }
 write_panel_compose() { echo "compose names $DEPLO_IMAGE"; }
 panel_started() { echo started; }
+update_step() { echo "step $1"; }
 roll_back_update() { echo "rolled back to $PREV_IMAGE"; }
 wait_for_panel() { return 0; }
 docker() { :; }
@@ -56,5 +57,8 @@ test("a version that cannot be pulled is never written into the compose file", a
 
 test("a version that starts is written, started and remembered", async () => {
   const out = await start("");
-  assert.equal(out, "compose names deplo:2\nControl plane running\nstarted\n");
+  assert.equal(
+    out,
+    "step download\ncompose names deplo:2\nstep restart\nstep start\nControl plane running\nstarted\n",
+  );
 });

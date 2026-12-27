@@ -124,7 +124,7 @@
     }
   },
   "updates": {
-    "art": "Ein Globus mit Servern ringsum, die nacheinander das {product}-Update erhalten",
+    "art": "Das {product}-Update auf dem Weg um einen Globus, ein Halt pro Schritt",
     "safeInfo": "{product} sichert zuerst seine Datenbank, behält jede Einstellung und stellt die alte Version wieder her, wenn die neue scheitert.",
     "commitTarget": "Commit {sha}",
     "confirmTitle": "{product} auf {target} aktualisieren?",
@@ -161,6 +161,14 @@
       "startedBy": "{actor} hat es gestartet.",
       "automatic": "Ein automatisches Update.",
       "reloads": "Diese Seite lädt sich neu, sobald {product} wieder da ist.",
+      "step": {
+        "build": "Die neue Version wird gebaut.",
+        "check": "Der Server wird geprüft.",
+        "backup": "Die Datenbank von {product} wird gesichert.",
+        "download": "Die neue Version wird heruntergeladen.",
+        "restart": "{product} wird neu gestartet. Deine Apps laufen weiter.",
+        "start": "Die neue Version startet."
+      },
       "building": "Commit {commit} wird gebaut",
       "updatingTo": "Update auf v{version}",
       "couldNotUpdate": "{product} konnte sich nicht aktualisieren",

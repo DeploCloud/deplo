@@ -35,7 +35,7 @@ async function rollBack(opts: {
 trap 'echo "on_err line $LINENO"' ERR
 exec 9>/dev/null
 DEPLO_DIR=${dir}; ENV_FILE=${dir}/.env; DUMP_PATH=""
-REFUSED_NOTE=${dir}/data/refused-update
+REFUSED_NOTE=${dir}/data/refused-update; STEP_NOTE=${dir}/data/update-step; UPDATE_STEP=start
 DEPLO_VERSION=${B}; DEPLO_IMAGE=${IMAGE(B)}; PREV_IMAGE=${IMAGE(A)}
 warn() { echo "warn: $1"; }; note() { echo "note: $1"; }; ok() { echo "ok: $1"; }
 state_set() { echo "state $1=$2"; }
@@ -75,7 +75,7 @@ test("a refused update goes back to the previous version and leaves the panel th
   assert.ok(out.endsWith(`--- compose\n    image: ${IMAGE(A)}\n`), out);
   const note = noteOf(out);
   assert.ok(note.startsWith(`version=${B}\nreason=${REFUSAL}\nat=`), note);
-  assert.match(note, /\nat=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\n$/);
+  assert.match(note, /\nat=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\nstep=start\n$/);
 });
 
 test("a version that crashed without refusing still leaves a note, in plain words", async () => {
@@ -136,4 +136,36 @@ test("a first install, a --check and a rollback already noted leave no second no
   assert.equal(await stopped("MODE=install"), "(none)\n");
   assert.equal(await stopped("MODE=update; CHECK_ONLY=true"), "(none)\n");
   assert.equal(await stopped("MODE=update; REFUSED_LEFT=1"), "(none)\n");
+});
+
+async function steps(setup: string) {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-step-"));
+  try {
+    return await bash(`set -Eeuo pipefail
+STEP_NOTE=${dir}/data/update-step
+${await shellFn("install.sh", "update_step")}
+${setup.replaceAll("DIR", dir)}
+cat ${dir}/data/* 2>/dev/null || echo "(none)"
+`);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+test("an update leaves the panel the step it is on, and nothing else does", async () => {
+  assert.match(
+    await steps(
+      "MODE=update; mkdir DIR/data; update_step check; update_step backup",
+    ),
+    /^step=backup\nat=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\n$/,
+  );
+  assert.equal(await steps("MODE=install; update_step check"), "(none)\n");
+  assert.equal(
+    await steps("MODE=update; CHECK_ONLY=true; update_step check"),
+    "(none)\n",
+  );
+});
+
+test("a step that cannot be written never stops the update", async () => {
+  assert.equal(await steps("MODE=update; update_step check"), "(none)\n");
 });

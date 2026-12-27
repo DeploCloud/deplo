@@ -124,7 +124,7 @@
     }
   },
   "updates": {
-    "art": "Um globo com servidores em volta, cada um recebendo a atualização do {product}",
+    "art": "A atualização do {product} dando a volta em um globo, uma parada por etapa",
     "safeInfo": "O {product} salva uma cópia do banco de dados primeiro, mantém todas as configurações e volta à versão antiga se a nova falhar.",
     "commitTarget": "o commit {sha}",
     "confirmTitle": "Atualizar o {product} para {target}?",
@@ -161,6 +161,14 @@
       "startedBy": "{actor} a iniciou.",
       "automatic": "Uma atualização automática.",
       "reloads": "Esta página recarrega sozinha quando o {product} voltar.",
+      "step": {
+        "build": "Fazendo o build da nova versão.",
+        "check": "Verificando o servidor.",
+        "backup": "Salvando uma cópia do banco de dados do {product}.",
+        "download": "Baixando a nova versão.",
+        "restart": "Reiniciando o {product}. Seus Apps continuam rodando.",
+        "start": "Iniciando a nova versão."
+      },
       "building": "Fazendo o build do commit {commit}",
       "updatingTo": "Atualizando para a v{version}",
       "couldNotUpdate": "O {product} não conseguiu se atualizar",

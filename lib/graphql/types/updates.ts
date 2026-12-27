@@ -15,6 +15,7 @@ import {
   lastRefusedUpdate,
   type RefusedUpdate,
 } from "@/lib/data/update-stops/refused";
+import { UPDATE_STEPS } from "@/lib/data/update-stops/step";
 import {
   applyDeploUpdate,
   listDeploReleases,
@@ -78,6 +79,12 @@ const UpdateStopRef = builder
     }),
   });
 
+const UpdateStepEnum = builder.enumType("DeploUpdateStep", {
+  description:
+    "What an update of Deplo is doing. A release goes check, backup, download, restart, start; developer mode's commit goes build, check, backup, restart, start.",
+  values: UPDATE_STEPS,
+});
+
 const RefusedUpdateRef = builder
   .objectRef<RefusedUpdate>("RefusedUpdate")
   .implement({
@@ -96,6 +103,13 @@ const RefusedUpdateRef = builder
       at: t.exposeString("at", {
         nullable: true,
         description: "When the installer rolled it back (ISO 8601, UTC).",
+      }),
+      step: t.field({
+        type: UpdateStepEnum,
+        nullable: true,
+        description:
+          "The step it stopped at. Null when the installer did not say.",
+        resolve: (r) => r.step,
       }),
     }),
   });
@@ -499,6 +513,7 @@ const RunningUpdateRef = builder
         description:
           "Running well past the time it takes, so Update is offered again.",
       }),
+      step: t.field({ type: UpdateStepEnum, resolve: (r) => r.step }),
     }),
   });
 

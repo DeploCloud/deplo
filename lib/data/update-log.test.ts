@@ -218,6 +218,42 @@ test("someone else's update is not yours, and a member cannot read it", async ()
   );
 });
 
+test("an update under way says its step, never the one an earlier update left", async () => {
+  const at = new Date(Date.now() - 60_000);
+  const open = (toVersion: string) =>
+    db.insert(deploUpdateLog).values({
+      id: newRowId(),
+      trigger: "button",
+      outcome: "running",
+      fromVersion: HERE,
+      toVersion,
+      at: at.toISOString(),
+    });
+  const note = (step: string, when: number) =>
+    writeFile(
+      join(dataDir, "update-step"),
+      `step=${step}\nat=${new Date(when).toISOString().slice(0, 19)}Z\n`,
+    );
+  const step = async () => (await asAdmin(runningDeploUpdate))?.step;
+  try {
+    await open("v99.0.0");
+    assert.equal(await step(), "check", "no note yet");
+    await note("restart", at.getTime() - 5_000);
+    assert.equal(await step(), "check", "an earlier update's");
+    // The note counts whole seconds, so one of the same second reads as earlier.
+    await note("backup", at.getTime());
+    assert.equal(await step(), "backup");
+    await note("nonsense", Date.now());
+    assert.equal(await step(), "check");
+    await rm(join(dataDir, "update-step"));
+    await pg.exec("truncate table deplo_update_log;");
+    await open("v99.0.0 (dev abc1234)");
+    assert.equal(await step(), "build");
+  } finally {
+    await rm(join(dataDir, "update-step"), { force: true });
+  }
+});
+
 test("a release stalls after ten minutes, a commit build gets the half hour", async () => {
   const now = Date.now();
   const open = async (toVersion: string, minutesAgo: number) => {

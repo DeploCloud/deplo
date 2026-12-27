@@ -124,7 +124,7 @@
     }
   },
   "updates": {
-    "art": "Un globe entouré de serveurs, chacun recevant la mise à jour de {product}",
+    "art": "La mise à jour de {product} qui fait le tour d'un globe, une étape à la fois",
     "safeInfo": "{product} sauvegarde d'abord sa base de données, garde chaque paramètre et remet l'ancienne version si la nouvelle échoue.",
     "commitTarget": "le commit {sha}",
     "confirmTitle": "Mettre à jour {product} vers {target} ?",
@@ -161,6 +161,14 @@
       "startedBy": "{actor} l'a lancée.",
       "automatic": "Une mise à jour automatique.",
       "reloads": "Cette page se recharge toute seule quand {product} revient.",
+      "step": {
+        "build": "Build de la nouvelle version.",
+        "check": "Vérification du serveur.",
+        "backup": "Sauvegarde de la base de données de {product}.",
+        "download": "Téléchargement de la nouvelle version.",
+        "restart": "Redémarrage de {product}. Vos Apps continuent de tourner.",
+        "start": "Démarrage de la nouvelle version."
+      },
       "building": "Build du commit {commit}",
       "updatingTo": "Mise à jour vers la v{version}",
       "couldNotUpdate": "{product} n'a pas pu se mettre à jour",

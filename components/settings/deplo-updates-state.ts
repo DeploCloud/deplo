@@ -7,6 +7,7 @@ import type { Messages } from "@/lib/i18n/catalog";
 import { DEPLO_COMMIT, DEPLO_DEV_BUILD } from "@/lib/version";
 import type { RunningUpdate } from "@/components/layout/update-state";
 import { shownVersion } from "./deplo-about-dialog";
+import type { UpdateStep } from "@/lib/data/update-stops/step";
 import type { FleetSummary } from "./fleet-agents";
 
 // Updates keep the product's own name, never the white-label one.
@@ -57,10 +58,22 @@ export type RefusedUpdate = {
   version: string | null;
   reason: string;
   at: string | null;
+  step: UpdateStep | null;
 };
 
 export const checkDue = (info: UpdateInfo | null, now = Date.now()) =>
   info !== null && !(Date.parse(info.retryAt ?? "") > now);
+
+/** How far around the globe the update is: a stop of the route, or `GLOBE_DONE`. */
+export type GlobeState = { at: number; failed?: boolean };
+export const GLOBE_REST: GlobeState = { at: -1 };
+const GLOBE_SERVERS = 5;
+export const GLOBE_DONE = 6;
+
+const RELEASE_STEPS = ["check", "backup", "download", "restart", "start"];
+const COMMIT_STEPS = ["build", "check", "backup", "restart", "start"];
+const stopOf = (step: UpdateStep, commit: boolean) =>
+  (commit ? COMMIT_STEPS : RELEASE_STEPS).indexOf(step);
 
 export type HeroTone = "ok" | "new" | "busy" | "warn";
 
@@ -88,14 +101,26 @@ export function heroState(
     fleet: FleetSummary;
     error: string | null;
   },
-): { tone: HeroTone; title: string; line: string; docs?: DocsTopic } {
+): {
+  tone: HeroTone;
+  title: string;
+  line: string;
+  docs?: DocsTopic;
+  globe?: GlobeState;
+} {
   const product = PRODUCT;
   const shown = shownVersion(version);
+  const refusedAt = info?.lastRefusedUpdate?.step;
+  // An offer after a failed try keeps showing where that one stopped.
+  const offer = refusedAt
+    ? { globe: { at: stopOf(refusedAt, !!info?.devBranch), failed: true } }
+    : {};
   if (updating && stalled)
     return {
       tone: "warn",
       title: t("stalled"),
       docs: "upgrade.recovery",
+      globe: { at: stopOf(updating.step, !!updating.commit), failed: true },
       line: updating.logPath
         ? t("stillOnLog", { product, version: shown, log: updating.logPath })
         : t("stillOn", { product, version: shown }),
@@ -111,7 +136,10 @@ export function heroState(
       title: updating.commit
         ? t("building", { commit: updating.commit.slice(0, 7) })
         : t("updatingTo", { version: updating.version }),
-      line: `${who}${t("reloads", { product })}`,
+      line: `${who}${t(`step.${updating.step}`, { product })}${
+        updating.step === "start" ? ` ${t("reloads", { product })}` : ""
+      }`,
+      globe: { at: stopOf(updating.step, !!updating.commit) },
     };
   }
   if (manual)
@@ -119,6 +147,7 @@ export function heroState(
       tone: "warn",
       title: t("couldNotUpdate", { product }),
       line: manual,
+      globe: { at: 0, failed: true },
     };
   if (!info || info.error)
     return {
@@ -131,6 +160,7 @@ export function heroState(
       tone: "new",
       title: t("commitAvailable", { sha: info.dev.sha.slice(0, 7) }),
       line: info.dev.title,
+      ...offer,
     };
   if (info.updateAvailable && info.next)
     return {
@@ -140,6 +170,7 @@ export function heroState(
         info.nextIsStop && info.stop
           ? info.stop.reason
           : t("youreOn", { version: shown }),
+      ...offer,
     };
   if (info.dev?.blocked)
     return {
@@ -175,6 +206,7 @@ export function heroState(
         done: fleet.total - fleet.behind.length,
         total: fleet.total,
       }),
+      globe: { at: GLOBE_SERVERS, ...(stuck && { failed: true }) },
     };
   }
   if (!info.canary && version.includes("-"))
@@ -182,6 +214,7 @@ export function heroState(
       tone: "ok",
       title: t("onCanary"),
       line: t("onCanaryLine", { version }),
+      globe: { at: GLOBE_DONE },
     };
   return {
     tone: "ok",
@@ -189,6 +222,7 @@ export function heroState(
     line: info.devBranch
       ? devLine(t, info.devBranch, info.devNewest ?? null, shown, commit)
       : t("youreOn", { version: shown }),
+    globe: { at: GLOBE_DONE },
   };
 }
 

@@ -48,10 +48,18 @@ leave_refused_note() {
   local version="${DEPLO_VERSION:-}"
   case "$version" in [0-9]*) ;; *) version="" ;; esac
   mkdir -p "$(dirname "$REFUSED_NOTE")"
-  printf 'version=%s\nreason=%s\nat=%s\n' "$version" "$(printf '%s' "$1" | head -n1 | cut -c1-300)" \
-    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >"$REFUSED_NOTE"
+  printf 'version=%s\nreason=%s\nat=%s\nstep=%s\n' "$version" "$(printf '%s' "$1" | head -n1 | cut -c1-300)" \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "${UPDATE_STEP:-}" >"$REFUSED_NOTE"
   chmod 644 "$REFUSED_NOTE"
   REFUSED_LEFT=1
+}
+# Where an update is, for the Updates tab. KEEP IN SYNC with lib/data/update-stops/step.ts.
+STEP_NOTE="$DEPLO_DIR/data/update-step"
+update_step() {
+  [ "${MODE:-}" = update ] && [ "${CHECK_ONLY:-}" != true ] || return 0
+  UPDATE_STEP="$1"
+  { printf 'step=%s\nat=%s\n' "$1" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >"$STEP_NOTE.new" &&
+    chmod 644 "$STEP_NOTE.new" && mv -f "$STEP_NOTE.new" "$STEP_NOTE"; } 2>/dev/null || true
 }
 # An update that stopped before the new version ran: the Updates tab says why.
 ui_on_exit() {
@@ -1397,6 +1405,7 @@ fi
 # a host that cannot finish says so in ten seconds instead of after installing
 # Docker. Failures stop the run (--force overrides); warnings never do.
 phase "Preflight"
+update_step check
 
 PF_FAIL=0
 PF_WARN=0
@@ -2729,6 +2738,7 @@ fi
 # 4. Postgres + the Deplo control plane
 # ==============================================================================
 phase "Control plane"
+update_step backup
 
 # On an update, the way back. The image tag is what gets rolled back if the new
 # version never answers; the dump is what an operator restores by hand if a
@@ -2984,6 +2994,7 @@ fi
 # public, so let Docker's own message through rather than guessing the cause.
 # A pinned image is only ever skipped when it is REALLY here: an update must
 # still pull, or `latest` would never move again.
+[ "$IMAGE_PINNED" = true ] || update_step download
 if [ "$IMAGE_PINNED" = true ] && docker image inspect "$DEPLO_IMAGE" >/dev/null 2>&9; then
   skip "$DEPLO_IMAGE is already on this host"
 elif ! spin_run "Pulling $DEPLO_IMAGE" docker pull "$DEPLO_IMAGE"; then
@@ -2996,6 +3007,7 @@ fi
 # Only now: a version that cannot be pulled must not be the one the host CLI runs, nor the installed one.
 write_panel_compose
 
+update_step restart
 STACK_UP=true
 spin_run "Starting Postgres and the Deplo control plane" \
   docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d || STACK_UP=false
@@ -3022,7 +3034,7 @@ panel_started() {
   state_set image "$DEPLO_IMAGE"
   state_set version "$DEPLO_VERSION"
   state_set installed_at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-  rm -f "$REFUSED_NOTE"
+  rm -f "$REFUSED_NOTE" "$STEP_NOTE"
 }
 
 # Back to the image that answered before, the database as it is. Why the new one
@@ -3043,6 +3055,7 @@ roll_back_update() {
   [ -z "$DUMP_PATH" ] || note "Pre-update database dump: $DUMP_PATH - put it back with: deplo recover database"
 }
 
+update_step start
 [ "$STACK_UP" = false ] || spin_start "Waiting for the control plane to answer"
 if [ "$STACK_UP" = true ] && wait_for_panel 60; then
   spin_ok "Control plane running" "$DEPLO_IMAGE"

@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { upstreamUpdate } from "./update-state";
+import {
+  upstreamUpdate,
+  whileUnreachable,
+  type RunningUpdate,
+} from "./update-state";
 
 const info = (over = {}) => ({
   updateAvailable: false,
@@ -34,4 +38,22 @@ test("developer mode's commit is the target, as Update installs it", () => {
 test("a blocked commit is not offered", () => {
   const dev = { sha: "45b93052b1234567", blocked: "needs v0.9.1 first" };
   assert.equal(upstreamUpdate(info({ dev })), null);
+});
+
+test("Deplo going quiet near the restart reads as the new version starting", () => {
+  const step = (step: RunningUpdate["step"], commit: string | null = null) =>
+    whileUnreachable({
+      version: "0.5.0",
+      commit,
+      logPath: null,
+      actor: null,
+      mine: true,
+      stalled: false,
+      step,
+    }).step;
+  assert.equal(step("check"), "check", "one lost read early on says nothing");
+  assert.equal(step("download"), "start");
+  assert.equal(step("restart"), "start");
+  assert.equal(step("backup"), "backup");
+  assert.equal(step("backup", "abc1234"), "start", "a commit has no download");
 });

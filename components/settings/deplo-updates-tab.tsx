@@ -33,7 +33,9 @@ import { DocsLink } from "@/components/ui/docs-link";
 import { useFormats } from "@/lib/i18n/format";
 import {
   checkDue,
+  GLOBE_REST,
   heroState,
+  type GlobeState,
   PRODUCT,
   type HeroTone,
   type RefusedUpdate,
@@ -77,6 +79,7 @@ const UPDATES_QUERY = /* GraphQL */ `
         version
         reason
         at
+        step
       }
       dev {
         sha
@@ -254,7 +257,7 @@ export function DeploUpdatesTab({
     fleet.pausedBy !== null;
 
   return (
-    <UpdatesLayout>
+    <UpdatesLayout globe={hero.globe}>
       <Card>
         <CardContent className={STATUS_ROW}>
           <div className="min-w-0 flex-1">
@@ -271,7 +274,10 @@ export function DeploUpdatesTab({
                 )}
               </span>
             </h2>
-            <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+            <p
+              className="mt-1 max-w-md text-sm text-balance text-muted-foreground"
+              aria-live="polite"
+            >
               {hero.line}
               {hero.docs && (
                 <>
@@ -432,11 +438,20 @@ function ChangelogHeading({ onLog }: { onLog?: () => void }) {
 }
 
 // The illustration follows the page down on wide screens, beside the status and the changelog.
-function UpdatesLayout({ children }: { children: React.ReactNode }) {
+function UpdatesLayout({
+  globe = GLOBE_REST,
+  children,
+}: {
+  globe?: GlobeState;
+  children: React.ReactNode;
+}) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:gap-12">
       <div className="relative order-first flex justify-center xl:sticky xl:top-24 xl:order-last xl:self-start">
-        <UpdateGraphic className="h-auto w-[calc(100%+1.25rem)] max-w-95 sm:w-56 xl:w-116.75 xl:max-w-none xl:-translate-x-4.5 xl:translate-y-1.75 2xl:w-133.5 2xl:-translate-x-3 2xl:translate-y-1.5 3xl:w-158.75 3xl:translate-0" />
+        <UpdateGraphic
+          {...globe}
+          className="h-auto w-[calc(100%+1.25rem)] max-w-95 sm:w-56 xl:w-116.75 xl:max-w-none xl:-translate-x-4.5 xl:translate-y-1.75 2xl:w-133.5 2xl:-translate-x-3 2xl:translate-y-1.5 3xl:w-158.75 3xl:translate-0"
+        />
       </div>
       <div className="relative z-10 min-w-0 space-y-6">{children}</div>
     </div>

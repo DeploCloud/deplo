@@ -64,15 +64,6 @@ export const drift = (x: number, y: number, duration = 2, delay = 0) =>
     { x: 0, y: 0 },
   );
 
-/** A ring born full that grows and dies at zero. */
-export const wave = (duration = 2.4) =>
-  loop(
-    "wave",
-    { scale: [1, 2.2], opacity: [1, 0] },
-    { duration, ease: "easeOut" },
-    { scale: 1, opacity: 1 },
-  );
-
 const DRAWN: Record<string, number> = { x: 0, y: 0, scale: 1, opacity: 1 };
 
 /** Lands once on its drawn position, coming from `from`. */

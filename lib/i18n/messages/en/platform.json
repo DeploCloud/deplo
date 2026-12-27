@@ -124,7 +124,7 @@
     }
   },
   "updates": {
-    "art": "A globe with servers around it, each one taking the {product} update",
+    "art": "The {product} update going around a globe, one stop for each step",
     "safeInfo": "{product} saves a copy of its database first, keeps every setting, and puts the old version back if the new one fails.",
     "commitTarget": "commit {sha}",
     "confirmTitle": "Update {product} to {target}?",
@@ -161,6 +161,14 @@
       "startedBy": "{actor} started it.",
       "automatic": "An automatic update.",
       "reloads": "This page reloads itself when {product} is back.",
+      "step": {
+        "build": "Building the new version.",
+        "check": "Checking the server.",
+        "backup": "Saving a copy of {product}'s database.",
+        "download": "Downloading the new version.",
+        "restart": "Restarting {product}. Your apps keep running.",
+        "start": "Starting the new version."
+      },
       "building": "Building commit {commit}",
       "updatingTo": "Updating to v{version}",
       "couldNotUpdate": "{product} could not update itself",

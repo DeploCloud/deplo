@@ -58,7 +58,7 @@ const asMember = <T>(fn: () => Promise<T>): Promise<T> =>
 const leaveNote = (version: string, reason: string) =>
   writeFile(
     join(dataDir, "refused-update"),
-    `version=${version}\nreason=${reason}\nat=2026-10-27T14:00:05Z\n`,
+    `version=${version}\nreason=${reason}\nat=2026-10-27T14:00:05Z\nstep=start\n`,
   );
 
 test("after a rollback, the update decision names the refused version and why", async () => {
@@ -67,6 +67,7 @@ test("after a rollback, the update decision names the refused version and why", 
     version: "v99.0.0",
     reason: refusalReason("98.0.0"),
     at: "2026-10-27T14:00:05Z",
+    step: "start",
   });
 });
 

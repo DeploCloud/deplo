@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { gqlAction } from "@/lib/graphql-client";
 import { usePoll } from "@/components/shared/use-poll";
+import type { UpdateStep } from "@/lib/data/update-stops/step";
 
 // What Update installs (a release, an update stop or developer mode's commit), and a security fix this instance lacks.
 export interface UpstreamUpdate {
@@ -20,6 +21,15 @@ export interface RunningUpdate {
   actor: string | null;
   mine: boolean;
   stalled: boolean;
+  step: UpdateStep;
+}
+
+/** Deplo goes quiet only to restart, so a read that fails around then means the new version is starting. */
+export function whileUnreachable(run: RunningUpdate): RunningUpdate {
+  const last = run.commit ? "backup" : "download";
+  return run.step === "restart" || run.step === last
+    ? { ...run, step: "start" }
+    : run;
 }
 
 type Running = {
@@ -42,10 +52,11 @@ const RUNNING_QUERY = /* GraphQL */ `
       actor
       mine
       stalled
+      step
     }
   }
 `;
-const RUNNING_POLL_MS = 5000;
+const RUNNING_POLL_MS = 2000;
 
 // Undefined when the read failed: Deplo is unreachable while it restarts, so the last answer stands.
 async function readRunning(
@@ -104,7 +115,9 @@ export function UpdateProvider({
   const [running, setRunning] = React.useState<RunningUpdate | null>(null);
 
   const keep = (r: RunningUpdate | null | undefined) => {
-    if (r !== undefined) setRunning(r);
+    setRunning((last) =>
+      r === undefined ? last && whileUnreachable(last) : r,
+    );
   };
   const refresh = React.useCallback(() => readRunning().then(keep), []);
 

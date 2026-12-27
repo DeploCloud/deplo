@@ -15,6 +15,7 @@ import {
   versionTag,
 } from "../version";
 import { readRefusedNote } from "./update-stops/refused";
+import { readUpdateStep, type UpdateStep } from "./update-stops/step";
 
 // button: an admin clicked Update. host: the installer ran on the machine, outside Deplo.
 export type UpdateTrigger = "button" | "automatic" | "host";
@@ -57,6 +58,7 @@ export interface OpenUpdate {
   logPath: string | null;
   actor: string | null;
   actorId: string | null;
+  at: string;
   // Past the time it takes, so Update is offered again.
   stalled: boolean;
 }
@@ -86,21 +88,27 @@ export async function openUpdate(now = Date.now()): Promise<OpenUpdate | null> {
     logPath: row.logPath,
     actor: row.actor,
     actorId: row.actorId,
+    at: row.at,
     stalled: now - Date.parse(row.at) >= stallsAfter,
   };
 }
 
-export type RunningDeploUpdate = Omit<OpenUpdate, "actorId"> & {
+export type RunningDeploUpdate = Omit<OpenUpdate, "actorId" | "at"> & {
   mine: boolean;
+  step: UpdateStep;
 };
 
 export async function runningDeploUpdate(): Promise<RunningDeploUpdate | null> {
   await requireInstanceAdmin();
   const open = await openUpdate();
   if (!open) return null;
-  const { actorId, ...rest } = open;
+  const { actorId, at, ...rest } = open;
   const user = await getCurrentUser();
-  return { ...rest, mine: actorId !== null && actorId === user?.id };
+  return {
+    ...rest,
+    mine: actorId !== null && actorId === user?.id,
+    step: (await readUpdateStep(at)) ?? (open.commit ? "build" : "check"),
+  };
 }
 
 /** Opens the row for an update about to start; returns its id. */

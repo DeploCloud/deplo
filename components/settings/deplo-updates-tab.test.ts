@@ -6,7 +6,14 @@ import { createTranslator } from "next-intl";
 
 import { messagesFor } from "@/lib/i18n/catalog";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
-import { checkDue, heroState as hero } from "./deplo-updates-state";
+import { UpdateGraphic } from "./update-graphic";
+import {
+  checkDue,
+  GLOBE_REST,
+  type GlobeState,
+  heroState as hero,
+  GLOBE_DONE,
+} from "./deplo-updates-state";
 import { RefusedUpdateNotice } from "./deplo-updates-tab";
 import type { FleetSummary } from "./fleet-agents";
 
@@ -69,6 +76,7 @@ test("one answer for the panel and the fleet: all current reads up to date", () 
     tone: "ok",
     title: "Deplo is up to date",
     line: "You're on v0.4.0.",
+    globe: { at: GLOBE_DONE },
   });
 });
 
@@ -199,6 +207,7 @@ const run = (over = {}) => ({
   actor: "Alice",
   mine: true,
   stalled: false,
+  step: "check" as const,
   ...over,
 });
 
@@ -218,9 +227,62 @@ test("another admin's update says who started it; your own does not", () => {
   const line = (over: object) =>
     heroState({ ...base, updating: run(over), info: info(), fleet: fleet() })
       .line;
-  assert.equal(line({}), "This page reloads itself when Deplo is back.");
+  assert.equal(line({}), "Checking the server.");
+  assert.equal(
+    line({ step: "start" }),
+    "Starting the new version. This page reloads itself when Deplo is back.",
+  );
   assert.match(line({ mine: false }), /^Alice started it\. /);
   assert.match(line({ mine: false, actor: null }), /^An automatic update\. /);
+});
+
+test("the globe follows the update step by step, and marks the one it stopped at", () => {
+  const globe = (over: object) =>
+    heroState({ ...base, info: info(), fleet: fleet(), ...over }).globe;
+  const at = (over: object) => globe({ updating: run(over) })?.at;
+  const release = ["check", "backup", "download", "restart", "start"];
+  assert.deepEqual(
+    release.map((step) => at({ step })),
+    [0, 1, 2, 3, 4],
+  );
+  const commit = ["build", "check", "backup", "restart", "start"];
+  assert.deepEqual(
+    commit.map((step) => at({ step, commit: "abc1234" })),
+    [0, 1, 2, 3, 4],
+  );
+  assert.deepEqual(globe({ fleet: fleet({ behind: [behind(false)] }) }), {
+    at: 5,
+  });
+  assert.deepEqual(globe({ fleet: fleet({ behind: [behind(true)] }) }), {
+    at: 5,
+    failed: true,
+  });
+  assert.deepEqual(
+    globe({ stalled: true, updating: run({ stalled: true, step: "backup" }) }),
+    { at: 1, failed: true },
+  );
+  const offer = { latest: "v0.5.0", next: "v0.5.0", updateAvailable: true };
+  assert.equal(globe({ info: info(offer) }), undefined, "nothing tried yet");
+  const refused = { version: "v0.5.0", reason: "It did not start.", at: null };
+  assert.deepEqual(
+    globe({
+      info: info({
+        ...offer,
+        lastRefusedUpdate: { ...refused, step: "start" },
+      }),
+    }),
+    { at: 4, failed: true },
+  );
+});
+
+test("the globe runs its light only on the step under way", () => {
+  const draw = (state: GlobeState) =>
+    renderToStaticMarkup(withIntl(createElement(UpdateGraphic, state)));
+  const lights = (html: string) => html.split('data-move="light"').length - 1;
+  assert.equal(lights(draw(GLOBE_REST)), 0);
+  assert.equal(lights(draw({ at: 2 })), 1);
+  assert.equal(lights(draw({ at: 2, failed: true })), 0);
+  assert.equal(lights(draw({ at: GLOBE_DONE })), 1);
 });
 
 test("an update the installer rolled back is named with its reason", () => {
@@ -230,7 +292,7 @@ test("an update the installer rolled back is named with its reason", () => {
     renderToStaticMarkup(
       withIntl(
         createElement(RefusedUpdateNotice, {
-          refused: { version, reason, at: "2026-10-27T14:00:05Z" },
+          refused: { version, reason, at: "2026-10-27T14:00:05Z", step: null },
         }),
       ),
     ).replace(/<[^>]+>/g, " ");

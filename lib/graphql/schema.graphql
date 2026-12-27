@@ -2604,6 +2604,18 @@ type DeploUpdateStarted {
   version: String
 }
 
+"""
+What an update of Deplo is doing. A release goes check, backup, download, restart, start; developer mode's commit goes build, check, backup, restart, start.
+"""
+enum DeploUpdateStep {
+  backup
+  build
+  check
+  download
+  restart
+  start
+}
+
 """What started an update of Deplo."""
 enum DeploUpdateTrigger {
   """Deplo installed it on its own schedule."""
@@ -7736,6 +7748,9 @@ type RefusedUpdate {
   """
   reason: String
 
+  """The step it stopped at. Null when the installer did not say."""
+  step: DeploUpdateStep
+
   """
   The version that was rolled back, `v`-prefixed. Null when the installer could not tell.
   """
@@ -7903,6 +7918,7 @@ type RunningDeploUpdate {
 
   """Running well past the time it takes, so Update is offered again."""
   stalled: Boolean
+  step: DeploUpdateStep
   version: String
 }
 

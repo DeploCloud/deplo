@@ -47,10 +47,18 @@ leave_refused_note() {
   local version="${DEPLO_VERSION:-}"
   case "$version" in [0-9]*) ;; *) version="" ;; esac
   mkdir -p "$(dirname "$REFUSED_NOTE")"
-  printf 'version=%s\nreason=%s\nat=%s\n' "$version" "$(printf '%s' "$1" | head -n1 | cut -c1-300)" \
-    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >"$REFUSED_NOTE"
+  printf 'version=%s\nreason=%s\nat=%s\nstep=%s\n' "$version" "$(printf '%s' "$1" | head -n1 | cut -c1-300)" \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "${UPDATE_STEP:-}" >"$REFUSED_NOTE"
   chmod 644 "$REFUSED_NOTE"
   REFUSED_LEFT=1
+}
+# Where an update is, for the Updates tab. KEEP IN SYNC with lib/data/update-stops/step.ts.
+STEP_NOTE="$DEPLO_DIR/data/update-step"
+update_step() {
+  [ "${MODE:-}" = update ] && [ "${CHECK_ONLY:-}" != true ] || return 0
+  UPDATE_STEP="$1"
+  { printf 'step=%s\nat=%s\n' "$1" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >"$STEP_NOTE.new" &&
+    chmod 644 "$STEP_NOTE.new" && mv -f "$STEP_NOTE.new" "$STEP_NOTE"; } 2>/dev/null || true
 }
 # An update that stopped before the new version ran: the Updates tab says why.
 ui_on_exit() {
