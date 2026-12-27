@@ -261,6 +261,12 @@ export function isPrivateTemporaryAddress(name: string): boolean {
   return ip != null && (isPrivateIpv4(ip) || isLoopbackIp(ip));
 }
 
+// A panel host served over HTTPS on the proxy's own certificate, with none ordered.
+// KEEP IN SYNC with own_certificate_host in scripts/install/panel/host-helpers.sh.
+export function servesOwnCertificate(host: string): boolean {
+  return isIpv4(host) || isPrivateTemporaryAddress(host);
+}
+
 // Nobody can install a certificate for a temporary address, so one on a public machine always asks for a real one.
 // A private machine's stays as asked: nothing outside can validate it, so "custom" falls back to plain HTTP.
 export function temporaryAddressTls(

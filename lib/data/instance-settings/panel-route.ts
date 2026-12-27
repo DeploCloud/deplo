@@ -19,6 +19,7 @@ import {
   isPanelFallbackHost,
   panelFallbackHost,
   runsInContainer,
+  servesOwnCertificate,
 } from "../../deploy/domains";
 import { recordActivity } from "../activity";
 import {
@@ -201,7 +202,10 @@ async function readPanelHttps(): Promise<PanelHttps> {
       domain: route.domain,
       fallbackDomain: route.fallbackDomain,
       enabled: route.https,
-      provider: route.https ? route.certResolver : null,
+      provider:
+        route.https && !servesOwnCertificate(route.domain)
+          ? route.certResolver
+          : null,
       certificateTrusted: route.https
         ? await panelCertificateTrusted(await instancePublicBaseUrl())
         : null,

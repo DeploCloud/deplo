@@ -398,10 +398,9 @@ if [ -n "${DEPLO_DOMAIN:-}" ] && [ "$DEPLO_DOMAIN" = "${LIVE_PANEL_HOST:-}" ]; t
   TRAEFIK_TUNNEL_SERVICE="$(live_tunnel_service)"
 fi
 
-# A bare address reads as a domain to the lexical check below, and no certificate
-# authority issues for one. The generated host is the better answer.
-if [ -n "${DEPLO_DOMAIN:-}" ] && { ip_hex "${DEPLO_DOMAIN}" || ip_label "${DEPLO_DOMAIN}"; } >/dev/null 2>&1; then
-  pf_warn "'$DEPLO_DOMAIN' is an IP address, not a domain, so the dashboard stays on https://$FALLBACK_HOST."
+# An IPv4 is served on the proxy's own certificate. No route takes an IPv6 or a malformed one.
+if [ -n "${DEPLO_DOMAIN:-}" ] && ! is_ipv4 "$DEPLO_DOMAIN" && { ip_hex "${DEPLO_DOMAIN}" || ip_label "${DEPLO_DOMAIN}"; } >/dev/null 2>&1; then
+  pf_warn "'$DEPLO_DOMAIN' is not an address the dashboard can use, so it stays on https://$FALLBACK_HOST."
   DEPLO_DOMAIN=""
 fi
 
@@ -409,6 +408,8 @@ if is_real_domain "${DEPLO_DOMAIN:-}"; then
   DOMAIN_IPS="$(resolve_target "$DEPLO_DOMAIN" | tr '\n' ' ' | sed 's/ *$//' || true)"
   if [ -n "$TRAEFIK_TUNNEL_SERVICE" ]; then
     ok "$DEPLO_DOMAIN $G_ARROW Cloudflare Tunnel"
+  elif is_ipv4 "$DEPLO_DOMAIN"; then
+    ok "$DEPLO_DOMAIN, HTTPS on Deplo's own certificate"
   elif [ -z "$DOMAIN_IPS" ]; then
     pf_warn "$DEPLO_DOMAIN does not resolve yet." \
       "Point its $DNS_RECORD record at $TARGET_IP.$([ "$FALLBACK_OFF" = true ] || printf ' The dashboard answers on https://%s meanwhile.' "$FALLBACK_HOST")"

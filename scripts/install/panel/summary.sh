@@ -38,7 +38,10 @@ card_close
 # The DNS, certificate and callback notes. A takeover gets them too: on a machine
 # whose ports have just changed hands they matter more, not less.
 closing_notes() {
-  if [ "$USE_DOMAIN" = true ]; then
+  if is_ipv4 "$PANEL_HOST"; then
+    note "The browser warns about the certificate: Deplo signs its own for an IP address."
+    [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, where this network reaches it."
+  elif [ "$USE_DOMAIN" = true ]; then
     note "Point $DEPLO_DOMAIN at $TARGET_IP; the certificate issues on the first request."
     [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, so the panel stays reachable while its DNS moves."
   else

@@ -31,6 +31,19 @@ ip_hex() {
   printf '%02x%02x%02x%02x' "$((10#0$1))" "$((10#0$2))" "$((10#0$3))" "$((10#0$4))"
 }
 
+# KEEP IN SYNC with `isIpv4` in lib/deploy/domains.ts.
+is_ipv4() {
+  local IFS=. o
+  case "$1" in "" | *[!0-9.]* | *.) return 1 ;; esac
+  # shellcheck disable=SC2086
+  set -- $1
+  [ $# -eq 4 ] || return 1
+  for o in "$@"; do
+    case "$o" in "" | 0?* | ????*) return 1 ;; esac
+    [ "$o" -le 255 ] || return 1
+  done
+}
+
 # The label an address rides in under deplo.site: an IPv4 in hex, an IPv6 as
 # v6-<groups>, compressed unless the run of zeros sits at an end (a label cannot
 # end in a dash). KEEP IN SYNC with `ipLabel` in lib/deploy/domains.ts.
@@ -115,6 +128,10 @@ private_generated_host() {
   case "$hex" in *[!0-9a-fA-F]*) return 1 ;; ????????) ;; *) return 1 ;; esac
   is_private_ip "$((16#${hex:0:2})).$((16#${hex:2:2})).$((16#${hex:4:2})).$((16#${hex:6:2}))"
 }
+
+# A host served over HTTPS on the proxy's own certificate, with none ordered.
+# KEEP IN SYNC with servesOwnCertificate in lib/deploy/domains.ts.
+own_certificate_host() { is_ipv4 "$1" || private_generated_host "$1"; }
 
 detect_ip() {
   local ip=""

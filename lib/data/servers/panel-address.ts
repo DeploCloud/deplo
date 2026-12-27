@@ -3,8 +3,8 @@ import "server-only";
 import {
   isDeploHostServer,
   isLoopbackIp,
-  isPrivateTemporaryAddress,
   runsInContainer,
+  servesOwnCertificate,
 } from "../../deploy/domains";
 import { LINK_PORT } from "../../infra/agent-link/protocol";
 import { publicBaseUrl, PUBLIC_URL_PLACEHOLDER } from "../../public-url";
@@ -20,15 +20,13 @@ export async function bootstrapBaseUrl(server: ServerAddress): Promise<string> {
 }
 
 /**
- * Where a server's agent downloads its update from; null when it can't be Deplo: no certificate is ever issued for a
- * temporary address on a private network, so an agent refuses it.
+ * Where a server's agent downloads its update from; null when it can't be Deplo: an IP address or a temporary
+ * address on a private network has no trusted certificate, so an agent refuses it.
  */
 export function agentDownloadBase(server: ServerAddress): string | null {
   if (isDeploHostServer(server)) return `http://127.0.0.1:${panelHostPort()}`;
   const base = publicBaseUrl();
-  return base && isPrivateTemporaryAddress(new URL(base).hostname)
-    ? null
-    : base;
+  return base && servesOwnCertificate(new URL(base).hostname) ? null : base;
 }
 
 /** The port the panel answers on at its own machine's loopback. */

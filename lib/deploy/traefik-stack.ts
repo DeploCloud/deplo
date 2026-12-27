@@ -9,7 +9,7 @@ import {
 } from "yaml";
 
 import { LINK_PATH, LINK_PORT } from "../infra/agent-link/protocol";
-import { isPrivateTemporaryAddress } from "./domains";
+import { servesOwnCertificate } from "./domains";
 import { HOST_GATEWAY_ENTRY, throughHostGateway } from "./host-gateway";
 import {
   CERT_CONFIG,
@@ -244,13 +244,15 @@ export function panelRoute(currentYaml: string): PanelRoute | null {
 
   const domain = ruleHost(router.rule);
   if (!domain) return null;
-  const resolver = router.tls?.certResolver;
+  const fallback = http?.routers?.[PANEL_FALLBACK_ROUTER] as
+    { rule?: unknown; tls?: { certResolver?: unknown } } | undefined;
+  // A panel on its own certificate names no resolver, but its backup address may still order one.
+  const resolver =
+    router.tls?.certResolver ??
+    (servesOwnCertificate(domain) ? fallback?.tls?.certResolver : null);
   return {
     domain,
-    fallbackDomain: ruleHost(
-      (http?.routers?.[PANEL_FALLBACK_ROUTER] as { rule?: unknown } | undefined)
-        ?.rule,
-    ),
+    fallbackDomain: ruleHost(fallback?.rule),
     https: router.tls !== undefined && router.tls !== null,
     certResolver: typeof resolver === "string" && resolver ? resolver : null,
     target,
@@ -349,7 +351,7 @@ function panelFile(
     ...(route.https
       ? {
           tls:
-            route.certResolver && !isPrivateTemporaryAddress(host)
+            route.certResolver && !servesOwnCertificate(host)
               ? { certResolver: route.certResolver }
               : {},
         }

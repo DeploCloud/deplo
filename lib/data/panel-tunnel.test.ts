@@ -227,6 +227,11 @@ test("a panel in a container that answers nowhere Deplo knows is still refused, 
   }
 });
 
+test("a tunnel serves a domain, never an IP address", async () => {
+  await assert.rejects(() => turnOn("100.102.78.26"), /not an IP address/);
+  assert.equal(cf.calls.length, 0, "nothing reached Cloudflare");
+});
+
 test("only an instance admin can read, set or turn off the tunnel", async () => {
   await assert.rejects(() => asUser(MEMBER, getPanelTunnel), /admin/i);
   await assert.rejects(

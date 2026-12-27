@@ -112,6 +112,11 @@ test("plain http has no relying party, except on localhost", () => {
   });
 });
 
+test("an IP address has no relying party, even over https", () => {
+  setStoredPublicBaseUrl("https://100.102.78.26");
+  assert.equal(passkeyRelyingParty(), null);
+});
+
 test("no address, and nothing to bind a passkey to", () => {
   delete process.env.DEPLO_PUBLIC_URL;
   assert.equal(passkeyRelyingParty(), null);

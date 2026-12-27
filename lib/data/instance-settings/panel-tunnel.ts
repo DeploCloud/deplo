@@ -14,6 +14,7 @@ import {
   withPanelRoute,
   type PanelRoute,
 } from "../../deploy/traefik-stack";
+import { isIpv4 } from "../../deploy/domains";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import { whilePanelAddressesChange } from "../servers/link-addresses";
@@ -145,6 +146,7 @@ export async function setPanelTunnel(input: {
   const actor = await actorName();
 
   const hostname = new URL(normalizePanelUrl(input.hostname)).hostname;
+  if (isIpv4(hostname)) throw userError("instance.panelAddress.ip");
   const url = `https://${hostname}`;
   const stored = await loadPanelTunnel();
   const token =

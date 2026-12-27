@@ -483,6 +483,19 @@ ip_hex() {
   printf '%02x%02x%02x%02x' "$((10#0$1))" "$((10#0$2))" "$((10#0$3))" "$((10#0$4))"
 }
 
+# KEEP IN SYNC with `isIpv4` in lib/deploy/domains.ts.
+is_ipv4() {
+  local IFS=. o
+  case "$1" in "" | *[!0-9.]* | *.) return 1 ;; esac
+  # shellcheck disable=SC2086
+  set -- $1
+  [ $# -eq 4 ] || return 1
+  for o in "$@"; do
+    case "$o" in "" | 0?* | ????*) return 1 ;; esac
+    [ "$o" -le 255 ] || return 1
+  done
+}
+
 # The label an address rides in under deplo.site: an IPv4 in hex, an IPv6 as
 # v6-<groups>, compressed unless the run of zeros sits at an end (a label cannot
 # end in a dash). KEEP IN SYNC with `ipLabel` in lib/deploy/domains.ts.
@@ -567,6 +580,10 @@ private_generated_host() {
   case "$hex" in *[!0-9a-fA-F]*) return 1 ;; ????????) ;; *) return 1 ;; esac
   is_private_ip "$((16#${hex:0:2})).$((16#${hex:2:2})).$((16#${hex:4:2})).$((16#${hex:6:2}))"
 }
+
+# A host served over HTTPS on the proxy's own certificate, with none ordered.
+# KEEP IN SYNC with servesOwnCertificate in lib/deploy/domains.ts.
+own_certificate_host() { is_ipv4 "$1" || private_generated_host "$1"; }
 
 detect_ip() {
   local ip=""
@@ -1772,10 +1789,9 @@ if [ -n "${DEPLO_DOMAIN:-}" ] && [ "$DEPLO_DOMAIN" = "${LIVE_PANEL_HOST:-}" ]; t
   TRAEFIK_TUNNEL_SERVICE="$(live_tunnel_service)"
 fi
 
-# A bare address reads as a domain to the lexical check below, and no certificate
-# authority issues for one. The generated host is the better answer.
-if [ -n "${DEPLO_DOMAIN:-}" ] && { ip_hex "${DEPLO_DOMAIN}" || ip_label "${DEPLO_DOMAIN}"; } >/dev/null 2>&1; then
-  pf_warn "'$DEPLO_DOMAIN' is an IP address, not a domain, so the dashboard stays on https://$FALLBACK_HOST."
+# An IPv4 is served on the proxy's own certificate. No route takes an IPv6 or a malformed one.
+if [ -n "${DEPLO_DOMAIN:-}" ] && ! is_ipv4 "$DEPLO_DOMAIN" && { ip_hex "${DEPLO_DOMAIN}" || ip_label "${DEPLO_DOMAIN}"; } >/dev/null 2>&1; then
+  pf_warn "'$DEPLO_DOMAIN' is not an address the dashboard can use, so it stays on https://$FALLBACK_HOST."
   DEPLO_DOMAIN=""
 fi
 
@@ -1783,6 +1799,8 @@ if is_real_domain "${DEPLO_DOMAIN:-}"; then
   DOMAIN_IPS="$(resolve_target "$DEPLO_DOMAIN" | tr '\n' ' ' | sed 's/ *$//' || true)"
   if [ -n "$TRAEFIK_TUNNEL_SERVICE" ]; then
     ok "$DEPLO_DOMAIN $G_ARROW Cloudflare Tunnel"
+  elif is_ipv4 "$DEPLO_DOMAIN"; then
+    ok "$DEPLO_DOMAIN, HTTPS on Deplo's own certificate"
   elif [ -z "$DOMAIN_IPS" ]; then
     pf_warn "$DEPLO_DOMAIN does not resolve yet." \
       "Point its $DNS_RECORD record at $TARGET_IP.$([ "$FALLBACK_OFF" = true ] || printf ' The dashboard answers on https://%s meanwhile.' "$FALLBACK_HOST")"
@@ -2274,7 +2292,7 @@ fi
 # refuses as a contact, taking ACME registration and every certificate on this
 # host with it. Changeable from the panel afterwards, and never asked for.
 if [ -z "${ACME_EMAIL:-}" ]; then
-  if is_real_domain "${DEPLO_DOMAIN:-}"; then
+  if is_real_domain "${DEPLO_DOMAIN:-}" && ! is_ipv4 "$DEPLO_DOMAIN"; then
     ACME_EMAIL="admin@$DEPLO_DOMAIN"
   else
     ACME_EMAIL="admin@$FALLBACK_HOST"
@@ -2464,7 +2482,7 @@ offline_router() {
 panel_router() { # $1 router name, $2 host
   local tls='            tls:\n              certResolver: letsencrypt\n' entry=websecure
   [ "$HTTPS_PORT" = 443 ] || tls='            tls: {}\n'
-  ! private_generated_host "$2" || tls='            tls: {}\n'
+  ! own_certificate_host "$2" || tls='            tls: {}\n'
   # Only Cloudflare reaches a tunnel's name, and it serves the certificate itself.
   [ -z "${TRAEFIK_TUNNEL_SERVICE:-}" ] || [ "$1" != deplo-panel ] || tls='            tls: {}\n'
   # No `tls` key at all is what makes a route plain http - the opt-out the panel
@@ -2681,7 +2699,7 @@ takeover_repick_ports
 TRAEFIK_CONFIGS="$(traefik_configs)"
 write_traefik_compose
 TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, Let's Encrypt for $PANEL_HOST"
-! private_generated_host "$PANEL_HOST" || TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, its own certificate for $PANEL_HOST"
+! own_certificate_host "$PANEL_HOST" || TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, its own certificate for $PANEL_HOST"
 spin_start "Starting Traefik and its socket proxy"
 traefik_up "$TRAEFIK_CONFIGS"
 spin_ok "Traefik running" "$TRAEFIK_NOTE"
@@ -3959,7 +3977,10 @@ card_close
 # The DNS, certificate and callback notes. A takeover gets them too: on a machine
 # whose ports have just changed hands they matter more, not less.
 closing_notes() {
-  if [ "$USE_DOMAIN" = true ]; then
+  if is_ipv4 "$PANEL_HOST"; then
+    note "The browser warns about the certificate: Deplo signs its own for an IP address."
+    [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, where this network reaches it."
+  elif [ "$USE_DOMAIN" = true ]; then
     note "Point $DEPLO_DOMAIN at $TARGET_IP; the certificate issues on the first request."
     [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, so the panel stays reachable while its DNS moves."
   else

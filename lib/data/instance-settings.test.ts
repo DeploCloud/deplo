@@ -102,17 +102,12 @@ test("a bare domain is stored as an https URL", () => {
   );
 });
 
-test("an IP address is not a panel address, in either scheme", () => {
-  for (const bad of [
-    "10.0.0.4",
-    "http://10.0.0.4:3000",
-    "https://198.51.100.7",
-  ])
-    assert.throws(
-      () => normalizePanelUrl(bad),
-      /domain name, not an IP address/,
-      `must refuse ${bad}`,
-    );
+test("an IPv4 is a panel address, an IPv6 is not", () => {
+  assert.equal(normalizePanelUrl("10.0.0.4"), "https://10.0.0.4");
+  assert.throws(
+    () => normalizePanelUrl("https://[2a01:4f8::1]"),
+    /domain name, not an IP address/,
+  );
 });
 
 test("anything that could escape a shell, or carry credentials, is refused", () => {
@@ -404,7 +399,7 @@ test("no route of ours: only a panel with no domain at all is a refusal", () => 
 
 test("a refused panel address reads in the panel's language and keeps English as its message", () => {
   runWithLocale("it", () =>
-    assert.throws(() => normalizePanelUrl("https://203.0.113.10"), {
+    assert.throws(() => normalizePanelUrl("https://[2a01:4f8::1]"), {
       message:
         "The panel address is a domain name, not an IP address. Deplo generates one for you if you have none.",
       localized:

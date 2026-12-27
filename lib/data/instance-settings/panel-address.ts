@@ -1,7 +1,7 @@
 import "server-only";
 
 import { requireInstanceAdmin } from "../../membership";
-import { isDeploHostServer } from "../../deploy/domains";
+import { isDeploHostServer, isIpv4 } from "../../deploy/domains";
 import { classifyDnsRecords, type DnsTargets } from "../../deploy/cloudflare";
 import { resolveHostIpv4, resolveHostIpv6 } from "../domains/dns-resolve";
 import { isIpLiteral } from "../../host-address";
@@ -28,7 +28,9 @@ export function normalizePanelUrl(input: string): string {
     throw userError("instance.panelAddress.credentials");
   if (parsed.pathname !== "/" && parsed.pathname !== "")
     throw userError("instance.panelAddress.path");
-  if (isIpLiteral(parsed.hostname)) throw userError("instance.panelAddress.ip");
+  // An IPv4 is served on the proxy's own certificate; no route takes an IPv6.
+  if (isIpLiteral(parsed.hostname) && !isIpv4(parsed.hostname))
+    throw userError("instance.panelAddress.ip");
   if (!HOST_RE.test(parsed.host))
     throw userError("instance.panelAddress.hostname", { host: parsed.host });
   return `${parsed.protocol}//${parsed.host}`;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 
 import * as yaml from "js-yaml";
 
@@ -40,7 +40,7 @@ HTTPS_PORT=443; panel_router deplo-panel deplo-cb00710b.deplo.site
   assert.match(live, /certResolver: letsencrypt/);
 });
 
-test("a generated host on a private address orders no certificate", async () => {
+test("an IP address and a generated host on a private one order no certificate", async () => {
   const orders = async (host: string) =>
     /certResolver/.test(
       await bash(`set -euo pipefail
@@ -54,6 +54,8 @@ panel_router deplo-panel ${host}
     "deplo-c0a80105.nip.io",
     "deplo-64400001.deplo.site",
     "deplo-7f000001.deplo.site",
+    "100.102.78.26",
+    "203.0.113.7",
   ])
     assert.equal(await orders(host), false, host);
   for (const host of [
@@ -114,6 +116,7 @@ test("install.sh routes the agent link on both panel names, exactly as the panel
     "FALLBACK_OFF=true",
     "FALLBACK_HOST=deplo-0a4d000a.deplo.site",
     "PANEL_HOST=deplo-0a4d000a.deplo.site; FALLBACK_HOST=$PANEL_HOST",
+    "PANEL_HOST=100.102.78.26",
   ]) {
     const stack = await installedPanelConfig(vars);
     const file = yaml.load(panelContent(stack)) as PanelFile;
@@ -145,6 +148,39 @@ test("an update keeps the address the panel moved itself to", async () => {
   const out = await adopt(dir);
   await rm(dir, { recursive: true, force: true });
   assert.equal(out, "panel.acme.com true\n");
+});
+
+// The address check of a run, on a machine at 192.168.1.209 the internet sees as 203.0.113.7.
+async function checkedAddress(domain: string, vars = ""): Promise<string> {
+  const script = await readFile("install.sh", "utf8");
+  const from = script.indexOf("# An IPv4 is served on the proxy's own");
+  const to = script.indexOf("# Out of the branch: the panel is served");
+  assert.ok(from > 0 && to > from);
+  const fns = ["is_real_domain", "is_ipv4", "ip_hex", "ip_label"];
+  return bash(`set -euo pipefail
+DEPLO_DOMAIN='${domain}'; DEPLO_SKIP_NET_CHECKS=1; TRAEFIK_TUNNEL_SERVICE=""
+TARGET_IP=203.0.113.7; FALLBACK_HOST=deplo-cb007107.deplo.site; G_ARROW='->'
+ok() { :; }; pf_warn() { echo "warned"; }; resolve_target() { printf %s "$1"; }
+${vars}
+${(await Promise.all(fns.map((n) => shellFn("install.sh", n)))).join("\n")}
+${script.slice(from, to)}
+echo "[$DEPLO_DOMAIN]"`);
+}
+
+// A panel on its NetBird address, 27 Dec 2026: every update put it back on a host nobody could reach.
+test("an update keeps a panel that sits on an IP address", async () => {
+  const dir = await updatedHost(
+    LIVE_STACK.replace("panel.acme.com", "100.102.78.26"),
+  );
+  const out = await adopt(dir);
+  await rm(dir, { recursive: true, force: true });
+  assert.equal(out, "100.102.78.26 true\n");
+  assert.equal(await checkedAddress("100.102.78.26"), "[100.102.78.26]\n");
+});
+
+test("an address no route can take still falls back to the generated host", async () => {
+  for (const bad of ["999.1.1.1", "010.0.0.4", "2a01:4f8::1"])
+    assert.equal(await checkedAddress(bad), "warned\n[]\n", bad);
 });
 
 test("an update leaves a panel on plain http on plain http", async () => {

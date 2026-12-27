@@ -73,7 +73,13 @@ export async function shellFn(file: string, name: string): Promise<string> {
 
 /** panel_router and what it calls. */
 export async function panelRouterFns(): Promise<string> {
-  const names = ["is_private_ip", "private_generated_host", "panel_router"];
+  const names = [
+    "is_ipv4",
+    "is_private_ip",
+    "private_generated_host",
+    "own_certificate_host",
+    "panel_router",
+  ];
   return (await Promise.all(names.map((n) => shellFn("install.sh", n)))).join(
     "\n",
   );
