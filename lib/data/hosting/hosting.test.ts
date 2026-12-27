@@ -560,16 +560,16 @@ test("enrollment command carries DEPLO_HOSTING=1 in hosting only", async () => {
     staff(() => reissueBootstrap(id, { acceptUnencrypted: true }));
 
   const { server, installCommand } = await add(true);
-  assert.match(installCommand, /sudo DEPLO_HOSTING=1 bash /);
+  assert.match(installCommand, / env DEPLO_HOSTING=1 bash /);
   assert.equal((await getServerById(server.id))!.acceptSharedUserIds, true);
   // Never linked: still a new server, so its installer still wants a clean machine.
   assert.match(
     (await again(server.id)).installCommand,
-    /sudo DEPLO_HOSTING=1 bash /,
+    / env DEPLO_HOSTING=1 bash /,
   );
   assert.match(
     (await again(SERVER_1)).installCommand,
-    /sudo DEPLO_HOSTING=1 DEPLO_REINSTALL=1 bash /,
+    / env DEPLO_HOSTING=1 DEPLO_REINSTALL=1 bash /,
   );
   await db
     .update(serversTable)
@@ -577,7 +577,7 @@ test("enrollment command carries DEPLO_HOSTING=1 in hosting only", async () => {
     .where(eq(serversTable.id, server.id));
   assert.match(
     (await again(server.id)).installCommand,
-    /sudo DEPLO_HOSTING=1 DEPLO_REINSTALL=1 bash /,
+    / env DEPLO_HOSTING=1 DEPLO_REINSTALL=1 bash /,
   );
 
   setProfile("standard");
@@ -589,7 +589,7 @@ test("enrollment command carries DEPLO_HOSTING=1 in hosting only", async () => {
   );
   assert.match(
     (await again(plain.server.id)).installCommand,
-    /sudo DEPLO_REINSTALL=1 bash /,
+    / env DEPLO_REINSTALL=1 bash /,
   );
 });
 
