@@ -22,6 +22,7 @@ import {
   PALETTE_DB_FLAGS,
   appPageEntries,
   dbPageEntries,
+  isNamedBy,
   matchEntries,
   staticEntries,
   type Entry,
@@ -111,6 +112,15 @@ test("matching prefers a label prefix, then a word, then the hint", () => {
     matchEntries(staticEntries(t), "").length,
     staticEntries(t).length,
   );
+});
+
+test("a page found by a keyword alone is not one the query names", () => {
+  const found = matchEntries(staticEntries(t), "web");
+  assert.ok(found.length > 0);
+  assert.ok(found.some((e) => !isNamedBy(e, "web")));
+  const [first] = matchEntries(staticEntries(t), "deploy");
+  assert.ok(isNamedBy(first!, "deploy"));
+  assert.ok(isNamedBy(first!, ""));
 });
 
 test("an app's pages stay inside its own app", () => {

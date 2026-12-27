@@ -492,6 +492,12 @@ function rankTerm(entry: Entry, term: string): number {
   return 0;
 }
 
+/** Whether the query names the entry itself, not just one of its keywords. */
+export function isNamedBy(entry: Entry, query: string): boolean {
+  const [term] = queryTerms(query);
+  return !term || rankTerm(entry, term) > 0;
+}
+
 export function matchEntries(entries: Entry[], query: string): Entry[] {
   const terms = queryTerms(query);
   if (terms.length === 0) return entries;

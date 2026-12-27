@@ -71,6 +71,7 @@ export function PaletteBody({
   const {
     typing,
     matched,
+    loose,
     ownedMatched,
     hiddenPages,
     otherTeamPages,
@@ -122,6 +123,7 @@ export function PaletteBody({
   const nothing =
     otherTeamPages.length === 0 &&
     matched.length === 0 &&
+    loose.length === 0 &&
     ownedMatched.length === 0 &&
     here.length === 0 &&
     elsewhere.length === 0;
@@ -131,6 +133,7 @@ export function PaletteBody({
       ...(showRecents ? recents.map((r) => `recent:${r.id}`) : []),
       ...matched.map((e) => e.id),
       ...here.map((h) => h.id),
+      ...loose.map((e) => e.id),
       ...ownedMatched.map((e) => e.id),
       ...(hiddenPages > 0 ? [MORE_PAGES_ROW] : []),
       ...elsewhere.map((h) => h.id),
@@ -142,6 +145,7 @@ export function PaletteBody({
       recents,
       matched,
       here,
+      loose,
       ownedMatched,
       hiddenPages,
       elsewhere,
@@ -237,6 +241,14 @@ export function PaletteBody({
           <CommandGroup key={group} heading={group}>
             {rows.map((hit) => (
               <HitRow key={hit.id} hit={hit} onChoose={openHit} />
+            ))}
+          </CommandGroup>
+        ))}
+
+        {groupBy(loose).map(([group, entries]) => (
+          <CommandGroup key={`loose:${group}`} heading={group}>
+            {entries.map((entry) => (
+              <EntryRow key={entry.id} entry={entry} onChoose={runEntry} />
             ))}
           </CommandGroup>
         ))}
