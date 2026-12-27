@@ -5,15 +5,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 
 process.env.DEPLO_PUBLIC_URL = "https://old.example";
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
-import { appVolumes } from "../../db/schema/control-plane/apps";
+import { apps, appVolumes } from "../../db/schema/control-plane/apps";
 import type { WorkloadRef } from "../../deplo-move/protocol";
 import { seedApp } from "../app-graph-test-helpers";
 import { moveHostPath } from "./source-streams";
+import { MoveRefusedError } from "./source-row";
 import { moveWorkload } from "./source-workload";
 import {
   MAIN,
@@ -74,6 +76,19 @@ test("an app's workload is read live: running, present volumes, host paths, its 
     old.volumes,
     ["deplo-web-data", "deplo-web-cache"],
     "an agent that cannot say which exist lists them all",
+  );
+});
+
+test("an app on its way to another server is refused until it lands", async () => {
+  await seedWeb();
+  const caller = await copying();
+  await db
+    .update(apps)
+    .set({ migrateFromServerId: SRV })
+    .where(eq(apps.id, WEB.id));
+  await assert.rejects(
+    moveWorkload(caller, WEB),
+    (e) => e instanceof MoveRefusedError && e.status === 409,
   );
 });
 

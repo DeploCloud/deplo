@@ -81,6 +81,12 @@ export async function workloadOf(raw: Partial<WorkloadRef>): Promise<Workload> {
         `There is no app ${ref.id} on the old Deplo.`,
         404,
       );
+    // Its data is on two servers until that move ends: copied now, it would come across half empty.
+    if (app.migrateFromServerId)
+      throw new MoveRefusedError(
+        `${app.name} is moving to another server on the old Deplo. Try again when it is done.`,
+        409,
+      );
     return {
       ref,
       name: app.name,
