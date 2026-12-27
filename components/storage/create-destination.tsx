@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Cloud, Plus, Server } from "lucide-react";
+import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -44,6 +45,7 @@ import { usePendingCreate } from "@/components/shared/pending-create";
 import { useServerChoice } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import { KindCard } from "@/components/shared/kind-card";
+import { firstLine } from "@/components/storage/destination-actions";
 import { offerRecoveryKey } from "@/components/storage/recovery-key";
 import { useBrand } from "@/components/brand/brand-provider";
 import { S3_ARGS_ALLOWED, validateS3Args } from "@/lib/backups/s3-args";
@@ -133,6 +135,18 @@ export function DestinationKindPicker({
       />
     </div>
   );
+}
+
+/** Tested as it is added, so a wrong key is seen now and not at the first nightly backup. */
+async function testNew(id: string, unreachable: string) {
+  const res = await gqlAction<{
+    testDestination: { report: { ok: boolean; error: string } };
+  }>(
+    `mutation($id: ID!) { testDestination(id: $id) { report { ok error } } }`,
+    { id },
+  );
+  const report = res.ok ? res.data?.testDestination.report : undefined;
+  if (report && !report.ok) toast.error(firstLine(report.error) || unreachable);
 }
 
 export function CreateDestination({
@@ -233,8 +247,8 @@ export function CreateDestination({
           typed.name || (typed.kind === "server" ? serverName : typed.bucket),
         note: t("checking"),
       },
-      () =>
-        gqlAction<{ createDestination: { id: string } }>(
+      async () => {
+        const made = await gqlAction<{ createDestination: { id: string } }>(
           `mutation($input: CreateDestinationInput!) { createDestination(input: $input) { id } }`,
           {
             input:
@@ -258,7 +272,14 @@ export function CreateDestination({
                     s3ExtraArgs: typed.s3Args.trim() || null,
                   },
           },
-        ),
+        );
+        if (made.ok && made.data)
+          await testNew(
+            made.data.createDestination.id,
+            tb("destination.unreachable"),
+          );
+        return made;
+      },
       {
         success: t("added"),
         onSuccess: (data) => {
