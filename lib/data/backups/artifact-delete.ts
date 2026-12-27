@@ -39,8 +39,7 @@ import { formatBytes } from "./format-bytes";
 import { cancelBackupsOfDeleted } from "./execute-backup";
 import type { BackupTargetKind } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
-import { activityText } from "../../i18n/activity-text";
-import { namedTarget } from "./target-descriptor";
+import { activityText, namedTarget } from "../../i18n/activity-text";
 
 export async function deleteBackupRun(runId: string): Promise<void> {
   const { membership } = await requireMembership();

@@ -23,6 +23,7 @@ import {
   userError,
   type UserError,
 } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface ServerRemoval {
   uninstallCommand: string;
@@ -174,7 +175,7 @@ async function removeServerRow(
   dropAgentChannel(id);
   await recordActivity(
     "server",
-    `Removed server ${server.name}`,
+    activityText("servers.removed", { server: server.name }),
     user.name,
     null,
     teamId,
@@ -182,8 +183,10 @@ async function removeServerRow(
   if (abandoned > 0)
     await recordActivity(
       "server",
-      `${abandoned} pending teardown${abandoned === 1 ? "" : "s"} on ${server.name} ` +
-        `${abandoned === 1 ? "was" : "were"} dropped with the server.`,
+      activityText("servers.teardownsDropped", {
+        count: abandoned,
+        server: server.name,
+      }),
       user.name,
       null,
       teamId,
@@ -244,7 +247,10 @@ export async function uninstallMigrationSource(
       const removed = await selfUninstallServerAgent(id, deadlineMs);
       await recordActivity(
         "server",
-        `Uninstalled the agent from ${server.name} (${removed.join(", ") || "nothing found"})`,
+        activityText("servers.agentUninstalled", {
+          server: server.name,
+          what: removed.join(", ") || "none",
+        }),
         actorName,
         null,
         teamId,

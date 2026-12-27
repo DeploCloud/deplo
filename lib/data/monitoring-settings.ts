@@ -13,6 +13,7 @@ import {
 import { recordActivity } from "./activity";
 import { clearMetricsHistory } from "../monitoring/history";
 import { clearContainerHistory } from "../monitoring/container-history";
+import { activityText } from "../i18n/activity-text";
 
 export interface MonitoringSettings {
   saveMetrics: boolean;
@@ -72,9 +73,7 @@ export async function setSaveMetrics(
 
   await recordActivity(
     "monitoring",
-    enabled
-      ? "Enabled saving server metrics on the control plane"
-      : "Disabled saving server metrics (buffered history dropped)",
+    activityText(enabled ? "instance.metricsOn" : "instance.metricsOff"),
     actor,
     null,
     teamId,

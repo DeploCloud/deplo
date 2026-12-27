@@ -30,6 +30,7 @@ import {
   syncTunnelIngress,
   waitForConnector,
 } from "./tunnels";
+import { activityText } from "../../i18n/activity-text";
 
 // A hostname served through a server's tunnel reaches only the proxy of that server. When its App runs somewhere
 // else, the hostname moves to the tunnel of the server it runs on now, whose connector Deplo starts there first.
@@ -97,7 +98,11 @@ export async function followAppServer(
       .where(eq(servers.id, app.serverId));
     await recordActivity(
       "domain",
-      `Moved ${out.moved.join(", ")} to the Cloudflare Tunnel on ${server?.name ?? "its server"}, where ${app.name} runs now`,
+      activityText("domains.tunnelFollowed", {
+        domains: out.moved.join(", "),
+        server: server?.name ?? "its server",
+        app: app.name,
+      }),
       "Deplo",
       appId,
       app.teamId,

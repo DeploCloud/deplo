@@ -23,6 +23,7 @@ import {
   type UpdateLogEntry,
 } from "./update-log";
 import { getUpdateInfo, type UpdateInfo } from "./updates";
+import { activityText } from "../i18n/activity-text";
 
 // https://deplo.build/docs/operations/update#automatic-updates
 export function autoUpdatesForcedOff(env = process.env): boolean {
@@ -260,9 +261,9 @@ export async function setAutoUpdates(input: {
   if (input.enabled != null && input.enabled !== before.enabled)
     await recordActivity(
       "server",
-      input.enabled
-        ? "Turned on automatic updates of Deplo"
-        : "Turned off automatic updates of Deplo",
+      activityText(
+        input.enabled ? "instance.autoUpdatesOn" : "instance.autoUpdatesOff",
+      ),
       by.name,
       null,
       by.teamId,
@@ -272,7 +273,10 @@ export async function setAutoUpdates(input: {
     const tz = await autoUpdateTimezone(after.timezone);
     await recordActivity(
       "server",
-      `Moved automatic updates of Deplo to ${String(after.hour).padStart(2, "0")}:00 (${tz.zone})`,
+      activityText("instance.autoUpdatesMoved", {
+        time: `${String(after.hour).padStart(2, "0")}:00`,
+        zone: tz.zone,
+      }),
       by.name,
       null,
       by.teamId,

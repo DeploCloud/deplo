@@ -57,7 +57,7 @@ test("an old English entry gets its key and reads in Italian; a stranger stays a
     id: "act_4",
     teamId: TEAM_A,
     type: "server",
-    message: "Started the update of Deplo to commit ed00e26",
+    message: "Started the reactor long ago",
   });
 
   assert.equal(await backfillActivityKeys(), 2);
@@ -74,7 +74,7 @@ test("an old English entry gets its key and reads in Italian; a stranger stays a
   assert.equal(it.get("act_3"), "Did something long ago");
   assert.equal(
     it.get("act_4"),
-    "Started the update of Deplo to commit ed00e26",
+    "Started the reactor long ago",
     "not an App the team has, so not 'Started {app}'",
   );
   const created = rows.find((r) => r.id === "act_2")!;

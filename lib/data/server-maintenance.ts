@@ -16,8 +16,8 @@ import { hasPendingLock, withKeyedLock } from "./keyed-mutex";
 import { assertNotMigrationSource, requireAdminServer } from "./servers/roster";
 import { stopStackOn, startStackOn } from "./volume-migration";
 import { userError } from "../i18n/user-error";
-import { brandName } from "../branding/current";
 import { messageOf } from "../utils";
+import { activityText } from "../i18n/activity-text";
 
 export type ServerHostInfo = {
   cpuModel: string;
@@ -79,7 +79,7 @@ export async function setServerTimezone(
   });
   await recordActivity(
     "server",
-    `Set the timezone on ${server.name} to ${tz}`,
+    activityText("servers.timezone", { server: server.name, timezone: tz }),
     user.name,
     null,
     teamId,
@@ -165,7 +165,10 @@ export async function restartServerWorkloads(
 
   await recordActivity(
     "server",
-    `Restarted ${restarted} workload${restarted === 1 ? "" : "s"} on ${server.name}`,
+    activityText("servers.workloadsRestarted", {
+      count: restarted,
+      server: server.name,
+    }),
     user.name,
     null,
     teamId,
@@ -248,7 +251,7 @@ export async function restartServerTraefik(id: string): Promise<void> {
       : userError("servers.traefikRestartFailed", { server: server.name });
   await recordActivity(
     "server",
-    `Restarted Traefik on ${server.name}`,
+    activityText("servers.traefikRestarted", { server: server.name }),
     user.name,
     null,
     teamId,
@@ -271,7 +274,7 @@ export async function restartDeploPanel(id: string): Promise<void> {
       : userError("servers.panelRestart.failed");
   await recordActivity(
     "server",
-    `Restarted the ${brandName()} panel`,
+    activityText("servers.panelRestarted"),
     user.name,
     null,
     teamId,

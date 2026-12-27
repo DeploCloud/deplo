@@ -34,6 +34,7 @@ import {
 } from "./scopes";
 import type { DockerCleanupRequest } from "../../agent/gen/index.deplo.agent.v1";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 /** Every scope the instance has inventory for, with the fixed age and per-app retention. */
 export async function fullCleanupRequest(
@@ -204,8 +205,14 @@ async function settleCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
   await recordActivity(
     "cleanup",
     failure
-      ? `Docker cleanup on ${serverName} failed: ${failure}`
-      : `Docker cleanup on ${serverName} reclaimed ${formatBytes(reclaimedBytes)}`,
+      ? activityText("servers.cleanupFailed", {
+          server: serverName,
+          error: failure,
+        })
+      : activityText("servers.cleanupDone", {
+          server: serverName,
+          size: formatBytes(reclaimedBytes),
+        }),
     actor,
     null,
     teamId,

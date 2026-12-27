@@ -13,7 +13,11 @@ import {
 } from "../../db/schema/control-plane/security-updates";
 import { newId, nowIso } from "../../ids";
 import { requireCapability } from "../../membership";
-import { joinNames } from "../../utils";
+import {
+  activityText,
+  namedTarget,
+  type ActivityParams,
+} from "../../i18n/activity-text";
 import { recordActivity } from "../activity";
 import { getDatabase } from "../databases/rows";
 import { requireAppCapability } from "../node-access";
@@ -86,7 +90,7 @@ async function describe(
   appId: string | null,
   databaseId: string | null,
   vulnIds: string[],
-): Promise<string> {
+): Promise<ActivityParams> {
   const rows = await getDb()
     .selectDistinct({ name: securityFindings.packageName })
     .from(securityFindings)
@@ -109,8 +113,14 @@ async function describe(
     );
   const names = rows.map((r) => r.name).sort();
   if (names.length === 0)
-    return vulnIds.length === 1 ? vulnIds[0] : `${vulnIds.length} advisories`;
-  return `the ${joinNames(names)} security ${names.length === 1 ? "update" : "updates"}`;
+    return vulnIds.length === 1
+      ? { what: "id", last: vulnIds[0] }
+      : { what: "many", count: vulnIds.length };
+  return {
+    what: "packages",
+    rest: names.slice(0, -1).join(", ") || "none",
+    last: names[names.length - 1],
+  };
 }
 
 export async function ignoreSecurityUpdate(
@@ -165,7 +175,12 @@ export async function ignoreSecurityUpdate(
   );
   await recordActivity(
     "security_update",
-    `Ignored ${what} in ${target.name} until ${expiresAt.slice(0, 10)}${reason ? `: ${reason}` : ""}`,
+    activityText("security.ignored", {
+      ...what,
+      ...namedTarget(target.appId ? "app" : "database", target.name),
+      date: expiresAt.slice(0, 10),
+      reason: reason || "none",
+    }),
     actor,
     target.appId,
     target.teamId,
@@ -196,7 +211,10 @@ export async function unignoreSecurityUpdate(t: IgnoreTarget): Promise<void> {
   );
   await recordActivity(
     "security_update",
-    `Stopped ignoring ${what} in ${target.name}`,
+    activityText("security.unignored", {
+      ...what,
+      ...namedTarget(target.appId ? "app" : "database", target.name),
+    }),
     actor,
     target.appId,
     target.teamId,

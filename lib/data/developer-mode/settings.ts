@@ -13,6 +13,7 @@ import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "../deplo-github";
 import { ANON, githubRequest } from "../../github/limit";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { userError } from "../../i18n/user-error";
+import { activityText, type ActivityText } from "../../i18n/activity-text";
 
 export interface DeveloperMode {
   enabled: boolean;
@@ -49,10 +50,10 @@ async function save(set: Partial<typeof instanceSettings.$inferInsert>) {
     .onConflictDoUpdate({ target: instanceSettings.id, set: values });
 }
 
-async function record(message: string) {
+async function record(text: ActivityText) {
   const teamId = await requireActiveTeamId();
   const actor = await actorName();
-  await recordActivity("instance", message, actor, null, teamId);
+  await recordActivity("instance", text, actor, null, teamId);
 }
 
 export async function setDeveloperMode(
@@ -71,7 +72,9 @@ export async function setDeveloperMode(
     throw userError("instance.developerMode.needsCanary");
   if (Boolean(row?.enabled) !== enabled) {
     await save({ devMode: enabled });
-    await record(`Turned ${enabled ? "on" : "off"} developer mode`);
+    await record(
+      activityText(enabled ? "instance.devModeOn" : "instance.devModeOff"),
+    );
   }
   return developerMode();
 }
@@ -106,6 +109,6 @@ export async function setDeveloperModeBranch(
     });
   if (!res.ok) throw new Error(describeFailure(res));
   await save({ devModeBranch: branch });
-  await record(`Set developer mode to follow the ${branch} branch`);
+  await record(activityText("instance.devModeBranch", { branch }));
   return { enabled: true, branch };
 }

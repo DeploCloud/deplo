@@ -52,6 +52,7 @@ import {
 import { listAllServers } from "./roster";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { brandName } from "../../branding/current";
+import { activityText } from "../../i18n/activity-text";
 
 const TICK_MS = 60_000;
 const FIRST_RUN_MS = 20_000;
@@ -299,19 +300,25 @@ async function failAttempt(
   if (stopped && row.failure !== "no_return")
     await recordActivity(
       "server",
-      `Could not update the server agent on ${server.name}: ${error}`,
+      activityText("servers.agentUpdateFailed", { server: server.name, error }),
       actor,
     );
   if (firstFailure && !stopped) {
     await recordActivity(
       "server",
-      `Could not update the server agent on ${server.name}: ${error} ${brandName()} retries on its own.`,
+      activityText("servers.agentUpdateRetrying", {
+        server: server.name,
+        error,
+      }),
       actor,
     );
     if (agentReach(server) === "updatable") {
       await recordActivity(
         "server",
-        `${server.name} is unusable until its server agent updates to v${AGENT_VERSION}`,
+        activityText("servers.unusable", {
+          server: server.name,
+          version: AGENT_VERSION,
+        }),
         "Deplo",
       );
       dispatchServerAlert(server.id, {
@@ -328,7 +335,7 @@ async function failAttempt(
   if (gaveUp && row.nextRetryAt !== null && !stopped)
     await recordActivity(
       "server",
-      `Stopped retrying the server agent update on ${server.name} after 24 hours. An instance admin can retry it.`,
+      activityText("servers.agentUpdateStopped", { server: server.name }),
       "Deplo",
     );
 }
@@ -395,7 +402,7 @@ export async function attemptAgentUpdate(
     await clearAgentUpdate(server.id);
     await recordActivity(
       "server",
-      `Updated the server agent on ${server.name} to v${version}`,
+      activityText("servers.agentUpdated", { server: server.name, version }),
       actor,
     );
   } catch (e) {

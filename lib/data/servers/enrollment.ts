@@ -28,6 +28,7 @@ import { canonicalHost, parseHostAddress } from "../../host-address";
 import type { Server } from "../../types/server";
 import { userError } from "../../i18n/user-error";
 import { isHostingProfile } from "../hosting/profile";
+import { activityText } from "../../i18n/activity-text";
 
 export interface AddServerInput {
   name: string;
@@ -129,7 +130,7 @@ export async function addServer(
   });
   await recordActivity(
     "server",
-    `Added server ${server.name}`,
+    activityText("servers.added", { server: server.name }),
     actor,
     null,
     teamId,
@@ -316,7 +317,7 @@ export async function reissueBootstrap(
   const hosting = await isHostingProfile();
   await recordActivity(
     "server",
-    `Reissued install command for server ${server.name}`,
+    activityText("servers.installReissued", { server: server.name }),
     user.name,
     null,
     teamId,

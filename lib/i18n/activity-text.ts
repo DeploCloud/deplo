@@ -36,6 +36,13 @@ function storedErrorParams(
 // The params a timeline links: the App's or database's name.
 export const MENTION_PARAMS = ["app", "database"] as const;
 
+/** The App or database an entry is about, for a message with a `kind` branch. */
+export const namedTarget = (
+  kind: "app" | "database",
+  name: string,
+): ActivityParams =>
+  kind === "database" ? { kind, database: name } : { kind, app: name };
+
 export class ActivityText {
   readonly params: StoredActivityParams;
   readonly english: string;

@@ -14,7 +14,7 @@ import {
 import { recordActivity } from "../activity";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { getServerById } from "./roster";
-import { brandName } from "../../branding/current";
+import { activityText } from "../../i18n/activity-text";
 
 interface Pin {
   running: Map<string, Promise<void>>;
@@ -68,8 +68,11 @@ async function reconcile(serverId: string): Promise<void> {
     await recordActivity(
       "server",
       imaged
-        ? `Updated Traefik on ${server.name} to ${version}`
-        : `Traefik on ${server.name} now asks for ECDSA certificates, which cost its server far less per new connection`,
+        ? activityText("servers.traefikUpdated", {
+            server: server.name,
+            version,
+          })
+        : activityText("servers.traefikKeys", { server: server.name }),
       "Deplo",
     );
   // Once per process: it is retried on every link, and the trail needs it once.
@@ -77,7 +80,11 @@ async function reconcile(serverId: string): Promise<void> {
     pin.reported.add(serverId);
     await recordActivity(
       "server",
-      `Could not update Traefik on ${server.name} to ${version}: ${res.error || "it did not restart"}. ${brandName()} retries when the server reconnects.`,
+      activityText("servers.traefikFailed", {
+        server: server.name,
+        version,
+        error: res.error || "none",
+      }),
       "Deplo",
     );
   }
@@ -86,8 +93,15 @@ async function reconcile(serverId: string): Promise<void> {
   await recordActivity(
     "server",
     res.ok
-      ? `The proxy on ${server.name} now gets its certificates from ${who}`
-      : `Could not point the proxy on ${server.name} at ${who}: ${res.error || "it did not restart"}. ${brandName()} retries when the server reconnects.`,
+      ? activityText("servers.proxyAuthority", {
+          server: server.name,
+          authority: who,
+        })
+      : activityText("servers.proxyAuthorityFailed", {
+          server: server.name,
+          authority: who,
+          error: res.error || "none",
+        }),
     "Deplo",
   );
 }

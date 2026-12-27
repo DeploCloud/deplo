@@ -17,7 +17,6 @@ import {
 import { recordActivity } from "../data/activity";
 import { dispatchAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
-import { plural } from "../utils";
 import {
   isDistroEcosystem,
   osvQueryFor,
@@ -47,6 +46,7 @@ import {
 } from "./osv";
 import { affects, fixedFor, type AffectedRange } from "./versions";
 import { candidateTarget } from "./workloads";
+import { activityText, namedTarget } from "../i18n/activity-text";
 
 type Workload = typeof workloadImages.$inferSelect;
 type Finding = typeof securityFindings.$inferInsert;
@@ -624,7 +624,10 @@ async function recordSubjectActivity(subjects: Subject[]): Promise<void> {
     if (s.found)
       await recordActivity(
         "security_update",
-        `Found ${plural(s.found, "security update", "security updates")} in ${name}`,
+        activityText("security.updatesFound", {
+          count: s.found,
+          ...namedTarget(s.kind, name),
+        }),
         "Deplo",
         appId,
         s.teamId,
@@ -634,7 +637,10 @@ async function recordSubjectActivity(subjects: Subject[]): Promise<void> {
     if (s.fixed)
       await recordActivity(
         "security_update",
-        `${plural(s.fixed, "security update", "security updates")} in ${name} ${s.fixed === 1 ? "is" : "are"} fixed`,
+        activityText("security.updatesFixed", {
+          count: s.fixed,
+          ...namedTarget(s.kind, name),
+        }),
         "Deplo",
         appId,
         s.teamId,

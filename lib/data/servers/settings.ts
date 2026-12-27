@@ -15,6 +15,7 @@ import {
 import { assertNoWorkloads, assertRoleSuitsUsers } from "./removal";
 import type { Server } from "../../types/server";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export const SERVER_NAME_MAX = 60;
 
@@ -37,7 +38,7 @@ export async function renameServer(id: string, name: string): Promise<Server> {
   if (updated.length === 0) throw userError("apps.server.notFound");
   await recordActivity(
     "server",
-    `Renamed server ${server.name} to ${clean}`,
+    activityText("servers.renamed", { from: server.name, server: clean }),
     user.name,
     null,
     teamId,
@@ -76,10 +77,10 @@ export async function setServerRole(
   await recordActivity(
     "server",
     role === "build"
-      ? `Set server ${server.name} to build only`
+      ? activityText("servers.buildOnly", { server: server.name })
       : role === "storage"
-        ? `Set server ${server.name} to hold backups only`
-        : `Set server ${server.name} to run apps again`,
+        ? activityText("servers.backupsOnly", { server: server.name })
+        : activityText("servers.runsApps", { server: server.name }),
     user.name,
     null,
     teamId,
@@ -104,10 +105,10 @@ export async function setServerBuildFallback(
   await recordActivity(
     "server",
     buildFallback === null
-      ? `Left ${server.name} to decide its build fallback automatically`
+      ? activityText("servers.buildFallbackAuto", { server: server.name })
       : buildFallback
-        ? `Set server ${server.name} to build as a fallback`
-        : `Stopped server ${server.name} from building as a fallback`,
+        ? activityText("servers.buildFallbackOn", { server: server.name })
+        : activityText("servers.buildFallbackOff", { server: server.name }),
     user.name,
     null,
     teamId,
@@ -129,7 +130,10 @@ export async function setServerDeployConcurrency(
     .where(eq(serversTable.id, id));
   await recordActivity(
     "server",
-    `Set deploy concurrency for server ${server.name} to ${n}`,
+    activityText("servers.deployConcurrency", {
+      server: server.name,
+      count: String(n),
+    }),
     user.name,
     null,
     teamId,

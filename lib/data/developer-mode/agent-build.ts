@@ -26,6 +26,7 @@ import { recordActivity } from "../activity";
 import { listDevBuilds } from "./builds";
 import { githubRequest, RAW } from "../../github/limit";
 import { developerMode } from "./settings";
+import { activityText } from "../../i18n/activity-text";
 
 const run = promisify(execFile);
 const GO = "/usr/local/go/bin/go";
@@ -77,7 +78,10 @@ export async function fleetAgentRelease(): Promise<AgentRelease | null> {
     if (why !== SHORT_OF_MEMORY)
       await recordActivity(
         "server",
-        `Could not build the server agent from ${mode.branch}: ${why}`,
+        activityText("servers.agentBuildFailed", {
+          branch: mode.branch,
+          error: why,
+        }),
         "Deplo",
       ).catch(() => {});
     setTimeout(() => (state.pending = null), RETRY_MS).unref?.();

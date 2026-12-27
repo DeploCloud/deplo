@@ -15,6 +15,7 @@ import {
   type BetaFeatureDef,
   type BetaFeatureUsage,
 } from "./catalog";
+import { activityText } from "../../i18n/activity-text";
 
 export interface BetaFeature extends BetaFeatureUsage {
   key: string;
@@ -88,7 +89,7 @@ export async function setBetaFeatures(
   const actor = await actorName();
   await recordActivity(
     "instance",
-    enabled ? "Turned on beta features" : "Turned off beta features",
+    activityText(enabled ? "instance.betaOn" : "instance.betaOff"),
     actor,
     null,
     teamId,

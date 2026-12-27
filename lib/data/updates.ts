@@ -49,6 +49,7 @@ import {
   withDevReleases,
 } from "./developer-mode/update";
 import { UserError, userError } from "../i18n/user-error";
+import { activityText } from "../i18n/activity-text";
 
 export type { DevUpdate, UpdateStopInfo };
 export { BACKGROUND_READ };
@@ -503,8 +504,10 @@ export async function applyDeploUpdate(
   await recordActivity(
     "server",
     commit
-      ? `Started the update of Deplo to commit ${commit.slice(0, 7)}`
-      : `Started the update of Deplo to v${started.version}`,
+      ? activityText("instance.updateStartedCommit", {
+          commit: commit.slice(0, 7),
+        })
+      : activityText("instance.updateStarted", { version: started.version }),
     user.name,
     null,
     teamId,

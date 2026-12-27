@@ -35,12 +35,7 @@ import {
 import { artifactExt, buildObjectKey } from "../backup-objectkey";
 import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
-import {
-  resolveTarget,
-  targetLabel,
-  labeledTarget,
-  namedTarget,
-} from "./target-descriptor";
+import { labeledTarget, resolveTarget, targetLabel } from "./target-descriptor";
 import { MAX_RUNS_PER_TARGET, pruneRetention } from "./retention";
 import { formatBytes } from "./format-bytes";
 import { roomForBackup } from "./room";
@@ -53,7 +48,7 @@ import {
 import type { BackupRun, BackupTargetKind } from "../../types/backup";
 import { publishTeamChanged } from "../../graphql/pubsub";
 import { userError } from "../../i18n/user-error";
-import { activityText } from "../../i18n/activity-text";
+import { activityText, namedTarget } from "../../i18n/activity-text";
 
 // The agent's errNoVolumeFiles, word for word (deplo-agent internal/server/backup_project.go).
 const AGENT_NO_VOLUME_FILE =

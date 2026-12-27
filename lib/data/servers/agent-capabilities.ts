@@ -12,6 +12,7 @@ import { isNewer } from "../../version";
 import { recordActivity } from "../activity";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { withKeyedLock } from "../keyed-mutex";
+import { activityText } from "../../i18n/activity-text";
 
 // What a server's agent last said over Hello, so a render reads it instead of dialing (deplo#239's follow-up).
 // A server that never reported lacks every capability; one that cannot answer keeps what it last said.
@@ -100,14 +101,16 @@ async function recordDowngrade(
     .from(serversTable)
     .where(eq(serversTable.id, serverId));
   const name = row?.name ?? serverId;
-  const what =
-    dropped.length > 0 ? `: it no longer reports ${dropped.join(", ")}` : "";
-  const moved = isNewer(from, to)
-    ? `went back from v${from} to v${to}`
-    : `changed from v${from} to v${to}`;
+
   await recordActivity(
     "server",
-    `${name}'s server agent ${moved}${what}`,
+    activityText("servers.agentVersionMoved", {
+      server: name,
+      back: isNewer(from, to) ? "yes" : "no",
+      from,
+      to,
+      lost: dropped.join(", ") || "none",
+    }),
     "Deplo",
   );
 }

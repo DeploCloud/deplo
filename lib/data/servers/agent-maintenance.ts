@@ -21,6 +21,7 @@ import { assertNotMigrationSource, requireAdminServer } from "./roster";
 import { unlinkedServerError } from "./panel-address";
 import { parseHostAddress } from "../../host-address";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface UpdateServerAddressInput {
   id: string;
@@ -56,7 +57,7 @@ export async function updateServerAddress(
     await rehostServerDomains(server.id, fromIp, toIp);
   await recordActivity(
     "server",
-    `Changed server ${server.name} address to ${address}`,
+    activityText("servers.addressChanged", { server: server.name, address }),
     user.name,
     null,
     teamId,

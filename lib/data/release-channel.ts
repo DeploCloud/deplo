@@ -9,6 +9,7 @@ import { requireActiveTeamId, requireInstanceAdmin } from "../membership";
 import { nowIso } from "../ids";
 import { recordActivity } from "./activity";
 import { SETTINGS_ID } from "./instance-settings/settings-store";
+import { activityText } from "../i18n/activity-text";
 
 /** Whether this instance is offered canary (pre-release) versions of Deplo. Agents follow the panel's pin, never the channel. */
 export async function canaryReleasesEnabled(): Promise<boolean> {
@@ -37,7 +38,7 @@ export async function setCanaryReleases(enabled: boolean): Promise<void> {
   const actor = await actorName();
   await recordActivity(
     "instance",
-    `Turned ${enabled ? "on" : "off"} canary releases`,
+    activityText(enabled ? "instance.canaryOn" : "instance.canaryOff"),
     actor,
     null,
     teamId,

@@ -50,6 +50,7 @@ import {
   type Locale,
 } from "../../i18n/locales";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export const SETTINGS_ID = "default";
 
@@ -165,7 +166,10 @@ export async function setHistoryRetention(change: {
     });
   await recordActivity(
     "instance",
-    `Set history kept to ${next.deploymentsKept} deployments per App and ${next.activityKeepDays} days of activity`,
+    activityText("instance.historyKept", {
+      deployments: String(next.deploymentsKept),
+      days: String(next.activityKeepDays),
+    }),
     actor,
     null,
     teamId,
@@ -195,7 +199,9 @@ export async function setDefaultLocale(
     });
   await recordActivity(
     "instance",
-    `Set the default language to ${LOCALE_NAMES[locale]}`,
+    activityText("instance.defaultLanguage", {
+      language: LOCALE_NAMES[locale],
+    }),
     actor,
     null,
     teamId,
@@ -234,7 +240,7 @@ export async function setLogMaxDays(days: number): Promise<InstanceSettings> {
 
   await recordActivity(
     "instance",
-    `Set the maximum log range to ${value} ${value === 1 ? "day" : "days"}`,
+    activityText("instance.logRange", { days: value }),
     actor,
     null,
     teamId,
@@ -327,9 +333,7 @@ export async function setUsageReportsEnabled(
 
   await recordActivity(
     "instance",
-    enabled
-      ? "Turned on anonymous usage statistics"
-      : "Turned off anonymous usage statistics",
+    activityText(enabled ? "instance.usageOn" : "instance.usageOff"),
     actor,
     null,
     teamId,

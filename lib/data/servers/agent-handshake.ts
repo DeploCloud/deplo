@@ -20,6 +20,7 @@ import { fleetAgentTarget } from "../developer-mode/agent-build";
 import { agentSeen } from "./agent-update-state";
 import { agentLinkUrl } from "./panel-address";
 import { listAllServers } from "./roster";
+import { activityText } from "../../i18n/activity-text";
 
 export type BootstrapCallHome = {
   csrPem: string;
@@ -120,7 +121,7 @@ export async function recordFirstLink(serverId: string): Promise<void> {
         .limit(1);
       await recordActivity(
         "server",
-        `Connected server ${first.name}`,
+        activityText("servers.connected", { server: first.name }),
         "Deplo",
         null,
         team?.id ?? null,

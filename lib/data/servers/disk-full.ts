@@ -13,6 +13,7 @@ import { appOwnVolumeNames } from "../project-backup-descriptor";
 import { recordActivity } from "../activity";
 import { nowIso } from "../../ids";
 import { withDeadline } from "../../utils";
+import { activityText, type ActivityText } from "../../i18n/activity-text";
 
 // A disk past 90% used, whatever filled it, is said on its server's row and page and once in Activity.
 export const DISK_FULL_PCT = 90;
@@ -66,20 +67,20 @@ async function biggestOn(serverId: string): Promise<Holder[]> {
 }
 
 /** The sentence a full disk shows: how full, and the three biggest things on it. */
-export function diskFullSentence(
+export function diskFullText(
   server: string,
   pct: number,
   biggest: { name: string; bytes: number }[],
-): string {
+): ActivityText {
   const top = biggest
     .slice(0, 3)
     .map((h) => `${h.name} (${formatBytes(h.bytes)})`)
     .join(", ");
-  return (
-    `${server}'s disk is ${Math.floor(pct)}% full.` +
-    (top ? ` Biggest: ${top}.` : "") +
-    " Free some space on it, or Apps there cannot write."
-  );
+  return activityText("servers.diskFull", {
+    server,
+    pct: String(Math.floor(pct)),
+    biggest: top || "none",
+  });
 }
 
 /** The servers whose disk is past 90% used now, with their sentence; servers pages are for instance admins only. */
@@ -96,7 +97,7 @@ export async function diskWarnings(
         biggestOn(s.id),
         biggestDeadlineMs,
       ).catch(() => []);
-      out.set(s.id, diskFullSentence(s.name, last.diskPct, biggest));
+      out.set(s.id, diskFullText(s.name, last.diskPct, biggest).english);
     }),
   );
   return out;
@@ -132,7 +133,7 @@ export async function noteDiskUse(
   const teamId = biggest[0]?.teamId ?? null;
   await recordActivity(
     "server",
-    diskFullSentence(
+    diskFullText(
       serverName,
       pct,
       biggest.filter((h) => h.teamId === teamId),

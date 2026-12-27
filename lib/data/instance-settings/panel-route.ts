@@ -36,10 +36,7 @@ import {
   normalizePanelUrl,
   schemeOf,
 } from "./panel-address";
-import {
-  passkeyLossSuffix,
-  passkeysBoundToThisAddress,
-} from "./panel-address-impact";
+import { passkeysBoundToThisAddress } from "./panel-address-impact";
 import { forgetRoutedFallback, rememberRoutedFallback } from "./panel-fallback";
 import {
   loadPanelTunnel,
@@ -65,7 +62,7 @@ import {
   userError,
   type ErrorKey,
 } from "../../i18n/user-error";
-import { brandName } from "../../branding/current";
+import { activityText } from "../../i18n/activity-text";
 
 // Read on screen in the reader's language; API tokens and MCP get English.
 export const say = (key: ErrorKey) => translateError(currentLocale(), key);
@@ -137,10 +134,9 @@ export async function setPanelUrl(
 
   await recordActivity(
     "instance",
-    (url
-      ? `Set the ${brandName()} panel address to ${url}`
-      : `Cleared the ${brandName()} panel address`) +
-      passkeyLossSuffix(lostPasskeys),
+    url
+      ? activityText("instance.panelAddress", { url, passkeys: lostPasskeys })
+      : activityText("instance.panelAddressCleared"),
     actor,
     null,
     teamId,
@@ -269,10 +265,10 @@ export async function setPanelHttps(enabled: boolean): Promise<PanelHttps> {
   if (moved) {
     await recordActivity(
       "instance",
-      (enabled
-        ? `Moved the panel to https://${moved.domain}`
-        : `Moved the panel to http://${moved.domain}`) +
-        passkeyLossSuffix(lostPasskeys),
+      activityText("instance.panelMoved", {
+        url: `${enabled ? "https" : "http"}://${moved.domain}`,
+        passkeys: lostPasskeys,
+      }),
       actor,
       null,
       teamId,
@@ -337,8 +333,10 @@ export async function setPanelFallback(
   await recordActivity(
     "instance",
     enabled
-      ? `Turned the panel's backup address back on (${panelFallbackHost()})`
-      : "Turned the panel's backup address off",
+      ? activityText("instance.panelBackupOn", {
+          host: panelFallbackHost() ?? "",
+        })
+      : activityText("instance.panelBackupOff"),
     actor,
     null,
     teamId,
@@ -503,9 +501,11 @@ export async function applyRecoveredPanelAddress(): Promise<string | null> {
     dropsTunnel && tunnel ? await retirePanelTunnel(tunnel, null) : null;
   await recordActivity(
     "instance",
-    `Moved the panel to ${url}, as deplo recover asked` +
-      (dropsTunnel ? ", and turned off its Cloudflare Tunnel" : "") +
-      (left ? ` (${left})` : ""),
+    activityText("instance.panelRecovered", {
+      url,
+      tunnel: dropsTunnel ? "off" : "kept",
+      warning: left || "none",
+    }),
     "Deplo",
   );
   return url;

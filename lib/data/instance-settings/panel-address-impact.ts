@@ -155,11 +155,6 @@ export async function getPanelAddressImpact(
   };
 }
 
-export function passkeyLossSuffix(lost: number): string {
-  if (lost <= 0) return "";
-  return ` (${lost} passkey${lost === 1 ? "" : "s"} stopped working)`;
-}
-
 export async function passkeysBoundToThisAddress(): Promise<number> {
   const rp = passkeyRelyingParty();
   if (!rp) return 0;

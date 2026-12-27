@@ -20,6 +20,7 @@ import { getServerById, requireAdminServer } from "./roster";
 import { serverAddressChoices, serverWildcardIp } from "./addresses";
 import type { AddressFamily, Server } from "../../types/server";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export const ADDRESS_FAMILIES: readonly AddressFamily[] = ["ipv4", "ipv6"];
 
@@ -90,8 +91,11 @@ export async function setServerAddressFamily(
   await recordActivity(
     "server",
     family
-      ? `Set the generated domains on ${server.name} to its ${LABEL[family]}`
-      : `Left ${server.name} to pick the address of its generated domains automatically`,
+      ? activityText("servers.domainsFamily", {
+          server: server.name,
+          family: LABEL[family],
+        })
+      : activityText("servers.domainsAuto", { server: server.name }),
     user.name,
     null,
     teamId,
@@ -118,8 +122,11 @@ export async function setServerPreferredAddress(
   await recordActivity(
     "server",
     chosen
-      ? `Set the generated domains on ${server.name} to ${chosen}`
-      : `Left ${server.name} to pick the address of its generated domains automatically`,
+      ? activityText("servers.domainsAddress", {
+          server: server.name,
+          address: chosen,
+        })
+      : activityText("servers.domainsAuto", { server: server.name }),
     user.name,
     null,
     teamId,

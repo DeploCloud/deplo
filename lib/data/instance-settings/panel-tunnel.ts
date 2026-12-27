@@ -18,10 +18,7 @@ import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import { whilePanelAddressesChange } from "../servers/link-addresses";
 import { normalizePanelUrl, panelTargets } from "./panel-address";
-import {
-  passkeyLossSuffix,
-  passkeysBoundToThisAddress,
-} from "./panel-address-impact";
+import { passkeysBoundToThisAddress } from "./panel-address-impact";
 import {
   forgetRoutedFallback,
   panelFallbackUrl,
@@ -48,6 +45,7 @@ import {
   reachableHostIp,
   rememberPanelUrl,
 } from "./settings-store";
+import { activityText } from "../../i18n/activity-text";
 
 // https://deplo.build/docs/operations/cloudflare-tunnel
 
@@ -279,11 +277,11 @@ export async function setPanelTunnel(input: {
   const warning = stored ? await retirePanelTunnel(stored, saved) : null;
   await recordActivity(
     "instance",
-    (stored
-      ? `Moved the panel's Cloudflare Tunnel to ${url}`
-      : `Served the panel through a Cloudflare Tunnel at ${url}`) +
-      passkeyLossSuffix(lostPasskeys) +
-      (warning ? ` (${warning})` : ""),
+    activityText(stored ? "instance.tunnelMoved" : "instance.tunnelOn", {
+      url,
+      passkeys: lostPasskeys,
+      warning: warning || "none",
+    }),
     actor,
     null,
     teamId,
@@ -312,7 +310,7 @@ export async function replacePanelTunnelToken(
   await savePanelTunnel({ ...stored, apiTokenEnc: encryptSecret(token) });
   await recordActivity(
     "instance",
-    "Gave the panel's Cloudflare Tunnel a new API token",
+    activityText("instance.tunnelToken"),
     actor,
     null,
     teamId,
@@ -380,9 +378,11 @@ export async function disablePanelTunnel(
   const warning = await retirePanelTunnel(stored, null);
   await recordActivity(
     "instance",
-    `Turned off the panel's Cloudflare Tunnel and moved the panel to ${target}` +
-      passkeyLossSuffix(lostPasskeys) +
-      (warning ? ` (${warning})` : ""),
+    activityText("instance.tunnelOff", {
+      url: target,
+      passkeys: lostPasskeys,
+      warning: warning || "none",
+    }),
     actor,
     null,
     teamId,

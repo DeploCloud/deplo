@@ -17,6 +17,7 @@ import { getServerById, requireAdminServer } from "./roster";
 import type { Server } from "../../types/server";
 import type { Team } from "../../types/team";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function getServerTeamIds(serverId: string): Promise<string[]> {
   const rows = await getDb()
@@ -202,8 +203,11 @@ export async function setServerTeams(
   await recordActivity(
     "server",
     allTeams
-      ? `Made server ${server.name} available to all teams`
-      : `Set server ${server.name} access to ${teamIds.length} team${teamIds.length === 1 ? "" : "s"}`,
+      ? activityText("servers.allTeams", { server: server.name })
+      : activityText("servers.someTeams", {
+          server: server.name,
+          count: teamIds.length,
+        }),
     user.name,
     null,
     teamId,
