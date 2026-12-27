@@ -86,9 +86,9 @@ export function ConsolePane({
   probeShell: (containerName: string) => Promise<string | null>;
 }) {
   const t = useTranslations("monitoring.console");
-  const [active, setActive] = React.useState(
-    () => instances.find((i) => i.name === initialName) ?? instances[0],
-  );
+  const [picked, setPicked] = React.useState(initialName);
+  // A deploy renames the containers: the pane follows what the server has now.
+  const active = instances.find((i) => i.name === picked) ?? instances[0];
   const [shell, setShell] = React.useState<Shell>("auto");
   const [mode, setMode] = React.useState<"exec" | "attach">("exec");
   const [attachStatus, setAttachStatus] =
@@ -115,7 +115,7 @@ export function ConsolePane({
   function switchInstance(name: string) {
     const next = instances.find((i) => i.name === name);
     if (!next || next.name === active.name) return;
-    setActive(next);
+    setPicked(next.name);
     setMode("exec");
     setControls(null);
   }

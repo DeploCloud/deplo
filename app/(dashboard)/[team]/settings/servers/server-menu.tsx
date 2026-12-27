@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Copy, MoreHorizontal, RefreshCw, Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { copyText } from "@/lib/clipboard";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -51,9 +52,9 @@ export function ServerMenu({ server }: { server: ServerCardData }) {
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() =>
-              void navigator.clipboard
-                .writeText(server.ip)
-                .then(() => toast.success(tc("copied")))
+              void copyText(server.ip).then(
+                (ok) => ok && toast.success(tc("copied")),
+              )
             }
           >
             <Copy className="size-4" />
