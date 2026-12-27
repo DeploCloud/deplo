@@ -102,12 +102,46 @@ test("a host path the panel names is not read without admin, even into the stack
     }),
   );
 
-  assert.equal(res.moved, 1, "the named volume still came across");
+  assert.equal(res.moved, 0, "nor is a volume of a server that runs apps");
   assert.equal(
     state.agentCalls.some((c) => c.includes("/etc/dokploy/x")),
     false,
     state.agentCalls.join(" | "),
   );
+});
+
+test("a volume the panel names on a server that runs apps here needs admin", async () => {
+  await seedMigrationHostServer();
+  await db.execute(
+    "update servers set import_only = false where id = 'srv_migration_host'",
+  );
+  await db.execute(
+    `update users set is_instance_admin = false where id = '${USER_1}'`,
+  );
+  const runId = await openRun();
+  state.agentCalls = [];
+  const copy = () =>
+    asOwner(() =>
+      moveMigrationServiceData({
+        ...CONNECT,
+        runId,
+        sourceKind: "application",
+        sourceId: "dok-app-web",
+      }),
+    );
+  const res = await copy();
+  assert.equal(res.moved, 0);
+  assert.match(res.notes.join(" "), /needs instance admin/);
+  assert.equal(
+    state.agentCalls.some((c) => c.includes(":export")),
+    false,
+    state.agentCalls.join(" | "),
+  );
+
+  await db.execute(
+    `update users set is_instance_admin = true where id = '${USER_1}'`,
+  );
+  assert.ok((await copy()).moved > 0, "an admin still copies it");
 });
 
 test("a bind mount that names a FILE copies the file, not what surrounds it", async () => {

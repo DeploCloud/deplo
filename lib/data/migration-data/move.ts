@@ -287,9 +287,19 @@ async function runMoveMigrationServiceData(
         `${m.hostPath} is mounted at ${m.mountPath} on {panel}, but nothing of ${landed.targetName} mounts that path here - what is in it was not copied.`,
       );
   notes.push(...unfilledStackBinds(landed, binds));
+  const mayReadTheServer =
+    (await isInstanceAdmin()) && (await canMountHostVolumes());
   const mayCopyHostPaths =
-    bindsCopyFreely(binds, host.hostsNothing) ||
-    ((await isInstanceAdmin()) && (await canMountHostVolumes()));
+    bindsCopyFreely(binds, host.hostsNothing) || mayReadTheServer;
+  // The panel names the volumes: on a server that also runs apps, one could be another team's.
+  if (paired.value.length > 0 && !host.hostsNothing && !mayReadTheServer) {
+    const message = `${svc.name}'s data is on a server that also runs apps here. Copying it needs instance admin and the host-volumes permission, so nothing was copied.`;
+    return refuse({
+      message: `${message}${await startIfStopped()}`,
+      reason: message,
+      note: message,
+    });
+  }
 
   if (paired.value.length === 0 && binds.length === 0) {
     if (paired.unclear.length > 0)

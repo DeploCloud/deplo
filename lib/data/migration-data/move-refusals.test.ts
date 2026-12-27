@@ -194,6 +194,9 @@ test("a destination lost after the source stopped starts the source again", asyn
 test("a host directory left behind for want of admin still blocks the deploy", async () => {
   await seedMigrationHostServer();
   await db.execute(
+    "update servers set import_only = true where id = 'srv_migration_host'",
+  );
+  await db.execute(
     `update users set is_instance_admin = false where id = '${USER_1}'`,
   );
   const runId = await openRun();
