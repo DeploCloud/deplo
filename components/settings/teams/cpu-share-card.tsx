@@ -6,7 +6,10 @@ import {
   SettingCard,
   SettingItem,
 } from "@/components/settings/deplo-settings-panel/setting-item";
-import { UnitNumberInput } from "@/components/settings/logs-retention-card";
+import {
+  UnitNumberInput,
+  emptyNumber,
+} from "@/components/settings/logs-retention-card";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 
@@ -18,6 +21,7 @@ export function CpuShareCard({ ratio }: { ratio: number }) {
   const t = useTranslations("teams.lifecycle.admin.cpuShare");
   const draft = useSavedDraft(String(ratio), {
     anchor: "team-cpu-share-row",
+    problem: emptyNumber,
     save: (value) =>
       gqlAction(`mutation ($r: Float!) { setQuotaCpuOvercommit(ratio: $r) }`, {
         r: clampRatio(value),

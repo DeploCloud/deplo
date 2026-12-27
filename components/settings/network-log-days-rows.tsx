@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import {
   clampTo,
+  emptyNumber,
   UnitNumberInput,
 } from "@/components/settings/logs-retention-card";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
@@ -44,6 +45,7 @@ function NetworkLogDaysRow({
   const id = `${log}-log-days`;
   const draft = useSavedDraft(String(saved), {
     anchor: `${id}-row`,
+    problem: emptyNumber,
     save: async (value) => {
       const res = await gqlAction<{
         setNetworkLogDays: Pick<NetworkLogDaysChange, "notApplied">;

@@ -68,6 +68,28 @@ const PAGE = /* GraphQL */ `
   }
 `;
 
+interface Feed {
+  items: ActivityItem[];
+  done: boolean;
+}
+
+const start = (page: ActivityItem[], pageSize: number): Feed => ({
+  items: page,
+  done: page.length < pageSize,
+});
+
+/** A refreshed first page over what was loaded; one with nothing in common starts the list again. */
+export function withFresh(
+  feed: Feed,
+  page: ActivityItem[],
+  pageSize: number,
+): Feed {
+  const oldest = page.at(-1)?.id;
+  const at = feed.items.findIndex((i) => i.id === oldest);
+  if (at < 0) return start(page, pageSize);
+  return { ...feed, items: [...page, ...feed.items.slice(at + 1)] };
+}
+
 export function ActivityFeed({
   initialItems,
   appLinks,
@@ -84,8 +106,13 @@ export function ActivityFeed({
   showActor?: boolean;
 }) {
   const t = useTranslations("monitoring.activity");
-  const [items, setItems] = React.useState(initialItems);
-  const [done, setDone] = React.useState(initialItems.length < pageSize);
+  const [feed, setFeed] = React.useState(() => start(initialItems, pageSize));
+  const [shown, setShown] = React.useState(initialItems);
+  if (initialItems !== shown) {
+    setShown(initialItems);
+    setFeed(withFresh(feed, initialItems, pageSize));
+  }
+  const { items, done } = feed;
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const sentinel = React.useRef<HTMLDivElement>(null);
@@ -93,10 +120,11 @@ export function ActivityFeed({
   const loadMore = React.useCallback(async () => {
     setLoading(true);
     setError("");
+    const cursor = items.at(-1)?.cursor;
     const res = await gqlAction<{ activity: ActivityItem[] }>(PAGE, {
       ...variables,
       limit: pageSize,
-      cursor: items[items.length - 1]?.cursor,
+      cursor,
     });
     setLoading(false);
     if (!res.ok) {
@@ -104,8 +132,15 @@ export function ActivityFeed({
       return;
     }
     const page = res.data?.activity ?? [];
-    setItems((prev) => [...prev, ...page]);
-    if (page.length < pageSize) setDone(true);
+    // A refresh may have started the list again meanwhile: this page is not its next one.
+    setFeed((prev) =>
+      prev.items.at(-1)?.cursor === cursor
+        ? {
+            items: [...prev.items, ...page],
+            done: page.length < pageSize,
+          }
+        : prev,
+    );
   }, [items, pageSize, variables]);
 
   React.useEffect(() => {

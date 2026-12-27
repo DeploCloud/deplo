@@ -9,6 +9,7 @@ import {
   isComplete,
   moveCaret,
   pasteDigits,
+  refocus,
   typeOrFill,
 } from "@/lib/otp-field";
 import { cn } from "@/lib/utils";
@@ -49,9 +50,9 @@ export function OtpInput({
 
   const filledRef = React.useRef(value.length > 0);
   React.useEffect(() => {
-    const wasFilled = filledRef.current;
-    filledRef.current = value.length > 0;
-    if (!disabled && wasFilled && value.length === 0) focusBox(0);
+    const next = refocus(filledRef.current, value, disabled);
+    filledRef.current = next.filled;
+    if (next.focus) focusBox(0);
   }, [value, disabled, focusBox]);
 
   function apply(edit: { value: string; caret: number }) {

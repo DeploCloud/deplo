@@ -70,8 +70,11 @@ export function DateRangeFilter({
           <ChevronDown className="ml-auto size-4 shrink-0 opacity-50" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-auto gap-1 p-1">
-        <div className="w-40 shrink-0 space-y-0.5 border-r border-border pr-1">
+      <PopoverContent
+        align="start"
+        className="flex max-h-(--radix-popover-content-available-height) w-auto gap-1 overflow-y-auto p-1 max-sm:flex-col"
+      >
+        <div className="w-40 shrink-0 space-y-0.5 border-r border-border pr-1 max-sm:w-full max-sm:border-r-0 max-sm:pe-0">
           {[
             { value: "", label: t("allTime") },
             ...ACTIVITY_RANGES.map((r) => ({

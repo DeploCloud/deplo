@@ -23,7 +23,9 @@ import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { Spinner } from "@/components/ui/spinner";
 
-export const hostPart = (url: string) => url.replace(/^https?:\/\//i, "");
+// Trimmed: a pasted space made the same address look like a change to confirm.
+export const hostPart = (url: string) =>
+  url.trim().replace(/^https?:\/\//i, "");
 
 export function PanelAddressItem({
   settings,

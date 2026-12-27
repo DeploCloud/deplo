@@ -77,3 +77,13 @@ export function moveCaret(
 ): number {
   return reachable(value, index + step, length);
 }
+
+/** A cleared code puts the caret back; one cleared while the boxes are locked, once they open again. */
+export function refocus(
+  filled: boolean,
+  value: string,
+  disabled: boolean,
+): { filled: boolean; focus: boolean } {
+  const focus = filled && value === "" && !disabled;
+  return { filled: value !== "" || (filled && !focus), focus };
+}

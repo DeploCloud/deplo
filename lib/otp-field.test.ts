@@ -7,6 +7,7 @@ import {
   isComplete,
   moveCaret,
   pasteDigits,
+  refocus,
   typeDigit,
   typeOrFill,
 } from "./otp-field";
@@ -136,4 +137,20 @@ test("a single digit into an empty box behaves the same either way", () => {
     typeOrFill("12", 2, "3", true, L),
     typeDigit("12", 2, "3", L),
   );
+});
+
+test("a code cleared while the boxes are locked is refocused once they open", () => {
+  let filled = false;
+  const step = (value: string, disabled: boolean) => {
+    const next = refocus(filled, value, disabled);
+    filled = next.filled;
+    return next.focus;
+  };
+  assert.equal(step("", false), false, "nothing was typed yet");
+  assert.equal(step("123456", true), false, "sent as the last digit lands");
+  assert.equal(step("", true), false, "a locked box takes no focus");
+  assert.equal(step("", false), true);
+  assert.equal(step("", false), false, "once");
+  step("1", false);
+  assert.equal(step("", false), true, "cleared by hand");
 });

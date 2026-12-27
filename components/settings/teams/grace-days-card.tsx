@@ -9,6 +9,7 @@ import {
 import {
   UnitNumberInput,
   clampTo,
+  emptyNumber,
 } from "@/components/settings/logs-retention-card";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
@@ -19,6 +20,7 @@ export function GraceDaysCard({ days }: { days: number }) {
   const t = useTranslations("teams.lifecycle.admin.grace");
   const draft = useSavedDraft(String(days), {
     anchor: "team-closure-grace-row",
+    problem: emptyNumber,
     save: (value) =>
       gqlAction(
         `mutation ($days: Int!) { setTeamClosureGraceDays(days: $days) }`,

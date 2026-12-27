@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import {
   clampTo,
+  emptyNumber,
   UnitNumberInput,
 } from "@/components/settings/logs-retention-card";
 import { Collapse } from "@/components/shared/collapse";
@@ -36,6 +37,7 @@ function useRetentionDraft(
       field === "deploymentsKept"
         ? "deployments-kept-row"
         : "activity-kept-row",
+    problem: emptyNumber,
     save: (value) =>
       gqlAction(
         `mutation($n: Int!) {

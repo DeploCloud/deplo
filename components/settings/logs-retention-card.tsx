@@ -12,6 +12,9 @@ import { MAX_LOG_RANGE_DAYS, MIN_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 export const clampTo = (min: number, max: number, value: string) =>
   Math.min(max, Math.max(min, Math.trunc(Number(value) || min)));
 
+/** An emptied field is not the smallest number: the save bar holds the save and points at it. */
+export const emptyNumber = (value: string) => (value.trim() ? null : "empty");
+
 export function UnitNumberInput({
   id,
   min,
@@ -57,6 +60,7 @@ export function LogsRetentionCard({ logMaxDays }: { logMaxDays: number }) {
     clampTo(MIN_LOG_RANGE_DAYS, MAX_LOG_RANGE_DAYS, value);
   const draft = useSavedDraft(String(logMaxDays), {
     anchor: "log-max-days-row",
+    problem: emptyNumber,
     save: (value) =>
       gqlAction(
         `mutation($days: Int!) {
