@@ -53,6 +53,8 @@ const CONNECT = {
 let calls: string[] = [];
 let stopsAfter = 1;
 let statusReads = 0;
+// Reads before the panel says exited: until then a stopping service is degraded.
+let exitsAfter = 0;
 let running = true;
 
 const BIND_COMPOSE = [
@@ -155,7 +157,11 @@ function fakeCoolify() {
         name: "web",
         environment_id: 2,
         build_pack: "nixpacks",
-        status: running ? "running:healthy" : "exited",
+        status: running
+          ? "running:healthy"
+          : statusReads < exitsAfter
+            ? "degraded:unhealthy"
+            : "exited",
       });
     }
     if (/\/storages$/.test(path))
@@ -325,6 +331,7 @@ beforeEach(async () => {
   agentCalls = [];
   statusReads = 0;
   stopsAfter = 1;
+  exitsAfter = 0;
   running = true;
   hostPaths = {
     srv_migration_host: {
@@ -505,6 +512,22 @@ test("the stop waits for the container to actually be down", async () => {
   const lastStatusRead = calls.lastIndexOf("GET applications/app-web");
   const stopIndex = calls.findIndex((c) => c.endsWith("/stop"));
   assert.ok(lastStatusRead > stopIndex);
+});
+
+test("half stopped is not stopped: a degraded service is waited for", async () => {
+  exitsAfter = 4;
+  await seedPanelHost();
+  const runId = await openRun();
+  const res = await asOwner(() =>
+    moveMigrationServiceData({
+      ...CONNECT,
+      runId,
+      sourceKind: "application",
+      sourceId: "app-web",
+    }),
+  );
+  assert.ok(statusReads >= 4, `only ${statusReads} status reads`);
+  assert.ok(res.moved >= 1);
 });
 
 test("a bind mount under the panel's data directory crosses too", async () => {

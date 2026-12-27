@@ -50,6 +50,7 @@ import {
   type ImportItemDTO,
 } from "./run-report";
 import {
+  folderNamed,
   loadService,
   nameOf,
   nameOfService,
@@ -578,11 +579,10 @@ async function landOutsideProjects(
   if (landing.kind === "top") return { folderId: null };
   let parentId: string | null = null;
   for (const f of landing.folders) {
-    const key = f.name.trim().toLowerCase();
-    const here = (await listFolders()).find(
-      (x) =>
-        (x.parentId ?? null) === parentId &&
-        x.name.trim().toLowerCase() === key,
+    const here: { id: string } | undefined = folderNamed(
+      await listFolders(),
+      parentId,
+      f.name,
     );
     if (here) {
       await report.add({

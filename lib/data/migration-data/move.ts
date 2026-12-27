@@ -18,6 +18,7 @@ import {
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 
 import { sourceClient, StopAcceptedError } from "../../migration/source";
+import { PanelUnreachableError } from "../../migration/transport";
 import { withPanel } from "../../migration/map/source-platform";
 import {
   isDataHostPath,
@@ -205,7 +206,7 @@ async function runMoveMigrationServiceData(
   if (!(await ownRun(input.runId, teamId, c.baseUrl)))
     throw userError("migrations.runNotInTeam");
 
-  const svc = (await sourceServices(c)).find(
+  const svc = (await sourceServices(c, [input.sourceId])).find(
     (s) => s.kind === input.sourceKind && s.id === input.sourceId,
   );
   if (!svc) {
@@ -258,8 +259,10 @@ async function runMoveMigrationServiceData(
   let stoppedThere =
     stoppedBefore &&
     !(await dataAlreadyCopiedInto(input.runId, landed.targetId));
-  const owedStart = state.running || stoppedThere;
-  const ranBefore = state.running || stoppedBefore;
+  // Running, or the panel would not say: neither is safe to read, and both are owed their start back.
+  const mayRun = state.running || state.runningUnknown === true;
+  const owedStart = mayRun || stoppedThere;
+  const ranBefore = mayRun || stoppedBefore;
   const startAgainThere = async (): Promise<string> => {
     try {
       await sourceClient(c).startService(input.sourceKind, input.sourceId);
@@ -416,7 +419,7 @@ async function runMoveMigrationServiceData(
   try {
     if (!live) {
       // Recorded first: a stop can take minutes, and a Deplo that dies in it has to know what it owes.
-      if (state.running || state.runningUnknown)
+      if (mayRun)
         await recordSourceStopped(
           input.runId,
           input.sourceId,
@@ -427,13 +430,26 @@ async function runMoveMigrationServiceData(
     }
   } catch (e) {
     const why = e instanceof Error ? e.message : `${panel} refused`;
-    if (state.running) {
+    if (mayRun) {
+      if (e instanceof PanelUnreachableError) {
+        const undone = await startAgainThere();
+        // No answer is not a refusal: that stop may still finish after this start, so the run's end starts it once more.
+        await recordSourceStopped(
+          input.runId,
+          input.sourceId,
+          input.sourceKind,
+        );
+        return refuse({
+          message: `{panel} did not confirm that ${svc.name} stopped (${why}), so its data was not copied. ${undone} Run the copy again.`,
+          reason: `${panel} did not confirm that ${svc.name} stopped, so its data was never copied`,
+        });
+      }
       let undone = "";
       if (e instanceof StopAcceptedError)
         undone = ` ${await startAgainThere()}`;
       else await forgetSourceStopped(input.runId, input.sourceId);
       return refuse({
-        message: `${svc.name} is still running on {panel} and would not stop (${why}), so its data was not copied - copying a volume being written to would arrive corrupted.${undone} Run the copy again.`,
+        message: `${svc.name} ${state.running ? "is" : "may be"} still running on {panel} and would not stop (${why}), so its data was not copied - copying a volume being written to would arrive corrupted.${undone} Run the copy again.`,
         reason: `${svc.name} would not stop on ${panel}, so its data was never copied`,
       });
     }
@@ -586,7 +602,11 @@ async function settle(o: {
         ? `${svc.name} still serves on {panel}, and ${landed.targetName} here is a copy of it. Press Deploy to start the copy, and move the domains over when you want the traffic to follow.`
         : `${svc.name} still serves on {panel}. Point your apps at ${landed.targetName} when you switch over.`,
     );
-  else if (tally.moved > 0 && landed.targetKind === "app")
+  else if (
+    tally.moved > 0 &&
+    tally.lost.length === 0 &&
+    landed.targetKind === "app"
+  )
     notes.push(stoppedOnBothSides);
   if (tally.empty > 0 && tally.moved === 0)
     notes.push(

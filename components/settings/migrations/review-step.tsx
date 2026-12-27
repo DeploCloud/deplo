@@ -8,6 +8,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { AdvancedSection } from "@/components/apps/wizard/advanced-section";
+import { ConfirmAction } from "@/components/shared/confirm-action";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -320,6 +321,10 @@ export function ReviewStep({
   const chosenNames = pickable
     .filter((s) => chosen.has(s.sourceId))
     .map((s) => s.name);
+  const alreadyHere = pickable
+    .filter((s) => chosen.has(s.sourceId) && s.status === "exists")
+    .map((s) => s.name)
+    .join(", ");
   const panel = useSourceCopy(kind).mention;
   const picked = (g: ReviewGroup) =>
     g.plan.projects
@@ -327,6 +332,19 @@ export function ReviewStep({
       .some((s) => chosen.has(s.sourceId)) ||
     emptyPicked(g.plan, chosen).length > 0;
   const running = groups.filter(picked).length;
+  const startLabel =
+    running > 1 ? t("migrateTeams", { count: running }) : t("start");
+  const startButton = (
+    <Button
+      onClick={alreadyHere ? undefined : onStart}
+      disabled={
+        starting || chosen.size === 0 || servers.length === 0 || ports.blocked
+      }
+    >
+      {starting && <Spinner className="size-4" />}
+      {startLabel}
+    </Button>
+  );
 
   return (
     <StepShell
@@ -336,12 +354,12 @@ export function ReviewStep({
       lead={t("lead")}
     >
       {!canExposePorts && ports.count > 0 && (
-        <PortsNotice>{t("noPorts", { count: ports.count })}</PortsNotice>
+        <WarningNotice>{t("noPorts", { count: ports.count })}</WarningNotice>
       )}
       {ports.unreachable.length > 0 && (
-        <PortsNotice>
+        <WarningNotice>
           {t("portsUnchecked", { servers: ports.unreachable.join(", ") })}
-        </PortsNotice>
+        </WarningNotice>
       )}
 
       {servers.length === 0 ? (
@@ -468,28 +486,34 @@ export function ReviewStep({
         </div>
       )}
 
+      {alreadyHere && (
+        <WarningNotice>{t("replaced", { names: alreadyHere })}</WarningNotice>
+      )}
+
       <div className="flex justify-between">
         <Button variant="outline" onClick={onBack} disabled={starting}>
           {tc("back")}
         </Button>
-        <Button
-          onClick={onStart}
-          disabled={
-            starting ||
-            chosen.size === 0 ||
-            servers.length === 0 ||
-            ports.blocked
-          }
-        >
-          {starting && <Spinner className="size-4" />}
-          {running > 1 ? t("migrateTeams", { count: running }) : t("start")}
-        </Button>
+        {alreadyHere ? (
+          <ConfirmAction
+            trigger={startButton}
+            title={t("replaceTitle")}
+            description={t("replaced", { names: alreadyHere })}
+            confirmLabel={startLabel}
+            onConfirm={async () => {
+              onStart();
+              return { ok: true as const };
+            }}
+          />
+        ) : (
+          startButton
+        )}
       </div>
     </StepShell>
   );
 }
 
-function PortsNotice({ children }: { children: React.ReactNode }) {
+function WarningNotice({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-wash-strong px-3 py-2 text-sm leading-relaxed text-warning">
       <TriangleAlert className="mt-0.5 size-4 shrink-0" />

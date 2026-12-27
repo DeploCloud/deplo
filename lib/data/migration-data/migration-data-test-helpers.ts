@@ -181,6 +181,10 @@ export const state = {
   sourceRunning: true,
   startRefusesNoContainer: false,
   stopRefusal: "",
+  // The panel's proxy gives up on the stop: nobody knows whether it went through.
+  stopUnanswered: false,
+  startAnswers: false,
+  uninspectable: "",
   targetStopRefusal: "",
   refuseConnect: new Set<string>(),
   goneAfterStop: false,
@@ -221,6 +225,8 @@ function fakeSource() {
       return json(CONTAINERS[url.searchParams.get("appName") ?? ""] ?? []);
     if (procedure === "docker.getConfig") {
       const id = url.searchParams.get("containerId") ?? "";
+      if (id === state.uninspectable)
+        return new Response("busy", { status: 500 });
       const row = INSPECT[id] as { Mounts?: unknown[] } | undefined;
       return json(
         row
@@ -235,7 +241,10 @@ function fakeSource() {
           : {},
       );
     }
+    if (procedure.endsWith(".start") && state.startAnswers)
+      return json({ ok: true });
     if (procedure.endsWith(".stop")) {
+      if (state.stopUnanswered) return new Response("", { status: 504 });
       if (state.stopRefusal)
         return new Response(JSON.stringify({ message: state.stopRefusal }), {
           status: 500,
@@ -491,6 +500,9 @@ export async function resetHarness(): Promise<void> {
   state.sourceRunning = true;
   state.startRefusesNoContainer = false;
   state.stopRefusal = "";
+  state.stopUnanswered = false;
+  state.startAnswers = false;
+  state.uninspectable = "";
   state.targetStopRefusal = "";
   state.refuseConnect.clear();
   state.goneAfterStop = false;

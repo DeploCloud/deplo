@@ -1,11 +1,14 @@
 import "server-only";
 
 import { blocker, isBlocking, noteText, type Note } from "../../migration/note";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { migrationRunDbHosts as dbHostsTable } from "../../db/schema/control-plane/migration";
+import {
+  migrationRunDbHosts as dbHostsTable,
+  migrationRunItems as itemsTable,
+} from "../../db/schema/control-plane/migration";
 import { requireActiveTeamId } from "../../membership";
 import { sourceClient } from "../../migration/source";
 import type { SourceCredential } from "../../migration/source";
@@ -25,6 +28,31 @@ import type { Report } from "./run-report";
 import type { SourceService } from "./source-tree";
 import { landSourceBackups, type LandedDestinations } from "./source-backups";
 import { pausedNote } from "./live-copy-schedules";
+
+/** The database an earlier import made of this very service here: it may have had to take another name. */
+export async function importedDatabase(
+  teamId: string,
+  sourceId: string,
+  environmentId: string | null,
+): Promise<{ id: string } | undefined> {
+  const [row] = await getDb()
+    .select({ id: databasesTable.id })
+    .from(itemsTable)
+    .innerJoin(databasesTable, eq(databasesTable.id, itemsTable.targetId))
+    .where(
+      and(
+        eq(itemsTable.sourceId, sourceId),
+        eq(itemsTable.targetKind, "database"),
+        eq(itemsTable.outcome, "created"),
+        eq(databasesTable.teamId, teamId),
+        environmentId
+          ? eq(databasesTable.environmentId, environmentId)
+          : isNull(databasesTable.environmentId),
+      ),
+    )
+    .limit(1);
+  return row;
+}
 
 export async function importDatabaseService(
   c: SourceCredential,
@@ -78,12 +106,16 @@ export async function importDatabaseService(
         )
     )[0];
   const clash = await taken(spec.name);
-  if (clash && clash.environmentId === opts.environmentId) {
+  const here =
+    clash?.environmentId === opts.environmentId
+      ? clash
+      : await importedDatabase(teamId, svc.id, opts.environmentId);
+  if (here) {
     const extra: Note[] = [];
     const schedules = await landSourceBackups(
       row.backups,
       opts.destinations,
-      { kind: "database", id: clash.id, name: spec.name },
+      { kind: "database", id: here.id, name: spec.name },
       extra,
       row.backupRuns,
       paused,
@@ -96,7 +128,7 @@ export async function importDatabaseService(
       sourceName: name,
       outcome: "skipped",
       targetKind: "database",
-      targetId: clash.id,
+      targetId: here.id,
       message: [
         "A database with this name is already in this environment, so it is the one that is kept - its data is copied again in this same import.",
         ...extra.filter((n) => !isBlocking(n)).map(noteText),
@@ -106,7 +138,7 @@ export async function importDatabaseService(
       svc.kind,
       name,
       extra.filter(isBlocking),
-      { kind: "database", id: clash.id },
+      { kind: "database", id: here.id },
       svc.id,
     );
     return;

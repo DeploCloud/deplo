@@ -1,6 +1,7 @@
 import {
   asOwner,
   CONNECT,
+  CONTAINERS,
   closeHarness,
   openHarness,
   openRun,
@@ -14,7 +15,10 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { TestDb } from "../../db/test-harness";
-import { migrationRunItems as itemsTable } from "../../db/schema/control-plane/migration";
+import {
+  migrationRunItems as itemsTable,
+  migrationRunTargets as targetsTable,
+} from "../../db/schema/control-plane/migration";
 import { SERVER_1 } from "../app-graph-test-helpers";
 import { moveMigrationServiceData } from "./move";
 
@@ -67,6 +71,94 @@ test("a stop Dokploy refuses on a RUNNING service copies nothing", async () => {
     state.volumes[SERVER_1]["deplo-blink-web-uploads"],
     before,
     "a volume being written to must never be read out from under the writer",
+  );
+});
+
+test("a stop nobody confirms copies nothing, and the source is started now and again at the end", async () => {
+  await seedMigrationHostServer();
+  state.stopUnanswered = true;
+  state.startAnswers = true;
+  const before = state.volumes[SERVER_1]["deplo-blink-web-uploads"];
+
+  const runId = await openRun();
+  await db.insert(targetsTable).values({
+    id: "dtgt_web",
+    runId,
+    projectId: "dok-prj-blink",
+    projectName: "Blink",
+    serviceId: "dok-app-web",
+    state: "done",
+  });
+  const res = await asOwner(() =>
+    moveMigrationServiceData({
+      ...CONNECT,
+      runId,
+      sourceKind: "application",
+      sourceId: "dok-app-web",
+    }),
+  );
+  assert.equal(res.moved, 0);
+  assert.equal(res.failed, 1);
+  assert.deepEqual(state.volumes[SERVER_1]["deplo-blink-web-uploads"], before);
+  assert.ok(state.calls.includes("application.start"), state.calls.join(" "));
+  const [target] = await db.select().from(targetsTable);
+  assert.ok(target.stoppedAt, "that stop may still finish after the start");
+  const failure = (await db.select().from(itemsTable)).find(
+    (i) => i.outcome === "failed",
+  );
+  assert.match(
+    failure?.message ?? "",
+    /did not confirm that blink-web stopped.*was started again/,
+  );
+});
+
+test("a service the panel cannot vouch for is not read when its stop is refused", async () => {
+  await seedMigrationHostServer();
+  state.stopRefusal = "Command execution failed";
+  state.sourceRunning = false;
+  state.uninspectable = "ct-silent";
+  const listed = CONTAINERS["blink-web-abc"];
+  CONTAINERS["blink-web-abc"] = [
+    ...listed,
+    { containerId: "ct-silent", name: "blink-web-abc.2", state: "running" },
+  ];
+  try {
+    const runId = await openRun();
+    const res = await asOwner(() =>
+      moveMigrationServiceData({
+        ...CONNECT,
+        runId,
+        sourceKind: "application",
+        sourceId: "dok-app-web",
+      }),
+    );
+    assert.equal(res.moved, 0);
+    assert.equal(res.failed, 1);
+    assert.equal(
+      state.agentCalls.some((c) => c.includes(":export:")),
+      false,
+      state.agentCalls.join(" "),
+    );
+  } finally {
+    CONTAINERS["blink-web-abc"] = listed;
+  }
+});
+
+test("one service's copy asks the panel about that service alone", async () => {
+  await seedMigrationHostServer();
+  const runId = await openRun();
+  state.calls = [];
+  await asOwner(() =>
+    moveMigrationServiceData({
+      ...CONNECT,
+      runId,
+      sourceKind: "application",
+      sourceId: "dok-app-web",
+    }),
+  );
+  assert.deepEqual(
+    state.calls.filter((c) => c.endsWith(".one")),
+    ["application.one"],
   );
 });
 

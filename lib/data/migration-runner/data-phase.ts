@@ -8,6 +8,7 @@ import { publishMigrationChanged } from "../../graphql/pubsub";
 import { formatBytes } from "../../utils";
 import { dataAlreadyCopiedInto, markDataCopyFailed } from "../data-copy";
 import { moveMigrationServiceData } from "../migration-data/move";
+import { servicesCopiedInRun } from "../migration-data/recopy";
 import {
   planMigrationDataMove,
   servicesLeftOut,
@@ -26,7 +27,7 @@ import {
   lostLeases,
   panelNameFor,
 } from "./runner-state";
-import { stopped } from "./stop";
+import { putSourcesBack, stopped } from "./stop";
 
 async function markUncopied(
   row: RunRow,
@@ -218,6 +219,17 @@ export async function runDataPhase(
       } Invite them from Members.`,
     });
   }
+  // What this run stopped and did not copy whole runs again there: nobody comes back for it once the key is gone.
+  const copied = await servicesCopiedInRun(row.id);
+  const back = await putSourcesBack(row, (id) => copied.has(id));
+  if (back)
+    await appendRunItem(row.id, panelNameFor(row), {
+      path: "Migration",
+      sourceKind: "run",
+      sourceName: "Migration",
+      outcome: "manual",
+      message: back,
+    });
   await finishMigration(row.id);
   await getDb()
     .update(runsTable)

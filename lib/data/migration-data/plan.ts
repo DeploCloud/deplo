@@ -159,7 +159,7 @@ export async function planMigrationDataMove(
     return p;
   };
 
-  for (const svc of await sourceServices(c)) {
+  for (const svc of await sourceServices(c, targets.keys())) {
     const target = targets.get(svc.id);
     if (!target) continue;
     const landed = await landedFor(teamId, target);

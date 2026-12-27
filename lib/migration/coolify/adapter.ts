@@ -509,12 +509,13 @@ async function stopService(
   let allowed = 0;
   for (;;) {
     const state = await resourceState(c, group, id);
-    if (!state.status.startsWith("running")) return;
+    // Degraded, restarting or no answer: something of it may still be writing.
+    if (state.status.startsWith("exited")) return;
     if (!allowed)
       allowed = stopDeadlineMs(composeServices(state.compose).length);
     if (Date.now() - started >= allowed)
       throw new StopAcceptedError(
-        `Coolify accepted the stop for that service but still reported it running ${Math.round(allowed / 1000)} seconds later.`,
+        `Coolify accepted the stop for that service but had not reported it stopped ${Math.round(allowed / 1000)} seconds later.`,
       );
     await new Promise((r) => setTimeout(r, STOP_POLL_MS));
   }

@@ -3,7 +3,7 @@ import { MIGRATION_PLATFORMS } from "@/lib/migration/source";
 
 export const MigrationPlanStatusEnum = builder.enumType("MigrationPlanStatus", {
   description:
-    "What the preview thinks will happen to one service on the panel. new = it will be created. exists = something with that name is already here, so it is left alone. unsupported = Deplo has no such thing (a keydb database, a service the panel would not return). needs_grant = it can only be created by someone holding the host-volumes or expose-ports grant.",
+    "What the preview thinks will happen to one service on the panel. new = it will be created. exists = something with that name is already here: it is never created twice, and picking it copies the data an earlier migration brought again, over the data here. unsupported = Deplo has no such thing (a keydb database, a service the panel would not return). needs_grant = it can only be created by someone holding the host-volumes or expose-ports grant.",
   values: ["new", "exists", "unsupported", "needs_grant"] as const,
 });
 

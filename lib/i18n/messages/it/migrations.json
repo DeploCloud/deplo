@@ -214,6 +214,8 @@
     "liveCopy": "Lascia tutto in funzione su {panel}",
     "liveCopyHint": "Crea una copia per test o staging. I database arrivano come istantanea, i file vengono copiati mentre le App continuano a scrivere, e cron, backup e deploy al push arrivano spenti. Scegli tu quando passare.",
     "stopped": "<n>{count}</n> {count, plural, one {servizio viene fermato su {panel} all'avvio e non viene riavviato.} other {servizi vengono fermati su {panel} all'avvio e non vengono riavviati.}}",
+    "replaced": "Già qui: {names}. I dati portati da una migrazione precedente vengono copiati di nuovo e sostituiscono quelli attuali.",
+    "replaceTitle": "Sostituire i dati qui?",
     "migrateTeams": "Migra {count, plural, one {# team} other {# team}}",
     "start": "Avvia la migrazione"
   },

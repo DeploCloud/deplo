@@ -29,9 +29,12 @@ export interface SourceService {
   composeFile: string | null;
 }
 
+// Only the services asked for: each one costs the panel several requests, and it limits how many it takes.
 export async function sourceServices(
   c: SourceCredential,
+  only: Iterable<string>,
 ): Promise<SourceService[]> {
+  const wanted = new Set(only);
   const stubs: {
     kind: string;
     id: string;
@@ -57,7 +60,9 @@ export async function sourceServices(
 
   const out: (SourceService | null)[] = new Array(stubs.length).fill(null);
   await mapLimit(
-    stubs.map((stub, index) => ({ stub, index })),
+    stubs
+      .filter((stub) => wanted.has(stub.id))
+      .map((stub, index) => ({ stub, index })),
     5,
     async ({ stub, index }) => {
       const detail = await sourceClient(c)

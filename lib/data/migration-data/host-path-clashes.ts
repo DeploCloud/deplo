@@ -78,7 +78,7 @@ export async function runTwinFor(
     ([, t]) => t.targetKind === "app" && t.targetId === ownerAppId,
   )?.[0];
   if (!sourceId || sourceId === svc.id) return false;
-  const other = (await sourceServices(c)).find((s) => s.id === sourceId);
+  const [other] = await sourceServices(c, [sourceId]);
   return other != null && other.serverId === svc.serverId;
 }
 

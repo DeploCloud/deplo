@@ -16,6 +16,7 @@ import type {
   SourceApplication,
   SourceCompose,
   SourceDatabase,
+  SourceLanding,
 } from "../../migration/model";
 import {
   mapBuildSettings,
@@ -30,6 +31,7 @@ import { mapDomains } from "../../migration/map/domains";
 import { envEntriesOf, envNeedsInterpolation } from "../../migration/map/env";
 import { withPanel } from "../../migration/map/source-platform";
 import { listEnvironmentsForProject } from "../environments";
+import { listFolders } from "../folders";
 import { listProjects } from "../projects/read";
 import {
   assertImportGate,
@@ -42,7 +44,14 @@ import {
   composeBlockers,
   composePlatform,
 } from "./compose-notes";
-import { loadService, nameOf, nameOfService, servicesOf } from "./source-tree";
+import { importedDatabase } from "./database-import";
+import {
+  folderNamed,
+  loadService,
+  nameOf,
+  nameOfService,
+  servicesOf,
+} from "./source-tree";
 import { adoptMigrationSources } from "./source-agents";
 import {
   planMachines,
@@ -174,7 +183,9 @@ export async function scanMigrationSource(
   const planned: PlanProject[] = [];
   for (const p of projects) {
     const projectKey = p.name.trim().toLowerCase();
-    const existingProject = existing.projects.get(projectKey) ?? null;
+    const existingProject = p.landing
+      ? null
+      : (existing.projects.get(projectKey) ?? null);
     const environments: PlanEnvironment[] = [];
 
     for (const env of p.environments ?? []) {
@@ -240,8 +251,15 @@ export async function scanMigrationSource(
           );
 
           if (line.targetKind === "database") {
-            const key = line.name.trim().toLowerCase();
-            if (existing.databases.has(key)) line.status = "exists";
+            const place = p.landing ? OUTSIDE : existingEnv;
+            const key = `${place}:${line.name.trim().toLowerCase()}`;
+            if (
+              place &&
+              (existing.databases.has(key) ||
+                (!opts.newTeam &&
+                  (await importedDatabase(teamId, svc.id, existingEnv))))
+            )
+              line.status = "exists";
             const mappedDb = mapDatabase(svc.kind as SourceDbKind, {
               ...(detail as SourceDatabase),
               name: line.name,
@@ -252,10 +270,14 @@ export async function scanMigrationSource(
             return;
           }
 
-          const homeKey = existingEnv
-            ? `${existingEnv}:${line.name.trim().toLowerCase()}`
-            : null;
-          if (homeKey && existing.apps.has(homeKey)) line.status = "exists";
+          const home = p.landing
+            ? placeOutside(p.landing, existing.folders)
+            : existingEnv;
+          if (
+            home &&
+            existing.apps.has(`${home}:${line.name.trim().toLowerCase()}`)
+          )
+            line.status = "exists";
 
           const isCompose = svc.kind === "compose";
           const scanned = envEntriesOf(detail as SourceApplication);
@@ -402,9 +424,29 @@ export async function scanMigrationSource(
   };
 }
 
+// The place of what sits in no Environment and no folder.
+const OUTSIDE = "top";
+
+// Where the import lands a group outside every project; null while its folder is not here yet.
+function placeOutside(
+  landing: SourceLanding,
+  folders: ExistingNames["folders"],
+): string | null {
+  if (landing.kind === "top") return OUTSIDE;
+  let at: string | null = null;
+  for (const f of landing.folders) {
+    const here: { id: string } | undefined = folderNamed(folders, at, f.name);
+    if (!here) return null;
+    at = here.id;
+  }
+  return at ?? OUTSIDE;
+}
+
+// Apps and databases are keyed by where they sit and their name, as the import matches them.
 interface ExistingNames {
   projects: Map<string, string>;
   environments: Map<string, string>;
+  folders: Awaited<ReturnType<typeof listFolders>>;
   apps: Map<string, string>;
   databases: Map<string, string>;
 }
@@ -413,6 +455,7 @@ function nothingHere(): ExistingNames {
   return {
     projects: new Map(),
     environments: new Map(),
+    folders: [],
     apps: new Map(),
     databases: new Map(),
   };
@@ -432,22 +475,34 @@ async function existingNames(teamId: string): Promise<ExistingNames> {
       id: appsTable.id,
       name: appsTable.name,
       environmentId: appsTable.environmentId,
+      folderId: appsTable.folderId,
     })
     .from(appsTable)
     .where(eq(appsTable.teamId, teamId));
   const apps = new Map<string, string>();
   for (const a of appRows)
-    if (a.environmentId)
-      apps.set(`${a.environmentId}:${a.name.trim().toLowerCase()}`, a.id);
+    apps.set(
+      `${a.environmentId ?? a.folderId ?? OUTSIDE}:${a.name.trim().toLowerCase()}`,
+      a.id,
+    );
 
   const dbRows = await getDb()
-    .select({ id: databasesTable.id, name: databasesTable.name })
+    .select({
+      id: databasesTable.id,
+      name: databasesTable.name,
+      environmentId: databasesTable.environmentId,
+    })
     .from(databasesTable)
     .where(eq(databasesTable.teamId, teamId));
   const databases = new Map<string, string>();
-  for (const d of dbRows) databases.set(d.name.trim().toLowerCase(), d.id);
+  for (const d of dbRows)
+    databases.set(
+      `${d.environmentId ?? OUTSIDE}:${d.name.trim().toLowerCase()}`,
+      d.id,
+    );
 
-  return { projects, environments, apps, databases };
+  const folders = await listFolders();
+  return { projects, environments, folders, apps, databases };
 }
 
 async function hostnamesOwnedElsewhere(

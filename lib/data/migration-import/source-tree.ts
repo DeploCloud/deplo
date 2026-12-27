@@ -65,6 +65,19 @@ export async function nameOfService(
     .catch(() => svc.id);
 }
 
+/** The folder of this name under this parent, as an import matches it. */
+export function folderNamed(
+  folders: { id: string; name: string; parentId?: string | null }[],
+  parentId: string | null,
+  name: string,
+): { id: string } | undefined {
+  const key = name.trim().toLowerCase();
+  return folders.find(
+    (f) =>
+      (f.parentId ?? null) === parentId && f.name.trim().toLowerCase() === key,
+  );
+}
+
 export function truncateName(name: string): string {
   const MAX = 60;
   const trimmed = name.trim();

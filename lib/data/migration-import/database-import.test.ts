@@ -6,6 +6,7 @@ import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { eq } from "drizzle-orm";
 import { decryptSecret } from "../../crypto";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { envVars as envVarsTable } from "../../db/schema/control-plane/env-vars";
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
@@ -14,7 +15,7 @@ import { getMigrationRun } from "./run-queries";
 import { writeTeamCeiling } from "../team-lifecycle/ceiling";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
 import { SERVER_1 } from "../app-graph-test-helpers";
-import { settleProvisioning } from "../backup-test-helpers";
+import { seedDatabase, settleProvisioning } from "../backup-test-helpers";
 import { importMigrationProject } from "./project-import";
 import { beginMigration } from "./run-lifecycle";
 import { scanMigrationSource } from "./scan";
@@ -263,6 +264,28 @@ test("without the publish-ports grant the port is dropped, and the report says w
   const row = await dbRowOf(db, "blink-db");
   assert.equal(row?.exposedPublicly, false);
   assert.match(await notesOf(runId), /permission to publish ports/);
+});
+
+test("a name another Environment uses hides nothing, and a second import finds its own", async () => {
+  await provisionServer1(db);
+  await seedDatabase(db, { id: "db_theirs", name: "blink-db" });
+  const status = async () =>
+    (
+      await asOwner(() => scanMigrationSource(CONNECT))
+    ).projects[0].environments[0].services.find((s) => s.kind === "postgres")
+      ?.status;
+  assert.equal(await status(), "new");
+
+  for (let run = 0; run < 2; run++) {
+    const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+    await importProject(runId, "dok-prj-blink");
+    await settleProvisioning(db);
+    assert.equal(await status(), "exists");
+  }
+  assert.deepEqual(
+    (await db.select().from(databasesTable)).map((d) => d.name).sort(),
+    ["blink-db", "blink-db-blink"],
+  );
 });
 
 test("an imported database lands in the Environment its apps did", async () => {
