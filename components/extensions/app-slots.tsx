@@ -168,6 +168,7 @@ function SlotRow({
       </div>
       <RowActions
         title={slot.title}
+        min={1}
         actions={slot.actions.map((a) => ({
           label: a.label,
           icon: iconOf(a),

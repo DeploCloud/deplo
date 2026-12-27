@@ -24,18 +24,21 @@ export interface RowAction {
   disabled?: boolean;
 }
 
-/** Below md a row with two or more actions shows one kebab; md+ keeps the inline buttons in `children`. */
+/** Below md a row with `min` or more actions shows one kebab; md+ keeps the inline buttons in `children`. */
 export function RowActions({
   title,
   actions,
+  min = 2,
   children,
 }: {
   title: string;
   actions: (RowAction | false | null | undefined)[];
+  // 1 where the words of a lone button leave the row's title no room.
+  min?: number;
   children?: React.ReactNode;
 }) {
   const shown = actions.filter((a): a is RowAction => Boolean(a));
-  if (shown.length < 2) return <>{children}</>;
+  if (shown.length < min) return <>{children}</>;
   return (
     <>
       <div className="contents max-md:hidden">{children}</div>
