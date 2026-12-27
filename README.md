@@ -52,8 +52,6 @@ Your dashboard comes up on a generated address like `https://deplo-cb00710a.depl
 - **Built for teams**: fine-grained access for every member, an activity log, 2FA and API tokens.
 - **The shell is optional**: useful for experts, never required.
 
-Deplo is in beta: rough edges are expected, and 1.0 is planned for Q4 2026.
-
 ## Learn more
 
 - [Deploy your first app](https://deplo.build/docs/getting-started/first-app)
