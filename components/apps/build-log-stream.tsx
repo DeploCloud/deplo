@@ -33,6 +33,7 @@ import {
 } from "@/lib/deployment-status";
 import { stripAnsi } from "@/lib/ansi";
 import { levelLabelPadded } from "@/lib/log-levels";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { formatClockTime } from "@/lib/utils";
 import type {
   DeploymentStatus,
@@ -96,6 +97,7 @@ export function BuildLogStream({
   levelFilter?: { levels: LogLevel[] };
 }) {
   const t = useTranslations("deployments.buildLog");
+  const hydrated = useHydrated();
   const ts = useTranslations("shared");
   const [logs, setLogs] = React.useState<LogLine[]>([]);
   const [status, setStatus] = React.useState<DeploymentStatus>(initialStatus);
@@ -209,7 +211,7 @@ export function BuildLogStream({
       shown
         .map(
           (l) =>
-            `[${formatClockTime(l.ts)}] ${levelLabelPadded(l.level)} ${stripAnsi(l.text)}`,
+            `[${formatClockTime(l.ts, { local: true })}] ${levelLabelPadded(l.level)} ${stripAnsi(l.text)}`,
         )
         .join("\n"),
     [shown],
@@ -291,7 +293,7 @@ export function BuildLogStream({
               key={hidden + i}
               level={l.level}
               text={l.text}
-              time={formatClockTime(l.ts)}
+              time={formatClockTime(l.ts, { local: hydrated })}
               highlight={filters.highlight}
             />
           ))}

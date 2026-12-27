@@ -165,7 +165,11 @@ export default async function DeploymentDetailPage(
         summary={
           <DeploymentSummary
             framework={framework}
-            method={BUILD_METHOD_NAMES[project.build.buildMethod]}
+            method={
+              project.source === "docker-image"
+                ? null
+                : BUILD_METHOD_NAMES[project.build.buildMethod]
+            }
             serverName={deployment.serverName}
             buildServerName={deployment.buildServerName}
           />

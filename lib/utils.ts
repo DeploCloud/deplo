@@ -11,13 +11,16 @@ export function formatBytes(bytes: number): string {
   return prettyBytes(Math.max(0, bytes), { binary: true });
 }
 
-// UTC on purpose: a locale-aware format never matches between SSR and hydration.
-export function formatClockTime(ts: string, withMillis = false): string {
-  const d = new Date(ts);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number, w = 2) => String(n).padStart(w, "0");
-  const hms = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
-  return withMillis ? `${hms}.${pad(d.getUTCMilliseconds(), 3)}` : hms;
+/** The reader's own clock once `local`; the server render only knows UTC, so pass `useHydrated()`. */
+export function formatClockTime(
+  ts: string,
+  { local, millis = false }: { local: boolean; millis?: boolean },
+): string {
+  const at = new Date(ts);
+  if (Number.isNaN(at.getTime())) return "";
+  const shift = local ? at.getTimezoneOffset() * 60_000 : 0;
+  const iso = new Date(at.getTime() - shift).toISOString();
+  return iso.slice(11, millis ? 23 : 19);
 }
 
 export function formatBuildDuration(ms: number | null): string {

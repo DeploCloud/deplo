@@ -352,7 +352,8 @@ export function DeploymentSummary({
   buildServerName,
 }: {
   framework: string | null;
-  method: string;
+  /** Null when nothing was built: the app runs a ready-made image. */
+  method: string | null;
   serverName: string | null;
   buildServerName: string | null;
 }) {
@@ -364,12 +365,14 @@ export function DeploymentSummary({
           <FrameworkBadge id={framework} className="font-medium" />
         </Cell>
       )}
-      <Cell label={t("builtWith")}>
-        <span className={row}>
-          <Hammer className={icon} />
-          <span className="font-medium">{method}</span>
-        </span>
-      </Cell>
+      {method && (
+        <Cell label={t("builtWith")}>
+          <span className={row}>
+            <Hammer className={icon} />
+            <span className="font-medium">{method}</span>
+          </span>
+        </Cell>
+      )}
       {serverName && (
         <Cell label={t("runsOn")}>
           <span className={row}>
