@@ -238,7 +238,10 @@ export function MoveProgress({ initial }: { initial: MoveView }) {
                 title={t("cancelTitle")}
                 description={t("cancelBody")}
                 consequence={
-                  state === "connected" ? undefined : t("cancelConsequence")
+                  state === "connected" ||
+                  (state === "failed" && status.rowsCopied === 0)
+                    ? undefined
+                    : t("cancelConsequence")
                 }
                 confirmLabel={t("cancel")}
                 onConfirm={cancel}

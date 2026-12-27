@@ -11,6 +11,7 @@
     "people": "Needs an empty {brand}, and this one already has other teams or people. Bring only some teams instead."
   },
   "alreadyUnderWay": "A move into this {brand} is already under way: open it to retry or cancel it.",
+  "retryNotEmpty": "This {brand} already has apps, databases, teams or people of its own, and copying again would replace them. Cancel the move: nothing here is deleted.",
   "isThisDeplo": "That address is this {brand}: enter the address of the {brand} you are moving from.",
   "oldIsOlder": "The old {brand} runs an older version ({version}): update it, then connect again.",
   "thisIsOlder": "This {brand} is older than the old one ({version}): update this {brand}, then connect again.",

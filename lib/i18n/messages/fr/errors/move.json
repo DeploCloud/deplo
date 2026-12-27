@@ -11,6 +11,7 @@
     "people": "Il faut un {brand} vide, et celui-ci a déjà d'autres équipes ou personnes. Importez plutôt seulement certaines équipes."
   },
   "alreadyUnderWay": "Un transfert vers ce {brand} est déjà en cours : ouvrez-le pour le relancer ou l'annuler.",
+  "retryNotEmpty": "Ce {brand} a déjà ses propres Apps, bases de données, équipes ou personnes, et une nouvelle copie les remplacerait. Annulez le transfert : rien n'est supprimé ici.",
   "isThisDeplo": "Cette adresse est ce {brand} : saisissez l'adresse du {brand} que vous quittez.",
   "oldIsOlder": "L'ancien {brand} utilise une version plus ancienne ({version}) : mettez-le à jour, puis reconnectez-vous.",
   "thisIsOlder": "Ce {brand} est sur une version plus ancienne que l'instance source ({version}) : mettez ce {brand} à jour, puis reconnectez-vous.",

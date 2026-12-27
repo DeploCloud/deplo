@@ -43,7 +43,7 @@ const TakeoverRef = builder.objectRef<TakeoverStatus>("Takeover").implement({
     }),
     dataLoss: t.stringList({
       description:
-        "Services of every finished run that arrived without their data. The cutover stops the old panel for good (its volumes stay on the disk, unread), so requestTakeover refuses unless acceptDataLoss says so.",
+        "Services of every finished run that did not come across, or arrived without their data. The cutover stops the old panel for good (its volumes stay on the disk, unread), so requestTakeover refuses unless acceptDataLoss says so.",
       resolve: () => takeoverDataLoss(),
     }),
   }),
@@ -141,7 +141,7 @@ builder.mutationFields((t) => ({
     type: CancelResultRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: Back out. Starts again everything the migration stopped on the other platform, undoes what it created here, and tells the installer to uninstall Deplo. The panel's API token is wiped when a run ends, so one has to be handed over again.",
+      "Beta: Back out. Starts again everything the migration stopped on the other platform, undoes what it created here, and tells the installer to uninstall Deplo. Refused in `ready`, while the installer moves the ports: it can be asked for again once that failed. The panel's API token is wiped when a run ends, so one has to be handed over again.",
     args: { apiKey: t.arg.string({ required: false }) },
     resolve: (_r, { apiKey }) => cancelTakeover(apiKey ?? undefined),
   }),

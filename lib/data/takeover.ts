@@ -38,7 +38,8 @@ export type TakeoverState = (typeof TAKEOVER_STATES)[number];
 
 const NEXT: Record<TakeoverState, readonly TakeoverState[]> = {
   pending: ["ready", "cancelled"],
-  ready: ["done", "removing", "removed", "failed", "cancelled"],
+  // Never back to cancelled: the host may already be stopping the old platform, and goes on to remove it.
+  ready: ["done", "removing", "removed", "failed"],
   failed: ["ready", "cancelled"],
   done: ["removing", "removed"],
   removing: ["removed"],
@@ -177,6 +178,8 @@ export async function takeoverDataLoss(runId?: string): Promise<string[]> {
   const rows = await getDb()
     .select({
       name: itemsTable.sourceName,
+      source: itemsTable.sourceId,
+      outcome: itemsTable.outcome,
       kind: itemsTable.targetKind,
       target: itemsTable.targetId,
     })
@@ -217,10 +220,35 @@ export async function takeoverDataLoss(runId?: string): Promise<string[]> {
       marked.add(d.id);
   const seen = new Set<string>();
   const names: string[] = [];
+  // A service that was never created here is lost as well, unless another run brought it.
+  const landed = new Set(
+    rows.filter((r) => r.target && r.outcome !== "failed").map((r) => r.source),
+  );
   for (const r of rows) {
-    if (!r.target || !marked.has(r.target) || seen.has(r.target)) continue;
-    seen.add(r.target);
+    const id = r.target ?? r.source;
+    const lost = r.target
+      ? marked.has(r.target)
+      : r.outcome === "failed" && !landed.has(r.source);
+    if (!id || !lost || seen.has(id)) continue;
+    seen.add(id);
     names.push(r.name);
+  }
+  // A project that failed whole left no line of its services, only that they were picked.
+  const picked = await getDb()
+    .select({
+      service: targetsTable.serviceId,
+      project: targetsTable.projectName,
+    })
+    .from(targetsTable)
+    .where(
+      and(inArray(targetsTable.runId, runs), ne(targetsTable.serviceId, "")),
+    );
+  for (const p of picked) {
+    const name = rows.find((r) => r.source === p.service)?.name;
+    const key = name ? p.service : p.project;
+    if (landed.has(p.service) || seen.has(key)) continue;
+    seen.add(key);
+    names.push(name ?? p.project);
   }
   return names;
 }
@@ -294,11 +322,8 @@ export async function cancelTakeover(
   await requireInstanceAdmin();
   const current = await takeoverStatus();
   if (!current) throw userError("takeover.notTakingOver");
-  if (
-    current.state !== "pending" &&
-    current.state !== "ready" &&
-    current.state !== "failed"
-  )
+  if (current.state === "ready") throw userError("takeover.movedOn");
+  if (current.state !== "pending" && current.state !== "failed")
     throw userError("takeover.portsTaken");
   if (await migrationInFlight()) throw userError("takeover.stopMigrationFirst");
 

@@ -13,6 +13,8 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-move-"));
 import { runWithIdentity } from "../../auth/request-context";
 import { __resetTestDb, __setTestDb } from "../../db/client";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { seedApp } from "../app-graph-test-helpers";
+import { TEAM_A } from "../identity-test-helpers";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deploMoveWorkloads } from "../../db/schema/control-plane/deplo-move";
 import { users } from "../../db/schema/control-plane/identity";
@@ -33,7 +35,7 @@ import {
   undoRunnerFixture,
 } from "./runner-test-helpers";
 import { invalidateSchedulesPaused, schedulesPaused } from "./schedules";
-import { cancelMove, startMove } from "./target";
+import { cancelMove, retryMove, startMove } from "./target";
 import { connectMove } from "./target-connect";
 import { moveStatus } from "./target-status";
 import {
@@ -41,6 +43,7 @@ import {
   NEW,
   OLD,
   SELF_IP,
+  dumpOf,
   stepsCalled,
 } from "./target-test-helpers";
 
@@ -149,6 +152,35 @@ test("cancelling a move that never started keeps this Deplo's own account", asyn
   assert.equal(stepsCalled(old).at(-1), "cancel");
   assert.equal((await db.select().from(users)).length, 1);
   assert.equal(status.setupPath, null);
+});
+
+test("a copy that never landed cannot wipe what was made here since", async () => {
+  old.dump = dumpOf({}).slice(0, -1);
+  const id = await startedMove();
+  assert.equal((await moveStatus(id))?.state, "failed");
+  await seedApp(db, {
+    id: "prj_mine",
+    slug: "mine",
+    teamId: TEAM_A,
+    serverId: "srv_self",
+  });
+
+  old.dump = dumpOf({});
+  const calls = old.calls.length;
+  await assert.rejects(
+    () => retryMove(id),
+    /already has apps, databases, teams or people of its own/,
+  );
+  assert.equal((await moveStatus(id))?.state, "failed");
+  assert.equal(old.calls.length, calls, "nothing was asked for again");
+
+  await assert.rejects(() => cancelMove(id), /Unauthorized/);
+  const status = await asAdmin(() => cancelMove(id));
+  assert.equal(status.state, "cancelled");
+  assert.equal(status.setupPath, null);
+  assert.equal(await db.$count(appsTable), 1);
+  assert.equal((await db.select().from(users)).length, 1);
+  assert.equal(stepsCalled(old).at(-1), "cancel");
 });
 
 test("cancelling when the old Deplo is unreachable still cancels here, and says so", async () => {

@@ -11,6 +11,7 @@
     "people": "Hace falta un {brand} vacío, y este ya tiene otros equipos o personas. Trae solo algunos equipos."
   },
   "alreadyUnderWay": "Ya hay un traslado en curso hacia este {brand}: ábrelo para reintentarlo o cancelarlo.",
+  "retryNotEmpty": "Este {brand} ya tiene Apps, bases de datos, equipos o personas propias, y copiar de nuevo las reemplazaría. Cancela el traslado: aquí no se elimina nada.",
   "isThisDeplo": "Esa dirección es este {brand}: introduce la dirección del {brand} desde el que te trasladas.",
   "oldIsOlder": "El {brand} anterior tiene una versión más antigua ({version}): actualízalo y vuelve a conectar.",
   "thisIsOlder": "Este {brand} es más antiguo que el anterior ({version}): actualiza este {brand} y vuelve a conectar.",
