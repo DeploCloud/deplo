@@ -46,6 +46,7 @@ import {
 } from "./target-connect";
 import { copyCommitted, moveStatus, type MoveStatus } from "./target-status";
 import { leaveOutHere } from "./workload-copy";
+import { activityText, namedTarget } from "../../i18n/activity-text";
 
 // The new Deplo's side of a Deplo move (ADR-0035).
 
@@ -313,7 +314,10 @@ export async function skipMoveWorkload(
   const user = await getCurrentUser();
   await recordActivity(
     kind,
-    `Left ${skipped.name} out of the copy from ${row.peerUrl ?? "the old Deplo"}`,
+    activityText("move.leftOut", {
+      ...namedTarget(kind, skipped.name),
+      peer: row.peerUrl ?? "none",
+    }),
     user?.name || user?.username || "An instance admin",
     kind === "app" ? workloadId : null,
     teamId,

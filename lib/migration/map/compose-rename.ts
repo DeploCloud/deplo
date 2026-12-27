@@ -2,6 +2,7 @@ import { isMap, isScalar, isSeq, Scalar, type YAMLMap } from "../../yaml";
 
 import { renameHostTokens } from "./env";
 import { readComposeDoc, serviceLikeMaps, stringScalar } from "./compose-yaml";
+import { activityText, type ActivityText } from "../../i18n/activity-text";
 
 function rewriteEnvNode(node: unknown, renames: Map<string, string>): void {
   if (isMap(node)) {
@@ -32,9 +33,9 @@ export function renameClashingServices(
   taken: Set<string>,
   prefix: string | null,
   avoid: Set<string> = taken,
-): { compose: string; renames: Map<string, string>; changes: string[] } {
+): { compose: string; renames: Map<string, string>; changes: ActivityText[] } {
   const renames = new Map<string, string>();
-  const unchanged = { compose: source, renames, changes: [] as string[] };
+  const unchanged = { compose: source, renames, changes: [] as ActivityText[] };
   if (taken.size === 0) return unchanged;
   const doc = readComposeDoc(source);
   if (!doc) return unchanged;
@@ -52,7 +53,7 @@ export function renameClashingServices(
   const used = new Set(
     services.items.map((i) => String((i.key as Scalar).value).toLowerCase()),
   );
-  const changes: string[] = [];
+  const changes: ActivityText[] = [];
   const freeName = (name: string): string => {
     const stem = base === null ? name : `${base}-${name}`;
     let next = base === null ? `${stem}-2` : stem;
@@ -75,9 +76,7 @@ export function renameClashingServices(
     const next = freeName(name);
     key.value = next;
     renames.set(name.toLowerCase(), next);
-    changes.push(
-      `\`${name}\` is already answered by something else on this environment's network, so this stack's service is \`${next}\` here - everything that named it came with it.`,
-    );
+    changes.push(activityText("apps.serviceRenamed", { from: name, to: next }));
   }
 
   for (const { map: holder } of serviceLikeMaps(root)) {
@@ -90,7 +89,7 @@ export function renameClashingServices(
     if (!renames.has(name.toLowerCase())) {
       renames.set(name.toLowerCase(), next);
       changes.push(
-        `Its \`hostname: ${name}\` is already answered on this environment's network, so it is \`${next}\` here.`,
+        activityText("apps.hostnameRenamed", { from: name, to: next }),
       );
     }
   }

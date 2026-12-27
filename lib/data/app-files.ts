@@ -153,7 +153,7 @@ async function syncAppMount(
     );
 }
 
-async function note(appId: string, message: ActivityText): Promise<void> {
+async function note(appId: string, text: ActivityText): Promise<void> {
   const user = await getCurrentUser();
-  await recordActivity("app", message, user?.name ?? "system", appId);
+  await recordActivity("app", text, user?.name ?? "system", appId);
 }

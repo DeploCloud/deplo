@@ -349,10 +349,10 @@ export async function moveFolder(
   if (parentId && !(await canSeeFolder(parentId)))
     throw userError("folders.notFound");
   // One move at a time per team: two that are fine alone can close a circle together.
-  const msg = await withKeyedLock(`folder-moves:${teamId}`, () =>
+  const text = await withKeyedLock(`folder-moves:${teamId}`, () =>
     reparent(teamId, id, parentId),
   );
-  if (msg) await recordActivity("app", msg, userName, null, teamId);
+  if (text) await recordActivity("app", text, userName, null, teamId);
 }
 
 /** Its Apps go where a folder goes, so carrying them takes what moving each one does. */
@@ -465,7 +465,7 @@ export async function moveAppToFolder(
     .limit(1);
   const p = proj[0];
   if (!p) throw userError("apps.notFound");
-  let msg: ActivityText | null = null;
+  let text: ActivityText | null = null;
   if (folderId) {
     if (!(await folderInTeam(folderId, teamId)))
       throw userError("folders.notFound");
@@ -476,7 +476,7 @@ export async function moveAppToFolder(
       .from(foldersTable)
       .where(eq(foldersTable.id, folderId))
       .limit(1);
-    msg = activityText("folders.appMoved", {
+    text = activityText("folders.appMoved", {
       app: p.name,
       folder: f[0]?.name ?? "",
     });
@@ -484,10 +484,10 @@ export async function moveAppToFolder(
     if (p.folderId == null) return;
     // Out of a folder lands at the team level, whose own permission decides.
     await requireCapability("move_apps");
-    msg = activityText("folders.appMovedOut", { app: p.name });
+    text = activityText("folders.appMovedOut", { app: p.name });
   }
   await relocateToFolder([appId], folderId, teamId);
-  if (msg) await recordActivity("app", msg, userName, appId, teamId);
+  if (text) await recordActivity("app", text, userName, appId, teamId);
 }
 
 export async function moveAppsToFolder(

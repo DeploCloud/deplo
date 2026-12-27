@@ -32,6 +32,7 @@ import {
   listInstances,
   type ConsoleInstance,
 } from "./instances";
+import { activityText } from "../../i18n/activity-text";
 
 export type { OverviewAppState, OverviewRuntime } from "./overview-app-states";
 export {
@@ -403,7 +404,9 @@ export async function setConsoleEnabled(
   const user = await getCurrentUser();
   await recordActivity(
     "app",
-    `${enabled ? "Enabled" : "Disabled"} the console for ${rows[0].name}`,
+    activityText(enabled ? "apps.consoleOn" : "apps.consoleOff", {
+      app: rows[0].name,
+    }),
     user?.name ?? "Deplo",
     appId,
   );

@@ -50,6 +50,7 @@ import { listServersForTeam } from "../servers/roster";
 import { loadVisibleToTeam } from "../shared-vars/visibility";
 import { exportAccess } from "./access";
 import { exportApps, exportDatabases } from "./workloads";
+import { activityText } from "../../i18n/activity-text";
 
 export async function assertExportGate(): Promise<{
   teamId: string;
@@ -74,7 +75,7 @@ export async function trailExport(
   sweepStale(trailedAt, (t) => t, TRAIL_EVERY_MS, now);
   await recordActivity(
     "security",
-    "Read this team, secrets included, to move it to another Deplo",
+    activityText("move.teamRead"),
     (await getCurrentUser())?.name ?? "someone",
     null,
     teamId,

@@ -151,7 +151,7 @@ export async function resolveAppSource(
     );
     if (renamed.renames.size > 0) {
       compose = renamed.compose;
-      notes.push(...renamed.changes);
+      notes.push(...renamed.changes.map((c) => c.english));
       for (const d of domains.value) {
         const to = d.service && renamed.renames.get(d.service.toLowerCase());
         if (to) d.service = to;

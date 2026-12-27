@@ -42,6 +42,7 @@ import { invalidateSchedulesPaused } from "./schedules";
 import { recordForEveryTeam } from "./source-row";
 import { MoveClaims } from "./workload-claims";
 import { copyWorkload } from "./workload-copy";
+import { activityText } from "../../i18n/activity-text";
 
 // The new Deplo's half of a Deplo move (ADR-0035): copy the database, then deploy and fill every workload here.
 export type TargetMoveRow = typeof deploMoves.$inferSelect;
@@ -281,7 +282,7 @@ async function copyEverything(
   invalidateFrozen();
   invalidateSchedulesPaused();
   await recordForEveryTeam(
-    `Copied this Deplo here from ${row.peerUrl}`,
+    activityText("move.copiedHere", { peer: row.peerUrl ?? "" }),
     row.startedBy,
   ).catch((e) =>
     console.error(
@@ -517,11 +518,10 @@ export async function finishWithoutOldDeplo(
   invalidateFrozen();
   if (!left) return false;
   await recordForEveryTeam(
-    `Finished copying this Deplo here without the old one at ${left.peerUrl ?? "its old address"}: ${
-      left.count === 1
-        ? "1 app or database was left out"
-        : `${left.count} apps or databases were left out`
-    }`,
+    activityText("move.finishedWithout", {
+      peer: left.peerUrl ?? "none",
+      count: left.count,
+    }),
     actor,
   );
   return true;

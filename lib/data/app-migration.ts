@@ -39,6 +39,7 @@ import {
   stopStackOn,
 } from "./volume-migration";
 import { messageOf } from "../utils";
+import { activityText } from "../i18n/activity-text";
 
 type Emit = (level: "info" | "warn" | "error", text: string) => void;
 
@@ -270,7 +271,11 @@ async function runMigration(
   );
   await recordActivity(
     "app",
-    `Moved ${app.name}'s data from ${fromName} to ${toName}`,
+    activityText("apps.dataMoved", {
+      app: app.name,
+      from: fromName,
+      server: toName,
+    }),
     "system",
     appId,
   );
@@ -325,7 +330,11 @@ async function rollback(
   );
   await recordActivity(
     "app",
-    `Moving ${app.name} to ${ctx.toName} failed - it stays on ${ctx.fromName}`,
+    activityText("apps.moveFailed", {
+      app: app.name,
+      server: ctx.toName,
+      from: ctx.fromName,
+    }),
     "system",
     app.id,
   );

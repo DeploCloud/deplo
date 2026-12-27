@@ -120,7 +120,15 @@
     "dataLossAccepted": "Accettato l'avvio di {app} {data, select, server {senza i dati rimasti sul server precedente} other {senza i dati che una migrazione non è riuscita a copiare}}",
     "dataLossDeployFailed": "Impossibile fare il deploy di {app} {data, select, server {senza i dati rimasti sul server precedente} other {senza i dati che una migrazione non è riuscita a copiare}}: {error}",
     "dataLossDeployed": "Deploy di {app} completato {data, select, server {senza i dati rimasti sul server precedente} other {senza i dati che una migrazione non è riuscita a copiare}}",
-    "dataLossDeployEnded": "Deploy di {app} {data, select, server {senza i dati rimasti sul server precedente} other {senza i dati che una migrazione non è riuscita a copiare}} {status, select, error {non riuscito: il motivo è nel suo log} other {annullato}}"
+    "dataLossDeployEnded": "Deploy di {app} {data, select, server {senza i dati rimasti sul server precedente} other {senza i dati che una migrazione non è riuscita a copiare}} {status, select, error {non riuscito: il motivo è nel suo log} other {annullato}}",
+    "dataMoved": "Dati di {app} spostati da {from} a {server}",
+    "moveFailed": "Spostamento di {app} su {server} non riuscito: resta su {from}",
+    "transferred": "Trasferita {app} a {team}",
+    "received": "Ricevuta {app} da {team}",
+    "consoleOn": "Console attivata per {app}",
+    "consoleOff": "Console disattivata per {app}",
+    "serviceRenamed": "A `{from}` risponde già qualcos'altro nella rete di questo Environment, quindi qui si chiama `{to}`: tutto ciò che lo nominava è stato aggiornato.",
+    "hostnameRenamed": "Al suo `hostname: {from}` risponde già qualcos'altro nella rete di questo Environment, quindi qui è `{to}`."
   },
   "databases": {
     "moveCut": "Un riavvio ha interrotto lo spostamento di {database}: resta sul suo server e lì è di nuovo in esecuzione",
@@ -457,6 +465,28 @@
     "githubRemoved": "Rimossa la GitHub App {name}",
     "githubSignedIn": "Accesso a GitHub come {login} per creare repository",
     "registryAdded": "Aggiunto il registry {name}",
-    "registryRemoved": "Rimosso il registry {name}"
+    "registryRemoved": "Rimosso il registry {name}",
+    "repositoryCopied": "Copiato {source} da {host} in {target}"
+  },
+  "migrations": {
+    "dataMoved": "{count, plural, one {Spostato # volume} other {Spostati # volumi}} di dati da {panel} in {kind, select, database {{database}} other {{app}}}",
+    "imported": "Importato {name} da {panel}",
+    "reverted": "Migrazione annullata, rimossi: {apps, plural, other {# App}}, {databases, plural, other {# database}} e {projects, plural, one {# Project} other {# Project}}",
+    "sourcesMoved": "{count, plural, one {# macchina di origine della migrazione spostata} other {# macchine di origine della migrazione spostate}} in questo team",
+    "sourcesGiven": "{count, plural, one {# macchina di origine della migrazione spostata} other {# macchine di origine della migrazione spostate}} in un altro team",
+    "sourcesTaken": "{count, plural, one {# macchina di origine della migrazione presa} other {# macchine di origine della migrazione prese}} da un altro team",
+    "agentNotRemoved": "Impossibile rimuovere l'agente di {brand} da {server} dopo {count, plural, one {# tentativo} other {# tentativi}}: {error}"
+  },
+  "move": {
+    "codeCreated": "Creato un codice per trasferire questo {brand}",
+    "codeCancelled": "Annullato il codice per trasferire questo {brand}",
+    "copyCancelled": "Annullata la copia di questo {brand} su {peer, select, none {un'altra macchina} other {{peer}}}",
+    "copying": "Copia di questo {brand} su {peer, select, none {un'altra macchina} other {{peer}}} in corso",
+    "copied": "Questo {brand} è stato copiato su {peer, select, none {un'altra macchina} other {{peer}}}",
+    "copiedHere": "Questo {brand} è stato copiato qui da {peer}",
+    "finishedWithout": "Copia di questo {brand} completata qui senza quello vecchio ({peer, select, none {al suo vecchio indirizzo} other {{peer}}}): {count, plural, one {# App o database è rimasto fuori} other {# App o database sono rimasti fuori}}",
+    "schedulesOn": "Cron job e backup pianificati attivati dopo il trasferimento",
+    "leftOut": "{kind, select, database {{database}} other {{app}}} non è nella copia {peer, select, none {dal vecchio {brand}} other {da {peer}}}",
+    "teamRead": "Letto questo team, segreti compresi, per spostarlo su un altro {brand}"
   }
 }

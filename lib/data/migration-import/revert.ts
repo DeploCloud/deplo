@@ -20,6 +20,7 @@ import { appendRunItem, refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
 import { userError } from "../../i18n/user-error";
 import { messageOf } from "../../utils";
+import { activityText } from "../../i18n/activity-text";
 
 // What the run's log names as left behind is still here, so the run must not read as undone.
 const PARTLY_REVERTED = "partly-reverted";
@@ -215,8 +216,11 @@ async function runRevertMigration(
 
   await recordActivity(
     "project",
-    `Reverted a migration: removed ${result.apps} app(s), ` +
-      `${result.databases} database(s) and ${result.projects} project(s)`,
+    activityText("migrations.reverted", {
+      apps: result.apps,
+      databases: result.databases,
+      projects: result.projects,
+    }),
     (await getCurrentUser())?.name ?? "Someone",
     null,
     teamId,

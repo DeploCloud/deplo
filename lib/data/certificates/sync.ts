@@ -197,14 +197,14 @@ async function syncReporting(serverId: string, name: string): Promise<void> {
     await syncServerCertificates(serverId);
     state().reported.delete(serverId);
   } catch (e) {
-    const message = activityText("certificates.syncFailed", {
+    const text = activityText("certificates.syncFailed", {
       server: name,
       error: e instanceof UserError ? e : messageOf(e),
     });
     // Once per process and server: the sweep retries, and the trail needs it once.
     if (state().reported.has(serverId)) return;
     state().reported.add(serverId);
-    await recordActivity("server", message, "Deplo");
+    await recordActivity("server", text, "Deplo");
   }
 }
 

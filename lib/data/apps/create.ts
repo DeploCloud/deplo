@@ -49,7 +49,7 @@ import { DEFAULT_ROLLBACK_KEEP } from "../../types/app";
 import { encryptSecret } from "../../crypto";
 import type { EnvEntryType } from "../../deploy/env-resolve";
 import { recordActivity } from "../activity";
-import { activityText } from "../../i18n/activity-text";
+import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { autoLinkAppEnv } from "../database-autolink";
 import { setSharedVarAppLink } from "../shared-vars/app-links";
 import { imageExposedPort } from "../../registry/client";
@@ -419,7 +419,7 @@ async function saveAndStartApp(
 
   // ponytail: renamed before the lock, like the import; a concurrent clashing
   // create in the gap falls back to the refusal below, never to a collision.
-  const renameNotes: string[] = [];
+  const renameNotes: ActivityText[] = [];
   if (input.renameClashes && input.compose) {
     const mine = new Set(
       composeNamesOnNetwork(input.compose).map((n) => n.toLowerCase()),
@@ -614,8 +614,8 @@ async function saveAndStartApp(
     actor,
     project.id,
   );
-  for (const note of renameNotes)
-    await recordActivity("app", note, actor, project.id);
+  for (const text of renameNotes)
+    await recordActivity("app", text, actor, project.id);
   if (appEnvVars.length > 0) await autoLinkAppEnv(project.id);
   // Beside the rest: the first deploy does not wait for the git provider to answer.
   const webhook = input.noWebhook

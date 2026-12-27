@@ -71,6 +71,7 @@ import { importAppService } from "./app-import";
 import { importDatabaseService } from "./database-import";
 import { isLiveCopy } from "./live-copy-schedules";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface ImportProjectResult {
   projectName: string;
@@ -466,7 +467,10 @@ async function runImportMigrationProject(
   await refreshCounts(input.runId, teamId);
   await recordActivity(
     "project",
-    `Imported ${source.name} from ${sourceClient(c).displayName}`,
+    activityText("migrations.imported", {
+      name: source.name,
+      panel: sourceClient(c).displayName,
+    }),
     (await getCurrentUser())?.name ?? "someone",
     null,
     teamId,

@@ -66,6 +66,7 @@ import type {
   GithubInstallation,
 } from "../types/git";
 import { userError } from "../i18n/user-error";
+import { activityText } from "../i18n/activity-text";
 
 // https://deplo.build/docs/guides/deploy/deploy-button
 export interface CloneDestination {
@@ -398,7 +399,11 @@ export async function cloneRepository(
 
   await recordActivity(
     "integration",
-    `Copied ${source.fullName} from ${cloneHostLabel(source.host)} into ${created.fullName}`,
+    activityText("integrations.repositoryCopied", {
+      source: source.fullName,
+      host: cloneHostLabel(source.host),
+      target: created.fullName,
+    }),
     user?.name ?? "Someone",
     null,
     teamId,

@@ -38,7 +38,8 @@ import {
   type MoveCaller,
 } from "./source-auth";
 import { resumeAllPauses } from "./source-pauses";
-import { peerOf, recordForEveryTeam } from "./source-row";
+import { recordForEveryTeam } from "./source-row";
+import { activityText } from "../../i18n/activity-text";
 
 async function probeAgent(
   serverId: string,
@@ -181,7 +182,7 @@ export async function moveDump(
     .returning({ id: deploMoves.id });
   if (started)
     await recordForEveryTeam(
-      `Copying this Deplo to ${peerOf(row)}`,
+      activityText("move.copying", { peer: row.peerUrl ?? "none" }),
       row.startedBy,
     );
   return dumpLines();
@@ -203,7 +204,7 @@ export async function moveFinish(
     .returning({ id: deploMoves.id });
   if (done)
     await recordForEveryTeam(
-      `Copied this Deplo to ${peerOf(row)}`,
+      activityText("move.copied", { peer: row.peerUrl ?? "none" }),
       row.startedBy,
     );
   return { state: "done" };

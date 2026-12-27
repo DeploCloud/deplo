@@ -9,6 +9,7 @@ import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
+import { activityText } from "../../i18n/activity-text";
 
 // ADR-0035: a copied Deplo's crons and backup schedules wait for an admin, so no job runs on both Deplos.
 export const SCHEDULES_PAUSED_CACHE_MS = 2_000;
@@ -78,7 +79,7 @@ export async function resumeMoveSchedules(): Promise<void> {
   for (const { id } of teams)
     await recordActivity(
       "instance",
-      "Turned on scheduled jobs and backups after the move",
+      activityText("move.schedulesOn"),
       actor,
       null,
       id,

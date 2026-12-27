@@ -120,7 +120,15 @@
     "dataLossAccepted": "Démarrage de {app} accepté {data, select, server {sans les données restées sur son serveur précédent} other {sans les données qu'une migration n'a pas pu copier}}",
     "dataLossDeployFailed": "Impossible de faire le deploy de {app} {data, select, server {sans les données restées sur son serveur précédent} other {sans les données qu'une migration n'a pas pu copier}} : {error}",
     "dataLossDeployed": "Deploy de {app} terminé {data, select, server {sans les données restées sur son serveur précédent} other {sans les données qu'une migration n'a pas pu copier}}",
-    "dataLossDeployEnded": "Le deploy de {app} {data, select, server {sans les données restées sur son serveur précédent} other {sans les données qu'une migration n'a pas pu copier}} {status, select, error {a échoué : son log dit pourquoi} other {a été annulé}}"
+    "dataLossDeployEnded": "Le deploy de {app} {data, select, server {sans les données restées sur son serveur précédent} other {sans les données qu'une migration n'a pas pu copier}} {status, select, error {a échoué : son log dit pourquoi} other {a été annulé}}",
+    "dataMoved": "Données de {app} déplacées de {from} vers {server}",
+    "moveFailed": "Échec du déplacement de {app} vers {server} : elle reste sur {from}",
+    "transferred": "{app} transférée à {team}",
+    "received": "{app} reçue de {team}",
+    "consoleOn": "Console activée pour {app}",
+    "consoleOff": "Console désactivée pour {app}",
+    "serviceRenamed": "Autre chose répond déjà à `{from}` sur le réseau de cet Environment, donc il s'appelle `{to}` ici : tout ce qui le nommait a été mis à jour.",
+    "hostnameRenamed": "Autre chose répond déjà à son `hostname: {from}` sur le réseau de cet Environment, donc c'est `{to}` ici."
   },
   "databases": {
     "moveCut": "Un redémarrage a interrompu le déplacement de {database} : elle reste sur son serveur et y fonctionne à nouveau",
@@ -457,6 +465,28 @@
     "githubRemoved": "GitHub App {name} retirée",
     "githubSignedIn": "Connexion à GitHub en tant que {login} pour créer des dépôts",
     "registryAdded": "Registre {name} ajouté",
-    "registryRemoved": "Registre {name} retiré"
+    "registryRemoved": "Registre {name} retiré",
+    "repositoryCopied": "{source} copié de {host} vers {target}"
+  },
+  "migrations": {
+    "dataMoved": "{count, plural, one {# volume de données déplacé} other {# volumes de données déplacés}} de {panel} vers {kind, select, database {{database}} other {{app}}}",
+    "imported": "{name} importé depuis {panel}",
+    "reverted": "Migration annulée, retirés : {apps, plural, one {# App} other {# Apps}}, {databases, plural, one {# base de données} other {# bases de données}} et {projects, plural, one {# Project} other {# Projects}}",
+    "sourcesMoved": "{count, plural, one {# machine source de la migration déplacée} other {# machines sources de la migration déplacées}} vers cette équipe",
+    "sourcesGiven": "{count, plural, one {# machine source de la migration déplacée} other {# machines sources de la migration déplacées}} vers une autre équipe",
+    "sourcesTaken": "{count, plural, one {# machine source de la migration reprise} other {# machines sources de la migration reprises}} à une autre équipe",
+    "agentNotRemoved": "Impossible de retirer l'agent de {brand} de {server} après {count, plural, one {# tentative} other {# tentatives}} : {error}"
+  },
+  "move": {
+    "codeCreated": "Code créé pour transférer ce {brand}",
+    "codeCancelled": "Code pour transférer ce {brand} annulé",
+    "copyCancelled": "Copie de ce {brand} vers {peer, select, none {une autre machine} other {{peer}}} annulée",
+    "copying": "Copie de ce {brand} vers {peer, select, none {une autre machine} other {{peer}}} en cours",
+    "copied": "Ce {brand} a été copié vers {peer, select, none {une autre machine} other {{peer}}}",
+    "copiedHere": "Ce {brand} a été copié ici depuis {peer}",
+    "finishedWithout": "Copie de ce {brand} terminée ici sans l'ancien ({peer, select, none {à son ancienne adresse} other {{peer}}}) : {count, plural, one {# App ou base de données a été laissée de côté} other {# Apps ou bases de données ont été laissées de côté}}",
+    "schedulesOn": "Tâches cron et sauvegardes planifiées activées après le transfert",
+    "leftOut": "{kind, select, database {{database}} other {{app}}} laissé de côté dans la copie depuis {peer, select, none {l'ancien {brand}} other {{peer}}}",
+    "teamRead": "Équipe lue, secrets compris, pour la déplacer vers un autre {brand}"
   }
 }

@@ -117,13 +117,8 @@ export async function lostNeighboursNotice(
           .from(appsTable)
           .where(eq(appsTable.id, id))
           .limit(1);
-        await recordActivity(
-          "app",
-          lostNeighbourMessage(row?.name ?? id, lost),
-          "Deplo",
-          id,
-          to.teamId,
-        );
+        const text = lostNeighbourMessage(row?.name ?? id, lost);
+        await recordActivity("app", text, "Deplo", id, to.teamId);
       } catch {}
     }
   };

@@ -89,6 +89,7 @@ import {
 } from "./team-transfer-targets";
 import { userError } from "../i18n/user-error";
 import type { DatabaseType } from "../types/database";
+import { activityText } from "../i18n/activity-text";
 
 export interface AppTransferTarget {
   id: string;
@@ -607,14 +608,17 @@ async function moveToTeam(
 
   await recordActivity(
     "app",
-    `Transferred ${app.name} to ${destTeam.name}`,
+    activityText("apps.transferred", { app: app.name, team: destTeam.name }),
     userName,
     null,
     teamId,
   );
   await recordActivity(
     "app",
-    `Received ${app.name} from ${sourceTeam?.name ?? "another team"}`,
+    activityText("apps.received", {
+      app: app.name,
+      team: sourceTeam?.name ?? "another team",
+    }),
     userName,
     appId,
     destTeamId,

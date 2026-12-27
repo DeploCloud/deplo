@@ -120,7 +120,15 @@
     "dataLossAccepted": "Accepted that {app} starts {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}}",
     "dataLossDeployFailed": "Could not deploy {app} {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}}: {error}",
     "dataLossDeployed": "Deployed {app} {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}}",
-    "dataLossDeployEnded": "The deploy of {app} {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}} {status, select, error {failed: its log says why} other {was canceled}}"
+    "dataLossDeployEnded": "The deploy of {app} {data, select, server {without the data its previous server still holds} other {without the data a migration could not copy}} {status, select, error {failed: its log says why} other {was canceled}}",
+    "dataMoved": "Moved {app}'s data from {from} to {server}",
+    "moveFailed": "Moving {app} to {server} failed - it stays on {from}",
+    "transferred": "Transferred {app} to {team}",
+    "received": "Received {app} from {team}",
+    "consoleOn": "Enabled the console for {app}",
+    "consoleOff": "Disabled the console for {app}",
+    "serviceRenamed": "`{from}` is already answered by something else on this environment's network, so this stack's service is `{to}` here - everything that named it came with it.",
+    "hostnameRenamed": "Its `hostname: {from}` is already answered on this environment's network, so it is `{to}` here."
   },
   "databases": {
     "moveCut": "Moving {database} was interrupted by a restart: it stays on its server and runs there again",
@@ -457,6 +465,28 @@
     "githubRemoved": "Removed GitHub App {name}",
     "githubSignedIn": "Signed in to GitHub as {login} to create repositories",
     "registryAdded": "Added registry {name}",
-    "registryRemoved": "Removed registry {name}"
+    "registryRemoved": "Removed registry {name}",
+    "repositoryCopied": "Copied {source} from {host} into {target}"
+  },
+  "migrations": {
+    "dataMoved": "Moved {count, plural, other {# data volume(s)}} from {panel} into {kind, select, database {{database}} other {{app}}}",
+    "imported": "Imported {name} from {panel}",
+    "reverted": "Reverted a migration: removed {apps, plural, other {# app(s)}}, {databases, plural, other {# database(s)}} and {projects, plural, other {# project(s)}}",
+    "sourcesMoved": "Moved {count, plural, one {# migration source machine} other {# migration source machines}} to this team",
+    "sourcesGiven": "Moved {count, plural, one {# migration source machine} other {# migration source machines}} to another team",
+    "sourcesTaken": "Took over {count, plural, one {# migration source machine} other {# migration source machines}} from another team",
+    "agentNotRemoved": "Could not remove {brand}'s agent from {server} after {count, plural, other {# tries}}: {error}"
+  },
+  "move": {
+    "codeCreated": "Created a code to move this {brand}",
+    "codeCancelled": "Cancelled the code to move this {brand}",
+    "copyCancelled": "Cancelled copying this {brand} to {peer, select, none {another machine} other {{peer}}}",
+    "copying": "Copying this {brand} to {peer, select, none {another machine} other {{peer}}}",
+    "copied": "Copied this {brand} to {peer, select, none {another machine} other {{peer}}}",
+    "copiedHere": "Copied this {brand} here from {peer}",
+    "finishedWithout": "Finished copying this {brand} here without the old one at {peer, select, none {its old address} other {{peer}}}: {count, plural, one {# app or database was left out} other {# apps or databases were left out}}",
+    "schedulesOn": "Turned on scheduled jobs and backups after the move",
+    "leftOut": "Left {kind, select, database {{database}} other {{app}}} out of the copy from {peer, select, none {the old {brand}} other {{peer}}}",
+    "teamRead": "Read this team, secrets included, to move it to another {brand}"
   }
 }

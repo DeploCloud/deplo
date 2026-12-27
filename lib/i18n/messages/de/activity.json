@@ -120,7 +120,15 @@
     "dataLossAccepted": "Start von {app} akzeptiert, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}",
     "dataLossDeployFailed": "{app} konnte nicht deployt werden, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}: {error}",
     "dataLossDeployed": "{app} deployt, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}",
-    "dataLossDeployEnded": "Das Deployment von {app}, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}, {status, select, error {ist fehlgeschlagen: Der Grund steht im Log} other {wurde abgebrochen}}"
+    "dataLossDeployEnded": "Das Deployment von {app}, {data, select, server {ohne die Daten, die noch auf dem vorherigen Server liegen} other {ohne die Daten, die eine Migration nicht kopieren konnte}}, {status, select, error {ist fehlgeschlagen: Der Grund steht im Log} other {wurde abgebrochen}}",
+    "dataMoved": "Daten von {app} von {from} auf {server} verschoben",
+    "moveFailed": "Umzug von {app} auf {server} fehlgeschlagen: Sie bleibt auf {from}",
+    "transferred": "{app} an {team} übertragen",
+    "received": "{app} von {team} erhalten",
+    "consoleOn": "Konsole für {app} eingeschaltet",
+    "consoleOff": "Konsole für {app} ausgeschaltet",
+    "serviceRenamed": "Auf `{from}` antwortet im Netzwerk dieses Environments schon etwas anderes, daher heißt es hier `{to}`: Alles, was darauf verwies, wurde angepasst.",
+    "hostnameRenamed": "Auf seinen `hostname: {from}` antwortet im Netzwerk dieses Environments schon etwas anderes, daher ist er hier `{to}`."
   },
   "databases": {
     "moveCut": "Der Umzug von {database} wurde durch einen Neustart unterbrochen: Sie bleibt auf ihrem Server und läuft dort wieder",
@@ -457,6 +465,28 @@
     "githubRemoved": "GitHub App {name} entfernt",
     "githubSignedIn": "Bei GitHub als {login} angemeldet, um Repositorys zu erstellen",
     "registryAdded": "Registry {name} hinzugefügt",
-    "registryRemoved": "Registry {name} entfernt"
+    "registryRemoved": "Registry {name} entfernt",
+    "repositoryCopied": "{source} von {host} nach {target} kopiert"
+  },
+  "migrations": {
+    "dataMoved": "{count, plural, one {# Daten-Volume} other {# Daten-Volumes}} von {panel} nach {kind, select, database {{database}} other {{app}}} verschoben",
+    "imported": "{name} aus {panel} importiert",
+    "reverted": "Migration rückgängig gemacht, entfernt: {apps, plural, one {# App} other {# Apps}}, {databases, plural, one {# Datenbank} other {# Datenbanken}} und {projects, plural, one {# Project} other {# Projects}}",
+    "sourcesMoved": "{count, plural, one {# Quellrechner der Migration} other {# Quellrechner der Migration}} in dieses Team verschoben",
+    "sourcesGiven": "{count, plural, one {# Quellrechner der Migration} other {# Quellrechner der Migration}} in ein anderes Team verschoben",
+    "sourcesTaken": "{count, plural, one {# Quellrechner der Migration} other {# Quellrechner der Migration}} von einem anderen Team übernommen",
+    "agentNotRemoved": "Der Agent von {brand} konnte nach {count, plural, one {# Versuch} other {# Versuchen}} nicht von {server} entfernt werden: {error}"
+  },
+  "move": {
+    "codeCreated": "Code zum Umziehen dieses {brand} erstellt",
+    "codeCancelled": "Code zum Umziehen dieses {brand} abgebrochen",
+    "copyCancelled": "Kopieren dieses {brand} auf {peer, select, none {einen anderen Rechner} other {{peer}}} abgebrochen",
+    "copying": "Dieses {brand} wird auf {peer, select, none {einen anderen Rechner} other {{peer}}} kopiert",
+    "copied": "Dieses {brand} wurde auf {peer, select, none {einen anderen Rechner} other {{peer}}} kopiert",
+    "copiedHere": "Dieses {brand} wurde von {peer} hierher kopiert",
+    "finishedWithout": "Kopieren dieses {brand} hier ohne das alte ({peer, select, none {unter seiner alten Adresse} other {{peer}}}) abgeschlossen: {count, plural, one {# App oder Datenbank wurde ausgelassen} other {# Apps oder Datenbanken wurden ausgelassen}}",
+    "schedulesOn": "Cronjobs und geplante Backups nach dem Umzug eingeschaltet",
+    "leftOut": "{kind, select, database {{database}} other {{app}}} beim Kopieren von {peer, select, none {dem alten {brand}} other {{peer}}} ausgelassen",
+    "teamRead": "Dieses Team samt Secrets gelesen, um es zu einem anderen {brand} umzuziehen"
   }
 }

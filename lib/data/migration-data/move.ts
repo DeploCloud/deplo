@@ -71,6 +71,7 @@ import { sourceDataHost } from "./source-data-host";
 import { sourceServices, type SourceService } from "./source-services";
 import { userError } from "../../i18n/user-error";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
+import { activityText, namedTarget } from "../../i18n/activity-text";
 
 export interface MoveInput extends ConnectInput {
   runId: string;
@@ -616,7 +617,14 @@ async function settle(o: {
   await refreshCounts(input.runId, teamId);
   await recordActivity(
     landed.targetKind === "app" ? "app" : "database",
-    `Moved ${tally.moved} data volume(s) from ${panel} into ${landed.targetName}`,
+    activityText("migrations.dataMoved", {
+      count: tally.moved,
+      panel,
+      ...namedTarget(
+        landed.targetKind === "app" ? "app" : "database",
+        landed.targetName,
+      ),
+    }),
     (await getCurrentUser())?.name ?? "someone",
     landed.targetKind === "app" ? landed.targetId : null,
     teamId,

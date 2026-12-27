@@ -69,7 +69,7 @@ export async function moveAppToProject(
     })
   )
     throw userError(projectId ? "projects.notFound" : "projects.appOutOfScope");
-  let msg: ActivityText;
+  let text: ActivityText;
   let environmentId: string | null = null;
   if (projectId) {
     const p = (
@@ -94,7 +94,7 @@ export async function moveAppToProject(
         : { kind: "project", id: projectId },
       "move_apps",
     );
-    msg = env
+    text = env
       ? activityText("projects.movedInto", {
           app: s.name,
           project: p.name,
@@ -106,7 +106,7 @@ export async function moveAppToProject(
         });
   } else {
     await requireCapability("move_apps");
-    msg = activityText("projects.movedOut", { app: s.name });
+    text = activityText("projects.movedOut", { app: s.name });
   }
   await relocateApps({
     appIds: [appId],
@@ -118,7 +118,7 @@ export async function moveAppToProject(
     },
     assertNamesFree: () => assertAppNamesFreeAt(appId, teamId, environmentId),
   });
-  await recordActivity("project", msg, userName, appId, teamId);
+  await recordActivity("project", text, userName, appId, teamId);
 }
 
 export async function moveAppToEnvironment(

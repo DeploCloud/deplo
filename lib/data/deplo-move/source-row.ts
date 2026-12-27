@@ -3,6 +3,7 @@ import "server-only";
 import { and, desc, eq, ne } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
+import type { ActivityText } from "../../i18n/activity-text";
 import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { recordActivity } from "../activity";
@@ -41,16 +42,12 @@ export function isExpired(row: SourceMoveRow, now = Date.now()): boolean {
   );
 }
 
-export function peerOf(row: Pick<SourceMoveRow, "peerUrl">): string {
-  return row.peerUrl ?? "another machine";
-}
-
 // A move touches the whole instance, so every team's Activity says so.
 export async function recordForEveryTeam(
-  message: string,
+  text: ActivityText,
   actor: string,
 ): Promise<void> {
   const rows = await getDb().select({ id: teamsTable.id }).from(teamsTable);
   for (const { id } of rows)
-    await recordActivity("instance", message, actor, null, id);
+    await recordActivity("instance", text, actor, null, id);
 }

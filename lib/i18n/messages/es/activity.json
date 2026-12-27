@@ -120,7 +120,15 @@
     "dataLossAccepted": "Aceptado el inicio de {app} {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}}",
     "dataLossDeployFailed": "No se pudo hacer deploy de {app} {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}}: {error}",
     "dataLossDeployed": "Deploy de {app} completado {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}}",
-    "dataLossDeployEnded": "El deploy de {app} {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}} {status, select, error {falló: su log dice por qué} other {se canceló}}"
+    "dataLossDeployEnded": "El deploy de {app} {data, select, server {sin los datos que siguen en su servidor anterior} other {sin los datos que una migración no pudo copiar}} {status, select, error {falló: su log dice por qué} other {se canceló}}",
+    "dataMoved": "Datos de {app} movidos de {from} a {server}",
+    "moveFailed": "Falló el traslado de {app} a {server}: se queda en {from}",
+    "transferred": "{app} transferida a {team}",
+    "received": "{app} recibida de {team}",
+    "consoleOn": "Consola activada para {app}",
+    "consoleOff": "Consola desactivada para {app}",
+    "serviceRenamed": "Otra cosa ya responde a `{from}` en la red de este Environment, así que aquí se llama `{to}`: todo lo que lo nombraba se actualizó.",
+    "hostnameRenamed": "Otra cosa ya responde a su `hostname: {from}` en la red de este Environment, así que aquí es `{to}`."
   },
   "databases": {
     "moveCut": "Un reinicio interrumpió el traslado de {database}: se queda en su servidor y vuelve a funcionar allí",
@@ -457,6 +465,28 @@
     "githubRemoved": "GitHub App {name} quitada",
     "githubSignedIn": "Sesión iniciada en GitHub como {login} para crear repositorios",
     "registryAdded": "Registro {name} añadido",
-    "registryRemoved": "Registro {name} quitado"
+    "registryRemoved": "Registro {name} quitado",
+    "repositoryCopied": "{source} copiado de {host} a {target}"
+  },
+  "migrations": {
+    "dataMoved": "{count, plural, one {# volumen de datos movido} other {# volúmenes de datos movidos}} de {panel} a {kind, select, database {{database}} other {{app}}}",
+    "imported": "{name} importado de {panel}",
+    "reverted": "Migración revertida, se quitaron: {apps, plural, one {# App} other {# Apps}}, {databases, plural, one {# base de datos} other {# bases de datos}} y {projects, plural, one {# Project} other {# Projects}}",
+    "sourcesMoved": "{count, plural, one {# máquina de origen de la migración movida} other {# máquinas de origen de la migración movidas}} a este equipo",
+    "sourcesGiven": "{count, plural, one {# máquina de origen de la migración movida} other {# máquinas de origen de la migración movidas}} a otro equipo",
+    "sourcesTaken": "{count, plural, one {# máquina de origen de la migración tomada} other {# máquinas de origen de la migración tomadas}} de otro equipo",
+    "agentNotRemoved": "No se pudo quitar el agente de {brand} de {server} tras {count, plural, one {# intento} other {# intentos}}: {error}"
+  },
+  "move": {
+    "codeCreated": "Código creado para trasladar este {brand}",
+    "codeCancelled": "Código para trasladar este {brand} cancelado",
+    "copyCancelled": "Copia de este {brand} a {peer, select, none {otra máquina} other {{peer}}} cancelada",
+    "copying": "Copiando este {brand} a {peer, select, none {otra máquina} other {{peer}}}",
+    "copied": "Este {brand} se copió a {peer, select, none {otra máquina} other {{peer}}}",
+    "copiedHere": "Este {brand} se copió aquí desde {peer}",
+    "finishedWithout": "Copia de este {brand} terminada aquí sin el anterior ({peer, select, none {en su dirección anterior} other {{peer}}}): {count, plural, one {# App o base de datos quedó fuera} other {# Apps o bases de datos quedaron fuera}}",
+    "schedulesOn": "Cron jobs y copias programadas activados tras el traslado",
+    "leftOut": "{kind, select, database {{database}} other {{app}}} quedó fuera de la copia desde {peer, select, none {el {brand} anterior} other {{peer}}}",
+    "teamRead": "Se leyó este equipo, secretos incluidos, para moverlo a otro {brand}"
   }
 }

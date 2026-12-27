@@ -33,6 +33,7 @@ import { assertImportGate, assertPanelReadGate } from "./gates";
 import { appendRunItem, refreshCounts } from "./run-report";
 import { activeMigrationForTeam } from "./run-queries";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function adoptMigrationSources(
   teamId: string,
@@ -84,7 +85,7 @@ export async function adoptMigrationSources(
   if (moved > 0)
     await recordActivity(
       "server",
-      `Moved ${moved} migration source ${moved === 1 ? "machine" : "machines"} to this team`,
+      activityText("migrations.sourcesMoved", { count: moved }),
       (await getCurrentUser())?.name ?? "Migrations",
       null,
       teamId,
@@ -131,18 +132,18 @@ export async function handOverMigrationSources(
     );
   for (const id of ids) await keepSourceMachine(id);
   const actor = (await getCurrentUser())?.name ?? "Migrations";
-  const what = ids.length === 1 ? "machine" : "machines";
+
   for (const from of new Set(held.map((r) => r.teamId)))
     await recordActivity(
       "server",
-      `Moved ${ids.length} migration source ${what} to another team`,
+      activityText("migrations.sourcesGiven", { count: ids.length }),
       actor,
       null,
       from,
     );
   await recordActivity(
     "server",
-    `Took over ${ids.length} migration source ${what} from another team`,
+    activityText("migrations.sourcesTaken", { count: ids.length }),
     actor,
     null,
     teamId,
@@ -409,7 +410,11 @@ async function attemptSourceUninstall(
   }
   await recordActivity(
     "server",
-    `Could not remove Deplo's agent from ${source.name} after ${UNINSTALL_ATTEMPTS} tries: ${error}`,
+    activityText("migrations.agentNotRemoved", {
+      server: source.name,
+      count: UNINSTALL_ATTEMPTS,
+      error,
+    }),
     actor,
     null,
     teamId,
