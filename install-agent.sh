@@ -1702,8 +1702,9 @@ configure_dns_cache() {
   # a re-run so we never forward the cache to itself.
   local src=/etc/resolv.conf up
   [ -e /etc/resolv.conf.deplo-bak ] && src=/etc/resolv.conf.deplo-bak
+  # Only loopback resolvers there: grep finds nothing, and that must not end the install.
   up="$(awk '/^nameserver/{print $2}' "$src" 2>/dev/null \
-        | grep -vE '^(10\.201\.0\.1|127\.|::1)' | tr '\n' ' ')"
+        | { grep -vE '^(10\.201\.0\.1|127\.|::1)' || true; } | tr '\n' ' ')"
   [ -n "$up" ] || up="1.1.1.1 8.8.8.8"
 
   spin_start "Starting a local DNS cache"

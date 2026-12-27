@@ -25,8 +25,9 @@ if [ "$MODE" = update ]; then
       [ -z "$PREV_IMAGE" ] || printf '%s\n' "$PREV_IMAGE" > "${DUMP_PATH%.sql.gz}.image"
       spin_ok "Pre-update dump saved" "$(du -h "$DUMP_PATH" 2>/dev/null | awk '{print $1}' || true)"
       # Three is enough to cover "the last update broke it" without turning the
-      # panel's own disk into a backup destination.
-      ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
+      # panel's own disk into a backup destination. While a version keeps being refused nothing goes:
+      # the copy from before its first try is the one worth having.
+      [ -f "$REFUSED_NOTE" ] || ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
         while IFS= read -r old; do rm -f "$old" "${old%.sql.gz}.image"; done || true
     else
       rm -f "$DUMP_PATH.part"; DUMP_PATH=""

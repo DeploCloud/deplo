@@ -156,10 +156,10 @@ route_through_stops() {
     # KEEP IN SYNC with both reasons in `decideUpdate` (lib/data/update-stops/decision.ts).
     if [ -n "$current" ] && ! semver_lt "$current" "$stop"; then
       if [ "$current" = "$stop" ] || release_is_stop "$current"; then
-        warn "Deplo v$goal becomes available once v$current has finished getting ready."
+        err "Deplo v$goal becomes available once v$current has finished getting ready."
         note "Settings > Deplo > Updates shows what it is still waiting on."
       else
-        warn "Deplo v$goal has to come after v$stop, which this instance skipped."
+        err "Deplo v$goal has to come after v$stop, which this instance skipped."
       fi
       UI_ERR_SEEN=1
       exit 1

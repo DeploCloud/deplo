@@ -461,6 +461,15 @@ is_real_domain() {
   esac
 }
 
+# The host in what was typed or pasted as the domain: an address bar gives https://panel.acme.com/ too.
+domain_host() {
+  local d
+  d="$(printf '%s' "$1" | tr 'A-Z' 'a-z')"
+  d="${d#http://}"; d="${d#https://}"; d="${d%%/*}"
+  case "$d" in *:*:*) ;; *:*) d="${d%%:*}" ;; esac
+  printf '%s' "${d%.}"
+}
+
 # The 8-char hex of an IPv4, the label the wildcard routes on: 1.2.3.4 -> 01020304.
 # KEEP IN SYNC with `ipToHex` in lib/deploy/domains.ts.
 ip_hex() {
@@ -1212,10 +1221,10 @@ route_through_stops() {
     # KEEP IN SYNC with both reasons in `decideUpdate` (lib/data/update-stops/decision.ts).
     if [ -n "$current" ] && ! semver_lt "$current" "$stop"; then
       if [ "$current" = "$stop" ] || release_is_stop "$current"; then
-        warn "Deplo v$goal becomes available once v$current has finished getting ready."
+        err "Deplo v$goal becomes available once v$current has finished getting ready."
         note "Settings > Deplo > Updates shows what it is still waiting on."
       else
-        warn "Deplo v$goal has to come after v$stop, which this instance skipped."
+        err "Deplo v$goal has to come after v$stop, which this instance skipped."
       fi
       UI_ERR_SEEN=1
       exit 1
@@ -1728,6 +1737,16 @@ adopt_live_fallback() {
 # A certificate ordered for a name that does not point here fails the HTTP-01
 # challenge and eats a rate limit that lasts an hour. Resolve it first.
 PANEL_HTTPS=true
+if [ -n "${DEPLO_DOMAIN:-}" ]; then
+  TYPED_DOMAIN="$DEPLO_DOMAIN"
+  DEPLO_DOMAIN="$(domain_host "$TYPED_DOMAIN")"
+  case "$DEPLO_DOMAIN" in
+    "" | *[!a-z0-9.:-]*)
+      err "'$TYPED_DOMAIN' is not a domain. Pass one like panel.example.com."
+      UI_ERR_SEEN=1
+      exit 1 ;;
+  esac
+fi
 adopt_live_panel_route() {
   [ "$MODE" = update ] && [ -z "${DEPLO_DOMAIN:-}" ] && [ -f "$ENV_FILE" ] || return 0
   local host="" entry=""
@@ -2710,8 +2729,9 @@ if [ "$MODE" = update ]; then
       [ -z "$PREV_IMAGE" ] || printf '%s\n' "$PREV_IMAGE" > "${DUMP_PATH%.sql.gz}.image"
       spin_ok "Pre-update dump saved" "$(du -h "$DUMP_PATH" 2>/dev/null | awk '{print $1}' || true)"
       # Three is enough to cover "the last update broke it" without turning the
-      # panel's own disk into a backup destination.
-      ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
+      # panel's own disk into a backup destination. While a version keeps being refused nothing goes:
+      # the copy from before its first try is the one worth having.
+      [ -f "$REFUSED_NOTE" ] || ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
         while IFS= read -r old; do rm -f "$old" "${old%.sql.gz}.image"; done || true
     else
       rm -f "$DUMP_PATH.part"; DUMP_PATH=""

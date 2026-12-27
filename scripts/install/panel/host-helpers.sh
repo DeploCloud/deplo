@@ -9,6 +9,15 @@ is_real_domain() {
   esac
 }
 
+# The host in what was typed or pasted as the domain: an address bar gives https://panel.acme.com/ too.
+domain_host() {
+  local d
+  d="$(printf '%s' "$1" | tr 'A-Z' 'a-z')"
+  d="${d#http://}"; d="${d#https://}"; d="${d%%/*}"
+  case "$d" in *:*:*) ;; *:*) d="${d%%:*}" ;; esac
+  printf '%s' "${d%.}"
+}
+
 # The 8-char hex of an IPv4, the label the wildcard routes on: 1.2.3.4 -> 01020304.
 # KEEP IN SYNC with `ipToHex` in lib/deploy/domains.ts.
 ip_hex() {

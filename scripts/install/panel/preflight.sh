@@ -363,6 +363,16 @@ adopt_live_fallback() {
 # A certificate ordered for a name that does not point here fails the HTTP-01
 # challenge and eats a rate limit that lasts an hour. Resolve it first.
 PANEL_HTTPS=true
+if [ -n "${DEPLO_DOMAIN:-}" ]; then
+  TYPED_DOMAIN="$DEPLO_DOMAIN"
+  DEPLO_DOMAIN="$(domain_host "$TYPED_DOMAIN")"
+  case "$DEPLO_DOMAIN" in
+    "" | *[!a-z0-9.:-]*)
+      err "'$TYPED_DOMAIN' is not a domain. Pass one like panel.example.com."
+      UI_ERR_SEEN=1
+      exit 1 ;;
+  esac
+fi
 adopt_live_panel_route() {
   [ "$MODE" = update ] && [ -z "${DEPLO_DOMAIN:-}" ] && [ -f "$ENV_FILE" ] || return 0
   local host="" entry=""
