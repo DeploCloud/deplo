@@ -20,9 +20,12 @@ import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import type { ResourceLimits } from "../types/container";
-import { renderCompose } from "./build/compose-render";
+import { adoptObservedPort } from "../data/apps/build-outcome";
+import { renderCompose, renderOverlapStacks } from "./build/compose-render";
+import { routableForDeploy } from "./build/deploy-routes";
 import { rerouteApp } from "./build/reroute";
 import { parseStackResources } from "./build/stack-yaml";
+import { portProbeHealthCheck } from "./port-probe";
 import {
   RESOURCE_COMPOSE_KEYS,
   resourceLimitsToComposeKeys,
@@ -246,3 +249,54 @@ test("a port saved since the deploy waits for the next one: the live route stays
   await reroute("app_1");
   assert.match(sent!, /loadbalancer\.server\.port=8080/);
 });
+
+const PROBES: [string, boolean][] = [
+  ["the agent's probe", true],
+  ["the shell probe", false],
+];
+for (const [what, agentProbe] of PROBES)
+  test(`the port a deploy found the App on moves the route, PORT and ${what}`, async () => {
+    await seedApp(db, { id: "app_1", slug: "web" });
+    await db.insert(domainsTable).values({
+      id: "dom_1",
+      appId: "app_1",
+      name: "web.example.com",
+      status: "valid",
+      isPrimary: true,
+      ssl: false,
+      port: 3000,
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
+    const [route] = await routableForDeploy("app_1", "production", null);
+    deployed = renderOverlapStacks({
+      network: "deplo-team-team_test",
+      name: "deplo-web",
+      image: "deplo/web:abc",
+      port: 3000,
+      appId: "app_1",
+      deployKey: "web",
+      routes: [route],
+      env: {},
+      agentProbe,
+    }).live;
+    const probe = (stack: string) =>
+      (service(stack, "deplo-web").healthcheck as { test: string[] }).test;
+    assert.deepEqual(
+      probe(deployed),
+      portProbeHealthCheck(3000, agentProbe).test,
+    );
+
+    await adoptObservedPort("app_1", { from: 3000, to: 8080 });
+    const found = () =>
+      runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+        rerouteApp("app_1", { listensOn: 8080 }),
+      );
+    assert.equal(await found(), "rerouted");
+    assert.match(sent!, /loadbalancer\.server\.port=8080/);
+    assert.match(sent!, /PORT: "8080"/);
+    assert.deepEqual(probe(sent!), portProbeHealthCheck(8080, agentProbe).test);
+
+    // The next reroute reads what runs now, so the App stays where it was found.
+    deployed = sent!;
+    assert.equal(await reroute("app_1"), "unchanged");
+  });

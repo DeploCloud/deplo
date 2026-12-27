@@ -44,3 +44,18 @@ export function runsAgentProbe(healthcheck: unknown): boolean {
       : null;
   return Array.isArray(test) && test[0] === "CMD" && test[1] === AGENT_PROBE;
 }
+
+/** A port probe Deplo rendered, moved to `port`; any other health check comes back as it was. */
+export function portProbeOn<T extends Record<string, unknown>>(
+  healthcheck: T | null,
+  port: number,
+): T | null {
+  const test = healthcheck?.test;
+  const agent = runsAgentProbe(healthcheck);
+  const shell =
+    Array.isArray(test) &&
+    test[0] === "CMD-SHELL" &&
+    String(test[1]).startsWith("for f in /proc/net/tcp ");
+  if (!healthcheck || !(agent || shell)) return healthcheck;
+  return { ...healthcheck, test: portProbeHealthCheck(port, agent).test };
+}

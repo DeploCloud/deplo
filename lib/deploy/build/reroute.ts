@@ -19,6 +19,7 @@ import { buildComposeStack } from "../compose-stack/render";
 import { stackName } from "../deploy-key";
 import { fileBindsUnderFilesDir } from "../file-binds";
 import { deployNetwork, explainNetworkError } from "../network";
+import { portProbeOn } from "../port-probe";
 import { rebindPortMappings, renderCompose } from "./compose-render";
 import { composeFilesDir, takenNamesForApp } from "./compose-stack-deploy";
 import { anchorSourcePaths, sourceComposeDir } from "./source-compose";
@@ -58,13 +59,14 @@ const DEFERS_REROUTE = new Set<AppStatus>([
 
 export async function rerouteApp(
   appId: string,
-  // A stopped container keeps the ports it was made with, whatever the stack file says.
-  opts: { start?: boolean } = {},
+  // start: a stopped container keeps the ports it was made with, whatever the stack file says.
+  // listensOn: the port a deploy just found the App on.
+  opts: { start?: boolean; listensOn?: number } = {},
 ): Promise<"rerouted" | "unchanged" | "deferred"> {
   // ponytail: per-process, like every other lock here. Two control planes on one
   // database still race; a Postgres advisory lock is the fix if that ever ships.
   return withKeyedLock(`app-lifecycle:${appId}`, () =>
-    rerouteAppLocked(appId, opts.start ?? false),
+    rerouteAppLocked(appId, opts.start ?? false, opts.listensOn),
   );
 }
 
@@ -73,6 +75,7 @@ type Rerouted = "rerouted" | "unchanged" | "deferred";
 async function rerouteAppLocked(
   appId: string,
   start: boolean,
+  listensOn?: number,
 ): Promise<Rerouted> {
   // Re-applying would start a stack a copy of this Deplo is reading (ADR-0035); the next deploy applies it.
   if (await isPausedForMove("app", appId)) return "deferred";
@@ -89,7 +92,7 @@ async function rerouteAppLocked(
     (start &&
       (await releasedOn({ id: appId, teamId: project.teamId, serverId }))
         .length > 0);
-  const done = await rerouteOn(project, serverId, whole);
+  const done = await rerouteOn(project, serverId, whole, listensOn);
   if (waiting.length > 0 && done !== "deferred")
     await stopWaiting("app", appId, inArray(ipAssignments.id, waiting));
   return done;
@@ -99,6 +102,7 @@ async function rerouteOn(
   project: App,
   serverId: string,
   whole: boolean,
+  listensOn?: number,
 ): Promise<Rerouted> {
   const appId = project.id;
   const deployKey = project.slug;
@@ -159,9 +163,11 @@ async function rerouteOn(
       const image = readStackImageFromYaml(current.yaml, name);
       if (!image) return "deferred";
       const saved = await appEnv(appId);
-      const env = readStackEnvFromYaml(current.yaml, name) ?? saved;
+      const env = { ...(readStackEnvFromYaml(current.yaml, name) ?? saved) };
       const injectPort = project.source !== "docker-image";
       const wanted = project.build.port;
+      if (listensOn && injectPort && !("PORT" in saved))
+        env.PORT = String(listensOn);
       // The container listens on the PORT it was started with: one saved since then waits for the next deploy.
       const port =
         injectPort && !("PORT" in saved) ? Number(env.PORT) || wanted : wanted;
@@ -185,7 +191,10 @@ async function rerouteOn(
           (await appAddresses({ ...project, id: appId }))[0] ?? null,
           await portsNeedAddress({ ...project, id: appId }),
         ),
-        healthCheckKeys: parseStackHealthCheck(current.yaml, name),
+        healthCheckKeys: portProbeOn(
+          parseStackHealthCheck(current.yaml, name),
+          port,
+        ),
         resourceKeys: parseStackResources(current.yaml, name),
         replicas: parseStackReplicas(current.yaml, name),
         // Routing is what a reroute renders again, and the cookie is routing.

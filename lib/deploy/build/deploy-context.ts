@@ -134,7 +134,7 @@ export async function adoptPort(
   );
   try {
     await adoptObservedPort(ctx.project.id, { from, to, service });
-    await rerouteApp(ctx.project.id);
+    await rerouteApp(ctx.project.id, { listensOn: to });
   } catch (e) {
     log(
       ctx.depId,
