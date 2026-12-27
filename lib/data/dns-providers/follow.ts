@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 
 import * as cloudflare from "../../cloudflare/tunnel-api";
 import { getDb } from "../../db/client";
@@ -8,12 +8,14 @@ import {
   dnsProviderTunnels,
   domainDnsRecords,
 } from "../../db/schema/control-plane/dns-providers";
+import { deployments } from "../../db/schema/control-plane/deployments";
 import { domains } from "../../db/schema/control-plane/domains";
 import { servers } from "../../db/schema/control-plane/servers";
 import { messageOf } from "../../utils";
 import { recordActivity } from "../activity";
 import { loadAppGraph } from "../app-graph-load";
 import { instanceFrozen } from "../deplo-move/freeze";
+import { appServerAddresses } from "../domains/dns-check";
 import { withKeyedLock } from "../keyed-mutex";
 import {
   alignSharedRecords,
@@ -100,6 +102,77 @@ export async function followAppServer(
       appId,
       app.teamId,
     );
+  }
+  return out;
+}
+
+/**
+ * After a deploy that changed the App's server: the address records Deplo made in Cloudflare are pointed at the new
+ * one. A record the person made is theirs to change, and the DNS check says so.
+ */
+export async function followAppAddress(appId: string): Promise<Followed> {
+  const out: Followed = { moved: [], problems: [] };
+  if (await instanceFrozen()) return out;
+  const app = await loadAppGraph(appId);
+  if (!app?.serverId) return out;
+  const [, before] = await getDb()
+    .select({ serverId: deployments.serverId })
+    .from(deployments)
+    .where(
+      and(
+        eq(deployments.appId, appId),
+        eq(deployments.environment, "production"),
+        eq(deployments.status, "ready"),
+      ),
+    )
+    .orderBy(desc(deployments.createdAt), desc(deployments.seq))
+    .limit(2);
+  if (!before || before.serverId === app.serverId) return out;
+  const rows = await getDb()
+    .select({
+      id: domains.id,
+      name: domains.name,
+      proxied: domains.proxied,
+      providerId: domainDnsRecords.providerId,
+      recordId: domainDnsRecords.recordId,
+    })
+    .from(domains)
+    .innerJoin(domainDnsRecords, eq(domainDnsRecords.domainId, domains.id))
+    .where(
+      and(
+        eq(domains.appId, appId),
+        isNull(domainDnsRecords.tunnelId),
+        eq(domainDnsRecords.created, true),
+      ),
+    );
+  if (rows.length === 0) return out;
+  const to = await appServerAddresses(appId);
+  for (const d of rows) {
+    if ((await hostnameOwner(d.name))?.id !== d.id) continue;
+    try {
+      await withKeyedLock(`domain:${d.name}`, async () => {
+        const provider = await loadProviderSecret(d.providerId);
+        if (!provider)
+          throw new Error("its Cloudflare connection is gone from Deplo");
+        const pointed = await cloudflare.pointAtAddress(
+          provider.token,
+          provider.zoneId,
+          d.name,
+          { v4: to.v4[0] ?? null, v6: to.v6[0] ?? null },
+          RECORD_COMMENT,
+          { proxied: d.proxied === true, ours: (r) => r.id === d.recordId },
+        );
+        if (!pointed) return;
+        await getDb()
+          .update(domainDnsRecords)
+          .set({ zoneId: provider.zoneId, recordId: pointed.id })
+          .where(eq(domainDnsRecords.domainId, d.id));
+        await alignSharedRecords(d.id);
+        out.moved.push(d.name);
+      });
+    } catch (e) {
+      out.problems.push(`${d.name} (${messageOf(e)})`);
+    }
   }
   return out;
 }

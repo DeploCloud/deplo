@@ -17,6 +17,7 @@ import {
 } from "../../deploy/cloudflare";
 import { loadDomain, loadAppGraph } from "../app-graph-load";
 import { hasAppCapability, requireAppCapability } from "../node-access";
+import { serverAnswers } from "../../infra/agent-link/registry";
 import { getServerById } from "../servers/roster";
 import { serverAddresses } from "../servers/addresses";
 import { appAddresses } from "../ip-pool/binding";
@@ -203,6 +204,7 @@ export async function sweepDomainDns(): Promise<void> {
       slug: appsTable.slug,
       appName: appsTable.name,
       proxied: domainsTable.proxied,
+      serverId: appsTable.serverId,
     })
     .from(domainsTable)
     .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
@@ -210,7 +212,8 @@ export async function sweepDomainDns(): Promise<void> {
 
   const targets = new Map<string, Promise<AppDnsTargets>>();
   for (const row of rows) {
-    if (row.proxied) continue;
+    // A server that is off cannot say all its addresses, so nothing can be called wrong.
+    if (row.proxied || serverAnswers(row.serverId) === false) continue;
     try {
       if (!targets.has(row.appId))
         targets.set(row.appId, appServerAddresses(row.appId));
@@ -232,7 +235,8 @@ export async function sweepDomainDns(): Promise<void> {
           ),
         )
         .returning({ id: domainsTable.id });
-      if (flipped.length === 0) continue;
+      // Cloudflare's proxy in front of it is not a domain that points elsewhere.
+      if (flipped.length === 0 || status === "cloudflare") continue;
       dispatchAlert({
         teamId: row.teamId,
         key: "domain_dns_drift",

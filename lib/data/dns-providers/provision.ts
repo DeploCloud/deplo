@@ -23,7 +23,7 @@ import { nowIso } from "../../ids";
 import { requireActiveTeamId } from "../../membership";
 import { loadAppGraph } from "../app-graph-load";
 import { appServerAddresses } from "../domains/dns-check";
-import { recordOfAnotherApp } from "./shared-hostname";
+import { recordOnHostname } from "./shared-hostname";
 import {
   ensureServerTunnel,
   loadProviderSecret,
@@ -141,8 +141,8 @@ export async function provisionDomainDns(input: {
   tunnel: boolean;
   proxied?: boolean;
 }): Promise<ProvisionedDns | null> {
-  // Another App answers on this hostname already: one record serves every path, wherever it points.
-  const shared = await recordOfAnotherApp(input.hostname, input.appId);
+  // Something answers on this hostname already: one record serves every path, wherever it points.
+  const shared = await recordOnHostname(input.hostname);
   if (shared)
     return {
       providerId: shared.providerId,
@@ -313,9 +313,11 @@ export async function takeAppDns(
  */
 export async function deleteReleasedDns(
   held: HeldRecord[],
+  // Read before the connections themselves were deleted.
+  known?: Map<string, ProviderSecret | null>,
 ): Promise<string | null> {
   const problems: string[] = [];
-  const providers = new Map<string, ProviderSecret | null>();
+  const providers = new Map(known);
   const tunnels = new Map<string, string>();
   for (const r of held) {
     try {

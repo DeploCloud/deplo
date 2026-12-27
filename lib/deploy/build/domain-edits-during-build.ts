@@ -1,7 +1,10 @@
 import "server-only";
 
 import { loadDeployment } from "../../data/app-graph-load";
-import { followAppServer } from "../../data/dns-providers/follow";
+import {
+  followAppAddress,
+  followAppServer,
+} from "../../data/dns-providers/follow";
 import {
   primaryDomainName,
   syncProductionUrl,
@@ -40,6 +43,19 @@ export async function applyDomainEditsMadeDuringBuild(
         depId,
         "warn",
         `Could not move these to the Cloudflare Tunnel on this server, Deplo tries again shortly: ${followed.problems.join("; ")}`,
+      );
+    const repointed = await followAppAddress(appId);
+    if (repointed.moved.length > 0)
+      log(
+        depId,
+        "info",
+        `Pointed the DNS of ${repointed.moved.join(", ")} at this server`,
+      );
+    if (repointed.problems.length > 0)
+      log(
+        depId,
+        "warn",
+        `Could not point the DNS of these at this server, change it in Cloudflare: ${repointed.problems.join("; ")}`,
       );
     const current = await routableForDeploy(
       appId,

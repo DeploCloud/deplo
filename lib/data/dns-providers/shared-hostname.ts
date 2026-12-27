@@ -31,11 +31,8 @@ export async function hostnameOwner(
   return row ?? null;
 }
 
-/** Another App's domain on this hostname that already holds its record: a new path rides on it. */
-export async function recordOfAnotherApp(
-  name: string,
-  appId: string,
-): Promise<{
+/** The record a domain on this hostname already holds: a new path rides on it. */
+export async function recordOnHostname(name: string): Promise<{
   providerId: string;
   zoneId: string;
   recordId: string;
@@ -50,7 +47,7 @@ export async function recordOfAnotherApp(
     })
     .from(domainDnsRecords)
     .innerJoin(domains, eq(domains.id, domainDnsRecords.domainId))
-    .where(and(eq(domains.name, name), ne(domains.appId, appId)))
+    .where(eq(domains.name, name))
     .limit(1);
   return row ?? null;
 }

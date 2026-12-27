@@ -45,6 +45,10 @@ async function zoneServers(name: string): Promise<string[] | null> {
   const labels = name.replace(/\.$/, "").split(".");
   for (let i = 0; i < labels.length - 1; i++) {
     const suffix = labels.slice(i).join(".");
+    // An alias is never the top of a zone, and a resolver would answer with its target's name servers.
+    const alias = await ask([], suffix, "CNAME");
+    if (alias === null) return null;
+    if (alias.length > 0) continue;
     const ns = await ask([], suffix, "NS");
     if (ns === null) return null;
     if (ns.length === 0) continue;

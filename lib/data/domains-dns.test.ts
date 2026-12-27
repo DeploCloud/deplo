@@ -575,3 +575,12 @@ test("an auto name in the instance's zone is born with a certificate, even when 
     await db.delete(instanceSettings);
   }
 });
+
+test("Cloudflare's proxy switched on is noted, and never reported as a domain that points elsewhere", async () => {
+  __setDnsResolve4ForTest(async () => [SERVER_IP]);
+  const d = await asUser1(() => addDomain("prj_1", "orange.example.io", {}));
+  assert.equal(d.status, "valid");
+  __setDnsResolve4ForTest(async () => [CLOUDFLARE_IP]);
+  await sweepDomainDns();
+  assert.equal((await loadDomain(d.id))!.status, "cloudflare");
+});

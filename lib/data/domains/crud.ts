@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -69,6 +69,7 @@ import {
   undoProvision,
   type ProvisionedDns,
 } from "../dns-providers/provision";
+import { resyncServerTunnel } from "../dns-providers/tunnels";
 import {
   recordSwitchKind,
   settleRecordSwitch,
@@ -187,12 +188,7 @@ async function addDomainUnlocked(
     );
   await assertHostnameClaimable(clean, membership.teamId);
 
-  // Another App's paths on this hostname: one DNS record serves them all, so this one is served the same way.
-  const [shared] = await getDb()
-    .select({ tunnel: domainsTable.tunnel })
-    .from(domainsTable)
-    .where(and(eq(domainsTable.name, clean), ne(domainsTable.appId, appId)))
-    .limit(1);
+  const shared = await hostnameServedBy(clean);
   const service = resolveApp(config.service, project, isCompose);
   if (isCompose && config.port == null) throw userError("domains.portRequired");
   const middlewares = normalizeMiddlewares(config.middlewares);
@@ -261,7 +257,11 @@ async function addDomainUnlocked(
     if (dns) await undoProvision(dns);
     throw e;
   }
-  if (dns) await rememberDomainDns(domain.id, dns);
+  if (dns) {
+    await rememberDomainDns(domain.id, dns);
+    // Two added at once each wrote the tunnel's routes without the other.
+    if (dns.tunnelRowId) await resyncServerTunnel(dns.tunnelRowId);
+  }
   if (config.www && config.www !== "none" && !tunnel)
     await applyWwwRedirect(domain, config.www, membership.teamId);
   await syncProductionUrl(appId);
@@ -276,6 +276,18 @@ async function addDomainUnlocked(
     appId,
   );
   return domain;
+}
+
+/** The other paths on this hostname: one DNS record serves them all, so a new one is served the same way. */
+async function hostnameServedBy(
+  name: string,
+): Promise<{ tunnel: boolean | null } | undefined> {
+  const [row] = await getDb()
+    .select({ tunnel: domainsTable.tunnel })
+    .from(domainsTable)
+    .where(eq(domainsTable.name, name))
+    .limit(1);
+  return row;
 }
 
 function cleanHost(name: string): string {
@@ -403,7 +415,8 @@ async function updateDomainUnlocked(
     next.ssl = isRoutableDomain(next);
   }
   const wasTunnel = current.tunnel === true;
-  const tunnel = patch.tunnel ?? wasTunnel;
+  const shared = renamed ? await hostnameServedBy(nextName) : undefined;
+  const tunnel = shared ? shared.tunnel === true : (patch.tunnel ?? wasTunnel);
   // A tunnel decides its own HTTPS and proxying; the edit form does not offer them.
   if (tunnel) {
     next.tunnel = true;

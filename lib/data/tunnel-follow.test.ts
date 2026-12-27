@@ -36,6 +36,7 @@ import {
 } from "./identity-test-helpers";
 import {
   seedApp,
+  seedDeployment,
   seedServer,
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
@@ -48,6 +49,7 @@ import {
 import { addDomain } from "./domains/crud";
 import { saveDnsProvider } from "./dns-providers/store";
 import {
+  followAppAddress,
   followAppServer,
   reconcileTunnelDomains,
 } from "./dns-providers/follow";
@@ -312,4 +314,58 @@ test("a route changed by hand in Cloudflare is put back, naming the proxy and ne
     0,
     "a tunnel that routes right is left alone",
   );
+});
+
+test("an address record Deplo made follows its App to another server, once", async () => {
+  await connect();
+  await as(() => addDomain("prj_web", HOST));
+  const before = records();
+  assert.equal(before.length, 1);
+  await seedDeployment(db, {
+    id: "dpl_1",
+    appId: "prj_web",
+    status: "ready",
+    serverId: SERVER_1,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  await seedDeployment(db, {
+    id: "dpl_2",
+    appId: "prj_web",
+    status: "ready",
+    serverId: "srv_2",
+    createdAt: "2026-01-02T00:00:00.000Z",
+  });
+  await runsOn("prj_web", "srv_2");
+
+  assert.deepEqual(await followAppAddress("prj_web"), {
+    moved: [HOST],
+    problems: [],
+  });
+  assert.deepEqual(records(), [{ type: "A", content: "10.0.0.2" }]);
+
+  await seedDeployment(db, {
+    id: "dpl_3",
+    appId: "prj_web",
+    status: "ready",
+    serverId: "srv_2",
+    createdAt: "2026-01-03T00:00:00.000Z",
+  });
+  const calls = cf.calls.length;
+  await followAppAddress("prj_web");
+  assert.equal(
+    cf.calls.length,
+    calls,
+    "a deploy that did not move asks nothing",
+  );
+});
+
+test("a second path of the same App on a tunnel hostname goes through the tunnel too", async () => {
+  await connect();
+  await as(() => addDomain("prj_web", HOST, { tunnel: true }));
+  const made = cf.records.size;
+  const api = await as(() =>
+    addDomain("prj_web", HOST, { pathPrefix: "/api" }),
+  );
+  assert.equal(api.tunnel, true);
+  assert.equal(cf.records.size, made, "no record of its own");
 });

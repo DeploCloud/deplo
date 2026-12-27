@@ -58,3 +58,35 @@ test("name servers that cannot be asked give no verdict", async () => {
   );
   assert.equal(await authoritativeAddresses("fise.example.com"), null);
 });
+
+test("an alias to another zone's top is asked at its own zone, not at the target's", async () => {
+  // A resolver answers NS for shop.client.test by following its CNAME to agency.test.
+  __setAuthoritativeAskForTest(async (servers, name, type) => {
+    if (servers.length === 0) {
+      if (type === "CNAME")
+        return name === "shop.client.test" ? ["agency.test"] : [];
+      if (type === "NS")
+        return name === "client.test"
+          ? ["ns.client.test"]
+          : name.endsWith("test")
+            ? ["ns.agency.test"]
+            : [];
+      if (type === "A" && name === "ns.client.test") return ["192.0.2.1"];
+      if (type === "A" && name === "ns.agency.test") return ["192.0.2.2"];
+      return [];
+    }
+    if (servers[0] === "192.0.2.1")
+      return name === "shop.client.test" && type === "CNAME"
+        ? ["agency.test"]
+        : name === "shop.client.test"
+          ? []
+          : null;
+    if (name !== "agency.test") return null;
+    return type === "A" ? ["203.0.113.5"] : [];
+  });
+  assert.deepEqual(await authoritativeAddresses("shop.client.test"), {
+    a: ["203.0.113.5"],
+    aaaa: [],
+    via: ["agency.test"],
+  });
+});
