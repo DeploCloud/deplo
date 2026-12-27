@@ -70,6 +70,7 @@ function Cell({
 export function DeploymentDetailsCard({
   slug,
   deployment: d,
+  environmentName,
   cover,
   source,
   prUrl,
@@ -83,6 +84,8 @@ export function DeploymentDetailsCard({
     canRollback: boolean;
     rollbackRebuilds: boolean;
   };
+  /** The App's own Environment, when it lives in a Project. */
+  environmentName: string | null;
   cover: React.ReactNode;
   source: AppSourceDescriptor;
   prUrl: string | null;
@@ -168,7 +171,7 @@ export function DeploymentDetailsCard({
               <Rocket className={icon} />
               <span className="font-medium">
                 {d.environment === "production"
-                  ? t("production")
+                  ? (environmentName ?? t("production"))
                   : t("preview")}
               </span>
             </span>

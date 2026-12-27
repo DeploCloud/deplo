@@ -12,8 +12,10 @@ import {
   isFirstDeployment,
 } from "@/lib/data/deployments/deployment-queries";
 import { listDomains } from "@/lib/data/domains/crud";
+import { environmentName } from "@/lib/data/environments";
 import { domainScheme } from "@/lib/deploy/domains";
 import {
+  appBuildsItsOwnImage,
   githubPullRequestUrl,
   gitProfileUrl,
   repoCommitUrl,
@@ -70,12 +72,15 @@ export default async function DeploymentDetailPage(
     hasAppCapability(project.id, "open_app_console"),
     hasAppCapability(project.id, "manage_env"),
   ]);
-  const [logs, queuePosition, firstEver, shot] = await Promise.all([
-    canReadLogs ? getLogs(id) : [],
-    getQueuePosition(id),
-    isFirstDeployment(deployment),
-    getDeploymentScreenshot(id),
-  ]);
+  const [logs, queuePosition, firstEver, shot, environment] = await Promise.all(
+    [
+      canReadLogs ? getLogs(id) : [],
+      getQueuePosition(id),
+      isFirstDeployment(deployment),
+      getDeploymentScreenshot(id),
+      environmentName(project.environmentId),
+    ],
+  );
   const sourceWords = await getTranslations("newApp.appSource");
   const tl = await getTranslations("app.pages.logs");
   const tp = await getTranslations("permissions.caps");
@@ -119,6 +124,7 @@ export default async function DeploymentDetailPage(
       <DeploymentDetailsCard
         slug={slug}
         deployment={deployment}
+        environmentName={environment}
         cover={
           shot && (
             <DeploymentCover
@@ -166,9 +172,9 @@ export default async function DeploymentDetailPage(
           <DeploymentSummary
             framework={framework}
             method={
-              project.source === "docker-image"
-                ? null
-                : BUILD_METHOD_NAMES[project.build.buildMethod]
+              appBuildsItsOwnImage(project)
+                ? BUILD_METHOD_NAMES[project.build.buildMethod]
+                : null
             }
             serverName={deployment.serverName}
             buildServerName={deployment.buildServerName}

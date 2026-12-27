@@ -21,6 +21,7 @@ import {
 import {
   createEnvironment,
   deleteEnvironment,
+  environmentName,
   renameEnvironment,
 } from "./environments";
 import { seedDatabase } from "./backup-test-helpers";
@@ -157,4 +158,13 @@ test("a taken environment name is refused by name, on create and on rename", asy
     /already has an environment called “environ_dev”/,
   );
   await asUser1(() => renameEnvironment("environ_dev", "environ_dev"));
+});
+
+test("an app's deployments are labelled with its own environment", async () => {
+  await seedProjectWith("environ_prod");
+  await asUser1(async () => {
+    assert.equal(await environmentName("environ_stage"), "environ_stage");
+    assert.equal(await environmentName(null), null);
+    assert.equal(await environmentName("environ_other"), null);
+  });
 });

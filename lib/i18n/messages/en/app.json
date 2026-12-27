@@ -150,6 +150,7 @@
   },
   "production": {
     "title": "Production deployment",
+    "titleIn": "{environment} deployment",
     "buildLogs": "Build logs",
     "visit": "Visit",
     "source": "Source",

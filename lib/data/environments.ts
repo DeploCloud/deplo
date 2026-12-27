@@ -190,6 +190,15 @@ export async function listAllEnvironmentsForTeam(): Promise<TeamEnvironment[]> {
     }));
 }
 
+/** The name of the Environment an App lives in, null for one outside every Project. */
+export async function environmentName(
+  id: string | null | undefined,
+): Promise<string | null> {
+  if (!id) return null;
+  const all = await listAllEnvironmentsForTeam();
+  return all.find((e) => e.id === id)?.name ?? null;
+}
+
 async function uniqueEnvSlug(projectId: string, name: string): Promise<string> {
   const base =
     name

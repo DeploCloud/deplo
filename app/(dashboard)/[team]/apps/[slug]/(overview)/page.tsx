@@ -16,6 +16,7 @@ import { RepoLinkNotice } from "@/components/apps/repo-link-notice";
 import { repoCredentialMissing } from "@/lib/utils";
 import { RecentDeployments } from "@/components/apps/recent-deployments";
 import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
+import { environmentName } from "@/lib/data/environments";
 import { appSuspension } from "@/lib/data/team-lifecycle/app-suspension";
 
 export default async function AppOverview(
@@ -25,18 +26,26 @@ export default async function AppOverview(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
 
-  const [deployments, canDeploy, shot, canConfigure, suspension, canRecopy] =
-    await Promise.all([
-      listDeployments({ appId: project.id }),
-      hasAppCapability(project.id, "deploy_apps"),
-      project.latestDeployment ? getAppCoverScreenshot(project.id) : null,
-      hasAppCapability(project.id, "configure_apps"),
-      appSuspension(project.id),
-      Promise.all([
-        hasCapability("create_projects"),
-        hasAppCapability(project.id, "restore_backups"),
-      ]).then((held) => held.every(Boolean)),
-    ]);
+  const [
+    deployments,
+    canDeploy,
+    shot,
+    canConfigure,
+    suspension,
+    canRecopy,
+    environment,
+  ] = await Promise.all([
+    listDeployments({ appId: project.id }),
+    hasAppCapability(project.id, "deploy_apps"),
+    project.latestDeployment ? getAppCoverScreenshot(project.id) : null,
+    hasAppCapability(project.id, "configure_apps"),
+    appSuspension(project.id),
+    Promise.all([
+      hasCapability("create_projects"),
+      hasAppCapability(project.id, "restore_backups"),
+    ]).then((held) => held.every(Boolean)),
+    environmentName(project.environmentId),
+  ]);
   const prod =
     withRedeployMessages(deployments).find(
       (d) => d.id === project.latestDeployment?.id,
@@ -77,6 +86,7 @@ export default async function AppOverview(
       <ProductionDeploymentCard
         project={project}
         prod={prod}
+        environmentName={environment}
         shot={shot}
         canConfigure={canConfigure}
         readOnly={suspension != null}
