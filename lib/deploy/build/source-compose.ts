@@ -346,14 +346,14 @@ export function autoComposeSkip(path: string, content: string): string | null {
       .split(". ")[0];
     return (
       `${path} can't be deployed from the repository (${why}), so Railpack builds the app instead. ` +
-      "Pick Docker Compose in Settings -> Build & output to deploy that file and see why."
+      "Pick Docker Compose in Settings -> Deployments to deploy that file and see why."
     );
   }
 }
 
 export const composeOnlyRunsImages = (path: string) =>
   `${path} builds nothing from this repository (it only runs images), so Railpack builds the app instead. ` +
-  "Pick Docker Compose in Settings -> Build & output to deploy that file as it is.";
+  "Pick Docker Compose in Settings -> Deployments to deploy that file as it is.";
 
 // The working copy the agent keeps for this app (the agent's <stack dir>/<slug>.src).
 export function sourceComposeDir(deployKey: string, subdir: string): string {

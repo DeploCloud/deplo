@@ -108,7 +108,7 @@
       "securityKey": "Security key"
     },
     "blocked": {
-      "noAddress": "Set this instance's address in Settings -> {brand} before adding a passkey.",
+      "noAddress": "Set this instance's address in Settings → Platform before adding a passkey.",
       "noHttps": "Passkeys need https. This panel answers on {url}.",
       "passkeySession": "Sign in with your passkey to add another one."
     },

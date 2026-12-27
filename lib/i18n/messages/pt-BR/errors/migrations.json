@@ -1,6 +1,6 @@
 {
   "notFound": "Migração não encontrada",
-  "alreadyRunning": "{actor} já tem uma migração em andamento nesta equipe. Espere ela terminar, ou pare-a em Configurações → {brand} → Migrações.",
+  "alreadyRunning": "{actor} já tem uma migração em andamento nesta equipe. Espere ela terminar, ou pare-a em Configurações → Plataforma → Migrações.",
   "alreadyReverted": "Esta importação já foi desfeita.",
   "privateAddress": "Só um administrador da instância pode apontar o {brand} para um endereço privado",
   "apiKeyMissing": "Cole a chave de API do painel",
@@ -10,7 +10,7 @@
   "panelSilent": "{panel} não respondeu por {service} desta vez. Nada foi copiado e nada mudou aqui - execute a cópia de novo.",
   "serviceGone": "Esse serviço não está mais na instância do {panel}.",
   "nothingLanded": "Esta importação não criou nada para {service}, então não há nada aqui para onde copiar os dados. Importe primeiro a configuração.",
-  "stillMigrating": "{name} ainda está chegando por uma migração. Espere ela terminar, ou pare-a em Configurações → {brand} → Migrações - até lá, {what, select, app {esta App} database {este banco de dados} project {este Project} environment {este Environment} other {este {what}}} é escrito pela migração.",
+  "stillMigrating": "{name} ainda está chegando por uma migração. Espere ela terminar, ou pare-a em Configurações → Plataforma → Migrações - até lá, {what, select, app {esta App} database {este banco de dados} project {este Project} environment {este Environment} other {este {what}}} é escrito pela migração.",
   "dataNotCopied": "Os dados de {name} não chegaram: {error}. Iniciá-lo agora o faria rodar com o armazenamento vazio. Traga os dados você mesmo, ou escolha \"Fazer deploy assim mesmo\" na página dele para aceitar iniciar sem eles.",
   "start": {
     "nothingSelected": "Nada está selecionado, então não há nada para migrar.",

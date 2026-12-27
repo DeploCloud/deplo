@@ -108,7 +108,7 @@
       "securityKey": "Chiave di sicurezza"
     },
     "blocked": {
-      "noAddress": "Imposta l'indirizzo di questa istanza in Impostazioni -> {brand} prima di aggiungere una passkey.",
+      "noAddress": "Imposta l'indirizzo di questa istanza in Impostazioni → Piattaforma prima di aggiungere una passkey.",
       "noHttps": "Le passkey richiedono https. Questo pannello risponde su {url}.",
       "passkeySession": "Accedi con la tua passkey per aggiungerne un'altra."
     },

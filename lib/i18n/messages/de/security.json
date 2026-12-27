@@ -108,7 +108,7 @@
       "securityKey": "Sicherheitsschlüssel"
     },
     "blocked": {
-      "noAddress": "Lege die Adresse dieser Instanz unter Einstellungen -> {brand} fest, bevor du einen Passkey hinzufügst.",
+      "noAddress": "Lege die Adresse dieser Instanz unter Einstellungen → Plattform fest, bevor du einen Passkey hinzufügst.",
       "noHttps": "Passkeys brauchen https. Dieses Panel antwortet unter {url}.",
       "passkeySession": "Melde dich mit deinem Passkey an, um einen weiteren hinzuzufügen."
     },

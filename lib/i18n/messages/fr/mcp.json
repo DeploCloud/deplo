@@ -112,7 +112,7 @@
     "checkAgain": "Vérifier à nouveau",
     "waiting": "En attente de l'appel de {agent} à {brand}",
     "webNote": "{brand} vous demande ensuite de vous connecter et de choisir ce qu'il peut faire. Rien n'est partagé avant votre accord.",
-    "httpsOnly": "{agent} ne peut joindre qu'une adresse servie en https. Définissez-en une dans Paramètres → Général.",
+    "httpsOnly": "{agent} ne peut joindre qu'une adresse servie en https. Définissez-en une dans Paramètres → Plateforme.",
     "docs": "Documentation de {agent}",
     "notHeard": "{brand} n'a pas encore reçu de nouvelles de {agent}. Lancez-le, ou demandez-lui de lister ses outils."
   },

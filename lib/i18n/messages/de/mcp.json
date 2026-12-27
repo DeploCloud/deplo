@@ -112,7 +112,7 @@
     "checkAgain": "Erneut prüfen",
     "waiting": "Warte darauf, dass {agent} {brand} aufruft",
     "webNote": "Danach bittet {brand} dich, dich anzumelden und festzulegen, was er tun darf. Nichts wird geteilt, bevor du zustimmst.",
-    "httpsOnly": "{agent} erreicht nur Adressen über https. Lege eine unter Einstellungen → Allgemein fest.",
+    "httpsOnly": "{agent} erreicht nur Adressen über https. Lege eine unter Einstellungen → Plattform fest.",
     "docs": "Dokumentation von {agent}",
     "notHeard": "{brand} hat noch nichts von {agent} gehört. Starte ihn oder bitte ihn, seine Tools aufzulisten."
   },

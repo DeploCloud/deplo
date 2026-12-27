@@ -136,7 +136,7 @@
     "nameClash": "El nombre de volumen \"{name}\" choca con el almacenamiento de otra App. Elige otro nombre."
   },
   "files": {
-    "envFile": "El archivo .env lo escribe {brand} a partir de las variables de la App - edítalas en Configuración → Variables.",
+    "envFile": "El archivo .env lo escribe {brand} a partir de las variables de la App - edítalas en Variables.",
     "traversal": "La ruta no puede salir de los archivos de la App",
     "tooLarge": "El archivo es demasiado grande para guardarlo (1 MiB como máximo)",
     "serverSilent": "El servidor que ejecuta esta App no respondió, así que {brand} no pudo leer este archivo. Puede que esté sin conexión.",

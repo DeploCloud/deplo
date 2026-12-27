@@ -238,6 +238,6 @@ export function noCodeButCompose(
       depId,
       "error",
       `${file.path} is the app here: it runs ready-made images and leaves Railpack no code to build. ` +
-        "Pick Docker Compose in Settings -> Build & output to deploy it.",
+        "Pick Docker Compose in Settings -> Deployments to deploy it.",
     );
 }

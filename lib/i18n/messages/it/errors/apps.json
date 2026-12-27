@@ -136,7 +136,7 @@
     "nameClash": "Il nome del volume \"{name}\" è già usato dall'archiviazione di un'altra App. Scegli un nome diverso."
   },
   "files": {
-    "envFile": "Il file .env lo scrive {brand} dalle variabili dell'App - modificale in Impostazioni → Variabili.",
+    "envFile": "Il file .env lo scrive {brand} dalle variabili dell'App - modificale in Variabili.",
     "traversal": "Il percorso non può uscire dai file dell'App",
     "tooLarge": "Il file è troppo grande per essere salvato (massimo 1 MiB)",
     "serverSilent": "Il server che esegue questa App non ha risposto, quindi {brand} non ha potuto leggere questo file. Potrebbe essere offline.",

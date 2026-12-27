@@ -108,7 +108,7 @@
       "securityKey": "Chave de segurança"
     },
     "blocked": {
-      "noAddress": "Defina o endereço desta instância em Configurações -> {brand} antes de adicionar uma chave de acesso.",
+      "noAddress": "Defina o endereço desta instância em Configurações → Plataforma antes de adicionar uma chave de acesso.",
       "noHttps": "Chaves de acesso precisam de https. Este painel responde em {url}.",
       "passkeySession": "Entre com sua chave de acesso para adicionar outra."
     },

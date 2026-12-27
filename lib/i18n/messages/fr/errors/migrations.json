@@ -1,6 +1,6 @@
 {
   "notFound": "Migration introuvable",
-  "alreadyRunning": "{actor} a déjà une migration en cours dans cette équipe. Attendez qu'elle se termine, ou arrêtez-la depuis Paramètres → {brand} → Migrations.",
+  "alreadyRunning": "{actor} a déjà une migration en cours dans cette équipe. Attendez qu'elle se termine, ou arrêtez-la depuis Paramètres → Plateforme → Migrations.",
   "alreadyReverted": "Cette importation a déjà été retirée.",
   "privateAddress": "Seul un administrateur de l'instance peut diriger {brand} vers une adresse privée",
   "apiKeyMissing": "Collez la clé d'API du panneau",
@@ -10,7 +10,7 @@
   "panelSilent": "{panel} n'a pas répondu pour {service} cette fois. Rien n'a été copié et rien n'a changé ici - relancez la copie.",
   "serviceGone": "Ce service n'est plus sur l'instance {panel}.",
   "nothingLanded": "Cette importation n'a rien créé pour {service}, il n'y a donc rien ici où copier ses données. Importez d'abord sa configuration.",
-  "stillMigrating": "{name} est encore en cours d'import par une migration. Attendez qu'elle se termine, ou arrêtez-la depuis Paramètres → {brand} → Migrations - d'ici là, {what, select, app {cette App} database {cette base de données} project {ce Project} environment {cet Environment} other {ce {what}}} appartient à la migration.",
+  "stillMigrating": "{name} est encore en cours d'import par une migration. Attendez qu'elle se termine, ou arrêtez-la depuis Paramètres → Plateforme → Migrations - d'ici là, {what, select, app {cette App} database {cette base de données} project {ce Project} environment {cet Environment} other {ce {what}}} appartient à la migration.",
   "dataNotCopied": "Les données de {name} ne sont pas arrivées : {error}. Le démarrer maintenant le ferait tourner sur un stockage vide. Rapatriez les données vous-même, ou choisissez « Faire le deploy quand même » sur sa page pour accepter de le démarrer sans elles.",
   "start": {
     "nothingSelected": "Rien n'est sélectionné, il n'y a donc rien à migrer.",

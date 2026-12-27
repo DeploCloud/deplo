@@ -112,7 +112,7 @@
     "checkAgain": "Volver a comprobar",
     "waiting": "Esperando a que {agent} llame a {brand}",
     "webNote": "Después {brand} te pide iniciar sesión y elegir qué puede hacer. No se comparte nada hasta que lo apruebes.",
-    "httpsOnly": "{agent} solo puede conectarse a direcciones servidas por https. Configura una en Configuración → General.",
+    "httpsOnly": "{agent} solo puede conectarse a direcciones servidas por https. Configura una en Configuración → Plataforma.",
     "docs": "Documentación de {agent}",
     "notHeard": "{brand} todavía no ha recibido nada de {agent}. Inícialo, o pídele que liste sus herramientas."
   },

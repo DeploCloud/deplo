@@ -108,7 +108,7 @@
       "securityKey": "Clé de sécurité"
     },
     "blocked": {
-      "noAddress": "Définissez l'adresse de cette instance dans Paramètres -> {brand} avant d'ajouter une clé d'accès.",
+      "noAddress": "Définissez l'adresse de cette instance dans Paramètres → Plateforme avant d'ajouter une clé d'accès.",
       "noHttps": "Les clés d'accès exigent https. Ce panneau répond sur {url}.",
       "passkeySession": "Connectez-vous avec votre clé d'accès pour en ajouter une autre."
     },

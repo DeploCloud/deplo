@@ -136,7 +136,7 @@
     "nameClash": "Der Volume-Name \"{name}\" kollidiert mit dem Speicher einer anderen App. Wähle einen anderen Namen."
   },
   "files": {
-    "envFile": "Die .env-Datei schreibt {brand} aus den Variablen der App - bearbeite diese unter Einstellungen → Variablen.",
+    "envFile": "Die .env-Datei schreibt {brand} aus den Variablen der App - bearbeite diese unter Variablen.",
     "traversal": "Der Pfad darf die Dateien der App nicht verlassen",
     "tooLarge": "Die Datei ist zu groß zum Speichern (höchstens 1 MiB)",
     "serverSilent": "Der Server, auf dem diese App läuft, hat nicht geantwortet, daher konnte {brand} diese Datei nicht lesen. Er ist vielleicht offline.",

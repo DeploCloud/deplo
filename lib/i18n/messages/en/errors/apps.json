@@ -136,7 +136,7 @@
     "nameClash": "The volume name \"{name}\" clashes with another app's storage. Pick a different name."
   },
   "files": {
-    "envFile": "The .env file is written by {brand} from the app's variables - edit those in Settings → Environment.",
+    "envFile": "The .env file is written by {brand} from the app's variables - edit those in Environment.",
     "traversal": "Path traversal is not allowed",
     "tooLarge": "File is too large to save (1 MiB max)",
     "serverSilent": "The server that runs this app didn't answer, so {brand} couldn't read this file. It may be offline.",

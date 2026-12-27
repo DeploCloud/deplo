@@ -136,7 +136,7 @@
     "nameClash": "Le nom de volume « {name} » entre en conflit avec le stockage d'une autre App. Choisissez un autre nom."
   },
   "files": {
-    "envFile": "Le fichier .env est écrit par {brand} à partir des variables de l'App - modifiez-les dans Paramètres → Variables.",
+    "envFile": "Le fichier .env est écrit par {brand} à partir des variables de l'App - modifiez-les dans Variables.",
     "traversal": "Le chemin ne peut pas sortir des fichiers de l'App",
     "tooLarge": "Le fichier est trop volumineux pour être enregistré (1 Mio maximum)",
     "serverSilent": "Le serveur qui exécute cette App n'a pas répondu, donc {brand} n'a pas pu lire ce fichier. Il est peut-être hors ligne.",

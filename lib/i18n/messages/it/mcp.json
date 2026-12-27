@@ -112,7 +112,7 @@
     "checkAgain": "Controlla di nuovo",
     "waiting": "In attesa che {agent} chiami {brand}",
     "webNote": "Poi {brand} ti chiede di accedere e di scegliere cosa può fare. Non si condivide nulla finché non approvi.",
-    "httpsOnly": "{agent} raggiunge solo indirizzi serviti in https. Impostane uno in Impostazioni → Generali.",
+    "httpsOnly": "{agent} raggiunge solo indirizzi serviti in https. Impostane uno in Impostazioni → Piattaforma.",
     "docs": "Documentazione di {agent}",
     "notHeard": "{brand} non ha ancora ricevuto notizie da {agent}. Avvialo, o chiedigli di elencare i suoi strumenti."
   },
