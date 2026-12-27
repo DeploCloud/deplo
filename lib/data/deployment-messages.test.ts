@@ -7,7 +7,7 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
-import { seedServer, seedApp } from "./app-graph-test-helpers";
+import { seedServer, seedApp, seedDeployment } from "./app-graph-test-helpers";
 import { seedGithubApp, seedGithubInstallation } from "./infra-test-helpers";
 import { encryptSecret } from "../crypto";
 import { redeploy } from "./deployments/stack-actions";
@@ -40,10 +40,21 @@ beforeEach(async () => {
   await seedServer(db);
 });
 
-const messageOf = (appId: string) =>
-  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
-    redeploy(appId),
-  ).then((d) => d.commitMessage);
+const messageOf = async (appId: string) => {
+  await seedDeployment(db, { id: `dpl_${appId}`, appId });
+  return (await firstDeploy(appId)).commitMessage;
+};
+
+const firstDeploy = (appId: string) =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () => redeploy(appId));
+
+test("the first deploy of an uploaded archive is not a redeploy", async () => {
+  await seedApp(db, { id: "prj_zip", source: "upload" });
+  const first = await firstDeploy("prj_zip");
+  assert.equal(first.commitMessage, "Initial deployment");
+  const second = await firstDeploy("prj_zip");
+  assert.equal(second.commitMessage, "Redeploy of the uploaded archive");
+});
 
 test("a repo redeploy still names the commit", async () => {
   await seedApp(db, { id: "prj_git", source: "github" });
@@ -115,6 +126,7 @@ async function seedInstalledRepo(branchStatus: number) {
       installationId: "ghi_1",
     },
   });
+  await seedDeployment(db, { id: "dpl_before", appId: "prj_gh" });
   globalThis.fetch = (async (input: RequestInfo | URL) => {
     const url = String(input);
     if (url.endsWith("/access_tokens"))
