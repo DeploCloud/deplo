@@ -1,6 +1,6 @@
 # Hosting profile (DEP-287): customers' container users stay apart from the host's, and no
 # process in a container gains privileges. Set by --hosting or DEPLO_HOSTING=1.
-# https://deplo.build/docs/hosting/server-security
+# https://deplo.build/docs/hosting-providers/server-security
 
 # How many user ids this machine has. An unprivileged LXC container maps 65536: too few for a
 # second range of 65536 that also holds the nobody user (65534) images run as.

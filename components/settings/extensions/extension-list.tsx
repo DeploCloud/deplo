@@ -125,6 +125,7 @@ export function ExtensionsView({
           )}
           graphic={<NoExtensionsArt />}
           title={dragging ? t("drop") : t("emptyTitle")}
+          docs="extensions.overview"
           description={t("emptyDescription")}
           action={uploadButton("default")}
         />

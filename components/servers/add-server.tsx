@@ -21,6 +21,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { DocsLink } from "@/components/ui/docs-link";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { AnimatedHeight } from "@/components/shared/animated-height";
@@ -220,7 +221,8 @@ export function AddServer({
                               {t("sharedUserIdsLabel")}
                             </span>
                             <span className="mt-1 block text-xs text-balance text-muted-foreground">
-                              {t("sharedUserIdsHint")}
+                              {t("sharedUserIdsHint")}{" "}
+                              <DocsLink topic="hosting.serverSecurity" />
                             </span>
                           </span>
                         </label>
