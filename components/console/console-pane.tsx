@@ -473,6 +473,12 @@ function ConsoleWarningGate({ href }: { href: string }) {
         hideClose
         onInteractOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          document
+            .querySelector<HTMLElement>(".xterm-helper-textarea")
+            ?.focus();
+        }}
         className="max-w-md"
       >
         <DialogHeader>
