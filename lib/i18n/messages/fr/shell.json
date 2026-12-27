@@ -252,12 +252,10 @@
   },
   "connection": {
     "paused": "La navigation et les actions sont en pause tant que le serveur est injoignable.",
-    "pausedHint": "Vous pouvez rester sur cette page - elle se recharge d'elle-même dès le retour du serveur.",
+    "pausedHint": "Vous pouvez rester sur cette page - elle reprend d'elle-même dès le retour du serveur.",
     "restored": "De nouveau en ligne",
     "lost": "Connexion perdue",
-    "reloadingNote": "· rechargement",
     "pausedNote": "· actions en pause",
-    "reloading": "Rechargement",
     "checking": "Vérification",
     "retry": "Réessayer maintenant"
   },

@@ -252,12 +252,10 @@
   },
   "connection": {
     "paused": "Navigation and actions are paused while the server is unreachable.",
-    "pausedHint": "You can stay on this page - it reloads itself once the server is back.",
+    "pausedHint": "You can stay on this page - it picks up again on its own once the server is back.",
     "restored": "Back online",
     "lost": "Connection lost",
-    "reloadingNote": "· reloading",
     "pausedNote": "· actions paused",
-    "reloading": "Reloading",
     "checking": "Checking",
     "retry": "Retry now"
   },

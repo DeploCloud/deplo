@@ -252,12 +252,10 @@
   },
   "connection": {
     "paused": "Navigation und Aktionen sind pausiert, solange der Server nicht erreichbar ist.",
-    "pausedHint": "Du kannst auf dieser Seite bleiben - sie lädt neu, sobald der Server wieder da ist.",
+    "pausedHint": "Du kannst auf dieser Seite bleiben - sie macht von selbst weiter, sobald der Server wieder da ist.",
     "restored": "Wieder online",
     "lost": "Verbindung verloren",
-    "reloadingNote": "· wird neu geladen",
     "pausedNote": "· Aktionen pausiert",
-    "reloading": "Wird neu geladen",
     "checking": "Wird geprüft",
     "retry": "Jetzt erneut versuchen"
   },

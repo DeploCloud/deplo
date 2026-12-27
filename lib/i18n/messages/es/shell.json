@@ -252,12 +252,10 @@
   },
   "connection": {
     "paused": "La navegación y las acciones están en pausa mientras el servidor no responde.",
-    "pausedHint": "Puedes quedarte en esta página - se recarga sola cuando vuelva el servidor.",
+    "pausedHint": "Puedes quedarte en esta página - sigue sola cuando vuelva el servidor.",
     "restored": "De nuevo en línea",
     "lost": "Conexión perdida",
-    "reloadingNote": "· recargando",
     "pausedNote": "· acciones en pausa",
-    "reloading": "Recargando",
     "checking": "Comprobando",
     "retry": "Reintentar ahora"
   },

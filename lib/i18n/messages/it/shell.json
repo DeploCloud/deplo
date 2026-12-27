@@ -252,12 +252,10 @@
   },
   "connection": {
     "paused": "Navigazione e azioni sono in pausa finché il server non è raggiungibile.",
-    "pausedHint": "Puoi restare su questa pagina - si ricarica da sola quando il server torna.",
+    "pausedHint": "Puoi restare su questa pagina - riprende da sola quando il server torna.",
     "restored": "Di nuovo online",
     "lost": "Connessione persa",
-    "reloadingNote": "· ricaricamento",
     "pausedNote": "· azioni in pausa",
-    "reloading": "Ricaricamento",
     "checking": "Verifica",
     "retry": "Riprova ora"
   },
