@@ -90,3 +90,20 @@ test("an alias to another zone's top is asked at its own zone, not at the target
     via: ["agency.test"],
   });
 });
+
+test("a name only a private network's DNS knows is answered by the system's resolver", async () => {
+  __setAuthoritativeAskForTest(async (servers, name, type) => {
+    assert.deepEqual(servers, []);
+    return name === "app.home.lan" && type === "A" ? ["192.168.1.20"] : [];
+  });
+  assert.deepEqual(await authoritativeAddresses("app.home.lan"), {
+    a: ["192.168.1.20"],
+    aaaa: [],
+    via: [],
+  });
+  assert.deepEqual(await authoritativeAddresses("gone.home.lan"), {
+    a: [],
+    aaaa: [],
+    via: [],
+  });
+});

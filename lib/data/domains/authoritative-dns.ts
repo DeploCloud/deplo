@@ -40,7 +40,10 @@ export function __setAuthoritativeAskForTest(fn: DnsAsk | null): void {
   ask = fn ?? defaultAsk;
 }
 
-/** The addresses of the name servers of the zone a name is in: the nearest of its suffixes that has NS records. */
+/**
+ * The addresses of the name servers of the zone a name is in: the nearest of its suffixes that has NS records.
+ * Empty when no suffix has any (a name only a private network's DNS knows): the system's resolver is its source.
+ */
 async function zoneServers(name: string): Promise<string[] | null> {
   const labels = name.replace(/\.$/, "").split(".");
   for (let i = 0; i < labels.length - 1; i++) {
@@ -59,7 +62,7 @@ async function zoneServers(name: string): Promise<string[] | null> {
     ).flatMap((a) => a ?? []);
     return addrs.length ? addrs : null;
   }
-  return null;
+  return [];
 }
 
 /**
