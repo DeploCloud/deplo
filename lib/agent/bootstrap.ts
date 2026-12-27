@@ -75,7 +75,7 @@ export function installCommand(opts: {
   // Download then run, never curl | bash (a failed fetch exits 0 silently); --output, not -o, which ad blockers strip.
   // Into the home folder, not a fixed /tmp name another local user could plant or already own.
   // The token goes in on stdin (`-`): sudo's argv is readable by every local user for the whole install.
-  return `curl ${curlFlags(insecure, pin)} '${baseUrl}/install-agent.sh' --output ~/deplo-agent-install.sh && echo '${rawToken}' | sudo ${env}bash ~/deplo-agent-install.sh - '${baseUrl}'${fp}`;
+  return `curl ${curlFlags(insecure, pin)} '${baseUrl}/install-agent.sh' --output ~/deplo-agent-install.sh && echo '${rawToken}' | ${AS_ROOT} ${env && `env ${env}`}bash ~/deplo-agent-install.sh - '${baseUrl}'${fp}`;
 }
 
 export function uninstallCommand(opts: {
@@ -83,8 +83,11 @@ export function uninstallCommand(opts: {
   insecure?: boolean;
   pin?: string;
 }): string {
-  return `curl ${curlFlags(opts.insecure, opts.pin)} '${opts.baseUrl}/uninstall.sh' --output ~/deplo-uninstall.sh && sudo bash ~/deplo-uninstall.sh --yes --agent-only`;
+  return `curl ${curlFlags(opts.insecure, opts.pin)} '${opts.baseUrl}/uninstall.sh' --output ~/deplo-uninstall.sh && ${AS_ROOT} bash ~/deplo-uninstall.sh --yes --agent-only`;
 }
+
+// A minimal server logs in as root and has no sudo.
+const AS_ROOT = "$(command -v sudo)";
 
 // -k skips only the CA check: curl still refuses any key but the one Deplo read off its own address.
 function curlFlags(insecure?: boolean, pin?: string): string {
