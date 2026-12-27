@@ -23,6 +23,7 @@ import {
 } from "./host-privileges";
 import {
   composeJoinsForeignNetwork,
+  extendedServices,
   serviceReservedClaim,
   sharedNetworkKeys,
 } from "./networks";
@@ -247,7 +248,11 @@ export function lintCompose(
     const hasBuild =
       typeof svc.build === "string" ||
       (svc.build !== null && typeof svc.build === "object");
-    if (!hasImage && !hasBuild) {
+    const all = services as Record<string, Record<string, unknown>>;
+    const inherits = extendedServices(all, name).some(
+      (base) => all[base].image != null || all[base].build != null,
+    );
+    if (!hasImage && !hasBuild && !inherits) {
       diags.push({
         severity: "error",
         rule: "no-image-or-build",

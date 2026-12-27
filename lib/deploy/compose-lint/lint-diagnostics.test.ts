@@ -212,3 +212,11 @@ test("IPv6, empty-host-port and sctp mappings are valid, not flagged", () => {
   ])
     assert.ok(rulesFor(entry).includes("port-mapping"), entry);
 });
+
+test("a service that extends one with an image needs none of its own", () => {
+  const missing = (yaml: string) =>
+    lintCompose(yaml).filter((d) => d.rule === "no-image-or-build").length;
+  const base = "services:\n  base:\n    image: nginx\n  worker:\n";
+  assert.equal(missing(`${base}    extends:\n      service: base\n`), 0);
+  assert.equal(missing(`${base}    command: run\n`), 1);
+});
