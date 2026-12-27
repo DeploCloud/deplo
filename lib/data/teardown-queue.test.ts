@@ -70,6 +70,8 @@ function fakeAgent(opts: {
   containers?: string[];
   destroyOk?: boolean;
   after?: string[];
+  error?: string;
+  volumesLeft?: string[];
 }) {
   const calls = {
     destroy: 0,
@@ -85,7 +87,7 @@ function fakeAgent(opts: {
       calls.on.push(serverId);
       calls.reclaimed = reclaim ?? [];
       names = opts.after ?? [];
-      return { ok: opts.destroyOk ?? true, error: "" };
+      return { ok: opts.destroyOk ?? true, error: opts.error ?? "" };
     },
     listInstances: async () => {
       calls.list++;
@@ -109,6 +111,8 @@ function fakeAgent(opts: {
       calls.stop++;
       return { ok: true, error: "" };
     },
+    volumeUsage: async () =>
+      new Map((opts.volumesLeft ?? []).map((v) => [v, 1])),
     close: () => {},
   }));
   return calls;
@@ -528,6 +532,26 @@ const dataVolume = (appId: string) =>
     mountPath: "/data",
     readOnly: false,
   });
+
+test("a delete whose volumes would not go stays queued, though no container is left", async () => {
+  const stuck = fakeAgent({
+    containers: [],
+    destroyOk: false,
+    error: "volume is in use",
+    volumesLeft: ["deplo-blink-data"],
+  });
+  await asOwner(async () => {
+    await seedApp(db, { id: "prj_1", slug: "blink" });
+    await dataVolume("prj_1");
+    await deleteApp("prj_1");
+  });
+  assert.equal(stuck.destroy, 1);
+  assert.equal((await queued())[0]?.lastError, "volume is in use");
+
+  fakeAgent({ containers: [], destroyOk: false, error: "no such container" });
+  await drainTeardowns(LATER());
+  assert.equal((await queued()).length, 0, "nothing is left of it");
+});
 
 test("a delete waiting on a silent server removes its volumes once it answers", async () => {
   await db

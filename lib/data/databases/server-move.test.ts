@@ -35,7 +35,7 @@ let pg: PGlite;
 const SERVER_2 = "srv_2";
 
 // The old server: its copy can fail and its restart be refused; its teardown always is. Its volume is empty.
-const old = { copyFails: false, starts: true };
+const old = { copyFails: false, starts: true, stopDrops: false };
 let started: string[] = [];
 let stopped: string[] = [];
 let log: string[] = [];
@@ -65,6 +65,7 @@ function fakeAgent(id: string): AgentConnection {
         };
       if (m === "stopStack")
         return async () => {
+          if (isOld && old.stopDrops) throw new Error("the link dropped");
           stopped.push(id);
           log.push(`stopped ${id}`);
           return { ok: true, error: "" };
@@ -108,7 +109,7 @@ beforeEach(async () => {
   await seedServer(db, SERVER_1, { provisioned: true });
   await seedServer(db, SERVER_2, { provisioned: true });
   await seedDatabase(db, { id: "db_main", name: "main", serverId: SERVER_1 });
-  Object.assign(old, { copyFails: false, starts: true });
+  Object.assign(old, { copyFails: false, starts: true, stopDrops: false });
   midMove = midCopy = midStart = null;
   started = [];
   stopped = [];
@@ -124,6 +125,13 @@ const move = () =>
 test("a rolled-back move says so when the database did not start again", async () => {
   Object.assign(old, { copyFails: true, starts: false });
   await assert.rejects(move(), /rolled back.*did not start there: press Start/);
+});
+
+test("a link that drops while the old database stops starts it again where it was", async () => {
+  old.stopDrops = true;
+  await assert.rejects(move(), /rolled back/);
+  assert.deepEqual(started, [SERVER_1]);
+  assert.ok(log.includes(`destroyed ${SERVER_2}`), log.join(", "));
 });
 
 // The old server holds a full copy of the data: one that does not answer keeps it queued, never left behind.

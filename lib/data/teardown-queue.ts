@@ -55,7 +55,7 @@ const SEEN_RECENTLY_MS = 5 * 60_000;
 
 type TeardownAgent = Pick<
   AgentConnection,
-  "destroyStack" | "listInstances" | "stopStack" | "close"
+  "destroyStack" | "listInstances" | "stopStack" | "volumeUsage" | "close"
 >;
 
 let dial: (serverId: string) => Promise<TeardownAgent> = connectAgent;
@@ -162,7 +162,17 @@ async function attemptTeardown(
         gone: res.ok,
         error: res.ok ? "" : res.error || "the teardown failed",
       };
-    if (left.length === 0) return { gone: true, error: "" };
+    if (left.length === 0) {
+      // An older Docker answers "failed" for a container that is simply gone, so the volumes decide.
+      const volumes = entry.reclaimVolumes ?? [];
+      const kept =
+        res.error && volumes.length
+          ? [...(await conn.volumeUsage(volumes)).keys()]
+          : [];
+      return kept.length === 0
+        ? { gone: true, error: "" }
+        : { gone: false, error: res.error };
+    }
     await conn.stopStack(entry.deployKey).catch(() => {});
     return {
       gone: false,

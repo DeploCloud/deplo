@@ -215,9 +215,9 @@ async function applyDatabasePlacement(
     const staysDown = async () => stopped || (await isSuspended(teamId));
 
     if (movingFrom) {
-      await stopStackOn(targetServer.id, cur.host);
-      await stopStackOn(movingFrom, cur.host);
       try {
+        await stopStackOn(targetServer.id, cur.host);
+        await stopStackOn(movingFrom, cur.host);
         const moved = await migrateWorkloadData(movingFrom, targetServer.id, {
           volumeNames: [dbVolumeHostName(cur.host)],
         });
