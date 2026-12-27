@@ -133,10 +133,20 @@ const NAME_CELL = "w-full max-w-0 min-w-40";
 
 // One option, so the facet draws as it will once loaded, not as an empty one.
 const PLACEHOLDER_OPTIONS = [{ value: "", label: "" }];
+// Enough rows to fill the About dialog, so the list never looks half loaded.
 const SKELETON_PACKAGES = [
   "@scope/package",
   "package-name",
   "a-longer-package",
+  "short",
+  "@scope/another-one",
+  "util-lib",
+  "a-package-with-name",
+  "tiny-pkg",
+  "@org/plugin-thing",
+  "parser",
+  "some-helper-lib",
+  "@scope/core",
 ];
 
 export function LicensesPanelSkeleton() {
@@ -169,7 +179,16 @@ export function LicensesPanelSkeleton() {
                     <Badge variant="secondary">MIT</Badge>
                   </Bone>
                 </TableCell>
-                <TableCell className="hidden sm:table-cell" />
+                <TableCell className="hidden sm:table-cell">
+                  <div className="flex justify-end gap-1">
+                    <Bone box>
+                      <span className="block size-7" />
+                    </Bone>
+                    <Bone box>
+                      <span className="block size-7" />
+                    </Bone>
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
