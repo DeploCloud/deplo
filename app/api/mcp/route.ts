@@ -24,6 +24,7 @@ import {
 import { buildMcpServer, type McpPrincipal } from "@/lib/mcp/server";
 import { brandName } from "@/lib/branding/current";
 import { agentFromClientName, type McpAgentId } from "@/lib/mcp/agent-ids";
+import { safeMessage, userFacingMessage } from "@/lib/graphql/mask-error";
 import { translateError } from "@/lib/i18n/user-error";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
@@ -52,6 +53,16 @@ function unauthorized(message: string) {
       },
     },
   );
+}
+
+// A database that does not answer is not a bad token: a 401 would make every client sign in again.
+function broken(e: unknown): Response | null {
+  return userFacingMessage(e) == null
+    ? Response.json(
+        { error: safeMessage(e) },
+        { status: 500, headers: OAUTH_CORS_HEADERS },
+      )
+    : null;
 }
 
 async function refuse(request: Request, message: string): Promise<Response> {
@@ -173,7 +184,7 @@ export async function POST(request: Request) {
     first = await authenticateMcp(raw, hint);
   } catch (e) {
     if (!(e instanceof TeamUnavailableError))
-      return refuse(request, e instanceof Error ? e.message : "Not authorized");
+      return broken(e) ?? refuse(request, safeMessage(e));
     const why = (await suspendedTeamOfToken(raw, hint))
       ? suspensionRefusal()
       : e.message;
@@ -252,7 +263,7 @@ export async function POST(request: Request) {
       });
     });
   } catch (e) {
-    return unauthorized(e instanceof Error ? e.message : "Not authorized");
+    return broken(e) ?? unauthorized(safeMessage(e));
   }
 
   if ("blocked" in prepared)

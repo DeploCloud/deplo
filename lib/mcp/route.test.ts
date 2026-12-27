@@ -407,6 +407,18 @@ test("an unmet two-factor policy answers 401 with a sentence, not a 500", async 
   assert.match(String(res.body.error), /two-factor|2fa/i);
 });
 
+test("a database that does not answer is a 500 with no detail, never a sign-in again", async () => {
+  const { raw } = await mintToken(["view"]);
+  await pg.exec(`alter table api_tokens rename to api_tokens_gone`);
+  try {
+    const res = await mcp(raw);
+    assert.equal(res.status, 500);
+    assert.doesNotMatch(JSON.stringify(res.body), /api_tokens|select/i);
+  } finally {
+    await pg.exec(`alter table api_tokens_gone rename to api_tokens`);
+  }
+});
+
 test("GET explains itself and runs nothing", async () => {
   const res = await GET();
   assert.equal(res.status, 405);
