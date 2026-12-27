@@ -436,7 +436,7 @@ function UpdatesLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:gap-12">
       <div className="relative order-first flex justify-center xl:sticky xl:top-24 xl:order-last xl:self-start">
-        <UpdateGraphic className="h-auto w-56 xl:w-full xl:max-w-108" />
+        <UpdateGraphic className="h-auto w-[calc(100%+1.25rem)] max-w-95 sm:w-56 xl:w-116.75 xl:max-w-none xl:-translate-x-4.5 xl:translate-y-1.75 2xl:w-133.5 2xl:-translate-x-3 2xl:translate-y-1.5 3xl:w-158.75 3xl:translate-0" />
       </div>
       <div className="relative z-10 min-w-0 space-y-6">{children}</div>
     </div>

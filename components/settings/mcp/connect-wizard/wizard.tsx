@@ -325,7 +325,7 @@ function WizardRun({
           <ConnectGraphic
             state={scene}
             agent={agent}
-            className="h-auto w-72 xl:w-full xl:max-w-108"
+            className={GRAPHIC_SIZE}
           />
           {connected && <ConfettiBurst className="top-28" />}
         </>
@@ -449,6 +449,10 @@ function WizardFrame({
   );
 }
 
+// Placed by hand at each breakpoint: from xl it is wider than its column and leans left.
+const GRAPHIC_SIZE =
+  "h-auto w-72 xl:w-100.75 xl:-translate-x-1 xl:translate-y-15.75 2xl:w-125.5 2xl:-translate-x-6.25 2xl:translate-y-6.25 3xl:w-155.25 3xl:translate-y-0";
+
 const SKELETON_STEPS: StepId[] = ["agent", "connect", "done"];
 
 // MCP is on for a new team, so the agent picker is the step most visits land on.
@@ -456,12 +460,7 @@ export function ConnectWizardSkeleton() {
   const t = useTranslations("mcp.steps");
   return (
     <WizardFrame
-      graphic={
-        <ConnectGraphic
-          state="idle"
-          className="h-auto w-72 xl:w-full xl:max-w-108"
-        />
-      }
+      graphic={<ConnectGraphic state="idle" className={GRAPHIC_SIZE} />}
     >
       <div inert className="max-w-xl min-w-0 space-y-6">
         <WizardStepper

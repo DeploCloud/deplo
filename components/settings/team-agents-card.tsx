@@ -52,7 +52,7 @@ export function TeamAgentsCard({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex min-h-0 flex-1 items-center justify-center py-2">
-          <AgentsGraphic className="h-19 w-auto" />
+          <AgentsGraphic className="h-19 w-auto xl:h-34.25 xl:-translate-y-3 2xl:h-36.5 3xl:h-41.25 3xl:-translate-y-2.25" />
         </div>
         <div
           id="team-agents"
