@@ -44,7 +44,7 @@ import {
 import { getCurrentUser } from "../auth/current-user";
 import { nowIso } from "../ids";
 import { recordActivity } from "./activity";
-import { relinkBackupRuns } from "./backups/target-lookup";
+import { deleteSchedules, relinkBackupRuns } from "./backups/target-lookup";
 import { databaseUsesInTeam } from "./database-usage";
 import {
   databaseTransferInfo,
@@ -82,6 +82,7 @@ import {
   teamGoesWithout,
   type LeavingOptions,
 } from "./team-lifecycle/empty-team";
+import { stopInFlight } from "./team-lifecycle/running";
 import {
   requireTransferDestination,
   serverAccess,
@@ -476,6 +477,8 @@ async function moveToTeam(
   const githubDropped =
     Boolean(app.repoInstallationId) && installationId === null;
 
+  // A build still going would bring its App up on the network of the team it leaves.
+  await stopInFlight([appId]);
   let left: Awaited<ReturnType<typeof publishedAmong>> = [];
   await withNetworkLock(
     { teamId: destTeamId, environmentId: null },
@@ -557,14 +560,13 @@ async function moveToTeam(
           await tx
             .delete(sharedEnvVarAppsTable)
             .where(eq(sharedEnvVarAppsTable.appId, appId));
-          await tx
-            .delete(backupsTable)
-            .where(
-              and(
-                eq(backupsTable.appId, appId),
-                eq(backupsTable.teamId, teamId),
-              ),
-            );
+          await deleteSchedules(
+            tx,
+            and(
+              eq(backupsTable.appId, appId),
+              eq(backupsTable.teamId, teamId),
+            )!,
+          );
           await tx
             .delete(cronJobsTable)
             .where(

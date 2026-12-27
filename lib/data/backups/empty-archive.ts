@@ -12,7 +12,10 @@ export const READ_BACK_MAX_BYTES = 64 * 1024;
 export const emptyArchiveMessage = (label: string) =>
   `its archive holds no file of ${label}'s data, so it is not a backup`;
 
-/** Whether an App's archive holds a file of its volumes. */
+// Every stack has its .env in files/ and its settings in snapshot/, so neither proves there is any data.
+const OWN_ENTRY = /^(files|snapshot)\//;
+
+/** Whether an App's archive holds a file of its volumes or of its stack's ./ folders. */
 export async function archiveHoldsData(
   creds: DestinationWithSecrets,
   viaServerId: string,
@@ -32,6 +35,6 @@ export async function archiveHoldsData(
       yield tar;
     })(),
   ))
-    if (e.name.startsWith("volumes/")) return true;
+    if (!OWN_ENTRY.test(e.name)) return true;
   return false;
 }

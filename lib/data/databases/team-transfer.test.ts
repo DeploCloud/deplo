@@ -188,6 +188,7 @@ test("transfers the database and severs every tie to the team it came from", asy
   const [back] = await db.select().from(backupRunsTable);
   assert.equal(back.databaseId, DB, "back in its team, its backups are too");
   assert.equal(back.orphanedAt, null, "and are not deleted after 30 days");
+  assert.ok(back.scheduleGoneAt, "nor pruned as one made by hand");
   assert.ok(
     acts.some(
       (a) => a.teamId === TEAM_A && a.message.startsWith("Transferred"),

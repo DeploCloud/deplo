@@ -189,6 +189,11 @@ test("the account's last team takes its backups with it, and one it can't reach 
   assert.deepEqual(deleted, [
     { via: "srv_host", key: `deplo/${TEAM_B}/`, prefix: true },
   ]);
+  const queued = async () =>
+    (await pg.query(`select id from pending_backup_sweeps`)).rows.length;
+  for (let i = 0; i < 100 && (await queued()) > 1; i++)
+    await new Promise((r) => setTimeout(r, 20));
+  assert.equal(await queued(), 1, "the bucket that refused is tried again");
   for (const left of [
     /Old bucket.*deplo\/team_b\//,
     /Down bucket: 503 Slow Down/,

@@ -1,5 +1,10 @@
 import "server-only";
 
+import { eq } from "drizzle-orm";
+
+import { getDb } from "../../db/client";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { actorName } from "../../auth/current-user";
 import {
   reachesWholeTeam,
@@ -10,7 +15,11 @@ import { requireAppCapability } from "../node-access";
 import { loadTeamApp } from "../app-graph-load";
 import { databaseFor, destinationExists, loadBackup } from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
-import { executeBackup, PauseMissedError } from "./execute-backup";
+import {
+  executeBackup,
+  PauseMissedError,
+  TargetDownError,
+} from "./execute-backup";
 import { MAX_RUNS_PER_TARGET } from "./retention";
 import type { Backup, BackupRun, BackupTargetKind } from "../../types/backup";
 import { activityText } from "../../i18n/activity-text";
@@ -58,6 +67,7 @@ export async function runScheduledBackup(
       retentionCount: backup.retentionCount,
       retryMissedPause: !opts.secondTry,
       secondTry: opts.secondTry,
+      scheduled: true,
     });
   } catch (e) {
     if (
@@ -69,15 +79,30 @@ export async function runScheduledBackup(
         backup,
         e.key === "backups.restore.running" ? "restore" : "backup",
       );
+    if (e instanceof TargetDownError) {
+      if (await stoppedOnPurpose(backup))
+        await saySkippedOnce(backup.teamId, backup, "Scheduler", e.text);
+      else await alertMissed(backup, "down");
+    }
     return e instanceof PauseMissedError;
   }
   return false;
 }
 
-/** Its minute came while something else held the target: nothing was kept and no run says so. */
+/** A person stopped it, or never started it: a skip is what they expect. */
+async function stoppedOnPurpose(b: Backup): Promise<boolean> {
+  const table = b.targetKind === "app" ? appsTable : databasesTable;
+  const [row] = await getDb()
+    .select({ status: table.status })
+    .from(table)
+    .where(eq(table.id, b.appId ?? b.databaseId ?? ""));
+  return !row || ["idle", "stopping", "stopped"].includes(row.status);
+}
+
+/** Its minute came while the target was down or something else held it: nothing was kept and no run says so. */
 async function alertMissed(
   b: Backup,
-  why: "restore" | "backup",
+  why: "down" | "restore" | "backup",
 ): Promise<void> {
   const label = await targetLabel(
     b.teamId,

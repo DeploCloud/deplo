@@ -413,25 +413,12 @@ export function CreateDestination({
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>{t("accessKey")}</Label>
-                  <Input
-                    value={s3.accessKey}
-                    onChange={setField("accessKey")}
-                    className="font-mono text-xs"
-                    autoComplete="off"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("secretKey")}</Label>
-                  <Input
-                    type="password"
-                    value={s3.secretKey}
-                    onChange={setField("secretKey")}
-                    className="font-mono text-xs"
-                    autoComplete="off"
-                  />
-                </div>
+                <S3KeyFields
+                  accessKey={s3.accessKey}
+                  secretKey={s3.secretKey}
+                  onAccessKey={setField("accessKey")}
+                  onSecretKey={setField("secretKey")}
+                />
               </>
             )}
 
@@ -536,6 +523,50 @@ export function CreateDestination({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+export function S3KeyFields({
+  accessKey,
+  secretKey,
+  onAccessKey,
+  onSecretKey,
+  placeholder,
+}: {
+  accessKey: string;
+  secretKey: string;
+  onAccessKey: React.ChangeEventHandler<HTMLInputElement>;
+  onSecretKey: React.ChangeEventHandler<HTMLInputElement>;
+  placeholder?: string;
+}) {
+  const t = useTranslations("backups.create");
+  const id = React.useId();
+  return (
+    <>
+      <div className="space-y-2">
+        <Label htmlFor={`${id}-access`}>{t("accessKey")}</Label>
+        <Input
+          id={`${id}-access`}
+          value={accessKey}
+          onChange={onAccessKey}
+          placeholder={placeholder}
+          className="font-mono text-xs"
+          autoComplete="off"
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`${id}-secret`}>{t("secretKey")}</Label>
+        <Input
+          id={`${id}-secret`}
+          type="password"
+          value={secretKey}
+          onChange={onSecretKey}
+          placeholder={placeholder}
+          className="font-mono text-xs"
+          autoComplete="off"
+        />
+      </div>
+    </>
   );
 }
 

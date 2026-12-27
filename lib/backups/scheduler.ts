@@ -26,6 +26,7 @@ import {
   sweepOrphanedBackupArtifacts,
 } from "../data/backups/orphan-sweep";
 import { runScheduledBackup } from "../data/backups/run-now";
+import { drainBackupSweeps } from "../data/team-delete";
 import {
   cronMatchesInZone,
   dedupeKeyFor,
@@ -185,6 +186,7 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
     if (now.getTime() - state.lastOrphanSweepAt > ORPHAN_SWEEP_EVERY_MS) {
       state.lastOrphanSweepAt = now.getTime();
       try {
+        await drainBackupSweeps();
         await sweepOrphanedBackupArtifacts();
       } catch (e) {
         console.warn(

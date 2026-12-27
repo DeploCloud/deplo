@@ -9,7 +9,7 @@ import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { runWithIdentity } from "../../auth/request-context";
 import { TEAM_A } from "../identity-test-helpers";
-import { seedRun } from "../backup-test-helpers";
+import { seedDestination, seedRun } from "../backup-test-helpers";
 import { deleteApp } from "../apps/delete";
 import { deleteDatabase } from "../databases/lifecycle";
 import { asUser1, seedBase, USER_DELETER } from "./backups-test-helpers";
@@ -19,6 +19,7 @@ let db: TestDb;
 let pg: PGlite;
 let deleted: string[] = [];
 let teardownFails = false;
+let diskFails = false;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -33,6 +34,8 @@ before(async () => {
             if (prop === "close") return () => {};
             if (prop === "then") return undefined;
             return async (...args: unknown[]) => {
+              if (prop === "storeDelete" && diskFails)
+                return { ok: false, error: "disk gone", deleted: 0 };
               if (prop === "s3Delete" || prop === "storeDelete") {
                 const t = args[0] as { objectKey?: string; key?: string };
                 deleted.push(t.objectKey ?? t.key ?? "");
@@ -66,6 +69,7 @@ beforeEach(async () => {
   await seedBase(db, pg);
   deleted = [];
   teardownFails = false;
+  diskFails = false;
   await seedRun(db, {
     id: "r_app",
     destinationId: "s3_1",
@@ -85,6 +89,27 @@ const runIds = async () =>
 test("deleting an app takes its backups with it, without delete_backups", async () => {
   await asDeleter(() => deleteApp("prj_1"));
   assert.deepEqual(deleted, ["deplo/team_a/app/t/r_app.gz"]);
+  assert.deepEqual(await runIds(), ["r_db"]);
+});
+
+test("one destination that refuses keeps the App and every backup at the others", async () => {
+  await seedDestination(db, { id: "disk_1", kind: "server" });
+  await seedRun(db, {
+    id: "r_disk",
+    destinationId: "disk_1",
+    targetKind: "app",
+    appId: "prj_1",
+  });
+  diskFails = true;
+  await assert.rejects(
+    asDeleter(() => deleteApp("prj_1")),
+    /failed for 1 destination/,
+  );
+  assert.ok(!deleted.includes("deplo/team_a/app/t/r_app.gz"), String(deleted));
+  assert.deepEqual(await runIds(), ["r_app", "r_db", "r_disk"]);
+
+  diskFails = false;
+  await asDeleter(() => deleteApp("prj_1"));
   assert.deepEqual(await runIds(), ["r_db"]);
 });
 

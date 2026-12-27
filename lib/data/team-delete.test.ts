@@ -27,7 +27,10 @@ import {
   TEAM_B,
   USER_1,
 } from "./identity-test-helpers";
-import { canDeleteTeam, deleteTeam } from "./team-delete";
+import type { AgentConnection } from "../infra/agent-client/connection";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+import { seedDestination } from "./backup-test-helpers";
+import { canDeleteTeam, deleteTeam, drainBackupSweeps } from "./team-delete";
 
 const USER_2 = "user_2";
 
@@ -318,6 +321,70 @@ test("a deleted team's stacks are queued for teardown, with no team left to name
     rows.map((r) => r.team_id),
     [null, null],
   );
+});
+
+// The rows go with the team: before this queue, a restart mid-sweep left a customer's backups in the bucket for ever.
+test("a deleted team's backups that could not go yet are swept later, or left to staff after a week", async () => {
+  await seedIdentity(db);
+  await addMembership(USER_1, TEAM_B);
+  await pg.exec(TRUNCATE_PROJECT_GRAPH);
+  await pg.exec(`delete from pending_backup_sweeps;`);
+  await seedServer(db, SERVER_1, { deploHost: true });
+  await seedDestination(db, { id: "s3_1", name: "Nightly bucket" });
+  const queued = async () =>
+    (
+      await pg.query<{ id: string; sweep_enc: string; created_at: string }>(
+        `select id, sweep_enc, created_at::text from pending_backup_sweeps`,
+      )
+    ).rows;
+  let up = false;
+  const deleted: string[] = [];
+  __setAgentConnectorForTest(async (serverId) => {
+    if (!up) throw new Error("offline");
+    return {
+      hello: async () => ({ capabilities: ["backup"] }),
+      s3Delete: async (t: { objectKey: string }, prefix: boolean) => {
+        deleted.push(`${serverId} ${t.objectKey} ${prefix}`);
+        return { ok: true, error: "", deleted: 1 };
+      },
+      close() {},
+    } as unknown as AgentConnection;
+  });
+  const warnings: string[] = [];
+  const warn = console.warn;
+  console.warn = (m: unknown) => void warnings.push(String(m));
+  const announced = () =>
+    warnings.filter((w) => w.includes("Nightly bucket")).length;
+  try {
+    await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      deleteTeam(TEAM_A),
+    );
+    for (let i = 0; i < 100 && announced() === 0; i++)
+      await new Promise((r) => setTimeout(r, 20));
+    const [row] = await queued();
+    assert.ok(row, "still named after the team's rows are gone");
+    assert.ok(!row.sweep_enc.includes("AKIA_TEST"), "its keys are sealed");
+
+    await drainBackupSweeps();
+    assert.equal((await queued()).length, 1, "tried again, and kept");
+    assert.equal(announced(), 1);
+
+    await drainBackupSweeps(new Date(Date.now() + 8 * 24 * 60 * 60_000));
+    assert.equal((await queued()).length, 0, "a week on, staff clear it");
+    assert.equal(announced(), 2);
+
+    await pg.query(
+      `insert into pending_backup_sweeps (id, sweep_enc, created_at) values ($1, $2, $3)`,
+      [row.id, row.sweep_enc, row.created_at],
+    );
+    up = true;
+    await drainBackupSweeps();
+    assert.deepEqual(deleted, [`${SERVER_1} deplo/${TEAM_A}/ true`]);
+    assert.equal((await queued()).length, 0);
+  } finally {
+    console.warn = warn;
+    __setAgentConnectorForTest();
+  }
 });
 
 // Queued in the same transaction as the delete: a team whose stacks cannot be recorded is not deleted.

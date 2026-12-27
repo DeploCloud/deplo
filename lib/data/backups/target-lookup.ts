@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, type SQL } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
 import {
@@ -9,6 +9,7 @@ import {
   backupDestination as destinationTable,
 } from "../../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { nowIso } from "../../ids";
 import { assembleBackup } from "../backup-rows";
 import { loadAppGraph } from "../app-graph-load";
 import { listServersForTeam } from "../servers/roster";
@@ -135,6 +136,20 @@ export async function relinkBackupRuns(
     .where(
       and(eq(backupRunsTable.teamId, teamId), runTargetWhere(kind, targetId)),
     );
+}
+
+/** Deletes schedules. Without its schedule a run would count as a manual one, and the next manual backup would prune it. */
+export async function deleteSchedules(tx: DbTx, which: SQL): Promise<void> {
+  await tx
+    .update(backupRunsTable)
+    .set({ scheduleGoneAt: nowIso() })
+    .where(
+      inArray(
+        backupRunsTable.backupId,
+        tx.select({ id: backupsTable.id }).from(backupsTable).where(which),
+      ),
+    );
+  await tx.delete(backupsTable).where(which);
 }
 
 // Destination credentials go to this server, so it must be one the team may use, and one that answers.

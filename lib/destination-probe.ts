@@ -1,4 +1,5 @@
 import { gqlAction } from "@/lib/graphql-client";
+import type { ActionResult } from "@/lib/result";
 import type { DestinationStatus } from "@/lib/types/backup";
 
 export interface DestinationProbe {
@@ -19,6 +20,18 @@ export function withProbe<T extends { lastTestAt: string | null }>(
   return probe && at(probe.lastTestAt) >= at(dest.lastTestAt)
     ? { ...dest, ...probe }
     : dest;
+}
+
+/** The first problem of several requests: one that was refused, or one whose answer says it failed. */
+export function firstProblem<T>(
+  results: ActionResult<T>[],
+  problemIn: (data: T | undefined) => string | null,
+): string | null {
+  for (const r of results) {
+    const problem = r.ok ? problemIn(r.data) : r.error;
+    if (problem) return problem;
+  }
+  return null;
 }
 
 const PROBE_MIN_INTERVAL_MS = 30_000;

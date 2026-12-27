@@ -42,6 +42,7 @@ import { userError, type UserError } from "../i18n/user-error";
 import { instanceOwnerUserId } from "./instance-owner";
 import {
   backupSweepsForTeam,
+  enqueueBackupSweeps,
   teardownEntries,
   teardownTeamResources,
   type TeardownPlan,
@@ -594,9 +595,10 @@ export async function deleteUser(
         (id) => backups.get(id)?.leftovers ?? [],
       ),
     };
-    // Queued with the delete: a restart after the commit still finds every stack.
+    // Queued with the delete: a restart after the commit still finds every stack and backup.
     const { previews, stacks, dbs } = teardownEntries(plan);
     await enqueueTeardowns([...previews, ...stacks, ...dbs], tx);
+    await enqueueBackupSweeps(plan.backupSweeps ?? [], tx);
 
     if (looseApps.size > 0)
       await tx

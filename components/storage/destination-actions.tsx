@@ -4,7 +4,14 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { KeyRound, Logs, MoreHorizontal, PlugZap, Trash2 } from "lucide-react";
+import {
+  KeyRound,
+  Logs,
+  MoreHorizontal,
+  Pencil,
+  PlugZap,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,8 +20,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { useDialogTarget } from "@/components/shared/use-dialog-target";
+import { S3KeyFields } from "@/components/storage/create-destination";
 import { DocsLink } from "@/components/ui/docs-link";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
@@ -88,9 +107,11 @@ export function useDestinationActions({
 } {
   const t = useTranslations("backups.destination");
   const tk = useTranslations("backups.recoveryKey");
+  const ta = useTranslations("backups.actions");
   const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
+  const edit = useDialogTarget<true>();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const { hide, restore } = useOptimisticRow(dest.id);
   const [impact, setImpact] = React.useState<RemovalImpact | null>(null);
@@ -173,6 +194,13 @@ export function useDestinationActions({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuItem
+          disabled={!canManage}
+          onSelect={() => edit.show(true)}
+        >
+          <Pencil className="size-4" />
+          {ta("edit")}
+        </DropdownMenuItem>
         <SimpleTooltip content={t("testTip")} side="left">
           <DropdownMenuItem onClick={test} disabled={pending || !canManage}>
             <PlugZap className="size-4" />
@@ -216,6 +244,13 @@ export function useDestinationActions({
 
   const dialogs = (
     <>
+      <EditDestinationDialog
+        key={edit.key}
+        dest={dest}
+        open={edit.open}
+        onOpenChange={edit.onOpenChange}
+      />
+
       <DestinationTestLogDialog
         open={logOpen}
         onOpenChange={setLogOpen}
@@ -308,4 +343,108 @@ export function useDestinationActions({
     menu,
     dialogs,
   };
+}
+
+function EditDestinationDialog({
+  dest,
+  open,
+  onOpenChange,
+}: {
+  dest: DestinationCardView;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useTranslations("backups");
+  const tc = useTranslations("common");
+  const router = useRouter();
+  const [pending, startTransition] = React.useTransition();
+  const [name, setName] = React.useState(dest.name);
+  const [accessKey, setAccessKey] = React.useState("");
+  const [secretKey, setSecretKey] = React.useState("");
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    onOpenChange(false);
+    startTransition(async () => {
+      const res = await gqlAction<{
+        updateDestination: Pick<
+          DestinationCardView,
+          "status" | "lastTestError"
+        >;
+      }>(
+        `mutation ($id: ID!, $input: UpdateDestinationInput!) {
+          updateDestination(id: $id, input: $input) { status lastTestError }
+        }`,
+        {
+          id: dest.id,
+          input: {
+            name,
+            accessKey: accessKey || null,
+            secretKey: secretKey || null,
+          },
+        },
+      );
+      router.refresh();
+      const saved = res.ok ? res.data?.updateDestination : undefined;
+      if (!res.ok) toast.error(res.error);
+      else if (accessKey && saved?.status === "error")
+        toast.error(t("destination.updatedUnreachable"), {
+          description: firstLine(saved.lastTestError ?? ""),
+        });
+      else {
+        toast.success(t("destination.updated"));
+        return;
+      }
+      onOpenChange(true);
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("destination.editTitle")}</DialogTitle>
+          <DialogDescription>
+            {t("destination.editDescription")}
+          </DialogDescription>
+        </DialogHeader>
+        <form className="grid gap-4" onSubmit={onSubmit}>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-destination-name">{t("fields.name")}</Label>
+              <Input
+                id="edit-destination-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            {dest.kind === "s3" && (
+              <S3KeyFields
+                accessKey={accessKey}
+                secretKey={secretKey}
+                onAccessKey={(e) => setAccessKey(e.target.value)}
+                onSecretKey={(e) => setSecretKey(e.target.value)}
+                placeholder={t("destination.keepKey")}
+              />
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              {tc("cancel")}
+            </Button>
+            <Button
+              type="submit"
+              disabled={
+                pending ||
+                !name.trim() ||
+                Boolean(accessKey) !== Boolean(secretKey)
+              }
+            >
+              {tc("save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }

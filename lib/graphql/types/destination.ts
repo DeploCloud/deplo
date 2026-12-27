@@ -20,6 +20,7 @@ import {
   destinationRemovalImpact,
   deleteDestination,
 } from "@/lib/data/destinations/removal";
+import { updateDestination } from "@/lib/data/destinations/update";
 import type {
   S3TestReport,
   S3TestStep,
@@ -252,6 +253,19 @@ const CreateDestinationInputType = builder.inputType("CreateDestinationInput", {
   }),
 });
 
+const UpdateDestinationInputType = builder.inputType("UpdateDestinationInput", {
+  description: "What is left out stays as it is.",
+  fields: (t) => ({
+    name: t.string({ required: false }),
+    accessKey: t.string({
+      required: false,
+      description:
+        "Goes together with `secretKey`. A server destination has no keys and ignores both.",
+    }),
+    secretKey: t.string({ required: false }),
+  }),
+});
+
 builder.queryFields((t) => ({
   backupDestinations: t.field({
     type: [BackupDestinationRef],
@@ -312,6 +326,20 @@ builder.mutationFields((t) => ({
         serverId: input.serverId ?? null,
         path: input.path ?? null,
       }),
+  }),
+  updateDestination: t.field({
+    type: BackupDestinationRef,
+    authScopes: { capability: "manage_backup_destinations" },
+    description:
+      "Rename a destination, or replace a bucket's access keys. Its encryption key " +
+      "stays, so the backups already there still open. New keys are saved and " +
+      "tested before this returns: read `status` and `lastTestError`, since a " +
+      "failed test is a normal result.",
+    args: {
+      id: t.arg.id({ required: true }),
+      input: t.arg({ type: UpdateDestinationInputType, required: true }),
+    },
+    resolve: (_r, { id, input }) => updateDestination(id, input),
   }),
   testDestination: t.field({
     type: DestinationTestResultRef,

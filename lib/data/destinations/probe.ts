@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
-import { listAllServers } from "../servers/roster";
+import { listAllServers, listServersForTeam } from "../servers/roster";
 import { getDb } from "../../db/client";
 import { backupDestination as destTable } from "../../db/schema/control-plane/backups";
 import { assembleDestination } from "../backup-rows";
@@ -111,6 +111,7 @@ async function probeAndRecord(
       resolvedPath = verdict.root || null;
     } else {
       const verdict = await checkOnAnyBackupAgent(
+        teamId,
         s3TargetFor(creds, "deplo/.s3check"),
         Boolean(d.ageRecipient),
       );
@@ -228,6 +229,7 @@ async function checkStoreOnItsServer(d: BackupDestination): Promise<{
 }
 
 async function checkOnAnyBackupAgent(
+  teamId: string,
   target: S3Target,
   encrypted = false,
 ): Promise<{
@@ -236,7 +238,7 @@ async function checkOnAnyBackupAgent(
   serverId: string | null;
   attempts: string[];
 }> {
-  const servers = (await listAllServers()).filter(
+  const servers = (await listServersForTeam(teamId)).filter(
     (s) => s.agent?.certFingerprint && !s.importOnly,
   );
   if (servers.length === 0) {

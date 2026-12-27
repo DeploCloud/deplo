@@ -35,7 +35,12 @@ import {
 import { artifactExt, buildObjectKey } from "../backup-objectkey";
 import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
-import { labeledTarget, resolveTarget, targetLabel } from "./target-descriptor";
+import {
+  labeledTarget,
+  resolveTarget,
+  targetLabel,
+  type ResolvedTarget,
+} from "./target-descriptor";
 import { MAX_RUNS_PER_TARGET, pruneRetention } from "./retention";
 import { formatBytes } from "./format-bytes";
 import { roomForBackup } from "./room";
@@ -48,7 +53,11 @@ import {
 import type { BackupRun, BackupTargetKind } from "../../types/backup";
 import { publishTeamChanged } from "../../graphql/pubsub";
 import { userError } from "../../i18n/user-error";
-import { activityText, namedTarget } from "../../i18n/activity-text";
+import {
+  activityText,
+  namedTarget,
+  type ActivityText,
+} from "../../i18n/activity-text";
 
 // The agent's errNoVolumeFiles, word for word (deplo-agent internal/server/backup_project.go).
 const AGENT_NO_VOLUME_FILE =
@@ -58,6 +67,13 @@ const AGENT_NO_VOLUME_FILE =
 // 2026: a canceled scheduled backup went on copying, the cancel never reached it).
 /** A scheduled backup that missed its 1 s pause: the scheduler tries it again once, later in the hour (c49). */
 export class PauseMissedError extends Error {}
+
+/** Its App or database runs nowhere, so there is nothing to back up. */
+export class TargetDownError extends Error {
+  constructor(readonly text: ActivityText) {
+    super(text.english);
+  }
+}
 // "under" and "briefly" are branches of the message; a time reads the same in every language.
 const heldText = (heldMs: number | null | undefined): string => {
   if (heldParts(heldMs)?.unit === "under") return "under";
@@ -133,6 +149,8 @@ export async function executeBackup(
     retryMissedPause?: boolean;
     /** The second try of a run that missed its pause. */
     secondTry?: boolean;
+    /** The scheduler says a skip itself: a target that should be running is an alert too. */
+    scheduled?: boolean;
     /** Told the run's id once its row is saved, for a caller that does not wait for the end. */
     onStarted?: (runId: string) => void;
   },
@@ -155,8 +173,8 @@ export async function executeBackup(
   };
   const live = targetKey ? await liveCopy(teamId, opts.kind, targetKey) : null;
   if (live?.skip) {
-    await saySkippedOnce(teamId, said, actor, live.skip);
-    throw new Error(live.skip.english);
+    if (!opts.scheduled) await saySkippedOnce(teamId, said, actor, live.skip);
+    throw new TargetDownError(live.skip);
   }
   const run: BackupRun = {
     id: runId,
@@ -222,9 +240,10 @@ export async function executeBackup(
   let creds: Awaited<
     ReturnType<typeof getDestinationWithSecretsForTeam>
   > | null = null;
+  let target: ResolvedTarget | null = null;
   try {
     creds = await getDestinationWithSecretsForTeam(teamId, opts.destinationId);
-    const target = await resolveTarget(
+    target = await resolveTarget(
       teamId,
       opts.kind,
       opts.databaseId,
@@ -290,22 +309,6 @@ export async function executeBackup(
       nothingYet = !!live?.runs;
       await removeLanded(creds, target.serverId, result.objectKey, runId);
       result = null;
-    }
-
-    if (!failure) {
-      try {
-        await pruneRetention(
-          teamId,
-          target,
-          creds.destination.id,
-          opts.backupId,
-          opts.backupId ? opts.retentionCount : MAX_RUNS_PER_TARGET,
-        );
-      } catch (e) {
-        console.warn(
-          `[backups] retention prune failed for ${target.label}: ${e instanceof Error ? e.message : String(e)}`,
-        );
-      }
     }
   } catch (e) {
     // A server that dropped away mid-run is offline: say which, never the transport's words.
@@ -454,6 +457,18 @@ export async function executeBackup(
   });
 
   if (failure) throw new Error(failure);
+  // Once this run counts: pruned while it still ran, one backup too many was always kept.
+  await pruneRetention(
+    teamId,
+    target!,
+    opts.destinationId,
+    opts.backupId,
+    opts.backupId ? opts.retentionCount : MAX_RUNS_PER_TARGET,
+  ).catch((e) =>
+    console.warn(
+      `[backups] retention prune failed for ${label}: ${e instanceof Error ? e.message : String(e)}`,
+    ),
+  );
   return finished;
 }
 

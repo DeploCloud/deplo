@@ -10,6 +10,7 @@ import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import {
   seedServer,
   seedApp,
+  seedDeployment,
   seedPreview,
   SERVER_1,
   TRUNCATE_PROJECT_GRAPH,
@@ -31,6 +32,7 @@ import {
   backupRuns as backupRunsTable,
 } from "../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
+import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { teamAppOrder } from "../db/schema/control-plane/display-order";
 import {
   envVars as envVarsTable,
@@ -346,6 +348,20 @@ test("a transfer keeps when the app changed team", async () => {
   assert.ok(Date.parse(row!.at) >= before - 1000);
 });
 
+test("a build still going is stopped first, or it would land on the old team's network", async () => {
+  await joinTeam(USER_1, TEAM_B, [
+    "view",
+    "move_apps",
+    "create_apps",
+    "manage_env",
+  ]);
+  await seedDeployment(db, { id: "dpl_1", appId: APP, status: "building" });
+  await asOwner(() => transferAppToTeam(APP, TEAM_B));
+  const [dep] = await db.select().from(deploymentsTable);
+  assert.equal(dep.status, "canceled");
+  assert.equal((await appRow()).teamId, TEAM_B);
+});
+
 test("a start a reactivation still owes goes with the app and its previews", async () => {
   await joinTeam(USER_1, TEAM_B, [
     "view",
@@ -648,8 +664,21 @@ test("an App back in the team it left has its old backups again, and only that t
   ]);
   await seedS3(db, { id: "s3_a", teamId: TEAM_A });
   await seedS3(db, { id: "s3_b", teamId: TEAM_B });
+  await seedBackup(db, {
+    id: "bkp_a",
+    targetKind: "app",
+    appId: APP,
+    destinationId: "s3_a",
+  });
   await seedRun(db, {
     id: "run_a",
+    backupId: "bkp_a",
+    targetKind: "app",
+    appId: APP,
+    destinationId: "s3_a",
+  });
+  await seedRun(db, {
+    id: "run_manual",
     targetKind: "app",
     appId: APP,
     destinationId: "s3_a",
@@ -668,6 +697,11 @@ test("an App back in the team it left has its old backups again, and only that t
   const runs = await db.select().from(backupRunsTable);
   assert.equal(runs.find((r) => r.id === "run_a")?.appId, APP);
   assert.equal(runs.find((r) => r.id === "run_b")?.appId, null);
+  assert.deepEqual(
+    runs.filter((r) => r.scheduleGoneAt).map((r) => r.id),
+    ["run_a"],
+    "a scheduled run never counts as a manual one, which the next would prune",
+  );
 });
 
 test("the destination has to be reached WHOLLY - not through one project, not as a limited member", async () => {

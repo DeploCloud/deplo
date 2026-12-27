@@ -23,7 +23,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { requirePersonCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { relinkBackupRuns } from "../backups/target-lookup";
+import { deleteSchedules, relinkBackupRuns } from "../backups/target-lookup";
 import { databaseUsesInTeam } from "../database-usage";
 import { withKeyedLock } from "../keyed-mutex";
 import {
@@ -244,11 +244,10 @@ export async function planDatabaseTransfer(
       await tx
         .delete(teamDatabaseOrder)
         .where(eq(teamDatabaseOrder.databaseId, id));
-      await tx
-        .delete(backupsTable)
-        .where(
-          and(eq(backupsTable.databaseId, id), eq(backupsTable.teamId, teamId)),
-        );
+      await deleteSchedules(
+        tx,
+        and(eq(backupsTable.databaseId, id), eq(backupsTable.teamId, teamId))!,
+      );
       await tx
         .delete(cronJobsTable)
         .where(

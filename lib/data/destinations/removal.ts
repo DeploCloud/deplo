@@ -16,7 +16,10 @@ import {
 } from "../../membership";
 import { recordActivity } from "../activity";
 import { notCopied } from "../backups/copied-runs";
-import { anyBackupCapableServer } from "../backups/target-lookup";
+import {
+  anyBackupCapableServer,
+  deleteSchedules,
+} from "../backups/target-lookup";
 import {
   destinationServerId,
   getDestinationWithSecretsForTeam,
@@ -163,14 +166,10 @@ export async function dropDestination(
           eq(backupRunsTable.teamId, teamId),
         ),
       );
-    await tx
-      .delete(backupsTable)
-      .where(
-        and(
-          eq(backupsTable.destinationId, id),
-          eq(backupsTable.teamId, teamId),
-        ),
-      );
+    await deleteSchedules(
+      tx,
+      and(eq(backupsTable.destinationId, id), eq(backupsTable.teamId, teamId))!,
+    );
     await tx
       .delete(destTable)
       .where(and(eq(destTable.id, id), eq(destTable.teamId, teamId)));

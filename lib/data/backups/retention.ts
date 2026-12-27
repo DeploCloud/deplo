@@ -40,12 +40,18 @@ export async function pruneRetention(
       .filter((r) => r.status !== "success" || !r.objectKey)
       .map((r) => r.id),
   );
-  const toDelete = doomed.filter((r) => r.status === "success" && r.objectKey);
-  if (toDelete.length) {
-    const creds = await getDestinationWithSecretsForTeam(teamId, destinationId);
+  // A schedule that changed destination still has its older files at the first one.
+  const byDestination = new Map<string, RunForRetention[]>();
+  for (const r of doomed)
+    if (!removable.has(r.id))
+      byDestination.set(r.destinationId, [
+        ...(byDestination.get(r.destinationId) ?? []),
+        r,
+      ]);
+  for (const [from, toDelete] of byDestination) {
     try {
       const results = await deleteManyFromDestination(
-        creds,
+        await getDestinationWithSecretsForTeam(teamId, from),
         target.serverId,
         toDelete.map((r) => ({ key: r.objectKey })),
       );
@@ -83,12 +89,12 @@ export async function loadRunsForTarget(
     .where(
       and(
         eq(backupRunsTable.teamId, teamId),
-        eq(backupRunsTable.destinationId, destinationId),
         runTargetWhere(kind, targetId ?? ""),
-        // Each schedule keeps its own count; manual runs (no schedule) count apart.
+        // Each schedule keeps its own count, wherever it wrote; manual runs (no schedule) count apart, per destination.
         backupId
           ? eq(backupRunsTable.backupId, backupId)
           : and(
+              eq(backupRunsTable.destinationId, destinationId),
               isNull(backupRunsTable.backupId),
               isNull(backupRunsTable.scheduleGoneAt),
             ),
