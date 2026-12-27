@@ -35,7 +35,6 @@ export {
   __resetDnsResolve4ForTest,
   __setDnsResolve4ForTest,
   __setDnsResolve6ForTest,
-  resolveHostIpv4,
 } from "./dns-resolve";
 
 export interface AppDnsTargets extends DnsTargets {

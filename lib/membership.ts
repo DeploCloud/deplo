@@ -77,12 +77,7 @@ import {
   teamAddresses,
 } from "./data/ip-pool/binding";
 
-export {
-  CAPABILITY_PRESETS,
-  CAPABILITY_META,
-  capabilitiesForRole,
-  roleLabelForCapabilities,
-} from "./membership-shared";
+export { CAPABILITY_META, capabilitiesForRole } from "./membership-shared";
 
 export const teamsWhereUserHolds = cache(async function teamsWhereUserHolds(
   userId: string,

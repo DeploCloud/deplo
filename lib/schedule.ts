@@ -3,7 +3,7 @@ import type { createTranslator } from "next-intl";
 import { expandCronMacro, parseCron } from "./backups/cron";
 import type { Messages } from "./i18n/catalog";
 
-export { nextCronRun, parseCron } from "./backups/cron";
+export { parseCron } from "./backups/cron";
 
 export type ScheduleMode =
   | "every-minute"

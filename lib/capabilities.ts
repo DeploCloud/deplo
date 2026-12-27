@@ -491,12 +491,3 @@ export function capabilitySearchText(cap: Capability): string {
     .toLowerCase()
     .replace(/_/g, " ");
 }
-
-export function searchCapabilities(query: string): Capability[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return [...ALL_CAPABILITIES];
-  return ALL_CAPABILITIES.filter((c) => {
-    const text = capabilitySearchText(c);
-    return terms.every((t) => text.includes(t));
-  });
-}

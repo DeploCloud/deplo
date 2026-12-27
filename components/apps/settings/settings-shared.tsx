@@ -7,13 +7,6 @@ import type { DocsTopic } from "@/lib/docs";
 import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import { titleClass } from "@/components/shared/page-header";
 
-export interface SettingsServer {
-  id: string;
-  name: string;
-  type: "localhost" | "remote";
-  isDeploHost: boolean;
-}
-
 export function SettingsSection({
   icon: Icon,
   title,

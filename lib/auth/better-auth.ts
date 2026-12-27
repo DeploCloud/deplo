@@ -33,13 +33,7 @@ import {
 import { MCP_RESOURCE_PATH } from "@/lib/auth/oauth-metadata";
 import { SESSION_TTL_SECONDS } from "./session-constants";
 
-export {
-  SECURE_COOKIE_PREFIX,
-  SESSION_COOKIE_NAME,
-  SESSION_MAX_AGE_MS,
-  SESSION_TTL_SECONDS,
-  sessionCookieNames,
-} from "./session-constants";
+export { SESSION_TTL_SECONDS, sessionCookieNames } from "./session-constants";
 
 function secureCookies(): boolean {
   return cookiesAreSecure();

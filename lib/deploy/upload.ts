@@ -364,5 +364,3 @@ async function collapseSingleRoot(dir: string): Promise<string> {
   }
   return dir;
 }
-
-export { safeBuildDir } from "./path-safety";
