@@ -10,8 +10,9 @@ export function tickAll(
   const next = new Set(chosen);
   for (const s of services) {
     if (!isImportable(s)) continue;
-    if (on) next.add(s.sourceId);
-    else next.delete(s.sourceId);
+    if (!on) next.delete(s.sourceId);
+    // One already here is picked on its own, never swept in: its data would be copied over again.
+    else if (s.status !== "exists") next.add(s.sourceId);
   }
   return next;
 }
@@ -39,6 +40,15 @@ export function shared<T>(values: (T | undefined)[]): T | undefined {
 export function tristate(on: number, total: number): boolean | "indeterminate" {
   if (total === 0 || on === 0) return false;
   return on === total ? true : "indeterminate";
+}
+
+/** How many a group's own checkbox answers for: one already here counts only once it is picked. */
+export function sweepable(
+  services: PlanService[],
+  chosen: Set<string>,
+): number {
+  return services.filter((s) => s.status !== "exists" || chosen.has(s.sourceId))
+    .length;
 }
 
 export function countLabel(

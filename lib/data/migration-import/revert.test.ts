@@ -15,6 +15,7 @@ import { seedApp, seedServer } from "../app-graph-test-helpers";
 import { settleProvisioning } from "../backup-test-helpers";
 import { revertMigration, stopMigration } from "./revert";
 import { beginMigration } from "./run-lifecycle";
+import { appendRunItem } from "./run-report";
 import { getMigrationRun } from "./run-queries";
 import { createProject } from "../projects/lifecycle";
 import { markTeamDeleteWhenEmpty } from "../team-lifecycle/empty-team";
@@ -164,6 +165,43 @@ test("a revert never touches a project the run only reused", async () => {
     apps.map((a) => a.id),
     ["prj_keep"],
   );
+});
+
+test("undoing a second run keeps what the first one made", async () => {
+  const first = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(first, "dok-prj-blink");
+  await settleProvisioning(db);
+  const count = async () => [
+    (await db.select().from(appsTable)).length,
+    (await db.select().from(databasesTable)).length,
+  ];
+  const before = await count();
+  assert.ok(before[0] > 0);
+
+  const second = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(second, "dok-prj-blink");
+  // What the data copy reports: a volume created INTO something the run found here.
+  for (const [kind, rows] of [
+    ["app", await db.select({ id: appsTable.id }).from(appsTable)],
+    [
+      "database",
+      await db.select({ id: databasesTable.id }).from(databasesTable),
+    ],
+  ] as const)
+    for (const { id } of rows)
+      await appendRunItem(second, "the panel", {
+        path: "x",
+        sourceKind: "volume",
+        sourceName: "data",
+        outcome: "created",
+        targetKind: kind,
+        targetId: id,
+        message: "copied",
+      });
+  const result = await asOwner(() => revertMigration(second));
+  await settleProvisioning(db);
+  assert.deepEqual([result.apps, result.databases], [0, 0]);
+  assert.deepEqual(await count(), before);
 });
 
 test("a revert of somebody else's run is not found", async () => {

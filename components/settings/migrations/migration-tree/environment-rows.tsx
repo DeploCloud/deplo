@@ -12,7 +12,7 @@ import {
 } from "../types";
 import type { PortConflict } from "./port-conflict-row";
 import { Row } from "./row";
-import { countLabel, tristate } from "./selection";
+import { countLabel, sweepable, tristate } from "./selection";
 import { ServiceRows } from "./service-rows";
 
 export function EnvironmentRows({
@@ -62,7 +62,7 @@ export function EnvironmentRows({
         expandable={environment.services.length > 0}
         expanded={expanded}
         onToggleExpand={onToggleExpand}
-        checked={tristate(on, pickable.length)}
+        checked={tristate(on, sweepable(pickable, chosen))}
         disabled={pickable.length === 0}
         onCheckedChange={(v) => onSet(pickable, v)}
         showBuild={showBuild}

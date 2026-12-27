@@ -91,15 +91,28 @@ async function runRevertMigration(
     };
   }
 
-  const rows = await getDb()
+  const items = await getDb()
     .select({
-      path: itemsTable.path,
       sourceName: itemsTable.sourceName,
       targetKind: itemsTable.targetKind,
       targetId: itemsTable.targetId,
+      outcome: itemsTable.outcome,
     })
     .from(itemsTable)
-    .where(and(eq(itemsTable.runId, runId), eq(itemsTable.outcome, "created")));
+    .where(
+      and(
+        eq(itemsTable.runId, runId),
+        inArray(itemsTable.outcome, ["created", "skipped"]),
+      ),
+    )
+    .orderBy(itemsTable.seq);
+  // A target first reported as skipped was here before this run, whatever data the run then copied into it.
+  const first = new Map(
+    items.toReversed().map((r) => [r.targetId, r.outcome] as const),
+  );
+  const rows = items.filter(
+    (r) => r.outcome === "created" && first.get(r.targetId) === "created",
+  );
 
   const idsOf = (kind: string) => [
     ...new Set(
