@@ -8,6 +8,7 @@ import { Play, Square, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
+import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import { useLiveDatabaseStatus } from "@/components/storage/database-live-status";
 import type { DatabaseStatus } from "@/lib/types/database";
 import { useAction } from "@/lib/use-graphql";
@@ -28,6 +29,7 @@ export function DatabaseControls({
   const status = useLiveDatabaseStatus(serverStatus);
   const provisioning = status === "provisioning";
   const running = status === "running";
+  const canControl = useAppCan("control_databases");
 
   function act(mutation: string, success: string) {
     startAction(async () => {
@@ -45,6 +47,26 @@ export function DatabaseControls({
         <Spinner className="size-4" />
         {ts("provisioning")}
       </Button>
+    );
+  }
+
+  if (!canControl) {
+    const Icon = running ? Square : Play;
+    return (
+      <>
+        <CapabilityTip cap="control_databases">
+          <Button variant="outline" size="sm" disabled>
+            <Icon className="size-4" />
+            {running ? ta("stop") : ta("start")}
+          </Button>
+        </CapabilityTip>
+        <CapabilityTip cap="control_databases">
+          <Button variant="outline" size="sm" disabled>
+            <RotateCw className="size-4" />
+            {ta("restart")}
+          </Button>
+        </CapabilityTip>
+      </>
     );
   }
 

@@ -4418,7 +4418,7 @@ type MigrationPlanServer {
 }
 
 """
-What the preview thinks will happen to one service on the panel. new = it will be created. exists = something with that name is already here, so it is left alone. unsupported = Deplo has no such thing (a keydb database, a service the panel would not return). needs_grant = it can only be created by someone holding the host-volumes or expose-ports grant.
+What the preview thinks will happen to one service on the panel. new = it will be created. exists = something with that name is already here: it is never created twice, and picking it copies the data an earlier migration brought again, over the data here. unsupported = Deplo has no such thing (a keydb database, a service the panel would not return). needs_grant = it can only be created by someone holding the host-volumes or expose-ports grant.
 """
 enum MigrationPlanStatus {
   exists
@@ -4825,7 +4825,7 @@ type Mutation {
   cancelMoveCode: Boolean
 
   """
-  Beta: Back out. Starts again everything the migration stopped on the other platform, undoes what it created here, and tells the installer to uninstall Deplo. The panel's API token is wiped when a run ends, so one has to be handed over again.
+  Beta: Back out. Starts again everything the migration stopped on the other platform, undoes what it created here, and tells the installer to uninstall Deplo. Refused in `ready`, while the installer moves the ports: it can be asked for again once that failed. The panel's API token is wiped when a run ends, so one has to be handed over again.
   """
   cancelTakeover(apiKey: String): TakeoverCancelResult
 
@@ -4974,7 +4974,7 @@ type Mutation {
   createToken(input: CreateTokenInput!): CreateTokenPayload
 
   """
-  Delete every finished deployment for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. In-progress deployments are left. Returns how many were deleted.
+  Delete every finished deployment for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. In-progress deployments are left, and so is the version each App runs now. Returns how many were deleted.
   """
   deleteAllDeployments(appId: ID, environment: DeploymentEnvironment, serverId: ID, status: DeploymentStatus): Int
 
@@ -5022,7 +5022,7 @@ type Mutation {
   deleteDatabase(force: Boolean, id: ID!): Boolean
 
   """
-  Delete finished deployments (ready/error/canceled) by id; in-progress ones (queued/building) are left to be canceled first. Returns how many were deleted.
+  Delete finished deployments (ready/error/canceled) by id; in-progress ones (queued/building) are left to be canceled first, and the version an App runs now is kept. Returns how many were deleted.
   """
   deleteDeployments(ids: [ID!]!): Int
 
@@ -5857,7 +5857,7 @@ type Mutation {
   setExtensionSettings(id: ID!, settings: [ExtensionSettingInput!]!): Extension
 
   """
-  Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. Returns the fresh access list.
+  Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. An empty list leaves viewing alone; `removeFolderAccess` ends the share. Returns the fresh access list.
   """
   setFolderAccess(capabilities: [Capability!]!, folderId: ID!, userId: ID!): [FolderAccess!]
 
@@ -6290,6 +6290,11 @@ type Mutation {
   ): DeploUpdateStarted
 
   """
+  Rename a destination, or replace a bucket's access keys. Its encryption key stays, so the backups already there still open. New keys are saved and tested before this returns: read `status` and `lastTestError`, since a failed test is a normal result.
+  """
+  updateDestination(id: ID!, input: UpdateDestinationInput!): BackupDestination
+
+  """
   Change which teams may use a connected domain, who in them, and, when `apiToken` is given, the API token it uses. Only the person who connected it; a team added needs Manage domains there.
   """
   updateDnsProvider(apiToken: String, id: ID!, shared: Boolean!, teamIds: [ID!]!): DnsProvider
@@ -6639,7 +6644,7 @@ type NotificationChannel {
 }
 
 """
-A channel's settings. Only `kind` is required; send the fields that kind uses.
+A channel's settings. Only `kind` is required; send the fields that kind uses. Without `enabled` or `alerts` a new channel is on with the usual alerts, and an existing one keeps its own.
 """
 input NotificationChannelInput {
   alerts: [NotificationAlert!]
@@ -6678,6 +6683,11 @@ type OverviewAppState {
   restartsPaused: Boolean!
   runtime: OverviewRuntime
   status: AppStatus!
+}
+
+type OverviewDatabaseState {
+  databaseId: ID!
+  runtime: OverviewRuntime
 }
 
 type OverviewRuntime {
@@ -7449,6 +7459,11 @@ type Query {
   Batch runtime state for the visible Overview apps. Unknown or inaccessible IDs are omitted.
   """
   overviewAppStates(appIds: [ID!]!): [OverviewAppState!]!
+
+  """
+  Batch runtime state for a list of databases. Unknown or inaccessible IDs are omitted.
+  """
+  overviewDatabaseStates(databaseIds: [ID!]!): [OverviewDatabaseState!]!
 
   """
   What moving the panel to this address would break: passkeys welded to the current hostname, sessions, deploy hooks already pasted into someone's CI, connected AI clients, invite links, servers still waiting for their install command, notification subscriptions. Counted live and instance-wide, and only meaningful when the address actually moves - an unchanged address answers all zeroes. A query, not a mutation: it reads the database and dials nothing.
@@ -9099,7 +9114,7 @@ The takeover this instance is in the middle of. Null on an ordinary install.
 """
 type Takeover {
   """
-  Services of every finished run that arrived without their data. The cutover stops the old panel for good (its volumes stay on the disk, unread), so requestTakeover refuses unless acceptDataLoss says so.
+  Services of every finished run that did not come across, or arrived without their data. The cutover stops the old panel for good (its volumes stay on the disk, unread), so requestTakeover refuses unless acceptDataLoss says so.
   """
   dataLoss: [String!]
 
@@ -9462,6 +9477,16 @@ input UpdateDatabaseInput {
   exposedPort: Int
   exposedPublicly: Boolean!
   serverId: ID
+}
+
+"""What is left out stays as it is."""
+input UpdateDestinationInput {
+  """
+  Goes together with `secretKey`. A server destination has no keys and ignores both.
+  """
+  accessKey: String
+  name: String
+  secretKey: String
 }
 
 input UpdateGitConnectionInput {

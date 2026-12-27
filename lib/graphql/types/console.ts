@@ -15,8 +15,10 @@ import {
   type OverviewRuntime,
 } from "@/lib/data/console";
 import { AppStatusEnum } from "./enums";
+import type { OverviewDatabaseState } from "@/lib/data/console/overview-app-states";
 import {
   getDatabaseRuntime,
+  getOverviewDatabaseStates,
   getDatabaseConsoleInfo,
   getDatabaseLogsInfo,
   getDatabaseShellLabel,
@@ -199,6 +201,19 @@ const OverviewAppStateRef = builder
     }),
   });
 
+const OverviewDatabaseStateRef = builder
+  .objectRef<OverviewDatabaseState>("OverviewDatabaseState")
+  .implement({
+    fields: (t) => ({
+      databaseId: t.exposeID("databaseId", { nullable: false }),
+      runtime: t.field({
+        type: OverviewRuntimeRef,
+        nullable: true,
+        resolve: (state) => state.runtime,
+      }),
+    }),
+  });
+
 interface ExecResult {
   output: string;
   detach?: boolean;
@@ -322,6 +337,16 @@ builder.queryFields((t) => ({
       "Batch runtime state for the visible Overview apps. Unknown or inaccessible IDs are omitted.",
     args: { appIds: t.arg.idList({ required: true }) },
     resolve: (_r, { appIds }) => getOverviewAppStates(appIds.map(String)),
+  }),
+  overviewDatabaseStates: t.field({
+    type: [OverviewDatabaseStateRef],
+    nullable: false,
+    authScopes: { loggedIn: true },
+    description:
+      "Batch runtime state for a list of databases. Unknown or inaccessible IDs are omitted.",
+    args: { databaseIds: t.arg.idList({ required: true }) },
+    resolve: (_r, { databaseIds }) =>
+      getOverviewDatabaseStates(databaseIds.map(String)),
   }),
   databaseRuntime: t.field({
     type: AppRuntimeRef,

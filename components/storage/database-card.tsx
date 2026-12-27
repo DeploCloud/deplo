@@ -46,7 +46,10 @@ import {
   type ConnectedApp,
 } from "@/components/storage/use-move-database";
 import { DatabaseConnectionString } from "@/components/storage/database-connection-string";
-import { DatabaseLiveStatusProvider } from "@/components/storage/database-live-status";
+import {
+  DatabaseLiveStatusProvider,
+  useLiveDatabaseStatus,
+} from "@/components/storage/database-live-status";
 import {
   DatabaseStatusBadge,
   DatabaseStatusDot,
@@ -55,7 +58,9 @@ import { OverlayLink } from "@/components/shared/overlay-link";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { DatabaseLogo } from "./database-logo";
 import { DB_NAMES } from "./db-engines";
+import { useNeedsCapability } from "@/components/apps/app-capabilities";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
+import type { Capability } from "@/lib/types/identity";
 import type { EnvironmentOption } from "./environment-combobox";
 import { SecurityShield } from "@/components/security-updates/security-shield";
 import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
@@ -67,21 +72,23 @@ export function DatabaseCard({
   view = "grid",
   dragHandle,
   dragActive = false,
-  pollMs = 15000,
   canReveal = true,
   environments = [],
   canConfigure = false,
   canMove = false,
+  canControl = false,
+  canDelete = false,
 }: {
   db: DatabaseDTO;
   serverName?: string;
   environments?: EnvironmentOption[];
   canConfigure?: boolean;
   canMove?: boolean;
+  canControl?: boolean;
+  canDelete?: boolean;
   view?: "grid" | "list";
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
-  pollMs?: number;
   canReveal?: boolean;
 }) {
   const to = useTranslations("overview.appCard");
@@ -108,7 +115,6 @@ export function DatabaseCard({
                 db={db}
                 serverName={serverName}
                 dragActive
-                pollMs={pollMs}
                 canReveal={canReveal}
                 environments={[]}
                 canConfigure={false}
@@ -118,7 +124,6 @@ export function DatabaseCard({
                 db={db}
                 serverName={serverName}
                 dragActive
-                pollMs={pollMs}
                 canReveal={canReveal}
                 environments={[]}
                 canConfigure={false}
@@ -144,11 +149,12 @@ export function DatabaseCard({
           serverName={serverName}
           dragHandle={dragHandle}
           dragActive={dragActive}
-          pollMs={pollMs}
           canReveal={canReveal}
           environments={environments}
           canConfigure={canConfigure}
           canMove={canMove}
+          canControl={canControl}
+          canDelete={canDelete}
         />
       ) : (
         <DatabaseCardGrid
@@ -156,11 +162,12 @@ export function DatabaseCard({
           serverName={serverName}
           dragHandle={dragHandle}
           dragActive={dragActive}
-          pollMs={pollMs}
           canReveal={canReveal}
           environments={environments}
           canConfigure={canConfigure}
           canMove={canMove}
+          canControl={canControl}
+          canDelete={canDelete}
         />
       )}
     </DatabaseLiveStatusProvider>
@@ -186,11 +193,12 @@ interface Inner {
   serverName?: string;
   dragHandle?: React.ReactNode;
   dragActive: boolean;
-  pollMs: number;
   canReveal: boolean;
   environments: EnvironmentOption[];
   canConfigure: boolean;
   canMove?: boolean;
+  canControl?: boolean;
+  canDelete?: boolean;
 }
 
 function DatabaseCardGrid({
@@ -198,11 +206,12 @@ function DatabaseCardGrid({
   serverName,
   dragHandle,
   dragActive,
-  pollMs,
   canReveal,
   environments,
   canConfigure,
   canMove = false,
+  canControl = false,
+  canDelete = false,
 }: Inner) {
   const href = `/storage/databases/${db.id}`;
   const rename = useDatabaseRename(db);
@@ -226,9 +235,10 @@ function DatabaseCardGrid({
             environments={environments}
             canConfigure={canConfigure}
             canMove={canMove}
+            canControl={canControl}
+            canDelete={canDelete}
             db={db}
             dragHandle={dragHandle}
-            pollMs={pollMs}
             onRename={rename.start}
           />
         </div>
@@ -252,10 +262,11 @@ function DatabaseCardList({
   serverName,
   dragHandle,
   dragActive,
-  pollMs,
   environments,
   canConfigure,
   canMove = false,
+  canControl = false,
+  canDelete = false,
 }: Inner) {
   const href = `/storage/databases/${db.id}`;
   const rename = useDatabaseRename(db);
@@ -286,9 +297,10 @@ function DatabaseCardList({
         environments={environments}
         canConfigure={canConfigure}
         canMove={canMove}
+        canControl={canControl}
+        canDelete={canDelete}
         db={db}
         dragHandle={dragHandle}
-        pollMs={pollMs}
         listView
         onRename={rename.start}
       />
@@ -337,23 +349,46 @@ function ConnectionChip({
   );
 }
 
+/** A menu item, off with the permission it needs when the person lacks it. */
+function GatedItem({
+  cap,
+  can,
+  disabled,
+  ...item
+}: React.ComponentProps<typeof DropdownMenuItem> & {
+  cap: Capability;
+  can: boolean;
+}) {
+  const needsCapability = useNeedsCapability();
+  const node = <DropdownMenuItem {...item} disabled={!can || disabled} />;
+  return can ? (
+    node
+  ) : (
+    <SimpleTooltip content={needsCapability(cap)} side="left">
+      {node}
+    </SimpleTooltip>
+  );
+}
+
 function CardActions({
   db,
   dragHandle,
-  pollMs,
   listView = false,
   environments,
   canConfigure,
   canMove,
+  canControl,
+  canDelete,
   onRename,
 }: {
   db: DatabaseDTO;
   dragHandle?: React.ReactNode;
-  pollMs: number;
   listView?: boolean;
   environments: EnvironmentOption[];
   canConfigure: boolean;
   canMove: boolean;
+  canControl: boolean;
+  canDelete: boolean;
   onRename: () => void;
 }) {
   const t = useTranslations("databases.card");
@@ -366,7 +401,7 @@ function CardActions({
   const [transferOpen, setTransferOpen] = React.useState(false);
   const moving = useMoveDatabase({ databaseId: db.id, databaseName: db.name });
   const pending = busy || moving.pending;
-  const running = db.status === "running";
+  const running = useLiveDatabaseStatus(db.status) === "running";
   const href = `/storage/databases/${db.id}`;
 
   function toggleRunning() {
@@ -411,9 +446,9 @@ function CardActions({
       className="pointer-events-auto relative z-10 flex items-center gap-1"
     >
       {listView ? (
-        <DatabaseStatusBadge id={db.id} status={db.status} pollMs={pollMs} />
+        <DatabaseStatusBadge id={db.id} status={db.status} />
       ) : (
-        <DatabaseStatusDot id={db.id} status={db.status} pollMs={pollMs} />
+        <DatabaseStatusDot id={db.id} status={db.status} />
       )}
       {dragHandle && <span className={HOVER_REVEAL}>{dragHandle}</span>}
       <div
@@ -428,10 +463,14 @@ function CardActions({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
-            <DropdownMenuItem onSelect={onRename} disabled={!canConfigure}>
+            <GatedItem
+              cap="configure_databases"
+              can={canConfigure}
+              onSelect={onRename}
+            >
               <Pencil className="size-4" />
               {ta("rename")}
-            </DropdownMenuItem>
+            </GatedItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href={href}>
@@ -439,14 +478,19 @@ function CardActions({
                 {ta("open")}
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={toggleRunning} disabled={pending}>
+            <GatedItem
+              cap="control_databases"
+              can={canControl}
+              onSelect={toggleRunning}
+              disabled={pending}
+            >
               {running ? (
                 <Square className="size-4" />
               ) : (
                 <Play className="size-4" />
               )}
               {running ? ta("stop") : ta("start")}
-            </DropdownMenuItem>
+            </GatedItem>
             {environments.length > 0 && (
               <MenuSubTooltip
                 Sub={DropdownMenuSub}
@@ -495,20 +539,23 @@ function CardActions({
               </MenuSubTooltip>
             )}
             <DropdownMenuSeparator />
-            <DropdownMenuItem
+            <GatedItem
+              cap="move_databases"
+              can={canMove}
               onSelect={() => setTransferOpen(true)}
-              disabled={!canMove}
             >
               <ArrowLeftRight className="size-4" />
               {ta("transfer")}
-            </DropdownMenuItem>
-            <DropdownMenuItem
+            </GatedItem>
+            <GatedItem
+              cap="delete_databases"
+              can={canDelete}
               variant="destructive"
               onSelect={() => setConfirmOpen(true)}
             >
               <Trash2 className="size-4" />
               {ta("delete")}
-            </DropdownMenuItem>
+            </GatedItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

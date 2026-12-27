@@ -6,6 +6,7 @@ import { listServersForCurrentTeam } from "@/lib/data/servers/roster";
 import { isDeploHostServer } from "@/lib/deploy/domains";
 import { hasCapability } from "@/lib/membership";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
+import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { DatabaseGeneralSettings } from "@/components/storage/database-general-settings";
 import { DatabaseServerCard } from "@/components/shared/server-move-card";
 
@@ -38,13 +39,15 @@ export default async function DatabaseGeneralSettingsPage(
     }));
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-col gap-4">
       <SettingsSection
         icon={Settings2}
         title={tn("general")}
         docs="databases.settings"
       />
-      <DatabaseGeneralSettings db={db} />
+      <CapabilityFieldset cap="configure_databases">
+        <DatabaseGeneralSettings db={db} />
+      </CapabilityFieldset>
       <DatabaseServerCard
         db={db}
         servers={dbServers}

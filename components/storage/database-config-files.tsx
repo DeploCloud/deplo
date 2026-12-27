@@ -20,6 +20,7 @@ import {
   useConfirmGate,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
+import { useAppCan } from "@/components/apps/app-capabilities";
 import { languageForPath } from "@/components/apps/editor-language";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
@@ -95,6 +96,7 @@ export function DatabaseConfigFiles({
     [mountsKey],
   );
   const restart = useConfirmGate();
+  const canEdit = useAppCan("configure_databases");
   const draft = useSavedDraft(serverRows, {
     anchor: "db-config-files",
     problem: (rs) =>
@@ -202,6 +204,7 @@ export function DatabaseConfigFiles({
                 <TextEditor
                   value={row.content}
                   onChange={(content) => update(row.key, { content })}
+                  readOnly={!canEdit}
                   minHeight={EDITOR_MIN_HEIGHT}
                   language={languageForPath(row.filePath)}
                 />

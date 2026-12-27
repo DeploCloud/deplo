@@ -10,6 +10,7 @@ import {
   RowsCard,
   SettingsSection,
 } from "@/components/apps/settings/settings-shared";
+import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { DatabaseImageSettings } from "@/components/storage/database-image-settings";
 import { DatabaseConfigFiles } from "@/components/storage/database-config-files";
 import { DB_DATA_DIRS } from "@/lib/deploy/database-compose";
@@ -29,10 +30,9 @@ export default async function DatabaseAdvancedSettingsPage(
   const { id } = await props.params;
   const db = await getDatabase(id);
   if (!db) notFound();
-  const [canConsole, canCron, canMove] = await Promise.all([
+  const [canConsole, canCron] = await Promise.all([
     hasCapability("open_database_console"),
     hasCapability("manage_crons"),
-    hasCapability("move_databases"),
   ]);
   const cron = canConsole && canCron ? await listDatabaseCronJobs(db.id) : null;
   const t = await getTranslations("databases.pages");
@@ -40,7 +40,7 @@ export default async function DatabaseAdvancedSettingsPage(
   const ta = await getTranslations("appSettings");
 
   return (
-    <section className="space-y-6">
+    <section className="flex flex-col gap-6">
       <SettingsSection
         icon={SlidersHorizontal}
         title={tn("advanced")}
@@ -80,16 +80,20 @@ export default async function DatabaseAdvancedSettingsPage(
           />
         )}
 
-        <RestartLoopForm
-          targetKind="database"
-          targetId={db.id}
-          enabled={db.restartLoopGuard}
-        />
+        <CapabilityFieldset cap="configure_databases">
+          <RestartLoopForm
+            targetKind="database"
+            targetId={db.id}
+            enabled={db.restartLoopGuard}
+          />
+        </CapabilityFieldset>
       </RowsCard>
 
-      <DatabaseImageSettings db={db} />
-      <DatabaseConfigFiles db={db} dataDir={DB_DATA_DIRS[db.type]} />
-      <DatabaseDanger db={db} canMove={canMove} />
+      <CapabilityFieldset cap="configure_databases">
+        <DatabaseImageSettings db={db} />
+        <DatabaseConfigFiles db={db} dataDir={DB_DATA_DIRS[db.type]} />
+      </CapabilityFieldset>
+      <DatabaseDanger db={db} />
     </section>
   );
 }

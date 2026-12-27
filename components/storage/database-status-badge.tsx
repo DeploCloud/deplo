@@ -17,13 +17,11 @@ import type { DatabaseStatus } from "@/lib/types/database";
 function useDisplayStatus(
   fallback: DatabaseStatus,
   id: string,
-  pollMs?: number,
 ): { status: DatabaseDisplayStatus; detail: string | null } {
   const t = useTranslations("databases.status");
   const status = useLiveDatabaseStatus(fallback);
   const { runtime, failed } = useDatabaseRuntime(id, {
     enabled: !!id && status === "running",
-    pollMs,
   });
   return {
     status: databaseDisplayStatus(status, runtime),
@@ -40,10 +38,9 @@ function detailFor(
   if (runtime?.unreachable) return t("unreachable");
   if (!runtime) return null;
   if (runtime.restarting > 0) {
-    const restarts = Math.max(
-      ...runtime.containers.map((c) => c.restartCount),
-      0,
-    );
+    const restarts =
+      runtime.maxRestartCount ??
+      Math.max(...runtime.containers.map((c) => c.restartCount), 0);
     return restarts > 0
       ? t("crashingCount", { count: restarts })
       : t("crashing");
@@ -57,13 +54,11 @@ function detailFor(
 export function DatabaseStatusBadge({
   id,
   status,
-  pollMs,
 }: {
   id: string;
   status: DatabaseStatus;
-  pollMs?: number;
 }) {
-  const { status: shown, detail } = useDisplayStatus(status, id, pollMs);
+  const { status: shown, detail } = useDisplayStatus(status, id);
   const badge = <StatusBadge status={shown} />;
   return detail ? (
     <SimpleTooltip content={detail}>
@@ -77,13 +72,11 @@ export function DatabaseStatusBadge({
 export function DatabaseStatusDot({
   id,
   status,
-  pollMs,
 }: {
   id: string;
   status: DatabaseStatus;
-  pollMs?: number;
 }) {
-  const { status: shown, detail } = useDisplayStatus(status, id, pollMs);
+  const { status: shown, detail } = useDisplayStatus(status, id);
   const dot = <StatusDot status={shown} />;
   return detail ? (
     <SimpleTooltip content={detail}>

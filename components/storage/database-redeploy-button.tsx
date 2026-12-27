@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import { gqlAction } from "@/lib/graphql-client";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -23,6 +24,7 @@ export function DatabaseRedeployButton({
   const ta = useTranslations("databases.actions");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
+  const canControl = useAppCan("control_databases");
 
   function redeploy() {
     startTransition(async () => {
@@ -36,6 +38,16 @@ export function DatabaseRedeployButton({
       } else toast.error(res.error);
     });
   }
+
+  if (!canControl)
+    return (
+      <CapabilityTip cap="control_databases">
+        <Button data-primary-action="" variant={variant} size={size} disabled>
+          <RotateCcw className="size-4" />
+          {ta("redeploy")}
+        </Button>
+      </CapabilityTip>
+    );
 
   return (
     <SimpleTooltip content={t("tip")}>

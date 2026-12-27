@@ -7,6 +7,7 @@ import { listServers } from "@/lib/data/servers/roster";
 import { canMountHostVolumes, hasCapability } from "@/lib/membership";
 import { serverLabel } from "@/lib/utils";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
+import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { ResourceLimitsForm } from "@/components/apps/settings/resource-limits-form/resource-limits-form";
 
 export async function generateMetadata() {
@@ -32,7 +33,7 @@ export default async function DatabaseResourcesSettingsPage(
   const tn = await getTranslations("shell.nav.label");
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-col gap-4">
       <SettingsSection
         icon={Cpu}
         title={tn("resources")}
@@ -49,22 +50,24 @@ export default async function DatabaseResourcesSettingsPage(
           })}
         </p>
       )}
-      <ResourceLimitsForm
-        kind="database"
-        id={db.id}
-        resources={db.resources}
-        host={
-          server
-            ? {
-                name: serverLabel(server),
-                memoryMb: server.memoryMb,
-                cpuCores: server.cpuCores,
-              }
-            : null
-        }
-        usage={usage}
-        canProtectFromOom={canProtectFromOom}
-      />
+      <CapabilityFieldset cap="configure_databases">
+        <ResourceLimitsForm
+          kind="database"
+          id={db.id}
+          resources={db.resources}
+          host={
+            server
+              ? {
+                  name: serverLabel(server),
+                  memoryMb: server.memoryMb,
+                  cpuCores: server.cpuCores,
+                }
+              : null
+          }
+          usage={usage}
+          canProtectFromOom={canProtectFromOom}
+        />
+      </CapabilityFieldset>
     </section>
   );
 }

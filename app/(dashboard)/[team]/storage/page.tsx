@@ -103,6 +103,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     canControlDatabases,
     canDeleteDatabases,
     canMoveDatabases,
+    canRevealSecrets,
     canCreateDatabase,
     canManageDestinations,
     canManageBackups,
@@ -122,6 +123,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     hasCapability("control_databases"),
     hasCapability("delete_databases"),
     hasCapability("move_databases"),
+    hasCapability("reveal_secrets"),
     hasCapability("create_databases"),
     hasCapability("manage_backup_destinations"),
     hasCapability("manage_backups"),
@@ -271,7 +273,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                 canConfigure={canManageDatabases}
                 canMove={canMoveDatabases}
                 canReorder={canManageDatabases}
-                canReveal={canManageDatabases}
+                canReveal={canRevealSecrets}
                 canControl={canControlDatabases}
                 canDelete={canDeleteDatabases}
                 createButton={

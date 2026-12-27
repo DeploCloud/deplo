@@ -7,6 +7,7 @@ import { __setTestDb, __resetTestDb } from "../../db/client";
 import { currentIdentity, runWithIdentity } from "../../auth/request-context";
 import { seedIdentity, TEAM_A, TEAM_B } from "../identity-test-helpers";
 import { seedApp, seedServer } from "../app-graph-test-helpers";
+import { seedDatabase } from "../backup-test-helpers";
 import { eq } from "drizzle-orm";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
@@ -14,7 +15,10 @@ import {
   recordContainerSample,
 } from "../../monitoring/container-history";
 import type { ContainerMetricsSample } from "../container-metrics";
-import { loadOverviewAppStates } from "./overview-app-states";
+import {
+  loadOverviewAppStates,
+  loadOverviewDatabaseStates,
+} from "./overview-app-states";
 import type { AppRuntime } from "./runtime";
 
 let db: TestDb;
@@ -126,4 +130,50 @@ test("a page of more than 1000 Apps still gets its states", async () => {
     states.map((s) => s.appId),
     ["prj_ovl_many"],
   );
+});
+
+test("a list of databases asks a server agent only for the ones telemetry cannot answer", async () => {
+  for (const [id, teamId, status] of [
+    ["db_ovl_up", TEAM_A, "running"],
+    ["db_ovl_down", TEAM_A, "running"],
+    ["db_ovl_off", TEAM_A, "stopped"],
+    ["db_ovl_theirs", TEAM_B, "running"],
+  ] as const)
+    await seedDatabase(db, { id, teamId, status });
+  const sample = (id: string, running: number) =>
+    recordContainerSample({
+      ...({} as ContainerMetricsSample),
+      id,
+      online: true,
+      ts: Date.now(),
+      running,
+      containers: 1,
+    });
+  sample("db_ovl_up", 1);
+  // What a database started a moment ago still reads.
+  sample("db_ovl_down", 0);
+
+  const asked: string[] = [];
+  const read = () =>
+    runWithIdentity({ userId: "u_a", teamId: TEAM_A }, () =>
+      loadOverviewDatabaseStates(
+        ["db_ovl_up", "db_ovl_down", "db_ovl_off", "db_ovl_theirs"],
+        async (id) => {
+          asked.push(id);
+          return RUNTIME;
+        },
+      ),
+    );
+  await read();
+  await new Promise((r) => setImmediate(r));
+  const states = new Map(
+    (await read()).map((s) => [s.databaseId, s.runtime?.running ?? null]),
+  );
+
+  assert.deepEqual(asked, ["db_ovl_down"]);
+  assert.deepEqual([...states].sort(), [
+    ["db_ovl_down", 1],
+    ["db_ovl_off", null],
+    ["db_ovl_up", 1],
+  ]);
 });

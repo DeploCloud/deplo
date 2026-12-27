@@ -54,6 +54,7 @@ import {
 } from "@/components/shared/pending-create";
 import { DatabaseCard } from "@/components/storage/database-card";
 import { DatabaseListLiveStatusProvider } from "@/components/storage/database-live-status";
+import { DatabaseListRuntimeShare } from "@/components/storage/use-database-runtime";
 import { DB_TYPES } from "@/components/storage/db-engines";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { gqlAction } from "@/lib/graphql-client";
@@ -105,7 +106,8 @@ export function DatabasesGrid({
   const [statuses, setStatuses] = React.useState<string[]>([]);
   const [view, setView] = React.useState<View>("grid");
 
-  const [order, setOrder] = useServerOrder(databases.map((d) => d.id));
+  const ids = databases.map((d) => d.id);
+  const [order, setOrder] = useServerOrder(ids);
 
   const byId = React.useMemo(
     () => new Map(databases.map((d) => [d.id, d] as const)),
@@ -208,159 +210,165 @@ export function DatabasesGrid({
   }
 
   return (
-    <DatabaseListLiveStatusProvider ids={databases.map((d) => d.id)}>
-      <div className="space-y-4">
-        <DatabasesToolbar
-          query={query}
-          onQuery={setQuery}
-          engines={engines}
-          onEngines={setEngines}
-          statuses={statuses}
-          onStatuses={setStatuses}
-          counts={{
-            engine: countBy(databases, (d) => d.type),
-            status: countBy(databases, (d) => d.status),
-          }}
-          view={view}
-          onView={setView}
-          createButton={createButton}
-        />
+    <DatabaseListLiveStatusProvider ids={ids}>
+      <DatabaseListRuntimeShare ids={ids}>
+        <div className="space-y-4">
+          <DatabasesToolbar
+            query={query}
+            onQuery={setQuery}
+            engines={engines}
+            onEngines={setEngines}
+            statuses={statuses}
+            onStatuses={setStatuses}
+            counts={{
+              engine: countBy(databases, (d) => d.type),
+              status: countBy(databases, (d) => d.status),
+            }}
+            view={view}
+            onView={setView}
+            createButton={createButton}
+          />
 
-        <SelectionCanvas canvasRef={canvasRef} marqueeRef={marqueeRef}>
-          {filtered.length === 0 && pending.length === 0 ? (
-            <EmptyState
-              graphic={<NoMatchingDatabasesArt />}
-              title={t("noMatchTitle")}
-              description={t("noMatchDescription")}
-            />
-          ) : reorderable ? (
-            <DndContext
-              id="dnd-databases-grid"
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragStart={(e: DragStartEvent) =>
-                setActiveId(String(e.active.id))
-              }
-              onDragEnd={onDragEnd}
-              onDragCancel={() => setActiveId(null)}
-            >
-              <SortableContext
-                items={filtered.map((d) => d.id)}
-                strategy={rectSortingStrategy}
+          <SelectionCanvas canvasRef={canvasRef} marqueeRef={marqueeRef}>
+            {filtered.length === 0 && pending.length === 0 ? (
+              <EmptyState
+                graphic={<NoMatchingDatabasesArt />}
+                title={t("noMatchTitle")}
+                description={t("noMatchDescription")}
+              />
+            ) : reorderable ? (
+              <DndContext
+                id="dnd-databases-grid"
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragStart={(e: DragStartEvent) =>
+                  setActiveId(String(e.active.id))
+                }
+                onDragEnd={onDragEnd}
+                onDragCancel={() => setActiveId(null)}
               >
-                <div className={gridClass(view)}>
-                  {filtered.map((d) => (
-                    <SortableCard
-                      key={d.id}
-                      id={d.id}
-                      selected={selected.has(d.id)}
-                      groupDragging={groupDragIds.has(d.id)}
-                      locked={Boolean(d.migrationRunId)}
-                      onSelect={(e) => onItemClick(d.id, e)}
-                    >
-                      {({ handle, dragActive }) => (
-                        <DatabaseCard
-                          environments={environments}
-                          canConfigure={canConfigure}
-                          canMove={canMove}
-                          db={d}
-                          serverName={serverNames[d.serverId]}
-                          view={view}
-                          dragHandle={handle}
-                          dragActive={dragActive}
-                          pollMs={view === "list" ? 20000 : 15000}
-                          canReveal={canReveal}
-                        />
-                      )}
-                    </SortableCard>
-                  ))}
-                  <PendingCards />
-                </div>
-              </SortableContext>
-              <DragOverlay dropAnimation={DRAG_DROP_ANIMATION}>
-                {activeDb ? (
-                  <DragStack count={activeGroup.length}>
+                <SortableContext
+                  items={filtered.map((d) => d.id)}
+                  strategy={rectSortingStrategy}
+                >
+                  <div className={gridClass(view)}>
+                    {filtered.map((d) => (
+                      <SortableCard
+                        key={d.id}
+                        id={d.id}
+                        selected={selected.has(d.id)}
+                        groupDragging={groupDragIds.has(d.id)}
+                        locked={Boolean(d.migrationRunId)}
+                        onSelect={(e) => onItemClick(d.id, e)}
+                      >
+                        {({ handle, dragActive }) => (
+                          <DatabaseCard
+                            environments={environments}
+                            canConfigure={canConfigure}
+                            canMove={canMove}
+                            canControl={canControl}
+                            canDelete={canDelete}
+                            db={d}
+                            serverName={serverNames[d.serverId]}
+                            view={view}
+                            dragHandle={handle}
+                            dragActive={dragActive}
+                            canReveal={canReveal}
+                          />
+                        )}
+                      </SortableCard>
+                    ))}
+                    <PendingCards />
+                  </div>
+                </SortableContext>
+                <DragOverlay dropAnimation={DRAG_DROP_ANIMATION}>
+                  {activeDb ? (
+                    <DragStack count={activeGroup.length}>
+                      <DatabaseCard
+                        environments={environments}
+                        canConfigure={canConfigure}
+                        canMove={canMove}
+                        canControl={canControl}
+                        canDelete={canDelete}
+                        db={activeDb}
+                        serverName={serverNames[activeDb.serverId]}
+                        view={view}
+                        dragActive
+                        canReveal={canReveal}
+                      />
+                    </DragStack>
+                  ) : null}
+                </DragOverlay>
+              </DndContext>
+            ) : (
+              <div className={gridClass(view)}>
+                {filtered.map((d) => (
+                  <SelectableCard
+                    key={d.id}
+                    id={d.id}
+                    selected={selected.has(d.id)}
+                    onSelect={(e) => onItemClick(d.id, e)}
+                  >
                     <DatabaseCard
                       environments={environments}
                       canConfigure={canConfigure}
                       canMove={canMove}
-                      db={activeDb}
-                      serverName={serverNames[activeDb.serverId]}
+                      canControl={canControl}
+                      canDelete={canDelete}
+                      db={d}
+                      serverName={serverNames[d.serverId]}
                       view={view}
-                      dragActive
                       canReveal={canReveal}
                     />
-                  </DragStack>
-                ) : null}
-              </DragOverlay>
-            </DndContext>
-          ) : (
-            <div className={gridClass(view)}>
-              {filtered.map((d) => (
-                <SelectableCard
-                  key={d.id}
-                  id={d.id}
-                  selected={selected.has(d.id)}
-                  onSelect={(e) => onItemClick(d.id, e)}
-                >
-                  <DatabaseCard
-                    environments={environments}
-                    canConfigure={canConfigure}
-                    canMove={canMove}
-                    db={d}
-                    serverName={serverNames[d.serverId]}
-                    view={view}
-                    pollMs={view === "list" ? 20000 : 15000}
-                    canReveal={canReveal}
-                  />
-                </SelectableCard>
-              ))}
-              <PendingCards />
-            </div>
-          )}
-        </SelectionCanvas>
+                  </SelectableCard>
+                ))}
+                <PendingCards />
+              </div>
+            )}
+          </SelectionCanvas>
 
-        <SelectionBar
-          count={selectionCount}
-          onSelectAll={selectAll}
-          onClear={clearSelection}
-        >
-          <DatabaseBulkActions
-            canControl={canControl}
-            canDelete={canDelete}
-            onStart={() =>
-              void bulkRun(
-                `mutation($id: ID!) { setDatabaseRunning(id: $id, running: true) { id } }`,
-                t("started", { count: selectionCount }),
-              )
+          <SelectionBar
+            count={selectionCount}
+            onSelectAll={selectAll}
+            onClear={clearSelection}
+          >
+            <DatabaseBulkActions
+              canControl={canControl}
+              canDelete={canDelete}
+              onStart={() =>
+                void bulkRun(
+                  `mutation($id: ID!) { setDatabaseRunning(id: $id, running: true) { id } }`,
+                  t("started", { count: selectionCount }),
+                )
+              }
+              onStop={() =>
+                void bulkRun(
+                  `mutation($id: ID!) { setDatabaseRunning(id: $id, running: false) { id } }`,
+                  t("stopped", { count: selectionCount }),
+                )
+              }
+              onRestart={() =>
+                void bulkRun(
+                  `mutation($id: ID!) { restartDatabase(id: $id) { id } }`,
+                  t("restarted", { count: selectionCount }),
+                )
+              }
+              onDelete={() => setBulkDeleteOpen(true)}
+            />
+          </SelectionBar>
+
+          <ConfirmAction
+            open={bulkDeleteOpen}
+            onOpenChange={setBulkDeleteOpen}
+            title={t("deleteTitle", { count: selectionCount })}
+            description={t("deleteDescription", { count: selectionCount })}
+            confirmLabel={t("deleteConfirm", { count: selectionCount })}
+            onConfirm={() =>
+              bulkRun(DELETE_DATABASE, t("deleted", { count: selectionCount }))
             }
-            onStop={() =>
-              void bulkRun(
-                `mutation($id: ID!) { setDatabaseRunning(id: $id, running: false) { id } }`,
-                t("stopped", { count: selectionCount }),
-              )
-            }
-            onRestart={() =>
-              void bulkRun(
-                `mutation($id: ID!) { restartDatabase(id: $id) { id } }`,
-                t("restarted", { count: selectionCount }),
-              )
-            }
-            onDelete={() => setBulkDeleteOpen(true)}
           />
-        </SelectionBar>
-
-        <ConfirmAction
-          open={bulkDeleteOpen}
-          onOpenChange={setBulkDeleteOpen}
-          title={t("deleteTitle", { count: selectionCount })}
-          description={t("deleteDescription", { count: selectionCount })}
-          confirmLabel={t("deleteConfirm", { count: selectionCount })}
-          onConfirm={() =>
-            bulkRun(DELETE_DATABASE, t("deleted", { count: selectionCount }))
-          }
-        />
-      </div>
+        </div>
+      </DatabaseListRuntimeShare>
     </DatabaseListLiveStatusProvider>
   );
 }

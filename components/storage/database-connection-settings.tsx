@@ -23,6 +23,7 @@ import {
   ExposurePortRow,
   type NeedsDedicatedIp,
 } from "@/components/storage/database-exposure";
+import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { ChangedDot } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
@@ -39,14 +40,16 @@ export function DatabaseConnectionSettings({
   needsDedicatedIp?: NeedsDedicatedIp;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <ExposureCard
         db={db}
         canExposePorts={canExposePorts}
         canConfigure={canConfigure}
         needsDedicatedIp={needsDedicatedIp}
       />
-      <RotatePasswordCard db={db} />
+      <CapabilityFieldset cap="configure_databases">
+        <RotatePasswordCard db={db} />
+      </CapabilityFieldset>
     </div>
   );
 }

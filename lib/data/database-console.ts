@@ -19,6 +19,10 @@ import { logMaxDays } from "./instance-settings/settings-store";
 import { effectiveDatabaseImage } from "../deploy/database-compose";
 import { isDockerLevelStderr } from "../infra/docker";
 import { sweepStale } from "../stale-sweep";
+import {
+  loadOverviewDatabaseStates,
+  type OverviewDatabaseState,
+} from "./console/overview-app-states";
 import type {
   AppRuntime,
   ConsoleInfo,
@@ -45,6 +49,18 @@ export async function getDatabaseRuntime(
   runtimeCache.set(db.id, { at: Date.now(), value });
   sweepStale(runtimeCache, (e) => e.at, RUNTIME_TTL_MS);
   return value;
+}
+
+export async function getOverviewDatabaseStates(
+  requestedIds: string[],
+): Promise<OverviewDatabaseState[]> {
+  return loadOverviewDatabaseStates(requestedIds, async (id) => {
+    try {
+      return (await getDatabaseRuntime(id)) ?? unknownDatabaseRuntime();
+    } catch {
+      return unknownDatabaseRuntime();
+    }
+  });
 }
 
 async function probeRuntime(db: Database): Promise<AppRuntime> {
