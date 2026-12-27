@@ -252,14 +252,14 @@ builder.queryFields((t) => ({
     type: [RemovedExtensionDataRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: The data of every uninstalled extension that was not deleted.",
+      "Beta: The data of every uninstalled extension that was not deleted.",
     resolve: () => listRemovedExtensionData(),
   }),
   extensions: t.field({
     type: [ExtensionRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: The extensions installed on this instance, newest first.",
+      "Beta: The extensions installed on this instance, newest first.",
     resolve: () => listExtensions(),
   }),
 }));
@@ -269,7 +269,7 @@ builder.mutationFields((t) => ({
     type: ExtensionRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Install a package staged by POST /api/extensions/packages, checked again from disk. A staged package expires after an hour.",
+      "Beta: Install a package staged by POST /api/extensions/packages, checked again from disk. A staged package expires after an hour.",
     args: {
       stagedId: t.arg.string({ required: true }),
       settings: t.arg({
@@ -285,7 +285,7 @@ builder.mutationFields((t) => ({
     type: ExtensionRef,
     authScopes: { loggedIn: true },
     description:
-      "Experimental: Change an extension's settings. One left out stays as it is. For an instance admin, or a person signed in to the panel whom one gave `ext.<slug>.settings.write`; that person reads no worker, data, webhooks or approved addresses back.",
+      "Beta: Change an extension's settings. One left out stays as it is. For an instance admin, or a person signed in to the panel whom one gave `ext.<slug>.settings.write`; that person reads no worker, data, webhooks or approved addresses back.",
     args: {
       id: t.arg.id({ required: true }),
       settings: t.arg({ type: [ExtensionSettingInput], required: true }),
@@ -297,7 +297,7 @@ builder.mutationFields((t) => ({
     type: ExtensionRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Update an installed extension to a higher version staged by POST /api/extensions/packages, checked again from disk. Nothing changes until it all succeeds.",
+      "Beta: Update an installed extension to a higher version staged by POST /api/extensions/packages, checked again from disk. Nothing changes until it all succeeds.",
     args: {
       stagedId: t.arg.string({ required: true }),
       fromVersion: t.arg.string({
@@ -313,7 +313,7 @@ builder.mutationFields((t) => ({
     type: ExtensionRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Turn a paused extension back on now, instead of at its next retry.",
+      "Beta: Turn a paused extension back on now, instead of at its next retry.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => resumeExtension(String(id)),
   }),
@@ -321,7 +321,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Delete for good the data an uninstalled extension left behind. Returns true.",
+      "Beta: Delete for good the data an uninstalled extension left behind. Returns true.",
     args: { slug: t.arg.id({ required: true }) },
     resolve: async (_r, { slug }) => {
       await deleteRemovedExtensionData(String(slug));
@@ -332,7 +332,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Uninstall an extension and delete its files. Its data is kept unless deleteData is true. Returns true.",
+      "Beta: Uninstall an extension and delete its files. Its data is kept unless deleteData is true. Returns true.",
     args: {
       id: t.arg.id({ required: true }),
       deleteData: t.arg.boolean({

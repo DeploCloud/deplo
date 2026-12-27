@@ -13,24 +13,24 @@ import {
 } from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
 import { gqlAction } from "@/lib/graphql-client";
-import type { ExperimentalFeaturesState } from "@/lib/data/experimental-features/settings";
+import type { BetaFeaturesState } from "@/lib/data/beta-features/settings";
 
-export function ExperimentalFeaturesRow({
-  experimentalFeatures: { enabled, features },
+export function BetaFeaturesRow({
+  betaFeatures: { enabled, features },
 }: {
-  experimentalFeatures: ExperimentalFeaturesState;
+  betaFeatures: BetaFeaturesState;
 }) {
-  const t = useTranslations("platform.experiments");
+  const t = useTranslations("platform.betaFeatures");
   const confirmOff = useConfirmGate();
   const inUse = features.filter((f) => f.usage);
   const draft = useSavedDraft(enabled, {
-    anchor: "experimental-features-row",
+    anchor: "beta-features-row",
     save: async (on) => {
       if (!on && inUse.length > 0 && !(await confirmOff.ask())) return null;
       return gqlAction(
         /* GraphQL */ `
-          mutation SetExperimentalFeatures($enabled: Boolean!) {
-            setExperimentalFeatures(enabled: $enabled) {
+          mutation SetBetaFeatures($enabled: Boolean!) {
+            setBetaFeatures(enabled: $enabled) {
               enabled
             }
           }
@@ -45,19 +45,19 @@ export function ExperimentalFeaturesRow({
 
   return (
     <SettingItem
-      id="experimental-features-row"
+      id="beta-features-row"
       changed={draft.dirty}
       icon={FlaskConical}
       title={t("title")}
       badge={<BetaChip />}
-      htmlFor="experimental-features-switch"
+      htmlFor="beta-features-switch"
       description={
         features.length === 0 ? t("descriptionNone") : t("description")
       }
       control={
         <DisabledTip content={locked}>
           <Switch
-            id="experimental-features-switch"
+            id="beta-features-switch"
             checked={draft.value}
             disabled={locked !== null}
             onCheckedChange={draft.set}

@@ -173,14 +173,14 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       nullable: true,
       authScopes: { instanceAdmin: true },
       description:
-        "Experimental: on a hosting Deplo, true when this server's containers cannot keep their users apart (its server agent reports no separate user ids). Null when not hosting or not linked yet. Requires instanceAdmin.",
+        "Beta: on a hosting Deplo, true when this server's containers cannot keep their users apart (its server agent reports no separate user ids). Null when not hosting or not linked yet. Requires instanceAdmin.",
       resolve: (s) => serverSharesUserIds(s.id),
     }),
     acceptSharedUserIds: t.boolean({
       nullable: true,
       authScopes: { instanceAdmin: true },
       description:
-        "Experimental: staff accepted, when adding it, that this server's containers share user ids. Requires instanceAdmin.",
+        "Beta: staff accepted, when adding it, that this server's containers share user ids. Requires instanceAdmin.",
       resolve: (s) => s.acceptSharedUserIds ?? false,
     }),
     agentUsable: t.boolean({

@@ -41,7 +41,7 @@ import {
   uninstallExtension,
   type StagedPackage,
 } from "./extension-packages";
-import { experimentalFeaturesState } from "./experimental-features/settings";
+import { betaFeaturesState } from "./beta-features/settings";
 
 import { POST } from "@/app/api/extensions/packages/route";
 
@@ -79,12 +79,12 @@ async function switchOn(on: boolean) {
     .insert(instanceSettings)
     .values({
       id: "default",
-      experimentalFeaturesEnabled: on,
+      betaFeaturesEnabled: on,
       updatedAt: nowIso(),
     })
     .onConflictDoUpdate({
       target: instanceSettings.id,
-      set: { experimentalFeaturesEnabled: on },
+      set: { betaFeaturesEnabled: on },
     });
 }
 
@@ -129,17 +129,14 @@ test("only an instance admin uploads a package", async () => {
   );
 });
 
-test("with experimental features off the upload is refused", async () => {
+test("with beta features off the upload is refused", async () => {
   await switchOn(false);
   const res = await upload(good);
   assert.equal(res.status, 403);
-  assert.match(
-    (await res.json()).error,
-    /Extensions is an experimental feature/,
-  );
+  assert.match((await res.json()).error, /Extensions is a beta feature/);
   await assert.rejects(
     asAdmin(() => listExtensions()),
-    /experimental/,
+    /beta/,
   );
 });
 
@@ -299,9 +296,9 @@ test("an install a crash cut short is finished by uploading the package again", 
   assert.equal((await upload(good)).status, 409);
 });
 
-test("while one is installed, experimental features stay on", async () => {
+test("while one is installed, beta features stay on", async () => {
   await asAdmin(async () => installExtension((await staged()).stagedId));
-  const state = await asAdmin(() => experimentalFeaturesState());
+  const state = await asAdmin(() => betaFeaturesState());
   const ext = state.features.find((f) => f.key === "extensions");
   assert.equal(ext?.usage, "1 extension");
   assert.ok(ext?.lockedOn);

@@ -19,7 +19,7 @@ import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
-import { experimentalFeaturesState } from "@/lib/data/experimental-features/settings";
+import { betaFeaturesState } from "@/lib/data/beta-features/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
@@ -83,7 +83,7 @@ export default async function DeploSettingsPage() {
     developerMode,
     migrations,
     canary,
-    experimentalFeatures,
+    betaFeatures,
     email,
   ] = await Promise.all([
     getInstanceSettings(),
@@ -96,7 +96,7 @@ export default async function DeploSettingsPage() {
     readDeveloperMode(),
     migrationsTab(),
     canaryReleasesEnabled(),
-    experimentalFeaturesState(),
+    betaFeaturesState(),
     getInstanceEmail(),
   ]);
 
@@ -142,7 +142,7 @@ export default async function DeploSettingsPage() {
         hosts={hosts}
         security={security}
         developerMode={developerMode}
-        experimentalFeatures={experimentalFeatures}
+        betaFeatures={betaFeatures}
         migrations={migrations}
         branding={branding}
         email={email}

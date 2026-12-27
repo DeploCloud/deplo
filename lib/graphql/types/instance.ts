@@ -63,7 +63,7 @@ export const InstanceSettingsRef = builder
     fields: (t) => ({
       profile: t.field({
         type: InstanceProfileEnum,
-        description: "Experimental: what this Deplo was installed for.",
+        description: "Beta: what this Deplo was installed for.",
         resolve: () => instanceProfile(),
       }),
       panelUrl: t.exposeString("panelUrl", {

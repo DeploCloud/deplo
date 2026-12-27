@@ -41,9 +41,9 @@ import { DefaultLanguageRow } from "@/components/settings/language-select";
 import { HistoryRetentionDrawer } from "@/components/settings/history-retention-drawer";
 import { UsageReportCard } from "@/components/settings/usage-report-card";
 import { SecurityUpdatesCard } from "@/components/settings/security-updates-card";
-import { ExperimentalFeaturesRow } from "@/components/settings/experimental-features-row";
+import { BetaFeaturesRow } from "@/components/settings/beta-features-row";
 import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
-import type { ExperimentalFeaturesState } from "@/lib/data/experimental-features/settings";
+import type { BetaFeaturesState } from "@/lib/data/beta-features/settings";
 import {
   InstanceOwnerRow,
   type OwnerCandidate,
@@ -85,7 +85,7 @@ export function DeploSettingsPanel({
   hosts,
   security,
   developerMode,
-  experimentalFeatures,
+  betaFeatures,
   migrations,
   branding,
   email,
@@ -100,7 +100,7 @@ export function DeploSettingsPanel({
   extensionMaxBytes: number;
   email: InstanceEmailDraft;
   developerMode: DeveloperMode;
-  experimentalFeatures: ExperimentalFeaturesState;
+  betaFeatures: BetaFeaturesState;
   migrations: MigrationsTabData;
   security: SecurityUpdatesStatus;
   settings: InstanceSettings;
@@ -113,7 +113,7 @@ export function DeploSettingsPanel({
 }) {
   const t = useTranslations("platform");
   const params = useSearchParams();
-  const extensions = experimentalFeatures.enabled;
+  const extensions = betaFeatures.enabled;
   const active = tabOf(params.get("tab"), { extensions });
   // "move" opened Move this Deplo when Migrations was a page of its own.
   const [openOutbound] = React.useState(() => params.get("view") === "move");
@@ -200,9 +200,7 @@ export function DeploSettingsPanel({
               forcedOff={settings.usageReportsForcedOff}
               lastSentAt={settings.usageReportLastSentAt}
             />
-            <ExperimentalFeaturesRow
-              experimentalFeatures={experimentalFeatures}
-            />
+            <BetaFeaturesRow betaFeatures={betaFeatures} />
             <HistoryRetentionDrawer
               deploymentsKept={settings.deploymentsKept}
               activityKeepDays={settings.activityKeepDays}

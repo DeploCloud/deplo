@@ -36,7 +36,7 @@ const ActivityTypeEnum = builder.enumType("ActivityType", {
 });
 
 const ActivityRunRef = builder.objectRef<ActivityRun>("ActivityRun").implement({
-  description: "Experimental: one run of an extension.",
+  description: "Beta: one run of an extension.",
   fields: (t) => ({
     trigger: t.exposeString("trigger", {
       description:
@@ -67,7 +67,7 @@ const ActivityRunStepRef = builder
   .objectRef<ActivityRunStep>("ActivityRunStep")
   .implement({
     description:
-      "Experimental: one thing an extension asked Deplo during a run, and the answer.",
+      "Beta: one thing an extension asked Deplo during a run, and the answer.",
     fields: (t) => ({
       id: t.exposeID("id"),
       action: t.exposeString("action"),
@@ -100,7 +100,7 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
     mentionAt: t.exposeInt("mentionAt", {
       nullable: true,
       description:
-        "Experimental: where the App or database name starts in `message`, or null.",
+        "Beta: where the App or database name starts in `message`, or null.",
     }),
     actor: t.exposeString("actor"),
     actorUserId: t.exposeID("actorUserId", { nullable: true }),
@@ -130,7 +130,7 @@ const ActivityRef = builder.objectRef<Activity>("Activity").implement({
       type: ActivityRunRef,
       nullable: true,
       description:
-        "Experimental: set on an `extension` entry, whose `id` reads its steps with `extensionRunSteps`.",
+        "Beta: set on an `extension` entry, whose `id` reads its steps with `extensionRunSteps`.",
       resolve: (a) => a.run ?? null,
     }),
     cursor: t.string({ resolve: (a) => `${a.createdAt}|${a.seq}` }),
@@ -183,12 +183,12 @@ builder.queryFields((t) => ({
       extensions: t.arg.stringList({
         required: false,
         description:
-          "Experimental: only what these extensions did, by slug. A removed one keeps its rows.",
+          "Beta: only what these extensions did, by slug. A removed one keeps its rows.",
       }),
       instance: t.arg.boolean({
         required: false,
         description:
-          "Experimental: only what happened with no team. Empty for anyone but an instance admin.",
+          "Beta: only what happened with no team. Empty for anyone but an instance admin.",
       }),
     },
     resolve: async (_r, a) => {
@@ -211,7 +211,7 @@ builder.queryFields((t) => ({
     type: [ActivityRunStepRef],
     authScopes: { capability: "view_activity" },
     description:
-      "Experimental: what an extension asked in one run, in order; only the steps in the active team.",
+      "Beta: what an extension asked in one run, in order; only the steps in the active team.",
     args: {
       runId: t.arg.id({ required: true }),
       instance: t.arg.boolean({

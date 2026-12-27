@@ -5,7 +5,7 @@ import { buildSchema, findBreakingChanges } from "graphql";
 
 import { MCP_TOOLS } from "../mcp/tools/catalog";
 import { BREAKS } from "./breaks";
-import { isExperimentalBreak } from "./experimental";
+import { isBetaBreak } from "./beta";
 import { mcpBreaks, mcpContract, type McpContract } from "./mcp-contract";
 
 const read = (path: string) =>
@@ -15,7 +15,7 @@ const stable = buildSchema(read("./stable.graphql"));
 const breaks = [
   ...findBreakingChanges(stable, buildSchema(read("../graphql/schema.graphql")))
     .map((c) => c.description)
-    .filter((d) => !isExperimentalBreak(stable, d)),
+    .filter((d) => !isBetaBreak(stable, d)),
   ...mcpBreaks(
     JSON.parse(read("./stable-mcp.json")) as McpContract,
     mcpContract(MCP_TOOLS),
@@ -45,7 +45,7 @@ test("a free-text MCP input that becomes a list of values is a break", () => {
   );
 });
 
-test("a break on what the stable release called Experimental: needs no entry", () => {
+test("a break on what the stable release called Beta: needs no entry", () => {
   const sdl = (trial: string, b: string) =>
     buildSchema(`
       type Query {
@@ -59,19 +59,19 @@ test("a break on what the stable release called Experimental: needs no entry", (
         b
       }
     `);
-  const old = sdl("Experimental: may change.", "Experimental: a trial value.");
+  const old = sdl("Beta: may change.", "Experimental: a trial value.");
   const now = buildSchema(`type Query { kept: Int } enum Kind { a }`);
   const found = findBreakingChanges(old, now).map((c) => c.description);
   assert.equal(found.length, 2);
   assert.deepEqual(
-    found.filter((d) => !isExperimentalBreak(old, d)),
+    found.filter((d) => !isBetaBreak(old, d)),
     [],
   );
   const plain = sdl("Stable.", "Stable.");
   assert.equal(
     findBreakingChanges(plain, now)
       .map((c) => c.description)
-      .filter((d) => !isExperimentalBreak(plain, d)).length,
+      .filter((d) => !isBetaBreak(plain, d)).length,
     2,
   );
 });

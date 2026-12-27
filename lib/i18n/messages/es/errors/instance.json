@@ -94,6 +94,6 @@
     "busy": "La extensión tiene demasiado trabajo ahora mismo. Vuelve a intentarlo en un momento.",
     "off": "La extensión está desactivada o ya no está instalada."
   },
-  "experimentalOff": "{label} es una función experimental, y las funciones experimentales están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma.",
+  "betaOff": "{label} es una función beta, y las funciones beta están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma.",
   "networkLogDays": "Conserva los logs de red un número entero de días, al menos 1."
 }

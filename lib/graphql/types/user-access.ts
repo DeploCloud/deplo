@@ -56,7 +56,7 @@ export const UserTeamAccessRef = builder
       }),
       extensionPermissions: t.exposeStringList("extensionPermissions", {
         description:
-          "Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions they hold, from their role or their own set.",
+          "Beta: the function permissions (`ext.<slug>.<function>`) of installed extensions they hold, from their role or their own set.",
       }),
       customCapabilities: t.exposeBoolean("customCapabilities", {
         description:
@@ -96,7 +96,7 @@ const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
     extensionPermissions: t.stringList({
       required: false,
       description:
-        "Experimental: the installed extensions' function permissions of their own set. Left out, a new role brings its own and the same role leaves them as they are.",
+        "Beta: the installed extensions' function permissions of their own set. Left out, a new role brings its own and the same role leaves them as they are.",
     }),
   }),
 });

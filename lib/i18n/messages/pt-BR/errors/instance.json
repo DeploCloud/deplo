@@ -94,6 +94,6 @@
     "busy": "A extensão tem trabalho demais agora. Tente de novo em instantes.",
     "off": "A extensão está desativada ou não está mais instalada."
   },
-  "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma.",
+  "betaOff": "{label} é um recurso beta, e os recursos beta estão desligados. Um administrador da instância os liga em Configurações → Plataforma.",
   "networkLogDays": "Guarde os logs de rede por um número inteiro de dias, no mínimo 1."
 }

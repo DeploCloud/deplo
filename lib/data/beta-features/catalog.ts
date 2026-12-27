@@ -2,24 +2,24 @@ import "server-only";
 
 import { listInstallations } from "../extension-installations";
 
-export interface ExperimentalFeatureUsage {
+export interface BetaFeatureUsage {
   // What uses it right now, e.g. "2 apps"; null when nothing does.
   usage: string | null;
   // Why it cannot be turned off right now.
   lockedOn: string | null;
 }
 
-export interface ExperimentalFeatureDef {
+export interface BetaFeatureDef {
   key: string;
   label: string;
   description: string;
   // What stops working when it goes off while in use.
   offConsequence: string;
-  usage?: () => Promise<ExperimentalFeatureUsage>;
+  usage?: () => Promise<BetaFeatureUsage>;
 }
 
-// The features still in testing that the experimental features switch turns on.
-export const EXPERIMENTAL_FEATURES: readonly ExperimentalFeatureDef[] = [
+// The features still in testing that the beta features switch turns on.
+export const BETA_FEATURES: readonly BetaFeatureDef[] = [
   {
     key: "extensions",
     label: "Extensions",
@@ -34,8 +34,8 @@ export const EXPERIMENTAL_FEATURES: readonly ExperimentalFeatureDef[] = [
       return {
         usage: n === 1 ? "1 extension" : `${n} extensions`,
         lockedOn: all.some((e) => e.origin === "profile")
-          ? "The hosting extension is part of this instance and needs experimental features on."
-          : "Uninstall every extension first: an installed extension needs experimental features on.",
+          ? "The hosting extension is part of this instance and needs beta features on."
+          : "Uninstall every extension first: an installed extension needs beta features on.",
       };
     },
   },

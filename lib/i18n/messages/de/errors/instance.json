@@ -94,6 +94,6 @@
     "busy": "Die Erweiterung hat gerade zu viel zu tun. Versuche es gleich noch einmal.",
     "off": "Die Erweiterung ist ausgeschaltet oder nicht mehr installiert."
   },
-  "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",
+  "betaOff": "{label} ist eine Beta-Funktion, und Beta-Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",
   "networkLogDays": "Behalte Netzwerk-Logs eine ganze Zahl von Tagen, mindestens 1."
 }

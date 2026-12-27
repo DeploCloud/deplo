@@ -151,7 +151,7 @@ beforeEach(async () => {
   });
   await db.insert(instanceSettings).values({
     id: "default",
-    experimentalFeaturesEnabled: true,
+    betaFeaturesEnabled: true,
     updatedAt: nowIso(),
   });
   await seedServer(db);

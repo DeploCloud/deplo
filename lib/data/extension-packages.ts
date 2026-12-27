@@ -68,10 +68,7 @@ import {
   removeInstallation,
   type ExtensionInstallation,
 } from "./extension-installations";
-import {
-  experimentalFeaturesOn,
-  requireExperimentalFeature,
-} from "./experimental-features/settings";
+import { betaFeaturesOn, requireBetaFeature } from "./beta-features/settings";
 import {
   checkSettingChanges,
   extensionSettingsOf,
@@ -155,7 +152,7 @@ export type StageResult =
 
 async function requireExtensions(): Promise<{ userId: string }> {
   const admin = await requireInstanceAdmin();
-  await requireExperimentalFeature("extensions");
+  await requireBetaFeature("extensions");
   return admin;
 }
 
@@ -448,7 +445,7 @@ async function forSettingsOnly(
 export async function listConfigurableExtensions(): Promise<
   InstalledExtension[]
 > {
-  if (!(await experimentalFeaturesOn())) return [];
+  if (!(await betaFeaturesOn())) return [];
   return forSettingsOnly(
     (await listConfigurableInstallations()).filter(hasSettings),
   );
@@ -456,8 +453,7 @@ export async function listConfigurableExtensions(): Promise<
 
 /** Whether a person who is no instance admin finds an extension to configure in Settings. */
 export async function configuresExtensions(): Promise<boolean> {
-  if ((await isInstanceAdmin()) || !(await experimentalFeaturesOn()))
-    return false;
+  if ((await isInstanceAdmin()) || !(await betaFeaturesOn())) return false;
   return (await listConfigurableInstallations()).some(hasSettings);
 }
 
@@ -469,7 +465,7 @@ export async function setExtensionSettings(
   id: string,
   settings: readonly SettingChange[],
 ): Promise<InstalledExtension> {
-  await requireExperimentalFeature("extensions");
+  await requireBetaFeature("extensions");
   const row = (await listConfigurableInstallations()).find((r) => r.id === id);
   if (!row) throw userError("instance.extensions.notFound");
   const m = row.manifest as Manifest;

@@ -20,7 +20,7 @@ import { userError } from "../../i18n/user-error";
 import { requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import { resultRows } from "../deplo-move/rekey";
-import { requireExperimentalFeature } from "../experimental-features/settings";
+import { requireBetaFeature } from "../beta-features/settings";
 import {
   ident,
   isStorageSchema,
@@ -39,7 +39,7 @@ export interface RemovedExtensionData {
 
 async function requireExtensions(): Promise<void> {
   await requireInstanceAdmin();
-  await requireExperimentalFeature("extensions");
+  await requireBetaFeature("extensions");
 }
 
 /** What each extension keeps here, by slug: the bytes of its schema's tables, 0 when it is only settings or approved addresses. */

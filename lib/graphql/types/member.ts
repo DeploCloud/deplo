@@ -164,7 +164,7 @@ const UserExtensionGroupRef = builder
   .objectRef<ExtensionPermissionGroup>("UserExtensionGroup")
   .implement({
     description:
-      "Experimental: an installed extension with functions that work across every team.",
+      "Beta: an installed extension with functions that work across every team.",
     fields: (t) => ({
       slug: t.exposeString("slug"),
       name: t.exposeString("name"),
@@ -214,12 +214,12 @@ export const UserDetailRef = builder
       extensionGroups: t.field({
         type: [UserExtensionGroupRef],
         description:
-          "Experimental: the extensions whose functions work across every team; empty with experimental features off.",
+          "Beta: the extensions whose functions work across every team; empty with beta features off.",
         resolve: (u) => u.extensionGroups,
       }),
       extensionGrants: t.exposeStringList("extensionGrants", {
         description:
-          "Experimental: the functions of those extensions this person may use in every team. An instance admin may use them all.",
+          "Beta: the functions of those extensions this person may use in every team. An instance admin may use them all.",
       }),
     }),
   });
@@ -373,7 +373,7 @@ const UpdateUserAdminInputType = builder.inputType("UpdateUserAdminInput", {
     extensionGrants: t.stringList({
       required: false,
       description:
-        "Experimental: every extension function this person may use in every team. Left out, they stay as they are.",
+        "Beta: every extension function this person may use in every team. Left out, they stay as they are.",
     }),
     newPassword: t.string({ required: false }),
   }),

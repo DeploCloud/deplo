@@ -74,8 +74,7 @@ const InstanceTeamRef = builder
           "The team is deleted with its last App, and so is any member it leaves with no team.",
       }),
       smtpOpen: t.exposeBoolean("smtpOpen", {
-        description:
-          "Experimental: whether the team's Apps may send mail on port 25.",
+        description: "Beta: whether the team's Apps may send mail on port 25.",
       }),
       pendingStops: t.exposeStringList("pendingStops", {
         description:
@@ -137,20 +136,20 @@ builder.queryFields((t) => ({
     type: [InstanceTeamRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: every team on this instance with its state and ceiling.",
+      "Beta: every team on this instance with its state and ceiling.",
     resolve: () => listInstanceTeams(),
   }),
   instanceTeamApps: t.field({
     type: [InstanceAppRef],
     authScopes: { instanceAdmin: true },
-    description: "Experimental: a team's Apps with their state.",
+    description: "Beta: a team's Apps with their state.",
     args: { teamId: t.arg.id({ required: true }) },
     resolve: (_r, { teamId }) => listInstanceTeamApps(String(teamId)),
   }),
   teamClosureGraceDays: t.int({
     authScopes: { loggedIn: true },
     description:
-      "Experimental: the days a closing team or App waits before it is deleted.",
+      "Beta: the days a closing team or App waits before it is deleted.",
     resolve: () => teamClosureGraceDays(),
   }),
 }));
@@ -160,7 +159,7 @@ builder.mutationFields((t) => ({
     type: SwitchResultRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: stop every App and database of a team and make it read-only for its members.",
+      "Beta: stop every App and database of a team and make it read-only for its members.",
     args: {
       teamId: t.arg.id({ required: true }),
       reason: t.arg.string({ required: false }),
@@ -176,15 +175,13 @@ builder.mutationFields((t) => ({
   reactivateTeam: t.field({
     type: SwitchResultRef,
     authScopes: { instanceAdmin: true },
-    description:
-      "Experimental: lift a suspension and start again what was running.",
+    description: "Beta: lift a suspension and start again what was running.",
     args: { teamId: t.arg.id({ required: true }) },
     resolve: (_r, { teamId }) => reactivateTeam(String(teamId)),
   }),
   setTeamSuspensionPayUrl: t.boolean({
     authScopes: { instanceAdmin: true },
-    description:
-      "Experimental: change or remove the payment link of a suspended team.",
+    description: "Beta: change or remove the payment link of a suspended team.",
     args: {
       teamId: t.arg.id({ required: true }),
       url: t.arg.string({ required: false }),
@@ -197,7 +194,7 @@ builder.mutationFields((t) => ({
   closeTeam: t.string({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: suspend a team now and delete it once the grace period ends. Returns when.",
+      "Beta: suspend a team now and delete it once the grace period ends. Returns when.",
     args: {
       teamId: t.arg.id({ required: true }),
       reason: t.arg.string({ required: false }),
@@ -207,7 +204,7 @@ builder.mutationFields((t) => ({
   cancelTeamClosure: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: keep a closing team. It stays suspended until it is reactivated.",
+      "Beta: keep a closing team. It stays suspended until it is reactivated.",
     args: { teamId: t.arg.id({ required: true }) },
     resolve: async (_r, { teamId }) => {
       await cancelTeamClosure(String(teamId));
@@ -219,7 +216,7 @@ builder.mutationFields((t) => ({
     nullable: true,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: the most any member of a team can hold, owners included. Null lifts it.",
+      "Beta: the most any member of a team can hold, owners included. Null lifts it.",
     args: {
       teamId: t.arg.id({ required: true }),
       capabilities: t.arg({ type: [CapabilityEnum], required: false }),
@@ -231,7 +228,7 @@ builder.mutationFields((t) => ({
     type: SwitchResultRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: stop one App and its previews and make it read-only for its team.",
+      "Beta: stop one App and its previews and make it read-only for its team.",
     args: {
       appId: t.arg.id({ required: true }),
       reason: t.arg.string({ required: false }),
@@ -248,14 +245,13 @@ builder.mutationFields((t) => ({
     type: SwitchResultRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: lift an App's suspension and start again what was running.",
+      "Beta: lift an App's suspension and start again what was running.",
     args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => reactivateApp(String(appId)),
   }),
   setAppSuspensionPayUrl: t.boolean({
     authScopes: { instanceAdmin: true },
-    description:
-      "Experimental: change or remove the payment link of a suspended App.",
+    description: "Beta: change or remove the payment link of a suspended App.",
     args: {
       appId: t.arg.id({ required: true }),
       url: t.arg.string({ required: false }),
@@ -268,7 +264,7 @@ builder.mutationFields((t) => ({
   closeApp: t.string({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: suspend an App now and delete it once the grace period ends. Returns when.",
+      "Beta: suspend an App now and delete it once the grace period ends. Returns when.",
     args: {
       appId: t.arg.id({ required: true }),
       reason: t.arg.string({ required: false }),
@@ -278,7 +274,7 @@ builder.mutationFields((t) => ({
   cancelAppClosure: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: keep a closing App. It stays suspended until it is reactivated.",
+      "Beta: keep a closing App. It stays suspended until it is reactivated.",
     args: { appId: t.arg.id({ required: true }) },
     resolve: async (_r, { appId }) => {
       await cancelAppClosure(String(appId));
@@ -288,7 +284,7 @@ builder.mutationFields((t) => ({
   setTeamDeleteWhenEmpty: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: delete the team with its last App, as for a team made for its Apps alone.",
+      "Beta: delete the team with its last App, as for a team made for its Apps alone.",
     args: {
       teamId: t.arg.id({ required: true }),
       on: t.arg.boolean({ required: true }),
@@ -298,7 +294,7 @@ builder.mutationFields((t) => ({
   setTeamClosureGraceDays: t.int({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: the days a closing team or App waits before it is deleted.",
+      "Beta: the days a closing team or App waits before it is deleted.",
     args: { days: t.arg.int({ required: true }) },
     resolve: (_r, { days }) => setTeamClosureGraceDays(days),
   }),

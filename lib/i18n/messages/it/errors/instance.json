@@ -94,6 +94,6 @@
     "busy": "L'estensione ha troppo da fare in questo momento. Riprova tra poco.",
     "off": "L'estensione è spenta o non è più installata."
   },
-  "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma.",
+  "betaOff": "{label} è una funzione beta, ma le funzioni beta sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma.",
   "networkLogDays": "Conserva i log di rete per un numero intero di giorni, almeno 1."
 }

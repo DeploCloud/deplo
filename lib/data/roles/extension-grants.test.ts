@@ -138,7 +138,7 @@ beforeEach(async () => {
   });
   await db.insert(instanceSettings).values({
     id: "default",
-    experimentalFeaturesEnabled: true,
+    betaFeaturesEnabled: true,
     updatedAt: nowIso(),
   });
   // Team A has opened its roles once; team B never has, so its built-in roles do not exist yet.
@@ -621,7 +621,7 @@ test("uninstall takes the grants out; a reinstall starts again from the defaults
   );
 });
 
-test("the roles editor lists one group per active extension, only with experimental features on", async () => {
+test("the roles editor lists one group per active extension, only with beta features on", async () => {
   const id = await install(
     packDepx(
       {
@@ -665,7 +665,7 @@ test("the roles editor lists one group per active extension, only with experimen
       ],
     },
   ]);
-  await db.update(instanceSettings).set({ experimentalFeaturesEnabled: false });
+  await db.update(instanceSettings).set({ betaFeaturesEnabled: false });
   assert.deepEqual(await asOwner(() => extensionPermissionGroups("en")), []);
 });
 

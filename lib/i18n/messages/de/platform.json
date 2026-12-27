@@ -423,12 +423,12 @@
     "checked": "Prüft jede App und Datenbank. Zuletzt geprüft {ago}.",
     "notChecked": "Prüft jede App und Datenbank. Noch nicht geprüft."
   },
-  "experiments": {
-    "title": "Experimentelle Funktionen",
+  "betaFeatures": {
+    "title": "Beta-Funktionen",
     "description": "Funktionen, die noch getestet werden, für jedes Team.",
     "descriptionNone": "Funktionen, die noch getestet werden, für jedes Team. Gerade keine.",
     "notInUse": "Nicht in Benutzung.",
-    "confirmTitle": "Experimentelle Funktionen ausschalten?",
+    "confirmTitle": "Beta-Funktionen ausschalten?",
     "inUse": "{label}: {usage}.",
     "confirm": "Ausschalten"
   },

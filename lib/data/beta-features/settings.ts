@@ -11,26 +11,26 @@ import { cache } from "../../request-cache";
 import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import {
-  EXPERIMENTAL_FEATURES,
-  type ExperimentalFeatureDef,
-  type ExperimentalFeatureUsage,
+  BETA_FEATURES,
+  type BetaFeatureDef,
+  type BetaFeatureUsage,
 } from "./catalog";
 
-export interface ExperimentalFeature extends ExperimentalFeatureUsage {
+export interface BetaFeature extends BetaFeatureUsage {
   key: string;
   label: string;
   description: string;
   offConsequence: string;
 }
 
-export interface ExperimentalFeaturesState {
+export interface BetaFeaturesState {
   enabled: boolean;
-  features: ExperimentalFeature[];
+  features: BetaFeature[];
 }
 
 const readSwitch = cache(async (): Promise<boolean> => {
   const [row] = await getDb()
-    .select({ on: instanceSettings.experimentalFeaturesEnabled })
+    .select({ on: instanceSettings.betaFeaturesEnabled })
     .from(instanceSettings)
     .where(eq(instanceSettings.id, "default"))
     .limit(1);
@@ -38,22 +38,22 @@ const readSwitch = cache(async (): Promise<boolean> => {
 });
 
 /** Ungated: a feature's own gates read it for anyone signed in. */
-export const experimentalFeaturesOn = (): Promise<boolean> => readSwitch();
+export const betaFeaturesOn = (): Promise<boolean> => readSwitch();
 
-export async function requireExperimentalFeature(
+export async function requireBetaFeature(
   key: string,
-  catalog: readonly ExperimentalFeatureDef[] = EXPERIMENTAL_FEATURES,
+  catalog: readonly BetaFeatureDef[] = BETA_FEATURES,
 ): Promise<void> {
-  if (await experimentalFeaturesOn()) return;
+  if (await betaFeaturesOn()) return;
   const label = catalog.find((e) => e.key === key)?.label ?? key;
-  throw userError("instance.experimentalOff", { label });
+  throw userError("instance.betaOff", { label });
 }
 
-const NOT_USED: ExperimentalFeatureUsage = { usage: null, lockedOn: null };
+const NOT_USED: BetaFeatureUsage = { usage: null, lockedOn: null };
 
-export async function experimentalFeaturesState(
-  catalog: readonly ExperimentalFeatureDef[] = EXPERIMENTAL_FEATURES,
-): Promise<ExperimentalFeaturesState> {
+export async function betaFeaturesState(
+  catalog: readonly BetaFeatureDef[] = BETA_FEATURES,
+): Promise<BetaFeaturesState> {
   await requireInstanceAdmin();
   const features = await Promise.all(
     catalog.map(async ({ usage, ...meta }) => ({
@@ -64,11 +64,11 @@ export async function experimentalFeaturesState(
   return { enabled: await readSwitch(), features };
 }
 
-export async function setExperimentalFeatures(
+export async function setBetaFeatures(
   enabled: boolean,
-  catalog: readonly ExperimentalFeatureDef[] = EXPERIMENTAL_FEATURES,
-): Promise<ExperimentalFeaturesState> {
-  const state = await experimentalFeaturesState(catalog);
+  catalog: readonly BetaFeatureDef[] = BETA_FEATURES,
+): Promise<BetaFeaturesState> {
+  const state = await betaFeaturesState(catalog);
   if (state.enabled === enabled) return state;
   const locked = enabled ? null : state.features.find((f) => f.lockedOn);
   if (locked?.lockedOn) throw new Error(locked.lockedOn);
@@ -77,20 +77,18 @@ export async function setExperimentalFeatures(
     .insert(instanceSettings)
     .values({
       id: "default",
-      experimentalFeaturesEnabled: enabled,
+      betaFeaturesEnabled: enabled,
       updatedAt: now,
     })
     .onConflictDoUpdate({
       target: instanceSettings.id,
-      set: { experimentalFeaturesEnabled: enabled, updatedAt: now },
+      set: { betaFeaturesEnabled: enabled, updatedAt: now },
     });
   const teamId = await requireActiveTeamId();
   const actor = await actorName();
   await recordActivity(
     "instance",
-    enabled
-      ? "Turned on experimental features"
-      : "Turned off experimental features",
+    enabled ? "Turned on beta features" : "Turned off beta features",
     actor,
     null,
     teamId,

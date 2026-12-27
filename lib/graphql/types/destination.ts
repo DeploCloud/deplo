@@ -37,7 +37,7 @@ const DestinationKindEnum = builder.enumType("DestinationKind", {
     s3: { description: "A bucket on any S3-compatible store." },
     server: {
       description:
-        "Experimental: a folder on one of your servers, not covered by the API's stability promise.",
+        "Beta: a folder on one of your servers, not covered by the API's stability promise.",
     },
   } as const,
 });
@@ -80,7 +80,7 @@ export const BackupDestinationRef = builder
       s3ExtraArgs: t.exposeString("s3ExtraArgs", {
         nullable: true,
         description:
-          "Experimental: advanced per-store quirk flags, as typed. Null when none. A server " +
+          "Beta: advanced per-store quirk flags, as typed. Null when none. A server " +
           "whose agent is too old ignores them and Deplo says so.",
       }),
       encrypted: t.boolean({
@@ -245,7 +245,7 @@ const CreateDestinationInputType = builder.inputType("CreateDestinationInput", {
     allowPrivateEndpoint: t.boolean({ required: false }),
     s3ExtraArgs: t.string({
       required: false,
-      description: "Experimental: advanced per-store quirk flags, as typed.",
+      description: "Beta: advanced per-store quirk flags, as typed.",
     }),
     serverId: t.id({ required: false }),
     path: t.string({ required: false }),

@@ -35,7 +35,7 @@ import { settingsPermission } from "../../extensions/settings-permission";
 import { messagesFor } from "../../i18n/catalog";
 import { asLocale, DEFAULT_LOCALE, type Locale } from "../../i18n/locales";
 import { currentLocale } from "../../i18n/request-locale";
-import { experimentalFeaturesOn } from "../experimental-features/settings";
+import { betaFeaturesOn } from "../beta-features/settings";
 import { type Db } from "./role-guards";
 
 // A function permission is a row beside the capabilities, named ext.<slug>.<function>.
@@ -135,11 +135,11 @@ export async function effectiveExtensionGrantsNow(
   return effectiveExtensionGrants(names, await assignableReaches(db), limited);
 }
 
-/** One group per installed extension, in `lang`; none with experimental features off. */
+/** One group per installed extension, in `lang`; none with beta features off. */
 async function installedGroups(
   lang: string,
 ): Promise<(ExtensionPermissionGroup & { hasSettings: boolean })[]> {
-  if (!(await experimentalFeaturesOn())) return [];
+  if (!(await betaFeaturesOn())) return [];
   return Promise.all(
     (await liveManifests(getDb())).map(
       async ({ id, version, active, manifest }) => {

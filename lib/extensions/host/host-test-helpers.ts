@@ -108,7 +108,7 @@ export async function install(
   });
 }
 
-/** Two teams, with one of everything the reads look at in team A, and experimental features on. */
+/** Two teams, with one of everything the reads look at in team A, and beta features on. */
 export async function seedInstance(
   db: TestDb,
   more: SeedUser[] = [],
@@ -123,7 +123,7 @@ export async function seedInstance(
   });
   await db.insert(instanceSettings).values({
     id: "default",
-    experimentalFeaturesEnabled: true,
+    betaFeaturesEnabled: true,
     updatedAt: nowIso(),
   });
   await seedServer(db);

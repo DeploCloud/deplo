@@ -423,12 +423,12 @@
     "checked": "Checks every app and database. Last checked {ago}.",
     "notChecked": "Checks every app and database. Not checked yet."
   },
-  "experiments": {
-    "title": "Experimental features",
+  "betaFeatures": {
+    "title": "Beta features",
     "description": "Features still in testing, for every team.",
     "descriptionNone": "Features still in testing, for every team. None right now.",
     "notInUse": "Not in use.",
-    "confirmTitle": "Turn off experimental features?",
+    "confirmTitle": "Turn off beta features?",
     "inUse": "{label}: {usage}.",
     "confirm": "Turn them off"
   },

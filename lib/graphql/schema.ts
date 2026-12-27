@@ -26,7 +26,7 @@ import "./types/domain";
 import "./types/enums";
 import "./types/env";
 import "./types/environment";
-import "./types/experimental-features";
+import "./types/beta-features";
 import "./types/extensions";
 import "./types/folder";
 import "./types/git";

@@ -3,7 +3,7 @@ import { LIMITS } from "@deplocloud/sdk/package";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
-import { requireExperimentalFeature } from "@/lib/data/experimental-features/settings";
+import { requireBetaFeature } from "@/lib/data/beta-features/settings";
 import { stageExtensionPackage } from "@/lib/data/extension-packages";
 import { safeMessage } from "@/lib/graphql/mask-error";
 import { readBytesCapped } from "@/lib/http/body-cap";
@@ -30,7 +30,7 @@ export const POST = withRequestLocale(async function POST(
   try {
     // Before reading a byte; stageExtensionPackage checks both again.
     await requireInstanceAdmin();
-    await requireExperimentalFeature("extensions");
+    await requireBetaFeature("extensions");
   } catch (err) {
     return Response.json({ error: safeMessage(err) }, { status: 403 });
   }

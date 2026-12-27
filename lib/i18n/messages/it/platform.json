@@ -423,12 +423,12 @@
     "checked": "Controlla ogni App e database. Ultimo controllo {ago}.",
     "notChecked": "Controlla ogni App e database. Non ancora controllato."
   },
-  "experiments": {
-    "title": "Funzioni sperimentali",
+  "betaFeatures": {
+    "title": "Funzioni beta",
     "description": "Funzioni ancora in prova, per ogni team.",
     "descriptionNone": "Funzioni ancora in prova, per ogni team. Nessuna al momento.",
     "notInUse": "Non in uso.",
-    "confirmTitle": "Disattivare le funzioni sperimentali?",
+    "confirmTitle": "Disattivare le funzioni beta?",
     "inUse": "{label}: {usage}.",
     "confirm": "Disattivale"
   },

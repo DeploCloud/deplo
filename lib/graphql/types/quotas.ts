@@ -43,7 +43,7 @@ export const TeamQuotaRef = builder
   .objectRef<TeamQuota>("TeamQuota")
   .implement({
     description:
-      "Experimental: what a team was sold. A null field is not sold. Values only: nothing is limited by them.",
+      "Beta: what a team was sold. A null field is not sold. Values only: nothing is limited by them.",
     fields: (t) => {
       const int = (name: Exclude<keyof typeof quotaFields, "upgradeUrl">) =>
         t.exposeInt(name, { nullable: true, description: quotaFields[name] });
@@ -132,7 +132,7 @@ const TeamUsageRef = builder
 const TeamResourcesRef = builder
   .objectRef<TeamResourcesDTO>("TeamResources")
   .implement({
-    description: "Experimental: the active team's plan and what it uses.",
+    description: "Beta: the active team's plan and what it uses.",
     fields: (t) => ({
       quota: t.field({
         type: TeamQuotaRef,
@@ -159,13 +159,13 @@ builder.queryFields((t) => ({
     type: TeamResourcesRef,
     authScopes: { loggedIn: true },
     description:
-      "Experimental: the active team's plan, what it uses and each App's priority.",
+      "Beta: the active team's plan, what it uses and each App's priority.",
     resolve: () => teamResources(),
   }),
   quotaCpuOvercommit: t.float({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: how many times its cores a server may hand out as team CPU.",
+      "Beta: how many times its cores a server may hand out as team CPU.",
     resolve: () => quotaCpuOvercommit(),
   }),
 }));
@@ -176,7 +176,7 @@ builder.mutationFields((t) => ({
     nullable: true,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: what a team was sold. Null removes it. Values only: nothing is limited.",
+      "Beta: what a team was sold. Null removes it. Values only: nothing is limited.",
     args: {
       teamId: t.arg.id({ required: true }),
       quota: t.arg({ type: TeamQuotaInput, required: false }),
@@ -186,7 +186,7 @@ builder.mutationFields((t) => ({
   }),
   setAppPriority: t.boolean({
     authScopes: { capability: "configure_apps" },
-    description: "Experimental: how important an App is to its team.",
+    description: "Beta: how important an App is to its team.",
     args: {
       id: t.arg.id({ required: true }),
       priority: t.arg({ type: ResourcePriorityEnum, required: true }),
@@ -198,7 +198,7 @@ builder.mutationFields((t) => ({
   }),
   setDatabasePriority: t.boolean({
     authScopes: { capability: "configure_databases" },
-    description: "Experimental: how important a database is to its team.",
+    description: "Beta: how important a database is to its team.",
     args: {
       id: t.arg.id({ required: true }),
       priority: t.arg({ type: ResourcePriorityEnum, required: true }),
@@ -211,7 +211,7 @@ builder.mutationFields((t) => ({
   setQuotaCpuOvercommit: t.float({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: how many times its cores a server may hand out as team CPU.",
+      "Beta: how many times its cores a server may hand out as team CPU.",
     args: { ratio: t.arg.float({ required: true }) },
     resolve: (_r, { ratio }) => setQuotaCpuOvercommit(ratio),
   }),

@@ -14,7 +14,7 @@ const MOVED: Record<string, TabId> = {
   advanced: "general",
 };
 
-// Extensions exists only while experimental features are on; its link then lands on Updates.
+// Extensions exists only while beta features are on; its link then lands on Updates.
 export function tabOf(
   requested: string | null,
   { extensions = false }: { extensions?: boolean } = {},

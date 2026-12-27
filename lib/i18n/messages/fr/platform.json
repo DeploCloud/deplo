@@ -423,12 +423,12 @@
     "checked": "Vérifie chaque App et base de données. Dernière vérification {ago}.",
     "notChecked": "Vérifie chaque App et base de données. Pas encore vérifié."
   },
-  "experiments": {
-    "title": "Fonctions expérimentales",
+  "betaFeatures": {
+    "title": "Fonctions bêta",
     "description": "Des fonctions encore en test, pour toutes les équipes.",
     "descriptionNone": "Des fonctions encore en test, pour toutes les équipes. Aucune pour l'instant.",
     "notInUse": "Non utilisée.",
-    "confirmTitle": "Désactiver les fonctions expérimentales ?",
+    "confirmTitle": "Désactiver les fonctions bêta ?",
     "inUse": "{label} : {usage}.",
     "confirm": "Les désactiver"
   },

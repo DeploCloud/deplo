@@ -274,7 +274,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   release's snapshot; a removed or renamed name, a new required argument or a narrowed enum fails
   it until `lib/api-contract/breaks.ts` names the change and why, which the release notes print
   under Breaking. From 1.0 a break needs a major: deprecate first (2 minors, 90 days).
-  A surface still in Beta starts its description with `Experimental:` and is outside the promise.
+  A surface still in Beta starts its description with `Beta:` and is outside the promise.
   A REST route another version calls (a server agent, another Deplo, a stored install command)
   is kept for the whole major too: https://deplo.build/docs/api-reference/rest names them.
 - Validation = **Pothos arg requiredness** + hand-rolled cleaners (`cleanName`,

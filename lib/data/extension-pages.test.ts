@@ -120,7 +120,7 @@ beforeEach(async () => {
   });
   await db.insert(instanceSettings).values({
     id: "default",
-    experimentalFeaturesEnabled: true,
+    betaFeaturesEnabled: true,
     updatedAt: nowIso(),
   });
   pages = await install(
@@ -405,7 +405,7 @@ test("the sidebar lists a page only to who may click one of its functions", asyn
 
   await db
     .update(instanceSettings)
-    .set({ experimentalFeaturesEnabled: false })
+    .set({ betaFeaturesEnabled: false })
     .where(eq(instanceSettings.id, "default"));
   assert.deepEqual(await slugs(USER_1), []);
 });
@@ -541,7 +541,7 @@ test("nothing outside dist/ and static/ is served, however the path climbs", asy
   assert.equal((await get(["static", "old.gif"])).status, 404);
   await db
     .update(instanceSettings)
-    .set({ experimentalFeaturesEnabled: false })
+    .set({ betaFeaturesEnabled: false })
     .where(eq(instanceSettings.id, "default"));
   assert.equal((await get(["dist", "index.mjs"])).status, 404);
 });

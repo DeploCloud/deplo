@@ -18,7 +18,7 @@ import {
   userMayConfigureTraefik,
   userMayReachHost,
 } from "../membership";
-import { setExperimentalFeatures } from "../data/experimental-features/settings";
+import { setBetaFeatures } from "../data/beta-features/settings";
 import { setStoredPublicBaseUrl } from "../public-url";
 import { UserError } from "../i18n/user-error";
 import { runWithIdentity } from "./request-context";
@@ -183,7 +183,7 @@ test("hosting: an admin without 2FA counts as no admin anywhere", async () => {
   await seed("hosting");
   assert.deepEqual(await powers(), all(false));
   await assert.rejects(
-    as(() => setExperimentalFeatures(false)),
+    as(() => setBetaFeatures(false)),
     refusedFor2fa,
   );
   await enrol(USER_1);

@@ -54,7 +54,7 @@ export const TeamRoleRef = builder
       }),
       extensionPermissions: t.exposeStringList("extensionPermissions", {
         description:
-          "Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions this role holds, apart from `capabilities`.",
+          "Beta: the function permissions (`ext.<slug>.<function>`) of installed extensions this role holds, apart from `capabilities`.",
       }),
       requireTwoFactor: t.exposeBoolean("requireTwoFactor", {
         description:
@@ -99,7 +99,7 @@ const CreateRoleInputType = builder.inputType("CreateRoleInput", {
     extensionPermissions: t.stringList({
       required: false,
       description:
-        "Experimental: the installed extensions' function permissions the role holds. Omit to leave them as they are.",
+        "Beta: the installed extensions' function permissions the role holds. Omit to leave them as they are.",
     }),
     requireTwoFactor: t.boolean({ required: false }),
     scope: t.field({ type: RoleScopeInputType, required: false }),
@@ -115,7 +115,7 @@ const UpdateRoleInputType = builder.inputType("UpdateRoleInput", {
     extensionPermissions: t.stringList({
       required: false,
       description:
-        "Experimental: the installed extensions' function permissions the role holds. Omit to leave them as they are.",
+        "Beta: the installed extensions' function permissions the role holds. Omit to leave them as they are.",
     }),
     requireTwoFactor: t.boolean({ required: false }),
     scope: t.field({ type: RoleScopeInputType, required: false }),

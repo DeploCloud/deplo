@@ -54,7 +54,7 @@ const PoolAddressRef = builder
   .objectRef<PoolAddressDTO>("IpPoolAddress")
   .implement({
     description:
-      "Experimental: an address of a server, as its server agent reports it or as staff added it.",
+      "Beta: an address of a server, as its server agent reports it or as staff added it.",
     fields: (t) => ({
       address: t.exposeString("address"),
       family: t.exposeString("family", { description: "ipv4 or ipv6." }),
@@ -88,7 +88,7 @@ const IpAssignmentRef = builder
   .objectRef<IpAssignmentDTO>("IpAssignment")
   .implement({
     description:
-      "Experimental: who held a dedicated address and when, kept 24 months after release.",
+      "Beta: who held a dedicated address and when, kept 24 months after release.",
     fields: (t) => ({
       id: t.exposeID("id", { nullable: false }),
       serverId: t.exposeID("serverId", { nullable: false }),
@@ -134,7 +134,7 @@ const TeamSubnetAppRef = builder
 
 const TeamSubnetRef = builder.objectRef<TeamSubnetDTO>("TeamSubnet").implement({
   description:
-    "Experimental: a subnet that is the active team's own. It chooses which App gets which address.",
+    "Beta: a subnet that is the active team's own. It chooses which App gets which address.",
   fields: (t) => ({
     cidr: t.exposeString("cidr"),
     serverId: t.exposeID("serverId", { nullable: false }),
@@ -157,7 +157,7 @@ const TeamNetworkRef = builder
   .objectRef<TeamNetworkDTO>("TeamNetwork")
   .implement({
     description:
-      "Experimental: the active team's own addresses, and whether its Apps may send mail on port 25.",
+      "Beta: the active team's own addresses, and whether its Apps may send mail on port 25.",
     fields: (t) => ({
       addresses: t.field({
         type: [TeamNetworkAddressRef],
@@ -195,7 +195,7 @@ const ReachProbeRef = builder
 
 const HostAuditRef = builder.objectRef<HostAuditDTO>("HostAudit").implement({
   description:
-    "Experimental: what a customer's container on this server can reach of the server itself.",
+    "Beta: what a customer's container on this server can reach of the server itself.",
   fields: (t) => ({
     checkedAt: t.exposeString("checkedAt", { nullable: true }),
     findings: t.exposeInt("findings", {
@@ -408,7 +408,7 @@ builder.queryFields((t) => ({
     type: NetworkLogResultRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port or a destination, the outgoing connections. Recorded in Activity.",
+      "Beta: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port or a destination, the outgoing connections. Recorded in Activity.",
     args: {
       ip: t.arg.string({
         required: true,
@@ -429,7 +429,7 @@ builder.queryFields((t) => ({
   serverAddressPool: t.field({
     type: [PoolAddressRef],
     authScopes: { instanceAdmin: true },
-    description: "Experimental: a server's addresses and who holds each.",
+    description: "Beta: a server's addresses and who holds each.",
     args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => serverAddressPool(String(serverId)),
   }),
@@ -437,7 +437,7 @@ builder.queryFields((t) => ({
     type: [IpAssignmentRef],
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: the last 200 assignments of a server or an address, newest first.",
+      "Beta: the last 200 assignments of a server or an address, newest first.",
     args: {
       serverId: t.arg.id({ required: false }),
       address: t.arg.string({ required: false }),
@@ -471,7 +471,7 @@ builder.mutationFields((t) => ({
     type: TeamSmtpChangeRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: open or close port 25 (outgoing mail) for a team's Apps on every server it uses. Refused on a standard Deplo, which does not block it.",
+      "Beta: open or close port 25 (outgoing mail) for a team's Apps on every server it uses. Refused on a standard Deplo, which does not block it.",
     args: {
       teamId: t.arg.id({ required: true }),
       open: t.arg.boolean({ required: true }),
@@ -482,7 +482,7 @@ builder.mutationFields((t) => ({
     type: HostAuditRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: check now what a customer's container on this server can reach of the server itself.",
+      "Beta: check now what a customer's container on this server can reach of the server itself.",
     args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => auditServerHostReach(String(serverId)),
   }),
@@ -490,7 +490,7 @@ builder.mutationFields((t) => ({
     type: NetworkLogDaysRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity.",
+      "Beta: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity.",
     args: { connections: t.arg.int(), access: t.arg.int() },
     resolve: (_r, { connections, access }) =>
       setNetworkLogDays({
@@ -501,7 +501,7 @@ builder.mutationFields((t) => ({
   setPoolAddress: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: put a server's address in the pool as a kind, or take it out (kind null).",
+      "Beta: put a server's address in the pool as a kind, or take it out (kind null).",
     args: {
       serverId: t.arg.id({ required: true }),
       address: t.arg.string({ required: true }),
@@ -519,7 +519,7 @@ builder.mutationFields((t) => ({
   assignAddress: t.id({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: give a dedicated address to a team, or to one of its Apps. Its Apps leave from it at once and publish ports on it at their next deploy.",
+      "Beta: give a dedicated address to a team, or to one of its Apps. Its Apps leave from it at once and publish ports on it at their next deploy.",
     args: {
       serverId: t.arg.id({ required: true }),
       address: t.arg.string({ required: true }),
@@ -537,7 +537,7 @@ builder.mutationFields((t) => ({
   takeAddress: t.id({
     authScopes: { loggedIn: true },
     description:
-      "Experimental: use an address of a subnet that is the active team's own, for one App or for the whole team (no appId).",
+      "Beta: use an address of a subnet that is the active team's own, for one App or for the whole team (no appId).",
     args: {
       serverId: t.arg.id({ required: true }),
       address: t.arg.string({ required: true }),
@@ -553,7 +553,7 @@ builder.mutationFields((t) => ({
   leaveAddress: t.boolean({
     authScopes: { loggedIn: true },
     description:
-      "Experimental: stop using an address of a subnet that is the active team's own. Ports on it close, or move to another address of the App.",
+      "Beta: stop using an address of a subnet that is the active team's own. Ports on it close, or move to another address of the App.",
     args: { assignmentId: t.arg.id({ required: true }) },
     resolve: async (_r, { assignmentId }) => {
       await leaveAddress(String(assignmentId));
@@ -563,7 +563,7 @@ builder.mutationFields((t) => ({
   releaseAddress: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: take a dedicated address back. The history keeps it 24 months.",
+      "Beta: take a dedicated address back. The history keeps it 24 months.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id }) => {
       await releaseAddress(String(id));

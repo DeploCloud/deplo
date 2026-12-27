@@ -5,7 +5,7 @@ import { and, eq, ne } from "drizzle-orm";
 
 import { PRODUCT } from "../branding/current";
 import { recordActivity } from "../data/activity";
-import { experimentalFeaturesOn } from "../data/experimental-features/settings";
+import { betaFeaturesOn } from "../data/beta-features/settings";
 import { readReleaseDeclaration } from "../data/update-stops/declaration";
 import { getDb } from "../db/client";
 import { extensionInstallations } from "../db/schema/control-plane/extensions";
@@ -45,7 +45,7 @@ export async function extensionsStoppedByUpdate(
   version: string,
 ): Promise<StrandedExtension[]> {
   await requireInstanceAdmin();
-  if (!(await experimentalFeaturesOn())) return [];
+  if (!(await betaFeaturesOn())) return [];
   const rows = await getDb()
     .select()
     .from(extensionInstallations)

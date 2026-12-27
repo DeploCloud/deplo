@@ -91,7 +91,7 @@ beforeEach(async () => {
   });
   await db.insert(instanceSettings).values({
     id: "default",
-    experimentalFeaturesEnabled: true,
+    betaFeaturesEnabled: true,
     updatedAt: nowIso(),
   });
   await db.insert(projects).values({

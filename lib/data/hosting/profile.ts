@@ -52,7 +52,7 @@ export async function writeProfileAtBoot(
   const set = {
     profile,
     // No admin exists yet to turn it on through the settings.
-    ...(profile === "hosting" ? { experimentalFeaturesEnabled: true } : {}),
+    ...(profile === "hosting" ? { betaFeaturesEnabled: true } : {}),
     updatedAt: nowIso(),
   };
   await db

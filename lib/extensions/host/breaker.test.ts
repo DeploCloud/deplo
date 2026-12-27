@@ -417,13 +417,13 @@ test("a panel that restarts inside the minute does not fire its schedules again"
   await releaseLease(EXTENSION_SCHEDULER_LEASE, "panel-b");
 });
 
-test("the host runs only with experimental features on and a worker installed", async () => {
+test("the host runs only with beta features on and a worker installed", async () => {
   assert.equal(await reconcileHost(), true);
   assert.ok(hostPid());
 
   await db
     .update(instanceSettings)
-    .set({ experimentalFeaturesEnabled: false })
+    .set({ betaFeaturesEnabled: false })
     .where(eq(instanceSettings.id, "default"));
   assert.equal(await reconcileHost(), false);
   assert.equal(hostPid(), null);
@@ -438,7 +438,7 @@ test("the host runs only with experimental features on and a worker installed", 
 
   await db
     .update(instanceSettings)
-    .set({ experimentalFeaturesEnabled: true })
+    .set({ betaFeaturesEnabled: true })
     .where(eq(instanceSettings.id, "default"));
   // The install's DDL run points at the installation.
   await db.delete(extensionDecisions);

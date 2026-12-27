@@ -116,7 +116,7 @@ beforeEach(async () => {
   process.env.DEPLO_DATA_DIR = dataDir;
   await db.insert(instanceSettings).values({
     id: "default",
-    experimentalFeaturesEnabled: true,
+    betaFeaturesEnabled: true,
     updatedAt: nowIso(),
   });
   profileIs("hosting");
@@ -164,9 +164,9 @@ test("standard profile: a package in the image installs nothing", async () => {
   assert.deepEqual(logged, []);
 });
 
-test("with experimental features off nothing is installed", async () => {
+test("with beta features off nothing is installed", async () => {
   ship(pkg("1.0.0"));
-  await db.update(instanceSettings).set({ experimentalFeaturesEnabled: false });
+  await db.update(instanceSettings).set({ betaFeaturesEnabled: false });
   assert.equal(await boot(), "skipped");
   assert.deepEqual(await rows(), []);
 });

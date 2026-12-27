@@ -6,11 +6,12 @@ import {
   type GraphQLSchema,
 } from "graphql";
 
-const EXPERIMENTAL = /^Experimental:/;
+// Releases before 1.0 wrote Experimental: for the same thing.
+const BETA = /^(Beta|Experimental):/;
 
-// A break on something the stable release already called Experimental: is not a break.
+// A break on something the stable release already called Beta: is not a break.
 // https://deplo.build/docs/api-reference/stability
-export function isExperimentalBreak(
+export function isBetaBreak(
   stable: GraphQLSchema,
   description: string,
 ): boolean {
@@ -22,8 +23,8 @@ export function isExperimentalBreak(
   const type = stable.getType(at[1]);
   if (!type) return false;
   if (isEnumType(type))
-    return EXPERIMENTAL.test(type.getValue(at[2])?.description ?? "");
+    return BETA.test(type.getValue(at[2])?.description ?? "");
   if (isObjectType(type) || isInterfaceType(type) || isInputObjectType(type))
-    return EXPERIMENTAL.test(type.getFields()[at[2]]?.description ?? "");
+    return BETA.test(type.getFields()[at[2]]?.description ?? "");
   return false;
 }
