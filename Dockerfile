@@ -83,6 +83,8 @@ ENV NODE_ENV=production
 ENV NODE_OPTIONS=--max-semi-space-size=64
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
+# Longer than the 90 s Traefik keeps an idle connection: a write sent on one Node was closing came back as a 502.
+ENV KEEP_ALIVE_TIMEOUT=95000
 ENV HOSTNAME=0.0.0.0
 ENV DEPLO_DATA_DIR=/data
 
