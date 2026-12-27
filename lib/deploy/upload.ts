@@ -182,7 +182,9 @@ export async function extractArchive(
         log,
         { timeout: 300_000 },
       );
-      if (code !== 0) throw new Error(`unzip failed (exit ${code})`);
+      // 1 is a warning over files it did extract: a zip packed on Windows names them with backslashes.
+      if (code !== 0 && code !== 1)
+        throw new Error(`unzip failed (exit ${code})`);
       await assertTreeWithinBudget(destDir);
     } else {
       log(`tar -x ${archive.filename}`);

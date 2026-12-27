@@ -276,6 +276,7 @@
     "rollback": "Rollback von {app} auf {commit}",
     "rollbackDate": "Rollback von {app} auf den Build vom {date}",
     "waitingGithub": "{app} wartet vor dem Deployment auf GitHub",
+    "pushNotDeployed": "Der Push auf {ref} hat {app} nicht deployt: {error}",
     "routingReloaded": "Routing neu geladen",
     "screenshotRetaken": "Screenshot von {app} neu aufgenommen",
     "previewDestroyed": "Vorschau für Pull Request #{pr} von {app} gelöscht ({reason, select, merged {Pull Request gemergt} closed {Pull Request geschlossen} idle {keine Aktivität im Pull Request} closedOnGithub {Pull Request ist auf GitHub geschlossen} other {in {brand} gelöscht}})",
@@ -301,7 +302,7 @@
     "resumed": "Backup-Zeitplan {name} fortgesetzt",
     "restoreInterrupted": "Wiederherstellung von {name} fehlgeschlagen: Das Panel wurde vorher neu gestartet",
     "deleted": "Backup-Zeitplan {name} gelöscht",
-    "missed": "Geplantes Backup von {target} verpasst: {why, select, restore {eine Wiederherstellung davon lief} other {ein anderes Backup davon lief noch}}",
+    "missed": "Geplantes Backup von {target} verpasst: {why, select, down {es lief nicht} restore {eine Wiederherstellung davon lief} other {ein anderes Backup davon lief noch}}",
     "scheduleCreated": "Backup-Zeitplan {name} erstellt",
     "scheduleUpdated": "Backup-Zeitplan {name} aktualisiert",
     "runDeleted": "Backup von {kind, select, database {{database}} other {{app}}} gelöscht{size, select, none {} other { ({size})}}",
@@ -368,6 +369,8 @@
   },
   "destinations": {
     "added": "Backup-Ziel {name} hinzugefügt",
+    "updated": "Backup-Ziel {name} aktualisiert",
+    "rekeyed": "Zugriffsschlüssel des Backup-Ziels {name} geändert",
     "recoveryKey": "Wiederherstellungsschlüssel für das Backup-Ziel {name} heruntergeladen",
     "removed": "Backup-Ziel {name} entfernt",
     "removedWithBackups": "Backup-Ziel {name} mit den dort gespeicherten Backups entfernt"

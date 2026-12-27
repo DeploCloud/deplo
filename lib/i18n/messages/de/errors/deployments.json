@@ -1,6 +1,7 @@
 {
   "notFound": "Deployment nicht gefunden",
   "previewRebuild": "Ein Vorschau-Deployment wird aus seiner Vorschau neu gebaut",
+  "runsNow": "Diese Version führt die App gerade aus, deshalb bleibt sie im Verlauf. Deploye eine andere, um sie zu löschen.",
   "rollback": {
     "noImage": "Diese App baut kein Image, das {brand} erneut ausführen kann, daher gibt es nichts, wohin sie zurückkehren kann. Das geht nur bei einer App, die aus einem Repository oder einem hochgeladenen Archiv deployt wird.",
     "productionOnly": "Zurück geht es nur zu einem Produktions-Deployment - die Vorschau eines Pull-Requests wird mit ihrem Pull-Request entfernt.",

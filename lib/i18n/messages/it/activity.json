@@ -276,6 +276,7 @@
     "rollback": "Rollback di {app} a {commit}",
     "rollbackDate": "Rollback di {app} alla build del {date}",
     "waitingGithub": "{app} aspetta GitHub prima del deploy",
+    "pushNotDeployed": "Il push su {ref} non ha fatto il deploy di {app}: {error}",
     "routingReloaded": "Instradamento ricaricato",
     "screenshotRetaken": "Rifatto lo screenshot di {app}",
     "previewDestroyed": "Eliminata l'anteprima della pull request #{pr} di {app} ({reason, select, merged {pull request unita} closed {pull request chiusa} idle {nessuna attività sulla pull request} closedOnGithub {la pull request è chiusa su GitHub} other {eliminata da {brand}}})",
@@ -301,7 +302,7 @@
     "resumed": "Pianificazione di backup {name} riattivata",
     "restoreInterrupted": "Ripristino di {name} non riuscito: il pannello si è riavviato prima della fine",
     "deleted": "Pianificazione di backup {name} eliminata",
-    "missed": "Backup pianificato di {target} saltato: {why, select, restore {era in corso un ripristino} other {era ancora in corso un altro backup}}",
+    "missed": "Backup pianificato di {target} saltato: {why, select, down {non era in esecuzione} restore {era in corso un ripristino} other {era ancora in corso un altro backup}}",
     "scheduleCreated": "Pianificazione di backup {name} creata",
     "scheduleUpdated": "Pianificazione di backup {name} aggiornata",
     "runDeleted": "Eliminato un backup di {kind, select, database {{database}} other {{app}}}{size, select, none {} other { ({size})}}",
@@ -368,6 +369,8 @@
   },
   "destinations": {
     "added": "Destinazione dei backup {name} aggiunta",
+    "updated": "Destinazione dei backup {name} aggiornata",
+    "rekeyed": "Cambiate le chiavi di accesso della destinazione dei backup {name}",
     "recoveryKey": "Scaricata la chiave di recupero della destinazione dei backup {name}",
     "removed": "Destinazione dei backup {name} rimossa",
     "removedWithBackups": "Destinazione dei backup {name} rimossa con i backup che conteneva"

@@ -128,7 +128,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "delete_apps" },
     description:
-      "Delete finished deployments (ready/error/canceled) by id; in-progress ones (queued/building) are left to be canceled first. Returns how many were deleted.",
+      "Delete finished deployments (ready/error/canceled) by id; in-progress ones (queued/building) are left to be canceled first, and the version an App runs now is kept. Returns how many were deleted.",
     args: { ids: t.arg.idList({ required: true }) },
     resolve: (_r, { ids }) => deleteDeployments(ids.map(String)),
   }),
@@ -136,7 +136,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "delete_apps" },
     description:
-      "Delete every finished deployment for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. In-progress deployments are left. Returns how many were deleted.",
+      "Delete every finished deployment for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. In-progress deployments are left, and so is the version each App runs now. Returns how many were deleted.",
     args: {
       appId: t.arg.id({ required: false }),
       serverId: t.arg.id({ required: false }),

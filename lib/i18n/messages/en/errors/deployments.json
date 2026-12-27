@@ -1,6 +1,7 @@
 {
   "notFound": "Deployment not found",
   "previewRebuild": "A preview deployment is rebuilt from its preview",
+  "runsNow": "This is the version the App runs, so it stays in the history. Deploy another one to delete it.",
   "rollback": {
     "noImage": "This app doesn't build an image {brand} can re-run, so it has nothing to roll back to. Only an app deployed from a repository or an uploaded archive can.",
     "productionOnly": "Only a production deployment can be rolled back to - a pull request preview is torn down with its pull request.",

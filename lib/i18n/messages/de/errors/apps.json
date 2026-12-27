@@ -32,6 +32,7 @@
   "lifecycle": {
     "notStopped": "Der Stack auf dem Server von {app} wurde nicht gestoppt: {error}",
     "notStarted": "Der Stack auf dem Server von {app} wurde nicht gestartet: {error}",
+    "deploying": "{app} wird gerade deployt. Starte die App neu, wenn das Deployment fertig ist.",
     "moving": "{app} zieht auf einen anderen Server um und startet dort, sobald die Daten kopiert sind. Stoppe sie danach."
   },
   "logo": {

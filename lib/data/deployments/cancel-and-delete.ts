@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   and,
+  desc,
   eq,
   exists,
   inArray,
@@ -10,6 +11,7 @@ import {
   notInArray,
   sql,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -80,6 +82,26 @@ export async function stopDeploymentRun(
 const onServer = (serverId: string) =>
   sql`coalesce(${deploymentsTable.serverId}, ${appsTable.serverId}) = ${serverId}`;
 
+const newer = alias(deploymentsTable, "newer");
+
+// What the App runs: with its row gone, rollback and the image cleanup would take an older one for it.
+const runsNow = () =>
+  sql<boolean>`(${deploymentsTable.environment} = 'production' and ${deploymentsTable.status} = 'ready' and ${notExists(
+    getDb()
+      .select({ id: newer.id })
+      .from(newer)
+      .where(
+        and(
+          eq(newer.appId, deploymentsTable.appId),
+          eq(newer.environment, "production"),
+          eq(newer.status, "ready"),
+          sql`(${newer.createdAt}, ${newer.seq}) > (${deploymentsTable.createdAt}, ${deploymentsTable.seq})`,
+        ),
+      ),
+  )})`;
+
+type TerminalRow = { id: string; appId: string; runsNow: boolean };
+
 async function terminalDeploymentRows(
   teamId: string,
   filter: {
@@ -89,7 +111,7 @@ async function terminalDeploymentRows(
     environment?: string;
     status?: string;
   },
-): Promise<{ id: string; appId: string }[]> {
+): Promise<TerminalRow[]> {
   const conds = [
     eq(appsTable.teamId, teamId),
     notInArray(deploymentsTable.status, IN_PROGRESS),
@@ -101,17 +123,22 @@ async function terminalDeploymentRows(
   if (filter.status) conds.push(eq(deploymentsTable.status, filter.status));
   if (filter.ids) conds.push(inArray(deploymentsTable.id, filter.ids));
   return getDb()
-    .select({ id: deploymentsTable.id, appId: deploymentsTable.appId })
+    .select({
+      id: deploymentsTable.id,
+      appId: deploymentsTable.appId,
+      runsNow: runsNow(),
+    })
     .from(deploymentsTable)
     .innerJoin(appsTable, eq(deploymentsTable.appId, appsTable.id))
     .where(and(...conds));
 }
 
 async function removeDeploymentRows(
-  rows: { id: string; appId: string }[],
+  finished: TerminalRow[],
   teamId: string,
   userName: string,
 ): Promise<number> {
+  const rows = finished.filter((r) => !r.runsNow);
   if (rows.length === 0) return 0;
   const deleted = await getDb()
     .delete(deploymentsTable)
@@ -123,7 +150,29 @@ async function removeDeploymentRows(
     )
     .returning({ id: deploymentsTable.id, appId: deploymentsTable.appId });
   const apps = new Set(deleted.map((d) => d.appId));
-  // Deleting the latest deployment NULLs the app's pointer (FK set-null), so the live reads must refresh.
+  // Deleting the latest deployment NULLs the app's pointer (FK set-null): the newest one left takes its place.
+  if (apps.size > 0)
+    await getDb()
+      .update(appsTable)
+      .set({
+        latestDeploymentId: sql`${getDb()
+          .select({ id: newer.id })
+          .from(newer)
+          .where(
+            and(
+              eq(newer.appId, appsTable.id),
+              eq(newer.environment, "production"),
+            ),
+          )
+          .orderBy(desc(newer.createdAt), desc(newer.seq))
+          .limit(1)}`,
+      })
+      .where(
+        and(
+          inArray(appsTable.id, [...apps]),
+          isNull(appsTable.latestDeploymentId),
+        ),
+      );
   for (const sid of apps) publishAppChanged(sid);
   if (deleted.length > 0)
     await recordActivity(
@@ -152,15 +201,16 @@ export async function deleteDeployments(ids: string[]): Promise<number> {
   if (rows.length === 0) return 0;
   for (const sid of new Set(rows.map((r) => r.appId)))
     await requireAppCapability(sid, "delete_apps");
+  if (rows.every((r) => r.runsNow)) throw userError("deployments.runsNow");
   return removeDeploymentRows(rows, membership.teamId, actor);
 }
 
-async function folderPermittedRows(
-  rows: { id: string; appId: string }[],
+async function folderPermittedRows<T extends { appId: string }>(
+  rows: T[],
   cap: "deploy_apps" | "delete_apps",
-): Promise<{ id: string; appId: string }[]> {
+): Promise<T[]> {
   const allowed = new Map<string, boolean>();
-  const permitted: { id: string; appId: string }[] = [];
+  const permitted: T[] = [];
   for (const r of rows) {
     if (!allowed.has(r.appId))
       allowed.set(r.appId, await mayManageAppFolder(r.appId, cap));

@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
-import { listDeployments } from "@/lib/data/deployments/deployment-queries";
+import {
+  DEPLOYMENTS_LISTED,
+  listDeployments,
+} from "@/lib/data/deployments/deployment-queries";
 import { isInstanceAdmin } from "@/lib/membership";
 import { listEnvExampleKeys } from "@/lib/data/env-example";
 import { MissingValuesNotice } from "@/components/apps/missing-values-notice";
@@ -28,10 +31,11 @@ export default async function AppDeploymentsPage(
   const t = await getTranslations("deployments.empty");
   const ta = await getTranslations("app.shortcuts");
 
-  const [deployments, canDeploy, canRollback, isAdmin, missing] =
+  const [deployments, canDeploy, canDelete, canRollback, isAdmin, missing] =
     await Promise.all([
       listDeployments({ appId: project.id }),
       hasAppCapability(project.id, "deploy_apps"),
+      hasAppCapability(project.id, "delete_apps"),
       hasAppCapability(project.id, "rollback_apps"),
       isInstanceAdmin(),
       listEnvExampleKeys(project.id),
@@ -71,8 +75,10 @@ export default async function AppDeploymentsPage(
           header={header}
           actions={gear}
           canManage={canManage}
+          canDelete={canDelete}
           canRollbackApps={canRollback || isAdmin}
           scopeAppId={project.id}
+          capped={deployments.length >= DEPLOYMENTS_LISTED}
           deployments={deployments.map((d) => ({
             id: d.id,
             appId: project.id,

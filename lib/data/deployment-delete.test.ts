@@ -21,6 +21,7 @@ import {
   seedServer,
   seedApp,
   seedDeployment,
+  seedPreview,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
 import {
@@ -79,12 +80,15 @@ beforeEach(async () => {
     appId: SVC,
     status: "building",
   });
+  await seedDeployment(db, { id: "dep_live", appId: SVC, status: "ready" });
 });
 
 const remaining = async (): Promise<string[]> =>
   (await db.select({ id: deploymentsTable.id }).from(deploymentsTable))
     .map((r) => r.id)
     .sort();
+
+const KEPT = ["dep_building", "dep_live", "dep_queued"];
 
 test("deleteDeployments removes finished ones and leaves in-progress builds", async () => {
   const n = await as(OWNER, TEAM_A, () =>
@@ -99,7 +103,7 @@ test("deleteDeployments removes finished ones and leaves in-progress builds", as
   assert.equal(n, 3, "only the three finished deployments delete");
   assert.deepEqual(
     await remaining(),
-    ["dep_building", "dep_queued"],
+    KEPT,
     "queued/building survive - they must be canceled first",
   );
 });
@@ -107,7 +111,7 @@ test("deleteDeployments removes finished ones and leaves in-progress builds", as
 test("deleteAllDeployments(appId) clears finished, keeps in-progress", async () => {
   const n = await as(OWNER, TEAM_A, () => deleteAllDeployments(SVC));
   assert.equal(n, 3);
-  assert.deepEqual(await remaining(), ["dep_building", "dep_queued"]);
+  assert.deepEqual(await remaining(), KEPT);
 });
 
 test("deleteAllDeployments() sweeps the whole team's finished deployments", async () => {
@@ -117,7 +121,7 @@ test("deleteAllDeployments() sweeps the whole team's finished deployments", asyn
     3,
     "every finished deployment the caller may manage is removed",
   );
-  assert.deepEqual(await remaining(), ["dep_building", "dep_queued"]);
+  assert.deepEqual(await remaining(), KEPT);
 });
 
 test("deleting a deployment cascades its build logs", async () => {
@@ -135,19 +139,45 @@ test("deleting a deployment cascades its build logs", async () => {
   assert.equal(logs.length, 0, "logs are gone via the ON DELETE CASCADE FK");
 });
 
-test("deleting the service's latest deployment NULLs the pointer (set-null FK)", async () => {
+test("deleting the app's latest deployment leaves it pointing at the newest one left", async () => {
   await db
     .update(appsTable)
-    .set({ latestDeploymentId: "dep_ready" })
+    .set({ latestDeploymentId: "dep_error" })
     .where(eq(appsTable.id, SVC));
-  await as(OWNER, TEAM_A, () => deleteDeployments(["dep_ready"]));
+  await as(OWNER, TEAM_A, () => deleteDeployments(["dep_error"]));
   const svc = (
     await db
       .select({ latest: appsTable.latestDeploymentId })
       .from(appsTable)
       .where(eq(appsTable.id, SVC))
   )[0]!;
-  assert.equal(svc.latest, null, "the stale pointer is cleared, not orphaned");
+  assert.equal(svc.latest, "dep_live");
+});
+
+test("the version the app runs stays, asked for by name or swept with the rest", async () => {
+  await seedPreview(db, { id: "prv_1", appId: SVC, prNumber: 1 });
+  await seedDeployment(db, {
+    id: "dep_preview",
+    appId: SVC,
+    environment: "preview",
+    previewId: "prv_1",
+    prNumber: 1,
+  });
+  await assert.rejects(
+    as(OWNER, TEAM_A, () => deleteDeployments(["dep_live"])),
+    (e) => (e as { key?: string }).key === "deployments.runsNow",
+  );
+  assert.equal(
+    await as(OWNER, TEAM_A, () => deleteDeployments(["dep_live", "dep_ready"])),
+    1,
+  );
+  // A preview's newer build is not what the app runs, so it does not free the app's.
+  assert.equal(
+    await as(OWNER, TEAM_A, () => deleteAllDeployments(SVC)),
+    3,
+    "the failed, the canceled and the preview's",
+  );
+  assert.deepEqual(await remaining(), KEPT);
 });
 
 test("a caller can't delete another team's deployments (team isolation)", async () => {
@@ -157,7 +187,7 @@ test("a caller can't delete another team's deployments (team isolation)", async 
   assert.equal(n, 0, "foreign ids aren't found for team B");
   assert.equal(
     (await remaining()).length,
-    5,
+    6,
     "team A's deployments are untouched",
   );
 });

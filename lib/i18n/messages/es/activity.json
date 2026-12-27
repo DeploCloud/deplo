@@ -276,6 +276,7 @@
     "rollback": "Rollback de {app} a {commit}",
     "rollbackDate": "Rollback de {app} al build del {date}",
     "waitingGithub": "{app} espera a GitHub antes del deploy",
+    "pushNotDeployed": "El push a {ref} no hizo el deploy de {app}: {error}",
     "routingReloaded": "Enrutamiento recargado",
     "screenshotRetaken": "Captura de {app} rehecha",
     "previewDestroyed": "Vista previa de la pull request #{pr} de {app} eliminada ({reason, select, merged {pull request fusionada} closed {pull request cerrada} idle {sin actividad en la pull request} closedOnGithub {la pull request está cerrada en GitHub} other {eliminada desde {brand}}})",
@@ -301,7 +302,7 @@
     "resumed": "Programación de copias {name} reanudada",
     "restoreInterrupted": "Falló la restauración de {name}: el panel se reinició antes de que terminara",
     "deleted": "Programación de copias {name} eliminada",
-    "missed": "Copia de seguridad programada de {target} omitida: {why, select, restore {había una restauración en curso} other {había otra copia de seguridad en curso}}",
+    "missed": "Copia de seguridad programada de {target} omitida: {why, select, down {no estaba en ejecución} restore {había una restauración en curso} other {había otra copia de seguridad en curso}}",
     "scheduleCreated": "Programación de copias {name} creada",
     "scheduleUpdated": "Programación de copias {name} actualizada",
     "runDeleted": "Copia de seguridad de {kind, select, database {{database}} other {{app}}} eliminada{size, select, none {} other { ({size})}}",
@@ -368,6 +369,8 @@
   },
   "destinations": {
     "added": "Destino de las copias {name} añadido",
+    "updated": "Destino de las copias {name} actualizado",
+    "rekeyed": "Claves de acceso del destino de las copias {name} cambiadas",
     "recoveryKey": "Clave de recuperación del destino de las copias {name} descargada",
     "removed": "Destino de las copias {name} quitado",
     "removedWithBackups": "Destino de las copias {name} quitado con las copias que guardaba"

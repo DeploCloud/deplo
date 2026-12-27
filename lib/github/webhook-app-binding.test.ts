@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb, getDb } from "../db/client";
 import { encryptSecret } from "../crypto";
+import { activities } from "../db/schema/control-plane/activity";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { seedIdentity, TEAM_A, TEAM_B } from "../data/identity-test-helpers";
@@ -232,6 +233,20 @@ test("a delivery that failed is taken in when GitHub sends it again", async () =
   await pg.exec("alter table app_build rename to app_build_away");
   await assert.rejects(POST(push()));
   await pg.exec("alter table app_build_away rename to app_build");
+  assert.equal(await (await POST(push())).text(), "ok");
+  assert.equal((await deployments()).length, 1);
+});
+
+test("a push that could not start its deploy is told in Activity, and can be sent again", async () => {
+  const push = () => pushDelivery(VICTIM_SECRET, VICTIM_APP_NUMERIC);
+  await pg.exec("update apps set suspended_at = now()");
+  await assert.rejects(POST(push()), /started no deploy/);
+  const told = await db
+    .select({ appId: activities.appId, actor: activities.actor })
+    .from(activities)
+    .where(eq(activities.messageKey, "deploy.pushNotDeployed"));
+  assert.deepEqual(told, [{ appId: "prj_victim", actor: "someone" }]);
+  await pg.exec("update apps set suspended_at = null");
   assert.equal(await (await POST(push())).text(), "ok");
   assert.equal((await deployments()).length, 1);
 });

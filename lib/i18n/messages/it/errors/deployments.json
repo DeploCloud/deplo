@@ -1,6 +1,7 @@
 {
   "notFound": "Deploy non trovato",
   "previewRebuild": "Un deploy di anteprima si rifà dalla sua anteprima",
+  "runsNow": "Questa è la versione che l'App esegue, quindi resta nella cronologia. Per eliminarla fai un altro deploy.",
   "rollback": {
     "noImage": "Questa App non costruisce un'immagine che {brand} possa rieseguire, quindi non ha nulla a cui tornare. Solo un'App che fa il deploy da un repository o da un archivio caricato può farlo.",
     "productionOnly": "Si può tornare solo a un deploy di produzione - l'anteprima di una pull request viene rimossa insieme alla sua pull request.",

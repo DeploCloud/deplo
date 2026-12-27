@@ -102,7 +102,7 @@ async function handleDelivery(
   }
 
   await noteGithubRepos(install.id, [payload.repository!]);
-  await dispatchPushEvent({
+  const { started, failed } = await dispatchPushEvent({
     match: and(
       eq(appsTable.source, "github"),
       eq(appsTable.repoInstallationId, install.id),
@@ -116,6 +116,9 @@ async function handleDelivery(
       payload.head_commit?.message || (pushEvent.isTag ? "Tag" : "Push"),
     logTag: "github-webhook",
   });
+  // Thrown, so GitHub shows it as failed and a "Redeliver" is let in again.
+  if (failed > 0 && started === 0)
+    throw new Error(`a push to ${fullName} started no deploy`);
 
   return new Response("ok", { status: 200 });
 }

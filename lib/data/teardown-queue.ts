@@ -13,6 +13,7 @@ import { notifyText } from "../notify/text";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
 import { mapLimit, messageOf } from "../utils";
 import { recordActivity } from "./activity";
+import { hasPendingLock, withKeyedLock } from "./keyed-mutex";
 import {
   activityText,
   translateActivity,
@@ -306,6 +307,22 @@ export async function dropTeardown(
     );
 }
 
+const appLock = (projectLabel: string) => `app-lifecycle:${projectLabel}`;
+
+async function stillOwed(entry: TeardownEntry): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: pendingTeardowns.id })
+    .from(pendingTeardowns)
+    .where(
+      and(
+        eq(pendingTeardowns.serverId, entry.serverId),
+        eq(pendingTeardowns.deployKey, entry.deployKey),
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
 export async function drainTeardowns(now: Date = new Date()): Promise<void> {
   await reopenReachableTeardowns(now).catch((e) =>
     console.error("[deplo] could not reopen teardowns:", messageOf(e)),
@@ -331,7 +348,9 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
     .orderBy(asc(pendingTeardowns.nextAttemptAt))
     .limit(DRAIN_BATCH);
 
-  await mapLimit(due, DRAIN_CONCURRENCY, async (row) => {
+  // One being deployed is left for the next drain: its deploy drops the row of the stack it brings up.
+  const free = due.filter((r) => !hasPendingLock(appLock(r.projectLabel)));
+  await mapLimit(free, DRAIN_CONCURRENCY, async (row) => {
     const entry: TeardownEntry = {
       serverId: row.serverId,
       deployKey: row.deployKey,
@@ -341,9 +360,15 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
       reclaimVolumes: parseNames(row.reclaimVolumes),
     };
     try {
-      const { gone, error } = await attemptTeardown(entry, {
-        verifyFirst: true,
-      });
+      const outcome = await withKeyedLock(
+        appLock(entry.projectLabel),
+        async () =>
+          (await stillOwed(entry))
+            ? attemptTeardown(entry, { verifyFirst: true })
+            : null,
+      );
+      if (!outcome) return;
+      const { gone, error } = outcome;
       if (!gone) {
         await recordFailure(entry, error, row.serverName, now);
         return;

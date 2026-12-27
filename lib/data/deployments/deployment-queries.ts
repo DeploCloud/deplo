@@ -41,6 +41,9 @@ import { IN_PROGRESS } from "./cancel-and-delete";
 import type { Deployment, DeploymentEnvironment } from "../../types/deployment";
 import { logoSrc } from "../../apps/logo-src";
 
+/** How many rows a list carries when nobody asks for another number. */
+export const DEPLOYMENTS_LISTED = 200;
+
 export async function listDeployments(filter?: {
   appId?: string;
   // With `perApp`, each of these Apps keeps its own newest rows instead of sharing `limit`.
@@ -68,6 +71,8 @@ export async function listDeployments(filter?: {
   })[]
 > {
   const teamId = await requireActiveTeamId();
+  const wanted = filter?.appIds ?? (filter?.appId ? [filter.appId] : null);
+  if (wanted?.length === 0) return [];
   const scopedApps = await getDb()
     .select({
       id: appsTable.id,
@@ -76,9 +81,11 @@ export async function listDeployments(filter?: {
       logo: appsTable.logo,
       migrationRunId: appsTable.migrationRunId,
       serverId: appsTable.serverId,
+      status: appsTable.status,
       rollbackKeep: appsTable.rollbackKeep,
       source: appsTable.source,
-      compose: appsTable.compose,
+      // Only whether there is one is read: the whole YAML of every App is not.
+      compose: sql<string | null>`substring(${appsTable.compose} from '\\S')`,
       dockerImage: appsTable.dockerImage,
       folderId: appsTable.folderId,
       projectId: appsTable.projectId,
@@ -88,7 +95,13 @@ export async function listDeployments(filter?: {
       repoUrl: appsTable.repoUrl,
     })
     .from(appsTable)
-    .where(and(eq(appsTable.teamId, teamId), appScopeWhere()));
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        appScopeWhere(),
+        wanted ? inArray(appsTable.id, wanted) : undefined,
+      ),
+    );
   const reach = await appCapabilitiesForTeam(
     teamId,
     scopedApps.map((p) => ({
@@ -105,15 +118,12 @@ export async function listDeployments(filter?: {
   const logoOf = new Map(
     teamApps.map((p) => [p.id, logoSrc("app", p.id, p.logo)] as const),
   );
-  const wanted = filter?.appIds ?? (filter?.appId ? [filter.appId] : null);
-  const appIds = wanted
-    ? wanted.filter((id) => byId.has(id))
-    : teamApps.map((p) => p.id);
+  const appIds = teamApps.map((p) => p.id);
   if (appIds.length === 0) return [];
 
   // Pages run over the newest 1000, so the rollback marks still see the live build.
   const offset = Math.max(filter?.offset ?? 0, 0);
-  const limit = Math.max(filter?.limit ?? 200, 1);
+  const limit = Math.max(filter?.limit ?? DEPLOYMENTS_LISTED, 1);
   const filtered = Boolean(filter?.environment || filter?.status);
   const rows = filter?.perApp
     ? await newestPerApp(appIds, filter.perApp)

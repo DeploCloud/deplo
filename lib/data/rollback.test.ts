@@ -340,6 +340,19 @@ test("an app that has SINCE become a compose stack offers none of its old builds
   );
 });
 
+test("a pasted stack whose file opens with blank lines is still a stack in the list", async () => {
+  await seedBuilds(2);
+  await getDb()
+    .update(appsTable)
+    .set({
+      source: "git",
+      repoUrl: null,
+      compose: "\n\n  \nservices:\n  web:\n    image: nginx\n",
+    })
+    .where(eq(appsTable.id, "prj_1"));
+  assert.deepEqual(await rollbackable(), []);
+});
+
 test("an app that has SINCE become a prebuilt image offers none of its old builds", async () => {
   await seedApp(db, {
     id: "prj_1",
@@ -575,4 +588,30 @@ test("the commit the app already runs is not rebuilt again", async () => {
     () => asUser1(() => rollbackDeployment("dpl_same")),
     /already running this commit/i,
   );
+});
+
+test("a failed deploy that left the app in error can be rolled back to the last good one", async () => {
+  await seedBuilds(3, 1);
+  await seedDeployment(db, {
+    id: "dpl_bad",
+    appId: "prj_1",
+    status: "error",
+    createdAt: at(-1),
+    serverId: SERVER_1,
+    imageRef: "deplo/web:dpl_bad",
+  });
+  assert.deepEqual(await rollbackable(), ["dpl_1"], "the app still runs dpl_0");
+  await db
+    .update(appsTable)
+    .set({ status: "error" })
+    .where(eq(appsTable.id, "prj_1"));
+  assert.deepEqual(await rollbackable(), ["dpl_0", "dpl_1"]);
+  assert.equal((await asUser1(() => rollbackTarget("prj_1")))?.id, "dpl_0");
+  assert.equal(
+    (await asUser1(() => getDeployment("dpl_0")))?.canRollback,
+    true,
+  );
+  const dep = await asUser1(() => rollbackDeployment("dpl_0"));
+  assert.equal(dep.imageRef, "deplo/web:dpl_0");
+  assert.equal(dep.status, "queued");
 });

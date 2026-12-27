@@ -7,6 +7,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { folders as foldersTable } from "../../db/schema/control-plane/projects";
 import { requireMembership } from "../../membership";
 import { inAppScope } from "../../auth/request-context";
+import { hasPendingLock } from "../keyed-mutex";
 import { appCapabilitiesForTeam } from "../node-access";
 import { descendantFolderIds } from "../folders";
 import { redeploy } from "../deployments/stack-actions";
@@ -115,6 +116,22 @@ export async function deleteAppsIn(
   );
 }
 
+/** A restart stops the App first, and its start then waits for the whole build with the App down. */
+async function assertNotDeploying(id: string): Promise<void> {
+  const [app] = await getDb()
+    .select({ name: appsTable.name, status: appsTable.status })
+    .from(appsTable)
+    .where(eq(appsTable.id, id))
+    .limit(1);
+  if (
+    app &&
+    (app.status === "queued" ||
+      app.status === "building" ||
+      hasPendingLock(`app-lifecycle:${id}`))
+  )
+    throw userError("apps.lifecycle.deploying", { app: app.name });
+}
+
 export type BulkAppAction = "start" | "stop" | "restart" | "redeploy";
 
 export async function bulkAppAction(
@@ -147,6 +164,7 @@ export async function bulkAppAction(
     try {
       if (action === "redeploy") await redeploy(id);
       else {
+        if (action === "restart") await assertNotDeploying(id);
         if (action !== "start") await stopApp(id);
         if (action !== "stop") await startApp(id);
       }

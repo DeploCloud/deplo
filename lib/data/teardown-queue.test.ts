@@ -20,9 +20,11 @@ import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { seedServer, seedApp, SERVER_1 } from "./app-graph-test-helpers";
 import { deleteApp } from "./apps/delete";
 import { removeServer } from "./servers/removal";
+import { withKeyedLock } from "./keyed-mutex";
 import {
   MAX_TEARDOWN_ATTEMPTS,
   __setTeardownDialForTest,
+  dropTeardown,
   drainTeardowns,
   enqueueTeardowns,
   nextTeardownAttempt,
@@ -311,6 +313,33 @@ test("a host with nothing of ours left is never asked to destroy anything", asyn
   assert.ok(
     (await messages()).some((m) => /Finished the teardown of blink/.test(m)),
   );
+});
+
+test("a stack its App is deploying again is not torn down", async () => {
+  const blink = {
+    serverId: SERVER_1,
+    deployKey: "blink",
+    projectLabel: "prj_1",
+    label: "blink",
+    teamId: TEAM_A,
+  };
+  await enqueueTeardowns([blink]);
+  const calls = fakeAgent({ containers: ["deplo-blink"] });
+  await withKeyedLock("app-lifecycle:prj_1", () => drainTeardowns(LATER()));
+  assert.equal(calls.list + calls.destroy, 0, "it waits for the deploy");
+  assert.equal((await queued()).length, 1, "and is still owed");
+
+  // Read as due, then dropped by a deploy of the same stack before its turn.
+  const other = { ...blink, deployKey: "blink__pr-1" };
+  await enqueueTeardowns([other]);
+  __setTeardownDialForTest(async () => {
+    calls.on.push("dialed");
+    await dropTeardown(SERVER_1, "blink");
+    await dropTeardown(SERVER_1, "blink__pr-1");
+    throw new Error("unreachable");
+  });
+  await drainTeardowns(LATER());
+  assert.deepEqual(calls.on, ["dialed"], "the second was no longer owed");
 });
 
 test("a container that survives the teardown keeps the row and is stopped", async () => {

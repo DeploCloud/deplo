@@ -15,6 +15,7 @@ import { createProject } from "./projects/lifecycle";
 import { moveAppToProject, moveAppToEnvironment } from "./projects/placement";
 import { createEnvironment } from "./environments";
 import { bulkAppAction } from "./apps/bulk";
+import { withKeyedLock } from "./keyed-mutex";
 
 let db: TestDb;
 let pg: PGlite;
@@ -170,4 +171,20 @@ test("without a folder or a project there is nothing to act on", async () => {
       /folder or a project/,
     );
   });
+});
+
+test("a restart leaves an app that is being deployed running, and says why", async () => {
+  await seedApp(db, { id: "svc_queued", teamId: TEAM_A, status: "queued" });
+  // A preview's build holds the app's turn too, while the app itself says it runs.
+  await seedApp(db, { id: "svc_preview", teamId: TEAM_A, status: "active" });
+  await db.update(appsTable).set({ updatedAt: SEEDED_AT });
+  const res = await withKeyedLock("app-lifecycle:svc_preview", () =>
+    asOwner(() =>
+      bulkAppAction("restart", { appIds: ["svc_queued", "svc_preview"] }),
+    ),
+  );
+  assert.equal(res.ok, 0);
+  assert.equal(res.failed, 2);
+  assert.match(String(res.error), /is being deployed/);
+  assert.deepEqual(await touched(["svc_queued", "svc_preview"]), []);
 });

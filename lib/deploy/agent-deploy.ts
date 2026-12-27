@@ -32,6 +32,7 @@ import { restartRuleForApp } from "./restart-rule-app";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { appVolumes as appVolumesTable } from "../db/schema/control-plane/apps";
+import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { tarDir, tarDirChunks } from "./context-tar";
 import { offerBuiltImage } from "./build/build-reuse";
 import { deployOverlap, type OverlapStacks } from "./overlap";
@@ -199,6 +200,16 @@ async function stopOnAgent(
   }
 }
 
+// The agent answers an id it has already run with its old outcome, so a build tried again after a GitHub wait needs its own.
+export async function agentBuildId(deploymentId: string): Promise<string> {
+  const [dep] = await getDb()
+    .select({ waits: deploymentsTable.waitCount })
+    .from(deploymentsTable)
+    .where(eq(deploymentsTable.id, deploymentId))
+    .limit(1);
+  return dep?.waits ? `${deploymentId}-try${dep.waits}` : deploymentId;
+}
+
 const CANCEL_TRIES = 60;
 
 /** Stops what the server agents still run of a deployment this process never started, trying until each server answers. An address it would publish on is held by the server's own answer meanwhile. */
@@ -207,6 +218,10 @@ export async function cancelInterruptedDeploy(
   serverIds: string[],
   retryMs = 30_000,
 ): Promise<void> {
+  const deployIds = [
+    await agentBuildId(deploymentId),
+    ...["stack", "railpack", "volumes"].map((leg) => `${deploymentId}-${leg}`),
+  ];
   await Promise.all(
     serverIds.map(async (serverId) => {
       for (let i = 1; i <= CANCEL_TRIES; i++) {
@@ -215,8 +230,7 @@ export async function cancelInterruptedDeploy(
           try {
             const { capabilities } = await conn.hello();
             if (!capabilities.includes(DEPLOY_CANCEL_CAPABILITY)) return;
-            for (const suffix of ["", "-stack", "-railpack", "-volumes"])
-              await conn.cancelDeploy(`${deploymentId}${suffix}`);
+            for (const deployId of deployIds) await conn.cancelDeploy(deployId);
             return;
           } finally {
             conn.close();

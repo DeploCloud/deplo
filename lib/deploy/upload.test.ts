@@ -141,6 +141,21 @@ describe("extractArchive", () => {
     );
   });
 
+  test("a zip packed on Windows extracts, though unzip warns about it", async () => {
+    const zip = await archiveAt(
+      "windows.zip",
+      makeZip([
+        { name: "site\\index.html", data: Buffer.from("<h1>win</h1>") },
+        { name: "site\\app.js", data: Buffer.from("console.log(1)") },
+      ]),
+    );
+    const root = await (await extract(zip)).run;
+    assert.equal(
+      await readFile(join(root, "index.html"), "utf8"),
+      "<h1>win</h1>",
+    );
+  });
+
   test("a tar that stops reading at its end marker still extracts", async () => {
     const prev = __setExtractLimitsForTest({ bytes: 4 * 1024 * 1024 });
     try {

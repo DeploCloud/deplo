@@ -1,6 +1,7 @@
 {
   "notFound": "Deploy introuvable",
   "previewRebuild": "Un deploy d'aperçu se refait depuis son aperçu",
+  "runsNow": "C'est la version que l'App exécute, elle reste donc dans l'historique. Faites un autre deploy pour la supprimer.",
   "rollback": {
     "noImage": "Cette App ne compile pas d'image que {brand} peut relancer, elle n'a donc rien vers quoi revenir. Seule une App déployée depuis un dépôt ou une archive envoyée le peut.",
     "productionOnly": "On ne peut revenir qu'à un deploy de production - l'aperçu d'une pull request disparaît avec sa pull request.",

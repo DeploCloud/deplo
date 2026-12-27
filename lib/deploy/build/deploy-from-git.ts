@@ -8,6 +8,7 @@ import { buildMetadataToken } from "../../github/app";
 import { commitSignatureAt, publicBranchHead } from "../../github/commits";
 import { publishAppChanged } from "../../graphql/pubsub";
 import type { GitRepo } from "../../types/build";
+import { agentBuildId } from "../agent-deploy";
 import { deployImageRef } from "../deploy-key";
 import {
   autoDetectRepoFramework,
@@ -144,7 +145,7 @@ export async function deployFromGit(
       ...ctx.buildServerOpts,
     });
   let commitSha = "";
-  let attempt = await gitLeg(project.build, pin);
+  let attempt = await gitLeg(project.build, pin, await agentBuildId(depId));
   if (attempt.cloneLimited && !attempt.commitSha)
     throw new GithubCloneLimitedError();
   if (attempt.commitSha) {

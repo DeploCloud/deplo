@@ -276,6 +276,7 @@
     "rollback": "Rolling {app} back to {commit}",
     "rollbackDate": "Rolling {app} back to the build from {date}",
     "waitingGithub": "{app} is waiting for GitHub before it deploys",
+    "pushNotDeployed": "The push to {ref} did not deploy {app}: {error}",
     "routingReloaded": "Reloaded routing",
     "screenshotRetaken": "Retook the screenshot of {app}",
     "previewDestroyed": "Destroyed the preview for pull request #{pr} of {app} ({reason, select, merged {pull request merged} closed {pull request closed} idle {no activity on the pull request} closedOnGithub {pull request is closed on GitHub} other {destroyed from {brand}}})",
@@ -301,7 +302,7 @@
     "resumed": "Resumed backup schedule {name}",
     "restoreInterrupted": "Restore of {name} failed: the panel restarted before it finished",
     "deleted": "Deleted backup schedule {name}",
-    "missed": "Missed the scheduled backup of {target}: {why, select, restore {a restore of it was running} other {another backup of it was still running}}",
+    "missed": "Missed the scheduled backup of {target}: {why, select, down {it was not running} restore {a restore of it was running} other {another backup of it was still running}}",
     "scheduleCreated": "Created backup schedule {name}",
     "scheduleUpdated": "Updated backup schedule {name}",
     "runDeleted": "Deleted a {size, select, none {} other {{size} }}backup of {kind, select, database {{database}} other {{app}}}",
@@ -368,6 +369,8 @@
   },
   "destinations": {
     "added": "Added backup destination {name}",
+    "updated": "Updated backup destination {name}",
+    "rekeyed": "Changed the access keys of backup destination {name}",
     "recoveryKey": "Downloaded the recovery key for backup destination {name}",
     "removed": "Removed backup destination {name}",
     "removedWithBackups": "Removed backup destination {name} and the backups kept there"

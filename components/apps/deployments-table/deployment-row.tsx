@@ -83,7 +83,9 @@ export function DeploymentTableRow({
   showApp,
   showServer,
   canManage,
+  canDelete,
   canRollbackApps,
+  running,
   checked,
   liveStatus,
   onOpen,
@@ -96,7 +98,10 @@ export function DeploymentTableRow({
   showApp: boolean;
   showServer: boolean;
   canManage: boolean;
+  canDelete: boolean;
   canRollbackApps: boolean;
+  /** The version its App runs, which stays. */
+  running: boolean;
   checked: boolean;
   liveStatus: DeploymentStatus;
   onOpen: (d: DeploymentRow, e: React.MouseEvent<HTMLTableRowElement>) => void;
@@ -118,7 +123,7 @@ export function DeploymentTableRow({
         if (e.button === 1) onOpen(d, e);
       }}
     >
-      {canManage && (
+      {canDelete && (
         <TableCell data-no-row-nav className="max-md:hidden">
           <SimpleTooltip
             content={
@@ -128,14 +133,18 @@ export function DeploymentTableRow({
                   ? t("suspended")
                   : inProgress
                     ? t("cancelFirst")
-                    : t("select")
+                    : running
+                      ? t("running")
+                      : t("select")
             }
           >
             <span className="inline-flex">
               <Bone box loading={loading} className="rounded-sm">
                 <Checkbox
                   checked={checked}
-                  disabled={inProgress || d.appMigrating || d.appReadOnly}
+                  disabled={
+                    inProgress || d.appMigrating || d.appReadOnly || running
+                  }
                   onCheckedChange={(v) => onToggle(v === true)}
                   aria-label={t("selectLabel", { sha: d.commitSha })}
                 />
@@ -254,7 +263,7 @@ export function DeploymentTableRow({
             pullRequestUrl={d.pullRequestUrl}
             isPreview={d.prNumber != null}
             previewId={d.previewId}
-            canDelete={canManage && !d.appMigrating}
+            canDelete={canDelete && !d.appMigrating && !running}
             canDeploy={canManage && !d.appMigrating}
             canRollback={d.canRollback && !d.appMigrating}
             canRollbackApps={canRollbackApps}

@@ -1,6 +1,7 @@
 {
   "notFound": "Deploy não encontrado",
   "previewRebuild": "Um deploy de prévia é refeito a partir da prévia dele",
+  "runsNow": "Esta é a versão que a App executa, então ela fica no histórico. Faça outro deploy para excluí-la.",
   "rollback": {
     "noImage": "Esta App não faz build de uma imagem que {brand} possa rodar de novo, então não tem para onde voltar. Só uma App que faz deploy de um repositório ou de um arquivo enviado pode.",
     "productionOnly": "Só é possível voltar para um deploy de produção - a prévia de uma pull request é removida junto com a pull request.",

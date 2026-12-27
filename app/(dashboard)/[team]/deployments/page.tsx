@@ -1,5 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import { listDeployments } from "@/lib/data/deployments/deployment-queries";
+import {
+  DEPLOYMENTS_LISTED,
+  listDeployments,
+} from "@/lib/data/deployments/deployment-queries";
 import { hasCapability, isInstanceAdmin } from "@/lib/membership";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DeploymentsTable } from "@/components/apps/deployments-table/deployments-table";
@@ -18,9 +21,10 @@ export default async function DeploymentsPage(
 ) {
   // The first page only, until scrolling, a filter or a search asks for the rest (`?all=1`).
   const full = (await props.searchParams).all === "1";
-  const [rows, canDeploy, canRollback, isAdmin] = await Promise.all([
+  const [rows, canDeploy, canDelete, canRollback, isAdmin] = await Promise.all([
     listDeployments(full ? undefined : { limit: FIRST_PAGE + 1 }),
     hasCapability("deploy_apps"),
+    hasCapability("delete_apps"),
     hasCapability("rollback_apps"),
     isInstanceAdmin(),
   ]);
@@ -49,8 +53,10 @@ export default async function DeploymentsPage(
           showApp
           showServer
           canManage={canManage}
+          canDelete={canDelete}
           canRollbackApps={canRollback || isAdmin}
           complete={complete}
+          capped={rows.length >= DEPLOYMENTS_LISTED}
           deployments={deployments.map((d) => ({
             id: d.id,
             appId: d.appId,

@@ -276,6 +276,7 @@
     "rollback": "Rollback de {app} vers {commit}",
     "rollbackDate": "Rollback de {app} vers le build du {date}",
     "waitingGithub": "{app} attend GitHub avant son deploy",
+    "pushNotDeployed": "Le push sur {ref} n'a pas fait le deploy de {app} : {error}",
     "routingReloaded": "Routage rechargé",
     "screenshotRetaken": "Capture de {app} refaite",
     "previewDestroyed": "Aperçu de la pull request #{pr} de {app} supprimé ({reason, select, merged {pull request fusionnée} closed {pull request fermée} idle {aucune activité sur la pull request} closedOnGithub {la pull request est fermée sur GitHub} other {supprimé depuis {brand}}})",
@@ -301,7 +302,7 @@
     "resumed": "Planification de sauvegarde {name} reprise",
     "restoreInterrupted": "Échec de la restauration de {name} : le panneau a redémarré avant la fin",
     "deleted": "Planification de sauvegarde {name} supprimée",
-    "missed": "Sauvegarde planifiée de {target} manquée : {why, select, restore {une restauration était en cours} other {une autre sauvegarde était encore en cours}}",
+    "missed": "Sauvegarde planifiée de {target} manquée : {why, select, down {rien ne s'exécutait} restore {une restauration était en cours} other {une autre sauvegarde était encore en cours}}",
     "scheduleCreated": "Planification de sauvegarde {name} créée",
     "scheduleUpdated": "Planification de sauvegarde {name} mise à jour",
     "runDeleted": "Sauvegarde de {kind, select, database {{database}} other {{app}}} supprimée{size, select, none {} other { ({size})}}",
@@ -368,6 +369,8 @@
   },
   "destinations": {
     "added": "Destination des sauvegardes {name} ajoutée",
+    "updated": "Destination des sauvegardes {name} mise à jour",
+    "rekeyed": "Clés d'accès de la destination des sauvegardes {name} changées",
     "recoveryKey": "Clé de récupération de la destination des sauvegardes {name} téléchargée",
     "removed": "Destination des sauvegardes {name} retirée",
     "removedWithBackups": "Destination des sauvegardes {name} retirée avec les sauvegardes qu'elle contenait"

@@ -184,3 +184,17 @@ test("a build stopped while it waits for its app's turn never reaches the agent"
   assert.deepEqual(sent, []);
   assert.equal(await status("dpl_3"), "canceled");
 });
+
+test("a deploy tried again after a GitHub wait is a new one for the agent, which would replay the old", async () => {
+  await seedDeployment(db, { id: "dpl_4", appId: "prj_1", status: "queued" });
+  await db
+    .update(deployments)
+    .set({ waitCount: 2 })
+    .where(eq(deployments.id, "dpl_4"));
+  await runDeploymentGuarded("dpl_4");
+  assert.deepEqual(
+    sent.map((r) => r.deployId),
+    ["dpl_4-try2"],
+  );
+  assert.equal(await status("dpl_4"), "ready");
+});

@@ -480,7 +480,7 @@ export const APPS_SETTINGS: McpToolDef[] = [
     name: "delete_deployments",
     title: "Delete deployment records",
     description:
-      "Remove past deployments from an app's history (their kept images go with them). Pass ids, or filters for a bulk delete.",
+      "Remove past deployments from an app's history (their kept images go with them); the version it runs now stays. Pass ids, or filters for a bulk delete.",
     group: "Deployments",
     requires: "delete_apps",
     destructive: true,
