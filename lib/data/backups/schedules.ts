@@ -292,9 +292,16 @@ export async function deleteBackup(id: string): Promise<void> {
   const b = await loadBackup(id, teamId);
   if (!b) throw userError("notFound");
   await requireBackupCapability(b, "manage_backups");
-  await getDb()
-    .delete(backupsTable)
-    .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)));
+  await getDb().transaction(async (tx) => {
+    // Without its schedule a run would count as a manual one, and the next manual backup would prune it.
+    await tx
+      .update(backupRunsTable)
+      .set({ scheduleGoneAt: nowIso() })
+      .where(eq(backupRunsTable.backupId, id));
+    await tx
+      .delete(backupsTable)
+      .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)));
+  });
   await recordActivity(
     "backup",
     activityText("backups.deleted", { name: b.name }),

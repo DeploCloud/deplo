@@ -8,10 +8,12 @@ import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { backups as backupsTable } from "../../db/schema/control-plane/backups";
 import { SERVER_1 } from "../app-graph-test-helpers";
-import { seedBackup, seedS3 } from "../backup-test-helpers";
+import { seedBackup, seedRun, seedS3 } from "../backup-test-helpers";
+import { TEAM_A } from "../identity-test-helpers";
 import { asUser1, seedBase } from "./backups-test-helpers";
 import { DEFAULT_SCHEDULE, spreadDailySchedule } from "../../schedule";
 import { userError } from "../../i18n/user-error";
+import { loadRunsForTarget } from "./retention";
 import {
   createBackup,
   deleteBackup,
@@ -196,6 +198,33 @@ test("toggleBackup / updateBackup / deleteBackup", async () => {
       )
     ).rows.map((r) => r.message_key),
     ["backups.paused", "backups.deleted"],
+  );
+});
+
+test("a manual backup never prunes what a deleted schedule left", async () => {
+  await seedBackup(db, {
+    id: "bkp_1",
+    destinationId: "s3_1",
+    databaseId: "db_1",
+  });
+  await seedRun(db, {
+    id: "run_1",
+    backupId: "bkp_1",
+    destinationId: "s3_1",
+    databaseId: "db_1",
+  });
+  await seedRun(db, {
+    id: "run_2",
+    backupId: null,
+    destinationId: "s3_1",
+    databaseId: "db_1",
+  });
+  await asUser1(() => deleteBackup("bkp_1"));
+  assert.deepEqual(
+    (await loadRunsForTarget(TEAM_A, "s3_1", null, "database", "db_1")).map(
+      (r) => r.id,
+    ),
+    ["run_2"],
   );
 });
 

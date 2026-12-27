@@ -88,7 +88,10 @@ export async function loadRunsForTarget(
         // Each schedule keeps its own count; manual runs (no schedule) count apart.
         backupId
           ? eq(backupRunsTable.backupId, backupId)
-          : isNull(backupRunsTable.backupId),
+          : and(
+              isNull(backupRunsTable.backupId),
+              isNull(backupRunsTable.scheduleGoneAt),
+            ),
         // Copied runs are the old Deplo's history: never counted, never pruned.
         notCopied,
       ),
