@@ -65,3 +65,14 @@ test("an App that deploys its own compose file says so without carrying the file
     />Application</,
   );
 });
+
+test("an App's card wears the logo of the host its repo is on", () => {
+  const from = (provider: string) =>
+    card(false, "grid", {
+      source: "git",
+      repo: { provider, repo: "dev/web", branch: "main" },
+    });
+  const gitea = from("gitea");
+  assert.match(gitea, /dev\/web/);
+  assert.notEqual(gitea, from("github"));
+});

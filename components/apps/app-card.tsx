@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { MoreHorizontal, GitBranch, TriangleAlert } from "lucide-react";
-import { GitHubIcon } from "@/components/shared/brand-icons";
+import { GitProviderIcon } from "@/components/shared/brand-icons";
 import { describeAppSource } from "@/components/apps/app-source";
 import { Card } from "@/components/ui/card";
 import { Bone } from "@/components/ui/skeleton";
@@ -196,7 +196,10 @@ export function AppCard({
 
   const identity = project.repo ? (
     <>
-      <GitHubIcon className="size-3.5 shrink-0" />
+      <GitProviderIcon
+        provider={project.repo.provider}
+        className="size-3.5 shrink-0"
+      />
       <span className="min-w-0 truncate">{project.repo.repo}</span>
       {repoCredentialMissing(project) && (
         <SimpleTooltip content={t("noGithubApp")}>
