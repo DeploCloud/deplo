@@ -451,9 +451,10 @@ export async function listConfigurableExtensions(): Promise<
   );
 }
 
-/** Whether a person who is no instance admin finds an extension to configure in Settings. */
+/** Whether Settings lists Extensions: always to an instance admin, else to who may configure one. */
 export async function configuresExtensions(): Promise<boolean> {
-  if ((await isInstanceAdmin()) || !(await betaFeaturesOn())) return false;
+  if (!(await betaFeaturesOn())) return false;
+  if (await isInstanceAdmin()) return true;
   return (await listConfigurableInstallations()).some(hasSettings);
 }
 

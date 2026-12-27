@@ -1,6 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { LIMITS } from "@deplocloud/sdk/package";
 
 import {
   DeploSettingsHeader,
@@ -19,7 +18,10 @@ import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
-import { betaFeaturesState } from "@/lib/data/beta-features/settings";
+import {
+  betaFeaturesOn,
+  betaFeaturesState,
+} from "@/lib/data/beta-features/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
@@ -69,8 +71,16 @@ export async function generateMetadata() {
   };
 }
 
-export default async function DeploSettingsPage() {
+export default async function DeploSettingsPage(
+  props: PageProps<"/[team]/settings/platform">,
+) {
   if (!(await isInstanceAdmin())) notFound();
+  // Extensions was a tab here: the alerts already sent link to it.
+  if (
+    (await props.searchParams).tab === "extensions" &&
+    (await betaFeaturesOn())
+  )
+    redirect(`/${(await props.params).team}/settings/extensions`);
   const branding = brandingDraft(await getInstanceBranding());
   const [
     settings,
@@ -146,7 +156,6 @@ export default async function DeploSettingsPage() {
         migrations={migrations}
         branding={branding}
         email={email}
-        extensionMaxBytes={LIMITS.archive}
         profile={profile}
         networkLogDays={profile === "hosting" ? await networkLogDays() : null}
       />

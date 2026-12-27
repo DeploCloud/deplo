@@ -1,10 +1,4 @@
-export const TABS = [
-  "updates",
-  "general",
-  "branding",
-  "migrations",
-  "extensions",
-] as const;
+export const TABS = ["updates", "general", "branding", "migrations"] as const;
 export type TabId = (typeof TABS)[number];
 
 // Experiments, About and Advanced were tabs once: their old links land where each went.
@@ -14,12 +8,7 @@ const MOVED: Record<string, TabId> = {
   advanced: "general",
 };
 
-// Extensions exists only while beta features are on; its link then lands on Updates.
-export function tabOf(
-  requested: string | null,
-  { extensions = false }: { extensions?: boolean } = {},
-): TabId {
-  if (requested === "extensions" && !extensions) return "updates";
+export function tabOf(requested: string | null): TabId {
   if ((TABS as readonly string[]).includes(requested ?? ""))
     return requested as TabId;
   return MOVED[requested ?? ""] ?? "updates";

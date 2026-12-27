@@ -360,6 +360,7 @@ test("an instance admin lets one person change an extension's settings, and noth
     e instanceof UserError && e.key === "instance.extensions.notFound";
   await assert.rejects(change(MEMBER), gone);
   assert.equal(await as(MEMBER, configuresExtensions), false);
+  assert.equal(await asOwner(configuresExtensions), true);
 
   await userAdmin(MEMBER, [SETTINGS]);
   const after = await change(MEMBER);

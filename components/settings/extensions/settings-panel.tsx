@@ -4,21 +4,33 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { SettingCard } from "@/components/settings/deplo-settings-panel/setting-item";
+import { BetaChip } from "@/components/shared/beta-chip";
 import { PageHeader } from "@/components/shared/page-header";
 import type { InstalledExtension } from "@/lib/data/extension-packages";
 import { useRouter } from "@/lib/nav";
 import { ExtensionRow, SKELETON } from "./extension-list";
 import { ExtensionSettingsDialog, saveSettings } from "./settings-dialog";
 
-function Panel({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("platform.extensions");
+export function ExtensionsHeader() {
   const nav = useTranslations("shell.nav");
   return (
+    <PageHeader
+      title={
+        <span className="flex items-center gap-2">
+          {nav("label.extensions")}
+          <BetaChip />
+        </span>
+      }
+      description={nav("tip.extensionSettings")}
+    />
+  );
+}
+
+function Panel({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("platform.extensions");
+  return (
     <div className="space-y-3">
-      <PageHeader
-        title={nav("label.extensions")}
-        description={nav("tip.extensionSettings")}
-      />
+      <ExtensionsHeader />
       <SettingCard title={t("title")}>{children}</SettingCard>
     </div>
   );

@@ -2,5 +2,5 @@
 export const settingsPermission = (slug: string): string =>
   `ext.${slug}.settings.write`;
 
-/** The nav's word for somebody who holds it on at least one extension: the shell only, never a check. */
+/** The nav's word for an instance admin, or who holds it on at least one extension: the shell only, never a check. */
 export const EXTENSION_SETTINGS_NAV = "extension_settings";

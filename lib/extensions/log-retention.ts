@@ -67,6 +67,6 @@ export async function sweepExtensionLog(
         title: t("extensions.logFull.title"),
         body: t("extensions.logFull.body"),
       })),
-      path: "/settings/platform?tab=extensions",
+      path: "/settings/extensions",
     });
 }

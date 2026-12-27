@@ -153,7 +153,6 @@ export const SETTINGS_NAV: NavSection[] = [
         requires: HOSTING_NAV,
         requiresAdmin: true,
       },
-      // An instance admin has them on the Platform page instead.
       {
         label: "extensions",
         href: "/settings/extensions",

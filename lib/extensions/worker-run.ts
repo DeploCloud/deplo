@@ -257,7 +257,7 @@ async function runAdmitted(
           title: t("extensions.paused.title", { name: manifest.name }),
           body: t("extensions.paused.body"),
         })),
-        path: "/settings/platform?tab=extensions",
+        path: "/settings/extensions",
       });
     }
   }

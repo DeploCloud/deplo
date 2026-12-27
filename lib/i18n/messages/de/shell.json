@@ -106,7 +106,7 @@
       "users": "Benutzerverwaltung für die ganze Instanz",
       "instance": "Diese Instanz: Adresse, Updates, Branding und Migrationen",
       "extensions": "Seiten der hier installierten Erweiterungen",
-      "extensionSettings": "Einstellungen der Erweiterungen, die du konfigurieren darfst",
+      "extensionSettings": "Erweiterungen dieser Instanz und ihre Einstellungen",
       "teams": "Alle Teams dieser Instanz: eines sperren, schließen oder einschränken",
       "teamResources": "Der Plan deines Teams und was es nutzt",
       "networkLogs": "Wessen App sich verbunden oder einen Besuch beantwortet hat, für Missbrauchsmeldungen"

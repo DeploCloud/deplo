@@ -106,7 +106,7 @@
       "users": "Administration des utilisateurs de l'instance",
       "instance": "Cette instance : son adresse, ses mises à jour, son image de marque et ses migrations",
       "extensions": "Pages des extensions installées ici",
-      "extensionSettings": "Paramètres des extensions que vous pouvez configurer",
+      "extensionSettings": "Les extensions de cette instance et leurs paramètres",
       "teams": "Toutes les équipes de cette instance : suspendez, fermez ou limitez-en une",
       "teamResources": "Le plan de votre équipe et ce qu'elle utilise",
       "networkLogs": "À qui est l'App qui s'est connectée ou a servi une visite, pour les signalements d'abus"

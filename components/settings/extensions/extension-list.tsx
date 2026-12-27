@@ -173,23 +173,6 @@ export function ExtensionsView({
   );
 }
 
-const noop = () => {};
-
-export function ExtensionsSkeleton() {
-  return (
-    <ExtensionsView
-      list={{ kind: "loading" }}
-      upload={{ kind: "idle" }}
-      onUpload={noop}
-      onRetry={noop}
-      onUninstall={noop}
-      onSettings={noop}
-      onResume={async () => ({ ok: true })}
-      onDismiss={noop}
-    />
-  );
-}
-
 const canSet = (e: InstalledExtension) =>
   e.settings.length + e.webhooks.length > 0 || e.approvedDestinations !== null;
 
