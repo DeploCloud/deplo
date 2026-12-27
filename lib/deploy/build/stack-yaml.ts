@@ -193,6 +193,7 @@ export function parseStackVolumes(
 ): StackVolume[] {
   const doc = yaml.load(yamlText) as {
     services?: Record<string, { volumes?: unknown }>;
+    volumes?: Record<string, { name?: string } | null>;
   } | null;
   const list = doc?.services?.[service]?.volumes;
   if (!Array.isArray(list)) return [];
@@ -228,6 +229,9 @@ export function parseStackVolumes(
         },
       ];
     }
-    return [{ name: source, mountPath, readOnly }];
+    // A one-letter name has its volume's own as its key: see volumeKey.
+    const name =
+      doc?.volumes?.[source]?.name === source ? source.slice(-1) : source;
+    return [{ name, mountPath, readOnly }];
   });
 }

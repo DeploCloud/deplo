@@ -84,6 +84,18 @@ services:
   });
 });
 
+test("a one-letter volume is not taken for a Windows drive", () => {
+  const doc = buildDoc(`services:\n  web:\n    image: nginx\n`, {
+    volumes: [vol({ name: "d", mountPath: "/d" })],
+  });
+  assert.deepEqual(volsOf(doc.services.web as Svc & { volumes?: unknown }), [
+    "deplo-demo-d:/d",
+  ]);
+  assert.deepEqual(topVolumes(doc), {
+    "deplo-demo-d": { name: "deplo-demo-d" },
+  });
+});
+
 test("a volume with no service named stays where it always landed", () => {
   const doc = buildDoc(
     `

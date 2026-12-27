@@ -12,7 +12,7 @@ import type {
   ResourceLimits,
 } from "../../types/container";
 import type { DeploymentEnvironment } from "../../types/deployment";
-import { hostVolumeName } from "../../utils";
+import { hostVolumeName, volumeKey } from "../../utils";
 import { escapeComposeDollars } from "../compose-stack/compose-read";
 import { stackFilesDir } from "../deploy-key";
 import { certResolver } from "../domains";
@@ -179,7 +179,7 @@ export function renderCompose(opts: {
           ? v.hostPath
           : v.type === "app"
             ? `${filesDir}/${v.projectPath}`
-            : v.name;
+            : volumeKey(deployKey, v.name);
       return `${source}:${v.mountPath}${mountOptions(v)}`;
     }),
     ...(runsAgentProbe(opts.healthCheckKeys) ? [agentProbeMount()] : []),
@@ -197,7 +197,8 @@ export function renderCompose(opts: {
     ? "\nvolumes:\n" +
       namedVols
         .map(
-          (v) => `  ${v.name}:\n    name: ${hostVolumeName(deployKey, v.name)}`,
+          (v) =>
+            `  ${volumeKey(deployKey, v.name)}:\n    name: ${hostVolumeName(deployKey, v.name)}`,
         )
         .join("\n") +
       "\n"

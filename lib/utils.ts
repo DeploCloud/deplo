@@ -230,6 +230,11 @@ export function hostVolumeName(slug: string, name: string): string {
   return `deplo-${slug}-${name}`;
 }
 
+/** The volume's key in a stack file. Compose reads `d:/data` as a Windows path, so one letter never stands alone. */
+export function volumeKey(slug: string, name: string): string {
+  return /^[a-z]$/i.test(name) ? hostVolumeName(slug, name) : name;
+}
+
 export function isHexColor(input: string): boolean {
   return /^#?(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(input.trim());
 }

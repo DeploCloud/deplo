@@ -3,7 +3,7 @@ import "server-only";
 import type { MountPropagation } from "../../types/container";
 import { isUnnamedEntry } from "../../apps/unnamed-volumes";
 import { mountOptions } from "../../apps/volume-model";
-import { hostVolumeName } from "../../utils";
+import { hostVolumeName, volumeKey } from "../../utils";
 import { isReservedSharedName } from "../compose-lint/reserved-names";
 import {
   NON_BIND_TYPES,
@@ -182,8 +182,9 @@ export function injectAppVolumes(
       }
       source = `${input.filesDir}/${(v.projectPath ?? "").replace(/^\.\/+/, "")}`;
     } else {
-      let key = v.name;
-      for (let n = 2; takenKeys.has(key); n++) key = `${v.name}-${n}`;
+      const name = volumeKey(input.deployKey, v.name);
+      let key = name;
+      for (let n = 2; takenKeys.has(key); n++) key = `${name}-${n}`;
       takenKeys.add(key);
       topLevel[key] = { name: hostVolumeName(input.deployKey, v.name) };
       source = key;
