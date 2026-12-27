@@ -18,6 +18,7 @@ import {
   listGitConnections,
   readGitCredential,
   removeGitConnection,
+  testGitConnection,
   updateGitConnection,
 } from "./git-connections";
 import { resolveCloneUrl, redactCloneUrl } from "../git/clone-url";
@@ -526,4 +527,29 @@ test("GitLab's api scope covers the read one it implies", async () => {
   await seedGitlab("api");
   const [conn] = await asTeamA(() => listGitConnections());
   assert.deepEqual(conn!.missingAccess, []);
+});
+
+test("testing a connection whose host is down says so, and leaves its health alone", async (t) => {
+  await seedGitlab("api");
+  const [{ id }] = await asTeamA(() => listGitConnections());
+  const real = globalThis.fetch;
+  t.after(() => (globalThis.fetch = real));
+  const health = async () =>
+    (await asTeamA(() => listGitConnections()))[0].health;
+
+  globalThis.fetch = async () => {
+    throw new TypeError("fetch failed");
+  };
+  await assert.rejects(
+    asTeamA(() => testGitConnection(id)),
+    /couldn't reach gitlab\.acme\.com/,
+  );
+  assert.equal(await health(), "ok");
+
+  globalThis.fetch = async () => new Response("", { status: 401 });
+  await assert.rejects(
+    asTeamA(() => testGitConnection(id)),
+    /GitLab rejected the stored token/,
+  );
+  assert.equal(await health(), "failing");
 });

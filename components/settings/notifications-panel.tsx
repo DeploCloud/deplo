@@ -37,13 +37,15 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { gqlAction } from "@/lib/graphql-client";
 import { DEFAULT_ALERTS } from "@/lib/alerts";
-import { useRegisterPush } from "./register-push";
+import { PushRow } from "@/components/layout/mobile-phone-section";
+import { pushStoreKey, useRegisterPush } from "./register-push";
 import { ALL_CHANNELS } from "@/lib/types/notification";
 import { cn } from "@/lib/utils";
 import type {
   NotificationChannel,
   NotificationChannelInstance,
 } from "@/lib/types/notification";
+import type { TeamIdentity } from "@/lib/types/team";
 import { NotificationIllustration } from "@/components/settings/notification-illustration";
 import { NoChannelsArt } from "@/components/art/settings";
 
@@ -53,11 +55,13 @@ export function NotificationsPanel({
   initial,
   vapidPublicKey,
   canManage,
+  team,
   loading = false,
 }: {
   initial: NotificationChannelInstance[];
   vapidPublicKey: string;
   canManage: boolean;
+  team?: TeamIdentity;
   loading?: boolean;
 }) {
   const t = useTranslations("integrations.notifications");
@@ -97,6 +101,7 @@ export function NotificationsPanel({
   const unused = ALL_CHANNELS.filter(
     (kind) => !channels.some((c) => c.kind === kind),
   );
+  const firstPush = channels.find((c) => c.kind === "push")?.id;
   const onCount = channels.filter((c) => c.enabled).length;
   const dirty = JSON.stringify({ draft, secrets }) !== snapshot;
 
@@ -172,10 +177,15 @@ export function NotificationsPanel({
     }
   }
 
+  async function subscribeHere(): Promise<boolean> {
+    const endpoint = await registerPush(vapidPublicKey);
+    if (endpoint && team) localStorage.setItem(pushStoreKey(team.id), endpoint);
+    return endpoint !== null;
+  }
+
   async function toggle(on: boolean) {
     if (!draft) return;
-    if (draft.kind === "push" && on && !(await registerPush(vapidPublicKey)))
-      return;
+    if (draft.kind === "push" && on && !(await subscribeHere())) return;
     patchDraft({ enabled: on });
   }
 
@@ -183,8 +193,7 @@ export function NotificationsPanel({
     instance: NotificationChannelInstance,
     on: boolean,
   ) {
-    if (instance.kind === "push" && on && !(await registerPush(vapidPublicKey)))
-      return;
+    if (instance.kind === "push" && on && !(await subscribeHere())) return;
     setPendingEnabled((p) => ({ ...p, [instance.id]: on }));
     const res = await gqlAction(
       `mutation($id: ID, $input: NotificationChannelInput!) { saveNotificationChannel(id: $id, input: $input) { id } }`,
@@ -258,14 +267,23 @@ export function NotificationsPanel({
               </div>
               <div className="grid items-start gap-3 sm:grid-cols-2">
                 {channels.map((instance) => (
-                  <ChannelRow
-                    key={instance.id}
-                    instance={instance}
-                    canManage={canManage}
-                    onOpen={() => openChannel(instance)}
-                    onDelete={() => setDeleting(instance)}
-                    onToggle={(on) => void setEnabled(instance, on)}
-                  />
+                  <div key={instance.id} className="min-w-0 space-y-3">
+                    <ChannelRow
+                      instance={instance}
+                      canManage={canManage}
+                      onOpen={() => openChannel(instance)}
+                      onDelete={() => setDeleting(instance)}
+                      onToggle={(on) => void setEnabled(instance, on)}
+                    />
+                    {team && instance.id === firstPush && (
+                      <PushRow
+                        key={String(instance.enabled)}
+                        team={team}
+                        canManageAlerts={canManage}
+                        Row={DeviceRow}
+                      />
+                    )}
+                  </div>
                 ))}
               </div>
               {canManage && unused.length > 0 && (
@@ -536,6 +554,24 @@ function KindTile({
         </span>
       </span>
     </button>
+  );
+}
+
+function DeviceRow({
+  icon: Icon,
+  title,
+  sub,
+  trail,
+}: Parameters<Parameters<typeof PushRow>[0]["Row"]>[0]) {
+  return (
+    <Card className="flex items-center gap-3 p-3">
+      <Icon className="size-4 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium">{title}</span>
+        <span className="mt-1 block text-xs text-muted-foreground">{sub}</span>
+      </span>
+      {trail}
+    </Card>
   );
 }
 

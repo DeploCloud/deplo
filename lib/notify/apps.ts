@@ -17,6 +17,10 @@ const lastSeen = ((globalThis as Record<symbol, unknown>)[KEY] ??= new Map<
   Set<string>
 >()) as Map<string, Set<string>>;
 
+const HEALTHY_KEY = Symbol.for("deplo.notify.crashloop.healthy");
+const lastHealthy = ((globalThis as Record<symbol, unknown>)[HEALTHY_KEY] ??=
+  new Map<string, Set<string>>()) as Map<string, Set<string>>;
+
 // app id -> the server it was alerted on.
 const ALERTED_KEY = Symbol.for("deplo.notify.crashloop.alerted-by-server");
 const alerted = ((globalThis as Record<symbol, unknown>)[ALERTED_KEY] ??=
@@ -40,9 +44,14 @@ export async function reportAppHealth(
   const previous = lastSeen.get(serverId) ?? new Set<string>();
   lastSeen.set(serverId, new Set(crashing));
 
+  // A crash loop is up for a moment between two crashes: one healthy reading is no recovery.
+  const healthyBefore = lastHealthy.get(serverId);
+  lastHealthy.set(serverId, new Set(healthy));
   const recovered = healthy.filter(
     (id) =>
-      alerted.delete(id) && shouldFire("app_crash_loop", `app:${id}`, "ok"),
+      healthyBefore?.has(id) &&
+      alerted.delete(id) &&
+      shouldFire("app_crash_loop", `app:${id}`, "ok"),
   );
   pruneAlerted(alerted, serverId, new Set([...crashing, ...healthy]));
   const confirmed = crashing.filter((id) => previous.has(id));

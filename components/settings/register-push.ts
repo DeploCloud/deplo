@@ -4,6 +4,9 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { gqlAction } from "@/lib/graphql-client";
 
+// One browser subscription serves every team: this says which of them asked for alerts here.
+export const pushStoreKey = (teamId: string) => `deplo.push.${teamId}`;
+
 // Asks for permission, subscribes this browser and registers it in the active team. Null when it could not.
 export function useRegisterPush() {
   const t = useTranslations("integrations.notifications.push");

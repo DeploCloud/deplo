@@ -18,6 +18,10 @@ const SETTINGS_ID = "default";
 
 const PUSH_TIMEOUT_MS = 5_000;
 
+// A push service refuses more than 4096 bytes, and the encryption adds about 100 of them.
+const PAYLOAD_MAX_BYTES = 3_900;
+const TITLE_MAX_BYTES = 1_000;
+
 export interface PushSubscriptionInput {
   endpoint: string;
   p256dh: string;
@@ -147,6 +151,30 @@ async function teamRecipients<T extends { userId: string }>(
   return rows.filter((r) => allowed.has(r.userId));
 }
 
+// `max` counts the bytes the text takes inside the JSON.
+function cutToBytes(text: string, max: number): string {
+  const bytes = (s: string) => Buffer.byteLength(JSON.stringify(s)) - 2;
+  if (bytes(text) <= max) return text;
+  let out = "";
+  let left = max - bytes("…");
+  for (const { segment } of new Intl.Segmenter().segment(text)) {
+    left -= bytes(segment);
+    if (left < 0) break;
+    out += segment;
+  }
+  return `${out}…`;
+}
+
+export function pushPayload(
+  msg: Pick<AlertMessage, "title" | "body" | "url">,
+): string {
+  const title = cutToBytes(msg.title, TITLE_MAX_BYTES);
+  const json = (body: string) => JSON.stringify({ title, body, url: msg.url });
+  return json(
+    cutToBytes(msg.body, PAYLOAD_MAX_BYTES - Buffer.byteLength(json(""))),
+  );
+}
+
 export async function sendWebPushTo(
   teamId: string,
   userId: string | null,
@@ -188,10 +216,8 @@ export async function sendWebPushTo(
   webpush.setVapidDetails("mailto:alerts@deplo.build", publicKey, privateKey);
 
   const locales = await userLocales([...new Set(subs.map((s) => s.userId))]);
-  const payload = (userId: string) => {
-    const m = inLocale(msg, locales.get(userId)!);
-    return JSON.stringify({ title: m.title, body: m.body, url: m.url });
-  };
+  const payload = (userId: string) =>
+    pushPayload(inLocale(msg, locales.get(userId)!));
   const gone: string[] = [];
   const results = await Promise.allSettled(
     subs.map(async (s) => {

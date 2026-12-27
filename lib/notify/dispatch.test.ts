@@ -137,7 +137,37 @@ test("one alert reaches every enabled channel, in each one's own shape", async (
     text: `*api failed to deploy*\n${body}\n${link}`,
   });
   assert.deepEqual(by("msteams").body, {
-    text: `**api failed to deploy**\n\n${body}\n${link}`,
+    type: "message",
+    attachments: [
+      {
+        contentType: "application/vnd.microsoft.card.adaptive",
+        content: {
+          $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
+          type: "AdaptiveCard",
+          version: "1.4",
+          body: [
+            {
+              type: "RichTextBlock",
+              inlines: [
+                {
+                  type: "TextRun",
+                  text: "api failed to deploy",
+                  size: "Medium",
+                  weight: "Bolder",
+                },
+              ],
+            },
+            {
+              type: "RichTextBlock",
+              inlines: [{ type: "TextRun", text: body }],
+            },
+          ],
+          actions: [
+            { type: "Action.OpenUrl", title: "Open in Deplo", url: link },
+          ],
+        },
+      },
+    ],
   });
   const generic = by("ops").body as Record<string, unknown>;
   assert.equal(generic.event, "deployment_failed");

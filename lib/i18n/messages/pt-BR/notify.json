@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Evento",
     "alerts": "Alertas",
+    "open": "Abrir no {brand}",
     "test": {
       "title": "Alerta de teste do {brand}",
       "body": "Este canal está configurado corretamente."
@@ -96,7 +97,7 @@
     "failed": "O backup de {label} falhou",
     "missed": {
       "title": "Backup agendado de {label} perdido",
-      "body": "No horário dele, {why, select, restore {havia uma restauração em andamento} other {outro backup ainda estava em andamento}}. O próximo roda como planejado."
+      "body": "No horário dele, {why, select, down {não havia nada em execução, então nada foi salvo. Inicie de novo e o próximo roda como planejado.} restore {havia uma restauração em andamento. O próximo roda como planejado.} other {outro backup ainda estava em andamento. O próximo roda como planejado.}}"
     },
     "done": {
       "title": "Backup de {label} concluído",

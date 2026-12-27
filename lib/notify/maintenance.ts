@@ -197,19 +197,20 @@ async function checkCustomCertificates(): Promise<void> {
 async function checkGitConnections(): Promise<void> {
   const rows = await getDb().select().from(gitConnectionsTable);
   for (const row of rows) {
+    let token: string | null = null;
     let patch: Awaited<ReturnType<typeof probeCredential>>;
     try {
+      token = decryptSecretOrThrow(row.tokenEnc, "This git connection's token");
       patch = await probeCredential({
         provider: row.provider as GitProviderId,
         baseUrl: row.baseUrl,
         username: row.username,
         allowPrivate: row.allowPrivateEndpoint,
-        token: decryptSecretOrThrow(
-          row.tokenEnc,
-          "This git connection's token",
-        ),
+        token,
       });
     } catch (e) {
+      // The host is down or slow, which says nothing about the token: its last answer stands.
+      if (token !== null) continue;
       patch = {
         health: "failing",
         healthError: (e as Error).message,

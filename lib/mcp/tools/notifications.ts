@@ -20,7 +20,10 @@ const channelInput = z.object({
   smtpHost: z.string().optional(),
   smtpPort: z.number().int().optional(),
   smtpUser: z.string().optional(),
-  alerts: z.array(z.enum(ALL_ALERTS as [AlertKey, ...AlertKey[]])).optional(),
+  alerts: z
+    .array(z.enum(ALL_ALERTS as [AlertKey, ...AlertKey[]]))
+    .optional()
+    .describe("Omit for the usual ones, or to keep them on an edit."),
   secrets: z
     .object({ secret: z.string().optional(), secret2: z.string().optional() })
     .optional()

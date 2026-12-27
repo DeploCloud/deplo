@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createTranslator } from "next-intl";
+
 import { ALERT_CATEGORIES } from "../alerts";
 import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
 import { sendEmail, type EmailConfig } from "./email";
@@ -120,7 +122,7 @@ export async function sendToChannel(
       await postJson(
         channel.webhookUrl,
         "Microsoft Teams webhook URL",
-        { text: `**${msg.title}**\n\n${msg.body}${linkLine(msg)}` },
+        teamsPayload(msg, locale),
         signal,
       );
       return;
@@ -136,6 +138,8 @@ export async function sendToChannel(
 const TELEGRAM_MAX = 4096;
 const DISCORD_TITLE_MAX = 256;
 const DISCORD_DESCRIPTION_MAX = 4096;
+const TEAMS_TITLE_MAX = 256;
+const TEAMS_BODY_MAX = 4096;
 
 function cut(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -151,7 +155,11 @@ function linkLine(msg: AlertMessage): string {
 }
 
 function discordPayload(msg: AlertMessage, locale: Locale) {
-  const alerts = messagesFor(locale).integrations.alerts;
+  const t = createTranslator({
+    locale,
+    messages: messagesFor(locale),
+    namespace: "integrations.alerts",
+  });
   const category = ALERT_CATEGORIES.find((c) => c.alerts.includes(msg.key));
   return {
     username: brandName(),
@@ -160,7 +168,7 @@ function discordPayload(msg: AlertMessage, locale: Locale) {
         author: {
           name: notifyText(locale, "channel.author", {
             category: category
-              ? alerts.categories[category.key].label
+              ? t(`categories.${category.key}.label`)
               : notifyText(locale, "channel.alerts"),
           }),
         },
@@ -171,11 +179,51 @@ function discordPayload(msg: AlertMessage, locale: Locale) {
         fields: [
           {
             name: notifyText(locale, "channel.event"),
-            value: alerts.catalog[msg.key].label,
+            value: t(`catalog.${msg.key}.label`),
             inline: true,
           },
         ],
         timestamp: msg.ts,
+      },
+    ],
+  };
+}
+
+// A workflow posts only an adaptive card. Text runs, because a TextBlock reads Markdown.
+function teamsPayload(msg: AlertMessage, locale: Locale) {
+  const text = (run: { text: string; size?: string; weight?: string }) => ({
+    type: "RichTextBlock",
+    inlines: [{ type: "TextRun", ...run }],
+  });
+  return {
+    type: "message",
+    attachments: [
+      {
+        contentType: "application/vnd.microsoft.card.adaptive",
+        content: {
+          $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
+          type: "AdaptiveCard",
+          version: "1.4",
+          body: [
+            text({
+              text: cut(msg.title, TEAMS_TITLE_MAX),
+              size: "Medium",
+              weight: "Bolder",
+            }),
+            text({ text: cut(msg.body, TEAMS_BODY_MAX) }),
+          ],
+          ...(msg.url
+            ? {
+                actions: [
+                  {
+                    type: "Action.OpenUrl",
+                    title: notifyText(locale, "channel.open"),
+                    url: msg.url,
+                  },
+                ],
+              }
+            : {}),
+        },
       },
     ],
   };

@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Evento",
     "alerts": "Alertas",
+    "open": "Abrir en {brand}",
     "test": {
       "title": "Alerta de prueba de {brand}",
       "body": "Este canal está bien configurado."
@@ -96,7 +97,7 @@
     "failed": "Falló la copia de seguridad de {label}",
     "missed": {
       "title": "Copia de seguridad programada de {label} omitida",
-      "body": "A su hora {why, select, restore {había una restauración en curso} other {había otra copia de seguridad en curso}}. La siguiente se hará según lo previsto."
+      "body": "A su hora {why, select, down {no estaba en ejecución, así que no se guardó nada. Cuando vuelva a estar en ejecución, la siguiente se hará según lo previsto.} restore {había una restauración en curso. La siguiente se hará según lo previsto.} other {había otra copia de seguridad en curso. La siguiente se hará según lo previsto.}}"
     },
     "done": {
       "title": "Copia de seguridad de {label} completada",

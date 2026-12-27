@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Event",
     "alerts": "Alerts",
+    "open": "Open in {brand}",
     "test": {
       "title": "{brand} test alert",
       "body": "This channel is wired up correctly."
@@ -96,7 +97,7 @@
     "failed": "Backup of {label} failed",
     "missed": {
       "title": "Scheduled backup of {label} missed",
-      "body": "{why, select, restore {A restore of it was running} other {Another backup of it was still running}} at its time. The next one runs as planned."
+      "body": "{why, select, down {It was not running at its time, so nothing was saved. Start it again and the next one runs as planned.} restore {A restore of it was running at its time. The next one runs as planned.} other {Another backup of it was still running at its time. The next one runs as planned.}}"
     },
     "done": {
       "title": "Backed up {label}",

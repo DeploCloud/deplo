@@ -31,6 +31,7 @@ import { DISCORD_URL, GITHUB_URL } from "@/lib/links";
 import { docsUrl } from "@/lib/docs";
 import { useBrand } from "@/components/brand/brand-provider";
 import type { PublicUser } from "@/lib/types/identity";
+import { stopPushHere } from "./pwa";
 import type { NavLabel } from "./nav-config/nav-item";
 
 const ACCOUNT_LINKS: {
@@ -75,6 +76,7 @@ export function UserMenu({
   const locale = useLocale();
   const nav = useTranslations("shell.nav");
   async function handleLogout() {
+    stopPushHere();
     await gqlAction(`mutation { logout }`);
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load drops the signed-out session's cached pages
     window.location.assign("/login");

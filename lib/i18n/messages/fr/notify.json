@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Événement",
     "alerts": "Alertes",
+    "open": "Ouvrir dans {brand}",
     "test": {
       "title": "Alerte de test de {brand}",
       "body": "Ce canal est correctement configuré."
@@ -96,7 +97,7 @@
     "failed": "Échec de la sauvegarde de {label}",
     "missed": {
       "title": "Sauvegarde planifiée de {label} manquée",
-      "body": "À l'heure prévue, {why, select, restore {une restauration était en cours} other {une autre sauvegarde était encore en cours}}. La prochaine aura lieu comme prévu."
+      "body": "À l'heure prévue, {why, select, down {rien ne s'exécutait, donc rien n'a été sauvegardé. Redémarrez et la prochaine aura lieu comme prévu.} restore {une restauration était en cours. La prochaine aura lieu comme prévu.} other {une autre sauvegarde était encore en cours. La prochaine aura lieu comme prévu.}}"
     },
     "done": {
       "title": "Sauvegarde de {label} terminée",

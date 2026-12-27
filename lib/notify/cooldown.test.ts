@@ -64,3 +64,12 @@ test("a security fix nags again after three days, not before", () => {
   );
   assert.equal(shouldFire("deplo_security_fix", "x", "v1.2.0", 3 * day), true);
 });
+
+test("a broken git connection is repeated once a day, not on every sweep", () => {
+  const hour = 60 * 60_000;
+  const fire = (at: number) =>
+    shouldFire("git_connection_failing", "gitconn:a", "failing", at);
+  assert.equal(fire(0), true);
+  assert.equal(fire(6 * hour), false);
+  assert.equal(fire(24 * hour), true);
+});

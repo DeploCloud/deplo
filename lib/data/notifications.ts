@@ -165,21 +165,27 @@ const port = (v: unknown): number => {
   return Number.isInteger(n) && n > 0 && n <= 65535 ? n : 587;
 };
 
-export function parseChannelInput(raw: unknown): NotificationChannelInput {
+/** `was` is what an input that leaves out `enabled` or `alerts` keeps: a new channel is on, with the usual alerts. */
+export function parseChannelInput(
+  raw: unknown,
+  was: Pick<NotificationChannelInput, "enabled" | "alerts"> = {
+    enabled: true,
+    alerts: DEFAULT_ALERTS,
+  },
+): NotificationChannelInput {
   const i = (raw ?? {}) as Partial<NotificationChannelInput>;
   const kind = str(i.kind) as NotificationChannel;
   if (!ALL_CHANNELS.includes(kind))
     throw userError("integrations.notifications.unknownKind");
-  const wanted = new Set(
-    Array.isArray(i.alerts) ? (i.alerts as unknown[]) : [],
-  );
+  const alerts: unknown = i.alerts ?? was.alerts;
+  const wanted = new Set(Array.isArray(alerts) ? (alerts as unknown[]) : []);
   const secrets = (i.secrets ?? {}) as NonNullable<
     NotificationChannelInput["secrets"]
   >;
   return {
     kind,
     name: str(i.name),
-    enabled: bool(i.enabled),
+    enabled: bool(i.enabled ?? was.enabled),
     url: str(i.url),
     target: str(i.target),
     emailFrom: str(i.emailFrom),
@@ -204,9 +210,17 @@ export async function saveNotificationChannel(
   raw: unknown,
 ): Promise<NotificationChannelInstance> {
   const teamId = (await requireCapability("manage_notifications")).teamId;
-  const next = parseChannelInput(raw);
   const prev = id ? await channelRow(teamId, id) : null;
   if (id && !prev) throw userError("integrations.notifications.notFound");
+  const next = parseChannelInput(
+    raw,
+    prev
+      ? {
+          enabled: prev.enabled,
+          alerts: (await alertsForChannels([prev.id])).get(prev.id)!,
+        }
+      : undefined,
+  );
   // A token read the URL masked; sending the mask back unchanged keeps the stored one.
   if (prev?.url && next.url === maskUrl(prev.url)) next.url = prev.url;
 

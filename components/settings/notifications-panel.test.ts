@@ -17,8 +17,11 @@ import {
 } from "@/lib/types/notification";
 import { NotificationsPanel } from "./notifications-panel";
 
-const channel = (kind: NotificationChannel): NotificationChannelInstance => ({
-  id: kind,
+const channel = (
+  kind: NotificationChannel,
+  at: number,
+): NotificationChannelInstance => ({
+  id: `${kind}${at}`,
   kind,
   name: "",
   enabled: true,
@@ -50,6 +53,7 @@ const drawn = (kinds: readonly NotificationChannel[], canManage = true) =>
               initial: kinds.map(channel),
               vapidPublicKey: "",
               canManage,
+              team: { id: "team_a", name: "Acme", slug: "a", avatarUrl: null },
             }),
           ),
         ),
@@ -68,4 +72,12 @@ test("nothing is offered with every kind added, none added, or no permission", (
   assert.doesNotMatch(drawn(ALL_CHANNELS), /More channels/);
   assert.doesNotMatch(drawn([]), /More channels/);
   assert.doesNotMatch(drawn(["discord"], false), /More channels/);
+});
+
+test("a push channel comes with a switch for this device alone, once", () => {
+  const rows = (kinds: NotificationChannel[]) =>
+    drawn(kinds).split(">Notifications on this device<").length - 1;
+  assert.equal(rows(["discord"]), 0);
+  assert.equal(rows(["discord", "push"]), 1);
+  assert.equal(rows(["push", "push"]), 1);
 });

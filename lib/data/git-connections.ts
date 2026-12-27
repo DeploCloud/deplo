@@ -37,7 +37,7 @@ import { recordActivity } from "./activity";
 import type { GitRepo } from "../types/build";
 import type { GitConnection, GitProviderId } from "../types/git";
 import { randomBytes } from "node:crypto";
-import { userError } from "../i18n/user-error";
+import { UserError, userError } from "../i18n/user-error";
 import { activityText } from "../i18n/activity-text";
 
 export interface GitConnectionDTO extends GitConnection {
@@ -393,7 +393,13 @@ export async function testGitConnection(id: string): Promise<GitConnectionDTO> {
   const teamId = await requireActiveTeamId();
   const cred = await requireOwnCredential(id);
   const adapter = providerFor(cred.provider);
-  const patch = await probeCredential(cred);
+  const patch = await probeCredential(cred).catch((e) => {
+    throw e instanceof UserError
+      ? e
+      : userError("integrations.clone.unreachable", {
+          host: new URL(cred.baseUrl).host,
+        });
+  });
   const updated = await getDb()
     .update(gitConnectionsTable)
     .set(patch)
@@ -414,6 +420,7 @@ export async function testGitConnection(id: string): Promise<GitConnectionDTO> {
   return toDTO(updated[0], await appCountFor(id, teamId));
 }
 
+/** Throws when the host said nothing about the token: only a refusal makes it failing. */
 export async function probeCredential(
   cred: GitCredential,
 ): Promise<Partial<typeof gitConnectionsTable.$inferInsert>> {
@@ -433,9 +440,14 @@ export async function probeCredential(
       lastCheckedAt: nowIso(),
     };
   } catch (e) {
+    if (
+      !(e instanceof UserError) ||
+      !["401", "403"].includes(String(e.params?.status))
+    )
+      throw e;
     return {
       health: "failing",
-      healthError: (e as Error).message.slice(0, 300),
+      healthError: e.message.slice(0, 300),
       lastCheckedAt: nowIso(),
     };
   }

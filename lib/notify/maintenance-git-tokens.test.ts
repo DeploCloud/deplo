@@ -15,13 +15,14 @@ let db: TestDb;
 let pg: PGlite;
 const realFetch = globalThis.fetch;
 const dialed: string[] = [];
+let answer = 503;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
   globalThis.fetch = (async (input: string | URL | Request) => {
     dialed.push(String(input instanceof Request ? input.url : input));
-    return new Response("{}", { status: 503 });
+    return new Response("{}", { status: answer });
   }) as typeof fetch;
 });
 
@@ -85,4 +86,17 @@ test("a git host an admin allowed on a private address is asked there, not refus
   });
   await runMaintenanceSweep();
   assert.ok(dialed.some((u) => u.startsWith("http://10.0.0.9")));
+});
+
+test("a git host that is down does not fail the connection, a refused token does", async () => {
+  const health = async () => {
+    await runMaintenanceSweep();
+    const [row] = await db.select().from(gitConnectionsTable);
+    return row.health;
+  };
+  assert.equal(await health(), "ok");
+  answer = 401;
+  assert.equal(await health(), "failing");
+  answer = 503;
+  assert.equal(await health(), "failing", "still the last thing it said");
 });

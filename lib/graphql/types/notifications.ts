@@ -72,7 +72,7 @@ const ChannelSecretsInput = builder.inputType(
 
 const ChannelInput = builder.inputType("NotificationChannelInput", {
   description:
-    "A channel's settings. Only `kind` is required; send the fields that kind uses.",
+    "A channel's settings. Only `kind` is required; send the fields that kind uses. Without `enabled` or `alerts` a new channel is on with the usual alerts, and an existing one keeps its own.",
   fields: (t) => ({
     kind: t.field({ type: ChannelKindEnum, required: true }),
     name: t.string({ required: false }),

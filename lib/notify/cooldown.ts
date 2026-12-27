@@ -36,6 +36,7 @@ const COOLDOWN_MS: Partial<Record<AlertKey, number>> = {
   deplo_security_fix: 3 * 24 * 60 * 60_000,
   certificate_expiring: 24 * 60 * 60_000,
   git_access_missing: 24 * 60 * 60_000,
+  git_connection_failing: 24 * 60 * 60_000,
   domain_dns_drift: 24 * 60 * 60_000,
   failed_logins: 15 * 60_000,
   extension_log_full: 7 * 24 * 60 * 60_000,

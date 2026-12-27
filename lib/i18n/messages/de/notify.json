@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Ereignis",
     "alerts": "Warnungen",
+    "open": "In {brand} öffnen",
     "test": {
       "title": "Testwarnung von {brand}",
       "body": "Dieser Kanal ist richtig eingerichtet."
@@ -96,7 +97,7 @@
     "failed": "Backup von {label} fehlgeschlagen",
     "missed": {
       "title": "Geplantes Backup von {label} verpasst",
-      "body": "Zu seiner Zeit {why, select, restore {lief eine Wiederherstellung davon} other {lief noch ein anderes Backup davon}}. Das nächste läuft wie geplant."
+      "body": "Zu seiner Zeit {why, select, down {lief nichts, was gesichert werden konnte. Starte es wieder, dann läuft das nächste wie geplant.} restore {lief eine Wiederherstellung davon. Das nächste läuft wie geplant.} other {lief noch ein anderes Backup davon. Das nächste läuft wie geplant.}}"
     },
     "done": {
       "title": "{label} gesichert",
