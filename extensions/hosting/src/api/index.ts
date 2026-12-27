@@ -2,6 +2,7 @@ import type { WebhookAnswer, WebhookRequest } from "@deplocloud/sdk/manifest";
 import { sha256 } from "../shared/crypto";
 import type { Budget } from "../shared/host";
 import { logRequest } from "../shared/log";
+import { loadPanel } from "../shared/service";
 import {
   type ApiCode,
   type IntegrationRow,
@@ -143,6 +144,7 @@ export async function handleBilling(
           "billing",
           "This address is not part of the billing API.",
         );
+      await loadPanel();
       return route.run(Object.assign(asked, { integration: who.integration! }));
     })();
     if (done.ok) {

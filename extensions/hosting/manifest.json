@@ -3,7 +3,7 @@
   "slug": "hosting",
   "name": "Hosting",
   "description": "Sells ready Apps and resource packages to your customers, driven by your billing system.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "DeploCloud",
     "url": "https://deplo.build"

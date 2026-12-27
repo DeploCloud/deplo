@@ -210,6 +210,16 @@ test("two orders of a new customer at once make one user and one team", async ()
   assert.notEqual(a.app_id, b.app_id);
 });
 
+test("one service sold with no memory limit leaves its team with none", async () => {
+  const lab = await ordered({})();
+  await lab.seed({
+    services: [anOrder({ id: "svc_2", order_id: "1043", memory_mb: null })],
+  });
+  await lab.settle();
+  const [team] = [...lab.deplo.teams.values()];
+  assert.deepEqual([team.quota?.memoryMb, team.quota?.cpuMillis], [null, 2000]);
+});
+
 test("two Apps of one team whose answers were lost are not taken for one another", async () => {
   const lab = await ordered({})();
   await lab.seed({

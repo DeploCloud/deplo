@@ -319,8 +319,11 @@ export async function writeQuota(teamId: string, sold: ServiceRow[]) {
       | "databases"
       | "backup_gb",
   ) => {
-    const values = sold.map((s) => s[limit]).filter((v) => v !== null);
-    return values.length ? values.reduce((a, b) => a + b, 0) : null;
+    const values = sold.map((s) => s[limit]);
+    // One service without this limit leaves its team without it.
+    return values.includes(null)
+      ? null
+      : values.reduce<number>((a, b) => a + b!, 0);
   };
   const newest = [...sold]
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))

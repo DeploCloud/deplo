@@ -52,7 +52,8 @@ const guarded =
     // Deplo counts from here: the panel's address may take a while to come.
     const time = budget();
     try {
-      await loadPanel();
+      // A billing shows its key first: whoever has none makes no call of Deplo's.
+      if (name !== "billing") await loadPanel();
       return await run(time, ...args);
     } catch (e) {
       const code = codeOf(e);

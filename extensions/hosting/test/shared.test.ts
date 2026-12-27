@@ -25,6 +25,7 @@ import {
 } from "../src/shared/store";
 import type { ProductRow, ServiceRow, State } from "../src/shared/types";
 import { DeploError } from "@deplocloud/sdk/test";
+import { connected, KEY_A } from "./api-helpers";
 import { problems } from "./contract";
 import { aCustomer, anIp, aProduct, aService, billing, hosting } from "./host";
 
@@ -308,18 +309,17 @@ test("a handler that throws becomes a value, and the text has no secret", async 
     lines.push(a.join(" "));
   });
   try {
-    const host = hosting({
-      "hosting.settings.write": () => {
-        throw new DeploError("UNAVAILABLE", `no ${secret}`);
-      },
-    });
+    const host = await connected();
+    host.answers["hosting.settings.write"] = () => {
+      throw new DeploError("UNAVAILABLE", `no ${secret}`);
+    };
     const fn = await host.call<{ ok: boolean; error: { code: string } }>(
       "customers.list",
       { page: 0 },
     );
     assert.equal(fn.ok, false);
     assert.equal(fn.error.code, "unavailable");
-    const hook = await billing(host, "GET", "/ping");
+    const hook = await billing(host, "GET", "/ping", undefined, KEY_A);
     assert.equal(hook.status, 503);
     assert.deepEqual(problems("Error", hook.json), []);
     await host.schedule("reconcile");
@@ -335,12 +335,17 @@ test("a handler that throws becomes a value, and the text has no secret", async 
 });
 
 test("over the calls of a minute the billing is told when to come back", async () => {
-  const host = hosting({
-    "hosting.settings.write": () => {
-      throw new DeploError("RATE_LIMITED", "too many calls");
-    },
-  });
-  const { status, headers, json } = await billing(host, "GET", "/ping");
+  const host = await connected();
+  host.answers["hosting.settings.write"] = () => {
+    throw new DeploError("RATE_LIMITED", "too many calls");
+  };
+  const { status, headers, json } = await billing(
+    host,
+    "GET",
+    "/ping",
+    undefined,
+    KEY_A,
+  );
   assert.equal(status, 503);
   assert.equal(json.error.code, "unavailable");
   assert.ok(Number(headers["retry-after"]) > 0);

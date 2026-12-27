@@ -61,6 +61,22 @@ test("a wrong key, an unknown prefix and a disabled integration are the same 401
   assert.match([...seen][0], /"status":401.*invalid_key/);
 });
 
+test("a request with no key that passes asks Deplo for nothing but its own tables", async () => {
+  const host = await connected();
+  const asked = async (key: string | undefined, path: string) => {
+    const { status } = await billing(host, "GET", path, undefined, key);
+    const others = host.calls.filter((c) => !c.action.startsWith("storage."));
+    return [status, ...others.map((c) => c.action)];
+  };
+  for (const key of [undefined, "wrong", `${KEY_A.slice(0, -1)}z`])
+    assert.deepEqual(await asked(key, "/ping"), [401]);
+  assert.deepEqual(await asked(KEY_A, "/nothing"), [404]);
+  assert.deepEqual(await asked(KEY_A, "/ping"), [
+    200,
+    "hosting.settings.write",
+  ]);
+});
+
 test("with billing B's key: A's orders and customers are 404, and lists and usage leave them out", async () => {
   const host = await connected();
   const user = host.deplo.addUser({ email: ORDER.customer.email });

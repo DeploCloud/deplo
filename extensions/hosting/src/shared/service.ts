@@ -61,7 +61,7 @@ export function soldBy(product: ProductRow, addons: Addons): Result<Sold> {
 
 let panel = "https://localhost";
 
-/** Reads the panel's address, which `staffUrl` needs: the worker runs it before every handler. */
+/** Reads the panel's address, which `staffUrl` needs: run before every handler, a billing's once its key passed. */
 export async function loadPanel(): Promise<void> {
   panel = (await call("hosting.settings.write", { op: "read" })).panelUrl;
 }
