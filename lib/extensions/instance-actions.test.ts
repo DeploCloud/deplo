@@ -354,7 +354,7 @@ test("a worker's calls are judged on the click's own sign-in, not on whoever sta
   await twoFactor(STAFF, false);
   await twoFactor(USER_1, true);
   await seedPasskey(STAFF);
-  await db.update(instanceSettings).set({ betaFeaturesEnabled: true });
+  await db.update(instanceSettings).set({ extensionsEnabled: true });
   const permission = "ext.probe.staff";
   await grantInstance(db, STAFF, permission);
   const probe = await install(

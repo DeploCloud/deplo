@@ -63,11 +63,16 @@ export function localizeManifest<T extends Partial<Manifest>>(
   manifest: T,
   messages: Messages,
 ): T {
-  const { name, description, user_permissions, webhooks, settings } = manifest;
+  const { name, description, ui, user_permissions, webhooks, settings } =
+    manifest;
   return {
     ...manifest,
     name: messages.name ?? name,
     description: messages.description ?? description,
+    ui: ui && {
+      ...ui,
+      pages: ui.pages?.map((p) => ({ ...p, title: pageText(messages, p) })),
+    },
     user_permissions: user_permissions?.map((u) => ({
       ...u,
       label: permissionText(messages, u),

@@ -4,7 +4,7 @@ export function sidebarMenuFor(pathname: string): {
   inAppSettings: boolean;
   inDbSettings: boolean;
   inSettings: boolean;
-  menu: "main" | "service" | "service-settings" | "settings" | "extensions";
+  menu: "main" | "service" | "service-settings" | "settings";
 } {
   const appSlug = pathname.match(/^\/apps\/([^/]+)/)?.[1] ?? null;
   const dbId = pathname.match(/^\/storage\/databases\/([^/]+)/)?.[1] ?? null;
@@ -27,9 +27,7 @@ export function sidebarMenuFor(pathname: string): {
           : "service"
         : inSettings
           ? "settings"
-          : onSubRoute(pathname, "", "/extensions")
-            ? "extensions"
-            : "main",
+          : "main",
   };
 }
 

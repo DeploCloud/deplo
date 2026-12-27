@@ -419,12 +419,14 @@
   },
   "betaFeatures": {
     "title": "Funções beta",
-    "description": "Funções ainda em teste, para todas as equipes.",
-    "descriptionNone": "Funções ainda em teste, para todas as equipes. Nenhuma no momento.",
-    "notInUse": "Não usada.",
-    "confirmTitle": "Desativar as funções beta?",
-    "inUse": "{label}: {usage}.",
-    "confirm": "Desativar"
+    "description": "Funções ainda em teste, para todas as equipes. Ative as que quiser.",
+    "features": {
+      "extensions": {
+        "label": "Extensões",
+        "description": "Instale pacotes que adicionam funções ao painel.",
+        "inUse": "{count, plural, one {# instalada} other {# instaladas}}"
+      }
+    }
   },
   "teamAgents": {
     "art": "Vários agentes de IA chegando ao {brand} por um único interruptor",
@@ -542,13 +544,10 @@
     "testSent": "E-mail de teste enviado para {email}"
   },
   "extensions": {
-    "title": "Extensões instaladas",
-    "upload": "Enviar extensão",
     "uploadShort": "Enviar",
     "emptyTitle": "Nenhuma extensão instalada",
     "emptyDescription": "Extensões adicionam funções ao painel. Envie um pacote .depx, ou solte um nesta página.",
     "loadFailed": "Não foi possível carregar as extensões",
-    "by": "{version} de {author}",
     "unverified": "Não verificada",
     "unverifiedHint": "Não assinada pelo marketplace: foi enviada manualmente.",
     "profile": "Parte deste {brand} de hospedagem",
@@ -627,13 +626,13 @@
       "resumed": "{name} está ativa de novo"
     },
     "removedData": {
-      "title": "Dados de extensões removidas",
       "meta": "{size} · removida {when}",
       "delete": "Excluir",
       "deleteTitle": "Excluir os dados de {name}?",
       "deleteBody": "Tudo o que {name} guardou é excluído para sempre. Se você instalar de novo, ela começa do zero.",
       "deleteConfirm": "Excluir dados",
-      "deleted": "Dados de {name} excluídos"
+      "deleted": "Dados de {name} excluídos",
+      "summary": "Dados de {count, plural, one {# extensão removida} other {# extensões removidas}} · {size}"
     },
     "plain": {
       "appsRead": "Lê suas Apps",
@@ -721,7 +720,6 @@
     },
     "settings": {
       "menu": "Configurações",
-      "title": "Configurações de {name}",
       "description": "Um valor para toda a instância. Só os administradores da instância e as pessoas escolhidas por eles as veem.",
       "optional": "(opcional)",
       "stored": "Salvo. Digite um novo para substituir",
@@ -730,7 +728,6 @@
       "keep": "Manter",
       "allowPrivate": "Permitir um endereço privado",
       "allowPrivateInfo": "Para um servidor na sua própria rede. O endereço e os serviços do {brand} continuam fechados.",
-      "saved": "Configurações de {name} salvas",
       "missingTitle": "Ela espera as configurações",
       "missingBody": "Preencha {labels} para ela funcionar.",
       "open": "Abrir as configurações",
@@ -744,6 +741,31 @@
       "approvedInfo": "O {brand} deixa a extensão enviar requisições a estes também. Eles são aprovados nas páginas dela.",
       "approvedPrivate": "Endereço privado"
     },
-    "webhookSync": "Responde a quem chama"
+    "webhookSync": "Responde a quem chama",
+    "detail": {
+      "tabs": {
+        "overview": "Visão geral",
+        "activity": "Atividade"
+      },
+      "open": "Abrir",
+      "found": {
+        "title": "Onde você a encontra",
+        "team": "“{title}” no menu da equipe",
+        "instance": "“{title}” nas Configurações, em Sistema",
+        "app": "Uma linha na página de cada app",
+        "schedule": "Trabalha sozinha · {when}",
+        "none": "Ela não adiciona nada ao painel."
+      },
+      "edit": "Editar",
+      "notSet": "Não definido",
+      "data": {
+        "title": "Dados",
+        "used": "Espaço usado",
+        "of": "{used} de {max}",
+        "none": "Ela não guarda dados próprios."
+      },
+      "activityEmpty": "Aqui aparece o que {name} faz nesta equipe. O resto está em “{filter}”."
+    },
+    "by": "{version} de {author}"
   }
 }

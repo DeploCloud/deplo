@@ -2,58 +2,79 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
-import {
-  MoreHorizontal,
-  Puzzle,
-  Settings2,
-  ShieldAlert,
-  Trash2,
-  TriangleAlert,
-  Upload,
-  X,
-} from "lucide-react";
+import { ChevronRight, Upload, X } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Card } from "@/components/ui/card";
+import Link from "@/components/ui/link";
 import { Bone } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { SimpleTooltip } from "@/components/ui/tooltip";
+import { ExtensionIcon } from "@/components/layout/extension-pages";
 import { Fill } from "@/components/motion/fill";
 import { AnimatedHeight } from "@/components/shared/animated-height";
+import { BetaChip } from "@/components/shared/beta-chip";
 import { Collapse } from "@/components/shared/collapse";
 import { EmptyState } from "@/components/shared/empty-state";
-import { StatusBadge } from "@/components/shared/status-badge";
+import { OverlayLink } from "@/components/shared/overlay-link";
+import { PageHeader } from "@/components/shared/page-header";
+import { StatusDot } from "@/components/shared/status-badge";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { useLastShown } from "@/components/shared/use-last-shown";
-import { SettingCard } from "@/components/settings/deplo-settings-panel/setting-item";
 import {
   ExtensionsFailedArt,
   NoExtensionsArt,
 } from "@/components/art/settings";
 import type { InstalledExtension } from "@/lib/data/extension-packages";
-import type { WorkerHealth } from "@/lib/extensions/breaker";
 import type { UploadFailure } from "@/lib/extensions/upload-client";
 import type { ActionResult } from "@/lib/result";
-import { useFormats } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 import { missingSettings } from "./settings-fields";
+import { WorkerNotice } from "./worker-notice";
+
+/** What a row of the list shows of an extension; its own page reads the rest. */
+export type ListedExtension = Pick<
+  InstalledExtension,
+  | "id"
+  | "slug"
+  | "name"
+  | "version"
+  | "author"
+  | "verified"
+  | "status"
+  | "origin"
+  | "signedBy"
+  | "worker"
+  | "iconUrl"
+  | "settings"
+>;
 
 export type ListState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "ready"; extensions: InstalledExtension[] };
+  | { kind: "ready"; extensions: ListedExtension[] };
 
 export type UploadState =
   | { kind: "idle" }
   | { kind: "uploading"; file: string; progress: number }
   | { kind: "failed"; file: string; failure: UploadFailure };
+
+export const extensionHref = (slug: string) => `/settings/extensions/${slug}`;
+
+export function ExtensionsHeader({ actions }: { actions?: React.ReactNode }) {
+  const nav = useTranslations("shell.nav");
+  return (
+    <PageHeader
+      title={
+        <span className="flex items-center gap-2">
+          {nav("label.extensions")}
+          <BetaChip />
+        </span>
+      }
+      description={nav("tip.extensionSettings")}
+      actions={actions}
+    />
+  );
+}
 
 export function ExtensionsView({
   list,
@@ -61,8 +82,6 @@ export function ExtensionsView({
   dragging = false,
   onUpload,
   onRetry,
-  onUninstall,
-  onSettings,
   onResume,
   onDismiss,
 }: {
@@ -71,344 +90,219 @@ export function ExtensionsView({
   dragging?: boolean;
   onUpload: () => void;
   onRetry: () => void;
-  onUninstall: (e: InstalledExtension) => void;
-  onSettings: (e: InstalledExtension) => void;
-  onResume: (e: InstalledExtension) => Promise<ActionResult<unknown>>;
+  onResume: (e: ListedExtension) => Promise<ActionResult<unknown>>;
   onDismiss: () => void;
 }) {
   const t = useTranslations("platform.extensions");
   const tc = useTranslations("common");
-  const busy = upload.kind === "uploading";
-  const uploadButton = (size: "sm" | "default") => (
-    <Button size={size} onClick={onUpload} disabled={busy}>
-      <Upload className="size-4" />
-      {size === "sm" ? (
-        <>
-          <span className="max-sm:hidden">{t("upload")}</span>
-          <span className="sm:hidden">{t("uploadShort")}</span>
-        </>
-      ) : (
-        t("upload")
-      )}
-    </Button>
-  );
-
   const shown = useLastShown(upload.kind === "idle" ? null : upload);
 
   return (
-    <div>
-      <Collapse open={upload.kind !== "idle"}>
-        <div className="pb-4">
-          <UploadStatus
-            upload={shown ?? upload}
-            onChooseAnother={onUpload}
-            onDismiss={onDismiss}
+    <div className="space-y-4">
+      <ExtensionsHeader
+        actions={
+          <Button onClick={onUpload} disabled={upload.kind === "uploading"}>
+            <Upload className="size-4" />
+            {t("uploadShort")}
+          </Button>
+        }
+      />
+      <div>
+        <Collapse open={upload.kind !== "idle"}>
+          <div className="pb-4">
+            <UploadStatus
+              upload={shown ?? upload}
+              onChooseAnother={onUpload}
+              onDismiss={onDismiss}
+            />
+          </div>
+        </Collapse>
+        {list.kind === "error" ? (
+          <EmptyState
+            graphic={<ExtensionsFailedArt />}
+            title={t("loadFailed")}
+            description={list.message}
+            action={
+              <Button variant="outline" onClick={onRetry}>
+                {tc("tryAgain")}
+              </Button>
+            }
           />
-        </div>
-      </Collapse>
-      {list.kind === "error" ? (
-        <EmptyState
-          graphic={<ExtensionsFailedArt />}
-          title={t("loadFailed")}
-          description={list.message}
-          action={
-            <Button variant="outline" onClick={onRetry}>
-              {tc("tryAgain")}
-            </Button>
-          }
-        />
-      ) : list.kind === "ready" && list.extensions.length === 0 ? (
-        <EmptyState
-          className={cn(
-            "transition-colors",
-            dragging && "border-primary bg-primary-wash",
-          )}
-          graphic={<NoExtensionsArt />}
-          title={dragging ? t("drop") : t("emptyTitle")}
-          docs="extensions.overview"
-          description={t("emptyDescription")}
-          action={uploadButton("default")}
-        />
-      ) : (
-        <div
-          className={cn(
-            "rounded-xl transition-shadow",
-            dragging &&
-              "ring-2 ring-primary ring-offset-2 ring-offset-background",
-          )}
-        >
-          <SettingCard
-            title={dragging ? t("drop") : t("title")}
-            action={uploadButton("sm")}
+        ) : list.kind === "ready" && list.extensions.length === 0 ? (
+          <EmptyState
+            className={cn(
+              "transition-colors",
+              dragging && "border-primary bg-primary-wash",
+            )}
+            graphic={<NoExtensionsArt />}
+            title={dragging ? t("drop") : t("emptyTitle")}
+            docs="extensions.overview"
+            description={t("emptyDescription")}
+          />
+        ) : (
+          <div
+            className={cn(
+              "rounded-xl transition-shadow",
+              dragging &&
+                "ring-2 ring-primary ring-offset-2 ring-offset-background",
+            )}
           >
-            <AnimatedHeight scroll={false}>
-              <div className="divide-y divide-border">
-                {list.kind === "loading"
-                  ? SKELETON.map((e) => (
-                      <ExtensionRow key={e.id} extension={e} loading />
-                    ))
-                  : list.extensions.map((e) => (
-                      <ExtensionRow
-                        key={e.id}
-                        extension={e}
-                        onUninstall={
-                          e.origin === "profile"
-                            ? undefined
-                            : () => onUninstall(e)
-                        }
-                        onSettings={
-                          e.origin === "profile" && !canSet(e)
-                            ? undefined
-                            : () => onSettings(e)
-                        }
-                        onResume={() => onResume(e)}
-                      />
-                    ))}
-              </div>
-            </AnimatedHeight>
-          </SettingCard>
-        </div>
-      )}
+            <ExtensionRows
+              extensions={list.kind === "ready" ? list.extensions : null}
+              onResume={onResume}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-const canSet = (e: InstalledExtension) =>
-  e.settings.length + e.webhooks.length > 0 || e.approvedDestinations !== null;
-
-export function ExtensionRow({
-  extension: e,
-  loading = false,
-  onUninstall,
-  onSettings,
+/** A short row per extension, each leading to its own page; null while they load. */
+export function ExtensionRows({
+  extensions,
   onResume,
 }: {
-  extension: InstalledExtension;
-  loading?: boolean;
-  onUninstall?: () => void;
-  onSettings?: () => void;
+  extensions: ListedExtension[] | null;
+  onResume?: (e: ListedExtension) => Promise<ActionResult<unknown>>;
+}) {
+  return (
+    <Card className="overflow-hidden">
+      <AnimatedHeight scroll={false}>
+        <div className="divide-y divide-border">
+          {(extensions ?? SKELETON).map((e) => (
+            <ExtensionRow
+              key={e.id}
+              extension={e}
+              loading={!extensions}
+              onResume={onResume && (() => onResume(e))}
+            />
+          ))}
+        </div>
+      </AnimatedHeight>
+    </Card>
+  );
+}
+
+function ExtensionRow({
+  extension: e,
+  loading,
+  onResume,
+}: {
+  extension: ListedExtension;
+  loading: boolean;
   onResume?: () => Promise<ActionResult<unknown>>;
 }) {
-  const t = useTranslations("platform.extensions");
-  const ts = useTranslations("shared");
+  const t = useTranslations("platform.extensions.settings");
+  const active = !loading && e.status === "active";
   const missing = missingSettings(e.settings);
   return (
-    <div className="p-4 sm:px-5">
-      <div className="flex items-start gap-3">
+    <div
+      className={cn(
+        "relative p-4 transition-colors sm:px-5",
+        !loading && "hover:bg-surface",
+      )}
+    >
+      {!loading && <OverlayLink href={extensionHref(e.slug)} label={e.name} />}
+      <div className="flex items-center gap-3">
         <Bone box loading={loading}>
-          <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-secondary">
-            <Puzzle className="size-5 text-muted-foreground" aria-hidden />
-          </div>
+          <ExtensionTile iconUrl={e.iconUrl} />
         </Bone>
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Bone loading={loading}>
-              <span className="truncate text-sm font-medium">{e.name}</span>
-            </Bone>
-            {!loading && !e.verified && (
-              <SimpleTooltip
-                content={
-                  <span className="text-balance">{t("unverifiedHint")}</span>
-                }
-              >
-                <Badge variant="warning">
-                  <ShieldAlert className="size-3" aria-hidden />
-                  {t("unverified")}
-                </Badge>
-              </SimpleTooltip>
-            )}
-            {!loading && e.origin === "profile" && (
-              <SimpleTooltip
-                content={
-                  <span className="text-balance">{t("profileHint")}</span>
-                }
-              >
-                <Badge variant="secondary">{t("profile")}</Badge>
-              </SimpleTooltip>
-            )}
-            {!loading && e.signedBy === "development" && (
-              <SimpleTooltip
-                content={
-                  <span className="text-balance">
-                    {t("developmentKeyHint")}
-                  </span>
-                }
-              >
-                <Badge variant="warning">
-                  <ShieldAlert className="size-3" aria-hidden />
-                  {t("developmentKey")}
-                </Badge>
-              </SimpleTooltip>
-            )}
-            {!loading && e.worker && e.status === "active" && (
-              <StatusBadge
-                status={e.worker.state}
-                labels={{
-                  running: t("worker.running"),
-                  error: t("worker.error"),
-                  paused: t("worker.paused"),
-                }}
-              />
-            )}
-            {!loading && e.status === "incompatible" && (
-              <Badge variant="destructive">
-                <TriangleAlert className="size-3" aria-hidden />
-                {t("incompatible")}
-              </Badge>
-            )}
-          </div>
-          <p className="max-w-md text-sm text-balance text-muted-foreground">
-            <Bone loading={loading}>{e.description}</Bone>
+          <p className="truncate text-sm font-medium">
+            <Bone loading={loading}>{e.name}</Bone>
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="truncate text-xs text-muted-foreground">
             <Bone loading={loading}>
-              {t("by", { version: e.version, author: e.author.name })}
+              <ExtensionMeta extension={e} />
             </Bone>
           </p>
         </div>
-        {!loading && onUninstall && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="-me-1 -mt-1.5 shrink-0 text-muted-foreground hover:text-foreground"
-                aria-label={ts("actionsFor", { name: e.name })}
-              >
-                <MoreHorizontal className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              {canSet(e) && (
-                <DropdownMenuItem onSelect={onSettings}>
-                  <Settings2 className="size-4" />
-                  {t("settings.menu")}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem variant="destructive" onSelect={onUninstall}>
-                <Trash2 className="size-4" />
-                {t("uninstall")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-        {!loading && !onUninstall && onSettings && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="shrink-0"
-            onClick={onSettings}
-            aria-label={t("settings.title", { name: e.name })}
-          >
-            <Settings2 className="size-4" />
-            <span className="max-sm:hidden">{t("settings.menu")}</span>
-          </Button>
-        )}
+        {!loading && <ExtensionStatus extension={e} />}
+        <ChevronRight
+          aria-hidden
+          className="size-4 shrink-0 text-muted-foreground"
+        />
       </div>
-      {!loading && e.status === "incompatible" && (
-        <div className="pt-3 sm:ps-13">
-          <WarningNotice tone="destructive" title={t("incompatibleHint")}>
-            {e.problem && (
-              <span className="text-balance">
-                {t(`incompatibleBody.${e.problem.needs}`, {
-                  version: e.problem.version,
-                })}
-              </span>
-            )}
-          </WarningNotice>
-        </div>
-      )}
-      {e.status === "active" && missing.length > 0 && (
-        <div className="pt-3 sm:ps-13">
+      {active && missing.length > 0 && (
+        <div className="relative pt-3 sm:ps-13">
           <WarningNotice
-            title={t("settings.missingTitle")}
+            title={t("missingTitle")}
             actions={
-              <Button variant="outline" size="sm" onClick={onSettings}>
-                {t("settings.open")}
+              <Button asChild variant="outline" size="sm">
+                <Link href={`${extensionHref(e.slug)}?tab=settings`}>
+                  {t("open")}
+                </Link>
               </Button>
             }
           >
             <span className="text-balance">
-              {t("settings.missingBody", {
+              {t("missingBody", {
                 labels: missing.map((s) => s.label).join(", "),
               })}
             </span>
           </WarningNotice>
         </div>
       )}
-      {!loading &&
-        e.status === "active" &&
-        e.worker &&
-        onResume &&
-        hasNotice(e.worker) && (
-          <div className="pt-3 sm:ps-13">
-            <WorkerNotice name={e.name} worker={e.worker} onResume={onResume} />
-          </div>
-        )}
+      {active && e.worker?.state === "paused" && e.worker.lastError && (
+        <div className="relative pt-3 sm:ps-13">
+          <WorkerNotice
+            brief
+            name={e.name}
+            worker={e.worker}
+            onResume={onResume}
+          />
+        </div>
+      )}
     </div>
   );
 }
 
-const hasNotice = (w: WorkerHealth) => w.state !== "running" && !!w.lastError;
-
-/** The last failure, and while paused the way back: on its own at `pausedUntil`, or now with `onResume`. */
-export function WorkerNotice({
-  name,
-  worker: w,
-  onResume,
-}: {
-  name: string;
-  worker: WorkerHealth;
-  onResume?: () => Promise<ActionResult<unknown>>;
-}) {
-  const t = useTranslations("platform.extensions.worker");
-  const f = useFormats();
-  const [resuming, startResuming] = React.useTransition();
-  if (w.state === "running" || !w.lastError) return null;
-  const paused = w.state === "paused";
-  const resume = () =>
-    startResuming(async () => {
-      const res = await onResume!();
-      if (res.ok) toast.success(t("resumed", { name }));
-      else toast.error(res.error);
-    });
+export function ExtensionTile({ iconUrl }: { iconUrl: string | null }) {
   return (
-    <WarningNotice
-      tone={paused ? "warning" : "destructive"}
-      title={
-        <span className="text-balance" suppressHydrationWarning>
-          {paused
-            ? t("pausedTitle")
-            : t("errorTitle", { when: f.timeAgo(w.lastErrorAt ?? "") })}
-        </span>
-      }
-      actions={
-        paused &&
-        onResume && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={resume}
-            disabled={resuming}
-          >
-            {resuming && <Spinner className="size-4" />}
-            {t("resume")}
-          </Button>
-        )
-      }
-    >
-      <span
-        className="line-clamp-3 font-mono text-xs break-words"
-        title={w.lastError}
-      >
-        {w.lastError}
+    <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-secondary">
+      <ExtensionIcon url={iconUrl} className="size-5 text-muted-foreground" />
+    </div>
+  );
+}
+
+/** Version, author, and whatever says where the package comes from. */
+export function ExtensionMeta({
+  extension: e,
+}: {
+  extension: Pick<
+    ListedExtension,
+    "version" | "author" | "verified" | "origin" | "signedBy"
+  >;
+}) {
+  const t = useTranslations("platform.extensions");
+  return [
+    e.version,
+    e.author.name,
+    !e.verified && t("unverified"),
+    e.origin === "profile" && t("profile"),
+    e.signedBy === "development" && t("developmentKey"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** How it is doing; nothing for one with no code on the server. */
+export function ExtensionStatus({
+  extension: e,
+}: {
+  extension: Pick<ListedExtension, "status" | "worker">;
+}) {
+  const t = useTranslations("platform.extensions");
+  const off = e.status === "incompatible";
+  if (!off && !e.worker) return null;
+  return (
+    <span className="flex shrink-0 items-center gap-2 text-sm whitespace-nowrap">
+      <StatusDot status={off ? "error" : e.worker!.state} />
+      <span className="max-sm:sr-only">
+        {off ? t("incompatible") : t(`worker.${e.worker!.state}`)}
       </span>
-      {paused && w.pausedUntil && (
-        <span className="mt-1 block text-balance" suppressHydrationWarning>
-          {t("retry", { when: f.timeAgo(w.pausedUntil) })}
-        </span>
-      )}
-    </WarningNotice>
+    </span>
   );
 }
 
@@ -489,24 +383,19 @@ function UploadStatus({
 // Check messages start lowercase; a leading quote or path keeps its case.
 const sentence = (s: string) => s.replace(/^[a-z]/, (c) => c.toUpperCase());
 
-export const SKELETON: InstalledExtension[] = ["Uptime", "Backups report"].map(
+const SKELETON: ListedExtension[] = ["Uptime", "Backups report"].map(
   (name, i) => ({
     id: String(i),
     slug: name,
     name,
     version: "1.0.0",
-    description: "Checks that every app answers on its address.",
     author: { name: "Acme Labs", url: null },
     verified: true,
     status: "active",
-    problem: null,
-    installedAt: "",
     origin: "upload",
     signedBy: null,
     worker: null,
-    dataBytes: null,
+    iconUrl: null,
     settings: [],
-    webhooks: [],
-    approvedDestinations: null,
   }),
 );

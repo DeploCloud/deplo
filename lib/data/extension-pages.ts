@@ -39,7 +39,7 @@ import {
   storedInstanceAdmin,
 } from "../membership";
 import { cache } from "../request-cache";
-import { betaFeaturesOn } from "./beta-features/settings";
+import { betaFeatureOn } from "./beta-features/settings";
 import { isHostingProfile } from "./hosting/profile";
 import { ensureTeamRoles } from "./roles/builtin-roles";
 
@@ -84,7 +84,7 @@ const pageHref = (slug: string, path: string) =>
   `/extensions/${slug}${path === "/" ? "" : path}`;
 
 const activeInstallations = cache(async (): Promise<Row[]> =>
-  (await betaFeaturesOn())
+  (await betaFeatureOn("extensions"))
     ? getDb()
         .select()
         .from(extensionInstallations)
@@ -101,7 +101,7 @@ export const extensionViewer = cache(
     person: FunctionPerson;
     rows: Row[];
   } | null> => {
-    if (!(await betaFeaturesOn())) return null;
+    if (!(await betaFeatureOn("extensions"))) return null;
     const user = await getCurrentUser();
     if (!user) return null;
     const teamId = await requireActiveTeamId();
@@ -352,7 +352,7 @@ export async function callExtensionFunction(
     return fail("EXPIRED", "The page's access expired.");
   if (typeof request.fn !== "string" || request.fn.length > 200)
     return fail("BAD_INPUT", "The function name is not valid.");
-  if (!(await betaFeaturesOn()))
+  if (!(await betaFeatureOn("extensions")))
     return fail("UNAVAILABLE", userError("instance.extensions.off").localized);
   const outcome = await runWorker(
     installationId,
@@ -472,7 +472,7 @@ export async function extensionAsset(
   dark = false,
 ): Promise<{ body: Uint8Array<ArrayBuffer> | string; type: string } | null> {
   if (!/^[A-Za-z0-9_-]+$/.test(installationId)) return null;
-  if (!(await betaFeaturesOn())) return null;
+  if (!(await betaFeatureOn("extensions"))) return null;
   const [row] = await getDb()
     .select()
     .from(extensionInstallations)

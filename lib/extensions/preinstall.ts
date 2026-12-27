@@ -7,7 +7,7 @@ import { compareSemver } from "@deplocloud/sdk/manifest";
 
 import { PRODUCT } from "../branding/current";
 import { recordActivity } from "../data/activity";
-import { betaFeaturesOn } from "../data/beta-features/settings";
+import { betaFeatureOn } from "../data/beta-features/settings";
 import { installChecked, updateChecked } from "../data/extension-install";
 import { liveInstallation } from "../data/extension-installations";
 import { isHostingProfile } from "../data/hosting/profile";
@@ -56,7 +56,7 @@ export async function reconcileProfileExtension(
 }
 
 async function reconcile(dir: string): Promise<Outcome> {
-  if (!(await isHostingProfile()) || !(await betaFeaturesOn()))
+  if (!(await isHostingProfile()) || !(await betaFeatureOn("extensions")))
     return "skipped";
   const zip = await readIfThere(
     join(/* turbopackIgnore: true */ dir, "hosting.depx"),

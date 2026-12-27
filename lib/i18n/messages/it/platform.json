@@ -419,12 +419,14 @@
   },
   "betaFeatures": {
     "title": "Funzioni beta",
-    "description": "Funzioni ancora in prova, per ogni team.",
-    "descriptionNone": "Funzioni ancora in prova, per ogni team. Nessuna al momento.",
-    "notInUse": "Non in uso.",
-    "confirmTitle": "Disattivare le funzioni beta?",
-    "inUse": "{label}: {usage}.",
-    "confirm": "Disattivale"
+    "description": "Funzioni ancora in prova, per ogni team. Attiva quelle che vuoi.",
+    "features": {
+      "extensions": {
+        "label": "Estensioni",
+        "description": "Installa pacchetti che aggiungono funzioni al pannello.",
+        "inUse": "{count, plural, one {# installata} other {# installate}}"
+      }
+    }
   },
   "teamAgents": {
     "art": "Più agenti AI che raggiungono {brand} attraverso un solo interruttore",
@@ -542,13 +544,10 @@
     "testSent": "Email di prova inviata a {email}"
   },
   "extensions": {
-    "title": "Estensioni installate",
-    "upload": "Carica estensione",
     "uploadShort": "Carica",
     "emptyTitle": "Nessuna estensione installata",
     "emptyDescription": "Le estensioni aggiungono funzioni al pannello. Carica un pacchetto .depx, o trascinalo su questa pagina.",
     "loadFailed": "Impossibile caricare le estensioni",
-    "by": "{version} di {author}",
     "unverified": "Non verificata",
     "unverifiedHint": "Non firmata dal marketplace: è stata caricata a mano.",
     "profile": "Parte di questo {brand} per hosting",
@@ -627,13 +626,13 @@
       "resumed": "{name} è di nuovo attiva"
     },
     "removedData": {
-      "title": "Dati delle estensioni rimosse",
       "meta": "{size} · rimossa {when}",
       "delete": "Elimina",
       "deleteTitle": "Eliminare i dati di {name}?",
       "deleteBody": "Tutto quello che {name} ha salvato viene eliminato per sempre. Se la reinstalli, riparte da zero.",
       "deleteConfirm": "Elimina i dati",
-      "deleted": "Dati di {name} eliminati"
+      "deleted": "Dati di {name} eliminati",
+      "summary": "Dati di {count, plural, one {# estensione rimossa} other {# estensioni rimosse}} · {size}"
     },
     "plain": {
       "appsRead": "Legge le tue App",
@@ -721,7 +720,6 @@
     },
     "settings": {
       "menu": "Impostazioni",
-      "title": "Impostazioni di {name}",
       "description": "Un valore per tutta l'istanza. Le vedono solo gli amministratori dell'istanza e le persone scelte da loro.",
       "optional": "(facoltativo)",
       "stored": "Salvato. Scrivine uno nuovo per sostituirlo",
@@ -730,7 +728,6 @@
       "keep": "Tienilo",
       "allowPrivate": "Consenti un indirizzo privato",
       "allowPrivateInfo": "Per un server nella tua rete. L'indirizzo e i servizi di {brand} restano chiusi.",
-      "saved": "Impostazioni di {name} salvate",
       "missingTitle": "Aspetta le sue impostazioni",
       "missingBody": "Compila {labels} per farla funzionare.",
       "open": "Apri le impostazioni",
@@ -744,6 +741,31 @@
       "approvedInfo": "{brand} lascia che l'estensione mandi richieste anche a questi. Si approvano dalle sue pagine.",
       "approvedPrivate": "Indirizzo privato"
     },
-    "webhookSync": "Risponde a chi lo chiama"
+    "webhookSync": "Risponde a chi lo chiama",
+    "detail": {
+      "tabs": {
+        "overview": "Panoramica",
+        "activity": "Attività"
+      },
+      "open": "Apri",
+      "found": {
+        "title": "Dove la trovi",
+        "team": "“{title}” nel menu del team",
+        "instance": "“{title}” nelle Impostazioni, sotto Sistema",
+        "app": "Una riga nella pagina di ogni app",
+        "schedule": "Lavora da sola · {when}",
+        "none": "Non aggiunge niente al pannello."
+      },
+      "edit": "Modifica",
+      "notSet": "Non impostato",
+      "data": {
+        "title": "Dati",
+        "used": "Spazio usato",
+        "of": "{used} di {max}",
+        "none": "Non conserva dati propri."
+      },
+      "activityEmpty": "Qui compare quello che {name} fa in questo team. Il resto è sotto “{filter}”."
+    },
+    "by": "{version} di {author}"
   }
 }

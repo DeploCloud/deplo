@@ -73,7 +73,7 @@ function Panel({
   const [createOpen, setCreateOpen] = React.useState(false);
   const caps = new Set(capabilities);
   const here = useNavSections(capabilities, isAdmin);
-  const extensionPages = useExtensionNav();
+  const extensions = useExtensionNav(pathname);
   const instance = useInstanceArea(pathname);
   const canCreateTeam = useCanCreateTeam();
   const inService = here.menu === "service" || here.menu === "service-settings";
@@ -96,9 +96,12 @@ function Panel({
     leavePage(() => router.replace(dest));
   }
 
-  const workspace = NAV.flatMap((s) => s.items).filter(
-    (i) => !IN_PILL.has(i.href) && canSee(i, caps, isAdmin),
-  );
+  const workspace = [
+    ...NAV.flatMap((s) => s.items).filter(
+      (i) => !IN_PILL.has(i.href) && canSee(i, caps, isAdmin),
+    ),
+    ...extensions.entries,
+  ];
   const settings = instance.settings
     .filter((s) => !s.backLink && s.title !== "account")
     .map((s) => ({
@@ -153,9 +156,15 @@ function Panel({
         </Row>
       </Card>
 
-      {inService && (
+      {(inService || extensions.open) && (
         <>
-          <Label>{here.appSlug ? t("thisApp") : t("thisDatabase")}</Label>
+          <Label>
+            {extensions.open
+              ? t("thisExtension")
+              : here.appSlug
+                ? t("thisApp")
+                : t("thisDatabase")}
+          </Label>
           <Card>
             {here.sections
               .filter((sec) => !sec.backLink)
@@ -203,21 +212,12 @@ function Panel({
                 className="flex h-14 items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 font-medium"
               >
                 <i.icon className="size-[19px] shrink-0 text-muted-foreground" />
-                <span className="truncate">{nav(`label.${i.label}`)}</span>
+                <span className="truncate">
+                  {i.text ?? nav(`label.${i.label}`)}
+                </span>
               </Link>
             ))}
           </div>
-        </>
-      )}
-
-      {extensionPages.length > 0 && (
-        <>
-          <Label>{nav("label.extensions")}</Label>
-          <Card>
-            {extensionPages.map((i) => (
-              <NavRow key={i.href} item={i} onClick={onClose} />
-            ))}
-          </Card>
         </>
       )}
 

@@ -41,7 +41,7 @@ import {
   uninstallExtension,
   type StagedPackage,
 } from "./extension-packages";
-import { betaFeaturesState } from "./beta-features/settings";
+import { listBetaFeatures, setBetaFeature } from "./beta-features/settings";
 
 import { POST } from "@/app/api/extensions/packages/route";
 
@@ -79,12 +79,12 @@ async function switchOn(on: boolean) {
     .insert(instanceSettings)
     .values({
       id: "default",
-      betaFeaturesEnabled: on,
+      extensionsEnabled: on,
       updatedAt: nowIso(),
     })
     .onConflictDoUpdate({
       target: instanceSettings.id,
-      set: { betaFeaturesEnabled: on },
+      set: { extensionsEnabled: on },
     });
 }
 
@@ -296,12 +296,14 @@ test("an install a crash cut short is finished by uploading the package again", 
   assert.equal((await upload(good)).status, 409);
 });
 
-test("while one is installed, beta features stay on", async () => {
+test("while one is installed, the Extensions beta feature stays on", async () => {
   await asAdmin(async () => installExtension((await staged()).stagedId));
-  const state = await asAdmin(() => betaFeaturesState());
-  const ext = state.features.find((f) => f.key === "extensions");
-  assert.equal(ext?.usage, "1 extension");
-  assert.ok(ext?.lockedOn);
+  const [ext] = await asAdmin(() => listBetaFeatures());
+  assert.deepEqual([ext.key, ext.inUse], ["extensions", 1]);
+  await assert.rejects(
+    asAdmin(() => setBetaFeature("extensions", false)),
+    /Uninstall every extension/,
+  );
 });
 
 test("uninstall deletes the files and keeps the row, marked removed", async () => {

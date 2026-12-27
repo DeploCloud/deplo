@@ -100,6 +100,14 @@ test("a resource's own tab ignores a resource picked in the URL", () => {
   );
 });
 
+test("an extension's own tab ignores an extension picked in the URL, and can show what it did with no team", () => {
+  const p = params({ extensions: ["other"], instance: true });
+  const own = scopedActivityFilter(p, { kind: "extension", slug: "up" }, NOW);
+  assert.deepEqual([own.extensions, own.instance], [["up"], true]);
+  const app = scopedActivityFilter(p, { kind: "resource", resourceId: "a" });
+  assert.equal(app.instance, undefined);
+});
+
 test("a base that is a tab keeps its query", () => {
   const p = params({ types: ["deployment"] });
   assert.equal(

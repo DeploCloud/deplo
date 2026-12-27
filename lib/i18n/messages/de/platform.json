@@ -419,12 +419,14 @@
   },
   "betaFeatures": {
     "title": "Beta-Funktionen",
-    "description": "Funktionen, die noch getestet werden, für jedes Team.",
-    "descriptionNone": "Funktionen, die noch getestet werden, für jedes Team. Gerade keine.",
-    "notInUse": "Nicht in Benutzung.",
-    "confirmTitle": "Beta-Funktionen ausschalten?",
-    "inUse": "{label}: {usage}.",
-    "confirm": "Ausschalten"
+    "description": "Funktionen, die noch getestet werden, für jedes Team. Schalte ein, was du willst.",
+    "features": {
+      "extensions": {
+        "label": "Erweiterungen",
+        "description": "Installiere Pakete, die dem Panel Funktionen hinzufügen.",
+        "inUse": "{count, plural, one {# installiert} other {# installiert}}"
+      }
+    }
   },
   "teamAgents": {
     "art": "Mehrere KI-Agenten erreichen {brand} über einen einzigen Schalter",
@@ -542,13 +544,10 @@
     "testSent": "Test-E-Mail an {email} gesendet"
   },
   "extensions": {
-    "title": "Installierte Erweiterungen",
-    "upload": "Erweiterung hochladen",
     "uploadShort": "Hochladen",
     "emptyTitle": "Keine Erweiterungen installiert",
     "emptyDescription": "Erweiterungen fügen dem Panel Funktionen hinzu. Lade ein .depx-Paket hoch oder zieh es auf diese Seite.",
     "loadFailed": "Erweiterungen konnten nicht geladen werden",
-    "by": "{version} von {author}",
     "unverified": "Nicht verifiziert",
     "unverifiedHint": "Nicht vom Marketplace signiert: Sie wurde von Hand hochgeladen.",
     "profile": "Teil dieses {brand} für Hosting",
@@ -627,13 +626,13 @@
       "resumed": "{name} ist wieder an"
     },
     "removedData": {
-      "title": "Daten entfernter Erweiterungen",
       "meta": "{size} · entfernt {when}",
       "delete": "Löschen",
       "deleteTitle": "Daten von {name} löschen?",
       "deleteBody": "Alles, was {name} gespeichert hat, wird endgültig gelöscht. Installierst du sie wieder, beginnt sie leer.",
       "deleteConfirm": "Daten löschen",
-      "deleted": "Daten von {name} gelöscht"
+      "deleted": "Daten von {name} gelöscht",
+      "summary": "Daten von {count, plural, one {# entfernten Erweiterung} other {# entfernten Erweiterungen}} · {size}"
     },
     "plain": {
       "appsRead": "Liest deine Apps",
@@ -721,7 +720,6 @@
     },
     "settings": {
       "menu": "Einstellungen",
-      "title": "Einstellungen von {name}",
       "description": "Ein Wert für die ganze Instanz. Nur Instanz-Admins und die von ihnen gewählten Personen sehen sie.",
       "optional": "(optional)",
       "stored": "Gespeichert. Gib einen neuen Wert ein, um ihn zu ersetzen",
@@ -730,7 +728,6 @@
       "keep": "Behalten",
       "allowPrivate": "Private Adresse erlauben",
       "allowPrivateInfo": "Für einen Server in deinem eigenen Netz. Die Adresse und die Dienste von {brand} bleiben gesperrt.",
-      "saved": "Einstellungen von {name} gespeichert",
       "missingTitle": "Sie wartet auf ihre Einstellungen",
       "missingBody": "Fülle {labels} aus, damit sie funktioniert.",
       "open": "Einstellungen öffnen",
@@ -744,6 +741,31 @@
       "approvedInfo": "{brand} lässt die Erweiterung auch an diese Anfragen senden. Freigegeben werden sie auf ihren eigenen Seiten.",
       "approvedPrivate": "Private Adresse"
     },
-    "webhookSync": "Antwortet dem Aufrufer"
+    "webhookSync": "Antwortet dem Aufrufer",
+    "detail": {
+      "tabs": {
+        "overview": "Übersicht",
+        "activity": "Aktivität"
+      },
+      "open": "Öffnen",
+      "found": {
+        "title": "Wo du sie findest",
+        "team": "„{title}“ im Team-Menü",
+        "instance": "„{title}“ in den Einstellungen, unter System",
+        "app": "Eine Zeile auf der Seite jeder App",
+        "schedule": "Arbeitet von selbst · {when}",
+        "none": "Sie fügt dem Panel nichts hinzu."
+      },
+      "edit": "Bearbeiten",
+      "notSet": "Nicht gesetzt",
+      "data": {
+        "title": "Daten",
+        "used": "Belegter Speicher",
+        "of": "{used} von {max}",
+        "none": "Sie speichert keine eigenen Daten."
+      },
+      "activityEmpty": "Hier erscheint, was {name} in diesem Team tut. Der Rest steht unter „{filter}“."
+    },
+    "by": "{version} von {author}"
   }
 }

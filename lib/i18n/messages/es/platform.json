@@ -419,12 +419,14 @@
   },
   "betaFeatures": {
     "title": "Funciones beta",
-    "description": "Funciones todavía en pruebas, para todos los equipos.",
-    "descriptionNone": "Funciones todavía en pruebas, para todos los equipos. Ninguna por ahora.",
-    "notInUse": "Sin uso.",
-    "confirmTitle": "¿Desactivar las funciones beta?",
-    "inUse": "{label}: {usage}.",
-    "confirm": "Desactivarlas"
+    "description": "Funciones todavía en pruebas, para todos los equipos. Activa las que quieras.",
+    "features": {
+      "extensions": {
+        "label": "Extensiones",
+        "description": "Instala paquetes que añaden funciones al panel.",
+        "inUse": "{count, plural, one {# instalada} other {# instaladas}}"
+      }
+    }
   },
   "teamAgents": {
     "art": "Varios agentes de IA que llegan a {brand} por un solo interruptor",
@@ -542,13 +544,10 @@
     "testSent": "Correo de prueba enviado a {email}"
   },
   "extensions": {
-    "title": "Extensiones instaladas",
-    "upload": "Subir extensión",
     "uploadShort": "Subir",
     "emptyTitle": "No hay extensiones instaladas",
     "emptyDescription": "Las extensiones añaden funciones al panel. Sube un paquete .depx, o suéltalo en esta página.",
     "loadFailed": "No se pudieron cargar las extensiones",
-    "by": "{version} de {author}",
     "unverified": "Sin verificar",
     "unverifiedHint": "El marketplace no la firmó: se subió a mano.",
     "profile": "Parte de este {brand} de hosting",
@@ -627,13 +626,13 @@
       "resumed": "{name} vuelve a estar activa"
     },
     "removedData": {
-      "title": "Datos de extensiones desinstaladas",
       "meta": "{size} · desinstalada {when}",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar los datos de {name}?",
       "deleteBody": "Todo lo que {name} guardó se elimina para siempre. Si la vuelves a instalar, empieza de cero.",
       "deleteConfirm": "Eliminar datos",
-      "deleted": "Datos de {name} eliminados"
+      "deleted": "Datos de {name} eliminados",
+      "summary": "Datos de {count, plural, one {# extensión desinstalada} other {# extensiones desinstaladas}} · {size}"
     },
     "plain": {
       "appsRead": "Lee tus Apps",
@@ -721,7 +720,6 @@
     },
     "settings": {
       "menu": "Configuración",
-      "title": "Configuración de {name}",
       "description": "Un valor para toda la instancia. Solo la ven los administradores de la instancia y las personas que ellos eligen.",
       "optional": "(opcional)",
       "stored": "Guardado. Escribe uno nuevo para reemplazarlo",
@@ -730,7 +728,6 @@
       "keep": "Conservarlo",
       "allowPrivate": "Permitir una dirección privada",
       "allowPrivateInfo": "Para un servidor de tu propia red. La dirección y los servicios de {brand} siguen cerrados.",
-      "saved": "Configuración de {name} guardada",
       "missingTitle": "Espera su configuración",
       "missingBody": "Rellena {labels} para que funcione.",
       "open": "Abrir la configuración",
@@ -744,6 +741,31 @@
       "approvedInfo": "{brand} permite que la extensión envíe peticiones también a estas. Se aprueban desde sus páginas.",
       "approvedPrivate": "Dirección privada"
     },
-    "webhookSync": "Responde a quien la llama"
+    "webhookSync": "Responde a quien la llama",
+    "detail": {
+      "tabs": {
+        "overview": "Resumen",
+        "activity": "Actividad"
+      },
+      "open": "Abrir",
+      "found": {
+        "title": "Dónde la encuentras",
+        "team": "«{title}» en el menú del equipo",
+        "instance": "«{title}» en Configuración, en Sistema",
+        "app": "Una fila en la página de cada app",
+        "schedule": "Trabaja sola · {when}",
+        "none": "No añade nada al panel."
+      },
+      "edit": "Editar",
+      "notSet": "Sin configurar",
+      "data": {
+        "title": "Datos",
+        "used": "Espacio usado",
+        "of": "{used} de {max}",
+        "none": "No guarda datos propios."
+      },
+      "activityEmpty": "Aquí aparece lo que {name} hace en este equipo. El resto está en «{filter}»."
+    },
+    "by": "{version} de {author}"
   }
 }

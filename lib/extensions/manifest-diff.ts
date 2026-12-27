@@ -118,7 +118,7 @@ const functionsOf = (m: Manifest) =>
 // shortcut: a manifest with no `storage` block gets the design's 25 MB; revisit with real usage.
 export const DEFAULT_QUOTA_MB = 25;
 
-const quotaOf = (m: Manifest) => m.storage?.quotaMb ?? DEFAULT_QUOTA_MB;
+export const quotaOf = (m: Manifest) => m.storage?.quotaMb ?? DEFAULT_QUOTA_MB;
 
 function dbChanges(d: DbSchemaDiff | null): DbChange[] {
   if (!d) return [];

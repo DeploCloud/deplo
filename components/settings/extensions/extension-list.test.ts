@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,7 +13,7 @@ import type {
 } from "@/lib/data/extension-packages";
 import type { ExtensionSetting } from "@/lib/data/extension-settings";
 import {
-  ExtensionRow,
+  ExtensionRows,
   ExtensionsView,
   type ListState,
   type UploadState,
@@ -19,10 +21,21 @@ import {
 import { InstallDetails } from "./install-dialog";
 import { UpdateDetails } from "./update-dialog";
 import { missingSettings, settingChanges } from "./settings-fields";
-import { ApprovedAddresses } from "./settings-dialog";
+import { Overview } from "./extension-detail";
+import { ApprovedAddresses } from "./extension-settings";
 import { UninstallDataChoice } from "./uninstall-choice";
+import { WorkerNotice } from "./worker-notice";
 
 const noop = () => {};
+// A link reads the team from the address.
+const inTeam = (node: ReactNode) =>
+  withIntl(
+    createElement(
+      PathnameContext.Provider,
+      { value: "/acme/settings/extensions" },
+      createElement(TooltipProvider, null, node),
+    ),
+  );
 const uptime: InstalledExtension = {
   id: "ext_1",
   slug: "uptime",
@@ -37,154 +50,154 @@ const uptime: InstalledExtension = {
   origin: "upload",
   signedBy: null,
   worker: null,
+  iconUrl: null,
+  pages: [],
+  appRow: false,
+  schedules: [],
+  permissions: [],
   dataBytes: null,
+  quotaMb: null,
   settings: [],
   webhooks: [],
   approvedDestinations: null,
 };
 
-const text = (list: ListState, upload: UploadState = { kind: "idle" }) =>
+const markup = (list: ListState, upload: UploadState = { kind: "idle" }) =>
   renderToStaticMarkup(
-    withIntl(
-      createElement(
-        TooltipProvider,
-        null,
-        createElement(ExtensionsView, {
-          list,
-          upload,
-          onUpload: noop,
-          onRetry: noop,
-          onUninstall: noop,
-          onSettings: noop,
-          onResume: async () => ({ ok: true as const }),
-          onDismiss: noop,
-        }),
-      ),
+    inTeam(
+      createElement(ExtensionsView, {
+        list,
+        upload,
+        onUpload: noop,
+        onRetry: noop,
+        onResume: async () => ({ ok: true as const }),
+        onDismiss: noop,
+      }),
     ),
-  )
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ");
+  );
 
-test("no extension shows the empty state with the upload action", () => {
-  const out = text({ kind: "ready", extensions: [] });
+const flat = (html: string) =>
+  html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+const text = (...args: Parameters<typeof markup>) => flat(markup(...args));
+
+test("no extension shows the empty state, and Upload once in the header", () => {
+  const out = markup({ kind: "ready", extensions: [] });
   assert.match(out, /No extensions installed/);
-  assert.match(out, /Upload extension/);
-  assert.doesNotMatch(out, /Installed extensions/);
+  assert.equal(out.match(/<button/g)?.length, 1);
 });
 
-test("an installed extension shows its name, version, author and badges", () => {
-  const out = text({
+const running = {
+  state: "running" as const,
+  lastError: null,
+  lastErrorAt: null,
+  pausedUntil: null,
+};
+
+test("a row says what it is, who made it and how it is doing, and leads to its page", () => {
+  const list: ListState = {
     kind: "ready",
     extensions: [
-      uptime,
+      { ...uptime, worker: running },
       {
         ...uptime,
         id: "ext_2",
         name: "Ledger",
         verified: true,
         status: "incompatible",
-        problem: { needs: "max", version: "0.9.0" },
-        worker: {
-          state: "running",
-          lastError: null,
-          lastErrorAt: null,
-          pausedUntil: null,
-        },
+        worker: running,
+      },
+      {
+        ...uptime,
+        id: "ext_3",
+        name: "Hosting",
+        verified: true,
+        origin: "profile",
+        signedBy: "development",
       },
     ],
-  });
-  assert.match(out, /Installed extensions/);
-  assert.match(out, /Uptime .*Unverified/);
-  assert.match(out, /1\.0\.0 by Acme Labs/);
-  assert.match(out, /Ledger .*Incompatible/);
-  assert.match(out, /cannot run it It works up to \S+ 0\.9\.0\..*uninstall it/);
-  assert.doesNotMatch(out, /Running/, "nothing of it runs");
-  assert.equal(out.match(/Unverified/g)?.length, 1);
+  };
+  const out = text(list);
+  assert.match(out, /Uptime 1\.0\.0 · Acme Labs · Unverified Running/);
+  assert.match(out, /Ledger 1\.0\.0 · Acme Labs Incompatible/);
+  assert.match(out, /Acme Labs · Part of this hosting \S+ · Development key/);
+  assert.equal(out.match(/Running/g)?.length, 1, "Ledger's code is off");
+  assert.match(markup(list), /href="\/acme\/settings\/extensions\/uptime"/);
 });
 
-test("an extension with code on the server shows its state, last error and the way back", () => {
+test("only a paused extension puts a strip in the list, with the way back", () => {
   const at = new Date(Date.now() - 3 * 60_000).toISOString();
   const until = new Date(Date.now() + 5 * 60_000 + 30_000).toISOString();
+  const failed = { ...running, lastError: "Error: boom", lastErrorAt: at };
   const row = (worker: InstalledExtension["worker"]) =>
     text({ kind: "ready", extensions: [{ ...uptime, worker }] });
-  const base = { lastError: null, lastErrorAt: null, pausedUntil: null };
-
-  const running = row({ ...base, state: "running" });
-  assert.match(running, /Uptime .*Running/);
-  assert.doesNotMatch(running, /Turn back on|failed/);
-
-  const error = { lastError: "Error: boom", lastErrorAt: at };
-  const failed = row({ ...base, ...error, state: "error" });
-  assert.match(failed, /Uptime .*Error/);
-  assert.match(failed, /Its last run failed 3 minutes ago Error: boom/);
-  assert.doesNotMatch(failed, /Turn back on/);
-
-  const paused = row({ ...error, state: "paused", pausedUntil: until });
-  assert.match(paused, /Uptime .*Paused/);
-  assert.match(paused, /Paused after repeated errors Error: boom/);
+  assert.doesNotMatch(row({ ...failed, state: "error" }), /last run|boom/);
+  const paused = row({ ...failed, state: "paused", pausedUntil: until });
+  assert.match(paused, /Paused after repeated errors/);
   assert.match(paused, /It tries again on its own in 5 minutes\./);
   assert.match(paused, /Turn back on/);
-
-  assert.doesNotMatch(
-    text({ kind: "ready", extensions: [uptime] }),
-    /Running|Paused/,
-  );
+  assert.doesNotMatch(paused, /boom/, "its page says what went wrong");
 });
 
-test("the hosting profile's extension says it is part of it, and offers only its settings", () => {
-  const html = (over: Partial<InstalledExtension>) =>
+test("a page says what went wrong in its last run", () => {
+  const at = new Date(Date.now() - 3 * 60_000).toISOString();
+  const out = flat(
     renderToStaticMarkup(
       withIntl(
-        createElement(
-          TooltipProvider,
-          null,
-          createElement(ExtensionsView, {
-            list: {
-              kind: "ready",
-              extensions: [
-                {
-                  ...uptime,
-                  name: "Hosting",
-                  verified: true,
-                  origin: "profile",
-                  signedBy: "production",
-                  ...over,
-                },
-              ],
-            },
-            upload: { kind: "idle" },
-            onUpload: noop,
-            onRetry: noop,
-            onUninstall: noop,
-            onSettings: noop,
-            onResume: async () => ({ ok: true as const }),
-            onDismiss: noop,
+        createElement(WorkerNotice, {
+          name: "Uptime",
+          worker: {
+            ...running,
+            state: "error",
+            lastError: "Error: boom",
+            lastErrorAt: at,
+          },
+        }),
+      ),
+    ),
+  );
+  assert.match(out, /Its last run failed 3 minutes ago Error: boom/);
+  assert.doesNotMatch(out, /Turn back on/);
+});
+
+test("the overview says where it shows, what it can do, its settings and its data", () => {
+  const show = (over: Partial<InstalledExtension>) =>
+    flat(
+      renderToStaticMarkup(
+        withIntl(
+          createElement(Overview, {
+            extension: { ...uptime, ...over },
+            onEdit: noop,
           }),
         ),
       ),
     );
-  const plain = html({});
-  assert.match(plain, /Part of this hosting /);
-  assert.doesNotMatch(plain, /Development key|Unverified/);
-  assert.doesNotMatch(plain, /Actions for Hosting/, "no menu, so no Uninstall");
-  assert.doesNotMatch(plain, /Settings/, "nothing to set");
-
-  const lab = html({
-    signedBy: "development",
-    webhooks: [
-      {
-        id: "billing",
-        label: "Billing",
-        url: "https://acme.com/x",
-        sync: true,
-        public: true,
-      },
+  const full = show({
+    pages: [
+      { title: "Uptime", area: "team" },
+      { title: "Plans", area: "instance" },
     ],
+    appRow: true,
+    schedules: ["* * * * *"],
+    permissions: ["apps.list", "net.fetch: hooks.slack.com"],
+    settings: [
+      setting({ set: true }),
+      setting({ name: "note", type: "string", label: "Note" }),
+    ],
+    quotaMb: 25,
+    dataBytes: 1024 * 1024,
   });
-  assert.match(lab, /Development key/);
-  assert.match(lab, /Settings/);
-
-  assert.match(html({ origin: "upload", signedBy: null }), /Actions for/);
+  assert.match(full, /“Uptime” in the team menu/);
+  assert.match(full, /“Plans” in Settings, under System/);
+  assert.match(full, /A row on each app(&#x27;|')s page/);
+  assert.match(full, /Works on its own · Every minute/);
+  assert.match(full, /Reads your apps .*Calls hooks\.slack\.com/);
+  assert.match(full, /API token •+ Note Not set/);
+  assert.match(full, /Space used 1 MiB of 25 MiB/);
+  const bare = show({});
+  assert.match(bare, /It adds nothing to the panel/);
+  assert.match(bare, /It asks for no permissions/);
+  assert.match(bare, /It keeps no data of its own/);
 });
 
 test("a failed load says so and offers to try again", () => {
@@ -231,9 +244,6 @@ test("a refused upload names the check that failed", () => {
     /Upload failed/,
   );
 });
-
-const flat = (html: string) =>
-  html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 test("the install confirm speaks plain sentences, sensitive first, with the exact names under details", () => {
   const staged: StagedPackage = {
@@ -510,24 +520,12 @@ test("a save sends only what changed, and a saved secret is kept until removed",
   assert.deepEqual(missingSettings([setting({ set: true })]), []);
 });
 
-test("a person who may only change the settings gets that button and no menu", () => {
-  const row = (props: object) =>
-    renderToStaticMarkup(
-      withIntl(
-        createElement(
-          TooltipProvider,
-          null,
-          createElement(ExtensionRow, { extension: uptime, ...props }),
-        ),
-      ),
-    );
-  const person = row({ onSettings: noop });
-  assert.match(person, /aria-label="Uptime settings"/);
-  assert.doesNotMatch(person, /Actions for/);
-  assert.doesNotMatch(
-    row({ onSettings: noop, onUninstall: noop }),
-    /aria-label="Uptime settings"/,
+test("a person who may only change its settings finds the row and nothing to act on", () => {
+  const out = renderToStaticMarkup(
+    inTeam(createElement(ExtensionRows, { extensions: [uptime] })),
   );
+  assert.match(out, /aria-label="Open Uptime"/);
+  assert.doesNotMatch(out, /<button/);
 });
 
 test("an extension that contacts approved addresses lists them, and says where they are added while it has none", () => {

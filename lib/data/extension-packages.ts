@@ -30,6 +30,7 @@ import {
   installationFilesPresent,
   stagedDir,
   stagedRoot,
+  assetUrl,
 } from "../extensions/files";
 import { executeOwn, judgeStorageDrop } from "../extensions/judge";
 import {
@@ -40,6 +41,7 @@ import {
 } from "../extensions/locales";
 import {
   diffManifests,
+  quotaOf,
   stagedUserPermission,
   type ManifestDiff,
   type StagedUserPermission,
@@ -68,7 +70,7 @@ import {
   removeInstallation,
   type ExtensionInstallation,
 } from "./extension-installations";
-import { betaFeaturesOn, requireBetaFeature } from "./beta-features/settings";
+import { betaFeatureOn, requireBetaFeature } from "./beta-features/settings";
 import {
   checkSettingChanges,
   extensionSettingsOf,
@@ -77,6 +79,7 @@ import {
   type ExtensionSetting,
   type SettingChange,
 } from "./extension-settings";
+import type { PageArea } from "./extension-pages";
 import { isHostingProfile } from "./hosting/profile";
 import { instancePublicBaseUrl } from "./instance-settings/settings-store";
 import { deleteKeptData, keptData } from "./extension-storage/removed";
@@ -127,8 +130,17 @@ export interface InstalledExtension extends ExtensionSummary {
   signedBy: Signer | null;
   // Null for an extension with no worker: nothing of it runs on the server.
   worker: WorkerHealth | null;
+  // Null when it has none, or while no file of it is served.
+  iconUrl: string | null;
+  // What it adds to the panel, and when it works on its own.
+  pages: { title: string; area: PageArea }[];
+  appRow: boolean;
+  schedules: string[];
+  permissions: string[];
   // What its `ext_<slug>` schema takes; null when it keeps no data and no setting.
   dataBytes: number | null;
+  // How much of its own data it may keep; null when it asks to keep none.
+  quotaMb: number | null;
   settings: ExtensionSetting[];
   // Whoever has the address can call it: only an instance admin reads it.
   webhooks: ExtensionWebhook[];
@@ -306,7 +318,19 @@ function installedOf(
     origin: row.origin as InstalledExtension["origin"],
     signedBy: row.signedBy as Signer | null,
     worker: m.worker ? (health ?? null) : null,
+    iconUrl:
+      row.status === "active" && m.ui?.icon
+        ? assetUrl(row.id, m.version, m.ui.icon)
+        : null,
+    pages: (m.ui?.pages ?? []).map((p) => ({
+      title: p.title,
+      area: p.area ?? "team",
+    })),
+    appRow: !!m.slots?.["app.sidebar"],
+    schedules: (m.schedules ?? []).map((x) => x.cron),
+    permissions: [...m.permissions],
     dataBytes,
+    quotaMb: m.permissions.includes("storage.write") ? quotaOf(m) : null,
     settings,
     webhooks: (m.webhooks ?? []).map((w) => ({
       id: w.id,
@@ -435,7 +459,12 @@ async function forSettingsOnly(
   return (await withHealth(rows)).map((e) => ({
     ...e,
     worker: null,
+    pages: [],
+    appRow: false,
+    schedules: [],
+    permissions: [],
     dataBytes: null,
+    quotaMb: null,
     webhooks: [],
     approvedDestinations: null,
   }));
@@ -445,7 +474,7 @@ async function forSettingsOnly(
 export async function listConfigurableExtensions(): Promise<
   InstalledExtension[]
 > {
-  if (!(await betaFeaturesOn())) return [];
+  if (!(await betaFeatureOn("extensions"))) return [];
   return forSettingsOnly(
     (await listConfigurableInstallations()).filter(hasSettings),
   );
@@ -453,7 +482,7 @@ export async function listConfigurableExtensions(): Promise<
 
 /** Whether Settings lists Extensions: always to an instance admin, else to who may configure one. */
 export async function configuresExtensions(): Promise<boolean> {
-  if (!(await betaFeaturesOn())) return false;
+  if (!(await betaFeatureOn("extensions"))) return false;
   if (await isInstanceAdmin()) return true;
   return (await listConfigurableInstallations()).some(hasSettings);
 }

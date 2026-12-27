@@ -91,8 +91,11 @@
     "noPermission": "No tienes permiso para hacer esto.",
     "paused": "La extensión está en pausa tras varios errores. Vuelve a intentarlo más tarde.",
     "busy": "La extensión tiene demasiado trabajo ahora mismo. Vuelve a intentarlo en un momento.",
-    "off": "La extensión está desactivada o ya no está instalada."
+    "off": "La extensión está desactivada o ya no está instalada.",
+    "betaInUse": "Primero desinstala todas las extensiones: la necesitan activada.",
+    "betaProfile": "La extensión de hosting forma parte de esta instancia y la necesita activada."
   },
-  "betaOff": "{label} es una función beta, y las funciones beta están desactivadas. Un administrador de la instancia las activa en Configuración → Plataforma.",
-  "networkLogDays": "Conserva los logs de red un número entero de días, al menos 1."
+  "betaOff": "{label} es una función beta y está desactivada. Un administrador de la instancia la activa en Configuración → Plataforma.",
+  "networkLogDays": "Conserva los logs de red un número entero de días, al menos 1.",
+  "betaUnknown": "Esa función beta no existe."
 }

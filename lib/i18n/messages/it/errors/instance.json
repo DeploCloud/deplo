@@ -91,8 +91,11 @@
     "noPermission": "Non hai il permesso di farlo.",
     "paused": "L'estensione è in pausa dopo errori ripetuti. Riprova più tardi.",
     "busy": "L'estensione ha troppo da fare in questo momento. Riprova tra poco.",
-    "off": "L'estensione è spenta o non è più installata."
+    "off": "L'estensione è spenta o non è più installata.",
+    "betaInUse": "Prima disinstalla tutte le estensioni: hanno bisogno che resti attiva.",
+    "betaProfile": "L'estensione per hosting fa parte di questa istanza e ha bisogno che resti attiva."
   },
-  "betaOff": "{label} è una funzione beta, ma le funzioni beta sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma.",
-  "networkLogDays": "Conserva i log di rete per un numero intero di giorni, almeno 1."
+  "betaOff": "{label} è una funzione beta, ed è disattivata. Un amministratore dell'istanza può attivarla in Impostazioni → Piattaforma.",
+  "networkLogDays": "Conserva i log di rete per un numero intero di giorni, almeno 1.",
+  "betaUnknown": "Questa funzione beta non esiste."
 }

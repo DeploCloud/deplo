@@ -419,12 +419,14 @@
   },
   "betaFeatures": {
     "title": "Beta features",
-    "description": "Features still in testing, for every team.",
-    "descriptionNone": "Features still in testing, for every team. None right now.",
-    "notInUse": "Not in use.",
-    "confirmTitle": "Turn off beta features?",
-    "inUse": "{label}: {usage}.",
-    "confirm": "Turn them off"
+    "description": "Features still in testing, for every team. Turn on the ones you want.",
+    "features": {
+      "extensions": {
+        "label": "Extensions",
+        "description": "Install packages that add features to the panel.",
+        "inUse": "{count, plural, one {# installed} other {# installed}}"
+      }
+    }
   },
   "teamAgents": {
     "art": "Several AI agents reaching {brand} through one switch",
@@ -542,13 +544,10 @@
     "testSent": "Test email sent to {email}"
   },
   "extensions": {
-    "title": "Installed extensions",
-    "upload": "Upload extension",
     "uploadShort": "Upload",
     "emptyTitle": "No extensions installed",
     "emptyDescription": "Extensions add features to the panel. Upload a .depx package, or drop one on this page.",
     "loadFailed": "Extensions could not be loaded",
-    "by": "{version} by {author}",
     "unverified": "Unverified",
     "unverifiedHint": "Not signed by the marketplace: it was uploaded by hand.",
     "profile": "Part of this hosting {brand}",
@@ -627,13 +626,13 @@
       "resumed": "{name} is back on"
     },
     "removedData": {
-      "title": "Data of removed extensions",
       "meta": "{size} · removed {when}",
       "delete": "Delete",
       "deleteTitle": "Delete the data of {name}?",
       "deleteBody": "Everything {name} stored is deleted for good. Installing it again starts empty.",
       "deleteConfirm": "Delete data",
-      "deleted": "Data of {name} deleted"
+      "deleted": "Data of {name} deleted",
+      "summary": "Data of {count, plural, one {# removed extension} other {# removed extensions}} · {size}"
     },
     "plain": {
       "appsRead": "Reads your apps",
@@ -721,7 +720,6 @@
     },
     "settings": {
       "menu": "Settings",
-      "title": "{name} settings",
       "description": "One value for the whole instance. Only instance admins and the people they choose see them.",
       "optional": "(optional)",
       "stored": "Saved. Type a new one to replace it",
@@ -730,7 +728,6 @@
       "keep": "Keep it",
       "allowPrivate": "Allow a private address",
       "allowPrivateInfo": "For a server on your own network. {brand}'s own address and services stay closed.",
-      "saved": "Settings of {name} saved",
       "missingTitle": "It is waiting for its settings",
       "missingBody": "Fill in {labels} so it can work.",
       "open": "Open settings",
@@ -744,6 +741,31 @@
       "approvedInfo": "{brand} lets the extension send requests to these too. They are approved from its own pages.",
       "approvedPrivate": "Private address"
     },
-    "webhookSync": "Answers the caller"
+    "webhookSync": "Answers the caller",
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "activity": "Activity"
+      },
+      "open": "Open",
+      "found": {
+        "title": "Where you find it",
+        "team": "“{title}” in the team menu",
+        "instance": "“{title}” in Settings, under System",
+        "app": "A row on each app's page",
+        "schedule": "Works on its own · {when}",
+        "none": "It adds nothing to the panel."
+      },
+      "edit": "Edit",
+      "notSet": "Not set",
+      "data": {
+        "title": "Data",
+        "used": "Space used",
+        "of": "{used} of {max}",
+        "none": "It keeps no data of its own."
+      },
+      "activityEmpty": "What {name} does in this team shows up here. The rest is under “{filter}”."
+    },
+    "by": "{version} by {author}"
   }
 }

@@ -134,7 +134,9 @@ export function activityCountWindow(
 }
 
 export type ActivityScope =
-  { kind: "resource"; resourceId: string } | { kind: "actor"; userId: string };
+  | { kind: "resource"; resourceId: string }
+  | { kind: "actor"; userId: string }
+  | { kind: "extension"; slug: string };
 
 export function scopedActivityFilter(
   p: ActivityParams,
@@ -145,6 +147,7 @@ export function scopedActivityFilter(
   types: ActivityType[];
   resourceIds: string[];
   extensions: string[];
+  instance?: boolean;
   runs: true;
   from?: string;
   to?: string;
@@ -153,7 +156,10 @@ export function scopedActivityFilter(
     actorUserIds: scope.kind === "actor" ? [scope.userId] : p.actorUserIds,
     types: p.types,
     resourceIds: scope.kind === "resource" ? [scope.resourceId] : p.resourceIds,
-    extensions: p.extensions,
+    // Only an extension also works with no team.
+    ...(scope.kind === "extension"
+      ? { extensions: [scope.slug], instance: p.instance }
+      : { extensions: p.extensions }),
     runs: true,
     ...activityWindow(p, now),
   };

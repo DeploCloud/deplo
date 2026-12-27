@@ -1064,28 +1064,20 @@ type BasicAuthUser {
   username: String
 }
 
-"""A feature still in testing that the beta features switch turns on."""
+"""
+A feature still in testing, with a switch of its own. Off until an instance admin turns it on.
+"""
 type BetaFeature {
   description: String
+  enabled: Boolean
+
+  """How many things use it now, such as the extensions installed."""
+  inUse: Int
   key: String
   label: String
 
-  """Why beta features cannot be turned off right now."""
+  """Why it cannot be turned off right now."""
   lockedOn: String
-
-  """What stops working when beta features go off while it is in use."""
-  offConsequence: String
-
-  """What uses it now, e.g. "2 apps"; null when nothing does."""
-  usage: String
-}
-
-"""
-One instance switch for every feature still in testing. Off until an instance admin turns it on.
-"""
-type BetaFeatures {
-  enabled: Boolean
-  features: [BetaFeature!]
 }
 
 """Partial build configuration; only the provided fields are changed."""
@@ -3157,6 +3149,9 @@ type Extension {
   """
   dataBytes: Float
   description: String
+
+  """Null when it has no icon or is not active."""
+  iconUrl: String
   id: ID!
   installedAt: String
   name: String
@@ -5792,9 +5787,9 @@ type Mutation {
   setBackupScheduleEnabled(enabled: Boolean!, id: ID!): Boolean
 
   """
-  Beta: Turn every beta feature on or off. Off is refused while a feature still needs it (`lockedOn`).
+  Beta: Turn one beta feature on or off. Off is refused while something still needs it (`lockedOn`).
   """
-  setBetaFeatures(enabled: Boolean!): BetaFeatures
+  setBetaFeature(enabled: Boolean!, key: String!): BetaFeature
 
   """
   Offer canary (pre-release) versions of Deplo as updates. Installs nothing; off also turns off developer mode.
@@ -7078,8 +7073,8 @@ type Query {
   """
   basicAuthUsers(appId: ID!): [BasicAuthUser!]
 
-  """Beta: The beta features switch and the features it turns on."""
-  betaFeatures: BetaFeatures
+  """Beta: The features still in testing, each with its switch."""
+  betaFeatures: [BetaFeature!]
 
   """
   The hosts this team can compile on, for an app's 'Build on' setting. Wider than the deploy-target list on purpose: a build-only server is here BECAUSE it cannot deploy, and an ordinary server is here too (one big machine can build for several small ones without giving up its own apps). Two roles are excluded: storage-only (no Docker, no build) and a migration source (it has Docker, but it is another platform's machine and a build would ship the app's source and decrypted env there). `hostArch` is included so the caller can disable the servers whose architecture cannot produce a runnable image for the target.

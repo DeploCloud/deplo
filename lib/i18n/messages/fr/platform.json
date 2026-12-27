@@ -419,12 +419,14 @@
   },
   "betaFeatures": {
     "title": "Fonctions bêta",
-    "description": "Des fonctions encore en test, pour toutes les équipes.",
-    "descriptionNone": "Des fonctions encore en test, pour toutes les équipes. Aucune pour l'instant.",
-    "notInUse": "Non utilisée.",
-    "confirmTitle": "Désactiver les fonctions bêta ?",
-    "inUse": "{label} : {usage}.",
-    "confirm": "Les désactiver"
+    "description": "Des fonctions encore en test, pour toutes les équipes. Activez celles que vous voulez.",
+    "features": {
+      "extensions": {
+        "label": "Extensions",
+        "description": "Installez des paquets qui ajoutent des fonctions au panneau.",
+        "inUse": "{count, plural, one {# installée} other {# installées}}"
+      }
+    }
   },
   "teamAgents": {
     "art": "Plusieurs agents IA qui atteignent {brand} par un seul interrupteur",
@@ -542,13 +544,10 @@
     "testSent": "E-mail de test envoyé à {email}"
   },
   "extensions": {
-    "title": "Extensions installées",
-    "upload": "Téléverser une extension",
     "uploadShort": "Téléverser",
     "emptyTitle": "Aucune extension installée",
     "emptyDescription": "Les extensions ajoutent des fonctions au panneau. Téléversez un paquet .depx, ou déposez-le sur cette page.",
     "loadFailed": "Impossible de charger les extensions",
-    "by": "{version} par {author}",
     "unverified": "Non vérifiée",
     "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
     "profile": "Partie de ce {brand} d'hébergement",
@@ -627,13 +626,13 @@
       "resumed": "{name} est de nouveau active"
     },
     "removedData": {
-      "title": "Données des extensions retirées",
       "meta": "{size} · retirée {when}",
       "delete": "Supprimer",
       "deleteTitle": "Supprimer les données de {name} ?",
       "deleteBody": "Tout ce que {name} a enregistré est supprimé définitivement. Si vous la réinstallez, elle repart de zéro.",
       "deleteConfirm": "Supprimer les données",
-      "deleted": "Données de {name} supprimées"
+      "deleted": "Données de {name} supprimées",
+      "summary": "Données de {count, plural, one {# extension retirée} other {# extensions retirées}} · {size}"
     },
     "plain": {
       "appsRead": "Lit vos Apps",
@@ -721,7 +720,6 @@
     },
     "settings": {
       "menu": "Paramètres",
-      "title": "Paramètres de {name}",
       "description": "Une valeur pour toute l'instance. Seuls les administrateurs de l'instance et les personnes qu'ils choisissent les voient.",
       "optional": "(facultatif)",
       "stored": "Enregistré. Saisissez-en un nouveau pour le remplacer",
@@ -730,7 +728,6 @@
       "keep": "Le garder",
       "allowPrivate": "Autoriser une adresse privée",
       "allowPrivateInfo": "Pour un serveur de votre propre réseau. L'adresse et les services de {brand} restent fermés.",
-      "saved": "Paramètres de {name} enregistrés",
       "missingTitle": "Elle attend ses paramètres",
       "missingBody": "Remplissez {labels} pour qu'elle fonctionne.",
       "open": "Ouvrir les paramètres",
@@ -744,6 +741,31 @@
       "approvedInfo": "{brand} laisse l'extension envoyer des requêtes à celles-ci aussi. On les approuve depuis ses pages.",
       "approvedPrivate": "Adresse privée"
     },
-    "webhookSync": "Répond à l'appelant"
+    "webhookSync": "Répond à l'appelant",
+    "detail": {
+      "tabs": {
+        "overview": "Vue d'ensemble",
+        "activity": "Activité"
+      },
+      "open": "Ouvrir",
+      "found": {
+        "title": "Où la trouver",
+        "team": "« {title} » dans le menu de l'équipe",
+        "instance": "« {title} » dans les Paramètres, sous Système",
+        "app": "Une ligne sur la page de chaque app",
+        "schedule": "Travaille seule · {when}",
+        "none": "Elle n'ajoute rien au panneau."
+      },
+      "edit": "Modifier",
+      "notSet": "Non défini",
+      "data": {
+        "title": "Données",
+        "used": "Espace utilisé",
+        "of": "{used} sur {max}",
+        "none": "Elle ne garde aucune donnée à elle."
+      },
+      "activityEmpty": "Ce que {name} fait dans cette équipe apparaît ici. Le reste est sous « {filter} »."
+    },
+    "by": "{version} par {author}"
   }
 }

@@ -1,5 +1,13 @@
-import { ExtensionSettingsSkeleton } from "@/components/settings/extensions/settings-panel";
+import {
+  ExtensionRows,
+  ExtensionsHeader,
+} from "@/components/settings/extensions/extension-list";
 
 export default function Loading() {
-  return <ExtensionSettingsSkeleton />;
+  return (
+    <div className="space-y-4">
+      <ExtensionsHeader />
+      <ExtensionRows extensions={null} />
+    </div>
+  );
 }

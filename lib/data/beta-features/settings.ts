@@ -13,86 +13,94 @@ import { recordActivity } from "../activity";
 import {
   BETA_FEATURES,
   type BetaFeatureDef,
+  type BetaFeatureKey,
   type BetaFeatureUsage,
 } from "./catalog";
 import { activityText } from "../../i18n/activity-text";
 
-export interface BetaFeature extends BetaFeatureUsage {
+export interface BetaFeature {
   key: string;
   label: string;
   description: string;
-  offConsequence: string;
-}
-
-export interface BetaFeaturesState {
   enabled: boolean;
-  features: BetaFeature[];
+  inUse: number;
+  // Why it cannot be turned off right now, in the reader's language.
+  lockedOn: string | null;
 }
 
-const readSwitch = cache(async (): Promise<boolean> => {
+const readSwitches = cache(async () => {
   const [row] = await getDb()
-    .select({ on: instanceSettings.betaFeaturesEnabled })
+    .select()
     .from(instanceSettings)
     .where(eq(instanceSettings.id, "default"))
     .limit(1);
-  return row?.on ?? false;
+  return row;
 });
 
+const isOn = async ({ column }: BetaFeatureDef): Promise<boolean> =>
+  (await readSwitches())?.[column] ?? false;
+
 /** Ungated: a feature's own gates read it for anyone signed in. */
-export const betaFeaturesOn = (): Promise<boolean> => readSwitch();
+export const betaFeatureOn = (key: BetaFeatureKey): Promise<boolean> =>
+  isOn(BETA_FEATURES.find((f) => f.key === key)!);
 
-export async function requireBetaFeature(
-  key: string,
-  catalog: readonly BetaFeatureDef[] = BETA_FEATURES,
-): Promise<void> {
-  if (await betaFeaturesOn()) return;
-  const label = catalog.find((e) => e.key === key)?.label ?? key;
-  throw userError("instance.betaOff", { label });
+export async function requireBetaFeature(key: BetaFeatureKey): Promise<void> {
+  const def = BETA_FEATURES.find((f) => f.key === key)!;
+  if (!(await isOn(def)))
+    throw userError("instance.betaOff", { label: def.label });
 }
 
-const NOT_USED: BetaFeatureUsage = { usage: null, lockedOn: null };
+const NOT_USED: BetaFeatureUsage = { inUse: 0, lockedOn: null };
 
-export async function betaFeaturesState(
+async function read(def: BetaFeatureDef) {
+  const { inUse, lockedOn } = (await def.usage?.()) ?? NOT_USED;
+  const feature: BetaFeature = {
+    key: def.key,
+    label: def.label,
+    description: def.description,
+    enabled: await isOn(def),
+    inUse,
+    lockedOn: lockedOn?.localized ?? null,
+  };
+  return { feature, lockedOn };
+}
+
+export async function listBetaFeatures(
   catalog: readonly BetaFeatureDef[] = BETA_FEATURES,
-): Promise<BetaFeaturesState> {
+): Promise<BetaFeature[]> {
   await requireInstanceAdmin();
-  const features = await Promise.all(
-    catalog.map(async ({ usage, ...meta }) => ({
-      ...meta,
-      ...(usage ? await usage() : NOT_USED),
-    })),
-  );
-  return { enabled: await readSwitch(), features };
+  return Promise.all(catalog.map(async (def) => (await read(def)).feature));
 }
 
-export async function setBetaFeatures(
+export async function setBetaFeature(
+  key: string,
   enabled: boolean,
   catalog: readonly BetaFeatureDef[] = BETA_FEATURES,
-): Promise<BetaFeaturesState> {
-  const state = await betaFeaturesState(catalog);
-  if (state.enabled === enabled) return state;
-  const locked = enabled ? null : state.features.find((f) => f.lockedOn);
-  if (locked?.lockedOn) throw new Error(locked.lockedOn);
-  const now = nowIso();
+): Promise<BetaFeature> {
+  await requireInstanceAdmin();
+  const def = catalog.find((f) => f.key === key);
+  if (!def) throw userError("instance.betaUnknown");
+  const { feature, lockedOn } = await read(def);
+  if (feature.enabled === enabled) return feature;
+  if (!enabled && lockedOn) throw lockedOn;
+  const set = { [def.column]: enabled, updatedAt: nowIso() };
   await getDb()
     .insert(instanceSettings)
-    .values({
-      id: "default",
-      betaFeaturesEnabled: enabled,
-      updatedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { betaFeaturesEnabled: enabled, updatedAt: now },
-    });
+    .values({ id: "default", ...set })
+    .onConflictDoUpdate({ target: instanceSettings.id, set });
   const teamId = await requireActiveTeamId();
   const actor = await actorName();
   await recordActivity(
     "instance",
-    activityText(enabled ? "instance.betaOn" : "instance.betaOff"),
+    activityText(
+      enabled ? "instance.betaFeatureOn" : "instance.betaFeatureOff",
+      {
+        label: def.label,
+      },
+    ),
     actor,
     null,
     teamId,
   );
-  return { ...state, enabled };
+  return { ...feature, enabled };
 }

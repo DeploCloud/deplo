@@ -67,7 +67,9 @@
     "tunnelMoved": "Cloudflare Tunnel des Panels nach {url} umgezogen{passkeys, plural, =0 {} one { (# Passkey funktioniert nicht mehr)} other { (# Passkeys funktionieren nicht mehr)}}{warning, select, none {} other { ({warning})}}",
     "tunnelToken": "Dem Cloudflare Tunnel des Panels ein neues API-Token gegeben",
     "tunnelOff": "Cloudflare Tunnel des Panels ausgeschaltet und Panel nach {url} umgezogen{passkeys, plural, =0 {} one { (# Passkey funktioniert nicht mehr)} other { (# Passkeys funktionieren nicht mehr)}}{warning, select, none {} other { ({warning})}}",
-    "ownershipTransferred": "Eigentum der Instanz an @{username} übertragen"
+    "ownershipTransferred": "Eigentum der Instanz an @{username} übertragen",
+    "betaFeatureOn": "Beta-Funktion {label} eingeschaltet",
+    "betaFeatureOff": "Beta-Funktion {label} ausgeschaltet"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# Domain} other {# Domains}} auf Port {port} verschoben",

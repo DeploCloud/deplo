@@ -9,6 +9,7 @@ import {
   type NavItem,
   type NavSection,
 } from "./nav-config/nav-item";
+import { onSubRoute } from "./nav-config/active-route";
 import { SETTINGS_NAV } from "./nav-config/settings-nav";
 
 const Pages = React.createContext<ExtensionPages[]>([]);
@@ -66,31 +67,49 @@ function iconFor(url: string | null): NavItem["icon"] {
   return NavExtensionIcon;
 }
 
-export const EXTENSIONS_ITEM: NavItem = {
+const pageItems = ({ pages }: ExtensionPages, outsideTeam = false): NavItem[] =>
+  pages.map((p) => ({
+    label: "extensions",
+    text: p.title,
+    href: p.href,
+    icon: iconFor(p.iconUrl),
+    tooltip: "extensionSettings",
+    exact: true,
+    outsideTeam,
+  }));
+
+/** The one entry an extension has in a menu: it opens its first page, and a menu of its own when it has more. */
+const entry = (e: ExtensionPages, submenu: boolean): NavItem => ({
   label: "extensions",
-  href: "/extensions",
-  icon: Puzzle,
-  tooltip: "extensions",
-  submenu: true,
-};
+  text: submenu ? e.name : e.pages[0].title,
+  href: e.pages[0].href,
+  icon: iconFor(submenu ? e.iconUrl : e.pages[0].iconUrl),
+  tooltip: "extensionSettings",
+  submenu,
+});
 
-const pageItems = (extensions: ExtensionPages[], outsideTeam = false) =>
-  extensions.flatMap((e) =>
-    e.pages.map((p): NavItem => ({
-      label: "extensions",
-      text: p.title,
-      href: p.href,
-      icon: iconFor(p.iconUrl),
-      tooltip: "extensions",
-      exact: true,
-      outsideTeam,
-    })),
+/** An entry per extension with pages in the team, and the pages of the one `pathname` is in when it has several. */
+export function useExtensionNav(pathname: string): {
+  entries: NavItem[];
+  open: NavItem[] | null;
+} {
+  const extensions = React.useContext(Pages);
+  const at = extensions.find(
+    (e) => e.pages.length > 1 && onSubRoute(pathname, "/extensions/", e.slug),
   );
+  const entries = React.useMemo(
+    () => extensions.map((e) => entry(e, e.pages.length > 1)),
+    [extensions],
+  );
+  const open = React.useMemo(() => (at ? pageItems(at) : null), [at]);
+  return { entries, open };
+}
 
-/** One nav item per extension page of the team, built once per list. */
-export function useExtensionNav(): NavItem[] {
-  const pages = React.useContext(Pages);
-  return React.useMemo(() => pageItems(pages), [pages]);
+/** The name of the extension whose page is open. */
+export function useExtensionName(pathname: string): string | undefined {
+  return React.useContext(Pages).find((e) =>
+    onSubRoute(pathname, "/extensions/", e.slug),
+  )?.name;
 }
 
 const TEAMS = "/settings/teams";
@@ -120,7 +139,7 @@ export function useInstanceArea(pathname: string): {
     const teams = SETTINGS_NAV.flatMap((s) => s.items).filter(
       (i) => takesTeams && i.href === TEAMS,
     );
-    const pages = pageItems(extensions, true);
+    const pages = extensions.flatMap((e) => pageItems(e, true));
     return {
       menu:
         teamHref === null
@@ -134,13 +153,8 @@ export function useInstanceArea(pathname: string): {
           ? {
               ...section,
               items: [
-                ...extensions.map((e): NavItem => ({
-                  label: "extensions",
-                  text: e.name,
-                  href: e.pages[0].href,
-                  icon: iconFor(e.iconUrl),
-                  tooltip: "extensions",
-                  submenu: true,
+                ...extensions.map((e) => ({
+                  ...entry(e, true),
                   outsideTeam: true,
                 })),
                 ...section.items.filter((i) => !teams.includes(i)),
@@ -155,6 +169,3 @@ export function useInstanceArea(pathname: string): {
     open: teamHref !== "" || (takesTeams && pathname === TEAMS),
   };
 }
-
-export const extensionSection = (items: NavItem[]): NavSection[] =>
-  items.length ? [{ items: [EXTENSIONS_ITEM] }] : [];

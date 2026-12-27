@@ -91,8 +91,11 @@
     "noPermission": "Du hast keine Berechtigung dafür.",
     "paused": "Die Erweiterung ist nach wiederholten Fehlern pausiert. Versuche es später noch einmal.",
     "busy": "Die Erweiterung hat gerade zu viel zu tun. Versuche es gleich noch einmal.",
-    "off": "Die Erweiterung ist ausgeschaltet oder nicht mehr installiert."
+    "off": "Die Erweiterung ist ausgeschaltet oder nicht mehr installiert.",
+    "betaInUse": "Deinstalliere zuerst alle Erweiterungen: Sie brauchen diese Funktion.",
+    "betaProfile": "Die Hosting-Erweiterung gehört zu dieser Instanz und braucht diese Funktion."
   },
-  "betaOff": "{label} ist eine Beta-Funktion, und Beta-Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",
-  "networkLogDays": "Behalte Netzwerk-Logs eine ganze Zahl von Tagen, mindestens 1."
+  "betaOff": "{label} ist eine Beta-Funktion und ausgeschaltet. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",
+  "networkLogDays": "Behalte Netzwerk-Logs eine ganze Zahl von Tagen, mindestens 1.",
+  "betaUnknown": "Diese Beta-Funktion gibt es nicht."
 }

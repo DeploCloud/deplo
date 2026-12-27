@@ -91,8 +91,11 @@
     "noPermission": "You don't have permission to do this.",
     "paused": "The extension is paused after repeated errors. Try again later.",
     "busy": "The extension has too much to do right now. Try again in a moment.",
-    "off": "The extension is turned off or no longer installed."
+    "off": "The extension is turned off or no longer installed.",
+    "betaInUse": "Uninstall every extension first: they need this on.",
+    "betaProfile": "The hosting extension is part of this instance and needs this on."
   },
-  "betaOff": "{label} is a beta feature, and beta features are off. An instance admin turns them on in Settings → Platform.",
-  "networkLogDays": "Keep network logs for a whole number of days, at least 1."
+  "betaOff": "{label} is a beta feature, and it is off. An instance admin turns it on in Settings → Platform.",
+  "networkLogDays": "Keep network logs for a whole number of days, at least 1.",
+  "betaUnknown": "There is no such beta feature."
 }

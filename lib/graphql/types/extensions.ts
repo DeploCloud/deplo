@@ -209,6 +209,10 @@ const ExtensionRef = builder
         description: "Null for an extension with no code on the server.",
         resolve: (e) => e.worker,
       }),
+      iconUrl: t.exposeString("iconUrl", {
+        nullable: true,
+        description: "Null when it has no icon or is not active.",
+      }),
       dataBytes: t.exposeFloat("dataBytes", {
         nullable: true,
         description:

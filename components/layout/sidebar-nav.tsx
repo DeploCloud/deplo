@@ -34,7 +34,7 @@ const DEPTH: Record<Menu, number> = {
   settings: 1,
   service: 1,
   "service-settings": 2,
-  extensions: 1,
+  extension: 1,
   instance: 2,
 };
 

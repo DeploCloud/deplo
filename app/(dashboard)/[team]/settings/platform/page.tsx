@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   DeploSettingsHeader,
@@ -19,9 +19,10 @@ import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
-  betaFeaturesOn,
-  betaFeaturesState,
+  betaFeatureOn,
+  listBetaFeatures,
 } from "@/lib/data/beta-features/settings";
+import { runWithLocale } from "@/lib/i18n/request-locale";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
@@ -78,9 +79,10 @@ export default async function DeploSettingsPage(
   // Extensions was a tab here: the alerts already sent link to it.
   if (
     (await props.searchParams).tab === "extensions" &&
-    (await betaFeaturesOn())
+    (await betaFeatureOn("extensions"))
   )
     redirect(`/${(await props.params).team}/settings/extensions`);
+  const locale = await getLocale();
   const branding = brandingDraft(await getInstanceBranding());
   const [
     settings,
@@ -106,7 +108,7 @@ export default async function DeploSettingsPage(
     readDeveloperMode(),
     migrationsTab(),
     canaryReleasesEnabled(),
-    betaFeaturesState(),
+    runWithLocale(locale, () => listBetaFeatures()),
     getInstanceEmail(),
   ]);
 

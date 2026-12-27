@@ -25,7 +25,7 @@ import {
   extensionInstallations as installations,
   extensionRuns as runs,
 } from "../db/schema/control-plane/extensions";
-import { betaFeaturesOn } from "./beta-features/settings";
+import { betaFeatureOn } from "./beta-features/settings";
 import { assetUrl } from "../extensions/files";
 import { activityText, type ActivityKey } from "../i18n/activity-text";
 import {
@@ -153,7 +153,7 @@ export async function listRunEntries(
     loadUserIdentities(rows.map((r) => r.run.triggeredByUser)),
     isInstanceAdmin(),
     inScopedApps(),
-    betaFeaturesOn(),
+    betaFeatureOn("extensions"),
   ]);
   return rows.map(({ run, installation }) => {
     const m = installation?.manifest as Manifest | undefined;

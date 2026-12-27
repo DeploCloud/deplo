@@ -37,7 +37,7 @@ import { UsageReportCard } from "@/components/settings/usage-report-card";
 import { SecurityUpdatesCard } from "@/components/settings/security-updates-card";
 import { BetaFeaturesRow } from "@/components/settings/beta-features-row";
 import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
-import type { BetaFeaturesState } from "@/lib/data/beta-features/settings";
+import type { BetaFeature } from "@/lib/data/beta-features/settings";
 import {
   InstanceOwnerRow,
   type OwnerCandidate,
@@ -90,7 +90,7 @@ export function DeploSettingsPanel({
   branding: BrandingDraft | null;
   email: InstanceEmailDraft;
   developerMode: DeveloperMode;
-  betaFeatures: BetaFeaturesState;
+  betaFeatures: BetaFeature[];
   migrations: MigrationsTabData;
   security: SecurityUpdatesStatus;
   settings: InstanceSettings;
@@ -189,7 +189,7 @@ export function DeploSettingsPanel({
               forcedOff={settings.usageReportsForcedOff}
               lastSentAt={settings.usageReportLastSentAt}
             />
-            <BetaFeaturesRow betaFeatures={betaFeatures} />
+            <BetaFeaturesRow features={betaFeatures} />
             <HistoryRetentionDrawer
               deploymentsKept={settings.deploymentsKept}
               activityKeepDays={settings.activityKeepDays}

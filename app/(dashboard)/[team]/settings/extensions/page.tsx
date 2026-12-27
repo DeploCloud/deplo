@@ -1,14 +1,15 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { LIMITS } from "@deplocloud/sdk/package";
 
-import { ExtensionsTab } from "@/components/settings/extensions/extensions-tab";
 import {
+  ExtensionRows,
   ExtensionsHeader,
-  ExtensionSettingsPanel,
-} from "@/components/settings/extensions/settings-panel";
-import { betaFeaturesOn } from "@/lib/data/beta-features/settings";
+} from "@/components/settings/extensions/extension-list";
+import { ExtensionsTab } from "@/components/settings/extensions/extensions-tab";
+import { betaFeatureOn } from "@/lib/data/beta-features/settings";
 import { listConfigurableExtensions } from "@/lib/data/extension-packages";
+import { runWithLocale } from "@/lib/i18n/request-locale";
 import { isInstanceAdmin } from "@/lib/membership";
 
 export async function generateMetadata() {
@@ -21,15 +22,18 @@ export async function generateMetadata() {
 // An instance admin manages every extension here; a person given one's settings finds those alone.
 export default async function ExtensionSettingsPage() {
   if (await isInstanceAdmin()) {
-    if (!(await betaFeaturesOn())) notFound();
-    return (
-      <div className="space-y-3">
-        <ExtensionsHeader />
-        <ExtensionsTab maxBytes={LIMITS.archive} />
-      </div>
-    );
+    if (!(await betaFeatureOn("extensions"))) notFound();
+    return <ExtensionsTab maxBytes={LIMITS.archive} />;
   }
-  const extensions = await listConfigurableExtensions();
+  const extensions = await runWithLocale(
+    await getLocale(),
+    listConfigurableExtensions,
+  );
   if (extensions.length === 0) notFound();
-  return <ExtensionSettingsPanel extensions={extensions} />;
+  return (
+    <div className="space-y-4">
+      <ExtensionsHeader />
+      <ExtensionRows extensions={extensions} />
+    </div>
+  );
 }

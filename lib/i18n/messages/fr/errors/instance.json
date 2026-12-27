@@ -91,8 +91,11 @@
     "noPermission": "Vous n'avez pas l'autorisation de faire cela.",
     "paused": "L'extension est en pause après des erreurs répétées. Réessayez plus tard.",
     "busy": "L'extension a trop de travail en ce moment. Réessayez dans un instant.",
-    "off": "L'extension est désactivée ou n'est plus installée."
+    "off": "L'extension est désactivée ou n'est plus installée.",
+    "betaInUse": "Désinstallez d'abord toutes les extensions : elles en ont besoin.",
+    "betaProfile": "L'extension d'hébergement fait partie de cette instance et en a besoin."
   },
-  "betaOff": "{label} est une fonctionnalité bêta, et les fonctionnalités bêta sont désactivées. Un administrateur de l'instance les active dans Paramètres → Plateforme.",
-  "networkLogDays": "Gardez les logs réseau un nombre entier de jours, au moins 1."
+  "betaOff": "{label} est une fonctionnalité bêta, et elle est désactivée. Un administrateur de l'instance l'active dans Paramètres → Plateforme.",
+  "networkLogDays": "Gardez les logs réseau un nombre entier de jours, au moins 1.",
+  "betaUnknown": "Cette fonctionnalité bêta n'existe pas."
 }

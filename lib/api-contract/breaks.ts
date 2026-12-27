@@ -1,5 +1,5 @@
 const BETA_NAMES =
-  "Experimental features are now called beta features: `experimentalFeatures` is `betaFeatures`, `setExperimentalFeatures` is `setBetaFeatures`.";
+  "Experimental features are now beta features, each with its own switch: `betaFeatures` lists them, `setBetaFeature` turns one on or off.";
 
 const HTTPS_ONLY =
   "The panel is only served over https. One on plain http moves by itself after the update, so a proxy in front of it has to reach it over https too.";

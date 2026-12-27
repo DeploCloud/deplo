@@ -423,7 +423,7 @@ test("the host runs only with beta features on and a worker installed", async ()
 
   await db
     .update(instanceSettings)
-    .set({ betaFeaturesEnabled: false })
+    .set({ extensionsEnabled: false })
     .where(eq(instanceSettings.id, "default"));
   assert.equal(await reconcileHost(), false);
   assert.equal(hostPid(), null);
@@ -438,7 +438,7 @@ test("the host runs only with beta features on and a worker installed", async ()
 
   await db
     .update(instanceSettings)
-    .set({ betaFeaturesEnabled: true })
+    .set({ extensionsEnabled: true })
     .where(eq(instanceSettings.id, "default"));
   // The install's DDL run points at the installation.
   await db.delete(extensionDecisions);

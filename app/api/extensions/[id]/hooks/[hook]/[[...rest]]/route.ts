@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
-import { betaFeaturesOn } from "@/lib/data/beta-features/settings";
+import { betaFeatureOn } from "@/lib/data/beta-features/settings";
 import type { WebhookAnswer, WebhookRequest } from "@deplocloud/sdk/manifest";
 import {
   isWebhookSecret,
@@ -94,7 +94,7 @@ async function handle(
     return answer("unknown");
   // Each part comes decoded: joined, a `%2F` would read as one more part.
   if (rest.some((part) => part.includes("/"))) return answer("unknown");
-  if (!(await betaFeaturesOn())) return answer("unknown");
+  if (!(await betaFeatureOn("extensions"))) return answer("unknown");
   const installationId = isPublic ? await publicWebhook(id, hook) : id;
   if (!installationId) return answer("unknown");
   const paused = await refuseWhileFrozen();

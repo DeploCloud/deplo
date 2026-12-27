@@ -2,17 +2,16 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { CopyButton } from "@/components/shared/copy-button";
 import { RevealChip } from "@/components/shared/reveal-chip";
-import { ConfirmAction } from "@/components/shared/confirm-action";
-import { useLastShown } from "@/components/shared/use-last-shown";
+import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
 import type { InstalledExtension } from "@/lib/data/extension-packages";
-import type { SettingChange } from "@/lib/data/extension-settings";
 import { gqlAction } from "@/lib/graphql-client";
-import type { ActionResult } from "@/lib/result";
 import {
   missingSettings,
   settingChanges,
@@ -101,72 +100,53 @@ export function ApprovedAddresses({
   );
 }
 
-export const saveSettings = (
-  e: InstalledExtension,
-  settings: SettingChange[],
-) =>
-  gqlAction(
-    `mutation SetExtensionSettings($id: ID!, $settings: [ExtensionSettingInput!]!) { setExtensionSettings(id: $id, settings: $settings) { id } }`,
-    { id: e.id, settings },
-  );
-
 /** What an extension reads and only a person writes; one value for the whole instance (architecture §9). */
-export function ExtensionSettingsDialog({
-  extension,
-  onClose,
-  onSave,
+export function ExtensionSettings({
+  extension: e,
 }: {
-  extension: InstalledExtension | null;
-  onClose: () => void;
-  onSave: (
-    e: InstalledExtension,
-    changes: SettingChange[],
-  ) => Promise<ActionResult<unknown>>;
+  extension: InstalledExtension;
 }) {
   const t = useTranslations("platform.extensions.settings");
-  const tc = useTranslations("common");
-  const shown = useLastShown(extension);
   const [draft, setDraft] = React.useState<SettingsDraft>({});
-  const changes = shown ? settingChanges(shown.settings, draft) : [];
+  // A saved draft stays on screen until the page reads the new values; what is typed meanwhile stays after.
+  const [saved, setSaved] = React.useState<SettingsDraft | null>(null);
+  const [seen, setSeen] = React.useState(e.settings);
+  if (seen !== e.settings) {
+    setSeen(e.settings);
+    if (draft === saved) setDraft({});
+  }
+  const changes = draft === saved ? [] : settingChanges(e.settings, draft);
+  const missing = missingSettings(e.settings, draft);
+  useSaveBarSection({
+    dirty: changes.length > 0,
+    problem: missing.length > 0 ? missing.map((s) => s.label) : null,
+    anchor: "extension-settings",
+    save: async () => {
+      const res = await gqlAction(
+        `mutation SetExtensionSettings($id: ID!, $settings: [ExtensionSettingInput!]!) { setExtensionSettings(id: $id, settings: $settings) { id } }`,
+        { id: e.id, settings: changes },
+      );
+      if (!res.ok) {
+        toast.error(res.error);
+        return false;
+      }
+      setSaved(draft);
+      return true;
+    },
+    discard: () => setDraft({}),
+  });
   return (
-    <ConfirmAction
-      open={extension !== null}
-      onOpenChange={(open) => {
-        if (open) return;
-        setDraft({});
-        onClose();
-      }}
-      variant="default"
-      title={shown ? t("title", { name: shown.name }) : ""}
-      description={t("description")}
-      confirmLabel={tc("save")}
-      confirmDisabled={
-        !shown ||
-        changes.length === 0 ||
-        missingSettings(shown.settings, draft).length > 0
-      }
-      successMessage={shown ? t("saved", { name: shown.name }) : undefined}
-      extra={
-        shown && (
-          <div className="space-y-4">
-            <SettingsFields
-              settings={shown.settings}
-              draft={draft}
-              onChange={setDraft}
-            />
-            {shown.webhooks.map((w) => (
-              <WebhookAddress key={w.id} webhook={w} />
-            ))}
-            {shown.approvedDestinations && (
-              <ApprovedAddresses
-                name={shown.name}
-                addresses={shown.approvedDestinations}
-              />
-            )}
-          </div>
-        )
-      }
-      onConfirm={() => onSave(shown!, changes)}
-    />
+    <Card id="extension-settings" className="max-w-2xl space-y-4 p-4 sm:p-5">
+      <p className="text-sm text-balance text-muted-foreground">
+        {t("description")}
+      </p>
+      <SettingsFields settings={e.settings} draft={draft} onChange={setDraft} />
+      {e.webhooks.map((w) => (
+        <WebhookAddress key={w.id} webhook={w} />
+      ))}
+      {e.approvedDestinations && (
+        <ApprovedAddresses name={e.name} addresses={e.approvedDestinations} />
+      )}
+    </Card>
   );
 }

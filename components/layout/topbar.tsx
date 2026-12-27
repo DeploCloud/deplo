@@ -14,6 +14,7 @@ import { UserMenu } from "./user-menu";
 import { openPalette } from "@/components/command-palette/palette-open";
 import { TeamSwitcher } from "./team-switcher";
 import { Breadcrumbs } from "./breadcrumbs";
+import { useExtensionName } from "./extension-pages";
 import { isNonTeamSettings, segmentLabelKey } from "./nav-config/active-route";
 import type { NavLabel } from "./nav-config/nav-item";
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
@@ -39,6 +40,7 @@ export function Topbar({
   const nav = useTranslations("shell.nav");
   const pathname = useFlatPathname();
   const hideTeam = isNonTeamSettings(pathname);
+  const crumb = useExtensionName(pathname) ?? breadcrumb(pathname, nav);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md">
@@ -66,9 +68,7 @@ export function Topbar({
         fallback={
           <span className="hidden items-center gap-2 sm:flex">
             <span className="text-muted-foreground/40">/</span>
-            <span className="text-sm text-muted-foreground">
-              {breadcrumb(pathname, nav)}
-            </span>
+            <span className="text-sm text-muted-foreground">{crumb}</span>
           </span>
         }
       >
@@ -76,7 +76,7 @@ export function Topbar({
           pathname={pathname}
           graph={graph}
           capabilities={capabilities}
-          fallback={breadcrumb(pathname, nav)}
+          fallback={crumb}
         />
       </React.Suspense>
 

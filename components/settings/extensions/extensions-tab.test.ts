@@ -57,7 +57,7 @@ function drawn(): ReactElement<Record<string, unknown>>[] {
       { value: router },
       createElement(
         PathnameContext.Provider,
-        { value: "/acme/settings/platform" },
+        { value: "/acme/settings/extensions" },
         withIntl(createElement(Probe)),
       ),
     ),

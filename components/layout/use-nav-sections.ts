@@ -9,11 +9,7 @@ import { appNav, appSettingsNav } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
 import { NAV } from "./nav-config/main-nav";
 import { backSection, canSee, type NavSection } from "./nav-config/nav-item";
-import {
-  extensionSection,
-  useExtensionNav,
-  useInstanceArea,
-} from "./extension-pages";
+import { useExtensionNav, useInstanceArea } from "./extension-pages";
 
 // The menu for where you are (main, an App, a database, settings), filtered to what you may open.
 // `app` is what the App's own page already knows, for the render before the store has it.
@@ -28,12 +24,16 @@ export function useNavSections(
   const service = app && stored?.slug !== app.slug ? app : stored;
   const dbNav = useDbNav();
   const consoleAcknowledged = useConsoleAck() === true;
-  const extensionPages = useExtensionNav();
+  const extensions = useExtensionNav(pathname);
   const instance = useInstanceArea(pathname);
 
   const { appSlug, dbId, inAppSettings, inDbSettings, inSettings, ...here } =
     sidebarMenuFor(pathname);
-  const menu = instance.open ? ("instance" as const) : here.menu;
+  const menu = instance.open
+    ? ("instance" as const)
+    : extensions.open
+      ? ("extension" as const)
+      : here.menu;
 
   const appCaps =
     appSlug && service?.slug === appSlug ? new Set(service.capabilities) : caps;
@@ -72,13 +72,13 @@ export function useNavSections(
     sections = instance.menu;
   } else if (inSettings) {
     sections = instance.settings;
-  } else if (menu === "extensions") {
+  } else if (extensions.open) {
     sections = [
       backSection("backToOverview", "/", "toOverview", true),
-      { items: extensionPages },
+      { items: extensions.open },
     ];
   } else {
-    sections = [...NAV, ...extensionSection(extensionPages)];
+    sections = [...NAV, { items: extensions.entries }];
   }
 
   const rendered = sections

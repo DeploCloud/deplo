@@ -67,7 +67,9 @@
     "tunnelMoved": "Cloudflare Tunnel do painel movido para {url}{passkeys, plural, =0 {} one { (# chave de acesso parou de funcionar)} other { (# chaves de acesso pararam de funcionar)}}{warning, select, none {} other { ({warning})}}",
     "tunnelToken": "Novo token de API atribuído ao Cloudflare Tunnel do painel",
     "tunnelOff": "Cloudflare Tunnel do painel desativado e painel movido para {url}{passkeys, plural, =0 {} one { (# chave de acesso parou de funcionar)} other { (# chaves de acesso pararam de funcionar)}}{warning, select, none {} other { ({warning})}}",
-    "ownershipTransferred": "Propriedade da instância transferida para @{username}"
+    "ownershipTransferred": "Propriedade da instância transferida para @{username}",
+    "betaFeatureOn": "Função beta {label} ativada",
+    "betaFeatureOff": "Função beta {label} desativada"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domínio movido} other {# domínios movidos}} para a porta {port}",

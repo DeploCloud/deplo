@@ -138,7 +138,7 @@ beforeEach(async () => {
   });
   await db.insert(instanceSettings).values({
     id: "default",
-    betaFeaturesEnabled: true,
+    extensionsEnabled: true,
     updatedAt: nowIso(),
   });
   // Team A has opened its roles once; team B never has, so its built-in roles do not exist yet.
@@ -666,7 +666,7 @@ test("the roles editor lists one group per active extension, only with beta feat
       ],
     },
   ]);
-  await db.update(instanceSettings).set({ betaFeaturesEnabled: false });
+  await db.update(instanceSettings).set({ extensionsEnabled: false });
   assert.deepEqual(await asOwner(() => extensionPermissionGroups("en")), []);
 });
 

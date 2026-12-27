@@ -71,6 +71,7 @@ export async function ScopedActivity({
   const format = await getFormatter();
   const params = parseActivityParams(searchParams);
   const pinnedActor = scope.kind === "actor";
+  const pinnedExtension = scope.kind === "extension";
   const filter = scopedActivityFilter(params, scope);
   const counted = { ...filter, ...activityCountWindow(params) };
   const noActors: Actor[] = [];
@@ -109,7 +110,8 @@ export async function ScopedActivity({
       folders={folders}
       projects={projects}
       databases={databases}
-      extensions={extensions}
+      extensions={pinnedExtension ? undefined : extensions}
+      instanceFilter={pinnedExtension}
       actorCounts={zeroed(
         actors.map((a) => a.value),
         byActor,
@@ -127,7 +129,7 @@ export async function ScopedActivity({
   if (activities.length === 0)
     return (
       <>
-        {narrowed && filters("bar")}
+        {(narrowed || pinnedExtension) && filters("bar")}
         <EmptyState
           graphic={
             narrowed ? <ScopedActivityNoMatchArt /> : <ScopedActivityNoneArt />
@@ -185,7 +187,8 @@ export async function ScopedActivity({
               : null,
             types: params.types.length ? params.types : null,
             resourceIds: filter.resourceIds.length ? filter.resourceIds : null,
-            extensions: params.extensions.length ? params.extensions : null,
+            extensions: filter.extensions.length ? filter.extensions : null,
+            instance: filter.instance ?? null,
             from: filter.from ?? null,
             to: filter.to ?? null,
           }}

@@ -117,7 +117,7 @@ async function seed(profile: "standard" | "hosting") {
   await db.delete(memberships).where(eq(memberships.userId, STAFF));
   await db
     .update(instanceSettings)
-    .set({ betaFeaturesEnabled: true, updatedAt: nowIso() });
+    .set({ extensionsEnabled: true, updatedAt: nowIso() });
   await twoFactor(USER_1);
   desk = await install(deskDepx("desk"));
 }
@@ -272,7 +272,7 @@ test("a temporary password locks the area", async () => {
 });
 
 test("with beta features off there is no area", async () => {
-  await db.update(instanceSettings).set({ betaFeaturesEnabled: false });
+  await db.update(instanceSettings).set({ extensionsEnabled: false });
   assert.deepEqual(await area(USER_1), []);
   assert.equal(await tokenOf(USER_1), 403);
 });

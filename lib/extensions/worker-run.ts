@@ -9,7 +9,7 @@ import { and, eq, gt, isNotNull, isNull, lte, ne, sql } from "drizzle-orm";
 
 import { PRODUCT } from "../branding/current";
 import { recordActivity } from "../data/activity";
-import { betaFeaturesOn } from "../data/beta-features/settings";
+import { betaFeatureOn } from "../data/beta-features/settings";
 import { withKeyedLock } from "../data/keyed-mutex";
 import { isSuspended } from "../data/team-lifecycle/bounds";
 import { getDb, type DbTx } from "../db/client";
@@ -111,7 +111,7 @@ async function runAdmitted(
   const manifest = row?.manifest as Manifest | undefined;
   if (!row || row.status !== "active" || !manifest?.worker)
     return skipped(userError("instance.extensions.off").localized);
-  if (!(await betaFeaturesOn()))
+  if (!(await betaFeatureOn("extensions")))
     return skipped(userError("instance.extensions.off").localized);
   if (isPaused(row)) return paused(row);
   const click = opts.trigger === "ui";
@@ -266,7 +266,7 @@ async function runAdmitted(
 
 /** Whether a host is needed: beta features on and an active installation with a worker. */
 export async function hostNeeded(): Promise<boolean> {
-  if (!(await betaFeaturesOn())) return false;
+  if (!(await betaFeatureOn("extensions"))) return false;
   const [row] = await getDb()
     .select({ id: extensionInstallations.id })
     .from(extensionInstallations)

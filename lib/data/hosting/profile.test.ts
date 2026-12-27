@@ -38,7 +38,7 @@ test("an instance with a user stays standard", async () => {
   await seedIdentity(db);
   assert.equal(await writeProfileAtBoot("hosting"), "standard");
   assert.equal(await instanceProfile(), "standard");
-  assert.equal((await settings()).betaFeaturesEnabled, false);
+  assert.equal((await settings()).extensionsEnabled, false);
 });
 
 test("a written profile never changes", async () => {
@@ -49,5 +49,5 @@ test("a written profile never changes", async () => {
 
 test("hosting turns beta features on at boot", async () => {
   await writeProfileAtBoot("hosting");
-  assert.equal((await settings()).betaFeaturesEnabled, true);
+  assert.equal((await settings()).extensionsEnabled, true);
 });

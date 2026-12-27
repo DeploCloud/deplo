@@ -6,10 +6,7 @@ import { useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useLastShown } from "@/components/shared/use-last-shown";
 import { gql, gqlAction } from "@/lib/graphql-client";
-import type {
-  InstalledExtension,
-  StagedPackage,
-} from "@/lib/data/extension-packages";
+import type { StagedPackage } from "@/lib/data/extension-packages";
 import type { RemovedExtensionData } from "@/lib/data/extension-storage/removed";
 import {
   UploadRefused,
@@ -19,16 +16,16 @@ import { useFormats } from "@/lib/i18n/format";
 import { useRouter } from "@/lib/nav";
 import {
   ExtensionsView,
+  type ListedExtension,
   type ListState,
   type UploadState,
 } from "./extension-list";
 import { InstallDialog } from "./install-dialog";
 import { RemovedDataCard } from "./removed-data";
-import { ExtensionSettingsDialog, saveSettings } from "./settings-dialog";
 import { UpdateDialog } from "./update-dialog";
-import { UninstallDataChoice } from "./uninstall-choice";
+import { resumeExtension } from "./worker-notice";
 
-const FIELDS = `id slug name version description author { name url } verified status problem { needs version } installedAt origin signedBy worker { state lastError lastErrorAt pausedUntil } dataBytes settings { name type label required destination set value allowPrivate } webhooks { id label url sync public } approvedDestinations { origin private }`;
+const FIELDS = `id slug name version author { name url } verified status origin signedBy worker { state lastError lastErrorAt pausedUntil } iconUrl settings { name type label required destination set value allowPrivate }`;
 
 async function fetchList(): Promise<{
   list: ListState;
@@ -36,7 +33,7 @@ async function fetchList(): Promise<{
 }> {
   try {
     const data = await gql<{
-      extensions: InstalledExtension[];
+      extensions: ListedExtension[];
       removedExtensionData: RemovedExtensionData[];
     }>(
       `query Extensions { extensions { ${FIELDS} } removedExtensionData { slug name bytes removedAt } }`,
@@ -62,15 +59,6 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
   const [list, setList] = React.useState<ListState>({ kind: "loading" });
   const [upload, setUpload] = React.useState<UploadState>({ kind: "idle" });
   const [staged, setStaged] = React.useState<StagedPackage | null>(null);
-  const [removing, setRemoving] = React.useState<InstalledExtension | null>(
-    null,
-  );
-  const removingShown = useLastShown(removing);
-  const [settingUp, setSettingUp] = React.useState<InstalledExtension | null>(
-    null,
-  );
-  const [deleteData, setDeleteData] = React.useState(false);
-  const removingData = removingShown?.dataBytes ?? null;
   const [removed, setRemoved] = React.useState<RemovedExtensionData[]>([]);
   const [deleting, setDeleting] = React.useState<RemovedExtensionData | null>(
     null,
@@ -88,7 +76,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
   React.useEffect(() => {
     void fetchList().then(apply);
   }, []);
-  // The sidebar lists the extensions' pages.
+  // The menu has an entry per extension.
   const reload = () => {
     router.refresh();
     return load();
@@ -165,16 +153,8 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
           setList({ kind: "loading" });
           void load();
         }}
-        onUninstall={(x) => {
-          setDeleteData(false);
-          setRemoving(x);
-        }}
-        onSettings={setSettingUp}
         onResume={async (x) => {
-          const res = await gqlAction(
-            `mutation ResumeExtension($id: ID!) { resumeExtension(id: $id) { id } }`,
-            { id: x.id },
-          );
+          const res = await resumeExtension(x.id);
           if (res.ok) await load();
           return res;
         }}
@@ -202,16 +182,6 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
             { stagedId: p.stagedId, settings },
           );
           if (res.ok) await reload();
-          return res;
-        }}
-      />
-
-      <ExtensionSettingsDialog
-        extension={settingUp}
-        onClose={() => setSettingUp(null)}
-        onSave={async (x, settings) => {
-          const res = await saveSettings(x, settings);
-          if (res.ok) await load();
           return res;
         }}
       />
@@ -246,51 +216,6 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
             ok: false,
             error: tu("reloaded", { name: p.name, version: live.version }),
           };
-        }}
-      />
-
-      <ConfirmAction
-        open={removing !== null}
-        onOpenChange={(v) => !v && setRemoving(null)}
-        title={t("uninstallTitle", { name: removingShown?.name ?? "" })}
-        description={t(
-          removingData === null ? "uninstallBody" : "uninstallBodyData",
-          { name: removingShown?.name ?? "" },
-        )}
-        extra={
-          removingData !== null && (
-            <UninstallDataChoice
-              name={removingShown?.name ?? ""}
-              bytes={removingData}
-              deleteData={deleteData}
-              onChange={setDeleteData}
-            />
-          )
-        }
-        confirmLabel={t("uninstall")}
-        successMessage={t(
-          deleteData ? "uninstalledDataDeleted" : "uninstalled",
-          {
-            name: removingShown?.name ?? "",
-          },
-        )}
-        optimistic
-        onConfirm={async () => {
-          const gone = removing!;
-          setList((l) =>
-            l.kind === "ready"
-              ? {
-                  kind: "ready",
-                  extensions: l.extensions.filter((x) => x.id !== gone.id),
-                }
-              : l,
-          );
-          const res = await gqlAction(
-            `mutation UninstallExtension($id: ID!, $deleteData: Boolean) { uninstallExtension(id: $id, deleteData: $deleteData) }`,
-            { id: gone.id, deleteData },
-          );
-          await reload();
-          return res;
         }}
       />
 

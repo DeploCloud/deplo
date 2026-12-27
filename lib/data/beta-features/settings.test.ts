@@ -12,30 +12,35 @@ import {
   TRUNCATE_IDENTITY,
   TEAM_A,
 } from "../identity-test-helpers";
+import { userError } from "../../i18n/user-error";
 import type { BetaFeatureDef } from "./catalog";
 import {
-  betaFeaturesOn,
-  betaFeaturesState,
+  betaFeatureOn,
+  listBetaFeatures,
   requireBetaFeature,
-  setBetaFeatures,
+  setBetaFeature,
 } from "./settings";
 
 const ADMIN = "admin1";
 const MEMBER = "member2";
-let locked: string | null = null;
+let inUse = 0;
+// Two real columns stand in for the switches of two features.
 const CATALOG: BetaFeatureDef[] = [
   {
-    key: "previews",
-    label: "Pull requests",
-    description: "Deploy every pull request to its own URL.",
-    offConsequence: "New pull requests get no preview.",
-    usage: async () => ({ usage: locked ? "2 apps" : null, lockedOn: locked }),
+    key: "extensions",
+    label: "Extensions",
+    description: "Install extensions.",
+    column: "extensionsEnabled",
+    usage: async () => ({
+      inUse,
+      lockedOn: inUse ? userError("instance.extensions.betaInUse") : null,
+    }),
   },
   {
     key: "crons",
     label: "Cron jobs",
     description: "Run a command on a schedule.",
-    offConsequence: "No cron job runs.",
+    column: "devMode",
   },
 ];
 
@@ -57,7 +62,7 @@ describe("beta features", () => {
   });
 
   beforeEach(async () => {
-    locked = null;
+    inUse = 0;
     await pg.exec(TRUNCATE_IDENTITY);
     await pg.exec("delete from instance_settings; delete from activities");
     await seedIdentity(db, {
@@ -68,62 +73,65 @@ describe("beta features", () => {
     });
   });
 
-  test("beta features start off, listing each feature and nothing using it", async () => {
-    const state = await asUser(ADMIN, () => betaFeaturesState(CATALOG));
-    assert.equal(state.enabled, false);
+  const list = () => asUser(ADMIN, () => listBetaFeatures(CATALOG));
+  const set = (key: string, on: boolean, as = ADMIN) =>
+    asUser(as, () => setBetaFeature(key, on, CATALOG));
+  const on = async () =>
+    (await list()).filter((f) => f.enabled).map((f) => f.key);
+
+  test("every beta feature starts off, with nothing using it", async () => {
     assert.deepEqual(
-      state.features.map((f) => [f.key, f.usage, f.lockedOn]),
+      (await list()).map((f) => [f.key, f.enabled, f.inUse, f.lockedOn]),
       [
-        ["previews", null, null],
-        ["crons", null, null],
+        ["extensions", false, 0, null],
+        ["crons", false, 0, null],
       ],
     );
-    assert.equal(
-      state.features[0].offConsequence,
-      "New pull requests get no preview.",
-    );
-    assert.equal(await betaFeaturesOn(), false);
+    assert.equal(await betaFeatureOn("extensions"), false);
   });
 
-  test("one switch turns every feature on and off, and each switch is in the activity", async () => {
-    await asUser(ADMIN, () => setBetaFeatures(true, CATALOG));
-    assert.equal(await betaFeaturesOn(), true);
-    await asUser(ADMIN, () => requireBetaFeature("crons", CATALOG));
-    await asUser(ADMIN, () => requireBetaFeature("previews", CATALOG));
-    await asUser(ADMIN, () => setBetaFeatures(false, CATALOG));
-    assert.equal(await betaFeaturesOn(), false);
+  test("each feature has a switch of its own, and each switch is in the activity", async () => {
+    await set("crons", true);
+    assert.deepEqual(await on(), ["crons"]);
+    assert.equal(await betaFeatureOn("extensions"), false);
+    await set("extensions", true);
+    assert.equal(await betaFeatureOn("extensions"), true);
+    await asUser(ADMIN, () => requireBetaFeature("extensions"));
+    await set("crons", false);
+    assert.deepEqual(await on(), ["extensions"]);
     const said = (await db.select().from(activities)).map((a) => a.message);
     assert.deepEqual(said.sort(), [
-      "Turned off beta features",
-      "Turned on beta features",
+      "Turned off the beta feature Cron jobs",
+      "Turned on the beta feature Cron jobs",
+      "Turned on the beta feature Extensions",
     ]);
   });
 
   test("switching to the state it already has writes nothing", async () => {
-    await asUser(ADMIN, () => setBetaFeatures(false, CATALOG));
+    await set("crons", false);
     assert.equal((await db.select().from(activities)).length, 0);
   });
 
-  test("beta features stay on while a feature still needs them", async () => {
-    await asUser(ADMIN, () => setBetaFeatures(true, CATALOG));
-    locked = "2 apps still deploy their pull requests. Turn those off first.";
-    await assert.rejects(
-      asUser(ADMIN, () => setBetaFeatures(false, CATALOG)),
-      /Turn those off first/,
-    );
-    assert.equal(await betaFeaturesOn(), true);
+  test("a feature in use stays on, and holds no other one", async () => {
+    await set("extensions", true);
+    await set("crons", true);
+    inUse = 1;
+    await assert.rejects(set("extensions", false), /Uninstall every extension/);
+    await set("crons", false);
+    assert.deepEqual(await on(), ["extensions"]);
   });
 
-  test("a gate names the feature and says beta features are off", async () => {
+  test("a gate names the feature that is off", async () => {
     await assert.rejects(
-      asUser(ADMIN, () => requireBetaFeature("crons", CATALOG)),
-      /Cron jobs is a beta feature, and beta features are off/,
+      asUser(ADMIN, () => requireBetaFeature("extensions")),
+      /Extensions is a beta feature, and it is off/,
     );
   });
 
-  test("only an instance admin reads or switches them", async () => {
-    await assert.rejects(asUser(MEMBER, () => betaFeaturesState(CATALOG)));
-    await assert.rejects(asUser(MEMBER, () => setBetaFeatures(true, CATALOG)));
-    assert.equal(await betaFeaturesOn(), false);
+  test("only an instance admin reads or switches them, and only the ones there are", async () => {
+    await assert.rejects(asUser(MEMBER, () => listBetaFeatures(CATALOG)));
+    await assert.rejects(set("crons", true, MEMBER));
+    await assert.rejects(set("nope", true), /no such beta feature/i);
+    assert.deepEqual(await on(), []);
   });
 });

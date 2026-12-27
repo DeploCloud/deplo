@@ -1,17 +1,18 @@
 "use client";
 
+import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Archive, Trash2 } from "lucide-react";
+import { Archive, ChevronRight, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Collapse } from "@/components/shared/collapse";
 import { useLastShown } from "@/components/shared/use-last-shown";
-import { SettingCard } from "@/components/settings/deplo-settings-panel/setting-item";
 import type { RemovedExtensionData } from "@/lib/data/extension-storage/removed";
 import { useFormats } from "@/lib/i18n/format";
+import { cn } from "@/lib/utils";
 
-/** What uninstalled extensions left behind; hidden while there is nothing. On a phone, Delete is its icon. */
+/** What uninstalled extensions left behind: one quiet line that opens; hidden while there is nothing. */
 export function RemovedDataCard({
   items,
   onDelete,
@@ -21,20 +22,39 @@ export function RemovedDataCard({
 }) {
   const t = useTranslations("platform.extensions.removedData");
   const f = useFormats();
+  const [open, setOpen] = React.useState(false);
   const shown = useLastShown(items.length ? items : null) ?? [];
   return (
     <Collapse open={items.length > 0} className="pt-4">
-      <SettingCard title={t("title")}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-4 text-start text-sm text-muted-foreground transition-colors hover:text-foreground sm:px-5"
+      >
+        <Archive className="size-4 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1">
+          {t("summary", {
+            count: shown.length,
+            size: f.bytes(shown.reduce((n, d) => n + d.bytes, 0)),
+          })}
+        </span>
+        <ChevronRight
+          aria-hidden
+          className={cn(
+            "size-4 shrink-0 transition-transform",
+            open && "rotate-90",
+          )}
+        />
+      </button>
+      <Collapse open={open}>
         <AnimatedHeight scroll={false}>
-          <div className="divide-y divide-border">
+          <ul className="divide-y divide-border">
             {shown.map((d) => (
-              <div key={d.slug} className="flex items-center gap-3 p-4 sm:px-5">
-                <div className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-secondary">
-                  <Archive
-                    className="size-5 text-muted-foreground"
-                    aria-hidden
-                  />
-                </div>
+              <li
+                key={d.slug}
+                className="flex items-center gap-3 px-4 py-3 sm:px-5"
+              >
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="truncate text-sm font-medium">{d.name}</p>
                   <p className="text-xs text-balance text-muted-foreground">
@@ -55,11 +75,11 @@ export function RemovedDataCard({
                   <Trash2 className="size-4" />
                   <span className="max-sm:sr-only">{t("delete")}</span>
                 </Button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </AnimatedHeight>
-      </SettingCard>
+      </Collapse>
     </Collapse>
   );
 }

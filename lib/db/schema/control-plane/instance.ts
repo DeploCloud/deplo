@@ -69,8 +69,8 @@ export const instanceSettings = pgTable("instance_settings", {
   usageInstanceId: text("usage_instance_id"),
   usageInstanceIdMintedAt: isoTimestamptz("usage_instance_id_minted_at"),
   usageReportSentAt: isoTimestamptz("usage_report_sent_at"),
-  // Every feature still in testing at once: lib/data/beta-features/catalog.ts.
-  betaFeaturesEnabled: boolean("experimental_features_enabled")
+  // The Extensions beta feature. Its old name stays: 0.9.2 still reads it after a rollback.
+  extensionsEnabled: boolean("experimental_features_enabled")
     .notNull()
     .default(false),
   // ADR-0038: when this machine last matched (or failed to reach OSV). Checks are always on;
