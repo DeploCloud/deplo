@@ -224,6 +224,25 @@ test("a grantee with a folder grant can act; without it they can't", async () =>
   });
 });
 
+test("a folder shared to view only stays shared, and lets them do nothing else", async () => {
+  await as(GRANTEE, async () =>
+    assert.deepEqual(await folderCapabilities(FLD), []),
+  );
+  const list = await as(OWNER, () => setFolderGrant(FLD, GRANTEE, []));
+  assert.deepEqual(list.find((g) => g.userId === GRANTEE)?.capabilities, [
+    "view",
+  ]);
+  await as(GRANTEE, async () => {
+    assert.deepEqual(await folderCapabilities(FLD), ["view"]);
+    assert.ok(await getAppBySlug(PRJ_IN), "its Apps open");
+    await assert.rejects(() => renameApp(PRJ_IN, "nope"), /permission/i);
+  });
+  await as(OWNER, () => removeFolderGrant(FLD, GRANTEE));
+  await as(GRANTEE, async () =>
+    assert.deepEqual(await folderCapabilities(FLD), []),
+  );
+});
+
 test("a grant EXCEEDS the grantee's team caps and holds (ADR-0016)", async () => {
   await as(OWNER, () =>
     setFolderGrant(FLD, GRANTEE, ["deploy_apps", "manage_backups"]),
@@ -503,7 +522,7 @@ test("an owner's token shares only inside its scope, and only with organize_fold
   );
 
   const left = await db
-    .select({ folderId: folderGrantsTable.folderId })
+    .selectDistinct({ folderId: folderGrantsTable.folderId })
     .from(folderGrantsTable)
     .where(eq(folderGrantsTable.userId, GRANTEE));
   assert.deepEqual(left.map((r) => r.folderId).sort(), [FLD, FLD_OUT].sort());

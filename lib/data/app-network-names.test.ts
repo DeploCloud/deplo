@@ -17,6 +17,8 @@ import { activities } from "../db/schema/control-plane/activity";
 import { appMounts } from "../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { envVars as envVarsTable } from "../db/schema/control-plane/env-vars";
+import { folderGrants } from "../db/schema/control-plane/access-control";
+import { folders } from "../db/schema/control-plane/projects";
 import { decryptSecret } from "../crypto";
 import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { seedServer, TRUNCATE_PROJECT_GRAPH } from "./app-graph-test-helpers";
@@ -47,6 +49,12 @@ beforeEach(async () => {
         teamId: TEAM_A,
         role: "member",
         capabilities: ["view", "create_apps", "deploy_apps"],
+      },
+      {
+        id: "folder_only",
+        teamId: TEAM_A,
+        role: "member",
+        capabilities: ["view"],
       },
     ],
   });
@@ -262,6 +270,40 @@ test("a generated stack nothing contests is left byte-identical", async () => {
     .from(appMounts)
     .where(eq(appMounts.appId, app.id));
   assert.equal(mounts.length, 0);
+});
+
+test("composeNameClashes asks for the permission where the App goes, like createApp", async () => {
+  await db.insert(folders).values({
+    id: "fld_1",
+    teamId: TEAM_A,
+    name: "Prod",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  });
+  await db.insert(folderGrants).values({
+    folderId: "fld_1",
+    userId: "folder_only",
+    capability: "create_apps",
+  });
+  await asUser1(() =>
+    createApp({
+      name: "first",
+      source: "compose",
+      repo: null,
+      compose: GENERATED_STACK,
+      deploy: false,
+    }),
+  );
+  const ask = (folderId?: string) =>
+    runWithIdentity({ userId: "folder_only", teamId: TEAM_A }, () =>
+      composeNameClashes({ compose: GENERATED_STACK, folderId }),
+    );
+
+  assert.deepEqual(
+    (await ask("fld_1")).map((c) => c.name),
+    ["db", "web"],
+  );
+  await assert.rejects(ask(), /permission/);
 });
 
 test("composeNameClashes says what createApp would refuse, and the name it would use", async () => {

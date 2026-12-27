@@ -24,6 +24,7 @@ import { branchHead } from "../../github/commits";
 import { githubFullName } from "../../github/repo-id";
 import { newId, nowIso } from "../../ids";
 import { userMayReachHost } from "../../membership";
+import { usesPastedCompose } from "../../utils";
 import type {
   CommitSignature,
   Deployment,
@@ -80,7 +81,9 @@ export async function startDeployment(
   assertNotMigrating("app", project.name, project.migrationRunId);
   // A preview is its own stack; the app's is the one a copy is reading.
   if (!preview) await assertNotPausedForMove("app", appId);
-  await assertHostReachStillGranted(appId, project.name);
+  // A source's own file never reaches the host, so the mark is a pasted stack's the App has left.
+  if (usesPastedCompose(project))
+    await assertHostReachStillGranted(appId, project.name);
   const rollback = opts.rollback ?? null;
   const environment = opts.environment ?? (preview ? "preview" : "production");
   if (preview && environment !== "preview") {

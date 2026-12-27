@@ -312,15 +312,16 @@ export const ungatedMembership = cache(async function ungatedMembership(
     .map((r) => r.capability)
     .filter(isCapability);
   const bounds = await teamBounds(teamId);
+  const held = clampToToken(caps, userId, teamId);
   return {
     id: m.id,
     userId: m.userId,
     teamId: m.teamId,
     role: m.role as Membership["role"],
     // Bounded after the clamp: an extension's badge, which the clamp hands back, stays inside the team's bounds too.
-    capabilities: withinBounds(clampToToken(caps, userId, teamId), bounds),
+    capabilities: withinBounds(held, bounds),
     ...(bounds.ceiling && {
-      outsidePlan: ALL_CAPABILITIES.filter((c) => !bounds.ceiling!.has(c)),
+      outsidePlan: held.filter((c) => !bounds.ceiling!.has(c)),
     }),
     createdAt: m.createdAt,
   };

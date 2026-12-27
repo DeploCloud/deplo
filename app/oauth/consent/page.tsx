@@ -2,11 +2,14 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
 import {
+  consentScope,
   getOAuthClientForConsent,
   listConnectableTeamIds,
 } from "@/lib/data/mcp-clients";
-import { listScopeTree } from "@/lib/data/tokens/scope-tree";
-import { requireActiveTeamId } from "@/lib/membership";
+import {
+  PasswordChangeRequiredError,
+  TwoFactorRequiredError,
+} from "@/lib/membership";
 import { rebuildOauthQuery } from "@/lib/auth/oauth-query";
 import { publicBaseUrl } from "@/lib/public-url";
 import { listMyTeams } from "@/lib/data/teams";
@@ -18,11 +21,6 @@ import { ConsentRefusal } from "@/components/oauth/consent-refusal";
 export async function generateMetadata() {
   const t = await getTranslations("oauth.consent");
   return { title: t("authorize") };
-}
-
-async function scopeTreeHere() {
-  const activeTeamId = await requireActiveTeamId();
-  return { activeTeamId, tree: await listScopeTree() };
 }
 
 export default async function OAuthConsentPage(props: {
@@ -62,13 +60,19 @@ export default async function OAuthConsentPage(props: {
     />
   );
   const connectableTeamIds = await listConnectableTeamIds();
-  let shown: Awaited<ReturnType<typeof scopeTreeHere>>;
+  let shown: Awaited<ReturnType<typeof consentScope>>;
   try {
-    shown = await scopeTreeHere();
+    shown = await consentScope(connectableTeamIds);
   } catch (e) {
-    // No team, or only part of this one.
+    // Both extend UserError, so they are asked for first.
+    if (
+      e instanceof TwoFactorRequiredError ||
+      e instanceof PasswordChangeRequiredError
+    )
+      return lockedTeamScreen(e, user, await listMyTeams());
+    // No team, or only part of the ones they have.
     if (e instanceof UserError) return noTeams;
-    return lockedTeamScreen(e, user, await listMyTeams());
+    throw e;
   }
   if (connectableTeamIds.length === 0) return noTeams;
   const { tree, activeTeamId } = shown;

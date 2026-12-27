@@ -10,7 +10,7 @@ import {
 } from "../../db/schema/control-plane/deployments";
 import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
-import { requireCapability } from "../../membership";
+import { hasCapabilityAnywhere, requireCapability } from "../../membership";
 import { healthCheckIssue } from "../../apps/health-check-model";
 import {
   composeUpArgsIssue,
@@ -43,6 +43,7 @@ import {
 import { dropAppWebhook, syncAppWebhook } from "../git-connections";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { cleanAppName } from "./create";
+import { loadAppTraefikLabels } from "./traefik-labels";
 import type { UploadArchive } from "../../types/app";
 import type { HealthCheck } from "../../types/container";
 import { stackReplicas } from "../../deploy/compose-stack/stand-in";
@@ -246,10 +247,13 @@ export async function setAppUpload(
   const { membership } = await requireAppCapability(id, "configure_apps");
   const actor = await actorName();
   const before = await loadAppGraph(id);
+  const ownLabels = await loadAppTraefikLabels(id);
   await updateAppOwned(id, membership.teamId, {
     source: "upload",
     // A stack the old source carried is re-read from the new archive on the next deploy.
     compose: null,
+    hostReachBy: null,
+    ...(ownLabels.length ? {} : { traefikLabelsBy: null }),
     uploadId: upload.id,
     uploadFilename: upload.filename,
     uploadPath: upload.path,
@@ -314,7 +318,9 @@ export async function previewRepoFramework(input: {
   buildMethod: string;
   rootDirectory?: string | null;
 }): Promise<RepoBuildHints> {
-  await requireCapability("create_apps");
+  // Held in one folder or project is enough: the wizard opens there too.
+  if (!(await hasCapabilityAnywhere("create_apps")))
+    await requireCapability("create_apps");
   const raw = input.buildMethod.trim().toLowerCase();
   const method = raw === "auto" ? raw : normalizeBuildMethod(raw);
   if (!method || !supportsFrameworkDetection(method))

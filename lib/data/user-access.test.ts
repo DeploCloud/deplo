@@ -18,6 +18,7 @@ import { seedIdentity, TEAM_A, TEAM_B } from "./identity-test-helpers";
 import { seedApp, seedServer } from "./app-graph-test-helpers";
 import { createRole, updateRole } from "./roles/role-editing";
 import { listRoles } from "./roles/role-list";
+import { nodeCapabilities } from "./node-access";
 import { updateMember } from "./members/assignment";
 import {
   addUserToTeam,
@@ -169,6 +170,29 @@ test("granular mode keeps the role as the base and writes the node rows", async 
     (await db.select().from(folderGrantsTable)).length,
     0,
     "the grant rows are gone, not just hidden",
+  );
+});
+
+test("access that only views a node is kept, and gives nothing more", async () => {
+  const viewer = (await rolesOfTeamA()).find((r) => r.builtinKey === "viewer")!;
+  const after = await as(ADMIN, () =>
+    setUserTeamAccess({
+      userId: DEV,
+      teamId: TEAM_A,
+      roleId: viewer.id,
+      granular: true,
+      grants: [{ folderIds: [FLD], capabilities: ["view"] }],
+    }),
+  );
+  assert.deepEqual(
+    after
+      .find((a) => a.teamId === TEAM_A)!
+      .nodes.map((n) => [n.nodeId, n.capabilities]),
+    [[FLD, ["view"]]],
+  );
+  assert.deepEqual(
+    await as(DEV, () => nodeCapabilities({ kind: "app", id: APP }), TEAM_A),
+    ["view"],
   );
 });
 
@@ -491,10 +515,10 @@ test("an admin can't hand out what they don't hold on the node themselves", asyn
     .select()
     .from(folderGrantsTable)
     .where(eq(folderGrantsTable.userId, DEV));
-  assert.deepEqual(
-    grants.map((g) => g.capability),
-    ["manage_env"],
-  );
+  assert.deepEqual(grants.map((g) => g.capability).sort(), [
+    "manage_env",
+    "view",
+  ]);
 });
 
 test("manage_members alone cannot mint an owner, nor edit one", async () => {

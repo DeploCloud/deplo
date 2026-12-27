@@ -229,7 +229,11 @@ builder.mutationFields((t) => ({
           windowMs: 60 * 60_000,
         },
       ]);
-      if (limited) throw limited;
+      if (limited) {
+        // The limit stops the guessing before the alert's own count is reached.
+        void noteFailedLogin(who);
+        throw limited;
+      }
       const res = await verifyTwoFactorCode(
         code,
         args.recoveryCode ? "backup" : "totp",

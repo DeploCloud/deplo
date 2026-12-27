@@ -136,7 +136,7 @@ export interface Membership {
   teamId: ID;
   role: Role;
   capabilities: Capability[];
-  // What the team's ceiling leaves out: inert, so granting it never counts as going beyond yourself.
+  // Held, but left out by the team's ceiling: inert, yet still theirs to grant.
   outsidePlan?: Capability[];
   createdAt: string;
 }

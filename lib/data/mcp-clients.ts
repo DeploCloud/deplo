@@ -17,20 +17,25 @@ import {
   requireTeamWide,
   teamsWhereUserHolds,
 } from "../membership";
-import { assertUser } from "../auth/current-user";
+import { assertUser, currentSessionId } from "../auth/current-user";
 import type { Capability } from "../types/identity";
 import { createToken } from "./tokens/mint";
 import { tokensReaching } from "./tokens/reach";
 import type { TokenScopeInput } from "./tokens/scope";
+import { listScopeTree, type ScopeTreeTeam } from "./tokens/scope-tree";
+import { memberScopeFor } from "./node-scope";
 import { recordActivity } from "./activity";
 import { listMyTeams } from "./teams";
-import { requirePersonalSession } from "../auth/request-context";
+import {
+  requirePersonalSession,
+  runWithIdentity,
+} from "../auth/request-context";
 import {
   agentFromRedirect,
   isMcpAgentId,
   type McpAgentId,
 } from "../mcp/agent-ids";
-import { userError } from "../i18n/user-error";
+import { UserError, userError } from "../i18n/user-error";
 import { activityText } from "../i18n/activity-text";
 
 export interface ConsentClientDTO {
@@ -137,6 +142,28 @@ export async function listConnectableTeamIds(): Promise<string[]> {
     }),
   );
   return ids.filter((id): id is string => id !== null);
+}
+
+/** What the consent screen shows: the active team, or another connectable one when that is closed to the person. */
+export async function consentScope(
+  connectableTeamIds: string[],
+): Promise<{ activeTeamId: string; tree: ScopeTreeTeam[] }> {
+  const here = async () => ({
+    activeTeamId: await requireActiveTeamId(),
+    tree: await listScopeTree(),
+  });
+  try {
+    return await here();
+  } catch (e) {
+    if (!(e instanceof UserError)) throw e;
+    const { id: userId } = await assertUser();
+    for (const teamId of connectableTeamIds) {
+      if ((await memberScopeFor(userId, teamId)) != null) continue;
+      const sessionId = (await currentSessionId()) ?? undefined;
+      return runWithIdentity({ userId, teamId, sessionId }, here);
+    }
+    throw e;
+  }
 }
 
 function originOf(url: string | null | undefined): string | null {

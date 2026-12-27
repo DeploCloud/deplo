@@ -208,7 +208,7 @@ export async function composeNameClashes(
     "compose" | "serverId" | "folderId" | "projectId" | "environmentId"
   >,
 ): Promise<ComposeNameClash[]> {
-  const { teamId } = await requireCapability("create_apps");
+  const { teamId } = await requireMembership();
   const compose = input.compose?.trim();
   if (!compose) return [];
   const placement = await resolvePlacement(input, teamId);

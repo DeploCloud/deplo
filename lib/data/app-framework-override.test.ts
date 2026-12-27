@@ -10,6 +10,8 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
+import { folderGrants } from "../db/schema/control-plane/access-control";
+import { folders } from "../db/schema/control-plane/projects";
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import {
@@ -41,6 +43,12 @@ beforeEach(async () => {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner" },
       { id: "user_2", teamId: TEAM_B, role: "owner" },
+      {
+        id: "user_3",
+        teamId: TEAM_A,
+        role: "member",
+        capabilities: ["view"],
+      },
     ],
   });
   await seedServer(db);
@@ -129,4 +137,24 @@ test("the wizard reads a repository for Railpack and Detect automatically, never
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test("someone who creates Apps in one folder only gets the wizard's reading too", async () => {
+  const read = () =>
+    runWithIdentity({ userId: "user_3", teamId: TEAM_A }, () =>
+      previewRepoFramework({ repo: "acme/web", buildMethod: "dockerfile" }),
+    );
+  await assert.rejects(read, /permission/);
+
+  await db.insert(folders).values({
+    id: "fld_1",
+    teamId: TEAM_A,
+    name: "Prod",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  });
+  await db
+    .insert(folderGrants)
+    .values({ folderId: "fld_1", userId: "user_3", capability: "create_apps" });
+  assert.equal((await read()).framework, null);
 });

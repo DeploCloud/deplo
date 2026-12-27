@@ -16,7 +16,10 @@ import { accountLinks } from "../../db/schema/control-plane/account-links";
 import { activities } from "../../db/schema/control-plane/activity";
 import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { extensionUserGrants } from "../../db/schema/control-plane/extensions";
-import { instanceBranding } from "../../db/schema/control-plane/instance";
+import {
+  instanceBranding,
+  rateLimits,
+} from "../../db/schema/control-plane/instance";
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { memberships } from "../../db/schema/control-plane/access-control";
 import {
@@ -841,6 +844,24 @@ test("login link for a user with 2FA opens no session before the code", async ()
   const [row] = await sessionsOf(CUSTOMER);
   assert.equal(row.ipAddress, BROWSER_IP);
   assert.equal(row.userAgent, BROWSER_AGENT);
+});
+
+test("a guess the limit refuses still counts towards the failed sign-in alert", async () => {
+  await enrol(CUSTOMER);
+  const browser = makeBrowser();
+  await open(browser, await loginLink());
+  for (let i = 0; i < 5; i++) await sendCode(browser, "000000");
+  const refused = await sendCode(browser, "000000");
+  assert.match(refused.errors![0].message, /^Too many attempts/);
+  const [customer] = await db
+    .select({ email: usersTable.email })
+    .from(usersTable)
+    .where(eq(usersTable.id, CUSTOMER));
+  const [counted] = await db
+    .select({ count: rateLimits.count })
+    .from(rateLimits)
+    .where(eq(rateLimits.key, `failed-login:${customer.email}`));
+  assert.equal(counted.count, 6, "one more than the five that stay silent");
 });
 
 test("with another person signed in, the code is asked of the link's customer", async () => {

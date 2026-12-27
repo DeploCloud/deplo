@@ -351,12 +351,10 @@ export async function setFolderGrant(
           eq(folderGrantsTable.userId, userId),
         ),
       );
-    const toStore = bounded.filter((c) => c !== "view");
-    if (toStore.length > 0) {
-      await tx
-        .insert(folderGrantsTable)
-        .values(toStore.map((c) => ({ folderId, userId, capability: c })));
-    }
+    // With `view` too: it is the only row of a share that gives viewing alone.
+    await tx
+      .insert(folderGrantsTable)
+      .values(bounded.map((c) => ({ folderId, userId, capability: c })));
   });
 
   return listFolderGrants(folderId);

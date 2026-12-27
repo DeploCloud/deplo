@@ -71,18 +71,18 @@ export async function appTraefikOverrides(
   const none = { allowTraefikLabels: false, traefikLabels: [], ownNamesOnly };
   if (preview) return none;
   const [app] = await getDb()
-    .select({ by: apps.traefikLabelsBy })
+    .select({ by: apps.traefikLabelsBy, compose: apps.compose })
     .from(apps)
     .where(eq(apps.id, appId))
     .limit(1);
   if (!app?.by) return none;
+  const traefikLabels = await loadAppTraefikLabels(appId);
+  // The mark of a pasted stack the App has left: its labels went with it.
+  if (!traefikLabels.length && !composeTraefikLabels(app.compose).size)
+    return none;
   if (!(await userMayConfigureTraefik(app.by)))
     throw userError("apps.traefikLabels.authorRevoked");
-  return {
-    allowTraefikLabels: true,
-    traefikLabels: await loadAppTraefikLabels(appId),
-    ownNamesOnly,
-  };
+  return { allowTraefikLabels: true, traefikLabels, ownNamesOnly };
 }
 
 export async function setAppTraefikLabels(

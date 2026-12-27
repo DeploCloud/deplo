@@ -101,6 +101,7 @@ import {
 } from "./list";
 import { listRoles } from "../roles/role-list";
 import { resetRole } from "../roles/builtin-roles";
+import { createRole } from "../roles/role-editing";
 import { updateMember } from "../members/assignment";
 
 const STAFF = "user_staff";
@@ -313,6 +314,40 @@ describe("the ceiling (DEP-278)", () => {
     await writeTeamCeiling(TEAM_A, null, { actor: "test" });
     const m = await as(MEMBER, () => membershipFor(MEMBER, TEAM_A));
     assert.deepEqual(m!.capabilities, capabilitiesForRole("owner"));
+  });
+
+  test("nobody hands out what it leaves out unless they hold it", async () => {
+    await db
+      .delete(membershipCapabilities)
+      .where(eq(membershipCapabilities.membershipId, `mem_${MEMBER}`));
+    await db
+      .insert(membershipCapabilities)
+      .values(
+        (
+          ["view", "deploy_apps", "manage_members", "manage_roles"] as const
+        ).map((capability) => ({ membershipId: `mem_${MEMBER}`, capability })),
+      );
+    await writeTeamCeiling(
+      TEAM_A,
+      ["deploy_apps", "manage_members", "manage_roles"],
+      { actor: "test" },
+    );
+    await as(MEMBER, async () => {
+      await assert.rejects(
+        createRole({
+          name: "Builder",
+          capabilities: ["deploy_apps", "create_apps"],
+        }),
+        refusal("members.roles.beyondYours"),
+      );
+      const member = (await listRoles()).find(
+        (r) => r.builtinKey === "member",
+      )!;
+      await assert.rejects(
+        updateMember({ userId: ONLY_HERE, roleId: member.id }),
+        refusal("members.roleBeyondYours"),
+      );
+    });
   });
 
   test("an API token cannot go past it either", async () => {

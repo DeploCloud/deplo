@@ -649,8 +649,7 @@ async function writeNodeGrants(
   grants: ResolvedGrant[],
 ): Promise<void> {
   for (const g of grants) {
-    const caps = g.capabilities.filter((c) => c !== "view");
-    if (caps.length === 0) continue;
+    const caps = g.capabilities;
     if (g.kind === "project") {
       await tx
         .insert(projectGrantsTable)

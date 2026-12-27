@@ -338,6 +338,11 @@ async function applyAppSource(
             ? serverId
             : (p.buildServerId ?? null);
 
+        // Without the stack's labels the mark stays only for the App's own.
+        const ownLabelsBy = sql`case when exists (
+          select 1 from ${appTraefikLabels}
+          where ${appTraefikLabels.appId} = ${appsTable.id}
+        ) then ${appsTable.traefikLabelsBy} else null end`;
         await tx
           .update(appsTable)
           .set({
@@ -366,18 +371,17 @@ async function applyAppSource(
             ...(input.compose == null &&
             input.source !== "compose" &&
             p.source === "compose"
-              ? { compose: null }
+              ? {
+                  compose: null,
+                  hostReachBy: null,
+                  traefikLabelsBy: ownLabelsBy,
+                }
               : {}),
             ...(input.compose != null
               ? {
                   compose: input.compose,
                   hostReachBy: editReach.length > 0 ? user.id : null,
-                  traefikLabelsBy:
-                    traefikLabelsBy ??
-                    sql`case when exists (
-                    select 1 from ${appTraefikLabels}
-                    where ${appTraefikLabels.appId} = ${appsTable.id}
-                  ) then ${appsTable.traefikLabelsBy} else null end`,
+                  traefikLabelsBy: traefikLabelsBy ?? ownLabelsBy,
                 }
               : {}),
             pendingChangesAt: nowIso(),

@@ -276,7 +276,7 @@ builder.mutationFields((t) => ({
     type: [FolderAccessRef],
     authScopes: folderOwner,
     description:
-      "Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. Returns the fresh access list.",
+      "Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. An empty list leaves viewing alone; `removeFolderAccess` ends the share. Returns the fresh access list.",
     args: {
       folderId: t.arg.id({ required: true }),
       userId: t.arg.id({ required: true }),

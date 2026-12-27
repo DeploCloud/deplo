@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
+import { TwoFactorRequiredError } from "../membership";
 import {
+  consentScope,
   countMcpAgents,
   countTeamMcpAgents,
   listAllMyMcpAgents,
@@ -272,6 +274,37 @@ test("the teams ticked by default are exactly the ones the mint would accept", a
      where membership_id = 'mem_owner_b2' and capability = 'manage_mcp'`,
   );
   assert.deepEqual(await as(OWNER, listConnectableTeamIds), [TEAM_A]);
+});
+
+const consentShown = () =>
+  as(OWNER, async () => consentScope(await listConnectableTeamIds()));
+
+test("the consent screen asks for the second factor the active team wants", async () => {
+  await pg.query(`update teams set require_two_factor = true where id = $1`, [
+    TEAM_A,
+  ]);
+  await assert.rejects(consentShown(), TwoFactorRequiredError);
+});
+
+test("with the active team closed to them, the consent screen uses another they can connect", async () => {
+  await grantOwnerIn(TEAM_B);
+  assert.equal((await consentShown()).activeTeamId, TEAM_A);
+
+  await pg.query(`update teams set require_two_factor = true where id = $1`, [
+    TEAM_A,
+  ]);
+  assert.equal((await consentShown()).activeTeamId, TEAM_B);
+
+  await pg.query(`update teams set require_two_factor = false where id = $1`, [
+    TEAM_A,
+  ]);
+  await pg.query(`update memberships set granular = true where id = $1`, [
+    `mem_${OWNER}`,
+  ]);
+  assert.equal((await consentShown()).activeTeamId, TEAM_B);
+
+  await pg.query(`delete from memberships where id = 'mem_owner_b2'`);
+  await assert.rejects(consentShown(), /part of/i);
 });
 
 test("a team with MCP switched off is not ticked", async () => {
