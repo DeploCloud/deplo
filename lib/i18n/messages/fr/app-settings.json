@@ -94,7 +94,7 @@
   "restartLoop": {
     "title": "Protection contre les redémarrages en boucle",
     "info": "Une App qui plante et redémarre sans fin consomme le CPU du serveur et remplit son disque de logs.",
-    "description": "Arrête l'App après 10 redémarrages en 30 minutes."
+    "description": "S'arrête après 10 redémarrages en 30 minutes."
   },
   "restartUnresponsive": {
     "title": "Redémarrer quand elle ne répond plus",

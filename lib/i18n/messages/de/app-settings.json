@@ -94,7 +94,7 @@
   "restartLoop": {
     "title": "Schutz vor Neustartschleifen",
     "info": "Eine App, die abstürzt und endlos neu startet, verbrennt die CPU des Servers und füllt seine Festplatte mit Logs.",
-    "description": "Stoppt die App nach 10 Neustarts in 30 Minuten."
+    "description": "Stoppt nach 10 Neustarts in 30 Minuten."
   },
   "restartUnresponsive": {
     "title": "Neu starten, wenn sie nicht mehr antwortet",

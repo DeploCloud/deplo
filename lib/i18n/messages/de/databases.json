@@ -195,8 +195,9 @@
     "newPasswordInfo": "Leer lassen, um ein starkes Passwort zu generieren. Keine Anführungszeichen, Leerzeichen oder URL-Zeichen.",
     "newPassword": "Neues Passwort (optional)",
     "newPasswordPlaceholder": "Leer lassen zum automatischen Generieren",
-    "newConnection": "Neuer Verbindungs-String - wird nur einmal angezeigt, kopiere ihn jetzt.",
-    "rotating": "Wird rotiert"
+    "newConnection": "Neuer Verbindungs-String",
+    "rotateConfirmTitle": "Passwort von {name} rotieren?",
+    "rotateConfirmBody": "Das alte Passwort funktioniert ab sofort nicht mehr. Verbundene Apps erhalten das neue, sobald du sie erneut deployst; alles andere, was es nutzt, braucht den neuen Verbindungs-String."
   },
   "connectedApps": {
     "title": "Verbundene Apps",

@@ -195,8 +195,9 @@
     "newPasswordInfo": "Laissez vide pour générer un mot de passe fort. Sans guillemets, espaces ni caractères d'URL.",
     "newPassword": "Nouveau mot de passe (facultatif)",
     "newPasswordPlaceholder": "Laissez vide pour le générer",
-    "newConnection": "Nouvelle chaîne de connexion - affichée une seule fois, copiez-la maintenant.",
-    "rotating": "Changement en cours"
+    "newConnection": "Nouvelle chaîne de connexion",
+    "rotateConfirmTitle": "Changer le mot de passe de {name} ?",
+    "rotateConfirmBody": "L'ancien mot de passe cesse de fonctionner immédiatement. Les Apps connectées reçoivent le nouveau quand vous refaites leur deploy ; tout ce qui l'utilise ailleurs a besoin de la nouvelle chaîne de connexion."
   },
   "connectedApps": {
     "title": "Apps connectées",

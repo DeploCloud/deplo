@@ -94,7 +94,7 @@
   "restartLoop": {
     "title": "Protezione dai riavvii in loop",
     "info": "Un'App che va in crash e si riavvia all'infinito consuma la CPU del server e ne riempie il disco di log.",
-    "description": "Ferma l'App dopo 10 riavvii in 30 minuti."
+    "description": "Si ferma dopo 10 riavvii in 30 minuti."
   },
   "restartUnresponsive": {
     "title": "Riavvia quando smette di rispondere",

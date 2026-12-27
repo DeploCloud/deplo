@@ -94,7 +94,7 @@
   "restartLoop": {
     "title": "Restart loop protection",
     "info": "An app that crashes and restarts forever burns the server's CPU and fills its disk with logs.",
-    "description": "Stops the app after 10 restarts in 30 minutes."
+    "description": "Stops it after 10 restarts in 30 minutes."
   },
   "restartUnresponsive": {
     "title": "Restart when it stops answering",

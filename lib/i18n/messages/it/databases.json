@@ -195,8 +195,9 @@
     "newPasswordInfo": "Lascia vuoto per generare una password robusta. Niente virgolette, spazi o caratteri da URL.",
     "newPassword": "Nuova password (facoltativa)",
     "newPasswordPlaceholder": "Lascia vuoto per generarla in automatico",
-    "newConnection": "Nuova stringa di connessione - la vedi una volta sola, copiala ora.",
-    "rotating": "Cambio in corso"
+    "newConnection": "Nuova stringa di connessione",
+    "rotateConfirmTitle": "Cambiare la password di {name}?",
+    "rotateConfirmBody": "La vecchia password smette subito di funzionare. Le App collegate ricevono la nuova quando ne rifai il deploy; tutto il resto che la usa ha bisogno della nuova stringa di connessione."
   },
   "connectedApps": {
     "title": "App collegate",

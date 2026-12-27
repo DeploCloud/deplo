@@ -94,7 +94,7 @@
   "restartLoop": {
     "title": "Proteção contra reinícios em loop",
     "info": "Uma App que trava e reinicia sem parar queima a CPU do servidor e enche o disco dele de logs.",
-    "description": "Para a App depois de 10 reinícios em 30 minutos."
+    "description": "Para depois de 10 reinícios em 30 minutos."
   },
   "restartUnresponsive": {
     "title": "Reiniciar quando parar de responder",

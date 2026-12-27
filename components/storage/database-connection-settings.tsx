@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { KeyRound, Eye } from "lucide-react";
 import {
@@ -16,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { RevealInput } from "@/components/ui/password-field";
 import { FieldLabel } from "@/components/ui/info-tip";
+import { ConfirmAction } from "@/components/shared/confirm-action";
 import { CopyButton } from "@/components/shared/copy-button";
 import {
   useDatabaseExposure,
@@ -112,26 +112,23 @@ function ExposureCard({
 function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
   const t = useTranslations("databases.connectionSettings");
   const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
   const [custom, setCustom] = React.useState("");
   const passwordId = React.useId();
   const [newConn, setNewConn] = React.useState<string | null>(null);
   const running = db.status === "running";
 
-  function rotate() {
-    startTransition(async () => {
-      const res = await gqlAction<{ rotateDatabasePassword: string }, string>(
-        `mutation($id: ID!, $password: String) { rotateDatabasePassword(id: $id, password: $password) }`,
-        { id: db.id, password: custom.trim() || null },
-        (d) => d.rotateDatabasePassword,
-      );
-      if (res.ok && res.data) {
-        setNewConn(res.data);
-        setCustom("");
-        toast.success(t("rotated"));
-        router.refresh();
-      } else if (!res.ok) toast.error(res.error);
-    });
+  async function rotate() {
+    const res = await gqlAction<{ rotateDatabasePassword: string }, string>(
+      `mutation($id: ID!, $password: String) { rotateDatabasePassword(id: $id, password: $password) }`,
+      { id: db.id, password: custom.trim() || null },
+      (d) => d.rotateDatabasePassword,
+    );
+    if (res.ok && res.data) {
+      setNewConn(res.data);
+      setCustom("");
+      router.refresh();
+    }
+    return res;
   }
 
   return (
@@ -159,7 +156,7 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
             placeholder={t("newPasswordPlaceholder")}
             autoComplete="new-password"
             className="font-mono"
-            disabled={!running || pending}
+            disabled={!running}
           />
         </div>
         {newConn && (
@@ -178,13 +175,19 @@ function RotatePasswordCard({ db }: { db: DatabaseDTO }) {
         )}
       </CardContent>
       <CardFooter className="justify-end">
-        <Button
-          onClick={rotate}
-          disabled={!running || pending}
-          variant="outline"
-        >
-          {pending ? t("rotating") : t("rotate")}
-        </Button>
+        <ConfirmAction
+          trigger={
+            <Button disabled={!running} variant="outline">
+              {t("rotate")}
+            </Button>
+          }
+          title={t("rotateConfirmTitle", { name: db.name })}
+          description={t("rotateConfirmBody")}
+          confirmLabel={t("rotate")}
+          variant="default"
+          successMessage={t("rotated")}
+          onConfirm={rotate}
+        />
       </CardFooter>
     </Card>
   );

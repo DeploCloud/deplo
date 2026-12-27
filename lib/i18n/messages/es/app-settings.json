@@ -94,7 +94,7 @@
   "restartLoop": {
     "title": "Protección contra reinicios en bucle",
     "info": "Una App que falla y se reinicia sin parar quema la CPU del servidor y llena su disco de logs.",
-    "description": "Detiene la App tras 10 reinicios en 30 minutos."
+    "description": "Se detiene tras 10 reinicios en 30 minutos."
   },
   "restartUnresponsive": {
     "title": "Reiniciar cuando deja de responder",

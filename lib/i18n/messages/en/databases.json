@@ -195,8 +195,9 @@
     "newPasswordInfo": "Leave empty to auto-generate a strong password. No quotes, spaces, or URL characters.",
     "newPassword": "New password (optional)",
     "newPasswordPlaceholder": "Leave empty to auto-generate",
-    "newConnection": "New connection string - shown once, copy it now.",
-    "rotating": "Rotating"
+    "newConnection": "New connection string",
+    "rotateConfirmTitle": "Rotate the password of {name}?",
+    "rotateConfirmBody": "The old password stops working right away. Connected apps get the new one when you redeploy them; anything else that uses it needs the new connection string."
   },
   "connectedApps": {
     "title": "Connected apps",
