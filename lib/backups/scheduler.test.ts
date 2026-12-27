@@ -449,7 +449,7 @@ test("a backup cut by a restart is settled by a later tick, not only at startup"
     destinationId: "s3_1",
     databaseId: "db_x",
     status: "running",
-    startedAt: new Date(Date.now() - 100 * 60_000).toISOString(),
+    startedAt: new Date(Date.now() - 5 * 60 * 60_000).toISOString(),
     finishedAt: null,
   });
   await tick(new Date());
