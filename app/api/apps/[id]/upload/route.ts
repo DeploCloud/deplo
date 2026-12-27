@@ -4,6 +4,7 @@ import { getAppById } from "@/lib/data/apps/listing";
 import { setAppUpload } from "@/lib/data/apps/settings";
 import { appDeployInFlight } from "@/lib/data/deployments/deployment-queries";
 import { requireAppCapability } from "@/lib/data/node-access";
+import { inTeamOf } from "@/lib/data/resource-team";
 import {
   storeUpload,
   pruneUploads,
@@ -36,6 +37,13 @@ export const POST = withRequestLocale(async function POST(
   if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
+  return inTeamOf("app", appId, () => receiveUpload(request, appId));
+});
+
+async function receiveUpload(
+  request: NextRequest,
+  appId: string,
+): Promise<Response> {
   const project = await getAppById(appId);
   if (!project) return errorResponse("apps.notFound", 404);
 
@@ -105,4 +113,4 @@ export const POST = withRequestLocale(async function POST(
   } finally {
     uploadsInFlight.delete(appId);
   }
-});
+}

@@ -2,6 +2,7 @@ import { type NextRequest } from "next/server";
 import { getCurrentUser, whileSignedIn } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { resolveDatabaseLogsTarget } from "@/lib/data/database-console";
+import { inTeamOf } from "@/lib/data/resource-team";
 import { memberHoldsTeamWide, requireActiveTeamId } from "@/lib/membership";
 import * as logs from "@/lib/logs/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";
@@ -24,6 +25,16 @@ export const GET = withRequestLocale(async function GET(
   if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: databaseId } = await ctx.params;
+  return inTeamOf("database", databaseId, () =>
+    followLogs(request, databaseId, user.id),
+  );
+});
+
+async function followLogs(
+  request: NextRequest,
+  databaseId: string,
+  userId: string,
+): Promise<Response> {
   const target = request.nextUrl.searchParams.get("container") ?? undefined;
   const rawTail = request.nextUrl.searchParams.get("tail");
   const parsedTail = rawTail !== null ? Number(rawTail) : NaN;
@@ -49,8 +60,8 @@ export const GET = withRequestLocale(async function GET(
   }
 
   const teamId = await requireActiveTeamId();
-  const authorize = await whileSignedIn(user.id, () =>
-    memberHoldsTeamWide(user.id, teamId, "view_logs"),
+  const authorize = await whileSignedIn(userId, () =>
+    memberHoldsTeamWide(userId, teamId, "view_logs"),
   );
   let session;
   try {
@@ -62,7 +73,7 @@ export const GET = withRequestLocale(async function GET(
       window,
     );
     session = logs.open(
-      { appId: databaseId, teamId, userId: user.id, authorize },
+      { appId: databaseId, teamId, userId, authorize },
       resolved.instance.name,
       handle,
       () => conn.close(),
@@ -74,7 +85,7 @@ export const GET = withRequestLocale(async function GET(
     );
   }
   return sessionEventStream(request, session, logs.subscribe);
-});
+}
 
 export const DELETE = withRequestLocale(async function DELETE(
   request: NextRequest,

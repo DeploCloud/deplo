@@ -4,6 +4,7 @@ import { serverErrorText } from "@/lib/infra/server-health";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { downloadBackupArtifact } from "@/lib/data/backups/download";
+import { inTeamOf } from "@/lib/data/resource-team";
 import { statusForBackupError } from "@/lib/backups/http-status";
 import { currentLocale } from "@/lib/i18n/request-locale";
 import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
@@ -23,7 +24,9 @@ export const GET = withRequestLocale(async function GET(
 
   let artifact: Awaited<ReturnType<typeof downloadBackupArtifact>>;
   try {
-    artifact = await downloadBackupArtifact(runId);
+    artifact = await inTeamOf("backupRun", runId, () =>
+      downloadBackupArtifact(runId),
+    );
   } catch (e) {
     return Response.json(
       { error: serverErrorText(e, currentLocale()) },

@@ -8,9 +8,10 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { eq } from "drizzle-orm";
 import { runWithIdentity, type RequestIdentity } from "../auth/request-context";
 import { session } from "../db/schema/auth";
+import { memberships } from "../db/schema/control-plane/access-control";
 import { users } from "../db/schema/control-plane/identity";
 import { apiTokens } from "../db/schema/control-plane/api-tokens";
-import { seedIdentity, TEAM_A } from "./identity-test-helpers";
+import { seedIdentity, TEAM_A, TEAM_B } from "./identity-test-helpers";
 import {
   seedApp,
   seedServer,
@@ -217,6 +218,40 @@ test("a signed-out or expired session ends the stream it opened", async () => {
       .set({ expiresAt: new Date(Date.now() - 1000) })
       .where(eq(session.id, "ses_old")),
   );
+});
+
+test("logs open with another team active, and end with that sign-in", async () => {
+  await db.insert(memberships).values({
+    id: "mem_other_b",
+    userId: OTHER,
+    teamId: TEAM_B,
+    role: "member",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  await db.insert(session).values({
+    id: "ses_tab",
+    userId: OTHER,
+    token: "t_ses_tab",
+    expiresAt: new Date(Date.now() + 3_600_000),
+  });
+  await streamOutlives(
+    { userId: OTHER, teamId: TEAM_B, sessionId: "ses_tab" },
+    () => db.delete(session).where(eq(session.id, "ses_tab")),
+  );
+});
+
+test("someone outside the App's team gets no logs", async () => {
+  await db
+    .update(memberships)
+    .set({ teamId: TEAM_B })
+    .where(eq(memberships.userId, OTHER));
+  const res = await runWithIdentity({ userId: OTHER, teamId: TEAM_B }, () =>
+    GET(new NextRequest(`https://deplo.test/api/apps/${APP}/logs`), {
+      params: Promise.resolve({ id: APP }),
+    }),
+  );
+  assert.equal(res.status, 404);
+  assert.deepEqual(await res.json(), { error: "not-found" });
 });
 
 test("a revoked or expired API token ends the stream it opened", async () => {

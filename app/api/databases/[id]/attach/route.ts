@@ -2,6 +2,7 @@ import { type NextRequest } from "next/server";
 import { getCurrentUser, whileSignedIn } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { readJsonCapped } from "@/lib/http/body-cap";
+import { inTeamOf } from "@/lib/data/resource-team";
 import { memberHoldsTeamWide, requireActiveTeamId } from "@/lib/membership";
 import { resolveDatabaseAttachTarget } from "@/lib/data/database-console";
 import * as attach from "@/lib/attach/session";
@@ -23,6 +24,16 @@ export const GET = withRequestLocale(async function GET(
   if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: databaseId } = await ctx.params;
+  return inTeamOf("database", databaseId, () =>
+    openConsole(request, databaseId, user.id),
+  );
+});
+
+async function openConsole(
+  request: NextRequest,
+  databaseId: string,
+  userId: string,
+): Promise<Response> {
   const params = request.nextUrl.searchParams;
   const target = params.get("container") ?? undefined;
   const cols = clampDim(params.get("cols"), 80, 500);
@@ -42,8 +53,8 @@ export const GET = withRequestLocale(async function GET(
   }
 
   const teamId = await requireActiveTeamId();
-  const authorize = await whileSignedIn(user.id, () =>
-    memberHoldsTeamWide(user.id, teamId, "open_database_console"),
+  const authorize = await whileSignedIn(userId, () =>
+    memberHoldsTeamWide(userId, teamId, "open_database_console"),
   );
 
   const tty = resolved.instance.tty;
@@ -62,7 +73,7 @@ export const GET = withRequestLocale(async function GET(
         kind: "database",
         appId: databaseId,
         teamId,
-        userId: user.id,
+        userId,
         authorize,
       },
       resolved.instance.name,
@@ -76,7 +87,7 @@ export const GET = withRequestLocale(async function GET(
     );
   }
   return sessionEventStream(request, session, attach.subscribe);
-});
+}
 
 export const POST = withRequestLocale(async function POST(
   request: NextRequest,
