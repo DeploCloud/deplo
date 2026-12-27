@@ -38,6 +38,7 @@ import {
   writeRoleExtensionPermissions,
 } from "./extension-grants";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function ensureTeamRoles(
   db: Db,
@@ -213,7 +214,7 @@ export async function resetRole(id: string): Promise<void> {
   });
   await recordActivity(
     "member",
-    `Reset the ${name} role to its default`,
+    activityText("roles.reset", { name }),
     await actorName(),
     null,
     teamId,

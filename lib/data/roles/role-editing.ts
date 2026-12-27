@@ -42,6 +42,7 @@ import {
   type RoleScopeInput,
 } from "./scope";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function createRole(input: {
   name: string;
@@ -88,7 +89,7 @@ export async function createRole(input: {
   });
   await recordActivity(
     "member",
-    `Created the ${name} role`,
+    activityText("roles.created", { name }),
     await actorName(),
     null,
     teamId,
@@ -189,7 +190,7 @@ export async function updateRole(input: {
   });
   await recordActivity(
     "member",
-    `Updated the ${name} role`,
+    activityText("roles.updated", { name }),
     await actorName(),
     null,
     teamId,
@@ -225,7 +226,7 @@ export async function deleteRole(id: string): Promise<void> {
   });
   await recordActivity(
     "member",
-    `Deleted the ${name} role`,
+    activityText("roles.deleted", { name }),
     await actorName(),
     null,
     teamId,

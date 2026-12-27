@@ -18,6 +18,7 @@ import { checkRegistryCredential } from "../registry/client";
 import { registryHost } from "../registry/image-ref";
 import type { RegistryType } from "../types/integration";
 import { userError } from "../i18n/user-error";
+import { activityText } from "../i18n/activity-text";
 
 export interface RegistryDTO {
   id: string;
@@ -152,7 +153,7 @@ export async function addRegistry(input: {
     });
   await recordActivity(
     "integration",
-    `Added registry ${name}`,
+    activityText("integrations.registryAdded", { name }),
     actor,
     null,
     membership.teamId,
@@ -184,7 +185,7 @@ export async function deleteRegistry(id: string): Promise<void> {
     );
   await recordActivity(
     "integration",
-    `Removed registry ${r.name}`,
+    activityText("integrations.registryRemoved", { name: r.name }),
     actor,
     null,
     membership.teamId,

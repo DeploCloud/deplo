@@ -29,6 +29,7 @@ import {
 import { recordForEveryTeamOf } from "./activity-actor";
 import type { Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface GlobalUserDTO {
   userId: string;
@@ -310,8 +311,10 @@ export async function updateUserAdmin(input: {
   await recordForEveryTeamOf(
     "member",
     input.userId,
-    `Updated user @${target.username}` +
-      (newPassword ? " (password reset)" : ""),
+    activityText("members.userUpdated", {
+      username: target.username,
+      password: newPassword ? "reset" : "kept",
+    }),
   );
 }
 
@@ -346,7 +349,7 @@ export async function resetUserTwoFactor(userId: string): Promise<void> {
   await recordForEveryTeamOf(
     "security",
     userId,
-    `Reset two-factor authentication for @${target.username}`,
+    activityText("members.twoFactorReset", { username: target.username }),
   );
 }
 
@@ -372,8 +375,9 @@ export async function resetUserPasskeys(userId: string): Promise<void> {
   await recordForEveryTeamOf(
     "security",
     userId,
-    removed.length === 1
-      ? `Removed @${target.username}'s passkey`
-      : `Removed @${target.username}'s ${removed.length} passkeys`,
+    activityText("members.passkeysReset", {
+      username: target.username,
+      count: removed.length,
+    }),
   );
 }

@@ -58,6 +58,11 @@ import {
 import { deleteMemberPushSubscriptions } from "../notify/web-push";
 import type { Capability, Membership } from "../types/identity";
 import type { AlertKey } from "../types/notification";
+import {
+  activityText,
+  type ActivityKey,
+  type ActivityParams,
+} from "../i18n/activity-text";
 
 export interface AccessNodeGrant {
   kind: "project" | "folder" | "app";
@@ -405,10 +410,14 @@ async function writeAccess(
     input.userId,
     input.teamId,
     input.granular
-      ? `${resolved.length} node${resolved.length === 1 ? "" : "s"} of this team, with the ${assignment.name} role as their base`
+      ? "members.accessNodes"
       : customCapabilities
-        ? `their own set of permissions, with the ${assignment.name} role as their base`
-        : `the ${assignment.name} role`,
+        ? "members.accessCustomBase"
+        : "members.accessRole",
+    {
+      role: assignment.name,
+      ...(input.granular && { count: resolved.length }),
+    },
   );
 }
 
@@ -504,8 +513,9 @@ export async function addUserToTeam(input: {
   await recordUserAccess(
     input.userId,
     input.teamId,
-    `the ${assignment.name} role`,
-    "Added",
+    "members.accessAdded",
+    { role: assignment.name },
+    "member_joined",
   );
   return listUserAccess(input.userId);
 }
@@ -534,7 +544,13 @@ export async function removeUserFromTeam(input: {
     );
     await tx.delete(membershipsTable).where(eq(membershipsTable.id, m.id));
   });
-  await recordUserAccess(input.userId, input.teamId, "no access", "Removed");
+  await recordUserAccess(
+    input.userId,
+    input.teamId,
+    "members.accessRemoved",
+    {},
+    "member_removed",
+  );
   await recordFoldersHanded(input.userId, input.teamId, handed);
   return listUserAccess(input.userId);
 }
@@ -661,28 +677,23 @@ async function writeNodeGrants(
 async function recordUserAccess(
   userId: string,
   teamId: string,
-  what: string,
-  verb = "Set",
+  key: ActivityKey,
+  params: ActivityParams = {},
+  alert: AlertKey = "member_access_changed",
 ): Promise<void> {
   const rows = await getDb()
     .select({ username: usersTable.username })
     .from(usersTable)
     .where(eq(usersTable.id, userId))
     .limit(1);
-  const who = rows[0]?.username ?? "a user";
+  const username = rows[0]?.username ?? "a user";
   const actor = (await getCurrentUser())?.name ?? "Someone";
   await recordActivity(
     "member",
-    `${verb} @${who}'s access to ${what}`,
+    activityText(key, { ...params, username }),
     actor,
     null,
     teamId,
-    ACCESS_ALERT[verb] ?? "member_access_changed",
+    alert,
   );
 }
-
-const ACCESS_ALERT: Record<string, AlertKey> = {
-  Added: "member_joined",
-  Removed: "member_removed",
-  Set: "member_access_changed",
-};

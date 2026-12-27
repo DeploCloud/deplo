@@ -18,6 +18,7 @@ import {
 } from "../db/schema/control-plane/projects";
 import { getCurrentUser } from "../auth/current-user";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 
 export async function clearNodeGrants(
   tx: DbTx,
@@ -106,7 +107,10 @@ export async function recordFoldersHanded(
     .limit(1);
   await recordActivity(
     "member",
-    `${handed} folder${handed === 1 ? "" : "s"} @${rows[0]?.username ?? "a user"} owned now belong to the team's primary owner`,
+    activityText("members.foldersHanded", {
+      count: handed,
+      username: rows[0]?.username ?? "a user",
+    }),
     (await getCurrentUser())?.name ?? "Someone",
     null,
     teamId,

@@ -131,15 +131,10 @@ export async function noteDiskUse(
   if (claimed.length === 0) return;
   const biggest = await biggestOn(serverId).catch(() => []);
   const teamId = biggest[0]?.teamId ?? null;
-  await recordActivity(
-    "server",
-    diskFullText(
-      serverName,
-      pct,
-      biggest.filter((h) => h.teamId === teamId),
-    ),
-    "system",
-    null,
-    teamId,
+  const text = diskFullText(
+    serverName,
+    pct,
+    biggest.filter((h) => h.teamId === teamId),
   );
+  await recordActivity("server", text, "system", null, teamId);
 }

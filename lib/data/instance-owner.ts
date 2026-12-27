@@ -13,6 +13,7 @@ import { rateLimit, tooManyAttempts } from "../security";
 import { userError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
 import { stepUpCode } from "./two-factor";
+import { activityText } from "../i18n/activity-text";
 
 const SETTINGS_ID = "default";
 
@@ -156,7 +157,7 @@ export async function transferInstanceOwner(input: {
 
   await recordActivity(
     "member",
-    `Transferred instance ownership to @${targetUsername}`,
+    activityText("instance.ownershipTransferred", { username: targetUsername }),
     actor.username,
     null,
   );

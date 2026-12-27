@@ -261,9 +261,11 @@ export async function updateTeam(input: {
   if (updated.policyChanged)
     await recordActivity(
       "security",
-      `Two-factor sign-in is now ${
-        updated.team.requireTwoFactor ? "required" : "optional"
-      } for this team`,
+      activityText(
+        updated.team.requireTwoFactor
+          ? "teams.twoFactorRequired"
+          : "teams.twoFactorOptional",
+      ),
       (await assertUser()).name,
       null,
       teamId,
@@ -320,7 +322,7 @@ export async function updateTeamAvatar(image: string | null): Promise<Team> {
   if (rows[0])
     await recordActivity(
       "member",
-      next ? `Changed the team picture` : `Removed the team picture`,
+      activityText(next ? "teams.pictureChanged" : "teams.pictureRemoved"),
       (await assertUser()).name,
       null,
       teamId,
@@ -410,7 +412,7 @@ export async function createTeam(input: {
   await setActiveTeam(team.id);
   await recordActivity(
     "member",
-    `Created team ${team.name}`,
+    activityText("teams.createdNamed", { name: team.name }),
     user.name,
     null,
     team.id,

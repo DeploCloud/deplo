@@ -11,6 +11,7 @@ import {
 } from "../membership";
 import { assertUser } from "../auth/current-user";
 import { recordActivity } from "./activity";
+import { activityText } from "../i18n/activity-text";
 
 export interface McpSettings {
   enabled: boolean;
@@ -51,7 +52,7 @@ export async function setMcpSettings(input: {
   if (input.enabled !== before.enabled)
     await recordActivity(
       "mcp",
-      `AI agents can ${input.enabled ? "now" : "no longer"} drive this team over MCP`,
+      activityText(input.enabled ? "tokens.agentsOn" : "tokens.agentsOff"),
       (await assertUser()).name,
       null,
       teamId,

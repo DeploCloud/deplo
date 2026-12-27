@@ -28,6 +28,7 @@ import { recordActivity } from "./activity";
 import type { GithubApp, GithubInstallation } from "../types/git";
 import type { ManifestConversion } from "../github/manifest";
 import type { AccessRequirement } from "../git/provider-access";
+import { activityText } from "../i18n/activity-text";
 
 export interface GithubInstallationDTO {
   id: string;
@@ -140,7 +141,7 @@ export async function createGithubApp(
   await getDb().insert(githubAppsTable).values(githubAppToRow(app));
   await recordActivity(
     "integration",
-    `Connected GitHub App ${app.name}`,
+    activityText("integrations.githubConnected", { name: app.name }),
     actor,
     null,
     membership.teamId,
@@ -264,7 +265,9 @@ export async function upsertInstallation(input: {
     .returning();
   await recordActivity(
     "integration",
-    `Installed GitHub App on ${input.accountLogin}`,
+    activityText("integrations.githubInstalled", {
+      account: input.accountLogin,
+    }),
     actor,
     null,
     membership.teamId,
@@ -329,7 +332,10 @@ async function replaceOlderInstallations(
         );
     await recordActivity(
       "integration",
-      `Replaced GitHub App ${app.name} on ${installed.accountLogin}`,
+      activityText("integrations.githubReplaced", {
+        name: app.name,
+        account: installed.accountLogin,
+      }),
       actor,
       null,
       teamId,
@@ -355,7 +361,7 @@ export async function removeGithubApp(id: string): Promise<void> {
   await db.delete(githubAppsTable).where(eq(githubAppsTable.id, id));
   await recordActivity(
     "integration",
-    `Removed GitHub App ${app[0]!.name}`,
+    activityText("integrations.githubRemoved", { name: app[0]!.name }),
     actor,
     null,
     membership.teamId,

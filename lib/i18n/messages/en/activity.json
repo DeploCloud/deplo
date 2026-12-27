@@ -66,7 +66,8 @@
     "tunnelOn": "Served the panel through a Cloudflare Tunnel at {url}{passkeys, plural, =0 {} one { (# passkey stopped working)} other { (# passkeys stopped working)}}{warning, select, none {} other { ({warning})}}",
     "tunnelMoved": "Moved the panel's Cloudflare Tunnel to {url}{passkeys, plural, =0 {} one { (# passkey stopped working)} other { (# passkeys stopped working)}}{warning, select, none {} other { ({warning})}}",
     "tunnelToken": "Gave the panel's Cloudflare Tunnel a new API token",
-    "tunnelOff": "Turned off the panel's Cloudflare Tunnel and moved the panel to {url}{passkeys, plural, =0 {} one { (# passkey stopped working)} other { (# passkeys stopped working)}}{warning, select, none {} other { ({warning})}}"
+    "tunnelOff": "Turned off the panel's Cloudflare Tunnel and moved the panel to {url}{passkeys, plural, =0 {} one { (# passkey stopped working)} other { (# passkeys stopped working)}}{warning, select, none {} other { ({warning})}}",
+    "ownershipTransferred": "Transferred instance ownership to @{username}"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",
@@ -350,7 +351,12 @@
     "stoppedOffIp": "Stopped {name}: its ports were still on {address}, which is not its address any more. Deploy it again",
     "smtpOpened": "Opened port 25: this team's Apps can send mail",
     "smtpClosed": "Closed port 25: this team's Apps cannot send mail directly",
-    "renamed": "Renamed this team from {from} to {to}"
+    "renamed": "Renamed this team from {from} to {to}",
+    "createdNamed": "Created team {name}",
+    "pictureChanged": "Changed the team picture",
+    "pictureRemoved": "Removed the team picture",
+    "twoFactorRequired": "Two-factor sign-in is now required for this team",
+    "twoFactorOptional": "Two-factor sign-in is now optional for this team"
   },
   "destinations": {
     "added": "Added backup destination {name}",
@@ -405,5 +411,52 @@
     "updatesFixed": "{count, plural, one {# security update in {kind, select, database {{database}} other {{app}}} is fixed} other {# security updates in {kind, select, database {{database}} other {{app}}} are fixed}}",
     "ignored": "Ignored {what, select, many {{count, plural, other {# advisories}}} id {{last}} other {the {rest, select, none {{last} security update} other {{rest} and {last} security updates}}}} in {kind, select, database {{database}} other {{app}}} until {date}{reason, select, none {} other {: {reason}}}",
     "unignored": "Stopped ignoring {what, select, many {{count, plural, other {# advisories}}} id {{last}} other {the {rest, select, none {{last} security update} other {{rest} and {last} security updates}}}} in {kind, select, database {{database}} other {{app}}}"
+  },
+  "members": {
+    "joined": "Added {username} to the team",
+    "left": "Removed {username} from the team",
+    "accessRole": "Set @{username}'s access to the {role} role",
+    "accessCustom": "Set @{username}'s access to their own set of permissions",
+    "accessCustomBase": "Set @{username}'s access to their own set of permissions, with the {role} role as their base",
+    "accessNodes": "Set @{username}'s access to {count, plural, one {# node} other {# nodes}} of this team, with the {role} role as their base",
+    "accessAdded": "Added @{username}'s access to the {role} role",
+    "accessRemoved": "Removed @{username}'s access to no access",
+    "foldersHanded": "{count, plural, one {# folder} other {# folders}} @{username} owned now belong to the team's primary owner",
+    "foldersInherited": "{count, plural, one {# folder @{username} owned now belongs to the primary owner} other {# folders @{username} owned now belong to the primary owner}}",
+    "accountDeleted": "Deleted the account @{username}",
+    "managementPassed": "Passed member/team management to the longest-standing member - @{username} was the last one who could",
+    "userUpdated": "Updated user @{username}{password, select, reset { (password reset)} other {}}",
+    "twoFactorReset": "Reset two-factor authentication for @{username}",
+    "passkeysReset": "{count, plural, one {Removed @{username}'s passkey} other {Removed @{username}'s # passkeys}}",
+    "passkeyAdded": "Added the {name} passkey",
+    "passkeyRemoved": "Removed the {name} passkey"
+  },
+  "roles": {
+    "created": "Created the {name} role",
+    "updated": "Updated the {name} role",
+    "deleted": "Deleted the {name} role",
+    "reset": "Reset the {name} role to its default"
+  },
+  "tokens": {
+    "created": "Created the {name} API token",
+    "updated": "Updated the {name} API token",
+    "rerolled": "Rerolled the {name} API token",
+    "revoked": "Revoked the {name} API token",
+    "mcpRevoked": "Revoked {name}'s MCP access",
+    "mcpConnected": "Connected {name} to this team over MCP",
+    "agentsOn": "AI agents can now drive this team over MCP",
+    "agentsOff": "AI agents can no longer drive this team over MCP"
+  },
+  "integrations": {
+    "gitConnected": "Connected {provider, select, gitlab {GitLab} bitbucket {Bitbucket} gitea {Gitea / Forgejo} other {Git}}{login, select, none {} other { as {login}}}",
+    "gitUpdated": "Updated the {name} git connection",
+    "gitDisconnected": "Disconnected the {name} git connection",
+    "githubConnected": "Connected GitHub App {name}",
+    "githubInstalled": "Installed GitHub App on {account}",
+    "githubReplaced": "Replaced GitHub App {name} on {account}",
+    "githubRemoved": "Removed GitHub App {name}",
+    "githubSignedIn": "Signed in to GitHub as {login} to create repositories",
+    "registryAdded": "Added registry {name}",
+    "registryRemoved": "Removed registry {name}"
   }
 }

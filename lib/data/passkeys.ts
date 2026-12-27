@@ -14,6 +14,7 @@ import { passkeyRelyingParty } from "../public-url";
 import { userError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
 import { stepUpExistingFactor, stepUpPassword } from "./two-factor";
+import { activityText, type ActivityText } from "../i18n/activity-text";
 
 const MAX_PASSKEYS = 20;
 
@@ -103,7 +104,11 @@ export async function finishPasskeyRegistration(input: {
       .where(
         and(eq(passkeyTable.id, row.id), eq(passkeyTable.userId, user.id)),
       );
-  await announce(user.id, user.username, `Added the ${name} passkey`);
+  await announce(
+    user.id,
+    user.username,
+    activityText("members.passkeyAdded", { name }),
+  );
   return {
     id: row.id,
     name,
@@ -166,7 +171,11 @@ export async function deletePasskey(input: {
     return target.name?.trim() || "unnamed";
   });
 
-  await announce(user.id, user.username, `Removed the ${name} passkey`);
+  await announce(
+    user.id,
+    user.username,
+    activityText("members.passkeyRemoved", { name }),
+  );
 }
 
 async function countMyPasskeys(userId: string): Promise<number> {
@@ -180,12 +189,12 @@ async function countMyPasskeys(userId: string): Promise<number> {
 async function announce(
   userId: string,
   actor: string,
-  message: string,
+  text: ActivityText,
 ): Promise<void> {
   const rows = await getDb()
     .select({ teamId: memberships.teamId })
     .from(memberships)
     .where(eq(memberships.userId, userId));
   for (const { teamId } of rows)
-    await recordActivity("security", message, actor, null, teamId);
+    await recordActivity("security", text, actor, null, teamId);
 }

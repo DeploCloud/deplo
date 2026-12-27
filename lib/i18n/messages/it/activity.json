@@ -66,7 +66,8 @@
     "tunnelOn": "Pannello servito da un Cloudflare Tunnel su {url}{passkeys, plural, =0 {} one { (# passkey non funziona più)} other { (# passkey non funzionano più)}}{warning, select, none {} other { ({warning})}}",
     "tunnelMoved": "Cloudflare Tunnel del pannello spostato su {url}{passkeys, plural, =0 {} one { (# passkey non funziona più)} other { (# passkey non funzionano più)}}{warning, select, none {} other { ({warning})}}",
     "tunnelToken": "Assegnato un nuovo token API al Cloudflare Tunnel del pannello",
-    "tunnelOff": "Cloudflare Tunnel del pannello disattivato e pannello spostato su {url}{passkeys, plural, =0 {} one { (# passkey non funziona più)} other { (# passkey non funzionano più)}}{warning, select, none {} other { ({warning})}}"
+    "tunnelOff": "Cloudflare Tunnel del pannello disattivato e pannello spostato su {url}{passkeys, plural, =0 {} one { (# passkey non funziona più)} other { (# passkey non funzionano più)}}{warning, select, none {} other { ({warning})}}",
+    "ownershipTransferred": "Proprietà dell'istanza trasferita a @{username}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {Spostato # dominio} other {Spostati # domini}} sulla porta {port}",
@@ -350,7 +351,12 @@
     "stoppedOffIp": "{name} non è più in esecuzione: le sue porte erano ancora su {address}, che non è più un suo indirizzo. Rifai il deploy",
     "smtpOpened": "Aperta la porta 25: le App di questo team possono inviare posta",
     "smtpClosed": "Chiusa la porta 25: le App di questo team non possono inviare posta direttamente",
-    "renamed": "Team rinominato da {from} a {to}"
+    "renamed": "Team rinominato da {from} a {to}",
+    "createdNamed": "Creato il team {name}",
+    "pictureChanged": "Immagine del team cambiata",
+    "pictureRemoved": "Immagine del team rimossa",
+    "twoFactorRequired": "L'autenticazione a due fattori ora è obbligatoria per questo team",
+    "twoFactorOptional": "L'autenticazione a due fattori ora è facoltativa per questo team"
   },
   "destinations": {
     "added": "Destinazione dei backup {name} aggiunta",
@@ -405,5 +411,52 @@
     "updatesFixed": "{count, plural, one {Risolto # aggiornamento di sicurezza} other {Risolti # aggiornamenti di sicurezza}} in {kind, select, database {{database}} other {{app}}}",
     "ignored": "Ha ignorato {what, select, many {{count, plural, other {# avvisi di sicurezza}}} id {{last}} other {{rest, select, none {l'aggiornamento di sicurezza di {last}} other {gli aggiornamenti di sicurezza di {rest} e {last}}}}} in {kind, select, database {{database}} other {{app}}} fino al {date}{reason, select, none {} other {: {reason}}}",
     "unignored": "Ha smesso di ignorare {what, select, many {{count, plural, other {# avvisi di sicurezza}}} id {{last}} other {{rest, select, none {l'aggiornamento di sicurezza di {last}} other {gli aggiornamenti di sicurezza di {rest} e {last}}}}} in {kind, select, database {{database}} other {{app}}}"
+  },
+  "members": {
+    "joined": "Aggiunto {username} al team",
+    "left": "Rimosso {username} dal team",
+    "accessRole": "Accesso di @{username} impostato sul ruolo {role}",
+    "accessCustom": "Accesso di @{username} impostato su permessi personalizzati",
+    "accessCustomBase": "Accesso di @{username} impostato su permessi personalizzati, con il ruolo {role} come base",
+    "accessNodes": "Accesso di @{username} impostato su {count, plural, one {# elemento} other {# elementi}} di questo team, con il ruolo {role} come base",
+    "accessAdded": "Dato l'accesso a @{username} con il ruolo {role}",
+    "accessRemoved": "Accesso di @{username} rimosso",
+    "foldersHanded": "{count, plural, one {# cartella di @{username} ora appartiene} other {# cartelle di @{username} ora appartengono}} al proprietario principale del team",
+    "foldersInherited": "{count, plural, one {# cartella di @{username} ora appartiene} other {# cartelle di @{username} ora appartengono}} al proprietario principale",
+    "accountDeleted": "Eliminato l'account @{username}",
+    "managementPassed": "Gestione di membri e team passata al membro di più lunga data: @{username} era l'ultima persona a poterlo fare",
+    "userUpdated": "Utente @{username} aggiornato{password, select, reset { (password reimpostata)} other {}}",
+    "twoFactorReset": "Autenticazione a due fattori di @{username} reimpostata",
+    "passkeysReset": "{count, plural, one {Rimossa la passkey di @{username}} other {Rimosse # passkey di @{username}}}",
+    "passkeyAdded": "Aggiunta la passkey {name}",
+    "passkeyRemoved": "Rimossa la passkey {name}"
+  },
+  "roles": {
+    "created": "Creato il ruolo {name}",
+    "updated": "Aggiornato il ruolo {name}",
+    "deleted": "Eliminato il ruolo {name}",
+    "reset": "Ruolo {name} riportato ai valori predefiniti"
+  },
+  "tokens": {
+    "created": "Creato il token API {name}",
+    "updated": "Aggiornato il token API {name}",
+    "rerolled": "Rigenerato il token API {name}",
+    "revoked": "Revocato il token API {name}",
+    "mcpRevoked": "Revocato l'accesso MCP di {name}",
+    "mcpConnected": "Collegato {name} a questo team tramite MCP",
+    "agentsOn": "Gli agenti AI ora possono gestire questo team tramite MCP",
+    "agentsOff": "Gli agenti AI non possono più gestire questo team tramite MCP"
+  },
+  "integrations": {
+    "gitConnected": "Collegato {provider, select, gitlab {GitLab} bitbucket {Bitbucket} gitea {Gitea / Forgejo} other {Git}}{login, select, none {} other { come {login}}}",
+    "gitUpdated": "Connessione Git {name} aggiornata",
+    "gitDisconnected": "Connessione Git {name} scollegata",
+    "githubConnected": "Collegata la GitHub App {name}",
+    "githubInstalled": "GitHub App installata su {account}",
+    "githubReplaced": "Sostituita la GitHub App {name} su {account}",
+    "githubRemoved": "Rimossa la GitHub App {name}",
+    "githubSignedIn": "Accesso a GitHub come {login} per creare repository",
+    "registryAdded": "Aggiunto il registry {name}",
+    "registryRemoved": "Rimosso il registry {name}"
   }
 }

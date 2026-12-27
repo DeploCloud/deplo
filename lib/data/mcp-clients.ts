@@ -31,6 +31,7 @@ import {
   type McpAgentId,
 } from "../mcp/agent-ids";
 import { userError } from "../i18n/user-error";
+import { activityText } from "../i18n/activity-text";
 
 export interface ConsentClientDTO {
   clientId: string;
@@ -240,7 +241,7 @@ export async function mintMcpConnection(
   for (const t of granted)
     await recordActivity(
       "mcp",
-      `Connected ${client.name} to this team over MCP`,
+      activityText("tokens.mcpConnected", { name: client.name }),
       actor,
       null,
       t,

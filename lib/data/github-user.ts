@@ -9,6 +9,7 @@ import { requirePersonCapability } from "../membership";
 import { assembleGithubApp } from "./infra-rows";
 import { recordActivity } from "./activity";
 import { completeUserAuthorize } from "../github/user-token";
+import { activityText } from "../i18n/activity-text";
 
 // The return leg of "Sign in with GitHub": the app must be the active team's, and the person must be able to create apps there.
 export async function completeGithubUserAuthorize(
@@ -34,7 +35,7 @@ export async function completeGithubUserAuthorize(
   const user = await getCurrentUser();
   await recordActivity(
     "integration",
-    `Signed in to GitHub as ${login} to create repositories`,
+    activityText("integrations.githubSignedIn", { login }),
     user?.name ?? "Someone",
     null,
     teamId,

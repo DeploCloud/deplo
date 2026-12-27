@@ -66,7 +66,8 @@
     "tunnelOn": "Panneau servi par un Cloudflare Tunnel sur {url}{passkeys, plural, =0 {} one { (# clé d'accès ne fonctionne plus)} other { (# clés d'accès ne fonctionnent plus)}}{warning, select, none {} other { ({warning})}}",
     "tunnelMoved": "Cloudflare Tunnel du panneau déplacé vers {url}{passkeys, plural, =0 {} one { (# clé d'accès ne fonctionne plus)} other { (# clés d'accès ne fonctionnent plus)}}{warning, select, none {} other { ({warning})}}",
     "tunnelToken": "Nouveau jeton d'API donné au Cloudflare Tunnel du panneau",
-    "tunnelOff": "Cloudflare Tunnel du panneau désactivé et panneau déplacé vers {url}{passkeys, plural, =0 {} one { (# clé d'accès ne fonctionne plus)} other { (# clés d'accès ne fonctionnent plus)}}{warning, select, none {} other { ({warning})}}"
+    "tunnelOff": "Cloudflare Tunnel du panneau désactivé et panneau déplacé vers {url}{passkeys, plural, =0 {} one { (# clé d'accès ne fonctionne plus)} other { (# clés d'accès ne fonctionnent plus)}}{warning, select, none {} other { ({warning})}}",
+    "ownershipTransferred": "Propriété de l'instance transférée à @{username}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domaine déplacé} other {# domaines déplacés}} vers le port {port}",
@@ -350,7 +351,12 @@
     "stoppedOffIp": "{name} n'est plus en cours d'exécution : ses ports étaient encore sur {address}, qui n'est plus son adresse. Refaites un deploy",
     "smtpOpened": "Port 25 ouvert : les Apps de cette équipe peuvent envoyer des e-mails",
     "smtpClosed": "Port 25 fermé : les Apps de cette équipe ne peuvent pas envoyer d'e-mails directement",
-    "renamed": "Équipe {from} renommée en {to}"
+    "renamed": "Équipe {from} renommée en {to}",
+    "createdNamed": "Équipe {name} créée",
+    "pictureChanged": "Image de l'équipe changée",
+    "pictureRemoved": "Image de l'équipe retirée",
+    "twoFactorRequired": "L'authentification à deux facteurs est maintenant obligatoire pour cette équipe",
+    "twoFactorOptional": "L'authentification à deux facteurs est maintenant facultative pour cette équipe"
   },
   "destinations": {
     "added": "Destination des sauvegardes {name} ajoutée",
@@ -405,5 +411,52 @@
     "updatesFixed": "{count, plural, one {# mise à jour de sécurité résolue} other {# mises à jour de sécurité résolues}} dans {kind, select, database {{database}} other {{app}}}",
     "ignored": "A ignoré {what, select, many {{count, plural, other {# avis de sécurité}}} id {{last}} other {{rest, select, none {la mise à jour de sécurité de {last}} other {les mises à jour de sécurité de {rest} et {last}}}}} dans {kind, select, database {{database}} other {{app}}} jusqu'au {date}{reason, select, none {} other { : {reason}}}",
     "unignored": "N'ignore plus {what, select, many {{count, plural, other {# avis de sécurité}}} id {{last}} other {{rest, select, none {la mise à jour de sécurité de {last}} other {les mises à jour de sécurité de {rest} et {last}}}}} dans {kind, select, database {{database}} other {{app}}}"
+  },
+  "members": {
+    "joined": "{username} ajouté à l'équipe",
+    "left": "{username} retiré de l'équipe",
+    "accessRole": "Accès de @{username} réglé sur le rôle {role}",
+    "accessCustom": "Accès de @{username} réglé sur des autorisations personnalisées",
+    "accessCustomBase": "Accès de @{username} réglé sur des autorisations personnalisées, avec le rôle {role} comme base",
+    "accessNodes": "Accès de @{username} réglé sur {count, plural, one {# élément} other {# éléments}} de cette équipe, avec le rôle {role} comme base",
+    "accessAdded": "Accès donné à @{username} avec le rôle {role}",
+    "accessRemoved": "Accès de @{username} retiré",
+    "foldersHanded": "{count, plural, one {# dossier de @{username} appartient} other {# dossiers de @{username} appartiennent}} maintenant au propriétaire principal de l'équipe",
+    "foldersInherited": "{count, plural, one {# dossier de @{username} appartient} other {# dossiers de @{username} appartiennent}} maintenant au propriétaire principal",
+    "accountDeleted": "Compte @{username} supprimé",
+    "managementPassed": "Gestion des membres et de l'équipe confiée au membre le plus ancien : @{username} était la dernière personne à pouvoir le faire",
+    "userUpdated": "Utilisateur @{username} mis à jour{password, select, reset { (mot de passe réinitialisé)} other {}}",
+    "twoFactorReset": "Authentification à deux facteurs de @{username} réinitialisée",
+    "passkeysReset": "{count, plural, one {Clé d'accès de @{username} retirée} other {# clés d'accès de @{username} retirées}}",
+    "passkeyAdded": "Clé d'accès {name} ajoutée",
+    "passkeyRemoved": "Clé d'accès {name} retirée"
+  },
+  "roles": {
+    "created": "Rôle {name} créé",
+    "updated": "Rôle {name} mis à jour",
+    "deleted": "Rôle {name} supprimé",
+    "reset": "Rôle {name} remis à ses valeurs par défaut"
+  },
+  "tokens": {
+    "created": "Jeton d'API {name} créé",
+    "updated": "Jeton d'API {name} mis à jour",
+    "rerolled": "Jeton d'API {name} régénéré",
+    "revoked": "Jeton d'API {name} révoqué",
+    "mcpRevoked": "Accès MCP de {name} révoqué",
+    "mcpConnected": "{name} connecté à cette équipe via MCP",
+    "agentsOn": "Les agents IA peuvent maintenant piloter cette équipe via MCP",
+    "agentsOff": "Les agents IA ne peuvent plus piloter cette équipe via MCP"
+  },
+  "integrations": {
+    "gitConnected": "{provider, select, gitlab {GitLab} bitbucket {Bitbucket} gitea {Gitea / Forgejo} other {Git}} connecté{login, select, none {} other { en tant que {login}}}",
+    "gitUpdated": "Connexion Git {name} mise à jour",
+    "gitDisconnected": "Connexion Git {name} déconnectée",
+    "githubConnected": "GitHub App {name} connectée",
+    "githubInstalled": "GitHub App installée sur {account}",
+    "githubReplaced": "GitHub App {name} remplacée sur {account}",
+    "githubRemoved": "GitHub App {name} retirée",
+    "githubSignedIn": "Connexion à GitHub en tant que {login} pour créer des dépôts",
+    "registryAdded": "Registre {name} ajouté",
+    "registryRemoved": "Registre {name} retiré"
   }
 }

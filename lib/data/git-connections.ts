@@ -38,6 +38,7 @@ import type { GitRepo } from "../types/build";
 import type { GitConnection, GitProviderId } from "../types/git";
 import { randomBytes } from "node:crypto";
 import { userError } from "../i18n/user-error";
+import { activityText } from "../i18n/activity-text";
 
 export interface GitConnectionDTO extends GitConnection {
   appCount: number;
@@ -260,7 +261,10 @@ export async function connectGitProvider(
   await getDb().insert(gitConnectionsTable).values(row);
   await recordActivity(
     "integration",
-    `Connected ${adapter.label}${row.accountLogin ? ` as ${row.accountLogin}` : ""}`,
+    activityText("integrations.gitConnected", {
+      provider: row.provider,
+      login: row.accountLogin || "none",
+    }),
     user.name,
     null,
     teamId,
@@ -319,7 +323,7 @@ export async function updateGitConnection(
   const actor = await actorName();
   await recordActivity(
     "integration",
-    `Updated the ${updated[0].label} git connection`,
+    activityText("integrations.gitUpdated", { name: updated[0].label }),
     actor,
     null,
     teamId,
@@ -376,7 +380,7 @@ export async function removeGitConnection(id: string): Promise<number> {
   const actor = await actorName();
   await recordActivity(
     "integration",
-    `Disconnected the ${row.label} git connection`,
+    activityText("integrations.gitDisconnected", { name: row.label }),
     actor,
     null,
     teamId,

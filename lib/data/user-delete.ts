@@ -37,7 +37,7 @@ import {
 import { getCurrentUser } from "../auth/current-user";
 import { requireInstanceAdmin } from "../membership";
 import { recordActivity } from "./activity";
-import { activityText } from "../i18n/activity-text";
+import { activityText, type ActivityText } from "../i18n/activity-text";
 import { userError, type UserError } from "../i18n/user-error";
 import { instanceOwnerUserId } from "./instance-owner";
 import {
@@ -658,11 +658,11 @@ export async function deleteUser(
   void reapplyDatabaseNetwork(movedDbs.map((d) => d.id));
 
   // One entry per team it concerns, naming nothing from another team.
-  const who = `@${result.username}`;
+  const { username } = result;
   for (const teamId of kept) {
-    const note = (message: string) =>
-      recordActivity("member", message, actor.username, null, teamId);
-    await note(`Deleted the account ${who}`);
+    const note = (text: ActivityText) =>
+      recordActivity("member", text, actor.username, null, teamId);
+    await note(activityText("members.accountDeleted", { username }));
     const next = crowned.get(teamId);
     if (next)
       await recordActivity(
@@ -678,12 +678,10 @@ export async function deleteUser(
     const n = handed.get(teamId);
     if (n)
       await note(
-        `${n === 1 ? "1 folder" : `${n} folders`} ${who} owned now belong${n === 1 ? "s" : ""} to the primary owner`,
+        activityText("members.foldersInherited", { count: n, username }),
       );
     if (healed.includes(teamId))
-      await note(
-        `Passed member/team management to the longest-standing member - ${who} was the last one who could`,
-      );
+      await note(activityText("members.managementPassed", { username }));
   }
   return result;
 }

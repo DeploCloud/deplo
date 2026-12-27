@@ -34,6 +34,7 @@ import { teamFounderUserId, type MemberDTO } from "./roster";
 import { assertNotInstanceOwnerOf } from "../instance-owner";
 import type { Capability, Membership, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 interface ResolvedAssignment {
   rank: Role;
@@ -152,7 +153,7 @@ export async function addExistingMember(input: {
   });
   await recordActivity(
     "member",
-    `Added ${target.username} to the team`,
+    activityText("members.joined", { username: target.username }),
     await actorName(),
     null,
     teamId,
@@ -304,13 +305,15 @@ export async function updateMember(input: {
     }
     await syncExtensionGrants(tx, { membershipIds: [m.id] });
   });
+  const username = await usernameOf(input.userId);
   await recordActivity(
     "member",
-    `Set @${await usernameOf(input.userId)}'s access to ${
-      assignment.roleName
-        ? `the ${assignment.roleName} role`
-        : "their own set of permissions"
-    }`,
+    assignment.roleName
+      ? activityText("members.accessRole", {
+          username,
+          role: assignment.roleName,
+        })
+      : activityText("members.accessCustom", { username }),
     await actorName(),
     null,
     teamId,
