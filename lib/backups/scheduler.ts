@@ -89,7 +89,6 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
       answered = false;
       return;
     }
-    // At startup a run cut by the restart is still too young to tell from a live one.
     await reconcileInFlightBackupRuns();
 
     const minutes: Date[] = [];

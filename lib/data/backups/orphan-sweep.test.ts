@@ -97,6 +97,19 @@ test("reconcileInFlightBackupRuns flips stale running runs + stuck schedules to 
   assert.equal(b.lastStatus, "failed", "the stuck schedule settled");
 });
 
+test("at boot a run started a minute ago is over too, so the next backup is not refused", async () => {
+  await seedRun(db, {
+    id: "r_cut",
+    destinationId: "s3_1",
+    databaseId: "db_1",
+    status: "running",
+    startedAt: new Date(Date.now() - 60_000).toISOString(),
+    finishedAt: null,
+  });
+  assert.equal(await reconcileInFlightBackupRuns(), 0);
+  assert.equal(await reconcileInFlightBackupRuns(true), 1);
+});
+
 test("reconcileInFlightBackupRuns is idempotent / a no-op with nothing stale", async () => {
   await seedRun(db, {
     id: "r1",

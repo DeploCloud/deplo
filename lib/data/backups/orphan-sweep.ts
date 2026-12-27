@@ -145,8 +145,13 @@ export async function sweepOrphanedBackupArtifacts(): Promise<number> {
 // DERIVED from the agent RPC deadline: two independent numbers once declared a live run dead.
 const RUN_ORPHAN_AFTER_MS = BACKUP_RUN_MAX_MS;
 
-export async function reconcileInFlightBackupRuns(): Promise<number> {
-  const cutoffIso = new Date(Date.now() - RUN_ORPHAN_AFTER_MS).toISOString();
+/** `atBoot`: a backup lives in the panel's own process too, so none older than this one has anybody behind it. */
+export async function reconcileInFlightBackupRuns(
+  atBoot = false,
+): Promise<number> {
+  const cutoffIso = new Date(
+    Date.now() - (atBoot ? 0 : RUN_ORPHAN_AFTER_MS),
+  ).toISOString();
   const finishedAt = nowIso();
   const reconciled = await getDb().transaction(async (tx) => {
     const flipped = await tx

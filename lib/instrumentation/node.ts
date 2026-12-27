@@ -169,7 +169,7 @@ export async function register(): Promise<void> {
     const { reconcileInFlightBackupRuns, reconcileInterruptedRestores } =
       await import("@/lib/data/backups/orphan-sweep");
     if (!frozenAtBoot) {
-      await reconcileInFlightBackupRuns();
+      await reconcileInFlightBackupRuns(true);
       await reconcileInterruptedRestores();
     }
     const { startBackupScheduler } = await import("@/lib/backups/scheduler");
