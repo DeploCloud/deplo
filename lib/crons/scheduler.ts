@@ -74,9 +74,10 @@ export async function runCronSchedulerTick(
     const heartbeat = () => acquireLease(CRON_SCHEDULER_LEASE, state.owner);
     await reapInFlightRuns(now, heartbeat);
     // Paused after a Deplo move: the minutes pass unfired, so turning it on never replays them.
-    if (fire && !(await schedulesPaused()))
-      await fireDueJobs(replayWindow(now), heartbeat);
-    answered = true;
+    answered =
+      !fire ||
+      (await schedulesPaused()) ||
+      (await fireDueJobs(replayWindow(now), heartbeat));
   } catch (e) {
     console.error(
       `[crons] scheduler tick failed: ${e instanceof Error ? e.message : String(e)}`,

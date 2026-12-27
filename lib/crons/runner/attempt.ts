@@ -15,9 +15,7 @@ import { settle, settleOrRetry } from "./outcome";
 import type { CronTarget, InFlightRun, JobRow } from "./targets";
 import { listInFlightRuns, retryStopped, serverOf } from "./targets";
 
-// ponytail: serial in the fire phase - a job still going when the ladder runs out
-// pushes the next launch back by this much. Launch them concurrently if an
-// instance ever fires dozens in one minute.
+// A job still going when the ladder runs out holds its launch slot this long, then the reaper has it.
 let quickFinishPolls = [150, 250, 350, 500];
 
 export function __setQuickFinishPolls(ms: number[]): void {

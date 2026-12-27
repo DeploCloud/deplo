@@ -13,6 +13,7 @@ import { settle, settleOrRetry } from "./outcome";
 import type { InFlightRun, SchedulableJob } from "./targets";
 import { listSchedulableJobs, serverOf } from "./targets";
 import { publishTeamChanged } from "../../graphql/pubsub";
+import { mapLimit } from "../../utils";
 
 async function hasOtherRunningRun(
   jobId: string,
@@ -72,58 +73,109 @@ export async function claimRun(
   return { run, job, target };
 }
 
-// Reap must run before this: the overlap rule reads the running rows. Several matching minutes fire once, on the last.
+// One slow server or launch holds only itself, never every other team's minute.
+const SERVERS_AT_ONCE = 4;
+const LAUNCHES_AT_ONCE = 4;
+
+/** Reap must run before this: the overlap rule reads the running rows. Several matching minutes fire once, on the last.
+ *  False when the lease went mid-way: the rest of these minutes are still owed. */
 export async function fireDueJobs(
   minutes: Date[],
   heartbeat: () => Promise<boolean> = async () => true,
-): Promise<void> {
+): Promise<boolean> {
   const now = minutes[minutes.length - 1] ?? new Date();
-  const jobs = await listSchedulableJobs();
-  for (const schedulable of jobs) {
-    if (!(await heartbeat())) return;
-    const { job } = schedulable;
+  const due = new Map<
+    string,
+    { schedulable: SchedulableJob; fireAt: Date }[]
+  >();
+  for (const schedulable of await listSchedulableJobs()) {
+    const { job, target } = schedulable;
     try {
       const fireAt = minutes
         .filter((m) => cronMatchesInZone(job.schedule, m, job.timezone))
         .pop();
       if (!fireAt) continue;
-
-      const r = await claimRun(
-        schedulable,
-        fireAt,
-        { trigger: "schedule", actor: "Scheduler" },
-        now,
-      );
-      if (!r) continue;
-
-      if (
-        job.overlap === "skip" &&
-        (await hasOtherRunningRun(job.id, r.run.id))
-      ) {
-        await settle(
-          r,
-          "skipped",
-          { error: "The previous run was still in progress." },
-          now,
-        );
-        continue;
-      }
-
-      let conn: AgentConnection;
-      try {
-        conn = await connectFn(schedulable.target.serverId);
-      } catch (e) {
-        await settleOrRetry(r, "failed", { error: agentMessage(e) }, now);
-        continue;
-      }
-      try {
-        await startAttempt(conn, r, now);
-      } finally {
-        conn.close();
-      }
+      const here = due.get(target.serverId) ?? [];
+      due.set(target.serverId, [...here, { schedulable, fireAt }]);
     } catch (e) {
       console.warn(`[crons] job ${job.id} failed to fire: ${agentMessage(e)}`);
     }
+  }
+
+  let held = true;
+  await mapLimit([...due], SERVERS_AT_ONCE, async ([serverId, jobs]) => {
+    const claimed: InFlightRun[] = [];
+    for (const { schedulable, fireAt } of jobs) {
+      if (!held || !(await heartbeat())) {
+        held = false;
+        break;
+      }
+      try {
+        const r = await claimDue(schedulable, fireAt, now);
+        if (r) claimed.push(r);
+      } catch (e) {
+        console.warn(
+          `[crons] job ${schedulable.job.id} failed to fire: ${agentMessage(e)}`,
+        );
+      }
+    }
+    if (claimed.length > 0) await launch(serverId, claimed, now);
+  });
+  return held;
+}
+
+/** The run to launch, or null when the minute already ran or the overlap rule skips it. */
+async function claimDue(
+  schedulable: SchedulableJob,
+  fireAt: Date,
+  now: Date,
+): Promise<InFlightRun | null> {
+  const { job } = schedulable;
+  const r = await claimRun(
+    schedulable,
+    fireAt,
+    { trigger: "schedule", actor: "Scheduler" },
+    now,
+  );
+  if (!r) return null;
+  if (job.overlap === "skip" && (await hasOtherRunningRun(job.id, r.run.id))) {
+    await settle(
+      r,
+      "skipped",
+      { error: "The previous run was still in progress." },
+      now,
+    );
+    return null;
+  }
+  return r;
+}
+
+async function launch(
+  serverId: string,
+  runs: InFlightRun[],
+  now: Date,
+): Promise<void> {
+  const each = (fn: (r: InFlightRun) => Promise<void>) =>
+    mapLimit(runs, LAUNCHES_AT_ONCE, (r) =>
+      fn(r).catch((e) =>
+        console.warn(
+          `[crons] job ${r.job.id} failed to fire: ${agentMessage(e)}`,
+        ),
+      ),
+    );
+  let conn: AgentConnection;
+  try {
+    conn = await connectFn(serverId);
+  } catch (e) {
+    await each((r) =>
+      settleOrRetry(r, "failed", { error: agentMessage(e) }, now),
+    );
+    return;
+  }
+  try {
+    await each((r) => startAttempt(conn, r, now));
+  } finally {
+    conn.close();
   }
 }
 

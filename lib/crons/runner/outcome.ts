@@ -198,6 +198,7 @@ export async function pruneRuns(
   await getDb().execute(sql`
     delete from ${cronRunsTable}
     where ${cronRunsTable.jobId} = ${jobId}
+      and ${cronRunsTable.status} <> 'running'
       and ${cronRunsTable.id} not in (
         select id from ${cronRunsTable}
         where ${cronRunsTable.jobId} = ${jobId}

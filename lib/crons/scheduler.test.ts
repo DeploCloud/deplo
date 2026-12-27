@@ -402,6 +402,19 @@ test("history is pruned to the job's retention", async () => {
   assert.ok(runs.every((r) => r.status === "succeeded"));
 });
 
+test("a run still going outlives the retention", async () => {
+  await seedCronJob(db, { id: "cron_1", keepRuns: 1, overlap: "allow" });
+  for (let i = 0; i < 4; i++)
+    await fireDueJobs([new Date(MINUTE.getTime() + i * 60_000)]);
+  for (const id of ["agentjob_2", "agentjob_3", "agentjob_4"])
+    agent.jobs.set(id, { found: true, running: false, exitCode: 0 });
+  await reapInFlightRuns(new Date(MINUTE.getTime() + 4 * 60_000));
+  assert.deepEqual(
+    (await runsOf(db, "cron_1")).map((r) => r.status),
+    ["running", "succeeded"],
+  );
+});
+
 test("a bad timezone stops that job only", async () => {
   await seedCronJob(db, { id: "cron_ok" });
   await seedCronJob(db, { id: "cron_bad", name: "bad" });
@@ -434,9 +447,40 @@ test("every agent connection is closed", async () => {
   assert.equal(agent.closed, 2, "one per phase, and neither leaks");
 });
 
+test("the jobs due on one server share one connection", async () => {
+  await seedCronJob(db, { id: "cron_1" });
+  await seedCronJob(db, { id: "cron_2" });
+  await fireDueJobs([MINUTE]);
+  assert.equal(agent.started.length, 2);
+  assert.equal(agent.closed, 1);
+});
+
+test("a server slow to answer holds only its own jobs", async () => {
+  await seedServer(db, "srv_slow");
+  await seedApp(db, { id: "prj_slow", slug: "slow", serverId: "srv_slow" });
+  await enableCrons(db, "app", "prj_slow");
+  await seedCronJob(db, { id: "cron_0", appId: "prj_slow" });
+  await seedCronJob(db, { id: "cron_1" });
+  let answer = () => {};
+  const slow = new Promise<void>((resolve) => (answer = resolve));
+  __setCronConnector(async (serverId) => {
+    if (serverId === "srv_slow") await slow;
+    return agent.connection();
+  });
+
+  const firing = fireDueJobs([MINUTE]);
+  for (let i = 0; i < 400 && agent.started.length === 0; i++)
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  const beforeItAnswered = agent.started.length;
+  answer();
+  await firing;
+  assert.equal(beforeItAnswered, 1, "the other server's job did not wait");
+  assert.equal(agent.started.length, 2);
+});
+
 test("the reaper heartbeat can stop a drain mid-flight", async () => {
   await seedCronJob(db, { id: "cron_1" });
-  await fireDueJobs([MINUTE], async () => false);
+  assert.equal(await fireDueJobs([MINUTE], async () => false), false);
   assert.equal((await runsOf(db, "cron_1")).length, 0);
 });
 
