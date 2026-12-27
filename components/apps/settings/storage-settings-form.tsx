@@ -34,6 +34,7 @@ import {
   useSaveBarSection,
 } from "@/components/shared/save-bar/save-bar";
 import type { VolumeMount } from "@/lib/types/container";
+import { mergeVolumes } from "./merge-volumes";
 import type { ComposeMount } from "@/lib/apps/compose-storage";
 import { gql, gqlAction } from "@/lib/graphql-client";
 
@@ -138,6 +139,19 @@ function StorageSettingsCard({
   );
   const [savedVolumesKey, setSavedVolumesKey] =
     React.useState(currentVolumesKey);
+
+  // The save sends the whole list, so what a teammate added since has to be in it.
+  const [server, setServer] = React.useState(initialVolumes);
+  const serverKey = volumesKey(initialVolumes, containerWorkdir);
+  if (serverKey !== volumesKey(server, containerWorkdir)) {
+    setServer(initialVolumes);
+    setSavedVolumesKey(serverKey);
+    setVolumes(
+      currentVolumesKey === savedVolumesKey
+        ? initialVolumes
+        : mergeVolumes(volumes, server, initialVolumes),
+    );
+  }
 
   const fileTargets = React.useMemo(
     () =>
