@@ -79,6 +79,8 @@ export const deployments = pgTable(
   },
   (t) => [
     index("deployments_app_created_idx").on(t.appId, t.createdAt, t.seq),
+    // The team's page reads the newest of every App at once.
+    index("deployments_created_idx").on(t.createdAt, t.seq),
     index("deployments_creator_user_idx").on(t.creatorUserId),
     index("deployments_queued_server_idx")
       .on(t.serverId, t.createdAt, t.seq)

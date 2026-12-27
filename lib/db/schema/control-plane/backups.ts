@@ -166,3 +166,10 @@ export const backupRuns = pgTable(
       .where(sql`${t.appId} is null and ${t.databaseId} is null`),
   ],
 );
+
+// A deleted team's backups still to remove: its rows went with it, so the whole sweep is sealed in here.
+export const pendingBackupSweeps = pgTable("pending_backup_sweeps", {
+  id: text("id").primaryKey(),
+  sweepEnc: text("sweep_enc").notNull(),
+  createdAt: isoTimestamptz("created_at").notNull(),
+});

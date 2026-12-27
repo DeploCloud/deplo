@@ -90,6 +90,8 @@ export const domainDnsRecords = pgTable(
     tunnelId: text("tunnel_id").references(() => dnsProviderTunnels.id, {
       onDelete: "set null",
     }),
+    // The address Deplo last wrote in it; null for a tunnel's, and for one from before Deplo kept it.
+    address: text("address"),
     // Deplo made this record, so it may delete it; one that was already there is never touched.
     created: boolean("created").notNull().default(true),
     createdAt: isoTimestamptz("created_at").notNull(),

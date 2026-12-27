@@ -131,6 +131,7 @@ const CONTROL_PLANE = [
   "backup_destination",
   "backups",
   "backup_runs",
+  "pending_backup_sweeps",
   "cron_jobs",
   "cron_job_env",
   "cron_runs",

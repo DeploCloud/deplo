@@ -217,6 +217,8 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   // The update stops this install has passed (ADR-0041); a new Deplo has passed its own.
   passed_update_stops: { kind: "local" },
   passkey: COPY,
+  // The old Deplo's own deleted teams, which it goes on cleaning up after.
+  pending_backup_sweeps: { kind: "local" },
   // The old Deplo's clean-up of its own servers; this Deplo's queue stays.
   pending_teardowns: { kind: "skip" },
   project_grants: COPY,
