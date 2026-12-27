@@ -202,8 +202,9 @@ test("the grace counts from the latest drop: a link that flaps is not stored off
   const firstDrop = performance.now();
   link = await linkIn();
   await sleep(800 - (performance.now() - firstDrop));
-  await cut(link);
+  // Read before the cut: the grace starts inside it, not when it returns.
   const secondDrop = performance.now();
+  await cut(link);
 
   await sleep(GRACE + 200 - (performance.now() - firstDrop));
   assert.notEqual((await stored()).status, "offline", "offline too early");
