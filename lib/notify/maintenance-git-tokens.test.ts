@@ -61,3 +61,28 @@ test("a git token that no longer opens marks the connection failing, without dia
   assert.match(row.healthError, /token could not be decrypted/);
   assert.ok(!dialed.some((u) => u.includes("gitlab.acme.test")));
 });
+
+test("a git host an admin allowed on a private address is asked there, not refused", async () => {
+  await db.delete(gitConnectionsTable);
+  await db.insert(gitConnectionsTable).values({
+    id: "gitc_2",
+    teamId: TEAM_A,
+    provider: "gitlab",
+    label: "Office GitLab",
+    baseUrl: "http://10.0.0.9",
+    allowPrivateEndpoint: true,
+    username: "oauth2",
+    tokenEnc: encryptSecret("glpat-x"),
+    webhookSecretEnc: encryptSecret("w"),
+    webhookToken: "wht_2",
+    accountLogin: "acme",
+    avatarUrl: "",
+    health: "ok",
+    healthError: "",
+    tokenExpiresAt: null,
+    createdAt: nowIso(),
+    createdBy: USER_1,
+  });
+  await runMaintenanceSweep();
+  assert.ok(dialed.some((u) => u.startsWith("http://10.0.0.9")));
+});

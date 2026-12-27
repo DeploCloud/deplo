@@ -203,6 +203,7 @@ async function checkGitConnections(): Promise<void> {
         provider: row.provider as GitProviderId,
         baseUrl: row.baseUrl,
         username: row.username,
+        allowPrivate: row.allowPrivateEndpoint,
         token: decryptSecretOrThrow(
           row.tokenEnc,
           "This git connection's token",
