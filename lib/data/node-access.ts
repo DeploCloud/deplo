@@ -555,8 +555,13 @@ export async function appCapabilitiesForTeam(
   }
   const index = await buildIndex(user.id, teamId, await isInstanceAdmin());
   if (!index) return out;
+  // Equal sets are one array: a page names the list once, not once per App.
+  const shared = new Map<string, Capability[]>();
   for (const app of apps) {
-    out.set(app.id, resolveFrom(index, { kind: "app", ...app }));
+    const caps = resolveFrom(index, { kind: "app", ...app });
+    const key = caps.join();
+    if (!shared.has(key)) shared.set(key, caps);
+    out.set(app.id, shared.get(key)!);
   }
   return out;
 }

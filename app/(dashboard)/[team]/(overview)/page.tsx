@@ -120,6 +120,9 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
   const inFolder = shownFolder(listedFolders);
   const services = listedApps.map((a) => ({
     ...a,
+    // No card shows them, and every App's would travel with the page.
+    compose: null,
+    mounts: null,
     folderId: inFolder(a.folderId),
   }));
   const folders = listedFolders.map((f) => ({

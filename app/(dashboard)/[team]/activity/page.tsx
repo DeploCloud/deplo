@@ -101,10 +101,15 @@ export default async function ActivityPage(
     <ActivityFilters
       params={params}
       actors={actorOptions(actors)}
-      apps={apps}
-      folders={folders}
-      projects={projects}
-      databases={databases}
+      apps={apps.map(({ id, name, logo }) => ({ id, name, logo }))}
+      folders={folders.map(({ id, name }) => ({ id, name }))}
+      projects={projects.map(({ id, name }) => ({ id, name }))}
+      databases={databases.map(({ id, name, logo, type }) => ({
+        id,
+        name,
+        logo,
+        type,
+      }))}
       extensions={extensions}
       instanceFilter={instanceFilter}
       actorCounts={zeroed(
