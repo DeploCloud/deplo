@@ -117,9 +117,7 @@ export async function setPanelUrl(
     throw userError("instance.tunnel.servesPanel");
 
   const url =
-    input === null || input.trim() === ""
-      ? null
-      : await withRoutedScheme(normalizePanelUrl(input));
+    input === null || input.trim() === "" ? null : normalizePanelUrl(input);
   const current = await instancePublicBaseUrl();
   // Counted before the write: rpId derives from the address, so afterwards there is no way to say what it invalidated.
   const lostPasskeys =
@@ -145,23 +143,8 @@ export async function setPanelUrl(
   return getInstanceSettings();
 }
 
-// The HTTPS switch owns the scheme: a new address never turns it off on the way.
-export async function withRoutedScheme(url: string): Promise<string> {
-  const host = await deploHostServer();
-  if (!host) return url;
-  const { fetchHostInfo } = await import("../../infra/agent-client/host-ops");
-  let yaml: string;
-  try {
-    yaml = (await fetchHostInfo(host.id)).traefikComposeYaml;
-  } catch {
-    return url;
-  }
-  const route = yaml ? panelRoute(yaml) : null;
-  if (!route) return url;
-  return `${route.https ? "https" : "http"}://${new URL(url).host}`;
-}
-
-async function readPanelHttps(): Promise<PanelHttps> {
+export async function getPanelHttps(): Promise<PanelHttps> {
+  await requireInstanceAdmin();
   const none = {
     domain: null,
     fallbackDomain: null,
@@ -222,63 +205,6 @@ async function readPanelHttps(): Promise<PanelHttps> {
             : String(e),
     };
   }
-}
-
-export async function getPanelHttps(): Promise<PanelHttps> {
-  await requireInstanceAdmin();
-  return readPanelHttps();
-}
-
-export async function setPanelHttps(enabled: boolean): Promise<PanelHttps> {
-  await requireInstanceAdmin();
-  const teamId = await requireActiveTeamId();
-  const actor = await actorName();
-
-  const host = await requireDeploHost();
-  if (await panelTunnelHostname())
-    throw userError("instance.tunnel.servesHttps");
-
-  const lostPasskeys = enabled ? 0 : await passkeysBoundToThisAddress();
-
-  const { fetchHostInfo, withTraefikStackLock } =
-    await import("../../infra/agent-client/host-ops");
-  const moved = await withTraefikStackLock(host.id, async () => {
-    const info = await fetchHostInfo(host.id);
-    const current = await currentPanelRoute(info.traefikComposeYaml);
-    if (current.https === enabled) return null;
-
-    const next: PanelRoute = {
-      ...current,
-      fallbackDomain: await panelBackupDomain(current),
-      https: enabled,
-      certResolver: enabled ? stackCertResolver(info.traefikComposeYaml) : null,
-    };
-    const url = `${enabled ? "https" : "http"}://${next.domain}`;
-    await whilePanelAddressesChange({ url }, async () => {
-      await applyPanelRoute(
-        host.id,
-        info.traefikComposeYaml,
-        next,
-        "instance.panel.routeRefused",
-      );
-      await rememberPanelUrl(url);
-    });
-    return next;
-  });
-
-  if (moved) {
-    await recordActivity(
-      "instance",
-      activityText("instance.panelMoved", {
-        url: `${enabled ? "https" : "http"}://${moved.domain}`,
-        passkeys: lostPasskeys,
-      }),
-      actor,
-      null,
-      teamId,
-    );
-  }
-  return readPanelHttps();
 }
 
 export async function panelBackupDomain(
@@ -358,10 +284,7 @@ async function adoptPanelRoute(currentYaml: string): Promise<PanelRoute> {
   return {
     domain: new URL(url).hostname,
     fallbackDomain: panelFallbackHost(),
-    https: url.startsWith("https://"),
-    certResolver: url.startsWith("https://")
-      ? stackCertResolver(currentYaml)
-      : null,
+    certResolver: stackCertResolver(currentYaml),
     target,
   };
 }
@@ -381,9 +304,7 @@ async function movePanelRoute(url: string): Promise<void> {
 
   const { fetchHostInfo, withTraefikStackLock } =
     await import("../../infra/agent-client/host-ops");
-  const parsed = new URL(url);
-  const domain = parsed.hostname;
-  const https = parsed.protocol === "https:";
+  const domain = new URL(url).hostname;
 
   await withTraefikStackLock(host.id, async () => {
     let currentYaml: string;
@@ -394,8 +315,7 @@ async function movePanelRoute(url: string): Promise<void> {
       throw e;
     }
     const current = currentYaml ? panelRoute(currentYaml) : null;
-    if (!current || (current.domain === domain && current.https === https))
-      return;
+    if (!current || (current.domain === domain && current.https)) return;
 
     await moveWithRollback({
       from: current,
@@ -403,8 +323,7 @@ async function movePanelRoute(url: string): Promise<void> {
         ...current,
         domain,
         fallbackDomain: await panelBackupDomain(current),
-        https,
-        certResolver: https ? stackCertResolver(currentYaml) : null,
+        certResolver: stackCertResolver(currentYaml),
       },
       apply: async (route) => {
         await applyPanelRoute(
@@ -426,10 +345,7 @@ async function movePanelRoute(url: string): Promise<void> {
  */
 export async function applyRecoveredPanelAddress(): Promise<string | null> {
   const [asked] = await getDb()
-    .select({
-      domain: instanceSettings.panelMoveDomain,
-      https: instanceSettings.panelMoveHttps,
-    })
+    .select({ domain: instanceSettings.panelMoveDomain })
     .from(instanceSettings)
     .where(eq(instanceSettings.id, SETTINGS_ID));
   if (!asked?.domain || (await instanceFrozen())) return null;
@@ -448,17 +364,14 @@ export async function applyRecoveredPanelAddress(): Promise<string | null> {
     const current = yaml ? panelRoute(yaml) : null;
     // Asked of a panel Deplo does not route: nothing will ever make this move.
     if (!current) return null;
-    const https = keepsTunnel || (asked.https ?? current.https);
     const next: PanelRoute = {
       ...current,
       domain,
-      https,
-      certResolver:
-        https && !keepsTunnel
-          ? (current.certResolver ?? stackCertResolver(yaml))
-          : null,
+      certResolver: keepsTunnel
+        ? null
+        : (current.certResolver ?? stackCertResolver(yaml)),
     };
-    const url = `${https ? "https" : "http"}://${domain}`;
+    const url = `https://${domain}`;
     await whilePanelAddressesChange({ url }, async () => {
       await applyPanelRoute(
         host.id,
@@ -475,7 +388,6 @@ export async function applyRecoveredPanelAddress(): Promise<string | null> {
   const now = nowIso();
   const set = {
     panelMoveDomain: null,
-    panelMoveHttps: null,
     updatedAt: now,
     ...(url && isPanelFallbackHost(domain)
       ? { panelFallbackDisabled: false }
@@ -512,6 +424,45 @@ export async function applyRecoveredPanelAddress(): Promise<string | null> {
     }),
     "Deplo",
   );
+  return url;
+}
+
+/** At start: a panel a version before 1.0 left on plain http moves to https. Returns its new address, or null. */
+export async function movePanelOffHttp(): Promise<string | null> {
+  if (await instanceFrozen()) return null;
+  const from = new URL(await instancePublicBaseUrl(new Headers()));
+  if (from.protocol !== "http:") return null;
+  const host = await deploHostServer();
+  if (!host) return null;
+  await waitForLink(host.id, LINK_SETTLE_MS);
+
+  const { fetchHostInfo, withTraefikStackLock } =
+    await import("../../infra/agent-client/host-ops");
+  const url = await withTraefikStackLock(host.id, async () => {
+    const yaml = (await fetchHostInfo(host.id)).traefikComposeYaml;
+    const current = yaml ? panelRoute(yaml) : null;
+    // An address the proxy does not route has no https to move to.
+    if (current?.domain !== from.hostname) return null;
+    const url = `https://${current.domain}`;
+    await whilePanelAddressesChange({ url }, async () => {
+      // An update already re-rendered it: only the stored address is behind.
+      if (!current.https)
+        await applyPanelRoute(
+          host.id,
+          yaml,
+          { ...current, certResolver: stackCertResolver(yaml) },
+          "instance.panel.routeRefused",
+        );
+      await rememberPanelUrl(url);
+    });
+    return url;
+  });
+  if (url)
+    await recordActivity(
+      "instance",
+      activityText("instance.panelMoved", { url, passkeys: 0 }),
+      "Deplo",
+    );
   return url;
 }
 

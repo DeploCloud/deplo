@@ -34,7 +34,6 @@ export type PanelAddressImpact = {
   currentUrl: string;
   hostChanges: boolean;
   schemeChanges: boolean;
-  losesHttps: boolean;
   panelFallbackUrl: string | null;
   passkeys: number;
   passkeyPeople: number;
@@ -60,7 +59,6 @@ export async function getPanelAddressImpact(
     currentUrl,
     hostChanges: hostOf(url) !== hostOf(currentUrl),
     schemeChanges: schemeOf(url) !== schemeOf(currentUrl),
-    losesHttps: schemeOf(currentUrl) === "https:" && schemeOf(url) === "http:",
     panelFallbackUrl: null,
     passkeys: 0,
     passkeyPeople: 0,

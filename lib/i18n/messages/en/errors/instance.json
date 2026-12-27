@@ -23,7 +23,6 @@
   },
   "panelAddress": {
     "notAddress": "\"{raw}\" is not an address. Use a domain like deplo.example.com",
-    "scheme": "The panel address must start with https:// or http://",
     "credentials": "The panel address cannot carry a username or password",
     "path": "The panel address is a host, without a path after it",
     "ip": "The panel address is a domain name, not an IP address. {brand} generates one for you if you have none.",

@@ -27,7 +27,6 @@ type Impact = {
   currentUrl: string;
   hostChanges: boolean;
   schemeChanges: boolean;
-  losesHttps: boolean;
   panelFallbackUrl: string | null;
   passkeys: number;
   passkeyPeople: number;
@@ -82,7 +81,6 @@ const IMPACT_QUERY = /* GraphQL */ `
       currentUrl
       hostChanges
       schemeChanges
-      losesHttps
       panelFallbackUrl
       passkeys
       passkeyPeople
@@ -328,10 +326,9 @@ function summarise(t: ImpactWords, rows: Row[]): string {
 }
 
 function countedRows(t: ImpactWords, impact: Impact): Row[] {
-  const originDies = impact.hostChanges || impact.losesHttps;
   const rows: Row[] = [];
 
-  if (originDies && impact.passkeys > 0)
+  if (impact.hostChanges && impact.passkeys > 0)
     rows.push({
       severity: "critical",
       weight: impact.passkeyPeople,
@@ -339,13 +336,6 @@ function countedRows(t: ImpactWords, impact: Impact): Row[] {
         passkeys: impact.passkeys,
         people: impact.passkeyPeople,
       }),
-    });
-
-  if (impact.losesHttps)
-    rows.push({
-      severity: "critical",
-      weight: 0,
-      text: t("rows.losesHttps"),
     });
 
   if (impact.deployHooks > 0)
@@ -383,7 +373,7 @@ function countedRows(t: ImpactWords, impact: Impact): Row[] {
       text: t("rows.servers", { count: impact.pendingServers }),
     });
 
-  if (originDies && impact.sessions > 0)
+  if (impact.hostChanges && impact.sessions > 0)
     rows.push({
       severity: "minor",
       weight: impact.sessionPeople,

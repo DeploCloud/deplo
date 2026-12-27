@@ -15,15 +15,14 @@ const HOST_RE = /^[a-z0-9.-]+(:\d{1,5})?$/i;
 
 export function normalizePanelUrl(input: string): string {
   const raw = input.trim();
-  const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  // The panel is only ever served over https, whatever was pasted.
+  const candidate = `https://${raw.replace(/^https?:\/\//i, "")}`;
   let parsed: URL;
   try {
     parsed = new URL(candidate);
   } catch {
     throw userError("instance.panelAddress.notAddress", { raw });
   }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:")
-    throw userError("instance.panelAddress.scheme");
   if (parsed.username || parsed.password)
     throw userError("instance.panelAddress.credentials");
   if (parsed.pathname !== "/" && parsed.pathname !== "")
@@ -33,7 +32,7 @@ export function normalizePanelUrl(input: string): string {
     throw userError("instance.panelAddress.ip");
   if (!HOST_RE.test(parsed.host))
     throw userError("instance.panelAddress.hostname", { host: parsed.host });
-  return `${parsed.protocol}//${parsed.host}`;
+  return `https://${parsed.host}`;
 }
 
 export function hostOf(url: string): string {

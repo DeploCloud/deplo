@@ -34,7 +34,6 @@ import {
 import { forgetRoutedFallback } from "../instance-settings/panel-fallback";
 import {
   setPanelFallback,
-  setPanelHttps,
   setPanelUrl,
 } from "../instance-settings/panel-route";
 import { startLinkAddressSync, stopLinkAddressSync } from "./link-addresses";
@@ -190,7 +189,6 @@ async function panelHost(): Promise<PanelProxy> {
     yaml: withPanelRoute(PROXY, {
       domain: "panel.example.com",
       fallbackDomain: "deplo-cb00710a.deplo.site",
-      https: true,
       certResolver: "letsencrypt",
       target: "http://deplo:3000",
     }),
@@ -238,20 +236,6 @@ test("turning the fallback off sends a pair without it, and turning it on sends 
   await asAdmin(() => setPanelFallback(true));
   assert.deepEqual(lastPair(), { primary: PANEL, fallback: FALLBACK });
   assert.equal(agent.sentPairs().length, 3);
-});
-
-test("turning the panel's HTTPS off moves both addresses to plain http", async () => {
-  const proxy = await panelHost();
-  await agent.link(door);
-  await eventually(() => agent.sentPairs().length === 1);
-
-  await asAdmin(() => setPanelHttps(false));
-  const plain = {
-    primary: "http://panel.example.com",
-    fallback: "http://deplo-cb00710a.deplo.site",
-  };
-  assert.deepEqual(proxy.heldWhenRewritten, [plain]);
-  assert.deepEqual(lastPair(), plain);
 });
 
 test("a change the proxy refuses puts the agent back on the pair the panel kept", async () => {

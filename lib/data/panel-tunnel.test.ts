@@ -42,7 +42,6 @@ import { decryptSecret } from "../crypto";
 import {
   applyRecoveredPanelAddress,
   getPanelHttps,
-  setPanelHttps,
   setPanelUrl,
 } from "./instance-settings/panel-route";
 import { requestPanelAddress } from "../../scripts/recover";
@@ -77,7 +76,6 @@ networks:
 const STACK = withPanelRoute(TRAEFIK_STACK, {
   domain: "old.example.com",
   fallbackDomain: FALLBACK,
-  https: true,
   certResolver: "letsencrypt",
   target: "http://deplo:3000",
 });
@@ -309,10 +307,6 @@ test("while the tunnel serves the panel, its address and its HTTPS are the tunne
   await assert.rejects(
     () => asUser(ADMIN, () => setPanelUrl("elsewhere.example.com")),
     /served through a Cloudflare Tunnel/,
-  );
-  await assert.rejects(
-    () => asUser(ADMIN, () => setPanelHttps(false)),
-    /Cloudflare serves/,
   );
   assert.match(
     (await asUser(ADMIN, getPanelHttps)).unavailable ?? "",

@@ -59,12 +59,8 @@
     "confirm": "Desativar"
   },
   "https": {
-    "info": "Desativado, o painel é servido em http simples, para uma rede interna onde nenhum certificado pode ser emitido. As senhas então trafegam em texto puro.",
+    "info": "O painel é sempre servido em HTTPS. Em um endereço IP ou uma rede privada, {brand} assina o próprio certificado, então o navegador mostra um aviso.",
     "selfSigned": "Autoassinado",
-    "turnOff": "Desativar HTTPS",
-    "turnOn": "Ativar HTTPS",
-    "noteUnencrypted": "Quem entrar envia a senha sem criptografia, e isso é responsabilidade sua",
-    "noteReachable": "O endereço precisa chegar a este servidor pela internet para o certificado ser emitido",
     "unencrypted": "Quem entrar envia a senha sem criptografia.",
     "untrusted": "O navegador não reconhece este certificado. Dê ao painel o seu próprio endereço acima para obter um reconhecido.",
     "letsEncrypt": "O Let's Encrypt emite o certificado e o renova sozinho."
@@ -120,7 +116,6 @@
     "getBackIn": "Você sempre pode voltar por <mono>{url}</mono>",
     "rows": {
       "passkeys": "{passkeys, plural, one {# chave de acesso} other {# chaves de acesso}} em {people, plural, one {# conta} other {# contas}} param de funcionar - cada pessoa registra uma nova",
-      "losesHttps": "Navegadores que abriram este painel em https vão recusar http simples aqui por meses",
       "deployHooks": "{count, plural, one {# deploy hook mantém} other {# deploy hooks mantêm}} o endereço antigo - copie de novo cada URL nas configurações da App",
       "inviteLinks": "{count, plural, one {# link de convite aponta} other {# links de convite apontam}} para o endereço antigo - copie e envie de novo",
       "push": "{count, plural, one {# inscrição de notificações para} other {# inscrições de notificações param}} - cada pessoa as ativa de novo",

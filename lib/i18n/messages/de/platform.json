@@ -59,12 +59,8 @@
     "confirm": "Ausschalten"
   },
   "https": {
-    "info": "Wenn ausgeschaltet, liefert das Panel über einfaches http aus, für ein internes Netz, in dem kein Zertifikat ausgestellt werden kann. Passwörter gehen dann im Klartext übers Netz.",
+    "info": "Das Panel wird immer über HTTPS ausgeliefert. Auf einer IP-Adresse oder in einem privaten Netz signiert {brand} das Zertifikat selbst, daher warnt der Browser.",
     "selfSigned": "Selbstsigniert",
-    "turnOff": "HTTPS ausschalten",
-    "turnOn": "HTTPS einschalten",
-    "noteUnencrypted": "Wer sich anmeldet, sendet sein Passwort unverschlüsselt, und das liegt bei dir",
-    "noteReachable": "Die Adresse muss diesen Server aus dem Internet erreichen, damit das Zertifikat ausgestellt wird",
     "unencrypted": "Wer sich anmeldet, sendet sein Passwort unverschlüsselt.",
     "untrusted": "Der Browser erkennt dieses Zertifikat nicht an. Gib dem Panel oben eine eigene Adresse, um ein anerkanntes zu bekommen.",
     "letsEncrypt": "Let's Encrypt stellt das Zertifikat aus und erneuert es selbst."
@@ -120,7 +116,6 @@
     "getBackIn": "Du kommst immer wieder rein über <mono>{url}</mono>",
     "rows": {
       "passkeys": "{passkeys, plural, one {# Passkey} other {# Passkeys}} auf {people, plural, one {# Konto} other {# Konten}} funktionieren nicht mehr - alle registrieren einen neuen",
-      "losesHttps": "Browser, die dieses Panel über https geladen haben, verweigern hier monatelang einfaches http",
       "deployHooks": "{count, plural, one {# Deploy-Hook behält} other {# Deploy-Hooks behalten}} die alte Adresse - kopiere jede URL neu aus den App-Einstellungen",
       "inviteLinks": "{count, plural, one {# Einladungslink zeigt} other {# Einladungslinks zeigen}} auf die alte Adresse - kopiere und sende sie neu",
       "push": "{count, plural, one {# Benachrichtigungs-Abo endet} other {# Benachrichtigungs-Abos enden}} - jede Person schaltet sie wieder ein",

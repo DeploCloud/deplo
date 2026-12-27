@@ -186,7 +186,6 @@ const PANEL_FALLBACK_ROUTER = "deplo-panel-fallback";
 export type PanelRoute = {
   domain: string;
   fallbackDomain: string | null;
-  https: boolean;
   certResolver: string | null;
   target: string;
 };
@@ -208,7 +207,10 @@ const OFFLINE_PRIORITY = 1;
 
 export const DEFAULT_PANEL_TARGET = "http://deplo:3000";
 
-export function panelRoute(currentYaml: string): PanelRoute | null {
+// https is only ever read: a version before 1.0 could leave the panel on plain http.
+export function panelRoute(
+  currentYaml: string,
+): (PanelRoute & { https: boolean }) | null {
   let content: unknown;
   try {
     content = parseCompose(currentYaml).getIn([
@@ -297,7 +299,7 @@ export function withPanelRoute(
     panelFile(
       currentContent,
       { ...route, domain, fallbackDomain, target },
-      route.https && !redirectsToHttps(listOf(service.get("command", true))),
+      !redirectsToHttps(listOf(service.get("command", true))),
     ),
   );
   setHostGateway(doc, service, throughHostGateway(target));
@@ -345,17 +347,13 @@ function panelFile(
 ): string {
   const router = (host: string) => ({
     rule: `Host(\`${host}\`)`,
-    entryPoints: [route.https ? "websecure" : "web"],
+    entryPoints: ["websecure"],
     service: PANEL_ROUTER,
     priority: PANEL_PRIORITY,
-    ...(route.https
-      ? {
-          tls:
-            route.certResolver && !servesOwnCertificate(host)
-              ? { certResolver: route.certResolver }
-              : {},
-        }
-      : {}),
+    tls:
+      route.certResolver && !servesOwnCertificate(host)
+        ? { certResolver: route.certResolver }
+        : {},
   });
   const linkRouter = (host: string) => ({
     ...router(host),

@@ -59,12 +59,8 @@
     "confirm": "La désactiver"
   },
   "https": {
-    "info": "Désactivé, le panneau passe en http simple, pour un réseau interne où aucun certificat ne peut être émis. Les mots de passe circulent alors en clair.",
+    "info": "Le panneau est toujours servi en HTTPS. Sur une adresse IP ou un réseau privé, {brand} signe lui-même le certificat, donc le navigateur affiche un avertissement.",
     "selfSigned": "Auto-signé",
-    "turnOff": "Désactiver HTTPS",
-    "turnOn": "Activer HTTPS",
-    "noteUnencrypted": "Toute personne qui se connecte envoie son mot de passe en clair, et c'est sous votre responsabilité",
-    "noteReachable": "L'adresse doit atteindre ce serveur depuis internet pour que le certificat soit émis",
     "unencrypted": "Toute personne qui se connecte envoie son mot de passe en clair.",
     "untrusted": "Le navigateur ne reconnaît pas ce certificat. Donnez au panneau votre propre adresse ci-dessus pour en obtenir un reconnu.",
     "letsEncrypt": "Let's Encrypt émet le certificat et le renouvelle tout seul."
@@ -120,7 +116,6 @@
     "getBackIn": "Vous pouvez toujours revenir via <mono>{url}</mono>",
     "rows": {
       "passkeys": "{passkeys, plural, one {# clé d'accès} other {# clés d'accès}} sur {people, plural, one {# compte} other {# comptes}} {passkeys, plural, one {cesse} other {cessent}} de fonctionner - chacun en enregistre une nouvelle",
-      "losesHttps": "Les navigateurs qui ont chargé ce panneau en https refuseront ici le http simple pendant des mois",
       "deployHooks": "{count, plural, one {# deploy hook garde} other {# deploy hooks gardent}} l'ancienne adresse - recopiez chaque URL depuis les paramètres de l'App",
       "inviteLinks": "{count, plural, one {# lien d'invitation pointe} other {# liens d'invitation pointent}} vers l'ancienne adresse - copiez-les et renvoyez-les",
       "push": "{count, plural, one {# abonnement aux notifications s'arrête} other {# abonnements aux notifications s'arrêtent}} - chacun les réactive",

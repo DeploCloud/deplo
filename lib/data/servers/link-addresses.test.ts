@@ -133,7 +133,6 @@ test("the fallback an agent is sent is the name the panel's proxy answers on", a
   const proxy = withPanelRoute(TRAEFIK_STACK, {
     domain: "panel.example.com",
     fallbackDomain: "deplo-cb00710a.nip.io",
-    https: true,
     certResolver: "letsencrypt",
     target: "http://deplo:3000",
   });

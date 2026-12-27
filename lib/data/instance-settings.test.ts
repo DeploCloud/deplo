@@ -39,11 +39,10 @@ import {
 import {
   getPanelHttps,
   moveWithRollback,
-  withRoutedScheme,
   setPanelFallback,
-  setPanelHttps,
   setPanelUrl,
   applyRecoveredPanelAddress,
+  movePanelOffHttp,
 } from "./instance-settings/panel-route";
 import { requestPanelAddress } from "../../scripts/recover";
 import {
@@ -54,6 +53,8 @@ import {
 } from "./instance-settings/settings-store";
 import { activities } from "../db/schema/control-plane/activity";
 import { panelRoute, withPanelRoute } from "../deploy/traefik-stack";
+import { onPlainHttp } from "../deploy/traefik-stack-test-helpers";
+import { rememberPanelUrl } from "./instance-settings/settings-store";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { AgentUnreachableError } from "../infra/agent-client/errors";
@@ -98,7 +99,7 @@ test("a bare domain is stored as an https URL", () => {
   );
   assert.equal(
     normalizePanelUrl("http://deplo.internal"),
-    "http://deplo.internal",
+    "https://deplo.internal",
   );
 });
 
@@ -258,7 +259,6 @@ test("a new hostname counts the passkeys and sessions it takes with it", async (
       getPanelAddressImpact("moved.example.com"),
     );
     assert.equal(impact.hostChanges, true);
-    assert.equal(impact.losesHttps, false);
     assert.equal(impact.passkeys, 1);
     assert.equal(impact.passkeyPeople, 1);
     assert.equal(impact.sessions, 1);
@@ -277,19 +277,6 @@ test("a passkey minted for another address is not counted as a loss", async () =
   });
 });
 
-test("dropping https is counted as a loss even though the hostname stays", async () => {
-  await withPanelUrl("https://deplo.example.com", async () => {
-    await seedPasskeyAndSession("deplo.example.com");
-    const impact = await asUser(ADMIN, () =>
-      getPanelAddressImpact("http://deplo.example.com"),
-    );
-    assert.equal(impact.hostChanges, false);
-    assert.equal(impact.schemeChanges, true);
-    assert.equal(impact.losesHttps, true);
-    assert.equal(impact.passkeys, 1);
-  });
-});
-
 test("only an instance admin can ask what an address would break", async () => {
   await assert.rejects(
     () => asUser(MEMBER, () => getPanelAddressImpact("moved.example.com")),
@@ -297,12 +284,8 @@ test("only an instance admin can ask what an address would break", async () => {
   );
 });
 
-test("how the panel is served is instance-admin only, both to read and to change", async () => {
+test("how the panel is served is instance-admin only", async () => {
   await assert.rejects(() => asUser(MEMBER, () => getPanelHttps()), /admin/i);
-  await assert.rejects(
-    () => asUser(MEMBER, () => setPanelHttps(false)),
-    /admin/i,
-  );
 });
 
 test("a Deplo whose own host is not added as a server says so, rather than failing", async () => {
@@ -312,10 +295,6 @@ test("a Deplo whose own host is not added as a server says so, rather than faili
   assert.equal(cert.enabled, false);
   assert.equal(cert.certificateTrusted, null);
   assert.match(cert.unavailable ?? "", /not added here yet/i);
-  await assert.rejects(
-    () => asUser(ADMIN, () => setPanelHttps(true)),
-    /not added here yet/i,
-  );
 });
 
 test("storing an address still works when there is no route of ours to move", async () => {
@@ -326,7 +305,6 @@ test("storing an address still works when there is no route of ours to move", as
 const ROUTE = {
   domain: "old.example.com",
   fallbackDomain: "deplo-cb007109.nip.io",
-  https: true,
   certResolver: "letsencrypt",
   target: "http://deplo:3000",
 };
@@ -580,7 +558,6 @@ const panelStack = (domain = "panel.example.com") =>
   withPanelRoute(TRAEFIK_STACK, {
     domain,
     fallbackDomain: FALLBACK,
-    https: true,
     certResolver: "letsencrypt",
     target: "http://deplo:3000",
   });
@@ -647,8 +624,10 @@ test("the backup address goes off, and stays off when the scheme moves", async (
     assert.equal(off.panelFallbackDisabled, true);
     assert.equal(panelRoute(host.yaml)?.fallbackDomain, null);
 
-    await asUser(ADMIN, () => setPanelHttps(false));
-    assert.equal(panelRoute(host.yaml)?.https, false);
+    host.yaml = onPlainHttp(host.yaml);
+    await rememberPanelUrl("http://panel.example.com");
+    assert.equal(await movePanelOffHttp(), "https://panel.example.com");
+    assert.equal(panelRoute(host.yaml)?.https, true);
     assert.equal(panelRoute(host.yaml)?.fallbackDomain, null);
 
     const impact = await asUser(ADMIN, () =>
@@ -659,27 +638,55 @@ test("the backup address goes off, and stays off when the scheme moves", async (
     const on = await asUser(ADMIN, () => setPanelFallback(true));
     assert.equal(on.panelFallbackDisabled, false);
     assert.equal(panelRoute(host.yaml)?.fallbackDomain, MINTED);
-    // It answers where the panel does, which is plain http since the switch above.
-    assert.equal(on.panelFallbackUrl, `http://${MINTED}`);
+    assert.equal(on.panelFallbackUrl, `https://${MINTED}`);
   });
 });
 
-test("a new address keeps the scheme the proxy serves, whatever it was typed with", async (t) => {
+test("a panel left on plain http moves to https at start, once", async (t) => {
+  await withSelfServer(t, async () => {
+    const host = fakeHost(onPlainHttp(panelStack()));
+    await rememberPanelUrl("http://panel.example.com");
+    assert.equal(await movePanelOffHttp(), "https://panel.example.com");
+    const route = panelRoute(host.yaml)!;
+    assert.equal(route.https, true);
+    assert.equal(route.certResolver, "letsencrypt");
+    assert.equal(route.fallbackDomain, FALLBACK);
+    assert.equal(
+      (await asUser(ADMIN, getInstanceSettings)).panelUrl,
+      "https://panel.example.com",
+    );
+    assert.equal(await movePanelOffHttp(), null, "nothing left to move");
+  });
+});
+
+test("an update that already moved the route leaves only the stored address to follow", async (t) => {
   await withSelfServer(t, async () => {
     const host = fakeHost(panelStack());
-    assert.equal(
-      await withRoutedScheme("http://moved.example.com"),
-      "https://moved.example.com",
-    );
-    host.yaml = withPanelRoute(TRAEFIK_STACK, {
-      ...panelRoute(host.yaml)!,
-      https: false,
-      certResolver: null,
-    });
-    assert.equal(
-      await withRoutedScheme("https://moved.example.com"),
-      "http://moved.example.com",
-    );
+    const before = host.yaml;
+    await rememberPanelUrl("http://panel.example.com");
+    assert.equal(await movePanelOffHttp(), "https://panel.example.com");
+    assert.equal(host.yaml, before, "the proxy is not restarted for nothing");
+  });
+});
+
+test("an address the proxy does not route keeps its scheme", async (t) => {
+  await withSelfServer(t, async () => {
+    fakeHost(panelStack());
+    await rememberPanelUrl("http://elsewhere.example.com:3000");
+    assert.equal(await movePanelOffHttp(), null);
+  });
+});
+
+test("a panel moved onto an IP address orders no certificate for it", async (t) => {
+  await withSelfServer(t, async () => {
+    const host = fakeHost(panelStack());
+    await requestPanelAddress("http://100.102.78.26");
+    assert.equal(await applyRecoveredPanelAddress(), "https://100.102.78.26");
+    const own = /Host\(`100\.102\.78\.26`\)\n(?:.*\n){4} +tls: \{\}/;
+    assert.match(host.yaml, own);
+    await asUser(ADMIN, () => setPanelFallback(false));
+    await asUser(ADMIN, () => setPanelFallback(true));
+    assert.match(host.yaml, own);
   });
 });
 
@@ -764,19 +771,17 @@ test("`deplo recover panel-address` reaches no server: it leaves the move for th
     assert.deepEqual(asked, {
       server: "srv_panel",
       domain: "recovered.example.com",
-      https: false,
     });
     assert.equal(reached, 0, "nothing tried to reach a server");
     const [row] = await db
       .select({
         domain: instanceSettings.panelMoveDomain,
-        https: instanceSettings.panelMoveHttps,
         url: instanceSettings.panelUrl,
       })
       .from(instanceSettings);
     assert.deepEqual(
       { ...row },
-      { domain: "recovered.example.com", https: false, url: null },
+      { domain: "recovered.example.com", url: null },
     );
   });
 });
@@ -813,7 +818,7 @@ test("the running panel makes the move over its own server's link, says so, and 
   });
 });
 
-test("the generated address keeps the scheme the proxy serves, and turns the backup address back on", async (t) => {
+test("the generated address turns the backup address back on", async (t) => {
   await withSelfServer(t, async () => {
     const host = fakeHost(panelStack());
     await db
@@ -828,7 +833,6 @@ test("the generated address keeps the scheme the proxy serves, and turns the bac
         set: { panelFallbackDisabled: true },
       });
     const asked = await requestPanelAddress("-");
-    assert.equal(asked.https, null);
     assert.match(asked.domain, /^deplo-[0-9a-f]+\.deplo\.site$/);
 
     const url = await applyRecoveredPanelAddress();

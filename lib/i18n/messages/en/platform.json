@@ -59,12 +59,8 @@
     "confirm": "Turn it off"
   },
   "https": {
-    "info": "Off serves the panel over plain http, for an internal network where no certificate can be issued. Passwords then cross the network in clear.",
+    "info": "The panel is always served over HTTPS. On an IP address or a private network {brand} signs the certificate itself, so the browser warns about it.",
     "selfSigned": "Self-signed",
-    "turnOff": "Turn HTTPS off",
-    "turnOn": "Turn HTTPS on",
-    "noteUnencrypted": "Anyone signing in sends their password unencrypted, and that is on you",
-    "noteReachable": "The address has to reach this server from the internet for the certificate to be issued",
     "unencrypted": "Anyone signing in sends their password unencrypted.",
     "untrusted": "The browser does not recognise this certificate. Give the panel your own address above to get one it does.",
     "letsEncrypt": "Let's Encrypt issues the certificate, and renews it on its own."
@@ -120,7 +116,6 @@
     "getBackIn": "You can always get back in at <mono>{url}</mono>",
     "rows": {
       "passkeys": "{passkeys, plural, one {# passkey} other {# passkeys}} on {people, plural, one {# account} other {# accounts}} stop working - everyone registers a new one",
-      "losesHttps": "Browsers that loaded this panel over https will refuse plain http here for months",
       "deployHooks": "{count, plural, one {# deploy hook} other {# deploy hooks}} keep the old address - re-copy each URL from the app's settings",
       "inviteLinks": "{count, plural, one {# invite link} other {# invite links}} point at the old address - copy and send them again",
       "push": "{count, plural, one {# notification subscription} other {# notification subscriptions}} stop - each person turns them back on",

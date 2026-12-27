@@ -14,6 +14,7 @@ import {
   type Doc,
   INSTALLED_WITH_PANEL,
   PANEL_ROUTE,
+  onPlainHttp,
   panelFileOf,
   parse,
 } from "./traefik-stack-test-helpers";
@@ -283,34 +284,22 @@ test("a certificate file mangled by hand still takes a new certificate", () => {
 });
 
 test("the route install.sh seeds is the route the panel reads back", () => {
-  assert.deepEqual(panelRoute(INSTALLED_WITH_PANEL), PANEL_ROUTE);
-});
-
-test("turning HTTPS off moves the panel to plain http, and back", () => {
-  const off = withPanelRoute(INSTALLED_WITH_PANEL, {
+  assert.deepEqual(panelRoute(INSTALLED_WITH_PANEL), {
     ...PANEL_ROUTE,
-    https: false,
-    certResolver: null,
-  });
-  const router = panelFileOf(off).http.routers["deplo-panel"];
-
-  assert.deepEqual(router.entryPoints, ["web"]);
-  assert.equal(
-    router.tls,
-    undefined,
-    "a router with no tls key terminates nothing",
-  );
-  assert.equal(panelRoute(off)?.https, false);
-
-  const on = withPanelRoute(off, {
-    ...panelRoute(off)!,
     https: true,
-    certResolver: "letsencrypt",
   });
-  assert.deepEqual(panelRoute(on), PANEL_ROUTE);
 });
 
-test("a plain-http panel outranks the entrypoint redirect, which is what makes it reachable", () => {
+test("a panel left on plain http goes back to https on any write", () => {
+  const plain = onPlainHttp(INSTALLED_WITH_PANEL);
+  assert.equal(panelRoute(plain)?.https, false);
+  const out = withPanelRoute(plain, PANEL_ROUTE);
+  assert.deepEqual(panelRoute(out), { ...PANEL_ROUTE, https: true });
+  for (const [name, r] of Object.entries(panelFileOf(out).http.routers))
+    assert.deepEqual(r.entryPoints, ["websecure"], name);
+});
+
+test("every write keeps the entrypoint redirect under the plain-http routes of apps", () => {
   assert.ok(
     !commandOf(INSTALLED).some((c) =>
       c.includes("redirections.entrypoint.priority"),
@@ -318,33 +307,31 @@ test("a plain-http panel outranks the entrypoint redirect, which is what makes i
   );
   const upgraded = withPanelRoute(INSTALLED, {
     ...PANEL_ROUTE,
-    https: false,
     certResolver: null,
   });
   assert.ok(
     commandOf(upgraded).includes(
       "--entrypoints.web.http.redirections.entrypoint.priority=1",
     ),
-    "without this the panel answers 301 to an https it has no certificate for",
+    "without this an app on plain http answers 301 to an https it has no certificate for",
   );
 
-  const off = withPanelRoute(INSTALLED_WITH_PANEL, {
+  const out = withPanelRoute(INSTALLED_WITH_PANEL, {
     ...PANEL_ROUTE,
-    https: false,
     certResolver: null,
   });
   assert.ok(
-    commandOf(off).includes(
+    commandOf(out).includes(
       "--entrypoints.web.http.redirections.entrypoint.priority=1",
     ),
   );
   assert.equal(
-    commandOf(off).filter((c) => c.includes("redirections.entrypoint.priority"))
+    commandOf(out).filter((c) => c.includes("redirections.entrypoint.priority"))
       .length,
     1,
     "applying twice must not stack the flag",
   );
-  assert.equal(panelFileOf(off).http.routers["deplo-panel"].priority, 2);
+  assert.equal(panelFileOf(out).http.routers["deplo-panel"].priority, 2);
 });
 
 test("an entrypoint the operator already ordered themselves is left alone", () => {
@@ -352,12 +339,11 @@ test("an entrypoint the operator already ordered themselves is left alone", () =
     "redirections.entrypoint.priority=1",
     "redirections.entrypoint.priority=50",
   );
-  const off = withPanelRoute(pinned, {
+  const out = withPanelRoute(pinned, {
     ...PANEL_ROUTE,
-    https: false,
     certResolver: null,
   });
-  const priorities = commandOf(off).filter((c) =>
+  const priorities = commandOf(out).filter((c) =>
     c.includes("redirections.entrypoint.priority="),
   );
   assert.deepEqual(priorities, [
@@ -369,13 +355,12 @@ test("a proxy with no redirect at all gets no flag invented for it", () => {
   const noRedirect = INSTALLED_WITH_PANEL.split("\n")
     .filter((l) => !l.includes("redirections"))
     .join("\n");
-  const off = withPanelRoute(noRedirect, {
+  const out = withPanelRoute(noRedirect, {
     ...PANEL_ROUTE,
-    https: false,
     certResolver: null,
   });
-  assert.ok(!commandOf(off).some((c) => c.includes("redirections")));
-  assert.equal(panelRoute(off)?.https, false);
+  assert.ok(!commandOf(out).some((c) => c.includes("redirections")));
+  assert.equal(panelRoute(out)?.https, true);
 });
 
 test("https with no resolver on the host still terminates TLS", () => {
@@ -512,15 +497,15 @@ test("the link moves with the panel's address and stays on its fallback name", (
   );
 });
 
-test("turning the backup address off takes its link route with it", () => {
-  const off = panelFileOf(
+test("turning the backup address out takes its link route with it", () => {
+  const out = panelFileOf(
     withPanelRoute(INSTALLED_WITH_PANEL, {
       ...PANEL_ROUTE,
       fallbackDomain: null,
     }),
   ).http.routers;
-  assert.equal(off["deplo-panel-fallback-link"], undefined);
-  assert.equal(off["deplo-panel-link"].rule, LINK_ON("deplo.example.com"));
+  assert.equal(out["deplo-panel-fallback-link"], undefined);
+  assert.equal(out["deplo-panel-link"].rule, LINK_ON("deplo.example.com"));
 
   const same = panelFileOf(
     withPanelRoute(INSTALLED_WITH_PANEL, {
@@ -535,26 +520,12 @@ test("turning the backup address off takes its link route with it", () => {
   );
 });
 
-test("the link follows the panel onto plain http", () => {
-  const off = panelFileOf(
-    withPanelRoute(INSTALLED_WITH_PANEL, {
-      ...PANEL_ROUTE,
-      https: false,
-      certResolver: null,
-    }),
-  ).http.routers;
-  for (const name of ["deplo-panel-link", "deplo-panel-fallback-link"]) {
-    assert.deepEqual(off[name].entryPoints, ["web"], name);
-    assert.equal(off[name].tls, undefined, name);
-  }
-});
-
 test("the link goes to the listener beside wherever the panel lives", () => {
   const onHost = INSTALLED_WITH_PANEL.replace(
     "http://deplo:3000",
     "http://host.docker.internal:3000",
   );
-  const out = withPanelRoute(onHost, { ...panelRoute(onHost)!, https: false });
+  const out = withPanelRoute(onHost, panelRoute(onHost)!);
   assert.deepEqual(panelFileOf(out).http.services["deplo-link"], {
     loadBalancer: { servers: [{ url: "http://host.docker.internal:3001" }] },
   });
@@ -611,17 +582,6 @@ test("the generated host keeps answering when the domain moves", () => {
   );
 });
 
-test("the fallback follows the panel onto plain http", () => {
-  const off = withPanelRoute(INSTALLED_WITH_PANEL, {
-    ...PANEL_ROUTE,
-    https: false,
-    certResolver: null,
-  });
-  const fallback = panelFileOf(off).http.routers["deplo-panel-fallback"];
-  assert.deepEqual(fallback.entryPoints, ["web"]);
-  assert.equal(fallback.tls, undefined);
-});
-
 test("a panel that IS the generated host gets one router, not two identical ones", () => {
   const out = withPanelRoute(INSTALLED_WITH_PANEL, {
     ...PANEL_ROUTE,
@@ -636,15 +596,15 @@ test("a panel that IS the generated host gets one router, not two identical ones
   assert.equal(panelRoute(out)?.fallbackDomain, null);
 });
 
-test("turning the backup address off drops that router and nothing else", () => {
-  const off = withPanelRoute(INSTALLED_WITH_PANEL, {
+test("turning the backup address out drops that router and nothing else", () => {
+  const out = withPanelRoute(INSTALLED_WITH_PANEL, {
     ...PANEL_ROUTE,
     fallbackDomain: null,
   });
-  const routers = panelFileOf(off).http.routers;
+  const routers = panelFileOf(out).http.routers;
   assert.equal(routers["deplo-panel"].rule, "Host(`deplo.example.com`)");
   assert.equal(routers["deplo-panel-fallback"], undefined);
-  assert.equal(panelRoute(off)?.target, PANEL_ROUTE.target);
+  assert.equal(panelRoute(out)?.target, PANEL_ROUTE.target);
 });
 
 test("the panel's target is read live, never assumed", () => {
@@ -653,7 +613,7 @@ test("the panel's target is read live, never assumed", () => {
     "http://host.docker.internal:3000",
   );
   assert.equal(panelRoute(onHost)?.target, "http://host.docker.internal:3000");
-  const out = withPanelRoute(onHost, { ...panelRoute(onHost)!, https: false });
+  const out = withPanelRoute(onHost, panelRoute(onHost)!);
   assert.equal(panelRoute(out)?.target, "http://host.docker.internal:3000");
 });
 
@@ -665,14 +625,14 @@ test("a panel published the old way, by labels, is reported as not ours", () => 
 test("certificates and the panel share one file provider without evicting each other", () => {
   const withCert = withTraefikCertificates(INSTALLED_WITH_PANEL, [CERT]);
   assert.deepEqual(traefikCertificates(withCert), [CERT]);
-  assert.deepEqual(panelRoute(withCert), PANEL_ROUTE);
+  assert.deepEqual(panelRoute(withCert), { ...PANEL_ROUTE, https: true });
 
   const noCert = withTraefikCertificates(withCert, []);
   assert.ok(
     commandOf(noCert).includes("--providers.file.directory=/deplo-dynamic"),
     "the panel's route still needs the file provider",
   );
-  assert.deepEqual(panelRoute(noCert), PANEL_ROUTE);
+  assert.deepEqual(panelRoute(noCert), { ...PANEL_ROUTE, https: true });
   assert.deepEqual(traefikCertificates(noCert), []);
 
   const noPanel = withPanelRoute(withCert, null);
@@ -709,7 +669,7 @@ test("a middleware the operator added to the panel's file survives an edit", () 
     "        services:",
     "        middlewares:\n          ipallowlist:\n            ipAllowList:\n              sourceRange:\n                - 10.0.0.0/8\n        services:",
   );
-  const out = withPanelRoute(handEdited, { ...PANEL_ROUTE, https: false });
+  const out = withPanelRoute(handEdited, PANEL_ROUTE);
   assert.ok(
     panelFileOf(out).http.middlewares,
     "a hand-added middleware must survive",
@@ -733,7 +693,7 @@ test("publishing the panel preserves every setting the host already had", () => 
     ),
     "the operator's ACME email must survive",
   );
-  assert.deepEqual(panelRoute(out), PANEL_ROUTE);
+  assert.deepEqual(panelRoute(out), { ...PANEL_ROUTE, https: true });
 });
 
 test("a panel route needs a domain and somewhere to send it", () => {

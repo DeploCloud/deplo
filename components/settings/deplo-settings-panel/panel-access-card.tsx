@@ -63,29 +63,32 @@ export function PanelAccessCard({ settings }: { settings: InstanceSettings }) {
 
 export function PanelAccessSkeleton() {
   const t = useTranslations("platform.access");
-  const rows: [React.ComponentType<{ className?: string }>, string, boolean][] =
-    [
-      [Globe, t("address"), false],
-      [LifeBuoy, t("backupAddress"), true],
-      [ShieldCheck, t("https"), true],
-      [CloudflareIcon, t("tunnel"), true],
-    ];
+  const rows: [
+    React.ComponentType<{ className?: string }>,
+    string,
+    "change" | "toggle" | null,
+  ][] = [
+    [Globe, t("address"), "change"],
+    [LifeBuoy, t("backupAddress"), "toggle"],
+    [ShieldCheck, t("https"), null],
+    [CloudflareIcon, t("tunnel"), "toggle"],
+  ];
   return (
     <SettingCard title={t("title")}>
-      {rows.map(([icon, title, toggle]) => (
+      {rows.map(([icon, title, control]) => (
         <SettingItem
           key={title}
           icon={icon}
           title={title}
           description={<Bone>https://deplo.example.com</Bone>}
           control={
-            toggle ? (
+            control === "toggle" ? (
               <Bone box>
                 <Switch checked={false} disabled aria-hidden />
               </Bone>
-            ) : (
+            ) : control === "change" ? (
               <ChangeButton />
-            )
+            ) : undefined
           }
         />
       ))}

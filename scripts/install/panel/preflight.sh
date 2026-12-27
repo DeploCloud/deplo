@@ -298,12 +298,10 @@ FALLBACK_HOST="deplo-$(ip_label "$TARGET_IP" || ip_hex 127.0.0.1).deplo.site"
 # What the panel serves RIGHT NOW. Its settings page moves the panel's address and
 # its certificate contact by rewriting the proxy's stack file, never this .env, so
 # re-rendering from .env put a panel on its own domain back on the generated host.
-live_panel_route() { # "<host> <web|websecure>" of the deplo-panel router
+live_panel_route() { # the host of the deplo-panel router
   [ -f "$TRAEFIK_COMPOSE" ] || return 0
   awk '
-    /Host\(`/ && host == "" { host = $0; sub(/^.*Host\(`/, "", host); sub(/`\).*$/, "", host); next }
-    host != "" && /^[[:space:]]*-[[:space:]]*websecure[[:space:]]*$/ { print host, "websecure"; exit }
-    host != "" && /^[[:space:]]*-[[:space:]]*web[[:space:]]*$/ { print host, "web"; exit }
+    /Host\(`/ { sub(/^.*Host\(`/, ""); sub(/`\).*$/, ""); print; exit }
   ' "$TRAEFIK_COMPOSE"
 }
 # The Cloudflare Tunnel connector the panel runs beside its proxy, carried over as it is:
@@ -346,8 +344,8 @@ FALLBACK_OFF=false
 adopt_live_fallback() {
   [ "$MODE" = update ] || return 0
   [ -z "$FAMILY_FLAG" ] || [ "$FAMILY_FLAG" = "$(grep '^DEPLO_IP_FAMILY=' "$ENV_FILE" 2>/dev/null | cut -d= -f2- || true)" ] || return 0
-  local panel="" host
-  read -r panel _ <<<"$(live_panel_route)" || true
+  local panel host
+  panel="$(live_panel_route)"
   [ -n "$panel" ] || return 0
   host="$(live_panel_fallback)"
   if [ -z "$host" ]; then
@@ -362,7 +360,6 @@ adopt_live_fallback() {
 # The domain, before Let's Encrypt is asked for anything -------------------------
 # A certificate ordered for a name that does not point here fails the HTTP-01
 # challenge and eats a rate limit that lasts an hour. Resolve it first.
-PANEL_HTTPS=true
 if [ -n "${DEPLO_DOMAIN:-}" ]; then
   TYPED_DOMAIN="$DEPLO_DOMAIN"
   DEPLO_DOMAIN="$(domain_host "$TYPED_DOMAIN")"
@@ -375,8 +372,8 @@ if [ -n "${DEPLO_DOMAIN:-}" ]; then
 fi
 adopt_live_panel_route() {
   [ "$MODE" = update ] && [ -z "${DEPLO_DOMAIN:-}" ] && [ -f "$ENV_FILE" ] || return 0
-  local host="" entry=""
-  read -r host entry <<<"$(live_panel_route)" || true
+  local host
+  host="$(live_panel_route)"
   # Nothing to read from: an instance installed before the panel owned its route.
   if [ -z "$host" ]; then
     DEPLO_DOMAIN="$(grep '^DEPLO_DOMAIN=' "$ENV_FILE" | cut -d= -f2- || true)"
@@ -386,8 +383,6 @@ adopt_live_panel_route() {
   # A generated host is not a domain: storing it as one would pin the panel to an
   # IP that moves, or to the kind of address this run is moving off.
   is_generated_host "$host" || DEPLO_DOMAIN="$host"
-  # Plain http is the operator's advanced opt-out, made from the panel itself.
-  [ "$entry" != web ] || PANEL_HTTPS=false
 }
 adopt_live_panel_route
 adopt_live_fallback

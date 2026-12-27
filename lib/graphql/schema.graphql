@@ -5921,11 +5921,6 @@ type Mutation {
   setPanelFallback(enabled: Boolean!): InstanceSettings
 
   """
-  Serve the panel over https, or over plain http. Turning it off is for a panel whose address cannot get a certificate - it does not resolve publicly yet, :80 is closed, the box is internal - where https means a browser warning on a page nobody has logged into yet. Three things move together: the route goes to the :80 entrypoint (with that entrypoint's redirect pinned below it), the stored panel address takes the new scheme, and the session cookie drops its `__Secure-` prefix, without which the panel would load over http and be impossible to log into. The host's proxy is recreated to pick it up, so sites on that server - this panel included - are unreachable for the few seconds it takes to come back. On a Deplo installed before it published its own route, the first change ADOPTS that route: Deplo writes one beside the container labels the installer left and outranks them, after proving from inside the network that it knows where the panel listens.
-  """
-  setPanelHttps(enabled: Boolean!): PanelHttps
-
-  """
   Serve the panel at https://<hostname> through a Cloudflare Tunnel, or move the one it has to a new hostname. Deplo finds the hostname's zone, creates the tunnel with two routes (the panel, and the path its servers link in on), points the hostname at it, runs the connector beside the panel's proxy and moves the panel once the address answers; anything it did is undone if it does not. Refused when the hostname already has DNS records that do not point at this server. The token needs Account, Cloudflare Tunnel, Edit and Zone, DNS, Edit; omit it to reuse the saved one.
   """
   setPanelTunnel(apiToken: String, hostname: String!): PanelTunnel
@@ -6712,11 +6707,6 @@ type PanelAddressImpact {
   Whether the hostname moves. Everything a browser welds to an origin - passkeys, cookies, push subscriptions - dies on this.
   """
   hostChanges: Boolean
-
-  """
-  https to http. Browsers that already loaded the panel over https keep refusing plain http on that hostname until the HSTS they remember expires.
-  """
-  losesHttps: Boolean
   mcpConnections: Int
   panelFallbackUrl: String
   passkeyPeople: Int
@@ -6747,7 +6737,7 @@ How the Deplo panel itself is served, read live off the router that publishes it
 """
 type PanelHttps {
   """
-  Whether a browser accepts the certificate this address serves. False on the generated host, which no public certificate authority issues for, so the browser warns once. Null when it could not be read, which is not the same as untrusted.
+  Whether a browser accepts the certificate this address serves. False on an IP address or a generated host on a private network, which no public certificate authority issues for, so the browser warns once. Null when it could not be read, which is not the same as untrusted.
   """
   certificateTrusted: Boolean
 
@@ -6755,7 +6745,7 @@ type PanelHttps {
   domain: String
 
   """
-  Whether the panel is served over https. False means plain http on :80, and it is an advanced opt-out: the only case for it is a panel no certificate can be issued for, on a network Let's Encrypt cannot reach.
+  Whether the panel is served over https. Always true on a route Deplo publishes, with a certificate the proxy signs itself where none can be issued. False only while `unavailable` says why the panel is not Deplo's to serve.
   """
   enabled: Boolean
 
@@ -6765,7 +6755,7 @@ type PanelHttps {
   fallbackDomain: String
 
   """
-  The certificate resolver it is ordered from, named as this host names it. Null when https is off, or when this host orders from nobody and serves a certificate you installed.
+  The certificate resolver it is ordered from, named as this host names it. Null when the address gets the proxy's own certificate, or when this host orders from nobody and serves a certificate you installed.
   """
   provider: String
   unavailable: String

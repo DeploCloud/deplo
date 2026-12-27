@@ -113,14 +113,22 @@ export async function register(): Promise<void> {
   }
   // After this host is a server: a move `deplo recover panel-address` left rides its own link.
   try {
-    const { applyRecoveredPanelAddress } =
+    const { applyRecoveredPanelAddress, movePanelOffHttp } =
       await import("@/lib/data/instance-settings/panel-route");
-    void applyRecoveredPanelAddress().catch((e) =>
-      console.error(
-        "[deplo] could not move the panel as deplo recover asked; Deplo tries again at its next start:",
-        e,
-      ),
-    );
+    void applyRecoveredPanelAddress()
+      .catch((e) =>
+        console.error(
+          "[deplo] could not move the panel as deplo recover asked; Deplo tries again at its next start:",
+          e,
+        ),
+      )
+      .then(movePanelOffHttp)
+      .catch((e) =>
+        console.error(
+          "[deplo] could not move the panel to https; Deplo tries again at its next start:",
+          e,
+        ),
+      );
   } catch (e) {
     console.error("[deplo] could not read a move deplo recover asked for:", e);
   }

@@ -5,6 +5,7 @@ import { readFile, rm } from "node:fs/promises";
 import * as yaml from "js-yaml";
 
 import { panelRoute, withPanelRoute } from "../../deploy/traefik-stack";
+import { onPlainHttp } from "../../deploy/traefik-stack-test-helpers";
 import {
   LIVE_STACK,
   adopt,
@@ -13,20 +14,6 @@ import {
   shellFn,
   updatedHost,
 } from "./install-script-test-helpers";
-
-test("the dashboard's address never carries the interim port", async () => {
-  const out = await bash(`set -euo pipefail
-PANEL_HOST=deplo-cb00710b.deplo.site
-${await shellFn("install.sh", "panel_url")}
-HTTPS_PORT=8443; panel_url; echo
-HTTPS_PORT=443; panel_url; echo
-`);
-  assert.equal(
-    out,
-    "https://deplo-cb00710b.deplo.site\nhttps://deplo-cb00710b.deplo.site\n",
-    "the interim proxy port is loopback-only and no address anyone opens",
-  );
-});
 
 test("the panel's router orders no certificate while the proxy waits on an interim port", async () => {
   const out = await bash(`set -euo pipefail
@@ -70,7 +57,7 @@ panel_router deplo-panel ${host}
 async function installedPanelConfig(vars: string): Promise<string> {
   const rendered = await bash(`set -euo pipefail
 PANEL_HOST=deplo.example.com; FALLBACK_HOST=deplo-cb007109.deplo.site
-HTTPS_PORT=443; PANEL_HTTPS=true; TRAEFIK_CUSTOM_CERTS=""; TRAEFIK_DEFAULT_CERT_CONFIG=""
+HTTPS_PORT=443; TRAEFIK_CUSTOM_CERTS=""; TRAEFIK_DEFAULT_CERT_CONFIG=""
 ${vars}
 ${await panelRouterFns()}
 ${await shellFn("install.sh", "offline_router")}
@@ -111,7 +98,6 @@ test("install.sh routes the agent link on both panel names, exactly as the panel
   for (const vars of [
     "",
     "HTTPS_PORT=8443",
-    "PANEL_HTTPS=false",
     "PANEL_HOST=deplo-cb007109.deplo.site",
     "FALLBACK_OFF=true",
     "FALLBACK_HOST=deplo-0a4d000a.deplo.site",
@@ -147,7 +133,7 @@ test("an update keeps the address the panel moved itself to", async () => {
   const dir = await updatedHost();
   const out = await adopt(dir);
   await rm(dir, { recursive: true, force: true });
-  assert.equal(out, "panel.acme.com true\n");
+  assert.equal(out, "panel.acme.com\n");
 });
 
 // The address check of a run, on a machine at 192.168.1.209 the internet sees as 203.0.113.7.
@@ -174,7 +160,7 @@ test("an update keeps a panel that sits on an IP address", async () => {
   );
   const out = await adopt(dir);
   await rm(dir, { recursive: true, force: true });
-  assert.equal(out, "100.102.78.26 true\n");
+  assert.equal(out, "100.102.78.26\n");
   assert.equal(await checkedAddress("100.102.78.26"), "[100.102.78.26]\n");
 });
 
@@ -183,24 +169,19 @@ test("an address no route can take still falls back to the generated host", asyn
     assert.equal(await checkedAddress(bad), "warned\n[]\n", bad);
 });
 
-test("an update leaves a panel on plain http on plain http", async () => {
-  const dir = await updatedHost(
-    LIVE_STACK.replace("- websecure", "- web").replace(
-      "            tls:\n              certResolver: letsencrypt\n",
-      "",
-    ),
-  );
+test("an update moves a panel left on plain http to https", async () => {
+  const dir = await updatedHost(onPlainHttp(LIVE_STACK));
   const out = await adopt(dir);
   await rm(dir, { recursive: true, force: true });
-  assert.equal(out, "panel.acme.com false\n");
+  assert.equal(out, "panel.acme.com\n");
 
   const rendered = await bash(`set -euo pipefail
-HTTPS_PORT=443; PANEL_HTTPS=false
+HTTPS_PORT=443
 ${await panelRouterFns()}
 panel_router deplo-panel panel.acme.com
 `);
-  assert.match(rendered, /- web\n/);
-  assert.doesNotMatch(rendered, /tls/);
+  assert.doesNotMatch(rendered, /- web\n/);
+  assert.match(rendered, /certResolver: letsencrypt/);
 });
 
 // The backup address the proxy routes, through an update on a machine at 10.0.0.3 that the internet sees as

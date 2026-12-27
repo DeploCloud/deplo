@@ -96,20 +96,18 @@ test("the panel's own route edits keep the connector", () => {
   const route = {
     domain: "deplo.example.com",
     fallbackDomain: "deplo-cb00710a.deplo.site",
-    https: true,
     certResolver: null,
     target: "http://deplo:3000",
   };
   const both = withPanelRoute(withPanelTunnel(STACK, TOKEN), route);
   assert.equal(panelTunnelToken(both), TOKEN);
-  assert.deepEqual(panelRoute(both), route);
+  assert.deepEqual(panelRoute(both), { ...route, https: true });
 });
 
 test("a panel run on the host keeps the connector on the gateway name", () => {
   const routed = withPanelRoute(STACK, {
     domain: "deplo.example.com",
     fallbackDomain: null,
-    https: true,
     certResolver: null,
     target: "http://host.docker.internal:3000",
   });

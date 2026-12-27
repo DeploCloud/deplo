@@ -19,7 +19,7 @@ live_acme_contact() {
   local email old
   email="$(live_acme_email)"
   [ -n "$email" ] || email="$(grep '^ACME_EMAIL=' "$ENV_FILE" | cut -d= -f2- || true)"
-  for old in "$(live_panel_route | cut -d' ' -f1)" "$(live_panel_fallback)" \
+  for old in "$(live_panel_route)" "$(live_panel_fallback)" \
     "$(grep '^DEPLO_DOMAIN=' "$ENV_FILE" | cut -d= -f2- || true)"; do
     [ -n "$old" ] && [ "$email" = "admin@$old" ] && return 0
   done
@@ -169,8 +169,7 @@ fi
 # still holds 443 Deplo's proxy sits on a loopback port nobody opens: the way in
 # is the same host over http, through that panel's proxy (takeover_side_door),
 # and the cutover changes nothing about the panel but who answers on 443.
-panel_url() { local s=https; [ "${PANEL_HTTPS:-true}" = true ] || s=http; printf '%s://%s' "$s" "$PANEL_HOST"; }
-PUBLIC_URL="$(panel_url)"
+PUBLIC_URL="https://$PANEL_HOST"
 
 # The first-account link. Takes the base as an argument because during a takeover
 # the way in is the side door.
@@ -222,18 +221,15 @@ offline_router() {
 # an hour - exactly the hour the cutover then needs it. The default certificate
 # serves the loopback port meanwhile; the cutover re-renders with the resolver.
 panel_router() { # $1 router name, $2 host
-  local tls='            tls:\n              certResolver: letsencrypt\n' entry=websecure
+  local tls='            tls:\n              certResolver: letsencrypt\n'
   [ "$HTTPS_PORT" = 443 ] || tls='            tls: {}\n'
   ! own_certificate_host "$2" || tls='            tls: {}\n'
   # Only Cloudflare reaches a tunnel's name, and it serves the certificate itself.
   [ -z "${TRAEFIK_TUNNEL_SERVICE:-}" ] || [ "$1" != deplo-panel ] || tls='            tls: {}\n'
-  # No `tls` key at all is what makes a route plain http - the opt-out the panel
-  # writes, and which an update re-rendering it as websecure took away.
-  [ "${PANEL_HTTPS:-true}" = true ] || { tls=''; entry=web; }
-  printf '          %s:\n            rule: Host(`%s`)\n            entryPoints:\n              - %s\n            service: deplo-panel\n            priority: 2\n'"$tls" "$1" "$2" "$entry"
+  printf '          %s:\n            rule: Host(`%s`)\n            entryPoints:\n              - websecure\n            service: deplo-panel\n            priority: 2\n'"$tls" "$1" "$2"
   # Servers link in on this same name (ADR-0040). Never a bare Path(): this proxy
   # routes every app too, and would take the path from all of them.
-  printf '          %s-link:\n            rule: Host(`%s`) && Path(`/api/agent/link`)\n            entryPoints:\n              - %s\n            service: deplo-link\n            priority: 3\n'"$tls" "$1" "$2" "$entry"
+  printf '          %s-link:\n            rule: Host(`%s`) && Path(`/api/agent/link`)\n            entryPoints:\n              - websecure\n            service: deplo-link\n            priority: 3\n'"$tls" "$1" "$2"
 }
 
 # The certificates the operator installed from the panel live in this same file,

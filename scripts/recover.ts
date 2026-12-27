@@ -43,8 +43,8 @@ Deplo recover - break-glass account recovery (run on the Deplo host)
       Lift a suspension.
 
   ${CMD} panel-address <address|->
-      Move the panel's own route onto <address> (a domain, optionally with
-      http:// or https://), on the server that runs Deplo. Pass "-" for the
+      Move the panel's own route onto <address> (a domain or an IPv4, always
+      over https), on the server that runs Deplo. Pass "-" for the
       generated deplo-<hex>.deplo.site address, which also turns the backup address
       back on. Deplo makes the move the next time it starts. The way back in
       when the panel's domain is what broke.
@@ -296,7 +296,7 @@ async function cmdServerAddress(handle: string, address?: string) {
  */
 export async function requestPanelAddress(
   arg: string,
-): Promise<{ server: string; domain: string; https: boolean | null }> {
+): Promise<{ server: string; domain: string }> {
   const servers = await getDb()
     .select({
       id: serversTable.id,
@@ -315,8 +315,6 @@ export async function requestPanelAddress(
     );
 
   let domain: string;
-  // null: the generated address keeps whatever scheme the proxy serves today.
-  let https: boolean | null = null;
   if (arg === "-") {
     domain = panelFallbackHost(
       isWildcardIp(server.ip ?? "") ? server.ip : undefined,
@@ -328,31 +326,28 @@ export async function requestPanelAddress(
   } else {
     let parsed: URL;
     try {
-      parsed = new URL(/^https?:\/\//i.test(arg) ? arg : `https://${arg}`);
+      parsed = new URL(`https://${arg.replace(/^https?:\/\//i, "")}`);
     } catch {
       fail(`"${arg}" is not an address. Use a domain like deplo.example.com`);
     }
     domain = parsed.hostname;
-    https = parsed.protocol === "https:";
   }
 
   const set = {
     panelMoveDomain: domain,
-    panelMoveHttps: https,
     updatedAt: new Date().toISOString(),
   };
   await getDb()
     .insert(instanceSettings)
     .values({ id: "default", ...set })
     .onConflictDoUpdate({ target: instanceSettings.id, set });
-  return { server: server.id, domain, https };
+  return { server: server.id, domain };
 }
 
 async function cmdPanelAddress(arg: string) {
-  const { domain, https } = await requestPanelAddress(arg);
-  const scheme = https === null ? "" : ` (${https ? "https" : "http"})`;
+  const { domain } = await requestPanelAddress(arg);
   const restart = CMD.startsWith("deplo ") ? "`deplo restart`" : "a restart";
-  console.log(`\n  panel: moves to ${domain}${scheme}`);
+  console.log(`\n  panel: moves to https://${domain}`);
   console.log(
     `  Deplo makes the move as it starts: run ${restart} now, then open the new address.\n`,
   );

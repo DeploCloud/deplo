@@ -23,8 +23,9 @@ export const instanceSettings = pgTable("instance_settings", {
   panelFallbackDisabled: boolean("panel_fallback_disabled")
     .notNull()
     .default(false),
-  // `deplo recover panel-address` leaves the move here for the running panel; null https keeps the route's scheme.
+  // `deplo recover panel-address` leaves the move here for the running panel.
   panelMoveDomain: text("panel_move_domain"),
+  // Nothing reads it since 1.0. 0.9 does, and a failed update rolls back onto this database: drop it next.
   panelMoveHttps: boolean("panel_move_https"),
   // Nothing reads it since 0.8.2. 0.8.1 does, and a failed update rolls back onto this database: drop it next.
   gravatarEnabled: boolean("gravatar_enabled").notNull().default(false),

@@ -236,7 +236,6 @@ export async function setPanelTunnel(input: {
         ...current,
         domain: hostname,
         fallbackDomain: await panelBackupDomain(current),
-        https: true,
         certResolver: null,
       };
       const tunnel: StoredPanelTunnel = {
@@ -349,13 +348,11 @@ export async function disablePanelTunnel(
     const yaml = (await fetchHostInfo(host.id)).traefikComposeYaml;
     if (!yaml) throw userError("instance.tunnel.noProxy");
     const current = await currentPanelRoute(yaml);
-    const https = parsed.protocol === "https:";
     const next: PanelRoute = {
       ...current,
       domain: parsed.hostname,
       fallbackDomain: await panelBackupDomain(current),
-      https,
-      certResolver: https ? stackCertResolver(yaml) : null,
+      certResolver: stackCertResolver(yaml),
     };
     await whilePanelAddressesChange({ url: target }, async () => {
       await applyStack(

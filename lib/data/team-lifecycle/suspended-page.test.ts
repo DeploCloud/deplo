@@ -115,7 +115,6 @@ beforeEach(async () => {
   hosts.get("srv_panel")!.yaml = withPanelRoute(TRAEFIK_STACK, {
     domain: "panel.example.com",
     fallbackDomain: null,
-    https: true,
     certResolver: "letsencrypt",
     target: DEFAULT_PANEL_TARGET,
   });

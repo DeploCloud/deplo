@@ -23,7 +23,6 @@
   },
   "panelAddress": {
     "notAddress": "\"{raw}\" non è un indirizzo. Usa un dominio come deplo.example.com",
-    "scheme": "L'indirizzo del pannello deve iniziare con https:// o http://",
     "credentials": "L'indirizzo del pannello non può contenere un nome utente o una password",
     "path": "L'indirizzo del pannello è un host, senza un percorso dopo",
     "ip": "L'indirizzo del pannello è un nome di dominio, non un indirizzo IP. {brand} ne genera uno per te se non ne hai.",

@@ -23,7 +23,6 @@
   },
   "panelAddress": {
     "notAddress": "« {raw} » n'est pas une adresse. Utilisez un domaine comme deplo.example.com",
-    "scheme": "L'adresse du panneau doit commencer par https:// ou http://",
     "credentials": "L'adresse du panneau ne peut pas contenir de nom d'utilisateur ni de mot de passe",
     "path": "L'adresse du panneau est un hôte, sans chemin après",
     "ip": "L'adresse du panneau est un nom de domaine, pas une adresse IP. {brand} en génère un pour vous si vous n'en avez pas.",
