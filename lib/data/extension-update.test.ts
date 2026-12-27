@@ -1,10 +1,10 @@
-import { test, before, after, beforeEach } from "node:test";
+import { test, before, after, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import type { PGlite } from "@electric-sql/pglite";
+import type { PGlite, QueryOptions } from "@electric-sql/pglite";
 import { and, asc, eq, like, sql } from "drizzle-orm";
 
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
@@ -418,9 +418,10 @@ test("an update waits for a worker run still going, at most the worker timeout",
       mainAction: "version",
       startedAt: new Date(Date.now() - agoMs).toISOString(),
     });
-  // Deplo's own runs and runs older than the 10 s timeout are not waited for.
+  // Deplo's own runs, runs older than the 10 s timeout and runs opened after it began are not waited for.
   await run("install", 0);
   await run("cron", 60_000);
+  await run("cron", -60_000);
   const timed = async (s: StagedPackage) => {
     const t = Date.now();
     await apply(s);
@@ -459,6 +460,39 @@ test("an upload cannot update the profile's extension", async () => {
   );
   const [row] = await db.select().from(extensionInstallations);
   assert.deepEqual([row.version, row.origin], ["1.0.0", "profile"]);
+});
+
+test("the runs an update holds back share one connection", async () => {
+  const ext = await installed();
+  const query = pg.query.bind(pg);
+  let held = 0;
+  let most = 0;
+  const spy = mock.method(
+    pg,
+    "query",
+    async (text: string, params?: unknown[], options?: QueryOptions) => {
+      if (!text.includes("for share")) return query(text, params, options);
+      most = Math.max(most, ++held);
+      await sleep(50);
+      return query(text, params, options).finally(() => held--);
+    },
+  );
+  try {
+    const outcomes = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        runWorker(
+          ext.id,
+          { group: "functions", name: "version" },
+          { trigger: "cron" },
+        ),
+      ),
+    );
+    assert.ok(outcomes.every((o) => o.ok));
+  } finally {
+    spy.mock.restore();
+  }
+  // The run whose turn came asks once more, on its own.
+  assert.ok(most > 0 && most <= 2, `${most} at once`);
 });
 
 // A run of this worker takes the whole second it may, so the next one waits its turn.

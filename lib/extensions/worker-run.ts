@@ -5,11 +5,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { Caller, Manifest } from "@deplocloud/sdk/manifest";
-import { and, eq, gt, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull, lte, ne, sql } from "drizzle-orm";
 
 import { PRODUCT } from "../branding/current";
 import { recordActivity } from "../data/activity";
 import { betaFeaturesOn } from "../data/beta-features/settings";
+import { withKeyedLock } from "../data/keyed-mutex";
 import { isSuspended } from "../data/team-lifecycle/bounds";
 import { getDb, type DbTx } from "../db/client";
 import {
@@ -145,11 +146,16 @@ async function runAdmitted(
   let switched = false;
   try {
     // Waits out an update switching version; one that switched meanwhile runs again on the new version.
-    const [now] = await getDb()
-      .select({ version: extensionInstallations.version })
-      .from(extensionInstallations)
-      .where(eq(extensionInstallations.id, installationId))
-      .for("share");
+    // The runs that wait share one connection: the pool is the panel's too.
+    const [now] = await withKeyedLock(
+      `extension-version:${installationId}`,
+      async () =>
+        getDb()
+          .select({ version: extensionInstallations.version })
+          .from(extensionInstallations)
+          .where(eq(extensionInstallations.id, installationId))
+          .for("share"),
+    );
     if (now?.version !== row.version) {
       await getDb().delete(extensionRuns).where(eq(extensionRuns.id, run.id));
       return runAdmitted(installationId, target, opts);
@@ -291,6 +297,8 @@ export async function waitForRuns(
 ): Promise<void> {
   if (!manifest.worker) return;
   const timeoutMs = manifest.worker.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  // A run opened from here on waits for the update, never the update for it.
+  const begun = nowIso();
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const since = new Date(Date.now() - timeoutMs).toISOString();
@@ -303,6 +311,7 @@ export async function waitForRuns(
           ne(extensionRuns.trigger, "install"),
           isNull(extensionRuns.finishedAt),
           gt(extensionRuns.startedAt, since),
+          lte(extensionRuns.startedAt, begun),
         ),
       )
       .limit(1);

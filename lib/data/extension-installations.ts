@@ -182,7 +182,8 @@ export async function lockInstallation(
         ne(extensionInstallations.status, "removed"),
       ),
     )
-    .for("update");
+    // Not "update": a new run's row points here, and its insert would wait on a connection of its own.
+    .for("no key update");
   return row;
 }
 
