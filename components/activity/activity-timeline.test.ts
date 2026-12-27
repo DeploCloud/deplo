@@ -179,7 +179,7 @@ function headerClass(item: ActivityItem, repeats?: ActivityItem[]): string {
   const html = renderToStaticMarkup(
     withIntl(createElement(ActivityRow, { item, repeats })),
   );
-  return /<(?:summary|p) class="([^"]*)"/.exec(html)?.[1] ?? "";
+  return /<(?:p|span) class="(flex flex-wrap[^"]*)"/.exec(html)?.[1] ?? "";
 }
 
 test("the header line is the same height folded, unfolded or alone", () => {
@@ -259,4 +259,14 @@ test("a failed run says why, apart from the ones that worked", () => {
   assert.match(render(failed), /took too long.*check: no answer/);
   assert.equal(foldRuns([ran({ id: "a" }), failed]).length, 2);
   assert.equal(foldRuns([ran({ id: "a" }), ran({ id: "c" })]).length, 1);
+});
+
+test("a folded group starts closed and says its sentence once", () => {
+  const repeats = [ran({ id: "a" }), ran({ id: "b" }), ran({ id: "c" })];
+  const html = renderToStaticMarkup(
+    withIntl(createElement(ActivityRow, { item: repeats[0], repeats })),
+  );
+  assert.doesNotMatch(html, /<details[^>]* open/);
+  assert.equal(html.split("Ran the cron job check").length - 1, 1);
+  assert.match(html, /3 times/);
 });

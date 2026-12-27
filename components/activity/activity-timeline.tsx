@@ -364,44 +364,38 @@ export function ActivityRow({
       />
       <div className="min-w-0 flex-1">
         {many ? (
-          <Details defaultOpen>
-            <summary
-              className={cn(
-                headerLine,
-                "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
-              )}
-            >
-              {header}
-              <DetailsChevron className="size-3.5 self-center text-muted-foreground" />
+          <Details>
+            <summary className="block cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              <span className={headerLine}>
+                {header}
+                <DetailsChevron className="size-3.5 self-center text-muted-foreground" />
+              </span>
+              <span
+                className={cn(
+                  "mt-1 block text-sm text-muted-foreground",
+                  clamp,
+                )}
+                title={fullText}
+              >
+                {sentence}
+              </span>
             </summary>
             <ul className="mt-1 space-y-1">
               {entries.map((entry) => (
                 <li
                   key={entry.id}
-                  className={cn(
-                    "flex items-baseline gap-3 text-sm text-muted-foreground",
-                    !full && "justify-between",
-                  )}
+                  className="flex items-baseline gap-3 text-sm text-muted-foreground"
                 >
-                  {full && (
-                    <time
-                      dateTime={entry.createdAt}
-                      className="shrink-0 tabular-nums"
-                    >
-                      {clock(entry.createdAt)}
-                    </time>
-                  )}
-                  <div
-                    className={cn("min-w-0", entry.run ? "flex-1" : clamp)}
-                    title={fullText}
+                  <time
+                    dateTime={entry.createdAt}
+                    className={cn("shrink-0 tabular-nums", !full && "text-xs")}
                   >
-                    {sentence}
-                    {runDetails(entry)}
-                  </div>
-                  {!full && (
-                    <span className="shrink-0 text-xs">
-                      {stamp(format, entry.createdAt)}
-                    </span>
+                    {full
+                      ? clock(entry.createdAt)
+                      : stamp(format, entry.createdAt)}
+                  </time>
+                  {entry.run && (
+                    <div className="min-w-0 flex-1">{runDetails(entry)}</div>
                   )}
                 </li>
               ))}
