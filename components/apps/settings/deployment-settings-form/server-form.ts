@@ -1,10 +1,15 @@
 import type { GitDeployOptionsValue } from "@/components/apps/git-deploy-options";
+import { parseRepo } from "@/components/apps/new-app-wizard/source-hints";
 import { rebaseFields } from "@/components/shared/save-bar/draft-model";
 import { methodChoice } from "@/lib/apps/build-method";
-import type { DeploySource } from "@/lib/types/app";
+import { deploySourceEnumName, type DeploySource } from "@/lib/types/app";
 import type { BuildConfig, GitRepo } from "@/lib/types/build";
 import { usesPastedCompose } from "@/lib/utils";
-import { computeSourceKey, type SourceKeyInput } from "./source-key";
+import {
+  computeSourceKey,
+  normalizedGitOptions,
+  type SourceKeyInput,
+} from "./source-key";
 
 export type SettingsForm = SourceKeyInput & {
   build: BuildConfig;
@@ -85,5 +90,41 @@ export function rebaseForm(
       saved.gitOptions,
       server.gitOptions,
     ),
+  };
+}
+
+/** What Save writes for the source on screen. */
+export function sourceInput(
+  form: SourceKeyInput & Pick<SettingsForm, "gitOptions">,
+) {
+  const { source, ghSelection, gitValue } = form;
+  let repo: GitRepo | null = null;
+  if (source === "github" && ghSelection) {
+    repo = {
+      provider: "github",
+      url: `https://github.com/${ghSelection.fullName}`,
+      repo: ghSelection.fullName,
+      branch: ghSelection.branch || "main",
+      installationId: ghSelection.installationId,
+    };
+  } else if (source === "git") {
+    // A picked repository and an ssh address are already exact; only a typed page is cut.
+    const typed =
+      gitValue.connectionId || gitValue.url.includes("@")
+        ? null
+        : parseRepo(gitValue.url);
+    repo = {
+      provider: gitValue.provider as GitRepo["provider"],
+      url: typed?.url ?? gitValue.url,
+      repo: typed?.repo ?? gitValue.repo,
+      branch: gitValue.branch || "main",
+      connectionId: gitValue.connectionId,
+    };
+  }
+  return {
+    source: deploySourceEnumName(source),
+    dockerImage: source === "docker-image" ? form.dockerImage.trim() : null,
+    repo: repo && { ...repo, ...normalizedGitOptions(form.gitOptions) },
+    compose: source === "compose" ? form.compose : undefined,
   };
 }

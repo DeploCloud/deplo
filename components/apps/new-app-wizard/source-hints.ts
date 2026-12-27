@@ -28,7 +28,7 @@ export function parseRepo(url: string): {
         ? m[2].split("/-/")[0]
         : m[2].split("/").slice(0, 2).join("/");
     return {
-      url: isUrl ? typed : `https://${host}.com/${repo}`,
+      url: isUrl ? repoAddress(typed, repo) : `https://${host}.com/${repo}`,
       repo,
       provider,
     };
@@ -40,10 +40,19 @@ export function parseRepo(url: string): {
       provider: "github",
     };
   if (/^https?:\/\/.+\/.+/i.test(clean)) {
-    const tail = clean.replace(/^https?:\/\/[^/]+\//i, "");
-    return { url: typed, repo: tail, provider: "git" };
+    const repo = clean
+      .replace(/^https?:\/\/[^/]+\//i, "")
+      .split(/\/-\/|[?#]/)[0];
+    return { url: repoAddress(typed, repo), repo, provider: "git" };
   }
   return null;
+}
+
+/** The typed address without the page, branch or tab a browser adds after the repository. */
+function repoAddress(typed: string, repo: string): string {
+  const path = typed.indexOf("/", "https://".length);
+  const end = typed.indexOf(repo, path) + repo.length;
+  return typed.slice(0, typed.startsWith(".git", end) ? end + 4 : end);
 }
 
 export function nameFromImage(ref: string): string {

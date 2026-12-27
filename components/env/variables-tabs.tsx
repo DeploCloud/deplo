@@ -22,6 +22,7 @@ export function VariablesTabs({
   shared,
 }: {
   all: React.ReactNode;
+  // `false` for a member who does not reach the whole team: no Shared tab.
   shared: React.ReactNode;
 }) {
   const t = useTranslations("env");
@@ -41,6 +42,8 @@ export function VariablesTabs({
       s ? `?${s}` : window.location.pathname,
     );
   }
+
+  if (shared === false) return <div className="space-y-4">{all}</div>;
 
   return (
     <Tabs value={active} onValueChange={selectTab}>

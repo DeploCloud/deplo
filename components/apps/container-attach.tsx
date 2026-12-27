@@ -8,8 +8,10 @@ import { XtermView, type XtermApi } from "@/components/apps/xterm-lazy";
 import type { ConsoleControls } from "@/components/console/console-controls";
 import {
   closeStreamSession,
+  onServerBack,
   orderedInput,
 } from "@/components/apps/stream-session";
+import { nextReopen } from "@/lib/logs/reattach";
 
 export type AttachStatus = "connecting" | "live" | "ended" | "error";
 
@@ -35,6 +37,7 @@ export function ContainerAttach({
   const size = React.useRef({ cols: 80, rows: 24 });
   const sessionId = React.useRef<string | null>(null);
   const [attempt, setAttempt] = React.useState(0);
+  const reopens = React.useRef(0);
 
   const base = apiBase ?? `/api/apps/${encodeURIComponent(appId)}/attach`;
 
@@ -44,11 +47,17 @@ export function ContainerAttach({
     ) => {
       const id = sessionId.current;
       if (!id) return;
-      await fetch(base, {
+      const res = await fetch(base, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: id, ...payload }),
-      }).catch(() => {});
+      }).catch(() => null);
+      // Access lost or session gone: the keys went nowhere, so show Reattach.
+      if (
+        (res?.status === 403 || res?.status === 404) &&
+        sessionId.current === id
+      )
+        setStatus("ended");
     },
     [base],
   );
@@ -60,12 +69,15 @@ export function ContainerAttach({
       containerName,
     )}&cols=${cols}&rows=${rows}`;
     const es = new EventSource(url);
+    let openedAt = 0;
+    let retry: ReturnType<typeof setTimeout> | undefined;
 
     // Not "open": that name collides with the reserved EventSource event.
     es.addEventListener("session", (e) => {
       sessionId.current = JSON.parse((e as MessageEvent).data);
+      openedAt = Date.now();
       setStatus("live");
-      term.current?.focus();
+      if (reopens.current === 0) term.current?.focus();
     });
     es.addEventListener("data", (e) => {
       term.current?.write(JSON.parse((e as MessageEvent).data));
@@ -75,11 +87,26 @@ export function ContainerAttach({
       es.close();
     });
     es.onerror = () => {
-      setStatus((s) => (s === "live" ? "ended" : "error"));
       es.close();
+      const next =
+        openedAt || reopens.current
+          ? nextReopen(reopens.current, openedAt ? Date.now() - openedAt : 0)
+          : null;
+      if (!next) return setStatus(openedAt ? "ended" : "error");
+      reopens.current = next.tries;
+      setStatus("connecting");
+      retry = setTimeout(() => setAttempt((n) => n + 1), next.waitMs);
     };
+    // The screen stays as it is: attaching never repeats what was already shown.
+    const stopWaiting = onServerBack(() => {
+      reopens.current = 1;
+      setStatus("connecting");
+      setAttempt((n) => n + 1);
+    });
 
     return () => {
+      stopWaiting();
+      clearTimeout(retry);
       es.close();
       if (sessionId.current) closeStreamSession(base, sessionId.current);
       sessionId.current = null;
@@ -129,6 +156,7 @@ export function ContainerAttach({
   function reattach() {
     term.current?.reset();
     sessionId.current = null;
+    reopens.current = 0;
     setStatus("connecting");
     setAttempt((n) => n + 1);
   }

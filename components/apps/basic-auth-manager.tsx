@@ -303,7 +303,12 @@ function CredentialCard({
         <p className="mb-1 text-xs text-muted-foreground">
           {t("passwordLabel")}
         </p>
-        <BasicAuthPasswordCell id={user.id} username={user.username} />
+        {/* A changed password drops the one on screen. */}
+        <BasicAuthPasswordCell
+          key={user.updatedAt}
+          id={user.id}
+          username={user.username}
+        />
       </div>
 
       <div className="mt-auto space-y-1.5 border-t border-border pt-3">

@@ -17,6 +17,28 @@ export interface VersionItem {
   label: string;
 }
 
+/** The versions that match what is typed, the closest first: Enter takes the first one. */
+export function matchingVersions(
+  items: VersionItem[],
+  typed: string,
+): VersionItem[] {
+  const q = typed.trim().toLowerCase();
+  if (!q) return items;
+  const rank = ({ value }: VersionItem) => {
+    const v = value.toLowerCase();
+    if (v === q) return 0;
+    if (!v.startsWith(q)) return 3;
+    return /^[.-]/.test(v.slice(q.length)) ? 1 : 2;
+  };
+  return items
+    .filter(
+      (it) =>
+        it.value.toLowerCase().includes(q) ||
+        it.label.toLowerCase().includes(q),
+    )
+    .sort((a, b) => rank(a) - rank(b));
+}
+
 export interface VersionComboboxProps {
   value: string;
   onChange: (value: string) => void;
@@ -55,16 +77,9 @@ export function VersionCombobox({
       .finally(() => setLoading(false));
   }, [load]);
 
-  const q = value.trim().toLowerCase();
   const filtered = React.useMemo(
-    () =>
-      items.filter(
-        (it) =>
-          !q ||
-          it.value.toLowerCase().includes(q) ||
-          it.label.toLowerCase().includes(q),
-      ),
-    [items, q],
+    () => matchingVersions(items, value),
+    [items, value],
   );
   const activeIndex = highlight < filtered.length ? highlight : 0;
 

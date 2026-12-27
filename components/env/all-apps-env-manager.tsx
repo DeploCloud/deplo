@@ -110,6 +110,7 @@ export function AllAppsEnvManager({
   groups,
   sharedByApp,
   sharedVars,
+  canCreateShared,
   apps,
   projects,
   environments,
@@ -118,6 +119,7 @@ export function AllAppsEnvManager({
   groups: AppEnvGroup[];
   sharedByApp: Record<string, AppliedSharedVarDTO[]>;
   sharedVars: SharedVarDTO[];
+  canCreateShared: boolean;
   apps: AppRef[];
   projects: ProjectRef[];
   environments: TeamEnvironment[];
@@ -426,7 +428,7 @@ export function AllAppsEnvManager({
           )
             .filter((v) => v.type === "plain")
             .map((v) => v.key)}
-          canCreateShared
+          canCreateShared={canCreateShared}
           apps={apps}
           projects={projects}
           environments={environments}
@@ -651,6 +653,7 @@ export function AllAppsEnvSkeleton() {
       groups={PLACEHOLDER_GROUPS}
       sharedByApp={PLACEHOLDER_SHARED}
       sharedVars={[]}
+      canCreateShared={false}
       apps={PLACEHOLDER_GROUPS.map((g) => g.app)}
       projects={PLACEHOLDER_PROJECTS}
       environments={PLACEHOLDER_ENVIRONMENTS}

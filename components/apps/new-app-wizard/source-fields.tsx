@@ -104,6 +104,7 @@ export function SourceFields({
             value={dockerImage}
             onChange={(v) => {
               setDockerImage(v);
+              setImagePort(null);
               suggestName(nameFromImage(v));
             }}
             onPort={setImagePort}

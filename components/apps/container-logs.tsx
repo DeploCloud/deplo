@@ -28,7 +28,10 @@ import {
   LogRow,
 } from "@/components/shared/log-line-row";
 import { LogsDisplayMenu } from "@/components/shared/logs-display";
-import { closeStreamSession } from "@/components/apps/stream-session";
+import {
+  closeStreamSession,
+  onServerBack,
+} from "@/components/apps/stream-session";
 import {
   LogSearch,
   LogLevelFilter,
@@ -48,7 +51,7 @@ import type { ConsoleInstance } from "@/lib/data/console";
 
 import { stripAnsi } from "@/lib/ansi";
 import { mergeLogBurst } from "@/lib/logs/merge";
-import { nextReattach } from "@/lib/logs/reattach";
+import { nextReattach, nextReopen } from "@/lib/logs/reattach";
 import { splitTimestamp } from "@/lib/logs/window";
 import {
   advanceParse,
@@ -309,11 +312,11 @@ export function ContainerLogs({
     const url = `${base}?${params.toString()}`;
     const es = new EventSource(url);
     let reattachTimer: ReturnType<typeof setTimeout> | undefined;
+    let cut = false;
 
     if (outputRef.current) {
       replayBaseRef.current = outputRef.current;
       replayBurstRef.current = "";
-      replayUntilRef.current = Date.now() + REPLAY_WINDOW_MS;
     }
 
     const appendChunk = (text: string) => {
@@ -343,6 +346,8 @@ export function ContainerLogs({
     es.addEventListener("session", (e) => {
       sessionId.current = JSON.parse((e as MessageEvent).data);
       liveSince.current = Date.now();
+      // From here, not from the request: a panel that just came back answers late.
+      replayUntilRef.current = Date.now() + REPLAY_WINDOW_MS;
       setStatus("live");
       setFailure(null);
     });
@@ -359,16 +364,22 @@ export function ContainerLogs({
       es.close();
     });
 
-    const detached = (minWaitMs = 0) => {
+    const detached = () => {
+      const held = Date.now() - liveSince.current;
+      liveSince.current = Date.now();
       const next = comingBackRef.current
-        ? nextReattach(reattachCount.current, Date.now() - liveSince.current)
-        : null;
-      if (!next) return setStatus("ended");
+        ? nextReattach(reattachCount.current, held)
+        : cut
+          ? nextReopen(reattachCount.current, held)
+          : null;
+      if (!next) return setStatus(cut ? "error" : "ended");
       reattachCount.current = next.tries;
-      setStatus("reattaching");
+      // The App stopping says so until it is back; a cut line only reconnects.
+      const lineOnly = cut && statusRef.current !== "reattaching";
+      setStatus(lineOnly ? "connecting" : "reattaching");
       reattachTimer = setTimeout(
         () => setAttempt((n) => n + 1),
-        Math.max(next.waitMs, minWaitMs),
+        Math.max(next.waitMs, cut ? 2_000 : 0),
       );
     };
 
@@ -379,11 +390,21 @@ export function ContainerLogs({
 
     es.onerror = () => {
       es.close();
-      if (statusRef.current !== "live") setStatus("error");
-      else detached(2_000);
+      cut = true;
+      const neverOpened =
+        statusRef.current === "connecting" && reattachCount.current === 0;
+      if (neverOpened) setStatus("error");
+      else detached();
     };
 
+    const stopWaiting = onServerBack(() => {
+      reattachCount.current = 1;
+      setStatus("connecting");
+      setAttempt((n) => n + 1);
+    });
+
     return () => {
+      stopWaiting();
       clearTimeout(reattachTimer);
       es.close();
       if (sessionId.current) closeStreamSession(base, sessionId.current);

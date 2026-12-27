@@ -33,6 +33,12 @@ export function BuildCachePanel({
   });
   const enabled = draft.saved;
   const [pending, setPending] = React.useState(clearPending);
+  // A deploy uses the clear up, so what the server says next wins.
+  const [server, setServer] = React.useState(clearPending);
+  if (clearPending !== server) {
+    setServer(clearPending);
+    setPending(clearPending);
+  }
   const [saving, startTransition] = React.useTransition();
 
   function clear() {

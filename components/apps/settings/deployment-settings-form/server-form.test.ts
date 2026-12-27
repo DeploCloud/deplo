@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import type { BuildConfig } from "@/lib/types/build";
-import { rebaseForm, serverForm } from "./server-form";
+import { rebaseForm, serverForm, sourceInput } from "./server-form";
 
 const build: BuildConfig = {
   buildMethod: "railpack",
@@ -71,4 +71,29 @@ test("a method picked by hand survives a deploy that resolved another", () => {
     [next.build.methodAuto, next.build.buildMethod],
     [false, "railpack"],
   );
+});
+
+test("going back to the archive uploaded before is written like any other source", () => {
+  const input = sourceInput({ ...image("nginx:1"), source: "upload" });
+  assert.deepEqual(
+    [input.source, input.repo, input.dockerImage, input.compose],
+    ["UPLOAD", null, null, undefined],
+  );
+});
+
+test("a repository page copied from the browser is saved as its repository", () => {
+  const form = image("nginx:1");
+  const git = (url: string) =>
+    sourceInput({
+      ...form,
+      source: "git",
+      gitValue: { ...form.gitValue, url, repo: url },
+    }).repo;
+  const page = git("https://github.com/acme/app/tree/dev");
+  assert.deepEqual(
+    [page?.url, page?.repo],
+    ["https://github.com/acme/app", "acme/app"],
+  );
+  const ssh = "git@github.com:acme/app.git";
+  assert.equal(git(ssh)?.url, ssh);
 });

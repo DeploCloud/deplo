@@ -15,3 +15,15 @@ export function nextReattach(
     waitMs: REATTACH_MS[Math.min(spent, REATTACH_MS.length - 1)],
   };
 }
+
+// About 35 s, a restart of the panel; `onServerBack` says when a longer absence ends.
+const MAX_REOPENS = 6;
+
+/** The same for a stream whose connection was cut, when nothing says the App is up. */
+export function nextReopen(
+  tries: number,
+  liveForMs: number,
+): { tries: number; waitMs: number } | null {
+  const next = nextReattach(tries, liveForMs);
+  return next && next.tries <= MAX_REOPENS ? next : null;
+}

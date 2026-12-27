@@ -80,19 +80,22 @@ export default async function VariablesPage(
           groups={allAppGroups}
           sharedByApp={sharedByApp}
           sharedVars={sharedVars}
+          canCreateShared={wholeTeam}
           apps={apps}
           projects={projects}
           environments={teamEnvironments}
         />
       }
       shared={
-        <SharedVarsManager
-          vars={sharedVars}
-          openEditId={openEditId}
-          apps={apps}
-          projects={projects}
-          environments={teamEnvironments}
-        />
+        wholeTeam && (
+          <SharedVarsManager
+            vars={sharedVars}
+            openEditId={openEditId}
+            apps={apps}
+            projects={projects}
+            environments={teamEnvironments}
+          />
+        )
       }
     />
   );

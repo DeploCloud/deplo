@@ -266,7 +266,7 @@ export function DeploySourceCard({
           {source === "upload" && (
             <Button
               onClick={saveAndDeploy}
-              disabled={pending || !initialUpload}
+              disabled={pending || !initialUpload || sourceDirty}
             >
               <Rocket className="size-4" />
               {tr("deploy")}

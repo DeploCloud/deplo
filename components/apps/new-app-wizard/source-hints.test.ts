@@ -47,6 +47,35 @@ test("an address typed without https keeps its own host", () => {
       "https://git.example.com/acme/site.git",
       "acme/site",
     ],
+    ["https://site.example.com/site", "https://site.example.com/site", "site"],
+  ]) {
+    const parsed = parseRepo(typed);
+    assert.deepEqual([parsed?.url, parsed?.repo], [url, repo], typed);
+  }
+});
+
+test("a page copied from the browser is cloned from its repository", () => {
+  for (const [typed, url, repo] of [
+    [
+      "https://github.com/acme/app/tree/dev",
+      "https://github.com/acme/app",
+      "acme/app",
+    ],
+    [
+      "https://github.com/acme/app?tab=readme-ov-file",
+      "https://github.com/acme/app",
+      "acme/app",
+    ],
+    [
+      "https://gitlab.com/acme/web/site/-/tree/main",
+      "https://gitlab.com/acme/web/site",
+      "acme/web/site",
+    ],
+    [
+      "https://git.example.com/acme/site/-/blob/main/README.md",
+      "https://git.example.com/acme/site",
+      "acme/site",
+    ],
   ]) {
     const parsed = parseRepo(typed);
     assert.deepEqual([parsed?.url, parsed?.repo], [url, repo], typed);

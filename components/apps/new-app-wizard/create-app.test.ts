@@ -7,7 +7,7 @@ import { withMethodChoice } from "@/lib/apps/build-method";
 import { buildConfigFor } from "@/lib/frameworks";
 import { messagesFor } from "@/lib/i18n/catalog";
 
-import { buildCreateAppInput } from "./create-app";
+import { buildCreateAppInput, withImagePort } from "./create-app";
 
 type Args = Parameters<typeof buildCreateAppInput>[0];
 
@@ -106,4 +106,22 @@ test("an image is created with the port the wizard shows", () => {
   });
   const sent = buildCreateAppInput(args)?.build as { port: number };
   assert.equal(sent.port, 80);
+});
+
+test("an image typed without a tag is created with the port it declares", async (t) => {
+  const args = repoApp({
+    source: "docker-image",
+    dockerImage: "nginx",
+    buildsImage: false,
+    usesGit: false,
+  });
+  const input = buildCreateAppInput(args)!;
+  const answers = [{ status: "exists", port: 80 }, { status: "unknown" }];
+  const asked = t.mock.method(globalThis, "fetch", async () =>
+    Response.json(answers.shift()),
+  );
+  const portOf = (i: typeof input) => (i.build as { port: number }).port;
+  assert.equal(portOf(await withImagePort(input)), 80);
+  assert.match(String(asked.mock.calls[0].arguments[0]), /image=nginx$/);
+  assert.equal(portOf(await withImagePort(input)), 3000, "unread keeps 3000");
 });

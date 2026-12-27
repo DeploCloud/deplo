@@ -116,5 +116,6 @@ export function useBuildConfig({
     prefilledBuild,
     prefilledStart,
     setImagePort,
+    portKnown: imagePort !== null || touched.has("port"),
   };
 }

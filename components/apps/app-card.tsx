@@ -22,7 +22,7 @@ import {
 } from "@/components/shared/inline-rename";
 import { RENAME_APP } from "@/components/apps/app-title";
 import { DeleteAppDialog } from "@/components/apps/delete-app-dialog";
-import { usesComposeStack, cn, repoCredentialMissing } from "@/lib/utils";
+import { cn, repoCredentialMissing } from "@/lib/utils";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import { SecurityShield } from "@/components/security-updates/security-shield";
 import { useFormats } from "@/lib/i18n/format";
@@ -187,7 +187,7 @@ export function AppCard({
     </a>
   ) : (
     <p className="mt-1 truncate text-xs text-muted-foreground">
-      {usesComposeStack(project) ? t("composeApp") : t("application")}
+      {project.composeStack ? t("composeApp") : t("application")}
     </p>
   );
 

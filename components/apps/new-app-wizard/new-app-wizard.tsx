@@ -59,6 +59,7 @@ import {
   checkComposeNameClashes,
   cloneProject,
   submitCreatedApp,
+  withImagePort,
   type ClonedRepo,
 } from "./create-app";
 import { AppNameField, DetailsStep } from "./details-step";
@@ -264,6 +265,7 @@ export function NewAppWizard({
     prefilledBuild,
     prefilledStart,
     setImagePort,
+    portKnown,
   } = useBuildConfig({
     source,
     buildsImage,
@@ -396,7 +398,11 @@ export function NewAppWizard({
           return;
         }
       }
-      await submitCreatedApp(input, { router, source, uploadFile, t });
+      const ready =
+        source === "docker-image" && !useCompose && !portKnown
+          ? await withImagePort(input)
+          : input;
+      await submitCreatedApp(ready, { router, source, uploadFile, t });
     });
   }
 

@@ -2,6 +2,7 @@ import "server-only";
 
 import { RESTORE_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
 import { preloadSummaries, type SummaryPreload } from "../app-graph-load";
+import { usesComposeStack } from "../../utils";
 import type { App, AppStatus } from "../../types/app";
 import type { Deployment } from "../../types/deployment";
 import type { Capability } from "../../types/identity";
@@ -13,6 +14,8 @@ const RESTORING_STALE_MS = RESTORE_RUN_MAX_MS;
 export interface AppSummary extends App {
   latestDeployment: Deployment | null;
   domainCount: number;
+  // A list leaves the compose file out, and the card still names the kind.
+  composeStack: boolean;
 
   capabilities?: Capability[];
   // DEP-279: the App or its team is suspended, so the card offers no action.
@@ -48,6 +51,7 @@ export function summarize(p: App, pre: SummaryPreload): AppSummary {
       ? (pre.latestDeployments.get(p.latestDeploymentId) ?? null)
       : null,
     domainCount: pre.domainCounts.get(p.id) ?? 0,
+    composeStack: usesComposeStack(p),
   };
 }
 

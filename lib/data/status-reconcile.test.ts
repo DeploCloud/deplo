@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { reconcileStatus } from "./apps/summary";
+import { reconcileStatus, summarize } from "./apps/summary";
+import type { App } from "../types/app";
 import {
   BACKUP_RUN_MAX_MS,
   RESTORE_RUN_MAX_MS,
@@ -53,4 +54,20 @@ test("reconcileStatus: a stale 'restoring' self-heals to 'error'", () => {
     reconcileStatus("restoring", at(RESTORE_RUN_MAX_MS + 60_000), NOW),
     "error",
   );
+});
+
+test("the summary says an App runs a compose file, whatever its source", () => {
+  const none = { latestDeployments: new Map(), domainCounts: new Map() };
+  const app = (compose: string | null) =>
+    ({
+      id: "prj_1",
+      status: "active",
+      updatedAt: at(0),
+      source: "git",
+      repo: { repo: "acme/shop" },
+      dockerImage: null,
+      compose,
+    }) as unknown as App;
+  assert.equal(summarize(app("services: {}"), none).composeStack, true);
+  assert.equal(summarize(app(null), none).composeStack, false);
 });

@@ -278,6 +278,20 @@ export function checkComposeNameClashes({
   );
 }
 
+/** The port an image declares, asked at create: a name without a tag is never looked up while typing. */
+export async function withImagePort(
+  input: CreateAppVariables,
+): Promise<CreateAppVariables> {
+  const image = encodeURIComponent(String(input.dockerImage));
+  const port = await fetch(`/api/registry/images?action=exists&image=${image}`)
+    .then((res) => res.json())
+    .then((d: { port?: number | null }) => d.port)
+    .catch(() => null);
+  return port
+    ? { ...input, build: { ...(input.build as object), port } }
+    : input;
+}
+
 export async function submitCreatedApp(
   input: CreateAppVariables,
   {

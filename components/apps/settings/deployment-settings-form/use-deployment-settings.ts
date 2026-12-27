@@ -4,10 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useRouter } from "@/lib/nav";
-import {
-  watchPathsToArray,
-  type GitDeployOptionsValue,
-} from "@/components/apps/git-deploy-options";
+import type { GitDeployOptionsValue } from "@/components/apps/git-deploy-options";
 import type { GithubSelection } from "@/components/apps/github-repo-picker";
 import type { GitSourceValue } from "@/components/apps/git-source-picker";
 import type { CurrentUpload } from "@/components/apps/upload-input";
@@ -25,7 +22,6 @@ import type {
 import type { DeploySource } from "@/lib/types/app";
 import type { BuildConfig, GitRepo } from "@/lib/types/build";
 import type { GitProviderChoice } from "@/lib/types/git";
-import { deploySourceEnumName } from "@/lib/types/app";
 import { methodChoice } from "@/lib/apps/build-method";
 import { usesPastedCompose } from "@/lib/utils";
 import {
@@ -34,7 +30,7 @@ import {
 } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 import { same } from "@/components/shared/save-bar/draft-model";
-import { rebaseForm, serverForm } from "./server-form";
+import { rebaseForm, serverForm, sourceInput } from "./server-form";
 import { computeSourceKey, normalizedGitOptions } from "./source-key";
 
 const buildKey = (build: BuildConfig) =>
@@ -278,48 +274,18 @@ export function useDeploymentSettings(
   async function writeSource(): Promise<boolean> {
     const committedSourceKey = currentSourceKey;
     const committedTriggerKey = currentTriggerKey;
-    if (source === "upload") {
-      // The archive saved itself when it was uploaded.
-      setSavedSourceKey(committedSourceKey);
-      setSavedTriggerKey(committedTriggerKey);
-      return rootCardVisible && rootDirty ? writeRootDir() : true;
-    }
-    let repo: GitRepo | null = null;
-    if (usesGithubApp && ghSelection) {
-      repo = {
-        provider: "github",
-        url: `https://github.com/${ghSelection.fullName}`,
-        repo: ghSelection.fullName,
-        branch: ghSelection.branch || "main",
-        installationId: ghSelection.installationId,
-      };
-    } else if (usesGitUrl) {
-      repo = {
-        provider: gitValue.provider as GitRepo["provider"],
-        url: gitValue.url,
-        repo: gitValue.repo,
-        branch: gitValue.branch || "main",
-        connectionId: gitValue.connectionId,
-      };
-    }
-    if (repo) {
-      repo = {
-        ...repo,
-        triggerType: gitOptions.triggerType,
-        watchPaths: watchPathsToArray(gitOptions.watchPaths),
-        submodules: gitOptions.submodules,
-      };
-    }
     const res = await gqlAction(
       `mutation($id: ID!, $input: UpdateSourceInput!) { updateAppSource(id: $id, input: $input) { id } }`,
       {
         id: appId,
-        input: {
-          source: deploySourceEnumName(source),
-          dockerImage: source === "docker-image" ? dockerImage.trim() : null,
-          repo,
-          compose: source === "compose" ? compose : undefined,
-        },
+        input: sourceInput({
+          source,
+          gitValue,
+          dockerImage,
+          ghSelection,
+          compose,
+          gitOptions,
+        }),
       },
     );
     if (!res.ok) {

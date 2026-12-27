@@ -62,6 +62,7 @@ import type {
 } from "@/components/env/shared-var-wizard/types";
 import { SharedVarWizardBody } from "@/components/env/shared-var-wizard/wizard-body";
 import { DatabaseTab } from "@/components/env/database-tab";
+import { LoadFailed } from "@/components/shared/load-failed";
 import type { EnvVarDTO } from "@/lib/types/env";
 import type { AppSharedVarDTO } from "@/lib/data/shared-vars/app-view";
 import type { TeamEnvironment } from "@/lib/data/environments";
@@ -437,11 +438,12 @@ function SharedTab({
   const [fetched, setFetched] = React.useState<LinkableSharedVar[] | null>(
     null,
   );
+  const [error, setError] = React.useState("");
   const [query, setQuery] = React.useState("");
   const vars = sharedVars ?? fetched;
 
   React.useEffect(() => {
-    if (!active || sharedVars) return;
+    if (!active || sharedVars || error) return;
     let alive = true;
     gql<{ sharedVarsForApp: LinkableSharedVar[] }>(
       `query($appId: ID!) {
@@ -453,11 +455,11 @@ function SharedTab({
       { appId },
     )
       .then((d) => alive && setFetched(d.sharedVarsForApp))
-      .catch(() => alive && setFetched([]));
+      .catch((e: Error) => alive && setError(e.message));
     return () => {
       alive = false;
     };
-  }, [appId, active, sharedVars]);
+  }, [appId, active, sharedVars, error]);
 
   const q = query.trim().toLowerCase();
   const filtered = vars?.filter((v) => v.key.toLowerCase().includes(q)) ?? null;
@@ -467,7 +469,9 @@ function SharedTab({
       <div
         className={cn("space-y-3 overflow-y-auto px-6 py-4", PANEL_BODY_MAX)}
       >
-        {vars === null ? (
+        {error ? (
+          <LoadFailed error={error} onRetry={() => setError("")} />
+        ) : vars === null ? (
           <div className="space-y-2 py-2">
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="h-12 w-full rounded-lg" />

@@ -1,3 +1,15 @@
+import {
+  isServerDisconnected,
+  subscribeServerConnection,
+} from "@/lib/server-connection";
+
+/** Runs `reopen` when the panel answers again after being away: no stream outlives that. */
+export function onServerBack(reopen: () => void): () => void {
+  return subscribeServerConnection(() => {
+    if (!isServerDisconnected()) reopen();
+  });
+}
+
 // A beacon is a POST, and these routes close a session only on DELETE.
 export function closeStreamSession(base: string, sessionId: string): void {
   fetch(`${base}?sessionId=${encodeURIComponent(sessionId)}`, {

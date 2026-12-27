@@ -102,7 +102,8 @@
     "connectingTitle": "Conectando ao console",
     "connectingDescription": "A App acabou de iniciar, conectando agora.",
     "notRunningTitle": "A App não está em execução",
-    "notRunningDescription": "Faça deploy desta App e volte para abrir um console nela."
+    "notRunningDescription": "Faça deploy desta App e volte para abrir um console nela.",
+    "failedDescription": "A App ainda não está respondendo. Tente de novo em instantes."
   },
   "image": {
     "searchingTags": "Buscando tags",

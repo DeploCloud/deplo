@@ -10,7 +10,7 @@ import { withIntl } from "@/lib/i18n/render-test-helpers";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import { AppCard } from "./app-card";
 
-const app = (readOnly: boolean) =>
+const app = (readOnly: boolean, extra: object = {}) =>
   ({
     id: "prj_web",
     name: "web",
@@ -24,9 +24,10 @@ const app = (readOnly: boolean) =>
     productionUrl: null,
     capabilities: ["view"],
     readOnly,
+    ...extra,
   }) as unknown as AppSummary;
 
-const card = (readOnly: boolean, view: "grid" | "list") =>
+const card = (readOnly: boolean, view: "grid" | "list", extra?: object) =>
   renderToStaticMarkup(
     withIntl(
       createElement(
@@ -38,7 +39,7 @@ const card = (readOnly: boolean, view: "grid" | "list") =>
           createElement(
             TooltipProvider,
             null,
-            createElement(AppCard, { project: app(readOnly), view }),
+            createElement(AppCard, { project: app(readOnly, extra), view }),
           ),
         ),
       ),
@@ -51,4 +52,16 @@ test("a suspended App's card shows the Suspended badge, not a bare dot", () => {
     assert.match(card(true, view), />Suspended</);
     assert.doesNotMatch(card(false, view), /Suspended/);
   }
+});
+
+test("an App that deploys its own compose file says so without carrying the file", () => {
+  const upload = { source: "upload", dockerImage: null };
+  assert.match(
+    card(false, "grid", { ...upload, composeStack: true }),
+    />Compose app</,
+  );
+  assert.match(
+    card(false, "grid", { ...upload, composeStack: false }),
+    />Application</,
+  );
 });

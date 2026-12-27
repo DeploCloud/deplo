@@ -102,7 +102,8 @@
     "connectingTitle": "Connecting to the console",
     "connectingDescription": "The app just started, attaching now.",
     "notRunningTitle": "App is not running",
-    "notRunningDescription": "Deploy this app, then come back to open a console in it."
+    "notRunningDescription": "Deploy this app, then come back to open a console in it.",
+    "failedDescription": "The app isn't answering yet. Try again in a moment."
   },
   "image": {
     "searchingTags": "Searching tags",
