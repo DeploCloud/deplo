@@ -175,7 +175,7 @@ function PasskeyFacts({ passkey: p }: { passkey: PasskeyDTO }) {
   );
 }
 
-function AddPasskeyDialog({
+export function AddPasskeyDialog({
   trigger,
   panelUrl,
   rpId,
@@ -183,7 +183,7 @@ function AddPasskeyDialog({
   open,
   onOpenChange: setOpen,
 }: {
-  trigger: React.ReactNode;
+  trigger?: React.ReactNode;
   panelUrl: string | null;
   rpId: string | null;
   needsCode: boolean;
@@ -198,13 +198,13 @@ function AddPasskeyDialog({
   const [code, setCode] = React.useState("");
   const [name, setName] = React.useState("");
 
-  function onOpenChange(next: boolean) {
-    if (next) setName(describeUserAgent(navigator.userAgent).label);
-    else {
-      setPassword("");
-      setCode("");
-    }
-    setOpen(next);
+  const [wasOpen, setWasOpen] = React.useState(false);
+  // Opened from its button, a menu or the lock screen, it starts from this device's name.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setName(describeUserAgent(navigator.userAgent).label);
+    setPassword("");
+    setCode("");
   }
 
   async function add() {
@@ -244,7 +244,7 @@ function AddPasskeyDialog({
     <ConfirmAction
       trigger={trigger}
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={setOpen}
       title={t("add")}
       description={t("addDescription")}
       confirmLabel={t("add")}

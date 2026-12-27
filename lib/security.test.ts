@@ -10,6 +10,7 @@ import {
   clearLoginLimits,
   loginAccountLimits,
   rateLimit,
+  refundRateLimit,
   sweepRateLimits,
 } from "./security";
 
@@ -146,4 +147,15 @@ test("sign-in: past the hour's allowance an account waits, and a right password 
   assert.equal(await attempt(), false, "the hour's allowance is spent");
   await clearLoginLimits(email);
   assert.equal(await attempt(), true);
+});
+
+test("a right code gives its attempt back, so an office on one address is not locked out", async () => {
+  const opts = { limit: 2, windowMs: 60_000 };
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await rateLimit("2fa:office", opts)).ok, true);
+    await refundRateLimit("2fa:office");
+  }
+  await rateLimit("2fa:office", opts);
+  await rateLimit("2fa:office", opts);
+  assert.equal((await rateLimit("2fa:office", opts)).ok, false);
 });

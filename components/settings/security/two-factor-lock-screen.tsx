@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import Link from "@/components/ui/link";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -16,20 +15,28 @@ import { DocsLink } from "@/components/ui/docs-link";
 const TwoFactorWizard = dynamic(() =>
   import("./two-factor-wizard").then((m) => m.TwoFactorWizard),
 );
+const AddPasskeyDialog = dynamic(() =>
+  import("./passkeys-row").then((m) => m.AddPasskeyDialog),
+);
 
 export function TwoFactorLockScreen({
   reason = "",
   otherTeams = [],
   hasPasskey = false,
   staff = false,
+  panelUrl = null,
+  rpId = null,
 }: {
   reason?: string;
   staff?: boolean;
   otherTeams?: TeamLink[];
   hasPasskey?: boolean;
+  panelUrl?: string | null;
+  rpId?: string | null;
 }) {
   const t = useTranslations("security.lock");
   const [wizard, setWizard] = React.useState(false);
+  const [passkey, setPasskey] = React.useState(false);
 
   return (
     <div className="flex min-h-svh items-center justify-center p-6">
@@ -50,18 +57,19 @@ export function TwoFactorLockScreen({
         {!hasPasskey && (
           <Button onClick={() => setWizard(true)}>{t("turnOn")}</Button>
         )}
-        {(!staff || hasPasskey) && (
+        {(hasPasskey || (!staff && rpId)) && (
           <p className="text-sm text-balance text-muted-foreground">
             {hasPasskey
               ? t("usePasskey")
               : t.rich("addPasskey", {
                   link: (c) => (
-                    <Link
-                      href="/settings/security"
-                      className="underline underline-offset-4 hover:text-foreground"
+                    <button
+                      type="button"
+                      onClick={() => setPasskey(true)}
+                      className="cursor-pointer underline underline-offset-4 hover:text-foreground"
                     >
                       {c}
-                    </Link>
+                    </button>
                   ),
                 })}
           </p>
@@ -78,6 +86,15 @@ export function TwoFactorLockScreen({
       </ScreenMessage>
 
       <TwoFactorWizard open={wizard} onOpenChange={setWizard} />
+      {rpId && (
+        <AddPasskeyDialog
+          panelUrl={panelUrl}
+          rpId={rpId}
+          needsCode={false}
+          open={passkey}
+          onOpenChange={setPasskey}
+        />
+      )}
     </div>
   );
 }

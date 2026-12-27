@@ -118,6 +118,16 @@ export async function clearRateLimits(rawKeys: string[]): Promise<void> {
   } catch {}
 }
 
+/** Gives back one attempt: a right code is no guess, and an office shares one address. */
+export async function refundRateLimit(rawKey: string): Promise<void> {
+  try {
+    await getDb()
+      .update(rateLimits)
+      .set({ count: sql`greatest(0, ${rateLimits.count} - 1)` })
+      .where(eq(rateLimits.key, storedKey(rawKey)));
+  } catch {}
+}
+
 export async function sweepRateLimits(): Promise<void> {
   try {
     await getDb().execute(

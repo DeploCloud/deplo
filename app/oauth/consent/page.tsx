@@ -9,12 +9,20 @@ import { listScopeTree } from "@/lib/data/tokens/scope-tree";
 import { requireActiveTeamId } from "@/lib/membership";
 import { rebuildOauthQuery } from "@/lib/auth/oauth-query";
 import { publicBaseUrl } from "@/lib/public-url";
+import { listMyTeams } from "@/lib/data/teams";
+import { UserError } from "@/lib/i18n/user-error";
+import { lockedTeamScreen } from "@/components/teams/team-gate";
 import { ConsentForm } from "@/components/oauth/consent-form";
 import { ConsentRefusal } from "@/components/oauth/consent-refusal";
 
 export async function generateMetadata() {
   const t = await getTranslations("oauth.consent");
   return { title: t("authorize") };
+}
+
+async function scopeTreeHere() {
+  const activeTeamId = await requireActiveTeamId();
+  return { activeTeamId, tree: await listScopeTree() };
 }
 
 export default async function OAuthConsentPage(props: {
@@ -46,20 +54,24 @@ export default async function OAuthConsentPage(props: {
       <ConsentRefusal title={t("unknownTitle")} detail={t("unknownDetail")} />
     );
 
-  const [tree, activeTeamId, connectableTeamIds] = await Promise.all([
-    listScopeTree(),
-    requireActiveTeamId(),
-    listConnectableTeamIds(),
-  ]);
-
-  if (connectableTeamIds.length === 0)
-    return (
-      <ConsentRefusal
-        clientName={client.name}
-        title={t("noTeamsTitle")}
-        detail={t("noTeamsDetail")}
-      />
-    );
+  const noTeams = (
+    <ConsentRefusal
+      clientName={client.name}
+      title={t("noTeamsTitle")}
+      detail={t("noTeamsDetail")}
+    />
+  );
+  const connectableTeamIds = await listConnectableTeamIds();
+  let shown: Awaited<ReturnType<typeof scopeTreeHere>>;
+  try {
+    shown = await scopeTreeHere();
+  } catch (e) {
+    // No team, or only part of this one.
+    if (e instanceof UserError) return noTeams;
+    return lockedTeamScreen(e, user, await listMyTeams());
+  }
+  if (connectableTeamIds.length === 0) return noTeams;
+  const { tree, activeTeamId } = shown;
 
   return (
     <ConsentForm

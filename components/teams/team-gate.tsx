@@ -6,6 +6,7 @@ import {
   TwoFactorRequiredError,
 } from "@/lib/membership";
 import { userHasPasskey } from "@/lib/passkey-policy";
+import { passkeyRelyingParty, publicBaseUrl } from "@/lib/public-url";
 import { adminAwaitingTwoFactor } from "@/lib/auth/staff-two-factor";
 import { FinishSetupScreen } from "@/components/auth/finish-setup-screen";
 import { TwoFactorLockScreen } from "@/components/settings/security/two-factor-lock-screen";
@@ -42,6 +43,8 @@ export async function lockedTeamScreen(
       <TwoFactorLockScreen
         reason={e.reason}
         hasPasskey={await userHasPasskey(user.id)}
+        panelUrl={publicBaseUrl()}
+        rpId={passkeyRelyingParty()?.rpId ?? null}
         otherTeams={teams
           .filter((t) => t.id !== e.teamId)
           .map((t) => ({

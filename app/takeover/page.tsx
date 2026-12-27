@@ -8,7 +8,7 @@ import {
   takeoverDataLoss,
   takeoverStatus,
 } from "@/lib/data/takeover";
-import { getTeamIdentity } from "@/lib/data/teams";
+import { getTeamIdentity, listMyTeams } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
   listServerChoices,
@@ -28,7 +28,10 @@ import { TakeoverPreflight } from "@/components/takeover/takeover-preflight";
 import { sourceCopy } from "@/components/settings/migrations/sources";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { AuthChrome } from "@/components/auth/auth-chrome";
-import { staffLockScreen } from "@/components/teams/team-gate";
+import {
+  lockedTeamScreen,
+  staffLockScreen,
+} from "@/components/teams/team-gate";
 import { formatHostPort } from "@/lib/host-address";
 
 export async function generateMetadata() {
@@ -51,6 +54,13 @@ export default async function TakeoverPage() {
   await noteBrowserReached();
   const staffLock = await staffLockScreen(user.id);
   if (staffLock) return staffLock;
+
+  // An owner made by the installer still has its temporary password.
+  try {
+    await getTeamIdentity();
+  } catch (e) {
+    return lockedTeamScreen(e, user, await listMyTeams());
+  }
 
   const sourceUrl = takeoverSourceUrl(status.platform);
 

@@ -38,6 +38,7 @@ import {
   clearLoginLimits,
   loginAccountLimits,
   rateLimit,
+  refundRateLimit,
   tooManyAttempts,
 } from "@/lib/security";
 import { clientAddressKey } from "@/lib/http/client-address";
@@ -237,6 +238,7 @@ builder.mutationFields((t) => ({
         void noteFailedLogin(who);
         throw res.error;
       }
+      await refundRateLimit(await clientKey("2fa"));
       return { viewer: await getCurrentUser() };
     },
   }),
@@ -268,6 +270,7 @@ builder.mutationFields((t) => ({
       if (limited) throw limited;
       const res = await verifyPasskeyLogin(response);
       if (!res.ok) throw res.error ?? userError("auth.signIn.passkeyFailed");
+      await refundRateLimit(await clientKey("passkey-verify"));
       return { viewer: await getCurrentUser() };
     },
   }),

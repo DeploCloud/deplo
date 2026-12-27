@@ -185,7 +185,8 @@ export function AccountStep({
   const tc = useTranslations("common");
   const handle = draftHandle(draft);
   const pictureChoice = avatarChoiceFromValue(draft.image);
-  const bad = handle ? validateUsername(handle) : null;
+  // A name with no Latin letter makes no username: say so instead of a Continue that never lights up.
+  const bad = handle || draft.name.trim() ? validateUsername(handle) : null;
   const handleError = draft.handleEdited ? bad : null;
   const nameError = draft.handleEdited ? null : bad;
   const mismatch =
