@@ -9,14 +9,14 @@ import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 import {
   ActivityRow,
-  clock,
   dayKey,
   dayLabel,
   foldRuns,
   mentionAt,
-  stamp,
   type ActivityItem,
 } from "./activity-timeline";
+import { clock, stamp } from "./activity-clock";
+import { readerIso } from "@/lib/utils";
 
 const format = createFormatter({ locale: "en", onError: () => {} });
 const t = createTranslator({
@@ -126,6 +126,26 @@ test("foldRuns only folds NEIGHBOURS, so the trail keeps its order", () => {
       ["c", 1],
     ],
   );
+});
+
+test("the reader's day starts at the reader's midnight", () => {
+  const tz = process.env.TZ;
+  process.env.TZ = "Europe/Rome";
+  try {
+    const late = "2026-08-02T22:30:00.000Z";
+    assert.equal(dayKey(readerIso(late, true)), "2026-08-03");
+    assert.equal(clock(readerIso(late, true)), "00:30");
+    assert.equal(readerIso(late, false), late);
+    const items = [
+      row({ id: "b", createdAt: late }),
+      row({ id: "a", createdAt: "2026-08-02T21:30:00.000Z" }),
+    ];
+    assert.equal(foldRuns(items).length, 1);
+    assert.equal(foldRuns(items, true).length, 2);
+  } finally {
+    if (tz === undefined) delete process.env.TZ;
+    else process.env.TZ = tz;
+  }
 });
 
 test("foldRuns never folds across a day heading", () => {

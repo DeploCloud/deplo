@@ -10,13 +10,14 @@ import { AppLogo } from "@/components/shared/project-logo";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { ACTIVITY_ICON, UNKNOWN_ACTIVITY_ICON } from "@/lib/activity-types";
 import type { ActivityWords } from "@/lib/activity-filter";
-import { cn, gitProfileUrl } from "@/lib/utils";
+import { cn, gitProfileUrl, readerIso } from "@/lib/utils";
 import type { Activity, ActivityRun, ActivityType } from "@/lib/types/activity";
 import type { DatabaseType } from "@/lib/types/database";
 import type { VarAuthor } from "@/lib/types/identity";
 import { useFormats, type Formatter } from "@/lib/i18n/format";
 import { Details, DetailsChevron } from "@/components/motion/details";
 import { ExtensionIcon } from "@/components/layout/extension-pages";
+import { ActivityClock } from "./activity-clock";
 import { RunDetails } from "./activity-run";
 
 export interface ActivityItem {
@@ -156,28 +157,11 @@ function messageWithLink(
   );
 }
 
-export function stamp(format: Formatter, iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return format.dateTime(d, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "UTC",
-  });
-}
-
-export function clock(iso: string): string {
-  return /T(\d{2}:\d{2})/.exec(iso)?.[1] ?? "";
-}
-
 export function dayKey(createdAt: string): string {
   return createdAt.slice(0, 10);
 }
 
-/** "Today", "Yesterday" or the weekday, then the date; UTC like `stamp`. */
+/** "Today", "Yesterday" or the weekday, then the date, of two days already read on one clock. */
 export function dayLabel(
   t: ActivityWords,
   format: Formatter,
@@ -272,7 +256,6 @@ export function ActivityRow({
 }) {
   const t = useTranslations("monitoring.activity");
   const f = useFormats();
-  const format = useFormatter();
   const entries = repeats ?? [item];
   const many = entries.length > 1;
   const sentence = messageWithLink(item, appLinks, databaseLinks, showMark);
@@ -345,11 +328,11 @@ export function ActivityRow({
       <span className={cn(meta, "tabular-nums")}>
         <Bone loading={loading}>
           ·{" "}
-          {many
-            ? t("times", { count: entries.length })
-            : full
-              ? clock(item.createdAt)
-              : stamp(format, item.createdAt)}
+          {many ? (
+            t("times", { count: entries.length })
+          ) : (
+            <ActivityClock iso={item.createdAt} full={full} />
+          )}
         </Bone>
       </span>
     </>
@@ -390,9 +373,7 @@ export function ActivityRow({
                     dateTime={entry.createdAt}
                     className={cn("shrink-0 tabular-nums", !full && "text-xs")}
                   >
-                    {full
-                      ? clock(entry.createdAt)
-                      : stamp(format, entry.createdAt)}
+                    <ActivityClock iso={entry.createdAt} full={full} />
                   </time>
                   {entry.run && (
                     <div className="min-w-0 flex-1">{runDetails(entry)}</div>
@@ -420,6 +401,7 @@ export function ActivityRow({
 
 export function foldRuns(
   items: ActivityItem[],
+  local = false,
 ): { item: ActivityItem; items: ActivityItem[] }[] {
   const runs: { item: ActivityItem; items: ActivityItem[] }[] = [];
   for (const item of items) {
@@ -432,7 +414,8 @@ export function foldRuns(
       last.item.databaseId === item.databaseId &&
       last.item.run?.failure === item.run?.failure &&
       last.item.run?.extensionName === item.run?.extensionName &&
-      dayKey(last.item.createdAt) === dayKey(item.createdAt)
+      dayKey(readerIso(last.item.createdAt, local)) ===
+        dayKey(readerIso(item.createdAt, local))
     )
       last.items.push(item);
     else runs.push({ item, items: [item] });
@@ -477,6 +460,7 @@ export function ActivityTimeline({
   databaseLinks,
   children,
   loading = false,
+  local = false,
 }: {
   items: ActivityItem[];
   variant?: "full" | "compact";
@@ -486,14 +470,16 @@ export function ActivityTimeline({
   databaseLinks?: DatabaseLinks;
   children?: React.ReactNode;
   loading?: boolean;
+  /** Days split at the reader's midnight: a client caller passes `useHydrated()`. */
+  local?: boolean;
 }) {
   const full = variant === "full";
   const size = full ? "lg" : "md";
-  const today = dayKey(new Date().toISOString());
+  const today = dayKey(readerIso(new Date().toISOString(), local));
   const rows: React.ReactNode[] = [];
   let day = "";
-  for (const run of foldRuns(items)) {
-    const key = dayKey(run.item.createdAt);
+  for (const run of foldRuns(items, local)) {
+    const key = dayKey(readerIso(run.item.createdAt, local));
     if (full && key !== day)
       rows.push(
         <DayHeading

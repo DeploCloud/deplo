@@ -11,16 +11,23 @@ export function formatBytes(bytes: number): string {
   return prettyBytes(Math.max(0, bytes), { binary: true });
 }
 
-/** The reader's own clock once `local`; the server render only knows UTC, so pass `useHydrated()`. */
+/**
+ * An instant written as the reader's own clock shows it, once `local`: its date and time parts are theirs, not UTC's.
+ * The server render only knows UTC, so pass `useHydrated()`.
+ */
+export function readerIso(iso: string, local: boolean): string {
+  const at = new Date(iso);
+  if (!local || Number.isNaN(at.getTime())) return iso;
+  return new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString();
+}
+
 export function formatClockTime(
   ts: string,
   { local, millis = false }: { local: boolean; millis?: boolean },
 ): string {
   const at = new Date(ts);
   if (Number.isNaN(at.getTime())) return "";
-  const shift = local ? at.getTimezoneOffset() * 60_000 : 0;
-  const iso = new Date(at.getTime() - shift).toISOString();
-  return iso.slice(11, millis ? 23 : 19);
+  return readerIso(at.toISOString(), local).slice(11, millis ? 23 : 19);
 }
 
 export function formatBuildDuration(ms: number | null): string {

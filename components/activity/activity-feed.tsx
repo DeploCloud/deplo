@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { gqlAction } from "@/lib/graphql-client";
@@ -156,9 +157,11 @@ export function ActivityFeed({
     return () => io.disconnect();
   }, [done, loading, error, loadMore, items]);
 
+  const local = useHydrated();
   return (
     <ActivityTimeline
       items={items}
+      local={local}
       appLinks={appLinks}
       databaseLinks={databaseLinks}
       showActor={showActor}
