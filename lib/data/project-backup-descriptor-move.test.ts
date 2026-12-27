@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { appMoveLeftBehind } from "./project-backup-descriptor";
+import {
+  appCheckoutFolders,
+  appMoveLeftBehind,
+} from "./project-backup-descriptor";
 import type { App } from "../types/app";
 
 const app = (patch: Partial<App>): App =>
@@ -14,14 +17,13 @@ const app = (patch: Partial<App>): App =>
     ...patch,
   }) as App;
 
-test("a move names the repository folders a source-built stack writes, which stay behind", () => {
-  const compose = `services:\n  app:\n    build: ./app\n    volumes: ["./data:/data", "./conf:/etc/x:ro", "cache:/c"]\nvolumes:\n  cache: {}\n`;
-  assert.deepEqual(appMoveLeftBehind(app({ compose }), ""), [
-    "folder ./data of the repository's copy on that server",
-  ]);
-  // A pasted stack keeps those folders in its Files, which a move does carry.
+test("the repository folders a source-built stack writes are the ones its move carries", () => {
+  const compose = `services:\n  app:\n    build: ./app\n    volumes: ["./data:/data", "./conf:/etc/x:ro", "cache:/c"]\n  job:\n    image: busybox\n    volumes: ["./data:/in"]\nvolumes:\n  cache: {}\n`;
+  assert.deepEqual(appCheckoutFolders(app({ compose })), ["data"]);
+  assert.deepEqual(appMoveLeftBehind(app({ compose }), ""), []);
+  // A pasted stack keeps those folders in its Files, which a move copies on their own.
   assert.deepEqual(
-    appMoveLeftBehind(app({ source: "compose", repo: null, compose }), ""),
+    appCheckoutFolders(app({ source: "compose", repo: null, compose })),
     [],
   );
 });

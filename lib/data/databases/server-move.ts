@@ -11,6 +11,7 @@ import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { markLinkedAppsPending } from "../database-links";
 import { encryptSecret } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
+import { waitForReturningLinks } from "../../infra/agent-link/registry";
 import { buildConnectionString } from "../../deploy/database-compose";
 import {
   migrateWorkloadData,
@@ -374,7 +375,9 @@ export async function startAfterCutMoves(): Promise<string[]> {
   const started: string[] = [];
   await mapLimit(rows, 4, async (db) => {
     try {
+      await waitForReturningLinks([db.serverId]);
       if ((await stackStateOn(db.serverId, db)) !== "stopped") return;
+      await waitForReturningLinks(reachable);
       const elsewhere = await Promise.all(
         reachable
           .filter((id) => id !== db.serverId)

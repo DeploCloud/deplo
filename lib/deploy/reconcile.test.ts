@@ -168,6 +168,30 @@ test("an app that waits for a deploy nobody asked for is let go", async () => {
   });
 });
 
+test("a preview that waits for a deploy nobody asked for is let go", async () => {
+  await seedApp(db, { id: "prj_1", status: "active" });
+  for (const [i, id] of ["prv_half", "prv_1"].entries())
+    await seedPreview(db, {
+      id,
+      appId: "prj_1",
+      prNumber: i + 1,
+      status: "queued",
+    });
+  await seedDeployment(db, {
+    id: "dpl_p",
+    appId: "prj_1",
+    status: "queued",
+    previewId: "prv_1",
+    environment: "preview",
+  });
+  await reconcileInFlightDeployments();
+  const rows = await db.select().from(appPreviews);
+  assert.deepEqual(Object.fromEntries(rows.map((p) => [p.id, p.status])), {
+    prv_half: "error",
+    prv_1: "queued",
+  });
+});
+
 test("reconcile is idempotent - a second run finds nothing", async () => {
   await seedApp(db, { id: "prj_1", status: "active" });
   await seedDeployment(db, { id: "dpl_x", appId: "prj_1", status: "ready" });

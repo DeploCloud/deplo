@@ -17,6 +17,14 @@ import {
 import { applyTeamSuspension } from "../team-lifecycle/suspension";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
+import {
+  admitLink,
+  doorClosed,
+  doorOpened,
+  linkEnded,
+  linkGeneration,
+  type AgentLink,
+} from "../../infra/agent-link/registry";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { seedProject } from "../tokens/tokens-test-helpers";
 import { seedServer, SERVER_1 } from "../app-graph-test-helpers";
@@ -349,4 +357,34 @@ test("a database whose move a restart cut runs again on its server, one stopped 
   assert.deepEqual(startedKeys, [`${SERVER_1} db-main`]);
   await pg.exec(`update teams set suspended_at = now()`);
   assert.deepEqual(await startAfterCutMoves(), []);
+});
+
+test("a cut move is undone once its servers have linked again", async () => {
+  const linked = new Set<string>();
+  __setAgentConnectorForTest(async (server) => {
+    if (!linked.has(server)) throw new Error("not linked yet");
+    return {
+      listInstances: async (id: string) => [
+        { name: id, running: false, state: "exited" },
+      ],
+      startStack: async () => ({ ok: true, error: "" }),
+      close() {},
+    } as unknown as AgentConnection;
+  });
+  doorOpened();
+  try {
+    const undone = startAfterCutMoves();
+    await setTimeout(20);
+    for (const id of [SERVER_1, SERVER_2]) {
+      linked.add(id);
+      const link: AgentLink = {
+        serverId: id,
+        close: () => linkEnded(link, "closed"),
+      } as unknown as AgentLink;
+      admitLink(link, linkGeneration(id));
+    }
+    assert.deepEqual(await undone, ["db_main"]);
+  } finally {
+    doorClosed();
+  }
 });

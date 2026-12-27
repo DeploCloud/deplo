@@ -126,6 +126,16 @@ export function waitForLink(
   });
 }
 
+/** After a restart: waits for these servers' agents to link again, as long as one may still be on its way. */
+export async function waitForReturningLinks(
+  serverIds: Iterable<string>,
+): Promise<void> {
+  const opened = registry.doorOpenedAt;
+  if (opened === null) return;
+  const left = opened + LINK_SETTLE_MS - Date.now();
+  await Promise.all([...new Set(serverIds)].map((id) => waitForLink(id, left)));
+}
+
 /** Link up and down, for server status. Returns the unsubscribe. */
 export function onAgentLink(listener: (e: AgentLinkEvent) => void): () => void {
   registry.listeners.add(listener);

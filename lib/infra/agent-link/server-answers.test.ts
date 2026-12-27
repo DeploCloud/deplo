@@ -12,6 +12,7 @@ import {
   linkEnded,
   linkGeneration,
   serverAnswers,
+  waitForReturningLinks,
   type AgentLink,
 } from "./registry";
 import { LINK_SETTLE_MS, LINK_SILENT_MS } from "./protocol";
@@ -75,4 +76,25 @@ test("a link that just dropped still answers until its silence runs out", () => 
   assert.ok(admitLink(old, linkGeneration(SERVER)));
   old.close(1000, "done");
   assert.equal(serverAnswers(SERVER), false);
+});
+
+test("after a restart an agent is waited for until it links, and no longer than it may take", async () => {
+  doorClosed();
+  await waitForReturningLinks([SERVER]);
+  doorOpened(Date.now() - LINK_SETTLE_MS + 60);
+  const before = Date.now();
+  await waitForReturningLinks([SERVER]);
+  assert.ok(Date.now() - before >= 50, "it was still on its way");
+  await waitForReturningLinks([SERVER]);
+  assert.ok(Date.now() - before < LINK_SETTLE_MS, "settled: nothing to wait");
+  doorOpened();
+  const waiting = waitForReturningLinks([SERVER, SERVER]);
+  assert.ok(
+    admitLink(
+      fakeLink(() => Date.now()),
+      linkGeneration(SERVER),
+    ),
+  );
+  await waiting;
+  assert.ok(Date.now() - before < LINK_SETTLE_MS, "the link ended the wait");
 });

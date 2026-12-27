@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -17,10 +17,12 @@ import { serverWildcardIp } from "./servers/addresses";
 import { stopPreviewsForServerChange } from "../deploy/preview-lifecycle/close";
 import type { App } from "../types/app";
 import { recordActivity } from "./activity";
+import { carryCheckoutData } from "./apps/stack-release";
 import { loadAppGraph, loadDomainsForApp } from "./app-graph-load";
 import { clearDataCopyError, markDataCopyFailed } from "./data-copy";
 import { withKeyedLock } from "./keyed-mutex";
 import {
+  appCheckoutFolders,
   appHasFilesDir,
   appMoveLeftBehind,
   appMoveVolumeNames,
@@ -30,7 +32,12 @@ import {
 import { stopWaiting } from "./ip-pool/binding";
 import { heldByTeamOn, waitFor } from "./ip-pool/foreign";
 import { getServerById } from "./servers/roster";
-import { dropTeardown, teardownOrQueue } from "./teardown-queue";
+import {
+  dropTeardown,
+  enqueueTeardowns,
+  teardownOrQueue,
+  type TeardownEntry,
+} from "./teardown-queue";
 import {
   destroyStackOn,
   filesDirHasContent,
@@ -148,15 +155,17 @@ async function runMigration(
       ? hold(app, { fromName, toName, error: e, newStopped: false }, emit)
       : rollback(
           app,
-          { fromName, toName, error: e, oldStopped: false, newStopped: false },
+          // The deploy, or an attempt a restart cut, stopped it there already.
+          { fromName, toName, error: e, oldStopped: true, newStopped: false },
           emit,
         );
   }
-  for (const item of leftBehind)
+  const saysLeft = (item: string) =>
     emit(
       "warn",
       `The ${item} is not copied by a move - it stays on ${fromName}. Recreate it on ${toName} if the app needs it.`,
     );
+  for (const item of leftBehind) saysLeft(item);
 
   if (names.length === 0 && !includeFiles) {
     const gone =
@@ -178,7 +187,8 @@ async function runMigration(
   }
 
   let newStopped = false;
-  let oldStopped = false;
+  // Stopped before this deploy, or by an attempt a restart cut: a move that fails starts it again.
+  const oldStopped = hasStack;
   try {
     await stopStackOn(to, slug);
     newStopped = true;
@@ -192,7 +202,6 @@ async function runMigration(
   if (hasStack) {
     try {
       await stopStackOn(from, slug);
-      oldStopped = true;
     } catch (e) {
       return isUnreachable(e)
         ? hold(app, { fromName, toName, error: e, newStopped }, emit)
@@ -204,12 +213,16 @@ async function runMigration(
     }
   }
 
+  const folders = hasStack ? appCheckoutFolders(app) : [];
+  let foldersCarried = true;
   let moved: { missing: string[] };
   try {
     moved = await migrateWorkloadData(from, to, {
       volumeNames: names,
       filesSlug: includeFiles ? slug : undefined,
     });
+    if (folders.length > 0)
+      foldersCarried = await carryCheckoutData(app, from, to);
   } catch (e) {
     return rollback(
       app,
@@ -235,6 +248,15 @@ async function runMigration(
     return "nothing";
   }
 
+  // The data is whole on the new server from here on: a restart starts it there, and never copies the old over it.
+  await handOver(
+    appId,
+    foldersCarried &&
+      moved.missing.length === 0 &&
+      (hasStack || names.length > 0)
+      ? strayEntry(app, from, names)
+      : null,
+  );
   let newUp = true;
   try {
     await startStackOn(to, slug);
@@ -246,10 +268,14 @@ async function runMigration(
     );
   }
 
-  // The data is whole on the new server from here on: a restart must not copy it again over what the app writes.
-  await clearMarker(appId);
+  await started(appId);
   let teardownNote = "";
-  if (moved.missing.length > 0) {
+  if (!foldersCarried) {
+    // Removing the stack would remove its copy of the source, and the data in it.
+    for (const f of folders) saysLeft(`folder ./${f} of the app's source`);
+    teardownNote = ` Its old stack is kept on ${fromName}, stopped, with those folders.`;
+    await holdAddressesOn(app, from);
+  } else if (moved.missing.length > 0) {
     await destroyStackOn(from, slug, false).catch(async (e) => {
       teardownNote = ` The stack on ${fromName} could not be stopped (${messageOf(e)}).`;
       await holdAddressesOn(app, from);
@@ -424,6 +450,33 @@ async function relocate(
     .where(eq(appsTable.id, app.id));
   if (row && !row.previewServerId)
     await stopPreviewsForServerChange(app.id, serverId).catch(() => {});
+}
+
+/** The move is over but for its start, which the next boot does when it still reads "starting", and the old stack's removal. */
+async function handOver(
+  appId: string,
+  old: TeardownEntry | null,
+): Promise<void> {
+  await getDb().transaction(async (tx) => {
+    await tx
+      .update(appsTable)
+      .set({
+        migrateFromServerId: null,
+        status: sql`case when ${appsTable.status} = 'active' then 'starting' else ${appsTable.status} end`,
+        updatedAt: nowIso(),
+      })
+      .where(eq(appsTable.id, appId));
+    if (old) await enqueueTeardowns([old], tx);
+  });
+  publishAppChanged(appId);
+}
+
+async function started(appId: string): Promise<void> {
+  await getDb()
+    .update(appsTable)
+    .set({ status: "active", updatedAt: nowIso() })
+    .where(and(eq(appsTable.id, appId), eq(appsTable.status, "starting")));
+  publishAppChanged(appId);
 }
 
 async function clearMarker(appId: string): Promise<void> {

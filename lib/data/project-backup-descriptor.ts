@@ -169,6 +169,18 @@ export function appOwnVolumeNames(project: App): string[] {
   ];
 }
 
+/** The ./ folders a stack built from its source writes, kept in its server's copy of the repository. */
+export function appCheckoutFolders(project: App): string[] {
+  if (!usesComposeStack(project) || usesPastedCompose(project)) return [];
+  return [
+    ...new Set(
+      writableSourceBinds(servicesOf(project.compose) ?? {}).map(
+        (b) => b.folder,
+      ),
+    ),
+  ];
+}
+
 export function appMoveLeftBehind(
   project: App,
   renderedYaml: string,
@@ -176,12 +188,6 @@ export function appMoveLeftBehind(
   const out = (project.volumes ?? [])
     .filter((v) => v.type === "host" && v.hostPath)
     .map((v) => `host path ${v.hostPath}`);
-  // A stack built from its source keeps ./ folders in the server's copy of the repository, which a move does not carry.
-  if (usesComposeStack(project) && !usesPastedCompose(project))
-    for (const { folder } of writableSourceBinds(
-      servicesOf(project.compose) ?? {},
-    ))
-      out.push(`folder ./${folder} of the repository's copy on that server`);
   let doc: unknown;
   try {
     doc = yaml.load(renderedYaml);

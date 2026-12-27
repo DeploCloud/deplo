@@ -27,6 +27,7 @@ import { publishAppChanged, publishTeamChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
 import { withLinkWait } from "../../infra/agent-client/channel-pool";
 import { LINK_WAIT_MS } from "../../infra/agent-link/protocol";
+import { waitForReturningLinks } from "../../infra/agent-link/registry";
 import { withoutRequestCache } from "../../request-cache";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
@@ -36,7 +37,7 @@ import { syncPreviewComment } from "../preview-comment";
 import { captureAfterReady } from "./screenshot";
 import { destroyStack } from "./stack-lifecycle";
 import { isHostingProfile } from "../../data/hosting/profile";
-import { teamBounds } from "../../data/team-lifecycle/bounds";
+import { isSuspended, teamBounds } from "../../data/team-lifecycle/bounds";
 import { stopWaiting } from "../../data/ip-pool/binding";
 
 export function log(
@@ -94,10 +95,17 @@ export async function settleMove(
  * still holds it whole. A deploy waiting in the queue finishes its move itself.
  */
 export async function resumeCutMoves(): Promise<string[]> {
-  const cut = await getDb()
+  const { finishCutStarts } = await import("./move-start");
+  const [cut] = await Promise.all([resumeCutCopies(), finishCutStarts()]);
+  return cut;
+}
+
+const cutCopies = () =>
+  getDb()
     .select({
       appId: appsTable.id,
       serverId: appsTable.serverId,
+      from: appsTable.migrateFromServerId,
       depId: deploymentsTable.id,
     })
     .from(appsTable)
@@ -113,6 +121,16 @@ export async function resumeCutMoves(): Promise<string[]> {
         eq(deploymentsTable.serverId, appsTable.serverId),
       ),
     );
+
+async function resumeCutCopies(): Promise<string[]> {
+  await waitForReturningLinks(
+    (await cutCopies()).flatMap((c) => [c.serverId, c.from!]),
+  );
+  // Read again: a deploy started while the servers were on their way back finishes its move itself.
+  const cut = await cutCopies();
+  if (cut.length === 0) return [];
+  const { applyDomainEditsMadeDuringBuild } =
+    await import("./domain-edits-during-build");
   for (const c of cut) {
     log(
       c.depId,
@@ -123,6 +141,8 @@ export async function resumeCutMoves(): Promise<string[]> {
       settleMove(c.depId, c.appId, c.serverId),
     );
     await holdIfSuspended(c.depId, c.appId);
+    // The routes it was built with went with the restart, so they are applied again.
+    await applyDomainEditsMadeDuringBuild(c.depId, c.appId, []);
     await finalizeDeploymentLogs(c.depId);
   }
   return cut.map((c) => c.appId);
@@ -410,8 +430,22 @@ export async function commitOutcome(
   appPatch: Partial<typeof appsTable.$inferInsert>,
   opts: { rollback?: boolean } = {},
 ): Promise<boolean> {
+  const ok = depPatch.status === "ready";
   // The CAS is the cancel check: a "Stop build" that already claimed the row must win over this outcome.
-  if (!(await setDep(depId, depPatch, { onlyIfNotCanceled: true }))) {
+  const committed = await setDep(depId, depPatch, { onlyIfNotCanceled: true });
+  // Unless its server had already put it live: what runs is this version, whatever the stop said.
+  const landed =
+    !committed &&
+    ok &&
+    !(await isSuspended(target.teamId, target.appId)) &&
+    (await setDep(depId, depPatch));
+  if (landed)
+    log(
+      depId,
+      "warn",
+      "The stop came too late: this version was already live on its server.",
+    );
+  if (!committed && !landed) {
     await markStopped(depId, target);
     // Stopped by a suspension, but its server finished it: a first deploy is on no list of what to stop.
     if (target.kind === "app")
@@ -421,7 +455,6 @@ export async function commitOutcome(
     else await removeIfClosed(target.previewId, target.deployKey);
     return false;
   }
-  const ok = depPatch.status === "ready";
   const kept = await setDeployState(
     target,
     ok && target.kind !== "preview"
@@ -540,6 +573,26 @@ export async function reconcileInFlightDeployments(): Promise<number> {
               and(
                 eq(deploymentsTable.appId, appsTable.id),
                 isNull(deploymentsTable.previewId),
+                inArray(deploymentsTable.status, ["queued", "building"]),
+              ),
+            ),
+        ),
+      ),
+    );
+  // A preview is queued before its deploy exists, so the same stop leaves it waiting too.
+  await db
+    .update(appPreviewsTable)
+    .set({ status: "error", updatedAt: nowIso() })
+    .where(
+      and(
+        eq(appPreviewsTable.status, "queued"),
+        notExists(
+          db
+            .select({ id: deploymentsTable.id })
+            .from(deploymentsTable)
+            .where(
+              and(
+                eq(deploymentsTable.previewId, appPreviewsTable.id),
                 inArray(deploymentsTable.status, ["queued", "building"]),
               ),
             ),

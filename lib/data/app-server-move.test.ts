@@ -92,11 +92,16 @@ interface Host {
   stackYaml: string | null;
   volumes: Map<string, Buffer>;
   files: Buffer | null;
+  checkout: Buffer | null;
   running: boolean;
   calls: string[];
   onImport?: () => Promise<void>;
+  onStart?: () => Promise<void>;
   fail: Partial<
-    Record<"stop" | "start" | "destroy" | "read" | "import" | "dial", string>
+    Record<
+      "stop" | "start" | "destroy" | "read" | "import" | "checkout" | "dial",
+      string
+    >
   >;
 }
 
@@ -105,6 +110,7 @@ function host(init: Partial<Host> = {}): Host {
     stackYaml: null,
     volumes: new Map(),
     files: null,
+    checkout: null,
     running: false,
     calls: [],
     fail: {},
@@ -118,7 +124,17 @@ function fleet(hosts: Record<string, Host>) {
     if (!h) throw new AgentUnreachableError(`no host ${serverId}`, 14);
     if (h.fail.dial) throw new AgentUnreachableError(h.fail.dial, 14);
     const conn = {
-      hello: async () => ({ capabilities: ["volume-usage"] }),
+      hello: async () => ({
+        capabilities: [
+          "volume-usage",
+          "files.source",
+          "deploy.compose.checkout",
+        ],
+      }),
+      deploy: async function* (req: { git?: { commit: string } }) {
+        h.calls.push(`checkout:${req.git?.commit}`);
+        yield { result: { ready: !h.fail.checkout } };
+      },
       readStack: async (slug: string) => {
         h.calls.push(`read:${slug}`);
         if (h.fail.read) throw new Error(h.fail.read);
@@ -133,6 +149,7 @@ function fleet(hosts: Record<string, Host>) {
       },
       startStack: async (slug: string) => {
         h.calls.push(`start:${slug}`);
+        await h.onStart?.();
         if (h.fail.start) return { ok: false, error: h.fail.start };
         if (h.stackYaml == null) return { ok: false, error: "no such stack" };
         h.running = true;
@@ -146,6 +163,7 @@ function fleet(hosts: Record<string, Host>) {
         h.calls.push(`destroy:${slug}:${removeVolumes ? "v" : "keep"}`);
         if (h.fail.destroy) return { ok: false, error: h.fail.destroy };
         h.stackYaml = null;
+        h.checkout = null;
         h.running = false;
         if (removeVolumes) h.volumes.clear();
         for (const n of reclaim ?? []) h.volumes.delete(n);
@@ -193,19 +211,20 @@ function fleet(hosts: Record<string, Host>) {
           dropped: { links: 0, special: 0, names: [] },
         };
       },
-      exportFiles: async function* (slug: string) {
-        h.calls.push(`exportFiles:${slug}`);
-        yield h.files ?? emptyTar();
+      exportFiles: async function* (slug: string, source?: boolean) {
+        h.calls.push(`${source ? "exportCheckout" : "exportFiles"}:${slug}`);
+        yield (source ? h.checkout : h.files) ?? emptyTar();
       },
       importFiles: async (
         slug: string,
         _wipe: boolean,
         chunks: AsyncIterable<Buffer>,
+        source?: boolean,
       ) => {
-        h.calls.push(`importFiles:${slug}`);
+        h.calls.push(`${source ? "importCheckout" : "importFiles"}:${slug}`);
         const parts: Buffer[] = [];
         for await (const c of chunks) parts.push(Buffer.from(c));
-        h.files = Buffer.concat(parts);
+        h[source ? "checkout" : "files"] = Buffer.concat(parts);
         return { ok: true, error: "" };
       },
       listInstances: async () => [],
@@ -496,6 +515,173 @@ test("a move whose data is whole is not copied again, even if its old server is 
   await completePendingAppMigration(APP, SRV_B, quiet);
   assert.equal((await row()).migrateFromServerId, null);
   assert.deepEqual(await resumeCutMoves(), []);
+});
+
+test("a move is over before its app starts: a restart there starts it, and copies nothing again", async () => {
+  await pendingMove();
+  await latestDeployment("ready");
+  const A = host({
+    stackYaml: SINGLE_YAML,
+    running: true,
+    volumes: new Map([[VOL, REAL]]),
+  });
+  const B = host({ stackYaml: SINGLE_YAML, running: true });
+  let atStart: unknown;
+  B.onStart = async () => {
+    const r = await row();
+    atStart = {
+      from: r.migrateFromServerId,
+      status: r.status,
+      owed: (await teardownsQueuedOn(SRV_A)).length,
+    };
+  };
+  fleet({ [SRV_A]: A, [SRV_B]: B });
+  assert.equal(await completePendingAppMigration(APP, SRV_B, quiet), "done");
+  assert.deepEqual(atStart, { from: null, status: "starting", owed: 1 });
+  assert.equal((await row()).status, "active");
+
+  await db
+    .update(appsTable)
+    .set({ status: "starting" })
+    .where(eq(appsTable.id, APP));
+  B.running = false;
+  B.volumes.set(VOL, FILES);
+  A.calls = [];
+  assert.deepEqual(await resumeCutMoves(), []);
+  assert.equal(B.running, true);
+  assert.equal((await row()).status, "active");
+  assert.ok(B.volumes.get(VOL)?.equals(FILES), "what it wrote since is kept");
+  assert.deepEqual(A.calls, []);
+});
+
+for (const [what, failA, failB] of [
+  ["cannot be read", { read: "busy" }, {}],
+  ["cannot be handed over", {}, { stop: "busy" }],
+] as [string, Host["fail"], Host["fail"]][])
+  test(`a move resumed after a restart that ${what} starts the app where its data is`, async () => {
+    await pendingMove();
+    await latestDeployment("ready");
+    // The attempt the restart cut had stopped it there.
+    const A = host({
+      stackYaml: SINGLE_YAML,
+      volumes: new Map([[VOL, REAL]]),
+      fail: failA,
+    });
+    const B = host({ stackYaml: SINGLE_YAML, running: true, fail: failB });
+    fleet({ [SRV_A]: A, [SRV_B]: B });
+    assert.deepEqual(await resumeCutMoves(), [APP]);
+    assert.equal(A.running, true);
+    const r = await row();
+    assert.equal(r.serverId, SRV_A);
+    assert.equal(r.migrateFromServerId, null);
+    assert.equal(r.status, "active");
+  });
+
+const T1 = "2026-01-02T00:00:00.000Z";
+const STACK_YAML = `services:
+  web:
+    build: .
+    image: deplo/mv-web:rel1
+    volumes:
+      - ./data:/app/data
+`;
+const WRITTEN = tarWith("files/data/app.db", "ROWS");
+
+// A stack built from its source, writing in its ./data: it ran on A, and its new release is on B.
+async function pendingStackMove(commitA: string, commitB: string) {
+  await seedApp(db, {
+    id: APP,
+    slug: SLUG,
+    serverId: SRV_B,
+    compose: STACK_YAML,
+  });
+  await db
+    .update(appsTable)
+    .set({ migrateFromServerId: SRV_A })
+    .where(eq(appsTable.id, APP));
+  await seedDeployment(db, {
+    id: "dpl_a",
+    appId: APP,
+    serverId: SRV_A,
+    commitSha: commitA,
+    createdAt: T0,
+    startedAt: T0,
+  });
+  await seedDeployment(db, {
+    id: "dpl_b",
+    appId: APP,
+    serverId: SRV_B,
+    commitSha: commitB,
+    createdAt: T1,
+    startedAt: T1,
+  });
+  const A = host({ stackYaml: STACK_YAML, running: true, checkout: WRITTEN });
+  const B = host({ stackYaml: STACK_YAML, running: true });
+  fleet({ [SRV_A]: A, [SRV_B]: B });
+  return { A, B };
+}
+
+test("a stack built from its repository takes along what it wrote in its folders", async () => {
+  const { A, B } = await pendingStackMove("c1", "c1");
+  const lines: string[] = [];
+  const outcome = await completePendingAppMigration(APP, SRV_B, collect(lines));
+  assert.equal(outcome, "done", lines.join("\n"));
+  assert.ok(B.checkout?.equals(WRITTEN), "./data is on the new server");
+  assert.equal(B.running, true);
+  assert.equal(A.stackYaml, null, "the old stack is gone");
+  assert.equal(B.calls.includes("checkout:c1"), false, "it was whole already");
+  assert.equal(
+    lines.some((l) => /not copied/.test(l)),
+    false,
+    lines.join("\n"),
+  );
+});
+
+test("a move that also deploys a newer commit puts its files over the copied folders", async () => {
+  const { A, B } = await pendingStackMove("c1", "c2");
+  assert.equal(await completePendingAppMigration(APP, SRV_B, quiet), "done");
+  const copied = B.calls.indexOf(`importCheckout:${SLUG}`);
+  assert.ok(copied >= 0 && B.calls.indexOf("checkout:c2") > copied);
+  assert.ok(B.calls.indexOf(`start:${SLUG}`) > B.calls.indexOf("checkout:c2"));
+  assert.equal(A.stackYaml, null);
+});
+
+test("a newer commit that cannot be checked out there rolls the move back, the folders intact", async () => {
+  const { A, B } = await pendingStackMove("c1", "c2");
+  B.fail.checkout = "no access";
+  assert.equal(
+    await completePendingAppMigration(APP, SRV_B, quiet),
+    "rolled-back",
+  );
+  assert.equal(A.running, true);
+  assert.ok(A.checkout?.equals(WRITTEN));
+  assert.equal((await row()).serverId, SRV_A);
+});
+
+test("folders that cannot follow a new archive stay on the old server, its stack stopped and kept", async () => {
+  const { A, B } = await pendingStackMove("", "");
+  await db
+    .update(appsTable)
+    .set({
+      source: "upload",
+      repoProvider: null,
+      repoUrl: null,
+      repoRepo: null,
+      uploadId: "upl_2",
+      uploadUploadedAt: T1,
+    })
+    .where(eq(appsTable.id, APP));
+  const lines: string[] = [];
+  const outcome = await completePendingAppMigration(APP, SRV_B, collect(lines));
+  assert.equal(outcome, "done", lines.join("\n"));
+  assert.equal(B.running, true);
+  assert.equal(A.running, false);
+  assert.ok(A.checkout?.equals(WRITTEN), "nothing there is removed");
+  assert.deepEqual(await teardownsQueuedOn(SRV_A), []);
+  assert.ok(
+    lines.some((l) => /folder \.\/data .* stays on srv_1/.test(l)),
+    lines.join("\n"),
+  );
 });
 
 test("a restart during the build of a move starts the app again where its data is", async () => {

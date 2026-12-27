@@ -1,6 +1,16 @@
 import "server-only";
 
+import { and, eq, isNull } from "drizzle-orm";
+
 import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
+import { assertNotPausedForMove } from "../../data/deplo-move/source-guard";
+import { finalizeDeploymentLogs } from "../../data/deployment-logs";
+import { withKeyedLock } from "../../data/keyed-mutex";
+import { getDb } from "../../db/client";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { publishAppChanged } from "../../graphql/pubsub";
+import { nowIso } from "../../ids";
+import { waitForReturningLinks } from "../../infra/agent-link/registry";
 import { servicesOf } from "../compose-lint/document";
 import {
   composeHasHostBindMount,
@@ -72,7 +82,11 @@ export async function stopBeforeMove(
   );
   return async () => {
     if ((await loadDeployment(depId))?.status === "ready") return;
-    await startAgainOn(depId, app, from, slug);
+    await (
+      await suspension()
+    ).unlessSuspended(app.teamId, app.id, () =>
+      startAgainOn(depId, app, from, slug),
+    );
   };
 }
 
@@ -83,26 +97,25 @@ async function startAgainOn(
   slug: string,
 ): Promise<void> {
   const where = (await getServerById(from))?.name ?? "its server";
-  const { unlessSuspended } =
-    await import("../../data/team-lifecycle/suspension");
-  await unlessSuspended(app.teamId, app.id, () =>
-    startStackOn(from, slug)
-      .then(() =>
-        log(
-          depId,
-          "warn",
-          `The move did not finish, so ${app.name} runs on ${where} again.`,
-        ),
-      )
-      .catch((e) =>
-        log(
-          depId,
-          "error",
-          `The move did not finish and ${app.name} did not start again on ${where} (${messageOf(e)}).`,
-        ),
+  await startStackOn(from, slug)
+    .then(() =>
+      log(
+        depId,
+        "warn",
+        `The move did not finish, so ${app.name} runs on ${where} again.`,
       ),
-  );
+    )
+    .catch((e) =>
+      log(
+        depId,
+        "error",
+        `The move did not finish and ${app.name} did not start again on ${where} (${messageOf(e)}).`,
+      ),
+    );
 }
+
+// Imported when it is needed: the suspension's own modules reach this one.
+const suspension = () => import("../../data/team-lifecycle/suspension");
 
 /** A restart cut the build of a move short: what `stopBeforeMove` stopped starts again where its data is. */
 export async function startAfterCutBuild(depId: string): Promise<void> {
@@ -112,5 +125,61 @@ export async function startAfterCutBuild(depId: string): Promise<void> {
   const from = app?.migrateFromServerId;
   if (!app || !from || from === (dep.serverId || app.serverId)) return;
   if (!keepsData(app)) return;
-  await startAgainOn(depId, app, from, dep.deployKey || app.slug);
+  await waitForReturningLinks([from]);
+  await (
+    await suspension()
+  ).unlessSuspended(app.teamId, app.id, () =>
+    withKeyedLock(`app-lifecycle:${app.id}`, async () => {
+      // A deploy started while its server was on its way back may have moved it by now.
+      if ((await loadAppGraph(app.id))?.migrateFromServerId !== from) return;
+      await startAgainOn(depId, app, from, dep.deployKey || app.slug);
+    }),
+  );
+}
+
+const cutStarts = () =>
+  getDb()
+    .select({
+      id: appsTable.id,
+      name: appsTable.name,
+      slug: appsTable.slug,
+      teamId: appsTable.teamId,
+      serverId: appsTable.serverId,
+      depId: appsTable.latestDeploymentId,
+    })
+    .from(appsTable)
+    .where(
+      and(
+        eq(appsTable.status, "starting"),
+        eq(appsTable.dataCopyError, ""),
+        isNull(appsTable.migrateFromServerId),
+      ),
+    );
+
+/** At startup: an App a restart left "starting", after its move or a Start by hand, is started. */
+export async function finishCutStarts(): Promise<void> {
+  await waitForReturningLinks((await cutStarts()).map((a) => a.serverId));
+  for (const a of await cutStarts())
+    try {
+      await assertNotPausedForMove("app", a.id);
+      const { stopLanded, unlessSuspended } = await suspension();
+      await unlessSuspended(a.teamId, a.id, async () => {
+        const { startAppStack } = await import("../../data/apps/lifecycle");
+        await startAppStack(a.id, a.slug);
+        await getDb()
+          .update(appsTable)
+          .set({ status: "active", updatedAt: nowIso() })
+          .where(and(eq(appsTable.id, a.id), eq(appsTable.status, "starting")));
+        publishAppChanged(a.id);
+      });
+      await stopLanded(a.teamId, a.id);
+      if (!a.depId) continue;
+      // Its DNS may still point at the server a move took it from.
+      const { applyDomainEditsMadeDuringBuild } =
+        await import("./domain-edits-during-build");
+      await applyDomainEditsMadeDuringBuild(a.depId, a.id, []);
+      await finalizeDeploymentLogs(a.depId);
+    } catch (e) {
+      console.warn(`[deplo] ${a.name} did not start after a restart:`, e);
+    }
 }

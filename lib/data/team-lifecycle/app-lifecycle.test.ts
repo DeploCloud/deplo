@@ -10,6 +10,7 @@ import { __setTestDb, __resetTestDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
   appPreviews,
+  deployments,
   pendingTeardowns,
 } from "../../db/schema/control-plane/deployments";
 import { backupRuns } from "../../db/schema/control-plane/backups";
@@ -626,10 +627,17 @@ describe("a deploy the suspension stopped", () => {
     assert.ok(!calls.includes("startStack new"), calls.join());
   });
 
-  test("Stop build alone stops nothing that runs", async () => {
+  test("a Stop build that came too late leaves what went live, and says so", async () => {
     await stopDeploymentRun("dpl_first", "prj_new");
-    assert.equal(await landed(), false);
+    assert.equal(await status("prj_new"), "idle");
+    assert.equal(await landed(), true);
     assert.deepEqual(calls, []);
+    assert.equal(await status("prj_new"), "active");
+    const [dep] = await db
+      .select({ status: deployments.status })
+      .from(deployments)
+      .where(eq(deployments.id, "dpl_first"));
+    assert.equal(dep.status, "ready");
   });
 });
 
