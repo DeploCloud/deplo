@@ -278,6 +278,14 @@ test("retargeting the pull request off the tracked branch tears its preview down
   });
 });
 
+test("retargeting the pull request onto the tracked branch builds its preview", () => {
+  const ev = parsePullRequestEvent({
+    ...payload({}, "edited"),
+    changes: { base: { ref: { from: "develop" } } },
+  })!;
+  assert.deepEqual(previewIntent(CFG, ev), { kind: "deploy" });
+});
+
 test("closed still tears down whatever the new gates say", () => {
   const ev = parsePullRequestEvent(payload({ labels: [] }, "closed"))!;
   const c = cfg({ requiredLabels: ["preview"], autoDeploy: false });
