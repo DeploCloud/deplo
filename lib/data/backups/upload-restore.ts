@@ -107,39 +107,42 @@ export async function prepareUploadRestore(input: {
   async function finish(problem: string | null): Promise<void> {
     if (closed) return;
     closed = true;
-    if (resolved.appId)
-      await setAppStatus(resolved.appId, problem ? "error" : "active");
-    await recordActivity(
-      "backup",
-      problem
-        ? `Restore of ${resolved.label} from an uploaded file failed: ${problem}`
-        : `Restored ${resolved.label} from an uploaded file`,
-      actor,
-      resolved.appId,
-      teamId,
-      null,
-      resolved.databaseId,
-    );
-    dispatchAlert({
-      teamId,
-      key: problem ? "restore_failed" : "restore_succeeded",
-      ...localized((t) =>
+    try {
+      if (resolved.appId)
+        await setAppStatus(resolved.appId, problem ? "error" : "active");
+      await recordActivity(
+        "backup",
         problem
-          ? {
-              title: t("backups.restoreFailed", { label: resolved.label }),
-              body: problem,
-            }
-          : {
-              title: t("backups.restored.title", { label: resolved.label }),
-              body: t("backups.restored.body"),
-            },
-      ),
-      path: "/storage",
-      appId: resolved.appId,
-    });
-    agent.close();
-    uploadRestoresInFlight.delete(lockKey);
-    release();
+          ? `Restore of ${resolved.label} from an uploaded file failed: ${problem}`
+          : `Restored ${resolved.label} from an uploaded file`,
+        actor,
+        resolved.appId,
+        teamId,
+        null,
+        resolved.databaseId,
+      );
+      dispatchAlert({
+        teamId,
+        key: problem ? "restore_failed" : "restore_succeeded",
+        ...localized((t) =>
+          problem
+            ? {
+                title: t("backups.restoreFailed", { label: resolved.label }),
+                body: problem,
+              }
+            : {
+                title: t("backups.restored.title", { label: resolved.label }),
+                body: t("backups.restored.body"),
+              },
+        ),
+        path: "/storage",
+        appId: resolved.appId,
+      });
+    } finally {
+      agent.close();
+      uploadRestoresInFlight.delete(lockKey);
+      release();
+    }
     if (resolved.appId) await settleRestored(resolved.appId, !problem);
     await stopRestored(teamId, resolved);
   }

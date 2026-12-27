@@ -15,6 +15,7 @@ import {
   DEPLOY_DEADLINE_MS,
   REROUTE_PULL_DEADLINE_MS,
   STACK_DEADLINE_MS,
+  STACK_UP_DEADLINE_MS,
 } from "./deadlines";
 import { toAgentError } from "./errors";
 import type { AgentChannel } from "./mtls-channel";
@@ -123,7 +124,7 @@ export function stackRpc(
             services: [],
           },
           new Metadata(),
-          { deadline: new Date(Date.now() + STACK_DEADLINE_MS) },
+          { deadline: new Date(Date.now() + STACK_UP_DEADLINE_MS) },
           (err, resp) =>
             err
               ? reject(toAgentError(err))
@@ -145,7 +146,7 @@ export function stackRpc(
             services: [],
           },
           new Metadata(),
-          { deadline: new Date(Date.now() + STACK_DEADLINE_MS) },
+          { deadline: new Date(Date.now() + STACK_UP_DEADLINE_MS) },
           (err, resp) =>
             err
               ? reject(toAgentError(err))
@@ -187,7 +188,7 @@ export function stackRpc(
                   Date.now() +
                     (req.pullImages
                       ? REROUTE_PULL_DEADLINE_MS
-                      : STACK_DEADLINE_MS),
+                      : STACK_UP_DEADLINE_MS),
                 ),
               },
               (err, resp) =>

@@ -27,7 +27,11 @@ async function expectedBytes(
       const hello = await conn.hello();
       if (!hello.capabilities?.includes(VOLUME_USAGE_CAPABILITY)) return 0;
       let sum = 0;
-      for (const n of (await conn.volumeUsage(vols)).values()) sum += n;
+      // A volume too slow to measure is a size nobody knows, never a reason to skip the backup.
+      const sizes = await conn
+        .volumeUsage(vols)
+        .catch(() => new Map<string, number>());
+      for (const n of sizes.values()) sum += n;
       return sum;
     } finally {
       conn.close();

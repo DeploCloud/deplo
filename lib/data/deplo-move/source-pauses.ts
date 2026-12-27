@@ -10,7 +10,7 @@ import {
   type WorkloadRef,
 } from "../../deplo-move/protocol";
 import { nowIso } from "../../ids";
-import { STACK_DEADLINE_MS } from "../../infra/agent-client/deadlines";
+import { STACK_UP_DEADLINE_MS } from "../../infra/agent-client/deadlines";
 import { startStackOn, stopStackOn } from "../volume-migration";
 import { MoveRefusedError } from "./source-row";
 
@@ -28,7 +28,7 @@ export function __setPauseTimingForTest(t: Partial<typeof TIMING> = {}): void {
 const leaseFromNow = () => new Date(Date.now() + PAUSE_LEASE_MS).toISOString();
 
 // A row being started again holds a lease no renewal reaches, so nothing else claims it; a crash lets it lapse.
-const CLAIM_MS = STACK_DEADLINE_MS + 60_000;
+const CLAIM_MS = STACK_UP_DEADLINE_MS + 60_000;
 
 function pauseOf(moveId: string, ref: WorkloadRef) {
   return and(
