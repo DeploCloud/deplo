@@ -44,7 +44,8 @@
     "redirect": "{provider} ha risposto con un reindirizzamento ({status}). {brand} qui non segue i reindirizzamenti. Punta questa connessione all'indirizzo che risponde direttamente.",
     "redirectTo": "{provider} ha risposto con un reindirizzamento ({status}) verso {to}. {brand} qui non segue i reindirizzamenti. Punta questa connessione all'indirizzo che risponde direttamente.",
     "requestFailed": "Richiesta a {provider} non riuscita ({status})",
-    "requestFailedDetail": "Richiesta a {provider} non riuscita ({status}): {detail}"
+    "requestFailedDetail": "Richiesta a {provider} non riuscita ({status}): {detail}",
+    "tokenRefused": "{provider} ha rifiutato questo token ({status}). Potrebbe essere incompleto, scaduto o revocato: creane uno nuovo e incollalo qui."
   },
   "github": {
     "signIn": "Accesso a GitHub non riuscito",

@@ -44,7 +44,8 @@
     "redirect": "{provider} respondió con una redirección ({status}). {brand} no sigue redirecciones aquí. Apunta esta conexión a la dirección que responde directamente.",
     "redirectTo": "{provider} respondió con una redirección ({status}) a {to}. {brand} no sigue redirecciones aquí. Apunta esta conexión a la dirección que responde directamente.",
     "requestFailed": "La solicitud a {provider} falló ({status})",
-    "requestFailedDetail": "La solicitud a {provider} falló ({status}): {detail}"
+    "requestFailedDetail": "La solicitud a {provider} falló ({status}): {detail}",
+    "tokenRefused": "{provider} rechazó este token ({status}). Puede estar mal escrito, caducado o revocado: crea uno nuevo y pégalo aquí."
   },
   "github": {
     "signIn": "No se pudo iniciar sesión en GitHub",

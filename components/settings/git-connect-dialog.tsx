@@ -146,7 +146,7 @@ export function ConnectGitProviderDialog({
                 type="password"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                placeholder="glpat-"
+                placeholder={provider.id === "gitlab" ? "glpat-" : undefined}
                 autoComplete="off"
               />
               {provider.tokenScopes && (

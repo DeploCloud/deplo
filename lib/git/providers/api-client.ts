@@ -40,6 +40,16 @@ async function timedFetch(
   });
 }
 
+/** The sentence inside a host's JSON error, or the body itself when it holds none. */
+function hostWords(body: string): string {
+  let said: unknown;
+  try {
+    const e = JSON.parse(body);
+    said = e?.error?.message ?? e?.message ?? e?.error_description ?? e?.error;
+  } catch {}
+  return (typeof said === "string" && said ? said : body).slice(0, 300).trim();
+}
+
 export async function call(
   c: GitCredential,
   path: string,
@@ -74,12 +84,14 @@ export async function call(
       : userError("integrations.git.redirect", params);
   }
   if (!res.ok) {
-    const detail = (await res.text().catch(() => "")).slice(0, 300).trim();
+    const detail = hostWords(await res.text().catch(() => ""));
     const params = {
       provider: HOSTS[c.provider].label,
       status: String(res.status),
       detail,
     };
+    if (res.status === 401)
+      throw userError("integrations.git.tokenRefused", params);
     throw detail
       ? userError("integrations.git.requestFailedDetail", params)
       : userError("integrations.git.requestFailed", params);

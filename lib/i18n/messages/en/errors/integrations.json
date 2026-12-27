@@ -44,7 +44,8 @@
     "redirect": "{provider} answered with a redirect ({status}). {brand} does not follow redirects here. Point this connection at the address that answers directly.",
     "redirectTo": "{provider} answered with a redirect ({status}) to {to}. {brand} does not follow redirects here. Point this connection at the address that answers directly.",
     "requestFailed": "{provider} request failed ({status})",
-    "requestFailedDetail": "{provider} request failed ({status}): {detail}"
+    "requestFailedDetail": "{provider} request failed ({status}): {detail}",
+    "tokenRefused": "{provider} refused this token ({status}). It may be mistyped, expired or revoked: create a new one and paste it here."
   },
   "github": {
     "signIn": "GitHub sign-in failed",
