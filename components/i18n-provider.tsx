@@ -49,18 +49,23 @@ function onError(error: { code: string }) {
 export function I18nProvider({
   locale,
   brand,
+  now,
   children,
 }: {
   locale: Locale;
   brand: string;
+  now: Date;
   children: React.ReactNode;
 }) {
   const Preload = PRELOADS[locale];
+  // Kept as first drawn: a refresh must not redraw every text on the page.
+  const [pageTime] = React.useState(now);
   return (
     <>
       <Preload />
       <NextIntlClientProvider
         locale={locale}
+        now={pageTime}
         messages={React.use(messagesOf(locale, brand))}
         onError={onError}
       >

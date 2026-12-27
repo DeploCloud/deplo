@@ -1,6 +1,8 @@
+import * as React from "react";
 import {
   useFormatter,
   useLocale,
+  useNow,
   type createFormatter,
   type DateTimeFormatOptions,
 } from "next-intl";
@@ -39,10 +41,14 @@ function toDate(input: When): Date | null {
 }
 
 /** Dates and sizes in the reader's language, on top of next-intl's formatter; junk prints "". */
-export function formats(format: Formatter, locale: string) {
+export function formats(
+  format: Formatter,
+  locale: string,
+  now: () => number = Date.now,
+) {
   const ago = (input: When, style: "long" | "narrow") => {
     const d = toDate(input);
-    return d ? format.relativeTime(d, { now: Date.now(), style }) : "";
+    return d ? format.relativeTime(d, { now: now(), style }) : "";
   };
   const at = (input: When, options: DateTimeFormatOptions) => {
     const d = toDate(input);
@@ -55,7 +61,7 @@ export function formats(format: Formatter, locale: string) {
     since(input: When) {
       const d = toDate(input);
       if (!d) return "";
-      const s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+      const s = Math.max(0, (now() - d.getTime()) / 1000);
       const [unit, size] =
         UPTIME_UNITS.find(([, n]) => s >= n) ?? UPTIME_UNITS[3];
       return format.number(Math.floor(s / size), {
@@ -95,6 +101,20 @@ export function formats(format: Formatter, locale: string) {
 
 export type Formats = ReturnType<typeof formats>;
 
+const never = () => () => {};
+// A server component draws once, and its React has no such hook.
+const useHydrated = React.useSyncExternalStore
+  ? () =>
+      React.useSyncExternalStore(
+        never,
+        () => true,
+        () => false,
+      )
+  : () => true;
+
+// The page's own time until React has taken it over, so both sides write the same "ago"; the clock after that.
 export function useFormats() {
-  return formats(useFormatter(), useLocale());
+  const pageTime = useNow().getTime();
+  const now = useHydrated() ? Date.now : () => pageTime;
+  return formats(useFormatter(), useLocale(), now);
 }

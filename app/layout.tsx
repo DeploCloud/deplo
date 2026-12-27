@@ -76,7 +76,7 @@ export default async function RootLayout({
       style={{ colorScheme: theme }}
     >
       <body className="min-h-full bg-background text-foreground antialiased">
-        <I18nProvider locale={locale} brand={brand.name}>
+        <I18nProvider locale={locale} brand={brand.name} now={new Date()}>
           <BrandProvider brand={brand}>
             <ThemeProvider defaultTheme={theme}>
               <MotionProvider>
