@@ -4,6 +4,7 @@ import {
   and,
   eq,
   inArray,
+  isNotNull,
   isNull,
   lt,
   lte,
@@ -24,6 +25,8 @@ import {
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { publishAppChanged, publishTeamChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
+import { withLinkWait } from "../../infra/agent-client/channel-pool";
+import { LINK_WAIT_MS } from "../../infra/agent-link/protocol";
 import { withoutRequestCache } from "../../request-cache";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
@@ -61,8 +64,68 @@ export async function settleMove(
     );
     return "nothing" as const;
   });
-  if (outcome === "rolled-back" || outcome === "held")
-    await setDep(depId, { status: "error" });
+  if (outcome !== "rolled-back" && outcome !== "held") return;
+  await setDep(depId, { status: "error" });
+  const [app] = await getDb()
+    .select({
+      name: appsTable.name,
+      slug: appsTable.slug,
+      teamId: appsTable.teamId,
+    })
+    .from(appsTable)
+    .where(eq(appsTable.id, appId))
+    .limit(1);
+  // The team already read "Deployed": the release did land, its data did not.
+  if (app)
+    dispatchAlert({
+      teamId: app.teamId,
+      key: "deployment_failed",
+      ...localized((t) => ({
+        title: t("deployments.failed.title", { name: app.name }),
+        body: t("deployments.failed.body"),
+      })),
+      path: `/apps/${app.slug}`,
+      appId,
+    });
+}
+
+/**
+ * At startup: a move whose release is live but whose data a restart cut short is copied again from the server that
+ * still holds it whole. A deploy waiting in the queue finishes its move itself.
+ */
+export async function resumeCutMoves(): Promise<string[]> {
+  const cut = await getDb()
+    .select({
+      appId: appsTable.id,
+      serverId: appsTable.serverId,
+      depId: deploymentsTable.id,
+    })
+    .from(appsTable)
+    .innerJoin(
+      deploymentsTable,
+      eq(deploymentsTable.id, appsTable.latestDeploymentId),
+    )
+    .where(
+      and(
+        isNotNull(appsTable.migrateFromServerId),
+        eq(appsTable.dataCopyError, ""),
+        eq(deploymentsTable.status, "ready"),
+        eq(deploymentsTable.serverId, appsTable.serverId),
+      ),
+    );
+  for (const c of cut) {
+    log(
+      c.depId,
+      "warn",
+      "A restart cut the move short: its data is copied again.",
+    );
+    await withLinkWait(LINK_WAIT_MS, () =>
+      settleMove(c.depId, c.appId, c.serverId),
+    );
+    await holdIfSuspended(c.depId, c.appId);
+    await finalizeDeploymentLogs(c.depId);
+  }
+  return cut.map((c) => c.appId);
 }
 
 /** Only Deplo's own copies deploy in a suspended team or App (decision 2026-12-25): the App lands, then stays stopped. */
@@ -509,6 +572,13 @@ export async function reconcileInFlightDeployments(): Promise<number> {
       );
     }
     await Promise.all(orphaned.map((d) => finalizeDeploymentLogs(d.id)));
+    const { startAfterCutBuild } = await import("./move-start");
+    for (const d of orphaned)
+      void withLinkWait(LINK_WAIT_MS, () => startAfterCutBuild(d.id))
+        .then(() => finalizeDeploymentLogs(d.id))
+        .catch((e) =>
+          console.warn(`[deplo] ${d.appId}, after a build cut short:`, e),
+        );
     // A server agent goes on alone, and would publish on an address another customer may have by now.
     if (await isHostingProfile()) {
       const { cancelInterruptedDeploy } = await import("../agent-deploy");

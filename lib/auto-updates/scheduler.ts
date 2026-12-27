@@ -60,6 +60,7 @@ export async function workInProgress(): Promise<string | null> {
   // Neither has a row that says so: cut short, both leave the data wiped or stopped halfway.
   if (hasPendingLockLike(/^restore:/)) return "A restore was running";
   if (hasPendingLockLike(/^db_/)) return "A database was being changed";
+  if (hasPendingLockLike(/^app-lifecycle:/)) return "An app was being changed";
   const db = getDb();
   const probes: [string, () => Promise<unknown[]>][] = [
     [

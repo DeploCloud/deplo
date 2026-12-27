@@ -245,6 +245,8 @@ async function runMigration(
     );
   }
 
+  // The data is whole on the new server from here on: a restart must not copy it again over what the app writes.
+  await clearMarker(appId);
   let teardownNote = "";
   if (moved.missing.length > 0) {
     await destroyStackOn(from, slug, false).catch(async (e) => {
@@ -259,7 +261,6 @@ async function runMigration(
       teardownNote = ` ${fromName} did not answer; Deplo keeps retrying the teardown there.`;
   }
 
-  await clearMarker(appId);
   if (!teardownNote)
     await stopWaiting("app", appId, eq(ipAssignments.serverId, from));
   await clearDataCopyError({ kind: "app", id: appId });

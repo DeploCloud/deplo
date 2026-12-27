@@ -72,24 +72,45 @@ export async function stopBeforeMove(
   );
   return async () => {
     if ((await loadDeployment(depId))?.status === "ready") return;
-    const { unlessSuspended } =
-      await import("../../data/team-lifecycle/suspension");
-    await unlessSuspended(app.teamId, app.id, () =>
-      startStackOn(from, slug)
-        .then(() =>
-          log(
-            depId,
-            "warn",
-            `The move did not finish, so ${app.name} runs on ${where} again.`,
-          ),
-        )
-        .catch((e) =>
-          log(
-            depId,
-            "error",
-            `The move did not finish and ${app.name} did not start again on ${where} (${messageOf(e)}).`,
-          ),
-        ),
-    );
+    await startAgainOn(depId, app, from, slug);
   };
+}
+
+async function startAgainOn(
+  depId: string,
+  app: App,
+  from: string,
+  slug: string,
+): Promise<void> {
+  const where = (await getServerById(from))?.name ?? "its server";
+  const { unlessSuspended } =
+    await import("../../data/team-lifecycle/suspension");
+  await unlessSuspended(app.teamId, app.id, () =>
+    startStackOn(from, slug)
+      .then(() =>
+        log(
+          depId,
+          "warn",
+          `The move did not finish, so ${app.name} runs on ${where} again.`,
+        ),
+      )
+      .catch((e) =>
+        log(
+          depId,
+          "error",
+          `The move did not finish and ${app.name} did not start again on ${where} (${messageOf(e)}).`,
+        ),
+      ),
+  );
+}
+
+/** A restart cut the build of a move short: what `stopBeforeMove` stopped starts again where its data is. */
+export async function startAfterCutBuild(depId: string): Promise<void> {
+  const dep = await loadDeployment(depId);
+  if (!dep || dep.previewId) return;
+  const app = await loadAppGraph(dep.appId);
+  const from = app?.migrateFromServerId;
+  if (!app || !from || from === (dep.serverId || app.serverId)) return;
+  if (!keepsData(app)) return;
+  await startAgainOn(depId, app, from, dep.deployKey || app.slug);
 }

@@ -236,6 +236,7 @@ test("a restore and a database being moved or changed count as work in progress"
   for (const [key, reason] of [
     ["restore:prj_web", "A restore was running"],
     ["db_main", "A database was being changed"],
+    ["app-lifecycle:prj_web", "An app was being changed"],
   ] as const) {
     const release = await holdKeyedLock(key);
     assert.equal(await workInProgress(), reason);

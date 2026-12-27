@@ -25,6 +25,7 @@ import {
 } from "./identity-test-helpers";
 import {
   seedApp,
+  seedDeployment,
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
   SERVER_1,
@@ -39,6 +40,10 @@ import { withRevokeBeforeTransaction } from "./servers/revoke-test-helpers";
 import { completePendingAppMigration } from "./app-migration";
 import { acceptDataCopyLoss } from "./data-copy";
 import { startDeployment } from "../deploy/build/deploy-start";
+import {
+  reconcileInFlightDeployments,
+  resumeCutMoves,
+} from "../deploy/build/deployment-state";
 import { holdKeyedLock } from "./keyed-mutex";
 import {
   __setRunnerForTest,
@@ -455,6 +460,54 @@ test("the data crosses, the new stack comes back up on it, the old host is torn 
     false,
     "a single-image app without mounts has no files dir to carry",
   );
+});
+
+async function latestDeployment(status: "ready" | "building") {
+  await seedDeployment(db, {
+    id: "dpl_mv",
+    appId: APP,
+    status,
+    serverId: SRV_B,
+    environment: "production",
+  });
+  await db.update(appsTable).set({ latestDeploymentId: "dpl_mv" });
+}
+
+test("a restart that cut the copy short: the next start copies the data again", async () => {
+  await pendingMove();
+  await latestDeployment("ready");
+  const A = host({ stackYaml: SINGLE_YAML, volumes: new Map([[VOL, REAL]]) });
+  const B = host({ stackYaml: SINGLE_YAML, volumes: new Map([[VOL, FILES]]) });
+  fleet({ [SRV_A]: A, [SRV_B]: B });
+  assert.deepEqual(await resumeCutMoves(), [APP]);
+  assert.ok(B.volumes.get(VOL)?.equals(REAL), "the half copy is replaced");
+  assert.equal(B.running, true);
+  assert.equal((await row()).migrateFromServerId, null);
+  assert.deepEqual(await resumeCutMoves(), [], "nothing is left to resume");
+});
+
+test("a move whose data is whole is not copied again, even if its old server is still being cleared", async () => {
+  await pendingMove();
+  await latestDeployment("ready");
+  const A = host({ stackYaml: SINGLE_YAML, volumes: new Map([[VOL, REAL]]) });
+  const B = host({ stackYaml: SINGLE_YAML });
+  A.fail.destroy = "busy";
+  fleet({ [SRV_A]: A, [SRV_B]: B });
+  await completePendingAppMigration(APP, SRV_B, quiet);
+  assert.equal((await row()).migrateFromServerId, null);
+  assert.deepEqual(await resumeCutMoves(), []);
+});
+
+test("a restart during the build of a move starts the app again where its data is", async () => {
+  await pendingMove();
+  await latestDeployment("building");
+  const A = host({ stackYaml: SINGLE_YAML, volumes: new Map([[VOL, REAL]]) });
+  fleet({ [SRV_A]: A, [SRV_B]: host() });
+  await reconcileInFlightDeployments();
+  for (let i = 0; i < 100 && !A.running; i++)
+    await new Promise((r) => setTimeout(r, 10));
+  assert.equal(A.running, true);
+  assert.equal((await row()).migrateFromServerId, SRV_A);
 });
 
 test("a failed copy rolls the move back: the app is on its old server, running, and the new stack is gone", async () => {

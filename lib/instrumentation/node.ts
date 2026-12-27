@@ -136,12 +136,15 @@ export async function register(): Promise<void> {
     .then((m) => m.instanceFrozen())
     .catch(() => null);
   try {
-    const { reconcileInFlightDeployments } =
+    const { reconcileInFlightDeployments, resumeCutMoves } =
       await import("@/lib/deploy/build/deployment-state");
     const { startDeployQueue } = await import("@/lib/deploy/deploy-queue");
     if (!frozenAtBoot)
       void reconcileInFlightDeployments()
-        .then(() => startDeployQueue())
+        .then(() => {
+          startDeployQueue();
+          return resumeCutMoves();
+        })
         .catch((e) =>
           console.error("[deplo] deployment reconcile/redrain failed:", e),
         );
