@@ -20,12 +20,17 @@ import {
 import { apiTokens as apiTokensTable } from "../db/schema/control-plane/api-tokens";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
-import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/deployments";
+import {
+  appPreviews as appPreviewsTable,
+  deployments as deploymentsTable,
+} from "../db/schema/control-plane/deployments";
+import { dnsProviders } from "../db/schema/control-plane/dns-providers";
 import {
   teams as teamsTable,
   users as usersTable,
 } from "../db/schema/control-plane/identity";
 import {
+  environments as environmentsTable,
   folders as foldersTable,
   projects as projectsTable,
 } from "../db/schema/control-plane/projects";
@@ -43,6 +48,11 @@ import {
 } from "./team-delete";
 import { enqueueTeardowns } from "./teardown-queue";
 import { leftStacksOf } from "./apps/left-stacks";
+import { reapplyDatabaseNetwork } from "./databases/environment-move";
+import { cancelAgentDeploys } from "../deploy/agent-deploy";
+import { IN_PROGRESS } from "./deployments/cancel-and-delete";
+import { deleteReleasedDns, takeAppDns } from "./dns-providers/provision";
+import { loadProviderSecret } from "./dns-providers/tunnels";
 import { handOverFolders } from "./node-grants";
 import type { Capability } from "../types/identity";
 import { teamFounderUserId } from "./members/roster";
@@ -434,166 +444,218 @@ export async function deleteUser(
     ),
   );
 
-  const { result, plan, healed, handed, crowned, kept } =
-    await getDb().transaction(async (tx) => {
-      const target = (
-        await tx
-          .select({ id: usersTable.id, username: usersTable.username })
-          .from(usersTable)
-          .where(eq(usersTable.id, userId))
-          .for("update")
-          .limit(1)
-      )[0];
-      if (!target) throw userError("account.userNotFound");
+  // Their own Cloudflare connections go with the account, and with them the token that removes the records.
+  const dnsSecrets = new Map(
+    await Promise.all(
+      (
+        await getDb()
+          .select({ id: dnsProviders.id })
+          .from(dnsProviders)
+          .where(eq(dnsProviders.userId, userId))
+      ).map(
+        async (p) =>
+          [p.id, await loadProviderSecret(p.id).catch(() => null)] as const,
+      ),
+    ),
+  );
 
-      const blocked = await blockedReasonFor(userId, actingUserId, tx);
-      if (blocked) throw blocked;
+  const {
+    result,
+    plan,
+    healed,
+    handed,
+    crowned,
+    kept,
+    building,
+    heldDns,
+    movedDbs,
+  } = await getDb().transaction(async (tx) => {
+    const target = (
+      await tx
+        .select({ id: usersTable.id, username: usersTable.username })
+        .from(usersTable)
+        .where(eq(usersTable.id, userId))
+        .for("update")
+        .limit(1)
+    )[0];
+    if (!target) throw userError("account.userNotFound");
 
-      const teams = await teamsAroundUser(tx, userId);
-      const teamsToDelete = teams.filter(doomsTeam);
-      const deletedTeamIds = teamsToDelete.map((t) => t.teamId);
-      const survivingTeamIds = teams
-        .filter((t) => !deletedTeamIds.includes(t.teamId))
-        .map((t) => t.teamId);
+    const blocked = await blockedReasonFor(userId, actingUserId, tx);
+    if (blocked) throw blocked;
 
-      const teamApps = deletedTeamIds.length
-        ? await tx
-            .select({
-              id: appsTable.id,
-              slug: appsTable.slug,
-              serverId: appsTable.serverId,
-            })
-            .from(appsTable)
-            .where(inArray(appsTable.teamId, deletedTeamIds))
-        : [];
-      const teamDatabases = deletedTeamIds.length
-        ? await tx
-            .select({
-              id: databasesTable.id,
-              host: databasesTable.host,
-              serverId: databasesTable.serverId,
-            })
-            .from(databasesTable)
-            .where(inArray(databasesTable.teamId, deletedTeamIds))
-        : [];
+    const teams = await teamsAroundUser(tx, userId);
+    const teamsToDelete = teams.filter(doomsTeam);
+    const deletedTeamIds = teamsToDelete.map((t) => t.teamId);
+    const survivingTeamIds = teams
+      .filter((t) => !deletedTeamIds.includes(t.teamId))
+      .map((t) => t.teamId);
 
-      const ownedFolders = options.deleteOwnedWorkspaces
-        ? await ownedFolderIds(tx, userId, survivingTeamIds)
-        : [];
-      const ownedProjects = options.deleteOwnedWorkspaces
-        ? await ownedProjectIds(tx, userId, survivingTeamIds)
-        : [];
-      const looseApps = new Map<
-        string,
-        { id: string; slug: string; serverId: string }
-      >();
-      if (options.deleteCreatedApps)
-        for (const a of await createdAppRows(tx, userId, survivingTeamIds))
-          looseApps.set(a.id, a);
-      for (const a of await appsInWorkspaces(
-        tx,
-        ownedFolders,
-        ownedProjects,
-        survivingTeamIds,
-      ))
+    const teamApps = deletedTeamIds.length
+      ? await tx
+          .select({
+            id: appsTable.id,
+            slug: appsTable.slug,
+            serverId: appsTable.serverId,
+          })
+          .from(appsTable)
+          .where(inArray(appsTable.teamId, deletedTeamIds))
+      : [];
+    const teamDatabases = deletedTeamIds.length
+      ? await tx
+          .select({
+            id: databasesTable.id,
+            host: databasesTable.host,
+            serverId: databasesTable.serverId,
+          })
+          .from(databasesTable)
+          .where(inArray(databasesTable.teamId, deletedTeamIds))
+      : [];
+
+    const ownedFolders = options.deleteOwnedWorkspaces
+      ? await ownedFolderIds(tx, userId, survivingTeamIds)
+      : [];
+    const ownedProjects = options.deleteOwnedWorkspaces
+      ? await ownedProjectIds(tx, userId, survivingTeamIds)
+      : [];
+    const looseApps = new Map<
+      string,
+      { id: string; slug: string; serverId: string }
+    >();
+    if (options.deleteCreatedApps)
+      for (const a of await createdAppRows(tx, userId, survivingTeamIds))
         looseApps.set(a.id, a);
+    for (const a of await appsInWorkspaces(
+      tx,
+      ownedFolders,
+      ownedProjects,
+      survivingTeamIds,
+    ))
+      looseApps.set(a.id, a);
 
-      const doomedAppIds = [...teamApps.map((a) => a.id), ...looseApps.keys()];
-      const previewStacks = doomedAppIds.length
-        ? (
-            await tx
-              .select({
-                id: appPreviewsTable.id,
-                deployKey: appPreviewsTable.deployKey,
-                serverId: sql<string>`coalesce(${appPreviewsTable.serverId}, ${appsTable.previewServerId}, ${appsTable.serverId})`,
-              })
-              .from(appPreviewsTable)
-              .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
-              .where(
-                and(
-                  inArray(appPreviewsTable.appId, doomedAppIds),
-                  isNull(appPreviewsTable.tornDownAt),
-                ),
-              )
-          ).map((r) => ({
-            id: r.id,
-            deployKey: r.deployKey,
-            serverId: r.serverId,
-          }))
-        : [];
+    const doomedAppIds = [...teamApps.map((a) => a.id), ...looseApps.keys()];
+    const previewStacks = doomedAppIds.length
+      ? (
+          await tx
+            .select({
+              id: appPreviewsTable.id,
+              deployKey: appPreviewsTable.deployKey,
+              serverId: sql<string>`coalesce(${appPreviewsTable.serverId}, ${appsTable.previewServerId}, ${appsTable.serverId})`,
+            })
+            .from(appPreviewsTable)
+            .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
+            .where(
+              and(
+                inArray(appPreviewsTable.appId, doomedAppIds),
+                isNull(appPreviewsTable.tornDownAt),
+              ),
+            )
+        ).map((r) => ({
+          id: r.id,
+          deployKey: r.deployKey,
+          serverId: r.serverId,
+        }))
+      : [];
 
-      const doomedApps = [...teamApps, ...looseApps.values()];
-      const plan: TeardownPlan = {
-        services: [...doomedApps, ...(await leftStacksOf(doomedApps, tx))],
-        previewStacks,
-        databases: teamDatabases,
-        backupSweeps: deletedTeamIds.flatMap(
-          (id) => backups.get(id)?.sweeps ?? [],
-        ),
-        backupLeftovers: deletedTeamIds.flatMap(
-          (id) => backups.get(id)?.leftovers ?? [],
-        ),
-      };
-      // Queued with the delete: a restart after the commit still finds every stack.
-      const { previews, stacks, dbs } = teardownEntries(plan);
-      await enqueueTeardowns([...previews, ...stacks, ...dbs], tx);
+    const building = doomedAppIds.length
+      ? await tx
+          .select({ id: deploymentsTable.id })
+          .from(deploymentsTable)
+          .where(
+            and(
+              inArray(deploymentsTable.appId, doomedAppIds),
+              inArray(deploymentsTable.status, IN_PROGRESS),
+            ),
+          )
+      : [];
+    // A savepoint: a failed DNS read never blocks the delete.
+    const heldDns = await tx
+      .transaction((sp) => takeAppDns(doomedAppIds, sp))
+      .catch(() => []);
+    const movedDbs = ownedProjects.length
+      ? await tx
+          .select({ id: databasesTable.id })
+          .from(databasesTable)
+          .innerJoin(
+            environmentsTable,
+            eq(databasesTable.environmentId, environmentsTable.id),
+          )
+          .where(inArray(environmentsTable.projectId, ownedProjects))
+      : [];
 
-      if (looseApps.size > 0)
-        await tx
-          .delete(appsTable)
-          .where(inArray(appsTable.id, [...looseApps.keys()]));
-      if (ownedFolders.length > 0)
-        await tx
-          .delete(foldersTable)
-          .where(inArray(foldersTable.id, ownedFolders));
-      if (ownedProjects.length > 0)
-        await tx
-          .delete(projectsTable)
-          .where(inArray(projectsTable.id, ownedProjects));
-      const handed = new Map<string, number>();
-      const crowned = new Map<string, string>();
-      for (const t of teams) {
-        if (deletedTeamIds.includes(t.teamId)) continue;
-        if (t.isFounder) {
-          const next = await mostSeniorMember(tx, t.teamId, userId);
-          if (next) {
-            await crownMember(tx, t.teamId, next);
-            crowned.set(t.teamId, next.username);
-          }
+    const doomedApps = [...teamApps, ...looseApps.values()];
+    const plan: TeardownPlan = {
+      services: [...doomedApps, ...(await leftStacksOf(doomedApps, tx))],
+      previewStacks,
+      databases: teamDatabases,
+      backupSweeps: deletedTeamIds.flatMap(
+        (id) => backups.get(id)?.sweeps ?? [],
+      ),
+      backupLeftovers: deletedTeamIds.flatMap(
+        (id) => backups.get(id)?.leftovers ?? [],
+      ),
+    };
+    // Queued with the delete: a restart after the commit still finds every stack.
+    const { previews, stacks, dbs } = teardownEntries(plan);
+    await enqueueTeardowns([...previews, ...stacks, ...dbs], tx);
+
+    if (looseApps.size > 0)
+      await tx
+        .delete(appsTable)
+        .where(inArray(appsTable.id, [...looseApps.keys()]));
+    if (ownedFolders.length > 0)
+      await tx
+        .delete(foldersTable)
+        .where(inArray(foldersTable.id, ownedFolders));
+    if (ownedProjects.length > 0)
+      await tx
+        .delete(projectsTable)
+        .where(inArray(projectsTable.id, ownedProjects));
+    const handed = new Map<string, number>();
+    const crowned = new Map<string, string>();
+    for (const t of teams) {
+      if (deletedTeamIds.includes(t.teamId)) continue;
+      if (t.isFounder) {
+        const next = await mostSeniorMember(tx, t.teamId, userId);
+        if (next) {
+          await crownMember(tx, t.teamId, next);
+          crowned.set(t.teamId, next.username);
         }
-        const founder = await teamFounderUserId(tx, t.teamId);
-        const heir = founder && founder !== userId ? founder : actingUserId;
-        const n = await handOverFolders(tx, userId, t.teamId, heir);
-        if (n > 0) handed.set(t.teamId, n);
       }
-      if (deletedTeamIds.length > 0)
-        await tx
-          .delete(teamsTable)
-          .where(inArray(teamsTable.id, deletedTeamIds));
-      await tx.delete(usersTable).where(eq(usersTable.id, userId));
+      const founder = await teamFounderUserId(tx, t.teamId);
+      const heir = founder && founder !== userId ? founder : actingUserId;
+      const n = await handOverFolders(tx, userId, t.teamId, heir);
+      if (n > 0) handed.set(t.teamId, n);
+    }
+    if (deletedTeamIds.length > 0)
+      await tx.delete(teamsTable).where(inArray(teamsTable.id, deletedTeamIds));
+    await tx.delete(usersTable).where(eq(usersTable.id, userId));
 
-      const healed = await healCriticalCapabilities(
-        tx,
-        survivingTeamIds,
-        userId,
-      );
+    const healed = await healCriticalCapabilities(tx, survivingTeamIds, userId);
 
-      return {
-        handed,
-        crowned,
-        healed,
-        kept: survivingTeamIds,
-        result: {
-          username: target.username,
-          teamsDeleted: deletedTeamIds.length,
-          appsDeleted: teamApps.length + looseApps.size,
-          databasesDeleted: teamDatabases.length,
-        },
-        plan,
-      };
-    });
+    return {
+      handed,
+      crowned,
+      healed,
+      kept: survivingTeamIds,
+      result: {
+        username: target.username,
+        teamsDeleted: deletedTeamIds.length,
+        appsDeleted: teamApps.length + looseApps.size,
+        databasesDeleted: teamDatabases.length,
+      },
+      plan,
+      building,
+      heldDns,
+      movedDbs,
+    };
+  });
 
+  // A build still going would start its App after the teardown, with no screen left to stop it.
+  for (const d of building) void cancelAgentDeploys(d.id);
   teardownTeamResources(plan, "user-delete");
+  void deleteReleasedDns(heldDns, dnsSecrets).catch(() => null);
+  // Out of their Environment, onto their team's network.
+  void reapplyDatabaseNetwork(movedDbs.map((d) => d.id));
 
   // One entry per team it concerns, naming nothing from another team.
   const who = `@${result.username}`;

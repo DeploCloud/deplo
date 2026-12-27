@@ -43,6 +43,7 @@ import {
 } from "./teardown-queue";
 import { removeUploads } from "../deploy/upload";
 import { deleteReleasedDns, takeAppDns } from "./dns-providers/provision";
+import { stopInFlight } from "./team-lifecycle/running";
 import { syncSuspendedPagesSoon } from "./team-lifecycle/suspended-page";
 import { mayCreateTeams } from "./teams";
 
@@ -401,6 +402,8 @@ export async function purgeTeam(
         .where(eq(databasesTable.teamId, teamId));
       const { sweeps: backupSweeps, leftovers: backupLeftovers } =
         await backupSweepsForTeam(teamId);
+      // A build still going would start its App after the teardown, with no screen left to stop it.
+      await stopInFlight(services.map((a) => a.id));
       const plan: TeardownPlan = {
         services: [...services, ...(await leftStacksOf(services))],
         previewStacks,

@@ -5,7 +5,13 @@ import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
-import { seedApp } from "./app-graph-test-helpers";
+import {
+  seedApp,
+  seedDeployment,
+  seedServer,
+  SERVER_1,
+  TRUNCATE_PROJECT_GRAPH,
+} from "./app-graph-test-helpers";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import {
   memberships as membershipsTable,
@@ -346,4 +352,31 @@ test("a team whose teardowns cannot be queued is kept", async () => {
     __setTestDb(db);
   }
   assert.equal(await teamExists(TEAM_A), true);
+});
+
+test("a build still going is stopped, so it cannot start an App nobody owns any more", async () => {
+  await seedIdentity(db);
+  await addMembership(USER_1, TEAM_B);
+  await pg.exec(TRUNCATE_PROJECT_GRAPH);
+  await seedServer(db);
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A });
+  await seedDeployment(db, {
+    id: "dpl_1",
+    appId: "prj_1",
+    status: "building",
+  });
+  const running = ((globalThis as Record<symbol, unknown>)[
+    Symbol.for("deplo.agent-deploy.running")
+  ] ??= new Map()) as Map<string, { serverId: string; canceled: boolean }>;
+  const build = { serverId: SERVER_1, canceled: false };
+  running.set("dpl_1", build);
+  try {
+    await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      deleteTeam(TEAM_A),
+    );
+    assert.equal(await teamExists(TEAM_A), false);
+    assert.equal(build.canceled, true);
+  } finally {
+    running.delete("dpl_1");
+  }
 });

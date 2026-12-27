@@ -904,3 +904,31 @@ test("a database is offered only to someone who may move it", async () => {
     assert.deepEqual(offered?.alsoUsedBy, []);
   });
 });
+
+test("a build server the new team cannot use is left behind, or every build would fail", async () => {
+  await joinTeam(USER_1, TEAM_B, [
+    "view",
+    "move_apps",
+    "create_apps",
+    "manage_env",
+  ]);
+  await seedServer(db, "srv_build");
+  await db
+    .update(serversTable)
+    .set({ allTeams: false })
+    .where(eq(serversTable.id, "srv_build"));
+  await db
+    .insert(serverTeamsTable)
+    .values({ serverId: "srv_build", teamId: TEAM_A });
+  await db
+    .update(appsTable)
+    .set({ buildServerId: "srv_build" })
+    .where(eq(appsTable.id, APP));
+
+  await asOwner(() => transferAppToTeam(APP, TEAM_B));
+  const [row] = await db
+    .select({ teamId: appsTable.teamId, build: appsTable.buildServerId })
+    .from(appsTable)
+    .where(eq(appsTable.id, APP));
+  assert.deepEqual(row, { teamId: TEAM_B, build: null });
+});

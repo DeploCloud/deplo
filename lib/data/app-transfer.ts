@@ -155,6 +155,7 @@ const appColumns = {
   autoDeploy: appsTable.autoDeploy,
   status: appsTable.status,
   migrateFromServerId: appsTable.migrateFromServerId,
+  buildServerId: appsTable.buildServerId,
   previewServerId: appsTable.previewServerId,
   previewBaseDomain: appsTable.previewBaseDomain,
 };
@@ -409,6 +410,12 @@ async function moveToTeam(
         server: preview.name,
       });
   }
+  const buildServer = app.buildServerId
+    ? await serverAccess(app.buildServerId)
+    : null;
+  const buildServerClosed = Boolean(
+    buildServer?.teamIds && !buildServer.teamIds.has(destTeamId),
+  );
   // Its hostnames and preview zone move with it, so no other app here may keep a share of them.
   const hostnames = await db
     .selectDistinct({ name: domainsTable.name })
@@ -500,10 +507,12 @@ async function moveToTeam(
           });
           if (app.previewServerId)
             await assertServerAccessibleTx(tx, app.previewServerId, destTeamId);
-          await tx
+          const moved = await tx
             .update(appsTable)
             .set({
               teamId: destTeamId,
+              // One the new team cannot use would fail every build it starts.
+              ...(buildServerClosed ? { buildServerId: null } : {}),
               folderId: null,
               projectId: null,
               environmentId: null,
@@ -514,7 +523,10 @@ async function moveToTeam(
                 : {}),
               updatedAt: nowIso(),
             })
-            .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)));
+            .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
+            .returning({ id: appsTable.id });
+          // Somebody else transferred it while this one waited its turn.
+          if (moved.length === 0) throw userError("apps.notFound");
           // A start its team's reactivation still owes.
           await tx
             .update(suspensionRunning)
