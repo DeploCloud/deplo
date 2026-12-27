@@ -9,6 +9,7 @@ import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
 import { recordActivity } from "../activity";
+import { deleteServerTunnels, serverTunnels } from "../dns-providers/tunnels";
 import { closeAssignmentsOn } from "../ip-pool/pool";
 import { pendingTeardownsForServer } from "../teardown-queue";
 import { controlPlaneCert, uninstallCommand } from "../../agent/bootstrap";
@@ -80,10 +81,10 @@ export async function assertNoWorkloads(id: string): Promise<void> {
   if (why) throw why;
 }
 
-/** Refuses a role that would take a server from under the Apps that build or preview there. */
+/** Refuses a role, or no server at all (null), that would leave the Apps that build or preview there without one. */
 export async function assertRoleSuitsUsers(
   id: string,
-  role: ServerRole,
+  role: ServerRole | null,
 ): Promise<void> {
   const users = await getDb()
     .select({
@@ -101,7 +102,7 @@ export async function assertRoleSuitsUsers(
   const previews = role === "everything" ? [] : slugs("previews");
   if (previews.length > 0)
     throw userError("servers.role.previews", nameList(previews));
-  const builds = role === "storage" ? slugs("builds") : [];
+  const builds = role === "storage" || role === null ? slugs("builds") : [];
   if (builds.length > 0)
     throw userError("servers.role.builds", nameList(builds));
 }
@@ -120,6 +121,7 @@ async function clearForRemoval(id: string, actorName: string): Promise<void> {
     destinations: b.destinations.filter((d) => !empty.includes(d)),
   });
   if (why) throw why;
+  await assertRoleSuitsUsers(id, null);
   for (const d of empty) await dropDestination(d.teamId, d.id, actorName);
 }
 
@@ -150,6 +152,7 @@ async function removeServerRow(
     .where(eq(appsTable.migrateFromServerId, id));
 
   const abandoned = await pendingTeardownsForServer(id);
+  const tunnels = await serverTunnels(id);
 
   const pinned = server.agent?.certFingerprint ?? "";
   await getDb()
@@ -173,6 +176,7 @@ async function removeServerRow(
     });
   }
   dropAgentChannel(id);
+  await deleteServerTunnels(tunnels);
   await recordActivity(
     "server",
     activityText("servers.removed", { server: server.name }),

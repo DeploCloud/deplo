@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { AddServer } from "@/components/servers/add-server";
+import { RemovedServerDialog } from "@/components/servers/removed-server-dialog";
 import { bootstrapBaseUrl } from "@/lib/data/servers/panel-address";
 import { serverUse } from "@/components/servers/server-role-badge";
 import { listAllServers } from "@/lib/data/servers/roster";
@@ -177,6 +178,7 @@ export default async function ServersPage(
           <ServersGrid servers={cards} view={view} />
         )}
       </div>
+      <RemovedServerDialog />
     </ServerHealthProvider>
   );
 }

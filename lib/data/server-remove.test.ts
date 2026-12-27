@@ -93,6 +93,28 @@ test("blocks removal while an App still lives on the server, naming it", async (
   );
 });
 
+test("blocks removal while an App builds or runs its previews here, naming it", async () => {
+  await seedApp(db, {
+    id: "prj_web",
+    slug: "web",
+    serverId: OTHER,
+    buildServerId: SERVER,
+  });
+  await assert.rejects(
+    () => asAdmin(() => removeServer(SERVER)),
+    /build on this server: web/,
+  );
+  await db
+    .update(appsTable)
+    .set({ buildServerId: null, previewServerId: SERVER })
+    .where(eq(appsTable.id, "prj_web"));
+  await assert.rejects(
+    () => asAdmin(() => removeServer(SERVER)),
+    /previews on this server: web/,
+  );
+  assert.equal(await pinnedCert(), "sha256:pinned");
+});
+
 test("blocks removal while a backup destination keeps its artifacts here", async () => {
   await seedDestination(db, {
     id: "dst_here",
