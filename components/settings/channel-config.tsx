@@ -79,17 +79,14 @@ export function channelTarget(i: Draft): string {
     case "slack":
     case "msteams":
     case "webhook":
-      return trimSecret(i.url);
+      return hostOf(i.url);
   }
 }
 
-function trimSecret(url: string): string {
+// The rest of a webhook URL is its secret.
+function hostOf(url: string): string {
   try {
-    const u = new URL(url);
-    const parts = u.pathname.split("/").filter(Boolean);
-    return (
-      u.host + (parts.length > 1 ? `/${parts.slice(0, -1).join("/")}` : "")
-    );
+    return new URL(url).host;
   } catch {
     return "";
   }

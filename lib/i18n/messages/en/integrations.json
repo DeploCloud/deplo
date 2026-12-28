@@ -106,14 +106,14 @@
     "saved": "Channel saved",
     "added": "Channel added",
     "testSent": "Test alert sent",
-    "emptyTitle": "No channels yet",
-    "emptyDescription": "Add a channel, then pick what it should tell you about.",
-    "alertChannels": "Alert channels",
-    "alertChannelsInfo": "Where alerts go. Each channel carries its own list of what it is told about.",
-    "onCount": "{count} on",
     "turnOn": "Turn {name} on",
     "turnOff": "Turn {name} off",
-    "moreChannels": "More channels",
+    "edit": "Edit",
+    "add": "Add {name}",
+    "suggested": "Suggested",
+    "allAlerts": "All alerts",
+    "defaultAlerts": "Default alerts",
+    "pushTarget": "Phones and browsers",
     "name": "Name",
     "sending": "Sending",
     "sendTest": "Send a test",
@@ -168,55 +168,40 @@
       "chatId": "Chat id"
     },
     "illustration": {
-      "art": "Alerts from three channels landing on a phone"
+      "art": "A bell sending alerts to every channel that is on"
     }
   },
   "alerts": {
     "hint": "Everything {brand} can tell you about. Tick what is worth interrupting you for - the rest stays in Activity.",
     "title": "Alerts",
     "resetDefaults": "Reset to defaults",
-    "selectAll": "Select all",
-    "unselectAll": "Unselect all",
-    "search": "Search alerts",
-    "clearSearch": "Clear the search",
-    "noMatch": "No alert matches your search.",
-    "matches": "{count, plural, one {# alert matches “{query}”.} other {# alerts match “{query}”.}}",
     "categories": {
       "deployments": {
-        "label": "Deployments",
-        "description": "Shipping code to your apps."
+        "label": "Deployments"
       },
       "apps": {
-        "label": "Apps",
-        "description": "How your running apps behave."
+        "label": "Apps"
       },
       "crons": {
-        "label": "Cron jobs",
-        "description": "Scheduled commands running inside your apps."
+        "label": "Cron jobs"
       },
       "databases": {
-        "label": "Databases",
-        "description": "Managed databases on your servers."
+        "label": "Databases"
       },
       "backups": {
-        "label": "Backups & restore",
-        "description": "Backups and the restores that use them."
+        "label": "Backups & restore"
       },
       "servers": {
-        "label": "Servers",
-        "description": "The servers {brand} runs your apps on."
+        "label": "Servers"
       },
       "instance": {
-        "label": "This {brand} instance",
-        "description": "The panel itself, not the apps it runs."
+        "label": "This {brand} instance"
       },
       "security": {
-        "label": "Security & team",
-        "description": "Who can reach this team and what they can do."
+        "label": "Security & team"
       },
       "domains": {
-        "label": "Domains & TLS",
-        "description": "Where your apps answer and the certificates they use."
+        "label": "Domains & TLS"
       }
     },
     "catalog": {

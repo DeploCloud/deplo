@@ -106,14 +106,14 @@
     "saved": "Kanal gespeichert",
     "added": "Kanal hinzugefügt",
     "testSent": "Testwarnung gesendet",
-    "emptyTitle": "Noch keine Kanäle",
-    "emptyDescription": "Füge einen Kanal hinzu und wähle dann, worüber er dich informieren soll.",
-    "alertChannels": "Warnkanäle",
-    "alertChannelsInfo": "Wohin Warnungen gehen. Jeder Kanal hat seine eigene Liste, worüber er informiert wird.",
-    "onCount": "{count} an",
     "turnOn": "{name} einschalten",
     "turnOff": "{name} ausschalten",
-    "moreChannels": "Weitere Kanäle",
+    "edit": "Bearbeiten",
+    "add": "{name} hinzufügen",
+    "suggested": "Vorschläge",
+    "allAlerts": "Alle Warnungen",
+    "defaultAlerts": "Standardwarnungen",
+    "pushTarget": "Smartphones und Browser",
     "name": "Name",
     "sending": "Wird gesendet",
     "sendTest": "Test senden",
@@ -168,55 +168,40 @@
       "chatId": "Chat-ID"
     },
     "illustration": {
-      "art": "Warnungen aus drei Kanälen, die auf einem Telefon ankommen"
+      "art": "Eine Glocke, die Warnungen an jeden aktiven Kanal schickt"
     }
   },
   "alerts": {
     "hint": "Alles, worüber {brand} dich informieren kann. Hake an, was eine Unterbrechung wert ist; der Rest bleibt in Aktivität.",
     "title": "Warnungen",
     "resetDefaults": "Auf Standard zurücksetzen",
-    "selectAll": "Alle auswählen",
-    "unselectAll": "Auswahl aufheben",
-    "search": "Warnungen suchen",
-    "clearSearch": "Suche leeren",
-    "noMatch": "Keine Warnung passt zu deiner Suche.",
-    "matches": "{count, plural, one {# Warnung passt zu „{query}“.} other {# Warnungen passen zu „{query}“.}}",
     "categories": {
       "deployments": {
-        "label": "Deployments",
-        "description": "Code, der zu deinen Apps ausgeliefert wird."
+        "label": "Deployments"
       },
       "apps": {
-        "label": "Apps",
-        "description": "Wie sich deine laufenden Apps verhalten."
+        "label": "Apps"
       },
       "crons": {
-        "label": "Cronjobs",
-        "description": "Geplante Befehle, die in deinen Apps laufen."
+        "label": "Cronjobs"
       },
       "databases": {
-        "label": "Datenbanken",
-        "description": "Verwaltete Datenbanken auf deinen Servern."
+        "label": "Datenbanken"
       },
       "backups": {
-        "label": "Backups und Wiederherstellung",
-        "description": "Backups und die Wiederherstellungen, die sie nutzen."
+        "label": "Backups und Wiederherstellung"
       },
       "servers": {
-        "label": "Server",
-        "description": "Die Server, auf denen {brand} deine Apps ausführt."
+        "label": "Server"
       },
       "instance": {
-        "label": "Diese {brand}-Instanz",
-        "description": "Das Panel selbst, nicht die Apps, die es ausführt."
+        "label": "Diese {brand}-Instanz"
       },
       "security": {
-        "label": "Sicherheit und Team",
-        "description": "Wer Zugriff auf dieses Team hat und was diese Person tun darf."
+        "label": "Sicherheit und Team"
       },
       "domains": {
-        "label": "Domains und TLS",
-        "description": "Wo deine Apps antworten und welche Zertifikate sie nutzen."
+        "label": "Domains und TLS"
       }
     },
     "catalog": {

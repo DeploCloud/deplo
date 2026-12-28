@@ -106,14 +106,14 @@
     "saved": "Canal guardado",
     "added": "Canal añadido",
     "testSent": "Alerta de prueba enviada",
-    "emptyTitle": "Todavía no hay canales",
-    "emptyDescription": "Añade un canal y luego elige de qué debe avisarte.",
-    "alertChannels": "Canales de alertas",
-    "alertChannelsInfo": "Adonde van las alertas. Cada canal tiene su propia lista de lo que se le avisa.",
-    "onCount": "Activos: {count}",
     "turnOn": "Activar {name}",
     "turnOff": "Desactivar {name}",
-    "moreChannels": "Más canales",
+    "edit": "Editar",
+    "add": "Añadir {name}",
+    "suggested": "Sugeridos",
+    "allAlerts": "Todas las alertas",
+    "defaultAlerts": "Alertas predeterminadas",
+    "pushTarget": "Teléfonos y navegadores",
     "name": "Nombre",
     "sending": "Enviando",
     "sendTest": "Enviar una prueba",
@@ -168,55 +168,40 @@
       "chatId": "ID del chat"
     },
     "illustration": {
-      "art": "Alertas de tres canales llegando a un teléfono"
+      "art": "Una campana que envía las alertas a cada canal activo"
     }
   },
   "alerts": {
     "hint": "Todo lo que {brand} puede avisarte. Marca lo que merezca interrumpirte; el resto queda en Actividad.",
     "title": "Alertas",
     "resetDefaults": "Restablecer predeterminadas",
-    "selectAll": "Seleccionar todo",
-    "unselectAll": "Deseleccionar todo",
-    "search": "Buscar alertas",
-    "clearSearch": "Borrar la búsqueda",
-    "noMatch": "Ninguna alerta coincide con tu búsqueda.",
-    "matches": "{count, plural, one {# alerta coincide con “{query}”.} other {# alertas coinciden con “{query}”.}}",
     "categories": {
       "deployments": {
-        "label": "Deploys",
-        "description": "El código que llega a tus Apps."
+        "label": "Deploys"
       },
       "apps": {
-        "label": "Apps",
-        "description": "Cómo se comportan tus Apps en ejecución."
+        "label": "Apps"
       },
       "crons": {
-        "label": "Cron jobs",
-        "description": "Comandos programados que se ejecutan dentro de tus Apps."
+        "label": "Cron jobs"
       },
       "databases": {
-        "label": "Bases de datos",
-        "description": "Bases de datos gestionadas en tus servidores."
+        "label": "Bases de datos"
       },
       "backups": {
-        "label": "Copias y restauración",
-        "description": "Las copias de seguridad y las restauraciones que las usan."
+        "label": "Copias y restauración"
       },
       "servers": {
-        "label": "Servidores",
-        "description": "Los servidores en los que {brand} ejecuta tus Apps."
+        "label": "Servidores"
       },
       "instance": {
-        "label": "Esta instancia de {brand}",
-        "description": "El propio panel, no las Apps que ejecuta."
+        "label": "Esta instancia de {brand}"
       },
       "security": {
-        "label": "Seguridad y equipo",
-        "description": "Quién puede entrar en este equipo y qué puede hacer."
+        "label": "Seguridad y equipo"
       },
       "domains": {
-        "label": "Dominios y TLS",
-        "description": "Dónde responden tus Apps y los certificados que usan."
+        "label": "Dominios y TLS"
       }
     },
     "catalog": {

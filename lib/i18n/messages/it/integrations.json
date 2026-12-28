@@ -106,14 +106,14 @@
     "saved": "Canale salvato",
     "added": "Canale aggiunto",
     "testSent": "Avviso di prova inviato",
-    "emptyTitle": "Ancora nessun canale",
-    "emptyDescription": "Aggiungi un canale, poi scegli di cosa deve avvisarti.",
-    "alertChannels": "Canali di avviso",
-    "alertChannelsInfo": "Dove vanno gli avvisi. Ogni canale ha il suo elenco di cosa gli viene segnalato.",
-    "onCount": "Attivi: {count}",
     "turnOn": "Attiva {name}",
     "turnOff": "Disattiva {name}",
-    "moreChannels": "Altri canali",
+    "edit": "Modifica",
+    "add": "Aggiungi {name}",
+    "suggested": "Consigliati",
+    "allAlerts": "Tutti gli avvisi",
+    "defaultAlerts": "Avvisi predefiniti",
+    "pushTarget": "Telefoni e browser",
     "name": "Nome",
     "sending": "Invio",
     "sendTest": "Invia una prova",
@@ -168,55 +168,40 @@
       "chatId": "ID della chat"
     },
     "illustration": {
-      "art": "Avvisi da tre canali che arrivano su un telefono"
+      "art": "Una campanella che manda gli avvisi a ogni canale attivo"
     }
   },
   "alerts": {
     "hint": "Tutto ciò di cui {brand} può avvisarti. Spunta ciò per cui vale la pena interromperti: il resto resta in Attività.",
     "title": "Avvisi",
     "resetDefaults": "Ripristina predefiniti",
-    "selectAll": "Seleziona tutto",
-    "unselectAll": "Deseleziona tutto",
-    "search": "Cerca avvisi",
-    "clearSearch": "Cancella la ricerca",
-    "noMatch": "Nessun avviso corrisponde alla ricerca.",
-    "matches": "{count, plural, one {# avviso corrisponde a “{query}”.} other {# avvisi corrispondono a “{query}”.}}",
     "categories": {
       "deployments": {
-        "label": "Deploy",
-        "description": "Il codice che arriva alle tue App."
+        "label": "Deploy"
       },
       "apps": {
-        "label": "App",
-        "description": "Come si comportano le tue App in esecuzione."
+        "label": "App"
       },
       "crons": {
-        "label": "Cron job",
-        "description": "Comandi pianificati che girano dentro le tue App."
+        "label": "Cron job"
       },
       "databases": {
-        "label": "Database",
-        "description": "Database gestiti sui tuoi server."
+        "label": "Database"
       },
       "backups": {
-        "label": "Backup e ripristino",
-        "description": "I backup e i ripristini che li usano."
+        "label": "Backup e ripristino"
       },
       "servers": {
-        "label": "Server",
-        "description": "I server su cui {brand} esegue le tue App."
+        "label": "Server"
       },
       "instance": {
-        "label": "Questa istanza di {brand}",
-        "description": "Il pannello stesso, non le App che esegue."
+        "label": "Questa istanza di {brand}"
       },
       "security": {
-        "label": "Sicurezza e team",
-        "description": "Chi può accedere a questo team e cosa può fare."
+        "label": "Sicurezza e team"
       },
       "domains": {
-        "label": "Domini e TLS",
-        "description": "Dove rispondono le tue App e i certificati che usano."
+        "label": "Domini e TLS"
       }
     },
     "catalog": {

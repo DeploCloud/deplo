@@ -4,27 +4,29 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Bell, Plus, Send, Trash2 } from "lucide-react";
+import { Send } from "lucide-react";
 
 import { AlertPicker } from "@/components/settings/alert-picker";
 import { ChannelMark } from "@/components/settings/channel-brand";
 import {
   ChannelConfig,
   channelInput,
-  channelTarget,
   isChannelReady,
   type Draft,
   type Secrets,
 } from "@/components/settings/channel-config";
-import { useSlotActions } from "@/components/extensions/slot-actions";
-import { useSlots } from "@/components/extensions/slot-context";
-import { ExtensionIcon } from "@/components/layout/extension-pages";
+import {
+  AddChannelMenu,
+  ChannelRow,
+  DeviceRow,
+  nextChannelName,
+  SuggestedChannels,
+  suggestedKinds,
+} from "@/components/settings/notification-channels";
+import { AnimatedHeight } from "@/components/shared/animated-height";
 import { PageHeader } from "@/components/shared/page-header";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
-import { EmptyState } from "@/components/shared/empty-state";
-import { Badge } from "@/components/ui/badge";
-import { Bone } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -34,21 +36,15 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { gqlAction } from "@/lib/graphql-client";
 import { DEFAULT_ALERTS } from "@/lib/alerts";
 import { PushRow } from "@/components/layout/mobile-phone-section";
 import { pushStoreKey, useRegisterPush } from "./register-push";
-import { ALL_CHANNELS } from "@/lib/types/notification";
 import { cn } from "@/lib/utils";
 import type {
   NotificationChannel,
@@ -56,7 +52,14 @@ import type {
 } from "@/lib/types/notification";
 import type { TeamIdentity } from "@/lib/types/team";
 import { NotificationIllustration } from "@/components/settings/notification-illustration";
-import { NoChannelsArt } from "@/components/art/settings";
+
+/** Set up with a single address, which fits beside the name. */
+const ONE_FIELD: NotificationChannel[] = [
+  "discord",
+  "slack",
+  "msteams",
+  "webhook",
+];
 
 export function NotificationsPanel({
   initial,
@@ -74,7 +77,6 @@ export function NotificationsPanel({
   const t = useTranslations("integrations.notifications");
   const tc = useTranslations("common");
   const registerPush = useRegisterPush();
-  const extensions = useSlots("notifications.add");
   const router = useRouter();
   const addButton = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
@@ -107,11 +109,8 @@ export function NotificationsPanel({
     c.id in pendingEnabled ? { ...c, enabled: pendingEnabled[c.id] } : c,
   );
 
-  const unused = ALL_CHANNELS.filter(
-    (kind) => !channels.some((c) => c.kind === kind),
-  );
+  const suggested = suggestedKinds(channels);
   const firstPush = channels.find((c) => c.kind === "push")?.id;
-  const onCount = channels.filter((c) => c.enabled).length;
   const dirty = JSON.stringify({ draft, secrets }) !== snapshot;
 
   function openChannel(instance: NotificationChannelInstance) {
@@ -129,7 +128,7 @@ export function NotificationsPanel({
     setSnapshot("");
     setDraft({
       kind,
-      name: "",
+      name: nextChannelName(channels, kind, t(`kind.${kind}`)),
       enabled: kind !== "push",
       url: "",
       target: "",
@@ -166,13 +165,12 @@ export function NotificationsPanel({
     });
   }
 
-  async function test() {
-    if (!editingId) return;
+  async function test(id: string) {
     setTesting(true);
     try {
       const res = await gqlAction(
         `mutation($id: ID!) { testNotificationChannel(id: $id) }`,
-        { id: editingId },
+        { id },
       );
       if (res.ok) toast.success(t("testSent"));
       else toast.error(res.error);
@@ -221,92 +219,60 @@ export function NotificationsPanel({
   const ready = draft ? isChannelReady(draft, secrets) : false;
 
   return (
-    <div className="space-y-6" aria-busy={loading || undefined}>
-      <PageHeader
-        docs="notifications.overview"
-        title={t("title")}
-        description={t("description")}
-        actions={
-          canManage && <AddChannelMenu buttonRef={addButton} onPick={openAdd} />
-        }
-      />
-
-      <div
-        className={cn(
-          "grid items-start gap-6",
-          channels.length > 0 && "xl:grid-cols-[minmax(0,1fr)_27rem] xl:gap-12",
-        )}
-      >
-        <div className="min-w-0 space-y-4">
-          {channels.length === 0 ? (
-            <Bone box loading={loading} className="w-full rounded-xl">
-              <EmptyState
-                graphic={<NoChannelsArt />}
-                className={loading ? "w-full py-12" : "py-12"}
-                title={t("emptyTitle")}
-                docs="notifications.channels"
-                description={t("emptyDescription")}
-              />
-            </Bone>
+    <div aria-busy={loading || undefined}>
+      <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-6">
+          <PageHeader
+            docs="notifications.overview"
+            title={t("title")}
+            description={t("description")}
+            actions={
+              canManage && (
+                <AddChannelMenu buttonRef={addButton} onPick={openAdd} />
+              )
+            }
+          />
+          {loading ? (
+            <Skeleton className="h-60 rounded-xl" />
           ) : (
-            <div className="space-y-3">
-              <div className="flex w-fit flex-wrap items-center gap-1.5 px-1 text-sm font-medium">
-                <Bell className="size-4" />
-                {t("alertChannels")}
-                <InfoTip
-                  content={t("alertChannelsInfo")}
-                  docs="notifications.channels"
-                />
-                <Badge
-                  variant={onCount === 0 ? "muted" : "secondary"}
-                  className="tabular-nums"
-                >
-                  {t("onCount", { count: onCount })}
-                </Badge>
-              </div>
-              <div className="grid items-start gap-3 sm:grid-cols-2">
-                {channels.map((instance) => (
-                  <div key={instance.id} className="min-w-0 space-y-3">
-                    <ChannelRow
-                      instance={instance}
-                      canManage={canManage}
-                      onOpen={() => openChannel(instance)}
-                      onDelete={() => setDeleting(instance)}
-                      onToggle={(on) => void setEnabled(instance, on)}
-                    />
-                    {team && instance.id === firstPush && (
-                      <PushRow
-                        key={String(instance.enabled)}
-                        team={team}
-                        canManageAlerts={canManage}
-                        Row={DeviceRow}
+            <AnimatedHeight scroll={false} className="space-y-6">
+              {channels.length > 0 && (
+                <Card className="divide-y divide-border overflow-hidden">
+                  {channels.map((instance) => (
+                    <div key={instance.id}>
+                      <ChannelRow
+                        instance={instance}
+                        canManage={canManage}
+                        testing={testing}
+                        onOpen={() => openChannel(instance)}
+                        onTest={() => void test(instance.id)}
+                        onDelete={() => setDeleting(instance)}
+                        onToggle={(on) => void setEnabled(instance, on)}
                       />
-                    )}
-                  </div>
-                ))}
-              </div>
-              {canManage && unused.length + extensions.length > 0 && (
-                <div className="space-y-3 pt-4">
-                  <h2 className="px-1 text-sm font-medium">
-                    {t("moreChannels")}
-                  </h2>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {unused.map((kind) => (
-                      <KindTile key={kind} kind={kind} onPick={openAdd} />
-                    ))}
-                    <ExtensionTiles />
-                  </div>
-                </div>
+                      {team && instance.id === firstPush && (
+                        <PushRow
+                          key={String(instance.enabled)}
+                          team={team}
+                          canManageAlerts={canManage}
+                          Row={DeviceRow}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </Card>
               )}
-            </div>
+              {canManage && suggested.length > 0 && (
+                <SuggestedChannels kinds={suggested} onPick={openAdd} />
+              )}
+            </AnimatedHeight>
           )}
         </div>
-
-        {channels.length > 0 && (
-          <aside className="hidden xl:sticky xl:top-20 xl:block">
-            <NotificationIllustration className="h-auto w-full" />
-          </aside>
-        )}
+        <aside className="hidden xl:sticky xl:top-20 xl:block">
+          <NotificationIllustration
+            channels={channels}
+            className="h-auto w-full"
+          />
+        </aside>
       </div>
 
       <Dialog open={open} onOpenChange={(next) => !next && setOpen(false)}>
@@ -318,7 +284,7 @@ export function NotificationsPanel({
             event.preventDefault();
             addButton.current?.focus();
           }}
-          className="h-[46rem] max-h-[85vh] max-w-2xl grid-rows-[minmax(0,1fr)] gap-0 p-0"
+          className="max-h-[85vh] max-w-xl grid-rows-[minmax(0,1fr)] gap-0 p-0"
         >
           <form
             className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]"
@@ -328,15 +294,21 @@ export function NotificationsPanel({
               else setOpen(false);
             }}
           >
-            <div className="flex items-start gap-3 border-b border-border p-4 pr-12">
+            <div className="flex items-center gap-3 p-4 pe-12">
               {draft && (
                 <>
                   <ChannelMark channel={draft.kind} />
                   <div className="min-w-0 flex-1">
                     <DialogTitle className="flex items-center gap-1.5">
-                      {draft.name || t(`kind.${draft.kind}`)}
+                      <span className="truncate">
+                        {draft.name || t(`kind.${draft.kind}`)}
+                      </span>
+                      <InfoTip
+                        content={t(`channels.${draft.kind}`)}
+                        docs="notifications.channels"
+                      />
                     </DialogTitle>
-                    <DialogDescription className="mt-1">
+                    <DialogDescription className="sr-only">
                       {t(`channels.${draft.kind}`)}
                     </DialogDescription>
                   </div>
@@ -350,33 +322,41 @@ export function NotificationsPanel({
               )}
             </div>
 
-            <div className="min-h-0 space-y-5 overflow-y-auto p-4">
+            <div className="min-h-0 space-y-5 overflow-y-auto px-4 pt-1 pb-4">
               {draft && (
                 <>
-                  <div className="space-y-1">
-                    <Label
-                      htmlFor="channel-name"
-                      className="text-xs text-muted-foreground"
-                    >
-                      {t("name")}
-                    </Label>
-                    <Input
-                      id="channel-name"
-                      value={draft.name}
-                      disabled={!canManage}
-                      onChange={(e) => patchDraft({ name: e.target.value })}
-                      placeholder={t(`kind.${draft.kind}`)}
+                  <div
+                    className={cn(
+                      "grid gap-3",
+                      ONE_FIELD.includes(draft.kind) &&
+                        "sm:grid-cols-[2fr_3fr]",
+                    )}
+                  >
+                    <div className="space-y-1">
+                      <Label
+                        htmlFor="channel-name"
+                        className="text-xs text-muted-foreground"
+                      >
+                        {t("name")}
+                      </Label>
+                      <Input
+                        id="channel-name"
+                        value={draft.name}
+                        disabled={!canManage}
+                        onChange={(e) => patchDraft({ name: e.target.value })}
+                        placeholder={t(`kind.${draft.kind}`)}
+                      />
+                    </div>
+                    <ChannelConfig
+                      draft={draft}
+                      secrets={secrets}
+                      onPatch={patchDraft}
+                      onSecret={(key, value) =>
+                        setSecrets((s) => ({ ...s, [key]: value }))
+                      }
+                      readOnly={!canManage}
                     />
                   </div>
-                  <ChannelConfig
-                    draft={draft}
-                    secrets={secrets}
-                    onPatch={patchDraft}
-                    onSecret={(key, value) =>
-                      setSecrets((s) => ({ ...s, [key]: value }))
-                    }
-                    readOnly={!canManage}
-                  />
                   <AlertPicker
                     alerts={draft.alerts}
                     disabled={!canManage}
@@ -401,7 +381,7 @@ export function NotificationsPanel({
                         dirty ||
                         testing
                       }
-                      onClick={() => void test()}
+                      onClick={() => void test(editingId)}
                     >
                       <Send className="size-3.5" />
                       {testing ? t("sending") : t("sendTest")}
@@ -467,210 +447,5 @@ export function NotificationsPanel({
         }}
       />
     </div>
-  );
-}
-
-function AddChannelMenu({
-  buttonRef,
-  onPick,
-}: {
-  buttonRef: React.Ref<HTMLButtonElement>;
-  onPick: (kind: NotificationChannel) => void;
-}) {
-  const t = useTranslations("integrations.notifications");
-  const { act, running } = useSlotActions();
-  const extensions = useSlots("notifications.add");
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button ref={buttonRef} size="sm">
-          <Plus className="size-4" />
-          {t("addChannel")}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        {ALL_CHANNELS.map((kind) => (
-          <DropdownMenuItem key={kind} onSelect={() => onPick(kind)}>
-            <ChannelMark channel={kind} className="size-7 rounded-md" />
-            {t(`kind.${kind}`)}
-          </DropdownMenuItem>
-        ))}
-        {extensions.flatMap((slot) =>
-          slot.actions.map((action) => (
-            <DropdownMenuItem
-              key={`${slot.installationId}:${action.label}`}
-              disabled={running !== null}
-              onSelect={() => act(slot, action)}
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
-                <ExtensionIcon url={slot.iconUrl} className="size-4" />
-              </span>
-              <span className="truncate">{slot.title}</span>
-            </DropdownMenuItem>
-          )),
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-/** The channels extensions add: each opens what its extension says, Deplo keeps nothing of them. */
-function ExtensionTiles() {
-  const { act, running } = useSlotActions();
-  return useSlots("notifications.add").flatMap((slot) =>
-    slot.actions.map((action) => (
-      <button
-        key={slot.installationId}
-        type="button"
-        disabled={running !== null}
-        onClick={() => act(slot, action)}
-        className={`flex items-center gap-3 border-border ${TILE}`}
-      >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
-          <ExtensionIcon url={slot.iconUrl} className="size-4" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">
-            {slot.title}
-          </span>
-          <span className="mt-1 block text-xs text-muted-foreground">
-            {action.label}
-          </span>
-        </span>
-      </button>
-    )),
-  );
-}
-
-const TILE =
-  "rounded-xl border p-3 text-left transition-colors hover:border-ring hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-function KindTile({
-  kind,
-  onPick,
-}: {
-  kind: NotificationChannel;
-  onPick: (kind: NotificationChannel) => void;
-}) {
-  const t = useTranslations("integrations.notifications");
-  return (
-    <button
-      type="button"
-      onClick={() => onPick(kind)}
-      className={`flex items-center gap-3 border-border ${TILE}`}
-    >
-      <ChannelMark channel={kind} />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-medium">
-            {t(`kind.${kind}`)}
-          </span>
-        </span>
-        <span className="mt-1 block text-xs text-muted-foreground">
-          {t(`channels.${kind}`)}
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function DeviceRow({
-  icon: Icon,
-  title,
-  sub,
-  trail,
-}: Parameters<Parameters<typeof PushRow>[0]["Row"]>[0]) {
-  return (
-    <Card className="flex items-center gap-3 p-3">
-      <Icon className="size-4 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium">{title}</span>
-        <span className="mt-1 block text-xs text-muted-foreground">{sub}</span>
-      </span>
-      {trail}
-    </Card>
-  );
-}
-
-function ChannelRow({
-  instance,
-  canManage,
-  onOpen,
-  onDelete,
-  onToggle,
-}: {
-  instance: NotificationChannelInstance;
-  canManage: boolean;
-  onOpen: () => void;
-  onDelete: () => void;
-  onToggle: (on: boolean) => void;
-}) {
-  const t = useTranslations("integrations.notifications");
-  const ready = isChannelReady(instance, {});
-  const target = channelTarget(instance);
-  const noAlerts = instance.alerts.length === 0;
-  const status = !instance.enabled
-    ? ""
-    : !ready
-      ? t("needsSetup")
-      : noAlerts
-        ? t("noAlerts")
-        : "";
-  return (
-    <Card className="flex items-center gap-3 p-3 transition-colors hover:border-ring hover:bg-accent">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        <ChannelMark channel={instance.kind} />
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5">
-            <span className="truncate text-sm font-medium">
-              {instance.name || t(`kind.${instance.kind}`)}
-            </span>
-            {instance.name && (
-              <Badge variant="secondary">{t(`kind.${instance.kind}`)}</Badge>
-            )}
-          </span>
-          <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            {target && <span className="truncate font-mono">{target}</span>}
-            {target && status && <span aria-hidden>·</span>}
-            {status && (
-              <span
-                className={
-                  instance.enabled && (!ready || noAlerts)
-                    ? "text-[var(--warning)]"
-                    : undefined
-                }
-              >
-                {status}
-              </span>
-            )}
-          </span>
-        </span>
-      </button>
-      <Switch
-        checked={instance.enabled}
-        disabled={!canManage}
-        aria-label={t(instance.enabled ? "turnOff" : "turnOn", {
-          name: instance.name || t(`kind.${instance.kind}`),
-        })}
-        onCheckedChange={onToggle}
-      />
-      {canManage && (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="text-muted-foreground hover:text-destructive"
-          onClick={onDelete}
-          aria-label={t("remove", {
-            name: instance.name || t(`kind.${instance.kind}`),
-          })}
-        >
-          <Trash2 className="size-4" />
-        </Button>
-      )}
-    </Card>
   );
 }

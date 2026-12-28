@@ -126,26 +126,6 @@ export const NothingToBringArt = art("nothingToBring", [
   crate(X(3.15), { ghost: true, w: 88, h: 48 }),
 ]);
 
-export const NoChannelsArt = art("noChannels", [
-  back(box(X(0), 78, 138, () => <path d="M31 9h16M28 130h22" />, { q: 12 })),
-  ...[0, 1, 2].map((i) =>
-    front(
-      box(
-        X(0, 1.88 - i * 0.67),
-        144,
-        26,
-        () => (
-          <>
-            <rect x={7} y={7} width={12} height={12} rx={3} />
-            <path d="M28 9.5h52M28 16.5h80" />
-          </>
-        ),
-        { q: 7, ghost: i === 2 },
-      ),
-    ),
-  ),
-]);
-
 export const NoRegistryArt = art("noRegistry", [
   box(X(0), 136, 116, (w, h) => <path d={`M0 ${h / 2}H${w}`} />),
   ...[0, 1, 2, 3, 4, 5].map((i) =>

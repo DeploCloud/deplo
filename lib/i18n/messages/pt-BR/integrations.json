@@ -106,14 +106,14 @@
     "saved": "Canal salvo",
     "added": "Canal adicionado",
     "testSent": "Alerta de teste enviado",
-    "emptyTitle": "Nenhum canal ainda",
-    "emptyDescription": "Adicione um canal e depois escolha sobre o que ele deve avisar você.",
-    "alertChannels": "Canais de alerta",
-    "alertChannelsInfo": "Para onde vão os alertas. Cada canal tem a própria lista do que deve avisar.",
-    "onCount": "{count} ativos",
     "turnOn": "Ativar {name}",
     "turnOff": "Desativar {name}",
-    "moreChannels": "Mais canais",
+    "edit": "Editar",
+    "add": "Adicionar {name}",
+    "suggested": "Sugeridos",
+    "allAlerts": "Todos os alertas",
+    "defaultAlerts": "Alertas padrão",
+    "pushTarget": "Celulares e navegadores",
     "name": "Nome",
     "sending": "Enviando",
     "sendTest": "Enviar um teste",
@@ -168,55 +168,40 @@
       "chatId": "ID do chat"
     },
     "illustration": {
-      "art": "Alertas de três canais chegando em um celular"
+      "art": "Um sino enviando alertas para cada canal ativo"
     }
   },
   "alerts": {
     "hint": "Tudo o que o {brand} pode avisar. Marque o que vale uma interrupção; o resto fica em Atividade.",
     "title": "Alertas",
     "resetDefaults": "Restaurar o padrão",
-    "selectAll": "Selecionar tudo",
-    "unselectAll": "Desmarcar tudo",
-    "search": "Buscar alertas",
-    "clearSearch": "Limpar a busca",
-    "noMatch": "Nenhum alerta corresponde à sua busca.",
-    "matches": "{count, plural, one {# alerta corresponde a “{query}”.} other {# alertas correspondem a “{query}”.}}",
     "categories": {
       "deployments": {
-        "label": "Deploys",
-        "description": "O código que vai para as suas Apps."
+        "label": "Deploys"
       },
       "apps": {
-        "label": "Apps",
-        "description": "Como as suas Apps se comportam enquanto rodam."
+        "label": "Apps"
       },
       "crons": {
-        "label": "Tarefas cron",
-        "description": "Comandos agendados que rodam dentro das suas Apps."
+        "label": "Tarefas cron"
       },
       "databases": {
-        "label": "Bancos de dados",
-        "description": "Os bancos de dados gerenciados nos seus servidores."
+        "label": "Bancos de dados"
       },
       "backups": {
-        "label": "Backups e restauração",
-        "description": "Os backups e as restaurações feitas a partir deles."
+        "label": "Backups e restauração"
       },
       "servers": {
-        "label": "Servidores",
-        "description": "Os servidores em que o {brand} roda as suas Apps."
+        "label": "Servidores"
       },
       "instance": {
-        "label": "Esta instância do {brand}",
-        "description": "O próprio painel, não as Apps que ele roda."
+        "label": "Esta instância do {brand}"
       },
       "security": {
-        "label": "Segurança e equipe",
-        "description": "Quem pode entrar nesta equipe e o que pode fazer."
+        "label": "Segurança e equipe"
       },
       "domains": {
-        "label": "Domínios e TLS",
-        "description": "Onde as suas Apps respondem e os certificados que usam."
+        "label": "Domínios e TLS"
       }
     },
     "catalog": {

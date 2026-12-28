@@ -44,6 +44,8 @@ export function PhoneRows({
     icon: React.ComponentType<{ className?: string }>;
     title: string;
     sub?: string;
+    /** `sub` says why this is not on, not just whose it is. */
+    note?: boolean;
     trail?: React.ReactNode;
     onClick?: () => void;
   }) => React.ReactNode;
@@ -167,7 +169,8 @@ export function PushRow({
     }
   }
 
-  let sub = t("forTeam", { team: team.name });
+  const whose = t("forTeam", { team: team.name });
+  let sub = whose;
   let usable = Boolean(info) && supported === true;
   if (supported === false) {
     sub = isIos() && !isInstalled() ? t("installFirst") : t("unsupported");
@@ -188,6 +191,7 @@ export function PushRow({
       icon={Bell}
       title={t("notifications")}
       sub={sub}
+      note={sub !== whose}
       trail={
         <Switch
           checked={on}

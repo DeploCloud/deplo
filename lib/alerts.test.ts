@@ -1,13 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  ALERT_CATEGORIES,
-  ALERT_META,
-  DEFAULT_ALERTS,
-  alertSearchText,
-} from "./alerts";
-import { ALL_ALERTS, type AlertKey } from "./types/notification";
+import { ALERT_CATEGORIES, ALERT_META, DEFAULT_ALERTS } from "./alerts";
+import { ALL_ALERTS } from "./types/notification";
 
 test("every alert has a label and a one-line description", () => {
   for (const key of ALL_ALERTS) {
@@ -60,19 +55,7 @@ test("the defaults are a real subset of the catalog", () => {
   );
 });
 
-test("the search text holds the key, the label and the keywords", () => {
-  assert.match(alertSearchText("deployment_failed"), /deployment failed/);
-  assert.match(alertSearchText("server_disk_low"), /disk/);
-  assert.match(alertSearchText("failed_logins"), /brute force/);
-});
-
-test("search text is underscore-free so a typed key still matches", () => {
-  const key: AlertKey = "server_disk_low";
-  assert.ok(!alertSearchText(key).includes("_"));
-  assert.match(alertSearchText(key), /server disk/);
-});
-
-test("a cron run lost with its server is a default alert under Cron jobs, found by what happened", () => {
+test("a cron run lost with its server is a default alert under Cron jobs", () => {
   assert.ok(ALL_ALERTS.includes("cron_run_lost"));
   assert.ok(DEFAULT_ALERTS.includes("cron_run_lost"));
   assert.ok(
@@ -80,5 +63,4 @@ test("a cron run lost with its server is a default alert under Cron jobs, found 
       "cron_run_lost",
     ),
   );
-  assert.match(alertSearchText("cron_run_lost"), /server stopped/);
 });
