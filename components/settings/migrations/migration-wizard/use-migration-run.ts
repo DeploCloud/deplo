@@ -332,7 +332,7 @@ export function useMigrationRun({
       {
         input: {
           mode: "existing_teams",
-          teamAssignments: [{ teamId: run.teamId, role: "member" }],
+          teamAssignments: [{ teamId: run.teamId, rank: "member" }],
         },
       },
       (d) => d.mintRegistrationLink,
