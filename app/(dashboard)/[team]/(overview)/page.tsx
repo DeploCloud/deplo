@@ -45,6 +45,7 @@ import {
 import { AddNewMenu } from "@/components/shared/add-new-menu";
 import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { PageHeader } from "@/components/shared/page-header";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { WelcomeGate } from "@/components/shared/welcome-gate";
 import { NetworkSweepNotice } from "@/components/shared/network-sweep-notice";
 import { networkSweepFailures } from "@/lib/deploy/network-migration";
@@ -97,6 +98,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     firstRun,
     activityDatabases,
     networkSweepFailed,
+    user,
   ] = await Promise.all([
     listApps().then((apps) => withLogoSrc("app", apps)),
     listFolders(),
@@ -117,6 +119,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
       wide ? withLogoSrc("database", await listDatabases()) : [],
     ),
     networkSweepFailures(),
+    getCurrentUser(),
   ]);
   const inFolder = shownFolder(listedFolders);
   const services = listedApps.map((a) => ({
@@ -289,6 +292,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
           <WelcomeGate
             show={welcome === "1" || firstRun}
             takeoverOf={takenOverFrom?.slice(0, 40) || null}
+            hasTwoFactor={user?.twoFactorEnabled ?? false}
           />
           {canDeploy && (
             <ArchiveDropZone

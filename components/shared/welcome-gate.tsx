@@ -11,6 +11,7 @@ const WelcomeCelebration = dynamic(() =>
 export function WelcomeGate(props: {
   show: boolean;
   takeoverOf: string | null;
+  hasTwoFactor: boolean;
 }) {
   const [armed] = React.useState(props.show);
   return armed ? <WelcomeCelebration {...props} /> : null;
