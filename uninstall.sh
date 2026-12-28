@@ -407,20 +407,31 @@ run() {
 HAVE_DOCKER=false
 command -v docker >/dev/null 2>&1 && HAVE_DOCKER=true
 
-# A volume is Deplo's by its compose project (deplo-<slug>, read off the containers it
-# labelled and the stacks the agent keeps) or by a name the agent gave it (deplo-<slug>-*,
-# deplo-<slug>_*), never by a prefix alone. $1 adds the panel's own volume by name.
-deplo_volumes() {
-  local projects
-  projects="$({
+# The compose projects Deplo runs here (deplo-<slug>): read off the containers it labelled
+# and the stacks the agent keeps.
+deplo_projects() {
+  {
     docker ps -a --filter label=deplo.managed=true --format '{{.Label "com.docker.compose.project"}}'
     for f in "$STACKS_DIR"/*.yml; do [ ! -f "$f" ] || printf 'deplo-%s\n' "$(basename "$f" .yml)"; done
-  } 2>/dev/null | grep -E '^deplo-.' | sort -u | tr '\n' ' ' || true)"
+  } 2>/dev/null | grep -E '^deplo-.' | sort -u | tr '\n' ' ' || true
+}
+
+# A volume is Deplo's by its compose project or by a name the agent gave it (deplo-<slug>-*,
+# deplo-<slug>_*), never by a prefix alone. $1 adds the panel's own volume by name.
+deplo_volumes() {
   docker volume ls --format '{{.Name}} {{.Label "com.docker.compose.project"}}' 2>/dev/null |
-    awk -v own="$projects" -v cp="${1:-}" '
+    awk -v own="$(deplo_projects)" -v cp="${1:-}" '
       BEGIN { n = split(own, p, " "); for (i = 1; i <= n; i++) is[p[i]] = 1 }
       $1 == cp || ($2 in is) { print $1; next }
       { for (k in is) if (index($1, k "-") == 1 || index($1, k "_") == 1) { print $1; next } }' || true
+}
+
+# The network of each team, environment and preview, and the ones a stack of Deplo's declares.
+deplo_networks() {
+  docker network ls --format '{{.Name}} {{.Label "com.docker.compose.project"}}' 2>/dev/null |
+    awk -v own="$(deplo_projects)" '
+      BEGIN { n = split(own, p, " "); for (i = 1; i <= n; i++) is[p[i]] = 1 }
+      ($2 in is) || $1 ~ /^deplo-(env-environ_|team-team_)[0-9a-f]+$/ || $1 ~ /^deplo-preview-.+__pr-[0-9]+$/ { print $1 }' || true
 }
 
 if [ "$AGENT_ONLY" = true ]; then
@@ -455,13 +466,15 @@ if [ "$INV_AGENT" = true ]; then ok "Deplo server agent" "$AGENT_DATA"; else ski
 MANAGED_N=0
 VOL_N=0
 VOLS=""
+NETS=""
 if [ "$HAVE_DOCKER" = true ]; then
   MANAGED_N="$(docker ps -aq --filter label=deplo.managed=true 2>/dev/null | wc -l | tr -d ' ' || true)"
-  # Read now: the containers naming the stacks are gone by the purge. `compose down -v`
+  # Read now, while the containers still name the stacks. `compose down -v`
   # takes the panel's own volume, so it is named here only when its compose file is gone.
   CP_VOLUME=""
   [ "$AGENT_ONLY" = true ] || [ -f "$CP_COMPOSE" ] || CP_VOLUME="deplo_deplo-postgres"
   VOLS="$(deplo_volumes "$CP_VOLUME")"
+  NETS="$(deplo_networks)"
   VOL_N="$(printf '%s' "$VOLS" | grep -c . || true)"
   if [ "${MANAGED_N:-0}" -gt 0 ]; then ok "$MANAGED_N container(s) Deplo deployed here"; else skip "No containers Deplo deployed here"; fi
   if [ "${VOL_N:-0}" -gt 0 ]; then ok "$VOL_N Deplo volume(s)" "your apps' and databases' data"; fi
@@ -715,6 +728,11 @@ if [ "$HAVE_DOCKER" = true ]; then
       run docker network rm "$n"
     fi
   done
+  if [ -n "$NETS" ]; then
+    step "Removing $(printf '%s\n' "$NETS" | wc -l | tr -d ' ') network(s) of its teams and apps"
+    # shellcheck disable=SC2086
+    run docker network rm $NETS
+  fi
   applied "Deplo containers and networks removed"
 else
   skip "Docker is not installed - no containers or networks to remove"
@@ -766,6 +784,11 @@ if [ "$PURGE" = true ]; then
   fi
   step "Removing the stacks and dev directories"
   run rm -rf "$STACKS_DIR" /data/dev
+  # The agent's tools and scratch files, by name: a folder holding anything else stays.
+  step "Removing the agent's tools and scratch files"
+  run rm -rf /data/build-policy.json /data/tools/{railpack,syft}-* /data/build-tmp/deplo-* \
+    /data/inventory/deplo-inventory-* /data/backup-copies/copy-* /data/backup-holds
+  run rmdir --ignore-fail-on-non-empty /data/tools /data/build-tmp /data/inventory /data/backup-copies
   if [ "$AGENT_ONLY" != true ] && [ -d "$DEPLO_DIR" ]; then
     step "Removing $DEPLO_DIR (.env with DEPLO_SECRET, the panel's data, acme.json)"
     run rm -rf "$DEPLO_DIR"
@@ -803,7 +826,9 @@ else
   card_open "Dry run finished - nothing was changed"
 fi
 card_kv "Kept" "Docker Engine, and every container Deplo did not label"
-card_kv "Kept" "/etc/docker/daemon.json (original: daemon.json.deplo-bak)"
+DAEMON_WAS=""
+[ -f /etc/docker/daemon.json.deplo-bak ] && DAEMON_WAS=" (original: daemon.json.deplo-bak)"
+card_kv "Kept" "/etc/docker/daemon.json$DAEMON_WAS"
 if [ "$PURGE" != true ]; then
   if [ "$AGENT_ONLY" = true ]; then
     card_kv "Kept" "every deplo-* volume and image - your apps' and databases' DATA"

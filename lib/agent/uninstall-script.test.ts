@@ -89,6 +89,9 @@ test("is a dry run unless --yes, and never deletes data without --purge-data", a
   assert.doesNotMatch(beforePurge, /docker rmi/);
   assert.doesNotMatch(beforePurge, /rm -rf \/data/);
   assert.doesNotMatch(beforePurge, /rm -rf "\$DEPLO_DIR"/);
+  // /data/tools may hold somebody else's files: only the agent's own go.
+  assert.match(script.slice(purgeAt), /\/data\/tools\/\{railpack,syft\}-\*/);
+  assert.doesNotMatch(script, /rm -rf [^\n]*\/data\/tools /);
 
   const backupsAt = script.indexOf('if [ "$PURGE_BACKUPS" = true ]');
   assert.ok(backupsAt > 0, "the --purge-backups branch must exist");
@@ -108,7 +111,7 @@ test("--agent-only leaves the control plane's own volumes and directory alone", 
   );
 });
 
-test("--purge-data takes only the volumes of Deplo's own stacks", async () => {
+test("takes only the networks and volumes of Deplo's own stacks", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-uninstall-"));
   try {
     await mkdir(join(dir, "bin"));
@@ -122,6 +125,9 @@ case "$1 $2" in
   "volume ls") printf '%s\\n' "deplo-web_data deplo-web" "deplo-web-uploads " \\
     "deplo-db_db-data deplo-db" "deplo-old-files " "deplo-myproject_data deplo-myproject" \\
     "deplo-myproject-x " "deplo_deplo-postgres deplo" "other_data other" ;;
+  "network ls") printf '%s\\n' "bridge " "deplo-web_backend deplo-web" "deplo-team-team_1f " \\
+    "deplo-env-environ_2a " "deplo-preview-web__pr-7 " "deplo-team-mine " \\
+    "deplo-myproject_default deplo-myproject" ;;
 esac
 `,
       { mode: 0o755 },
@@ -129,14 +135,18 @@ esac
     const out = await bash(
       `set -Eeuo pipefail
 STACKS_DIR=${dir}/stacks
+${await shellFn("uninstall.sh", "deplo_projects")}
 ${await shellFn("uninstall.sh", "deplo_volumes")}
+${await shellFn("uninstall.sh", "deplo_networks")}
+echo "networks: $(deplo_networks | tr '\\n' ' ')"
 echo "agent: $(deplo_volumes | tr '\\n' ' ')"
 echo "full: $(deplo_volumes deplo_deplo-postgres | tr '\\n' ' ')"`,
       join(dir, "bin"),
     );
     assert.equal(
       out,
-      "agent: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files \n" +
+      "networks: deplo-web_backend deplo-team-team_1f deplo-env-environ_2a deplo-preview-web__pr-7 \n" +
+        "agent: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files \n" +
         "full: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files deplo_deplo-postgres \n",
     );
   } finally {
