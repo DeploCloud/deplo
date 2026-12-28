@@ -15,6 +15,7 @@ import {
   TabsTrigger,
   SegmentedTabsList,
   SegmentedTabsTrigger,
+  focusQuietly,
 } from "./tabs";
 
 test("every chart window remains selectable with exactly one pressed option", () => {
@@ -68,3 +69,18 @@ for (const segmented of [false, true]) {
     assert.equal((html.match(/role="tab"/g) ?? []).length, 2);
   });
 }
+
+test("a tab clicked with the mouse takes the focus without a ring", () => {
+  const click = (button: number, ctrlKey = false) => {
+    const focused: unknown[] = [];
+    focusQuietly({
+      button,
+      ctrlKey,
+      currentTarget: { focus: (o: unknown) => focused.push(o) },
+    } as unknown as Parameters<typeof focusQuietly>[0]);
+    return focused;
+  };
+  assert.deepEqual(click(0), [{ focusVisible: false, preventScroll: true }]);
+  assert.deepEqual(click(2), [], "the right button opens the browser's menu");
+  assert.deepEqual(click(0, true), []);
+});
