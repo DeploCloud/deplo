@@ -62,6 +62,7 @@ import {
   UserError,
   userError,
   type ErrorKey,
+  type ErrorParams,
 } from "./i18n/user-error";
 import {
   boundsRefusal,
@@ -860,7 +861,7 @@ export async function userMayReachHost(userId: string): Promise<boolean> {
 }
 
 export async function requireMountHostVolumes(
-  reach?: string,
+  reach?: ErrorParams[string],
 ): Promise<{ userId: string }> {
   const user = await assertUser();
   if (!(await hasGrant(user, "canMountHostVolumes")))

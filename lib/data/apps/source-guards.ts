@@ -20,6 +20,10 @@ import {
 import {
   composeHostReach,
   composeUsesExternalMerge,
+  FOREIGN_NETWORK,
+  FOREIGN_VOLUME,
+  HOST_BIND,
+  HOST_BUILD,
 } from "../../deploy/compose-lint/host-privileges";
 import {
   composeClaimsReservedName,
@@ -35,7 +39,11 @@ import { listGithubInstallations } from "../github";
 import { gitConnectionHostInTeam, urlHost } from "../git-connections";
 import type { DeploySource } from "../../types/app";
 import type { GitRepo } from "../../types/build";
-import { userError } from "../../i18n/user-error";
+import {
+  translateError,
+  userError,
+  type ErrorKey,
+} from "../../i18n/user-error";
 
 // The ref rides into the compose image: scalar unquoted, so a YAML metacharacter could inject compose keys.
 const IMAGE_REF_RE = /^[A-Za-z0-9][A-Za-z0-9._\-/:@]*$/;
@@ -63,6 +71,14 @@ export function assertImageRef(
     );
 }
 
+// The rest of composeHostReach is compose keys, the same word in every language.
+const REACH_NAMES: Record<string, ErrorKey> = {
+  [HOST_BIND]: "access.hostFolders.folder",
+  [FOREIGN_VOLUME]: "access.hostFolders.volume",
+  [HOST_BUILD]: "access.hostFolders.build",
+  [FOREIGN_NETWORK]: "access.hostFolders.network",
+};
+
 export async function assertComposeSavable(
   compose: string | null | undefined,
   /** The App and the server it runs on, or will: whose addresses its ports may name. */
@@ -76,7 +92,14 @@ export async function assertComposeSavable(
   if (limit) throw userError(`deploy.compose.${limit}`);
   // composeHostReach is EVERY way out of the container, not only a bind mount, and all of it is one grant.
   const reach = compose != null ? composeHostReach(compose) : [];
-  if (reach.length > 0) await requireMountHostVolumes(reach.join(", "));
+  if (reach.length > 0)
+    await requireMountHostVolumes((locale) =>
+      reach
+        .map((r) =>
+          REACH_NAMES[r] ? translateError(locale, REACH_NAMES[r]) : r,
+        )
+        .join(", "),
+    );
   if (compose != null) {
     const merge = composeUsesExternalMerge(compose);
     if (merge) throw userError("apps.compose.externalMerge", { key: merge });

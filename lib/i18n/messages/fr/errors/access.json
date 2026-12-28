@@ -9,7 +9,11 @@
   "publishPorts": "Vous n'avez pas l'autorisation de publier des ports",
   "hostFolders": {
     "reach": "Vous n'avez pas l'autorisation de laisser une App accéder au serveur, et celle-ci utilise {reach}. Un administrateur l'active avec « Lier des dossiers du serveur » dans Paramètres -> Utilisateurs.",
-    "add": "Vous n'avez pas l'autorisation d'ajouter un Bind (un dossier sur le serveur)"
+    "add": "Vous n'avez pas l'autorisation d'ajouter un Bind (un dossier sur le serveur)",
+    "folder": "un dossier du serveur",
+    "volume": "un volume non déclaré",
+    "build": "un build qui accède au serveur",
+    "network": "un réseau extérieur à cette App"
   },
   "notInPlan": "L'offre de cette équipe n'inclut pas l'autorisation « {permission} »"
 }

@@ -203,18 +203,18 @@ export function composeHostPrivilegeKeys(composeYaml: string): string[] {
 }
 
 export const HOST_BIND = "a bind mount of a folder on the server";
+export const FOREIGN_VOLUME = "a volume it did not declare";
+export const HOST_BUILD = "a build that reaches the server";
+export const FOREIGN_NETWORK = "a network outside this app";
 
 export function composeHostReach(composeYaml: string): string[] {
   const out: string[] = [];
   if (composeHasHostBindMount(composeYaml)) out.push(HOST_BIND);
   const keys = composeHostPrivilegeKeys(composeYaml);
   if (keys.length > 0) out.push(keys.map((k) => `\`${k}\``).join(", "));
-  if (composeMountsForeignStorage(composeYaml))
-    out.push("a volume it did not declare");
-  if (composeBuildReachesHost(composeYaml))
-    out.push("a build that reaches the server");
-  if (composeJoinsForeignNetwork(composeYaml))
-    out.push("a network outside this app");
+  if (composeMountsForeignStorage(composeYaml)) out.push(FOREIGN_VOLUME);
+  if (composeBuildReachesHost(composeYaml)) out.push(HOST_BUILD);
+  if (composeJoinsForeignNetwork(composeYaml)) out.push(FOREIGN_NETWORK);
   return out;
 }
 

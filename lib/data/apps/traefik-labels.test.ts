@@ -17,6 +17,9 @@ import {
   setAppTraefikLabels,
 } from "./traefik-labels";
 import { updateAppSource } from "./source";
+import { assertComposeSavable } from "./source-guards";
+import { UserError } from "../../i18n/user-error";
+import { runWithLocale } from "../../i18n/request-locale";
 import { updateUserAdmin } from "../members/instance-users";
 
 let db: TestDb;
@@ -73,6 +76,30 @@ test("team owners cannot configure proxy labels or grant themselves permission",
     );
   });
   assert.equal((await db.select().from(appTraefikLabels)).length, 0);
+});
+
+test("a compose that reaches the server is refused whole in the reader's language", async () => {
+  await runWithLocale("it", () =>
+    asUser(() =>
+      assert.rejects(
+        assertComposeSavable(
+          "services:\n  a:\n    image: x\n    privileged: true\n    volumes: ['/:/h', 'v:/d']\n    networks: [n]\nvolumes:\n  v: { external: true }\nnetworks:\n  n: { external: true }\n",
+        ),
+        (e: unknown) => {
+          assert.ok(e instanceof UserError);
+          assert.match(
+            e.localized,
+            /questa usa una cartella del server, `privileged`, un volume non dichiarato, una rete fuori da questa App\./,
+          );
+          assert.match(
+            e.message,
+            /this one uses a folder on the server, `privileged`, a volume/,
+          );
+          return true;
+        },
+      ),
+    ),
+  );
 });
 
 test("instance admins can delegate; delegated users remain limited to their apps", async () => {
