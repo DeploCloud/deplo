@@ -487,7 +487,7 @@ async function rehostGeneratedNames(tx: DbTx, copy: Copy): Promise<void> {
       : host;
   const domains = resultRows<{ id: string; app_id: string; name: string }>(
     await tx.execute(
-      sql`select id, app_id, name from domains where source = 'auto' and app_id in ${[...moved.keys()]}`,
+      sql`select id, app_id, name from domains where app_id in ${[...moved.keys()]}`,
     ),
   );
   for (const d of domains) {

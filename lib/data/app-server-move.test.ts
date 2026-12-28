@@ -705,16 +705,29 @@ test("a failed copy rolls the move back: the app is on its old server, running, 
       productionUrl: "https://mv-word-0a000002.deplo.site",
     })
     .where(eq(appsTable.id, APP));
-  await db.insert(domainsTable).values({
-    id: "dom_1",
+  const dom = {
     appId: APP,
-    name: "mv-word-0a000002.deplo.site",
     status: "valid",
-    isPrimary: true,
+    isPrimary: false,
     ssl: false,
-    source: "auto",
     createdAt: T0,
-  });
+  };
+  await db.insert(domainsTable).values([
+    {
+      ...dom,
+      id: "dom_1",
+      name: "mv-word-0a000002.deplo.site",
+      isPrimary: true,
+      source: "auto",
+    },
+    { ...dom, id: "dom_2", name: "typed-0a000002.deplo.site" },
+    {
+      ...dom,
+      id: "dom_3",
+      name: "www.acme.com",
+      redirectTo: "typed-0a000002.deplo.site",
+    },
+  ]);
   const A = host({
     stackYaml: SINGLE_YAML,
     running: true,
@@ -735,8 +748,16 @@ test("a failed copy rolls the move back: the app is on its old server, running, 
   assert.equal(r.status, "active");
   assert.equal(r.buildServerId, SRV_A, "the build server followed it back");
   assert.equal(r.productionUrl, "https://mv-word-0a000001.deplo.site");
-  const [dom] = await db.select().from(domainsTable);
-  assert.equal(dom.name, "mv-word-0a000001.deplo.site", "the auto host too");
+  const doms = await db.select().from(domainsTable).orderBy(domainsTable.id);
+  assert.deepEqual(
+    doms.map((d) => [d.name, d.redirectTo]),
+    [
+      ["mv-word-0a000001.deplo.site", null],
+      ["typed-0a000001.deplo.site", null],
+      ["www.acme.com", "typed-0a000001.deplo.site"],
+    ],
+    "the names on the server's address too, generated or typed",
+  );
   assert.equal(A.running, true, "the old stack was started again");
   assert.ok(A.volumes.get(VOL)?.equals(REAL), "and its data is untouched");
   assert.equal(B.stackYaml, null, "the half-built new stack is gone");
@@ -1009,11 +1030,27 @@ test("deleting an app mid-move tears its stack down on the old host too", async 
 test("moveAppToServer keeps the source, records the move and redeploys", async () => {
   await seedMovable();
   fleet({ [SRV_A]: host(), [SRV_B]: host() });
+  const dom = {
+    appId: APP,
+    status: "valid",
+    isPrimary: false,
+    ssl: false,
+    createdAt: T0,
+  };
+  await db.insert(domainsTable).values([
+    { ...dom, id: "dom_1", name: "typed-0a000001.deplo.site" },
+    { ...dom, id: "dom_2", name: "acme.com" },
+  ]);
   await asOwner(() => moveAppToServer(APP, SRV_B));
   const r = await row();
   assert.equal(r.serverId, SRV_B);
   assert.equal(r.migrateFromServerId, SRV_A);
   assert.equal(r.dockerImage, "nginx:1");
+  const doms = await db.select().from(domainsTable).orderBy(domainsTable.id);
+  assert.deepEqual(
+    doms.map((d) => d.name),
+    ["typed-0a000002.deplo.site", "acme.com"],
+  );
   const deps = await db
     .select({ serverId: deploymentsTable.serverId })
     .from(deploymentsTable)

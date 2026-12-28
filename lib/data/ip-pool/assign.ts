@@ -47,6 +47,7 @@ import { loadAppGraph } from "../app-graph-load";
 import { isPausedForMove } from "../deplo-move/source-guard";
 import { followServerRecords } from "../dns-providers/follow";
 import { syncProductionUrl } from "../domains/primary-domain";
+import { renameRehosted } from "../domains/rehost";
 import { repointRedirects } from "../domains/www-pairing";
 import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
 import { serverWildcardIp } from "../servers/addresses";
@@ -394,13 +395,7 @@ async function moveTeamNames(
     })
     .from(domainsTable)
     .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
-    .where(
-      and(
-        eq(appsTable.serverId, serverId),
-        eq(appsTable.teamId, teamId),
-        eq(domainsTable.source, "auto"),
-      ),
-    );
+    .where(and(eq(appsTable.serverId, serverId), eq(appsTable.teamId, teamId)));
   let renamed = 0;
   let to = changed;
   for (const row of rows) {
@@ -408,12 +403,7 @@ async function moveTeamNames(
     if (!from || !ours.has(from)) continue;
     const ip = await wildcardIpFor(server, { id: row.appId, teamId }, held);
     const name = ip ? rehostWildcard(row.name, ip) : row.name;
-    if (name === row.name) continue;
-    await getDb()
-      .update(domainsTable)
-      // A generated name resolves to the address it carries, so it is right by construction.
-      .set({ name, status: "valid" })
-      .where(eq(domainsTable.id, row.id));
+    if (name === row.name || !(await renameRehosted(row.id, name))) continue;
     await repointRedirects(row.appId, row.name, name, teamId);
     moved.add(row.appId);
     renamed++;

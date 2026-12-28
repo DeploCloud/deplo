@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -18,6 +18,7 @@ import { recordActivity } from "../activity";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { followServerRecords } from "../dns-providers/follow";
 import { syncProductionUrl } from "../domains/primary-domain";
+import { renameRehosted } from "../domains/rehost";
 import { repointRedirects } from "../domains/www-pairing";
 import { everGivenOn } from "../ip-pool/binding";
 import { withKeyedLock } from "../keyed-mutex";
@@ -50,18 +51,12 @@ export async function rehostServerDomains(
     })
     .from(domainsTable)
     .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
-    .where(
-      and(eq(appsTable.serverId, serverId), eq(domainsTable.source, "auto")),
-    );
+    .where(eq(appsTable.serverId, serverId));
   const moved = new Map<string, string>();
   for (const row of rows) {
     if (wildcardEmbeddedIp(row.name) !== fromIp) continue;
     const name = rehostWildcard(row.name, toIp);
-    if (name === row.name) continue;
-    await getDb()
-      .update(domainsTable)
-      .set({ name })
-      .where(eq(domainsTable.id, row.id));
+    if (name === row.name || !(await renameRehosted(row.id, name))) continue;
     await repointRedirects(row.appId, row.name, name, row.teamId);
     moved.set(row.appId, row.teamId);
   }
@@ -113,9 +108,7 @@ async function rerouteNamesOn(serverId: string, ip: string): Promise<void> {
     .select({ appId: domainsTable.appId, name: domainsTable.name })
     .from(domainsTable)
     .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
-    .where(
-      and(eq(appsTable.serverId, serverId), eq(domainsTable.source, "auto")),
-    );
+    .where(eq(appsTable.serverId, serverId));
   const { rerouteApp } = await import("../../deploy/build/reroute");
   const named = rows.filter((r) => wildcardEmbeddedIp(r.name) === ip);
   for (const appId of new Set(named.map((r) => r.appId)))

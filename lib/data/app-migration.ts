@@ -4,7 +4,6 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import { ipAssignments } from "../db/schema/control-plane/network";
 import { nowIso } from "../ids";
 import { publishAppChanged } from "../graphql/pubsub";
@@ -20,6 +19,8 @@ import { recordActivity } from "./activity";
 import { carryCheckoutData } from "./apps/stack-release";
 import { loadAppGraph, loadDomainsForApp } from "./app-graph-load";
 import { clearDataCopyError, markDataCopyFailed } from "./data-copy";
+import { renameRehosted } from "./domains/rehost";
+import { repointRedirects } from "./domains/www-pairing";
 import { withKeyedLock } from "./keyed-mutex";
 import {
   appCheckoutFolders,
@@ -415,6 +416,7 @@ async function relocate(
     newIp && wildcardEmbeddedIp(host) === oldIp
       ? rehostWildcard(host, newIp)
       : host;
+  const renamed: [from: string, to: string][] = [];
   await getDb().transaction(async (tx) => {
     await tx
       .update(appsTable)
@@ -435,15 +437,13 @@ async function relocate(
       .where(eq(appsTable.id, app.id));
     if (newIp === oldIp) return;
     for (const dom of await loadDomainsForApp(app.id, tx)) {
-      if (dom.source !== "auto") continue;
       const name = rehost(dom.name);
-      if (name === dom.name) continue;
-      await tx
-        .update(domainsTable)
-        .set({ name })
-        .where(eq(domainsTable.id, dom.id));
+      if (name !== dom.name && (await renameRehosted(dom.id, name, tx)))
+        renamed.push([dom.name, name]);
     }
   });
+  for (const [from, to] of renamed)
+    await repointRedirects(app.id, from, to, app.teamId);
   const [row] = await getDb()
     .select({ previewServerId: appsTable.previewServerId })
     .from(appsTable)

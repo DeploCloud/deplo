@@ -12,7 +12,6 @@ import {
   appTraefikLabels,
   appPorts as appPortsTable,
 } from "../../db/schema/control-plane/apps";
-import { domains as domainsTable } from "../../db/schema/control-plane/domains";
 import { actorName, getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
@@ -35,6 +34,8 @@ import { appOwnVolumeNames } from "../project-backup-descriptor";
 import { teardownOrQueue } from "../teardown-queue";
 import { dropAppWebhook, syncAppWebhook } from "../git-connections";
 import { loadAppGraph, loadDomainsForApp } from "../app-graph-load";
+import { renameRehosted } from "../domains/rehost";
+import { repointRedirects } from "../domains/www-pairing";
 import { assertNotMigrating } from "../migration-guard";
 import { hasPendingLock } from "../keyed-mutex";
 import { assertQuotaServer } from "../quotas/placement";
@@ -237,7 +238,8 @@ async function applyAppSource(
     moved: boolean;
     stray: App | null;
     strayServerId: string | null;
-  } = { moved: false, stray: null, strayServerId: null };
+    renamed: [from: string, to: string][];
+  } = { moved: false, stray: null, strayServerId: null, renamed: [] };
   const before: { repo: GitRepo | null } = { repo: null };
 
   // Read before the transaction: the lookup may ask DNS or the agent, and must not hold a connection open.
@@ -317,19 +319,14 @@ async function applyAppSource(
 
         const newIp = ipOf.get(serverId) ?? null;
 
-        // Auto generated hosts encode the old IP, so a move re-hosts them or Traefik keeps pointing at the old machine.
+        // A name carrying the old IP, generated or typed, answers only from the old machine: the move takes it along.
         if (newIp && newIp !== oldIp) {
           const appDomains = await loadDomainsForApp(p.id, tx);
           for (const dom of appDomains) {
-            if (
-              dom.source === "auto" &&
-              wildcardEmbeddedIp(dom.name) === oldIp
-            ) {
-              await tx
-                .update(domainsTable)
-                .set({ name: rehostWildcard(dom.name, newIp) })
-                .where(eq(domainsTable.id, dom.id));
-            }
+            if (wildcardEmbeddedIp(dom.name) !== oldIp) continue;
+            const name = rehostWildcard(dom.name, newIp);
+            if (await renameRehosted(dom.id, name, tx))
+              after.renamed.push([dom.name, name]);
           }
         }
 
@@ -425,6 +422,9 @@ async function applyAppSource(
       teamId: membership.teamId,
       reclaimVolumes: appOwnVolumeNames(after.stray),
     }).catch(() => {});
+
+  for (const [from, to] of after.renamed)
+    await repointRedirects(id, from, to, membership.teamId, user.id);
 
   if (after.moved && (move ? move.deploy : input.source !== "upload")) {
     try {

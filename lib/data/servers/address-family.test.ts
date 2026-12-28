@@ -260,3 +260,33 @@ test("a stored address stands unless its agent reports others of its kind and no
   }
   assert.deepEqual(await names(), [AUTO_V4, "web.example.com"]);
 });
+
+test("a typed name on the server's address follows it, unless the new one is taken", async () => {
+  const v4 = (word: string) => `${word}-${ipToHex(V4)}.deplo.site`;
+  const v6 = (word: string) => `${word}-v6-2001-db8--5.deplo.site`;
+  const base = {
+    appId: "app_web",
+    ssl: false,
+    status: "misconfigured",
+    isPrimary: false,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  };
+  await db.insert(domainsTable).values([
+    { ...base, id: "dom_p", name: v4("shop") },
+    { ...base, id: "dom_q", name: v4("busy") },
+    { ...base, id: "dom_r", name: v6("busy") },
+  ]);
+  await asOwner(() => setServerAddressFamily(SERVER_1, "ipv6"));
+  assert.deepEqual(await names(), [
+    AUTO_V6,
+    "web.example.com",
+    v6("shop"),
+    v4("busy"),
+    v6("busy"),
+  ]);
+  const [shop] = await db
+    .select({ status: domainsTable.status })
+    .from(domainsTable)
+    .where(eq(domainsTable.id, "dom_p"));
+  assert.equal(shop?.status, "valid");
+});
