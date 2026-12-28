@@ -19,6 +19,7 @@
   "notificationsLocked": "Ein klingelndes Telefon hinter einem Vorhängeschloss",
   "agentsLocked": "Ein KI-Agent und der Server, den er erreicht, hinter einem Vorhängeschloss",
   "gitLocked": "Die Kiste eines Repositorys hinter einem Vorhängeschloss",
+  "registriesLocked": "Zwei Image-Kisten hinter einem Vorhängeschloss",
   "membersLocked": "Zwei Personen hinter einem Vorhängeschloss",
   "rolesLocked": "Ein Schild und seine Rechteliste hinter einem Vorhängeschloss",
   "cantCreateApps": "Der Umriss einer App hinter einem Vorhängeschloss",

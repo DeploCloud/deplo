@@ -3,6 +3,7 @@ import {
   Bell,
   Bot,
   Clock,
+  Container,
   GitBranch,
   Key,
   Rocket,
@@ -150,6 +151,12 @@ export const AgentsLockedArt = art("agentsLocked", [
 export const GitLockedArt = art("gitLocked", [
   crate(X(0), { icon: GitBranch }),
   padlock(X(0.85, -0.2)),
+]);
+
+export const RegistriesLockedArt = art("registriesLocked", [
+  crate(X(0), { icon: Container }),
+  crate(X(1.3), { icon: Container }),
+  padlock(X(2.1, -0.2)),
 ]);
 
 export const MembersLockedArt = art("membersLocked", [

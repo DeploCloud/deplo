@@ -19,6 +19,7 @@
   "notificationsLocked": "Un teléfono sonando tras un candado",
   "agentsLocked": "Un agente de IA y el servidor al que llega, tras un candado",
   "gitLocked": "La caja de un repositorio tras un candado",
+  "registriesLocked": "Dos cajas de imágenes tras un candado",
   "membersLocked": "Dos personas tras un candado",
   "rolesLocked": "Un escudo y su lista de derechos tras un candado",
   "cantCreateApps": "El contorno de una App tras un candado",

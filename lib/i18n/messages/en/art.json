@@ -19,6 +19,7 @@
   "notificationsLocked": "A phone ringing behind a padlock",
   "agentsLocked": "An AI agent and the server it reaches, behind a padlock",
   "gitLocked": "A repository crate behind a padlock",
+  "registriesLocked": "Two crates of images behind a padlock",
   "membersLocked": "Two people behind a padlock",
   "rolesLocked": "A shield and its list of rights behind a padlock",
   "cantCreateApps": "An app outline behind a padlock",

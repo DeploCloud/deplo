@@ -19,6 +19,7 @@
   "notificationsLocked": "Un téléphone qui sonne derrière un cadenas",
   "agentsLocked": "Un agent IA et le serveur qu'il atteint, derrière un cadenas",
   "gitLocked": "La caisse d'un dépôt derrière un cadenas",
+  "registriesLocked": "Deux caisses d'images derrière un cadenas",
   "membersLocked": "Deux personnes derrière un cadenas",
   "rolesLocked": "Un bouclier et sa liste de droits derrière un cadenas",
   "cantCreateApps": "Le contour d'une App derrière un cadenas",

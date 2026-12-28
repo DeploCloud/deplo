@@ -19,6 +19,7 @@
   "notificationsLocked": "Un telefono che squilla dietro un lucchetto",
   "agentsLocked": "Un agente AI e il server che raggiunge, dietro un lucchetto",
   "gitLocked": "La cassa di un repository dietro un lucchetto",
+  "registriesLocked": "Due casse di immagini dietro un lucchetto",
   "membersLocked": "Due persone dietro un lucchetto",
   "rolesLocked": "Uno scudo e la sua lista di diritti dietro un lucchetto",
   "cantCreateApps": "Il contorno di un'App dietro un lucchetto",

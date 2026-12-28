@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { getAppMetricsHistory } from "@/lib/data/container-metrics";
 import { hasAppCapability } from "@/lib/data/node-access";
-import { listServers } from "@/lib/data/servers/roster";
+import { getServer } from "@/lib/data/servers/roster";
 import { isInstanceAdmin } from "@/lib/membership";
 import { serverLabel } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -43,12 +43,11 @@ export default async function AppMonitoringPage(
     );
   }
 
-  const [initialHistory, servers, canManageServers] = await Promise.all([
+  const [initialHistory, host, canManageServers] = await Promise.all([
     getAppMetricsHistory(project.id),
-    listServers(),
+    getServer(project.serverId),
     isInstanceAdmin(),
   ]);
-  const host = servers.find((s) => s.id === project.serverId);
 
   return (
     <div className="space-y-5">
