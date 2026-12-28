@@ -34,7 +34,10 @@ const e = (over: Partial<UpdateLogEntry>): UpdateLogEntry => ({
 
 test("each entry says when, on the window's clock", () => {
   const now = new Date("2026-11-05T12:00:00Z");
-  const when = (at: string) => logWhen(t, format, at, "Europe/Rome", now);
+  const when = (at: string) => {
+    const { day, time } = logWhen(t, format, at, "Europe/Rome", now);
+    return `${day} ${time}`;
+  };
   assert.equal(when("2026-11-05T02:01:00.000Z"), "Today 03:01");
   // 23:30 UTC on the 3rd is already the 4th in Rome.
   assert.equal(when("2026-11-03T23:30:00.000Z"), "Yesterday 00:30");
@@ -44,6 +47,10 @@ test("each entry says when, on the window's clock", () => {
 
 test("each entry reads as one sentence, and says who started it", () => {
   assert.equal(entrySentence(e({})), "Updated to v0.9.1");
+  assert.equal(
+    entrySentence(e({ toVersion: "v1.0.0-rc.8 (dev b55f0d1)" })),
+    "Updated to dev b55f0d1",
+  );
   assert.equal(entrySentence(e({ outcome: "skipped" })), "Waited on v0.9.1");
   assert.equal(entrySentence(e({ outcome: "held" })), "v0.9.1 needs you");
   assert.equal(updateLogActor(e({})), "Automatic");

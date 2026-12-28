@@ -4,9 +4,8 @@ import type * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { TextLine } from "@/components/ui/skeleton";
-import { parseReleaseNotes } from "@/lib/release-notes";
-import { openRelease, type Release } from "./deplo-changelog";
+import { openRelease, parseReleaseNotes } from "@/lib/release-notes";
+import type { Release } from "./deplo-changelog";
 
 export type Highlight = { lead: string; rest: string };
 
@@ -97,9 +96,18 @@ export function WhatsNew({
   releases,
   onAll,
 }: {
-  releases: Release[];
+  /** Null until they are read: the tiles keep their place. */
+  releases: Release[] | null;
   onAll: () => void;
 }) {
+  if (!releases)
+    return (
+      <Tiles
+        tiles={Array.from({ length: TILES }, (_, i) => (
+          <div key={i} className="h-[4lh]" />
+        ))}
+      />
+    );
   const tiles = highlights(releases);
   if (tiles.length === 0) return null;
   return (
@@ -110,19 +118,6 @@ export function WhatsNew({
           {lead}
           {rest && <span className="text-muted-foreground"> {rest}</span>}
         </p>
-      ))}
-    />
-  );
-}
-
-export function WhatsNewSkeleton() {
-  return (
-    <Tiles
-      tiles={["w-4/5", "w-3/5", "w-2/3"].map((last) => (
-        <div key={last}>
-          <TextLine className="w-full" />
-          <TextLine className={last} />
-        </div>
       ))}
     />
   );

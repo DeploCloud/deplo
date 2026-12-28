@@ -133,11 +133,14 @@ export function heroState(
     manual,
     fleet,
     error,
+    pending = false,
     commit = DEPLO_COMMIT,
     devBuild = DEPLO_DEV_BUILD,
   }: {
     info: UpdateInfo | null;
     version: string;
+    /** Nothing read yet, not even a saved answer. */
+    pending?: boolean;
     commit?: string;
     devBuild?: boolean;
     updating: RunningUpdate | null;
@@ -199,6 +202,8 @@ export function heroState(
     };
   }
   if (manual) return about("warn", t("couldNotUpdate", { product }), manual);
+  if (pending)
+    return { ...here, tone: "busy", label: t("label.checking"), line: "" };
   if (!info || info.error)
     return about(
       "warn",

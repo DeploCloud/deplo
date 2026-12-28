@@ -43,7 +43,14 @@ const MAX_ROWS = 200;
 export interface DeploRead {
   maxAgeMs: number;
   priority: GithubPriority;
+  /** Answers only from saved copies, however old, and notes here when one was not there. */
+  saved?: { missed: boolean };
 }
+export const savedRead = () => ({
+  maxAgeMs: Infinity,
+  priority: "person" as const,
+  saved: { missed: false },
+});
 export const PAGE_READ: DeploRead = { maxAgeMs: HOUR, priority: "person" };
 export const BACKGROUND_READ: DeploRead = {
   maxAgeMs: HOUR,
@@ -134,11 +141,15 @@ export async function readDeploGithub<T>(
   opts: { immutable?: boolean; shrink?: (json: unknown) => T } = {},
 ): Promise<DeploAnswer<T>> {
   const row = await savedRow(url);
-  const maxAge = opts.immutable ? IMMUTABLE_MS : read.maxAgeMs;
+  const maxAge = opts.immutable && !read.saved ? IMMUTABLE_MS : read.maxAgeMs;
   if (row && Date.now() - Date.parse(row.fetchedAt) < maxAge) {
     if (Date.now() - Date.parse(row.readAt) > HOUR)
       await touch(url, { readAt: new Date().toISOString() });
     return fromRow(row, null);
+  }
+  if (read.saved) {
+    read.saved.missed = true;
+    throw new Error("Nothing saved yet");
   }
   const host = new URL(url).hostname;
   const api = host === "api.github.com";
@@ -245,6 +256,7 @@ export async function readReleasesFile(
         ? { ...a.json, fetchedAt: a.fetchedAt }
         : null;
   } catch {}
+  if (read.saved) return null;
   // Not asked again until this ages out like any saved answer: one check reads the list several times.
   await save(RELEASES_FILE, 0, null, null);
   return null;

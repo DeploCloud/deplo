@@ -6,6 +6,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { PRODUCT } from "../branding/current";
 import { recordActivity } from "../data/activity";
 import { betaFeatureOn } from "../data/beta-features/settings";
+import type { DeploRead } from "../data/deplo-github";
 import { readReleaseDeclaration } from "../data/update-stops/declaration";
 import { getDb } from "../db/client";
 import { extensionInstallations } from "../db/schema/control-plane/extensions";
@@ -43,6 +44,7 @@ export interface StrandedExtension extends CompatProblem {
 /** The working extensions a newer Deplo would stop; it never holds the update back. */
 export async function extensionsStoppedByUpdate(
   version: string,
+  read?: DeploRead,
 ): Promise<StrandedExtension[]> {
   await requireInstanceAdmin();
   if (!(await betaFeatureOn("extensions"))) return [];
@@ -52,7 +54,8 @@ export async function extensionsStoppedByUpdate(
     .where(eq(extensionInstallations.status, "active"))
     .orderBy(extensionInstallations.slug);
   if (rows.length === 0) return [];
-  const apis = (await readReleaseDeclaration(version))?.extensionApis ?? null;
+  const apis =
+    (await readReleaseDeclaration(version, read))?.extensionApis ?? null;
   return rows.flatMap((r) => {
     const m = r.manifest as Manifest;
     const problem = compatProblem(m, version, apis);

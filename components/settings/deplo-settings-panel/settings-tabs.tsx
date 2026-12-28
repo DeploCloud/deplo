@@ -13,8 +13,9 @@ import {
 } from "@/components/ui/tabs";
 import {
   DeploUpdatesTab,
-  UpdatesSkeleton,
+  UpdatesLoading,
   type FleetSummary,
+  type UpdatesData,
 } from "@/components/settings/deplo-updates-tab";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,7 @@ import {
 export function DeploSettingsPanel({
   settings,
   fleet,
+  updates,
   canary,
   developerMode,
   betaFeatures,
@@ -64,6 +66,7 @@ export function DeploSettingsPanel({
   migrations: MigrationsTabData;
   settings: InstanceSettings;
   fleet: FleetSummary;
+  updates: UpdatesData | null;
   canary: boolean;
 }) {
   const params = useSearchParams();
@@ -109,6 +112,7 @@ export function DeploSettingsPanel({
           active={active === "updates"}
           version={settings.version}
           fleet={fleet}
+          saved={updates}
           onOpenGeneral={() => selectTab("general", UPDATE_PREFS_ID)}
         />
       </TabsContent>
@@ -246,7 +250,7 @@ export function DeploSettingsPanelSkeleton() {
     <Tabs value={active} className="space-y-3">
       <TabBar branding />
       <TabsContent value="updates">
-        <UpdatesSkeleton />
+        <UpdatesLoading />
       </TabsContent>
       <TabsContent value="general">
         <GeneralSkeleton />

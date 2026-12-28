@@ -14,6 +14,7 @@ import { listAllServers } from "@/lib/data/servers/roster";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { canExposePorts, isInstanceAdmin } from "@/lib/membership";
 import { reportedAgentVersion } from "@/lib/version";
+import { savedUpdates } from "@/lib/data/updates-saved";
 import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
@@ -89,6 +90,7 @@ export default async function DeploSettingsPage(
     users,
     servers,
     fleet,
+    updates,
     viewer,
     developerMode,
     migrations,
@@ -101,6 +103,8 @@ export default async function DeploSettingsPage(
     listAllUsers(),
     listAllServers(),
     fleetAgentStatus(),
+    // Never holds the page back: it reads them again by itself.
+    savedUpdates().catch(() => null),
     getCurrentUser(),
     readDeveloperMode(),
     migrationsTab(),
@@ -148,6 +152,7 @@ export default async function DeploSettingsPage(
       <DeploSettingsPanel
         settings={settings}
         fleet={fleet}
+        updates={updates}
         canary={canary}
         developerMode={developerMode}
         betaFeatures={betaFeatures}

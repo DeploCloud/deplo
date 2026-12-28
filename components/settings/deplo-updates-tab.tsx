@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import { InfoTip } from "@/components/ui/info-tip";
 import { DisabledTip } from "@/components/ui/tooltip";
-import { Bone } from "@/components/ui/skeleton";
 import { CommandLine } from "@/components/shared/code-block";
 import { useCooldown, useNow } from "@/components/shared/live-state";
 import { usePoll } from "@/components/shared/use-poll";
@@ -50,9 +49,10 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import type { UpdateLogEntry } from "@/lib/data/update-log";
 import { cn } from "@/lib/utils";
+import { DEPLO_VERSION } from "@/lib/version";
 import { AutoUpdateRow, AutoUpdateRowPending } from "./auto-update-row";
 import { UpdateHero } from "./update-hero";
-import { WhatsNew, WhatsNewSkeleton } from "./whats-new";
+import { WhatsNew } from "./whats-new";
 
 export type { FleetSummary };
 
@@ -135,21 +135,27 @@ const UPDATES_QUERY = /* GraphQL */ `
   }
 `;
 
-type UpdatesData = {
+export type UpdatesData = {
   updateInfo: UpdateInfo | null;
   deploChangelog: { error?: string | null; releases: Release[] } | null;
   deploUpdateLog: Pick<UpdateLogEntry, "outcome" | "finishedAt">[];
 };
 
+// The last answer in this tab: coming back to the page shows it at once.
+let remembered: UpdatesData | null = null;
+
 export function DeploUpdatesTab({
   active,
   version,
   fleet: seed,
+  saved,
   onOpenGeneral,
 }: {
   active: boolean;
   version: string;
   fleet: FleetSummary;
+  /** The last answers, however old: shown at once, then read again. */
+  saved: UpdatesData | null;
   onOpenGeneral: () => void;
 }) {
   const t = useTranslations("platform.updates");
@@ -157,10 +163,18 @@ export function DeploUpdatesTab({
   const tabs = useTranslations("platform.tabs");
   const f = useFormats();
   const { fleet, refresh: refreshFleet } = useFleetAgents(seed);
-  const [info, setInfo] = React.useState<UpdateInfo | null>(null);
-  const [releases, setReleases] = React.useState<Release[] | null>(null);
-  const [listError, setListError] = React.useState<string | null>(null);
-  const [installedAt, setInstalledAt] = React.useState<string | null>(null);
+  const [data, setData] = React.useState(saved ?? remembered);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
+  const info = data?.updateInfo ?? null;
+  const releases = data
+    ? (data.deploChangelog?.releases ?? [])
+    : loadError
+      ? []
+      : null;
+  const listError = loadError ?? data?.deploChangelog?.error ?? null;
+  const installedAt =
+    data?.deploUpdateLog.find((e) => e.outcome === "updated")?.finishedAt ??
+    null;
   const [checking, setChecking] = React.useState(false);
   const { running: updating } = useRunningUpdate();
   // Developer mode's commit, when Update installs it instead of a release.
@@ -189,20 +203,15 @@ export function DeploUpdatesTab({
 
   const load = React.useCallback(async () => {
     const res = await gqlAction<UpdatesData, UpdatesData>(UPDATES_QUERY);
-    if (!res.ok) {
-      setListError(res.error);
-      setReleases((last) => last ?? []);
+    if (!res.ok || !res.data) {
+      setLoadError(res.ok ? th("historyFailed") : res.error);
       return null;
     }
-    setInfo(res.data?.updateInfo ?? null);
-    setReleases(res.data?.deploChangelog?.releases ?? []);
-    setListError(res.data?.deploChangelog?.error ?? null);
-    setInstalledAt(
-      res.data?.deploUpdateLog.find((e) => e.outcome === "updated")
-        ?.finishedAt ?? null,
-    );
-    return res.data?.updateInfo ?? null;
-  }, []);
+    remembered = res.data;
+    setData(res.data);
+    setLoadError(null);
+    return res.data.updateInfo;
+  }, [th]);
 
   // On the stop, the newer release is offered by itself as soon as its conditions hold.
   const waiting = Boolean(info?.stop?.waiting);
@@ -222,7 +231,11 @@ export function DeploUpdatesTab({
         }
       `);
       if (!res.ok) {
-        setInfo((i) => (i ? { ...i, error: res.error } : i));
+        setData((d) =>
+          d?.updateInfo
+            ? { ...d, updateInfo: { ...d.updateInfo, error: res.error } }
+            : d,
+        );
         return;
       }
       await load();
@@ -251,8 +264,6 @@ export function DeploUpdatesTab({
     else if (!updating && waited.current) window.location.reload();
   }, [updating, stalled]);
 
-  if (releases === null) return <UpdatesSkeleton />;
-
   const hero = heroState(th, {
     info,
     version,
@@ -261,6 +272,7 @@ export function DeploUpdatesTab({
     manual,
     fleet,
     error: listError,
+    pending: releases === null,
   });
 
   const refused = info?.lastRefusedUpdate ?? null;
@@ -278,6 +290,9 @@ export function DeploUpdatesTab({
     fleet.pausedBy !== null;
 
   const running = updating && !stalled ? updating : null;
+  const failed = releases !== null && (!info || Boolean(info.error));
+  const devOff = hero.title === th("devOff");
+  const offered = Boolean(info?.updateAvailable && (info.next || devTarget));
 
   return (
     <div className="space-y-6">
@@ -297,32 +312,20 @@ export function DeploUpdatesTab({
               )
             }
           />
-          <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-6 empty:hidden">
-            {info && (
-              <UpdateDeploConfirm
-                offer={info}
-                fleetTotal={fleet.total}
-                trigger={<Button className={PILL}>{t("updateNow")}</Button>}
-                onDone={(res) => setManual(res.ok ? null : res.error)}
-              />
-            )}
-            {hero.tone === "new" && releases.length > 0 && (
-              <Button
-                variant="outline"
-                className={PILL}
-                onClick={() => show("releases")}
-              >
-                {t("readNotes")}
-              </Button>
-            )}
-            {(!info || info.error) && (
+          {hero.tone === "ok" && installedAt && (
+            <p className="mt-1 text-sm text-foreground/75">
+              {t("installedAgo", { ago: f.timeAgo(installedAt) })}
+            </p>
+          )}
+          <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-6">
+            {failed && (
               <TryAgainButton
                 checking={checking}
                 retryAt={info?.retryAt ?? null}
                 onClick={check}
               />
             )}
-            {hero.title === th("devOff") && (
+            {devOff && (
               <Button
                 variant="outline"
                 className={PILL}
@@ -331,11 +334,29 @@ export function DeploUpdatesTab({
                 {tabs("general")}
               </Button>
             )}
-            {hero.tone === "ok" && installedAt && (
-              <p className="text-sm text-foreground/75">
-                {t("installedAgo", { ago: f.timeAgo(installedAt) })}
-              </p>
+            {info && offered && (
+              <UpdateDeploConfirm
+                offer={info}
+                fleetTotal={fleet.total}
+                trigger={<Button className={PILL}>{t("updateNow")}</Button>}
+                onDone={(res) => setManual(res.ok ? null : res.error)}
+              />
             )}
+            {!offered && !failed && !devOff && (
+              <DisabledTip content={hero.label}>
+                <Button className={PILL} disabled>
+                  {t("updateNow")}
+                </Button>
+              </DisabledTip>
+            )}
+            <Button
+              variant="outline"
+              className={PILL}
+              onClick={() => show("releases")}
+              disabled={!releases?.length}
+            >
+              {t("readNotes")}
+            </Button>
           </div>
         </UpdateHero>
       )}
@@ -353,8 +374,8 @@ export function DeploUpdatesTab({
 
       <div className={cn(LIST, "divide-y divide-border px-5")}>
         {/* General has the same switch: one of the two at a time holds the draft. */}
-        {active && info?.automatic && (
-          <div className="py-2.5">
+        <div className="py-2.5">
+          {active && info?.automatic ? (
             <AutoUpdateRow
               status={info.automatic}
               next={
@@ -363,22 +384,27 @@ export function DeploUpdatesTab({
               }
               onChanged={async () => void (await load())}
             />
-          </div>
-        )}
+          ) : (
+            <AutoUpdateRowPending
+              error={null}
+              checked={info?.automatic?.enabled ?? true}
+            />
+          )}
+        </div>
         <OpenRow
           label={t("history")}
           value={
-            releases.length > 0
+            releases?.length
               ? t("versions", { count: releases.length })
               : undefined
           }
-          onClick={() => show("releases")}
+          onClick={releases ? () => show("releases") : undefined}
         />
         <OpenRow label={t("updateLog")} onClick={() => show("log")} />
       </div>
 
       <Dialog
-        open={view === "releases"}
+        open={active && releases !== null && view === "releases"}
         onOpenChange={(open) => show(open ? "releases" : null)}
       >
         <DialogContent className="sm:max-w-3xl">
@@ -388,11 +414,11 @@ export function DeploUpdatesTab({
               {t("historyDescription", { product: PRODUCT })}
             </DialogDescription>
           </DialogHeader>
-          <Changelog releases={releases} error={listError} />
+          <Changelog releases={releases ?? []} error={listError} />
         </DialogContent>
       </Dialog>
       <UpdateLogDialog
-        open={view === "log"}
+        open={active && view === "log"}
         onOpenChange={(open) => show(open ? "log" : null)}
         timezone={info?.automatic?.timezone ?? null}
       />
@@ -537,30 +563,26 @@ function TryAgainButton({
 
 const WAITING_POLL_MS = 15_000;
 
-export function UpdatesSkeleton() {
-  const t = useTranslations("platform.updates");
-  const th = useTranslations("platform.updates.hero");
+const NO_FLEET: FleetSummary = {
+  expected: "",
+  minimum: "",
+  total: 0,
+  behind: [],
+  updating: false,
+  pausedBy: null,
+};
+
+/** The page itself while the server renders it: what this tab last saw, and nothing to click yet. */
+export function UpdatesLoading() {
   return (
-    <div className="space-y-6">
-      <UpdateHero>
-        <p className="text-sm font-medium">
-          <Bone>{th("label.ok")}</Bone>
-        </p>
-        <h2 className="mt-4 text-5xl leading-none font-semibold tracking-tighter @4xl:text-6xl">
-          <Bone>{`${PRODUCT} 1.0`}</Bone>
-        </h2>
-        <p className="mt-4 text-base">
-          <Bone>{th("nextStable")}</Bone>
-        </p>
-      </UpdateHero>
-      <WhatsNewSkeleton />
-      <div className={cn(LIST, "divide-y divide-border px-5")}>
-        <div className="py-2.5">
-          <AutoUpdateRowPending error={null} />
-        </div>
-        <OpenRow label={t("history")} />
-        <OpenRow label={t("updateLog")} />
-      </div>
+    <div inert aria-busy>
+      <DeploUpdatesTab
+        active={false}
+        version={DEPLO_VERSION}
+        fleet={NO_FLEET}
+        saved={null}
+        onOpenGeneral={() => {}}
+      />
     </div>
   );
 }

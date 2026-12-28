@@ -167,7 +167,8 @@
         "ok": "À jour",
         "new": "Nouvelle version",
         "commit": "Nouveau commit",
-        "updating": "Mise à jour en cours"
+        "updating": "Mise à jour en cours",
+        "checking": "Vérification"
       },
       "commit": "Commit {sha}",
       "rc": "Release candidate {n}",
@@ -195,7 +196,6 @@
     "available": "Mise à jour disponible",
     "canary": "Canary",
     "dev": "Dev",
-    "older": "Afficher les versions précédentes",
     "noNotes": "Cette version est sortie sans notes.",
     "openOnGithub": "Ouvrir sur GitHub",
     "contributors": "Contributeurs",
@@ -208,10 +208,6 @@
     "loading": "Chargement du journal des mises à jour",
     "empty": "Aucune mise à jour pour l'instant",
     "emptyBody": "Chaque mise à jour de {product} apparaît ici, avec qui l'a lancée et comment elle s'est passée.",
-    "when": "Quand",
-    "what": "Ce qui s'est passé",
-    "version": "Version",
-    "byColumn": "Par",
     "by": {
       "automatic": "Automatique",
       "installer": "Installateur",
@@ -227,7 +223,8 @@
       "held": "{version} a besoin de vous"
     },
     "today": "Aujourd'hui",
-    "yesterday": "Hier"
+    "yesterday": "Hier",
+    "from": "Depuis {version}"
   },
   "prefs": {
     "channel": "Canal de mise à jour",

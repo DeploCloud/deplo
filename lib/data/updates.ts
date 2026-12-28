@@ -344,7 +344,7 @@ function asRelease(
   ];
 }
 
-export async function listDeploReleases(): Promise<{
+export async function listDeploReleases(read: DeploRead = PAGE_READ): Promise<{
   releases: DeploRelease[];
   error?: string;
 }> {
@@ -353,11 +353,11 @@ export async function listDeploReleases(): Promise<{
   let list: ReturnType<typeof asRelease> = [];
   let error: string | undefined;
   try {
-    const file = await readReleasesFile(PAGE_READ);
+    const file = await readReleasesFile(read);
     if (file) list = file.releases.slice(0, MAX_RELEASES).flatMap(asRelease);
     else {
       // While GitHub refuses, this is the copy saved from its last answer.
-      const answer = await readDeploGithub(listUrl(), PAGE_READ, {
+      const answer = await readDeploGithub(listUrl(), read, {
         shrink: trimList,
       });
       list = ((answer.json as GitHubRelease[] | null) ?? []).flatMap(asRelease);
@@ -377,7 +377,7 @@ export async function listDeploReleases(): Promise<{
     list.map((r) => r.tag),
   );
   // Only what Update brings in: up to `next`, which is an update stop when one comes first.
-  const { next } = await getUpdateInfo();
+  const { next } = await getUpdateInfo(read);
   const releases = list
     .map((r): DeploRelease => ({
       ...r,
@@ -391,7 +391,7 @@ export async function listDeploReleases(): Promise<{
     // On stable a canary stays out of the list, unless it is the one running.
     .filter((r) => canary || !r.prerelease || r.current);
 
-  return { releases: await withDevReleases(releases, PAGE_READ), error };
+  return { releases: await withDevReleases(releases, read), error };
 }
 
 export interface DeploUpdateStarted {

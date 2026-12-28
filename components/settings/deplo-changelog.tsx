@@ -1,11 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Accordion,
   AccordionContent,
@@ -15,6 +14,7 @@ import {
 import { EmptyState } from "@/components/shared/empty-state";
 import { RemoteMarkdown } from "@/components/shared/remote-markdown";
 import {
+  openRelease,
   parseReleaseNotes,
   type ReleaseNoteGroup,
   type ReleaseNoteItem,
@@ -53,19 +53,6 @@ function when(format: Formatter, r: Release): string {
   );
 }
 
-const SHOWN = 4;
-
-// Only what Update installs sits open, else what is running.
-export function openRelease(releases: Release[]): number {
-  const i = releases.findIndex((r) => r.available);
-  return i >= 0
-    ? i
-    : Math.max(
-        0,
-        releases.findIndex((r) => r.current),
-      );
-}
-
 export function Changelog({
   releases,
   error,
@@ -75,7 +62,6 @@ export function Changelog({
 }) {
   const t = useTranslations("platform.changelog");
   const format = useFormatter();
-  const [all, setAll] = React.useState(false);
 
   if (releases.length === 0)
     return (
@@ -88,7 +74,6 @@ export function Changelog({
     );
 
   const open = openRelease(releases);
-  const shown = all ? releases : releases.slice(0, Math.max(SHOWN, open + 1));
   return (
     <>
       {error && (
@@ -101,7 +86,7 @@ export function Changelog({
         defaultValue={[releases[open].tag]}
         className="rounded-xl border border-border px-4 backdrop-blur-lg"
       >
-        {shown.map((r) => (
+        {releases.map((r) => (
           <AccordionItem key={r.tag} value={r.tag} className="last:border-b-0">
             <AccordionTrigger>
               <span className="flex flex-wrap items-center gap-2 text-left">
@@ -123,14 +108,6 @@ export function Changelog({
           </AccordionItem>
         ))}
       </Accordion>
-      {shown.length < releases.length && (
-        <div className="flex justify-center">
-          <Button variant="ghost" size="sm" onClick={() => setAll(true)}>
-            <ChevronDown className="size-4" />
-            {t("older")}
-          </Button>
-        </div>
-      )}
     </>
   );
 }

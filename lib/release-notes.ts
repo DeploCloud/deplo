@@ -101,3 +101,16 @@ export function parseReleaseNotes(body: string): ParsedReleaseNotes | null {
     contributors,
   };
 }
+
+/** Only what Update installs sits open, else what is running. */
+export function openRelease(
+  releases: { available: boolean; current: boolean }[],
+): number {
+  const i = releases.findIndex((r) => r.available);
+  return i >= 0
+    ? i
+    : Math.max(
+        0,
+        releases.findIndex((r) => r.current),
+      );
+}

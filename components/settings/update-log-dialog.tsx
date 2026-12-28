@@ -24,14 +24,6 @@ import {
 } from "@/components/ui/dialog";
 import { DocsLink } from "@/components/ui/docs-link";
 import { TextLine } from "@/components/ui/skeleton";
-import { SortableHead, useTableSort } from "@/components/ui/table-sort";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { gqlAction } from "@/lib/graphql-client";
 import { zoneParts } from "@/lib/crons/cron-tz";
@@ -78,8 +70,11 @@ const ICON: Record<UpdateLogEntry["outcome"], React.ReactNode> = {
   held: <Hand className="size-4 text-warning" />,
 };
 
+/** "v1.0.0-rc.8 (dev b55f0d1)" is "dev b55f0d1": the commit already says which build it is. */
+const shortBuild = (v: string) => /\((dev [0-9a-f]+)\)$/.exec(v)?.[1] ?? v;
+
 export function entrySentence(t: LogWords, e: UpdateLogEntry): string {
-  const version = e.toVersion;
+  const version = shortBuild(e.toVersion);
   switch (e.outcome) {
     case "running":
       return t("outcome.running", { version });
@@ -100,14 +95,14 @@ export function entrySentence(t: LogWords, e: UpdateLogEntry): string {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** "Today 03:01", "Nov 2 02:01": on the automatic updates' own clock. */
+/** "Today" and "03:01", "Nov 2" and "02:01": on the automatic updates' own clock. */
 export function logWhen(
   t: LogWords,
   format: Formatter,
   at: string,
   tz: string,
   now = new Date(),
-): string {
+): { day: string; time: string } {
   const d = new Date(at);
   const p = zoneParts(d, tz);
   const n = zoneParts(now, tz);
@@ -125,7 +120,7 @@ export function logWhen(
             month: "short",
             ...(p.y === n.y ? {} : { year: "numeric" }),
           });
-  return `${day} ${pad(p.H)}:${pad(p.M)}`;
+  return { day, time: `${pad(p.H)}:${pad(p.M)}` };
 }
 
 export function UpdateLogDialog({
@@ -162,7 +157,7 @@ export function UpdateLogDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
@@ -209,99 +204,42 @@ function LogEntries({
   const t = useTranslations("platform.updateLog");
   const format = useFormatter();
   const now = new Date();
-  const sorted = useTableSort(entries, {
-    when: (e: UpdateLogEntry) => Date.parse(e.at),
-    what: (e: UpdateLogEntry) => entrySentence(t, e),
-    version: (e: UpdateLogEntry) => e.toVersion,
-    by: (e: UpdateLogEntry) => updateLogActor(t, e),
-  });
+  const days = new Map<string, { entry: UpdateLogEntry; time: string }[]>();
+  for (const entry of entries) {
+    const { day, time } = logWhen(t, format, entry.at, tz, now);
+    days.set(day, [...(days.get(day) ?? []), { entry, time }]);
+  }
   return (
-    <>
-      <div className="rounded-xl border border-border max-md:hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <SortableHead
-                column="when"
-                sort={sorted.sort}
-                onSort={sorted.toggle}
-              >
-                {t("when")}
-              </SortableHead>
-              <SortableHead
-                column="what"
-                sort={sorted.sort}
-                onSort={sorted.toggle}
-              >
-                {t("what")}
-              </SortableHead>
-              <SortableHead
-                column="version"
-                sort={sorted.sort}
-                onSort={sorted.toggle}
-              >
-                {t("version")}
-              </SortableHead>
-              <SortableHead
-                column="by"
-                sort={sorted.sort}
-                onSort={sorted.toggle}
-              >
-                {t("byColumn")}
-              </SortableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sorted.rows.map((e) => (
-              <TableRow key={e.id}>
-                <TableCell className="align-top text-muted-foreground">
-                  {logWhen(t, format, e.at, tz, now)}
-                </TableCell>
-                <TableCell className="align-top">
-                  <div className="flex gap-2">
-                    <span className="mt-0.5 shrink-0">{ICON[e.outcome]}</span>
-                    <div className="min-w-0">
-                      <p className="font-medium">{entrySentence(t, e)}</p>
-                      {e.reason && (
-                        <p className="min-w-64 text-xs whitespace-normal text-muted-foreground">
-                          {e.reason}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="align-top font-mono text-xs text-muted-foreground">
-                  {e.fromVersion} → {e.toVersion}
-                </TableCell>
-                <TableCell className="align-top text-muted-foreground">
-                  {updateLogActor(t, e)}
-                </TableCell>
-              </TableRow>
+    <div className="space-y-5">
+      {[...days].map(([day, rows]) => (
+        <section key={day}>
+          <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+            {day}
+          </h3>
+          <ul className="divide-y divide-border rounded-xl border border-border">
+            {rows.map(({ entry: e, time }) => (
+              <li key={e.id} className="flex gap-3 px-4 py-3 text-sm">
+                <span className="mt-0.5 shrink-0">{ICON[e.outcome]}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium break-words">
+                    {entrySentence(t, e)}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {t("from", { version: shortBuild(e.fromVersion) })}
+                  </p>
+                  {e.reason && (
+                    <p className="mt-1 text-muted-foreground">{e.reason}</p>
+                  )}
+                </div>
+                <div className="max-w-2/5 shrink-0 text-end text-muted-foreground">
+                  <p className="tabular-nums">{time}</p>
+                  <p className="truncate">{updateLogActor(t, e)}</p>
+                </div>
+              </li>
             ))}
-          </TableBody>
-        </Table>
-      </div>
-      <ul className="divide-y divide-border rounded-xl border border-border bg-background md:hidden">
-        {sorted.rows.map((e) => (
-          <li key={e.id} className="flex gap-3 px-4 py-3">
-            <span className="mt-0.5 shrink-0">{ICON[e.outcome]}</span>
-            <div className="min-w-0 flex-1">
-              <p className="flex items-baseline justify-between gap-2 text-sm font-medium">
-                {entrySentence(t, e)}
-                <span className="shrink-0 text-xs font-normal text-muted-foreground">
-                  {logWhen(t, format, e.at, tz, now)}
-                </span>
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {updateLogActor(t, e)} · {e.fromVersion} → {e.toVersion}
-              </p>
-              {e.reason && (
-                <p className="mt-1 text-xs text-muted-foreground">{e.reason}</p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }

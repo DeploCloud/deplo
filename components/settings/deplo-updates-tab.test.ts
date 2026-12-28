@@ -351,3 +351,14 @@ test("the bar follows the clock inside the step the update is at", () => {
     "a release starts with the check",
   );
 });
+
+test("before the first answer the hero names the running version, not an error", () => {
+  const hero = heroState({
+    ...base,
+    info: null,
+    pending: true,
+    fleet: fleet(),
+  });
+  assert.equal(hero.label, "Checking");
+  assert.equal(hero.title, "Deplo 0.4");
+});

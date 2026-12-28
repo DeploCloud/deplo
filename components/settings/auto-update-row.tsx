@@ -127,14 +127,23 @@ export const asksRisk = (
 ) => s.blockedBy === "canary" || (s.prerelease && !s.enabled);
 
 /** Shown while the schedule is read, or with why it could not be. */
-export function AutoUpdateRowPending({ error }: { error: string | null }) {
+export function AutoUpdateRowPending({
+  error,
+  checked,
+}: {
+  error: string | null;
+  /** Shows the switch as last seen, off limits, instead of a placeholder. */
+  checked?: boolean;
+}) {
   const t = useTranslations("platform.autoUpdate");
-  const off = <Switch checked={false} disabled aria-label={t("title")} />;
+  const off = (
+    <Switch checked={checked ?? false} disabled aria-label={t("title")} />
+  );
   return (
     <ToggleRow
       title={t("title")}
       note={error}
-      control={error ? off : <Bone box>{off}</Bone>}
+      control={error || checked !== undefined ? off : <Bone box>{off}</Bone>}
     />
   );
 }

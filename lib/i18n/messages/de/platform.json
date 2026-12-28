@@ -167,7 +167,8 @@
         "ok": "Aktuell",
         "new": "Neue Version",
         "commit": "Neuer Commit",
-        "updating": "Update läuft"
+        "updating": "Update läuft",
+        "checking": "Wird geprüft"
       },
       "commit": "Commit {sha}",
       "rc": "Release Candidate {n}",
@@ -195,7 +196,6 @@
     "available": "Update verfügbar",
     "canary": "Canary",
     "dev": "Dev",
-    "older": "Ältere Versionen anzeigen",
     "noNotes": "Diese Version kam ohne Hinweise.",
     "openOnGithub": "Auf GitHub öffnen",
     "contributors": "Mitwirkende",
@@ -208,10 +208,6 @@
     "loading": "Update-Protokoll wird geladen",
     "empty": "Noch keine Updates",
     "emptyBody": "Jedes Update von {product} erscheint hier – wer es gestartet hat und wie es lief.",
-    "when": "Wann",
-    "what": "Was passiert ist",
-    "version": "Version",
-    "byColumn": "Von",
     "by": {
       "automatic": "Automatisch",
       "installer": "Installer",
@@ -227,7 +223,8 @@
       "held": "{version} braucht dich"
     },
     "today": "Heute",
-    "yesterday": "Gestern"
+    "yesterday": "Gestern",
+    "from": "Von {version}"
   },
   "prefs": {
     "channel": "Update-Kanal",
