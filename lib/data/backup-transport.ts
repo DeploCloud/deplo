@@ -32,7 +32,7 @@ import { parseS3Args } from "../backups/s3-args";
 
 /** What the database's own tool said, without the docker command the server agent ran it with. */
 export const toolError = (error: string): string =>
-  error.replace(/^docker .*? exited -?\d+: (?=\S)/s, "");
+  error.replace(/^docker [^]*? exited -?\d+: (?=\S)/, "");
 
 export interface TransportTarget {
   serverId: string;
