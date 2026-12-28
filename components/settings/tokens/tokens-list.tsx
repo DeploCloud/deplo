@@ -39,6 +39,7 @@ import { CAPABILITY_META } from "@/lib/capabilities";
 import { presetIdFor } from "@/lib/token-presets";
 import { scopeLabel } from "@/components/settings/tokens/scope-label";
 import { revokeDescription } from "@/components/settings/tokens/revoke-copy";
+import { ReaderTime } from "@/components/shared/reader-time";
 import type { ApiTokenDTO } from "@/lib/data/tokens/listing";
 import { useFormats } from "@/lib/i18n/format";
 
@@ -232,9 +233,9 @@ export function TokensList({
                     ) : (
                       <span className="mt-1 block text-xs">
                         <Bone loading={loading}>
-                          {tl("expires", {
-                            date: f.date(t.expiresAt),
-                          })}
+                          <ReaderTime>
+                            {tl("expires", { date: f.date(t.expiresAt) })}
+                          </ReaderTime>
                         </Bone>
                       </span>
                     ))}

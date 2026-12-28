@@ -56,6 +56,7 @@ import type { GitProviderChoice } from "@/lib/types/git";
 import { NoGitHostArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
+import { ReaderTime } from "@/components/shared/reader-time";
 
 type AppAccess = Record<string, GithubAppAccessDTO>;
 
@@ -493,7 +494,9 @@ function ConnectionCard({
           </Badge>
           {conn.tokenExpiresAt && (
             <Badge variant="muted">
-              {t("tokenExpires", { date: f.date(conn.tokenExpiresAt) })}
+              <ReaderTime>
+                {t("tokenExpires", { date: f.date(conn.tokenExpiresAt) })}
+              </ReaderTime>
             </Badge>
           )}
           {conn.allowPrivateEndpoint && (

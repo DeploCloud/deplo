@@ -8,6 +8,7 @@ import { EMPTY_TEAM, TeamStep } from "@/components/auth/wizard-steps";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { Button } from "@/components/ui/button";
 import { DocsLink } from "@/components/ui/docs-link";
+import { ReaderTime } from "@/components/shared/reader-time";
 import { gqlAction } from "@/lib/graphql-client";
 import { useFormats } from "@/lib/i18n/format";
 
@@ -91,9 +92,13 @@ function KeepTeam({ team }: { team: ClosingTeam }) {
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{team.name}</p>
         <p className="text-xs text-muted-foreground">
-          {team.closureHeld
-            ? `${t("status.held")}. ${t("status.heldTip")}`
-            : t("status.closing", { date: f.date(team.closesAt) })}
+          {team.closureHeld ? (
+            `${t("status.held")}. ${t("status.heldTip")}`
+          ) : (
+            <ReaderTime>
+              {t("status.closing", { date: f.date(team.closesAt) })}
+            </ReaderTime>
+          )}
         </p>
       </div>
       <ConfirmAction

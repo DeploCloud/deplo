@@ -34,6 +34,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { NoCertificatesArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
 import { ExpandChevron } from "@/components/motion/expand-chevron";
+import { ReaderTime } from "@/components/shared/reader-time";
 
 export type CertificateRow = {
   id: string;
@@ -174,9 +175,9 @@ function ExpiryBadge({ certificate }: { certificate: CertificateRow }) {
     );
   return (
     <Badge variant="muted">
-      {t("expires", {
-        date: f.date(certificate.notAfter),
-      })}
+      <ReaderTime>
+        {t("expires", { date: f.date(certificate.notAfter) })}
+      </ReaderTime>
     </Badge>
   );
 }

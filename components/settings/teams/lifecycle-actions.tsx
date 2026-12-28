@@ -23,6 +23,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ReaderTime } from "@/components/shared/reader-time";
 
 type Switch = { failed: { name: string }[] };
 
@@ -298,7 +299,9 @@ export function StatusBadge({
   ) : state.closesAt ? (
     <Badge variant="destructive" className="gap-1">
       <CalendarClock className="size-3" />
-      {t("status.closing", { date: f.date(state.closesAt) })}
+      <ReaderTime>
+        {t("status.closing", { date: f.date(state.closesAt) })}
+      </ReaderTime>
     </Badge>
   ) : state.suspendedAt ? (
     <SuspendedBadge label={t("status.suspended")} />
