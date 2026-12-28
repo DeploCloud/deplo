@@ -120,6 +120,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@deplocloud/extension-hosting": "https://github.com/DeploCloud/extension-hosting/releases/download/v0.2.2/hosting.tgz",
     "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
@@ -138,7 +139,6 @@
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "rolldown": "^1.5.1",
     "tailwindcss": "^4.3.5",
     "ts-proto": "^2.25.2",
     "tsx": "^4.23.16",

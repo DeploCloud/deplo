@@ -43,7 +43,6 @@ const ROOT: Record<string, string> = {
     "builds from the Dockerfile beside it; the install docs cite it",
   "drizzle.config.ts": "drizzle-kit",
   "eslint.config.mjs": "eslint",
-  extensions: "the extensions the image ships",
   "install-agent.sh": "kept beside install.sh",
   "install.sh": "deplo.build/install.sh fetches raw main/install.sh",
   "instrumentation.ts": "Next.js reads it only here",

@@ -170,9 +170,10 @@ file**; widening an allowlist there is a decision to state in the commit, never 
     `lib/agent/*`: mTLS PKI + generated ts-proto stubs.
   - `lib/db/*`: Drizzle client + `schema/` (`control-plane`, `auth`, `scheduler`, `columns`).
   - `lib/templates/*`: the template catalog client · `lib/instrumentation/` - what boot runs.
-- **`extensions/<slug>/`**: the source of an extension Deplo ships, only `hosting` today. It runs in the
-  Extension Host, so nothing in `app/`, `components/` or `lib/` imports it. `scripts/build-hosting-package.mjs`
-  packs and signs it into the image; a new package needs a higher `version` in its manifest.
+- **The Hosting extension has its own repo**, [`DeploCloud/extension-hosting`](https://github.com/DeploCloud/extension-hosting).
+  Its release is the devDependency `@deplocloud/extension-hosting`, which `scripts/build-hosting-package.mjs`
+  signs into the image: to ship a new one, raise the version in that URL. Everything it shows or sells
+  stays out of a standard Deplo: gate it on `isHostingProfile()` (`useHosting()` in the UI).
 - `components/`: UI: `ui/` (shadcn primitives), `layout/`, feature folders.
 - **Tests sit beside the module they test** (`foo.ts` + `foo.test.ts`). `tests/` is only for a
   guard that reads the whole tree (copy caps, font weight, the lockfile, this layout).

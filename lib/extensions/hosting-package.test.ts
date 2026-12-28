@@ -11,7 +11,12 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import panel from "@deplocloud/extension-hosting/panel.json";
+
 import { buildHostingPackage } from "../../scripts/build-hosting-package.mjs";
+import { CPU_MILLI_MAX, MEM_MB_MAX } from "../data/apps/resources";
+import domainErrors from "../i18n/messages/en/errors/domains.json";
+import { LOCALES } from "../i18n/locales";
 import { __setSigningForTest, checkProfilePackage } from "./signing-keys";
 
 const pem = { type: "spki", format: "pem" } as const;
@@ -110,4 +115,18 @@ test("a key it cannot use stops the build and is not repeated", () => {
     (e: Error) => !`${e.stack}`.includes("still-secret"),
   );
   assert.deepEqual(readdirSync(out), []);
+});
+
+test("what the extension's tests hold of this panel is still true", () => {
+  assert.equal(panel.cpuMilliMax, CPU_MILLI_MAX);
+  assert.equal(panel.memMbMax, MEM_MB_MAX);
+  for (const l of LOCALES)
+    assert.equal(
+      panel.unavailable[l],
+      JSON.parse(readFileSync(`lib/i18n/messages/${l}/notify.json`, "utf8"))
+        .offlinePage.unavailable,
+      l,
+    );
+  assert.equal(panel.address.internal, domainErrors.address.internal);
+  assert.equal(panel.address.unresolved, domainErrors.address.unresolved);
 });

@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
 import {
   existsSync,
@@ -13,8 +12,8 @@ import { checkPackage, signPackage } from "@deplocloud/sdk/package";
 import { PRODUCTION_KEY } from "../lib/extensions/production-key.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const source = path.join(root, "extensions/hosting");
-const cli = path.join(root, "node_modules/@deplocloud/sdk/dist/cli/index.js");
+// Its source and its releases: https://github.com/DeploCloud/extension-hosting
+const source = path.join(root, "node_modules/@deplocloud/extension-hosting");
 
 // The private half stays in this process: a development key lives for one build.
 function developmentKey(out) {
@@ -46,16 +45,9 @@ export function buildHostingPackage({
   }
 
   const { version } = JSON.parse(
-    readFileSync(path.join(source, "manifest.json"), "utf8"),
+    readFileSync(path.join(source, "package.json"), "utf8"),
   );
-  for (const command of ["build", "pack"])
-    execFileSync(process.execPath, [cli, command], {
-      cwd: source,
-      stdio: "inherit",
-    });
-  const packed = path.join(source, `hosting-${version}.depx`);
-  const zip = readFileSync(packed);
-  rmSync(packed);
+  const zip = readFileSync(path.join(source, "hosting.depx"));
   const signed = signPackage(zip, given || developmentKey(out));
   if (given) {
     const checked =

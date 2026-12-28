@@ -16,8 +16,8 @@ export type ResourceLimitsInput = {
   [K in keyof ResourceLimits]?: ResourceLimits[K] | null;
 };
 
-const MEM_MB_MAX = 1_048_576;
-const CPU_MILLI_MAX = 512_000;
+export const MEM_MB_MAX = 1_048_576;
+export const CPU_MILLI_MAX = 512_000;
 const PIDS_MAX = 4_194_304;
 const CPU_SHARES_MIN = 2;
 const CPU_SHARES_MAX = 262_144;

@@ -1,9 +1,0 @@
-/* The order counts: a later sheet wins over an earlier one. */
-@import "./styles/base.css";
-@import "./styles/controls.css";
-@import "./styles/lists.css";
-@import "./styles/overlays.css";
-@import "./styles/steps.css";
-@import "./styles/drawings.css";
-@import "./styles/adapt.css";
-@import "./styles/pages.css";

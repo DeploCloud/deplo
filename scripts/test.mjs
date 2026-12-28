@@ -19,7 +19,6 @@ const SUITE = [
   "lib/**/*.test.{ts,tsx}",
   "components/**/*.test.{ts,tsx}",
   "tests/**/*.test.{ts,tsx}",
-  "extensions/**/*.test.{ts,tsx}",
 ];
 
 const args = process.argv.slice(2);

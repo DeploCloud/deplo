@@ -74,8 +74,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "dist/**",
-    "extensions/*/dist/**",
-    "extensions/*/worker/**",
     ".scratch/**",
     ".fwm/**",
     "next-env.d.ts",
