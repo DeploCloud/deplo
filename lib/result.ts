@@ -5,5 +5,7 @@ export type ActionResult<T = undefined> =
       error: string;
       retryAt?: string;
       saved?: boolean;
+      /** The connection dropped before the answer: the change may have gone in. */
+      lost?: boolean;
       appSlug?: string;
     };

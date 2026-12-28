@@ -75,7 +75,6 @@
     "turnOff": "Tunnel ausschalten",
     "turnOn": "Tunnel einschalten",
     "moved": "Das Panel ist nach {url} umgezogen",
-    "served": "Cloudflare stellt das Panel jetzt unter {url} bereit",
     "noteOffReach": "Diese Adresse muss diesen Server aus dem Internet erreichen, sonst bleibt das Panel am Tunnel",
     "noteOffDeletes": "{brand} löscht den Tunnel und seinen DNS-Eintrag bei Cloudflare",
     "noteOnCreates": "{brand} legt den Tunnel bei Cloudflare an und richtet {host} darauf",

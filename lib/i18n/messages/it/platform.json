@@ -75,7 +75,6 @@
     "turnOff": "Disattiva il tunnel",
     "turnOn": "Attiva il tunnel",
     "moved": "Il pannello si è spostato su {url}",
-    "served": "Ora Cloudflare serve il pannello su {url}",
     "noteOffReach": "Questo indirizzo deve raggiungere questo server da internet, altrimenti il pannello resta sul tunnel",
     "noteOffDeletes": "{brand} elimina il tunnel e il suo record DNS in Cloudflare",
     "noteOnCreates": "{brand} crea il tunnel in Cloudflare e ci fa puntare {host}",

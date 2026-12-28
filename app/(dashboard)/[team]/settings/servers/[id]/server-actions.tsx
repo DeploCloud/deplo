@@ -35,6 +35,8 @@ import {
 import { BrandMark } from "@/components/brand/brand-logo";
 import { DocsLink } from "@/components/ui/docs-link";
 import { gqlAction } from "@/lib/graphql-client";
+import { tookDespiteRestart } from "@/lib/http/proxy-restart";
+import { probeServerReachable } from "@/lib/server-connection";
 import { ServerReadinessDialog } from "@/components/servers/server-readiness-dialog";
 import { useServerHealth } from "../server-health-provider";
 import { useInstallCommand } from "./install-command";
@@ -98,12 +100,16 @@ export function ServerActions({ server }: { server: ServerSummary }) {
         RESTARTS[kind].mutation,
         { id: server.id },
       );
-      if (!res.ok) {
+      const took =
+        res.ok ||
+        (kind === "traefik" &&
+          (await tookDespiteRestart(res, probeServerReachable)));
+      if (!took) {
         toast.error(res.error);
         return;
       }
       setConfirmOpen(false);
-      const report = res.data?.restartServerWorkloads;
+      const report = res.ok ? res.data?.restartServerWorkloads : null;
       if (kind === "traefik") toast.success(t("routingRestarted"));
       else if (kind === "panel") toast.success(t("panelRestarting"));
       else if (report) toastReport(t, report);

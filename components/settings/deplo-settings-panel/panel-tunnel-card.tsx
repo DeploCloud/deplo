@@ -22,10 +22,12 @@ import { CloudflareIcon } from "@/components/shared/service-icons";
 import { PanelAddressDialog } from "@/components/settings/panel-address-dialog";
 import { CLOUDFLARE_TOKEN_URL } from "@/lib/cloudflare/token-url";
 import { gqlAction } from "@/lib/graphql-client";
+import { tookDespiteRestart } from "@/lib/http/proxy-restart";
 import type { ActionResult } from "@/lib/result";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { hostPart } from "./panel-address-card";
 import { SettingItem } from "./setting-item";
+import { usePanelMoved } from "./use-panel-moved";
 
 export type PanelTunnel = {
   enabled: boolean;
@@ -44,12 +46,20 @@ const FIELDS =
 type Pending =
   { kind: "on"; host: string; token: string } | { kind: "off"; host: string };
 
+const readTunnel = () =>
+  gqlAction<{ panelTunnel: PanelTunnel }, PanelTunnel | null>(
+    `mutation PanelTunnel { panelTunnel { ${FIELDS} } }`,
+    undefined,
+    (d) => d.panelTunnel,
+  );
+
 export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
   const t = useTranslations("platform.tunnel");
   const ta = useTranslations("platform.access");
   const tc = useTranslations("common");
   const ts = useTranslations("shared.status");
   const router = useRouter();
+  const moved = usePanelMoved();
   const [tunnel, setTunnel] = React.useState<PanelTunnel | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [failed, setFailed] = React.useState<string | null>(null);
@@ -63,11 +73,9 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
 
   React.useEffect(() => {
     void (async () => {
-      const res = await gqlAction<{ panelTunnel: PanelTunnel }>(
-        `mutation PanelTunnel { panelTunnel { ${FIELDS} } }`,
-      );
+      const res = await readTunnel();
       setLoading(false);
-      if (res.ok) setTunnel(res.data?.panelTunnel ?? null);
+      if (res.ok) setTunnel(res.data ?? null);
       else setFailed(res.error);
     })();
   }, []);
@@ -81,13 +89,24 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
   const connected =
     !!tunnel && (tunnel.status === "healthy" || tunnel.connections > 0);
 
-  function settle(res: ActionResult<PanelTunnel | null>) {
-    if (!res.ok) return res;
-    const next = res.data ?? null;
-    setTunnel(next);
+  async function settle(
+    res: ActionResult<PanelTunnel | null>,
+    host: string,
+    carried: string | null,
+  ): Promise<ActionResult<unknown>> {
+    let next = res.ok ? (res.data ?? null) : null;
+    const took = await tookDespiteRestart(res, async () => {
+      const now = await readTunnel();
+      next = (now.ok && now.data) || null;
+      return !!next && (next.enabled ? next.hostname : null) === carried;
+    });
+    // Lost for good is this tab's old address going away, not a refusal.
+    if (!res.ok && !took && (!res.lost || next)) return res;
+    if (next) setTunnel(next);
     if (next?.warning) toast.warning(next.warning);
+    moved(`https://${host}`);
     router.refresh();
-    return res;
+    return { ok: true };
   }
 
   async function turnOn(host: string, token: string) {
@@ -99,6 +118,8 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
         { hostname: host, apiToken: token || null },
         (d) => d.setPanelTunnel,
       ),
+      host,
+      host,
     );
   }
 
@@ -111,6 +132,8 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
         { url: `https://${host}` },
         (d) => d.disablePanelTunnel,
       ),
+      host,
+      null,
     );
   }
 
@@ -195,11 +218,6 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
             : on
               ? ta("changeAddress")
               : t("turnOn")
-        }
-        successMessage={
-          view?.kind === "off"
-            ? t("moved", { url: `https://${view.host}` })
-            : t("served", { url: `https://${view?.host ?? ""}` })
         }
         notes={
           view?.kind === "off"

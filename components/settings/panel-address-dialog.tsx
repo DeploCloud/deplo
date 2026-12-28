@@ -106,7 +106,6 @@ export function PanelAddressDialog({
   title,
   confirmLabel,
   notes,
-  successMessage,
   unchangedDescription,
   onConfirm,
 }: {
@@ -116,7 +115,6 @@ export function PanelAddressDialog({
   title: string;
   confirmLabel: string;
   notes?: ImpactNote[];
-  successMessage?: string;
   /** What to say when the address stays the same but the move still changes something. */
   unchangedDescription?: string;
   onConfirm: () => Promise<ActionResult<unknown>>;
@@ -174,7 +172,6 @@ export function PanelAddressDialog({
     startTransition(async () => {
       const res = await onConfirm();
       if (res.ok) {
-        if (successMessage) toast.success(successMessage);
         onOpenChange(false);
       } else {
         toast.error(res.error);

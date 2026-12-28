@@ -113,6 +113,7 @@ export async function gqlAction<TData = unknown, TPick = TData>(
       error,
       retryAt: retryAtOf(e),
       ...(savedAnyway(e) && { saved: true }),
+      ...(e instanceof ServerUnreachableError && { lost: true }),
       appSlug: extensionOf(e, "appSlug"),
     };
   }

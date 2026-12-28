@@ -3,7 +3,6 @@
 import * as React from "react";
 import { CheckCircle2, Globe, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -18,8 +17,8 @@ import {
 } from "@/components/shared/save-bar/save-bar";
 import type { PanelHttps } from "./panel-http-card";
 import { SettingItem } from "./setting-item";
+import { usePanelMoved } from "./use-panel-moved";
 import { gqlAction } from "@/lib/graphql-client";
-import { isServerDisconnected } from "@/lib/server-connection";
 import { dnsRecordsFor } from "@/lib/host-address";
 import { cn } from "@/lib/utils";
 import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
@@ -50,6 +49,7 @@ export function PanelAddressItem({
     : "http";
   const tunneled = settings.panelTunnelHostname !== null;
   const confirm = useConfirmGate();
+  const moved = usePanelMoved();
   const toUrl = (value: string) =>
     value.trim() ? `${scheme}://${value.trim()}` : "";
   const draft = useSavedDraft(hostPart(current), {
@@ -62,16 +62,9 @@ export function PanelAddressItem({
         `mutation SetPanelUrl($url: String) { setPanelUrl(url: $url) { panelUrl } }`,
         { url },
       );
-      // The proxy restarts to take the new name, and the answer is often lost with it.
-      if (!res.ok && !isServerDisconnected()) return res;
-      toast.success(t("moved", { host: v.trim() }), {
-        description: t("movedHint"),
-        duration: Infinity,
-        action: {
-          label: t("openMoved"),
-          onClick: () => window.location.assign(url),
-        },
-      });
+      // The old address may never answer again, so a lost answer is not waited for here.
+      if (!res.ok && !res.lost) return res;
+      moved(url);
       return { ok: true };
     },
   });

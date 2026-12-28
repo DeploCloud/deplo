@@ -15,6 +15,7 @@ import {
 import { DocsLink } from "@/components/ui/docs-link";
 import { RevealChip } from "@/components/shared/reveal-chip";
 import { gqlAction } from "@/lib/graphql-client";
+import { tookDespiteRestart } from "@/lib/http/proxy-restart";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { hostPart } from "./panel-address-card";
 import type { PanelHttps } from "./panel-http-card";
@@ -44,12 +45,22 @@ export function PanelBackupAddressCard({
     anchor: "panel-fallback-row",
     save: async (enabled) => {
       if (!enabled && !(await confirmOff.ask())) return null;
-      return gqlAction(
+      const res = await gqlAction(
         `mutation SetPanelFallback($enabled: Boolean!) {
         setPanelFallback(enabled: $enabled) { panelFallbackDisabled }
       }`,
         { enabled },
       );
+      const took = await tookDespiteRestart(res, async () => {
+        const now = await gqlAction<{
+          instanceSettings: { panelFallbackDisabled: boolean };
+        }>(`{ instanceSettings { panelFallbackDisabled } }`);
+        return (
+          now.ok &&
+          now.data?.instanceSettings.panelFallbackDisabled === !enabled
+        );
+      });
+      return took ? { ok: true } : res;
     },
   });
 

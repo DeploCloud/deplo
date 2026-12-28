@@ -75,7 +75,6 @@
     "turnOff": "Desativar o túnel",
     "turnOn": "Ativar o túnel",
     "moved": "O painel foi movido para {url}",
-    "served": "A Cloudflare agora serve o painel em {url}",
     "noteOffReach": "Este endereço precisa chegar a este servidor pela internet, senão o painel continua no túnel",
     "noteOffDeletes": "O {brand} exclui o túnel e o registro DNS dele na Cloudflare",
     "noteOnCreates": "O {brand} cria o túnel na Cloudflare e aponta {host} para ele",
