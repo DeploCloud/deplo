@@ -49,6 +49,9 @@
     "newer": "Ce {brand} est plus récent que celui-ci. Mettez ce {brand} à jour, puis reconnectez-vous.",
     "older": "Ce {brand} est plus ancien que celui-ci. Mettez-le à jour, puis reconnectez-vous."
   },
+  "dokploy": {
+    "keyReadOnly": "Cette clé API est en lecture seule : chaque variable et chaque mot de passe de base de données arriverait masqué, et rien ne pourrait être arrêté avant la copie des données. Créez-en une avec un accès complet dans Dokploy, sous Settings, Profile, API/CLI, puis reconnectez-vous."
+  },
   "coolify": {
     "tokenRecipe": "Créez un nouveau jeton avec root coché, par un admin ou un owner, et reconnectez-vous.",
     "cannotReadValues": "Ce jeton ne peut pas lire les valeurs, chaque variable et chaque mot de passe de base de données arriveraient donc vides. {recipe}",

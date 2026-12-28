@@ -161,6 +161,19 @@ test("scan surfaces the panel's own words when the key is wrong", async () => {
   );
 });
 
+test("a key that can only read is refused before anything is scanned", async () => {
+  source.fixtures["application.stop"] = {
+    __status: 403,
+    body: '{"message":"Insufficient permissions"}',
+  };
+  for (const step of [identifyMigrationSource, scanMigrationSource])
+    await assert.rejects(
+      asOwner<unknown>(() => step(CONNECT)),
+      /can only read.*full access/,
+    );
+  assert.ok(!source.calls.includes("application.one"));
+});
+
 test("a named platform is taken, not re-detected", async () => {
   source.fixtures["project.all"] = { __status: 401, body: "Invalid API key" };
   await assert.rejects(

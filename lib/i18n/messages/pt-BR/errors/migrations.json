@@ -49,6 +49,9 @@
     "newer": "Esse {brand} é mais novo que este. Atualize este {brand} e conecte de novo.",
     "older": "Esse {brand} é mais antigo que este. Atualize-o e conecte de novo."
   },
+  "dokploy": {
+    "keyReadOnly": "Esta chave de API só pode ler: todas as variáveis e senhas de bancos de dados chegariam ocultas, e nada poderia ser parado antes de copiar os dados. Crie uma com acesso total no Dokploy, em Settings, Profile, API/CLI, e conecte de novo."
+  },
   "coolify": {
     "tokenRecipe": "Crie um token novo com root marcado, de um admin ou owner, e conecte de novo.",
     "cannotReadValues": "Este token não pode ler valores, então cada variável e cada senha de banco de dados chegaria vazia. {recipe}",

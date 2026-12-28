@@ -70,7 +70,7 @@ export const InviteRef = builder
       }),
       outcome: t.field({
         type: MigrationOutcomeEnum,
-        resolve: (i) => i.outcome,
+        resolve: (i) => i.outcome as never,
       }),
       message: t.exposeString("message", { nullable: true }),
       sourceRole: t.string({

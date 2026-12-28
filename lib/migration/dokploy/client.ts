@@ -424,6 +424,16 @@ const STOP_PROCEDURE: Record<string, string> = {
   redis: "redis.stop",
 };
 
+// Refused before it looks for the app, so only a key that may stop one gets to "not found".
+export async function canStop(c: SourceCredential): Promise<boolean> {
+  try {
+    await stopService(c, "application", "deplo-probe");
+  } catch (e) {
+    return !(e instanceof Error && e.message.includes("(403)"));
+  }
+  return true;
+}
+
 export async function stopService(
   c: SourceCredential,
   kind: string,

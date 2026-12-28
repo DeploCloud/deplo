@@ -1,3 +1,4 @@
+import { userError } from "../../i18n/user-error";
 import { mapLimit } from "../../utils";
 import type {
   MigrationSourceClient,
@@ -7,6 +8,7 @@ import type {
 } from "../source";
 import {
   activeOrganization,
+  canStop,
   getConvertedCompose,
   getEnvironment,
   getService,
@@ -201,7 +203,11 @@ export function dokployClient(c: SourceCredential): MigrationSourceClient {
     platform: "dokploy",
     baseUrl: c.baseUrl,
     displayName: DOKPLOY_PLATFORM.name,
-    assertReadable: async () => {},
+    // A read-only key also gets every value as "[redacted]", a database's password too.
+    assertReadable: async () => {
+      if (!(await canStop(c)))
+        throw userError("migrations.dokploy.keyReadOnly");
+    },
     listProjects: () => listProjects(c),
     getEnvironment: (id) => getEnvironment(c, id),
     getService: async (kind, id) => {
