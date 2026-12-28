@@ -50,7 +50,7 @@
       "title": "Faire le deploy du code de ce fork ?",
       "description": "La pull request #{number} vient de <strong>{repo}</strong>, un dépôt que vous ne contrôlez pas. Vous approuvez le commit <code>{sha}</code>.",
       "aFork": "un fork",
-      "consequence": "Approuver exécute ce code sur votre serveur. Un nouveau commit attend de nouveau votre approbation. Les variables secrètes ne sont jamais données à l'aperçu d'un fork.",
+      "consequence": "Approuver exécute ce code sur votre serveur. Un nouveau commit attend de nouveau votre approbation. L'aperçu d'un fork ne reçoit aucune variable de l'App, seulement ses surcharges d'aperçu non secrètes.",
       "confirm": "Approuver et faire le deploy"
     },
     "openTip": "Ouvrir cet aperçu dans un nouvel onglet",

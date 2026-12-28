@@ -62,7 +62,7 @@ export const AppPreviewRef = builder
       isFork: t.exposeBoolean("isFork", {
         description:
           "The head lives in a repository the operator does not control, so its " +
-          "code is untrusted and it never receives secret-typed variables.",
+          "code is untrusted: it gets none of the app's variables, only plain preview overrides.",
       }),
       approved: t.exposeBoolean("approved", {
         description:

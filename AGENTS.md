@@ -511,8 +511,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   env values AND the basic-auth htpasswd label, which rides a Traefik label rather than
   `environment:`.
 - **Every env layer carries its `plain`/`secret` type, and the type is REQUIRED**
-  (`EnvEntryType` in `lib/deploy/env-resolve.ts`). A preview of a FORK drops every secret-typed
-  value, because the pull request's code is a stranger's; the filter reads `type`, so a
+  (`EnvEntryType` in `lib/deploy/env-resolve.ts`). A preview of a FORK inherits none of the
+  app's values and drops every secret-typed preview override, because the pull request's code is a
+  stranger's; the filter reads `type`, so a
   loader that did not project the column would pass secrets through it. Requiredness is the
   guard: a new loader that forgets does not compile.
 - **Passwords are `scrypt$<N>$<r>$<p>$<salt>$<hash>`, async, with the cost as a stored parameter.**

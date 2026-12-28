@@ -50,7 +50,7 @@
       "title": "Fazer deploy do código deste fork?",
       "description": "A pull request #{number} vem de <strong>{repo}</strong>, um repositório que você não controla. Você está aprovando o commit <code>{sha}</code>.",
       "aFork": "um fork",
-      "consequence": "Aprovar roda esse código no seu servidor. Um novo commit espera sua aprovação de novo. Variáveis secretas nunca são passadas para a prévia de um fork.",
+      "consequence": "Aprovar roda esse código no seu servidor. Um novo commit espera sua aprovação de novo. A prévia de um fork não recebe as variáveis do App, só as substituições de prévia não secretas.",
       "confirm": "Aprovar e fazer deploy"
     },
     "openTip": "Abrir esta prévia em uma nova aba",
