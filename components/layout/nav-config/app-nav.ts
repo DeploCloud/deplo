@@ -31,6 +31,7 @@ export interface AppNavFlags {
   cronsEnabled: boolean;
   logo?: string | null;
   consoleEnabled: boolean;
+  extensions: NavItem[];
 }
 
 export function appNav(slug: string, f: AppNavFlags): NavSection[] {
@@ -114,6 +115,7 @@ export function appNav(slug: string, f: AppNavFlags): NavSection[] {
       tooltip: "whoChanged",
       requires: "view_activity",
     },
+    ...f.extensions,
     {
       label: "settings",
       href: `${base}/settings`,
@@ -126,7 +128,11 @@ export function appNav(slug: string, f: AppNavFlags): NavSection[] {
   return [backSection("backToOverview", "/", "toAllApps", true), { items }];
 }
 
-export function appSettingsNav(slug: string, isGithubApp = true): NavSection[] {
+export function appSettingsNav(
+  slug: string,
+  isGithubApp = true,
+  extensions: NavItem[] = [],
+): NavSection[] {
   const base = `/apps/${slug}/settings`;
   return [
     backSection("backToApp", `/apps/${slug}`, "toAppOverview"),
@@ -180,6 +186,7 @@ export function appSettingsNav(slug: string, isGithubApp = true): NavSection[] {
           icon: SlidersHorizontal,
           tooltip: "appAdvanced",
         },
+        ...extensions,
       ],
     },
   ];

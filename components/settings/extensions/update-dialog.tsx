@@ -78,7 +78,7 @@ export function UpdateDialog({
 export function UpdateDetails({ staged }: { staged: StagedPackage }) {
   const ti = useTranslations("platform.extensions.install");
   const tu = useTranslations("platform.extensions.update");
-  const tp = useTranslations("platform.extensions.plain");
+  const tp = useTranslations("platform.extensions");
   const [details, setDetails] = React.useState(false);
   const { diff, fromVersion } = staged.update!;
   const added = !isEmpty(diff.added);

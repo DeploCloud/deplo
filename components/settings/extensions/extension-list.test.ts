@@ -52,7 +52,7 @@ const uptime: InstalledExtension = {
   worker: null,
   iconUrl: null,
   pages: [],
-  appRow: false,
+  slots: [],
   schedules: [],
   permissions: [],
   dataBytes: null,
@@ -177,7 +177,7 @@ test("the overview says where it shows, what it can do, its settings and its dat
       { title: "Uptime", area: "team" },
       { title: "Plans", area: "instance" },
     ],
-    appRow: true,
+    slots: ["app.sidebar", "server.line"],
     schedules: ["* * * * *"],
     permissions: ["apps.list", "net.fetch: hooks.slack.com"],
     settings: [
@@ -189,7 +189,8 @@ test("the overview says where it shows, what it can do, its settings and its dat
   });
   assert.match(full, /“Uptime” in the team menu/);
   assert.match(full, /“Plans” in Settings, under System/);
-  assert.match(full, /A row on each app(&#x27;|')s page/);
+  assert.match(full, /A row on each App(&#x27;|')s page/);
+  assert.match(full, /A line on each server(&#x27;|')s card/);
   assert.match(full, /Works on its own · Every minute/);
   assert.match(full, /Reads your apps .*Calls hooks\.slack\.com/);
   assert.match(full, /API token •+ Note Not set/);

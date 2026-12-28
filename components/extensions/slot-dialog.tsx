@@ -9,24 +9,25 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { ExtensionPageLink } from "@/lib/data/extension-pages";
-import type { AppSlot } from "@/lib/data/extension-slots";
+import type { ExtensionSlot } from "@/lib/data/extension-slots";
 import type { Token } from "./call-client";
 import { ExtensionShell } from "./extension-shell";
+import type { SlotTarget } from "./page-href";
 
-/** A slot action's page, over the App. */
+/** A slot action's page, over what the slot is on. */
 export function SlotDialog({
   open,
   slot,
   frame,
-  appId,
+  target,
   opened,
   onOpen,
   onClose,
 }: {
   open: boolean;
-  slot: AppSlot;
-  frame: NonNullable<AppSlot["frame"]>;
-  appId: string;
+  slot: ExtensionSlot;
+  frame: NonNullable<ExtensionSlot["frame"]>;
+  target: SlotTarget;
   opened: { page: ExtensionPageLink; token: Token } | null;
   onOpen: (page: ExtensionPageLink) => void;
   onClose: () => void;
@@ -53,7 +54,7 @@ export function SlotDialog({
               messages={frame.messages}
               initialToken={opened.token}
               pages={frame.pages}
-              appId={appId}
+              target={target}
               onNavigate={onOpen}
             />
           </div>

@@ -14,7 +14,11 @@ import {
 
 import { isoTimestamptz } from "../columns";
 import { apps } from "./apps";
+import { databases } from "./databases";
+import { deployments } from "./deployments";
+import { domains } from "./domains";
 import { users } from "./identity";
+import { servers } from "./servers";
 
 // One row per installation: a removed one stays, so the decision log still names it (ADR-0053).
 export const extensionInstallations = pgTable(
@@ -186,7 +190,7 @@ export const extensionDestinations = pgTable(
   (t) => [primaryKey({ columns: [t.slug, t.origin] })],
 );
 
-// The badge an extension's worker last gave an app; no row, no badge.
+// What an extension's worker last drew in a slot, on the one resource the slot is about; no row, nothing drawn.
 export const extensionBadges = pgTable(
   "extension_badges",
   {
@@ -194,16 +198,57 @@ export const extensionBadges = pgTable(
       .notNull()
       .references(() => extensionInstallations.id, { onDelete: "cascade" }),
     slot: text("slot").notNull(),
-    appId: text("app_id")
-      .notNull()
-      .references(() => apps.id, { onDelete: "cascade" }),
-    label: text("label").notNull(),
-    tone: text("tone").notNull(),
+    appId: text("app_id").references(() => apps.id, { onDelete: "cascade" }),
+    deploymentId: text("deployment_id").references(() => deployments.id, {
+      onDelete: "cascade",
+    }),
+    domainId: text("domain_id").references(() => domains.id, {
+      onDelete: "cascade",
+    }),
+    databaseId: text("database_id").references(() => databases.id, {
+      onDelete: "cascade",
+    }),
+    serverId: text("server_id").references(() => servers.id, {
+      onDelete: "cascade",
+    }),
+    label: text("label"),
+    tone: text("tone"),
+    rows: jsonb("rows"),
+    points: jsonb("points"),
     updatedAt: isoTimestamptz("updated_at").notNull(),
   },
   (t) => [
-    primaryKey({ columns: [t.installationId, t.slot, t.appId] }),
+    // One index per resource, not a key: a column a row leaves empty cannot be in one.
+    uniqueIndex("extension_badges_app_uq").on(
+      t.installationId,
+      t.slot,
+      t.appId,
+    ),
+    uniqueIndex("extension_badges_deployment_uq").on(
+      t.installationId,
+      t.slot,
+      t.deploymentId,
+    ),
+    uniqueIndex("extension_badges_domain_uq").on(
+      t.installationId,
+      t.slot,
+      t.domainId,
+    ),
+    uniqueIndex("extension_badges_database_uq").on(
+      t.installationId,
+      t.slot,
+      t.databaseId,
+    ),
     index("extension_badges_app_idx").on(t.appId),
+    index("extension_badges_deployment_idx").on(t.deploymentId),
+    index("extension_badges_domain_idx").on(t.domainId),
+    index("extension_badges_database_idx").on(t.databaseId),
+    // Not unique: a Deplo move can place two old servers on one here.
+    index("extension_badges_server_idx").on(t.serverId),
+    check(
+      "extension_badges_subject_check",
+      sql`num_nonnulls(${t.appId}, ${t.deploymentId}, ${t.domainId}, ${t.databaseId}, ${t.serverId}) = 1`,
+    ),
     check(
       "extension_badges_tone_check",
       sql`${t.tone} IN ('neutral', 'success', 'warning', 'error')`,

@@ -2,6 +2,7 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
+import type { SlotName } from "@deplocloud/sdk/manifest";
 import { eq } from "drizzle-orm";
 
 import { runWithIdentity } from "../auth/request-context";
@@ -12,20 +13,25 @@ import {
   extensionDecisions,
   extensionInstallations,
 } from "../db/schema/control-plane/extensions";
+import { deployments } from "../db/schema/control-plane/deployments";
+import { servers } from "../db/schema/control-plane/servers";
 import { packDepx } from "../extensions/depx-test-helpers";
 import {
   APP_A,
   APP_B,
   asAdmin,
+  DB_A,
   install,
   probeWorker,
   seedInstance,
 } from "../extensions/host/host-test-helpers";
 import { stopHost } from "../extensions/host/process";
 import { runWorker } from "../extensions/worker-run";
-import { TEAM_A, USER_1 } from "./identity-test-helpers";
+import { seedDeployment, seedServer, SERVER_1 } from "./app-graph-test-helpers";
+import { seedDatabase } from "./backup-test-helpers";
+import { TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import { uninstallExtension } from "./extension-packages";
-import { listAppSlots } from "./extension-slots";
+import { listSlots } from "./extension-slots";
 
 const VIEWER = "user_viewer";
 
@@ -33,7 +39,15 @@ const depx = packDepx(
   {
     slug: "slotted",
     name: "Slotted",
-    permissions: ["ui.slot: app.sidebar"],
+    permissions: [
+      "ui.slot: app.sidebar",
+      "ui.slot: app.badge",
+      "ui.slot: deployment.details",
+      "ui.slot: database.details",
+      "ui.slot: domain.badge",
+      "ui.slot: server.line",
+      "ui.slot: search",
+    ],
     user_permissions: [
       {
         name: "ext.slotted.check",
@@ -64,6 +78,19 @@ const depx = packDepx(
           { label: "More", page: "/more", modal: true },
         ],
       },
+      "app.badge": { title: "Slotted" },
+      "deployment.details": { title: "Slotted" },
+      "database.details": { title: "Slotted" },
+      "domain.badge": { title: "Slotted" },
+      "server.line": { title: "Slotted" },
+      search: {
+        title: "Slotted",
+        actions: [
+          { label: "Set", function: "slotted.set" },
+          { label: "Never offered", function: "slotted.check" },
+          { label: "More", page: "/more", modal: true },
+        ],
+      },
     },
     ui: {
       entry: "dist/index.mjs",
@@ -80,7 +107,10 @@ const depx = packDepx(
   };`,
   {
     "dist/index.mjs": "document.body.textContent = 'hi';\n",
-    "locales/en.json": JSON.stringify({ "ui.up": "Up" }),
+    "locales/en.json": JSON.stringify({
+      "ui.up": "Up",
+      "ui.long": "Answers, but slower than yesterday",
+    }),
     "locales/it.json": JSON.stringify({
       "ui.up": "Attiva",
       "slots.app.sidebar.title": "Controlli",
@@ -127,7 +157,10 @@ const badge = (appId: string, label: string | null) =>
   });
 
 const slotsOf = (userId: string, lang = "en") =>
-  runWithIdentity({ userId, teamId: TEAM_A }, () => listAppSlots(APP_A, lang));
+  runWithIdentity(
+    { userId, teamId: TEAM_A },
+    async () => (await listSlots("app.sidebar", [APP_A], lang))[APP_A] ?? [],
+  );
 
 test("a badge is drawn in each person's language, changed in place and taken away", async () => {
   assert.equal((await badge(APP_A, "ui.up")).ok, true);
@@ -190,4 +223,64 @@ test("a failing, paused or uninstalled extension draws nothing", async () => {
   assert.deepEqual(await slotsOf(USER_1), []);
   await asAdmin(() => uninstallExtension(id, { deleteData: true }));
   assert.equal((await db.select().from(extensionBadges)).length, 0);
+});
+
+const draw = (input: Record<string, unknown>) => click("slotted.set", input);
+const slotOn = (slot: SlotName, ids: string[], userId = USER_1) =>
+  runWithIdentity({ userId, teamId: TEAM_A }, () => listSlots(slot, ids, "en"));
+
+test("each slot is drawn on its own resource, and goes away with it", async () => {
+  await seedDeployment(db, { id: "dpl_a", appId: APP_A });
+  await seedDeployment(db, { id: "dpl_b", appId: APP_B });
+  await seedDatabase(db, { id: "db_b", teamId: TEAM_B });
+  await seedServer(db, "srv_closed");
+  await db
+    .update(servers)
+    .set({ allTeams: false })
+    .where(eq(servers.id, "srv_closed"));
+  const rows = [{ label: "Size", value: "12 MB" }];
+  for (const input of [
+    { slot: "deployment.details", deploymentId: "dpl_a", badge: null, rows },
+    { slot: "database.details", databaseId: DB_A, badge: null, rows },
+    { slot: "server.line", serverId: SERVER_1, badge: { label: "€ 11.90" } },
+  ]) {
+    const r = await draw(input);
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal((await draw(input)).ok, true, "drawn again in place");
+  }
+  const facts = (await slotOn("deployment.details", ["dpl_a", "dpl_b"])).dpl_a;
+  assert.deepEqual(facts[0].rows, [
+    { label: "Size", value: "12 MB", tone: "neutral" },
+  ]);
+  assert.ok((await slotOn("database.details", [DB_A]))[DB_A]);
+  assert.ok((await slotOn("server.line", [SERVER_1]))[SERVER_1]);
+  // Another team's, and one that is not there.
+  for (const input of [
+    { slot: "deployment.details", deploymentId: "dpl_b", badge: null, rows },
+    { slot: "database.details", databaseId: "db_b", badge: null, rows },
+    { slot: "domain.badge", domainId: "dom_none", badge: { label: "Up" } },
+    { slot: "server.line", serverId: "srv_closed", badge: { label: "Up" } },
+  ])
+    assert.equal((await draw(input)).ok, false, input.slot);
+  await db.delete(deployments).where(eq(deployments.id, "dpl_a"));
+  assert.equal((await db.select().from(extensionBadges)).length, 2);
+});
+
+test("a badge is cut to its room, and a slot of badges is nothing without one", async () => {
+  assert.deepEqual(await slotOn("app.badge", [APP_A]), {});
+  await draw({ slot: "app.badge", appId: APP_A, badge: { label: "ui.long" } });
+  const [chip] = (await slotOn("app.badge", [APP_A]))[APP_A];
+  assert.equal(chip.badge?.label, "Answers, but slower…");
+});
+
+test("a slot about nothing offers only functions that need no resource, and no dialog in the search", async () => {
+  const [found] = (await slotOn("search", []))[""];
+  assert.deepEqual(
+    found.actions.map((a) => [a.label, "page" in a && a.modal]),
+    [
+      ["Set", false],
+      ["More", false],
+    ],
+  );
+  assert.equal(found.frame, null);
 });

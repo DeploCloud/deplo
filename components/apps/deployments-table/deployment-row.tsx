@@ -8,6 +8,7 @@ import { withTeam } from "@/lib/team-path";
 import { GitBranch, Hammer } from "lucide-react";
 import { DeploymentCreator } from "@/components/apps/deployment-creator";
 import { DeploymentTags } from "@/components/apps/deployment-tags";
+import { SlotChips } from "@/components/extensions/slot-chips";
 import { AppLogo } from "@/components/shared/project-logo";
 import { Bone } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -220,9 +221,16 @@ export function DeploymentTableRow({
       )}
 
       <TableCell className="max-md:order-2">
-        <Bone box loading={loading}>
-          <StatusBadge status={liveStatus} />
-        </Bone>
+        <span className="flex items-center gap-1.5">
+          <Bone box loading={loading}>
+            <StatusBadge status={liveStatus} />
+          </Bone>
+          <SlotChips
+            slot="deployment.badge"
+            id={d.id}
+            on={{ appId: d.appId, deploymentId: d.id }}
+          />
+        </span>
       </TableCell>
 
       <TableCell className="max-md:hidden">

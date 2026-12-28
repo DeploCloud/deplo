@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import { AppDomainNotices } from "@/components/domains/app-domain-notices";
 import { SecurityUpdatesNotice } from "@/components/security-updates/security-updates-notice";
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
-import { AppSlots } from "@/components/extensions/app-slots";
-import { listAppSlots } from "@/lib/data/extension-slots";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
+import { SlotPanel } from "@/components/extensions/slot-panel";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { hasCapability } from "@/lib/membership";
@@ -93,7 +92,13 @@ export default async function AppOverview(
       />
 
       <Suspense fallback={null}>
-        <ExtensionSlots app={project} />
+        <ExtensionSlots of={{ "app.sidebar": [project.id] }}>
+          <SlotPanel
+            slot="app.sidebar"
+            id={project.id}
+            on={{ appId: project.id, name: project.name }}
+          />
+        </ExtensionSlots>
       </Suspense>
 
       <RecentDeployments
@@ -103,10 +108,4 @@ export default async function AppOverview(
       />
     </div>
   );
-}
-
-async function ExtensionSlots({ app }: { app: { id: string; name: string } }) {
-  const slots = await listAppSlots(app.id, await getLocale());
-  // Drawn even with none: a page open in a dialog outlives the row it came from.
-  return <AppSlots app={{ id: app.id, name: app.name }} slots={slots} />;
 }

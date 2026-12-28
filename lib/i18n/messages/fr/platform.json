@@ -698,7 +698,7 @@
       "fetch": "Appelle {host}",
       "fetchConfigurable": "Appelle l'adresse définie dans « {setting} »",
       "events": "Est prévenue quand {event} se produit",
-      "slot": "Ajoute une carte à la page de chaque app",
+      "slot": "Affiche dans le panneau · {place}",
       "unknown": "{name}"
     },
     "update": {
@@ -768,7 +768,6 @@
         "title": "Où la trouver",
         "team": "« {title} » dans le menu de l'équipe",
         "instance": "« {title} » dans les Paramètres, sous Système",
-        "app": "Une ligne sur la page de chaque app",
         "schedule": "Travaille seule · {when}",
         "none": "Elle n'ajoute rien au panneau."
       },
@@ -782,6 +781,24 @@
       },
       "activityEmpty": "Ce que {name} fait dans cette équipe apparaît ici. Le reste est sous « {filter} »."
     },
-    "by": "{version} par {author}"
+    "by": "{version} par {author}",
+    "places": {
+      "app_badge": "Un badge à côté du nom de chaque App",
+      "app_sidebar": "Une ligne sur la page de chaque App",
+      "app_page": "Une entrée dans le menu de chaque App",
+      "app_settings": "Une entrée dans les paramètres de chaque App",
+      "app_monitoring": "Un graphique dans le monitoring de chaque App",
+      "app_domains": "Un bouton au-dessus des domaines de chaque App",
+      "app_variables": "Des entrées dans le menu qui ajoute une variable",
+      "app_logs": "Un bouton au-dessus des logs de chaque App",
+      "domain_badge": "Un badge à côté de chaque domaine",
+      "deployment_badge": "Un badge à côté de chaque déploiement",
+      "deployment_details": "Une ligne sur la page de chaque déploiement",
+      "database_details": "Une ligne sur la page de chaque base de données",
+      "server_line": "Une ligne sur la carte de chaque serveur",
+      "overview_add": "Des entrées dans le menu Ajouter de la vue d'ensemble",
+      "notifications_add": "Un canal dans les notifications",
+      "search": "Des entrées dans la recherche"
+    }
   }
 }

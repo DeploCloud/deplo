@@ -10,6 +10,7 @@ import { canSee } from "./nav-config/nav-item";
 import { HOSTING_NAV, SETTINGS_NAV } from "./nav-config/settings-nav";
 
 const FLAGS: AppNavFlags = {
+  extensions: [],
   pathname: "/apps/blog",
   canManageEnv: true,
   canBackup: true,

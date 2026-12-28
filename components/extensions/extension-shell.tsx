@@ -18,7 +18,7 @@ import type { ExtensionPageLink } from "@/lib/data/extension-pages";
 import { cn } from "@/lib/utils";
 import { callFunction, fetchToken, type Token } from "./call-client";
 import { ExtensionDropdown } from "./extension-dropdown";
-import { pageHref } from "./page-href";
+import { pageHref, type SlotTarget } from "./page-href";
 import {
   asCall,
   asDownload,
@@ -62,7 +62,7 @@ export function ExtensionShell({
   messages,
   initialToken,
   pages,
-  appId,
+  target,
   query,
   onNavigate,
 }: {
@@ -73,8 +73,8 @@ export function ExtensionShell({
   messages: Record<string, string>;
   initialToken: Token;
   pages: readonly ExtensionPageLink[];
-  // The app whose page the person came from, when a slot opened this one.
-  appId?: string;
+  // What the person came from, when a slot opened this page.
+  target?: SlotTarget;
   // The query of the address that shows the page; a dialog has none.
   query?: Record<string, string>;
   // Without one the panel itself goes to the page.
@@ -92,10 +92,19 @@ export function ExtensionShell({
   const brand = useBrand();
   const { resolvedTheme } = useTheme();
   const mode = React.useRef(resolvedTheme);
+  const { appId, deploymentId, databaseId } = target ?? {};
+  const sent = React.useMemo<SlotTarget>(
+    () => ({
+      ...(appId ? { appId } : {}),
+      ...(deploymentId ? { deploymentId } : {}),
+      ...(databaseId ? { databaseId } : {}),
+    }),
+    [appId, deploymentId, databaseId],
+  );
   const router = useRouter();
   const go =
     onNavigate ??
-    ((page: ExtensionPageLink) => router.push(pageHref(page, appId)));
+    ((page: ExtensionPageLink) => router.push(pageHref(page, target)));
   const navigate = React.useRef(go);
   const open = React.useRef(router.push);
   React.useEffect(() => {
@@ -178,7 +187,7 @@ export function ExtensionShell({
           ...(logo ? { logoUrl: new URL(logo, location.origin).href } : {}),
         },
         messages,
-        ...(appId ? { appId } : {}),
+        ...sent,
         query: query ?? {},
         dropdowns: true,
       } satisfies InitMessage);
@@ -189,7 +198,7 @@ export function ExtensionShell({
     if (frame.current && !frame.current.getAttribute("src"))
       frame.current.src = frameSrc(frameUrl, mode.current);
     return () => window.removeEventListener("message", onMessage);
-  }, [appId, brand, call, frameUrl, lang, messages, pages, query]);
+  }, [sent, brand, call, frameUrl, lang, messages, pages, query]);
 
   React.useEffect(() => {
     mode.current = resolvedTheme;

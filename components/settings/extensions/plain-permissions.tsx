@@ -12,6 +12,7 @@ import {
   plainSentences,
   type PlainSentence,
 } from "@/lib/extensions/plain";
+import type { Messages } from "@/lib/i18n/catalog";
 import { cn } from "@/lib/utils";
 
 /** One line of a plain list: an icon, the sentence, and the exact names under "Show details". */
@@ -78,7 +79,7 @@ export function PermissionRows({
   details: boolean;
   icon?: React.ComponentType<{ className?: string }>;
 }) {
-  const t = useTranslations("platform.extensions.plain");
+  const t = useTranslations("platform.extensions");
   const picked = permissions.filter((p) => isDestination(p) === destinations);
   const text = plainText(t, settingLabels);
   return plainSentences(picked).map((s) => (
@@ -96,18 +97,22 @@ export function PermissionRows({
   ));
 }
 
+/** Where a slot is, under `platform.extensions`: a key of the messages cannot have the slot's dot. */
+export const placeKey = (slot: string) =>
+  `places.${slot.replace(".", "_") as keyof Messages["platform"]["extensions"]["places"]}` as const;
+
 /** The sentence a row of PermissionRows shows. */
 export const plainText =
   (
-    t: ReturnType<typeof useTranslations<"platform.extensions.plain">>,
+    t: ReturnType<typeof useTranslations<"platform.extensions">>,
     settingLabels: Record<string, string>,
   ) =>
   (s: PlainSentence) =>
-    t(s.key, {
+    t(`plain.${s.key}`, {
       host: s.param ?? "",
       setting: settingLabels[s.param ?? ""] ?? s.param ?? "",
       event: s.param ?? "",
-      slot: s.param ?? "",
+      place: s.key === "slot" ? t(placeKey(s.param ?? "")) : "",
       name: s.param ?? "",
     });
 

@@ -16,6 +16,9 @@ import {
   type Draft,
   type Secrets,
 } from "@/components/settings/channel-config";
+import { useSlotActions } from "@/components/extensions/slot-actions";
+import { useSlots } from "@/components/extensions/slot-context";
+import { ExtensionIcon } from "@/components/layout/extension-pages";
 import { PageHeader } from "@/components/shared/page-header";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
@@ -67,6 +70,7 @@ export function NotificationsPanel({
   const t = useTranslations("integrations.notifications");
   const tc = useTranslations("common");
   const registerPush = useRegisterPush();
+  const extensions = useSlots("notifications.add");
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -286,7 +290,7 @@ export function NotificationsPanel({
                   </div>
                 ))}
               </div>
-              {canManage && unused.length > 0 && (
+              {canManage && unused.length + extensions.length > 0 && (
                 <div className="space-y-3 pt-4">
                   <h2 className="px-1 text-sm font-medium">
                     {t("moreChannels")}
@@ -295,6 +299,7 @@ export function NotificationsPanel({
                     {unused.map((kind) => (
                       <KindTile key={kind} kind={kind} onPick={openAdd} />
                     ))}
+                    <ExtensionTiles />
                   </div>
                 </div>
               )}
@@ -374,6 +379,7 @@ export function NotificationsPanel({
                           <KindTile key={kind} kind={kind} onPick={pickKind} />
                         ),
                       )}
+                      <ExtensionTiles onPick={() => setOpen(false)} />
                     </div>
                   </div>
                 </div>
@@ -510,6 +516,40 @@ export function NotificationsPanel({
   );
 }
 
+/** The channels extensions add: each opens what its extension says, Deplo keeps nothing of them. */
+function ExtensionTiles({ onPick }: { onPick?: () => void }) {
+  const { act, running } = useSlotActions();
+  return useSlots("notifications.add").flatMap((slot) =>
+    slot.actions.map((action) => (
+      <button
+        key={slot.installationId}
+        type="button"
+        disabled={running !== null}
+        onClick={() => {
+          onPick?.();
+          act(slot, action);
+        }}
+        className={`flex items-center gap-3 border-border ${TILE}`}
+      >
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+          <ExtensionIcon url={slot.iconUrl} className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">
+            {slot.title}
+          </span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            {action.label}
+          </span>
+        </span>
+      </button>
+    )),
+  );
+}
+
+const TILE =
+  "rounded-xl border p-3 text-left transition-colors hover:border-ring hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
 function KindTile({
   kind,
   featured,
@@ -520,14 +560,12 @@ function KindTile({
   onPick: (kind: NotificationChannel) => void;
 }) {
   const t = useTranslations("integrations.notifications");
-  const base =
-    "rounded-xl border p-3 text-left transition-colors hover:border-ring hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   if (featured)
     return (
       <button
         type="button"
         onClick={() => onPick(kind)}
-        className={`flex flex-col items-center gap-2 border-border ${base} py-4 text-center`}
+        className={`flex flex-col items-center gap-2 border-border ${TILE} py-4 text-center`}
       >
         <ChannelMark channel={kind} className="size-10" />
         <span className="text-sm font-medium">{t(`kind.${kind}`)}</span>
@@ -540,7 +578,7 @@ function KindTile({
     <button
       type="button"
       onClick={() => onPick(kind)}
-      className={`flex items-center gap-3 border-border ${base}`}
+      className={`flex items-center gap-3 border-border ${TILE}`}
     >
       <ChannelMark channel={kind} />
       <span className="min-w-0 flex-1">

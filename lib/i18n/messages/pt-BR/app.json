@@ -424,6 +424,10 @@
   },
   "extensions": {
     "failed": "{name} não conseguiu fazer isso.",
-    "confirm": "A extensão {name} executa isso em <strong>{app}</strong>."
+    "confirm": "A extensão {name} executa isso em <strong>{app}</strong>.",
+    "confirmAlone": "A extensão {name} executa isso.",
+    "more": "{count, plural, one {Mostrar mais #} other {Mostrar mais #}}",
+    "less": "Mostrar menos",
+    "menu": "Extensões"
   }
 }

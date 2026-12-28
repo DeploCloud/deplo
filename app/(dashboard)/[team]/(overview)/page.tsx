@@ -43,6 +43,7 @@ import {
   type OverviewPlacement,
 } from "@/lib/overview-links";
 import { AddNewMenu } from "@/components/shared/add-new-menu";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { PageHeader } from "@/components/shared/page-header";
 import { WelcomeGate } from "@/components/shared/welcome-gate";
 import { NetworkSweepNotice } from "@/components/shared/network-sweep-notice";
@@ -274,176 +275,180 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
   ].join("|");
 
   return (
-    <OverviewViewProvider initial={view}>
-      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_300px]">
-        <RememberOverviewShape
-          place={{ folder: folderId, project: projectId, env: envId, flat }}
-          shape={{
-            containers: visibleFolders.length + visibleProjects.length,
-            apps: visibleApps.length,
-            recent: activity.length,
-          }}
-        />
-        <WelcomeGate
-          show={welcome === "1" || firstRun}
-          takeoverOf={takenOverFrom?.slice(0, 40) || null}
-        />
-        {canDeploy && (
-          <ArchiveDropZone href={newAppHref(placement, { source: "upload" })} />
-        )}
-        <div className="relative z-20 order-2 hidden space-y-6 2xl:block">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm lg:text-sm">
-                {t("recentActivity")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {activity.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  {t("noActivity")}
-                </p>
-              )}
-              <ActivityTimeline
-                variant="compact"
-                showMark={false}
-                items={activity.map((a) =>
-                  toActivityItem(localizeActivity(a, locale)),
-                )}
-                appLinks={Object.fromEntries(
-                  services.map((s) => [
-                    s.id,
-                    { name: s.name, slug: s.slug, logo: s.logo },
-                  ]),
-                )}
-                databaseLinks={Object.fromEntries(
-                  activityDatabases.map((d) => [
-                    d.id,
-                    { name: d.name, logo: d.logo, type: d.type },
-                  ]),
-                )}
-              />
-              <Button variant="outline" size="sm" className="w-full" asChild>
-                <Link href="/activity">{t("viewAllActivity")}</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="order-1 space-y-5">
-          <PageHeader
-            title={t("title")}
-            actions={
-              <AddNewMenu
-                canCreateApp={canDeploy}
-                canCreateDatabase={canCreateDatabase}
-                canCreateFolder={canCreateFolder}
-                canCreateProject={canCreateProject}
-                parentFolder={
-                  openFolder
-                    ? { id: openFolder.id, name: openFolder.name }
-                    : null
-                }
-                placement={placement}
-              />
-            }
+    <ExtensionSlots of={{ "app.badge": allAppIds, "overview.add": [] }}>
+      <OverviewViewProvider initial={view}>
+        <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_300px]">
+          <RememberOverviewShape
+            place={{ folder: folderId, project: projectId, env: envId, flat }}
+            shape={{
+              containers: visibleFolders.length + visibleProjects.length,
+              apps: visibleApps.length,
+              recent: activity.length,
+            }}
           />
-
-          <SecurityOverviewNotice
-            subjects={securityList}
-            filterActive={needsSecurity}
-            view={view}
+          <WelcomeGate
+            show={welcome === "1" || firstRun}
+            takeoverOf={takenOverFrom?.slice(0, 40) || null}
           />
-
-          {isAdmin && <NetworkSweepNotice failed={networkSweepFailed} />}
-
-          <AppSearch
-            initialQuery={query}
-            initialView={view}
-            initialFolder={flat ? folderId : openFolder?.id}
-            initialProject={flat ? projectId : openProject?.id}
-            initialEnv={flat ? envId : openProject ? selectedEnv?.id : ""}
-            initialNeeds={needsSecurity ? "security" : ""}
-            environmentSwitcher={
-              openProject && selectedEnv ? (
-                <EnvironmentSwitcher
-                  projectId={openProject.id}
-                  view={view}
-                  environments={environments.map((e) => ({
-                    id: e.id,
-                    name: e.name,
-                    isDefault: e.isDefault,
-                  }))}
-                  selectedId={selectedEnv.id}
-                  canManage={
-                    canManageEnvironments && !openProject.migrationRunId
-                  }
-                />
-              ) : undefined
-            }
-          />
-
-          {nothingToShow ? (
-            <OverviewEmpty
-              query={query}
-              needsSecurity={needsSecurity}
-              group={
-                openFolder
-                  ? "folder"
-                  : openProject
-                    ? selectedEnv
-                      ? "environment"
-                      : "project"
-                    : null
-              }
-              trailPath={trailPath}
-              view={view}
-              placement={placement}
-              canDeploy={canDeploy}
-              newRepos={newRepos(cn(gridClass(view), "empty:hidden"))}
-            />
-          ) : (
-            <AppsGrid
-              key={gridKey}
-              services={visibleApps}
-              initialStates={initialStates}
-              allAppIds={allAppIds}
-              folders={enrichedFolders}
-              projects={enrichedProjects}
-              allFolders={allFolders}
-              allProjects={allProjects}
-              openFolder={
-                openFolder
-                  ? {
-                      id: openFolder.id,
-                      name: openFolder.name,
-                      parentId: openFolder.parentId ?? null,
-                    }
-                  : null
-              }
-              openProject={
-                openProject
-                  ? { id: openProject.id, name: openProject.name }
-                  : null
-              }
-              folderPath={trailPath}
-              view={view}
-              canReorder={canReorder}
-              canMoveApps={canMoveApps}
-              canCreateFolder={canCreateFolder}
-              canCreateProject={canCreateProject}
-              canOrganizeProjects={canOrganizeProjects}
-              canDeleteProjects={canDeleteProjects}
-              environments={
-                openProject
-                  ? environments.map((e) => ({ id: e.id, name: e.name }))
-                  : undefined
-              }
-              leading={!flat && !placement ? newRepos() : undefined}
+          {canDeploy && (
+            <ArchiveDropZone
+              href={newAppHref(placement, { source: "upload" })}
             />
           )}
+          <div className="relative z-20 order-2 hidden space-y-6 2xl:block">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm lg:text-sm">
+                  {t("recentActivity")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {activity.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("noActivity")}
+                  </p>
+                )}
+                <ActivityTimeline
+                  variant="compact"
+                  showMark={false}
+                  items={activity.map((a) =>
+                    toActivityItem(localizeActivity(a, locale)),
+                  )}
+                  appLinks={Object.fromEntries(
+                    services.map((s) => [
+                      s.id,
+                      { name: s.name, slug: s.slug, logo: s.logo },
+                    ]),
+                  )}
+                  databaseLinks={Object.fromEntries(
+                    activityDatabases.map((d) => [
+                      d.id,
+                      { name: d.name, logo: d.logo, type: d.type },
+                    ]),
+                  )}
+                />
+                <Button variant="outline" size="sm" className="w-full" asChild>
+                  <Link href="/activity">{t("viewAllActivity")}</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="order-1 space-y-5">
+            <PageHeader
+              title={t("title")}
+              actions={
+                <AddNewMenu
+                  canCreateApp={canDeploy}
+                  canCreateDatabase={canCreateDatabase}
+                  canCreateFolder={canCreateFolder}
+                  canCreateProject={canCreateProject}
+                  parentFolder={
+                    openFolder
+                      ? { id: openFolder.id, name: openFolder.name }
+                      : null
+                  }
+                  placement={placement}
+                />
+              }
+            />
+
+            <SecurityOverviewNotice
+              subjects={securityList}
+              filterActive={needsSecurity}
+              view={view}
+            />
+
+            {isAdmin && <NetworkSweepNotice failed={networkSweepFailed} />}
+
+            <AppSearch
+              initialQuery={query}
+              initialView={view}
+              initialFolder={flat ? folderId : openFolder?.id}
+              initialProject={flat ? projectId : openProject?.id}
+              initialEnv={flat ? envId : openProject ? selectedEnv?.id : ""}
+              initialNeeds={needsSecurity ? "security" : ""}
+              environmentSwitcher={
+                openProject && selectedEnv ? (
+                  <EnvironmentSwitcher
+                    projectId={openProject.id}
+                    view={view}
+                    environments={environments.map((e) => ({
+                      id: e.id,
+                      name: e.name,
+                      isDefault: e.isDefault,
+                    }))}
+                    selectedId={selectedEnv.id}
+                    canManage={
+                      canManageEnvironments && !openProject.migrationRunId
+                    }
+                  />
+                ) : undefined
+              }
+            />
+
+            {nothingToShow ? (
+              <OverviewEmpty
+                query={query}
+                needsSecurity={needsSecurity}
+                group={
+                  openFolder
+                    ? "folder"
+                    : openProject
+                      ? selectedEnv
+                        ? "environment"
+                        : "project"
+                      : null
+                }
+                trailPath={trailPath}
+                view={view}
+                placement={placement}
+                canDeploy={canDeploy}
+                newRepos={newRepos(cn(gridClass(view), "empty:hidden"))}
+              />
+            ) : (
+              <AppsGrid
+                key={gridKey}
+                services={visibleApps}
+                initialStates={initialStates}
+                allAppIds={allAppIds}
+                folders={enrichedFolders}
+                projects={enrichedProjects}
+                allFolders={allFolders}
+                allProjects={allProjects}
+                openFolder={
+                  openFolder
+                    ? {
+                        id: openFolder.id,
+                        name: openFolder.name,
+                        parentId: openFolder.parentId ?? null,
+                      }
+                    : null
+                }
+                openProject={
+                  openProject
+                    ? { id: openProject.id, name: openProject.name }
+                    : null
+                }
+                folderPath={trailPath}
+                view={view}
+                canReorder={canReorder}
+                canMoveApps={canMoveApps}
+                canCreateFolder={canCreateFolder}
+                canCreateProject={canCreateProject}
+                canOrganizeProjects={canOrganizeProjects}
+                canDeleteProjects={canDeleteProjects}
+                environments={
+                  openProject
+                    ? environments.map((e) => ({ id: e.id, name: e.name }))
+                    : undefined
+                }
+                leading={!flat && !placement ? newRepos() : undefined}
+              />
+            )}
+          </div>
         </div>
-      </div>
-    </OverviewViewProvider>
+      </OverviewViewProvider>
+    </ExtensionSlots>
   );
 }

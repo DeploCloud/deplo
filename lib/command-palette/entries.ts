@@ -264,6 +264,7 @@ export function teamPageEntries(
 }
 
 export const PALETTE_APP_FLAGS: AppNavFlags = {
+  extensions: [],
   pathname: "",
   canManageEnv: true,
   canBackup: true,

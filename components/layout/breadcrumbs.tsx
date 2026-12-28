@@ -118,7 +118,20 @@ export function Breadcrumbs({
     );
   }
 
-  return <CrumbTrail display={collapseFolders(localize(segments, t))} />;
+  // An extension's page goes by its own name, which is not a word of the catalog.
+  const page =
+    service?.slug === slug
+      ? [...service.extensions, ...service.settingsExtensions].find(
+          (e) => pathname === e.href || pathname.startsWith(`${e.href}/`),
+        )
+      : undefined;
+  const named = localize(segments, t);
+  if (page) {
+    const last = named[named.length - 1];
+    named[named.length - 1] = { ...last, name: page.title, href: page.href };
+  }
+
+  return <CrumbTrail display={collapseFolders(named)} />;
 }
 
 function CrumbTrail({ display }: { display: BreadcrumbSegment[] }) {

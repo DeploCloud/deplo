@@ -5,6 +5,8 @@ import {
   hostInputs,
   instanceInputs,
   type Manifest,
+  SLOT_SHAPES,
+  SLOTS,
   type StorageCall,
   storageInputs,
   type WriteAction,
@@ -102,6 +104,13 @@ const parse = (raw: string): unknown => {
 const field = (input: unknown, key: string): string | null => {
   const v = (input as Record<string, unknown> | null)?.[key];
   return typeof v === "string" ? v : null;
+};
+
+/** The one resource a `ui.slot` call draws on. */
+const slotTarget = (input: unknown): string | undefined => {
+  const slot = SLOTS.find((s) => s === field(input, "slot"));
+  const on = slot && SLOT_SHAPES[slot].on;
+  return (on && field(input, on)) ?? undefined;
 };
 
 const isProfileRun = async (run: Run): Promise<boolean> => {
@@ -329,7 +338,7 @@ async function answer(
               // Declared slot by slot, as an event is.
               action: `ui.slot: ${field(input, "slot")}`,
               teamId: (await teamOfResource(action, input)) ?? ctx.run.teamId,
-              target: field(input, "appId") ?? undefined,
+              target: slotTarget(input),
             }
           : {
               action,
@@ -347,6 +356,7 @@ async function answer(
             slug,
             installationId: ctx.run.installationId!,
             userId: decision.clicker ? null : decision.userId,
+            teamId: decision.clicker ? null : ctx.run.teamId,
             manifest: ctx.manifest,
             privateToo: decision.privateToo,
             toasts: ctx.toasts,

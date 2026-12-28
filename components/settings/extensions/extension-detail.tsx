@@ -29,7 +29,12 @@ import {
   ExtensionTile,
 } from "./extension-list";
 import { ExtensionSettings } from "./extension-settings";
-import { DetailsToggle, PermissionRows, PlainRow } from "./plain-permissions";
+import {
+  placeKey,
+  DetailsToggle,
+  PermissionRows,
+  PlainRow,
+} from "./plain-permissions";
 import { UninstallDataChoice } from "./uninstall-choice";
 import { resumeExtension, WorkerNotice } from "./worker-notice";
 
@@ -215,7 +220,7 @@ export function Overview({
       icon: p.area === "team" ? PanelLeft : Settings2,
       text: t(`found.${p.area}`, { title: p.title }),
     })),
-    ...(e.appRow ? [{ icon: Box, text: t("found.app") }] : []),
+    ...e.slots.map((slot) => ({ icon: Box, text: tx(placeKey(slot)) })),
     ...e.schedules.map((cron) => ({
       icon: Clock,
       text: t("found.schedule", { when: describeCron(cron, ts) ?? cron }),

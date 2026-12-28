@@ -79,7 +79,11 @@ function fmtValue(f: Formats, v: number, unit: ChartUnit): string {
   return f.fixed(v, 2);
 }
 
-const TIME_STEPS_S = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
+const DAY_S = 86_400;
+const TIME_STEPS_S = [
+  ...[1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600],
+  ...[3 * 3600, 6 * 3600, 12 * 3600, DAY_S, 2 * DAY_S, 7 * DAY_S, 30 * DAY_S],
+];
 
 function timeTicks(
   t0: number,
@@ -88,7 +92,8 @@ function timeTicks(
 ): { ticks: number[]; stepMs: number } {
   const span = t1 - t0;
   const stepMs =
-    (TIME_STEPS_S.find((s) => span / (s * 1000) <= maxCount) ?? 3600) * 1000;
+    (TIME_STEPS_S.find((s) => span / (s * 1000) <= maxCount) ??
+      Math.ceil(span / 1000 / maxCount)) * 1000;
   const ticks: number[] = [];
   for (let t = Math.ceil(t0 / stepMs) * stepMs; t <= t1; t += stepMs)
     ticks.push(t);
@@ -105,6 +110,7 @@ function fmtTime(ts: number, withSeconds: boolean): string {
 function segmentsFor(
   pts: ChartPoint[],
   key: string,
+  gapMs: number,
   xOf: (ts: number) => number,
   yOf: (v: number) => number,
 ): XY[][] {
@@ -119,7 +125,7 @@ function segmentsFor(
       prevTs = null;
       continue;
     }
-    if (prevTs !== null && p.ts - prevTs > GAP_MS && cur.length) {
+    if (prevTs !== null && p.ts - prevTs > gapMs && cur.length) {
       segs.push(cur);
       cur = [];
     }
@@ -139,6 +145,7 @@ export function TimeSeriesChart({
   ariaLabel,
   markers = [],
   legend = true,
+  gapMs = GAP_MS,
 }: {
   series: ChartSeriesDef[];
   points: ChartPoint[];
@@ -149,6 +156,8 @@ export function TimeSeriesChart({
   markers?: ChartMarker[];
   // Off where the numbers beside the chart already say which line is which.
   legend?: boolean;
+  // Two readings further apart than this are not joined.
+  gapMs?: number;
 }) {
   const t = useTranslations("monitoring");
   const f = useFormats();
@@ -186,7 +195,7 @@ export function TimeSeriesChart({
 
   const gaps = visibleGapSpans(
     drawPoints.map((p) => p.ts),
-    GAP_MS,
+    gapMs,
     t0,
     t1,
   );
@@ -215,6 +224,10 @@ export function TimeSeriesChart({
   const xOf = (ts: number) => mLeft + ((ts - t0) / windowMs) * plotW;
   const yOf = (v: number) => M_TOP + plotH * (1 - clamp(v / yMax, 0, 1));
 
+  const fmtHover = (ts: number) =>
+    windowMs < DAY_S * 1000
+      ? fmtTime(ts, true)
+      : format.dateTime(ts, { dateStyle: "medium", timeStyle: "short" });
   const xt = timeTicks(t0, t1, Math.max(3, Math.floor(plotW / 90)));
 
   let hoverPoint: ChartPoint | null = null;
@@ -376,7 +389,9 @@ export function TimeSeriesChart({
                   textAnchor="middle"
                   className="fill-muted-foreground text-[10px] tabular-nums"
                 >
-                  {fmtTime(t, xt.stepMs < 60_000)}
+                  {xt.stepMs < DAY_S * 1000
+                    ? fmtTime(t, xt.stepMs < 60_000)
+                    : format.dateTime(t, { day: "numeric", month: "short" })}
                 </text>
               </g>
             );
@@ -415,7 +430,7 @@ export function TimeSeriesChart({
 
           <g clipPath={`url(#${clipId})`}>
             {visibleSeries.map((s) => {
-              const segs = segmentsFor(drawPoints, s.key, xOf, yOf);
+              const segs = segmentsFor(drawPoints, s.key, gapMs, xOf, yOf);
               return (
                 <g key={s.key}>
                   {s.fill &&
@@ -553,7 +568,7 @@ export function TimeSeriesChart({
           }}
         >
           <p className="mb-0.5 text-muted-foreground tabular-nums">
-            {fmtTime(hoverTs, true)}
+            {fmtHover(hoverTs)}
           </p>
           <p className="font-medium text-popover-foreground">{t("noData")}</p>
           <p className="mt-1 whitespace-nowrap text-muted-foreground">
@@ -574,7 +589,7 @@ export function TimeSeriesChart({
           }}
         >
           <p className="mb-1 text-muted-foreground tabular-nums">
-            {fmtTime(hoverPoint.ts, true)}
+            {fmtHover(hoverPoint.ts)}
           </p>
           <div className="space-y-0.5">
             {visibleSeries.map((s) => {

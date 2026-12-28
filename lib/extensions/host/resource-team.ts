@@ -66,6 +66,7 @@ const BY_FIELD: Record<string, Find> = {
   folderId: owned(folders),
   parentId: owned(folders),
   deploymentId: ofApp(deployments),
+  domainId: ofApp(domains),
   runId: owned(backupRuns),
   scheduleId: owned(backups),
 };

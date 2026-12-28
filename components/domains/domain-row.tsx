@@ -55,6 +55,7 @@ import { DomainBadges } from "./domain-badges";
 import { AutoDnsField } from "./auto-dns-field";
 import { coveringZone } from "@/lib/dns-zone";
 import { Spinner } from "@/components/ui/spinner";
+import { SlotChips } from "@/components/extensions/slot-chips";
 
 type Row = Domain & {
   serviceName: string;
@@ -318,6 +319,12 @@ export function DomainRow({
             domain={domain}
             effectiveProvider={effectiveProvider}
             cloudflare={cloudflare}
+          />
+          <SlotChips
+            slot="domain.badge"
+            id={domain.id}
+            on={{ appId: domain.appId }}
+            max={2}
           />
         </div>
         {!proxied &&

@@ -59,12 +59,18 @@ export function ExtensionIcon({
   );
 }
 
-function iconFor(url: string | null): NavItem["icon"] {
+// One component per picture: a new one at every render would draw the icon again.
+const icons = new Map<string, NavItem["icon"]>();
+export function iconFor(url: string | null): NavItem["icon"] {
   if (!url) return Puzzle;
-  function NavExtensionIcon({ className }: { className?: string }) {
-    return <ExtensionIcon url={url} className={className} />;
+  let icon = icons.get(url);
+  if (!icon) {
+    icon = function NavExtensionIcon({ className }: { className?: string }) {
+      return <ExtensionIcon url={url} className={className} />;
+    };
+    icons.set(url, icon);
   }
-  return NavExtensionIcon;
+  return icon;
 }
 
 const pageItems = ({ pages }: ExtensionPages, outsideTeam = false): NavItem[] =>
@@ -111,6 +117,9 @@ export function useExtensionName(pathname: string): string | undefined {
     onSubRoute(pathname, "/extensions/", e.slug),
   )?.name;
 }
+
+/** The extensions whose pages this person may open in the team. */
+export const useExtensionPages = () => React.useContext(Pages);
 
 const TEAMS = "/settings/teams";
 

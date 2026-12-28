@@ -134,7 +134,7 @@ export interface InstalledExtension extends ExtensionSummary {
   iconUrl: string | null;
   // What it adds to the panel, and when it works on its own.
   pages: { title: string; area: PageArea }[];
-  appRow: boolean;
+  slots: string[];
   schedules: string[];
   permissions: string[];
   // What its `ext_<slug>` schema takes; null when it keeps no data and no setting.
@@ -326,7 +326,7 @@ function installedOf(
       title: p.title,
       area: p.area ?? "team",
     })),
-    appRow: !!m.slots?.["app.sidebar"],
+    slots: Object.keys(m.slots ?? {}),
     schedules: (m.schedules ?? []).map((x) => x.cron),
     permissions: [...m.permissions],
     dataBytes,
@@ -460,7 +460,7 @@ async function forSettingsOnly(
     ...e,
     worker: null,
     pages: [],
-    appRow: false,
+    slots: [],
     schedules: [],
     permissions: [],
     dataBytes: null,

@@ -7,6 +7,8 @@ import { listServers } from "@/lib/data/servers/roster";
 import { isInstanceAdmin } from "@/lib/membership";
 import { serverLabel } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
+import { SlotCharts } from "@/components/extensions/slot-panel";
 import { AppMonitoringHeader } from "@/components/apps/app-tab-headers";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { ContainerMonitoringDashboard } from "@/components/monitoring/container-monitoring-dashboard";
@@ -83,6 +85,9 @@ export default async function AppMonitoringPage(
           )
         }
       />
+      <ExtensionSlots of={{ "app.monitoring": [project.id] }}>
+        <SlotCharts id={project.id} on={{ appId: project.id }} />
+      </ExtensionSlots>
     </div>
   );
 }

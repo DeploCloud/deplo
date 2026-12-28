@@ -22,6 +22,7 @@ import { offlineAdviceIn } from "@/lib/data/server-health";
 import type { Server } from "@/lib/types/server";
 import type { TeamOption } from "@/components/servers/server-team-access";
 import type { ServerCardData } from "./server-card";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { ServersGrid } from "./servers-grid";
 import { ServersHeader } from "./servers-shell";
 import {
@@ -175,7 +176,9 @@ export default async function ServersPage(
             description={t("list.emptyDescription")}
           />
         ) : (
-          <ServersGrid servers={cards} view={view} />
+          <ExtensionSlots of={{ "server.line": cards.map((c) => c.id) }}>
+            <ServersGrid servers={cards} view={view} />
+          </ExtensionSlots>
         )}
       </div>
       <RemovedServerDialog />

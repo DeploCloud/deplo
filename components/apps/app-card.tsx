@@ -23,6 +23,7 @@ import {
 import { RENAME_APP } from "@/components/apps/app-title";
 import { DeleteAppDialog } from "@/components/apps/delete-app-dialog";
 import { cn, repoCredentialMissing } from "@/lib/utils";
+import { SlotChips } from "@/components/extensions/slot-chips";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import { SecurityShield } from "@/components/security-updates/security-shield";
 import { useFormats } from "@/lib/i18n/format";
@@ -159,7 +160,17 @@ export function AppCard({
   const title = rename.editing ? (
     <RenameInput rename={rename} label={t("nameLabel")} />
   ) : (
-    <span className="block truncate font-medium">{rename.name}</span>
+    <span className="flex items-center gap-2">
+      <span className="truncate font-medium">{rename.name}</span>
+      {/* An app that is dragged or on its way to another server has nothing to open. */}
+      {!dragActive && (
+        <SlotChips
+          slot="app.badge"
+          id={project.id}
+          on={{ appId: project.id }}
+        />
+      )}
+    </span>
   );
 
   const overlayLink = (

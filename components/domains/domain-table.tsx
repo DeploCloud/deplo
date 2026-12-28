@@ -91,8 +91,8 @@ export function DomainsIntro({
 }) {
   const t = useTranslations("domains.table");
   return (
-    <div className="flex items-center justify-between">
-      <div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0 flex-1 basis-40">
         <h3 className="text-sm font-medium">{t("title")}</h3>
         <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
           {t("description")}

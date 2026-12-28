@@ -17,6 +17,7 @@ import { PendingChangesNotice } from "@/components/apps/pending-changes-notice";
 import { visiblePendingChanges } from "@/lib/apps/pending-changes";
 import { PreviewOverrides } from "@/components/env/preview-overrides";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { AppEnvLockedArt } from "@/components/art/access";
 
 export async function generateMetadata() {
@@ -93,18 +94,20 @@ export default async function AppEnvPage(
         pendingChangesAt={visiblePendingChanges(project)}
         neverDeployed={project.latestDeploymentId == null}
       />
-      <EnvManager
-        appId={project.id}
-        vars={vars}
-        pending={pending}
-        sharedVars={sharedVars}
-        sharedVarDetails={sharedVarDetails}
-        composeKeys={composeDeclaredEnvKeys(project.compose)}
-        canCreateShared={teamWideEnv}
-        apps={teamApps}
-        projects={projects}
-        environments={environments}
-      />
+      <ExtensionSlots of={{ "app.variables": [project.id] }}>
+        <EnvManager
+          appId={project.id}
+          vars={vars}
+          pending={pending}
+          sharedVars={sharedVars}
+          sharedVarDetails={sharedVarDetails}
+          composeKeys={composeDeclaredEnvKeys(project.compose)}
+          canCreateShared={teamWideEnv}
+          apps={teamApps}
+          projects={projects}
+          environments={environments}
+        />
+      </ExtensionSlots>
       {previews && (
         <PreviewOverrides appId={project.id} overrides={previewOverrides} />
       )}

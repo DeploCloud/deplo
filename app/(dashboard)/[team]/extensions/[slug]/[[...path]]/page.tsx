@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
 import { ExtensionPageFrame } from "@/components/extensions/extension-page";
+import { targetOf } from "@/components/extensions/page-href";
 import {
   getExtensionPage,
   issueContextToken,
@@ -22,8 +23,6 @@ export default async function ExtensionPage(
 ) {
   const { slug, path } = await props.params;
   const searchParams = await props.searchParams;
-  const { app } = searchParams;
-  const appId = typeof app === "string" ? app : undefined;
   const lang = await getLocale();
   const view = await getExtensionPage(slug, pathOf(path), lang);
   const token = view && (await issueContextToken(view.installationId));
@@ -34,7 +33,7 @@ export default async function ExtensionPage(
       token={token}
       lang={lang}
       searchParams={searchParams}
-      appId={appId}
+      target={targetOf(searchParams)}
     />
   );
 }

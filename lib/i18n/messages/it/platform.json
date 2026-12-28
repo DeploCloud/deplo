@@ -698,7 +698,7 @@
       "fetch": "Chiama {host}",
       "fetchConfigurable": "Chiama l'indirizzo impostato in “{setting}”",
       "events": "Viene avvisata quando succede {event}",
-      "slot": "Aggiunge una card alla pagina di ogni app",
+      "slot": "Mostra nel pannello · {place}",
       "unknown": "{name}"
     },
     "update": {
@@ -768,7 +768,6 @@
         "title": "Dove la trovi",
         "team": "“{title}” nel menu del team",
         "instance": "“{title}” nelle Impostazioni, sotto Sistema",
-        "app": "Una riga nella pagina di ogni app",
         "schedule": "Lavora da sola · {when}",
         "none": "Non aggiunge niente al pannello."
       },
@@ -782,6 +781,24 @@
       },
       "activityEmpty": "Qui compare quello che {name} fa in questo team. Il resto è sotto “{filter}”."
     },
-    "by": "{version} di {author}"
+    "by": "{version} di {author}",
+    "places": {
+      "app_badge": "Un'etichetta accanto al nome di ogni App",
+      "app_sidebar": "Una riga nella pagina di ogni App",
+      "app_page": "Una voce nel menu di ogni App",
+      "app_settings": "Una voce nelle impostazioni di ogni App",
+      "app_monitoring": "Un grafico nel Monitoraggio di ogni App",
+      "app_domains": "Un pulsante sopra i domini di ogni App",
+      "app_variables": "Voci nel menu che aggiunge una variabile",
+      "app_logs": "Un pulsante sopra i log di ogni App",
+      "domain_badge": "Un'etichetta accanto a ogni dominio",
+      "deployment_badge": "Un'etichetta accanto a ogni deploy",
+      "deployment_details": "Una riga nella pagina di ogni deploy",
+      "database_details": "Una riga nella pagina di ogni database",
+      "server_line": "Una riga nella card di ogni server",
+      "overview_add": "Voci nel menu Aggiungi della Panoramica",
+      "notifications_add": "Un canale nelle Notifiche",
+      "search": "Voci nella ricerca"
+    }
   }
 }

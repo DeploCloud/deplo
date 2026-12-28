@@ -424,6 +424,10 @@
   },
   "extensions": {
     "failed": "{name} n'a pas pu le faire.",
-    "confirm": "L'extension {name} l'exécute sur <strong>{app}</strong>."
+    "confirm": "L'extension {name} l'exécute sur <strong>{app}</strong>.",
+    "confirmAlone": "L'extension {name} l'exécute.",
+    "more": "{count, plural, one {Afficher # autre} other {Afficher # autres}}",
+    "less": "Afficher moins",
+    "menu": "Extensions"
   }
 }

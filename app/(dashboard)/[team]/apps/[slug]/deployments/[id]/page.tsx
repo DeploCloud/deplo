@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
+import { SlotPanel } from "@/components/extensions/slot-panel";
 import {
   getLogs,
   getQueuePosition,
@@ -196,6 +198,14 @@ export default async function DeploymentDetailPage(
         }
         domainsMeta={<DeploymentDomainsMeta domains={domains} />}
       />
+
+      <ExtensionSlots of={{ "deployment.details": [id] }}>
+        <SlotPanel
+          slot="deployment.details"
+          id={id}
+          on={{ appId: project.id, deploymentId: id, name: project.name }}
+        />
+      </ExtensionSlots>
 
       <DeploymentShortcuts
         slug={slug}

@@ -7,6 +7,7 @@ import {
 } from "@/lib/data/notifications";
 import { getTeamIdentity } from "@/lib/data/teams";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { NotificationsPanel } from "@/components/settings/notifications-panel";
 import { NotificationsLockedArt } from "@/components/art/access";
 
@@ -36,11 +37,13 @@ export default async function SettingsNotificationsPage() {
   ]);
 
   return (
-    <NotificationsPanel
-      initial={channels}
-      vapidPublicKey={vapidPublicKey}
-      canManage={canManage}
-      team={team}
-    />
+    <ExtensionSlots of={{ "notifications.add": [] }}>
+      <NotificationsPanel
+        initial={channels}
+        vapidPublicKey={vapidPublicKey}
+        canManage={canManage}
+        team={team}
+      />
+    </ExtensionSlots>
   );
 }

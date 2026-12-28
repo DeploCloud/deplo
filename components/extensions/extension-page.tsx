@@ -2,6 +2,7 @@ import type { ExtensionPageView } from "@/lib/data/extension-pages";
 import type { Token } from "./call-client";
 import { ExtensionShell } from "./extension-shell";
 import { ExtensionPageNotice } from "./page-notice";
+import type { SlotTarget } from "./page-href";
 import { pageQuery } from "./shell-protocol";
 
 /** One extension page, in a team or in the instance area: its worker's notice, then the frame. */
@@ -10,13 +11,13 @@ export function ExtensionPageFrame({
   token,
   lang,
   searchParams,
-  appId,
+  target,
 }: {
   view: ExtensionPageView;
   token: Token;
   lang: string;
   searchParams: Record<string, string | string[] | undefined>;
-  appId?: string;
+  target?: SlotTarget;
 }) {
   const query = pageQuery(searchParams);
   return (
@@ -41,7 +42,7 @@ export function ExtensionPageFrame({
         messages={view.messages}
         initialToken={token}
         pages={view.pages}
-        appId={appId}
+        target={target}
         query={query}
       />
     </>

@@ -10,6 +10,8 @@ import { generatedDomainZone } from "@/lib/data/instance-settings/generated-zone
 import { composeServiceNames } from "@/lib/deploy/compose-stack/compose-read";
 import { usesComposeStack } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
+import { SlotButtons } from "@/components/extensions/slot-panel";
 
 import { AddDomain } from "@/components/domains/add-domain";
 import { DomainNotices } from "@/components/domains/domain-notices";
@@ -53,62 +55,76 @@ export default async function AppDomainsPage(
     (isComposeStack && domains.some((d) => !(d.service ?? "").trim()));
 
   return (
-    <PendingCreateProvider count={domains.length}>
-      <div className="space-y-4">
-        <DomainsIntro
-          note={
-            !serverIp && (
-              <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-                {t("noGeneratedAddress")}
-              </p>
-            )
-          }
-          action={
-            <AddDomain
-              project={{
-                id: project.id,
-                name: project.name,
-                services,
-                defaultPort: project.build.port,
-              }}
-              suggestedDomain={suggestedDomain}
-              autoDnsZones={autoDns}
-            />
-          }
-        />
+    <ExtensionSlots
+      of={{
+        "app.domains": [project.id],
+        "domain.badge": domains.map((d) => d.id),
+      }}
+    >
+      <PendingCreateProvider count={domains.length}>
+        <div className="space-y-4">
+          <DomainsIntro
+            note={
+              !serverIp && (
+                <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+                  {t("noGeneratedAddress")}
+                </p>
+              )
+            }
+            action={
+              <div className="flex shrink-0 items-center gap-2">
+                <SlotButtons
+                  slot="app.domains"
+                  id={project.id}
+                  on={{ appId: project.id, name: project.name }}
+                />
+                <AddDomain
+                  project={{
+                    id: project.id,
+                    name: project.name,
+                    services,
+                    defaultPort: project.build.port,
+                  }}
+                  suggestedDomain={suggestedDomain}
+                  autoDnsZones={autoDns}
+                />
+              </div>
+            }
+          />
 
-        <DomainNotices
-          appId={project.id}
-          domains={domains}
-          serverIp={serverIp}
-          hints={hints}
-        />
-
-        <PendingList
-          empty={domains.length === 0}
-          emptyState={
-            <EmptyState
-              graphic={<AppNoDomainsArt />}
-              title={t("emptyTitle")}
-              docs="domains.overview"
-              description={t("emptyDescription")}
-            />
-          }
-        >
-          <DomainTable
+          <DomainNotices
+            appId={project.id}
             domains={domains}
-            autoDnsZones={autoDns}
-            services={services}
-            isCompose={isComposeStack}
-            showContainer={showContainer}
-            suggestedDomain={suggestedDomain}
             serverIp={serverIp}
             hints={hints}
+          />
+
+          <PendingList
+            empty={domains.length === 0}
+            emptyState={
+              <EmptyState
+                graphic={<AppNoDomainsArt />}
+                title={t("emptyTitle")}
+                docs="domains.overview"
+                description={t("emptyDescription")}
+              />
+            }
           >
-            <PendingRows columns={showContainer ? 4 : 3} />
-          </DomainTable>
-        </PendingList>
-      </div>
-    </PendingCreateProvider>
+            <DomainTable
+              domains={domains}
+              autoDnsZones={autoDns}
+              services={services}
+              isCompose={isComposeStack}
+              showContainer={showContainer}
+              suggestedDomain={suggestedDomain}
+              serverIp={serverIp}
+              hints={hints}
+            >
+              <PendingRows columns={showContainer ? 4 : 3} />
+            </DomainTable>
+          </PendingList>
+        </div>
+      </PendingCreateProvider>
+    </ExtensionSlots>
   );
 }

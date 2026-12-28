@@ -2423,6 +2423,13 @@
       "when": 1798415649651,
       "tag": "0356_auto_updates_prerelease",
       "breakpoints": true
+    },
+    {
+      "idx": 357,
+      "version": "7",
+      "when": 1798417545214,
+      "tag": "0357_extension_slots",
+      "breakpoints": true
     }
   ]
 }

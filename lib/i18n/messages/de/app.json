@@ -424,6 +424,10 @@
   },
   "extensions": {
     "failed": "{name} konnte das nicht ausführen.",
-    "confirm": "Das führt die Erweiterung {name} für <strong>{app}</strong> aus."
+    "confirm": "Das führt die Erweiterung {name} für <strong>{app}</strong> aus.",
+    "confirmAlone": "Das führt die Erweiterung {name} aus.",
+    "more": "{count, plural, one {# weitere anzeigen} other {# weitere anzeigen}}",
+    "less": "Weniger anzeigen",
+    "menu": "Erweiterungen"
   }
 }

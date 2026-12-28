@@ -2,6 +2,13 @@
 
 import * as React from "react";
 
+/** An entry an extension adds to the app's menu or to its settings. */
+export type AppNavExtension = {
+  title: string;
+  href: string;
+  iconUrl: string | null;
+};
+
 export type AppNavState = {
   slug: string;
   logo: string | null;
@@ -11,6 +18,8 @@ export type AppNavState = {
   previewsEnabled: boolean;
   cronsEnabled: boolean;
   consoleEnabled: boolean;
+  extensions: AppNavExtension[];
+  settingsExtensions: AppNavExtension[];
 };
 
 let current: AppNavState | null = null;

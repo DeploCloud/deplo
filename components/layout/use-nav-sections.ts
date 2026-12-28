@@ -1,15 +1,33 @@
 "use client";
 
 import { useFlatPathname } from "@/lib/nav";
-import { useAppNav, type AppNavState } from "@/components/apps/app-nav-store";
+import {
+  type AppNavExtension,
+  type AppNavState,
+  useAppNav,
+} from "@/components/apps/app-nav-store";
 import { useDbNav } from "@/components/storage/db-nav-store";
 import { useConsoleAck } from "@/components/apps/console-ack";
 import { sidebarMenuFor } from "./nav-config/active-route";
 import { appNav, appSettingsNav } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
 import { NAV } from "./nav-config/main-nav";
-import { backSection, canSee, type NavSection } from "./nav-config/nav-item";
-import { useExtensionNav, useInstanceArea } from "./extension-pages";
+import {
+  backSection,
+  canSee,
+  type NavItem,
+  type NavSection,
+} from "./nav-config/nav-item";
+import { iconFor, useExtensionNav, useInstanceArea } from "./extension-pages";
+
+const extensionItems = (entries: AppNavExtension[]): NavItem[] =>
+  entries.map(({ title, href, iconUrl }) => ({
+    label: "extensions",
+    text: title,
+    href,
+    icon: iconFor(iconUrl),
+    tooltip: "extensionSettings",
+  }));
 
 // The menu for where you are (main, an App, a database, settings), filtered to what you may open.
 // `app` is what the App's own page already knows, for the render before the store has it.
@@ -54,6 +72,9 @@ export function useNavSections(
     sections = appSettingsNav(
       appSlug,
       service?.slug === appSlug ? service.isGithubApp : true,
+      service?.slug === appSlug
+        ? extensionItems(service.settingsExtensions)
+        : [],
     );
   } else if (appSlug) {
     const matches = service?.slug === appSlug;
@@ -67,6 +88,7 @@ export function useNavSections(
       cronsEnabled: matches ? service!.cronsEnabled : false,
       logo: matches ? service!.logo : undefined,
       consoleEnabled: matches ? service!.consoleEnabled : false,
+      extensions: matches ? extensionItems(service!.extensions) : [],
     });
   } else if (menu === "instance") {
     sections = instance.menu;

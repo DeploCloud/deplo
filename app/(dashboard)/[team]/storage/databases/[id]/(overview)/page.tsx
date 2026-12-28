@@ -16,6 +16,8 @@ import { DatabaseOverview } from "@/components/storage/database-overview";
 import { DataStat } from "@/components/storage/database-stats";
 import { DatabaseRelabelNotice } from "@/components/storage/database-health-stat";
 import { DataCopyNotice } from "@/components/shared/data-copy-notice";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
+import { SlotPanel } from "@/components/extensions/slot-panel";
 import type { ContainerMetrics } from "@/lib/data/container-metrics";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import { SecurityUpdatesNotice } from "@/components/security-updates/security-updates-notice";
@@ -99,6 +101,13 @@ export default async function DatabaseOverviewPage(
           </Suspense>
         }
       />
+      <ExtensionSlots of={{ "database.details": [db.id] }}>
+        <SlotPanel
+          slot="database.details"
+          id={db.id}
+          on={{ databaseId: db.id, name: db.name }}
+        />
+      </ExtensionSlots>
     </div>
   );
 }

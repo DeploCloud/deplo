@@ -10,6 +10,7 @@ import { listEnvExampleKeys } from "@/lib/data/env-example";
 import { MissingValuesNotice } from "@/components/apps/missing-values-notice";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { DeploymentsTable } from "@/components/apps/deployments-table/deployments-table";
 import { DeploymentHistoryHeader } from "@/components/apps/deployment-history-header";
@@ -71,40 +72,44 @@ export default async function AppDeploymentsPage(
           />
         </>
       ) : (
-        <DeploymentsTable
-          header={header}
-          actions={gear}
-          canManage={canManage}
-          canDelete={canDelete}
-          canRollbackApps={canRollback || isAdmin}
-          scopeAppId={project.id}
-          capped={deployments.length >= DEPLOYMENTS_LISTED}
-          deployments={deployments.map((d) => ({
-            id: d.id,
-            appId: project.id,
-            appSlug: slug,
-            serviceName: d.serviceName,
-            commitMessage: d.commitMessage,
-            commitSha: d.commitSha,
-            commitUrl: d.commitUrl,
-            commitSignature: d.commitSignature,
-            status: d.status,
-            prNumber: d.prNumber,
-            previewId: d.previewId,
-            pullRequestUrl: d.pullRequestUrl,
-            branch: d.branch,
-            createdAt: d.createdAt,
-            creator: d.creator,
-            creatorUser: d.creatorUser,
-            creatorProvider: d.creatorProvider,
-            creatorUrl: d.creatorUrl,
-            url: d.url,
-            canRollback: d.canRollback,
-            rollbackRebuilds: d.rollbackRebuilds,
-            rollbackOf: d.rollbackOf,
-            appReadOnly: d.appReadOnly,
-          }))}
-        />
+        <ExtensionSlots
+          of={{ "deployment.badge": deployments.map((d) => d.id) }}
+        >
+          <DeploymentsTable
+            header={header}
+            actions={gear}
+            canManage={canManage}
+            canDelete={canDelete}
+            canRollbackApps={canRollback || isAdmin}
+            scopeAppId={project.id}
+            capped={deployments.length >= DEPLOYMENTS_LISTED}
+            deployments={deployments.map((d) => ({
+              id: d.id,
+              appId: project.id,
+              appSlug: slug,
+              serviceName: d.serviceName,
+              commitMessage: d.commitMessage,
+              commitSha: d.commitSha,
+              commitUrl: d.commitUrl,
+              commitSignature: d.commitSignature,
+              status: d.status,
+              prNumber: d.prNumber,
+              previewId: d.previewId,
+              pullRequestUrl: d.pullRequestUrl,
+              branch: d.branch,
+              createdAt: d.createdAt,
+              creator: d.creator,
+              creatorUser: d.creatorUser,
+              creatorProvider: d.creatorProvider,
+              creatorUrl: d.creatorUrl,
+              url: d.url,
+              canRollback: d.canRollback,
+              rollbackRebuilds: d.rollbackRebuilds,
+              rollbackOf: d.rollbackOf,
+              appReadOnly: d.appReadOnly,
+            }))}
+          />
+        </ExtensionSlots>
       )}
     </div>
   );

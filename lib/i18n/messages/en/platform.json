@@ -698,7 +698,7 @@
       "fetch": "Calls {host}",
       "fetchConfigurable": "Calls the address set in “{setting}”",
       "events": "Is told when {event} happens",
-      "slot": "Adds a card to each app's page",
+      "slot": "Shows in the panel · {place}",
       "unknown": "{name}"
     },
     "update": {
@@ -768,7 +768,6 @@
         "title": "Where you find it",
         "team": "“{title}” in the team menu",
         "instance": "“{title}” in Settings, under System",
-        "app": "A row on each app's page",
         "schedule": "Works on its own · {when}",
         "none": "It adds nothing to the panel."
       },
@@ -782,6 +781,24 @@
       },
       "activityEmpty": "What {name} does in this team shows up here. The rest is under “{filter}”."
     },
-    "by": "{version} by {author}"
+    "by": "{version} by {author}",
+    "places": {
+      "app_badge": "A badge beside each App's name",
+      "app_sidebar": "A row on each App's page",
+      "app_page": "An entry in each App's menu",
+      "app_settings": "An entry in each App's settings",
+      "app_monitoring": "A chart in each App's Monitoring",
+      "app_domains": "A button above each App's domains",
+      "app_variables": "Entries in the menu that adds a variable",
+      "app_logs": "A button above each App's logs",
+      "domain_badge": "A badge beside each domain",
+      "deployment_badge": "A badge beside each deployment",
+      "deployment_details": "A row on each deployment's page",
+      "database_details": "A row on each database's page",
+      "server_line": "A line on each server's card",
+      "overview_add": "Entries in the Overview's Add menu",
+      "notifications_add": "A channel in Notifications",
+      "search": "Entries in the search"
+    }
   }
 }

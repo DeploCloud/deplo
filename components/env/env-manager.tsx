@@ -284,6 +284,7 @@ export function EnvManager({
 
   const addButton = (size: "sm" | "default") => (
     <EnvAddButton
+      appId={appId}
       size={size}
       disabled={loading}
       onAdd={addDraft}

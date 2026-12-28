@@ -698,7 +698,7 @@
       "fetch": "Ruft {host} auf",
       "fetchConfigurable": "Ruft die Adresse aus „{setting}“ auf",
       "events": "Wird benachrichtigt, wenn {event} eintritt",
-      "slot": "Fügt der Seite jeder App eine Karte hinzu",
+      "slot": "Zeigt im Panel · {place}",
       "unknown": "{name}"
     },
     "update": {
@@ -768,7 +768,6 @@
         "title": "Wo du sie findest",
         "team": "„{title}“ im Team-Menü",
         "instance": "„{title}“ in den Einstellungen, unter System",
-        "app": "Eine Zeile auf der Seite jeder App",
         "schedule": "Arbeitet von selbst · {when}",
         "none": "Sie fügt dem Panel nichts hinzu."
       },
@@ -782,6 +781,24 @@
       },
       "activityEmpty": "Hier erscheint, was {name} in diesem Team tut. Der Rest steht unter „{filter}“."
     },
-    "by": "{version} von {author}"
+    "by": "{version} von {author}",
+    "places": {
+      "app_badge": "Ein Label neben dem Namen jeder App",
+      "app_sidebar": "Eine Zeile auf der Seite jeder App",
+      "app_page": "Ein Eintrag im Menü jeder App",
+      "app_settings": "Ein Eintrag in den Einstellungen jeder App",
+      "app_monitoring": "Ein Diagramm im Monitoring jeder App",
+      "app_domains": "Ein Button über den Domains jeder App",
+      "app_variables": "Einträge im Menü zum Hinzufügen einer Variable",
+      "app_logs": "Ein Button über den Logs jeder App",
+      "domain_badge": "Ein Label neben jeder Domain",
+      "deployment_badge": "Ein Label neben jedem Deployment",
+      "deployment_details": "Eine Zeile auf der Seite jedes Deployments",
+      "database_details": "Eine Zeile auf der Seite jeder Datenbank",
+      "server_line": "Eine Zeile auf der Karte jedes Servers",
+      "overview_add": "Einträge im Hinzufügen-Menü der Übersicht",
+      "notifications_add": "Ein Kanal in den Benachrichtigungen",
+      "search": "Einträge in der Suche"
+    }
   }
 }

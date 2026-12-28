@@ -18,6 +18,8 @@ import { BrandMark } from "@/components/brand/brand-logo";
 import type { ListView } from "@/components/shared/view-toggle";
 import { ServerUseBadge } from "@/components/servers/server-role-badge";
 import type { ServerFilterFields } from "@/components/servers/servers-toolbar";
+import { useSlots } from "@/components/extensions/slot-context";
+import { SlotBadge, SlotLines } from "@/components/extensions/slot-chips";
 import { cn } from "@/lib/utils";
 import { OneRow, type RowItem } from "@/components/shared/one-row";
 import { AGENT_VERSION, type AgentReach } from "@/lib/version";
@@ -245,6 +247,10 @@ export function ServerCard({
     ] as (Note | false | null | undefined | "")[]
   ).filter((n): n is Note => Boolean(n));
   const badges = useServerBadgeItems(server);
+  const lines = useSlots("server.line", server.id).map((s) => ({
+    key: s.installationId,
+    node: <SlotBadge badge={s.badge} />,
+  }));
 
   const card =
     view === "list" ? (
@@ -254,7 +260,7 @@ export function ServerCard({
           {tile}
           {identity}
           <OneRow
-            items={badges}
+            items={[...badges, ...lines]}
             className="hidden flex-1 lg:flex [&>*]:pointer-events-auto"
           />
         </div>
@@ -274,6 +280,7 @@ export function ServerCard({
           <div className="space-y-2 rounded-xl border border-border bg-surface p-3">
             <OneRow items={badges} className="[&>*]:pointer-events-auto" />
             <StatusLine server={server} notes={notes} />
+            <SlotLines slot="server.line" id={server.id} max={2} />
           </div>
         </div>
       </Card>
