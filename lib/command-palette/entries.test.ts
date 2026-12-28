@@ -43,7 +43,7 @@ test("every nav destination is in the catalogue, and no way-out row is", () => {
   for (const section of [...NAV, ...SETTINGS_NAV]) {
     for (const item of section.items) {
       const label = t(`nav.label.${item.label}`);
-      if (item.back || item.disabledReason) {
+      if (section.backLink || item.disabledReason) {
         assert.ok(
           !entries.some(
             (e) => e.id === `nav:${item.href}` && e.label === label,
@@ -61,7 +61,7 @@ test("labels and hints come from nav-config, never rewritten", () => {
   const byId = new Map(staticEntries(t).map((e) => [e.id, e]));
   for (const section of [...NAV, ...SETTINGS_NAV]) {
     for (const item of section.items) {
-      if (item.back || item.disabledReason) continue;
+      if (section.backLink || item.disabledReason) continue;
       const entry = byId.get(`nav:${item.href}`);
       assert.ok(entry, item.href);
       assert.equal(entry.label, t(`nav.label.${item.label}`));
