@@ -389,16 +389,18 @@ async function runMoveMigrationServiceData(
         (recipient) => exportDump(svc, recipient),
         { onBytes: input.onBytes, signal: aborter.signal },
       );
-      if (restored.ok) {
-        tally.moved++;
-        notes.push(
-          `${landed.targetName} holds a snapshot of ${svc.name} taken while it kept running on {panel}. Anything written there after the copy is not here.`,
-        );
-      } else {
-        tally.failed++;
-        tally.lost.push(restored.message);
-        notes.push(blocker(`${svc.name}: ${restored.message}`));
+      if (!restored.ok) {
+        const message = `${svc.name}: ${restored.message}`;
+        return refuse({
+          message,
+          reason: withPanel(restored.message, panel),
+          note: message,
+        });
       }
+      tally.moved++;
+      notes.push(
+        `${landed.targetName} holds a snapshot of ${svc.name} taken while it kept running on {panel}. Anything written there after the copy is not here.`,
+      );
     } finally {
       inFlightCopies.delete(input.runId);
     }
