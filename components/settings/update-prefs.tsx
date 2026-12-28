@@ -1,11 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { FlaskConical, GitBranch } from "lucide-react";
+import { GitBranch } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
-import { Bone } from "@/components/ui/skeleton";
 import {
   SegmentedTabsList,
   SegmentedTabsTrigger,
@@ -16,13 +15,11 @@ import {
   useConfirmGate,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
-import {
-  SettingCard,
-  SettingItem,
-} from "@/components/settings/deplo-settings-panel/setting-item";
+import { AnimatedHeight } from "@/components/shared/animated-height";
+import { StackField } from "@/components/settings/deplo-settings-panel/general-parts";
 import {
   AutoUpdateRow,
-  AutoUpdateRowSkeleton,
+  AutoUpdateRowPending,
   type AutoUpdateStatus,
 } from "@/components/settings/auto-update-row";
 import { gqlAction } from "@/lib/graphql-client";
@@ -30,16 +27,6 @@ import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 
 export type Channel = "stable" | "canary" | "developer";
 type Step = { canary: boolean } | { developer: boolean };
-
-function useChannelRow() {
-  const t = useTranslations("platform.prefs");
-  return {
-    icon: FlaskConical,
-    title: t("channel"),
-    info: t("channelInfo"),
-    docs: "upgrade.canary",
-  } as const;
-}
 
 // Developer mode needs canary releases on, so it goes off first and on last.
 export function channelSteps(from: Channel, to: Channel): Step[] {
@@ -69,7 +56,6 @@ const SET_DEVELOPER = /* GraphQL */ `
 `;
 
 type Prefs = {
-  canary: boolean;
   updateAvailable: boolean;
   next: string | null;
   dev: { sha: string; blocked: string | null } | null;
@@ -79,7 +65,6 @@ type Prefs = {
 const QUERY = /* GraphQL */ `
   query DeploUpdateSettings {
     updateInfo {
-      canary
       updateAvailable
       next
       dev {
@@ -109,8 +94,8 @@ const offered = ({ updateAvailable, next, dev }: Prefs) =>
 
 export const UPDATE_PREFS_ID = "update-prefs";
 
-export function UpdatePrefsCard({ developer }: { developer: DeveloperMode }) {
-  const t = useTranslations("platform.tabs");
+/** What the updates are set to do, read again after each change to them. */
+export function useUpdatePrefs() {
   const [info, setInfo] = React.useState<Prefs | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -126,66 +111,26 @@ export function UpdatePrefsCard({ developer }: { developer: DeveloperMode }) {
     void load();
   }, [load]);
 
-  // Updates' Change and the sidebar tip land here by the address's hash.
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    if (window.location.hash === `#${UPDATE_PREFS_ID}`)
-      ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+  return { info, error, load };
+}
 
+export function AutoUpdates({
+  prefs: { info, error, load },
+}: {
+  prefs: ReturnType<typeof useUpdatePrefs>;
+}) {
+  if (!info) return <AutoUpdateRowPending error={error} />;
+  if (!info.automatic) return null;
   return (
-    <div ref={ref} id={UPDATE_PREFS_ID} className="scroll-mt-20">
-      {!info && !error ? (
-        <UpdatePrefsSkeleton />
-      ) : (
-        <SettingCard title={t("updates")}>
-          {!info ? (
-            <p className="p-4 text-sm text-muted-foreground sm:px-5">{error}</p>
-          ) : (
-            <>
-              {info.automatic && (
-                <AutoUpdateRow
-                  status={info.automatic}
-                  next={offered(info)}
-                  onChanged={load}
-                />
-              )}
-              <ChannelRow
-                channel={
-                  developer.enabled
-                    ? "developer"
-                    : info.canary
-                      ? "canary"
-                      : "stable"
-                }
-                developer={developer}
-                onChanged={load}
-              />
-            </>
-          )}
-        </SettingCard>
-      )}
-    </div>
+    <AutoUpdateRow
+      status={info.automatic}
+      next={offered(info)}
+      onChanged={load}
+    />
   );
 }
 
-export function UpdatePrefsSkeleton() {
-  const t = useTranslations("platform.prefs");
-  const tabs = useTranslations("platform.tabs");
-  const row = useChannelRow();
-  return (
-    <SettingCard title={tabs("updates")}>
-      <AutoUpdateRowSkeleton />
-      <SettingItem
-        {...row}
-        description={<Bone>{t("channelLine.stable")}</Bone>}
-        control={<ChannelPicker value="stable" developer={false} />}
-      />
-    </SettingCard>
-  );
-}
-
-function ChannelRow({
+export function UpdateChannelField({
   channel,
   developer,
   onChanged,
@@ -195,7 +140,6 @@ function ChannelRow({
   onChanged: () => Promise<void> | void;
 }) {
   const t = useTranslations("platform.prefs");
-  const row = useChannelRow();
   const confirmCanary = useConfirmGate();
   const draft = useSavedDraft(channel, {
     anchor: "update-channel-row",
@@ -213,37 +157,58 @@ function ChannelRow({
     },
   });
 
+  // Updates' Change and the sidebar tip land here by the address's hash.
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (window.location.hash === `#${UPDATE_PREFS_ID}`)
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
+
   return (
-    <>
-      <SettingItem
-        {...row}
-        id="update-channel-row"
-        changed={draft.dirty}
-        description={t(`channelLine.${draft.value}`)}
-        control={
+    <div ref={ref} id={UPDATE_PREFS_ID} className="scroll-mt-20">
+      <AnimatedHeight scroll={false} className="space-y-4">
+        <StackField
+          id="update-channel-row"
+          changed={draft.dirty}
+          title={t("channel")}
+          info={<ChannelsTip developer={developer.unlocked} />}
+          docs="upgrade.canary"
+        >
           <ChannelPicker
             value={draft.value}
             developer={developer.unlocked}
             onChange={draft.set}
           />
-        }
-      >
-        <ConfirmAction
-          {...confirmCanary.confirmProps}
-          title={t("canaryTitle")}
-          description={t.rich("canaryBody", {
-            product: "Deplo",
-            strong: (c) => <strong>{c}</strong>,
-          })}
-          consequence={t("canaryConsequence")}
-          confirmLabel={t("canaryConfirm")}
-        />
-      </SettingItem>
-      {developer.enabled && draft.value === "developer" && (
-        <BranchRow initial={developer.branch} />
-      )}
-    </>
+        </StackField>
+        {developer.enabled && draft.value === "developer" && (
+          <BranchField initial={developer.branch} />
+        )}
+      </AnimatedHeight>
+      <ConfirmAction
+        {...confirmCanary.confirmProps}
+        title={t("canaryTitle")}
+        description={t.rich("canaryBody", {
+          product: "Deplo",
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={t("canaryConsequence")}
+        confirmLabel={t("canaryConfirm")}
+      />
+    </div>
   );
+}
+
+const CHANNELS = ["stable", "canary", "developer"] as const;
+const channelsShown = (developer: boolean) =>
+  CHANNELS.filter((c) => developer || c !== "developer");
+
+function ChannelsTip({ developer }: { developer: boolean }) {
+  const t = useTranslations("platform.prefs");
+  return channelsShown(developer).map((c) => (
+    <span key={c} className="block">
+      <strong>{t(`channelName.${c}`)}</strong> {t(`channelLine.${c}`)}
+    </span>
+  ));
 }
 
 // Developer is offered only once developer mode was unlocked: ten clicks on the About version do it.
@@ -254,29 +219,23 @@ function ChannelPicker({
 }: {
   value: Channel;
   developer: boolean;
-  onChange?: (c: Channel) => void;
+  onChange: (c: Channel) => void;
 }) {
   const t = useTranslations("platform.prefs");
   return (
-    <Tabs value={value} onValueChange={(v) => onChange?.(v as Channel)}>
-      <SegmentedTabsList aria-label={t("channel")} className="w-auto">
-        <SegmentedTabsTrigger value="stable" disabled={!onChange}>
-          {t("channelName.stable")}
-        </SegmentedTabsTrigger>
-        <SegmentedTabsTrigger value="canary" disabled={!onChange}>
-          {t("channelName.canary")}
-        </SegmentedTabsTrigger>
-        {developer && (
-          <SegmentedTabsTrigger value="developer">
-            {t("channelName.developer")}
+    <Tabs value={value} onValueChange={(v) => onChange(v as Channel)}>
+      <SegmentedTabsList aria-label={t("channel")}>
+        {channelsShown(developer).map((c) => (
+          <SegmentedTabsTrigger key={c} value={c} className="h-9">
+            {t(`channelName.${c}`)}
           </SegmentedTabsTrigger>
-        )}
+        ))}
       </SegmentedTabsList>
     </Tabs>
   );
 }
 
-function BranchRow({ initial }: { initial: string }) {
+function BranchField({ initial }: { initial: string }) {
   const t = useTranslations("platform.prefs.branch");
   const branch = useSavedDraft(initial, {
     anchor: "developer-mode-branch-row",
@@ -294,24 +253,28 @@ function BranchRow({ initial }: { initial: string }) {
       ),
   });
   return (
-    <SettingItem
+    <StackField
       id="developer-mode-branch-row"
       changed={branch.dirty}
-      icon={GitBranch}
       title={t("title")}
       htmlFor="developer-mode-branch"
-      info={t("info")}
-      description={t("description", { product: "Deplo" })}
-      control={
+      info={
+        <>
+          {t("description", { product: "Deplo" })} {t("info")}
+        </>
+      }
+    >
+      <div className="relative">
+        <GitBranch className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground" />
         <Input
           id="developer-mode-branch"
           value={branch.value}
           onChange={(e) => branch.set(e.target.value)}
           spellCheck={false}
           autoCapitalize="off"
-          className="w-48 font-mono"
+          className="h-11 ps-10 font-mono"
         />
-      }
-    />
+      </div>
+    </StackField>
   );
 }

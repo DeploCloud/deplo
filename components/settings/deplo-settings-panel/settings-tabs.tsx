@@ -19,40 +19,18 @@ import {
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { BetaChip } from "@/components/shared/beta-chip";
-import {
-  InstanceFactsCard,
-  InstanceFactsSkeleton,
-  type DiagnosticHost,
-} from "@/components/settings/instance-facts-card";
-import { LogsRetentionCard } from "@/components/settings/logs-retention-card";
-import { NetworkLogDaysRows } from "@/components/settings/network-log-days-rows";
-import { GeneratedZoneRow } from "@/components/settings/generated-zone-row";
-import {
-  InstanceEmailRow,
-  type InstanceEmailDraft,
-} from "@/components/settings/instance-email-row";
-import { DefaultLanguageRow } from "@/components/settings/language-select";
-import { HistoryRetentionDrawer } from "@/components/settings/history-retention-drawer";
-import { UsageReportCard } from "@/components/settings/usage-report-card";
-import { SecurityUpdatesCard } from "@/components/settings/security-updates-card";
-import { BetaFeaturesRow } from "@/components/settings/beta-features-row";
-import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
+import type { InstanceEmailDraft } from "@/components/settings/instance-email-row";
 import type { BetaFeature } from "@/lib/data/beta-features/settings";
-import {
-  InstanceOwnerRow,
-  type OwnerCandidate,
-} from "@/components/settings/instance-owner-card";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
 import { leavePage } from "@/components/apps/unsaved-changes-guard";
-import { PanelAccessCard, PanelAccessSkeleton } from "./panel-access-card";
-import { SettingCard } from "./setting-item";
+import { GeneralSkeleton, GeneralTab } from "./general-tab";
+import { UPDATE_PREFS_ID } from "@/components/settings/update-prefs";
 import {
-  UPDATE_PREFS_ID,
-  UpdatePrefsCard,
-  UpdatePrefsSkeleton,
-} from "@/components/settings/update-prefs";
-import { DeploAboutDialog } from "@/components/settings/deplo-about-dialog";
+  DeploAboutDialog,
+  shownVersion,
+  type AboutFacts,
+} from "@/components/settings/deplo-about-dialog";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
   MigrationsTab,
@@ -65,26 +43,18 @@ import {
   BrandingTab,
   type BrandingDraft,
 } from "@/components/settings/branding/branding-tab";
-import { shownVersion } from "@/components/settings/deplo-about-dialog";
 
 export function DeploSettingsPanel({
   settings,
-  viewerIsOwner,
-  viewerTwoFactorEnabled,
-  ownerCandidates,
-  ownerAvatarUrl,
   fleet,
-  hosts,
-  security,
+  canary,
   developerMode,
   betaFeatures,
   migrations,
   branding,
   email,
-  profile = "standard",
   networkLogDays = null,
 }: {
-  profile?: "standard" | "hosting";
   /** Null outside a hosting Deplo, whose servers alone keep these logs. */
   networkLogDays?: NetworkLogDays | null;
   branding: BrandingDraft | null;
@@ -92,16 +62,10 @@ export function DeploSettingsPanel({
   developerMode: DeveloperMode;
   betaFeatures: BetaFeature[];
   migrations: MigrationsTabData;
-  security: SecurityUpdatesStatus;
   settings: InstanceSettings;
-  viewerIsOwner: boolean;
-  viewerTwoFactorEnabled: boolean;
-  ownerCandidates: OwnerCandidate[];
-  ownerAvatarUrl: string | null;
   fleet: FleetSummary;
-  hosts: DiagnosticHost[];
+  canary: boolean;
 }) {
-  const t = useTranslations("platform");
   const params = useSearchParams();
   const active = tabOf(params.get("tab"));
   // "move" opened Move this Deplo when Migrations was a page of its own.
@@ -151,51 +115,14 @@ export function DeploSettingsPanel({
       </TabsContent>
 
       <TabsContent value="general">
-        <GeneralLayout
-          side={
-            <InstanceFactsCard
-              facts={{
-                version: settings.version,
-                panelUrl: settings.panelUrl,
-                panelUrlSource: t(`address.source.${settings.panelUrlSource}`),
-                deploHostName: settings.deploHostName,
-                expectedAgentVersion: fleet.expected,
-                hosts,
-                profile,
-              }}
-              owner={
-                <InstanceOwnerRow
-                  ownerName={settings.ownerName}
-                  ownerAvatarUrl={ownerAvatarUrl}
-                  viewerIsOwner={viewerIsOwner}
-                  viewerTwoFactorEnabled={viewerTwoFactorEnabled}
-                  candidates={ownerCandidates}
-                />
-              }
-            />
-          }
-        >
-          <PanelAccessCard settings={settings} />
-          <UpdatePrefsCard developer={developerMode} />
-          <SettingCard title={t("general.instance")}>
-            <DefaultLanguageRow locale={settings.defaultLocale} />
-            <GeneratedZoneRow zone={settings.generatedDomainZone} />
-            <InstanceEmailRow email={email} />
-            <LogsRetentionCard logMaxDays={settings.logMaxDays} />
-            {networkLogDays && <NetworkLogDaysRows days={networkLogDays} />}
-            <SecurityUpdatesCard status={security} />
-            <UsageReportCard
-              enabled={settings.usageReportsEnabled}
-              forcedOff={settings.usageReportsForcedOff}
-              lastSentAt={settings.usageReportLastSentAt}
-            />
-            <BetaFeaturesRow features={betaFeatures} />
-            <HistoryRetentionDrawer
-              deploymentsKept={settings.deploymentsKept}
-              activityKeepDays={settings.activityKeepDays}
-            />
-          </SettingCard>
-        </GeneralLayout>
+        <GeneralTab
+          settings={settings}
+          email={email}
+          canary={canary}
+          developer={developerMode}
+          betaFeatures={betaFeatures}
+          networkLogDays={networkLogDays}
+        />
       </TabsContent>
 
       {branding && (
@@ -214,21 +141,6 @@ export function DeploSettingsPanel({
         </TabsContent>
       )}
     </Tabs>
-  );
-}
-
-function GeneralLayout({
-  side,
-  children,
-}: {
-  side: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
-      <div className="min-w-0 space-y-4">{children}</div>
-      <div className="lg:sticky lg:top-20">{side}</div>
-    </div>
   );
 }
 
@@ -262,8 +174,11 @@ function TabBar({ branding }: { branding: boolean }) {
 export function DeploSettingsHeader({
   version,
   developerMode,
+  facts,
 }: {
   version: string;
+  // Absent while the page loads: About then waits for them.
+  facts?: AboutFacts;
   // Absent while the page loads: the About version then counts no clicks.
   developerMode?: { canary: boolean; enabled: boolean };
 }) {
@@ -302,14 +217,14 @@ export function DeploSettingsHeader({
           <>
             <span className="font-mono">{shownVersion(version)}</span>
             {version.startsWith("0.") ? (
-              <Badge variant="secondary" className="ml-2 align-middle">
+              <Badge variant="secondary" className="ms-2 align-middle">
                 {tShared("beta")}
               </Badge>
             ) : null}
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="ml-1.5 cursor-pointer font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              className="ms-1.5 cursor-pointer font-medium text-foreground underline underline-offset-2 hover:no-underline"
             >
               {t("about")}
             </button>
@@ -320,6 +235,7 @@ export function DeploSettingsHeader({
         open={open}
         onOpenChange={setOpen}
         developerMode={developerMode}
+        facts={facts}
       />
     </>
   );
@@ -334,10 +250,7 @@ export function DeploSettingsPanelSkeleton() {
         <UpdatesSkeleton />
       </TabsContent>
       <TabsContent value="general">
-        <GeneralLayout side={<InstanceFactsSkeleton />}>
-          <PanelAccessSkeleton />
-          <UpdatePrefsSkeleton />
-        </GeneralLayout>
+        <GeneralSkeleton />
       </TabsContent>
       <TabsContent value="branding">
         <BrandingSkeleton />

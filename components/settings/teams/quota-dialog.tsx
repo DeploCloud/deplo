@@ -8,7 +8,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useAction } from "@/lib/use-graphql";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import type { TeamQuota } from "@/lib/data/quotas/quota";
-import { UnitNumberInput } from "@/components/settings/logs-retention-card";
+import { UnitNumberInput } from "@/components/settings/unit-number-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";

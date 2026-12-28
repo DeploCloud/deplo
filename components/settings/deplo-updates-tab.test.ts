@@ -13,6 +13,7 @@ import {
   type GlobeState,
   heroState as hero,
   GLOBE_DONE,
+  updateProgress,
 } from "./deplo-updates-state";
 import { RefusedUpdateNotice } from "./deplo-updates-tab";
 import type { FleetSummary } from "./fleet-agents";
@@ -208,6 +209,8 @@ const run = (over = {}) => ({
   mine: true,
   stalled: false,
   step: "check" as const,
+  startedAt: 0,
+  typicalSeconds: 90,
   ...over,
 });
 
@@ -309,18 +312,9 @@ test("developer mode says what it found on its branch when there is nothing newe
       info: info({ canary: true, devBranch: "canary", devNewest }),
       fleet: fleet(),
     }).line;
-  assert.equal(
-    dev("a".repeat(40)),
-    "You're on v0.4.0, the newest commit of canary that passed every check.",
-  );
-  assert.equal(
-    dev(null),
-    "You're on v0.4.0. No commit of canary has passed every check yet.",
-  );
-  assert.equal(
-    dev("b".repeat(40)),
-    "You're on v0.4.0, newer than every commit of canary that passed every check.",
-  );
+  assert.equal(dev("a".repeat(40)), "v0.4.0, the latest on canary.");
+  assert.equal(dev(null), "v0.4.0. Nothing to install on canary yet.");
+  assert.equal(dev("b".repeat(40)), "v0.4.0, ahead of canary.");
 });
 
 test("a visit checks by itself only once Check now is out of its cooldown", () => {
@@ -330,4 +324,25 @@ test("a visit checks by itself only once Check now is out of its cooldown", () =
   assert.equal(at("2026-12-06T09:59:00Z"), true);
   assert.equal(at("2026-12-06T10:00:30Z"), false);
   assert.equal(checkDue(null, now), false);
+});
+
+test("the bar follows the clock inside the step the update is at", () => {
+  const at = (step: "build" | "check" | "backup" | "start", seconds: number) =>
+    updateProgress(
+      { commit: "abc1234", step, startedAt: 0, typicalSeconds: 100 },
+      seconds * 1000,
+    );
+  assert.deepEqual(at("build", 0), { percent: 0, secondsLeft: 100 });
+  assert.deepEqual(at("build", 45), { percent: 45, secondsLeft: 55 });
+  assert.equal(at("build", 300).percent, 68, "a slow build waits at its end");
+  assert.equal(at("backup", 10).percent, 72, "a fast one jumps ahead");
+  assert.equal(at("start", 300).percent, 99, "never done before it is");
+  assert.equal(
+    updateProgress(
+      { commit: null, step: "check", startedAt: 0, typicalSeconds: 100 },
+      5000,
+    ).percent,
+    5,
+    "a release starts with the check",
+  );
 });

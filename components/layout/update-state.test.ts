@@ -50,6 +50,8 @@ test("Deplo going quiet near the restart reads as the new version starting", () 
       mine: true,
       stalled: false,
       step,
+      startedAt: 0,
+      typicalSeconds: 90,
     }).step;
   assert.equal(step("check"), "check", "one lost read early on says nothing");
   assert.equal(step("download"), "start");

@@ -526,6 +526,10 @@ const RunningUpdateRef = builder
           "Running well past the time it takes, so Update is offered again.",
       }),
       step: t.field({ type: UpdateStepEnum, resolve: (r) => r.step }),
+      elapsedSeconds: t.exposeInt("elapsedSeconds"),
+      typicalSeconds: t.exposeInt("typicalSeconds", {
+        description: "How long the last updates of this kind took here.",
+      }),
     }),
   });
 

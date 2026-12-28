@@ -8,12 +8,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { BrandLogo, PoweredBy } from "@/components/brand/brand-logo";
 import { BrandLinks } from "@/components/brand/brand-links";
 import { useBrand } from "@/components/brand/brand-provider";
+import { LogoGlow } from "@/components/motion/logo-glow";
 import { EASE_SHEET } from "@/components/motion/presets";
 import { BLUR_IN } from "@/components/motion/stagger";
 import { DiscordIcon, GitHubIcon } from "@/components/shared/brand-icons";
 import { docsUrl } from "@/lib/docs";
 import { DISCORD_URL, GITHUB_URL } from "@/lib/links";
-import { cn } from "@/lib/utils";
 import { LocaleSwitcher } from "./locale-switcher";
 
 const INTRO_HOLD_MS = 1500;
@@ -60,31 +60,6 @@ export function useLogoIntro(once?: string) {
 
 const OUT = { duration: INTRO_OUT_MS / 1000 };
 
-// Three blobs drifting out and back, each on its own beat so they never line up.
-const BLOBS = [
-  {
-    at: "-start-[8%] -bottom-[58%] size-[46vw]",
-    x: "12%",
-    y: "-8%",
-    scale: [1, 1.18],
-    seconds: 16,
-  },
-  {
-    at: "start-[26%] -bottom-[66%] size-[52vw]",
-    x: "-14%",
-    y: "-5%",
-    scale: [1.05, 0.9],
-    seconds: 21,
-  },
-  {
-    at: "-end-[10%] -bottom-[56%] size-[44vw]",
-    x: "-10%",
-    y: "-11%",
-    scale: [0.95, 1.2],
-    seconds: 18,
-  },
-] as const;
-
 export function LogoIntro({ phase }: { phase: IntroPhase }) {
   if (phase === "boot" || phase === "steps") return null;
   const leaving = phase === "intro-out";
@@ -99,26 +74,7 @@ export function LogoIntro({ phase }: { phase: IntroPhase }) {
             : { opacity: 1, transition: { duration: 0.9, ease: "easeOut" } }
         }
       >
-        {BLOBS.map(({ at, x, y, scale: [rest, peak], seconds }) => (
-          <motion.span
-            key={at}
-            className={cn(
-              "absolute rounded-full bg-foreground opacity-[0.08] blur-[90px] will-change-transform",
-              at,
-            )}
-            initial={{ scale: rest }}
-            animate={{
-              x: ["0%", x, "0%"],
-              y: ["0%", y, "0%"],
-              scale: [rest, peak, rest],
-            }}
-            transition={{
-              duration: seconds,
-              ease: "easeInOut",
-              repeat: Infinity,
-            }}
-          />
-        ))}
+        <LogoGlow unit="vw" blur="90px" />
       </motion.div>
       <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center">
         <motion.div

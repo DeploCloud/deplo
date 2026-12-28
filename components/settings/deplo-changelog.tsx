@@ -54,7 +54,7 @@ function when(format: Formatter, r: Release): string {
   );
 }
 
-const SHOWN = 5;
+const SHOWN = 4;
 
 // Only what Update installs sits open, else what is running.
 export function openRelease(releases: Release[]): number {

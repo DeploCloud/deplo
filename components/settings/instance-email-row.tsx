@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import { StackField } from "@/components/settings/deplo-settings-panel/general-parts";
 import { Collapse } from "@/components/shared/collapse";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
@@ -88,25 +88,28 @@ export function InstanceEmailRow({ email }: { email: InstanceEmailDraft }) {
   }
 
   return (
-    <SettingItem
-      id="instance-email-row"
-      changed={draft.dirty}
-      icon={Mail}
-      title={t("title")}
-      htmlFor="instance-email-provider"
-      info={t("info")}
-      docs="branding.email"
-      description={t("description")}
-      control={
+    <>
+      <StackField
+        id="instance-email-row"
+        changed={draft.dirty}
+        title={t("title")}
+        htmlFor="instance-email-provider"
+        info={
+          <>
+            {t("description")} {t("info")}
+          </>
+        }
+        docs="branding.email"
+      >
         <Select
           value={d.provider}
           onValueChange={(v) => edit({ provider: v as Draft["provider"] })}
         >
-          <SelectTrigger
-            id="instance-email-provider"
-            className="w-full sm:w-56"
-          >
-            <SelectValue />
+          <SelectTrigger id="instance-email-provider" className="h-11">
+            <div className="flex min-w-0 items-center gap-3">
+              <Mail className="size-4 shrink-0 text-muted-foreground" />
+              <SelectValue />
+            </div>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="off">{t("off")}</SelectItem>
@@ -114,11 +117,10 @@ export function InstanceEmailRow({ email }: { email: InstanceEmailDraft }) {
             <SelectItem value="resend">{RESEND}</SelectItem>
           </SelectContent>
         </Select>
-      }
-    >
+      </StackField>
       {/* The padding inside the Collapse is the room a field's focus ring draws in. */}
-      <div className="-mx-1">
-        <Collapse open={d.provider !== "off"} className="px-1 pb-1">
+      <div className="-mx-1 max-sm:-mt-4 sm:order-last sm:col-span-full">
+        <Collapse open={d.provider !== "off"} className="px-1 pt-4 pb-1">
           <div className="grid gap-3 pt-1 sm:grid-cols-2">
             {d.provider === "smtp" ? (
               <>
@@ -185,7 +187,7 @@ export function InstanceEmailRow({ email }: { email: InstanceEmailDraft }) {
           )}
         </Collapse>
       </div>
-    </SettingItem>
+    </>
   );
 }
 

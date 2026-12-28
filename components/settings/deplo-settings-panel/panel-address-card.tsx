@@ -15,8 +15,8 @@ import {
   useConfirmGate,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
-import type { PanelHttps } from "./panel-http-card";
-import { SettingItem } from "./setting-item";
+import type { PanelHttps } from "./use-panel-https";
+import { TileRow } from "./general-parts";
 import { usePanelMoved } from "./use-panel-moved";
 import { gqlAction } from "@/lib/graphql-client";
 import { dnsRecordsFor } from "@/lib/host-address";
@@ -99,7 +99,7 @@ export function PanelAddressItem({
     dirty && (dns?.status === "pending" || dns?.status === "misconfigured");
 
   return (
-    <SettingItem
+    <TileRow
       icon={Globe}
       title={ta("address")}
       htmlFor="panel-url"
@@ -115,8 +115,8 @@ export function PanelAddressItem({
         )
       }
     >
-      <div id="panel-url-row" className="relative w-full max-w-sm">
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-muted-foreground select-none">
+      <div id="panel-url-row" className="relative mb-2 w-full">
+        <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center font-mono text-sm text-muted-foreground select-none">
           {scheme}://
         </span>
         <Input
@@ -129,8 +129,8 @@ export function PanelAddressItem({
           disabled={tunneled}
           className={`w-full font-mono text-sm ${
             scheme === "https"
-              ? "pl-[calc(0.75rem_+_8ch)]"
-              : "pl-[calc(0.75rem_+_7ch)]"
+              ? "ps-[calc(0.75rem_+_8ch)]"
+              : "ps-[calc(0.75rem_+_7ch)]"
           }`}
         />
       </div>
@@ -163,7 +163,7 @@ export function PanelAddressItem({
           return { ok: true };
         }}
       />
-    </SettingItem>
+    </TileRow>
   );
 }
 

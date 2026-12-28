@@ -8,7 +8,7 @@ import {
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,7 +26,11 @@ import { Changelog, ChangelogSkeleton, type Release } from "./deplo-changelog";
 import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
 import { UpdateLogDialog } from "./update-log-dialog";
 import { UpdateDeploConfirm } from "./update-deplo-confirm";
-import { useRunningUpdate } from "@/components/layout/update-state";
+import {
+  useRunningUpdate,
+  type RunningUpdate,
+} from "@/components/layout/update-state";
+import { Progress } from "@/components/ui/progress";
 import { UpdateGraphic } from "@/components/settings/update-graphic";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import { DocsLink } from "@/components/ui/docs-link";
@@ -40,6 +44,7 @@ import {
   type HeroTone,
   type RefusedUpdate,
   type UpdateInfo,
+  updateProgress,
 } from "./deplo-updates-state";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -259,38 +264,45 @@ export function DeploUpdatesTab({
   return (
     <UpdatesLayout globe={hero.globe}>
       <Card>
-        <CardContent className={STATUS_ROW}>
-          <div className="min-w-0 flex-1">
-            <h2 className={STATUS_TITLE}>
-              {HERO_ICON[hero.tone]}
-              <span className="min-w-0">
-                {hero.title}
-                {hero.tone === "new" && (
-                  <InfoTip
-                    className="ml-1.5 align-middle"
-                    content={t("safeInfo", { product: PRODUCT })}
-                    docs="upgrade.overview"
-                  />
+        {updating && !stalled ? (
+          <UpdateUnderWay
+            run={updating}
+            title={hero.title}
+            icon={HERO_ICON[hero.tone]}
+            line={hero.line}
+          />
+        ) : (
+          <CardContent className={STATUS_ROW}>
+            <div className="min-w-0 flex-1">
+              <h2 className={STATUS_TITLE}>
+                {HERO_ICON[hero.tone]}
+                <span className="min-w-0">
+                  {hero.title}
+                  {hero.tone === "new" && (
+                    <InfoTip
+                      className="ms-1.5 align-middle"
+                      content={t("safeInfo", { product: PRODUCT })}
+                      docs="upgrade.overview"
+                    />
+                  )}
+                </span>
+              </h2>
+              <p
+                className="mt-1 max-w-md text-sm text-balance text-muted-foreground"
+                aria-live="polite"
+              >
+                {hero.line}
+                {hero.docs && (
+                  <>
+                    {" "}
+                    <DocsLink topic={hero.docs} />
+                  </>
                 )}
-              </span>
-            </h2>
-            <p
-              className="mt-1 max-w-md text-sm text-balance text-muted-foreground"
-              aria-live="polite"
-            >
-              {hero.line}
-              {hero.docs && (
-                <>
-                  {" "}
-                  <DocsLink topic={hero.docs} />
-                </>
+              </p>
+              {info?.checkedAt && !updating && (
+                <LastChecked at={info.checkedAt} />
               )}
-            </p>
-            {info?.checkedAt && !updating && (
-              <LastChecked at={info.checkedAt} />
-            )}
-          </div>
-          {(!updating || stalled) && (
+            </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               {info && (
                 <UpdateDeploConfirm
@@ -307,8 +319,8 @@ export function DeploUpdatesTab({
               )}
               {checkNow}
             </div>
-          )}
-        </CardContent>
+          </CardContent>
+        )}
         {extras && !waitOnly && (
           <div className="space-y-3 border-t border-border p-5">
             {readFirst && <ReadFirstNotice {...readFirst} />}
@@ -348,6 +360,51 @@ export function DeploUpdatesTab({
         timezone={info?.automatic?.timezone ?? null}
       />
     </UpdatesLayout>
+  );
+}
+
+const STEP_SECONDS = 10;
+
+// The same card while Deplo updates itself: how far it is, what it is doing and how long is left.
+function UpdateUnderWay({
+  run,
+  title,
+  icon,
+  line,
+}: {
+  run: RunningUpdate;
+  title: string;
+  icon: React.ReactNode;
+  line: string;
+}) {
+  const t = useTranslations("platform.updates");
+  const format = useFormatter();
+  const { percent, secondsLeft } = updateProgress(run, useNow());
+  // Counted down in tens: a guess to the second would only jump about.
+  const left = Math.ceil(secondsLeft / STEP_SECONDS) * STEP_SECONDS;
+  return (
+    <CardContent className="p-5">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className={STATUS_TITLE}>
+          {icon}
+          <span className="min-w-0">{title}</span>
+        </h2>
+        <span className="text-2xl font-semibold tracking-tight tabular-nums">
+          {format.number(percent / 100, { style: "percent" })}
+        </span>
+      </div>
+      <Progress value={percent} working aria-label={title} className="mt-5" />
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        <p className="max-w-md text-balance" aria-live="polite">
+          {line}
+        </p>
+        <p className="tabular-nums">
+          {left > 60
+            ? t("minutesLeft", { count: Math.round(left / 60) })
+            : t("secondsLeft", { count: left })}
+        </p>
+      </div>
+    </CardContent>
   );
 }
 

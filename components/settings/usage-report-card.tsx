@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BarChart3 } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -13,13 +13,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { DocsLink } from "@/components/ui/docs-link";
-import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import { ToggleRow } from "@/components/settings/deplo-settings-panel/general-parts";
 import { Switch } from "@/components/ui/switch";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import { CopyButton } from "@/components/shared/copy-button";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
-import { useHydrated } from "@/components/shared/use-hydrated";
 import { useFormats } from "@/lib/i18n/format";
 import { useBrand } from "@/components/brand/brand-provider";
 import { PRODUCT } from "@/lib/branding/current";
@@ -27,17 +26,12 @@ import { PRODUCT } from "@/lib/branding/current";
 export function UsageReportCard({
   enabled,
   forcedOff,
-  lastSentAt,
 }: {
   enabled: boolean;
   forcedOff: boolean;
-  lastSentAt: string | null;
 }) {
   const t = useTranslations("platform.usage");
   const { whiteLabeled } = useBrand();
-  const f = useFormats();
-  // The server's clock is not the viewer's, so the time waits for hydration.
-  const hydrated = useHydrated();
   const draft = useSavedDraft(enabled, {
     anchor: "usage-reports-row",
     save: (next) =>
@@ -52,7 +46,6 @@ export function UsageReportCard({
         { enabled: next },
       ),
   });
-  const on = draft.value;
   const [open, setOpen] = React.useState(false);
   const [preview, setPreview] = React.useState<PreviewState>({
     kind: "loading",
@@ -83,53 +76,43 @@ export function UsageReportCard({
   }
 
   return (
-    <SettingItem
+    <ToggleRow
       id="usage-reports-row"
       changed={draft.dirty}
-      icon={BarChart3}
       title={t("title")}
       htmlFor="usage-reports-enabled"
-      info={t("info")}
-      description={
+      info={
         <>
-          <p>
-            {t("description")} <DocsLink topic="instance.usageReports" />
-          </p>
-          {whiteLabeled && (
-            <p className="mt-1">{t("recipient", { product: PRODUCT })}</p>
-          )}
-          <p className="mt-1 text-xs">
-            {forcedOff
-              ? t("forcedOff")
-              : t("lastSent", {
-                  when: lastSentAt
-                    ? hydrated
-                      ? f.dateTime(lastSentAt)
-                      : ""
-                    : t("never"),
-                })}
-          </p>
+          {t("description")} {t("info")}
+          {whiteLabeled && <> {t("recipient", { product: PRODUCT })}</>}
         </>
       }
+      docs="instance.usageReports"
+      note={forcedOff ? t("forcedOff") : null}
       control={
         <>
-          <Button variant="outline" size="sm" onClick={showReport}>
-            {t("see")}
-          </Button>
+          <SimpleTooltip content={t("see")}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground hover:text-foreground"
+              aria-label={t("see")}
+              onClick={showReport}
+            >
+              <Eye />
+            </Button>
+          </SimpleTooltip>
           <Switch
             id="usage-reports-enabled"
-            checked={forcedOff ? false : on}
+            checked={forcedOff ? false : draft.value}
             disabled={forcedOff}
             onCheckedChange={draft.set}
           />
-          <UsageReportDialog
-            open={open}
-            onOpenChange={setOpen}
-            preview={preview}
-          />
         </>
       }
-    />
+    >
+      <UsageReportDialog open={open} onOpenChange={setOpen} preview={preview} />
+    </ToggleRow>
   );
 }
 
@@ -173,10 +156,10 @@ function UsageReportDialog({
         ) : preview.kind === "ready" ? (
           <div className="grid gap-3">
             <div className="relative">
-              <div className="absolute top-2 right-2 z-10">
+              <div className="absolute end-2 top-2 z-10">
                 <CopyButton value={preview.report.json} />
               </div>
-              <pre className="max-h-[50vh] overflow-auto rounded-xl border border-border bg-surface p-3 pr-12 font-mono text-xs text-muted-foreground">
+              <pre className="max-h-[50vh] overflow-auto rounded-xl border border-border bg-surface p-3 pe-12 font-mono text-xs text-muted-foreground">
                 {preview.report.json}
               </pre>
             </div>

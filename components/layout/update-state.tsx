@@ -22,6 +22,9 @@ export interface RunningUpdate {
   mine: boolean;
   stalled: boolean;
   step: UpdateStep;
+  /** When it started, on this browser's clock. */
+  startedAt: number;
+  typicalSeconds: number;
 }
 
 /** Deplo goes quiet only to restart, so a read that fails around then means the new version is starting. */
@@ -53,6 +56,8 @@ const RUNNING_QUERY = /* GraphQL */ `
       mine
       stalled
       step
+      elapsedSeconds
+      typicalSeconds
     }
   }
 `;
@@ -62,11 +67,17 @@ const RUNNING_POLL_MS = 2000;
 async function readRunning(
   signal?: AbortSignal,
 ): Promise<RunningUpdate | null | undefined> {
-  const res = await gqlAction<
-    { runningDeploUpdate: RunningUpdate | null },
-    RunningUpdate | null
-  >(RUNNING_QUERY, undefined, (d) => d.runningDeploUpdate, { signal });
-  return res.ok ? (res.data ?? null) : undefined;
+  type Read = Omit<RunningUpdate, "startedAt"> & { elapsedSeconds: number };
+  const res = await gqlAction<{ runningDeploUpdate: Read | null }, Read | null>(
+    RUNNING_QUERY,
+    undefined,
+    (d) => d.runningDeploUpdate,
+    { signal },
+  );
+  if (!res.ok) return undefined;
+  if (!res.data) return null;
+  const { elapsedSeconds, ...run } = res.data;
+  return { ...run, startedAt: Date.now() - elapsedSeconds * 1000 };
 }
 
 const UPDATE_QUERY = /* GraphQL */ `
@@ -115,9 +126,13 @@ export function UpdateProvider({
   const [running, setRunning] = React.useState<RunningUpdate | null>(null);
 
   const keep = (r: RunningUpdate | null | undefined) => {
-    setRunning((last) =>
-      r === undefined ? last && whileUnreachable(last) : r,
-    );
+    setRunning((last) => {
+      if (r === undefined) return last && whileUnreachable(last);
+      // Each read counts whole seconds from the server: the first one stands, so the bar never steps back.
+      return r && last?.version === r.version && last.commit === r.commit
+        ? { ...r, startedAt: Math.min(last.startedAt, r.startedAt) }
+        : r;
+    });
   };
   const refresh = React.useCallback(() => readRunning().then(keep), []);
 

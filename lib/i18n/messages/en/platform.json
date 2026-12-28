@@ -8,20 +8,14 @@
   "header": {
     "about": "About"
   },
-  "general": {
-    "instance": "Instance"
-  },
   "access": {
-    "title": "Panel access",
     "address": "Address",
     "backupAddress": "Backup address",
-    "https": "HTTPS",
     "tunnel": "Cloudflare Tunnel",
     "changeAddress": "Change address",
     "moveTo": "Move the panel to {url}?",
     "serveAt": "Serve the panel at {url}?",
     "proxyRestarts": "The proxy restarts: sites on this server are unreachable for a few seconds",
-    "pointsHere": "Points at this server",
     "notPointingHere": "Does not point at this server"
   },
   "address": {
@@ -51,26 +45,17 @@
     "info": "The generated address that answers when your domain does not. Without it, recovering a panel whose domain broke means a command on the server, over SSH.",
     "noServer": "Add this server under Settings, Servers and {brand} generates one.",
     "ownAddress": "This is the panel's own address right now. Give it a domain first.",
-    "routesNowhere": "It routes nowhere. Your domain is the only way to the panel.",
-    "resolvesHere": "It resolves to this server, so it answers with no DNS to set up.",
-    "copy": "Copy the backup address",
-    "reveal": "Reveal the backup address",
-    "hide": "Hide the backup address",
     "confirmTitle": "Turn the backup address off?",
     "confirmBody": "The panel answers at <strong>{host} and nowhere else</strong>.",
     "consequence": "If that domain, its DNS or its certificate breaks, the way back in is a command on the server, over SSH.",
     "confirm": "Turn it off"
   },
   "https": {
-    "info": "The panel is always served over HTTPS. On an IP address or a private network {brand} signs the certificate itself, so the browser warns about it.",
-    "selfSigned": "Self-signed",
     "unencrypted": "Anyone signing in sends their password unencrypted.",
-    "untrusted": "The browser does not recognise this certificate. Give the panel your own address above to get one it does.",
-    "letsEncrypt": "Let's Encrypt issues the certificate, and renews it on its own."
+    "untrusted": "The browser does not recognise the certificate. An address of your own gets one it does."
   },
   "tunnel": {
     "info": "Cloudflare carries the panel's traffic over a connection this server opens, so the panel works behind a home or office router.",
-    "notConnected": "Not connected",
     "unchanged": "The address stays, and Cloudflare starts carrying its traffic.",
     "turnOff": "Turn off the tunnel",
     "turnOn": "Turn on the tunnel",
@@ -79,9 +64,7 @@
     "noteOffDeletes": "{brand} deletes the tunnel and its DNS record in Cloudflare",
     "noteOnCreates": "{brand} creates the tunnel in Cloudflare and points {host} at it",
     "theAddress": "the address",
-    "idle": "Reach the panel through Cloudflare, with no port to open on this server.",
     "unknown": "Cloudflare did not say how the tunnel is doing.",
-    "healthy": "Cloudflare serves {host}, certificate included.",
     "down": "The tunnel is not connected. Check that this server can reach the internet.",
     "setup": {
       "titleChange": "Change the tunnel's address",
@@ -172,8 +155,7 @@
         "restart": "Restarting {product}. Your apps keep running.",
         "start": "Starting the new version."
       },
-      "building": "Building commit {commit}",
-      "updatingTo": "Updating to v{version}",
+      "updatingTo": "Updating to {target}",
       "couldNotUpdate": "{product} could not update itself",
       "couldNotCheck": "Couldn't check for updates",
       "historyFailed": "The release history did not load.",
@@ -191,10 +173,12 @@
       "onCanary": "You're on a canary",
       "onCanaryLine": "v{version}. The next stable version shows up here.",
       "upToDate": "{product} is up to date",
-      "devNone": "You're on {version}. No commit of {branch} has passed every check yet.",
-      "devNewest": "You're on {version}, the newest commit of {branch} that passed every check.",
-      "devNewer": "You're on {version}, newer than every commit of {branch} that passed every check."
-    }
+      "devNone": "{version}. Nothing to install on {branch} yet.",
+      "devNewest": "{version}, the latest on {branch}.",
+      "devNewer": "{version}, ahead of {branch}."
+    },
+    "secondsLeft": "About {count, plural, one {# second} other {# seconds}} left",
+    "minutesLeft": "About {count, plural, one {# minute} other {# minutes}} left"
   },
   "changelog": {
     "unreadable": "Couldn't read the release history",
@@ -240,8 +224,7 @@
     "yesterday": "Yesterday"
   },
   "prefs": {
-    "channel": "Channel",
-    "channelInfo": "Canary versions come out before a version is marked stable.",
+    "channel": "Update channel",
     "channelName": {
       "stable": "Stable",
       "canary": "Canary",
@@ -319,10 +302,8 @@
     "developerMode": "Developer mode has been enabled",
     "title": "About {product}",
     "description": "{product} is <strong>open source</strong>, and so is the software it is built on.",
-    "version": "Version",
     "commit": "Commit",
     "unknown": "Unknown",
-    "license": "License",
     "source": "Source code",
     "licenses": "Open source licenses",
     "failed": "The license list did not load",
@@ -341,13 +322,8 @@
     "noFile": "No license file ships with this package; its source carries the license."
   },
   "facts": {
-    "title": "This instance",
-    "version": "Version",
-    "commit": "Commit",
-    "address": "Address",
     "runsOn": "Runs on",
     "agent": "Server agent",
-    "unknown": "unknown",
     "notAdded": "Not added as a server",
     "profile": "Profile",
     "profiles": {
@@ -358,7 +334,6 @@
   "owner": {
     "title": "Instance owner",
     "info": "The owner is the one account no other admin can demote, suspend or delete. Only they can hand the instance to someone else.",
-    "belongsTo": "This instance belongs to <owner>{name}</owner>.",
     "nobody": "Nobody owns this instance yet.",
     "noOther": "There is no other instance admin to hand it to. Make someone an admin under Users first.",
     "transfer": "Transfer",
@@ -376,45 +351,36 @@
     "code": "Code from your authenticator app",
     "pickError": "Pick an instance admin."
   },
-  "logs": {
-    "title": "Log search range",
-    "info": "A limit on what can be asked for, not on what a server keeps. Logs rotate by size, so an older window can come back empty.",
-    "description": "How far back the time range on a log page can reach.",
-    "unit": "{count, plural, one {day} other {days}}"
-  },
-  "networkLogs": {
-    "connections": {
-      "title": "Connections log",
-      "description": "How long each server keeps the addresses that Apps connect to."
+  "retention": {
+    "title": "How long to keep",
+    "days": "{count, plural, one {day} other {days}}",
+    "perApp": "per App",
+    "logs": {
+      "title": "Logs",
+      "info": "How far back a log page can reach. Logs rotate by size, so an older window can come back empty."
     },
-    "access": {
-      "title": "Visits log",
-      "description": "How long each server keeps who visited its Apps."
-    },
-    "info": "A server keeps at most 10 GB of this log. Past that, the oldest days go first.",
-    "notApplied": "Not changed yet on {servers}: each one takes it when it next connects."
-  },
-  "history": {
-    "summary": "{count, plural, one {# deployment} other {# deployments}} per App · {period} of Activity",
-    "years": "{count, plural, one {# year} other {# years}}",
-    "days": "{count, plural, one {# day} other {# days}}",
     "deployments": {
-      "title": "Deployments kept",
-      "info": "Older ones are removed with their build logs by the regular cleanup.",
-      "description": "How many past deployments of each App stay, with their build logs. The live one and the ones you can roll back to always stay.",
-      "unit": "per App"
+      "title": "Deployments",
+      "info": "Past ones of each App, with their build logs. The live one and the ones you can roll back to always stay."
     },
     "activity": {
-      "title": "Activity kept",
-      "info": "Older entries are removed by the regular cleanup.",
-      "description": "How long an Activity entry stays, in every team.",
-      "unit": "days"
-    }
+      "title": "Activity",
+      "info": "How long an entry stays, in every team."
+    },
+    "connections": {
+      "title": "Connections",
+      "info": "The addresses Apps connect to, up to 10 GB on each server."
+    },
+    "access": {
+      "title": "Visits",
+      "info": "Who visited the Apps, up to 10 GB on each server."
+    },
+    "notApplied": "Not changed yet on {servers}: each one takes it when it next connects."
   },
   "usage": {
-    "title": "Anonymous usage statistics",
+    "title": "Usage statistics",
     "info": "Off stops the next report and clears the instance id, so turning it on again starts a history that cannot be joined to the old one.",
-    "description": "One report a day with versions, counts and feature switches, and nothing that names this instance.",
+    "description": "One anonymous report a day with versions, counts and feature switches, and nothing that names this instance.",
     "forcedOff": "Turned off by the install",
     "lastSent": "Last sent: {when}",
     "never": "Never",
@@ -429,21 +395,11 @@
     },
     "recipient": "Anonymous usage statistics go to {product}, the software this platform runs on."
   },
-  "securityUpdates": {
-    "title": "Security updates",
-    "info": "{brand} sends OSV.dev the name and version of each package your apps use, nothing that names your apps or this {brand}.",
-    "failing": "Couldn't reach OSV.dev since {since}.",
-    "checked": "Checks every app and database. Last checked {ago}.",
-    "notChecked": "Checks every app and database. Not checked yet."
-  },
   "betaFeatures": {
-    "title": "Beta features",
-    "description": "Features still in testing, for every team. Turn on the ones you want.",
     "features": {
       "extensions": {
         "label": "Extensions",
-        "description": "Install packages that add features to the panel.",
-        "inUse": "{count, plural, one {# installed} other {# installed}}"
+        "description": "Install packages that add features to the panel."
       }
     }
   },

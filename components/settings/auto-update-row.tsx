@@ -38,7 +38,7 @@ import { TimezonePicker } from "@/components/servers/timezone-picker";
 import { gqlAction } from "@/lib/graphql-client";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
-import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import { ToggleRow } from "@/components/settings/deplo-settings-panel/general-parts";
 import { daysAndClock, slotHours } from "@/lib/auto-updates/window";
 import type { AutoUpdateStatus } from "@/lib/data/auto-updates";
 import type { Messages } from "@/lib/i18n/catalog";
@@ -126,36 +126,15 @@ export const asksRisk = (
   s: Pick<AutoUpdateStatus, "enabled" | "blockedBy" | "prerelease">,
 ) => s.blockedBy === "canary" || (s.prerelease && !s.enabled);
 
-function useRow() {
+/** Shown while the schedule is read, or with why it could not be. */
+export function AutoUpdateRowPending({ error }: { error: string | null }) {
   const t = useTranslations("platform.autoUpdate");
-  return {
-    icon: Clock,
-    title: t("title"),
-    htmlFor: "auto-updates",
-    info: t("info"),
-    docs: "upgrade.automatic",
-  } as const;
-}
-
-export function AutoUpdateRowSkeleton() {
-  const t = useTranslations("platform.autoUpdate");
-  const row = useRow();
+  const off = <Switch checked={false} disabled aria-label={t("title")} />;
   return (
-    <SettingItem
-      {...row}
-      description={
-        <Bone>
-          {t("line.nextCheck", {
-            when: "today at 03:00",
-            timezone: "Europe/Rome",
-          })}
-        </Bone>
-      }
-      control={
-        <Bone box>
-          <Switch checked={false} disabled aria-hidden />
-        </Bone>
-      }
+    <ToggleRow
+      title={t("title")}
+      note={error}
+      control={error ? off : <Bone box>{off}</Bone>}
     />
   );
 }
@@ -171,7 +150,6 @@ export function AutoUpdateRow({
 }) {
   const t = useTranslations("platform.autoUpdate");
   const format = useFormatter();
-  const row = useRow();
   const [pending, startTransition] = React.useTransition();
   const [editing, setEditing] = React.useState(false);
   const adopted = React.useRef(false);
@@ -226,29 +204,34 @@ export function AutoUpdateRow({
     next && status.installsAt && status.enabled && !blocked,
   );
 
+  const line = autoUpdateLine(t, format, status, next, new Date());
+  const needsALook =
+    status.blockedBy === "provider" ||
+    status.blockedBy === "host" ||
+    Boolean(status.enabled && next && status.heldReason);
+
   return (
-    <SettingItem
-      {...row}
+    <ToggleRow
       id="auto-updates-row"
       changed={draft.dirty}
-      description={autoUpdateLine(t, format, status, next, new Date())}
+      title={t("title")}
+      htmlFor="auto-updates"
+      docs="upgrade.automatic"
+      info={
+        <>
+          {line} {t("info")}
+        </>
+      }
+      note={needsALook ? line : null}
       control={
         <>
-          <Switch
-            id="auto-updates"
-            checked={draft.value && !blocked}
-            disabled={(blocked && status.blockedBy !== "canary") || pending}
-            onCheckedChange={(on) =>
-              on && asksRisk(status) ? setForcing(true) : draft.set(on)
-            }
-          />
           {!blocked && status.enabled && !status.prerelease && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="-mr-1 text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground"
                   aria-label={t("options")}
                   disabled={pending}
                 >
@@ -269,6 +252,14 @@ export function AutoUpdateRow({
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          <Switch
+            id="auto-updates"
+            checked={draft.value && !blocked}
+            disabled={(blocked && status.blockedBy !== "canary") || pending}
+            onCheckedChange={(on) =>
+              on && asksRisk(status) ? setForcing(true) : draft.set(on)
+            }
+          />
         </>
       }
     >
@@ -294,7 +285,7 @@ export function AutoUpdateRow({
           return res;
         }}
       />
-    </SettingItem>
+    </ToggleRow>
   );
 }
 

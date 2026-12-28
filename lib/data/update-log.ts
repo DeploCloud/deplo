@@ -96,7 +96,41 @@ export async function openUpdate(now = Date.now()): Promise<OpenUpdate | null> {
 export type RunningDeploUpdate = Omit<OpenUpdate, "actorId" | "at"> & {
   mine: boolean;
   step: UpdateStep;
+  elapsedSeconds: number;
+  typicalSeconds: number;
 };
+
+// Until this instance has updated itself once.
+const FIRST_UPDATE_SECONDS = { commit: 180, release: 90 };
+const LEARNS_FROM = 5;
+
+/** How long the last updates of this kind took here: the middle one, so a slow night does not count. */
+async function typicalSeconds(kind: "commit" | "release"): Promise<number> {
+  const rows = await getDb()
+    .select({
+      to: deploUpdateLog.toVersion,
+      at: deploUpdateLog.at,
+      finishedAt: deploUpdateLog.finishedAt,
+    })
+    .from(deploUpdateLog)
+    .where(
+      and(
+        eq(deploUpdateLog.outcome, "updated"),
+        inArray(deploUpdateLog.trigger, ["button", "automatic"]),
+      ),
+    )
+    .orderBy(desc(deploUpdateLog.at))
+    .limit(MAX_ENTRIES);
+  const took = rows
+    .filter((r) => DEV_LABEL.test(r.to) === (kind === "commit"))
+    .map((r) => (Date.parse(r.finishedAt ?? "") - Date.parse(r.at)) / 1000)
+    .filter((s) => s > 0)
+    .slice(0, LEARNS_FROM)
+    .sort((a, b) => a - b);
+  return Math.round(
+    took[Math.floor(took.length / 2)] ?? FIRST_UPDATE_SECONDS[kind],
+  );
+}
 
 export async function runningDeploUpdate(): Promise<RunningDeploUpdate | null> {
   await requireInstanceAdmin();
@@ -108,6 +142,11 @@ export async function runningDeploUpdate(): Promise<RunningDeploUpdate | null> {
     ...rest,
     mine: actorId !== null && actorId === user?.id,
     step: (await readUpdateStep(at)) ?? (open.commit ? "build" : "check"),
+    elapsedSeconds: Math.max(
+      0,
+      Math.round((Date.now() - Date.parse(at)) / 1000),
+    ),
+    typicalSeconds: await typicalSeconds(open.commit ? "commit" : "release"),
   };
 }
 

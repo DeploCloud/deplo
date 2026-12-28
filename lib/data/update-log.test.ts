@@ -254,6 +254,43 @@ test("an update under way says its step, never the one an earlier update left", 
   }
 });
 
+test("an update under way says how long the last ones of its kind took", async () => {
+  const row = (toVersion: string, minutesAgo: number, seconds?: number) => {
+    const at = Date.now() - minutesAgo * 60_000;
+    return {
+      id: newRowId(),
+      trigger: "button",
+      outcome: seconds === undefined ? "running" : "updated",
+      fromVersion: HERE,
+      toVersion,
+      at: new Date(at).toISOString(),
+      finishedAt:
+        seconds === undefined
+          ? null
+          : new Date(at + seconds * 1000).toISOString(),
+    };
+  };
+  await db.insert(deploUpdateLog).values(row("v99.0.0", 1));
+  const first = await asAdmin(runningDeploUpdate);
+  assert.equal(first?.typicalSeconds, 90, "nothing to learn from yet");
+  assert.ok(first!.elapsedSeconds >= 60 && first!.elapsedSeconds < 70);
+
+  await db
+    .insert(deploUpdateLog)
+    .values([
+      row("v98.0.0", 10, 50),
+      row("v97.0.0", 20, 900),
+      row("v96.0.0", 30, 60),
+      row("v98.0.0 (dev abc1234)", 40, 300),
+      { ...row("v95.0.0", 50, 1), trigger: "host" },
+      { ...row("v94.0.0", 60, 5), outcome: "failed" },
+    ]);
+  assert.equal((await asAdmin(runningDeploUpdate))?.typicalSeconds, 60);
+  await pg.exec("delete from deplo_update_log where outcome = 'running';");
+  await db.insert(deploUpdateLog).values(row("v99.0.0 (dev def5678)", 1));
+  assert.equal((await asAdmin(runningDeploUpdate))?.typicalSeconds, 300);
+});
+
 test("a release stalls after ten minutes, a commit build gets the half hour", async () => {
   const now = Date.now();
   const open = async (toVersion: string, minutesAgo: number) => {

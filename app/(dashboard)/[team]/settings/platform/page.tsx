@@ -15,7 +15,6 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { canExposePorts, isInstanceAdmin } from "@/lib/membership";
 import { reportedAgentVersion } from "@/lib/version";
 import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
-import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
 import { canaryReleasesEnabled } from "@/lib/data/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
@@ -91,7 +90,6 @@ export default async function DeploSettingsPage(
     servers,
     fleet,
     viewer,
-    security,
     developerMode,
     migrations,
     canary,
@@ -104,7 +102,6 @@ export default async function DeploSettingsPage(
     listAllServers(),
     fleetAgentStatus(),
     getCurrentUser(),
-    securityUpdatesStatus(),
     readDeveloperMode(),
     migrationsTab(),
     canaryReleasesEnabled(),
@@ -125,15 +122,7 @@ export default async function DeploSettingsPage(
 
   const owner = users.find((u) => u.isInstanceOwner);
 
-  const hosts = servers
-    .filter((s) => !s.importOnly)
-    .map((s) => ({
-      name: s.name,
-      deploHost: isDeploHostServer(s),
-      agentVersion: reportedAgentVersion(s),
-      dockerVersion: s.dockerVersion,
-      hostArch: s.hostArch,
-    }));
+  const host = servers.find((s) => !s.importOnly && isDeploHostServer(s));
 
   return (
     <div className="space-y-3">
@@ -143,22 +132,28 @@ export default async function DeploSettingsPage(
           canary,
           enabled: developerMode.enabled,
         }}
+        facts={{
+          host: settings.deploHostName,
+          agent: (host && reportedAgentVersion(host)) ?? fleet.expected,
+          profile,
+          owner: {
+            name: settings.ownerName,
+            avatarUrl: owner?.avatarUrl ?? null,
+            viewerIsOwner,
+            viewerTwoFactorEnabled: viewer?.twoFactorEnabled ?? false,
+            candidates: ownerCandidates,
+          },
+        }}
       />
       <DeploSettingsPanel
         settings={settings}
-        viewerIsOwner={viewerIsOwner}
-        viewerTwoFactorEnabled={viewer?.twoFactorEnabled ?? false}
-        ownerCandidates={ownerCandidates}
-        ownerAvatarUrl={owner?.avatarUrl ?? null}
         fleet={fleet}
-        hosts={hosts}
-        security={security}
+        canary={canary}
         developerMode={developerMode}
         betaFeatures={betaFeatures}
         migrations={migrations}
         branding={branding}
         email={email}
-        profile={profile}
         networkLogDays={profile === "hosting" ? await networkLogDays() : null}
       />
     </div>

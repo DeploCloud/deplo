@@ -9,7 +9,7 @@ import {
 import {
   UnitNumberInput,
   emptyNumber,
-} from "@/components/settings/logs-retention-card";
+} from "@/components/settings/unit-number-input";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 

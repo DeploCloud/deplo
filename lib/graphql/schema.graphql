@@ -7961,6 +7961,7 @@ type RunningDeploUpdate {
 
   """Developer mode's commit being built, abbreviated."""
   commit: String
+  elapsedSeconds: Int
   logPath: String
 
   """Started by the signed-in user."""
@@ -7969,6 +7970,9 @@ type RunningDeploUpdate {
   """Running well past the time it takes, so Update is offered again."""
   stalled: Boolean
   step: DeploUpdateStep
+
+  """How long the last updates of this kind took here."""
+  typicalSeconds: Int
   version: String
 }
 

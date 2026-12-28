@@ -72,6 +72,33 @@ export const GLOBE_DONE = 6;
 
 const RELEASE_STEPS = ["check", "backup", "download", "restart", "start"];
 const COMMIT_STEPS = ["build", "check", "backup", "restart", "start"];
+// Where each step starts, as a share of the whole update: measured on real ones.
+const STEP_STARTS: Record<string, Partial<Record<UpdateStep, number>>> = {
+  commit: { build: 0, check: 0.68, backup: 0.72, restart: 0.77, start: 0.8 },
+  release: {
+    check: 0,
+    backup: 0.08,
+    download: 0.14,
+    restart: 0.6,
+    start: 0.65,
+  },
+};
+
+/** The step under way says between which two marks the update is, the time gone by where in between. */
+export function updateProgress(
+  run: Pick<RunningUpdate, "commit" | "step" | "startedAt" | "typicalSeconds">,
+  now: number,
+): { percent: number; secondsLeft: number } {
+  const starts = Object.values(STEP_STARTS[run.commit ? "commit" : "release"]);
+  const at = Math.max(0, stopOf(run.step, !!run.commit));
+  const gone = (now - run.startedAt) / 1000 / run.typicalSeconds;
+  const share = Math.min(starts[at + 1] ?? 0.99, Math.max(starts[at], gone, 0));
+  return {
+    percent: Math.floor(share * 100),
+    secondsLeft: Math.round((1 - share) * run.typicalSeconds),
+  };
+}
+
 const stopOf = (step: UpdateStep, commit: boolean) =>
   (commit ? COMMIT_STEPS : RELEASE_STEPS).indexOf(step);
 
@@ -133,9 +160,9 @@ export function heroState(
         : `${t("automatic")} `;
     return {
       tone: "busy",
-      title: updating.commit
-        ? t("building", { commit: updating.commit.slice(0, 7) })
-        : t("updatingTo", { version: updating.version }),
+      title: t("updatingTo", {
+        target: updating.commit?.slice(0, 7) ?? `v${updating.version}`,
+      }),
       line: `${who}${t(`step.${updating.step}`, { product })}${
         updating.step === "start" ? ` ${t("reloads", { product })}` : ""
       }`,
