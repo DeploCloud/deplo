@@ -16,6 +16,8 @@ import type { SourceDbKind } from "../../migration/model";
 import type { SourceDatabase } from "../../migration/model";
 import { mapResources } from "../../migration/map/app-settings";
 import { mapDatabase } from "../../migration/map/databases";
+import { databaseHostClash, hostNameClaims } from "../host-name-claims";
+import { databaseSlug } from "../databases/validate";
 import { setDatabaseMounts } from "../databases/mounts";
 import { createDatabase } from "../databases/provision";
 import { generateAvailableDbPort } from "../databases/server-ports";
@@ -143,7 +145,15 @@ export async function importDatabaseService(
     );
     return;
   }
-  if (clash) {
+  const claims = await hostNameClaims();
+  // Another team's database counts too: on one server both would be one stack. No server yet means any.
+  const hostTaken = (candidate: string) =>
+    (serverId ? [serverId] : ["", ...claims.databases.map((d) => d.serverId)])
+      .map((id) => ({ id, name: "" }))
+      .some((on) =>
+        databaseHostClash(`db-${databaseSlug(candidate)}`, on, claims),
+      );
+  if (clash || hostTaken(spec.name)) {
     const suffix =
       (opts.projectName ?? "")
         .toLowerCase()
@@ -151,9 +161,12 @@ export async function importDatabaseService(
         .replace(/^-+|-+$/g, "") || "2";
     const base = `${spec.name.trim()}-${suffix}`;
     let candidate = base;
-    for (let n = 2; await taken(candidate); n++) candidate = `${base}-${n}`;
+    for (let n = 2; (await taken(candidate)) || hostTaken(candidate); n++)
+      candidate = `${base}-${n}`;
     notes.push(
-      `This team already has a database called ${spec.name}, so this one is ${candidate}.`,
+      clash
+        ? `This team already has a database called ${spec.name}, so this one is ${candidate}.`
+        : `The name ${spec.name} is already taken on this server, so this database is ${candidate}.`,
     );
     spec.name = candidate;
   }

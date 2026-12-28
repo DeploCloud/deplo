@@ -13,7 +13,7 @@ import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { ALL_CAPABILITIES } from "../../types/identity";
 import { getMigrationRun } from "./run-queries";
 import { writeTeamCeiling } from "../team-lifecycle/ceiling";
-import { TEAM_A, USER_1 } from "../identity-test-helpers";
+import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { SERVER_1 } from "../app-graph-test-helpers";
 import { seedDatabase, settleProvisioning } from "../backup-test-helpers";
 import { importMigrationProject } from "./project-import";
@@ -286,6 +286,25 @@ test("a name another Environment uses hides nothing, and a second import finds i
     (await db.select().from(databasesTable)).map((d) => d.name).sort(),
     ["blink-db", "blink-db-blink"],
   );
+});
+
+test("a name another team's database holds on that server gives this one another name", async () => {
+  await provisionServer1(db);
+  await seedDatabase(db, {
+    id: "db_other_team",
+    name: "blink-db",
+    teamId: TEAM_B,
+  });
+  const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(runId, "dok-prj-blink");
+  await settleProvisioning(db);
+
+  const mine = (await db.select().from(databasesTable)).find(
+    (d) => d.teamId === TEAM_A,
+  );
+  assert.equal(mine?.name, "blink-db-blink");
+  assert.equal(mine?.host, "db-blink-db-blink");
+  assert.match(await notesOf(runId), /already taken on this server/);
 });
 
 test("an imported database lands in the Environment its apps did", async () => {
