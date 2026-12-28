@@ -20,12 +20,19 @@ const escape = (s: string) =>
       ]!,
   );
 
+// Not every mail client makes a bare address clickable. Runs on escaped text.
+const linked = (s: string) =>
+  s.replace(
+    /https?:\/\/(?:&amp;|[^\s<&])*(?:&amp;|[^\s<&.,;:!?)])/g,
+    (url) => `<a href="${url}">${url}</a>`,
+  );
+
 const paragraphs = (s: string) =>
   s
     .split(/\n{2,}/)
     .map(
       (p) =>
-        `<p style="margin:0 0 16px">${escape(p).replace(/\n/g, "<br>")}</p>`,
+        `<p style="margin:0 0 16px">${linked(escape(p)).replace(/\n/g, "<br>")}</p>`,
     )
     .join("");
 
