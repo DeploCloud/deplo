@@ -29,7 +29,6 @@ export default async function AiAgentsPage() {
         graphic={<AgentsLockedArt />}
         title={nav("aiAgents")}
         description={t("description")}
-        what={t("what")}
       />
     );
   }

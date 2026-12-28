@@ -176,7 +176,6 @@
   "resources": {
     "title": "Recursos",
     "description": "O que o plano da sua equipe inclui e o que as Apps e bancos de dados dela usam agora.",
-    "outsideWhat": "os recursos da sua equipe",
     "empty": {
       "title": "Nenhum plano de recursos",
       "description": "Nenhum plano foi definido para sua equipe."

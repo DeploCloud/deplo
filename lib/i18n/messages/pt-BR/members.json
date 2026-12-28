@@ -12,7 +12,6 @@
   "list": {
     "title": "Membros",
     "description": "As pessoas que podem acessar as Apps e os recursos desta equipe.",
-    "outsideWhat": "A lista de membros",
     "manageUsers": "Gerenciar usuários",
     "add": "Adicionar membro",
     "search": "Buscar membros",
@@ -110,7 +109,6 @@
   "roles": {
     "title": "Funções",
     "description": "O que um membro pode fazer nesta equipe. Atribua uma função a cada membro na página Membros.",
-    "outsideWhat": "As funções da equipe",
     "newTitle": "Nova função",
     "pickTitle": "Escolha uma função para ver o que ela concede",
     "pickManage": "Todas as funções estão à esquerda. Abra uma para mudar as permissões dela, todos que a têm são atualizados, ou crie uma nova do zero ou a partir de uma função que já existe.",

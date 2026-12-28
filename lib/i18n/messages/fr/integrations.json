@@ -2,8 +2,7 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Connectez les hôtes où est hébergé votre code, pour les imports et les deploys automatiques.",
-      "outsideWhat": "Les connexions Git"
+      "description": "Connectez les hôtes où est hébergé votre code, pour les imports et les deploys automatiques."
     },
     "connect": "Connecter",
     "working": "{name} fonctionne",
@@ -103,7 +102,6 @@
   "notifications": {
     "title": "Notifications",
     "description": "Choisissez un canal, puis ce dont il doit vous avertir.",
-    "outsideWhat": "Les canaux de notification de l'équipe",
     "addChannel": "Ajouter un canal",
     "saved": "Canal enregistré",
     "added": "Canal ajouté",

@@ -2,8 +2,7 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Verbinde die Hosts, auf denen dein Code liegt, für Importe und automatische Deployments.",
-      "outsideWhat": "Git-Verbindungen"
+      "description": "Verbinde die Hosts, auf denen dein Code liegt, für Importe und automatische Deployments."
     },
     "connect": "Verbinden",
     "working": "{name} funktioniert",
@@ -103,7 +102,6 @@
   "notifications": {
     "title": "Benachrichtigungen",
     "description": "Wähle einen Kanal und dann, worüber er dich informieren soll.",
-    "outsideWhat": "Die Benachrichtigungskanäle des Teams",
     "addChannel": "Kanal hinzufügen",
     "saved": "Kanal gespeichert",
     "added": "Kanal hinzugefügt",

@@ -1,7 +1,6 @@
 {
   "page": {
-    "description": "Connectez vos agents IA à {brand}, avec une connexion que vous seul contrôlez. Elle atteint chaque équipe qui l'autorise.",
-    "what": "La connexion MCP"
+    "description": "Connectez vos agents IA à {brand}, avec une connexion que vous seul contrôlez. Elle atteint chaque équipe qui l'autorise."
   },
   "agents": {
     "claude-web": {

@@ -12,7 +12,6 @@
   "list": {
     "title": "Membri",
     "description": "Le persone che possono accedere alle App e alle risorse di questo team.",
-    "outsideWhat": "L'elenco dei membri",
     "manageUsers": "Gestisci utenti",
     "add": "Aggiungi membro",
     "search": "Cerca membri",
@@ -110,7 +109,6 @@
   "roles": {
     "title": "Ruoli",
     "description": "Cosa può fare un membro in questo team. Assegna un ruolo a ogni membro nella pagina Membri.",
-    "outsideWhat": "I ruoli del team",
     "newTitle": "Nuovo ruolo",
     "pickTitle": "Scegli un ruolo per vedere cosa concede",
     "pickManage": "Ogni ruolo è a sinistra. Aprine uno per cambiarne i permessi, e chi lo ha viene aggiornato, o creane uno nuovo da zero o da un ruolo esistente.",

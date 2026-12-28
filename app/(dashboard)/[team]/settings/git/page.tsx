@@ -33,7 +33,6 @@ export default async function SettingsGitPage(props: {
         graphic={<GitLockedArt />}
         title={t("title")}
         description={t("description")}
-        what={t("outsideWhat")}
       />
     );
   const githubApps = await listGithubApps();

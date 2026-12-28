@@ -12,7 +12,6 @@
   "list": {
     "title": "Mitglieder",
     "description": "Die Personen, die auf die Apps und Ressourcen dieses Teams zugreifen können.",
-    "outsideWhat": "Die Mitgliederliste",
     "manageUsers": "Benutzer verwalten",
     "add": "Mitglied hinzufügen",
     "search": "Mitglieder suchen",
@@ -110,7 +109,6 @@
   "roles": {
     "title": "Rollen",
     "description": "Was ein Mitglied in diesem Team tun kann. Weise jedem Mitglied auf der Seite Mitglieder eine Rolle zu.",
-    "outsideWhat": "Die Rollen des Teams",
     "newTitle": "Neue Rolle",
     "pickTitle": "Wähle eine Rolle, um zu sehen, was sie gewährt",
     "pickManage": "Alle Rollen stehen links. Öffne eine, um ihre Berechtigungen zu ändern, alle, die sie haben, werden aktualisiert, oder beginne eine neue von Grund auf oder auf Basis einer vorhandenen Rolle.",

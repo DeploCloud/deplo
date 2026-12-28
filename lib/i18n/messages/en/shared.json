@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Outside your access",
-    "description": "Your role reaches part of this team. {what} belongs to the whole of it."
+    "description": "Your role reaches part of this team. This page is for roles that reach all of it."
   },
   "recopy": {
     "nothingLeft": "{panel} has nothing left for {name}, so there is nothing to copy.",

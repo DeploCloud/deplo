@@ -21,7 +21,6 @@ export default async function SettingsRegistriesPage() {
         graphic={<RegistriesLockedArt />}
         title={t("title")}
         description={t("description")}
-        what={t("title")}
       />
     );
   }

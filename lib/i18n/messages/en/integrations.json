@@ -2,8 +2,7 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Connect the hosts your code lives on, for imports and auto-deploys.",
-      "outsideWhat": "Git connections"
+      "description": "Connect the hosts your code lives on, for imports and auto-deploys."
     },
     "connect": "Connect",
     "working": "{name} is working",
@@ -103,7 +102,6 @@
   "notifications": {
     "title": "Notifications",
     "description": "Pick a channel, then pick what it should tell you about.",
-    "outsideWhat": "The team's notification channels",
     "addChannel": "Add channel",
     "saved": "Channel saved",
     "added": "Channel added",

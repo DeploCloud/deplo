@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Hors de votre accès",
-    "description": "Votre rôle couvre une partie de cette équipe. {what} concerne l'équipe entière."
+    "description": "Votre rôle couvre une partie de cette équipe. Cette page est réservée aux rôles qui la couvrent entièrement."
   },
   "recopy": {
     "nothingLeft": "{panel} n'a plus rien pour {name}, il n'y a donc rien à copier.",

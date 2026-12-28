@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Fuera de tu acceso",
-    "description": "Tu rol solo alcanza una parte de este equipo. {what} pertenece al equipo entero."
+    "description": "Tu rol solo alcanza una parte de este equipo. Esta página es para los roles que lo alcanzan entero."
   },
   "recopy": {
     "nothingLeft": "{panel} ya no tiene nada de {name}, así que no hay nada que copiar.",

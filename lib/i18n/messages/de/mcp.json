@@ -1,7 +1,6 @@
 {
   "page": {
-    "description": "Verbinde deine KI-Agenten mit {brand}, über eine Verbindung, die nur du kontrollierst. Sie erreicht jedes Team, das es erlaubt.",
-    "what": "Die MCP-Verbindung"
+    "description": "Verbinde deine KI-Agenten mit {brand}, über eine Verbindung, die nur du kontrollierst. Sie erreicht jedes Team, das es erlaubt."
   },
   "agents": {
     "claude-web": {

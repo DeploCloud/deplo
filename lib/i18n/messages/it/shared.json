@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Fuori dai tuoi permessi",
-    "description": "Il tuo ruolo raggiunge solo una parte di questo team. {what} appartiene al team intero."
+    "description": "Il tuo ruolo raggiunge solo una parte di questo team. Questa pagina è per i ruoli che lo raggiungono tutto."
   },
   "recopy": {
     "nothingLeft": "{panel} non ha più niente per {name}, quindi non c'è niente da copiare.",

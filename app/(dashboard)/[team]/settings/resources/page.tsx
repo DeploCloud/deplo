@@ -24,7 +24,6 @@ export default async function SettingsResourcesPage() {
         graphic={<ResourcesLockedArt />}
         title={t("title")}
         description={t("description")}
-        what={t("outsideWhat")}
       />
     );
   const [resources, canApps, canDatabases, network, subnets, hosting] =

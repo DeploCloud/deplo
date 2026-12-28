@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Fora do seu acesso",
-    "description": "Sua função cobre só uma parte desta equipe. {what} pertence à equipe inteira."
+    "description": "Sua função cobre só uma parte desta equipe. Esta página é para funções que a cobrem inteira."
   },
   "recopy": {
     "nothingLeft": "{panel} não tem mais nada de {name}, então não há o que copiar.",

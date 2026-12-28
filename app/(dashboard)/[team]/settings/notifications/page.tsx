@@ -27,7 +27,6 @@ export default async function SettingsNotificationsPage() {
         graphic={<NotificationsLockedArt />}
         title={t("title")}
         description={t("description")}
-        what={t("outsideWhat")}
       />
     );
   const [channels, vapidPublicKey, team] = await Promise.all([

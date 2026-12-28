@@ -2,8 +2,7 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Collega gli host dove vive il tuo codice, per importarlo e fare il deploy automatico.",
-      "outsideWhat": "Le connessioni Git"
+      "description": "Collega gli host dove vive il tuo codice, per importarlo e fare il deploy automatico."
     },
     "connect": "Collega",
     "working": "{name} funziona",
@@ -103,7 +102,6 @@
   "notifications": {
     "title": "Notifiche",
     "description": "Scegli un canale, poi scegli di cosa deve avvisarti.",
-    "outsideWhat": "I canali di notifica del team",
     "addChannel": "Aggiungi canale",
     "saved": "Canale salvato",
     "added": "Canale aggiunto",

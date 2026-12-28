@@ -1,7 +1,6 @@
 {
   "page": {
-    "description": "Connect your AI agents to {brand}, with a connection only you control. It reaches every team that allows it.",
-    "what": "The MCP connect flow"
+    "description": "Connect your AI agents to {brand}, with a connection only you control. It reaches every team that allows it."
   },
   "agents": {
     "claude-web": {

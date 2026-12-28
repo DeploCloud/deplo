@@ -155,8 +155,8 @@ export const GitLockedArt = art("gitLocked", [
 
 export const RegistriesLockedArt = art("registriesLocked", [
   crate(X(0), { icon: Container }),
-  crate(X(1.3), { icon: Container }),
-  padlock(X(2.1, -0.2)),
+  crate(X(1.75), { icon: Container }),
+  padlock(X(2.6, -0.2)),
 ]);
 
 export const MembersLockedArt = art("membersLocked", [

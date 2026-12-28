@@ -1,7 +1,6 @@
 {
   "page": {
-    "description": "Conecte seus agentes de IA ao {brand}, com uma conexão que só você controla. Ela alcança cada equipe que permite isso.",
-    "what": "A conexão MCP"
+    "description": "Conecte seus agentes de IA ao {brand}, com uma conexão que só você controla. Ela alcança cada equipe que permite isso."
   },
   "agents": {
     "claude-web": {

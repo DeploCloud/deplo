@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Außerhalb deines Zugriffs",
-    "description": "Deine Rolle reicht nur für einen Teil dieses Teams. {what} gehört zum ganzen Team."
+    "description": "Deine Rolle reicht nur für einen Teil dieses Teams. Diese Seite ist für Rollen, die für das ganze Team gelten."
   },
   "recopy": {
     "nothingLeft": "{panel} hat für {name} nichts mehr, also gibt es nichts zu kopieren.",

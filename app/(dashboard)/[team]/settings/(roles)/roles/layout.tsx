@@ -16,7 +16,6 @@ export default async function RolesLayout({
         graphic={<RolesLockedArt />}
         title={t("title")}
         description={t("description")}
-        what={t("outsideWhat")}
       />
     );
   }
