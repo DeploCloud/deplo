@@ -13,12 +13,12 @@ import {
   Bot,
   FileLock2,
   SlidersHorizontal,
-  Layers,
   Puzzle,
   Gauge,
   FileSearch,
 } from "lucide-react";
 
+import { PlatformIcon } from "@/components/brand/platform-icon";
 import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 
 import { backSection, type NavSection } from "./nav-item";
@@ -163,7 +163,7 @@ export const SETTINGS_NAV: NavSection[] = [
       {
         label: "instance",
         href: "/settings/platform",
-        icon: Layers,
+        icon: PlatformIcon,
         tooltip: "instance",
         requiresAdmin: true,
       },

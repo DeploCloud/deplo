@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { Layers } from "lucide-react";
+import { PlatformIcon } from "@/components/brand/platform-icon";
 
 import { segmentLabelKey, sidebarMenuFor } from "./nav-config/active-route";
 import { appNav, appSettingsNav, type AppNavFlags } from "./nav-config/app-nav";
@@ -194,7 +194,7 @@ test("System closes on Deplo, wearing the mark", () => {
       "/settings/platform",
     ],
   );
-  assert.equal(system.items.at(-1)?.icon, Layers);
+  assert.equal(system.items.at(-1)?.icon, PlatformIcon);
 });
 
 test("Network logs shows only to an admin of a hosting instance", () => {
