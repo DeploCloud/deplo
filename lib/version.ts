@@ -19,6 +19,11 @@ export const UPDATE_STOP: boolean = agentPin.updateStop;
 export const REQUIRED_STOP: string | null =
   bareVersion(agentPin.requiresStop) || null;
 
+/** The manual step this release asked for: who runs it has already taken it. */
+export const MANUAL_STEP_TAKEN: string | undefined = (
+  agentPin as { manualUpdate?: string }
+).manualUpdate;
+
 export const AGENT_TOO_OLD_MESSAGE =
   "This server is being updated. Deplo retries on its own; an instance admin can retry it now.";
 

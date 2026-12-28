@@ -13,7 +13,7 @@ import { runWithIdentity } from "../auth/request-context";
 import { captureFetch } from "../notify/fetch-capture-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import { CONTROL_PLANE_UPDATE_CAPABILITY } from "../infra/agent-client/hello-capabilities";
-import { DEPLO_VERSION, versionTag } from "../version";
+import { DEPLO_VERSION, MANUAL_STEP_TAKEN, versionTag } from "../version";
 import {
   seedIdentity,
   TRUNCATE_IDENTITY,
@@ -445,6 +445,21 @@ test("a release that declares a manual step says so on the update it would insta
     const info = await asAdmin(getUpdateInfo);
     assert.equal(info.next, "v99.0.0");
     assert.equal(info.manualUpdate, "Read the notes first.");
+  } finally {
+    capture.restore();
+  }
+});
+
+test("the step the installed release already asked for is not asked again", async () => {
+  assert.ok(
+    MANUAL_STEP_TAKEN,
+    "0.9 can update straight to this release: keep it",
+  );
+  const capture = github({ manualUpdate: MANUAL_STEP_TAKEN });
+  try {
+    const info = await asAdmin(getUpdateInfo);
+    assert.equal(info.next, "v99.0.0");
+    assert.equal(info.manualUpdate, null);
   } finally {
     capture.restore();
   }

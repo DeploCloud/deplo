@@ -6,6 +6,7 @@ import {
   DEPLO_VERSION,
   DEPLO_REPO,
   isNewer,
+  MANUAL_STEP_TAKEN,
   newestVersion,
   rankedCurrent,
   versionTag,
@@ -297,7 +298,7 @@ async function checkReleases(
     : null;
   return {
     ...newest,
-    manualUpdate: manual ?? null,
+    manualUpdate: manual && manual !== MANUAL_STEP_TAKEN ? manual : null,
     nextPublishedAt:
       route.next === tag
         ? newest.publishedAt
