@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { StepShell } from "@/components/settings/migrations/step-shell";
 import type { TakeoverMode } from "@/components/settings/migrations/steps";
 import { Spinner } from "@/components/ui/spinner";
+import { panelFollower } from "./follow-panel";
 
 const STATUS = /* GraphQL */ `
   query TakeoverStatus {
@@ -72,7 +73,6 @@ export type TakeoverState =
 
 const POLL_MS = 3000;
 const SLOW_MS = 60_000;
-const DEAD_MS = 90_000;
 const CERT_GRACE_MS = 180_000;
 
 export function takeoverLandingUrl(finalUrl: string, platformLabel: string) {
@@ -309,7 +309,7 @@ function TakeoverWaiting({
     let live = true;
     const started = Date.now();
     let removedAt: number | null = null;
-    let deadSince: number | null = null;
+    let follow: ReturnType<typeof panelFollower> | null = null;
     const tick = async (signal: AbortSignal) => {
       try {
         const d = await gql<{ takeover: { state: TakeoverState } | null }>(
@@ -318,22 +318,19 @@ function TakeoverWaiting({
           signal,
         );
         if (!live) return;
-        deadSince = null;
+        follow = null;
         const s = d.takeover?.state;
         if (s === "removed") removedAt ??= Date.now();
         else if (s && s !== state) router.refresh();
       } catch {
-        deadSince ??= Date.now();
+        follow ??= panelFollower(Date.now());
       }
       if (!live) return;
       if (removedAt != null && onFinalOrigin(finalUrl)) {
         window.location.replace(takeoverLandingUrl(finalUrl, platformLabel));
         return;
       }
-      const since = removedAt ?? deadSince;
-      const leave =
-        since != null && (removedAt != null || Date.now() - since > DEAD_MS);
-      if (leave && !onFinalOrigin(finalUrl)) {
+      if ((removedAt != null || follow) && !onFinalOrigin(finalUrl)) {
         const target =
           removedAt != null
             ? takeoverLandingUrl(finalUrl, platformLabel)
@@ -345,12 +342,11 @@ function TakeoverWaiting({
           .then((r) => r.ok)
           .catch(() => false);
         if (!live) return;
-        if (
-          answers ||
-          (removedAt != null && Date.now() - since > CERT_GRACE_MS)
-        )
-          window.location.replace(target);
-        return;
+        const leave =
+          removedAt != null
+            ? answers || Date.now() - removedAt > CERT_GRACE_MS
+            : follow?.(answers, Date.now());
+        if (leave) return window.location.replace(target);
       }
       if (live && Date.now() - started > SLOW_MS) setSlow(true);
     };

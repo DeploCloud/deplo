@@ -39,6 +39,8 @@ async function ping(): Promise<boolean> {
     const res = await fetch("/api/health", {
       cache: "no-store",
       credentials: "same-origin",
+      // An answer from another address is not this panel back: a takeover moves it while this page is open.
+      redirect: "error",
       signal: AbortSignal.timeout(PING_TIMEOUT_MS),
     });
     return res.ok;
