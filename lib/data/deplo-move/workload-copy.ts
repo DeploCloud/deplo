@@ -392,6 +392,8 @@ async function rollbackTo(
   });
 }
 
+class DidNotDeployError extends Error {}
+
 async function waitForDeployment(
   depId: string,
   name: string,
@@ -420,7 +422,7 @@ async function waitForDeployment(
     if (!row || row.status === "canceled")
       throw new Error(`${name}'s deploy here was cancelled.`);
     if (row.status === "error")
-      throw new Error(
+      throw new DidNotDeployError(
         `${name} did not deploy here: open its deployments to see why.`,
       );
     if (Date.now() > deadline)
@@ -450,27 +452,40 @@ async function copyApp(
   // Never deployed there: nothing to run or fill here either.
   if (!info.image && !app.latestDeploymentId && !info.running) return;
   await dropTeardown(app.serverId, app.slug);
-  let depId: string;
-  if (info.image) {
-    await importImage(c, ref, app, info.image.ref, opts.signal);
-    depId = await rollbackTo(app, info.image, opts.creator);
-  } else
-    depId = await starter(app.id, {
-      environment: "production",
-      creator: opts.creator,
-      pastSuspension: true,
-    });
-  await waitForDeployment(depId, app.name, opts.signal);
+  if (info.image) await importImage(c, ref, app, info.image.ref, opts.signal);
+  const deploy = async () =>
+    waitForDeployment(
+      info.image
+        ? await rollbackTo(app, info.image, opts.creator)
+        : await starter(app.id, {
+            environment: "production",
+            creator: opts.creator,
+            pastSuspension: true,
+          }),
+      app.name,
+      opts.signal,
+    );
+  // An app can need its own files or data to start: a failure before they are here is not the last word.
+  let early: unknown = null;
+  await deploy().catch((e) => {
+    if (!hasData(info) || !(e instanceof DidNotDeployError)) throw e;
+    early = e;
+  });
 
   const where = { serverId: app.serverId, slug: app.slug };
   let running = info.running;
   if (hasData(info)) {
-    await stopStackOn(where.serverId, where.slug);
+    await stopStackOn(where.serverId, where.slug).catch((e) => {
+      throw early ?? e;
+    });
     running = await whilePaused(c, ref, opts, () =>
       copyData(c, ref, info, where, opts.signal),
     );
-    if (running) await startStackOn(where.serverId, where.slug);
-  } else if (!running) await stopStackOn(where.serverId, where.slug);
+    if (early) await deploy();
+    else if (running) await startStackOn(where.serverId, where.slug);
+  }
+  if (!running && (early || !hasData(info)))
+    await stopStackOn(where.serverId, where.slug);
   if (!running) await setAppIdle(app.id);
 }
 
