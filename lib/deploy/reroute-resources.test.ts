@@ -267,7 +267,7 @@ for (const [what, agentProbe] of PROBES)
       port: 3000,
       createdAt: "2026-01-01T00:00:00.000Z",
     });
-    const [route] = await routableForDeploy("app_1", "production", null);
+    const [route] = await routableForDeploy("app_1", "production", "");
     deployed = renderOverlapStacks({
       network: "deplo-team-team_test",
       name: "deplo-web",
