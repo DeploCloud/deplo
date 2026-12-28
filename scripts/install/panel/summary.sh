@@ -21,7 +21,7 @@ if [ -n "$TAKEOVER_DOOR" ]; then
 else
   card_kv "Dashboard" "$PUBLIC_URL"
 fi
-[ "$USE_DOMAIN" = true ] && [ "$FALLBACK_OFF" != true ] && card_kv "Backup address" "https://$FALLBACK_HOST"
+[ "$USE_DOMAIN" = true ] && [ "$FALLBACK_OFF" != true ] && card_kv "Also at" "https://$FALLBACK_HOST"
 card_kv "Version" "$VERSION_LABEL"
 card_kv "Data dir" "$DEPLO_DIR"
 card_kv "Database" "Postgres, private network only"
