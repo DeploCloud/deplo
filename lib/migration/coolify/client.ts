@@ -281,11 +281,7 @@ export class CoolifyHttpError extends Error {
 }
 
 function refusalMessage(status: number, body: string): string {
-  let said = panelSaid(body);
-  try {
-    const parsed = JSON.parse(body) as { message?: unknown };
-    if (typeof parsed.message === "string") said = parsed.message.trim();
-  } catch {}
+  const said = panelSaid(body);
   const quoted = said ? ` (Coolify said: ${said})` : "";
 
   if (status === 403 && /API is disabled/i.test(said))

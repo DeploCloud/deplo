@@ -9,6 +9,7 @@ import {
   __setMigrationFetchForTest,
   describeTransportError,
   PanelUnreachableError,
+  panelSaid,
   sendRequest,
   type PanelIdentity,
 } from "./transport";
@@ -117,4 +118,12 @@ test("a cancelled request is not retried past the cancel", async () => {
   } finally {
     __resetMigrationFetchForTest();
   }
+});
+
+test("what a panel answered is quoted in its words, not its JSON", () => {
+  assert.equal(panelSaid('{"message":" Unauthorized "}'), "Unauthorized");
+  assert.equal(panelSaid("Invalid API key\n"), "Invalid API key");
+  assert.equal(panelSaid('{"code":7}'), '{"code":7}');
+  assert.equal(panelSaid("null"), "null");
+  assert.equal(panelSaid("<html>nginx</html>"), "");
 });

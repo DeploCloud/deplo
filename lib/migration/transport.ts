@@ -132,7 +132,11 @@ function refuseGateway(res: Response, baseUrl: string): void {
 }
 
 export function panelSaid(body: string): string {
-  const said = body.trim();
+  let said = body.trim();
+  try {
+    const parsed = JSON.parse(said) as { message?: unknown };
+    if (typeof parsed?.message === "string") said = parsed.message.trim();
+  } catch {}
   return said.startsWith("<") ? "" : said.slice(0, 300);
 }
 
