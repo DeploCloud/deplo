@@ -30,13 +30,11 @@ function highlight(text: string): Highlight {
 }
 
 function ofRelease(r: Release): Highlight[] {
-  if (r.dev)
-    return [
-      {
-        lead: capital(plain(r.name.replace(/^\w+(\([^)]*\))?!?: /, ""))),
-        rest: plain(r.body),
-      },
-    ];
+  if (r.dev) {
+    const lead = capital(plain(r.name.replace(/^\w+(\([^)]*\))?!?: /, "")));
+    const rest = plain(r.body);
+    return [{ lead: rest ? `${lead}.` : lead, rest }];
+  }
   const items = parseReleaseNotes(r.body)?.groups.flatMap((g) => g.items) ?? [];
   // A candidate's notes carry the whole version: what this one adds comes first.
   const fresh = items.filter((i) => i.text.startsWith("**New in "));

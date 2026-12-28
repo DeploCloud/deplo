@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   CheckCircle2,
   ChevronRight,
+  CircleFadingArrowUp,
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
@@ -338,13 +339,19 @@ export function DeploUpdatesTab({
               <UpdateDeploConfirm
                 offer={info}
                 fleetTotal={fleet.total}
-                trigger={<Button className={PILL}>{t("updateNow")}</Button>}
+                trigger={
+                  <Button className={PILL}>
+                    <CircleFadingArrowUp className="size-4" />
+                    {t("updateNow")}
+                  </Button>
+                }
                 onDone={(res) => setManual(res.ok ? null : res.error)}
               />
             )}
             {!offered && !failed && !devOff && (
               <DisabledTip content={hero.label}>
                 <Button className={PILL} disabled>
+                  <CircleFadingArrowUp className="size-4" />
                   {t("updateNow")}
                 </Button>
               </DisabledTip>

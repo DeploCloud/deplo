@@ -61,7 +61,7 @@ test("commits are read by their subject, and the release fills what they leave",
     release(notes("* **Alerts:** in a click", "* **Two**", "* **Three**")),
   ];
   assert.deepEqual(highlights(list), [
-    { lead: "Redraw the page", rest: "It was old." },
+    { lead: "Redraw the page.", rest: "It was old." },
     { lead: "Alerts.", rest: "In a click" },
     { lead: "Two", rest: "" },
   ]);
