@@ -268,6 +268,24 @@ test("the dropped entries are not filed under the last kind named", async () => 
   );
 });
 
+test("the socket link MySQL makes at every start is nothing to report", async () => {
+  const from = source({ data: REAL });
+  const dropped = async (links: number, names: string[]) =>
+    (
+      await copyVolumeBetween(
+        from.conn,
+        droppingDest({ links, special: 0, names }),
+        "data",
+        "target",
+      )
+    ).dropped;
+  assert.equal((await dropped(1, ["./mysql.sock"])) ?? null, null);
+  assert.match(
+    (await dropped(2, ["./mysql.sock", "./out"])) ?? "",
+    /1 entry did not come across: 1 link pointing outside it \(\.\/out\)\./,
+  );
+});
+
 test("one kind still names its own entries in brackets", async () => {
   const from = source({ data: REAL });
   const res = await copyVolumeBetween(

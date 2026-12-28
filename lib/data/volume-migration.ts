@@ -118,6 +118,14 @@ async function droppedNote(
   dropped: DroppedEntries | undefined,
 ): Promise<string | null> {
   if (!dropped) return null;
+  // MySQL makes this link again at every start.
+  const own = dropped.names.includes("./mysql.sock") && dropped.links > 0;
+  if (own)
+    dropped = {
+      ...dropped,
+      links: dropped.links - 1,
+      names: dropped.names.filter((n) => n !== "./mysql.sock"),
+    };
   const total = dropped.links + dropped.special;
   if (total === 0) return null;
   if (!(await hasCapability(dest, DROP_REPORT_CAPABILITY))) return null;
