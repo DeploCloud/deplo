@@ -128,6 +128,11 @@ async function fetchExport(c: SourceCredential): Promise<DeploExport> {
   ).catch((e: Error) => {
     if (/Cannot query field "migrationExport"/.test(e.message))
       throw userError("migrations.deplo.tooOldToHandOver");
+    // The gate of the export: a token without Reveal secret values.
+    if (/Not authorized to resolve Query\.migrationExport/.test(e.message))
+      throw userError("migrations.coolify.cannotReadValues", {
+        recipe: (l) => translateError(l, "migrations.deplo.tokenRecipe"),
+      });
     throw e;
   });
   const x = d.migrationExport;

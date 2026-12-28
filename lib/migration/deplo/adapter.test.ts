@@ -79,6 +79,25 @@ test("a token that cannot stop what it moves is refused at Connect", async (t) =
   );
 });
 
+test("a token without Reveal secret values is told which permissions it needs", async (t) => {
+  serve(t, deploExport());
+  __setMigrationFetchForTest(
+    async () =>
+      new Response(
+        JSON.stringify({
+          errors: [
+            { message: "Not authorized to resolve Query.migrationExport" },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+  );
+  await assert.rejects(
+    deploClient(cred).assertReadable(),
+    /cannot read values.*Reveal secret values/,
+  );
+});
+
 test("a newer export version asks for this Deplo to be updated", async (t) => {
   serve(t, deploExport({ version: 99 }));
   await assert.rejects(
