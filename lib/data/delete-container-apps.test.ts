@@ -13,7 +13,13 @@ import {
 import { runWithIdentity } from "../auth/request-context";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import { seedServer, seedApp } from "./app-graph-test-helpers";
-import { createFolder, deleteFolder, moveAppToFolder } from "./folders";
+import {
+  createFolder,
+  deleteFolder,
+  listFolders,
+  moveAppToFolder,
+} from "./folders";
+import { setFolderGrant } from "./folder-access";
 import { createProject, deleteProject } from "./projects/lifecycle";
 import { moveAppToProject, moveAppToEnvironment } from "./projects/placement";
 import { createEnvironment } from "./environments";
@@ -183,6 +189,34 @@ test("one app the caller may not delete refuses the whole delete", async () => {
     );
     await deleteFolder(folder.id);
     assert.deepEqual(await doomed(["svc_in"]), []);
+  });
+});
+
+test("deleting a folder with its apps asks for no right to move them", async () => {
+  const folder = await asOwner(async () => {
+    const top = await createFolder("Top");
+    await seedApp(db, { id: "svc_top", teamId: TEAM_A });
+    await moveAppToFolder("svc_top", top.id);
+    await setFolderGrant(top.id, USER_2, ["delete_folders", "delete_apps"]);
+    return top;
+  });
+  const asMember = <T>(fn: () => Promise<T>) =>
+    runWithIdentity({ userId: USER_2, teamId: TEAM_A }, fn);
+
+  await assert.rejects(() => asMember(() => deleteFolder(folder.id)));
+  await asMember(() => deleteFolder(folder.id, { deleteApps: true }));
+
+  assert.deepEqual(await db.select().from(foldersTable), []);
+  await waitGone(["svc_top"]);
+});
+
+test("an app on its way out is not counted in its folder", async () => {
+  await asOwner(async () => {
+    const top = await createFolder("Top");
+    await seedApp(db, { id: "svc_leaving", teamId: TEAM_A });
+    await moveAppToFolder("svc_leaving", top.id);
+    await db.update(appsTable).set({ deletingAt: "2026-01-01T00:00:00.000Z" });
+    assert.equal((await listFolders())[0]!.appCount, 0);
   });
 });
 

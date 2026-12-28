@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -112,7 +112,13 @@ export async function counts(teamId: string): Promise<{
       folderId: appsTable.folderId,
     })
     .from(appsTable)
-    .where(and(eq(appsTable.teamId, teamId), appScopeWhere()))) {
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        isNull(appsTable.deletingAt),
+        appScopeWhere(),
+      ),
+    )) {
     const pid =
       r.projectId ?? (r.folderId ? projectOfFolder(r.folderId) : null);
     if (pid) apps.set(pid, (apps.get(pid) ?? 0) + 1);

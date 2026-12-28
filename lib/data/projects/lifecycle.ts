@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -170,7 +170,13 @@ export async function deleteProject(
   const moved = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
-    .where(and(eq(appsTable.teamId, teamId), eq(appsTable.projectId, id)));
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        eq(appsTable.projectId, id),
+        isNull(appsTable.deletingAt),
+      ),
+    );
   const movedDbs = await getDb()
     .select({ id: databasesTable.id })
     .from(databasesTable)

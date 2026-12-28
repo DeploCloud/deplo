@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "@/lib/request-cache";
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -116,7 +116,8 @@ async function teamFoldersWithCounts(teamId: string): Promise<{
   const projRows = await getDb()
     .select({ folderId: appsTable.folderId, status: appsTable.status })
     .from(appsTable)
-    .where(eq(appsTable.teamId, teamId));
+    // One on its way out is in no list, and asks nobody for the right to move it.
+    .where(and(eq(appsTable.teamId, teamId), isNull(appsTable.deletingAt)));
   const directCounts = new Map<string, number>();
   const directFailing = new Map<string, number>();
   for (const r of projRows) {
