@@ -66,6 +66,28 @@ test("a search that three columns answer pages without a gap or a double", async
   assert.equal(seen[0], "cus_120");
 });
 
+test("the list learns who chose a password since", async () => {
+  const host = hosting();
+  const users = [true, false].map((activated, i) =>
+    host.deplo.addUser({ email: `u${i}@example.com`, activated }),
+  );
+  await seed(host, {
+    customers: users.map(({ userId }) => ({ user_id: userId })),
+  });
+  const { rows } = await list(host, {});
+  assert.deepEqual(
+    rows.map((r) => [r.id, r.activated]),
+    [
+      ["cus_2", false],
+      ["cus_1", true],
+    ],
+  );
+  host.answers["users.read"] = () => {
+    throw new Error("no answer");
+  };
+  assert.equal((await list(host, {})).rows.length, 2, "the list still opens");
+});
+
 test("the card says who they are, what they have, and learns that they activated", async () => {
   const host = hosting();
   const user = host.deplo.addUser({

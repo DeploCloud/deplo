@@ -61,10 +61,19 @@ const list: Fn<
     all("integrations", undefined, { columns: ["id", "name"] }),
   ]);
   const names = new Map(billings.map((b) => [b.id, b.name]));
+  // Deplo does not tell when a customer chooses a password. Not saved here: a run has 100 calls, a page 50 rows.
+  const activated = await Promise.all(
+    found.rows.map(async (c) => {
+      if (c.activated || !c.user_id) return c.activated;
+      const user = await attempt("users.read", { userId: c.user_id });
+      return !!user.value?.activated;
+    }),
+  );
   return ok({
     ...found,
-    rows: found.rows.map((c) => ({
+    rows: found.rows.map((c, i) => ({
       ...c,
+      activated: activated[i],
       billing: names.get(c.integration_id) ?? "",
     })),
   });
