@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { readAppAccess, uninstallFromAccount } from "../github/app";
 import { getDb } from "../db/client";
@@ -273,8 +273,26 @@ export async function upsertInstallation(input: {
     membership.teamId,
   );
   const installed = assembleGithubInstallation(row);
+  await adoptOrphanedApps(membership.teamId, installed);
   await replaceOlderInstallations(membership.teamId, installed, actor);
   return installed;
+}
+
+// Apps left behind by a removed GitHub App deploy again once their account is reconnected.
+async function adoptOrphanedApps(
+  teamId: string,
+  installed: GithubInstallation,
+): Promise<void> {
+  await getDb()
+    .update(appsTable)
+    .set({ repoInstallationId: installed.id })
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        sql`lower(split_part(${appsTable.repoRepo}, '/', 1)) = ${installed.accountLogin.toLowerCase()}`,
+        sql`${appsTable.repoInstallationId} not in (select ${githubInstallationTable.id} from ${githubInstallationTable})`,
+      ),
+    );
 }
 
 // A new GitHub App on an account the team already reached through another one replaces it:

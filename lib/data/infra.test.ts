@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
@@ -305,6 +306,47 @@ test("github: removing an App takes it off its accounts, and its cached tokens s
     "DELETE /app/installations/2",
   ]);
   await assert.rejects(getInstallationToken("ghi_1"), /installation/i);
+});
+
+test("github: reconnecting an account takes back the apps a removed App left behind", async () => {
+  await seedServer(db);
+  await seedGithubApp(db, { id: "gha_a", teamId: TEAM_A });
+  await seedGithubInstallation(db, { id: "ghi_live", appId: "gha_a" });
+  const app = async (
+    id: string,
+    repo: string,
+    install: string,
+    team = TEAM_A,
+  ) => {
+    await seedApp(db, { id, slug: id, teamId: team });
+    await db
+      .update(appsTable)
+      .set({ source: "github", repoRepo: repo, repoInstallationId: install })
+      .where(eq(appsTable.id, id));
+  };
+  await app("left", "Acme/web", "ghi_gone");
+  await app("other", "someone/web", "ghi_gone");
+  await app("linked", "acme/api", "ghi_live");
+  await app("theirs", "acme/web", "ghi_gone", TEAM_B);
+  await seedGithubApp(db, { id: "gha_b", teamId: TEAM_A, appId: 1001 });
+  const installed = await asUser1(() =>
+    upsertInstallation({
+      appDbId: "gha_b",
+      installationId: 9,
+      accountLogin: "acme",
+      accountType: "Organization",
+      avatarUrl: "",
+    }),
+  );
+  const rows = await db
+    .select({ id: appsTable.id, install: appsTable.repoInstallationId })
+    .from(appsTable);
+  assert.deepEqual(Object.fromEntries(rows.map((r) => [r.id, r.install])), {
+    left: installed.id,
+    other: "ghi_gone",
+    linked: "ghi_live",
+    theirs: "ghi_gone",
+  });
 });
 
 test("activities: recordActivity writes a relational row resolved to the explicit team", async () => {
