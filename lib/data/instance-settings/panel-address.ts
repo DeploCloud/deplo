@@ -75,12 +75,16 @@ export interface PanelDns {
   ipv6: string | null;
 }
 
-export async function checkPanelDns(): Promise<PanelDns> {
+/** Where the panel's address points, or `address` before the panel moves there. */
+export async function checkPanelDns(
+  address?: string | null,
+): Promise<PanelDns> {
   await requireInstanceAdmin();
   const settings = await getInstanceSettings();
   let host = "";
   try {
-    host = new URL(settings.panelUrl).hostname;
+    const url = address ? normalizePanelUrl(address) : settings.panelUrl;
+    host = new URL(url).hostname;
   } catch {
     host = "";
   }

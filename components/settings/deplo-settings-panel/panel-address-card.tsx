@@ -3,9 +3,11 @@
 import * as React from "react";
 import { CheckCircle2, Globe, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { AnimatedHeight } from "@/components/shared/animated-height";
 import { CopyButton } from "@/components/shared/copy-button";
 import { CloudflareNote } from "@/components/domains/cloudflare-note";
 import { CloudflareIcon } from "@/components/shared/service-icons";
@@ -17,6 +19,7 @@ import {
 import type { PanelHttps } from "./panel-http-card";
 import { SettingItem } from "./setting-item";
 import { gqlAction } from "@/lib/graphql-client";
+import { isServerDisconnected } from "@/lib/server-connection";
 import { dnsRecordsFor } from "@/lib/host-address";
 import { cn } from "@/lib/utils";
 import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
@@ -54,37 +57,53 @@ export function PanelAddressItem({
     problem: (v) => (v.trim() ? null : t("required")),
     save: async (v) => {
       if (!(await confirm.ask())) return null;
+      const url = toUrl(v);
       const res = await gqlAction(
         `mutation SetPanelUrl($url: String) { setPanelUrl(url: $url) { panelUrl } }`,
-        { url: toUrl(v) },
+        { url },
       );
-      if (res.ok) void checkDns();
-      return res;
+      // The proxy restarts to take the new name, and the answer is often lost with it.
+      if (!res.ok && !isServerDisconnected()) return res;
+      toast.success(t("moved", { host: v.trim() }), {
+        description: t("movedHint"),
+        duration: Infinity,
+        action: {
+          label: t("openMoved"),
+          onClick: () => window.location.assign(url),
+        },
+      });
+      return { ok: true };
     },
   });
   const target = toUrl(draft.value);
   const dirty = draft.dirty && target !== current;
 
   const [dns, setDns] = React.useState<PanelDns | null>(null);
-  const checkDns = React.useCallback(async () => {
-    const res = await gqlAction<{ panelDns: PanelDns }, PanelDns | null>(
-      `mutation PanelDns { panelDns { status host resolved ipv6 } }`,
-      undefined,
-      (d) => d.panelDns,
-    );
-    // Unanswered is unknown, not still checking: it would spin for good.
-    if (!res.ok || !res.data)
-      return setDns(
-        (last) =>
-          last ?? { status: "unknown", host: "", resolved: [], ipv6: null },
-      );
-    setDns(res.data);
-    onDns(res.data);
-  }, [onDns]);
-
+  // What is typed is checked as it is typed: a name that points elsewhere is one the panel would not open on.
   React.useEffect(() => {
-    if (!tunneled) void checkDns();
-  }, [checkDns, tunneled]);
+    if (tunneled || !target) return;
+    let stale = false;
+    const check = async () => {
+      setDns(null);
+      const res = await gqlAction<{ panelDns: PanelDns }, PanelDns | null>(
+        `mutation PanelDns($address: String) { panelDns(address: $address) { status host resolved ipv6 } }`,
+        { address: target },
+        (d) => d.panelDns,
+      );
+      if (stale) return;
+      // Unanswered is unknown, not still checking: it would spin for good.
+      const read = res.ok ? res.data : null;
+      setDns(read ?? { status: "unknown", host: "", resolved: [], ipv6: null });
+      if (read && !dirty) onDns(read);
+    };
+    const timer = setTimeout(() => void check(), dirty ? 500 : 0);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [target, dirty, onDns, tunneled]);
+  const elsewhere =
+    dirty && (dns?.status === "pending" || dns?.status === "misconfigured");
 
   return (
     <SettingItem
@@ -125,7 +144,9 @@ export function PanelAddressItem({
       {tunneled ? (
         <TunnelNote />
       ) : (
-        <PanelDnsBlock dns={dns} serverIp={settings.deploHostIp} />
+        <AnimatedHeight scroll={false}>
+          <PanelDnsBlock dns={dns} serverIp={settings.deploHostIp} />
+        </AnimatedHeight>
       )}
       <PanelAddressDialog
         open={confirm.open}
@@ -133,6 +154,17 @@ export function PanelAddressItem({
         url={dirty ? target : ""}
         title={ta("moveTo", { url: target })}
         confirmLabel={ta("changeAddress")}
+        notes={[
+          ...(elsewhere
+            ? [
+                {
+                  severity: "critical" as const,
+                  text: t("notHereYet", { host: draft.value.trim() }),
+                },
+              ]
+            : []),
+          { severity: "minor", text: ta("proxyRestarts") },
+        ]}
         onConfirm={async () => {
           confirm.confirm();
           return { ok: true };

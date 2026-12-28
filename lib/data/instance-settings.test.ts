@@ -481,7 +481,7 @@ test("the panel's DNS check classifies the address the instance answers on", asy
 
   const at = async (ips: string[]) => {
     __setDnsResolve4ForTest(async () => ips);
-    return asUser(ADMIN, checkPanelDns);
+    return asUser(ADMIN, () => checkPanelDns());
   };
 
   try {
@@ -492,6 +492,13 @@ test("the panel's DNS check classifies the address the instance answers on", asy
     assert.deepEqual(off.resolved, ["198.51.100.7"]);
     assert.equal((await at([])).status, "pending");
     assert.equal((await at([])).host, "panel.example.com");
+    // An address being typed is checked before the panel moves to it.
+    const typed = (address: string) =>
+      asUser(ADMIN, () => checkPanelDns(address));
+    assert.deepEqual(
+      [(await typed("new.example.com")).host, (await typed("no/way")).status],
+      ["new.example.com", "unknown"],
+    );
 
     await asUser(ADMIN, () => setPanelUrl(null));
     await withPanelUrl(`http://${HOST_IP}:3000`, async () => {
@@ -520,7 +527,7 @@ test("on an IPv6-only instance the panel's DNS check reads the AAAA record", asy
   const at = async (aaaa: string[]) => {
     __setDnsResolve4ForTest(async () => []);
     __setDnsResolve6ForTest(async () => aaaa);
-    return asUser(ADMIN, checkPanelDns);
+    return asUser(ADMIN, () => checkPanelDns());
   };
 
   try {
@@ -537,7 +544,7 @@ test("on an IPv6-only instance the panel's DNS check reads the AAAA record", asy
 });
 
 test("only an instance admin may ask", async () => {
-  await assert.rejects(() => asUser(MEMBER, checkPanelDns));
+  await assert.rejects(() => asUser(MEMBER, () => checkPanelDns()));
 });
 
 // What this install was born with, and what Deplo mints for the same IP today.

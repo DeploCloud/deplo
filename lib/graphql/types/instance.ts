@@ -348,8 +348,9 @@ builder.mutationFields((t) => ({
     type: PanelDnsRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Resolve the panel's own hostname and classify it the way a custom domain is classified: `valid` when its A or AAAA records point at this host and none points elsewhere, `cloudflare` when they are Cloudflare's anycast addresses and the origin cannot be read from DNS, `misconfigured` when it answers with something else, `pending` when it does not resolve, and `unknown` when there is nothing to check (a bare IP, or no host address on record). A mutation despite writing nothing, for the same reason panelHttps is one: it leaves the process.",
-    resolve: () => checkPanelDns(),
+      "Resolve the panel's own hostname, or `address` before moving the panel there, and classify it the way a custom domain is classified: `valid` when its A or AAAA records point at this host and none points elsewhere, `cloudflare` when they are Cloudflare's anycast addresses and the origin cannot be read from DNS, `misconfigured` when it answers with something else, `pending` when it does not resolve, and `unknown` when there is nothing to check (a bare IP, or no host address on record). A mutation despite writing nothing, for the same reason panelHttps is one: it leaves the process.",
+    args: { address: t.arg.string({ required: false }) },
+    resolve: (_r, { address }) => checkPanelDns(address),
   }),
   panelHttps: t.field({
     type: PanelHttpsRef,
