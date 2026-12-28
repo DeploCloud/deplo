@@ -434,7 +434,8 @@ test("a run carries what it changed, to who may see it", async () => {
       run.run?.changes.map((c) => c.id),
       ["act_1", "act_2"],
     );
-    assert.equal((await list({ runs: false })).length, 3);
+    assert.deepEqual(ids(await list({ runs: false })), ["act_ada"]);
+    assert.equal((await list()).length, 4);
   });
   await as(
     "user_b",
@@ -447,4 +448,24 @@ test("a run carries what it changed, to who may see it", async () => {
     },
     TEAM_B,
   );
+  await db.delete(extensionDecisions);
+  await db.delete(extensionRuns);
+  await as(USER_1, async () =>
+    assert.equal((await list({ runs: false })).length, 3, "the run was swept"),
+  );
+});
+
+test("an app lists the run that changed it, whatever its steps name", async () => {
+  await seedRun("run_1", 1, [{ teamId: TEAM_A, target: "dpl_1" }]);
+  await seedActivity(db, {
+    id: "act_1",
+    teamId: TEAM_A,
+    appId: APP_1,
+    runId: "run_1",
+  });
+  await as(USER_1, async () => {
+    const of = (id: string) => list({ runs: "only", resourceIds: [id] });
+    assert.deepEqual(ids(await of(APP_1)), ["run_1"]);
+    assert.deepEqual(await of(APP_2), []);
+  });
 });

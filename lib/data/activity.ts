@@ -10,6 +10,7 @@ import {
   inArray,
   isNull,
   lt,
+  notExists,
   or,
   sql,
   type SQL,
@@ -20,6 +21,7 @@ import {
   activities as activitiesTable,
   activityParams as activityParamsTable,
 } from "../db/schema/control-plane/activity";
+import { extensionRuns } from "../db/schema/control-plane/extensions";
 import { countRuns, listRunEntries } from "./activity-runs";
 import {
   pickedResources,
@@ -68,7 +70,7 @@ export interface ActivityFilter {
   extensions?: string[];
   // Only what happened with no team, for an instance admin.
   instance?: boolean;
-  // Extension runs beside the log's own entries, or in their place.
+  // Extension runs beside the log's own entries, in their place, or neither they nor what they changed.
   runs?: boolean | "only";
   // The language an extension's own words come in.
   lang?: string;
@@ -128,6 +130,16 @@ function activityFilterWhere(
       )!,
     );
   }
+  // What a run changed is on the run's own entry; once the run is swept, only here.
+  if (f.runs === false)
+    out.push(
+      notExists(
+        getDb()
+          .select({ one: sql`1` })
+          .from(extensionRuns)
+          .where(eq(extensionRuns.id, activitiesTable.runId)),
+      ),
+    );
   if (f.cursor)
     out.push(
       sql`(${activitiesTable.createdAt}, ${activitiesTable.seq}) < (${f.cursor.createdAt}::timestamptz, ${f.cursor.seq}::bigint)`,

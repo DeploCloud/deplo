@@ -20,6 +20,7 @@ import {
 
 import { brandName } from "../branding/current";
 import { getDb } from "../db/client";
+import { activities } from "../db/schema/control-plane/activity";
 import {
   extensionDecisions as steps,
   extensionInstallations as installations,
@@ -83,6 +84,26 @@ async function runWhere(teamId: string, f: ActivityFilter): Promise<SQL> {
       ),
     ),
   );
+  // A step may name a deployment or a domain: what the run changed says whose app it was.
+  const byChange = exists(
+    getDb()
+      .select({ one: sql`1` })
+      .from(activities)
+      .where(
+        and(
+          eq(activities.runId, runs.id),
+          instance ? isNull(activities.teamId) : eq(activities.teamId, teamId),
+          (await inScopedApps())?.(activities.appId),
+          (await outsideHiddenFolders(teamId))?.(activities.appId),
+          picked &&
+            or(
+              inArray(activities.appId, picked.apps),
+              inArray(activities.databaseId, picked.databases),
+            ),
+        ),
+      ),
+  );
+  const seen = or(through, byChange);
   const failedFirst = and(
     isNotNull(runs.failure),
     instance ? isNull(runs.teamId) : eq(runs.teamId, teamId),
@@ -95,7 +116,7 @@ async function runWhere(teamId: string, f: ActivityFilter): Promise<SQL> {
   );
   const people = f.actorUserIds?.filter((id) => id !== ACTOR_SYSTEM) ?? [];
   return and(
-    visible.scoped || picked ? through : or(through, failedFirst),
+    visible.scoped || picked ? seen : or(seen, failedFirst),
     f.actorUserIds?.length
       ? or(
           people.length ? inArray(runs.triggeredByUser, people) : undefined,

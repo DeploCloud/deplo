@@ -216,7 +216,7 @@ builder.queryFields((t) => ({
       runs: t.arg.boolean({
         required: false,
         description:
-          "Beta: true for the runs of extensions alone, false to leave them out. Both kinds of rows when omitted.",
+          "Beta: true for the runs of extensions alone, false for neither them nor what they changed. Everything when omitted.",
       }),
       instance: t.arg.boolean({
         required: false,

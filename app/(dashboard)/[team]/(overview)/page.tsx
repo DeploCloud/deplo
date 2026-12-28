@@ -101,7 +101,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
     listApps().then((apps) => withLogoSrc("app", apps)),
     listFolders(),
     listProjects(),
-    listActivity(6),
+    listActivity(6, { runs: false }),
     isInstanceAdmin(),
     hasCapability("manage_team"),
     hasCapabilityAnywhere("create_apps"),
