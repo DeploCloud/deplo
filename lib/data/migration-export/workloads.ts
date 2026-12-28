@@ -36,6 +36,8 @@ import {
 } from "../app-graph-load";
 import { assembleDatabase } from "../backup-rows";
 import { mountsByDatabase } from "../databases/rows";
+import { generatedDomainZone } from "../instance-settings/generated-zone";
+import { isThrowawayHost } from "../../migration/map/domains";
 import { landedFor } from "../migration-data/landed-targets";
 import { appCapabilitiesForTeam } from "../node-access";
 import { covers, loadCertificates } from "../certificates/uses";
@@ -244,6 +246,7 @@ export async function exportApps(
   const previewVarsBy = groupBy(previewVars, (v) => v.appId);
   const varsBy = groupBy(vars, (v) => v.appId);
   const domainsBy = groupBy(domains, (d) => d.appId);
+  const zone = await generatedDomainZone();
   const authBy = groupBy(basicAuth, (b) => b.appId);
   const certificateOf = await customCertificates(teamId);
 
@@ -322,7 +325,11 @@ export async function exportApps(
             certProvider: d.certProvider ?? null,
             primary: d.primary,
             redirectTo: d.redirectTo,
-            generated: d.source === "auto",
+            // "auto" says it came with the app: a real domain typed when the app was made has it too.
+            generated:
+              d.source === "auto" &&
+              (isThrowawayHost(d.name) ||
+                (!!zone && d.name.endsWith(`.${zone}`))),
             entrypoint: d.entrypoint ?? null,
             middlewares: d.middlewares ?? [],
             corsOrigins: d.corsOrigins ?? [],

@@ -36,6 +36,7 @@ import { seedBackup, seedDestination, seedRun } from "../backup-test-helpers";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
 import { DEPLO_EXPORT_VERSION } from "../../migration/deplo/export-shape";
 import { instanceFingerprint } from "../../migration/deplo/instance";
+import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { exportTeamForMigration } from "./export";
 import { ExportRefusedError, openWorkloadData } from "./data-stream";
 import {
@@ -484,6 +485,26 @@ test("a domain's routing rules leave in the export", async () => {
   assert.equal(www?.redirectTo, "shop.example.com");
   assert.equal(www?.securityHeaders, true);
   assert.deepEqual(www?.middlewares, []);
+});
+
+test("only a name Deplo made leaves as generated, never a real domain typed with the app", async () => {
+  await db
+    .insert(instanceSettings)
+    .values({ generatedDomainZone: "apps.acme.com", updatedAt: T0 });
+  const names = [
+    "web-fox-cb007107.deplo.site",
+    "web-fox.apps.acme.com",
+    "shop.example.com",
+  ];
+  for (const [i, name] of names.entries())
+    await seedDomain({ id: `dom_auto_${i}`, name, source: "auto" });
+  const out = await as(USER_1, TEAM_A, () => exportTeamForMigration());
+  const domains = out.apps.find((a) => a.id === "prj_web")?.domains ?? [];
+  assert.deepEqual(
+    names.map((n) => domains.find((d) => d.host === n)?.generated),
+    [true, true, false],
+  );
+  await db.delete(instanceSettings);
 });
 
 test("a custom certificate leaves with its key only for an instance admin", async () => {
