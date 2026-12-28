@@ -50,7 +50,9 @@ export function coolifyEnvBlob(rows: CoolifyEnv[]): CoolifyEnvRead {
     const key = r.key?.trim();
     if (!key) continue;
     const raw = r.real_value ?? r.value;
-    if (typeof raw === "string") sawValue = true;
+    // A value the token may not read is left out; null is one nobody ever set.
+    const hidden = r.real_value === undefined && r.value === undefined;
+    if (!hidden) sawValue = true;
     const value = typeof raw === "string" ? raw : "";
     if (typeof r.value === "string" && !r.is_preview)
       sharedRefs.push(...sharedRefsIn([{ key, value: r.value }]));
@@ -59,8 +61,7 @@ export function coolifyEnvBlob(rows: CoolifyEnv[]): CoolifyEnvRead {
       previewLines.set(key, `${key}=${serializeValue(value)}`);
       continue;
     }
-    if (typeof raw !== "string" || (r.is_shown_once && !value))
-      unreadableKeys.push(key);
+    if (hidden || (r.is_shown_once && !value)) unreadableKeys.push(key);
     if (r.is_shown_once && value) secretKeys.push(key);
     if (r.is_buildtime && !r.is_runtime) buildOnlyKeys.push(key);
     if (

@@ -61,6 +61,13 @@ test("coolifyEnvBlob names the variables the panel would not answer for", () => 
   assert.equal(r.blob, "PLAIN=yes\nDB_PASSWORD=\nEMPTY_ON_PURPOSE=");
 });
 
+test("a variable nobody ever set is empty, not one the panel kept back", () => {
+  const r = coolifyEnvBlob([{ key: "MODE", value: null, real_value: null }]);
+  assert.equal(r.masked, false);
+  assert.deepEqual(r.unreadableKeys, []);
+  assert.equal(r.blob, "MODE=");
+});
+
 test("coolifyEnvBlob carries the panel's shown-once flag, and only that", () => {
   const r = coolifyEnvBlob([
     { key: "API_TOKEN", value: "t0k3n", is_shown_once: true },
