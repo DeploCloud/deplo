@@ -44,6 +44,8 @@ const VISIBLE_LABEL =
   /^(deplo\.[\w.-]+|traefik\.(enable|docker\.network|http\.routers\.[\w-]+\.(rule|entrypoints|service|middlewares|priority|tls|tls\.certresolver)|http\.services\.[\w-]+\.loadbalancer\.server\.port|http\.middlewares\.[\w-]+\.(stripprefix\.prefixes|redirectregex\.(regex|replacement|permanent)|headers\.(contenttypenosniff|customframeoptionsvalue|referrerpolicy|accesscontrol\w+|addvaryheader))))$/i;
 // The whole userinfo when it has no password part: `https://ghp_x@github.com` is a token on its own.
 const URL_USERINFO = /(\b[a-z][\w+.-]*:\/\/)([^\s/@]+)@/gi;
+// Parentheses mean a router's regex, not an address.
+const URL_QUERY = /(\b[a-z][\w+.-]*:\/\/[^\s?#()]*\?)[^\s#]+/gi;
 const maskUserinfo = (_: string, scheme: string, info: string): string => {
   const colon = info.indexOf(":");
   return `${scheme}${colon < 0 ? MASKED : `${info.slice(0, colon)}:${MASKED}`}@`;
@@ -139,7 +141,9 @@ export function redactComposeForDisplay(yaml: string): string {
       if (n.comment || n.commentBefore) changed = true;
       n.comment = n.commentBefore = undefined;
       if (isScalar(n) && typeof n.value === "string") {
-        const value = n.value.replace(URL_USERINFO, maskUserinfo);
+        const value = n.value
+          .replace(URL_USERINFO, maskUserinfo)
+          .replace(URL_QUERY, `$1${MASKED}`);
         if (value !== n.value) set(n, value);
       }
     },
