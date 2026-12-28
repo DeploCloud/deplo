@@ -30,6 +30,8 @@ test("removes the agent service, binary, state, proxy and network", async () => 
   assert.match(script, /--filter label=deplo\.managed=true/);
   assert.match(script, /deplo-traefik/);
   assert.match(script, /deplo-ssh-gateway/);
+  assert.match(script, /--filter label=deplo\.builder;/);
+  assert.match(script, /--filter label=deplo\.team-builder;/);
   assert.match(
     script,
     new RegExp(`NAMED_CONTAINERS=\\([^)]*\\b${SUSPENDED_PAGE_SERVICE}\\b`),
@@ -124,7 +126,8 @@ case "$1 $2" in
   "ps -a") printf 'deplo-web\\ndeplo-db\\n' ;;
   "volume ls") printf '%s\\n' "deplo-web_data deplo-web" "deplo-web-uploads " \\
     "deplo-db_db-data deplo-db" "deplo-old-files " "deplo-myproject_data deplo-myproject" \\
-    "deplo-myproject-x " "deplo_deplo-postgres deplo" "other_data other" ;;
+    "deplo-myproject-x " "deplo_deplo-postgres deplo" "other_data other" \\
+    "deplo.builder " "deplo-builder-team_1f " "deplo-builder-mine " ;;
   "network ls") printf '%s\\n' "bridge " "deplo-web_backend deplo-web" "deplo-team-team_1f " \\
     "deplo-env-environ_2a " "deplo-preview-web__pr-7 " "deplo-team-mine " \\
     "deplo-myproject_default deplo-myproject" ;;
@@ -146,8 +149,8 @@ echo "full: $(deplo_volumes deplo_deplo-postgres | tr '\\n' ' ')"`,
     assert.equal(
       out,
       "networks: deplo-web_backend deplo-team-team_1f deplo-env-environ_2a deplo-preview-web__pr-7 \n" +
-        "agent: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files \n" +
-        "full: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files deplo_deplo-postgres \n",
+        "agent: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files deplo.builder deplo-builder-team_1f \n" +
+        "full: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files deplo_deplo-postgres deplo.builder deplo-builder-team_1f \n",
     );
   } finally {
     await rm(dir, { recursive: true, force: true });

@@ -153,12 +153,12 @@ deplo_projects() {
 }
 
 # A volume is Deplo's by its compose project or by a name the agent gave it (deplo-<slug>-*,
-# deplo-<slug>_*), never by a prefix alone. $1 adds the panel's own volume by name.
+# deplo-<slug>_*, a builder's cache), never by a prefix alone. $1 adds the panel's own volume by name.
 deplo_volumes() {
   docker volume ls --format '{{.Name}} {{.Label "com.docker.compose.project"}}' 2>/dev/null |
     awk -v own="$(deplo_projects)" -v cp="${1:-}" '
       BEGIN { n = split(own, p, " "); for (i = 1; i <= n; i++) is[p[i]] = 1 }
-      $1 == cp || ($2 in is) { print $1; next }
+      $1 == cp || ($2 in is) || $1 == "deplo.builder" || $1 ~ /^deplo-builder-team_[0-9a-f]+$/ { print $1; next }
       { for (k in is) if (index($1, k "-") == 1 || index($1, k "_") == 1) { print $1; next } }' || true
 }
 
@@ -442,6 +442,14 @@ if [ "$HAVE_DOCKER" = true ]; then
       run docker rm -f "$c"
     fi
   done
+
+  # What the server agent builds in. Their caches are volumes, so those wait for --purge-data.
+  BUILDERS="$({ docker ps -aq --filter label=deplo.builder; docker ps -aq --filter label=deplo.team-builder; } 2>/dev/null || true)"
+  if [ -n "$BUILDERS" ]; then
+    step "Removing $(printf '%s\n' "$BUILDERS" | wc -l | tr -d ' ') build container(s)"
+    # shellcheck disable=SC2086
+    run docker rm -f $BUILDERS
+  fi
 
   # Every stack Deplo deploys - apps, databases, plus legacy dev containers from
   # before dev mode was removed - carries deplo.managed=true (lib/deploy/build.ts).
