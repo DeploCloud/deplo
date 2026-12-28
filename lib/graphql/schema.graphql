@@ -383,7 +383,9 @@ type App {
   """
   replicas: Int
 
-  """Where a git app is cloned from; null for any other source."""
+  """
+  Where a git app is cloned from; null for any other source. A credential in its URL is left out unless you can configure the app.
+  """
   repo: GitRepo
 
   """

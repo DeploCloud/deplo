@@ -90,6 +90,7 @@ export function repoWebUrl(repo: RepoRef | null | undefined): string | null {
   if (slug) return `https://github.com/${slug}`;
   const base = repo.url
     ?.trim()
+    .replace(/^(https?:\/\/)[^/?#]*@/i, "$1")
     .replace(/\.git$/i, "")
     .replace(/\/+$/, "");
   return base && /^https?:\/\//i.test(base) ? base : null;

@@ -2,7 +2,11 @@ import "server-only";
 
 import { autoReadEnvExample } from "../../data/env-example";
 import { normalizeBuildConfig } from "../../frameworks";
-import { forkCloneUrl, resolveCloneUrl } from "../../git/clone-url";
+import {
+  forkCloneUrl,
+  redactCloneUrl,
+  resolveCloneUrl,
+} from "../../git/clone-url";
 import { repoCloneRefusal } from "../../git/repo-access";
 import { buildMetadataToken } from "../../github/app";
 import { commitSignatureAt, publicBranchHead } from "../../github/commits";
@@ -101,12 +105,13 @@ export async function deployFromGit(
   // A stack read from the source has no single image to start beside the live one.
   const overlap = ctx.stackFromSource ? undefined : rendered.overlap;
   const buildEnv = ctx.stackFromSource ? undefined : rendered.buildEnv;
+  const shownUrl = redactCloneUrl(fromFork ?? repo.url);
   log(
     depId,
     "command",
     pin
-      ? `git fetch ${fromFork ?? repo.url} (${pin.slice(0, 7)}) [on agent]`
-      : `git clone ${fromFork ?? repo.url} (${dep.branch}) [on agent]`,
+      ? `git fetch ${shownUrl} (${pin.slice(0, 7)}) [on agent]`
+      : `git clone ${shownUrl} (${dep.branch}) [on agent]`,
   );
   const gitLeg = (
     build: typeof project.build,

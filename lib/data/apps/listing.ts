@@ -24,10 +24,12 @@ import {
 import {
   appCapabilities,
   appCapabilitiesForTeam,
+  hasAppCapability,
   nodeCapabilitiesFor,
 } from "../node-access";
 import { summarize, summarizeOne, type AppSummary } from "./summary";
 import type { App } from "../../types/app";
+import { redactCloneUrl } from "../../git/clone-url";
 import { appSecurityCounts } from "../security-updates/read";
 import { appReadOnly, teamBounds } from "../team-lifecycle/bounds";
 
@@ -66,9 +68,10 @@ export async function listApps(query?: string): Promise<AppSummary[]> {
     appSecurityCounts(hits.map((p) => p.id)),
     teamBounds(teamId),
   ]);
+  const repos = await Promise.all(hits.map((p) => repoForReader(p)));
   return hits
-    .map((p) => ({
-      ...summarize(p, pre),
+    .map((p, i) => ({
+      ...summarize({ ...p, repo: repos[i] }, pre),
       capabilities: reach.get(p.id),
       readOnly: appReadOnly(bounds, p.id),
       securityUpdates: security.get(p.id),
@@ -121,9 +124,22 @@ export const getAppBySlug = cache(async function getAppBySlug(
   const teamId = await requireActiveTeamId();
   const p = await loadAppGraphBySlug(slug);
   return p && p.teamId === teamId && inAppScope(p) && (await canReachApp(p.id))
-    ? summarizeOne(p)
+    ? summarizeOne({ ...p, repo: await repoForReader(p) })
     : null;
 });
+
+// A repository address may carry a token, which only whoever configures the App reads.
+export async function repoForReader(
+  app: Pick<App, "id" | "repo">,
+): Promise<App["repo"]> {
+  const { id, repo } = app;
+  if (!repo) return repo;
+  const url = redactCloneUrl(repo.url);
+  if (!repo.url.includes("@") || url === repo.url) return repo;
+  return (await hasAppCapability(id, "configure_apps"))
+    ? repo
+    : { ...repo, url };
+}
 
 export async function getAppById(id: string): Promise<App | null> {
   const p = await loadTeamApp(id, await requireActiveTeamId());

@@ -293,6 +293,10 @@ test("repoWebUrl points at the repository, repoCommitUrl at one commit", () => {
   assert.equal(repoWebUrl(ssh), null);
   assert.equal(repoCommitUrl(ssh, "abc123"), null);
   assert.equal(repoWebUrl(null), null);
+  assert.equal(
+    repoWebUrl({ provider: "git", url: "https://tok@git.acme.com/a/b.git" }),
+    "https://git.acme.com/a/b",
+  );
   assert.equal(repoCommitUrl(gitlab, "  "), null);
 });
 
