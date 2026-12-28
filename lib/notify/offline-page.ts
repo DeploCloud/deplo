@@ -10,18 +10,25 @@ const ART = `<svg viewBox="36 20 168 126" width="270" fill="none" stroke-width="
 <g stroke="var(--w)"><circle class="p" cx="120" cy="112" r="17"/><path stroke-width="2" d="M114.5 105v14M125.5 105v14"/></g>
 </svg>`;
 
+// The page goes away by itself. An app on plain HTTP is only back there, and the proxy sent the visitor to https.
+const retry = (url: string | null) =>
+  url === null
+    ? ""
+    : `\n<meta http-equiv="refresh" content="15${url.startsWith("http:") ? `;url=${url}/` : ""}">`;
+
 // A suspended or closing service's page is one neutral line: no drawing, no name, no logo, no reason.
 export function offlinePageHtml(
   title: string,
   body: string | null,
   locale: Locale,
+  url: string | null = null,
 ): string {
   return `<!doctype html>
 <html lang="${locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow">${retry(url)}
 <title>${title}</title>
 <style>
 :root { color-scheme: light dark; --p: #0b0b0d; --f: #161618; --l: #38383b; --w: #f5a623; }

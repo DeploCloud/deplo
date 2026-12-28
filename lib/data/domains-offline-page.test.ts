@@ -90,6 +90,23 @@ test("an address nothing here claims still answers 404, and says so", async () =
   assert.doesNotMatch(html, /<img|href=|url\(/);
 });
 
+test("the page of a stopped app tries again by itself, on plain HTTP when that is all it has", async () => {
+  const refresh = async (host: string) =>
+    (await (await answer(host)).text()).match(
+      /http-equiv="refresh" (.*)>/,
+    )?.[1];
+  assert.equal(await refresh("web.acme.com"), 'content="15"');
+  assert.equal(await refresh("stranger.example.com"), undefined);
+  await db.update(domainsTable).set({ certProvider: "none" });
+  assert.equal(
+    await refresh("web.acme.com:443"),
+    'content="15;url=http://web.acme.com/"',
+  );
+  // Cloudflare answers the visitor over https, whatever reaches the server.
+  await db.update(domainsTable).set({ tunnel: true });
+  assert.equal(await refresh("web.acme.com"), 'content="15"');
+});
+
 test("a visitor reads the page in their browser's language, English when it is not offered", async () => {
   const visit = (lang: string) =>
     GET(

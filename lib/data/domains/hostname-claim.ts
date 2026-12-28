@@ -10,12 +10,14 @@ import { newId } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
 import {
+  domainScheme,
   isPanelFallbackHost,
   wildcardDomain,
   randomWord,
   wildcardEmbeddedIp,
 } from "../../deploy/domains";
 import { publicBaseUrl } from "../../public-url";
+import type { CertProvider } from "../../types/domain";
 import { generatedDomainZone } from "../instance-settings/generated-zone";
 import { assertCertificateGranted } from "../certificates/coverage";
 
@@ -198,17 +200,28 @@ export async function uniqueAutoDomainName(
   );
 }
 
-/** Does any app here answer for this hostname? Unscoped on purpose: the caller is the public page a stopped app is served with. */
-export async function hostnameIsServedHere(raw: string): Promise<boolean> {
+/** Where an app here answers for this hostname, or null. Unscoped on purpose: the caller is the public page a stopped app is served with. */
+export async function hostnameServedAt(raw: string): Promise<string | null> {
   const host = normalizePreferredHost(raw).replace(/:\d+$/, "");
-  if (!host) return false;
-  if (isPanelHost(host)) return true;
+  if (!host) return null;
+  if (isPanelHost(host)) return `https://${host}`;
   const claimed = await getDb()
-    .select({ id: domainsTable.id })
+    .select({
+      certProvider: domainsTable.certProvider,
+      proxied: domainsTable.proxied,
+      tunnel: domainsTable.tunnel,
+    })
     .from(domainsTable)
     .where(sql`lower(${domainsTable.name}) = ${host}`)
     .limit(1);
-  if (claimed.length > 0) return true;
+  if (claimed[0]) {
+    const { certProvider, proxied, tunnel } = claimed[0];
+    const scheme = domainScheme({
+      certProvider: (certProvider ?? undefined) as CertProvider | undefined,
+      proxied: proxied || tunnel,
+    });
+    return `${scheme}://${host}`;
+  }
   // A preview host never enters `domains`: it is built straight into a router under the app's base.
   const base = sql`lower(trim(${appsTable.previewBaseDomain}))`;
   const preview = await getDb()
@@ -222,7 +235,7 @@ export async function hostnameIsServedHere(raw: string): Promise<boolean> {
       ),
     )
     .limit(1);
-  return preview.length > 0;
+  return preview.length > 0 ? `https://${host}` : null;
 }
 
 /** DEP-279: the address belongs to a suspended App or an App of a suspended team, so the fallback is the neutral page. */

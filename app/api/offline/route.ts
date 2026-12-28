@@ -1,6 +1,6 @@
 import {
-  hostnameIsServedHere,
   hostnameIsSuspended,
+  hostnameServedAt,
 } from "@/lib/data/domains/hostname-claim";
 import { OFFLINE_PAGE_HEADER } from "@/lib/deploy/cloudflare";
 import { negotiateLocale, type Locale } from "@/lib/i18n/locales";
@@ -13,7 +13,8 @@ import { offlinePageHtml as page } from "@/lib/notify/offline-page";
 // own router is up. https://deplo.build/docs/guides/networking/domains-and-https
 export async function GET(request: Request) {
   const host = request.headers.get("host") ?? "";
-  const served = await hostnameIsServedHere(host).catch(() => true);
+  const url = await hostnameServedAt(host).catch(() => "");
+  const served = url !== null;
   const suspended =
     served && (await hostnameIsSuspended(host).catch(() => false));
   // A visitor of the address, not a member: their browser's language, else the instance's.
@@ -28,6 +29,7 @@ export async function GET(request: Request) {
         served ? "offlinePage.stopped" : "offlinePage.unknown",
         locale,
         whiteLabeled(),
+        url,
       );
   return new Response(html, {
     status: served ? 503 : 404,
@@ -47,10 +49,12 @@ function copyPage(
   copy: "offlinePage.stopped" | "offlinePage.unknown",
   locale: Locale,
   neutral: boolean,
+  url: string | null,
 ): string {
   return page(
     notifyText(locale, `${copy}.title`),
     notifyText(locale, `${copy}.${neutral ? "neutral" : "body"}`),
     locale,
+    url,
   );
 }
