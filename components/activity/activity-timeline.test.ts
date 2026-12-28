@@ -248,6 +248,7 @@ const run = (over: Partial<NonNullable<ActivityItem["run"]>> = {}) => ({
   action: "check",
   extensionName: "Uptime",
   iconUrl: null,
+  denied: false,
   failure: null,
   error: null,
   label: null,
@@ -289,6 +290,14 @@ test("a run leads with its extension, and says what started it", () => {
     }),
   );
   assert.match(click, /Uptime.*Ada used “Check now”/);
+});
+
+test("a refused click says it was denied, apart from one that ran", () => {
+  const click = { trigger: "ui", label: "Check now" };
+  const denied = ran({ id: "b", run: run({ ...click, denied: true }) });
+  assert.match(render(denied), /Denied.*used “Check now”/);
+  assert.doesNotMatch(render(denied), /It changed nothing/);
+  assert.equal(foldRuns([ran({ id: "a", run: run(click) }), denied]).length, 2);
 });
 
 test("a run lists what it changed, and counts what does not fit", () => {

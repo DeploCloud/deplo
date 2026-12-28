@@ -64,6 +64,7 @@ const PAGE = /* GraphQL */ `
         action
         extensionName
         iconUrl
+        denied
         failure
         error
         label

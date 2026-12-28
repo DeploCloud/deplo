@@ -409,6 +409,7 @@ export function foldRuns(
       last.item.appId === item.appId &&
       last.item.databaseId === item.databaseId &&
       last.item.run?.failure === item.run?.failure &&
+      last.item.run?.denied === item.run?.denied &&
       last.item.run?.extensionName === item.run?.extensionName &&
       changesOf(last.item) === changesOf(item) &&
       dayKey(readerIso(last.item.createdAt, local)) ===

@@ -68,6 +68,10 @@ const ActivityRunRef = builder.objectRef<ActivityRun>("ActivityRun").implement({
       nullable: true,
       description: "Null when the extension has no icon or is not active.",
     }),
+    denied: t.exposeBoolean("denied", {
+      description:
+        "True when whoever clicked may not use the function: nothing ran.",
+    }),
     failure: t.exposeString("failure", {
       nullable: true,
       description:

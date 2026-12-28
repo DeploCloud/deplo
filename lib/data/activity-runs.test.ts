@@ -211,6 +211,25 @@ test("a run that failed before any step is seen where it was triggered; one that
   );
 });
 
+test("a click that was refused says so", async () => {
+  const click = { trigger: "ui", triggeredByUser: PLAIN, teamId: TEAM_A };
+  const step = { teamId: TEAM_A, action: "check" };
+  await seedRun("run_no", 1, [{ ...step, reason: "no permission" }], click);
+  await seedRun(
+    "run_yes",
+    2,
+    [step, { teamId: TEAM_A, reason: "not in the manifest" }],
+    click,
+  );
+  await as(USER_1, async () => {
+    const denied = (await list()).map((r) => [r.id, r.run!.denied]);
+    assert.deepEqual(denied, [
+      ["run_yes", false],
+      ["run_no", true],
+    ]);
+  });
+});
+
 test("an error of a run outside the team stays with the instance admin", async () => {
   await seedRun("run_1", 1, [{ teamId: TEAM_A }], {
     failure: "exception",

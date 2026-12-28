@@ -85,6 +85,9 @@ type ActivityRun {
   """What the run changed, oldest first."""
   changes: [ActivityChange!]
 
+  """True when whoever clicked may not use the function: nothing ran."""
+  denied: Boolean
+
   """
   What the extension said when it failed. Only for a run of this team, or an instance admin.
   """

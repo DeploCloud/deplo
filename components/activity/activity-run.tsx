@@ -108,10 +108,17 @@ export function RunRow({
               {t("run.failed")}
             </Badge>
           )}
+          {run.denied && (
+            <Badge variant="secondary" className="self-center">
+              {t("run.denied")}
+            </Badge>
+          )}
         </p>
         <p className="mt-1 max-w-lg text-balance">
           {started}
-          {run.changes.length === 0 && !failure && <> {t("run.unchanged")}</>}
+          {run.changes.length === 0 && !failure && !run.denied && (
+            <> {t("run.unchanged")}</>
+          )}
         </p>
         {run.changes.length > 0 && (
           <ul className="mt-1 space-y-1">

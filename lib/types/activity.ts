@@ -65,6 +65,8 @@ export interface ActivityRun {
   // Null on leftover data no installation is on record for.
   extensionName: string | null;
   iconUrl: string | null;
+  // Whoever clicked may not use the function: nothing ran.
+  denied: boolean;
   failure: string | null;
   error: string | null;
   // The label its extension gives the function, in the reader's language.

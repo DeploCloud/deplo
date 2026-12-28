@@ -184,7 +184,22 @@ export async function listRunEntries(
   filter: ActivityFilter,
 ): Promise<Activity[]> {
   const rows = await getDb()
-    .select({ run: runs, installation: installations })
+    .select({
+      run: runs,
+      installation: installations,
+      denied: sql<boolean>`${exists(
+        getDb()
+          .select({ one: sql`1` })
+          .from(steps)
+          .where(
+            and(
+              eq(steps.runId, runs.id),
+              eq(steps.action, runs.mainAction),
+              eq(steps.decision, "deny"),
+            ),
+          ),
+      )}`,
+    })
     .from(runs)
     .leftJoin(installations, eq(installations.id, runs.installationId))
     .where(await runWhere(teamId, filter))
@@ -205,7 +220,7 @@ export async function listRunEntries(
       ),
     ),
   );
-  return rows.map(({ run, installation }) => {
+  return rows.map(({ run, installation, denied }) => {
     const m = shown.get(installation?.id);
     const name = installation && (m?.name ?? installation.slug);
     const text = runText(run.trigger, run.mainAction, name);
@@ -241,6 +256,7 @@ export async function listRunEntries(
           icons && installation?.status === "active" && m?.ui?.icon
             ? assetUrl(installation.id, m.version, m.ui.icon)
             : null,
+        denied,
         failure: run.failure,
         // An error may name what this reader can't see: another team's, or one outside their role.
         error: admin || (run.teamId === teamId && !apps) ? run.error : null,
