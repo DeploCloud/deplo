@@ -17,7 +17,7 @@
     "removeTitle": "Diese Verbindung entfernen?",
     "removeUsed": "{count, plural, one {<strong># App</strong> deployt darüber.} other {<strong># Apps</strong> deployen darüber.}}",
     "removeUnused": "Private Klone darüber scheitern, bis du sie erneut verbindest.",
-    "removeConsequence": "Sie deployen nicht mehr automatisch, und private Klone scheitern bis zum erneuten Verbinden.",
+    "removeConsequence": "Sie deployen nicht mehr automatisch, und private Klone scheitern, bis du das Repository in jeder App neu auswählst.",
     "removed": "Verbindung entfernt",
     "manage": "Verwalten",
     "installations": "{count, plural, one {# Installation} other {# Installationen}}",

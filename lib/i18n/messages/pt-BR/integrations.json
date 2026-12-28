@@ -17,7 +17,7 @@
     "removeTitle": "Remover esta conexão?",
     "removeUsed": "{count, plural, one {<strong># App</strong> faz deploy por ela.} other {<strong># Apps</strong> fazem deploy por ela.}}",
     "removeUnused": "Os clones privados por ela vão falhar até você reconectar.",
-    "removeConsequence": "Eles param o deploy automático, e os clones privados falham até você reconectar.",
+    "removeConsequence": "Eles param o deploy automático, e os clones privados falham até você escolher o repositório de novo em cada App.",
     "removed": "Conexão removida",
     "manage": "Gerenciar",
     "installations": "{count, plural, one {# instalação} other {# instalações}}",
