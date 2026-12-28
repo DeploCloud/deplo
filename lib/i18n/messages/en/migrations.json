@@ -139,6 +139,8 @@
     "bringOver": "Bring it over",
     "title": "Your projects are on {brand}",
     "lead": "Nothing is deployed yet. Open an app, check it over, and press Deploy when you want the traffic.",
+    "failedTitle": "{count, plural, one {# thing did not come over} other {# things did not come over}}",
+    "failedLead": "The log says which, and why. Put that right and migrate again: what already arrived is kept.",
     "showLog": "Show log"
   },
   "removeSources": {

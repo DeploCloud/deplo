@@ -139,6 +139,8 @@
     "bringOver": "Hierher holen",
     "title": "Deine Projects sind auf {brand}",
     "lead": "Noch ist nichts deployt. Öffne eine App, prüfe sie und drück auf Deploy, wenn du den Traffic willst.",
+    "failedTitle": "{count, plural, one {# Sache ist nicht angekommen} other {# Sachen sind nicht angekommen}}",
+    "failedLead": "Das Log sagt, welche und warum. Behebe das und migriere noch einmal: Was schon da ist, bleibt.",
     "showLog": "Log anzeigen"
   },
   "removeSources": {

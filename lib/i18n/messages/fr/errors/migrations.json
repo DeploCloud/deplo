@@ -50,7 +50,7 @@
     "older": "Ce {brand} est plus ancien que celui-ci. Mettez-le à jour, puis reconnectez-vous."
   },
   "dokploy": {
-    "keyReadOnly": "Cette clé API est en lecture seule : chaque variable et chaque mot de passe de base de données arriverait masqué, et rien ne pourrait être arrêté avant la copie des données. Créez-en une avec un accès complet dans Dokploy, sous Settings, Profile, API/CLI, puis reconnectez-vous."
+    "keyReadOnly": "Cette clé API est en lecture seule : chaque variable et chaque mot de passe de base de données arriverait masqué, et rien ne pourrait être arrêté avant la copie des données. Créez-en une avec un accès complet dans Dokploy, sous Settings, Profile, API/CLI, puis reconnectez-vous."
   },
   "coolify": {
     "tokenRecipe": "Créez un nouveau jeton avec root coché, par un admin ou un owner, et reconnectez-vous.",
