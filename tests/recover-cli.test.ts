@@ -11,11 +11,11 @@ const build = spawnSync(process.execPath, ["scripts/build-recover.mjs"], {
   encoding: "utf8",
 });
 
-function runOutsideTheRepo(env: Record<string, string>) {
+function runOutsideTheRepo(env: Record<string, string>, args = ["help"]) {
   const dir = mkdtempSync(join(tmpdir(), "deplo-recover-"));
   const bundle = join(dir, "recover.js");
   copyFileSync("dist/recover.js", bundle);
-  return spawnSync(process.execPath, [bundle, "help"], {
+  return spawnSync(process.execPath, [bundle, ...args], {
     cwd: dir,
     encoding: "utf8",
     env: {
@@ -42,6 +42,14 @@ test("a checkout still names `bun run recover`", () => {
   const res = runOutsideTheRepo({});
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stdout, /bun run recover owner <username>/);
+});
+
+test("a mistyped server address is refused before anything is written", () => {
+  for (const typed of ["bad address", "10.0.0.400", "http://a.io"]) {
+    const res = runOutsideTheRepo({}, ["server-address", "web", typed]);
+    assert.equal(res.status, 1);
+    assert.match(res.stderr, new RegExp(`"${typed}" is not an address`));
+  }
 });
 
 test("the password prompt survives the first keypress", () => {

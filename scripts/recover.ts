@@ -18,6 +18,7 @@ import {
   wildcardEmbeddedIp,
   panelFallbackHost,
 } from "../lib/deploy/domains";
+import { parseHostAddress } from "../lib/host-address";
 
 const CMD = process.env.DEPLO_RECOVER_CMD || "bun run recover";
 
@@ -55,8 +56,8 @@ Deplo recover - break-glass account recovery (run on the Deplo host)
 
   ${CMD} server-address <server> <address>
       Rewrite where a server's apps are reached (<server> is its name or id).
-      Direct write, no check - for undoing a mistyped address when the panel
-      itself can no longer fix it.
+      Direct write, never dialed first - for undoing a mistyped address when
+      the panel itself can no longer fix it.
 `.trim();
 
 function fail(message: string): never {
@@ -267,6 +268,11 @@ async function cmdBootstrapOwner(email: string) {
 
 async function cmdServerAddress(handle: string, address?: string) {
   if (!address) fail(`\`server-address\` needs the new address.\n\n${USAGE}`);
+  const to = parseHostAddress(address)?.host;
+  if (!to)
+    fail(
+      `"${address}" is not an address. Use an IP address or a domain like server.example.com`,
+    );
   const rows = await getDb()
     .select({
       id: serversTable.id,
@@ -285,9 +291,9 @@ async function cmdServerAddress(handle: string, address?: string) {
     );
   await getDb()
     .update(serversTable)
-    .set({ host: address, ip: address })
+    .set({ host: to, ip: to })
     .where(eq(serversTable.id, server.id));
-  console.log(`\n  ${server.name}: ${server.ip} -> ${address}\n`);
+  console.log(`\n  ${server.name}: ${server.ip} -> ${to}\n`);
 }
 
 /**
