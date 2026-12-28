@@ -20,7 +20,13 @@ import {
   clearMetricsHistory,
   recordMetricsSample,
 } from "../monitoring/history";
-import { serverUsages, type ServerMetrics } from "./monitoring";
+import {
+  getFleetMetrics,
+  getServerMetrics,
+  getServerMetricsHistory,
+  serverUsages,
+  type ServerMetrics,
+} from "./monitoring";
 
 let db: TestDb;
 let pg: PGlite;
@@ -98,4 +104,23 @@ test("a reading older than the history window is not shown as current", async ()
   recordMetricsSample(sample(SERVER_1, Date.now() - 60 * 60_000));
   const got = await as(ADMIN, () => serverUsages([SERVER_1]));
   assert.equal(got.size, 0);
+});
+
+test("on a hosting Deplo a customer reads no server's load", async () => {
+  recordMetricsSample(sample(SERVER_1, Date.now()));
+  const seen = (userId: string) =>
+    as(userId, async () => [
+      (await getFleetMetrics()).length,
+      (await getServerMetricsHistory(SERVER_1)).length,
+    ]);
+  assert.deepEqual(await seen(MEMBER), [1, 1], "a standard Deplo's team does");
+
+  (globalThis as Record<symbol, unknown>)[
+    Symbol.for("deplo.instance-profile")
+  ] = "hosting";
+  assert.deepEqual(await seen(MEMBER), [0, 0]);
+  await assert.rejects(
+    as(MEMBER, () => getServerMetrics(SERVER_1)),
+    /instance admin/i,
+  );
 });

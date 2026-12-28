@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { buildSchema, parse, validate } from "graphql";
 import { createTranslator } from "next-intl";
 
-import { NAV } from "@/components/layout/nav-config/main-nav";
+import { NAV, SERVER_LOAD_NAV } from "@/components/layout/nav-config/main-nav";
 import { canSee } from "@/components/layout/nav-config/nav-item";
 import { SETTINGS_NAV } from "@/components/layout/nav-config/settings-nav";
 import { messagesFor } from "@/lib/i18n/catalog";
@@ -426,6 +426,7 @@ test("every gate names a capability that exists", () => {
     ...ALL_CAPABILITIES,
     EXTENSION_SETTINGS_NAV,
     HOSTING_NAV,
+    SERVER_LOAD_NAV,
   ]);
   for (const row of rows) {
     for (const cap of [row.requires, ...(row.requiresAny ?? [])]) {

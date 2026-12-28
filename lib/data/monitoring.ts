@@ -3,9 +3,11 @@ import "server-only";
 import { getServer, listServers } from "./servers/roster";
 import {
   hasCapability,
+  isInstanceAdmin,
   requireCapability,
   requireInstanceAdmin,
 } from "../membership";
+import { isHostingProfile } from "./hosting/profile";
 import { connectAgent } from "../infra/agent-client/connect";
 import { markServerSeen, observedTraefik } from "./servers/agent-handshake";
 import { healthFromHello, recordServerHealth } from "./server-health";
@@ -158,10 +160,19 @@ async function metricsFor(
   }
 }
 
+/** A server's load is the whole machine's: on a hosting Deplo only an admin reads it, never a customer. */
+export async function mayReadServerLoad(): Promise<boolean> {
+  return (
+    (await hasCapability("view_metrics")) &&
+    (!(await isHostingProfile()) || (await isInstanceAdmin()))
+  );
+}
+
 export async function getServerMetrics(
   serverId: string,
 ): Promise<ServerMetrics> {
   await requireCapability("view_metrics");
+  if (await isHostingProfile()) await requireInstanceAdmin();
   const server = await getServer(serverId);
   if (!server) throw userError("apps.server.notFound");
   const m = await metricsFor(server, AGENT_VERSION);
@@ -172,7 +183,7 @@ export async function getServerMetrics(
 export async function getServerMetricsHistory(
   serverId: string,
 ): Promise<ServerMetrics[]> {
-  if (!(await hasCapability("view_metrics"))) return [];
+  if (!(await mayReadServerLoad())) return [];
   const server = await getServer(serverId);
   if (!server) throw userError("apps.server.notFound");
   return getMetricsHistory(serverId);
@@ -201,7 +212,7 @@ export interface FleetServerMetrics {
 }
 
 export async function getFleetMetrics(): Promise<FleetServerMetrics[]> {
-  if (!(await hasCapability("view_metrics"))) return [];
+  if (!(await mayReadServerLoad())) return [];
   const servers = await listServers();
   return servers
     .filter((s) => !s.importOnly)

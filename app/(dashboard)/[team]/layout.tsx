@@ -15,6 +15,7 @@ import { takeoverBlocksDashboard } from "@/lib/data/takeover";
 import { userHasPasskey } from "@/lib/passkey-policy";
 import { AppShell } from "@/components/layout/app-shell";
 import { LoginLinkToast } from "@/components/shared/login-link-toast";
+import { SERVER_LOAD_NAV } from "@/components/layout/nav-config/main-nav";
 import { HOSTING_NAV } from "@/components/layout/nav-config/settings-nav";
 import {
   lockedTeamScreen,
@@ -107,6 +108,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
         capabilities={[
           ...capabilities,
           ...(configures ? [EXTENSION_SETTINGS_NAV] : []),
+          ...(!hosting || isAdmin ? [SERVER_LOAD_NAV] : []),
           // The profile's extension has a log search of its own.
           ...(hosting && !instancePages.some((e) => e.profile)
             ? [HOSTING_NAV]

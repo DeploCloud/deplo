@@ -6,6 +6,7 @@ import { Layers } from "lucide-react";
 import { segmentLabelKey, sidebarMenuFor } from "./nav-config/active-route";
 import { appNav, appSettingsNav, type AppNavFlags } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
+import { NAV, SERVER_LOAD_NAV } from "./nav-config/main-nav";
 import { canSee } from "./nav-config/nav-item";
 import { HOSTING_NAV, SETTINGS_NAV } from "./nav-config/settings-nav";
 
@@ -203,6 +204,18 @@ test("Network logs shows only to an admin of a hosting instance", () => {
   assert.equal(canSee(logs, new Set([HOSTING_NAV]), true), true);
   assert.equal(canSee(logs, new Set([HOSTING_NAV]), false), false);
   assert.equal(canSee(logs, new Set(), true), false);
+});
+
+test("Monitoring of whole servers shows only to whoever may read their load", () => {
+  const monitoring = NAV.flatMap((s) => s.items).find(
+    (i) => i.href === "/monitoring",
+  )!;
+  const customer = new Set(["view_metrics"]);
+  assert.equal(canSee(monitoring, customer, false), false);
+  assert.equal(
+    canSee(monitoring, new Set([...customer, SERVER_LOAD_NAV]), false),
+    true,
+  );
 });
 
 test("Migrations is a tab of the Platform page, not a page of its own", () => {
