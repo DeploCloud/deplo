@@ -66,6 +66,8 @@ export function record(pathname: string): void {
 }
 
 function isUnder(path: string, prefix: string): boolean {
+  // The instance area opens from Settings and leads back there; a team's extension pages name the team.
+  if (prefix === "/settings" && path.startsWith("/extensions/")) return true;
   const flat = flatPath(path);
   return flat === prefix || flat.startsWith(prefix + "/");
 }
