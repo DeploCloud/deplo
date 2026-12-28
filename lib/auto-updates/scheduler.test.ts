@@ -34,7 +34,7 @@ import {
 import { __resetHostTimezoneForTest } from "../data/auto-updates";
 import { holdKeyedLock } from "../data/keyed-mutex";
 import { SETTINGS_ID } from "../data/instance-settings/settings-store";
-import { runAutoUpdateTick, workInProgress } from "./scheduler";
+import { runAutoUpdateTick, tickDue, workInProgress } from "./scheduler";
 
 let db: TestDb;
 let pg: PGlite;
@@ -224,6 +224,29 @@ test("on canary with the risk taken, a release just out installs in the middle o
   });
   assert.deepEqual(installed, ["99.0.0-canary.1"]);
   assert.equal((await log())[0].trigger, "automatic");
+});
+
+test("only commits that install themselves are looked for every minute", async () => {
+  const due = async (
+    patch: Partial<typeof instanceSettings.$inferInsert>,
+    minute = 1,
+  ) => {
+    await pg.exec("truncate table instance_settings;");
+    await db.insert(instanceSettings).values({
+      id: SETTINGS_ID,
+      updatedAt: NIGHT.toISOString(),
+      canaryReleases: true,
+      devMode: true,
+      autoUpdatesPrerelease: true,
+      ...patch,
+    });
+    return tickDue(minute);
+  };
+  assert.equal(await due({}), true);
+  assert.equal(await due({ devMode: false }), false);
+  assert.equal(await due({ autoUpdatesEnabled: false }), false);
+  assert.equal(await due({ autoUpdatesPrerelease: false }), false);
+  assert.equal(await due({ devMode: false }, 5), true);
 });
 
 test("a release under a day old waits; the same release fixing a flaw does not", async () => {

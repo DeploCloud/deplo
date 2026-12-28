@@ -8,6 +8,7 @@ import {
 } from "../deplo-github";
 import { readDeclarationAt } from "../update-stops/declaration";
 import { stopPassed } from "../update-stops/passed";
+import { branchHead, readsForHead } from "./head";
 
 /** A commit of the followed branch whose lint and tests passed: what developer mode can install. */
 export interface DevBuild {
@@ -35,7 +36,7 @@ export function isPast(
   return at !== null && Date.parse(build.at) > Date.parse(at);
 }
 
-interface LintRun {
+export interface LintRun {
   head_sha?: string;
   conclusion?: string | null;
   head_commit?: { message?: string; timestamp?: string } | null;
@@ -81,27 +82,24 @@ export async function listDevBuilds(
     event: "push",
     per_page: "30",
   });
+  const urls = {
+    lint: `${api}/actions/workflows/lint.yml/runs?${runsQuery}`,
+    ci: `${api}/actions/workflows/ci.yml/runs?${runsQuery}`,
+    commits: `${api}/commits?${new URLSearchParams({ sha: branch, per_page: "100" })}`,
+  };
+  const head = read.followHead ? await branchHead(repo, branch) : null;
+  const reads = head
+    ? await readsForHead(head, urls, read)
+    : { lint: read, ci: read, commits: read };
   // A run outlives a force-push, so only a commit still on the branch counts.
   let runs: DeploAnswer<LintRun[]>;
   let tested: DeploAnswer<LintRun[]>;
   let commits: DeploAnswer<string[]>;
   try {
     [runs, tested, commits] = await Promise.all([
-      readDeploGithub(
-        `${api}/actions/workflows/lint.yml/runs?${runsQuery}`,
-        read,
-        { shrink: trimRuns },
-      ),
-      readDeploGithub(
-        `${api}/actions/workflows/ci.yml/runs?${runsQuery}`,
-        read,
-        { shrink: trimRuns },
-      ),
-      readDeploGithub(
-        `${api}/commits?${new URLSearchParams({ sha: branch, per_page: "100" })}`,
-        read,
-        { shrink: trimShas },
-      ),
+      readDeploGithub(urls.lint, reads.lint, { shrink: trimRuns }),
+      readDeploGithub(urls.ci, reads.ci, { shrink: trimRuns }),
+      readDeploGithub(urls.commits, reads.commits, { shrink: trimShas }),
     ]);
   } catch (e) {
     return {

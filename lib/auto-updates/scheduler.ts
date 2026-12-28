@@ -18,6 +18,7 @@ import { dockerCleanupRuns } from "../db/schema/control-plane/docker-cleanup";
 import { migrationRuns } from "../db/schema/control-plane/migration";
 import { autoUpdatePlan, readAutoUpdateSettings } from "../data/auto-updates";
 import { PRERELEASE_READ } from "../data/deplo-github";
+import { developerMode } from "../data/developer-mode/settings";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
 import { hasPendingLockLike } from "../data/keyed-mutex";
@@ -39,7 +40,8 @@ import { teamsForInstanceAlerts } from "../notify/server-teams";
 import { decideAutoUpdate, type AutoUpdateStep } from "./decide";
 import { currentSlot } from "./window";
 
-const TICK_MS = 5 * 60_000;
+const MINUTE_MS = 60_000;
+const TICK_MINUTES = 5;
 const FIRST_TICK_MS = 2 * 60_000;
 
 interface SchedulerState {
@@ -242,10 +244,25 @@ export async function runAutoUpdateTick(
   }
 }
 
+/** Every five minutes, or every one while developer mode's commits install themselves. */
+export async function tickDue(minute: number): Promise<boolean> {
+  if (minute % TICK_MINUTES === 0) return true;
+  const [mode, settings] = await Promise.all([
+    developerMode(),
+    readAutoUpdateSettings(),
+  ]);
+  return mode.enabled && settings.enabled && settings.prerelease;
+}
+
 export function startAutoUpdateScheduler(): void {
   if (state.started) return;
   state.started = true;
-  const timer = setInterval(() => void runAutoUpdateTick(), TICK_MS);
+  let minute = 0;
+  const timer = setInterval(() => {
+    void tickDue(++minute)
+      .catch(() => false)
+      .then((due) => (due ? runAutoUpdateTick() : null));
+  }, MINUTE_MS);
   timer.unref?.();
   setTimeout(() => void runAutoUpdateTick(), FIRST_TICK_MS).unref?.();
 }

@@ -43,6 +43,8 @@ const MAX_ROWS = 200;
 export interface DeploRead {
   maxAgeMs: number;
   priority: GithubPriority;
+  /** Asks git for the branch's head first, so GitHub's API is only asked about a commit it has not settled. */
+  followHead?: boolean;
   /** Answers only from saved copies, however old, and notes here when one was not there. */
   saved?: { missed: boolean };
 }
@@ -56,10 +58,11 @@ export const BACKGROUND_READ: DeploRead = {
   maxAgeMs: HOUR,
   priority: "background",
 };
-// Under two 5-minute ticks: a commit is seen within 10 minutes, at 18 of GitHub's 60 anonymous reads an hour.
+// Under two 5-minute ticks: a canary is seen within 10 minutes. A commit is followed by its branch's head.
 export const PRERELEASE_READ: DeploRead = {
   maxAgeMs: 9 * 60_000,
   priority: "background",
+  followHead: true,
 };
 export const CHECK_NOW_READ: DeploRead = {
   maxAgeMs: CHECK_COOLDOWN_MS,
