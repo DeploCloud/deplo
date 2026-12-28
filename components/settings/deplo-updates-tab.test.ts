@@ -6,13 +6,11 @@ import { createTranslator } from "next-intl";
 
 import { messagesFor } from "@/lib/i18n/catalog";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
-import { UpdateGraphic } from "./update-graphic";
+import { UpdateHero } from "./update-hero";
 import {
   checkDue,
-  GLOBE_REST,
-  type GlobeState,
   heroState as hero,
-  GLOBE_DONE,
+  releaseName,
   updateProgress,
 } from "./deplo-updates-state";
 import { RefusedUpdateNotice } from "./deplo-updates-tab";
@@ -75,9 +73,11 @@ test("one answer for the panel and the fleet: all current reads up to date", () 
   const hero = heroState({ ...base, info: info(), fleet: fleet() });
   assert.deepEqual(hero, {
     tone: "ok",
-    title: "Deplo is up to date",
-    line: "You're on v0.4.0.",
-    globe: { at: GLOBE_DONE },
+    label: "Up to date",
+    title: "Deplo 0.4",
+    named: true,
+    mark: "0.4",
+    line: "",
   });
 });
 
@@ -87,7 +87,9 @@ test("a new version outranks servers still catching up", () => {
     info: info({ latest: "v0.5.0", next: "v0.5.0", updateAvailable: true }),
     fleet: fleet({ behind: [behind(false)] }),
   });
-  assert.equal(hero.title, "Deplo v0.5.0 is available");
+  assert.equal(hero.label, "New version");
+  assert.equal(hero.title, "Deplo 0.5");
+  assert.match(hero.line, /^Takes about a minute/);
 });
 
 const STOP_REASON =
@@ -107,7 +109,10 @@ test("an update stop is offered as the update, and the line says why", () => {
   });
   assert.deepEqual(hero, {
     tone: "new",
-    title: "Deplo v0.6.0 is available",
+    label: "New version",
+    title: "Deplo 0.6",
+    named: true,
+    mark: "0.6",
     line: STOP_REASON,
   });
 });
@@ -125,7 +130,10 @@ test("on the stop, the newer release is on its way, ahead of servers catching up
   });
   assert.deepEqual(hero, {
     tone: "busy",
+    label: "Deplo 0.4",
     title: "Getting ready for the next update",
+    named: false,
+    mark: "0.4",
     line: reason,
   });
 });
@@ -145,7 +153,10 @@ test("on the stop before any newer release, the next update is what it gets read
   });
   assert.deepEqual(hero, {
     tone: "busy",
+    label: "Deplo 0.6",
     title: "Getting ready for the next update",
+    named: false,
+    mark: "0.6",
     line: reason,
   });
 });
@@ -163,7 +174,10 @@ test("an instance past a stop it never passed is told why nothing is offered", (
   });
   assert.deepEqual(hero, {
     tone: "warn",
+    label: "Deplo 0.4",
     title: "Deplo v0.7.0 can't be installed yet",
+    named: false,
+    mark: "0.4",
     line: reason,
   });
 });
@@ -239,53 +253,44 @@ test("another admin's update says who started it; your own does not", () => {
   assert.match(line({ mine: false, actor: null }), /^An automatic update\. /);
 });
 
-test("the globe follows the update step by step, and marks the one it stopped at", () => {
-  const globe = (over: object) =>
-    heroState({ ...base, info: info(), fleet: fleet(), ...over }).globe;
-  const at = (over: object) => globe({ updating: run(over) })?.at;
-  const release = ["check", "backup", "download", "restart", "start"];
-  assert.deepEqual(
-    release.map((step) => at({ step })),
-    [0, 1, 2, 3, 4],
-  );
-  const commit = ["build", "check", "backup", "restart", "start"];
-  assert.deepEqual(
-    commit.map((step) => at({ step, commit: "abc1234" })),
-    [0, 1, 2, 3, 4],
-  );
-  assert.deepEqual(globe({ fleet: fleet({ behind: [behind(false)] }) }), {
-    at: 5,
+test("a version is named as people say it", () => {
+  assert.deepEqual(releaseName("v1.0.0-rc.8"), {
+    name: "1.0",
+    pre: { kind: "rc", n: "8" },
   });
-  assert.deepEqual(globe({ fleet: fleet({ behind: [behind(true)] }) }), {
-    at: 5,
-    failed: true,
-  });
-  assert.deepEqual(
-    globe({ stalled: true, updating: run({ stalled: true, step: "backup" }) }),
-    { at: 1, failed: true },
-  );
-  const offer = { latest: "v0.5.0", next: "v0.5.0", updateAvailable: true };
-  assert.equal(globe({ info: info(offer) }), undefined, "nothing tried yet");
-  const refused = { version: "v0.5.0", reason: "It did not start.", at: null };
-  assert.deepEqual(
-    globe({
-      info: info({
-        ...offer,
-        lastRefusedUpdate: { ...refused, step: "start" },
-      }),
-    }),
-    { at: 4, failed: true },
+  assert.deepEqual(releaseName("0.9.2"), { name: "0.9.2", pre: null });
+  assert.equal(releaseName("0.8.4-canary.2").name, "0.8.4");
+  assert.equal(releaseName("v2.0.0-beta.1").name, "2.0.0-beta.1");
+  const line = (canary: boolean) =>
+    heroState({
+      ...base,
+      version: "1.0.0-rc.8",
+      info: info({ canary }),
+      fleet: fleet(),
+    }).line;
+  assert.equal(line(true), "Release candidate 8");
+  assert.equal(
+    line(false),
+    "Release candidate 8. The next stable version shows up here.",
   );
 });
 
-test("the globe runs its light only on the step under way", () => {
-  const draw = (state: GlobeState) =>
-    renderToStaticMarkup(withIntl(createElement(UpdateGraphic, state)));
-  const lights = (html: string) => html.split('data-move="light"').length - 1;
-  assert.equal(lights(draw(GLOBE_REST)), 0);
-  assert.equal(lights(draw({ at: 2 })), 1);
-  assert.equal(lights(draw({ at: 2, failed: true })), 0);
-  assert.equal(lights(draw({ at: GLOBE_DONE })), 1);
+test("the hero names what is being installed, a release or a commit", () => {
+  const at = (over: object) =>
+    heroState({ ...base, updating: run(over), info: info(), fleet: fleet() });
+  assert.equal(at({}).title, "Deplo 0.5");
+  const commit = at({ commit: "abc1234def" });
+  assert.equal(commit.title, "Commit abc1234");
+  assert.equal(commit.mark, "abc1234");
+});
+
+test("the mark behind the panel is drawn, and left out until it is known", () => {
+  const draw = (mark?: string) =>
+    renderToStaticMarkup(
+      withIntl(createElement(UpdateHero, { mark } as never, "x")),
+    );
+  assert.match(draw("1.0"), /<text[^>]*>1\.0<\/text>/);
+  assert.doesNotMatch(draw(), /<text/);
 });
 
 test("an update the installer rolled back is named with its reason", () => {
@@ -312,9 +317,9 @@ test("developer mode says what it found on its branch when there is nothing newe
       info: info({ canary: true, devBranch: "canary", devNewest }),
       fleet: fleet(),
     }).line;
-  assert.equal(dev("a".repeat(40)), "v0.4.0, the latest on canary.");
-  assert.equal(dev(null), "v0.4.0. Nothing to install on canary yet.");
-  assert.equal(dev("b".repeat(40)), "v0.4.0, ahead of canary.");
+  assert.equal(dev("a".repeat(40)), "The latest on canary.");
+  assert.equal(dev(null), "Nothing to install on canary yet.");
+  assert.equal(dev("b".repeat(40)), "Ahead of canary.");
 });
 
 test("a visit checks by itself only once Check now is out of its cooldown", () => {

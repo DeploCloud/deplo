@@ -3,26 +3,30 @@
 import * as React from "react";
 import {
   CheckCircle2,
-  CircleFadingArrowUp,
-  History,
+  ChevronRight,
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { InfoTip } from "@/components/ui/info-tip";
 import { DisabledTip } from "@/components/ui/tooltip";
-import { Bone, Skeleton } from "@/components/ui/skeleton";
+import { Bone } from "@/components/ui/skeleton";
 import { CommandLine } from "@/components/shared/code-block";
 import { useCooldown, useNow } from "@/components/shared/live-state";
 import { usePoll } from "@/components/shared/use-poll";
-import { titleClass } from "@/components/shared/page-header";
 import { installOneLiner } from "@/lib/install-script";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
-import { Changelog, ChangelogSkeleton, type Release } from "./deplo-changelog";
+import { Changelog, type Release } from "./deplo-changelog";
 import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
 import { UpdateLogDialog } from "./update-log-dialog";
 import { UpdateDeploConfirm } from "./update-deplo-confirm";
@@ -31,22 +35,24 @@ import {
   type RunningUpdate,
 } from "@/components/layout/update-state";
 import { Progress } from "@/components/ui/progress";
-import { UpdateGraphic } from "@/components/settings/update-graphic";
-import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import { DocsLink } from "@/components/ui/docs-link";
 import { useFormats } from "@/lib/i18n/format";
 import {
   checkDue,
-  GLOBE_REST,
   heroState,
-  type GlobeState,
   PRODUCT,
+  type Hero,
   type HeroTone,
   type RefusedUpdate,
   type UpdateInfo,
   updateProgress,
 } from "./deplo-updates-state";
 import { Spinner } from "@/components/ui/spinner";
+import type { UpdateLogEntry } from "@/lib/data/update-log";
+import { cn } from "@/lib/utils";
+import { AutoUpdateRow, AutoUpdateRowPending } from "./auto-update-row";
+import { UpdateHero } from "./update-hero";
+import { WhatsNew, WhatsNewSkeleton } from "./whats-new";
 
 export type { FleetSummary };
 
@@ -96,8 +102,21 @@ const UPDATES_QUERY = /* GraphQL */ `
       automatic {
         enabled
         blockedBy
+        prerelease
+        hour
         timezone
+        timezoneSource
+        installsAt
+        nextCheckAt
+        heldReason
+        postponedUntil
+        postponedBy
+        postponedTimes
       }
+    }
+    deploUpdateLog(limit: 20) {
+      outcome
+      finishedAt
     }
     deploChangelog {
       error
@@ -119,28 +138,29 @@ const UPDATES_QUERY = /* GraphQL */ `
 type UpdatesData = {
   updateInfo: UpdateInfo | null;
   deploChangelog: { error?: string | null; releases: Release[] } | null;
+  deploUpdateLog: Pick<UpdateLogEntry, "outcome" | "finishedAt">[];
 };
 
 export function DeploUpdatesTab({
   active,
   version,
   fleet: seed,
-  developerMode,
-  onChangePrefs,
+  onOpenGeneral,
 }: {
   active: boolean;
   version: string;
   fleet: FleetSummary;
-  developerMode: DeveloperMode;
-  onChangePrefs: () => void;
+  onOpenGeneral: () => void;
 }) {
   const t = useTranslations("platform.updates");
   const th = useTranslations("platform.updates.hero");
-  const tp = useTranslations("platform.prefs");
+  const tabs = useTranslations("platform.tabs");
+  const f = useFormats();
   const { fleet, refresh: refreshFleet } = useFleetAgents(seed);
   const [info, setInfo] = React.useState<UpdateInfo | null>(null);
   const [releases, setReleases] = React.useState<Release[] | null>(null);
   const [listError, setListError] = React.useState<string | null>(null);
+  const [installedAt, setInstalledAt] = React.useState<string | null>(null);
   const [checking, setChecking] = React.useState(false);
   const { running: updating } = useRunningUpdate();
   // Developer mode's commit, when Update installs it instead of a release.
@@ -150,21 +170,21 @@ export function DeploUpdatesTab({
   const waitOnly = updating !== null && !stalled && !updating.mine;
   const [manual, setManual] = React.useState<string | null>(null);
   const params = useSearchParams();
-  const showLog = params.get("view") === "log";
-  const pushedLog = React.useRef(false);
+  const view = params.get("view");
+  const pushed = React.useRef(false);
   // Kept in the address so Back closes it and an alert's link opens it.
-  const openLog = (open: boolean) => {
-    if (!open && pushedLog.current) {
-      pushedLog.current = false;
+  const show = (next: "log" | "releases" | null) => {
+    if (!next && pushed.current) {
+      pushed.current = false;
       window.history.back();
       return;
     }
-    const next = new URLSearchParams(window.location.search);
-    next.set("tab", "updates");
-    if (open) next.set("view", "log");
-    else next.delete("view");
-    pushedLog.current = open;
-    window.history[open ? "pushState" : "replaceState"](null, "", `?${next}`);
+    const q = new URLSearchParams(window.location.search);
+    q.set("tab", "updates");
+    if (next) q.set("view", next);
+    else q.delete("view");
+    pushed.current = next !== null;
+    window.history[next ? "pushState" : "replaceState"](null, "", `?${q}`);
   };
 
   const load = React.useCallback(async () => {
@@ -177,6 +197,10 @@ export function DeploUpdatesTab({
     setInfo(res.data?.updateInfo ?? null);
     setReleases(res.data?.deploChangelog?.releases ?? []);
     setListError(res.data?.deploChangelog?.error ?? null);
+    setInstalledAt(
+      res.data?.deploUpdateLog.find((e) => e.outcome === "updated")
+        ?.finishedAt ?? null,
+    );
     return res.data?.updateInfo ?? null;
   }, []);
 
@@ -207,7 +231,7 @@ export function DeploUpdatesTab({
     }
   }, [load]);
 
-  // Each visit reads what is on offer now, then checks by itself once Check now is out of its cooldown.
+  // Each visit reads what is on offer now, then checks by itself once GitHub's cooldown is over.
   React.useEffect(() => {
     if (!active) return;
     let live = true;
@@ -226,14 +250,6 @@ export function DeploUpdatesTab({
     if (updating && !stalled) waited.current = true;
     else if (!updating && waited.current) window.location.reload();
   }, [updating, stalled]);
-
-  const checkNow = (
-    <CheckNowButton
-      checking={checking}
-      retryAt={info?.retryAt ?? null}
-      onClick={check}
-    />
-  );
 
   if (releases === null) return <UpdatesSkeleton />;
 
@@ -261,180 +277,238 @@ export function DeploUpdatesTab({
     fleet.behind.length > 0 ||
     fleet.pausedBy !== null;
 
+  const running = updating && !stalled ? updating : null;
+
   return (
-    <UpdatesLayout globe={hero.globe}>
-      <Card>
-        {updating && !stalled ? (
-          <UpdateUnderWay
-            run={updating}
-            title={hero.title}
-            icon={HERO_ICON[hero.tone]}
-            line={hero.line}
-          />
-        ) : (
-          <CardContent className={STATUS_ROW}>
-            <div className="min-w-0 flex-1">
-              <h2 className={STATUS_TITLE}>
-                {HERO_ICON[hero.tone]}
-                <span className="min-w-0">
-                  {hero.title}
-                  {hero.tone === "new" && (
-                    <InfoTip
-                      className="ms-1.5 align-middle"
-                      content={t("safeInfo", { product: PRODUCT })}
-                      docs="upgrade.overview"
-                    />
-                  )}
-                </span>
-              </h2>
-              <p
-                className="mt-1 max-w-md text-sm text-balance text-muted-foreground"
-                aria-live="polite"
-              >
-                {hero.line}
-                {hero.docs && (
-                  <>
-                    {" "}
-                    <DocsLink topic={hero.docs} />
-                  </>
-                )}
-              </p>
-              {info?.checkedAt && !updating && (
-                <LastChecked at={info.checkedAt} />
-              )}
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {info && (
-                <UpdateDeploConfirm
-                  offer={info}
-                  fleetTotal={fleet.total}
-                  trigger={
-                    <Button size="sm">
-                      <CircleFadingArrowUp className="size-4" />
-                      {t("update")}
-                    </Button>
-                  }
-                  onDone={(res) => setManual(res.ok ? null : res.error)}
+    <div className="space-y-6">
+      {running ? (
+        <UpdateUnderWay run={running} hero={hero} />
+      ) : (
+        <UpdateHero mark={hero.mark}>
+          <HeroText
+            hero={hero}
+            tip={
+              hero.tone === "new" && (
+                <InfoTip
+                  className="text-foreground/70"
+                  content={t("safeInfo", { product: PRODUCT })}
+                  docs="upgrade.overview"
                 />
-              )}
-              {checkNow}
-            </div>
-          </CardContent>
-        )}
-        {extras && !waitOnly && (
-          <div className="space-y-3 border-t border-border p-5">
-            {readFirst && <ReadFirstNotice {...readFirst} />}
-            {refused && <RefusedUpdateNotice refused={refused} />}
-            {manualCommand && <ManualUpdate />}
-            <FleetBehind fleet={fleet} onSettled={refreshFleet} />
+              )
+            }
+          />
+          <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-6 empty:hidden">
+            {info && (
+              <UpdateDeploConfirm
+                offer={info}
+                fleetTotal={fleet.total}
+                trigger={<Button className={PILL}>{t("updateNow")}</Button>}
+                onDone={(res) => setManual(res.ok ? null : res.error)}
+              />
+            )}
+            {hero.tone === "new" && releases.length > 0 && (
+              <Button
+                variant="outline"
+                className={PILL}
+                onClick={() => show("releases")}
+              >
+                {t("readNotes")}
+              </Button>
+            )}
+            {(!info || info.error) && (
+              <TryAgainButton
+                checking={checking}
+                retryAt={info?.retryAt ?? null}
+                onClick={check}
+              />
+            )}
+            {hero.title === th("devOff") && (
+              <Button
+                variant="outline"
+                className={PILL}
+                onClick={onOpenGeneral}
+              >
+                {tabs("general")}
+              </Button>
+            )}
+            {hero.tone === "ok" && installedAt && (
+              <p className="text-sm text-foreground/75">
+                {t("installedAgo", { ago: f.timeAgo(installedAt) })}
+              </p>
+            )}
+          </div>
+        </UpdateHero>
+      )}
+
+      {extras && !waitOnly && (
+        <div className={cn(LIST, "space-y-3 p-5")}>
+          {readFirst && <ReadFirstNotice {...readFirst} />}
+          {refused && <RefusedUpdateNotice refused={refused} />}
+          {manualCommand && <ManualUpdate />}
+          <FleetBehind fleet={fleet} onSettled={refreshFleet} />
+        </div>
+      )}
+
+      <WhatsNew releases={releases} onAll={() => show("releases")} />
+
+      <div className={cn(LIST, "divide-y divide-border px-5")}>
+        {/* General has the same switch: one of the two at a time holds the draft. */}
+        {active && info?.automatic && (
+          <div className="py-2.5">
+            <AutoUpdateRow
+              status={info.automatic}
+              next={
+                devTarget?.sha.slice(0, 7) ??
+                (info.updateAvailable ? info.next : null)
+              }
+              onChanged={async () => void (await load())}
+            />
           </div>
         )}
-        {info && (!updating || stalled) && (
-          <PrefsLine onChange={onChangePrefs}>
-            {info.automatic?.enabled && !info.automatic.blockedBy
-              ? t("autoOn")
-              : t("autoOff")}
-            {" · "}
-            {t("channelLine", {
-              channel: tp(
-                `channelName.${
-                  developerMode.enabled
-                    ? "developer"
-                    : info.canary
-                      ? "canary"
-                      : "stable"
-                }`,
-              ),
-            })}
-          </PrefsLine>
-        )}
-      </Card>
+        <OpenRow
+          label={t("history")}
+          value={
+            releases.length > 0
+              ? t("versions", { count: releases.length })
+              : undefined
+          }
+          onClick={() => show("releases")}
+        />
+        <OpenRow label={t("updateLog")} onClick={() => show("log")} />
+      </div>
 
-      <section className="space-y-3">
-        <ChangelogHeading onLog={() => openLog(true)} />
-        <Changelog releases={releases} error={listError} />
-      </section>
+      <Dialog
+        open={view === "releases"}
+        onOpenChange={(open) => show(open ? "releases" : null)}
+      >
+        <DialogContent className="sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{t("history")}</DialogTitle>
+            <DialogDescription>
+              {t("historyDescription", { product: PRODUCT })}
+            </DialogDescription>
+          </DialogHeader>
+          <Changelog releases={releases} error={listError} />
+        </DialogContent>
+      </Dialog>
       <UpdateLogDialog
-        open={showLog}
-        onOpenChange={openLog}
+        open={view === "log"}
+        onOpenChange={(open) => show(open ? "log" : null)}
         timezone={info?.automatic?.timezone ?? null}
       />
-    </UpdatesLayout>
+    </div>
+  );
+}
+
+const PILL = "h-11 rounded-full px-5 text-base max-md:text-base";
+const LIST = "rounded-2xl border border-border bg-card";
+
+const HERO_ICON: Record<HeroTone, React.ReactNode> = {
+  ok: <CheckCircle2 className="size-4.5 shrink-0" />,
+  new: null,
+  busy: <Spinner className="size-4.5 shrink-0" />,
+  warn: <TriangleAlert className="size-4.5 shrink-0" />,
+};
+
+function HeroText({ hero, tip }: { hero: Hero; tip?: React.ReactNode }) {
+  return (
+    <>
+      <p className="flex items-center gap-2 text-sm font-medium text-foreground/80">
+        {HERO_ICON[hero.tone]}
+        {hero.label}
+        {tip}
+      </p>
+      <h2
+        className={cn(
+          "mt-2.5 font-semibold text-balance",
+          !hero.named
+            ? "text-3xl tracking-tight @4xl:text-4xl"
+            : hero.title.length > 12
+              ? "text-4xl tracking-tighter @4xl:text-5xl"
+              : "text-5xl tracking-tighter @4xl:text-6xl",
+        )}
+      >
+        {hero.title}
+      </h2>
+      {hero.line && (
+        <p
+          className="mt-3 max-w-96 text-base text-balance break-words"
+          aria-live="polite"
+        >
+          {hero.line}
+          {hero.docs && (
+            <>
+              {" "}
+              <DocsLink topic={hero.docs} />
+            </>
+          )}
+        </p>
+      )}
+    </>
   );
 }
 
 const STEP_SECONDS = 10;
 
-// The same card while Deplo updates itself: how far it is, what it is doing and how long is left.
-function UpdateUnderWay({
-  run,
-  title,
-  icon,
-  line,
-}: {
-  run: RunningUpdate;
-  title: string;
-  icon: React.ReactNode;
-  line: string;
-}) {
+// The same hero while Deplo updates itself: how far it is, what it is doing and how long is left.
+function UpdateUnderWay({ run, hero }: { run: RunningUpdate; hero: Hero }) {
   const t = useTranslations("platform.updates");
   const format = useFormatter();
   const { percent, secondsLeft } = updateProgress(run, useNow());
   // Counted down in tens: a guess to the second would only jump about.
   const left = Math.ceil(secondsLeft / STEP_SECONDS) * STEP_SECONDS;
   return (
-    <CardContent className="p-5">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className={STATUS_TITLE}>
-          {icon}
-          <span className="min-w-0">{title}</span>
-        </h2>
-        <span className="text-2xl font-semibold tracking-tight tabular-nums">
-          {format.number(percent / 100, { style: "percent" })}
-        </span>
+    <UpdateHero mark={hero.mark} rise={percent / 100}>
+      <HeroText hero={hero} />
+      <div className="mt-auto max-w-100 pt-6">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 text-sm tabular-nums">
+          <span className="font-medium">
+            {format.number(percent / 100, { style: "percent" })}
+          </span>
+          <span>
+            {left > 60
+              ? t("minutesLeft", { count: Math.round(left / 60) })
+              : t("secondsLeft", { count: left })}
+          </span>
+        </div>
+        <Progress
+          value={percent}
+          working
+          aria-label={hero.label}
+          className="h-1.5 bg-[color-mix(in_srgb,var(--foreground)_18%,transparent)]"
+        />
       </div>
-      <Progress value={percent} working aria-label={title} className="mt-5" />
-      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground">
-        <p className="max-w-md text-balance" aria-live="polite">
-          {line}
-        </p>
-        <p className="tabular-nums">
-          {left > 60
-            ? t("minutesLeft", { count: Math.round(left / 60) })
-            : t("secondsLeft", { count: left })}
-        </p>
-      </div>
-    </CardContent>
+    </UpdateHero>
   );
 }
 
-// The preferences live on General: here they are one line.
-function PrefsLine({
-  onChange,
-  children,
+function OpenRow({
+  label,
+  value,
+  onClick,
 }: {
-  onChange?: () => void;
-  children: React.ReactNode;
+  label: string;
+  value?: string;
+  onClick?: () => void;
 }) {
-  const t = useTranslations("common");
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
-      <p className="min-w-0 text-sm text-muted-foreground">{children}</p>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onChange}
-        disabled={!onChange}
-      >
-        {t("change")}
-      </Button>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 text-start text-sm font-medium outline-none focus-visible:underline disabled:cursor-default"
+    >
+      {label}
+      <span className="flex items-center gap-2 font-normal text-muted-foreground transition-colors group-hover:text-foreground">
+        {value}
+        <ChevronRight className="size-4 rtl:rotate-180" />
+      </span>
+    </button>
   );
 }
 
 // GitHub answers Deplo a limited number of times an hour: a check is a minute apart, or waits for its reset.
-function CheckNowButton({
+function TryAgainButton({
   checking,
   retryAt,
   onClick,
@@ -444,134 +518,50 @@ function CheckNowButton({
   onClick: () => void;
 }) {
   const t = useTranslations("platform.updates");
+  const tc = useTranslations("common");
   const wait = useCooldown(retryAt);
   return (
     <DisabledTip content={!checking && wait && t("tryAgainIn", { time: wait })}>
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        className={PILL}
         onClick={onClick}
         disabled={checking || wait !== null}
       >
         <Spinner icon={RefreshCw} spinning={checking} className="size-4" />
-        {checking ? t("checking") : t("checkNow")}
+        {checking ? t("checking") : tc("tryAgain")}
       </Button>
     </DisabledTip>
   );
 }
 
-function LastChecked({ at }: { at: string }) {
-  const t = useTranslations("platform.updates");
-  const f = useFormats();
-  const now = useNow();
-  return (
-    <p className="mt-0.5 text-xs text-muted-foreground">
-      {now - Date.parse(at) < 60_000
-        ? t("checkedJustNow")
-        : t("checkedAgo", { ago: f.timeAgo(at) })}
-    </p>
-  );
-}
-
-// Without onLog it is the loading state's copy: the same row, the button not yet live.
-function ChangelogHeading({ onLog }: { onLog?: () => void }) {
-  const t = useTranslations("platform.updates");
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <h2 className={titleClass.section}>{t("whatChanged")}</h2>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onLog}
-        disabled={!onLog}
-      >
-        <History className="size-4" />
-        {t("updateLog")}
-      </Button>
-    </div>
-  );
-}
-
-// The illustration follows the page down on wide screens, beside the status and the changelog.
-function UpdatesLayout({
-  globe = GLOBE_REST,
-  children,
-}: {
-  globe?: GlobeState;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:gap-12">
-      <div className="relative order-first flex justify-center xl:sticky xl:top-24 xl:order-last xl:self-start">
-        <UpdateGraphic
-          {...globe}
-          className="h-auto w-[calc(100%+1.25rem)] max-w-95 sm:w-56 xl:w-116.75 xl:max-w-none xl:-translate-x-4.5 xl:translate-y-1.75 2xl:w-133.5 2xl:-translate-x-3 2xl:translate-y-1.5 3xl:w-158.75 3xl:translate-0"
-        />
-      </div>
-      <div className="relative z-10 min-w-0 space-y-6">{children}</div>
-    </div>
-  );
-}
-
 const WAITING_POLL_MS = 15_000;
-
-const STATUS_ROW =
-  "flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between";
-const STATUS_TITLE =
-  "flex items-center gap-2.5 text-2xl font-semibold tracking-tight";
-
-const HERO_ICON: Record<HeroTone, React.ReactNode> = {
-  ok: <CheckCircle2 className="size-6 shrink-0 text-success" />,
-  new: <CircleFadingArrowUp className="size-6 shrink-0 text-info" />,
-  busy: <Spinner className="size-6 shrink-0 text-muted-foreground" />,
-  warn: <TriangleAlert className="size-6 shrink-0 text-warning" />,
-};
 
 export function UpdatesSkeleton() {
   const t = useTranslations("platform.updates");
   const th = useTranslations("platform.updates.hero");
-  const tp = useTranslations("platform.prefs");
   return (
-    <UpdatesLayout>
-      <Card>
-        <CardContent className={STATUS_ROW}>
-          <div className="min-w-0 flex-1">
-            <h2 className={STATUS_TITLE}>
-              <Skeleton className="size-6 shrink-0 rounded-full" />
-              <span className="min-w-0">
-                <Bone>{th("upToDate", { product: PRODUCT })}</Bone>
-              </span>
-            </h2>
-            <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-              <Bone>{th("youreOn", { version: "v0.0.0" })}</Bone>
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              <Bone>{t("checkedJustNow")}</Bone>
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="sm" disabled>
-              <RefreshCw className="size-4" />
-              {t("checkNow")}
-            </Button>
-          </div>
-        </CardContent>
-        <PrefsLine>
-          <Bone>
-            {t("autoOn")}
-            {" · "}
-            {t("channelLine", { channel: tp("channelName.stable") })}
-          </Bone>
-        </PrefsLine>
-      </Card>
-
-      <section className="space-y-3">
-        <ChangelogHeading />
-        <ChangelogSkeleton />
-      </section>
-    </UpdatesLayout>
+    <div className="space-y-6">
+      <UpdateHero>
+        <p className="text-sm font-medium">
+          <Bone>{th("label.ok")}</Bone>
+        </p>
+        <h2 className="mt-4 text-5xl leading-none font-semibold tracking-tighter @4xl:text-6xl">
+          <Bone>{`${PRODUCT} 1.0`}</Bone>
+        </h2>
+        <p className="mt-4 text-base">
+          <Bone>{th("nextStable")}</Bone>
+        </p>
+      </UpdateHero>
+      <WhatsNewSkeleton />
+      <div className={cn(LIST, "divide-y divide-border px-5")}>
+        <div className="py-2.5">
+          <AutoUpdateRowPending error={null} />
+        </div>
+        <OpenRow label={t("history")} />
+        <OpenRow label={t("updateLog")} />
+      </div>
+    </div>
   );
 }
 

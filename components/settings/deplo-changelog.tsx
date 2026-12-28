@@ -6,7 +6,6 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton, TextLine } from "@/components/ui/skeleton";
 import {
   Accordion,
   AccordionContent,
@@ -71,13 +70,12 @@ export function Changelog({
   releases,
   error,
 }: {
-  releases: Release[] | null;
+  releases: Release[];
   error: string | null;
 }) {
   const t = useTranslations("platform.changelog");
   const format = useFormatter();
   const [all, setAll] = React.useState(false);
-  if (releases === null) return <ChangelogSkeleton />;
 
   if (releases.length === 0)
     return (
@@ -134,65 +132,6 @@ export function Changelog({
         </div>
       )}
     </>
-  );
-}
-
-// [tag, date, badge] per closed row; the first release sits open, as it does once loaded.
-const SKELETON_ROWS: [string, string, string | null][] = [
-  ["w-36", "w-20", "w-16"],
-  ["w-36", "w-20", null],
-  ["w-14", "w-20", null],
-  ["w-14", "w-20", null],
-];
-const SKELETON_GROUPS = [
-  ["w-72", "w-56", "w-64"],
-  ["w-60", "w-44"],
-];
-
-export function ChangelogSkeleton() {
-  return (
-    <div className="rounded-xl border border-border px-4 backdrop-blur-lg">
-      {SKELETON_ROWS.map(([tag, date, badge], i) => (
-        <div key={i} className="border-b border-border last:border-b-0">
-          <div className="flex items-center justify-between py-4">
-            <div className="flex items-center gap-2">
-              <TextLine type="font-mono text-sm" className={tag} />
-              <TextLine type="text-xs" className={date} />
-              {badge && <Skeleton className={cn("h-[22px]", badge)} />}
-            </div>
-            <Skeleton className="size-4" />
-          </div>
-          {i === 0 && (
-            <div className="pb-4">
-              <div className="space-y-5 text-sm">
-                {SKELETON_GROUPS.map((rows, g) => (
-                  <div key={g}>
-                    <div className="flex items-center gap-2 pb-2">
-                      <Skeleton className="size-2 rounded-none" />
-                      <TextLine type="font-medium" className="w-20" />
-                      <TextLine className="w-3" />
-                    </div>
-                    {rows.map((w, r) => (
-                      <div
-                        key={r}
-                        className="flex items-center gap-3 border-l-2 border-border py-1.5 pl-3 leading-relaxed"
-                      >
-                        <div className="flex min-w-0 flex-1 items-center gap-2">
-                          <Skeleton className="h-[18px] w-14 rounded-full" />
-                          <TextLine type="leading-relaxed" className={w} />
-                        </div>
-                        <TextLine type="text-xs" className="w-8" />
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <TextLine type="mt-4 text-sm" className="w-24" />
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
   );
 }
 

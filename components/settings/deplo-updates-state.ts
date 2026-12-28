@@ -25,10 +25,7 @@ export type UpdateInfo = {
   nextIsStop: boolean;
   stop: UpdateStop | null;
   manualUpdate?: string | null;
-  automatic?: Pick<
-    AutoUpdateStatus,
-    "enabled" | "blockedBy" | "timezone"
-  > | null;
+  automatic?: AutoUpdateStatus | null;
   publishedAt: string | null;
   checkedAt?: string | null;
   retryAt?: string | null;
@@ -64,11 +61,19 @@ export type RefusedUpdate = {
 export const checkDue = (info: UpdateInfo | null, now = Date.now()) =>
   info !== null && !(Date.parse(info.retryAt ?? "") > now);
 
-/** How far around the globe the update is: a stop of the route, or `GLOBE_DONE`. */
-export type GlobeState = { at: number; failed?: boolean };
-export const GLOBE_REST: GlobeState = { at: -1 };
-const GLOBE_SERVERS = 5;
-export const GLOBE_DONE = 6;
+/** "1.0.0-rc.8" as people say it: 1.0, and which release candidate. */
+export function releaseName(version: string): {
+  name: string;
+  pre: { kind: "rc" | "canary"; n: string } | null;
+} {
+  const m = /^v?(\d+\.\d+)\.(\d+)(?:-(rc|canary)\.(\d+))?$/.exec(version);
+  if (!m) return { name: version.replace(/^v/, ""), pre: null };
+  const [, minor, patch, kind, n] = m;
+  return {
+    name: patch === "0" ? minor : `${minor}.${patch}`,
+    pre: kind ? { kind: kind as "rc" | "canary", n } : null,
+  };
+}
 
 const RELEASE_STEPS = ["check", "backup", "download", "restart", "start"];
 const COMMIT_STEPS = ["build", "check", "backup", "restart", "start"];
@@ -104,6 +109,19 @@ const stopOf = (step: UpdateStep, commit: boolean) =>
 
 export type HeroTone = "ok" | "new" | "busy" | "warn";
 
+export type Hero = {
+  tone: HeroTone;
+  /** The short word above the title: what this is about. */
+  label: string;
+  title: string;
+  /** The title is a version's name, not a sentence. */
+  named: boolean;
+  /** Drawn behind the panel. */
+  mark: string;
+  line: string;
+  docs?: DocsTopic;
+};
+
 // The panel and the fleet read as one answer: the first thing that needs a look wins.
 export function heroState(
   t: HeroWords,
@@ -128,29 +146,42 @@ export function heroState(
     fleet: FleetSummary;
     error: string | null;
   },
-): {
-  tone: HeroTone;
-  title: string;
-  line: string;
-  docs?: DocsTopic;
-  globe?: GlobeState;
-} {
+): Hero {
   const product = PRODUCT;
   const shown = shownVersion(version);
-  const refusedAt = info?.lastRefusedUpdate?.step;
-  // An offer after a failed try keeps showing where that one stopped.
-  const offer = refusedAt
-    ? { globe: { at: stopOf(refusedAt, !!info?.devBranch), failed: true } }
-    : {};
+  const release = (v: string) => {
+    const { name } = releaseName(v);
+    return { named: true, title: `${product} ${name}`, mark: name };
+  };
+  const build = (sha: string) => {
+    const mark = sha.slice(0, 7);
+    return { named: true, title: t("commit", { sha: mark }), mark };
+  };
+  const detail = (v: string) => {
+    const { pre } = releaseName(v);
+    return pre ? t(pre.kind, { n: pre.n }) : "";
+  };
+  const here = devBuild && commit ? build(commit) : release(version);
+  // What is wrong takes the title, over the version it happened to.
+  const about = (tone: HeroTone, title: string, line: string): Hero => ({
+    tone,
+    label: here.title,
+    title,
+    named: false,
+    mark: here.mark,
+    line,
+  });
+
   if (updating && stalled)
     return {
-      tone: "warn",
-      title: t("stalled"),
+      ...about(
+        "warn",
+        t("stalled"),
+        updating.logPath
+          ? t("stillOnLog", { product, version: shown, log: updating.logPath })
+          : t("stillOn", { product, version: shown }),
+      ),
       docs: "upgrade.recovery",
-      globe: { at: stopOf(updating.step, !!updating.commit), failed: true },
-      line: updating.logPath
-        ? t("stillOnLog", { product, version: shown, log: updating.logPath })
-        : t("stillOn", { product, version: shown }),
     };
   if (updating) {
     const who = updating.mine
@@ -159,97 +190,78 @@ export function heroState(
         ? `${t("startedBy", { actor: updating.actor })} `
         : `${t("automatic")} `;
     return {
+      ...(updating.commit ? build(updating.commit) : release(updating.version)),
       tone: "busy",
-      title: t("updatingTo", {
-        target: updating.commit?.slice(0, 7) ?? `v${updating.version}`,
-      }),
+      label: t("label.updating"),
       line: `${who}${t(`step.${updating.step}`, { product })}${
         updating.step === "start" ? ` ${t("reloads", { product })}` : ""
       }`,
-      globe: { at: stopOf(updating.step, !!updating.commit) },
     };
   }
-  if (manual)
-    return {
-      tone: "warn",
-      title: t("couldNotUpdate", { product }),
-      line: manual,
-      globe: { at: 0, failed: true },
-    };
+  if (manual) return about("warn", t("couldNotUpdate", { product }), manual);
   if (!info || info.error)
-    return {
-      tone: "warn",
-      title: t("couldNotCheck"),
-      line: info?.error ?? error ?? t("historyFailed"),
-    };
+    return about(
+      "warn",
+      t("couldNotCheck"),
+      info?.error ?? error ?? t("historyFailed"),
+    );
   if (info.dev && !info.dev.blocked)
     return {
+      ...build(info.dev.sha),
       tone: "new",
-      title: t("commitAvailable", { sha: info.dev.sha.slice(0, 7) }),
+      label: t("label.commit"),
       line: info.dev.title,
-      ...offer,
     };
-  if (info.updateAvailable && info.next)
+  if (info.updateAvailable && info.next) {
+    const pre = detail(info.next);
     return {
+      ...release(info.next),
       tone: "new",
-      title: t("available", { product, version: info.next }),
+      label: t("label.new"),
       line:
         info.nextIsStop && info.stop
           ? info.stop.reason
-          : t("youreOn", { version: shown }),
-      ...offer,
+          : `${pre ? `${pre}. ` : ""}${t("takes")}`,
     };
+  }
   if (info.dev?.blocked)
-    return {
-      tone: "warn",
-      title: t("commitBlocked", { sha: info.dev.sha.slice(0, 7) }),
-      line: info.dev.blocked,
-    };
+    return about(
+      "warn",
+      t("commitBlocked", { sha: info.dev.sha.slice(0, 7) }),
+      info.dev.blocked,
+    );
   if (info.stop && !info.stop.waiting && devBuild && !info.devBranch)
-    return {
-      tone: "warn",
-      title: t("devOff"),
-      line: t("devOffLine", { product }),
-    };
+    return about("warn", t("devOff"), t("devOffLine", { product }));
   if (info.stop)
     return info.stop.waiting
-      ? {
-          tone: "busy",
-          title: t("gettingReady"),
-          line: info.stop.reason,
-        }
-      : {
-          tone: "warn",
-          title: t("cantInstall", { product, version: String(info.latest) }),
-          line: info.stop.reason,
-        };
+      ? about("busy", t("gettingReady"), info.stop.reason)
+      : about(
+          "warn",
+          t("cantInstall", { product, version: String(info.latest) }),
+          info.stop.reason,
+        );
   if (fleet.behind.length > 0) {
     const stuck =
       fleet.pausedBy !== null || fleet.behind.some((s) => s.update?.failed);
-    return {
-      tone: stuck ? "warn" : "busy",
-      title: stuck ? t("needsAttention") : t("updatingServers"),
-      line: t("serversOn", {
+    return about(
+      stuck ? "warn" : "busy",
+      stuck ? t("needsAttention") : t("updatingServers"),
+      t("serversOn", {
         done: fleet.total - fleet.behind.length,
         total: fleet.total,
       }),
-      globe: { at: GLOBE_SERVERS, ...(stuck && { failed: true }) },
-    };
+    );
   }
-  if (!info.canary && version.includes("-"))
-    return {
-      tone: "ok",
-      title: t("onCanary"),
-      line: t("onCanaryLine", { version }),
-      globe: { at: GLOBE_DONE },
-    };
+  const pre = here.mark === releaseName(version).name ? detail(version) : "";
   return {
+    ...here,
     tone: "ok",
-    title: t("upToDate", { product }),
+    label: t("label.ok"),
     line: info.devBranch
-      ? devLine(t, info.devBranch, info.devNewest ?? null, shown, commit)
-      : t("youreOn", { version: shown }),
-    globe: { at: GLOBE_DONE },
+      ? devLine(t, info.devBranch, info.devNewest ?? null, commit)
+      : !info.canary && version.includes("-")
+        ? `${pre ? `${pre}. ` : ""}${t("nextStable")}`
+        : pre,
   };
 }
 
@@ -258,10 +270,9 @@ function devLine(
   t: HeroWords,
   branch: string,
   newest: string | null,
-  version: string,
   commit: string,
 ) {
-  if (!newest) return t("devNone", { version, branch });
-  if (newest === commit) return t("devNewest", { version, branch });
-  return t("devNewer", { version, branch });
+  if (!newest) return t("devNone", { branch });
+  if (newest === commit) return t("devNewest", { branch });
+  return t("devNewer", { branch });
 }

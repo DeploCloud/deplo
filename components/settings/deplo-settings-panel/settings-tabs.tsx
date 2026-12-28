@@ -109,8 +109,7 @@ export function DeploSettingsPanel({
           active={active === "updates"}
           version={settings.version}
           fleet={fleet}
-          developerMode={developerMode}
-          onChangePrefs={() => selectTab("general", UPDATE_PREFS_ID)}
+          onOpenGeneral={() => selectTab("general", UPDATE_PREFS_ID)}
         />
       </TabsContent>
 
