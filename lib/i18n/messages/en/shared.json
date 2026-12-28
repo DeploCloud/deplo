@@ -203,7 +203,8 @@
     "consequence": "{name} is offline during the copy. If the copy fails, it stays on {server}.",
     "moveTo": "Move to",
     "pick": "Pick a server",
-    "neighbours": "Stops reaching {names} by name: {count, plural, one {it stays} other {they stay}} on {server}."
+    "neighbours": "Stops reaching {names} by name: {count, plural, one {it stays} other {they stay}} on {server}.",
+    "usedBy": "{names} {count, plural, one {stops} other {stop}} reaching it by name: {count, plural, one {it stays} other {they stay}} on {server}."
   },
   "serverRole": {
     "host": "{brand} host",

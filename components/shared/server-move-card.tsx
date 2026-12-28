@@ -62,10 +62,12 @@ export function AppServerCard({
 export function DatabaseServerCard({
   db,
   servers,
+  apps = [],
   disabled,
 }: {
   db: DatabaseDTO;
   servers: MoveServer[];
+  apps?: string[];
   disabled: boolean;
 }) {
   const t = useTranslations("shared.serverMove");
@@ -75,6 +77,7 @@ export function DatabaseServerCard({
       name={db.name}
       serverId={db.serverId}
       servers={servers}
+      neighbours={apps}
       verb="Restarts"
       docs="databases.move"
       successMessage={t("databaseMoved")}
@@ -184,7 +187,7 @@ function ServerMoveCard({
               </Select>
               {neighbours.length > 0 && (
                 <p className="text-xs text-muted-foreground">
-                  {t("neighbours", {
+                  {t(verb === "Redeploys" ? "neighbours" : "usedBy", {
                     names: f.list(neighbours),
                     count: neighbours.length,
                     server: currentName,

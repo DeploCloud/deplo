@@ -203,7 +203,8 @@
     "consequence": "{name} fica offline durante a cópia. Se a cópia falhar, continua em {server}.",
     "moveTo": "Mover para",
     "pick": "Escolha um servidor",
-    "neighbours": "Deixa de alcançar pelo nome {names}, que {count, plural, one {continua} other {continuam}} em {server}."
+    "neighbours": "Deixa de alcançar pelo nome {names}, que {count, plural, one {continua} other {continuam}} em {server}.",
+    "usedBy": "{names} {count, plural, one {deixa} other {deixam}} de alcançá-lo pelo nome: {count, plural, one {continua} other {continuam}} em {server}."
   },
   "serverRole": {
     "host": "Servidor do {brand}",

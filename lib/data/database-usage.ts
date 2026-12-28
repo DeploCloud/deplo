@@ -3,6 +3,10 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { appNetwork } from "../deploy/network";
+import { requireActiveTeamId } from "../membership";
+import { appScopeWhere } from "./app-graph-load";
+import { loadDatabase } from "./databases/rows";
 import { tryDecryptSecret } from "../crypto";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
@@ -112,4 +116,31 @@ export async function databaseUsesInTeam(
         });
   }
   return uses.sort((a, b) => a.appName.localeCompare(b.appName));
+}
+
+/** The apps the viewer sees that reach a database by name now: a move to another server cuts them off. */
+export async function appsReachingDatabase(id: string): Promise<string[]> {
+  const teamId = await requireActiveTeamId();
+  const database = await loadDatabase(id, teamId, { forRead: true });
+  if (!database) return [];
+  const beside = await getDb()
+    .select({
+      id: appsTable.id,
+      teamId: appsTable.teamId,
+      environmentId: appsTable.environmentId,
+    })
+    .from(appsTable)
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        eq(appsTable.serverId, database.serverId),
+        appScopeWhere(),
+      ),
+    );
+  const network = appNetwork(database);
+  const uses = await databaseUsesInTeam(teamId, {
+    databaseIds: [id],
+    appIds: beside.filter((a) => appNetwork(a) === network).map((a) => a.id),
+  });
+  return uses.map((u) => u.appName);
 }

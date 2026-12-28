@@ -203,7 +203,8 @@
     "consequence": "{name} est hors ligne pendant la copie. Si la copie échoue, {name} reste sur {server}.",
     "moveTo": "Déplacer vers",
     "pick": "Choisir un serveur",
-    "neighbours": "N'atteint plus {names} par nom : {count, plural, one {il reste} other {ils restent}} sur {server}."
+    "neighbours": "N'atteint plus {names} par nom : {count, plural, one {il reste} other {ils restent}} sur {server}.",
+    "usedBy": "{names} {count, plural, one {ne l''atteint} other {ne l''atteignent}} plus par nom : {count, plural, one {elle reste} other {elles restent}} sur {server}."
   },
   "serverRole": {
     "host": "Hôte {brand}",

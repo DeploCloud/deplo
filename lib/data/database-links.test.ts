@@ -20,6 +20,7 @@ import { TRUNCATE } from "./databases/databases-test-helpers";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "./identity-test-helpers";
 import { appEnv, appEnvKeys } from "../deploy/build/deploy-env";
 import { listEnv, renameEnv, upsertEnv } from "./env";
+import { appsReachingDatabase } from "./database-usage";
 import { moveDatabaseToEnvironment } from "./databases/environment-move";
 import { moveDatabaseWithApp } from "./databases/move-with-app";
 import {
@@ -105,6 +106,36 @@ describe("database links", () => {
         undefined,
       );
     });
+  });
+
+  test("a move to another server names the apps it cuts off, and only those", async () => {
+    await seedApp(db, { id: "prj_typed", slug: "typed" });
+    await seedApp(db, { id: "prj_other", slug: "other" });
+    await seedApp(db, { id: "prj_far", slug: "far", serverId: "srv_2" });
+    await asOwner(async () => {
+      await connectDatabase({
+        appId: "prj_hub",
+        databaseId: "db_hub",
+        key: "DATABASE_URL",
+      });
+      for (const appId of ["prj_typed", "prj_far"])
+        await upsertEnv({
+          appId,
+          key: "DB_HOST",
+          value: "db-ia-hub",
+          type: "plain",
+        });
+      const named = await appsReachingDatabase("db_hub");
+      assert.equal(named.length, 2);
+      await db
+        .update(databasesTable)
+        .set({ serverId: "srv_2" })
+        .where(eq(databasesTable.id, "db_hub"));
+      assert.equal((await appsReachingDatabase("db_hub")).length, 1);
+    });
+    await runWithIdentity({ userId: "user_2", teamId: TEAM_B }, async () =>
+      assert.deepEqual(await appsReachingDatabase("db_hub"), []),
+    );
   });
 
   test("a database on another server is connected through its public address, and a deploy refuses once that goes", async () => {

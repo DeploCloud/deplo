@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Settings2 } from "lucide-react";
+import { appsReachingDatabase } from "@/lib/data/database-usage";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { listServersForCurrentTeam } from "@/lib/data/servers/roster";
 import { isDeploHostServer } from "@/lib/deploy/domains";
@@ -19,10 +20,11 @@ export default async function DatabaseGeneralSettingsPage(
   props: PageProps<"/[team]/storage/databases/[id]/settings">,
 ) {
   const { id } = await props.params;
-  const [db, servers, canConfigure] = await Promise.all([
+  const [db, servers, canConfigure, apps] = await Promise.all([
     getDatabase(id),
     listServersForCurrentTeam(),
     hasCapability("configure_databases"),
+    appsReachingDatabase(id),
   ]);
   if (!db) notFound();
   const tn = await getTranslations("shell.nav.label");
@@ -51,6 +53,7 @@ export default async function DatabaseGeneralSettingsPage(
       <DatabaseServerCard
         db={db}
         servers={dbServers}
+        apps={apps}
         disabled={!canConfigure}
       />
     </section>
