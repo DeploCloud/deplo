@@ -347,8 +347,8 @@ export async function removeGithubApp(id: string): Promise<void> {
   const { membership } = await requireCapability("manage_git");
   const actor = await actorName();
   const db = getDb();
-  const app = await db
-    .select({ id: githubAppsTable.id, name: githubAppsTable.name })
+  const [row] = await db
+    .select()
     .from(githubAppsTable)
     .where(
       and(
@@ -357,11 +357,19 @@ export async function removeGithubApp(id: string): Promise<void> {
       ),
     )
     .limit(1);
-  if (app.length === 0) throw userError("integrations.github.appNotFound");
+  if (!row) throw userError("integrations.github.appNotFound");
+  const installs = await db
+    .select({ installationId: githubInstallationTable.installationId })
+    .from(githubInstallationTable)
+    .where(eq(githubInstallationTable.appId, id));
   await db.delete(githubAppsTable).where(eq(githubAppsTable.id, id));
+  const app = assembleGithubApp(row);
+  await Promise.all(
+    installs.map((i) => uninstallFromAccount(app, i.installationId)),
+  );
   await recordActivity(
     "integration",
-    activityText("integrations.githubRemoved", { name: app[0]!.name }),
+    activityText("integrations.githubRemoved", { name: app.name }),
     actor,
     null,
     membership.teamId,

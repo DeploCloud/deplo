@@ -171,10 +171,11 @@ async function mintToken(
   marginMs: number,
   body?: Record<string, unknown>,
 ): Promise<string> {
-  const cached = tokenCache.get(key);
-  if (cached && cached.expiresAt - marginMs > Date.now()) return cached.token;
+  // Read before the cache: a removed App's token stays good on GitHub for up to an hour.
   const found = await findInstallation(installationId);
   if (!found) throw userError("integrations.github.installationNotFound");
+  const cached = tokenCache.get(key);
+  if (cached && cached.expiresAt - marginMs > Date.now()) return cached.token;
   const res = await asApp(
     found.app,
     `/app/installations/${found.install.installationId}/access_tokens`,
@@ -722,7 +723,7 @@ export async function upsertPullRequestComment(opts: {
   }
 }
 
-// Takes an older Deplo app off one account it was replaced on. It never touches a repository.
+// Takes a Deplo app off one account, once removed or replaced there. It never touches a repository.
 export async function uninstallFromAccount(
   app: GithubApp,
   numericInstallationId: number,
@@ -732,6 +733,6 @@ export async function uninstallFromAccount(
       method: "DELETE",
     });
   } catch {
-    // Best effort: the older App only loses an account Deplo no longer uses.
+    // Best effort: the App only loses an account Deplo no longer uses.
   }
 }

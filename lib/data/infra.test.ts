@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 
 import type { PGlite } from "@electric-sql/pglite";
 
@@ -28,6 +29,8 @@ import {
   upsertInstallation,
   removeGithubApp,
 } from "./github";
+import { getInstallationToken } from "../github/app";
+import { encryptSecret } from "../crypto";
 import { recordActivity, listActivity } from "./activity";
 import { seedApp, seedServer } from "./app-graph-test-helpers";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -263,27 +266,45 @@ test("github: upsertInstallation refuses an app owned by another team (cross-ten
   });
 });
 
-test("github: removeGithubApp cascades its installations in one delete", async () => {
-  await seedGithubApp(db, { id: "gha_a", teamId: TEAM_A });
-  await seedGithubInstallation(db, {
-    id: "ghi_1",
-    appId: "gha_a",
-    installationId: 1,
+test("github: removing an App takes it off its accounts, and its cached tokens stop working", async (t) => {
+  const pem = generateKeyPairSync("rsa", { modulusLength: 2048 })
+    .privateKey.export({ type: "pkcs8", format: "pem" })
+    .toString();
+  await seedGithubApp(db, {
+    id: "gha_a",
+    teamId: TEAM_A,
+    privateKeyEnc: encryptSecret(pem),
   });
-  await seedGithubInstallation(db, {
-    id: "ghi_2",
-    appId: "gha_a",
-    installationId: 2,
+  for (const n of [1, 2])
+    await seedGithubInstallation(db, {
+      id: `ghi_${n}`,
+      appId: "gha_a",
+      installationId: n,
+    });
+  const calls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    calls.push(`${init.method ?? "GET"} ${new URL(url).pathname}`);
+    return init.method === "DELETE"
+      ? new Response(null, { status: 204 })
+      : Response.json({
+          token: "ghs_1",
+          expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+        });
   });
-  await asUser1(async () => {
-    await removeGithubApp("gha_a");
-  });
+  assert.equal(await getInstallationToken("ghi_1"), "ghs_1");
+  calls.length = 0;
+  await asUser1(() => removeGithubApp("gha_a"));
   assert.equal((await db.select().from(githubAppsTable)).length, 0);
   assert.equal(
     (await db.select().from(githubInstallationTable)).length,
     0,
     "installations cascade-deleted with the app",
   );
+  assert.deepEqual(calls.sort(), [
+    "DELETE /app/installations/1",
+    "DELETE /app/installations/2",
+  ]);
+  await assert.rejects(getInstallationToken("ghi_1"), /installation/i);
 });
 
 test("activities: recordActivity writes a relational row resolved to the explicit team", async () => {
