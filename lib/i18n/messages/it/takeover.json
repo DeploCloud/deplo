@@ -45,6 +45,9 @@
     "confirm": "Rimuovi {brand}",
     "partial": "{restarted} ripartiti. Questi non sono ripartiti: {left}",
     "leavingTitle": "Rimozione di {brand} da questa macchina",
-    "leavingBody": "{platform} conserva tutto. {brand} si sta disinstallando."
+    "leavingBody": "{platform} conserva tutto. {brand} si sta disinstallando.",
+    "goneTitle": "{brand} non è più su questa macchina",
+    "goneBody": "È di nuovo gestita da {platform}, con tutto quello che aveva. Puoi chiudere questa pagina.",
+    "goneOpen": "Apri {platform}"
   }
 }

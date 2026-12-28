@@ -12,6 +12,7 @@ import { usePoll } from "@/components/shared/use-poll";
 import {
   checkServerConnection,
   getServerConnectionSnapshot,
+  isServerLeaving,
   probeServerReachable,
   resumeServerConnection,
   subscribeServerConnection,
@@ -50,7 +51,9 @@ export function ServerConnectionGuard() {
 
   return (
     <AnimatePresence>
-      {disconnected && <DisconnectedNotification key="disconnected" />}
+      {disconnected && !isServerLeaving() && (
+        <DisconnectedNotification key="disconnected" />
+      )}
     </AnimatePresence>
   );
 }

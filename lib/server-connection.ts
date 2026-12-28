@@ -49,6 +49,17 @@ async function ping(): Promise<boolean> {
   }
 }
 
+let leaving = false;
+
+/** This panel is being removed on purpose: losing it is the end of the job, not something to reconnect to. */
+export function expectServerToLeave(): void {
+  leaving = true;
+}
+
+export function isServerLeaving(): boolean {
+  return leaving;
+}
+
 function markDisconnected(): void {
   if (state === "disconnected") return;
   state = "disconnected";
@@ -98,5 +109,6 @@ export async function __resetServerConnectionForTests(): Promise<void> {
   state = "connected";
   inFlightCheck = null;
   recheckAfterInFlight = false;
+  leaving = false;
   listeners.clear();
 }

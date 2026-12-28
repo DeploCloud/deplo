@@ -85,6 +85,7 @@ export default async function TakeoverPage() {
         (status.state === "pending" || status.state === "failed") && (
           <TakeoverCancel
             platformLabel={copy.name}
+            platformPort={panelPort(status.platform)}
             tokenLabel={copy.tokenLabel}
           />
         )
@@ -139,9 +140,13 @@ function Screen({
   );
 }
 
+function panelPort(platform: "dokploy" | "coolify"): number {
+  return platform === "coolify" ? 8000 : 3000;
+}
+
 function takeoverSourceUrl(platform: "dokploy" | "coolify"): string {
   const ip = process.env.DEPLO_SERVER_IP?.trim() || "127.0.0.1";
-  return `http://${formatHostPort(ip, platform === "coolify" ? 8000 : 3000)}`;
+  return `http://${formatHostPort(ip, panelPort(platform))}`;
 }
 
 function finalPanelUrl(): string {

@@ -45,6 +45,9 @@
     "confirm": "Quitar {brand}",
     "partial": "{restarted} arrancados de nuevo. Estos no arrancaron: {left}",
     "leavingTitle": "Quitando {brand} de esta máquina",
-    "leavingBody": "{platform} lo conserva todo. {brand} se está desinstalando."
+    "leavingBody": "{platform} lo conserva todo. {brand} se está desinstalando.",
+    "goneTitle": "{brand} ya no está en esta máquina",
+    "goneBody": "{platform} vuelve a gestionarla, con todo lo que tenía. Puedes cerrar esta página.",
+    "goneOpen": "Abrir {platform}"
   }
 }
