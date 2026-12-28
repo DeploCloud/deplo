@@ -47,6 +47,8 @@ const SHA = /^[0-9a-f]{40}$/;
 export interface DevBranch {
   builds: DevBuild[];
   order: string[];
+  /** Set when GitHub refused or did not answer: the list is an older copy. */
+  held?: { error: string; until: string | null };
 }
 
 // Saved as only what a build is made of: a run is a sha, its result and its commit's message.
@@ -113,7 +115,13 @@ export async function listDevBuilds(
   const builds = devBuildsOf(runs.json ?? [], tested.json ?? [])
     .filter((b) => order.includes(b.sha))
     .sort((a, b) => order.indexOf(a.sha) - order.indexOf(b.sha));
-  return { builds, order };
+  const old = [runs, tested, commits].find((a) => a.stale);
+  if (!old?.stale) return { builds, order };
+  return {
+    builds,
+    order,
+    held: { error: old.stale, until: old.limitedUntil },
+  };
 }
 
 /** Green lint runs whose commit's CI (tests, types, audit) passed too: a red suite never reaches a panel. */

@@ -101,7 +101,13 @@ export async function withDevMode(
   const newest = view.enabled
     ? newerBuilds(view.listed, DEPLO_COMMIT)[0]
     : undefined;
-  if (!newest) return out;
+  if (!newest) {
+    const { held } = view.listed;
+    // An old list with nothing new in it does not say Deplo is up to date.
+    return held && !out.next && !out.error
+      ? { ...out, error: held.error, retryAt: held.until }
+      : out;
+  }
   if (
     out.next &&
     Date.parse(out.nextPublishedAt ?? "") >= Date.parse(newest.at)

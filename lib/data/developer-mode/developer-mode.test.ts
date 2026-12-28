@@ -377,6 +377,38 @@ describe("developer mode", () => {
     }
   });
 
+  test("an old list GitHub would not renew says so instead of up to date", async () => {
+    await asUser(ADMIN, () => setCanaryReleases(true));
+    await asUser(ADMIN, () => setDeveloperMode(true));
+    const now = { maxAgeMs: 0, priority: "person" } as const;
+    const reset = Math.floor(Date.now() / 1000) + 600;
+    let limited = false;
+    const capture = captureFetch((url) => {
+      if (!url.startsWith("https://api.github.com/")) return json([]);
+      if (limited)
+        return new Response("{}", {
+          status: 403,
+          headers: {
+            "x-ratelimit-limit": "60",
+            "x-ratelimit-remaining": "0",
+            "x-ratelimit-reset": String(reset),
+          },
+        });
+      return json(
+        url.includes("/runs?") ? { workflow_runs: [] } : [{ sha: A }],
+      );
+    });
+    try {
+      assert.equal((await getUpdateInfo(now)).error, undefined);
+      limited = true;
+      const info = await getUpdateInfo(now);
+      assert.match(info.error ?? "", /hourly limit for this instance/);
+      assert.equal(info.retryAt, new Date(reset * 1000).toISOString());
+    } finally {
+      capture.restore();
+    }
+  });
+
   test("commits join the changelog by date, and releases keep their version order", () => {
     const r = (tag: string, at: string, dev = false) => ({
       tag,
