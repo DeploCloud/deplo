@@ -12,6 +12,10 @@ export const QUICK = { duration: 0.2, ease: [0.25, 1, 0.5, 1] } as const;
 // Inside another AnimatedHeight (every plain dialog has one) the outer one already animates.
 const Animated = React.createContext(false);
 
+/** False inside a tab hidden with display: none, whose zero is not a size to grow back from. */
+export const laidOut = (el: Pick<Element, "getClientRects">) =>
+  el.getClientRects().length > 0;
+
 // The content's size along one axis; `growing` from the second size on, until the animation lands.
 function useGrowingSize(
   el: HTMLElement | null,
@@ -28,11 +32,17 @@ function useGrowingSize(
     const offset = () =>
       axis === "blockSize" ? el.offsetHeight : el.offsetWidth;
     // An observer never reports a box that starts empty, so its first content would count as the start.
-    if (seedEmpty && measured.current === undefined && offset() === 0) {
+    if (
+      seedEmpty &&
+      measured.current === undefined &&
+      offset() === 0 &&
+      laidOut(el)
+    ) {
       measured.current = 0;
       setSize(0);
     }
     const ro = new ResizeObserver(([entry]) => {
+      if (!laidOut(el)) return;
       const s = entry.borderBoxSize?.[0]?.[axis] ?? offset();
       if (measured.current === s) return;
       const first = measured.current === undefined;
