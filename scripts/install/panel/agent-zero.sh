@@ -40,6 +40,15 @@ run_agent_installer() {
   fi
 }
 
+# Installed is not enrolled: the certificate is what the panel answers with.
+agent_enrolled() {
+  local i=0
+  until [ -s /var/lib/deplo-agent/agent.crt ]; do
+    i=$((i + 1)); [ "$i" -lt 30 ] || return 1
+    sleep 1
+  done
+}
+
 enroll_this_host() {
   if [ -x /usr/local/bin/deplo-agent ]; then
     # Only an UPDATE keeps an agent that is here: a fresh install minted a new
@@ -65,7 +74,7 @@ enroll_this_host() {
   trace_off                      # $HOST_TOKEN is on this command line
   code="$(curl -sSL -o "$script" -w '%{http_code}' \
             "$AGENT_BOOTSTRAP_URL/install-agent.sh" </dev/null 2>&9 || true)"
-  if [ "$code" = 200 ] && run_agent_installer "$script" >&9 2>&9; then
+  if [ "$code" = 200 ] && run_agent_installer "$script" >&9 2>&9 && agent_enrolled; then
     trace_on
     rm -f "$script"
     spin_ok "Server agent installed" "this host is now a Deplo server"

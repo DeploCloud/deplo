@@ -2390,6 +2390,10 @@ fi
 # Deplo reads it from its environment and arms a one-time bootstrap on the server
 # row; the agent installer below presents the same token to claim it.
 trace_off                        # the enrollment token, here and at its one use
+# A token enrolls once: with the agent gone (uninstalled, data kept), the panel needs a new one.
+if [ "$MODE" = update ] && [ -z "$TAKEOVER" ] && [ ! -s /var/lib/deplo-agent/agent.crt ]; then
+  sed -i '/^DEPLO_HOST_BOOTSTRAP_TOKEN=/d' "$ENV_FILE"
+fi
 if ! grep -q '^DEPLO_HOST_BOOTSTRAP_TOKEN=' "$ENV_FILE"; then
   echo "DEPLO_HOST_BOOTSTRAP_TOKEN=$(openssl rand -base64 32 | tr -d '/+=\n')" >> "$ENV_FILE"
 fi
@@ -3170,6 +3174,15 @@ run_agent_installer() {
   fi
 }
 
+# Installed is not enrolled: the certificate is what the panel answers with.
+agent_enrolled() {
+  local i=0
+  until [ -s /var/lib/deplo-agent/agent.crt ]; do
+    i=$((i + 1)); [ "$i" -lt 30 ] || return 1
+    sleep 1
+  done
+}
+
 enroll_this_host() {
   if [ -x /usr/local/bin/deplo-agent ]; then
     # Only an UPDATE keeps an agent that is here: a fresh install minted a new
@@ -3195,7 +3208,7 @@ enroll_this_host() {
   trace_off                      # $HOST_TOKEN is on this command line
   code="$(curl -sSL -o "$script" -w '%{http_code}' \
             "$AGENT_BOOTSTRAP_URL/install-agent.sh" </dev/null 2>&9 || true)"
-  if [ "$code" = 200 ] && run_agent_installer "$script" >&9 2>&9; then
+  if [ "$code" = 200 ] && run_agent_installer "$script" >&9 2>&9 && agent_enrolled; then
     trace_on
     rm -f "$script"
     spin_ok "Server agent installed" "this host is now a Deplo server"

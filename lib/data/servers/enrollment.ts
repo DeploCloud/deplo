@@ -242,7 +242,12 @@ export async function ensureDeploHostServer(): Promise<void> {
   }
 
   if (existing) {
-    if (existing.agent || existing.status !== "provisioning") return;
+    // The installer mints a new token when this machine's agent is gone: enrolling again is what it asks for.
+    const renewed =
+      !!existing.bootstrap?.usedAt &&
+      existing.bootstrap.tokenHash !== stored.tokenHash;
+    if (!renewed && (existing.agent || existing.status !== "provisioning"))
+      return;
     await getDb()
       .update(serversTable)
       .set({

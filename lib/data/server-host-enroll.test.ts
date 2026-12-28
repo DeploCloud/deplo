@@ -109,6 +109,27 @@ test("leaves a host that already has an agent alone", async () => {
   );
 });
 
+test("enrolls this host again when the installer minted a new token", async () => {
+  await ensureDeploHostServer();
+  await db.execute(
+    `update servers set status = 'online', agent_cert_pem = 'pem',
+       agent_cert_fingerprint = 'fp', bootstrap_used_at = now()`,
+  );
+  await ensureDeploHostServer();
+  assert.ok(
+    (await listAllServers())[0]!.bootstrap?.usedAt,
+    "the same token stays spent",
+  );
+
+  process.env.DEPLO_HOST_BOOTSTRAP_TOKEN = `${TOKEN}-new`;
+  await ensureDeploHostServer();
+  const servers = await listAllServers();
+  assert.equal(servers.length, 1);
+  assert.equal(servers[0]!.bootstrap?.tokenHash, sha256Hex(`${TOKEN}-new`));
+  assert.equal(servers[0]!.bootstrap?.usedAt, null);
+  assert.equal(servers[0]!.status, "online", "its agent is not disturbed");
+});
+
 test("does nothing without the installer's environment", async () => {
   delete process.env.DEPLO_HOST_BOOTSTRAP_TOKEN;
   await ensureDeploHostServer();
