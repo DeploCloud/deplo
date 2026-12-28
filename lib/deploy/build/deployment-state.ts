@@ -14,7 +14,12 @@ import {
   sql,
 } from "drizzle-orm";
 import { completePendingAppMigration } from "../../data/app-migration";
-import { appendLog, finalizeDeploymentLogs } from "../../data/deployment-logs";
+import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
+import {
+  appendLog,
+  clearDeploymentLogs,
+  finalizeDeploymentLogs,
+} from "../../data/deployment-logs";
 import { sweepSupersededAppImages } from "../../data/docker-cleanup/deploy-sweep";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -555,6 +560,59 @@ export async function settleIfCanceled(
   return true;
 }
 
+interface CutDeploy {
+  id: string;
+  appId: string;
+  serverId: string;
+  buildServerId: string | null;
+}
+
+const serversOf = (d: CutDeploy) => [
+  ...new Set([d.serverId, d.buildServerId].filter((s) => s !== null)),
+];
+
+/**
+ * Queues again the deploys a server agent went on with while Deplo restarted: it answers a deploy it knows with
+ * that same run, from its first line. Returns the ones nothing runs any more.
+ */
+async function resumeCutDeploys<T extends CutDeploy>(cut: T[]): Promise<T[]> {
+  if (cut.length === 0) return cut;
+  await waitForReturningLinks(cut.flatMap(serversOf));
+  const { agentHasDeploy } = await import("../agent-deploy");
+  const resumed = await Promise.all(
+    cut.map(async (d) => {
+      const [dep, app] = await Promise.all([
+        loadDeployment(d.id),
+        loadAppGraph(d.appId),
+      ]);
+      // A move's build starts over from its old server (startAfterCutBuild).
+      if (!dep || !app || (app.migrateFromServerId && !dep.previewId))
+        return false;
+      if (!(await agentHasDeploy(d.id, serversOf(d)))) return false;
+      await clearDeploymentLogs(d.id);
+      log(
+        d.id,
+        "info",
+        "This deploy went on by itself through a restart: here is its log from the start.",
+      );
+      const queued = await getDb()
+        .update(deploymentsTable)
+        .set({ status: "queued" })
+        .where(
+          and(
+            eq(deploymentsTable.id, d.id),
+            eq(deploymentsTable.status, "building"),
+          ),
+        )
+        .returning({ id: deploymentsTable.id });
+      if (queued.length > 0)
+        await setDeployState(targetFor(dep, app), { status: "queued" });
+      return true;
+    }),
+  );
+  return cut.filter((_, i) => !resumed[i]);
+}
+
 // Queued deploys are DURABLE across a restart: no build ever started, so only `building` is orphaned.
 export async function reconcileInFlightDeployments(): Promise<number> {
   const db = getDb();
@@ -599,7 +657,7 @@ export async function reconcileInFlightDeployments(): Promise<number> {
         ),
       ),
     );
-  const orphaned = await db
+  const cut = await db
     .select({
       id: deploymentsTable.id,
       appId: deploymentsTable.appId,
@@ -611,12 +669,21 @@ export async function reconcileInFlightDeployments(): Promise<number> {
     .from(deploymentsTable)
     .innerJoin(appsTable, eq(appsTable.id, deploymentsTable.appId))
     .where(eq(deploymentsTable.status, "building"));
+  const orphaned = await resumeCutDeploys(cut);
   if (orphaned.length > 0) {
     const affectedApps = new Set(orphaned.map((d) => d.appId));
     await db
       .update(deploymentsTable)
       .set({ status: "error" })
-      .where(eq(deploymentsTable.status, "building"));
+      .where(
+        and(
+          inArray(
+            deploymentsTable.id,
+            orphaned.map((d) => d.id),
+          ),
+          eq(deploymentsTable.status, "building"),
+        ),
+      );
     for (const dep of orphaned) {
       log(
         dep.id,
@@ -636,9 +703,7 @@ export async function reconcileInFlightDeployments(): Promise<number> {
     if (await isHostingProfile()) {
       const { cancelInterruptedDeploy } = await import("../agent-deploy");
       for (const d of orphaned)
-        void cancelInterruptedDeploy(d.id, [
-          ...new Set([d.serverId, d.buildServerId].filter((s) => s !== null)),
-        ]);
+        void cancelInterruptedDeploy(d.id, serversOf(d));
     }
     await db
       .update(appsTable)

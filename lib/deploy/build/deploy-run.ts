@@ -70,9 +70,10 @@ export async function runDeploymentGuarded(depId: string): Promise<void> {
 }
 
 async function runDeployment(depId: string): Promise<void> {
-  const started = Date.now();
   const dep = await loadDeployment(depId);
   if (!dep) return;
+  // One picked up again after a restart keeps its start.
+  const started = dep.startedAt ? Date.parse(dep.startedAt) : Date.now();
   const project = await loadAppGraph(dep.appId);
   if (!project) {
     await setDep(depId, { status: "error" }, { onlyIfNotCanceled: true });

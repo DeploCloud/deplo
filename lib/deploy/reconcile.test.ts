@@ -50,9 +50,12 @@ const PROFILE = Symbol.for("deplo.instance-profile");
 const slot = globalThis as Record<symbol, unknown>;
 let canceled: string[] = [];
 let offlineFor = 0;
+// What the server agents still run, or ended moments ago, by the id each knows it by.
+let known: string[] = [];
 
 beforeEach(async () => {
   canceled = [];
+  known = [];
   offlineFor = 0;
   __setAgentConnectorForTest(async (serverId) => {
     if (offlineFor-- > 0) throw new Error("server unreachable");
@@ -61,6 +64,11 @@ beforeEach(async () => {
       cancelDeploy: async (id: string) => {
         canceled.push(`${serverId} ${id}`);
         return true;
+      },
+      reattach: async function* ({ deployId }: { deployId: string }) {
+        if (!known.includes(`${serverId} ${deployId}`))
+          throw new Error(`5 NOT_FOUND: no record of deploy "${deployId}"`);
+        yield { seq: 1, log: { level: "info", text: "building" } };
       },
       close() {},
     } as unknown as AgentConnection;
@@ -134,6 +142,44 @@ test("reconcile errors orphaned building deploys but leaves queued durable", asy
     logsB.length,
     0,
     "the durable queued deploy is not logged as interrupted",
+  );
+});
+
+test("a deploy its server went on with is picked up again, not marked failed", async () => {
+  await seedServer(db, "srv_build", { provisioned: true });
+  const startedAt = "2026-12-28T10:00:00.000Z";
+  for (const n of [1, 2, 3])
+    await seedApp(db, { id: `prj_${n}`, status: "building" });
+  for (const n of [1, 2, 3])
+    await seedDeployment(db, {
+      id: `dpl_${n}`,
+      appId: `prj_${n}`,
+      status: "building",
+      serverId: "srv_1",
+    });
+  await db
+    .update(deploymentsTable)
+    .set({ startedAt, buildServerId: "srv_build" });
+  // The first builds on its build server, the second runs its stack; no server has the third.
+  known = ["srv_build dpl_1", "srv_1 dpl_2-stack"];
+
+  assert.equal(await reconcileInFlightDeployments(), 1);
+  const deps = await db
+    .select()
+    .from(deploymentsTable)
+    .orderBy(asc(deploymentsTable.id));
+  assert.deepEqual(
+    deps.map((d) => [d.id, d.status, d.startedAt]),
+    [
+      ["dpl_1", "queued", startedAt],
+      ["dpl_2", "queued", startedAt],
+      ["dpl_3", "error", startedAt],
+    ],
+  );
+  const apps = await db.select().from(appsTable).orderBy(asc(appsTable.id));
+  assert.deepEqual(
+    apps.map((a) => a.status),
+    ["queued", "queued", "error"],
   );
 });
 

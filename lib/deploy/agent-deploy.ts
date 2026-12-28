@@ -43,6 +43,7 @@ import {
   adoptionsFor,
 } from "../data/apps/unnamed-volumes";
 import type { LogLevel } from "../types/deployment";
+import { messageOf } from "../utils";
 
 export interface AgentDeploySink {
   log: (level: LogLevel, text: string) => void;
@@ -210,6 +211,50 @@ export async function agentBuildId(deploymentId: string): Promise<string> {
   return dep?.waits ? `${deploymentId}-try${dep.waits}` : deploymentId;
 }
 
+// Every id the server agents may know this deployment by.
+const agentDeployIds = async (deploymentId: string) => [
+  await agentBuildId(deploymentId),
+  ...["stack", "railpack", "volumes"].map((leg) => `${deploymentId}-${leg}`),
+];
+
+/** Whether one of these servers still runs this deployment, or ended it moments ago: an agent goes on alone while Deplo restarts. */
+export async function agentHasDeploy(
+  deploymentId: string,
+  serverIds: string[],
+): Promise<boolean> {
+  const deployIds = await agentDeployIds(deploymentId);
+  for (const serverId of serverIds) {
+    try {
+      const conn = await connectAgent(serverId);
+      try {
+        await conn.hello();
+        for (const deployId of deployIds)
+          if (await hasEvents(conn, deployId)) return true;
+      } finally {
+        conn.close();
+      }
+    } catch {
+      // A server that does not answer says nothing about it.
+    }
+  }
+  return false;
+}
+
+async function hasEvents(
+  conn: AgentConnection,
+  deployId: string,
+): Promise<boolean> {
+  const events = conn.reattach({ deployId, fromSeq: 0 });
+  try {
+    return !(await events.next()).done;
+  } catch (e) {
+    if (/not.?found/i.test(messageOf(e))) return false;
+    throw e;
+  } finally {
+    await events.return();
+  }
+}
+
 const CANCEL_TRIES = 60;
 
 /** Stops what the server agents still run of a deployment this process never started, trying until each server answers. An address it would publish on is held by the server's own answer meanwhile. */
@@ -218,10 +263,7 @@ export async function cancelInterruptedDeploy(
   serverIds: string[],
   retryMs = 30_000,
 ): Promise<void> {
-  const deployIds = [
-    await agentBuildId(deploymentId),
-    ...["stack", "railpack", "volumes"].map((leg) => `${deploymentId}-${leg}`),
-  ];
+  const deployIds = await agentDeployIds(deploymentId);
   await Promise.all(
     serverIds.map(async (serverId) => {
       for (let i = 1; i <= CANCEL_TRIES; i++) {
