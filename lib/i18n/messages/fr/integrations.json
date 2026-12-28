@@ -113,8 +113,6 @@
     "onCount": "Actifs : {count}",
     "turnOn": "Activer {name}",
     "turnOff": "Désactiver {name}",
-    "addTitle": "Ajouter un canal",
-    "addDescription": "Choisissez où ces alertes doivent aller. Vous pouvez ajouter le même canal plusieurs fois.",
     "moreChannels": "Autres canaux",
     "name": "Nom",
     "sending": "Envoi",

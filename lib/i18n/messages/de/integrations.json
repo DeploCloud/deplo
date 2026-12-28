@@ -113,8 +113,6 @@
     "onCount": "{count} an",
     "turnOn": "{name} einschalten",
     "turnOff": "{name} ausschalten",
-    "addTitle": "Kanal hinzufügen",
-    "addDescription": "Wähle, wohin diese Warnungen gehen sollen. Denselben Kanal kannst du mehrmals hinzufügen.",
     "moreChannels": "Weitere Kanäle",
     "name": "Name",
     "sending": "Wird gesendet",

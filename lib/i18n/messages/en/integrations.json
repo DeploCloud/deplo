@@ -113,8 +113,6 @@
     "onCount": "{count} on",
     "turnOn": "Turn {name} on",
     "turnOff": "Turn {name} off",
-    "addTitle": "Add a channel",
-    "addDescription": "Pick where these alerts should go. You can add the same one more than once.",
     "moreChannels": "More channels",
     "name": "Name",
     "sending": "Sending",

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import { Bell, ChevronLeft, Plus, Send, Trash2 } from "lucide-react";
+import { Bell, Plus, Send, Trash2 } from "lucide-react";
 
 import { AlertPicker } from "@/components/settings/alert-picker";
 import { ChannelMark } from "@/components/settings/channel-brand";
@@ -34,6 +34,12 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,8 +57,6 @@ import type {
 import type { TeamIdentity } from "@/lib/types/team";
 import { NotificationIllustration } from "@/components/settings/notification-illustration";
 import { NoChannelsArt } from "@/components/art/settings";
-
-const FEATURED: NotificationChannel[] = ["discord", "email", "webhook"];
 
 export function NotificationsPanel({
   initial,
@@ -72,6 +76,7 @@ export function NotificationsPanel({
   const registerPush = useRegisterPush();
   const extensions = useSlots("notifications.add");
   const router = useRouter();
+  const addButton = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState<Draft | null>(null);
@@ -118,16 +123,10 @@ export function NotificationsPanel({
     setOpen(true);
   }
 
-  function openAdd(kind?: NotificationChannel) {
+  function openAdd(kind: NotificationChannel) {
     setEditingId(null);
-    setDraft(null);
-    if (kind) pickKind(kind);
     setSecrets({});
-    setSnapshot(JSON.stringify({ draft: null, secrets: {} }));
-    setOpen(true);
-  }
-
-  function pickKind(kind: NotificationChannel) {
+    setSnapshot("");
     setDraft({
       kind,
       name: "",
@@ -143,6 +142,7 @@ export function NotificationsPanel({
       secret2Set: false,
       alerts: [...DEFAULT_ALERTS],
     });
+    setOpen(true);
   }
 
   function patchDraft(value: Partial<Draft>) {
@@ -227,12 +227,7 @@ export function NotificationsPanel({
         title={t("title")}
         description={t("description")}
         actions={
-          canManage && (
-            <Button size="sm" onClick={() => openAdd()}>
-              <Plus className="size-4" />
-              {t("addChannel")}
-            </Button>
-          )
+          canManage && <AddChannelMenu buttonRef={addButton} onPick={openAdd} />
         }
       />
 
@@ -317,6 +312,12 @@ export function NotificationsPanel({
       <Dialog open={open} onOpenChange={(next) => !next && setOpen(false)}>
         <DialogContent
           selfManaged
+          onCloseAutoFocus={(event) => {
+            // The menu item that opened it is gone by now.
+            if (editingId) return;
+            event.preventDefault();
+            addButton.current?.focus();
+          }}
           className="h-[46rem] max-h-[85vh] max-w-2xl grid-rows-[minmax(0,1fr)] gap-0 p-0"
         >
           <form
@@ -328,7 +329,7 @@ export function NotificationsPanel({
             }}
           >
             <div className="flex items-start gap-3 border-b border-border p-4 pr-12">
-              {draft ? (
+              {draft && (
                 <>
                   <ChannelMark channel={draft.kind} />
                   <div className="min-w-0 flex-1">
@@ -346,44 +347,11 @@ export function NotificationsPanel({
                     onCheckedChange={(on) => void toggle(on)}
                   />
                 </>
-              ) : (
-                <div className="min-w-0 flex-1">
-                  <DialogTitle>{t("addTitle")}</DialogTitle>
-                  <DialogDescription className="mt-1">
-                    {t("addDescription")}
-                  </DialogDescription>
-                </div>
               )}
             </div>
 
             <div className="min-h-0 space-y-5 overflow-y-auto p-4">
-              {!draft ? (
-                <div className="space-y-4">
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    {FEATURED.map((kind) => (
-                      <KindTile
-                        key={kind}
-                        kind={kind}
-                        featured
-                        onPick={pickKind}
-                      />
-                    ))}
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      {t("moreChannels")}
-                    </p>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {ALL_CHANNELS.filter((k) => !FEATURED.includes(k)).map(
-                        (kind) => (
-                          <KindTile key={kind} kind={kind} onPick={pickKind} />
-                        ),
-                      )}
-                      <ExtensionTiles onPick={() => setOpen(false)} />
-                    </div>
-                  </div>
-                </div>
-              ) : (
+              {draft && (
                 <>
                   <div className="space-y-1">
                     <Label
@@ -420,20 +388,6 @@ export function NotificationsPanel({
 
             <DialogFooter className="items-center gap-1.5 border-t border-border p-4">
               <div className="flex flex-wrap items-center gap-1.5">
-                {draft && !editingId && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setDraft(null);
-                      setSecrets({});
-                    }}
-                  >
-                    <ChevronLeft className="size-3.5" />
-                    {tc("back")}
-                  </Button>
-                )}
                 {editingId && (
                   <>
                     <Button
@@ -516,8 +470,52 @@ export function NotificationsPanel({
   );
 }
 
+function AddChannelMenu({
+  buttonRef,
+  onPick,
+}: {
+  buttonRef: React.Ref<HTMLButtonElement>;
+  onPick: (kind: NotificationChannel) => void;
+}) {
+  const t = useTranslations("integrations.notifications");
+  const { act, running } = useSlotActions();
+  const extensions = useSlots("notifications.add");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button ref={buttonRef} size="sm">
+          <Plus className="size-4" />
+          {t("addChannel")}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        {ALL_CHANNELS.map((kind) => (
+          <DropdownMenuItem key={kind} onSelect={() => onPick(kind)}>
+            <ChannelMark channel={kind} className="size-7 rounded-md" />
+            {t(`kind.${kind}`)}
+          </DropdownMenuItem>
+        ))}
+        {extensions.flatMap((slot) =>
+          slot.actions.map((action) => (
+            <DropdownMenuItem
+              key={`${slot.installationId}:${action.label}`}
+              disabled={running !== null}
+              onSelect={() => act(slot, action)}
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary text-muted-foreground">
+                <ExtensionIcon url={slot.iconUrl} className="size-4" />
+              </span>
+              <span className="truncate">{slot.title}</span>
+            </DropdownMenuItem>
+          )),
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /** The channels extensions add: each opens what its extension says, Deplo keeps nothing of them. */
-function ExtensionTiles({ onPick }: { onPick?: () => void }) {
+function ExtensionTiles() {
   const { act, running } = useSlotActions();
   return useSlots("notifications.add").flatMap((slot) =>
     slot.actions.map((action) => (
@@ -525,10 +523,7 @@ function ExtensionTiles({ onPick }: { onPick?: () => void }) {
         key={slot.installationId}
         type="button"
         disabled={running !== null}
-        onClick={() => {
-          onPick?.();
-          act(slot, action);
-        }}
+        onClick={() => act(slot, action)}
         className={`flex items-center gap-3 border-border ${TILE}`}
       >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
@@ -552,28 +547,12 @@ const TILE =
 
 function KindTile({
   kind,
-  featured,
   onPick,
 }: {
   kind: NotificationChannel;
-  featured?: boolean;
   onPick: (kind: NotificationChannel) => void;
 }) {
   const t = useTranslations("integrations.notifications");
-  if (featured)
-    return (
-      <button
-        type="button"
-        onClick={() => onPick(kind)}
-        className={`flex flex-col items-center gap-2 border-border ${TILE} py-4 text-center`}
-      >
-        <ChannelMark channel={kind} className="size-10" />
-        <span className="text-sm font-medium">{t(`kind.${kind}`)}</span>
-        <span className="text-xs leading-snug text-muted-foreground">
-          {t(`channels.${kind}`)}
-        </span>
-      </button>
-    );
   return (
     <button
       type="button"

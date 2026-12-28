@@ -61,6 +61,13 @@ const drawn = (kinds: readonly NotificationChannel[], canManage = true) =>
     ),
   );
 
+test("Add channel opens a menu, only for who can manage channels", () => {
+  const button = /<button[^>]*aria-haspopup="menu"[^>]*>.*?Add channel/;
+  assert.match(drawn([]), button);
+  assert.match(drawn(["discord"]), button);
+  assert.doesNotMatch(drawn(["discord"], false), /Add channel/);
+});
+
 test("beside a channel, the page offers only the kinds not added yet", () => {
   const more = drawn(["discord"]).split("More channels")[1];
   assert.match(more, /Telegram/);
