@@ -23,6 +23,19 @@ const certFail = (baseUrl: string, code = "DEPTH_ZERO_SELF_SIGNED_CERT") =>
     DOKPLOY,
   );
 
+test("a Deplo is never sent to plain http: it answers on https alone", () => {
+  const fail = (code: string) =>
+    describeTransportError(
+      Object.assign(new TypeError("fetch failed"), { cause: { code } }),
+      "https://deplo.acme.com",
+      { name: "Deplo" },
+    );
+  assert.match(fail("CERT_HAS_EXPIRED"), /valid certificate/);
+  assert.match(fail("ECONNREFUSED"), /Check the address/);
+  for (const code of ["CERT_HAS_EXPIRED", "ECONNREFUSED"])
+    assert.doesNotMatch(fail(code), /http:\/\/|undefined/);
+});
+
 test("a hostname with an untrusted certificate is given the way out", () => {
   const onName = certFail("https://dokploy.acme.com");
   assert.match(onName, /DEPTH_ZERO_SELF_SIGNED_CERT/);

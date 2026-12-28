@@ -17,7 +17,7 @@ import {
   type UserError,
 } from "../../i18n/user-error";
 
-export const DEPLO_PANEL: PanelIdentity = { name: "Deplo", portHint: ":3000" };
+export const DEPLO_PANEL: PanelIdentity = { name: "Deplo" };
 
 // A source older than the request answers it as one naming neither a volume nor a path.
 export class DeploTooOldError extends Error {}

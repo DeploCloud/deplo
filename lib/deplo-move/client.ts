@@ -42,7 +42,7 @@ export class MoveRefusedError extends Error {
 }
 
 // An instance admin named the other Deplo, so a private address is theirs to choose.
-const PANEL: PanelIdentity = { name: "Deplo", portHint: ":3000" };
+const PANEL: PanelIdentity = { name: "Deplo" };
 
 // The old Deplo dials its server agents to answer these, so they get longer than a plain request.
 const HELLO_TIMEOUT_MS = 60_000;

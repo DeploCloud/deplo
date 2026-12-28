@@ -6,7 +6,8 @@ export const REQUEST_TIMEOUT_MS = 15_000;
 
 export interface PanelIdentity {
   name: string;
-  portHint: string;
+  /** The port it serves plain http on. An installed Deplo has none: it answers on https alone. */
+  portHint?: string;
 }
 
 export type FetchLike = (
@@ -81,7 +82,9 @@ export function describeTransportError(
 
   switch (code) {
     case "ECONNREFUSED":
-      return `Nothing is listening ${at}. Check the port - ${panel.name} serves ${panel.portHint} unless it is behind a proxy.`;
+      return panel.portHint
+        ? `Nothing is listening ${at}. Check the port - ${panel.name} serves ${panel.portHint} unless it is behind a proxy.`
+        : `Nothing is listening ${at}. Check the address.`;
     case "ENOTFOUND":
     case "EAI_AGAIN":
       return `That address does not resolve (${baseUrl}). Check the hostname.`;
@@ -100,6 +103,8 @@ export function describeTransportError(
     case "ERR_TLS_CERT_ALTNAME_INVALID": {
       if (isBareIpHttps(baseUrl))
         return `${baseUrl} answered with a certificate this machine does not trust (${code}) - which is what an IP address gets, because the certificate is issued for the panel's NAME. Put the address you open ${panel.name} on in your browser here. The machine's own address is asked for at the next step, and it is not this field.`;
+      if (!panel.portHint)
+        return `The https certificate ${at} is not one this machine trusts (${code}). Use the address you open ${panel.name} on, with a valid certificate.`;
       const host = hostOf(baseUrl);
       const via = host ? `, typically http://${host}${panel.portHint}` : "";
       return `The https certificate ${at} is not one this machine trusts (${code}). Deplo cannot be told to accept it - use ${panel.name}'s plain http address instead${via}.`;
