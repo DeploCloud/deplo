@@ -755,6 +755,7 @@ phase "Agent state"
 # it. Called out explicitly because Let's Encrypt rate-limits re-issuance. On the
 # control-plane host $AGENT_DATA/traefik is a SYMLINK into /opt/deplo, so this
 # removes the link and never the certificates behind it.
+run rm -f /etc/sysctl.d/60-deplo-inotify.conf
 if [ -d "$AGENT_DATA" ]; then
   step "Removing $AGENT_DATA (mTLS certs + Traefik's acme.json)"
   run rm -rf "$AGENT_DATA"
@@ -794,7 +795,7 @@ if [ "$PURGE" = true ]; then
   run rm -rf "$STACKS_DIR" /data/dev
   # The agent's tools and scratch files, by name: a folder holding anything else stays.
   step "Removing the agent's tools and scratch files"
-  run rm -rf /data/build-policy.json /data/tools/{railpack,syft}-* /data/build-tmp/deplo-* \
+  run rm -rf /data/build-policy.json /data/running-stacks.json /data/tools/{railpack,syft}-* /data/build-tmp/deplo-* \
     /data/inventory/deplo-inventory-* /data/backup-copies/copy-* /data/backup-holds
   run rmdir --ignore-fail-on-non-empty /data/tools /data/build-tmp /data/inventory /data/backup-copies
   if [ "$AGENT_ONLY" != true ] && [ -d "$DEPLO_DIR" ]; then
