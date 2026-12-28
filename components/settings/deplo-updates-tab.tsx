@@ -21,6 +21,7 @@ import {
 import { InfoTip } from "@/components/ui/info-tip";
 import { DisabledTip } from "@/components/ui/tooltip";
 import { CommandLine } from "@/components/shared/code-block";
+import { WarningNotice } from "@/components/shared/warning-notice";
 import { useCooldown, useNow } from "@/components/shared/live-state";
 import { usePoll } from "@/components/shared/use-poll";
 import { installOneLiner } from "@/lib/install-script";
@@ -162,6 +163,7 @@ export function DeploUpdatesTab({
   const t = useTranslations("platform.updates");
   const th = useTranslations("platform.updates.hero");
   const tabs = useTranslations("platform.tabs");
+  const tf = useTranslations("platform.fleet");
   const f = useFormats();
   const { fleet, refresh: refreshFleet } = useFleetAgents(seed);
   const [data, setData] = React.useState(saved ?? remembered);
@@ -277,18 +279,14 @@ export function DeploUpdatesTab({
   });
 
   const refused = info?.lastRefusedUpdate ?? null;
+  // A release that declares `manualUpdate` (DeploCloud/internal agents/releasing.md).
   const readFirst =
     info?.updateAvailable && info.next && info.manualUpdate
       ? { version: info.next, reason: info.manualUpdate }
       : null;
   // curl installs a release, never the commit a failed developer-mode build wanted.
   const manualCommand = manual !== null && !updating && !devTarget;
-  const extras =
-    manualCommand ||
-    refused !== null ||
-    readFirst !== null ||
-    fleet.behind.length > 0 ||
-    fleet.pausedBy !== null;
+  const extras = manualCommand || fleet.behind.length > 0;
 
   const running = updating && !stalled ? updating : null;
   const failed = releases !== null && (!info || Boolean(info.error));
@@ -297,6 +295,22 @@ export function DeploUpdatesTab({
 
   return (
     <div className="space-y-6">
+      {!waitOnly && (refused || readFirst || fleet.pausedBy) && (
+        <div className="space-y-3">
+          {readFirst && (
+            <WarningNotice
+              title={t("readFirst", { version: readFirst.version })}
+            >
+              {readFirst.reason}
+            </WarningNotice>
+          )}
+          {refused && <RefusedUpdateNotice refused={refused} />}
+          {fleet.pausedBy && (
+            <WarningNotice title={tf("paused", { name: fleet.pausedBy })} />
+          )}
+        </div>
+      )}
+
       {running ? (
         <UpdateUnderWay run={running} hero={hero} />
       ) : (
@@ -370,8 +384,6 @@ export function DeploUpdatesTab({
 
       {extras && !waitOnly && (
         <div className={cn(LIST, "space-y-3 p-5")}>
-          {readFirst && <ReadFirstNotice {...readFirst} />}
-          {refused && <RefusedUpdateNotice refused={refused} />}
           {manualCommand && <ManualUpdate />}
           <FleetBehind fleet={fleet} onSettled={refreshFleet} />
         </div>
@@ -598,37 +610,15 @@ export function UpdatesLoading() {
 export function RefusedUpdateNotice({ refused }: { refused: RefusedUpdate }) {
   const t = useTranslations("platform.updates");
   return (
-    <div className="flex items-start gap-2 text-sm">
-      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
-      <div className="min-w-0">
-        <p className="font-medium">
-          {refused.version
-            ? t("refused", { product: PRODUCT, version: refused.version })
-            : t("refusedAny")}
-        </p>
-        <p className="mt-1 text-muted-foreground">{refused.reason}</p>
-      </div>
-    </div>
-  );
-}
-
-// A release that declares `manualUpdate` (DeploCloud/internal agents/releasing.md).
-function ReadFirstNotice({
-  version,
-  reason,
-}: {
-  version: string;
-  reason: string;
-}) {
-  const t = useTranslations("platform.updates");
-  return (
-    <div className="flex items-start gap-2 text-sm">
-      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
-      <div className="min-w-0">
-        <p className="font-medium">{t("readFirst", { version })}</p>
-        <p className="mt-1 text-muted-foreground">{reason}</p>
-      </div>
-    </div>
+    <WarningNotice
+      title={
+        refused.version
+          ? t("refused", { product: PRODUCT, version: refused.version })
+          : t("refusedAny")
+      }
+    >
+      {refused.reason}
+    </WarningNotice>
   );
 }
 

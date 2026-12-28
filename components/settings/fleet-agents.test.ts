@@ -88,10 +88,9 @@ test("the list of servers behind promises an update only where one can come", ()
   );
 });
 
-test("a failed update shows its state and Retry now; a pause is named", () => {
+test("a failed update shows its state and Retry now", () => {
   const html = render(
     fleet({
-      pausedBy: "edge-2",
       behind: [
         {
           id: "s2",
@@ -118,5 +117,4 @@ test("a failed update shows its state and Retry now; a pause is named", () => {
     ),
   );
   assert.ok(html.includes("Retry now"));
-  assert.ok(html.includes("Updates stopped at edge-2"));
 });

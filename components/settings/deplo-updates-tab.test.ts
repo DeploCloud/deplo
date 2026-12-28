@@ -6,6 +6,7 @@ import { createTranslator } from "next-intl";
 
 import { messagesFor } from "@/lib/i18n/catalog";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
+import { renderServerView } from "@/components/servers/server-test-helpers";
 import { UpdateHero } from "./update-hero";
 import {
   checkDue,
@@ -13,7 +14,7 @@ import {
   releaseName,
   updateProgress,
 } from "./deplo-updates-state";
-import { RefusedUpdateNotice } from "./deplo-updates-tab";
+import { DeploUpdatesTab, RefusedUpdateNotice } from "./deplo-updates-tab";
 import type { FleetSummary } from "./fleet-agents";
 
 const t = createTranslator({
@@ -361,4 +362,34 @@ test("before the first answer the hero names the running version, not an error",
   });
   assert.equal(hero.label, "Checking");
   assert.equal(hero.title, "Deplo 0.4");
+});
+
+test("what to read before updating sits above the version, not under it", () => {
+  const html = renderServerView(
+    createElement(DeploUpdatesTab, {
+      active: false,
+      version: "0.4.0",
+      fleet: fleet({ pausedBy: "edge-2" }),
+      saved: {
+        updateInfo: info({
+          updateAvailable: true,
+          next: "v0.5.0",
+          manualUpdate: "Move your proxy to https first.",
+        }),
+        deploChangelog: { releases: [] },
+        deploUpdateLog: [],
+      },
+      onOpenGeneral() {},
+    }),
+  );
+  const hero = html.indexOf("New version");
+  assert.ok(hero > 0);
+  for (const text of [
+    "Before you update to v0.5.0",
+    "Move your proxy to https first.",
+    "Updates stopped at edge-2",
+  ]) {
+    const at = html.indexOf(text);
+    assert.ok(at > 0 && at < hero, text);
+  }
 });

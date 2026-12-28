@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 const TONE = {
   warning: {
-    box: "border-warning/40 bg-warning-wash-strong",
-    text: "text-warning",
+    box: "border-notice-border bg-notice",
+    text: "text-notice-title",
     Icon: TriangleAlert,
   },
   destructive: {
@@ -39,7 +39,7 @@ export function WarningNotice({
         <Icon className={cn("mt-0.5 size-4 shrink-0", text)} />
         <div>
           <p className={cn("font-medium", text)}>{title}</p>
-          {children && <p className="mt-1 text-muted-foreground">{children}</p>}
+          {children && <p className="mt-1 text-foreground/85">{children}</p>}
         </div>
       </div>
       {actions && (

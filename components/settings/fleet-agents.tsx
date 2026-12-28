@@ -111,16 +111,9 @@ export function FleetBehind({
   fleet: FleetSummary;
   onSettled: () => void;
 }) {
-  const t = useTranslations("platform.fleet");
-  if (fleet.behind.length === 0 && !fleet.pausedBy) return null;
+  if (fleet.behind.length === 0) return null;
   return (
     <div className="space-y-2">
-      {fleet.pausedBy && (
-        <p className="flex items-start gap-1.5 text-sm">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--warning)]" />
-          <span>{t("paused", { name: fleet.pausedBy })}</span>
-        </p>
-      )}
       {fleet.behind.slice(0, BEHIND_SHOWN).map((server) => (
         <BehindLine key={server.id} server={server} onSettled={onSettled} />
       ))}
