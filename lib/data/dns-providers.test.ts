@@ -255,7 +255,7 @@ test("a name someone else already uses in Cloudflare is refused, and nothing is 
   });
   await assert.rejects(
     () => as(OWNER, () => addDomain("prj_1", "taken.example.com", {})),
-    /already has a A record/,
+    /already has an A record/,
   );
   assert.equal((await db.select().from(domainsTable)).length, 0);
 });

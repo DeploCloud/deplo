@@ -132,7 +132,7 @@ test("somebody else's record on that name is refused, and left where it was", as
   });
   await assert.rejects(
     () => pointAtTunnel("t", "zone1", "www.example.com", "tun-9", () => false),
-    /already has a A record in Cloudflare \(198\.51\.100\.7\)/,
+    /already has an A record in Cloudflare \(198\.51\.100\.7\)/,
   );
   assert.deepEqual([...cf.records.keys()], ["www"]);
 });

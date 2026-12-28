@@ -55,9 +55,9 @@
     "noTunnel": "Cloudflare did not return the new tunnel",
     "noTunnelToken": "Cloudflare did not return the tunnel's token",
     "noRecord": "Cloudflare did not return the new DNS record",
-    "recordTakenTunnel": "{name} already has a {type} record in Cloudflare ({content}). Pick an address nothing else uses, or delete that record first.",
+    "recordTakenTunnel": "{name} already has {type, select, A {an A} other {a {type}}} record in Cloudflare ({content}). Pick an address nothing else uses, or delete that record first.",
     "noAddress": "{brand} does not know this server's address, so it cannot create the DNS record",
-    "recordTaken": "{name} already has a {type} record in Cloudflare ({content}). Delete it there, or pick another name."
+    "recordTaken": "{name} already has {type, select, A {an A} other {a {type}}} record in Cloudflare ({content}). Delete it there, or pick another name."
   },
   "certificates": {
     "notPem": "That is not a certificate. Paste the PEM text, starting with -----BEGIN CERTIFICATE-----",

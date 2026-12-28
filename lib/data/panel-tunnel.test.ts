@@ -360,7 +360,7 @@ test("a name somebody else's site uses is refused before anything is changed", a
   });
   await assert.rejects(
     () => turnOn("www.example.com"),
-    /already has a A record/,
+    /already has an A record/,
   );
   assert.equal(cf.tunnels.size, 0);
   assert.deepEqual([...cf.records.keys()], ["www"]);
