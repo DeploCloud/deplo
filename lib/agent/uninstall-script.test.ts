@@ -225,7 +225,11 @@ echo "nft $*" >> ${dir}/nft.log`,
     assert.doesNotMatch(log, /delete table inet deplo_egress/);
     // Docker keeps IPv6 forwarding on: without the router advert files the host loses its route.
     const script = await readFile("uninstall.sh", "utf8");
-    assert.doesNotMatch(script, /sysctl\.d|60-deplo-ipv6-ra/);
+    assert.doesNotMatch(
+      script,
+      /60-deplo-ipv6-ra|sysctl\.d(?!\/60-deplo-inotify\.conf\n)/,
+    );
+    assert.match(script, /rm -f \/etc\/sysctl\.d\/60-deplo-inotify\.conf\n/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
