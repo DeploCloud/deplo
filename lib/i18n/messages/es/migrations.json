@@ -331,7 +331,7 @@
     "team": "equipo {at} de {of}",
     "removing": "Quitando lo que se trajo",
     "notStarted": "Aún no iniciada",
-    "project": "Project {at} de {of}",
+    "step": "{at} de {of}",
     "stop": "Detener",
     "stopTitle": "¿Detener la migración y deshacerla?",
     "stopConfirm": "Detener y deshacer",

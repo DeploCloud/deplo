@@ -331,7 +331,7 @@
     "team": "équipe {at} sur {of}",
     "removing": "Retrait de ce qui a été transféré",
     "notStarted": "Pas encore démarrée",
-    "project": "Project {at} sur {of}",
+    "step": "{at} sur {of}",
     "stop": "Arrêter",
     "stopTitle": "Arrêter la migration et l'annuler ?",
     "stopConfirm": "Arrêter et annuler",

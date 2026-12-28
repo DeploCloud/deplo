@@ -104,7 +104,7 @@ export function MovingPanel({
               ? t("notStarted")
               : [
                   progress.total > 0 &&
-                    t("project", {
+                    t("step", {
                       at: Math.min(progress.done + 1, progress.total),
                       of: progress.total,
                     }),

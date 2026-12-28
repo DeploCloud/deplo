@@ -331,7 +331,7 @@
     "team": "team {at} of {of}",
     "removing": "Removing what came over",
     "notStarted": "Not started yet",
-    "project": "Project {at} of {of}",
+    "step": "{at} of {of}",
     "stop": "Stop",
     "stopTitle": "Stop the migration and undo it?",
     "stopConfirm": "Stop and undo",

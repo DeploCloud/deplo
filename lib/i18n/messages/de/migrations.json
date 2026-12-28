@@ -331,7 +331,7 @@
     "team": "Team {at} von {of}",
     "removing": "Mitgebrachtes wird entfernt",
     "notStarted": "Noch nicht gestartet",
-    "project": "Project {at} von {of}",
+    "step": "{at} von {of}",
     "stop": "Stoppen",
     "stopTitle": "Migration stoppen und rückgängig machen?",
     "stopConfirm": "Stoppen und rückgängig machen",
