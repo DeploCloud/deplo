@@ -18,6 +18,8 @@ export interface RequestIdentity {
 export interface ExtensionBadge {
   slug: string;
   installationId: string;
+  // What the log writes the action under.
+  runId?: string;
   // Null when the action is an instance one: its permission alone opens `requireInstanceBadge`, and no team's gate.
   capability: Capability | null;
   instancePermission?: InstancePermission;

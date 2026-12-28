@@ -70,8 +70,8 @@
     "tunnelToken": "Assegnato un nuovo token API al Cloudflare Tunnel del pannello",
     "tunnelOff": "Cloudflare Tunnel del pannello disattivato e pannello spostato su {url}{passkeys, plural, =0 {} one { (# passkey non funziona più)} other { (# passkey non funzionano più)}}{warning, select, none {} other { ({warning})}}",
     "ownershipTransferred": "Proprietà dell'istanza trasferita a @{username}",
-    "betaFeatureOn": "Attivata la funzione beta {label}",
-    "betaFeatureOff": "Disattivata la funzione beta {label}"
+    "betaFeatureOn": "Attivata la funzione beta {label, select, Extensions {Estensioni} other {{label}}}",
+    "betaFeatureOff": "Disattivata la funzione beta {label, select, Extensions {Estensioni} other {{label}}}"
   },
   "apps": {
     "movedDomains": "{count, plural, one {Spostato # dominio} other {Spostati # domini}} sulla porta {port}",

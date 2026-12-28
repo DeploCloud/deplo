@@ -13,6 +13,7 @@ import { AppLogo } from "@/components/shared/project-logo";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { ACTIVITY_TYPES } from "@/lib/activity-types";
 import {
+  EMPTY_ACTIVITY_PARAMS,
   activityHref,
   hasActivityFilters,
   type ActivityParams,
@@ -56,7 +57,7 @@ export function ActivityFilters({
   folders?: ResourceOption[];
   projects?: ResourceOption[];
   databases?: DatabaseResourceOption[];
-  // The extensions Activity holds something of; none hides their event too.
+  // The extensions Activity holds a run of.
   extensions?: { slug: string; name: string }[];
   instanceFilter?: boolean;
   actorCounts?: Record<string, number>;
@@ -68,8 +69,9 @@ export function ActivityFilters({
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
 
+  const runs = params.view === "extensions";
   const eventOptions: FacetOption[] = ACTIVITY_TYPES.filter(
-    (type) => type.value !== "extension" || extensions?.length,
+    (type) => type.value !== "extension",
   ).map((type) => ({
     value: type.value,
     label: t(`types.${type.key}`),
@@ -111,6 +113,10 @@ export function ActivityFilters({
     );
   }
 
+  const clear = () =>
+    router.replace(
+      activityHref({ ...EMPTY_ACTIVITY_PARAMS, view: params.view }, base),
+    );
   const on = hasActivityFilters(params);
   const facets = (
     <>
@@ -131,20 +137,22 @@ export function ActivityFilters({
         </div>
       )}
       <DateRangeFilter params={params} onChange={go} />
-      <div className="flex min-w-0 flex-1">
-        <FacetCombobox
-          facet={facet(
-            "event",
-            t("facets.event"),
-            t("facets.anyEvent"),
-            Zap,
-            eventOptions,
-          )}
-          counts={typeCounts}
-          values={params.types}
-          onChange={(types) => go({ types: types as ActivityType[] })}
-        />
-      </div>
+      {!runs && (
+        <div className="flex min-w-0 flex-1">
+          <FacetCombobox
+            facet={facet(
+              "event",
+              t("facets.event"),
+              t("facets.anyEvent"),
+              Zap,
+              eventOptions,
+            )}
+            counts={typeCounts}
+            values={params.types}
+            onChange={(types) => go({ types: types as ActivityType[] })}
+          />
+        </div>
+      )}
       {resources.length > 0 && (
         <div className="flex min-w-0 flex-1">
           <FacetCombobox
@@ -160,7 +168,7 @@ export function ActivityFilters({
           />
         </div>
       )}
-      {extensions && extensions.length > 0 && (
+      {runs && extensions && extensions.length > 0 && (
         <div className="flex min-w-0 flex-1">
           <FacetCombobox
             facet={facet(
@@ -214,7 +222,7 @@ export function ActivityFilters({
           Number(params.instance) +
           Number(params.range !== "" || params.from !== "" || params.to !== "")
         }
-        onClear={() => router.replace(base)}
+        onClear={clear}
       >
         {facets}
       </FilterSheet>
@@ -223,7 +231,7 @@ export function ActivityFilters({
         {on && (
           <Button
             variant="ghost"
-            onClick={() => router.replace(base)}
+            onClick={clear}
             className={cn("shrink-0", layout === "rail" && "lg:justify-start")}
           >
             {t("clearFilters")}

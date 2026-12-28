@@ -78,7 +78,7 @@ test("a person's own page ignores an actor picked in the URL", () => {
       types: ["deployment"],
       resourceIds: ["prj_1"],
       extensions: [],
-      runs: true,
+      runs: false,
       from: "2026-08-24T00:00:00.000Z",
     },
   );
@@ -93,7 +93,7 @@ test("a resource's own tab ignores a resource picked in the URL", () => {
       types: [],
       resourceIds: ["prj_1"],
       extensions: [],
-      runs: true,
+      runs: false,
       from: undefined,
       to: undefined,
     },
@@ -126,4 +126,18 @@ test("a day that does not exist is no filter", () => {
     assert.deepEqual([p.from, p.to], ["", ""], day);
   }
   assert.equal(parseActivityParams({ to: "2028-02-29" }).to, "2028-02-29");
+});
+
+test("what extensions ran is a list of its own, and an old link still finds it", () => {
+  const runs = parseActivityParams({ view: "extensions", event: "app" });
+  assert.equal(runs.view, "extensions");
+  assert.deepEqual(runs.types, []);
+  assert.equal(activityHref(runs), "/activity?view=extensions");
+  assert.equal(
+    scopedActivityFilter(runs, { kind: "resource", resourceId: "a" }).runs,
+    "only",
+  );
+  for (const old of [{ extension: "uptime" }, { event: "extension" }])
+    assert.equal(parseActivityParams(old).view, "extensions");
+  assert.equal(parseActivityParams({ event: "app" }).view, "team");
 });

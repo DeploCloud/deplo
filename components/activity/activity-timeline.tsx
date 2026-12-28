@@ -16,9 +16,9 @@ import type { DatabaseType } from "@/lib/types/database";
 import type { VarAuthor } from "@/lib/types/identity";
 import { useFormats, type Formatter } from "@/lib/i18n/format";
 import { Details, DetailsChevron } from "@/components/motion/details";
-import { ExtensionIcon } from "@/components/layout/extension-pages";
+import { Badge } from "@/components/ui/badge";
 import { ActivityClock } from "./activity-clock";
-import { RunDetails } from "./activity-run";
+import { RunRow } from "./activity-run";
 
 export interface ActivityItem {
   id: string;
@@ -70,6 +70,9 @@ export function toDatabaseLinks(
   );
 }
 
+export const namesBySlug = (extensions: { slug: string; name: string }[]) =>
+  Object.fromEntries(extensions.map((e) => [e.slug, e.name]));
+
 export function toActivityItem(a: Activity): ActivityItem {
   return {
     id: a.id,
@@ -97,8 +100,14 @@ export function mentionAt(message: string, name: string): number {
   return -1;
 }
 
+/** A sentence of the log and what it names. */
+type Said = Pick<
+  ActivityItem,
+  "message" | "mentionAt" | "appId" | "databaseId"
+>;
+
 // A keyed entry knows where its name landed; trust it only while the name is still there.
-function keyedMention(item: ActivityItem, name: string): number | null {
+function keyedMention(item: Said, name: string): number | null {
   const at = item.mentionAt;
   if (at == null || item.message.slice(at, at + name.length) !== name)
     return null;
@@ -106,7 +115,7 @@ function keyedMention(item: ActivityItem, name: string): number | null {
 }
 
 function mentioned(
-  item: ActivityItem,
+  item: Said,
   appLinks: AppLinks | undefined,
   databaseLinks: DatabaseLinks | undefined,
 ): { name: string; href: string; mark: React.ReactNode } | undefined {
@@ -127,8 +136,8 @@ function mentioned(
   return undefined;
 }
 
-function messageWithLink(
-  item: ActivityItem,
+export function messageWithLink(
+  item: Said,
   appLinks: AppLinks | undefined,
   databaseLinks: DatabaseLinks | undefined,
   showMark: boolean,
@@ -226,11 +235,7 @@ function ActivityMarker({
         box,
       )}
     >
-      {item.run ? (
-        <ExtensionIcon url={item.run.iconUrl} className={glyph} />
-      ) : (
-        <Icon className={glyph} />
-      )}
+      <Icon className={glyph} />
     </span>
   );
 }
@@ -243,6 +248,7 @@ export function ActivityRow({
   showMark = true,
   appLinks,
   databaseLinks,
+  extensionNames,
   loading = false,
 }: {
   item: ActivityItem;
@@ -252,6 +258,7 @@ export function ActivityRow({
   showMark?: boolean;
   appLinks?: AppLinks;
   databaseLinks?: DatabaseLinks;
+  extensionNames?: Record<string, string>;
   loading?: boolean;
 }) {
   const t = useTranslations("monitoring.activity");
@@ -270,19 +277,7 @@ export function ActivityRow({
     size === "lg" ? "min-h-8" : "min-h-6",
   );
   // An extension with nobody behind it is the actor itself: "via" would say its name twice.
-  const alone = item.run
-    ? !item.actorUserId
-    : !item.actorUser && item.actorExtension === item.actor;
-  const runDetails = (entry: ActivityItem) =>
-    entry.run && (
-      <RunDetails
-        runId={entry.id}
-        run={entry.run}
-        instance={entry.teamId === null}
-        appLinks={appLinks}
-        databaseLinks={databaseLinks}
-      />
-    );
+  const alone = !item.actorUser && item.actorExtension === item.actor;
   const header = (
     <>
       {showActor &&
@@ -296,24 +291,26 @@ export function ActivityRow({
           />
         ) : (
           <span className="font-medium text-foreground">
-            {alone && !item.run && (
-              <Puzzle
-                aria-hidden
-                className="me-1 inline size-3.5 align-[-0.125em] text-muted-foreground"
-              />
-            )}
-            <Bone loading={loading}>{item.actor}</Bone>
+            <Bone loading={loading}>
+              {(alone && extensionNames?.[item.actor]) || item.actor}
+            </Bone>
           </span>
         ))}
+      {showActor && alone && (
+        <Badge variant="secondary" className="self-center">
+          <Puzzle className="size-3" />
+          {t("facets.extension")}
+        </Badge>
+      )}
       {showActor && item.actorExtension && !alone && (
         <span className={cn(meta, "whitespace-nowrap")}>
           {t("via")}{" "}
           <span className="font-medium">
-            <ExtensionIcon
-              url={item.run?.iconUrl ?? null}
-              className="me-1 inline-block size-3.5 align-[-0.125em]"
+            <Puzzle
+              aria-hidden
+              className="me-1 inline size-3.5 align-[-0.125em]"
             />
-            {item.run?.extensionName ?? item.actorExtension}
+            {extensionNames?.[item.actorExtension] ?? item.actorExtension}
           </span>
         </span>
       )}
@@ -375,9 +372,6 @@ export function ActivityRow({
                   >
                     <ActivityClock iso={entry.createdAt} full={full} />
                   </time>
-                  {entry.run && (
-                    <div className="min-w-0 flex-1">{runDetails(entry)}</div>
-                  )}
                 </li>
               ))}
             </ul>
@@ -391,13 +385,15 @@ export function ActivityRow({
             >
               <Bone loading={loading}>{sentence}</Bone>
             </p>
-            {runDetails(item)}
           </>
         )}
       </div>
     </li>
   );
 }
+
+const changesOf = ({ run }: ActivityItem) =>
+  run?.changes.map((c) => c.message).join("\n");
 
 export function foldRuns(
   items: ActivityItem[],
@@ -414,6 +410,7 @@ export function foldRuns(
       last.item.databaseId === item.databaseId &&
       last.item.run?.failure === item.run?.failure &&
       last.item.run?.extensionName === item.run?.extensionName &&
+      changesOf(last.item) === changesOf(item) &&
       dayKey(readerIso(last.item.createdAt, local)) ===
         dayKey(readerIso(item.createdAt, local))
     )
@@ -458,6 +455,7 @@ export function ActivityTimeline({
   showMark = true,
   appLinks,
   databaseLinks,
+  extensionNames,
   children,
   loading = false,
   local = false,
@@ -468,6 +466,8 @@ export function ActivityTimeline({
   showMark?: boolean;
   appLinks?: AppLinks;
   databaseLinks?: DatabaseLinks;
+  /** By slug, for what an extension did in the log. */
+  extensionNames?: Record<string, string>;
   children?: React.ReactNode;
   loading?: boolean;
   /** Days split at the reader's midnight: a client caller passes `useHydrated()`. */
@@ -490,6 +490,19 @@ export function ActivityTimeline({
         />,
       );
     day = key;
+    if (run.item.run) {
+      rows.push(
+        <RunRow
+          key={run.item.id}
+          item={run.item}
+          run={run.item.run}
+          repeats={run.items}
+          appLinks={appLinks}
+          databaseLinks={databaseLinks}
+        />,
+      );
+      continue;
+    }
     rows.push(
       <ActivityRow
         key={run.item.id}
@@ -500,6 +513,7 @@ export function ActivityTimeline({
         showMark={showMark}
         appLinks={appLinks}
         databaseLinks={databaseLinks}
+        extensionNames={extensionNames}
         loading={loading}
       />,
     );

@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Ban, Check } from "lucide-react";
+import type { EventName } from "@deplocloud/sdk/manifest";
+import { ArrowRight, Ban, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -9,12 +10,24 @@ import {
   DetailsChevron,
   useDetailsOpen,
 } from "@/components/motion/details";
+import { ExtensionIcon } from "@/components/layout/extension-pages";
+import { plainText } from "@/components/settings/extensions/plain-permissions";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "@/components/ui/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { gqlAction } from "@/lib/graphql-client";
+import { alertsOf } from "@/lib/extensions/events";
+import { plainSentences } from "@/lib/extensions/plain";
+import { useFormats } from "@/lib/i18n/format";
 import type { ActivityRun, ActivityRunStep } from "@/lib/types/activity";
-import type { AppLinks, DatabaseLinks } from "./activity-timeline";
+import { ActivityClock } from "./activity-clock";
+import {
+  messageWithLink,
+  type ActivityItem,
+  type AppLinks,
+  type DatabaseLinks,
+} from "./activity-timeline";
 
 const STEPS = /* GraphQL */ `
   query ExtensionRunSteps($runId: ID!, $instance: Boolean) {
@@ -29,6 +42,9 @@ const STEPS = /* GraphQL */ `
   }
 `;
 
+// The rest are counted: a run that touched every app would fill the page.
+const SHOWN_CHANGES = 5;
+
 const FAILURES = ["crash", "timeout", "memory", "exception"] as const;
 
 interface Links {
@@ -36,34 +52,146 @@ interface Links {
   databaseLinks?: DatabaseLinks;
 }
 
-/** Under an extension's entry: why it failed, and what it asked, read when opened. */
-export function RunDetails({
-  runId,
+/** One run of an extension: who or what started it, what it changed, and on request all it asked. */
+export function RunRow({
+  item,
   run,
-  instance,
+  repeats,
   ...links
-}: { runId: string; run: ActivityRun; instance: boolean } & Links) {
-  const t = useTranslations("monitoring.activity.run");
+}: {
+  item: ActivityItem;
+  run: ActivityRun;
+  repeats: ActivityItem[];
+} & Links) {
+  const t = useTranslations("monitoring.activity");
+  const f = useFormats();
+  const alerts = useTranslations("integrations.alerts");
+  const many = repeats.length > 1;
+  const [event] = alertsOf([run.action as EventName]);
+  const started =
+    run.trigger === "install"
+      ? item.message
+      : t(`run.trigger.${run.trigger as "ui"}`, {
+          person: item.actor,
+          action: event
+            ? alerts(`catalog.${event}.label`)
+            : (run.label ?? run.action),
+        });
   const failure = FAILURES.find((f) => f === run.failure);
   return (
-    <div className="mt-1 space-y-1 text-sm">
-      {failure && <p className="text-destructive">{t(`failure.${failure}`)}</p>}
-      {run.error && (
-        <p
-          className="line-clamp-3 font-mono text-xs break-words text-muted-foreground"
-          title={run.error}
-        >
-          {run.error}
+    <li className="relative flex items-start gap-3">
+      <span className="relative flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary ring-4 ring-background">
+        <ExtensionIcon url={run.iconUrl} className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1 text-sm text-muted-foreground">
+        <p className="flex min-h-8 flex-wrap content-center items-baseline gap-x-1.5">
+          <span className="font-medium text-foreground">
+            {run.extensionName ?? item.actor}
+          </span>
+          <time
+            dateTime={item.createdAt}
+            title={new Date(item.createdAt).toUTCString()}
+            suppressHydrationWarning
+          >
+            {f.timeAgoShort(item.createdAt)}
+          </time>
+          <span className="tabular-nums">
+            ·{" "}
+            {many ? (
+              t("times", { count: repeats.length })
+            ) : (
+              <ActivityClock iso={item.createdAt} full />
+            )}
+          </span>
+          {failure && (
+            <Badge variant="destructive" className="self-center">
+              {t("run.failed")}
+            </Badge>
+          )}
         </p>
-      )}
-      <Details>
-        <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground hover:text-foreground max-md:min-h-11 [&::-webkit-details-marker]:hidden">
-          {t("show")}
-          <DetailsChevron className="size-3.5" />
-        </summary>
-        <RunSteps runId={runId} instance={instance} {...links} />
-      </Details>
-    </div>
+        <p className="mt-1 max-w-lg text-balance">
+          {started}
+          {run.changes.length === 0 && !failure && <> {t("run.unchanged")}</>}
+        </p>
+        {run.changes.length > 0 && (
+          <ul className="mt-1 space-y-1">
+            {run.changes.slice(0, SHOWN_CHANGES).map((c) => (
+              <li key={c.id} className="flex items-start gap-2 text-foreground">
+                <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />
+                <span className="min-w-0 break-words">
+                  {messageWithLink(
+                    c,
+                    links.appLinks,
+                    links.databaseLinks,
+                    true,
+                  )}
+                </span>
+              </li>
+            ))}
+            {run.changes.length > SHOWN_CHANGES && (
+              <li className="ps-5.5">
+                {t("run.moreChanges", {
+                  count: run.changes.length - SHOWN_CHANGES,
+                })}
+              </li>
+            )}
+          </ul>
+        )}
+        {failure && (
+          <p className="mt-1 text-destructive">{t(`run.failure.${failure}`)}</p>
+        )}
+        {run.error && (
+          <p
+            className="mt-1 line-clamp-3 font-mono text-xs break-words"
+            title={run.error}
+          >
+            {run.error}
+          </p>
+        )}
+        {many ? (
+          <RunDetails label={t("run.show")}>
+            {repeats.map((entry) => (
+              <RunDetails
+                key={entry.id}
+                label={<ActivityClock iso={entry.createdAt} full />}
+              >
+                <RunSteps
+                  runId={entry.id}
+                  instance={entry.teamId === null}
+                  {...links}
+                />
+              </RunDetails>
+            ))}
+          </RunDetails>
+        ) : (
+          <RunDetails label={t("run.show")}>
+            <RunSteps
+              runId={item.id}
+              instance={item.teamId === null}
+              {...links}
+            />
+          </RunDetails>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function RunDetails({
+  label,
+  children,
+}: {
+  label: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <Details>
+      <summary className="mt-1 inline-flex cursor-pointer list-none items-center gap-1 text-xs tabular-nums hover:text-foreground max-md:min-h-11 [&::-webkit-details-marker]:hidden">
+        {label}
+        <DetailsChevron className="size-3.5" />
+      </summary>
+      <div className="ps-3">{children}</div>
+    </Details>
   );
 }
 
@@ -126,10 +254,8 @@ function RunSteps({
           )}
           <div className="min-w-0">
             <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-mono text-xs text-foreground">
-                {s.action}
-              </span>
-              {s.target && (
+              <StepText step={s} />
+              {s.target && s.action !== FETCH && (
                 <StepTarget
                   id={s.target}
                   appLinks={appLinks}
@@ -146,6 +272,22 @@ function RunSteps({
         </li>
       ))}
     </ul>
+  );
+}
+
+const FETCH = "net.fetch";
+
+function StepText({ step: { action, target } }: { step: ActivityRunStep }) {
+  const t = useTranslations("platform.extensions");
+  const [sentence] = plainSentences([
+    action === FETCH && target ? `${FETCH}: ${target}` : action,
+  ]);
+  if (sentence.key === "unknown")
+    return <span className="font-mono text-xs text-foreground">{action}</span>;
+  return (
+    <span className="text-foreground" title={action}>
+      {plainText(t, {})(sentence)}
+    </span>
   );
 }
 

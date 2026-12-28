@@ -244,6 +244,7 @@ test("the Judge allows every declared team action, under a badge of exactly its 
       {
         slug: "debug",
         installationId: debugId,
+        runId: run.id,
         capability: EXTENSION_ACTIONS[action].capability,
         scope: null,
       },

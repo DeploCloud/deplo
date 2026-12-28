@@ -281,7 +281,7 @@
     "yesterday": "Hier",
     "instanceOnly": "Instance seulement",
     "run": {
-      "show": "Ce qu'elle a fait",
+      "show": "Détails",
       "none": "Elle s'est arrêtée avant de demander quoi que ce soit à {brand}.",
       "allowed": "Autorisé",
       "denied": "Refusé",
@@ -290,7 +290,21 @@
         "timeout": "L'exécution a duré trop longtemps et a été arrêtée.",
         "memory": "L'exécution a utilisé trop de mémoire et a été arrêtée.",
         "exception": "L'exécution s'est arrêtée sur une erreur."
-      }
+      },
+      "trigger": {
+        "ui": "{person} a utilisé « {action} ».",
+        "cron": "Lancée toute seule, à l'heure prévue.",
+        "event": "Lancée après « {action} ».",
+        "webhook": "Appelée de l'extérieur, via « {action} »."
+      },
+      "failed": "Échouée",
+      "unchanged": "Elle n'a rien changé.",
+      "moreChanges": "{count, plural, one {et # autre modification} other {et # autres modifications}}"
+    },
+    "noneRuns": "Aucune extension n'a encore rien fait ici.",
+    "views": {
+      "team": "Équipe",
+      "extensions": "Extensions"
     }
   }
 }

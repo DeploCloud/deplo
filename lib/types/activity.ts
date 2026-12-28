@@ -50,6 +50,8 @@ export interface Activity {
   actorUser: VarAuthor | null;
   actorProvider: string | null;
   actorExtension: string | null;
+  // The extension run that did it, whose own entry lists it too.
+  runId: ID | null;
   appId: ID | null;
   databaseId: ID | null;
   createdAt: string;
@@ -65,7 +67,22 @@ export interface ActivityRun {
   iconUrl: string | null;
   failure: string | null;
   error: string | null;
+  // The label its extension gives the function, in the reader's language.
+  label: string | null;
+  // What it changed, as the log's own entries say it.
+  changes: ActivityChange[];
 }
+
+export type ActivityChange = Pick<
+  Activity,
+  | "id"
+  | "message"
+  | "messageKey"
+  | "params"
+  | "mentionAt"
+  | "appId"
+  | "databaseId"
+>;
 
 export interface ActivityRunStep {
   id: ID;

@@ -70,8 +70,8 @@
     "tunnelToken": "Gave the panel's Cloudflare Tunnel a new API token",
     "tunnelOff": "Turned off the panel's Cloudflare Tunnel and moved the panel to {url}{passkeys, plural, =0 {} one { (# passkey stopped working)} other { (# passkeys stopped working)}}{warning, select, none {} other { ({warning})}}",
     "ownershipTransferred": "Transferred instance ownership to @{username}",
-    "betaFeatureOn": "Turned on the beta feature {label}",
-    "betaFeatureOff": "Turned off the beta feature {label}"
+    "betaFeatureOn": "Turned on the beta feature {label, select, Extensions {Extensions} other {{label}}}",
+    "betaFeatureOff": "Turned off the beta feature {label, select, Extensions {Extensions} other {{label}}}"
   },
   "apps": {
     "movedDomains": "Moved {count, plural, one {# domain} other {# domains}} to port {port}",

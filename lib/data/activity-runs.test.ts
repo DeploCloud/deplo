@@ -300,14 +300,14 @@ test("filters: extension (a removed one too), resource, person, type and date", 
     ]);
     assert.deepEqual(await got({ types: ["app"] }), ["act_man", "act_ext"]);
     assert.deepEqual(await got({ from: at(3), to: at(4) }), ["run_click"]);
-    assert.deepEqual(await listActivityExtensions(), [
+    assert.deepEqual(await listActivityExtensions("en"), [
       { slug: "old", name: "Old" },
       { slug: "uptime", name: "Uptime" },
     ]);
   });
   await as(
     "user_b",
-    async () => assert.deepEqual(await listActivityExtensions(), []),
+    async () => assert.deepEqual(await listActivityExtensions("en"), []),
     TEAM_B,
   );
 });
@@ -409,4 +409,42 @@ test("an App in a folder nobody shared stays out of a teammate's Activity", asyn
     `insert into folder_grants (folder_id, user_id, capability) values ('fld_private', '${PLAIN}', 'view_logs')`,
   );
   assert.equal((await seenBy(PLAIN)).counted, 5);
+});
+
+test("a run carries what it changed, to who may see it", async () => {
+  await seedRun("run_1", 1, [
+    { teamId: TEAM_A, target: APP_1 },
+    { teamId: TEAM_B },
+  ]);
+  const by = { runId: "run_1", actorExtension: "uptime" };
+  await seedActivity(db, {
+    ...by,
+    id: "act_1",
+    teamId: TEAM_A,
+    message: "Restarted one",
+    appId: APP_1,
+  });
+  await seedActivity(db, { ...by, id: "act_2", teamId: TEAM_A });
+  await seedActivity(db, { ...by, id: "act_b", teamId: TEAM_B });
+  await seedActivity(db, { id: "act_ada", teamId: TEAM_A });
+  await as(USER_1, async () => {
+    const [run, ...rest] = await list({ runs: "only" });
+    assert.equal(rest.length, 0, "the log's own entries stay out");
+    assert.deepEqual(
+      run.run?.changes.map((c) => c.id),
+      ["act_1", "act_2"],
+    );
+    assert.equal((await list({ runs: false })).length, 3);
+  });
+  await as(
+    "user_b",
+    async () => {
+      const [run] = await list({ runs: "only" });
+      assert.deepEqual(
+        run.run?.changes.map((c) => c.id),
+        ["act_b"],
+      );
+    },
+    TEAM_B,
+  );
 });

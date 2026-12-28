@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -30,6 +31,8 @@ export const activities = pgTable(
     actorProvider: text("actor_provider"),
     // The extension that acted, by slug, beside the person it acted for (ADR-0053 §5).
     actorExtension: text("actor_extension"),
+    // The extension run that did it; the run itself may be swept first.
+    runId: text("run_id"),
     appId: text("app_id").references(() => apps.id, {
       onDelete: "set null",
     }),
@@ -46,6 +49,9 @@ export const activities = pgTable(
     index("activities_created_idx").on(t.createdAt, t.seq),
     index("activities_app_idx").on(t.appId),
     index("activities_database_idx").on(t.databaseId),
+    index("activities_run_idx")
+      .on(t.runId)
+      .where(sql`${t.runId} IS NOT NULL`),
     index("activities_actor_created_idx").on(t.actorUserId, t.createdAt),
   ],
 );

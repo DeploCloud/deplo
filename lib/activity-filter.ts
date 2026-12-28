@@ -20,6 +20,8 @@ export const ACTIVITY_RANGES: { value: string; days: number }[] = [
 ];
 
 export interface ActivityParams {
+  // What extensions ran is a list of its own: beside people's actions it buries them.
+  view: "team" | "extensions";
   actorUserIds: string[];
   types: ActivityType[];
   resourceIds: string[];
@@ -31,6 +33,7 @@ export interface ActivityParams {
 }
 
 export const EMPTY_ACTIVITY_PARAMS: ActivityParams = {
+  view: "team",
   actorUserIds: [],
   types: [],
   resourceIds: [],
@@ -76,11 +79,19 @@ export function parseActivityParams(
   sp: Record<string, string | string[] | undefined>,
 ): ActivityParams {
   const range = one(sp.range);
+  const types = list(sp.event) as ActivityType[];
+  const extensions = list(sp.extension);
+  // A link from before the two lists asks for the second by what it filters.
+  const runs =
+    one(sp.view) === "extensions" ||
+    extensions.length > 0 ||
+    types.includes("extension");
   return {
+    view: runs ? "extensions" : "team",
     actorUserIds: list(sp.actor),
-    types: list(sp.event) as ActivityType[],
+    types: runs ? [] : types,
     resourceIds: list(sp.resource),
-    extensions: list(sp.extension),
+    extensions,
     instance: one(sp.instance) === "1",
     range: ACTIVITY_RANGES.some((r) => r.value === range) ? range : "",
     from: realDay(one(sp.from)),
@@ -90,6 +101,7 @@ export function parseActivityParams(
 
 export function activityHref(p: ActivityParams, base = "/activity"): string {
   const q = new URLSearchParams();
+  if (p.view === "extensions") q.set("view", p.view);
   if (p.actorUserIds.length) q.set("actor", p.actorUserIds.join(","));
   if (p.types.length) q.set("event", p.types.join(","));
   if (p.resourceIds.length) q.set("resource", p.resourceIds.join(","));
@@ -138,6 +150,10 @@ export type ActivityScope =
   | { kind: "actor"; userId: string }
   | { kind: "extension"; slug: string };
 
+/** What `view` reads: extension runs alone, or the log without them. */
+export const runsOf = (p: ActivityParams) =>
+  p.view === "extensions" ? ("only" as const) : false;
+
 export function scopedActivityFilter(
   p: ActivityParams,
   scope: ActivityScope,
@@ -148,7 +164,7 @@ export function scopedActivityFilter(
   resourceIds: string[];
   extensions: string[];
   instance?: boolean;
-  runs: true;
+  runs: "only" | false;
   from?: string;
   to?: string;
 } {
@@ -160,7 +176,7 @@ export function scopedActivityFilter(
     ...(scope.kind === "extension"
       ? { extensions: [scope.slug], instance: p.instance }
       : { extensions: p.extensions }),
-    runs: true,
+    runs: runsOf(p),
     ...activityWindow(p, now),
   };
 }

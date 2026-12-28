@@ -281,7 +281,7 @@
     "yesterday": "Ontem",
     "instanceOnly": "Só a instância",
     "run": {
-      "show": "O que ela fez",
+      "show": "Detalhes",
       "none": "Ela parou antes de pedir algo ao {brand}.",
       "allowed": "Permitido",
       "denied": "Negado",
@@ -290,7 +290,21 @@
         "timeout": "A execução demorou demais e foi interrompida.",
         "memory": "A execução usou memória demais e foi interrompida.",
         "exception": "A execução parou com um erro."
-      }
+      },
+      "trigger": {
+        "ui": "{person} usou “{action}”.",
+        "cron": "Iniciada sozinha, no horário previsto.",
+        "event": "Iniciada após “{action}”.",
+        "webhook": "Chamada de fora, por “{action}”."
+      },
+      "failed": "Falhou",
+      "unchanged": "Não mudou nada.",
+      "moreChanges": "{count, plural, one {e mais # mudança} other {e mais # mudanças}}"
+    },
+    "noneRuns": "Nenhuma extensão fez nada aqui ainda.",
+    "views": {
+      "team": "Equipe",
+      "extensions": "Extensões"
     }
   }
 }

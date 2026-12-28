@@ -25,6 +25,7 @@ const PAGE = /* GraphQL */ `
     $resourceIds: [ID!]
     $extensions: [String!]
     $instance: Boolean
+    $runs: Boolean
   ) {
     activity(
       limit: $limit
@@ -36,6 +37,7 @@ const PAGE = /* GraphQL */ `
       resourceIds: $resourceIds
       extensions: $extensions
       instance: $instance
+      runs: $runs
     ) {
       id
       teamId
@@ -64,6 +66,14 @@ const PAGE = /* GraphQL */ `
         iconUrl
         failure
         error
+        label
+        changes {
+          id
+          message
+          mentionAt
+          appId
+          databaseId
+        }
       }
     }
   }
@@ -98,6 +108,7 @@ export function ActivityFeed({
   variables,
   pageSize,
   showActor,
+  extensionNames,
 }: {
   initialItems: ActivityItem[];
   appLinks: AppLinks;
@@ -105,6 +116,7 @@ export function ActivityFeed({
   variables: Record<string, unknown>;
   pageSize: number;
   showActor?: boolean;
+  extensionNames?: Record<string, string>;
 }) {
   const t = useTranslations("monitoring.activity");
   const [feed, setFeed] = React.useState(() => start(initialItems, pageSize));
@@ -165,6 +177,7 @@ export function ActivityFeed({
       appLinks={appLinks}
       databaseLinks={databaseLinks}
       showActor={showActor}
+      extensionNames={extensionNames}
     >
       {!done && (
         <li className="relative flex items-start gap-3">

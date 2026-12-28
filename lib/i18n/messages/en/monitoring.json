@@ -281,7 +281,7 @@
     "yesterday": "Yesterday",
     "instanceOnly": "Instance only",
     "run": {
-      "show": "What it did",
+      "show": "Details",
       "none": "It stopped before asking {brand} for anything.",
       "allowed": "Allowed",
       "denied": "Denied",
@@ -290,7 +290,21 @@
         "timeout": "The run took too long and was stopped.",
         "memory": "The run used too much memory and was stopped.",
         "exception": "The run stopped with an error."
-      }
+      },
+      "trigger": {
+        "ui": "{person} used “{action}”.",
+        "cron": "Started on its own, on schedule.",
+        "event": "Started after “{action}”.",
+        "webhook": "Called from outside, through “{action}”."
+      },
+      "failed": "Failed",
+      "unchanged": "It changed nothing.",
+      "moreChanges": "{count, plural, one {and # more change} other {and # more changes}}"
+    },
+    "noneRuns": "No extension has done anything here yet.",
+    "views": {
+      "team": "Team",
+      "extensions": "Extensions"
     }
   }
 }

@@ -70,8 +70,8 @@
     "tunnelToken": "Nouveau jeton d'API donné au Cloudflare Tunnel du panneau",
     "tunnelOff": "Cloudflare Tunnel du panneau désactivé et panneau déplacé vers {url}{passkeys, plural, =0 {} one { (# clé d'accès ne fonctionne plus)} other { (# clés d'accès ne fonctionnent plus)}}{warning, select, none {} other { ({warning})}}",
     "ownershipTransferred": "Propriété de l'instance transférée à @{username}",
-    "betaFeatureOn": "Fonction bêta {label} activée",
-    "betaFeatureOff": "Fonction bêta {label} désactivée"
+    "betaFeatureOn": "Fonction bêta {label, select, Extensions {Extensions} other {{label}}} activée",
+    "betaFeatureOff": "Fonction bêta {label, select, Extensions {Extensions} other {{label}}} désactivée"
   },
   "apps": {
     "movedDomains": "{count, plural, one {# domaine déplacé} other {# domaines déplacés}} vers le port {port}",

@@ -9,6 +9,7 @@ import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 import {
   ActivityRow,
+  ActivityTimeline,
   dayKey,
   dayLabel,
   foldRuns,
@@ -249,6 +250,8 @@ const run = (over: Partial<NonNullable<ActivityItem["run"]>> = {}) => ({
   iconUrl: null,
   failure: null,
   error: null,
+  label: null,
+  changes: [],
   ...over,
 });
 const ran = (over: Partial<ActivityItem> & { id: string }) =>
@@ -262,13 +265,39 @@ const ran = (over: Partial<ActivityItem> & { id: string }) =>
     run: run(),
     ...over,
   });
-const render = (item: ActivityItem) =>
-  renderToStaticMarkup(withIntl(createElement(ActivityRow, { item })));
+const change = (id: string, message: string) => ({
+  id,
+  message,
+  messageKey: null,
+  params: {},
+  mentionAt: null,
+  appId: null,
+  databaseId: null,
+});
+const render = (...items: ActivityItem[]) =>
+  renderToStaticMarkup(withIntl(createElement(ActivityTimeline, { items })));
 
-test("an extension's run names it once alone, and beside the person who clicked", () => {
-  assert.doesNotMatch(render(ran({ id: "a" })), /via/);
-  const click = render(ran({ id: "b", actor: "Ada", actorUserId: "usr_ada" }));
-  assert.match(click, /Ada.*via.*Uptime/);
+test("a run leads with its extension, and says what started it", () => {
+  const alone = render(ran({ id: "a" }));
+  assert.match(alone, /Uptime.*Started on its own.*It changed nothing/);
+  const click = render(
+    ran({
+      id: "b",
+      actor: "Ada",
+      actorUserId: "usr_ada",
+      run: run({ trigger: "ui", label: "Check now" }),
+    }),
+  );
+  assert.match(click, /Uptime.*Ada used “Check now”/);
+});
+
+test("a run lists what it changed, and counts what does not fit", () => {
+  const many = Array.from({ length: 7 }, (_, i) =>
+    change(`c${i}`, `Restarted app ${i}`),
+  );
+  const html = render(ran({ id: "a", run: run({ changes: many }) }));
+  assert.match(html, /Restarted app 4.*and 2 more changes/);
+  assert.doesNotMatch(html, /Restarted app 5|It changed nothing/);
 });
 
 test("a failed run says why, apart from the ones that worked", () => {
@@ -279,14 +308,28 @@ test("a failed run says why, apart from the ones that worked", () => {
   assert.match(render(failed), /took too long.*check: no answer/);
   assert.equal(foldRuns([ran({ id: "a" }), failed]).length, 2);
   assert.equal(foldRuns([ran({ id: "a" }), ran({ id: "c" })]).length, 1);
+  const changed = ran({
+    id: "d",
+    run: run({ changes: [change("c", "Restarted shop")] }),
+  });
+  assert.equal(foldRuns([ran({ id: "a" }), changed]).length, 2);
 });
 
 test("a folded group starts closed and says its sentence once", () => {
-  const repeats = [ran({ id: "a" }), ran({ id: "b" }), ran({ id: "c" })];
-  const html = renderToStaticMarkup(
-    withIntl(createElement(ActivityRow, { item: repeats[0], repeats })),
-  );
+  const html = render(ran({ id: "a" }), ran({ id: "b" }), ran({ id: "c" }));
   assert.doesNotMatch(html, /<details[^>]* open/);
-  assert.equal(html.split("Ran the cron job check").length - 1, 1);
+  assert.equal(html.split("Started on its own").length - 1, 1);
   assert.match(html, /3 times/);
+});
+
+test("in the log an extension alone goes by its name, marked as one", () => {
+  const html = renderToStaticMarkup(
+    withIntl(
+      createElement(ActivityRow, {
+        item: row({ id: "a", actor: "uptime", actorExtension: "uptime" }),
+        extensionNames: { uptime: "Uptime" },
+      }),
+    ),
+  );
+  assert.match(html, /Uptime.*Extension/);
 });

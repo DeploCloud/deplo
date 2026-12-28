@@ -51,7 +51,7 @@ import {
 import { instanceActor, currentIdentity } from "../auth/request-context";
 import { dispatchAlert } from "../notify/dispatch";
 import { notifyText } from "../notify/text";
-import type { Activity, ActivityType } from "../types/activity";
+import type { Activity, ActivityChange, ActivityType } from "../types/activity";
 import { PRODUCT, brandName } from "../branding/current";
 import type { VarAuthor } from "../types/identity";
 import type { AlertKey } from "../types/notification";
@@ -68,8 +68,10 @@ export interface ActivityFilter {
   extensions?: string[];
   // Only what happened with no team, for an instance admin.
   instance?: boolean;
-  // Extension runs beside the log's own entries.
-  runs?: boolean;
+  // Extension runs beside the log's own entries, or in their place.
+  runs?: boolean | "only";
+  // The language an extension's own words come in.
+  lang?: string;
   cursor?: { createdAt: string; seq: number };
 }
 
@@ -142,23 +144,66 @@ async function queryActivity(
   const runs = withRuns(filter)
     ? await listRunEntries(teamId, limit, filter)
     : [];
+  const changes = await runChanges(teamId, runs, filter.instance);
+  for (const { id, run } of runs)
+    run!.changes = changes.filter((c) => c.runId === id);
+  if (filter.runs === "only") return runs;
+  const entries = await readEntries(
+    and(
+      await teamActivityWhere(teamId, filter.instance),
+      ...activityFilterWhere(teamId, filter),
+      await scopedActivityWhere(teamId),
+    ),
+    limit,
+  );
+  if (runs.length === 0) return entries;
+  return [...entries, ...runs]
+    .sort(
+      (a, b) =>
+        Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.seq - a.seq,
+    )
+    .slice(0, limit);
+}
+
+// What these runs changed, of what this reader sees; oldest first.
+async function runChanges(
+  teamId: string,
+  runs: Activity[],
+  instance?: boolean,
+): Promise<Activity[]> {
+  if (runs.length === 0) return [];
+  const changes = await readEntries(
+    and(
+      inArray(
+        activitiesTable.runId,
+        runs.map((r) => r.id),
+      ),
+      instance
+        ? isNull(activitiesTable.teamId)
+        : eq(activitiesTable.teamId, teamId),
+      await scopedActivityWhere(teamId),
+    ),
+    // shortcut: a page of runs that changed more shows the newest of them, until one does.
+    1000,
+  );
+  return changes.reverse();
+}
+
+async function readEntries(
+  where: SQL | undefined,
+  limit: number,
+): Promise<Activity[]> {
   const rows = await getDb()
     .select()
     .from(activitiesTable)
-    .where(
-      and(
-        await teamActivityWhere(teamId, filter.instance),
-        ...activityFilterWhere(teamId, filter),
-        await scopedActivityWhere(teamId),
-      ),
-    )
+    .where(where)
     .orderBy(desc(activitiesTable.createdAt), desc(activitiesTable.seq))
     .limit(limit);
   const [authors, params] = await Promise.all([
     loadUserIdentities(rows.map((r) => r.actorUserId)),
     loadActivityParams(rows.filter((r) => r.messageKey).map((r) => r.id)),
   ]);
-  const entries: Activity[] = rows.map((row) => ({
+  return rows.map((row) => ({
     ...assembleActivity(row),
     // What the platform did on its own was written as "Deplo": it reads as the instance's brand.
     ...(row.actorUserId == null && !row.actorProvider && row.actor === PRODUCT
@@ -167,13 +212,6 @@ async function queryActivity(
     params: decodeActivityParams(params.get(row.id) ?? []),
     actorUser: authorOf(row.actorUserId, authors),
   }));
-  if (runs.length === 0) return entries;
-  return [...entries, ...runs]
-    .sort(
-      (a, b) =>
-        Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.seq - a.seq,
-    )
-    .slice(0, limit);
 }
 
 async function mayRead(filter: ActivityFilter): Promise<boolean> {
@@ -200,9 +238,14 @@ async function loadActivityParams(
 
 /** The entry in `locale`; one with no key, or a key this release dropped, stays as written. */
 export function localizeActivity(a: Activity, locale: Locale): Activity {
-  const text =
-    a.messageKey && localizeActivityText(locale, a.messageKey, a.params);
-  const entry = text ? { ...a, ...text } : a;
+  const read = <T extends ActivityChange>(e: T): T => {
+    const text =
+      e.messageKey && localizeActivityText(locale, e.messageKey, e.params);
+    return text ? { ...e, ...text } : e;
+  };
+  const entry = read(a);
+  if (a.run)
+    entry.run = { ...a.run, changes: a.run.changes.map((c) => read(c)) };
   return a.run && a.actorUserId && !a.actorUser
     ? { ...entry, actor: translateActivity(locale, "extensions.deletedUser") }
     : entry;
@@ -228,10 +271,13 @@ async function scopedActivityWhere(teamId: string): Promise<SQL | undefined> {
 }
 
 const withRuns = (f: ActivityFilter): boolean =>
-  f.runs === true && (!f.types?.length || f.types.includes("extension"));
+  !!f.runs && (!f.types?.length || f.types.includes("extension"));
+
+// Counts are of the log, with the runs beside it or without: runs alone have no kinds to count.
+type CountFilter = ActivityFilter & { runs?: boolean };
 
 export async function activityCountsByType(
-  filter: ActivityFilter = {},
+  filter: CountFilter = {},
 ): Promise<{ type: ActivityType; count: number }[]> {
   const teamId = await requireActiveTeamId();
   if (!(await mayRead(filter))) return [];
@@ -265,7 +311,7 @@ export async function activityCountsByType(
 }
 
 export async function activityCountsByActor(
-  filter: ActivityFilter = {},
+  filter: CountFilter = {},
 ): Promise<{ actorUserId: string; count: number }[]> {
   const teamId = await requireActiveTeamId();
   if (!(await mayRead(filter))) return [];
@@ -381,6 +427,7 @@ export async function recordActivity(
       actorUser: null,
       actorProvider: provider,
       actorExtension: extension,
+      runId: badge?.runId ?? null,
       appId,
       databaseId,
       createdAt: nowIso(),
@@ -468,6 +515,7 @@ async function flushDroppedMarker(teamId: string | null): Promise<void> {
       actorUserId: null,
       actorProvider: null,
       actorExtension: null,
+      runId: null,
       appId: null,
       databaseId: null,
       createdAt: nowIso(),

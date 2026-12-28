@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Manifest } from "@deplocloud/sdk/manifest";
+import { type Manifest, readAction } from "@deplocloud/sdk/manifest";
 import {
   and,
   asc,
@@ -27,6 +27,7 @@ import {
 } from "../db/schema/control-plane/extensions";
 import { betaFeatureOn } from "./beta-features/settings";
 import { assetUrl } from "../extensions/files";
+import { extensionMessages, localizeManifest } from "../extensions/locales";
 import { activityText, type ActivityKey } from "../i18n/activity-text";
 import {
   hasCapability,
@@ -136,6 +137,25 @@ function runText(trigger: string, action: string, name: string | null) {
   );
 }
 
+const shownManifest = async (
+  i: typeof installations.$inferSelect,
+  lang: string,
+) =>
+  localizeManifest(i.manifest as Manifest, await extensionMessages(i.id, lang));
+
+const permissionOf = (m: Manifest, action: string) =>
+  m.actions?.[action] && readAction(m.actions[action]).permission;
+
+const labelOf = (
+  m: Manifest | null | undefined,
+  trigger: string,
+  action: string,
+) =>
+  (trigger === "webhook"
+    ? m?.webhooks?.find((w) => w.id === action)
+    : m?.user_permissions?.find((p) => p.name === permissionOf(m, action))
+  )?.label ?? null;
+
 /** Extension runs as Activity entries, newest first; their `seq` is negative, so one cursor pages both. */
 export async function listRunEntries(
   teamId: string,
@@ -155,8 +175,17 @@ export async function listRunEntries(
     inScopedApps(),
     betaFeatureOn("extensions"),
   ]);
+  // One installation answers for most of the page: its package is read once.
+  const shown = new Map(
+    await Promise.all(
+      [...new Map(rows.map((r) => [r.installation?.id, r.installation]))].map(
+        async ([id, i]) =>
+          [id, i && (await shownManifest(i, filter.lang ?? "en"))] as const,
+      ),
+    ),
+  );
   return rows.map(({ run, installation }) => {
-    const m = installation?.manifest as Manifest | undefined;
+    const m = shown.get(installation?.id);
     const name = installation && (m?.name ?? installation.slug);
     const text = runText(run.trigger, run.mainAction, name);
     const actorUser = authorOf(run.triggeredByUser, authors);
@@ -179,6 +208,7 @@ export async function listRunEntries(
       actorUser,
       actorProvider: null,
       actorExtension: installation?.slug ?? null,
+      runId: null,
       appId: null,
       databaseId: null,
       createdAt: run.startedAt,
@@ -193,6 +223,8 @@ export async function listRunEntries(
         failure: run.failure,
         // An error may name what this reader can't see: another team's, or one outside their role.
         error: admin || (run.teamId === teamId && !apps) ? run.error : null,
+        label: labelOf(m, run.trigger, run.mainAction),
+        changes: [],
       },
     };
   });
@@ -234,9 +266,9 @@ export async function countRuns(
 }
 
 /** The extensions this reader finds in Activity, removed ones included. */
-export async function listActivityExtensions(): Promise<
-  { slug: string; name: string }[]
-> {
+export async function listActivityExtensions(
+  lang: string,
+): Promise<{ slug: string; name: string }[]> {
   const teamId = await requireActiveTeamId();
   if (!(await hasCapability("view_activity"))) return [];
   const seen = or(
@@ -246,7 +278,7 @@ export async function listActivityExtensions(): Promise<
       : undefined,
   );
   const rows = await getDb()
-    .select({ slug: installations.slug, manifest: installations.manifest })
+    .select()
     .from(installations)
     .where(
       exists(
@@ -258,11 +290,12 @@ export async function listActivityExtensions(): Promise<
     )
     .orderBy(asc(installations.installedAt));
   // Reinstalled, an extension keeps its slug: the last name it had.
-  return [
-    ...new Map(
-      rows.map((r) => [r.slug, (r.manifest as Manifest).name ?? r.slug]),
-    ),
-  ]
-    .map(([slug, name]) => ({ slug, name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const latest = [...new Map(rows.map((r) => [r.slug, r])).values()];
+  const names = await Promise.all(
+    latest.map(async (r) => ({
+      slug: r.slug,
+      name: (await shownManifest(r, lang)).name ?? r.slug,
+    })),
+  );
+  return names.sort((a, b) => a.name.localeCompare(b.name));
 }

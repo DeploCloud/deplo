@@ -5,6 +5,7 @@ import { listActivity, localizeActivity } from "@/lib/data/activity";
 import { currentLocale } from "@/lib/i18n/request-locale";
 import type {
   Activity,
+  ActivityChange,
   ActivityRun,
   ActivityRunStep,
   ActivityType,
@@ -35,6 +36,23 @@ const ActivityTypeEnum = builder.enumType("ActivityType", {
   ] as const,
 });
 
+const ActivityChangeRef = builder
+  .objectRef<ActivityChange>("ActivityChange")
+  .implement({
+    description: "Beta: one thing an extension changed during a run.",
+    fields: (t) => ({
+      id: t.exposeID("id"),
+      message: t.exposeString("message"),
+      mentionAt: t.exposeInt("mentionAt", {
+        nullable: true,
+        description:
+          "Where the App or database name starts in `message`, or null.",
+      }),
+      appId: t.exposeID("appId", { nullable: true }),
+      databaseId: t.exposeID("databaseId", { nullable: true }),
+    }),
+  });
+
 const ActivityRunRef = builder.objectRef<ActivityRun>("ActivityRun").implement({
   description: "Beta: one run of an extension.",
   fields: (t) => ({
@@ -59,6 +77,16 @@ const ActivityRunRef = builder.objectRef<ActivityRun>("ActivityRun").implement({
       nullable: true,
       description:
         "What the extension said when it failed. Only for a run of this team, or an instance admin.",
+    }),
+    label: t.exposeString("label", {
+      nullable: true,
+      description:
+        "The label the extension gives `action`, in the panel's language for a session. Null when it has none.",
+    }),
+    changes: t.field({
+      type: [ActivityChangeRef],
+      description: "What the run changed, oldest first.",
+      resolve: (r) => r.changes,
     }),
   }),
 });
@@ -185,6 +213,11 @@ builder.queryFields((t) => ({
         description:
           "Beta: only what these extensions did, by slug. A removed one keeps its rows.",
       }),
+      runs: t.arg.boolean({
+        required: false,
+        description:
+          "Beta: true for the runs of extensions alone, false to leave them out. Both kinds of rows when omitted.",
+      }),
       instance: t.arg.boolean({
         required: false,
         description:
@@ -200,7 +233,8 @@ builder.queryFields((t) => ({
         resourceIds: a.resourceIds?.map(String),
         extensions: a.extensions ?? undefined,
         instance: a.instance ?? undefined,
-        runs: true,
+        runs: a.runs === true ? "only" : a.runs !== false,
+        lang: currentLocale(),
         cursor: parseCursor(a.cursor),
       });
       const locale = currentLocale();

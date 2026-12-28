@@ -14,11 +14,13 @@ import {
   type ResourceOption,
 } from "@/components/activity/activity-filters";
 import { ActivityFeed } from "@/components/activity/activity-feed";
+import { ActivityViews } from "@/components/activity/activity-views";
 import {
   ActivitySummary,
   type SummaryCount,
 } from "@/components/activity/activity-summary";
 import {
+  namesBySlug,
   toActivityItem,
   type AppLinks,
   type DatabaseLinks,
@@ -69,23 +71,27 @@ export async function ScopedActivity({
   const locale = await getLocale();
   const t = await getTranslations("monitoring.activity");
   const format = await getFormatter();
-  const params = parseActivityParams(searchParams);
   const pinnedActor = scope.kind === "actor";
   const pinnedExtension = scope.kind === "extension";
+  const params = parseActivityParams(
+    // Its own page is the list of its runs, with no other to pick.
+    pinnedExtension ? { ...searchParams, view: "extensions" } : searchParams,
+  );
+  const runs = params.view === "extensions";
   const filter = scopedActivityFilter(params, scope);
-  const counted = { ...filter, ...activityCountWindow(params) };
+  const counted = { ...filter, runs: false, ...activityCountWindow(params) };
   const noActors: Actor[] = [];
   const noCounts: ActorCount[] = [];
 
   const [activities, actors, typeCounts, actorCounts, extensions] =
     await Promise.all([
-      listActivity(ACTIVITY_PAGE_SIZE, filter),
+      listActivity(ACTIVITY_PAGE_SIZE, { ...filter, lang: locale }),
       pinnedActor ? noActors : listActivityActors(),
-      activityCountsByType({ ...counted, types: [] }),
-      pinnedActor
+      runs ? [] : activityCountsByType({ ...counted, types: [] }),
+      pinnedActor || runs
         ? noCounts
         : activityCountsByActor({ ...counted, actorUserIds: [] }),
-      listActivityExtensions(),
+      listActivityExtensions(locale),
     ]);
 
   const byType = Object.fromEntries(typeCounts.map((c) => [c.type, c.count]));
@@ -112,10 +118,14 @@ export async function ScopedActivity({
       databases={databases}
       extensions={pinnedExtension ? undefined : extensions}
       instanceFilter={pinnedExtension}
-      actorCounts={zeroed(
-        actors.map((a) => a.value),
-        byActor,
-      )}
+      actorCounts={
+        runs
+          ? undefined
+          : zeroed(
+              actors.map((a) => a.value),
+              byActor,
+            )
+      }
       typeCounts={zeroed(
         ACTIVITY_TYPES.map((type) => type.value),
         byType,
@@ -125,10 +135,14 @@ export async function ScopedActivity({
     />
   );
 
+  const views = !pinnedExtension && (
+    <ActivityViews params={params} base={base} extensions={extensions} />
+  );
   const narrowed = hasActivityFilters(params);
   if (activities.length === 0)
     return (
       <>
+        {views}
         {(narrowed || pinnedExtension) && filters("bar")}
         <EmptyState
           graphic={
@@ -136,7 +150,13 @@ export async function ScopedActivity({
           }
           docs="team.activity"
           title={narrowed ? t("noMatchTitle") : t("noneTitle")}
-          description={narrowed ? t("noMatch") : emptyDescription}
+          description={
+            narrowed
+              ? t("noMatch")
+              : runs && !pinnedExtension
+                ? t("noneRuns")
+                : emptyDescription
+          }
         />
       </>
     );
@@ -166,11 +186,11 @@ export async function ScopedActivity({
     />
   );
 
-  return (
+  const list = (
     <div className="grid items-start gap-6 lg:max-w-6xl lg:grid-cols-[minmax(0,42rem)_20rem] lg:justify-between">
       <aside className="h-fit space-y-4 sm:sticky sm:top-14 sm:z-20 lg:top-20 lg:col-start-2 lg:row-start-1">
         {filters("rail")}
-        {summary("hidden lg:block")}
+        {!runs && summary("hidden lg:block")}
       </aside>
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         <ActivityFeed
@@ -189,14 +209,22 @@ export async function ScopedActivity({
             resourceIds: filter.resourceIds.length ? filter.resourceIds : null,
             extensions: filter.extensions.length ? filter.extensions : null,
             instance: filter.instance ?? null,
+            runs,
             from: filter.from ?? null,
             to: filter.to ?? null,
           }}
           pageSize={ACTIVITY_PAGE_SIZE}
+          extensionNames={namesBySlug(extensions)}
         />
       </div>
-      {summary("lg:hidden")}
+      {!runs && summary("lg:hidden")}
     </div>
+  );
+  return (
+    <>
+      {views}
+      {list}
+    </>
   );
 }
 

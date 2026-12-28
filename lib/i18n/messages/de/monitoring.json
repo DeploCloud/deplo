@@ -281,7 +281,7 @@
     "yesterday": "Gestern",
     "instanceOnly": "Nur die Instanz",
     "run": {
-      "show": "Was sie getan hat",
+      "show": "Details",
       "none": "Sie wurde beendet, bevor sie {brand} um etwas gebeten hat.",
       "allowed": "Erlaubt",
       "denied": "Abgelehnt",
@@ -290,7 +290,21 @@
         "timeout": "Die Ausführung dauerte zu lange und wurde beendet.",
         "memory": "Die Ausführung hat zu viel Speicher verbraucht und wurde beendet.",
         "exception": "Die Ausführung wurde mit einem Fehler beendet."
-      }
+      },
+      "trigger": {
+        "ui": "{person} hat „{action}“ benutzt.",
+        "cron": "Von selbst gestartet, nach Zeitplan.",
+        "event": "Nach „{action}“ gestartet.",
+        "webhook": "Von außen aufgerufen, über „{action}“."
+      },
+      "failed": "Fehlgeschlagen",
+      "unchanged": "Sie hat nichts geändert.",
+      "moreChanges": "{count, plural, one {und # weitere Änderung} other {und # weitere Änderungen}}"
+    },
+    "noneRuns": "Hier hat noch keine Erweiterung etwas getan.",
+    "views": {
+      "team": "Team",
+      "extensions": "Erweiterungen"
     }
   }
 }

@@ -149,6 +149,7 @@ declare const issuedByJudge: unique symbol;
 export type Decision = Readonly<{
   slug: string;
   installationId: string | null;
+  runId: string;
   teamId: string | null;
   userId: string | null;
   capability: Capability | null;
@@ -499,6 +500,7 @@ export async function judge(
   return issue({
     slug: installation?.slug ?? orphanSlugs.get(run)!,
     installationId: run.installationId,
+    runId: run.id,
     teamId: request.teamId,
     userId: run.userId,
     capability: capability === INSTANCE ? null : capability,
@@ -787,6 +789,7 @@ export function execute<T>(decision: Decision, fn: () => T): T {
       extension: {
         slug: decision.slug,
         installationId: decision.installationId,
+        runId: decision.runId,
         capability: decision.capability,
         ...(decision.instancePermission && {
           instancePermission: decision.instancePermission,

@@ -17,11 +17,13 @@ import { LivePulse } from "@/components/layout/team-pulse";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ActivityFilters } from "@/components/activity/activity-filters";
 import { ActivityFeed } from "@/components/activity/activity-feed";
+import { ActivityViews } from "@/components/activity/activity-views";
 import {
   ActivitySummary,
   type SummaryCount,
 } from "@/components/activity/activity-summary";
 import {
+  namesBySlug,
   toActivityItem,
   toAppLinks,
   toDatabaseLinks,
@@ -35,6 +37,7 @@ import {
   activityWindow,
   hasActivityFilters,
   parseActivityParams,
+  runsOf,
 } from "@/lib/activity-filter";
 import { isInstanceAdmin, reachesWholeTeam } from "@/lib/membership";
 import type { FacetOption } from "@/components/env/env-filters/types";
@@ -58,10 +61,12 @@ export default async function ActivityPage(
     resourceIds: params.resourceIds,
     extensions: params.extensions,
     instance: params.instance,
-    runs: true,
+    runs: runsOf(params),
+    lang: locale,
     ...activityWindow(params),
   };
-  const counted = { ...filter, ...activityCountWindow(params) };
+  const runs = params.view === "extensions";
+  const counted = { ...filter, runs: false, ...activityCountWindow(params) };
 
   const [
     activities,
@@ -81,9 +86,9 @@ export default async function ActivityPage(
     listFolders(),
     listProjects(),
     reachesWholeTeam(),
-    activityCountsByType({ ...counted, types: [] }),
-    activityCountsByActor({ ...counted, actorUserIds: [] }),
-    listActivityExtensions(),
+    runs ? [] : activityCountsByType({ ...counted, types: [] }),
+    runs ? [] : activityCountsByActor({ ...counted, actorUserIds: [] }),
+    listActivityExtensions(locale),
     isInstanceAdmin(),
   ]);
   const databases = teamWide
@@ -112,10 +117,14 @@ export default async function ActivityPage(
       }))}
       extensions={extensions}
       instanceFilter={instanceFilter}
-      actorCounts={zeroed(
-        actors.map((a) => a.value),
-        byActor,
-      )}
+      actorCounts={
+        runs
+          ? undefined
+          : zeroed(
+              actors.map((a) => a.value),
+              byActor,
+            )
+      }
       typeCounts={zeroed(
         ACTIVITY_TYPES.map((type) => type.value),
         byType,
@@ -128,12 +137,15 @@ export default async function ActivityPage(
     return (
       <>
         <LivePulse kind="extension" />
+        <ActivityViews params={params} extensions={extensions} />
         {filtered && filters("bar")}
         <EmptyState
           graphic={filtered ? <ActivityNoMatchArt /> : <ActivityNoneArt />}
           docs="team.activity"
           title={filtered ? t("noMatchTitle") : t("noneTitle")}
-          description={filtered ? t("noMatch") : t("none")}
+          description={
+            filtered ? t("noMatch") : runs ? t("noneRuns") : t("none")
+          }
         />
       </>
     );
@@ -162,12 +174,11 @@ export default async function ActivityPage(
     />
   );
 
-  return (
+  const list = (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
-      <LivePulse kind="extension" />
       <aside className="h-fit space-y-4 sm:sticky sm:top-14 sm:z-20 lg:top-20 lg:col-start-2 lg:row-start-1">
         {filters("rail")}
-        {summary("hidden lg:block")}
+        {!runs && summary("hidden lg:block")}
       </aside>
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         <ActivityFeed
@@ -183,14 +194,24 @@ export default async function ActivityPage(
             resourceIds: nonEmpty(params.resourceIds),
             extensions: nonEmpty(params.extensions),
             instance: params.instance,
+            runs,
             from: filter.from ?? null,
             to: filter.to ?? null,
           }}
           pageSize={ACTIVITY_PAGE_SIZE}
+          extensionNames={namesBySlug(extensions)}
         />
       </div>
-      {summary("lg:hidden")}
+      {!runs && summary("lg:hidden")}
     </div>
+  );
+
+  return (
+    <>
+      <LivePulse kind="extension" />
+      <ActivityViews params={params} extensions={extensions} />
+      {list}
+    </>
   );
 }
 

@@ -128,6 +128,7 @@ export async function seedActivity(
     actorUserId: opts.actorUserId ?? null,
     actorProvider: opts.actorProvider ?? null,
     actorExtension: opts.actorExtension ?? null,
+    runId: opts.runId ?? null,
     appId: opts.appId ?? null,
     databaseId: opts.databaseId ?? null,
     createdAt: opts.createdAt ?? T0,
