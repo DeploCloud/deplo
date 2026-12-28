@@ -110,7 +110,9 @@ export function RepoBrowser({
   const [query, setQuery] = React.useState("");
   const [visibility, setVisibility] = React.useState<RepoVisibility>("all");
   const [sort, setSort] = React.useState<RepoSort>("recent");
-  const [selected, setSelected] = React.useState<RepoSummary | null>(null);
+  const [selected, setSelected] = React.useState<
+    (Omit<RepoSummary, "private"> & { private: boolean | null }) | null
+  >(null);
   const [branches, setBranches] = React.useState<string[]>([]);
   const [branch, setBranch] = React.useState("");
   const [browsing, setBrowsing] = React.useState(false);
@@ -120,6 +122,7 @@ export function RepoBrowser({
   const [wait, noteWait] = useRetryAt();
   const pageLoading = useSettingsLoading();
   const initialRef = React.useRef(initial);
+  const initialSource = React.useRef(sourceId);
   React.useEffect(() => {
     initialRef.current = initial;
   });
@@ -160,7 +163,7 @@ export function RepoBrowser({
   );
 
   const loadRepos = React.useCallback(
-    async (id: string) => {
+    async (id: string, asked = false) => {
       if (!id) return;
       const call = latest(reposCall);
       branchesCall.current?.abort();
@@ -199,7 +202,21 @@ export function RepoBrowser({
         }
       } else {
         setRepos([]);
-        if (!res.ok && !res.retryAt) toast.error(res.error);
+        // A list that cannot be read says nothing about the repository in use: it stays.
+        const kept = id === initialSource.current ? initialRef.current : null;
+        if (kept) {
+          setSelected({
+            fullName: kept.fullName,
+            name: kept.fullName.split("/").pop() ?? kept.fullName,
+            private: null,
+            defaultBranch: kept.branch,
+            url: "",
+            updatedAt: "",
+          });
+          setBranch(kept.branch);
+          setBranches([kept.branch]);
+        }
+        if (!res.ok && !res.retryAt && (asked || !kept)) toast.error(res.error);
       }
     },
     [hydrateBranches, noteWait],
@@ -279,7 +296,10 @@ export function RepoBrowser({
     return (
       <SelectedRepoCard
         branchFieldId={branchFieldId}
-        onBrowse={() => setBrowsing(true)}
+        onBrowse={() => {
+          setBrowsing(true);
+          if (!repos.length) void loadRepos(sourceId, true);
+        }}
         avatar={
           avatarUrl !== undefined && (
             <Avatar className="size-8">
@@ -294,7 +314,9 @@ export function RepoBrowser({
         }
         title={
           <>
-            <RepoVisibilityMark private={selected.private} />
+            {selected.private !== null && (
+              <RepoVisibilityMark private={selected.private} />
+            )}
             <span className="truncate text-sm font-medium">
               {selected.fullName}
             </span>
@@ -380,7 +402,7 @@ export function RepoBrowser({
                 variant="ghost"
                 size="icon-sm"
                 className="text-muted-foreground"
-                onClick={() => loadRepos(sourceId)}
+                onClick={() => loadRepos(sourceId, true)}
                 disabled={wait !== null}
                 aria-label={t("refresh")}
               >
