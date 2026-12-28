@@ -180,6 +180,8 @@ function oauthProviderOptions() {
 
     allowDynamicClientRegistration: true,
     allowUnauthenticatedClientRegistration: true,
+    // Agents on a computer listen on localhost and rarely send application_type: read as "web" they are refused.
+    clientRegistrationDefaultApplicationType: "infer" as const,
 
     grantTypes: ["authorization_code" as const, "refresh_token" as const],
 

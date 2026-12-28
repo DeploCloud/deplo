@@ -524,6 +524,22 @@ test("a dangerous URL scheme cannot be registered as a redirect", async () => {
   }
 });
 
+test("an agent on a computer registers without naming its application type", async () => {
+  for (const redirect_uris of [
+    ["http://localhost:51234/callback"],
+    ["http://127.0.0.1:33418", "https://vscode.dev/redirect"],
+    ["cursor://anysphere.cursor-retrieval/oauth/callback"],
+  ]) {
+    const res = await registerClient({ redirect_uris });
+    assert.equal(res.status, REGISTRATION_CREATED, JSON.stringify(res.body));
+    assert.equal(res.body.application_type, "native");
+  }
+  const lan = await registerClient({
+    redirect_uris: ["http://10.0.0.9:8080/callback"],
+  });
+  assert.ok(lan.status >= 400, "plain http off this computer was accepted");
+});
+
 test("dynamic registration cannot grant itself a silent-approval flag", async () => {
   const refused = await registerClient({ skip_consent: true });
   assert.ok(refused.status >= 400, JSON.stringify(refused.body));
