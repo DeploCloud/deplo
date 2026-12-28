@@ -139,7 +139,17 @@ export async function serverWildcardIp(
   const named = await serverAddresses(server!, { askAgent: false });
   const quick = ofFamily(named, family ?? "ipv4")[0];
   if (quick) return quick;
-  return pickAddress(await serverDnsAddresses(server!), family);
+  const live = await serverDnsAddresses(server!);
+  return pickAddress(live, family) ?? sameNetworkAddress(server!, live.usual);
+}
+
+// A private address Deplo sees it link from, and it goes out from: no router in between, so a name there answers.
+function sameNetworkAddress(
+  server: AddressedServer,
+  usual: readonly string[],
+): string | null {
+  const from = parseHostAddress(server.connectedFrom)?.host;
+  return from && isPrivateIpv4(from) && usual.includes(from) ? from : null;
 }
 
 // What the server could be reached at for each kind, and the one its generated names use today.
@@ -148,11 +158,18 @@ export async function serverAddressChoices(server: AddressedServer): Promise<{
   ipv6: string | null;
   inUse: string | null;
 }> {
-  const live = await serverAddresses(server);
+  const [live, inUse] = await Promise.all([
+    serverAddresses(server),
+    serverWildcardIp(server),
+  ]);
+  const found = (kind: HostKind) =>
+    !server.preferredAddress && parseHostAddress(inUse)?.kind === kind
+      ? inUse
+      : null;
   return {
-    ipv4: live.v4[0] ?? null,
-    ipv6: live.v6.find(isWildcardIp) ?? null,
-    inUse: await serverWildcardIp(server),
+    ipv4: live.v4[0] ?? found("ipv4"),
+    ipv6: live.v6.find(isWildcardIp) ?? found("ipv6"),
+    inUse,
   };
 }
 

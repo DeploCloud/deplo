@@ -3,7 +3,7 @@
   "optional": "(optional)",
   "page": {
     "metaTitle": "App domains",
-    "noGeneratedAddress": "No generated address here: {brand} doesn’t know this server’s address.",
+    "noGeneratedAddress": "No generated address here: {brand} doesn’t know this server’s address. An admin can set it in the server’s settings.",
     "emptyTitle": "No domains",
     "emptyDescription": "Add a custom domain to this app."
   },

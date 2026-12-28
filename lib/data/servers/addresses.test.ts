@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
+  serverAddressChoices,
   serverAddresses,
   serverDnsAddresses,
   serverWildcardIp,
@@ -230,6 +231,29 @@ test("a private or carrier-grade address it connects from is never a DNS target"
     assert.equal(await serverWildcardIp(routed("", from)), null);
   }
   assert.deepEqual((await serverDnsAddresses(routed("", "fd00::9"))).v6, []);
+});
+
+test("a server on Deplo's own network is named by the private address both sides see", async () => {
+  __setAgentAddressesForTest(async () => [], ["10.0.0.5"]);
+  assert.equal(
+    await serverWildcardIp(routed("", "10.0.0.5", true)),
+    "10.0.0.5",
+  );
+  assert.deepEqual(await serverAddressChoices(routed("", "10.0.0.5", true)), {
+    ipv4: "10.0.0.5",
+    ipv6: null,
+    inUse: "10.0.0.5",
+  });
+  assert.deepEqual(
+    (await serverDnsAddresses(routed("", "10.0.0.5", true))).v4,
+    [],
+    "public DNS never points there",
+  );
+  assert.equal(
+    await serverWildcardIp(routed("", "10.0.0.1", true)),
+    null,
+    "a router's private address is not the server's",
+  );
 });
 
 test("the address an admin typed is the first DNS target, the server's own stay right", async () => {

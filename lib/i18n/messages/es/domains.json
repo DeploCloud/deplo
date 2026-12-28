@@ -3,7 +3,7 @@
   "optional": "(opcional)",
   "page": {
     "metaTitle": "Dominios de la App",
-    "noGeneratedAddress": "Aquí no hay dirección generada: {brand} no conoce la dirección de este servidor.",
+    "noGeneratedAddress": "Aquí no hay dirección generada: {brand} no conoce la dirección de este servidor. Un administrador puede indicarla en la configuración del servidor.",
     "emptyTitle": "Sin dominios",
     "emptyDescription": "Añade un dominio personalizado a esta App."
   },
