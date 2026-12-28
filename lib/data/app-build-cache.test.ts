@@ -178,3 +178,19 @@ test("a container port that no container can listen on is refused", async () => 
     );
   assert.equal((await loadAppGraph("prj_1"))?.build.port, before);
 });
+
+test("a root directory outside the repository is refused on save", async () => {
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A });
+  for (const rootDirectory of ["../../../etc", "a/../../b", ".."])
+    await assert.rejects(
+      asUser1(() => updateAppBuild("prj_1", { rootDirectory })),
+      /inside the repository/,
+    );
+  await asUser1(() =>
+    updateAppBuild("prj_1", { rootDirectory: "./apps/..web" }),
+  );
+  assert.equal(
+    (await loadAppGraph("prj_1"))?.build.rootDirectory,
+    "./apps/..web",
+  );
+});

@@ -141,6 +141,11 @@ async function assertComposePortsSavable(
 }
 
 // Saved without one, the App only fails at its first deploy.
+export function assertRootDirectory(dir: string | null | undefined): void {
+  if (dir && dir.split("/").includes(".."))
+    throw userError("apps.source.rootOutsideRepo");
+}
+
 export function assertGitRepo(
   source: DeploySource,
   repo: GitRepo | null | undefined,

@@ -76,6 +76,7 @@
     "imageRef": "Inserisci un riferimento di immagine valido (per esempio nginx:1.27 o ghcr.io/org/app).",
     "repoMissing": "Scegli il repository da cui questa App fa il deploy.",
     "composeMissing": "Incolla il file compose che questa App esegue.",
+    "rootOutsideRepo": "La cartella principale deve essere una cartella dentro il repository, senza \"..\".",
     "composeFilePath": "Il file compose deve essere un percorso dentro il repository, come docker-compose.yml o deploy/compose.yaml",
     "dataNotCopied": "I dati di {app} non sono arrivati dalla migrazione - copiali di nuovo, o scegli “Fai comunque il deploy” nella sua pagina, prima di spostarla.",
     "moveWhileBusy": "{app} è occupata con un deploy, una copia dei dati o un ripristino. Aspetta che finisca, poi spostala sull'altro server.",

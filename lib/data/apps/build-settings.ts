@@ -20,6 +20,7 @@ import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { markPendingChanges } from "../pending-changes";
 import { assertContainerPort } from "./ports";
+import { assertRootDirectory } from "./source-guards";
 import type { BuildConfig } from "../../types/build";
 import { userError } from "../../i18n/user-error";
 import { assertNotRefused } from "../hosting/userns";
@@ -32,6 +33,7 @@ export async function updateAppBuild(
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   assertContainerPort(build.port);
+  assertRootDirectory(build.rootDirectory);
   const actor = await actorName();
   let portBefore: number | null = null;
   await getDb().transaction(async (tx) => {

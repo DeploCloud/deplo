@@ -110,6 +110,7 @@ import {
   assertComposeGiven,
   assertGitRepo,
   assertImageRef,
+  assertRootDirectory,
   scopeRepoCredentials,
 } from "./source-guards";
 import { userError } from "../../i18n/user-error";
@@ -299,6 +300,7 @@ async function saveAndStartApp(
   assertGitRepo(input.source, input.repo);
   assertComposeGiven(input.source, input.compose);
   assertContainerPort(input.build?.port);
+  assertRootDirectory(input.build?.rootDirectory);
 
   if (input.sharedVarIds?.length) await requireCapability("manage_env");
   const pickServer = async () => {

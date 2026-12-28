@@ -357,8 +357,8 @@ export const composeOnlyRunsImages = (path: string) =>
 
 // The working copy the agent keeps for this app (the agent's <stack dir>/<slug>.src).
 export function sourceComposeDir(deployKey: string, subdir: string): string {
-  const rel = posix.normalize((subdir || "").replace(/^\.?\/+/, "") || ".");
-  return rel === "."
+  const rel = posix.resolve("/", subdir || "");
+  return rel === "/"
     ? stackSourceDir(deployKey)
     : posix.join(stackSourceDir(deployKey), rel);
 }

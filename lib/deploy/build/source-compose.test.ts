@@ -139,6 +139,9 @@ test("at render every path resolves inside the agent's working copy", () => {
   const dir = sourceComposeDir("shop", "./apps/web");
   assert.equal(dir, "/data/stacks/shop.src/apps/web");
   assert.equal(sourceComposeDir("shop", ""), "/data/stacks/shop.src");
+  assert.equal(sourceComposeDir("shop", "./"), "/data/stacks/shop.src");
+  for (const out of ["../../../etc", "a/../../../etc", "/../../../etc"])
+    assert.equal(sourceComposeDir("shop", out), "/data/stacks/shop.src/etc");
   const stored = prepareSourceCompose(
     `secrets:
   k:
