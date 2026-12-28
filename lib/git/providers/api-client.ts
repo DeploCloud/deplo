@@ -1,7 +1,7 @@
 import { assertSafeOutboundUrl, fetchPublic } from "../../outbound-url";
 import { HOSTS } from "./hosts";
 import type { GitCredential, GitProviderApi } from "./types";
-import { userError } from "../../i18n/user-error";
+import { UserError, userError } from "../../i18n/user-error";
 
 const UA = "deplo";
 const MAX_FILE_BYTES = 1_000_000;
@@ -32,12 +32,20 @@ async function timedFetch(
 ): Promise<Response> {
   if (!HOSTS[c.provider]?.apiBaseUrl && !c.allowPrivate)
     await assertSafeOutboundUrl(c.baseUrl, "Address", { allowHttp: true });
-  return (c.allowPrivate ? fetch : fetchPublic)(target, {
-    ...init,
-    // A 302 is the way out of the address check, so redirects are refused.
-    redirect: "manual",
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  try {
+    return await (c.allowPrivate ? fetch : fetchPublic)(target, {
+      ...init,
+      // A 302 is the way out of the address check, so redirects are refused.
+      redirect: "manual",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (e) {
+    const cause = (e as { cause?: unknown }).cause;
+    if (cause instanceof UserError) throw cause;
+    throw userError("integrations.clone.unreachable", {
+      host: new URL(target).host,
+    });
+  }
 }
 
 /** The sentence inside a host's JSON error, or the body itself when it holds none. */

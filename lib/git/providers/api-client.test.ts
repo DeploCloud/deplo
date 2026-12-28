@@ -6,6 +6,7 @@ import {
   __setDnsLookupForTest,
   publicOnlyDispatcher,
 } from "../../outbound-url";
+import { userError } from "../../i18n/user-error";
 import { isRefusal } from "../repo-access";
 import { call, fetchRaw } from "./api-client";
 import { nameTaken } from "./create-repo";
@@ -94,5 +95,27 @@ test("a refused token is a plain sentence, and a host's JSON error is read, not 
   assert.match(
     await answer(502, "Bad gateway"),
     /failed \(502\): Bad gateway$/,
+  );
+});
+
+test("a git host that does not answer is named, and a refused address says why", async () => {
+  __setDnsLookupForTest(async () => [{ address: "93.184.216.34" }]);
+  globalThis.fetch = async () => {
+    throw new TypeError("fetch failed", { cause: new Error("ECONNREFUSED") });
+  };
+  await assert.rejects(
+    () => call(cred, "/api/v1/user/repos", { auth: {} }),
+    (e: Error) =>
+      /couldn't reach git\.acme\.com/.test(e.message) && !isRefusal(e),
+  );
+  globalThis.fetch = async () => {
+    throw new TypeError("fetch failed", {
+      cause: userError("integrations.git.repoInvalid"),
+    });
+  };
+  await assert.rejects(
+    () => call(cred, "/api/v1/user/repos", { auth: {} }),
+    (e: Error) =>
+      e.message === userError("integrations.git.repoInvalid").message,
   );
 });
