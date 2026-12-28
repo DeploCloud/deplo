@@ -32,6 +32,7 @@ import { diskWarnings } from "@/lib/data/servers/disk-full";
 import { serverWildcardIp } from "@/lib/data/servers/addresses";
 import { installTravelsUnencrypted } from "@/lib/data/servers/enrollment";
 import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { hasOwnAddresses } from "@/lib/data/ip-pool/held";
 import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
 
 export async function generateMetadata(
@@ -75,6 +76,7 @@ export default async function ServerDetailPage(
     usages,
     hosting,
     refusals,
+    ownAddresses,
   ] = await Promise.all([
     getServerTeamIds(id),
     listAllTeamsForAdmin(),
@@ -85,6 +87,7 @@ export default async function ServerDetailPage(
     serverUsages([id]),
     isHostingProfile(),
     serversRefusedForSharedUserIds([server]),
+    hasOwnAddresses(id),
   ]);
 
   const [hydrated] = await hydrateServerSpecs([server]);
@@ -137,6 +140,7 @@ export default async function ServerDetailPage(
     agentUpdate,
     installUnencrypted: await installTravelsUnencrypted(hydrated),
     hosting,
+    ownAddresses,
   };
 
   return (

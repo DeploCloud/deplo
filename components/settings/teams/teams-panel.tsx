@@ -17,6 +17,7 @@ import { useFormats } from "@/lib/i18n/format";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import { PageHeader } from "@/components/shared/page-header";
+import { useHosting } from "@/components/teams/team-plan";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
@@ -37,8 +38,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CeilingDialog } from "./ceiling-dialog";
-import { CpuShareCard } from "./cpu-share-card";
-import { QuotaDialog } from "./quota-dialog";
+import { QuotaDialog, useQuotaWords } from "./quota-dialog";
 import { GraceDaysCard } from "./grace-days-card";
 import { StatusBadge, useLifecycleActions } from "./lifecycle-actions";
 import { TeamAppsDialog } from "./team-apps-dialog";
@@ -46,12 +46,10 @@ import { TeamAppsDialog } from "./team-apps-dialog";
 export function TeamsPanel({
   teams,
   graceDays,
-  cpuShare,
   hosting,
 }: {
   teams: InstanceTeamDTO[];
   graceDays: number;
-  cpuShare: number;
   hosting: boolean;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
@@ -67,7 +65,9 @@ export function TeamsPanel({
               <TableHead>{t("columns.apps")}</TableHead>
               <TableHead>{t("columns.status")}</TableHead>
               <TableHead>{t("columns.permissions")}</TableHead>
-              <TableHead>{t("columns.resources")}</TableHead>
+              <TableHead>
+                {t(hosting ? "columns.resources" : "columns.limits")}
+              </TableHead>
               <TableHead className="text-end">{t("columns.actions")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -83,8 +83,8 @@ export function TeamsPanel({
           </TableBody>
         </Table>
       </div>
-      <GraceDaysCard days={graceDays} />
-      <CpuShareCard ratio={cpuShare} />
+      {/* On a hosting Deplo these days are in its extension's settings. */}
+      {!hosting && <GraceDaysCard days={graceDays} />}
     </div>
   );
 }
@@ -196,7 +196,7 @@ function TeamRow({
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setDialog("quota")}>
               <Gauge className="size-4" />
-              {t("editQuota")}
+              {t(hosting ? "editQuota" : "editLimits")}
             </DropdownMenuItem>
             {hosting && (
               <DropdownMenuItem onSelect={() => void toggleSmtp()}>
@@ -230,21 +230,24 @@ function TeamRow({
 
 function QuotaSummary({ quota }: { quota: InstanceTeamDTO["quota"] }) {
   const t = useTranslations("teams.lifecycle.admin.quota");
+  const words = useQuotaWords();
   const f = useFormats();
-  if (!quota) return t("none");
+  if (!quota) return words("none");
   const parts = [
     quota.cpuMillis != null && t("cores", { count: quota.cpuMillis / 1000 }),
     quota.memoryMb != null && f.bytes(quota.memoryMb * 1024 * 1024),
     quota.diskGb != null &&
       t("disk", { size: f.bytes(quota.diskGb * 1024 ** 3) }),
   ].filter(Boolean);
-  return parts.length ? parts.join(" · ") : t("limited");
+  return parts.length ? parts.join(" · ") : words("limited");
 }
 
 const SKELETON_TEAMS = ["Acme", "Acme Labs", "Acme Studio"];
 
 export function TeamsPanelSkeleton() {
   const t = useTranslations("teams.lifecycle.admin");
+  const words = useQuotaWords();
+  const hosting = useHosting();
   return (
     <div className="space-y-6" aria-busy>
       <TeamsHeader count={null} />
@@ -257,7 +260,9 @@ export function TeamsPanelSkeleton() {
               <TableHead>{t("columns.apps")}</TableHead>
               <TableHead>{t("columns.status")}</TableHead>
               <TableHead>{t("columns.permissions")}</TableHead>
-              <TableHead>{t("columns.resources")}</TableHead>
+              <TableHead>
+                {t(hosting ? "columns.resources" : "columns.limits")}
+              </TableHead>
               <TableHead className="text-end">{t("columns.actions")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -283,7 +288,7 @@ export function TeamsPanelSkeleton() {
                   <Bone>{t("plan.all")}</Bone>
                 </TableCell>
                 <TableCell>
-                  <Bone>{t("quota.none")}</Bone>
+                  <Bone>{words("none")}</Bone>
                 </TableCell>
                 <TableCell />
               </TableRow>

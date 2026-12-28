@@ -18,6 +18,7 @@ import { userError } from "../../i18n/user-error";
 import { PAY_URL_MAX } from "../../types/team";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
 import { recordActivity } from "../activity";
+import { assertHostingProfile } from "../hosting/profile";
 import { setAppStatus } from "../apps/lifecycle";
 import { withKeyedLock } from "../keyed-mutex";
 import { isSuspended } from "./bounds";
@@ -61,6 +62,7 @@ export async function suspendTeam(
   payUrl?: string | null,
 ): Promise<TeamSwitchResult> {
   await requireInstanceAdmin();
+  if (payUrl) await assertHostingProfile();
   return applyTeamSuspension(teamId, {
     reason,
     // Blank in the dialog is no answer: staff take the link away with setTeamSuspensionPayUrl.
@@ -231,6 +233,7 @@ export async function setTeamSuspensionPayUrl(
 ): Promise<void> {
   await requireInstanceAdmin();
   const payUrl = checkedPayUrl(url);
+  if (payUrl) await assertHostingProfile();
   const actor = await actorName();
   await withKeyedLock(lifecycleLock(teamId), async () => {
     if (!(await teamState(teamId)).suspendedAt)

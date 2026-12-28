@@ -7,9 +7,10 @@ import { useRouter } from "@/lib/nav";
 import { gqlAction } from "@/lib/graphql-client";
 import { useAction } from "@/lib/use-graphql";
 import { MANAGED_CEILING, SINGLE_APP_CEILING } from "@/lib/capabilities";
-import type { Capability } from "@/lib/types/identity";
+import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import { PermissionPicker } from "@/components/settings/permission-picker";
+import { useHosting } from "@/components/teams/team-plan";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -43,12 +44,15 @@ export function CeilingDialog({
   const router = useRouter();
   const [pending, start] = useAction();
   const [caps, setCaps] = React.useState<Capability[] | null>(team.ceiling);
+  const hosting = useHosting();
+  // The other presets are shapes of a plan; without them "Custom" is what opens the list.
+  const presets = (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).filter(
+    (k) => hosting || k === "none",
+  );
   const preset =
     caps === null
       ? "none"
-      : (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).find(
-          (k) => PRESETS[k] && same(PRESETS[k], caps),
-        );
+      : presets.find((k) => PRESETS[k] && same(PRESETS[k], caps));
 
   function save() {
     start(async () => {
@@ -77,7 +81,7 @@ export function CeilingDialog({
           role="group"
           aria-label={t("presets")}
         >
-          {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((k) => (
+          {presets.map((k) => (
             <Button
               key={k}
               type="button"
@@ -89,8 +93,14 @@ export function CeilingDialog({
               {t(`preset.${k}`)}
             </Button>
           ))}
-          {caps !== null && !preset && (
-            <Button type="button" size="sm" variant="secondary" aria-pressed>
+          {(!hosting || (caps !== null && !preset)) && (
+            <Button
+              type="button"
+              size="sm"
+              variant={caps !== null && !preset ? "secondary" : "outline"}
+              aria-pressed={caps !== null && !preset}
+              onClick={() => setCaps((c) => c ?? [...ALL_CAPABILITIES])}
+            >
               {t("preset.custom")}
             </Button>
           )}

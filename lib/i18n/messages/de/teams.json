@@ -31,7 +31,8 @@
         "status": "Status",
         "permissions": "Berechtigungen",
         "actions": "Aktionen",
-        "resources": "Ressourcen"
+        "resources": "Ressourcen",
+        "limits": "Limits"
       },
       "status": {
         "active": "Aktiv",
@@ -153,13 +154,18 @@
         "cores": "{count, plural, one {# Kern} other {# Kerne}}",
         "disk": "{size} Festplatte"
       },
-      "cpuShare": {
-        "card": "Team-Ressourcen",
-        "title": "vCPUs pro Kern",
-        "description": "Wie viele vCPUs ein Server Teams pro echtem Kern versprechen darf: Bei 4 hat ein Server mit 16 Kernen 64 zu vergeben.",
-        "unit": "vCPU"
+      "limits": {
+        "title": "Limits von {team}",
+        "description": "Das Höchste, was dieses Team nutzen sollte. Das Team sieht diese Werte, sie blockieren nichts.",
+        "blankHint": "Lass ein Feld leer, um kein Limit zu setzen.",
+        "remove": "Limits entfernen",
+        "saved": "Limits gespeichert",
+        "removed": "Limits entfernt",
+        "none": "Kein Limit",
+        "limited": "Limits festgelegt"
       },
       "editQuota": "Ressourcen festlegen",
+      "editLimits": "Limits festlegen",
       "smtp": {
         "open": "Port 25 öffnen",
         "close": "Port 25 schließen",
@@ -175,11 +181,7 @@
   },
   "resources": {
     "title": "Ressourcen",
-    "description": "Was der Plan deines Teams umfasst und was seine Apps und Datenbanken gerade nutzen.",
-    "empty": {
-      "title": "Kein Ressourcenplan",
-      "description": "Für dein Team ist kein Plan festgelegt."
-    },
+    "description": "Was dein Team nutzen kann und was seine Apps und Datenbanken gerade nutzen.",
     "cpu": "CPU",
     "memory": "Arbeitsspeicher",
     "disk": "Festplatte",
@@ -192,22 +194,13 @@
     "checked": "Geprüft",
     "columns": {
       "name": "Name",
-      "memory": "Arbeitsspeicher jetzt",
-      "priority": "Priorität"
+      "memory": "Arbeitsspeicher jetzt"
     },
-    "priorityTip": "Wie wichtig dir jeder Eintrag ist. Am Betrieb ändert das heute nichts.",
-    "priority": {
-      "low": "Niedrig",
-      "normal": "Normal",
-      "high": "Hoch"
-    },
-    "priorityOf": "Priorität von {name}",
-    "prioritySaved": "Priorität von {name} gespeichert",
     "cap": "Bis zu {size}",
     "reserve": "{size} reserviert",
     "cores": "{count, plural, one {# Kern} other {# Kerne}}",
     "noData": "Noch keine Daten",
-    "noDataOf": "Noch keine Daten, {total} im Plan",
+    "noDataOf": "Noch keine Daten, bis zu {total}",
     "bandwidth": "Bandbreite",
     "apps": "Apps",
     "databases": "Datenbanken",

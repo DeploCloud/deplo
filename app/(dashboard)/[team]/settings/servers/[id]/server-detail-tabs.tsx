@@ -50,6 +50,8 @@ export type ServerSummary = {
   installUnencrypted?: boolean;
   /** This Deplo hosts customers: the Network tab shows the host check. */
   hosting?: boolean;
+  /** It has addresses set apart or given to a team. */
+  ownAddresses?: boolean;
 };
 
 export type HostReading = {
@@ -77,7 +79,10 @@ export function ServerDetailTabs({
 }) {
   const t = useTranslations("servers");
   const params = useSearchParams();
-  const network = !server.provisioning && server.role !== "storage";
+  const network =
+    !server.provisioning &&
+    server.role !== "storage" &&
+    Boolean(server.hosting || server.ownAddresses);
   const requested = tabOf(params.get("tab"));
   const active = requested === "network" && !network ? "overview" : requested;
   const [host, setReading] = useHostInfo(server.id);

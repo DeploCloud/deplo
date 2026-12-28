@@ -16,7 +16,10 @@ import { userHasPasskey } from "@/lib/passkey-policy";
 import { AppShell } from "@/components/layout/app-shell";
 import { LoginLinkToast } from "@/components/shared/login-link-toast";
 import { SERVER_LOAD_NAV } from "@/components/layout/nav-config/main-nav";
-import { HOSTING_NAV } from "@/components/layout/nav-config/settings-nav";
+import {
+  HOSTING_NAV,
+  RESOURCES_NAV,
+} from "@/components/layout/nav-config/settings-nav";
 import {
   lockedTeamScreen,
   staffLockScreen,
@@ -26,6 +29,7 @@ import { UnusableAgentsBanner } from "@/components/servers/unusable-agents-banne
 import { MoveBanner } from "@/components/deplo-move/frozen-banner";
 import { activeTeamLifecycle } from "@/lib/data/team-lifecycle/ceiling";
 import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { hasTeamResources } from "@/lib/data/quotas/resources";
 import { TeamPlanProvider } from "@/components/teams/team-plan";
 import { TeamStateBanner } from "@/components/teams/team-state-banner";
 
@@ -55,7 +59,8 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     configures,
     life,
     canCreateTeam,
-    hosting;
+    hosting,
+    resources;
   try {
     [
       team,
@@ -70,6 +75,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       life,
       canCreateTeam,
       hosting,
+      resources,
     ] = await Promise.all([
       getTeamIdentity(),
       reachableCapabilities(),
@@ -83,6 +89,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       activeTeamLifecycle(),
       mayCreateTeams(),
       isHostingProfile(),
+      hasTeamResources(),
     ]);
   } catch (e) {
     return (
@@ -109,6 +116,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
           ...capabilities,
           ...(configures ? [EXTENSION_SETTINGS_NAV] : []),
           ...(!hosting || isAdmin ? [SERVER_LOAD_NAV] : []),
+          ...(resources ? [RESOURCES_NAV] : []),
           // The profile's extension has a log search of its own.
           ...(hosting && !instancePages.some((e) => e.profile)
             ? [HOSTING_NAV]

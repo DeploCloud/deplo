@@ -9,6 +9,7 @@ import { useAction } from "@/lib/use-graphql";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import type { TeamQuota } from "@/lib/data/quotas/quota";
 import { UnitNumberInput } from "@/components/settings/unit-number-input";
+import { useHosting } from "@/components/teams/team-plan";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,21 @@ const FIELDS = [
   ["bandwidthMbit", 1, "mbit"],
 ] as const;
 
+// The rest belongs to a plan.
+const LIMITS = ["cpuMillis", "memoryMb", "diskGb", "maxApps", "maxDatabases"];
+
+export const quotaFields = (hosting: boolean) =>
+  FIELDS.filter(([k]) => hosting || LIMITS.includes(k));
+
+/** A hosting Deplo sells plans, a standard one sets limits. */
+export function useQuotaWords() {
+  return useTranslations(
+    useHosting()
+      ? "teams.lifecycle.admin.quota"
+      : "teams.lifecycle.admin.limits",
+  );
+}
+
 type Draft = Record<(typeof FIELDS)[number][0] | "upgradeUrl", string>;
 
 export const toDraft = (q: TeamQuota | null) =>
@@ -45,7 +61,7 @@ export const toDraft = (q: TeamQuota | null) =>
     ["upgradeUrl", q?.upgradeUrl ?? ""],
   ]) as Draft;
 
-/** Everything blank is no plan, the same as removing it. */
+/** Everything blank is no limit, the same as removing them. */
 export function fromDraft(d: Draft): TeamQuota | null {
   if (Object.values(d).every((v) => !v.trim())) return null;
   const q = { upgradeUrl: d.upgradeUrl.trim() || null } as TeamQuota;
@@ -62,6 +78,8 @@ export function QuotaDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("teams.lifecycle.admin.quota");
+  const words = useQuotaWords();
+  const hosting = useHosting();
   const tc = useTranslations("common");
   const router = useRouter();
   const [pending, start] = useAction();
@@ -74,7 +92,7 @@ export function QuotaDialog({
         { id: team.id, q: quota },
       );
       if (!res.ok) return void toast.error(res.error);
-      toast.success(quota ? t("saved") : t("removed"));
+      toast.success(quota ? words("saved") : words("removed"));
       router.refresh();
       onClose();
     });
@@ -84,13 +102,13 @@ export function QuotaDialog({
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t("title", { team: team.name })}</DialogTitle>
+          <DialogTitle>{words("title", { team: team.name })}</DialogTitle>
           <DialogDescription className="text-balance">
-            {t("description")}
+            {words("description")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          {FIELDS.map(([k, , unit]) => (
+          {quotaFields(hosting).map(([k, , unit]) => (
             <div key={k} className="flex items-center justify-between gap-4">
               <Label htmlFor={`quota-${k}`}>{t(`field.${k}`)}</Label>
               <UnitNumberInput
@@ -104,20 +122,22 @@ export function QuotaDialog({
               />
             </div>
           ))}
-          <div className="space-y-1.5">
-            <Label htmlFor="quota-upgradeUrl">{t("field.upgradeUrl")}</Label>
-            <Input
-              id="quota-upgradeUrl"
-              type="url"
-              maxLength={2048}
-              value={draft.upgradeUrl}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, upgradeUrl: e.target.value }))
-              }
-            />
-          </div>
+          {hosting && (
+            <div className="space-y-1.5">
+              <Label htmlFor="quota-upgradeUrl">{t("field.upgradeUrl")}</Label>
+              <Input
+                id="quota-upgradeUrl"
+                type="url"
+                maxLength={2048}
+                value={draft.upgradeUrl}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, upgradeUrl: e.target.value }))
+                }
+              />
+            </div>
+          )}
           <p className="text-xs text-balance text-muted-foreground">
-            {t("blankHint")}
+            {words("blankHint")}
           </p>
         </div>
         <DialogFooter>
@@ -128,7 +148,7 @@ export function QuotaDialog({
               onClick={() => save(null)}
               disabled={pending}
             >
-              {t("remove")}
+              {words("remove")}
             </Button>
           )}
           <Button variant="outline" onClick={onClose} disabled={pending}>

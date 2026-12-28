@@ -254,7 +254,7 @@
       },
       "team_usage_high": {
         "label": "Team space almost used",
-        "description": "Your team has used 80% of the disk or backup space in its plan."
+        "description": "Your team has used 80% of the space it was given."
       },
       "database_ready": {
         "label": "Database ready",

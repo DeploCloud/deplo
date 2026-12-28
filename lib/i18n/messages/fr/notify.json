@@ -268,6 +268,9 @@
     "backup": {
       "title": "Votre équipe manque bientôt d'espace de sauvegarde",
       "body": "Elle a utilisé au moins 80% de l'espace de sauvegarde de son offre. Supprimez les sauvegardes dont vous n'avez plus besoin, ou demandez une offre plus grande."
+    },
+    "limit": {
+      "body": "Elle a utilisé au moins 80% de sa limite de disque. Supprimez ce dont vous n'avez plus besoin, ou demandez-en plus à un administrateur."
     }
   }
 }

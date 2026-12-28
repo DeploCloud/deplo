@@ -31,7 +31,8 @@
         "status": "Estado",
         "permissions": "Permisos",
         "actions": "Acciones",
-        "resources": "Recursos"
+        "resources": "Recursos",
+        "limits": "Límites"
       },
       "status": {
         "active": "Activo",
@@ -153,13 +154,18 @@
         "cores": "{count, plural, one {# núcleo} other {# núcleos}}",
         "disk": "{size} de disco"
       },
-      "cpuShare": {
-        "card": "Recursos de los equipos",
-        "title": "vCPU por núcleo",
-        "description": "Cuántas vCPU puede prometer un servidor a los equipos por cada núcleo real: con 4, uno de 16 núcleos tiene 64 para dar.",
-        "unit": "vCPU"
+      "limits": {
+        "title": "Límites de {team}",
+        "description": "Lo máximo que debería usar este equipo. El equipo ve estos valores, que no bloquean nada.",
+        "blankHint": "Deja un campo vacío para no poner límite.",
+        "remove": "Quitar límites",
+        "saved": "Límites guardados",
+        "removed": "Límites eliminados",
+        "none": "Sin límite",
+        "limited": "Límites definidos"
       },
       "editQuota": "Definir recursos",
+      "editLimits": "Definir límites",
       "smtp": {
         "open": "Abrir el puerto 25",
         "close": "Cerrar el puerto 25",
@@ -175,11 +181,7 @@
   },
   "resources": {
     "title": "Recursos",
-    "description": "Lo que incluye el plan de tu equipo y lo que usan ahora sus Apps y bases de datos.",
-    "empty": {
-      "title": "Sin plan de recursos",
-      "description": "No se ha definido ningún plan para tu equipo."
-    },
+    "description": "Lo que puede usar tu equipo y lo que usan ahora sus Apps y bases de datos.",
     "cpu": "CPU",
     "memory": "Memoria",
     "disk": "Disco",
@@ -192,22 +194,13 @@
     "checked": "Comprobado",
     "columns": {
       "name": "Nombre",
-      "memory": "Memoria ahora",
-      "priority": "Prioridad"
+      "memory": "Memoria ahora"
     },
-    "priorityTip": "Lo importante que es cada uno para ti. Hoy no cambia cómo funcionan.",
-    "priority": {
-      "low": "Baja",
-      "normal": "Normal",
-      "high": "Alta"
-    },
-    "priorityOf": "Prioridad de {name}",
-    "prioritySaved": "Prioridad de {name} guardada",
     "cap": "Hasta {size}",
     "reserve": "{size} reservados",
     "cores": "{count, plural, one {# núcleo} other {# núcleos}}",
     "noData": "Aún sin datos",
-    "noDataOf": "Aún sin datos, {total} en tu plan",
+    "noDataOf": "Aún sin datos, hasta {total}",
     "bandwidth": "Ancho de banda",
     "apps": "Apps",
     "databases": "Bases de datos",

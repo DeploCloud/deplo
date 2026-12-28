@@ -183,6 +183,13 @@ beforeEach(async () => {
 const as = <T>(userId: string, fn: () => Promise<T>, teamId = TEAM_A) =>
   runWithIdentity({ userId, teamId }, fn);
 const staff = <T>(fn: () => Promise<T>) => as(STAFF, fn, TEAM_B);
+// Payment links belong to a hosting Deplo, which asks its staff for a second factor.
+const sellsPlans = async () => {
+  asHosting();
+  await pg.exec(
+    `update users set two_factor_enabled = true where id = '${STAFF}'`,
+  );
+};
 const refusal = (key: string) => (e: unknown) =>
   (e as { key?: string }).key === key;
 const instanceActivity = async (teamId: string) =>
@@ -196,9 +203,14 @@ const instanceActivity = async (teamId: string) =>
   ).map((r) => r.key);
 
 describe("the ceiling (DEP-278)", () => {
-  test("binds the owner too, and says the plan is why", async () => {
+  test("binds the owner too, and says why: an admin, or the plan on a hosting Deplo", async () => {
     await writeTeamCeiling(TEAM_A, SINGLE_APP_CEILING, { actor: "test" });
     await as(USER_1, async () => {
+      await assert.rejects(
+        requireCapability("create_apps"),
+        refusal("access.notAllowed"),
+      );
+      asHosting();
       await assert.rejects(
         requireCapability("create_apps"),
         refusal("access.notInPlan"),
@@ -384,6 +396,7 @@ describe("the ceiling (DEP-278)", () => {
 
 describe("suspension (DEP-279)", () => {
   test("the pay link changes while suspended, nothing restarts", async () => {
+    await sellsPlans();
     await staff(() => suspendTeam(TEAM_A, null, "https://pay.example/old"));
     calls = [];
     await assert.rejects(
@@ -411,6 +424,7 @@ describe("suspension (DEP-279)", () => {
   });
 
   test("the pay link cannot be set on a team that is not suspended", async () => {
+    await sellsPlans();
     await assert.rejects(
       staff(() => setTeamSuspensionPayUrl(TEAM_A, "https://pay.example")),
       refusal("teams.notSuspended"),
@@ -1055,6 +1069,24 @@ describe("an extension acting alone (decision 2026-12-25)", () => {
 });
 
 describe("the link to pay (decision 2026-12-25)", () => {
+  beforeEach(sellsPlans);
+
+  test("a standard Deplo has none, and suspends all the same", async () => {
+    delete (globalThis as Record<symbol, unknown>)[PROFILE];
+    const url = "https://pay.example.com/a";
+    await assert.rejects(
+      staff(() => suspendTeam(TEAM_A, null, url)),
+      refusal("teams.hostingOnly"),
+    );
+    await staff(() => suspendTeam(TEAM_A, "late", ""));
+    await assert.rejects(
+      staff(() => setTeamSuspensionPayUrl(TEAM_A, url)),
+      refusal("teams.hostingOnly"),
+    );
+    await staff(() => setTeamSuspensionPayUrl(TEAM_A, null));
+    assert.equal(await link(), null);
+  });
+
   const link = async () =>
     (
       await db

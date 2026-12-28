@@ -15,5 +15,6 @@
     "build": "einen Build mit Zugriff auf den Server",
     "network": "ein Netzwerk außerhalb dieser App"
   },
-  "notInPlan": "Der Tarif dieses Teams enthält die Berechtigung „{permission}“ nicht"
+  "notInPlan": "Der Tarif dieses Teams enthält die Berechtigung „{permission}“ nicht",
+  "notAllowed": "Ein Admin hat die Berechtigung „{permission}“ für dieses Team deaktiviert"
 }

@@ -14,7 +14,7 @@ import { actorName } from "../../auth/current-user";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { checkedPayUrl, teamState } from "../team-lifecycle/suspension";
 import { assertQuotaFits } from "./placement";
-import { isHostingProfile } from "../hosting/profile";
+import { assertHostingProfile, isHostingProfile } from "../hosting/profile";
 import { portsNeedAddress } from "../ip-pool/binding";
 
 export const QUOTA_FIELDS = [
@@ -30,12 +30,23 @@ export const QUOTA_FIELDS = [
 
 type QuotaField = (typeof QUOTA_FIELDS)[number];
 
-/** What a team was sold, values only; null is not sold. */
+/** What a team may use at most, values only; null is no limit. */
 export type TeamQuota = Record<QuotaField, number | null> & {
   upgradeUrl: string | null;
 };
 
 export type QuotaInput = Partial<TeamQuota>;
+
+// Parts of a plan: only a hosting Deplo has plans.
+const HOSTING_FIELDS = [
+  "pids",
+  "bandwidthMbit",
+  "backupGb",
+  "upgradeUrl",
+] as const;
+
+const orNone = (q: TeamQuota): TeamQuota | null =>
+  Object.values(q).some((v) => v !== null) ? q : null;
 
 const RANGE: Record<QuotaField, [number, number]> = {
   cpuMillis: [10, 1_024_000],
@@ -78,10 +89,15 @@ export function cleanTeamQuota(input: QuotaInput): TeamQuota {
   return out;
 }
 
-export function quotaOfRow(row: typeof teamQuotas.$inferSelect): TeamQuota {
+/** What a standard Deplo may still store of a plan is not shown there. */
+export function quotaOfRow(
+  row: typeof teamQuotas.$inferSelect,
+  hosting: boolean,
+): TeamQuota | null {
   const out = { upgradeUrl: row.upgradeUrl } as TeamQuota;
   for (const field of QUOTA_FIELDS) out[field] = row[field];
-  return out;
+  if (!hosting) for (const field of HOSTING_FIELDS) out[field] = null;
+  return orNone(out);
 }
 
 export async function readTeamQuota(teamId: string): Promise<TeamQuota | null> {
@@ -90,7 +106,7 @@ export async function readTeamQuota(teamId: string): Promise<TeamQuota | null> {
     .from(teamQuotas)
     .where(eq(teamQuotas.teamId, teamId))
     .limit(1);
-  return row ? quotaOfRow(row) : null;
+  return row ? quotaOfRow(row, await isHostingProfile()) : null;
 }
 
 /** The team may not publish there without an address of its own: the panel says why and links to the bigger plan. */
@@ -107,12 +123,14 @@ export async function dedicatedIpHint(
   return { upgradeUrl: (await readTeamQuota(teamId))?.upgradeUrl ?? null };
 }
 
-/** Staff: set what a team was sold; null removes it. */
+/** Staff: set a team's limits, or on a hosting Deplo its plan; null removes them. */
 export async function setTeamQuota(
   teamId: string,
   input: QuotaInput | null,
 ): Promise<TeamQuota | null> {
   await requireInstanceAdmin();
+  if (HOSTING_FIELDS.some((f) => input?.[f] != null))
+    await assertHostingProfile();
   return writeTeamQuota(teamId, input, { actor: await actorName() });
 }
 
@@ -122,9 +140,7 @@ export async function writeTeamQuota(
   input: QuotaInput | null,
   opts: { actor: string },
 ): Promise<TeamQuota | null> {
-  const clean = input ? cleanTeamQuota(input) : null;
-  const quota =
-    clean && Object.values(clean).some((v) => v !== null) ? clean : null;
+  const quota = input ? orNone(cleanTeamQuota(input)) : null;
   await teamState(teamId);
   if (quota) await assertQuotaFits(teamId, quota);
   const db = getDb();
@@ -160,6 +176,7 @@ export async function quotaCpuOvercommit(): Promise<number> {
 /** Staff: how many times its cores a server may hand out as team CPU. */
 export async function setQuotaCpuOvercommit(ratio: number): Promise<number> {
   await requireInstanceAdmin();
+  await assertHostingProfile();
   return writeQuotaCpuOvercommit(ratio, { actor: await actorName() });
 }
 

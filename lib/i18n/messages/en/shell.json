@@ -107,7 +107,7 @@
       "instance": "This instance: its address, updates, branding and migrations",
       "extensionSettings": "Extensions on this instance and their settings",
       "teams": "Every team on this instance: suspend, close or limit one",
-      "teamResources": "Your team's plan and what it uses",
+      "teamResources": "What your team can use, and what it uses now",
       "networkLogs": "Whose App connected where or served a visit, for abuse reports"
     },
     "section": {

@@ -17,7 +17,8 @@
     "alwaysGrantedLabel": "{permission}, immer vergeben",
     "alwaysGrantedTip": "Immer vergeben: Jedes Mitglied sieht das Team, daher lässt sich diese nicht entziehen.",
     "matches": "{count, plural, one {# Berechtigung passt zu „{query}“.} other {# Berechtigungen passen zu „{query}“.}}",
-    "notInPlan": "Nicht im Tarif dieses Teams enthalten"
+    "notInPlan": "Nicht im Tarif dieses Teams enthalten",
+    "notAllowed": "Für dieses Team deaktiviert"
   },
   "grants": {
     "mountHostVolumes": "Serverordner einbinden"

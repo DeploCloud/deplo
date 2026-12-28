@@ -354,7 +354,7 @@
     "deleteWhenEmptySet": "Equipe configurada para ser excluída com sua última App",
     "deleteWhenEmptyCleared": "Equipe configurada para continuar após sua última App",
     "quotaSet": "Recursos da equipe definidos",
-    "quotaLifted": "Plano de recursos da equipe removido",
+    "quotaLifted": "Limites de recursos da equipe removidos",
     "priority": "Prioridade definida como {priority, select, low {Baixa} high {Alta} other {Normal}}",
     "cpuOvercommitSet": "{ratio} vCPUs por núcleo definidas",
     "ipAssigned": "Atribuído a este time o endereço {address}",

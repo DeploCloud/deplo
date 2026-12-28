@@ -560,8 +560,8 @@ export async function missingCapability(
   const why = await boundsRefusal(teamId, cap, appId);
   if (why === "suspended") return userError("teams.suspended.readOnly");
   if (why === "appSuspended") return userError("apps.suspended.readOnly");
-  if (why === "notInPlan")
-    return userError("access.notInPlan", { permission: permissionName(cap) });
+  if (why)
+    return userError(`access.${why}`, { permission: permissionName(cap) });
   return otherwise();
 }
 

@@ -17,7 +17,8 @@
     "alwaysGrantedLabel": "{permission}, always granted",
     "alwaysGrantedTip": "Always granted: every member can see the team, so this one can't be taken away.",
     "matches": "{count, plural, one {# permission matches “{query}”.} other {# permissions match “{query}”.}}",
-    "notInPlan": "Not included in this team's plan"
+    "notInPlan": "Not included in this team's plan",
+    "notAllowed": "Turned off for this team"
   },
   "grants": {
     "mountHostVolumes": "Bind server folders"

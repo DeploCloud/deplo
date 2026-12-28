@@ -4026,7 +4026,7 @@ type InstanceTeam {
   """
   pendingStops: [String!]
 
-  """What the team was sold; null when it has no plan."""
+  """The team's limits, on a hosting Deplo its plan; null when it has none."""
   quota: TeamQuota
   slug: String
 
@@ -5815,7 +5815,9 @@ type Mutation {
   """Beta: how important an App is to its team."""
   setAppPriority(id: ID!, priority: ResourcePriority!): Boolean
 
-  """Beta: change or remove the payment link of a suspended App."""
+  """
+  Beta: change or remove the payment link of a suspended App. Hosting Deplo only.
+  """
   setAppSuspensionPayUrl(appId: ID!, url: String): Boolean
   setAppTraefikLabels(id: ID!, labels: [TraefikLabelInput!]!): App
 
@@ -6002,7 +6004,9 @@ type Mutation {
   """
   setProjectColor(color: String, id: ID!): Boolean
 
-  """Beta: how many times its cores a server may hand out as team CPU."""
+  """
+  Beta: how many times its cores a server may hand out as team CPU. Hosting Deplo only.
+  """
   setQuotaCpuOvercommit(ratio: Float!): Float
 
   """
@@ -6072,7 +6076,7 @@ type Mutation {
   setTeamDeleteWhenEmpty(on: Boolean!, teamId: ID!): Boolean
 
   """
-  Beta: what a team was sold. Null removes it. Values only: nothing is limited.
+  Beta: set a team's limits, on a hosting Deplo its plan. Null removes them. Values only: nothing is stopped by them.
   """
   setTeamQuota(quota: TeamQuotaInput, teamId: ID!): TeamQuota
 
@@ -6081,7 +6085,9 @@ type Mutation {
   """
   setTeamSmtp(open: Boolean!, teamId: ID!): TeamSmtpChange
 
-  """Beta: change or remove the payment link of a suspended team."""
+  """
+  Beta: change or remove the payment link of a suspended team. Hosting Deplo only.
+  """
   setTeamSuspensionPayUrl(teamId: ID!, url: String): Boolean
 
   """
@@ -6175,7 +6181,7 @@ type Mutation {
     appId: ID!
 
     """
-    Where the team goes to pay, shown on the App's notice: an absolute https URL.
+    Where the team goes to pay, shown on the App's notice: an absolute https URL. Hosting Deplo only.
     """
     payUrl: String
     reason: String
@@ -6185,7 +6191,9 @@ type Mutation {
   Beta: stop every App and database of a team and make it read-only for its members.
   """
   suspendTeam(
-    """Where members go to pay, shown on their banner: an absolute https URL."""
+    """
+    Where members go to pay, shown on their banner: an absolute https URL. Hosting Deplo only.
+    """
     payUrl: String
     reason: String
     teamId: ID!
@@ -7700,7 +7708,7 @@ type Query {
   """
   teamPushChannel: TeamPushChannel
 
-  """Beta: the active team's plan, what it uses and each App's priority."""
+  """Beta: the active team's limits, what it uses and each App's priority."""
   teamResources: TeamResources
 
   """Every role of the active team - defaults first, then the team's own."""
@@ -9304,13 +9312,13 @@ enum TeamPushChannel {
 }
 
 """
-Beta: what a team was sold. A null field is not sold. Values only: nothing is limited by them.
+Beta: the most a team may use, on a hosting Deplo its plan. A null field is no limit. Values only: nothing is stopped by them.
 """
 type TeamQuota {
-  """Backup space, in GiB."""
+  """Backup space, in GiB. Hosting Deplo only."""
   backupGb: Int
 
-  """Bandwidth each way, in Mbit/s."""
+  """Bandwidth each way, in Mbit/s. Hosting Deplo only."""
   bandwidthMbit: Int
 
   """CPU, in thousandths of a core."""
@@ -9328,21 +9336,23 @@ type TeamQuota {
   """Memory, in MiB."""
   memoryMb: Int
 
-  """Processes running at once."""
+  """Processes running at once. Hosting Deplo only."""
   pids: Int
 
   """
-  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters.
+  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters. Hosting Deplo only.
   """
   upgradeUrl: String
 }
 
-"""What a team was sold. A field left out or null is not sold."""
+"""
+The most a team may use, on a hosting Deplo its plan. A field left out or null is no limit.
+"""
 input TeamQuotaInput {
-  """Backup space, in GiB."""
+  """Backup space, in GiB. Hosting Deplo only."""
   backupGb: Int
 
-  """Bandwidth each way, in Mbit/s."""
+  """Bandwidth each way, in Mbit/s. Hosting Deplo only."""
   bandwidthMbit: Int
 
   """CPU, in thousandths of a core."""
@@ -9360,11 +9370,11 @@ input TeamQuotaInput {
   """Memory, in MiB."""
   memoryMb: Int
 
-  """Processes running at once."""
+  """Processes running at once. Hosting Deplo only."""
   pids: Int
 
   """
-  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters.
+  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters. Hosting Deplo only.
   """
   upgradeUrl: String
 }
@@ -9382,7 +9392,7 @@ type TeamResourceUsage {
   trafficOutBytes: Float
 }
 
-"""Beta: the active team's plan and what it uses."""
+"""Beta: the active team's limits and what it uses."""
 type TeamResources {
   appCount: Int
   databaseCount: Int

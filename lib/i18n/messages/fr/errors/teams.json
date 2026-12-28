@@ -42,6 +42,7 @@
   "scopedToken": "Ce jeton d'API a une portée limitée, il ne peut donc pas créer d'équipe.",
   "fromProvider": "Ici, les équipes sont créées par votre fournisseur. Demandez-lui si vous en voulez une autre.",
   "smtpNotBlocked": "Ce {brand} ne bloque pas le port 25, il n'y a donc rien à ouvrir ou à fermer.",
+  "hostingOnly": "Seul un {brand} d'hébergement peut définir cela.",
   "notSuspended": "Cette équipe n'est pas suspendue.",
   "suspended": {
     "readOnly": "Cette équipe est suspendue, rien ne peut donc y être modifié. Ses sauvegardes restent téléchargeables.",

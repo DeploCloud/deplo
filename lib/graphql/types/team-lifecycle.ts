@@ -66,7 +66,8 @@ const InstanceTeamRef = builder
       quota: t.field({
         type: TeamQuotaRef,
         nullable: true,
-        description: "What the team was sold; null when it has no plan.",
+        description:
+          "The team's limits, on a hosting Deplo its plan; null when it has none.",
         resolve: (x) => x.quota,
       }),
       deleteWhenEmpty: t.exposeBoolean("deleteWhenEmpty", {
@@ -166,7 +167,7 @@ builder.mutationFields((t) => ({
       payUrl: t.arg.string({
         required: false,
         description:
-          "Where members go to pay, shown on their banner: an absolute https URL.",
+          "Where members go to pay, shown on their banner: an absolute https URL. Hosting Deplo only.",
       }),
     },
     resolve: (_r, { teamId, reason, payUrl }) =>
@@ -181,7 +182,8 @@ builder.mutationFields((t) => ({
   }),
   setTeamSuspensionPayUrl: t.boolean({
     authScopes: { instanceAdmin: true },
-    description: "Beta: change or remove the payment link of a suspended team.",
+    description:
+      "Beta: change or remove the payment link of a suspended team. Hosting Deplo only.",
     args: {
       teamId: t.arg.id({ required: true }),
       url: t.arg.string({ required: false }),
@@ -235,7 +237,7 @@ builder.mutationFields((t) => ({
       payUrl: t.arg.string({
         required: false,
         description:
-          "Where the team goes to pay, shown on the App's notice: an absolute https URL.",
+          "Where the team goes to pay, shown on the App's notice: an absolute https URL. Hosting Deplo only.",
       }),
     },
     resolve: (_r, { appId, reason, payUrl }) =>
@@ -251,7 +253,8 @@ builder.mutationFields((t) => ({
   }),
   setAppSuspensionPayUrl: t.boolean({
     authScopes: { instanceAdmin: true },
-    description: "Beta: change or remove the payment link of a suspended App.",
+    description:
+      "Beta: change or remove the payment link of a suspended App. Hosting Deplo only.",
     args: {
       appId: t.arg.id({ required: true }),
       url: t.arg.string({ required: false }),

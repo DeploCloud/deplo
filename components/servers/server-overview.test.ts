@@ -75,8 +75,13 @@ function render(query = "", over: Partial<ServerSummary> = {}) {
   );
 }
 
+test("a standard Deplo has a Network tab only for a server with addresses of its own", () => {
+  assert.ok(!render().includes(">Network<"));
+  assert.ok(render("", { ownAddresses: true }).includes(">Network<"));
+});
+
 test("four tabs: Overview, Apps with its count, Network, Settings", () => {
-  const html = render();
+  const html = render("", { hosting: true });
   assert.equal((html.match(/role="tab"/g) ?? []).length, 4);
   assert.ok(html.includes(">Network<"));
   assert.match(html, /Apps<span[^>]*>1<\/span>/);
@@ -101,7 +106,7 @@ test("Overview shows usage, what runs here and the details, no settings", () => 
 });
 
 test("a backups-only server has no Network tab, and its link opens Overview", () => {
-  const html = render("tab=network", { role: "storage" });
+  const html = render("tab=network", { role: "storage", hosting: true });
   assert.equal((html.match(/role="tab"/g) ?? []).length, 3);
   assert.match(html, /data-state="active"[^>]*>[\s\S]*?Overview<\/button>/);
 });

@@ -268,6 +268,9 @@
     "backup": {
       "title": "Your team is running low on backup space",
       "body": "It has used at least 80% of the backup space in its plan. Delete backups you no longer need, or ask for a bigger plan."
+    },
+    "limit": {
+      "body": "It has used at least 80% of its disk limit. Delete what you no longer need, or ask an admin for more."
     }
   }
 }

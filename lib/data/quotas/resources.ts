@@ -15,6 +15,7 @@ import {
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId, requireTeamWide } from "../../membership";
 import { appCapabilitiesForTeam } from "../node-access";
+import { holdsAddresses } from "../ip-pool/held";
 import { teamState } from "../team-lifecycle/suspension";
 import { readTeamQuota, type TeamQuota } from "./quota";
 import { asPriority, type Priority } from "./priority";
@@ -217,7 +218,15 @@ async function usageRows(teamId: string, month: string) {
   return { quota, servers, readings, traffic };
 }
 
-/** The active team's plan and what it uses: what the Resources page shows its members. */
+/** Whether the active team has a Resources page: something limits it, or it holds addresses of its own. */
+export async function hasTeamResources(): Promise<boolean> {
+  const teamId = await requireActiveTeamId();
+  return (
+    (await readTeamQuota(teamId)) !== null || (await holdsAddresses(teamId))
+  );
+}
+
+/** The active team's limits and what it uses: what the Resources page shows its members. */
 export async function teamResources(): Promise<TeamResourcesDTO> {
   await requireTeamWide("resources");
   const teamId = await requireActiveTeamId();

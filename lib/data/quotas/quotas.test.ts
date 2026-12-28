@@ -20,6 +20,10 @@ import {
   teamTraffic,
   teamWorkloadUsage,
 } from "../../db/schema/control-plane/quotas";
+import {
+  ipAssignments,
+  serverIpSubnets,
+} from "../../db/schema/control-plane/network";
 import { runWithIdentity } from "../../auth/request-context";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -40,6 +44,7 @@ import {
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
+import { hasOwnAddresses } from "../ip-pool/held";
 import { seedDatabase, TRUNCATE_BACKUPS } from "../backup-test-helpers";
 import { createApp } from "../apps/create";
 import { runDeploymentGuarded } from "../../deploy/build/deploy-run";
@@ -53,10 +58,14 @@ import {
   writeTeamQuota,
 } from "./quota";
 import { setAppPriority, setDatabasePriority } from "./priority";
-import { readTeamUsage, teamResources } from "./resources";
+import { hasTeamResources, readTeamUsage, teamResources } from "./resources";
 
 const STAFF = "user_staff";
 const MEMBER = "user_member";
+const PROFILE = Symbol.for("deplo.instance-profile");
+const hosting = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+};
 const PLAN = {
   cpuMillis: 2000,
   memoryMb: 2048,
@@ -67,6 +76,15 @@ const PLAN = {
   maxDatabases: 0,
   backupGb: 10,
   upgradeUrl: "https://billing.example.com/up",
+};
+
+// What a standard Deplo limits: the rest of a plan is hosting's.
+const LIMITS = {
+  ...PLAN,
+  pids: null,
+  bandwidthMbit: null,
+  backupGb: null,
+  upgradeUrl: null,
 };
 
 let db: TestDb;
@@ -113,9 +131,10 @@ after(async () => {
 });
 beforeEach(async () => {
   sent = [];
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
   await pg.exec(`${TRUNCATE_BACKUPS}
     ${TRUNCATE_PROJECT_GRAPH}
-    truncate table team_quotas, team_server_usage, team_workload_usage, team_traffic, activities restart identity cascade;
+    truncate table team_quotas, ip_assignments, server_ip_subnets, team_server_usage, team_workload_usage, team_traffic, activities restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
   await seedIdentity(db, {
     users: [
@@ -130,6 +149,10 @@ beforeEach(async () => {
       },
     ],
   });
+  // A hosting Deplo asks its staff for a second factor.
+  await pg.exec(
+    `update users set two_factor_enabled = true where id = '${STAFF}'`,
+  );
   await seedServer(db);
 });
 
@@ -144,18 +167,82 @@ const teamActivity = async () =>
     (a) => a.message,
   );
 
-test("a quota is stored and read back with the three new fields and upgradeUrl", async () => {
+test("a hosting Deplo stores a whole plan and reads it back", async () => {
+  hosting();
   assert.deepEqual(await asStaff(() => setTeamQuota(TEAM_A, PLAN)), PLAN);
   assert.deepEqual(await readTeamQuota(TEAM_A), PLAN);
   assert.equal(await asStaff(() => setTeamQuota(TEAM_A, null)), null);
   assert.equal(await readTeamQuota(TEAM_A), null);
   assert.deepEqual((await teamActivity()).sort(), [
-    "Removed this team's resource plan",
+    "Removed this team's resource limits",
     "Set this team's resources",
   ]);
 });
 
+test("a standard Deplo takes limits, and refuses the parts of a plan", async () => {
+  assert.deepEqual(await asStaff(() => setTeamQuota(TEAM_A, LIMITS)), LIMITS);
+  for (const part of [
+    { pids: 512 },
+    { bandwidthMbit: 100 },
+    { backupGb: 10 },
+    { upgradeUrl: PLAN.upgradeUrl },
+  ])
+    await assert.rejects(
+      asStaff(() => setTeamQuota(TEAM_A, { ...LIMITS, ...part })),
+      refusal("teams.hostingOnly"),
+      Object.keys(part)[0],
+    );
+  await assert.rejects(
+    asStaff(() => setQuotaCpuOvercommit(2)),
+    refusal("teams.hostingOnly"),
+  );
+  assert.deepEqual(await readTeamQuota(TEAM_A), LIMITS);
+});
+
+test("a standard Deplo shows nothing of a plan it still stores", async () => {
+  await writeTeamQuota(TEAM_A, PLAN, { actor: "test" });
+  assert.deepEqual(await readTeamQuota(TEAM_A), LIMITS);
+  await writeTeamQuota(TEAM_A, { pids: 512 }, { actor: "test" });
+  assert.equal(await readTeamQuota(TEAM_A), null);
+});
+
+test("a team has a Resources page only with a limit, an address or a subnet of its own", async () => {
+  const has = () => asUser(() => hasTeamResources());
+  assert.equal(await has(), false);
+  await asStaff(() => setTeamQuota(TEAM_A, { memoryMb: 1024 }));
+  assert.equal(await has(), true);
+  await asStaff(() => setTeamQuota(TEAM_A, null));
+  assert.equal(await has(), false);
+
+  const held = {
+    id: "ipa_1",
+    serverId: "srv_1",
+    address: "203.0.113.20",
+    teamId: TEAM_A,
+    teamName: "A",
+    assignedBy: "test",
+    assignedAt: at(0),
+  };
+  await db.insert(ipAssignments).values(held);
+  assert.equal(await has(), true);
+  assert.equal(await hasOwnAddresses("srv_1"), true);
+  await db.update(ipAssignments).set({ releasedAt: at(1) });
+  assert.equal(await has(), false);
+  assert.equal(await hasOwnAddresses("srv_1"), false);
+
+  await db.insert(serverIpSubnets).values({
+    serverId: "srv_1",
+    cidr: "203.0.113.0/28",
+    use: "team",
+    teamId: TEAM_A,
+    createdAt: at(0),
+  });
+  assert.equal(await has(), true);
+  assert.equal(await hasOwnAddresses("srv_1"), true);
+});
+
 test("only an instance admin sets a team's quota", async () => {
+  hosting();
   await assert.rejects(asUser(() => setTeamQuota(TEAM_A, PLAN)));
   await assert.rejects(asUser(() => setQuotaCpuOvercommit(2)));
 });
@@ -183,6 +270,7 @@ test("cleaning keeps an unset field unsold, and refuses what is out of range", (
 });
 
 test("saving every field blank removes the plan", async () => {
+  hosting();
   await asStaff(() => setTeamQuota(TEAM_A, PLAN));
   assert.equal(await asStaff(() => setTeamQuota(TEAM_A, {})), null);
   assert.equal(await readTeamQuota(TEAM_A), null);
@@ -200,6 +288,7 @@ test("a range error speaks the dialog's units", () => {
 });
 
 test("upgradeUrl must be https", async () => {
+  hosting();
   for (const upgradeUrl of [
     "http://billing.example.com",
     "javascript:alert(1)",
@@ -213,6 +302,7 @@ test("upgradeUrl must be https", async () => {
 });
 
 test("the CPU sharing ratio is kept between 1 and 32", async () => {
+  hosting();
   assert.equal(await quotaCpuOvercommit(), 4);
   assert.equal(await asStaff(() => setQuotaCpuOvercommit(2.54)), 2.5);
   assert.equal(await quotaCpuOvercommit(), 2.5);
@@ -223,7 +313,7 @@ test("the CPU sharing ratio is kept between 1 and 32", async () => {
 });
 
 test("a team over its sold maxApps can still create an App", async () => {
-  await asStaff(() => setTeamQuota(TEAM_A, PLAN));
+  await asStaff(() => setTeamQuota(TEAM_A, LIMITS));
   for (const name of ["one", "two"])
     await asUser(() =>
       createApp({
@@ -240,7 +330,7 @@ test("a team over its sold maxApps can still create an App", async () => {
 });
 
 test("no deploy carries a team quota or a cgroup parent", async () => {
-  await asStaff(() => setTeamQuota(TEAM_A, PLAN));
+  await asStaff(() => setTeamQuota(TEAM_A, LIMITS));
   await seedApp(db, {
     id: "prj_web",
     slug: "web",
@@ -374,6 +464,7 @@ test("each workload shows its reading; a private folder's App stays out", async 
 });
 
 test("writeTeamQuota needs nobody signed in and names who acts", async () => {
+  hosting();
   const by = { actor: "Anna via hosting" };
   assert.deepEqual(await writeTeamQuota(TEAM_A, PLAN, by), PLAN);
   assert.deepEqual(await readTeamQuota(TEAM_A), PLAN);
@@ -405,6 +496,7 @@ test("writeQuotaCpuOvercommit needs nobody signed in and keeps the range", async
 });
 
 test("readTeamUsage reads any team; the previous month has traffic alone", async () => {
+  hosting();
   await db.insert(teamServerUsage).values({
     teamId: TEAM_A,
     serverId: "srv_1",

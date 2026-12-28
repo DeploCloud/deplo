@@ -354,7 +354,7 @@
     "deleteWhenEmptySet": "Team wird mit seiner letzten App gelöscht",
     "deleteWhenEmptyCleared": "Team bleibt nach seiner letzten App bestehen",
     "quotaSet": "Ressourcen des Teams festgelegt",
-    "quotaLifted": "Ressourcenplan des Teams entfernt",
+    "quotaLifted": "Ressourcenlimits des Teams entfernt",
     "priority": "Priorität auf {priority, select, low {Niedrig} high {Hoch} other {Normal}} gesetzt",
     "cpuOvercommitSet": "{ratio} vCPUs pro Kern gesetzt",
     "ipAssigned": "Diesem Team die Adresse {address} gegeben",

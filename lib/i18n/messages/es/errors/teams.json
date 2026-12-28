@@ -42,6 +42,7 @@
   "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo.",
   "fromProvider": "Aquí los equipos los crea tu proveedor. Pídeselo si necesitas otro.",
   "smtpNotBlocked": "Este {brand} no bloquea el puerto 25, así que no hay nada que abrir o cerrar.",
+  "hostingOnly": "Solo un {brand} de hosting puede definirlo.",
   "notSuspended": "Este equipo no está suspendido.",
   "suspended": {
     "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus backups aún se pueden descargar.",

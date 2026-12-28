@@ -221,6 +221,13 @@ beforeEach(async () => {
 const as = <T>(userId: string, fn: () => Promise<T>, teamId = TEAM_A) =>
   runWithIdentity({ userId, teamId }, fn);
 const staff = <T>(fn: () => Promise<T>) => as(STAFF, fn, TEAM_B);
+// Payment links belong to a hosting Deplo, which asks its staff for a second factor.
+const sellsPlans = async () => {
+  asHosting();
+  await pg.exec(
+    `update users set two_factor_enabled = true where id = '${STAFF}'`,
+  );
+};
 const refusal = (key: string) => (e: unknown) =>
   (e as { key?: string }).key === key;
 const status = async (id: string) =>
@@ -291,6 +298,7 @@ const instanceActivity = async () =>
 
 describe("suspending one App (DEP-279)", () => {
   test("the pay link changes while suspended, nothing restarts", async () => {
+    await sellsPlans();
     await staff(() => suspendApp("prj_web", null, "https://pay.example/old"));
     calls = [];
     await assert.rejects(
@@ -318,6 +326,7 @@ describe("suspending one App (DEP-279)", () => {
   });
 
   test("the pay link cannot be set on an App that is not suspended", async () => {
+    await sellsPlans();
     await assert.rejects(
       staff(() => setAppSuspensionPayUrl("prj_web", "https://pay.example")),
       refusal("apps.notSuspended"),
@@ -507,6 +516,23 @@ describe("suspending one App (DEP-279)", () => {
 });
 
 describe("the link to pay (decision 2026-12-25)", () => {
+  beforeEach(sellsPlans);
+
+  test("a standard Deplo has none, and suspends all the same", async () => {
+    delete (globalThis as Record<symbol, unknown>)[PROFILE];
+    const url = "https://pay.example.com/a";
+    await assert.rejects(
+      staff(() => suspendApp("prj_web", null, url)),
+      refusal("teams.hostingOnly"),
+    );
+    await staff(() => suspendApp("prj_web", "late", ""));
+    await assert.rejects(
+      staff(() => setAppSuspensionPayUrl("prj_web", url)),
+      refusal("teams.hostingOnly"),
+    );
+    assert.equal(await link(), null);
+  });
+
   const link = async () =>
     (
       await db
@@ -1081,6 +1107,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   });
 
   test("keeping the last App leaves a team suspended by hand as it was (operator, 2026-12-25)", async () => {
+    await sellsPlans();
     await db.delete(appsTable).where(eq(appsTable.id, "prj_other"));
     await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
     await staff(() =>

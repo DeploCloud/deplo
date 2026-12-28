@@ -42,6 +42,7 @@
   "scopedToken": "This API token is scoped, so it can't create a team.",
   "fromProvider": "Your provider creates the teams here. Ask them if you need another one.",
   "smtpNotBlocked": "This {brand} does not block port 25, so there is nothing to open or close.",
+  "hostingOnly": "Only a hosting {brand} can set this.",
   "notSuspended": "This team is not suspended.",
   "suspended": {
     "readOnly": "This team is suspended, so nothing in it can be changed. Its backups can still be downloaded.",

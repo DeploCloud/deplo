@@ -254,7 +254,7 @@
       },
       "team_usage_high": {
         "label": "Speicherplatz des Teams fast aufgebraucht",
-        "description": "Dein Team hat 80% des Festplatten- oder Backup-Speichers aus seinem Tarif belegt."
+        "description": "Dein Team hat 80% des ihm zugewiesenen Speicherplatzes belegt."
       },
       "database_ready": {
         "label": "Datenbank bereit",

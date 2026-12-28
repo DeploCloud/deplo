@@ -101,7 +101,7 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "/settings/certificates": "tls ssl https wildcard pem custom certificate",
   "/settings/network-logs": "abuse access log connection ip lookup",
   "/settings/roles": "permission permissions capability access",
-  "/settings/resources": "cpu memory ram disk plan upgrade quota",
+  "/settings/resources": "cpu memory ram disk limit quota plan",
   "/settings/tokens": "apikey bearer cli automation",
   "/settings/platform": "version update upgrade",
   "/deployments": "rollback release build history",

@@ -15,5 +15,6 @@
     "build": "una build que accede al servidor",
     "network": "una red ajena a esta App"
   },
-  "notInPlan": "El plan de este equipo no incluye el permiso “{permission}”"
+  "notInPlan": "El plan de este equipo no incluye el permiso “{permission}”",
+  "notAllowed": "Un administrador desactivó el permiso “{permission}” para este equipo"
 }

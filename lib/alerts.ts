@@ -63,8 +63,7 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   },
   team_usage_high: {
     label: "Team space almost used",
-    description:
-      "Your team has used 80% of the disk or backup space in its plan.",
+    description: "Your team has used 80% of the space it was given.",
     keywords: "plan quota storage space disk backup full usage",
     defaultOn: true,
   },

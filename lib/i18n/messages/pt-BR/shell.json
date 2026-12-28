@@ -107,7 +107,7 @@
       "instance": "Esta instância: endereço, atualizações, marca e migrações",
       "extensionSettings": "As extensões desta instância e suas configurações",
       "teams": "Todas as equipes desta instância: suspenda, encerre ou limite uma",
-      "teamResources": "O plano da sua equipe e o que ela usa",
+      "teamResources": "O que sua equipe pode usar e o que ela usa agora",
       "networkLogs": "De quem é a App que se conectou ou atendeu uma visita, para denúncias de abuso"
     },
     "section": {

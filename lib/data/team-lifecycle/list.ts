@@ -13,6 +13,7 @@ import {
 } from "../../db/schema/control-plane/identity";
 import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { requireInstanceAdmin } from "../../membership";
+import { isHostingProfile } from "../hosting/profile";
 import { heldByCopy } from "./closure";
 import { stillSuspended } from "./running";
 import { quotaOfRow, type TeamQuota } from "../quotas/quota";
@@ -163,10 +164,11 @@ export async function readInstanceTeams(
   for (const c of caps)
     byTeam.set(c.teamId, (byTeam.get(c.teamId) ?? new Set()).add(c.capability));
   const pending = await pendingStops(only.teamId);
+  const hosting = await isHostingProfile();
   const quotas = new Map(
     (
       await db.select().from(teamQuotas).where(inArray(teamQuotas.teamId, ids))
-    ).map((q) => [q.teamId, quotaOfRow(q)]),
+    ).map((q) => [q.teamId, quotaOfRow(q, hosting)]),
   );
   const held = await heldByCopy();
   return rows.map(({ image, limited, closingSince, ...r }) => ({

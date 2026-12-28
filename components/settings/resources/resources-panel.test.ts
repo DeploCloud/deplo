@@ -76,7 +76,6 @@ const html = (
             createElement(ResourcesPanel, {
               resources,
               canApps: true,
-              canDatabases: false,
               network,
             }),
           ),
@@ -108,16 +107,32 @@ test("before the first sample the plan shows with no data yet and no usage bar",
   const out = html(
     r({ usage: null, quota: { ...PLAN, maxApps: null, backupGb: null } }),
   );
-  assert.match(out, /No data yet, 20 GiB in your plan/);
+  assert.match(out, /No data yet, up to 20 GiB/);
   assert.match(out, /Traffic this month[\s\S]*No data yet/);
   assert.doesNotMatch(out, /role="progressbar"/);
   assert.doesNotMatch(out, /Backup space/);
 });
 
-test("a team without a plan sees the empty state, not empty bars", () => {
-  const out = html(r({ quota: null }));
-  assert.match(out, /No resource plan/);
-  assert.doesNotMatch(out, /role="progressbar"/);
+test("a team with addresses and no limit sees its addresses alone", () => {
+  const out = html(r({ quota: null }), "en", {
+    hosting: true,
+    subnets: [],
+    smtpOpen: false,
+    addresses: [],
+  });
+  assert.match(out, /Your addresses/);
+  assert.doesNotMatch(out, /role="progressbar"|Memory now|plan/i);
+});
+
+test("nothing on the page speaks of a plan but what a plan sold", () => {
+  const limits = {
+    ...PLAN,
+    pids: null,
+    bandwidthMbit: null,
+    backupGb: null,
+    upgradeUrl: null,
+  };
+  assert.doesNotMatch(html(r({ quota: limits })), /plan|Priority/i);
 });
 
 test("usage past a sold value draws a red bar, and nothing says it is enforced", () => {

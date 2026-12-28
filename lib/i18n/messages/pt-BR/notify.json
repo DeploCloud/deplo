@@ -268,6 +268,9 @@
     "backup": {
       "title": "Sua equipe está ficando sem espaço de backup",
       "body": "Ela usou pelo menos 80% do espaço de backup do plano. Exclua os backups de que não precisa mais ou peça um plano maior."
+    },
+    "limit": {
+      "body": "Ela usou pelo menos 80% do limite de disco. Exclua o que não precisa mais ou peça mais espaço a um administrador."
     }
   }
 }

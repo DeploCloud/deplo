@@ -254,7 +254,7 @@
       },
       "team_usage_high": {
         "label": "Spazio del team quasi esaurito",
-        "description": "Il tuo team ha usato l'80% dello spazio su disco o per i backup del suo piano."
+        "description": "Il tuo team ha usato l'80% dello spazio che ha a disposizione."
       },
       "database_ready": {
         "label": "Database pronto",

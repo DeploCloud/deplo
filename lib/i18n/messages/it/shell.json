@@ -107,7 +107,7 @@
       "instance": "Questa istanza: indirizzo, aggiornamenti, marchio e migrazioni",
       "extensionSettings": "Le estensioni di questa istanza e le loro impostazioni",
       "teams": "Ogni team di questa istanza: sospendilo, chiudilo o limitalo",
-      "teamResources": "Il piano del tuo team e cosa usa",
+      "teamResources": "Cosa può usare il tuo team e cosa usa ora",
       "networkLogs": "Di chi è l'App che si è collegata o ha servito una visita, per le segnalazioni di abuso"
     },
     "section": {

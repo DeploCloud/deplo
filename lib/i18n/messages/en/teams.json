@@ -31,7 +31,8 @@
         "status": "Status",
         "permissions": "Permissions",
         "actions": "Actions",
-        "resources": "Resources"
+        "resources": "Resources",
+        "limits": "Limits"
       },
       "status": {
         "active": "Active",
@@ -153,13 +154,18 @@
         "cores": "{count, plural, one {# core} other {# cores}}",
         "disk": "{size} disk"
       },
-      "cpuShare": {
-        "card": "Team resources",
-        "title": "vCPUs per core",
-        "description": "How many vCPUs a server can promise to teams for each real core: with 4, a server with 16 cores has 64 to give.",
-        "unit": "vCPU"
+      "limits": {
+        "title": "Limits for {team}",
+        "description": "The most this team should use. The team sees these values; they stop nothing.",
+        "blankHint": "Leave a field empty for no limit.",
+        "remove": "Remove limits",
+        "saved": "Limits saved",
+        "removed": "Limits removed",
+        "none": "No limit",
+        "limited": "Limits set"
       },
       "editQuota": "Set resources",
+      "editLimits": "Set limits",
       "smtp": {
         "open": "Open port 25",
         "close": "Close port 25",
@@ -175,11 +181,7 @@
   },
   "resources": {
     "title": "Resources",
-    "description": "What your team's plan includes, and what its Apps and databases use now.",
-    "empty": {
-      "title": "No resource plan",
-      "description": "No plan has been set for your team."
-    },
+    "description": "What your team can use, and what its Apps and databases use now.",
     "cpu": "CPU",
     "memory": "Memory",
     "disk": "Disk",
@@ -192,22 +194,13 @@
     "checked": "Checked",
     "columns": {
       "name": "Name",
-      "memory": "Memory now",
-      "priority": "Priority"
+      "memory": "Memory now"
     },
-    "priorityTip": "How important each one is to you. It does not change how they run today.",
-    "priority": {
-      "low": "Low",
-      "normal": "Normal",
-      "high": "High"
-    },
-    "priorityOf": "Priority of {name}",
-    "prioritySaved": "Priority of {name} saved",
     "cap": "Up to {size}",
     "reserve": "{size} kept for it",
     "cores": "{count, plural, one {# core} other {# cores}}",
     "noData": "No data yet",
-    "noDataOf": "No data yet, {total} in your plan",
+    "noDataOf": "No data yet, up to {total}",
     "bandwidth": "Bandwidth",
     "apps": "Apps",
     "databases": "Databases",

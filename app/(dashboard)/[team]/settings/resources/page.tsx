@@ -1,7 +1,8 @@
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
-import { teamResources } from "@/lib/data/quotas/resources";
+import { hasTeamResources, teamResources } from "@/lib/data/quotas/resources";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { ResourcesPanel } from "@/components/settings/resources/resources-panel";
 import { ResourcesLockedArt } from "@/components/art/access";
@@ -17,6 +18,7 @@ export async function generateMetadata() {
 }
 
 export default async function SettingsResourcesPage() {
+  if (!(await hasTeamResources())) notFound();
   const t = await getTranslations("teams.resources");
   if (!(await reachesWholeTeam()))
     return (
@@ -26,22 +28,19 @@ export default async function SettingsResourcesPage() {
         description={t("description")}
       />
     );
-  const [resources, canApps, canDatabases, network, subnets, hosting] =
-    await Promise.all([
-      teamResources(),
-      hasCapability("configure_apps"),
-      hasCapability("configure_databases"),
-      teamNetwork(),
-      teamSubnets(),
-      isHostingProfile(),
-    ]);
+  const [resources, canApps, network, subnets, hosting] = await Promise.all([
+    teamResources(),
+    hasCapability("configure_apps"),
+    teamNetwork(),
+    teamSubnets(),
+    isHostingProfile(),
+  ]);
   return (
     <ResourcesPanel
       resources={resources}
       canApps={canApps}
-      canDatabases={canDatabases}
       network={
-        hosting || network.addresses.length
+        hosting || network.addresses.length || subnets.length
           ? { ...network, subnets, hosting }
           : null
       }

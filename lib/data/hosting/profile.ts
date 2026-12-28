@@ -6,6 +6,7 @@ import { getDb, type DbTx } from "../../db/client";
 import { users } from "../../db/schema/control-plane/identity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { nowIso } from "../../ids";
+import { userError } from "../../i18n/user-error";
 
 // EXT-4: the instance's profile, chosen by the installer and never changed afterwards.
 export type InstanceProfile = "standard" | "hosting";
@@ -32,6 +33,11 @@ export async function isHostingProfile(
   db?: DbTx | ReturnType<typeof getDb>,
 ): Promise<boolean> {
   return (await instanceProfile(db)) === "hosting";
+}
+
+/** For what only a hosting provider sells: plans, payment links, vCPUs per core. */
+export async function assertHostingProfile(): Promise<void> {
+  if (!(await isHostingProfile())) throw userError("teams.hostingOnly");
 }
 
 /** At boot: writes the profile once, from DEPLO_PROFILE, and only on an instance nobody uses yet. */

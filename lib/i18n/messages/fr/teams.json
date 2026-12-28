@@ -31,7 +31,8 @@
         "status": "Statut",
         "permissions": "Autorisations",
         "actions": "Actions",
-        "resources": "Ressources"
+        "resources": "Ressources",
+        "limits": "Limites"
       },
       "status": {
         "active": "Active",
@@ -153,13 +154,18 @@
         "cores": "{count, plural, one {# cœur} other {# cœurs}}",
         "disk": "{size} de disque"
       },
-      "cpuShare": {
-        "card": "Ressources des équipes",
-        "title": "vCPU par cœur",
-        "description": "Combien de vCPU un serveur peut promettre aux équipes pour chaque cœur réel : avec 4, un serveur de 16 cœurs en a 64 à donner.",
-        "unit": "vCPU"
+      "limits": {
+        "title": "Limites de {team}",
+        "description": "Le maximum que cette équipe devrait utiliser. L'équipe voit ces valeurs, qui ne bloquent rien.",
+        "blankHint": "Laissez un champ vide pour ne pas fixer de limite.",
+        "remove": "Retirer les limites",
+        "saved": "Limites enregistrées",
+        "removed": "Limites retirées",
+        "none": "Aucune limite",
+        "limited": "Limites définies"
       },
       "editQuota": "Définir les ressources",
+      "editLimits": "Définir les limites",
       "smtp": {
         "open": "Ouvrir le port 25",
         "close": "Fermer le port 25",
@@ -175,11 +181,7 @@
   },
   "resources": {
     "title": "Ressources",
-    "description": "Ce que comprend le plan de votre équipe, et ce qu'utilisent maintenant ses Apps et bases de données.",
-    "empty": {
-      "title": "Aucun plan de ressources",
-      "description": "Aucun plan n'est défini pour votre équipe."
-    },
+    "description": "Ce que votre équipe peut utiliser, et ce qu'utilisent maintenant ses Apps et bases de données.",
     "cpu": "CPU",
     "memory": "Mémoire",
     "disk": "Disque",
@@ -192,22 +194,13 @@
     "checked": "Vérifié",
     "columns": {
       "name": "Nom",
-      "memory": "Mémoire actuelle",
-      "priority": "Priorité"
+      "memory": "Mémoire actuelle"
     },
-    "priorityTip": "L'importance de chacun pour vous. Cela ne change rien à leur fonctionnement aujourd'hui.",
-    "priority": {
-      "low": "Basse",
-      "normal": "Normale",
-      "high": "Haute"
-    },
-    "priorityOf": "Priorité de {name}",
-    "prioritySaved": "Priorité de {name} enregistrée",
     "cap": "Jusqu'à {size}",
     "reserve": "{size} réservés",
     "cores": "{count, plural, one {# cœur} other {# cœurs}}",
     "noData": "Pas encore de données",
-    "noDataOf": "Pas encore de données, {total} dans votre plan",
+    "noDataOf": "Pas encore de données, jusqu'à {total}",
     "bandwidth": "Bande passante",
     "apps": "Apps",
     "databases": "Bases de données",

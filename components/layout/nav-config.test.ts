@@ -8,7 +8,11 @@ import { appNav, appSettingsNav, type AppNavFlags } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
 import { NAV, SERVER_LOAD_NAV } from "./nav-config/main-nav";
 import { canSee } from "./nav-config/nav-item";
-import { HOSTING_NAV, SETTINGS_NAV } from "./nav-config/settings-nav";
+import {
+  HOSTING_NAV,
+  RESOURCES_NAV,
+  SETTINGS_NAV,
+} from "./nav-config/settings-nav";
 
 const FLAGS: AppNavFlags = {
   extensions: [],
@@ -204,6 +208,14 @@ test("Network logs shows only to an admin of a hosting instance", () => {
   assert.equal(canSee(logs, new Set([HOSTING_NAV]), true), true);
   assert.equal(canSee(logs, new Set([HOSTING_NAV]), false), false);
   assert.equal(canSee(logs, new Set(), true), false);
+});
+
+test("Resources shows only to a team that has something there", () => {
+  const resources = SETTINGS_NAV.flatMap((s) => s.items).find(
+    (i) => i.href === "/settings/resources",
+  )!;
+  assert.equal(canSee(resources, new Set(), true), false);
+  assert.equal(canSee(resources, new Set([RESOURCES_NAV]), false), true);
 });
 
 test("Monitoring of whole servers shows only to whoever may read their load", () => {

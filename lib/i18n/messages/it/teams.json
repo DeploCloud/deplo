@@ -31,7 +31,8 @@
         "status": "Stato",
         "permissions": "Permessi",
         "actions": "Azioni",
-        "resources": "Risorse"
+        "resources": "Risorse",
+        "limits": "Limiti"
       },
       "status": {
         "active": "Attivo",
@@ -153,13 +154,18 @@
         "cores": "{count, plural, one {# core} other {# core}}",
         "disk": "{size} di disco"
       },
-      "cpuShare": {
-        "card": "Risorse dei team",
-        "title": "vCPU per ogni core",
-        "description": "Quanti vCPU un server può promettere ai team per ogni core vero: con 4, un server da 16 core ne ha 64 da dare.",
-        "unit": "vCPU"
+      "limits": {
+        "title": "Limiti di {team}",
+        "description": "Il massimo che questo team dovrebbe usare. Il team vede questi valori, che non bloccano nulla.",
+        "blankHint": "Lascia vuoto un campo per non mettere limiti.",
+        "remove": "Rimuovi limiti",
+        "saved": "Limiti salvati",
+        "removed": "Limiti rimossi",
+        "none": "Nessun limite",
+        "limited": "Limiti impostati"
       },
       "editQuota": "Imposta risorse",
+      "editLimits": "Imposta limiti",
       "smtp": {
         "open": "Apri la porta 25",
         "close": "Chiudi la porta 25",
@@ -175,11 +181,7 @@
   },
   "resources": {
     "title": "Risorse",
-    "description": "Cosa include il piano del tuo team e cosa usano ora le sue App e i suoi database.",
-    "empty": {
-      "title": "Nessun piano di risorse",
-      "description": "Per il tuo team non è stato impostato nessun piano."
-    },
+    "description": "Cosa può usare il tuo team e cosa usano ora le sue App e i suoi database.",
     "cpu": "CPU",
     "memory": "Memoria",
     "disk": "Disco",
@@ -192,22 +194,13 @@
     "checked": "Controllato",
     "columns": {
       "name": "Nome",
-      "memory": "Memoria ora",
-      "priority": "Priorità"
+      "memory": "Memoria ora"
     },
-    "priorityTip": "Quanto è importante ciascuno per te. Oggi non cambia come funzionano.",
-    "priority": {
-      "low": "Bassa",
-      "normal": "Normale",
-      "high": "Alta"
-    },
-    "priorityOf": "Priorità di {name}",
-    "prioritySaved": "Priorità di {name} salvata",
     "cap": "Fino a {size}",
     "reserve": "{size} riservati",
     "cores": "{count, plural, one {# core} other {# core}}",
     "noData": "Ancora nessun dato",
-    "noDataOf": "Ancora nessun dato, {total} nel piano",
+    "noDataOf": "Ancora nessun dato, fino a {total}",
     "bandwidth": "Banda",
     "apps": "App",
     "databases": "Database",

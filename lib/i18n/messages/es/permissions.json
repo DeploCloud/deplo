@@ -17,7 +17,8 @@
     "alwaysGrantedLabel": "{permission}, siempre concedido",
     "alwaysGrantedTip": "Siempre concedido: todo miembro ve el equipo, así que no se puede quitar.",
     "matches": "{count, plural, one {# permiso coincide con “{query}”.} other {# permisos coinciden con “{query}”.}}",
-    "notInPlan": "No incluido en el plan de este equipo"
+    "notInPlan": "No incluido en el plan de este equipo",
+    "notAllowed": "Desactivado para este equipo"
   },
   "grants": {
     "mountHostVolumes": "Vincular carpetas del servidor"

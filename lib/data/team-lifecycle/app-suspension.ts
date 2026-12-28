@@ -26,6 +26,7 @@ import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
 import { recordActivity } from "../activity";
+import { assertHostingProfile } from "../hosting/profile";
 import { withKeyedLock } from "../keyed-mutex";
 import { beginAppPurge, destroyApp } from "../apps/delete";
 import { teamBounds } from "./bounds";
@@ -112,6 +113,7 @@ export async function suspendApp(
   payUrl?: string | null,
 ): Promise<TeamSwitchResult> {
   await requireInstanceAdmin();
+  if (payUrl) await assertHostingProfile();
   return applyAppSuspension(appId, {
     reason,
     // Blank in the dialog is no answer: staff take the link away with setAppSuspensionPayUrl.
@@ -234,6 +236,7 @@ export async function setAppSuspensionPayUrl(
 ): Promise<void> {
   await requireInstanceAdmin();
   const payUrl = checkedPayUrl(url);
+  if (payUrl) await assertHostingProfile();
   const actor = await actorName();
   await underAppLock(appId, async () => {
     const app = await appState(appId);

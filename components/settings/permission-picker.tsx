@@ -18,7 +18,7 @@ import {
 } from "@/lib/capabilities";
 import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
 import { ExtensionIcon } from "@/components/layout/extension-pages";
-import { useOutsidePlan } from "@/components/teams/team-plan";
+import { useHosting, useOutsidePlan } from "@/components/teams/team-plan";
 
 /** The function permissions of installed extensions, one group each, under the capabilities. */
 export interface ExtensionPicks {
@@ -62,6 +62,7 @@ export function PermissionPicker({
 }) {
   const t = useTranslations("permissions");
   const outsidePlan = useOutsidePlan();
+  const outside = t(useHosting() ? "picker.notInPlan" : "picker.notAllowed");
   const blockedKey = (unavailable ?? outsidePlan).join(",");
   const blocked = React.useMemo(
     () => new Set(blockedKey ? blockedKey.split(",") : []),
@@ -264,7 +265,7 @@ export function PermissionPicker({
                     const id = `perm-${cap}`;
                     const off = blocked.has(cap);
                     const why = off
-                      ? t("picker.notInPlan")
+                      ? outside
                       : silenced.has(cap)
                         ? muted?.reason
                         : undefined;
@@ -309,9 +310,7 @@ export function PermissionPicker({
                                   <Ban
                                     className="size-3.5"
                                     aria-label={
-                                      off
-                                        ? t("picker.notInPlan")
-                                        : t("picker.outOfReach")
+                                      off ? outside : t("picker.outOfReach")
                                     }
                                   />
                                 </span>

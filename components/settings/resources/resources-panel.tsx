@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { toast } from "sonner";
 import {
   AppWindow,
   Archive,
@@ -19,27 +18,16 @@ import type {
   TeamResourcesDTO,
   WorkloadResourcesDTO,
 } from "@/lib/data/quotas/resources";
-import type { Priority } from "@/lib/data/quotas/priority";
-import { gqlAction } from "@/lib/graphql-client";
+import type { TeamQuota } from "@/lib/data/quotas/quota";
 import { useFormats } from "@/lib/i18n/format";
 import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState } from "@/components/shared/empty-state";
 import { TimeAgo } from "@/components/shared/time-ago";
 import { UsageMeter } from "@/components/servers/server-usage";
-import { NoTeamPlanArt } from "@/components/art/team";
 import { TeamNetworkCard, type TeamNetworkView } from "./team-network-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { InfoTip } from "@/components/ui/info-tip";
 import Link from "@/components/ui/link";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -80,37 +68,20 @@ function ResourcesHeader({ upgradeUrl }: { upgradeUrl?: string | null }) {
 export function ResourcesPanel({
   resources,
   canApps,
-  canDatabases,
   network = null,
 }: {
   resources: TeamResourcesDTO;
   canApps: boolean;
-  canDatabases: boolean;
   network?: TeamNetworkView | null;
 }) {
-  const t = useTranslations("teams.resources");
-  if (!resources.quota)
-    return (
-      <div className="space-y-6">
-        <ResourcesHeader />
-        <EmptyState
-          graphic={<NoTeamPlanArt />}
-          title={t("empty.title")}
-          description={t("empty.description")}
-        />
-        {network && <TeamNetworkCard network={network} canApps={canApps} />}
-      </div>
-    );
   return (
     <div className="space-y-6">
-      <ResourcesHeader upgradeUrl={resources.quota.upgradeUrl} />
-      <Usage resources={resources} />
+      <ResourcesHeader upgradeUrl={resources.quota?.upgradeUrl} />
+      {resources.quota && (
+        <Usage resources={resources} quota={resources.quota} />
+      )}
       {network && <TeamNetworkCard network={network} canApps={canApps} />}
-      <Workloads
-        workloads={resources.workloads}
-        canApps={canApps}
-        canDatabases={canDatabases}
-      />
+      {resources.quota && <Workloads workloads={resources.workloads} />}
     </div>
   );
 }
@@ -123,14 +94,19 @@ interface Meter {
   limit?: number | null;
 }
 
-function Usage({ resources: r }: { resources: TeamResourcesDTO }) {
+function Usage({
+  resources: r,
+  quota: q,
+}: {
+  resources: TeamResourcesDTO;
+  quota: TeamQuota;
+}) {
   const t = useTranslations("teams.resources");
   const f = useFormats();
   const format = useFormatter();
-  const q = r.quota!;
   const u = r.usage;
 
-  // A measured resource: always listed, with its total when the plan sells one.
+  // A measured resource: always listed, with its total when the team has one.
   function measured(
     used: number | undefined,
     limit: number | null,
@@ -284,15 +260,7 @@ function Line({ icon: Icon, label, value }: Meter) {
   );
 }
 
-function Workloads({
-  workloads,
-  canApps,
-  canDatabases,
-}: {
-  workloads: WorkloadResourcesDTO[];
-  canApps: boolean;
-  canDatabases: boolean;
-}) {
+function Workloads({ workloads }: { workloads: WorkloadResourcesDTO[] }) {
   const t = useTranslations("teams.resources");
   if (!workloads.length) return null;
   return (
@@ -302,21 +270,11 @@ function Workloads({
           <TableRow>
             <TableHead>{t("columns.name")}</TableHead>
             <TableHead>{t("columns.memory")}</TableHead>
-            <TableHead>
-              <span className="flex items-center gap-1">
-                {t("columns.priority")}
-                <InfoTip content={t("priorityTip")} />
-              </span>
-            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {workloads.map((w) => (
-            <WorkloadRow
-              key={w.id}
-              workload={w}
-              editable={w.kind === "app" ? canApps : canDatabases}
-            />
+            <WorkloadRow key={w.id} workload={w} />
           ))}
         </TableBody>
       </Table>
@@ -324,38 +282,14 @@ function Workloads({
   );
 }
 
-function WorkloadRow({
-  workload: w,
-  editable,
-}: {
-  workload: WorkloadResourcesDTO;
-  editable: boolean;
-}) {
+function WorkloadRow({ workload: w }: { workload: WorkloadResourcesDTO }) {
   const t = useTranslations("teams.resources");
   const f = useFormats();
-  const [priority, setPriority] = React.useState<Priority>(w.priority);
-  const [saving, setSaving] = React.useState(false);
   const Icon = w.kind === "app" ? AppWindow : Database;
   const settings =
     w.kind === "app"
       ? `/apps/${w.slug}/settings/resources`
       : `/storage/databases/${w.id}/settings/resources`;
-
-  async function change(next: Priority) {
-    const was = priority;
-    setPriority(next);
-    setSaving(true);
-    const mutation =
-      w.kind === "app" ? "setAppPriority" : "setDatabasePriority";
-    const res = await gqlAction(
-      `mutation ($id: ID!, $p: ResourcePriority!) { ${mutation}(id: $id, priority: $p) }`,
-      { id: w.id, p: next },
-    );
-    setSaving(false);
-    if (res.ok) return void toast.success(t("prioritySaved", { name: w.name }));
-    setPriority(was);
-    toast.error(res.error);
-  }
 
   return (
     <TableRow>
@@ -383,27 +317,6 @@ function WorkloadRow({
       </TableCell>
       <TableCell className="text-muted-foreground tabular-nums">
         {w.memoryBytes == null ? "-" : f.bytes(w.memoryBytes)}
-      </TableCell>
-      <TableCell>
-        <Select
-          value={priority}
-          onValueChange={(v) => change(v as Priority)}
-          disabled={!editable || saving}
-        >
-          <SelectTrigger
-            className="w-32"
-            aria-label={t("priorityOf", { name: w.name })}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(["low", "normal", "high"] as const).map((p) => (
-              <SelectItem key={p} value={p}>
-                {t(`priority.${p}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </TableCell>
     </TableRow>
   );

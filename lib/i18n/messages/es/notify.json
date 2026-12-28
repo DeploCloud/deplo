@@ -268,6 +268,9 @@
     "backup": {
       "title": "A tu equipo le queda poco espacio para copias de seguridad",
       "body": "Ha usado al menos el 80% del espacio para copias de seguridad de su plan. Elimina las copias que ya no necesites o pide un plan más grande."
+    },
+    "limit": {
+      "body": "Ha usado al menos el 80% de su límite de disco. Elimina lo que ya no necesites o pide más espacio a un administrador."
     }
   }
 }

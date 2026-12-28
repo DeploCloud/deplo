@@ -42,6 +42,7 @@
   "scopedToken": "Dieses API-Token ist eingeschränkt und kann daher kein Team erstellen.",
   "fromProvider": "Teams legt hier dein Anbieter an. Frag ihn, wenn du ein weiteres brauchst.",
   "smtpNotBlocked": "Dieses {brand} blockiert Port 25 nicht, es gibt also nichts zu öffnen oder zu schließen.",
+  "hostingOnly": "Nur ein {brand} für Hosting kann das festlegen.",
   "notSuspended": "Dieses Team ist nicht gesperrt.",
   "suspended": {
     "readOnly": "Dieses Team ist gesperrt, daher lässt sich darin nichts ändern. Seine Backups kannst du weiterhin herunterladen.",

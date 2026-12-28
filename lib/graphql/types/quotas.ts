@@ -29,21 +29,21 @@ export const ResourcePriorityEnum = builder.enumType("ResourcePriority", {
 const quotaFields = {
   cpuMillis: "CPU, in thousandths of a core.",
   memoryMb: "Memory, in MiB.",
-  pids: "Processes running at once.",
+  pids: "Processes running at once. Hosting Deplo only.",
   diskGb: "Disk, in GiB.",
-  bandwidthMbit: "Bandwidth each way, in Mbit/s.",
+  bandwidthMbit: "Bandwidth each way, in Mbit/s. Hosting Deplo only.",
   maxApps: "Apps.",
   maxDatabases: "Databases.",
-  backupGb: "Backup space, in GiB.",
+  backupGb: "Backup space, in GiB. Hosting Deplo only.",
   upgradeUrl:
-    "Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters.",
+    "Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters. Hosting Deplo only.",
 } as const;
 
 export const TeamQuotaRef = builder
   .objectRef<TeamQuota>("TeamQuota")
   .implement({
     description:
-      "Beta: what a team was sold. A null field is not sold. Values only: nothing is limited by them.",
+      "Beta: the most a team may use, on a hosting Deplo its plan. A null field is no limit. Values only: nothing is stopped by them.",
     fields: (t) => {
       const int = (name: Exclude<keyof typeof quotaFields, "upgradeUrl">) =>
         t.exposeInt(name, { nullable: true, description: quotaFields[name] });
@@ -65,7 +65,8 @@ export const TeamQuotaRef = builder
   });
 
 const TeamQuotaInput = builder.inputType("TeamQuotaInput", {
-  description: "What a team was sold. A field left out or null is not sold.",
+  description:
+    "The most a team may use, on a hosting Deplo its plan. A field left out or null is no limit.",
   fields: (t) => {
     const int = (name: Exclude<keyof typeof quotaFields, "upgradeUrl">) =>
       t.int({ required: false, description: quotaFields[name] });
@@ -132,7 +133,7 @@ const TeamUsageRef = builder
 const TeamResourcesRef = builder
   .objectRef<TeamResourcesDTO>("TeamResources")
   .implement({
-    description: "Beta: the active team's plan and what it uses.",
+    description: "Beta: the active team's limits and what it uses.",
     fields: (t) => ({
       quota: t.field({
         type: TeamQuotaRef,
@@ -159,7 +160,7 @@ builder.queryFields((t) => ({
     type: TeamResourcesRef,
     authScopes: { loggedIn: true },
     description:
-      "Beta: the active team's plan, what it uses and each App's priority.",
+      "Beta: the active team's limits, what it uses and each App's priority.",
     resolve: () => teamResources(),
   }),
   quotaCpuOvercommit: t.float({
@@ -176,7 +177,7 @@ builder.mutationFields((t) => ({
     nullable: true,
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: what a team was sold. Null removes it. Values only: nothing is limited.",
+      "Beta: set a team's limits, on a hosting Deplo its plan. Null removes them. Values only: nothing is stopped by them.",
     args: {
       teamId: t.arg.id({ required: true }),
       quota: t.arg({ type: TeamQuotaInput, required: false }),
@@ -211,7 +212,7 @@ builder.mutationFields((t) => ({
   setQuotaCpuOvercommit: t.float({
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: how many times its cores a server may hand out as team CPU.",
+      "Beta: how many times its cores a server may hand out as team CPU. Hosting Deplo only.",
     args: { ratio: t.arg.float({ required: true }) },
     resolve: (_r, { ratio }) => setQuotaCpuOvercommit(ratio),
   }),

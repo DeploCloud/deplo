@@ -13,6 +13,7 @@ import {
 } from "../../db/schema/control-plane/identity";
 import type { Capability } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
+import { isHostingProfile } from "../hosting/profile";
 
 // DEP-279: what a member keeps in a suspended team - reading, and downloading its backups.
 export const SUSPENDED_READS: readonly Capability[] = [
@@ -130,13 +131,14 @@ export async function boundsRefusal(
   teamId: string,
   cap: Capability,
   appId?: string | null,
-): Promise<"suspended" | "appSuspended" | "notInPlan" | null> {
+): Promise<"suspended" | "appSuspended" | "notInPlan" | "notAllowed" | null> {
   const b = await teamBounds(teamId);
   if (!SUSPENDED_READS.includes(cap)) {
     if (b.suspended) return "suspended";
     if (appId && b.suspendedApps.has(appId)) return "appSuspended";
   }
-  if (b.ceiling && !b.ceiling.has(cap)) return "notInPlan";
+  if (b.ceiling && !b.ceiling.has(cap))
+    return (await isHostingProfile()) ? "notInPlan" : "notAllowed";
   return null;
 }
 

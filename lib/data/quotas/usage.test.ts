@@ -116,7 +116,13 @@ const quota = (values: { diskGb?: number; backupGb?: number }) =>
     .insert(teamQuotas)
     .values({ teamId: TEAM_A, updatedAt: T0.toISOString(), ...values });
 
+const PROFILE = Symbol.for("deplo.instance-profile");
+const hosting = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+};
+
 beforeEach(async () => {
+  delete (globalThis as Record<symbol, unknown>)[PROFILE];
   capabilities = [VOLUME_USAGE_CAPABILITY, "quota.bandwidth"];
   sizes = {};
   traffic = { bytesIn: 0, bytesOut: 0, counterId: "c1" };
@@ -243,6 +249,19 @@ test("the workloads' CPU and memory are the last container reading", async () =>
   assert.deepEqual(await db.select().from(teamWorkloadUsage), []);
 });
 
+test("the alert says limit, and plan on a hosting Deplo", async () => {
+  await quota({ diskGb: 100 });
+  sizes = { [APP_VOLUME]: 90 * GIB };
+  const [body] = await alertsAfter(T0);
+  assert.match(body, /disk limit/);
+  assert.doesNotMatch(body, /plan/i);
+  sizes = {};
+  await alertsAfter(later(5));
+  hosting();
+  sizes = { [APP_VOLUME]: 90 * GIB };
+  assert.match((await alertsAfter(later(10)))[0], /disk space in its plan/);
+});
+
 test("80% of diskGb raises team_usage_high once", async () => {
   await quota({ diskGb: 100 });
   const at = async (percent: number, min: number) => {
@@ -256,7 +275,8 @@ test("80% of diskGb raises team_usage_high once", async () => {
   assert.equal(await at(81, 20), 1);
 });
 
-test("80% of backupGb raises it too, from the backups that are stored", async () => {
+test("80% of backupGb raises it too, from the backups that are stored, on a hosting Deplo", async () => {
+  hosting();
   await quota({ backupGb: 10 });
   await seedDestination(db, { id: "dst_1" });
   const run = (id: string, gib: number, status: "success" | "failed") =>

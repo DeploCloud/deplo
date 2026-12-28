@@ -163,8 +163,3 @@ export const PaletteEmptyArt = art("paletteEmpty", [
   box(X(0, 0.75), 160, 28, () => <path d="M14 14h90" />, { ghost: true }),
   box(X(0), 160, 28, () => <path d="M14 14h64" />, { ghost: true }),
 ]);
-
-export const NoTeamPlanArt = art("noTeamPlan", [
-  server(X(0)),
-  panel(X(1.2), win(bars([0.35, 0.6, 0.25, 0.5], true)), { w: 1.9, h: 1.3 }),
-]);

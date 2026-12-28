@@ -25,6 +25,8 @@ import { backSection, type NavSection } from "./nav-item";
 
 /** The nav's word for a hosting Deplo: the shell only, never a check. */
 export const HOSTING_NAV = "hosting";
+/** The nav's word for a team with a Resources page: something limits it, or it holds addresses. */
+export const RESOURCES_NAV = "team_resources";
 
 export const SETTINGS_NAV: NavSection[] = [
   backSection("backToOverview", "/", "toOverview", true),
@@ -55,6 +57,7 @@ export const SETTINGS_NAV: NavSection[] = [
         href: "/settings/resources",
         icon: Gauge,
         tooltip: "teamResources",
+        requires: RESOURCES_NAV,
       },
       {
         label: "notifications",

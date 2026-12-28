@@ -17,7 +17,8 @@
     "alwaysGrantedLabel": "{permission}, sempre concesso",
     "alwaysGrantedTip": "Sempre concesso: ogni membro vede il team, quindi non si può togliere.",
     "matches": "{count, plural, one {# permesso corrisponde a “{query}”.} other {# permessi corrispondono a “{query}”.}}",
-    "notInPlan": "Non incluso nel piano di questo team"
+    "notInPlan": "Non incluso nel piano di questo team",
+    "notAllowed": "Disattivato per questo team"
   },
   "grants": {
     "mountHostVolumes": "Collegare cartelle del server"
