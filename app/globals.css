@@ -37,9 +37,6 @@
 
   --success: #00794d;
   --warning: #a35200;
-  --notice: #fff0a3;
-  --notice-border: #e3b900;
-  --notice-title: #574300;
   --info: #0068d6;
 
   /* The terminal slab (console + attach + log panes). Deliberately
@@ -141,9 +138,6 @@
 
   --success: #50e3c2;
   --warning: #f5a623;
-  --notice: #3b3000;
-  --notice-border: #a88700;
-  --notice-title: #ffdb3d;
   --info: #5b9dff;
   --violet: #8b5cf6;
 
@@ -196,9 +190,6 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-notice: var(--notice);
-  --color-notice-border: var(--notice-border);
-  --color-notice-title: var(--notice-title);
   --color-info: var(--info);
   --color-violet: var(--violet);
   --color-chart-1: var(--chart-1);

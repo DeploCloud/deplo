@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 const TONE = {
   warning: {
-    box: "border-notice-border bg-notice",
-    text: "text-notice-title",
+    box: "border-warning/40 bg-warning-wash-strong",
+    text: "text-warning",
     Icon: TriangleAlert,
   },
   destructive: {
