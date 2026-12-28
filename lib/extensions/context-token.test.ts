@@ -58,7 +58,7 @@ test("a token changed anywhere, or not one, is refused", () => {
   ).toString("base64url");
   for (const bad of [
     `${prefix}.${forged}.${sig}`,
-    `${prefix}.${body}.${sig.slice(0, -2)}AA`,
+    `${prefix}.${body}.${sig[0] === "A" ? "B" : "A"}${sig.slice(1)}`,
     `ect2.${body}.${sig}`,
     `${prefix}.${body}`,
     "",
