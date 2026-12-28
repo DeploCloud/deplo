@@ -3707,6 +3707,15 @@ remove_platform_dir_below() {
   done
 }
 
+# Dokploy's installer adds a timer that looks after its proxy every minute, for good.
+foreign_units_remove() {
+  local units="dokploy-traefik.timer dokploy-traefik.service" u
+  # shellcheck disable=SC2086
+  systemctl disable --now $units >&9 2>&9 || true
+  for u in $units; do rm -f "/etc/systemd/system/$u"; done
+  systemctl daemon-reload >&9 2>&9 || true
+}
+
 foreign_remove() {
   blank
   phase "Removing $FOREIGN_LABEL"
@@ -3732,6 +3741,7 @@ foreign_remove() {
   # survive every `docker rm`. A Dokploy host has a swarm because Dokploy made it
   # one, so everything in it is its.
   if [ "$TAKEOVER" = dokploy ]; then
+    foreign_units_remove
     svcs="$(docker service ls --format '{{.Name}}' 2>/dev/null || true)"
     if [ -n "$svcs" ]; then
       step "Removing $(printf '%s\n' "$svcs" | wc -l | tr -d ' ') swarm service(s)"
