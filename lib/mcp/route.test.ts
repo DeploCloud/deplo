@@ -268,7 +268,7 @@ test("an access token with no user behind it authenticates nothing", async () =>
   assert.equal(res.status, 401);
 });
 
-test("the same connection authenticates on the GraphQL API, with the same clamp", async () => {
+test("a connection's access token opens only the MCP door", async () => {
   const conn = await connect(["view"]);
   const ctx = await buildContext(
     new Request("https://deplo.test/api/graphql", {
@@ -276,10 +276,9 @@ test("the same connection authenticates on the GraphQL API, with the same clamp"
       headers: { authorization: `Bearer ${conn.accessToken}` },
     }),
   );
-  assert.equal(ctx.via, "token");
-  assert.equal(ctx.viewer?.id, USER_1);
-  assert.equal(ctx.teamId, TEAM_A);
-  assert.deepEqual(ctx.capabilities, ["view"]);
+  assert.equal(ctx.viewer, null);
+  assert.equal(ctx.identity, null);
+  assert.equal((await mcp(conn.accessToken)).status, 200);
 });
 
 test("an unauthenticated authorize sends the signed query to the login page", async () => {

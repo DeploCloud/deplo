@@ -54,7 +54,10 @@ const TOKEN_ROW_COLUMNS = {
 export async function authenticateToken(
   raw: string,
   teamHint?: string | null,
+  // An OAuth access token is issued for /api/mcp, so every other door refuses it.
+  { oauth = false }: { oauth?: boolean } = {},
 ): Promise<RequestIdentity | null> {
+  if (!oauth && raw.startsWith(OAUTH_ACCESS_TOKEN_PREFIX)) return null;
   const row = await tokenRowFor(raw);
   return row ? identityForTokenRow(row, teamHint) : null;
 }

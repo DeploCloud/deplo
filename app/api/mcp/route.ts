@@ -100,7 +100,7 @@ async function clientAgent(request: Request): Promise<McpAgentId | null> {
 
 // Every credential on this door acts under the MCP rules, so a fan-out across teams (find) skips the ones with MCP off.
 async function authenticateMcp(raw: string, team?: string | null) {
-  const identity = await authenticateToken(raw, team);
+  const identity = await authenticateToken(raw, team, { oauth: true });
   return identity?.token
     ? { ...identity, token: { ...identity.token, mcp: true } }
     : identity;
