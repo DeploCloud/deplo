@@ -4621,7 +4621,11 @@ type MigrationRunItem {
   sourceKind: String
   sourceName: String
   targetId: ID
-  targetKind: WorkloadKind
+
+  """
+  What it became here: app, database, project, environment, folder, shared-var, role, member and so on. Null when it became nothing.
+  """
+  targetKind: String
 }
 
 enum MigrationRunPhase {

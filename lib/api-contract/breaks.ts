@@ -11,4 +11,6 @@ export const BREAKS: Record<string, string> = {
   "Field PanelAddressImpact.losesHttps was removed.": HTTPS_ONLY,
   "ExperimentalFeature was removed.": BETA_NAMES,
   "ExperimentalFeatures was removed.": BETA_NAMES,
+  "Field MigrationRunItem.targetKind changed type from WorkloadKind to String.":
+    "A migration also creates projects, environments, folders and more, and every report naming one failed to load. An app still reads `app` and a database `database`.",
 };
