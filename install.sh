@@ -1749,6 +1749,13 @@ names_this_machine() {
   return 1
 }
 
+# The public address did not answer this time, and the host embeds a public IPv4: behind NAT it may still be ours.
+maybe_public_address() {
+  [ -n "$V4_LOCAL" ] && [ -z "$PUBLIC_IP" ] || return 1
+  case "$1" in *-v6-*) return 1 ;; esac
+  ! private_generated_host "$1"
+}
+
 # An update keeps the backup address the proxy routes, and keeps it off when it was turned off (#234). It
 # is named again only by a run that moves to the other kind of address, or once it names this machine no more.
 FALLBACK_OFF=false
@@ -1764,7 +1771,7 @@ adopt_live_fallback() {
     is_generated_host "$panel" || { FALLBACK_OFF=true; return 0; }
     host="$panel"
   fi
-  [ "${DEPLO_SKIP_NET_CHECKS:-0}" = 1 ] || names_this_machine "$host" || return 0
+  [ "${DEPLO_SKIP_NET_CHECKS:-0}" = 1 ] || names_this_machine "$host" || maybe_public_address "$host" || return 0
   FALLBACK_HOST="$host"
 }
 

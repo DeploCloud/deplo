@@ -199,7 +199,10 @@ ${await shellFn("install.sh", "ip_label")}
 ${await shellFn("install.sh", "is_generated_host")}
 ${await shellFn("install.sh", "live_panel_route")}
 ${await shellFn("install.sh", "live_panel_fallback")}
+${await shellFn("install.sh", "is_private_ip")}
+${await shellFn("install.sh", "private_generated_host")}
 ${await shellFn("install.sh", "names_this_machine")}
+${await shellFn("install.sh", "maybe_public_address")}
 ${await shellFn("install.sh", "adopt_live_fallback")}
 adopt_live_fallback
 echo "$FALLBACK_HOST $FALLBACK_OFF"
@@ -248,6 +251,19 @@ test("a panel served on its generated host keeps that host through an update", a
       ),
     ),
     "deplo-0a000003.deplo.site false\n",
+  );
+});
+
+test("an update that cannot look up the public address keeps a backup address on one", async () => {
+  const offline = "PUBLIC_IP=''; FALLBACK_HOST=deplo-0a000003.deplo.site";
+  assert.equal(
+    await updatedFallback(withFallback("deplo-cb007107.deplo.site"), offline),
+    "deplo-cb007107.deplo.site false\n",
+  );
+  assert.equal(
+    await updatedFallback(withFallback("deplo-0a000009.deplo.site"), offline),
+    "deplo-0a000003.deplo.site false\n",
+    "a private address this machine left is named again",
   );
 });
 
