@@ -481,7 +481,7 @@
     "description": "Zeigt in der Übersicht Repositorys, die in den letzten 7 Tagen erstellt wurden, bereit zum Deployen."
   },
   "branding": {
-    "identity": "Name und Bilder",
+    "identity": "Identität",
     "links": "Links",
     "email": "E-Mail",
     "name": {
@@ -489,11 +489,11 @@
       "description": "In Seitentiteln, E-Mails und jeder Meldung. Leer bleibt es {product}."
     },
     "logoLight": {
-      "title": "Logo auf hellem Hintergrund",
+      "title": "Helles Logo",
       "description": "Seitenleiste und Anmeldung im hellen Design, und E-Mails."
     },
     "logoDark": {
-      "title": "Logo auf dunklem Hintergrund",
+      "title": "Dunkles Logo",
       "description": "Seitenleiste und Anmeldung im dunklen Design. Ohne eins erscheint das helle."
     },
     "icon": {
@@ -502,23 +502,18 @@
     },
     "supportUrl": {
       "title": "Support",
-      "description": "Wo man Hilfe bekommt, verlinkt bei der Anmeldung und im Kontomenü.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Datenschutzerklärung",
-      "description": "Verlinkt bei der Anmeldung und im Kontomenü.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Nutzungsbedingungen",
-      "description": "Verlinkt bei der Anmeldung und im Kontomenü.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
-      "title": "Absendername",
-      "description": "Der Name, von dem die E-Mails der Instanz kommen. Leer nimmt den Namen oben.",
-      "placeholder": "Acme Cloud"
+      "title": "Absendername"
     },
     "senderAddress": {
       "title": "Absenderadresse",
@@ -527,7 +522,6 @@
     },
     "signature": {
       "title": "Signatur",
-      "description": "Unter jeder E-Mail der Instanz. Ein Text, gleich in jeder Sprache.",
       "placeholder": "Das Acme-Cloud-Team"
     },
     "poweredBy": {

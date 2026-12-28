@@ -60,3 +60,10 @@ test("an empty image slot previews what is used today instead of a blank tile", 
     2,
   );
 });
+
+test("only an uploaded image can be removed, and an empty sender shows the name it falls back to", () => {
+  assert.doesNotMatch(draw({}), /aria-label="Remove"/);
+  const html = draw({ name: "Acme", icon: "/api/brand/icon?v=1" });
+  assert.equal(html.match(/aria-label="Remove"/g)?.length, 1);
+  assert.match(html, /id="branding-senderName"[^>]*placeholder="Acme"/);
+});

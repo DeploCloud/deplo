@@ -481,7 +481,7 @@
     "description": "Show repositories created in the last 7 days on the Overview, ready to deploy."
   },
   "branding": {
-    "identity": "Name and images",
+    "identity": "Identity",
     "links": "Links",
     "email": "Email",
     "name": {
@@ -489,11 +489,11 @@
       "description": "In page titles, emails and every message. Empty keeps {product}."
     },
     "logoLight": {
-      "title": "Logo on light backgrounds",
+      "title": "Light logo",
       "description": "The sidebar and the login in the light theme, and emails."
     },
     "logoDark": {
-      "title": "Logo on dark backgrounds",
+      "title": "Dark logo",
       "description": "The sidebar and the login in the dark theme. Without one, the light logo shows."
     },
     "icon": {
@@ -502,23 +502,18 @@
     },
     "supportUrl": {
       "title": "Support",
-      "description": "Where people ask for help, from the login and the account menu.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Privacy policy",
-      "description": "Linked from the login and the account menu.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Terms of service",
-      "description": "Linked from the login and the account menu.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
-      "title": "Sender name",
-      "description": "The name the instance's emails come from. Empty uses the name above.",
-      "placeholder": "Acme Cloud"
+      "title": "Sender name"
     },
     "senderAddress": {
       "title": "Sender address",
@@ -527,7 +522,6 @@
     },
     "signature": {
       "title": "Signature",
-      "description": "Under every email of the instance. One text, the same in every language.",
       "placeholder": "The Acme Cloud team"
     },
     "poweredBy": {
